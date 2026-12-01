@@ -1187,8 +1187,8 @@ differently ahead, and they stay apart.
 
 **Skip** (`S`) passes pages already read, and stops at new text, a choice or an end; in Cyberdeck's preview, it passes any text. **Auto** (`A`)
 moves on by itself: a page with a voice waits for its line to end, another for a reading time
-counted from the length of its text once it is all shown; videos are waited for, and choices, the
-end and any other input stop it.
+counted from the length of its text once it is all shown; videos are waited for, and so are choices
+and the other questions, after which it goes on; the end, and any other input on a page, stop it.
 
 ### Profiles
 
