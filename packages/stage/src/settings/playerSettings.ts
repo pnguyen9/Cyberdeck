@@ -66,15 +66,9 @@ export type InterfaceScale = (typeof INTERFACE_SCALES)[number]
 export const TEXT_SCALES = [1, 1.25, 1.5] as const
 export type TextScale = (typeof TEXT_SCALES)[number]
 
-/**
- * The text is drawn at most this much larger than a game's own size: larger, a page cut for two
- * lines would wrap into more than the stage holds above the bottom edge, with the buttons over it.
- */
-export const LARGEST_TEXT_SCALE = 2
-
-/** How much larger than a game's own size the text is drawn: the interface's size times the text's, up to `LARGEST_TEXT_SCALE`. */
+/** How much larger than a game's own size the text is drawn: the text size, or the interface's when it is larger. */
 export function drawnTextScale(settings: Pick<PlayerSettings, 'interfaceScale' | 'textScale'>): number {
-  return Math.min(settings.interfaceScale * settings.textScale, LARGEST_TEXT_SCALE)
+  return Math.max(settings.interfaceScale, settings.textScale)
 }
 
 /** The default settings, with the default keys of the player's keyboard (`readKeyboardLayout`). */

@@ -4,7 +4,7 @@ import { actionOf, defaultBindings, PLAYER_ACTIONS, describeInput as describeInp
 import { knowsKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
 import { settingsMessages } from '../i18n/settingsMessages'
-import { AUTO_SPEED_RANGE, DEFAULT_CHOICES, drawnTextScale, INTERFACE_SCALES, LARGEST_TEXT_SCALE, MOTION_CHOICES, NAME_PLATE_MOTIONS, NAME_PLATE_PLACES, TEXT_SCALES, TEXT_SPEED_RANGE, type PlayerSettings } from '../settings/playerSettings'
+import { AUTO_SPEED_RANGE, DEFAULT_CHOICES, drawnTextScale, INTERFACE_SCALES, MOTION_CHOICES, NAME_PLATE_MOTIONS, NAME_PLATE_PLACES, TEXT_SCALES, TEXT_SPEED_RANGE, type PlayerSettings } from '../settings/playerSettings'
 import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
 import LanguageSelect from './LanguageSelect.vue'
 
@@ -28,11 +28,8 @@ const actionLabel = (action: PlayerAction) => text.value.actions[action]
 const listeningFor = ref<PlayerAction | null>(null)
 const notice = ref<string | null>(null)
 
-/** The size the text is drawn at, the interface's and its own together, as the text size's hint says it. */
-const textSizeHelp = computed(() => {
-  const { interfaceScale, textScale } = settings.value
-  return text.value.textSizeHelp(text.value.percent(Math.round(drawnTextScale(settings.value) * 100)), interfaceScale * textScale > LARGEST_TEXT_SCALE)
-})
+/** The size the text is drawn at, the larger of the interface's and its own, as the text size's hint says it. */
+const textSizeHelp = computed(() => text.value.textSizeHelp(text.value.percent(Math.round(drawnTextScale(settings.value) * 100))))
 
 const isInstant = () => settings.value.textSpeed === 0
 
