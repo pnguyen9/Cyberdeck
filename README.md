@@ -194,6 +194,7 @@ a new notion gets its word here before it gets code.
 | Gallery | The illustrations a profile has seen. | |
 | Skip, Auto | Passing text already read; moving on by itself. | |
 | Settings | The profile's, or a game's own once chosen for it. | `PlayerSettings` |
+| Interface size | How much larger a game's text box, menu, choices, gauges and panels are drawn, and Datajack's own screens; the stage's pictures keep their size. The text size multiplies it. | `PlayerSettings.interfaceScale` |
 | Menu | The row of buttons over the text box while a story plays: Back, Log, Journal, Save, Load, Auto, Skip, Map, Settings. | `PlayerView` |
 | Keyboard layout | What the player's keyboard prints on each key, where the browser tells it: default letters and key names follow it. | `KeyboardLayout` |
 | Tap, long press, swipe | What a finger does on a touch screen: a left click, a right click, going back (to the right) or moving on (to the left). | `TouchGesture` |
@@ -1125,8 +1126,12 @@ fingers work there too, while nothing changes for the mouse.
 
 The **Settings** screen has three categories. **General** sets the text speed (or each page shown
 at once), the speed of auto mode, the volumes of the music (and videos), the sound effects and the voices, full screen and
-the language. **Accessibility** sets the size of the text (100, 125 or 150 %, the text box growing
-to hold it), a plainer font, a stronger contrast behind the text, pages and options read aloud by
+the language. **Accessibility** sets the size of the interface (100, 125, 150 or 200 %: the text box,
+the menu, the choices, the gauges and the panels, a game's own CSS with them, and Datajack's library
+and settings screens; the pictures keep the stage, and the menu grows to 150 % at most, so that it
+takes little room over the text box) and, on top of it, the size of the text (100, 125 or 150 %, the
+text box growing to hold it; the two multiply, the text drawn at most twice its size, where a page
+cut for two lines still fits on the stage), a plainer font, a stronger contrast behind the text, pages and options read aloud by
 the voice of the browser or the system (a page with a voice of its own is heard instead), timed
 choices that wait for the player, the captions of videos that have them, and the name over the text
 box: sliding to the character speaking (the default), jumping there, or staying put at the left,

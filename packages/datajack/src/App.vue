@@ -236,6 +236,7 @@ onMounted(async () => {
       :close-label="mapShown.returnTo === 'game' ? text.game : text.library"
       :close-inputs="gameSettings.bindings.map"
       :shows-keys="gameSettings.showKeys"
+      :style="{ zoom: gameSettings.interfaceScale }"
       @play="playFrom"
       @close="closeMap"
     />
@@ -249,7 +250,7 @@ onMounted(async () => {
       @scope="chooseOwnSettings"
       @close="gameSettingsShown = false"
     />
-    <GalleryView v-else-if="galleryShown !== null" :story="galleryShown.story" :progress="galleryShown.progress" :shows-keys="galleryShown.settings.showKeys" @close="galleryShown = null" />
+    <GalleryView v-else-if="galleryShown !== null" :story="galleryShown.story" :progress="galleryShown.progress" :shows-keys="galleryShown.settings.showKeys" :style="{ zoom: galleryShown.settings.interfaceScale }" @close="galleryShown = null" />
     <PlayerView
       v-else-if="playing !== null"
       :key="playing.newGame ?? 0"
@@ -275,6 +276,7 @@ onMounted(async () => {
       :save-store="saveStore"
       :profile="profile"
       :locks="locks"
+      :style="{ zoom: settings.interfaceScale }"
       @play="(story, resumeFrom) => playing = { story, resumeFrom }"
       @map="story => showMap(story, 'library')"
       @gallery="showGallery"

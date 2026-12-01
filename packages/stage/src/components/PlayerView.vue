@@ -15,7 +15,7 @@ import { createTouchTracker } from '../input/touchTracker'
 import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
 import { storyLocale, storyMessages } from '../i18n/storyMessages'
-import { defaultPlayerSettings, type PlayerSettings } from '../settings/playerSettings'
+import { defaultPlayerSettings, drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
 import {
   createStageCatalog,
   emptyProgress,
@@ -1473,22 +1473,67 @@ const viewport = useTemplateRef<HTMLElement>('viewport')
 const scale = useStageScale(viewport)
 const { isFullscreen, toggleFullscreen } = useFullscreen(() => showNotice(text.value.fullscreenUnavailable))
 
-/** The menu stays above the text box, which grows with text the player chose larger. */
+/**
+ * The interface (text box, menus, panels) is laid out on a stage this many times smaller, then drawn
+ * that much larger over the pictures, which keep the whole stage: everything in it grows, a game's
+ * own CSS included, and its layout fits the smaller stage.
+ */
+const interfaceScale = computed(() => settings.value.interfaceScale)
+const interfaceStage = computed(() => ({ width: STAGE_WIDTH / interfaceScale.value, height: STAGE_HEIGHT / interfaceScale.value }))
+/** In the interface's pixels, which are already drawn at its size. */
+const textScale = computed(() => drawnTextScale(settings.value) / interfaceScale.value)
+/**
+ * The row of buttons grows at most to this: larger, it would take two rows over a text box that
+ * already fills most of the stage, and reach the gauges at its top.
+ */
+const LARGEST_MENU_SCALE = 1.5
+const menuScale = computed(() => Math.min(interfaceScale.value, LARGEST_MENU_SCALE) / interfaceScale.value)
+
+/**
+ * The menu stays above the text box, which grows with text the player chose larger. Without a text
+ * box, it keeps its place on the stage, whatever the interface's size, but over a choice drawn
+ * below, which takes the text box's place.
+ */
 const QUICK_MENU_BOTTOM = 310
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
-const quickMenuBottom = ref(QUICK_MENU_BOTTOM)
-const textBoxObserver = new ResizeObserver(([entry]) => {
-  const box = entry?.target as HTMLElement | undefined
-  quickMenuBottom.value = box === undefined ? QUICK_MENU_BOTTOM : Math.max(QUICK_MENU_BOTTOM, 48 + box.offsetHeight + 26)
+const quickMenu = useTemplateRef<HTMLElement>('quickMenu')
+const textBoxTop = ref<number | null>(null)
+const quickMenuHeight = ref(0)
+observeHeight(() => textBox.value?.$el, height => {
+  textBoxTop.value = height === null ? null : 48 + height + 26
 })
-watch(textBox, (current, previous) => {
-  if (previous?.$el instanceof HTMLElement) {
-    textBoxObserver.unobserve(previous.$el)
-  }
-  if (current?.$el instanceof HTMLElement) {
-    textBoxObserver.observe(current.$el)
-  }
+observeHeight(() => quickMenu.value, height => {
+  quickMenuHeight.value = height ?? 0
 })
+const quickMenuBottom = computed(() => Math.max(choice.value?.below === true ? QUICK_MENU_BOTTOM : QUICK_MENU_BOTTOM / interfaceScale.value, textBoxTop.value ?? 0))
+/** Where the menu's top edge stands over the bottom: what goes above it (options, gauges, a grid) stays clear of its rows. */
+const quickMenuTop = computed(() => quickMenuBottom.value + quickMenuHeight.value)
+
+/** Follows the height of an element while it is shown; null once it is gone. */
+function observeHeight(element: () => unknown, onHeight: (height: number | null) => void) {
+  const observer = new ResizeObserver(([entry]) => {
+    if (entry !== undefined) {
+      onHeight((entry.target as HTMLElement).offsetHeight)
+    }
+  })
+  watch(element, (current, previous) => {
+    if (previous instanceof HTMLElement) {
+      observer.unobserve(previous)
+    }
+    if (current instanceof HTMLElement) {
+      observer.observe(current)
+    } else {
+      onHeight(null)
+    }
+  })
+  onUnmounted(() => observer.disconnect())
+}
+
+/** The grid of a `[grid]` takes the stage above the menu, as wide as the text box. */
+const gridArea = computed(() => ({
+  width: Math.min(1600, interfaceStage.value.width - 2 * 48),
+  height: Math.max(120, interfaceStage.value.height - quickMenuTop.value - 64),
+}))
 
 onMounted(async () => {
   mountedAt = performance.now()
@@ -1523,7 +1568,6 @@ onUnmounted(() => {
   window.removeEventListener('mouseup', onMouseUp)
   window.removeEventListener('pagehide', notePlayedNow)
   document.removeEventListener('visibilitychange', notePlayedWhenHidden)
-  textBoxObserver.disconnect()
   clearTimeout(typingTimer)
   clearTimeout(noticeTimer)
   clearTimeout(preparingTimer)
@@ -1542,7 +1586,15 @@ onUnmounted(() => {
     <div
       class="screen"
       :class="{ 'readable-font': settings.readableFont, 'strong-contrast': settings.strongContrast, 'less-motion': lessMotion }"
-      :style="{ width: `${STAGE_WIDTH}px`, height: `${STAGE_HEIGHT}px`, transform: `translate(-50%, -50%) scale(${scale})`, '--text-scale': settings.textScale, '--quick-menu-bottom': `${quickMenuBottom}px` }"
+      :style="{
+        width: `${interfaceStage.width}px`,
+        height: `${interfaceStage.height}px`,
+        transform: `translate(-50%, -50%) scale(${scale * interfaceScale})`,
+        '--text-scale': textScale,
+        '--menu-scale': menuScale,
+        '--quick-menu-bottom': `${quickMenuBottom}px`,
+        '--quick-menu-top': `${quickMenuTop}px`,
+      }"
       @click="onScreenClick"
       @contextmenu="onContextMenu"
       @wheel.passive="onWheel"
@@ -1552,7 +1604,7 @@ onUnmounted(() => {
       @pointercancel="touch.onPointerCancel"
     >
       <p class="announcement" aria-live="polite" aria-atomic="true">{{ announcement }}</p>
-      <div ref="scene" class="scene">
+      <div ref="scene" class="scene" :style="{ width: `${STAGE_WIDTH}px`, height: `${STAGE_HEIGHT}px`, scale: 1 / interfaceScale }">
         <StageView :stage="drawnStage" :catalog="catalog" />
       </div>
       <GaugePanel v-if="gauges.length > 0 && isHudShown" :gauges="gauges" :less-motion="lessMotion" />
@@ -1588,6 +1640,7 @@ onUnmounted(() => {
         :is-complete="isTypingComplete"
         :styles="pageStyles"
         :speaker-x="speakerX"
+        :stage-width="interfaceStage.width"
         :plate-motion="settings.namePlateMotion"
         :plate-place="settings.namePlatePlace"
         :box-classes="boxClasses"
@@ -1609,7 +1662,7 @@ onUnmounted(() => {
         :box-frame="boxFrame"
       />
       <ChoiceMenu v-if="choice !== null && isHudShown" :key="choice.id" :choice="choice" :time="choiceTime" @choose="choose" />
-      <GridMenu v-if="grid !== null && isHudShown" :key="grid.grid.id" :grid="grid.grid" :items="grid.items" :catalog="catalog" :start="snapshot.counters[grid.grid.counterId] ?? 1" :bindings="bindings" @pick="pickCell" @mark="markCell" />
+      <GridMenu v-if="grid !== null && isHudShown" :key="grid.grid.id" :grid="grid.grid" :items="grid.items" :catalog="catalog" :start="snapshot.counters[grid.grid.counterId] ?? 1" :bindings="bindings" :area="gridArea" @pick="pickCell" @mark="markCell" />
       <form v-if="asked !== null && isHudShown" class="ask" @click.stop @submit.prevent="answer">
         <label class="ask-label" for="asked-name">{{ asked.name }}</label>
         <input
@@ -1648,7 +1701,7 @@ onUnmounted(() => {
         <button class="ask-button" type="submit" :disabled="!isTypedNumberTaken">{{ text.confirmName }}</button>
       </form>
       <!-- Kept while a panel is open, hidden, so that closing the panel gives the focus back to the button that opened it. -->
-      <div v-if="isHudShown || openPanel !== 'none'" v-show="isHudShown" class="quick-menu" :class="{ low: fullScreenPages !== null }" :style="fullScreenPages === null ? { bottom: `${quickMenuBottom}px` } : undefined">
+      <div v-if="isHudShown || openPanel !== 'none'" v-show="isHudShown" ref="quickMenu" class="quick-menu" :class="{ low: fullScreenPages !== null }" :style="fullScreenPages === null ? { bottom: `${quickMenuBottom}px` } : undefined">
         <button class="quick-button" :disabled="!canGoBackNow" @click.stop="fromMenu(goBack)">{{ text.back }}<kbd v-if="menuKey('back')" aria-hidden="true">{{ menuKey('back') }}</kbd></button>
         <button class="quick-button" @click.stop="fromMenu(openLog)">{{ text.log }}<kbd v-if="menuKey('log')" aria-hidden="true">{{ menuKey('log') }}</kbd></button>
         <button v-if="isJournalOffered" class="quick-button" @click.stop="fromMenu(() => { openPanel = 'journal' })">{{ text.journal }}<kbd v-if="menuKey('journal')" aria-hidden="true">{{ menuKey('journal') }}</kbd></button>
@@ -1749,8 +1802,10 @@ onUnmounted(() => {
 }
 
 /* Its own layer: the depth of characters orders them among themselves, never above the text or the menu. */
+/* The whole stage, drawn back to its size within the interface's smaller one. */
 .scene {
   isolation: isolate;
+  transform-origin: 0 0;
 }
 
 .cover {
@@ -1783,21 +1838,23 @@ onUnmounted(() => {
 /* Above the box and the speaker's name plate, wherever it stands. */
 .quick-menu {
   position: absolute;
-  right: 200px;
+  /* Its right end over the end of the text's lines, in a text box as wide as the stage lets it be. */
+  --menu-right: calc((100% - min(1664px, 100% - 96px)) / 2 + 72px);
+  right: var(--menu-right);
   bottom: 310px;
   display: flex;
   flex-wrap: wrap;
   justify-content: flex-end;
-  max-width: 1720px;
-  gap: 16px;
+  max-width: calc(100% - var(--menu-right));
+  gap: calc(16px * var(--menu-scale, 1));
 }
 
 .quick-button {
-  padding: 8px 20px;
+  padding: calc(8px * var(--menu-scale, 1)) calc(20px * var(--menu-scale, 1));
   border: 1px solid rgb(120 220 255 / 0.35);
   border-radius: 8px;
   background: rgb(8 10 16 / 0.85);
-  font: 24px/1.2 system-ui, sans-serif;
+  font: calc(24px * var(--menu-scale, 1))/1.2 system-ui, sans-serif;
   color: #9eeaff;
   cursor: pointer;
 }
@@ -2013,7 +2070,7 @@ onUnmounted(() => {
 }
 
 .end-confirm {
-  max-width: 1200px;
+  max-width: min(1200px, 90%);
   font: 32px/1.4 system-ui, sans-serif;
   text-align: center;
 }

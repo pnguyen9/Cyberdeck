@@ -72,7 +72,7 @@ const corners = computed(() => GAUGE_PLACES
   display: flex;
   flex-direction: column;
   gap: 14px;
-  width: 460px;
+  width: min(460px, 50% - 72px);
 }
 
 .top-left {
@@ -87,12 +87,12 @@ const corners = computed(() => GAUGE_PLACES
 
 /* Above the row of buttons over the text box, which rises with a larger text. */
 .bottom-left {
-  bottom: calc(var(--quick-menu-bottom, 310px) + 64px);
+  bottom: calc(var(--quick-menu-top, 357px) + 17px);
   left: 48px;
 }
 
 .bottom-right {
-  bottom: calc(var(--quick-menu-bottom, 310px) + 64px);
+  bottom: calc(var(--quick-menu-top, 357px) + 17px);
   right: 48px;
 }
 

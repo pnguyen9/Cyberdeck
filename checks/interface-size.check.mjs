@@ -1,0 +1,121 @@
+// Interface size, beside Text size: the text box, the menu, the choices, the gauges and the panels drawn
+// larger, the pictures keeping the stage; the two sizes multiplying, the text at most twice its size,
+// everything within the stage at 200 % × 150 %, on a desktop and on a phone; Reset taking it back to 100 %.
+import { createProjectWithStory, pause } from './harness.mjs'
+
+const STORY = `[counter: Courage = 6]
+[counter: Nerve = 4]
+[gauge: Courage / 10 top left numbers]
+[gauge: Nerve / 10 top right numbers]
+— Ada: This page is long on purpose, as long as two full lines of the text box allow, so that a larger interface wraps it onto more lines than before.
+[choice: Answer]
+> Speak up, loud and clear, for everyone to hear = Speak
+> Say nothing at all, and wait = Silent
+> Walk away from the whole business = Leave
+The end.`
+
+/** Where the parts of the interface stand, in pixels of the window, and the stage they must keep within. */
+const layout = page => page.evaluate(`(() => {
+  const box = element => element === null ? null : (({ left, top, right, bottom }) => ({ left, top, right, bottom }))(element.getBoundingClientRect())
+  return {
+    stage: box(document.querySelector('.viewport .screen')),
+    scene: box(document.querySelector('.viewport .scene')),
+    textBox: box(document.querySelector('.viewport .textbox')),
+    menu: box(document.querySelector('.viewport .quick-menu')),
+    options: box(document.querySelector('.viewport .choice-menu')),
+    gauges: [...document.querySelectorAll('.viewport .corner')].map(box),
+    // As drawn: the size laid out, times how much the interface's stage is scaled.
+    fontSize: parseFloat(getComputedStyle(document.querySelector('.viewport .textbox .text') ?? document.body).fontSize)
+      * document.querySelector('.viewport .screen').getBoundingClientRect().width / document.querySelector('.viewport .screen').offsetWidth,
+  }
+})()`)
+
+const isWithin = (inner, outer) => inner.left >= outer.left - 1 && inner.right <= outer.right + 1 && inner.top >= outer.top - 1 && inner.bottom <= outer.bottom + 1
+const overlaps = (first, second) => first.left < second.right && second.left < first.right && first.top < second.bottom && second.top < first.bottom
+
+async function chooseSize(page, setting, size) {
+  await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label=${JSON.stringify(setting)}] .choice-button')].find(button => button.textContent.trim() === ${JSON.stringify(size)}).click()`)
+  await pause(150)
+}
+
+const hints = page => page.evaluate(`[...document.querySelectorAll('.overlay .setting')].slice(0, 2).map(setting => setting.querySelector('.setting-value').textContent.trim())`)
+
+export default async function check(page, { url }) {
+  await createProjectWithStory(page, url, 'Larger', STORY)
+  page.check('the story imports without problems', await page.evaluate(`document.querySelectorAll('.import .problems li').length`), 0)
+  await page.clickButton('Preview ▶', '.button')
+  await page.waitFor('.viewport .textbox')
+  await pause(2500)
+  const normal = await layout(page)
+  const titleHeight = () => page.evaluate(`document.querySelector('.overlay h2').getBoundingClientRect().height`)
+
+  await page.press('o')
+  await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
+  await pause(100)
+  const normalTitle = await titleHeight()
+  page.check('Interface size comes first, each size saying what it changes', await hints(page), ['Buttons, panels and text.', 'On top of the interface size: text at 100 %.'])
+  await chooseSize(page, 'Interface size', '125 %')
+  await chooseSize(page, 'Text size', '125 %')
+  page.check('the two sizes multiply', (await hints(page))[1], 'On top of the interface size: text at 156 %.')
+  await chooseSize(page, 'Interface size', '200 %')
+  await chooseSize(page, 'Text size', '150 %')
+  page.check('the text grows at most to twice its size', (await hints(page))[1], 'On top of the interface size: text at 200 %, its largest.')
+  page.check('the panel is drawn larger', Math.round(await titleHeight() / normalTitle * 10) / 10, 2)
+  page.check('the categories still fit and scroll', await page.evaluate(`(() => {
+    const panel = document.querySelector('.overlay').getBoundingClientRect()
+    const category = document.querySelector('.overlay .category')
+    category.scrollTop = category.scrollHeight
+    const last = category.lastElementChild.getBoundingClientRect()
+    return last.bottom <= category.getBoundingClientRect().bottom + 1 && last.right <= panel.right
+  })()`), true)
+  await page.screenshot('settings-200')
+  await page.press('Escape')
+  await pause(300)
+
+  const large = await layout(page)
+  page.check('the pictures keep the whole stage', [large.scene, large.stage], [normal.scene, normal.stage])
+  page.check('the text is drawn twice as large', Math.round(large.fontSize / normal.fontSize * 100) / 100, 2)
+  page.check('the text box, the menu and the gauges stay within the stage', [isWithin(large.textBox, large.stage), isWithin(large.menu, large.stage), large.gauges.every(gauge => isWithin(gauge, large.stage))], [true, true, true])
+  page.check('the menu stands over the text box, the gauges apart', [large.menu.bottom <= large.textBox.top, overlaps(large.gauges[0], large.gauges[1])], [true, false])
+  await page.screenshot('page-200-150')
+
+  await page.press(' ')
+  await pause(1000)
+  const choosing = await layout(page)
+  page.check('the options stay within the stage, above the menu', [isWithin(choosing.options, choosing.stage), choosing.options.bottom <= choosing.menu.top + 1], [true, true])
+  page.check('every option is within reach', await page.evaluate(`(() => {
+    const menu = document.querySelector('.viewport .choice-menu')
+    menu.scrollTop = menu.scrollHeight
+    const last = [...menu.querySelectorAll('.option')].at(-1).getBoundingClientRect()
+    return last.bottom <= menu.getBoundingClientRect().bottom + 1 && last.right <= menu.getBoundingClientRect().right
+  })()`), true)
+  await page.screenshot('choice-200-150')
+
+  // A phone held upright, then sideways.
+  for (const [name, width, height] of [['phone', 390, 844], ['phone-sideways', 844, 390]]) {
+    await page.setViewport(width, height, 2)
+    await pause(400)
+    const phone = await layout(page)
+    page.check(`on a ${name}, the options stay within the stage`, isWithin(phone.options, phone.stage), true)
+    await page.screenshot(`choice-${name}`)
+  }
+  await page.resetViewport()
+  await pause(300)
+
+  await page.press('ArrowLeft')
+  await pause(600)
+  await page.setViewport(390, 844, 2)
+  await pause(400)
+  const upright = await layout(page)
+  page.check('on a phone, the page stays within the stage', [isWithin(upright.textBox, upright.stage), isWithin(upright.menu, upright.stage)], [true, true])
+  await page.screenshot('page-phone')
+  await page.resetViewport()
+  await pause(300)
+
+  await page.press('o')
+  await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
+  await pause(100)
+  await page.clickButton('Default accessibility', '.overlay .wide-button')
+  await pause(150)
+  page.check('the defaults take the interface back to 100 %', await page.evaluate(`document.querySelector('.overlay [aria-label="Interface size"] .active').textContent.trim()`), '100 %')
+}

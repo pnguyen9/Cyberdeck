@@ -11,7 +11,12 @@ export interface PlayerSettings {
   voiceVolume: number
   /** How fast auto mode reckons the player reads, in characters per second. */
   autoSpeed: number
-  /** How much larger the text is drawn; the text box grows to hold it. */
+  /**
+   * How much larger the whole interface is drawn, its text included: the text box, the buttons, the
+   * choices and the panels. The pictures of the stage keep their size.
+   */
+  interfaceScale: InterfaceScale
+  /** How much larger the text is drawn, on top of the interface's size; the text box grows to hold it. */
   textScale: TextScale
   /** The text in a plain, open font, whatever the game's styles name. */
   readableFont: boolean
@@ -55,8 +60,22 @@ export const TEXT_SPEED_RANGE = { slowest: 10, fastest: 150 } as const
 
 export const AUTO_SPEED_RANGE = { slowest: 6, fastest: 40 } as const
 
+export const INTERFACE_SCALES = [1, 1.25, 1.5, 2] as const
+export type InterfaceScale = (typeof INTERFACE_SCALES)[number]
+
 export const TEXT_SCALES = [1, 1.25, 1.5] as const
 export type TextScale = (typeof TEXT_SCALES)[number]
+
+/**
+ * The text is drawn at most this much larger than a game's own size: larger, a page cut for two
+ * lines would wrap into more than the stage holds above the bottom edge, with the buttons over it.
+ */
+export const LARGEST_TEXT_SCALE = 2
+
+/** How much larger than a game's own size the text is drawn: the interface's size times the text's, up to `LARGEST_TEXT_SCALE`. */
+export function drawnTextScale(settings: Pick<PlayerSettings, 'interfaceScale' | 'textScale'>): number {
+  return Math.min(settings.interfaceScale * settings.textScale, LARGEST_TEXT_SCALE)
+}
 
 /** The default settings, with the default keys of the player's keyboard (`readKeyboardLayout`). */
 export function defaultPlayerSettings(): PlayerSettings {
@@ -70,6 +89,7 @@ export const DEFAULT_CHOICES: Readonly<Omit<PlayerSettings, 'bindings'>> = {
   soundVolume: 0.8,
   voiceVolume: 1,
   autoSpeed: 18,
+  interfaceScale: 1,
   textScale: 1,
   readableFont: false,
   strongContrast: false,
@@ -99,6 +119,7 @@ export function parsePlayerSettings(value: unknown): PlayerSettings {
     soundVolume: isVolume(fields.soundVolume) ? fields.soundVolume : defaults.soundVolume,
     voiceVolume: isVolume(fields.voiceVolume) ? fields.voiceVolume : defaults.voiceVolume,
     autoSpeed: isNumber(fields.autoSpeed) && fields.autoSpeed >= AUTO_SPEED_RANGE.slowest && fields.autoSpeed <= AUTO_SPEED_RANGE.fastest ? fields.autoSpeed : defaults.autoSpeed,
+    interfaceScale: (INTERFACE_SCALES as readonly unknown[]).includes(fields.interfaceScale) ? fields.interfaceScale as InterfaceScale : defaults.interfaceScale,
     textScale: (TEXT_SCALES as readonly unknown[]).includes(fields.textScale) ? fields.textScale as TextScale : defaults.textScale,
     readableFont: fields.readableFont === true,
     strongContrast: fields.strongContrast === true,

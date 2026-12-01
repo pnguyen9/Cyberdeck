@@ -78,7 +78,7 @@ export default async function check(page, { url }) {
   await page.press('o')
   await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
   await pause(100)
-  await page.evaluate(`[...document.querySelectorAll('.overlay .choice-button')].find(button => button.textContent.trim() === '150 %').click()`)
+  await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Text size"] .choice-button')].find(button => button.textContent.trim() === '150 %').click()`)
   await tick('plainer, more readable font')
   await tick('Stronger contrast')
   await tick('Read the pages')

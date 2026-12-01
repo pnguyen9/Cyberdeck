@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { onUnmounted, ref, useTemplateRef } from 'vue'
+import { computed, onUnmounted, ref, useTemplateRef } from 'vue'
 import { actionOf, defaultBindings, PLAYER_ACTIONS, describeInput as describeInputIn, rebind, unbind, type InputBinding, type PlayerAction } from '../input/bindings'
 import { knowsKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
 import { settingsMessages } from '../i18n/settingsMessages'
-import { AUTO_SPEED_RANGE, DEFAULT_CHOICES, MOTION_CHOICES, NAME_PLATE_MOTIONS, NAME_PLATE_PLACES, TEXT_SCALES, TEXT_SPEED_RANGE, type PlayerSettings } from '../settings/playerSettings'
+import { AUTO_SPEED_RANGE, DEFAULT_CHOICES, drawnTextScale, INTERFACE_SCALES, LARGEST_TEXT_SCALE, MOTION_CHOICES, NAME_PLATE_MOTIONS, NAME_PLATE_PLACES, TEXT_SCALES, TEXT_SPEED_RANGE, type PlayerSettings } from '../settings/playerSettings'
 import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
 import LanguageSelect from './LanguageSelect.vue'
 
@@ -28,6 +28,12 @@ const actionLabel = (action: PlayerAction) => text.value.actions[action]
 const listeningFor = ref<PlayerAction | null>(null)
 const notice = ref<string | null>(null)
 
+/** The size the text is drawn at, the interface's and its own together, as the text size's hint says it. */
+const textSizeHelp = computed(() => {
+  const { interfaceScale, textScale } = settings.value
+  return text.value.textSizeHelp(text.value.percent(Math.round(drawnTextScale(settings.value) * 100)), interfaceScale * textScale > LARGEST_TEXT_SCALE)
+})
+
 const isInstant = () => settings.value.textSpeed === 0
 
 const CATEGORIES = ['general', 'accessibility', 'controls'] as const
@@ -40,8 +46,8 @@ function resetSpeedAndVolumes() {
 }
 
 function resetAccessibility() {
-  const { textScale, readableFont, strongContrast, readAloud, untimedChoices, captions, namePlateMotion, namePlatePlace, motion, showKeys } = DEFAULT_CHOICES
-  update({ textScale, readableFont, strongContrast, readAloud, untimedChoices, captions, namePlateMotion, namePlatePlace, motion, showKeys })
+  const { interfaceScale, textScale, readableFont, strongContrast, readAloud, untimedChoices, captions, namePlateMotion, namePlatePlace, motion, showKeys } = DEFAULT_CHOICES
+  update({ interfaceScale, textScale, readableFont, strongContrast, readAloud, untimedChoices, captions, namePlateMotion, namePlatePlace, motion, showKeys })
 }
 
 function update(change: Partial<PlayerSettings>) {
@@ -187,6 +193,23 @@ useDialogFocus(() => categoryArea.value)
 
     <section v-else-if="category === 'accessibility'" ref="categoryArea" class="category general panel-focus" tabindex="0" :aria-label="text.categories.accessibility">
       <div class="setting">
+        <span class="setting-name">{{ text.interfaceSize }}</span>
+        <div class="choices" role="radiogroup" :aria-label="text.interfaceSize">
+          <button
+            v-for="scale in INTERFACE_SCALES"
+            :key="scale"
+            class="choice-button"
+            role="radio"
+            :class="{ active: settings.interfaceScale === scale }"
+            :aria-checked="settings.interfaceScale === scale"
+            @click="update({ interfaceScale: scale })"
+          >
+            {{ text.percent(scale * 100) }}
+          </button>
+        </div>
+        <span class="setting-value">{{ text.interfaceSizeHelp }}</span>
+      </div>
+      <div class="setting">
         <span class="setting-name">{{ text.textSize }}</span>
         <div class="choices" role="radiogroup" :aria-label="text.textSize">
           <button
@@ -201,6 +224,7 @@ useDialogFocus(() => categoryArea.value)
             {{ text.percent(scale * 100) }}
           </button>
         </div>
+        <span class="setting-value">{{ textSizeHelp }}</span>
       </div>
       <label class="check">
         <input type="checkbox" :checked="settings.readableFont" @change="update({ readableFont: ($event.target as HTMLInputElement).checked })">
