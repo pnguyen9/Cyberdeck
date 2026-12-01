@@ -180,6 +180,7 @@ useDialogFocus(() => categoryArea.value)
         <input type="range" :min="AUTO_SPEED_RANGE.slowest" :max="AUTO_SPEED_RANGE.fastest" :value="settings.autoSpeed" :aria-label="text.autoSpeedLabel" @input="update({ autoSpeed: Number(($event.target as HTMLInputElement).value) })">
         <span class="setting-value">{{ text.speed(settings.autoSpeed) }} · {{ text.autoSpeedHelp }}</span>
       </label>
+      <button class="wide-button" @click="resetSpeedAndVolumes">{{ text.defaultSpeedAndVolumes }}</button>
       <div class="setting">
         <span class="setting-name">{{ text.menuButtons }}</span>
         <div class="choices" role="radiogroup" :aria-label="text.menuButtons">
@@ -195,10 +196,9 @@ useDialogFocus(() => categoryArea.value)
             {{ text.menuButtonsChoices[choice] }}
           </button>
         </div>
-        <span class="setting-value">{{ text.menuButtonsHelp }}</span>
+        <span class="setting-value">{{ text.menuButtonsHelp[settings.menuButtons] }}</span>
       </div>
       <button class="wide-button" @click="emit('toggleFullscreen')">{{ isFullscreen ? text.leaveFullscreen : text.fullscreen }}</button>
-      <button class="wide-button" @click="resetSpeedAndVolumes">{{ text.defaultSpeedAndVolumes }}</button>
       <label v-if="languageChoice !== undefined" class="setting">
         <span class="setting-name">{{ text.language }}</span>
         <LanguageSelect v-model="languageChoice" class="language" />

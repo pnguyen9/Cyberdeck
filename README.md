@@ -195,8 +195,8 @@ a new notion gets its word here before it gets code.
 | Skip, Auto | Passing text already read; moving on by itself. | |
 | Settings | The profile's, or a game's own once chosen for it. | `PlayerSettings` |
 | Interface size | How much larger a game's text box, menu, choices, gauges and panels are drawn, and Datajack's own screens; the stage's pictures keep their size. The text is drawn at this size or the text size, whichever is larger. | `PlayerSettings.interfaceScale` |
-| Menu | The row of buttons over the text box while a story plays: Back, Log, Journal, Save, Load, Auto, Skip, Map, Settings. | `PlayerView` |
-| Menu buttons | How the menu shows its buttons: always shown; folded by hand (the default), ☰ at the end of the row folding and unfolding them, as the player leaves them; or shown when needed, folded until ☰ unfolds them for one use. Folded, only ☰ is left, glowing while auto mode or skipping runs, and every key still works. | `PlayerSettings.menuButtons`, `menuFolded` |
+| Menu | The row of buttons over the text box while a story plays: Back, Log, Journal, Save, Load, Auto, Skip, Map, Settings, and ☰ at its end, which folds and unfolds them unless they are always shown. | `PlayerView` |
+| Menu buttons | How the menu shows its buttons: always shown; shown or folded by hand (the default), ☰ at the end of the row folding and unfolding them, as the player leaves them; or shown when needed, folded until ☰ unfolds them for one use. Folded, only ☰ is left, glowing while auto mode or skipping runs, and every key still works. | `PlayerSettings.menuButtons`, `menuFolded` |
 | Keyboard layout | What the player's keyboard prints on each key, where the browser tells it: default letters and key names follow it. | `KeyboardLayout` |
 | Tap, long press, swipe | What a finger does on a touch screen: a left click, a right click, going back (to the right) or moving on (to the left). | `TouchGesture` |
 | Landscape request | On a phone or a tablet, the request to turn the device sideways, or the offer of full screen. | `LandscapeAsk` |
@@ -1128,13 +1128,13 @@ fingers work there too, while nothing changes for the mouse.
 
 The **Settings** screen has three categories. **General** sets the text speed (or each page shown
 at once), the speed of auto mode, the volumes of the music (and videos), the sound effects and the voices, the menu
-buttons, full screen and the language. *Menu buttons* are **Always shown**; **Folded by hand** (the
+buttons, full screen and the language. *Menu buttons* are **Always shown**; **Shown or folded by hand** (the
 default), ☰ at the end of the menu's row folding and unfolding them, folded or not as the player left
 them, in the settings in use, the profile's or the game's own; or **Shown when needed**, folded from
-the start, ☰ unfolding them for one use: using one of them, or moving on, folds them again. Folded,
-only ☰ is left where the row was, the gauges on the left going down to its row and a grid taking the
-space; ☰ glows, and tells screen readers so, while auto mode or skipping moves the story, and every
-key of the menu still works. **Accessibility** sets the size of the interface (100, 125 or 150 %: the text box,
+the start, ☰ unfolding them for one use: using one of them, or moving the story on (not auto mode or
+skipping moving it), folds them again. Folded, only ☰ is left where the row was, and the gauges on the
+left go down to its row: a grid kept clear of those gauges gains the room they leave. ☰ glows, and
+tells screen readers so, while auto mode or skipping moves the story, and every key of the menu still works. **Accessibility** sets the size of the interface (100, 125 or 150 %: the text box,
 the menu, the choices, the gauges and the panels, a game's own CSS with them, and Datajack's library
 and settings screens; the pictures keep the stage) and the size of the text alone (100, 125 or 150 %, the
 text box growing to hold it; the text is drawn at the larger of the two sizes, so that it never
