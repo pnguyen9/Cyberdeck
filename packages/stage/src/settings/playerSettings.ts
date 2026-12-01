@@ -33,7 +33,7 @@ export interface PlayerSettings {
    * soft glow.
    */
   motion: MotionChoice
-  /** Each button of the menu shows its action's first key beside its name. */
+  /** Each button of the menu shows its action's first key beside its name, and buttons that close or go back show Escape. */
   showKeys: boolean
   /**
    * The keys are on the player's keyboard. Settings written before keys followed the keyboard lack

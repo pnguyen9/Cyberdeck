@@ -14,8 +14,11 @@ export interface BacklogLine {
   isChoice: boolean
 }
 
-/** `lockedNote`: in a part played as a game, why the lines can only be read, not gone back to. */
-const props = defineProps<{ lines: BacklogLine[]; lockedNote?: string | null }>()
+/**
+ * `lockedNote`: in a part played as a game, why the lines can only be read, not gone back to.
+ * `showsKeys`: the close button shows its key, as the player's settings ask.
+ */
+const props = defineProps<{ lines: BacklogLine[]; lockedNote?: string | null; showsKeys?: boolean }>()
 
 /** Lines in their styles as they were read, without shaking: a list scrolled through stays still. */
 const shownLines = computed(() => props.lines.map(line => ({
@@ -99,7 +102,7 @@ function lineAScreenAway(buttons: HTMLButtonElement[], fromIndex: number, direct
     <header class="overlay-header">
       <h2>{{ text.log }}</h2>
       <span class="hint">{{ lockedNote ?? text.hint }}</span>
-      <button class="close-button" @click="emit('close')">{{ text.close }} <kbd>{{ escapeKey }}</kbd></button>
+      <button class="close-button" @click="emit('close')">{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
     </header>
     <ol ref="list" class="lines panel-focus" :tabindex="isLocked || lines.length === 0 ? 0 : -1" :aria-label="text.log">
       <li v-if="lines.length === 0" class="empty">{{ text.nothingRead }}</li>

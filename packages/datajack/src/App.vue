@@ -227,6 +227,7 @@ onMounted(async () => {
       :progress="mapShown.progress"
       :close-label="mapShown.returnTo === 'game' ? text.game : text.library"
       :close-inputs="gameSettings.bindings.map"
+      :shows-keys="gameSettings.showKeys"
       @play="playFrom"
       @close="closeMap"
     />
@@ -240,7 +241,7 @@ onMounted(async () => {
       @scope="chooseOwnSettings"
       @close="gameSettingsShown = false"
     />
-    <GalleryView v-else-if="galleryShown !== null" :story="galleryShown.story" :progress="galleryShown.progress" @close="galleryShown = null" />
+    <GalleryView v-else-if="galleryShown !== null" :story="galleryShown.story" :progress="galleryShown.progress" :shows-keys="galleryShown.settings.showKeys" @close="galleryShown = null" />
     <PlayerView
       v-else-if="playing !== null"
       :key="playing.newGame ?? 0"

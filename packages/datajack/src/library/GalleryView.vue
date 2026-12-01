@@ -5,7 +5,8 @@ import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch 
 import { galleryMessages } from '../i18n/galleryMessages'
 
 /** The illustrations of a game this profile has seen, in any playthrough; the others stay locked. */
-const props = defineProps<{ story: PlayableStory; progress: ProgressData }>()
+/** `showsKeys`: the back button shows its key, as the player's settings ask. */
+const props = defineProps<{ story: PlayableStory; progress: ProgressData; showsKeys?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const locale = useLocale()
 const text = useMessages(galleryMessages)
@@ -53,7 +54,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
     <header class="gallery-header">
       <h1>{{ story.project.name }} · {{ text.gallery }}</h1>
       <span class="count">{{ text.seenCount(seenCount, tiles.length) }}</span>
-      <button class="button" @click="emit('close')">← {{ text.library }} <kbd>{{ describeInput({ type: 'key', code: 'Escape' }, locale) }}</kbd></button>
+      <button class="button" @click="emit('close')">← {{ text.library }} <kbd v-if="showsKeys">{{ describeInput({ type: 'key', code: 'Escape' }, locale) }}</kbd></button>
     </header>
     <ul class="tiles">
       <li v-for="tile in tiles" :key="tile.id">

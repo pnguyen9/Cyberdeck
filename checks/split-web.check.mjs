@@ -13,7 +13,7 @@ export default async function check(page, { url, serve }) {
   await pause(300)
   const firstPage = await shownStep(page)
   page.check('the preview plays with the shared stage', firstPage.startsWith('The classroom was empty'), true)
-  page.check('leaving the preview goes back to the project', await page.evaluate(`document.querySelector('.leave-button')?.textContent.trim()`), '← Project Esc')
+  page.check('leaving the preview goes back to the project', await page.evaluate(`document.querySelector('.leave-button')?.textContent.trim()`), '← Project')
   await page.evaluate(`document.querySelector('.leave-button').click()`)
   await pause(500)
   page.check('on the tab it was left from', await page.evaluate(`document.querySelector('.tab.current')?.textContent.trim()`), 'Storyboard')

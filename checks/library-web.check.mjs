@@ -52,7 +52,7 @@ export default async function check(page, { url, assets, serve }) {
   }
   await pause(400)
   const textBeforeLeaving = await shownStep(page)
-  page.check('the leave button names the library', await page.evaluate(`document.querySelector('.leave-button')?.textContent.trim()`), '← Library Esc')
+  page.check('the leave button names the library', await page.evaluate(`document.querySelector('.leave-button')?.textContent.trim()`), '← Library')
   await page.evaluate(`document.querySelector('.leave-button').click()`)
   await pause(800)
   page.check('Continue is offered after playing', await buttonShown('Continue'), true)

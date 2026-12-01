@@ -117,7 +117,7 @@ useDialogFocus(() => categoryArea.value)
   <div class="overlay" role="dialog" :aria-label="text.settings" @click.stop @wheel.stop @contextmenu.stop.prevent @keydown="keepScrollingKeys">
     <header class="overlay-header">
       <h2>{{ text.settings }}</h2>
-      <button class="close-button" @click="emit('close')">{{ text.close }} <kbd>{{ describeInput({ type: 'key', code: 'Escape' }) }}</kbd></button>
+      <button class="close-button" @click="emit('close')">{{ text.close }} <kbd v-if="settings.showKeys">{{ describeInput({ type: 'key', code: 'Escape' }) }}</kbd></button>
     </header>
 
     <div v-if="scope != null" class="scope" role="radiogroup" :aria-label="text.scopeOf(scope.gameName)">
