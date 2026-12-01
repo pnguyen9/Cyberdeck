@@ -1050,7 +1050,7 @@ from game to game. The unfolded card shows the game's cover, description,
 release and chapters (those not installed counted, named, or not mentioned, as the author chose),
 *Continue* from the profile's autosave, *New game*, credits, the *Map* and the *Gallery* of
 illustrations seen, and removal (saves are kept). *Add a game…* or dropping an archive installs it.
-**Settings** opens the profile's settings without starting a game, the same as in a game. A game's card has its own **Settings**: they are the profile's until the player chooses *its own* there (or in the game's settings), starting from the profile's; what changes then changes for that game alone, a slower text for one, a louder music for another, and going back to *the profile's* forgets them. Each card can also **Erase…** its game's progress, its saves, or both. A game in several languages has **Play in** on
+**Settings** opens the profile's settings without starting a game, the same as in a game. A game's card has its own **Settings**: they are the profile's until the player chooses *its own* there (or in the game's settings), starting from the profile's; what changes then changes for that game alone, a slower text for one, a louder music for another, and going back to *the profile's* sets them aside, and choosing *its own* again brings them back. Each card can also **Erase…** its game's progress, its saves, or both. A game in several languages has **Play in** on
 its card: the language picked is kept for that game, by each profile; Datajack's own is taken first when
 the game has it. A save resumes in the language it was played in; one loaded in another language from
 the game's own Load panel resumes at the start of its chapter, with its decisions. On
