@@ -1,5 +1,29 @@
 # Changelog
 
+## 3.12.0 — 2026-12-01
+
+### Both applications
+- An Interface size setting, at 100, 125 or 150 %, draws the text box, menu, choices, gauges and
+  panels larger, while the pictures keep the stage. Text size stays beside it: the text is drawn at
+  the larger of the two, as the setting's line says.
+- A Menu buttons setting keeps the menu's buttons always shown, folded and unfolded by hand with
+  ☰ (or B), or shown when needed, folding again once one is used or the story moves on. Their
+  keys work all the same, and ☰ lights up while auto mode or skipping runs. Folded, the menu
+  leaves its room to the gauges.
+- A grid keeps clear of the gauges.
+- A gauge is as wide as its name needs, from a width growing with the text, up to half the stage;
+  a longer name ends with an ellipsis.
+- Auto mode holds at a choice or a question and goes on once it is answered; only the end of the
+  game or an input on a page stops it.
+- Esc appears on the buttons only with *Show the keys on the buttons*, the setting formerly named
+  *Show the keys on the menu's buttons*.
+
+### Datajack
+- A game's own settings are set aside, not forgotten, while it uses the profile's: chosen again,
+  they come back.
+- The settings screen fills the window, and its settings scroll from anywhere out to the screen's
+  right edge.
+
 ## 3.11.0 — 2026-12-01
 
 ### Datajack
