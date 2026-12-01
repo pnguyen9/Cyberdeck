@@ -35,8 +35,8 @@ describe('player settings', () => {
 
   it('draws the text at the interface size times the text size, never more than twice a game’s own', () => {
     expect(drawnTextScale({ interfaceScale: 1, textScale: 1.5 })).toBe(1.5)
-    expect(drawnTextScale({ interfaceScale: 1.25, textScale: 1.25 })).toBe(1.5625)
-    expect(drawnTextScale({ interfaceScale: 1.5, textScale: 1.5 })).toBe(2)
+    expect(drawnTextScale({ interfaceScale: 1.25, textScale: 1.25 })).toBe(1.25)
+    expect(drawnTextScale({ interfaceScale: 1.25, textScale: 1.5 })).toBe(1.5)
     expect(drawnTextScale({ interfaceScale: 2, textScale: 1.5 })).toBe(2)
   })
 

@@ -11,8 +11,8 @@ const en = {
   interfaceSize: 'Interface size',
   interfaceSizeHelp: 'Buttons, panels and text.',
   textSize: 'Text size',
-  /** `size`: the text's size once the interface's is counted; `isLargest`: the two would make it larger than it is ever drawn. */
-  textSizeHelp: (size: string, isLargest: boolean) => `On top of the interface size: text at ${size}${isLargest ? ', its largest' : ''}.`,
+  /** `size`: the size the text is drawn at, the larger of the interface's and its own. */
+  textSizeHelp: (size: string) => `The text alone, when larger than the interface: text at ${size}.`,
   readableFont: 'A plainer, more readable font',
   strongContrast: 'Stronger contrast behind the text',
   readAloud: 'Read the pages and options aloud',
@@ -93,7 +93,7 @@ const fr: SettingsMessages = {
   interfaceSize: 'Taille de l’interface',
   interfaceSizeHelp: 'Boutons, panneaux et texte.',
   textSize: 'Taille du texte',
-  textSizeHelp: (size, isLargest) => `En plus de la taille de l’interface\u00a0: texte à ${size}${isLargest ? ', sa taille maximale' : ''}.`,
+  textSizeHelp: (size) => `Le texte seul, quand il est plus grand que l’interface\u00a0: texte à ${size}.`,
   readableFont: 'Une police plus simple et plus lisible',
   strongContrast: 'Un contraste plus fort derrière le texte',
   readAloud: 'Lire à voix haute les pages et les options',
