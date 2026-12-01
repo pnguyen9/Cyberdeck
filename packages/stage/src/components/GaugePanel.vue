@@ -29,14 +29,18 @@ function colorOf(gauge: ShownGauge): string {
 
 const text = useMessages(playerMessages)
 
-const corners = computed(() => GAUGE_PLACES
-  .map(place => ({ place, gauges: props.gauges.filter(gauge => gauge.place === place) }))
-  .filter(corner => corner.gauges.length > 0))
+const corners = computed(() => {
+  const shown = GAUGE_PLACES
+    .map(place => ({ place, gauges: props.gauges.filter(gauge => gauge.place === place) }))
+    .filter(corner => corner.gauges.length > 0)
+  const sideOf = (place: string) => place.split(' ')[1]
+  return shown.map(corner => ({ ...corner, sharesSide: shown.some(other => other !== corner && sideOf(other.place) === sideOf(corner.place)) }))
+})
 </script>
 
 <template>
   <div class="gauges" :class="{ 'less-motion': lessMotion }">
-    <div v-for="corner in corners" :key="corner.place" class="corner" :class="corner.place.replace(' ', '-')">
+    <div v-for="corner in corners" :key="corner.place" class="corner" :class="[corner.place.replace(' ', '-'), { 'shares-side': corner.sharesSide }]">
       <div
         v-for="gauge in corner.gauges"
         :key="gauge.counterId"
@@ -86,6 +90,17 @@ const corners = computed(() => GAUGE_PLACES
 .top-right {
   top: 36px;
   right: 48px;
+}
+
+/*
+ * Two stacks on one side share the height between the top and the menu, half each, so that they never
+ * overlap however large the interface is drawn: the gauges beyond a stack's half are cut off. The
+ * shadows show past the cut, which each half leaves room for.
+ */
+.shares-side {
+  max-height: calc((100% - 36px - var(--quick-menu-top, 357px) - 17px - 14px) / 2 - 24px);
+  overflow: clip;
+  overflow-clip-margin: 24px;
 }
 
 /* Above the row of buttons over the text box, which rises with a larger text. */

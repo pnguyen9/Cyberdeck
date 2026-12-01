@@ -64,7 +64,7 @@ import {
 } from '@cyberdeck/core'
 import { AUTOSAVE_SLOT, MANUAL_SLOTS, type SaveStore } from '../saveStore'
 import { stagePicture } from '../stagePicture'
-import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
+import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../textboxLayout'
 import BacklogPanel, { type BacklogLine } from './BacklogPanel.vue'
 import JournalPanel from './JournalPanel.vue'
 import ChoiceMenu from './ChoiceMenu.vue'
@@ -495,7 +495,7 @@ const wasVoiceHeard = ref(false)
  * another waits a reading time from its length, once it is whole, so that text shown at once gets the
  * same time. Videos, title cards, panels, hidden text and whatever the player answers (a choice, a
  * name asked, a grid) hold it, and it goes on once answered. The end stops it, as any input of the
- * player's other than its own does on a page.
+ * player's other than its own does on a page. Going back and loading answer nothing: they stop it anywhere.
  */
 const isAuto = ref(false)
 /** The state of the story beside the stage, for an author testing it. */
@@ -902,6 +902,7 @@ function showNotice(message: string) {
 
 /** `fromMapPoint`: a point of the map, where the lasting values stay as the profile keeps them now. */
 function resume(save: SaveData, fromMapPoint = false) {
+  isAuto.value = false
   forgetTitleCard()
   let outcome: RestoreOutcome = 'exact'
   pendingOption = save.arrivedBy ?? null
@@ -1034,6 +1035,7 @@ function goBackTo(stopIndex: number) {
     return
   }
   openPanel.value = 'none'
+  isAuto.value = false
   errorMessage.value = null
   forgetTitleCard()
   act(() => {
@@ -1162,6 +1164,7 @@ function goBack() {
   if (!runtime.canGoBack) {
     return
   }
+  isAuto.value = false
   errorMessage.value = null
   forgetTitleCard()
   act(() => {
@@ -1480,6 +1483,10 @@ const { isFullscreen, toggleFullscreen } = useFullscreen(() => showNotice(text.v
  */
 const interfaceScale = computed(() => settings.value.interfaceScale)
 const interfaceStage = computed(() => ({ width: STAGE_WIDTH / interfaceScale.value, height: STAGE_HEIGHT / interfaceScale.value }))
+/** The text box's width, padding included, which the menu, a choice drawn below and a grid follow. */
+const boxWidth = computed(() => textboxWidth(interfaceStage.value.width))
+/** The menu's right end over the end of the text's lines. */
+const menuRight = computed(() => (interfaceStage.value.width - boxWidth.value) / 2 + TEXTBOX_PADDING)
 /** In the interface's pixels, which are already drawn at its size. */
 const textScale = computed(() => drawnTextScale(settings.value) / interfaceScale.value)
 
@@ -1525,7 +1532,7 @@ function observeHeight(element: () => unknown, onHeight: (height: number | null)
 
 /** The grid of a `[grid]` takes the stage above the menu, as wide as the text box. */
 const gridArea = computed(() => ({
-  width: Math.min(1600, interfaceStage.value.width - 2 * 48),
+  width: boxWidth.value,
   height: Math.max(120, interfaceStage.value.height - quickMenuTop.value - 64),
 }))
 
@@ -1587,6 +1594,7 @@ onUnmounted(() => {
         '--text-scale': textScale,
         '--quick-menu-bottom': `${quickMenuBottom}px`,
         '--quick-menu-top': `${quickMenuTop}px`,
+        '--box-width': `${boxWidth}px`,
       }"
       @click="onScreenClick"
       @contextmenu="onContextMenu"
@@ -1634,6 +1642,7 @@ onUnmounted(() => {
         :styles="pageStyles"
         :speaker-x="speakerX"
         :stage-width="interfaceStage.width"
+        :box-width="boxWidth"
         :plate-motion="settings.namePlateMotion"
         :plate-place="settings.namePlatePlace"
         :box-classes="boxClasses"
@@ -1645,10 +1654,13 @@ onUnmounted(() => {
       <!-- A grid's caption, its values filled in: the text box keeps it in view while the grid waits, without the mark to go on. -->
       <TextBox
         v-else-if="grid?.grid.caption !== undefined && isHudShown"
+        ref="textBox"
         :speaker="null"
         :text="grid.grid.caption"
         :visible-length="grid.grid.caption.length"
         :is-complete="false"
+        :stage-width="interfaceStage.width"
+        :box-width="boxWidth"
         :plate-motion="settings.namePlateMotion"
         :plate-place="settings.namePlatePlace"
         :box-classes="boxClasses"
@@ -1694,7 +1706,7 @@ onUnmounted(() => {
         <button class="ask-button" type="submit" :disabled="!isTypedNumberTaken">{{ text.confirmName }}</button>
       </form>
       <!-- Kept while a panel is open, hidden, so that closing the panel gives the focus back to the button that opened it. -->
-      <div v-if="isHudShown || openPanel !== 'none'" v-show="isHudShown" ref="quickMenu" class="quick-menu" :class="{ low: fullScreenPages !== null }" :style="fullScreenPages === null ? { bottom: `${quickMenuBottom}px` } : undefined">
+      <div v-if="isHudShown || openPanel !== 'none'" v-show="isHudShown" ref="quickMenu" class="quick-menu" :class="{ low: fullScreenPages !== null }" :style="{ '--menu-right': `${menuRight}px`, ...fullScreenPages === null ? { bottom: `${quickMenuBottom}px` } : {} }">
         <button class="quick-button" :disabled="!canGoBackNow" @click.stop="fromMenu(goBack)">{{ text.back }}<kbd v-if="menuKey('back')" aria-hidden="true">{{ menuKey('back') }}</kbd></button>
         <button class="quick-button" @click.stop="fromMenu(openLog)">{{ text.log }}<kbd v-if="menuKey('log')" aria-hidden="true">{{ menuKey('log') }}</kbd></button>
         <button v-if="isJournalOffered" class="quick-button" @click.stop="fromMenu(() => { openPanel = 'journal' })">{{ text.journal }}<kbd v-if="menuKey('journal')" aria-hidden="true">{{ menuKey('journal') }}</kbd></button>
@@ -1794,8 +1806,10 @@ onUnmounted(() => {
   pointer-events: none;
 }
 
-/* Its own layer: the depth of characters orders them among themselves, never above the text or the menu. */
-/* The whole stage, drawn back to its size within the interface's smaller one. */
+/*
+ * The whole stage, drawn back to its size within the interface's smaller one. Its own layer: the
+ * depth of characters orders them among themselves, never above the text or the menu.
+ */
 .scene {
   isolation: isolate;
   transform-origin: 0 0;
@@ -1831,8 +1845,6 @@ onUnmounted(() => {
 /* Above the box and the speaker's name plate, wherever it stands. */
 .quick-menu {
   position: absolute;
-  /* Its right end over the end of the text's lines, in a text box as wide as the stage lets it be. */
-  --menu-right: calc((100% - min(1664px, 100% - 96px)) / 2 + 72px);
   right: var(--menu-right);
   bottom: 310px;
   display: flex;

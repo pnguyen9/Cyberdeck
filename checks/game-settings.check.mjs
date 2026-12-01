@@ -1,12 +1,17 @@
 // A game's own settings, from its card in the library: at first the profile's, for every game; given
 // its own, it starts from them, and what changes there changes for that game alone, in the game too;
-// back to the profile's, its own are set aside and come back when chosen again.
-import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause } from './harness.mjs'
+// back to the profile's, its own are set aside and come back when chosen again. Its map, opened from
+// the library after a reload, follows its own settings, one window tall.
+import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause, pickOption, playProfile } from './harness.mjs'
 
 export const app = 'datajack'
 
 const STORY = `— Marie: Hello.
-— Marie: Goodbye.`
+— Marie: Goodbye.
+[choice: Farewell]
+> Wave = Wave
+> Walk away = Walk
+The end.`
 
 const motion = page => page.evaluate(`[...document.querySelectorAll('.choice-button')].find(button => button.getAttribute('aria-checked') === 'true' && ['Slides to who speaks', 'Jumps to who speaks', 'Stays put'].includes(button.textContent.trim()))?.textContent.trim() ?? null`)
 const scope = page => page.evaluate(`(() => {
@@ -58,4 +63,31 @@ export default async function check(page, { url, serve }) {
   await page.evaluate(`[...document.querySelectorAll('.scope label')].find(label => label.textContent.trim() === 'its own').querySelector('input').click()`)
   await pause(200)
   page.check('its own again, as they were', [await scope(page), await motion(page)], [['Settings for Own settings:', 'its own'], 'Stays put'])
+
+  await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Interface size"] .choice-button')].find(button => button.textContent.trim() === '150 %').click()`)
+  await pause(200)
+  await page.press('Escape')
+  await pause(300)
+  for (let press = 0; press < 4 && !(await page.evaluate(`!!document.querySelector('.viewport .option')`)); press++) {
+    await page.press(' ')
+    await pause(500)
+  }
+  await pickOption(page, 'Wave')
+  await pause(500)
+
+  // Reloaded, no game has been played: the map opened from the library reads the game's own settings.
+  await page.reload()
+  await page.waitFor('.play-profile, .library')
+  if (await page.evaluate(`!!document.querySelector('.play-profile')`)) {
+    await playProfile(page, 'Pascal')
+  }
+  await openGame(page)
+  await page.clickButton('Map', '.button')
+  await page.waitFor('.map-screen')
+  await pause(300)
+  page.check('its map, from the library, at its own interface size and one window tall', await page.evaluate(`(() => {
+    const map = document.querySelector('.map-screen')
+    return [getComputedStyle(map).zoom, map.getBoundingClientRect().bottom <= window.innerHeight + 1, document.documentElement.scrollHeight <= window.innerHeight]
+  })()`), ['1.5', true, true])
+  await page.screenshot('map-150')
 }

@@ -1,4 +1,5 @@
-// Auto mode holds while the player answers a choice, then goes on by itself; the end stops it.
+// Auto mode holds while the player answers a choice, then goes on by itself; going back from the choice
+// stops it, as it answers nothing; the end stops it.
 import { createProjectWithStory, isEnded, pause, pickOption, shownStep } from './harness.mjs'
 
 const STORY = `A free day.
@@ -23,6 +24,13 @@ export default async function check(page, { url }) {
   await page.press('ArrowDown')
   await pause(300)
   page.check('moving between options keeps it on', await isAutoPressed(page), 'true')
+
+  await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.includes('Back')).click()`)
+  await pause(3000)
+  page.check('Back at the choice stops it, the page before staying', [await isAutoPressed(page), await shownStep(page)], ['false', 'A free day.'])
+  await page.press('a')
+  await pause(3000)
+  page.check('turned on again, it waits at the choice', [await page.evaluate(`document.querySelectorAll('.viewport .option').length`), await isAutoPressed(page)], [2, 'true'])
 
   await pickOption(page, 'Go for a walk')
   await pause(300)

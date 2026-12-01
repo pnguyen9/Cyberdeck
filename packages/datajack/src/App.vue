@@ -150,6 +150,8 @@ const mapShown = shallowRef<{ story: PlayableStory; progress: ProgressData; retu
 async function showMap(story: PlayableStory, returnTo: 'game' | 'library') {
   const progress = await saveStore.value?.readProgress(story.project.id) ?? null
   playing.value = null
+  // From the library, no game was playing: the map takes this game's settings, as the game would.
+  loadGameSettings(story.project.id, story.project.name)
   mapShown.value = { story, progress: progress ?? emptyProgress(story), returnTo }
 }
 
@@ -185,6 +187,9 @@ function playFrom(save: SaveData) {
     playing.value = { story: shown.story, resumeFrom: save, fromMap: true }
   }
 }
+
+/** The application's screens drawn at the interface size the player chose; `--interface-scale` keeps them to the window's height. */
+const zoomed = (scale: number) => ({ zoom: scale, '--interface-scale': scale })
 
 /** Whether the game is the screen shown, rather than its map, its settings or a gallery over it. */
 const isGameShown = computed(() => profile.value !== null && playing.value !== null && mapShown.value === null && !settingsShown.value && !gameSettingsShown.value && galleryShown.value === null)
@@ -236,7 +241,7 @@ onMounted(async () => {
       :close-label="mapShown.returnTo === 'game' ? text.game : text.library"
       :close-inputs="gameSettings.bindings.map"
       :shows-keys="gameSettings.showKeys"
-      :style="{ zoom: gameSettings.interfaceScale }"
+      :style="zoomed(gameSettings.interfaceScale)"
       @play="playFrom"
       @close="closeMap"
     />
@@ -250,7 +255,7 @@ onMounted(async () => {
       @scope="chooseOwnSettings"
       @close="gameSettingsShown = false"
     />
-    <GalleryView v-else-if="galleryShown !== null" :story="galleryShown.story" :progress="galleryShown.progress" :shows-keys="galleryShown.settings.showKeys" :style="{ zoom: galleryShown.settings.interfaceScale }" @close="galleryShown = null" />
+    <GalleryView v-else-if="galleryShown !== null" :story="galleryShown.story" :progress="galleryShown.progress" :shows-keys="galleryShown.settings.showKeys" :style="zoomed(galleryShown.settings.interfaceScale)" @close="galleryShown = null" />
     <PlayerView
       v-else-if="playing !== null"
       :key="playing.newGame ?? 0"
@@ -276,7 +281,7 @@ onMounted(async () => {
       :save-store="saveStore"
       :profile="profile"
       :locks="locks"
-      :style="{ zoom: settings.interfaceScale }"
+      :style="zoomed(settings.interfaceScale)"
       @play="(story, resumeFrom) => playing = { story, resumeFrom }"
       @map="story => showMap(story, 'library')"
       @gallery="showGallery"

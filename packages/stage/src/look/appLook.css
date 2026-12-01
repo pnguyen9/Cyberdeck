@@ -67,7 +67,8 @@ body::before {
 /* The root of a screen of the application's own (projects, library, profiles, gallery): its font, colours and readable box. */
 .app-screen {
   box-sizing: border-box;
-  min-height: 100vh;
+  /* Zoomed, viewport units grow with the zoom: divided back, the screen stays one window tall. */
+  min-height: calc(100vh / var(--interface-scale, 1));
   margin: 0 auto;
   font: 16px/1.5 var(--look-font);
   color: var(--look-text);

@@ -126,7 +126,7 @@ function onClose() {
 
 .about-panel {
   box-sizing: border-box;
-  width: min(520px, calc(100vw - 32px));
+  width: min(520px, calc(100vw / var(--interface-scale, 1) - 32px));
   padding: 24px;
   border: var(--look-border-width) var(--look-border-style) var(--look-border-colour);
   border-radius: 8px;
