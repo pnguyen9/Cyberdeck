@@ -1482,12 +1482,6 @@ const interfaceScale = computed(() => settings.value.interfaceScale)
 const interfaceStage = computed(() => ({ width: STAGE_WIDTH / interfaceScale.value, height: STAGE_HEIGHT / interfaceScale.value }))
 /** In the interface's pixels, which are already drawn at its size. */
 const textScale = computed(() => drawnTextScale(settings.value) / interfaceScale.value)
-/**
- * The row of buttons grows at most to this: larger, it would take two rows over a text box that
- * already fills most of the stage, and reach the gauges at its top.
- */
-const LARGEST_MENU_SCALE = 1.5
-const menuScale = computed(() => Math.min(interfaceScale.value, LARGEST_MENU_SCALE) / interfaceScale.value)
 
 /**
  * The menu stays above the text box, which grows with text the player chose larger. Without a text
@@ -1591,7 +1585,6 @@ onUnmounted(() => {
         height: `${interfaceStage.height}px`,
         transform: `translate(-50%, -50%) scale(${scale * interfaceScale})`,
         '--text-scale': textScale,
-        '--menu-scale': menuScale,
         '--quick-menu-bottom': `${quickMenuBottom}px`,
         '--quick-menu-top': `${quickMenuTop}px`,
       }"
@@ -1846,15 +1839,15 @@ onUnmounted(() => {
   flex-wrap: wrap;
   justify-content: flex-end;
   max-width: calc(100% - var(--menu-right));
-  gap: calc(16px * var(--menu-scale, 1));
+  gap: 16px;
 }
 
 .quick-button {
-  padding: calc(8px * var(--menu-scale, 1)) calc(20px * var(--menu-scale, 1));
+  padding: 8px 20px;
   border: 1px solid rgb(120 220 255 / 0.35);
   border-radius: 8px;
   background: rgb(8 10 16 / 0.85);
-  font: calc(24px * var(--menu-scale, 1))/1.2 system-ui, sans-serif;
+  font: 24px/1.2 system-ui, sans-serif;
   color: #9eeaff;
   cursor: pointer;
 }

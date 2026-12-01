@@ -1126,12 +1126,11 @@ fingers work there too, while nothing changes for the mouse.
 
 The **Settings** screen has three categories. **General** sets the text speed (or each page shown
 at once), the speed of auto mode, the volumes of the music (and videos), the sound effects and the voices, full screen and
-the language. **Accessibility** sets the size of the interface (100, 125, 150 or 200 %: the text box,
+the language. **Accessibility** sets the size of the interface (100, 125 or 150 %: the text box,
 the menu, the choices, the gauges and the panels, a game's own CSS with them, and Datajack's library
-and settings screens; the pictures keep the stage, and the menu grows to 150 % at most, so that it
-takes little room over the text box) and the size of the text alone (100, 125 or 150 %, the
+and settings screens; the pictures keep the stage) and the size of the text alone (100, 125 or 150 %, the
 text box growing to hold it; the text is drawn at the larger of the two sizes, so that it never
-grows past twice its size, where a page cut for two lines still fits on the stage), a plainer font, a stronger contrast behind the text, pages and options read aloud by
+grows past 150 %, where a page cut for two lines still fits on the stage with the gauges), a plainer font, a stronger contrast behind the text, pages and options read aloud by
 the voice of the browser or the system (a page with a voice of its own is heard instead), timed
 choices that wait for the player, the captions of videos that have them, and the name over the text
 box: sliding to the character speaking (the default), jumping there, or staying put at the left,

@@ -72,7 +72,10 @@ const corners = computed(() => GAUGE_PLACES
   display: flex;
   flex-direction: column;
   gap: 14px;
-  width: min(460px, 50% - 72px);
+  /* As wide as the longest name needs, from a width that grows with the text up to half the stage. */
+  width: max-content;
+  min-width: min(460px * var(--text-scale, 1), 50% - 72px);
+  max-width: calc(50% - 72px);
 }
 
 .top-left {

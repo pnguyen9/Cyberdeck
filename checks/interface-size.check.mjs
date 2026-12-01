@@ -1,12 +1,13 @@
 // Interface size, beside Text size: the text box, the menu, the choices, the gauges and the panels drawn
-// larger, the pictures keeping the stage; the two sizes multiplying, the text at most twice its size,
-// everything within the stage at 200 % × 150 %, on a desktop and on a phone; Reset taking it back to 100 %.
+// larger, the pictures keeping the stage; the text drawn at the larger of the two sizes; everything
+// within the stage at 150 %, the menu clear of the gauges, on a desktop and on a phone; a gauge widening
+// to show a long name whole; Reset taking it back to 100 %.
 import { createProjectWithStory, pause } from './harness.mjs'
 
 const STORY = `[counter: Courage = 6]
-[counter: Nerve = 4]
+[counter: Fear of the Bottomless Pit = 4]
 [gauge: Courage / 10 top left numbers]
-[gauge: Nerve / 10 top right numbers]
+[gauge: Fear of the Bottomless Pit / 10 top right numbers]
 — Ada: This page is long on purpose, as long as two full lines of the text box allow, so that a larger interface wraps it onto more lines than before.
 [choice: Answer]
 > Speak up, loud and clear, for everyone to hear = Speak
@@ -24,6 +25,7 @@ const layout = page => page.evaluate(`(() => {
     menu: box(document.querySelector('.viewport .quick-menu')),
     options: box(document.querySelector('.viewport .choice-menu')),
     gauges: [...document.querySelectorAll('.viewport .corner')].map(box),
+    namesCutShort: [...document.querySelectorAll('.viewport .gauge .label')].filter(label => label.scrollWidth > label.clientWidth).length,
     // As drawn: the size laid out, times how much the interface's stage is scaled.
     fontSize: parseFloat(getComputedStyle(document.querySelector('.viewport .textbox .text') ?? document.body).fontSize)
       * document.querySelector('.viewport .screen').getBoundingClientRect().width / document.querySelector('.viewport .screen').offsetWidth,
@@ -57,10 +59,10 @@ export default async function check(page, { url }) {
   await chooseSize(page, 'Interface size', '125 %')
   await chooseSize(page, 'Text size', '150 %')
   page.check('the larger text size wins', (await hints(page))[1], 'The text alone, when larger than the interface: text at 150 %.')
-  await chooseSize(page, 'Interface size', '200 %')
-  await chooseSize(page, 'Text size', '150 %')
-  page.check('the larger interface size wins', (await hints(page))[1], 'The text alone, when larger than the interface: text at 200 %.')
-  page.check('the panel is drawn larger', Math.round(await titleHeight() / normalTitle * 10) / 10, 2)
+  await chooseSize(page, 'Interface size', '150 %')
+  await chooseSize(page, 'Text size', '125 %')
+  page.check('the larger interface size wins', (await hints(page))[1], 'The text alone, when larger than the interface: text at 150 %.')
+  page.check('the panel is drawn larger', Math.round(await titleHeight() / normalTitle * 10) / 10, 1.5)
   page.check('the categories still fit and scroll', await page.evaluate(`(() => {
     const panel = document.querySelector('.overlay').getBoundingClientRect()
     const category = document.querySelector('.overlay .category')
@@ -68,16 +70,17 @@ export default async function check(page, { url }) {
     const last = category.lastElementChild.getBoundingClientRect()
     return last.bottom <= category.getBoundingClientRect().bottom + 1 && last.right <= panel.right
   })()`), true)
-  await page.screenshot('settings-200')
+  await page.screenshot('settings-150')
   await page.press('Escape')
   await pause(300)
 
   const large = await layout(page)
   page.check('the pictures keep the whole stage', [large.scene, large.stage], [normal.scene, normal.stage])
-  page.check('the text is drawn twice as large', Math.round(large.fontSize / normal.fontSize * 100) / 100, 2)
+  page.check('the text is drawn half as large again', Math.round(large.fontSize / normal.fontSize * 100) / 100, 1.5)
   page.check('the text box, the menu and the gauges stay within the stage', [isWithin(large.textBox, large.stage), isWithin(large.menu, large.stage), large.gauges.every(gauge => isWithin(gauge, large.stage))], [true, true, true])
-  page.check('the menu stands over the text box, the gauges apart', [large.menu.bottom <= large.textBox.top, overlaps(large.gauges[0], large.gauges[1])], [true, false])
-  await page.screenshot('page-200-150')
+  page.check('the menu stands over the text box, the gauges apart and clear of it', [large.menu.bottom <= large.textBox.top, overlaps(large.gauges[0], large.gauges[1]), large.gauges.some(gauge => overlaps(gauge, large.menu))], [true, false, false])
+  page.check('a long gauge name is shown whole', large.namesCutShort, 0)
+  await page.screenshot('page-150')
 
   await page.press(' ')
   await pause(1000)
@@ -89,7 +92,7 @@ export default async function check(page, { url }) {
     const last = [...menu.querySelectorAll('.option')].at(-1).getBoundingClientRect()
     return last.bottom <= menu.getBoundingClientRect().bottom + 1 && last.right <= menu.getBoundingClientRect().right
   })()`), true)
-  await page.screenshot('choice-200-150')
+  await page.screenshot('choice-150')
 
   // A phone held upright, then sideways.
   for (const [name, width, height] of [['phone', 390, 844], ['phone-sideways', 844, 390]]) {

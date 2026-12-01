@@ -60,7 +60,7 @@ export const TEXT_SPEED_RANGE = { slowest: 10, fastest: 150 } as const
 
 export const AUTO_SPEED_RANGE = { slowest: 6, fastest: 40 } as const
 
-export const INTERFACE_SCALES = [1, 1.25, 1.5, 2] as const
+export const INTERFACE_SCALES = [1, 1.25, 1.5] as const
 export type InterfaceScale = (typeof INTERFACE_SCALES)[number]
 
 export const TEXT_SCALES = [1, 1.25, 1.5] as const
