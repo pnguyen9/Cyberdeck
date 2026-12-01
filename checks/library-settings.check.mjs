@@ -1,6 +1,6 @@
 // Datajack's settings open from the library, before any game: on a screen of their own, drawn as in a
 // game and kept for the profile, filling the window, its scrolling area out to the right edge;
-// Escape goes back to the library.
+// Escape goes back to the library, drawn at the interface size chosen, its least height still one window.
 import { createProfile, pause } from './harness.mjs'
 
 export default async function check(page, { serve }) {
@@ -28,8 +28,15 @@ export default async function check(page, { serve }) {
   await page.screenshot('settings-phone')
   await page.resetViewport()
   await pause(300)
+  await page.evaluate(`[...document.querySelectorAll('.settings-screen [aria-label="Interface size"] .choice-button')].find(button => button.textContent.trim() === '150 %').click()`)
+  await pause(100)
   await page.press('Escape')
   await pause(300)
   page.check('Escape goes back to the library', await page.evaluate(`!!document.querySelector('.library') && !document.querySelector('.settings-screen')`), true)
+  page.check('the library is drawn at 150 %, its least height one window', await page.evaluate(`(() => {
+    const library = document.querySelector('.library')
+    return [getComputedStyle(library).zoom, Math.round(parseFloat(getComputedStyle(library).minHeight) * 1.5) === window.innerHeight]
+  })()`), ['1.5', true])
+  await page.screenshot('library-150')
   page.check('what was chosen is kept for the profile', await page.evaluate(`Object.entries(localStorage).find(([key]) => key.startsWith('datajack:settings:'))?.[1].includes('"namePlateMotion":"fixed"')`), true)
 }

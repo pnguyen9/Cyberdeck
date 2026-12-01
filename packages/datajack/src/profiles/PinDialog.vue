@@ -268,8 +268,8 @@ async function checkCurrent(pin: string) {
 <style scoped>
 .pin-dialog {
   box-sizing: border-box;
-  width: min(360px, calc(100vw - 32px));
-  max-height: calc(100vh - 32px);
+  width: min(360px, calc(100vw / var(--interface-scale, 1) - 32px));
+  max-height: calc(100vh / var(--interface-scale, 1) - 32px);
   padding: 20px 24px;
   border: var(--look-border-width) var(--look-border-style) var(--look-border-colour);
   border-radius: 10px;

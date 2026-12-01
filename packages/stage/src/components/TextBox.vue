@@ -6,8 +6,7 @@ import {
   TEXTBOX_FONT_SIZE,
   TEXTBOX_LINE_HEIGHT,
   TEXTBOX_MAX_LINES,
-  TEXTBOX_TEXT_WIDTH,
-  STAGE_WIDTH,
+  TEXTBOX_PADDING,
 } from '../textboxLayout'
 
 const props = defineProps<{
@@ -20,7 +19,9 @@ const props = defineProps<{
   /** Where the speaker stands on stage, in percent of its width: the name plate sits above; null at the left. */
   speakerX?: number | null
   /** The width of the stage the box is laid out on, smaller than the pictures' when the interface is drawn larger. */
-  stageWidth?: number
+  stageWidth: number
+  /** The box's own width, padding included, as `textboxWidth` gives it for that stage. */
+  boxWidth: number
   /** As the player chose: sliding to the speaker, jumping there, or staying at one place over the box. */
   plateMotion?: 'slide' | 'jump' | 'fixed'
   platePlace?: 'left' | 'middle' | 'right'
@@ -41,24 +42,16 @@ const frameStyle = (url: string | null | undefined, width: number) => url == nul
 }
 const boxStyle = computed(() => frameStyle(props.boxFrame, 48))
 
-/**
- * The box is centred on the stage, as wide as its text and padding; on a stage too narrow for it,
- * it keeps the margin it has below, and its lines wrap as a larger text's do.
- */
-const BOX_PADDING = 72
-const BOX_MARGIN = 48
-const stageWidth = computed(() => props.stageWidth ?? STAGE_WIDTH)
-const boxWidth = computed(() => Math.min(TEXTBOX_TEXT_WIDTH + 2 * BOX_PADDING, stageWidth.value - 2 * BOX_MARGIN))
 /** Keeps the plate over the box, whatever the length of the name. */
 const PLATE_MARGIN = 160
 
 const plateStyle = computed(() => {
   const fixedPlace = props.plateMotion === 'fixed' ? props.platePlace ?? 'left' : null
   const centre = fixedPlace === 'middle'
-    ? boxWidth.value / 2
+    ? props.boxWidth / 2
     : fixedPlace !== null || props.speakerX == null
       ? null
-      : Math.min(Math.max(props.speakerX / 100 * stageWidth.value - (stageWidth.value - boxWidth.value) / 2, PLATE_MARGIN), boxWidth.value - PLATE_MARGIN)
+      : Math.min(Math.max(props.speakerX / 100 * props.stageWidth - (props.stageWidth - props.boxWidth) / 2, PLATE_MARGIN), props.boxWidth - PLATE_MARGIN)
   return {
     // At the right, the plate keeps the margin it has at the left.
     ...(fixedPlace === 'right' ? { left: 'auto', right: '56px' } : centre === null ? {} : { left: `${centre}px`, transform: 'translateX(-50%)' }),
@@ -70,7 +63,8 @@ const plateStyle = computed(() => {
 
 const runs = computed(() => textRuns(props.text, props.visibleLength, props.styles ?? []))
 
-const textWidth = computed(() => `${boxWidth.value - 2 * BOX_PADDING}px`)
+const textWidth = computed(() => `${props.boxWidth - 2 * TEXTBOX_PADDING}px`)
+const padding = `${TEXTBOX_PADDING}px`
 const fontSize = `${TEXTBOX_FONT_SIZE}px`
 const textHeight = `${TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT * TEXTBOX_MAX_LINES}px`
 /** In pixels, inherited as such: a larger style draws larger letters without making its line taller. */
@@ -96,7 +90,7 @@ const lineHeight = `${TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT}px`
   transform: translateX(-50%);
   box-sizing: content-box;
   width: v-bind(textWidth);
-  padding: 44px 72px 40px;
+  padding: 44px v-bind(padding) 40px;
 }
 
 /* How the box and the plate look, below anything a game's CSS says: `.text-box`, `.name-plate`, a character's class. */

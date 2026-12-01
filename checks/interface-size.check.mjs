@@ -1,10 +1,12 @@
 // Interface size, beside Text size: the text box, the menu, the choices, the gauges and the panels drawn
 // larger, the pictures keeping the stage; the text drawn at the larger of the two sizes; everything
 // within the stage at 150 %, the menu clear of the gauges, on a desktop and on a phone; a gauge widening
-// to show a long name whole; Reset taking it back to 100 %.
-import { createProjectWithStory, pause } from './harness.mjs'
+// to show a long name whole; a grid's caption within the stage, under the menu and the grid; Reset
+// taking it back to 100 %.
+import { createProjectWithStory, pause, pickOption } from './harness.mjs'
 
-const STORY = `[counter: Courage = 6]
+const STORY = `[list: Shown = a | b | c | d]
+[counter: Courage = 6]
 [counter: Fear of the Bottomless Pit = 4]
 [gauge: Courage / 10 top left numbers]
 [gauge: Fear of the Bottomless Pit / 10 top right numbers]
@@ -13,6 +15,8 @@ const STORY = `[counter: Courage = 6]
 > Speak up, loud and clear, for everyone to hear = Speak
 > Say nothing at all, and wait = Silent
 > Walk away from the whole business = Leave
+[choice: Cell grid 2 × 2 from Shown]
+> Picked {Cell} of the grid, its caption long enough to fill the text box from one side to the other.
 The end.`
 
 /** Where the parts of the interface stand, in pixels of the window, and the stage they must keep within. */
@@ -24,6 +28,7 @@ const layout = page => page.evaluate(`(() => {
     textBox: box(document.querySelector('.viewport .textbox')),
     menu: box(document.querySelector('.viewport .quick-menu')),
     options: box(document.querySelector('.viewport .choice-menu')),
+    grid: box(document.querySelector('.viewport .grid-menu')),
     gauges: [...document.querySelectorAll('.viewport .corner')].map(box),
     namesCutShort: [...document.querySelectorAll('.viewport .gauge .label')].filter(label => label.scrollWidth > label.clientWidth).length,
     // As drawn: the size laid out, times how much the interface's stage is scaled.
@@ -55,13 +60,13 @@ export default async function check(page, { url }) {
   await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
   await pause(100)
   const normalTitle = await titleHeight()
-  page.check('Interface size comes first, each size saying what it changes', await hints(page), ['Buttons, panels and text.', 'The text alone, when larger than the interface: text at 100 %.'])
+  page.check('Interface size comes first, each size saying what it changes', await hints(page), ['Buttons, panels and text.', 'The text alone, if set larger than the interface: text shown at 100 %.'])
   await chooseSize(page, 'Interface size', '125 %')
   await chooseSize(page, 'Text size', '150 %')
-  page.check('the larger text size wins', (await hints(page))[1], 'The text alone, when larger than the interface: text at 150 %.')
+  page.check('the larger text size wins', (await hints(page))[1], 'The text alone, if set larger than the interface: text shown at 150 %.')
   await chooseSize(page, 'Interface size', '150 %')
   await chooseSize(page, 'Text size', '125 %')
-  page.check('the larger interface size wins', (await hints(page))[1], 'The text alone, when larger than the interface: text at 150 %.')
+  page.check('the larger interface size wins', (await hints(page))[1], 'The text alone, if set larger than the interface: text shown at 150 %.')
   page.check('the panel is drawn larger', Math.round(await titleHeight() / normalTitle * 10) / 10, 1.5)
   page.check('the categories still fit and scroll', await page.evaluate(`(() => {
     const panel = document.querySelector('.overlay').getBoundingClientRect()
@@ -115,7 +120,15 @@ export default async function check(page, { url }) {
   await page.resetViewport()
   await pause(300)
 
-  await page.press('o')
+  await page.press(' ')
+  await pause(1000)
+  await pickOption(page, 'Say nothing at all, and wait')
+  await pause(1000)
+  const grid = await layout(page)
+  page.check('a grid\'s caption stays within the stage, the menu and the grid above it', [isWithin(grid.textBox, grid.stage), grid.menu.bottom <= grid.textBox.top, grid.grid.bottom <= grid.menu.top + 1], [true, true, true])
+  await page.screenshot('grid-150')
+
+  await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Settings').click()`)
   await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
   await pause(100)
   await page.clickButton('Default accessibility', '.overlay .wide-button')

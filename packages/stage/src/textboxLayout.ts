@@ -12,6 +12,16 @@ export const TEXTBOX_FONT_SIZE = 44
 export const TEXTBOX_LINE_HEIGHT = 1.5
 export const TEXTBOX_FONT_FAMILY = 'Georgia, "Times New Roman", serif'
 export const TEXTBOX_MAX_LINES = 2
+export const TEXTBOX_PADDING = 72
+const TEXTBOX_MARGIN = 48
+
+/**
+ * The text box is centred on the stage, as wide as its text and padding; on a stage too narrow for
+ * it, it keeps the margin it has below, and its lines wrap as a larger text's do.
+ */
+export function textboxWidth(stageWidth: number): number {
+  return Math.min(TEXTBOX_TEXT_WIDTH + 2 * TEXTBOX_PADDING, stageWidth - 2 * TEXTBOX_MARGIN)
+}
 
 /** Measures with the textbox font, so pagination agrees with what the textbox will show. */
 export function createTextboxLayout(): PageLayout {

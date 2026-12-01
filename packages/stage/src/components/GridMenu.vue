@@ -9,14 +9,12 @@ import { createTouchTracker } from '../input/touchTracker'
  * A choice shown as rows of picture buttons: each place shows the picture its list names, or the
  * value itself without one. The arrows move from tile to tile, Enter or Space picks; the story's
  * own keys wait while the grid has the focus.
- */
-/**
+ *
  * `start`: the tile focused first, the one picked last, so that the keyboard goes on from there.
  * `bindings`: the player's, whose *Mark a tile* inputs mark on a grid that marks.
+ * `area`: what the grid may take on the stage, above the menu.
  */
-/** `area`: what the grid may take on the stage, above the menu; left out, the room left over the menu at its usual place. */
-const props = defineProps<{ grid: StoredGrid; items: readonly string[]; catalog: StageCatalog; start: number; bindings: Bindings; area?: { width: number; height: number } }>()
-const DEFAULT_AREA = { width: 1600, height: 660 }
+const props = defineProps<{ grid: StoredGrid; items: readonly string[]; catalog: StageCatalog; start: number; bindings: Bindings; area: { width: number; height: number } }>()
 const emit = defineEmits<{ pick: [number: number]; mark: [number: number] }>()
 /**
  * A grid that marks too, `marking Flag`: the player's *Mark a tile* inputs, F and a right click unless
@@ -69,7 +67,7 @@ function onTileButton(event: MouseEvent, number: number | null) {
 
 const GAP = 6
 const tileSize = computed(() => {
-  const { width, height } = props.area ?? DEFAULT_AREA
+  const { width, height } = props.area
   return Math.floor(Math.min((width - GAP * (props.grid.columns - 1)) / props.grid.columns, (height - GAP * (props.grid.rows - 1)) / props.grid.rows))
 })
 const tiles = computed(() => props.items.map((item, index) => ({

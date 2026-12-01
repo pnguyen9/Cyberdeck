@@ -170,7 +170,7 @@ onUnmounted(() => {
 .choice-menu.below {
   inset: auto 0 48px;
   left: 50%;
-  width: min(1664px, 100% - 96px);
+  width: var(--box-width);
   max-height: calc(var(--quick-menu-bottom, 310px) - 64px);
   transform: translateX(-50%);
   display: flex;
