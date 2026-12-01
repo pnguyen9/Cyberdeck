@@ -12,8 +12,8 @@ export interface SlotSummary {
   save: SaveData | null
 }
 
-/** `file`: the playthrough as a file to download, when saving. */
-const props = defineProps<{ mode: 'save' | 'load'; slots: SlotSummary[]; file?: { url: string; name: string } | null }>()
+/** `file`: the playthrough as a file to download, when saving; `showsKeys`: the close button shows its key, as the player's settings ask. */
+const props = defineProps<{ mode: 'save' | 'load'; slots: SlotSummary[]; file?: { url: string; name: string } | null; showsKeys?: boolean }>()
 const emit = defineEmits<{ close: []; pick: [slot: string] }>()
 
 const locale = useLocale()
@@ -36,7 +36,7 @@ useDialogFocus(() => slotButtons.value?.find(button => !button.disabled) ?? clos
   <div class="overlay" role="dialog" :aria-label="mode === 'save' ? text.save : text.load" @click.stop @wheel.stop @keydown="keepScrollingKeys">
     <header class="overlay-header">
       <h2>{{ mode === 'save' ? text.save : text.load }}</h2>
-      <button ref="closeButton" class="close-button" @click="emit('close')">{{ text.close }} <kbd>{{ escapeKey }}</kbd></button>
+      <button ref="closeButton" class="close-button" @click="emit('close')">{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
     </header>
     <div class="slots">
       <button

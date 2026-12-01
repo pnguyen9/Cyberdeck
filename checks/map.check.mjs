@@ -83,7 +83,7 @@ export default async function check(page, { url, serve }) {
   page.check('with both options tried', await page.evaluate(`document.querySelectorAll('.options li.untried').length`), 0)
   page.check('each line leaving the choice says the option it follows', await page.evaluate(`[...document.querySelectorAll('.curves .line-label')].map(label => label.textContent).join(' / ')`), 'Board it / Stay')
   await page.screenshot('map')
-  await page.clickButton('← Game Esc', '.close-button')
+  await page.clickButton('← Game', '.close-button')
   await pause(1200)
   page.check('closing the map goes back to the game', await page.evaluate(`!!document.querySelector('.viewport .text') || !!document.querySelector('.viewport .end-screen')`), true)
   await page.evaluate(`document.querySelector('.leave-button').click()`)

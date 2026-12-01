@@ -14,7 +14,7 @@ import { useScrollEdges } from '../useScrollEdges'
  * in part; its points tell all their values. `switchLabel`: a button to show the other map.
  */
 /** `closeInputs`: the player's inputs for the map, which close it as they open it. */
-const props = defineProps<{ story: PlayableStory; progress: ProgressData; closeLabel: string; ignoresLocks?: boolean; everyPath?: { isWhole: boolean } | null; switchLabel?: string; closeInputs?: readonly InputBinding[] }>()
+const props = defineProps<{ story: PlayableStory; progress: ProgressData; closeLabel: string; ignoresLocks?: boolean; everyPath?: { isWhole: boolean } | null; switchLabel?: string; closeInputs?: readonly InputBinding[]; showsKeys?: boolean }>()
 const emit = defineEmits<{ play: [save: SaveData]; close: []; switch: [] }>()
 const text = useMessages(mapMessages)
 /** What a point held of what the journal shows players, as it was then: shown on hovering its card, or with its button. */
@@ -390,7 +390,7 @@ const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, 
 <template>
   <div ref="screen" class="map-screen" tabindex="-1" @keydown="onScreenKeydown">
     <header class="map-header">
-      <button class="close-button" @click="emit('close')">← {{ closeLabel }} <kbd>{{ escapeKey }}</kbd></button>
+      <button class="close-button" @click="emit('close')">← {{ closeLabel }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
       <h1>{{ story.project.name }} <span class="subtitle">{{ everyPath != null ? text.everyPath : text.routesExplored }}</span></h1>
       <p v-if="map.endingsTotal > 0" class="endings">{{ text.endingsReached(map.endingsReached, map.endingsTotal) }}</p>
       <button v-if="switchLabel !== undefined" class="close-button switch-button" @click="emit('switch')">{{ switchLabel }}</button>

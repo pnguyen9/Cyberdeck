@@ -1146,7 +1146,8 @@ layout (Chromium and the desktop applications: on AZERTY, Auto mode is the key p
 action still on the US defaults of an earlier version moves to those of the player's keyboard.
 Firefox and Safari do not tell the layout: there, keys are placed and named as on a US keyboard,
 and on another layout a name may differ from the letter printed on the key. *Show the keys on the
-menu's buttons*, in **Accessibility**, writes each button's first key beside its name. Keys act
+buttons*, in **Accessibility**, writes each menu button's first key beside its name, and Esc on
+the buttons that close a panel or go back; without it, buttons show no keys, as on a phone. Keys act
 alone: with Ctrl, Alt or ⌘ held they stay the browser's shortcuts, and a key held down repeats only
 moving on and going back. A default key another action already holds, the player's own choice, is
 left to it. Datajack keeps the settings per

@@ -10,7 +10,8 @@ import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
  * What the player holds, as far as the author shows it: the items of a bag, a counter's number, the
  * endings reached. Nothing the author did not choose to show.
  */
-const props = defineProps<{ story: PlayableStory; snapshot: PlayerSnapshot; endingIds: readonly string[] }>()
+/** `showsKeys`: the close button shows its key, as the player's settings ask. */
+const props = defineProps<{ story: PlayableStory; snapshot: PlayerSnapshot; endingIds: readonly string[]; showsKeys?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const locale = useLocale()
 const text = useMessages(playerMessages)
@@ -26,7 +27,7 @@ useDialogFocus(() => entries.value)
   <div class="overlay" role="dialog" :aria-label="text.journal" @click.stop @wheel.stop @keydown="keepScrollingKeys">
     <header class="overlay-header">
       <h2 id="journal-title">{{ text.journal }}</h2>
-      <button class="close-button" @click="emit('close')">{{ text.close }} <kbd>{{ escapeKey }}</kbd></button>
+      <button class="close-button" @click="emit('close')">{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
     </header>
     <div ref="entries" class="entries panel-focus" tabindex="0" aria-labelledby="journal-title">
       <p v-if="isEmpty" class="empty">{{ text.journalEmpty }}</p>

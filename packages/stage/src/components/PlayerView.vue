@@ -1662,8 +1662,8 @@ onUnmounted(() => {
         @change="changeHeld"
         @close="isStateShown = false"
       />
-      <JournalPanel v-if="openPanel === 'journal'" :story="story" :snapshot="snapshot" :ending-ids="remembered.endingIds" @close="openPanel = 'none'" />
-      <BacklogPanel v-if="openPanel === 'log'" :lines="backlogLines" :locked-note="lockedNote" @close="openPanel = 'none'" @go-back="goBackTo" />
+      <JournalPanel v-if="openPanel === 'journal'" :story="story" :snapshot="snapshot" :ending-ids="remembered.endingIds" :shows-keys="settings.showKeys" @close="openPanel = 'none'" />
+      <BacklogPanel v-if="openPanel === 'log'" :lines="backlogLines" :locked-note="lockedNote" :shows-keys="settings.showKeys" @close="openPanel = 'none'" @go-back="goBackTo" />
       <SettingsPanel
         v-if="openPanel === 'settings'"
         v-model="settings"
@@ -1679,6 +1679,7 @@ onUnmounted(() => {
         :mode="openPanel"
         :slots="slotSummaries"
         :file="saveFile"
+        :shows-keys="settings.showKeys"
         @close="openPanel = 'none'"
         @pick="pickSlot"
       />
@@ -1709,7 +1710,7 @@ onUnmounted(() => {
         </div>
       </div>
     </div>
-    <button class="leave-button" :aria-label="leaveLabel" @click="leave">← <span class="leave-label">{{ leaveLabel }} <kbd>{{ escapeKey }}</kbd></span></button>
+    <button class="leave-button" :aria-label="leaveLabel" @click="leave">← <span class="leave-label">{{ leaveLabel }} <kbd v-if="settings.showKeys">{{ escapeKey }}</kbd></span></button>
   </div>
 </template>
 
