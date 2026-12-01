@@ -1,6 +1,6 @@
 // Cyberdeck and Datajack apart: the engine previews with the stage they share and exports the game,
 // the player has no editing of its own and plays the archive as the preview did.
-import { createProfile, createProjectWithSample, exportGame, installGame, pause, shownStep } from './harness.mjs'
+import { createProfile, createProjectWithSample, exportGame, installGame, openGame, pause, shownStep } from './harness.mjs'
 
 export default async function check(page, { url, serve }) {
   await page.navigate(url)
@@ -26,6 +26,7 @@ export default async function check(page, { url, serve }) {
   page.check('Datajack opens the library after the profile', (await page.evaluate(`document.querySelector('.empty')?.textContent.trim()`))?.startsWith('No games yet'), true)
   page.check('Datajack has no editing of its own', await page.evaluate(`[...document.querySelectorAll('button, label')].some(element => /sandbox|import|preview/i.test(element.textContent))`), false)
   await installGame(page, archive)
+  await openGame(page)
   page.check('it installs the archive', await page.statusText(), 'The Letter 1.0 installed.')
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport .text')

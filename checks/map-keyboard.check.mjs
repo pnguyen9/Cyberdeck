@@ -1,7 +1,7 @@
 // The map from the keyboard, in Datajack and in Cyberdeck's map of every path: it opens focused on a
 // card, the arrows go from card to card, Tab goes through the card's own buttons and then leaves the
 // map, Escape goes back from a button to its card, and Enter plays from the card.
-import { createProfile, createProjectWithStory, exportGame, installGame, pause, pickOption, playUntilStop, shownStep } from './harness.mjs'
+import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause, pickOption, playUntilStop, shownStep } from './harness.mjs'
 
 const STORY = `[counter: Bond = 0]
 A free day.
@@ -92,6 +92,7 @@ export default async function check(page, { url, serve }) {
   // Datajack: the map of the paths played.
   await createProfile(page, await serve('datajack'), 'Pascal')
   await installGame(page, archive)
+  await openGame(page)
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport')
   await pause(500)

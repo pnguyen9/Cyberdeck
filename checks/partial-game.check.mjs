@@ -2,7 +2,7 @@
 // library counts one chapter, and not the ending only that chapter leads to; running out of chapters
 // is no ending; the end screen says the story goes on, in the words the route taken gave, and the map
 // shows no end where the next chapter is.
-import { createProfile, createProjectWithStory, exportGame, installGame, pause, shownStep } from './harness.mjs'
+import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause, shownStep } from './harness.mjs'
 
 const STORY = `# Monday
 The week begins.
@@ -29,6 +29,7 @@ export default async function check(page, { url, serve }) {
 
   await createProfile(page, await serve('datajack'), 'Pascal')
   await installGame(page, archive)
+  await openGame(page)
   page.check('the library says nothing of the chapter left out, nor of the ending only it leads to', await page.evaluate(`document.querySelector('.chapters')?.textContent.trim()`), '1 chapter')
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport')

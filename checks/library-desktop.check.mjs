@@ -2,7 +2,7 @@
 // assets stored by content and served to the page, played, resumed after a restart, removed with their files but not the saves;
 // then a sample added from the shelf.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { exportSampleGame, installGame, pause } from './harness.mjs'
+import { exportSampleGame, installGame, libraryGames, openGame, pause } from './harness.mjs'
 
 export const app = 'datajack-desktop'
 
@@ -28,6 +28,7 @@ export default async function check(page, { home, output, assets, serve }) {
   await page.clickButton('Close', '.about-panel .close')
   await pause(200)
   await installGame(page, archive)
+  await openGame(page)
   page.check('installing reports the game', await page.statusText(), 'The Letter 1.0 installed.')
   page.check('the cover is served from the installed files', await page.evaluate(`(() => { const image = document.querySelector('.cover img'); return image !== null && image.src.startsWith('datajack://app/installed-assets/') && image.naturalWidth > 0 })()`), true)
   const games = readdirSync(`${gamesFolder}`)
@@ -49,7 +50,8 @@ export default async function check(page, { home, output, assets, serve }) {
   await page.screenshot('desktop-playing')
 
   await page.restart()
-  page.check('the library is there after a restart', await page.evaluate(`document.querySelector('.game h2')?.textContent`), 'The Letter 1.0')
+  page.check('the library is there after a restart', await libraryGames(page), 'The Letter 1.0')
+  await openGame(page)
   await page.clickButton('Continue', '.button')
   await page.waitFor('.viewport .text')
   await pause(800)
@@ -71,5 +73,5 @@ export default async function check(page, { home, output, assets, serve }) {
   const sampleGames = readdirSync(`${gamesFolder}`)
   page.check('the sample is a game of the library, as files', sampleGames.length === 1 && existsSync(`${gamesFolder}/${sampleGames[0]}/game.json`), true)
   page.check('and the shelf says it is in the library', await page.evaluate(`[...document.querySelectorAll('.samples .sample')].find(card => card.querySelector('h3').textContent === 'Pairs').querySelector('.in-library')?.textContent`), 'In your library')
-  page.check('its cover is served from the installed files', await page.evaluate(`document.querySelector('.game .cover img')?.src.startsWith('datajack://app/installed-assets/') === true`), true)
+  page.check('its cover is served from the installed files', await page.evaluate(`document.querySelector('.games .card-cover img')?.src.startsWith('datajack://app/installed-assets/') === true`), true)
 }

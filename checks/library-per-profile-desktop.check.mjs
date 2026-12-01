@@ -3,7 +3,7 @@
 // removing a profile deletes its folder and the files nobody else uses, while its saves stay; the games
 // installed before each profile had its own library go into every profile, after a restart too.
 import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync } from 'node:fs'
-import { askProfileRemoval, exportSampleGame, installGame, libraryGames, newProfile, pause, playProfile, switchProfile, switchTo } from './harness.mjs'
+import { askProfileRemoval, exportSampleGame, installGame, libraryGames, newProfile, openGame, pause, playProfile, switchProfile, switchTo } from './harness.mjs'
 
 export const app = 'datajack-desktop'
 
@@ -17,6 +17,7 @@ export default async function check(page, { home, output, assets, serve }) {
   }
   const assetCount = () => readdirSync(`${libraryFolder}/assets`).length
   const remove = async () => {
+    await openGame(page)
     await page.clickButton('Remove', '.link-button')
     await pause(200)
     await page.evaluate(`document.querySelector('.game .confirmation .button.danger').click()`)
@@ -37,6 +38,7 @@ export default async function check(page, { home, output, assets, serve }) {
   page.check('removing it from Alex’s library deletes Alex’s copy only', [gamesOf('Alex').length, gamesOf('Pascal').length, assetCount()], [0, 1, assetsOnce])
   await switchTo(page, 'Pascal')
   page.check('Pascal still has it', await libraryGames(page), 'The Letter 1.0')
+  await openGame(page)
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport .text')
   await pause(500)

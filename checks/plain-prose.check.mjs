@@ -1,6 +1,6 @@
 // A Word document of plain prose only (no heading, dialogue or tag) made into a game and played to its end
 // in Datajack. fixtures/plain.docx is fixtures/plain.html saved by LibreOffice.
-import { createProfile, createProject, exportGame, installGame, pause, shownStep } from './harness.mjs'
+import { createProfile, createProject, exportGame, installGame, openGame, pause, shownStep } from './harness.mjs'
 
 export default async function check(page, { url, fixtures, serve }) {
   await createProject(page, url, 'The Clockmaker')
@@ -14,6 +14,7 @@ export default async function check(page, { url, fixtures, serve }) {
 
   await createProfile(page, await serve('datajack'), 'Reader')
   await installGame(page, archive)
+  await openGame(page)
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport .text')
   await pause(300)

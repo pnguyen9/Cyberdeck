@@ -6,7 +6,7 @@
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { createProfile, createProject, exportSampleGame, installGame, middleOf, middleOfElement, pause, shownStep } from './harness.mjs'
+import { createProfile, createProject, exportSampleGame, installGame, middleOf, middleOfElement, openGame, pause, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -49,6 +49,7 @@ export default async function check(page, { url, assets, output, serve }) {
   const archive = await exportSampleGame(`${output}/cyberdeck`, await serve('cyberdeck'), assets)
   await createProfile(page, url, 'Pascal')
   await installGame(page, archive)
+  await openGame(page)
 
   await emulatePhone(page, 'portrait')
   page.check('the phone is a screen without a mouse', await page.evaluate(`matchMedia('(hover: none)').matches`), true)

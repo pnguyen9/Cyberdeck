@@ -3,7 +3,7 @@
 // would take the player back, each point telling, hovered, what the journal showed then (a counter
 // shown while not zero left out at 0); once an ending
 // is reached, everything comes back.
-import { createProfile, createProjectWithStory, exportGame, installGame, pause, shownStep } from './harness.mjs'
+import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -28,6 +28,7 @@ export default async function check(page, { url, serve }) {
   const archive = await exportGame(page, 'forward.zip')
   await createProfile(page, url, 'Pascal')
   await installGame(page, archive)
+  await openGame(page)
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport .text')
   await pause(600)

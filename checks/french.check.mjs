@@ -1,7 +1,7 @@
 // Both applications in French: Cyberdeck once its language is chosen, the editor's own words around
 // the story syntax, which stays as written; then Datajack, its screens in the player's language and
 // the game's own words in the story's.
-import { createProfile, exportGame, installGame, openChapterBoard, pause, shownStep } from './harness.mjs'
+import { createProfile, exportGame, installGame, openChapterBoard, openGame, pause, shownStep } from './harness.mjs'
 
 const STORY = `# Chapitre 1
 [decision multi: Indices = Lettre | Clé]
@@ -66,6 +66,7 @@ export default async function check(page, { url, serve }) {
   await choose('.language-select', 'fr')
   await pause(300)
   await installGame(page, archive)
+  await openGame(page)
   page.check('Datajack speaks French once chosen', await page.evaluate(`document.querySelector('.game .button.primary')?.textContent.trim()`), 'Jouer')
   await page.evaluate(`document.querySelector('.game .button.primary').click()`)
   await page.waitFor('.viewport')

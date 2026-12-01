@@ -4,7 +4,7 @@
 // another profile, under a free name, never replacing Pascal; a zip locked with a password, a game chosen
 // as a profile and a profile file added as a game are each refused in words a player understands.
 import { readFileSync, writeFileSync } from 'node:fs'
-import { askProfileRemoval, createProfile, exportSampleGame, installGame, libraryGames, pause, playProfile, profileAction, switchProfile, typePin } from './harness.mjs'
+import { askProfileRemoval, createProfile, exportSampleGame, installGame, libraryGames, openGame, pause, playProfile, profileAction, switchProfile, typePin } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -36,6 +36,7 @@ export default async function check(page, { url, output, assets, serve }) {
   // Pascal: a game, an autosave, its progress, a setting and a PIN.
   await createProfile(page, url, 'Pascal')
   await installGame(page, archive)
+  await openGame(page)
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport .text')
   await page.press(' ')
@@ -94,6 +95,7 @@ export default async function check(page, { url, output, assets, serve }) {
   await playProfile(page, 'Pascal')
   page.check('entering it asks its PIN', await hint(), 'Enter it to play as Pascal.')
   await typePin(page, '1234')
+  await openGame(page)
   page.check('its game is back, with its pictures', [await libraryGames(page), await coverShown()], ['The Letter 1.0', true])
   page.check('its save, progress and setting too', [await hasContinue(), await keptFor(importedId)], [true, { progress: true, setting: true, pin: true }])
 

@@ -1,6 +1,6 @@
 // Illustrations: made in Cyberdeck with their file, shown over the stage when Datajack plays the game,
 // and collected in the game's gallery, those not seen yet locked.
-import { createProfile, exportGame, installGame, pause, shownStep } from './harness.mjs'
+import { createProfile, exportGame, installGame, openGame, pause, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -38,6 +38,7 @@ export default async function check(page, { url, assets, serve }) {
 
   await createProfile(page, url, 'Pascal')
   await installGame(page, archive)
+  await openGame(page)
   page.check('the card counts the illustrations seen', (await page.evaluate(`document.querySelector('.chapters')?.textContent`))?.includes('illustrations seen: 0 of 2'), true)
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport')

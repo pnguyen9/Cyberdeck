@@ -1,7 +1,7 @@
 // The editor end to end: projects, import, problems, cast and files, details, chapters, preview,
 // reload, partial export, backup and restore; then the partial export installed in Datajack.
 import { readdirSync } from 'node:fs'
-import { createProfile, createProject, focusStoryCard, installGame, pause, showStory, shownStep } from './harness.mjs'
+import { createProfile, createProject, focusStoryCard, installGame, openGame, pause, showStory, shownStep } from './harness.mjs'
 
 export default async function check(page, { url, assets, serve }) {
   const chapterTitles = () => page.evaluate(`[...document.querySelectorAll('.story-level .chapter:not(.scene) .title')].map(title => title.textContent).join(' | ')`)
@@ -13,7 +13,8 @@ export default async function check(page, { url, assets, serve }) {
 
   await page.navigate(url)
   await page.waitFor('.new-project')
-  page.check('Cyberdeck starts on the projects', (await page.evaluate(`document.querySelector('.muted')?.textContent`))?.startsWith('No project yet'), true)
+  // The list says it is empty once the projects are read, a moment after the screen shows.
+  page.check('Cyberdeck starts on the projects', await page.waitUntil(`[...document.querySelectorAll('.muted')].some(line => line.textContent.startsWith('No project yet'))`, 4000), true)
   await createProject(page, url, 'The Letter')
   await page.watchViolations()
   page.check('a new project opens on the import', await page.evaluate(`document.querySelector('.tab.current')?.textContent.trim()`), 'Import')
@@ -129,6 +130,7 @@ export default async function check(page, { url, assets, serve }) {
 
   await createProfile(page, await serve('datajack'), 'Pascal')
   await installGame(page, archive)
+  await openGame(page)
   page.check('Datajack installs the update', await page.statusText(), 'The Letter 1.0 installed.')
   page.check('and counts the chapter it lacks, without naming it', await page.evaluate(`document.querySelector('.chapters')?.textContent.trim()`), '1 of 2 chapters')
   await page.screenshot('datajack-partial')

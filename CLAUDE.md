@@ -40,6 +40,13 @@ Once a version's features are all in (not between them), in this order:
    new features.
 2. All web checks and desktop checks. They take about half an hour together: run them once, at the
    end, rather than after every small change; a targeted check is enough along the way.
+   A version of localised changes (a sample, one view, one package) runs only the checks its changes
+   reach: the checks of the touched feature and of the code that uses what changed (follow shared
+   helpers and components to their callers). Desktop checks only when desktop code or what it
+   packages changed. Its review is scoped the same way: `/code-review` over the files where bugs can
+   hide (shared code, new interaction logic), not the whole diff; checks, docs and samples already
+   exercised by their checks need none. A usability review only when a new screen or interaction
+   was not designed with the maintainer beforehand.
 3. Two reviews of the whole diff since the previous tag, run in parallel:
    - `/code-review high --max-findings all <previous tag>...HEAD`, without `--fix`: bugs,
      optimisation (efficiency, dead code, duplication, reuse of existing helpers) and the

@@ -1,9 +1,11 @@
 // The battle sample in docs/sample/minigames: its text imports without a problem, its pictures and
 // sounds, given as the zip they come in, each find their entry; played, the three creatures line up
 // and the one picked steps forward, the others back, until the player sees the others again or
-// teams up with it; a duel shows both creatures with their gauges, a strike empties some of the foe's,
+// teams up with it; a duel shows both creatures with their gauges, each turn saying who moves first
+// (Pyrrup, the quickest, here), a strike empties some of the foe's,
 // and the duel ends in a win or a loss, counted in the journal; another battle lines the three up
-// again on a clear stage; leaving the arena ends on the record.
+// again on a clear stage; each new duel's foe is one not fought yet; leaving the arena ends on the
+// record.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -12,11 +14,15 @@ import { createProject, pause, shownStep } from './harness.mjs'
 const sample = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'sample', 'minigames', 'battle')
 
 const options = page => page.evaluate(`[...document.querySelectorAll('.viewport .option')].map(option => option.textContent.trim())`)
+/** Goes on until options show, returning the lines passed on the way. */
 async function untilOptions(page, limit = 12) {
+  const passed = []
   for (let press = 0; press < limit && (await options(page)).length === 0; press++) {
+    passed.push(await shownStep(page))
     await page.press(' ')
     await pause(450)
   }
+  return passed
 }
 const pick = (page, text) => page.evaluate(`[...document.querySelectorAll('.viewport .option')].find(option => option.textContent.trim() === ${JSON.stringify(text)}).click()`)
 const gauges = page => page.evaluate(`[...document.querySelectorAll('.viewport .gauge')].map(gauge => ({
@@ -25,6 +31,8 @@ const gauges = page => page.evaluate(`[...document.querySelectorAll('.viewport .
   share: Number(gauge.getAttribute('aria-valuenow')),
   corner: gauge.parentElement.className.replace('corner ', ''),
 }))`)
+/** The creature Rei sends out, read from its gauge. */
+const foe = page => gauges(page).then(shown => /^Rei's (\w+)$/.exec(shown[1]?.label ?? '')?.[1] ?? null)
 /** Where each creature on stage stands and how its depth scales it, as [left, scale], sorted from left to right. */
 const lineUp = page => page.evaluate(`[...document.querySelectorAll('.viewport .character')].map(character => [character.style.left, character.style.scale])`)
   .then(places => places.sort((one, other) => parseFloat(one[0]) - parseFloat(other[0])))
@@ -32,11 +40,11 @@ const LINE_UP_OPTIONS = ['Pyrrup: quick and fierce, but fragile', 'Fernling: slo
 /** The three creatures side by side, at the same depth, as `lineUp` reads them. */
 const LINED_UP = [['18%', '1'], ['50%', '1'], ['82%', '1']]
 
-/** Picks an option, then waits for the next options. */
+/** Picks an option, then waits for the next options, returning the lines passed on the way. */
 async function pickThen(page, text) {
   await pick(page, text)
   await pause(600)
-  await untilOptions(page)
+  return untilOptions(page)
 }
 
 /** Strikes until the duel is over: every turn ends on its menu, or the duel on asking for another. */
@@ -81,11 +89,14 @@ export default async function check(page, { url }) {
   page.check('seeing the others again lines the three up again', await options(page), LINE_UP_OPTIONS)
   page.check('back in their places', await lineUp(page), LINED_UP)
   await pickThen(page, 'Pyrrup: quick and fierce, but fragile')
-  await pickThen(page, 'Team up with Pyrrup')
+  const firstTurn = await pickThen(page, 'Team up with Pyrrup')
+  // The foe is drawn: against another Pyrrup, a tie, yours still moves first.
+  page.check('the quicker creature moves first, and the turn says so before its moves', ['Your Pyrrup is quicker, and moves first.', 'Two Pyrrups, just as quick as each other: yours moves first, out of sheer keenness.'].includes(firstTurn.at(-1)), true)
   page.check('a turn offers the moves, no potion at full health', await options(page), ['Strike', 'Ember burst (3 left)', 'Guard'])
   const before = await gauges(page)
+  const foes = [await foe(page)]
   page.check('both gauges show, each over its creature, with their numbers', before.map(gauge => [gauge.corner, gauge.share]), [['top-left', 100], ['top-right', 100]])
-  page.check('yours reads its health', before[0]?.numbers, '34 / 34')
+  page.check('yours reads its health', before[0]?.numbers, '37 / 37')
   page.check('each gauge is named by its creature', before[0]?.label === 'Your Pyrrup' && /^Rei's (Pyrrup|Fernling|Ripplet)$/.test(before[1]?.label ?? ''), true)
   // The moves sit along the bottom, in one row, leaving the creatures in view.
   page.check('the moves are laid out in a row along the bottom of the stage', await page.evaluate(`(() => {
@@ -114,7 +125,17 @@ export default async function check(page, { url }) {
   await pickThen(page, 'Ripplet: steady in everything')
   await pickThen(page, 'Team up with Ripplet')
   page.check('the chosen one alone stands with the foe', await page.evaluate(`document.querySelectorAll('.viewport .character').length`), 2)
-  page.check('with its own health', (await gauges(page))[0]?.numbers, '40 / 40')
+  foes.push(await foe(page))
+  page.check('the second duel\'s foe is one not fought yet', foes[1] !== null && foes[1] !== foes[0], true)
+  // A quicker foe has had its first move by the time the moves show.
+  page.check('with its own health', (await gauges(page))[0]?.numbers.endsWith(' / 40'), true)
+  await strikeUntilOver(page)
+  await pickThen(page, 'Another battle')
+  await pickThen(page, 'One duel')
+  await pickThen(page, 'Fernling: slow and sturdy')
+  await pickThen(page, 'Team up with Fernling')
+  foes.push(await foe(page))
+  page.check('the third duel\'s foe is the one left', foes[2] !== null && !foes.slice(0, 2).includes(foes[2]), true)
   await strikeUntilOver(page)
   await pick(page, 'Leave the arena')
   await pause(800)
@@ -122,5 +143,5 @@ export default async function check(page, { url }) {
     await page.press(' ')
     await pause(450)
   }
-  page.check('leaving ends on the record', /^Battles won: [012]\. Battles lost: [012]\. Gauntlets cleared: 0\.$/.test(await shownStep(page)), true)
+  page.check('leaving ends on the record', /^Battles won: [0-3]\. Battles lost: [0-3]\. Gauntlets cleared: 0\.$/.test(await shownStep(page)), true)
 }

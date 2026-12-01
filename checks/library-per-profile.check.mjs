@@ -3,7 +3,7 @@
 // and plays it; removing or erasing touches one library only; the samples' shelf is per profile, the
 // pictures two profiles have stored once; removing a profile deletes its library; and the games
 // installed before each profile had its own library go into every profile there is.
-import { askProfileRemoval, createProfile, createProjectWithStory, exportGame, installGame, libraryGames, pause, playProfile, shownStep, switchProfile, switchTo as switchToProfile } from './harness.mjs'
+import { addSample, askProfileRemoval, createProfile, createProjectWithStory, exportGame, installGame, libraryGames, openGame, pause, playProfile, shownStep, switchProfile, switchTo as switchToProfile } from './harness.mjs'
 
 const STORY = `# One
 The first page of the diary.`
@@ -67,17 +67,13 @@ export default async function check(page, { url, serve }) {
     const card = [...document.querySelectorAll('.shelf .sample')].find(candidate => candidate.querySelector('h3').textContent === ${JSON.stringify(name)})
     return card.querySelector('button')?.textContent.trim() ?? card.querySelector('.in-library')?.textContent.trim()
   })()`)
-  const addSample = async name => {
-    await page.evaluate(`[...document.querySelectorAll('.shelf .sample')].find(card => card.querySelector('h3').textContent === ${JSON.stringify(name)}).querySelector('button').click()`)
-    await pause(2500)
-    return page.evaluate(`document.querySelector('.shelf .sample [role=status]')?.textContent`)
-  }
   const confirmation = () => page.evaluate(`document.querySelector('.confirmation p')?.textContent.trim()`)
-  const gameCard = name => `[...document.querySelectorAll('.games .game')].find(card => card.querySelector('h2').textContent.trim().startsWith(${JSON.stringify(name)}))`
+  /** The panel of the game unfolded, with its buttons. */
+  const gamePanel = `document.querySelector('.games .game')`
 
   await installGame(page, older)
   page.check('Pascal installs the diary', [await libraryGames(page), await page.statusText()], ['Diary 1.0', 'Diary 1.0 installed.'])
-  page.check('Pascal adds a sample', await addSample('Pairs'), 'Pairs 1.0 installed.')
+  page.check('Pascal adds a sample', await addSample(page, 'Pairs'), 'Pairs 1.0 installed.')
   const assetsOnce = (await page.evaluate(STORE_COUNTS)).assets
 
   await switchTo('Alex')
@@ -85,20 +81,21 @@ export default async function check(page, { url, serve }) {
   page.check('its shelf offers the sample Pascal added', await shelfState('Pairs'), 'Add to library')
   await installGame(page, older)
   page.check('Alex installs the same diary, as any new game, nothing said of Pascal', [await libraryGames(page), await page.statusText()], ['Diary 1.0', 'Diary 1.0 installed.'])
-  page.check('Alex adds the same sample', await addSample('Pairs'), 'Pairs 1.0 installed.')
+  page.check('Alex adds the same sample', await addSample(page, 'Pairs'), 'Pairs 1.0 installed.')
   page.check('their pictures are stored once', (await page.evaluate(STORE_COUNTS)).assets, assetsOnce)
   await installGame(page, newer)
   page.check('Alex updates the diary', [await libraryGames(page), await page.statusText()], ['Diary 2.0,Pairs 1.0', 'Diary 2.0: updated One.'])
 
   await switchTo('Pascal')
   page.check('Pascal keeps the version installed', await libraryGames(page), 'Diary 1.0,Pairs 1.0')
-  await page.evaluate(`${gameCard('Diary')}.querySelector('.button.primary').click()`)
+  await openGame(page, 'Diary')
+  await page.evaluate(`${gamePanel}.querySelector('.button.primary').click()`)
   await page.waitFor('.viewport .text')
   await pause(500)
   page.check('and plays it', await shownStep(page), 'The first page of the diary.')
   await page.evaluate(`document.querySelector('.leave-button').click()`)
   await pause(800)
-  await page.evaluate(`[...${gameCard('Diary')}.querySelectorAll('.link-button')].find(button => button.textContent.trim() === 'Remove').click()`)
+  await page.evaluate(`[...${gamePanel}.querySelectorAll('.link-button')].find(button => button.textContent.trim() === 'Remove').click()`)
   await pause(300)
   page.check('removing asks about Pascal’s library', await confirmation(), 'Remove Diary from your library? Your saves are kept, for when you install it again.')
   await page.evaluate(`document.querySelector('.game .confirmation .button.danger').click()`)
@@ -134,7 +131,7 @@ export default async function check(page, { url, serve }) {
   await page.waitFor('.profile-name')
   page.check('an earlier game is no longer where it was', (await page.evaluate(STORE_COUNTS)).games, 0)
   await playProfile(page, 'Alex')
-  await page.waitFor('.game h2')
+  await page.waitFor('.game-card')
   page.check('Alex has the earlier game', await libraryGames(page), 'Diary 1.0')
   await switchTo('Kim')
   page.check('Kim, made before, has it too', await libraryGames(page), 'Diary 1.0')
