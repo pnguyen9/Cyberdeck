@@ -1,4 +1,5 @@
 import type { PlayerAction } from '../input/bindings'
+import type { MenuButtons } from '../settings/playerSettings'
 
 /** The settings panel, the actions players bind inputs to included. */
 const en = {
@@ -40,6 +41,7 @@ const en = {
     save: 'Save',
     load: 'Load',
     map: 'Map',
+    foldMenu: 'Fold or unfold the menu',
     hideText: 'Hide the text',
     settings: 'Settings',
     fullscreen: 'Full screen',
@@ -63,6 +65,9 @@ const en = {
   voices: 'Voices',
   autoSpeed: 'Auto mode',
   autoSpeedLabel: 'Reading speed of auto mode',
+  menuButtons: 'Menu buttons',
+  menuButtonsChoices: { always: 'Always shown', byHand: 'Folded by hand', whenNeeded: 'Shown when needed' } as Record<MenuButtons, string>,
+  menuButtonsHelp: '☰ folds and unfolds them. Shown when needed, they fold again once one is used or the story moves on. Their keys work all the same.',
   autoSpeedHelp: 'On a page with a voice, auto mode waits for the voice to finish instead.',
   voicesVolume: 'Voices volume',
   percent: (value: number) => `${value} %`,
@@ -121,6 +126,7 @@ const fr: SettingsMessages = {
     save: 'Sauvegarder',
     load: 'Charger',
     map: 'Carte',
+    foldMenu: 'Replier ou déplier le menu',
     hideText: 'Masquer le texte',
     settings: 'Paramètres',
     fullscreen: 'Plein écran',
@@ -144,6 +150,9 @@ const fr: SettingsMessages = {
   voices: 'Voix',
   autoSpeed: 'Lecture automatique',
   autoSpeedLabel: 'Vitesse de la lecture automatique',
+  menuButtons: 'Boutons du menu',
+  menuButtonsChoices: { always: 'Toujours affichés', byHand: 'Repliables à la main', whenNeeded: 'Affichés au besoin' },
+  menuButtonsHelp: '☰ les replie et les déplie. Affichés au besoin, ils se replient dès que l’on s’en sert ou que l’histoire avance. Leurs touches fonctionnent dans tous les cas.',
   autoSpeedHelp: 'Sur une page avec une voix, la lecture automatique attend la fin de la réplique, quelle que soit cette vitesse.',
   voicesVolume: 'Volume des voix',
   percent: value => `${value} %`,

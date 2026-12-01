@@ -68,7 +68,7 @@ import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../tex
 import BacklogPanel, { type BacklogLine } from './BacklogPanel.vue'
 import JournalPanel from './JournalPanel.vue'
 import ChoiceMenu from './ChoiceMenu.vue'
-import GridMenu from './GridMenu.vue'
+import GridMenu, { gridTileSize } from './GridMenu.vue'
 import SaveLoadPanel, { type SlotSummary } from './SaveLoadPanel.vue'
 import SettingsPanel from './SettingsPanel.vue'
 import StatePanel from './StatePanel.vue'
@@ -78,7 +78,7 @@ import { useFullscreen, useStageScale } from './stageWindow'
 import TextBox from './TextBox.vue'
 import { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from '../settings/lessMotion'
 import FullScreenText from './FullScreenText.vue'
-import GaugePanel from './GaugePanel.vue'
+import GaugePanel, { type GaugeReach } from './GaugePanel.vue'
 import { preparePicture } from './animatedPictures'
 import { spriteFeet } from './spriteFeet'
 import type { StyledPart } from '../textRuns'
@@ -521,8 +521,59 @@ function takeOverFromAuto() {
 /** A button of the menu pressed, other than Auto itself, takes over from auto mode. */
 function fromMenu(action: () => void) {
   takeOverFromAuto()
+  foldOnceUsed()
   action()
 }
+
+/** The Auto button, which does not take over from auto mode as the others do; shown when needed, the menu folds after it as after them. */
+function autoFromMenu() {
+  foldOnceUsed()
+  toggleAuto()
+}
+
+/** Unfolded by ☰ for one use, when the menu's buttons are shown when needed. */
+const isMenuUnfoldedOnce = ref(false)
+/** Only ☰ shows of the menu, its buttons folded away; their keys still work. */
+const isMenuFolded = computed(() => {
+  switch (settings.value.menuButtons) {
+    case 'always':
+      return false
+    case 'byHand':
+      return settings.value.menuFolded
+    case 'whenNeeded':
+      return !isMenuUnfoldedOnce.value
+  }
+})
+const foldButton = useTemplateRef<HTMLButtonElement>('foldButton')
+
+function toggleMenu() {
+  if (settings.value.menuButtons === 'byHand') {
+    settings.value = { ...settings.value, menuFolded: !settings.value.menuFolded }
+  } else if (settings.value.menuButtons === 'whenNeeded') {
+    isMenuUnfoldedOnce.value = !isMenuUnfoldedOnce.value
+  }
+}
+
+function foldOnceUsed() {
+  isMenuUnfoldedOnce.value = false
+}
+
+// Moving on folds again the buttons shown when needed.
+watch(() => snapshot.value.step, foldOnceUsed)
+
+/**
+ * A button reached by keyboard, folded away, hands the focus to ☰ before it goes: the keyboard stays
+ * on the menu, and a panel the button opened gives the focus back there.
+ */
+watch(isMenuFolded, isFolded => {
+  const focused = document.activeElement
+  if (isFolded && focused instanceof HTMLElement && focused !== foldButton.value && quickMenu.value?.contains(focused) === true && focused.matches(':focus-visible')) {
+    foldButton.value?.focus({ preventScroll: true })
+  }
+})
+
+/** What ☰ tells screen readers: that auto mode or skipping moves the story, as its glow shows, so that it never runs unseen behind a folded menu. */
+const foldButtonLabel = computed(() => text.value.menuButton(isAuto.value ? 'auto' : isSkipping.value ? 'skip' : null))
 
 function toggleAuto() {
   isAuto.value = !isAuto.value
@@ -1284,6 +1335,15 @@ function perform(action: PlayerAction) {
     toggleAuto()
     return
   }
+  // Folding the menu changes what shows, not where the story stands: auto and skipping go on.
+  if (action === 'foldMenu') {
+    if (isTextHidden.value) {
+      isTextHidden.value = false
+    } else {
+      toggleMenu()
+    }
+    return
+  }
   takeOverFromAuto()
   // A video is passed by moving on, or by skipping; going back, the menus and leaving still work over it.
   if (playingVideo.value !== null && (action === 'advance' || action === 'skip' || action === 'hideText')) {
@@ -1509,6 +1569,8 @@ observeHeight(() => quickMenu.value, height => {
 const quickMenuBottom = computed(() => Math.max(choice.value?.below === true ? QUICK_MENU_BOTTOM : QUICK_MENU_BOTTOM / interfaceScale.value, textBoxTop.value ?? 0))
 /** Where the menu's top edge stands over the bottom: what goes above it (options, gauges, a grid) stays clear of its rows. */
 const quickMenuTop = computed(() => quickMenuBottom.value + quickMenuHeight.value)
+/** The menu's top edge on the stage's left: folded, it keeps only ☰, at its right end, and the left is free down to its row. */
+const quickMenuTopLeft = computed(() => isMenuFolded.value ? quickMenuBottom.value : quickMenuTop.value)
 
 /** Follows the height of an element while it is shown; null once it is gone. */
 function observeHeight(element: () => unknown, onHeight: (height: number | null) => void) {
@@ -1530,11 +1592,29 @@ function observeHeight(element: () => unknown, onHeight: (height: number | null)
   onUnmounted(() => observer.disconnect())
 }
 
-/** The grid of a `[grid]` takes the stage above the menu, as wide as the text box. */
-const gridArea = computed(() => ({
-  width: boxWidth.value,
-  height: Math.max(120, interfaceStage.value.height - quickMenuTop.value - 64),
-}))
+/** What the gauges' stacks take of the stage, as they measure it. */
+const gaugeReach = ref<GaugeReach>({ top: 0, bottom: 0, side: 0 })
+/** Between a grid and what stands around it: the stage's top edge, the gauges, the menu. */
+const GRID_MARGIN = { top: 40, around: 24 }
+
+/**
+ * The grid of a `[grid]` takes the stage above the menu, as wide as the text box at most, clear of
+ * the gauges: between their stacks, or below and above them across the stage, whichever draws its
+ * tiles larger.
+ */
+const gridArea = computed(() => {
+  const menuGap = quickMenuTop.value + GRID_MARGIN.around
+  const full = { width: boxWidth.value, top: GRID_MARGIN.top, height: Math.max(120, interfaceStage.value.height - GRID_MARGIN.top - menuGap) }
+  if (gauges.value.length === 0 || grid.value === null) {
+    return full
+  }
+  const reach = gaugeReach.value
+  const between = { ...full, width: Math.min(full.width, interfaceStage.value.width - 2 * (reach.side + GRID_MARGIN.around)) }
+  const top = Math.max(GRID_MARGIN.top, reach.top + GRID_MARGIN.around)
+  const across = { ...full, top, height: Math.max(120, interfaceStage.value.height - top - Math.max(menuGap, reach.bottom + GRID_MARGIN.around)) }
+  const { columns, rows } = grid.value.grid
+  return gridTileSize(between, columns, rows) >= gridTileSize(across, columns, rows) ? between : across
+})
 
 onMounted(async () => {
   mountedAt = performance.now()
@@ -1594,6 +1674,7 @@ onUnmounted(() => {
         '--text-scale': textScale,
         '--quick-menu-bottom': `${quickMenuBottom}px`,
         '--quick-menu-top': `${quickMenuTop}px`,
+        '--quick-menu-top-left': `${quickMenuTopLeft}px`,
         '--box-width': `${boxWidth}px`,
       }"
       @click="onScreenClick"
@@ -1608,7 +1689,7 @@ onUnmounted(() => {
       <div ref="scene" class="scene" :style="{ width: `${STAGE_WIDTH}px`, height: `${STAGE_HEIGHT}px`, scale: 1 / interfaceScale }">
         <StageView :stage="drawnStage" :catalog="catalog" />
       </div>
-      <GaugePanel v-if="gauges.length > 0 && isHudShown" :gauges="gauges" :less-motion="lessMotion" />
+      <GaugePanel v-if="gauges.length > 0 && isHudShown" :gauges="gauges" :less-motion="lessMotion" @reach="reach => { gaugeReach = reach }" />
       <div
         class="cover"
         :style="{
@@ -1707,16 +1788,29 @@ onUnmounted(() => {
       </form>
       <!-- Kept while a panel is open, hidden, so that closing the panel gives the focus back to the button that opened it. -->
       <div v-if="isHudShown || openPanel !== 'none'" v-show="isHudShown" ref="quickMenu" class="quick-menu" :class="{ low: fullScreenPages !== null }" :style="{ '--menu-right': `${menuRight}px`, ...fullScreenPages === null ? { bottom: `${quickMenuBottom}px` } : {} }">
-        <button class="quick-button" :disabled="!canGoBackNow" @click.stop="fromMenu(goBack)">{{ text.back }}<kbd v-if="menuKey('back')" aria-hidden="true">{{ menuKey('back') }}</kbd></button>
-        <button class="quick-button" @click.stop="fromMenu(openLog)">{{ text.log }}<kbd v-if="menuKey('log')" aria-hidden="true">{{ menuKey('log') }}</kbd></button>
-        <button v-if="isJournalOffered" class="quick-button" @click.stop="fromMenu(() => { openPanel = 'journal' })">{{ text.journal }}<kbd v-if="menuKey('journal')" aria-hidden="true">{{ menuKey('journal') }}</kbd></button>
-        <button class="quick-button" :disabled="isGameLocked" @click.stop="fromMenu(() => openSlots('save'))">{{ text.save }}<kbd v-if="menuKey('save')" aria-hidden="true">{{ menuKey('save') }}</kbd></button>
-        <button class="quick-button" :disabled="isGameLocked" @click.stop="fromMenu(() => openSlots('load'))">{{ text.load }}<kbd v-if="menuKey('load')" aria-hidden="true">{{ menuKey('load') }}</kbd></button>
-        <button v-if="canInspect" class="quick-button" :class="{ active: isStateShown }" :aria-pressed="isStateShown" @click.stop="fromMenu(() => { isStateShown = !isStateShown })">{{ text.state }}</button>
-        <button class="quick-button auto-button" :class="{ active: isAuto }" :aria-pressed="isAuto" @click.stop="toggleAuto">{{ text.auto }}<kbd v-if="menuKey('auto')" aria-hidden="true">{{ menuKey('auto') }}</kbd></button>
-        <button class="quick-button" :class="{ active: isSkipping }" :aria-pressed="isSkipping" @click.stop="fromMenu(toggleSkipping)">{{ text.skip }}<kbd v-if="menuKey('skip')" aria-hidden="true">{{ menuKey('skip') }}</kbd></button>
-        <button v-if="isMapOffered" class="quick-button" @click.stop="fromMenu(openMap)">{{ text.map }}<kbd v-if="menuKey('map')" aria-hidden="true">{{ menuKey('map') }}</kbd></button>
-        <button class="quick-button" @click.stop="fromMenu(() => { openPanel = 'settings' })">{{ text.settings }}<kbd v-if="menuKey('settings')" aria-hidden="true">{{ menuKey('settings') }}</kbd></button>
+        <div v-if="!isMenuFolded" class="menu-buttons">
+          <button class="quick-button" :disabled="!canGoBackNow" @click.stop="fromMenu(goBack)">{{ text.back }}<kbd v-if="menuKey('back')" aria-hidden="true">{{ menuKey('back') }}</kbd></button>
+          <button class="quick-button" @click.stop="fromMenu(openLog)">{{ text.log }}<kbd v-if="menuKey('log')" aria-hidden="true">{{ menuKey('log') }}</kbd></button>
+          <button v-if="isJournalOffered" class="quick-button" @click.stop="fromMenu(() => { openPanel = 'journal' })">{{ text.journal }}<kbd v-if="menuKey('journal')" aria-hidden="true">{{ menuKey('journal') }}</kbd></button>
+          <button class="quick-button" :disabled="isGameLocked" @click.stop="fromMenu(() => openSlots('save'))">{{ text.save }}<kbd v-if="menuKey('save')" aria-hidden="true">{{ menuKey('save') }}</kbd></button>
+          <button class="quick-button" :disabled="isGameLocked" @click.stop="fromMenu(() => openSlots('load'))">{{ text.load }}<kbd v-if="menuKey('load')" aria-hidden="true">{{ menuKey('load') }}</kbd></button>
+          <button v-if="canInspect" class="quick-button" :class="{ active: isStateShown }" :aria-pressed="isStateShown" @click.stop="fromMenu(() => { isStateShown = !isStateShown })">{{ text.state }}</button>
+          <button class="quick-button auto-button" :class="{ active: isAuto }" :aria-pressed="isAuto" @click.stop="autoFromMenu">{{ text.auto }}<kbd v-if="menuKey('auto')" aria-hidden="true">{{ menuKey('auto') }}</kbd></button>
+          <button class="quick-button" :class="{ active: isSkipping }" :aria-pressed="isSkipping" @click.stop="fromMenu(toggleSkipping)">{{ text.skip }}<kbd v-if="menuKey('skip')" aria-hidden="true">{{ menuKey('skip') }}</kbd></button>
+          <button v-if="isMapOffered" class="quick-button" @click.stop="fromMenu(openMap)">{{ text.map }}<kbd v-if="menuKey('map')" aria-hidden="true">{{ menuKey('map') }}</kbd></button>
+          <button class="quick-button" @click.stop="fromMenu(() => { openPanel = 'settings' })">{{ text.settings }}<kbd v-if="menuKey('settings')" aria-hidden="true">{{ menuKey('settings') }}</kbd></button>
+        </div>
+        <button
+          v-if="settings.menuButtons !== 'always'"
+          ref="foldButton"
+          class="quick-button fold-button"
+          :class="{ lit: isAuto || isSkipping }"
+          :aria-label="foldButtonLabel"
+          :aria-expanded="!isMenuFolded"
+          @click.stop="toggleMenu"
+        >
+          <span aria-hidden="true">☰</span><kbd v-if="menuKey('foldMenu')" aria-hidden="true">{{ menuKey('foldMenu') }}</kbd>
+        </button>
       </div>
       <!-- Kept under the other panels: it takes the focus when the State button opens it, never as one of them closes. -->
       <StatePanel
@@ -1842,16 +1936,27 @@ onUnmounted(() => {
   -webkit-user-select: text;
 }
 
-/* Above the box and the speaker's name plate, wherever it stands. */
+/* Above the box and the speaker's name plate, wherever it stands; ☰ at the end of its last row. */
 .quick-menu {
   position: absolute;
   right: var(--menu-right);
   bottom: 310px;
   display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
+  align-items: flex-end;
   max-width: calc(100% - var(--menu-right));
   gap: 16px;
+}
+
+.menu-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  min-width: 0;
+  gap: 16px;
+}
+
+.fold-button {
+  flex: none;
 }
 
 .quick-button {
@@ -1876,6 +1981,14 @@ onUnmounted(() => {
 .quick-button.active {
   border-color: #9eeaff;
   background: #0e2a36;
+}
+
+/* While auto or skipping moves the story, ☰ glows, folded or not. */
+.fold-button.lit {
+  border-color: #9eeaff;
+  background: #0e2a36;
+  color: #e6fbff;
+  box-shadow: 0 0 20px rgb(0 200 255 / 0.8);
 }
 
 .quick-button:disabled {

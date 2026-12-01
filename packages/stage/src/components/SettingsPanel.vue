@@ -4,7 +4,7 @@ import { actionOf, defaultBindings, PLAYER_ACTIONS, describeInput as describeInp
 import { knowsKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
 import { settingsMessages } from '../i18n/settingsMessages'
-import { AUTO_SPEED_RANGE, DEFAULT_CHOICES, drawnTextScale, INTERFACE_SCALES, MOTION_CHOICES, NAME_PLATE_MOTIONS, NAME_PLATE_PLACES, TEXT_SCALES, TEXT_SPEED_RANGE, type PlayerSettings } from '../settings/playerSettings'
+import { AUTO_SPEED_RANGE, DEFAULT_CHOICES, drawnTextScale, INTERFACE_SCALES, MENU_BUTTONS, MOTION_CHOICES, NAME_PLATE_MOTIONS, NAME_PLATE_PLACES, TEXT_SCALES, TEXT_SPEED_RANGE, type PlayerSettings } from '../settings/playerSettings'
 import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
 import LanguageSelect from './LanguageSelect.vue'
 
@@ -180,6 +180,23 @@ useDialogFocus(() => categoryArea.value)
         <input type="range" :min="AUTO_SPEED_RANGE.slowest" :max="AUTO_SPEED_RANGE.fastest" :value="settings.autoSpeed" :aria-label="text.autoSpeedLabel" @input="update({ autoSpeed: Number(($event.target as HTMLInputElement).value) })">
         <span class="setting-value">{{ text.speed(settings.autoSpeed) }} · {{ text.autoSpeedHelp }}</span>
       </label>
+      <div class="setting">
+        <span class="setting-name">{{ text.menuButtons }}</span>
+        <div class="choices" role="radiogroup" :aria-label="text.menuButtons">
+          <button
+            v-for="choice in MENU_BUTTONS"
+            :key="choice"
+            class="choice-button"
+            role="radio"
+            :class="{ active: settings.menuButtons === choice }"
+            :aria-checked="settings.menuButtons === choice"
+            @click="update({ menuButtons: choice })"
+          >
+            {{ text.menuButtonsChoices[choice] }}
+          </button>
+        </div>
+        <span class="setting-value">{{ text.menuButtonsHelp }}</span>
+      </div>
       <button class="wide-button" @click="emit('toggleFullscreen')">{{ isFullscreen ? text.leaveFullscreen : text.fullscreen }}</button>
       <button class="wide-button" @click="resetSpeedAndVolumes">{{ text.defaultSpeedAndVolumes }}</button>
       <label v-if="languageChoice !== undefined" class="setting">

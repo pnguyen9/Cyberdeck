@@ -3,7 +3,7 @@ import { inputMessages } from '../i18n/inputMessages'
 import { codePrinting, printedOn } from './keyboardLayout'
 
 /** What the player can do with an input. */
-export type PlayerAction = 'advance' | 'back' | 'log' | 'journal' | 'save' | 'load' | 'skip' | 'auto' | 'map' | 'hideText' | 'settings' | 'fullscreen' | 'leave' | 'markTile'
+export type PlayerAction = 'advance' | 'back' | 'log' | 'journal' | 'save' | 'load' | 'skip' | 'auto' | 'map' | 'foldMenu' | 'hideText' | 'settings' | 'fullscreen' | 'leave' | 'markTile'
 
 /**
  * Actions of a grid that marks, `marking Flag`, done on its tiles alone: their inputs may be the
@@ -67,6 +67,9 @@ export const DEFAULT_BINDINGS: Bindings = {
   ],
   map: [
     { type: 'key', code: 'KeyM' },
+  ],
+  foldMenu: [
+    { type: 'key', code: 'KeyB' },
   ],
   hideText: [
     { type: 'key', code: 'KeyH' },
