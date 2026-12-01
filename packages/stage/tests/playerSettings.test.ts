@@ -10,7 +10,7 @@ describe('player settings', () => {
   afterEach(() => setKeyboardLayout(null))
 
   it('keeps what was chosen', () => {
-    const chosen = { ...defaults, textSpeed: 0, musicVolume: 0.2, voiceVolume: 0.5, interfaceScale: 2 as const, textScale: 1.5 as const, readableFont: true, strongContrast: true, readAloud: true, untimedChoices: true, showKeys: true, bindings: { ...DEFAULT_BINDINGS, skip: [{ type: 'key', code: 'Tab' }] } }
+    const chosen = { ...defaults, textSpeed: 0, musicVolume: 0.2, voiceVolume: 0.5, interfaceScale: 1.5 as const, textScale: 1.5 as const, readableFont: true, strongContrast: true, readAloud: true, untimedChoices: true, showKeys: true, bindings: { ...DEFAULT_BINDINGS, skip: [{ type: 'key', code: 'Tab' }] } }
     expect(parsePlayerSettings(JSON.parse(JSON.stringify(chosen)))).toEqual(chosen)
   })
 
@@ -37,7 +37,7 @@ describe('player settings', () => {
     expect(drawnTextScale({ interfaceScale: 1, textScale: 1.5 })).toBe(1.5)
     expect(drawnTextScale({ interfaceScale: 1.25, textScale: 1.25 })).toBe(1.25)
     expect(drawnTextScale({ interfaceScale: 1.25, textScale: 1.5 })).toBe(1.5)
-    expect(drawnTextScale({ interfaceScale: 2, textScale: 1.5 })).toBe(2)
+    expect(drawnTextScale({ interfaceScale: 1.5, textScale: 1.25 })).toBe(1.5)
   })
 
   it('keeps the choice of motion, as the system asks unless chosen', () => {
