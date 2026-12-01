@@ -401,10 +401,12 @@ kbd {
   /* A category taller than the screen scrolls; the space around keeps focus rings from being cut. */
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 4px 16px 24px 4px;
+  /* The scrolling area reaches the screen's right edge, so a finger anywhere right of the settings scrolls them. */
+  margin-right: -116px;
+  padding: 4px 132px 24px 4px;
 }
 
-.general {
+.general > * {
   max-width: 900px;
 }
 

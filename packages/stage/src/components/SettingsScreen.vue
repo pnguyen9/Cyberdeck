@@ -2,11 +2,10 @@
 import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import type { LanguageChoice } from '../i18n/locale'
 import type { PlayerSettings } from '../settings/playerSettings'
-import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
 import SettingsPanel from './SettingsPanel.vue'
-import { useFullscreen, useStageScale } from './stageWindow'
+import { useFilledStage, useFullscreen } from './stageWindow'
 
-/** The player's settings on a screen of their own, outside any game: drawn on a stage the size of a game's, scaled to the window. */
+/** The player's settings on a screen of their own, outside any game: drawn at a game's scale, on a stage stretched to fill the window. */
 const settings = defineModel<PlayerSettings>({ required: true })
 const languageChoice = defineModel<LanguageChoice | undefined>('languageChoice')
 /** `scope`: the settings of one game, opened from its card, which may use the profile's or its own. */
@@ -14,7 +13,7 @@ defineProps<{ scope?: { gameName: string; isOwn: boolean } | null }>()
 const emit = defineEmits<{ close: []; scope: [isOwn: boolean] }>()
 
 const viewport = useTemplateRef<HTMLElement>('viewport')
-const scale = useStageScale(viewport)
+const stage = useFilledStage(viewport)
 const { isFullscreen, toggleFullscreen } = useFullscreen()
 
 /** Escape closes, as in a game; while the panel waits for a key to give, it takes Escape first. */
@@ -30,7 +29,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
 
 <template>
   <div ref="viewport" class="settings-screen">
-    <div class="stage" :style="{ width: `${STAGE_WIDTH}px`, height: `${STAGE_HEIGHT}px`, transform: `translate(-50%, -50%) scale(${scale})` }">
+    <div class="stage" :style="{ width: `${stage.width}px`, height: `${stage.height}px`, transform: `translate(-50%, -50%) scale(${stage.scale})` }">
       <SettingsPanel
         v-model="settings"
         v-model:language-choice="languageChoice"
