@@ -811,6 +811,48 @@ function writeProgress(recorded: ProgressData) {
     .catch(() => false)
 }
 
+/** Keeps what the profile has reached, written when it changed. */
+function keepProgress(recorded: ProgressData) {
+  if (recorded !== progress.value) {
+    progress.value = recorded
+    writeProgress(recorded)
+  }
+}
+
+/**
+ * What `time away` counts from: when the player last decided something (a new game, an option, a
+ * tile, an answer) or left the game, even after a long while on its end screen. Pages read are not
+ * counted, so continuing a game to reread its last page and reach its end, then starting a new one,
+ * still counts the time away since the visit before. Opening the map notes it, and so does hiding or
+ * closing the window, as far as the browser lets the write finish: phones often close an app hidden
+ * in the background without a word.
+ */
+function notePlayedNow() {
+  keepProgress(recordPlaying(progress.value, new Date()))
+}
+
+function notePlayedWhenHidden() {
+  if (document.visibilityState === 'hidden') {
+    notePlayedNow()
+  }
+}
+
+function openMap() {
+  notePlayedNow()
+  emit('map')
+}
+
+/** A decision of the player's, which plays forward from it. */
+function decide(action: () => void) {
+  notePlayedNow()
+  playForward(action)
+}
+
+function leave() {
+  notePlayedNow()
+  emit('leave')
+}
+
 /** Notes the page read, the choice reached or the end, and where the option picked last led. */
 function recordProgress() {
   const step = runtime.snapshot.step
@@ -835,12 +877,8 @@ function recordProgress() {
   }
   recorded = recordMemories(recorded, runtime.memoryIds, runtime.forgottenMemoryIds)
   recorded = recordLasting(recorded, runtime.lastingValues)
-  recorded = recordPlaying(recorded, new Date())
   recorded = recordIllustrationSeen(recorded, runtime.snapshot.stage.illustrationId)
-  if (recorded !== progress.value) {
-    progress.value = recorded
-    writeProgress(recorded)
-  }
+  keepProgress(recorded)
 }
 
 function showNotice(message: string) {
@@ -1130,7 +1168,7 @@ function answerNumber() {
     return
   }
   typedNumber.value = ''
-  playForward(() => runtime.answerNumber('units' in reading ? reading.units : null))
+  decide(() => runtime.answerNumber('units' in reading ? reading.units : null))
 }
 
 /**
@@ -1145,15 +1183,14 @@ function changeHeld(change: HeldChange) {
     recorded = { ...recorded, endingIds: runtime.endingIds }
   }
   recorded = recordLasting(recorded, runtime.lastingValues)
-  progress.value = recorded
-  writeProgress(recorded)
+  keepProgress(recorded)
 }
 
 /** Gives the name typed; nothing typed keeps the default. */
 function answer() {
   const typed = typedName.value
   typedName.value = ''
-  playForward(() => runtime.answer(typed))
+  decide(() => runtime.answer(typed))
 }
 
 /**
@@ -1196,29 +1233,31 @@ function timeRunsOut() {
   choiceTimer = undefined
   const timeout = choice.value?.options.find(option => option.timeout === true)
   if (timeout !== undefined) {
-    choose(timeout.id)
+    choose(timeout.id, false)
   }
 }
 
 /** A tile of the grid picked: its counter takes its number. */
 function pickCell(number: number) {
-  playForward(() => runtime.pickCell(number))
+  decide(() => runtime.pickCell(number))
 }
 
 /** A tile of a grid that marks, right-clicked or F: its marking counter takes its number. */
 function markCell(number: number) {
-  playForward(() => runtime.pickCell(number, true))
+  decide(() => runtime.pickCell(number, true))
 }
 
-function choose(optionId: string) {
+/** An option picked: by the player, a decision of theirs; or by the time running out, which is not one. */
+function choose(optionId: string, isPlayersPick = true) {
+  let recorded = progress.value
   if (makesMapPoints(runtime.snapshot.stage)) {
     pendingOption = currentPointKey === null ? null : { pointKey: currentPointKey, optionId }
     pendingChoiceCount = runtime.snapshot.choices.length + 1
     if (pendingOption !== null) {
-      progress.value = recordOptionPicked(progress.value, pendingOption)
-      writeProgress(progress.value)
+      recorded = recordOptionPicked(recorded, pendingOption)
     }
   }
+  keepProgress(isPlayersPick ? recordPlaying(recorded, new Date()) : recorded)
   playForward(() => runtime.choose(optionId))
 }
 
@@ -1278,7 +1317,7 @@ function perform(action: PlayerAction) {
       break
     case 'map':
       if (isMapOffered.value) {
-        emit('map')
+        openMap()
       }
       break
     case 'skip':
@@ -1294,7 +1333,7 @@ function perform(action: PlayerAction) {
       toggleFullscreen()
       break
     case 'leave':
-      emit('leave')
+      leave()
       break
   }
 }
@@ -1447,11 +1486,17 @@ onMounted(async () => {
   window.addEventListener('mousedown', onMouseDown)
   window.addEventListener('mouseup', onMouseUp)
   progress.value = await props.saveStore.readProgress(props.story.project.id) ?? progress.value
+  // Left while the progress was read: nothing to start, and no listener the unmounting could remove.
+  if (isLeaving) {
+    return
+  }
+  window.addEventListener('pagehide', notePlayedNow)
+  document.addEventListener('visibilitychange', notePlayedWhenHidden)
   runtime.useClock({ now: () => new Date(), minutesAway: minutesAway(progress.value, new Date()) })
   runtime.useMemory(progress.value)
   runtime.useLasting(progress.value.lasting ?? { decisions: {}, counters: {} })
   if (props.resumeFrom === null) {
-    playForward(() => runtime.start())
+    decide(() => runtime.start())
   } else {
     resume(props.resumeFrom, props.resumesFromMap === true)
   }
@@ -1466,6 +1511,8 @@ onUnmounted(() => {
   clearTimeout(coverTimer)
   window.removeEventListener('mousedown', onMouseDown)
   window.removeEventListener('mouseup', onMouseUp)
+  window.removeEventListener('pagehide', notePlayedNow)
+  document.removeEventListener('visibilitychange', notePlayedWhenHidden)
   textBoxObserver.disconnect()
   clearTimeout(typingTimer)
   clearTimeout(noticeTimer)
@@ -1600,7 +1647,7 @@ onUnmounted(() => {
         <button v-if="canInspect" class="quick-button" :class="{ active: isStateShown }" :aria-pressed="isStateShown" @click.stop="fromMenu(() => { isStateShown = !isStateShown })">{{ text.state }}</button>
         <button class="quick-button auto-button" :class="{ active: isAuto }" :aria-pressed="isAuto" @click.stop="toggleAuto">{{ text.auto }}<kbd v-if="menuKey('auto')" aria-hidden="true">{{ menuKey('auto') }}</kbd></button>
         <button class="quick-button" :class="{ active: isSkipping }" :aria-pressed="isSkipping" @click.stop="fromMenu(toggleSkipping)">{{ text.skip }}<kbd v-if="menuKey('skip')" aria-hidden="true">{{ menuKey('skip') }}</kbd></button>
-        <button v-if="isMapOffered" class="quick-button" @click.stop="fromMenu(() => emit('map'))">{{ text.map }}<kbd v-if="menuKey('map')" aria-hidden="true">{{ menuKey('map') }}</kbd></button>
+        <button v-if="isMapOffered" class="quick-button" @click.stop="fromMenu(openMap)">{{ text.map }}<kbd v-if="menuKey('map')" aria-hidden="true">{{ menuKey('map') }}</kbd></button>
         <button class="quick-button" @click.stop="fromMenu(() => { openPanel = 'settings' })">{{ text.settings }}<kbd v-if="menuKey('settings')" aria-hidden="true">{{ menuKey('settings') }}</kbd></button>
       </div>
       <!-- Kept under the other panels: it takes the focus when the State button opens it, never as one of them closes. -->
@@ -1657,12 +1704,12 @@ onUnmounted(() => {
           <!-- First in order: one Tab from the end screen reaches it; never focused at once, so that the keys reading the last page cannot start the game again. -->
           <button v-if="errorMessage === null" ref="newGameButton" class="end-button" @click="startNewGame">{{ text.newGame }}</button>
           <button v-if="canGoBackNow" class="end-button" @click="goBack">{{ text.back }}</button>
-          <button v-if="isMapOffered && errorMessage === null" class="end-button" @click="emit('map')">{{ text.map }}</button>
-          <button class="end-button" @click="emit('leave')">← {{ leaveLabel }}</button>
+          <button v-if="isMapOffered && errorMessage === null" class="end-button" @click="openMap">{{ text.map }}</button>
+          <button class="end-button" @click="leave">← {{ leaveLabel }}</button>
         </div>
       </div>
     </div>
-    <button class="leave-button" :aria-label="leaveLabel" @click="emit('leave')">← <span class="leave-label">{{ leaveLabel }} <kbd>{{ escapeKey }}</kbd></span></button>
+    <button class="leave-button" :aria-label="leaveLabel" @click="leave">← <span class="leave-label">{{ leaveLabel }} <kbd>{{ escapeKey }}</kbd></span></button>
   </div>
 </template>
 

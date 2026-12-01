@@ -1,7 +1,7 @@
 // A story in two languages: written in English, a French text laid over it, chapters matched by their
 // place and the one not translated yet hollow; the language shown switched in the editor; the game
 // exported with both once complete, then played in French in Datajack, its ending named in French.
-import { createProfile, createProjectWithStory, exportGame, installGame, pause, showStory, shownStep } from './harness.mjs'
+import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause, showStory, shownStep } from './harness.mjs'
 
 const ENGLISH = `[import: story en]
 # The Letter
@@ -79,13 +79,15 @@ export default async function check(page, { url, serve }) {
 
   await createProfile(page, await serve('datajack'), 'Pascal')
   await installGame(page, archive)
+  await openGame(page)
   // A library longer than the window scrolls, its last game within reach: shown here by a window too short for one.
   await page.setViewport(1000, 300)
   await pause(300)
   page.check('a library taller than the window scrolls to its last game', await page.evaluate(`(() => {
     const scroller = document.scrollingElement
     scroller.scrollTop = scroller.scrollHeight
-    const last = [...document.querySelectorAll('.game')].at(-1).getBoundingClientRect()
+    // The grid's bottom: its last row of cards, or the panel unfolded below it.
+    const last = document.querySelector('.games').getBoundingClientRect()
     return [scroller.scrollHeight > scroller.clientHeight, last.bottom <= window.innerHeight + 1]
   })()`), [true, true])
   await page.resetViewport()

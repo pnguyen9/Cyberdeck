@@ -1,6 +1,6 @@
 // A game's progress to a file and back, as a player carries it to another computer: the endings reached
 // come back once the file is loaded, joined to what the profile has.
-import { createProfile, createProjectWithStory, exportGame, installGame, pause } from './harness.mjs'
+import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause } from './harness.mjs'
 
 const STORY = `# One
 The only page.
@@ -11,6 +11,7 @@ export default async function check(page, { url, serve }) {
   const archive = await exportGame(page, 'homeward.zip')
   await createProfile(page, await serve('datajack'), 'Pascal')
   await installGame(page, archive)
+  await openGame(page)
   const card = () => page.evaluate(`document.querySelector('.chapters')?.textContent.trim()`)
 
   await page.clickButton('Play', '.button')
@@ -39,6 +40,7 @@ export default async function check(page, { url, serve }) {
   await page.clickButton('Erase the games, the saves and the progress', '.erase .button')
   await pause(800)
   await installGame(page, archive)
+  await openGame(page)
   page.check('erased, the progress is gone', (await card())?.endsWith('endings reached: 0 of 1'), true)
 
   await page.setFiles('.load-button .file-input', [file])

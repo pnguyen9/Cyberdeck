@@ -28,7 +28,7 @@ export interface ProgressData {
   lasting?: LastingValues
   /** The language the profile plays a game of several languages in. Since 2.0. */
   language?: string
-  /** When the profile last played the game, refreshed as it plays: what `time away` counts from. Since 2.1. */
+  /** When the profile last played the game, as the player decides and leaves: what `time away` counts from. Since 2.1. */
   lastPlayedAt?: string
 }
 
@@ -38,7 +38,7 @@ export function minutesAway(progress: ProgressData, now: Date): number {
   return Number.isNaN(last) ? 0 : Math.max(0, Math.floor((now.getTime() - last) / 60_000))
 }
 
-/** Notes that the profile plays now; refreshed at most once a minute, so that playing writes no more for it. */
+/** Notes that the profile plays now; refreshed at most once a minute, so that playing writes little for it. */
 export function recordPlaying(progress: ProgressData, now: Date): ProgressData {
   return minutesAway(progress, now) < 1 && progress.lastPlayedAt !== undefined ? progress : { ...progress, lastPlayedAt: now.toISOString() }
 }

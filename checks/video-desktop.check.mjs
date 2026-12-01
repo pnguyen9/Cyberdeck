@@ -3,7 +3,7 @@
 // made by ffmpeg.
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
-import { createProjectWithStory, exportGame, installGame, openBrowser, pause, shownStep } from './harness.mjs'
+import { createProjectWithStory, exportGame, installGame, openBrowser, openGame, pause, shownStep } from './harness.mjs'
 
 export const app = 'datajack-desktop'
 
@@ -30,6 +30,7 @@ export default async function check(page, { output, serve }) {
   await page.evaluate(`document.querySelector('.new-profile button[type=submit]').click()`)
   await pause(800)
   await installGame(page, archive)
+  await openGame(page)
   page.check('the game with a video installs', await page.statusText(), 'Filmed 1.0 installed.')
 
   await page.clickButton('Play', '.button')

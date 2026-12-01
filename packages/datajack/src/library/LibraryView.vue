@@ -1,7 +1,15 @@
+<script lang="ts">
+/**
+ * The game unfolded in each profile's library, kept while Datajack runs: back from playing it, its
+ * panel is still open, its card focused.
+ */
+const openGameByProfile = new Map<string, string>()
+</script>
+
 <script setup lang="ts">
 import { emptyProgressOf, languageName, mergeProgress, parseProgress, parseSave, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import { AboutApp, AppLookButton, NewVersionBar, SampleNotLoadedNote, AUTOSAVE_SLOT, LanguageSelect, SampleCard, isHosted, useAboutApp, useLocale, useMessages, type ErasedData, type LanguageChoice, type SampleIndexEntry, type SaveStore } from '@cyberdeck/stage'
-import { computed, nextTick, onMounted, ref, shallowRef, watch } from 'vue'
+import { computed, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { describeError } from '../i18n/errorMessages'
 import { describeInstall, describeSampleInstall, libraryMessages } from '../i18n/libraryMessages'
 import { pinMessages } from '../i18n/pinMessages'
@@ -11,6 +19,8 @@ import LockIcon from '../profiles/LockIcon.vue'
 import PinDialog from '../profiles/PinDialog.vue'
 import type { ProfileLocks } from '../profiles/profileLocks'
 import type { Profile } from '../profiles/profileStore'
+import { movedCardIndex } from './gameGrid'
+import GameCover from './GameCover.vue'
 import { builtInSamples, installedSamples, installSample, SampleNotLoaded } from './builtInSamples'
 import type { GameLibrary, LibraryEntry } from './gameLibrary'
 import { sampleState } from './sampleShelf'
@@ -85,12 +95,106 @@ const cards = computed(() => entries.value.map(entry => {
   }
 }))
 
-onMounted(refresh)
+/** The game whose card is unfolded, its full card in a panel below the card's row. */
+const openGameId = ref<string | null>(openGameByProfile.get(props.profile.id) ?? null)
+/** The card Tab stops at in the grid, and the arrows move from: the last one focused or clicked. */
+const selectedGameId = ref<string | null>(openGameId.value)
+const openIndex = computed(() => cards.value.findIndex(card => card.entry.id === openGameId.value))
+const selectedIndex = computed(() => Math.max(cards.value.findIndex(card => card.entry.id === selectedGameId.value), 0))
+const gameList = useTemplateRef<HTMLElement>('gameList')
+const cardButtons = useTemplateRef<HTMLElement[]>('cardButtons')
+const cardButton = (gameId: string) => cardButtons.value?.find(button => button.dataset.gameId === gameId)
+
+/** The grid's columns, as the page's width lays them out: the arrows move by rows of them. */
+function columnCount(): number {
+  const list = gameList.value
+  return list === null ? 1 : Math.max(getComputedStyle(list).gridTemplateColumns.split(' ').filter(track => track !== '').length, 1)
+}
+
+watch(openGameId, gameId => {
+  if (gameId === null) {
+    openGameByProfile.delete(props.profile.id)
+  } else {
+    openGameByProfile.set(props.profile.id, gameId)
+  }
+})
+
+function toggleGame(gameId: string) {
+  selectedGameId.value = gameId
+  confirming.value = null
+  openGameId.value = openGameId.value === gameId ? null : gameId
+}
+
+function moveBetweenCards(event: KeyboardEvent, index: number) {
+  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+    return
+  }
+  const moved = movedCardIndex(event.key, index, cards.value.length, columnCount())
+  if (moved === null) {
+    return
+  }
+  event.preventDefault()
+  const gameId = cards.value[moved]?.entry.id
+  if (gameId !== undefined) {
+    selectedGameId.value = gameId
+    cardButton(gameId)?.focus()
+  }
+}
+
+/** In the grid's loop, a list: one panel at most is open. */
+const gamePanels = useTemplateRef<HTMLElement[]>('gamePanels')
+
+/** In the grid's loop, a list: one question at most is asked. */
+const cancelButtons = useTemplateRef<HTMLElement[]>('cancelButtons')
+
+/** A question asked takes the focus to its Cancel, the button that changes nothing. */
+watch(confirming, async (asked, before) => {
+  if (asked !== null && before === null) {
+    await nextTick()
+    cancelButtons.value?.[0]?.focus()
+  }
+})
+
+/** A question cancelled: the focus goes back to the button that asked it. */
+async function cancelConfirming() {
+  const action = confirming.value?.action
+  confirming.value = null
+  await nextTick()
+  gamePanels.value?.[0]?.querySelector<HTMLElement>(`[data-asks="${action}"]`)?.focus()
+}
+
+/** Escape in the panel cancels its question, if it asks one, or else folds it, the focus back on its card. */
+function foldPanel() {
+  const gameId = openGameId.value
+  if (gameId === null) {
+    return
+  }
+  if (confirming.value !== null) {
+    void cancelConfirming()
+    return
+  }
+  confirming.value = null
+  openGameId.value = null
+  cardButton(gameId)?.focus()
+}
+
+onMounted(async () => {
+  await refresh()
+  const remembered = openGameId.value
+  if (remembered !== null) {
+    await nextTick()
+    cardButton(remembered)?.focus()
+  }
+})
 watch(() => props.saveStore, refresh)
 
 async function refresh() {
   try {
     entries.value = await props.library.list(props.profile.id)
+    // A game removed or erased folds away: installed again, it shows closed, as any new game.
+    if (!entries.value.some(entry => entry.id === openGameId.value)) {
+      openGameId.value = null
+    }
     const found = await Promise.all(entries.value.map(async entry => [entry.id, await props.saveStore.read(entry.id, AUTOSAVE_SLOT)] as const))
     autosaves.value = new Map(found.filter((pair): pair is readonly [string, SaveData] => pair[1] !== null))
     const progress = await Promise.all(entries.value.map(async entry => [entry.id, await props.saveStore.readProgress(entry.id)] as const))
@@ -221,11 +325,19 @@ async function eraseGameDataNow(entry: LibraryEntry, erased: ErasedData) {
   await refresh()
 }
 
+/** The focus moves on to the card that takes the removed game's place, or the one before it at the end. */
 async function remove(entry: LibraryEntry) {
+  const index = cards.value.findIndex(card => card.entry.id === entry.id)
   confirming.value = null
   await props.library.remove(entry.id, props.profile.id)
   message.value = text.value.removed(entry.name)
   await refresh()
+  const next = cards.value[Math.min(index, cards.value.length - 1)]?.entry.id
+  if (next !== undefined) {
+    selectedGameId.value = next
+    await nextTick()
+    cardButton(next)?.focus()
+  }
 }
 
 /** Erasing what Datajack keeps waits for the player to say what. */
@@ -392,73 +504,96 @@ function onDrop(event: DragEvent) {
       {{ text.noGames.before }}<code>.zip</code>{{ text.noGames.after }}
     </p>
 
-    <ul class="games">
-      <li v-for="card in cards" :key="card.entry.id" class="game">
-        <div class="cover" :class="{ placeholder: card.entry.coverUrl === null }">
-          <img v-if="card.entry.coverUrl !== null" :src="card.entry.coverUrl" alt="">
-          <span v-else aria-hidden="true">{{ card.entry.name.charAt(0) }}</span>
-        </div>
-        <div class="details">
-          <h2>{{ card.entry.name }} <span class="release">{{ card.entry.release }}</span></h2>
-          <p v-if="card.entry.description !== ''" class="description">{{ card.entry.description }}</p>
-          <label v-if="card.languageNames.length > 1" class="story-language">
-            <span>{{ text.storyLanguage }}</span>
-            <select :value="card.language" @change="pickLanguage(card.entry, ($event.target as HTMLSelectElement).value)">
-              <option v-for="language in card.languageNames" :key="language.code" :value="language.code">{{ language.name }}</option>
-            </select>
-          </label>
-          <p class="chapters">
-            <template v-if="card.installedCount === card.listedCount">{{ text.chapterCount(card.installedCount) }}</template>
-            <template v-else>{{ text.someChapters(card.installedCount, card.listedCount, card.missing) }}</template>
-            <template v-if="card.entry.endingCount > 0"> · {{ text.endingsReached(card.endingsReached, card.entry.endingCount) }}</template>
-            <template v-if="card.entry.illustrationCount > 0"> · {{ text.illustrationsSeen(card.illustrationsSeen, card.entry.illustrationCount) }}</template>
-          </p>
-
-          <div v-if="confirming?.gameId === card.entry.id" class="confirmation">
-            <template v-if="confirming.action === 'remove'">
-              <p>{{ text.confirmRemove(card.entry.name) }}</p>
-              <div class="actions">
-                <button class="button danger" @click="remove(card.entry)">{{ text.remove }}</button>
-                <button class="button" @click="confirming = null">{{ text.cancel }}</button>
-              </div>
-            </template>
-            <template v-else-if="confirming.action === 'erase'">
-              <p>{{ text.confirmEraseGame(card.entry.name) }}</p>
-              <div class="actions">
-                <button class="button danger" @click="eraseGameData(card.entry, { saves: false, progress: true })">{{ text.eraseProgress }}</button>
-                <button class="button danger" @click="eraseGameData(card.entry, { saves: true, progress: false })">{{ text.eraseSaves }}</button>
-                <button class="button danger" @click="eraseGameData(card.entry, { saves: true, progress: true })">{{ text.eraseBoth }}</button>
-                <button class="button" @click="confirming = null">{{ text.cancel }}</button>
-              </div>
-            </template>
-            <template v-else>
-              <p>{{ text.confirmStartOver }}</p>
-              <div class="actions">
-                <button class="button primary" @click="play(card.entry, null)">{{ text.startOver }}</button>
-                <button class="button" @click="confirming = null">{{ text.cancel }}</button>
-              </div>
-            </template>
-          </div>
-          <div v-else class="actions">
-            <button v-if="card.autosave !== null" class="button primary" @click="play(card.entry, card.autosave)">{{ text.continue }}</button>
-            <button class="button" :class="{ primary: card.autosave === null }" @click="startOver(card.entry, card.autosave !== null)">
-              {{ card.autosave === null ? text.play : text.newGame }}
+    <template v-if="cards.length > 0">
+      <h2 id="games-title" class="section-title">{{ text.yourGames }}</h2>
+      <p id="games-keys" hidden>{{ text.gameKeys }}</p>
+      <!-- One stop for Tab: the selected card takes it, the arrows move between cards. -->
+      <ul ref="gameList" class="games" aria-labelledby="games-title">
+        <template v-for="(card, index) in cards" :key="card.entry.id">
+          <li class="game-tile">
+            <button
+              ref="cardButtons"
+              :data-game-id="card.entry.id"
+              class="game-card"
+              :class="{ open: index === openIndex }"
+              :tabindex="index === selectedIndex ? 0 : -1"
+              :aria-expanded="index === openIndex"
+              :aria-controls="index === openIndex ? 'game-panel' : undefined"
+              aria-describedby="games-keys"
+              @click="toggleGame(card.entry.id)"
+              @focus="selectedGameId = card.entry.id"
+              @keydown="moveBetweenCards($event, index)"
+            >
+              <GameCover class="card-cover" :name="card.entry.name" :cover-url="card.entry.coverUrl" />
+              <span class="card-name">{{ card.entry.name }} <span class="release">{{ card.entry.release }}</span></span>
             </button>
-            <button v-if="card.hasMap" class="button" @click="openMap(card.entry)">{{ text.map }}</button>
-            <button v-if="card.entry.illustrationCount > 0" class="button" @click="openMap(card.entry, 'gallery')">{{ text.gallery }}</button>
-            <button v-if="card.entry.credits !== ''" class="link-button" @click="shownCredits = shownCredits === card.entry.id ? null : card.entry.id">{{ text.credits }}</button>
-            <a v-if="progressByGame.has(card.entry.id)" class="link-button" href="#" :download="text.progressFileName(card.entry.name)" @click="prepareProgressFile($event, card.entry)">{{ text.progressToFile }}</a>
-            <button class="link-button" @click="emit('gameSettings', card.entry.id, card.entry.name)">{{ text.settings }}</button>
-            <button class="link-button" @click="confirming = { gameId: card.entry.id, action: 'erase' }">{{ text.eraseGameData }}</button>
-            <button class="link-button" @click="confirming = { gameId: card.entry.id, action: 'remove' }">{{ text.remove }}</button>
-          </div>
-          <p v-if="shownCredits === card.entry.id" class="credits">{{ card.entry.credits }}</p>
-        </div>
-      </li>
-    </ul>
+          </li>
+          <!-- Right after its card, across the grid: the row's other cards fill in before it. -->
+          <li v-if="index === openIndex" ref="gamePanels" id="game-panel" class="game" @keydown.esc="foldPanel">
+            <GameCover :name="card.entry.name" :cover-url="card.entry.coverUrl" />
+            <div class="details">
+              <h3>{{ card.entry.name }} <span class="release">{{ card.entry.release }}</span></h3>
+              <p v-if="card.entry.description !== ''" class="description">{{ card.entry.description }}</p>
+              <label v-if="card.languageNames.length > 1" class="story-language">
+                <span>{{ text.storyLanguage }}</span>
+                <select :value="card.language" @change="pickLanguage(card.entry, ($event.target as HTMLSelectElement).value)">
+                  <option v-for="language in card.languageNames" :key="language.code" :value="language.code">{{ language.name }}</option>
+                </select>
+              </label>
+              <p class="chapters">
+                <template v-if="card.installedCount === card.listedCount">{{ text.chapterCount(card.installedCount) }}</template>
+                <template v-else>{{ text.someChapters(card.installedCount, card.listedCount, card.missing) }}</template>
+                <template v-if="card.entry.endingCount > 0"> · {{ text.endingsReached(card.endingsReached, card.entry.endingCount) }}</template>
+                <template v-if="card.entry.illustrationCount > 0"> · {{ text.illustrationsSeen(card.illustrationsSeen, card.entry.illustrationCount) }}</template>
+              </p>
+
+              <div v-if="confirming?.gameId === card.entry.id" class="confirmation">
+                <template v-if="confirming.action === 'remove'">
+                  <p>{{ text.confirmRemove(card.entry.name) }}</p>
+                  <div class="actions">
+                    <button class="button danger" @click="remove(card.entry)">{{ text.remove }}</button>
+                    <button ref="cancelButtons" class="button" @click="cancelConfirming">{{ text.cancel }}</button>
+                  </div>
+                </template>
+                <template v-else-if="confirming.action === 'erase'">
+                  <p>{{ text.confirmEraseGame(card.entry.name) }}</p>
+                  <div class="actions">
+                    <button class="button danger" @click="eraseGameData(card.entry, { saves: false, progress: true })">{{ text.eraseProgress }}</button>
+                    <button class="button danger" @click="eraseGameData(card.entry, { saves: true, progress: false })">{{ text.eraseSaves }}</button>
+                    <button class="button danger" @click="eraseGameData(card.entry, { saves: true, progress: true })">{{ text.eraseBoth }}</button>
+                    <button ref="cancelButtons" class="button" @click="cancelConfirming">{{ text.cancel }}</button>
+                  </div>
+                </template>
+                <template v-else>
+                  <p>{{ text.confirmStartOver }}</p>
+                  <div class="actions">
+                    <button class="button primary" @click="play(card.entry, null)">{{ text.startOver }}</button>
+                    <button ref="cancelButtons" class="button" @click="cancelConfirming">{{ text.cancel }}</button>
+                  </div>
+                </template>
+              </div>
+              <div v-else class="actions">
+                <button v-if="card.autosave !== null" class="button primary" @click="play(card.entry, card.autosave)">{{ text.continue }}</button>
+                <button class="button" :class="{ primary: card.autosave === null }" data-asks="restart" @click="startOver(card.entry, card.autosave !== null)">
+                  {{ card.autosave === null ? text.play : text.newGame }}
+                </button>
+                <button v-if="card.hasMap" class="button" @click="openMap(card.entry)">{{ text.map }}</button>
+                <button v-if="card.entry.illustrationCount > 0" class="button" @click="openMap(card.entry, 'gallery')">{{ text.gallery }}</button>
+                <button v-if="card.entry.credits !== ''" class="link-button" @click="shownCredits = shownCredits === card.entry.id ? null : card.entry.id">{{ text.credits }}</button>
+                <a v-if="progressByGame.has(card.entry.id)" class="link-button" href="#" :download="text.progressFileName(card.entry.name)" @click="prepareProgressFile($event, card.entry)">{{ text.progressToFile }}</a>
+                <button class="link-button" @click="emit('gameSettings', card.entry.id, card.entry.name)">{{ text.settings }}</button>
+                <button class="link-button" data-asks="erase" @click="confirming = { gameId: card.entry.id, action: 'erase' }">{{ text.eraseGameData }}</button>
+                <button class="link-button" data-asks="remove" @click="confirming = { gameId: card.entry.id, action: 'remove' }">{{ text.remove }}</button>
+              </div>
+              <p v-if="shownCredits === card.entry.id" class="credits">{{ card.entry.credits }}</p>
+            </div>
+          </li>
+        </template>
+      </ul>
+    </template>
 
     <section class="shelf" aria-labelledby="samples-title">
-      <h2 id="samples-title" class="shelf-title">{{ text.samples }}</h2>
+      <h2 id="samples-title" class="section-title">{{ text.samples }}</h2>
       <p class="hint">{{ text.samplesIntro }}</p>
       <ul class="samples">
         <SampleCard v-for="{ sample, state } in shelf" :key="sample.id" :sample="sample">
@@ -617,21 +752,104 @@ h1 {
   color: var(--look-muted);
 }
 
+/* Square cards, as many to a row as the width holds: two on a phone. Dense, so that the cards after
+   the open one fill its row, the panel coming below. */
 .games {
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(150px, 100%), 1fr));
+  grid-auto-flow: dense;
   gap: 16px;
-  margin: 24px 0;
+  margin: 16px 0 24px;
   padding: 0;
   list-style: none;
 }
 
+.game-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+  width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  padding: 0;
+  border: var(--look-border-width) var(--look-border-style) var(--look-border-colour);
+  border-radius: 8px;
+  background: var(--look-surface);
+  font: inherit;
+  text-align: left;
+  color: var(--look-text);
+  cursor: pointer;
+}
+
+.game-card:hover {
+  border-color: var(--look-accent);
+}
+
+.game-card:focus-visible {
+  outline: 3px solid var(--look-focus);
+  outline-offset: 2px;
+}
+
+.game-card.open {
+  border-color: var(--look-accent);
+  box-shadow: 0 0 0 2px var(--look-accent);
+}
+
+/* The cover across the card's top, square-cornered within it; the name below it fills the square. */
+.game-card .card-cover {
+  flex: none;
+  border-radius: 0;
+}
+
+.game-card .card-cover.placeholder {
+  font-size: 40px;
+}
+
+/* The name and release on two lines at most, a long name cut short: the panel gives it whole. */
+.card-name {
+  display: -webkit-box;
+  overflow: hidden;
+  margin: 8px 28px 8px 10px;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+.card-name .release {
+  font-size: 13px;
+}
+
+/* A disclosure's arrow in the bottom corner, turned up while the panel is open. */
+.game-card::after {
+  content: '';
+  position: absolute;
+  right: 12px;
+  bottom: 14px;
+  width: 6px;
+  height: 6px;
+  border-right: 2px solid var(--look-muted);
+  border-bottom: 2px solid var(--look-muted);
+  transform: rotate(45deg);
+}
+
+.game-card.open::after {
+  bottom: 10px;
+  border-color: var(--look-accent);
+  transform: rotate(225deg);
+}
+
 .game {
   display: grid;
+  grid-column: 1 / -1;
   grid-template-columns: minmax(0, 1fr);
   gap: 16px;
   padding: 16px;
-  border: var(--look-border-width) var(--look-border-style) var(--look-border-colour);
+  border: var(--look-border-width) var(--look-border-style) var(--look-accent);
   border-radius: 8px;
   background: var(--look-surface);
 }
@@ -642,30 +860,7 @@ h1 {
   }
 }
 
-.cover {
-  aspect-ratio: 16 / 9;
-  overflow: hidden;
-  border-radius: 6px;
-  background: var(--look-ground);
-}
-
-.cover img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.cover.placeholder {
-  display: grid;
-  place-items: center;
-  background: linear-gradient(135deg, #1d2b53, #7e2553);
-  font-size: 48px;
-  font-weight: 700;
-  color: rgb(255 255 255 / 0.7);
-}
-
-.details h2 {
+.details h3 {
   margin: 0;
   font-size: 22px;
 }
@@ -704,7 +899,7 @@ h1 {
   margin-top: 40px;
 }
 
-.shelf-title {
+.section-title {
   margin: 32px 0 0;
   font-size: 22px;
 }

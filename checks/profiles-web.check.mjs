@@ -1,6 +1,6 @@
 // Profiles in the web build of Datajack: the first start, the last profile opening directly,
 // switching, names already taken, removal, and saves kept per profile.
-import { askProfileRemoval, createProjectWithSample, exportGame, installGame, pause, playProfile, switchProfile } from './harness.mjs'
+import { askProfileRemoval, createProjectWithSample, exportGame, installGame, openGame, pause, playProfile, switchProfile } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -26,6 +26,8 @@ export default async function check(page, { url, serve }) {
   page.check('creating it opens the library', await profileButton(), 'Pascal · Switch profile')
 
   await installGame(page, archive)
+  await openGame(page)
+
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport .text')
   await page.press(' ')
@@ -60,6 +62,7 @@ export default async function check(page, { url, serve }) {
   await page.evaluate(`document.querySelector('.button.danger').click()`)
   await pause(300)
   await playProfile(page, 'Pascal')
+  await openGame(page)
   page.check('back on Pascal, Continue is still there', await hasContinue(), true)
 
   await page.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 700, deviceScaleFactor: 1, mobile: true })

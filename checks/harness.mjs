@@ -22,7 +22,7 @@ export function middleOf(page, selector) {
   return middleOfElement(page, `document.querySelector(${JSON.stringify(selector)})`)
 }
 
-const KEY_CODES = { Backspace: 8, Tab: 9, Enter: 13, Escape: 27, ' ': 32, End: 35, Home: 36, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Delete: 46, '?': 191 }
+const KEY_CODES = { Backspace: 8, Tab: 9, Enter: 13, Escape: 27, ' ': 32, PageDown: 34, End: 35, Home: 36, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Delete: 46, '?': 191 }
 /** `KeyboardEvent.code` of the keys that are neither letters nor named keys: the player reads codes. */
 const PHYSICAL_CODES = { ' ': 'Space', '?': 'Slash' }
 
@@ -449,7 +449,39 @@ export async function newProfile(page, name) {
 
 /** The games of Datajack's library, title and release, joined by commas. */
 export function libraryGames(page) {
-  return page.evaluate(`[...document.querySelectorAll('.game h2')].map(title => title.textContent.trim()).join()`)
+  return page.evaluate(`[...document.querySelectorAll('.games .card-name')].map(name => name.textContent.trim()).join()`)
+}
+
+/**
+ * In Datajack's library, unfolds the card of the game whose name starts with `name` (the first game
+ * when none is named), showing its panel and buttons. A card already unfolded stays so.
+ */
+export async function openGame(page, name = '') {
+  const isClicked = await page.evaluate(`(() => {
+    const card = [...document.querySelectorAll('.games .game-card')].find(candidate => candidate.querySelector('.card-name').textContent.trim().startsWith(${JSON.stringify(name)}))
+    if (card?.getAttribute('aria-expanded') !== 'false') {
+      return false
+    }
+    card.click()
+    return true
+  })()`)
+  if (isClicked) {
+    await page.waitFor('#game-panel')
+  }
+}
+
+/**
+ * On the Samples shelf of Datajack's library, adds the sample of that name and waits for the shelf to
+ * report it installed or updated, the library listed again and the report focused; gives the report.
+ */
+export async function addSample(page, name) {
+  await page.waitFor('.shelf .sample')
+  await page.evaluate(`[...document.querySelectorAll('.shelf .sample')].find(card => card.querySelector('h3').textContent === ${JSON.stringify(name)}).querySelector('button').click()`)
+  await page.waitUntil(`(() => {
+    const report = document.querySelector('.shelf .sample [role=status]')
+    return report?.textContent.includes(${JSON.stringify(name)}) && document.activeElement === report
+  })()`)
+  return page.evaluate(`document.querySelector('.shelf .sample [role=status]')?.textContent`)
 }
 
 /** From Datajack's library, back to the profiles screen. */
@@ -526,10 +558,13 @@ export function pickOption(page, text) {
   return page.evaluate(`[...document.querySelectorAll('.viewport .option')].find(option => option.textContent.includes(${JSON.stringify(text)}))?.click() ?? 'missing'`)
 }
 
+/** Whether the player shows its end screen. */
+export const isEnded = page => page.evaluate(`!!document.querySelector('.viewport .end-screen')`)
+
 /** Presses Space in the player until a choice or the end screen, then waits for the options to take clicks. */
 export async function playUntilStop(page) {
   for (let press = 0; press < 20; press++) {
-    if (await shownStep(page) === 'CHOICE' || await page.evaluate(`!!document.querySelector('.viewport .end-screen')`)) {
+    if (await shownStep(page) === 'CHOICE' || await isEnded(page)) {
       break
     }
     await page.press(' ')

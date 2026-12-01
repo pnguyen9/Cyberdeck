@@ -575,7 +575,7 @@ one per language, of the same shape: another language is one more table each.
 | `[counter: Money = 1000.00]` | A counter with decimals: as many as its first number is written with, here hundredths (at most 4). It counts exactly, `0.1 + 0.2` being `0.30`; `{Money}` shows it as the game's language writes numbers, `1,000.50` or `1 000,50`; a number with more decimals than it keeps is reported. Saves keep it as it reads, `1000.5`. Needs Datajack 2.1. |
 | `[gauge: HP / {MaxHP} bottom right numbers = {Hero}]`, `[gauge: HP none]`, `[gauge: none]` | A counter shown as a bar on the stage, out of a number or of what another counter holds, until taken away: in a corner (`top left` unless `top right`, `bottom left` or `bottom right`), sliding as the counter changes (at once for players who ask for less motion), green, gold then red as it empties unless given `green`, `blue`, `red`, `gold`, `purple` or `pink`; `numbers` writes what it holds out of what; after `=`, its name, values allowed, else the counter's. A new `[gauge]` for the same counter replaces it. Saves keep it. Needs Datajack 3.3. |
 | `[ask number: Bet = 10, from 1 to {Money}]` | Asks the player for a number, for a counter (made by it when not declared, with the decimals of the number proposed). The bounds are numbers or counters in braces, read when the number is asked; either may go. The field takes digits with one comma or point for decimals, whatever the language, spaces ignored, a minus only when the lowest bound is below zero; it says what it understood, and refuses what lies out of bounds or has too many decimals, saying why. Nothing typed takes the number proposed. Needs Datajack 2.1. |
-| `{hour}`, `[if: hour >= 22 or hour < 6]`, `weekday`, `time away`, `now` | Counters every story has, read from the player's clock as the story plays: `hour` (0 to 23), `weekday` (1 for Monday to 7 for Sunday), `time away` (minutes since the profile last played the game, 0 the first time), `now` (seconds since 1970, to time the player: `[set: Start = {now}]`, later `[set: Took = {now}]` and `[add: Took -{Start}]`; Datajack 3.2). Tested and shown as any counter, never changed by the story (reported if it tries), kept out of saves and of the map's points. A decision or a counter the story declares under one of these names is its own. A story using them plays differently depending on when it is played. Needs Datajack 2.1. |
+| `{hour}`, `[if: hour >= 22 or hour < 6]`, `weekday`, `time away`, `now` | Counters every story has, read from the player's clock as the story plays: `hour` (0 to 23), `weekday` (1 for Monday to 7 for Sunday), `time away` (minutes since the profile last played the game: its last choice or answer, or leaving it; 0 the first time), `now` (seconds since 1970, to time the player: `[set: Start = {now}]`, later `[set: Took = {now}]` and `[add: Took -{Start}]`; Datajack 3.2). Tested and shown as any counter, never changed by the story (reported if it tries), kept out of saves and of the map's points. A decision or a counter the story declares under one of these names is its own. A story using them plays differently depending on when it is played. Needs Datajack 2.1. |
 | `[enter: card1 {Card}]`, `[card1: {Card}]`, `[bg: {Place}]`, `[illustration: {Scene}]` | A picture named by a decision's value: the one named like the value the decision holds as the tag plays, `queen-hearts` for `Card = queen-hearts`, with no branch. The tag makes an entry for each of the decision's values, each waiting for its file in Cast & files, and a game carries them all. Only decisions, in tags showing a picture; a name of one word. Needs Datajack 2.1. |
 | `[set: Drawn = random]`, `[set: Drawn = random not in Dealt]` | Gives a decision one of its values drawn at random; `not in` leaves out those another decision holds, by name: a card dealt is not dealt again. Nothing left, nothing changes. Saves keep the draws, as for counters. Needs Datajack 2.1. |
 | `[set: Dealt = {Drawn}]` | Gives a decision its value named like the one another holds: the card drawn joins those dealt. Needs Datajack 2.1. |
@@ -1042,7 +1042,10 @@ and selected chapters; the last two are this archive, made from a project's *Exp
 
 ### Library
 
-After the profile, Datajack opens the library: the installed games with their cover, description,
+After the profile, Datajack opens the library: the installed games as square cards in a grid, their
+cover or, without one, their initial. A click, Enter or Space on a card unfolds the game's card below
+its row (Escape folds it back); the grid is a single stop for Tab, the arrow keys, Home and End moving
+from game to game. The unfolded card shows the game's cover, description,
 release and chapters (those not installed counted, named, or not mentioned, as the author chose),
 *Continue* from the profile's autosave, *New game*, credits, the *Map* and the *Gallery* of
 illustrations seen, and removal (saves are kept). *Add a game…* or dropping an archive installs it.
@@ -1367,7 +1370,10 @@ imports each sample the normal way and compares every page's end.
   it or sees the others again, who shuffle back into line (`[move: fernling 50% middle]`; a `[loop]`
   left by `[break]`). Each turn strike, use a
   special move (three a battle), guard against the next hit or drink a potion, the foe choosing at
-  random, a potion when low; the elements matter to special moves only. Both creatures' HP as bars
+  random, a potion when low; the elements matter to special moves only. The quicker creature moves
+  first, Pyrrup before Ripplet before Fernling, the foe's turn a scene played before yours or after
+  it; a guard lasts until its creature acts again. A duel's foe is one not fought yet, until all three
+  have been (`[decision multi lasting]`, `[set: Foe = random not in Fought]`). Both creatures' HP as bars
   (`[gauge]`), the moves along the bottom (`[choice: Action below]`), each side's poses through a
   scene choosing the right character, one scene working out any special move from who attacks whom
   (`[set: Attacker = {Mine}]`), hits shaking the screen; battles won and lost kept in the journal.

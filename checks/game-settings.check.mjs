@@ -1,7 +1,7 @@
 // A game's own settings, from its card in the library: at first the profile's, for every game; given
 // its own, it starts from them, and what changes there changes for that game alone, in the game too;
 // back to the profile's, its own are forgotten.
-import { createProfile, createProjectWithStory, exportGame, installGame, pause } from './harness.mjs'
+import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -21,6 +21,7 @@ export default async function check(page, { url, serve }) {
   const archive = await exportGame(page, 'own-settings.zip')
   await createProfile(page, url, 'Pascal')
   await installGame(page, archive)
+  await openGame(page)
 
   await page.clickButton('Settings', '.game .link-button')
   await page.waitFor('.settings-screen .overlay')

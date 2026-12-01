@@ -10,11 +10,13 @@ RATE = 44100
 INK = '#2b2233'
 
 # Each creature is drawn facing right, its feet on the line FEET_Y of a 640-wide picture. Below the
-# feet the picture is empty: yours stands above the text box, the foe's higher still, far off.
+# feet the picture is empty: yours stands above the text box, the foe's higher still, far off, and
+# smaller, so that it stands on the far ring of the arena.
 WIDTH = 640
 FEET_Y = 470
 OWN_SPACE_BELOW = 320
-FOE_SPACE_BELOW = 960
+FOE_SPACE_BELOW = 721
+FOE_SIZE = 0.6625
 
 POSES = ('normal', 'attack', 'hurt', 'guard', 'fainted')
 
@@ -71,10 +73,14 @@ def fernling(pose):
 
 def ripplet(pose):
     """The river axolotl: pale blue, pink frills, a finned tail."""
+    # Hurt or fainted, its tail flicks up: thrown back as it is, the long tail would leave the picture.
+    tail_flicked_up = '<g transform="rotate(35 190 335)">' if pose in ('hurt', 'fainted') else ''
     return (
         '<g transform="translate(-30 0)">'
-        '<path d="M190 360 q-140 -10 -170 -90 q90 10 170 40 z" fill="#9fd8f5" stroke="#4d8fb8" stroke-width="6"/>'
-        '<ellipse cx="300" cy="370" rx="160" ry="85" fill="#a8e0fb" stroke="#4d8fb8" stroke-width="7"/>'
+        + tail_flicked_up
+        + '<path d="M190 360 q-140 -10 -170 -90 q90 10 170 40 z" fill="#9fd8f5" stroke="#4d8fb8" stroke-width="6"/>'
+        + ('</g>' if tail_flicked_up else '')
+        + '<ellipse cx="300" cy="370" rx="160" ry="85" fill="#a8e0fb" stroke="#4d8fb8" stroke-width="7"/>'
         '<path d="M200 300 q100 -40 200 0" stroke="#4d8fb8" stroke-width="5" fill="none" stroke-dasharray="16 14"/>'
         '<rect x="200" y="420" width="34" height="50" rx="14" fill="#a8e0fb" stroke="#4d8fb8" stroke-width="6"/>'
         '<rect x="370" y="420" width="34" height="50" rx="14" fill="#a8e0fb" stroke="#4d8fb8" stroke-width="6"/>'
@@ -107,9 +113,9 @@ def posed(body, pose):
     return shadow + body
 
 
-def creature(draw, pose, space_below):
+def creature(draw, pose, space_below, size=1.0):
     height = FEET_Y + 20 + space_below
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" viewBox="0 0 {WIDTH} {height}">'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{round(WIDTH * size)}" height="{round(height * size)}" viewBox="0 0 {WIDTH} {height}">'
             f'<g transform="translate(320 {FEET_Y}) scale(0.88) translate(-320 -{FEET_Y})">{posed(draw(pose), pose)}</g></svg>')
 
 
@@ -224,7 +230,7 @@ def main():
         for pose in POSES:
             suffix = '' if pose == 'normal' else f'-{pose}'
             (folder / f'{name}{suffix}.svg').write_text(creature(draw, pose, OWN_SPACE_BELOW))
-            (folder / f'rival-{name}{suffix}.svg').write_text(creature(draw, pose, FOE_SPACE_BELOW))
+            (folder / f'rival-{name}{suffix}.svg').write_text(creature(draw, pose, FOE_SPACE_BELOW, FOE_SIZE))
     generator = numpy.random.default_rng(23)
     write_sound(folder, 'strike', sequence([(0.0, noise(0.12, 200, 2500, 0.04, generator)), (0.0, tone(110, 0.15, 0.05))]), loudness=0.55)
     write_sound(folder, 'ember', sequence([(0.0, noise(0.6, 300, 4000, 0.25, generator)), (0.0, glide(300, 900, 0.5, 0.3))]), loudness=0.5)

@@ -1,7 +1,7 @@
 // Profiles in the desktop build of Datajack: saves as files in the documents folder, the profile
 // list in the application data, and the last profile remembered across restarts.
 import { readdirSync, readFileSync } from 'node:fs'
-import { exportSampleGame, installGame, pause } from './harness.mjs'
+import { exportSampleGame, installGame, openGame, pause } from './harness.mjs'
 
 export const app = 'datajack-desktop'
 
@@ -17,6 +17,7 @@ export default async function check(page, { home, output, assets, serve }) {
   await page.evaluate(`document.querySelector('.new-profile button[type=submit]').click()`)
   await pause(800)
   await installGame(page, archive)
+  await openGame(page)
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport .text')
   await page.press(' ')
@@ -37,6 +38,7 @@ export default async function check(page, { home, output, assets, serve }) {
 
   await page.restart()
   page.check('the last profile opens directly after a restart', await page.evaluate(`document.querySelector('.profile-button')?.textContent.trim()`), 'Pascal · Switch profile')
+  await openGame(page)
   page.check('Continue is offered from the file', await page.clickButton('Continue', '.button'), true)
   await page.waitFor('.viewport .text')
   await pause(500)

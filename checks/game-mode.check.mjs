@@ -2,7 +2,7 @@
 // can be read, not gone back through), its choices no points of the map, which goes from the choice
 // before it to the one after; everything back once `[game mode: off]`. Cyberdeck's preview lets the
 // author go back anyway.
-import { createProfile, createProjectWithStory, exportGame, installGame, pause, shownStep } from './harness.mjs'
+import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -42,6 +42,7 @@ export default async function check(page, { url, serve }) {
 
   await createProfile(page, url, 'Pascal')
   await installGame(page, archive)
+  await openGame(page)
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport .text')
   await pause(600)

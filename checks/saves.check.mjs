@@ -1,13 +1,14 @@
 // The log, save slots, saves as files and the autosave of the player: a game exported from Cyberdeck,
 // played in Datajack.
 import { writeFileSync } from 'node:fs'
-import { advanceUntil, createProfile, createProjectWithSample, exportGame, installGame, pause, shownStep } from './harness.mjs'
+import { advanceUntil, createProfile, createProjectWithSample, exportGame, installGame, openGame, pause, shownStep } from './harness.mjs'
 
 export default async function check(page, { url, serve, output }) {
   await createProjectWithSample(page, url, 'The Letter')
   const archive = await exportGame(page, 'The Letter.zip')
   await createProfile(page, await serve('datajack'), 'Pascal')
   await installGame(page, archive)
+  await openGame(page)
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport .text')
 
@@ -53,7 +54,8 @@ export default async function check(page, { url, serve, output }) {
 
   await page.press('Escape')
   await page.reload()
-  await page.waitFor('.game')
+  await page.waitFor('.game-card')
+  await openGame(page)
   page.check('after a reload, Continue is still offered', await page.evaluate(`[...document.querySelectorAll('.button')].some(button => button.textContent.trim() === 'Continue')`), true)
 
   await page.clickButton('Continue', '.button')

@@ -3,7 +3,7 @@
 // save folder as creating a profile does, and writes the saves there; importing it again beside
 // Pascal adds another profile, saving in a folder of its own.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { askProfileRemoval, exportSampleGame, installGame, libraryGames, newProfile, pause, playProfile, profileAction, switchProfile } from './harness.mjs'
+import { askProfileRemoval, exportSampleGame, installGame, libraryGames, newProfile, openGame, pause, playProfile, profileAction, switchProfile } from './harness.mjs'
 
 export const app = 'datajack-desktop'
 
@@ -18,6 +18,7 @@ export default async function check(page, { home, output, assets, serve }) {
 
   await newProfile(page, 'Pascal')
   await installGame(page, archive)
+  await openGame(page)
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport .text')
   await page.press(' ')
@@ -48,6 +49,7 @@ export default async function check(page, { home, output, assets, serve }) {
   page.check('Pascal comes back as a new profile, saving in that folder', [profiles()[0].id !== pascalId, profiles()[0].saveFolder], [true, saveFolder])
   page.check('the game’s files are back in Datajack’s folder', readdirSync(assetFolder).length > 0, true)
   await playProfile(page, 'Pascal')
+  await openGame(page)
   page.check('its game and its save are back', [await libraryGames(page), await hasContinue()], ['The Letter 1.0', true])
 
   // Imported again beside Pascal: Pascal 2, in a folder of its own; Pascal's own saves are left alone.

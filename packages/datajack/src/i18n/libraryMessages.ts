@@ -10,6 +10,9 @@ const en = {
   loadSave: 'Load a save or progress…',
   /** Around the extensions of a game's file and a save's, shown as code. */
   dropHint: { beforeGame: 'or drop a game (', beforeSave: ' file) or a save (', after: ' file) anywhere on this page' },
+  yourGames: 'Your games',
+  /** Read out with each game's card: the grid is one stop for Tab. */
+  gameKeys: 'The arrow keys move from game to game.',
   noGames: { before: 'No games yet. Add a game you downloaded (a ', after: ' file).' },
   untitledChapters: (count: number) => count <= 1 ? 'an untitled chapter' : `${count} untitled chapters`,
   chapterCount: (count: number) => `${count} ${count === 1 ? 'chapter' : 'chapters'}`,
@@ -86,6 +89,8 @@ const fr: LibraryMessages = {
   addGame: 'Ajouter un jeu…',
   loadSave: 'Charger une sauvegarde ou une progression…',
   dropHint: { beforeGame: 'ou déposez sur cette page un jeu (fichier ', beforeSave: ') ou une sauvegarde (fichier ', after: ')' },
+  yourGames: 'Vos jeux',
+  gameKeys: 'Les flèches permettent de passer d’un jeu à l’autre.',
   noGames: { before: 'Aucun jeu pour l’instant. Ajoutez un jeu que vous avez téléchargé (fichier ', after: ').' },
   untitledChapters: count => count <= 1 ? 'un chapitre sans titre' : `${count} chapitres sans titre`,
   chapterCount: count => `${count} ${count <= 1 ? 'chapitre' : 'chapitres'}`,

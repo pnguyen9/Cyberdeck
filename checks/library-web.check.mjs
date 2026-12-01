@@ -1,7 +1,7 @@
 // The library of Datajack's web build: a game made in Cyberdeck with its details, cover and files,
 // installed, played, resumed after a reload, started over, removed; files that are not games refused.
 import { readdirSync } from 'node:fs'
-import { createProfile, createProjectWithSample, exportGame, installGame, pause, shownStep } from './harness.mjs'
+import { createProfile, createProjectWithSample, exportGame, installGame, libraryGames, openGame, pause, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -32,6 +32,7 @@ export default async function check(page, { url, assets, serve }) {
   await page.watchViolations()
   page.check('the library starts empty', (await page.evaluate(`document.querySelector('.empty')?.textContent.trim()`))?.startsWith('No games yet'), true)
   await installGame(page, archive)
+  await openGame(page)
   page.check('installing reports the game', await page.statusText(), 'The Letter 1.0 installed.')
   page.check('the card shows the description', await page.evaluate(`document.querySelector('.description')?.textContent`), 'An empty classroom, a letter, and a choice.')
   page.check('and the chapters', await page.evaluate(`document.querySelector('.chapters')?.textContent.trim()`), '1 chapter')
@@ -57,9 +58,10 @@ export default async function check(page, { url, assets, serve }) {
   page.check('Continue is offered after playing', await buttonShown('Continue'), true)
 
   await page.reload()
-  await page.waitFor('.game h2')
+  await page.waitFor('.game-card')
   await page.watchViolations()
-  page.check('the installed game is still there after a reload', await page.evaluate(`document.querySelector('.game h2')?.textContent`), 'The Letter 1.0')
+  page.check('the installed game is still there after a reload', await libraryGames(page), 'The Letter 1.0')
+  await openGame(page)
   await page.clickButton('Continue', '.button')
   await page.waitFor('.viewport .text')
   await pause(300)
@@ -84,6 +86,7 @@ export default async function check(page, { url, assets, serve }) {
 
   await page.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 700, deviceScaleFactor: 1, mobile: true })
   await installGame(page, archive)
+  await openGame(page)
   page.check('no horizontal scroll at phone width', await page.evaluate(`document.documentElement.scrollWidth <= 375`), true)
   await page.screenshot('library-phone')
 }

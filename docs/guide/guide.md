@@ -230,9 +230,9 @@ In **Details**, add a description, credits and a cover picture: players see them
 
 ![The Export tab: the release “1.0”, both chapters ticked, and the Export button.](images/export.png)
 
-Players open Datajack, press **Add a game…** (or drop the file on it), and play. Datajack runs in the browser too, at [pnguyen9.github.io/Cyberdeck/datajack/](https://pnguyen9.github.io/Cyberdeck/datajack/), and installs from there like Cyberdeck (on a phone, **Add to home screen** in the browser's menu). Players sharing Datajack each have a profile, and each profile its own library: a game added, updated or removed by one player leaves the others' libraries as they are. A player moving to another device **exports** their profile to a file, from the profiles screen, games, saves and settings included, and **imports** it there, where it is always added as a new profile, never merged into one already there; the file is not encrypted, so anyone who has it can read its saves.
+Players open Datajack, press **Add a game…** (or drop the file on it), and play. Datajack runs in the browser too, at [pnguyen9.github.io/Cyberdeck/datajack/](https://pnguyen9.github.io/Cyberdeck/datajack/), and installs from there like Cyberdeck (on a phone, **Add to home screen** in the browser's menu). Players sharing Datajack each have a profile, and each profile its own library: a game added, updated or removed by one player leaves the others' libraries as they are. A player moving to another device **exports** their profile to a file, from the profiles screen, games, saves and settings included, and **imports** it there, where it is always added as a new profile, never merged into one already there; the file is not encrypted, so anyone who has it can read its saves. The library shows each game as a square card: a click, or Enter, unfolds its full card below, with **Play** or **Continue** and the rest; the arrow keys go from game to game.
 
-![Datajack's library: “The Letter 1.0 installed”, its cover, 2 chapters, endings reached 0 of 1, and the Play button.](images/library.png)
+![Datajack's library: “The Letter 1.0 installed”, its square card unfolded below into its cover, 2 chapters, endings reached 0 of 1, and the Play button.](images/library.png)
 
 > **Tip**
 >

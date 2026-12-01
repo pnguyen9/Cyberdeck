@@ -1,5 +1,24 @@
 # Changelog
 
+## 3.11.0 — 2026-12-01
+
+### Datajack
+- The library shows its games as square cards in a grid. A click, Enter or Space on a card unfolds
+  the game's card below its row, with Continue, New game and its other buttons; Escape folds it
+  back. The grid is a single stop for Tab, the arrow keys, Home and End moving from card to card.
+- A game without a cover, such as Rock, paper, scissors, shows its initial in the colours of the
+  Appearance chosen, as on the samples shelf.
+
+### Samples
+- Battle: the quicker creature moves first, and each turn says which: Pyrrup before anyone,
+  Fernling after everyone, yours first between two of a kind. A guard lasts until its creature acts
+  again. Easier, and as fair for all three: Pyrrup has 37 HP and Fernling 43 (Ripplet still 40), a
+  rest between gauntlet rounds heals 25 HP, and the gauntlet starts with 2 potions, as a duel does.
+- Battle: Ripplet's tail stays in the picture when it is hit or faints, flicking up.
+- Battle: a duel's foe is one not fought yet, until you have fought all three.
+- Virtual pet: the time away counts from your last move in the game, or from leaving it. Continuing to its end screen,
+  then starting a new game, no longer counts as a visit.
+
 ## 3.10.0 — 2026-11-24
 
 ### Cyberdeck

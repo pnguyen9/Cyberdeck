@@ -2,7 +2,7 @@
 // page to Datajack's library. `npm run guide:images` runs it and copies the screenshots into the guide;
 // `npm run checks` runs it too, leaving the guide as it is.
 import { readdirSync } from 'node:fs'
-import { advanceUntil, createProfile, createProject, exportGame, installGame, openChapterBoard, pause, showStory, shownStep } from './harness.mjs'
+import { advanceUntil, createProfile, createProject, exportGame, installGame, openChapterBoard, openGame, pause, showStory, shownStep } from './harness.mjs'
 
 const HUB = `# Chapter 2 — The Fair
 [style: Whisper = italic, small, grey]
@@ -192,6 +192,7 @@ export default async function check(page, { url, assets, serve }) {
 
   await createProfile(page, await serve('datajack'), 'Alex')
   await installGame(page, archive)
+  await openGame(page)
   await page.screenshot('library')
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport')

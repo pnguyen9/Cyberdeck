@@ -2,7 +2,7 @@
 // never focused at once, it starts the story again from its first page, the lasting values carried over
 // as the library's New game carries them. It always asks first, the autosave it replaces being where
 // players come back to the end.
-import { createProfile, createProjectWithStory, exportGame, installGame, pause, pickOption, playUntilStop, shownStep } from './harness.mjs'
+import { createProfile, createProjectWithStory, exportGame, installGame, isEnded, openGame, pause, pickOption, playUntilStop, shownStep } from './harness.mjs'
 
 const STORY = `# Monday
 [counter lasting: Visits = 0]
@@ -20,7 +20,6 @@ You stay.
 The road.
 [ending: Away]`
 
-const isEnded = page => page.evaluate(`!!document.querySelector('.viewport .end-screen')`)
 const endButtons = page => page.evaluate(`[...document.querySelectorAll('.viewport .end-button')].map(button => button.textContent.trim())`)
 const focused = page => page.evaluate(`document.activeElement?.textContent.trim() ?? null`)
 
@@ -69,6 +68,7 @@ export default async function check(page, { url, serve }) {
 
   await createProfile(page, await serve('datajack'), 'Pascal')
   await installGame(page, archive)
+  await openGame(page)
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport .text')
   await pause(800)
