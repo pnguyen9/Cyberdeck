@@ -1,6 +1,6 @@
 // A game's own settings, from its card in the library: at first the profile's, for every game; given
 // its own, it starts from them, and what changes there changes for that game alone, in the game too;
-// back to the profile's, its own are forgotten.
+// back to the profile's, its own are set aside and come back when chosen again.
 import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause } from './harness.mjs'
 
 export const app = 'datajack'
@@ -54,5 +54,8 @@ export default async function check(page, { url, serve }) {
   page.check('in the game, its own settings', [await scope(page), await motion(page)], [['Settings for Own settings:', 'its own'], 'Stays put'])
   await page.evaluate(`[...document.querySelectorAll('.scope label')].find(label => label.textContent.trim() === 'the profile’s, for every game').querySelector('input').click()`)
   await pause(200)
-  page.check('back to the profile settings, its own forgotten', [await scope(page), await motion(page), await page.evaluate(`Object.keys(localStorage).some(key => key.includes(':game:'))`)], [['Settings for Own settings:', 'the profile’s, for every game'], 'Slides to who speaks', false])
+  page.check('back to the profile settings, its own set aside', [await scope(page), await motion(page)], [['Settings for Own settings:', 'the profile’s, for every game'], 'Slides to who speaks'])
+  await page.evaluate(`[...document.querySelectorAll('.scope label')].find(label => label.textContent.trim() === 'its own').querySelector('input').click()`)
+  await pause(200)
+  page.check('its own again, as they were', [await scope(page), await motion(page)], [['Settings for Own settings:', 'its own'], 'Stays put'])
 }

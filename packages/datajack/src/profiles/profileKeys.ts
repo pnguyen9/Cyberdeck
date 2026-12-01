@@ -7,9 +7,13 @@
 /** The profiles themselves, in the browser; the desktop keeps them in a file. */
 export const PROFILES_KEY = 'datajack:profiles'
 
-/** The profile's settings; each game's own under `<this>:game:<game>`, when the player gave it some. */
+/**
+ * The profile's settings; each game's own under `<this>:game:<game>`, when the player gave it some,
+ * and under `<this>:game:<game>:aside` while the game uses the profile's, to come back when chosen again.
+ */
 export const settingsKey = (profileId: string) => `datajack:settings:${profileId}`
 export const gameSettingsKey = (profileId: string, gameId: string) => `${settingsKey(profileId)}:game:${gameId}`
+export const ASIDE_SUFFIX = ':aside'
 
 /** Datajack's own look, the device's; each profile's under `<this>:<profile>`. */
 export const DEVICE_LOOK_KEY = 'datajack:look'

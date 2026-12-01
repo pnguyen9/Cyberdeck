@@ -27,7 +27,7 @@ import GalleryView from './library/GalleryView.vue'
 import LibraryView from './library/LibraryView.vue'
 import { createDesktopProfileStore } from './profiles/desktopProfileStore'
 import { createProfileTransfer } from './profiles/profileFile'
-import { DEVICE_LOOK_KEY, gameSettingsKey, lookKey, settingsKey } from './profiles/profileKeys'
+import { ASIDE_SUFFIX, DEVICE_LOOK_KEY, gameSettingsKey, lookKey, settingsKey } from './profiles/profileKeys'
 import { createProfileLocks } from './profiles/profileLocks'
 import { createBrowserProfileStore, type Profile, type ProfileStore } from './profiles/profileStore'
 import ProfilesView from './profiles/ProfilesView.vue'
@@ -83,9 +83,9 @@ watch(settingsStore, store => {
 }, { immediate: true })
 watch(settings, value => settingsStore.value?.write(value))
 
-/** A game's own settings, when the player gave it some, kept beside the profile's. */
-function gameSettingsStore(gameId: string) {
-  return profile.value === null ? null : createStorageSettingsStore(() => window.localStorage, gameSettingsKey(profile.value.id, gameId))
+/** A game's own settings, when the player gave it some, kept beside the profile's; `aside` while it uses the profile's. */
+function gameSettingsStore(gameId: string, aside = false) {
+  return profile.value === null ? null : createStorageSettingsStore(() => window.localStorage, gameSettingsKey(profile.value.id, gameId) + (aside ? ASIDE_SUFFIX : ''))
 }
 /** The game played or whose settings are open, and its own settings: null while it uses the profile's. */
 const gameSettingsOf = shallowRef<{ gameId: string; gameName: string; own: PlayerSettings | null } | null>(null)
@@ -104,19 +104,27 @@ function changeGameSettings(value: PlayerSettings) {
     settings.value = value
   }
 }
-/** A game given its own settings starts from the profile's; going back to the profile's forgets them. */
+/**
+ * A game given its own settings for the first time starts from the profile's. Going back to the
+ * profile's sets its own aside, so choosing its own again brings them back.
+ */
 function chooseOwnSettings(isOwn: boolean) {
   const shown = gameSettingsOf.value
   const store = shown === null ? null : gameSettingsStore(shown.gameId)
-  if (shown === null || store === null) {
+  const aside = shown === null ? null : gameSettingsStore(shown.gameId, true)
+  if (shown === null || store === null || aside === null) {
     return
   }
-  if (isOwn) {
-    store.write(settings.value)
-  } else {
+  if (isOwn && shown.own === null) {
+    const own = aside.has() ? aside.read() : settings.value
+    store.write(own)
+    aside.remove()
+    gameSettingsOf.value = { ...shown, own }
+  } else if (!isOwn && shown.own !== null) {
+    aside.write(shown.own)
     store.remove()
+    gameSettingsOf.value = { ...shown, own: null }
   }
-  gameSettingsOf.value = { ...shown, own: isOwn ? settings.value : null }
 }
 /** The settings of one game, opened from its card. */
 const gameSettingsShown = ref(false)

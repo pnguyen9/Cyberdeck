@@ -17,7 +17,7 @@ import { AUTOSAVE_SLOT, MANUAL_SLOTS, PROGRESS_SLOT, storageKeysStartingWith, ty
 import type { GameLibrary } from '../library/gameLibrary'
 import { createSampleRecord, type InstalledSamples } from '../library/sampleShelf'
 import type { CarriedLock, ProfileLocks } from './profileLocks'
-import { gameSettingsKey, lookKey, profileLanguageKey, settingsKey } from './profileKeys'
+import { ASIDE_SUFFIX, gameSettingsKey, lookKey, profileLanguageKey, settingsKey } from './profileKeys'
 import type { Profile, ProfileStore } from './profileStore'
 
 /**
@@ -231,7 +231,7 @@ export async function readProfileFile(bytes: Uint8Array<ArrayBuffer>, limits: Zi
     saves,
     progress,
     settings: keptText(fields.settings),
-    gameSettings: textsByKey(fields.gameSettings, isPlainIdentifier),
+    gameSettings: textsByKey(fields.gameSettings, key => isPlainIdentifier(key.endsWith(ASIDE_SUFFIX) ? key.slice(0, -ASIDE_SUFFIX.length) : key)),
     look: keptText(fields.look),
     language: keptText(fields.language),
     samples: textsByKey(fields.samples, key => key.length <= 200),
