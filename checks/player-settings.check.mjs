@@ -77,7 +77,7 @@ export default async function check(page, { url }) {
   await page.press('Escape')
   await pause(200)
   // Log lost its keys above; State, Cyberdeck's own, has none.
-  page.check('each button of the menu shows its first key', await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].map(button => button.querySelector('kbd')?.textContent ?? '')`), ['←', '', 'K', 'D', '', 'A', 'S', 'M', 'O'])
+  page.check('each button of the menu shows its first key', await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].map(button => button.querySelector('kbd')?.textContent ?? '')`), ['←', '', 'K', 'D', '', 'A', 'S', 'M', 'O', 'B'])
   page.check('the menu stays within the stage', await page.evaluate(`(() => {
     const stage = document.querySelector('.viewport .screen').getBoundingClientRect()
     const menu = document.querySelector('.viewport .quick-menu').getBoundingClientRect()

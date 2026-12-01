@@ -1,8 +1,8 @@
 // Interface size, beside Text size: the text box, the menu, the choices, the gauges and the panels drawn
 // larger, the pictures keeping the stage; the text drawn at the larger of the two sizes; everything
 // within the stage at 150 %, the menu clear of the gauges, on a desktop and on a phone; a gauge widening
-// to show a long name whole; a grid's caption within the stage, under the menu and the grid; Reset
-// taking it back to 100 %.
+// to show a long name whole; a grid's caption within the stage, under the menu and the grid, the grid
+// clear of the gauges; Reset taking it back to 100 %.
 import { createProjectWithStory, pause, pickOption } from './harness.mjs'
 
 const STORY = `[list: Shown = a | b | c | d]
@@ -126,6 +126,7 @@ export default async function check(page, { url }) {
   await pause(1000)
   const grid = await layout(page)
   page.check('a grid\'s caption stays within the stage, the menu and the grid above it', [isWithin(grid.textBox, grid.stage), grid.menu.bottom <= grid.textBox.top, grid.grid.bottom <= grid.menu.top + 1], [true, true, true])
+  page.check('the grid keeps clear of the gauges in the top corners', grid.gauges.some(gauge => overlaps(gauge, grid.grid)), false)
   await page.screenshot('grid-150')
 
   await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Settings').click()`)

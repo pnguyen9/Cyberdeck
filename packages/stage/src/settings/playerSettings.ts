@@ -41,6 +41,13 @@ export interface PlayerSettings {
   /** Each button of the menu shows its action's first key beside its name, and buttons that close or go back show Escape. */
   showKeys: boolean
   /**
+   * How the menu's buttons show: always, folded and unfolded by the player with the menu's button
+   * ☰ (`menuFolded`), or folded until ☰ unfolds them for one use.
+   */
+  menuButtons: MenuButtons
+  /** The menu's buttons folded by the player, when they fold by hand: kept as they were left. */
+  menuFolded: boolean
+  /**
    * The keys are on the player's keyboard. Settings written before keys followed the keyboard lack
    * it: their actions on the US defaults are moved to the keys printing the same letters.
    */
@@ -52,6 +59,9 @@ export const NAME_PLATE_MOTIONS = ['slide', 'jump', 'fixed'] as const
 export type NamePlateMotion = (typeof NAME_PLATE_MOTIONS)[number]
 export const NAME_PLATE_PLACES = ['left', 'middle', 'right'] as const
 export type NamePlatePlace = (typeof NAME_PLATE_PLACES)[number]
+
+export const MENU_BUTTONS = ['always', 'byHand', 'whenNeeded'] as const
+export type MenuButtons = (typeof MENU_BUTTONS)[number]
 
 export const MOTION_CHOICES = ['system', 'less', 'full'] as const
 export type MotionChoice = (typeof MOTION_CHOICES)[number]
@@ -94,6 +104,8 @@ export const DEFAULT_CHOICES: Readonly<Omit<PlayerSettings, 'bindings'>> = {
   namePlatePlace: 'left',
   motion: 'system',
   showKeys: false,
+  menuButtons: 'byHand',
+  menuFolded: false,
   keysOnLayout: true,
 }
 
@@ -124,6 +136,8 @@ export function parsePlayerSettings(value: unknown): PlayerSettings {
     namePlatePlace: (NAME_PLATE_PLACES as readonly unknown[]).includes(fields.namePlatePlace) ? fields.namePlatePlace as NamePlatePlace : defaults.namePlatePlace,
     motion: (MOTION_CHOICES as readonly unknown[]).includes(fields.motion) ? fields.motion as MotionChoice : defaults.motion,
     showKeys: fields.showKeys === true,
+    menuButtons: (MENU_BUTTONS as readonly unknown[]).includes(fields.menuButtons) ? fields.menuButtons as MenuButtons : defaults.menuButtons,
+    menuFolded: fields.menuFolded === true,
     keysOnLayout: true,
     bindings: parseBindings(isRecord(fields.bindings) ? fields.bindings : {}, fields.keysOnLayout !== true, defaults.bindings),
   }

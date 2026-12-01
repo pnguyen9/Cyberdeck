@@ -7,6 +7,8 @@ const en = {
   skip: 'Skip ⏩',
   auto: 'Auto ▶',
   state: 'State',
+  /** ☰, which folds and unfolds the menu's buttons, and says when the story moves by itself. */
+  menuButton: (running: 'auto' | 'skip' | null): string => running === 'auto' ? 'Menu, auto mode on' : running === 'skip' ? 'Menu, skipping read text' : 'Menu',
   journal: 'Journal',
   journalEmpty: 'Nothing yet.',
   /** The name of full-screen text, for a screen reader reaching it with the focus. */
@@ -67,6 +69,7 @@ const fr: PlayerMessages = {
   skip: 'Passer ⏩',
   auto: 'Auto ▶',
   state: 'État',
+  menuButton: running => running === 'auto' ? 'Menu, lecture automatique en cours' : running === 'skip' ? 'Menu, passage du texte lu en cours' : 'Menu',
   journal: 'Journal',
   storyText: 'Texte de l’histoire',
   journalEmpty: 'Rien pour l’instant.',

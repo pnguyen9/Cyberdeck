@@ -46,6 +46,20 @@ describe('player settings', () => {
     expect(parsePlayerSettings({ motion: 'wobbly' }).motion).toBe('system')
   })
 
+  it('keeps how the menu buttons show, folded by hand and unfolded for settings written before it', () => {
+    expect(parsePlayerSettings({})).toMatchObject({ menuButtons: 'byHand', menuFolded: false })
+    expect(parsePlayerSettings({ menuButtons: 'always' }).menuButtons).toBe('always')
+    expect(parsePlayerSettings({ menuButtons: 'byHand', menuFolded: true })).toMatchObject({ menuButtons: 'byHand', menuFolded: true })
+    expect(parsePlayerSettings({ menuButtons: 'whenNeeded' }).menuButtons).toBe('whenNeeded')
+    expect(parsePlayerSettings({ menuButtons: 'sometimes', menuFolded: 'yes' })).toMatchObject({ menuButtons: 'byHand', menuFolded: false })
+  })
+
+  it('gives settings written before the menu could fold its key, unless another action holds it', () => {
+    expect(parsePlayerSettings({ keysOnLayout: true, bindings: {} }).bindings.foldMenu).toEqual(DEFAULT_BINDINGS.foldMenu)
+    const taken = parsePlayerSettings({ keysOnLayout: true, bindings: { log: [{ type: 'key', code: 'KeyB' }] } })
+    expect(taken.bindings.foldMenu).toEqual([])
+  })
+
   it('are kept in a storage, the defaults standing in when it cannot be read', () => {
     const store = createStorageSettingsStore(() => memoryStorage(), 'settings')
     expect(store.read()).toEqual(defaults)

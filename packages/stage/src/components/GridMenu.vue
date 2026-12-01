@@ -1,3 +1,12 @@
+<script lang="ts">
+const GAP = 6
+
+/** The size of a grid's square tiles, as large as the area allows. */
+export function gridTileSize(area: { width: number; height: number }, columns: number, rows: number): number {
+  return Math.floor(Math.min((area.width - GAP * (columns - 1)) / columns, (area.height - GAP * (rows - 1)) / rows))
+}
+</script>
+
 <script setup lang="ts">
 import type { StageCatalog, StoredGrid } from '@cyberdeck/core'
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
@@ -12,9 +21,9 @@ import { createTouchTracker } from '../input/touchTracker'
  *
  * `start`: the tile focused first, the one picked last, so that the keyboard goes on from there.
  * `bindings`: the player's, whose *Mark a tile* inputs mark on a grid that marks.
- * `area`: what the grid may take on the stage, above the menu.
+ * `area`: what the grid may take on the stage, from `top` down, above the menu and clear of the gauges.
  */
-const props = defineProps<{ grid: StoredGrid; items: readonly string[]; catalog: StageCatalog; start: number; bindings: Bindings; area: { width: number; height: number } }>()
+const props = defineProps<{ grid: StoredGrid; items: readonly string[]; catalog: StageCatalog; start: number; bindings: Bindings; area: { width: number; height: number; top: number } }>()
 const emit = defineEmits<{ pick: [number: number]; mark: [number: number] }>()
 /**
  * A grid that marks too, `marking Flag`: the player's *Mark a tile* inputs, F and a right click unless
@@ -65,11 +74,7 @@ function onTileButton(event: MouseEvent, number: number | null) {
   }
 }
 
-const GAP = 6
-const tileSize = computed(() => {
-  const { width, height } = props.area
-  return Math.floor(Math.min((width - GAP * (props.grid.columns - 1)) / props.grid.columns, (height - GAP * (props.grid.rows - 1)) / props.grid.rows))
-})
+const tileSize = computed(() => gridTileSize(props.area, props.grid.columns, props.grid.rows))
 const tiles = computed(() => props.items.map((item, index) => ({
   number: index + 1,
   item,
@@ -107,7 +112,7 @@ function onKeydown(event: KeyboardEvent) {
   <div
     class="grid-menu"
     role="grid"
-    :style="{ gridTemplateColumns: `repeat(${grid.columns}, ${tileSize}px)`, gap: `${GAP}px` }"
+    :style="{ top: `${area.top}px`, gridTemplateColumns: `repeat(${grid.columns}, ${tileSize}px)`, gap: `${GAP}px` }"
     @click.stop
     @keydown="onKeydown"
     @pointerdown="touch.onPointerDown"
@@ -140,7 +145,6 @@ function onKeydown(event: KeyboardEvent) {
 <style scoped>
 .grid-menu {
   position: absolute;
-  top: 40px;
   left: 50%;
   transform: translateX(-50%);
   display: grid;
