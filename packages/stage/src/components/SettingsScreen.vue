@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
+import { computed, onBeforeUnmount, onMounted, useTemplateRef } from 'vue'
 import type { LanguageChoice } from '../i18n/locale'
 import type { PlayerSettings } from '../settings/playerSettings'
 import SettingsPanel from './SettingsPanel.vue'
@@ -15,6 +15,8 @@ const emit = defineEmits<{ close: []; scope: [isOwn: boolean] }>()
 const viewport = useTemplateRef<HTMLElement>('viewport')
 const stage = useFilledStage(viewport)
 const { isFullscreen, toggleFullscreen } = useFullscreen()
+/** Drawn at the interface's size, as in a game: a stage that much smaller, drawn that much larger. */
+const interfaceScale = computed(() => settings.value.interfaceScale)
 
 /** Escape closes, as in a game; while the panel waits for a key to give, it takes Escape first. */
 function onKeyDown(event: KeyboardEvent) {
@@ -29,7 +31,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
 
 <template>
   <div ref="viewport" class="settings-screen">
-    <div class="stage" :style="{ width: `${stage.width}px`, height: `${stage.height}px`, transform: `translate(-50%, -50%) scale(${stage.scale})` }">
+    <div class="stage" :style="{ width: `${stage.width / interfaceScale}px`, height: `${stage.height / interfaceScale}px`, transform: `translate(-50%, -50%) scale(${stage.scale * interfaceScale})` }">
       <SettingsPanel
         v-model="settings"
         v-model:language-choice="languageChoice"

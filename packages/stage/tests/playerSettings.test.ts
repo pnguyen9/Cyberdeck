@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { DEFAULT_BINDINGS } from '../src/input/bindings'
 import { setKeyboardLayout } from '../src/input/keyboardLayout'
-import { createStorageSettingsStore, defaultPlayerSettings, parsePlayerSettings } from '../src/settings/playerSettings'
+import { createStorageSettingsStore, defaultPlayerSettings, drawnTextScale, parsePlayerSettings } from '../src/settings/playerSettings'
 import { memoryStorage } from './memoryStorage'
 
 const defaults = defaultPlayerSettings()
@@ -10,7 +10,7 @@ describe('player settings', () => {
   afterEach(() => setKeyboardLayout(null))
 
   it('keeps what was chosen', () => {
-    const chosen = { ...defaults, textSpeed: 0, musicVolume: 0.2, voiceVolume: 0.5, textScale: 1.5 as const, readableFont: true, strongContrast: true, readAloud: true, untimedChoices: true, showKeys: true, bindings: { ...DEFAULT_BINDINGS, skip: [{ type: 'key', code: 'Tab' }] } }
+    const chosen = { ...defaults, textSpeed: 0, musicVolume: 0.2, voiceVolume: 0.5, interfaceScale: 2 as const, textScale: 1.5 as const, readableFont: true, strongContrast: true, readAloud: true, untimedChoices: true, showKeys: true, bindings: { ...DEFAULT_BINDINGS, skip: [{ type: 'key', code: 'Tab' }] } }
     expect(parsePlayerSettings(JSON.parse(JSON.stringify(chosen)))).toEqual(chosen)
   })
 
@@ -24,6 +24,20 @@ describe('player settings', () => {
     expect(settings.bindings.advance).toEqual([{ type: 'key', code: 'KeyX' }])
     expect(settings.bindings.hideText).toEqual(DEFAULT_BINDINGS.hideText)
     expect(parsePlayerSettings('nonsense')).toEqual(defaults)
+  })
+
+  it('keeps the interface size, at 100 % for settings written before it, the text size unchanged', () => {
+    expect(parsePlayerSettings({ textScale: 1.25 })).toMatchObject({ interfaceScale: 1, textScale: 1.25 })
+    expect(parsePlayerSettings({ interfaceScale: 1.5 }).interfaceScale).toBe(1.5)
+    expect(parsePlayerSettings({ interfaceScale: 3 }).interfaceScale).toBe(1)
+    expect(parsePlayerSettings({ interfaceScale: '2' }).interfaceScale).toBe(1)
+  })
+
+  it('draws the text at the interface size times the text size, never more than twice a game’s own', () => {
+    expect(drawnTextScale({ interfaceScale: 1, textScale: 1.5 })).toBe(1.5)
+    expect(drawnTextScale({ interfaceScale: 1.25, textScale: 1.25 })).toBe(1.5625)
+    expect(drawnTextScale({ interfaceScale: 1.5, textScale: 1.5 })).toBe(2)
+    expect(drawnTextScale({ interfaceScale: 2, textScale: 1.5 })).toBe(2)
   })
 
   it('keeps the choice of motion, as the system asks unless chosen', () => {

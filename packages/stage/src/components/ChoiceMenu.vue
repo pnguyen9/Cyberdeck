@@ -119,7 +119,9 @@ onUnmounted(() => {
 <style scoped>
 .choice-menu {
   position: absolute;
-  inset: 24px 0 360px;
+  inset: 24px 0 calc(var(--quick-menu-top, 357px) + 3px);
+  /* The options keep within the stage however large the interface is drawn: `cqw` is the menu's width. */
+  container-type: inline-size;
   /* One column as wide as the widest option, so that all of them share its width. */
   display: grid;
   grid-template-columns: fit-content(100%);
@@ -133,7 +135,9 @@ onUnmounted(() => {
 
 .option {
   flex: none;
-  min-width: 900px;
+  min-width: min(900px, 100cqw - 96px);
+  max-width: calc(100cqw - 96px);
+  box-sizing: border-box;
   padding: 26px 48px;
   border-radius: 14px;
   border: 2px solid rgb(120 220 255 / 0.4);
@@ -166,7 +170,7 @@ onUnmounted(() => {
 .choice-menu.below {
   inset: auto 0 48px;
   left: 50%;
-  width: 1664px;
+  width: min(1664px, 100% - 96px);
   max-height: calc(var(--quick-menu-bottom, 310px) - 64px);
   transform: translateX(-50%);
   display: flex;
@@ -180,6 +184,7 @@ onUnmounted(() => {
   flex: 0 0 calc((100% - (var(--columns-below) - 1) * 20px) / var(--columns-below));
   box-sizing: border-box;
   min-width: 0;
+  max-width: none;
   padding: 18px 28px;
 }
 
