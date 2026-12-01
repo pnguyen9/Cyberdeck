@@ -493,8 +493,9 @@ const wasVoiceHeard = ref(false)
 /**
  * Auto mode: pages move on by themselves. A page with a voice waits for its line, then a moment;
  * another waits a reading time from its length, once it is whole, so that text shown at once gets the
- * same time. Videos, title cards, panels and hidden text hold it; a choice, a name asked or the end
- * stops it, as any input of the player's other than its own does.
+ * same time. Videos, title cards, panels, hidden text and whatever the player answers (a choice, a
+ * name asked, a grid) hold it, and it goes on once answered. The end stops it, as any input of the
+ * player's other than its own does on a page.
  */
 const isAuto = ref(false)
 /** The state of the story beside the stage, for an author testing it. */
@@ -510,9 +511,16 @@ let autoTimer: ReturnType<typeof setTimeout> | undefined
 const AUTO_PAUSE_AFTER_VOICE_MILLISECONDS = 700
 const AUTO_PAUSE_MILLISECONDS = 1000
 
+/** On a page, any input of the player's other than Auto takes over from auto mode; answering a question keeps it. */
+function takeOverFromAuto() {
+  if (snapshot.value.step.type === 'page') {
+    isAuto.value = false
+  }
+}
+
 /** A button of the menu pressed, other than Auto itself, takes over from auto mode. */
 function fromMenu(action: () => void) {
-  isAuto.value = false
+  takeOverFromAuto()
   action()
 }
 
@@ -716,8 +724,11 @@ watch([isAuto, () => snapshot.value.step, isTypingComplete, isVoicePlaying, play
     return
   }
   const step = snapshot.value.step
-  if (step.type !== 'page') {
+  if (step.type === 'end') {
     isAuto.value = false
+    return
+  }
+  if (step.type !== 'page') {
     return
   }
   if (!isTypingComplete.value || isVoicePlaying.value || playingVideo.value !== null || openPanel.value !== 'none' || titleCard.value !== null || isTextHidden.value) {
@@ -1270,8 +1281,7 @@ function perform(action: PlayerAction) {
     toggleAuto()
     return
   }
-  // Any other input of the player's takes over from auto mode.
-  isAuto.value = false
+  takeOverFromAuto()
   // A video is passed by moving on, or by skipping; going back, the menus and leaving still work over it.
   if (playingVideo.value !== null && (action === 'advance' || action === 'skip' || action === 'hideText')) {
     endVideo()
