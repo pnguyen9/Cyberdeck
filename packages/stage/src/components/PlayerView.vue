@@ -78,7 +78,7 @@ import { useFullscreen, useStageScale } from './stageWindow'
 import TextBox from './TextBox.vue'
 import { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from '../settings/lessMotion'
 import FullScreenText from './FullScreenText.vue'
-import GaugePanel, { type GaugeReach } from './GaugePanel.vue'
+import GaugePanel, { GAUGE_INSET, type GaugeStackSizes } from './GaugePanel.vue'
 import { preparePicture } from './animatedPictures'
 import { spriteFeet } from './spriteFeet'
 import type { StyledPart } from '../textRuns'
@@ -558,16 +558,30 @@ function foldOnceUsed() {
   isMenuUnfoldedOnce.value = false
 }
 
-// Moving on folds again the buttons shown when needed.
-watch(() => snapshot.value.step, foldOnceUsed)
+/** The step auto mode or skipping last moved the story to by itself. */
+let stepReachedByItself: PlayerStep | null = null
+
+/** Auto mode and skipping move the story on by themselves: the menu stays as the player left it. */
+function moveOnByItself() {
+  const stepBefore = snapshot.value.step
+  playForward(() => runtime.next())
+  stepReachedByItself = snapshot.value.step === stepBefore ? stepReachedByItself : snapshot.value.step
+}
+
+// Moving on folds again the buttons shown when needed, unless auto mode or skipping moved the story.
+watch(() => snapshot.value.step, step => {
+  if (step !== stepReachedByItself) {
+    foldOnceUsed()
+  }
+})
 
 /**
- * A button reached by keyboard, folded away, hands the focus to ☰ before it goes: the keyboard stays
- * on the menu, and a panel the button opened gives the focus back there.
+ * A button folded away hands the focus to ☰ before it goes: the focus stays on the menu, and a panel
+ * the button opened from the keyboard gives the focus back there.
  */
 watch(isMenuFolded, isFolded => {
   const focused = document.activeElement
-  if (isFolded && focused instanceof HTMLElement && focused !== foldButton.value && quickMenu.value?.contains(focused) === true && focused.matches(':focus-visible')) {
+  if (isFolded && focused instanceof HTMLElement && focused !== foldButton.value && quickMenu.value?.contains(focused) === true) {
     foldButton.value?.focus({ preventScroll: true })
   }
 })
@@ -788,7 +802,7 @@ watch([isAuto, () => snapshot.value.step, isTypingComplete, isVoicePlaying, play
   const readingMilliseconds = [...step.page.text].length / settings.value.autoSpeed * 1000
   autoTimer = setTimeout(() => {
     if (isAuto.value && snapshot.value.step === step) {
-      playForward(() => runtime.next())
+      moveOnByItself()
     }
   }, wasVoiceHeard.value ? AUTO_PAUSE_AFTER_VOICE_MILLISECONDS : AUTO_PAUSE_MILLISECONDS + readingMilliseconds)
 })
@@ -1141,7 +1155,7 @@ function continueSkipping() {
   skipTimer = setTimeout(() => {
     if (isSkipping.value && page.value === shownPage) {
       showWholePage()
-      playForward(() => runtime.next())
+      moveOnByItself()
     }
   }, SKIP_INTERVAL_MILLISECONDS)
 }
@@ -1335,11 +1349,12 @@ function perform(action: PlayerAction) {
     toggleAuto()
     return
   }
-  // Folding the menu changes what shows, not where the story stands: auto and skipping go on.
+  // Folding the menu changes what shows, not where the story stands: auto and skipping go on. Over a
+  // video, a title card or the end screen, no menu shows to fold.
   if (action === 'foldMenu') {
     if (isTextHidden.value) {
       isTextHidden.value = false
-    } else {
+    } else if (isHudShown.value) {
       toggleMenu()
     }
     return
@@ -1592,8 +1607,26 @@ function observeHeight(element: () => unknown, onHeight: (height: number | null)
   onUnmounted(() => observer.disconnect())
 }
 
-/** What the gauges' stacks take of the stage, as they measure it. */
-const gaugeReach = ref<GaugeReach>({ top: 0, bottom: 0, side: 0 })
+/** The size of each gauge stack shown, as they measure it. */
+const gaugeStackSizes = ref<GaugeStackSizes>({})
+
+/**
+ * How far the gauges' stacks reach into the stage: the top ones from its top edge, the bottom ones
+ * from its bottom edge, standing above the menu as it is now, the widest from its side; 0 where none stands.
+ */
+const gaugeReach = computed(() => {
+  const reach = { top: 0, bottom: 0, side: 0 }
+  for (const [place, size] of Object.entries(gaugeStackSizes.value)) {
+    reach.side = Math.max(reach.side, GAUGE_INSET.side + size.width)
+    if (place.startsWith('top')) {
+      reach.top = Math.max(reach.top, GAUGE_INSET.top + size.height)
+    } else {
+      const menuTop = place.endsWith('left') ? quickMenuTopLeft.value : quickMenuTop.value
+      reach.bottom = Math.max(reach.bottom, menuTop + GAUGE_INSET.aboveMenu + size.height)
+    }
+  }
+  return reach
+})
 /** Between a grid and what stands around it: the stage's top edge, the gauges, the menu. */
 const GRID_MARGIN = { top: 40, around: 24 }
 
@@ -1689,7 +1722,7 @@ onUnmounted(() => {
       <div ref="scene" class="scene" :style="{ width: `${STAGE_WIDTH}px`, height: `${STAGE_HEIGHT}px`, scale: 1 / interfaceScale }">
         <StageView :stage="drawnStage" :catalog="catalog" />
       </div>
-      <GaugePanel v-if="gauges.length > 0 && isHudShown" :gauges="gauges" :less-motion="lessMotion" @reach="reach => { gaugeReach = reach }" />
+      <GaugePanel v-if="gauges.length > 0 && isHudShown" :gauges="gauges" :less-motion="lessMotion" @sizes="sizes => { gaugeStackSizes = sizes }" />
       <div
         class="cover"
         :style="{

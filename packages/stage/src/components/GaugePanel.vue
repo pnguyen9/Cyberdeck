@@ -1,10 +1,11 @@
 <script lang="ts">
-/** How far the gauges' stacks reach into the stage from its edges: see `reach`. */
-export interface GaugeReach {
-  top: number
-  bottom: number
-  side: number
-}
+import type { GaugePlace } from '@cyberdeck/core'
+
+/** Where the stacks stand, in the stage's pixels: from its top edge and its sides, and above the menu's top edge. */
+export const GAUGE_INSET = { top: 36, side: 48, aboveMenu: 17 } as const
+
+/** The size of each stack shown, in the stage's pixels. */
+export type GaugeStackSizes = Partial<Record<GaugePlace, { width: number; height: number }>>
 </script>
 
 <script setup lang="ts">
@@ -20,10 +21,17 @@ import { playerMessages } from '../i18n/playerMessages'
  */
 const props = defineProps<{ gauges: readonly ShownGauge[]; lessMotion: boolean }>()
 /**
- * How far the stacks reach into the stage, in its pixels: the top ones from its top edge, the bottom
- * ones from its bottom edge, the widest from its side; 0 where none stands. A grid keeps clear of them.
+ * The size of each stack shown, whenever one changes: where a stack stands follows the menu, which
+ * the view knows, so that a grid keeps clear of the stacks.
  */
-const emit = defineEmits<{ reach: [reach: GaugeReach] }>()
+const emit = defineEmits<{ sizes: [sizes: GaugeStackSizes] }>()
+
+/** The insets the styles place the stacks with. */
+const insetStyle = {
+  '--gauge-top': `${GAUGE_INSET.top}px`,
+  '--gauge-side': `${GAUGE_INSET.side}px`,
+  '--gauge-above-menu': `${GAUGE_INSET.aboveMenu}px`,
+}
 
 const COLORS: Readonly<Record<GaugeColor, string>> = {
   green: '#5fd97a',
@@ -52,11 +60,11 @@ const corners = computed(() => {
 })
 
 /** The stacks shown, measured as they grow or shrink. */
-const cornerElements = new Map<string, HTMLElement>()
-const observer = new ResizeObserver(emitReach)
+const cornerElements = new Map<GaugePlace, HTMLElement>()
+const observer = new ResizeObserver(emitSizes)
 onUnmounted(() => observer.disconnect())
 
-function keepCorner(place: string, element: unknown) {
+function keepCorner(place: GaugePlace, element: unknown) {
   const previous = cornerElements.get(place)
   if (element === previous) {
     return
@@ -69,28 +77,21 @@ function keepCorner(place: string, element: unknown) {
     cornerElements.set(place, element)
     observer.observe(element)
   } else {
-    emitReach()
+    emitSizes()
   }
 }
 
-function emitReach() {
-  const reach = { top: 0, bottom: 0, side: 0 }
+function emitSizes() {
+  const sizes: GaugeStackSizes = {}
   for (const [place, element] of cornerElements) {
-    const stage = element.parentElement
-    const fromSide = place.endsWith('left') ? element.offsetLeft + element.offsetWidth : (stage?.clientWidth ?? 0) - element.offsetLeft
-    reach.side = Math.max(reach.side, fromSide)
-    if (place.startsWith('top')) {
-      reach.top = Math.max(reach.top, element.offsetTop + element.offsetHeight)
-    } else {
-      reach.bottom = Math.max(reach.bottom, (stage?.clientHeight ?? 0) - element.offsetTop)
-    }
+    sizes[place] = { width: element.offsetWidth, height: element.offsetHeight }
   }
-  emit('reach', reach)
+  emit('sizes', sizes)
 }
 </script>
 
 <template>
-  <div class="gauges" :class="{ 'less-motion': lessMotion }">
+  <div class="gauges" :class="{ 'less-motion': lessMotion }" :style="insetStyle">
     <div v-for="corner in corners" :key="corner.place" :ref="element => keepCorner(corner.place, element)" class="corner" :class="[corner.place.replace(' ', '-'), { 'shares-side': corner.sharesSide }]">
       <div
         v-for="gauge in corner.gauges"
@@ -145,13 +146,13 @@ function emitReach() {
 }
 
 .top-left {
-  top: 36px;
-  left: 48px;
+  top: var(--gauge-top);
+  left: var(--gauge-side);
 }
 
 .top-right {
-  top: 36px;
-  right: 48px;
+  top: var(--gauge-top);
+  right: var(--gauge-side);
 }
 
 /*
@@ -160,20 +161,20 @@ function emitReach() {
  * shadows show past the cut, which each half leaves room for.
  */
 .shares-side {
-  max-height: calc((100% - 36px - var(--menu-top) - 17px - 14px) / 2 - 24px);
+  max-height: calc((100% - var(--gauge-top) - var(--menu-top) - var(--gauge-above-menu) - 14px) / 2 - 24px);
   overflow: clip;
   overflow-clip-margin: 24px;
 }
 
 /* Above the row of buttons over the text box, which rises with a larger text. */
 .bottom-left {
-  bottom: calc(var(--menu-top) + 17px);
-  left: 48px;
+  bottom: calc(var(--menu-top) + var(--gauge-above-menu));
+  left: var(--gauge-side);
 }
 
 .bottom-right {
-  bottom: calc(var(--menu-top) + 17px);
-  right: 48px;
+  bottom: calc(var(--menu-top) + var(--gauge-above-menu));
+  right: var(--gauge-side);
 }
 
 .gauge {

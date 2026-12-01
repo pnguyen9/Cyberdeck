@@ -1,9 +1,12 @@
-// Menu buttons, in the General settings. Folded by hand (the default): ☰ folds and unfolds the menu,
-// which stays as the player left it, after a reload too; the gauges take the space it frees; the keys
-// of its buttons work while it is folded, ☰ glowing and saying so while auto mode runs. Always shown:
-// no ☰. Shown when needed: folded from the start, ☰ unfolds it for one use, and using a button or
-// moving on folds it again, a button reached by keyboard handing its focus to ☰. A grid takes the
-// space the folded menu frees, and keeps clear of the gauges in the top corners at 150 %.
+// Menu buttons, in the General settings, after the reset of speeds and volumes, with help that fits
+// each choice. Shown or folded by hand (the default): ☰ folds and unfolds the menu, which stays as the
+// player left it, after a reload too; the gauges take the space it frees; the keys of its buttons work
+// while it is folded, ☰ glowing and saying so while auto mode runs. Always shown: no ☰. Shown when
+// needed: folded from the start, ☰ unfolds it for one use, and using a button or moving on folds it
+// again, a button clicked or reached by keyboard handing its focus to ☰; auto mode moving on by itself
+// leaves it unfolded. A grid takes the space the folded menu frees, and keeps clear of the gauges in
+// the top corners at 150 %. With a single gauge in the bottom left corner, a grid squeezed above it
+// stays clear of it as B unfolds the menu and the gauge rises with it.
 import { createProjectWithStory, pause, shownStep } from './harness.mjs'
 
 const STORY = `[list: Shown = a | b | c | d]
@@ -19,6 +22,14 @@ The third page.
 The fourth page.
 The fifth page.
 [choice: Cell grid 1 × 4 from Shown]
+> Picked {Cell}.
+The end.`
+
+const RISING_STORY = `[list: Shown = a | b | c | d | e | f | g | h | i | j | k | l | m | n | o | p | q | r]
+[counter: Fear = 4]
+[gauge: Fear / 10 bottom left]
+The page before the grid.
+[choice: Cell grid 6 × 3 from Shown]
 > Picked {Cell}.
 The end.`
 
@@ -44,6 +55,17 @@ async function chooseMenuButtons(page, label) {
   await pause(300)
 }
 
+async function chooseInterfaceSize(page, label) {
+  await page.press('o')
+  await page.waitFor('.overlay')
+  await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
+  await pause(100)
+  await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Interface size"] .choice-button')].find(button => button.textContent.trim() === ${JSON.stringify(label)}).click()`)
+  await pause(150)
+  await page.press('Escape')
+  await pause(300)
+}
+
 async function preview(page) {
   await page.clickButton('Preview ▶', '.button')
   await page.waitFor('.viewport .text')
@@ -60,7 +82,11 @@ export default async function check(page, { url }) {
   page.check('Menu buttons is a General setting, folded by hand unless chosen', await page.evaluate(`(() => {
     const group = document.querySelector('.overlay [aria-label="Menu buttons"]')
     return [...group.querySelectorAll('.choice-button')].map(button => button.textContent.trim() + (button.getAttribute('aria-checked') === 'true' ? ' ✓' : ''))
-  })()`), ['Always shown', 'Folded by hand ✓', 'Shown when needed'])
+  })()`), ['Always shown', 'Shown or folded by hand ✓', 'Shown when needed'])
+  page.check('the setting follows the reset of speeds and volumes, its help about ☰ by hand', await page.evaluate(`(() => {
+    const setting = document.querySelector('.overlay [aria-label="Menu buttons"]').closest('.setting')
+    return [setting.previousElementSibling.textContent.trim(), setting.querySelector('.setting-value').textContent.trim()]
+  })()`), ['Default speed and volumes', '☰ folds and unfolds them, and they stay as they are left. Their keys work even when they are folded.'])
   await page.screenshot('setting')
   await page.press('Escape')
   await pause(300)
@@ -120,6 +146,12 @@ export default async function check(page, { url }) {
   await page.press('Escape')
   await pause(300)
   page.check('using one of its buttons folds it again', (await menu(page)).buttons, 0)
+  await clickFold(page)
+  await pause(300)
+  await page.clickAt('.viewport .menu-buttons .quick-button:nth-child(1)')
+  await pause(300)
+  page.check('a click on Back goes back, folding the menu and handing the focus to ☰', [await shownStep(page), (await menu(page)).buttons, await page.evaluate(`document.activeElement?.classList.contains('fold-button')`)], ['The first page.', 0, true])
+  await page.evaluate(`document.activeElement.blur()`)
 
   // The keyboard reaches a button through ☰, then presses it: the focus comes back to ☰ once it folds.
   await page.evaluate(`document.querySelector('.viewport .fold-button').focus()`)
@@ -135,15 +167,20 @@ export default async function check(page, { url }) {
   page.check('closed, the log gives the focus to ☰, the menu folded', [await page.evaluate(`document.activeElement?.classList.contains('fold-button')`), (await menu(page)).buttons], [true, 0])
   await page.evaluate(`document.activeElement.blur()`)
 
-  // A grid at 150 %, reached by skipping, the menu folded, then unfolded.
-  await page.press('o')
-  await page.waitFor('.overlay')
-  await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
-  await pause(100)
-  await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Interface size"] .choice-button')].find(button => button.textContent.trim() === '150 %').click()`)
-  await pause(150)
-  await page.press('Escape')
+  // Auto mode moves the story on by itself: the menu unfolded stays so, until one of its buttons is used.
+  await clickFold(page)
   await pause(300)
+  await page.press('a')
+  for (let wait = 0; wait < 40 && await shownStep(page) === 'The first page.'; wait++) {
+    await pause(200)
+  }
+  page.check('auto mode moving on leaves the menu unfolded', [await shownStep(page), (await menu(page)).fold.expanded], ['The second page.', 'true'])
+  await page.evaluate(`document.querySelector('.viewport .auto-button').click()`)
+  await pause(300)
+  page.check('the Auto button stops auto mode and folds the menu', [(await menu(page)).fold.lit, (await menu(page)).buttons], [false, 0])
+
+  // A grid at 150 %, reached by skipping, the menu folded, then unfolded.
+  await chooseInterfaceSize(page, '150 %')
   await page.press('s')
   page.check('skipping, ☰ glows and says so', (await menu(page)).fold, { expanded: 'false', label: 'Menu, skipping read text', lit: true })
   for (let press = 0; press < 6 && await page.evaluate(`document.querySelector('.viewport .grid-menu') === null`); press++) {
@@ -168,4 +205,33 @@ export default async function check(page, { url }) {
   page.check('the menu unfolded, the grid still keeps clear of everything', unfoldedGrid.clear, true)
   page.check('folded, the menu left the grid more room', foldedGrid.height > unfoldedGrid.height, true)
   await page.screenshot('grid-unfolded-150')
+
+  // A single gauge in the bottom left corner, a wide grid above it, the menu folded by hand from the
+  // start, then unfolded by B: the gauge rises without changing size.
+  await chooseInterfaceSize(page, '100 %')
+  await chooseMenuButtons(page, 'Shown or folded by hand')
+  await page.press('b')
+  await pause(300)
+  await createProjectWithStory(page, url, 'Rising gauge', RISING_STORY)
+  await preview(page)
+  page.check('the menu starts folded by hand', (await menu(page)).fold.expanded, 'false')
+  for (let press = 0; press < 3 && await page.evaluate(`document.querySelector('.viewport .grid-menu') === null`); press++) {
+    await page.press(' ')
+    await pause(500)
+  }
+  const risingLayout = () => page.evaluate(`(() => {
+    const box = element => (({ left, top, right, bottom }) => ({ left, top, right, bottom }))(element.getBoundingClientRect())
+    const overlaps = (first, second) => first.left < second.right && second.left < first.right && first.top < second.bottom && second.top < first.bottom
+    const grid = box(document.querySelector('.viewport .grid-menu'))
+    const gauge = box(document.querySelector('.viewport .corner.bottom-left'))
+    return { gaugeBottom: gauge.bottom, clear: !overlaps(gauge, grid) && !overlaps(box(document.querySelector('.viewport .quick-menu')), grid) }
+  })()`)
+  const lowGauge = await risingLayout()
+  page.check('folded, the grid keeps clear of the gauge below it', lowGauge.clear, true)
+  await page.press('b')
+  await pause(400)
+  const risenGauge = await risingLayout()
+  page.check('B unfolds the menu, the gauge rising with it', risenGauge.gaugeBottom < lowGauge.gaugeBottom - 20, true)
+  page.check('the grid keeps clear of the risen gauge', risenGauge.clear, true)
+  await page.screenshot('grid-rising-gauge')
 }
