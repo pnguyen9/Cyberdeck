@@ -43,7 +43,9 @@ function pagesShown(lines: string[], optionTexts: string[] = []): string[] {
 
 const problemsOf = (lines: string[]) => {
   const imported = importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
-  return [...imported.problems, ...checkReferences(imported)].sort((first, second) => first.line - second.line).map(problem => `${String(problem.line)} ${problem.code}${problem.subject === undefined ? '' : ` ${problem.subject}`}`)
+  return [...imported.problems, ...checkReferences(imported)]
+    .sort((first, second) => first.line - second.line)
+    .map(problem => `${String(problem.line)} ${problem.code}${problem.subject === undefined ? '' : ` ${problem.subject}`}`)
 }
 
 describe('counters', () => {
@@ -200,7 +202,10 @@ describe('counters', () => {
     const preview = previewImport(text, project, monospaceLayout)
     expect(preview.problems).toEqual([])
     const applied = applyImport(preview, project, [], { type: 'newChapters' }, { fileName: null })
-    expect(applied.project.counters.map(counter => [counter.name, counter.initial, counter.implicit === true])).toEqual([['Trust', 2, false], ['Fear', 0, true]])
+    expect(applied.project.counters.map(counter => [counter.name, counter.initial, counter.implicit === true])).toEqual([
+      ['Trust', 2, false],
+      ['Fear', 0, true],
+    ])
     expect(exportText(applied.project, applied.chapters, { declareDecisions: true })).toBe(text)
   })
 
@@ -218,10 +223,8 @@ describe('counters', () => {
       ['Fixed', ['declared', 'tested']],
       ['Coins', ['changed']],
     ])
-    expect(nameWarnings(index, story.project, storyFlow(story.chapters, [])).map(warning => `${warning.name.name} ${warning.code}`)).toEqual([
-      'Unused declaredNeverUsed',
-      'Fixed counterTestedNeverChanged',
-      'Coins counterChangedNeverTested',
-    ])
+    expect(
+      nameWarnings(index, story.project, storyFlow(story.chapters, [])).map(warning => `${warning.name.name} ${warning.code}`),
+    ).toEqual(['Unused declaredNeverUsed', 'Fixed counterTestedNeverChanged', 'Coins counterChangedNeverTested'])
   })
 })

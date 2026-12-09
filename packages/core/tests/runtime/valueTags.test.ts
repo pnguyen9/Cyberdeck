@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { checkReferences, createStageCatalog, exportText, importText, playerFormatVersion, StoryRuntime, unusedNames } from '../../src/index'
+import {
+  checkReferences,
+  createStageCatalog,
+  exportText,
+  importText,
+  playerFormatVersion,
+  StoryRuntime,
+  unusedNames,
+} from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from './storyFromText'
 import { required } from '../../src/required'
@@ -22,7 +30,8 @@ describe('a picture named by a decision’s value', () => {
     const story = storyFromText(STORY)
     const card1 = required(story.project.characters.find(character => character.name === 'card1'))
     expect(card1.expressions.map(expression => expression.name)).toEqual(['ace-spades', 'queen-hearts'])
-    const expressionName = (runtime: StoryRuntime) => card1.expressions.find(expression => expression.id === runtime.snapshot.stage.characters[0]?.expressionId)?.name
+    const expressionName = (runtime: StoryRuntime) =>
+      card1.expressions.find(expression => expression.id === runtime.snapshot.stage.characters[0]?.expressionId)?.name
     const runtime = new StoryRuntime(story)
     runtime.start()
     expect(expressionName(runtime)).toBe('queen-hearts')
@@ -43,12 +52,13 @@ describe('a picture named by a decision’s value', () => {
   })
 
   it('needs a decision, in a tag showing a picture', () => {
-    const problems = (lines: string[]) => checkReferences(importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })).map(problem => `${problem.code} ${String(problem.subject)}`)
-    expect(problems(['[counter: Coins = 0]', '[decision: Mood = calm | angry]', '[bg: {Coins}]', '[music: {Mood}]', '[marie: {Mod}]', 'Hi.'])).toEqual([
-      'tagValueNeedsDecision Coins',
-      'tagValueNotHere music: {Mood}',
-      'unknownDecision Mod',
-    ])
+    const problems = (lines: string[]) =>
+      checkReferences(importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })).map(
+        problem => `${problem.code} ${String(problem.subject)}`,
+      )
+    expect(
+      problems(['[counter: Coins = 0]', '[decision: Mood = calm | angry]', '[bg: {Coins}]', '[music: {Mood}]', '[marie: {Mod}]', 'Hi.']),
+    ).toEqual(['tagValueNeedsDecision Coins', 'tagValueNotHere music: {Mood}', 'unknownDecision Mod'])
   })
 })
 
@@ -88,14 +98,32 @@ describe('a value drawn at random', () => {
 
 describe('a character showing another’s pictures', () => {
   it('shows the file of the lender’s picture of the same name, the lender naming every picture the borrower does', () => {
-    const story = storyFromText(['[character: card1 = card]', '[decision: Card = ace | queen]', '[set: Card = queen]', '[enter: card1 {Card}]', 'Dealt.'])
+    const story = storyFromText([
+      '[character: card1 = card]',
+      '[decision: Card = ace | queen]',
+      '[set: Card = queen]',
+      '[enter: card1 {Card}]',
+      'Dealt.',
+    ])
     const card = required(story.project.characters.find(character => character.name === 'card'))
     const card1 = required(story.project.characters.find(character => character.name === 'card1'))
     expect([card1.picturesFrom, card.expressions.map(expression => expression.name)]).toEqual([card.id, ['ace', 'queen']])
     const queen = required(card.expressions.find(expression => expression.name === 'queen'))
     const withFile = {
       ...story,
-      project: { ...story.project, characters: story.project.characters.map(character => character.id === card.id ? { ...character, expressions: character.expressions.map(expression => expression.id === queen.id ? { ...expression, assetId: 'asset-queen' } : expression) } : character) },
+      project: {
+        ...story.project,
+        characters: story.project.characters.map(character =>
+          character.id === card.id
+            ? {
+                ...character,
+                expressions: character.expressions.map(expression =>
+                  expression.id === queen.id ? { ...expression, assetId: 'asset-queen' } : expression,
+                ),
+              }
+            : character,
+        ),
+      },
       assetUrls: new Map([['asset-queen', 'blob:queen']]),
     }
     const runtime = new StoryRuntime(withFile)

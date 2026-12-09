@@ -49,7 +49,10 @@ describe('ZIP archives', () => {
       yield { path: 'b.bin', bytes: new Uint8Array([1, 2, 3]), compress: false }
     }
     const read = readZip(await writeZip(entries(), new Date('2026-01-01')))
-    expect(await Promise.all(read.map(async entry => [entry.path, [...await entry.read()]]))).toEqual([['a.txt', [...new TextEncoder().encode('first')]], ['b.bin', [1, 2, 3]]])
+    expect(await Promise.all(read.map(async entry => [entry.path, [...(await entry.read())]]))).toEqual([
+      ['a.txt', [...new TextEncoder().encode('first')]],
+      ['b.bin', [1, 2, 3]],
+    ])
   })
 
   it('refuses what is not a ZIP archive', () => {
@@ -57,7 +60,12 @@ describe('ZIP archives', () => {
   })
 
   it('refuses paths that would climb out of their folder or be absolute', async () => {
-    const tamperings = [['aa/evil.json', '../evil.json'], ['xevil.json', '/evil.json'], ['a_b.json', 'a\\b.json'], ['C_evil.json', 'C:evil.json']]
+    const tamperings = [
+      ['aa/evil.json', '../evil.json'],
+      ['xevil.json', '/evil.json'],
+      ['a_b.json', 'a\\b.json'],
+      ['C_evil.json', 'C:evil.json'],
+    ]
     for (const [written, tampered] of tamperings) {
       const bytes = await writeZip([{ path: required(written), bytes: encoder.encode('{}'), compress: false }], MODIFIED_AT)
       expect(() => readZip(patch(bytes, required(written), required(tampered))), tampered).toThrow('Invalid path')
@@ -65,11 +73,17 @@ describe('ZIP archives', () => {
   })
 
   it('refuses to write unsafe paths', async () => {
-    await expect(writeZip([{ path: '../evil.json', bytes: new Uint8Array(), compress: false }], MODIFIED_AT)).rejects.toThrow('Invalid path')
+    await expect(writeZip([{ path: '../evil.json', bytes: new Uint8Array(), compress: false }], MODIFIED_AT)).rejects.toThrow(
+      'Invalid path',
+    )
   })
 
   it('detects a damaged entry', async () => {
-    const bytes = patch(await writeZip([{ path: 'a.json', bytes: encoder.encode('{"value":1}'), compress: false }], MODIFIED_AT), '"value":1', '"value":2')
+    const bytes = patch(
+      await writeZip([{ path: 'a.json', bytes: encoder.encode('{"value":1}'), compress: false }], MODIFIED_AT),
+      '"value":1',
+      '"value":2',
+    )
     await expect(readAll(bytes)).rejects.toThrow('damaged')
   })
 

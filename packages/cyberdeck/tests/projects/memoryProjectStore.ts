@@ -11,7 +11,8 @@ export function memoryProjectStore() {
       const text = projects.get(projectId)
       return Promise.resolve(text === undefined ? null : JSON.parse(text) as unknown)
     },
-    readChapters: projectId => Promise.resolve([...chapters].filter(([key]) => key.startsWith(`${projectId}/`)).map(([, text]) => JSON.parse(text) as unknown)),
+    readChapters: projectId =>
+      Promise.resolve([...chapters].filter(([key]) => key.startsWith(`${projectId}/`)).map(([, text]) => JSON.parse(text) as unknown)),
     writeProject: project => {
       projects.set(project.id, JSON.stringify(project))
       return Promise.resolve()

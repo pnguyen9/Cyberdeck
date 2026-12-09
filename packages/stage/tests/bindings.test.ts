@@ -44,7 +44,10 @@ describe('bindings', () => {
   it('shares inputs between marking a tile and the everyday actions, which keep them everywhere else', () => {
     const fKey = { type: 'key', code: 'KeyF' } as const
     const rightClick = { type: 'mouseButton', button: MOUSE_BUTTON.secondary } as const
-    expect([actionForKey(DEFAULT_BINDINGS, 'KeyF'), actionForMouseButton(DEFAULT_BINDINGS, MOUSE_BUTTON.secondary)]).toEqual(['fullscreen', 'hideText'])
+    expect([actionForKey(DEFAULT_BINDINGS, 'KeyF'), actionForMouseButton(DEFAULT_BINDINGS, MOUSE_BUTTON.secondary)]).toEqual([
+      'fullscreen',
+      'hideText',
+    ])
     expect([marksTile(DEFAULT_BINDINGS, fKey), marksTile(DEFAULT_BINDINGS, rightClick)]).toEqual([true, true])
 
     // Given to marking, an input stays with its everyday action; given to an everyday action, it stays with marking.
@@ -89,7 +92,11 @@ describe('bindings', () => {
     ])
   })
   it('gives save, load and the map a key each', () => {
-    expect([actionForKey(DEFAULT_BINDINGS, 'KeyK'), actionForKey(DEFAULT_BINDINGS, 'KeyD'), actionForKey(DEFAULT_BINDINGS, 'KeyM')]).toEqual(['save', 'load', 'map'])
+    expect([
+      actionForKey(DEFAULT_BINDINGS, 'KeyK'),
+      actionForKey(DEFAULT_BINDINGS, 'KeyD'),
+      actionForKey(DEFAULT_BINDINGS, 'KeyM'),
+    ]).toEqual(['save', 'load', 'map'])
     expect(firstKeyOf(DEFAULT_BINDINGS, 'back')).toEqual({ type: 'key', code: 'ArrowLeft' })
     expect(firstKeyOf(DEFAULT_BINDINGS, 'advance')).toEqual({ type: 'key', code: 'Space' })
   })
@@ -98,7 +105,12 @@ describe('bindings', () => {
     expect(defaultBindings()).toEqual(DEFAULT_BINDINGS)
     setKeyboardLayout(new Map([['KeyQ', 'a'], ['KeyA', 'q'], ['Semicolon', 'm'], ['KeyM', ','], ['Digit1', '&']]))
     const bindings = defaultBindings()
-    expect([actionForKey(bindings, 'KeyQ'), actionForKey(bindings, 'Semicolon'), actionForKey(bindings, 'KeyA'), actionForKey(bindings, 'KeyL')]).toEqual(['auto', 'map', null, 'log'])
+    expect([
+      actionForKey(bindings, 'KeyQ'),
+      actionForKey(bindings, 'Semicolon'),
+      actionForKey(bindings, 'KeyA'),
+      actionForKey(bindings, 'KeyL'),
+    ]).toEqual(['auto', 'map', null, 'log'])
     expect(['KeyQ', 'KeyM', 'Digit1', 'Space'].map(code => describeInput({ type: 'key', code }))).toEqual(['A', ',', '&', 'Space'])
   })
 })

@@ -5,12 +5,23 @@ import { required } from '../../src/required'
 
 function expressionOf(runtime: StoryRuntime, story: ReturnType<typeof storyFromText>): string | undefined {
   const onStage = runtime.snapshot.stage.characters[0]
-  return story.project.characters.find(character => character.id === onStage?.characterId)?.expressions.find(expression => expression.id === onStage?.expressionId)?.name
+  return story.project.characters
+    .find(character => character.id === onStage?.characterId)
+    ?.expressions.find(expression => expression.id === onStage?.expressionId)?.name
 }
 
 describe('a wait before the text', () => {
   it('holds back the tags written after it: they play in turn as each wait ends', () => {
-    const story = storyFromText(['[enter: card center back]', 'Dealt.', '[card: edge]', '[wait: 0.15]', '[card: ace]', '[wait: 0.2]', '[card: king]', 'Turned.'])
+    const story = storyFromText([
+      '[enter: card center back]',
+      'Dealt.',
+      '[card: edge]',
+      '[wait: 0.15]',
+      '[card: ace]',
+      '[wait: 0.2]',
+      '[card: king]',
+      'Turned.',
+    ])
     const runtime = new StoryRuntime(story)
     runtime.start()
     runtime.next()
@@ -55,7 +66,16 @@ describe('a picture turning over', () => {
     .map(command => command.turn ?? null)
 
   it('reads flip, its time and wait; a picture named flip alone stays a picture', () => {
-    const story = storyFromText(['[enter: card center back]', 'One.', '[card: ace flip]', 'Two.', '[card: king flip 0.6s wait]', 'Three.', '[card: flip]', 'Four.'])
+    const story = storyFromText([
+      '[enter: card center back]',
+      'One.',
+      '[card: ace flip]',
+      'Two.',
+      '[card: king flip 0.6s wait]',
+      'Three.',
+      '[card: flip]',
+      'Four.',
+    ])
     expect(turnOf(story)).toEqual([{ durationMs: 400 }, { durationMs: 600, wait: true }, null])
     expect(story.project.characters[0]?.expressions.map(expression => expression.name)).toEqual(['back', 'ace', 'king', 'flip'])
   })

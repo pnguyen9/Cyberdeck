@@ -23,7 +23,9 @@ describe('checkReferences', () => {
   })
 
   it('checks what [unset] takes away: the decision, and the value when one is named', () => {
-    expect(problemsOf(['[decision: Confession = Accept | Refuse]', '[unset: Confession]', '[unset: Confession = Maybe]', '[unset: Mood]'])).toEqual([
+    expect(
+      problemsOf(['[decision: Confession = Accept | Refuse]', '[unset: Confession]', '[unset: Confession = Maybe]', '[unset: Mood]']),
+    ).toEqual([
       { severity: 'error', code: 'unknownDecisionValue', line: 3, subject: 'Confession: Maybe' },
       { severity: 'error', code: 'unknownDecision', line: 4, subject: 'Mood' },
     ])
@@ -43,7 +45,9 @@ describe('checkReferences', () => {
   })
 
   it('merges the values of several choices on the same undeclared decision', () => {
-    expect(problemsOf(['[choice: Path]', '> Left', '[choice: Path]', '> Up = Up', '[if: Path is A or Path is Up]', 'Ok.', '[end]'])).toEqual([])
+    expect(
+      problemsOf(['[choice: Path]', '> Left', '[choice: Path]', '> Up = Up', '[if: Path is A or Path is Up]', 'Ok.', '[end]']),
+    ).toEqual([])
   })
 
   it('reports a choice offering a value its declared decision does not have', () => {
@@ -85,7 +89,13 @@ describe('checkReferences', () => {
   })
 
   it('reports styles used but never declared, and styles declared twice; a property alone needs no declaration', () => {
-    expect(problemsOf(['[style: Whisper = italic, grey]', '[style: whisper = bold]', '[style: whisper]Psst. [style: bold]Loud. [style: Yell]Louder.'])).toEqual([
+    expect(
+      problemsOf([
+        '[style: Whisper = italic, grey]',
+        '[style: whisper = bold]',
+        '[style: whisper]Psst. [style: bold]Loud. [style: Yell]Louder.',
+      ]),
+    ).toEqual([
       { severity: 'error', code: 'duplicateStyle', line: 2, subject: 'whisper' },
       { severity: 'error', code: 'unknownStyle', line: 3, subject: 'Yell' },
     ])
@@ -99,9 +109,9 @@ describe('checkReferences', () => {
   })
 
   it('checks references inside every branch', () => {
-    expect(problemsOf(['[decision: Mood = Happy]', '[if: Mood is Happy]', '[else]', '[if: Weather is Rain]', 'Wet.', '[end]', '[end]'])).toEqual([
-      { severity: 'error', code: 'unknownDecision', line: 4, subject: 'Weather' },
-    ])
+    expect(
+      problemsOf(['[decision: Mood = Happy]', '[if: Mood is Happy]', '[else]', '[if: Weather is Rain]', 'Wet.', '[end]', '[end]']),
+    ).toEqual([{ severity: 'error', code: 'unknownDecision', line: 4, subject: 'Weather' }])
   })
 
   it('accepts names the project already has', () => {
@@ -116,7 +126,9 @@ describe('checkReferences', () => {
 
 describe('memories and endings', () => {
   const check = (lines: string[], knownNames?: Parameters<typeof checkReferences>[1]) =>
-    checkReferences(importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' }), knownNames).map(problem => `${problem.code} ${String(problem.subject)}`)
+    checkReferences(importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' }), knownNames).map(
+      problem => `${problem.code} ${String(problem.subject)}`,
+    )
 
   it('may be tested before the place that names them', () => {
     expect(check(['[if: remembered Secret or seen ending Gone]', 'Hm.', '[end]', '[remember: Secret]', '[ending: Gone]'])).toEqual([])
@@ -128,6 +140,8 @@ describe('memories and endings', () => {
   })
 
   it('may be named in chapters already in the project', () => {
-    expect(check(['[if: remembered Secret and seen ending Gone]', 'Hm.', '[end]'], { decisions: [], memories: ['secret'], endings: ['Gone'] })).toEqual([])
+    expect(
+      check(['[if: remembered Secret and seen ending Gone]', 'Hm.', '[end]'], { decisions: [], memories: ['secret'], endings: ['Gone'] }),
+    ).toEqual([])
   })
 })

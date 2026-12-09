@@ -23,7 +23,12 @@ function projectFrom(text: string) {
   expect(preview.problems).toEqual([])
   const applied = applyImport(preview, project, [], { type: 'newChapters' }, { fileName: null }, environment)
   const inOrder = (ids: string[]) => ids.map(id => required(applied.chapters.find(chapter => chapter.id === id)))
-  return { project: applied.project, chapters: inOrder(applied.project.chapterOrder), scenes: inOrder(applied.project.sceneOrder), environment }
+  return {
+    project: applied.project,
+    chapters: inOrder(applied.project.chapterOrder),
+    scenes: inOrder(applied.project.sceneOrder),
+    environment,
+  }
 }
 
 const EVERYTHING = [
@@ -80,10 +85,15 @@ const EVERYTHING = [
   'Morning.',
 ].join('\n')
 
-const structureOf = (chapters: ChapterDocument[]) => chapters.map(chapter => ({
-  title: chapter.title,
-  nodes: flattenStoredNodes(chapter.nodes).map(node => node.type === 'page' ? `${node.kind} ${node.text} (${String(node.commandsBefore.length)}+${node.inlineCommands.map(command => command.offset).join(',')})` : node.type),
-}))
+const structureOf = (chapters: ChapterDocument[]) =>
+  chapters.map(chapter => ({
+    title: chapter.title,
+    nodes: flattenStoredNodes(chapter.nodes).map(node => {
+      if (node.type !== 'page') return node.type
+      const inlineOffsets = node.inlineCommands.map(command => command.offset).join(',')
+      return `${node.kind} ${node.text} (${String(node.commandsBefore.length)}+${inlineOffsets})`
+    }),
+  }))
 
 describe('exportText', () => {
   it('writes what imports back into the same story', () => {
@@ -124,11 +134,33 @@ describe('exportText', () => {
   })
 
   it('writes conditions without parentheses, `and` distributed over `or`', () => {
-    const { project, chapters } = projectFrom(['[decision: A = Yes | No]', '[decision: B = Yes | No]', '[decision: C = Yes | No]', '[if: A is Yes]', 'Hm.', '[end]'].join('\n'))
-    const [aIsYes, bIsYes, cIsYes] = project.decisions.map(decision => ({ decisionId: decision.id, valueId: required(decision.values[0]).id }))
-    const condition = { type: 'and' as const, conditions: [{ type: 'is' as const, ...required(aIsYes), negated: false }, { type: 'or' as const, conditions: [{ type: 'is' as const, ...required(bIsYes), negated: false }, { type: 'is' as const, ...required(cIsYes), negated: true }] }] }
+    const { project, chapters } = projectFrom(
+      ['[decision: A = Yes | No]', '[decision: B = Yes | No]', '[decision: C = Yes | No]', '[if: A is Yes]', 'Hm.', '[end]'].join('\n'),
+    )
+    const [aIsYes, bIsYes, cIsYes] = project.decisions.map(decision => ({
+      decisionId: decision.id,
+      valueId: required(decision.values[0]).id,
+    }))
+    const condition = {
+      type: 'and' as const,
+      conditions: [
+        { type: 'is' as const, ...required(aIsYes), negated: false },
+        {
+          type: 'or' as const,
+          conditions: [
+            { type: 'is' as const, ...required(bIsYes), negated: false },
+            { type: 'is' as const, ...required(cIsYes), negated: true },
+          ],
+        },
+      ],
+    }
     const chapter = required(chapters[0])
-    const edited = { ...chapter, nodes: chapter.nodes.map(node => node.type === 'condition' ? { ...node, branches: [{ ...required(node.branches[0]), condition }] } : node) }
+    const edited = {
+      ...chapter,
+      nodes: chapter.nodes.map(node =>
+        node.type === 'condition' ? { ...node, branches: [{ ...required(node.branches[0]), condition }] } : node,
+      ),
+    }
 
     expect(exportText(project, [edited], { declareDecisions: false })).toContain('[if: A is Yes and B is Yes or A is Yes and C is not Yes]')
   })
@@ -136,7 +168,17 @@ describe('exportText', () => {
 
 describe('text that could be misread', () => {
   it('keeps values written with commas, and pages starting with # or >, the same through export and import', () => {
-    const first = projectFrom(['[choice: Answer]', '> Sure = Yes, please', '> No', '[if: Answer is Yes, please]', '[sound: bell]#1 rule of the house.', '[end]', '[wait: 0.2]>_< That hurt.'].join('\n'))
+    const first = projectFrom(
+      [
+        '[choice: Answer]',
+        '> Sure = Yes, please',
+        '> No',
+        '[if: Answer is Yes, please]',
+        '[sound: bell]#1 rule of the house.',
+        '[end]',
+        '[wait: 0.2]>_< That hurt.',
+      ].join('\n'),
+    )
     const exported = exportText(first.project, first.chapters, { declareDecisions: true, scenes: first.scenes })
     const second = projectFrom(exported)
     expect(exportText(second.project, second.chapters, { declareDecisions: true, scenes: second.scenes })).toBe(exported)
@@ -153,24 +195,55 @@ describe('replacing a chapter by its edited text', () => {
 
     const preview = previewImport(edited, project, monospaceLayout)
     expect(preview.problems).toEqual([])
-    const applied = applyImport(preview, project, chapters, { type: 'replaceChapter', chapterId: two.id }, { fileName: 'two.txt' }, environment)
+    const applied = applyImport(
+      preview,
+      project,
+      chapters,
+      { type: 'replaceChapter', chapterId: two.id },
+      { fileName: 'two.txt' },
+      environment,
+    )
 
     expect(applied.project.chapterOrder).toEqual(project.chapterOrder)
     const replaced = required(applied.chapters.find(chapter => chapter.id === two.id))
-    expect(flattenStoredNodes(replaced.nodes).flatMap(node => node.type === 'page' ? [node.text] : [])).toEqual(['The end.', 'Really the end.'])
+    expect(flattenStoredNodes(replaced.nodes).flatMap(node => node.type === 'page' ? [node.text] : [])).toEqual([
+      'The end.',
+      'Really the end.',
+    ])
 
     const updatedChapters = chapters.map(chapter => applied.chapters.find(changed => changed.id === chapter.id) ?? chapter)
-    const runtime = new StoryRuntime({ project: applied.project, chapters: updatedChapters, assetUrls: new Map() } satisfies { project: ProjectDocument; chapters: ChapterDocument[]; assetUrls: Map<string, string> })
+    const runtime = new StoryRuntime({ project: applied.project, chapters: updatedChapters, assetUrls: new Map() } satisfies {
+      project: ProjectDocument
+      chapters: ChapterDocument[]
+      assetUrls: Map<string, string>
+    })
     expect(runtime.restoreState({ ...runtime.exportState(), page: { chapterId: two.id, nodeId: 'gone' } })).toBe('chapterStart')
     expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('The end.')
   })
 })
 
 describe('depth, where `middle` alone is the centre', () => {
-  const DEPTHS = ['[enter: Marie near]', '— Marie: Hi.', '[move: Marie 18% middle]', '— Marie: Back.', '[move: Marie far]', '— Marie: Away.', '[move: Marie middle]', '— Marie: Centre.'].join('\n')
-  const movesOf = (chapters: readonly ChapterDocument[]) => chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes))
-    .flatMap(node => node.type === 'page' ? [...node.commandsBefore, ...node.inlineCommands] : node.type === 'stage' ? node.commands : [])
-    .flatMap(command => command.type === 'move' || command.type === 'enter' ? [{ type: command.type, placement: command.placement, depth: command.depth }] : [])
+  const DEPTHS = [
+    '[enter: Marie near]',
+    '— Marie: Hi.',
+    '[move: Marie 18% middle]',
+    '— Marie: Back.',
+    '[move: Marie far]',
+    '— Marie: Away.',
+    '[move: Marie middle]',
+    '— Marie: Centre.',
+  ].join('\n')
+  const movesOf = (chapters: readonly ChapterDocument[]) =>
+    chapters
+      .flatMap(chapter => flattenStoredNodes(chapter.nodes))
+      .flatMap(node =>
+        node.type === 'page' ? [...node.commandsBefore, ...node.inlineCommands] : node.type === 'stage' ? node.commands : [],
+      )
+      .flatMap(command =>
+        command.type === 'move' || command.type === 'enter'
+          ? [{ type: command.type, placement: command.placement, depth: command.depth }]
+          : [],
+      )
 
   it('writes the middle depth beside a position, and reads it back as the depth', () => {
     const first = projectFrom(DEPTHS)
@@ -183,9 +256,19 @@ describe('depth, where `middle` alone is the centre', () => {
 
   it('leaves out the middle depth of a character entering without a position, where it stands anyway', () => {
     const { project, chapters } = projectFrom('[enter: Marie]\n— Marie: Hi.')
-    const withMiddle = chapters.map(chapter => ({ ...chapter, nodes: chapter.nodes.map(node => node.type === 'page'
-      ? { ...node, commandsBefore: node.commandsBefore.map(command => command.type === 'enter' ? { ...command, depth: 'middle' as const } : command) }
-      : node) }))
+    const withMiddle = chapters.map(chapter => ({
+      ...chapter,
+      nodes: chapter.nodes.map(node =>
+        node.type === 'page'
+          ? {
+              ...node,
+              commandsBefore: node.commandsBefore.map(command =>
+                command.type === 'enter' ? { ...command, depth: 'middle' as const } : command,
+              ),
+            }
+          : node,
+      ),
+    }))
     const exported = exportText(project, withMiddle, { declareDecisions: false })
     expect(exported).toContain('[enter: Marie]')
     expect(movesOf(projectFrom(exported).chapters)).toEqual([{ type: 'enter', placement: { type: 'auto' }, depth: null }])

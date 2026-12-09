@@ -60,6 +60,8 @@ describe("the player's language", () => {
     // On the profiles screen, a choice is the device's only.
     choice.value = 'fr'
     await nextTick()
-    expect([storage.getItem(profileLanguageKey('ana')), storage.getItem(profileLanguageKey('ben')), storage.getItem(LANGUAGE_KEY)]).toEqual(['en', 'fr', 'fr'])
+    expect([storage.getItem(profileLanguageKey('ana')), storage.getItem(profileLanguageKey('ben')), storage.getItem(LANGUAGE_KEY)]).toEqual(
+      ['en', 'fr', 'fr'],
+    )
   })
 })

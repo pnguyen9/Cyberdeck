@@ -78,7 +78,15 @@ describe('createDesktopProfileStore', () => {
       return files.get(key) ?? null
     })
     const saves = createDesktopProfileStore(bridge).saveStore('profile-1')
-    const progress = { progressFormat: 1 as const, game: { id: 'game', name: 'Game' }, points: [], endingIds: ['ending-1'], memoryIds: ['memory-1'], readPageIds: ['page-1'], illustrationIds: ['illustration-1'] }
+    const progress = {
+      progressFormat: 1 as const,
+      game: { id: 'game', name: 'Game' },
+      points: [],
+      endingIds: ['ending-1'],
+      memoryIds: ['memory-1'],
+      readPageIds: ['page-1'],
+      illustrationIds: ['illustration-1'],
+    }
 
     expect(await saves.readProgress('game')).toBeNull()
     expect(await saves.writeProgress('game', progress)).toBe(true)

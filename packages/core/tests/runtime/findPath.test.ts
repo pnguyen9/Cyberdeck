@@ -52,7 +52,17 @@ describe('findPathTo', () => {
   })
 
   it('ends on stories that loop, taking the shortest way out', () => {
-    const story = storyFromText(['[loop]', '[choice: Loop]', '> Again = Again', '> Out = Out', '[if: Loop is Out]', '[break]', '[end]', '[end]', 'Out.'])
+    const story = storyFromText([
+      '[loop]',
+      '[choice: Loop]',
+      '> Again = Again',
+      '> Out = Out',
+      '[if: Loop is Out]',
+      '[break]',
+      '[end]',
+      '[end]',
+      'Out.',
+    ])
     expect(findPathTo(story, pageId(story, 'Out.'))?.optionIds).toHaveLength(1)
     expect(findPathTo(story, 'nowhere')).toBeNull()
   })
@@ -60,13 +70,20 @@ describe('findPathTo', () => {
   it('reaches pages that need memories when given them', () => {
     const story = storyFromText(['[if: remembered Secret]', 'Hidden.', '[end]', 'Shown.', '[remember: Secret]'])
     expect(findPathTo(story, pageId(story, 'Hidden.'))).toBeNull()
-    expect(findPathTo(story, pageId(story, 'Hidden.'), { memoryIds: story.project.memories.map(memory => memory.id), endingIds: [] })).not.toBeNull()
+    expect(
+      findPathTo(story, pageId(story, 'Hidden.'), { memoryIds: story.project.memories.map(memory => memory.id), endingIds: [] }),
+    ).not.toBeNull()
   })
 
   it('reaches the last page of a long story with many choices', () => {
     const lines: string[] = []
     for (let choice = 0; choice < 50; choice++) {
-      lines.push(`[choice: Pick${String(choice)}]`, '> One', '> Two', ...Array.from({ length: 60 }, (_, page) => `Page ${String(choice)}-${String(page)}.`))
+      lines.push(
+        `[choice: Pick${String(choice)}]`,
+        '> One',
+        '> Two',
+        ...Array.from({ length: 60 }, (_, page) => `Page ${String(choice)}-${String(page)}.`),
+      )
     }
     lines.push('The very end.')
     const story = storyFromText(lines)

@@ -15,15 +15,18 @@ describe('the web build', () => {
   })
 
   it('is installable, except as files to double-click, which are built as such', () => {
-    const plugins = (mode: string) => (webApp({ name: 'Cyberdeck', description: '', folder }, mode).plugins ?? []).map(plugin => (plugin as { name: string }).name)
+    const plugins = (mode: string) =>
+      (webApp({ name: 'Cyberdeck', description: '', folder }, mode).plugins ?? []).map(plugin => (plugin as { name: string }).name)
     expect(plugins('production')).toEqual(['built-in-samples', 'splash-screen', 'installable-app'])
     expect(plugins('file')).toEqual(['built-in-samples', 'splash-screen', 'classic-script'])
     expect(webApp({ name: 'Cyberdeck', description: '', folder }, 'file').build?.outDir).toBe('dist-file')
   })
 
   it('writes a splash screen into the page, shown before any script runs', () => {
-    const plugin = (webApp({ name: 'Datajack', description: '', folder }, 'production').plugins ?? [])
-      .find(candidate => (candidate as { name: string }).name === 'splash-screen') as unknown as { transformIndexHtml: (html: string) => string }
+    const plugins = webApp({ name: 'Datajack', description: '', folder }, 'production').plugins ?? []
+    const plugin = plugins.find(candidate => (candidate as { name: string }).name === 'splash-screen') as unknown as {
+      transformIndexHtml: (html: string) => string
+    }
     const html = plugin.transformIndexHtml('<head><title>Datajack</title></head><body><div id="app"></div></body>')
     const splashAt = html.indexOf(`<div id="${SPLASH_ID}"`)
     expect(html.indexOf('<style>')).toBeLessThan(html.indexOf('</head>'))
@@ -42,8 +45,18 @@ describe('the web build', () => {
   })
 
   it('keeps every file of the release but the worker, the samples’ scripts and source maps, with forward slashes', () => {
-    expect(filesToKeep(['index.html', 'sw.js', 'assets/index-1.js', 'assets/index-1.js.map', 'icon.svg', 'assets/index-1.js', 'samples/knee-deep.0123456789ab.js', 'samples/knee-deep.cover.0123456789ab.svg']))
-      .toEqual(['assets/index-1.js', 'icon.svg', 'index.html', 'samples/knee-deep.cover.0123456789ab.svg'])
+    expect(
+      filesToKeep([
+        'index.html',
+        'sw.js',
+        'assets/index-1.js',
+        'assets/index-1.js.map',
+        'icon.svg',
+        'assets/index-1.js',
+        'samples/knee-deep.0123456789ab.js',
+        'samples/knee-deep.cover.0123456789ab.svg',
+      ]),
+    ).toEqual(['assets/index-1.js', 'icon.svg', 'index.html', 'samples/knee-deep.cover.0123456789ab.svg'])
   })
 
   it('names the cache by the application, its version and its files', () => {

@@ -24,10 +24,20 @@ const STORY = ['# One', '[bg: street]', 'Hello.', '# Two', '[bg: rooftop]', 'Goo
 function buildGame(name = 'The Letter', idPrefix = 'id', story = STORY) {
   let nextId = 1
   const environment = { createId: () => `${idPrefix}-${String(nextId++)}`, now: () => '2026-10-26T09:00:00.000Z' }
-  const stored = storeImport(importText(story, { layout: monospaceLayout, locale: 'en' }), createProject({ name, locale: 'en' }, environment), { fileName: null }, environment)
+  const stored = storeImport(
+    importText(story, { layout: monospaceLayout, locale: 'en' }),
+    createProject({ name, locale: 'en' }, environment),
+    { fileName: null },
+    environment,
+  )
   let project: ProjectDocument = stored.project
   for (const [fileName, byte] of [['street.png', 1], ['rooftop.png', 2]] as const) {
-    project = assignAsset(project, required(matchAssetFile(fileName, 'image/png', project), 'asset slot'), { id: `asset-${String(byte)}`, fileName, mediaType: 'image/png', byteSize: 1 })
+    project = assignAsset(project, required(matchAssetFile(fileName, 'image/png', project), 'asset slot'), {
+      id: `asset-${String(byte)}`,
+      fileName,
+      mediaType: 'image/png',
+      byteSize: 1,
+    })
   }
   const [one, two] = stored.chapters
   return {
@@ -51,7 +61,14 @@ describe('GameLibrary', () => {
 
     const outcome = await library.install(await game.export({ exportedAt: '2026-10-01' }), ME)
 
-    expect(outcome).toEqual({ gameName: 'The Letter', release: '1.0', isNewGame: true, addedChapters: ['One', 'Two'], updatedChapters: [], wasOlder: false })
+    expect(outcome).toEqual({
+      gameName: 'The Letter',
+      release: '1.0',
+      isNewGame: true,
+      addedChapters: ['One', 'Two'],
+      updatedChapters: [],
+      wasOlder: false,
+    })
     expect(await library.list(ME)).toEqual([{
       id: 'id-1',
       name: 'The Letter',
@@ -77,7 +94,12 @@ describe('GameLibrary', () => {
     const exportWith = (sceneText: string, exportedAt: string) => {
       const text = ['# One', 'Hello.', '# Two', '[play: Farewell]', 'After.', '# Scene: Farewell', sceneText].join('\n')
       nextId = 1
-      const stored = storeImport(importText(text, { layout: monospaceLayout, locale: 'en' }), createProject({ name: 'Scenes', locale: 'en' }, environment), { fileName: null }, environment)
+      const stored = storeImport(
+        importText(text, { layout: monospaceLayout, locale: 'en' }),
+        createProject({ name: 'Scenes', locale: 'en' }, environment),
+        { fileName: null },
+        environment,
+      )
       return createGameArchive({
         project: stored.project,
         chapters: [...stored.chapters, ...stored.scenes],
@@ -146,7 +168,10 @@ describe('GameLibrary', () => {
   it('keeps the newer release when an older archive is installed after it, taking only missing chapters', async () => {
     const game = buildGame()
     const library = new GameLibrary(memoryLibraryStorage().storage)
-    await library.install(await game.export({ chapters: [game.two.id], exportedAt: '2026-11-01', release: '1.1', rename: 'The Letter (revised)' }), ME)
+    await library.install(
+      await game.export({ chapters: [game.two.id], exportedAt: '2026-11-01', release: '1.1', rename: 'The Letter (revised)' }),
+      ME,
+    )
 
     const outcome = await library.install(await game.export({ exportedAt: '2026-10-01', release: '1.0' }), ME)
 
@@ -200,7 +225,8 @@ describe('GameLibrary', () => {
 
 describe('a library per profile', () => {
   const names = async (library: GameLibrary, profileId: string) => (await library.list(profileId)).map(entry => entry.name)
-  const releases = async (library: GameLibrary, profileId: string) => (await library.list(profileId)).map(entry => `${entry.name} ${entry.release}`)
+  const releases = async (library: GameLibrary, profileId: string) =>
+    (await library.list(profileId)).map(entry => `${entry.name} ${entry.release}`)
 
   function twoProfiles(known: () => readonly string[] | null = () => ['alex', 'sam']) {
     const memory = memoryLibraryStorage()
@@ -243,7 +269,11 @@ describe('a library per profile', () => {
     const game = buildGame()
     await library.install(await game.export({ exportedAt: '2026-11-01', release: '1.1' }), 'sam')
 
-    expect(await library.install(await game.export({ exportedAt: '2026-10-01', release: '1.0' }), 'alex')).toMatchObject({ isNewGame: true, wasOlder: false, release: '1.0' })
+    expect(await library.install(await game.export({ exportedAt: '2026-10-01', release: '1.0' }), 'alex')).toMatchObject({
+      isNewGame: true,
+      wasOlder: false,
+      release: '1.0',
+    })
   })
 
   it('removes a game from one library, and its files once no library uses them', async () => {
@@ -281,7 +311,11 @@ describe('a library per profile', () => {
 
     await library.adoptEarlierGames()
 
-    expect([await names(library, 'alex'), await names(library, 'sam'), await memory.storage.earlier.listManifests()]).toEqual([['The Letter'], ['The Letter'], []])
+    expect([await names(library, 'alex'), await names(library, 'sam'), await memory.storage.earlier.listManifests()]).toEqual([
+      ['The Letter'],
+      ['The Letter'],
+      [],
+    ])
     expect((await library.open('id-1', 'alex')).chapters).toHaveLength(2)
     known = ['alex', 'sam', 'kim']
     expect(await names(library, 'kim')).toEqual([])
@@ -305,7 +339,10 @@ describe('a library per profile', () => {
     const memory = memoryLibraryStorage()
     await memory.addEarlier(await buildGame().export({ exportedAt: '2026-10-01' }))
     const adopted: (readonly string[])[] = []
-    const library = new GameLibrary(memory.storage, { knownProfiles: () => Promise.resolve(['sam']), adopted: profileIds => adopted.push(profileIds) })
+    const library = new GameLibrary(memory.storage, {
+      knownProfiles: () => Promise.resolve(['sam']),
+      adopted: profileIds => adopted.push(profileIds),
+    })
     const listEarlier = vi.spyOn(memory.storage.earlier, 'listManifests')
 
     await names(library, 'sam')
@@ -315,7 +352,7 @@ describe('a library per profile', () => {
     expect([listEarlier.mock.calls.length, adopted]).toEqual([1, [['sam']]])
   })
 
-  it('copies a game installed before without a chapter stored wrong, but stops when the storage fails, keeping it for the next time', async () => {
+  it('copies a game installed before without a chapter stored wrong, but stops when storage fails, keeping it for next time', async () => {
     const memory = memoryLibraryStorage()
     const game = buildGame()
     await memory.addEarlier(await game.export({ exportedAt: '2026-10-01' }))
@@ -328,7 +365,9 @@ describe('a library per profile', () => {
     readChapter.mockRestore()
     memory.earlierChapters.set(`id-1/${game.two.id}`, '{"not":"a chapter"}')
     await library.adoptEarlierGames()
-    expect([await memory.storage.earlier.listManifests(), (await library.open('id-1', 'sam')).chapters.map(chapter => chapter.id)]).toEqual([[], [game.one.id]])
+    expect([await memory.storage.earlier.listManifests(), (await library.open('id-1', 'sam')).chapters.map(chapter => chapter.id)]).toEqual(
+      [[], [game.one.id]],
+    )
   })
 
   it('writes again a file another profile’s removal deleted while the game was being installed', async () => {

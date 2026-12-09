@@ -295,3 +295,12 @@ One line per task, added in the task's own commit.
   now: 1,561 errors, every one max-len (checks, scripts and root 874, core tests 264, cyberdeck 172,
   stage 107, datajack 43, datajack tests 44, cyberdeck tests 35, stage tests 17, desktop 5). Next: 3b,
   tests in every package.
+- Item 6, task 3b (2026-12-09): every max-len error in the tests of every package fixed (360: core 264,
+  datajack 44, cyberdeck 35, stage 17). Long calls, expectations, object literals, signatures and imports
+  wrapped; story lines in fixtures one per line; long expected strings on their own line, kept whole.
+  Dense templates and lookups split into named locals (`shown` in the storyboard and progress-map
+  tests, `structureOf`, the loop choice in `storyRuntime`, the ZIP entry name in `profileFile`, the
+  paper colour names in `appLook`). Two test titles shortened by a few words to fit (`gameLibrary`,
+  `sampleShelf`). Tests (691) and typecheck pass. Lint now: 1,201 errors, every one max-len (checks,
+  scripts and root 874, cyberdeck 172, stage 107, datajack 43, desktop 5), 44 warnings. Next: 3c, the
+  other packages' src, root and scripts.

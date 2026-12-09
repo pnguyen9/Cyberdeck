@@ -1,5 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { checkReferences, exportText, importText, indexNames, parseSave, playerFormatVersion, stateFromSave, StoryRuntime, toSave } from '../../src/index'
+import {
+  checkReferences,
+  exportText,
+  importText,
+  indexNames,
+  parseSave,
+  playerFormatVersion,
+  stateFromSave,
+  StoryRuntime,
+  toSave,
+} from '../../src/index'
 import { storyFromText } from './storyFromText'
 import { required } from '../../src/required'
 
@@ -61,7 +71,10 @@ describe('gauges', () => {
 
   it('counts the names in its label as shown, and its counters as read, in the Index', () => {
     const story = storyFromText(['[counter: HP = 3]', '[decision: Trainer = Rei | Aiko]', '[gauge: HP / 10 = {Trainer}\'s pet]', 'Text.'])
-    const roles = (name: string) => indexNames(story.project, story.chapters).find(indexed => indexed.name === name)?.uses.map(use => use.role)
+    const roles = (name: string) =>
+      indexNames(story.project, story.chapters)
+        .find(indexed => indexed.name === name)
+        ?.uses.map(use => use.role)
     expect(roles('Trainer')).toContain('shown')
     expect(roles('HP')).toContain('shown')
   })
@@ -77,12 +90,32 @@ describe('gauges', () => {
 
     const problems = (lines: string[]) => {
       const imported = importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
-      return [...imported.problems, ...checkReferences(imported)].filter(problem => problem.severity === 'error').map(problem => [problem.code, problem.subject])
+      return [...imported.problems, ...checkReferences(imported)]
+        .filter(problem => problem.severity === 'error')
+        .map(problem => [problem.code, problem.subject])
     }
-    expect(problems(['[counter: HP = 3]', '[gauge: Health / 10]', '[gauge: HP / {Most}]', 'Text.'])).toEqual([['unknownCounter', 'Health'], ['unknownCounter', 'Most']])
+    expect(problems(['[counter: HP = 3]', '[gauge: Health / 10]', '[gauge: HP / {Most}]', 'Text.'])).toEqual([
+      ['unknownCounter', 'Health'],
+      ['unknownCounter', 'Most'],
+    ])
     // Each mistake is told apart: the maximum, a word not understood, a name left empty.
-    expect(problems(['[counter: HP = 3]', '[gauge: HP]', '[gauge: HP / MaxHP]', '[gauge: HP / 10 middle]', '[gauge: HP / 0]', '[gauge: HP / 10 =]', 'Text.']))
-      .toEqual([['gaugeMaximum', 'HP'], ['gaugeMaximum', 'HP'], ['gaugeWord', 'middle'], ['gaugeMaximum', 'HP'], ['invalidGauge', 'HP / 10 =']])
+    expect(
+      problems([
+        '[counter: HP = 3]',
+        '[gauge: HP]',
+        '[gauge: HP / MaxHP]',
+        '[gauge: HP / 10 middle]',
+        '[gauge: HP / 0]',
+        '[gauge: HP / 10 =]',
+        'Text.',
+      ]),
+    ).toEqual([
+      ['gaugeMaximum', 'HP'],
+      ['gaugeMaximum', 'HP'],
+      ['gaugeWord', 'middle'],
+      ['gaugeMaximum', 'HP'],
+      ['invalidGauge', 'HP / 10 ='],
+    ])
     // A gauge named none is a gauge, not one taken away.
     expect(problems(['[counter: HP = 3]', '[gauge: HP / 10 = none]', 'Text.'])).toEqual([])
     expect(problems(['[counter: HP = 3]', '[gauge: HP / 10 = {Nobody}]', 'Text.'])).toEqual([['unknownValue', 'Nobody']])

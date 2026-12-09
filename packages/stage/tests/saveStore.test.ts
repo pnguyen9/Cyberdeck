@@ -25,7 +25,11 @@ describe('createStorageSaveStore', () => {
 
     await store.eraseAll()
 
-    expect([await store.read('game', '1'), await store.read('other game', 'autosave'), storage.getItem('settings')]).toEqual([null, null, 'mine'])
+    expect([await store.read('game', '1'), await store.read('other game', 'autosave'), storage.getItem('settings')]).toEqual([
+      null,
+      null,
+      'mine',
+    ])
   })
 
   it('reads back what it wrote, per game and slot', async () => {

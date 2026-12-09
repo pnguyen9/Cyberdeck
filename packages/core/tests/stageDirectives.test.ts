@@ -3,8 +3,12 @@ import { closestStageKeyword, DEFAULT_POSITION_PRESETS, interpretStageDirective 
 
 const DEFAULT_POSITION_NAMES = DEFAULT_POSITION_PRESETS.map(preset => preset.name)
 
-const interpret = (name: string, directiveArguments: string[], characterNames: string[] = [], positionNames: string[] = DEFAULT_POSITION_NAMES) =>
-  interpretStageDirective({ name, arguments: directiveArguments }, { characterNames, positionNames })
+const interpret = (
+  name: string,
+  directiveArguments: string[],
+  characterNames: string[] = [],
+  positionNames: string[] = DEFAULT_POSITION_NAMES,
+) => interpretStageDirective({ name, arguments: directiveArguments }, { characterNames, positionNames })
 
 describe('interpretStageDirective', () => {
   it('reads backgrounds, transitions and music', () => {
@@ -22,13 +26,22 @@ describe('interpretStageDirective', () => {
     expect(interpret('enter', ['marie'])).toEqual({
       type: 'enter', character: 'marie', position: null, facing: null, depth: null, expression: null, animation: noAnimation,
     })
-    expect(interpret('enter', ['marie', 'smile', 'left'])).toMatchObject({ position: { type: 'preset', name: 'left' }, expression: 'smile' })
+    expect(interpret('enter', ['marie', 'smile', 'left'])).toMatchObject({
+      position: { type: 'preset', name: 'left' },
+      expression: 'smile',
+    })
     expect(interpret('enter', ['marie', 'centre'])).toMatchObject({ position: { type: 'preset', name: 'center' }, expression: null })
   })
 
   it('reads depth in entrances and moves, and moves to a depth alone', () => {
     expect(interpret('enter', ['marie', 'near', 'left'])).toMatchObject({ depth: 'near', position: { type: 'preset', name: 'left' } })
-    expect(interpret('move', ['marie', 'far'])).toEqual({ type: 'move', character: 'marie', position: null, depth: 'far', animation: noAnimation })
+    expect(interpret('move', ['marie', 'far'])).toEqual({
+      type: 'move',
+      character: 'marie',
+      position: null,
+      depth: 'far',
+      animation: noAnimation,
+    })
     expect(interpret('move', ['marie'])).toBeNull()
     expect(interpret('exit', ['marie', 'far'])).toBeNull()
     expect(interpret('enter', ['marie', 'near', 'far'])).toBeNull()
@@ -70,7 +83,10 @@ describe('interpretStageDirective', () => {
     expect(interpret('move', ['old', 'marie', 'left'])).toEqual({
       type: 'move', character: 'old marie', position: { type: 'preset', name: 'left' }, depth: null, animation: noAnimation,
     })
-    expect(interpret('move', ['marie', '35%', 'instant'])).toMatchObject({ position: { type: 'exact', x: 35 }, animation: { kind: 'instant' } })
+    expect(interpret('move', ['marie', '35%', 'instant'])).toMatchObject({
+      position: { type: 'exact', x: 35 },
+      animation: { kind: 'instant' },
+    })
   })
 
   it('refuses words that do not fit the directive, rather than guess', () => {

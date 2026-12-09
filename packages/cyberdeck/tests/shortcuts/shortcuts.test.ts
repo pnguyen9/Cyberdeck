@@ -66,7 +66,9 @@ describe('shortcuts', () => {
     const storage = memoryStorage()
     const changed = assignChord(DEFAULT_SHORTCUTS, 'addPage', { key: 'k', ctrl: false, alt: false, shift: false })
     saveShortcuts(() => storage, changed)
-    expect(JSON.parse(required(storage.values.get('cyberdeck:shortcuts')))).toEqual({ addPage: [{ key: 'k', ctrl: false, alt: false, shift: false }] })
+    expect(JSON.parse(required(storage.values.get('cyberdeck:shortcuts')))).toEqual({
+      addPage: [{ key: 'k', ctrl: false, alt: false, shift: false }],
+    })
     expect(loadShortcuts(() => storage)).toEqual(changed)
 
     storage.setItem('cyberdeck:shortcuts', '{ broken')

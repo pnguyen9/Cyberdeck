@@ -3,7 +3,16 @@ import { emptyProgress, exportText, parseProgress, recordLasting, StoryRuntime }
 import { storyFromText } from './storyFromText'
 import { required } from '../../src/required'
 
-const STORY = ['[counter lasting: Coins = 0]', '[decision multi lasting: Bag = Key | Lamp]', '[counter: Day]', 'You have {Coins} coins and {Bag}.', '[add: Coins 10]', '[set: Bag = Key]', '[add: Day]', 'Day {Day}.']
+const STORY = [
+  '[counter lasting: Coins = 0]',
+  '[decision multi lasting: Bag = Key | Lamp]',
+  '[counter: Day]',
+  'You have {Coins} coins and {Bag}.',
+  '[add: Coins 10]',
+  '[set: Bag = Key]',
+  '[add: Day]',
+  'Day {Day}.',
+]
 
 describe('lasting counters and decisions', () => {
   it('start a new game with what the last one left, and only they do', () => {
@@ -36,7 +45,10 @@ describe('lasting counters and decisions', () => {
     const story = storyFromText(STORY)
     expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain('[counter lasting: Coins = 0]')
     expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain('[decision multi lasting: Bag = Key | Lamp]')
-    const read = parseProgress({ ...emptyProgress(story), lasting: { decisions: { bag: ['key', 3] , ok: ['x'] }, counters: { coins: 4, bad: 1.5 } } })
+    const read = parseProgress({
+      ...emptyProgress(story),
+      lasting: { decisions: { bag: ['key', 3], ok: ['x'] }, counters: { coins: 4, bad: 1.5 } },
+    })
     expect(read?.lasting).toEqual({ decisions: { ok: ['x'] }, counters: { coins: 4 } })
   })
 })

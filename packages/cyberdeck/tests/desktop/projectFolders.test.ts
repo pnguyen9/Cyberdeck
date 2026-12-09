@@ -63,7 +63,10 @@ describe('ProjectFolders', () => {
     const folders = createFolders()
     await folders.writeProject('project-1', project('project-1', { assets: [{ id: 'asset-1', mediaType: 'image/png' }] }))
     await folders.writeAsset('project-1', 'asset-1', new Uint8Array([1]))
-    expect(await folders.asset('project-1', 'asset-1')).toEqual({ path: join(root, 'Documents', 'Cyberdeck', 'project-1', 'assets', 'asset-1'), mediaType: 'image/png' })
+    expect(await folders.asset('project-1', 'asset-1')).toEqual({
+      path: join(root, 'Documents', 'Cyberdeck', 'project-1', 'assets', 'asset-1'),
+      mediaType: 'image/png',
+    })
     expect(await folders.asset('project-1', 'asset-2')).toBeNull()
   })
 

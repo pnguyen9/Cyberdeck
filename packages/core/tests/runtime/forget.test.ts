@@ -6,7 +6,16 @@ import { required } from '../../src/required'
 
 describe('forgetting', () => {
   it('takes a memory away, for this game and for the profile, and writes back as imported', () => {
-    const story = storyFromText(['[remember: Found the key]', 'You have the key.', '[forget: Found the key]', '[if: remembered Found the key]', 'Still here.', '[else]', 'Gone.', '[end]'])
+    const story = storyFromText([
+      '[remember: Found the key]',
+      'You have the key.',
+      '[forget: Found the key]',
+      '[if: remembered Found the key]',
+      'Still here.',
+      '[else]',
+      'Gone.',
+      '[end]',
+    ])
     const runtime = new StoryRuntime(story)
     runtime.start()
     runtime.next()
@@ -35,6 +44,10 @@ describe('forgetting', () => {
 describe('format 2.0', () => {
   it('reads every earlier version, and none newer', async () => {
     const { isSupportedFormatVersion } = await import('../../src/index')
-    expect(['1.0', '1.1', '1.5', '2.0', '2.1', '2.2', '3.0', '3.1', '3.2', '3.3', '3.4', '3.7', '3.8', '4.0', '0.9', 'two'].map(isSupportedFormatVersion)).toEqual([true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false])
+    expect(
+      ['1.0', '1.1', '1.5', '2.0', '2.1', '2.2', '3.0', '3.1', '3.2', '3.3', '3.4', '3.7', '3.8', '4.0', '0.9', 'two'].map(
+        isSupportedFormatVersion,
+      ),
+    ).toEqual([true, true, true, true, true, true, true, true, true, true, true, true, false, false, false, false])
   })
 })

@@ -48,7 +48,7 @@ describe('the shelf of samples', () => {
     expect([record.read('sam'), record.read('alex')]).toEqual([{ pairs: 'abc', 'knee-deep': 'def' }, { pairs: 'abc' }])
   })
 
-  it('gives the record of an earlier Datajack to the profiles that received its games, then drops it: a new profile starts with none', () => {
+  it('gives the record of an earlier Datajack to profiles that received its games, then drops it: a new profile starts with none', () => {
     const storage = memoryStorage()
     storage.setItem('datajack:samples', JSON.stringify({ pairs: 'abc', sam: { 'knee-deep': 'def' } }))
     const record = createSampleRecord(() => storage)

@@ -29,7 +29,13 @@ const shownText = (runtime: StoryRuntime) => {
 
 describe('names the player gives', () => {
   it('stop the story to be asked, then stand wherever the text writes them', () => {
-    const story = storyFromText(['[ask: Hero = Alex]', '— {Hero}: I am {Hero}.', '> No, {Hero}.'.replace('> ', ''), '[choice: Reply]', '> Fine, {Hero} = Fine'])
+    const story = storyFromText([
+      '[ask: Hero = Alex]',
+      '— {Hero}: I am {Hero}.',
+      '> No, {Hero}.'.replace('> ', ''),
+      '[choice: Reply]',
+      '> Fine, {Hero} = Fine',
+    ])
     const runtime = new StoryRuntime(story)
     runtime.start()
     expect(runtime.snapshot.step.type).toBe('ask')
@@ -66,7 +72,11 @@ describe('names the player gives', () => {
   it('are cut into pages as if as long as the longest name allowed', () => {
     // 40 characters a line, 2 lines: with the name as twelve letters, the paragraph needs a second page.
     const text = 'Somebody called {Hero} again, louder this time, from the far end of the street.'
-    expect(required(importText(`[ask: Hero]\n${text}`, { layout: monospaceLayout, locale: 'en' }).chapters[0]).nodes.filter(node => node.type === 'page')).toHaveLength(2)
+    expect(
+      required(importText(`[ask: Hero]\n${text}`, { layout: monospaceLayout, locale: 'en' }).chapters[0]).nodes.filter(
+        node => node.type === 'page',
+      ),
+    ).toHaveLength(2)
   })
 
   it('are saved by name', () => {
@@ -98,14 +108,24 @@ describe('names the player gives', () => {
 })
 
 describe('timed choices', () => {
-  const TIMED = ['[choice: Answer 10s]', '> Yes = Yes', '> No = No', '> … = Silent [timeout]', '[if: Answer is Silent]', 'You said nothing.', '[end]']
+  const TIMED = [
+    '[choice: Answer 10s]',
+    '> Yes = Yes',
+    '> No = No',
+    '> … = Silent [timeout]',
+    '[if: Answer is Silent]',
+    'You said nothing.',
+    '[end]',
+  ]
 
   it('keep the option taken when time runs out, which is never shown, and write back as imported', () => {
     const story = storyFromText(TIMED)
     const choice = required(flattenStoredNodes(required(story.chapters[0]).nodes).find(node => node.type === 'choice'))
     expect(choice.timeLimitMs).toBe(10_000)
     expect(choice.options.map(option => option.timeout === true)).toEqual([false, false, true])
-    expect(exportText(story.project, story.chapters, { declareDecisions: false })).toContain('[choice: Answer 10s]\n> Yes = Yes\n> No = No\n> … = Silent [timeout]\n')
+    expect(exportText(story.project, story.chapters, { declareDecisions: false })).toContain(
+      '[choice: Answer 10s]\n> Yes = Yes\n> No = No\n> … = Silent [timeout]\n',
+    )
 
     const runtime = new StoryRuntime(story)
     runtime.start()
@@ -115,23 +135,35 @@ describe('timed choices', () => {
   })
 
   it('offer the option of the timeout as the others, even alone, and let any option be it', () => {
-    const alone = new StoryRuntime(storyFromText(['[choice: Answer 5s]', '> Yes = Yes [if: Answer is Yes]', '> … = Silent [timeout]', 'After.']))
+    const alone = new StoryRuntime(
+      storyFromText(['[choice: Answer 5s]', '> Yes = Yes [if: Answer is Yes]', '> … = Silent [timeout]', 'After.']),
+    )
     alone.start()
     expect(shownText(alone)).toBe('choice')
     const yes = storyFromText(['[choice: Answer 5s]', '> Yes. = Accept [timeout]', '> No. = Refuse', 'After.'])
     const runtime = new StoryRuntime(yes)
     runtime.start()
     const step = runtime.snapshot.step
-    expect(step.type === 'choice' ? step.choice.options.map(option => `${option.text}${option.timeout === true ? ' (waited)' : ''}`) : []).toEqual(['Yes. (waited)', 'No.'])
+    expect(
+      step.type === 'choice' ? step.choice.options.map(option => `${option.text}${option.timeout === true ? ' (waited)' : ''}`) : [],
+    ).toEqual(['Yes. (waited)', 'No.'])
   })
 
   it('need exactly one option for the timeout', () => {
-    expect(problemsOf(['[choice: A 5s]', '> Yes', '[choice: B]', '> Yes', '> No [timeout]', '[choice: C 5s]', '> Yes', '> No [timeout]', '> Maybe [timeout]', '[timeout]'])).toEqual([
-      '1 timedChoiceWithoutTimeout A',
-      '5 timeoutWithoutTime B',
-      '9 severalTimeouts C',
-      '10 timeoutOutsideOption',
-    ])
+    expect(
+      problemsOf([
+        '[choice: A 5s]',
+        '> Yes',
+        '[choice: B]',
+        '> Yes',
+        '> No [timeout]',
+        '[choice: C 5s]',
+        '> Yes',
+        '> No [timeout]',
+        '> Maybe [timeout]',
+        '[timeout]',
+      ]),
+    ).toEqual(['1 timedChoiceWithoutTimeout A', '5 timeoutWithoutTime B', '9 severalTimeouts C', '10 timeoutOutsideOption'])
   })
 
   it('make a game for Datajack 2.0, which offers the option of waiting; names asked for, for 1.3', () => {
@@ -145,7 +177,12 @@ describe('timed choices', () => {
 describe('long choices', () => {
   it('are pointed out past eight options, still imported', () => {
     const options = Array.from({ length: 9 }, (_, index) => `> Option ${String(index + 1)}`)
-    const imported = importText(['[choice: Where]', ...options, 'After.'].join('\n'), { layout: { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }, locale: 'en' })
-    expect(imported.problems.map(problem => `${problem.severity} ${problem.code} ${String(problem.subject)}`)).toEqual(['warning manyOptions 9'])
+    const imported = importText(['[choice: Where]', ...options, 'After.'].join('\n'), {
+      layout: { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length },
+      locale: 'en',
+    })
+    expect(imported.problems.map(problem => `${problem.severity} ${problem.code} ${String(problem.subject)}`)).toEqual([
+      'warning manyOptions 9',
+    ])
   })
 })

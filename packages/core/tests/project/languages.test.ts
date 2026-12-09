@@ -43,10 +43,18 @@ Pris !
 
 /** Imports a text in a language as the editor does: chapters as views in it, put back in their documents. */
 function importIn(text: string, project: ProjectDocument, stored: readonly ChapterDocument[], language: string) {
-  const views = [...project.chapterOrder, ...project.sceneOrder].map(id => chapterIn(required(stored.find(chapter => chapter.id === id)), language, project))
+  const views = [...project.chapterOrder, ...project.sceneOrder].map(id =>
+    chapterIn(required(stored.find(chapter => chapter.id === id)), language, project),
+  )
   const preview = previewImport(text, project, monospaceLayout, { language, scenes: views, documents: views })
   expect(preview.problems.filter(problem => problem.severity === 'error')).toEqual([])
-  const applied = applyImport(preview, project, views.filter(view => project.chapterOrder.includes(view.id)), { type: 'newChapters' }, { fileName: null })
+  const applied = applyImport(
+    preview,
+    project,
+    views.filter(view => project.chapterOrder.includes(view.id)),
+    { type: 'newChapters' },
+    { fileName: null },
+  )
   const byId = new Map(stored.map(chapter => [chapter.id, chapter]))
   for (const chapter of applied.chapters) {
     byId.set(chapter.id, withTextOf(byId.get(chapter.id), chapter, applied.project))
@@ -92,9 +100,16 @@ describe('a story in several languages', () => {
 
   it('ships only languages with a text for every chapter shipped and every scene, the first always', async () => {
     const { both } = storyInTwoLanguages()
-    const archive = (includedChapterIds: readonly string[], languages?: readonly string[]) => createGameArchive({
-      project: both.project, chapters: both.chapters, includedChapterIds, ...(languages === undefined ? {} : { languages }), readAsset: () => Promise.resolve(new Uint8Array()), release: '1.0', exportedAt: new Date('2026-11-05T10:00:00Z'),
-    })
+    const archive = (includedChapterIds: readonly string[], languages?: readonly string[]) =>
+      createGameArchive({
+        project: both.project,
+        chapters: both.chapters,
+        includedChapterIds,
+        ...(languages === undefined ? {} : { languages }),
+        readAsset: () => Promise.resolve(new Uint8Array()),
+        release: '1.0',
+        exportedAt: new Date('2026-11-05T10:00:00Z'),
+      })
     await expect(archive(both.project.chapterOrder)).rejects.toThrow('The Roof is not written in fr yet')
     await expect(archive(both.project.chapterOrder, ['fr'])).rejects.toThrow('first language')
     const english = await readGameArchive(await archive(both.project.chapterOrder, ['en']))
@@ -113,7 +128,11 @@ describe('a story in several languages', () => {
     const { both } = storyInTwoLanguages()
     const whole = importIn('[import: story fr]\n# La Lettre encore\nVide.\n# Le Toit\nLe vent.', both.project, both.chapters, 'fr')
     expect(whole.project.chapterOrder).toEqual(both.project.chapterOrder)
-    expect(whole.project.chapterOrder.map(id => chapterIn(required(whole.chapters.find(chapter => chapter.id === id)), 'fr', whole.project).title)).toEqual(['La Lettre encore', 'Le Toit'])
+    expect(
+      whole.project.chapterOrder.map(
+        id => chapterIn(required(whole.chapters.find(chapter => chapter.id === id)), 'fr', whole.project).title,
+      ),
+    ).toEqual(['La Lettre encore', 'Le Toit'])
   })
 
   it('keeps a chapter hollow when only its title or its condition changes', () => {

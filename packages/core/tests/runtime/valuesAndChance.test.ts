@@ -38,7 +38,9 @@ describe('values in the text', () => {
   })
 
   it('show nothing for a decision not decided yet', () => {
-    const runtime = new StoryRuntime(storyFromText(['[decision: Mood = Calm | Angry]', 'Mood: [{Mood}]'.replace('[', '(').replace(']', ')')]))
+    const runtime = new StoryRuntime(
+      storyFromText(['[decision: Mood = Calm | Angry]', 'Mood: [{Mood}]'.replace('[', '(').replace(']', ')')]),
+    )
     runtime.start()
     expect(shownText(runtime)).toBe('Mood: ()')
   })
@@ -53,10 +55,17 @@ describe('values in the text', () => {
   it('cut pages as if each value were as long as it may be', () => {
     // A counter is measured as eight characters, a name as twelve: the same line fits with the first, not the second.
     const line = 'The clock on the wall said {Hour} and still nobody came to the door at all.'
-    const pagesWith = (declaration: string) => required(importText(`${declaration}\n${line}`, { layout: monospaceLayout, locale: 'en', possibleValues: new Map([['hour', ['-0000000']]]) })
-      .chapters[0]).nodes.filter(node => node.type === 'page').length
+    const pagesWith = (declaration: string) =>
+      required(
+        importText(`${declaration}\n${line}`, { layout: monospaceLayout, locale: 'en', possibleValues: new Map([['hour', ['-0000000']]]) })
+          .chapters[0],
+      ).nodes.filter(node => node.type === 'page').length
     expect(pagesWith('[counter: Hour]')).toBe(1)
-    expect(required(importText(`[ask: Hour]\n${line}`, { layout: monospaceLayout, locale: 'en' }).chapters[0]).nodes.filter(node => node.type === 'page')).toHaveLength(2)
+    expect(
+      required(importText(`[ask: Hour]\n${line}`, { layout: monospaceLayout, locale: 'en' }).chapters[0]).nodes.filter(
+        node => node.type === 'page',
+      ),
+    ).toHaveLength(2)
   })
 
   it('make a game for Datajack 1.4, which an older one would show as written', () => {
@@ -70,10 +79,15 @@ describe('values in the text', () => {
   })
 
   it('are never cut in two by a page break', () => {
-    const imported = importText(['[counter: Hour count]', `${'word '.repeat(13)}{Hour count} and the rest of the line goes on and on.`].join('\n'), { layout: monospaceLayout, locale: 'en' })
+    const imported = importText(
+      ['[counter: Hour count]', `${'word '.repeat(13)}{Hour count} and the rest of the line goes on and on.`].join('\n'),
+      { layout: monospaceLayout, locale: 'en' },
+    )
     const pages = required(imported.chapters[0]).nodes.flatMap(node => node.type === 'page' ? [node.text] : [])
     expect(pages.length).toBeGreaterThan(1)
-    expect(pages.filter(text => text.includes('{Hour') || text.includes('count}'))).toEqual(pages.filter(text => text.includes('{Hour count}')))
+    expect(pages.filter(text => text.includes('{Hour') || text.includes('count}'))).toEqual(
+      pages.filter(text => text.includes('{Hour count}')),
+    )
   })
 
   it('cut pages for the widest value the text itself declares', () => {
@@ -93,7 +107,9 @@ describe('values in the text', () => {
 
   it('report a counter or a decision named as a name another chapter asks for', () => {
     const imported = importText(['[counter: Hero]', '[add: Hero]', 'Hi {Hero}.'].join('\n'), { layout: monospaceLayout, locale: 'en' })
-    expect(checkReferences(imported, { decisions: [], askedNames: ['Hero'] }).map(problem => `${String(problem.line)} ${problem.code}`)).toEqual(['1 nameIsAsked'])
+    expect(
+      checkReferences(imported, { decisions: [], askedNames: ['Hero'] }).map(problem => `${String(problem.line)} ${problem.code}`),
+    ).toEqual(['1 nameIsAsked'])
   })
 })
 

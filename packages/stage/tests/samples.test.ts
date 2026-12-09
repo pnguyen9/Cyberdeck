@@ -3,7 +3,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadSample, sampleScriptOf, sampleScriptPath } from '../src/app/samples'
 
 /** A page that does what a browser does with a script: runs it, or fails it, when it is inserted. */
-function fakePage(onInsert: (script: { src: string; onload: () => void; onerror: () => void }, callbacks: Record<string, (...given: string[]) => void>) => void) {
+function fakePage(
+  onInsert: (
+    script: { src: string; onload: () => void; onerror: () => void },
+    callbacks: Record<string, (...given: string[]) => void>,
+  ) => void,
+) {
   const callbacks: Record<string, (...given: string[]) => void> = {}
   const inserted: Array<{ src: string; removed: boolean }> = []
   const page = {

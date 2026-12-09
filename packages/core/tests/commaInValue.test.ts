@@ -15,7 +15,13 @@ describe('a comma in a decision value', () => {
     expect(required(imported.decisions[0]).values).toEqual(['The Lost Property Again', 'Auntie Ember', 'Sir Rattlebones the Undefeated'])
     expect(imported.problems).toEqual([
       { severity: 'warning', code: 'commaInValue', line: 1, subject: 'The Lost Property, Again', suggestion: 'The Lost Property Again' },
-      { severity: 'warning', code: 'commaInValue', line: 1, subject: 'Sir Rattlebones, the Undefeated', suggestion: 'Sir Rattlebones the Undefeated' },
+      {
+        severity: 'warning',
+        code: 'commaInValue',
+        line: 1,
+        subject: 'Sir Rattlebones, the Undefeated',
+        suggestion: 'Sir Rattlebones the Undefeated',
+      },
     ])
   })
 

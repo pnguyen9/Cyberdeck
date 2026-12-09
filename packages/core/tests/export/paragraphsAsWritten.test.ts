@@ -14,8 +14,13 @@ const WRITTEN = [
 function exported(paragraphsAsWritten: boolean): string[] {
   const imported = importText(WRITTEN.join('\n'), { layout: monospaceLayout, locale: 'en' })
   const stored = storeImport(imported, createProject({ name: 'Letter', locale: 'en' }), { fileName: null })
-  return exportText(stored.project, stored.chapters, { declareDecisions: false, ...(paragraphsAsWritten ? { paragraphsAsWrittenFor: monospaceLayout } : {}) })
-    .trim().split('\n').slice(1)
+  return exportText(stored.project, stored.chapters, {
+    declareDecisions: false,
+    ...(paragraphsAsWritten ? { paragraphsAsWrittenFor: monospaceLayout } : {}),
+  })
+    .trim()
+    .split('\n')
+    .slice(1)
 }
 
 describe('paragraphs as written', () => {
@@ -28,16 +33,30 @@ describe('paragraphs as written', () => {
   })
 
   it('never joins a paragraph to one whose first sentence the import would have cut there', () => {
-    const written = ['# Two paragraphs', 'Short line here.', 'Alpha beta gamma delta, epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau and more words here.']
+    const written = [
+      '# Two paragraphs',
+      'Short line here.',
+      'Alpha beta gamma delta, epsilon zeta eta theta iota kappa lambda mu nu xi omicron pi rho sigma tau and more words here.',
+    ]
     const imported = importText(written.join('\n'), { layout: monospaceLayout, locale: 'en' })
     const stored = storeImport(imported, createProject({ name: 'Two', locale: 'en' }), { fileName: null })
-    expect(exportText(stored.project, stored.chapters, { declareDecisions: false, paragraphsAsWrittenFor: monospaceLayout }).trim().split('\n').slice(1)).toEqual(written)
+    expect(
+      exportText(stored.project, stored.chapters, { declareDecisions: false, paragraphsAsWrittenFor: monospaceLayout })
+        .trim()
+        .split('\n')
+        .slice(1),
+    ).toEqual(written)
   })
 
   it('joins the pages of a language written without spaces without adding any', () => {
     const written = ['# 夜', '窓の外を見ると街はとても静かで誰もいなかった。それから雨が降り始めて、私たちは長い間黙って座っていた。遠くで犬が吠えた。']
     const imported = importText(written.join('\n'), { layout: monospaceLayout, locale: 'ja' })
     const stored = storeImport(imported, createProject({ name: '夜', locale: 'ja' }), { fileName: null })
-    expect(exportText(stored.project, stored.chapters, { declareDecisions: false, paragraphsAsWrittenFor: monospaceLayout }).trim().split('\n').slice(1)).toEqual(written)
+    expect(
+      exportText(stored.project, stored.chapters, { declareDecisions: false, paragraphsAsWrittenFor: monospaceLayout })
+        .trim()
+        .split('\n')
+        .slice(1),
+    ).toEqual(written)
   })
 })

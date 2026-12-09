@@ -40,7 +40,13 @@ const STORY = [
 ]
 
 /** Plays like Datajack does, recording progress at every stop, picking the options named in turn. */
-function play(story: PlayableStory, progress: ProgressData, optionTexts: string[], runtime = startedRuntime(story), arrivedBy: PendingOption | null = null): ProgressData {
+function play(
+  story: PlayableStory,
+  progress: ProgressData,
+  optionTexts: string[],
+  runtime = startedRuntime(story),
+  arrivedBy: PendingOption | null = null,
+): ProgressData {
   let pending = arrivedBy
   const remaining = [...optionTexts]
   for (;;) {
@@ -89,7 +95,20 @@ describe('progress', () => {
   })
 
   it('does not tell points apart by what the profile carries between playthroughs, and plays from them with what it holds now', () => {
-    const story = storyFromText(['[counter lasting: Money = 100]', 'At the table.', '[choice: Table]', '> Play = Play', '> Leave = Leave', '[if: Table is Play]', '[add: Money 50]', '[end]', '[if: Money >= 200]', '[ending: Rich]', '[end]', '[ending: Done]'])
+    const story = storyFromText([
+      '[counter lasting: Money = 100]',
+      'At the table.',
+      '[choice: Table]',
+      '> Play = Play',
+      '> Leave = Leave',
+      '[if: Table is Play]',
+      '[add: Money 50]',
+      '[end]',
+      '[if: Money >= 200]',
+      '[ending: Rich]',
+      '[end]',
+      '[ending: Done]',
+    ])
     const playThrough = (progress: ProgressData) => {
       const runtime = new StoryRuntime(story)
       runtime.useLasting(progress.lasting ?? { decisions: {}, counters: {} })
@@ -137,7 +156,9 @@ describe('progress', () => {
     }
     const walks = progress.points.filter(point => point.choiceId !== required(progress.points[0]).choiceId)
     expect(walks).toHaveLength(2)
-    expect(required(progress.points[0]).taken).toEqual(walks.map(walk => ({ optionId: required(required(progress.points[0]).taken[0]).optionId, next: { type: 'point', key: walk.key } })))
+    expect(required(progress.points[0]).taken).toEqual(
+      walks.map(walk => ({ optionId: required(required(progress.points[0]).taken[0]).optionId, next: { type: 'point', key: walk.key } })),
+    )
   })
 
   it('records the pages read once', () => {
@@ -184,7 +205,13 @@ describe('progress', () => {
     const point = required(reached.progress.points[0])
     const keyBefore = pointKeyOf(point.choiceId, point.save, decisionsTestedFrom(story, point.choiceId), { keepsUnset: true })
     expect(keyBefore).not.toBe(point.key)
-    const joined = recordChoiceReached({ ...reached.progress, points: [{ ...point, key: keyBefore }] }, story, runtime.exportState(), null, NOW)
+    const joined = recordChoiceReached(
+      { ...reached.progress, points: [{ ...point, key: keyBefore }] },
+      story,
+      runtime.exportState(),
+      null,
+      NOW,
+    )
     expect([joined.progress.points.length, joined.pointKey]).toEqual([1, keyBefore])
   })
 
@@ -203,17 +230,45 @@ describe('progress', () => {
 describe('the map', () => {
   it('searches for an ending only some values open, and draws its way', () => {
     // Three days, each raising one bond: only a player who chose Mika twice may see her ending.
-    const days = [1, 2, 3].flatMap(day => [`[choice: Day${String(day)}]`, '> Mika = Mika', '> Sota = Sota', '> Rest = Rest', `[if: Day${String(day)} is Mika]`, '[add: MikaBond 1]', `[else if: Day${String(day)} is Sota]`, '[add: SotaBond 1]', '[end]', `Day ${String(day)} ends.`])
-    const story = storyFromText(['[counter: MikaBond = 0]', '[counter: SotaBond = 0]', ...days, '[choice: Evening]', '> Find Mika = Mika [if: MikaBond >= 2]', '> Go home = Home', '[if: Evening is Mika]', '[ending: Fireworks]', '[end]', '[ending: Quiet]'])
+    const days = [1, 2, 3].flatMap(day => [
+      `[choice: Day${String(day)}]`,
+      '> Mika = Mika',
+      '> Sota = Sota',
+      '> Rest = Rest',
+      `[if: Day${String(day)} is Mika]`,
+      '[add: MikaBond 1]',
+      `[else if: Day${String(day)} is Sota]`,
+      '[add: SotaBond 1]',
+      '[end]',
+      `Day ${String(day)} ends.`,
+    ])
+    const story = storyFromText([
+      '[counter: MikaBond = 0]',
+      '[counter: SotaBond = 0]',
+      ...days,
+      '[choice: Evening]',
+      '> Find Mika = Mika [if: MikaBond >= 2]',
+      '> Go home = Home',
+      '[if: Evening is Mika]',
+      '[ending: Fireworks]',
+      '[end]',
+      '[ending: Quiet]',
+    ])
     const fireworks = required(required(story.chapters[0]).nodes.flatMap(function find(node): string[] {
-      return node.type === 'ending' && story.project.endings.find(ending => ending.id === node.endingId)?.name === 'Fireworks' ? [node.id] : node.type === 'condition' ? node.branches.flatMap(branch => branch.nodes.flatMap(find)) : []
+      return node.type === 'ending' && story.project.endings.find(ending => ending.id === node.endingId)?.name === 'Fireworks'
+        ? [node.id]
+        : node.type === 'condition'
+          ? node.branches.flatMap(branch => branch.nodes.flatMap(find))
+          : []
     })[0])
     const path = findGuidedPath(story, fireworks)
     expect(path).not.toBeNull()
     const { progress, isWhole } = exploreStory(story, () => 0)
     expect([progress.endingIds.length, isWhole]).toEqual([2, true])
     // The option only those values open is played from the map from a path where it is offered.
-    const evening = required(layOutProgressMap(progress, story).nodes.flatMap(node => node.type === 'point' && node.decisionName === 'Evening' ? [node] : [])[0])
+    const evening = required(
+      layOutProgressMap(progress, story).nodes.flatMap(node => node.type === 'point' && node.decisionName === 'Evening' ? [node] : [])[0],
+    )
     const mika = evening.options.find(option => option.text === 'Find Mika')
     const runtime = new StoryRuntime(story)
     runtime.restoreState(stateFromSave(story, mika?.offeredIn ?? evening.point.save))
@@ -223,7 +278,28 @@ describe('the map', () => {
 
   it('draws a choice a loop asks again as a point after the first, every line going forward', () => {
     // Two stops of an afternoon, each a place and, at the shop, a scene with its own choice.
-    const story = storyFromText(['[set: Slots = 0]', '[loop]', '[choice: Where]', '> The shop = Shop', '> The library = Library', '[if: Where is Shop]', '[play: Shop]', '[end]', '[add: Slots 1]', '[if: Slots >= 2]', '[break]', '[end]', '[end]', '[ending: Home]', '', '# Scene: Shop', '[choice: Dango]', '> Sweet = Sweet', '> Plain = Plain', 'Thanks!'])
+    const story = storyFromText([
+      '[set: Slots = 0]',
+      '[loop]',
+      '[choice: Where]',
+      '> The shop = Shop',
+      '> The library = Library',
+      '[if: Where is Shop]',
+      '[play: Shop]',
+      '[end]',
+      '[add: Slots 1]',
+      '[if: Slots >= 2]',
+      '[break]',
+      '[end]',
+      '[end]',
+      '[ending: Home]',
+      '',
+      '# Scene: Shop',
+      '[choice: Dango]',
+      '> Sweet = Sweet',
+      '> Plain = Plain',
+      'Thanks!',
+    ])
     const map = layOutProgressMap(exploreStory(story, () => 0).progress, story)
     const columnOf = new Map(map.nodes.map(node => [node.key, node.column]))
     const names = map.nodes.flatMap(node => node.type === 'point' ? [node.decisionName] : []).sort()
@@ -242,11 +318,29 @@ describe('the map', () => {
   })
 
   it('joins paths that reach a choice with different stages, and keeps points recorded with the stage', () => {
-    const lines = ['[choice: Way]', '> Park = Park', '> Street = Street', '[if: Way is Park]', '[bg: park]', '[enter: marie]', 'Trees.', '[else]', '[bg: street]', 'Cars.', '[end]', '[choice: Then]', '> Home = Home', 'Done.']
+    const lines = [
+      '[choice: Way]',
+      '> Park = Park',
+      '> Street = Street',
+      '[if: Way is Park]',
+      '[bg: park]',
+      '[enter: marie]',
+      'Trees.',
+      '[else]',
+      '[bg: street]',
+      'Cars.',
+      '[end]',
+      '[choice: Then]',
+      '> Home = Home',
+      'Done.',
+    ]
     const story = storyFromText(lines)
     let progress = play(story, emptyProgress(story), ['Park', 'Home'])
     progress = play(story, progress, ['Street', 'Home'])
-    expect(progress.points.map(point => point.choiceId === required(story.chapters[0]).nodes.at(-2)?.id ? 'Then' : 'Way')).toEqual(['Way', 'Then'])
+    expect(progress.points.map(point => point.choiceId === required(story.chapters[0]).nodes.at(-2)?.id ? 'Then' : 'Way')).toEqual([
+      'Way',
+      'Then',
+    ])
 
     // A point keyed the way it was before 3.2, the stage in its key: the same arrival joins it.
     const runtime = startedRuntime(story)
@@ -289,7 +383,13 @@ describe('the map', () => {
   })
 
   it('shows each option with the values its point held, as the choice did', () => {
-    const story = storyFromText(['[counter: Money = 1000.00]', '[choice: Bet]', '> Ten = Ten', '> Everything: {Money} dollars = All', 'Done.'])
+    const story = storyFromText([
+      '[counter: Money = 1000.00]',
+      '[choice: Bet]',
+      '> Ten = Ten',
+      '> Everything: {Money} dollars = All',
+      'Done.',
+    ])
     const progress = play(story, emptyProgress(story), ['Everything: 1,000.00 dollars'])
     const point = layOutProgressMap(progress, story).nodes.find(node => node.type === 'point')
     expect(point?.type === 'point' ? point.options.map(option => option.text) : null).toEqual(['Ten', 'Everything: 1,000.00 dollars'])
@@ -301,9 +401,12 @@ describe('the map', () => {
     progress = play(story, progress, ['Frown', 'Blue hat', 'Leave'])
     const map = layOutProgressMap(progress, story)
 
-    const shown = map.nodes.map(node => node.type === 'point'
-      ? `${node.decisionName} @${String(node.column)},${String(node.row)} [${node.options.map(option => `${option.text}${option.isTaken ? '' : '?'}`).join(', ')}]`
-      : `end ${node.endingName ?? '(plain)'} @${String(node.column)},${String(node.row)}`)
+    const shown = map.nodes.map(node => {
+      const place = `@${String(node.column)},${String(node.row)}`
+      if (node.type !== 'point') return `end ${node.endingName ?? '(plain)'} ${place}`
+      const options = node.options.map(option => `${option.text}${option.isTaken ? '' : '?'}`)
+      return `${node.decisionName} ${place} [${options.join(', ')}]`
+    })
     expect(shown).toEqual([
       'Mood @0,0 [Smile, Frown]',
       'Hat @1,0 [Red hat, Blue hat?]',
@@ -325,7 +428,19 @@ describe('progress brought from elsewhere', () => {
     const save = { saveFormat: 1 } as unknown as ProgressData['points'][number]['save']
     const own: ProgressData = {
       ...base,
-      points: [{ key: 'door', chapterId: 'c', choiceId: 'door', reachedAt: NOW, save, taken: [{ optionId: 'open', next: { type: 'end', endingId: 'out' } }, { optionId: 'knock', next: null }] }],
+      points: [
+        {
+          key: 'door',
+          chapterId: 'c',
+          choiceId: 'door',
+          reachedAt: NOW,
+          save,
+          taken: [
+            { optionId: 'open', next: { type: 'end', endingId: 'out' } },
+            { optionId: 'knock', next: null },
+          ],
+        },
+      ],
       endingIds: ['out'],
       readPageIds: ['p1'],
       lasting: { decisions: {}, counters: { Coins: 1 } },
@@ -333,7 +448,17 @@ describe('progress brought from elsewhere', () => {
     const brought: ProgressData = {
       ...base,
       points: [
-        { key: 'door', chapterId: 'c', choiceId: 'door', reachedAt: NOW, save, taken: [{ optionId: 'knock', next: { type: 'point', key: 'hall' } }, { optionId: 'open', next: null }] },
+        {
+          key: 'door',
+          chapterId: 'c',
+          choiceId: 'door',
+          reachedAt: NOW,
+          save,
+          taken: [
+            { optionId: 'knock', next: { type: 'point', key: 'hall' } },
+            { optionId: 'open', next: null },
+          ],
+        },
         { key: 'hall', chapterId: 'c', choiceId: 'hall', reachedAt: NOW, save, taken: [] },
       ],
       endingIds: ['in'],
@@ -342,17 +467,36 @@ describe('progress brought from elsewhere', () => {
     }
     const merged = mergeProgress(own, brought)
     expect(merged.points.map(point => point.key)).toEqual(['door', 'hall'])
-    expect(required(merged.points[0]).taken).toEqual([{ optionId: 'open', next: { type: 'end', endingId: 'out' } }, { optionId: 'knock', next: { type: 'point', key: 'hall' } }])
-    expect([merged.endingIds, merged.readPageIds, merged.lasting]).toEqual([['out', 'in'], ['p1', 'p2'], { decisions: {}, counters: { Coins: 7 } }])
+    expect(required(merged.points[0]).taken).toEqual([
+      { optionId: 'open', next: { type: 'end', endingId: 'out' } },
+      { optionId: 'knock', next: { type: 'point', key: 'hall' } },
+    ])
+    expect([merged.endingIds, merged.readPageIds, merged.lasting]).toEqual([
+      ['out', 'in'],
+      ['p1', 'p2'],
+      { decisions: {}, counters: { Coins: 7 } },
+    ])
   })
 })
 
 describe('points of the map', () => {
   it('lead to their next points in the order of their options, whatever order they were played in, so that lines do not cross', () => {
-    const story = storyFromText(['[choice: Door]', '> Open = Open', '> Leave = Leave', '[if: Door is Open]', 'In.', '[ending: Party]', '[end]', 'Out.', '[ending: Gone]'])
+    const story = storyFromText([
+      '[choice: Door]',
+      '> Open = Open',
+      '> Leave = Leave',
+      '[if: Door is Open]',
+      'In.',
+      '[ending: Party]',
+      '[end]',
+      'Out.',
+      '[ending: Gone]',
+    ])
     let progress = play(story, emptyProgress(story), ['Leave'])
     progress = play(story, progress, ['Open'])
-    const ends = layOutProgressMap(progress, story).nodes.flatMap(node => node.type === 'end' ? [`${String(node.endingName)} @${String(node.row)}`] : [])
+    const ends = layOutProgressMap(progress, story).nodes.flatMap(node =>
+      node.type === 'end' ? [`${String(node.endingName)} @${String(node.row)}`] : [],
+    )
     expect(ends.sort()).toEqual(['Gone @1', 'Party @0'])
   })
 
@@ -376,19 +520,40 @@ describe('points of the map', () => {
 })
 
 describe('lines of the map', () => {
-  const STOPS = ['[choice: Where]', '> The shop = Shop', '> Head straight home = Home', '[if: Where is Shop]', '[choice: Dango]', '> Sweet = Sweet', '> Plain = Plain', '[end]', '[choice: Night]', '> Sleep = Sleep', 'Done.']
+  const STOPS = [
+    '[choice: Where]',
+    '> The shop = Shop',
+    '> Head straight home = Home',
+    '[if: Where is Shop]',
+    '[choice: Dango]',
+    '> Sweet = Sweet',
+    '> Plain = Plain',
+    '[end]',
+    '[choice: Night]',
+    '> Sleep = Sleep',
+    'Done.',
+  ]
 
   it('say the option they follow where their point branches: its text, or its value when the text is long', () => {
     const story = storyFromText(STOPS)
     const map = layOutProgressMap(exploreStory(story, () => 0).progress, story)
     const names = new Map(map.nodes.map(node => [node.key, node.type === 'point' ? node.decisionName : 'end']))
     const lines = map.edges.map(edge => `${String(names.get(edge.from))} > ${String(names.get(edge.to))}: ${edge.label ?? '-'}`).sort()
-    expect(lines).toEqual(['Dango > Night: Plain', 'Dango > Night: Sweet', 'Night > end: -', 'Where > Dango: The shop', 'Where > Night: Home'])
+    expect(lines).toEqual([
+      'Dango > Night: Plain',
+      'Dango > Night: Sweet',
+      'Night > end: -',
+      'Where > Dango: The shop',
+      'Where > Night: Home',
+    ])
   })
 
   it('cut a value too long as well', () => {
-    expect([optionLabel('Decorations', 'Decor'), optionLabel('The cashier’s table', 'Cash'), optionLabel('Climb the library stairs', 'ClimbTheLibraryStairs')])
-      .toEqual(['Decorations', 'Cash', 'ClimbTheLibra…'])
+    expect([
+      optionLabel('Decorations', 'Decor'),
+      optionLabel('The cashier’s table', 'Cash'),
+      optionLabel('Climb the library stairs', 'ClimbTheLibraryStairs'),
+    ]).toEqual(['Decorations', 'Cash', 'ClimbTheLibra…'])
   })
 
   it('go under a point in their way, below its row, and straight on when none is', () => {

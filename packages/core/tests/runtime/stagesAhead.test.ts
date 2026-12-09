@@ -10,7 +10,8 @@ describe('stages ahead', () => {
       '[if: Way is Park]', '[bg: park]', 'Trees.', '[else]', '[bg: street]', 'Cars.', '[end]',
       '[bg: home]', 'Home.',
     ])
-    const backgroundName = (backgroundId: string | null) => story.project.backgrounds.find(background => background.id === backgroundId)?.name ?? null
+    const backgroundName = (backgroundId: string | null) =>
+      story.project.backgrounds.find(background => background.id === backgroundId)?.name ?? null
     const runtime = new StoryRuntime(story)
     runtime.start(0)
     const memory = { memoryIds: [], endingIds: [] }

@@ -28,7 +28,9 @@ function graphOf(text: string) {
 
 describe('the graph of the story', () => {
   it('forks a block into its branches side by side, and goes round it when it has no [else]', () => {
-    const graph = graphOf('# One\nA.\n[choice: Door]\n> Open\n> Leave\n[if: Door is A]\nInside.\n[ending: In]\n[else if: Door is B]\nOutside.\n[end]\nAfter.')
+    const graph = graphOf(
+      '# One\nA.\n[choice: Door]\n> Open\n> Leave\n[if: Door is A]\nInside.\n[ending: In]\n[else if: Door is B]\nOutside.\n[end]\nAfter.',
+    )
     expect(graph.boxes.map(box => `${box.kind} ${box.label}`)).toEqual([
       'chapter One',
       'pages 1 pages',

@@ -14,6 +14,10 @@ describe('how characters are drawn', () => {
     expect(() => checkProjectDocument(project, 'project')).not.toThrow()
     expect(playerFormatVersion(project, story.chapters)).toBe('3.2')
     const back = setFraming(setFraming(project, null, 'fullBody', 'now'), required(jules).id, null, 'now')
-    expect([back.characterFraming, required(back.characters[1]).framing, playerFormatVersion(back, story.chapters)]).toEqual([undefined, undefined, '1.1'])
+    expect([back.characterFraming, required(back.characters[1]).framing, playerFormatVersion(back, story.chapters)]).toEqual([
+      undefined,
+      undefined,
+      '1.1',
+    ])
   })
 })

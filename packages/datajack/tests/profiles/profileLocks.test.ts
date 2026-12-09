@@ -145,7 +145,12 @@ describe('pinMessages', () => {
     expect(pinMessages.fr.wait(pinMessages.fr.duration(1))).toBe('Trop d’essais incorrects\u00a0: réessayez dans 1\u00a0seconde.')
     expect(pinMessages.fr.wait(pinMessages.fr.duration(30))).toBe('Trop d’essais incorrects\u00a0: réessayez dans 30\u00a0secondes.')
     // From a minute, in minutes, rounded up.
-    expect([60, 300, 900, 250].map(pinMessages.en.duration)).toEqual(['1\u00a0minute', '5\u00a0minutes', '15\u00a0minutes', '5\u00a0minutes'])
+    expect([60, 300, 900, 250].map(pinMessages.en.duration)).toEqual([
+      '1\u00a0minute',
+      '5\u00a0minutes',
+      '15\u00a0minutes',
+      '5\u00a0minutes',
+    ])
     expect([60, 300].map(pinMessages.fr.duration)).toEqual(['1\u00a0minute', '5\u00a0minutes'])
   })
 })

@@ -31,15 +31,21 @@ function chapterOf(lines: string[]) {
 
 /** Elements as one compact string each, blocks with what their frame shows. */
 function shown(elements: readonly LevelElement[]): string[] {
-  return elements.map(element => element.kind === 'entry'
-    ? element.entry.type === 'card'
-      ? `${element.entry.number} ${element.entry.node.type === 'page' ? element.entry.node.text : 'choice'}`
-      : `[${element.entry.node.type}: ${element.entry.text}]`
-    : `block ${element.numbers} (${String(element.pageCount)} pages${element.isCollapsed ? ', one card' : ''}): ${element.branches.map(lane => `${String(lane.text)} → ${shown(lane.elements).join(' ') || '—'}`).join(' | ')}`)
+  return elements.map(element => {
+    if (element.kind === 'entry') {
+      return element.entry.type === 'card'
+        ? `${element.entry.number} ${element.entry.node.type === 'page' ? element.entry.node.text : 'choice'}`
+        : `[${element.entry.node.type}: ${element.entry.text}]`
+    }
+    const frame = `${String(element.pageCount)} pages${element.isCollapsed ? ', one card' : ''}`
+    const lanes = element.branches.map(lane => `${String(lane.text)} → ${shown(lane.elements).join(' ') || '—'}`)
+    return `block ${element.numbers} (${frame}): ${lanes.join(' | ')}`
+  })
 }
 const lanesShown = (lanes: readonly LevelLane[]) => lanes.map(lane => `${lane.text ?? 'chapter'}: ${shown(lane.elements).join(' / ')}`)
 const pageTexts = (chapter: ChapterDocument) => flattenStoredNodes(chapter.nodes).flatMap(node => node.type === 'page' ? [node.text] : [])
-const idOf = (chapter: ChapterDocument, text: string) => required(flattenStoredNodes(chapter.nodes).find(node => node.type === 'page' && node.text === text)).id
+const idOf = (chapter: ChapterDocument, text: string) =>
+  required(flattenStoredNodes(chapter.nodes).find(node => node.type === 'page' && node.text === text)).id
 
 const STORY = [
   'One.',
@@ -144,8 +150,15 @@ describe('endings in the storyboard', () => {
   })
 
   it('lets a block without else be passed by', () => {
-    const { project, chapter } = chapterOf(lines.filter(line => line !== '[else]' && line !== 'You went home.' && line !== '[ending: Home]'))
-    const level = required(storyboardLevel(chapter, project, null, { blockPageLimit: 5, unreachableIds: new Set([...unreachableNodes([chapter.nodes])].map(node => node.id)) }))
+    const { project, chapter } = chapterOf(
+      lines.filter(line => line !== '[else]' && line !== 'You went home.' && line !== '[ending: Home]'),
+    )
+    const level = required(
+      storyboardLevel(chapter, project, null, {
+        blockPageLimit: 5,
+        unreachableIds: new Set([...unreachableNodes([chapter.nodes])].map(node => node.id)),
+      }),
+    )
     const [, block, after] = required(level.lanes[0]).elements
     expect(block?.kind === 'block' && [block.endingRouteCount, block.allRoutesEnd]).toEqual([1, false])
     expect(after?.isUnreachable).toBe(false)
@@ -153,12 +166,31 @@ describe('endings in the storyboard', () => {
 })
 
 describe('loops in the storyboard', () => {
-  const lines = ['One.', '[loop]', 'Again.', '[if: Answer is A]', '[break]', '[end]', '[choice: Answer]', '> Yes', '> No', '[end]', 'After.', '[loop]', 'For ever.', '[end]']
+  const lines = [
+    'One.',
+    '[loop]',
+    'Again.',
+    '[if: Answer is A]',
+    '[break]',
+    '[end]',
+    '[choice: Answer]',
+    '> Yes',
+    '> No',
+    '[end]',
+    'After.',
+    '[loop]',
+    'For ever.',
+    '[end]',
+  ]
 
   it('show as blocks, entered as one lane, which the keyboard leaves at its ends', () => {
     const { project, chapter } = chapterOf(lines)
     const { unreachable, endlessLoops } = readingFlow([chapter.nodes])
-    const options = { blockPageLimit: 5, unreachableIds: new Set([...unreachable].map(node => node.id)), endlessLoopIds: new Set([...endlessLoops].map(node => node.id)) }
+    const options = {
+      blockPageLimit: 5,
+      unreachableIds: new Set([...unreachable].map(node => node.id)),
+      endlessLoopIds: new Set([...endlessLoops].map(node => node.id)),
+    }
     const level = required(storyboardLevel(chapter, project, null, options))
     const [, loop, , endless] = required(level.lanes[0]).elements
     expect(loop?.kind === 'block' && [loop.node.type, loop.pageCount, loop.isEndless, loop.numbers]).toEqual(['loop', 2, false, '2–3'])
@@ -166,7 +198,9 @@ describe('loops in the storyboard', () => {
 
     const inside = required(storyboardLevel(chapter, project, required(loop).id, options))
     expect(inside.path).toEqual([{ id: required(loop).id, kind: 'loop', text: 'loop' }])
-    expect(lanesShown(inside.lanes)).toEqual(['repeats until a break: 2 Again. / block  (0 pages): if Answer is A → [break: out of the loop] / 3 choice'])
+    expect(lanesShown(inside.lanes)).toEqual([
+      'repeats until a break: 2 Again. / block  (0 pages): if Answer is A → [break: out of the loop] / 3 choice',
+    ])
 
     const again = idOf(chapter, 'Again.')
     expect(blockOfContainer(chapter, required(locateNode(chapter, again)).containerId)).toBe(required(loop).id)

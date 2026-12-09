@@ -82,7 +82,8 @@ describe('paginate', () => {
   })
 
   it('returns ranges that cover the whole text without gaps', () => {
-    const text = 'The rain had not stopped for three days. Every street in the district was flooded. Nobody remembered when the sun had last shown itself.'
+    const text =
+      'The rain had not stopped for three days. Every street in the district was flooded. Nobody remembered when the sun had last shown itself.'
     const ranges = paginate(text, monospaceLayout, 'en')
 
     expect(ranges[0]?.start).toBe(0)

@@ -10,12 +10,29 @@ describe('player settings', () => {
   afterEach(() => setKeyboardLayout(null))
 
   it('keeps what was chosen', () => {
-    const chosen = { ...defaults, textSpeed: 0, musicVolume: 0.2, voiceVolume: 0.5, interfaceScale: 1.5 as const, textScale: 1.5 as const, readableFont: true, strongContrast: true, readAloud: true, untimedChoices: true, showKeys: true, bindings: { ...DEFAULT_BINDINGS, skip: [{ type: 'key', code: 'Tab' }] } }
+    const chosen = {
+      ...defaults,
+      textSpeed: 0,
+      musicVolume: 0.2,
+      voiceVolume: 0.5,
+      interfaceScale: 1.5 as const,
+      textScale: 1.5 as const,
+      readableFont: true,
+      strongContrast: true,
+      readAloud: true,
+      untimedChoices: true,
+      showKeys: true,
+      bindings: { ...DEFAULT_BINDINGS, skip: [{ type: 'key', code: 'Tab' }] },
+    }
     expect(parsePlayerSettings(JSON.parse(JSON.stringify(chosen)))).toEqual(chosen)
   })
 
   it('takes the default for what is missing or damaged, and for actions newer than the settings', () => {
-    const settings = parsePlayerSettings({ textSpeed: 9999, soundVolume: 'loud', bindings: { advance: [{ type: 'key', code: 'KeyX' }, { type: 'mouseButton', button: 42 }, 'Space'] } })
+    const settings = parsePlayerSettings({
+      textSpeed: 9999,
+      soundVolume: 'loud',
+      bindings: { advance: [{ type: 'key', code: 'KeyX' }, { type: 'mouseButton', button: 42 }, 'Space'] },
+    })
     expect(settings.textSpeed).toBe(defaults.textSpeed)
     expect(settings.soundVolume).toBe(defaults.soundVolume)
     // Settings kept before voices and accessibility existed.
@@ -84,7 +101,9 @@ describe('player settings', () => {
 
   it('moves US defaults once: keys the player put back at their US places stay there', () => {
     setKeyboardLayout(new Map([['KeyQ', 'a'], ['KeyA', 'q']]))
-    expect(parsePlayerSettings({ keysOnLayout: true, bindings: { auto: [{ type: 'key', code: 'KeyA' }] } }).bindings.auto).toEqual([{ type: 'key', code: 'KeyA' }])
+    expect(parsePlayerSettings({ keysOnLayout: true, bindings: { auto: [{ type: 'key', code: 'KeyA' }] } }).bindings.auto).toEqual([
+      { type: 'key', code: 'KeyA' },
+    ])
   })
 
   it('gives no default input that another action of the player holds', () => {
@@ -97,6 +116,8 @@ describe('player settings', () => {
     const fromUsKeys = parsePlayerSettings({ bindings: { skip: [{ type: 'key', code: 'KeyQ' }], auto: [{ type: 'key', code: 'KeyA' }] } })
     expect([fromUsKeys.bindings.skip, fromUsKeys.bindings.auto]).toEqual([[{ type: 'key', code: 'KeyQ' }], []])
     // A grid's input is no everyday action's.
-    expect(parsePlayerSettings({ keysOnLayout: true, bindings: { fullscreen: [{ type: 'key', code: 'KeyG' }] } }).bindings.markTile).toEqual(DEFAULT_BINDINGS.markTile)
+    expect(
+      parsePlayerSettings({ keysOnLayout: true, bindings: { fullscreen: [{ type: 'key', code: 'KeyG' }] } }).bindings.markTile,
+    ).toEqual(DEFAULT_BINDINGS.markTile)
   })
 })

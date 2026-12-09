@@ -27,13 +27,21 @@ function projectFrom(lines: string[]) {
   return { project: applied.project, chapters: applied.chapters, environment }
 }
 
-function edit(state: { project: ProjectDocument; chapters: ChapterDocument[]; environment: { createId: () => string; now: () => string } }, target: NodeEditTarget, text: string) {
+function edit(
+  state: { project: ProjectDocument; chapters: ChapterDocument[]; environment: { createId: () => string; now: () => string } },
+  target: NodeEditTarget,
+  text: string,
+) {
   const chapter = required(state.chapters[0])
   const preview = previewNodeEdit(text, state.project, state.chapters, chapter.id, target, monospaceLayout)
-  return { preview, applied: preview.hasErrors ? null : applyNodeEdit(preview, state.project, state.chapters, chapter.id, target, state.environment) }
+  return {
+    preview,
+    applied: preview.hasErrors ? null : applyNodeEdit(preview, state.project, state.chapters, chapter.id, target, state.environment),
+  }
 }
 
-const pageOf = (chapter: ChapterDocument, text: string) => required(flattenStoredNodes(chapter.nodes).find((node): node is StoredPage => node.type === 'page' && node.text === text))
+const pageOf = (chapter: ChapterDocument, text: string) =>
+  required(flattenStoredNodes(chapter.nodes).find((node): node is StoredPage => node.type === 'page' && node.text === text))
 const pageTexts = (chapter: ChapterDocument) => flattenStoredNodes(chapter.nodes).flatMap(node => node.type === 'page' ? [node.text] : [])
 
 describe('editing a page as text', () => {
@@ -53,13 +61,18 @@ describe('editing a page as text', () => {
     const edited = pageOf(chapter, 'Hello again.')
     expect(edited.id).toBe(page.id)
     expect(edited.inlineCommands).toHaveLength(1)
-    expect(required(applied).project.characters.find(character => character.name === 'Marie')?.expressions.map(expression => expression.name)).toEqual(['smile'])
+    const marie = required(applied).project.characters.find(character => character.name === 'Marie')
+    expect(marie?.expressions.map(expression => expression.name)).toEqual(['smile'])
   })
 
   it('cuts a page grown too long, as an import does', () => {
     const state = projectFrom(['Short.'])
     const page = pageOf(required(state.chapters[0]), 'Short.')
-    const { applied } = edit(state, { type: 'replace', nodeId: page.id }, 'The wind did not stop. It never stops up here, and nobody ever came to see why that might be.')
+    const { applied } = edit(
+      state,
+      { type: 'replace', nodeId: page.id },
+      'The wind did not stop. It never stops up here, and nobody ever came to see why that might be.',
+    )
     expect(pageTexts(required(applied).chapter).length).toBeGreaterThan(1)
     expect(required(applied).nodeIds).toHaveLength(pageTexts(required(applied).chapter).length)
   })
@@ -76,20 +89,36 @@ describe('editing a page as text', () => {
     const again = pageOf(required(state.chapters[0]), 'Again.')
     expect(edit(state, { type: 'replace', nodeId: again.id }, 'Again.\n[break]').preview.problems).toEqual([])
     const after = pageOf(required(state.chapters[0]), 'After.')
-    expect(edit(state, { type: 'replace', nodeId: after.id }, 'After.\n[break]').preview.problems.map(problem => problem.code)).toEqual(['breakOutsideLoop'])
+    expect(edit(state, { type: 'replace', nodeId: after.id }, 'After.\n[break]').preview.problems.map(problem => problem.code)).toEqual([
+      'breakOutsideLoop',
+    ])
   })
 
   it('refuses unknown names and chapter headings', () => {
     const state = projectFrom(['Hello.'])
     const page = pageOf(required(state.chapters[0]), 'Hello.')
-    expect(edit(state, { type: 'replace', nodeId: page.id }, '[if: Mood is Sad]\nHm.\n[end]').preview.problems.map(problem => problem.code)).toEqual(['unknownDecision'])
-    expect(edit(state, { type: 'replace', nodeId: page.id }, '# Another chapter\nHm.').preview.problems.map(problem => problem.code)).toEqual(['chapterHeadingInEdit'])
+    expect(
+      edit(state, { type: 'replace', nodeId: page.id }, '[if: Mood is Sad]\nHm.\n[end]').preview.problems.map(problem => problem.code),
+    ).toEqual(['unknownDecision'])
+    expect(
+      edit(state, { type: 'replace', nodeId: page.id }, '# Another chapter\nHm.').preview.problems.map(problem => problem.code),
+    ).toEqual(['chapterHeadingInEdit'])
   })
 })
 
 describe('editing a whole chapter as text', () => {
   it('writes the chapter anew from its text, keeping the identifiers of what stayed as it was', () => {
-    const state = projectFrom(['[decision: Way = Left | Right]', 'Morning.', '[choice: Way]', '> Go left = Left', '> Go right = Right', '[if: Way is Left]', 'Left.', '[end]', 'Evening.'])
+    const state = projectFrom([
+      '[decision: Way = Left | Right]',
+      'Morning.',
+      '[choice: Way]',
+      '> Go left = Left',
+      '> Go right = Right',
+      '[if: Way is Left]',
+      'Left.',
+      '[end]',
+      'Evening.',
+    ])
     const chapter = required(state.chapters[0])
     const text = nodesText(state.project, chapter.nodes, [], 'en')
     const { preview, applied } = edit(state, { type: 'whole' }, text.replace('Evening.', 'Night.').replace('Left.', 'Left, then home.'))

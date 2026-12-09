@@ -79,13 +79,30 @@ describe('a counter with decimals', () => {
 describe('a number typed by the player', () => {
   const hundredths = { decimals: 2 }
   it('takes a comma or a point as the decimal sign whatever the language, spaces ignored', () => {
-    expect(['13,37', '13.37', '1 000 000,05', ' 1000000.05 ', '-0,5', '7', ',5', '5,'].map(typed => readTypedNumber(typed, hundredths, null, null)))
-      .toEqual([{ units: 1337 }, { units: 1337 }, { units: 100000005 }, { units: 100000005 }, { units: -50 }, { units: 700 }, { units: 50 }, { units: 500 }])
+    expect(
+      ['13,37', '13.37', '1 000 000,05', ' 1000000.05 ', '-0,5', '7', ',5', '5,'].map(typed =>
+        readTypedNumber(typed, hundredths, null, null),
+      ),
+    ).toEqual([
+      { units: 1337 },
+      { units: 1337 },
+      { units: 100000005 },
+      { units: 100000005 },
+      { units: -50 },
+      { units: 700 },
+      { units: 50 },
+      { units: 500 },
+    ])
   })
 
   it('refuses what is no number, has more decimals than kept, or lies out of bounds', () => {
-    expect(['', '1,000.50', '1.2.3', 'ten', '0.505'].map(typed => readTypedNumber(typed, hundredths, null, null)))
-      .toEqual([{ problem: 'empty' }, { problem: 'notANumber' }, { problem: 'notANumber' }, { problem: 'notANumber' }, { problem: 'tooPrecise' }])
+    expect(['', '1,000.50', '1.2.3', 'ten', '0.505'].map(typed => readTypedNumber(typed, hundredths, null, null))).toEqual([
+      { problem: 'empty' },
+      { problem: 'notANumber' },
+      { problem: 'notANumber' },
+      { problem: 'notANumber' },
+      { problem: 'tooPrecise' },
+    ])
     expect(readTypedNumber('1,000', {}, null, null)).toEqual({ problem: 'tooPrecise' })
     expect(['-5', '0', '1', '250', '251'].map(typed => readTypedNumber(typed, {}, 1, 250)))
       .toEqual([{ problem: 'belowMinimum' }, { problem: 'belowMinimum' }, { units: 1 }, { units: 250 }, { problem: 'aboveMaximum' }])
@@ -112,7 +129,9 @@ describe('a number asked for', () => {
     proposed.start()
     proposed.answerNumber(null)
     expect(shownText(proposed)).toBe('You bet 10.00.')
-    expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain('[ask number: Bet = 10.00, from 0.50 to {Money}]')
+    expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain(
+      '[ask number: Bet = 10.00, from 0.50 to {Money}]',
+    )
     expect(playerFormatVersion(story.project, story.chapters)).toBe('2.1')
   })
 
@@ -151,9 +170,19 @@ describe('a counter counting with another', () => {
   it('writes back as written, reports a value naming no counter, and needs Datajack 2.1', () => {
     const story = storyFromText(BET)
     const written = exportText(story.project, story.chapters, { declareDecisions: true })
-    expect(['[add: Money -{Bet}]', '[if: Money >= {Bet}]', '[add: Money {Bet} * 2.5]', '[set: Hand = {Bet}]'].map(line => written.includes(line))).toEqual([true, true, true, true])
+    expect(
+      ['[add: Money -{Bet}]', '[if: Money >= {Bet}]', '[add: Money {Bet} * 2.5]', '[set: Hand = {Bet}]'].map(line =>
+        written.includes(line),
+      ),
+    ).toEqual([true, true, true, true])
     expect(playerFormatVersion(story.project, story.chapters)).toBe('2.1')
-    const imported = importText(['[counter: Money = 0]', '[add: Money {Bt}]', '[if: Money > {Bt}]', 'Hi.', '[end]'].join('\n'), { layout: monospaceLayout, locale: 'en' })
-    expect(checkReferences(imported).map(problem => `${problem.code} ${String(problem.subject)}`)).toEqual(['unknownCounter Bt', 'unknownCounter Bt'])
+    const imported = importText(['[counter: Money = 0]', '[add: Money {Bt}]', '[if: Money > {Bt}]', 'Hi.', '[end]'].join('\n'), {
+      layout: monospaceLayout,
+      locale: 'en',
+    })
+    expect(checkReferences(imported).map(problem => `${problem.code} ${String(problem.subject)}`)).toEqual([
+      'unknownCounter Bt',
+      'unknownCounter Bt',
+    ])
   })
 })

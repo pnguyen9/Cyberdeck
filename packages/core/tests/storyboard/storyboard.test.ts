@@ -116,7 +116,14 @@ describe('storyboardEntries', () => {
 
   it('numbers the pages of a loop on the main line, between its opening and its end', () => {
     const { project, chapter } = chapterOf(['One.', '[loop]', 'Again.', '[break]', '[end]', 'After.'])
-    expect(shown(storyboardEntries(chapter, project))).toEqual(['1 One.', 'loop', '2 Again.', '[break: out of the loop]', 'end loop', '3 After.'])
+    expect(shown(storyboardEntries(chapter, project))).toEqual([
+      '1 One.',
+      'loop',
+      '2 Again.',
+      '[break: out of the loop]',
+      'end loop',
+      '3 After.',
+    ])
   })
 
 })
@@ -174,7 +181,9 @@ describe('moveNodes', () => {
 
   it('removes nodes, wherever they are', () => {
     const { chapter } = chapterOf(BRANCHING)
-    const ids = flattenStoredNodes(chapter.nodes).filter(node => node.type === 'page' && ['One.', 'No one.'].includes(node.text)).map(node => node.id)
+    const ids = flattenStoredNodes(chapter.nodes)
+      .filter(node => node.type === 'page' && ['One.', 'No one.'].includes(node.text))
+      .map(node => node.id)
     expect(pageTexts(removeNodes(chapter, ids, NOW))).toEqual(['Yes one.', 'Yes two.', 'After.'])
   })
 })
@@ -198,13 +207,28 @@ describe('moveBranch', () => {
   it('moves a branch among those with a condition, never past the [else]', async () => {
     const { storyFromText } = await import('../runtime/storyFromText')
     const { moveBranch } = await import('../../src/index')
-    const story = storyFromText(['[choice: Mood]', '> Calm', '> Angry', '[if: Mood is A]', 'Calm.', '[else if: Mood is B]', 'Angry.', '[else]', 'Neither.', '[end]'])
+    const story = storyFromText([
+      '[choice: Mood]',
+      '> Calm',
+      '> Angry',
+      '[if: Mood is A]',
+      'Calm.',
+      '[else if: Mood is B]',
+      'Angry.',
+      '[else]',
+      'Neither.',
+      '[end]',
+    ])
     const chapter = required(story.chapters[0])
     const block = required(chapter.nodes.find(node => node.type === 'condition'))
     const [first, second, otherwise] = block.branches
     const moved = moveBranch(chapter, block.id, required(second).id, -1, 'now')
     const movedBlock = moved.nodes.find(node => node.type === 'condition')
-    expect(movedBlock?.type === 'condition' && movedBlock.branches.map(branch => branch.id)).toEqual([required(second).id, required(first).id, required(otherwise).id])
+    expect(movedBlock?.type === 'condition' && movedBlock.branches.map(branch => branch.id)).toEqual([
+      required(second).id,
+      required(first).id,
+      required(otherwise).id,
+    ])
     expect(moveBranch(chapter, block.id, required(second).id, 1, 'now')).toBe(chapter)
     expect(moveBranch(chapter, block.id, required(otherwise).id, -1, 'now')).toBe(chapter)
   })

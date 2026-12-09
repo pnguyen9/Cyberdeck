@@ -21,7 +21,12 @@ function buildProject() {
   const empty = createProject({ name: 'The Letter', locale: 'en' }, environment)
   const preview = previewImport('# One\n[bg: street]\nHello.\n# Two\nGoodbye.', empty, monospaceLayout)
   const applied = applyImport(preview, empty, [], { type: 'newChapters' }, { fileName: 'letter.docx' }, environment)
-  const project = assignAsset(applied.project, required(matchAssetFile('street.png', 'image/png', applied.project)), { id: 'asset-street', fileName: 'street.png', mediaType: 'image/png', byteSize: 3 })
+  const project = assignAsset(applied.project, required(matchAssetFile('street.png', 'image/png', applied.project)), {
+    id: 'asset-street',
+    fileName: 'street.png',
+    mediaType: 'image/png',
+    byteSize: 3,
+  })
   return { project, chapters: applied.chapters }
 }
 

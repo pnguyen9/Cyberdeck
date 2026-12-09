@@ -59,7 +59,11 @@ describe('saves of screen effects and scenes', () => {
     expect(parseSave(save)).not.toBeNull()
     const restored = new StoryRuntime(story)
     restored.restoreState(stateFromSave(story, save))
-    expect([restored.snapshot.stage.cover, restored.snapshot.stage.tint, restored.snapshot.stage.illustrationId]).toEqual(['white', 'night', required(story.project.illustrations[0]).id])
+    expect([restored.snapshot.stage.cover, restored.snapshot.stage.tint, restored.snapshot.stage.illustrationId]).toEqual([
+      'white',
+      'night',
+      required(story.project.illustrations[0]).id,
+    ])
     expect(parseSave({ ...save, stage: { ...save.stage, tint: 'purple' } })).toBeNull()
   })
 
@@ -140,8 +144,12 @@ describe('parseSave', () => {
     expect(parseSave({ ...save, saveFormat: 2 })).toBeNull()
     expect(parseSave({ ...save, decisions: { Clues: 'Letter' } })).toBeNull()
     expect(parseSave({ ...save, page: { chapterId: 1 } })).toBeNull()
-    expect(parseSave({ ...save, stage: { ...save.stage, characters: [{ name: 'Marie', expression: 'smile', x: 'upstairs', facing: null }] } })).toBeNull()
-    expect(parseSave({ ...save, stage: { ...save.stage, characters: [{ name: 'Marie', expression: 'smile', x: 250, facing: null }] } })).toBeNull()
+    expect(
+      parseSave({ ...save, stage: { ...save.stage, characters: [{ name: 'Marie', expression: 'smile', x: 'upstairs', facing: null }] } }),
+    ).toBeNull()
+    expect(
+      parseSave({ ...save, stage: { ...save.stage, characters: [{ name: 'Marie', expression: 'smile', x: 250, facing: null }] } }),
+    ).toBeNull()
     expect(parseSave({ ...save, excerpt: '<img src=x onerror=alert(1)>' })).not.toBeNull()
   })
 })

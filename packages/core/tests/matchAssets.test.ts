@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
-import { addFontFile, assignAsset, DEFAULT_POSITION_PRESETS, DEFAULT_STAGE_DEFAULTS, fontMediaTypeOf, matchAssetFile, type ProjectDocument } from '../src/index'
+import {
+  addFontFile,
+  assignAsset,
+  DEFAULT_POSITION_PRESETS,
+  DEFAULT_STAGE_DEFAULTS,
+  fontMediaTypeOf,
+  matchAssetFile,
+  type ProjectDocument,
+} from '../src/index'
 import { required } from '../src/required'
 
 const project: ProjectDocument = {
@@ -16,7 +24,15 @@ const project: ProjectDocument = {
   askedNames: [],
   videos: [],
   characters: [
-    { id: 'marie', name: 'Marie', drawnFacing: null, expressions: [{ id: 'marie-normal', name: 'normal', assetId: null }, { id: 'marie-smile', name: 'smile', assetId: null }] },
+    {
+      id: 'marie',
+      name: 'Marie',
+      drawnFacing: null,
+      expressions: [
+        { id: 'marie-normal', name: 'normal', assetId: null },
+        { id: 'marie-smile', name: 'smile', assetId: null },
+      ],
+    },
     { id: 'old-marie', name: 'Old Marie', drawnFacing: null, expressions: [{ id: 'old-marie-sad', name: 'sad', assetId: null }] },
   ],
   backgrounds: [
@@ -55,16 +71,32 @@ describe('matchAssetFile', () => {
   })
 
   it('matches an image named after a character and an expression', () => {
-    expect(matchAssetFile('marie-smile.png', 'image/png', project)).toEqual({ type: 'expression', characterId: 'marie', expressionId: 'marie-smile' })
-    expect(matchAssetFile('Marie_Smile.webp', 'image/webp', project)).toEqual({ type: 'expression', characterId: 'marie', expressionId: 'marie-smile' })
+    expect(matchAssetFile('marie-smile.png', 'image/png', project)).toEqual({
+      type: 'expression',
+      characterId: 'marie',
+      expressionId: 'marie-smile',
+    })
+    expect(matchAssetFile('Marie_Smile.webp', 'image/webp', project)).toEqual({
+      type: 'expression',
+      characterId: 'marie',
+      expressionId: 'marie-smile',
+    })
   })
 
   it('matches an image named after a character alone to its normal expression', () => {
-    expect(matchAssetFile('marie.png', 'image/png', project)).toEqual({ type: 'expression', characterId: 'marie', expressionId: 'marie-normal' })
+    expect(matchAssetFile('marie.png', 'image/png', project)).toEqual({
+      type: 'expression',
+      characterId: 'marie',
+      expressionId: 'marie-normal',
+    })
   })
 
   it('prefers the character with the longest matching name', () => {
-    expect(matchAssetFile('old-marie-sad.png', 'image/png', project)).toEqual({ type: 'expression', characterId: 'old-marie', expressionId: 'old-marie-sad' })
+    expect(matchAssetFile('old-marie-sad.png', 'image/png', project)).toEqual({
+      type: 'expression',
+      characterId: 'old-marie',
+      expressionId: 'old-marie-sad',
+    })
   })
 
   it('matches audio to music and sounds only, and images never to them', () => {
@@ -97,7 +129,12 @@ describe('assignAsset', () => {
 describe('fonts', () => {
   it('makes a font of each font file, named after it, and gives a file named like a font to it', () => {
     let nextId = 1
-    const asset = (fileName: string) => ({ id: `asset-${String(nextId)}`, fileName, mediaType: required(fontMediaTypeOf(fileName)), byteSize: 1 })
+    const asset = (fileName: string) => ({
+      id: `asset-${String(nextId)}`,
+      fileName,
+      mediaType: required(fontMediaTypeOf(fileName)),
+      byteSize: 1,
+    })
     const first = addFontFile(project, 'Cinzel-Regular.woff2', asset('Cinzel-Regular.woff2'), 1.2, () => `font-${String(nextId++)}`)
     expect(first.project.fonts).toEqual([{ id: 'font-1', name: 'Cinzel-Regular', assetId: 'asset-1', widthScale: 1.2 }])
     const again = addFontFile(first.project, 'cinzel_regular.TTF', asset('cinzel_regular.TTF'), 1.25, () => `font-${String(nextId++)}`)

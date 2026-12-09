@@ -37,8 +37,17 @@ const pageTexts = (chapter: ChapterDocument) => flattenStoredNodes(chapter.nodes
 describe('importing into a project', () => {
   it('adds chapters, knowing the characters and decisions already there', () => {
     const environment = testEnvironment()
-    const first = importInto(['# One', '[enter: marie]', '— Marie: Hello.', '[choice: Answer]', '> Yes', '> No'].join('\n'), createProject({ name: 'Game', locale: 'en' }, environment), [], environment)
-    const preview = previewImport(['# Two', '[marie: smile]', '[if: Answer is A]', '— Marie: Yes!', '[end]'].join('\n'), first.project, monospaceLayout)
+    const first = importInto(
+      ['# One', '[enter: marie]', '— Marie: Hello.', '[choice: Answer]', '> Yes', '> No'].join('\n'),
+      createProject({ name: 'Game', locale: 'en' }, environment),
+      [],
+      environment,
+    )
+    const preview = previewImport(
+      ['# Two', '[marie: smile]', '[if: Answer is A]', '— Marie: Yes!', '[end]'].join('\n'),
+      first.project,
+      monospaceLayout,
+    )
 
     expect(preview.problems).toEqual([])
     const applied = applyImport(preview, first.project, first.chapters, { type: 'newChapters' }, { fileName: 'two.txt' }, environment)
@@ -51,7 +60,9 @@ describe('importing into a project', () => {
   it('reports references to decisions the project does not have', () => {
     const preview = previewImport('[if: Mood is Happy]\nHello.\n[end]', createProject({ name: 'Game', locale: 'en' }), monospaceLayout)
     expect(preview.hasErrors).toBe(true)
-    expect(() => applyImport(preview, createProject({ name: 'Game', locale: 'en' }), [], { type: 'newChapters' }, { fileName: null })).toThrow('errors')
+    expect(() =>
+      applyImport(preview, createProject({ name: 'Game', locale: 'en' }), [], { type: 'newChapters' }, { fileName: null }),
+    ).toThrow('errors')
   })
 
   it('appends pages to the end of a chapter, without creating one', () => {
@@ -60,7 +71,14 @@ describe('importing into a project', () => {
     const chapter = required(first.chapters[0])
     const preview = previewImport('[import: pages]\nGoodbye.', first.project, monospaceLayout)
 
-    const applied = applyImport(preview, first.project, first.chapters, { type: 'endOfChapter', chapterId: chapter.id }, { fileName: null }, environment)
+    const applied = applyImport(
+      preview,
+      first.project,
+      first.chapters,
+      { type: 'endOfChapter', chapterId: chapter.id },
+      { fileName: null },
+      environment,
+    )
 
     expect(applied.project.chapterOrder).toEqual([chapter.id])
     expect(applied.chapters.map(pageTexts)).toEqual([['Hello.', 'Goodbye.']])
@@ -70,7 +88,12 @@ describe('importing into a project', () => {
 describe('chapters', () => {
   function threeChapters() {
     const environment = testEnvironment()
-    return importInto(['# One', 'The end.', '# Two', 'Two.', '# Three', 'Three.'].join('\n'), createProject({ name: 'Game', locale: 'en' }, environment), [], environment)
+    return importInto(
+      ['# One', 'The end.', '# Two', 'Two.', '# Three', 'Three.'].join('\n'),
+      createProject({ name: 'Game', locale: 'en' }, environment),
+      [],
+      environment,
+    )
   }
 
   it('move within the order', () => {

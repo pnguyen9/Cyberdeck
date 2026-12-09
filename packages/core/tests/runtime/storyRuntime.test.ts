@@ -99,8 +99,9 @@ describe('StoryRuntime', () => {
   })
 
   it('treats an undecided decision as having no value', () => {
-    expect(playThrough(['[decision: Mood = Happy]', '[if: Mood is Happy]', 'Hidden.', '[end]', '[if: Mood is not Happy]', 'Shown.', '[end]']))
-      .toEqual(['Shown.'])
+    expect(
+      playThrough(['[decision: Mood = Happy]', '[if: Mood is Happy]', 'Hidden.', '[end]', '[if: Mood is not Happy]', 'Shown.', '[end]']),
+    ).toEqual(['Shown.'])
   })
 
   it('keeps every value of a multiple decision, and only the last of a single one', () => {
@@ -158,8 +159,16 @@ describe('StoryRuntime', () => {
   ]
 
   it('plays a loop again until a break leaves it', () => {
-    expect(playThrough(HUB, ['The library', 'The park', 'The library', 'Go home']))
-      .toEqual(['> The library', 'Dust and silence.', '> The park', 'Wind in the trees.', '> The library', 'Dust and silence.', '> Go home', 'Home at last.'])
+    expect(playThrough(HUB, ['The library', 'The park', 'The library', 'Go home'])).toEqual([
+      '> The library',
+      'Dust and silence.',
+      '> The park',
+      'Wind in the trees.',
+      '> The library',
+      'Dust and silence.',
+      '> Go home',
+      'Home at last.',
+    ])
   })
 
   it('offers only the options whose condition holds, so that places visited disappear', () => {
@@ -192,11 +201,18 @@ describe('StoryRuntime', () => {
     expect(offered()).toEqual(['The park', 'Go home'])
     pick('The park')
     expect(offered()).toEqual(['Go home'])
-    expect(() => runtime.choose(required(required(required(story.chapters[0]).nodes.flatMap(node => node.type === 'loop' ? node.nodes : []).find(node => node.type === 'choice')).options[0]).id)).toThrow()
+    const loopChoice = required(
+      required(story.chapters[0]).nodes
+        .flatMap(node => node.type === 'loop' ? node.nodes : [])
+        .find(node => node.type === 'choice'),
+    )
+    expect(() => runtime.choose(required(loopChoice.options[0]).id)).toThrow()
   })
 
   it('skips a choice none of whose options holds', () => {
-    expect(playThrough(['[decision: Door = Open | Shut]', '[choice: Door]', '> Open it = Open [if: Door is Shut]', 'After.'])).toEqual(['After.'])
+    expect(playThrough(['[decision: Door = Open | Shut]', '[choice: Door]', '> Open it = Open [if: Door is Shut]', 'After.'])).toEqual([
+      'After.',
+    ])
   })
 
   it('leaves only the innermost loop on a break', () => {
@@ -291,7 +307,8 @@ describe('StoryRuntime', () => {
   it('hands the sounds, shakes and flashes reached going forward to the interface, and none when coming back', () => {
     const story = storyFromText(['[sound: Door] [shake]', 'Someone came in.', 'Then [sound: Steps] footsteps. [flash: red]', 'Silence.'])
     const runtime = new StoryRuntime(story)
-    const names = (cues: Cue[]) => cues.map(cue => cue.type === 'sound' ? story.project.sounds.find(sound => sound.id === cue.soundId)?.name : cue.type)
+    const names = (cues: Cue[]) =>
+      cues.map(cue => cue.type === 'sound' ? story.project.sounds.find(sound => sound.id === cue.soundId)?.name : cue.type)
     runtime.start()
     expect(names(runtime.takeCues())).toEqual(['Door', 'shake'])
     runtime.next()
@@ -309,7 +326,16 @@ describe('StoryRuntime', () => {
   })
 
   it('piles up the pages of full-screen text, until cleared or the screen is full, and back in a box', () => {
-    const story = storyFromText(['[text: full]', 'One.', 'Two.', '[clear]', 'Three.', ...['A.', 'B.', 'C.', 'D.', 'E.'], '[text: box]', 'Boxed.'])
+    const story = storyFromText([
+      '[text: full]',
+      'One.',
+      'Two.',
+      '[clear]',
+      'Three.',
+      ...['A.', 'B.', 'C.', 'D.', 'E.'],
+      '[text: box]',
+      'Boxed.',
+    ])
     const runtime = new StoryRuntime(story)
     const screen = () => runtime.screenfulPages().map(page => page.text)
     runtime.start()
@@ -440,7 +466,9 @@ describe('StoryRuntime', () => {
     })
 
     it('undoes a choice, so that another option can be picked', () => {
-      const runtime = new StoryRuntime(storyFromText(['[choice: Answer]', '> Yes', '> No', '[if: Answer is A]', 'Yes branch.', '[else]', 'No branch.', '[end]']))
+      const runtime = new StoryRuntime(
+        storyFromText(['[choice: Answer]', '> Yes', '> No', '[if: Answer is A]', 'Yes branch.', '[else]', 'No branch.', '[end]']),
+      )
       runtime.start()
       const choiceStep = runtime.snapshot.step
       if (choiceStep.type !== 'choice') {
@@ -488,7 +516,17 @@ describe('StoryRuntime', () => {
 
 describe('endings', () => {
   it('end the path where they are reached, naming the ending, and can be gone back from', () => {
-    const story = storyFromText(['[choice: Door]', '> Open it', '> Walk away', '[if: Door is A]', 'Empty.', '[ending: The Empty Room]', '[end]', 'Home.', '[ending: Home]'])
+    const story = storyFromText([
+      '[choice: Door]',
+      '> Open it',
+      '> Walk away',
+      '[if: Door is A]',
+      'Empty.',
+      '[ending: The Empty Room]',
+      '[end]',
+      'Home.',
+      '[ending: Home]',
+    ])
     const runtime = new StoryRuntime(story)
     runtime.start()
     const step = runtime.snapshot.step

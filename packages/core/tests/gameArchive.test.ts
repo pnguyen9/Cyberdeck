@@ -49,12 +49,22 @@ const EXPORTED_AT = new Date('2026-10-26T10:00:00Z')
 function buildGame() {
   let nextId = 1
   const environment = { createId: () => `id-${String(nextId++)}`, now: () => '2026-10-26T09:00:00.000Z' }
-  const stored = storeImport(importText(STORY, { layout: monospaceLayout, locale: 'en' }), createProject({ name: 'The Letter', locale: 'en' }, environment), { fileName: null }, environment)
+  const stored = storeImport(
+    importText(STORY, { layout: monospaceLayout, locale: 'en' }),
+    createProject({ name: 'The Letter', locale: 'en' }, environment),
+    { fileName: null },
+    environment,
+  )
   let project: ProjectDocument = stored.project
   const bytesByAssetId = new Map<string, Uint8Array<ArrayBuffer>>()
   for (const file of FILES) {
     const assetId = `asset-${file.name}`
-    project = assignAsset(project, required(matchAssetFile(file.name, file.mediaType, project)), { id: assetId, fileName: file.name, mediaType: file.mediaType, byteSize: file.bytes.length })
+    project = assignAsset(project, required(matchAssetFile(file.name, file.mediaType, project)), {
+      id: assetId,
+      fileName: file.name,
+      mediaType: file.mediaType,
+      byteSize: file.bytes.length,
+    })
     bytesByAssetId.set(assetId, file.bytes)
   }
   const [one, two] = stored.chapters
@@ -76,10 +86,16 @@ function buildGame() {
 }
 
 /** Unpacks an archive, lets the test alter its files, and packs it again. */
-async function alter(bytes: Uint8Array<ArrayBuffer>, change: (files: Map<string, Uint8Array<ArrayBuffer>>) => void): Promise<Uint8Array<ArrayBuffer>> {
+async function alter(
+  bytes: Uint8Array<ArrayBuffer>,
+  change: (files: Map<string, Uint8Array<ArrayBuffer>>) => void,
+): Promise<Uint8Array<ArrayBuffer>> {
   const files = new Map(await Promise.all(readZip(bytes).map(async entry => [entry.path, await entry.read()] as const)))
   change(files)
-  return writeZip([...files].map(([path, content]) => ({ path, bytes: content, compress: false })), EXPORTED_AT)
+  return writeZip(
+    [...files].map(([path, content]) => ({ path, bytes: content, compress: false })),
+    EXPORTED_AT,
+  )
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the tests write values the document types forbid
@@ -179,15 +195,48 @@ describe('game archives', () => {
   it('keeps quiet about the endings only the chapters it keeps quiet about lead to, until those are installed', async () => {
     let nextId = 1
     const environment = { createId: () => `id-${String(nextId++)}`, now: () => '2026-10-26T09:00:00.000Z' }
-    const text = ['# One', '[choice: Way]', '> Stay = Stay', '> Go = Go', '[if: Way is Stay]', '[ending: Home]', '[end]', 'On.', '# Two', '[if: Way is Go]', '[ending: Home]', '[end]', '[ending: Far]'].join('\n')
-    const stored = storeImport(importText(text, { layout: monospaceLayout, locale: 'en' }), createProject({ name: 'Ways', locale: 'en' }, environment), { fileName: null }, environment)
+    const text = [
+      '# One',
+      '[choice: Way]',
+      '> Stay = Stay',
+      '> Go = Go',
+      '[if: Way is Stay]',
+      '[ending: Home]',
+      '[end]',
+      'On.',
+      '# Two',
+      '[if: Way is Go]',
+      '[ending: Home]',
+      '[end]',
+      '[ending: Far]',
+    ].join('\n')
+    const stored = storeImport(
+      importText(text, { layout: monospaceLayout, locale: 'en' }),
+      createProject({ name: 'Ways', locale: 'en' }, environment),
+      { fileName: null },
+      environment,
+    )
     const [one, two] = stored.chapters
-    const archive = await readGameArchive(await createGameArchive({
-      project: stored.project, chapters: stored.chapters, includedChapterIds: [required(one).id], leftOutChapters: 'hidden', readAsset: () => Promise.resolve(new Uint8Array()), release: '1.0', exportedAt: EXPORTED_AT,
-    }))
+    const archive = await readGameArchive(
+      await createGameArchive({
+        project: stored.project,
+        chapters: stored.chapters,
+        includedChapterIds: [required(one).id],
+        leftOutChapters: 'hidden',
+        readAsset: () => Promise.resolve(new Uint8Array()),
+        release: '1.0',
+        exportedAt: EXPORTED_AT,
+      }),
+    )
     const far = required(stored.project.endings.find(ending => ending.name === 'Far'))
     // Home is reached in the chapter shipped: only Far is kept quiet about.
-    expect(archive.manifest.chapters.find(chapter => chapter.id === required(two).id)).toEqual({ id: required(two).id, title: null, included: false, listed: false, endingIds: [far.id] })
+    expect(archive.manifest.chapters.find(chapter => chapter.id === required(two).id)).toEqual({
+      id: required(two).id,
+      title: null,
+      included: false,
+      listed: false,
+      endingIds: [far.id],
+    })
     expect([...uncountedEndingIds(archive.manifest.chapters)]).toEqual([far.id])
     expect(uncountedEndingIds(archive.manifest.chapters.map(chapter => ({ ...chapter, included: true }))).size).toBe(0)
   })
@@ -197,7 +246,11 @@ describe('game archives', () => {
     const whole = projectFromGame(await readGameArchive(await game.archive()))
     expect(whole.chaptersLeftOut).toBe(0)
     expect(checkProjectDocument(whole.backup.project, 'project')).toEqual(whole.backup.project)
-    expect([whole.backup.project.id, whole.backup.project.chapterOrder, whole.backup.chapters.map(chapter => chapter.title)]).toEqual([game.project.id, game.project.chapterOrder, ['One', 'Two']])
+    expect([whole.backup.project.id, whole.backup.project.chapterOrder, whole.backup.chapters.map(chapter => chapter.title)]).toEqual([
+      game.project.id,
+      game.project.chapterOrder,
+      ['One', 'Two'],
+    ])
     expect([...whole.backup.assetFiles.keys()].sort()).toEqual(whole.backup.project.assets.map(asset => asset.id).sort())
 
     const partial = projectFromGame(await readGameArchive(await game.archive([game.two.id])))
@@ -211,8 +264,18 @@ describe('game archives', () => {
     let nextId = 1
     const environment = { createId: () => `id-${String(nextId++)}`, now: () => '2026-10-26T09:00:00.000Z' }
     const text = ['# One', 'Hello.', '[play: Farewell]', '# Two', 'Later.', '# Scene: Farewell', '[bg: rooftop]', 'Bye.'].join('\n')
-    const stored = storeImport(importText(text, { layout: monospaceLayout, locale: 'en' }), createProject({ name: 'Scenes', locale: 'en' }, environment), { fileName: null }, environment)
-    const project = assignAsset(stored.project, required(matchAssetFile('rooftop.webp', 'image/webp', stored.project)), { id: 'asset-rooftop', fileName: 'rooftop.webp', mediaType: 'image/webp', byteSize: 1 })
+    const stored = storeImport(
+      importText(text, { layout: monospaceLayout, locale: 'en' }),
+      createProject({ name: 'Scenes', locale: 'en' }, environment),
+      { fileName: null },
+      environment,
+    )
+    const project = assignAsset(stored.project, required(matchAssetFile('rooftop.webp', 'image/webp', stored.project)), {
+      id: 'asset-rooftop',
+      fileName: 'rooftop.webp',
+      mediaType: 'image/webp',
+      byteSize: 1,
+    })
     const bytes = await createGameArchive({
       project,
       chapters: [...stored.chapters, ...stored.scenes],
@@ -225,7 +288,9 @@ describe('game archives', () => {
     expect(archive.chapters.map(chapter => chapter.title)).toEqual(['Two'])
     expect(archive.scenes.map(scene => scene.title)).toEqual(['Farewell'])
     expect(Object.keys(archive.manifest.assetFiles)).toEqual(['asset-rooftop'])
-    await expect(readGameArchive(await alter(bytes, files => files.delete(`scenes/${required(stored.scenes[0]).id}/scene.json`)))).rejects.toThrow('scene.json')
+    await expect(
+      readGameArchive(await alter(bytes, files => files.delete(`scenes/${required(stored.scenes[0]).id}/scene.json`))),
+    ).rejects.toThrow('scene.json')
   })
 
   it('refuses to export a chapter the project does not have', async () => {
@@ -244,8 +309,12 @@ describe('game archives', () => {
   it('is written again from what a player installed, and reads back the same', async () => {
     const game = buildGame()
     const installed = await readGameArchive(await game.archive())
-    const filesByHash = new Map(Object.values(installed.manifest.assetFiles).map(file => [file.sha256, required(installed.assetFiles.get(file.path))]))
-    const rewritten = await readGameArchive(await writeInstalledGameArchive(installed.manifest, installed, file => Promise.resolve(required(filesByHash.get(file.sha256)))))
+    const filesByHash = new Map(
+      Object.values(installed.manifest.assetFiles).map(file => [file.sha256, required(installed.assetFiles.get(file.path))]),
+    )
+    const rewritten = await readGameArchive(
+      await writeInstalledGameArchive(installed.manifest, installed, file => Promise.resolve(required(filesByHash.get(file.sha256)))),
+    )
     expect(rewritten).toEqual(installed)
   })
 
@@ -302,13 +371,24 @@ describe('game archives', () => {
       expect(await problemOf(files => changeJson(files, MANIFEST_PATH, manifest => {
         manifest.archiveFormat = 2
       }))).toEqual({ code: 'newerPlayer' })
-      expect(await problemOf((files, game) => changeJson(files, chapterPath(game.one.id), chapter => {
-        chapter.formatVersion = '3.8'
-      }))).toMatchObject({ code: 'newerFormat', path: chapterPath(buildGame().one.id), detail: 'chapter.formatVersion: expected a format version this player reads' })
+      expect(
+        await problemOf((files, game) =>
+          changeJson(files, chapterPath(game.one.id), chapter => {
+            chapter.formatVersion = '3.8'
+          }),
+        ),
+      ).toMatchObject({
+        code: 'newerFormat',
+        path: chapterPath(buildGame().one.id),
+        detail: 'chapter.formatVersion: expected a format version this player reads',
+      })
       expect(await problemOf(files => changeJson(files, MANIFEST_PATH, manifest => {
         manifest.project.id = '../escape'
       }))).toEqual({ code: 'invalidDocument', path: 'game.json', detail: 'game.project.id: expected a plain identifier' })
-      expect(await problemOf(files => files.set(MANIFEST_PATH, new TextEncoder().encode('{')))).toEqual({ code: 'invalidJson', path: 'game.json' })
+      expect(await problemOf(files => files.set(MANIFEST_PATH, new TextEncoder().encode('{')))).toEqual({
+        code: 'invalidJson',
+        path: 'game.json',
+      })
       expect(await problemOf(files => {
         const path = required([...files.keys()].find(candidate => candidate.endsWith('.webp')))
         files.set(path, new Uint8Array([31]))
@@ -336,8 +416,17 @@ describe('game archives', () => {
 describe('checkChapterDocument', () => {
   it('refuses a move to the middle depth that names no position, which no text could write', () => {
     const animation = { kind: null, durationMs: null, wait: false }
-    const chapter = (move: object) => ({ formatVersion: '3.7', id: 'chapter', title: null, nodes: [{ type: 'stage', id: 'stage', commands: [{ type: 'move', characterId: 'marie', animation, ...move }] }], createdAt: '', updatedAt: '' })
-    expect(() => checkChapterDocument(chapter({ placement: null, depth: 'middle' }), 'chapter')).toThrow('chapter.nodes[0].commands[0].placement')
+    const chapter = (move: object) => ({
+      formatVersion: '3.7',
+      id: 'chapter',
+      title: null,
+      nodes: [{ type: 'stage', id: 'stage', commands: [{ type: 'move', characterId: 'marie', animation, ...move }] }],
+      createdAt: '',
+      updatedAt: '',
+    })
+    expect(() => checkChapterDocument(chapter({ placement: null, depth: 'middle' }), 'chapter')).toThrow(
+      'chapter.nodes[0].commands[0].placement',
+    )
     expect(checkChapterDocument(chapter({ placement: { type: 'exact', x: 18 }, depth: 'middle' }), 'chapter').nodes).toHaveLength(1)
     expect(checkChapterDocument(chapter({ placement: null, depth: 'far' }), 'chapter').nodes).toHaveLength(1)
   })
@@ -345,7 +434,9 @@ describe('checkChapterDocument', () => {
   it('bounds the nesting of branches', () => {
     let nodes: unknown[] = [{ type: 'break', id: 'break' }]
     for (let depth = 0; depth < 100; depth++) {
-      nodes = [{ type: 'condition', id: `condition-${String(depth)}`, branches: [{ id: `branch-${String(depth)}`, condition: null, nodes }] }]
+      nodes = [
+        { type: 'condition', id: `condition-${String(depth)}`, branches: [{ id: `branch-${String(depth)}`, condition: null, nodes }] },
+      ]
     }
     const chapter = { formatVersion: '1.0', id: 'chapter', title: null, nodes, createdAt: '', updatedAt: '' }
     expect(() => checkChapterDocument(chapter, 'chapter')).toThrow('at most 64 nested branches')
@@ -354,8 +445,12 @@ describe('checkChapterDocument', () => {
   it('reads loops and breaks, bounding their nesting too', () => {
     const loop = { type: 'loop', id: 'loop', nodes: [{ type: 'break', id: 'break', extra: true }] }
     const chapter = (nodes: unknown[]) => ({ formatVersion: '1.1', id: 'chapter', title: null, nodes, createdAt: '', updatedAt: '' })
-    expect(checkChapterDocument(chapter([loop]), 'chapter').nodes).toEqual([{ type: 'loop', id: 'loop', nodes: [{ type: 'break', id: 'break' }] }])
-    expect(() => checkChapterDocument(chapter([{ type: 'loop', id: 'loop', nodes: 'none' }]), 'chapter')).toThrow('chapter.nodes[0].nodes: expected a list')
+    expect(checkChapterDocument(chapter([loop]), 'chapter').nodes).toEqual([
+      { type: 'loop', id: 'loop', nodes: [{ type: 'break', id: 'break' }] },
+    ])
+    expect(() => checkChapterDocument(chapter([{ type: 'loop', id: 'loop', nodes: 'none' }]), 'chapter')).toThrow(
+      'chapter.nodes[0].nodes: expected a list',
+    )
 
     let nodes: unknown[] = []
     for (let depth = 0; depth < 100; depth++) {
@@ -365,8 +460,9 @@ describe('checkChapterDocument', () => {
   })
 
   it('refuses documents from a newer minor version, which may hold nodes this player does not know', () => {
-    expect(() => checkChapterDocument({ formatVersion: '3.8', id: 'chapter', title: null, nodes: [], createdAt: '', updatedAt: '' }, 'chapter'))
-      .toThrow('chapter.formatVersion: expected a format version this player reads')
+    expect(() =>
+      checkChapterDocument({ formatVersion: '3.8', id: 'chapter', title: null, nodes: [], createdAt: '', updatedAt: '' }, 'chapter'),
+    ).toThrow('chapter.formatVersion: expected a format version this player reads')
   })
 })
 
@@ -374,6 +470,11 @@ describe('projects written before endings, memories and details existed', () => 
   it('are read with those empty', () => {
     const { project } = buildGame()
     const older = omit(project, 'endings', 'memories', 'details')
-    expect(checkProjectDocument(older, 'project')).toEqual({ ...older, endings: [], memories: [], details: { description: '', credits: '', coverAssetId: null } })
+    expect(checkProjectDocument(older, 'project')).toEqual({
+      ...older,
+      endings: [],
+      memories: [],
+      details: { description: '', credits: '', coverAssetId: null },
+    })
   })
 })

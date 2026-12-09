@@ -1,5 +1,14 @@
 import { describe, expect, it } from 'vitest'
-import { completionAt, tagEndingAt, tagKind, tagProblem, tagsIn, tagStartingAt, withNewBranch, type TagVocabulary } from '../../src/editing/tagText'
+import {
+  completionAt,
+  tagEndingAt,
+  tagKind,
+  tagProblem,
+  tagsIn,
+  tagStartingAt,
+  withNewBranch,
+  type TagVocabulary,
+} from '../../src/editing/tagText'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const VOCABULARY: TagVocabulary = {
@@ -50,18 +59,30 @@ describe('tags in the text', () => {
   })
 
   it('are coloured by kind', () => {
-    expect(['bg: x', 'enter: Marie', 'Marie: smile', 'if: Answer is Truth', 'wait: 1'].map(tagKind)).toEqual(['stage', 'character', 'character', 'control', 'pause'])
+    expect(['bg: x', 'enter: Marie', 'Marie: smile', 'if: Answer is Truth', 'wait: 1'].map(tagKind)).toEqual([
+      'stage',
+      'character',
+      'character',
+      'control',
+      'pause',
+    ])
   })
 
   it('say what is wrong with them, as the import would', () => {
     expect(tagProblem('enter: Marie left', VOCABULARY, layout)).toBeNull()
     expect(tagProblem('enter: Marie left right', VOCABULARY, layout)).not.toBeNull()
     expect(tagProblem('ener: Marie', VOCABULARY, layout)).toContain('enter')
-    expect(['style: Whisper', 'style: italic', 'style: none'].map(content => tagProblem(content, VOCABULARY, layout))).toEqual([null, null, null])
+    expect(['style: Whisper', 'style: italic', 'style: none'].map(content => tagProblem(content, VOCABULARY, layout))).toEqual([
+      null,
+      null,
+      null,
+    ])
     expect(tagProblem('tint: purple', VOCABULARY, layout)).toContain('sepia, night, grey or none')
     expect(['style: italic', 'shake', 'text: full'].map(tagKind)).toEqual(['stage', 'stage', 'stage'])
     expect(tagProblem('if: Nothing is checked here', VOCABULARY, layout)).toBeNull()
-    expect(tagProblem('tint: purple', VOCABULARY, layout, 'fr')).toBe('[tint: …] n’est pas compris\u00a0: il attend sepia, night, grey ou none.')
+    expect(tagProblem('tint: purple', VOCABULARY, layout, 'fr')).toBe(
+      '[tint: …] n’est pas compris\u00a0: il attend sepia, night, grey ou none.',
+    )
   })
 })
 
@@ -112,7 +133,11 @@ describe('suggestions', () => {
   it('describe what they offer in the author\'s language, the words of the syntax staying as they are', () => {
     const completion = completionAt('[bg: r', 6, VOCABULARY, 'fr')
     expect(completion?.items.map(item => [item.label, item.detail])).toEqual([['rooftop', 'décor']])
-    expect(completionAt('[e', 2, VOCABULARY, 'fr')?.items[0]).toEqual({ label: 'enter', insert: 'enter: ', detail: 'un personnage entre en scène' })
+    expect(completionAt('[e', 2, VOCABULARY, 'fr')?.items[0]).toEqual({
+      label: 'enter',
+      insert: 'enter: ',
+      detail: 'un personnage entre en scène',
+    })
   })
 
   it('stop once the tag is closed, or outside any tag', () => {

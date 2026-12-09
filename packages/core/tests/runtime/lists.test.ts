@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest'
-import { assetsUsedBy, checkReferences, exportText, importText, indexNames, nameWarnings, playerFormatVersion, stateFromSave, StoryRuntime, storyFlow, toSave } from '../../src/index'
+import {
+  assetsUsedBy,
+  checkReferences,
+  exportText,
+  importText,
+  indexNames,
+  nameWarnings,
+  playerFormatVersion,
+  stateFromSave,
+  StoryRuntime,
+  storyFlow,
+  toSave,
+} from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from './storyFromText'
 import { required } from '../../src/required'
@@ -79,16 +91,32 @@ describe('a list', () => {
   })
 
   it('reads a number back into a counter, writes back as written, and needs Datajack 3.0', () => {
-    const lines = ['[counter: Near = 0]', '[list: Counts = 3 × 0]', '[set: Counts 2 = 5]', '[set: Near = {Counts 2}]', '[add: Near 1]', 'Near: {Near}.', '[unset: Counts]', '[shuffle: Counts]']
+    const lines = [
+      '[counter: Near = 0]',
+      '[list: Counts = 3 × 0]',
+      '[set: Counts 2 = 5]',
+      '[set: Near = {Counts 2}]',
+      '[add: Near 1]',
+      'Near: {Near}.',
+      '[unset: Counts]',
+      '[shuffle: Counts]',
+    ]
     expect(pagesOf(lines)).toEqual(['Near: 6.'])
     const story = storyFromText(lines)
     const written = exportText(story.project, story.chapters, { declareDecisions: true })
-    expect(['[list: Counts = 3 × 0]', '[set: Counts 2 = 5]', '[set: Near = {Counts 2}]', '[unset: Counts]', '[shuffle: Counts]'].map(line => written.includes(line))).toEqual([true, true, true, true, true])
+    expect(
+      ['[list: Counts = 3 × 0]', '[set: Counts 2 = 5]', '[set: Near = {Counts 2}]', '[unset: Counts]', '[shuffle: Counts]'].map(line =>
+        written.includes(line),
+      ),
+    ).toEqual([true, true, true, true, true])
     expect(playerFormatVersion(story.project, story.chapters)).toBe('3.0')
   })
 
   it('is checked at import: a list declared, a place a number or a counter', () => {
-    const problems = (lines: string[]) => checkReferences(importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })).map(problem => `${problem.code} ${String(problem.subject)}`)
+    const problems = (lines: string[]) =>
+      checkReferences(importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })).map(
+        problem => `${problem.code} ${String(problem.subject)}`,
+      )
     expect(problems(['[list: Board = 2 × none]', '[shuffle: Bord]', '[set: Board Cel = x]', '[add: Queue = x]', 'Hi.'])).toEqual([
       'unknownList Bord',
       'unknownCounter Cel',
@@ -108,7 +136,10 @@ describe('a grid of picture buttons', () => {
       '[if: Cell is 4]', '[break]', '[end]',
       '[end]',
     ])
-    expect(story.project.characters.find(character => character.name === 'tile')?.expressions.map(expression => expression.name)).toEqual(['back', 'open'])
+    expect(story.project.characters.find(character => character.name === 'tile')?.expressions.map(expression => expression.name)).toEqual([
+      'back',
+      'open',
+    ])
     const runtime = new StoryRuntime(story)
     runtime.start()
     const items = () => runtime.snapshot.step.type === 'grid' ? runtime.snapshot.step.items : null
@@ -120,11 +151,18 @@ describe('a grid of picture buttons', () => {
     runtime.pickCell(4)
     runtime.next()
     expect(runtime.snapshot.step.type).toBe('end')
-    expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain('[choice: Cell grid 2 × 2 from Shown with tile]')
+    expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain(
+      '[choice: Cell grid 2 × 2 from Shown with tile]',
+    )
   })
 
   it('has its pictures carried by an exported game, though no tag names them', () => {
-    const story = storyFromText(['[list: Shown = 2 × back]', '[choice: Cell grid 2 × 1 from Shown with tile]', '[set: Shown Cell = open]', 'Opened.'])
+    const story = storyFromText([
+      '[list: Shown = 2 × back]',
+      '[choice: Cell grid 2 × 1 from Shown with tile]',
+      '[set: Shown Cell = open]',
+      'Opened.',
+    ])
     const tile = required(story.project.characters.find(character => character.name === 'tile'))
     const project = { ...story.project, characters: story.project.characters.map(character => character === tile
       ? { ...character, expressions: character.expressions.map(expression => ({ ...expression, assetId: `file-${expression.name}` })) }
@@ -158,18 +196,28 @@ describe('the index', () => {
       '[end]',
     ])
     const index = indexNames(story.project, story.chapters)
-    expect(nameWarnings(index, story.project, storyFlow(story.chapters, [])).map(warning => `${warning.name.name} ${warning.code}`)).toEqual(['Card valueGivenNeverTested'])
+    expect(
+      nameWarnings(index, story.project, storyFlow(story.chapters, [])).map(warning => `${warning.name.name} ${warning.code}`),
+    ).toEqual(['Card valueGivenNeverTested'])
   })
 })
 
 describe('a grid with a caption and the clock now', () => {
   it('shows the line under the grid with its values, written back, needing Datajack 3.2', () => {
-    const story = storyFromText(['[counter: Left = 3]', '[list: Shown = 4 × back]', '[choice: Cell grid 2 × 2 from Shown with tile]', '> {Left} cells left', 'Picked {Cell}.'])
+    const story = storyFromText([
+      '[counter: Left = 3]',
+      '[list: Shown = 4 × back]',
+      '[choice: Cell grid 2 × 2 from Shown with tile]',
+      '> {Left} cells left',
+      'Picked {Cell}.',
+    ])
     const runtime = new StoryRuntime(story)
     runtime.start()
     const step = runtime.snapshot.step
     expect(step.type === 'grid' ? step.grid.caption : null).toBe('3 cells left')
-    expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain('[choice: Cell grid 2 × 2 from Shown with tile]\n> {Left} cells left')
+    expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain(
+      '[choice: Cell grid 2 × 2 from Shown with tile]\n> {Left} cells left',
+    )
     expect(playerFormatVersion(story.project, story.chapters)).toBe('3.2')
   })
 
@@ -189,7 +237,16 @@ describe('a grid with a caption and the clock now', () => {
 
 describe('a grid with a second way to pick', () => {
   it('gives a tile marked to its own counter, the picking one 0, and the other way round; written back', () => {
-    const story = storyFromText(['[list: Shown = 4 × hidden]', '[loop]', '[choice: Cell grid 2 × 2 from Shown with tile, marking Flag]', '[if: Flag > 0]', '[set: Shown Flag = flag]', '[end]', 'Cell {Cell}, flag {Flag}.', '[end]'])
+    const story = storyFromText([
+      '[list: Shown = 4 × hidden]',
+      '[loop]',
+      '[choice: Cell grid 2 × 2 from Shown with tile, marking Flag]',
+      '[if: Flag > 0]',
+      '[set: Shown Flag = flag]',
+      '[end]',
+      'Cell {Cell}, flag {Flag}.',
+      '[end]',
+    ])
     const runtime = new StoryRuntime(story)
     runtime.start()
     runtime.pickCell(3, true)
@@ -199,7 +256,9 @@ describe('a grid with a second way to pick', () => {
     expect(step.type === 'grid' ? step.items : null).toEqual(['hidden', 'hidden', 'flag', 'hidden'])
     runtime.pickCell(2)
     expect(shownText(runtime)).toBe('Cell 2, flag 0.')
-    expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain('[choice: Cell grid 2 × 2 from Shown with tile, marking Flag]')
+    expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain(
+      '[choice: Cell grid 2 × 2 from Shown with tile, marking Flag]',
+    )
     expect(playerFormatVersion(story.project, story.chapters)).toBe('3.2')
   })
 })

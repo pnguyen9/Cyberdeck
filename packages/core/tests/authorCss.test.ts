@@ -58,7 +58,9 @@ describe('checkAuthorCss', () => {
   it('measures only what pages can be cut for, and keeps font names quoted', () => {
     const checked = checkAuthorCss(`.a { letter-spacing: .1em; padding: 0 0.2em; font-family: "Times New Roman", serif }
       .b { padding: 2em; letter-spacing: 1rem; border: 3px solid red; color: "red }`)
-    expect(checked.css).toBe('.author-a { letter-spacing: .1em; padding: 0 0.2em; font-family: "Times New Roman", serif; }\n.author-b { border: 3px solid red; }')
+    expect(checked.css).toBe(
+      '.author-a { letter-spacing: .1em; padding: 0 0.2em; font-family: "Times New Roman", serif; }\n.author-b { border: 3px solid red; }',
+    )
     expect(checked.dropped.map(entry => entry.reason)).toEqual([
       'padding in em or px, at most 0.25em, for the text to fit its line',
       'letter-spacing in em or px, for the pages to be cut to fit',
@@ -67,7 +69,10 @@ describe('checkAuthorCss', () => {
   })
 
   it('tells how much wider a class draws text', () => {
-    expect([...checkAuthorCss('.shout { font-size: 1.4em } .wide { letter-spacing: 0.1em } .plain { color: red }').widthScales]).toEqual([['shout', 1.4], ['wide', 1.2]])
+    expect([...checkAuthorCss('.shout { font-size: 1.4em } .wide { letter-spacing: 0.1em } .plain { color: red }').widthScales]).toEqual([
+      ['shout', 1.4],
+      ['wide', 1.2],
+    ])
     expect(styleClassName('Chapter Title')).toBe('chapter-title')
   })
 })
@@ -89,11 +94,18 @@ describe('CSS classes as styles', () => {
     // Two lines of 40 characters at the normal size; at 1.5 times, it needs a second page.
     const text = 'One two three four five six seven eight nine ten eleven twelve.'
     const plain = required(previewImport(text, project(''), layout).result.chapters[0]).nodes.length
-    const large = required(previewImport(`[style: shout]${text}`, project('.shout { font-size: 1.5em }'), layout).result.chapters[0]).nodes.length
+    const shouted = previewImport(`[style: shout]${text}`, project('.shout { font-size: 1.5em }'), layout)
+    const large = required(shouted.result.chapters[0]).nodes.length
     expect(large).toBeGreaterThan(plain)
 
     const before = project('.shout { color: red }')
-    const applied = applyImport(previewImport(`[style: shout]${text}`, before, layout), before, [], { type: 'newChapters' }, { fileName: null })
+    const applied = applyImport(
+      previewImport(`[style: shout]${text}`, before, layout),
+      before,
+      [],
+      { type: 'newChapters' },
+      { fileName: null },
+    )
     expect(flattenStoredNodes(required(applied.chapters[0]).nodes)).toHaveLength(plain)
     expect(pagesTooLong(applied.project, applied.chapters, layout)).toEqual([])
     expect(pagesTooLong({ ...applied.project, css: '.shout { font-size: 1.5em }' }, applied.chapters, layout)).toHaveLength(plain)

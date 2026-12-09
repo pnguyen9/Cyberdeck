@@ -137,7 +137,12 @@ describe('storeImport', () => {
   })
 
   it('creates the decision of a choice nobody declared, with its option values', () => {
-    const stored = storeImport(importLines(['[choice: Answer]', '> Yes', '> No = Never']), newProject(), { fileName: null }, testEnvironment())
+    const stored = storeImport(
+      importLines(['[choice: Answer]', '> Yes', '> No = Never']),
+      newProject(),
+      { fileName: null },
+      testEnvironment(),
+    )
 
     expect(named(stored.project.decisions, 'Answer')).toMatchObject({ multiple: false, values: [{ name: 'A' }, { name: 'Never' }] })
   })
@@ -223,29 +228,63 @@ describe('storeImport', () => {
           { type: 'exit', characterId: marie.id, animation: { kind: null, durationMs: null, wait: false } },
           { type: 'music', musicId: null },
         ],
-        inlineCommands: [{ offset: 4, type: 'wait', seconds: 1 }, { offset: 4, type: 'sound', soundId: named(stored.project.sounds, 'Door').id }],
+        inlineCommands: [
+          { offset: 4, type: 'wait', seconds: 1 },
+          { offset: 4, type: 'sound', soundId: named(stored.project.sounds, 'Door').id },
+        ],
       })
     })
 
     it('reuses what the project already has, ignoring case', () => {
       const environment = testEnvironment()
-      const first = storeImport(importLines(story), createProject({ name: 'Rain City', locale: 'en' }, environment), { fileName: null }, environment)
-      const second = storeImport(importLines(['[bg: Rooftop]', '[enter: MARIE smile]', 'marie said nothing.']), first.project, { fileName: null }, environment)
+      const first = storeImport(
+        importLines(story),
+        createProject({ name: 'Rain City', locale: 'en' }, environment),
+        { fileName: null },
+        environment,
+      )
+      const second = storeImport(
+        importLines(['[bg: Rooftop]', '[enter: MARIE smile]', 'marie said nothing.']),
+        first.project,
+        { fileName: null },
+        environment,
+      )
 
       expect(second.project.characters).toEqual(first.project.characters)
       expect(second.project.backgrounds).toEqual(first.project.backgrounds)
-      expect(second.created).toEqual({ characters: [], expressions: [], backgrounds: [], music: [], sounds: [], illustrations: [], videos: [] })
+      expect(second.created).toEqual({
+        characters: [],
+        expressions: [],
+        backgrounds: [],
+        music: [],
+        sounds: [],
+        illustrations: [],
+        videos: [],
+      })
     })
 
     it('stores positions as presets, exact percentages, or automatic placement', () => {
-      const stored = storeImport(importLines(['[enter: marie] [enter: jules 35% facing-left slide-from-right 1s wait]', '[move: marie far-right instant]', 'Text.']),
-        newProject(), { fileName: null }, testEnvironment())
+      const stored = storeImport(
+        importLines(['[enter: marie] [enter: jules 35% facing-left slide-from-right 1s wait]', '[move: marie far-right instant]', 'Text.']),
+        newProject(),
+        { fileName: null },
+        testEnvironment(),
+      )
       const [text] = nodesOfType(required(stored.chapters[0]), 'page')
 
       expect(text?.commandsBefore).toMatchObject([
         { type: 'enter', placement: { type: 'auto' }, facing: null },
-        { type: 'enter', placement: { type: 'exact', x: 35 }, facing: 'left', animation: { kind: 'slide-from-right', durationMs: 1000, wait: true } },
-        { type: 'move', placement: { type: 'preset', presetId: 'position-far-right' }, animation: { kind: 'instant', durationMs: null, wait: false } },
+        {
+          type: 'enter',
+          placement: { type: 'exact', x: 35 },
+          facing: 'left',
+          animation: { kind: 'slide-from-right', durationMs: 1000, wait: true },
+        },
+        {
+          type: 'move',
+          placement: { type: 'preset', presetId: 'position-far-right' },
+          animation: { kind: 'instant', durationMs: null, wait: false },
+        },
       ])
     })
 

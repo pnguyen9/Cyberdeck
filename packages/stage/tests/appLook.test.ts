@@ -44,8 +44,16 @@ describe('the apps’ own look', () => {
   it('keeps what was chosen, and takes the default for what is missing or damaged', () => {
     const chosen: AppLook = { ...PRESET_LOOKS.dusk, borderKind: 'double', font: 'mono' }
     expect(parseAppLook(JSON.parse(JSON.stringify(chosen)))).toEqual(chosen)
-    expect(parseAppLook({ borderKind: 'wavy', textColour: 'red', accentColour: '#ABCDEF', corners: ['#000000', 'x'] })).toEqual({ ...DEFAULT_APP_LOOK, accentColour: '#abcdef' })
-    expect(parseAppLook({ corners: ['#111111', 'blue', '#333333', '#444444'] }).corners).toEqual(['#111111', '#0b0d12', '#333333', '#444444'])
+    expect(parseAppLook({ borderKind: 'wavy', textColour: 'red', accentColour: '#ABCDEF', corners: ['#000000', 'x'] })).toEqual({
+      ...DEFAULT_APP_LOOK,
+      accentColour: '#abcdef',
+    })
+    expect(parseAppLook({ corners: ['#111111', 'blue', '#333333', '#444444'] }).corners).toEqual([
+      '#111111',
+      '#0b0d12',
+      '#333333',
+      '#444444',
+    ])
     expect(parseAppLook('nonsense')).toEqual(DEFAULT_APP_LOOK)
     expect(parseAppLook(null)).toEqual(DEFAULT_APP_LOOK)
   })
@@ -57,7 +65,12 @@ describe('the apps’ own look', () => {
   })
 
   it('makes the readable box dark under light text, light under dark text', () => {
-    const night: AppLook = { ...DEFAULT_APP_LOOK, backgroundKind: 'gradient', corners: ['#000033', '#330000', '#003300', '#222222'], readableBox: true }
+    const night: AppLook = {
+      ...DEFAULT_APP_LOOK,
+      backgroundKind: 'gradient',
+      corners: ['#000033', '#330000', '#003300', '#222222'],
+      readableBox: true,
+    }
     const day: AppLook = { ...night, corners: ['#ffeeaa', '#aaddff', '#ffffff', '#ccffcc'], textColour: '#1f2328', accentColour: '#1a5296' }
     expect(isBright(readableBoxColour(night))).toBe(false)
     expect(isBright(readableBoxColour(day))).toBe(true)
@@ -83,7 +96,12 @@ describe('the apps’ own look', () => {
   })
 
   it('judges the text by the worst corner, or by the box when there is one', () => {
-    const half: AppLook = { ...DEFAULT_APP_LOOK, backgroundKind: 'gradient', corners: ['#000000', '#000000', '#000000', '#ffffff'], textColour: '#ffffff' }
+    const half: AppLook = {
+      ...DEFAULT_APP_LOOK,
+      backgroundKind: 'gradient',
+      corners: ['#000000', '#000000', '#000000', '#ffffff'],
+      textColour: '#ffffff',
+    }
     expect(worstContrast('#ffffff', half)).toBeCloseTo(1)
     expect(worstContrast('#ffffff', { ...half, readableBox: true })).toBeGreaterThan(READABLE_CONTRAST)
   })
@@ -93,8 +111,19 @@ describe('the apps’ own look', () => {
     const onPaper = readableOver('#fbbf24', '#ffffff')
     expect(contrastRatio(onPaper, '#ffffff')).toBeGreaterThanOrEqual(READABLE_CONTRAST)
     const paper = lookVariables(PRESET_LOOKS.paper)
-    for (const name of ['--look-muted', '--look-soft', '--look-error', '--look-warning', '--look-success', '--look-amber', '--look-violet', '--look-teal']) {
-      expect(contrastRatio(required(paper[name], name), required(paper['--look-ground'], 'ground')), name).toBeGreaterThanOrEqual(READABLE_CONTRAST)
+    const ground = required(paper['--look-ground'], 'ground')
+    const colourNames = [
+      '--look-muted',
+      '--look-soft',
+      '--look-error',
+      '--look-warning',
+      '--look-success',
+      '--look-amber',
+      '--look-violet',
+      '--look-teal',
+    ]
+    for (const name of colourNames) {
+      expect(contrastRatio(required(paper[name], name), ground), name).toBeGreaterThanOrEqual(READABLE_CONTRAST)
     }
   })
 
@@ -120,7 +149,10 @@ describe('the apps’ own look', () => {
 
   it('is given to the page as custom properties', () => {
     const properties = new Map<string, string>()
-    const element = { style: { setProperty: (name: string, value: string) => properties.set(name, value) }, dataset: {} as Record<string, string> }
+    const element = {
+      style: { setProperty: (name: string, value: string) => properties.set(name, value) },
+      dataset: {} as Record<string, string>,
+    }
     applyAppLook(PRESET_LOOKS.contrast, element as unknown as HTMLElement)
     expect(properties.get('--look-accent')).toBe('#ffff00')
     expect(element.dataset.look).toBe('contrast')

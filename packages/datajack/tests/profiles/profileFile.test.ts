@@ -1,9 +1,31 @@
-import { ArchiveError, assignAsset, createGameArchive, createProject, emptyProgressOf, importText, matchAssetFile, readZip, required, storeImport, writeZip, type ProjectDocument } from '@cyberdeck/core'
+import {
+  ArchiveError,
+  assignAsset,
+  createGameArchive,
+  createProject,
+  emptyProgressOf,
+  importText,
+  matchAssetFile,
+  readZip,
+  required,
+  storeImport,
+  writeZip,
+  type ProjectDocument,
+} from '@cyberdeck/core'
 import { describe, expect, it, vi } from 'vitest'
 import { describeError } from '../../src/i18n/errorMessages'
 import { GameLibrary } from '../../src/library/gameLibrary'
 import { createSampleRecord } from '../../src/library/sampleShelf'
-import { createProfileTransfer, isProfileFile, PROFILE_FILE_PATH, PROFILE_ZIP_LIMITS, ProfileFileError, profileFileName, readProfileFile, writeProfileFile } from '../../src/profiles/profileFile'
+import {
+  createProfileTransfer,
+  isProfileFile,
+  PROFILE_FILE_PATH,
+  PROFILE_ZIP_LIMITS,
+  ProfileFileError,
+  profileFileName,
+  readProfileFile,
+  writeProfileFile,
+} from '../../src/profiles/profileFile'
 import { gameSettingsKey, lookKey, profileLanguageKey, settingsKey } from '../../src/profiles/profileKeys'
 import { createProfileLocks } from '../../src/profiles/profileLocks'
 import { createBrowserProfileStore } from '../../src/profiles/profileStore'
@@ -17,12 +39,25 @@ const encoder = new TextEncoder()
 /** A game of one chapter and one picture, exported as players download it. */
 function gameArchive(name: string, gameId: string, exportedAt = '2026-10-01') {
   const environment = { createId: () => gameId, now: () => '2026-10-26T09:00:00.000Z' }
-  const stored = storeImport(importText('# One\n[bg: street]\nHello.', { layout: monospaceLayout, locale: 'en' }), createProject({ name, locale: 'en' }, environment), { fileName: null }, { createId: (() => {
-    let next = 1
-    return () => `${gameId}-${String(next++)}`
-  })(), now: environment.now })
+  const stored = storeImport(
+    importText('# One\n[bg: street]\nHello.', { layout: monospaceLayout, locale: 'en' }),
+    createProject({ name, locale: 'en' }, environment),
+    { fileName: null },
+    {
+      createId: (() => {
+        let next = 1
+        return () => `${gameId}-${String(next++)}`
+      })(),
+      now: environment.now,
+    },
+  )
   let project: ProjectDocument = { ...stored.project, id: gameId }
-  project = assignAsset(project, required(matchAssetFile('street.png', 'image/png', project), 'asset slot'), { id: 'asset-street', fileName: 'street.png', mediaType: 'image/png', byteSize: 1 })
+  project = assignAsset(project, required(matchAssetFile('street.png', 'image/png', project), 'asset slot'), {
+    id: 'asset-street',
+    fileName: 'street.png',
+    mediaType: 'image/png',
+    byteSize: 1,
+  })
   return createGameArchive({
     project,
     chapters: stored.chapters,
@@ -47,7 +82,10 @@ function device(idPrefix = 'home') {
 
 const saveOf = (gameId: string, gameName: string) => ({ ...someSave(), game: { id: gameId, name: gameName } })
 
-/** Pascal, with a game, a save of it, its progress, a save of a game removed since, settings, a look, a language, a sample installed and a PIN. */
+/**
+ * Pascal, with a game, a save of it, its progress, a save of a game removed since, settings, a look, a language, a sample installed
+ * and a PIN.
+ */
 async function pascalOn(here: ReturnType<typeof device>) {
   const pascal = await here.store.create('Pascal', null)
   await here.library.install(await gameArchive('The Letter', 'letter'), pascal.id)
@@ -114,7 +152,10 @@ describe('profile files', () => {
     const pascal = await pascalOn(home)
     const file = await readProfileFile(await home.transfer.exportFile(pascal))
     const saveStore = home.store.saveStore
-    vi.spyOn(home.store, 'saveStore').mockImplementation(profileId => ({ ...saveStore(profileId), writeProgress: () => Promise.resolve(false) }))
+    vi.spyOn(home.store, 'saveStore').mockImplementation(profileId => ({
+      ...saveStore(profileId),
+      writeProgress: () => Promise.resolve(false),
+    }))
 
     const error = await home.transfer.importFile(file, 'Pascal 2', null).catch((caught: unknown) => caught)
 
@@ -131,7 +172,10 @@ describe('profile files', () => {
   it('are read when zipped again inside a folder, as a player removing a password may do', async () => {
     const home = device()
     const file = await home.transfer.exportFile(await pascalOn(home))
-    const refolded = await writeZip(await Promise.all(readZip(file).map(async entry => ({ path: `Pascal/${entry.path}`, bytes: await entry.read(), compress: false }))), new Date())
+    const refolded = await writeZip(
+      await Promise.all(readZip(file).map(async entry => ({ path: `Pascal/${entry.path}`, bytes: await entry.read(), compress: false }))),
+      new Date(),
+    )
 
     expect((await readProfileFile(refolded)).profile.name).toBe('Pascal')
     expect(isProfileFile(refolded)).toBe(true)
@@ -143,7 +187,9 @@ describe('profile files', () => {
     // The game's entry announces 300 MB: over what a game archive takes for one file, under what a profile file takes.
     const view = new DataView(file.buffer)
     let position = view.getUint32(file.length - 22 + 16, true)
-    while (!new TextDecoder().decode(file.subarray(position + 46, position + 46 + view.getUint16(position + 28, true))).startsWith('games/')) {
+    const entryNameAt = (entryPosition: number) =>
+      new TextDecoder().decode(file.subarray(entryPosition + 46, entryPosition + 46 + view.getUint16(entryPosition + 28, true)))
+    while (!entryNameAt(position).startsWith('games/')) {
       position += 46 + view.getUint16(position + 28, true) + view.getUint16(position + 30, true) + view.getUint16(position + 32, true)
     }
     view.setUint32(position + 24, 300 * 1024 * 1024, true)
@@ -157,25 +203,56 @@ describe('profile files', () => {
 
   it('are not made larger than importing reads: the export stops before the game that would not fit', async () => {
     const archiveOf = vi.fn(() => Promise.resolve(new Uint8Array(600)))
-    const contents = { profile: { id: 'p', name: 'Pascal' }, games: [{ id: 'one', name: 'One' }, { id: 'two', name: 'Two' }, { id: 'three', name: 'Three' }], archiveOf, saves: [], progress: [], settings: null, gameSettings: {}, look: null, language: null, samples: {}, pin: null }
+    const contents = {
+      profile: { id: 'p', name: 'Pascal' },
+      games: [
+        { id: 'one', name: 'One' },
+        { id: 'two', name: 'Two' },
+        { id: 'three', name: 'Three' },
+      ],
+      archiveOf,
+      saves: [],
+      progress: [],
+      settings: null,
+      gameSettings: {},
+      look: null,
+      language: null,
+      samples: {},
+      pin: null,
+    }
 
-    const error = await writeProfileFile(contents, new Date(), { ...PROFILE_ZIP_LIMITS, maximumTotalSize: 1500 }).catch((caught: unknown) => caught)
+    const limits = { ...PROFILE_ZIP_LIMITS, maximumTotalSize: 1500 }
+    const error = await writeProfileFile(contents, new Date(), limits).catch((caught: unknown) => caught)
 
     expect(error).toBeInstanceOf(ProfileFileError)
     expect(archiveOf).toHaveBeenCalledTimes(2)
     const atTwoGigabytes = new ProfileFileError({ code: 'tooLarge', maximumSize: PROFILE_ZIP_LIMITS.maximumTotalSize })
-    expect(describeError(atTwoGigabytes, 'en')).toBe('This profile is too large for one file: a profile file holds at most 2 GB. Remove a few games from its library, then export it again.')
-    expect(describeError(atTwoGigabytes, 'fr')).toBe('Ce profil est trop volumineux pour un seul fichier\u00a0: un fichier de profil contient au plus 2\u00a0Go. Retirez quelques jeux de sa bibliothèque, puis exportez-le de nouveau.')
+    expect(describeError(atTwoGigabytes, 'en')).toBe(
+      'This profile is too large for one file: a profile file holds at most 2 GB. Remove a few games from its library, then export it again.',
+    )
+    expect(describeError(atTwoGigabytes, 'fr')).toBe(
+      'Ce profil est trop volumineux pour un seul fichier\u00a0: un fichier de profil contient au plus 2\u00a0Go. Retirez quelques jeux de sa bibliothèque, puis exportez-le de nouveau.',
+    )
   })
 
   it('are named after the profile, in the player’s language', () => {
-    expect([profileFileName('Pascal', 'en'), profileFileName('Pascal', 'fr'), profileFileName('a/b:', 'fr'), profileFileName('***', 'en')])
-      .toEqual(['Pascal - Datajack profile.zip', 'Pascal - profil Datajack.zip', 'ab - profil Datajack.zip', 'Profile - Datajack profile.zip'])
+    expect([
+      profileFileName('Pascal', 'en'),
+      profileFileName('Pascal', 'fr'),
+      profileFileName('a/b:', 'fr'),
+      profileFileName('***', 'en'),
+    ]).toEqual([
+      'Pascal - Datajack profile.zip',
+      'Pascal - profil Datajack.zip',
+      'ab - profil Datajack.zip',
+      'Profile - Datajack profile.zip',
+    ])
   })
 
   describe('refuse, worded for players', () => {
     const refusal = async (bytes: Uint8Array<ArrayBuffer>) => readProfileFile(bytes).then(() => null, (error: unknown) => error)
-    const profileJson = (value: unknown) => writeZip([{ path: PROFILE_FILE_PATH, bytes: encoder.encode(JSON.stringify(value)), compress: true }], new Date())
+    const profileJson = (value: unknown) =>
+      writeZip([{ path: PROFILE_FILE_PATH, bytes: encoder.encode(JSON.stringify(value)), compress: true }], new Date())
 
     it('a file that is no profile file, a game, a newer format, a damaged one', async () => {
       const errors = [
@@ -183,7 +260,9 @@ describe('profile files', () => {
         await refusal(await gameArchive('The Letter', 'letter')),
         await refusal(await profileJson({ profileFormat: 2 })),
         await refusal(await profileJson({ profileFormat: 1, profile: { id: '../up', name: 'Pascal' }, games: [] })),
-        await refusal(await profileJson({ profileFormat: 1, profile: { id: 'p', name: 'Pascal' }, games: [{ id: 'letter', name: 'The Letter' }] })),
+        await refusal(
+          await profileJson({ profileFormat: 1, profile: { id: 'p', name: 'Pascal' }, games: [{ id: 'letter', name: 'The Letter' }] }),
+        ),
       ]
       expect(errors.every(error => error instanceof ProfileFileError)).toBe(true)
       expect(errors.map(error => describeError(error, 'en'))).toEqual([
@@ -203,10 +282,24 @@ describe('profile files', () => {
     })
 
     it('a game of the file that cannot be installed, saying which and why', async () => {
-      const contents = { profile: { id: 'p', name: 'Pascal' }, games: [{ id: 'letter', name: 'The Letter' }], archiveOf: () => Promise.resolve(encoder.encode('not a zip')), saves: [], progress: [], settings: null, gameSettings: {}, look: null, language: null, samples: {}, pin: null }
+      const contents = {
+        profile: { id: 'p', name: 'Pascal' },
+        games: [{ id: 'letter', name: 'The Letter' }],
+        archiveOf: () => Promise.resolve(encoder.encode('not a zip')),
+        saves: [],
+        progress: [],
+        settings: null,
+        gameSettings: {},
+        look: null,
+        language: null,
+        samples: {},
+        pin: null,
+      }
       const error = await refusal(await writeProfileFile(contents, new Date()))
       expect(describeError(error, 'en')).toBe('The Letter, in this file, cannot be installed: This file is not a ZIP archive')
-      expect(describeError(error, 'fr')).toBe('Le jeu The Letter de ce fichier ne peut pas être installé : Ce fichier n’est pas une archive ZIP')
+      expect(describeError(error, 'fr')).toBe(
+        'Le jeu The Letter de ce fichier ne peut pas être installé : Ce fichier n’est pas une archive ZIP',
+      )
     })
 
     it('a PIN asking more rounds than any Datajack would, which would keep the page busy', () => {
@@ -252,8 +345,12 @@ describe('zips locked with a password', () => {
       const asGame = await new GameLibrary(memoryLibraryStorage().storage).install(bytes, 'p').catch((error: unknown) => error)
       for (const error of [asProfile, asGame]) {
         expect(error).toBeInstanceOf(ArchiveError)
-        expect(describeError(error, 'en')).toBe('This file is locked with a password, which Datajack cannot open. Unzip it with its password, zip what it holds again without one, then use that new file.')
-        expect(describeError(error, 'fr')).toBe('Ce fichier est protégé par un mot de passe, que Datajack ne sait pas ouvrir. Décompressez-le avec son mot de passe, compressez de nouveau son contenu sans mot de passe, puis utilisez ce nouveau fichier.')
+        expect(describeError(error, 'en')).toBe(
+          'This file is locked with a password, which Datajack cannot open. Unzip it with its password, zip what it holds again without one, then use that new file.',
+        )
+        expect(describeError(error, 'fr')).toBe(
+          'Ce fichier est protégé par un mot de passe, que Datajack ne sait pas ouvrir. Décompressez-le avec son mot de passe, compressez de nouveau son contenu sans mot de passe, puis utilisez ce nouveau fichier.',
+        )
       }
     }
   })
