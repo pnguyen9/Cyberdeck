@@ -78,7 +78,10 @@ const props = defineProps<{
   ignoresLocks?: boolean
   /** Lets an author testing the story skip any text, not only what was read before. */
   skipsUnread?: boolean
-  /** Whether the settings are this game's own rather than the profile's; left out, the choice is not offered. */
+  /**
+   * Whether the settings are this game's own rather than the profile's. When left out, the choice is
+   * not offered.
+   */
   hasOwnSettings?: boolean
 }>()
 /** `newGame`: the end screen asks for the game again from its start, as the library's *New game* starts it. */
@@ -94,7 +97,10 @@ const text = useMessages(playerMessages)
 /** The end screen speaks the game's language, whoever plays it. */
 const storyText = computed(() => storyMessages[storyLocale(props.story.project)])
 const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
-/** The key a menu's button shows beside its name, when the player asks for them (`showKeys`); empty for none. */
+/**
+ * The key a menu's button shows beside its name, when the player asks for keys (`showKeys`). Empty
+ * for none.
+ */
 function menuKey(action: PlayerAction): string {
   const key = settings.value.showKeys ? firstKeyOf(settings.value.bindings, action) : undefined
   return key === undefined ? '' : describeInput(key, locale.value, keyboardLayout.value)
@@ -105,7 +111,7 @@ const bindings = computed(() => settings.value.bindings)
 const runtime = new StoryRuntime(props.story)
 const catalog = createStageCatalog(props.story)
 const openPanel = ref<PlayerPanel>('none')
-/** The text box and the menu hidden, to look at the picture; any input shows them again. */
+/** The text box and the menu hidden, to look at the picture. Any input shows them again. */
 const isTextHidden = ref(false)
 const videoElement = useTemplateRef<HTMLVideoElement>('video')
 
@@ -119,7 +125,7 @@ const playerProgress = useProgress({
   now,
   isMissingChapters: () => missingChapters.value,
 })
-/** What this profile has seen of the game over every playthrough; loaded before the game starts. */
+/** What this profile has seen of the game over every playthrough. Loaded before the game starts. */
 const { progress, notePlayedNow } = playerProgress
 const cues = useCues({
   audio: createBrowserAudio(),
@@ -190,7 +196,7 @@ const {
 } = playback
 
 /**
- * The reason the player is told why they cannot go back, save or load; null while nothing is locked.
+ * The reason the player is told why they cannot go back, save or load. Null while nothing is locked.
  * A part played as a game, `[game mode]`, or forward only, `[no going back]`, locks them. A lock
  * `until an ending` lifts once the player has reached an ending of the game.
  */
@@ -200,7 +206,7 @@ const lockedNote = computed((): string | null => {
     : lock === 'gameMode' ? text.value.gameModeLocked
     : text.value.storyLocked(snapshot.value.stage.noGoingBack === 'untilEnding')
 })
-/** Counters shown as bars, as they stand now; the snapshot changes whenever one of them may. */
+/** Counters shown as bars, as they stand. The snapshot changes whenever one of them may. */
 const gauges = computed(() => snapshot.value.stage.gauges.length === 0 ? [] : runtime.gaugesShown())
 const { message: notice, show: showNotice } = useNotice(scheduler)
 const { slotSummaries, saveFile, autosave, openSlots, pickSlot, resume, writing: autosaving } = useSaves({
@@ -274,8 +280,9 @@ document.adoptedStyleSheets = [...document.adoptedStyleSheets, authorSheet]
 watch(() => props.story.project.css, css => authorSheet.replaceSync(checkAuthorCss(css).css), { immediate: true })
 
 /**
- * The game's fonts, which its CSS names: read as bytes and given to the page, nothing loaded from
- * elsewhere; taken away with the story. A font that cannot be read leaves its text in another font.
+ * The game's fonts, which its CSS names. They are read as bytes and given to the page, so nothing is
+ * loaded from elsewhere. They are taken away with the story. A font that cannot be read leaves its
+ * text in another font.
  */
 const loadedFonts: FontFace[] = []
 let isLeaving = false
@@ -296,7 +303,7 @@ async function loadFonts() {
 }
 void loadFonts()
 const pageStyles = computed(() => page.value === null ? [] : stylesOf(page.value))
-/** In full-screen text, the pages of the screen, up to the one shown; null in a text box. */
+/** In full-screen text, the pages of the screen, up to the one shown. Null in a text box. */
 const fullScreenPages = computed(() => snapshot.value.stage.textMode !== 'full'
   ? null
   : screenful.value.map(shownPage => ({
@@ -307,13 +314,16 @@ const fullScreenPages = computed(() => snapshot.value.stage.textMode !== 'full'
     text: shownPage.text,
     styles: stylesOf(shownPage),
   })))
-/** Where the speaker stands, for the name plate to sit above; null when not on stage. */
+/** Where the speaker stands, for the name plate to sit above. Null when the speaker is not on stage. */
 const speakerX = computed(() => snapshot.value.stage.characters.find(onStage => onStage.characterId === page.value?.speakerId)?.x ?? null)
 const speakerName = computed(() => page.value?.speakerId == null ? null : characterName(page.value.speakerId))
 const musicUrl = computed(() => snapshot.value.stage.musicId === null ? null : catalog.musicUrl(snapshot.value.stage.musicId))
 /**
- * What screen readers announce: each page whole as it appears, rather than letter by letter as it is
- * typed; the options of a choice; the name asked for; the end. Nothing while a video plays.
+ * What screen readers announce. Nothing is announced while a video plays. Otherwise:
+ * - each page whole as it appears, not letter by letter as it is typed;
+ * - the options of a choice;
+ * - the name asked for;
+ * - the end.
  */
 // eslint-disable-next-line vue/return-in-computed-property -- the switch covers every type of step, which TypeScript checks
 const announcement = computed(() => {
@@ -362,7 +372,10 @@ const { isConfirmingNewGame, isToBeContinued, startNewGame, cancelNewGame } = us
   focusAsker: () => newGameButton.value?.focus(),
 })
 
-/** The map, once a choice was reached; for an author testing the story, from the start, every path shown. */
+/**
+ * The map, once a choice was reached. For an author testing the story, the map is there from the
+ * start, with every path shown.
+ */
 const isMapOffered = computed(() => props.canOpenMap && (progress.value.points.length > 0 || props.canInspect))
 /** The looks of a reserved style, `chapter title` or `ending`: its properties, and its class in the game's CSS. */
 function reservedStyleClasses(styleName: string): string[] {
@@ -452,7 +465,10 @@ function playEffect(cue: StageEffectCue) {
   }
 }
 
-/** Starts the video once shown; a browser that refuses to play sound before a click plays it muted rather than not at all. */
+/**
+ * Starts the video once it is shown. A browser that refuses to play sound before a click plays it
+ * muted, so that it still plays.
+ */
 watch(videoElement, element => {
   if (element !== null) {
     element.volume = settings.value.musicVolume
@@ -680,7 +696,7 @@ const quickMenuTop = computed(() => quickMenuBottom.value + quickMenuHeight.valu
 /** The menu's top edge on the stage's left: folded, it keeps only ☰, at its right end, and the left is free down to its row. */
 const quickMenuTopLeft = computed(() => isMenuFolded.value ? quickMenuBottom.value : quickMenuTop.value)
 
-/** Follows the height of an element while it is shown; null once it is gone. */
+/** Follows the height of an element while it is shown. Null once it is gone. */
 function observeHeight(element: () => unknown, onHeight: (height: number | null) => void) {
   const observer = new ResizeObserver(([entry]) => {
     if (entry !== undefined) {
@@ -1306,7 +1322,7 @@ onUnmounted(() => {
   -webkit-user-select: text;
 }
 
-/* Above the box and the speaker's name plate, wherever it stands; ☰ at the end of its last row. */
+/* Above the box and the speaker's name plate, wherever it stands. ☰ goes at the end of its last row. */
 .quick-menu {
   position: absolute;
   right: var(--menu-right);
@@ -1408,7 +1424,10 @@ onUnmounted(() => {
   margin: 0;
 }
 
-/* A chapter's title over the stage, before its text; the style `chapter title` and the game's CSS give it its looks. */
+/*
+ * A chapter's title over the stage, before its text. The style `chapter title` and the game's CSS
+ * give it its looks.
+ */
 /* The default looks sit on the card and are inherited: a style's class on the title itself wins over them. */
 /* The player's accessibility settings, over the game's own styles. */
 .readable-font :deep(.textbox .text),

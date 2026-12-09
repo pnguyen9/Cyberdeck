@@ -4,7 +4,7 @@
  * The shelf's record of the samples each profile installed is one key for all (`SAMPLES_KEY`).
  */
 
-/** The profiles themselves, in the browser; the desktop keeps them in a file. */
+/** The profiles themselves, in the browser. The desktop keeps them in a file. */
 export const PROFILES_KEY = 'datajack:profiles'
 
 /**
@@ -16,11 +16,14 @@ export const settingsKey = (profileId: string) => `datajack:settings:${profileId
 export const gameSettingsKey = (profileId: string, gameId: string) => `${settingsKey(profileId)}:game:${gameId}`
 export const ASIDE_SUFFIX = ':aside'
 
-/** Datajack's own look, the device's; each profile's under `<this>:<profile>`. */
+/** Datajack's own look, the device's. Each profile's look is kept under `<this>:<profile>`. */
 export const DEVICE_LOOK_KEY = 'datajack:look'
 export const lookKey = (profileId: string) => `${DEVICE_LOOK_KEY}:${profileId}`
 
-/** The device's language: the profiles screen's, before anyone is chosen; the last one a profile chose. */
+/**
+ * The device's language, used by the profiles screen before anyone is chosen. It is the last
+ * language a profile chose.
+ */
 export const LANGUAGE_KEY = 'datajack:language'
 export const profileLanguageKey = (profileId: string) => `${LANGUAGE_KEY}:${profileId}`
 

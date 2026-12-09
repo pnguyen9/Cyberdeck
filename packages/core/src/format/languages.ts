@@ -3,10 +3,11 @@ import { required } from '../required'
 import { omit } from '../omit'
 
 /**
- * A story in several languages: one structure, its chapters in order, its scenes and its names, and
- * each language a set of texts laid over it. A chapter document holds its text in the project's first
- * language, and the others in `translations`; whatever reads a chapter reads it in one language, through
- * `chapterIn`. A chapter a language has no text for yet is hollow in it, its title standing in.
+ * A story in several languages: one structure, made of its chapters in order, its scenes and its
+ * names, with each language a set of texts laid over it. A chapter document holds its text in the
+ * project's first language, and the others in `translations`. Whatever reads a chapter reads it in
+ * one language, through `chapterIn`. A chapter that a language has no text for yet is hollow in it,
+ * and its title stands in.
  */
 
 const namers = new Map<string, Intl.DisplayNames>()
@@ -54,7 +55,10 @@ export function firstLanguageOf(project: ProjectDocument): string {
   return required(languagesOf(project)[0], 'story language')
 }
 
-/** A chapter or a scene as read in one language: its title, pages and source in it; `hollow` when it has none yet. */
+/**
+ * A chapter or a scene as read in one language: its title, pages and source in it. `hollow` when it
+ * has none yet.
+ */
 export interface ChapterView extends ChapterDocument {
   language: string
 }
@@ -81,7 +85,7 @@ export function chapterIn(chapter: ChapterDocument, language: string, project: P
 }
 
 /**
- * The stored chapter with the text of a view put back in its language, the other languages kept; a
+ * The stored chapter with the text of a view put back in its language, the other languages kept. A
  * chapter new to the story, made from a language other than the first, is hollow in the first.
  */
 export function withTextOf(

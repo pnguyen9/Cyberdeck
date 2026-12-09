@@ -10,13 +10,13 @@ import { required } from '../required'
 export interface ZipEntryToWrite {
   path: string
   bytes: Uint8Array<ArrayBuffer>
-  /** Text compresses well; images and sounds are compressed already and are better stored. */
+  /** Text compresses well. Images and sounds are compressed already and are better stored. */
   compress: boolean
 }
 
 export interface ZipEntry {
   path: string
-  /** As declared by the archive; reading checks it. */
+  /** As declared by the archive. Reading checks it. */
   size: number
   read: () => Promise<Uint8Array<ArrayBuffer>>
 }
@@ -123,7 +123,10 @@ export async function writeZip(
   return concatenate([...localParts, ...centralParts, end])
 }
 
-/** Lists the files of an archive; directories are left out. Throws when the archive is malformed or over the limits. */
+/**
+ * Lists the files of an archive. Directories are left out. Throws when the archive is malformed or
+ * over the limits.
+ */
 export function readZip(bytes: Uint8Array<ArrayBuffer>, limits: ZipLimits = DEFAULT_ZIP_LIMITS): ZipEntry[] {
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const endOffset = findEndOfCentralDirectory(view)

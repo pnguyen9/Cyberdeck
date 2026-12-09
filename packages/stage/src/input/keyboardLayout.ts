@@ -38,7 +38,10 @@ export async function readKeyboardLayout(reader: LayoutReader | undefined, sched
 
 const KEYBOARD_LAYOUT: InjectionKey<KnownLayout> = Symbol('keyboard layout')
 
-/** Gives the layout read to every screen of the application, from its `main.ts`: `createApp(App).use(keyboardLayoutPlugin(layout))`. */
+/**
+ * Gives the layout read to every screen of the application. Installed from the application's
+ * `main.ts`: `createApp(App).use(keyboardLayoutPlugin(layout))`.
+ */
 export function keyboardLayoutPlugin(layout: KnownLayout) {
   return {
     install(app: App) {

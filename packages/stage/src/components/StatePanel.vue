@@ -28,7 +28,7 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; change: [change: HeldChange] }>()
 const text = useMessages(playerMessages)
 
-/** Decisions and counters as `{…}` shows them in the text; names only once the player gave them. */
+/** Decisions and counters as `{…}` shows them in the text. Names only once the player gave them. */
 const readValues = computed(() => valuesReader(props.story.project))
 const valueOf = computed(() => readValues.value(props.snapshot))
 /** Each value as shown, with what changing it by hand needs: the identifiers, the values held. */
@@ -65,8 +65,8 @@ const panel = useTemplateRef<HTMLElement>('panel')
 useDialogFocus(() => panel.value)
 
 /**
- * The story goes on beside the panel, its keys working while the panel has the focus; Escape closes
- * the panel, and the keys that scroll it or change one of its fields stay the panel's.
+ * The story goes on beside the panel, and its keys work while the panel has the focus. Escape closes
+ * the panel. The keys that scroll it or change one of its fields stay the panel's.
  */
 function onKeydown(event: KeyboardEvent) {
   if (event.code === 'Escape') {

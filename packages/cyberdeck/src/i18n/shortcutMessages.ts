@@ -52,7 +52,7 @@ const en = {
     'Editing a page': ['[ suggests a tag', '↑ ↓ choose a suggestion, Enter or Tab takes it', 'Backspace and Delete remove a tag whole, ← → step over it'],
     Everywhere: [],
   } satisfies Record<ShortcutScreen, string[]>,
-  /** Keys as their keyboards name them; others go by `KeyboardEvent.key`. */
+  /** Keys as their keyboards name them. Other keys go by `KeyboardEvent.key`. */
   keyNames: {
     ' ': 'Space',
     ArrowLeft: '←',

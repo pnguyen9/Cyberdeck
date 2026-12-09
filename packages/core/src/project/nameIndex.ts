@@ -75,7 +75,7 @@ export function storyFlow(chapters: readonly ChapterDocument[], scenes: readonly
   const playStops = (play: StoredNode): boolean => {
     const sceneId = play.type === 'play' ? play.sceneId : ''
     if (!stopsById.has(sceneId)) {
-      // The import refuses scenes playing themselves; were one there, it is taken to come back.
+      // The import refuses scenes playing themselves. If one were there, it is taken to come back.
       stopsById.set(sceneId, false)
       const scene = scenesById.get(sceneId)
       stopsById.set(sceneId, scene !== undefined && alwaysStops(scene.nodes, playStops))
@@ -110,7 +110,8 @@ export function indexNames(project: ProjectDocument, documents: readonly Chapter
   )
 
   const use = (kind: NameKind, id: string, entry: NameUse) => names.get(`${kind}:${id}`)?.uses.push(entry)
-  // `{…}` names a decision or a counter as written; a name asked for, also shown so, is no name of the index.
+  // `{…}` names a decision or a counter as written. A name asked for is also shown this way, but it
+  // is no name of the index.
   const shownNames = new Map<string, { kind: NameKind; id: string }>([
     ...project.decisions.map(decision => [normalizeName(decision.name), { kind: 'decision' as const, id: decision.id }] as const),
     ...project.counters.map(counter => [normalizeName(counter.name), { kind: 'counter' as const, id: counter.id }] as const),
@@ -298,8 +299,10 @@ export function indexNames(project: ProjectDocument, documents: readonly Chapter
 }
 
 /**
- * Where a declared decision, counter or style lives: in a chapter, at its definition node; in the
- * project's definitions; or nowhere, made by use alone.
+ * Where a declared decision, counter or style lives:
+ * - in a chapter, at its definition node;
+ * - in the project's definitions;
+ * - nowhere, when it is made by use alone.
  */
 export type DefinitionHome = { type: 'chapter'; documentId: string; nodeId: string } | { type: 'definitions' } | { type: 'implicit' }
 
@@ -330,8 +333,8 @@ export type NameWarningCode =
   | 'sceneNeverPlayed'
 
 /**
- * What looks forgotten, as an IDE would point it out. A `warning` changes how the story plays (a
- * condition that never holds, an ending no player reaches); a `notice` is only unused.
+ * What looks forgotten, as an IDE would point it out. A `warning` changes how the story plays, such
+ * as a condition that never holds or an ending no player reaches. A `notice` is only unused.
  */
 export interface NameWarning {
   severity: 'warning' | 'notice'
@@ -449,8 +452,8 @@ export function placeLabels(
 }
 
 /**
- * Says where a place is, `Chapter 2 — Rooftop · page 7a`, or the chapter alone for its `[only if]`;
- * the labels of a chapter are made the first time one of its places is asked for.
+ * Says where a place is, such as `Chapter 2 — Rooftop · page 7a`, or the chapter alone for its
+ * `[only if]`. The labels of a chapter are made the first time one of its places is asked for.
  */
 export function placeDescriber(
   documents: readonly ChapterDocument[],

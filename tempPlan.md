@@ -633,3 +633,17 @@ One line per task, added in the task's own commit.
   changed files. Later passes may take the next densest ones (`profileFile`'s format, `matchAssets`,
   `progress.ts`, `counterNumbers`, `exportText`, `touchTracker`). Next: the closing phase, step A,
   the architecture audit by a fresh reviewer.
+- Item 8, final pass (2026-12-09): every remaining dense comment rewritten as plain sentences, this
+  commit. First the six files the first pass left: `profileFile` (its file format as a nested bullet
+  list), `matchAssets`, `progress.ts`, `counterNumbers`, `exportText` and `touchTracker`. Then a sweep
+  of `packages/*/src` by a scan for chained semicolons, packed colons, nested parentheses and comment
+  lines over 140 characters, every package covered (core, stage, cyberdeck, datajack, desktop):
+  about 400 comments in 156 files in all, the six included. Semicolon-joined clauses split into
+  sentences, lists of cases written as bullet lists, every fact and why kept; the scan finds no
+  comment with a mid-sentence semicolon left. Two comments that did not match their code were
+  corrected: `ProgressData` said a point is told apart by its stage (the key has left it out since
+  3.2), and `createTouchTracker` said `onSwipe` gets the element touched (it gets the direction).
+  Comments only: no code line changed (the diff's added and removed lines are all comment lines).
+  Tests: 890; typecheck passes; ESLint 0 errors on the changed files, the warnings those files had
+  before unchanged. Item 8 is complete. Next: the closing phase, step A, the architecture audit by a
+  fresh reviewer.

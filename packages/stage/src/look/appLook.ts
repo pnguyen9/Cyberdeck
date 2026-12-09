@@ -126,7 +126,7 @@ export const PRESET_LOOKS: Readonly<Record<LookPreset, AppLook>> = {
 
 export const DEFAULT_APP_LOOK: AppLook = PRESET_LOOKS.cyberpunk
 
-/** The preset a look is, unchanged; null once anything was changed in depth. */
+/** The preset a look is, unchanged. Null once anything was changed in depth. */
 export function presetOf(look: AppLook): LookPreset | null {
   return LOOK_PRESETS.find(preset => sameLook(PRESET_LOOKS[preset], look)) ?? null
 }
@@ -326,7 +326,10 @@ export function focusColourOf(look: AppLook): string {
   return worstContrast(look.accentColour, look) >= VISIBLE_CONTRAST ? look.accentColour : look.textColour
 }
 
-/** The CSS custom properties the apps' styles are written with, for a look; `preset`, when it is known already. */
+/**
+ * The CSS custom properties the apps' styles are written with, for a look. `preset` is given when it
+ * is known already.
+ */
 export function lookVariables(look: AppLook, preset: LookPreset | null = presetOf(look)): Record<string, string> {
   const background = backgroundOf(look)
   const ground = groundOf(look)
@@ -404,8 +407,8 @@ export interface KeptLook {
 }
 
 /**
- * A look kept in a `Storage` (`localStorage`) under one key, the last custom look with it;
- * unreadable or unwritable storage keeps the default.
+ * A look kept in a `Storage` (`localStorage`) under one key, with the last custom look. Unreadable
+ * or unwritable storage keeps the default.
  */
 export function createAppLookStore(storage: () => Storage, key: string) {
   return {

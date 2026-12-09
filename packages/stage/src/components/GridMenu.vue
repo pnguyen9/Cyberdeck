@@ -15,14 +15,16 @@ import { marksTile, MOUSE_BUTTON, type Bindings } from '../input/bindings'
 import { createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
 
 /**
- * A choice shown as rows of picture buttons: each place shows the picture its list names, or the
- * value itself without one. The arrows move from tile to tile, Enter or Space picks; the story's
+ * A choice shown as rows of picture buttons. Each place shows the picture its list names, or the
+ * value itself without one. The arrows move from tile to tile, and Enter or Space picks. The story's
  * own keys wait while the grid has the focus.
  *
- * `start`: the tile focused first, the one picked last, so that the keyboard goes on from there.
- * `bindings`: the player's, whose *Mark a tile* inputs mark on a grid that marks.
- * `area`: what the grid may take on the stage, from `top` down, above the menu and clear of the gauges.
- * `touchSurroundings`: the player's, for its long presses.
+ * - `start`: the tile focused first, which is the one picked last, so that the keyboard goes on from
+ *   there.
+ * - `bindings`: the player's. Their *Mark a tile* inputs mark on a grid that marks.
+ * - `area`: what the grid may take on the stage, from `top` down, above the menu and clear of the
+ *   gauges.
+ * - `touchSurroundings`: the player's, for its long presses.
  */
 const props = defineProps<{
   grid: StoredGrid

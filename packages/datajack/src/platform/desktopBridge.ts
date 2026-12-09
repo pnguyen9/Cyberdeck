@@ -7,7 +7,7 @@ declare global {
   }
 }
 
-/** The desktop player's bridge to its main process; undefined when the page runs in a browser. */
+/** The desktop player's bridge to its main process. Undefined when the page runs in a browser. */
 export function findDesktopBridge(): DesktopBridge | undefined {
   return window.datajackDesktop
 }

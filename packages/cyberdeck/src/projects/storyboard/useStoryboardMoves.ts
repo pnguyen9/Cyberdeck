@@ -65,7 +65,10 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
     cutIds.value = []
   }, { immediate: true })
 
-  /** Applies a move to the chapter shown, then follows the nodes moved; false when the move changes nothing. */
+  /**
+   * Applies a move to the chapter shown, then follows the nodes moved. False when the move changes
+   * nothing.
+   */
   async function applyMove(
     nodeIds: readonly string[],
     transform: (current: ChapterDocument, changedAt: string) => ChapterDocument,
@@ -93,7 +96,7 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
   const moveTo = (nodeIds: readonly string[], slot: DropSlot, successMessage?: string) =>
     applyMove(nodeIds, (current, changedAt) => moveNodes(current, nodeIds, slot, changedAt), successMessage)
 
-  /** One place back or forth; past the start or end of a branch, out of the block. */
+  /** One place back or forth. Past the start or end of a branch, out of the block. */
   async function stepSelection(direction: -1 | 1) {
     const ids = shownSelection.value.ids
     await applyMove(ids, (current, changedAt) => stepNodes(current, ids, direction, changedAt))
@@ -187,7 +190,7 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
     }, () => open.canUndo ? messages().undone : messages().undoneLast)
   }
 
-  /** Forgets the nodes cut; false when none were. */
+  /** Forgets the nodes cut. False when none were. */
   function forgetCut(): boolean {
     if (cutIds.value.length === 0) {
       return false
@@ -196,7 +199,10 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
     return true
   }
 
-  /** Starts dragging the selection, or the element alone when it is not selected; the count dragged, null when nothing is. */
+  /**
+   * Starts dragging the selection, or the element alone when it is not selected. Returns the count
+   * dragged, or null when nothing is.
+   */
   function startDrag(elementId: string): number | null {
     const item = itemsById.value.get(elementId)
     if (item === undefined || item.element === null) {
@@ -219,7 +225,10 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
     dropTarget.value = { elementId, side: pointerX < rect.left + rect.width / 2 ? 'before' : 'after' }
   }
 
-  /** Over the empty end of a list, nodes go after its last element; outside every list, after the last list's. */
+  /**
+   * Over the empty end of a list, nodes go after its last element. Outside every list, they go after
+   * the last list's last element.
+   */
   function dragOverLane(laneIndex: number | null) {
     if (!isDragging.value || level.value === null) {
       return

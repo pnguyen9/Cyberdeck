@@ -18,7 +18,7 @@ const props = defineProps<{
     text: string
     styles: readonly StyledPart[]
   }[]
-  /** Characters shown of the last page; earlier ones are complete. */
+  /** Characters shown of the last page. Earlier pages are complete. */
   visibleLength: number
   isComplete: boolean
 }>()

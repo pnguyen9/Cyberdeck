@@ -24,9 +24,13 @@ import { useProjectModel } from './projectModel'
 import { safeFileName, usePreparedDownload } from './preparedDownload'
 
 /**
- * The story as the storyboard's first level: each chapter a card, in playing order; chapters following
- * one another under one condition gathered in a route, the condition written once; scenes apart, as
- * what chapters call. Enter opens a chapter, and chapters move as cards do.
+ * The story as the storyboard's first level:
+ * - each chapter is a card, in playing order;
+ * - chapters following one another under one condition are gathered in a route, the condition
+ *   written once;
+ * - scenes stand apart, as what chapters call.
+ *
+ * Enter opens a chapter, and chapters move as cards do.
  */
 const emit = defineEmits<{ open: [documentId: string]; import: [] }>()
 const { open, project, chapters, scenes, documents, language, act } = useProjectModel()

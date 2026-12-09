@@ -49,8 +49,9 @@ onMounted(() => {
 })
 
 /**
- * A press on a box selects it once released without moving; a press anywhere then dragged moves the
- * map. The box is noted on the press: once the pointer is captured, the release lands on the viewport.
+ * A press on a box selects it once released without moving. A press anywhere then dragged moves the
+ * map. The box is noted on the press, since once the pointer is captured, the release lands on the
+ * viewport.
  */
 let drag: { x: number; y: number; panX: number; panY: number; moved: boolean; boxId: string | null } | null = null
 function onPointerDown(event: PointerEvent) {
@@ -88,7 +89,7 @@ function onWheel(event: WheelEvent) {
   }
 }
 
-/** A box reached with Tab is brought into view; Enter or Space selects it. */
+/** A box reached with Tab is brought into view. Enter or Space selects it. */
 function onBoxFocus(box: GraphBox) {
   const rect = viewport.value?.getBoundingClientRect()
   if (rect === undefined) {
@@ -104,8 +105,8 @@ function onBoxFocus(box: GraphBox) {
 }
 
 /**
- * Enter on a box selects it and moves to its panel, whose buttons are then a Tab away rather than
- * past every box after it; Esc in the panel comes back to the box.
+ * Enter on a box selects it and moves to its panel. The panel's buttons are then a Tab away, and not
+ * past every box after it. Esc in the panel comes back to the box.
  */
 const openButton = useTemplateRef<HTMLButtonElement>('openButton')
 let boxLeft: SVGElement | null = null

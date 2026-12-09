@@ -3,12 +3,12 @@ import { actionForKey, actionForMouseButton, actionForWheel, MOUSE_BUTTON, type 
 import { actionForSwipe, type TouchGesture } from './touchGestures'
 import type { Clock } from '../playback/timers'
 
-/** A worn mouse sends two clicks a few milliseconds apart; a deliberate second click takes longer. */
+/** A worn mouse sends two clicks a few milliseconds apart. A deliberate second click takes longer. */
 export const MINIMUM_CLICK_INTERVAL_MILLISECONDS = 150
 /** Wheels and trackpads send bursts of events: one step at most per interval. */
 export const MINIMUM_WHEEL_INTERVAL_MILLISECONDS = 250
 
-/** The panel open over the stage, which takes the keyboard and the mouse; `none` for the stage itself. */
+/** The panel open over the stage, which takes the keyboard and the mouse. `none` for the stage itself. */
 export type PlayerPanel = 'none' | 'log' | 'journal' | 'save' | 'load' | 'settings'
 
 /** A key pressed. Times are on the injected clock, which is the clock of `Event.timeStamp`. */
@@ -68,7 +68,7 @@ export interface PlayerInputDependencies {
   clock: Clock
   bindings: () => Bindings
   openPanel: Ref<PlayerPanel>
-  /** The text box and the menu hidden, to look at the picture; any input shows them again. */
+  /** The text box and the menu hidden, to look at the picture. Any input shows them again. */
   isTextHidden: Ref<boolean>
   state: PlayerInputState
   commands: PlayerInputCommands
@@ -84,7 +84,10 @@ export interface PlayerInput {
   click: (click: ScreenClick) => void
   /** Whether the button pressed is a side one, whose default (browser history) is cancelled. */
   pressButton: (button: number) => boolean
-  /** Whether the button released is a side one, then done; its default is cancelled. */
+  /**
+   * Whether the button released is a side one, which is then handled here. Its default action is
+   * cancelled.
+   */
   releaseButton: (button: number) => boolean
   /**
    * The right button's menu event: it does what the right button is bound to. `isFromTouch`: the one
@@ -124,7 +127,8 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
 
   /** Whether what shows took the action: a video, hidden text, a title card, skipping. */
   function isTakenByWhatShows(action: PlayerAction): boolean {
-    // A video is passed by moving on, or by skipping; going back, the menus and leaving still work over it.
+    // A video is passed by moving on or by skipping. Going back, the menus and leaving still work
+    // over it.
     if (state.isVideoPlaying() && (action === 'advance' || action === 'skip' || action === 'hideText')) {
       commands.endVideo()
       return true
@@ -165,7 +169,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
         break
       case 'save':
       case 'load':
-        // A game at its end has nothing left to save; an earlier save can still be loaded.
+        // A game at its end has nothing left to save. An earlier save can still be loaded.
         if (action === 'load' || !state.isAtEnd()) {
           commands.openSlots(action)
         }
@@ -212,7 +216,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
   }
 
   function pressKey(press: KeyPress): boolean {
-    // Typing a name is not playing: its letters and Space are the player's; Escape still leaves.
+    // Typing a name is not playing, so letters and Space go to the name. Escape still leaves.
     if (press.focus === 'textField' && press.code !== 'Escape') {
       return false
     }

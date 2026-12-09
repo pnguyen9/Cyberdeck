@@ -1,4 +1,7 @@
-/** The elements a list renders, by key, to focus, measure or scroll to one; each item's function ref passes its element to `keep`. */
+/**
+ * The elements a list renders, by key, to focus, measure or scroll to one. Each item's function ref
+ * passes its element to `keep`.
+ */
 export function renderedElements() {
   const elements = new Map<string, HTMLElement>()
   return {

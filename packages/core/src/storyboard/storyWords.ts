@@ -1,7 +1,7 @@
 /**
  * The ordinary words core puts around names and story syntax in what the editor shows: places in a
- * chapter, and a few on markers. English unless the editor gives those of its language; the syntax
- * itself, `[set: …]` or `else`, is the same in every language.
+ * chapter, and a few on markers. They are English unless the editor gives those of its language. The
+ * syntax itself, such as `[set: …]` or `else`, is the same in every language.
  */
 export interface StoryWords {
   page: (number: string) => string

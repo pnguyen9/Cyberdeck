@@ -84,14 +84,18 @@ onBeforeUnmount(() => turnoverTimers.forEach(timer => timer.cancel()))
  */
 const UPPER_BODY_HEIGHT = 1300
 const UPPER_BODY_BELOW = 280
-/** Upper body, `near` zooms around the face; otherwise sizes change from the stage's bottom edge, so that nothing floats. */
+/**
+ * In upper body, `near` zooms around the face. Otherwise sizes change from the stage's bottom edge,
+ * so that nothing floats.
+ */
 const FACE_ORIGIN = '50% 15%'
 const STAGE_EDGE_ORIGIN = `50% ${((UPPER_BODY_HEIGHT - UPPER_BODY_BELOW) / UPPER_BODY_HEIGHT * 100).toFixed(2)}%`
 
 /**
- * Full body, sizes change around the feet, the lowest drawn row of the picture: a sprite with room
- * under its feet stands on the same line near or far. Worked out once per picture; the bottom edge
- * until then. Changes as each becomes known, read again by the characters below.
+ * In full body, sizes change around the feet, the lowest drawn row of the picture. That way, a
+ * sprite with room under its feet stands on the same line, near or far. The feet are worked out once
+ * per picture, and the bottom edge stands in until then. The value changes as each picture's feet
+ * become known, and the characters below read it again.
  */
 const feetKnown = ref<Readonly<Record<string, number>>>({})
 watch(() => props.stage.characters.flatMap(onStage => {
@@ -145,7 +149,10 @@ const characters = computed(() => props.stage.characters.map(onStage => {
   }
 }))
 
-/** Transitions the stage plays; any other name is a cut. Through a colour, the old background fades out first. */
+/**
+ * Transitions the stage plays. Any other name is a cut. Through a colour, the old background fades
+ * out first.
+ */
 const KNOWN_TRANSITIONS = new Set(['fade', 'black', 'white'])
 const transition = computed(() => {
   const announced = props.stage.backgroundTransition
@@ -157,7 +164,7 @@ const transition = computed(() => {
   }
 })
 
-/** Over the whole stage; without a file, its name stands in, on a plain picture. */
+/** Over the whole stage. Without a file, its name stands in, on a plain picture. */
 const illustration = computed(() => {
   const illustrationId = props.stage.illustrationId
   if (illustrationId === null) {
@@ -174,7 +181,7 @@ const illustration = computed(() => {
       }
 })
 
-/** Music with a file is heard; without one, its name stands in. */
+/** Music with a file is heard. Without one, its name stands in. */
 const silentMusicName = computed(() => {
   const musicId = props.stage.musicId
   return musicId === null || props.catalog.musicUrl(musicId) !== null ? null : props.catalog.musicName(musicId)
@@ -184,7 +191,7 @@ const AT_PLACE = 'translateX(-50%)'
 const FROM_LEFT = `translateX(calc(-50% - ${SLIDE_DISTANCE}))`
 const FROM_RIGHT = `translateX(calc(-50% + ${SLIDE_DISTANCE}))`
 
-/** Keyframes of an animation as it plays on entrance; exits play them backwards. */
+/** Keyframes of an animation as it plays on entrance. Exits play them backwards. */
 function keyframesOf(animation: ResolvedAnimation): Keyframe[] | null {
   switch (animation.kind) {
     case 'instant':
@@ -215,7 +222,7 @@ function play(element: Element, animation: ResolvedAnimation | undefined, direct
   running.oncancel = done
 }
 
-/** Characters enter and leave as the text says; the stage state keeps how. */
+/** Characters enter and leave as the text says. The stage state keeps how. */
 function onEnter(element: Element, done: () => void) {
   const characterId = (element as HTMLElement).dataset.characterId
   play(element, props.stage.characters.find(onStage => onStage.characterId === characterId)?.entrance, 'normal', done)
@@ -357,7 +364,7 @@ function onLeave(element: Element, done: () => void) {
   isolation: isolate;
 }
 
-/* `left` is the character's centre; moves glide over the duration the stage state gives. */
+/* `left` is the character's centre. Moves glide over the duration the stage state gives. */
 .character {
   position: absolute;
   bottom: 0;

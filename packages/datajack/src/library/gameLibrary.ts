@@ -33,7 +33,7 @@ export interface LibraryStorage {
   writeChapter: (profileId: string, gameId: string, chapter: ChapterDocument) => Promise<void>
   hasAsset: (fileName: string) => Promise<boolean>
   writeAsset: (fileName: string, bytes: Uint8Array<ArrayBuffer>) => Promise<void>
-  /** The content of a stored asset file; null when it is not stored. */
+  /** The content of a stored asset file. Null when it is not stored. */
   readAsset: (fileName: string) => Promise<Uint8Array<ArrayBuffer> | null>
   /** An address the page can load the asset from. */
   assetUrl: (fileName: string) => Promise<string>
@@ -65,7 +65,7 @@ export interface LibraryEntry {
   endingCount: number
   /** Illustrations of the game, for its gallery. */
   illustrationCount: number
-  /** Every chapter of the game; `included` tells whether it is installed. */
+  /** Every chapter of the game. `included` tells whether it is installed. */
   chapters: ArchivedChapter[]
   /** The languages the game can be played in, the story's first first. */
   languages: readonly string[]
@@ -75,7 +75,7 @@ export interface InstallOutcome {
   gameName: string
   release: string
   isNewGame: boolean
-  /** Titles of the chapters added and updated; null for a chapter without one. */
+  /** Titles of the chapters added and updated. Null for a chapter without one. */
   addedChapters: (string | null)[]
   updatedChapters: (string | null)[]
   /** True when the archive is older than what was installed: it only added missing chapters. */
@@ -83,9 +83,12 @@ export interface InstallOutcome {
 }
 
 export interface GameLibraryOptions {
-  /** The profiles there are; null, or an error, when they cannot be read. */
+  /** The profiles there are. Null, or an error, when they cannot be read. */
   knownProfiles?: () => Promise<readonly string[] | null>
-  /** Told once the earlier games are copied, with the profiles that received them; none when there were none. */
+  /**
+   * Told once the earlier games are copied, with the profiles that received them. Not told when there
+   * were no earlier games.
+   */
   adopted?: (profileIds: readonly string[]) => void
 }
 
@@ -108,11 +111,12 @@ export class GameLibrary {
 
   /**
    * Copies the games installed before each profile had its own library into the library of every
-   * profile there is, then removes the old copies: each profile goes on with what it had. Tried at
-   * start, before a profile can be made, so that a profile made later starts with an empty library.
-   * When it cannot finish then (no profile yet, profiles or games that cannot be read), it is tried
-   * again before each library is read: the earlier games then go to every profile there is at that
-   * time, those made meanwhile included, rather than to none.
+   * profile there is, then removes the old copies, so that each profile goes on with what it had.
+   *
+   * It is tried at start, before a profile can be made, so that a profile made later starts with an
+   * empty library. It may not finish then, when there is no profile yet, or when profiles or games
+   * cannot be read. It is then tried again before each library is read. The earlier games then go to
+   * every profile there is at that time, including those made meanwhile, so that they are not lost.
    */
   adoptEarlierGames(): Promise<void> {
     if (this.isAdopted) {
@@ -225,14 +229,14 @@ export class GameLibrary {
     for (const chapter of archive.chapters.filter(candidate => chapterIdsToWrite.has(candidate.id))) {
       await this.storage.writeChapter(profileId, gameId, chapter)
     }
-    // Every archive carries every scene; those of the newer export are the ones its chapters play.
+    // Every archive carries every scene. Those of the newer export are the ones its chapters play.
     if (manifest.exportedAt === archive.manifest.exportedAt) {
       for (const scene of archive.scenes) {
         await this.storage.writeChapter(profileId, gameId, scene)
       }
     }
     await this.storage.writeManifest(profileId, gameId, manifest)
-    // Once the manifest names them, they are kept; one deleted before that is written again.
+    // Once the manifest names them, they are kept. One deleted before that is written again.
     for (const [fileName, content] of foundStored) {
       if (!(await this.storage.hasAsset(fileName))) {
         await this.storage.writeAsset(fileName, content)
@@ -290,7 +294,10 @@ export class GameLibrary {
     })
   }
 
-  /** The game of the profile's library ready to play in a language it has; in the story's first otherwise. */
+  /**
+   * The game of the profile's library, ready to play in the given language when the game has it, and
+   * in the story's first language otherwise.
+   */
   async open(gameId: string, profileId: string, language: string | null = null): Promise<PlayableStory> {
     const manifest = checkGameManifest(await this.storage.readManifest(profileId, gameId))
     const { chapters, scenes } = await readDocuments(manifest, chapterId => this.storage.readChapter(profileId, gameId, chapterId), false)
@@ -311,8 +318,9 @@ export class GameLibrary {
 }
 
 /**
- * The installed chapters of a game, then its scenes, in their order. `skipsUnreadable`: one stored
- * wrong, or missing, is left out instead of refused; errors of the storage itself still are thrown.
+ * The installed chapters of a game, then its scenes, in their order. With `skipsUnreadable`, a
+ * chapter or scene stored wrong, or missing, is left out instead of refused. Errors of the storage
+ * itself are still thrown.
  */
 async function readDocuments(manifest: GameManifest, readChapter: (chapterId: string) => Promise<unknown>, skipsUnreadable: boolean) {
   const read = async (chapterId: string, kind: 'chapter' | 'scene'): Promise<ChapterDocument[]> => {
@@ -336,7 +344,7 @@ async function readDocuments(manifest: GameManifest, readChapter: (chapterId: st
   return { chapters, scenes }
 }
 
-/** The manifests that can be read; one that cannot names no game. */
+/** The manifests that can be read. A manifest that cannot be read names no game. */
 function checkedManifests(values: readonly unknown[]): GameManifest[] {
   return values.flatMap(value => {
     try {
@@ -353,7 +361,7 @@ export function storedAssetFileName(file: { path: string; sha256: string }): str
 }
 
 /**
- * The newer export (by date) brings the project, the release and the chapter list; chapters it
+ * The newer export, by date, brings the project, the release and the chapter list. Chapters it
  * includes replace the installed ones. An older archive only adds the chapters still missing.
  */
 export function mergeManifests(

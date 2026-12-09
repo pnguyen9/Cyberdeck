@@ -9,8 +9,8 @@ import { readZip } from '../archive/zip'
  * - list items get back the bullet Word took from them (`• `): a typed `- ` becomes a list, and
  *   `— Marie: …` must still read as dialogue;
  * - text Word cut into runs (formatting, spelling) is joined, even inside a `[tag]`;
- * - italic text is kept, between `[style: italic]` and `[style: none]`, in paragraphs of prose
- *   (not in headings, options, or lines of tags alone, and never inside a tag);
+ * - italic text is kept, between `[style: italic]` and `[style: none]`, in paragraphs of prose. It is
+ *   not kept in headings, options, or lines of tags alone, and never inside a tag;
  * - deleted revisions, field codes, text boxes, comments and notes are left out.
  */
 export async function docxToText(bytes: Uint8Array<ArrayBuffer>): Promise<string> {

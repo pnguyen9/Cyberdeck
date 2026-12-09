@@ -1,9 +1,10 @@
 /**
  * The samples built into both applications. Each is a classic script, `samples/<id>.<hash>.js`, which
- * hands its game archive to a function of the page, once the page inserts it: a classic script loads
- * from a double-clicked file, a web server and an Electron window alike, where `fetch` would be
+ * hands its game archive to a function of the page once the page inserts it. A classic script loads
+ * from a double-clicked file, a web server and an Electron window alike, while `fetch` would be
  * refused on `file://`. The hash is in the name so that no cache can serve a script of another
- * release. `sampleBuild.ts` writes the scripts and the index; this file is what the page and the build share.
+ * release. `sampleBuild.ts` writes the scripts and the index. This file is what the page and the
+ * build share.
  */
 
 import type { Scheduler } from '../playback/timers'
@@ -15,9 +16,9 @@ export interface SampleIndexEntry {
   description: string
   /** SHA-256 of the game as exported, without its date of export, in hexadecimal: what "the same content" means. */
   hash: string
-  /** The sample's script, relative to the page; its name holds the start of the hash. */
+  /** The sample's script, relative to the page. Its name holds the start of the hash. */
   script: string
-  /** The cover's file, relative to the page; null for a sample without one. */
+  /** The cover's file, relative to the page. Null for a sample without one. */
   cover: string | null
 }
 
@@ -48,8 +49,11 @@ function bytesOfBase64(base64: string): Uint8Array<ArrayBuffer> {
 export const SAMPLE_LOAD_TIMEOUT_MILLISECONDS = 120_000
 
 /**
- * Loads a sample's game archive by inserting its script; rejects when the script cannot be loaded
- * (offline, the first time), gives nothing, gives another release than the index's, or takes too long.
+ * Loads a sample's game archive by inserting its script. Rejects when the script:
+ * - cannot be loaded, such as offline the first time;
+ * - gives nothing;
+ * - gives another release than the index's;
+ * - takes too long.
  */
 export type SampleLoader = (sample: Pick<SampleIndexEntry, 'id' | 'hash' | 'script'>) => Promise<Uint8Array<ArrayBuffer>>
 

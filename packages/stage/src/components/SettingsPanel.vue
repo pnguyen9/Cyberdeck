@@ -30,8 +30,10 @@ import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
 import LanguageSelect from './LanguageSelect.vue'
 
 /**
- * The player's settings, one category at a time: text speed, volumes, full screen and language;
- * accessibility; the inputs of each action.
+ * The player's settings, one category at a time:
+ * - text speed, volumes, full screen and language;
+ * - accessibility;
+ * - the inputs of each action.
  */
 const settings = defineModel<PlayerSettings>({ required: true })
 /** The language of the application, offered when it is given: an application may choose it elsewhere. */
@@ -46,7 +48,7 @@ const text = useMessages(settingsMessages)
 const describeInput = (input: InputBinding) => describeInputIn(input, locale.value, keyboardLayout.value)
 const actionLabel = (action: PlayerAction) => text.value.actions[action]
 
-/** The action waiting for an input to be given to it; the next key or mouse button pressed is taken. */
+/** The action waiting for an input to be given to it. The next key or mouse button pressed is taken. */
 const listeningFor = ref<PlayerAction | null>(null)
 const notice = ref<string | null>(null)
 
@@ -157,7 +159,10 @@ function resetKeys() {
 
 onUnmounted(stopListening)
 
-/** The category shown takes the focus, so that the arrow keys scroll it from the start; Tab goes on to its settings. */
+/**
+ * The category shown takes the focus, so that the arrow keys scroll it from the start. Tab goes on to
+ * its settings.
+ */
 const categoryArea = useTemplateRef<HTMLElement>('categoryArea')
 useDialogFocus(() => categoryArea.value)
 </script>
@@ -652,7 +657,7 @@ kbd {
   flex-direction: column;
   gap: 22px;
   min-height: 0;
-  /* A category taller than the screen scrolls; the space around keeps focus rings from being cut. */
+  /* A category taller than the screen scrolls. The space around keeps focus rings from being cut. */
   overflow-y: auto;
   overscroll-behavior: contain;
   /* The scrolling area reaches the screen's right edge, so a finger anywhere right of the settings scrolls them. */

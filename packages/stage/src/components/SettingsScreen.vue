@@ -18,7 +18,7 @@ const { isFullscreen, toggleFullscreen } = useFullscreen()
 /** Drawn at the interface's size, as in a game: a stage that much smaller, drawn that much larger. */
 const interfaceScale = computed(() => settings.value.interfaceScale)
 
-/** Escape closes, as in a game; while the panel waits for a key to give, it takes Escape first. */
+/** Escape closes, as in a game. While the panel waits for a key to give, it takes Escape first. */
 function onKeyDown(event: KeyboardEvent) {
   if (event.code === 'Escape') {
     emit('close')

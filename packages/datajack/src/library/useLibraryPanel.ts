@@ -1,7 +1,8 @@
 /**
- * The library's grid of cards: the one selected, which Tab stops at and the arrows move from; the
- * one unfolded in a panel below its row; and where the focus goes as questions are asked and games
- * removed.
+ * The library's grid of cards:
+ * - the card selected, which Tab stops at and the arrows move from;
+ * - the card unfolded in a panel below its row;
+ * - where the focus goes as questions are asked and games removed.
  */
 
 import { computed, nextTick, ref, shallowReadonly, watch } from 'vue'

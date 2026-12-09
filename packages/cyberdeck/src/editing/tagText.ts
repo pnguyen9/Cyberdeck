@@ -133,7 +133,7 @@ export function tagKind(content: string): TagKind {
 }
 
 /**
- * What the import would say about the tag alone, worded for the writer; null when it reads well.
+ * What the import would say about the tag alone, worded for the writer. Null when it reads well.
  * Control tags are judged with their lines around them, in the list of problems.
  */
 export function tagProblem(content: string, vocabulary: TagVocabulary, layout: PageLayout, locale: Locale = 'en'): string | null {
@@ -241,7 +241,8 @@ export function completionAt(text: string, caret: number, vocabulary: TagVocabul
     case 'add':
       return completingArgument(words(vocabulary.counters, details.counter))
     case 'gauge': {
-      // The counter first; after its maximum, where the bar stands and how it looks; nothing to suggest in the label.
+      // The counter comes first. After its maximum come where the bar stands and how it looks. There
+      // is nothing to suggest in the label.
       if (argumentText.includes('=')) {
         return null
       }
@@ -337,7 +338,12 @@ function words(candidates: readonly string[], detail: string): Completion['items
   return candidates.map(candidate => ({ label: candidate, insert: `${candidate} `, detail }))
 }
 
-/** What may follow in a condition: a decision, then `is`, then one of its values; a counter, then a comparison; or a memory or ending. */
+/**
+ * What may follow in a condition:
+ * - a decision, then `is`, then one of its values;
+ * - a counter, then a comparison;
+ * - a memory or an ending.
+ */
 function conditionWords(
   previousWords: readonly string[],
   vocabulary: TagVocabulary,

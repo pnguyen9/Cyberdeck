@@ -88,7 +88,7 @@ function removeUnused(name: UnusedName) {
   void act(() => open.removeUnusedName(name), text.value.unusedRemoved(describeUnused(name)))
 }
 
-/** Each kind of file in a section of its own, folded until opened; a filter shows one kind alone. */
+/** Each kind of file in a section of its own, folded until opened. A filter shows one kind alone. */
 type SectionKind = 'characters' | 'backgrounds' | 'illustrations' | 'music' | 'sounds' | 'videos' | 'frames' | 'unusedKept' | 'fonts'
 const SECTION_TITLES = {
   characters: 'characters',
@@ -151,7 +151,10 @@ function setNameColor(characterId: string, color: string | null) {
   void act(() => open.setNameColor(characterId, color))
 }
 
-/** How a character's pictures are drawn, `project` for as the project's; with no character, the project's own. */
+/**
+ * How a character's pictures are drawn, or `project` to draw them as the project does. With no
+ * character, the project's own way.
+ */
 function setFraming(characterId: string | null, value: string) {
   const framing: Framing | null = value === 'fullBody' || value === 'upperBody' ? value : null
   void act(() => open.setFraming(characterId, framing))

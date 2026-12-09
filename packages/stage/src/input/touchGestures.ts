@@ -43,7 +43,7 @@ export function classifyTouch({ dx, dy, durationMs }: TouchTrace): TouchGesture 
   return dx > 0 ? 'swipeRight' : 'swipeLeft'
 }
 
-/** What a swipe does: to the right turns back a page, as a book does; to the left moves on. */
+/** What a swipe does. To the right, it turns back a page, as a book does. To the left, it moves on. */
 export function actionForSwipe(gesture: TouchGesture): PlayerAction | null {
   switch (gesture) {
     case 'swipeRight':

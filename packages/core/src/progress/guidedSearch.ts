@@ -44,7 +44,7 @@ export function findGuidedPath(
   ]
   try {
     while (waiting.length > 0 && budget.stops > 0) {
-      // The most promising path first; of two alike, the shorter.
+      // The most promising path comes first. Of two alike, the shorter one does.
       waiting.sort((first, second) => second.score - first.score || first.optionIds.length - second.optionIds.length)
       const { runtime, optionIds } = required(waiting.shift())
       playToNextStop(runtime, budget)

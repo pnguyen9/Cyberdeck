@@ -36,7 +36,8 @@ const isCompact = computed(() => props.choice.options.length >= COMPACT_FROM)
 
 /**
  * `[choice: Action below]`: the options side by side where the text box stands, leaving the middle
- * of the stage to the pictures; a row of up to three, two by two for four, then three or four columns.
+ * of the stage to the pictures. They make a row of up to three, two by two for four, then three or
+ * four columns.
  */
 const columnsBelow = computed(() => {
   const count = props.choice.options.length
@@ -44,8 +45,8 @@ const columnsBelow = computed(() => {
 })
 
 /**
- * A list still longer than its place scrolls, its edges fading where more options lie beyond; the
- * wheel scrolls it rather than going back or on, until it reaches an end.
+ * A list still longer than its place scrolls, its edges fading where more options lie beyond. The
+ * wheel scrolls it, and does not go back or on, until it reaches an end.
  */
 const menu = useTemplateRef<HTMLElement>('menu')
 const { moreUp: moreAbove, moreDown: moreBelow, measure: measureScroll } = useScrollEdges(menu)
@@ -66,7 +67,7 @@ function choose(optionId: string) {
 }
 
 /**
- * Up and down arrows focus the options, the first press entering the menu; Enter or Space then
+ * Up and down arrows focus the options, and the first press enters the menu. Enter or Space then
  * picks, as on any button. Left and right stay free for going back and forward.
  */
 function onKeydown(event: KeyboardEvent) {
@@ -141,7 +142,7 @@ onUnmounted(() => {
   display: grid;
   grid-template-columns: fit-content(100%);
   justify-content: center;
-  /* Centred while the options fit; from the top once they overflow, so that none is out of reach. */
+  /* Centred while the options fit. From the top once they overflow, so that none is out of reach. */
   align-content: safe center;
   gap: 28px;
   overflow-y: auto;

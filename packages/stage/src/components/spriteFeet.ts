@@ -1,12 +1,12 @@
 /**
  * Where a full-body sprite's feet are: the lowest row of its picture that is drawn, as a share of its
  * height. A sprite with empty space under its feet grows or shrinks with depth around them, not
- * around the bottom of its file, so that a character nearer or farther keeps standing on the same
- * line. Worked out once per picture, from a small copy of it; until then, or when the picture cannot
- * be read, the feet are the bottom edge.
+ * around the bottom of its file. That way, a character nearer or farther keeps standing on the same
+ * line. The feet are worked out once per picture, from a small copy of it. Until then, or when the
+ * picture cannot be read, the feet are the bottom edge.
  */
 
-/** A pixel this opaque or more is drawn; fainter ones, a soft shadow's edge, are not. */
+/** A pixel this opaque or more is drawn. Fainter ones, such as a soft shadow's edge, are not. */
 const DRAWN_ALPHA = 32
 /** A row is drawn when this share of its pixels is, and at least this many: a few stray pixels are not feet. */
 const DRAWN_SHARE_OF_ROW = 0.01
@@ -16,7 +16,8 @@ const READ_HEIGHT = 540
 
 /**
  * The feet of a picture given as RGBA pixels, row after row: the bottom of its lowest drawn row, as a
- * share of the height, 1 when that row is the last; 1 too for a picture with nothing drawn.
+ * share of the height. It is 1 when that row is the last, and 1 too for a picture with nothing
+ * drawn.
  */
 export function feetOfPixels(pixels: ArrayLike<number>, width: number, height: number): number {
   const drawnInRow = Math.max(DRAWN_PIXELS_AT_LEAST, Math.ceil(width * DRAWN_SHARE_OF_ROW))
@@ -43,14 +44,14 @@ export interface ReadPixels {
   height: number
 }
 
-/** Reads a picture's pixels (`browserPixelReader`); rejects when the picture cannot be read. */
+/** Reads a picture's pixels (`browserPixelReader`). Rejects when the picture cannot be read. */
 export type PixelReader = (url: string, maxHeight: number) => Promise<ReadPixels>
 
 /** The feet of the pictures of an application, each worked out once. */
 export interface SpriteFeet {
-  /** The feet of a picture already worked out; undefined until then. */
+  /** The feet of a picture already worked out. Undefined until then. */
   known: (url: string) => number | undefined
-  /** The feet of a picture, worked out the first time only; the bottom edge when it cannot be read. */
+  /** The feet of a picture, worked out the first time only. The bottom edge when it cannot be read. */
   measure: (url: string) => Promise<number>
 }
 

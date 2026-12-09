@@ -5,7 +5,7 @@ import { computed, onScopeDispose, ref } from 'vue'
 const TICK_MILLISECONDS = 250
 
 export interface PinWaitOptions {
-  /** When tries are allowed again for the profile, as its lock keeps it; null when they are. */
+  /** When tries are allowed again for the profile, as its lock keeps it. Null when they are allowed. */
   waitUntil: () => number | null
   /** The system's time in milliseconds, the clock the locks keep their waits in. */
   now: () => number
@@ -21,7 +21,7 @@ export interface PinWaitOptions {
 export function usePinWait({ waitUntil, now, scheduler, ended }: PinWaitOptions) {
   /** While the player waits, when that ends. */
   const waitEnds = ref<number | null>(null)
-  /** The whole wait, said once to screen readers; the ticking countdown is only seen. */
+  /** The whole wait, said once to screen readers. The ticking countdown is only seen. */
   const waitSeconds = ref(0)
   const clock = ref(now())
   const secondsLeft = computed(() => waitEnds.value === null ? 0 : Math.max(1, Math.ceil((waitEnds.value - clock.value) / 1000)))

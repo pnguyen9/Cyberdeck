@@ -36,7 +36,10 @@ export interface PageNode {
   /** Applied when the page appears, before its text is shown. */
   directivesBefore: Directive[]
   inlineDirectives: InlineDirective[]
-  /** Parts of the text in a named style, from `[style: …]` to `[style: none]` or the end of the paragraph; absent when none. */
+  /**
+   * Parts of the text in a named style, from `[style: …]` to `[style: none]` or the end of the
+   * paragraph. Absent when there are none.
+   */
   styles?: StyleSpan[]
 }
 
@@ -72,7 +75,7 @@ export interface ChoiceOption {
   timeout?: true
 }
 
-/** Offers options to the player; the one picked becomes the value of `decision`. */
+/** Offers options to the player. The one picked becomes the value of `decision`. */
 export interface ChoiceNode {
   type: 'choice'
   sourceLine: number
@@ -84,7 +87,10 @@ export interface ChoiceNode {
   below?: true
 }
 
-/** `[ask: Hero = Alex]`: the player gives a name, which `{Hero}` then shows; Alex until they do. */
+/**
+ * `[ask: Hero = Alex]`: the player gives a name, which `{Hero}` then shows. It shows Alex until they
+ * do.
+ */
 export interface AskNode {
   type: 'ask'
   sourceLine: number
@@ -148,8 +154,8 @@ export interface AskNumberNode {
 }
 
 /**
- * `[gauge: HP / {MaxHP} top right = {Name}]`: a counter shown as a bar on the stage; `shown` null
- * takes it away, `counter` null every bar.
+ * `[gauge: HP / {MaxHP} top right = {Name}]`: a counter shown as a bar on the stage. A null `shown`
+ * takes the bar away, and a null `counter` takes every bar away.
  */
 export interface GaugeNode {
   type: 'gauge'
@@ -170,7 +176,7 @@ export type Condition =
    */
   | { type: 'compare'; counter: string; operator: '<' | '<=' | '>' | '>='; amount: number; other?: string }
   | { type: 'and' | 'or'; conditions: Condition[] }
-  /** Kept so that the branch still appears in the preview; the import reports it as an error. */
+  /** Kept so that the branch still appears in the preview. The import reports it as an error. */
   | { type: 'invalid'; text: string }
 
 export interface ConditionBranch {
@@ -187,7 +193,10 @@ export interface ConditionNode {
   branches: ConditionBranch[]
 }
 
-/** `[set: Mood = Happy]`; or a counter's new value, `[set: Trust = 3]`, once the name is known to be a counter's. */
+/**
+ * `[set: Mood = Happy]`. Once the name is known to be a counter's, it is also a counter's new value,
+ * as in `[set: Trust = 3]`.
+ */
 export interface SetNode {
   type: 'set'
   sourceLine: number
@@ -223,7 +232,7 @@ export interface DefinitionNode {
   name: string
 }
 
-/** `[unset: Clues = Key]` takes a value away; `[unset: Clues]` leaves the decision with none. */
+/** `[unset: Clues = Key]` takes a value away. `[unset: Clues]` leaves the decision with none. */
 export interface UnsetNode {
   type: 'unset'
   sourceLine: number
@@ -240,7 +249,10 @@ export interface EndingNode {
   shownAs?: string
 }
 
-/** `[remember: Name]`: the profile remembers it for good, across every later playthrough; `[forget: Name]` takes it away again. */
+/**
+ * `[remember: Name]`: the profile remembers it for good, across every later playthrough.
+ * `[forget: Name]` takes it away again.
+ */
 export interface RememberNode {
   type: 'remember'
   sourceLine: number
@@ -291,7 +303,7 @@ export type StoryNode =
 
 /**
  * `[decision: Confession = Accept | Refuse]`, or `[decision multi: …]` when several values can hold at
- * once; `lasting` after either, its values kept from one playthrough to the next.
+ * once. `lasting` after either keeps its values from one playthrough to the next.
  */
 export interface DecisionDeclaration {
   sourceLine: number
@@ -302,8 +314,8 @@ export interface DecisionDeclaration {
 }
 
 /**
- * `[counter: Trust = 2]`, or `[counter: Trust]` starting at 0; `[counter lasting: …]`, its number
- * kept from one playthrough to the next.
+ * `[counter: Trust = 2]`, or `[counter: Trust]` starting at 0. `[counter lasting: …]` keeps its
+ * number from one playthrough to the next.
  */
 export interface CounterDeclaration {
   sourceLine: number
@@ -315,7 +327,7 @@ export interface CounterDeclaration {
 }
 
 export interface ImportedChapter {
-  /** Null when the text starts with content before any `#` heading; a scene's name for a scene. */
+  /** Null when the text starts with content before any `#` heading. A scene's name for a scene. */
   title: string | null
   sourceLine: number
   /** `[only if: …]` right under the heading: the chapter is played only when it holds. */
@@ -407,8 +419,8 @@ export type ImportProblemCode =
 
 /**
  * The message shown to the writer is built by the interface from `code`, so that it can be
- * translated; `subject` carries the offending value when there is one, `suggestion` what was
- * probably meant.
+ * translated. `subject` carries the offending value when there is one. `suggestion` carries what
+ * was probably meant.
  */
 export interface ImportProblem {
   severity: 'error' | 'warning'
@@ -421,7 +433,10 @@ export interface ImportProblem {
 export interface ImportResult {
   /** Declared by `[import: …]` on the first line, null when the writer left it to the interface. */
   kind: ImportKind | null
-  /** The language the text says it is written in, `[import: story fr]`, as a standard code; null when it says none. */
+  /**
+   * The language the text says it is written in, as in `[import: story fr]`, as a standard code. Null
+   * when it says none.
+   */
   language: string | null
   decisions: DecisionDeclaration[]
   counters: CounterDeclaration[]

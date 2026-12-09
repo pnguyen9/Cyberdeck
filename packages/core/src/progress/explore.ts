@@ -11,9 +11,9 @@ import { required } from '../required'
 /** States explored at most, all choices together: past them, the broad exploration stops. */
 const MAXIMUM_STATES = 5000
 /**
- * States each choice is explored from at most: the values that matter ahead combine, and a story of
+ * States each choice is explored from at most. The values that matter ahead combine, and a story of
  * a dozen choices could be reached in thousands of ways. Every option of every choice is explored all
- * the same; what only some values open is then searched for.
+ * the same. What only some values open is then searched for.
  */
 const STATES_PER_CHOICE = 8
 /** Stops visited at most by the broad exploration, pages and choices together: a story that never ends stops being explored. */

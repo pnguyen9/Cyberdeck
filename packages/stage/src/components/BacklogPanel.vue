@@ -42,7 +42,10 @@ const text = useMessages(backlogMessages)
 const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
 
 const lineButtons = useTemplateRef<HTMLButtonElement[]>('lineButtons')
-/** Lines that can be gone back to; in a part played as a game, none, and the list itself scrolls. */
+/**
+ * Lines that can be gone back to. In a part played as a game there are none, and the list itself
+ * scrolls.
+ */
 const isLocked = computed(() => props.lockedNote != null)
 
 /** The most recent lines are at the bottom, where the reader's eye already is. */
@@ -67,10 +70,14 @@ watch(() => props.lines.length, length => {
 })
 
 /**
- * From line to line: up and down move a line, Page Up and Page Down a screen's worth, Home and End
- * to the first and the most recent; from the list itself, the first key lands on the most recent
- * line (the first one, for Home). A locked list has no lines to focus and scrolls as any list.
- * These keys stay the log's: none of them reaches the story behind.
+ * From line to line:
+ * - up and down move one line;
+ * - Page Up and Page Down move a screen's worth;
+ * - Home and End go to the first line and the most recent one.
+ *
+ * From the list itself, the first key lands on the most recent line, or on the first one for Home.
+ * A locked list has no lines to focus and scrolls as any list. These keys stay the log's: none of
+ * them reaches the story behind.
  */
 function onKeydown(event: KeyboardEvent) {
   keepScrollingKeys(event)
@@ -90,7 +97,10 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-/** The line about a screen's height above or below another; measured on screen, so that the stage's scale cancels out. */
+/**
+ * The line about a screen's height above or below another. It is measured on screen, so that the
+ * stage's scale cancels out.
+ */
 function lineAScreenAway(buttons: HTMLButtonElement[], fromIndex: number, direction: 1 | -1) {
   const screenHeight = list.value?.getBoundingClientRect().height ?? 0
   let target = required(buttons[fromIndex], 'line')

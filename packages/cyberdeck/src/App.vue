@@ -141,8 +141,10 @@ watchEffect(() => {
 })
 const text = computed(() => appMessages[locale.value])
 /**
- * The version and how the page runs, for the projects screen; the service worker of the web build;
- * Cyberdeck's own look, never the preview's, which plays as Datajack shows it.
+ * What the application provides to every screen:
+ * - the version and how the page runs, for the projects screen;
+ * - the service worker of the web build;
+ * - Cyberdeck's own look, never the preview's, which plays as Datajack shows it.
  */
 provideApp({
   name: 'Cyberdeck',

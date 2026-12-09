@@ -3,7 +3,10 @@ import { required, type NameKind, type NameWarning } from '@cyberdeck/core'
 /** What a place does with a name, grouped as the Index lists them. */
 export type UseGroup = 'declared' | 'given' | 'emptied' | 'changed' | 'tested' | 'shown' | 'remembered' | 'forgotten' | 'reached' | 'used' | 'played'
 
-/** Messages whose words agree with the kind of name in French; in English they read the same for every kind. */
+/**
+ * Messages whose words agree with the kind of name in French. In English they read the same for
+ * every kind.
+ */
 interface KindAgreedMessages {
   useWord: (group: UseGroup, kind: NameKind) => string
   noneYet: (kind: NameKind) => string
@@ -88,7 +91,7 @@ type IndexMessages = Omit<typeof english, keyof KindAgreedMessages> & KindAgreed
 
 const en: IndexMessages = english
 
-/** Decisions, endings and scenes are feminine; counters, memories and styles masculine. */
+/** Decisions, endings and scenes are feminine. Counters, memories and styles are masculine. */
 const isFeminine = (kind: NameKind) => kind === 'decision' || kind === 'ending' || kind === 'scene'
 const agreed = (masculine: string, kind: NameKind) => isFeminine(kind) ? `${masculine}e` : masculine
 

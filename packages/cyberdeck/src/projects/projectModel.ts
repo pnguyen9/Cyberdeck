@@ -12,7 +12,7 @@ export interface ProjectModel {
   open: OpenProject
   project: Readonly<ShallowRef<ProjectDocument>>
   chapters: Readonly<ShallowRef<ChapterDocument[]>>
-  /** Pages of no chapter, played wherever a `[play]` names them; stored as chapters are. */
+  /** Pages of no chapter, played wherever a `[play]` names them. Stored as chapters are. */
   scenes: Readonly<ShallowRef<ChapterDocument[]>>
   /** The chapters, then the scenes. */
   documents: Readonly<Ref<ChapterDocument[]>>
@@ -24,14 +24,17 @@ export interface ProjectModel {
   message: Readonly<Ref<string | null>>
   /** Why the last change failed. */
   errorMessage: Readonly<Ref<string | null>>
-  /** Runs a change, then shows the project as stored; an error becomes the message shown. Resolves to whether it succeeded. */
+  /**
+   * Runs a change, then shows the project as stored. An error becomes the message shown. Resolves to
+   * whether it succeeded.
+   */
   act: (change: () => Promise<unknown>, successMessage?: string | (() => string)) => Promise<boolean>
   /** Shows a message of its own, in place of the one the last change left. */
   tell: (message: string) => void
   clearMessages: () => void
 }
 
-/** The project `open` as the editor shows it; `describeError` words what a failed change threw. */
+/** The project `open` as the editor shows it. `describeError` words what a failed change threw. */
 export function createProjectModel(open: OpenProject, describeError: (error: unknown) => string): ProjectModel {
   const project = shallowRef<ProjectDocument>(open.project)
   const chapters = shallowRef<ChapterDocument[]>(open.chapters)

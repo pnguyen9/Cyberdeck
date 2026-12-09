@@ -7,7 +7,7 @@ import type { ProjectDocument, StageCommand } from './storyFormat'
  * plays. The entries for every value are made with the tag, so that each waits for its file.
  */
 
-/** A name in braces, as a tag writes a value: `{Drawn}` → `Drawn`; null for an ordinary name. */
+/** A name in braces, as a tag writes a value: `{Drawn}` → `Drawn`. Null for an ordinary name. */
 export function valueNamedIn(word: string): string | null {
   return /^\{([^{}]+)\}$/.exec(word.trim())?.[1]?.trim() ?? null
 }
@@ -20,7 +20,7 @@ function isValueCommand(command: StageCommand): command is ValueCommand & { from
     && command.from !== undefined
 }
 
-/** The decision whose value names the picture a command shows; null for a picture named as such. */
+/** The decision whose value names the picture a command shows. Null for a picture named as such. */
 export function decisionChoosingPicture(command: StageCommand): string | null {
   return isValueCommand(command) ? command.from : null
 }
@@ -50,8 +50,8 @@ export function entriesNamedByValue(command: StageCommand, project: ProjectDocum
 }
 
 /**
- * The command as it plays, its picture the one named like the value the decision holds; while the
- * decision holds none, or one naming no picture, the first value's.
+ * The command as it plays. Its picture is the one named like the value the decision holds. While the
+ * decision holds no value, or one naming no picture, it is the first value's picture.
  */
 export function withValueChosen(
   command: StageCommand,
@@ -83,7 +83,7 @@ export function withValueChosen(
   }
 }
 
-/** How the tag writes the picture it shows by a value, `{Drawn}`; null for a picture named as such. */
+/** How the tag writes the picture it shows by a value, `{Drawn}`. Null for a picture named as such. */
 export function valueWritten(command: StageCommand, project: ProjectDocument): string | null {
   if (!isValueCommand(command)) {
     return null

@@ -56,7 +56,7 @@ export interface SavesDependencies {
   now: () => Date
   scheduler: Scheduler
   files: SaveFiles
-  /** A picture of the stage for the list of saves to show; null where it cannot be drawn. */
+  /** A picture of the stage for the list of saves to show. Null where it cannot be drawn. */
   drawStage: (stage: StageState) => Promise<string | null>
   progress: Pick<PlayerProgress, 'progress' | 'pendingOption' | 'arriveBy'>
   playback: Pick<Playback, 'act' | 'stopAuto' | 'forgetTitleCard' | 'clearError' | 'startTyping' | 'isGameLocked'>

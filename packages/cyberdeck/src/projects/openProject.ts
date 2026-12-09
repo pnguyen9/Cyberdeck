@@ -89,7 +89,7 @@ export type PreviewNote = 'reachedWithEarlierPlaythroughs' | 'unreached'
 
 export interface FileMatch {
   fileName: string
-  /** What the file went to, `Marie, smile`; null when it went nowhere. */
+  /** What the file went to, such as `Marie, smile`. Null when it went nowhere. */
   entry: string | null
   /** Why it went nowhere: no entry has its name, or Datajack plays no file of its kind. */
   unused?: 'noEntry' | 'unknownKind'
@@ -470,7 +470,7 @@ export class OpenProject {
     return updateDetails(withAsset, { coverAssetId: assetId }, this.now())
   }
 
-  /** Stores a chapter changed in the storyboard; the version it replaces can be restored with `undo`. */
+  /** Stores a chapter changed in the storyboard. The version it replaces can be restored with `undo`. */
   replaceChapter(chapter: ChapterDocument) {
     return this.replaceChapters([chapter])
   }
@@ -504,9 +504,9 @@ export class OpenProject {
   }
 
   /**
-   * Stores a page or marker edited as text in the storyboard, or new pages; returns the identifiers
-   * of the nodes written. The project goes first: it may list a new character nobody uses yet,
-   * which is harmless, whereas a chapter naming a character the project lacks is not.
+   * Stores a page or marker edited as text in the storyboard, or new pages. Returns the identifiers
+   * of the nodes written. The project is stored first. It may then list a new character nobody uses
+   * yet, which is harmless. A chapter naming a character the project lacks would not be.
    */
   async editNodes(chapterId: string, preview: ImportPreview, target: NodeEditTarget): Promise<string[]> {
     const applied = applyNodeEdit(preview, this.currentProject, this.documents, chapterId, target, this.environment)
@@ -519,7 +519,10 @@ export class OpenProject {
     return this.undoSteps.length > 0
   }
 
-  /** Restores what the last change replaced or removed; returns the chapter concerned, or null when there was nothing to undo. */
+  /**
+   * Restores what the last change replaced or removed. Returns the chapter concerned, or null when
+   * there was nothing to undo.
+   */
   async undo(): Promise<string | null> {
     const step = this.undoSteps.at(-1)
     if (step === undefined) {
@@ -547,7 +550,10 @@ export class OpenProject {
     return step.chapters[0]?.id ?? null
   }
 
-  /** A chapter or a scene with no page yet, to write in the storyboard, a chapter at `atIndex` when given; returns its identifier. */
+  /**
+   * A chapter or a scene with no page yet, to write in the storyboard. A chapter goes at `atIndex`
+   * when it is given. Returns its identifier.
+   */
   async addEmptyDocument(kind: 'chapter' | 'scene', title: string, atIndex?: number): Promise<string> {
     const added = addEmptyDocument(this.currentProject, kind, title, this.environment)
     // Begun in another language than the first, it is hollow in the first.
@@ -629,7 +635,10 @@ export class OpenProject {
     return this.saveProject(setNameColor(this.currentProject, characterId, nameColor, this.now()))
   }
 
-  /** How a character's pictures are drawn, null for as the project's; with no character, the project's own. */
+  /**
+   * How a character's pictures are drawn, or null to draw them as the project does. With no
+   * character, the project's own way.
+   */
   setFraming(characterId: string | null, framing: Framing | null) {
     return this.saveProject(setFraming(this.currentProject, characterId, framing, this.now()))
   }
@@ -654,7 +663,7 @@ export class OpenProject {
     return this.saveProject(moveChapter(this.currentProject, chapterId, toIndex, this.now()))
   }
 
-  /** Removes a chapter or a scene; `undo` puts it back where it stood. */
+  /** Removes a chapter or a scene. `undo` puts it back where it stood. */
   async removeChapter(chapterId: string) {
     const removed = this.storedChapters.find(chapter => chapter.id === chapterId)
     const order = this.currentProject.sceneOrder.includes(chapterId) ? 'sceneOrder' : 'chapterOrder'
@@ -708,8 +717,9 @@ export class OpenProject {
   }
 
   /**
-   * The whole story, decisions declared, to become a project again; or chapters or scenes to replace
-   * their own after editing. With the layout the pages were cut for, paragraphs read as written.
+   * The whole story as text, with its decisions declared, to become a project again. Or chapters or
+   * scenes as text, to replace their own after editing. With the layout the pages were cut for,
+   * paragraphs read as written.
    */
   exportText(chapterIds: readonly string[] | null, paragraphsAsWrittenFor: PageLayout | null = null): string {
     const asWritten = { language: this.currentLanguage, ...(paragraphsAsWrittenFor === null ? {} : { paragraphsAsWrittenFor }) }

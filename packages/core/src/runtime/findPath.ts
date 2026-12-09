@@ -43,7 +43,7 @@ export function findPathTo(
     const queue = [{ runtime: first, optionIds: [] as string[] }]
     for (let next = 0; next < queue.length; next++) {
       const { runtime, optionIds } = required(queue[next])
-      // Pages are read on; names asked for are left to their defaults.
+      // Pages are read on. Names asked for are left to their defaults.
       for (
         let step = runtime.snapshot.step;
         budget-- > 0

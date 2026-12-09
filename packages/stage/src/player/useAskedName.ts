@@ -5,12 +5,12 @@ export interface AskedNameDependencies {
   step: () => PlayerStep
   /** The names the story asks for. */
   askedNames: () => readonly AskedName[]
-  /** Gives the story the name typed; empty keeps the default. */
+  /** Gives the story the name typed. An empty name keeps the default. */
   answer: (typed: string) => void
 }
 
 export interface AskedNameQuestion {
-  /** The name the player is asked for, with what stands in for it; null while none is asked. */
+  /** The name the player is asked for, with what stands in for it. Null while none is asked. */
   readonly asked: ComputedRef<AskedName | null>
   /** The field's text. */
   readonly typedName: Ref<string>

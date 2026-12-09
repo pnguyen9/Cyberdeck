@@ -1,21 +1,28 @@
 import type { Counter } from './storyFormat'
 
 /**
- * A counter with decimals keeps whole numbers of its smallest unit, hundredths for `1000.00`: so
- * every sum and comparison is exact. These turn its units into what people read and write, and back.
+ * A counter with decimals keeps whole numbers of its smallest unit, such as hundredths for `1000.00`.
+ * That way, every sum and comparison is exact. The functions below turn its units into what people
+ * read and write, and back.
  */
 
-/** How many units make one: 100 for a counter that keeps hundredths, 1 for whole numbers. */
+/** How many units make one. It is 100 for a counter that keeps hundredths, and 1 for whole numbers. */
 export function scaleOf(counter: Pick<Counter, 'decimals'>): number {
   return 10 ** (counter.decimals ?? 0)
 }
 
-/** The whole number a counter holds, decimals dropped: a place in a list, a size of a grid. */
+/**
+ * The whole number a counter holds, with its decimals dropped. It serves where only a whole number
+ * makes sense, such as a place in a list or the size of a grid.
+ */
 export function wholeAmount(units: number, counter: Pick<Counter, 'decimals'>): number {
   return Math.trunc(units / scaleOf(counter))
 }
 
-/** A number written as text, with a point or a comma, in the counter's units; null for no number. */
+/**
+ * A number written as text, with a point or a comma, turned into the counter's units. Null when the
+ * text is no number.
+ */
 export function unitsFromText(text: string, counter: Pick<Counter, 'decimals'>): number | null {
   const amount = Number(text.replace(',', '.'))
   return Number.isFinite(amount) ? unitsFromSaved(amount, counter) : null
@@ -34,7 +41,10 @@ function numberFormat(locale: string, decimals: number): Intl.NumberFormat {
   return format
 }
 
-/** As a tag writes it, with as many decimals as the counter keeps and a point: `1000.50`, `-0.25`, `3`. */
+/**
+ * The amount as a tag writes it, with a point and as many decimals as the counter keeps: `1000.50`,
+ * `-0.25`, `3`.
+ */
 export function writtenAmount(units: number, counter: Pick<Counter, 'decimals'>): string {
   const decimals = counter.decimals ?? 0
   if (decimals === 0) {
@@ -46,8 +56,9 @@ export function writtenAmount(units: number, counter: Pick<Counter, 'decimals'>)
 }
 
 /**
- * As players read it, in the language of the game: a counter with decimals as that language writes
- * numbers (`1,000.50`, `1 000,50`); a whole counter as before, digits alone.
+ * The amount as players read it, in the language of the game. A counter with decimals is shown as
+ * that language writes numbers, such as `1,000.50` or `1 000,50`. A counter of whole numbers is shown
+ * as digits alone.
  */
 export function shownAmount(units: number, counter: Pick<Counter, 'decimals'>, locale: string): string {
   const decimals = counter.decimals ?? 0
@@ -61,24 +72,37 @@ export function shownAmount(units: number, counter: Pick<Counter, 'decimals'>, l
   }
 }
 
-/** As a save keeps it, a plain number that reads as the story writes it: 1000.5 for 100050 hundredths. */
+/**
+ * The amount as a save keeps it: a plain number that reads as the story writes it, such as 1000.5
+ * for 100050 hundredths.
+ */
 export function savedAmount(units: number, counter: Pick<Counter, 'decimals'>): number {
   return units / scaleOf(counter)
 }
 
-/** A plain number, from a save or a declaration, in the counter's units, rounded to what it keeps. */
+/**
+ * A plain number from a save or a declaration, turned into the counter's units and rounded to the
+ * decimals the counter keeps.
+ */
 export function unitsFromSaved(amount: number, counter: Pick<Counter, 'decimals'>): number {
   return Math.round(amount * scaleOf(counter))
 }
 
-/** Why a number typed is not taken: nothing typed, not a number, more decimals than kept, out of bounds. */
+/**
+ * Why a typed number is not taken: nothing was typed, it is not a number, it has more decimals than
+ * the counter keeps, or it is out of bounds.
+ */
 export type TypedNumberProblem = 'empty' | 'notANumber' | 'tooPrecise' | 'belowMinimum' | 'aboveMaximum'
 
 /**
- * Reads a number a player typed, in the counter's units: digits, at most one decimal sign, a comma
- * or a point whatever the language (no thousands separators being needed, a single one can only be
- * that), spaces ignored, a sign in front. Then checks it keeps no more decimals than the counter and
- * lies within the bounds, in the same units, null for none.
+ * Reads a number a player typed, in the counter's units. It accepts:
+ * - digits;
+ * - at most one decimal sign, a comma or a point whatever the language. No thousands separators are
+ *   needed, so a single comma or point can only be the decimal sign;
+ * - a sign in front.
+ *
+ * Spaces are ignored. Then it checks that the number keeps no more decimals than the counter and lies
+ * within the bounds. The bounds are in the same units, and null means no bound.
  */
 export function readTypedNumber(
   typed: string,
@@ -96,7 +120,8 @@ export function readTypedNumber(
     return { problem: 'notANumber' }
   }
   const decimals = counter.decimals ?? 0
-  // Zeros count too: `1,000` for a counter of whole numbers was most likely meant as a thousand.
+  // Trailing zeros count too, since `1,000` for a counter of whole numbers was most likely meant as a
+  // thousand.
   const fraction = parts[3] ?? ''
   if (fraction.length > decimals) {
     return { problem: 'tooPrecise' }

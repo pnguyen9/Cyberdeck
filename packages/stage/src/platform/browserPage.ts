@@ -4,7 +4,7 @@ import type { MediaQueries } from '../app/mediaQuery'
 import { operatingSystemOf } from '../app/system'
 import { createBrowserFullscreen } from './browserFullscreen'
 
-/** The browser's media queries; none where there is no window, or no `matchMedia` to evaluate them. */
+/** The browser's media queries. None where there is no window, or no `matchMedia` to evaluate them. */
 export const browserMediaQueries: MediaQueries = query =>
   typeof window === 'undefined' || typeof window.matchMedia !== 'function' ? undefined : window.matchMedia(query)
 
@@ -15,7 +15,10 @@ function howThisPageRuns(hasDesktopBridge: boolean): HowItRuns {
   return howItRuns({ hasDesktopBridge, protocol: window.location.protocol, isStandalone })
 }
 
-/** The page the application runs in, as the browser tells it; `hasDesktopBridge` when the desktop shell handed it its bridge. */
+/**
+ * The page the application runs in, as the browser tells it. `hasDesktopBridge` is true when the
+ * desktop shell handed it its bridge.
+ */
 export function createBrowserAppPage(hasDesktopBridge: boolean): AppPage {
   return {
     howItRuns: howThisPageRuns(hasDesktopBridge),

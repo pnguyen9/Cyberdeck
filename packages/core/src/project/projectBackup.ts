@@ -35,7 +35,7 @@ export async function createProjectBackup(
   ], now)
 }
 
-/** Reads and checks a backup; throws an error worded for the author when it cannot be restored. */
+/** Reads and checks a backup. Throws an error worded for the author when it cannot be restored. */
 export async function readProjectBackup(bytes: Uint8Array<ArrayBuffer>): Promise<ProjectBackup> {
   const entries = new Map(readZip(bytes).map(entry => [entry.path, entry]))
   const projectPath = [...entries.keys()].find(path => /^[^/]+\/project\.json$/.test(path))

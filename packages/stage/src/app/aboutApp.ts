@@ -11,9 +11,10 @@ import { provideSystemFacts, type SystemFacts } from './system'
 export { DOWNLOADS_ADDRESS, GUIDE_ADDRESS, LICENSE_ADDRESS, REPOSITORY_ADDRESS } from './projectAddresses'
 
 /**
- * What the About panel links to: `project`, the licence, the guide and the repository, for authors;
- * `downloads`, the latest version to download, for players of a build that does not update itself;
- * `none`, nothing.
+ * What the About panel links to:
+ * - `project`: the licence, the guide and the repository, for authors;
+ * - `downloads`: the latest version to download, for players of a build that does not update itself;
+ * - `none`: nothing.
  */
 export type AboutLinks = 'project' | 'downloads' | 'none'
 
@@ -33,7 +34,7 @@ export interface AppPage {
   /** The page's root element, which the look is given to. */
   root: HTMLElement
   mediaQueries: MediaQueries
-  /** The page's service workers; undefined where the browser has none. */
+  /** The page's service workers. Undefined where the browser has none. */
   serviceWorkers: WorkersLike | undefined
   reload: () => void
   /** Calls back each time the page is shown again. */
@@ -50,13 +51,16 @@ export interface AppOptions {
   page: AppPage
   scheduler: Scheduler
   /**
-   * What the About panel links to: Cyberdeck, the project; Datajack, the downloads (on the desktop and
-   * from files only); a build sold in a store, `none`.
+   * What the About panel links to. Cyberdeck links to the project. Datajack links to the downloads,
+   * on the desktop and from files only. A build sold in a store links to `none`.
    */
   aboutLinks: AboutLinks
   /** What keeps the work safe should the browser erase it, in each language: exporting it. */
   keepSafe: Readonly<Record<Locale, string>>
-  /** Where its look is kept, the first holding one read (Datajack: the profile's, then the device's); `<name>:look` without. */
+  /**
+   * Where its look is kept. The first key holding a look is read. Datajack gives the profile's key,
+   * then the device's. Without keys, the look is kept under `<name>:look`.
+   */
   lookKeys?: () => readonly string[]
 }
 
@@ -68,7 +72,7 @@ export interface AboutApp {
   /** What the About panel links to, for how the page runs. */
   aboutLinks: AboutLinks
   keepSafe: Readonly<Record<Locale, string>>
-  /** Reloads into the new version waiting; null while there is none. */
+  /** Reloads into the new version waiting. Null while there is none. */
   newVersion: Readonly<Ref<(() => void) | null>>
   /** *Later* was said to the new version: it is offered again on the next visit. */
   isNewVersionPutOff: Ref<boolean>

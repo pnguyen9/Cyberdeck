@@ -50,8 +50,9 @@ export const CONTROL_DIRECTIVE_NAMES: ReadonlySet<string> = new Set([
 ])
 
 /**
- * What a declaration's directive declares, and how: `decision multi lasting` a decision of several
- * values the profile keeps; null for a directive that declares no decision nor counter.
+ * What a declaration's directive declares, and how. For example, `decision multi lasting` declares
+ * a decision of several values that the profile keeps. Null for a directive that declares neither a
+ * decision nor a counter.
  */
 export function declarationKind(directiveName: string): { kind: 'decision' | 'counter'; multiple: boolean; lasting: boolean } | null {
   const [kind, ...words] = directiveName.split(' ')
@@ -71,7 +72,7 @@ export function argumentText(directive: Directive): string {
   return directive.arguments.join(' ')
 }
 
-/** `Confession = Accept | Refuse | Ignore` → name and values; null when either is missing. */
+/** `Confession = Accept | Refuse | Ignore` → name and values. Null when either is missing. */
 export function readDecisionDeclaration(text: string): { name: string; values: string[] } | null {
   const assignment = readAssignment(text)
   if (assignment === null) {
@@ -103,15 +104,18 @@ export function decimalsOf(amount: number): number {
 }
 
 /**
- * `random`, `random not in Dealt` → a value of a decision drawn at random, leaving out those another
- * decision holds; null for anything else.
+ * `random`, `random not in Dealt` → a value of a decision drawn at random, leaving out the values
+ * another decision holds. Null for anything else.
  */
 export function readDraw(text: string): { notIn: string | null } | null {
   const draw = /^random(?:\s+not\s+in\s+(.+))?$/i.exec(text.trim())
   return draw === null ? null : { notIn: draw[1]?.trim() ?? null }
 }
 
-/** `random 1 6` → the lowest and highest numbers to draw from; null for anything else, or the highest below the lowest. */
+/**
+ * `random 1 6` → the lowest and highest numbers to draw from. Null for anything else, or when the
+ * highest is below the lowest.
+ */
 export function readRandom(text: string): { minimum: number; maximum: number } | null {
   const random = /^random\s+(\S+)\s+(\S+)$/i.exec(text.trim())
   const minimum = random === null ? null : readAmount(required(random[1]))
@@ -120,7 +124,7 @@ export function readRandom(text: string): { minimum: number; maximum: number } |
 }
 
 /**
- * `Trust = 2` → name and initial value; `Trust` alone starts at 0. `Money = 1000.00` counts in
+ * `Trust = 2` → name and initial value. `Trust` alone starts at 0. `Money = 1000.00` counts in
  * hundredths: the decimals written with the first number are those the counter keeps. Null without
  * a name, or with a value that is no number.
  */
@@ -133,7 +137,7 @@ export function readCounterDeclaration(text: string): { name: string; initial: n
   return assignment === null || initial === null ? null : { name: assignment.name, initial, decimals: decimalsWritten(assignment.value) }
 }
 
-/** `{Bet}`, `-{Bet}`, `{Bet} * 1.5` → another counter's value times a factor; null for anything else. */
+/** `{Bet}`, `-{Bet}`, `{Bet} * 1.5` → another counter's value times a factor. Null for anything else. */
 export function readCounterValue(text: string): CounterValue | null {
   const value = /^([+-])?\s*\{([^{}]+)\}\s*(?:\*\s*([+-]?\d+(?:\.\d+)?))?$/.exec(text.trim())
   if (value === null) {
@@ -143,7 +147,10 @@ export function readCounterValue(text: string): CounterValue | null {
   return Number.isFinite(factor) ? { counter: required(value[2]).trim(), factor } : null
 }
 
-/** `Trust 2`, `Trust -1` → name and amount; `Trust` alone adds 1; `Money -{Bet}` another counter's value. Null without a name. */
+/**
+ * `Trust 2`, `Trust -1` → name and amount. `Trust` alone adds 1. `Money -{Bet}` adds another
+ * counter's value. Null without a name.
+ */
 export function readAddition(text: string): { name: string; amount: number; from?: CounterValue } | null {
   const withValue = /^(.*\S)\s+([+-]?\s*\{[^{}]+\}(?:\s*\*\s*[+-]?\d+(?:\.\d+)?)?)$/.exec(text.trim())
   const from = withValue === null ? null : readCounterValue(required(withValue[2]))
@@ -250,10 +257,10 @@ export function readGauge(text: string): GaugeReading {
 }
 
 /**
- * `Answer 10s below` → the decision, the time to pick, in milliseconds, and whether the options sit
- * side by side along the bottom of the stage rather than in a column over its middle; the time and
- * `below` may come in either order, and each may be left out. A decision whose own name ends in
- * `below`, as `isDecision` knows it, keeps it.
+ * `Answer 10s below` → the decision, the time to pick in milliseconds, and whether the options sit
+ * side by side along the bottom of the stage. Without `below`, they sit in a column over its middle.
+ * The time and `below` may come in either order, and each may be left out. A decision whose own name
+ * ends in `below`, as `isDecision` knows it, keeps that word in its name.
  */
 export function readChoiceHeading(
   text: string,
@@ -280,7 +287,7 @@ export function readChoiceHeading(
   return { decision, timeLimitMs: timed?.timeLimitMs ?? null, below }
 }
 
-/** `Clues = Letter` → decision and value; null when either is missing. */
+/** `Clues = Letter` → decision and value. Null when either is missing. */
 export function readAssignment(text: string): { name: string; value: string } | null {
   const equalsIndex = text.indexOf('=')
   if (equalsIndex === -1) {
@@ -292,9 +299,13 @@ export function readAssignment(text: string): { name: string; value: string } | 
 }
 
 /**
- * `Answer is not B and Mood is Happy or Mood is Sad`: `and` binds tighter than `or`, as in
- * speech; there are no parentheses. Besides `X is Y`, a part may be `[not] remembered X`,
- * `[not] seen ending X`, or a counter compared with a number, `Trust >= 3`. Returns an invalid condition when a part is none of these.
+ * `Answer is not B and Mood is Happy or Mood is Sad`: `and` binds tighter than `or`, as in speech.
+ * There are no parentheses. Besides `X is Y`, a part may be:
+ * - `[not] remembered X`;
+ * - `[not] seen ending X`;
+ * - a counter compared with a number, as in `Trust >= 3`.
+ *
+ * Returns an invalid condition when a part is none of these.
  */
 export function readCondition(text: string): Condition {
   const alternatives: Condition[] = []

@@ -4,9 +4,10 @@ import { computed, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
 import { languageChoices, languageLabel, languageOfPicked } from '../i18n/languageNames'
 
 /**
- * A field to pick a language: it opens the whole list, which narrows as the author types a name, in
- * the editor's language or the language's own, or a code; a regional code (`pt-BR`) is taken typed in
- * full. A language is taken as soon as the text names one; Enter then goes to the form around it.
+ * A field to pick a language. It opens the whole list, which narrows as the author types a name or a
+ * code. The name may be in the editor's language or in the language's own. A regional code, such as
+ * `pt-BR`, is taken when typed in full. A language is taken as soon as the text names one. Enter
+ * then goes to the form around the field.
  */
 const props = defineProps<{ modelValue: string; label: string; isFocused?: boolean }>()
 const emit = defineEmits<{ 'update:modelValue': [code: string] }>()
@@ -33,7 +34,7 @@ function onInput() {
   }
 }
 
-/** Leaving the field shows the language taken in full; text naming none goes back to it. */
+/** Leaving the field shows the language taken in full. Text naming no language goes back to it. */
 function settle() {
   typed.value = languageLabel(props.modelValue, locale.value)
 }

@@ -14,10 +14,12 @@ import { flattenNodes, normalizeName } from './storyNodes'
 import { required } from '../required'
 
 /**
- * A decision, counter or style the project has. Declared somewhere else (`declaredIn` names where), it cannot
- * be declared again; in the project's definitions or in the text replaced (`declaredIn` null), a
- * declaration gives it its new values, which must keep those still used elsewhere (`usedValues`).
- * An implicit one was made by choices: later choices add values to it.
+ * A decision, counter or style the project has.
+ * - Declared somewhere else, it cannot be declared again. `declaredIn` names where.
+ * - Declared in the project's definitions or in the text replaced, `declaredIn` is null. A
+ *   declaration then gives it its new values, which must keep those still used elsewhere
+ *   (`usedValues`).
+ * - An implicit one was made by choices. Later choices add values to it.
  */
 export interface KnownDefinition {
   name: string
@@ -44,7 +46,7 @@ export interface KnownNames {
   lists?: string[]
   endings?: string[]
   memories?: string[]
-  /** The project's styles; a name alone is declared elsewhere. */
+  /** The project's styles. A name alone means the style is declared elsewhere. */
   styles?: (string | KnownDefinition)[]
   /** Classes of the project's CSS: each is a style the text may use without declaring it. */
   styleClasses?: string[]
@@ -55,15 +57,19 @@ export interface KnownNames {
 const NO_KNOWN_NAMES: KnownNames = { decisions: [] }
 
 /**
- * Checks the names an import uses: decisions and their values in choices, conditions, `[set]` and `[unset]`,
- * endings and memories in conditions, scenes in `[play]`. Names are compared ignoring case. A memory
- * or ending may be tested before the place that names it: the next playthrough is the point.
- * One named nowhere, in the import or the project, is a typo.
+ * Checks the names an import uses:
+ * - decisions and their values in choices, conditions, `[set]` and `[unset]`;
+ * - endings and memories in conditions;
+ * - scenes in `[play]`.
  *
- * A choice on a decision nobody declared declares it, with the values of its options: writers
- * only need `[decision: …]` to fix the values in advance. An `[add]` makes a counter the same way,
- * starting at 0. A counter takes numbers where a decision takes values: `[set: Trust = 3]`,
- * `Trust is 3`; no decision bears a counter's name.
+ * Names are compared ignoring case. A memory or ending may be tested before the place that names it,
+ * since the next playthrough is the point. One named nowhere, in the import or the project, is a
+ * typo.
+ *
+ * A choice on a decision nobody declared declares it, with the values of its options. Writers only
+ * need `[decision: …]` to fix the values in advance. An `[add]` makes a counter the same way,
+ * starting at 0. A counter takes numbers where a decision takes values, as in `[set: Trust = 3]` and
+ * `Trust is 3`. No decision bears a counter's name.
  */
 export function checkReferences(result: ImportResult, knownNames: KnownNames = NO_KNOWN_NAMES): ImportProblem[] {
   const problems: ImportProblem[] = []
@@ -116,7 +122,8 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
 
   const allNodes = [...result.chapters, ...result.scenes].flatMap(chapter => flattenNodes(chapter.nodes))
   const counters = checkCounters(result, allNodes, knownNames.counters ?? [], problems)
-  // Lists: the project's and those declared here; a place is written after a list's name, `Board Cell`.
+  // Lists are the project's and those declared here. A place is written after a list's name, as in
+  // `Board Cell`.
   const listNames = [...knownNames.lists ?? [], ...(result.lists ?? []).map(declaration => declaration.name)]
   const isList = (name: string) => listNames.some(list => normalizeName(list) === normalizeName(name))
   const placeOf = listPlaceSplitter(listNames)
@@ -158,7 +165,8 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
       }
     }
   }
-  // A tag showing a picture may name it by a decision's value, `[card1: {Drawn}]`; no other tag can.
+  // A tag showing a picture may name it by a decision's value, as in `[card1: {Drawn}]`. No other
+  // tag can.
   for (const node of allNodes) {
     const directives =
       node.type === 'page' ? [...node.directivesBefore, ...node.inlineDirectives] : node.type === 'stage' ? node.directives : []
@@ -216,7 +224,7 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
     }
   }
 
-  /** A place must be a number from 1, or a counter; `size` only where a number is read. */
+  /** A place must be a number from 1, or a counter. `size` is allowed only where a number is read. */
   const checkPlace = (place: string, line: number, sizeAllowed = false) => {
     const isCounterOrSize = counters.has(normalizeName(place)) || (sizeAllowed && normalizeName(place) === 'size')
     if (/^\d+$/.test(place.trim()) ? Number(place) < 1 : !isCounterOrSize) {
@@ -533,8 +541,8 @@ function checkCounters(
 }
 
 /**
- * Where a counter is first written in the import, its declaration or its first `[add]`, and its name
- * there; undefined when only the project has it.
+ * Where a counter is first written in the import, by its declaration or its first `[add]`, and its
+ * name there. Undefined when only the project has it.
  */
 function firstCounterWritten(
   result: ImportResult,

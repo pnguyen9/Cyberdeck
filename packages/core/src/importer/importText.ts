@@ -56,7 +56,7 @@ export interface ImportOptions {
   locale: string
   /** Characters the project already has: not suspected of being typos, and read whole when of several words. */
   knownCharacterNames?: readonly string[]
-  /** Position presets of the project; the default ones when absent. */
+  /** Position presets of the project. The default ones when absent. */
   knownPositionNames?: readonly string[]
   /** The text goes inside a loop, a page edited there for instance: `[break]` belongs. */
   isInsideLoop?: boolean
@@ -96,13 +96,13 @@ const OPTION_TIMEOUT = /\[\s*timeout\s*\]/i
 /**
  * Turns a text into chapters of story nodes.
  *
- * Every non-empty line is a paragraph. A line starting with `#` opens a chapter, one starting
- * with `>` is an option of the choice above it. A paragraph longer than the textbox is cut into
- * several pages (see `paginate`). Directives alone on their line apply to the next page, unless
- * a choice, a block or the end of one comes first: they then become a stage node.
+ * Every non-empty line is a paragraph. A line starting with `#` opens a chapter. A line starting with
+ * `>` is an option of the choice above it. A paragraph longer than the textbox is cut into several
+ * pages (see `paginate`). Directives alone on their line apply to the next page, unless a choice, a
+ * block or the end of one comes first. They then become a stage node.
  *
- * The syntax is checked here, stage directives included since only the import knows the line
- * each one was written on; `checkReferences` checks the names of decisions, endings and memories.
+ * The syntax is checked here, stage directives included, since only the import knows the line each
+ * one was written on. `checkReferences` checks the names of decisions, endings and memories.
  */
 export function importText(input: string, options: ImportOptions): ImportResult {
   return new TextImporter(options).run(input)
@@ -232,7 +232,8 @@ class TextImporter {
       if (known !== undefined) {
         return known
       }
-      // A scene playing itself is reported by the reference checks; meanwhile it is taken to come back.
+      // A scene playing itself is reported by the reference checks. Until then, it is taken to come
+      // back.
       stopsByName.set(name, false)
       const scene = scenesByName.get(name)
       const stops = scene !== undefined && alwaysStops(scene.nodes, playStops)
@@ -871,7 +872,8 @@ class TextImporter {
 
   /**
    * Definitions written above the first heading of a text with headings belong to none of its
-   * chapters: the whole story's, as an export writes them. They stay declared; only their place goes.
+   * chapters. They belong to the whole story, as an export writes them. They stay declared, and only
+   * their place is dropped.
    */
   private dropPreamble() {
     const preamble = this.untitledChapter
@@ -881,7 +883,7 @@ class TextImporter {
     }
   }
 
-  /** `[import: …]` declares the kind of import; it is not a stage directive. */
+  /** `[import: …]` declares the kind of import. It is not a stage directive. */
   private takeImportDirectives(parsedLine: ParsedLine, lineNumber: number) {
     const importDirectives = [...parsedLine.directivesBefore, ...parsedLine.inlineDirectives]
       .filter(directive => directive.name === 'import')
@@ -923,7 +925,8 @@ class TextImporter {
 
   /**
    * `[decision: Name = The Lost Property, Again]`: tags read commas as spaces, so the value is
-   * `The Lost Property Again`; said once per value. A value of commas alone is no value at all.
+   * `The Lost Property Again`. This is reported once per value. A value of commas alone is no value
+   * at all.
    */
   private reportCommasInValues(directive: Directive, line: number) {
     for (const value of readDecisionDeclaration(directive.written ?? '')?.values.filter(written => written.includes(',')) ?? []) {

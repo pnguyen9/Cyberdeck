@@ -29,9 +29,10 @@ export type MapNode =
   | { type: 'end'; key: string; column: number; row: number; endingName: string | null }
 
 /**
- * A line of the map, from an option taken to where it led. `label`: where its point branches, the
- * option it follows, as `optionLabel` shortens it. `under`: the row it runs under, a point being in
- * its way on its own rows (a straight line would cross it); null when nothing is.
+ * A line of the map, from an option taken to where it led.
+ * - `label`: where its point branches, the option it follows, as `optionLabel` shortens it.
+ * - `under`: the row the line runs under when a point is in its way on the line's own rows, which a
+ *   straight line would cross. Null when nothing is in its way.
  */
 export interface MapEdge {
   from: string
@@ -41,7 +42,10 @@ export interface MapEdge {
   under: number | null
 }
 
-/** The longest option text a line carries; longer, it carries the option's value, cut to this length if need be. */
+/**
+ * The longest option text a line carries. For a longer text, the line carries the option's value, cut
+ * to this length if need be.
+ */
 export const LINE_LABEL_LENGTH = 14
 
 /** What a line says of the option it follows: its text, or its value when the text is long. */

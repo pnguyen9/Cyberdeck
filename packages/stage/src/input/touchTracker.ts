@@ -5,20 +5,23 @@ import { classifyTouch, LONG_PRESS_MILLISECONDS, staysInPlace, type TouchGesture
 const SWALLOW_MILLISECONDS = 600
 
 /**
- * Whether the click to come follows a long press or a swipe, and is not a tap. One is shared by every
- * tracker of a player, since what a long press does may draw the element under the finger anew (a
- * tile marked), whose click then comes to another component than the one that saw the press. A
- * browser sending no click after the gesture leaves nothing behind: the next click, later, is the
- * player's own.
+ * Whether the click to come follows a long press or a swipe, and is not a tap.
+ *
+ * Every tracker of a player shares one. What a long press does may draw the element under the finger
+ * anew, such as a tile being marked. The click then comes to another component than the one that saw
+ * the press.
+ *
+ * When a browser sends no click after the gesture, nothing is left behind: the next click, later, is
+ * the player's own.
  */
 export interface SwallowedClicks {
   /** The click coming within a moment follows a gesture. */
   swallowNext(): void
-  /** A new press, of any pointer: the click to come belongs to it. */
+  /** A new press, of any pointer. The click to come belongs to it. */
   forget(): void
   /** Whether a gesture left a click to swallow, however long ago. */
   isWaiting(): boolean
-  /** Whether the click now arriving is swallowed; it answers once. */
+  /** Whether the click arriving at this moment is swallowed. It answers only once. */
   take(): boolean
 }
 
@@ -47,14 +50,21 @@ export interface TouchSurroundings {
 }
 
 /**
- * Follows one finger through pointer events, those of touch alone: the mouse and the pen keep their
- * clicks as they are. A tap is left to the browser's own click; a long press is told as the finger
- * rests, since iPhones and iPads send no menu event for it; a swipe as the finger is lifted. The
- * click a browser may send after either is swallowed, so that a long press or a swipe never also
+ * Follows one finger through pointer events of touch alone. The mouse and the pen keep their clicks
+ * as they are.
+ * - A tap is left to the browser's own click.
+ * - A long press is told while the finger rests, since iPhones and iPads send no menu event for it.
+ * - A swipe is told when the finger is lifted.
+ *
+ * The click a browser may send after a long press or a swipe is swallowed, so that neither also
  * taps.
  *
- * `accepts`: whether a touch starting there is a gesture (not on a button, say). `onLongPress`
- * and `onSwipe` get the element first touched. `surroundings`: those of the player it is in.
+ * Handlers and surroundings:
+ * - `accepts` says whether a touch starting there is a gesture. For example, a touch on a button is
+ *   not.
+ * - `onLongPress` gets the element first touched.
+ * - `onSwipe` gets the direction of the swipe.
+ * - `surroundings` are those of the player the tracker is in.
  */
 export function createTouchTracker(handlers: {
   accepts: (event: PointerEvent) => boolean
@@ -78,12 +88,13 @@ export function createTouchTracker(handlers: {
       if (event.pointerType !== 'touch') {
         return
       }
-      // The first finger down: none can be down still, should a lift have gone unseen (outside the window, say).
+      // The first finger down means no other finger is still down. Counting starts again, in case a
+      // lift went unseen, for example outside the window.
       if (event.isPrimary) {
         fingersDown = 0
       }
       fingersDown++
-      // A second finger is a pinch, nothing of the game's.
+      // A second finger makes a pinch, which is not for the game.
       if (touch !== null || fingersDown > 1 || !handlers.accepts(event)) {
         forget()
         return
@@ -114,7 +125,8 @@ export function createTouchTracker(handlers: {
       }
       fingersDown = Math.max(0, fingersDown - 1)
       lastLiftTime = event.timeStamp
-      // A long press told while the finger rested: its click comes once the finger is lifted, however long after.
+      // A long press was told while the finger rested. Its click comes once the finger is lifted,
+      // however long after.
       if (clicks.isWaiting()) {
         clicks.swallowNext()
       }
@@ -142,11 +154,11 @@ export function createTouchTracker(handlers: {
         }
       }
     },
-    /** Whether the click now arriving followed a long press or a swipe, and is not a tap. */
+    /** Whether the click arriving at this moment followed a long press or a swipe, and is not a tap. */
     swallowsClick: () => clicks.take(),
     /**
-     * Whether a menu event comes from a finger: Android sends one on a long press, which the
-     * tracker tells itself, on every device alike.
+     * Whether a menu event comes from a finger. Android sends one on a long press, but the tracker
+     * tells long presses itself, the same way on every device.
      */
     isFromTouch(event: MouseEvent): boolean {
       return fingersDown > 0 || ('pointerType' in event && event.pointerType === 'touch') || event.timeStamp - lastLiftTime < 300

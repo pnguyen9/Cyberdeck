@@ -39,7 +39,7 @@ export function isPlainIdentifier(identifier: string): boolean {
   return /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/.test(identifier)
 }
 
-/** Branches inside branches; far beyond any story, low enough to keep the stack safe. */
+/** Branches inside branches. Far beyond any story, and low enough to keep the stack safe. */
 const MAXIMUM_NESTING = 64
 
 type Check<Value> = (value: unknown, path: string) => Value
@@ -134,7 +134,10 @@ function byLanguage<Value>(check: Check<Value>): Check<Record<string, Value>> {
     )
 }
 
-/** Properties this version draws; those a newer version adds are dropped, the text shown without them. */
+/**
+ * Properties this version draws. Those a newer version adds are dropped, and the text is shown
+ * without them.
+ */
 const styleProperties: Check<(typeof STYLE_PROPERTIES)[number][]> = (value, path) =>
   array(string)(value, path).filter((property): property is (typeof STYLE_PROPERTIES)[number] =>
     (STYLE_PROPERTIES as readonly string[]).includes(property),
@@ -172,9 +175,9 @@ const placement: Check<Placement> = (value, path) => {
 }
 
 /**
- * A move back to the middle depth names where to: `middle` alone is the centre in the text, so a
- * move to the middle depth that keeps its place could not be written, nor read back as it is. The
- * importer never makes one; `[move: marie 25% middle]` says it.
+ * A move back to the middle depth names where to. `middle` alone is the centre in the text, so a move
+ * to the middle depth that keeps its place could neither be written nor read back as it is. The
+ * importer never makes one. `[move: marie 25% middle]` says where.
  */
 function movesSomewhere(check: Check<Extract<StageCommand, { type: 'move' }>>): Check<Extract<StageCommand, { type: 'move' }>> {
   return (value, path) => {
@@ -519,7 +522,7 @@ const LATER_PROJECT_FIELDS = {
   languages: [],
 }
 
-/** Far beyond any project's styles; low enough that checking it stays quick. */
+/** Far beyond any project's styles, and low enough that checking it stays quick. */
 export const MAXIMUM_CSS_LENGTH = 200_000
 /** Longer, the CSS is left out rather than the whole project or game refused: the story still plays, plainer. */
 const css: Check<string> = (value, path) => string(value, path).length <= MAXIMUM_CSS_LENGTH ? value as string : ''
@@ -658,7 +661,7 @@ export const checkChapterDocument: Check<ChapterDocument> = (value, path) => {
     chapter.condition = condition(fields.condition, `${path}.condition`, 0)
   }
   const importedFrom = object({ fileName: nullable(string), importedAt: string })
-  // Kept in project backups; game archives leave it out.
+  // Kept in project backups. Game archives leave it out.
   if (fields.importedFrom !== undefined) {
     chapter.importedFrom = importedFrom(fields.importedFrom, `${path}.importedFrom`)
   }

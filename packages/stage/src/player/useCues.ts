@@ -1,6 +1,6 @@
 /**
  * The cues the story plays once as it reaches them (sounds, voices, videos, shakes and flashes), and
- * the page read aloud. Sounds and speech go through the injected audio port; shakes and flashes are
+ * the page read aloud. Sounds and speech go through the injected audio port. Shakes and flashes are
  * handed to the view, which owns the elements they move.
  */
 
@@ -51,7 +51,10 @@ export interface Cues {
   leaveStep: () => void
   /** Reads the page or the options aloud, when the player asked for it and nothing else speaks. */
   readAloud: () => void
-  /** Coming back to a page, by going back or loading, its line is heard again; its other cues are not. */
+  /**
+   * Coming back to a page, by going back or loading, its line is heard again. Its other cues are
+   * not.
+   */
   replayVoice: () => void
   /** The video ended or was passed: its line is heard, or the page read aloud, and the text goes on. */
   endVideo: () => void

@@ -30,8 +30,8 @@ import { required } from '../required'
 import { withoutEntry } from '../omit'
 
 /**
- * A save file: plain JSON a player can read, with names wherever a person might look. Editing it
- * is allowed; the story is single-player and exploring branches is welcome.
+ * A save file: plain JSON a player can read, with names wherever a person might look. Editing it is
+ * allowed, since the story is single-player and exploring branches is welcome.
  */
 export interface SaveData {
   saveFormat: 1
@@ -40,19 +40,25 @@ export interface SaveData {
   /** Shown in the save list. */
   chapter: string | null
   excerpt: string
-  /** The page or choice shown; null at the end of the story. Inside a scene, the plays it was reached through. */
+  /**
+   * The page or choice shown. Null at the end of the story. Inside a scene, it holds the plays the
+   * page was reached through.
+   */
   page: { chapterId: string; nodeId: string; playedFrom?: string[] } | null
   /** Decision name → names of the values it holds. */
   decisions: Record<string, string[]>
-  /** Counter name → its value, for those changed so far; absent when none was. */
+  /** Counter name → its value, for the counters changed so far. Absent when none was. */
   counters?: Record<string, number>
-  /** Asked name → the name the player gave, for those given so far; absent when none was. */
+  /** Asked name → the name the player gave, for the names given so far. Absent when none was. */
   names?: Record<string, string>
   /** List name → what it holds, for those changed so far. Since 3.0. */
   lists?: Record<string, string[]>
-  /** Where the draws of `random` stand; absent from saves of games that never draw. */
+  /** Where the draws of `random` stand. Absent from saves of games that never draw. */
   seed?: number
-  /** The stage when it was saved, a small JPEG as a data URL, for the list of saves; absent when it could not be drawn. */
+  /**
+   * The stage when it was saved, as a small JPEG in a data URL, for the list of saves. Absent when it
+   * could not be drawn.
+   */
   picture?: string
   /** The language the game was played in, for a game of several: resumed in it. Since 2.0. */
   language?: string
@@ -64,7 +70,7 @@ export interface SaveData {
   stage: {
     background: string | null
     music: string | null
-    /** `x` in percent of the stage width; `facing` null when left to the player. */
+    /** `x` is in percent of the stage width. `facing` is null when left to the player. */
     characters: { name: string; expression: string; x: number; facing: Facing | null; depth?: 'near' | 'far' }[]
     /** Only when the screen is faded out, tinted, or the text over the whole screen. */
     cover?: FadeColor
@@ -107,7 +113,9 @@ function isSavedGauge(value: unknown): boolean {
 }
 
 const EXCERPT_LENGTH = 140
-/** Far beyond the small picture a player draws; a save is refused rather than carry anything bigger. */
+/**
+ * Far beyond the small picture a player draws. A save that would carry anything bigger is refused.
+ */
 const MAXIMUM_PICTURE_LENGTH = 200_000
 
 /**

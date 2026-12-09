@@ -80,7 +80,7 @@ const languagePicked = ref('')
 const isShownLanguageEmpty = computed(() => language.value !== languagesOf(project.value)[0]
   && !everyText.value.some(text => text.language === language.value && text.hollow !== true))
 
-/** Shows the story in another of its languages, or in a new one; nothing unsaved is lost on the way. */
+/** Shows the story in another of its languages, or in a new one. Nothing unsaved is lost on the way. */
 function showLanguage(code: string) {
   pickingLanguage.value = null
   whenFree(() => void act(() => props.open.showLanguage(code)))

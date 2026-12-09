@@ -123,7 +123,10 @@ function changeFolder(profile: Profile) {
   })
 }
 
-/** The profile file being made, then offered to save, with the profile it belongs to; `url` is set once it is made. */
+/**
+ * The profile file being made, then offered to save, with the profile it belongs to. `url` is set
+ * once it is made.
+ */
 const exported = shallowRef<{ profileId: string; fileName: string; url: string | null } | null>(null)
 /** The link saving the file, for the keyboard to land on once the file is made. */
 const saveLinks = useTemplateRef<HTMLElement[]>('saveLink')
@@ -171,7 +174,7 @@ const importing = shallowRef<Importing | null>(null)
 const isImporting = ref(false)
 const { name: importName, folder: importFolder, defaultFolder: importDefaultFolder } = useNameAndFolder(props.store)
 
-/** The file picked; the field emptied, so that the same file picked again is read again. */
+/** The file picked. The field is emptied, so that the same file picked again is read again. */
 async function importChosen(input: HTMLInputElement) {
   const file = input.files?.[0]
   input.value = ''

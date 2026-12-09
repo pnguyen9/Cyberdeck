@@ -11,8 +11,8 @@ export const MAXIMUM_ASKED_NAME_LENGTH = 12
 const COUNTER_WIDTH = '-0000000'
 
 /**
- * `{Hour}` in a text: where a value the story keeps goes, a name the player gave, a counter or a
- * decision; `{{` writes a brace itself.
+ * `{Hour}` in a text: where a value the story keeps goes. The value may be a name the player gave, a
+ * counter or a decision. `{{` writes a brace itself.
  */
 const PLACEHOLDER = /\{\{|\{([^{}\n]+)\}/gu
 
@@ -28,7 +28,7 @@ export function isAskableName(name: string): boolean {
   return /^[\p{L}\p{N}_-]+$/u.test(name)
 }
 
-/** The names a text shows with `{…}`, spaces around them left out; `{{` names nothing. */
+/** The names a text shows with `{…}`, spaces around them left out. `{{` names nothing. */
 export function placeholdersIn(text: string): string[] {
   return placeholdersAsWritten(text).map(name => name.trim())
 }
@@ -80,8 +80,8 @@ export function possibleValues(project: ProjectDocument): Map<string, string[]> 
 }
 
 /**
- * What a counter may show: its first number, or one far beyond what stories count, a sign included;
- * with decimals, written as languages write them, a thousands separator in.
+ * What a counter may show: its first number, or one far beyond what stories count, sign included.
+ * With decimals, it is written as languages write them, with a thousands separator.
  */
 export function counterTexts(initial: string, decimals = 0): string[] {
   return [decimals === 0 ? COUNTER_WIDTH : `-0,000,000.${'0'.repeat(decimals)}`, initial]

@@ -21,7 +21,10 @@ export interface StoryboardRequest {
   count: number
 }
 
-/** True lets the tab shown be left now; false means the tab asked the author first, and calls `proceed` once they have chosen. */
+/**
+ * True lets the tab shown be left at once. False means the tab asked the author first, and calls
+ * `proceed` once they have chosen.
+ */
 export type LeaveGuard = (proceed: () => void) => boolean
 
 export interface EditorNavigation {
@@ -36,18 +39,21 @@ export interface EditorNavigation {
   whenFree: (proceed: () => void) => void
   /** Asked before the tab shown changes or the project closes. */
   setLeaveGuard: (guard: LeaveGuard | null) => void
-  /** The chapter or scene the storyboard shows; null shows the first chapter. */
+  /** The chapter or scene the storyboard shows. Null shows the first chapter. */
   storyboardChapterId: Ref<string | null>
   /** What the storyboard is asked to do from anywhere in the project. */
   storyboardRequest: Readonly<Ref<StoryboardRequest | null>>
   /** Storyboard requests already answered: each storyboard shown answers the one waiting, never one answered before. */
   answeredStoryboardRequests: WeakSet<object>
-  /** Shows a chapter or scene in the storyboard; with a node, the card itself, inside the blocks holding it. */
+  /**
+   * Shows a chapter or scene in the storyboard. With a node, shows the card itself, inside the blocks
+   * holding it.
+   */
   openStoryboard: (chapterId: string, nodeId?: string) => void
-  /** The name the Index opens on; set by `openIndex`, taken by the Index once shown. */
+  /** The name the Index opens on. `openIndex` sets it, and the Index takes it once shown. */
   indexFocus: Ref<{ kind: NameKind; id: string } | null>
   openIndex: (kind: NameKind, id: string) => void
-  /** Follows a shortcut of the whole project; true when it was one, so the key goes no further. */
+  /** Follows a shortcut of the whole project. True when the key was one, so that it goes no further. */
   followShortcut: (action: ShortcutId | null) => boolean
 }
 

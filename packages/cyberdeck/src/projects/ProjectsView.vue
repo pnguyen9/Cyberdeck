@@ -31,7 +31,7 @@ const projects = shallowRef<ProjectDocument[]>([])
 const isLoaded = ref(false)
 const newName = ref('')
 const deletingId = ref<string | null>(null)
-/** Where the projects are, on the desktop; null in the browser, which keeps them itself. */
+/** Where the projects are, on the desktop. Null in the browser, which keeps them itself. */
 const projectsFolder = ref<string | null>(null)
 const message = ref<string | null>(null)
 const errorMessage = ref<string | null>(null)
@@ -69,7 +69,7 @@ async function attempt(change: () => Promise<void>) {
 
 function create() {
   return attempt(async () => {
-    // The language of the first text imported becomes the story's; until then, the editor's.
+    // The language of the first text imported becomes the story's. Until then, it is the editor's.
     const project = await createNewProject(props.store, newName.value, locale.value, props.environment)
     openProject(project.id)
   })

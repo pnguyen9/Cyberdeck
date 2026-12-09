@@ -8,9 +8,12 @@ export interface FullscreenPort {
   /** Rejects when the browser refuses. */
   enter: () => Promise<void>
   exit: () => Promise<void>
-  /** Calls back each time the page enters or leaves full screen; returns what stops it. */
+  /** Calls back each time the page enters or leaves full screen. Returns what stops it. */
   onChange: (callback: () => void) => () => void
-  /** Locks the device sideways, where the browser allows it in full screen; rejects or does nothing elsewhere. */
+  /**
+   * Locks the device sideways, where the browser allows it in full screen. Elsewhere it rejects or
+   * does nothing.
+   */
   lockLandscape: () => Promise<void>
 }
 

@@ -3,11 +3,11 @@ import type { ListPlace, ListValue, ProjectDocument, StoryList } from './storyFo
 import { required } from '../required'
 
 /**
- * Lists, `[list: Board = 16 × none]`: a place is written after the list's name, a number or a
- * counter's name, `Board 3`, `Board Cell`; `Board size` is how many values it holds.
+ * Lists, `[list: Board = 16 × none]`. A place is written after the list's name, as a number or a
+ * counter's name: `Board 3`, `Board Cell`. `Board size` is how many values the list holds.
  */
 
-/** The project's lists; none before 3.0. */
+/** The project's lists. None before 3.0. */
 export function listsOf(project: ProjectDocument): readonly StoryList[] {
   return project.lists ?? []
 }

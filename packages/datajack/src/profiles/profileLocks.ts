@@ -9,7 +9,10 @@ import { pinKey } from './profileKeys'
 export const PIN_LENGTH = 4
 /** Wrong PINs in a row before a wait. */
 export const TRIES_BEFORE_WAIT = 5
-/** The waits, in seconds: after the fifth wrong PIN in a row, then after each further one; the last is kept. */
+/**
+ * The waits, in seconds: after the fifth wrong PIN in a row, then after each further one. Past the
+ * end of the list, the last wait is kept.
+ */
 export const WAIT_SECONDS = [30, 60, 300, 900] as const
 const PIN_PATTERN = new RegExp(`^[0-9]{${String(PIN_LENGTH)}}$`)
 /** PBKDF2 rounds: slow enough to make each try cost, fast enough on a small tablet. */
@@ -29,7 +32,7 @@ interface StoredLock {
   iterations: number
   /** Wrong PINs since the last right one. */
   failures: number
-  /** When tries are allowed again, in milliseconds since 1970; 0 when they are. */
+  /** When tries are allowed again, in milliseconds since 1970. 0 when they are allowed. */
   waitUntil: number
 }
 
@@ -51,13 +54,16 @@ export interface ProfileLocks {
   /** Locks the profile with a PIN, or changes its PIN. */
   set: (profileId: string, pin: string) => Promise<void>
   check: (profileId: string, pin: string) => Promise<PinCheck>
-  /** When tries are allowed again; null when they are. */
+  /** When tries are allowed again. Null when they are allowed. */
   waitUntil: (profileId: string) => number | null
   /** Unlocks the profile, or forgets the lock of a profile removed. */
   remove: (profileId: string) => void
-  /** The profile's PIN, to carry in a profile file; null without one. */
+  /** The profile's PIN, to carry in a profile file. Null without one. */
   carried: (profileId: string) => CarriedLock | null
-  /** Locks the profile with a PIN carried in a profile file; false, and nothing kept, when it cannot be read. */
+  /**
+   * Locks the profile with a PIN carried in a profile file. False, with nothing kept, when the PIN
+   * cannot be read.
+   */
   restore: (profileId: string, lock: unknown) => boolean
 }
 
@@ -163,7 +169,10 @@ export function waitSecondsAfter(failures: number): number {
   return failures < TRIES_BEFORE_WAIT ? 0 : WAIT_SECONDS[Math.min(failures - TRIES_BEFORE_WAIT, WAIT_SECONDS.length - 1)] ?? WAIT_SECONDS[0]
 }
 
-/** The PBKDF2-SHA-256 of the PIN, in Base64, salted with the Base64 `salt`; rejects a salt that is not Base64. */
+/**
+ * The PBKDF2-SHA-256 of the PIN, in Base64, salted with the Base64 `salt`. Rejects a salt that is not
+ * Base64.
+ */
 async function hashOf(pin: string, salt: string, iterations: number): Promise<string> {
   const saltBytes = fromBase64(salt)
   const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits'])

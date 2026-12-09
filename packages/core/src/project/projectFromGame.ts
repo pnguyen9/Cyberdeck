@@ -3,11 +3,13 @@ import { FORMAT_VERSION, type ProjectDocument } from '../format/storyFormat'
 import type { ProjectBackup } from './projectBackup'
 
 /**
- * A game exported, as a project again, for an author who no longer has theirs: what the archive
- * carries comes back as it was written, under the same identifier, so that players' saves still
- * know the game. Chapters the archive left out leave the story's order; entries whose file it left
- * out stay, waiting for one; definitions written among the pages, which archives drop, are kept by
- * the project itself and come back in Definitions.
+ * A game exported, as a project again, for an author who lost their own. What the archive carries
+ * comes back as it was written, under the same identifier, so that players' saves still know the
+ * game.
+ * - Chapters the archive left out leave the story's order.
+ * - Entries whose file it left out stay, waiting for one.
+ * - Definitions written among the pages, which archives drop, are kept by the project itself and
+ *   come back in Definitions.
  */
 export function projectFromGame(archive: GameArchive): { backup: ProjectBackup; chaptersLeftOut: number } {
   const { manifest } = archive

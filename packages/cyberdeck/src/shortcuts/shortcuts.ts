@@ -2,11 +2,14 @@ import type { Locale } from '@cyberdeck/stage'
 import { shortcutMessages } from '../i18n/shortcutMessages'
 
 /**
- * The editor's keyboard shortcuts: what each action is, where it applies, and its keys. Authors
- * may change the keys; their choices are kept in the browser, over the defaults.
+ * The editor's keyboard shortcuts: what each action is, where it applies, and its keys. Authors may
+ * change the keys. Their choices are kept in the browser, over the defaults.
  */
 
-/** A key and the modifiers held with it. `key` is `KeyboardEvent.key`, letters in lower case; Ctrl stands for ⌘ on a Mac. */
+/**
+ * A key and the modifiers held with it. `key` is `KeyboardEvent.key`, with letters in lower case.
+ * Ctrl stands for ⌘ on a Mac.
+ */
 export interface KeyChord {
   key: string
   ctrl: boolean
@@ -94,7 +97,7 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
   { id: 'leave', screen: 'Storyboard', defaults: [chord('Escape')] },
   { id: 'addPage', screen: 'Storyboard', defaults: [chord('n')] },
   { id: 'addBlock', screen: 'Storyboard', defaults: [chord('b')] },
-  // Enter opens a block; its own text, conditions and branches, is edited apart.
+  // Enter opens a block. The block's own text, its conditions and branches, is edited apart.
   { id: 'editBlock', screen: 'Storyboard', defaults: [chord('e')] },
   { id: 'previewFromHere', screen: 'Storyboard', defaults: [chord('p')] },
   { id: 'remove', screen: 'Storyboard', defaults: [chord('Delete'), chord('Backspace')] },
@@ -105,7 +108,7 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
   { id: 'enterTagBefore', screen: 'Editing a page', defaults: [chord('ArrowLeft', { alt: true })] },
   { id: 'enterTagAfter', screen: 'Editing a page', defaults: [chord('ArrowRight', { alt: true })] },
   { id: 'showShortcuts', screen: 'Everywhere', defaults: [chord('?')] },
-  // With Alt, so that they work while typing a page too; Alt+digits are the browsers' own.
+  // With Alt, so that they work while typing a page too. Alt+digits belong to the browsers.
   { id: 'goToBoard', screen: 'Everywhere', defaults: [chord('g', { alt: true })] },
   { id: 'togglePanel', screen: 'Everywhere', defaults: [chord('p', { alt: true })] },
   { id: 'previousTab', screen: 'Everywhere', defaults: [chord('PageUp', { alt: true })] },
@@ -159,7 +162,7 @@ export function chordDescriber(locale: Locale): (chord: KeyChord) => string {
 
 export const describeChord = chordDescriber('en')
 
-/** The first keys of an action, as a hint beside it; empty when it has none. */
+/** The first keys of an action, as a hint beside it. Empty when it has none. */
 export function firstKeysOf(map: ShortcutMap, actionId: ShortcutId, locale: Locale): string {
   const first = map[actionId][0]
   return first === undefined ? '' : chordDescriber(locale)(first)
@@ -184,7 +187,10 @@ export function assignChord(map: ShortcutMap, actionId: ShortcutId, chord: KeyCh
 
 const STORAGE_KEY = 'cyberdeck:shortcuts'
 
-/** The defaults, with the keys the author changed; storage that is missing or unreadable gives the defaults. */
+/**
+ * The defaults, with the keys the author changed. Storage that is missing or unreadable gives the
+ * defaults.
+ */
 export function loadShortcuts(getStorage: () => Pick<Storage, 'getItem'>): ShortcutMap {
   try {
     const saved: unknown = JSON.parse(getStorage().getItem(STORAGE_KEY) ?? '{}')

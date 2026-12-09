@@ -46,7 +46,7 @@ function editsInsideLoop(chapter: ChapterDocument, target: NodeEditTarget): bool
   return search(chapter.nodes, false) ?? false
 }
 
-/** Previews the text against the project; `chapters` are its documents, scenes included. */
+/** Previews the text against the project. `chapters` are its documents, scenes included. */
 export function previewNodeEdit(
   text: string,
   project: ProjectDocument,

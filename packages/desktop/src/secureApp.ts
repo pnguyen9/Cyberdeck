@@ -6,13 +6,13 @@ import { addressToOpen } from './projectLinks.js'
 
 /**
  * The desktop shell both applications share. The page runs sandboxed, without Node, served from a
- * private scheme under a strict content security policy; navigation, new windows, web views and
- * permission requests are refused. It reaches the disk only through named channels, whose
- * arguments are checked before the handlers run: strings, bytes and lists of strings only, and
- * folders only when the user picked them in the system dialog.
+ * private scheme under a strict content security policy. Navigation, new windows, web views and
+ * permission requests are refused. The page reaches the disk only through named channels, whose
+ * arguments are checked before the handlers run. They take only strings, bytes and lists of strings,
+ * and folders only when the user picked them in the system dialog.
  */
 
-/** Serves a file under a path of the page's address, by the rest of the path; null for none. */
+/** Serves a file under a path of the page's address, by the rest of the path. Null for none. */
 export interface FileRoute {
   prefix: string
   find: (rest: string) => Promise<{ path: string; mediaType: string } | null>
@@ -21,7 +21,10 @@ export interface FileRoute {
 export type ChannelHandler = (event: IpcMainInvokeEvent, ...parameters: never[]) => Promise<unknown>
 
 export interface ChannelContext {
-  /** Opens the system folder picker; null when cancelled. Folders picked so become acceptable to `pickedFolder`. */
+  /**
+   * Opens the system folder picker. Null when cancelled. Folders picked this way become acceptable
+   * to `pickedFolder`.
+   */
   chooseFolder: (event: IpcMainInvokeEvent, title: string) => Promise<string | null>
   /** Throws unless the user picked this folder in the dialog. */
   pickedFolder: (folder: string) => string
@@ -93,7 +96,8 @@ export function startSecureApp(options: SecureAppOptions) {
     contents.on('will-navigate', event => event.preventDefault())
     contents.on('will-attach-webview', event => event.preventDefault())
     contents.setWindowOpenHandler(({ url }) => {
-      // A link to one of the project's pages opens in the system's browser, any other link nowhere; no window opens in the application.
+      // A link to one of the project's pages opens in the system's browser. Any other link opens
+      // nowhere. No window opens in the application.
       const address = addressToOpen(url, guideFolder)
       if (address !== null) {
         void shell.openExternal(address)

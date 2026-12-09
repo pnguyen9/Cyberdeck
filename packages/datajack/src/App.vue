@@ -62,7 +62,10 @@ providePictureSurroundings({
 const loadSample = createSampleLoader(document, scheduler)
 /** Null while the player picks or creates a profile. */
 const profile = shallowRef<Profile | null>(null)
-/** Every screen below speaks the profile's language, the game's settings included; the profiles screen the last one chosen. */
+/**
+ * Every screen below speaks the profile's language, the game's settings included. The profiles
+ * screen speaks the last language chosen.
+ */
 const languageChoice = createLanguageChoice(() => window.localStorage, () => profile.value?.id ?? null)
 const locale = computed(() => localeOfChoice(languageChoice.value, page.system.languages))
 provideLocale(locale)
@@ -71,9 +74,11 @@ watchEffect(() => {
 })
 const text = computed(() => appMessages[locale.value])
 /**
- * The version and how the page runs, for the library and the profiles; the service worker of the web
- * build; Datajack's own look, never a game's: each profile's (one that never chose one takes the
- * device's), the profiles screen showing the last one chosen.
+ * What the application provides to every screen:
+ * - the version and how the page runs, for the library and the profiles;
+ * - the service worker of the web build;
+ * - Datajack's own look, never a game's. Each profile has its own look, and a profile that never
+ *   chose one takes the device's. The profiles screen shows the last look chosen.
  */
 provideApp({
   name: 'Datajack',
@@ -95,8 +100,8 @@ const sampleRecord = createSampleRecord(() => window.localStorage)
 /** The game unfolded in each profile's library, kept while Datajack runs. */
 const openGameByProfile = new Map<string, string>()
 /**
- * Each profile has its own library; the profiles listed receive the games installed before that, and
- * the shelf's record of the samples among them.
+ * Each profile has its own library. The profiles listed receive the games installed before profiles
+ * had their own libraries, and the shelf's record of the samples among them.
  */
 const library = new GameLibrary(desktop === undefined ? createIndexedDbLibraryStorage() : createDesktopLibraryStorage(desktop), {
   knownProfiles: async () => (await profileStore.list()).profiles.map(listed => listed.id),
@@ -118,7 +123,10 @@ watch(settingsStore, store => {
 }, { immediate: true })
 watch(settings, value => settingsStore.value?.write(value))
 
-/** A game's own settings, when the player gave it some, kept beside the profile's; `aside` while it uses the profile's. */
+/**
+ * A game's own settings, when the player gave it some, kept beside the profile's. They are kept
+ * `aside` while the game uses the profile's settings.
+ */
 function gameSettingsStore(gameId: string, aside = false) {
   return profile.value === null
     ? null
@@ -224,7 +232,7 @@ async function showGallery(story: PlayableStory) {
 const systemLessMotion = useSystemLessMotion(page.mediaQueries)
 provide(LESS_MOTION, computed(() => wantsLessMotion((galleryShown.value?.settings ?? settings.value).motion, systemLessMotion.value)))
 
-/** Playing from a point of the map starts a new path from there; the autosave follows it. */
+/** Playing from a point of the map starts a new path from there. The autosave follows it. */
 function playFrom(save: SaveData) {
   const shown = mapShown.value
   mapShown.value = null
@@ -233,7 +241,10 @@ function playFrom(save: SaveData) {
   }
 }
 
-/** The application's screens drawn at the interface size the player chose; `--interface-scale` keeps them to the window's height. */
+/**
+ * The application's screens drawn at the interface size the player chose. `--interface-scale` keeps
+ * them to the window's height.
+ */
 const zoomed = (scale: number) => ({ zoom: scale, '--interface-scale': scale })
 
 /** Whether the game is the screen shown, rather than its map, its settings or a gallery over it. */
@@ -259,8 +270,8 @@ function switchProfile() {
 }
 
 /**
- * The profile played last opens directly, unless it has a PIN, asked first; after *Switch profile*,
- * none was left open, and the profiles screen shows.
+ * The profile played last opens directly, unless it has a PIN, which is asked first. After *Switch
+ * profile*, no profile was left open, and the profiles screen shows.
  */
 onMounted(async () => {
   try {

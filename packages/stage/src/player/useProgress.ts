@@ -41,7 +41,7 @@ export interface PlayerProgress {
   wasPageRead: () => boolean
   /** The option picked last, until the map learns where it leads. */
   pendingOption: () => PendingOption | null
-  /** Reads what the profile kept; the empty progress stays where nothing can be read. */
+  /** Reads what the profile kept. The empty progress stays where nothing can be read. */
   load: () => Promise<void>
   /** Notes the page read, the choice reached or the end, and where the option picked last led. */
   recordStep: () => void

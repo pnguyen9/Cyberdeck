@@ -259,7 +259,10 @@ export function describeAskNumber(node: StoredAskNumber, project: ProjectDocumen
   return `ask number: ${counter?.name ?? '?'} = ${writtenAmount(node.defaultAmount, counter ?? {})}${bounds === '' ? '' : `, ${bounds}`}`
 }
 
-/** `gauge: HP / {MaxHP} top right numbers = {Name}`, as the tag is written; `gauge: none` takes every bar away. */
+/**
+ * `gauge: HP / {MaxHP} top right numbers = {Name}`, as the tag is written. `gauge: none` takes every
+ * bar away.
+ */
 export function describeGauge(node: StoredGauge, project: ProjectDocument): string {
   const counter = project.counters.find(candidate => candidate.id === node.counterId)
   if (node.counterId === null) {

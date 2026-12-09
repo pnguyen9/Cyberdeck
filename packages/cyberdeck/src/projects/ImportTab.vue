@@ -109,7 +109,10 @@ watch(() => importDraft.value.text, text => {
   }, PREVIEW_DELAY_MILLISECONDS)
 })
 onUnmounted(() => previewTimer?.cancel())
-/** Against every document, so that definitions are declared once; a chapter replaced may declare its own again. */
+/**
+ * Against every document, so that definitions are declared once. A chapter replaced may declare its
+ * own again.
+ */
 const previewOf = (text: string) => text.trim() === '' ? null : previewImport(text, project.value, layout, {
   language: importLanguage.value,
   scenes: scenesInLanguage.value,
@@ -128,7 +131,7 @@ const summary = computed(() => {
       .flatMap(chapter => flattenNodes(chapter.nodes))
       .filter(node => node.type === 'page').length,
     titles: result.chapters.map(chapter => chapter.title ?? common.value.untitledChapter),
-    /** Scenes go in whatever the destination; one named like a scene of the project replaces it. */
+    /** Scenes go in whatever the destination. A scene named like a scene of the project replaces it. */
     sceneNames: result.scenes.map(scene => scene.title ?? ''),
   }
 })

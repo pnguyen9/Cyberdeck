@@ -27,17 +27,20 @@ import { omit } from '../omit'
 /**
  * A game as players download it, a ZIP archive:
  *
- * - `game.json`: what belongs to the whole game: the project (decisions, characters, backgrounds,
- *   music, positions, dates), the release, every chapter with whether this archive includes it,
- *   and the file of each asset with its SHA-256, so that a file altered after export is refused;
- * - `chapters/<id>/chapter.json` for each included chapter;
- * - `scenes/<id>/scene.json` for every scene, in every archive: any chapter may play them;
- * - `assets/cover.<extension>`, in every archive of the game, so that the library always shows it;
- * - `assets/backgrounds/<name>`, `assets/characters/<character>/<expression>` and
+ * - `game.json`: what belongs to the whole game. It holds:
+ *   - the project: decisions, characters, backgrounds, music, positions and dates;
+ *   - the release;
+ *   - every chapter, with whether this archive includes it;
+ *   - the file of each asset with its SHA-256, so that a file altered after export is refused.
+ * - `chapters/<id>/chapter.json` for each included chapter.
+ * - `scenes/<id>/scene.json` for every scene, in every archive, since any chapter may play them.
+ * - `assets/cover.<extension>`, in every archive of the game, so that the library always shows it.
+ * - `assets/backgrounds/<name>`, `assets/characters/<character>/<expression>`,
  *   `assets/illustrations/<name>`, `assets/music/<name>`, `assets/sounds/<name>` and
- *   `assets/videos/<name>`, named after their entries; content used by several entries is stored once.
+ *   `assets/videos/<name>`, named after their entries. Content used by several entries is stored
+ *   once.
  *
- * The whole game and a few chapters are the same format: installing merges archives of one game.
+ * The whole game and a few chapters are the same format. Installing merges archives of one game.
  * What only the editor needs, such as the file a chapter was imported from, is left out.
  */
 export const ARCHIVE_FORMAT = 1
@@ -99,7 +102,7 @@ export interface GameArchive {
   chapters: ChapterDocument[]
   /** Every scene of the game, in the order of `project.sceneOrder`. */
   scenes: ChapterDocument[]
-  /** Contents of the asset files, by archive path; each matches its SHA-256. */
+  /** Contents of the asset files, by archive path. Each matches its SHA-256. */
   assetFiles: Map<string, Uint8Array<ArrayBuffer>>
 }
 
@@ -109,11 +112,16 @@ export interface GameArchiveSource {
   chapters: readonly ChapterDocument[]
   includedChapterIds: readonly string[]
   /**
-   * What players see of the chapters left out: their titles (by default); only how many there are,
-   * the titles giving nothing away; or nothing, for a story still being written or kept a mystery.
+   * What players see of the chapters left out:
+   * - their titles, by default;
+   * - only how many there are, so that the titles give nothing away;
+   * - nothing, for a story still being written or kept a mystery.
    */
   leftOutChapters?: LeftOutChapters
-  /** The languages players get, the story's first always among them; every one of its languages by default. */
+  /**
+   * The languages players get, always including the story's first. By default, every one of its
+   * languages.
+   */
   languages?: readonly string[]
   readAsset: (asset: Asset) => Promise<Uint8Array<ArrayBuffer>>
   release: string
@@ -174,7 +182,7 @@ export const ASSET_FILE_PATH = new RegExp(
 
 const SHA_256 = /^[0-9a-f]{64}$/
 const MAXIMUM_RELEASE_LENGTH = 40
-/** Characters Windows refuses in file names; control characters are removed too. */
+/** Characters Windows refuses in file names. Control characters are removed too. */
 const UNSAFE_FILE_NAME_CHARACTERS = /[<>:"/\\|?*\p{Cc}]/gu
 const RESERVED_WINDOWS_NAMES = /^(con|prn|aux|nul|com\d|lpt\d)$/i
 
@@ -325,7 +333,8 @@ export function playerFormatVersion(project: ProjectDocument, documents: readonl
   // An older Datajack refuses the nodes, conditions, commands and files it does not know: told the
   // game is newer, its player knows to update.
   const askedNames = new Set(project.askedNames.map(asked => normalizeName(asked.name)))
-  // Datajack 1.3 shows a name asked for, written `{Hero}` exactly; anything else in braces it shows as written.
+  // Datajack 1.3 shows a name asked for when it is written exactly as `{Hero}`. It shows anything
+  // else in braces as written.
   const showsNewerValues = (text: string) => text.includes('{{')
     || placeholdersAsWritten(text).some(name => !isAskableName(name) || !askedNames.has(normalizeName(name)))
   // An older Datajack would read a forget as a remember, hide the option waiting takes, and carry nothing over.
@@ -450,7 +459,10 @@ function onlyIn<Value>(byLanguage: Readonly<Record<string, Value>>, languages: r
   return Object.fromEntries(Object.entries(byLanguage).filter(([language]) => languages.includes(language)))
 }
 
-/** Reads and checks a downloaded archive; throws an error worded for the player when it cannot be played. */
+/**
+ * Reads and checks a downloaded archive. Throws an error worded for the player when it cannot be
+ * played.
+ */
 export async function readGameArchive(bytes: Uint8Array<ArrayBuffer>): Promise<GameArchive> {
   const entries = new Map(readZip(bytes).map(entry => [entry.path, entry]))
   const readJson = async (path: string) => {
@@ -506,9 +518,9 @@ export async function readGameArchive(bytes: Uint8Array<ArrayBuffer>): Promise<G
 }
 
 /**
- * A game as a player installed it, its archives merged, written again as one archive the game import
- * reads: to carry a player's library elsewhere. `readAsset` gives the content of a file the manifest
- * lists; files of one path have one content, as `checkGameManifest` makes sure.
+ * A game as a player installed it, its archives merged, written again as one archive that the game
+ * import reads. It serves to carry a player's library elsewhere. `readAsset` gives the content of a
+ * file the manifest lists. Files of one path have one content, as `checkGameManifest` makes sure.
  */
 export async function writeInstalledGameArchive(
   manifest: GameManifest,

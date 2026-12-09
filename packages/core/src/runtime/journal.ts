@@ -7,21 +7,24 @@ export interface JournalEntry {
   id: string
   name: string
   kind: 'decision' | 'counter'
-  /** The values a decision holds, each an item; a counter's number alone. */
+  /** The values a decision holds, each an item. For a counter, its number alone. */
   items: string[]
 }
 
 export interface Journal {
   entries: JournalEntry[]
-  /** The endings reached, when the author shows them; null otherwise. */
+  /** The endings reached, when the author shows them. Null otherwise. */
   endings: { reached: string[]; total: number } | null
 }
 
 /**
- * What the player may see of what they hold, as the author chose with `[shown]`: what is shown
- * always, the counters shown while they are not zero, and once the profile has reached any ending,
- * what is shown after one. A decision shows while it holds something, a bag its items until they are
- * taken away; a counter its number, 0 included unless it is shown only while not zero.
+ * What the player may see of what they hold, as the author chose with `[shown]`:
+ * - what is shown always;
+ * - the counters shown while they are not zero;
+ * - once the profile has reached any ending, what is shown after one.
+ *
+ * A decision shows while it holds something, and a bag shows its items until they are taken away. A
+ * counter shows its number, 0 included, unless it is shown only while not zero.
  */
 export function journalOf(project: ProjectDocument, held: HeldValues, endingIds: readonly string[]): Journal {
   const afterAnEnding = endingIds.length > 0

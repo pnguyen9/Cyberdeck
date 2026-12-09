@@ -39,7 +39,7 @@ export type LevelElement =
     /** Too many pages to show inside the frame: one card stands for the block. */
     isCollapsed: boolean
     isUnreachable: boolean
-    /** Branches that stop inside the block, at an ending, never coming out of it; none for a loop. */
+    /** Branches that stop inside the block, at an ending, never coming out of it. None for a loop. */
     endingRouteCount: number
     /** Every branch stops, an `else` among them: nothing after the block is reached from it. */
     allRoutesEnd: boolean
@@ -47,7 +47,10 @@ export type LevelElement =
     isEndless: boolean
     /** Pages and choices inside that no path reaches, hidden when the block shows as one card. */
     unreachablePageCount: number
-    /** The numbers of the main line it spans, branch letters aside: `7–9`; empty when it holds no page. */
+    /**
+     * The numbers of the main line it spans, branch letters aside, such as `7–9`. Empty when it holds
+     * no page.
+     */
     numbers: string
     branches: LevelLane[]
   }
@@ -55,9 +58,9 @@ export type LevelElement =
 /** A list of nodes shown together: the chapter's own, or one branch of the block entered. */
 export interface LevelLane {
   containerId: string | null
-  /** `if Answer is Truth`, `else`, `repeats until a break`; null for the chapter. */
+  /** `if Answer is Truth`, `else`, `repeats until a break`. Null for the chapter. */
   text: string | null
-  /** Branch letters, for colours: `a`, `ab`; empty for the chapter. */
+  /** Branch letters, for colours, such as `a` or `ab`. Empty for the chapter. */
   branch: string
   /** Playing this list always stops before its end. */
   stops: boolean
@@ -80,7 +83,10 @@ export interface LevelOptions extends Pick<StoryboardOptions, 'sceneNames' | 'wo
   playStops?: (play: StoredNode) => boolean
 }
 
-/** The level inside the block `blockId`, or the chapter's own when null; null when the block no longer exists. */
+/**
+ * The level inside the block `blockId`, or the chapter's own level when `blockId` is null. Null when
+ * the block does not exist any more.
+ */
 export function storyboardLevel(
   chapter: ChapterDocument,
   project: ProjectDocument,
@@ -187,7 +193,10 @@ export function locateNode(chapter: ChapterDocument, nodeId: string): { containe
   return search(chapter.nodes, null)
 }
 
-/** The block whose branch (or body) is the container, which is the level showing it; null for the chapter. */
+/**
+ * The block whose branch or body is the container, which is the level showing it. Null for the
+ * chapter.
+ */
 export function blockOfContainer(chapter: ChapterDocument, containerId: string | null): string | null {
   if (containerId === null) {
     return null

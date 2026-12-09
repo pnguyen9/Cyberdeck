@@ -6,12 +6,12 @@ import { required } from '../required'
 
 /**
  * What a profile has seen of a game over every playthrough: the choices reached, where each option
- * taken led, the endings, and the pages read. It feeds the map and skipping; the story never reads it.
+ * taken led, the endings, and the pages read. It feeds the map and skipping. The story never reads it.
  *
- * A point of the map is a choice reached with a given stage and given values of the decisions and
- * counters the story still tests from there on. Two paths reaching the same choice that agree on those merge
- * into one point; otherwise they stay apart, so that characters react the same way to everything
- * ahead whichever path is resumed from the point.
+ * A point of the map is a choice reached with given values of the decisions and counters that the
+ * story still tests from there on. Two paths that reach the same choice and agree on those values
+ * merge into one point. Otherwise they stay apart. That way, characters react the same way to
+ * everything ahead, whichever path is resumed from the point.
  */
 export interface ProgressData {
   progressFormat: 1
@@ -19,7 +19,7 @@ export interface ProgressData {
   points: ProgressPoint[]
   /** Named endings reached, by identifier. */
   endingIds: string[]
-  /** What the profile remembers, by identifier: `[remember]` reached in any playthrough. */
+  /** What the profile remembers, by identifier: each `[remember]` reached in any playthrough. */
   memoryIds: string[]
   /** Pages shown at least once, for skipping text already read. */
   readPageIds: string[]
@@ -29,17 +29,23 @@ export interface ProgressData {
   lasting?: LastingValues
   /** The language the profile plays a game of several languages in. Since 2.0. */
   language?: string
-  /** When the profile last played the game, as the player decides and leaves: what `time away` counts from. Since 2.1. */
+  /**
+   * When the profile last played the game, noted as the player makes choices and when they leave.
+   * `time away` counts from it. Since 2.1.
+   */
   lastPlayedAt?: string
 }
 
-/** How long ago the profile last played, in minutes; 0 the first time. */
+/** How long ago the profile last played, in minutes. It is 0 the first time. */
 export function minutesAway(progress: ProgressData, now: Date): number {
   const last = progress.lastPlayedAt === undefined ? Number.NaN : Date.parse(progress.lastPlayedAt)
   return Number.isNaN(last) ? 0 : Math.max(0, Math.floor((now.getTime() - last) / 60_000))
 }
 
-/** Notes that the profile plays now; refreshed at most once a minute, so that playing writes little for it. */
+/**
+ * Notes that the profile is playing at this moment. The date is refreshed at most once a minute, so
+ * that playing writes little for it.
+ */
 export function recordPlaying(progress: ProgressData, now: Date): ProgressData {
   return minutesAway(progress, now) < 1 && progress.lastPlayedAt !== undefined ? progress : { ...progress, lastPlayedAt: now.toISOString() }
 }
@@ -49,18 +55,24 @@ export interface ProgressPoint {
   chapterId: string
   choiceId: string
   reachedAt: string
-  /** The state when the choice was reached, as a save holds it: playing from the point loads it. */
+  /** The state when the choice was reached, as a save holds it. Playing from the point loads it. */
   save: SaveData
-  /** Options picked here, with what they led to once known: one entry for each place an option led to. */
+  /**
+   * Options picked here, with what they led to once that is known. There is one entry for each place
+   * an option led to.
+   */
   taken: { optionId: string; next: ProgressTarget | null }[]
   /**
-   * On a map explored for the author alone: for each option, the state of a path that offered it, so
-   * that an option only some values open can be played from the map.
+   * Only on a map explored for the author: for each option, the state of a path that offered it. That
+   * way, an option that only some values open can be played from the map.
    */
   offeredIn?: Readonly<Record<string, SaveData>>
 }
 
-/** Where an option led: the next choice reached, or an end of the story (`endingId` null for the plain end). */
+/**
+ * Where an option led: the next choice reached, or an end of the story. `endingId` is null for the
+ * plain end.
+ */
 export type ProgressTarget = { type: 'point'; key: string } | { type: 'end'; endingId: string | null }
 
 /** The option just picked, waiting to learn where it leads. */
@@ -78,14 +90,14 @@ export function emptyProgressOf(game: { id: string; name: string }): ProgressDat
   return { progressFormat: 1, game, points: [], endingIds: [], memoryIds: [], readPageIds: [], illustrationIds: [] }
 }
 
-/** Adds an illustration seen; unchanged progress is returned as is. */
+/** Adds an illustration seen. Unchanged progress is returned as is. */
 export function recordIllustrationSeen(progress: ProgressData, illustrationId: string | null): ProgressData {
   return illustrationId === null || progress.illustrationIds.includes(illustrationId)
     ? progress
     : { ...progress, illustrationIds: [...progress.illustrationIds, illustrationId] }
 }
 
-/** Keeps what the lasting decisions and counters hold now; a story with none keeps nothing. */
+/** Keeps what the lasting decisions and counters hold at this point. A story with none keeps nothing. */
 export function recordLasting(progress: ProgressData, values: LastingValues): ProgressData {
   const isEmpty = Object.keys(values.decisions).length === 0 && Object.keys(values.counters).length === 0
   if (isEmpty && progress.lasting === undefined) {
@@ -115,7 +127,10 @@ function sameLastingValues(first: LastingValues, second: LastingValues): boolean
   )
 }
 
-/** Adds what the profile now remembers, and takes away what it forgot; unchanged progress is returned as is. */
+/**
+ * Adds what the profile remembers and takes away what it forgot. Unchanged progress is returned as
+ * is.
+ */
 export function recordMemories(progress: ProgressData, memoryIds: readonly string[], forgottenIds: readonly string[] = []): ProgressData {
   const kept = progress.memoryIds.filter(memoryId => !forgottenIds.includes(memoryId))
   const added = memoryIds.filter(memoryId => !kept.includes(memoryId) && !forgottenIds.includes(memoryId))
@@ -127,7 +142,7 @@ export function recordPageRead(progress: ProgressData, pageId: string): Progress
   return progress.readPageIds.includes(pageId) ? progress : { ...progress, readPageIds: [...progress.readPageIds, pageId] }
 }
 
-/** Records the choice shown in `state`, and the option that led to it; returns the point's key. */
+/** Records the choice shown in `state` and the option that led to it. Returns the point's key. */
 export function recordChoiceReached(
   progress: ProgressData,
   story: PlayableStory,
@@ -140,14 +155,17 @@ export function recordChoiceReached(
   }
   const save = toSave(story, state, now)
   const testedAhead = decisionsTestedFrom(story, state.page.nodeId)
-  // What the profile carries from one playthrough to the next does not tell points apart: a second
-  // game with more money is the same choice, played from with the money held now.
+  // What the profile carries from one playthrough to the next does not tell points apart. A second
+  // game with more money reaches the same choice, and playing from it uses the money held at that time.
   const lastingNames = new Set(
     [...story.project.decisions, ...story.project.counters].filter(value => value.lasting === true).map(value => value.name),
   )
   const namesThatMatter = new Set([...testedAhead].filter(name => !lastingNames.has(name)))
-  // A point recorded before 3.2.1 was keyed by its lasting values too, and before 3.2 by its stage;
-  // before 3.2.2, a decision unset counted apart from one never given: an arrival in the same state joins it.
+  // Points recorded by older versions have other keys:
+  // - before 3.2.1, a point's key included its lasting values too;
+  // - before 3.2, it included its stage;
+  // - before 3.2.2, a decision unset counted apart from one never given.
+  // An arrival in the same state joins such a point.
   const choiceId = state.page.nodeId
   const namesBefore = namesThatMatter.size === testedAhead.size ? [testedAhead] : [testedAhead, namesThatMatter]
   const recordedBefore = [
@@ -163,8 +181,8 @@ export function recordChoiceReached(
 }
 
 /**
- * An option picked at a point: marked taken at once, where it leads learnt later, so that a game left
- * before the next choice still shows what was picked.
+ * An option picked at a point. It is marked taken at once, and where it leads is learnt later. That
+ * way, a game left before the next choice still shows what was picked.
  */
 export function recordOptionPicked(progress: ProgressData, picked: PendingOption): ProgressData {
   const point = progress.points.find(candidate => candidate.key === picked.pointKey)
@@ -185,10 +203,13 @@ export function recordEndReached(progress: ProgressData, endingId: string | null
 }
 
 /**
- * The key of a point: its choice and the decisions and counters that matter ahead, whatever the order
- * they were written in, and for a choice in a scene, where the scene was played from. The stage is no
- * part of it: two paths whose stage differs, a scene leaving a character on it, reach the same choice
- * with the same story ahead.
+ * The key of a point. It is made of:
+ * - its choice;
+ * - the decisions and counters that matter ahead, whatever order they were written in;
+ * - for a choice in a scene, where the scene was played from.
+ *
+ * The stage is no part of it. Two paths whose stage differs reach the same choice with the same story
+ * ahead, for example when a scene leaves a character on the stage.
  */
 export function pointKeyOf(
   choiceId: string,
@@ -200,14 +221,18 @@ export function pointKeyOf(
   return `${choiceId}:${fingerprint(JSON.stringify(keyed))}`
 }
 
-/** `keepsUnset`: a decision holding no value counts apart from one never given, as keys had it before 3.2.2. */
+/**
+ * `keepsUnset`: a decision holding no value counts apart from one never given. Keys were made that
+ * way before 3.2.2.
+ */
 interface KeyOptions {
   keepsUnset?: boolean
 }
 
 /**
- * The decisions and counters a point is told apart by, in the order the keys were always written. A
- * decision `[unset]` holds no value, as one never given, and a save keeps neither: the two are the same.
+ * The decisions and counters a point is told apart by, in the order keys have always been written
+ * in. A decision `[unset]` holds no value, like one never given, and a save keeps neither. So the two
+ * are the same.
  */
 function valuesThatMatter(save: Pick<SaveData, 'decisions' | 'counters'>, namesThatMatter: ReadonlySet<string>, how: KeyOptions = {}) {
   const decisions = Object.keys(save.decisions)
@@ -218,7 +243,10 @@ function valuesThatMatter(save: Pick<SaveData, 'decisions' | 'counters'>, namesT
   return { decisions, ...(counters.length === 0 ? {} : { counters }) }
 }
 
-/** The key points had before 3.2, the stage in it: progress recorded then keeps its points. */
+/**
+ * The key points had before 3.2, which included the stage. With it, progress recorded by those
+ * versions keeps its points.
+ */
 export function stagedPointKeyOf(choiceId: string, save: SaveData, namesThatMatter: ReadonlySet<string>): string {
   const characters = [...save.stage.characters].sort((first, second) => first.name.localeCompare(second.name))
   const playedFrom = save.page?.playedFrom ?? []
@@ -242,21 +270,28 @@ const testedDecisionsByStory = new WeakMap<PlayableStory, Map<string, ReadonlySe
 /** A test of a decision or counter, and where the value it reads was last given along the way to it. */
 interface ValueRead {
   id: string
-  /** The chapters, read in order, are one sequence; each scene is one of its own. */
+  /** The chapters, read in order, are one sequence. Each scene is a sequence of its own. */
   sequence: string
   /** Positions in the sequence, in reading order. */
   at: number
-  /** Where the story last gave it a new value before the test, on every way there; null when it may come from anywhere before. */
+  /**
+   * Where the story last gave the value a new value before the test, on every way there. Null when
+   * the value may come from anywhere before.
+   */
   lastSetAt: number | null
 }
 
 const valueReadsByStory = new WeakMap<PlayableStory, readonly ValueRead[]>()
 
 /**
- * Every test of the story, with where its value was last given on the way to it: a counter drawn
- * just before each test of it, a decision set or chosen right before. Read along the story's lists,
- * a branch starting from what its block had given; a loop's body runs at least once, so what it gives
- * before anything that may leave it holds after it; a scene starts from nothing given.
+ * Every test of the story, with where its value was last given on the way to it. For example, a
+ * counter drawn just before each test of it, or a decision set or chosen right before the test.
+ *
+ * The story's lists are read in order:
+ * - a branch starts from what its block had given;
+ * - a loop's body runs at least once, so what it gives before anything that may leave it still holds
+ *   after the loop;
+ * - a scene starts from nothing given.
  */
 function valueReads(story: PlayableStory): readonly ValueRead[] {
   const known = valueReadsByStory.get(story)
@@ -274,11 +309,12 @@ function valueReads(story: PlayableStory): readonly ValueRead[] {
         reads.push({ id, sequence, at: positions.get(node.id) ?? 0, lastSetAt: given.get(id) ?? null })
       }
     }
-    /** Walks a list, knowing where each value was last given; returns that as the list ends. */
+    /** Walks a list, knowing where each value was last given. Returns where each was given as the list ends. */
     const walk = (nodes: readonly StoredNode[], givenAtStart: ReadonlyMap<string, number>): Map<string, number> => {
       const given = new Map(givenAtStart)
       const give = (id: string, node: StoredNode) => given.set(id, positions.get(node.id) ?? 0)
-      // Setting a decision that holds several values adds one to them: only a single-value decision is given anew.
+      // Setting a decision that holds several values adds one to them. Only a single-value decision
+      // is given a new value.
       const giveDecision = (decisionId: string, node: StoredNode) => {
         if (singleDecisionIds.has(decisionId)) {
           give(decisionId, node)
@@ -349,10 +385,11 @@ function valueReads(story: PlayableStory): readonly ValueRead[] {
 }
 
 /**
- * Names of the decisions and counters whose value at a choice may still change what follows: tested
- * ahead (to offer options, choose branches, play chapters, in the scenes, which may be played ahead)
- * before the story gives them a new value after the choice. A loop around the choice may test anything
- * again: every name tested then counts.
+ * Names of the decisions and counters whose value at a choice may still change what follows. Such a
+ * value is tested ahead before the story gives it a new value after the choice. Tests ahead include
+ * those that offer options, choose branches and play chapters, and those in the scenes, since scenes
+ * may be played ahead. A loop around the choice may test anything again, so every name tested in it
+ * counts.
  */
 export function decisionsTestedFrom(story: PlayableStory, choiceId: string): ReadonlySet<string> {
   const cache = testedDecisionsByStory.get(story) ?? new Map<string, ReadonlySet<string>>()
@@ -367,16 +404,17 @@ export function decisionsTestedFrom(story: PlayableStory, choiceId: string): Rea
   const sequence = sceneOfChoice?.[0] ?? 'chapters'
   const sequenceNodes = sceneOfChoice === undefined ? chapterNodes : flattenStoredNodes(sceneOfChoice[1].nodes)
   const choiceAt = sequenceNodes.findIndex(node => node.id === choiceId)
-  // The outermost loop around the choice, by the positions it spans: its body comes round again.
+  // The outermost loop around the choice, by the positions it spans. Its body comes round again.
   const loop =
     sequenceNodes.flatMap((node, at) =>
       node.type === 'loop' && flattenStoredNodes(node.nodes).some(inner => inner.id === choiceId)
         ? [{ start: at, end: at + flattenStoredNodes(node.nodes).length }]
         : [],
     )[0] ?? null
-  // A test ahead finds what the paths to the choice left, unless the story gives it a new value after
-  // the choice, on the way to the test. Every scene may be played ahead, and the chapters after a
-  // scene's choice too, but a test there whose value is given on the way to it never finds what came before.
+  // A test ahead finds what the paths to the choice left, unless the story gives the value a new one
+  // after the choice, on the way to the test. Every scene may be played ahead. So may the chapters
+  // after a choice in a scene. But a test there whose value is given on the way to it never finds
+  // what came before.
   const matters = (read: ValueRead) => {
     if (read.sequence !== sequence) {
       return read.lastSetAt === null
@@ -387,13 +425,13 @@ export function decisionsTestedFrom(story: PlayableStory, choiceId: string): Rea
     if (read.at > choiceAt) {
       return read.lastSetAt === null || read.lastSetAt < choiceAt
     }
-    // Before the choice, a test is only ahead on the loop's next round: the value counts unless the
-    // loop gives it again, on that round, before the test.
+    // Before the choice, a test is only ahead on the loop's next round. The value counts unless the
+    // loop gives it again on that round, before the test.
     return loop !== null && read.at >= loop.start && read.at <= loop.end
       && !(read.lastSetAt !== null && read.lastSetAt > loop.start && read.lastSetAt < read.at)
   }
   const testedIds = new Set(valueReads(story).filter(matters).map(read => read.id))
-  // The clock's counters change by themselves: a point of the map is the same whatever the hour.
+  // The clock's counters change by themselves, so a point of the map is the same whatever the hour.
   const names = new Set([...story.project.decisions, ...story.project.counters.filter(counter => counter.clock === undefined)]
     .filter(named => testedIds.has(named.id)).map(named => named.name))
   cache.set(choiceId, names)
@@ -402,16 +440,17 @@ export function decisionsTestedFrom(story: PlayableStory, choiceId: string): Rea
 
 /** The choices of the story by identifier, for showing their options on the map. */
 export function choicesOf(story: PlayableStory): Map<string, StoredChoice> {
-  // Scenes included: a choice made in one is a point of the map too.
+  // Scenes are included, since a choice made in one is a point of the map too.
   return new Map(story.chapters
     .flatMap(chapter => flattenStoredNodes(chapter.nodes))
     .flatMap(node => node.type === 'choice' ? [[node.id, node] as const] : []))
 }
 
 /**
- * Progress brought from elsewhere (another computer, another build) joined to the profile's: what
- * either reached is reached, each point's options taken together. The values that last and the
- * language are the brought ones', the player carrying on from where they played last.
+ * Progress brought from elsewhere, such as another computer or another build, joined to the
+ * profile's. What either reached is reached, and each point's options taken are put together. The
+ * lasting values and the language are those of the brought progress, since the player carries on
+ * from where they played last.
  */
 export function mergeProgress(own: ProgressData, brought: ProgressData): ProgressData {
   const union = (first: readonly string[], second: readonly string[]) => [...new Set([...first, ...second])]
@@ -422,7 +461,8 @@ export function mergeProgress(own: ProgressData, brought: ProgressData): Progres
       points.set(point.key, point)
       continue
     }
-    // Each place an option led to, by either; an option whose outcome one of them learned keeps it.
+    // Each place an option led to, in either progress. An option whose outcome one of them learned
+    // keeps that outcome.
     const taken = point.taken.reduce((joined, option) => option.next === null
       ? (joined.some(known => known.optionId === option.optionId) ? joined : [...joined, option])
       : withTarget(joined, option.optionId, option.next), known.taken)
@@ -441,7 +481,7 @@ export function mergeProgress(own: ProgressData, brought: ProgressData): Progres
   }
 }
 
-/** Checks progress read back from a file; unreadable parts are dropped rather than failing the game. */
+/** Checks progress read back from a file. Unreadable parts are dropped, so that the game does not fail. */
 export function parseProgress(value: unknown): ProgressData | null {
   if (typeof value !== 'object' || value === null) {
     return null
@@ -490,7 +530,7 @@ export function parseProgress(value: unknown): ProgressData | null {
   }
 }
 
-/** Lasting values as a progress file holds them, every field checked: anything else is left out. */
+/** Lasting values as a progress file holds them, every field checked. Anything else is left out. */
 function parseLasting(value: unknown): LastingValues | null {
   if (typeof value !== 'object' || value === null) {
     return null
@@ -538,9 +578,9 @@ export function isSameTarget(first: ProgressTarget | null, second: ProgressTarge
 }
 
 /**
- * An option's places with one more: the same option may lead to several, by values drawn at random
- * or gathered before it (a day that rains or not after the same pick). Its outcome waiting to be
- * learned gives way to it.
+ * An option's places, with one more added. The same option may lead to several places, through
+ * values drawn at random or gathered before it, such as a day that rains or not after the same pick.
+ * The option's entry still waiting to learn its outcome gives way to the new place.
  */
 function withTarget(taken: ProgressPoint['taken'], optionId: string, target: ProgressTarget): ProgressPoint['taken'] {
   if (taken.some(option => option.optionId === optionId && isSameTarget(option.next, target))) {
@@ -549,7 +589,10 @@ function withTarget(taken: ProgressPoint['taken'], optionId: string, target: Pro
   return [...taken.filter(option => option.optionId !== optionId || option.next !== null), { optionId, next: target }]
 }
 
-/** FNV-1a, twice with different seeds: 64 bits, so that distinct states never share a key in practice. */
+/**
+ * FNV-1a, run twice with different seeds. That makes 64 bits, so that distinct states never share a
+ * key in practice.
+ */
 function fingerprint(text: string): string {
   const hash = (seed: number) => {
     let value = seed

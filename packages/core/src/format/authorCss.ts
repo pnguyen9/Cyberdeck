@@ -1,10 +1,10 @@
 import { required } from '../required'
 /**
- * The CSS an author writes for the project's styles, checked before any page uses it: a downloaded
- * game is never trusted. Only rules on class names and `@keyframes` are read, with properties that
- * change how text looks, never where it goes or what it loads; what is left out is reported. The
- * classes are renamed `author-<name>`, so that they apply to the story's text and nothing else: the
- * player's own buttons and panels keep their looks.
+ * The CSS an author writes for the project's styles, checked before any page uses it, since a
+ * downloaded game is never trusted. Only rules on class names and `@keyframes` are read. They keep
+ * only properties that change how text looks, never where it goes or what it loads. What is left out
+ * is reported. The classes are renamed `author-<name>`, so that they apply to the story's text and
+ * nothing else. The player's own buttons and panels keep their looks.
  *
  * A style is named like its class, spaces as hyphens: `[style: ghost]` is `.ghost`, the style
  * `chapter title` is `.chapter-title`.
@@ -27,7 +27,7 @@ const CLASS_NAME = /^\.(-?[A-Za-z_][\w-]*)$/
 const KEYFRAMES_NAME = /^[A-Za-z_][\w-]*$/
 const KEYFRAME_SELECTOR = /^(from|to|\d{1,3}(\.\d+)?%)(\s*,\s*(from|to|\d{1,3}(\.\d+)?%))*$/
 
-/** Properties of how text looks; families allowed by their prefix. */
+/** Properties of how text looks. Families of properties are allowed by their prefix. */
 const ALLOWED_PROPERTIES = new Set([
   'color', 'opacity', 'background', 'background-color', 'background-image', 'background-clip', '-webkit-background-clip',
   'font-family', 'font-size', 'font-weight', 'font-style', 'font-variant', 'font-stretch',
@@ -177,7 +177,10 @@ function check(source: string): CheckedCss {
   }))
   return { css: rules.join('\n'), classes, dropped, widthScales, fontFamilies }
 }
-/** Top-level `prelude { body }` blocks, braces nested once (keyframes); what is not a block is reported. */
+/**
+ * Top-level `prelude { body }` blocks, with braces nested once for keyframes. What is not a block is
+ * reported.
+ */
 /** The name an `@keyframes` prelude gives, or null for any other prelude. */
 function keyframesNameOf(prelude: string): string | null {
   return /^@keyframes\s+(\S+)$/i.exec(prelude)?.[1] ?? null
@@ -255,7 +258,8 @@ function reasonToLeaveOut(property: string, value: string): LeftOutReason | null
   if (!ALLOWED_PROPERTIES.has(property) && !ALLOWED_PREFIXES.some(prefix => property === prefix || property.startsWith(`${prefix}-`))) {
     return { code: 'notHowTextLooks' }
   }
-  // Font names alone may be quoted, "Times New Roman"; a quote anywhere else could hide the end of a value.
+  // Only font names may be quoted, as in "Times New Roman". A quote anywhere else could hide the end
+  // of a value.
   const quotes = value.match(/["']/g)?.length ?? 0
   if (
     FORBIDDEN_IN_VALUES.test(value)

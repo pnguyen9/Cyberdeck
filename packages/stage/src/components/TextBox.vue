@@ -16,7 +16,10 @@ const props = defineProps<{
   isComplete: boolean
   /** Parts of the text in a style, with the properties of the style. */
   styles?: readonly StyledPart[]
-  /** Where the speaker stands on stage, in percent of its width: the name plate sits above; null at the left. */
+  /**
+   * Where the speaker stands on stage, in percent of its width. The name plate sits above it. Null
+   * puts the plate at the left.
+   */
   speakerX?: number | null
   /** The width of the stage the box is laid out on, smaller than the pictures' when the interface is drawn larger. */
   stageWidth: number

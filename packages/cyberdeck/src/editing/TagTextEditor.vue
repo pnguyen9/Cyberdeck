@@ -20,7 +20,7 @@ const { shortcuts } = useShortcuts()
 const locale = useLocale()
 const messages = useMessages(tagTextMessages)
 
-/** Templates to insert, by group; a `|` marks where the caret goes, at the end otherwise. */
+/** Templates to insert, by group. A `|` marks where the caret goes. Without one, it goes at the end. */
 const TAG_TEMPLATES: { id: keyof TagTextMessages['templates']; text: string; group: keyof TagTextMessages['templateGroups'] }[] = [
   { id: 'background', text: '[bg: ', group: 'stage' },
   { id: 'transition', text: '[transition: fade]', group: 'stage' },
@@ -174,7 +174,7 @@ async function refreshCaret() {
   if (element === null) {
     return
   }
-  // The field holds the text as typed; the model catches up only once the parent has re-rendered.
+  // The field holds the text as typed. The model catches up only once the parent has re-rendered.
   caret.value = element.selectionStart
   selectionEnd = element.selectionEnd
   completion.value =
@@ -203,7 +203,7 @@ function replaceRange(from: number, to: number, replacement: string) {
   element.focus()
   element.setSelectionRange(from, to)
   /* eslint-disable-next-line @typescript-eslint/no-deprecated --
-     execCommand alone keeps the change in the field's undo history; setRangeText covers browsers without it */
+     execCommand alone keeps the change in the field's undo history. setRangeText covers browsers without it. */
   const isReplaced = replacement === '' ? document.execCommand('delete') : document.execCommand('insertText', false, replacement)
   if (!isReplaced) {
     element.setRangeText(replacement, from, to, 'end')

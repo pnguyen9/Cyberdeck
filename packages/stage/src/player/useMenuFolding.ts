@@ -18,7 +18,7 @@ export interface MenuFoldingDependencies {
 }
 
 export interface MenuFolding {
-  /** Only ☰ shows of the menu, its buttons folded away; their keys still work. */
+  /** Only ☰ shows of the menu, its buttons folded away. Their keys still work. */
   readonly isMenuFolded: ComputedRef<boolean>
   readonly running: ComputedRef<RunningMode>
   /** A button of the menu pressed, other than Auto: it takes over from auto mode, then does its action. */

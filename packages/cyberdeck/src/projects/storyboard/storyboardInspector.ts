@@ -21,7 +21,7 @@ export function stagingOf(
 
 /**
  * The decisions, counters and memories the cards on screen use: the whole chapter's, or those inside
- * the block given; a chapter's own `[only if]` counts at its level.
+ * the block given. A chapter's own `[only if]` counts at its level.
  */
 export function namesInView(chapter: ChapterDocument, project: ProjectDocument, blockId: string | null) {
   const block = blockId === null ? undefined : flattenStoredNodes(chapter.nodes).find(node => node.id === blockId)

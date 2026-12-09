@@ -179,14 +179,15 @@ export function describeInstall(outcome: InstallOutcome, text: LibraryMessages):
 }
 
 /**
- * What adding a sample did: the sample's name when it is new, as for any game; for one already in
- * the library, that it is up to date, not the chapters rewritten, which for a long sample are dozens.
+ * What adding a sample did. For a new sample, its name, as for any game. For one already in the
+ * library, that it is up to date. The chapters rewritten are not listed, since a long sample has
+ * dozens.
  */
 export function describeSampleInstall(outcome: InstallOutcome, text: LibraryMessages): string {
   return outcome.isNewGame || outcome.wasOlder ? describeInstall(outcome, text) : text.sampleUpToDate(outcome.gameName)
 }
 
-/** What went well in the library, in a sentence; installing several archives tells of each in turn. */
+/** What went well in the library, in a sentence. Installing several archives tells of each in turn. */
 export function describeLibraryStatus(status: LibraryStatus, text: LibraryMessages): string {
   switch (status.kind) {
     case 'installed':
@@ -204,7 +205,7 @@ export function describeLibraryStatus(status: LibraryStatus, text: LibraryMessag
   }
 }
 
-/** What went wrong in the library, in a sentence; `errorText` words the error behind it. */
+/** What went wrong in the library, in a sentence. `errorText` words the error behind it. */
 export function describeLibraryProblem(problem: LibraryProblem, text: LibraryMessages, errorText: (error: unknown) => string): string {
   switch (problem.kind) {
     case 'failed':

@@ -2,10 +2,10 @@ import { onUnmounted, ref, watch, type Ref } from 'vue'
 
 /**
  * Where a scrolling element has more beyond each of its edges, and how much room its scrollbars
- * take, for a list or a map to show it. Measured as it scrolls; the scrollbars, when the element or
- * its `content` changes size (a larger text, a smaller window, another map). Each value is a
- * primitive, set again to the same when nothing changed: scrolling redraws nothing until an edge is
- * reached or left.
+ * take, for a list or a map to show it. The edges are measured as it scrolls. The scrollbars are
+ * measured when the element or its `content` changes size, such as with a larger text, a smaller
+ * window or another map. Each value is a primitive, set again to the same value when nothing
+ * changed, so that scrolling redraws nothing until an edge is reached or left.
  */
 export function useScrollEdges(element: Readonly<Ref<HTMLElement | null>>, content?: Readonly<Ref<HTMLElement | null>>) {
   const moreLeft = ref(false)

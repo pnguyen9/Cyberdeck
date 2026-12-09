@@ -26,17 +26,17 @@ export interface CharacterOnStage {
   expressionId: string
   /** Centre of the character, in percent of the stage width. */
   x: number
-  /** As the text chose; null lets `effectiveFacing` turn the character towards the middle. */
+  /** As the text chose. Null lets `effectiveFacing` turn the character towards the middle. */
   facing: Facing | null
   depth: Depth
   entrance: ResolvedAnimation
-  /** Duration of the glide to the current `x`; 0 to jump. */
+  /** Duration of the glide to the current `x`. 0 to jump. */
   moveDurationMs: number
   /** Set when the last change of picture turned it over, `flip`: how long that takes. */
   turnMs?: number
 }
 
-/** How a background appears: `fade`, `black`, `white`; any other name is a cut. */
+/** How a background appears: `fade`, `black` or `white`. Any other name is a cut. */
 export interface BackgroundTransition {
   name: string
   durationMs: number
@@ -64,8 +64,9 @@ export function makesMapPoints(stage: Pick<StageState, 'gameMode'>): boolean {
 }
 
 /**
- * Which lock forbids going back, saving and loading now, knowing whether an ending was reached: a part
- * played as a game first, then one played forward only; null when the player is free.
+ * Which lock forbids going back, saving and loading at this point, knowing whether an ending was
+ * reached. A part played as a game comes first, then a part played forward only. Null when the
+ * player is free.
  */
 export function stageLockOf(
   stage: Pick<StageState, 'gameMode' | 'noGoingBack'>,
@@ -86,11 +87,14 @@ export interface StageState {
   backgroundTransition: BackgroundTransition | null
   /** Announced by a transition command, used by the next background change. */
   nextTransition: BackgroundTransition | null
-  /** The colour covering the screen after a fade out, until a fade in; and how long the last fade took. */
+  /** The colour covering the screen after a fade out, until a fade in, and how long the last fade took. */
   cover: FadeColor | null
   coverFadeMs: number
   tint: TintName | null
-  /** What a game missing chapters says on running out of them, as the story last wrote it; null for the default. */
+  /**
+   * What a game missing chapters says on running out of them, as the story last wrote it. Null for
+   * the default text.
+   */
   continuedText: string | null
   /** In a part played as a game, `[game mode]`: no going back, saving or loading, no points on the map. */
   gameMode: StageLock | null
@@ -106,7 +110,7 @@ export interface StageState {
   characters: CharacterOnStage[]
   /** How each character last left, for the interface to animate the exit. */
   departures: Readonly<Record<string, ResolvedAnimation>>
-  /** Counters shown as bars, in the order they came; the runtime says what each shows. Since 3.3. */
+  /** Counters shown as bars, in the order they came. The runtime says what each shows. Since 3.3. */
   gauges: readonly GaugeOnStage[]
 }
 

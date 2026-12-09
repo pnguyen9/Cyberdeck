@@ -36,11 +36,14 @@ import { unitsFromSaved as unitsOf } from './counterNumbers'
 import { required } from '../required'
 
 export interface StoredImport {
-  /** A new project document; the one given is left untouched. */
+  /** A new project document. The one given is left untouched. */
   project: ProjectDocument
   /** In the order of the import, already appended to `project.chapterOrder`. */
   chapters: ChapterDocument[]
-  /** New scenes appended to `project.sceneOrder`; one named like a scene of the project replaces it, keeping its identifier. */
+  /**
+   * New scenes appended to `project.sceneOrder`. A scene named like a scene of the project replaces
+   * it, keeping its identifier.
+   */
   scenes: ChapterDocument[]
   /** Registry entries the import created because the text named them. */
   created: RegistryCreations
@@ -658,7 +661,10 @@ class CounterRegistry {
     }
   }
 
-  /** A counter by name; one of the clock's, made when first named, unless a decision bears that name. */
+  /**
+   * A counter by name. A counter of the clock is made when first named, unless a decision bears that
+   * name.
+   */
   get(name: string): Counter | undefined {
     const found = this.counters.find(candidate => normalizeName(candidate.name) === normalizeName(name))
     const clock = CLOCK_COUNTERS.find(candidate => normalizeName(candidate.name) === normalizeName(name))

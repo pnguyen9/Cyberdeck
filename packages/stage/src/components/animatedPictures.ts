@@ -8,7 +8,7 @@ import type { ScheduledTask, Scheduler } from '../playback/timers'
 
 export interface DecodedAnimation {
   frames: readonly { bitmap: ImageBitmap; durationMs: number }[]
-  /** Times played again after the first; `Infinity` for one that loops for ever. */
+  /** Times played again after the first. `Infinity` for one that loops for ever. */
   repetitions: number
   width: number
   height: number
@@ -21,7 +21,7 @@ export interface HeldStill {
 
 /** How pictures are decoded: `browserPictureDecoder` in the applications. */
 export interface PictureDecoder {
-  /** The picture's frames if it moves; null for a still picture, or one that cannot be decoded. */
+  /** The picture's frames if it moves. Null for a still picture, or one that cannot be decoded. */
   frames(url: string): Promise<DecodedAnimation | null>
   still(url: string): HeldStill
 }
@@ -29,7 +29,10 @@ export interface PictureDecoder {
 /** Frames no picture shows any more are let go of after this long. */
 const KEPT_UNSHOWN_MS = 60_000
 
-/** A picture being decoded or decoded; `decoded` once that is over, so that a picture shown then needs no wait at all. */
+/**
+ * A picture being decoded or decoded. `decoded` is set once that is over, so that a picture shown
+ * then needs no wait at all.
+ */
 interface DecodingEntry {
   decoding: Promise<DecodedAnimation | null>
   decoded?: DecodedAnimation | null
@@ -40,15 +43,16 @@ interface DecodingEntry {
 /** The pictures of an application, decoded once for every screen that shows them. */
 export interface AnimatedPictures {
   /**
-   * The picture's frames if it moves; null for a still picture, or a browser that cannot decode them.
-   * Each call is matched by `releaseAnimation` once the picture is no longer shown.
+   * The picture's frames if it moves. Null for a still picture, or in a browser that cannot decode
+   * them. Each call is matched by `releaseAnimation` once the picture is not shown any more.
    */
   decodedAnimation(url: string): Promise<DecodedAnimation | null>
   /** A picture no longer shown: its frames are let go of a while after nothing shows them. */
   releaseAnimation(url: string): void
   /**
-   * A picture readied already, to show at once: its frames, or null for a still one decoded; undefined
-   * while it is not ready. A picture shown so is matched by `releaseAnimation` as one asked for.
+   * A picture readied already, to show at once: its frames, or null for a still one decoded.
+   * Undefined while it is not ready. A picture shown this way is matched by `releaseAnimation`, as
+   * one asked for is.
    */
   readyPicture(url: string): DecodedAnimation | null | undefined
   /**
@@ -95,7 +99,10 @@ export function createAnimatedPictures(scheduler: Scheduler, decoder: PictureDec
     }, KEPT_UNSHOWN_MS)
   }
 
-  /** A still picture decoded, so that an image showing it draws it at once; a broken file is let through, and shows broken. */
+  /**
+   * A still picture decoded, so that an image showing it draws it at once. A broken file is let
+   * through, and shows broken.
+   */
   async function decodedStill(url: string): Promise<void> {
     const known = stillsReady.get(url)
     known?.releaseTimer.cancel()

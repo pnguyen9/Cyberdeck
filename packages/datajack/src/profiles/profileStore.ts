@@ -23,16 +23,19 @@ export interface ProfileStore {
   /** True on the desktop, where saves are files in a folder the player chooses. */
   readonly choosesSaveFolder: boolean
   list: () => Promise<ProfileList>
-  /** Where a new profile of that name saves unless the player chooses; null in the browser. */
+  /** Where a new profile of that name saves unless the player chooses. Null in the browser. */
   defaultSaveFolder: (name: string) => Promise<string | null>
-  /** Asks the player for a folder, in their language; null when cancelled, and always in the browser. */
+  /** Asks the player for a folder, in their language. Null when cancelled, and always in the browser. */
   chooseFolder: (locale: Locale) => Promise<string | null>
   /** Throws an error worded for the player when the name is blank or taken. */
   create: (name: string, saveFolder: string | null) => Promise<Profile>
   rename: (profileId: string, name: string) => Promise<void>
-  /** Forgets the profile. Desktop save files stay on the disk; browser saves are deleted with it. */
+  /** Forgets the profile. Desktop save files stay on the disk. Browser saves are deleted with it. */
   remove: (profileId: string) => Promise<void>
-  /** The profile that opens directly at the next start; null after switching, so the profiles screen shows. */
+  /**
+   * The profile that opens directly at the next start. Null after switching, so that the profiles
+   * screen shows.
+   */
   use: (profileId: string | null) => Promise<void>
   changeSaveFolder: (profileId: string, saveFolder: string) => Promise<SaveFolderChange>
   saveStore: (profileId: string) => SaveStore

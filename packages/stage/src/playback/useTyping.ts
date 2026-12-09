@@ -8,7 +8,7 @@ export interface TypingDependencies {
   /** Runs a runtime action and shows its new state. */
   act: (action: () => void) => void
   page: Readonly<Ref<StoredPage | null>>
-  /** Characters a second; 0 shows each page whole at once. */
+  /** Characters a second. 0 shows each page whole at once. */
   textSpeed: () => number
   isVideoPlaying: () => boolean
   /** Each time a page starts typing, once its first step is under way. */
@@ -28,7 +28,7 @@ export interface Typing {
 }
 
 /**
- * The page typed letter by letter. The tags written in the text play as their letter is reached;
+ * The page typed letter by letter. The tags written in the text play as their letter is reached.
  * `[wait]` and the animations the text waits for pause it, and a video reached in it holds it.
  */
 export function useTyping(dependencies: TypingDependencies): Typing {
@@ -71,7 +71,10 @@ export function useTyping(dependencies: TypingDependencies): Typing {
     typing = scheduler.start(() => playHeldBackThen(next), totalWaitOf(reachedCommands))
   }
 
-  /** Shows one more character, after the inline commands written at this point; `[wait]` and waited animations pause. */
+  /**
+   * Shows one more character, after the inline commands written at this point. `[wait]` and waited
+   * animations pause the typing.
+   */
   function typeNextCharacter() {
     const text = page.value?.text
     if (text === undefined) {

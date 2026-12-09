@@ -7,7 +7,10 @@ export const INSIDE_PROJECT = 'an editor tab must be inside a project'
 /** Where callers of what the application provides must run. */
 export const INSIDE_APP = 'a screen must be inside the application'
 
-/** The value under `key`; `what` names it, and `inside` where callers must run, in the error thrown when nothing provides it. */
+/**
+ * The value under `key`. When nothing provides it, the error thrown names it by `what`, and says by
+ * `inside` where callers must run.
+ */
 export function injectProvided<Value>(key: InjectionKey<Value>, what: string, inside: string): Value {
   const value = inject(key)
   if (value === undefined) {

@@ -11,7 +11,7 @@ export interface PlayableStory {
   uncountedEndingIds?: ReadonlySet<string>
 }
 
-/** The chapters in the order the project lists them; chapters it does not list are not played. */
+/** The chapters in the order the project lists them. Chapters it does not list are not played. */
 export function chaptersInOrder(story: PlayableStory): ChapterDocument[] {
   return story.project.chapterOrder
     .map(chapterId => story.chapters.find(chapter => chapter.id === chapterId))

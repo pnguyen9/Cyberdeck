@@ -24,22 +24,27 @@ import type { Profile, ProfileStore } from './profileStore'
 /**
  * A profile file: a whole profile in one ZIP archive, to carry it to another device or keep it safe.
  *
- * - `datajack-profile.json`: the format, when it was exported, the profile's name and identifier, its
- *   games, and what the page keeps for it: its settings and those of each game, its look and
- *   language, what the samples shelf installed, and its PIN's salted hash, so that the PIN comes along;
- * - `games/<game>.zip`: each game of its library, at the version it has, as a game archive;
- * - `saves/<game>/<slot>.json`: its saves, and the progress of each game, as save files are written.
+ * The archive holds:
+ * - `datajack-profile.json`, which describes the profile. It holds:
+ *   - the format and the date the file was exported;
+ *   - the profile's name and identifier, and the list of its games;
+ *   - the profile's settings and the settings of each game;
+ *   - its look and its language;
+ *   - what the samples shelf installed;
+ *   - its PIN's salted hash, so that the PIN comes along.
+ * - `games/<game>.zip`: each game of its library as a game archive, at the version the profile has.
+ * - `saves/<game>/<slot>.json`: its saves and the progress of each game, written as save files are.
  *
- * Importing one always adds a new profile: nothing of a profile already on the device is merged
- * into or replaced. Nothing is encrypted: anyone with the file can read its saves. A PIN guards
- * Datajack's screens, not files; its hash, of four digits, is no secret either.
+ * Importing a profile file always adds a new profile. Nothing of a profile already on the device is
+ * merged into or replaced. Nothing is encrypted, so anyone with the file can read its saves. A PIN
+ * guards Datajack's screens, not files. Its hash covers only four digits, so it is no secret either.
  */
 const PROFILE_FORMAT = 1
 export const PROFILE_FILE_PATH = 'datajack-profile.json'
 
 /**
- * What a profile file may hold: a game is one entry, as large as the whole file may be. The whole
- * stays under 4 GB, which ZIP reaches without ZIP64, that Datajack does not read.
+ * What a profile file may hold. A game is one entry, so one entry may be as large as the whole file.
+ * The whole file stays under 4 GB. ZIP reaches that size without ZIP64, which Datajack does not read.
  */
 export const PROFILE_ZIP_LIMITS: ZipLimits = { ...DEFAULT_ZIP_LIMITS, maximumEntrySize: DEFAULT_ZIP_LIMITS.maximumTotalSize }
 /** Settings, a look or a language are short: a longer value is no profile's. */
@@ -53,7 +58,10 @@ interface ProfileData {
   profile: { id: string; name: string }
   saves: { gameId: string; slot: string; save: SaveData }[]
   progress: ProgressData[]
-  /** As the page keeps them, read by its own readers, which take anything they cannot read for nothing. */
+  /**
+   * Kept as the page keeps them. The page's own readers read them, and they treat anything they
+   * cannot read as nothing.
+   */
   settings: string | null
   gameSettings: Record<string, string>
   look: string | null
@@ -76,7 +84,10 @@ export interface ProfileToWrite extends ProfileData {
   archiveOf: (gameId: string) => Promise<Uint8Array<ArrayBuffer>>
 }
 
-/** Why a profile file is not read, or not made, or not imported, for the player to understand in their language. */
+/**
+ * Why a profile file is not read, not made or not imported. The player is told the reason in their
+ * language.
+ */
 export type ProfileFileProblem =
   | { code: 'notProfile' }
   /** A game's archive, chosen as a profile file. */
@@ -87,7 +98,10 @@ export type ProfileFileProblem =
   | { code: 'game'; gameName: string; error: unknown }
   /** The profile would make a file larger than importing reads. */
   | { code: 'tooLarge'; maximumSize: number }
-  /** Importing, a save or a progress could not be written: storage full or refused, disk error. */
+  /**
+   * While importing, a save or a progress could not be written. The storage may be full or refused,
+   * or the disk may have failed.
+   */
   | { code: 'saveNotWritten'; gameName: string; slot: string }
   | { code: 'progressNotWritten'; gameName: string }
 
@@ -99,8 +113,8 @@ export class ProfileFileError extends Error {
 }
 
 /**
- * The profile as one archive. Refuses, before it is all written, a profile larger than importing
- * reads (`limits`), rather than make a file no Datajack would import.
+ * The profile as one archive. A profile larger than importing reads (`limits`) is refused before it
+ * is all written, so that no file is made that no Datajack would import.
  */
 export async function writeProfileFile(
   contents: ProfileToWrite,
@@ -149,9 +163,9 @@ export async function writeProfileFile(
 }
 
 /**
- * Reads and checks a profile file, its games included, before anything is changed: a file refused
- * leaves the device as it was. A file zipped again inside a folder is read too, as players unzipping
- * one to remove its password may do.
+ * Reads and checks a profile file, its games included, before anything is changed. A refused file
+ * leaves the device as it was. A file zipped again inside a folder is read too: players may unzip
+ * one to remove its password and zip it again that way.
  */
 export async function readProfileFile(bytes: Uint8Array<ArrayBuffer>, limits: ZipLimits = PROFILE_ZIP_LIMITS): Promise<ProfileContents> {
   const entries = readZip(bytes, limits)
@@ -212,7 +226,8 @@ export async function readProfileFile(bytes: Uint8Array<ArrayBuffer>, limits: Zi
     games.push({ id, name, archive })
   }
 
-  // Saves are read as a save file loaded is: one that cannot be is left out, as it could not be played.
+  // Saves are read the way a loaded save file is. A save that cannot be read is left out, since it
+  // could not be played.
   const saves: ProfileContents['saves'] = []
   const progress: ProgressData[] = []
   for (const entry of entries) {
@@ -269,7 +284,10 @@ export function isProfileFile(bytes: Uint8Array<ArrayBuffer>): boolean {
   }
 }
 
-/** The folder of the archive holding the file: `` at its root, `<folder>/` one level down; null without it. */
+/**
+ * The folder of the archive that holds the file. It is `` when the file is at the archive's root,
+ * and `<folder>/` when it is one level down. It is null when the archive does not hold the file.
+ */
 function rootOf(entries: readonly ZipEntry[], fileName: string): string | null {
   const found = entries
     .map(entry => entry.path)
@@ -295,8 +313,8 @@ interface ImportOutcome {
 }
 
 /**
- * Exports profiles to profile files, and imports them, always as new profiles; removes profiles,
- * with everything Datajack keeps for them.
+ * Exports profiles to profile files, and imports them, always as new profiles. Also removes
+ * profiles, with everything Datajack keeps for them.
  */
 export function createProfileTransfer({ store, library, locks, storage, now }: ProfileTransferOptions) {
   const samples = createSampleRecord(storage)
@@ -382,9 +400,9 @@ export function createProfileTransfer({ store, library, locks, storage, now }: P
   }
 
   /**
-   * Removes the profile, its library first: nothing could reach it once the profile is gone. On the
-   * desktop too, where its saves stay: those are in a folder the player chose, the games in
-   * Datajack's own.
+   * Removes the profile. Its library goes first, since nothing could reach it once the profile is
+   * gone. This holds on the desktop too. There the profile's saves stay, because they are in a folder
+   * the player chose, while the games are in Datajack's own folder.
    */
   async function remove(profile: Pick<Profile, 'id'>) {
     await library.removeAll(profile.id)
@@ -429,7 +447,10 @@ const PROFILE_FILE_SUFFIXES: Readonly<Record<Locale, { fallback: string; suffix:
   fr: { fallback: 'Profil', suffix: 'profil Datajack' },
 }
 
-/** A profile file's name, from the profile's, in the player's language: what systems refuse in a file name is left out. */
+/**
+ * A profile file's name, made from the profile's name in the player's language. Characters that
+ * systems refuse in a file name are left out.
+ */
 export function profileFileName(profileName: string, locale: Locale): string {
   const { fallback, suffix } = PROFILE_FILE_SUFFIXES[locale]
   return `${profileName.replace(/[\\/:*?"<>|\p{Cc}]/gu, '').trim() || fallback} - ${suffix}.zip`

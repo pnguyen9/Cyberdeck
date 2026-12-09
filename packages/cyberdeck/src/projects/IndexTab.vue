@@ -50,7 +50,7 @@ const warnings = computed(() => nameWarnings(index.value, project.value, storyFl
 const placeOf = computed(() => placeDescriber(documents.value, project.value, storyWords[locale.value]))
 
 const filter = ref('')
-/** Names shown open; a name the author came for opens on arrival. */
+/** Names shown open. A name the author came for opens on arrival. */
 const openKeys = ref(new Set<string>())
 const keyOf = (name: { kind: NameKind; id: string }) => `${name.kind}:${name.id}`
 
@@ -65,7 +65,7 @@ const isListed = (kind: NameKind) => LISTED.some(section => section.kind === kin
 const isDeclarable = (kind: NameKind) => kind === 'decision' || kind === 'counter'
 const listedKinds = computed(() => LISTED.map(section => section.kind))
 const { kindShown, showKind, isShown, isOpen, toggleSection } = useFoldedSections(listedKinds)
-/** Sections opened by the author; a search, or a name to show, opens those it concerns. */
+/** Sections opened by the author. A search, or a name to show, opens the sections it concerns. */
 const isSectionOpen = (kind: NameKind) => isOpen(kind) || filter.value.trim() !== ''
 const filterKinds = computed(() => LISTED.map(section => ({ kind: section.kind, label: text.value[section.title] })))
 const valuesByDecision = computed(() => new Map(project.value.decisions.map(decision => [decision.id, decision.values])))

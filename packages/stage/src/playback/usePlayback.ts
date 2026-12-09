@@ -38,7 +38,10 @@ export interface TitleCard {
 
 /** What playback tells the rest of the player as the story moves. */
 export interface PlaybackHooks {
-  /** After every runtime action, the new state shown; `isNewStep` when it reached another page, choice or end. */
+  /**
+   * After every runtime action, the new state shown. `isNewStep` is true when the action reached
+   * another page, choice or end.
+   */
   onActed: (isNewStep: boolean) => void
   /** Before a decision of the player's plays forward: an answer, a tile, the start. */
   onDecision: () => void
@@ -89,7 +92,7 @@ export interface Playback extends Typing {
   readonly choiceTime: Readonly<Ref<ChoiceTime | null>>
   /** A story that loops, or any runtime error, as a message in place of a frozen page. */
   readonly errorMessage: Readonly<Ref<string | null>>
-  /** The lock holding now, `[game mode]` or `[no going back]`; null while the player is free. */
+  /** The lock holding at this point, `[game mode]` or `[no going back]`. Null while the player is free. */
   readonly lock: ComputedRef<'gameMode' | 'noGoingBack' | null>
   readonly isGameLocked: ComputedRef<boolean>
   readonly canGoBackNow: ComputedRef<boolean>
@@ -100,7 +103,7 @@ export interface Playback extends Typing {
   choose: (optionId: string, isPlayersPick?: boolean) => void
   advance: () => void
   goBack: () => void
-  /** Goes back to a stop of the log; false when a lock forbids it. */
+  /** Goes back to a stop of the log. False when a lock forbids it. */
   goBackTo: (stopIndex: number) => boolean
   applyChange: (change: HeldChange) => void
   dismissTitleCard: () => void
@@ -175,7 +178,10 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
     onTimeRunsOut: optionId => choose(optionId, false),
   })
 
-  /** Runs a runtime action and shows its new state; a story that loops becomes an error message, not a frozen page. */
+  /**
+   * Runs a runtime action and shows its new state. A story that loops becomes an error message, not a
+   * frozen page.
+   */
   function act(action: () => void) {
     const stepBefore = runtime.snapshot.step
     try {
@@ -189,7 +195,10 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
     hooks.onActed(runtime.snapshot.step !== stepBefore)
   }
 
-  /** Plays forward, then shows the title of a chapter just started; its text starts typing once the title is gone. */
+  /**
+   * Plays forward, then shows the title of a chapter just started. The chapter's text starts typing
+   * once the title is gone.
+   */
   function playForward(action: () => void) {
     const chapterBefore = runtime.currentChapter
     act(action)
@@ -237,14 +246,17 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
     }
   }
 
-  /** On a page, any input of the player's other than Auto takes over from auto mode; answering a question keeps it. */
+  /**
+   * On a page, any input of the player's other than Auto takes over from auto mode. Answering a
+   * question keeps auto mode.
+   */
   function takeOverFromAuto() {
     if (snapshot.value.step.type === 'page') {
       isAuto.value = false
     }
   }
 
-  /** Passes the page if it was read before; new text, a choice or the end stops skipping. */
+  /** Passes the page if it was read before. New text, a choice or the end stops skipping. */
   function continueSkipping() {
     skipping?.cancel()
     if (!isSkipping.value) {
@@ -279,7 +291,7 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
     }
   }
 
-  /** First press shows the whole page at once; the next one moves on. */
+  /** The first press shows the whole page at once. The next one moves on. */
   function advance() {
     if (page.value === null) {
       return
@@ -330,7 +342,10 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
     playForward(action)
   }
 
-  /** An option picked: by the player, a decision of theirs; or by the time running out, which is not one. */
+  /**
+   * An option picked, either by the player, which is a decision of theirs, or by the time running out,
+   * which is not.
+   */
   function choose(optionId: string, isPlayersPick = true) {
     hooks.onChoosing(optionId, isPlayersPick)
     playForward(() => runtime.choose(optionId))

@@ -30,7 +30,7 @@ export type ArchiveProblem =
 
 export type ArchiveProblemCode = ArchiveProblem['code']
 
-/** An archive refused; its message is the English sentence. */
+/** An archive refused. Its message is the English sentence. */
 export class ArchiveError extends Error {
   constructor(readonly problem: ArchiveProblem) {
     super(englishMessage(problem))

@@ -34,7 +34,10 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
   const { storyboardRequest, board, editing, moves, messages, screen } = dependencies
   const { chapter, view, level, gridItems, itemsById, treeEntries, focusedId, selection, anchorId, hint, shownSelection } = board
 
-  /** Moves the focus; with `extend`, the selection runs from its anchor, or from where the focus was, to there. */
+  /**
+   * Moves the focus. With `extend`, the selection runs to there from its anchor, or from where the
+   * focus was.
+   */
   function focusOn(elementId: string, extend: boolean) {
     const previousId = focusedId.value
     focusedId.value = elementId
@@ -60,14 +63,17 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
       focusFirst: () => stops[0],
       focusLast: () => stops.at(-1),
     }
-    // With no focus yet, steps start from the first element; Home and End still go to their end.
+    // With no focus yet, steps start from the first element. Home and End still go to their end.
     const target = index === -1 && action !== 'focusLast' ? stops[0] : steps[action]()
     if (target !== undefined) {
       focusOn(target, extend && view.value === 'grid')
     }
   }
 
-  /** Runs an action of the storyboard's keys; `extend` is Shift held, which extends the selection as the focus moves. */
+  /**
+   * Runs an action of the storyboard's keys. `extend` means Shift is held, which extends the selection
+   * as the focus moves.
+   */
   function runAction(action: ShortcutId, extend: boolean) {
     if (isFocusStep(action)) {
       stepFocus(action, extend)
@@ -83,7 +89,7 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
     }
   }
 
-  /** The actions of the grid and the tree alike; false for any other. */
+  /** The actions of the grid and the tree alike. False for any other. */
   function runEditAction(action: ShortcutId): boolean {
     switch (action) {
       case 'edit':
@@ -150,7 +156,10 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
     }
   }
 
-  /** Enter: the focused element, where the eyes are, when at most one is selected; several selected open nothing. */
+  /**
+   * Enter opens the focused element, where the eyes are, when at most one is selected. When several
+   * are selected, it opens nothing.
+   */
   function openTarget() {
     if (view.value === 'tree') {
       if (board.focusedEntry.value !== null) {
@@ -198,7 +207,10 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
     showLevel(targetBlockId, pathIds[childIndex] ?? null)
   }
 
-  /** Escape: lets go of the selection; with none, leaves the block; at the chapter's level, forgets what was cut. */
+  /**
+   * Escape lets go of the selection. With no selection, it leaves the block. At the chapter's level,
+   * it forgets what was cut.
+   */
   function leave() {
     if (shownSelection.value.ids.length > 0) {
       selection.value = NO_SELECTION
@@ -273,7 +285,7 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
     })
   }, { immediate: true })
 
-  /** Pages and choices can be played from; the preview finds a way there. */
+  /** Pages and choices can be played from. The preview finds a way there. */
   function previewFocused() {
     const entry = board.focusedEntry.value
     if (entry?.type === 'card' && chapter.value !== null) {

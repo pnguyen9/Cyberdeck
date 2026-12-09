@@ -16,7 +16,7 @@ export function usePinAsk(locks: ProfileLocks) {
   const asked = shallowRef<PinAsked | null>(null)
   return {
     asked,
-    /** Runs the action directly for a profile without a PIN; asks it first otherwise. */
+    /** Runs the action directly for a profile without a PIN. Otherwise asks for the PIN first. */
     withPin: (profile: PinAsked['profile'], purpose: 'enter' | 'confirm', action: () => unknown) => {
       if (locks.isLocked(profile.id)) {
         asked.value = { profile, purpose, then: () => void action() }

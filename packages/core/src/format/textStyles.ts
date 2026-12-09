@@ -29,7 +29,7 @@ export function isPropertyAlone(style: { name: string; properties: readonly stri
   return style.properties.length === 1 && style.properties[0] === style.name
 }
 
-/** A property as written, `Gray` or `grey`; null when it is none of them. */
+/** A property as written, such as `Gray` or `grey`. Null when it is none of them. */
 export function readStyleProperty(word: string): StyleProperty | null {
   const lowerCaseWord = word.toLowerCase() === 'gray' ? 'grey' : word.toLowerCase()
   return (STYLE_PROPERTIES as readonly string[]).includes(lowerCaseWord) ? lowerCaseWord as StyleProperty : null

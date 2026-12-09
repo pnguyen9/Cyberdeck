@@ -21,7 +21,7 @@ export interface ProjectStore {
   /** The folder holding the projects, on the desktop, where the author may choose it. */
   folder?: {
     current: () => Promise<string>
-    /** Opens the system folder picker; null when cancelled. */
+    /** Opens the system folder picker. Null when cancelled. */
     choose: () => Promise<string | null>
   }
 }

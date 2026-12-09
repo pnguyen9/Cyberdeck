@@ -7,10 +7,10 @@ import { storyboardMessages } from '../i18n/storyboardMessages'
 import { emptyLaneId } from './gridSelection'
 
 /**
- * One level of the storyboard: the chapter's pages and markers, each condition as one block, or
- * the branches of the block entered, as lanes. A small block shows its branches inside its frame;
- * one holding more pages than the limit is a single card, stacked so as not to pass for a page.
- * Drawing only: what clicks and drops mean is the storyboard's business.
+ * One level of the storyboard. It is either the chapter's pages and markers, with each condition as
+ * one block, or the branches of the block entered, as lanes. A small block shows its branches inside
+ * its frame. A block holding more pages than the limit is a single card, stacked so as not to pass
+ * for a page. This component only draws: what clicks and drops mean is the storyboard's business.
  */
 const props = defineProps<{
   level: StoryboardLevel
@@ -55,7 +55,7 @@ const common = useMessages(commonMessages)
 const endingMark = (element: Extract<LevelElement, { kind: 'block' }>) => element.allRoutesEnd
   ? text.value.everyRouteEnds
   : element.endingRouteCount === 0 ? null : text.value.routesEnd(element.endingRouteCount)
-/** Pages inside a block that no path reaches; a block itself unreached is already shown faded. */
+/** Pages inside a block that no path reaches. A block that is itself unreached is already shown faded. */
 const unreachableMark = (element: Extract<LevelElement, { kind: 'block' }>) => element.isUnreachable || element.unreachablePageCount === 0
   ? null
   : text.value.neverReached(element.unreachablePageCount)
@@ -63,7 +63,10 @@ const unreachableMark = (element: Extract<LevelElement, { kind: 'block' }>) => e
 const stagingCount = (page: StoredPage) => page.commandsBefore.length + page.inlineCommands.length
 const routeCount = (element: Extract<LevelElement, { kind: 'block' }>) => element.branches.length
 
-/** A card has room for this many lines of options; past them, the first ones and how many more. */
+/**
+ * A card has room for this many lines of options. Past them, it shows the first ones and how many
+ * more there are.
+ */
 const OPTION_LINES = 3
 function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
   return options.length <= OPTION_LINES ? options : options.slice(0, OPTION_LINES - 1)

@@ -26,7 +26,10 @@ const en = {
   map: 'Map',
   /** The end screen's way to play the game again from its start, as the library's *New game* does. */
   newGame: 'New game',
-  /** Asked before every new game, which replaces the autosave; to be continued, the autosave is where the next chapters take the story on. */
+  /**
+   * Asked before every new game, which replaces the autosave. In a story to be continued, the
+   * autosave is where the next chapters take the story on.
+   */
   confirmNewGame: (isToBeContinued: boolean): string => isToBeContinued
     ? 'Start a new game? Your autosave, where the story goes on once its next chapters are installed, will be replaced; your saved slots are kept.'
     : 'Start a new game? Your autosave, here at the end, will be replaced; your saved slots are kept.',

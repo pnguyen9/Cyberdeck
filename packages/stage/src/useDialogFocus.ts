@@ -1,11 +1,14 @@
 import { nextTick, onBeforeUnmount, onMounted } from 'vue'
 
 /**
- * Keyboard focus for a panel shown over the story: on mount, focus moves into the panel (to
- * whatever `initialTarget` returns once the panel has rendered); on unmount, it goes back to the
- * element that had it before, so closing a panel leaves the player where they were. That element is
- * focused once the screen has settled: one hidden while the panel was open is shown again by then.
- * Only a focus reached by keyboard comes back: after a click on the Log button, Space must go on
+ * Keyboard focus for a panel shown over the story.
+ * - On mount, focus moves into the panel, to whatever `initialTarget` returns once the panel has
+ *   rendered.
+ * - On unmount, focus goes back to the element that had it before, so that closing a panel leaves
+ *   the player where they were. That element is focused once the screen has settled, since an
+ *   element hidden while the panel was open is shown again by then.
+ *
+ * Only a focus reached by keyboard comes back. After a click on the Log button, Space must go on
  * reading the story, not open the log again.
  */
 export function useDialogFocus(initialTarget: () => HTMLElement | null | undefined): void {
@@ -48,9 +51,9 @@ export function focusAndReveal(element: HTMLElement | undefined): void {
 }
 
 /**
- * Moves the keyboard focus `step` elements along a list (the arrow keys through a menu's options or
- * a log's lines). With none of them focused, the focus enters the list on `enteringIndex`. `wraps`:
- * past one end, the focus goes on from the other; otherwise it stays at the end.
+ * Moves the keyboard focus `step` elements along a list, such as the arrow keys through a menu's
+ * options or a log's lines. With none of them focused, the focus enters the list on `enteringIndex`.
+ * With `wraps`, past one end, the focus goes on from the other. Otherwise it stays at the end.
  */
 export function stepFocus(elements: readonly HTMLElement[], step: number, enteringIndex: number, wraps: boolean): void {
   if (elements.length === 0) {

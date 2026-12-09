@@ -19,9 +19,11 @@ export function isProjectLink(address: string): boolean {
 }
 
 /**
- * What opens in the system's browser for a link the page asks to open: for the online guide, the copy
- * packaged with the application, read offline and of the application's own version, when there is
- * one (`guideFolder`); any other project page as it is; null for anything else.
+ * What opens in the system's browser for a link the page asks to open:
+ * - for the online guide, the copy packaged with the application when there is one (`guideFolder`),
+ *   read offline and of the application's own version;
+ * - any other project page as it is;
+ * - null for anything else.
  */
 export function addressToOpen(address: string, guideFolder: string | null): string | null {
   if (!isProjectLink(address)) {

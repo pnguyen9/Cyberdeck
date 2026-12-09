@@ -2,7 +2,7 @@
  * The page's side of the desktop channels, shared by both applications: no Electron in it, only the
  * bridge the preload exposes, typed by the application's list of channels.
  */
-/** Each channel's name and how it is called; an interface of the application's channels fits. */
+/** Each channel's name and how it is called. An interface of the application's channels fits. */
 export type ChannelList<Channels> = { [Channel in keyof Channels]: (...parameters: never[]) => unknown }
 
 export interface ChannelBridge<Channels extends ChannelList<Channels>> {
@@ -12,7 +12,10 @@ export interface ChannelBridge<Channels extends ChannelList<Channels>> {
   ) => Promise<ReturnType<Channels[Channel]>>
 }
 
-/** Electron prefixes errors thrown by the main process with the channel name; people only need the message. */
+/**
+ * Electron prefixes errors thrown by the main process with the channel name. People only need the
+ * message.
+ */
 const REMOTE_ERROR_PREFIX = /^Error invoking remote method '[^']*': (?:Error: )?/
 
 /** Calls the main process, rethrowing its errors with their message alone. */

@@ -4,7 +4,7 @@ import { describeInput, StagePicture, useKeyboardLayout, useLocale, useMessages 
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { galleryMessages } from '../i18n/galleryMessages'
 
-/** The illustrations of a game this profile has seen, in any playthrough; the others stay locked. */
+/** The illustrations of a game this profile has seen, in any playthrough. The others stay locked. */
 /** `showsKeys`: the back button shows its key, as the player's settings ask. */
 const props = defineProps<{ story: PlayableStory; progress: ProgressData; showsKeys?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
@@ -20,7 +20,7 @@ const tiles = computed(() => props.story.project.illustrations.map(illustration 
   url: illustration.assetId === null ? null : props.story.assetUrls.get(illustration.assetId) ?? null,
 })))
 const seenCount = computed(() => tiles.value.filter(tile => tile.isSeen).length)
-/** The illustration shown on the whole screen; Escape or a click goes back to the gallery. */
+/** The illustration shown on the whole screen. Escape or a click goes back to the gallery. */
 const shown = ref<(typeof tiles.value)[number] | null>(null)
 
 /** The illustration shown takes the focus, and gives it back to its tile when it goes. */

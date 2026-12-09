@@ -20,7 +20,10 @@ export interface ReadingFlow<Node> {
 export interface FlowOptions<Node> {
   /** Scenes, each read from its start: they are played from wherever a `[play]` is. */
   scenes?: readonly (readonly Node[])[]
-  /** Whether a `[play]` never comes back, its scene always ending; it comes back when not told. */
+  /**
+   * Whether a `[play]` never comes back, because its scene always ends. When not told, it
+   * comes back.
+   */
   playStops?: (play: Node) => boolean
   /** Indexes of the chapters played only on a condition: like a block without `else`, they can be passed by. */
   conditionalChapters?: ReadonlySet<number>

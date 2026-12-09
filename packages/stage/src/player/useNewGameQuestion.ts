@@ -18,7 +18,7 @@ export interface NewGameQuestionDependencies {
 }
 
 export interface NewGameQuestion {
-  /** The end screen asks whether to start a new game; inputs wait for the answer. */
+  /** The end screen asks whether to start a new game. Inputs wait for the answer. */
   readonly isConfirmingNewGame: Readonly<Ref<boolean>>
   /** The end reached is no ending: the story goes on in chapters still to come. */
   readonly isToBeContinued: ComputedRef<boolean>

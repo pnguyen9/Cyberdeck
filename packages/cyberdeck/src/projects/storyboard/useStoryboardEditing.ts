@@ -82,7 +82,10 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
   const textOf = (nodes: readonly StoredNode[]) => nodesText(project.value, nodes, scenes.value, language.value)
   const focusEditorSoon = () => void nextTick(() => screen.focusEditor())
 
-  /** Runs at once when the edit open has no changes; otherwise asks first, the answer coming from the panel. */
+  /**
+   * Runs at once when the open edit has no changes. Otherwise asks first, and the answer comes from
+   * the panel.
+   */
   function settleEdit(question: string, run: () => void) {
     if (!isEditChanged.value) {
       run()
@@ -190,7 +193,10 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
     focusEditorSoon()
   }
 
-  /** An edit without changes closes when its card is gone, removed or undone; one with changes keeps them, to be saved as new pages. */
+  /**
+   * An edit without changes closes when its card is gone, removed or undone. An edit with changes
+   * keeps them, to be saved as new pages.
+   */
   watch(documents, current => {
     const edited = editing.value
     if (edited === null || edited.target.type !== 'replace') {
@@ -217,8 +223,9 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
   }
 
   /**
-   * The Text view: the level being worked on as the text it imports from, written like a document. The
-   * block opened in the grid, or the whole chapter; saving writes that part anew, as editing a page does.
+   * The Text view: the level being worked on, as the text it imports from, written like a document.
+   * It is the block opened in the grid, or the whole chapter. Saving writes that part anew, as
+   * editing a page does.
    */
   function openTextEdit() {
     const current = chapter.value
@@ -233,7 +240,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
     }
   }
 
-  /** Switches views; leaving the Text view with changes asks first, as closing a page edited does. */
+  /** Switches views. Leaving the Text view with changes asks first, as closing an edited page does. */
   function showView(next: StoryboardView) {
     if (next === view.value) {
       return
@@ -252,7 +259,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
     }
   })
 
-  /** In the Text view, undoes the changes not saved yet; the text stays open. */
+  /** In the Text view, undoes the changes not saved yet. The text stays open. */
   function revertText() {
     if (editing.value !== null) {
       editing.value = { ...editing.value, text: editing.value.original }

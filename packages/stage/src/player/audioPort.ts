@@ -17,7 +17,7 @@ export interface AudioPort {
   play(url: string, volume: number, events: AudioEvents): PlayingAudio
   /** Whether the browser can read text aloud. */
   canSpeak(): boolean
-  /** Reads text aloud in a language; `onFinished` once it is read, or reading it failed. */
+  /** Reads text aloud in a language. `onFinished` is called once it is read, or reading it failed. */
   speak(text: string, language: string, onFinished: () => void): void
   /** Stops reading aloud, and drops what was waiting to be read. */
   stopSpeaking(): void

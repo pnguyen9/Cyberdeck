@@ -4,8 +4,8 @@ import { omit } from '../omit'
 /**
  * Version of the stored documents, shared by Cyberdeck projects and Datajack chips.
  *
- * A minor version adds optional things that older readers may ignore; a major version changes
- * the structure, and older readers must refuse the document.
+ * A minor version adds optional things that older readers may ignore. A major version changes the
+ * structure, and older readers must refuse the document.
  */
 export const FORMAT_VERSION = '3.7'
 
@@ -108,8 +108,8 @@ export interface StoredGrid {
   /** Shown in the text box while the grid waits, its values filled in as it is shown. Since 3.2. */
   caption?: string
   /**
-   * A tile marked rather than picked, a right click or F, gives its number to this counter, the
-   * picking counter 0; a tile picked sets this one to 0. Since 3.2.
+   * A tile marked rather than picked, with a right click or F, gives its number to this counter and
+   * sets the picking counter to 0. A tile picked sets this counter to 0. Since 3.2.
    */
   markCounterId?: string
   counterId: string
@@ -155,7 +155,10 @@ export interface Counter {
    * `count` nodes and `counter` conditions are in the same units.
    */
   initial: number
-  /** The decimals it counts with, `[counter: Money = 1000.00]` two; none when absent. Since 2.1. */
+  /**
+   * The decimals it counts with, such as two for `[counter: Money = 1000.00]`. None when absent.
+   * Since 2.1.
+   */
   decimals?: number
   /** A value the player's clock gives rather than the story, read as the story plays: see `CLOCK_COUNTERS`. Since 2.1. */
   clock?: ClockValue
@@ -204,7 +207,7 @@ export interface Character {
    * parting): they are shown as drawn.
    */
   drawnFacing: Facing | null
-  /** The colour of the name on their plate, `#rrggbb`; absent for the plate's own. Since 1.5. */
+  /** The colour of the name on their plate, `#rrggbb`. Absent for the plate's own colour. Since 1.5. */
   nameColor?: string
   /** How the character's pictures are drawn, when not as the project's: see `Framing`. Since 3.2. */
   framing?: Framing
@@ -241,8 +244,9 @@ export interface Frames {
 /**
  * What players may see of what they hold, in the window of what they collected. Since 2.0.
  * Decisions and counters are listed by identifier, shown always or once the profile has reached an
- * ending. Since 3.7, counters may also be shown while they are not zero; only projects that have
- * some keep that list. The endings reached may be shown too. Nothing is shown unless the author says so.
+ * ending. Since 3.7, counters may also be shown while they are not zero. Only projects that have
+ * such counters keep that list. The endings reached may be shown too. Nothing is shown unless the
+ * author says so.
  */
 export interface ShownToPlayers {
   always: string[]
@@ -288,7 +292,10 @@ export interface PositionPreset {
   x: number
 }
 
-/** Positions every project starts with; their identifiers are fixed so that automatic layout can rely on them. */
+/**
+ * Positions every project starts with. Their identifiers are fixed, so that automatic layout can
+ * rely on them.
+ */
 export const DEFAULT_POSITION_PRESETS: readonly PositionPreset[] = [
   { id: 'position-far-left', name: 'far-left', x: 10 },
   { id: 'position-left', name: 'left', x: 25 },
@@ -343,7 +350,10 @@ export interface MusicTrack {
   assetId: string | null
 }
 
-/** A full-screen picture of a key moment, shown over the stage; players collect those seen in a gallery. Since 1.1. */
+/**
+ * A full-screen picture of a key moment, shown over the stage. Players collect those they have seen
+ * in a gallery. Since 1.1.
+ */
 export interface Illustration {
   id: string
   name: string
@@ -378,7 +388,7 @@ export interface VideoClip {
   captionsAssetId?: string
 }
 
-/** An ending of the story, named by `[ending: …]`; players see how many they have reached. */
+/** An ending of the story, named by `[ending: …]`. Players see how many they have reached. */
 export interface Ending {
   id: string
   name: string
@@ -392,7 +402,10 @@ export interface Memory {
   name: string
 }
 
-/** A named style of text, made of properties the player knows; one named after a property is that property alone. Since 1.1. */
+/**
+ * A named style of text, made of properties the player knows. A style named after a property is
+ * that property alone. Since 1.1.
+ */
 export interface TextStyle {
   id: string
   name: string
@@ -434,9 +447,12 @@ export interface ProjectDocument extends Audited {
   decisions: Decision[]
   /** Since 1.3. */
   counters: Counter[]
-  /** Since 3.0; absent before. */
+  /** Since 3.0. Absent in older documents. */
   lists?: StoryList[]
-  /** How the characters' pictures are drawn, unless a character says otherwise; absent for full body. Since 3.2. */
+  /**
+   * How the characters' pictures are drawn, unless a character says otherwise. Absent for full body.
+   * Since 3.2.
+   */
   characterFraming?: Framing
   /** Since 1.4. */
   askedNames: AskedName[]
@@ -477,29 +493,38 @@ export type TintName = 'sepia' | 'night' | 'grey'
 
 /** What a page or a stage node does to the stage, by identifier. Null durations take the player's defaults. */
 export type StageCommand =
-  /** `from`: the decision whose value names the background, `[bg: {Place}]`; `backgroundId` its first value's. Since 2.1. */
+  /**
+   * `from` is the decision whose value names the background, as in `[bg: {Place}]`. `backgroundId`
+   * is then the background of its first value. Since 2.1.
+   */
   | { type: 'background'; backgroundId: string; from?: string }
   /**
-   * Announces how the next background appears: `fade`, through `black` or `white`; players treat
+   * Announces how the next background appears: `fade`, through `black` or `white`. Players treat
    * names they do not know as a cut.
    */
   | { type: 'transition'; name: string; durationMs: number | null }
   /** Null stops the music. */
   | { type: 'music'; musicId: string | null }
-  /** Played once, over the music; changes nothing on stage. */
+  /** Played once, over the music. It changes nothing on stage. */
   | { type: 'sound'; soundId: string }
   /** A line spoken, one of the project's sounds: played like a sound, but stopped as the player moves on. Since 1.3. */
   | { type: 'voice'; soundId: string }
-  /** Played over the whole screen; the text waits until it ends, or the player skips it. Since 1.3. */
+  /** Played over the whole screen. The text waits until it ends or the player skips it. Since 1.3. */
   | { type: 'video'; videoId: string }
   /** Played once, like a sound: the stage trembles, or a colour flashes over it. */
   | { type: 'shake'; strength: ShakeStrength; durationMs: number | null }
   | { type: 'flash'; color: FlashColor; durationMs: number | null }
-  /** The screen covered with a colour, out, or uncovered, in; the text waits for the fade. Since 1.1. */
+  /**
+   * The screen covered with a colour (`out`) or uncovered (`in`). The text waits for the fade.
+   * Since 1.1.
+   */
   | { type: 'fade'; direction: 'out' | 'in'; color: FadeColor; durationMs: number | null }
-  /** Until changed; null removes it. Since 1.1. */
+  /** Holds until changed. Null removes it. Since 1.1. */
   | { type: 'tint'; tint: TintName | null }
-  /** What players read when the game runs out of the chapters installed, until another says otherwise; null for the default. */
+  /**
+   * What players read when the game runs out of the chapters installed, until another one says
+   * otherwise. Null for the default text.
+   */
   | { type: 'continued'; text: string | null }
   /**
    * A part played as a game, until turned off. The player cannot go back, save or load, and the map
@@ -515,7 +540,10 @@ export type StageCommand =
   | { type: 'clear' }
   /** Shown over the whole stage until another one, or null to take it away. Since 1.1. */
   | { type: 'illustration'; illustrationId: string | null; from?: string }
-  /** `facing` null: the player turns the character towards the middle of the stage; `depth` null stands in the middle. */
+  /**
+   * When `facing` is null, the player turns the character towards the middle of the stage. When
+   * `depth` is null, the character stands at the middle depth.
+   */
   | {
       type: 'enter'
       characterId: string
@@ -527,7 +555,7 @@ export type StageCommand =
       from?: string
     }
   | { type: 'exit'; characterId: string; animation: AnimationSpec }
-  /** A null placement or depth keeps the current one; at least one of them is given. */
+  /** A null placement or depth keeps the current one. At least one of them is given. */
   | { type: 'move'; characterId: string; placement: Placement | null; depth: Depth | null; animation: AnimationSpec }
   /** `turn`: the picture turns over to the new one, as a card does, holding the text if `wait`. Since 3.1. */
   | { type: 'expression'; characterId: string; expressionId: string; from?: string; turn?: PictureTurn }
@@ -550,10 +578,16 @@ export interface ChapterDocument extends Audited {
   title: string | null
   /** Absent for a chapter created in the editor. */
   importedFrom?: { fileName: string | null; importedAt: string }
-  /** Played only when this holds, passed by otherwise; absent for a chapter always played. Since 1.1. */
+  /**
+   * The chapter is played only when this holds, and passed by otherwise. Absent for a chapter always
+   * played. Since 1.1.
+   */
   condition?: StoredCondition
   nodes: StoredNode[]
-  /** Its text in the project's other languages, by code; a language absent here is hollow in it. Since 2.0. */
+  /**
+   * Its text in the project's other languages, by code. A language absent here is hollow in it.
+   * Since 2.0.
+   */
   translations?: Record<string, ChapterTranslation>
   /**
    * No text in the project's first language yet: the chapter came from another one, whose title stands
@@ -578,7 +612,7 @@ export interface StoredPage {
   text: string
   commandsBefore: StageCommand[]
   inlineCommands: InlineStageCommand[]
-  /** Parts of the text in a style, `end` excluded; absent when none. Since 1.1. */
+  /** Parts of the text in a style, `end` excluded. Absent when there are none. Since 1.1. */
   styles?: { start: number; end: number; styleId: string }[]
 }
 
@@ -594,8 +628,8 @@ export interface StoredChoice {
   decisionId: string
   options: StoredChoiceOption[]
   /**
-   * The time the player has to pick, after which the option marked `timeout` is taken. Since 1.4;
-   * that option offered as the others since 2.0.
+   * The time the player has to pick, after which the option marked `timeout` is taken. Since 1.4.
+   * Since 2.0, that option is also offered like the others.
    */
   timeLimitMs?: number
   /** The options side by side along the bottom of the stage, leaving its middle to the pictures. Since 3.3. */
@@ -606,7 +640,7 @@ export interface StoredChoiceOption {
   id: string
   text: string
   valueId: string
-  /** Offered only while this holds; always when null. */
+  /** Offered only while this holds. Always offered when null. */
   condition: StoredCondition | null
   /** Never shown: taken when the time of a timed choice runs out. Since 1.4. */
   timeout?: true
@@ -620,8 +654,10 @@ export type StoredCondition =
   /** `Board Cell is cat`: what a place of a list holds. Since 3.0. */
   | { type: 'listItem'; listId: string; place: ListPlace; value: ListValue; negated: boolean }
   /**
-   * `Queue size > 0`: how many values a list holds. Since 3.0. `otherCounterId`: compared with what a
-   * counter holds, `Cards size < {Cut}`, in place of `amount`; readers before 3.2.1 compare with 0.
+   * `Queue size > 0` tests how many values a list holds. Since 3.0.
+   *
+   * With `otherCounterId`, the size is compared with what a counter holds, as in
+   * `Cards size < {Cut}`, in place of `amount`. Readers before 3.2.1 compare it with 0.
    */
   | { type: 'listSize'; listId: string; operator: CounterOperator; amount: number; otherCounterId?: string }
   /** `otherCounterId`: compared with what another counter holds, `Money >= {Bet}`, in place of `amount`. Since 2.1. */
@@ -739,16 +775,22 @@ export interface StoredAskNumber {
   maximum: StoredAskBound | null
 }
 
-/** The corners of the stage a gauge stands in; bars in the same corner stack. */
+/** The corners of the stage a gauge stands in. Bars in the same corner stack. */
 export const GAUGE_PLACES = ['top left', 'top right', 'bottom left', 'bottom right'] as const
 export type GaugePlace = typeof GAUGE_PLACES[number]
 /** Where a gauge stands when its tag names no corner. */
 export const DEFAULT_GAUGE_PLACE: GaugePlace = 'top left'
-/** A gauge's own colour; without one, it goes from green to gold to red as it empties, as health does. */
+/**
+ * A gauge's own colour. Without one, the gauge goes from green to gold to red as it empties, as
+ * health does.
+ */
 export const GAUGE_COLORS = ['green', 'blue', 'red', 'gold', 'purple', 'pink'] as const
 export type GaugeColor = typeof GAUGE_COLORS[number]
 
-/** How a gauge shows: out of a number, in the counter's units, or of what another counter holds; `label` null for the counter's name. */
+/**
+ * How a gauge shows: out of a number, in the counter's units, or out of what another counter holds.
+ * A null `label` shows the counter's name.
+ */
 export interface GaugeLook {
   maximum: StoredAskBound
   place: GaugePlace
@@ -759,7 +801,7 @@ export interface GaugeLook {
 
 /**
  * `[gauge: HP / {MaxHP} top right = {Name}]`: a counter shown on the stage as a bar, which follows
- * what the counter holds until it is taken away. A null `shown` takes the bar away; a null
+ * what the counter holds until it is taken away. A null `shown` takes the bar away. A null
  * `counterId` takes every bar away. Since 3.3.
  */
 export interface StoredGauge {
@@ -769,7 +811,10 @@ export interface StoredGauge {
   shown: GaugeLook | null
 }
 
-/** The profile remembers this from now on, in every playthrough; or, `forget`, no longer does. Forgetting since 2.0. */
+/**
+ * From this point on, the profile remembers this in every playthrough. With `forget`, it stops
+ * remembering it. Forgetting since 2.0.
+ */
 export interface StoredRemember {
   type: 'remember'
   id: string
@@ -831,12 +876,12 @@ export function commandsOf(node: StoredNode): readonly StageCommand[] {
   return node.type === 'page' ? [...node.commandsBefore, ...node.inlineCommands] : node.type === 'stage' ? node.commands : []
 }
 
-/** The lists a block holds: a condition's branches, a loop's body; none for other nodes. */
+/** The lists a block holds: a condition's branches or a loop's body. None for other nodes. */
 export function innerListsOf(node: StoredNode): readonly InnerList[] {
   return node.type === 'condition' ? node.branches : node.type === 'loop' ? [node] : []
 }
 
-/** The block with each of its lists transformed; other nodes as they are. */
+/** The block with each of its lists transformed. Other nodes are returned as they are. */
 export function mapInnerLists<Node extends StoredNode>(node: Node, transform: (list: InnerList) => StoredNode[]): Node {
   if (node.type === 'condition') {
     return { ...node, branches: node.branches.map(branch => ({ ...branch, nodes: transform(branch) })) }

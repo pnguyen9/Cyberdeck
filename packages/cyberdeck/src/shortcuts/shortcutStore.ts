@@ -11,7 +11,7 @@ import {
   type ShortcutMap,
 } from './shortcuts'
 
-/** The keys in use, shared by every screen; changes are saved at once. */
+/** The keys in use, shared by every screen. Changes are saved at once. */
 export interface ShortcutStore {
   shortcuts: Readonly<ShallowRef<ShortcutMap>>
   isPanelOpen: Ref<boolean>

@@ -4,7 +4,7 @@ import { injectProvided, INSIDE_APP } from '../provided'
 
 const STORAGE_KEY = 'cyberdeck:language'
 
-/** The language the author chose for Cyberdeck, or the system's; kept in a `Storage` (`localStorage`). */
+/** The language the author chose for Cyberdeck, or the system's. Kept in a `Storage` (`localStorage`). */
 export function createLanguageChoice(getStorage: () => Storage): Ref<LanguageChoice> {
   const choice = ref<LanguageChoice>(readLanguageChoice(getStorage, STORAGE_KEY))
   watch(choice, value => writeLanguageChoice(getStorage, STORAGE_KEY, value))

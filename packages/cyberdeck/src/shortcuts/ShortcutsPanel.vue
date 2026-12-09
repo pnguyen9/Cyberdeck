@@ -32,7 +32,7 @@ const groups = computed(() =>
 )
 const labelOf = (actionId: ShortcutId) => text.value.actions[actionId]
 
-/** While capturing, the next keys pressed are the new shortcut; Escape gives up. */
+/** While capturing, the next keys pressed are the new shortcut. Escape gives up. */
 function onKeydown(event: KeyboardEvent) {
   if (capturing.value === null) {
     if (event.key === 'Escape' && pending.value === null) {

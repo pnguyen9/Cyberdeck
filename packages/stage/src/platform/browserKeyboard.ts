@@ -5,7 +5,7 @@ interface NavigatorWithKeyboard {
   keyboard?: { getLayoutMap?: () => Promise<KeyboardLayout> }
 }
 
-/** The reader of the browser's keyboard layout; undefined where the browser does not tell it. */
+/** The reader of the browser's keyboard layout. Undefined where the browser does not tell it. */
 export function browserLayoutReader(): LayoutReader | undefined {
   const keyboard = (globalThis.navigator as NavigatorWithKeyboard | undefined)?.keyboard
   const getLayoutMap = keyboard?.getLayoutMap

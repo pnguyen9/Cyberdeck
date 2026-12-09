@@ -5,7 +5,10 @@ import { injectProvided, INSIDE_APP } from '../provided'
 export interface EditorSettings {
   /** Blocks holding more pages than this show as one card in the storyboard. */
   blockPageLimit: number
-  /** Text exports join the pages cut from one paragraph, to read as written; otherwise each page is a paragraph. */
+  /**
+   * Text exports join the pages cut from one paragraph, to read as written. Otherwise each page is a
+   * paragraph.
+   */
   paragraphsAsWritten: boolean
 }
 

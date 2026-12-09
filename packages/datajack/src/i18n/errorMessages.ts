@@ -5,7 +5,7 @@ import { ProfileFileError, type ProfileFileProblem } from '../profiles/profileFi
 import { libraryMessages } from './libraryMessages'
 import { profileMessages } from './profileMessages'
 
-/** Why an archive is refused, in French; English is the message of the error itself. */
+/** Why an archive is refused, in French. The English is the message of the error itself. */
 function frenchArchiveMessage(problem: Exclude<ArchiveProblem, { code: 'encryptedFile' }>): string {
   switch (problem.code) {
     case 'notZip':

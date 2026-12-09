@@ -16,7 +16,7 @@ export const TEXTBOX_PADDING = 72
 const TEXTBOX_MARGIN = 48
 
 /**
- * The text box is centred on the stage, as wide as its text and padding; on a stage too narrow for
+ * The text box is centred on the stage, as wide as its text and padding. On a stage too narrow for
  * it, it keeps the margin it has below, and its lines wrap as a larger text's do.
  */
 export function textboxWidth(stageWidth: number): number {

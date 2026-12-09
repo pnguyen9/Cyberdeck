@@ -14,7 +14,10 @@ export type LibraryStatus =
 /** What the library tells the player went wrong, as codes the view words. */
 export type LibraryProblem =
   | { kind: 'failed'; error: unknown }
-  /** A file that could not be installed; a profile's file is named as one, not as a broken game. */
+  /**
+   * A file that could not be installed. A profile's file is named as a profile file, not as a broken
+   * game.
+   */
   | { kind: 'fileFailed'; fileName: string; isProfileFile: boolean; error: unknown }
   | { kind: 'notASave'; fileName: string }
   | { kind: 'saveOfGameNotInstalled'; fileName: string; gameName: string }

@@ -12,7 +12,7 @@ import type { KeyboardLayout } from '../input/keyboardLayout'
 
 /** What a player chooses about how every game plays. */
 export interface PlayerSettings {
-  /** Characters shown per second; 0 shows each page whole at once. */
+  /** Characters shown per second. 0 shows each page whole at once. */
   textSpeed: number
   /** From 0 to 1. */
   musicVolume: number
@@ -26,7 +26,10 @@ export interface PlayerSettings {
    * choices and the panels. The pictures of the stage keep their size.
    */
   interfaceScale: InterfaceScale
-  /** How much larger the text is drawn, on top of the interface's size; the text box grows to hold it. */
+  /**
+   * How much larger the text is drawn, on top of the interface's size. The text box grows to hold
+   * it.
+   */
   textScale: TextScale
   /** The text in a plain, open font, whatever the game's styles name. */
   readableFont: boolean
@@ -181,8 +184,8 @@ function parseBindings(saved: Record<string, unknown>, isOnUsKeys: boolean, defa
 }
 
 /**
- * Settings kept in a `Storage` (`localStorage`) under one key; unreadable or unwritable storage keeps
- * the defaults, on the player's keyboard as `layout` tells it when read.
+ * Settings kept in a `Storage` (`localStorage`) under one key. Unreadable or unwritable storage keeps
+ * the defaults. The default inputs suit the player's keyboard, as `layout` tells it when read.
  */
 export function createStorageSettingsStore(storage: () => Storage, key: string, layout: () => KeyboardLayout | null) {
   return {

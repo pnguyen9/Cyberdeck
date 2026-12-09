@@ -66,9 +66,12 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
     }))
   })
   const sceneNames = computed(() => new Map(scenes.value.map(scene => [scene.id, scene.title ?? ''])))
-  /** The grid sorts cards like slides; the tree shows each condition's branches side by side, for reading, not moving. */
+  /**
+   * The grid sorts cards like slides. The tree shows each condition's branches side by side, for
+   * reading, not moving.
+   */
   const view = ref<StoryboardView>('grid')
-  /** In a narrow window, the panel slides over the board from the right; wide, it is always beside it. */
+  /** In a narrow window, the panel slides over the board from the right. In a wide one, it is always beside it. */
   const isPanelShown = ref(false)
 
   /** The story's level, above the chapters: shown first, until a chapter is opened. */
@@ -84,7 +87,7 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
     }
   })
 
-  /** The block whose branches the grid shows; null for the chapter's own level. */
+  /** The block whose branches the grid shows. Null for the chapter's own level. */
   const blockId = ref<string | null>(null)
   /** Over the whole story: an ending in one chapter can leave the next one unread, a scene that ends what follows its plays. */
   const flow = computed(() => storyFlow(chapters.value, scenes.value))
@@ -195,7 +198,10 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
     scrollToFocus()
   }
 
-  /** Right after the focused element; in an empty branch, its start; with no focus, at the end of the level's first list. */
+  /**
+   * Right after the focused element. In an empty branch, at its start. With no focus, at the end of
+   * the level's first list.
+   */
   function slotAfterFocus(): DropSlot {
     if (view.value === 'tree') {
       return entriesById.value.get(focusedId.value ?? '')?.slot ?? { containerId: null, index: chapter.value?.nodes.length ?? 0 }

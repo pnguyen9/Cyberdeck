@@ -77,7 +77,10 @@ export type HeldChange =
 /** Values held by each decision, by identifier. A decision nobody made yet is absent. */
 export type DecisionState = Readonly<Record<string, readonly string[]>>
 
-/** Values of the counters changed so far, by identifier; one never changed holds its initial value. */
+/**
+ * Values of the counters changed so far, by identifier. A counter never changed holds its initial
+ * value.
+ */
 export type CounterState = Readonly<Record<string, number>>
 
 /** What the lasting decisions and counters held when the profile last played, which a new game starts with. */
@@ -109,7 +112,10 @@ export interface PlayerSnapshot {
   lists?: ListState
 }
 
-/** What each list changed so far holds, by identifier; one never changed holds what it starts with. */
+/**
+ * What each list changed so far holds, by identifier. A list never changed holds what it starts
+ * with.
+ */
 export type ListState = Readonly<Record<string, readonly string[]>>
 
 /** An effect played once as it is reached, leaving nothing on stage. */
@@ -120,8 +126,9 @@ const CUE_TYPES: ReadonlySet<StageCommand['type']> = new Set(['sound', 'voice', 
 /** Where a playthrough stands, enough to resume it: what saves are made of. */
 export interface RuntimeState {
   /**
-   * The page or choice shown; null at the end of the story. Inside a scene, `playedFrom` holds the
-   * plays it was reached through, outermost first, the first one in the chapter: where to go back to.
+   * The page or choice shown. Null at the end of the story. Inside a scene, `playedFrom` holds the
+   * plays it was reached through, outermost first. The first one is in the chapter, and tells where
+   * to go back to.
    */
   page: { chapterId: string; nodeId: string; playedFrom?: string[] } | null
   decisions: DecisionState
@@ -137,7 +144,7 @@ export interface RuntimeState {
 /** How closely a restored state matches what was saved, when the story changed in between. */
 export type RestoreOutcome = 'exact' | 'chapterStart' | 'storyStart'
 
-/** A past stop shown in the backlog; `stopIndex` is what `backTo` takes to return there. */
+/** A past stop shown in the backlog. `stopIndex` is what `backTo` takes to return there. */
 export type BacklogEntry =
   | { type: 'page'; page: StoredPage; stopIndex: number }
   | { type: 'choice'; choice: StoredChoice; optionText: string; stopIndex: number }
@@ -177,7 +184,7 @@ interface Stop {
  */
 const MAXIMUM_SILENT_NODES = 200_000
 
-/** Stops kept for going back; older ones are forgotten. */
+/** Stops kept for going back. Older ones are forgotten. */
 const MAXIMUM_HISTORY_LENGTH = 500
 
 /**
@@ -198,7 +205,10 @@ export class StoryRuntime {
   /** Every page of the story, for the screens of full-screen text: made when first needed. */
   private pagesById: ReadonlyMap<string, StoredPage> | undefined
   private frames: Frame[] = []
-  /** One-off effects reached since the interface last took them; none while coming back to a stop already played. */
+  /**
+   * One-off effects reached since the interface last took them. There are none while coming back to
+   * a stop already played.
+   */
   private queuedCues: Cue[] = []
   private isReplaying = false
   private appliedInlineCommandCount = 0
@@ -259,7 +269,7 @@ export class StoryRuntime {
     return this.history.length > 1
   }
 
-  /** The chapter being played, a scene it plays included; null before the start. */
+  /** The chapter being played, including a scene it plays. Null before the start. */
   get currentChapter(): ChapterDocument | null {
     return this.chapters[this.chapterIndex] ?? null
   }
@@ -308,8 +318,8 @@ export class StoryRuntime {
   /**
    * Changes a value by hand, as an author testing the story may. The value may be a decision, a
    * counter or a name given. It may also be what the profile remembers or the endings it has seen,
-   * which no single playthrough could give. The page shown stays as it is; what follows reads the
-   * new value.
+   * which no single playthrough could give. The page shown stays as it is, and what follows reads
+   * the new value.
    */
   change(change: HeldChange) {
     const snapshot = this.currentSnapshot
@@ -559,8 +569,8 @@ export class StoryRuntime {
   }
 
   /**
-   * In full-screen text, the pages of the screen shown, oldest first, the current one last; empty
-   * in a text box. Pages the story no longer has, after an update, are left out.
+   * In full-screen text, the pages of the screen shown, oldest first and the current one last. Empty
+   * in a text box. Pages that the story does not have any more after an update are left out.
    */
   screenfulPages(): StoredPage[] {
     // The stop as recorded, before its inline commands: a `[clear]` in the text takes effect at the next page.
@@ -571,7 +581,8 @@ export class StoryRuntime {
     this.pagesById ??= new Map([...this.chapters, ...this.scenes.values()]
       .flatMap(document => flattenStoredNodes(document.nodes))
       .flatMap(node => node.type === 'page' ? [[node.id, node] as const] : []))
-    // Each page as it was shown, its values as they were then; after loading a save, with those of now.
+    // Each page as it was shown, with its values as they were then. After loading a save, the pages
+    // show the values held at the moment of loading.
     const shownPages = new Map(
       this.history.flatMap(stop =>
         stop.snapshot.step.type === 'page' ? [[stop.snapshot.step.page.id, stop.snapshot.step.page] as const] : [],
@@ -593,7 +604,7 @@ export class StoryRuntime {
     return withValues(text, this.valueOf())
   }
 
-  /** Gives the name asked for, cut to the longest allowed; nothing typed keeps the default. */
+  /** Gives the name asked for, cut to the longest allowed. When nothing is typed, the default stays. */
   answer(typed: string) {
     const step = this.currentSnapshot.step
     if (step.type !== 'ask') {
@@ -610,7 +621,7 @@ export class StoryRuntime {
   }
 
   /**
-   * Gives the number asked for, in the counter's units, kept within the bounds; null takes the
+   * Gives the number asked for, in the counter's units, kept within the bounds. Null takes the
    * number proposed.
    */
   answerNumber(units: number | null) {
@@ -636,7 +647,8 @@ export class StoryRuntime {
       return
     }
     this.isReplaying = false
-    // Picked, the grid's counter takes the number and the marking one 0; marked, the other way round.
+    // When a tile is picked, the grid's counter takes the number and the marking counter takes 0.
+    // When a tile is marked, it is the other way round.
     const markCounterId = step.grid.markCounterId
     const units = (counterId: string, wanted: boolean) => (wanted ? number : 0) * scaleOf(this.counterOf(counterId))
     this.currentSnapshot = {
@@ -650,7 +662,7 @@ export class StoryRuntime {
     this.playUntilStop()
   }
 
-  /** Leaves the current page; inline commands not reached yet still apply. */
+  /** Leaves the current page. Inline commands not reached yet still apply. */
   next() {
     if (this.currentSnapshot.step.type !== 'page') {
       return
@@ -965,7 +977,7 @@ export class StoryRuntime {
     return place.type === 'number' ? place.number : this.wholeCountOf(place.counterId)
   }
 
-  /** What a place of a list holds; nothing outside the list. */
+  /** What a place of a list holds. Nothing for a place outside the list. */
   private itemAt(listId: string, place: ListPlace): string {
     return this.listOf(listId)[this.placeNumber(place) - 1] ?? ''
   }
@@ -1179,7 +1191,7 @@ export function splitAtFirstWait(commands: readonly StageCommand[]): {
     : { untilWait: commands.slice(0, waitAt + 1), afterWait: commands.slice(waitAt + 1) }
 }
 
-/** The node a player stops at: a page, a choice, a question; null at the end or before the start. */
+/** The node a player stops at: a page, a choice or a question. Null at the end or before the start. */
 export function nodeIdOf(step: PlayerStep): string | null {
   return step.type === 'page'
     ? step.page.id
@@ -1192,7 +1204,7 @@ export function nodeIdOf(step: PlayerStep): string | null {
           : null
 }
 
-/** A number kept within bounds; a highest bound below the lowest gives the lowest. */
+/** A number kept within bounds. A highest bound below the lowest gives the lowest. */
 function within(units: number, minimum: number | null, maximum: number | null): number {
   const capped = maximum === null ? units : Math.min(units, maximum)
   return minimum === null ? capped : Math.max(capped, minimum)

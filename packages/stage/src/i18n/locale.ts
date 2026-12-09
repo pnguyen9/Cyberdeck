@@ -14,13 +14,13 @@ export function isLocale(value: unknown): value is Locale {
   return typeof value === 'string' && (LOCALES as readonly string[]).includes(value)
 }
 
-/** One of ours for a language tag, `fr-CA` as `fr`; null for one we do not speak. */
+/** One of ours for a language tag, such as `fr` for `fr-CA`. Null for one we do not speak. */
 export function localeOf(tag: string | null | undefined): Locale | null {
   const language = tag?.toLowerCase().split(/[-_]/)[0]
   return isLocale(language) ? language : null
 }
 
-/** The first of the system's languages (`SystemFacts.languages`) we speak; English otherwise. */
+/** The first of the system's languages (`SystemFacts.languages`) we speak. English otherwise. */
 export function systemLocale(languages: readonly string[]): Locale {
   for (const language of languages) {
     const locale = localeOf(language)
@@ -61,7 +61,7 @@ export function provideLocale(locale: Readonly<Ref<Locale>>) {
   provide(LOCALE, locale)
 }
 
-/** The language the root provides; English outside an application. */
+/** The language the root provides. English outside an application. */
 export function useLocale(): Readonly<Ref<Locale>> {
   return inject(LOCALE, () => ref<Locale>('en'), true)
 }

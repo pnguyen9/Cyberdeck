@@ -12,8 +12,9 @@ function hasKey(getStorage: () => Storage, key: string): boolean {
 
 /**
  * The player's language, read from the browser's storage and written back on each change. Each
- * profile has its own; one that never chose takes the device's (the last chosen, before profiles had
- * their own). The language of the profile chosen last is also the device's, which the profiles screen speaks.
+ * profile has its own. A profile that never chose one takes the device's, which may be a language
+ * chosen before profiles had their own. The language of the profile chosen last is also the
+ * device's, which the profiles screen speaks.
  */
 export function createLanguageChoice(getStorage: () => Storage, profileId: () => string | null = () => null): Ref<LanguageChoice> {
   const keyOf = (id: string | null) => id !== null && hasKey(getStorage, profileLanguageKey(id)) ? profileLanguageKey(id) : LANGUAGE_KEY

@@ -14,8 +14,8 @@ export interface SlotSummary {
 }
 
 /**
- * `file`: the playthrough as a file to download, when saving; `showsKeys`: the close button shows
- * its key, as the player's settings ask.
+ * - `file`: the playthrough as a file to download, when saving.
+ * - `showsKeys`: the close button shows its key, as the player's settings ask.
  */
 const props = defineProps<{
   mode: 'save' | 'load'
@@ -31,12 +31,12 @@ const text = useMessages(saveLoadMessages)
 const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
 const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }))
 
-/** Saving goes into any manual slot; loading needs a save, and never writes the autosave. */
+/** Saving goes into any manual slot. Loading needs a save, and never writes the autosave. */
 function isEnabled(summary: SlotSummary): boolean {
   return props.mode === 'save' ? summary.slot !== 'auto' : summary.save !== null
 }
 
-/** The panel opens on the first slot that can be picked; with none, on its Close button. */
+/** The panel opens on the first slot that can be picked. With none, it opens on its Close button. */
 const slotButtons = useTemplateRef<HTMLButtonElement[]>('slotButtons')
 const closeButton = useTemplateRef<HTMLButtonElement>('closeButton')
 useDialogFocus(() => slotButtons.value?.find(button => !button.disabled) ?? closeButton.value)
@@ -168,7 +168,7 @@ kbd {
   gap: 24px;
 }
 
-/* The picture of the stage on the left, the shape of the game's cover; what was saved beside it. */
+/* The picture of the stage on the left, in the shape of the game's cover. What was saved goes beside it. */
 .slot {
   display: grid;
   grid-template-columns: 240px 1fr;

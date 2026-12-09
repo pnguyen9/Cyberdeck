@@ -54,8 +54,8 @@ export class StageRegistry {
   }
 
   /**
-   * `decisionNamed` finds the decision a tag names in braces, `[card1: {Drawn}]`, whose values name
-   * the pictures it may show; none, and the name in braces is taken as written.
+   * `decisionNamed` finds the decision a tag names in braces, as in `[card1: {Drawn}]`, whose values
+   * name the pictures it may show. Without it, the name in braces is taken as written.
    */
   constructor(
     project: ProjectDocument,
@@ -169,7 +169,7 @@ export class StageRegistry {
     this.characters[this.characters.indexOf(borrower)] = { ...borrower, picturesFrom: lender.id }
   }
 
-  /** The decision a name in braces stands for, `{Drawn}`; undefined for an ordinary name. */
+  /** The decision a name in braces stands for, as in `{Drawn}`. Undefined for an ordinary name. */
   private valueDecision(name: string): Decision | undefined {
     const valueName = valueNamedIn(name)
     return valueName === null ? undefined : this.decisionNamed(valueName)

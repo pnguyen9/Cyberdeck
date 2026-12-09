@@ -44,7 +44,7 @@ export function createIndexedDbLibraryStorage(): LibraryStorage {
       reject(error)
     }
     request.onupgradeneeded = () => {
-      // A library from an older version keeps its stores; only those missing are made.
+      // A library from an older version keeps its stores. Only the missing stores are made.
       const missingStores = [GAMES, CHAPTERS, ASSETS, PROFILE_GAMES, PROFILE_CHAPTERS]
         .filter(name => !request.result.objectStoreNames.contains(name))
       for (const store of missingStores) {

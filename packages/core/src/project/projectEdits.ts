@@ -31,7 +31,7 @@ import { omit } from '../omit'
 
 /**
  * Changes an author makes to a project in Cyberdeck. Each returns new documents, with `updatedAt`
- * set on what changed; storing them is the caller's business.
+ * set on what changed. Storing them is the caller's business.
  */
 
 export interface ImportPreview {
@@ -148,10 +148,10 @@ export interface ReplacedPart {
 }
 
 /**
- * The project's names as an import may use them. Given the documents, each decision, counter and style says
- * where it is declared, unless in the project's definitions or in the part replaced, where a new
- * declaration may take its place; and each decision which of its values are used elsewhere, which a
- * new declaration must keep.
+ * The project's names as an import may use them. Given the documents:
+ * - each decision, counter and style says where it is declared. It says nothing when it is declared
+ *   in the project's definitions or in the part replaced, where a new declaration may take its place;
+ * - each decision says which of its values are used elsewhere, which a new declaration must keep.
  */
 export function knownNamesFor(
   project: ProjectDocument,
@@ -233,9 +233,9 @@ export function knownNamesFor(
 
 /**
  * Imports text against what the project already has: its characters, positions, decisions,
- * endings, memories and scenes are known names. `scenes` are the documents of the project's scenes;
- * `documents`, all of them, tell where each definition lives and what is still used, apart from the
- * part `replacing` writes over.
+ * endings, memories and scenes are known names. `scenes` are the documents of the project's scenes.
+ * `documents` are all of the project's documents. They tell where each definition lives and what is
+ * still used, apart from the part that `replacing` writes over.
  */
 export function previewImport(
   text: string,
@@ -250,7 +250,10 @@ export function previewImport(
     knownNames?: KnownNames
     /** The words of places named in problems, in the editor's language. */
     words?: StoryWords
-    /** The language the text is imported in, unless it says its own; the story's first by default. */
+    /**
+     * The language the text is imported in, unless the text says its own. By default, the story's
+     * first language.
+     */
     language?: string
   } = {},
 ): ImportPreview {
@@ -293,7 +296,8 @@ export function applyImport(
     throw new Error('The text has errors: fix them before importing')
   }
   const now = environment.now()
-  // A story with nothing yet takes the language of its first text; a text in a language it was not written in yet adds that language.
+  // A story with nothing yet takes the language of its first text. A text in a language the story
+  // was not written in yet adds that language.
   const isEmpty = project.chapterOrder.length === 0 && project.sceneOrder.length === 0
   const languages = languagesOf(project)
   const inLanguage = isEmpty ? { ...project, locale: preview.language, languages: [preview.language], updatedAt: now }
@@ -305,7 +309,8 @@ export function applyImport(
   const stored = storeImport(preview.result, inLanguage, sourceInLanguage, environment, preview.knownScenes)
   if (target.type === 'newChapters') {
     // A whole story in another language than the first lays its chapters over the story's, by their
-    // place; other new chapters first fill the places the language has no text for yet, then take new ones.
+    // place. Other new chapters first fill the places the language has no text for yet, then take
+    // new places.
     const isWholeTranslation = preview.result.kind === 'story' && preview.language !== firstLanguageOf(inLanguage)
     const placeIds = isWholeTranslation
       ? project.chapterOrder
@@ -356,8 +361,9 @@ export function applyImport(
 }
 
 /**
- * The chapters an import gives back: in the story's first language, documents as stored; in another,
- * views in that language, which the caller puts in their documents' translations (`withTextOf`).
+ * The chapters an import gives back. In the story's first language, they are documents as stored.
+ * In another language, they are views in that language, which the caller puts in their documents'
+ * translations (`withTextOf`).
  */
 function withLanguage(applied: AppliedImport, language: string): AppliedImport {
   return language === languagesOf(applied.project)[0]
@@ -405,8 +411,8 @@ function playedSceneNames(scene: ChapterDocument, scenes: readonly ChapterDocume
 }
 
 /**
- * A chapter, or a scene, with no page yet: a story begun in Cyberdeck rather than imported, its pages
- * written in the storyboard. A chapter goes at the end of the story; a scene's name must be its own.
+ * A chapter or a scene with no page yet, for a story begun in Cyberdeck and not imported, its pages
+ * written in the storyboard. A chapter goes at the end of the story. A scene's name must be its own.
  */
 export function addEmptyDocument(
   project: ProjectDocument,
@@ -469,8 +475,8 @@ export function renameChapter(chapter: ChapterDocument, title: string, now: stri
 }
 
 /**
- * The condition a chapter is played under, read from what `[only if: …]` would say, checked as an
- * import checks it; `undefined` for an empty text, a chapter always played.
+ * The condition a chapter is played under, read from what `[only if: …]` would say and checked as an
+ * import checks it. `undefined` for an empty text, which means a chapter always played.
  */
 export function previewChapterCondition(
   text: string,
@@ -553,7 +559,10 @@ export function setNameColor(project: ProjectDocument, characterId: string, name
   }
 }
 
-/** How a character's pictures are drawn, or null for as the project's; with no character, the project's own. */
+/**
+ * How a character's pictures are drawn, or null to draw them as the project does. With no character,
+ * the project's own way.
+ */
 export function setFraming(project: ProjectDocument, characterId: string | null, framing: Framing | null, now: string): ProjectDocument {
   if (characterId === null) {
     const rest = omit(project, 'characterFraming')

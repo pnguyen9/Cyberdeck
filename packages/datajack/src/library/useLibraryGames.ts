@@ -188,7 +188,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     confirming.value = null
   }
 
-  /** Erases one game's saves, or its progress, or both; the game stays installed. */
+  /** Erases one game's saves, or its progress, or both. The game stays installed. */
   function eraseGameData(entry: LibraryEntry, erased: ErasedData) {
     dependencies.withPin(async () => {
       confirming.value = null
@@ -209,7 +209,10 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     isConfirmingErase.value = asked
   }
 
-  /** The profile's library is emptied, the other profiles' left alone; erasing its saves and progress asks for its PIN. */
+  /**
+   * The profile's library is emptied, and the other profiles' libraries are left alone. Erasing its
+   * saves and progress asks for its PIN.
+   */
   function eraseAll(withSaves: boolean) {
     if (withSaves) {
       dependencies.withPin(() => eraseAllNow(true))
@@ -239,7 +242,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     problem.value = null
   }
 
-  /** The address of a game's progress as a file to download; null when the profile has none for it. */
+  /** The address of a game's progress as a file to download. Null when the profile has none for it. */
   function progressFileUrl(gameId: string): string | null {
     const progress = progressByGame.value.get(gameId)
     if (progress === undefined) {

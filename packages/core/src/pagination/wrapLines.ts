@@ -5,7 +5,7 @@ import { required } from '../required'
 /** Width of a text as displayed, in the same unit as the line width (pixels in the player). */
 export type MeasureText = (text: string) => number
 
-/** French typography puts a space before these marks; the line must not break on that space. */
+/** French typography puts a space before these marks. The line must not break on that space. */
 const SPACED_PUNCTUATION_START = /^[!?:;»]/
 
 /** Languages written without spaces between words: their lines also break between the words the browser finds. */

@@ -14,7 +14,7 @@ export interface AskedNumberDependencies {
   /** The game's language, which writes the numbers. */
   locale: () => string
   messages: () => AskedNumberMessages
-  /** Gives the story the number typed, in the counter's units; null takes the number proposed. */
+  /** Gives the story the number typed, in the counter's units. Null takes the number proposed. */
   answer: (units: number | null) => void
 }
 
@@ -31,7 +31,7 @@ export interface AskedNumberQuestion {
   readonly askedNumber: ComputedRef<AskedNumber | null>
   /** The field's text. */
   readonly typedNumber: Ref<string>
-  /** The bounds, worded; empty when the number has none. */
+  /** The bounds, worded. Empty when the number has none. */
   readonly boundsNote: ComputedRef<string>
   /** Under the field: the number understood, written as the game writes it, or why it cannot be taken. */
   readonly typedNumberNote: ComputedRef<string>

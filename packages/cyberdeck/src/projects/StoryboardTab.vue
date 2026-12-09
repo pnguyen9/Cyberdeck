@@ -40,7 +40,7 @@ const locale = useLocale()
 const text = useMessages(storyboardMessages)
 const common = useMessages(commonMessages)
 const indexText = useMessages(indexMessages)
-/** The first keys of an action, as shown on buttons; empty when the author removed them all. */
+/** The first keys of an action, as shown on buttons. Empty when the author removed them all. */
 const keysOf = (actionId: ShortcutId) => firstKeysOf(shortcuts.value, actionId, locale.value)
 
 // The look's colours, readable on its background.
@@ -194,7 +194,7 @@ function dragOver(elementId: string, event: DragEvent) {
   moves.dragOver(elementId, event.clientX, (event.currentTarget as HTMLElement).getBoundingClientRect())
 }
 
-/** The list the pointer is over, from the lane it is in; null outside every lane. */
+/** The list the pointer is over, from the lane it is in. Null outside every lane. */
 function dragOverBoard(event: DragEvent) {
   const laneElement = event.target instanceof Element ? event.target.closest('[data-lane]') : null
   moves.dragOverLane(laneElement === null ? null : Number(laneElement.getAttribute('data-lane')))
@@ -206,7 +206,7 @@ function branchColor(branch: string): string | undefined {
 }
 
 const stagingOf = (entry: EditableEntry) => stagingOfEntry(entry, project.value, text.value.inlineStaging)
-/** In the grid, the names used inside the block opened; otherwise, the whole chapter's. */
+/** In the grid, the names used inside the block opened. Otherwise, the whole chapter's. */
 const namesInView = computed(() => chapter.value === null
   ? []
   : namesInViewOf(chapter.value, project.value, view.value === 'grid' ? blockId.value : null))
@@ -835,7 +835,7 @@ const pagesWord = (count: number) => common.value.pageCount(count)
   overflow-wrap: anywhere;
 }
 
-/* Wide, the panel stays beside the board and follows the scroll; its handle is not needed. */
+/* In a wide window, the panel stays beside the board and follows the scroll. Its handle is not needed. */
 @media (min-width: 1000px) {
   .inspector {
     position: sticky;

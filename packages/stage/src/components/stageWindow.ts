@@ -3,8 +3,8 @@ import { useFullscreenPort } from '../app/fullscreen'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
 
 /**
- * Whether the window fills the screen, kept up to date, and the way to switch; `onRefused` says
- * what to do when the browser refuses.
+ * Whether the window fills the screen, kept up to date, and the way to switch. `onRefused` says what
+ * to do when the browser refuses.
  */
 export function useFullscreen(onRefused: () => void = () => undefined) {
   const fullscreen = useFullscreenPort()

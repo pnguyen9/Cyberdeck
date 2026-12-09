@@ -6,7 +6,10 @@ const LANGUAGE_CODES = ('aa ab ae af ak am an ar as av ay az ba be bg bi bm bn b
   + 'ky la lb lg li ln lo lt lu lv mg mh mi mk ml mn mr ms mt my na nb nd ne ng nl nn no nr nv ny oc oj om or os pa pi pl ps pt qu rm rn ro ru rw sa '
   + 'sc sd se sg si sk sl sm sn so sq sr ss st su sv sw ta te tg th ti tk tl tn to tr ts tt tw ty ug uk ur uz ve vi vo wa wo xh yi yo za zh zu').split(' ')
 
-/** A language as the editor names it: in the editor's language, then in its own when that differs, then its code; nothing for none. */
+/**
+ * A language as the editor names it: in the editor's language, then in its own when that differs,
+ * then its code. Nothing for no language.
+ */
 export function languageLabel(code: string, editorLocale: string): string {
   if (code === '') {
     return ''

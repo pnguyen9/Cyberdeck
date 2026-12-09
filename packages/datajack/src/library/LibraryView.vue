@@ -75,7 +75,7 @@ const gameList = useTemplateRef<HTMLElement>('gameList')
 const cardButtons = useTemplateRef<HTMLElement[]>('cardButtons')
 /** In the grid's loop, a list: one question at most is asked. */
 const cancelButtons = useTemplateRef<HTMLElement[]>('cancelButtons')
-/** The open panel's buttons that ask a question, by the question; one panel at most is open. */
+/** The open panel's buttons that ask a question, by the question. One panel at most is open. */
 const askingButtons = renderedElements()
 const reportElements = renderedElements()
 const screen: LibraryScreen = {
@@ -152,7 +152,10 @@ function choosePin() {
   })
 }
 
-/** The games picked; the field emptied, so that the same file picked again, a game removed then installed anew, is read again. */
+/**
+ * The games picked. The field is emptied, so that the same file picked again is read again, such as
+ * a game removed then installed anew.
+ */
 function installChosen(input: HTMLInputElement) {
   const files = [...(input.files ?? [])]
   input.value = ''
@@ -599,7 +602,7 @@ h1 {
   gap: 8px 16px;
 }
 
-/* A long name wraps, anywhere if it must, to stay within a phone's screen; "· Switch profile" stays whole. */
+/* A long name wraps, anywhere if it must, to stay within a phone's screen. "· Switch profile" stays whole. */
 .profile-button {
   max-width: 100%;
   overflow-wrap: anywhere;
@@ -724,7 +727,7 @@ h1 {
   box-shadow: 0 0 0 2px var(--look-accent);
 }
 
-/* The cover across the card's top, square-cornered within it; the name below it fills the square. */
+/* The cover across the card's top, square-cornered within it. The name below it fills the square. */
 .game-card .card-cover {
   flex: none;
   border-radius: 0;

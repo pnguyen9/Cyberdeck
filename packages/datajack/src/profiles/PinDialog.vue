@@ -8,9 +8,9 @@ import { PIN_LENGTH, type ProfileLocks } from './profileLocks'
 import { usePinWait } from './pinWait'
 
 /**
- * The PIN of a profile, over the screen: entered to open the profile or to let an action on its data
- * go on, or chosen, changed or removed. Typed on the keyboard or on its digits, for a tablet; OK, or
- * Enter, sends it.
+ * The PIN of a profile, over the screen. It is entered to open the profile or to let an action on
+ * its data go on, or it is chosen, changed or removed. It is typed on the keyboard, or on the
+ * dialog's digits for a tablet. OK or Enter sends it.
  */
 const props = defineProps<{ locks: ProfileLocks; profile: { id: string; name: string }; purpose: PinPurpose }>()
 const emit = defineEmits<{ done: [message: string | null]; close: [] }>()
@@ -120,8 +120,9 @@ function onBackdropClick(event: MouseEvent) {
 }
 
 /**
- * Runs what reads or keeps the PIN, the field disabled meanwhile, then gives it the focus back;
- * storage full or blocked, or no hashing, says so instead of hanging.
+ * Runs what reads or keeps the PIN, with the field disabled meanwhile, then gives the field the
+ * focus back. When storage is full or blocked, or hashing is missing, the dialog says so and does
+ * not hang.
  */
 async function guarded(work: () => Promise<void>) {
   isChecking.value = true

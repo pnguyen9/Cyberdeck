@@ -9,8 +9,8 @@ const CHAPTERS = 'chapters'
 const ASSETS = 'assets'
 
 /**
- * Projects in the browser's IndexedDB. The browser is asked to keep them even when space runs
- * short; backups remain the author's safety.
+ * Projects in the browser's IndexedDB. The browser is asked to keep them even when space runs short.
+ * Backups remain the author's safety.
  */
 export function createIndexedDbProjectStore(): ProjectStore {
   let database: Promise<IDBDatabase> | null = null

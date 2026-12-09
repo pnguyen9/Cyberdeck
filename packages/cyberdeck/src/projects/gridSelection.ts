@@ -1,7 +1,7 @@
 /**
  * What is selected in the storyboard grid: side by side elements of one list, so that they always
- * move as one piece. Selecting next to the selection extends it; selecting further away starts
- * again from that element.
+ * move as one piece. Selecting next to the selection extends it. Selecting further away starts again
+ * from that element.
  */
 export interface GridSelection {
   containerId: string | null

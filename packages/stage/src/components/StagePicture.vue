@@ -22,10 +22,10 @@ import { usePictureSurroundings } from './pictureSurroundings'
  */
 const props = defineProps<{ url: string; alt: string }>()
 
-/** The picture drawn, with its frames when it moves; null until the first one is ready. */
+/** The picture drawn, with its frames when it moves. Null until the first one is ready. */
 const shown = shallowRef<{ url: string; animation: DecodedAnimation | null } | null>(null)
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
-/** The player's choice of motion; outside the player, the system's. */
+/** The player's choice of motion. Outside the player, the system's. */
 const lessMotion = inject(LESS_MOTION, null)
 const mediaQueries = useMediaQueries()
 const { pictures, scheduler } = usePictureSurroundings()
@@ -41,7 +41,7 @@ function draw(decoded: DecodedAnimation, frameIndex: number) {
   context.drawImage(required(decoded.frames[frameIndex], 'frame').bitmap, 0, 0)
 }
 
-/** Plays from the first frame, as many times as the file says; the last frame stays. */
+/** Plays from the first frame, as many times as the file says. The last frame stays. */
 function play(decoded: DecodedAnimation, round = 0, frameIndex = 0) {
   draw(decoded, frameIndex)
   const isLastFrame = frameIndex === decoded.frames.length - 1

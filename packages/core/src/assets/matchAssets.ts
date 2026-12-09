@@ -1,6 +1,9 @@
 import type { Asset, Frames, ProjectDocument } from '../format/storyFormat'
 
-/** Images named so are the frames of the text box and the name plate, whatever the story names. */
+/**
+ * Images named so are the frames of the text box and the name plate, whatever names the story
+ * gives its own images.
+ */
 const FRAME_FILES: ReadonlyMap<string, keyof Frames> = new Map([['text-box', 'textBox'], ['name-plate', 'namePlate']])
 
 /** The registry entry a file is meant for. */
@@ -15,7 +18,7 @@ export type AssetTarget =
   | { type: 'frame'; frame: keyof Frames }
   | { type: 'font'; fontId: string }
 
-/** Expression a file named after a character alone is meant for: `marie.png`. */
+/** The expression a file named after a character alone is meant for, such as `marie.png`. */
 const DEFAULT_EXPRESSION = 'normal'
 
 /** `Classroom Evening.PNG`, `classroom_evening` and `classroom-evening` all become `classroom-evening`. */
@@ -29,11 +32,14 @@ function withoutExtension(fileName: string): string {
 
 /**
  * Finds the registry entry a file is meant for from its name, so that a whole folder can be
- * dropped at once: `rooftop.jpg` for the background `rooftop`, `marie-smile.png` for Marie's
- * `smile` expression, `marie.png` for her `normal` one, `calm.mp3` for the track `calm`, `door.ogg`
- * for the sound `door`, `opening.webm` for the video `opening` and `opening.vtt` for its captions. Images only go to backgrounds,
- * illustrations and expressions, audio only to music and sounds, videos to videos.
- * A name both a track and a sound bear goes to the track.
+ * dropped at once. For example:
+ * - `rooftop.jpg` goes to the background `rooftop`;
+ * - `marie-smile.png` goes to Marie's `smile` expression, and `marie.png` to her `normal` one;
+ * - `calm.mp3` goes to the track `calm`, and `door.ogg` to the sound `door`;
+ * - `opening.webm` goes to the video `opening`, and `opening.vtt` to its captions.
+ *
+ * Images only go to backgrounds, illustrations and expressions. Audio only goes to music and
+ * sounds, and videos only to videos. A name that both a track and a sound bear goes to the track.
  */
 export function matchAssetFile(fileName: string, mediaType: string, project: ProjectDocument): AssetTarget | null {
   const fileKey = matchingKey(withoutExtension(fileName))
@@ -154,19 +160,22 @@ export function assignAsset(project: ProjectDocument, target: AssetTarget, asset
 
 const FONT_MEDIA_TYPES: Readonly<Record<string, string>> = { woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf' }
 
-/** The media type of a file of captions, `.vtt`, which systems do not always name. */
+/** The media type of a captions file (`.vtt`). Systems do not always name it. */
 export function captionsMediaTypeOf(fileName: string): string | null {
   return /\.vtt$/i.test(fileName) ? 'text/vtt' : null
 }
 
-/** The media type of a font file, by its extension: browsers and systems name font files many ways, or not at all. */
+/**
+ * The media type of a font file, found by its extension. Browsers and systems name font files in
+ * many ways, or not at all.
+ */
 export function fontMediaTypeOf(fileName: string): string | null {
   return FONT_MEDIA_TYPES[fileName.split('.').pop()?.toLowerCase() ?? ''] ?? null
 }
 
 /**
- * Adds a font file: to the font named like it, or to a new one named after it, with how much wider
- * than the text box's font it draws text. Returns a new project and the font.
+ * Adds a font file to the font named like it, or to a new font named after the file. `widthScale`
+ * says how much wider than the text box's font it draws text. Returns a new project and the font.
  */
 export function addFontFile(
   project: ProjectDocument,

@@ -9,7 +9,7 @@ export const TOUCH_SCREEN_QUERY = '(hover: none) and (pointer: coarse)'
 /** What a media query tells, now and as it changes. */
 export type MediaQuerySource = Pick<MediaQueryList, 'matches' | 'addEventListener' | 'removeEventListener'>
 
-/** Evaluates a media query; undefined where the page cannot evaluate one. */
+/** Evaluates a media query. Undefined where the page cannot evaluate one. */
 export type MediaQueries = (query: string) => MediaQuerySource | undefined
 
 const MEDIA_QUERIES: InjectionKey<MediaQueries> = Symbol('media queries')
@@ -28,7 +28,10 @@ export function useMediaQueries(): MediaQueries {
   return queries
 }
 
-/** Whether a media query holds, followed while the component lives; false where the page cannot evaluate it. */
+/**
+ * Whether a media query holds, followed while the component lives. False where the page cannot
+ * evaluate it.
+ */
 export function useMediaQuery(queries: MediaQueries, query: string): Readonly<Ref<boolean>> {
   const list = queries(query)
   const matches = ref(list?.matches === true)

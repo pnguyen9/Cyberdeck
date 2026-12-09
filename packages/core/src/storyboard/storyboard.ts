@@ -46,10 +46,13 @@ import { required } from '../required'
 
 /**
  * A chapter laid out as the storyboard shows it: one entry after another, read left to right and
- * top to bottom. Pages and choices are numbered cards; pages inside branches carry the branch
- * letters (12a, 12b, 12ab when nested), the main line resuming after the longest branch. Endings,
- * memories, breaks, plays of scenes, assignments and staging are markers between cards; a condition opens with its
- * test, each further branch with `else`, and closes with an end entry; a loop likewise.
+ * top to bottom.
+ * - Pages and choices are numbered cards.
+ * - Pages inside branches carry the branch letters: 12a, 12b, or 12ab when nested. The main line
+ *   resumes after the longest branch.
+ * - Endings, memories, breaks, plays of scenes, assignments and staging are markers between cards.
+ * - A condition opens with its test, opens each further branch with `else`, and closes with an end
+ *   entry. A loop does the same.
  *
  * Each entry tells where nodes dropped right after it go: its `slot`.
  */
@@ -105,7 +108,7 @@ export function storyboardEntries(chapter: ChapterDocument, project: ProjectDocu
   const entries: StoryboardEntry[] = []
   const words = options.words ?? ENGLISH_STORY_WORDS
 
-  /** Lays out a list of nodes; returns the number of the last card. */
+  /** Lays out a list of nodes. Returns the number of the last card. */
   const layOut = (nodes: readonly StoredNode[], containerId: string | null, branch: string, previousNumber: number): number => {
     let number = previousNumber
     for (const [index, node] of nodes.entries()) {
@@ -263,8 +266,8 @@ export function storyboardEntries(chapter: ChapterDocument, project: ProjectDocu
 }
 
 /**
- * Moves nodes to a slot, keeping their reading order. Nodes inside a moved condition move with it;
- * a condition cannot go inside itself, and such a move leaves the chapter unchanged.
+ * Moves nodes to a slot, keeping their reading order. Nodes inside a moved condition move with it. A
+ * condition cannot go inside itself, and such a move leaves the chapter unchanged.
  */
 export function moveNodes(chapter: ChapterDocument, nodeIds: readonly string[], slot: DropSlot, now: string): ChapterDocument {
   const moved = topmostNodes(chapter.nodes, new Set(nodeIds))
@@ -297,7 +300,7 @@ export function insertNodes(chapter: ChapterDocument, slot: DropSlot, nodes: rea
   return { ...chapter, nodes: inserted, updatedAt: now }
 }
 
-/** Puts nodes in place of one, wherever it is; none removes it. */
+/** Puts nodes in place of one, wherever it is. No nodes removes it. */
 export function replaceNode(chapter: ChapterDocument, nodeId: string, replacement: readonly StoredNode[], now: string): ChapterDocument {
   const replaceIn = (nodes: readonly StoredNode[]): StoredNode[] => nodes.flatMap(node => node.id === nodeId
     ? [...replacement]
@@ -345,7 +348,7 @@ function hasLooseBreak(nodes: readonly StoredNode[]): boolean {
   )
 }
 
-/** Whether the list of that identifier lies inside a loop; the chapter's own never does. */
+/** Whether the list of that identifier lies inside a loop. The chapter's own list never does. */
 function isListInLoop(nodes: readonly StoredNode[], containerId: string | null): boolean {
   if (containerId === null) {
     return false

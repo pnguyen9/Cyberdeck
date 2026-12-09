@@ -91,7 +91,7 @@ export function provideAppLook(surroundings: AppLookSurroundings, keys: string |
   return state
 }
 
-/** The application's look, as its root provided it; the default, kept nowhere, without one. */
+/** The application's look, as its root provided it. Without one, the default, kept nowhere. */
 export function useAppLook(): AppLookState {
   return inject(APP_LOOK, () => ({ look: ref<AppLook>(DEFAULT_APP_LOOK), custom: shallowRef<AppLook | null>(null) }), true)
 }

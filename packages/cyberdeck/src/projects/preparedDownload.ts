@@ -3,7 +3,7 @@ import type { Locale } from '@cyberdeck/stage'
 import { onUnmounted, shallowRef } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 
-/** Word and Notepad recognise UTF-8 text by this mark; the import ignores it. */
+/** Word and Notepad recognise UTF-8 text by this mark. The import ignores it. */
 const BYTE_ORDER_MARK = '\uFEFF'
 
 /** A file made in the page, offered as a download link until replaced or the screen closes. */
@@ -17,7 +17,7 @@ export function usePreparedDownload() {
     }
   }
 
-  /** Archives are bytes; text is written as UTF-8. */
+  /** Archives are bytes. Text is written as UTF-8. */
   function offer(fileName: string, content: Uint8Array<ArrayBuffer> | string) {
     forget()
     const blob = typeof content === 'string'

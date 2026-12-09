@@ -7,9 +7,11 @@ import { landscapeAsk } from './landscape'
 /**
  * Over a game played on a phone or a tablet: asks to turn the device sideways and offers full
  * screen, where the orientation is then locked if the browser allows. Computers never see it.
- * Held upright, the request covers the game, as a dialog; sideways, the offer is a box in the top
- * right corner, clear of the stage's *Leave* button, which the game goes on beside. Either takes the
- * focus as it appears; Escape says *Not now*.
+ * - Held upright, the request covers the game, as a dialog.
+ * - Sideways, the offer is a box in the top right corner, clear of the stage's *Leave* button, and
+ *   the game goes on beside it.
+ *
+ * Either takes the focus as it appears. Escape says *Not now*.
  */
 const props = defineProps<{ isDismissed: boolean }>()
 const emit = defineEmits<{ dismiss: [] }>()
@@ -51,7 +53,10 @@ watch(ask, async current => {
   }
 }, { immediate: true })
 
-/** Full screen, then the orientation locked sideways where the browser allows; elsewhere the player turns the device. */
+/**
+ * Full screen, then the orientation locked sideways where the browser allows. Elsewhere the player
+ * turns the device.
+ */
 async function playFullscreen() {
   try {
     await fullscreen.enter()

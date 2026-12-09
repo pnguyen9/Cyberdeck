@@ -22,9 +22,10 @@ import { useDialogFocus } from '../useDialogFocus'
 import { useScrollEdges } from '../useScrollEdges'
 
 /**
- * `ignoresLocks`: an author testing the story plays from any point, `[no going back]` or not.
- * `everyPath`: the map explored from the story for its author rather than the paths played, whole or
- * in part; its points tell all their values. `switchLabel`: a button to show the other map.
+ * - `ignoresLocks`: an author testing the story plays from any point, `[no going back]` or not.
+ * - `everyPath`: the map explored from the story for its author, whole or in part, in place of the
+ *   paths played. Its points tell all their values.
+ * - `switchLabel`: a button to show the other map.
  */
 /** `closeInputs`: the player's inputs for the map, which close it as they open it. */
 const props = defineProps<{
@@ -253,7 +254,8 @@ function turnPage(axis: 'across' | 'down', direction: 1 | -1) {
   if (landed === null) {
     return
   }
-  // The focus follows to the first card wholly on the new page, in the column (or row) it starts with; with none, it stays.
+  // The focus follows to the first card wholly on the new page, in the column or row it starts with.
+  // With no such card, it stays.
   const view = { ...landed, width: element.clientWidth, height: element.clientHeight }
   const whole = map.value.nodes.filter(node => {
     const position = layout.value.positions.get(node.key)
@@ -310,8 +312,8 @@ function placeOrder(node: MapNode, axis: 'across' | 'down' = 'across'): number {
 
 /**
  * The card an arrow leads to from another. Left and right lead to the column before or after, to
- * the card closest in height; of two cards as close, the higher one. Up and down lead to the next
- * card in the same column. Past the edge of the map, there is none.
+ * the card closest in height. Of two cards as close, they lead to the higher one. Up and down lead
+ * to the next card in the same column. Past the edge of the map, there is none.
  */
 function cardTowards(node: MapNode, arrow: string): MapNode | undefined {
   const nodes = map.value.nodes
@@ -359,7 +361,10 @@ function focusCard(key: string, scrollsIntoView: boolean) {
 }
 
 const playKey = computed(() => describeInput({ type: 'key', code: 'Enter' }, locale.value, keyboardLayout.value))
-/** A card's name for a screen reader: its chapter and decision, and whether Enter plays from it; an end, its name. */
+/**
+ * A card's name for a screen reader: its chapter and decision, and whether Enter plays from it. For
+ * an end, its name.
+ */
 function cardLabel(node: MapNode): string {
   if (node.type === 'end') {
     return node.endingName ?? text.value.theEnd
@@ -430,8 +435,8 @@ function onCardKeydown(event: KeyboardEvent, node: MapNode) {
 
 const screen = useTemplateRef<HTMLElement>('screen')
 /**
- * The map opens with the focus on the card reached last, scrolled into view; with no card, on the
- * screen, where Escape closes it.
+ * The map opens with the focus on the card reached last, scrolled into view. With no card, the focus
+ * is on the screen, where Escape closes it.
  */
 useDialogFocus(() => {
   const card = cardElement(tabStop.value)

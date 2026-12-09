@@ -12,7 +12,7 @@ const DEPTH_ORDER = { far: 0, middle: 1, near: 2 } as const
 
 const images = new Map<string, Promise<HTMLImageElement | null>>()
 
-/** An image of the game, loaded once for every picture; null when it cannot be drawn. */
+/** An image of the game, loaded once for every picture. Null when it cannot be drawn. */
 function imageAt(url: string): Promise<HTMLImageElement | null> {
   let loading = images.get(url)
   if (loading === undefined) {

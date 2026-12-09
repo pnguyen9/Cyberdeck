@@ -1,6 +1,6 @@
 import { parseProgress, parseSave, type ProgressData, type SaveData } from '@cyberdeck/core'
 
-/** `auto` is written at every page and choice; the others only when the player asks. */
+/** `auto` is written at every page and choice. The others only when the player asks. */
 export const AUTOSAVE_SLOT = 'auto'
 /** Where the progress of a game sits beside its saves: the map, endings and pages read. */
 export const PROGRESS_SLOT = 'progress'

@@ -38,27 +38,33 @@ import { required } from '../required'
 export interface TextExportOptions {
   /**
    * Declares every decision with its values first, for a text that becomes a new project. Left out
-   * for chapters going back into their project, where the decisions already exist.
+   * for chapters that go back into their project, where the decisions already exist.
    */
   declareDecisions: boolean
-  /** Scenes written after the chapters, as `# Scene: Name`; any scene the chapters play is named either way. */
+  /**
+   * Scenes written after the chapters, as `# Scene: Name`. Any scene the chapters play is named
+   * whether or not scenes are written.
+   */
   scenes?: readonly ChapterDocument[]
   /** The project's scenes, to name those the chapters play when they are not written. */
   allScenes?: readonly ChapterDocument[]
   /**
-   * The text box the pages were cut for: given, the pages the import cut from one paragraph are
-   * joined again, for a text that reads as written (to send to a translator). Without it, each page
-   * is its own paragraph, which imports back cut exactly as it is.
+   * The text box the pages were cut for. When it is given, the pages the import cut from one paragraph
+   * are joined again, so that the text reads as it was written, for example to send to a translator.
+   * Without it, each page is its own paragraph, which imports back cut exactly as it is.
    */
   paragraphsAsWrittenFor?: PageLayout
-  /** The language the chapters are written in, for the names players read; the story's first by default. */
+  /**
+   * The language the chapters are written in, for the names players read. By default, the story's
+   * first language.
+   */
   language?: string
 }
 
 /**
- * Writes chapters back in the syntax they are imported from, with what was changed in Cyberdeck:
- * importing the text gives the same story. Each page is its own paragraph, so that the import cuts
- * pages where they were; directives written before a page stand on their own lines, those fired
+ * Writes chapters back in the syntax they are imported from, with what was changed in Cyberdeck.
+ * Importing the text gives the same story. Each page is its own paragraph, so that the import cuts
+ * pages where they were. Directives written before a page stand on their own lines. Directives fired
  * during its text are written where the typewriter reaches them.
  */
 export function exportText(project: ProjectDocument, chapters: readonly ChapterDocument[], options: TextExportOptions): string {
@@ -72,7 +78,8 @@ export function exportText(project: ProjectDocument, chapters: readonly ChapterD
   if (options.declareDecisions) {
     // The language is always written, so that a text sent to a translator comes back as a translation.
     writer.line(`[import: story ${language}]`)
-    // Those of no chapter, above the first heading; those of a chapter are written where they are in it.
+    // Definitions of no chapter go above the first heading. Those of a chapter are written where they
+    // are in it.
     for (const line of definitionLinesOfStory(project, [...chapters, ...(options.scenes ?? []), ...(options.allScenes ?? [])])) {
       writer.line(line)
     }
@@ -93,7 +100,10 @@ export function exportText(project: ProjectDocument, chapters: readonly ChapterD
   return writer.text()
 }
 
-/** The declaration of a decision, a counter or a style, as written; null for one the project no longer has. */
+/**
+ * The declaration of a decision, a counter or a style, as written. Null for one the project does not
+ * have.
+ */
 export function definitionLine(project: ProjectDocument, kind: DefinitionKind, definedId: string): string | null {
   if (kind === 'decision') {
     const decision = project.decisions.find(candidate => candidate.id === definedId)
@@ -114,14 +124,15 @@ export function definitionLine(project: ProjectDocument, kind: DefinitionKind, d
 }
 
 /**
- * The declarations of the project's own definitions: those of no chapter, and not made by use alone
- * (a decision by its choices, a counter by its `[add]`, a style named after a property).
+ * The declarations of the project's own definitions: those of no chapter that are not made by use
+ * alone. Made by use alone are a decision made by its choices, a counter made by its `[add]` and a
+ * style named after a property.
  */
 export function globalDefinitionLines(project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
   const nodes = documents.flatMap(document => flattenStoredNodes(document.nodes))
   const homed = new Set(nodes.flatMap(node => node.type === 'definition' ? [node.definedId] : []))
   const chosen = new Set(nodes.flatMap(node => node.type === 'choice' ? [node.decisionId] : []))
-  // Counters an `[add]` or an `[ask number]` makes come back with it, needing no declaration.
+  // Counters that an `[add]` or an `[ask number]` makes come back with it and need no declaration.
   const added = new Set(
     nodes.flatMap(node => ((node.type === 'count' && node.operation === 'add') || node.type === 'askNumber' ? [node.counterId] : [])),
   )
@@ -129,14 +140,14 @@ export function globalDefinitionLines(project: ProjectDocument, documents: reado
     ...project.decisions
       .filter(decision => !homed.has(decision.id) && !(decision.implicit === true && chosen.has(decision.id)))
       .map(decision => required(definitionLine(project, 'decision', decision.id))),
-    // The clock's counters are every story's: never declared.
+    // The clock's counters belong to every story, so they are never declared.
     ...project.counters
       .filter(counter => counter.clock === undefined && !homed.has(counter.id) && !(counter.implicit === true && added.has(counter.id)))
       .map(counter => required(definitionLine(project, 'counter', counter.id))),
     ...project.styles
       .filter(style => style.implicit !== true && !homed.has(style.id) && !isPropertyAlone(style))
       .map(style => required(definitionLine(project, 'style', style.id))),
-    // Lists are every chapter's: declared with the definitions.
+    // Lists belong to every chapter, so they are declared with the definitions.
     ...listsOf(project).map(list => `[list: ${list.name}${listItemsText(list.initial)}]`),
     ...project.characters.flatMap(character => {
       const lender = project.characters.find(candidate => candidate.id === character.picturesFrom)
@@ -146,7 +157,10 @@ export function globalDefinitionLines(project: ProjectDocument, documents: reado
   ]
 }
 
-/** `[shown: …]`, `[shown while not zero: …]` and `[shown after an ending: …]`, as the definitions write what players may see. */
+/**
+ * `[shown: …]`, `[shown while not zero: …]` and `[shown after an ending: …]`: how the definitions write
+ * what players may see.
+ */
 function shownLines(project: ProjectDocument): string[] {
   const nameOf = new Map([...project.decisions, ...project.counters].map(entry => [entry.id, entry.name]))
   const names = (ids: readonly string[], endings: boolean) => [
@@ -164,15 +178,20 @@ function shownLines(project: ProjectDocument): string[] {
 }
 
 /**
- * The declarations a text needs to become a project again: the project's own, those decisions made by
- * choices no longer there, and the styles drawn by the CSS alone, as `plain` (the CSS stays in the project).
+ * The declarations a text needs to become a project again:
+ * - the project's own;
+ * - the decisions made by choices that the project does not hold any more;
+ * - the styles drawn by the CSS alone, declared as `plain`, since the CSS stays in the project.
  */
 function definitionLinesOfStory(project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
   const drawnByCss = project.styles.filter(style => style.implicit === true && style.properties.length === 0)
   return [...globalDefinitionLines(project, documents), ...drawnByCss.map(style => `[style: ${style.name} = plain]`)]
 }
 
-/** Nodes as the lines that import back into them: what the storyboard shows for editing a page or a marker. */
+/**
+ * Nodes as the lines that import back into them. The storyboard shows these lines for editing a page
+ * or a marker.
+ */
 export function nodesText(
   project: ProjectDocument,
   nodes: readonly StoredNode[],
@@ -185,11 +204,13 @@ export function nodesText(
 }
 
 /**
- * Whether a page continues the paragraph of the one before it, by the import's own rules in reverse:
- * the import fills a page sentence after sentence and starts the next only when the next sentence
- * does not fit. So two pages of the same voice, the second with no note alone on a line before it,
- * were one paragraph when the second's first sentence would not have fitted on the first; had it
- * fitted, the import would have put it there, and they were two paragraphs.
+ * Whether a page continues the paragraph of the one before it, found by the import's own rules in
+ * reverse. The import fills a page sentence after sentence, and starts the next page only when the
+ * next sentence does not fit.
+ *
+ * Take two pages of the same voice, the second with no note alone on a line before it. They were one
+ * paragraph when the second page's first sentence would not have fitted on the first page. Had it
+ * fitted, the import would have put it there, so they were two paragraphs.
  */
 type PageJoiner = (previous: StoredPage, next: StoredPage) => boolean
 
@@ -204,11 +225,11 @@ function pageJoiner(project: ProjectDocument, layout: PageLayout, language: stri
     }
     const separator = isWrittenWithoutSpaces(language) ? '' : ' '
     const fits = (text: string) => wrapLines(text.trim(), layout.lineWidth, measureText, language).length <= layout.maxLines
-    // The piece the import would have tried to add: the first sentence, or when it is longer than a
-    // page, its first clause, or when that is too, its first word.
+    // The piece the import would have tried to add. It is the first sentence. When that is longer than
+    // a page, it is the sentence's first clause. When that is longer too, it is the first word.
     const firstSentence = splitSentences(next.text, language)[0] ?? wholeTextRange(next.text)
     const firstClause = splitClauses(next.text, firstSentence)[0] ?? firstSentence
-    // A first sentence running to the end of the page without ending was longer than a page: the
+    // A first sentence that runs to the end of the page without ending was longer than a page. The
     // import cut it, and tried its first clause on the page before.
     const isCutSentence = firstSentence.end >= next.text.trimEnd().length && !SENTENCE_END.test(next.text)
     const piece = [...(isCutSentence ? [] : [firstSentence]), firstClause, chunkRanges(next.text, firstClause, language)[0] ?? firstClause]
@@ -218,7 +239,10 @@ function pageJoiner(project: ProjectDocument, layout: PageLayout, language: stri
   }
 }
 
-/** Two pages as the paragraph they were cut from: the text joined as the language writes it, styles and notes moved along with it. */
+/**
+ * Two pages as the paragraph they were cut from. The text is joined as the language writes it, and
+ * styles and notes move along with it.
+ */
 function joinedPages(first: StoredPage, second: StoredPage, separator: string): StoredPage {
   const offset = first.text.length + separator.length
   const shifted = (second.styles ?? []).map(span => ({ ...span, start: span.start + offset, end: span.end + offset }))
@@ -257,7 +281,8 @@ class TextWriter {
       return nodes
     }
     const result: StoredNode[] = []
-    // The last page as stored, which the next is measured against; the one written may already be joined.
+    // The last page as stored, which the next page is measured against. The page written may already
+    // be joined.
     let lastPage: StoredPage | null = null
     for (const node of nodes) {
       const written = result.at(-1)
@@ -285,7 +310,8 @@ class TextWriter {
         case 'page': {
           const text = this.page(node)
           if (node.kind === 'narration' && /^[#>]/.test(text)) {
-            // Alone on its line, this text would read as a heading or an option: what comes before the page opens the line instead.
+            // Alone on its line, this text would read as a heading or an option. So what comes before
+            // the page opens the line, or `[wait: 0]` when nothing does.
             const opening =
               node.commandsBefore.length === 0 ? '[wait: 0]' : node.commandsBefore.map(command => this.directive(command)).join(' ')
             this.line(`${opening}${text}`)
@@ -340,7 +366,7 @@ class TextWriter {
         case 'condition': {
           const first = node.branches[0]
           if (first?.condition === null) {
-            // A first branch without a test is always played: its nodes are all there is to write.
+            // A first branch without a test is always played, so its nodes are all there is to write.
             this.nodes(first.nodes)
             break
           }
@@ -403,16 +429,17 @@ class TextWriter {
   }
 
   /**
-   * The text with its inline directives put back where the typewriter reaches them, after who
-   * speaks, and its styled parts between `[style: …]` and `[style: none]`, which the end of the
-   * paragraph makes needless.
+   * The page's text as written, after who speaks. Its inline directives are put back where the
+   * typewriter reaches them. Its styled parts stand between `[style: …]` and `[style: none]`. The
+   * closing `[style: none]` is left out at the end of the paragraph, where it is needless.
    */
   private page(page: StoredPage): string {
-    // Dialogue is always a dash and a name when imported; pages without a speaker, from older projects, come back as an unknown voice.
+    // Dialogue is always a dash and a name when imported. Pages of dialogue without a speaker, found
+    // in older projects, come back as an unknown voice.
     const opening = page.kind === 'narration'
       ? ''
       : `— ${page.speakerId === null ? '???' : this.characterName(page.speakerId)}: `
-    // At one offset, a style ends before the next begins, and both come before the commands there.
+    // At one offset, a style ends before the next one begins, and both come before the commands there.
     const insertions = [
       ...(page.styles ?? []).flatMap(span => [
         ...(span.end < page.text.length ? [{ offset: span.end, order: 0, text: '[style: none]' }] : []),
@@ -475,7 +502,8 @@ class TextWriter {
           this.characterName(command.characterId),
           this.placement(command.placement),
           command.facing === null ? '' : `facing-${command.facing}`,
-          // `middle` alone is the centre: without a position, the middle depth is the one a character enters at anyway.
+          // `middle` alone is the centre. Without a position, a character enters at the middle depth
+          // anyway, so it is left out.
           command.depth === null || (command.depth === 'middle' && command.placement.type === 'auto') ? '' : command.depth,
           expression === 'normal' ? '' : expression,
           animationWords(command.animation),
@@ -499,7 +527,10 @@ class TextWriter {
     }
   }
 
-  /** Conditions are written as alternatives of requirements, `and` binding tighter than `or`, since the syntax has no parentheses. */
+  /**
+   * Conditions are written as alternatives of requirements, with `and` binding tighter than `or`,
+   * since the syntax has no parentheses.
+   */
   condition(condition: StoredCondition): string {
     return alternativesOf(condition)
       .map(requirements => requirements.map(requirement => this.requirement(requirement)).join(' and '))
@@ -525,7 +556,7 @@ class TextWriter {
     return this.project.decisions.find(decision => decision.id === decisionId)
   }
 
-  /** A number in a counter's units, as a tag writes it: with the decimals the counter keeps. */
+  /** A number in a counter's units, as a tag writes it, with the decimals the counter keeps. */
   private amount(units: number, counterId: string): string {
     return writtenAmount(units, this.project.counters.find(counter => counter.id === counterId) ?? {})
   }
@@ -545,7 +576,10 @@ class TextWriter {
 
 }
 
-/** The condition as alternatives (`or`) of requirements (`and`), distributing `and` over `or` where needed. */
+/**
+ * The condition as alternatives (`or`) of requirements (`and`). `and` is distributed over `or` where
+ * needed.
+ */
 function alternativesOf(condition: StoredCondition): Exclude<StoredCondition, { type: 'and' | 'or' }>[][] {
   switch (condition.type) {
     case 'or':
@@ -572,7 +606,10 @@ function words(...parts: string[]): string {
   return parts.filter(part => part !== '').join(' ')
 }
 
-/** What a list holds at first, as its declaration writes it: ` = 16 × none`, ` = cat | dog`, or nothing. */
+/**
+ * What a list holds at first, as its declaration writes it: ` = 16 × none`, ` = cat | dog`, or
+ * nothing.
+ */
 function listItemsText(items: readonly string[]): string {
   if (items.length === 0) {
     return ''

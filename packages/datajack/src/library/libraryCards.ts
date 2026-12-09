@@ -4,7 +4,7 @@ import type { LibraryEntry } from './gameLibrary'
 /** What a file read from the player's computer holds: a save, a game's progress, or neither (null). */
 export type SaveOrProgress = { save: SaveData } | { progress: ProgressData } | null
 
-/** A save, or a game's progress, read from a file's text; null for anything else. */
+/** A save, or a game's progress, read from a file's text. Null for anything else. */
 export function readSaveOrProgress(text: string): SaveOrProgress {
   try {
     const value: unknown = JSON.parse(text)
@@ -25,8 +25,10 @@ export function droppedSave<Dropped extends { name: string }>(files: readonly Dr
 }
 
 /**
- * The language a game is played in: the one the profile picked for it, kept in its progress; else
- * Datajack's own, when the game has it; else the story's first.
+ * The language a game is played in, the first that applies of:
+ * - the one the profile picked for it, kept in its progress;
+ * - Datajack's own, when the game has it;
+ * - the story's first.
  */
 export function gameLanguage(entry: Pick<LibraryEntry, 'languages'>, kept: string | undefined, locale: string): string {
   if (kept !== undefined && entry.languages.includes(kept)) {
@@ -35,7 +37,10 @@ export function gameLanguage(entry: Pick<LibraryEntry, 'languages'>, kept: strin
   return entry.languages.find(language => language.split('-')[0] === locale) ?? entry.languages[0] ?? locale
 }
 
-/** A save is resumed in the language it was played in, when the game still has it; else in the game's own. */
+/**
+ * A save is resumed in the language it was played in, when the game still has it. Otherwise it is
+ * resumed in the game's own language.
+ */
 export function resumeLanguage(entry: Pick<LibraryEntry, 'languages'>, save: SaveData | null, gameOwn: string): string {
   return save?.language !== undefined && entry.languages.includes(save.language) ? save.language : gameOwn
 }

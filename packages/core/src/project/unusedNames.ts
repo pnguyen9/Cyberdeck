@@ -249,7 +249,7 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
   return unused
 }
 
-/** The project without these names; their files stay listed until `unusedAssetIds` lets them go. */
+/** The project without these names. Their files stay listed until `unusedAssetIds` lets them go. */
 export function withoutNames(project: ProjectDocument, names: readonly UnusedName[]): ProjectDocument {
   if (names.length === 0) {
     return project

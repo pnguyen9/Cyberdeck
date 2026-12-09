@@ -7,9 +7,9 @@ import { required } from '../required'
 const STOPS_AHEAD = 12
 
 /**
- * The stages of the next stops after the one `state` is at, nearest first, every option of a choice
- * followed: what the player prepares the pictures of, so that each shows the moment it is needed.
- * Names and numbers asked are taken as proposed; a grid or the end is as far as a path looks.
+ * The stages of the next stops after the one `state` is at, nearest first, following every option
+ * of a choice. The player prepares their pictures, so that each shows the moment it is needed. Names
+ * and numbers asked are taken as proposed. A path looks no further than a grid or the end.
  */
 export function stagesAhead(
   story: PlayableStory,

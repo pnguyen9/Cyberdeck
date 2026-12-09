@@ -134,7 +134,10 @@ export function pictureTurnWords(turn: PictureTurn | undefined): string {
     .join(' ')
 }
 
-/** A word after the character name, sorted into what it sets; `other` words are expressions or mistakes. */
+/**
+ * A word after the character name, sorted into what it sets. `other` words are expressions or
+ * mistakes.
+ */
 type ArgumentWord =
   | { type: 'position'; position: PositionWord }
   | { type: 'facing'; facing: Facing }
@@ -366,7 +369,8 @@ export function interpretStageDirective(directive: Directive, vocabulary: StageV
       if (argumentText === '') {
         return null
       }
-      // `[card: {Drawn} flip 0.4s wait]`: the picture turns over; a picture named `flip` alone stays a picture.
+      // `[card: {Drawn} flip 0.4s wait]`: the picture turns over. A picture named `flip` alone stays a
+      // picture.
       const turned = /^(.+?)\s+flip(?:\s+(\d+(?:\.\d+)?)(s|ms))?(\s+wait)?$/i.exec(argumentText)
       if (turned === null) {
         return { type: 'expression', character: directive.name, expression: argumentText, turn: null }
