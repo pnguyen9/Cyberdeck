@@ -31,5 +31,8 @@ onUnmounted(() => audio.value?.pause())
 </script>
 
 <template>
-  <audio ref="audio" loop />
+  <audio
+    ref="audio"
+    loop
+  />
 </template>

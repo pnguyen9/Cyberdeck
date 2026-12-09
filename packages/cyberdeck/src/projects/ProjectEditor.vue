@@ -249,26 +249,64 @@ provide(EDITOR, { open: props.open, project, chapters, scenes, documents, langua
 <template>
   <main class="app-screen editor-page">
     <header class="header">
-      <button class="link-button" @click="whenFree(() => emit('close'))">{{ projectsText.backToProjects }}</button>
+      <button
+        class="link-button"
+        @click="whenFree(() => emit('close'))"
+      >{{ projectsText.backToProjects }}</button>
       <div class="title-row">
-        <form v-if="renaming !== null" class="rename" @submit.prevent="confirmRename">
-          <input v-model="renaming" class="text-input" :aria-label="text.projectName" autocomplete="off">
-          <button class="button primary small" type="submit">{{ common.rename }}</button>
-          <button class="button small" type="button" @click="renaming = null">{{ common.cancel }}</button>
+        <form
+          v-if="renaming !== null"
+          class="rename"
+          @submit.prevent="confirmRename"
+        >
+          <input
+            v-model="renaming"
+            class="text-input"
+            :aria-label="text.projectName"
+            autocomplete="off"
+          >
+          <button
+            class="button primary small"
+            type="submit"
+          >{{ common.rename }}</button>
+          <button
+            class="button small"
+            type="button"
+            @click="renaming = null"
+          >{{ common.cancel }}</button>
         </form>
         <h1 v-else>
           {{ project.name }}
-          <button class="link-button" @click="renaming = project.name">{{ common.rename }}</button>
+          <button
+            class="link-button"
+            @click="renaming = project.name"
+          >{{ common.rename }}</button>
         </h1>
         <div class="header-tools">
           <LanguageSelect />
           <AppLookButton class="button" />
-          <button class="button" :title="text.keyboardShortcuts" @click="isPanelOpen = true">{{ text.shortcuts }}</button>
-          <button class="button" @click="backUp">{{ text.backUp }}</button>
-          <button class="button primary" :disabled="chapters.length === 0" @click="preview(null)">{{ text.preview }}</button>
+          <button
+            class="button"
+            :title="text.keyboardShortcuts"
+            @click="isPanelOpen = true"
+          >{{ text.shortcuts }}</button>
+          <button
+            class="button"
+            @click="backUp"
+          >{{ text.backUp }}</button>
+          <button
+            class="button primary"
+            :disabled="chapters.length === 0"
+            @click="preview(null)"
+          >{{ text.preview }}</button>
         </div>
       </div>
-      <div class="story-language" role="group" :aria-label="text.storyLanguage" aria-describedby="story-language-help">
+      <div
+        class="story-language"
+        role="group"
+        :aria-label="text.storyLanguage"
+        aria-describedby="story-language-help"
+      >
         <span class="muted">{{ text.storyLanguage }}</span>
         <button
           v-for="code in languagesOf(project)"
@@ -280,26 +318,66 @@ provide(EDITOR, { open: props.open, project, chapters, scenes, documents, langua
         >
           {{ languageName(code, locale) ?? code }}
         </button>
-        <button class="link-button" @click="startPicking('add')">{{ text.addLanguage }}</button>
-        <button v-if="languagesOf(project).length === 1" class="link-button" @click="startPicking('change')">{{ text.changeLanguage }}</button>
-        <button v-if="isShownLanguageEmpty" class="link-button" @click="removeShownLanguage">{{ text.removeLanguage }}</button>
-        <span id="story-language-help" class="muted">{{ text.storyLanguageHelp }}</span>
+        <button
+          class="link-button"
+          @click="startPicking('add')"
+        >{{ text.addLanguage }}</button>
+        <button
+          v-if="languagesOf(project).length === 1"
+          class="link-button"
+          @click="startPicking('change')"
+        >{{ text.changeLanguage }}</button>
+        <button
+          v-if="isShownLanguageEmpty"
+          class="link-button"
+          @click="removeShownLanguage"
+        >{{ text.removeLanguage }}</button>
+        <span
+          id="story-language-help"
+          class="muted"
+        >{{ text.storyLanguageHelp }}</span>
       </div>
-      <form v-if="pickingLanguage !== null" class="add-language" @submit.prevent="confirmLanguage">
-        <LanguagePicker v-model="languagePicked" :label="pickingLanguage === 'add' ? text.languageToAdd : text.languageOfStory" :is-focused="true" />
-        <button class="button primary small" type="submit" :disabled="languagePicked === ''">{{ pickingLanguage === 'add' ? text.addThisLanguage : text.changeToThisLanguage }}</button>
-        <button class="button small" type="button" @click="pickingLanguage = null">{{ common.cancel }}</button>
+      <form
+        v-if="pickingLanguage !== null"
+        class="add-language"
+        @submit.prevent="confirmLanguage"
+      >
+        <LanguagePicker
+          v-model="languagePicked"
+          :label="pickingLanguage === 'add' ? text.languageToAdd : text.languageOfStory"
+          :is-focused="true"
+        />
+        <button
+          class="button primary small"
+          type="submit"
+          :disabled="languagePicked === ''"
+        >{{ pickingLanguage === 'add' ? text.addThisLanguage : text.changeToThisLanguage }}</button>
+        <button
+          class="button small"
+          type="button"
+          @click="pickingLanguage = null"
+        >{{ common.cancel }}</button>
         <span class="muted">{{ pickingLanguage === 'add' ? text.addLanguageHelp : text.changeLanguageHelp }}</span>
       </form>
-      <p v-if="backupDownload.prepared.value !== null" class="backup">
-        <a class="download" :href="backupDownload.prepared.value.url" :download="backupDownload.prepared.value.fileName">
+      <p
+        v-if="backupDownload.prepared.value !== null"
+        class="backup"
+      >
+        <a
+          class="download"
+          :href="backupDownload.prepared.value.url"
+          :download="backupDownload.prepared.value.fileName"
+        >
           {{ common.download(backupDownload.prepared.value.fileName) }}
         </a>
         <span class="muted"> {{ text.backupHelp(formatSize(backupDownload.prepared.value.byteSize, locale)) }}</span>
       </p>
     </header>
 
-    <nav class="tabs" :aria-label="text.tabsLabel">
+    <nav
+      class="tabs"
+      :aria-label="text.tabsLabel"
+    >
       <button
         v-for="tabId in TABS"
         :key="tabId"
@@ -312,12 +390,26 @@ provide(EDITOR, { open: props.open, project, chapters, scenes, documents, langua
       </button>
     </nav>
 
-    <p v-if="message !== null" class="message" role="status">{{ message }}</p>
-    <p v-if="errorMessage !== null" class="error" role="alert">{{ errorMessage }}</p>
+    <p
+      v-if="message !== null"
+      class="message"
+      role="status"
+    >{{ message }}</p>
+    <p
+      v-if="errorMessage !== null"
+      class="error"
+      role="alert"
+    >{{ errorMessage }}</p>
 
-    <StoryboardTab v-if="tab === 'storyboard'" @import="showTab('import')" />
+    <StoryboardTab
+      v-if="tab === 'storyboard'"
+      @import="showTab('import')"
+    />
     <!-- Straight to the story's chapters, keeping the message that says what was imported. -->
-    <ImportTab v-else-if="tab === 'import'" @imported="storyboardChapterId = null; tab = 'storyboard'" />
+    <ImportTab
+      v-else-if="tab === 'import'"
+      @imported="storyboardChapterId = null; tab = 'storyboard'"
+    />
     <CastTab v-else-if="tab === 'cast'" />
     <DefinitionsTab v-else-if="tab === 'definitions'" />
     <IndexTab v-else-if="tab === 'index'" />

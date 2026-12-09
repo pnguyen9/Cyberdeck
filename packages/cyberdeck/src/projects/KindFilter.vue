@@ -5,8 +5,17 @@ const emit = defineEmits<{ show: [kind: Kind | 'all'] }>()
 </script>
 
 <template>
-  <div class="kind-filter" role="group" :aria-label="label">
-    <button class="button small" :class="{ primary: shown === 'all' }" :aria-pressed="shown === 'all'" @click="emit('show', 'all')">{{ allLabel }}</button>
+  <div
+    class="kind-filter"
+    role="group"
+    :aria-label="label"
+  >
+    <button
+      class="button small"
+      :class="{ primary: shown === 'all' }"
+      :aria-pressed="shown === 'all'"
+      @click="emit('show', 'all')"
+    >{{ allLabel }}</button>
     <button
       v-for="entry in kinds"
       :key="entry.kind"

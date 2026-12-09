@@ -152,12 +152,29 @@ onMounted(() => {
   <section class="index">
     <p class="muted intro">{{ text.intro }}</p>
     <h2 class="section-title">{{ text.toLookAt }}</h2>
-    <p v-if="warnings.length === 0" class="muted">{{ text.nothingToLookAt }}</p>
-    <ul v-else class="warnings">
-      <li v-for="warning in warnings" :key="`${warning.code}:${keyOf(warning.name)}:${warning.valueName ?? ''}`" :class="warning.severity">
+    <p
+      v-if="warnings.length === 0"
+      class="muted"
+    >{{ text.nothingToLookAt }}</p>
+    <ul
+      v-else
+      class="warnings"
+    >
+      <li
+        v-for="warning in warnings"
+        :key="`${warning.code}:${keyOf(warning.name)}:${warning.valueName ?? ''}`"
+        :class="warning.severity"
+      >
         <span class="kind">{{ text.kindLabels[warning.name.kind] }}</span>
-        <button v-if="leadsSomewhere(warning.name)" class="link-button name" @click="showWhere(warning.name)">{{ warning.name.name }}</button>
-        <span v-else class="name">{{ warning.name.name }}</span>
+        <button
+          v-if="leadsSomewhere(warning.name)"
+          class="link-button name"
+          @click="showWhere(warning.name)"
+        >{{ warning.name.name }}</button>
+        <span
+          v-else
+          class="name"
+        >{{ warning.name.name }}</span>
         <span>{{ warningMessage(warning, locale) }}</span>
       </li>
     </ul>
@@ -165,49 +182,126 @@ onMounted(() => {
     <div class="filters">
       <label class="field filter">
         <span>{{ text.find }}</span>
-        <input v-model="filter" class="text-input" type="search" autocomplete="off" :placeholder="text.findPlaceholder">
+        <input
+          v-model="filter"
+          class="text-input"
+          type="search"
+          autocomplete="off"
+          :placeholder="text.findPlaceholder"
+        >
       </label>
-      <KindFilter :kinds="filterKinds" :shown="kindShown" :all-label="text.allKinds" :label="text.showOnly" @show="showKind" />
+      <KindFilter
+        :kinds="filterKinds"
+        :shown="kindShown"
+        :all-label="text.allKinds"
+        :label="text.showOnly"
+        @show="showKind"
+      />
     </div>
 
     <label class="field shown-choice endings-shown">
       <span>{{ text.endingsInJournal }}</span>
-      <select class="text-input" :value="project.shown.endings ?? 'never'" @change="setShownEndings(($event.target as HTMLSelectElement).value)">
+      <select
+        class="text-input"
+        :value="project.shown.endings ?? 'never'"
+        @change="setShownEndings(($event.target as HTMLSelectElement).value)"
+      >
         <option value="never">{{ text.shownNever }}</option>
         <option value="always">{{ text.shownAlways }}</option>
         <option value="afterAnEnding">{{ text.shownAfterAnEnding }}</option>
       </select>
     </label>
 
-    <FoldedSection v-for="section in sections" :key="section.kind" class="names" :title="section.title" :count="section.names.length" :open="isSectionOpen(section.kind)" @toggle="toggleSection(section.kind, $event)">
-      <p v-if="section.names.length === 0" class="muted">{{ filter === '' ? text.noneYet(section.kind) : text.noneOfThatName(section.kind) }}</p>
-      <article v-for="{ name, matchedValue } in section.names" :id="`name-${keyOf(name)}`" :key="keyOf(name)" class="name-entry" :class="{ open: openKeys.has(keyOf(name)) }">
-        <button class="name-header" :aria-expanded="openKeys.has(keyOf(name))" @click="toggle(name)">
-          <span class="name-title">{{ name.name }}<span v-if="isMultiple(name)" class="muted">{{ text.several }}</span><span v-if="matchedValue !== null" class="matched">{{ text.byValue(matchedValue) }}</span></span>
+    <FoldedSection
+      v-for="section in sections"
+      :key="section.kind"
+      class="names"
+      :title="section.title"
+      :count="section.names.length"
+      :open="isSectionOpen(section.kind)"
+      @toggle="toggleSection(section.kind, $event)"
+    >
+      <p
+        v-if="section.names.length === 0"
+        class="muted"
+      >{{ filter === '' ? text.noneYet(section.kind) : text.noneOfThatName(section.kind) }}</p>
+      <article
+        v-for="{ name, matchedValue } in section.names"
+        :id="`name-${keyOf(name)}`"
+        :key="keyOf(name)"
+        class="name-entry"
+        :class="{ open: openKeys.has(keyOf(name)) }"
+      >
+        <button
+          class="name-header"
+          :aria-expanded="openKeys.has(keyOf(name))"
+          @click="toggle(name)"
+        >
+          <span class="name-title">{{ name.name }}<span
+            v-if="isMultiple(name)"
+            class="muted"
+          >{{ text.several }}</span><span
+            v-if="matchedValue !== null"
+            class="matched"
+          >{{ text.byValue(matchedValue) }}</span></span>
           <span class="muted">{{ isDeclarable(name.kind) ? homeText(name) : text.placeCount(name.uses.length) }}</span>
           <span class="summary muted">{{ summariseUses(name, name.uses, project, locale) || text.usedNowhere(name.kind) }}</span>
         </button>
-        <div v-if="openKeys.has(keyOf(name))" class="name-body">
-          <p v-if="valuesOf(name).length > 0" class="values">
-            <span v-for="value in valuesOf(name)" :key="value" class="value">{{ value }}</span>
+        <div
+          v-if="openKeys.has(keyOf(name))"
+          class="name-body"
+        >
+          <p
+            v-if="valuesOf(name).length > 0"
+            class="values"
+          >
+            <span
+              v-for="value in valuesOf(name)"
+              :key="value"
+              class="value"
+            >{{ value }}</span>
           </p>
-          <div v-if="isDeclarable(name.kind)" class="shown">
+          <div
+            v-if="isDeclarable(name.kind)"
+            class="shown"
+          >
             <label class="field shown-choice">
               <span>{{ text.shownToPlayers }}</span>
-              <select class="text-input" :value="shownWhen(project, name.id) ?? 'never'" :aria-describedby="`shown-help-${keyOf(name)}`" @change="setShown(name.id, ($event.target as HTMLSelectElement).value)">
+              <select
+                class="text-input"
+                :value="shownWhen(project, name.id) ?? 'never'"
+                :aria-describedby="`shown-help-${keyOf(name)}`"
+                @change="setShown(name.id, ($event.target as HTMLSelectElement).value)"
+              >
                 <option value="never">{{ text.shownNever }}</option>
                 <option value="always">{{ text.shownAlways }}</option>
-                <option v-if="name.kind === 'counter'" value="whileNotZero">{{ text.shownWhileNotZero }}</option>
+                <option
+                  v-if="name.kind === 'counter'"
+                  value="whileNotZero"
+                >{{ text.shownWhileNotZero }}</option>
                 <option value="afterAnEnding">{{ text.shownAfterAnEnding }}</option>
               </select>
             </label>
-            <p :id="`shown-help-${keyOf(name)}`" class="muted">{{ text.shownHelp }}</p>
+            <p
+              :id="`shown-help-${keyOf(name)}`"
+              class="muted"
+            >{{ text.shownHelp }}</p>
           </div>
-          <div v-for="group in usesByGroup(name)" :key="group.group" class="use-group">
+          <div
+            v-for="group in usesByGroup(name)"
+            :key="group.group"
+            class="use-group"
+          >
             <h3 class="use-heading">{{ text.useWord(group.group, name.kind) }} · {{ group.uses.length }}</h3>
             <ul class="uses">
-              <li v-for="(entry, useIndex) in group.uses" :key="useIndex">
-                <button class="link-button" @click="entry.nodeId === null ? openStoryboard(entry.documentId) : openStoryboard(entry.documentId, entry.nodeId)">{{ placeOf(entry.documentId, entry.nodeId) }}</button>
+              <li
+                v-for="(entry, useIndex) in group.uses"
+                :key="useIndex"
+              >
+                <button
+                  class="link-button"
+                  @click="entry.nodeId === null ? openStoryboard(entry.documentId) : openStoryboard(entry.documentId, entry.nodeId)"
+                >{{ placeOf(entry.documentId, entry.nodeId) }}</button>
                 <span class="muted use-role">{{ describeUse(entry, project, name, locale) }}</span>
               </li>
             </ul>

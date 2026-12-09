@@ -305,9 +305,21 @@ defineExpose({ focus: () => field.value?.focus() })
   <div class="tag-editor">
     <div class="toolbar">
       <div class="insert">
-        <button class="button small" type="button" :aria-expanded="isMenuOpen" @click="isMenuOpen = !isMenuOpen">{{ messages.insertTag }}</button>
-        <div v-if="isMenuOpen" class="menu" role="menu">
-          <template v-for="group in TEMPLATE_GROUPS" :key="group">
+        <button
+          class="button small"
+          type="button"
+          :aria-expanded="isMenuOpen"
+          @click="isMenuOpen = !isMenuOpen"
+        >{{ messages.insertTag }}</button>
+        <div
+          v-if="isMenuOpen"
+          class="menu"
+          role="menu"
+        >
+          <template
+            v-for="group in TEMPLATE_GROUPS"
+            :key="group"
+          >
             <p class="menu-group">{{ messages.templateGroups[group] }}</p>
             <button
               v-for="template in TAG_TEMPLATES.filter(candidate => candidate.group === group)"
@@ -327,11 +339,30 @@ defineExpose({ focus: () => field.value?.focus() })
     </div>
 
     <div class="area">
-      <div ref="mirror" class="mirror" aria-hidden="true">
-        <template v-for="(piece, index) in pieces" :key="index">
-          <span v-if="piece.type === 'caret'" ref="caretMarker" class="caret-marker" />
+      <div
+        ref="mirror"
+        class="mirror"
+        aria-hidden="true"
+      >
+        <template
+          v-for="(piece, index) in pieces"
+          :key="index"
+        >
+          <span
+            v-if="piece.type === 'caret'"
+            ref="caretMarker"
+            class="caret-marker"
+          />
           <span v-else-if="piece.type === 'text'">{{ piece.text }}</span>
-          <span v-else class="chip" :class="[piece.kind, { invalid: piece.problem !== null }]">{{ piece.before }}<span v-if="piece.hasCaret" ref="caretMarker" class="caret-marker" />{{ piece.after }}</span>
+          <span
+            v-else
+            class="chip"
+            :class="[piece.kind, { invalid: piece.problem !== null }]"
+          >{{ piece.before }}<span
+            v-if="piece.hasCaret"
+            ref="caretMarker"
+            class="caret-marker"
+          />{{ piece.after }}</span>
         </template>
       </div>
       <textarea
@@ -349,7 +380,12 @@ defineExpose({ focus: () => field.value?.focus() })
         @blur="onBlur"
         @scroll="syncScroll"
       />
-      <ul v-if="completion !== null && hasFocus" class="completion" role="listbox" :style="{ left: `${completionPosition.left}px`, top: `${completionPosition.top}px` }">
+      <ul
+        v-if="completion !== null && hasFocus"
+        class="completion"
+        role="listbox"
+        :style="{ left: `${completionPosition.left}px`, top: `${completionPosition.top}px` }"
+      >
         <li
           v-for="(item, index) in completion.items"
           :key="item.label"
@@ -363,8 +399,15 @@ defineExpose({ focus: () => field.value?.focus() })
         </li>
       </ul>
     </div>
-    <p v-if="caretProblem !== null" class="chip-problem" role="status">{{ caretProblem }}</p>
-    <p v-else-if="tagHint !== null" class="muted hint tag-hint">{{ tagHint }}</p>
+    <p
+      v-if="caretProblem !== null"
+      class="chip-problem"
+      role="status"
+    >{{ caretProblem }}</p>
+    <p
+      v-else-if="tagHint !== null"
+      class="muted hint tag-hint"
+    >{{ tagHint }}</p>
   </div>
 </template>
 

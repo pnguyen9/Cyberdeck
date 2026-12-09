@@ -44,7 +44,7 @@ watch(language, shown => {
 const importLanguage = computed(() => declared.value.language ?? textLanguage.value)
 /** The story's chapters and scenes in that language, which the text is laid over, hollow where it has none yet. */
 const inLanguage = computed(() => {
-  void documents.value
+  documents.value
   return open.documentsIn(importLanguage.value)
 })
 const chaptersInLanguage = computed(() => inLanguage.value.filter(document => project.value.chapterOrder.includes(document.id)))
@@ -183,11 +183,27 @@ async function runImport() {
     <div class="toolbar">
       <label class="button file-button">
         {{ text.openDocument }}
-        <input type="file" :accept="`.txt,.docx,text/plain,${DOCX_TYPE}`" @change="openFile(($event.target as HTMLInputElement).files)">
+        <input
+          type="file"
+          :accept="`.txt,.docx,text/plain,${DOCX_TYPE}`"
+          @change="openFile(($event.target as HTMLInputElement).files)"
+        >
       </label>
-      <button v-if="importDraft.text === ''" class="link-button" @click="importDraft = { text: SAMPLE_STORY, fileName: null }">{{ text.useSample }}</button>
-      <button v-if="importDraft.text === ''" class="link-button" :title="text.startWithoutTextTitle" @click="startEmptyDocument('chapter')">{{ text.startWithoutText }}</button>
-      <span v-if="importDraft.fileName !== null" class="muted">{{ importDraft.fileName }}</span>
+      <button
+        v-if="importDraft.text === ''"
+        class="link-button"
+        @click="importDraft = { text: SAMPLE_STORY, fileName: null }"
+      >{{ text.useSample }}</button>
+      <button
+        v-if="importDraft.text === ''"
+        class="link-button"
+        :title="text.startWithoutTextTitle"
+        @click="startEmptyDocument('chapter')"
+      >{{ text.startWithoutText }}</button>
+      <span
+        v-if="importDraft.fileName !== null"
+        class="muted"
+      >{{ importDraft.fileName }}</span>
     </div>
     <textarea
       v-model="importDraft.text"
@@ -197,52 +213,109 @@ async function runImport() {
       :placeholder="text.placeholder"
     />
 
-    <div v-if="preview !== null" class="destination">
-      <LanguagePicker v-if="preview.result.language === null" v-model="textLanguage" :label="text.textLanguage" />
-      <p v-else class="field said-language">
+    <div
+      v-if="preview !== null"
+      class="destination"
+    >
+      <LanguagePicker
+        v-if="preview.result.language === null"
+        v-model="textLanguage"
+        :label="text.textLanguage"
+      />
+      <p
+        v-else
+        class="field said-language"
+      >
         <span>{{ text.textLanguage }}</span>
         <span>{{ languageLabel(preview.language, locale) }} <span class="muted">· {{ text.languageSaid }}</span></span>
       </p>
       <label class="field">
         <span>{{ text.importAs }}</span>
-        <select class="text-input" :value="destination" @change="chosenDestination = ($event.target as HTMLSelectElement).value as Destination">
+        <select
+          class="text-input"
+          :value="destination"
+          @change="chosenDestination = ($event.target as HTMLSelectElement).value as Destination"
+        >
           <option value="newChapters">{{ text.newChapters }}</option>
-          <option value="endOfChapter" :disabled="chapters.length === 0">{{ text.endOfChapter }}</option>
-          <option value="replaceChapter" :disabled="chapters.length === 0">{{ text.replaceChapter }}</option>
+          <option
+            value="endOfChapter"
+            :disabled="chapters.length === 0"
+          >{{ text.endOfChapter }}</option>
+          <option
+            value="replaceChapter"
+            :disabled="chapters.length === 0"
+          >{{ text.replaceChapter }}</option>
         </select>
       </label>
-      <label v-if="destination !== 'newChapters'" class="field">
+      <label
+        v-if="destination !== 'newChapters'"
+        class="field"
+      >
         <span>{{ text.chapter }}</span>
-        <select class="text-input" :value="targetChapterId ?? ''" @change="chosenChapterId = ($event.target as HTMLSelectElement).value">
-          <option v-for="chapter in chaptersInLanguage" :key="chapter.id" :value="chapter.id">{{ chapter.title ?? common.untitledChapter }}</option>
+        <select
+          class="text-input"
+          :value="targetChapterId ?? ''"
+          @change="chosenChapterId = ($event.target as HTMLSelectElement).value"
+        >
+          <option
+            v-for="chapter in chaptersInLanguage"
+            :key="chapter.id"
+            :value="chapter.id"
+          >{{ chapter.title ?? common.untitledChapter }}</option>
         </select>
       </label>
     </div>
 
-    <p v-if="summary !== null && destination === 'newChapters'" class="muted">
+    <p
+      v-if="summary !== null && destination === 'newChapters'"
+      class="muted"
+    >
       {{ text.newChaptersSummary(summary.titles, summary.pageCount) }}
       <template v-if="placesTaken !== null"> {{ placesTaken }}</template>
     </p>
-    <p v-else-if="summary !== null && destination === 'replaceChapter'" class="muted">
+    <p
+      v-else-if="summary !== null && destination === 'replaceChapter'"
+      class="muted"
+    >
       {{ text.replaceSummary(summary.pageCount) }}
     </p>
-    <p v-else-if="summary !== null" class="muted">
+    <p
+      v-else-if="summary !== null"
+      class="muted"
+    >
       {{ text.endOfChapterSummary(summary.pageCount, summary.titles.length > 1) }}
     </p>
 
-    <p v-if="summary !== null && summary.sceneNames.length > 0" class="muted">
+    <p
+      v-if="summary !== null && summary.sceneNames.length > 0"
+      class="muted"
+    >
       {{ text.scenesSummary(summary.sceneNames) }}
     </p>
 
-    <ul v-if="preview !== null && preview.problems.length > 0" class="problems">
-      <li v-for="(problem, index) in preview.problems" :key="index" :class="problem.severity">
+    <ul
+      v-if="preview !== null && preview.problems.length > 0"
+      class="problems"
+    >
+      <li
+        v-for="(problem, index) in preview.problems"
+        :key="index"
+        :class="problem.severity"
+      >
         <strong>{{ text.line(problem.line) }}</strong> — {{ problemMessage(problem, locale) }}
       </li>
     </ul>
 
     <div class="import-actions">
-      <button class="button primary" :disabled="!canImport" @click="runImport">{{ text.import }}</button>
-      <span v-if="errorCount > 0" class="error">{{ text.errorsToFix(errorCount) }}</span>
+      <button
+        class="button primary"
+        :disabled="!canImport"
+        @click="runImport"
+      >{{ text.import }}</button>
+      <span
+        v-if="errorCount > 0"
+        class="error"
+      >{{ text.errorsToFix(errorCount) }}</span>
     </div>
   </section>
 </template>

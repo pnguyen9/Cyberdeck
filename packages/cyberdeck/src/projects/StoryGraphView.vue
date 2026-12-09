@@ -150,10 +150,24 @@ const pathOf = (points: readonly { x: number; y: number }[]) => points.map((poin
       @pointerup="onPointerUp"
       @wheel.prevent="onWheel"
     >
-      <svg class="graph" :aria-label="text.graph">
+      <svg
+        class="graph"
+        :aria-label="text.graph"
+      >
         <defs>
-          <marker id="graph-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" style="fill: var(--look-line)" />
+          <marker
+            id="graph-arrow"
+            viewBox="0 0 10 10"
+            refX="9"
+            refY="5"
+            markerWidth="7"
+            markerHeight="7"
+            orient="auto-start-reverse"
+          >
+            <path
+              d="M 0 0 L 10 5 L 0 10 z"
+              style="fill: var(--look-line)"
+            />
           </marker>
         </defs>
         <g :transform="`translate(${pan.x} ${pan.y}) scale(${zoom})`">
@@ -179,24 +193,66 @@ const pathOf = (points: readonly { x: number; y: number }[]) => points.map((poin
             @keydown.enter.stop.prevent="selectFromKeyboard(box, $event)"
             @keydown.space.stop.prevent="selectFromKeyboard(box, $event)"
           >
-            <rect :x="box.x" :y="box.y" :width="box.width" :height="box.height" rx="8" />
-            <text :x="box.x + 12" :y="box.y + 22" class="label">{{ box.label }}</text>
-            <text v-for="(line, lineIndex) in box.lines" :key="lineIndex" :x="box.x + 12" :y="box.y + 40 + lineIndex * 18" class="line">{{ line }}</text>
+            <rect
+              :x="box.x"
+              :y="box.y"
+              :width="box.width"
+              :height="box.height"
+              rx="8"
+            />
+            <text
+              :x="box.x + 12"
+              :y="box.y + 22"
+              class="label"
+            >{{ box.label }}</text>
+            <text
+              v-for="(line, lineIndex) in box.lines"
+              :key="lineIndex"
+              :x="box.x + 12"
+              :y="box.y + 40 + lineIndex * 18"
+              class="line"
+            >{{ line }}</text>
           </g>
         </g>
       </svg>
       <p class="muted graph-help">{{ text.graphHelp }}</p>
     </div>
-    <aside v-if="selected !== null" ref="panel" class="graph-panel" @keydown.esc.stop="backToBox">
+    <aside
+      v-if="selected !== null"
+      ref="panel"
+      class="graph-panel"
+      @keydown.esc.stop="backToBox"
+    >
       <h3>{{ selected.label }}</h3>
-      <p v-for="(line, lineIndex) in selected.lines" :key="lineIndex" class="muted">{{ line }}</p>
+      <p
+        v-for="(line, lineIndex) in selected.lines"
+        :key="lineIndex"
+        class="muted"
+      >{{ line }}</p>
       <div class="actions">
-        <button class="button small primary" @click="emit('open', selected.documentId, selected.nodeId)">{{ text.graphOpen }}</button>
-        <button v-if="selected.kind === 'fork'" class="button small" @click="emit('addBranch', selected.documentId, selected.nodeId ?? '')">{{ text.graphAddBranch }}</button>
-        <button v-if="selected.kind === 'choice'" class="button small" @click="emit('addOption', selected.documentId, selected.nodeId ?? '')">{{ text.graphAddOption }}</button>
+        <button
+          class="button small primary"
+          @click="emit('open', selected.documentId, selected.nodeId)"
+        >{{ text.graphOpen }}</button>
+        <button
+          v-if="selected.kind === 'fork'"
+          class="button small"
+          @click="emit('addBranch', selected.documentId, selected.nodeId ?? '')"
+        >{{ text.graphAddBranch }}</button>
+        <button
+          v-if="selected.kind === 'choice'"
+          class="button small"
+          @click="emit('addOption', selected.documentId, selected.nodeId ?? '')"
+        >{{ text.graphAddOption }}</button>
         <template v-if="selected.kind === 'branch' && selected.conditionId !== undefined && selected.branchId !== undefined && selected.isElse !== true">
-          <button class="button small" @click="emit('moveBranch', selected.documentId, selected.conditionId, selected.branchId, -1)">{{ text.graphBranchLeft }}</button>
-          <button class="button small" @click="emit('moveBranch', selected.documentId, selected.conditionId, selected.branchId, 1)">{{ text.graphBranchRight }}</button>
+          <button
+            class="button small"
+            @click="emit('moveBranch', selected.documentId, selected.conditionId, selected.branchId, -1)"
+          >{{ text.graphBranchLeft }}</button>
+          <button
+            class="button small"
+            @click="emit('moveBranch', selected.documentId, selected.conditionId, selected.branchId, 1)"
+          >{{ text.graphBranchRight }}</button>
         </template>
       </div>
     </aside>

@@ -81,7 +81,12 @@ function onDialogClick(event: MouseEvent) {
 </script>
 
 <template>
-  <button type="button" v-bind="$attrs" :aria-haspopup="'dialog'" @click="open">{{ text.look }}</button>
+  <button
+    type="button"
+    v-bind="$attrs"
+    :aria-haspopup="'dialog'"
+    @click="open"
+  >{{ text.look }}</button>
   <dialog
     v-if="isOpen"
     ref="dialog"
@@ -95,12 +100,20 @@ function onDialogClick(event: MouseEvent) {
   >
     <header class="look-header">
       <h2 id="app-look-title">{{ text.lookOfApp(appName) }}</h2>
-      <button type="button" class="button" @click="dialog?.close()">{{ text.close }}</button>
+      <button
+        type="button"
+        class="button"
+        @click="dialog?.close()"
+      >{{ text.close }}</button>
     </header>
     <p class="look-muted">{{ text.onlyApp(appName) }}</p>
 
     <h3 id="app-look-presets">{{ text.presets }}</h3>
-    <div class="presets" role="group" aria-labelledby="app-look-presets">
+    <div
+      class="presets"
+      role="group"
+      aria-labelledby="app-look-presets"
+    >
       <button
         v-for="name in LOOK_PRESETS"
         :key="name"
@@ -110,7 +123,11 @@ function onDialogClick(event: MouseEvent) {
         :data-preset="name"
         @click="look = PRESET_LOOKS[name]"
       >
-        <span class="swatch look-swatch" :style="PRESET_SWATCHES[name]" aria-hidden="true"><span>Aa</span></span>
+        <span
+          class="swatch look-swatch"
+          :style="PRESET_SWATCHES[name]"
+          aria-hidden="true"
+        ><span>Aa</span></span>
         <span>{{ text.presetNames[name] }}<template v-if="name === 'cyberpunk'"> ({{ text.byDefault }})</template></span>
       </button>
       <button
@@ -121,7 +138,11 @@ function onDialogClick(event: MouseEvent) {
         data-preset="custom"
         @click="look = custom"
       >
-        <span class="swatch look-swatch" :style="customSwatch" aria-hidden="true"><span>Aa</span></span>
+        <span
+          class="swatch look-swatch"
+          :style="customSwatch"
+          aria-hidden="true"
+        ><span>Aa</span></span>
         <span>{{ text.custom }}</span>
       </button>
     </div>
@@ -130,44 +151,107 @@ function onDialogClick(event: MouseEvent) {
     <fieldset>
       <legend>{{ text.background }}</legend>
       <div class="choices">
-        <label><input type="radio" name="background-kind" :checked="look.backgroundKind === 'colour'" @change="change({ backgroundKind: 'colour' })"> {{ text.oneColour }}</label>
-        <label><input type="radio" name="background-kind" :checked="look.backgroundKind === 'gradient'" @change="change({ backgroundKind: 'gradient' })"> {{ text.gradient }}</label>
+        <label><input
+          type="radio"
+          name="background-kind"
+          :checked="look.backgroundKind === 'colour'"
+          @change="change({ backgroundKind: 'colour' })"
+        > {{ text.oneColour }}</label>
+        <label><input
+          type="radio"
+          name="background-kind"
+          :checked="look.backgroundKind === 'gradient'"
+          @change="change({ backgroundKind: 'gradient' })"
+        > {{ text.gradient }}</label>
       </div>
-      <ColourField v-if="look.backgroundKind === 'colour'" :model-value="look.backgroundColour" :label="text.colour" @update:model-value="colour => change({ backgroundColour: colour })" />
-      <div v-else class="corners">
-        <ColourField v-for="(corner, index) in look.corners" :key="index" :model-value="corner" :label="text.corners[index]!" @update:model-value="colour => changeCorner(index, colour)" />
+      <ColourField
+        v-if="look.backgroundKind === 'colour'"
+        :model-value="look.backgroundColour"
+        :label="text.colour"
+        @update:model-value="colour => change({ backgroundColour: colour })"
+      />
+      <div
+        v-else
+        class="corners"
+      >
+        <ColourField
+          v-for="(corner, index) in look.corners"
+          :key="index"
+          :model-value="corner"
+          :label="text.corners[index]!"
+          @update:model-value="colour => changeCorner(index, colour)"
+        />
       </div>
       <label class="check">
-        <input type="checkbox" :checked="look.readableBox" aria-describedby="app-look-box-help" @change="change({ readableBox: ($event.target as HTMLInputElement).checked })">
+        <input
+          type="checkbox"
+          :checked="look.readableBox"
+          aria-describedby="app-look-box-help"
+          @change="change({ readableBox: ($event.target as HTMLInputElement).checked })"
+        >
         {{ text.readableBox }}
       </label>
-      <p id="app-look-box-help" class="look-muted help">{{ text.readableBoxHelp }}</p>
+      <p
+        id="app-look-box-help"
+        class="look-muted help"
+      >{{ text.readableBoxHelp }}</p>
     </fieldset>
 
     <fieldset>
       <legend>{{ text.font }}</legend>
       <label class="row">
         <span>{{ text.font }}</span>
-        <select :value="look.font" @change="change({ font: ($event.target as HTMLSelectElement).value as AppLook['font'] })">
-          <option v-for="font in FONT_CHOICES" :key="font" :value="font" :style="{ fontFamily: FONT_STACKS[font] }">{{ text.fontNames[font] }}</option>
+        <select
+          :value="look.font"
+          @change="change({ font: ($event.target as HTMLSelectElement).value as AppLook['font'] })"
+        >
+          <option
+            v-for="font in FONT_CHOICES"
+            :key="font"
+            :value="font"
+            :style="{ fontFamily: FONT_STACKS[font] }"
+          >{{ text.fontNames[font] }}</option>
         </select>
       </label>
-      <ColourField :model-value="look.textColour" :label="text.textColour" @update:model-value="colour => change({ textColour: colour })" />
-      <ColourField :model-value="look.accentColour" :label="text.accentColour" @update:model-value="colour => change({ accentColour: colour })" />
+      <ColourField
+        :model-value="look.textColour"
+        :label="text.textColour"
+        @update:model-value="colour => change({ textColour: colour })"
+      />
+      <ColourField
+        :model-value="look.accentColour"
+        :label="text.accentColour"
+        @update:model-value="colour => change({ accentColour: colour })"
+      />
     </fieldset>
 
     <fieldset>
       <legend>{{ text.border }}</legend>
-      <ColourField :model-value="look.borderColour" :label="text.borderColour" @update:model-value="colour => change({ borderColour: colour })" />
+      <ColourField
+        :model-value="look.borderColour"
+        :label="text.borderColour"
+        @update:model-value="colour => change({ borderColour: colour })"
+      />
       <label class="row">
         <span>{{ text.borderKind }}</span>
-        <select :value="look.borderKind" @change="change({ borderKind: ($event.target as HTMLSelectElement).value as AppLook['borderKind'] })">
-          <option v-for="kind in BORDER_KINDS" :key="kind" :value="kind">{{ text.borderKinds[kind] }}</option>
+        <select
+          :value="look.borderKind"
+          @change="change({ borderKind: ($event.target as HTMLSelectElement).value as AppLook['borderKind'] })"
+        >
+          <option
+            v-for="kind in BORDER_KINDS"
+            :key="kind"
+            :value="kind"
+          >{{ text.borderKinds[kind] }}</option>
         </select>
       </label>
     </fieldset>
 
-    <p class="contrast" :class="{ low: isTextLow || isBorderLow }" role="status">
+    <p
+      class="contrast"
+      :class="{ low: isTextLow || isBorderLow }"
+      role="status"
+    >
       {{ text.contrast(number.format(contrasts.text), number.format(contrasts.accent)) }}
       <template v-if="contrasts.border !== null">{{ text.borderContrast(number.format(contrasts.border)) }}</template>
       <template v-if="isTextLow"><br>{{ text.lowContrast }}</template>
@@ -175,8 +259,17 @@ function onDialogClick(event: MouseEvent) {
     </p>
 
     <footer class="look-footer">
-      <button type="button" class="button" :disabled="preset === 'cyberpunk'" @click="look = DEFAULT_APP_LOOK">{{ text.backToDefault }}</button>
-      <button type="button" class="button primary" @click="dialog?.close()">{{ text.close }}</button>
+      <button
+        type="button"
+        class="button"
+        :disabled="preset === 'cyberpunk'"
+        @click="look = DEFAULT_APP_LOOK"
+      >{{ text.backToDefault }}</button>
+      <button
+        type="button"
+        class="button primary"
+        @click="dialog?.close()"
+      >{{ text.close }}</button>
     </footer>
   </dialog>
 </template>

@@ -91,8 +91,18 @@ function emitSizes() {
 </script>
 
 <template>
-  <div class="gauges" :class="{ 'less-motion': lessMotion }" :style="insetStyle">
-    <div v-for="corner in corners" :key="corner.place" :ref="element => keepCorner(corner.place, element)" class="corner" :class="[corner.place.replace(' ', '-'), { 'shares-side': corner.sharesSide }]">
+  <div
+    class="gauges"
+    :class="{ 'less-motion': lessMotion }"
+    :style="insetStyle"
+  >
+    <div
+      v-for="corner in corners"
+      :key="corner.place"
+      :ref="element => keepCorner(corner.place, element)"
+      class="corner"
+      :class="[corner.place.replace(' ', '-'), { 'shares-side': corner.sharesSide }]"
+    >
       <div
         v-for="gauge in corner.gauges"
         :key="gauge.counterId"
@@ -106,10 +116,16 @@ function emitSizes() {
       >
         <div class="heading">
           <span class="label">{{ gauge.label }}</span>
-          <span v-if="gauge.numbers !== null" class="numbers">{{ gauge.numbers.held }} / {{ gauge.numbers.maximum }}</span>
+          <span
+            v-if="gauge.numbers !== null"
+            class="numbers"
+          >{{ gauge.numbers.held }} / {{ gauge.numbers.maximum }}</span>
         </div>
         <div class="track">
-          <div class="fill" :style="{ transform: `scaleX(${gauge.share})`, background: colorOf(gauge) }" />
+          <div
+            class="fill"
+            :style="{ transform: `scaleX(${gauge.share})`, background: colorOf(gauge) }"
+          />
         </div>
       </div>
     </div>

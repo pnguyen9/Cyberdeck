@@ -24,13 +24,33 @@ const text = useMessages(editorMessages)
 </script>
 
 <template>
-  <div class="pending" role="alertdialog" :aria-label="text.unsavedChanges" @keydown="onKeydown">
+  <div
+    class="pending"
+    role="alertdialog"
+    :aria-label="text.unsavedChanges"
+    @keydown="onKeydown"
+  >
     <p>{{ question }}</p>
-    <p v-if="!canSave && cannotSaveReason !== undefined" class="muted">{{ cannotSaveReason }}</p>
+    <p
+      v-if="!canSave && cannotSaveReason !== undefined"
+      class="muted"
+    >{{ cannotSaveReason }}</p>
     <div class="pending-actions">
-      <button ref="saveButton" class="button primary small" :disabled="!canSave" @click="emit('save')">{{ text.save }}</button>
-      <button ref="discardButton" class="button small danger" @click="emit('discard')">{{ text.discard }}</button>
-      <button class="button small" @click="emit('keep')">{{ text.keepEditing }}</button>
+      <button
+        ref="saveButton"
+        class="button primary small"
+        :disabled="!canSave"
+        @click="emit('save')"
+      >{{ text.save }}</button>
+      <button
+        ref="discardButton"
+        class="button small danger"
+        @click="emit('discard')"
+      >{{ text.discard }}</button>
+      <button
+        class="button small"
+        @click="emit('keep')"
+      >{{ text.keepEditing }}</button>
     </div>
   </div>
 </template>

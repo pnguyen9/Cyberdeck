@@ -496,9 +496,9 @@ function alternativesOf(condition: StoredCondition): Exclude<StoredCondition, { 
     case 'or':
       return condition.conditions.flatMap(alternativesOf)
     case 'and':
-      return condition.conditions.map(alternativesOf).reduce(
+      return condition.conditions.map(alternativesOf).reduce<Exclude<StoredCondition, { type: 'and' | 'or' }>[][]>(
         (combined, part) => combined.flatMap(left => part.map(right => [...left, ...right])),
-        [[]] as Exclude<StoredCondition, { type: 'and' | 'or' }>[][],
+        [[]],
       )
     default:
       return [[condition]]

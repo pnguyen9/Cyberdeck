@@ -120,7 +120,13 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 <template>
   <template v-if="openProjectId !== null">
     <!-- Kept while previewing, so that the author comes back to the same tab and draft. -->
-    <ProjectView v-show="previewing === null && previewMap === null" :store="store" :project-id="openProjectId" @close="openProjectId = null" @preview="(story, resumeFrom) => previewing = { story, resumeFrom }" />
+    <ProjectView
+      v-show="previewing === null && previewMap === null"
+      :store="store"
+      :project-id="openProjectId"
+      @close="openProjectId = null"
+      @preview="(story, resumeFrom) => previewing = { story, resumeFrom }"
+    />
     <PlayerView
       v-if="previewing !== null"
       :key="previewing.newGame ?? 0"
@@ -153,6 +159,11 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
       @close="closePreviewMap"
     />
   </template>
-  <ProjectsView v-else :store="store" :preview-saves="previewSaves" @open="projectId => openProjectId = projectId" />
+  <ProjectsView
+    v-else
+    :store="store"
+    :preview-saves="previewSaves"
+    @open="projectId => openProjectId = projectId"
+  />
   <ShortcutsPanel v-if="isPanelOpen" />
 </template>

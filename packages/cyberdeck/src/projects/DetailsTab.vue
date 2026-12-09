@@ -48,28 +48,61 @@ function measureCover(event: Event) {
     <p class="muted">{{ text.intro }}</p>
     <label class="field">
       <span>{{ text.description }}</span>
-      <textarea v-model="description" class="text-input" rows="4" @change="save('description', description)" />
+      <textarea
+        v-model="description"
+        class="text-input"
+        rows="4"
+        @change="save('description', description)"
+      />
     </label>
     <label class="field">
       <span>{{ text.credits }}</span>
-      <textarea v-model="credits" class="text-input" rows="6" @change="save('credits', credits)" />
+      <textarea
+        v-model="credits"
+        class="text-input"
+        rows="6"
+        @change="save('credits', credits)"
+      />
     </label>
 
     <div class="field">
       <span>{{ text.cover }}</span>
       <div class="cover-row">
-        <div class="cover" :class="{ empty: coverUrl === null }">
-          <img v-if="coverUrl !== null" :src="coverUrl" :alt="text.coverAlt" @load="measureCover">
-          <span v-else class="muted">{{ text.noCover }}</span>
+        <div
+          class="cover"
+          :class="{ empty: coverUrl === null }"
+        >
+          <img
+            v-if="coverUrl !== null"
+            :src="coverUrl"
+            :alt="text.coverAlt"
+            @load="measureCover"
+          >
+          <span
+            v-else
+            class="muted"
+          >{{ text.noCover }}</span>
         </div>
         <div class="cover-actions">
           <label class="button file-button">
             {{ text.chooseCover }}
-            <input type="file" accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/svg+xml,.png,.jpg,.jpeg,.webp,.avif,.gif,.svg" @change="chooseCover(($event.target as HTMLInputElement).files)">
+            <input
+              type="file"
+              accept="image/png,image/jpeg,image/webp,image/avif,image/gif,image/svg+xml,.png,.jpg,.jpeg,.webp,.avif,.gif,.svg"
+              @change="chooseCover(($event.target as HTMLInputElement).files)"
+            >
           </label>
-          <button v-if="coverUrl !== null" class="link-button" @click="act(() => open.setCover(null), text.coverRemoved)">{{ text.removeCover }}</button>
+          <button
+            v-if="coverUrl !== null"
+            class="link-button"
+            @click="act(() => open.setCover(null), text.coverRemoved)"
+          >{{ text.removeCover }}</button>
           <span class="muted">{{ text.coverRatio }}</span>
-          <span v-if="coverShape !== null" class="warning" role="note">{{ text.coverCut(coverShape.width, coverShape.height) }}</span>
+          <span
+            v-if="coverShape !== null"
+            class="warning"
+            role="note"
+          >{{ text.coverCut(coverShape.width, coverShape.height) }}</span>
         </div>
       </div>
     </div>

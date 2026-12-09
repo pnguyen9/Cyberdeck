@@ -185,7 +185,7 @@ async function checkCurrent(pin: string) {
     return
   }
   if (result.outcome === 'wait') {
-    return startWait(result.until)
+    startWait(result.until); return;
   }
   if (props.purpose !== 'manage') {
     emit('done', null)
@@ -211,15 +211,37 @@ async function checkCurrent(pin: string) {
     @keydown.stop
   >
     <h2 id="pin-title">{{ text.pinOf(profile.name) }}</h2>
-    <p id="pin-hint" class="hint">{{ hint }}</p>
+    <p
+      id="pin-hint"
+      class="hint"
+    >{{ hint }}</p>
 
-    <div v-if="step === 'choice'" class="actions stacked">
-      <button type="button" class="button primary" @click="begin('change')">{{ text.change }}</button>
-      <button type="button" class="button danger" @click="begin('remove')">{{ text.remove }}</button>
-      <button type="button" class="button" @click="close">{{ text.cancel }}</button>
+    <div
+      v-if="step === 'choice'"
+      class="actions stacked"
+    >
+      <button
+        type="button"
+        class="button primary"
+        @click="begin('change')"
+      >{{ text.change }}</button>
+      <button
+        type="button"
+        class="button danger"
+        @click="begin('remove')"
+      >{{ text.remove }}</button>
+      <button
+        type="button"
+        class="button"
+        @click="close"
+      >{{ text.cancel }}</button>
     </div>
 
-    <form v-else class="pin-form" @submit.prevent="submit">
+    <form
+      v-else
+      class="pin-form"
+      @submit.prevent="submit"
+    >
       <label class="pin-field">
         <span>{{ fieldLabel }}</span>
         <!-- A text field shown as dots, not a password one: browsers then offer no password to save. -->
@@ -241,25 +263,70 @@ async function checkCurrent(pin: string) {
           @input="type(($event.target as HTMLInputElement).value, $event.target as HTMLInputElement)"
         >
       </label>
-      <div class="keypad" role="group" :aria-label="text.digits">
-        <button v-for="digit in DIGITS" :key="digit" type="button" class="key" :disabled="isBlocked" @click="press(digit)">{{ digit }}</button>
-        <button type="button" class="key" :aria-label="text.eraseDigit" :title="text.eraseDigit" :disabled="isBlocked || entry === ''" @click="eraseDigit">⌫</button>
-        <button type="button" class="key" :disabled="isBlocked" @click="press('0')">0</button>
-        <button type="submit" class="key confirm" :disabled="isBlocked || entry.length !== PIN_LENGTH">{{ text.confirm }}</button>
+      <div
+        class="keypad"
+        role="group"
+        :aria-label="text.digits"
+      >
+        <button
+          v-for="digit in DIGITS"
+          :key="digit"
+          type="button"
+          class="key"
+          :disabled="isBlocked"
+          @click="press(digit)"
+        >{{ digit }}</button>
+        <button
+          type="button"
+          class="key"
+          :aria-label="text.eraseDigit"
+          :title="text.eraseDigit"
+          :disabled="isBlocked || entry === ''"
+          @click="eraseDigit"
+        >⌫</button>
+        <button
+          type="button"
+          class="key"
+          :disabled="isBlocked"
+          @click="press('0')"
+        >0</button>
+        <button
+          type="submit"
+          class="key confirm"
+          :disabled="isBlocked || entry.length !== PIN_LENGTH"
+        >{{ text.confirm }}</button>
       </div>
       <div id="pin-problem">
         <template v-if="waitEnds !== null">
-          <p class="error" role="status">{{ text.wait(text.duration(waitSeconds)) }}</p>
-          <p class="countdown" aria-hidden="true">{{ countdown }}</p>
+          <p
+            class="error"
+            role="status"
+          >{{ text.wait(text.duration(waitSeconds)) }}</p>
+          <p
+            class="countdown"
+            aria-hidden="true"
+          >{{ countdown }}</p>
         </template>
-        <p v-else-if="errorMessage !== null" class="error" role="alert">{{ errorMessage }}</p>
+        <p
+          v-else-if="errorMessage !== null"
+          class="error"
+          role="alert"
+        >{{ errorMessage }}</p>
       </div>
-      <details v-if="purpose !== 'manage'" class="forgot">
+      <details
+        v-if="purpose !== 'manage'"
+        class="forgot"
+      >
         <summary>{{ text.forgot }}</summary>
         <p>{{ isDesktop ? text.forgotDesktop() : text.forgotWeb }}</p>
       </details>
       <div class="actions">
-        <button type="button" class="button" :disabled="isChecking" @click="close">{{ text.cancel }}</button>
+        <button
+          type="button"
+          class="button"
+          :disabled="isChecking"
+          @click="close"
+        >{{ text.cancel }}</button>
       </div>
     </form>
   </dialog>

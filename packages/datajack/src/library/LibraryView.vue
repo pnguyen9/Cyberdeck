@@ -475,41 +475,90 @@ function onDrop(event: DragEvent) {
             <span>{{ text.language }}</span>
             <LanguageSelect v-model="languageChoice" />
           </label>
-          <button class="button" @click="emit('settings')">{{ text.settings }}</button>
+          <button
+            class="button"
+            @click="emit('settings')"
+          >{{ text.settings }}</button>
           <AppLookButton class="button" />
-          <button class="button pin-button" aria-haspopup="dialog" @click="choosePin">
+          <button
+            class="button pin-button"
+            aria-haspopup="dialog"
+            @click="choosePin"
+          >
             <template v-if="hasPin"><LockIcon /> {{ pinText.pin }}</template>
             <template v-else>{{ pinText.addPin }}</template>
           </button>
         </div>
-        <button class="profile-button" @click="emit('switchProfile')">{{ profile.name }} <span class="switch">· {{ text.switchProfile }}</span></button>
+        <button
+          class="profile-button"
+          @click="emit('switchProfile')"
+        >{{ profile.name }} <span class="switch">· {{ text.switchProfile }}</span></button>
       </div>
     </header>
 
     <div class="toolbar">
-      <label class="add-button" :class="{ busy: isInstalling }">
-        <input class="file-input" type="file" accept=".zip,application/zip" multiple :disabled="isInstalling" @change="installChosen($event.target as HTMLInputElement)">
+      <label
+        class="add-button"
+        :class="{ busy: isInstalling }"
+      >
+        <input
+          class="file-input"
+          type="file"
+          accept=".zip,application/zip"
+          multiple
+          :disabled="isInstalling"
+          @change="installChosen($event.target as HTMLInputElement)"
+        >
         {{ isInstalling ? text.installing : text.addGame }}
       </label>
       <label class="load-button">
-        <input class="file-input" type="file" accept=".json,application/json" @change="onSaveChosen($event.target as HTMLInputElement)">
+        <input
+          class="file-input"
+          type="file"
+          accept=".json,application/json"
+          @change="onSaveChosen($event.target as HTMLInputElement)"
+        >
         {{ text.loadSave }}
       </label>
       <span class="hint">{{ text.dropHint.beforeGame }}<code>.zip</code>{{ text.dropHint.beforeSave }}<code>.json</code>{{ text.dropHint.after }}</span>
     </div>
-    <p v-if="message !== null" class="message" role="status">{{ message }}</p>
-    <p v-if="errorMessage !== null" class="error" role="alert">{{ errorMessage }}</p>
+    <p
+      v-if="message !== null"
+      class="message"
+      role="status"
+    >{{ message }}</p>
+    <p
+      v-if="errorMessage !== null"
+      class="error"
+      role="alert"
+    >{{ errorMessage }}</p>
 
-    <p v-if="isLoaded && cards.length === 0" class="empty">
+    <p
+      v-if="isLoaded && cards.length === 0"
+      class="empty"
+    >
       {{ text.noGames.before }}<code>.zip</code>{{ text.noGames.after }}
     </p>
 
     <template v-if="cards.length > 0">
-      <h2 id="games-title" class="section-title">{{ text.yourGames }}</h2>
-      <p id="games-keys" hidden>{{ text.gameKeys }}</p>
+      <h2
+        id="games-title"
+        class="section-title"
+      >{{ text.yourGames }}</h2>
+      <p
+        id="games-keys"
+        hidden
+      >{{ text.gameKeys }}</p>
       <!-- One stop for Tab: the selected card takes it, the arrows move between cards. -->
-      <ul ref="gameList" class="games" aria-labelledby="games-title">
-        <template v-for="(card, index) in cards" :key="card.entry.id">
+      <ul
+        ref="gameList"
+        class="games"
+        aria-labelledby="games-title"
+      >
+        <template
+          v-for="(card, index) in cards"
+          :key="card.entry.id"
+        >
           <li class="game-tile">
             <button
               ref="cardButtons"
@@ -524,20 +573,46 @@ function onDrop(event: DragEvent) {
               @focus="selectedGameId = card.entry.id"
               @keydown="moveBetweenCards($event, index)"
             >
-              <GameCover class="card-cover" :name="card.entry.name" :cover-url="card.entry.coverUrl" />
+              <GameCover
+                class="card-cover"
+                :name="card.entry.name"
+                :cover-url="card.entry.coverUrl"
+              />
               <span class="card-name">{{ card.entry.name }} <span class="release">{{ card.entry.release }}</span></span>
             </button>
           </li>
           <!-- Right after its card, across the grid: the row's other cards fill in before it. -->
-          <li v-if="index === openIndex" ref="gamePanels" id="game-panel" class="game" @keydown.esc="foldPanel">
-            <GameCover :name="card.entry.name" :cover-url="card.entry.coverUrl" />
+          <li
+            v-if="index === openIndex"
+            id="game-panel"
+            ref="gamePanels"
+            class="game"
+            @keydown.esc="foldPanel"
+          >
+            <GameCover
+              :name="card.entry.name"
+              :cover-url="card.entry.coverUrl"
+            />
             <div class="details">
               <h3>{{ card.entry.name }} <span class="release">{{ card.entry.release }}</span></h3>
-              <p v-if="card.entry.description !== ''" class="description">{{ card.entry.description }}</p>
-              <label v-if="card.languageNames.length > 1" class="story-language">
+              <p
+                v-if="card.entry.description !== ''"
+                class="description"
+              >{{ card.entry.description }}</p>
+              <label
+                v-if="card.languageNames.length > 1"
+                class="story-language"
+              >
                 <span>{{ text.storyLanguage }}</span>
-                <select :value="card.language" @change="pickLanguage(card.entry, ($event.target as HTMLSelectElement).value)">
-                  <option v-for="language in card.languageNames" :key="language.code" :value="language.code">{{ language.name }}</option>
+                <select
+                  :value="card.language"
+                  @change="pickLanguage(card.entry, ($event.target as HTMLSelectElement).value)"
+                >
+                  <option
+                    v-for="language in card.languageNames"
+                    :key="language.code"
+                    :value="language.code"
+                  >{{ language.name }}</option>
                 </select>
               </label>
               <p class="chapters">
@@ -547,61 +622,157 @@ function onDrop(event: DragEvent) {
                 <template v-if="card.entry.illustrationCount > 0"> · {{ text.illustrationsSeen(card.illustrationsSeen, card.entry.illustrationCount) }}</template>
               </p>
 
-              <div v-if="confirming?.gameId === card.entry.id" class="confirmation">
+              <div
+                v-if="confirming?.gameId === card.entry.id"
+                class="confirmation"
+              >
                 <template v-if="confirming.action === 'remove'">
                   <p>{{ text.confirmRemove(card.entry.name) }}</p>
                   <div class="actions">
-                    <button class="button danger" @click="remove(card.entry)">{{ text.remove }}</button>
-                    <button ref="cancelButtons" class="button" @click="cancelConfirming">{{ text.cancel }}</button>
+                    <button
+                      class="button danger"
+                      @click="remove(card.entry)"
+                    >{{ text.remove }}</button>
+                    <button
+                      ref="cancelButtons"
+                      class="button"
+                      @click="cancelConfirming"
+                    >{{ text.cancel }}</button>
                   </div>
                 </template>
                 <template v-else-if="confirming.action === 'erase'">
                   <p>{{ text.confirmEraseGame(card.entry.name) }}</p>
                   <div class="actions">
-                    <button class="button danger" @click="eraseGameData(card.entry, { saves: false, progress: true })">{{ text.eraseProgress }}</button>
-                    <button class="button danger" @click="eraseGameData(card.entry, { saves: true, progress: false })">{{ text.eraseSaves }}</button>
-                    <button class="button danger" @click="eraseGameData(card.entry, { saves: true, progress: true })">{{ text.eraseBoth }}</button>
-                    <button ref="cancelButtons" class="button" @click="cancelConfirming">{{ text.cancel }}</button>
+                    <button
+                      class="button danger"
+                      @click="eraseGameData(card.entry, { saves: false, progress: true })"
+                    >{{ text.eraseProgress }}</button>
+                    <button
+                      class="button danger"
+                      @click="eraseGameData(card.entry, { saves: true, progress: false })"
+                    >{{ text.eraseSaves }}</button>
+                    <button
+                      class="button danger"
+                      @click="eraseGameData(card.entry, { saves: true, progress: true })"
+                    >{{ text.eraseBoth }}</button>
+                    <button
+                      ref="cancelButtons"
+                      class="button"
+                      @click="cancelConfirming"
+                    >{{ text.cancel }}</button>
                   </div>
                 </template>
                 <template v-else>
                   <p>{{ text.confirmStartOver }}</p>
                   <div class="actions">
-                    <button class="button primary" @click="play(card.entry, null)">{{ text.startOver }}</button>
-                    <button ref="cancelButtons" class="button" @click="cancelConfirming">{{ text.cancel }}</button>
+                    <button
+                      class="button primary"
+                      @click="play(card.entry, null)"
+                    >{{ text.startOver }}</button>
+                    <button
+                      ref="cancelButtons"
+                      class="button"
+                      @click="cancelConfirming"
+                    >{{ text.cancel }}</button>
                   </div>
                 </template>
               </div>
-              <div v-else class="actions">
-                <button v-if="card.autosave !== null" class="button primary" @click="play(card.entry, card.autosave)">{{ text.continue }}</button>
-                <button class="button" :class="{ primary: card.autosave === null }" data-asks="restart" @click="startOver(card.entry, card.autosave !== null)">
+              <div
+                v-else
+                class="actions"
+              >
+                <button
+                  v-if="card.autosave !== null"
+                  class="button primary"
+                  @click="play(card.entry, card.autosave)"
+                >{{ text.continue }}</button>
+                <button
+                  class="button"
+                  :class="{ primary: card.autosave === null }"
+                  data-asks="restart"
+                  @click="startOver(card.entry, card.autosave !== null)"
+                >
                   {{ card.autosave === null ? text.play : text.newGame }}
                 </button>
-                <button v-if="card.hasMap" class="button" @click="openMap(card.entry)">{{ text.map }}</button>
-                <button v-if="card.entry.illustrationCount > 0" class="button" @click="openMap(card.entry, 'gallery')">{{ text.gallery }}</button>
-                <button v-if="card.entry.credits !== ''" class="link-button" @click="shownCredits = shownCredits === card.entry.id ? null : card.entry.id">{{ text.credits }}</button>
-                <a v-if="progressByGame.has(card.entry.id)" class="link-button" href="#" :download="text.progressFileName(card.entry.name)" @click="prepareProgressFile($event, card.entry)">{{ text.progressToFile }}</a>
-                <button class="link-button" @click="emit('gameSettings', card.entry.id, card.entry.name)">{{ text.settings }}</button>
-                <button class="link-button" data-asks="erase" @click="confirming = { gameId: card.entry.id, action: 'erase' }">{{ text.eraseGameData }}</button>
-                <button class="link-button" data-asks="remove" @click="confirming = { gameId: card.entry.id, action: 'remove' }">{{ text.remove }}</button>
+                <button
+                  v-if="card.hasMap"
+                  class="button"
+                  @click="openMap(card.entry)"
+                >{{ text.map }}</button>
+                <button
+                  v-if="card.entry.illustrationCount > 0"
+                  class="button"
+                  @click="openMap(card.entry, 'gallery')"
+                >{{ text.gallery }}</button>
+                <button
+                  v-if="card.entry.credits !== ''"
+                  class="link-button"
+                  @click="shownCredits = shownCredits === card.entry.id ? null : card.entry.id"
+                >{{ text.credits }}</button>
+                <a
+                  v-if="progressByGame.has(card.entry.id)"
+                  class="link-button"
+                  href="#"
+                  :download="text.progressFileName(card.entry.name)"
+                  @click="prepareProgressFile($event, card.entry)"
+                >{{ text.progressToFile }}</a>
+                <button
+                  class="link-button"
+                  @click="emit('gameSettings', card.entry.id, card.entry.name)"
+                >{{ text.settings }}</button>
+                <button
+                  class="link-button"
+                  data-asks="erase"
+                  @click="confirming = { gameId: card.entry.id, action: 'erase' }"
+                >{{ text.eraseGameData }}</button>
+                <button
+                  class="link-button"
+                  data-asks="remove"
+                  @click="confirming = { gameId: card.entry.id, action: 'remove' }"
+                >{{ text.remove }}</button>
               </div>
-              <p v-if="shownCredits === card.entry.id" class="credits">{{ card.entry.credits }}</p>
+              <p
+                v-if="shownCredits === card.entry.id"
+                class="credits"
+              >{{ card.entry.credits }}</p>
             </div>
           </li>
         </template>
       </ul>
     </template>
 
-    <section class="shelf" aria-labelledby="samples-title">
-      <h2 id="samples-title" class="section-title">{{ text.samples }}</h2>
+    <section
+      class="shelf"
+      aria-labelledby="samples-title"
+    >
+      <h2
+        id="samples-title"
+        class="section-title"
+      >{{ text.samples }}</h2>
       <p class="hint">{{ text.samplesIntro }}</p>
       <ul class="samples">
-        <SampleCard v-for="{ sample, state } in shelf" :key="sample.id" :sample="sample">
-          <p v-if="state === 'update'" class="hint">{{ text.sampleChanged }}</p>
-          <button v-if="state !== 'inLibrary'" class="button" :class="{ primary: state === 'add' }" :disabled="loadingSampleId !== null" @click="addSample(sample)">
+        <SampleCard
+          v-for="{ sample, state } in shelf"
+          :key="sample.id"
+          :sample="sample"
+        >
+          <p
+            v-if="state === 'update'"
+            class="hint"
+          >{{ text.sampleChanged }}</p>
+          <button
+            v-if="state !== 'inLibrary'"
+            class="button"
+            :class="{ primary: state === 'add' }"
+            :disabled="loadingSampleId !== null"
+            @click="addSample(sample)"
+          >
             {{ loadingSampleId === sample.id ? text.installing : state === 'add' ? text.addToLibrary : text.updateSample }}
           </button>
-          <span v-else class="in-library">{{ text.inYourLibrary }}</span>
+          <span
+            v-else
+            class="in-library"
+          >{{ text.inYourLibrary }}</span>
           <p
             v-if="sampleReport?.sampleId === sample.id"
             :ref="element => setReportElement(sample.id, element)"
@@ -609,7 +780,11 @@ function onDrop(event: DragEvent) {
             :class="sampleReport?.isError ? 'error' : 'message'"
             :role="sampleReport?.isError ? 'alert' : 'status'"
           >
-            <SampleNotLoadedNote v-if="sampleReport?.notLoaded" :sample="sample.name" :otherwise="sampleReport.text" />
+            <SampleNotLoadedNote
+              v-if="sampleReport?.notLoaded"
+              :sample="sample.name"
+              :otherwise="sampleReport.text"
+            />
             <template v-else>{{ sampleReport?.text }}</template>
           </p>
         </SampleCard>
@@ -617,17 +792,40 @@ function onDrop(event: DragEvent) {
     </section>
 
     <section class="erase">
-      <button v-if="!isConfirmingErase" class="link-button" @click="isConfirmingErase = true">{{ text.eraseAll }}</button>
-      <div v-else class="confirmation">
+      <button
+        v-if="!isConfirmingErase"
+        class="link-button"
+        @click="isConfirmingErase = true"
+      >{{ text.eraseAll }}</button>
+      <div
+        v-else
+        class="confirmation"
+      >
         <p>{{ text.confirmErase }}</p>
         <div class="actions">
-          <button class="button danger" @click="eraseAll(false)">{{ text.eraseGames }}</button>
-          <button class="button danger" @click="eraseAll(true)">{{ text.eraseGamesAndSaves }}</button>
-          <button class="button" @click="isConfirmingErase = false">{{ text.cancel }}</button>
+          <button
+            class="button danger"
+            @click="eraseAll(false)"
+          >{{ text.eraseGames }}</button>
+          <button
+            class="button danger"
+            @click="eraseAll(true)"
+          >{{ text.eraseGamesAndSaves }}</button>
+          <button
+            class="button"
+            @click="isConfirmingErase = false"
+          >{{ text.cancel }}</button>
         </div>
       </div>
     </section>
-    <PinDialog v-if="pinAsked !== null" :locks="locks" :profile="pinAsked.profile" :purpose="pinAsked.purpose" @done="pinDone" @close="pinClosed" />
+    <PinDialog
+      v-if="pinAsked !== null"
+      :locks="locks"
+      :profile="pinAsked.profile"
+      :purpose="pinAsked.purpose"
+      @done="pinDone"
+      @close="pinClosed"
+    />
     <AboutApp />
   </main>
 </template>

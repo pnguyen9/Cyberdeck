@@ -138,31 +138,73 @@ function setDrawnFacing(characterId: string, value: string) {
       @dragleave="isDraggingOver = false"
       @drop.prevent="onDrop"
     >
-      <input class="file-input" type="file" multiple accept="image/*,audio/*,video/mp4,video/webm,.png,.jpg,.jpeg,.webp,.avif,.gif,.svg,.ogg,.mp3,.wav,.flac,.m4a,.weba,.webm,.mp4,.vtt,.woff2,.woff,.ttf,.otf,.zip" @change="addFiles(($event.target as HTMLInputElement).files)">
+      <input
+        class="file-input"
+        type="file"
+        multiple
+        accept="image/*,audio/*,video/mp4,video/webm,.png,.jpg,.jpeg,.webp,.avif,.gif,.svg,.ogg,.mp3,.wav,.flac,.m4a,.weba,.webm,.mp4,.vtt,.woff2,.woff,.ttf,.otf,.zip"
+        @change="addFiles(($event.target as HTMLInputElement).files)"
+      >
       <strong>{{ text.dropTitle }}</strong>
       <span class="muted">{{ text.dropHelpStart }} <code>rooftop.jpg</code>, <code>marie-smile.png</code>, <code>calm.ogg</code>, <code>door.ogg</code>, <code>opening.webm</code> {{ text.dropHelpCaptions }} <code>opening.vtt</code>{{ text.dropHelpMiddle }}<code>.woff2</code>, <code>.woff</code>, <code>.ttf</code>, <code>.otf</code>{{ text.dropHelpEnd }}</span>
     </label>
 
-    <p v-if="characters.length + backgrounds.length + illustrations.length + music.length + sounds.length + videos.length === 0" class="muted">
+    <p
+      v-if="characters.length + backgrounds.length + illustrations.length + music.length + sounds.length + videos.length === 0"
+      class="muted"
+    >
       {{ text.nothingYet }}
     </p>
-    <p v-else-if="missingCount > 0" class="muted">{{ text.missingFiles(missingCount) }}</p>
-    <KindFilter v-if="kindsPresent.length > 1" :kinds="filterKinds" :shown="kindShown" :all-label="text.allKinds" @show="showKind" />
+    <p
+      v-else-if="missingCount > 0"
+      class="muted"
+    >{{ text.missingFiles(missingCount) }}</p>
+    <KindFilter
+      v-if="kindsPresent.length > 1"
+      :kinds="filterKinds"
+      :shown="kindShown"
+      :all-label="text.allKinds"
+      @show="showKind"
+    />
 
-    <FoldedSection v-if="isShown('characters')" class="cast-section" :title="text.characters" :count="counts.characters" :missing-text="missingText(characters.flatMap(character => character.expressions))" :open="isOpen('characters')" @toggle="toggleSection('characters', $event)">
-      <label class="framing muted project-framing" :title="text.framingHelp">
+    <FoldedSection
+      v-if="isShown('characters')"
+      class="cast-section"
+      :title="text.characters"
+      :count="counts.characters"
+      :missing-text="missingText(characters.flatMap(character => character.expressions))"
+      :open="isOpen('characters')"
+      @toggle="toggleSection('characters', $event)"
+    >
+      <label
+        class="framing muted project-framing"
+        :title="text.framingHelp"
+      >
         {{ text.projectFraming }}
-        <select :value="project.characterFraming ?? 'fullBody'" @change="setFraming(null, ($event.target as HTMLSelectElement).value)">
+        <select
+          :value="project.characterFraming ?? 'fullBody'"
+          @change="setFraming(null, ($event.target as HTMLSelectElement).value)"
+        >
           <option value="fullBody">{{ text.framings.fullBody }}</option>
           <option value="upperBody">{{ text.framings.upperBody }}</option>
         </select>
       </label>
-      <div v-for="character in characters" :key="character.id" class="group">
+      <div
+        v-for="character in characters"
+        :key="character.id"
+        class="group"
+      >
         <div class="group-name">
           {{ character.name }}
-          <label class="framing muted" :title="text.framingHelp">
+          <label
+            class="framing muted"
+            :title="text.framingHelp"
+          >
             {{ text.framing }}
-            <select :value="character.framing" @change="setFraming(character.id, ($event.target as HTMLSelectElement).value)">
+            <select
+              :value="character.framing"
+              @change="setFraming(character.id, ($event.target as HTMLSelectElement).value)"
+            >
               <option value="project">{{ text.framingAsProject(text.framings[project.characterFraming ?? 'fullBody']) }}</option>
               <option value="fullBody">{{ text.framings.fullBody }}</option>
               <option value="upperBody">{{ text.framings.upperBody }}</option>
@@ -170,89 +212,238 @@ function setDrawnFacing(characterId: string, value: string) {
           </label>
           <label class="drawn-facing muted">
             {{ text.nameColor }}
-            <input type="color" :value="character.nameColor ?? '#9eeaff'" @change="setNameColor(character.id, ($event.target as HTMLInputElement).value)">
-            <button v-if="character.nameColor !== null" class="link-button" @click="setNameColor(character.id, null)">{{ text.plateColor }}</button>
+            <input
+              type="color"
+              :value="character.nameColor ?? '#9eeaff'"
+              @change="setNameColor(character.id, ($event.target as HTMLInputElement).value)"
+            >
+            <button
+              v-if="character.nameColor !== null"
+              class="link-button"
+              @click="setNameColor(character.id, null)"
+            >{{ text.plateColor }}</button>
           </label>
           <label class="drawn-facing muted">
             {{ text.drawnFacing }}
-            <select :value="character.drawnFacing" @change="setDrawnFacing(character.id, ($event.target as HTMLSelectElement).value)">
+            <select
+              :value="character.drawnFacing"
+              @change="setDrawnFacing(character.id, ($event.target as HTMLSelectElement).value)"
+            >
               <option value="viewer">{{ text.facingViewer }}</option>
               <option value="left">{{ text.facingLeft }}</option>
               <option value="right">{{ text.facingRight }}</option>
             </select>
           </label>
         </div>
-        <p v-if="character.lenderName !== null" class="muted entry">{{ text.showsPicturesOf(character.lenderName) }}</p>
-        <p v-else-if="character.expressions.length === 0" class="muted entry">{{ text.speaksOnly }}</p>
-        <div v-for="expression in character.expressions" :key="expression.id" class="entry">
-          <img v-if="expression.imageUrl !== null" class="thumbnail" :src="expression.imageUrl" alt="">
-          <span v-else class="thumbnail empty" />
+        <p
+          v-if="character.lenderName !== null"
+          class="muted entry"
+        >{{ text.showsPicturesOf(character.lenderName) }}</p>
+        <p
+          v-else-if="character.expressions.length === 0"
+          class="muted entry"
+        >{{ text.speaksOnly }}</p>
+        <div
+          v-for="expression in character.expressions"
+          :key="expression.id"
+          class="entry"
+        >
+          <img
+            v-if="expression.imageUrl !== null"
+            class="thumbnail"
+            :src="expression.imageUrl"
+            alt=""
+          >
+          <span
+            v-else
+            class="thumbnail empty"
+          />
           <span>{{ expression.name }}</span>
           <span :class="expression.file === null ? 'missing' : 'present'">{{ expression.file?.fileName ?? text.noFile }}</span>
         </div>
       </div>
     </FoldedSection>
 
-    <FoldedSection v-if="isShown('backgrounds')" class="cast-section" :title="text.backgrounds" :count="counts.backgrounds" :missing-text="missingText(backgrounds)" :open="isOpen('backgrounds')" @toggle="toggleSection('backgrounds', $event)">
-      <div v-for="background in backgrounds" :key="background.id" class="entry">
-        <img v-if="background.imageUrl !== null" class="thumbnail wide" :src="background.imageUrl" alt="">
-        <span v-else class="thumbnail wide empty" />
+    <FoldedSection
+      v-if="isShown('backgrounds')"
+      class="cast-section"
+      :title="text.backgrounds"
+      :count="counts.backgrounds"
+      :missing-text="missingText(backgrounds)"
+      :open="isOpen('backgrounds')"
+      @toggle="toggleSection('backgrounds', $event)"
+    >
+      <div
+        v-for="background in backgrounds"
+        :key="background.id"
+        class="entry"
+      >
+        <img
+          v-if="background.imageUrl !== null"
+          class="thumbnail wide"
+          :src="background.imageUrl"
+          alt=""
+        >
+        <span
+          v-else
+          class="thumbnail wide empty"
+        />
         <span>{{ background.name }}</span>
         <span :class="background.file === null ? 'missing' : 'present'">{{ background.file?.fileName ?? text.noFile }}</span>
       </div>
     </FoldedSection>
 
-    <FoldedSection v-if="isShown('illustrations')" class="cast-section" :title="text.illustrations" :count="counts.illustrations" :missing-text="missingText(illustrations)" :open="isOpen('illustrations')" @toggle="toggleSection('illustrations', $event)">
-      <div v-for="illustration in illustrations" :key="illustration.id" class="entry">
-        <img v-if="illustration.imageUrl !== null" class="thumbnail wide" :src="illustration.imageUrl" alt="">
-        <span v-else class="thumbnail wide empty" />
+    <FoldedSection
+      v-if="isShown('illustrations')"
+      class="cast-section"
+      :title="text.illustrations"
+      :count="counts.illustrations"
+      :missing-text="missingText(illustrations)"
+      :open="isOpen('illustrations')"
+      @toggle="toggleSection('illustrations', $event)"
+    >
+      <div
+        v-for="illustration in illustrations"
+        :key="illustration.id"
+        class="entry"
+      >
+        <img
+          v-if="illustration.imageUrl !== null"
+          class="thumbnail wide"
+          :src="illustration.imageUrl"
+          alt=""
+        >
+        <span
+          v-else
+          class="thumbnail wide empty"
+        />
         <span>{{ illustration.name }}</span>
         <span :class="illustration.file === null ? 'missing' : 'present'">{{ illustration.file?.fileName ?? text.noFile }}</span>
       </div>
     </FoldedSection>
 
-    <FoldedSection v-if="isShown('music')" class="cast-section" :title="text.music" :count="counts.music" :missing-text="missingText(music)" :open="isOpen('music')" @toggle="toggleSection('music', $event)">
-      <div v-for="track in music" :key="track.id" class="entry">
+    <FoldedSection
+      v-if="isShown('music')"
+      class="cast-section"
+      :title="text.music"
+      :count="counts.music"
+      :missing-text="missingText(music)"
+      :open="isOpen('music')"
+      @toggle="toggleSection('music', $event)"
+    >
+      <div
+        v-for="track in music"
+        :key="track.id"
+        class="entry"
+      >
         <span>{{ track.name }}</span>
         <span :class="track.file === null ? 'missing' : 'present'">{{ track.file?.fileName ?? text.noFile }}</span>
       </div>
     </FoldedSection>
 
-    <FoldedSection v-if="isShown('sounds')" class="cast-section" :title="text.sounds" :count="counts.sounds" :missing-text="missingText(sounds)" :open="isOpen('sounds')" @toggle="toggleSection('sounds', $event)">
-      <div v-for="sound in sounds" :key="sound.id" class="entry">
+    <FoldedSection
+      v-if="isShown('sounds')"
+      class="cast-section"
+      :title="text.sounds"
+      :count="counts.sounds"
+      :missing-text="missingText(sounds)"
+      :open="isOpen('sounds')"
+      @toggle="toggleSection('sounds', $event)"
+    >
+      <div
+        v-for="sound in sounds"
+        :key="sound.id"
+        class="entry"
+      >
         <span>{{ sound.name }}</span>
         <span :class="sound.file === null ? 'missing' : 'present'">{{ sound.file?.fileName ?? text.noFile }}</span>
       </div>
     </FoldedSection>
 
-    <FoldedSection v-if="isShown('videos')" class="cast-section" :title="text.videos" :count="counts.videos" :missing-text="missingText(videos)" :open="isOpen('videos')" @toggle="toggleSection('videos', $event)">
-      <div v-for="video in videos" :key="video.id" class="entry">
+    <FoldedSection
+      v-if="isShown('videos')"
+      class="cast-section"
+      :title="text.videos"
+      :count="counts.videos"
+      :missing-text="missingText(videos)"
+      :open="isOpen('videos')"
+      @toggle="toggleSection('videos', $event)"
+    >
+      <div
+        v-for="video in videos"
+        :key="video.id"
+        class="entry"
+      >
         <span>{{ video.name }}</span>
         <span :class="video.file === null ? 'missing' : 'present'">{{ video.file?.fileName ?? text.noFile }}</span>
         <span class="muted">{{ video.captions === null ? text.noCaptions : text.captions(video.captions.fileName) }}</span>
       </div>
     </FoldedSection>
 
-    <FoldedSection v-if="isShown('frames')" class="cast-section" :title="text.frames" :count="counts.frames" :missing-text="null" :open="isOpen('frames')" @toggle="toggleSection('frames', $event)">
+    <FoldedSection
+      v-if="isShown('frames')"
+      class="cast-section"
+      :title="text.frames"
+      :count="counts.frames"
+      :missing-text="null"
+      :open="isOpen('frames')"
+      @toggle="toggleSection('frames', $event)"
+    >
       <p class="muted">{{ text.framesHelp }}</p>
-      <div v-for="frame in frames" :key="frame.frame" class="entry">
-        <img v-if="frame.imageUrl !== null" class="thumbnail wide" :src="frame.imageUrl" alt="">
+      <div
+        v-for="frame in frames"
+        :key="frame.frame"
+        class="entry"
+      >
+        <img
+          v-if="frame.imageUrl !== null"
+          class="thumbnail wide"
+          :src="frame.imageUrl"
+          alt=""
+        >
         <span>{{ text.frameTarget(frame.frame) }}</span>
         <span class="present">{{ frame.file.fileName }}</span>
       </div>
     </FoldedSection>
 
-    <FoldedSection v-if="isShown('unusedKept')" class="cast-section unused" :title="text.notUsed" :count="counts.unusedKept" :missing-text="null" :open="isOpen('unusedKept')" @toggle="toggleSection('unusedKept', $event)">
+    <FoldedSection
+      v-if="isShown('unusedKept')"
+      class="cast-section unused"
+      :title="text.notUsed"
+      :count="counts.unusedKept"
+      :missing-text="null"
+      :open="isOpen('unusedKept')"
+      @toggle="toggleSection('unusedKept', $event)"
+    >
       <p class="muted">{{ text.notUsedHelp }}</p>
-      <div v-for="name in unusedKept" :key="name.id" class="entry">
+      <div
+        v-for="name in unusedKept"
+        :key="name.id"
+        class="entry"
+      >
         <span>{{ describeUnused(name) }}</span>
-        <button class="link-button" @click="removeUnused(name)">{{ common.remove }}</button>
+        <button
+          class="link-button"
+          @click="removeUnused(name)"
+        >{{ common.remove }}</button>
       </div>
     </FoldedSection>
 
-    <FoldedSection v-if="isShown('fonts')" class="cast-section" :title="text.fonts" :count="counts.fonts" :missing-text="missingText(fonts)" :open="isOpen('fonts')" @toggle="toggleSection('fonts', $event)">
+    <FoldedSection
+      v-if="isShown('fonts')"
+      class="cast-section"
+      :title="text.fonts"
+      :count="counts.fonts"
+      :missing-text="missingText(fonts)"
+      :open="isOpen('fonts')"
+      @toggle="toggleSection('fonts', $event)"
+    >
       <p class="muted">{{ text.fontsHelp }}</p>
-      <div v-for="font in fonts" :key="font.id" class="entry">
+      <div
+        v-for="font in fonts"
+        :key="font.id"
+        class="entry"
+      >
         <code>font-family: "{{ font.name }}"</code>
         <span :class="font.file === null ? 'missing' : 'present'">{{ font.file?.fileName ?? text.noFile }} · {{ text.fontWidth(Math.round(font.widthScale * 100)) }}</span>
       </div>

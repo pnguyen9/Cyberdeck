@@ -159,7 +159,7 @@ const canGoBack = ref(false)
  */
 const lockedNote = computed((): string | null => {
   const stage = snapshot.value.stage
-  const lock = props.ignoresLocks === true ? null : stageLockOf(stage, progress.value.endingIds.length > 0)
+  const lock = props.ignoresLocks ? null : stageLockOf(stage, progress.value.endingIds.length > 0)
   return lock === null ? null
     : lock === 'gameMode' ? text.value.gameModeLocked
     : text.value.storyLocked(stage.noGoingBack === 'untilEnding')
@@ -416,7 +416,7 @@ async function startNewGame() {
 }
 
 /** The map, once a choice was reached; for an author testing the story, from the start, every path shown. */
-const isMapOffered = computed(() => props.canOpenMap === true && (progress.value.points.length > 0 || props.canInspect === true))
+const isMapOffered = computed(() => props.canOpenMap && (progress.value.points.length > 0 || props.canInspect))
 /** The title of a chapter just started, over the stage before its text: each time one starts, if the game shows them. */
 const titleCard = ref<{ chapterId: string; title: string } | null>(null)
 let titleCardTimer: ReturnType<typeof setTimeout> | undefined
@@ -449,7 +449,7 @@ function playForward(action: () => void) {
   const chapterBefore = runtime.currentChapter
   act(action)
   const chapter = runtime.currentChapter
-  if (props.story.project.chapterTitleCards === true && chapter !== null && chapter !== chapterBefore && chapter.title !== null && !isSkipping.value) {
+  if (props.story.project.chapterTitleCards && chapter !== null && chapter !== chapterBefore && chapter.title !== null && !isSkipping.value) {
     titleCard.value = { chapterId: chapter.id, title: chapter.title }
     clearTimeout(titleCardTimer)
     titleCardTimer = setTimeout(dismissTitleCard, TITLE_CARD_MILLISECONDS)
@@ -502,7 +502,7 @@ const isAuto = ref(false)
 const isStateShown = ref(false)
 /** What the profile remembers and the endings it has seen, read again whenever the story moves. */
 const remembered = computed(() => {
-  void snapshot.value
+  snapshot.value
   return { memoryIds: runtime.memoryIds, endingIds: runtime.endingIds }
 })
 /** The journal is offered once the story shows the player anything. */
@@ -1148,7 +1148,7 @@ function continueSkipping() {
     return
   }
   const shownPage = page.value
-  if (shownPage === null || !(pageWasRead || props.skipsUnread === true)) {
+  if (shownPage === null || !(pageWasRead || props.skipsUnread)) {
     isSkipping.value = false
     return
   }
@@ -1164,7 +1164,7 @@ function toggleSkipping() {
   if (isSkipping.value) {
     isSkipping.value = false
     clearTimeout(skipTimer)
-  } else if (page.value !== null && (pageWasRead || props.skipsUnread === true)) {
+  } else if (page.value !== null && (pageWasRead || props.skipsUnread)) {
     isSkipping.value = true
     continueSkipping()
   } else {
@@ -1667,7 +1667,7 @@ onMounted(async () => {
   if (props.resumeFrom === null) {
     decide(() => runtime.start())
   } else {
-    resume(props.resumeFrom, props.resumesFromMap === true)
+    resume(props.resumeFrom, props.resumesFromMap)
   }
 })
 
@@ -1696,7 +1696,10 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div ref="viewport" class="viewport">
+  <div
+    ref="viewport"
+    class="viewport"
+  >
     <div
       class="screen"
       :class="{ 'readable-font': settings.readableFont, 'strong-contrast': settings.strongContrast, 'less-motion': lessMotion }"
@@ -1718,11 +1721,27 @@ onUnmounted(() => {
       @pointerup="touch.onPointerUp"
       @pointercancel="touch.onPointerCancel"
     >
-      <p class="announcement" aria-live="polite" aria-atomic="true">{{ announcement }}</p>
-      <div ref="scene" class="scene" :style="{ width: `${STAGE_WIDTH}px`, height: `${STAGE_HEIGHT}px`, scale: 1 / interfaceScale }">
-        <StageView :stage="drawnStage" :catalog="catalog" />
+      <p
+        class="announcement"
+        aria-live="polite"
+        aria-atomic="true"
+      >{{ announcement }}</p>
+      <div
+        ref="scene"
+        class="scene"
+        :style="{ width: `${STAGE_WIDTH}px`, height: `${STAGE_HEIGHT}px`, scale: 1 / interfaceScale }"
+      >
+        <StageView
+          :stage="drawnStage"
+          :catalog="catalog"
+        />
       </div>
-      <GaugePanel v-if="gauges.length > 0 && isHudShown" :gauges="gauges" :less-motion="lessMotion" @sizes="sizes => { gaugeStackSizes = sizes }" />
+      <GaugePanel
+        v-if="gauges.length > 0 && isHudShown"
+        :gauges="gauges"
+        :less-motion="lessMotion"
+        @sizes="sizes => { gaugeStackSizes = sizes }"
+      />
       <div
         class="cover"
         :style="{
@@ -1731,11 +1750,32 @@ onUnmounted(() => {
           transitionDuration: `${snapshot.stage.coverFadeMs}ms`,
         }"
       />
-      <div ref="flash" class="flash" />
-      <MusicPlayer :url="musicUrl" :volume="playingVideo === null ? settings.musicVolume : 0" />
-      <div v-if="playingVideo !== null" class="video-screen">
-        <video ref="video" :src="playingVideo.url" playsinline @ended="endVideo" @error="endVideo">
-          <track v-if="playingVideo.captionsUrl !== null && settings.captions" kind="captions" :src="playingVideo.captionsUrl" :srclang="story.project.locale" default>
+      <div
+        ref="flash"
+        class="flash"
+      />
+      <MusicPlayer
+        :url="musicUrl"
+        :volume="playingVideo === null ? settings.musicVolume : 0"
+      />
+      <div
+        v-if="playingVideo !== null"
+        class="video-screen"
+      >
+        <video
+          ref="video"
+          :src="playingVideo.url"
+          playsinline
+          @ended="endVideo"
+          @error="endVideo"
+        >
+          <track
+            v-if="playingVideo.captionsUrl !== null && settings.captions"
+            kind="captions"
+            :src="playingVideo.captionsUrl"
+            :srclang="story.project.locale"
+            default
+          >
         </video>
       </div>
       <!-- Kept while hidden under a panel: shown again, it leaves the focus where closing the panel put it. -->
@@ -1780,10 +1820,35 @@ onUnmounted(() => {
         :box-classes="boxClasses"
         :box-frame="boxFrame"
       />
-      <ChoiceMenu v-if="choice !== null && isHudShown" :key="choice.id" :choice="choice" :time="choiceTime" @choose="choose" />
-      <GridMenu v-if="grid !== null && isHudShown" :key="grid.grid.id" :grid="grid.grid" :items="grid.items" :catalog="catalog" :start="snapshot.counters[grid.grid.counterId] ?? 1" :bindings="bindings" :area="gridArea" @pick="pickCell" @mark="markCell" />
-      <form v-if="asked !== null && isHudShown" class="ask" @click.stop @submit.prevent="answer">
-        <label class="ask-label" for="asked-name">{{ asked.name }}</label>
+      <ChoiceMenu
+        v-if="choice !== null && isHudShown"
+        :key="choice.id"
+        :choice="choice"
+        :time="choiceTime"
+        @choose="choose"
+      />
+      <GridMenu
+        v-if="grid !== null && isHudShown"
+        :key="grid.grid.id"
+        :grid="grid.grid"
+        :items="grid.items"
+        :catalog="catalog"
+        :start="snapshot.counters[grid.grid.counterId] ?? 1"
+        :bindings="bindings"
+        :area="gridArea"
+        @pick="pickCell"
+        @mark="markCell"
+      />
+      <form
+        v-if="asked !== null && isHudShown"
+        class="ask"
+        @click.stop
+        @submit.prevent="answer"
+      >
+        <label
+          class="ask-label"
+          for="asked-name"
+        >{{ asked.name }}</label>
         <input
           id="asked-name"
           ref="askInput"
@@ -1795,11 +1860,25 @@ onUnmounted(() => {
           :placeholder="asked.defaultName"
           @keydown.enter.prevent="answer"
         >
-        <button class="ask-button" type="submit">{{ text.confirmName }}</button>
+        <button
+          class="ask-button"
+          type="submit"
+        >{{ text.confirmName }}</button>
       </form>
-      <form v-if="askedNumber !== null && isHudShown" class="ask" @click.stop @submit.prevent="answerNumber">
-        <label class="ask-label" for="asked-number">{{ askedNumber.counter.name }}</label>
-        <span v-if="askedNumber.minimum !== null || askedNumber.maximum !== null" class="ask-bounds">
+      <form
+        v-if="askedNumber !== null && isHudShown"
+        class="ask"
+        @click.stop
+        @submit.prevent="answerNumber"
+      >
+        <label
+          class="ask-label"
+          for="asked-number"
+        >{{ askedNumber.counter.name }}</label>
+        <span
+          v-if="askedNumber.minimum !== null || askedNumber.maximum !== null"
+          class="ask-bounds"
+        >
           {{ askedNumber.minimum !== null && askedNumber.maximum !== null ? text.numberBetween(askedNumber.minimum, askedNumber.maximum)
             : askedNumber.minimum !== null ? text.numberAtLeast(askedNumber.minimum) : text.numberAtMost(askedNumber.maximum ?? '') }}
         </span>
@@ -1816,22 +1895,110 @@ onUnmounted(() => {
           aria-describedby="asked-number-note"
           @keydown.enter.prevent="answerNumber"
         >
-        <span id="asked-number-note" class="ask-note" :class="{ refused: !isTypedNumberTaken }" aria-live="polite">{{ typedNumberNote }}</span>
-        <button class="ask-button" type="submit" :disabled="!isTypedNumberTaken">{{ text.confirmName }}</button>
+        <span
+          id="asked-number-note"
+          class="ask-note"
+          :class="{ refused: !isTypedNumberTaken }"
+          aria-live="polite"
+        >{{ typedNumberNote }}</span>
+        <button
+          class="ask-button"
+          type="submit"
+          :disabled="!isTypedNumberTaken"
+        >{{ text.confirmName }}</button>
       </form>
       <!-- Kept while a panel is open, hidden, so that closing the panel gives the focus back to the button that opened it. -->
-      <div v-if="isHudShown || openPanel !== 'none'" v-show="isHudShown" ref="quickMenu" class="quick-menu" :class="{ low: fullScreenPages !== null }" :style="{ '--menu-right': `${menuRight}px`, ...fullScreenPages === null ? { bottom: `${quickMenuBottom}px` } : {} }">
-        <div v-if="!isMenuFolded" class="menu-buttons">
-          <button class="quick-button" :disabled="!canGoBackNow" @click.stop="fromMenu(goBack)">{{ text.back }}<kbd v-if="menuKey('back')" aria-hidden="true">{{ menuKey('back') }}</kbd></button>
-          <button class="quick-button" @click.stop="fromMenu(openLog)">{{ text.log }}<kbd v-if="menuKey('log')" aria-hidden="true">{{ menuKey('log') }}</kbd></button>
-          <button v-if="isJournalOffered" class="quick-button" @click.stop="fromMenu(() => { openPanel = 'journal' })">{{ text.journal }}<kbd v-if="menuKey('journal')" aria-hidden="true">{{ menuKey('journal') }}</kbd></button>
-          <button class="quick-button" :disabled="isGameLocked" @click.stop="fromMenu(() => openSlots('save'))">{{ text.save }}<kbd v-if="menuKey('save')" aria-hidden="true">{{ menuKey('save') }}</kbd></button>
-          <button class="quick-button" :disabled="isGameLocked" @click.stop="fromMenu(() => openSlots('load'))">{{ text.load }}<kbd v-if="menuKey('load')" aria-hidden="true">{{ menuKey('load') }}</kbd></button>
-          <button v-if="canInspect" class="quick-button" :class="{ active: isStateShown }" :aria-pressed="isStateShown" @click.stop="fromMenu(() => { isStateShown = !isStateShown })">{{ text.state }}</button>
-          <button class="quick-button auto-button" :class="{ active: isAuto }" :aria-pressed="isAuto" @click.stop="autoFromMenu">{{ text.auto }}<kbd v-if="menuKey('auto')" aria-hidden="true">{{ menuKey('auto') }}</kbd></button>
-          <button class="quick-button" :class="{ active: isSkipping }" :aria-pressed="isSkipping" @click.stop="fromMenu(toggleSkipping)">{{ text.skip }}<kbd v-if="menuKey('skip')" aria-hidden="true">{{ menuKey('skip') }}</kbd></button>
-          <button v-if="isMapOffered" class="quick-button" @click.stop="fromMenu(openMap)">{{ text.map }}<kbd v-if="menuKey('map')" aria-hidden="true">{{ menuKey('map') }}</kbd></button>
-          <button class="quick-button" @click.stop="fromMenu(() => { openPanel = 'settings' })">{{ text.settings }}<kbd v-if="menuKey('settings')" aria-hidden="true">{{ menuKey('settings') }}</kbd></button>
+      <div
+        v-if="isHudShown || openPanel !== 'none'"
+        v-show="isHudShown"
+        ref="quickMenu"
+        class="quick-menu"
+        :class="{ low: fullScreenPages !== null }"
+        :style="{ '--menu-right': `${menuRight}px`, ...fullScreenPages === null ? { bottom: `${quickMenuBottom}px` } : {} }"
+      >
+        <div
+          v-if="!isMenuFolded"
+          class="menu-buttons"
+        >
+          <button
+            class="quick-button"
+            :disabled="!canGoBackNow"
+            @click.stop="fromMenu(goBack)"
+          >{{ text.back }}<kbd
+            v-if="menuKey('back')"
+            aria-hidden="true"
+          >{{ menuKey('back') }}</kbd></button>
+          <button
+            class="quick-button"
+            @click.stop="fromMenu(openLog)"
+          >{{ text.log }}<kbd
+            v-if="menuKey('log')"
+            aria-hidden="true"
+          >{{ menuKey('log') }}</kbd></button>
+          <button
+            v-if="isJournalOffered"
+            class="quick-button"
+            @click.stop="fromMenu(() => { openPanel = 'journal' })"
+          >{{ text.journal }}<kbd
+            v-if="menuKey('journal')"
+            aria-hidden="true"
+          >{{ menuKey('journal') }}</kbd></button>
+          <button
+            class="quick-button"
+            :disabled="isGameLocked"
+            @click.stop="fromMenu(() => openSlots('save'))"
+          >{{ text.save }}<kbd
+            v-if="menuKey('save')"
+            aria-hidden="true"
+          >{{ menuKey('save') }}</kbd></button>
+          <button
+            class="quick-button"
+            :disabled="isGameLocked"
+            @click.stop="fromMenu(() => openSlots('load'))"
+          >{{ text.load }}<kbd
+            v-if="menuKey('load')"
+            aria-hidden="true"
+          >{{ menuKey('load') }}</kbd></button>
+          <button
+            v-if="canInspect"
+            class="quick-button"
+            :class="{ active: isStateShown }"
+            :aria-pressed="isStateShown"
+            @click.stop="fromMenu(() => { isStateShown = !isStateShown })"
+          >{{ text.state }}</button>
+          <button
+            class="quick-button auto-button"
+            :class="{ active: isAuto }"
+            :aria-pressed="isAuto"
+            @click.stop="autoFromMenu"
+          >{{ text.auto }}<kbd
+            v-if="menuKey('auto')"
+            aria-hidden="true"
+          >{{ menuKey('auto') }}</kbd></button>
+          <button
+            class="quick-button"
+            :class="{ active: isSkipping }"
+            :aria-pressed="isSkipping"
+            @click.stop="fromMenu(toggleSkipping)"
+          >{{ text.skip }}<kbd
+            v-if="menuKey('skip')"
+            aria-hidden="true"
+          >{{ menuKey('skip') }}</kbd></button>
+          <button
+            v-if="isMapOffered"
+            class="quick-button"
+            @click.stop="fromMenu(openMap)"
+          >{{ text.map }}<kbd
+            v-if="menuKey('map')"
+            aria-hidden="true"
+          >{{ menuKey('map') }}</kbd></button>
+          <button
+            class="quick-button"
+            @click.stop="fromMenu(() => { openPanel = 'settings' })"
+          >{{ text.settings }}<kbd
+            v-if="menuKey('settings')"
+            aria-hidden="true"
+          >{{ menuKey('settings') }}</kbd></button>
         </div>
         <button
           v-if="settings.menuButtons !== 'always'"
@@ -1842,7 +2009,10 @@ onUnmounted(() => {
           :aria-expanded="!isMenuFolded"
           @click.stop="toggleMenu"
         >
-          <span aria-hidden="true">☰</span><kbd v-if="menuKey('foldMenu')" aria-hidden="true">{{ menuKey('foldMenu') }}</kbd>
+          <span aria-hidden="true">☰</span><kbd
+            v-if="menuKey('foldMenu')"
+            aria-hidden="true"
+          >{{ menuKey('foldMenu') }}</kbd>
         </button>
       </div>
       <!-- Kept under the other panels: it takes the focus when the State button opens it, never as one of them closes. -->
@@ -1857,8 +2027,22 @@ onUnmounted(() => {
         @change="changeHeld"
         @close="isStateShown = false"
       />
-      <JournalPanel v-if="openPanel === 'journal'" :story="story" :snapshot="snapshot" :ending-ids="remembered.endingIds" :shows-keys="settings.showKeys" @close="openPanel = 'none'" />
-      <BacklogPanel v-if="openPanel === 'log'" :lines="backlogLines" :locked-note="lockedNote" :shows-keys="settings.showKeys" @close="openPanel = 'none'" @go-back="goBackTo" />
+      <JournalPanel
+        v-if="openPanel === 'journal'"
+        :story="story"
+        :snapshot="snapshot"
+        :ending-ids="remembered.endingIds"
+        :shows-keys="settings.showKeys"
+        @close="openPanel = 'none'"
+      />
+      <BacklogPanel
+        v-if="openPanel === 'log'"
+        :lines="backlogLines"
+        :locked-note="lockedNote"
+        :shows-keys="settings.showKeys"
+        @close="openPanel = 'none'"
+        @go-back="goBackTo"
+      />
       <SettingsPanel
         v-if="openPanel === 'settings'"
         v-model="settings"
@@ -1879,33 +2063,90 @@ onUnmounted(() => {
         @pick="pickSlot"
       />
       <Transition name="notice">
-        <div v-if="notice !== null" class="notice" role="status">{{ notice }}</div>
+        <div
+          v-if="notice !== null"
+          class="notice"
+          role="status"
+        >{{ notice }}</div>
       </Transition>
       <Transition name="title-card">
-        <div v-if="titleCard !== null" :key="titleCard.chapterId" class="title-card" aria-live="polite">
-          <p class="title-card-text" :class="reservedStyleClasses(RESERVED_STYLE_NAMES.chapterTitle)">{{ titleCard.title }}</p>
+        <div
+          v-if="titleCard !== null"
+          :key="titleCard.chapterId"
+          class="title-card"
+          aria-live="polite"
+        >
+          <p
+            class="title-card-text"
+            :class="reservedStyleClasses(RESERVED_STYLE_NAMES.chapterTitle)"
+          >{{ titleCard.title }}</p>
         </div>
       </Transition>
-      <div v-if="snapshot.step.type === 'end' || errorMessage !== null" class="end-screen" @click.stop>
+      <div
+        v-if="snapshot.step.type === 'end' || errorMessage !== null"
+        class="end-screen"
+        @click.stop
+      >
         <p :class="errorMessage === null ? ['ending-name', ...reservedStyleClasses(RESERVED_STYLE_NAMES.ending)] : []">{{ errorMessage ?? endingName ?? endWords }}</p>
-        <p v-if="errorMessage === null && story.project.endings.length > 0" class="endings-count">
+        <p
+          v-if="errorMessage === null && story.project.endings.length > 0"
+          class="endings-count"
+        >
           {{ storyText.endingsReached(endingsReached, endingsCounted) }}
         </p>
-        <p v-if="isConfirmingNewGame" id="end-confirm" class="end-confirm">{{ text.confirmNewGame(isToBeContinued) }}</p>
-        <div v-if="isConfirmingNewGame" class="end-actions">
-          <button class="end-button danger" @click="startNewGame">{{ text.newGame }}</button>
-          <button ref="cancelNewGameButton" class="end-button" aria-describedby="end-confirm" @click="cancelNewGame">{{ text.cancel }}</button>
+        <p
+          v-if="isConfirmingNewGame"
+          id="end-confirm"
+          class="end-confirm"
+        >{{ text.confirmNewGame(isToBeContinued) }}</p>
+        <div
+          v-if="isConfirmingNewGame"
+          class="end-actions"
+        >
+          <button
+            class="end-button danger"
+            @click="startNewGame"
+          >{{ text.newGame }}</button>
+          <button
+            ref="cancelNewGameButton"
+            class="end-button"
+            aria-describedby="end-confirm"
+            @click="cancelNewGame"
+          >{{ text.cancel }}</button>
         </div>
-        <div v-else class="end-actions">
+        <div
+          v-else
+          class="end-actions"
+        >
           <!-- First in order: one Tab from the end screen reaches it; never focused at once, so that the keys reading the last page cannot start the game again. -->
-          <button v-if="errorMessage === null" ref="newGameButton" class="end-button" @click="startNewGame">{{ text.newGame }}</button>
-          <button v-if="canGoBackNow" class="end-button" @click="goBack">{{ text.back }}</button>
-          <button v-if="isMapOffered && errorMessage === null" class="end-button" @click="openMap">{{ text.map }}</button>
-          <button class="end-button" @click="leave">← {{ leaveLabel }}</button>
+          <button
+            v-if="errorMessage === null"
+            ref="newGameButton"
+            class="end-button"
+            @click="startNewGame"
+          >{{ text.newGame }}</button>
+          <button
+            v-if="canGoBackNow"
+            class="end-button"
+            @click="goBack"
+          >{{ text.back }}</button>
+          <button
+            v-if="isMapOffered && errorMessage === null"
+            class="end-button"
+            @click="openMap"
+          >{{ text.map }}</button>
+          <button
+            class="end-button"
+            @click="leave"
+          >← {{ leaveLabel }}</button>
         </div>
       </div>
     </div>
-    <button class="leave-button" :aria-label="leaveLabel" @click="leave">← <span class="leave-label">{{ leaveLabel }} <kbd v-if="settings.showKeys">{{ escapeKey }}</kbd></span></button>
+    <button
+      class="leave-button"
+      :aria-label="leaveLabel"
+      @click="leave"
+    >← <span class="leave-label">{{ leaveLabel }} <kbd v-if="settings.showKeys">{{ escapeKey }}</kbd></span></button>
   </div>
 </template>
 

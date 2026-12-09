@@ -35,7 +35,7 @@ const highlighted = ref<string | null>(null)
 
 /** Playing from a point reached where the story goes only forward would take the player back: not while that holds. */
 function canPlayFrom(save: SaveData): boolean {
-  return props.ignoresLocks === true || !isStageLocked({ gameMode: save.stage.game ?? null, noGoingBack: save.stage.locked ?? null }, props.progress.endingIds.length > 0)
+  return props.ignoresLocks || !isStageLocked({ gameMode: save.stage.game ?? null, noGoingBack: save.stage.locked ?? null }, props.progress.endingIds.length > 0)
 }
 
 const CARD_WIDTH = 260
@@ -388,22 +388,60 @@ const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, 
 </script>
 
 <template>
-  <div ref="screen" class="map-screen" tabindex="-1" @keydown="onScreenKeydown">
+  <div
+    ref="screen"
+    class="map-screen"
+    tabindex="-1"
+    @keydown="onScreenKeydown"
+  >
     <header class="map-header">
-      <button class="close-button" @click="emit('close')">← {{ closeLabel }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
+      <button
+        class="close-button"
+        @click="emit('close')"
+      >← {{ closeLabel }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
       <h1>{{ story.project.name }} <span class="subtitle">{{ everyPath != null ? text.everyPath : text.routesExplored }}</span></h1>
-      <p v-if="map.endingsTotal > 0" class="endings">{{ text.endingsReached(map.endingsReached, map.endingsTotal) }}</p>
-      <button v-if="switchLabel !== undefined" class="close-button switch-button" @click="emit('switch')">{{ switchLabel }}</button>
-      <p v-if="map.nodes.length > 0" id="map-keys" class="keys-hint">
-        <kbd v-for="arrow in keysHint.arrows" :key="arrow">{{ arrow }}</kbd> {{ text.fromCardToCard }} ·
-        <kbd>{{ ctrlName }}</kbd> + <kbd v-for="arrow in keysHint.arrows" :key="arrow">{{ arrow }}</kbd> {{ text.turnPage }} ·
-        <kbd v-for="end in keysHint.ends" :key="end">{{ end }}</kbd> {{ text.startOrLastColumn }}
+      <p
+        v-if="map.endingsTotal > 0"
+        class="endings"
+      >{{ text.endingsReached(map.endingsReached, map.endingsTotal) }}</p>
+      <button
+        v-if="switchLabel !== undefined"
+        class="close-button switch-button"
+        @click="emit('switch')"
+      >{{ switchLabel }}</button>
+      <p
+        v-if="map.nodes.length > 0"
+        id="map-keys"
+        class="keys-hint"
+      >
+        <kbd
+          v-for="arrow in keysHint.arrows"
+          :key="arrow"
+        >{{ arrow }}</kbd> {{ text.fromCardToCard }} ·
+        <kbd>{{ ctrlName }}</kbd> + <kbd
+          v-for="arrow in keysHint.arrows"
+          :key="arrow"
+        >{{ arrow }}</kbd> {{ text.turnPage }} ·
+        <kbd
+          v-for="end in keysHint.ends"
+          :key="end"
+        >{{ end }}</kbd> {{ text.startOrLastColumn }}
       </p>
     </header>
-    <p v-if="everyPath != null && !everyPath.isWhole" class="partly">{{ text.partly }}</p>
+    <p
+      v-if="everyPath != null && !everyPath.isWhole"
+      class="partly"
+    >{{ text.partly }}</p>
 
-    <p v-if="map.nodes.length === 0" class="empty">{{ text.nothingExplored }}</p>
-    <div v-else class="map-area" :style="{ '--scrollbar-right': `${scrollbarRight}px`, '--scrollbar-bottom': `${scrollbarBottom}px` }">
+    <p
+      v-if="map.nodes.length === 0"
+      class="empty"
+    >{{ text.nothingExplored }}</p>
+    <div
+      v-else
+      class="map-area"
+      :style="{ '--scrollbar-right': `${scrollbarRight}px`, '--scrollbar-bottom': `${scrollbarBottom}px` }"
+    >
       <div
         ref="scroller"
         class="map-scroll"
@@ -414,12 +452,40 @@ const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, 
         @wheel.passive="forgetTurn"
         @pointerdown="forgetTurn"
       >
-        <div ref="mapContent" class="map" :style="{ width: `${layout.width}px`, height: `${layout.height}px` }">
-          <svg class="curves" :width="layout.width" :height="layout.height" aria-hidden="true">
-            <path v-for="curve in layout.curves" :key="curve.key" :d="curve.path" :data-under="curve.isUnder ? '' : undefined" />
-            <path v-for="curve in highlightedCurves" :key="`${curve.key}/highlighted`" class="highlighted" :d="curve.path" />
-            <template v-for="curve in layout.curves" :key="`${curve.key}/label`">
-              <text v-if="curve.label !== null" class="line-label" :class="{ highlighted: isHighlighted(curve) }" :x="curve.label.x" :y="curve.label.y">{{ curve.label.text }}</text>
+        <div
+          ref="mapContent"
+          class="map"
+          :style="{ width: `${layout.width}px`, height: `${layout.height}px` }"
+        >
+          <svg
+            class="curves"
+            :width="layout.width"
+            :height="layout.height"
+            aria-hidden="true"
+          >
+            <path
+              v-for="curve in layout.curves"
+              :key="curve.key"
+              :d="curve.path"
+              :data-under="curve.isUnder ? '' : undefined"
+            />
+            <path
+              v-for="curve in highlightedCurves"
+              :key="`${curve.key}/highlighted`"
+              class="highlighted"
+              :d="curve.path"
+            />
+            <template
+              v-for="curve in layout.curves"
+              :key="`${curve.key}/label`"
+            >
+              <text
+                v-if="curve.label !== null"
+                class="line-label"
+                :class="{ highlighted: isHighlighted(curve) }"
+                :x="curve.label.x"
+                :y="curve.label.y"
+              >{{ curve.label.text }}</text>
             </template>
           </svg>
           <section
@@ -433,18 +499,27 @@ const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, 
             :tabindex="tabIndexOf(node)"
             :aria-label="cardLabel(node)"
             :title="values.get(node.key)"
+            :style="{ left: `${layout.positions.get(node.key)?.x}px`, top: `${layout.positions.get(node.key)?.y}px`, width: `${CARD_WIDTH}px`, height: `${heightOf(node)}px` }"
             @focusin="chosenCard = node.key"
             @focus="focusedCard = node.key"
             @blur="focusedCard = null"
             @keydown="onCardKeydown($event, node)"
-            :style="{ left: `${layout.positions.get(node.key)?.x}px`, top: `${layout.positions.get(node.key)?.y}px`, width: `${CARD_WIDTH}px`, height: `${heightOf(node)}px` }"
           >
             <template v-if="node.type === 'point'">
-              <div class="point-header" :style="{ height: `${HEADER_HEIGHT - CARD_PADDING_TOP}px` }">
+              <div
+                class="point-header"
+                :style="{ height: `${HEADER_HEIGHT - CARD_PADDING_TOP}px` }"
+              >
                 <p class="chapter">{{ node.chapterTitle ?? text.untitledChapter }}</p>
                 <h2>{{ node.decisionName }}</h2>
               </div>
-              <p v-if="valuesShownOf === node.key" :id="`map-values-${node.key}`" class="values" :style="{ top: `${HEADER_HEIGHT}px` }" @click="valuesShownOf = null">{{ values.get(node.key) }}</p>
+              <p
+                v-if="valuesShownOf === node.key"
+                :id="`map-values-${node.key}`"
+                class="values"
+                :style="{ top: `${HEADER_HEIGHT}px` }"
+                @click="valuesShownOf = null"
+              >{{ values.get(node.key) }}</p>
               <ul class="options">
                 <li
                   v-for="option in node.options"
@@ -480,10 +555,21 @@ const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, 
               >
                 i
               </button>
-              <button v-if="canPlayFrom(node.point.save)" class="play-button" :tabindex="tabIndexOf(node)" @click="emit('play', node.point.save)">{{ text.playFromHere }}</button>
-              <p v-else class="forward-only">{{ text.forwardOnly }}</p>
+              <button
+                v-if="canPlayFrom(node.point.save)"
+                class="play-button"
+                :tabindex="tabIndexOf(node)"
+                @click="emit('play', node.point.save)"
+              >{{ text.playFromHere }}</button>
+              <p
+                v-else
+                class="forward-only"
+              >{{ text.forwardOnly }}</p>
             </template>
-            <p v-else class="ending">{{ node.endingName === null ? text.theEnd : `★ ${node.endingName}` }}</p>
+            <p
+              v-else
+              class="ending"
+            >{{ node.endingName === null ? text.theEnd : `★ ${node.endingName}` }}</p>
           </section>
         </div>
       </div>

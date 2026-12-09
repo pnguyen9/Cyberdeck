@@ -119,7 +119,7 @@ describe('a story in several languages', () => {
     const roof = both.chapters.find(chapter => chapter.id === both.project.chapterOrder[1])!
     const renamed = withTextOf(roof, { ...chapterIn(roof, 'fr', both.project), title: 'Le Toit' }, both.project)
     expect(chapterIn(renamed, 'fr', both.project)).toMatchObject({ title: 'Le Toit', hollow: true })
-    const hollowInFirst = withTextOf(undefined, { ...roof, id: 'new', title: 'Nouveau', nodes: [], language: 'fr' } as ChapterDocument, both.project)
+    const hollowInFirst = withTextOf(undefined, { ...roof, id: 'new', title: 'Nouveau', nodes: [], language: 'fr' }, both.project)
     const { translations: _translations, ...firstText } = hollowInFirst
     const conditioned = withTextOf(hollowInFirst, firstText, both.project)
     expect(chapterIn(conditioned, 'en', both.project).hollow).toBe(true)

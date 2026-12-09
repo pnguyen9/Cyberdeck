@@ -26,14 +26,32 @@ async function pickFolder() {
 <template>
   <label class="field">
     <span>{{ text.name }}</span>
-    <input ref="nameInput" v-model="name" class="text-input" :maxlength="MAXIMUM_PROFILE_NAME_LENGTH" autocomplete="off">
+    <input
+      ref="nameInput"
+      v-model="name"
+      class="text-input"
+      :maxlength="MAXIMUM_PROFILE_NAME_LENGTH"
+      autocomplete="off"
+    >
   </label>
-  <div v-if="store.choosesSaveFolder" class="field">
+  <div
+    v-if="store.choosesSaveFolder"
+    class="field"
+  >
     <span>{{ text.savesGoTo }}</span>
     <div class="folder-choice">
       <code class="folder-path">{{ folder ?? defaultFolder }}</code>
-      <button class="button" type="button" @click="pickFolder">{{ text.change }}</button>
-      <button v-if="folder !== null" class="link-button" type="button" @click="folder = null">{{ text.useDefault }}</button>
+      <button
+        class="button"
+        type="button"
+        @click="pickFolder"
+      >{{ text.change }}</button>
+      <button
+        v-if="folder !== null"
+        class="link-button"
+        type="button"
+        @click="folder = null"
+      >{{ text.useDefault }}</button>
     </div>
   </div>
 </template>

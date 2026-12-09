@@ -186,15 +186,33 @@ useUnsavedChanges(() => hasChanges.value, ask)
       @submit="save"
       @cancel="isChanged && ask(() => {})"
     />
-    <ul v-if="preview.problems.length > 0" class="problems">
-      <li v-for="(problem, problemIndex) in preview.problems" :key="problemIndex" :class="problem.severity">
+    <ul
+      v-if="preview.problems.length > 0"
+      class="problems"
+    >
+      <li
+        v-for="(problem, problemIndex) in preview.problems"
+        :key="problemIndex"
+        :class="problem.severity"
+      >
         <strong v-if="problem.line > 0">{{ lineLabels.line(problem.line) }}</strong><template v-if="problem.line > 0"> — </template>{{ problemMessage(problem, locale) }}
       </li>
     </ul>
     <div class="actions">
-      <button class="button primary" :disabled="preview.hasErrors || !isChanged" @click="save">{{ common.save }}</button>
-      <button class="button" :disabled="!isChanged" @click="draft = baseText">{{ text.undoChanges }}</button>
-      <span v-if="isChanged" class="muted">{{ text.notSavedYet }}</span>
+      <button
+        class="button primary"
+        :disabled="preview.hasErrors || !isChanged"
+        @click="save"
+      >{{ common.save }}</button>
+      <button
+        class="button"
+        :disabled="!isChanged"
+        @click="draft = baseText"
+      >{{ text.undoChanges }}</button>
+      <span
+        v-if="isChanged"
+        class="muted"
+      >{{ text.notSavedYet }}</span>
     </div>
 
     <h2 class="section-title">{{ text.cssOfStyles }}</h2>
@@ -210,26 +228,56 @@ useUnsavedChanges(() => hasChanges.value, ask)
       :aria-label="text.cssOfStyles"
       :placeholder="'.ghost {\n  color: #8af;\n  text-shadow: 0 0 6px #8af;\n  animation: drift 2s ease-in-out infinite;\n}\n@keyframes drift {\n  50% { opacity: 0.6; }\n}'"
     />
-    <p v-if="checkedCss.classes.length > 0" class="muted">{{ text.stylesFromCss(checkedCss.classes.join(', ')) }}</p>
-    <ul v-if="checkedCss.dropped.length > 0" class="problems">
-      <li v-for="(entry, droppedIndex) in checkedCss.dropped" :key="droppedIndex" class="warning">
+    <p
+      v-if="checkedCss.classes.length > 0"
+      class="muted"
+    >{{ text.stylesFromCss(checkedCss.classes.join(', ')) }}</p>
+    <ul
+      v-if="checkedCss.dropped.length > 0"
+      class="problems"
+    >
+      <li
+        v-for="(entry, droppedIndex) in checkedCss.dropped"
+        :key="droppedIndex"
+        class="warning"
+      >
         {{ text.leftOut }} <code>{{ entry.text }}</code> — {{ cssReasonText(entry, locale) }}.
       </li>
     </ul>
-    <div v-if="tooLong.length > 0" class="problems">
+    <div
+      v-if="tooLong.length > 0"
+      class="problems"
+    >
       <p class="warning">
         {{ text.pagesTooLong(tooLong.length) }}
       </p>
       <ul class="pages">
-        <li v-for="page in tooLong" :key="page.nodeId">
-          <button class="link-button" @click="openStoryboard(page.documentId, page.nodeId)">{{ placeOf(page.documentId, page.nodeId) }}</button>
+        <li
+          v-for="page in tooLong"
+          :key="page.nodeId"
+        >
+          <button
+            class="link-button"
+            @click="openStoryboard(page.documentId, page.nodeId)"
+          >{{ placeOf(page.documentId, page.nodeId) }}</button>
         </li>
       </ul>
     </div>
     <div class="actions">
-      <button class="button primary" :disabled="!isCssChanged || isCssTooLong" @click="saveCss">{{ text.saveCss }}</button>
-      <span v-if="isCssTooLong" class="error">{{ text.cssTooLong(MAXIMUM_CSS_LENGTH) }}</span>
-      <button class="button" :disabled="!isCssChanged" @click="cssDraft = project.css">{{ text.undoChanges }}</button>
+      <button
+        class="button primary"
+        :disabled="!isCssChanged || isCssTooLong"
+        @click="saveCss"
+      >{{ text.saveCss }}</button>
+      <span
+        v-if="isCssTooLong"
+        class="error"
+      >{{ text.cssTooLong(MAXIMUM_CSS_LENGTH) }}</span>
+      <button
+        class="button"
+        :disabled="!isCssChanged"
+        @click="cssDraft = project.css"
+      >{{ text.undoChanges }}</button>
     </div>
 
     <h2 class="section-title">{{ text.titleCards }}</h2>
@@ -248,32 +296,74 @@ useUnsavedChanges(() => hasChanges.value, ask)
     </p>
 
     <h2 class="section-title">{{ text.declaredInChapters }}</h2>
-    <p v-if="local.length > 0" class="muted">{{ text.inChaptersHelp }}</p>
-    <p v-if="local.length === 0" class="muted">{{ text.noneInChapters }}</p>
-    <ul v-else class="entries">
-      <li v-for="entry in local" :key="`${entry.name.kind}:${entry.name.id}`" class="entry">
+    <p
+      v-if="local.length > 0"
+      class="muted"
+    >{{ text.inChaptersHelp }}</p>
+    <p
+      v-if="local.length === 0"
+      class="muted"
+    >{{ text.noneInChapters }}</p>
+    <ul
+      v-else
+      class="entries"
+    >
+      <li
+        v-for="entry in local"
+        :key="`${entry.name.kind}:${entry.name.id}`"
+        class="entry"
+      >
         <span class="definition">{{ describeDefinition(entry.name.kind, entry.name.id) }}</span>
         <span class="muted">{{ placeOf(entry.documentId, entry.nodeId) }}</span>
         <span class="entry-actions">
-          <button class="link-button" @click="openStoryboard(entry.documentId, entry.nodeId)">{{ text.show }}</button>
-          <button v-if="entry.name.kind !== 'style'" class="link-button" @click="openIndex(entry.name.kind, entry.name.id)">{{ text.uses }}</button>
-          <button class="link-button" @click="moveHere(entry)">{{ text.moveToDefinitions }}</button>
+          <button
+            class="link-button"
+            @click="openStoryboard(entry.documentId, entry.nodeId)"
+          >{{ text.show }}</button>
+          <button
+            v-if="entry.name.kind !== 'style'"
+            class="link-button"
+            @click="openIndex(entry.name.kind, entry.name.id)"
+          >{{ text.uses }}</button>
+          <button
+            class="link-button"
+            @click="moveHere(entry)"
+          >{{ text.moveToDefinitions }}</button>
         </span>
       </li>
     </ul>
 
     <h2 class="section-title">{{ text.madeByUse }}</h2>
-    <p v-if="implicit.length === 0" class="muted">{{ text.none }}</p>
+    <p
+      v-if="implicit.length === 0"
+      class="muted"
+    >{{ text.none }}</p>
     <template v-else>
       <p class="muted">{{ text.implicitHelp }}</p>
       <ul class="entries">
-        <li v-for="entry in implicit" :key="`${entry.name.kind}:${entry.name.id}`" class="entry">
+        <li
+          v-for="entry in implicit"
+          :key="`${entry.name.kind}:${entry.name.id}`"
+          class="entry"
+        >
           <span class="definition">{{ describeDefinition(entry.name.kind, entry.name.id) }}</span>
           <span class="muted">{{ entry.place === null ? indexText.usedNowhere(entry.name.kind) : text.firstIn(placeOf(entry.place.documentId, entry.place.nodeId)) }}</span>
           <span class="entry-actions">
-            <button v-if="entry.name.kind !== 'style' && entry.place !== null" class="link-button" @click="openIndex(entry.name.kind, entry.name.id)">{{ text.uses }}</button>
-            <button v-if="entry.place === null" class="link-button" @click="removeUnused(entry.name)">{{ common.remove }}</button>
-            <button v-if="entry.name.kind !== 'style'" class="link-button" @click="declare(entry.name)">{{ text.declareHere }}</button>
+            <button
+              v-if="entry.name.kind !== 'style' && entry.place !== null"
+              class="link-button"
+              @click="openIndex(entry.name.kind, entry.name.id)"
+            >{{ text.uses }}</button>
+            <button
+              v-if="entry.place === null"
+              class="link-button"
+              @click="removeUnused(entry.name)"
+            >{{ common.remove }}</button>
+            <button
+              v-if="entry.name.kind !== 'style'"
+              class="link-button"
+              @click="declare(entry.name)"
+            >{{ text.declareHere }}</button>
           </span>
         </li>
       </ul>

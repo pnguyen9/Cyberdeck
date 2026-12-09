@@ -108,9 +108,20 @@ onUnmounted(() => {
       :aria-label="option.id === waitedOptionId ? text.takenWhenTimeRunsOut(option.text) : undefined"
       @click.stop="choose(option.id)"
     >
-      <span v-if="option.id === waitedOptionId" class="clock" aria-hidden="true">⏱ </span>{{ option.text }}
-      <span v-if="option.id === waitedOptionId" class="time" aria-hidden="true">
-        <span class="time-left" :style="timeBarStyle" />
+      <span
+        v-if="option.id === waitedOptionId"
+        class="clock"
+        aria-hidden="true"
+      >⏱ </span>{{ option.text }}
+      <span
+        v-if="option.id === waitedOptionId"
+        class="time"
+        aria-hidden="true"
+      >
+        <span
+          class="time-left"
+          :style="timeBarStyle"
+        />
       </span>
     </button>
   </div>

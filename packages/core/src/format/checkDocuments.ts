@@ -85,14 +85,14 @@ function object<Shape extends object>(shape: { [Key in keyof Shape]: Check<Shape
  * taken away. Kept apart from the shape, which then never holds it false.
  */
 function withFlag<Shape extends object, Field extends string>(field: Field, check: Check<Shape>): Check<Shape & { [Key in Field]?: true }> {
-  return (value, path) => (record(value, path)[field] === true ? { ...check(value, path), [field]: true } : check(value, path)) as Shape & { [Key in Field]?: true }
+  return (value, path) => (record(value, path)[field] === true ? { ...check(value, path), [field]: true } : check(value, path))
 }
 
 /** A field kept only when there is one: a later version's, which earlier documents do not have. */
 function withOptional<Shape extends object, Field extends string, Value>(field: Field, fieldCheck: Check<Value>, check: Check<Shape>): Check<Shape & { [Key in Field]?: Value }> {
   return (value, path) => {
     const written = record(value, path)[field]
-    return (written === undefined ? check(value, path) : { ...check(value, path), [field]: fieldCheck(written, `${path}.${field}`) }) as Shape & { [Key in Field]?: Value }
+    return (written === undefined ? check(value, path) : { ...check(value, path), [field]: fieldCheck(written, `${path}.${field}`) })
   }
 }
 

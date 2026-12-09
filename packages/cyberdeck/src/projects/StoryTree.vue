@@ -47,9 +47,18 @@ const stateClasses = (entryId: string) => ({
 
 <template>
   <ol class="sequence">
-    <li v-for="node in nodes" :key="node.id">
-      <div v-if="node.type === 'loop'" class="condition">
-        <section class="branch loop" :style="{ '--branch-color': branchColor(entryOf(node.id)?.branch ?? '') }">
+    <li
+      v-for="node in nodes"
+      :key="node.id"
+    >
+      <div
+        v-if="node.type === 'loop'"
+        class="condition"
+      >
+        <section
+          class="branch loop"
+          :style="{ '--branch-color': branchColor(entryOf(node.id)?.branch ?? '') }"
+        >
           <header
             :id="`entry-${node.id}`"
             :ref="element => register(node.id, element)"
@@ -67,7 +76,10 @@ const stateClasses = (entryId: string) => ({
             :nodes="node.nodes"
             @pick="(entryId, event) => emit('pick', entryId, event)"
           />
-          <p v-else class="nothing">{{ text.nothing }}</p>
+          <p
+            v-else
+            class="nothing"
+          >{{ text.nothing }}</p>
         </section>
         <div
           :id="`entry-${node.id}/end`"
@@ -79,7 +91,10 @@ const stateClasses = (entryId: string) => ({
           {{ text.backToStart }}
         </div>
       </div>
-      <div v-else-if="node.type === 'condition'" class="condition">
+      <div
+        v-else-if="node.type === 'condition'"
+        class="condition"
+      >
         <div class="branches">
           <section
             v-for="(branch, branchIndex) in node.branches"
@@ -104,8 +119,11 @@ const stateClasses = (entryId: string) => ({
               v-bind="props"
               :nodes="branch.nodes"
               @pick="(entryId, event) => emit('pick', entryId, event)"
-              />
-            <p v-else class="nothing">{{ text.nothing }}</p>
+            />
+            <p
+              v-else
+              class="nothing"
+            >{{ text.nothing }}</p>
           </section>
         </div>
         <div
@@ -133,9 +151,15 @@ const stateClasses = (entryId: string) => ({
         <template v-if="node.type === 'page'">
           <span class="number">{{ numberOf(node.id) }}</span>
           <span class="line">
-            <strong v-if="speakerName(node.speakerId) !== null" class="speaker">{{ speakerName(node.speakerId) }}</strong>{{ node.text }}
+            <strong
+              v-if="speakerName(node.speakerId) !== null"
+              class="speaker"
+            >{{ speakerName(node.speakerId) }}</strong>{{ node.text }}
           </span>
-          <span v-if="node.commandsBefore.length + node.inlineCommands.length > 0" class="staging">◧ {{ node.commandsBefore.length + node.inlineCommands.length }}</span>
+          <span
+            v-if="node.commandsBefore.length + node.inlineCommands.length > 0"
+            class="staging"
+          >◧ {{ node.commandsBefore.length + node.inlineCommands.length }}</span>
         </template>
         <template v-else-if="node.type === 'choice'">
           <span class="number">{{ numberOf(node.id) }}</span>

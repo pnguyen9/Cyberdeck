@@ -83,32 +83,71 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown, true))
   >
     <header class="dialog-header">
       <h2 id="shortcuts-title">{{ text.keyboardShortcuts }}</h2>
-      <button class="button small" @click="isPanelOpen = false">{{ text.close }} <kbd>{{ text.keyNames.Escape }}</kbd></button>
+      <button
+        class="button small"
+        @click="isPanelOpen = false"
+      >{{ text.close }} <kbd>{{ text.keyNames.Escape }}</kbd></button>
     </header>
     <p class="muted">{{ text.changeHelp }}</p>
 
-    <p v-if="pending !== null" class="pending" role="alert">
+    <p
+      v-if="pending !== null"
+      class="pending"
+      role="alert"
+    >
       {{ text.alreadyUsed(describeChord(pending.chord), pending.conflicts.map(labelOf)) }}
-      <button class="button small primary" @click="confirm">{{ text.useFor(labelOf(pending.actionId)) }}</button>
-      <button class="button small" @click="pending = null">{{ text.keepAsItWas }}</button>
+      <button
+        class="button small primary"
+        @click="confirm"
+      >{{ text.useFor(labelOf(pending.actionId)) }}</button>
+      <button
+        class="button small"
+        @click="pending = null"
+      >{{ text.keepAsItWas }}</button>
     </p>
 
-    <section v-for="group in groups" :key="group.screen" class="group">
+    <section
+      v-for="group in groups"
+      :key="group.screen"
+      class="group"
+    >
       <h3 class="section-title">{{ text.screens[group.screen] }}</h3>
-      <div v-for="action in group.actions" :key="action.id" class="row">
+      <div
+        v-for="action in group.actions"
+        :key="action.id"
+        class="row"
+      >
         <span>{{ labelOf(action.id) }}</span>
         <span class="keys">
-          <button class="keys-button" :class="{ capturing: capturing === action.id }" @click="capturing = action.id">
+          <button
+            class="keys-button"
+            :class="{ capturing: capturing === action.id }"
+            @click="capturing = action.id"
+          >
             <template v-if="capturing === action.id">{{ text.pressNewKeys }}</template>
             <template v-else-if="action.keys.length === 0">{{ text.noKeys }}</template>
-            <kbd v-for="key in action.keys" v-else :key="key">{{ key }}</kbd>
+            <kbd
+              v-for="key in action.keys"
+              v-else
+              :key="key"
+            >{{ key }}</kbd>
           </button>
-          <button class="link-button" @click="reset(action.id)">{{ text.default }}</button>
+          <button
+            class="link-button"
+            @click="reset(action.id)"
+          >{{ text.default }}</button>
         </span>
       </div>
-      <p v-for="fixed in group.fixed" :key="fixed" class="fixed muted">{{ fixed }}</p>
+      <p
+        v-for="fixed in group.fixed"
+        :key="fixed"
+        class="fixed muted"
+      >{{ fixed }}</p>
     </section>
-    <button class="link-button" @click="resetAll">{{ text.resetAll }}</button>
+    <button
+      class="link-button"
+      @click="resetAll"
+    >{{ text.resetAll }}</button>
   </dialog>
 </template>
 

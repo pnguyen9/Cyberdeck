@@ -117,19 +117,46 @@ useDialogFocus(() => categoryArea.value)
 </script>
 
 <template>
-  <div class="overlay" role="dialog" :aria-label="text.settings" @click.stop @wheel.stop @contextmenu.stop.prevent @keydown="keepScrollingKeys">
+  <div
+    class="overlay"
+    role="dialog"
+    :aria-label="text.settings"
+    @click.stop
+    @wheel.stop
+    @contextmenu.stop.prevent
+    @keydown="keepScrollingKeys"
+  >
     <header class="overlay-header">
       <h2>{{ text.settings }}</h2>
-      <button class="close-button" @click="emit('close')">{{ text.close }} <kbd v-if="settings.showKeys">{{ describeInput({ type: 'key', code: 'Escape' }) }}</kbd></button>
+      <button
+        class="close-button"
+        @click="emit('close')"
+      >{{ text.close }} <kbd v-if="settings.showKeys">{{ describeInput({ type: 'key', code: 'Escape' }) }}</kbd></button>
     </header>
 
-    <div v-if="scope != null" class="scope" role="radiogroup" :aria-label="text.scopeOf(scope.gameName)">
+    <div
+      v-if="scope != null"
+      class="scope"
+      role="radiogroup"
+      :aria-label="text.scopeOf(scope.gameName)"
+    >
       <span>{{ text.scopeOf(scope.gameName) }}</span>
-      <label><input type="radio" :checked="!scope.isOwn" @change="emit('scope', false)"> {{ text.profileSettings }}</label>
-      <label><input type="radio" :checked="scope.isOwn" @change="emit('scope', true)"> {{ text.ownSettings }}</label>
+      <label><input
+        type="radio"
+        :checked="!scope.isOwn"
+        @change="emit('scope', false)"
+      > {{ text.profileSettings }}</label>
+      <label><input
+        type="radio"
+        :checked="scope.isOwn"
+        @change="emit('scope', true)"
+      > {{ text.ownSettings }}</label>
     </div>
 
-    <nav class="categories" :aria-label="text.settings">
+    <nav
+      class="categories"
+      :aria-label="text.settings"
+    >
       <button
         v-for="name in CATEGORIES"
         :key="name"
@@ -142,7 +169,13 @@ useDialogFocus(() => categoryArea.value)
       </button>
     </nav>
 
-    <section v-if="category === 'general'" ref="categoryArea" class="category general panel-focus" tabindex="0" :aria-label="text.categories.general">
+    <section
+      v-if="category === 'general'"
+      ref="categoryArea"
+      class="category general panel-focus"
+      tabindex="0"
+      :aria-label="text.categories.general"
+    >
       <label class="setting">
         <span class="setting-name">{{ text.textSpeed }}</span>
         <input
@@ -157,33 +190,72 @@ useDialogFocus(() => categoryArea.value)
         <span class="setting-value">{{ isInstant() ? text.instant : text.speed(settings.textSpeed) }}</span>
       </label>
       <label class="check">
-        <input type="checkbox" :checked="isInstant()" @change="setInstant(($event.target as HTMLInputElement).checked)">
+        <input
+          type="checkbox"
+          :checked="isInstant()"
+          @change="setInstant(($event.target as HTMLInputElement).checked)"
+        >
         {{ text.showPagesAtOnce }}
       </label>
       <label class="setting">
         <span class="setting-name">{{ text.music }}</span>
-        <input type="range" min="0" max="100" :value="Math.round(settings.musicVolume * 100)" :aria-label="text.musicVolume" @input="update({ musicVolume: Number(($event.target as HTMLInputElement).value) / 100 })">
+        <input
+          type="range"
+          min="0"
+          max="100"
+          :value="Math.round(settings.musicVolume * 100)"
+          :aria-label="text.musicVolume"
+          @input="update({ musicVolume: Number(($event.target as HTMLInputElement).value) / 100 })"
+        >
         <span class="setting-value">{{ text.percent(Math.round(settings.musicVolume * 100)) }}</span>
       </label>
       <label class="setting">
         <span class="setting-name">{{ text.soundEffects }}</span>
-        <input type="range" min="0" max="100" :value="Math.round(settings.soundVolume * 100)" :aria-label="text.soundEffectsVolume" @input="update({ soundVolume: Number(($event.target as HTMLInputElement).value) / 100 })">
+        <input
+          type="range"
+          min="0"
+          max="100"
+          :value="Math.round(settings.soundVolume * 100)"
+          :aria-label="text.soundEffectsVolume"
+          @input="update({ soundVolume: Number(($event.target as HTMLInputElement).value) / 100 })"
+        >
         <span class="setting-value">{{ text.percent(Math.round(settings.soundVolume * 100)) }}</span>
       </label>
       <label class="setting">
         <span class="setting-name">{{ text.voices }}</span>
-        <input type="range" min="0" max="100" :value="Math.round(settings.voiceVolume * 100)" :aria-label="text.voicesVolume" @input="update({ voiceVolume: Number(($event.target as HTMLInputElement).value) / 100 })">
+        <input
+          type="range"
+          min="0"
+          max="100"
+          :value="Math.round(settings.voiceVolume * 100)"
+          :aria-label="text.voicesVolume"
+          @input="update({ voiceVolume: Number(($event.target as HTMLInputElement).value) / 100 })"
+        >
         <span class="setting-value">{{ text.percent(Math.round(settings.voiceVolume * 100)) }}</span>
       </label>
       <label class="setting">
         <span class="setting-name">{{ text.autoSpeed }}</span>
-        <input type="range" :min="AUTO_SPEED_RANGE.slowest" :max="AUTO_SPEED_RANGE.fastest" :value="settings.autoSpeed" :aria-label="text.autoSpeedLabel" @input="update({ autoSpeed: Number(($event.target as HTMLInputElement).value) })">
+        <input
+          type="range"
+          :min="AUTO_SPEED_RANGE.slowest"
+          :max="AUTO_SPEED_RANGE.fastest"
+          :value="settings.autoSpeed"
+          :aria-label="text.autoSpeedLabel"
+          @input="update({ autoSpeed: Number(($event.target as HTMLInputElement).value) })"
+        >
         <span class="setting-value">{{ text.speed(settings.autoSpeed) }} · {{ text.autoSpeedHelp }}</span>
       </label>
-      <button class="wide-button" @click="resetSpeedAndVolumes">{{ text.defaultSpeedAndVolumes }}</button>
+      <button
+        class="wide-button"
+        @click="resetSpeedAndVolumes"
+      >{{ text.defaultSpeedAndVolumes }}</button>
       <div class="setting">
         <span class="setting-name">{{ text.menuButtons }}</span>
-        <div class="choices" role="radiogroup" :aria-label="text.menuButtons">
+        <div
+          class="choices"
+          role="radiogroup"
+          :aria-label="text.menuButtons"
+        >
           <button
             v-for="choice in MENU_BUTTONS"
             :key="choice"
@@ -198,17 +270,36 @@ useDialogFocus(() => categoryArea.value)
         </div>
         <span class="setting-value">{{ text.menuButtonsHelp[settings.menuButtons] }}</span>
       </div>
-      <button class="wide-button" @click="emit('toggleFullscreen')">{{ isFullscreen ? text.leaveFullscreen : text.fullscreen }}</button>
-      <label v-if="languageChoice !== undefined" class="setting">
+      <button
+        class="wide-button"
+        @click="emit('toggleFullscreen')"
+      >{{ isFullscreen ? text.leaveFullscreen : text.fullscreen }}</button>
+      <label
+        v-if="languageChoice !== undefined"
+        class="setting"
+      >
         <span class="setting-name">{{ text.language }}</span>
-        <LanguageSelect v-model="languageChoice" class="language" />
+        <LanguageSelect
+          v-model="languageChoice"
+          class="language"
+        />
       </label>
     </section>
 
-    <section v-else-if="category === 'accessibility'" ref="categoryArea" class="category general panel-focus" tabindex="0" :aria-label="text.categories.accessibility">
+    <section
+      v-else-if="category === 'accessibility'"
+      ref="categoryArea"
+      class="category general panel-focus"
+      tabindex="0"
+      :aria-label="text.categories.accessibility"
+    >
       <div class="setting">
         <span class="setting-name">{{ text.interfaceSize }}</span>
-        <div class="choices" role="radiogroup" :aria-label="text.interfaceSize">
+        <div
+          class="choices"
+          role="radiogroup"
+          :aria-label="text.interfaceSize"
+        >
           <button
             v-for="scale in INTERFACE_SCALES"
             :key="scale"
@@ -225,7 +316,11 @@ useDialogFocus(() => categoryArea.value)
       </div>
       <div class="setting">
         <span class="setting-name">{{ text.textSize }}</span>
-        <div class="choices" role="radiogroup" :aria-label="text.textSize">
+        <div
+          class="choices"
+          role="radiogroup"
+          :aria-label="text.textSize"
+        >
           <button
             v-for="scale in TEXT_SCALES"
             :key="scale"
@@ -241,34 +336,66 @@ useDialogFocus(() => categoryArea.value)
         <span class="setting-value">{{ textSizeHelp }}</span>
       </div>
       <label class="check">
-        <input type="checkbox" :checked="settings.readableFont" @change="update({ readableFont: ($event.target as HTMLInputElement).checked })">
+        <input
+          type="checkbox"
+          :checked="settings.readableFont"
+          @change="update({ readableFont: ($event.target as HTMLInputElement).checked })"
+        >
         {{ text.readableFont }}
       </label>
       <label class="check">
-        <input type="checkbox" :checked="settings.strongContrast" @change="update({ strongContrast: ($event.target as HTMLInputElement).checked })">
+        <input
+          type="checkbox"
+          :checked="settings.strongContrast"
+          @change="update({ strongContrast: ($event.target as HTMLInputElement).checked })"
+        >
         {{ text.strongContrast }}
       </label>
       <label class="check">
-        <input type="checkbox" :checked="settings.readAloud" :disabled="!canReadAloud" @change="update({ readAloud: ($event.target as HTMLInputElement).checked })">
+        <input
+          type="checkbox"
+          :checked="settings.readAloud"
+          :disabled="!canReadAloud"
+          @change="update({ readAloud: ($event.target as HTMLInputElement).checked })"
+        >
         {{ text.readAloud }}
       </label>
       <p class="setting-value hint">{{ canReadAloud ? text.readAloudHelp : text.readAloudUnavailable }}</p>
       <label class="check">
-        <input type="checkbox" :checked="settings.untimedChoices" @change="update({ untimedChoices: ($event.target as HTMLInputElement).checked })">
+        <input
+          type="checkbox"
+          :checked="settings.untimedChoices"
+          @change="update({ untimedChoices: ($event.target as HTMLInputElement).checked })"
+        >
         {{ text.untimedChoices }}
       </label>
       <label class="check">
-        <input type="checkbox" :checked="settings.captions" @change="update({ captions: ($event.target as HTMLInputElement).checked })">
+        <input
+          type="checkbox"
+          :checked="settings.captions"
+          @change="update({ captions: ($event.target as HTMLInputElement).checked })"
+        >
         {{ text.captions }}
       </label>
       <label class="check">
-        <input type="checkbox" :checked="settings.showKeys" @change="update({ showKeys: ($event.target as HTMLInputElement).checked })">
+        <input
+          type="checkbox"
+          :checked="settings.showKeys"
+          @change="update({ showKeys: ($event.target as HTMLInputElement).checked })"
+        >
         {{ text.showKeys }}
       </label>
-      <p v-if="settings.showKeys && !knowsKeyboardLayout()" class="setting-value hint">{{ text.keyPositions }}</p>
+      <p
+        v-if="settings.showKeys && !knowsKeyboardLayout()"
+        class="setting-value hint"
+      >{{ text.keyPositions }}</p>
       <div class="setting">
         <span class="setting-name">{{ text.namePlate }}</span>
-        <div class="choices" role="radiogroup" :aria-label="text.namePlate">
+        <div
+          class="choices"
+          role="radiogroup"
+          :aria-label="text.namePlate"
+        >
           <button
             v-for="motion in NAME_PLATE_MOTIONS"
             :key="motion"
@@ -281,7 +408,12 @@ useDialogFocus(() => categoryArea.value)
             {{ text.namePlateMotions[motion] }}
           </button>
         </div>
-        <div v-if="settings.namePlateMotion === 'fixed'" class="choices" role="radiogroup" :aria-label="text.namePlatePlace">
+        <div
+          v-if="settings.namePlateMotion === 'fixed'"
+          class="choices"
+          role="radiogroup"
+          :aria-label="text.namePlatePlace"
+        >
           <button
             v-for="place in NAME_PLATE_PLACES"
             :key="place"
@@ -297,7 +429,11 @@ useDialogFocus(() => categoryArea.value)
       </div>
       <div class="setting">
         <span class="setting-name">{{ text.motion }}</span>
-        <div class="choices" role="radiogroup" :aria-label="text.motion">
+        <div
+          class="choices"
+          role="radiogroup"
+          :aria-label="text.motion"
+        >
           <button
             v-for="choice in MOTION_CHOICES"
             :key="choice"
@@ -313,26 +449,60 @@ useDialogFocus(() => categoryArea.value)
         <span class="setting-value">{{ text.motionHelp }}</span>
       </div>
       <p class="setting-value">{{ text.accessibilityHelp }}</p>
-      <button class="wide-button" @click="resetAccessibility">{{ text.defaultAccessibility }}</button>
+      <button
+        class="wide-button"
+        @click="resetAccessibility"
+      >{{ text.defaultAccessibility }}</button>
     </section>
 
-    <section v-else ref="categoryArea" class="category keys panel-focus" tabindex="0" :aria-label="text.keys">
-      <div v-for="action in PLAYER_ACTIONS" :key="action" class="key-row" :class="{ listening: listeningFor === action }">
+    <section
+      v-else
+      ref="categoryArea"
+      class="category keys panel-focus"
+      tabindex="0"
+      :aria-label="text.keys"
+    >
+      <div
+        v-for="action in PLAYER_ACTIONS"
+        :key="action"
+        class="key-row"
+        :class="{ listening: listeningFor === action }"
+      >
         <span class="setting-name">{{ actionLabel(action) }}</span>
         <span class="inputs">
-          <span v-for="input in settings.bindings[action]" :key="JSON.stringify(input)" class="input">
+          <span
+            v-for="input in settings.bindings[action]"
+            :key="JSON.stringify(input)"
+            class="input"
+          >
             {{ describeInput(input) }}
-            <button class="remove" :aria-label="text.removeInput(describeInput(input))" @click="remove(action, input)">×</button>
+            <button
+              class="remove"
+              :aria-label="text.removeInput(describeInput(input))"
+              @click="remove(action, input)"
+            >×</button>
           </span>
-          <span v-if="settings.bindings[action].length === 0" class="none">{{ text.noInput }}</span>
+          <span
+            v-if="settings.bindings[action].length === 0"
+            class="none"
+          >{{ text.noInput }}</span>
         </span>
-        <button class="add" @click="listen(action)">{{ listeningFor === action ? text.pressInput : text.addKey }}</button>
+        <button
+          class="add"
+          @click="listen(action)"
+        >{{ listeningFor === action ? text.pressInput : text.addKey }}</button>
       </div>
       <p class="setting-value">{{ text.markTileHelp }}</p>
       <p class="setting-value touch-help">{{ text.touchHelp }}</p>
-      <button class="wide-button" @click="resetKeys">{{ text.defaultKeys }}</button>
+      <button
+        class="wide-button"
+        @click="resetKeys"
+      >{{ text.defaultKeys }}</button>
     </section>
-    <p class="notice" role="status">{{ notice ?? (category === 'controls' && !knowsKeyboardLayout() ? text.keyPositions : '') }}</p>
+    <p
+      class="notice"
+      role="status"
+    >{{ notice ?? (category === 'controls' && !knowsKeyboardLayout() ? text.keyPositions : '') }}</p>
   </div>
 </template>
 

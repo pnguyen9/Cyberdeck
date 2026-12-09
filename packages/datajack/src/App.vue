@@ -233,7 +233,15 @@ onMounted(async () => {
 
 <template>
   <template v-if="!isLoading">
-    <ProfilesView v-if="profile === null || saveStore === null" v-model:language-choice="languageChoice" :store="profileStore" :locks="locks" :transfer="transfer" :entering="entering" @chosen="chosen => { entering = null; profile = chosen }" />
+    <ProfilesView
+      v-if="profile === null || saveStore === null"
+      v-model:language-choice="languageChoice"
+      :store="profileStore"
+      :locks="locks"
+      :transfer="transfer"
+      :entering="entering"
+      @chosen="chosen => { entering = null; profile = chosen }"
+    />
     <MapView
       v-else-if="mapShown !== null"
       :story="mapShown.story"
@@ -245,31 +253,43 @@ onMounted(async () => {
       @play="playFrom"
       @close="closeMap"
     />
-    <SettingsScreen v-else-if="settingsShown" v-model="settings" v-model:language-choice="languageChoice" @close="settingsShown = false" />
+    <SettingsScreen
+      v-else-if="settingsShown"
+      v-model="settings"
+      v-model:language-choice="languageChoice"
+      @close="settingsShown = false"
+    />
     <SettingsScreen
       v-else-if="gameSettingsShown && gameSettingsOf !== null"
-      :model-value="gameSettings"
       v-model:language-choice="languageChoice"
+      :model-value="gameSettings"
       :scope="{ gameName: gameSettingsOf.gameName, isOwn: gameSettingsOf.own !== null }"
       @update:model-value="changeGameSettings"
       @scope="chooseOwnSettings"
       @close="gameSettingsShown = false"
     />
-    <GalleryView v-else-if="galleryShown !== null" :story="galleryShown.story" :progress="galleryShown.progress" :shows-keys="galleryShown.settings.showKeys" :style="zoomed(galleryShown.settings.interfaceScale)" @close="galleryShown = null" />
+    <GalleryView
+      v-else-if="galleryShown !== null"
+      :story="galleryShown.story"
+      :progress="galleryShown.progress"
+      :shows-keys="galleryShown.settings.showKeys"
+      :style="zoomed(galleryShown.settings.interfaceScale)"
+      @close="galleryShown = null"
+    />
     <PlayerView
       v-else-if="playing !== null"
       :key="playing.newGame ?? 0"
+      v-model:language-choice="languageChoice"
       :story="playing.story"
       :save-store="saveStore"
       :settings="gameSettings"
-      v-model:language-choice="languageChoice"
       :resume-from="playing.resumeFrom"
       :resumes-from-map="playing.fromMap === true"
       :has-own-settings="gameSettingsOf?.own != null"
-      @update:settings="changeGameSettings"
-      @own-settings="chooseOwnSettings"
       :leave-label="text.library"
       can-open-map
+      @update:settings="changeGameSettings"
+      @own-settings="chooseOwnSettings"
       @leave="playing = null"
       @map="showMap(playing.story, 'game')"
       @new-game="startNewGame"
@@ -290,6 +310,10 @@ onMounted(async () => {
       @switch-profile="switchProfile"
     />
     <!-- On a phone or a tablet, asked over the game itself, until the player says *Not now* for that game. -->
-    <LandscapeOffer v-if="isGameShown && playing !== null" :is-dismissed="landscapeDismissedFor.has(playing.story.project.id)" @dismiss="dismissLandscape(playing.story.project.id)" />
+    <LandscapeOffer
+      v-if="isGameShown && playing !== null"
+      :is-dismissed="landscapeDismissedFor.has(playing.story.project.id)"
+      @dismiss="dismissLandscape(playing.story.project.id)"
+    />
   </template>
 </template>

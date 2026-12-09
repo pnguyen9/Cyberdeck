@@ -12,11 +12,23 @@ const text = useMessages(aboutMessages)
 </script>
 
 <template>
-  <div v-if="about !== null && about.newVersion.value !== null && !about.isNewVersionPutOff.value" class="new-version" role="status">
+  <div
+    v-if="about !== null && about.newVersion.value !== null && !about.isNewVersionPutOff.value"
+    class="new-version"
+    role="status"
+  >
     <span>{{ text.newVersion(about.name) }}</span>
     <span class="new-version-buttons">
-      <button class="button primary" type="button" @click="about.newVersion.value?.()">{{ text.reload }}</button>
-      <button class="button" type="button" @click="about.isNewVersionPutOff.value = true">{{ text.later }}</button>
+      <button
+        class="button primary"
+        type="button"
+        @click="about.newVersion.value?.()"
+      >{{ text.reload }}</button>
+      <button
+        class="button"
+        type="button"
+        @click="about.isNewVersionPutOff.value = true"
+      >{{ text.later }}</button>
     </span>
   </div>
 </template>

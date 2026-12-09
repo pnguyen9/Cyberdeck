@@ -129,15 +129,23 @@ function onKeydown(event: KeyboardEvent) {
       :tabindex="tile.number === focused ? 0 : -1"
       :aria-label="tile.item === '' ? String(tile.number) : `${tile.number}: ${tile.item}`"
       :style="{ width: `${tileSize}px`, height: `${tileSize}px`, fontSize: `${Math.max(10, Math.floor(tileSize / 3))}px` }"
-      @focus="focused = tile.number"
       :data-number="tile.number"
+      @focus="focused = tile.number"
       @click="onTileClick(tile.number)"
       @mousedown="onTileButton($event, null)"
       @mouseup="onTileButton($event, tile.number)"
       @contextmenu="onTileButton($event, tile.number)"
     >
-      <StagePicture v-if="tile.url !== null" class="picture" :url="tile.url" alt="" />
-      <span v-else-if="tile.item !== ''" class="value">{{ tile.item }}</span>
+      <StagePicture
+        v-if="tile.url !== null"
+        class="picture"
+        :url="tile.url"
+        alt=""
+      />
+      <span
+        v-else-if="tile.item !== ''"
+        class="value"
+      >{{ tile.item }}</span>
     </button>
   </div>
 </template>

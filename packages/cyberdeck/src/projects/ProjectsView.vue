@@ -239,94 +239,210 @@ const formatDate = (date: string) => new Date(date).toLocaleString(locale.value,
     </header>
 
     <h2 class="section-title">{{ text.projects }}</h2>
-    <p v-if="projectsFolder !== null" class="muted folder">
+    <p
+      v-if="projectsFolder !== null"
+      class="muted folder"
+    >
       {{ text.folderBefore }} <code>{{ projectsFolder }}</code>{{ text.folderAfter }}
-      <button class="link-button" @click="chooseFolder">{{ text.changeFolder }}</button>
+      <button
+        class="link-button"
+        @click="chooseFolder"
+      >{{ text.changeFolder }}</button>
     </p>
-    <p v-if="isLoaded && projects.length === 0" class="muted">{{ text.noProject }}</p>
+    <p
+      v-if="isLoaded && projects.length === 0"
+      class="muted"
+    >{{ text.noProject }}</p>
     <ul class="projects">
-      <li v-for="project in projects" :key="project.id" class="project">
-        <div v-if="deletingId === project.id" class="confirmation">
+      <li
+        v-for="project in projects"
+        :key="project.id"
+        class="project"
+      >
+        <div
+          v-if="deletingId === project.id"
+          class="confirmation"
+        >
           <p v-if="projectsFolder !== null">{{ text.confirmDeleteFolder(project.name) }}</p>
           <p v-else>{{ text.confirmDelete(project.name) }}</p>
           <div class="actions">
-            <button class="button danger" @click="remove(project)">{{ text.delete }}</button>
-            <button class="button" @click="deletingId = null">{{ common.cancel }}</button>
+            <button
+              class="button danger"
+              @click="remove(project)"
+            >{{ text.delete }}</button>
+            <button
+              class="button"
+              @click="deletingId = null"
+            >{{ common.cancel }}</button>
           </div>
         </div>
-        <div v-else-if="erasingId === project.id" class="confirmation">
+        <div
+          v-else-if="erasingId === project.id"
+          class="confirmation"
+        >
           <p>{{ text.confirmErasePreview(project.name) }}</p>
           <div class="actions">
-            <button class="button danger" @click="erasePreviewData(project, { saves: false, progress: true })">{{ text.erasePreviewProgress }}</button>
-            <button class="button danger" @click="erasePreviewData(project, { saves: true, progress: false })">{{ text.erasePreviewSaves }}</button>
-            <button class="button danger" @click="erasePreviewData(project, { saves: true, progress: true })">{{ text.erasePreviewBoth }}</button>
-            <button class="button" @click="erasingId = null">{{ common.cancel }}</button>
+            <button
+              class="button danger"
+              @click="erasePreviewData(project, { saves: false, progress: true })"
+            >{{ text.erasePreviewProgress }}</button>
+            <button
+              class="button danger"
+              @click="erasePreviewData(project, { saves: true, progress: false })"
+            >{{ text.erasePreviewSaves }}</button>
+            <button
+              class="button danger"
+              @click="erasePreviewData(project, { saves: true, progress: true })"
+            >{{ text.erasePreviewBoth }}</button>
+            <button
+              class="button"
+              @click="erasingId = null"
+            >{{ common.cancel }}</button>
           </div>
         </div>
         <template v-else>
-          <button class="open-project" @click="openProject(project.id)">
+          <button
+            class="open-project"
+            @click="openProject(project.id)"
+          >
             <span class="project-name">{{ project.name }}</span>
             <span class="muted">
               {{ common.chapterCount(project.chapterOrder.length) }}
               · {{ languagesOf(project).map(code => languageName(code, locale) ?? code).join(', ') }} · {{ text.changedOn(formatDate(project.updatedAt)) }}
             </span>
           </button>
-          <button class="link-button" @click="erasingId = project.id; deletingId = null">{{ text.erasePreviewData }}</button>
-          <button class="link-button" @click="deletingId = project.id; erasingId = null">{{ text.delete }}</button>
+          <button
+            class="link-button"
+            @click="erasingId = project.id; deletingId = null"
+          >{{ text.erasePreviewData }}</button>
+          <button
+            class="link-button"
+            @click="deletingId = project.id; erasingId = null"
+          >{{ text.delete }}</button>
         </template>
       </li>
     </ul>
 
     <h2 class="section-title">{{ text.newProject }}</h2>
-    <form class="new-project" @submit.prevent="create">
+    <form
+      class="new-project"
+      @submit.prevent="create"
+    >
       <label class="field name">
         <span>{{ text.name }}</span>
-        <input v-model="newName" class="text-input" autocomplete="off">
+        <input
+          v-model="newName"
+          class="text-input"
+          autocomplete="off"
+        >
       </label>
-      <button class="button primary" type="submit" :disabled="newName.trim() === ''">{{ text.create }}</button>
+      <button
+        class="button primary"
+        type="submit"
+        :disabled="newName.trim() === ''"
+      >{{ text.create }}</button>
     </form>
     <p class="muted">{{ text.languageComesWithText }}</p>
 
     <h2 class="section-title">{{ text.newFromSample }}</h2>
     <p class="muted">{{ text.samplesIntro }}</p>
     <ul class="samples">
-      <SampleCard v-for="sample in samples" :key="sample.id" :sample="sample">
-        <div v-if="clashing?.sample.id === sample.id" class="confirmation">
+      <SampleCard
+        v-for="sample in samples"
+        :key="sample.id"
+        :sample="sample"
+      >
+        <div
+          v-if="clashing?.sample.id === sample.id"
+          class="confirmation"
+        >
           <p>{{ text.sampleExists(sample.name) }}</p>
           <div class="actions">
-            <button :ref="setOpenMineButton" class="button primary" @click="openMine">{{ text.openMine }}</button>
-            <button class="button" @click="makeFreshCopy">{{ text.freshCopy }}</button>
-            <button class="button" @click="cancelClash">{{ common.cancel }}</button>
+            <button
+              :ref="setOpenMineButton"
+              class="button primary"
+              @click="openMine"
+            >{{ text.openMine }}</button>
+            <button
+              class="button"
+              @click="makeFreshCopy"
+            >{{ text.freshCopy }}</button>
+            <button
+              class="button"
+              @click="cancelClash"
+            >{{ common.cancel }}</button>
           </div>
         </div>
-        <button v-else :ref="element => setStartButton(sample.id, element)" class="button" :disabled="loadingSampleId !== null" @click="startFromSample(sample)">
+        <button
+          v-else
+          :ref="element => setStartButton(sample.id, element)"
+          class="button"
+          :disabled="loadingSampleId !== null"
+          @click="startFromSample(sample)"
+        >
           {{ loadingSampleId === sample.id ? text.loadingSample : text.startFromSample }}
         </button>
-        <p v-if="sampleError?.sampleId === sample.id" class="error" role="alert"><SampleNotLoadedNote :sample="sample.name" :otherwise="sampleError?.text ?? ''" /></p>
+        <p
+          v-if="sampleError?.sampleId === sample.id"
+          class="error"
+          role="alert"
+        ><SampleNotLoadedNote
+          :sample="sample.name"
+          :otherwise="sampleError?.text ?? ''"
+        /></p>
       </SampleCard>
     </ul>
 
     <h2 class="section-title">{{ text.backups }}</h2>
     <label class="button file-button">
       {{ text.restoreBackup }}
-      <input type="file" accept=".zip,application/zip" @change="restore(($event.target as HTMLInputElement).files)">
+      <input
+        type="file"
+        accept=".zip,application/zip"
+        @change="restore(($event.target as HTMLInputElement).files)"
+      >
     </label>
     <p class="muted">{{ text.backupReplaces }}</p>
 
     <section class="erase">
-      <button v-if="!isConfirmingErase" class="link-button" @click="isConfirmingErase = true">{{ text.eraseAll }}</button>
-      <div v-else class="confirmation">
+      <button
+        v-if="!isConfirmingErase"
+        class="link-button"
+        @click="isConfirmingErase = true"
+      >{{ text.eraseAll }}</button>
+      <div
+        v-else
+        class="confirmation"
+      >
         <p>{{ text.confirmErase }} {{ projectsFolder !== null ? text.confirmEraseFolders : text.confirmEraseBrowser }}</p>
         <div class="actions">
-          <button class="button" @click="eraseAll(false)">{{ text.erasePreviews }}</button>
-          <button class="button danger" :disabled="projects.length === 0" @click="eraseAll(true)">{{ text.eraseEverything }}</button>
-          <button class="button" @click="isConfirmingErase = false">{{ common.cancel }}</button>
+          <button
+            class="button"
+            @click="eraseAll(false)"
+          >{{ text.erasePreviews }}</button>
+          <button
+            class="button danger"
+            :disabled="projects.length === 0"
+            @click="eraseAll(true)"
+          >{{ text.eraseEverything }}</button>
+          <button
+            class="button"
+            @click="isConfirmingErase = false"
+          >{{ common.cancel }}</button>
         </div>
       </div>
     </section>
 
-    <p v-if="message !== null" class="message" role="status">{{ message }}</p>
-    <p v-if="errorMessage !== null" class="error" role="alert">{{ errorMessage }}</p>
+    <p
+      v-if="message !== null"
+      class="message"
+      role="status"
+    >{{ message }}</p>
+    <p
+      v-if="errorMessage !== null"
+      class="error"
+      role="alert"
+    >{{ errorMessage }}</p>
     <AboutApp />
   </main>
 </template>

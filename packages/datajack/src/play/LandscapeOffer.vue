@@ -20,7 +20,7 @@ const lessMotion = inject(LESS_MOTION, ref(false))
 const isTouchScreen = useMediaQuery(TOUCH_SCREEN_QUERY)
 const isPortrait = useMediaQuery('(orientation: portrait)')
 const isFullscreen = ref(document.fullscreenElement !== null)
-const canFullscreen = document.fullscreenEnabled === true
+const canFullscreen = document.fullscreenEnabled
 
 const onFullscreenChange = () => {
   isFullscreen.value = document.fullscreenElement !== null
@@ -73,12 +73,26 @@ async function playFullscreen() {
     aria-labelledby="landscape-offer-text"
     @keydown.esc.stop.prevent="emit('dismiss')"
   >
-    <div ref="box" class="box">
-      <div v-if="ask === 'turn'" class="device" aria-hidden="true" />
+    <div
+      ref="box"
+      class="box"
+    >
+      <div
+        v-if="ask === 'turn'"
+        class="device"
+        aria-hidden="true"
+      />
       <p id="landscape-offer-text">{{ ask === 'turn' ? text.turn : text.fullscreenOffer }}</p>
       <div class="buttons">
-        <button v-if="canFullscreen && !isFullscreen" class="button primary" @click="playFullscreen">{{ text.playFullscreen }}</button>
-        <button class="button" @click="emit('dismiss')">{{ text.notNow }}</button>
+        <button
+          v-if="canFullscreen && !isFullscreen"
+          class="button primary"
+          @click="playFullscreen"
+        >{{ text.playFullscreen }}</button>
+        <button
+          class="button"
+          @click="emit('dismiss')"
+        >{{ text.notNow }}</button>
       </div>
     </div>
   </div>

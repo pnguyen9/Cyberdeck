@@ -221,4 +221,18 @@ A code belongs to the story, not to a player: the same code unlocks the same thi
 
 One line per task, added in the task's own commit.
 
-- Nothing started yet (2026-12-09). Repository at 3.12.0 plus this plan; next: item 6 (ESLint).
+- Setup verified on the 7900 XTX PC (2026-12-09): `npm test`, `npm run typecheck` and the storyboard
+  check pass at 3.12.0. Browser checks there run on a portable Ungoogled Chromium named by `CHROME`.
+- Item 6, task 1 of 3 (2026-12-09): `eslint.config.mjs` and `npm run lint` (`--max-warnings 0`, so it
+  fails until the items below are done); ESLint 10.14.0, eslint-plugin-vue 10.12.1,
+  @vue/eslint-config-typescript 14.9.0, every tsconfig listed for the type-aware rules. Autofixes
+  applied: attributes one per line in templates, redundant type assertions. Turned off: moving an
+  element's content onto its own lines (it adds spaces where white space is kept). Tests and
+  typecheck pass. Left: 3,231 problems, of which 42 size and complexity warnings (the closing audit's
+  list) and these errors: max-len 1,938 (core 641, checks and scripts about 900, cyberdeck 202,
+  stage 123, datajack 85), no-non-null-assertion 496, restrict-template-expressions 368,
+  id-length 183, require-await 68, no-unused-vars 45, about 80 others. Two autofixes were undone:
+  `=== true` after `window.matchMedia?.(…).matches` in `stage/src/app/howItRuns.ts` and
+  `stage/src/settings/lessMotion.ts` must stay or be replaced by an explicit check, as the value is
+  `undefined` where `matchMedia` is missing. Next: task 2, the type-aware errors and id-length; task
+  3, max-len (rewrapping, with item 8's comment rewrites where a long line is a dense comment).

@@ -213,7 +213,7 @@ function onKeydown(event: KeyboardEvent) {
       return
     case 'addPage':
       event.preventDefault()
-      void addChapterAfterFocus()
+      addChapterAfterFocus()
       return
     case 'undo':
       event.preventDefault()
@@ -247,13 +247,30 @@ function onKeydown(event: KeyboardEvent) {
       @keydown="onKeydown"
     >
       <p class="muted keys">{{ text.storyKeys(keysOf('edit'), keysOf('moveSelectionForward'), keysOf('cut'), keysOf('paste'), keysOf('addPage')) }}</p>
-      <p v-if="chapters.length === 0" class="muted">
-        {{ text.noChaptersBefore }} <button class="link-button" @click="emit('import')">{{ text.importText }}</button> {{ text.noChaptersAfter }}
-        {{ text.orStartWithout }} <button class="link-button" @click="addChapterAfterFocus">{{ text.newChapter }}</button>.
+      <p
+        v-if="chapters.length === 0"
+        class="muted"
+      >
+        {{ text.noChaptersBefore }} <button
+          class="link-button"
+          @click="emit('import')"
+        >{{ text.importText }}</button> {{ text.noChaptersAfter }}
+        {{ text.orStartWithout }} <button
+          class="link-button"
+          @click="addChapterAfterFocus"
+        >{{ text.newChapter }}</button>.
       </p>
       <div class="routes">
-        <section v-for="(route, routeIndex) in routes" :key="route.chapters[0]?.chapter.id ?? routeIndex" class="route" :class="{ conditional: route.key !== null }">
-          <p v-if="route.condition !== null" class="route-heading">{{ text.playedOnlyIf(route.condition) }}</p>
+        <section
+          v-for="(route, routeIndex) in routes"
+          :key="route.chapters[0]?.chapter.id ?? routeIndex"
+          class="route"
+          :class="{ conditional: route.key !== null }"
+        >
+          <p
+            v-if="route.condition !== null"
+            class="route-heading"
+          >{{ text.playedOnlyIf(route.condition) }}</p>
           <div class="cards">
             <button
               v-for="entry in route.chapters"
@@ -269,8 +286,14 @@ function onKeydown(event: KeyboardEvent) {
             >
               <span class="number">{{ entry.index + 1 }}</span>
               <span class="title">{{ titleOf(entry.chapter) }}</span>
-              <span v-if="entry.chapter.hollow === true" class="muted">{{ text.notWrittenIn(languageName) }}</span>
-              <span v-else class="muted">{{ common.pageCount(pageCountOf(entry.chapter)) }}<template v-if="endingCountOf(entry.chapter) > 0"> · ★ {{ endingCountOf(entry.chapter) }}</template></span>
+              <span
+                v-if="entry.chapter.hollow === true"
+                class="muted"
+              >{{ text.notWrittenIn(languageName) }}</span>
+              <span
+                v-else
+                class="muted"
+              >{{ common.pageCount(pageCountOf(entry.chapter)) }}<template v-if="endingCountOf(entry.chapter) > 0"> · ★ {{ endingCountOf(entry.chapter) }}</template></span>
             </button>
           </div>
         </section>
@@ -293,66 +316,168 @@ function onKeydown(event: KeyboardEvent) {
           >
             <span class="number">▷</span>
             <span class="title">{{ row.scene.title }}</span>
-            <span v-if="row.scene.hollow === true" class="muted">{{ text.notWrittenIn(languageName) }}</span>
-            <span v-else class="muted">{{ row.playedBy.length === 0 ? text.playedNowhere : text.playedBy(row.playedBy.join(', ')) }}</span>
+            <span
+              v-if="row.scene.hollow === true"
+              class="muted"
+            >{{ text.notWrittenIn(languageName) }}</span>
+            <span
+              v-else
+              class="muted"
+            >{{ row.playedBy.length === 0 ? text.playedNowhere : text.playedBy(row.playedBy.join(', ')) }}</span>
           </button>
         </div>
       </template>
       <div class="add-actions">
-        <button class="button small" @click="addChapterAfterFocus">{{ text.newChapter }} <kbd>{{ keysOf('addPage') }}</kbd></button>
-        <button class="button small" @click="startEmptyDocument('scene')">{{ text.newScene }}</button>
+        <button
+          class="button small"
+          @click="addChapterAfterFocus"
+        >{{ text.newChapter }} <kbd>{{ keysOf('addPage') }}</kbd></button>
+        <button
+          class="button small"
+          @click="startEmptyDocument('scene')"
+        >{{ text.newScene }}</button>
       </div>
     </div>
 
-    <aside v-if="focused !== null" class="inspector">
-      <form v-if="renaming?.id === focused.id" class="rename" @submit.prevent="confirmRename">
-        <input v-model="renaming.title" class="text-input" :aria-label="isScene ? text.sceneName : text.chapterTitle" autocomplete="off">
-        <button class="button primary small" type="submit" :disabled="renameProblem !== null">{{ common.rename }}</button>
-        <button class="button small" type="button" @click="renaming = null">{{ common.cancel }}</button>
-        <span v-if="renameProblem !== null" class="error">{{ renameProblem }}</span>
+    <aside
+      v-if="focused !== null"
+      class="inspector"
+    >
+      <form
+        v-if="renaming?.id === focused.id"
+        class="rename"
+        @submit.prevent="confirmRename"
+      >
+        <input
+          v-model="renaming.title"
+          class="text-input"
+          :aria-label="isScene ? text.sceneName : text.chapterTitle"
+          autocomplete="off"
+        >
+        <button
+          class="button primary small"
+          type="submit"
+          :disabled="renameProblem !== null"
+        >{{ common.rename }}</button>
+        <button
+          class="button small"
+          type="button"
+          @click="renaming = null"
+        >{{ common.cancel }}</button>
+        <span
+          v-if="renameProblem !== null"
+          class="error"
+        >{{ renameProblem }}</span>
       </form>
       <h3 v-else>{{ isScene ? focused.title : titleOf(focused) }}</h3>
-      <p v-if="focused.hollow === true" class="muted">{{ text.hollowHelp(languageName) }}</p>
-      <p v-else class="muted">
+      <p
+        v-if="focused.hollow === true"
+        class="muted"
+      >{{ text.hollowHelp(languageName) }}</p>
+      <p
+        v-else
+        class="muted"
+      >
         {{ common.pageCount(pageCountOf(focused)) }} ·
         {{ focused.importedFrom === undefined ? text.writtenHere : text.importedFrom(focused.importedFrom.fileName, new Date(focused.importedFrom.importedAt).toLocaleDateString(locale, { dateStyle: 'medium' })) }}
       </p>
 
-      <div v-if="removingId === focused.id" class="confirmation">
+      <div
+        v-if="removingId === focused.id"
+        class="confirmation"
+      >
         <p>
           {{ isScene ? text.confirmRemoveScene(focused.title ?? '', everyLanguage) : text.confirmRemoveChapter(titleOf(focused), everyLanguage) }}
           <template v-if="focused.importedFrom !== undefined">{{ text.importedTextKept }}</template>
         </p>
-        <p v-if="isScene && focusedPlayers.length > 0" class="warning">{{ text.scenePlayedBy(focusedPlayers.join(', '), focusedPlayers.length) }}</p>
-        <p v-if="focusedMovedDefinitions.length > 0" class="muted">{{ text.declarationsMove(focusedMovedDefinitions.join(', ')) }}</p>
+        <p
+          v-if="isScene && focusedPlayers.length > 0"
+          class="warning"
+        >{{ text.scenePlayedBy(focusedPlayers.join(', '), focusedPlayers.length) }}</p>
+        <p
+          v-if="focusedMovedDefinitions.length > 0"
+          class="muted"
+        >{{ text.declarationsMove(focusedMovedDefinitions.join(', ')) }}</p>
         <div class="actions">
-          <button class="button danger small" @click="confirmRemove(focused)">{{ common.remove }}</button>
-          <button class="button small" @click="removingId = null; board?.focus()">{{ common.cancel }}</button>
+          <button
+            class="button danger small"
+            @click="confirmRemove(focused)"
+          >{{ common.remove }}</button>
+          <button
+            class="button small"
+            @click="removingId = null; board?.focus()"
+          >{{ common.cancel }}</button>
         </div>
       </div>
-      <div v-else class="actions">
-        <button class="button small primary" @click="emit('open', focused.id)">{{ text.open }} <kbd>{{ keysOf('edit') }}</kbd></button>
-        <button v-if="!isScene" class="button small" @click="preview(focused.id)">{{ text.previewFromHere }}</button>
-        <button class="button small" @click="exportText(focused)">{{ text.exportAsText }}</button>
-        <button class="button small" @click="renaming = { id: focused.id, title: focused.title ?? '' }">{{ common.rename }}</button>
-        <button class="button small" @click="removingId = focused.id">{{ common.remove }} <kbd>{{ keysOf('remove') }}</kbd></button>
+      <div
+        v-else
+        class="actions"
+      >
+        <button
+          class="button small primary"
+          @click="emit('open', focused.id)"
+        >{{ text.open }} <kbd>{{ keysOf('edit') }}</kbd></button>
+        <button
+          v-if="!isScene"
+          class="button small"
+          @click="preview(focused.id)"
+        >{{ text.previewFromHere }}</button>
+        <button
+          class="button small"
+          @click="exportText(focused)"
+        >{{ text.exportAsText }}</button>
+        <button
+          class="button small"
+          @click="renaming = { id: focused.id, title: focused.title ?? '' }"
+        >{{ common.rename }}</button>
+        <button
+          class="button small"
+          @click="removingId = focused.id"
+        >{{ common.remove }} <kbd>{{ keysOf('remove') }}</kbd></button>
       </div>
-      <p v-if="textChapterId === focused.id && textDownload.prepared.value !== null" class="text-download">
-        <a class="download" :href="textDownload.prepared.value.url" :download="textDownload.prepared.value.fileName">{{ common.download(textDownload.prepared.value.fileName) }}</a>
+      <p
+        v-if="textChapterId === focused.id && textDownload.prepared.value !== null"
+        class="text-download"
+      >
+        <a
+          class="download"
+          :href="textDownload.prepared.value.url"
+          :download="textDownload.prepared.value.fileName"
+        >{{ common.download(textDownload.prepared.value.fileName) }}</a>
         <span class="muted"> {{ isScene ? text.sceneTextHelp : text.chapterTextHelp }}</span>
       </p>
 
-      <form v-if="!isScene" class="condition" @submit.prevent="applyCondition([focused.id])">
+      <form
+        v-if="!isScene"
+        class="condition"
+        @submit.prevent="applyCondition([focused.id])"
+      >
         <label class="field">
           <span>{{ text.conditionLabel }}</span>
-          <input v-model="conditionDraft" class="text-input" autocomplete="off" :placeholder="text.conditionPlaceholder">
+          <input
+            v-model="conditionDraft"
+            class="text-input"
+            autocomplete="off"
+            :placeholder="text.conditionPlaceholder"
+          >
         </label>
         <p class="muted">{{ text.conditionHelp }}</p>
-        <ul v-if="conditionPreview.problems.length > 0" class="problems">
-          <li v-for="(problem, problemIndex) in conditionPreview.problems" :key="problemIndex" class="error">{{ problemMessage(problem, locale) }}</li>
+        <ul
+          v-if="conditionPreview.problems.length > 0"
+          class="problems"
+        >
+          <li
+            v-for="(problem, problemIndex) in conditionPreview.problems"
+            :key="problemIndex"
+            class="error"
+          >{{ problemMessage(problem, locale) }}</li>
         </ul>
         <div class="actions">
-          <button class="button small" type="submit" :disabled="conditionPreview.problems.length > 0">{{ text.applyToChapter }}</button>
+          <button
+            class="button small"
+            type="submit"
+            :disabled="conditionPreview.problems.length > 0"
+          >{{ text.applyToChapter }}</button>
           <button
             v-if="focusedRoute !== null && focusedRoute.chapters.length > 1"
             class="button small"

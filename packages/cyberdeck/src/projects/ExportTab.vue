@@ -77,29 +77,69 @@ function exportGame() {
     </p>
     <label class="field release">
       <span>{{ text.release }}</span>
-      <input v-model="release" class="text-input" maxlength="40" @input="download.forget()">
+      <input
+        v-model="release"
+        class="text-input"
+        maxlength="40"
+        @input="download.forget()"
+      >
     </label>
     <fieldset class="chapters">
       <legend>{{ text.chapters }}</legend>
-      <p v-if="chapters.length === 0" class="muted">{{ text.noChapters }}</p>
-      <label v-for="chapter in chapters" :key="chapter.id" class="chapter">
-        <input type="checkbox" :checked="!excludedChapterIds.includes(chapter.id)" @change="setIncluded(chapter.id, ($event.target as HTMLInputElement).checked)">
+      <p
+        v-if="chapters.length === 0"
+        class="muted"
+      >{{ text.noChapters }}</p>
+      <label
+        v-for="chapter in chapters"
+        :key="chapter.id"
+        class="chapter"
+      >
+        <input
+          type="checkbox"
+          :checked="!excludedChapterIds.includes(chapter.id)"
+          @change="setIncluded(chapter.id, ($event.target as HTMLInputElement).checked)"
+        >
         {{ chapter.title ?? common.untitledChapter }}
       </label>
-      <div v-if="included.length < chapters.length" class="left-out" role="radiogroup" :aria-label="text.leftOutChapters">
+      <div
+        v-if="included.length < chapters.length"
+        class="left-out"
+        role="radiogroup"
+        :aria-label="text.leftOutChapters"
+      >
         <span>{{ text.leftOutChapters }}</span>
-        <label v-for="choice in LEFT_OUT_CHOICES" :key="choice" class="chapter">
-          <input v-model="leftOutChapters" type="radio" :value="choice" @change="download.forget()">
+        <label
+          v-for="choice in LEFT_OUT_CHOICES"
+          :key="choice"
+          class="chapter"
+        >
+          <input
+            v-model="leftOutChapters"
+            type="radio"
+            :value="choice"
+            @change="download.forget()"
+          >
           {{ text.leftOut[choice] }}
         </label>
       </div>
-      <p v-if="scenes.length > 0" class="muted">
+      <p
+        v-if="scenes.length > 0"
+        class="muted"
+      >
         {{ text.scenesToo(scenes.length, scenes.map(scene => scene.title).join(', ')) }}
       </p>
     </fieldset>
-    <fieldset v-if="languages.length > 1" class="chapters">
+    <fieldset
+      v-if="languages.length > 1"
+      class="chapters"
+    >
       <legend>{{ text.languages }}</legend>
-      <label v-for="entry in languages" :key="entry.code" class="chapter">
+      <label
+        v-for="entry in languages"
+        :key="entry.code"
+        class="chapter"
+      >
         <input
           type="checkbox"
           :checked="shippedLanguages.includes(entry.code)"
@@ -107,13 +147,28 @@ function exportGame() {
           @change="setLanguageShipped(entry.code, ($event.target as HTMLInputElement).checked)"
         >
         {{ languageLabel(entry.code, locale) }}
-        <span v-if="entry.missing.length > 0" :class="entry.isFirst ? 'warning' : 'muted'">· {{ entry.isFirst ? text.firstLanguageLacks(entry.missing) : text.notWrittenYet(entry.missing) }}</span>
-        <span v-else-if="entry.isFirst" class="muted">· {{ text.firstLanguage }}</span>
+        <span
+          v-if="entry.missing.length > 0"
+          :class="entry.isFirst ? 'warning' : 'muted'"
+        >· {{ entry.isFirst ? text.firstLanguageLacks(entry.missing) : text.notWrittenYet(entry.missing) }}</span>
+        <span
+          v-else-if="entry.isFirst"
+          class="muted"
+        >· {{ text.firstLanguage }}</span>
       </label>
     </fieldset>
     <div class="actions">
-      <button class="button primary" :disabled="!canExport" @click="exportGame">{{ text.export }}</button>
-      <a v-if="download.prepared.value !== null" class="download" :href="download.prepared.value.url" :download="download.prepared.value.fileName">
+      <button
+        class="button primary"
+        :disabled="!canExport"
+        @click="exportGame"
+      >{{ text.export }}</button>
+      <a
+        v-if="download.prepared.value !== null"
+        class="download"
+        :href="download.prepared.value.url"
+        :download="download.prepared.value.fileName"
+      >
         {{ common.download(download.prepared.value.fileName) }} <span class="muted">({{ formatSize(download.prepared.value.byteSize, locale) }})</span>
       </a>
     </div>
@@ -122,14 +177,34 @@ function exportGame() {
     <p class="muted">
       {{ text.asTextIntro }}
     </p>
-    <fieldset class="paragraphs" @change="textDownload.forget()">
+    <fieldset
+      class="paragraphs"
+      @change="textDownload.forget()"
+    >
       <legend>{{ text.paragraphs }}</legend>
-      <label><input v-model="settings.paragraphsAsWritten" type="radio" :value="false"> {{ text.onePagePerParagraph }}</label>
-      <label><input v-model="settings.paragraphsAsWritten" type="radio" :value="true"> {{ text.paragraphsAsWritten }}</label>
+      <label><input
+        v-model="settings.paragraphsAsWritten"
+        type="radio"
+        :value="false"
+      > {{ text.onePagePerParagraph }}</label>
+      <label><input
+        v-model="settings.paragraphsAsWritten"
+        type="radio"
+        :value="true"
+      > {{ text.paragraphsAsWritten }}</label>
     </fieldset>
     <div class="actions">
-      <button class="button" :disabled="chapters.length === 0" @click="exportStoryText">{{ text.exportStoryText(languageName(language, locale) ?? language) }}</button>
-      <a v-if="textDownload.prepared.value !== null" class="download" :href="textDownload.prepared.value.url" :download="textDownload.prepared.value.fileName">
+      <button
+        class="button"
+        :disabled="chapters.length === 0"
+        @click="exportStoryText"
+      >{{ text.exportStoryText(languageName(language, locale) ?? language) }}</button>
+      <a
+        v-if="textDownload.prepared.value !== null"
+        class="download"
+        :href="textDownload.prepared.value.url"
+        :download="textDownload.prepared.value.fileName"
+      >
         {{ common.download(textDownload.prepared.value.fileName) }}
       </a>
     </div>

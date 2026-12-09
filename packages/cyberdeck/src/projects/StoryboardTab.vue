@@ -1005,41 +1005,122 @@ const branchPageCount = (lane: BlockElement['branches'][number], block: BlockEle
 
 <template>
   <section class="storyboard">
-    <StoryLevel v-if="isStoryLevel || chapter === null" ref="storyLevel" @open="openFromStory" @import="emit('import')" />
+    <StoryLevel
+      v-if="isStoryLevel || chapter === null"
+      ref="storyLevel"
+      @open="openFromStory"
+      @import="emit('import')"
+    />
     <template v-else>
       <div class="toolbar">
-        <button class="button small story-button" :title="text.upToStory" @click="goUpToStory">↑ {{ text.story }}</button>
+        <button
+          class="button small story-button"
+          :title="text.upToStory"
+          @click="goUpToStory"
+        >↑ {{ text.story }}</button>
         <label class="field chapter-picker">
           <span>{{ isScene ? text.scene : text.chapter }}</span>
-          <select class="text-input" :value="chapter.id" @change="onChapterPicked">
+          <select
+            class="text-input"
+            :value="chapter.id"
+            @change="onChapterPicked"
+          >
             <optgroup :label="text.chapters">
-              <option v-for="candidate in chapters" :key="candidate.id" :value="candidate.id">{{ candidate.title ?? common.untitledChapter }}</option>
+              <option
+                v-for="candidate in chapters"
+                :key="candidate.id"
+                :value="candidate.id"
+              >{{ candidate.title ?? common.untitledChapter }}</option>
             </optgroup>
-            <optgroup v-if="scenes.length > 0" :label="text.scenes">
-              <option v-for="candidate in scenes" :key="candidate.id" :value="candidate.id">{{ candidate.title }}</option>
+            <optgroup
+              v-if="scenes.length > 0"
+              :label="text.scenes"
+            >
+              <option
+                v-for="candidate in scenes"
+                :key="candidate.id"
+                :value="candidate.id"
+              >{{ candidate.title }}</option>
             </optgroup>
           </select>
         </label>
-        <p v-if="isScene" class="played-from">
+        <p
+          v-if="isScene"
+          class="played-from"
+        >
           <template v-if="playedFrom.length > 0">
             {{ text.playedFrom }}
-            <button v-for="from in playedFrom" :key="from.nodeId" class="link-button" @click="openStoryboard(from.documentId, from.nodeId)">{{ from.title }}</button>
+            <button
+              v-for="from in playedFrom"
+              :key="from.nodeId"
+              class="link-button"
+              @click="openStoryboard(from.documentId, from.nodeId)"
+            >{{ from.title }}</button>
           </template>
-          <span v-else class="muted">{{ text.playedFromNowhere }}</span>
+          <span
+            v-else
+            class="muted"
+          >{{ text.playedFromNowhere }}</span>
         </p>
-        <div class="view-switch" role="group" :aria-label="text.view">
-          <button class="button small" :class="{ primary: view === 'grid' }" :aria-pressed="view === 'grid'" @click="showView('grid')">{{ text.grid }}</button>
-          <button class="button small" :class="{ primary: view === 'tree' }" :aria-pressed="view === 'tree'" @click="showView('tree')">{{ text.tree }}</button>
-          <button class="button small" :class="{ primary: view === 'graph' }" :aria-pressed="view === 'graph'" @click="showView('graph')">{{ text.graph }}</button>
-          <button class="button small" :class="{ primary: view === 'text' }" :aria-pressed="view === 'text'" @click="showView('text')">{{ text.textView }}</button>
+        <div
+          class="view-switch"
+          role="group"
+          :aria-label="text.view"
+        >
+          <button
+            class="button small"
+            :class="{ primary: view === 'grid' }"
+            :aria-pressed="view === 'grid'"
+            @click="showView('grid')"
+          >{{ text.grid }}</button>
+          <button
+            class="button small"
+            :class="{ primary: view === 'tree' }"
+            :aria-pressed="view === 'tree'"
+            @click="showView('tree')"
+          >{{ text.tree }}</button>
+          <button
+            class="button small"
+            :class="{ primary: view === 'graph' }"
+            :aria-pressed="view === 'graph'"
+            @click="showView('graph')"
+          >{{ text.graph }}</button>
+          <button
+            class="button small"
+            :class="{ primary: view === 'text' }"
+            :aria-pressed="view === 'text'"
+            @click="showView('text')"
+          >{{ text.textView }}</button>
         </div>
-        <label class="field block-limit" :class="{ unused: view !== 'grid' }" :inert="view !== 'grid'" :title="text.blockLimitTitle">
+        <label
+          class="field block-limit"
+          :class="{ unused: view !== 'grid' }"
+          :inert="view !== 'grid'"
+          :title="text.blockLimitTitle"
+        >
           <span>{{ text.blockLimit }}</span>
-          <input v-model.number="settings.blockPageLimit" class="text-input" type="number" min="1" max="99" step="1" :aria-label="text.blockLimitLabel">
+          <input
+            v-model.number="settings.blockPageLimit"
+            class="text-input"
+            type="number"
+            min="1"
+            max="99"
+            step="1"
+            :aria-label="text.blockLimitLabel"
+          >
         </label>
-        <p v-if="view === 'graph'" class="muted keys">{{ text.graphKeys }}</p>
-        <p v-else-if="view === 'text'" class="muted keys">{{ blockId === null ? text.textViewChapter : text.textViewBlock }}</p>
-        <p v-else class="muted keys">
+        <p
+          v-if="view === 'graph'"
+          class="muted keys"
+        >{{ text.graphKeys }}</p>
+        <p
+          v-else-if="view === 'text'"
+          class="muted keys"
+        >{{ blockId === null ? text.textViewChapter : text.textViewBlock }}</p>
+        <p
+          v-else
+          class="muted keys"
+        >
           <template v-if="view === 'grid'">
             {{ text.gridKeys({
               select: keysOf('toggleSelected'),
@@ -1053,16 +1134,33 @@ const branchPageCount = (lane: BlockElement['branches'][number], block: BlockEle
           </template>
           <template v-else>{{ text.treeKeys(keysOf('edit')) }}</template>
           {{ text.addAndPreviewKeys(keysOf('addPage'), keysOf('previewFromHere')) }}
-          <button class="link-button" @click="isPanelOpen = true">{{ text.allShortcuts }} <kbd>{{ keysOf('showShortcuts') }}</kbd></button>
+          <button
+            class="link-button"
+            @click="isPanelOpen = true"
+          >{{ text.allShortcuts }} <kbd>{{ keysOf('showShortcuts') }}</kbd></button>
         </p>
       </div>
 
-      <p v-if="chapter.hollow === true" class="muted hollow-note" role="note">{{ text.hollowChapter(languageName_(language, locale) ?? language) }}</p>
-      <p v-if="chapter.condition !== undefined" class="only-if">{{ text.playedOnlyIf(conditionText(chapter.condition)) }}</p>
-      <p v-if="chapterUnreachableCount > 0" class="warning" role="note">
+      <p
+        v-if="chapter.hollow === true"
+        class="muted hollow-note"
+        role="note"
+      >{{ text.hollowChapter(languageName_(language, locale) ?? language) }}</p>
+      <p
+        v-if="chapter.condition !== undefined"
+        class="only-if"
+      >{{ text.playedOnlyIf(conditionText(chapter.condition)) }}</p>
+      <p
+        v-if="chapterUnreachableCount > 0"
+        class="warning"
+        role="note"
+      >
         {{ text.chapterUnreached(chapterUnreachableCount) }}
       </p>
-      <section v-if="view === 'text'" class="text-view">
+      <section
+        v-if="view === 'text'"
+        class="text-view"
+      >
         <UnsavedQuestion
           v-if="pending !== null"
           :question="pending.question"
@@ -1084,13 +1182,31 @@ const branchPageCount = (lane: BlockElement['branches'][number], block: BlockEle
             @submit="saveEdit"
             @cancel="revertText"
           />
-          <ul v-if="editPreview !== null && editPreview.problems.length > 0" class="problems">
-            <li v-for="(problem, index) in editPreview.problems" :key="index" :class="problem.severity">{{ problemMessage(problem, locale) }}</li>
+          <ul
+            v-if="editPreview !== null && editPreview.problems.length > 0"
+            class="problems"
+          >
+            <li
+              v-for="(problem, index) in editPreview.problems"
+              :key="index"
+              :class="problem.severity"
+            >{{ problemMessage(problem, locale) }}</li>
           </ul>
           <div class="edit-actions">
-            <button class="button primary small" :disabled="!canSaveEdit || !isEditChanged" @click="saveEdit">{{ common.save }} <kbd>{{ keysOf('save') }}</kbd></button>
-            <button class="button small" :disabled="!isEditChanged" @click="revertText">{{ text.revertText }} <kbd>{{ keysOf('cancel') }}</kbd></button>
-            <span v-if="isEditChanged" class="changed muted">● {{ text.notSavedYet }}</span>
+            <button
+              class="button primary small"
+              :disabled="!canSaveEdit || !isEditChanged"
+              @click="saveEdit"
+            >{{ common.save }} <kbd>{{ keysOf('save') }}</kbd></button>
+            <button
+              class="button small"
+              :disabled="!isEditChanged"
+              @click="revertText"
+            >{{ text.revertText }} <kbd>{{ keysOf('cancel') }}</kbd></button>
+            <span
+              v-if="isEditChanged"
+              class="changed muted"
+            >● {{ text.notSavedYet }}</span>
           </div>
         </template>
       </section>
@@ -1101,7 +1217,10 @@ const branchPageCount = (lane: BlockElement['branches'][number], block: BlockEle
         @add-option="addOptionFromGraph"
         @move-branch="moveBranchFromGraph"
       />
-      <div v-else class="layout">
+      <div
+        v-else
+        class="layout"
+      >
         <div
           ref="board"
           class="board"
@@ -1162,9 +1281,17 @@ const branchPageCount = (lane: BlockElement['branches'][number], block: BlockEle
           :title="text.togglePanel(isPanelShown, keysOf('togglePanel'))"
           @click="isPanelShown = !isPanelShown"
         >
-          {{ isPanelShown ? '▸' : '◂' }}<span v-if="editing !== null" class="handle-mark" :aria-label="text.pageBeingEdited">✎</span>
+          {{ isPanelShown ? '▸' : '◂' }}<span
+            v-if="editing !== null"
+            class="handle-mark"
+            :aria-label="text.pageBeingEdited"
+          >✎</span>
         </button>
-        <aside class="inspector" :class="{ shown: isPanelShown }" aria-live="polite">
+        <aside
+          class="inspector"
+          :class="{ shown: isPanelShown }"
+          aria-live="polite"
+        >
           <UnsavedQuestion
             v-if="pending !== null"
             :question="pending.question"
@@ -1174,8 +1301,15 @@ const branchPageCount = (lane: BlockElement['branches'][number], block: BlockEle
             @discard="answerDiscard"
             @keep="answerKeepEditing"
           />
-          <div v-if="editing !== null" class="edit">
-            <h3>{{ editing.target.type === 'insert' ? text.newPages : text.edit }}<span v-if="isEditChanged" class="changed" :title="text.notSavedYet"> ●</span></h3>
+          <div
+            v-if="editing !== null"
+            class="edit"
+          >
+            <h3>{{ editing.target.type === 'insert' ? text.newPages : text.edit }}<span
+              v-if="isEditChanged"
+              class="changed"
+              :title="text.notSavedYet"
+            > ●</span></h3>
             <TagTextEditor
               ref="editor"
               v-model="editing.text"
@@ -1186,32 +1320,67 @@ const branchPageCount = (lane: BlockElement['branches'][number], block: BlockEle
               @submit="saveEdit"
               @cancel="cancelEdit"
             />
-            <ul v-if="editPreview !== null && editPreview.problems.length > 0" class="problems">
-              <li v-for="(problem, index) in editPreview.problems" :key="index" :class="problem.severity">{{ problemMessage(problem, locale) }}</li>
+            <ul
+              v-if="editPreview !== null && editPreview.problems.length > 0"
+              class="problems"
+            >
+              <li
+                v-for="(problem, index) in editPreview.problems"
+                :key="index"
+                :class="problem.severity"
+              >{{ problemMessage(problem, locale) }}</li>
             </ul>
-            <p v-else-if="editPageCount > 1" class="muted">{{ text.becomesPages(editPageCount) }}</p>
+            <p
+              v-else-if="editPageCount > 1"
+              class="muted"
+            >{{ text.becomesPages(editPageCount) }}</p>
             <div class="edit-actions">
-              <button class="button primary small" :disabled="!canSaveEdit" @click="saveEdit">{{ common.save }} <kbd>{{ keysOf('save') }}</kbd></button>
-              <button class="button small" @click="cancelEdit">{{ common.cancel }} <kbd>{{ keysOf('cancel') }}</kbd></button>
+              <button
+                class="button primary small"
+                :disabled="!canSaveEdit"
+                @click="saveEdit"
+              >{{ common.save }} <kbd>{{ keysOf('save') }}</kbd></button>
+              <button
+                class="button small"
+                @click="cancelEdit"
+              >{{ common.cancel }} <kbd>{{ keysOf('cancel') }}</kbd></button>
             </div>
           </div>
           <template v-else-if="focusedEntry?.type === 'card' && focusedEntry.node.type === 'page'">
             <h3>{{ text.pageHeading(focusedEntry.number, focusedEntry.node.kind) }}</h3>
-            <p v-if="speakerName(focusedEntry.node.speakerId) !== null" class="speaker">{{ speakerName(focusedEntry.node.speakerId) }}</p>
+            <p
+              v-if="speakerName(focusedEntry.node.speakerId) !== null"
+              class="speaker"
+            >{{ speakerName(focusedEntry.node.speakerId) }}</p>
             <p class="full-text">{{ focusedEntry.node.text }}</p>
             <template v-if="stagingOf(focusedEntry).length > 0">
               <h4>{{ text.staging }}</h4>
               <ul>
-                <li v-for="line in stagingOf(focusedEntry)" :key="line">{{ line }}</li>
+                <li
+                  v-for="line in stagingOf(focusedEntry)"
+                  :key="line"
+                >{{ line }}</li>
               </ul>
             </template>
           </template>
           <template v-else-if="focusedEntry?.type === 'card' && focusedEntry.node.type === 'choice'">
             <h3>{{ text.choiceHeading(focusedEntry.number, decisionName(focusedEntry.node.decisionId)) }}</h3>
-            <p v-if="focusedEntry.node.timeLimitMs !== undefined" class="muted">{{ text.timeToPick(focusedEntry.node.timeLimitMs / 1000) }}</p>
+            <p
+              v-if="focusedEntry.node.timeLimitMs !== undefined"
+              class="muted"
+            >{{ text.timeToPick(focusedEntry.node.timeLimitMs / 1000) }}</p>
             <ul>
-              <li v-for="option in focusedEntry.node.options" :key="option.id">
-                {{ option.text }} → {{ valueName(focusedEntry.node.decisionId, option.valueId) }}<span v-if="option.condition !== null" class="muted">{{ text.offeredOnlyIf(conditionText(option.condition)) }}</span><span v-if="option.timeout === true" class="muted">{{ text.whenTimeRunsOut }}</span>
+              <li
+                v-for="option in focusedEntry.node.options"
+                :key="option.id"
+              >
+                {{ option.text }} → {{ valueName(focusedEntry.node.decisionId, option.valueId) }}<span
+                  v-if="option.condition !== null"
+                  class="muted"
+                >{{ text.offeredOnlyIf(conditionText(option.condition)) }}</span><span
+                  v-if="option.timeout === true"
+                  class="muted"
+                >{{ text.whenTimeRunsOut }}</span>
               </li>
             </ul>
           </template>
@@ -1219,53 +1388,131 @@ const branchPageCount = (lane: BlockElement['branches'][number], block: BlockEle
             <h3>{{ text.declaredHere }}</h3>
             <p class="full-text">{{ focusedEntry.text }}</p>
             <p class="muted">{{ text.definitionHelp }}</p>
-            <button class="button small" @click="moveToDefinitions(focusedEntry.node.id)">{{ text.moveToDefinitions }}</button>
+            <button
+              class="button small"
+              @click="moveToDefinitions(focusedEntry.node.id)"
+            >{{ text.moveToDefinitions }}</button>
           </template>
           <template v-else-if="focusedEntry?.type === 'marker' && focusedEntry.node.type === 'play'">
             <p class="muted">{{ text.marker(text.markerKinds[markerKindOf(focusedEntry.node)], focusedEntry.text) }}</p>
-            <button class="button small" @click="openStoryboard(focusedEntry.node.sceneId)">{{ text.openScene }}</button>
+            <button
+              class="button small"
+              @click="openStoryboard(focusedEntry.node.sceneId)"
+            >{{ text.openScene }}</button>
           </template>
           <!-- An unset says what it takes away, `Clues: no more Key`: its kind would only say it twice. -->
-          <p v-else-if="focusedEntry?.type === 'marker' && focusedEntry.node.type === 'unset'" class="muted">{{ focusedEntry.text }}</p>
-          <p v-else-if="focusedEntry?.type === 'marker'" class="muted">{{ text.marker(text.markerKinds[markerKindOf(focusedEntry.node)], focusedEntry.text) }}</p>
+          <p
+            v-else-if="focusedEntry?.type === 'marker' && focusedEntry.node.type === 'unset'"
+            class="muted"
+          >{{ focusedEntry.text }}</p>
+          <p
+            v-else-if="focusedEntry?.type === 'marker'"
+            class="muted"
+          >{{ text.marker(text.markerKinds[markerKindOf(focusedEntry.node)], focusedEntry.text) }}</p>
           <template v-else-if="focusedBlock?.node.type === 'loop'">
             <h3>{{ text.loopHeading(focusedBlock.numbers, pagesWord(focusedBlock.pageCount)) }}</h3>
             <p class="muted">{{ text.loopHelp }}</p>
-            <p v-if="focusedBlock.isEndless" class="warning">{{ text.endlessLoop }}</p>
+            <p
+              v-if="focusedBlock.isEndless"
+              class="warning"
+            >{{ text.endlessLoop }}</p>
             <p class="muted">{{ text.blockHow(keysOf('edit'), keysOf('editBlock'), keysOf('moveSelectionForward'), keysOf('remove')) }}</p>
           </template>
           <template v-else-if="focusedBlock !== null && focusedBlock.node.type === 'condition'">
             <h3>{{ text.blockHeading(focusedBlock.numbers, pagesWord(focusedBlock.pageCount)) }}</h3>
             <ul>
-              <li v-for="lane in focusedBlock.branches" :key="lane.containerId ?? ''">{{ text.branchPages(lane.text ?? '', pagesWord(branchPageCount(lane, focusedBlock))) }}</li>
+              <li
+                v-for="lane in focusedBlock.branches"
+                :key="lane.containerId ?? ''"
+              >{{ text.branchPages(lane.text ?? '', pagesWord(branchPageCount(lane, focusedBlock))) }}</li>
             </ul>
-            <p v-if="focusedBlock.allRoutesEnd" class="muted">{{ text.everyRouteEndsInside }}</p>
-            <p v-else-if="focusedBlock.endingRouteCount > 0" class="muted">{{ text.someRoutesEndInside(focusedBlock.endingRouteCount, focusedBlock.branches.length) }}</p>
+            <p
+              v-if="focusedBlock.allRoutesEnd"
+              class="muted"
+            >{{ text.everyRouteEndsInside }}</p>
+            <p
+              v-else-if="focusedBlock.endingRouteCount > 0"
+              class="muted"
+            >{{ text.someRoutesEndInside(focusedBlock.endingRouteCount, focusedBlock.branches.length) }}</p>
             <p class="muted">{{ text.blockHow(keysOf('edit'), keysOf('editBlock'), keysOf('moveSelectionForward'), keysOf('remove')) }}</p>
           </template>
-          <p v-else-if="focusedItem?.element === null" class="muted">{{ text.emptyBranch }}</p>
-          <p v-else class="muted">{{ text.selectACard }}</p>
-          <p v-if="editing === null && focusedId !== null && unreachableIds.has(focusedId)" class="warning">
+          <p
+            v-else-if="focusedItem?.element === null"
+            class="muted"
+          >{{ text.emptyBranch }}</p>
+          <p
+            v-else
+            class="muted"
+          >{{ text.selectACard }}</p>
+          <p
+            v-if="editing === null && focusedId !== null && unreachableIds.has(focusedId)"
+            class="warning"
+          >
             {{ text.cardUnreached }}
           </p>
-          <p v-if="shownSelection.ids.length > 1" class="muted">{{ text.selectedCount(shownSelection.ids.length) }}</p>
-          <p v-if="hint !== null" class="hint" role="status">{{ hint }}</p>
-          <details v-if="namesInView.length > 0" class="in-view" :open="isInViewOpen" @toggle="isInViewOpen = ($event.target as HTMLDetailsElement).open">
+          <p
+            v-if="shownSelection.ids.length > 1"
+            class="muted"
+          >{{ text.selectedCount(shownSelection.ids.length) }}</p>
+          <p
+            v-if="hint !== null"
+            class="hint"
+            role="status"
+          >{{ hint }}</p>
+          <details
+            v-if="namesInView.length > 0"
+            class="in-view"
+            :open="isInViewOpen"
+            @toggle="isInViewOpen = ($event.target as HTMLDetailsElement).open"
+          >
             <summary>{{ text.inThisView(namesInView.length) }}</summary>
             <ul>
-              <li v-for="entry in namesInView" :key="`${entry.name.kind}:${entry.name.id}`">
-                <button class="link-button name-link" :title="text.everyPlaceInIndex(indexText.kindLabels[entry.name.kind])" @click="openIndex(entry.name.kind, entry.name.id)">{{ entry.name.name }}</button>
+              <li
+                v-for="entry in namesInView"
+                :key="`${entry.name.kind}:${entry.name.id}`"
+              >
+                <button
+                  class="link-button name-link"
+                  :title="text.everyPlaceInIndex(indexText.kindLabels[entry.name.kind])"
+                  @click="openIndex(entry.name.kind, entry.name.id)"
+                >{{ entry.name.name }}</button>
                 <span class="muted uses-text">{{ entry.name.kind === 'memory' ? text.memoryPrefix : entry.name.kind === 'counter' ? text.counterPrefix : '' }}{{ summariseUses(entry.name, entry.uses, project, locale) }}</span>
               </li>
             </ul>
           </details>
-          <div v-if="editing === null" class="inspector-actions">
-            <button v-if="focusedEntry !== null" class="button small" @click="startEditing(focusedEntry)">{{ text.editCard }} <kbd>{{ keysOf('edit') }}</kbd></button>
-            <button v-if="focusedBlock !== null" class="button small" @click="openElement(focusedBlock.id)">{{ text.openBlock }} <kbd>{{ keysOf('edit') }}</kbd></button>
-            <button v-if="focusedBlock !== null" class="button small" @click="startEditingBlock(focusedBlock)">{{ text.editBlock }} <kbd>{{ keysOf('editBlock') }}</kbd></button>
-            <button v-if="focusedEntry?.type === 'card'" class="button small" @click="previewFocused">{{ text.previewFromHere }} <kbd>{{ keysOf('previewFromHere') }}</kbd></button>
-            <button class="button small" @click="startAdding">{{ chapter.nodes.length === 0 ? text.writeFirstPage : focusedItem?.element === null ? text.writePageHere : text.addPageAfter }} <kbd>{{ keysOf('addPage') }}</kbd></button>
-            <button class="button small" :title="text.newBlockHelp" @click="startAddingBlock">{{ text.addBlockAfter }} <kbd>{{ keysOf('addBlock') }}</kbd></button>
+          <div
+            v-if="editing === null"
+            class="inspector-actions"
+          >
+            <button
+              v-if="focusedEntry !== null"
+              class="button small"
+              @click="startEditing(focusedEntry)"
+            >{{ text.editCard }} <kbd>{{ keysOf('edit') }}</kbd></button>
+            <button
+              v-if="focusedBlock !== null"
+              class="button small"
+              @click="openElement(focusedBlock.id)"
+            >{{ text.openBlock }} <kbd>{{ keysOf('edit') }}</kbd></button>
+            <button
+              v-if="focusedBlock !== null"
+              class="button small"
+              @click="startEditingBlock(focusedBlock)"
+            >{{ text.editBlock }} <kbd>{{ keysOf('editBlock') }}</kbd></button>
+            <button
+              v-if="focusedEntry?.type === 'card'"
+              class="button small"
+              @click="previewFocused"
+            >{{ text.previewFromHere }} <kbd>{{ keysOf('previewFromHere') }}</kbd></button>
+            <button
+              class="button small"
+              @click="startAdding"
+            >{{ chapter.nodes.length === 0 ? text.writeFirstPage : focusedItem?.element === null ? text.writePageHere : text.addPageAfter }} <kbd>{{ keysOf('addPage') }}</kbd></button>
+            <button
+              class="button small"
+              :title="text.newBlockHelp"
+              @click="startAddingBlock"
+            >{{ text.addBlockAfter }} <kbd>{{ keysOf('addBlock') }}</kbd></button>
           </div>
         </aside>
       </div>

@@ -72,13 +72,31 @@ const lineHeight = `${TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT}px`
 </script>
 
 <template>
-  <div class="textbox" :class="boxClasses" :style="boxStyle" aria-hidden="true">
+  <div
+    class="textbox"
+    :class="boxClasses"
+    :style="boxStyle"
+    aria-hidden="true"
+  >
     <!-- Typed a letter at a time: screen readers hear the page whole from the player's announcements instead. -->
-    <div v-if="speaker !== null" class="speaker" :class="plateClasses" :style="plateStyle">{{ speaker }}</div>
+    <div
+      v-if="speaker !== null"
+      class="speaker"
+      :class="plateClasses"
+      :style="plateStyle"
+    >{{ speaker }}</div>
     <p class="text">
-      <span v-for="run in runs" :key="run.start" :class="run.classes">{{ run.text }}</span>
+      <span
+        v-for="run in runs"
+        :key="run.start"
+        :class="run.classes"
+      >{{ run.text }}</span>
     </p>
-    <div v-if="isComplete" class="continue-mark" aria-hidden="true">▼</div>
+    <div
+      v-if="isComplete"
+      class="continue-mark"
+      aria-hidden="true"
+    >▼</div>
   </div>
 </template>
 

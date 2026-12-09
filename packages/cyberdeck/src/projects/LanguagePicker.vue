@@ -21,7 +21,7 @@ watch([() => props.modelValue, locale], ([code]) => {
   }
 })
 onMounted(() => {
-  if (props.isFocused === true) {
+  if (props.isFocused) {
     field.value?.focus()
   }
 })
@@ -54,7 +54,11 @@ function settle() {
       @change="onInput(); settle()"
     >
     <datalist :id="listId">
-      <option v-for="choice in choices" :key="choice.code" :value="choice.label" />
+      <option
+        v-for="choice in choices"
+        :key="choice.code"
+        :value="choice.label"
+      />
     </datalist>
   </label>
 </template>

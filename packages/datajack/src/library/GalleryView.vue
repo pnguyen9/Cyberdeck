@@ -54,20 +54,59 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
     <header class="gallery-header">
       <h1>{{ story.project.name }} · {{ text.gallery }}</h1>
       <span class="count">{{ text.seenCount(seenCount, tiles.length) }}</span>
-      <button class="button" @click="emit('close')">← {{ text.library }} <kbd v-if="showsKeys">{{ describeInput({ type: 'key', code: 'Escape' }, locale) }}</kbd></button>
+      <button
+        class="button"
+        @click="emit('close')"
+      >← {{ text.library }} <kbd v-if="showsKeys">{{ describeInput({ type: 'key', code: 'Escape' }, locale) }}</kbd></button>
     </header>
     <ul class="tiles">
-      <li v-for="tile in tiles" :key="tile.id">
-        <button v-if="tile.isSeen" class="tile" :aria-label="tile.name" @click="shown = tile">
-          <img v-if="tile.url !== null" :src="tile.url" alt="">
-          <span v-else class="tile-name">{{ tile.name }}</span>
+      <li
+        v-for="tile in tiles"
+        :key="tile.id"
+      >
+        <button
+          v-if="tile.isSeen"
+          class="tile"
+          :aria-label="tile.name"
+          @click="shown = tile"
+        >
+          <img
+            v-if="tile.url !== null"
+            :src="tile.url"
+            alt=""
+          >
+          <span
+            v-else
+            class="tile-name"
+          >{{ tile.name }}</span>
         </button>
-        <div v-else class="tile locked" role="img" :aria-label="text.notSeenYet">?</div>
+        <div
+          v-else
+          class="tile locked"
+          role="img"
+          :aria-label="text.notSeenYet"
+        >?</div>
       </li>
     </ul>
-    <div v-if="shown !== null" ref="shownDialog" class="shown" role="dialog" :aria-label="shown.name" tabindex="-1" @click="shown = null">
-      <StagePicture v-if="shown.url !== null" class="shown-picture" :url="shown.url" :alt="shown.name" />
-      <span v-else class="tile-name">{{ shown.name }}</span>
+    <div
+      v-if="shown !== null"
+      ref="shownDialog"
+      class="shown"
+      role="dialog"
+      :aria-label="shown.name"
+      tabindex="-1"
+      @click="shown = null"
+    >
+      <StagePicture
+        v-if="shown.url !== null"
+        class="shown-picture"
+        :url="shown.url"
+        :alt="shown.name"
+      />
+      <span
+        v-else
+        class="tile-name"
+      >{{ shown.name }}</span>
     </div>
   </section>
 </template>

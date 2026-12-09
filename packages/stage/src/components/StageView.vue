@@ -206,15 +206,38 @@ function onLeave(element: Element, done: () => void) {
 </script>
 
 <template>
-  <div class="stage" :class="stage.tint === null ? null : `tint-${stage.tint}`" :style="transition.style">
+  <div
+    class="stage"
+    :class="stage.tint === null ? null : `tint-${stage.tint}`"
+    :style="transition.style"
+  >
     <!-- A cut leaves at once: left to CSS, it would wait out the tint's transition with the old background still drawn. -->
-    <Transition :name="transition.name" :mode="transition.mode" :css="transition.name !== 'cut'">
-      <div :key="background.key" class="background" :style="background.style">
-        <StagePicture v-if="background.url !== null" class="fill" :url="background.url" alt="" />
+    <Transition
+      :name="transition.name"
+      :mode="transition.mode"
+      :css="transition.name !== 'cut'"
+    >
+      <div
+        :key="background.key"
+        class="background"
+        :style="background.style"
+      >
+        <StagePicture
+          v-if="background.url !== null"
+          class="fill"
+          :url="background.url"
+          alt=""
+        />
       </div>
     </Transition>
 
-    <TransitionGroup tag="div" class="characters" :css="false" @enter="onEnter" @leave="onLeave">
+    <TransitionGroup
+      tag="div"
+      class="characters"
+      :css="false"
+      @enter="onEnter"
+      @leave="onLeave"
+    >
       <div
         v-for="character in characters"
         :key="character.characterId"
@@ -223,7 +246,11 @@ function onLeave(element: Element, done: () => void) {
         :data-character-id="character.characterId"
         :style="character.style"
       >
-        <div class="turn" :class="character.turnClass" :style="character.turnStyle">
+        <div
+          class="turn"
+          :class="character.turnClass"
+          :style="character.turnStyle"
+        >
           <StagePicture
             v-if="character.imageUrl !== null"
             class="sprite"
@@ -242,9 +269,22 @@ function onLeave(element: Element, done: () => void) {
     </TransitionGroup>
 
     <Transition name="illustration">
-      <div v-if="illustration !== null" :key="illustration.key" class="illustration" :style="illustration.style">
-        <StagePicture v-if="illustration.url !== null" class="fill" :url="illustration.url" alt="" />
-        <span v-if="illustration.placeholderName !== null" class="placeholder-label illustration-label">{{ illustration.placeholderName }}</span>
+      <div
+        v-if="illustration !== null"
+        :key="illustration.key"
+        class="illustration"
+        :style="illustration.style"
+      >
+        <StagePicture
+          v-if="illustration.url !== null"
+          class="fill"
+          :url="illustration.url"
+          alt=""
+        />
+        <span
+          v-if="illustration.placeholderName !== null"
+          class="placeholder-label illustration-label"
+        >{{ illustration.placeholderName }}</span>
       </div>
     </Transition>
     <div class="placeholder-label stage-labels">

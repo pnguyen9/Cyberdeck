@@ -10,9 +10,20 @@ defineProps<{ sample: SampleIndexEntry }>()
 
 <template>
   <li class="sample">
-    <div class="sample-cover" :class="{ placeholder: sample.cover === null }">
-      <img v-if="sample.cover !== null" :src="sample.cover" alt="" loading="lazy">
-      <span v-else aria-hidden="true">{{ sample.name.charAt(0) }}</span>
+    <div
+      class="sample-cover"
+      :class="{ placeholder: sample.cover === null }"
+    >
+      <img
+        v-if="sample.cover !== null"
+        :src="sample.cover"
+        alt=""
+        loading="lazy"
+      >
+      <span
+        v-else
+        aria-hidden="true"
+      >{{ sample.name.charAt(0) }}</span>
     </div>
     <div class="sample-details">
       <h3>{{ sample.name }}</h3>

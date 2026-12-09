@@ -31,16 +31,38 @@ useDialogFocus(() => fullText.value)
 </script>
 
 <template>
-  <div ref="fullText" class="full-text" role="region" :aria-label="text.storyText" tabindex="-1">
+  <div
+    ref="fullText"
+    class="full-text"
+    role="region"
+    :aria-label="text.storyText"
+    tabindex="-1"
+  >
     <!-- Typed a letter at a time: screen readers hear each page whole from the player's announcements instead. -->
     <div aria-hidden="true">
-      <div v-for="paragraph in paragraphs" :key="paragraph.id" class="paragraph">
-        <div v-if="paragraph.speaker !== null" class="speaker" :class="paragraph.speakerClasses" :style="paragraph.speakerStyle">{{ paragraph.speaker }}</div>
+      <div
+        v-for="paragraph in paragraphs"
+        :key="paragraph.id"
+        class="paragraph"
+      >
+        <div
+          v-if="paragraph.speaker !== null"
+          class="speaker"
+          :class="paragraph.speakerClasses"
+          :style="paragraph.speakerStyle"
+        >{{ paragraph.speaker }}</div>
         <p class="paragraph-text">
-          <span v-for="run in paragraph.runs" :key="run.start" :class="run.classes">{{ run.text }}</span>
+          <span
+            v-for="run in paragraph.runs"
+            :key="run.start"
+            :class="run.classes"
+          >{{ run.text }}</span>
         </p>
       </div>
-      <div v-if="isComplete" class="continue-mark">▼</div>
+      <div
+        v-if="isComplete"
+        class="continue-mark"
+      >▼</div>
     </div>
   </div>
 </template>

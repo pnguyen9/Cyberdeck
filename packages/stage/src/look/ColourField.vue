@@ -32,7 +32,11 @@ function onTyped(value: string) {
 <template>
   <div class="colour-field">
     <label class="picker">
-      <input type="color" :value="colour" @input="colour = ($event.target as HTMLInputElement).value">
+      <input
+        type="color"
+        :value="colour"
+        @input="colour = ($event.target as HTMLInputElement).value"
+      >
       <span>{{ label }}</span>
     </label>
     <label class="typed">
@@ -50,7 +54,11 @@ function onTyped(value: string) {
         @blur="typed = colour"
       >
     </label>
-    <span v-if="!isValid" :id="helpId" class="invalid">{{ text.notHex }}</span>
+    <span
+      v-if="!isValid"
+      :id="helpId"
+      class="invalid"
+    >{{ text.notHex }}</span>
   </div>
 </template>
 

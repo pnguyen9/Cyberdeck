@@ -21,7 +21,11 @@ const text = useMessages(aboutMessages)
 <template>
   <template v-if="about !== null && about.newVersion.value !== null">
     {{ text.sampleWithNewVersion(sample, about.name) }}
-    <button class="button primary sample-reload" type="button" @click="about.newVersion.value?.()">{{ text.reload }}</button>
+    <button
+      class="button primary sample-reload"
+      type="button"
+      @click="about.newVersion.value?.()"
+    >{{ text.reload }}</button>
   </template>
   <template v-else>{{ otherwise }}</template>
 </template>

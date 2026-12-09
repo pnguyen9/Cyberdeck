@@ -98,15 +98,36 @@ function lineAScreenAway(buttons: HTMLButtonElement[], fromIndex: number, direct
 </script>
 
 <template>
-  <div class="overlay" role="dialog" :aria-label="text.log" @click.stop @wheel.stop @keydown="onKeydown">
+  <div
+    class="overlay"
+    role="dialog"
+    :aria-label="text.log"
+    @click.stop
+    @wheel.stop
+    @keydown="onKeydown"
+  >
     <header class="overlay-header">
       <h2>{{ text.log }}</h2>
       <span class="hint">{{ lockedNote ?? text.hint }}</span>
-      <button class="close-button" @click="emit('close')">{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
+      <button
+        class="close-button"
+        @click="emit('close')"
+      >{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
     </header>
-    <ol ref="list" class="lines panel-focus" :tabindex="isLocked || lines.length === 0 ? 0 : -1" :aria-label="text.log">
-      <li v-if="lines.length === 0" class="empty">{{ text.nothingRead }}</li>
-      <li v-for="(line, lineIndex) in shownLines" :key="line.stopIndex">
+    <ol
+      ref="list"
+      class="lines panel-focus"
+      :tabindex="isLocked || lines.length === 0 ? 0 : -1"
+      :aria-label="text.log"
+    >
+      <li
+        v-if="lines.length === 0"
+        class="empty"
+      >{{ text.nothingRead }}</li>
+      <li
+        v-for="(line, lineIndex) in shownLines"
+        :key="line.stopIndex"
+      >
         <button
           ref="lineButtons"
           class="line panel-focus"
@@ -116,8 +137,15 @@ function lineAScreenAway(buttons: HTMLButtonElement[], fromIndex: number, direct
           @focus="tabLineIndex = lineIndex"
           @click="emit('goBack', line.stopIndex)"
         >
-          <span v-if="line.speaker !== null" class="speaker">{{ line.speaker }}</span>
-          <span class="text"><template v-if="line.isChoice">▸ </template><span v-for="run in line.runs" :key="run.start" :class="run.classes">{{ run.text }}</span></span>
+          <span
+            v-if="line.speaker !== null"
+            class="speaker"
+          >{{ line.speaker }}</span>
+          <span class="text"><template v-if="line.isChoice">▸ </template><span
+            v-for="run in line.runs"
+            :key="run.start"
+            :class="run.classes"
+          >{{ run.text }}</span></span>
         </button>
       </li>
     </ol>

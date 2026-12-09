@@ -33,10 +33,21 @@ useDialogFocus(() => slotButtons.value?.find(button => !button.disabled) ?? clos
 </script>
 
 <template>
-  <div class="overlay" role="dialog" :aria-label="mode === 'save' ? text.save : text.load" @click.stop @wheel.stop @keydown="keepScrollingKeys">
+  <div
+    class="overlay"
+    role="dialog"
+    :aria-label="mode === 'save' ? text.save : text.load"
+    @click.stop
+    @wheel.stop
+    @keydown="keepScrollingKeys"
+  >
     <header class="overlay-header">
       <h2>{{ mode === 'save' ? text.save : text.load }}</h2>
-      <button ref="closeButton" class="close-button" @click="emit('close')">{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
+      <button
+        ref="closeButton"
+        class="close-button"
+        @click="emit('close')"
+      >{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
     </header>
     <div class="slots">
       <button
@@ -47,19 +58,38 @@ useDialogFocus(() => slotButtons.value?.find(button => !button.disabled) ?? clos
         :disabled="!isEnabled(summary)"
         @click="emit('pick', summary.slot)"
       >
-        <img v-if="summary.save?.picture !== undefined" class="slot-picture" :src="summary.save.picture" alt="">
-        <span v-else class="slot-picture empty" />
+        <img
+          v-if="summary.save?.picture !== undefined"
+          class="slot-picture"
+          :src="summary.save.picture"
+          alt=""
+        >
+        <span
+          v-else
+          class="slot-picture empty"
+        />
         <span class="slot-label">{{ summary.label }}</span>
         <template v-if="summary.save !== null">
           <span class="slot-chapter">{{ summary.save.chapter ?? text.untitledChapter }}</span>
           <span class="slot-excerpt">{{ summary.save.excerpt }}</span>
           <span class="slot-date">{{ dateFormat.format(new Date(summary.save.savedAt)) }}</span>
         </template>
-        <span v-else class="slot-empty">{{ text.empty }}</span>
+        <span
+          v-else
+          class="slot-empty"
+        >{{ text.empty }}</span>
       </button>
     </div>
-    <p v-if="mode === 'save' && file != null" class="to-file">
-      <a class="file-link" :href="file.url" :download="file.name" @click="emit('close')">{{ text.saveToFile }}</a>
+    <p
+      v-if="mode === 'save' && file != null"
+      class="to-file"
+    >
+      <a
+        class="file-link"
+        :href="file.url"
+        :download="file.name"
+        @click="emit('close')"
+      >{{ text.saveToFile }}</a>
       {{ text.saveToFileReason }}
     </p>
   </div>

@@ -72,21 +72,49 @@ function toggleValue(decision: Decision, valueIds: readonly string[], valueId: s
 </script>
 
 <template>
-  <aside ref="panel" class="state-panel panel-focus" :aria-label="text.state" tabindex="-1" @click.stop @wheel.stop @keydown="onKeydown">
+  <aside
+    ref="panel"
+    class="state-panel panel-focus"
+    :aria-label="text.state"
+    tabindex="-1"
+    @click.stop
+    @wheel.stop
+    @keydown="onKeydown"
+  >
     <header class="state-header">
       <h2>{{ text.state }}</h2>
-      <button class="close" :aria-label="text.close" @click="emit('close')">×</button>
+      <button
+        class="close"
+        :aria-label="text.close"
+        @click="emit('close')"
+      >×</button>
     </header>
-    <p v-if="editable" class="hint">{{ text.stateEditable }}</p>
+    <p
+      v-if="editable"
+      class="hint"
+    >{{ text.stateEditable }}</p>
     <section v-if="decisionRows.length > 0">
       <h3>{{ text.stateDecisions }}</h3>
       <dl>
-        <template v-for="row in decisionRows" :key="row.decision.id">
+        <template
+          v-for="row in decisionRows"
+          :key="row.decision.id"
+        >
           <dt>{{ row.decision.name }}</dt>
           <dd v-if="editable">
-            <span v-if="row.decision.multiple" class="choices">
-              <label v-for="value in row.decision.values" :key="value.id">
-                <input type="checkbox" :checked="row.valueIds.includes(value.id)" @change="toggleValue(row.decision, row.valueIds, value.id, ($event.target as HTMLInputElement).checked)">
+            <span
+              v-if="row.decision.multiple"
+              class="choices"
+            >
+              <label
+                v-for="value in row.decision.values"
+                :key="value.id"
+              >
+                <input
+                  type="checkbox"
+                  :checked="row.valueIds.includes(value.id)"
+                  @change="toggleValue(row.decision, row.valueIds, value.id, ($event.target as HTMLInputElement).checked)"
+                >
                 {{ value.name }}
               </label>
             </span>
@@ -98,17 +126,27 @@ function toggleValue(decision: Decision, valueIds: readonly string[], valueId: s
               @change="emit('change', { type: 'decision', decisionId: row.decision.id, valueIds: ($event.target as HTMLSelectElement).value === '' ? [] : [($event.target as HTMLSelectElement).value] })"
             >
               <option value="">{{ text.stateNone }}</option>
-              <option v-for="value in row.decision.values" :key="value.id" :value="value.id">{{ value.name }}</option>
+              <option
+                v-for="value in row.decision.values"
+                :key="value.id"
+                :value="value.id"
+              >{{ value.name }}</option>
             </select>
           </dd>
-          <dd v-else :class="{ none: row.shown === '' }">{{ row.shown === '' ? text.stateNone : row.shown }}</dd>
+          <dd
+            v-else
+            :class="{ none: row.shown === '' }"
+          >{{ row.shown === '' ? text.stateNone : row.shown }}</dd>
         </template>
       </dl>
     </section>
     <section v-if="counterRows.length > 0">
       <h3>{{ text.stateCounters }}</h3>
       <dl>
-        <template v-for="row in counterRows" :key="row.counter.id">
+        <template
+          v-for="row in counterRows"
+          :key="row.counter.id"
+        >
           <dt>{{ row.counter.name }}</dt>
           <dd v-if="editable && row.counter.clock === undefined">
             <input
@@ -127,7 +165,10 @@ function toggleValue(decision: Decision, valueIds: readonly string[], valueId: s
     <section v-if="nameRows.length > 0">
       <h3>{{ text.stateNames }}</h3>
       <dl>
-        <template v-for="row in nameRows" :key="row.asked.id">
+        <template
+          v-for="row in nameRows"
+          :key="row.asked.id"
+        >
           <dt>{{ row.asked.name }}</dt>
           <dd v-if="editable">
             <input
@@ -138,22 +179,41 @@ function toggleValue(decision: Decision, valueIds: readonly string[], valueId: s
               @change="emit('change', { type: 'name', askedNameId: row.asked.id, name: ($event.target as HTMLInputElement).value })"
             >
           </dd>
-          <dd v-else :class="{ none: row.given === '' }">{{ row.given === '' ? text.stateNotGiven(row.asked.defaultName) : row.given }}</dd>
+          <dd
+            v-else
+            :class="{ none: row.given === '' }"
+          >{{ row.given === '' ? text.stateNotGiven(row.asked.defaultName) : row.given }}</dd>
         </template>
       </dl>
     </section>
     <section v-if="editable">
       <template v-if="allMemories.length > 0">
         <h3>{{ text.stateRemembered }}</h3>
-        <label v-for="entry in allMemories" :key="entry.memory.id" class="check">
-          <input type="checkbox" :checked="entry.isHeld" @change="emit('change', { type: 'memory', memoryId: entry.memory.id, isHeld: ($event.target as HTMLInputElement).checked })">
+        <label
+          v-for="entry in allMemories"
+          :key="entry.memory.id"
+          class="check"
+        >
+          <input
+            type="checkbox"
+            :checked="entry.isHeld"
+            @change="emit('change', { type: 'memory', memoryId: entry.memory.id, isHeld: ($event.target as HTMLInputElement).checked })"
+          >
           {{ entry.memory.name }}
         </label>
       </template>
       <template v-if="allEndings.length > 0">
         <h3>{{ text.stateEndingsSeen }}</h3>
-        <label v-for="entry in allEndings" :key="entry.ending.id" class="check">
-          <input type="checkbox" :checked="entry.isHeld" @change="emit('change', { type: 'ending', endingId: entry.ending.id, isHeld: ($event.target as HTMLInputElement).checked })">
+        <label
+          v-for="entry in allEndings"
+          :key="entry.ending.id"
+          class="check"
+        >
+          <input
+            type="checkbox"
+            :checked="entry.isHeld"
+            @change="emit('change', { type: 'ending', endingId: entry.ending.id, isHeld: ($event.target as HTMLInputElement).checked })"
+          >
           {{ entry.ending.name }}
         </label>
       </template>

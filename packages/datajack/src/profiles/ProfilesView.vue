@@ -225,7 +225,10 @@ function confirmRemove(profile: Profile) {
 </script>
 
 <template>
-  <main v-if="isLoaded" class="app-screen profiles">
+  <main
+    v-if="isLoaded"
+    class="app-screen profiles"
+  >
     <NewVersionBar />
     <header class="profiles-header">
       <h1>Datajack</h1>
@@ -240,14 +243,39 @@ function confirmRemove(profile: Profile) {
     <template v-if="list.profiles.length > 0">
       <h2>{{ text.whoIsPlaying }}</h2>
       <ul class="profile-list">
-        <li v-for="profile in list.profiles" :key="profile.id" class="profile" :class="{ 'last-used': profile.id === list.lastUsedId }">
-          <form v-if="renaming?.id === profile.id" class="inline-form" @submit.prevent="confirmRename">
-            <input v-model="renaming.name" class="text-input" :maxlength="MAXIMUM_PROFILE_NAME_LENGTH" :aria-label="text.newName" autocomplete="off">
-            <button class="button primary" type="submit">{{ text.rename }}</button>
-            <button class="button" type="button" @click="renaming = null">{{ text.cancel }}</button>
+        <li
+          v-for="profile in list.profiles"
+          :key="profile.id"
+          class="profile"
+          :class="{ 'last-used': profile.id === list.lastUsedId }"
+        >
+          <form
+            v-if="renaming?.id === profile.id"
+            class="inline-form"
+            @submit.prevent="confirmRename"
+          >
+            <input
+              v-model="renaming.name"
+              class="text-input"
+              :maxlength="MAXIMUM_PROFILE_NAME_LENGTH"
+              :aria-label="text.newName"
+              autocomplete="off"
+            >
+            <button
+              class="button primary"
+              type="submit"
+            >{{ text.rename }}</button>
+            <button
+              class="button"
+              type="button"
+              @click="renaming = null"
+            >{{ text.cancel }}</button>
           </form>
 
-          <div v-else-if="removingId === profile.id" class="confirmation">
+          <div
+            v-else-if="removingId === profile.id"
+            class="confirmation"
+          >
             <p>
               {{ text.confirmRemove(profile.name) }}
               <template v-if="profile.saveFolder !== null">{{ text.savesStayIn(profile.saveFolder) }}</template>
@@ -255,31 +283,73 @@ function confirmRemove(profile: Profile) {
               {{ text.exportFirst }}
             </p>
             <div class="actions">
-              <button class="button danger" @click="confirmRemove(profile)">{{ text.remove }}</button>
-              <button class="button" @click="removingId = null">{{ text.cancel }}</button>
+              <button
+                class="button danger"
+                @click="confirmRemove(profile)"
+              >{{ text.remove }}</button>
+              <button
+                class="button"
+                @click="removingId = null"
+              >{{ text.cancel }}</button>
             </div>
           </div>
 
           <template v-else>
-            <button class="play-profile" @click="choose(profile)">
+            <button
+              class="play-profile"
+              @click="choose(profile)"
+            >
               <span class="profile-name">{{ profile.name }}</span>
-              <span v-if="profile.saveFolder !== null" class="folder">{{ profile.saveFolder }}</span>
-              <span v-if="locks.isLocked(profile.id)" class="locked"><LockIcon /> {{ pinText.lockedBadge }}</span>
+              <span
+                v-if="profile.saveFolder !== null"
+                class="folder"
+              >{{ profile.saveFolder }}</span>
+              <span
+                v-if="locks.isLocked(profile.id)"
+                class="locked"
+              ><LockIcon /> {{ pinText.lockedBadge }}</span>
             </button>
             <div class="actions">
-              <button class="link-button" @click="withPin(profile, 'confirm', () => renaming = { id: profile.id, name: profile.name })">{{ text.rename }}</button>
-              <button v-if="store.choosesSaveFolder" class="link-button" @click="withPin(profile, 'confirm', () => changeFolder(profile))">{{ text.changeSaveFolder }}</button>
-              <button class="link-button" @click="exportProfile(profile)">{{ text.export }}</button>
-              <button class="link-button" @click="withPin(profile, 'confirm', () => removingId = profile.id)">{{ text.remove }}</button>
+              <button
+                class="link-button"
+                @click="withPin(profile, 'confirm', () => renaming = { id: profile.id, name: profile.name })"
+              >{{ text.rename }}</button>
+              <button
+                v-if="store.choosesSaveFolder"
+                class="link-button"
+                @click="withPin(profile, 'confirm', () => changeFolder(profile))"
+              >{{ text.changeSaveFolder }}</button>
+              <button
+                class="link-button"
+                @click="exportProfile(profile)"
+              >{{ text.export }}</button>
+              <button
+                class="link-button"
+                @click="withPin(profile, 'confirm', () => removingId = profile.id)"
+              >{{ text.remove }}</button>
             </div>
-            <div v-if="exported?.profileId === profile.id" class="export-panel">
-              <p v-if="exported.url === null" role="status">{{ text.exporting }}</p>
+            <div
+              v-if="exported?.profileId === profile.id"
+              class="export-panel"
+            >
+              <p
+                v-if="exported.url === null"
+                role="status"
+              >{{ text.exporting }}</p>
               <template v-else>
                 <p role="status">{{ text.exportReady(profile.name, locks.isLocked(profile.id)) }}</p>
                 <p class="hint">{{ text.notEncrypted }}</p>
                 <div class="export-actions">
-                  <a ref="saveLink" class="button primary download" :href="exported.url" :download="exported.fileName">{{ text.saveProfileFile }}</a>
-                  <button class="button" @click="closeExport">{{ text.close }}</button>
+                  <a
+                    ref="saveLink"
+                    class="button primary download"
+                    :href="exported.url"
+                    :download="exported.fileName"
+                  >{{ text.saveProfileFile }}</a>
+                  <button
+                    class="button"
+                    @click="closeExport"
+                  >{{ text.close }}</button>
                 </div>
               </template>
             </div>
@@ -288,14 +358,30 @@ function confirmRemove(profile: Profile) {
       </ul>
     </template>
 
-    <form class="new-profile" @submit.prevent="create">
+    <form
+      class="new-profile"
+      @submit.prevent="create"
+    >
       <h2>{{ list.profiles.length === 0 ? text.createYourProfile : text.newProfile }}</h2>
-      <p v-if="list.profiles.length === 0" class="hint">
+      <p
+        v-if="list.profiles.length === 0"
+        class="hint"
+      >
         {{ text.profileKeepsSaves }}<template v-if="store.choosesSaveFolder">{{ text.inFolderOfYourChoice }}</template>.
         {{ text.opensDirectly }}
       </p>
-      <NameAndFolderFields ref="newFields" v-model:name="newName" v-model:folder="newFolder" :store="store" :default-folder="newDefaultFolder" />
-      <button class="button primary" type="submit" :disabled="newName.trim() === ''">{{ text.createAndPlay }}</button>
+      <NameAndFolderFields
+        ref="newFields"
+        v-model:name="newName"
+        v-model:folder="newFolder"
+        :store="store"
+        :default-folder="newDefaultFolder"
+      />
+      <button
+        class="button primary"
+        type="submit"
+        :disabled="newName.trim() === ''"
+      >{{ text.createAndPlay }}</button>
     </form>
 
     <section class="import-profile">
@@ -303,25 +389,69 @@ function confirmRemove(profile: Profile) {
       <template v-if="importing === null">
         <p class="hint">{{ text.importHint }}</p>
         <label class="button import-button">
-          <input class="file-input" type="file" accept=".zip,application/zip" @change="importChosen($event.target as HTMLInputElement)">
+          <input
+            class="file-input"
+            type="file"
+            accept=".zip,application/zip"
+            @change="importChosen($event.target as HTMLInputElement)"
+          >
           {{ text.chooseProfileFile }}
         </label>
       </template>
-      <p v-else-if="importing.step === 'reading'" role="status">{{ text.reading }}</p>
-      <form v-else class="import-form" @submit.prevent="confirmImport">
+      <p
+        v-else-if="importing.step === 'reading'"
+        role="status"
+      >{{ text.reading }}</p>
+      <form
+        v-else
+        class="import-form"
+        @submit.prevent="confirmImport"
+      >
         <p>{{ text.fileHolds(importing.fileName, importing.contents.exportedAt) }}</p>
-        <p v-if="importing.taken !== null" class="hint">{{ text.nameTakenUse(importing.taken.name, importing.taken.freeName) }}</p>
-        <NameAndFolderFields v-model:name="importName" v-model:folder="importFolder" :store="store" :default-folder="importDefaultFolder" />
+        <p
+          v-if="importing.taken !== null"
+          class="hint"
+        >{{ text.nameTakenUse(importing.taken.name, importing.taken.freeName) }}</p>
+        <NameAndFolderFields
+          v-model:name="importName"
+          v-model:folder="importFolder"
+          :store="store"
+          :default-folder="importDefaultFolder"
+        />
         <div class="import-actions">
-          <button class="button primary" type="submit" :disabled="importName.trim() === '' || isImporting">{{ text.importNamed(importName.trim() || importing.fileName) }}</button>
-          <button class="button" type="button" :disabled="isImporting" @click="importing = null">{{ text.cancel }}</button>
+          <button
+            class="button primary"
+            type="submit"
+            :disabled="importName.trim() === '' || isImporting"
+          >{{ text.importNamed(importName.trim() || importing.fileName) }}</button>
+          <button
+            class="button"
+            type="button"
+            :disabled="isImporting"
+            @click="importing = null"
+          >{{ text.cancel }}</button>
         </div>
       </form>
     </section>
 
-    <p v-if="errorMessage !== null" class="error" role="alert">{{ errorMessage }}</p>
-    <p v-if="message !== null" class="message" role="status">{{ message }}</p>
-    <PinDialog v-if="pinAsked !== null" :locks="locks" :profile="pinAsked.profile" :purpose="pinAsked.purpose" @done="pinDone" @close="pinClosed" />
+    <p
+      v-if="errorMessage !== null"
+      class="error"
+      role="alert"
+    >{{ errorMessage }}</p>
+    <p
+      v-if="message !== null"
+      class="message"
+      role="status"
+    >{{ message }}</p>
+    <PinDialog
+      v-if="pinAsked !== null"
+      :locks="locks"
+      :profile="pinAsked.profile"
+      :purpose="pinAsked.purpose"
+      @done="pinDone"
+      @close="pinClosed"
+    />
     <AboutApp />
   </main>
 </template>

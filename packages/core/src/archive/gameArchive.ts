@@ -643,7 +643,7 @@ export function checkGameManifest(value: unknown): GameManifest {
         title: chapterFields.title,
         included: chapterFields.included,
         ...(chapterFields.listed === false ? { listed: false as const } : {}),
-        ...(endingIds === undefined ? {} : { endingIds: endingIds as string[] }),
+        ...(endingIds === undefined ? {} : { endingIds }),
       }
     })
     if (chapters.map(chapter => chapter.id).join('/') !== project.chapterOrder.join('/')) {

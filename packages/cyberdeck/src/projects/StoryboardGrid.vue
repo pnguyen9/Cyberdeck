@@ -72,9 +72,21 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
 
 <template>
   <div class="grid">
-    <nav v-if="level.path.length > 0" class="path" :aria-label="text.blocksEntered">
-      <button class="path-entry" @click="emit('goTo', null)" @dragover.prevent.stop @drop.prevent.stop="emit('dropOnPath', 0)">{{ chapterTitle }}</button>
-      <template v-for="(entry, index) in level.path" :key="entry.id">
+    <nav
+      v-if="level.path.length > 0"
+      class="path"
+      :aria-label="text.blocksEntered"
+    >
+      <button
+        class="path-entry"
+        @click="emit('goTo', null)"
+        @dragover.prevent.stop
+        @drop.prevent.stop="emit('dropOnPath', 0)"
+      >{{ chapterTitle }}</button>
+      <template
+        v-for="(entry, index) in level.path"
+        :key="entry.id"
+      >
         <span class="separator">›</span>
         <button
           class="path-entry"
@@ -88,8 +100,21 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
       </template>
     </nav>
 
-    <section v-for="(lane, laneIndex) in level.lanes" :key="lane.containerId ?? 'chapter'" :data-lane="laneIndex" class="lane" :class="{ titled: lane.text !== null }" :style="{ '--branch-color': branchColor(lane.branch) }">
-      <h3 v-if="lane.text !== null" class="lane-title">{{ lane.text }}<span v-if="lane.stops" class="ending-mark">{{ ` ${text.laneEnds}` }}</span></h3>
+    <section
+      v-for="(lane, laneIndex) in level.lanes"
+      :key="lane.containerId ?? 'chapter'"
+      :data-lane="laneIndex"
+      class="lane"
+      :class="{ titled: lane.text !== null }"
+      :style="{ '--branch-color': branchColor(lane.branch) }"
+    >
+      <h3
+        v-if="lane.text !== null"
+        class="lane-title"
+      >{{ lane.text }}<span
+        v-if="lane.stops"
+        class="ending-mark"
+      >{{ ` ${text.laneEnds}` }}</span></h3>
       <div class="elements">
         <div
           v-if="lane.elements.length === 0"
@@ -125,9 +150,15 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
         >
           <template v-if="element.kind === 'entry' && element.entry.type === 'card' && element.entry.node.type === 'page'">
             <span class="number">{{ element.entry.number }}</span>
-            <span v-if="speakerName(element.entry.node.speakerId) !== null" class="speaker">{{ speakerName(element.entry.node.speakerId) }}</span>
+            <span
+              v-if="speakerName(element.entry.node.speakerId) !== null"
+              class="speaker"
+            >{{ speakerName(element.entry.node.speakerId) }}</span>
             <span class="text">{{ element.entry.node.text }}</span>
-            <span v-if="stagingCount(element.entry.node) > 0" class="staging">◧ {{ stagingCount(element.entry.node) }}</span>
+            <span
+              v-if="stagingCount(element.entry.node) > 0"
+              class="staging"
+            >◧ {{ stagingCount(element.entry.node) }}</span>
           </template>
           <template v-else-if="element.kind === 'entry' && element.entry.type === 'card' && element.entry.node.type === 'choice'">
             <span class="number">{{ element.entry.number }}</span>
@@ -137,8 +168,14 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
               :key="option.id"
               class="option"
               :title="option.condition === null ? undefined : text.optionOfferedOnlyIf(conditionText(option.condition))"
-            >{{ option.timeout === true ? '⏱' : '›' }} {{ option.text }}<span v-if="option.condition !== null" class="option-condition"> · if {{ conditionText(option.condition) }}</span></span>
-            <span v-if="element.entry.node.options.length > OPTION_LINES" class="option more-options">{{ text.moreOptions(element.entry.node.options.length - (OPTION_LINES - 1)) }}</span>
+            >{{ option.timeout === true ? '⏱' : '›' }} {{ option.text }}<span
+              v-if="option.condition !== null"
+              class="option-condition"
+            > · if {{ conditionText(option.condition) }}</span></span>
+            <span
+              v-if="element.entry.node.options.length > OPTION_LINES"
+              class="option more-options"
+            >{{ text.moreOptions(element.entry.node.options.length - (OPTION_LINES - 1)) }}</span>
           </template>
           <template v-else-if="element.kind === 'entry'">
             <span class="marker-kind">{{ MARKER_SYMBOLS[element.entry.node.type] }}</span>
@@ -151,21 +188,50 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
             <span class="text">{{ element.branches[0]?.text }}</span>
             <span class="summary">
               <template v-if="element.node.type === 'condition'">{{ text.routes(routeCount(element)) }} · </template>{{ common.pageCount(element.pageCount) }}
-              <span v-if="element.isEndless" class="unreachable-mark">{{ text.neverStops }}</span>
-              <span v-if="endingMark(element) !== null" class="ending-mark">{{ endingMark(element) }}</span>
-              <span v-if="unreachableMark(element) !== null" class="unreachable-mark">{{ unreachableMark(element) }}</span>
+              <span
+                v-if="element.isEndless"
+                class="unreachable-mark"
+              >{{ text.neverStops }}</span>
+              <span
+                v-if="endingMark(element) !== null"
+                class="ending-mark"
+              >{{ endingMark(element) }}</span>
+              <span
+                v-if="unreachableMark(element) !== null"
+                class="unreachable-mark"
+              >{{ unreachableMark(element) }}</span>
             </span>
           </template>
           <template v-else>
             <span class="block-title">
               {{ element.node.type === 'loop' ? text.loop : `◆ ${element.branches[0]?.text}` }} <span class="block-numbers">{{ element.numbers }}</span>
-              <span v-if="element.isEndless" class="unreachable-mark">{{ text.neverStops }}</span>
-              <span v-if="endingMark(element) !== null" class="ending-mark">{{ endingMark(element) }}</span>
-              <span v-if="unreachableMark(element) !== null" class="unreachable-mark">{{ unreachableMark(element) }}</span>
+              <span
+                v-if="element.isEndless"
+                class="unreachable-mark"
+              >{{ text.neverStops }}</span>
+              <span
+                v-if="endingMark(element) !== null"
+                class="ending-mark"
+              >{{ endingMark(element) }}</span>
+              <span
+                v-if="unreachableMark(element) !== null"
+                class="unreachable-mark"
+              >{{ unreachableMark(element) }}</span>
             </span>
-            <span v-for="branch in element.branches" :key="branch.containerId ?? ''" class="route" :style="{ '--branch-color': branchColor(branch.branch) }">
-              <span v-if="element.node.type === 'condition'" class="route-name">{{ branch.text }}<template v-if="branch.stops"> ★</template></span>
-              <span v-if="branch.elements.length === 0" class="mini empty">{{ text.nothing }}</span>
+            <span
+              v-for="branch in element.branches"
+              :key="branch.containerId ?? ''"
+              class="route"
+              :style="{ '--branch-color': branchColor(branch.branch) }"
+            >
+              <span
+                v-if="element.node.type === 'condition'"
+                class="route-name"
+              >{{ branch.text }}<template v-if="branch.stops"> ★</template></span>
+              <span
+                v-if="branch.elements.length === 0"
+                class="mini empty"
+              >{{ text.nothing }}</span>
               <span
                 v-for="inner in branch.elements"
                 :key="inner.id"
