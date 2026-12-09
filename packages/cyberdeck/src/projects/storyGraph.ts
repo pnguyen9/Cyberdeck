@@ -224,10 +224,10 @@ function layoutCondition(node: Extract<StoredNode, { type: 'condition' }>, docum
   const result: Block = { width, height: joinY, boxes: [], edges: [], centre, stops: false, plays: [] }
   const placedHead = shifted(head, centre - head.centre, 0)
   result.boxes.push(...placedHead.boxes)
-  let x = (width - lanesWidth) / 2
+  let laneLeft = (width - lanesWidth) / 2
   for (const lane of lanes) {
-    const placed = shifted(lane, x, lanesTop)
-    const laneCentre = x + lane.centre
+    const placed = shifted(lane, laneLeft, lanesTop)
+    const laneCentre = laneLeft + lane.centre
     result.boxes.push(...placed.boxes)
     result.edges.push(...placed.edges)
     result.plays.push(...placed.plays)
@@ -235,11 +235,11 @@ function layoutCondition(node: Extract<StoredNode, { type: 'condition' }>, docum
     if (!lane.stops) {
       result.edges.push({ kind: 'flow', points: [{ x: laneCentre, y: lanesTop + lane.height }, { x: laneCentre, y: joinY - GAP / 2 }, { x: centre, y: joinY - GAP / 2 }, { x: centre, y: joinY }] })
     }
-    x += lane.width + COLUMN_GAP
+    laneLeft += lane.width + COLUMN_GAP
   }
   // Without an [else], the story may pass the block by: a way round it, on its right.
   if (!hasElse) {
-    const bypass = x - COLUMN_GAP / 2
+    const bypass = laneLeft - COLUMN_GAP / 2
     result.edges.push({ kind: 'flow', points: [{ x: centre, y: head.height }, { x: centre, y: head.height + GAP / 2 }, { x: bypass, y: head.height + GAP / 2 }, { x: bypass, y: joinY - GAP / 2 }, { x: centre, y: joinY - GAP / 2 }, { x: centre, y: joinY }] })
   }
   result.stops = hasElse && lanes.every(lane => lane.stops)

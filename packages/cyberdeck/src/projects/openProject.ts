@@ -35,7 +35,11 @@ import {
   setNameColor,
   setFraming,
   chapterIn,
+  firstLanguageOf,
   languagesOf,
+  omit,
+  required,
+  withoutEntry,
   projectIn,
   withTextOf,
   setShown,
@@ -173,7 +177,7 @@ async function writeProjectFiles(store: ProjectStore, project: ProjectDocument, 
     await store.writeChapter(project.id, chapter)
   }
   for (const asset of project.assets) {
-    await store.writeAsset(project.id, asset.id, backup.assetFiles.get(asset.id)!, asset.mediaType)
+    await store.writeAsset(project.id, asset.id, required(backup.assetFiles.get(asset.id), 'asset file'), asset.mediaType)
   }
   await store.writeProject(project)
 }
@@ -184,10 +188,10 @@ async function writeProjectFiles(store: ProjectStore, project: ProjectDocument, 
  */
 export function freshCopyName(name: string, existingNames: readonly string[]): string {
   let number = 2
-  while (existingNames.includes(`${name} (${number})`)) {
+  while (existingNames.includes(`${name} (${String(number)})`)) {
     number += 1
   }
-  return `${name} (${number})`
+  return `${name} (${String(number)})`
 }
 
 /**
@@ -226,7 +230,7 @@ export class OpenProject {
     private storedChapters: ChapterDocument[],
     private readonly environment: Environment,
   ) {
-    this.currentLanguage = languagesOf(currentProject)[0]!
+    this.currentLanguage = firstLanguageOf(currentProject)
   }
 
   /** The language the editor shows the story in: chapters and scenes are read, written and imported in it. */
@@ -246,18 +250,19 @@ export class OpenProject {
 
   /** Takes a language with no text yet out of the story: one added by mistake. The first cannot go. */
   async removeLanguage(language: string) {
-    const [first, ...others] = languagesOf(this.currentProject)
+    const first = firstLanguageOf(this.currentProject)
+    const others = languagesOf(this.currentProject).slice(1)
     if (language === first || !others.includes(language) || this.storedChapters.some(chapter => (chapter.translations?.[language]?.nodes.length ?? 0) > 0)) {
       return
     }
     for (const chapter of this.storedChapters.filter(candidate => candidate.translations?.[language] !== undefined)) {
-      const { [language]: _removed, ...translations } = chapter.translations!
-      const { translations: _all, ...rest } = chapter
+      const translations = withoutEntry(chapter.translations ?? {}, language)
+      const rest = omit(chapter, 'translations')
       await this.storeDocument(Object.keys(translations).length === 0 ? rest : { ...rest, translations })
     }
-    await this.saveProject({ ...this.currentProject, languages: [first!, ...others.filter(other => other !== language)], updatedAt: this.now() })
+    await this.saveProject({ ...this.currentProject, languages: [first, ...others.filter(other => other !== language)], updatedAt: this.now() })
     if (this.currentLanguage === language) {
-      this.currentLanguage = first!
+      this.currentLanguage = first
     }
   }
 
@@ -268,8 +273,8 @@ export class OpenProject {
       return
     }
     const endings = this.currentProject.endings.map(ending => {
-      const shownAs = ending.translations?.[languages[0]!]
-      const { translations: _old, ...rest } = ending
+      const shownAs = ending.translations?.[firstLanguageOf(this.currentProject)]
+      const rest = omit(ending, 'translations')
       return shownAs === undefined ? rest : { ...rest, translations: { [language]: shownAs } }
     })
     await this.saveProject({ ...this.currentProject, locale: language, languages: [language], endings, updatedAt: this.now() })
@@ -348,7 +353,7 @@ export class OpenProject {
    * by `measureFont` (how much wider than the text box's font it draws), for pages in it to fit.
    * Entries are described in `locale`.
    */
-  async addFiles(files: readonly GivenFile[], measureFont: (bytes: Uint8Array<ArrayBuffer>) => Promise<number> = async () => 1, locale: Locale = 'en'): Promise<FileMatch[]> {
+  async addFiles(files: readonly GivenFile[], measureFont: (bytes: Uint8Array<ArrayBuffer>) => Promise<number> = () => Promise.resolve(1), locale: Locale = 'en'): Promise<FileMatch[]> {
     let project = this.currentProject
     const matches: FileMatch[] = []
     for (const file of await withZipsOpened(files)) {
@@ -752,24 +757,24 @@ function describeTarget(project: ProjectDocument, target: AssetTarget, locale: L
   const text = castMessages[locale]
   switch (target.type) {
     case 'background':
-      return text.backgroundTarget(`${project.backgrounds.find(background => background.id === target.backgroundId)?.name}`)
+      return text.backgroundTarget(project.backgrounds.find(background => background.id === target.backgroundId)?.name ?? '')
     case 'music':
-      return text.musicTarget(`${project.music.find(track => track.id === target.musicId)?.name}`)
+      return text.musicTarget(project.music.find(track => track.id === target.musicId)?.name ?? '')
     case 'sound':
-      return text.soundTarget(`${project.sounds.find(sound => sound.id === target.soundId)?.name}`)
+      return text.soundTarget(project.sounds.find(sound => sound.id === target.soundId)?.name ?? '')
     case 'illustration':
-      return text.illustrationTarget(`${project.illustrations.find(illustration => illustration.id === target.illustrationId)?.name}`)
+      return text.illustrationTarget(project.illustrations.find(illustration => illustration.id === target.illustrationId)?.name ?? '')
     case 'video':
-      return text.videoTarget(`${project.videos.find(video => video.id === target.videoId)?.name}`)
+      return text.videoTarget(project.videos.find(video => video.id === target.videoId)?.name ?? '')
     case 'frame':
       return text.frameTarget(target.frame)
     case 'captions':
-      return text.captionsTarget(`${project.videos.find(video => video.id === target.videoId)?.name}`)
+      return text.captionsTarget(project.videos.find(video => video.id === target.videoId)?.name ?? '')
     case 'font':
-      return text.fontTarget(`${project.fonts.find(font => font.id === target.fontId)?.name}`)
+      return text.fontTarget(project.fonts.find(font => font.id === target.fontId)?.name ?? '')
     case 'expression': {
       const character = project.characters.find(candidate => candidate.id === target.characterId)
-      return `${character?.name}, ${character?.expressions.find(expression => expression.id === target.expressionId)?.name}`
+      return `${character?.name ?? ''}, ${character?.expressions.find(expression => expression.id === target.expressionId)?.name ?? ''}`
     }
   }
 }

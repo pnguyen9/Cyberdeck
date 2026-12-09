@@ -17,9 +17,9 @@ export interface EditorContext {
   everyText: Readonly<ShallowRef<ChapterView[]>>
   /** Runs a change, then shows the project as stored; an error becomes the message shown. Resolves to whether it succeeded. */
   act: (change: () => Promise<unknown>, successMessage?: string | (() => string)) => Promise<boolean>
-  preview: (fromChapterId: string | null) => void
+  preview: (fromChapterId: string | null) => Promise<void>
   /** Plays from a page or choice, reached the way a player could. */
-  previewFrom: (chapterId: string, nodeId: string) => void
+  previewFrom: (chapterId: string, nodeId: string) => Promise<void>
   /** Text being prepared for import, kept while the author visits other tabs. */
   importDraft: Ref<{ text: string; fileName: string | null }>
   /** The chapter or scene the storyboard shows; null shows the first chapter. */
@@ -33,7 +33,7 @@ export interface EditorContext {
   /** What the storyboard is asked to do from anywhere in the project, numbered so that the same request twice is seen twice. */
   storyboardRequest: Readonly<Ref<{ kind: 'goToBoard' | 'togglePanel' | 'reveal'; nodeId?: string; count: number } | null>>
   /** Begins a chapter, or a scene, with no page yet, a chapter at `atIndex` when given, and opens it in the storyboard to write it. */
-  startEmptyDocument: (kind: 'chapter' | 'scene', atIndex?: number) => void
+  startEmptyDocument: (kind: 'chapter' | 'scene', atIndex?: number) => Promise<void>
   /** The name the Index opens on; set by `openIndex`. */
   indexFocus: Ref<{ kind: NameKind; id: string } | null>
   openIndex: (kind: NameKind, id: string) => void

@@ -1,13 +1,23 @@
-import type { NameKind, NameWarning } from '@cyberdeck/core'
+import { required, type NameKind, type NameWarning } from '@cyberdeck/core'
 
 /** What a place does with a name, grouped as the Index lists them. */
 export type UseGroup = 'declared' | 'given' | 'emptied' | 'changed' | 'tested' | 'shown' | 'remembered' | 'forgotten' | 'reached' | 'used' | 'played'
 
+/** Messages whose words agree with the kind of name in French; in English they read the same for every kind. */
+interface KindAgreedMessages {
+  useWord: (group: UseGroup, kind: NameKind) => string
+  noneYet: (kind: NameKind) => string
+  noneOfThatName: (kind: NameKind) => string
+  usedNowhere: (kind: NameKind) => string
+  declaredIn: (place: string, kind: NameKind) => string
+  declaredInDefinitions: (kind: NameKind) => string
+}
+
 /** The Index, and how the uses of names read wherever they are listed. */
-const en = {
+const english = {
   kindLabels: { decision: 'Decision', counter: 'Counter', memory: 'Memory', ending: 'Ending', style: 'Style', scene: 'Scene' } satisfies Record<NameKind, string>,
   /** `declared`, `given`: said of a name of the kind. */
-  useWord: (group: UseGroup, _kind: NameKind): string => group,
+  useWord: (group: UseGroup): string => group,
   byChoice: (given: string) => `${given} by a choice`,
   bySet: (given: string) => `${given} by [set]`,
   byChapter: (tested: string) => `${tested} by the chapter`,
@@ -22,11 +32,11 @@ const en = {
       case 'testedNeverGiven':
         return 'tested, but no choice or [set] gives it a value: those conditions never hold. Give it one, or check how the tests spell it.'
       case 'valueTestedNeverGiven':
-        return `${warning.valueName} is tested, but no choice or [set] gives it: those conditions never hold. Add an option with that value, or check its spelling.`
+        return `${required(warning.valueName, 'value name')} is tested, but no choice or [set] gives it: those conditions never hold. Add an option with that value, or check its spelling.`
       case 'givenNeverTested':
         return 'given a value, but never tested nor shown: it changes nothing yet. Test it in an [if] where it should matter, or show it in the text with {…}.'
       case 'valueGivenNeverTested':
-        return `${warning.valueName} is given, but nothing tests it, not even an [else] after a test of this decision, so it changes nothing yet. Test it where it should matter. A value left over from an option since renamed goes away by itself once nothing gives it.`
+        return `${required(warning.valueName, 'value name')} is given, but nothing tests it, not even an [else] after a test of this decision, so it changes nothing yet. Test it where it should matter. A value left over from an option since renamed goes away by itself once nothing gives it.`
       case 'counterTestedNeverChanged':
         return 'tested, but no [add] or [set] changes it: it always holds its first value. Change it with an [add] or a [set] where it should change.'
       case 'counterChangedNeverTested':
@@ -55,13 +65,13 @@ const en = {
   decisions: 'Decisions',
   counters: 'Counters',
   memories: 'Memories',
-  noneYet: (_kind: NameKind) => 'None yet.',
-  noneOfThatName: (_kind: NameKind) => 'None of that name.',
+  noneYet: () => 'None yet.',
+  noneOfThatName: () => 'None of that name.',
   several: ' (several)',
-  placeCount: (count: number) => `${count} ${count === 1 ? 'place' : 'places'}`,
-  usedNowhere: (_kind: NameKind) => 'used nowhere',
-  declaredIn: (place: string, _kind: NameKind) => `declared in ${place}`,
-  declaredInDefinitions: (_kind: NameKind) => 'declared in Definitions',
+  placeCount: (count: number) => `${String(count)} ${count === 1 ? 'place' : 'places'}`,
+  usedNowhere: () => 'used nowhere',
+  declaredIn: (place: string) => `declared in ${place}`,
+  declaredInDefinitions: () => 'declared in Definitions',
   madeByChoices: 'made by its choices',
   madeByAdd: 'made by its [add]',
   startsAt: (amount: string) => `starts at ${amount}`,
@@ -74,7 +84,9 @@ const en = {
   endingsInJournal: 'The endings reached, in the players’ journal',
 }
 
-type IndexMessages = typeof en
+type IndexMessages = Omit<typeof english, keyof KindAgreedMessages> & KindAgreedMessages
+
+const en: IndexMessages = english
 
 /** Decisions, endings and scenes are feminine; counters, memories and styles masculine. */
 const isFeminine = (kind: NameKind) => kind === 'decision' || kind === 'ending' || kind === 'scene'
@@ -112,11 +124,11 @@ const fr: IndexMessages = {
       case 'testedNeverGiven':
         return `${agreed('testé', kind)}, mais aucun choix ni [set] ne lui donne de valeur\u00a0: ces conditions ne sont donc jamais remplies. Donnez-lui une valeur, ou vérifiez son orthographe dans les tests.`
       case 'valueTestedNeverGiven':
-        return `${warning.valueName} est testée, mais aucun choix ni [set] ne la donne\u00a0: ces conditions ne sont donc jamais remplies. Ajoutez une option avec cette valeur, ou vérifiez son orthographe.`
+        return `${required(warning.valueName, 'value name')} est testée, mais aucun choix ni [set] ne la donne\u00a0: ces conditions ne sont donc jamais remplies. Ajoutez une option avec cette valeur, ou vérifiez son orthographe.`
       case 'givenNeverTested':
         return `reçoit une valeur, mais n’est jamais ${agreed('testé', kind)} ni ${agreed('affiché', kind)}\u00a0: ${isFeminine(kind) ? 'elle' : 'il'} ne change donc rien pour l’instant. Testez-${pronoun} dans un [if] là où ${isFeminine(kind) ? 'elle' : 'il'} doit jouer un rôle, ou affichez-${pronoun} dans le texte avec {…}.`
       case 'valueGivenNeverTested':
-        return `${warning.valueName} est donnée, mais rien ne la teste, pas même un [else] après un test de cette décision\u00a0: elle ne change donc rien pour l’instant. Testez-la là où elle doit jouer un rôle. Si c’est une valeur restée d’une option renommée depuis, elle disparaîtra d’elle-même quand plus rien ne la donnera.`
+        return `${required(warning.valueName, 'value name')} est donnée, mais rien ne la teste, pas même un [else] après un test de cette décision\u00a0: elle ne change donc rien pour l’instant. Testez-la là où elle doit jouer un rôle. Si c’est une valeur restée d’une option renommée depuis, elle disparaîtra d’elle-même quand plus rien ne la donnera.`
       case 'counterTestedNeverChanged':
         return 'testé, mais aucun [add] ni [set] ne le modifie\u00a0: il garde toujours sa valeur de départ. Modifiez-le avec un [add] ou un [set] là où il doit évoluer.'
       case 'counterChangedNeverTested':
@@ -147,7 +159,7 @@ const fr: IndexMessages = {
   noneYet: kind => `${isFeminine(kind) ? 'Aucune' : 'Aucun'} pour l’instant.`,
   noneOfThatName: kind => `${isFeminine(kind) ? 'Aucune' : 'Aucun'} de ce nom.`,
   several: ' (plusieurs)',
-  placeCount: count => `${count} ${count <= 1 ? 'endroit' : 'endroits'}`,
+  placeCount: count => `${String(count)} ${count <= 1 ? 'endroit' : 'endroits'}`,
   usedNowhere: kind => `${agreed('utilisé', kind)} nulle part`,
   declaredIn: (place, kind) => `${agreed('déclaré', kind)} dans ${place}`,
   declaredInDefinitions: kind => `${agreed('déclaré', kind)} dans Définitions`,

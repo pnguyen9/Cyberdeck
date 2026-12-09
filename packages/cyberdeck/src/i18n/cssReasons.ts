@@ -27,10 +27,10 @@ function frenchReason(why: LeftOutReason): string {
     case 'inlineOnly':
       return 'le texte doit rester dans sa ligne\u00a0: display vaut inline ou inline-block'
     case 'fontSize':
-      return `font-size en em ou en %, ${why.maximum}em au plus, pour que le texte tienne dans la zone de texte`
+      return `font-size en em ou en %, ${String(why.maximum)}em au plus, pour que le texte tienne dans la zone de texte`
     case 'spacingUnit':
       return `${why.property} en em ou en px, pour que les pages soient découpées à la bonne longueur`
     case 'edgeSize':
-      return `${why.edge === 'borders' ? 'bordures' : 'padding'} en em ou en px, ${why.maximum}em au plus, pour que le texte tienne dans sa ligne`
+      return `${why.edge === 'borders' ? 'bordures' : 'padding'} en em ou en px, ${String(why.maximum)}em au plus, pour que le texte tienne dans sa ligne`
   }
 }

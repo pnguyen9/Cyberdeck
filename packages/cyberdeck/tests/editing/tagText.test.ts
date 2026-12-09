@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { completionAt, tagEndingAt, tagKind, tagProblem, tagsIn, tagStartingAt, withNewBranch, type TagVocabulary } from '../../src/editing/tagText'
 
-const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => [...text].length }
+const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const VOCABULARY: TagVocabulary = {
   characters: [{ name: 'Marie', expressions: ['normal', 'smile', 'surprised'] }, { name: 'Jules', expressions: ['normal'] }],
   backgrounds: ['classroom', 'rooftop'],

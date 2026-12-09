@@ -107,7 +107,7 @@ const implicit = computed(() => index.value.filter(name => homeOf(name, project.
 }))
 
 async function removeUnused(name: IndexedName & { kind: DefinitionKind }) {
-  await act(() => open.removeUnusedDefinition(name.kind, name.id), text.value.removedUnused(name.name, name.kind))
+  await act(() => open.removeUnusedDefinition(name.kind, name.id), text.value.removedUnused(name.name))
 }
 
 async function save() {

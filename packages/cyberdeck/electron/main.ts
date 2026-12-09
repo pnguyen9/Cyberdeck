@@ -40,7 +40,7 @@ startSecureApp({
 /** The editor's channels: project folders, and the folder holding them, only as picked by the author. */
 function channelsOf(projectFolders: ProjectFolders, { chooseFolder, pickedFolder }: ChannelContext): Handlers {
   return {
-    'projects:folder': async _event => projectFolders.folder(),
+    'projects:folder': async () => projectFolders.folder(),
     'projects:chooseFolder': async event => {
       const folder = await chooseFolder(event, 'Where to keep the projects')
       if (folder !== null) {
@@ -48,7 +48,7 @@ function channelsOf(projectFolders: ProjectFolders, { chooseFolder, pickedFolder
       }
       return folder
     },
-    'projects:list': async _event => projectFolders.listProjects(),
+    'projects:list': async () => projectFolders.listProjects(),
     'projects:readProject': async (_event, projectId) => projectFolders.readProject(projectId),
     'projects:writeProject': async (_event, projectId, text) => projectFolders.writeProject(projectId, text),
     'projects:readChapters': async (_event, projectId) => projectFolders.readChapters(projectId),

@@ -6,42 +6,45 @@ export function memoryProjectStore() {
   const chapters = new Map<string, string>()
   const assets = new Map<string, Uint8Array<ArrayBuffer>>()
   const store: ProjectStore = {
-    listProjects: async () => [...projects.values()].map(text => JSON.parse(text) as unknown),
-    readProject: async projectId => {
+    listProjects: () => Promise.resolve([...projects.values()].map(text => JSON.parse(text) as unknown)),
+    readProject: projectId => {
       const text = projects.get(projectId)
-      return text === undefined ? null : JSON.parse(text) as unknown
+      return Promise.resolve(text === undefined ? null : JSON.parse(text) as unknown)
     },
-    readChapters: async projectId => [...chapters].filter(([key]) => key.startsWith(`${projectId}/`)).map(([, text]) => JSON.parse(text) as unknown),
-    writeProject: async project => {
+    readChapters: projectId => Promise.resolve([...chapters].filter(([key]) => key.startsWith(`${projectId}/`)).map(([, text]) => JSON.parse(text) as unknown)),
+    writeProject: project => {
       projects.set(project.id, JSON.stringify(project))
+      return Promise.resolve()
     },
-    writeChapter: async (projectId, chapter) => {
+    writeChapter: (projectId, chapter) => {
       chapters.set(`${projectId}/${chapter.id}`, JSON.stringify(chapter))
+      return Promise.resolve()
     },
-    deleteChapter: async (projectId, chapterId) => {
+    deleteChapter: (projectId, chapterId) => {
       chapters.delete(`${projectId}/${chapterId}`)
+      return Promise.resolve()
     },
-    writeAsset: async (projectId, assetId, bytes) => {
+    writeAsset: (projectId, assetId, bytes) => {
       assets.set(`${projectId}/${assetId}`, bytes)
+      return Promise.resolve()
     },
-    readAsset: async (projectId, assetId) => {
+    readAsset: (projectId, assetId) => {
       const bytes = assets.get(`${projectId}/${assetId}`)
-      if (bytes === undefined) {
-        throw new Error(`The file ${assetId} is missing`)
-      }
-      return bytes
+      return bytes === undefined ? Promise.reject(new Error(`The file ${assetId} is missing`)) : Promise.resolve(bytes)
     },
-    assetUrl: async (projectId, assetId) => `memory:${projectId}/${assetId}`,
-    deleteAsset: async (projectId, assetId) => {
+    assetUrl: (projectId, assetId) => Promise.resolve(`memory:${projectId}/${assetId}`),
+    deleteAsset: (projectId, assetId) => {
       assets.delete(`${projectId}/${assetId}`)
+      return Promise.resolve()
     },
-    deleteProject: async projectId => {
+    deleteProject: projectId => {
       projects.delete(projectId)
       for (const map of [chapters, assets]) {
         for (const key of [...map.keys()].filter(key => key.startsWith(`${projectId}/`))) {
           map.delete(key)
         }
       }
+      return Promise.resolve()
     },
   }
   return { store, chapters, assets }

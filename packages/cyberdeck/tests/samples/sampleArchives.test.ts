@@ -1,10 +1,10 @@
-import { flattenStoredNodes, readGameArchive, writeZip, type ChapterDocument } from '@cyberdeck/core'
+import { flattenStoredNodes, readGameArchive, required, writeZip, type ChapterDocument } from '@cyberdeck/core'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { buildSample, buildSampleFrom, SAMPLES } from '../../../../scripts/samples/sampleArchives'
 
 const samplesFolder = join(import.meta.dirname, '..', '..', '..', '..', 'docs', 'sample')
-const source = SAMPLES.find(sample => sample.id === 'pairs')!
+const source = required(SAMPLES.find(sample => sample.id === 'pairs'))
 
 describe('the samples built', () => {
   it('give the same identifiers each time, and the exported date the build gives', async () => {
@@ -72,15 +72,15 @@ Nothing changes here.
     expect(before.manifest.chapters.map(chapter => chapter.id)).toEqual(after.manifest.chapters.map(chapter => chapter.id))
     expect(before.manifest.project.id).toBe('sample-tiny')
 
-    expect(idsOf(after.chapters[1]!)).toEqual(idsOf(before.chapters[1]!))
-    expect(idsOf(after.chapters[2]!)).toEqual(idsOf(before.chapters[2]!))
+    expect(idsOf(required(after.chapters[1]))).toEqual(idsOf(required(before.chapters[1])))
+    expect(idsOf(required(after.chapters[2]))).toEqual(idsOf(required(before.chapters[2])))
     // In the chapter edited, every page there was is still there under its own identifier, and one is new.
-    const first = idsOf(before.chapters[0]!)
-    const edited = idsOf(after.chapters[0]!)
+    const first = idsOf(required(before.chapters[0]))
+    const edited = idsOf(required(after.chapters[0]))
     expect(first.every(id => edited.includes(id))).toBe(true)
     expect(edited.length).toBe(first.length + 1)
     // Identical pages of one chapter get an identifier each.
-    const second = idsOf(before.chapters[1]!)
+    const second = idsOf(required(before.chapters[1]))
     expect(new Set(second).size).toBe(second.length)
   })
 
@@ -106,7 +106,7 @@ Nothing changes here.
   })
 
   it('of Knee-Deep stay those its saves of 3.6 point at, To hit and Armour class those of ToHit and AC', async () => {
-    const built = await buildSample(SAMPLES.find(sample => sample.id === 'knee-deep')!, samplesFolder, new Date('2026-11-17T10:00:00Z'))
+    const built = await buildSample(required(SAMPLES.find(sample => sample.id === 'knee-deep')), samplesFolder, new Date('2026-11-17T10:00:00Z'))
     const counters = (await readGameArchive(built.archive)).manifest.project.counters
     expect(counters.find(counter => counter.name === 'To hit')?.id).toBe('counters-tohit')
     expect(counters.find(counter => counter.name === 'Armour class')?.id).toBe('counters-ac')

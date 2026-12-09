@@ -226,11 +226,11 @@ function freeTitle(kind: 'chapter' | 'scene'): string {
 
 async function startEmptyDocument(kind: 'chapter' | 'scene', atIndex?: number) {
   const title = freeTitle(kind)
-  let documentId: string | null = null
+  const started: { documentId: string | null } = { documentId: null }
   if (await act(async () => {
-    documentId = await props.open.addEmptyDocument(kind, title, atIndex)
-  }) && documentId !== null) {
-    openStoryboard(documentId)
+    started.documentId = await props.open.addEmptyDocument(kind, title, atIndex)
+  }) && started.documentId !== null) {
+    openStoryboard(started.documentId)
     // Said once there: showing a tab clears the message of the one left.
     message.value = text.value.documentStarted(title)
   }

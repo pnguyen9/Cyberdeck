@@ -31,7 +31,7 @@ export function createDesktopProjectStore(bridge: DesktopBridge): ProjectStore {
     deleteChapter: (projectId, chapterId) => invoke('projects:deleteChapter', projectId, chapterId),
     writeAsset: (projectId, assetId, bytes) => invoke('projects:writeAsset', projectId, assetId, bytes),
     readAsset: async (projectId, assetId) => new Uint8Array(await invoke('projects:readAsset', projectId, assetId)),
-    assetUrl: async (projectId, assetId) => `${location.origin}${PROJECT_ASSETS_PATH}${projectId}/${assetId}`,
+    assetUrl: (projectId, assetId) => Promise.resolve(`${location.origin}${PROJECT_ASSETS_PATH}${projectId}/${assetId}`),
     deleteAsset: (projectId, assetId) => invoke('projects:deleteAsset', projectId, assetId),
     deleteProject: projectId => invoke('projects:deleteProject', projectId),
     folder: {

@@ -104,7 +104,8 @@ export function withNewBranch(blockText: string): string {
   let elseLine = -1
   lines.forEach((line, index) => {
     const tags = tagsIn(line.trim())
-    const name = tags.length === 1 && tags[0]!.start === 0 && tags[0]!.end === line.trim().length ? directiveName(tags[0]!.content) : null
+    const onlyTag = tags.length === 1 ? tags[0] : undefined
+    const name = onlyTag !== undefined && onlyTag.start === 0 && onlyTag.end === line.trim().length ? directiveName(onlyTag.content) : null
     if (name === 'if' || name === 'loop') {
       depth++
     } else if (name === 'end') {
@@ -236,8 +237,8 @@ export function completionAt(text: string, caret: number, vocabulary: TagVocabul
       // The maximum: a counter in braces.
       const afterSlash = argumentText.slice(argumentText.indexOf('/') + 1)
       if (!/^\s*\S+\s/.test(afterSlash)) {
-        const braced = /^\s*\{([^{}]*)$/.exec(afterSlash)
-        return braced === null ? null : completion(caret - braced[1]!.length, vocabulary.counters.map(counter => ({ label: counter, insert: `${counter}} `, detail: details.counter })).filter(item => startsWith(item.label, braced[1]!)))
+        const typed = /^\s*\{([^{}]*)$/.exec(afterSlash)?.[1]
+        return typed === undefined ? null : completion(caret - typed.length, vocabulary.counters.map(counter => ({ label: counter, insert: `${counter}} `, detail: details.counter })).filter(item => startsWith(item.label, typed)))
       }
       // Then a corner, a colour and numbers, each once, never two words that cannot go together.
       const said = new Set(previousWords.map(word => word.toLowerCase()))

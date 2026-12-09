@@ -10,7 +10,7 @@ const UNUSED_KINDS_FR: Readonly<Record<UnusedName['kind'], string>> = {
 }
 
 const en = {
-  filesAdded: (count: number, matches: string) => `${count} ${count === 1 ? 'file' : 'files'} added: ${matches}.`,
+  filesAdded: (count: number, matches: string) => `${String(count)} ${count === 1 ? 'file' : 'files'} added: ${matches}.`,
   filesUnused: (fileNames: readonly string[]) => `Not used, no entry of that name: ${fileNames.join(', ')}.`,
   filesNotPlayed: (fileNames: readonly string[]) => `Not used, not a kind of file Datajack plays: ${fileNames.join(', ')}.`,
   dropTitle: 'Drop images, music, sounds, videos and fonts here',
@@ -19,7 +19,7 @@ const en = {
   dropHelpMiddle: '; a new file replaces the old one. A font file (',
   dropHelpEnd: ') becomes a font of its name, for the CSS. A zip of them all goes in as if unzipped.',
   nothingYet: 'Characters, backgrounds, illustrations, music, sounds and videos appear here once a text naming them is imported.',
-  missingFiles: (count: number) => `${count} ${count === 1 ? 'entry has' : 'entries have'} no file yet: players will see a placeholder.`,
+  missingFiles: (count: number) => `${String(count)} ${count === 1 ? 'entry has' : 'entries have'} no file yet: players will see a placeholder.`,
   characters: 'Characters',
   drawnFacing: 'drawn looking',
   facingViewer: 'at the viewer',
@@ -35,7 +35,7 @@ const en = {
   videos: 'Videos',
   fonts: 'Fonts',
   fontsHelp: 'For the CSS of the styles, in Definitions. Pages in a font are cut by how wide it draws text, measured when its file was added.',
-  fontWidth: (percent: number) => `${percent} % as wide as the text box's font`,
+  fontWidth: (percent: number) => `${String(percent)} % as wide as the text box's font`,
   /** What a file added went to. */
   backgroundTarget: (name: string) => `Background ${name}`,
   musicTarget: (name: string) => `Music ${name}`,
@@ -55,7 +55,7 @@ const en = {
   framingHelp: 'Upper body: drawn taller than the stage, the head near its top, the rest going past its bottom; near and far zoom on the face.',
   plateColor: 'Use the plate\'s colour',
   allKinds: 'All',
-  withoutFile: (count: number) => `${count} without a file`,
+  withoutFile: (count: number) => `${String(count)} without a file`,
   notUsed: 'Not used any more',
   notUsedHelp: 'The story no longer names these. They stay until you remove them, because they hold a file or a setting of yours; those that hold nothing are removed on their own.',
   unusedEntry: (kind: UnusedName['kind'], name: string) => `${UNUSED_KINDS_EN[kind]} ${name}`,
@@ -69,7 +69,7 @@ const en = {
 type CastMessages = typeof en
 
 const fr: CastMessages = {
-  filesAdded: (count, matches) => `${count} ${count <= 1 ? 'fichier ajouté' : 'fichiers ajoutés'} : ${matches}.`,
+  filesAdded: (count, matches) => `${String(count)} ${count <= 1 ? 'fichier ajouté' : 'fichiers ajoutés'} : ${matches}.`,
   filesUnused: fileNames => `${fileNames.length <= 1 ? 'Fichier non utilisé' : 'Fichiers non utilisés'}, faute d’entrée du même nom\u00a0: ${fileNames.join(', ')}.`,
   filesNotPlayed: fileNames => fileNames.length <= 1
     ? `Fichier non utilisé, car Datajack ne lit pas ce type de fichier\u00a0: ${fileNames.join(', ')}.`
@@ -80,7 +80,7 @@ const fr: CastMessages = {
   dropHelpMiddle: ' ; un nouveau fichier remplace l’ancien. Un fichier de police (',
   dropHelpEnd: ') devient une police du même nom, utilisable dans le CSS. Un fichier zip est traité comme si vous l’aviez décompressé.',
   nothingYet: 'Les personnages, décors, illustrations, musiques, sons et vidéos apparaissent ici dès qu’un texte qui les nomme est importé.',
-  missingFiles: count => `${count} ${count <= 1 ? 'entrée n’a' : 'entrées n’ont'} pas encore de fichier\u00a0: les joueurs verront un élément de remplacement.`,
+  missingFiles: count => `${String(count)} ${count <= 1 ? 'entrée n’a' : 'entrées n’ont'} pas encore de fichier\u00a0: les joueurs verront un élément de remplacement.`,
   characters: 'Personnages',
   drawnFacing: 'orientation du dessin',
   facingViewer: 'de face',
@@ -96,7 +96,7 @@ const fr: CastMessages = {
   videos: 'Vidéos',
   fonts: 'Polices',
   fontsHelp: 'À utiliser dans le CSS des styles, dans l’onglet Définitions. Le texte écrit dans une police est découpé en pages selon la largeur de cette police, mesurée à l’ajout de son fichier.',
-  fontWidth: percent => `${percent} % de la largeur de la police de la zone de texte`,
+  fontWidth: percent => `${String(percent)} % de la largeur de la police de la zone de texte`,
   backgroundTarget: name => `Décor ${name}`,
   musicTarget: name => `Musique ${name}`,
   soundTarget: name => `Son ${name}`,
@@ -115,7 +115,7 @@ const fr: CastMessages = {
   framingHelp: 'En buste\u00a0: le personnage est dessiné plus grand que la scène, la tête près du haut et le reste coupé en bas\u00a0; near et far font un gros plan sur le visage.',
   plateColor: 'Reprendre la couleur de l’étiquette',
   allKinds: 'Tout',
-  withoutFile: count => `${count} sans fichier`,
+  withoutFile: count => `${String(count)} sans fichier`,
   notUsed: 'Entrées inutilisées',
   notUsedHelp: 'L’histoire ne nomme plus ces entrées. Elles ont un fichier ou un réglage personnalisé, donc elles restent jusqu’à ce que vous les supprimiez. Les entrées sans fichier ni réglage disparaissent d’elles-mêmes.',
   unusedEntry: (kind, name) => `${UNUSED_KINDS_FR[kind]} ${name}`,

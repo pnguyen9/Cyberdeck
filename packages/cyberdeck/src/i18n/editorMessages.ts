@@ -38,8 +38,8 @@ const en = {
   save: 'Save',
   discard: 'Discard',
   keepEditing: 'Keep editing',
-  newChapterTitle: (number: number) => `Chapter ${number}`,
-  newSceneTitle: (number: number) => `Scene ${number}`,
+  newChapterTitle: (number: number) => `Chapter ${String(number)}`,
+  newSceneTitle: (number: number) => `Scene ${String(number)}`,
   documentStarted: (title: string) => `${title} is ready: write its first page here.`,
 }
 
@@ -82,8 +82,8 @@ const fr: EditorMessages = {
   save: 'Enregistrer',
   discard: 'Ne pas enregistrer',
   keepEditing: 'Continuer à modifier',
-  newChapterTitle: number => `Chapitre ${number}`,
-  newSceneTitle: number => `Scène ${number}`,
+  newChapterTitle: number => `Chapitre ${String(number)}`,
+  newSceneTitle: number => `Scène ${String(number)}`,
   documentStarted: title => `C’est prêt\u00a0: écrivez ici la première page de ${title}.`,
 }
 

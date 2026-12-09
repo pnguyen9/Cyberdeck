@@ -107,12 +107,12 @@ function onBoxFocus(box: GraphBox) {
  * Enter on a box selects it and moves to its panel, whose buttons are then a Tab away rather than
  * past every box after it; Esc in the panel comes back to the box.
  */
-const panel = useTemplateRef<HTMLElement>('panel')
+const openButton = useTemplateRef<HTMLButtonElement>('openButton')
 let boxLeft: SVGElement | null = null
 function selectFromKeyboard(box: GraphBox, event: KeyboardEvent) {
   selectedId.value = box.id
   boxLeft = event.currentTarget as SVGElement
-  void nextTick(() => panel.value?.querySelector('button')?.focus())
+  void nextTick(() => openButton.value?.focus())
 }
 function backToBox() {
   boxLeft?.focus()
@@ -135,7 +135,7 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
-const pathOf = (points: readonly { x: number; y: number }[]) => points.map((point, index) => `${index === 0 ? 'M' : 'L'}${point.x},${point.y}`).join(' ')
+const pathOf = (points: readonly { x: number; y: number }[]) => points.map((point, index) => `${index === 0 ? 'M' : 'L'}${String(point.x)},${String(point.y)}`).join(' ')
 </script>
 
 <template>
@@ -219,7 +219,6 @@ const pathOf = (points: readonly { x: number; y: number }[]) => points.map((poin
     </div>
     <aside
       v-if="selected !== null"
-      ref="panel"
       class="graph-panel"
       @keydown.esc.stop="backToBox"
     >
@@ -231,6 +230,7 @@ const pathOf = (points: readonly { x: number; y: number }[]) => points.map((poin
       >{{ line }}</p>
       <div class="actions">
         <button
+          ref="openButton"
           class="button small primary"
           @click="emit('open', selected.documentId, selected.nodeId)"
         >{{ text.graphOpen }}</button>

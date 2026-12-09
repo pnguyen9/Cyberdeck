@@ -39,10 +39,14 @@ export function summariseUses(name: IndexedName, uses: readonly NameUse[], proje
     }
     groups.set(group, groupValues)
   }
-  return GROUP_ORDER.filter(group => groups.has(group)).map(group => {
+  return GROUP_ORDER.flatMap(group => {
+    const valuesOfGroup = groups.get(group)
+    if (valuesOfGroup === undefined) {
+      return []
+    }
     const word = text.useWord(group, name.kind)
-    const groupValues = [...groups.get(group)!]
-    return groupValues.length === 0 ? word : `${word} ${groupValues.join(', ')}`
+    const groupValues = [...valuesOfGroup]
+    return [groupValues.length === 0 ? word : `${word} ${groupValues.join(', ')}`]
   }).join(' · ')
 }
 

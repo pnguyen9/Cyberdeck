@@ -1,14 +1,14 @@
-import { CHAPTER_START, flattenStoredNodes, moveNodes, previewImport, previewNodeEdit, readGameArchive, readProjectBackup, removeNodes, writeZip, StoryRuntime, type ChapterDocument } from '@cyberdeck/core'
+import { CHAPTER_START, flattenStoredNodes, moveNodes, previewImport, previewNodeEdit, readGameArchive, readProjectBackup, removeNodes, required, writeZip, StoryRuntime, type ChapterDocument } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import { createNewProject, createProjectFromGame, freshCopyName, listProjects, OpenProject, restoreBackup } from '../../src/projects/openProject'
 import { memoryProjectStore } from './memoryProjectStore'
 
-const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => [...text].length }
+const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const NOW = '2026-10-26T12:00:00.000Z'
 
 function testEnvironment() {
   let nextId = 1
-  return { createId: () => `id-${nextId++}`, now: () => NOW }
+  return { createId: () => `id-${String(nextId++)}`, now: () => NOW }
 }
 
 async function projectWith(text: string) {
@@ -95,9 +95,9 @@ describe('projects', () => {
     const { open, chapters } = await projectWith('# One\nHello.\n# Two\nGoodbye.\n# Three\nAgain.')
     const [one, two, three] = open.chapters
 
-    await open.renameChapter(one!.id, 'Prologue')
-    await open.moveChapter(three!.id, 0)
-    await open.removeChapter(two!.id)
+    await open.renameChapter(required(one).id, 'Prologue')
+    await open.moveChapter(required(three).id, 0)
+    await open.removeChapter(required(two).id)
 
     expect(open.chapters.map(chapter => chapter.title)).toEqual(['Three', 'Prologue'])
     expect(chapters.size).toBe(2)
@@ -106,8 +106,8 @@ describe('projects', () => {
   it('apply a condition to a whole route as one change, undone at once', async () => {
     const { open } = await projectWith('# One\n[choice: Route]\n> Marie = Marie\n> Jules = Jules\n# Two\nA.\n# Three\nB.')
     const [, two, three] = open.chapters
-    const condition = { type: 'is' as const, decisionId: open.project.decisions[0]!.id, valueId: open.project.decisions[0]!.values[0]!.id, negated: false }
-    await open.setChapterConditions([two!.id, three!.id], condition)
+    const condition = { type: 'is' as const, decisionId: required(open.project.decisions[0]).id, valueId: required(required(open.project.decisions[0]).values[0]).id, negated: false }
+    await open.setChapterConditions([required(two).id, required(three).id], condition)
     expect(open.chapters.map(chapter => chapter.condition !== undefined)).toEqual([false, true, true])
     await open.undo()
     expect(open.chapters.map(chapter => chapter.condition !== undefined)).toEqual([false, false, false])
@@ -122,9 +122,9 @@ describe('projects', () => {
   it('forget the undo that would bring back a name removed with its file', async () => {
     const { open, assets } = await projectWith('# One\nA.\n# Two\n[bg: street]\nB.')
     await open.addFiles([file('street.png', 'image/png', 1)])
-    await open.removeChapter(open.chapters[1]!.id)
+    await open.removeChapter(required(open.chapters[1]).id)
     expect(open.unusedNamesKept.map(name => name.name)).toEqual(['street'])
-    await open.removeUnusedName(open.unusedNamesKept[0]!)
+    await open.removeUnusedName(required(open.unusedNamesKept[0]))
     expect([assets.size, open.canUndo]).toEqual([0, false])
   })
 
@@ -138,9 +138,9 @@ describe('projects', () => {
     expect(open.chapters.map(chapter => [chapter.title, chapter.hollow === true])).toEqual([['Un', false], ['Two', true]])
     expect(open.project.backgrounds.map(background => background.name)).toEqual(['street', 'rue'])
 
-    const page = flattenStoredNodes(open.chapters[0]!.nodes).find(node => node.type === 'page')!
+    const page = required(flattenStoredNodes(required(open.chapters[0]).nodes).find(node => node.type === 'page'))
     const target = { type: 'replace' as const, nodeId: page.id }
-    await open.editNodes(open.chapters[0]!.id, previewNodeEdit('Salut.', open.project, open.documents, open.chapters[0]!.id, target, layout), target)
+    await open.editNodes(required(open.chapters[0]).id, previewNodeEdit('Salut.', open.project, open.documents, required(open.chapters[0]).id, target, layout), target)
     expect(pageTexts(open.chapters[0])).toEqual(['Salut.'])
     // A background only the French text named: gone from the text, kept while an undo could bring it back.
     expect(open.project.backgrounds.map(background => background.name)).toEqual(['street', 'rue'])
@@ -148,26 +148,26 @@ describe('projects', () => {
     expect(pageTexts(open.chapters[0])).toEqual(['Bonjour.'])
 
     await open.showLanguage('en')
-    expect([open.chapters[0]!.title, pageTexts(open.chapters[0])]).toEqual(['One', ['Hello.']])
+    expect([required(open.chapters[0]).title, pageTexts(open.chapters[0])]).toEqual(['One', ['Hello.']])
     const backup = await readProjectBackup(await open.backup(new Date('2026-11-05T10:00:00Z')))
-    expect(backup.chapters.find(chapter => chapter.id === open.chapters[0]!.id)?.translations?.fr?.title).toBe('Un')
+    expect(backup.chapters.find(chapter => chapter.id === required(open.chapters[0]).id)?.translations?.fr?.title).toBe('Un')
   })
 
   it('keep a chapter hollow in a language when it is only renamed or given a condition, and act in the language shown', async () => {
     const { open } = await projectWith('# One\n[decision: Brave = Yes | No]\nHello.')
     await open.showLanguage('fr')
-    const chapterId = open.chapters[0]!.id
+    const chapterId = required(open.chapters[0]).id
     await open.renameChapter(chapterId, 'Un')
     await open.setChapterConditions([chapterId], undefined)
-    expect([open.chapters[0]!.title, open.chapters[0]!.hollow]).toEqual(['Un', true])
+    expect([required(open.chapters[0]).title, required(open.chapters[0]).hollow]).toEqual(['Un', true])
 
     const preview = previewImport('# Un\n[decision: Brave = Yes | No]\nBonjour.', open.project, layout, { language: 'fr', documents: open.documents, scenes: open.scenes, replacing: { documentId: chapterId } })
     await open.importText(preview, { type: 'replaceChapter', chapterId }, null)
-    const definition = flattenStoredNodes(open.chapters[0]!.nodes).find(node => node.type === 'definition')!
+    const definition = required(flattenStoredNodes(required(open.chapters[0]).nodes).find(node => node.type === 'definition'))
     await open.moveToDefinitions(chapterId, definition.id)
-    expect(flattenStoredNodes(open.chapters[0]!.nodes).map(node => node.type)).toEqual(['page'])
+    expect(flattenStoredNodes(required(open.chapters[0]).nodes).map(node => node.type)).toEqual(['page'])
     await open.showLanguage('en')
-    expect(flattenStoredNodes(open.chapters[0]!.nodes).map(node => node.type)).toEqual(['definition', 'page'])
+    expect(flattenStoredNodes(required(open.chapters[0]).nodes).map(node => node.type)).toEqual(['definition', 'page'])
   })
 
   it('take out a language added by mistake, and set right the language of a story of one', async () => {
@@ -175,20 +175,20 @@ describe('projects', () => {
     await open.changeLanguage('fr')
     expect([open.project.locale, open.project.languages, open.language]).toEqual(['fr', ['fr'], 'fr'])
     await open.showLanguage('es')
-    await open.renameChapter(open.chapters[0]!.id, 'Uno')
+    await open.renameChapter(required(open.chapters[0]).id, 'Uno')
     await open.removeLanguage('es')
     expect([open.project.languages, open.language, open.everyText.length]).toEqual([['fr'], 'fr', 1])
   })
 
   it('put a removed chapter back where it stood with undo', async () => {
     const { open, chapters } = await projectWith('# One\nHello.\n# Two\nGoodbye.\n# Three\nAgain.')
-    const two = open.chapters[1]!
+    const two = required(open.chapters[1])
 
     await open.removeChapter(two.id)
     expect(await open.undo()).toBe(two.id)
 
     expect(open.chapters.map(chapter => chapter.title)).toEqual(['One', 'Two', 'Three'])
-    expect(open.chapters[1]!.nodes).toEqual(two.nodes)
+    expect(required(open.chapters[1]).nodes).toEqual(two.nodes)
     expect(chapters.size).toBe(3)
     expect(open.canUndo).toBe(false)
   })
@@ -196,7 +196,7 @@ describe('projects', () => {
   it('append imported pages to a chapter', async () => {
     const { open } = await projectWith('# One\nHello.')
     const preview = previewImport('[import: pages]\nGoodbye.', open.project, layout)
-    await open.importText(preview, { type: 'endOfChapter', chapterId: open.chapters[0]!.id }, null)
+    await open.importText(preview, { type: 'endOfChapter', chapterId: required(open.chapters[0]).id }, null)
     expect(open.chapters.map(pageTexts)).toEqual([['Hello.', 'Goodbye.']])
   })
 
@@ -205,7 +205,7 @@ describe('projects', () => {
     await open.addFiles([file('street.png', 'image/png', 1)])
     await open.updateDetails({ description: 'A letter.' })
 
-    const archive = await readGameArchive(await open.exportGame('1.0', [open.chapters[0]!.id], new Date(NOW)))
+    const archive = await readGameArchive(await open.exportGame('1.0', [required(open.chapters[0]).id], new Date(NOW)))
 
     expect(archive.manifest.project.details.description).toBe('A letter.')
     expect(archive.manifest.chapters.map(chapter => chapter.included)).toEqual([true, false])
@@ -225,13 +225,13 @@ describe('projects', () => {
     const reopened = await OpenProject.open(elsewhere.store, restored.id)
     expect(reopened.project).toEqual(open.project)
     expect(reopened.chapters).toEqual(open.chapters)
-    expect(await elsewhere.store.readAsset(restored.id, open.project.assets[0]!.id)).toEqual(new Uint8Array([1]))
+    expect(await elsewhere.store.readAsset(restored.id, required(open.project.assets[0]).id)).toEqual(new Uint8Array([1]))
     expect((await listProjects(elsewhere.store))).toHaveLength(1)
   })
 
   it('makes a project again from a game exported, under the same identifier, saying which chapters it left out', async () => {
     const { open } = await projectWith('# One\nHello.\n# Two\nGoodbye.')
-    const game = await open.exportGame('1.0', [open.project.chapterOrder[1]!], new Date(NOW))
+    const game = await open.exportGame('1.0', [required(open.project.chapterOrder[1])], new Date(NOW))
 
     const elsewhere = memoryProjectStore()
     const restored = await restoreBackup(elsewhere.store, game)
@@ -242,15 +242,15 @@ describe('projects', () => {
 
   it('preview from a chapter', async () => {
     const { open } = await projectWith('# One\nHello.\n# Two\nGoodbye.')
-    const runtime = new StoryRuntime(await open.playable(open.chapters[1]!.id))
+    const runtime = new StoryRuntime(await open.playable(required(open.chapters[1]).id))
     runtime.start()
     expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('Goodbye.')
   })
 
   it('store storyboard changes and undo them, latest first', async () => {
     const { store, open, environment } = await projectWith('# One\nA.\nB.\nC.')
-    const chapter = () => open.chapters[0]!
-    const pageId = (text: string) => flattenStoredNodes(chapter().nodes).find(node => node.type === 'page' && node.text === text)!.id
+    const chapter = () => required(open.chapters[0])
+    const pageId = (text: string) => required(flattenStoredNodes(chapter().nodes).find(node => node.type === 'page' && node.text === text)).id
 
     await open.replaceChapter(moveNodes(chapter(), [pageId('C.')], CHAPTER_START, NOW))
     await open.replaceChapter(removeNodes(chapter(), [pageId('A.')], NOW))
@@ -268,9 +268,9 @@ describe('projects', () => {
   it('forget the names the text no longer uses, once no undo can bring them back, and offer those with a file', async () => {
     const { open } = await projectWith('# One\n[music: calm] [bg: street]\nA.\n[choice: Answer]\n> Yes\n> No\nB.')
     await open.addFiles([file('street.png', 'image/png', 1)])
-    const chapter = () => open.chapters[0]!
-    const page = flattenStoredNodes(chapter().nodes).find(node => node.type === 'page' && node.text === 'A.')!
-    const choice = flattenStoredNodes(chapter().nodes).find(node => node.type === 'choice')!
+    const chapter = () => required(open.chapters[0])
+    const page = required(flattenStoredNodes(chapter().nodes).find(node => node.type === 'page' && node.text === 'A.'))
+    const choice = required(flattenStoredNodes(chapter().nodes).find(node => node.type === 'choice'))
     const pageTarget = { type: 'replace' as const, nodeId: page.id }
     await open.editNodes(chapter().id, previewNodeEdit('[music: loud]\nA.', open.project, open.chapters, chapter().id, pageTarget, layout), pageTarget)
     const choiceTarget = { type: 'replace' as const, nodeId: choice.id }
@@ -289,14 +289,14 @@ describe('projects', () => {
     const street = { type: 'replace' as const, nodeId: page.id }
     await open.editNodes(chapter().id, previewNodeEdit('A, without the street.', open.project, open.chapters, chapter().id, street, layout), street)
     expect(open.unusedNamesKept.map(name => `${name.kind} ${name.name}`)).toEqual(['background street'])
-    await open.removeUnusedName(open.unusedNamesKept[0]!)
+    await open.removeUnusedName(required(open.unusedNamesKept[0]))
     expect([open.project.backgrounds, open.project.assets]).toEqual([[], []])
   })
 
   it('store pages edited as text, new characters included, and undo them', async () => {
     const { store, open, environment } = await projectWith('# One\nA.\nB.')
-    const chapter = () => open.chapters[0]!
-    const pageId = flattenStoredNodes(chapter().nodes).find(node => node.type === 'page' && node.text === 'B.')!.id
+    const chapter = () => required(open.chapters[0])
+    const pageId = required(flattenStoredNodes(chapter().nodes).find(node => node.type === 'page' && node.text === 'B.')).id
     const target = { type: 'replace' as const, nodeId: pageId }
 
     const preview = previewNodeEdit('— Jules: B, said by Jules.', open.project, open.chapters, chapter().id, target, layout)
@@ -312,7 +312,7 @@ describe('projects', () => {
 
 describe('projects made from a game', () => {
   async function sampleGame() {
-    const { open, environment } = await projectWith('# One\n[music: calm]\nHello.')
+    const { open } = await projectWith('# One\n[music: calm]\nHello.')
     await open.addFiles([file('calm.ogg', 'audio/ogg', 1)])
     return open.exportGame('1.0', open.project.chapterOrder, new Date(NOW))
   }

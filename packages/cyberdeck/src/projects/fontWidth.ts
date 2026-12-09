@@ -17,9 +17,9 @@ export async function measureFontWidth(bytes: Uint8Array<ArrayBuffer>): Promise<
     if (context === null) {
       return 1
     }
-    context.font = `${TEXTBOX_FONT_SIZE}px "${family}"`
+    context.font = `${String(TEXTBOX_FONT_SIZE)}px "${family}"`
     const width = context.measureText(SAMPLE).width
-    context.font = `${TEXTBOX_FONT_SIZE}px ${TEXTBOX_FONT_FAMILY}`
+    context.font = `${String(TEXTBOX_FONT_SIZE)}px ${TEXTBOX_FONT_FAMILY}`
     return width / context.measureText(SAMPLE).width
   } finally {
     document.fonts.delete(face)

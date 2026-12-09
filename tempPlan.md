@@ -246,3 +246,19 @@ One line per task, added in the task's own commit.
   one TypeScript loop narrowing in `readDocx.ts`, one `any` and one async generator in tests. Tests
   (691: core 431) and typecheck pass. Core max-len is 660 now (calls added length). Next: 2b,
   cyberdeck (about 330 errors); 2c, stage, datajack, checks and scripts (about 330); then task 3.
+- Item 6, task 2b (2026-12-09): every ESLint error in `packages/cyberdeck` but max-len fixed (265,
+  fewer than the 330 expected). Core's `required`, `omit`, `withoutEntry` and `firstLanguageOf` used
+  in place of assertions and unused bindings. New: `renderedElements()` in `src/projects`, the
+  elements a list renders by key for function refs, used by the storyboard, the story level and the
+  Index, so scrolling and focus go through refs, never `getElementById` or `querySelector` (the
+  graph's panel focuses its first button by a template ref). The editor context's `preview`,
+  `previewFrom` and `startEmptyDocument` return their promises; callers mark them `void`. The
+  Index's messages that agree with a name's kind in French are typed in `KindAgreedMessages`, so
+  English ones take no unused kind; `removedUnused` lost its kind, used by no language. Asset
+  descriptions read an empty name where one is missing (no `undefined` in the text). Narrow
+  disables, each with its reason: `execCommand` (the field's undo history), the reactive read in
+  `ImportTab`, `'all'` beside a generic kind in `KindFilter` (2), the action that may start editing
+  in `StoryboardTab`, `navigator.storage?.persist?.` in `indexedDbProjectStore`. Tests (691) and
+  typecheck pass, and the storyboard, story-level-graph-blocks, scenes, panel-focus, depth and
+  definitions checks. Cyberdeck max-len is 207 now. Next: 2c, stage, datajack, checks and scripts;
+  then task 3.

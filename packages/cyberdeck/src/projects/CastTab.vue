@@ -89,7 +89,7 @@ async function addFiles(fileList: FileList | null | undefined) {
   let report = ''
   await act(async () => {
     const matches = await open.addFiles(files, measureFontWidth, locale.value)
-    const used = matches.filter(match => match.entry !== null)
+    const used = matches.flatMap(match => match.entry === null ? [] : [{ fileName: match.fileName, entry: match.entry }])
     const unused = (reason: FileMatch['unused']) => matches.filter(match => match.entry === null && match.unused === reason).map(match => match.fileName)
     const noEntry = unused('noEntry')
     const unknownKind = unused('unknownKind')

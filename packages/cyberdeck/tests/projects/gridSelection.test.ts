@@ -1,10 +1,11 @@
+import { required } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import { NO_SELECTION, only, rangeTo, toggle } from '../../src/projects/gridSelection'
 
 const list = (containerId: string | null, ...ids: string[]) => ids.map(id => ({ id, containerId }))
 const chapter = list(null, 'a', 'b', 'c', 'd', 'e')
 const branch = list('branch', 'x', 'y')
-const at = (id: string) => [...chapter, ...branch].find(element => element.id === id)!
+const at = (id: string) => required([...chapter, ...branch].find(element => element.id === id))
 
 describe('selecting in the grid', () => {
   it('extends to neighbours, either side', () => {

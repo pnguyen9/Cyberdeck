@@ -44,6 +44,7 @@ watch(language, shown => {
 const importLanguage = computed(() => declared.value.language ?? textLanguage.value)
 /** The story's chapters and scenes in that language, which the text is laid over, hollow where it has none yet. */
 const inLanguage = computed(() => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- reading the documents makes this recompute whenever an edit changes them
   documents.value
   return open.documentsIn(importLanguage.value)
 })
@@ -51,9 +52,12 @@ const chaptersInLanguage = computed(() => inLanguage.value.filter(document => pr
 const scenesInLanguage = computed(() => inLanguage.value.filter(document => project.value.sceneOrder.includes(document.id)))
 const languageName = (code: string) => languageName_(code, locale.value) ?? code
 
-const chapterOfSameTitle = computed(() => declared.value.title === null
-  ? undefined
-  : chaptersInLanguage.value.find(chapter => chapter.hollow !== true && chapter.title !== null && normalizeName(chapter.title) === normalizeName(declared.value.title!)))
+const chapterOfSameTitle = computed(() => {
+  const declaredTitle = declared.value.title
+  return declaredTitle === null
+    ? undefined
+    : chaptersInLanguage.value.find(chapter => chapter.hollow !== true && chapter.title !== null && normalizeName(chapter.title) === normalizeName(declaredTitle))
+})
 const destination = computed((): Destination => {
   if (chosenDestination.value !== null) {
     return chosenDestination.value

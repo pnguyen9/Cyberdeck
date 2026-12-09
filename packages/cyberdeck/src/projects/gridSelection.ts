@@ -26,12 +26,14 @@ export function only(element: PlacedElement): GridSelection {
  * else becomes the whole selection. `siblings` are the elements of the element's list, in order.
  */
 export function toggle(selection: GridSelection, element: PlacedElement, siblings: readonly PlacedElement[]): GridSelection {
-  if (selection.ids.length === 0 || selection.containerId !== element.containerId) {
+  const firstId = selection.ids[0]
+  const lastId = selection.ids.at(-1)
+  if (firstId === undefined || lastId === undefined || selection.containerId !== element.containerId) {
     return only(element)
   }
   const order = siblings.map(sibling => sibling.id)
-  const first = order.indexOf(selection.ids[0]!)
-  const last = order.indexOf(selection.ids.at(-1)!)
+  const first = order.indexOf(firstId)
+  const last = order.indexOf(lastId)
   const position = order.indexOf(element.id)
   if (selection.ids.includes(element.id)) {
     if (position !== first && position !== last) {
@@ -52,8 +54,11 @@ export function rangeTo(anchor: PlacedElement | null, element: PlacedElement, si
     return only(element)
   }
   const order = siblings.map(sibling => sibling.id)
-  const [from, to] = [order.indexOf(anchor.id), order.indexOf(element.id)].sort((first, second) => first - second)
-  return from === -1 ? only(element) : { containerId: element.containerId, ids: order.slice(from, to! + 1) }
+  const anchorIndex = order.indexOf(anchor.id)
+  const elementIndex = order.indexOf(element.id)
+  const from = Math.min(anchorIndex, elementIndex)
+  const to = Math.max(anchorIndex, elementIndex)
+  return from === -1 ? only(element) : { containerId: element.containerId, ids: order.slice(from, to + 1) }
 }
 
 /** Empty branches get a stand-in, so that the keyboard can reach them and add pages there. */

@@ -1,9 +1,8 @@
-import type { DefinitionKind } from '@cyberdeck/core'
 
 const en = {
   cssSaved: 'The CSS is saved.',
   cssSavedWithoutDropped: 'The CSS is saved; the parts listed are left out.',
-  removedUnused: (name: string, _kind: DefinitionKind) => `${name} is removed: nothing used it.`,
+  removedUnused: (name: string) => `${name} is removed: nothing used it.`,
   definitionsSaved: 'The definitions are saved.',
   movedHere: (name: string) => `${name} now lives in Definitions. Its chapter's Ctrl+Z, in the storyboard, puts it back.`,
   intro: 'Decisions, counters and styles belong to the whole story, wherever they are declared: here, or in a chapter, where its text and the storyboard keep them. Either way, every chapter may use them.',
@@ -25,7 +24,7 @@ const en = {
   leftOut: 'Left out:',
   pagesTooLong: (count: number) => count === 1
     ? '1 page was cut before its style grew larger or a value it shows grew longer, and no longer fits the text box. Edit it in the storyboard and save: the page is cut again.'
-    : `${count} pages were cut before their style grew larger or a value they show grew longer, and no longer fit the text box. Edit each in the storyboard and save: the page is cut again.`,
+    : `${String(count)} pages were cut before their style grew larger or a value they show grew longer, and no longer fit the text box. Edit each in the storyboard and save: the page is cut again.`,
   saveCss: 'Save the CSS',
   cssTooLong: (maximumLength: number) => `Too long: at most ${maximumLength.toLocaleString('en')} characters.`,
   titleCards: 'Title cards',
@@ -55,7 +54,7 @@ type DefinitionsMessages = typeof en
 const fr: DefinitionsMessages = {
   cssSaved: 'Le CSS est enregistré.',
   cssSavedWithoutDropped: 'Le CSS est enregistré, sans les parties ignorées.',
-  removedUnused: (name, _kind) => `Définition de ${name} supprimée, car plus rien ne l’utilisait.`,
+  removedUnused: name => `Définition de ${name} supprimée, car plus rien ne l’utilisait.`,
   definitionsSaved: 'Les définitions sont enregistrées.',
   movedHere: name => `${name} se trouve désormais dans Définitions. Pour annuler, faites Ctrl+Z dans le storyboard de son chapitre.`,
   intro: 'Les décisions, les compteurs et les styles valent pour toute l’histoire, où qu’ils soient déclarés\u00a0: ici, ou dans le texte d’un chapitre, où le storyboard les montre aussi. Dans les deux cas, tous les chapitres peuvent les utiliser.',
@@ -77,7 +76,7 @@ const fr: DefinitionsMessages = {
   leftOut: 'Ignoré\u00a0:',
   pagesTooLong: count => count <= 1
     ? 'Une page a été découpée avant que son style ne grandisse ou qu’une valeur qu’elle affiche ne s’allonge\u00a0: elle ne tient plus dans la zone de texte. Ouvrez-la dans le storyboard et enregistrez-la pour la redécouper.'
-    : `${count} pages ont été découpées avant que leur style ne grandisse ou qu’une valeur qu’elles affichent ne s’allonge\u00a0: elles ne tiennent plus dans la zone de texte. Ouvrez chacune d’elles dans le storyboard et enregistrez-la pour la redécouper.`,
+    : `${String(count)} pages ont été découpées avant que leur style ne grandisse ou qu’une valeur qu’elles affichent ne s’allonge\u00a0: elles ne tiennent plus dans la zone de texte. Ouvrez chacune d’elles dans le storyboard et enregistrez-la pour la redécouper.`,
   saveCss: 'Enregistrer le CSS',
   cssTooLong: maximumLength => `Trop long : ${maximumLength.toLocaleString('fr')} caractères au plus.`,
   titleCards: 'Cartons de titre',

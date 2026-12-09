@@ -192,6 +192,7 @@ function replaceRange(from: number, to: number, replacement: string) {
   }
   element.focus()
   element.setSelectionRange(from, to)
+  // eslint-disable-next-line @typescript-eslint/no-deprecated -- execCommand alone keeps the change in the field's undo history; setRangeText covers browsers without it
   const isReplaced = replacement === '' ? document.execCommand('delete') : document.execCommand('insertText', false, replacement)
   if (!isReplaced) {
     element.setRangeText(replacement, from, to, 'end')

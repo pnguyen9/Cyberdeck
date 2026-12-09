@@ -23,7 +23,6 @@ import {
   type LevelElement,
   type NodeEditTarget,
   type StoredCondition,
-  type StoredNode,
   type StoryboardEntry,
   languageName as languageName_,
 } from '@cyberdeck/core'
@@ -48,8 +47,9 @@ import StoryboardGrid from './StoryboardGrid.vue'
 import UnsavedQuestion from './UnsavedQuestion.vue'
 import { useUnsavedChanges } from './unsavedChanges'
 import StoryTree from './StoryTree.vue'
+import { renderedElements } from './renderedElements'
 
-const { open, project, chapters, scenes, documents, language, act, storyboardChapterId, previewFrom, storyboardRequest, openIndex, startEmptyDocument, openStoryboard } = useEditor()
+const { open, project, chapters, scenes, documents, language, act, storyboardChapterId, previewFrom, storyboardRequest, openIndex, openStoryboard } = useEditor()
 const { shortcuts, isPanelOpen } = useShortcuts()
 const settings = useEditorSettings()
 const locale = useLocale()
@@ -128,9 +128,9 @@ const hint = ref<string | null>(null)
 const dropTarget = ref<{ elementId: string; side: 'before' | 'after' } | null>(null)
 const isDragging = ref(false)
 const board = ref<HTMLElement | null>(null)
-const storyLevel = ref<InstanceType<typeof StoryLevel> | null>(null)
+const storyLevel = ref<{ focus: () => void } | null>(null)
 const emit = defineEmits<{ import: [] }>()
-const elements = new Map<string, HTMLElement>()
+const elements = renderedElements()
 
 /** The selection as far as it is on screen: nodes removed, or out of the level shown, drop out of it. */
 const shownSelection = computed<GridSelection>(() => {
@@ -302,6 +302,7 @@ function answerDiscard() {
   editing.value = null
   pending.value = null
   waiting?.run()
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the action run may have started editing
   if (editing.value === null) {
     board.value?.focus()
   }
@@ -473,21 +474,13 @@ onMounted(() => board.value?.focus())
 function previewFocused() {
   const entry = focusedEntry.value
   if (entry?.type === 'card' && chapter.value !== null) {
-    previewFrom(chapter.value.id, entry.node.id)
+    void previewFrom(chapter.value.id, entry.node.id)
   }
 }
 
 function branchColor(branch: string): string | undefined {
   const letter = branch.at(-1)
   return letter === undefined ? undefined : BRANCH_COLORS[(letter.charCodeAt(0) - 97) % BRANCH_COLORS.length]
-}
-
-function registerElement(elementId: string, element: unknown) {
-  if (element instanceof HTMLElement) {
-    elements.set(elementId, element)
-  } else {
-    elements.delete(elementId)
-  }
 }
 
 function scrollToFocus() {
@@ -761,16 +754,17 @@ function openFromStory(documentId: string) {
 /** Shows the level holding the nodes and selects them, after they moved or were written. */
 function follow(nodeIds: readonly string[]) {
   const current = chapter.value
-  const place = current === null || nodeIds[0] === undefined ? null : locateNode(current, nodeIds[0])
-  if (current === null || place === null) {
+  const firstId = nodeIds[0]
+  const place = current === null || firstId === undefined ? null : locateNode(current, firstId)
+  if (current === null || firstId === undefined || place === null) {
     return
   }
   if (view.value === 'grid') {
     blockId.value = blockOfContainer(current, place.containerId)
   }
   selection.value = { containerId: place.containerId, ids: nodeIds.filter(nodeId => locateNode(current, nodeId)?.containerId === place.containerId) }
-  focusedId.value = nodeIds[0]!
-  anchorId.value = nodeIds[0]!
+  focusedId.value = firstId
+  anchorId.value = firstId
   scrollToFocus()
 }
 
@@ -1242,7 +1236,7 @@ const branchPageCount = (lane: BlockElement['branches'][number], block: BlockEle
             :selected-ids="selectedIds"
             :editing-id="editingId"
             :unreachable-ids="unreachableIds"
-            :register="registerElement"
+            :register="elements.keep"
             :speaker-name="speakerName"
             :decision-name="decisionName"
             :condition-text="conditionText"
@@ -1258,7 +1252,7 @@ const branchPageCount = (lane: BlockElement['branches'][number], block: BlockEle
             :editing-id="editingId"
             :cut-ids="cutIdSet"
             :drop-target="dropTarget"
-            :register="registerElement"
+            :register="elements.keep"
             :branch-color="branchColor"
             :speaker-name="speakerName"
             :decision-name="decisionName"

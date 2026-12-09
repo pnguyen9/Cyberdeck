@@ -83,11 +83,11 @@ const en: ProblemMessages = {
   invalidAdd: subject => subject === '' ? '[add: …] needs the name of a counter, and an amount if not 1: [add: Trust 2], [add: Trust -1].' : `"${subject}" should look like: Counter 2, Counter -1, or the counter alone to add 1.`,
   unknownCounter: subject => `No counter is called "${subject}": declare it with [counter: ${subject}], or count with [add: ${subject}].`,
   counterNeedsNumber: subject => {
-    const [counter, value] = subject.split(': ')
+    const [counter = '', value = ''] = subject.split(': ')
     return `${counter} is a counter: it holds numbers, not "${value}". [set] may also draw one, random 1 6.`
   },
   counterTooPrecise: (subject, kept) => {
-    const [counter, value] = subject.split(': ')
+    const [counter = '', value = ''] = subject.split(': ')
     return kept === '0'
       ? `${counter} counts in whole numbers: ${value} has decimals. Declare it with the decimals it should keep, [counter: ${counter} = 0.00] for hundredths.`
       : `${counter} keeps ${kept} ${kept === '1' ? 'decimal' : 'decimals'}, as it is declared: ${value} has more.`
@@ -122,7 +122,7 @@ const en: ProblemMessages = {
   severalTimeouts: subject => `The choice ${subject} has more than one option for when time runs out: keep one [timeout].`,
   timeoutOutsideOption: () => '[timeout] belongs on an option of a timed choice: > … = Silent [timeout].',
   decisionValueStillUsed: subject => {
-    const [decision, value] = subject.split(': ')
+    const [decision = '', value = ''] = subject.split(': ')
     return `"${value}" is still used elsewhere as a value of ${decision}: keep it in the list, or change those places first (the Index shows them).`
   },
   definitionStillUsed: subject => `"${subject}" is still used in the story: it cannot be taken out of the definitions.`,
@@ -214,11 +214,11 @@ const fr: ProblemMessages = {
   invalidAdd: subject => subject === '' ? '[add: …] attend le nom d’un compteur, suivi du nombre à ajouter s’il est différent de 1\u00a0: [add: Confiance 2], [add: Confiance -1].' : `${quoted(subject)} doit s’écrire ainsi\u00a0: Compteur 2, Compteur -1, ou le compteur seul pour ajouter 1.`,
   unknownCounter: subject => `Aucun compteur ne s’appelle ${quoted(subject)}\u00a0: déclarez-le avec [counter: ${subject}], ou utilisez directement [add: ${subject}].`,
   counterNeedsNumber: subject => {
-    const [counter, value] = subject.split(': ')
-    return `${counter} est un compteur\u00a0: il contient des nombres, pas ${quoted(value ?? '')}. [set] peut aussi tirer un nombre au hasard\u00a0: random 1 6.`
+    const [counter = '', value = ''] = subject.split(': ')
+    return `${counter} est un compteur\u00a0: il contient des nombres, pas ${quoted(value)}. [set] peut aussi tirer un nombre au hasard\u00a0: random 1 6.`
   },
   counterTooPrecise: (subject, kept) => {
-    const [counter, value] = subject.split(': ')
+    const [counter = '', value = ''] = subject.split(': ')
     return kept === '0'
       ? `${counter} ne compte qu’en nombres entiers, or ${value} a des décimales. Déclarez-le avec le nombre de décimales voulu, [counter: ${counter} = 0.00] pour des centièmes.`
       : `${counter} est déclaré avec ${kept} ${kept === '1' ? 'décimale' : 'décimales'}, or ${value} en a davantage.`
@@ -253,8 +253,8 @@ const fr: ProblemMessages = {
   severalTimeouts: subject => `Le choix ${subject} a plusieurs options pour la fin du temps imparti\u00a0: ne gardez [timeout] que sur une seule.`,
   timeoutOutsideOption: () => '[timeout] se place sur une option d’un choix minuté\u00a0: > … = Silence [timeout].',
   decisionValueStillUsed: subject => {
-    const [decision, value] = subject.split(': ')
-    return `La valeur ${quoted(value ?? '')} de ${decision} est encore utilisée ailleurs\u00a0: gardez-la dans la liste, ou modifiez d’abord ces endroits (l’Index les indique).`
+    const [decision = '', value = ''] = subject.split(': ')
+    return `La valeur ${quoted(value)} de ${decision} est encore utilisée ailleurs\u00a0: gardez-la dans la liste, ou modifiez d’abord ces endroits (l’Index les indique).`
   },
   definitionStillUsed: subject => `L’histoire utilise encore ${quoted(subject)}\u00a0: impossible de retirer cette définition.`,
   notADefinition: () => 'Seules des déclarations ont leur place ici\u00a0: [decision: …], [decision multi: …], [counter: …] et [style: Nom = …].',

@@ -20,6 +20,7 @@ import { useShortcuts } from '../shortcuts/shortcutStore'
 import { useEditorSettings } from '../settings/editorSettings'
 import { useEditor } from './editorContext'
 import { safeFileName, usePreparedDownload } from './preparedDownload'
+import { renderedElements } from './renderedElements'
 
 /**
  * The story as the storyboard's first level: each chapter a card, in playing order; chapters following
@@ -76,6 +77,7 @@ const focusedIndex = computed(() => chapters.value.findIndex(chapter => chapter.
 const focusedRoute = computed(() => routes.value.find(route => route.key !== null && route.chapters.some(entry => entry.chapter.id === focusedId.value)) ?? null)
 
 const board = useTemplateRef<HTMLElement>('board')
+const cards = renderedElements()
 defineExpose({ focus: () => board.value?.focus() })
 onMounted(() => {
   focusedId.value ??= stops.value[0] ?? null
@@ -155,7 +157,7 @@ async function moveTo(chapterId: string, toIndex: number) {
 
 /** A new chapter right after the one focused, or at the end. */
 function addChapterAfterFocus() {
-  startEmptyDocument('chapter', focusedIndex.value === -1 ? undefined : focusedIndex.value + 1)
+  void startEmptyDocument('chapter', focusedIndex.value === -1 ? undefined : focusedIndex.value + 1)
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -173,7 +175,7 @@ function onKeydown(event: KeyboardEvent) {
     event.preventDefault()
     const target = action === 'focusFirst' ? 0 : action === 'focusLast' ? stops.value.length - 1 : Math.min(stops.value.length - 1, Math.max(0, index + (step ?? 0)))
     focusedId.value = stops.value[target] ?? focusedId.value
-    void nextTick(() => document.getElementById(`story-${focusedId.value}`)?.scrollIntoView({ block: 'nearest' }))
+    void nextTick(() => cards.get(focusedId.value ?? '')?.scrollIntoView({ block: 'nearest' }))
     return
   }
   const chapterId = focusedIndex.value === -1 ? null : focusedId.value
@@ -224,7 +226,7 @@ function onKeydown(event: KeyboardEvent) {
     case 'previewFromHere':
       event.preventDefault()
       if (chapterId !== null) {
-        preview(chapterId)
+        void preview(chapterId)
       }
       return
     case 'leave':
@@ -276,6 +278,7 @@ function onKeydown(event: KeyboardEvent) {
               v-for="entry in route.chapters"
               :id="`story-${entry.chapter.id}`"
               :key="entry.chapter.id"
+              :ref="element => cards.keep(entry.chapter.id, element)"
               class="card chapter"
               :class="{ focused: focusedId === entry.chapter.id, cut: cutId === entry.chapter.id, hollow: entry.chapter.hollow === true }"
               role="option"
@@ -306,6 +309,7 @@ function onKeydown(event: KeyboardEvent) {
             v-for="row in sceneRows"
             :id="`story-${row.scene.id}`"
             :key="row.scene.id"
+            :ref="element => cards.keep(row.scene.id, element)"
             class="card chapter scene"
             :class="{ focused: focusedId === row.scene.id, hollow: row.scene.hollow === true }"
             role="option"

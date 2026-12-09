@@ -1,10 +1,10 @@
-import { applyImport, createProject, previewImport } from '@cyberdeck/core'
+import { applyImport, createProject, previewImport, required } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import { layOutStoryGraph, type GraphWords } from '../../src/projects/storyGraph'
 
-const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => [...text].length }
+const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const WORDS: GraphWords = {
-  pages: count => `${count} pages`,
+  pages: count => `${String(count)} pages`,
   untitledChapter: 'Untitled',
   scene: title => `Scene: ${title}`,
   onlyIf: condition => `only if ${condition}`,
@@ -22,7 +22,7 @@ function graphOf(text: string) {
   expect(preview.problems.filter(problem => problem.severity === 'error')).toEqual([])
   const applied = applyImport(preview, project, [], { type: 'newChapters' }, { fileName: null })
   const byId = new Map(applied.chapters.map(chapter => [chapter.id, chapter]))
-  const ordered = (ids: string[]) => ids.map(id => byId.get(id)!)
+  const ordered = (ids: string[]) => ids.map(id => required(byId.get(id)))
   return layOutStoryGraph(applied.project, ordered(applied.project.chapterOrder), ordered(applied.project.sceneOrder), WORDS)
 }
 
@@ -42,17 +42,17 @@ describe('the graph of the story', () => {
       'pages 1 pages',
     ])
     const [first, second] = graph.boxes.filter(box => box.kind === 'branch')
-    expect(first!.y).toBe(second!.y)
-    expect(first!.x).toBeLessThan(second!.x)
+    expect(required(first).y).toBe(required(second).y)
+    expect(required(first).x).toBeLessThan(required(second).x)
     // Into each branch, out of the one that does not end, and round the block: no [else].
-    const fork = graph.boxes.find(box => box.kind === 'fork')!
-    expect(graph.edges.filter(edge => edge.points[0]!.y === fork.y + fork.height)).toHaveLength(3)
+    const fork = required(graph.boxes.find(box => box.kind === 'fork'))
+    expect(graph.edges.filter(edge => required(edge.points[0]).y === fork.y + fork.height)).toHaveLength(3)
   })
 
   it('sets scenes apart, linked to each play that calls them', () => {
     const graph = graphOf('# One\n[play: Caught]\nAfter.\n# Scene: Caught\nStop.\n[ending: Caught]')
-    const scene = graph.boxes.find(box => box.kind === 'scene')!
-    const play = graph.boxes.find(box => box.kind === 'play')!
+    const scene = required(graph.boxes.find(box => box.kind === 'scene'))
+    const play = required(graph.boxes.find(box => box.kind === 'play'))
     expect(play.label).toBe('▷ Scene: Caught')
     expect(scene.x).toBeGreaterThan(play.x + play.width)
     expect(graph.edges.filter(edge => edge.kind === 'play')).toHaveLength(1)

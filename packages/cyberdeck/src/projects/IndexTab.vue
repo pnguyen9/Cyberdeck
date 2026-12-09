@@ -20,6 +20,7 @@ import { useFoldedSections } from './foldedSections'
 import KindFilter from './KindFilter.vue'
 import { describeUse, summariseUses, usesByGroup, warningMessage } from './nameUses'
 import { storyWords } from '../i18n/storyWords'
+import { renderedElements } from './renderedElements'
 
 /**
  * Every decision, counter and memory of the project with every place it is used, and above them, what looks
@@ -39,6 +40,7 @@ function setShownEndings(choice: string) {
 }
 const locale = useLocale()
 const text = useMessages(indexMessages)
+const nameEntries = renderedElements()
 
 const index = computed(() => indexNames(project.value, documents.value))
 /** What changes how the story plays first, then what is only unused. */
@@ -120,7 +122,7 @@ function show(name: { kind: NameKind; id: string }) {
   showKind('all')
   toggleSection(name.kind, true)
   openKeys.value = new Set([...openKeys.value, keyOf(name)])
-  void nextTick(() => document.getElementById(`name-${keyOf(name)}`)?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
+  void nextTick(() => nameEntries.get(keyOf(name))?.scrollIntoView({ block: 'start', behavior: 'smooth' }))
 }
 
 /** Whether a warning's name leads somewhere: a decision, counter or memory here, a scene, an ending or a style to a card of its. */
@@ -229,6 +231,7 @@ onMounted(() => {
         v-for="{ name, matchedValue } in section.names"
         :id="`name-${keyOf(name)}`"
         :key="keyOf(name)"
+        :ref="element => nameEntries.keep(keyOf(name), element)"
         class="name-entry"
         :class="{ open: openKeys.has(keyOf(name)) }"
       >
