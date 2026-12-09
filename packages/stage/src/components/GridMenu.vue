@@ -12,7 +12,7 @@ import type { StageCatalog, StoredGrid } from '@cyberdeck/core'
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import StagePicture from './StagePicture.vue'
 import { marksTile, MOUSE_BUTTON, type Bindings } from '../input/bindings'
-import { createTouchTracker } from '../input/touchTracker'
+import { createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
 
 /**
  * A choice shown as rows of picture buttons: each place shows the picture its list names, or the
@@ -22,6 +22,7 @@ import { createTouchTracker } from '../input/touchTracker'
  * `start`: the tile focused first, the one picked last, so that the keyboard goes on from there.
  * `bindings`: the player's, whose *Mark a tile* inputs mark on a grid that marks.
  * `area`: what the grid may take on the stage, from `top` down, above the menu and clear of the gauges.
+ * `touchSurroundings`: the player's, for its long presses.
  */
 const props = defineProps<{
   grid: StoredGrid
@@ -30,6 +31,7 @@ const props = defineProps<{
   start: number
   bindings: Bindings
   area: { width: number; height: number; top: number }
+  touchSurroundings: TouchSurroundings
 }>()
 const emit = defineEmits<{ pick: [number: number]; mark: [number: number] }>()
 /**
@@ -54,7 +56,7 @@ const touch = createTouchTracker({
       emit('mark', number)
     }
   },
-})
+}, props.touchSurroundings)
 onUnmounted(touch.dispose)
 
 function onTileClick(number: number) {

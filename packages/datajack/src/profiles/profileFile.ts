@@ -283,6 +283,8 @@ interface ProfileTransferOptions {
   locks: ProfileLocks
   /** The page's storage (`localStorage`), which keeps the profile's settings, look, language and PIN. */
   storage: () => Storage
+  /** The date a profile file says it was exported on. */
+  now: () => Date
 }
 
 /** What an import brought: for the player to see it all came. */
@@ -296,7 +298,7 @@ interface ImportOutcome {
  * Exports profiles to profile files, and imports them, always as new profiles; removes profiles,
  * with everything Datajack keeps for them.
  */
-export function createProfileTransfer({ store, library, locks, storage }: ProfileTransferOptions) {
+export function createProfileTransfer({ store, library, locks, storage, now }: ProfileTransferOptions) {
   const samples = createSampleRecord(storage)
   const writeKept = (key: string, value: string | null) => {
     if (value === null) {
@@ -393,7 +395,7 @@ export function createProfileTransfer({ store, library, locks, storage }: Profil
 
   return {
     /** The profile as one file. */
-    async exportFile(profile: Pick<Profile, 'id' | 'name'>, exportedAt = new Date()): Promise<Uint8Array<ArrayBuffer>> {
+    async exportFile(profile: Pick<Profile, 'id' | 'name'>, exportedAt = now()): Promise<Uint8Array<ArrayBuffer>> {
       return writeProfileFile(await gather(profile), exportedAt)
     },
 

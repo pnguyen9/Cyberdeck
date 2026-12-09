@@ -484,3 +484,41 @@ One line per task, added in the task's own commit.
   (cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop,
   profiles-desktop, video-desktop) not run on this machine. Item 5 is done. Next: item 7, passing
   `now()` and the desktop bridge in.
+- Item 7, first part (2026-12-09): the desktop bridge, the clocks and the module state passed in,
+  this commit. The bridge is read in one adapter per application, `findDesktopBridge()` in
+  `cyberdeck/src/platform/desktopBridge.ts` and `datajack/src/platform/desktopBridge.ts` (each with
+  the `window` declaration of its `DesktopBridge` port), called by its App.vue; PinDialog tells the
+  desktop from `useAboutApp().howItRuns`. Stage's `platform/browserTimers.ts` adds `currentDate()`
+  and exports it with `createBrowserClock` and the `Clock` and `ScheduledTask` types. The dates come
+  from it: PlayerView's `now`, ProjectEditor's backups and preview, and through a provided
+  `EditorClock` (`projects/editorClock.ts`) the storyboard's moves and the Export tab; Datajack's App
+  passes `now` to the profile locks (now required), the profile store and `createProfileTransfer`
+  (whose `exportFile` dates with it). Datajack's App provides `PageTime` (`src/pageTime.ts`: the
+  system's time and the scheduler) to PinDialog, whose countdown is the `usePinWait` presenter
+  (`profiles/pinWait.ts`) on the scheduler, and to LibraryView. Module state became per-instance
+  state created at the root: the touch trackers' swallowed click is `createSwallowedClicks(clock)`,
+  made by PlayerView and passed to GridMenu with the scheduler as `TouchSurroundings`; LibraryView
+  takes `openGames` and the `sampleRecord` from Datajack's App (`installSample` takes the record);
+  Cyberdeck's shortcuts, language choice and editor settings are created over a storage by App.vue
+  and provided (`provideShortcuts`, `provideLanguageChoice`, `provideEditorSettings`), injected
+  through `injectProvided`, moved to `cyberdeck/src/provided.ts` and told where its callers must
+  run. MapView's page turns and the preview map's exploring use `createBrowserClock` and the
+  scheduler. No behaviour changes. Tests: `stage/tests/touchTracker.test.ts` (5),
+  `datajack/tests/profiles/pinWait.test.ts` (4), `cyberdeck/tests/settings/storedSettings.test.ts`
+  (4), 872 in all; typecheck passes; ESLint 0 errors on the changed files, the new files no
+  warnings. Every web check passes (100 run) except the known machine failures author-css, fonts
+  and sample-page-cuts; desktop checks (cyberdeck-desktop, library-desktop,
+  library-per-profile-desktop, profile-export-desktop, profiles-desktop, video-desktop) not run on
+  this machine, each opening through the bridge now read by `findDesktopBridge`. Left for item 7b: the timers of stage's
+  ChoiceMenu, StagePicture and StageView, `components/animatedPictures.ts` (module-level caches
+  with release timers), `app/samples.ts` and `input/keyboardLayout.ts` (time-outs),
+  `look/appLookState.ts` (the delayed write), Cyberdeck's ImportTab (the delayed preview),
+  ProfilesView's `requestAnimationFrame`, `app/aboutApp.ts` (`window.localStorage` for the looks),
+  `app/howItRuns.ts` (`window.location`, `navigator`) and `app/mediaQuery.ts` (`matchMedia`, an
+  adapter in all but its folder), and core's `defaultEnvironment` in `format/storyFormat.ts` (its
+  `crypto.randomUUID` and `new Date()` are the default of the environment parameter in core's edits
+  and in OpenProject; making it required reaches about a hundred calls in tests and checks).
+  Deliberately left, for the lint guard's allowlist: the `window.localStorage` getters and
+  `crypto.randomUUID` in both App.vue files (composition roots), and `new Date(text)` reading a
+  stored date (gameArchive, SaveLoadPanel, StoryLevel, ProjectsView, profileFile), which reads no
+  clock. Next: item 7b, then item 8, the densest comments as plain sentences.

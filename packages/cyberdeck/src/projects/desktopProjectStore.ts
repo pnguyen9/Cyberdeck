@@ -2,13 +2,6 @@ import { createInvoke } from '@cyberdeck/desktop/invoke'
 import { PROJECT_ASSETS_PATH, type DesktopBridge } from '../../electron/bridge'
 import type { ProjectStore } from './projectStore'
 
-declare global {
-  interface Window {
-    /** Present when the page runs in the desktop editor. */
-    cyberdeckDesktop?: DesktopBridge
-  }
-}
-
 /** Projects as folders on the disk, reached through the preload bridge. */
 export function createDesktopProjectStore(bridge: DesktopBridge): ProjectStore {
   const invoke = createInvoke(bridge)

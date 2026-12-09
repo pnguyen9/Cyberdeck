@@ -2,7 +2,7 @@
 import { computed, onMounted, onUnmounted, provide, ref, useTemplateRef, watch } from 'vue'
 import { describeInput, firstKeyOf, isPlainKeyPress, type PlayerAction } from '../input/bindings'
 import { usePlayerInput, type PlayerPanel } from '../input/usePlayerInput'
-import { createTouchTracker } from '../input/touchTracker'
+import { createSwallowedClicks, createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
 import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
 import { storyLocale, storyMessages } from '../i18n/storyMessages'
@@ -45,7 +45,7 @@ import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
 import { preparePicture } from './animatedPictures'
 import { spriteFeet } from './spriteFeet'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
-import { createBrowserClock, createBrowserScheduler } from '../platform/browserTimers'
+import { createBrowserClock, createBrowserScheduler, currentDate } from '../platform/browserTimers'
 import { createBrowserAudio } from '../platform/browserAudio'
 import { createBrowserSaveFiles } from '../platform/browserSaveFiles'
 import { useAskedName } from '../player/useAskedName'
@@ -109,7 +109,7 @@ const videoElement = useTemplateRef<HTMLVideoElement>('video')
 
 const scheduler = createBrowserScheduler()
 const clock = createBrowserClock()
-const now = () => new Date()
+const now = currentDate
 const playerProgress = useProgress({
   runtime,
   story: () => props.story,
@@ -591,6 +591,8 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
+/** Shared with the grid's tiles, whose long press may come to the stage as a click. */
+const touchSurroundings: TouchSurroundings = { scheduler, clicks: createSwallowedClicks(clock) }
 /**
  * A finger on the stage: a tap is the browser's click, a long press the right button's action, a
  * swipe to the right goes back and one to the left moves on. Touches starting on a button, a field
@@ -602,7 +604,7 @@ const touch = createTouchTracker({
     && !(event.target instanceof Element && event.target.closest('button, input, select, textarea, a, label, [role="grid"]') !== null),
   onLongPress: input.longPress,
   onSwipe: input.swipe,
-})
+}, touchSurroundings)
 
 function onScreenClick(event: MouseEvent) {
   input.click({ button: event.button, timeStamp: event.timeStamp, followsGesture: touch.swallowsClick() })
@@ -919,6 +921,7 @@ onUnmounted(() => {
         :start="snapshot.counters[grid.grid.counterId] ?? 1"
         :bindings="bindings"
         :area="gridArea"
+        :touch-surroundings="touchSurroundings"
         @pick="pickCell"
         @mark="markCell"
       />

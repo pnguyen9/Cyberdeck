@@ -30,6 +30,8 @@ export class SampleNotLoaded extends Error {}
 
 export const SAMPLES_KEY = 'datajack:samples'
 
+export type SampleRecord = ReturnType<typeof createSampleRecord>
+
 /**
  * What the shelf installed, in a `Storage` (`localStorage`), for each profile, as each keeps its own
  * copy of a sample: `{ <profile>: { <sample>: <hash> } }`. The record of an earlier Datajack, from

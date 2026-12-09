@@ -6,6 +6,7 @@ import { commonMessages } from '../i18n/commonMessages'
 import { detailsMessages } from '../i18n/detailsMessages'
 import { useEditorSettings } from '../settings/editorSettings'
 import { languageLabel } from '../i18n/languageNames'
+import { useEditorClock } from './editorClock'
 import { useProjectModel } from './projectModel'
 import { formatSize, safeFileName, usePreparedDownload } from './preparedDownload'
 
@@ -59,6 +60,7 @@ function setIncluded(chapterId: string, isIncluded: boolean) {
 }
 
 const settings = useEditorSettings()
+const now = useEditorClock()
 const layout = createTextboxLayout()
 
 function exportStoryText() {
@@ -76,7 +78,7 @@ function exportGame() {
     const bytes = await open.exportGame(
       releaseLabel,
       included.value.map(chapter => chapter.id),
-      new Date(),
+      now(),
       shippedLanguages.value,
       leftOutChapters.value,
     )

@@ -2,6 +2,8 @@
 import { emptyProgress, exploreStory, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import {
   AUTOSAVE_SLOT,
+  createBrowserClock,
+  createBrowserScheduler,
   createStorageSaveStore,
   createStorageSettingsStore,
   localeOfChoice,
@@ -15,14 +17,18 @@ import { computed, onMounted, onUnmounted, ref, shallowRef, watch, watchEffect }
 import { appMessages } from './i18n/appMessages'
 import { createDesktopProjectStore } from './projects/desktopProjectStore'
 import { createIndexedDbProjectStore } from './projects/indexedDbProjectStore'
+import { findDesktopBridge } from './platform/desktopBridge'
 import ProjectsView from './projects/ProjectsView.vue'
 import ProjectView from './projects/ProjectView.vue'
-import { useLanguageChoice } from './settings/languageChoice'
-import { useShortcuts } from './shortcuts/shortcutStore'
+import { createEditorSettings, provideEditorSettings } from './settings/editorSettings'
+import { createLanguageChoice, provideLanguageChoice } from './settings/languageChoice'
+import { createShortcutStore, provideShortcuts } from './shortcuts/shortcutStore'
 import { actionFor } from './shortcuts/shortcuts'
 import ShortcutsPanel from './shortcuts/ShortcutsPanel.vue'
 
-const desktop = window.cyberdeckDesktop
+const desktop = findDesktopBridge()
+const scheduler = createBrowserScheduler()
+const clock = createBrowserClock()
 const store = desktop === undefined ? createIndexedDbProjectStore() : createDesktopProjectStore(desktop)
 /** Previews save in the browser, apart from the profiles of Datajack. */
 const previewSaves = createStorageSaveStore(() => window.localStorage, 'cyberdeck:preview:')
@@ -38,7 +44,10 @@ function startNewGame() {
     previewing.value = { story: previewing.value.story, resumeFrom: null, newGame: (previewing.value.newGame ?? 0) + 1 }
   }
 }
-const { shortcuts, isPanelOpen } = useShortcuts()
+const shortcutStore = createShortcutStore(() => window.localStorage)
+provideShortcuts(shortcutStore)
+const { shortcuts, isPanelOpen } = shortcutStore
+provideEditorSettings(createEditorSettings(() => window.localStorage))
 
 /** The map of the story previewed: the routes the previews explored, as Datajack shows players theirs. */
 const previewMap = shallowRef<{
@@ -67,8 +76,8 @@ function switchPreviewMap() {
   }
   // A large story takes a moment to explore: the button says so before the work begins.
   isExploring.value = true
-  setTimeout(() => {
-    const everyPath = exploreStory(shown.story, () => Date.now())
+  scheduler.start(() => {
+    const everyPath = exploreStory(shown.story, () => clock.now())
     explored.set(shown.story, everyPath)
     previewMap.value = { ...shown, everyPath }
     isExploring.value = false
@@ -104,7 +113,8 @@ function previewFromPoint(save: SaveData) {
 }
 
 /** Every screen below speaks it, the preview's player included. */
-const languageChoice = useLanguageChoice()
+const languageChoice = createLanguageChoice(() => window.localStorage)
+provideLanguageChoice(languageChoice)
 const locale = computed(() => localeOfChoice(languageChoice.value))
 provideLocale(locale)
 watchEffect(() => {

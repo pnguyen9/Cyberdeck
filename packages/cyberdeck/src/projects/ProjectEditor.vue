@@ -5,7 +5,7 @@ import {
   type PlayableStory,
   type SaveData,
 } from '@cyberdeck/core'
-import { AppLookButton, useLocale, useMessages } from '@cyberdeck/stage'
+import { AppLookButton, currentDate, useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { editorMessages } from '../i18n/editorMessages'
@@ -16,6 +16,7 @@ import CastTab from './CastTab.vue'
 import DefinitionsTab from './DefinitionsTab.vue'
 import DetailsTab from './DetailsTab.vue'
 import { createDocumentStarter, provideDocumentStarter } from './documentStarter'
+import { provideEditorClock } from './editorClock'
 import { createEditorNavigation, EDITOR_TABS, provideEditorNavigation } from './editorNavigation'
 import { createEditorPreview, provideEditorPreview } from './editorPreview'
 import ExportTab from './ExportTab.vue'
@@ -53,9 +54,10 @@ function provideEditorParts() {
     model,
     open: props.open,
     play: (story, resumeFrom) => emit('preview', story, resumeFrom),
-    now: () => new Date(),
+    now: currentDate,
     describeNote: note => text.value.previewNotes[note],
   })
+  provideEditorClock(currentDate)
   provideProjectModel(model)
   provideEditorNavigation(navigation)
   provideEditorPreview(editorPreview)
@@ -121,7 +123,7 @@ async function backUp() {
   await act(async () =>
     backupDownload.offer(
       text.value.backupFileName(safeFileName(props.open.project.name, locale.value)),
-      await props.open.backup(new Date()),
+      await props.open.backup(currentDate()),
     ),
   )
 }

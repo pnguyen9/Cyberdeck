@@ -13,6 +13,7 @@ import { useShortcuts } from '../shortcuts/shortcutStore'
 import { actionFor, firstKeysOf, type ShortcutId } from '../shortcuts/shortcuts'
 import TagTextEditor from '../editing/TagTextEditor.vue'
 import { problemMessage } from '../importing/problemMessages'
+import { useEditorClock } from './editorClock'
 import { useEditorNavigation } from './editorNavigation'
 import { useEditorPreview } from './editorPreview'
 import { useProjectModel } from './projectModel'
@@ -90,7 +91,7 @@ const moves = useStoryboardMoves({
   ...navigation,
   board: storyboard,
   editing: edits,
-  now: () => new Date(),
+  now: useEditorClock(),
   messages: () => ({ ...text.value, undone: common.value.undone, undoneLast: common.value.undoneLast }),
   keysOf,
   screen,

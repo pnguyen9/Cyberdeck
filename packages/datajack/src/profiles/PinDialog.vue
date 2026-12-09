@@ -1,9 +1,11 @@
 <script setup lang="ts">
-import { mediaQueryList, useBackdropClose, useMessages } from '@cyberdeck/stage'
-import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
+import { mediaQueryList, useAboutApp, useBackdropClose, useMessages } from '@cyberdeck/stage'
+import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
 import { pinMessages } from '../i18n/pinMessages'
+import { usePageTime } from '../pageTime'
 import type { PinPurpose } from './pinAsk'
 import { PIN_LENGTH, type ProfileLocks } from './profileLocks'
+import { usePinWait } from './pinWait'
 
 /**
  * The PIN of a profile, over the screen: entered to open the profile or to let an action on its data
@@ -20,7 +22,7 @@ const backdrop = useBackdropClose(dialog)
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 /** On a touch screen the system's keyboard would cover the dialog's digits: the field opens none. */
 const inputMode = mediaQueryList('(pointer: coarse)')?.matches === true ? 'none' : 'numeric'
-const isDesktop = window.datajackDesktop !== undefined
+const isDesktop = useAboutApp()?.howItRuns === 'desktop'
 const wasLocked = props.locks.isLocked(props.profile.id)
 /** Managing a PIN already set starts with a choice: change it, or remove it. */
 const step = ref<'choice' | 'current' | 'new' | 'repeat'>(props.purpose !== 'manage' ? 'current' : wasLocked ? 'choice' : 'new')
@@ -30,13 +32,17 @@ const chosen = ref('')
 const errorMessage = ref<string | null>(null)
 /** While the PIN is hashed or kept: nothing else is done, not even closing. */
 const isChecking = ref(false)
-/** While too many wrong PINs make the player wait, when that ends; the clock ticks the seconds left. */
-const waitEnds = ref<number | null>(null)
-/** The whole wait, said once to screen readers; the ticking clock is only seen. */
-const waitSeconds = ref(0)
-const clock = ref(Date.now())
-const secondsLeft = computed(() => waitEnds.value === null ? 0 : Math.max(1, Math.ceil((waitEnds.value - clock.value) / 1000)))
-const countdown = computed(() => `${String(Math.floor(secondsLeft.value / 60))}:${String(secondsLeft.value % 60).padStart(2, '0')}`)
+const { now, scheduler } = usePageTime()
+/** While too many wrong PINs make the player wait, the seconds left. */
+const { waitEnds, waitSeconds, countdown, begin: beginWait, start: startWait } = usePinWait({
+  waitUntil: () => props.locks.waitUntil(props.profile.id),
+  now,
+  scheduler,
+  ended: () => {
+    errorMessage.value = null
+    void focusField()
+  },
+})
 const isBlocked = computed(() => isChecking.value || waitEnds.value !== null)
 
 const hint = computed(() => {
@@ -57,34 +63,11 @@ const fieldLabel = computed(() => step.value === 'new' ? text.value.newPin
   : step.value === 'repeat' ? text.value.repeatPin
     : props.purpose === 'manage' ? text.value.currentPin : text.value.pin)
 
-let ticking: ReturnType<typeof setInterval> | undefined
 onMounted(() => {
   dialog.value?.showModal()
-  startWait(props.locks.waitUntil(props.profile.id))
-  ticking = setInterval(tick, 250)
+  beginWait()
   void focusField()
 })
-onUnmounted(() => clearInterval(ticking))
-
-function startWait(until: number | null) {
-  clock.value = Date.now()
-  waitEnds.value = until
-  if (until !== null) {
-    waitSeconds.value = Math.max(1, Math.ceil((until - clock.value) / 1000))
-  }
-}
-
-function tick() {
-  clock.value = Date.now()
-  if (waitEnds.value !== null) {
-    // Read again, rather than counted down: the wait is kept with the lock, a reload does not end it.
-    waitEnds.value = props.locks.waitUntil(props.profile.id)
-    if (waitEnds.value === null) {
-      errorMessage.value = null
-      void focusField()
-    }
-  }
-}
 
 async function focusField() {
   await nextTick()

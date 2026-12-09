@@ -68,12 +68,13 @@ export function isPinShaped(pin: string): boolean {
 
 
 interface LockOptions {
-  now?: () => number
+  /** The system's time in milliseconds, which a wait after wrong PINs is kept in across reloads. */
+  now: () => number
   iterations?: number
 }
 
 /** Locks kept in a `Storage` (`localStorage`, the desktop page's too), one key per locked profile. */
-export function createProfileLocks(getStorage: () => Storage, { now = Date.now, iterations = ITERATIONS }: LockOptions = {}): ProfileLocks {
+export function createProfileLocks(getStorage: () => Storage, { now, iterations = ITERATIONS }: LockOptions): ProfileLocks {
   const read = (profileId: string): StoredLock | null => {
     try {
       const value: unknown = JSON.parse(getStorage().getItem(pinKey(profileId)) ?? 'null')

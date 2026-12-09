@@ -1,19 +1,49 @@
+import type { Clock, ScheduledTask, Scheduler } from '../playback/timers'
 import { classifyTouch, LONG_PRESS_MILLISECONDS, staysInPlace, type TouchGesture } from './touchGestures'
-
-/**
- * Until when the click to come follows a long press or a swipe, rather than a tap (a time as
- * `performance.now()` gives it): shared by every tracker, since what a long press does may draw the
- * element under the finger anew (a tile marked), whose click then comes to another component than
- * the one that saw the press. A browser sending no click after the gesture leaves nothing behind:
- * the next click, later, is the player's own.
- */
-let clickSwallowedUntil = Number.NEGATIVE_INFINITY
 
 /** How long after a long press or a swipe the browser's click may come. */
 const SWALLOW_MILLISECONDS = 600
 
-function swallowNextClick() {
-  clickSwallowedUntil = performance.now() + SWALLOW_MILLISECONDS
+/**
+ * Whether the click to come follows a long press or a swipe, and is not a tap. One is shared by every
+ * tracker of a player, since what a long press does may draw the element under the finger anew (a
+ * tile marked), whose click then comes to another component than the one that saw the press. A
+ * browser sending no click after the gesture leaves nothing behind: the next click, later, is the
+ * player's own.
+ */
+export interface SwallowedClicks {
+  /** The click coming within a moment follows a gesture. */
+  swallowNext(): void
+  /** A new press, of any pointer: the click to come belongs to it. */
+  forget(): void
+  /** Whether a gesture left a click to swallow, however long ago. */
+  isWaiting(): boolean
+  /** Whether the click now arriving is swallowed; it answers once. */
+  take(): boolean
+}
+
+export function createSwallowedClicks(clock: Clock): SwallowedClicks {
+  let swallowedUntil = Number.NEGATIVE_INFINITY
+  return {
+    swallowNext() {
+      swallowedUntil = clock.now() + SWALLOW_MILLISECONDS
+    },
+    forget() {
+      swallowedUntil = Number.NEGATIVE_INFINITY
+    },
+    isWaiting: () => swallowedUntil !== Number.NEGATIVE_INFINITY,
+    take() {
+      const isSwallowed = clock.now() <= swallowedUntil
+      swallowedUntil = Number.NEGATIVE_INFINITY
+      return isSwallowed
+    },
+  }
+}
+
+/** What the trackers of one player share: the timers for long presses, and the clicks to swallow. */
+export interface TouchSurroundings {
+  scheduler: Scheduler
+  clicks: SwallowedClicks
 }
 
 /**
@@ -24,28 +54,27 @@ function swallowNextClick() {
  * taps.
  *
  * `accepts`: whether a touch starting there is a gesture (not on a button, say). `onLongPress`
- * and `onSwipe` get the element first touched.
+ * and `onSwipe` get the element first touched. `surroundings`: those of the player it is in.
  */
 export function createTouchTracker(handlers: {
   accepts: (event: PointerEvent) => boolean
   onLongPress: (target: EventTarget | null) => void
   onSwipe?: (gesture: Extract<TouchGesture, 'swipeLeft' | 'swipeRight'>) => void
-}) {
+}, { scheduler, clicks }: TouchSurroundings) {
   let touch: { pointerId: number; x: number; y: number; time: number; target: EventTarget | null } | null = null
-  let longPressTimer: ReturnType<typeof setTimeout> | undefined
+  let longPressTimer: ScheduledTask | undefined
   let fingersDown = 0
   let lastLiftTime = Number.NEGATIVE_INFINITY
 
   const forget = () => {
-    clearTimeout(longPressTimer)
+    longPressTimer?.cancel()
     longPressTimer = undefined
     touch = null
   }
 
   return {
     onPointerDown(event: PointerEvent) {
-      // A new press, of any pointer: the click to come belongs to it.
-      clickSwallowedUntil = Number.NEGATIVE_INFINITY
+      clicks.forget()
       if (event.pointerType !== 'touch') {
         return
       }
@@ -60,11 +89,11 @@ export function createTouchTracker(handlers: {
         return
       }
       touch = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, target: event.target }
-      longPressTimer = setTimeout(() => {
+      longPressTimer = scheduler.start(() => {
         const pressed = touch
         forget()
         if (pressed !== null) {
-          swallowNextClick()
+          clicks.swallowNext()
           handlers.onLongPress(pressed.target)
         }
       }, LONG_PRESS_MILLISECONDS)
@@ -75,7 +104,7 @@ export function createTouchTracker(handlers: {
         && longPressTimer !== undefined
         && !staysInPlace(event.clientX - touch.x, event.clientY - touch.y)
       ) {
-        clearTimeout(longPressTimer)
+        longPressTimer.cancel()
         longPressTimer = undefined
       }
     },
@@ -86,8 +115,8 @@ export function createTouchTracker(handlers: {
       fingersDown = Math.max(0, fingersDown - 1)
       lastLiftTime = event.timeStamp
       // A long press told while the finger rested: its click comes once the finger is lifted, however long after.
-      if (clickSwallowedUntil !== Number.NEGATIVE_INFINITY) {
-        swallowNextClick()
+      if (clicks.isWaiting()) {
+        clicks.swallowNext()
       }
       const lifted = touch
       if (lifted?.pointerId !== event.pointerId) {
@@ -100,7 +129,7 @@ export function createTouchTracker(handlers: {
         durationMs: event.timeStamp - lifted.time,
       })
       if (gesture === 'swipeLeft' || gesture === 'swipeRight') {
-        swallowNextClick()
+        clicks.swallowNext()
         handlers.onSwipe?.(gesture)
       }
     },
@@ -114,11 +143,7 @@ export function createTouchTracker(handlers: {
       }
     },
     /** Whether the click now arriving followed a long press or a swipe, and is not a tap. */
-    swallowsClick(): boolean {
-      const isSwallowed = performance.now() <= clickSwallowedUntil
-      clickSwallowedUntil = Number.NEGATIVE_INFINITY
-      return isSwallowed
-    },
+    swallowsClick: () => clicks.take(),
     /**
      * Whether a menu event comes from a finger: Android sends one on a long press, which the
      * tracker tells itself, on every device alike.

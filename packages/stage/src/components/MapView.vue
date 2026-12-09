@@ -13,6 +13,7 @@ import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useLocale, useMessages } from '../i18n/locale'
 import { mapMessages } from '../i18n/mapMessages'
 import { describeInput, isPlainKeyPress, type InputBinding } from '../input/bindings'
+import { createBrowserClock } from '../platform/browserTimers'
 import { useSystemLessMotion } from '../settings/lessMotion'
 import { useDialogFocus } from '../useDialogFocus'
 import { useScrollEdges } from '../useScrollEdges'
@@ -209,6 +210,7 @@ const moreAt = { left: edges.moreLeft, right: edges.moreRight, up: edges.moreUp,
  */
 let turning: { left: number; top: number; startedAt: number } | null = null
 const TURN_MILLISECONDS = 700
+const clock = createBrowserClock()
 function forgetTurn() {
   turning = null
 }
@@ -221,7 +223,7 @@ function scrollMapTo(position: { left?: number; top?: number }): { left: number;
   }
   const left = Math.min(Math.max(0, position.left ?? element.scrollLeft), element.scrollWidth - element.clientWidth)
   const top = Math.min(Math.max(0, position.top ?? element.scrollTop), element.scrollHeight - element.clientHeight)
-  turning = { left, top, startedAt: performance.now() }
+  turning = { left, top, startedAt: clock.now() }
   element.scrollTo({ left, top, behavior: scrollBehavior() })
   return { left, top }
 }
@@ -234,7 +236,7 @@ function turnPage(axis: 'across' | 'down', direction: 1 | -1) {
     return
   }
   const { left, top } =
-    turning !== null && performance.now() - turning.startedAt < TURN_MILLISECONDS
+    turning !== null && clock.now() - turning.startedAt < TURN_MILLISECONDS
       ? turning
       : { left: element.scrollLeft, top: element.scrollTop }
   const landed = axis === 'across'

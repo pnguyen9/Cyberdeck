@@ -1,7 +1,7 @@
 /** The text being prepared for import, kept while the author visits other tabs of the project. */
 
 import { provide, ref, type InjectionKey, type Ref } from 'vue'
-import { injectProvided } from './provided'
+import { injectProvided, INSIDE_PROJECT } from '../provided'
 
 export interface ImportDraft {
   text: string
@@ -20,5 +20,5 @@ export function provideImportDraft(draft: Ref<ImportDraft>): void {
 }
 
 export function useImportDraft(): Ref<ImportDraft> {
-  return injectProvided(IMPORT_DRAFT, 'import draft')
+  return injectProvided(IMPORT_DRAFT, 'import draft', INSIDE_PROJECT)
 }

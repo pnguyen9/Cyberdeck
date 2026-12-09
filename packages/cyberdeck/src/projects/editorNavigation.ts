@@ -6,7 +6,7 @@
 
 import type { NameKind } from '@cyberdeck/core'
 import { provide, ref, type InjectionKey, type Ref } from 'vue'
-import { injectProvided } from './provided'
+import { injectProvided, INSIDE_PROJECT } from '../provided'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 
 export const EDITOR_TABS = ['storyboard', 'import', 'cast', 'definitions', 'index', 'details', 'export'] as const
@@ -173,5 +173,5 @@ export function provideEditorNavigation(navigation: EditorNavigation): void {
 }
 
 export function useEditorNavigation(): EditorNavigation {
-  return injectProvided(EDITOR_NAVIGATION, 'editor navigation')
+  return injectProvided(EDITOR_NAVIGATION, 'editor navigation', INSIDE_PROJECT)
 }

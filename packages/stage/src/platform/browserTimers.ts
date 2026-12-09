@@ -14,3 +14,8 @@ export function createBrowserScheduler(): Scheduler {
 export function createBrowserClock(): Clock {
   return { now: () => performance.now() }
 }
+
+/** The system's date and time, which the player may set: for what is dated, as saves and backups are. */
+export function currentDate(): Date {
+  return new Date()
+}

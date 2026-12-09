@@ -1,7 +1,7 @@
 /** Beginning a chapter or a scene with no page yet, under the first free title, and opening it to write it. */
 
 import { provide, type InjectionKey } from 'vue'
-import { injectProvided } from './provided'
+import { injectProvided, INSIDE_PROJECT } from '../provided'
 import type { EditorNavigation } from './editorNavigation'
 import type { OpenProject } from './openProject'
 import type { ProjectModel } from './projectModel'
@@ -58,5 +58,5 @@ export function provideDocumentStarter(starter: DocumentStarter): void {
 }
 
 export function useDocumentStarter(): DocumentStarter {
-  return injectProvided(DOCUMENT_STARTER, 'document starter')
+  return injectProvided(DOCUMENT_STARTER, 'document starter', INSIDE_PROJECT)
 }

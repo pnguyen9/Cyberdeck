@@ -1,11 +1,3 @@
-<script lang="ts">
-/**
- * The game unfolded in each profile's library, kept while Datajack runs: back from playing it, its
- * panel is still open, its card focused.
- */
-const openGameByProfile = new Map<string, string>()
-</script>
-
 <script setup lang="ts">
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import {
@@ -16,7 +8,6 @@ import {
   LanguageSelect,
   SampleCard,
   createBrowserSaveFiles,
-  createBrowserScheduler,
   isHosted,
   renderedElements,
   useAboutApp,
@@ -29,20 +20,33 @@ import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { describeError } from '../i18n/errorMessages'
 import { describeLibraryProblem, describeLibraryStatus, describeSampleReport, libraryMessages } from '../i18n/libraryMessages'
 import { pinMessages } from '../i18n/pinMessages'
+import { usePageTime } from '../pageTime'
 import { usePinAsk } from '../profiles/pinAsk'
 import LockIcon from '../profiles/LockIcon.vue'
 import PinDialog from '../profiles/PinDialog.vue'
 import type { ProfileLocks } from '../profiles/profileLocks'
 import type { Profile } from '../profiles/profileStore'
 import GameCover from './GameCover.vue'
-import { builtInSamples, installedSamples, installSample } from './builtInSamples'
+import { builtInSamples, installSample } from './builtInSamples'
 import type { GameLibrary, LibraryEntry } from './gameLibrary'
 import type { LibraryScreen } from './libraryScreen'
 import { useLibraryGames } from './useLibraryGames'
 import { useLibraryPanel } from './useLibraryPanel'
+import type { SampleRecord } from './sampleShelf'
 import { useSampleShelf } from './useSampleShelf'
 
-const props = defineProps<{ library: GameLibrary; saveStore: SaveStore; profile: Pick<Profile, 'id' | 'name'>; locks: ProfileLocks }>()
+/**
+ * `openGames`: the game unfolded in each profile's library, kept while Datajack runs: back from
+ * playing it, its panel is still open, its card focused. `sampleRecord`: what the shelf installed.
+ */
+const props = defineProps<{
+  library: GameLibrary
+  saveStore: SaveStore
+  profile: Pick<Profile, 'id' | 'name'>
+  locks: ProfileLocks
+  openGames: Map<string, string>
+  sampleRecord: SampleRecord
+}>()
 const languageChoice = defineModel<LanguageChoice>('languageChoice', { required: true })
 const emit = defineEmits<{
   play: [story: PlayableStory, resumeFrom: SaveData | null]
@@ -97,18 +101,18 @@ const games = useLibraryGames({
     }
   },
   files: createBrowserSaveFiles(),
-  scheduler: createBrowserScheduler(),
+  scheduler: usePageTime().scheduler,
 })
 const { entries, progressByGame, cards, isLoaded, isInstalling, confirming, isConfirmingErase } = games
 const { pickLanguage, play, show, startOver, ask, eraseGameData, askEraseAll, eraseAll } = games
-const panel = useLibraryPanel({ games, profileId: () => props.profile.id, openGames: openGameByProfile, screen })
+const panel = useLibraryPanel({ games, profileId: () => props.profile.id, openGames: props.openGames, screen })
 const { openIndex, selectedIndex, shownCredits } = panel
 const { select, toggleGame, moveBetweenCards, cancelQuestion, foldPanel, remove, toggleCredits } = panel
 const sampleShelf = useSampleShelf({
   samples: builtInSamples,
   entries,
-  install: sample => installSample(props.library, sample, props.profile.id),
-  installed: () => installedSamples(props.profile.id),
+  install: sample => installSample(props.library, props.sampleRecord, sample, props.profile.id),
+  installed: () => props.sampleRecord.read(props.profile.id),
   newVersion: {
     isOnHost: () => about !== null && isHosted(about.howItRuns),
     check() {

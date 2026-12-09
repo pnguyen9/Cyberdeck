@@ -75,8 +75,8 @@ function device(idPrefix = 'home') {
   const store = createBrowserProfileStore(() => storage, () => `${idPrefix}-${String(nextId++)}`, () => '2026-10-26T10:00:00.000Z')
   const libraryStorage = memoryLibraryStorage()
   const library = new GameLibrary(libraryStorage.storage)
-  const locks = createProfileLocks(() => storage, { iterations: 1000 })
-  const transfer = createProfileTransfer({ store, library, locks, storage: () => storage })
+  const locks = createProfileLocks(() => storage, { now: () => 0, iterations: 1000 })
+  const transfer = createProfileTransfer({ store, library, locks, storage: () => storage, now: () => new Date('2026-11-20T09:00:00Z') })
   return { storage, store, library, libraryStorage, locks, transfer }
 }
 
@@ -303,7 +303,7 @@ describe('profile files', () => {
     })
 
     it('a PIN asking more rounds than any Datajack would, which would keep the page busy', () => {
-      const locks = createProfileLocks(() => memoryStorage(), { iterations: 1000 })
+      const locks = createProfileLocks(() => memoryStorage(), { now: () => 0, iterations: 1000 })
       expect(locks.restore('p', { salt: 'AAAA', hash: 'AAAA', iterations: 1e12 })).toBe(false)
       expect(locks.restore('p', { salt: 'AAAA', hash: 'AAAA' })).toBe(false)
       expect(locks.isLocked('p')).toBe(false)
@@ -311,10 +311,10 @@ describe('profile files', () => {
 
     it('a PIN whose salt or hash no PIN could match, which would lock the profile for ever', async () => {
       const storage = memoryStorage()
-      const home = createProfileLocks(() => storage, { iterations: 1000 })
+      const home = createProfileLocks(() => storage, { now: () => 0, iterations: 1000 })
       await home.set('p', '1234')
       const carried = required(home.carried('p'), 'carried PIN')
-      const locks = createProfileLocks(() => memoryStorage(), { iterations: 1000 })
+      const locks = createProfileLocks(() => memoryStorage(), { now: () => 0, iterations: 1000 })
 
       expect([
         locks.restore('q', { ...carried, salt: 'AAAA' }),

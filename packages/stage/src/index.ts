@@ -16,9 +16,9 @@ export {
   type ErasedData,
   type SaveStore,
 } from './saveStore'
-export type { Scheduler } from './playback/timers'
+export type { Clock, ScheduledTask, Scheduler } from './playback/timers'
 export type { SaveFiles } from './player/useSaves'
-export { createBrowserScheduler } from './platform/browserTimers'
+export { createBrowserClock, createBrowserScheduler, currentDate } from './platform/browserTimers'
 export { createBrowserSaveFiles } from './platform/browserSaveFiles'
 export { createTextboxLayout, TEXTBOX_FONT_FAMILY, TEXTBOX_FONT_SIZE } from './textboxLayout'
 export { default as MapView } from './components/MapView.vue'

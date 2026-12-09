@@ -5,7 +5,7 @@
 
 import type { ChapterDocument, ChapterView, ProjectDocument } from '@cyberdeck/core'
 import { computed, provide, ref, shallowRef, type InjectionKey, type Ref, type ShallowRef } from 'vue'
-import { injectProvided } from './provided'
+import { injectProvided, INSIDE_PROJECT } from '../provided'
 import type { OpenProject } from './openProject'
 
 export interface ProjectModel {
@@ -93,5 +93,5 @@ export function provideProjectModel(model: ProjectModel): void {
 }
 
 export function useProjectModel(): ProjectModel {
-  return injectProvided(PROJECT_MODEL, 'project model')
+  return injectProvided(PROJECT_MODEL, 'project model', INSIDE_PROJECT)
 }

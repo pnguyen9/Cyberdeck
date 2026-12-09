@@ -2,7 +2,7 @@
 
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import { provide, type InjectionKey } from 'vue'
-import { injectProvided } from './provided'
+import { injectProvided, INSIDE_PROJECT } from '../provided'
 import type { OpenProject, PreviewNote } from './openProject'
 import type { ProjectModel } from './projectModel'
 
@@ -49,5 +49,5 @@ export function provideEditorPreview(preview: EditorPreview): void {
 }
 
 export function useEditorPreview(): EditorPreview {
-  return injectProvided(EDITOR_PREVIEW, 'editor preview')
+  return injectProvided(EDITOR_PREVIEW, 'editor preview', INSIDE_PROJECT)
 }

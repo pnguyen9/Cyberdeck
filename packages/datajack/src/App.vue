@@ -2,7 +2,9 @@
 import { emptyProgress, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import {
   AUTOSAVE_SLOT,
+  createBrowserScheduler,
   createStorageSettingsStore,
+  currentDate,
   defaultPlayerSettings,
   LESS_MOTION,
   localeOfChoice,
@@ -23,6 +25,8 @@ import { createDesktopLibraryStorage } from './library/desktopLibraryStorage'
 import { GameLibrary } from './library/gameLibrary'
 import { createIndexedDbLibraryStorage } from './library/indexedDbLibraryStorage'
 import { createSampleRecord } from './library/sampleShelf'
+import { providePageTime } from './pageTime'
+import { findDesktopBridge } from './platform/desktopBridge'
 import GalleryView from './library/GalleryView.vue'
 import LibraryView from './library/LibraryView.vue'
 import { createDesktopProfileStore } from './profiles/desktopProfileStore'
@@ -33,7 +37,10 @@ import { createBrowserProfileStore, type Profile, type ProfileStore } from './pr
 import ProfilesView from './profiles/ProfilesView.vue'
 import LandscapeOffer from './play/LandscapeOffer.vue'
 
-const desktop = window.datajackDesktop
+const desktop = findDesktopBridge()
+/** The system's time, which the PINs' waits are kept in, and the timers of the screens. */
+const now = () => currentDate().getTime()
+providePageTime({ now, scheduler: createBrowserScheduler() })
 /** Null while the player picks or creates a profile. */
 const profile = shallowRef<Profile | null>(null)
 /** Every screen below speaks the profile's language, the game's settings included; the profiles screen the last one chosen. */
@@ -57,22 +64,26 @@ provideApp({
   lookKeys: () => profile.value === null ? [DEVICE_LOOK_KEY] : [lookKey(profile.value.id), DEVICE_LOOK_KEY],
 })
 const profileStore: ProfileStore = desktop === undefined
-  ? createBrowserProfileStore(() => window.localStorage, () => crypto.randomUUID(), () => new Date().toISOString())
+  ? createBrowserProfileStore(() => window.localStorage, () => crypto.randomUUID(), () => currentDate().toISOString())
   : createDesktopProfileStore(desktop)
 /** The PINs of profiles, kept in the browser (Electron's page too) beside their settings. */
-const locks = createProfileLocks(() => window.localStorage)
+const locks = createProfileLocks(() => window.localStorage, { now })
 /** The profile played last, when its PIN must be entered before it opens again. */
 const entering = ref<string | null>(null)
+/** What the samples' shelf installed in each profile's library. */
+const sampleRecord = createSampleRecord(() => window.localStorage)
+/** The game unfolded in each profile's library, kept while Datajack runs. */
+const openGameByProfile = new Map<string, string>()
 /**
  * Each profile has its own library; the profiles listed receive the games installed before that, and
  * the shelf's record of the samples among them.
  */
 const library = new GameLibrary(desktop === undefined ? createIndexedDbLibraryStorage() : createDesktopLibraryStorage(desktop), {
   knownProfiles: async () => (await profileStore.list()).profiles.map(listed => listed.id),
-  adopted: profileIds => createSampleRecord(() => window.localStorage).adoptEarlier(profileIds),
+  adopted: profileIds => sampleRecord.adoptEarlier(profileIds),
 })
 /** Profiles to files and back, with their games, saves and what the page keeps for them. */
-const transfer = createProfileTransfer({ store: profileStore, library, locks, storage: () => window.localStorage })
+const transfer = createProfileTransfer({ store: profileStore, library, locks, storage: () => window.localStorage, now: currentDate })
 const isLoading = ref(true)
 const saveStore = computed(() => profile.value === null ? null : profileStore.saveStore(profile.value.id))
 /** Each profile has its own settings, kept in the browser (Electron's page too). */
@@ -316,6 +327,8 @@ onMounted(async () => {
       :save-store="saveStore"
       :profile="profile"
       :locks="locks"
+      :open-games="openGameByProfile"
+      :sample-record="sampleRecord"
       :style="zoomed(settings.interfaceScale)"
       @play="(story, resumeFrom) => playing = { story, resumeFrom }"
       @map="story => showMap(story, 'library')"
