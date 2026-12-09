@@ -1,16 +1,7 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, onUnmounted, provide, ref, shallowRef, useTemplateRef, watch } from 'vue'
-import {
-  actionForKey,
-  actionForMouseButton,
-  actionForWheel,
-  describeInput,
-  firstKeyOf,
-  isPlainKeyPress,
-  MOUSE_BUTTON,
-  type PlayerAction,
-} from '../input/bindings'
-import { actionForSwipe } from '../input/touchGestures'
+import { computed, onMounted, onUnmounted, provide, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { describeInput, firstKeyOf, isPlainKeyPress, type PlayerAction } from '../input/bindings'
+import { usePlayerInput, type PlayerPanel } from '../input/usePlayerInput'
 import { createTouchTracker } from '../input/touchTracker'
 import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
@@ -44,8 +35,6 @@ import {
   stagesAhead,
   EFFECT_DEFAULTS,
   MAXIMUM_ASKED_NAME_LENGTH,
-  readTypedNumber,
-  shownAmount,
   type Cue,
   type PendingOption,
   type PlayableStory,
@@ -78,6 +67,11 @@ import { preparePicture } from './animatedPictures'
 import { spriteFeet } from './spriteFeet'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
 import { createBrowserClock, createBrowserScheduler } from '../platform/browserTimers'
+import { useAskedName } from '../player/useAskedName'
+import { useAskedNumber } from '../player/useAskedNumber'
+import { useMenuFolding } from '../player/useMenuFolding'
+import { useNewGameQuestion } from '../player/useNewGameQuestion'
+import { useNotice } from '../player/useNotice'
 import type { StyledPart } from '../textRuns'
 
 const props = defineProps<{
@@ -118,16 +112,11 @@ function menuKey(action: PlayerAction): string {
   return key === undefined ? '' : describeInput(key, locale.value)
 }
 
-/** A worn mouse sends two clicks a few milliseconds apart; a deliberate second click takes longer. */
-const MINIMUM_CLICK_INTERVAL_MILLISECONDS = 150
-/** Wheels and trackpads send bursts of events: one step at most per interval. */
-const MINIMUM_WHEEL_INTERVAL_MILLISECONDS = 250
-
 const bindings = computed(() => settings.value.bindings)
 
 const runtime = new StoryRuntime(props.story)
 const catalog = createStageCatalog(props.story)
-const openPanel = ref<'none' | 'log' | 'journal' | 'save' | 'load' | 'settings'>('none')
+const openPanel = ref<PlayerPanel>('none')
 /** The text box and the menu hidden, to look at the picture; any input shows them again. */
 const isTextHidden = ref(false)
 /** The video over the whole screen, and its captions: the text waits until it ends, or the player passes it. */
@@ -141,10 +130,12 @@ let pageWasRead = false
 const isVoicePlaying = ref(false)
 const wasVoiceHeard = ref(false)
 
+const scheduler = createBrowserScheduler()
+const clock = createBrowserClock()
 const playback = usePlayback({
   runtime,
-  scheduler: createBrowserScheduler(),
-  clock: createBrowserClock(),
+  scheduler,
+  clock,
   settings: () => settings.value,
   showsTitleCards: () => props.story.project.chapterTitleCards,
   ignoresLocks: () => props.ignoresLocks,
@@ -207,12 +198,7 @@ const lockedNote = computed((): string | null => {
 })
 /** Counters shown as bars, as they stand now; the snapshot changes whenever one of them may. */
 const gauges = computed(() => snapshot.value.stage.gauges.length === 0 ? [] : runtime.gaugesShown())
-const notice = ref<string | null>(null)
-let noticeTimer: ReturnType<typeof setTimeout> | undefined
-const NOTICE_MILLISECONDS = 3500
-let lastClickTime = Number.NEGATIVE_INFINITY
-/** When the player mounted, on the clock of `Event.timeStamp`. */
-let mountedAt = Number.POSITIVE_INFINITY
+const { message: notice, show: showNotice } = useNotice(scheduler)
 /** The choice shown last, and the option picked there until we know where it leads. */
 let currentPointKey: string | null = null
 let pendingOption: PendingOption | null = null
@@ -232,71 +218,26 @@ function forgetPendingIfUndone() {
     pendingOption = null
   }
 }
-let lastWheelTime = Number.NEGATIVE_INFINITY
 
 /** A grid of picture buttons, with what its list holds at each place. */
 const grid = computed(() => snapshot.value.step.type === 'grid' ? snapshot.value.step : null)
-/** The name the player is asked for, with what stands in for it. */
-const asked = computed(() => {
-  const step = snapshot.value.step
-  return step.type === 'ask' ? props.story.project.askedNames.find(candidate => candidate.id === step.ask.askedNameId) ?? null : null
+const { asked, typedName, answer } = useAskedName({
+  step: () => snapshot.value.step,
+  askedNames: () => props.story.project.askedNames,
+  answer: typed => decide(() => runtime.answer(typed)),
 })
-const typedName = ref('')
 const askInput = useTemplateRef<HTMLInputElement>('askInput')
 watch(askInput, input => input?.focus())
 
-/** The number the player is asked for: its counter, its bounds and the number proposed, as players read them. */
-const askedNumber = computed(() => {
-  const step = snapshot.value.step
-  if (step.type !== 'askNumber') {
-    return null
-  }
-  const counter: { name: string; decimals?: number } =
-    props.story.project.counters.find(candidate => candidate.id === step.ask.counterId) ?? { name: '?' }
-  const shown = (units: number) => shownAmount(units, counter, props.story.project.locale)
-  return {
-    step,
-    counter,
-    minimum: step.minimum === null ? null : shown(step.minimum),
-    maximum: step.maximum === null ? null : shown(step.maximum),
-    proposed: shown(step.proposed),
-    shown,
-  }
+const { askedNumber, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken, answerNumber } = useAskedNumber({
+  step: () => snapshot.value.step,
+  counters: () => props.story.project.counters,
+  locale: () => props.story.project.locale,
+  messages: () => text.value,
+  answer: units => decide(() => runtime.answerNumber(units)),
 })
-const typedNumber = ref('')
 const numberInput = useTemplateRef<HTMLInputElement>('numberInput')
 watch(numberInput, input => input?.focus())
-/** What the field makes of what is typed, as it is typed: nothing yet takes the number proposed. */
-const typedNumberReading = computed(() => {
-  const asked = askedNumber.value
-  return asked === null ? null : readTypedNumber(typedNumber.value, asked.counter, asked.step.minimum, asked.step.maximum)
-})
-/** Under the field: the number understood, written as the game writes it, or why it cannot be taken. */
-const typedNumberNote = computed(() => {
-  const asked = askedNumber.value
-  const reading = typedNumberReading.value
-  if (asked === null || reading === null) {
-    return ''
-  }
-  if ('units' in reading) {
-    return text.value.numberUnderstood(asked.shown(reading.units))
-  }
-  switch (reading.problem) {
-    case 'empty':
-      return text.value.numberProposed(asked.proposed)
-    case 'notANumber':
-      return text.value.numberDigitsOnly
-    case 'tooPrecise':
-      return text.value.numberDecimals(asked.counter.decimals ?? 0)
-    case 'belowMinimum':
-      return text.value.numberAtLeast(asked.minimum ?? '')
-    case 'aboveMaximum':
-      return text.value.numberAtMost(asked.maximum ?? '')
-  }
-})
-const isTypedNumberTaken = computed(() =>
-  typedNumberReading.value !== null && ('units' in typedNumberReading.value || typedNumberReading.value.problem === 'empty'),
-)
 /** A character's name, which may be one the player gave: `{Hero}`. */
 const characterName = (characterId: string) => runtime.withValues(catalog.characterName(characterId))
 /** The styled parts of a page, with the properties of their styles. */
@@ -397,50 +338,17 @@ const endingName = computed(() => {
     : null
 })
 
-/**
- * A new game always asks first: it replaces the autosave, where the player may want to come back to
- * this end (or, the story to be continued, where its next chapters take it on).
- */
-const isConfirmingNewGame = ref(false)
-const isToBeContinued = computed(() => {
-  const step = snapshot.value.step
-  return step.type === 'end' && step.endingId === null && missingChapters.value
-})
-/** A second click while the first waits for the writing starts no second game. */
-let isStartingNewGame = false
 const newGameButton = useTemplateRef<HTMLButtonElement>('newGameButton')
 const cancelNewGameButton = useTemplateRef<HTMLButtonElement>('cancelNewGameButton')
-
-/** Cancelled, the question goes and the focus is back on the New game button that asked it. */
-async function cancelNewGame() {
-  isConfirmingNewGame.value = false
-  await nextTick()
-  newGameButton.value?.focus()
-}
-watch(() => snapshot.value.step, () => { isConfirmingNewGame.value = false })
-
-/**
- * Once what the profile keeps is written, and the last autosave, the application starts the game
- * again, with no save, as from the library: its lasting values carry over as they always do.
- */
-async function startNewGame() {
-  if (!isConfirmingNewGame.value) {
-    isConfirmingNewGame.value = true
-    // The question takes the focus on Cancel, which reads it out: the key that asked cannot also answer.
-    await nextTick()
-    cancelNewGameButton.value?.focus()
-    return
-  }
-  if (isStartingNewGame) {
-    return
-  }
-  isStartingNewGame = true
-  isConfirmingNewGame.value = false
-  await Promise.all([progressWriting, autosaving])
-  if (!isLeaving) {
-    emit('newGame')
-  }
-}
+const { isConfirmingNewGame, isToBeContinued, startNewGame, cancelNewGame } = useNewGameQuestion({
+  step: () => snapshot.value.step,
+  isMissingChapters: () => missingChapters.value,
+  pendingWrites: () => Promise.all([progressWriting, autosaving]),
+  isLeaving: () => isLeaving,
+  startNewGame: () => emit('newGame'),
+  focusQuestion: () => cancelNewGameButton.value?.focus(),
+  focusAsker: () => newGameButton.value?.focus(),
+})
 
 /** The map, once a choice was reached; for an author testing the story, from the start, every path shown. */
 const isMapOffered = computed(() => props.canOpenMap && (progress.value.points.length > 0 || props.canInspect))
@@ -492,52 +400,16 @@ const remembered = computed(() => {
 })
 /** The journal is offered once the story shows the player anything. */
 const isJournalOffered = computed(() => hasJournal(props.story.project, remembered.value.endingIds))
-/** A button of the menu pressed, other than Auto itself, takes over from auto mode. */
-function fromMenu(action: () => void) {
-  takeOverFromAuto()
-  foldOnceUsed()
-  action()
-}
-
-/** The Auto button, which does not take over from auto mode as the others do; shown when needed, the menu folds after it as after them. */
-function autoFromMenu() {
-  foldOnceUsed()
-  toggleAuto()
-}
-
-/** Unfolded by ☰ for one use, when the menu's buttons are shown when needed. */
-const isMenuUnfoldedOnce = ref(false)
-/** Only ☰ shows of the menu, its buttons folded away; their keys still work. */
-const isMenuFolded = computed(() => {
-  switch (settings.value.menuButtons) {
-    case 'always':
-      return false
-    case 'byHand':
-      return settings.value.menuFolded
-    case 'whenNeeded':
-      return !isMenuUnfoldedOnce.value
-  }
+const { isMenuFolded, running, fromMenu, autoFromMenu, toggleMenu } = useMenuFolding({
+  settings,
+  step: () => snapshot.value.step,
+  isReachedByItself: playback.isReachedByItself,
+  isAuto: () => isAuto.value,
+  isSkipping: () => isSkipping.value,
+  toggleAuto,
+  takeOverFromAuto,
 })
 const foldButton = useTemplateRef<HTMLButtonElement>('foldButton')
-
-function toggleMenu() {
-  if (settings.value.menuButtons === 'byHand') {
-    settings.value = { ...settings.value, menuFolded: !settings.value.menuFolded }
-  } else if (settings.value.menuButtons === 'whenNeeded') {
-    isMenuUnfoldedOnce.value = !isMenuUnfoldedOnce.value
-  }
-}
-
-function foldOnceUsed() {
-  isMenuUnfoldedOnce.value = false
-}
-
-// Moving on folds again the buttons shown when needed, unless auto mode or skipping moved the story.
-watch(() => snapshot.value.step, step => {
-  if (!playback.isReachedByItself(step)) {
-    foldOnceUsed()
-  }
-})
 
 /**
  * A button folded away hands the focus to ☰ before it goes: the focus stays on the menu, and a panel
@@ -554,7 +426,7 @@ watch(isMenuFolded, isFolded => {
  * What ☰ tells screen readers: whether auto mode or skipping moves the story. Its glow shows the same
  * on screen, so the story never runs unseen behind a folded menu.
  */
-const foldButtonLabel = computed(() => text.value.menuButton(isAuto.value ? 'auto' : isSkipping.value ? 'skip' : null))
+const foldButtonLabel = computed(() => text.value.menuButton(running.value))
 
 const sceneElement = useTemplateRef<HTMLElement>('scene')
 const flashElement = useTemplateRef<HTMLElement>('flash')
@@ -897,14 +769,6 @@ function onRefused(refusal: PlaybackRefusal) {
   showNotice(refusal === 'locked' ? lockedNote.value ?? '' : text.value.skipsReadTextOnly)
 }
 
-function showNotice(message: string) {
-  clearTimeout(noticeTimer)
-  notice.value = message
-  noticeTimer = setTimeout(() => {
-    notice.value = null
-  }, NOTICE_MILLISECONDS)
-}
-
 /** `fromMapPoint`: a point of the map, where the lasting values stay as the profile keeps them now. */
 function resume(save: SaveData, fromMapPoint = false) {
   playback.stopAuto()
@@ -1054,16 +918,6 @@ function goBackTo(stopIndex: number) {
   }
 }
 
-/** Gives the number typed, once the field takes it; nothing typed takes the number proposed. */
-function answerNumber() {
-  const reading = typedNumberReading.value
-  if (reading === null || !isTypedNumberTaken.value) {
-    return
-  }
-  typedNumber.value = ''
-  decide(() => runtime.answerNumber('units' in reading ? reading.units : null))
-}
-
 /**
  * A value an author changed by hand in the State panel: the story reads it from now on, and what the
  * profile remembers or has seen is kept for the next previews, as a player's would be.
@@ -1076,13 +930,6 @@ function changeHeld(change: HeldChange) {
   }
   recorded = recordLasting(recorded, runtime.lastingValues)
   keepProgress(recorded)
-}
-
-/** Gives the name typed; nothing typed keeps the default. */
-function answer() {
-  const typed = typedName.value
-  typedName.value = ''
-  decide(() => runtime.answer(typed))
 }
 
 /** A tile of the grid picked: its counter takes its number. */
@@ -1108,132 +955,53 @@ function onChoosing(optionId: string, isPlayersPick: boolean) {
   keepProgress(isPlayersPick ? recordPlaying(recorded, new Date()) : recorded)
 }
 
-function perform(action: PlayerAction) {
-  // While the end screen asks about a new game, inputs wait for the answer.
-  if (isConfirmingNewGame.value) {
-    return
-  }
-  if (action === 'auto') {
-    toggleAuto()
-    return
-  }
-  // Folding the menu changes what shows, not where the story stands: auto and skipping go on. Over a
-  // video, a title card or the end screen, no menu shows to fold.
-  if (action === 'foldMenu') {
-    if (isTextHidden.value) {
-      isTextHidden.value = false
-    } else if (isHudShown.value) {
-      toggleMenu()
-    }
-    return
-  }
-  takeOverFromAuto()
-  // A video is passed by moving on, or by skipping; going back, the menus and leaving still work over it.
-  if (playingVideo.value !== null && (action === 'advance' || action === 'skip' || action === 'hideText')) {
-    endVideo()
-    return
-  }
-  if (isTextHidden.value && action !== 'fullscreen') {
-    isTextHidden.value = false
-    return
-  }
-  // A title card is passed by moving on: the text after it starts, nothing more. Skipping waits for the text.
-  if (titleCard.value !== null && (action === 'advance' || action === 'skip')) {
-    if (action === 'advance') {
-      dismissTitleCard()
-    }
-    return
-  }
-  if (action !== 'skip' && isSkipping.value) {
-    playback.stopSkipping()
-    return
-  }
-  switch (action) {
-    case 'advance':
-      advance()
-      break
-    case 'back':
-      goBack()
-      break
-    case 'log':
-      openLog()
-      break
-    case 'journal':
-      if (isJournalOffered.value) {
-        openPanel.value = 'journal'
-      }
-      break
-    case 'save':
-    case 'load':
-      // A game at its end has nothing left to save; an earlier save can still be loaded.
-      if (action === 'load' || snapshot.value.step.type !== 'end') {
-        void openSlots(action)
-      }
-      break
-    case 'map':
-      if (isMapOffered.value) {
-        openMap()
-      }
-      break
-    case 'skip':
-      toggleSkipping()
-      break
-    case 'hideText':
-      isTextHidden.value = true
-      break
-    case 'settings':
-      openPanel.value = 'settings'
-      break
-    case 'fullscreen':
-      toggleFullscreen()
-      break
-    case 'leave':
-      leave()
-      break
-  }
-}
+const input = usePlayerInput({
+  clock,
+  bindings: () => bindings.value,
+  openPanel,
+  isTextHidden,
+  state: {
+    isConfirmingNewGame: () => isConfirmingNewGame.value,
+    isHudShown: () => isHudShown.value,
+    isVideoPlaying: () => playingVideo.value !== null,
+    isTitleCardShown: () => titleCard.value !== null,
+    isSkipping: () => isSkipping.value,
+    isJournalOffered: () => isJournalOffered.value,
+    isMapOffered: () => isMapOffered.value,
+    isAtEnd: () => snapshot.value.step.type === 'end',
+  },
+  commands: {
+    advance,
+    goBack,
+    toggleAuto,
+    takeOverFromAuto,
+    toggleSkipping,
+    stopSkipping: playback.stopSkipping,
+    dismissTitleCard,
+    endVideo,
+    toggleMenu,
+    openLog,
+    openSlots: mode => void openSlots(mode),
+    openMap,
+    toggleFullscreen: () => toggleFullscreen(),
+    leave,
+    cancelNewGame: () => void cancelNewGame(),
+  },
+})
 
 function onKeydown(event: KeyboardEvent) {
-  // Typing a name is not playing: its letters and Space are the player's; Escape still leaves.
-  if (event.target instanceof HTMLInputElement && event.target.type === 'text' && event.code !== 'Escape') {
-    return
-  }
-  // A key that brought the player here (Enter on a card, the map's key closing the map) is not its own.
-  if (event.timeStamp < mountedAt || !isPlainKeyPress(event)) {
-    return
-  }
-  const action = actionForKey(bindings.value, event.code)
-  if (action === null) {
-    return
-  }
-  // A key held down repeats moving on and going back only: a panel or a mode held would flicker.
-  if (event.repeat && action !== 'advance' && action !== 'back') {
+  const target = event.target
+  const isTaken = input.pressKey({
+    code: event.code,
+    timeStamp: event.timeStamp,
+    isRepeat: event.repeat,
+    isPlain: isPlainKeyPress(event),
+    focus: target instanceof HTMLInputElement && target.type === 'text' ? 'textField'
+      : target instanceof HTMLButtonElement ? 'button' : 'other',
+  })
+  if (isTaken) {
     event.preventDefault()
-    return
   }
-  // While the end screen asks about a new game, Escape answers the question and other keys wait for it.
-  if (isConfirmingNewGame.value) {
-    if (action === 'leave') {
-      event.preventDefault()
-      void cancelNewGame()
-    }
-    return
-  }
-  // A panel takes the keyboard: Escape (or the key that opens it) closes it, its buttons do the rest.
-  if (openPanel.value !== 'none') {
-    if (action === 'leave' || action === openPanel.value) {
-      event.preventDefault()
-      openPanel.value = 'none'
-    }
-    return
-  }
-  const isActivatingButton = event.target instanceof HTMLButtonElement
-    && (event.code === 'Space' || event.code === 'Enter' || event.code === 'NumpadEnter')
-  if (isActivatingButton) {
-    return
-  }
-  event.preventDefault()
-  perform(action)
 }
 
 /**
@@ -1241,79 +1009,39 @@ function onKeydown(event: KeyboardEvent) {
  * swipe to the right goes back and one to the left moves on. Touches starting on a button, a field
  * or a grid's tile are theirs, and an open panel takes its own.
  */
-/** What a mouse button is bound to, done unless a panel is open: the left (a tap), the right (a long press), a side one. */
-function performMouseButton(button: number) {
-  const action = actionForMouseButton(bindings.value, button)
-  if (openPanel.value === 'none' && action !== null) {
-    perform(action)
-  }
-}
-
 const touch = createTouchTracker({
   accepts: event =>
     openPanel.value === 'none'
     && !(event.target instanceof Element && event.target.closest('button, input, select, textarea, a, label, [role="grid"]') !== null),
-  onLongPress: () => performMouseButton(MOUSE_BUTTON.secondary),
-  onSwipe: gesture => {
-    const action = actionForSwipe(gesture)
-    if (openPanel.value === 'none' && action !== null) {
-      perform(action)
-    }
-  },
+  onLongPress: input.longPress,
+  onSwipe: input.swipe,
 })
 
 function onScreenClick(event: MouseEvent) {
-  if (touch.swallowsClick() || openPanel.value !== 'none') {
-    return
-  }
-  const isBounce = event.timeStamp - lastClickTime < MINIMUM_CLICK_INTERVAL_MILLISECONDS
-  lastClickTime = event.timeStamp
-  if (!isBounce) {
-    performMouseButton(event.button)
-  }
+  input.click({ button: event.button, timeStamp: event.timeStamp, followsGesture: touch.swallowsClick() })
 }
 
-/**
- * The side buttons of a mouse navigate the browser history, which would leave the game: their
- * default action is cancelled on press and release.
- */
-function isSideButton(event: MouseEvent): boolean {
-  return event.button === MOUSE_BUTTON.back || event.button === MOUSE_BUTTON.forward
-}
-
+/** The side buttons of a mouse would navigate the browser history: their default is cancelled on press and release. */
 function onMouseDown(event: MouseEvent) {
-  if (isSideButton(event)) {
+  if (input.pressButton(event.button)) {
     event.preventDefault()
   }
 }
 
 function onMouseUp(event: MouseEvent) {
-  if (!isSideButton(event)) {
-    return
+  if (input.releaseButton(event.button)) {
+    event.preventDefault()
   }
-  event.preventDefault()
-  performMouseButton(event.button)
 }
 
 /** The right button opens no browser menu over the game: it does what it is bound to. */
 function onContextMenu(event: MouseEvent) {
   event.preventDefault()
-  // A finger's long press is told by the touch tracker, the same on every device.
-  if (!touch.isFromTouch(event)) {
-    performMouseButton(MOUSE_BUTTON.secondary)
-  }
+  input.openContextMenu(touch.isFromTouch(event))
 }
 
 function onWheel(event: WheelEvent) {
-  if (openPanel.value !== 'none') {
-    return
-  }
-  const action = actionForWheel(bindings.value, event.deltaY)
-  if (action === null || event.timeStamp - lastWheelTime < MINIMUM_WHEEL_INTERVAL_MILLISECONDS) {
-    return
-  }
-  lastWheelTime = event.timeStamp
-  perform(action)
+  input.turnWheel(event.deltaY, event.timeStamp)
 }
 
 const viewport = useTemplateRef<HTMLElement>('viewport')
@@ -1429,7 +1157,7 @@ const gridArea = computed(() => {
 })
 
 onMounted(async () => {
-  mountedAt = performance.now()
+  input.startListening()
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('mousedown', onMouseDown)
   window.addEventListener('mouseup', onMouseUp)
@@ -1458,7 +1186,6 @@ onUnmounted(() => {
   window.removeEventListener('mouseup', onMouseUp)
   window.removeEventListener('pagehide', notePlayedNow)
   document.removeEventListener('visibilitychange', notePlayedWhenHidden)
-  clearTimeout(noticeTimer)
   clearTimeout(preparingTimer)
   forgetSaveFile()
   document.adoptedStyleSheets = document.adoptedStyleSheets.filter(sheet => sheet !== authorSheet)
@@ -1649,11 +1376,10 @@ onUnmounted(() => {
           for="asked-number"
         >{{ askedNumber.counter.name }}</label>
         <span
-          v-if="askedNumber.minimum !== null || askedNumber.maximum !== null"
+          v-if="boundsNote !== ''"
           class="ask-bounds"
         >
-          {{ askedNumber.minimum !== null && askedNumber.maximum !== null ? text.numberBetween(askedNumber.minimum, askedNumber.maximum)
-            : askedNumber.minimum !== null ? text.numberAtLeast(askedNumber.minimum) : text.numberAtMost(askedNumber.maximum ?? '') }}
+          {{ boundsNote }}
         </span>
         <input
           id="asked-number"

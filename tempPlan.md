@@ -370,3 +370,20 @@ One line per task, added in the task's own commit.
   the asked name and number (`typedNumberReading`, `typedNumberNote`, `answer`, `answerNumber`) and the end
   screen's new-game question into presenters; the notice timer through the scheduler. Saves, progress and cues
   (with the pictures-ahead and save-file timers) stay for item 2.
+- Item 1, task 1b (2026-12-09): the rest of item 1 out of `PlayerView.vue` (2,317 lines, now 2,043), this
+  commit. `input/usePlayerInput` (the input presenter) reads keys, mouse buttons, the wheel and touch gestures
+  through the bindings, with the click and wheel bounce intervals and the moment it starts listening on the
+  injected `Clock`; `perform` is split into what shows taking the input and the action carried out, under the
+  complexity guard. The view turns DOM events into plain facts (the key's focus, the click after a gesture, a
+  finger's menu event) and cancels a default when the presenter says it took the input. In
+  `packages/stage/src/player/`: `useMenuFolding` (folding, `fromMenu`, `autoFromMenu`, `toggleMenu`, and the mode
+  running that ☰'s label words), `useAskedName`, `useAskedNumber` (with the bounds' wording out of the template),
+  `useNewGameQuestion` (focus handed through callbacks), `useNotice` on the injected `Scheduler`. Tests:
+  `stage/tests/playerInput.test.ts` (23) and `stage/tests/playerScreens.test.ts` (18), 753 in all; typecheck
+  passes; ESLint 0 errors on the changed files, PlayerView keeps one warning (size, 1,743 counted lines), the new
+  files none. These checks pass: text, auto-choice, menu-buttons, shortcuts, touch, saves, going-back,
+  no-going-back, game-mode, timed-choice-pause, title-cards, full-screen-text, player-settings, without-text,
+  ask-number, names-timed-accessibility, end-new-game, grid-inputs-motion, map-keyboard, panel-focus,
+  partial-game, counters-voice-video, interface-size, map-going-back. Item 1 is done. Next: item 2, PlayerView's
+  saves and progress into `useSaves` and its cues into `useCues` behind an audio port (with the pictures-ahead
+  and save-file timers).

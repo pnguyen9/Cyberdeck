@@ -1,0 +1,327 @@
+import type { Ref } from 'vue'
+import { actionForKey, actionForMouseButton, actionForWheel, MOUSE_BUTTON, type Bindings, type PlayerAction } from './bindings'
+import { actionForSwipe, type TouchGesture } from './touchGestures'
+import type { Clock } from '../playback/timers'
+
+/** A worn mouse sends two clicks a few milliseconds apart; a deliberate second click takes longer. */
+export const MINIMUM_CLICK_INTERVAL_MILLISECONDS = 150
+/** Wheels and trackpads send bursts of events: one step at most per interval. */
+export const MINIMUM_WHEEL_INTERVAL_MILLISECONDS = 250
+
+/** The panel open over the stage, which takes the keyboard and the mouse; `none` for the stage itself. */
+export type PlayerPanel = 'none' | 'log' | 'journal' | 'save' | 'load' | 'settings'
+
+/** A key pressed. Times are on the injected clock, which is the clock of `Event.timeStamp`. */
+export interface KeyPress {
+  code: string
+  timeStamp: number
+  isRepeat: boolean
+  /** Without Ctrl, Alt or ⌘, which make the key a shortcut of the browser's or the system's. */
+  isPlain: boolean
+  /** What has the focus: a text field keeps its letters and Space, a button its Space and Enter. */
+  focus: 'textField' | 'button' | 'other'
+}
+
+/** A click on the stage, or a tap. */
+export interface ScreenClick {
+  button: number
+  timeStamp: number
+  /** The click a browser sends after a long press or a swipe, which already did their action. */
+  followsGesture: boolean
+}
+
+/** What the player shows, which decides what an input does. */
+export interface PlayerInputState {
+  /** The end screen asks about a new game: inputs wait for the answer. */
+  isConfirmingNewGame: () => boolean
+  /** The text, choices and menu are shown. */
+  isHudShown: () => boolean
+  isVideoPlaying: () => boolean
+  isTitleCardShown: () => boolean
+  isSkipping: () => boolean
+  isJournalOffered: () => boolean
+  isMapOffered: () => boolean
+  /** The story reached its end, where there is nothing left to save. */
+  isAtEnd: () => boolean
+}
+
+/** What the player's actions do, beyond opening a panel or hiding the text. */
+export interface PlayerInputCommands {
+  advance: () => void
+  goBack: () => void
+  toggleAuto: () => void
+  takeOverFromAuto: () => void
+  toggleSkipping: () => void
+  stopSkipping: () => void
+  dismissTitleCard: () => void
+  endVideo: () => void
+  toggleMenu: () => void
+  openLog: () => void
+  openSlots: (mode: 'save' | 'load') => void
+  openMap: () => void
+  toggleFullscreen: () => void
+  leave: () => void
+  cancelNewGame: () => void
+}
+
+export interface PlayerInputDependencies {
+  clock: Clock
+  bindings: () => Bindings
+  openPanel: Ref<PlayerPanel>
+  /** The text box and the menu hidden, to look at the picture; any input shows them again. */
+  isTextHidden: Ref<boolean>
+  state: PlayerInputState
+  commands: PlayerInputCommands
+}
+
+export interface PlayerInput {
+  /** Does what an action asks, as what shows allows. */
+  perform: (action: PlayerAction) => void
+  /** From now on, keys are the player's: a key pressed before (that brought the player here) is not. */
+  startListening: () => void
+  /** Whether the key was taken: its default is then cancelled. */
+  pressKey: (press: KeyPress) => boolean
+  click: (click: ScreenClick) => void
+  /** Whether the button pressed is a side one, whose default (browser history) is cancelled. */
+  pressButton: (button: number) => boolean
+  /** Whether the button released is a side one, then done; its default is cancelled. */
+  releaseButton: (button: number) => boolean
+  /**
+   * The right button's menu event: it does what the right button is bound to. `isFromTouch`: the one
+   * Android sends on a long press, which `longPress` already answered.
+   */
+  openContextMenu: (isFromTouch: boolean) => void
+  /** A finger resting on the stage: what the right button is bound to. */
+  longPress: () => void
+  /** A swipe to the right goes back, one to the left moves on, unless a panel is open. */
+  swipe: (gesture: Extract<TouchGesture, 'swipeLeft' | 'swipeRight'>) => void
+  turnWheel: (deltaY: number, timeStamp: number) => void
+}
+
+/**
+ * The player's inputs: keys, mouse buttons, the wheel and touch gestures, each read through the
+ * bindings as an action. What shows comes first: an open panel takes the keyboard and the mouse,
+ * a video, hidden text, a title card or skipping take the input that ends them.
+ */
+export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInput {
+  const { clock, bindings, openPanel, isTextHidden, state, commands } = dependencies
+  /** When the player started listening, on the clock of `Event.timeStamp`. */
+  let listeningSince = Number.POSITIVE_INFINITY
+  let lastClickTime = Number.NEGATIVE_INFINITY
+  let lastWheelTime = Number.NEGATIVE_INFINITY
+
+  /**
+   * Folding the menu changes what shows, not where the story stands: auto and skipping go on. Over a
+   * video, a title card or the end screen, no menu shows to fold.
+   */
+  function foldMenu() {
+    if (isTextHidden.value) {
+      isTextHidden.value = false
+    } else if (state.isHudShown()) {
+      commands.toggleMenu()
+    }
+  }
+
+  /** Whether what shows took the action: a video, hidden text, a title card, skipping. */
+  function isTakenByWhatShows(action: PlayerAction): boolean {
+    // A video is passed by moving on, or by skipping; going back, the menus and leaving still work over it.
+    if (state.isVideoPlaying() && (action === 'advance' || action === 'skip' || action === 'hideText')) {
+      commands.endVideo()
+      return true
+    }
+    if (isTextHidden.value && action !== 'fullscreen') {
+      isTextHidden.value = false
+      return true
+    }
+    // A title card is passed by moving on: the text after it starts, nothing more. Skipping waits for the text.
+    if (state.isTitleCardShown() && (action === 'advance' || action === 'skip')) {
+      if (action === 'advance') {
+        commands.dismissTitleCard()
+      }
+      return true
+    }
+    if (action !== 'skip' && state.isSkipping()) {
+      commands.stopSkipping()
+      return true
+    }
+    return false
+  }
+
+  function carryOut(action: Exclude<PlayerAction, 'auto' | 'foldMenu'>) {
+    switch (action) {
+      case 'advance':
+        commands.advance()
+        break
+      case 'back':
+        commands.goBack()
+        break
+      case 'log':
+        commands.openLog()
+        break
+      case 'journal':
+        if (state.isJournalOffered()) {
+          openPanel.value = 'journal'
+        }
+        break
+      case 'save':
+      case 'load':
+        // A game at its end has nothing left to save; an earlier save can still be loaded.
+        if (action === 'load' || !state.isAtEnd()) {
+          commands.openSlots(action)
+        }
+        break
+      case 'map':
+        if (state.isMapOffered()) {
+          commands.openMap()
+        }
+        break
+      case 'skip':
+        commands.toggleSkipping()
+        break
+      case 'hideText':
+        isTextHidden.value = true
+        break
+      case 'settings':
+        openPanel.value = 'settings'
+        break
+      case 'fullscreen':
+        commands.toggleFullscreen()
+        break
+      case 'leave':
+        commands.leave()
+        break
+    }
+  }
+
+  function perform(action: PlayerAction) {
+    if (state.isConfirmingNewGame()) {
+      return
+    }
+    if (action === 'auto') {
+      commands.toggleAuto()
+      return
+    }
+    if (action === 'foldMenu') {
+      foldMenu()
+      return
+    }
+    commands.takeOverFromAuto()
+    if (!isTakenByWhatShows(action)) {
+      carryOut(action)
+    }
+  }
+
+  function pressKey(press: KeyPress): boolean {
+    // Typing a name is not playing: its letters and Space are the player's; Escape still leaves.
+    if (press.focus === 'textField' && press.code !== 'Escape') {
+      return false
+    }
+    // A key that brought the player here (Enter on a card, the map's key closing the map) is not its own.
+    if (press.timeStamp < listeningSince || !press.isPlain) {
+      return false
+    }
+    const action = actionForKey(bindings(), press.code)
+    if (action === null) {
+      return false
+    }
+    // A key held down repeats moving on and going back only: a panel or a mode held would flicker.
+    if (press.isRepeat && action !== 'advance' && action !== 'back') {
+      return true
+    }
+    // While the end screen asks about a new game, Escape answers the question and other keys wait for it.
+    if (state.isConfirmingNewGame()) {
+      if (action === 'leave') {
+        commands.cancelNewGame()
+        return true
+      }
+      return false
+    }
+    // A panel takes the keyboard: Escape (or the key that opens it) closes it, its buttons do the rest.
+    if (openPanel.value !== 'none') {
+      if (action === 'leave' || action === openPanel.value) {
+        openPanel.value = 'none'
+        return true
+      }
+      return false
+    }
+    const isActivatingButton = press.focus === 'button'
+      && (press.code === 'Space' || press.code === 'Enter' || press.code === 'NumpadEnter')
+    if (isActivatingButton) {
+      return false
+    }
+    perform(action)
+    return true
+  }
+
+  /** What a mouse button is bound to, done unless a panel is open: the left (a tap), the right (a long press), a side one. */
+  function performMouseButton(button: number) {
+    const action = actionForMouseButton(bindings(), button)
+    if (openPanel.value === 'none' && action !== null) {
+      perform(action)
+    }
+  }
+
+  function click(screenClick: ScreenClick) {
+    if (screenClick.followsGesture || openPanel.value !== 'none') {
+      return
+    }
+    const isBounce = screenClick.timeStamp - lastClickTime < MINIMUM_CLICK_INTERVAL_MILLISECONDS
+    lastClickTime = screenClick.timeStamp
+    if (!isBounce) {
+      performMouseButton(screenClick.button)
+    }
+  }
+
+  /** The side buttons of a mouse navigate the browser history, which would leave the game. */
+  function isSideButton(button: number): boolean {
+    return button === MOUSE_BUTTON.back || button === MOUSE_BUTTON.forward
+  }
+
+  function releaseButton(button: number): boolean {
+    if (!isSideButton(button)) {
+      return false
+    }
+    performMouseButton(button)
+    return true
+  }
+
+  function openContextMenu(isFromTouch: boolean) {
+    if (!isFromTouch) {
+      performMouseButton(MOUSE_BUTTON.secondary)
+    }
+  }
+
+  function swipe(gesture: Extract<TouchGesture, 'swipeLeft' | 'swipeRight'>) {
+    const action = actionForSwipe(gesture)
+    if (openPanel.value === 'none' && action !== null) {
+      perform(action)
+    }
+  }
+
+  function turnWheel(deltaY: number, timeStamp: number) {
+    if (openPanel.value !== 'none') {
+      return
+    }
+    const action = actionForWheel(bindings(), deltaY)
+    if (action === null || timeStamp - lastWheelTime < MINIMUM_WHEEL_INTERVAL_MILLISECONDS) {
+      return
+    }
+    lastWheelTime = timeStamp
+    perform(action)
+  }
+
+  return {
+    perform,
+    startListening: () => {
+      listeningSince = clock.now()
+    },
+    pressKey,
+    click,
+    pressButton: isSideButton,
+    releaseButton,
+    openContextMenu,
+    longPress: () => performMouseButton(MOUSE_BUTTON.secondary),
+    swipe,
+    turnWheel,
+  }
+}

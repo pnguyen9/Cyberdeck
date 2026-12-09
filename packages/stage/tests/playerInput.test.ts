@@ -1,0 +1,284 @@
+import { describe, expect, it } from 'vitest'
+import { ref } from 'vue'
+import { DEFAULT_BINDINGS, MOUSE_BUTTON } from '../src/input/bindings'
+import {
+  MINIMUM_CLICK_INTERVAL_MILLISECONDS,
+  MINIMUM_WHEEL_INTERVAL_MILLISECONDS,
+  usePlayerInput,
+  type KeyPress,
+  type PlayerInputCommands,
+  type PlayerInputState,
+  type PlayerPanel,
+} from '../src/input/usePlayerInput'
+
+/** The moment the player starts listening, on the test's clock. */
+const LISTENING_SINCE = 1000
+
+/** An input presenter over the default bindings, with what the player shows set by the test and the commands it gives recorded. */
+function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {}) {
+  const flags: Record<keyof PlayerInputState, boolean> = {
+    isConfirmingNewGame: false,
+    isHudShown: true,
+    isVideoPlaying: false,
+    isTitleCardShown: false,
+    isSkipping: false,
+    isJournalOffered: true,
+    isMapOffered: true,
+    isAtEnd: false,
+    ...shown,
+  }
+  const given: string[] = []
+  const record = (name: string) => () => {
+    given.push(name)
+  }
+  const commands: PlayerInputCommands = {
+    advance: record('advance'),
+    goBack: record('goBack'),
+    toggleAuto: record('toggleAuto'),
+    takeOverFromAuto: record('takeOverFromAuto'),
+    toggleSkipping: record('toggleSkipping'),
+    stopSkipping: record('stopSkipping'),
+    dismissTitleCard: record('dismissTitleCard'),
+    endVideo: record('endVideo'),
+    toggleMenu: record('toggleMenu'),
+    openLog: record('openLog'),
+    openSlots: mode => given.push(`openSlots:${mode}`),
+    openMap: record('openMap'),
+    toggleFullscreen: record('toggleFullscreen'),
+    leave: record('leave'),
+    cancelNewGame: record('cancelNewGame'),
+  }
+  const state: PlayerInputState = {
+    isConfirmingNewGame: () => flags.isConfirmingNewGame,
+    isHudShown: () => flags.isHudShown,
+    isVideoPlaying: () => flags.isVideoPlaying,
+    isTitleCardShown: () => flags.isTitleCardShown,
+    isSkipping: () => flags.isSkipping,
+    isJournalOffered: () => flags.isJournalOffered,
+    isMapOffered: () => flags.isMapOffered,
+    isAtEnd: () => flags.isAtEnd,
+  }
+  const openPanel = ref<PlayerPanel>('none')
+  const isTextHidden = ref(false)
+  const input = usePlayerInput({
+    clock: { now: () => LISTENING_SINCE },
+    bindings: () => DEFAULT_BINDINGS,
+    openPanel,
+    isTextHidden,
+    state,
+    commands,
+  })
+  input.startListening()
+  /** The commands given, apart from auto mode taken over, which most inputs do first. */
+  const actions = () => given.filter(name => name !== 'takeOverFromAuto')
+  return { input, flags, given, actions, openPanel, isTextHidden }
+}
+
+function key(code: string, press: Partial<KeyPress> = {}): KeyPress {
+  return { code, timeStamp: LISTENING_SINCE + 1, isRepeat: false, isPlain: true, focus: 'other', ...press }
+}
+
+describe('actions', () => {
+  it('moves on, taking over from auto mode first', () => {
+    const { input, given } = playerInput()
+    input.perform('advance')
+    expect(given).toEqual(['takeOverFromAuto', 'advance'])
+  })
+
+  it('toggles auto mode without taking over from it', () => {
+    const { input, given } = playerInput()
+    input.perform('auto')
+    expect(given).toEqual(['toggleAuto'])
+  })
+
+  it('waits for the answer while the end screen asks about a new game', () => {
+    const { input, given } = playerInput({ isConfirmingNewGame: true })
+    input.perform('advance')
+    input.perform('auto')
+    expect(given).toEqual([])
+  })
+
+  it('folds the menu while it shows, or shows the hidden text, never taking over from auto mode', () => {
+    const { input, given, isTextHidden, flags } = playerInput()
+    input.perform('foldMenu')
+    expect(given).toEqual(['toggleMenu'])
+    isTextHidden.value = true
+    input.perform('foldMenu')
+    expect(isTextHidden.value).toBe(false)
+    flags.isHudShown = false
+    input.perform('foldMenu')
+    expect(given).toEqual(['toggleMenu'])
+  })
+
+  it('passes a video by moving on, skipping or hiding the text, while going back still works over it', () => {
+    const { input, actions } = playerInput({ isVideoPlaying: true })
+    input.perform('advance')
+    input.perform('skip')
+    input.perform('hideText')
+    input.perform('back')
+    expect(actions()).toEqual(['endVideo', 'endVideo', 'endVideo', 'goBack'])
+  })
+
+  it('shows the hidden text again on any input but full screen', () => {
+    const { input, actions, isTextHidden } = playerInput()
+    input.perform('hideText')
+    expect(isTextHidden.value).toBe(true)
+    input.perform('fullscreen')
+    expect(isTextHidden.value).toBe(true)
+    input.perform('advance')
+    expect(isTextHidden.value).toBe(false)
+    expect(actions()).toEqual(['toggleFullscreen'])
+  })
+
+  it('passes a title card by moving on, while skipping waits for the text', () => {
+    const { input, actions } = playerInput({ isTitleCardShown: true })
+    input.perform('skip')
+    input.perform('advance')
+    expect(actions()).toEqual(['dismissTitleCard'])
+  })
+
+  it('stops skipping on any input but skip, which toggles it', () => {
+    const { input, actions } = playerInput({ isSkipping: true })
+    input.perform('advance')
+    input.perform('skip')
+    expect(actions()).toEqual(['stopSkipping', 'toggleSkipping'])
+  })
+
+  it('opens the journal, the map and saving only where they are offered', () => {
+    const { input, actions, openPanel, flags } = playerInput({ isJournalOffered: false, isMapOffered: false, isAtEnd: true })
+    input.perform('journal')
+    input.perform('map')
+    input.perform('save')
+    input.perform('load')
+    expect(openPanel.value).toBe('none')
+    expect(actions()).toEqual(['openSlots:load'])
+    flags.isJournalOffered = true
+    input.perform('journal')
+    expect(openPanel.value).toBe('journal')
+  })
+
+  it('opens the settings, the log, the map, and leaves', () => {
+    const { input, actions, openPanel } = playerInput()
+    input.perform('settings')
+    expect(openPanel.value).toBe('settings')
+    input.perform('log')
+    input.perform('map')
+    input.perform('save')
+    input.perform('leave')
+    expect(actions()).toEqual(['openLog', 'openMap', 'openSlots:save', 'leave'])
+  })
+})
+
+describe('keys', () => {
+  it('does what a key is bound to, and takes it', () => {
+    const { input, actions } = playerInput()
+    expect(input.pressKey(key('Space'))).toBe(true)
+    expect(input.pressKey(key('KeyQ'))).toBe(false)
+    expect(actions()).toEqual(['advance'])
+  })
+
+  it('leaves alone a key pressed before it listened, and one with Ctrl held', () => {
+    const { input, given } = playerInput()
+    expect(input.pressKey(key('Space', { timeStamp: LISTENING_SINCE - 1 }))).toBe(false)
+    expect(input.pressKey(key('Space', { isPlain: false }))).toBe(false)
+    expect(given).toEqual([])
+  })
+
+  it('leaves a text field its keys, Escape but', () => {
+    const { input, actions } = playerInput()
+    expect(input.pressKey(key('Space', { focus: 'textField' }))).toBe(false)
+    expect(input.pressKey(key('Escape', { focus: 'textField' }))).toBe(true)
+    expect(actions()).toEqual(['leave'])
+  })
+
+  it('leaves a button its Space and Enter, other keys still working', () => {
+    const { input, actions } = playerInput()
+    expect(input.pressKey(key('Enter', { focus: 'button' }))).toBe(false)
+    expect(input.pressKey(key('ArrowRight', { focus: 'button' }))).toBe(true)
+    expect(actions()).toEqual(['advance'])
+  })
+
+  it('repeats moving on and going back only, a held panel key taken but doing nothing', () => {
+    const { input, actions, openPanel } = playerInput()
+    expect(input.pressKey(key('Space', { isRepeat: true }))).toBe(true)
+    expect(input.pressKey(key('KeyO', { isRepeat: true }))).toBe(true)
+    expect(openPanel.value).toBe('none')
+    expect(actions()).toEqual(['advance'])
+  })
+
+  it('answers the new game question with Escape, other keys waiting', () => {
+    const { input, given } = playerInput({ isConfirmingNewGame: true })
+    expect(input.pressKey(key('Space'))).toBe(false)
+    expect(input.pressKey(key('Escape'))).toBe(true)
+    expect(given).toEqual(['cancelNewGame'])
+  })
+
+  it('closes an open panel with Escape or its own key, other keys left to it', () => {
+    const { input, given, openPanel } = playerInput()
+    openPanel.value = 'settings'
+    expect(input.pressKey(key('Space'))).toBe(false)
+    expect(input.pressKey(key('KeyO'))).toBe(true)
+    expect(openPanel.value).toBe('none')
+    openPanel.value = 'log'
+    expect(input.pressKey(key('Escape'))).toBe(true)
+    expect(openPanel.value).toBe('none')
+    expect(given).toEqual([])
+  })
+})
+
+describe('mouse, wheel and touch', () => {
+  it('clicks once for a bounce, again after the interval', () => {
+    const { input, actions } = playerInput()
+    input.click({ button: MOUSE_BUTTON.main, timeStamp: 2000, followsGesture: false })
+    input.click({ button: MOUSE_BUTTON.main, timeStamp: 2000 + MINIMUM_CLICK_INTERVAL_MILLISECONDS - 1, followsGesture: false })
+    input.click({ button: MOUSE_BUTTON.main, timeStamp: 2000 + 2 * MINIMUM_CLICK_INTERVAL_MILLISECONDS, followsGesture: false })
+    expect(actions()).toEqual(['advance', 'advance'])
+  })
+
+  it('ignores the click after a gesture and clicks under a panel', () => {
+    const { input, given, openPanel } = playerInput()
+    input.click({ button: MOUSE_BUTTON.main, timeStamp: 2000, followsGesture: true })
+    openPanel.value = 'log'
+    input.click({ button: MOUSE_BUTTON.main, timeStamp: 3000, followsGesture: false })
+    expect(given).toEqual([])
+  })
+
+  it('takes the side buttons on press, and does their action on release', () => {
+    const { input, actions } = playerInput()
+    expect(input.pressButton(MOUSE_BUTTON.back)).toBe(true)
+    expect(input.pressButton(MOUSE_BUTTON.main)).toBe(false)
+    expect(actions()).toEqual([])
+    expect(input.releaseButton(MOUSE_BUTTON.main)).toBe(false)
+    expect(input.releaseButton(MOUSE_BUTTON.back)).toBe(true)
+    expect(actions()).toEqual(['goBack'])
+  })
+
+  it('does the right button on its menu, unless a finger sent it, and on a long press', () => {
+    const { input, isTextHidden } = playerInput()
+    input.openContextMenu(true)
+    expect(isTextHidden.value).toBe(false)
+    input.openContextMenu(false)
+    expect(isTextHidden.value).toBe(true)
+    input.longPress()
+    expect(isTextHidden.value).toBe(false)
+  })
+
+  it('goes back on a swipe to the right, moves on on one to the left, unless a panel is open', () => {
+    const { input, actions, openPanel } = playerInput()
+    input.swipe('swipeRight')
+    input.swipe('swipeLeft')
+    openPanel.value = 'journal'
+    input.swipe('swipeLeft')
+    expect(actions()).toEqual(['goBack', 'advance'])
+  })
+
+  it('takes one wheel step per interval, none under a panel', () => {
+    const { input, actions, openPanel } = playerInput()
+    input.turnWheel(100, 2000)
+    input.turnWheel(100, 2000 + MINIMUM_WHEEL_INTERVAL_MILLISECONDS - 1)
+    input.turnWheel(-100, 2000 + MINIMUM_WHEEL_INTERVAL_MILLISECONDS)
+    openPanel.value = 'settings'
+    input.turnWheel(100, 5000)
+    expect(actions()).toEqual(['advance', 'goBack'])
+  })
+})
