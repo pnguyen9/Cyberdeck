@@ -18,7 +18,9 @@ import { problemMessage } from '../importing/problemMessages'
 import { actionFor, firstKeysOf, type ShortcutId } from '../shortcuts/shortcuts'
 import { useShortcuts } from '../shortcuts/shortcutStore'
 import { useEditorSettings } from '../settings/editorSettings'
-import { useEditor } from './editorContext'
+import { useDocumentStarter } from './documentStarter'
+import { useEditorPreview } from './editorPreview'
+import { useProjectModel } from './projectModel'
 import { safeFileName, usePreparedDownload } from './preparedDownload'
 
 /**
@@ -27,7 +29,9 @@ import { safeFileName, usePreparedDownload } from './preparedDownload'
  * what chapters call. Enter opens a chapter, and chapters move as cards do.
  */
 const emit = defineEmits<{ open: [documentId: string]; import: [] }>()
-const { open, project, chapters, scenes, documents, language, act, preview, startEmptyDocument } = useEditor()
+const { open, project, chapters, scenes, documents, language, act } = useProjectModel()
+const { preview } = useEditorPreview()
+const { startEmptyDocument } = useDocumentStarter()
 /** The language shown, by its name in the editor's language. */
 const languageName = computed(() => languageName_(language.value, locale.value) ?? language.value)
 /** Every language of the story, named, when there are several: removing a chapter removes it in all of them. */

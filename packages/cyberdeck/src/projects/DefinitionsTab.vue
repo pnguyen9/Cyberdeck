@@ -25,7 +25,8 @@ import { definitionsMessages } from '../i18n/definitionsMessages'
 import { importMessages } from '../i18n/importMessages'
 import { indexMessages } from '../i18n/indexMessages'
 import { problemMessage } from '../importing/problemMessages'
-import { useEditor } from './editorContext'
+import { useEditorNavigation } from './editorNavigation'
+import { useProjectModel } from './projectModel'
 import { storyWords } from '../i18n/storyWords'
 import UnsavedQuestion from './UnsavedQuestion.vue'
 import { useUnsavedChanges } from './unsavedChanges'
@@ -34,7 +35,8 @@ import { useUnsavedChanges } from './unsavedChanges'
  * The decisions, counters and styles of the project: those of no chapter, edited here as text, and
  * those a chapter declares, or that choices or `[add]` made, listed with where they are.
  */
-const { open, project, scenes, documents, act, openStoryboard, openIndex } = useEditor()
+const { open, project, scenes, documents, act } = useProjectModel()
+const { openStoryboard, openIndex } = useEditorNavigation()
 const layout = createTextboxLayout()
 const locale = useLocale()
 const text = useMessages(definitionsMessages)

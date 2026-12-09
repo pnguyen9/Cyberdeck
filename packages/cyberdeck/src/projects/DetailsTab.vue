@@ -2,9 +2,10 @@
 import { useMessages } from '@cyberdeck/stage'
 import { ref, shallowRef, watch } from 'vue'
 import { detailsMessages } from '../i18n/detailsMessages'
-import { readGivenFiles, useEditor } from './editorContext'
+import { readGivenFiles } from './givenFiles'
+import { useProjectModel } from './projectModel'
 
-const { open, project, act } = useEditor()
+const { open, project, act } = useProjectModel()
 const text = useMessages(detailsMessages)
 const description = ref(project.value.details.description)
 const credits = ref(project.value.details.credits)

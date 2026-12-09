@@ -17,11 +17,15 @@ import { languageLabel } from '../i18n/languageNames'
 import { storyWords } from '../i18n/storyWords'
 import { problemMessage } from '../importing/problemMessages'
 import { SAMPLE_STORY } from '../importing/sampleStory'
-import { useEditor } from './editorContext'
+import { useDocumentStarter } from './documentStarter'
+import { useImportDraft } from './importDraft'
+import { useProjectModel } from './projectModel'
 import LanguagePicker from './LanguagePicker.vue'
 
 const emit = defineEmits<{ imported: [] }>()
-const { open, project, chapters, documents, language, act, importDraft, startEmptyDocument } = useEditor()
+const { open, project, chapters, documents, language, act } = useProjectModel()
+const importDraft = useImportDraft()
+const { startEmptyDocument } = useDocumentStarter()
 const locale = useLocale()
 const text = useMessages(importMessages)
 const common = useMessages(commonMessages)

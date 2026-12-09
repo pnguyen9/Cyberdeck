@@ -4,7 +4,7 @@ import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import { storyWords } from '../i18n/storyWords'
-import { useEditor } from './editorContext'
+import { useProjectModel } from './projectModel'
 import { layOutStoryGraph, type GraphBox } from './storyGraph'
 
 /**
@@ -17,7 +17,7 @@ const emit = defineEmits<{
   addOption: [documentId: string, choiceId: string]
   moveBranch: [documentId: string, conditionId: string, branchId: string, step: -1 | 1]
 }>()
-const { project, chapters, scenes } = useEditor()
+const { project, chapters, scenes } = useProjectModel()
 const text = useMessages(storyboardMessages)
 const common = useMessages(commonMessages)
 const locale = useLocale()

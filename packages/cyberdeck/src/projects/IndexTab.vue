@@ -14,7 +14,8 @@ import {
 import { renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { indexMessages } from '../i18n/indexMessages'
-import { useEditor } from './editorContext'
+import { useEditorNavigation } from './editorNavigation'
+import { useProjectModel } from './projectModel'
 import FoldedSection from './FoldedSection.vue'
 import { useFoldedSections } from './foldedSections'
 import KindFilter from './KindFilter.vue'
@@ -25,7 +26,8 @@ import { storyWords } from '../i18n/storyWords'
  * Every decision, counter and memory of the project with every place it is used, and above them, what looks
  * forgotten across the whole story: a condition that never holds, an ending nobody reaches.
  */
-const { open, project, chapters, scenes, documents, act, openStoryboard, indexFocus } = useEditor()
+const { open, project, chapters, scenes, documents, act } = useProjectModel()
+const { openStoryboard, indexFocus } = useEditorNavigation()
 
 /** Shown to players in their journal, or not: a `[shown]` line of the definitions, written for the author. */
 const endingsShownChoice = (choice: string) => choice === 'always' || choice === 'afterAnEnding' ? choice : null

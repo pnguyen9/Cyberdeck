@@ -13,7 +13,9 @@ import { useShortcuts } from '../shortcuts/shortcutStore'
 import { actionFor, firstKeysOf, type ShortcutId } from '../shortcuts/shortcuts'
 import TagTextEditor from '../editing/TagTextEditor.vue'
 import { problemMessage } from '../importing/problemMessages'
-import { answeredStoryboardRequests, useEditor } from './editorContext'
+import { useEditorNavigation } from './editorNavigation'
+import { useEditorPreview } from './editorPreview'
+import { useProjectModel } from './projectModel'
 import { summariseUses } from './nameUses'
 import StoryboardGrid from './StoryboardGrid.vue'
 import UnsavedQuestion from './UnsavedQuestion.vue'
@@ -26,8 +28,11 @@ import { useStoryboardEditing } from './storyboard/useStoryboardEditing'
 import { useStoryboardMoves } from './storyboard/useStoryboardMoves'
 import { useStoryboardSelection } from './storyboard/useStoryboardSelection'
 
-const editorContext = useEditor()
-const { project, chapters, scenes, language, openIndex, openStoryboard } = editorContext
+const model = useProjectModel()
+const navigation = useEditorNavigation()
+const { project, chapters, scenes, language } = model
+const { openIndex, openStoryboard } = navigation
+const { previewFrom } = useEditorPreview()
 const { shortcuts, isPanelOpen } = useShortcuts()
 const settings = useEditorSettings()
 const locale = useLocale()
@@ -72,15 +77,17 @@ const screen: StoryboardScreen = {
 
 const words = () => storyWords[locale.value]
 const storyboard = useStoryboardBoard({
-  ...editorContext,
+  ...model,
+  ...navigation,
   words,
   blockPageLimit: () => settings.value.blockPageLimit,
   messages: () => common.value,
   screen,
 })
-const edits = useStoryboardEditing({ ...editorContext, board: storyboard, words, layout, messages: () => text.value, screen })
+const edits = useStoryboardEditing({ ...model, ...navigation, board: storyboard, words, layout, messages: () => text.value, screen })
 const moves = useStoryboardMoves({
-  ...editorContext,
+  ...model,
+  ...navigation,
   board: storyboard,
   editing: edits,
   now: () => new Date(),
@@ -89,11 +96,12 @@ const moves = useStoryboardMoves({
   screen,
 })
 const selecting = useStoryboardSelection({
-  ...editorContext,
+  ...navigation,
+  previewFrom,
   board: storyboard,
   editing: edits,
   moves,
-  answeredRequests: answeredStoryboardRequests,
+  answeredRequests: navigation.answeredStoryboardRequests,
   messages: () => text.value,
   screen,
 })

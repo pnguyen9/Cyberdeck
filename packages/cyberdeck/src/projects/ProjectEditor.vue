@@ -2,15 +2,11 @@
 import {
   languageName,
   languagesOf,
-  type ChapterDocument,
-  type ChapterView,
-  type NameKind,
   type PlayableStory,
-  type ProjectDocument,
   type SaveData,
 } from '@cyberdeck/core'
 import { AppLookButton, useLocale, useMessages } from '@cyberdeck/stage'
-import { computed, onMounted, onUnmounted, provide, ref, shallowRef } from 'vue'
+import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { editorMessages } from '../i18n/editorMessages'
 import { errorText } from '../i18n/errorMessages'
@@ -19,34 +15,61 @@ import LanguageSelect from '../settings/LanguageSelect.vue'
 import CastTab from './CastTab.vue'
 import DefinitionsTab from './DefinitionsTab.vue'
 import DetailsTab from './DetailsTab.vue'
-import { EDITOR } from './editorContext'
+import { createDocumentStarter, provideDocumentStarter } from './documentStarter'
+import { createEditorNavigation, EDITOR_TABS, provideEditorNavigation } from './editorNavigation'
+import { createEditorPreview, provideEditorPreview } from './editorPreview'
 import ExportTab from './ExportTab.vue'
 import ImportTab from './ImportTab.vue'
+import { createImportDraft, provideImportDraft } from './importDraft'
 import IndexTab from './IndexTab.vue'
 import LanguagePicker from './LanguagePicker.vue'
 import StoryboardTab from './StoryboardTab.vue'
-import type { OpenProject, PreviewNote } from './openProject'
+import type { OpenProject } from './openProject'
+import { createProjectModel, provideProjectModel } from './projectModel'
 import { useShortcuts } from '../shortcuts/shortcutStore'
-import { actionFor, type ShortcutId } from '../shortcuts/shortcuts'
+import { actionFor } from '../shortcuts/shortcuts'
 import { formatSize, safeFileName, usePreparedDownload } from './preparedDownload'
 
 const props = defineProps<{ open: OpenProject }>()
 const emit = defineEmits<{ close: []; preview: [story: PlayableStory, resumeFrom: SaveData | null] }>()
 
-const TABS = ['storyboard', 'import', 'cast', 'definitions', 'index', 'details', 'export'] as const
-type TabId = typeof TABS[number]
 const locale = useLocale()
 const text = useMessages(editorMessages)
 const common = useMessages(commonMessages)
 const projectsText = useMessages(projectsMessages)
 
-const project = shallowRef<ProjectDocument>(props.open.project)
-const chapters = shallowRef<ChapterDocument[]>(props.open.chapters)
-const scenes = shallowRef<ChapterDocument[]>(props.open.scenes)
-const documents = computed(() => [...chapters.value, ...scenes.value])
-/** The language the story is shown and written in; the others stay out of sight. */
-const language = ref(props.open.language)
-const everyText = shallowRef<ChapterView[]>(props.open.everyText)
+const model = createProjectModel(props.open, error => errorText(error, locale.value))
+const { project, chapters, language, everyText, message, errorMessage, act } = model
+const navigation = createEditorNavigation({
+  initialTab: chapters.value.length === 0 ? 'import' : 'storyboard',
+  clearMessages: model.clearMessages,
+})
+const { tab, whenFree, switchTab, showTab } = navigation
+const { preview } = provideEditorParts()
+
+/** The project's parts, provided to the tabs: each tab takes only those it uses. */
+function provideEditorParts() {
+  const editorPreview = createEditorPreview({
+    model,
+    open: props.open,
+    play: (story, resumeFrom) => emit('preview', story, resumeFrom),
+    now: () => new Date(),
+    describeNote: note => text.value.previewNotes[note],
+  })
+  provideProjectModel(model)
+  provideEditorNavigation(navigation)
+  provideEditorPreview(editorPreview)
+  provideImportDraft(createImportDraft())
+  provideDocumentStarter(createDocumentStarter({
+    model,
+    open: props.open,
+    navigation,
+    titleOf: (kind, number) => kind === 'chapter' ? text.value.newChapterTitle(number) : text.value.newSceneTitle(number),
+    startedMessage: title => text.value.documentStarted(title),
+  }))
+  return editorPreview
+}
+
 /** A language being picked: to add to the story, or to set right the one a story of one language is in. */
 const pickingLanguage = ref<'add' | 'change' | null>(null)
 const languagePicked = ref('')
@@ -83,48 +106,9 @@ function removeShownLanguage() {
   whenFree(() => void act(() => props.open.removeLanguage(code)))
 }
 
-const tab = ref<TabId>(chapters.value.length === 0 ? 'import' : 'storyboard')
 const renaming = ref<string | null>(null)
-const message = ref<string | null>(null)
-const errorMessage = ref<string | null>(null)
 const backupDownload = usePreparedDownload()
 const { shortcuts, isPanelOpen } = useShortcuts()
-
-function showStored() {
-  project.value = props.open.project
-  chapters.value = props.open.chapters
-  scenes.value = props.open.scenes
-  everyText.value = props.open.everyText
-  language.value = props.open.language
-}
-
-async function act(change: () => Promise<unknown>, successMessage?: string | (() => string)) {
-  message.value = null
-  errorMessage.value = null
-  try {
-    await change()
-    message.value = typeof successMessage === 'function' ? successMessage() : successMessage ?? null
-    return true
-  } catch (error) {
-    errorMessage.value = errorText(error, locale.value)
-    return false
-  } finally {
-    showStored()
-  }
-}
-
-async function preview(fromChapterId: string | null) {
-  await act(async () => emit('preview', await props.open.playable(fromChapterId), null))
-}
-
-async function previewFrom(chapterId: string, nodeId: string) {
-  let note: PreviewNote | null = null
-  await act(async () => {
-    const prepared = await props.open.previewFrom(chapterId, nodeId, new Date())
-    note = prepared.note
-    emit('preview', prepared.story, prepared.resumeFrom)
-  }, () => note === null ? '' : text.value.previewNotes[note])
-}
 
 async function confirmRename() {
   const name = renaming.value
@@ -142,141 +126,18 @@ async function backUp() {
   )
 }
 
-let leaveGuard: ((proceed: () => void) => boolean) | null = null
-
-/** Runs what would leave the tab shown once nothing would be lost: the tab may ask the author first. */
-function whenFree(proceed: () => void) {
-  if (leaveGuard === null || leaveGuard(proceed)) {
-    proceed()
-  }
-}
-
-/** Shows a tab, once the tab shown has nothing to lose. */
-const switchTab = (id: TabId) => {
-  if (id !== tab.value) {
-    whenFree(() => showTab(id))
-  }
-}
-
-function showTab(id: TabId) {
-  tab.value = id
-  message.value = null
-  errorMessage.value = null
-}
-
-const storyboardRequest = ref<{ kind: 'goToBoard' | 'togglePanel' | 'reveal'; nodeId?: string; count: number } | null>(null)
-function requestStoryboard(kind: 'goToBoard' | 'togglePanel' | 'reveal', nodeId?: string) {
-  storyboardRequest.value = { kind, ...(nodeId === undefined ? {} : { nodeId }), count: (storyboardRequest.value?.count ?? 0) + 1 }
-}
-
-const TAB_SHORTCUTS: Partial<Record<ShortcutId, TabId>> = {
-  tabStoryboard: 'storyboard',
-  tabImport: 'import',
-  tabCast: 'cast',
-  tabDefinitions: 'definitions',
-  tabIndex: 'index',
-  tabDetails: 'details',
-  tabExport: 'export',
-}
-
 /** Shortcuts of the whole project, which work while typing too: they all take Alt by default. */
 function onKeydown(event: KeyboardEvent) {
   if (isPanelOpen.value || !event.altKey && !event.ctrlKey && !event.metaKey) {
     return
   }
-  const action = actionFor(shortcuts.value, event, 'Everywhere')
-  const index = TABS.indexOf(tab.value)
-  const target = action === 'previousTab' ? TABS[(index - 1 + TABS.length) % TABS.length]
-    : action === 'nextTab' ? TABS[(index + 1) % TABS.length]
-      : action === null ? undefined : TAB_SHORTCUTS[action]
-  if (target !== undefined) {
+  if (navigation.followShortcut(actionFor(shortcuts.value, event, 'Everywhere'))) {
     event.preventDefault()
-    switchTab(target)
-  } else if (action === 'togglePanel' && tab.value === 'storyboard') {
-    event.preventDefault()
-    requestStoryboard(action)
-  } else if (action === 'goToBoard') {
-    event.preventDefault()
-    // From another tab, asked only once the storyboard is shown: an author keeping on editing there asked nothing of it.
-    if (tab.value === 'storyboard') {
-      requestStoryboard(action)
-    } else {
-      whenFree(() => {
-        showTab('storyboard')
-        requestStoryboard(action)
-      })
-    }
   }
 }
 
 onMounted(() => window.addEventListener('keydown', onKeydown))
 onUnmounted(() => window.removeEventListener('keydown', onKeydown))
-
-const importDraft = ref<{ text: string; fileName: string | null }>({ text: '', fileName: null })
-const storyboardChapterId = ref<string | null>(null)
-/** Shows a chapter or scene in the storyboard; with a node, the card itself, inside the blocks holding it. */
-function openStoryboard(chapterId: string, nodeId?: string) {
-  whenFree(() => {
-    storyboardChapterId.value = chapterId
-    showTab('storyboard')
-    if (nodeId !== undefined) {
-      requestStoryboard('reveal', nodeId)
-    }
-  })
-}
-const setLeaveGuard = (guard: ((proceed: () => void) => boolean) | null) => {
-  leaveGuard = guard
-}
-/** The first `Chapter N` or `Scene N` free, in the author's language: renamed at will in Chapters. */
-function freeTitle(kind: 'chapter' | 'scene'): string {
-  const taken = new Set(documents.value.map(document => document.title))
-  const titleOf = (number: number) => kind === 'chapter' ? text.value.newChapterTitle(number) : text.value.newSceneTitle(number)
-  let number = (kind === 'chapter' ? chapters.value.length : scenes.value.length) + 1
-  while (taken.has(titleOf(number))) {
-    number++
-  }
-  return titleOf(number)
-}
-
-async function startEmptyDocument(kind: 'chapter' | 'scene', atIndex?: number) {
-  const title = freeTitle(kind)
-  const started: { documentId: string | null } = { documentId: null }
-  if (await act(async () => {
-    started.documentId = await props.open.addEmptyDocument(kind, title, atIndex)
-  }) && started.documentId !== null) {
-    openStoryboard(started.documentId)
-    // Said once there: showing a tab clears the message of the one left.
-    message.value = text.value.documentStarted(title)
-  }
-}
-
-const indexFocus = ref<{ kind: NameKind; id: string } | null>(null)
-function openIndex(kind: NameKind, id: string) {
-  whenFree(() => {
-    indexFocus.value = { kind, id }
-    showTab('index')
-  })
-}
-provide(EDITOR, {
-  open: props.open,
-  project,
-  chapters,
-  scenes,
-  documents,
-  language,
-  everyText,
-  act,
-  preview,
-  previewFrom,
-  importDraft,
-  storyboardChapterId,
-  openStoryboard,
-  setLeaveGuard,
-  storyboardRequest,
-  indexFocus,
-  openIndex,
-  startEmptyDocument,
-})
 </script>
 
 <template>
@@ -412,7 +273,7 @@ provide(EDITOR, {
       :aria-label="text.tabsLabel"
     >
       <button
-        v-for="tabId in TABS"
+        v-for="tabId in EDITOR_TABS"
         :key="tabId"
         class="tab"
         :class="{ current: tab === tabId }"
@@ -441,7 +302,7 @@ provide(EDITOR, {
     <!-- Straight to the story's chapters, keeping the message that says what was imported. -->
     <ImportTab
       v-else-if="tab === 'import'"
-      @imported="storyboardChapterId = null; tab = 'storyboard'"
+      @imported="navigation.showImportedStory()"
     />
     <CastTab v-else-if="tab === 'cast'" />
     <DefinitionsTab v-else-if="tab === 'definitions'" />

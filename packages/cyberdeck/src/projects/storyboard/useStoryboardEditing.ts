@@ -12,7 +12,8 @@ import {
 import { computed, nextTick, ref, watch } from 'vue'
 import { vocabularyOf, withNewBranch } from '../../editing/tagText'
 import type { storyboardMessages } from '../../i18n/storyboardMessages'
-import type { EditorContext } from '../editorContext'
+import type { EditorNavigation } from '../editorNavigation'
+import type { ProjectModel } from '../projectModel'
 import type { OpenProject } from '../openProject'
 import type { StoryboardScreen } from './storyboardScreen'
 import type { BlockElement, EditableEntry, StoryboardBoard, StoryboardView } from './useStoryboardBoard'
@@ -24,7 +25,7 @@ export type StoryboardEditingMessages = Pick<
 >
 
 export interface StoryboardEditingDependencies
-  extends Pick<EditorContext, 'act' | 'project' | 'scenes' | 'documents' | 'language' | 'storyboardChapterId'> {
+  extends Pick<ProjectModel, 'act' | 'project' | 'scenes' | 'documents' | 'language'>, Pick<EditorNavigation, 'storyboardChapterId'> {
   board: StoryboardBoard
   open: Pick<OpenProject, 'editNodes'>
   words: () => StoryWords

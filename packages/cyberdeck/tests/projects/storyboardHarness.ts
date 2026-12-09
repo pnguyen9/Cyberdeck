@@ -4,8 +4,9 @@ import { computed, nextTick, ref, shallowRef } from 'vue'
 import { commonMessages } from '../../src/i18n/commonMessages'
 import { storyboardMessages } from '../../src/i18n/storyboardMessages'
 import { storyWords } from '../../src/i18n/storyWords'
-import type { EditorContext } from '../../src/projects/editorContext'
+import type { StoryboardRequest } from '../../src/projects/editorNavigation'
 import { createNewProject, OpenProject } from '../../src/projects/openProject'
+import type { ProjectModel } from '../../src/projects/projectModel'
 import type { ScreenRect, StoryboardScreen, FocusPlace } from '../../src/projects/storyboard/storyboardScreen'
 import { useStoryboardBoard } from '../../src/projects/storyboard/useStoryboardBoard'
 import { useStoryboardEditing } from '../../src/projects/storyboard/useStoryboardEditing'
@@ -53,13 +54,13 @@ export async function storyboardOver(storyText: string) {
   const documents = computed(() => [...chapters.value, ...scenes.value])
   const successes: string[] = []
   const previews: string[] = []
-  const storyboardRequest = ref<{ kind: 'goToBoard' | 'togglePanel' | 'reveal'; nodeId?: string; count: number } | null>(null)
+  const storyboardRequest = ref<StoryboardRequest | null>(null)
   function showStored() {
     project.value = open.project
     chapters.value = open.chapters
     scenes.value = open.scenes
   }
-  const act: EditorContext['act'] = async (change, successMessage) => {
+  const act: ProjectModel['act'] = async (change, successMessage) => {
     try {
       await change()
       successes.push(typeof successMessage === 'function' ? successMessage() : successMessage ?? '')

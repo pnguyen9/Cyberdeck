@@ -12,7 +12,8 @@ import { computed, readonly, ref, watch } from 'vue'
 import type { commonMessages } from '../../i18n/commonMessages'
 import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import type { ShortcutId } from '../../shortcuts/shortcuts'
-import type { EditorContext } from '../editorContext'
+import type { EditorNavigation } from '../editorNavigation'
+import type { ProjectModel } from '../projectModel'
 import { emptyLaneId, NO_SELECTION, only } from '../gridSelection'
 import type { OpenProject } from '../openProject'
 import { verticalNeighbour } from './boardGeometry'
@@ -26,7 +27,8 @@ export type StoryboardMovesMessages = Pick<
   'cut' | 'nothingMoved' | 'removed' | 'movedToDefinitions' | 'unsavedBeforeMoving' | 'unsavedBeforeRemoving' | 'unsavedBeforeUndoing'
 > & Pick<typeof commonMessages.en, 'undone' | 'undoneLast'>
 
-export interface StoryboardMovesDependencies extends Pick<EditorContext, 'act' | 'documents' | 'storyboardChapterId'> {
+export interface StoryboardMovesDependencies
+  extends Pick<ProjectModel, 'act' | 'documents'>, Pick<EditorNavigation, 'storyboardChapterId'> {
   board: StoryboardBoard
   editing: Pick<StoryboardEditing, 'isEditChanged' | 'settleEdit'>
   open: Pick<OpenProject, 'replaceChapter' | 'undo' | 'canUndo' | 'moveToDefinitions'>

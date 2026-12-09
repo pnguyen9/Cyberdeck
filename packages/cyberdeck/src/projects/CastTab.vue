@@ -4,14 +4,15 @@ import { useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { castMessages } from '../i18n/castMessages'
 import { commonMessages } from '../i18n/commonMessages'
-import { readGivenFiles, useEditor } from './editorContext'
+import { readGivenFiles } from './givenFiles'
+import { useProjectModel } from './projectModel'
 import type { FileMatch } from './openProject'
 import FoldedSection from './FoldedSection.vue'
 import { useFoldedSections } from './foldedSections'
 import KindFilter from './KindFilter.vue'
 import { measureFontWidth } from './fontWidth'
 
-const { open, project, everyText, act } = useEditor()
+const { open, project, everyText, act } = useProjectModel()
 const common = useMessages(commonMessages)
 const locale = useLocale()
 const text = useMessages(castMessages)

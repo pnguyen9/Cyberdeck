@@ -6,10 +6,10 @@ import { commonMessages } from '../i18n/commonMessages'
 import { detailsMessages } from '../i18n/detailsMessages'
 import { useEditorSettings } from '../settings/editorSettings'
 import { languageLabel } from '../i18n/languageNames'
-import { useEditor } from './editorContext'
+import { useProjectModel } from './projectModel'
 import { formatSize, safeFileName, usePreparedDownload } from './preparedDownload'
 
-const { open, project, chapters, scenes, everyText, language, act } = useEditor()
+const { open, project, chapters, scenes, everyText, language, act } = useProjectModel()
 const release = ref('1.0')
 const excludedChapterIds = ref<string[]>([])
 /** What players see of the chapters left out: their titles, how many there are, or nothing. */

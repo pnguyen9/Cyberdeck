@@ -13,7 +13,8 @@ import {
 } from '@cyberdeck/core'
 import { computed, nextTick, ref, watch } from 'vue'
 import type { commonMessages } from '../../i18n/commonMessages'
-import type { EditorContext } from '../editorContext'
+import type { EditorNavigation } from '../editorNavigation'
+import type { ProjectModel } from '../projectModel'
 import { emptyLaneId, NO_SELECTION, type GridSelection, type PlacedElement } from '../gridSelection'
 import type { StoryboardScreen } from './storyboardScreen'
 
@@ -28,7 +29,8 @@ export interface GridItem extends PlacedElement {
 }
 
 export interface StoryboardBoardDependencies
-  extends Pick<EditorContext, 'project' | 'chapters' | 'scenes' | 'documents' | 'storyboardChapterId' | 'storyboardRequest'> {
+  extends Pick<ProjectModel, 'project' | 'chapters' | 'scenes' | 'documents'>,
+    Pick<EditorNavigation, 'storyboardChapterId' | 'storyboardRequest'> {
   words: () => StoryWords
   blockPageLimit: () => number
   messages: () => Pick<typeof commonMessages.en, 'sceneLabel' | 'untitledChapter'>

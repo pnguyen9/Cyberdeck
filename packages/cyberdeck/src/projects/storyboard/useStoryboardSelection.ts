@@ -1,7 +1,8 @@
 import { nextTick, watch } from 'vue'
 import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import type { ShortcutId } from '../../shortcuts/shortcuts'
-import type { EditorContext } from '../editorContext'
+import type { EditorNavigation } from '../editorNavigation'
+import type { EditorPreview } from '../editorPreview'
 import { NO_SELECTION, only, rangeTo, toggle } from '../gridSelection'
 import { verticalNeighbour } from './boardGeometry'
 import type { StoryboardScreen } from './storyboardScreen'
@@ -9,7 +10,7 @@ import type { StoryboardBoard } from './useStoryboardBoard'
 import type { StoryboardEditing } from './useStoryboardEditing'
 import type { StoryboardMoves } from './useStoryboardMoves'
 
-export interface StoryboardSelectionDependencies extends Pick<EditorContext, 'storyboardRequest' | 'previewFrom'> {
+export interface StoryboardSelectionDependencies extends Pick<EditorNavigation, 'storyboardRequest'>, Pick<EditorPreview, 'previewFrom'> {
   board: StoryboardBoard
   editing: StoryboardEditing
   moves: StoryboardMoves

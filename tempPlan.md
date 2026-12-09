@@ -464,3 +464,23 @@ One line per task, added in the task's own commit.
   `openGameByProfile` map (passed in as `openGames`), and `builtInSamples.ts`'s sample record over
   `window.localStorage` (item 7). Item 4 is done. Next: item 5, splitting `EditorContext` into the
   project model and the editor's navigation.
+- Item 5 (2026-12-09): `EditorContext` split into the parts of the open project, this commit.
+  ProjectEditor, the composition root of an open project, creates each part and provides it through
+  `provide*()`; each tab and presenter injects through `use*()` (one `injectProvided` helper,
+  `projects/provided.ts`) only the parts it uses. In `packages/cyberdeck/src/projects/`:
+  `projectModel.ts` (the project, chapters, scenes, documents, language and every text as stored,
+  `act` and the message or error it leaves, `tell`, `clearMessages`), `editorNavigation.ts` (the tab
+  shown, the leave guard and `whenFree`, the chapter the storyboard shows and the requests sent to
+  it, with the requests already answered kept per project, `openStoryboard`, `openIndex` and the
+  Index's focus, the project's tab and board shortcuts as `followShortcut`), `editorPreview.ts`
+  (playing from a chapter or a page, over an injected `now` and `play`), `documentStarter.ts`
+  (beginning a chapter or scene under the first free title and opening it) and `importDraft.ts`
+  (the text kept for the Import tab); `readGivenFiles` moved to `givenFiles.ts`. The storyboard
+  presenters take `Pick`s of the model, the navigation and the preview. No behaviour changes. Tests:
+  `cyberdeck/tests/projects/editorNavigation.test.ts` (8) and `projectModel.test.ts` (9, the model,
+  the starter and the preview over a project held in memory), 859 in all; typecheck passes; ESLint
+  0 errors on the changed files, the new files no warnings. Every web check passes (100 run) except
+  the known machine failures author-css, fonts and sample-page-cuts; desktop checks
+  (cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop,
+  profiles-desktop, video-desktop) not run on this machine. Item 5 is done. Next: item 7, passing
+  `now()` and the desktop bridge in.
