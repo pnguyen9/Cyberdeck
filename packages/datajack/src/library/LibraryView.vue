@@ -7,49 +7,40 @@ const openGameByProfile = new Map<string, string>()
 </script>
 
 <script setup lang="ts">
-import {
-  emptyProgressOf,
-  languageName,
-  mergeProgress,
-  parseProgress,
-  parseSave,
-  type PlayableStory,
-  type ProgressData,
-  type SaveData,
-} from '@cyberdeck/core'
+import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import {
   AboutApp,
   AppLookButton,
   NewVersionBar,
   SampleNotLoadedNote,
-  AUTOSAVE_SLOT,
   LanguageSelect,
   SampleCard,
+  createBrowserSaveFiles,
+  createBrowserScheduler,
   isHosted,
   renderedElements,
   useAboutApp,
   useLocale,
   useMessages,
-  type ErasedData,
   type LanguageChoice,
-  type SampleIndexEntry,
   type SaveStore,
 } from '@cyberdeck/stage'
-import { computed, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { describeError } from '../i18n/errorMessages'
-import { describeInstall, describeSampleInstall, libraryMessages } from '../i18n/libraryMessages'
+import { describeLibraryProblem, describeLibraryStatus, describeSampleReport, libraryMessages } from '../i18n/libraryMessages'
 import { pinMessages } from '../i18n/pinMessages'
 import { usePinAsk } from '../profiles/pinAsk'
-import { isProfileFile } from '../profiles/profileFile'
 import LockIcon from '../profiles/LockIcon.vue'
 import PinDialog from '../profiles/PinDialog.vue'
 import type { ProfileLocks } from '../profiles/profileLocks'
 import type { Profile } from '../profiles/profileStore'
-import { movedCardIndex } from './gameGrid'
 import GameCover from './GameCover.vue'
-import { builtInSamples, installedSamples, installSample, SampleNotLoaded } from './builtInSamples'
+import { builtInSamples, installedSamples, installSample } from './builtInSamples'
 import type { GameLibrary, LibraryEntry } from './gameLibrary'
-import { sampleState } from './sampleShelf'
+import type { LibraryScreen } from './libraryScreen'
+import { useLibraryGames } from './useLibraryGames'
+import { useLibraryPanel } from './useLibraryPanel'
+import { useSampleShelf } from './useSampleShelf'
 
 const props = defineProps<{ library: GameLibrary; saveStore: SaveStore; profile: Pick<Profile, 'id' | 'name'>; locks: ProfileLocks }>()
 const languageChoice = defineModel<LanguageChoice>('languageChoice', { required: true })
@@ -62,17 +53,7 @@ const emit = defineEmits<{
   switchProfile: []
 }>()
 
-const entries = shallowRef<LibraryEntry[]>([])
-const autosaves = shallowRef<ReadonlyMap<string, SaveData>>(new Map())
-const progressByGame = shallowRef<ReadonlyMap<string, ProgressData>>(new Map())
-const isLoaded = ref(false)
-const isInstalling = ref(false)
 const isDraggingOver = ref(false)
-const message = ref<string | null>(null)
-const errorMessage = ref<string | null>(null)
-/** The game whose removal, restart over an autosave, or erasing waits for confirmation. */
-const confirming = ref<{ gameId: string; action: 'remove' | 'restart' | 'erase' } | null>(null)
-const shownCredits = ref<string | null>(null)
 const locale = useLocale()
 const text = useMessages(libraryMessages)
 const pinText = useMessages(pinMessages)
@@ -80,423 +61,117 @@ const pinText = useMessages(pinMessages)
 const { asked: pinAsked, withPin, managePin, pinDone, pinClosed } = usePinAsk(props.locks)
 /** Whether this profile has a PIN, for the header's button: read again whenever the dialog sets, changes or removes it. */
 const hasPin = ref(props.locks.isLocked(props.profile.id))
+const errorText = (error: unknown) => describeError(error, locale.value)
+const about = useAboutApp()
+
+const gameList = useTemplateRef<HTMLElement>('gameList')
+const cardButtons = useTemplateRef<HTMLElement[]>('cardButtons')
+/** In the grid's loop, a list: one question at most is asked. */
+const cancelButtons = useTemplateRef<HTMLElement[]>('cancelButtons')
+/** The open panel's buttons that ask a question, by the question; one panel at most is open. */
+const askingButtons = renderedElements()
+const reportElements = renderedElements()
+const screen: LibraryScreen = {
+  focusCard: gameId => cardButtons.value?.find(button => button.dataset.gameId === gameId)?.focus(),
+  focusCancel: () => cancelButtons.value?.[0]?.focus(),
+  focusAsking: action => askingButtons.get(action)?.focus(),
+  focusSampleReport: sampleId => reportElements.get(sampleId)?.focus(),
+  columnCount() {
+    const list = gameList.value
+    return list === null ? 1 : Math.max(getComputedStyle(list).gridTemplateColumns.split(' ').filter(track => track !== '').length, 1)
+  },
+}
+
+const games = useLibraryGames({
+  library: () => props.library,
+  saveStore: () => props.saveStore,
+  profileId: () => props.profile.id,
+  locale: () => locale.value,
+  withPin: action => withPin(props.profile, 'confirm', action),
+  play: (story, resumeFrom) => emit('play', story, resumeFrom),
+  show: (story, view) => {
+    if (view === 'map') {
+      emit('map', story)
+    } else {
+      emit('gallery', story)
+    }
+  },
+  files: createBrowserSaveFiles(),
+  scheduler: createBrowserScheduler(),
+})
+const { entries, progressByGame, cards, isLoaded, isInstalling, confirming, isConfirmingErase } = games
+const { pickLanguage, play, show, startOver, ask, eraseGameData, askEraseAll, eraseAll } = games
+const panel = useLibraryPanel({ games, profileId: () => props.profile.id, openGames: openGameByProfile, screen })
+const { openIndex, selectedIndex, shownCredits } = panel
+const { select, toggleGame, moveBetweenCards, cancelQuestion, foldPanel, remove, toggleCredits } = panel
+const sampleShelf = useSampleShelf({
+  samples: builtInSamples,
+  entries,
+  install: sample => installSample(props.library, sample, props.profile.id),
+  installed: () => installedSamples(props.profile.id),
+  newVersion: {
+    isOnHost: () => about !== null && isHosted(about.howItRuns),
+    check() {
+      if (about !== null) {
+        about.isNewVersionPutOff.value = false
+        about.checkNewVersion()
+      }
+    },
+  },
+  refresh: games.refresh,
+  screen,
+})
+const { shelf, loadingSampleId, add: addSample } = sampleShelf
+
+const { status, problem } = games
+const message = computed(() => status.value === null ? null : describeLibraryStatus(status.value, text.value))
+const errorMessage = computed(() => problem.value === null ? null : describeLibraryProblem(problem.value, text.value, errorText))
+const sampleReport = computed(() => {
+  const report = sampleShelf.report.value
+  return report === null ? null : {
+    sampleId: report.sampleId,
+    text: describeSampleReport(report, text.value, errorText),
+    isError: report.kind !== 'installed',
+    notLoaded: report.kind === 'notLoaded',
+  }
+})
+
+onMounted(panel.start)
+
 function choosePin() {
   managePin(props.profile, said => {
     hasPin.value = props.locks.isLocked(props.profile.id)
-    message.value = said
-    errorMessage.value = null
+    games.tell(said)
   })
-}
-const errorText = (error: unknown) => describeError(error, locale.value)
-
-/**
- * The language each game is played in: the one the profile picked for it, kept in its progress; else
- * Datajack's own, when the game has it; else the story's first.
- */
-function languageOf(entry: LibraryEntry): string {
-  const kept = progressByGame.value.get(entry.id)?.language
-  if (kept !== undefined && entry.languages.includes(kept)) {
-    return kept
-  }
-  return entry.languages.find(language => language.split('-')[0] === locale.value) ?? entry.languages[0] ?? locale.value
-}
-async function pickLanguage(entry: LibraryEntry, language: string) {
-  const progress = { ...progressByGame.value.get(entry.id) ?? emptyProgressOf({ id: entry.id, name: entry.name }), language }
-  progressByGame.value = new Map([...progressByGame.value, [entry.id, progress]])
-  await props.saveStore.writeProgress(entry.id, progress)
-}
-
-const cards = computed(() => entries.value.map(entry => {
-  const installed = entry.chapters.filter(chapter => chapter.included)
-  // Chapters left out that their author keeps quiet about are not counted either.
-  const listedCount = entry.chapters.filter(chapter => chapter.included || chapter.listed !== false).length
-  // Chapters left out without their titles, as their author may choose, are only counted.
-  const missing = entry.chapters.flatMap(chapter => chapter.included || chapter.title === null ? [] : [chapter.title])
-  const progress = progressByGame.value.get(entry.id) ?? null
-  return {
-    entry,
-    installedCount: installed.length,
-    listedCount,
-    missing,
-    autosave: autosaves.value.get(entry.id) ?? null,
-    hasMap: (progress?.points.length ?? 0) > 0,
-    endingsReached: progress?.endingIds.length ?? 0,
-    language: languageOf(entry),
-    /** Each language by its own name, as players look for theirs. */
-    languageNames: entry.languages.map(language => ({ code: language, name: languageName(language, language) ?? language })),
-    illustrationsSeen: progress?.illustrationIds.length ?? 0,
-  }
-}))
-
-/** The game whose card is unfolded, its full card in a panel below the card's row. */
-const openGameId = ref<string | null>(openGameByProfile.get(props.profile.id) ?? null)
-/** The card Tab stops at in the grid, and the arrows move from: the last one focused or clicked. */
-const selectedGameId = ref<string | null>(openGameId.value)
-const openIndex = computed(() => cards.value.findIndex(card => card.entry.id === openGameId.value))
-const selectedIndex = computed(() => Math.max(cards.value.findIndex(card => card.entry.id === selectedGameId.value), 0))
-const gameList = useTemplateRef<HTMLElement>('gameList')
-const cardButtons = useTemplateRef<HTMLElement[]>('cardButtons')
-const cardButton = (gameId: string) => cardButtons.value?.find(button => button.dataset.gameId === gameId)
-
-/** The grid's columns, as the page's width lays them out: the arrows move by rows of them. */
-function columnCount(): number {
-  const list = gameList.value
-  return list === null ? 1 : Math.max(getComputedStyle(list).gridTemplateColumns.split(' ').filter(track => track !== '').length, 1)
-}
-
-watch(openGameId, gameId => {
-  if (gameId === null) {
-    openGameByProfile.delete(props.profile.id)
-  } else {
-    openGameByProfile.set(props.profile.id, gameId)
-  }
-})
-
-function toggleGame(gameId: string) {
-  selectedGameId.value = gameId
-  confirming.value = null
-  openGameId.value = openGameId.value === gameId ? null : gameId
-}
-
-function moveBetweenCards(event: KeyboardEvent, index: number) {
-  if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
-    return
-  }
-  const moved = movedCardIndex(event.key, index, cards.value.length, columnCount())
-  if (moved === null) {
-    return
-  }
-  event.preventDefault()
-  const gameId = cards.value[moved]?.entry.id
-  if (gameId !== undefined) {
-    selectedGameId.value = gameId
-    cardButton(gameId)?.focus()
-  }
-}
-
-/** The open panel's buttons that ask a question, by the question; one panel at most is open. */
-const askingButtons = renderedElements()
-
-/** In the grid's loop, a list: one question at most is asked. */
-const cancelButtons = useTemplateRef<HTMLElement[]>('cancelButtons')
-
-/** A question asked takes the focus to its Cancel, the button that changes nothing. */
-watch(confirming, async (asked, before) => {
-  if (asked !== null && before === null) {
-    await nextTick()
-    cancelButtons.value?.[0]?.focus()
-  }
-})
-
-/** A question cancelled: the focus goes back to the button that asked it. */
-async function cancelConfirming() {
-  const action = confirming.value?.action
-  confirming.value = null
-  await nextTick()
-  if (action !== undefined) {
-    askingButtons.get(action)?.focus()
-  }
-}
-
-/** Escape in the panel cancels its question, if it asks one, or else folds it, the focus back on its card. */
-function foldPanel() {
-  const gameId = openGameId.value
-  if (gameId === null) {
-    return
-  }
-  if (confirming.value !== null) {
-    void cancelConfirming()
-    return
-  }
-  confirming.value = null
-  openGameId.value = null
-  cardButton(gameId)?.focus()
-}
-
-onMounted(async () => {
-  await refresh()
-  const remembered = openGameId.value
-  if (remembered !== null) {
-    await nextTick()
-    cardButton(remembered)?.focus()
-  }
-})
-watch(() => props.saveStore, refresh)
-
-async function refresh() {
-  try {
-    entries.value = await props.library.list(props.profile.id)
-    // A game removed or erased folds away: installed again, it shows closed, as any new game.
-    if (!entries.value.some(entry => entry.id === openGameId.value)) {
-      openGameId.value = null
-    }
-    const found = await Promise.all(
-      entries.value.map(async entry => [entry.id, await props.saveStore.read(entry.id, AUTOSAVE_SLOT)] as const),
-    )
-    autosaves.value = new Map(found.filter((pair): pair is readonly [string, SaveData] => pair[1] !== null))
-    const progress = await Promise.all(entries.value.map(async entry => [entry.id, await props.saveStore.readProgress(entry.id)] as const))
-    progressByGame.value = new Map(progress.filter((pair): pair is readonly [string, ProgressData] => pair[1] !== null))
-  } catch (error) {
-    errorMessage.value = errorText(error)
-  } finally {
-    isLoaded.value = true
-  }
 }
 
 /** The games picked; the field emptied, so that the same file picked again, a game removed then installed anew, is read again. */
 function installChosen(input: HTMLInputElement) {
   const files = [...(input.files ?? [])]
   input.value = ''
-  void install(files)
-}
-
-async function install(files: readonly File[]) {
-  if (files.length === 0) {
-    return
-  }
-  isInstalling.value = true
-  message.value = null
-  errorMessage.value = null
-  const reports: string[] = []
-  for (const file of files) {
-    let bytes: Uint8Array<ArrayBuffer> | null = null
-    try {
-      bytes = new Uint8Array(await file.arrayBuffer())
-      reports.push(describeInstall(await props.library.install(bytes, props.profile.id), text.value))
-    } catch (error) {
-      // A profile file goes to the profiles screen: the player is told where, not that it is no game.
-      errorMessage.value = text.value.fileError(
-        file.name,
-        bytes !== null && isProfileFile(bytes) ? text.value.profileNotGame : errorText(error),
-      )
-    }
-  }
-  message.value = reports.length === 0 ? null : reports.join(' ')
-  isInstalling.value = false
-  await refresh()
-}
-
-/** What the shelf installed, read again after each installation. */
-const shelfRecord = ref(installedSamples(props.profile.id))
-/** The sample being loaded, whose button waits. */
-const loadingSampleId = ref<string | null>(null)
-const shelf = computed(() => {
-  const libraryIds = new Set(entries.value.map(entry => entry.id))
-  return builtInSamples.map(sample => ({ sample, state: sampleState(sample, libraryIds, shelfRecord.value) }))
-})
-
-/** What the shelf says of the last installation, by the sample's card, where the player is looking. */
-/** `notLoaded`: the sample's files could not be had, which a new version of Datajack may explain. */
-const sampleReport = ref<{ sampleId: string; text: string; isError: boolean; notLoaded?: boolean } | null>(null)
-const reportElements = renderedElements()
-const about = useAboutApp()
-
-async function addSample(sample: SampleIndexEntry) {
-  loadingSampleId.value = sample.id
-  sampleReport.value = null
-  try {
-    sampleReport.value = {
-      sampleId: sample.id,
-      text: describeSampleInstall(await installSample(props.library, sample, props.profile.id), text.value),
-      isError: false,
-    }
-  } catch (error) {
-    const notLoaded = error instanceof SampleNotLoaded
-    const isOnHost = about !== null && isHosted(about.howItRuns)
-    sampleReport.value = {
-      sampleId: sample.id,
-      text: notLoaded ? text.value.sampleNotLoaded(sample.name, isOnHost) : errorText(error),
-      isError: true,
-      notLoaded,
-    }
-    if (notLoaded && isOnHost) {
-      // This page may be an older release, kept on the device, whose sample the host no longer has.
-      about.isNewVersionPutOff.value = false
-      about.checkNewVersion()
-    }
-  }
-  shelfRecord.value = installedSamples(props.profile.id)
-  loadingSampleId.value = null
-  await refresh()
-  // The button may be gone, a label in its place: the report takes the focus.
-  await nextTick()
-  reportElements.get(sample.id)?.focus()
-}
-
-async function play(entry: LibraryEntry, resumeFrom: SaveData | null) {
-  confirming.value = null
-  try {
-    // A save is resumed in the language it was played in, when the game still has it.
-    const language =
-      resumeFrom?.language !== undefined && entry.languages.includes(resumeFrom.language) ? resumeFrom.language : languageOf(entry)
-    emit('play', await props.library.open(entry.id, props.profile.id, language), resumeFrom)
-  } catch (error) {
-    errorMessage.value = text.value.cannotOpen(entry.name, errorText(error))
-  }
-}
-
-async function openMap(entry: LibraryEntry, view: 'map' | 'gallery' = 'map') {
-  try {
-    const story = await props.library.open(entry.id, props.profile.id, languageOf(entry))
-    if (view === 'map') {
-      emit('map', story)
-    } else {
-      emit('gallery', story)
-    }
-  } catch (error) {
-    errorMessage.value = text.value.cannotOpen(entry.name, errorText(error))
-  }
-}
-
-function startOver(entry: LibraryEntry, hasAutosave: boolean) {
-  if (hasAutosave && confirming.value?.gameId !== entry.id) {
-    confirming.value = { gameId: entry.id, action: 'restart' }
-    return
-  }
-  void play(entry, null)
-}
-
-/** Erases one game's saves, or its progress, or both; the game stays installed. */
-function eraseGameData(entry: LibraryEntry, erased: ErasedData) {
-  withPin(props.profile, 'confirm', () => eraseGameDataNow(entry, erased))
-}
-
-async function eraseGameDataNow(entry: LibraryEntry, erased: ErasedData) {
-  confirming.value = null
-  await props.saveStore.eraseGame(entry.id, erased)
-  message.value = text.value.erasedGameData(entry.name, erased)
-  await refresh()
-}
-
-/** The focus moves on to the card that takes the removed game's place, or the one before it at the end. */
-async function remove(entry: LibraryEntry) {
-  const index = cards.value.findIndex(card => card.entry.id === entry.id)
-  confirming.value = null
-  await props.library.remove(entry.id, props.profile.id)
-  message.value = text.value.removed(entry.name)
-  await refresh()
-  const next = cards.value[Math.min(index, cards.value.length - 1)]?.entry.id
-  if (next !== undefined) {
-    selectedGameId.value = next
-    await nextTick()
-    cardButton(next)?.focus()
-  }
-}
-
-/** Erasing what Datajack keeps waits for the player to say what. */
-const isConfirmingErase = ref(false)
-
-/** The profile's library is emptied, the other profiles' left alone; erasing its saves and progress asks for its PIN. */
-function eraseAll(withSaves: boolean) {
-  if (withSaves) {
-    withPin(props.profile, 'confirm', () => eraseAllNow(true))
-  } else {
-    void eraseAllNow(false)
-  }
-}
-
-async function eraseAllNow(withSaves: boolean) {
-  isConfirmingErase.value = false
-  confirming.value = null
-  try {
-    await props.library.removeAll(props.profile.id)
-    if (withSaves) {
-      await props.saveStore.eraseAll()
-    }
-    message.value = withSaves ? text.value.erasedWithSaves : text.value.erased
-  } catch (error) {
-    errorMessage.value = errorText(error)
-  }
-  await refresh()
-}
-
-/** Opens a save from a file, from this computer or another: its game must be installed. */
-async function loadSave(file: File | undefined) {
-  if (file === undefined) {
-    return
-  }
-  message.value = null
-  errorMessage.value = null
-  const read = await readSaveOrProgress(file)
-  if (read === null) {
-    errorMessage.value = text.value.notASave(file.name)
-    return
-  }
-  if ('progress' in read) {
-    await loadProgress(file.name, read.progress)
-    return
-  }
-  const save = read.save
-  const entry = entries.value.find(candidate => candidate.id === save.game.id)
-  if (entry === undefined) {
-    errorMessage.value = text.value.gameNotInstalled(file.name, save.game.name)
-    return
-  }
-  await play(entry, save)
-}
-
-/** A save, or a game's progress, read from a file; null for anything else. */
-async function readSaveOrProgress(file: File): Promise<{ save: SaveData } | { progress: ProgressData } | null> {
-  try {
-    const value: unknown = JSON.parse(await file.text())
-    const save = parseSave(value)
-    if (save !== null) {
-      return { save }
-    }
-    const progress = parseProgress(value)
-    return progress === null ? null : { progress }
-  } catch {
-    return null
-  }
-}
-
-/** A game's progress joined to the profile's: carried from another computer or another build. */
-async function loadProgress(fileName: string, progress: ProgressData) {
-  const entry = entries.value.find(candidate => candidate.id === progress.game.id)
-  if (entry === undefined) {
-    errorMessage.value = text.value.progressOfGameNotInstalled(fileName, progress.game.name)
-    return
-  }
-  const own = await props.saveStore.readProgress(entry.id) ?? emptyProgressOf({ id: entry.id, name: entry.name })
-  if (!await props.saveStore.writeProgress(entry.id, mergeProgress(own, progress))) {
-    errorMessage.value = text.value.progressNotWritten(entry.name)
-    return
-  }
-  message.value = text.value.progressLoaded(entry.name)
-  await refresh()
-}
-
-const PROGRESS_FILE_KEPT_MILLISECONDS = 60_000
-
-/** The progress of a game as a file, made as the link is followed: the link then downloads it. */
-function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
-  const progress = progressByGame.value.get(entry.id)
-  const link = event.currentTarget as HTMLAnchorElement
-  if (progress === undefined) {
-    event.preventDefault()
-    return
-  }
-  const url = URL.createObjectURL(new Blob([JSON.stringify(progress, null, 2)], { type: 'application/json' }))
-  link.href = url
-  setTimeout(() => URL.revokeObjectURL(url), PROGRESS_FILE_KEPT_MILLISECONDS)
+  void games.install(files)
 }
 
 function onSaveChosen(input: HTMLInputElement) {
-  void loadSave(input.files?.[0])
+  void games.loadSave(input.files?.[0])
   // The same file chosen again is a new load.
   input.value = ''
 }
 
-/** Saves dropped are opened, anything else is installed as a game. */
 function onDrop(event: DragEvent) {
   isDraggingOver.value = false
-  const files = [...(event.dataTransfer?.files ?? [])]
-  const save = files.find(file => file.name.toLowerCase().endsWith('.json'))
-  if (save !== undefined) {
-    void loadSave(save)
+  games.drop([...(event.dataTransfer?.files ?? [])])
+}
+
+/** The progress of a game as a file, made as the link is followed: the link then downloads it. */
+function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
+  const url = games.progressFileUrl(entry.id)
+  if (url === null) {
+    event.preventDefault()
     return
   }
-  void install([...(event.dataTransfer?.files ?? [])])
+  const link = event.currentTarget as HTMLAnchorElement
+  link.href = url
 }
 </script>
 
@@ -615,7 +290,7 @@ function onDrop(event: DragEvent) {
               :aria-controls="index === openIndex ? 'game-panel' : undefined"
               aria-describedby="games-keys"
               @click="toggleGame(card.entry.id)"
-              @focus="selectedGameId = card.entry.id"
+              @focus="select(card.entry.id)"
               @keydown="moveBetweenCards($event, index)"
             >
               <GameCover
@@ -684,7 +359,7 @@ function onDrop(event: DragEvent) {
                     <button
                       ref="cancelButtons"
                       class="button"
-                      @click="cancelConfirming"
+                      @click="cancelQuestion"
                     >{{ text.cancel }}</button>
                   </div>
                 </template>
@@ -706,7 +381,7 @@ function onDrop(event: DragEvent) {
                     <button
                       ref="cancelButtons"
                       class="button"
-                      @click="cancelConfirming"
+                      @click="cancelQuestion"
                     >{{ text.cancel }}</button>
                   </div>
                 </template>
@@ -720,7 +395,7 @@ function onDrop(event: DragEvent) {
                     <button
                       ref="cancelButtons"
                       class="button"
-                      @click="cancelConfirming"
+                      @click="cancelQuestion"
                     >{{ text.cancel }}</button>
                   </div>
                 </template>
@@ -745,17 +420,17 @@ function onDrop(event: DragEvent) {
                 <button
                   v-if="card.hasMap"
                   class="button"
-                  @click="openMap(card.entry)"
+                  @click="show(card.entry, 'map')"
                 >{{ text.map }}</button>
                 <button
                   v-if="card.entry.illustrationCount > 0"
                   class="button"
-                  @click="openMap(card.entry, 'gallery')"
+                  @click="show(card.entry, 'gallery')"
                 >{{ text.gallery }}</button>
                 <button
                   v-if="card.entry.credits !== ''"
                   class="link-button"
-                  @click="shownCredits = shownCredits === card.entry.id ? null : card.entry.id"
+                  @click="toggleCredits(card.entry.id)"
                 >{{ text.credits }}</button>
                 <a
                   v-if="progressByGame.has(card.entry.id)"
@@ -771,12 +446,12 @@ function onDrop(event: DragEvent) {
                 <button
                   :ref="element => askingButtons.keep('erase', element)"
                   class="link-button"
-                  @click="confirming = { gameId: card.entry.id, action: 'erase' }"
+                  @click="ask(card.entry.id, 'erase')"
                 >{{ text.eraseGameData }}</button>
                 <button
                   :ref="element => askingButtons.keep('remove', element)"
                   class="link-button"
-                  @click="confirming = { gameId: card.entry.id, action: 'remove' }"
+                  @click="ask(card.entry.id, 'remove')"
                 >{{ text.remove }}</button>
               </div>
               <p
@@ -843,7 +518,7 @@ function onDrop(event: DragEvent) {
       <button
         v-if="!isConfirmingErase"
         class="link-button"
-        @click="isConfirmingErase = true"
+        @click="askEraseAll(true)"
       >{{ text.eraseAll }}</button>
       <div
         v-else
@@ -861,7 +536,7 @@ function onDrop(event: DragEvent) {
           >{{ text.eraseGamesAndSaves }}</button>
           <button
             class="button"
-            @click="isConfirmingErase = false"
+            @click="askEraseAll(false)"
           >{{ text.cancel }}</button>
         </div>
       </div>

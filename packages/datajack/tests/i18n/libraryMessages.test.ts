@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import type { InstallOutcome } from '../../src/library/gameLibrary'
-import { describeInstall, libraryMessages } from '../../src/i18n/libraryMessages'
+import {
+  describeInstall,
+  describeLibraryProblem,
+  describeLibraryStatus,
+  describeSampleReport,
+  libraryMessages,
+} from '../../src/i18n/libraryMessages'
 
 const OUTCOME: InstallOutcome = {
   gameName: 'The Letter',
@@ -59,5 +65,33 @@ describe('install reports', () => {
       '1 of 2 chapters · not installed: Chapter 1 — The Letter',
     )
     expect(libraryMessages.fr.someChapters(1, 2, ['Chapitre 1'])).toBe('1 chapitre sur 2 · non installé : Chapitre 1')
+  })
+})
+
+describe('library notices', () => {
+  const errorText = (error: unknown) => error instanceof Error ? error.message : String(error)
+  const text = libraryMessages.en
+
+  it('word what went wrong, a profile file named as one', () => {
+    const fileFailed = { kind: 'fileFailed', fileName: 'sam.zip', error: new Error('broken') } as const
+    expect(describeLibraryProblem({ ...fileFailed, isProfileFile: true }, text, errorText))
+      .toBe(text.fileError('sam.zip', text.profileNotGame))
+    expect(describeLibraryProblem({ ...fileFailed, isProfileFile: false }, text, errorText)).toBe('sam.zip: broken')
+    expect(describeLibraryProblem({ kind: 'failed', error: new Error('disk full') }, text, errorText)).toBe('disk full')
+    expect(describeLibraryProblem({ kind: 'progressNotWritten', gameName: 'The Letter' }, text, errorText))
+      .toBe(text.progressNotWritten('The Letter'))
+  })
+
+  it('word what went well, the PIN dialog\'s words as they are', () => {
+    expect(describeLibraryStatus({ kind: 'removed', gameName: 'The Letter' }, text)).toBe(text.removed('The Letter'))
+    expect(describeLibraryStatus({ kind: 'said', text: 'PIN set.' }, text)).toBe('PIN set.')
+    const outcomes = [OUTCOME, { ...OUTCOME, isNewGame: true }]
+    expect(describeLibraryStatus({ kind: 'installed', outcomes }, libraryMessages.fr))
+      .toBe(`${describeInstall(OUTCOME, libraryMessages.fr)} ${describeInstall({ ...OUTCOME, isNewGame: true }, libraryMessages.fr)}`)
+  })
+
+  it('word a sample not loaded as a matter of getting its files', () => {
+    const report = { kind: 'notLoaded', sampleId: 'knee-deep', sampleName: 'Knee Deep', isOnHost: true } as const
+    expect(describeSampleReport(report, text, errorText)).toBe(text.sampleNotLoaded('Knee Deep', true))
   })
 })

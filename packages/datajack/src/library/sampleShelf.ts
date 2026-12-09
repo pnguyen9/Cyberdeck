@@ -25,6 +25,9 @@ export function sampleState(
   return installed[sample.id] === sample.hash ? 'inLibrary' : 'update'
 }
 
+/** The sample's files could not be loaded: unlike an install that fails, the message to give is about getting them. */
+export class SampleNotLoaded extends Error {}
+
 export const SAMPLES_KEY = 'datajack:samples'
 
 /**

@@ -434,3 +434,33 @@ One line per task, added in the task's own commit.
   chapter-conditions, preview-from, split-web; desktop checks not run on this machine. Item 3 is
   done. Next: item 4, LibraryView's `readSaveOrProgress`, `loadProgress` and install reporting into
   a tested module.
+- Item 4 (2026-12-09): LibraryView into presenters (1,188 lines, now 863), this commit. In
+  `packages/datajack/src/library/`: `libraryCards.ts` (pure: a save or progress read from a file's
+  text, the save among files dropped, a game's language and a save's, a game's card),
+  `useLibraryGames` (the games, autosaves and progress read, installing archives, loading saves and
+  progress from files and merging the progress, the language picked, opening a game to play or on
+  its map or gallery, the questions before removing, restarting and erasing, erasing behind the PIN,
+  the progress as a file on an injected scheduler and `SaveFiles`), `useLibraryPanel` (the card
+  unfolded and remembered by profile, the selection and the arrows, Escape, where the focus goes as
+  questions are asked and games removed) and `useSampleShelf` (adding a sample, its report, asking
+  the host for a new version). The presenters keep what they tell as codes (`libraryReports.ts`);
+  the view words them through `describeLibraryStatus`, `describeLibraryProblem` and
+  `describeSampleReport` in `i18n/libraryMessages.ts`, and binds a `LibraryScreen` port
+  (`libraryScreen.ts`: focusing cards, Cancel, the asking button and the sample's report; the grid's
+  columns) to its template refs. Stage now exports `createBrowserScheduler`, `createBrowserSaveFiles`
+  and their types; `SampleNotLoaded` moved to `sampleShelf.ts`. One nuance: a notice shown is worded
+  in the language chosen at the time it is read, so switching the language rewords it. Tests:
+  `datajack/tests/library/libraryGames.test.ts` (21) and `libraryPanel.test.ts` (9) over a fake
+  library and a save store held in memory (`libraryHarness.ts`), 3 more in
+  `i18n/libraryMessages.test.ts`, 842 in all; typecheck passes; ESLint 0 errors on the changed
+  files, LibraryView keeps one warning (size, 789 counted lines, most of it template and style), the
+  new files none. These checks pass: library-web, library-erase, library-grid, library-header,
+  library-per-profile, library-settings, samples-shelf, sample-zip, profile-pin, profiles-web,
+  profile-export, saves, progress-file, online, game-settings, languages, french, app-look, map,
+  map-keyboard, illustrations, partial-game, end-new-game, chapter-conditions, option-conditions,
+  plain-prose, game-mode, no-going-back, preview-map, time-away, touch, interface-size; desktop
+  checks (library-desktop, library-per-profile-desktop, profiles-desktop, profile-export-desktop)
+  not run on this machine. Left for the closing audit: LibraryView's module-level
+  `openGameByProfile` map (passed in as `openGames`), and `builtInSamples.ts`'s sample record over
+  `window.localStorage` (item 7). Item 4 is done. Next: item 5, splitting `EditorContext` into the
+  project model and the editor's navigation.

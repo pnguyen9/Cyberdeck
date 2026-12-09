@@ -1,7 +1,7 @@
 import { loadSample, type SampleIndexEntry } from '@cyberdeck/stage'
 import { samples } from 'virtual:samples'
 import type { GameLibrary, InstallOutcome } from './gameLibrary'
-import { createSampleRecord } from './sampleShelf'
+import { createSampleRecord, SampleNotLoaded } from './sampleShelf'
 
 /** The samples built into Datajack, in the order the shelf shows them. */
 export const builtInSamples: readonly SampleIndexEntry[] = samples
@@ -10,9 +10,6 @@ const record = createSampleRecord(() => window.localStorage)
 
 /** What the shelf installed so far in the profile's library, by sample. */
 export const installedSamples = (profileId: string) => record.read(profileId)
-
-/** The sample's files could not be loaded: unlike an install that fails, the message to give is about getting them. */
-export class SampleNotLoaded extends Error {}
 
 /**
  * Loads a sample and installs it in the profile's library, as a game downloaded would be, and notes

@@ -1,4 +1,5 @@
 import type { InstallOutcome } from '../library/gameLibrary'
+import type { LibraryProblem, LibraryStatus, SampleReport } from '../library/libraryReports'
 
 /** The library of installed games. */
 const en = {
@@ -183,4 +184,55 @@ export function describeInstall(outcome: InstallOutcome, text: LibraryMessages):
  */
 export function describeSampleInstall(outcome: InstallOutcome, text: LibraryMessages): string {
   return outcome.isNewGame || outcome.wasOlder ? describeInstall(outcome, text) : text.sampleUpToDate(outcome.gameName)
+}
+
+/** What went well in the library, in a sentence; installing several archives tells of each in turn. */
+export function describeLibraryStatus(status: LibraryStatus, text: LibraryMessages): string {
+  switch (status.kind) {
+    case 'installed':
+      return status.outcomes.map(outcome => describeInstall(outcome, text)).join(' ')
+    case 'progressLoaded':
+      return text.progressLoaded(status.gameName)
+    case 'erasedGameData':
+      return text.erasedGameData(status.gameName, status.erased)
+    case 'removed':
+      return text.removed(status.gameName)
+    case 'erasedAll':
+      return status.withSaves ? text.erasedWithSaves : text.erased
+    case 'said':
+      return status.text
+  }
+}
+
+/** What went wrong in the library, in a sentence; `errorText` words the error behind it. */
+export function describeLibraryProblem(problem: LibraryProblem, text: LibraryMessages, errorText: (error: unknown) => string): string {
+  switch (problem.kind) {
+    case 'failed':
+      return errorText(problem.error)
+    case 'fileFailed':
+      // A profile file goes to the profiles screen: the player is told where, not that it is no game.
+      return text.fileError(problem.fileName, problem.isProfileFile ? text.profileNotGame : errorText(problem.error))
+    case 'notASave':
+      return text.notASave(problem.fileName)
+    case 'saveOfGameNotInstalled':
+      return text.gameNotInstalled(problem.fileName, problem.gameName)
+    case 'progressOfGameNotInstalled':
+      return text.progressOfGameNotInstalled(problem.fileName, problem.gameName)
+    case 'progressNotWritten':
+      return text.progressNotWritten(problem.gameName)
+    case 'cannotOpen':
+      return text.cannotOpen(problem.gameName, errorText(problem.error))
+  }
+}
+
+/** What adding a sample did, in a sentence for its card. */
+export function describeSampleReport(report: SampleReport, text: LibraryMessages, errorText: (error: unknown) => string): string {
+  switch (report.kind) {
+    case 'installed':
+      return describeSampleInstall(report.outcome, text)
+    case 'notLoaded':
+      return text.sampleNotLoaded(report.sampleName, report.isOnHost)
+    case 'failed':
+      return errorText(report.error)
+  }
 }
