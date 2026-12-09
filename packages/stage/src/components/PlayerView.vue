@@ -45,10 +45,8 @@ import FullScreenText from './FullScreenText.vue'
 import GaugePanel from './GaugePanel.vue'
 import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
 import { usePictureSurroundings } from './pictureSurroundings'
+import { usePlayerSurroundings } from './playerSurroundings'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
-import { createBrowserClock, createBrowserScheduler, currentDate } from '../platform/browserTimers'
-import { createBrowserAudio } from '../platform/browserAudio'
-import { createBrowserSaveFiles } from '../platform/browserSaveFiles'
 import { useAskedName } from '../player/useAskedName'
 import { useAskedNumber } from '../player/useAskedNumber'
 import { useMenuFolding } from '../player/useMenuFolding'
@@ -115,9 +113,7 @@ const openPanel = ref<PlayerPanel>('none')
 const isTextHidden = ref(false)
 const videoElement = useTemplateRef<HTMLVideoElement>('video')
 
-const scheduler = createBrowserScheduler()
-const clock = createBrowserClock()
-const now = currentDate
+const { scheduler, clock, now, audio, saveFiles } = usePlayerSurroundings()
 const playerProgress = useProgress({
   runtime,
   story: () => props.story,
@@ -128,7 +124,7 @@ const playerProgress = useProgress({
 /** What this profile has seen of the game over every playthrough. Loaded before the game starts. */
 const { progress, notePlayedNow } = playerProgress
 const cues = useCues({
-  audio: createBrowserAudio(),
+  audio,
   catalog,
   settings: () => settings.value,
   language: () => props.story.project.locale,
@@ -215,7 +211,7 @@ const { slotSummaries, saveFile, autosave, openSlots, pickSlot, resume, writing:
   saveStore: () => props.saveStore,
   now,
   scheduler,
-  files: createBrowserSaveFiles(),
+  files: saveFiles,
   drawStage: stage => stagePicture(stage, catalog, feet.known),
   progress: playerProgress,
   playback,

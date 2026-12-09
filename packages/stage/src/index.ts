@@ -25,6 +25,8 @@ export { browserPictureDecoder, browserPixelReader } from './platform/browserPic
 export { createAnimatedPictures } from './components/animatedPictures'
 export { createSpriteFeet } from './components/spriteFeet'
 export { providePictureSurroundings } from './components/pictureSurroundings'
+export { providePlayerSurroundings, usePlayerSurroundings, type PlayerSurroundings } from './components/playerSurroundings'
+export { createBrowserAudio } from './platform/browserAudio'
 export { createBrowserSaveFiles } from './platform/browserSaveFiles'
 export { createTextboxLayout, TEXTBOX_FONT_FAMILY, TEXTBOX_FONT_SIZE } from './textboxLayout'
 export { default as MapView } from './components/MapView.vue'

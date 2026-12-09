@@ -7,12 +7,12 @@ import {
   SampleNotLoadedNote,
   LanguageSelect,
   SampleCard,
-  createBrowserSaveFiles,
   isHosted,
   renderedElements,
   useAboutApp,
   useLocale,
   useMessages,
+  usePlayerSurroundings,
   type LanguageChoice,
   type SampleLoader,
   type SaveStore,
@@ -103,7 +103,7 @@ const games = useLibraryGames({
       emit('gallery', story)
     }
   },
-  files: createBrowserSaveFiles(),
+  files: usePlayerSurroundings().saveFiles,
   scheduler: usePageTime().scheduler,
 })
 const { entries, progressByGame, cards, isLoaded, isInstalling, confirming, isConfirmingErase } = games

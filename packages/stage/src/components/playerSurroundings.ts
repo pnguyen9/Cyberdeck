@@ -1,0 +1,34 @@
+import { inject, provide, type InjectionKey } from 'vue'
+import type { Clock, Scheduler } from '../playback/timers'
+import type { AudioPort } from '../player/audioPort'
+import type { SaveFiles } from '../player/useSaves'
+
+/**
+ * What a game is played with: the timers and clocks of the player and its map, the date its saves
+ * are dated with, the sounds and voices, and the save files offered for download.
+ */
+export interface PlayerSurroundings {
+  scheduler: Scheduler
+  /** The page's own clock, for how long something lasted. */
+  clock: Clock
+  /** The system's date and time, for what is dated. */
+  now: () => Date
+  audio: AudioPort
+  saveFiles: SaveFiles
+}
+
+const PLAYER_SURROUNDINGS: InjectionKey<PlayerSurroundings> = Symbol('player surroundings')
+
+/** Given once at the application's root, for the player, the map and the save files below. */
+export function providePlayerSurroundings(surroundings: PlayerSurroundings) {
+  provide(PLAYER_SURROUNDINGS, surroundings)
+}
+
+/** The surroundings the application's root provides, failing loudly when a game is played outside it. */
+export function usePlayerSurroundings(): PlayerSurroundings {
+  const surroundings = inject(PLAYER_SURROUNDINGS)
+  if (surroundings === undefined) {
+    throw new Error('No player surroundings provided: a game must be inside the application')
+  }
+  return surroundings
+}

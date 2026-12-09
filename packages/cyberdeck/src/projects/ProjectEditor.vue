@@ -5,7 +5,7 @@ import {
   type PlayableStory,
   type SaveData,
 } from '@cyberdeck/core'
-import { AppLookButton, createBrowserScheduler, currentDate, useLocale, useMessages } from '@cyberdeck/stage'
+import { AppLookButton, useLocale, useMessages, type Scheduler } from '@cyberdeck/stage'
 import { computed, onMounted, onUnmounted, ref } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { editorMessages } from '../i18n/editorMessages'
@@ -16,7 +16,7 @@ import CastTab from './CastTab.vue'
 import DefinitionsTab from './DefinitionsTab.vue'
 import DetailsTab from './DetailsTab.vue'
 import { createDocumentStarter, provideDocumentStarter } from './documentStarter'
-import { provideEditorClock, provideEditorScheduler } from './editorClock'
+import { provideEditorClock, provideEditorScheduler, type EditorClock } from './editorClock'
 import { createEditorNavigation, EDITOR_TABS, provideEditorNavigation } from './editorNavigation'
 import { createEditorPreview, provideEditorPreview } from './editorPreview'
 import ExportTab from './ExportTab.vue'
@@ -31,7 +31,7 @@ import { useShortcuts } from '../shortcuts/shortcutStore'
 import { actionFor } from '../shortcuts/shortcuts'
 import { formatSize, safeFileName, usePreparedDownload } from './preparedDownload'
 
-const props = defineProps<{ open: OpenProject }>()
+const props = defineProps<{ open: OpenProject; now: EditorClock; scheduler: Scheduler }>()
 const emit = defineEmits<{ close: []; preview: [story: PlayableStory, resumeFrom: SaveData | null] }>()
 
 const locale = useLocale()
@@ -54,11 +54,11 @@ function provideEditorParts() {
     model,
     open: props.open,
     play: (story, resumeFrom) => emit('preview', story, resumeFrom),
-    now: currentDate,
+    now: props.now,
     describeNote: note => text.value.previewNotes[note],
   })
-  provideEditorClock(currentDate)
-  provideEditorScheduler(createBrowserScheduler())
+  provideEditorClock(props.now)
+  provideEditorScheduler(props.scheduler)
   provideProjectModel(model)
   provideEditorNavigation(navigation)
   provideEditorPreview(editorPreview)
@@ -124,7 +124,7 @@ async function backUp() {
   await act(async () =>
     backupDownload.offer(
       text.value.backupFileName(safeFileName(props.open.project.name, locale.value)),
-      await props.open.backup(currentDate()),
+      await props.open.backup(props.now()),
     ),
   )
 }

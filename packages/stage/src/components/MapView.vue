@@ -14,7 +14,7 @@ import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages } from '../i18n/locale'
 import { mapMessages } from '../i18n/mapMessages'
 import { describeInput, isPlainKeyPress, type InputBinding } from '../input/bindings'
-import { createBrowserClock } from '../platform/browserTimers'
+import { usePlayerSurroundings } from './playerSurroundings'
 import { useSystemLessMotion } from '../settings/lessMotion'
 import { useMediaQueries } from '../app/mediaQuery'
 import { useSystemFacts } from '../app/system'
@@ -219,7 +219,7 @@ const moreAt = { left: edges.moreLeft, right: edges.moreRight, up: edges.moreUp,
  */
 let turning: { left: number; top: number; startedAt: number } | null = null
 const TURN_MILLISECONDS = 700
-const clock = createBrowserClock()
+const { clock } = usePlayerSurroundings()
 function forgetTurn() {
   turning = null
 }

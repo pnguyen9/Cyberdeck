@@ -6,7 +6,9 @@ import {
   browserPixelReader,
   createAnimatedPictures,
   createBrowserAppPage,
+  createBrowserAudio,
   createBrowserClock,
+  createBrowserSaveFiles,
   createBrowserScheduler,
   createSampleLoader,
   createSpriteFeet,
@@ -18,6 +20,7 @@ import {
   PlayerView,
   provideApp,
   providePictureSurroundings,
+  providePlayerSurroundings,
   provideLocale,
   useKeyboardLayout,
   type PlayerSettings,
@@ -44,6 +47,13 @@ providePictureSurroundings({
   pictures: createAnimatedPictures(scheduler, browserPictureDecoder),
   feet: createSpriteFeet(browserPixelReader),
   scheduler,
+})
+providePlayerSurroundings({
+  scheduler,
+  clock,
+  now: currentDate,
+  audio: createBrowserAudio(),
+  saveFiles: createBrowserSaveFiles(),
 })
 const loadSample = createSampleLoader(document, scheduler)
 /** Where the identifiers and dates of the projects' edits come from. */
@@ -175,6 +185,8 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
       v-show="previewing === null && previewMap === null"
       :store="store"
       :environment="environment"
+      :now="currentDate"
+      :scheduler="scheduler"
       :project-id="openProjectId"
       @close="openProjectId = null"
       @preview="(story, resumeFrom) => previewing = { story, resumeFrom }"

@@ -6,6 +6,9 @@ import {
   browserPixelReader,
   createAnimatedPictures,
   createBrowserAppPage,
+  createBrowserAudio,
+  createBrowserClock,
+  createBrowserSaveFiles,
   createBrowserScheduler,
   createSampleLoader,
   createSpriteFeet,
@@ -18,6 +21,7 @@ import {
   nextBrowserFrame,
   PlayerView,
   providePictureSurroundings,
+  providePlayerSurroundings,
   provideApp,
   provideLocale,
   removeSplash,
@@ -58,6 +62,13 @@ providePictureSurroundings({
   pictures: createAnimatedPictures(scheduler, browserPictureDecoder),
   feet: createSpriteFeet(browserPixelReader),
   scheduler,
+})
+providePlayerSurroundings({
+  scheduler,
+  clock: createBrowserClock(),
+  now: currentDate,
+  audio: createBrowserAudio(),
+  saveFiles: createBrowserSaveFiles(),
 })
 const loadSample = createSampleLoader(document, scheduler)
 /** Null while the player picks or creates a profile. */

@@ -713,3 +713,10 @@ One line per task, added in the task's own commit.
   fresh reviewer.
 - Closing phase A, first audit (2026-12-09): two fresh reviewers found 18 structural and 4 cosmetic
   findings, recorded as tasks A1–A17 above. Next: task A1, then audit again after A17.
+- Task A1 (2026-12-09): dependencies injected from the app roots. Stage's new `playerSurroundings`
+  (scheduler, page clock, date, audio port, save files) is provided by each App.vue and used by
+  PlayerView, MapView and LibraryView, which build no browser adapter of their own. Cyberdeck's App gives
+  its date and scheduler to ProjectView and ProjectEditor, which provides them to the tabs. Tests:
+  892 (two for the surroundings); typecheck passes; ESLint 0 errors, the three files' size warnings
+  as before. Every web check passes except the known machine failures author-css, fonts and
+  sample-page-cuts; desktop checks not run on this machine. Next: task A2.
