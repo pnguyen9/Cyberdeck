@@ -23,9 +23,10 @@ const STOPS_TO_DRAW_A_PATH = 5_000
 /** Searching for what the broad exploration missed stops after this long, so that the editor answers. */
 const SEARCH_MILLISECONDS = 2000
 /**
- * A choice asked again on the same path, by a loop (a second stop of the afternoon), starts a new
- * round: it and every choice after it in the same chapter, the scenes it plays included, are points
- * of their own, up to this many rounds; past them, the last round leads back to itself.
+ * How many rounds a loop makes on the map. A choice asked again on the same path by a loop, such as
+ * a second stop of the afternoon, starts a new round. In a new round, that choice and every choice
+ * after it in the same chapter, including those of the scenes it plays, are points of their own.
+ * Past this many rounds, the last round leads back to itself.
  */
 const MAXIMUM_ROUNDS = 3
 
@@ -34,17 +35,23 @@ type Repeats = ReadonlyMap<string, { times: number; scope: string }>
 
 /**
  * Every path of the story, as if a player had taken every option of every choice from the start: a
- * map for the author. Each choice is one point wherever it is reached from (in a scene, from each play
- * of it, and asked again by a loop, each time), holding the state of the first path to reach it, to
- * preview from, and for each option the state of a path that offered it; each option leads to every
- * place its paths went. Each state a choice is reached in is explored once, so that loops end,
- * a few states per choice at most: the values that matter ahead combine. Pages are read on, names and
- * numbers asked for left to what is proposed; a grid of picture buttons, a board to play rather than a
- * choice to map, ends a path. A part played as a game, `[game mode]`, makes no points: its options are
- * explored all the same, the paths out of it linked to the choice before it. A choice or an ending
- * still missing is then searched for, the paths nearest to the values that open it first, and its way
- * drawn. `isWhole` is false when some choice or ending is not on the map: past a grid, or opened by
- * values no search gathered in time, measured on `now`, the time in milliseconds.
+ * map for the author.
+ *
+ * Each choice is one point, wherever it is reached from. The exceptions: a choice in a scene is a
+ * point for each play of the scene, and a choice a loop asks again is a point for each round. A point
+ * holds the state of the first path to reach it, to preview from, and for each option the state of a
+ * path that offered it. Each option leads to every place its paths went.
+ *
+ * Each state a choice is reached in is explored once, so that loops end. That makes a few states per
+ * choice at most, combining only the values that matter ahead. Pages are read on, and names and
+ * numbers asked for are left to what is proposed. A grid of picture buttons ends a path, since it is
+ * a board to play, not a choice to map. A part played as a game, `[game mode]`, makes no points: its
+ * options are explored all the same, and the paths out of it are linked to the choice before it.
+ *
+ * A choice or an ending still missing is then searched for, starting from the paths nearest to the
+ * values that open it, and its way is drawn. `isWhole` is false when some choice or ending is not on
+ * the map: it lies past a grid, or no search gathered the values that open it in time. Time is
+ * measured with `now`, in milliseconds.
  */
 export function exploreStory(
   story: PlayableStory,

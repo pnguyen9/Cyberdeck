@@ -28,8 +28,9 @@ export interface NewGameQuestion {
 }
 
 /**
- * The end screen's New game. It always asks first: a new game replaces the autosave, where the player
- * may want to come back to this end (or, the story to be continued, where its next chapters take it on).
+ * The end screen's New game. It always asks first, because a new game replaces the autosave. The
+ * player may want to come back to this end from it, or, when the story is to be continued, to go on
+ * from it once the next chapters are out.
  */
 export function useNewGameQuestion(dependencies: NewGameQuestionDependencies): NewGameQuestion {
   const isConfirmingNewGame = ref(false)

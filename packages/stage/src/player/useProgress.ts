@@ -55,8 +55,9 @@ export interface PlayerProgress {
    */
   notePlayedNow: () => void
   /**
-   * Going back keeps the option waiting to learn where it leads, unless it went back to its choice or
-   * before: a page stepped back to after the pick still leads to the next choice.
+   * The option picked last waits to learn where it leads. Going back keeps it waiting, since a page
+   * stepped back to after the pick still leads to the next choice. Going back to its choice or
+   * before it forgets the option.
    */
   forgetPendingIfUndone: () => void
   /** A save resumed: the option it was reached by, and how many options its playthrough had picked. */

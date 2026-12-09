@@ -48,8 +48,9 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
   const { chapter, view, isPanelShown, isStoryLevel, blockId, hint } = board
 
   /**
-   * A page or marker being edited as text, or new pages being written at a slot, in the chapter it was
-   * opened in, whatever the board shows meanwhile; `original` tells whether it changed.
+   * A page or marker being edited as text, or new pages being written at a slot. It stays in the
+   * chapter it was opened in, whatever the board shows meanwhile. Comparing with `original` tells
+   * whether the text changed.
    */
   const editing = ref<{ chapterId: string; target: NodeEditTarget; text: string; original: string } | null>(null)
   const isEditChanged = computed(() => editing.value !== null && editing.value.text !== editing.value.original)

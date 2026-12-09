@@ -457,10 +457,12 @@ function withEndingNames(endings: readonly Ending[], nodes: readonly StoryNode[]
 }
 
 /**
- * What players may see, with what an import says: each name named again moves to what it says now.
- * Names neither a decision nor a counter are left out, `checkReferences` having reported them.
- * `[shown while not zero]` changes nothing for a decision, shown only while it holds something
- * anyway, nor for the endings reached, none until one is: they are shown always, or once an ending is reached.
+ * What players may see, updated with what an import says: each name the import names again moves to
+ * the list the import gives it. Names that are neither a decision nor a counter are left out, since
+ * `checkReferences` has already reported them. `[shown while not zero]` changes nothing for a
+ * decision, which is only shown while it holds something anyway. It changes nothing for the endings
+ * reached either, since there are none until one is reached: they are shown always, or once an
+ * ending is reached.
  */
 export function shownWith(
   shown: ShownToPlayers,

@@ -404,7 +404,6 @@ function playedSceneNames(scene: ChapterDocument, scenes: readonly ChapterDocume
     : [])
 }
 
-/** Removes a chapter, or a scene. */
 /**
  * A chapter, or a scene, with no page yet: a story begun in Cyberdeck rather than imported, its pages
  * written in the storyboard. A chapter goes at the end of the story; a scene's name must be its own.
@@ -432,6 +431,7 @@ export function addEmptyDocument(
   }
 }
 
+/** Removes a chapter, or a scene. */
 export function removeChapter(project: ProjectDocument, chapterId: string, now: string): ProjectDocument {
   return {
     ...project,

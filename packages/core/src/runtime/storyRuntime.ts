@@ -45,9 +45,9 @@ export type PlayerStep =
   /** The player is asked for a name. */
   | { type: 'ask'; ask: StoredAsk }
   /**
-   * The player is asked for a number, for a counter, within bounds worked out as it is asked (a
-   * bound naming a counter is what it holds then), in the units of the counter asked for; null for
-   * no bound. The number proposed is kept within them too.
+   * The player is asked for a number for a counter. The bounds are in that counter's units and are
+   * worked out as it is asked: a bound naming another counter is what that counter holds then. A null
+   * bound means none. The number proposed is kept within the bounds too.
    */
   | { type: 'askNumber'; ask: StoredAskNumber; minimum: number | null; maximum: number | null; proposed: number }
   /** A grid of picture buttons, each place with what its list holds there. */
@@ -170,9 +170,10 @@ interface Stop {
 }
 
 /**
- * Nodes played in a row without reaching a page or a choice before the story is declared looping:
- * room for a game working through a whole board between two picks (an expert Minesweeper counting
- * and opening 480 cells), still found out in a fraction of a second.
+ * How many nodes may play in a row, without reaching a page or a choice, before the story is
+ * declared looping. It leaves room for a game that works through a whole board between two picks,
+ * such as an expert Minesweeper counting and opening 480 cells. A real loop is still found in a
+ * fraction of a second.
  */
 const MAXIMUM_SILENT_NODES = 200_000
 
@@ -305,9 +306,10 @@ export class StoryRuntime {
   }
 
   /**
-   * Changes a value by hand, as an author testing the story may: a decision, a counter, a name
-   * given, or what the profile remembers and the endings it has seen, which no way through one
-   * playthrough could give. The page shown stays as it is; what follows reads the new value.
+   * Changes a value by hand, as an author testing the story may. The value may be a decision, a
+   * counter or a name given. It may also be what the profile remembers or the endings it has seen,
+   * which no single playthrough could give. The page shown stays as it is; what follows reads the
+   * new value.
    */
   change(change: HeldChange) {
     const snapshot = this.currentSnapshot
@@ -513,10 +515,10 @@ export class StoryRuntime {
   }
 
   /**
-   * Called as the typewriter shows the page text: applies the tags waiting until `offset`, those
-   * before the text a `[wait]` held back, then those written in the text up to there, and returns
-   * them, so that the interface can act on those it handles itself (`wait`). `untilWait` stops after
-   * the first `[wait]`, so that what follows it plays once it is over.
+   * Called as the typewriter shows the page text. Applies the tags due up to `offset`: first those
+   * before the text that a `[wait]` held back, then those written in the text up to there. Returns
+   * them, so that the interface can act on the ones it handles itself, such as `wait`. With
+   * `untilWait`, it stops after the first `[wait]`, so that what follows plays once the wait is over.
    */
   reachOffset(offset: number, untilWait = false): StageCommand[] {
     const step = this.currentSnapshot.step

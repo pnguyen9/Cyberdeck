@@ -26,11 +26,14 @@ export interface AutoModeDependencies {
 }
 
 /**
- * Auto mode: pages move on by themselves. A page with a voice waits for its line, then a moment;
- * another waits a reading time from its length, once it is whole, so that text shown at once gets the
- * same time. Videos, title cards, panels, hidden text and whatever the player answers (a choice, a
- * name asked, a grid) hold it, and it goes on once answered. The end stops it, as any input of the
- * player's other than its own does on a page. Going back and loading answer nothing: they stop it anywhere.
+ * Auto mode: pages move on by themselves. A page with a voice waits for the line to end, then a
+ * moment. Any other page waits a reading time based on its length, counted once the page is whole,
+ * so that text shown at once gets the same time.
+ *
+ * Videos, title cards, panels and hidden text hold auto mode, and so does whatever the player
+ * answers: a choice, a name asked, a grid. It goes on once answered. The end of the story stops it.
+ * On a page, any input of the player's other than auto mode's own stops it too. Going back and
+ * loading are not answers: they stop it wherever they happen.
  */
 export function useAutoMode(dependencies: AutoModeDependencies): Ref<boolean> {
   const isAuto = ref(false)

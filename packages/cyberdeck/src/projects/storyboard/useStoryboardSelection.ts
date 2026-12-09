@@ -210,8 +210,9 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
   }
 
   /**
-   * From elsewhere, to the board on the selection, or on the first element selected when there is none;
-   * from the page edited, to its card; from the board, back into the page edited.
+   * Moves the focus between the board and the page edited. From elsewhere, it goes to the board, on
+   * the selection, or on the first element when nothing is selected. From the page edited, it goes to
+   * that page's card. From the board, it goes back into the page edited.
    */
   function goToBoard() {
     if (board.isStoryLevel.value || chapter.value === null) {

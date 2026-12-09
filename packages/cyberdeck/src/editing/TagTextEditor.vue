@@ -9,9 +9,9 @@ import { completionAt, tagEndingAt, tagKind, tagProblem, tagsIn, tagStartingAt, 
 
 /**
  * Text where tags are drawn as chips, like names tagged in a post. The text field keeps the text,
- * the caret, selection, undo and pasting; a layer behind it, laid out identically, draws the text
- * with each `[…]` as a chip. Chips are removed whole by Backspace and Delete, the arrows step over
- * them, and clicking into one edits it. Typing `[` suggests what may follow.
+ * the caret, the selection, undo and pasting. A layer behind it, laid out the same way, draws the
+ * text with each `[…]` as a chip. Backspace and Delete remove a chip whole, the arrows step over it,
+ * and clicking into one edits it. Typing `[` suggests what may follow.
  */
 const props = defineProps<{ vocabulary: TagVocabulary; layout: PageLayout; label: string; placeholder?: string }>()
 const text = defineModel<string>({ required: true })
@@ -76,7 +76,10 @@ const completion = ref<Completion | null>(null)
 const chosenIndex = ref(0)
 const completionPosition = ref({ left: 0, top: 0 })
 const isMenuOpen = ref(false)
-/** Problems of tags, kept by content so that the import runs once per distinct tag; each vocabulary has its own. */
+/**
+ * The problem of each tag, kept by its content so that the import runs once per distinct tag. A new
+ * vocabulary or language starts a new cache.
+ */
 const problemCache = computed(() => ({ vocabulary: props.vocabulary, locale: locale.value, problems: new Map<string, string | null>() }))
 
 const problemOf = (content: string) => {

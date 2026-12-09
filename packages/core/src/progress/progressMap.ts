@@ -207,9 +207,10 @@ export function layOutProgressMap(progress: ProgressData, story: PlayableStory):
 }
 
 /**
- * The row a line skipping columns runs under, when a point (or end) of a column it crosses stands on
- * the rows it spans, from the one it leaves to the one it reaches: the lowest such row, so that the
- * line steps down below it, runs between the rows, where nothing stands, and comes back up.
+ * The row under which a line that skips columns runs. A line spans the rows from the one it leaves to
+ * the one it reaches. When a point or an end in a column it crosses stands on one of those rows, the
+ * line runs under the lowest such row: it steps down below it, runs between the rows, where nothing
+ * stands, and comes back up.
  */
 function rowUnder(
   edge: MapEdge,

@@ -97,9 +97,9 @@ const values = computed(() =>
 
 /**
  * The map laid out: where each card stands, and the lines from each option taken to where it led.
- * Where the point branches, a line takes a straight run first, with the option it follows written
- * over it; a line with a point in its way steps down between the rows, runs under it in a lane of
- * its own, and comes back up. The gap between rows grows to hold all the lanes under a row.
+ * Where a point branches, each line starts with a straight run, with its option written over it.
+ * A line with a point in its way steps down between the rows, runs under the point in a lane of its
+ * own, and comes back up. The gap between two rows grows to hold all the lanes under the upper one.
  */
 const layout = computed(() => {
   const nodes = new Map(map.value.nodes.map(node => [node.key, node]))
@@ -174,12 +174,15 @@ const highlightedCurves = computed(() => layout.value.curves.filter(isHighlighte
 const PAGE_OVERLAP = 64
 
 /**
- * Turning a page, across the columns or down the rows: forward, the last column (or row) wholly in
- * view comes first, so that the reader sees again where each line leads; backward, the first one
- * wholly in view comes last. Columns and rows stand at `PADDING + index * pitch`, each `size` long;
- * a page always moves on by one at least. It moves on by the view less a strip of what it showed at
- * most, as Page Down does: where columns or rows are longer than the view, or apart by more, a page
- * never lands past everything the reader saw.
+ * Where a page turn scrolls to, across the columns or down the rows. Columns and rows stand at
+ * `PADDING + index * pitch`, each `size` long.
+ *
+ * Forward, the last column wholly in view becomes the first, so that the reader sees again where
+ * each line leads. Backward, the first column wholly in view becomes the last. Rows work the same.
+ * A page always moves on by one column at least.
+ *
+ * Like Page Down, a page moves on by at most the view less a strip of what it showed. So where
+ * columns are longer than the view, or further apart, a page never lands past everything the reader saw.
  */
 function pageTurned(scrolled: number, viewSize: number, pitch: number, size: number, direction: 1 | -1): number {
   const furthest = Math.max(1, viewSize - PAGE_OVERLAP)
@@ -306,9 +309,9 @@ function placeOrder(node: MapNode, axis: 'across' | 'down' = 'across'): number {
 }
 
 /**
- * The card an arrow leads to from another: left and right, the nearest card in the column before or
- * after, the closest by height (the higher of two as close); up and down, the next card in the same
- * column. Past the edge of the map, none.
+ * The card an arrow leads to from another. Left and right lead to the column before or after, to
+ * the card closest in height; of two cards as close, the higher one. Up and down lead to the next
+ * card in the same column. Past the edge of the map, there is none.
  */
 function cardTowards(node: MapNode, arrow: string): MapNode | undefined {
   const nodes = map.value.nodes
@@ -369,9 +372,10 @@ function cardLabel(node: MapNode): string {
 }
 
 /**
- * The keys of the map, on a card or one of its buttons: arrows go from card to card, Ctrl with an
- * arrow turns a page, Home and End go to the first card and to the first of the last column. On a
- * card, Enter plays from it and Escape closes the map; on a button, Escape goes back to its card.
+ * The keys of the map, on a card or one of its buttons. The arrows go from card to card, and Ctrl
+ * with an arrow turns a page. Home goes to the first card, End to the first card of the last
+ * column. On a card, Enter plays from it and Escape closes the map. On a button, Escape goes back
+ * to its card.
  */
 function onCardKeydown(event: KeyboardEvent, node: MapNode) {
   if (event.altKey || event.shiftKey) {

@@ -8,12 +8,14 @@ import type { DecodedAnimation } from './animatedPictures'
 import { usePictureSurroundings } from './pictureSurroundings'
 
 /**
- * A picture of the stage: a character, a background, an illustration, a grid's tile. An animated one
- * (GIF, WebP, PNG) is played here, frame by frame on a canvas,
- * from its first frame each time it is shown: a browser left to play it may play it once per page
- * only (Firefox shows its last frame from then on). It holds its last frame once played, and shows it
- * at once to players who ask for less motion. A still picture, or a browser that cannot decode
- * frames, is an image as before. Classes given to it, for its size and place, go to either.
+ * A picture of the stage: a character, a background, an illustration, a grid's tile.
+ *
+ * An animated picture (GIF, WebP, PNG) is played here, frame by frame on a canvas, from its first
+ * frame each time it is shown. A browser left to play it may play it only once per page: Firefox
+ * shows its last frame from then on. Once played, it holds its last frame. Players who ask for less
+ * motion see that last frame at once. A still picture, or any picture in a browser that cannot decode
+ * frames, is a plain image. Classes given to the component, for its size and place, go to the
+ * canvas or the image.
  *
  * A new picture is shown once ready, decoded: until then the one before stays, so that an expression
  * changes without a blink, and a first picture stays hidden rather than drawn in pieces.

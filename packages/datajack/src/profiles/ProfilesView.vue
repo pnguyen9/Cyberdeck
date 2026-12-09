@@ -123,7 +123,7 @@ function changeFolder(profile: Profile) {
   })
 }
 
-/** The profile file being made, then offered to save, by the profile it is of; its address once made. */
+/** The profile file being made, then offered to save, with the profile it belongs to; `url` is set once it is made. */
 const exported = shallowRef<{ profileId: string; fileName: string; url: string | null } | null>(null)
 /** The link saving the file, for the keyboard to land on once the file is made. */
 const saveLinks = useTemplateRef<HTMLElement[]>('saveLink')

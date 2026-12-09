@@ -8,8 +8,9 @@
 export const PROFILES_KEY = 'datajack:profiles'
 
 /**
- * The profile's settings; each game's own under `<this>:game:<game>`, when the player gave it some,
- * and under `<this>:game:<game>:aside` while the game uses the profile's, to come back when chosen again.
+ * The profile's settings. When the player gave a game settings of its own, they are kept under
+ * `<this>:game:<game>`. While the game uses the profile's settings instead, its own are set aside
+ * under `<this>:game:<game>:aside`, to come back when the player chooses them again.
  */
 export const settingsKey = (profileId: string) => `datajack:settings:${profileId}`
 export const gameSettingsKey = (profileId: string, gameId: string) => `${settingsKey(profileId)}:game:${gameId}`

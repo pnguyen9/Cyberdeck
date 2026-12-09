@@ -616,3 +616,20 @@ One line per task, added in the task's own commit.
   failures author-css, fonts and sample-page-cuts; desktop checks not run on this machine. The lint
   guard's allowlist loses `defaultEnvironment`. Item 7 is complete. Next: item 8, the densest
   comments rewritten as plain sentences.
+- Item 8, first pass (2026-12-09): the densest comments rewritten as plain sentences, this commit.
+  About 50 comments, chosen by a scan of packed clauses, semicolons and parentheses: long clauses
+  split into short sentences, version and format lists written as bullet lists, every fact and why
+  kept. Three doc comments separated from their declaration by later code were moved back to it
+  (`Counter` in `storyFormat.ts`, `readAskNumber` in `readControl.ts`, `removeChapter` in
+  `projectEdits.ts`), and two pairs of stacked doc comments on one declaration merged
+  (`restoreBackup`, `addFiles` in `openProject.ts`). No development history was found to remove: the
+  remaining "no longer" and "now" describe the story, not the code's past. Files covered:
+  `storyFormat`, `storeImport`, `storyRuntime`, `readControl`, `projectEdits`, `nameIndex`,
+  `gameArchive`, `explore`, `progressMap`, `openProject`, `TagTextEditor`, `useStoryboardEditing`,
+  `useStoryboardSelection`, PlayerView, MapView, StagePicture, `aboutApp`, `useAutoMode`,
+  `useNewGameQuestion`, `useProgress`, LibraryView, `sampleShelf`, ProfilesView, `profileFile`,
+  `profileKeys`; StoryboardTab, SettingsPanel and the library presenters were read and left as they
+  are. Comments only: no code line changed. Tests: 890; typecheck passes; ESLint 0 errors on the
+  changed files. Later passes may take the next densest ones (`profileFile`'s format, `matchAssets`,
+  `progress.ts`, `counterNumbers`, `exportText`, `touchTracker`). Next: the closing phase, step A,
+  the architecture audit by a fresh reviewer.

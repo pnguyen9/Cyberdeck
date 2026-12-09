@@ -82,11 +82,13 @@ export interface AboutApp {
 const ABOUT_APP: InjectionKey<AboutApp> = Symbol('about-app')
 
 /**
- * Given once at the application's root: its version (`__APP_VERSION__`) and how the page runs, for
- * its first screen and the setting of its look; its own look, kept under `<name>:look` or `lookKeys`;
- * the page's media queries, the system's facts and the full screen; and on a web host, the service
- * worker that keeps the application offline
- * and tells of new versions (never on the development server, whose files change as they are edited).
+ * Given once at the application's root. It provides:
+ * - the application's version (`__APP_VERSION__`) and how the page runs, for its first screen and the
+ *   setting of its look;
+ * - the application's own look, kept under `<name>:look` or `lookKeys`;
+ * - the page's media queries, the system's facts and the full screen;
+ * - on a web host, the service worker that keeps the application offline and tells of new versions.
+ *   There is none on the development server, whose files change as they are edited.
  */
 export function provideApp(options: AppOptions): AboutApp {
   const { page } = options

@@ -52,10 +52,6 @@ export interface Decision {
 }
 
 /**
- * A number the story counts with, `[counter: Trust = 2]`: added to, set, and compared. One never
- * changed holds `initial`. Since 1.3.
- */
-/**
  * A numbered row of values under one name, `[list: Board = 16 × none]`, its places counted from 1:
  * names, as a decision's values are, read back as numbers by counters. Since 3.0.
  */
@@ -101,10 +97,10 @@ export interface StoredTake {
 export const MAXIMUM_GRID = { columns: 30, rows: 24 } as const
 
 /**
- * `[choice: Cell grid 4 × 4 from Shown with tile]`: a choice shown as rows of picture buttons, numbered
- * from 1 left to right, top to bottom; each shows the picture of `characterId` named like the value
- * its place of the list holds (the value itself without one); picking one gives the counter its
- * number. Since 3.0.
+ * `[choice: Cell grid 4 × 4 from Shown with tile]`: a choice shown as rows of picture buttons. The
+ * buttons are numbered from 1, left to right and top to bottom. Each one shows the picture of
+ * `characterId` named like the value at its place in the list, or the value itself when there is no
+ * such picture. Picking a button gives the counter its number. Since 3.0.
  */
 export interface StoredGrid {
   type: 'grid'
@@ -130,11 +126,14 @@ export interface StoredGrid {
 export type ClockValue = 'hour' | 'weekday' | 'timeAway' | 'now'
 
 /**
- * Counters every story has without declaring them, which it tests and shows as any other but never
- * changes: `hour` (0 to 23), `weekday` (1 for Monday to 7 for Sunday), `time away` (minutes since the
- * profile last played the game, 0 the first time), `now` (seconds since 1970, to time the player:
- * since 3.2). A counter or a decision the story declares under
- * one of these names is its own instead.
+ * Counters every story has without declaring them. A story tests and shows them like any other
+ * counter, but never changes them:
+ * - `hour`: 0 to 23;
+ * - `weekday`: 1 for Monday to 7 for Sunday;
+ * - `time away`: the minutes since the profile last played the game, 0 the first time;
+ * - `now`: the seconds since 1970, to time the player. Since 3.2.
+ *
+ * A counter or a decision the story declares under one of these names hides the clock's.
  */
 export const CLOCK_COUNTERS: readonly { clock: ClockValue; name: string }[] = [
   { clock: 'hour', name: 'hour' },
@@ -143,6 +142,10 @@ export const CLOCK_COUNTERS: readonly { clock: ClockValue; name: string }[] = [
   { clock: 'now', name: 'now' },
 ]
 
+/**
+ * A number the story counts with, `[counter: Trust = 2]`: added to, set, and compared. One never
+ * changed holds `initial`. Since 1.3.
+ */
 export interface Counter {
   id: string
   name: string
@@ -236,10 +239,10 @@ export interface Frames {
 }
 
 /**
- * What players may see of what they hold, in the window of what they collected: decisions and
- * counters by identifier, shown always or once the profile has reached an ending; counters shown
- * while they are not zero, since 3.7, kept only by projects that have some; and the endings
- * reached. Nothing, unless the author says so. Since 2.0.
+ * What players may see of what they hold, in the window of what they collected. Since 2.0.
+ * Decisions and counters are listed by identifier, shown always or once the profile has reached an
+ * ending. Since 3.7, counters may also be shown while they are not zero; only projects that have
+ * some keep that list. The endings reached may be shown too. Nothing is shown unless the author says so.
  */
 export interface ShownToPlayers {
   always: string[]
@@ -408,10 +411,11 @@ export interface GameDetails {
 }
 
 /**
- * How characters' pictures are drawn. `fullBody`, head to feet, standing on the bottom of the stage,
- * at most its height. `upperBody`, as most Japanese visual novels draw them: at a set height, taller
- * than the stage, the head near its top and the rest going past its bottom; `near` and `far` zoom
- * around the face rather than from the feet.
+ * How characters' pictures are drawn.
+ * - `fullBody`: head to feet, standing on the bottom of the stage, at most as tall as the stage.
+ * - `upperBody`: as most Japanese visual novels draw them. The picture has a set height, taller than
+ *   the stage, with the head near the top and the rest going past the bottom. `near` and `far` zoom
+ *   around the face, where `fullBody` zooms from the feet.
  */
 export type Framing = 'fullBody' | 'upperBody'
 
@@ -498,8 +502,9 @@ export type StageCommand =
   /** What players read when the game runs out of the chapters installed, until another says otherwise; null for the default. */
   | { type: 'continued'; text: string | null }
   /**
-   * A part played as a game, until turned off: no going back, saving or loading, no points on the
-   * map; `untilEnding`, the lock lifts once the player has reached an ending of the game. Since 3.2.
+   * A part played as a game, until turned off. The player cannot go back, save or load, and the map
+   * shows no points for it. With `untilEnding`, the lock lifts once the player has reached an ending
+   * of the game. Since 3.2.
    */
   | { type: 'gameMode'; on: boolean; untilEnding?: true }
   /** A part played forward only: no going back, saving or loading, the map recorded as usual. Since 3.2. */
@@ -647,8 +652,10 @@ export interface StoredUnset {
 }
 
 /**
- * Adds `amount` to a counter, `[add: Trust -1]`, gives it that value, `[set: Trust = 3]`, or a value
- * drawn from `amount` to `maximum`, `[set: Weather = random 1 6]`. Since 1.3; `random` since 1.5.
+ * Changes a counter in one of three ways. Since 1.3, and `random` since 1.5.
+ * - `[add: Trust -1]` adds `amount` to it.
+ * - `[set: Trust = 3]` gives it `amount`.
+ * - `[set: Weather = random 1 6]` gives it a value drawn from `amount` to `maximum`.
  */
 export interface StoredCount {
   type: 'count'
@@ -694,9 +701,9 @@ export interface StoredAsk {
 }
 
 /**
- * `[set: Drawn = random]`: one of the decision's values drawn at random, as `[set]` would give it;
- * `[set: Drawn = random not in Dealt]` leaves out the values another decision holds, by their names:
- * a card dealt is not dealt twice. Nothing left to draw, nothing changes. Since 2.1.
+ * `[set: Drawn = random]` gives the decision one of its values, drawn at random, as `[set]` would.
+ * `[set: Drawn = random not in Dealt]` leaves out the values whose names another decision holds, so
+ * that a card dealt is not dealt twice. When nothing is left to draw, nothing changes. Since 2.1.
  */
 export interface StoredDraw {
   type: 'draw'
@@ -751,8 +758,9 @@ export interface GaugeLook {
 }
 
 /**
- * `[gauge: HP / {MaxHP} top right = {Name}]`: a counter shown on the stage as a bar, following what
- * it holds until taken away; `shown` null takes it away, `counterId` null every bar. Since 3.3.
+ * `[gauge: HP / {MaxHP} top right = {Name}]`: a counter shown on the stage as a bar, which follows
+ * what the counter holds until it is taken away. A null `shown` takes the bar away; a null
+ * `counterId` takes every bar away. Since 3.3.
  */
 export interface StoredGauge {
   type: 'gauge'

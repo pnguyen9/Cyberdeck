@@ -156,10 +156,6 @@ export function readAddition(text: string): { name: string; amount: number; from
   return name === '' || amount === null ? null : { name, amount }
 }
 
-/**
- * `Bet = 10, from 1 to {Money}` → the counter, the number proposed with the decimals it is written with, and the bounds, each a number or
- * `{Counter}`; either bound may go, or both. Null for anything else.
- */
 /** A number, or a counter in braces, `{Money}`: what an asked number or a gauge is bounded by. Null when it is neither. */
 function boundWritten(written: string): AskBound | null {
   if (written.startsWith('{')) {
@@ -169,6 +165,11 @@ function boundWritten(written: string): AskBound | null {
   return amount === null ? null : { type: 'amount', amount }
 }
 
+/**
+ * `Bet = 10, from 1 to {Money}` → the counter, the number proposed with the decimals it is written with,
+ * and the two bounds, each a number or a `{Counter}`. Either bound may be left out, or both. Null for
+ * anything else.
+ */
 export function readAskNumber(
   text: string,
 ): { counter: string; defaultAmount: number; decimals: number; minimum: AskBound | null; maximum: AskBound | null } | null {

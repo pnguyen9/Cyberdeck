@@ -33,12 +33,14 @@ export const SAMPLES_KEY = 'datajack:samples'
 export type SampleRecord = ReturnType<typeof createSampleRecord>
 
 /**
- * What the shelf installed, in a `Storage` (`localStorage`), for each profile, as each keeps its own
- * copy of a sample: `{ <profile>: { <sample>: <hash> } }`. The record of an earlier Datajack, from
- * before each profile had its own library, is `{ <sample>: <hash> }`: once the games installed then
- * went to the profiles there were (`adoptEarlier`), it becomes each one's own, and is dropped; until
- * then, it stands for any profile with none. If the record cannot be read or written, the shelf
- * offers updates.
+ * What the shelf installed for each profile, kept in a `Storage` (`localStorage`). Each profile keeps
+ * its own copy of a sample, so the record is `{ <profile>: { <sample>: <hash> } }`.
+ *
+ * Datajack versions from before each profile had its own library wrote `{ <sample>: <hash> }`. Once
+ * the games installed then have gone to the profiles there were (`adoptEarlier`), that record becomes
+ * each profile's own and is dropped. Until then, it stands for any profile that has no record.
+ *
+ * If the record cannot be read or written, the shelf offers updates.
  */
 export function createSampleRecord(storage: () => Storage) {
   const readAll = (): Record<string, unknown> => {

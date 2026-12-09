@@ -37,8 +37,9 @@ import type { SampleRecord } from './sampleShelf'
 import { useSampleShelf } from './useSampleShelf'
 
 /**
- * `openGames`: the game unfolded in each profile's library, kept while Datajack runs: back from
- * playing it, its panel is still open, its card focused. `sampleRecord`: what the shelf installed.
+ * `openGames`: the game unfolded in each profile's library, kept while Datajack runs, so that coming
+ * back from playing it finds its panel still open and its card focused. `sampleRecord`: what the
+ * shelf installed.
  */
 const props = defineProps<{
   library: GameLibrary

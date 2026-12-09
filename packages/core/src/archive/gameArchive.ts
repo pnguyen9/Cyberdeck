@@ -308,13 +308,18 @@ function comparesCounters(condition: StoredCondition): boolean {
 
 /**
  * The oldest format that holds the game, so that players who have not updated Datajack can still
- * play what it draws. 1.1, which Datajack 1.0 reads, unless the game uses what 1.0 would refuse
- * rather than leave out: a style property it does not know or a font file need 1.2 (Datajack 1.1);
- * counters, voices and videos need 1.3 (Datajack 1.2); names asked for, timed choices and captions
- * need 1.4 (Datajack 1.3); numbers drawn at random, and values other than names in the text, need 1.5
- * (Datajack 1.4), which an older player would show as written; several languages, memories forgotten,
- * lasting values, and timed choices, which offer the option waiting takes, need 2.0 (Datajack 2.0). What an older player
- * does not know besides, the CSS and title cards for 1.0, the journal for 1.4, it leaves out.
+ * play what it draws. The default is 1.1, which Datajack 1.0 reads. A game needs a later format when
+ * it uses something an older Datajack would refuse, not merely leave out:
+ * - a style property Datajack 1.0 does not know, or a font file: 1.2 (Datajack 1.1);
+ * - counters, voices and videos: 1.3 (Datajack 1.2);
+ * - names asked for, timed choices and captions: 1.4 (Datajack 1.3);
+ * - numbers drawn at random, and values other than names in the text, which an older player would
+ *   show as written: 1.5 (Datajack 1.4);
+ * - several languages, memories forgotten, lasting values, and timed choices that offer the option
+ *   waiting takes: 2.0 (Datajack 2.0).
+ *
+ * An older player leaves out the rest of what it does not know: the CSS and title cards for 1.0,
+ * the journal for 1.4.
  */
 export function playerFormatVersion(project: ProjectDocument, documents: readonly ChapterDocument[] = []): string {
   // An older Datajack refuses the nodes, conditions, commands and files it does not know: told the

@@ -28,10 +28,16 @@ const RESERVED_NAMES: ReadonlySet<string> = new Set(Object.values(RESERVED_STYLE
 export type NameKind = 'decision' | 'counter' | 'memory' | 'ending' | 'style' | 'scene'
 
 /**
- * How a place uses a name: a decision is declared, given a value by a choice or a `[set]`, emptied by
- * `[unset]`, tested by a condition; a counter declared, changed by `[add]` or `[set]`, tested; a
- * memory remembered, forgotten or tested; an ending reached or tested; a style declared or used by a page; a
- * scene played. A decision or a counter is also shown by a text, `{Mood}`.
+ * How a place uses a name:
+ * - a decision is declared, given a value by a choice or a `[set]`, emptied by `[unset]`, or tested
+ *   by a condition;
+ * - a counter is declared, changed by `[add]` or `[set]`, or tested;
+ * - a memory is remembered, forgotten or tested;
+ * - an ending is reached or tested;
+ * - a style is declared or used by a page;
+ * - a scene is played.
+ *
+ * A decision or a counter may also be shown by a text, `{Mood}`.
  */
 export type UseRole =
   'declared' | 'chosen' | 'set' | 'unset' | 'changed' | 'tested' | 'shown' | 'remembered' | 'forgotten' | 'reached' | 'used' | 'played'

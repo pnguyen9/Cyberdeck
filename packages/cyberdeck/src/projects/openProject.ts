@@ -96,8 +96,9 @@ export interface FileMatch {
 }
 
 /**
- * The files given, a zip among them standing for the files it holds, as if they had been unzipped and
- * dropped: its folders are passed over, and what systems add beside the files (`__MACOSX`, `._x`, `.DS_Store`).
+ * The files given, with each zip among them replaced by the files it holds, as if it had been
+ * unzipped and its files dropped. Its folders are passed over, and so is what systems add beside
+ * the files (`__MACOSX`, `._x`, `.DS_Store`).
  */
 async function withZipsOpened(files: readonly GivenFile[]): Promise<GivenFile[]> {
   const opened: GivenFile[] = []
@@ -151,10 +152,11 @@ export async function createNewProject(
   return project
 }
 
-/** Restores a backup, replacing the project of the same identifier if there is one. */
 /**
- * Restores a backup, or a game exported, for an author who no longer has the project: its chapters
- * left out are said, so that they know what to bring back. Throws the backup's error for anything else.
+ * Restores a backup, replacing the project of the same identifier if there is one. A game exported
+ * is restored too, for an author who no longer has the project: the result counts the chapters it
+ * left out, so that the author knows what to bring back. A file that is neither throws the backup's
+ * error.
  */
 export async function restoreBackup(
   store: ProjectStore,
@@ -205,9 +207,10 @@ export function freshCopyName(name: string, existingNames: readonly string[]): s
 }
 
 /**
- * Makes a new project from a game archive, such as a sample: the story's text, its files and settings
- * as the game carries them, under a new identifier, so that no project is replaced or merged into,
- * and the previews of the new one start from nothing. Unlike `restoreBackup`, nothing is deleted.
+ * Makes a new project from a game archive, such as a sample, with the story's text, files and
+ * settings as the game carries them. The project gets a new identifier, so that no project is
+ * replaced or merged into, and its previews start from nothing. Unlike `restoreBackup`, it deletes
+ * nothing.
  */
 export async function createProjectFromGame(
   store: ProjectStore,
@@ -380,11 +383,10 @@ export class OpenProject {
     return applied.chapters
   }
 
-  /** Gives each file to the entry named like it, replacing the file it had; files of no entry are reported. */
   /**
-   * Gives each file to the entry it is named after; a font file makes a font of its name, measured
-   * by `measureFont` (how much wider than the text box's font it draws), for pages in it to fit.
-   * Entries are described in `locale`.
+   * Gives each file to the entry it is named after, replacing the file it had. Files of no entry are
+   * reported. A font file makes a font of its name, measured by `measureFont`: how much wider it
+   * draws than the text box's font, so that pages in it fit. Entries are described in `locale`.
    */
   async addFiles(
     files: readonly GivenFile[],
@@ -736,9 +738,10 @@ export class OpenProject {
   }
 
   /**
-   * The story ready to play at a page or choice, as a save made there would resume it: a path to
-   * it is searched from the start of its chapter, then of the story, then with every memory and
-   * ending taken as known. `note` says when the path is only possible that way, or not at all.
+   * The story ready to play at a page or choice, as a save made there would resume it. A path to it
+   * is searched from the start of its chapter, then from the start of the story, then with every
+   * memory and ending taken as known. `note` says when the path is only possible that last way, or
+   * when there is none at all.
    */
   async previewFrom(
     chapterId: string,

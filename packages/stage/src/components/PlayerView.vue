@@ -190,9 +190,9 @@ const {
 } = playback
 
 /**
- * In a part played as a game, `[game mode]`, or forward only, `[no going back]`, the player cannot go
- * back, save or load; a lock `until an ending` lifts once they have reached an ending of the game.
- * The reason the player is told, null while nothing is locked.
+ * The reason the player is told why they cannot go back, save or load; null while nothing is locked.
+ * A part played as a game, `[game mode]`, or forward only, `[no going back]`, locks them. A lock
+ * `until an ending` lifts once the player has reached an ending of the game.
  */
 const lockedNote = computed((): string | null => {
   const lock = playback.lock.value
@@ -336,8 +336,9 @@ const announcement = computed(() => {
 })
 const missingChapters = computed(() => isMissingChapters(props.story))
 /**
- * What an end without an ending says: the end, or, in a game missing chapters, that the story goes
- * on, in the words the story last gave with `[to be continued: …]`, or by default.
+ * What an end without an ending says. Usually that is the end. In a game missing chapters, it says
+ * the story goes on, in the words the story last gave with `[to be continued: …]` or else in the
+ * default words.
  */
 const endWords = computed(() => missingChapters.value
   ? snapshot.value.stage.continuedText ?? storyText.value.toBeContinued
@@ -480,9 +481,9 @@ function onActed(isNewStep: boolean) {
 
 /**
  * `time away` counts from when the player last decided something or left the game, even after a long
- * while on its end screen. Opening the map notes it, and so does hiding or closing the window, as far
- * as the browser lets the write finish: phones often close an app hidden in the background without a
- * word.
+ * while on its end screen. Opening the map notes the time. So does hiding or closing the window, as
+ * far as the browser lets the write finish: phones often close an app hidden in the background
+ * without warning.
  */
 function notePlayedWhenHidden() {
   if (document.visibilityState === 'hidden') {
@@ -597,9 +598,9 @@ function onKeydown(event: KeyboardEvent) {
 /** Shared with the grid's tiles, whose long press may come to the stage as a click. */
 const touchSurroundings: TouchSurroundings = { scheduler, clicks: createSwallowedClicks(clock) }
 /**
- * A finger on the stage: a tap is the browser's click, a long press the right button's action, a
- * swipe to the right goes back and one to the left moves on. Touches starting on a button, a field
- * or a grid's tile are theirs, and an open panel takes its own.
+ * A finger on the stage. A tap is the browser's click, and a long press does the right button's
+ * action. A swipe to the right goes back, and a swipe to the left moves on. A touch starting on a
+ * button, a field or a grid's tile is left to it, and an open panel handles its own touches.
  */
 const touch = createTouchTracker({
   accepts: event =>
@@ -641,9 +642,10 @@ const scale = useStageScale(viewport)
 const { isFullscreen, toggleFullscreen } = useFullscreen(() => showNotice(text.value.fullscreenUnavailable))
 
 /**
- * The interface (text box, menus, panels) is laid out on a stage this many times smaller, then drawn
- * that much larger over the pictures, which keep the whole stage: everything in it grows, a game's
- * own CSS included, and its layout fits the smaller stage.
+ * How many times larger the interface is drawn: the text box, menus and panels. They are laid out on
+ * a stage this many times smaller, then scaled up by as much over the pictures, which keep the whole
+ * stage. So everything in the interface grows, a game's own CSS included, and its layout fits the
+ * smaller stage.
  */
 const interfaceScale = computed(() => settings.value.interfaceScale)
 const interfaceStage = computed(() => ({ width: STAGE_WIDTH / interfaceScale.value, height: STAGE_HEIGHT / interfaceScale.value }))
@@ -655,9 +657,9 @@ const menuRight = computed(() => (interfaceStage.value.width - boxWidth.value) /
 const textScale = computed(() => drawnTextScale(settings.value) / interfaceScale.value)
 
 /**
- * The menu stays above the text box, which grows with text the player chose larger. Without a text
- * box, it keeps its place on the stage, whatever the interface's size, but over a choice drawn
- * below, which takes the text box's place.
+ * The menu stays above the text box, which grows when the player chooses larger text. Without a text
+ * box, the menu keeps its place on the stage whatever the interface's size. The exception is a
+ * choice drawn below: it takes the text box's place, and the menu stays above it.
  */
 const QUICK_MENU_BOTTOM = 310
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
@@ -702,8 +704,9 @@ function observeHeight(element: () => unknown, onHeight: (height: number | null)
 const gaugeStackSizes = ref<GaugeStackSizes>({})
 
 /**
- * How far the gauges' stacks reach into the stage: the top ones from its top edge, the bottom ones
- * from its bottom edge, standing above the menu as it is now, the widest from its side; 0 where none stands.
+ * How far the gauges' stacks reach into the stage. The top stacks are measured from the top edge.
+ * The bottom stacks stand above the menu, folded or not, and are measured from the bottom edge.
+ * The widest stack is measured from its side. Where no stack stands, 0.
  */
 const gaugeReach = computed(() => {
   const reach = { top: 0, bottom: 0, side: 0 }
@@ -722,9 +725,9 @@ const gaugeReach = computed(() => {
 const GRID_MARGIN = { top: 40, around: 24 }
 
 /**
- * The grid of a `[grid]` takes the stage above the menu, as wide as the text box at most, clear of
- * the gauges: between their stacks, or below and above them across the stage, whichever draws its
- * tiles larger.
+ * The grid of a `[grid]` takes the stage above the menu, at most as wide as the text box, and stays
+ * clear of the gauges. It fits either between their stacks or across the stage below and above them,
+ * whichever draws its tiles larger.
  */
 const gridArea = computed(() => {
   const menuGap = quickMenuTop.value + GRID_MARGIN.around

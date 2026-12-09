@@ -400,10 +400,10 @@ export function createProfileTransfer({ store, library, locks, storage, now }: P
     },
 
     /**
-     * Makes a new profile of the file, of that name: a new identifier, never the file's, so that it
-     * takes the place of no profile here. If anything of it cannot be written, the profile is
-     * removed again, as the player removes one (on the desktop, saves already written stay in its
-     * folder), and the error thrown.
+     * Makes a new profile of the file, under that name. The profile gets a new identifier, never the
+     * file's, so that it takes the place of no profile here. If any part of it cannot be written, the
+     * profile is removed again, as when the player removes one, and the error is thrown. On the
+     * desktop, saves already written then stay in its folder.
      */
     async importFile(contents: ProfileContents, name: string, saveFolder: string | null): Promise<ImportOutcome> {
       const { lastUsedId } = await store.list()
