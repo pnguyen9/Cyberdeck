@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
-import { inScope, stopScopes } from '../../../stage/tests/effectScopes'
-import { memoryStorage } from '../../../stage/tests/memoryStorage'
+import { inScope, memoryStorage, stopScopes } from '@cyberdeck/stage/testing'
 import { createEditorSettings } from '../../src/settings/editorSettings'
 import { createLanguageChoice } from '../../src/settings/languageChoice'
 import { createShortcutStore } from '../../src/shortcuts/shortcutStore'

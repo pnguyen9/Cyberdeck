@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { verticalNeighbour } from '../../src/projects/storyboard/boardGeometry'
-import { stopScopes } from '../../../stage/tests/effectScopes'
+import { stopScopes } from '@cyberdeck/stage/testing'
 import { settle, storyboardOver } from './storyboardHarness'
 
 afterEach(stopScopes)

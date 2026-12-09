@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { addressToOpen, isProjectLink } from '../../../desktop/src/projectLinks.js'
-import { DOWNLOADS_ADDRESS } from '../../../stage/src/app/projectAddresses.js'
+import { addressToOpen, isProjectLink } from '../src/projectLinks.js'
+import { DOWNLOADS_ADDRESS } from '../src/projectAddresses.js'
 
 describe('the links the desktop page may open', () => {
   it('are the repository and the published site, and what is under them', () => {

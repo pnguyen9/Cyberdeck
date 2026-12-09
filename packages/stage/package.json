@@ -6,7 +6,9 @@
   "description": "What shows a story, shared by Datajack and Cyberdeck's preview: stage, textbox, choices, log, saves panel, inputs",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./splash": "./src/app/splash.ts",
+    "./testing": "./tests/testing.ts"
   },
   "scripts": {
     "test": "vitest run",
@@ -15,6 +17,7 @@
   },
   "dependencies": {
     "@cyberdeck/core": "*",
+    "@cyberdeck/desktop": "*",
     "vue": "3.5.44"
   },
   "devDependencies": {

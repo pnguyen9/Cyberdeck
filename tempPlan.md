@@ -779,3 +779,17 @@ One line per task, added in the task's own commit.
   samples-new-project, progress-file, project-from-game, interface-size, time-away, end-new-game, french). Desktop checks not
   run on this machine (cyberdeck-desktop, library-desktop, library-per-profile-desktop,
   profiles-desktop, profile-export-desktop cover the electron and desktop-store changes). Next: task A4.
+- Task A4 (2026-12-09): package boundaries. Stage exports `@cyberdeck/stage/testing` (`tests/testing.ts`:
+  `inScope`, `stopScopes`, `createFakeTimers`, `memoryStorage`), used by cyberdeck's and datajack's tests;
+  an ESLint rule keeps it out of every `src`, and the web builds hold none of it. `@cyberdeck/stage/splash`
+  gives `webBuild.test.ts` the splash id. The project addresses moved to desktop
+  (`src/projectAddresses.ts`, exported as `@cyberdeck/desktop/addresses`), imported by `projectLinks.ts`
+  and by stage's `aboutApp.ts`, stage now declaring `@cyberdeck/desktop`. `projectLinks.test.ts` moved
+  to `packages/desktop/tests`; desktop runs vitest in `npm test` and typechecks its tests. No relative
+  import crosses packages in `src`, `tests` or `electron` (the electron Vite configs and the root
+  `webBuild.ts` still reach into `desktop/src` and `stage/src`). Cosmetic: `ShortcutId` and
+  `ShortcutScreen` in `shortcuts/shortcutTypes.ts` (no more cycle with `shortcutMessages.ts`), and the
+  `blob:` note of `secureApp.ts` on the content security policy. Tests: 906 (desktop 5); typecheck
+  passes; ESLint clean on the changed files; both web builds pass. Web checks pass: online, shortcuts,
+  editor-web, library-web. Desktop checks not run on this machine (cyberdeck-desktop and
+  library-desktop cover the links and the security policy). Next: task A5.

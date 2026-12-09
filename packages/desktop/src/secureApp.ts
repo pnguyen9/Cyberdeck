@@ -46,7 +46,6 @@ export interface SecureAppOptions {
   start: (context: ChannelContext) => { channels: Record<string, ChannelHandler>; routes?: FileRoute[] }
 }
 
-/** Images and sounds dropped in the page are `blob:` addresses, read back when exported. */
 /** The system's own dialog before closing on changes not saved, in the system's language. */
 const UNSAVED_CHANGES_DIALOG = {
   en: { keepEditing: 'Keep editing', close: 'Close without saving', message: 'Changes are not saved', detail: 'Closing now loses them.' },
@@ -58,6 +57,7 @@ const UNSAVED_CHANGES_DIALOG = {
   },
 }
 
+/** What the page may load. Images and sounds dropped in the page are `blob:` addresses, read back when exported. */
 const CONTENT_SECURITY_POLICY = [
   "default-src 'self'",
   "script-src 'self'",

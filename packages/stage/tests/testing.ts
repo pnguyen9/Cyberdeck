@@ -1,0 +1,7 @@
+/**
+ * The test helpers other packages' tests share, as `@cyberdeck/stage/testing`. Only tests import
+ * them: no application code does, so no build includes them.
+ */
+export { inScope, stopScopes } from './effectScopes'
+export { createFakeTimers, type FakeTimers } from './fakeTimers'
+export { memoryStorage } from './memoryStorage'

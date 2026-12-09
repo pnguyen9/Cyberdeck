@@ -1,5 +1,8 @@
 import { readStoredJson, writeStoredJson, type Locale } from '@cyberdeck/stage'
 import { shortcutMessages } from '../i18n/shortcutMessages'
+import type { ShortcutId, ShortcutScreen } from './shortcutTypes'
+
+export type { ShortcutId, ShortcutScreen } from './shortcutTypes'
 
 /**
  * The editor's keyboard shortcuts: what each action is, where it applies, and its keys. Authors may
@@ -16,49 +19,6 @@ export interface KeyChord {
   alt: boolean
   shift: boolean
 }
-
-/** Where shortcuts apply, named in English: `shortcutMessages` says them in each language. */
-export type ShortcutScreen = 'Storyboard' | 'Editing a page' | 'Everywhere'
-
-export type ShortcutId =
-  | 'focusPrevious'
-  | 'focusNext'
-  | 'focusAbove'
-  | 'focusBelow'
-  | 'focusFirst'
-  | 'focusLast'
-  | 'moveSelectionBack'
-  | 'moveSelectionForward'
-  | 'moveSelectionUp'
-  | 'moveSelectionDown'
-  | 'cut'
-  | 'paste'
-  | 'leave'
-  | 'toggleSelected'
-  | 'selectAll'
-  | 'edit'
-  | 'addPage'
-  | 'addBlock'
-  | 'editBlock'
-  | 'previewFromHere'
-  | 'remove'
-  | 'undo'
-  | 'save'
-  | 'cancel'
-  | 'enterTagBefore'
-  | 'enterTagAfter'
-  | 'showShortcuts'
-  | 'goToBoard'
-  | 'togglePanel'
-  | 'previousTab'
-  | 'nextTab'
-  | 'tabStoryboard'
-  | 'tabImport'
-  | 'tabCast'
-  | 'tabDetails'
-  | 'tabDefinitions'
-  | 'tabIndex'
-  | 'tabExport'
 
 export interface ShortcutAction {
   id: ShortcutId

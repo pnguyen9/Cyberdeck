@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { cacheNameOf, filesToKeep, manifestOf, serviceWorkerOf, versionOf, webApp } from '../../../webBuild'
-import { SPLASH_ID } from '../../stage/src/app/splash'
+import { SPLASH_ID } from '@cyberdeck/stage/splash'
 
 const folder = new URL('..', import.meta.url).pathname
 

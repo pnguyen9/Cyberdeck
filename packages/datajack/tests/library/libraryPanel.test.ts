@@ -1,7 +1,7 @@
 import { required } from '@cyberdeck/core'
 import { afterEach, describe, expect, it } from 'vitest'
 import { shallowRef } from 'vue'
-import { inScope, stopScopes } from '../../../stage/tests/effectScopes'
+import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { describeSampleReport, libraryMessages } from '../../src/i18n/libraryMessages'
 import type { SampleIndexEntry } from '@cyberdeck/stage'
 import type { InstallOutcome, LibraryEntry } from '../../src/library/gameLibrary'

@@ -88,6 +88,13 @@ export default defineConfigWithVueTs(
     },
   },
   {
+    // The shared test helpers stay out of the applications' builds.
+    files: ['packages/*/src/**'],
+    rules: {
+      'no-restricted-imports': ['error', { paths: [{ name: '@cyberdeck/stage/testing', message: 'Test helpers are for tests only.' }] }],
+    },
+  },
+  {
     // Size guards, warnings until the closing audit splits what exceeds them; then they become errors set just above the largest.
     files: ['packages/*/src/**/*.ts', 'packages/*/src/**/*.vue', 'packages/*/electron/**/*.ts'],
     rules: {

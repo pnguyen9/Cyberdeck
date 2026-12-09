@@ -1,4 +1,4 @@
-import type { ShortcutId, ShortcutScreen } from '../shortcuts/shortcuts'
+import type { ShortcutId, ShortcutScreen } from '../shortcuts/shortcutTypes'
 
 const en = {
   screens: {

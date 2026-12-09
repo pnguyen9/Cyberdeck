@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { removeNodes, required } from '@cyberdeck/core'
 import { NEW_BLOCK } from '../../src/projects/storyboard/useStoryboardEditing'
-import { stopScopes } from '../../../stage/tests/effectScopes'
+import { stopScopes } from '@cyberdeck/stage/testing'
 import { settle, storyboardOver, type StoryboardHarness } from './storyboardHarness'
 
 afterEach(stopScopes)

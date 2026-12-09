@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { inScope, stopScopes } from '../../../stage/tests/effectScopes'
-import { createFakeTimers } from '../../../stage/tests/fakeTimers'
+import { createFakeTimers, inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { usePinWait } from '../../src/profiles/pinWait'
 
 afterEach(stopScopes)

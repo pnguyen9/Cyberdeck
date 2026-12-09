@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
-import { stopScopes } from '../../../stage/tests/effectScopes'
+import { stopScopes } from '@cyberdeck/stage/testing'
 import { describeLibraryProblem, describeLibraryStatus, libraryMessages } from '../../src/i18n/libraryMessages'
 import { droppedSave, gameLanguage, libraryCard, readSaveOrProgress, resumeLanguage } from '../../src/library/libraryCards'
 import { PROGRESS_FILE_KEPT_MILLISECONDS } from '../../src/library/useLibraryGames'

@@ -12,7 +12,7 @@ import { useStoryboardBoard } from '../../src/projects/storyboard/useStoryboardB
 import { useStoryboardEditing } from '../../src/projects/storyboard/useStoryboardEditing'
 import { useStoryboardMoves } from '../../src/projects/storyboard/useStoryboardMoves'
 import { useStoryboardSelection } from '../../src/projects/storyboard/useStoryboardSelection'
-import { inScope } from '../../../stage/tests/effectScopes'
+import { inScope } from '@cyberdeck/stage/testing'
 import { memoryProjectStore } from './memoryProjectStore'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
