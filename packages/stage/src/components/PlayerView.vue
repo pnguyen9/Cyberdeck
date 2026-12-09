@@ -3,10 +3,11 @@ import { computed, onMounted, onUnmounted, provide, ref, useTemplateRef, watch }
 import { describeInput, firstKeyOf, isPlainKeyPress, type PlayerAction } from '../input/bindings'
 import { usePlayerInput, type PlayerPanel } from '../input/usePlayerInput'
 import { createSwallowedClicks, createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
+import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
 import { storyLocale, storyMessages } from '../i18n/storyMessages'
-import { defaultPlayerSettings, drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
+import { drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
 import {
   createStageCatalog,
   minutesAway,
@@ -44,7 +45,6 @@ import FullScreenText from './FullScreenText.vue'
 import GaugePanel from './GaugePanel.vue'
 import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
 import { usePictureSurroundings } from './pictureSurroundings'
-import { spriteFeet } from './spriteFeet'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
 import { createBrowserClock, createBrowserScheduler, currentDate } from '../platform/browserTimers'
 import { createBrowserAudio } from '../platform/browserAudio'
@@ -84,19 +84,20 @@ const props = defineProps<{
 /** `newGame`: the end screen asks for the game again from its start, as the library's *New game* starts it. */
 const emit = defineEmits<{ leave: []; map: []; newGame: []; ownSettings: [isOwn: boolean] }>()
 /** The player's choices: text speed, volumes, inputs. The application keeps them. */
-const settings = defineModel<PlayerSettings>('settings', { default: defaultPlayerSettings })
+const settings = defineModel<PlayerSettings>('settings', { required: true })
 /** The application's language, which the Settings panel offers when the application gives it. */
 const languageChoice = defineModel<LanguageChoice>('languageChoice')
 
 const locale = useLocale()
+const keyboardLayout = useKeyboardLayout()
 const text = useMessages(playerMessages)
 /** The end screen speaks the game's language, whoever plays it. */
 const storyText = computed(() => storyMessages[storyLocale(props.story.project)])
-const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value))
+const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
 /** The key a menu's button shows beside its name, when the player asks for them (`showKeys`); empty for none. */
 function menuKey(action: PlayerAction): string {
   const key = settings.value.showKeys ? firstKeyOf(settings.value.bindings, action) : undefined
-  return key === undefined ? '' : describeInput(key, locale.value)
+  return key === undefined ? '' : describeInput(key, locale.value, keyboardLayout.value)
 }
 
 const bindings = computed(() => settings.value.bindings)
@@ -209,7 +210,7 @@ const { slotSummaries, saveFile, autosave, openSlots, pickSlot, resume, writing:
   now,
   scheduler,
   files: createBrowserSaveFiles(),
-  drawStage: stage => stagePicture(stage, catalog),
+  drawStage: stage => stagePicture(stage, catalog, feet.known),
   progress: playerProgress,
   playback,
   replayVoice,
@@ -218,7 +219,7 @@ const { slotSummaries, saveFile, autosave, openSlots, pickSlot, resume, writing:
   messages: () => text.value,
   showNotice,
 })
-const { pictures } = usePictureSurroundings()
+const { pictures, feet } = usePictureSurroundings()
 const { prepareAhead } = usePicturesAhead({
   runtime,
   story: () => props.story,
@@ -226,7 +227,7 @@ const { prepareAhead } = usePicturesAhead({
   scheduler,
   clock,
   readyPicture: url => void pictures.preparePicture(url),
-  readyFeet: url => void spriteFeet(url),
+  readyFeet: url => void feet.measure(url),
 })
 
 /** A grid of picture buttons, with what its list holds at each place. */

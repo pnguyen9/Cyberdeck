@@ -1,4 +1,4 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { describe, expect, it } from 'vitest'
 import {
   actionForKey,
   actionForMouseButton,
@@ -12,11 +12,8 @@ import {
   MOUSE_BUTTON,
   rebind,
 } from '../src/input/bindings'
-import { setKeyboardLayout } from '../src/input/keyboardLayout'
 
 describe('bindings', () => {
-  afterEach(() => setKeyboardLayout(null))
-
   it('maps the default keys, by physical position', () => {
     expect(actionForKey(DEFAULT_BINDINGS, 'Space')).toBe('advance')
     expect(actionForKey(DEFAULT_BINDINGS, 'ArrowLeft')).toBe('back')
@@ -82,11 +79,11 @@ describe('bindings', () => {
       { type: 'wheel', direction: 'up' },
     ] as const
 
-    expect(inputs.map(input => describeInput(input))).toEqual([
+    expect(inputs.map(input => describeInput(input, 'en', null))).toEqual([
       'Enter', 'Esc', 'Space', 'Backspace', 'Page Up', 'Keypad Enter', 'Keypad 5', 'Keypad Add', 'L', '3',
       'Right click', 'Mouse back button', 'Mouse button 8', 'Wheel up',
     ])
-    expect(inputs.map(input => describeInput(input, 'fr'))).toEqual([
+    expect(inputs.map(input => describeInput(input, 'fr', null))).toEqual([
       'Entrée', 'Échap', 'Espace', 'Retour arrière', 'Page préc.', 'Entrée (pavé numérique)', '5 (pavé numérique)', '+ (pavé numérique)', 'L', '3',
       'Clic droit', 'Bouton Précédent de la souris', 'Bouton 8 de la souris', 'Molette vers le haut',
     ])
@@ -102,15 +99,16 @@ describe('bindings', () => {
   })
 
   it('follows the letters printed on the player\'s keyboard, where the browser tells them', () => {
-    expect(defaultBindings()).toEqual(DEFAULT_BINDINGS)
-    setKeyboardLayout(new Map([['KeyQ', 'a'], ['KeyA', 'q'], ['Semicolon', 'm'], ['KeyM', ','], ['Digit1', '&']]))
-    const bindings = defaultBindings()
+    expect(defaultBindings(null)).toEqual(DEFAULT_BINDINGS)
+    const azerty = new Map([['KeyQ', 'a'], ['KeyA', 'q'], ['Semicolon', 'm'], ['KeyM', ','], ['Digit1', '&']])
+    const bindings = defaultBindings(azerty)
     expect([
       actionForKey(bindings, 'KeyQ'),
       actionForKey(bindings, 'Semicolon'),
       actionForKey(bindings, 'KeyA'),
       actionForKey(bindings, 'KeyL'),
     ]).toEqual(['auto', 'map', null, 'log'])
-    expect(['KeyQ', 'KeyM', 'Digit1', 'Space'].map(code => describeInput({ type: 'key', code }))).toEqual(['A', ',', '&', 'Space'])
+    expect(['KeyQ', 'KeyM', 'Digit1', 'Space'].map(code => describeInput({ type: 'key', code }, 'en', azerty)))
+      .toEqual(['A', ',', '&', 'Space'])
   })
 })

@@ -1,4 +1,5 @@
 import { computed, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
+import { useFullscreenPort } from '../app/fullscreen'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
 
 /**
@@ -6,16 +7,19 @@ import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
  * what to do when the browser refuses.
  */
 export function useFullscreen(onRefused: () => void = () => undefined) {
-  const isFullscreen = ref(document.fullscreenElement !== null)
-  const onChange = () => {
-    isFullscreen.value = document.fullscreenElement !== null
-  }
+  const fullscreen = useFullscreenPort()
+  const isFullscreen = ref(fullscreen.isActive())
   const toggleFullscreen = () => {
-    const change = document.fullscreenElement === null ? document.documentElement.requestFullscreen() : document.exitFullscreen()
+    const change = fullscreen.isActive() ? fullscreen.exit() : fullscreen.enter()
     change.catch(onRefused)
   }
-  onMounted(() => document.addEventListener('fullscreenchange', onChange))
-  onBeforeUnmount(() => document.removeEventListener('fullscreenchange', onChange))
+  let stopFollowing = () => {}
+  onMounted(() => {
+    stopFollowing = fullscreen.onChange(() => {
+      isFullscreen.value = fullscreen.isActive()
+    })
+  })
+  onBeforeUnmount(() => stopFollowing())
   return { isFullscreen, toggleFullscreen }
 }
 

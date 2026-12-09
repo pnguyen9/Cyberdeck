@@ -563,3 +563,42 @@ One line per task, added in the task's own commit.
   (as 7a says). Window and document event listeners in components (keys, full screen) stay: events,
   not reads. Next: item 7c, these and `defaultEnvironment`, which finish item 7 (both are small and
   the closing phase's lint guard needs them); then item 8, the densest comments as plain sentences.
+- Item 7, third part (2026-12-09): the last browser reads and module state of leaf modules passed
+  in, this commit. Stage's `app/system.ts` holds `SystemFacts` (`operatingSystemOf(userAgent)`: mac,
+  windows or other; the system's languages, read each time), and `app/fullscreen.ts` the
+  `FullscreenPort` (whether it is enabled and active, entering, leaving, its changes, the landscape
+  lock), both carried by `AppPage` from `createBrowserAppPage` (adapter `platform/browserFullscreen.ts`)
+  and provided by `provideApp` (`useSystemFacts`, `useFullscreenPort`). MapView names the Ctrl key
+  from the system's facts; `pinMessages.forgotDesktop` takes the system, given by PinDialog;
+  `systemLocale` and `localeOfChoice` take the languages, both App.vue files passing the page's;
+  `useLocale` outside an application is English. LandscapeOffer and `useFullscreen`
+  (`stageWindow.ts`) go through the port. `components/spriteFeet.ts` is `createSpriteFeet(readPixels)`,
+  its caches per instance, the picture read by `browserPixelReader` (`platform/browserPictures.ts`),
+  created by each App.vue and provided in `PictureSurroundings` (`feet`) to StageView, PlayerView and
+  `stagePicture` (which takes `knownFeet`). `input/keyboardLayout.ts` keeps no layout:
+  `readKeyboardLayout` resolves with a ref of the layout (filled later by a slow read), which each
+  main.ts gives the application through `keyboardLayoutPlugin` and screens read with
+  `useKeyboardLayout`; `printedOn`, `codePrinting`, `defaultBindings`, `describeInput`,
+  `defaultPlayerSettings`, `parsePlayerSettings` and `createStorageSettingsStore` (a getter, read
+  when the settings are) take it, and PlayerView's settings are required. No behaviour changes. Tests:
+  `stage/tests/system.test.ts` (3), `spriteFeet.test.ts` (+3), `keyboardLayout.test.ts` (3), the
+  bindings and settings tests on layouts passed in, 888 in all; typecheck passes; ESLint 0 errors on
+  the changed files, the new files no warnings. Every web check passes except the known machine
+  failures author-css, fonts and sample-page-cuts; desktop checks (cyberdeck-desktop,
+  library-desktop, library-per-profile-desktop, profile-export-desktop, profiles-desktop,
+  video-desktop) not run on this machine, each starting from a main.ts and App.vue changed here.
+  Deliberately left at root or adapter level, for the lint guard's allowlist: stage's `platform/`
+  files (`browserTimers`, `browserAudio`, `browserSaveFiles`, `browserPage`, `browserKeyboard`,
+  `browserPictures`, `browserFullscreen`), both applications' `platform/desktopBridge.ts`, the App.vue
+  files (`window.localStorage` getters, `document` for the sample loader, `crypto.randomUUID`,
+  `document.documentElement.lang`) and main.ts files, `indexedDbProjectStore.ts` and
+  `indexedDbLibraryStorage.ts` (IndexedDB adapters, the first asking `navigator.storage` to persist),
+  `stagePicture.ts` (a save's picture drawn on a canvas, its images loaded once per page: a browser
+  drawing in all but its folder), `new Date(text)` reading a stored date, and until 7d core's
+  `defaultEnvironment`. Window and document event listeners in components (keys) stay: events, not
+  reads. Left for item 7d: core's `defaultEnvironment` in `format/storyFormat.ts`
+  (`crypto.randomUUID` and `new Date()` as the default environment of core's edits, `storeImport`,
+  `createProject` and Cyberdeck's `openProject.ts`): the environment made required, the roots
+  passing one over `currentDate` and `crypto.randomUUID`, tests and checks a fixed one (about 150
+  calls); kept apart to fit one context. Next: item 7d, which finishes item 7; then item 8, the
+  densest comments as plain sentences.

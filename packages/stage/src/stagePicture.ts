@@ -1,5 +1,5 @@
 import { effectiveFacing, type StageCatalog, type StageState } from '@cyberdeck/core'
-import { knownFeet } from './components/spriteFeet'
+import type { SpriteFeet } from './components/spriteFeet'
 import { STAGE_HEIGHT, STAGE_WIDTH } from './textboxLayout'
 
 /** A sixth of the stage, the shape of the game's cover: enough to recognise a moment in a list of saves. */
@@ -37,10 +37,10 @@ function drawCovering(context: CanvasRenderingContext2D, image: HTMLImageElement
 
 /**
  * The stage as it stands, as a small JPEG picture for a save: its background, its characters where
- * they stand, an illustration over them, a screen faded out. Names without a file are left out. Null
- * where the browser cannot draw.
+ * they stand (around their feet, where `knownFeet` tells them), an illustration over them, a screen
+ * faded out. Names without a file are left out. Null where the browser cannot draw.
  */
-export async function stagePicture(stage: StageState, catalog: StageCatalog): Promise<string | null> {
+export async function stagePicture(stage: StageState, catalog: StageCatalog, knownFeet: SpriteFeet['known']): Promise<string | null> {
   const canvas = document.createElement('canvas')
   canvas.width = PICTURE_WIDTH
   canvas.height = PICTURE_HEIGHT

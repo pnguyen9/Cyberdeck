@@ -47,7 +47,7 @@ function pageStep(text: string): PlayerStep {
 
 function cuesOver(options: { readAloud?: boolean } = {}) {
   const { audio, played, spoken, held } = recordingAudio()
-  const settings = { ...defaultPlayerSettings(), soundVolume: 0.5, voiceVolume: 0.8, readAloud: options.readAloud ?? false }
+  const settings = { ...defaultPlayerSettings(null), soundVolume: 0.5, voiceVolume: 0.8, readAloud: options.readAloud ?? false }
   const step = shallowRef<PlayerStep>(pageStep('Hello.'))
   const page = shallowRef<StoredPage | null>(null)
   const isSkipping = ref(false)

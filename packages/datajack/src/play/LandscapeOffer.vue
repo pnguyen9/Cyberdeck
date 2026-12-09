@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LESS_MOTION, TOUCH_SCREEN_QUERY, useMediaQueries, useMediaQuery, useMessages } from '@cyberdeck/stage'
+import { LESS_MOTION, TOUCH_SCREEN_QUERY, useFullscreenPort, useMediaQueries, useMediaQuery, useMessages } from '@cyberdeck/stage'
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { landscapeMessages } from '../i18n/landscapeMessages'
 import { landscapeAsk } from './landscape'
@@ -20,14 +20,17 @@ const lessMotion = inject(LESS_MOTION, ref(false))
 const mediaQueries = useMediaQueries()
 const isTouchScreen = useMediaQuery(mediaQueries, TOUCH_SCREEN_QUERY)
 const isPortrait = useMediaQuery(mediaQueries, '(orientation: portrait)')
-const isFullscreen = ref(document.fullscreenElement !== null)
-const canFullscreen = document.fullscreenEnabled
+const fullscreen = useFullscreenPort()
+const isFullscreen = ref(fullscreen.isActive())
+const canFullscreen = fullscreen.isEnabled
 
-const onFullscreenChange = () => {
-  isFullscreen.value = document.fullscreenElement !== null
-}
-onMounted(() => document.addEventListener('fullscreenchange', onFullscreenChange))
-onBeforeUnmount(() => document.removeEventListener('fullscreenchange', onFullscreenChange))
+let stopFollowingFullscreen = () => {}
+onMounted(() => {
+  stopFollowingFullscreen = fullscreen.onChange(() => {
+    isFullscreen.value = fullscreen.isActive()
+  })
+})
+onBeforeUnmount(() => stopFollowingFullscreen())
 
 const ask = computed(() => landscapeAsk({
   isTouchScreen: isTouchScreen.value,
@@ -48,19 +51,15 @@ watch(ask, async current => {
   }
 }, { immediate: true })
 
-/** `ScreenOrientation.lock`, which the DOM's types no longer carry: Chrome on Android has it, in full screen. */
-type LockableOrientation = ScreenOrientation & { lock?: (orientation: 'landscape') => Promise<void> }
-
 /** Full screen, then the orientation locked sideways where the browser allows; elsewhere the player turns the device. */
 async function playFullscreen() {
   try {
-    await document.documentElement.requestFullscreen()
+    await fullscreen.enter()
   } catch {
     return
   }
   try {
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- screen.orientation is missing in older Safari
-    await (screen.orientation as LockableOrientation | undefined)?.lock?.('landscape')
+    await fullscreen.lockLandscape()
   } catch {
     // Locking is refused: the message asks to turn the device while it is held upright.
   }

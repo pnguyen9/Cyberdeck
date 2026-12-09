@@ -1,5 +1,6 @@
 import { required } from '@cyberdeck/core'
 import type { DecodedAnimation, PictureDecoder } from '../components/animatedPictures'
+import type { PixelReader } from '../components/spriteFeet'
 
 /** A frame said to last no time at all, as many GIFs are, lasts what browsers give it. */
 const SHORTEST_FRAME_MS = 20
@@ -75,4 +76,26 @@ export const browserPictureDecoder: PictureDecoder = {
     image.src = url
     return { decode: () => image.decode() }
   },
+}
+
+/**
+ * The pixels of a picture, from a copy drawn on a canvas at most `maxHeight` tall. A picture from
+ * another origin taints the canvas, and reading it throws.
+ */
+export const browserPixelReader: PixelReader = async (url, maxHeight) => {
+  const image = new Image()
+  image.src = url
+  await image.decode()
+  const scale = Math.min(1, maxHeight / image.naturalHeight)
+  const width = Math.max(1, Math.round(image.naturalWidth * scale))
+  const height = Math.max(1, Math.round(image.naturalHeight * scale))
+  const canvas = document.createElement('canvas')
+  canvas.width = width
+  canvas.height = height
+  const context = canvas.getContext('2d', { willReadFrequently: true })
+  if (context === null) {
+    throw new Error('No canvas to read the picture on')
+  }
+  context.drawImage(image, 0, 0, width, height)
+  return { pixels: context.getImageData(0, 0, width, height).data, width, height }
 }

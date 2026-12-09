@@ -3,9 +3,11 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { effectiveFacing, withoutEntry, type ResolvedAnimation, type StageCatalog, type StageState } from '@cyberdeck/core'
 import type { ScheduledTask, Scheduler } from '../playback/timers'
 import StagePicture from './StagePicture.vue'
-import { feetOrigin, knownFeet, spriteFeet } from './spriteFeet'
+import { usePictureSurroundings } from './pictureSurroundings'
+import { feetOrigin } from './spriteFeet'
 
 const props = defineProps<{ stage: StageState; catalog: StageCatalog; scheduler: Scheduler }>()
+const { feet } = usePictureSurroundings()
 
 /** Far enough for a character to start or end outside the stage, wherever it stands. */
 const SLIDE_DISTANCE = '1920px'
@@ -100,13 +102,13 @@ watch(() => props.stage.characters.flatMap(onStage => {
   return url === null || feetKnown.value[url] !== undefined ? [] : [url]
 }), urls => {
   for (const url of urls) {
-    const known = knownFeet(url)
+    const known = feet.known(url)
     if (known !== undefined) {
       feetKnown.value = { ...feetKnown.value, [url]: known }
       continue
     }
-    void spriteFeet(url).then(feet => {
-      feetKnown.value = { ...feetKnown.value, [url]: feet }
+    void feet.measure(url).then(measured => {
+      feetKnown.value = { ...feetKnown.value, [url]: measured }
     })
   }
 }, { immediate: true })
@@ -138,7 +140,7 @@ const characters = computed(() => props.stage.characters.map(onStage => {
             '--upper-body-height': `${String(UPPER_BODY_HEIGHT)}px`,
             transformOrigin: onStage.depth === 'near' ? FACE_ORIGIN : STAGE_EDGE_ORIGIN,
           }
-        : { transformOrigin: feetOrigin(imageUrl === null ? 1 : (feetKnown.value[imageUrl] ?? knownFeet(imageUrl) ?? 1)) }),
+        : { transformOrigin: feetOrigin(imageUrl === null ? 1 : (feetKnown.value[imageUrl] ?? feet.known(imageUrl) ?? 1)) }),
     },
   }
 }))

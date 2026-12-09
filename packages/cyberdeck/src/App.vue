@@ -3,11 +3,13 @@ import { emptyProgress, exploreStory, type PlayableStory, type ProgressData, typ
 import {
   AUTOSAVE_SLOT,
   browserPictureDecoder,
+  browserPixelReader,
   createAnimatedPictures,
   createBrowserAppPage,
   createBrowserClock,
   createBrowserScheduler,
   createSampleLoader,
+  createSpriteFeet,
   createStorageSaveStore,
   createStorageSettingsStore,
   localeOfChoice,
@@ -16,6 +18,7 @@ import {
   provideApp,
   providePictureSurroundings,
   provideLocale,
+  useKeyboardLayout,
   type PlayerSettings,
 } from '@cyberdeck/stage'
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch, watchEffect } from 'vue'
@@ -32,15 +35,21 @@ import { actionFor } from './shortcuts/shortcuts'
 import ShortcutsPanel from './shortcuts/ShortcutsPanel.vue'
 
 const desktop = findDesktopBridge()
+const page = createBrowserAppPage(desktop !== undefined)
+const keyboardLayout = useKeyboardLayout()
 const scheduler = createBrowserScheduler()
 const clock = createBrowserClock()
-providePictureSurroundings({ pictures: createAnimatedPictures(scheduler, browserPictureDecoder), scheduler })
+providePictureSurroundings({
+  pictures: createAnimatedPictures(scheduler, browserPictureDecoder),
+  feet: createSpriteFeet(browserPixelReader),
+  scheduler,
+})
 const loadSample = createSampleLoader(document, scheduler)
 const store = desktop === undefined ? createIndexedDbProjectStore() : createDesktopProjectStore(desktop)
 /** Previews save in the browser, apart from the profiles of Datajack. */
 const previewSaves = createStorageSaveStore(() => window.localStorage, 'cyberdeck:preview:')
 /** The author's player settings for previews: text speed, volumes, keys. */
-const previewSettingsStore = createStorageSettingsStore(() => window.localStorage, 'cyberdeck:preview-settings')
+const previewSettingsStore = createStorageSettingsStore(() => window.localStorage, 'cyberdeck:preview-settings', () => keyboardLayout.value)
 const previewSettings = shallowRef<PlayerSettings>(previewSettingsStore.read())
 watch(previewSettings, value => previewSettingsStore.write(value))
 const openProjectId = ref<string | null>(null)
@@ -122,7 +131,7 @@ function previewFromPoint(save: SaveData) {
 /** Every screen below speaks it, the preview's player included. */
 const languageChoice = createLanguageChoice(() => window.localStorage)
 provideLanguageChoice(languageChoice)
-const locale = computed(() => localeOfChoice(languageChoice.value))
+const locale = computed(() => localeOfChoice(languageChoice.value, page.system.languages))
 provideLocale(locale)
 watchEffect(() => {
   document.documentElement.lang = locale.value
@@ -134,7 +143,7 @@ const text = computed(() => appMessages[locale.value])
  */
 provideApp({
   name: 'Cyberdeck',
-  page: createBrowserAppPage(desktop !== undefined),
+  page,
   scheduler,
   aboutLinks: 'project',
   keepSafe: { en: appMessages.en.keepSafe, fr: appMessages.fr.keepSafe },

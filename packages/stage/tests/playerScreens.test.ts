@@ -21,7 +21,7 @@ function pageStep(id: string): PlayerStep {
 
 describe('menu folding', () => {
   function menu(menuButtons: PlayerSettings['menuButtons']) {
-    const settings = ref<PlayerSettings>({ ...defaultPlayerSettings(), menuButtons, menuFolded: false })
+    const settings = ref<PlayerSettings>({ ...defaultPlayerSettings(null), menuButtons, menuFolded: false })
     const step = shallowRef<PlayerStep>(pageStep('first'))
     const running = { isAuto: ref(false), isSkipping: ref(false), isReachedByItself: false }
     const given: string[] = []

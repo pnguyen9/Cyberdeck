@@ -1,6 +1,6 @@
 import type { Locale } from '../i18n/locale'
 import { inputMessages } from '../i18n/inputMessages'
-import { codePrinting, printedOn } from './keyboardLayout'
+import { codePrinting, printedOn, type KeyboardLayout } from './keyboardLayout'
 
 /** What the player can do with an input. */
 export type PlayerAction =
@@ -107,11 +107,11 @@ export const DEFAULT_BINDINGS: Bindings = {
 
 export const PLAYER_ACTIONS = Object.keys(DEFAULT_BINDINGS) as PlayerAction[]
 
-/** The default inputs on the player's keyboard: Auto mode on the key printing A, whatever its place. */
-export function defaultBindings(): Bindings {
+/** The default inputs on the player's keyboard (`layout`): Auto mode on the key printing A, whatever its place. */
+export function defaultBindings(layout: KeyboardLayout | null): Bindings {
   const onPlayersKeyboard = (binding: InputBinding): InputBinding => {
     const letter = binding.type === 'key' ? /^Key([A-Z])$/.exec(binding.code)?.[1] : undefined
-    const code = letter === undefined ? undefined : codePrinting(letter.toLowerCase())
+    const code = letter === undefined ? undefined : codePrinting(layout, letter.toLowerCase())
     return code === undefined ? binding : { type: 'key', code }
   }
   const entries = PLAYER_ACTIONS.map(action => [action, DEFAULT_BINDINGS[action].map(onPlayersKeyboard)])
@@ -196,15 +196,15 @@ const MOUSE_BUTTON_NAMES = Object.fromEntries(Object.entries(MOUSE_BUTTON).map((
 
 /**
  * An input as players call it, in their language. A key is named by what it prints on the player's
- * keyboard where the browser tells it, else after the US layout, which `code` follows.
+ * keyboard where the browser tells it (`layout`), else after the US layout, which `code` follows.
  */
-export function describeInput(input: InputBinding, locale: Locale = 'en'): string {
+export function describeInput(input: InputBinding, locale: Locale, layout: KeyboardLayout | null): string {
   const names = inputMessages[locale]
   switch (input.type) {
     case 'key': {
       const keypadKey = /^Numpad(.+)$/.exec(input.code)?.[1]
       return names.keys[input.code]
-        ?? printedOn(input.code)?.replace(/^[a-z]$/, letter => letter.toUpperCase())
+        ?? printedOn(layout, input.code)?.replace(/^[a-z]$/, letter => letter.toUpperCase())
         ?? (keypadKey === undefined ? input.code.replace(/^(Key|Digit)/, '') : names.keypadKey(names.keypadSymbols[keypadKey] ?? keypadKey))
     }
     case 'mouseButton': {

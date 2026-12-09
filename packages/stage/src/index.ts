@@ -5,7 +5,7 @@ import './stageLook.css'
 
 export { default as PlayerView } from './components/PlayerView.vue'
 export { describeInput } from './input/bindings'
-export { readKeyboardLayout } from './input/keyboardLayout'
+export { keyboardLayoutPlugin, readKeyboardLayout, useKeyboardLayout } from './input/keyboardLayout'
 export {
   AUTOSAVE_SLOT,
   createStorageSaveStore,
@@ -21,8 +21,9 @@ export type { SaveFiles } from './player/useSaves'
 export { createBrowserClock, createBrowserScheduler, currentDate, nextBrowserFrame } from './platform/browserTimers'
 export { browserLayoutReader } from './platform/browserKeyboard'
 export { createBrowserAppPage } from './platform/browserPage'
-export { browserPictureDecoder } from './platform/browserPictures'
+export { browserPictureDecoder, browserPixelReader } from './platform/browserPictures'
 export { createAnimatedPictures } from './components/animatedPictures'
+export { createSpriteFeet } from './components/spriteFeet'
 export { providePictureSurroundings } from './components/pictureSurroundings'
 export { createBrowserSaveFiles } from './platform/browserSaveFiles'
 export { createTextboxLayout, TEXTBOX_FONT_FAMILY, TEXTBOX_FONT_SIZE } from './textboxLayout'
@@ -41,6 +42,8 @@ export { createSampleLoader, sampleGameId, type SampleIndexEntry, type SampleLoa
 export { default as SampleCard } from './components/SampleCard.vue'
 export { isHosted } from './app/howItRuns'
 export { TOUCH_SCREEN_QUERY, useMediaQueries, useMediaQuery } from './app/mediaQuery'
+export { useFullscreenPort } from './app/fullscreen'
+export { useSystemFacts, type OperatingSystem } from './app/system'
 export { removeSplash } from './app/splash'
 export { createStorageSettingsStore, defaultPlayerSettings, type PlayerSettings } from './settings/playerSettings'
 export { default as AppLookButton } from './look/AppLookButton.vue'

@@ -10,7 +10,7 @@ import {
   type InputBinding,
   type PlayerAction,
 } from '../input/bindings'
-import { knowsKeyboardLayout } from '../input/keyboardLayout'
+import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
 import { settingsMessages } from '../i18n/settingsMessages'
 import {
@@ -41,8 +41,9 @@ defineProps<{ isFullscreen: boolean; scope?: { gameName: string; isOwn: boolean 
 const emit = defineEmits<{ close: []; toggleFullscreen: []; scope: [isOwn: boolean] }>()
 
 const locale = useLocale()
+const keyboardLayout = useKeyboardLayout()
 const text = useMessages(settingsMessages)
-const describeInput = (input: InputBinding) => describeInputIn(input, locale.value)
+const describeInput = (input: InputBinding) => describeInputIn(input, locale.value, keyboardLayout.value)
 const actionLabel = (action: PlayerAction) => text.value.actions[action]
 
 /** The action waiting for an input to be given to it; the next key or mouse button pressed is taken. */
@@ -150,7 +151,7 @@ function remove(action: PlayerAction, input: InputBinding) {
 }
 
 function resetKeys() {
-  update({ bindings: defaultBindings() })
+  update({ bindings: defaultBindings(keyboardLayout.value) })
   notice.value = text.value.defaultKeysBack
 }
 
@@ -431,7 +432,7 @@ useDialogFocus(() => categoryArea.value)
         {{ text.showKeys }}
       </label>
       <p
-        v-if="settings.showKeys && !knowsKeyboardLayout()"
+        v-if="settings.showKeys && keyboardLayout === null"
         class="setting-value hint"
       >{{ text.keyPositions }}</p>
       <div class="setting">
@@ -547,7 +548,7 @@ useDialogFocus(() => categoryArea.value)
     <p
       class="notice"
       role="status"
-    >{{ notice ?? (category === 'controls' && !knowsKeyboardLayout() ? text.keyPositions : '') }}</p>
+    >{{ notice ?? (category === 'controls' && keyboardLayout === null ? text.keyPositions : '') }}</p>
   </div>
 </template>
 

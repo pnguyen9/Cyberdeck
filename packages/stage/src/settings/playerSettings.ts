@@ -8,6 +8,7 @@ import {
   type InputBinding,
   type PlayerAction,
 } from '../input/bindings'
+import type { KeyboardLayout } from '../input/keyboardLayout'
 
 /** What a player chooses about how every game plays. */
 export interface PlayerSettings {
@@ -91,8 +92,8 @@ export function drawnTextScale(settings: Pick<PlayerSettings, 'interfaceScale' |
 }
 
 /** The default settings, with the default keys of the player's keyboard (`readKeyboardLayout`). */
-export function defaultPlayerSettings(): PlayerSettings {
-  return { ...DEFAULT_CHOICES, bindings: defaultBindings() }
+export function defaultPlayerSettings(layout: KeyboardLayout | null): PlayerSettings {
+  return { ...DEFAULT_CHOICES, bindings: defaultBindings(layout) }
 }
 
 /** The default settings but the keys, which depend on the player's keyboard. */
@@ -121,11 +122,11 @@ export const DEFAULT_CHOICES: Readonly<Omit<PlayerSettings, 'bindings'>> = {
 /**
  * Settings read back from storage: what is missing or damaged takes its default, and an action
  * newer than the settings gets its default inputs, but for those another action holds. In settings
- * from before `keysOnLayout`, an action on the US keyboard's defaults gets those of the player's.
+ * from before `keysOnLayout`, an action on the US keyboard's defaults gets those of the player's (`layout`).
  */
-export function parsePlayerSettings(value: unknown): PlayerSettings {
+export function parsePlayerSettings(value: unknown, layout: KeyboardLayout | null): PlayerSettings {
   const fields = isRecord(value) ? value : {}
-  const defaults = defaultPlayerSettings()
+  const defaults = defaultPlayerSettings(layout)
   return {
     textSpeed: fields.textSpeed === 0
       || (isNumber(fields.textSpeed) && fields.textSpeed >= TEXT_SPEED_RANGE.slowest && fields.textSpeed <= TEXT_SPEED_RANGE.fastest)
@@ -179,14 +180,17 @@ function parseBindings(saved: Record<string, unknown>, isOnUsKeys: boolean, defa
   ])) as Record<PlayerAction, InputBinding[]>
 }
 
-/** Settings kept in a `Storage` (`localStorage`) under one key; unreadable or unwritable storage keeps the defaults. */
-export function createStorageSettingsStore(storage: () => Storage, key: string) {
+/**
+ * Settings kept in a `Storage` (`localStorage`) under one key; unreadable or unwritable storage keeps
+ * the defaults, on the player's keyboard as `layout` tells it when read.
+ */
+export function createStorageSettingsStore(storage: () => Storage, key: string, layout: () => KeyboardLayout | null) {
   return {
     read(): PlayerSettings {
       try {
-        return parsePlayerSettings(JSON.parse(storage().getItem(key) ?? 'null'))
+        return parsePlayerSettings(JSON.parse(storage().getItem(key) ?? 'null'), layout())
       } catch {
-        return defaultPlayerSettings()
+        return defaultPlayerSettings(layout())
       }
     },
     write(settings: PlayerSettings): boolean {

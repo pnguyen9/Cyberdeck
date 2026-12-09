@@ -36,50 +36,48 @@ export function feetOrigin(feet: number): string {
   return `50% ${String(Number((feet * 100).toFixed(2)))}%`
 }
 
-const feetByUrl = new Map<string, number>()
-const measuring = new Map<string, Promise<number>>()
-
-/** The feet of a picture already worked out; undefined until then. */
-export function knownFeet(url: string): number | undefined {
-  return feetByUrl.get(url)
+/** A picture's pixels, read from a copy at most `maxHeight` tall: RGBA, row after row. */
+export interface ReadPixels {
+  pixels: ArrayLike<number>
+  width: number
+  height: number
 }
 
-/** The feet of a picture, worked out the first time only; the bottom edge when it cannot be read. */
-export function spriteFeet(url: string): Promise<number> {
-  const known = feetByUrl.get(url)
-  if (known !== undefined) {
-    return Promise.resolve(known)
-  }
-  let pending = measuring.get(url)
-  if (pending === undefined) {
-    pending = measure(url).catch(() => 1).then(feet => {
-      feetByUrl.set(url, feet)
-      measuring.delete(url)
-      return feet
-    })
-    measuring.set(url, pending)
-  }
-  return pending
+/** Reads a picture's pixels (`browserPixelReader`); rejects when the picture cannot be read. */
+export type PixelReader = (url: string, maxHeight: number) => Promise<ReadPixels>
+
+/** The feet of the pictures of an application, each worked out once. */
+export interface SpriteFeet {
+  /** The feet of a picture already worked out; undefined until then. */
+  known: (url: string) => number | undefined
+  /** The feet of a picture, worked out the first time only; the bottom edge when it cannot be read. */
+  measure: (url: string) => Promise<number>
 }
 
-async function measure(url: string): Promise<number> {
-  if (typeof document === 'undefined') {
-    return 1
+/** The feet of pictures read by `readPixels`, kept for as long as the application runs. */
+export function createSpriteFeet(readPixels: PixelReader): SpriteFeet {
+  const feetByUrl = new Map<string, number>()
+  const measuring = new Map<string, Promise<number>>()
+  return {
+    known: url => feetByUrl.get(url),
+    measure(url) {
+      const known = feetByUrl.get(url)
+      if (known !== undefined) {
+        return Promise.resolve(known)
+      }
+      let pending = measuring.get(url)
+      if (pending === undefined) {
+        pending = readPixels(url, READ_HEIGHT)
+          .then(({ pixels, width, height }) => feetOfPixels(pixels, width, height))
+          .catch(() => 1)
+          .then(feet => {
+            feetByUrl.set(url, feet)
+            measuring.delete(url)
+            return feet
+          })
+        measuring.set(url, pending)
+      }
+      return pending
+    },
   }
-  const image = new Image()
-  image.src = url
-  await image.decode()
-  const scale = Math.min(1, READ_HEIGHT / image.naturalHeight)
-  const width = Math.max(1, Math.round(image.naturalWidth * scale))
-  const height = Math.max(1, Math.round(image.naturalHeight * scale))
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const context = canvas.getContext('2d', { willReadFrequently: true })
-  if (context === null) {
-    return 1
-  }
-  context.drawImage(image, 0, 0, width, height)
-  // A picture from another origin taints the canvas, and reading it throws: the bottom edge then.
-  return feetOfPixels(context.getImageData(0, 0, width, height).data, width, height)
 }

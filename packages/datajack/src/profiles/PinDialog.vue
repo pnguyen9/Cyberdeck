@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useAboutApp, useBackdropClose, useMediaQueries, useMessages } from '@cyberdeck/stage'
+import { useAboutApp, useBackdropClose, useMediaQueries, useMessages, useSystemFacts } from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
 import { pinMessages } from '../i18n/pinMessages'
 import { usePageTime } from '../pageTime'
@@ -23,6 +23,7 @@ const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 /** On a touch screen the system's keyboard would cover the dialog's digits: the field opens none. */
 const inputMode = useMediaQueries()('(pointer: coarse)')?.matches === true ? 'none' : 'numeric'
 const isDesktop = useAboutApp()?.howItRuns === 'desktop'
+const { operatingSystem } = useSystemFacts()
 const wasLocked = props.locks.isLocked(props.profile.id)
 /** Managing a PIN already set starts with a choice: change it, or remove it. */
 const step = ref<'choice' | 'current' | 'new' | 'repeat'>(props.purpose !== 'manage' ? 'current' : wasLocked ? 'choice' : 'new')
@@ -301,7 +302,7 @@ async function checkCurrent(pin: string) {
         class="forgot"
       >
         <summary>{{ text.forgot }}</summary>
-        <p>{{ isDesktop ? text.forgotDesktop() : text.forgotWeb }}</p>
+        <p>{{ isDesktop ? text.forgotDesktop(operatingSystem) : text.forgotWeb }}</p>
       </details>
       <div class="actions">
         <button

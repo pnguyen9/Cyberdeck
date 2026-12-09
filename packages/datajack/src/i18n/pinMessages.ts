@@ -1,13 +1,13 @@
+import type { OperatingSystem } from '@cyberdeck/stage'
 import { PIN_LENGTH, WAIT_SECONDS } from '../profiles/profileLocks'
 
 /** A no-break space, between a number and its unit. */
 const NBSP = '\u00a0'
 
-/** Where Datajack keeps its data on the desktop, for this system. */
-function desktopDataFolder(): string {
-  const agent = typeof navigator === 'undefined' ? '' : navigator.userAgent
-  return agent.includes('Windows') ? '%APPDATA%\\Datajack'
-    : agent.includes('Mac') ? '~/Library/Application Support/Datajack'
+/** Where Datajack keeps its data on the desktop, on each system. */
+function desktopDataFolder(system: OperatingSystem): string {
+  return system === 'windows' ? '%APPDATA%\\Datajack'
+    : system === 'mac' ? '~/Library/Application Support/Datajack'
       : '~/.config/Datajack'
 }
 
@@ -43,7 +43,7 @@ const en = {
   failed: 'Datajack could not read or keep the PIN: the browser’s storage may be full or blocked. Try again.',
   forgot: 'Forgot the PIN?',
   forgotWeb: 'Datajack cannot recover it. The only way out is to erase the data the browser keeps for Datajack, in the browser’s settings: every profile, save and game is erased with it.',
-  forgotDesktop: () => `Datajack cannot recover it. With Datajack closed, delete the Local Storage folder in ${desktopDataFolder()}: every profile’s PIN, settings, language and look are forgotten; profiles and save files stay.`,
+  forgotDesktop: (system: OperatingSystem) => `Datajack cannot recover it. With Datajack closed, delete the Local Storage folder in ${desktopDataFolder(system)}: every profile’s PIN, settings, language and look are forgotten; profiles and save files stay.`,
   isSet: (profileName: string) => `${profileName} is now protected by a PIN.`,
   changed: (profileName: string) => `${profileName}’s PIN was changed.`,
   removed: (profileName: string) => `${profileName}’s PIN was removed.`,
@@ -81,7 +81,7 @@ const fr: PinMessages = {
   failed: 'Datajack n’a pas pu lire ou conserver le code secret : le stockage du navigateur est peut-être plein ou bloqué. Réessayez.',
   forgot: 'Code secret oublié ?',
   forgotWeb: 'Datajack ne peut pas le retrouver. La seule issue est d’effacer, dans les réglages du navigateur, les données qu’il conserve pour Datajack : tous les profils, sauvegardes et jeux sont effacés avec.',
-  forgotDesktop: () => `Datajack ne peut pas le retrouver. Datajack fermé, supprimez le dossier Local Storage dans ${desktopDataFolder()} : le code secret, les réglages, la langue et l’apparence de chaque profil sont oubliés ; les profils et les fichiers de sauvegarde restent.`,
+  forgotDesktop: system => `Datajack ne peut pas le retrouver. Datajack fermé, supprimez le dossier Local Storage dans ${desktopDataFolder(system)} : le code secret, les réglages, la langue et l’apparence de chaque profil sont oubliés ; les profils et les fichiers de sauvegarde restent.`,
   isSet: profileName => `Le profil ${profileName} est désormais protégé par un code secret.`,
   changed: profileName => `Le code secret de ${profileName} a été changé.`,
   removed: profileName => `Le code secret de ${profileName} a été supprimé.`,

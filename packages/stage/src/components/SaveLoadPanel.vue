@@ -2,6 +2,7 @@
 import type { SaveData } from '@cyberdeck/core'
 import { computed, useTemplateRef } from 'vue'
 import { describeInput } from '../input/bindings'
+import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages } from '../i18n/locale'
 import { saveLoadMessages } from '../i18n/saveLoadMessages'
 import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
@@ -25,8 +26,9 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; pick: [slot: string] }>()
 
 const locale = useLocale()
+const keyboardLayout = useKeyboardLayout()
 const text = useMessages(saveLoadMessages)
-const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value))
+const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
 const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }))
 
 /** Saving goes into any manual slot; loading needs a save, and never writes the autosave. */

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { PlayableStory, ProgressData } from '@cyberdeck/core'
-import { describeInput, StagePicture, useLocale, useMessages } from '@cyberdeck/stage'
+import { describeInput, StagePicture, useKeyboardLayout, useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
 import { galleryMessages } from '../i18n/galleryMessages'
 
@@ -9,6 +9,8 @@ import { galleryMessages } from '../i18n/galleryMessages'
 const props = defineProps<{ story: PlayableStory; progress: ProgressData; showsKeys?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const locale = useLocale()
+const keyboardLayout = useKeyboardLayout()
+const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
 const text = useMessages(galleryMessages)
 
 const tiles = computed(() => props.story.project.illustrations.map(illustration => ({
@@ -57,7 +59,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
       <button
         class="button"
         @click="emit('close')"
-      >← {{ text.library }} <kbd v-if="showsKeys">{{ describeInput({ type: 'key', code: 'Escape' }, locale) }}</kbd></button>
+      >← {{ text.library }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
     </header>
     <ul class="tiles">
       <li

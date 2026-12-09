@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { feetOfPixels, feetOrigin } from '../src/components/spriteFeet'
+import { createSpriteFeet, feetOfPixels, feetOrigin, type PixelReader } from '../src/components/spriteFeet'
 
 /** A picture as RGBA pixels, transparent but for the rows and columns given, drawn fully opaque. */
 function picture(width: number, height: number, drawn: (column: number, row: number) => boolean): Uint8ClampedArray {
@@ -41,5 +41,33 @@ describe('a sprite\'s feet', () => {
   it('are where a sprite grows and shrinks around, in its own box', () => {
     expect(feetOrigin(1)).toBe('50% 100%')
     expect(feetOrigin(470 / 810)).toBe('50% 58.02%')
+  })
+})
+
+describe('the sprites\' feet of an application', () => {
+  it('reads each picture once, and knows its feet from then on', async () => {
+    const read: string[] = []
+    const reader: PixelReader = url => {
+      read.push(url)
+      return Promise.resolve({ pixels: picture(10, 4, (_column, row) => row < 2), width: 10, height: 4 })
+    }
+    const feet = createSpriteFeet(reader)
+    expect(feet.known('marie.png')).toBeUndefined()
+    const [first, second] = await Promise.all([feet.measure('marie.png'), feet.measure('marie.png')])
+    expect([first, second, feet.known('marie.png')]).toEqual([0.5, 0.5, 0.5])
+    await feet.measure('marie.png')
+    expect(read).toEqual(['marie.png'])
+  })
+
+  it('are the bottom edge of a picture that cannot be read', async () => {
+    const feet = createSpriteFeet(() => Promise.reject(new Error('tainted')))
+    expect(await feet.measure('elsewhere.png')).toBe(1)
+    expect(feet.known('elsewhere.png')).toBe(1)
+  })
+
+  it('are kept apart from another application\'s', async () => {
+    const reader: PixelReader = () => Promise.resolve({ pixels: picture(10, 4, () => true), width: 10, height: 4 })
+    await createSpriteFeet(reader).measure('marie.png')
+    expect(createSpriteFeet(reader).known('marie.png')).toBeUndefined()
   })
 })

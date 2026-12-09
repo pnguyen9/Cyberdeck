@@ -2,9 +2,11 @@ import { inject, provide, ref, type InjectionKey, type Ref } from 'vue'
 import type { Locale } from '../i18n/locale'
 import { provideAppLook } from '../look/appLookState'
 import type { Scheduler } from '../playback/timers'
+import { provideFullscreen, type FullscreenPort } from './fullscreen'
 import { isHosted, type HowItRuns } from './howItRuns'
 import { provideMediaQueries, type MediaQueries } from './mediaQuery'
 import { keepOffline, SERVICE_WORKER, type WorkersLike } from './offline'
+import { provideSystemFacts, type SystemFacts } from './system'
 
 export { DOWNLOADS_ADDRESS, GUIDE_ADDRESS, LICENSE_ADDRESS, REPOSITORY_ADDRESS } from './projectAddresses'
 
@@ -38,6 +40,8 @@ export interface AppPage {
   onShown: (callback: () => void) => void
   /** Calls back when the page is being closed. */
   onPageHide: (callback: () => void) => void
+  system: SystemFacts
+  fullscreen: FullscreenPort
 }
 
 export interface AppOptions {
@@ -80,7 +84,8 @@ const ABOUT_APP: InjectionKey<AboutApp> = Symbol('about-app')
 /**
  * Given once at the application's root: its version (`__APP_VERSION__`) and how the page runs, for
  * its first screen and the setting of its look; its own look, kept under `<name>:look` or `lookKeys`;
- * the page's media queries; and on a web host, the service worker that keeps the application offline
+ * the page's media queries, the system's facts and the full screen; and on a web host, the service
+ * worker that keeps the application offline
  * and tells of new versions (never on the development server, whose files change as they are edited).
  */
 export function provideApp(options: AppOptions): AboutApp {
@@ -116,6 +121,8 @@ export function provideApp(options: AppOptions): AboutApp {
   }
   provide(ABOUT_APP, about)
   provideMediaQueries(page.mediaQueries)
+  provideSystemFacts(page.system)
+  provideFullscreen(page.fullscreen)
   provideAppLook(
     { storage: page.storage, root: page.root, scheduler: options.scheduler, onPageHide: page.onPageHide },
     options.lookKeys ?? `${options.name.toLowerCase()}:look`,

@@ -1,10 +1,15 @@
 import { inject, provide, type InjectionKey } from 'vue'
 import type { Scheduler } from '../playback/timers'
 import type { AnimatedPictures } from './animatedPictures'
+import type { SpriteFeet } from './spriteFeet'
 
-/** What every picture of an application draws with: the pictures decoded so far, and the timers that play their frames. */
+/**
+ * What every picture of an application draws with: the pictures decoded so far, the timers that play
+ * their frames, and where the sprites' feet are.
+ */
 export interface PictureSurroundings {
   pictures: AnimatedPictures
+  feet: SpriteFeet
   scheduler: Scheduler
 }
 

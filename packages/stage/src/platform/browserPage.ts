@@ -1,6 +1,8 @@
 import type { AppPage } from '../app/aboutApp'
 import { howItRuns, type HowItRuns } from '../app/howItRuns'
 import type { MediaQueries } from '../app/mediaQuery'
+import { operatingSystemOf } from '../app/system'
+import { createBrowserFullscreen } from './browserFullscreen'
 
 /** The browser's media queries; none where there is no window, or no `matchMedia` to evaluate them. */
 export const browserMediaQueries: MediaQueries = query =>
@@ -28,5 +30,7 @@ export function createBrowserAppPage(hasDesktopBridge: boolean): AppPage {
       }
     }),
     onPageHide: callback => window.addEventListener('pagehide', callback),
+    system: { operatingSystem: operatingSystemOf(navigator.userAgent), languages: () => navigator.languages },
+    fullscreen: createBrowserFullscreen(),
   }
 }

@@ -3,10 +3,12 @@ import { emptyProgress, type PlayableStory, type ProgressData, type SaveData } f
 import {
   AUTOSAVE_SLOT,
   browserPictureDecoder,
+  browserPixelReader,
   createAnimatedPictures,
   createBrowserAppPage,
   createBrowserScheduler,
   createSampleLoader,
+  createSpriteFeet,
   createStorageSettingsStore,
   currentDate,
   defaultPlayerSettings,
@@ -20,6 +22,7 @@ import {
   provideLocale,
   removeSplash,
   SettingsScreen,
+  useKeyboardLayout,
   useSystemLessMotion,
   wantsLessMotion,
   type PlayerSettings,
@@ -45,17 +48,23 @@ import LandscapeOffer from './play/LandscapeOffer.vue'
 
 const desktop = findDesktopBridge()
 const page = createBrowserAppPage(desktop !== undefined)
+/** The player's keyboard, which the default keys of every profile's settings follow. */
+const keyboardLayout = useKeyboardLayout()
 /** The system's time, which the PINs' waits are kept in, and the timers of the screens. */
 const now = () => currentDate().getTime()
 const scheduler = createBrowserScheduler()
 providePageTime({ now, scheduler, nextFrame: nextBrowserFrame })
-providePictureSurroundings({ pictures: createAnimatedPictures(scheduler, browserPictureDecoder), scheduler })
+providePictureSurroundings({
+  pictures: createAnimatedPictures(scheduler, browserPictureDecoder),
+  feet: createSpriteFeet(browserPixelReader),
+  scheduler,
+})
 const loadSample = createSampleLoader(document, scheduler)
 /** Null while the player picks or creates a profile. */
 const profile = shallowRef<Profile | null>(null)
 /** Every screen below speaks the profile's language, the game's settings included; the profiles screen the last one chosen. */
 const languageChoice = createLanguageChoice(() => window.localStorage, () => profile.value?.id ?? null)
-const locale = computed(() => localeOfChoice(languageChoice.value))
+const locale = computed(() => localeOfChoice(languageChoice.value, page.system.languages))
 provideLocale(locale)
 watchEffect(() => {
   document.documentElement.lang = locale.value
@@ -99,11 +108,13 @@ const isLoading = ref(true)
 const saveStore = computed(() => profile.value === null ? null : profileStore.saveStore(profile.value.id))
 /** Each profile has its own settings, kept in the browser (Electron's page too). */
 const settingsStore = computed(() =>
-  profile.value === null ? null : createStorageSettingsStore(() => window.localStorage, settingsKey(profile.value.id)),
+  profile.value === null
+    ? null
+    : createStorageSettingsStore(() => window.localStorage, settingsKey(profile.value.id), () => keyboardLayout.value),
 )
-const settings = shallowRef<PlayerSettings>(defaultPlayerSettings())
+const settings = shallowRef<PlayerSettings>(defaultPlayerSettings(keyboardLayout.value))
 watch(settingsStore, store => {
-  settings.value = store?.read() ?? defaultPlayerSettings()
+  settings.value = store?.read() ?? defaultPlayerSettings(keyboardLayout.value)
 }, { immediate: true })
 watch(settings, value => settingsStore.value?.write(value))
 
@@ -111,7 +122,11 @@ watch(settings, value => settingsStore.value?.write(value))
 function gameSettingsStore(gameId: string, aside = false) {
   return profile.value === null
     ? null
-    : createStorageSettingsStore(() => window.localStorage, gameSettingsKey(profile.value.id, gameId) + (aside ? ASIDE_SUFFIX : ''))
+    : createStorageSettingsStore(
+      () => window.localStorage,
+      gameSettingsKey(profile.value.id, gameId) + (aside ? ASIDE_SUFFIX : ''),
+      () => keyboardLayout.value,
+    )
 }
 /** The game played or whose settings are open, and its own settings: null while it uses the profile's. */
 const gameSettingsOf = shallowRef<{ gameId: string; gameName: string; own: PlayerSettings | null } | null>(null)

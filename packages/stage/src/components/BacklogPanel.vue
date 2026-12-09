@@ -3,6 +3,7 @@ import { required } from '@cyberdeck/core'
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { describeInput } from '../input/bindings'
 import { backlogMessages } from '../i18n/backlogMessages'
+import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages } from '../i18n/locale'
 import { textRuns, type StyledPart } from '../textRuns'
 import { focusAndReveal, keepScrollingKeys, SCROLLING_KEYS, stepFocus, useDialogFocus } from '../useDialogFocus'
@@ -36,8 +37,9 @@ const emit = defineEmits<{ close: []; goBack: [stopIndex: number] }>()
 
 const list = useTemplateRef<HTMLElement>('list')
 const locale = useLocale()
+const keyboardLayout = useKeyboardLayout()
 const text = useMessages(backlogMessages)
-const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value))
+const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
 
 const lineButtons = useTemplateRef<HTMLButtonElement[]>('lineButtons')
 /** Lines that can be gone back to; in a part played as a game, none, and the list itself scrolls. */

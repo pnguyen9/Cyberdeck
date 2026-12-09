@@ -10,12 +10,14 @@ import {
   type SaveData,
 } from '@cyberdeck/core'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages } from '../i18n/locale'
 import { mapMessages } from '../i18n/mapMessages'
 import { describeInput, isPlainKeyPress, type InputBinding } from '../input/bindings'
 import { createBrowserClock } from '../platform/browserTimers'
 import { useSystemLessMotion } from '../settings/lessMotion'
 import { useMediaQueries } from '../app/mediaQuery'
+import { useSystemFacts } from '../app/system'
 import { useDialogFocus } from '../useDialogFocus'
 import { useScrollEdges } from '../useScrollEdges'
 
@@ -193,9 +195,11 @@ function pageTurned(scrolled: number, viewSize: number, pitch: number, size: num
 
 const scroller = useTemplateRef<HTMLElement>('scroller')
 const locale = useLocale()
+const keyboardLayout = useKeyboardLayout()
 const keysHint = computed(() => ({
-  arrows: (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'] as const).map(code => describeInput({ type: 'key', code }, locale.value)),
-  ends: (['Home', 'End'] as const).map(code => describeInput({ type: 'key', code }, locale.value)),
+  arrows: (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'] as const)
+    .map(code => describeInput({ type: 'key', code }, locale.value, keyboardLayout.value)),
+  ends: (['Home', 'End'] as const).map(code => describeInput({ type: 'key', code }, locale.value, keyboardLayout.value)),
 }))
 const systemLessMotion = useSystemLessMotion(useMediaQueries())
 
@@ -351,7 +355,7 @@ function focusCard(key: string, scrollsIntoView: boolean) {
   }
 }
 
-const playKey = computed(() => describeInput({ type: 'key', code: 'Enter' }, locale.value))
+const playKey = computed(() => describeInput({ type: 'key', code: 'Enter' }, locale.value, keyboardLayout.value))
 /** A card's name for a screen reader: its chapter and decision, and whether Enter plays from it; an end, its name. */
 function cardLabel(node: MapNode): string {
   if (node.type === 'end') {
@@ -457,8 +461,8 @@ function onScreenKeydown(event: KeyboardEvent) {
 }
 
 /** Ctrl (⌘ on a Mac, where the map takes either) with an arrow turns a page: the hint names the one the keyboard has. */
-const ctrlName = typeof navigator !== 'undefined' && navigator.userAgent.includes('Mac') ? '⌘' : 'Ctrl'
-const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value))
+const ctrlName = useSystemFacts().operatingSystem === 'mac' ? '⌘' : 'Ctrl'
+const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
 </script>
 
 <template>

@@ -20,8 +20,8 @@ export function localeOf(tag: string | null | undefined): Locale | null {
   return isLocale(language) ? language : null
 }
 
-/** The first of the system's languages we speak; English otherwise. */
-export function systemLocale(languages: readonly string[] = typeof navigator === 'undefined' ? [] : navigator.languages): Locale {
+/** The first of the system's languages (`SystemFacts.languages`) we speak; English otherwise. */
+export function systemLocale(languages: readonly string[]): Locale {
   for (const language of languages) {
     const locale = localeOf(language)
     if (locale !== null) {
@@ -31,8 +31,9 @@ export function systemLocale(languages: readonly string[] = typeof navigator ===
   return 'en'
 }
 
-export function localeOfChoice(choice: LanguageChoice): Locale {
-  return choice === 'system' ? systemLocale() : choice
+/** The language chosen, or the first of the system's `languages` we speak. */
+export function localeOfChoice(choice: LanguageChoice, languages: () => readonly string[]): Locale {
+  return choice === 'system' ? systemLocale(languages()) : choice
 }
 
 /** The choice as kept in the browser's storage: the system's when missing or unreadable. */
@@ -60,8 +61,9 @@ export function provideLocale(locale: Readonly<Ref<Locale>>) {
   provide(LOCALE, locale)
 }
 
+/** The language the root provides; English outside an application. */
 export function useLocale(): Readonly<Ref<Locale>> {
-  return inject(LOCALE, () => ref(systemLocale()), true)
+  return inject(LOCALE, () => ref<Locale>('en'), true)
 }
 
 /**
