@@ -3,6 +3,87 @@
 Work planned but not started, kept here so it follows the repository to any machine. Delete this
 file once the plan is done or moved elsewhere.
 
+## Working from any computer
+
+This file is the plan's only record. An assistant's memory stays on the computer it was written on,
+so nothing here may depend on it: every decision, every lesson and the progress below live in this
+file, in the repository.
+
+- **Progress.** Each task adds its line to "Progress" at the end of this file, in the same commit as
+  its work: what was done, the commit, the test count, what comes next. A new session reads this
+  file and `git log` and resumes from them alone.
+- **Moving between computers.** Push at the end of a session (with the maintainer's OK), and on the
+  other computer `git pull` before starting. A half-done task is committed as such, with its
+  Progress line saying what is left, rather than left in a working tree.
+- **Setting up a computer** (the README's "Development" section has the details):
+  - `git clone https://github.com/pnguyen9/Cyberdeck.git`, then set the commit identity in the
+    clone: `git config user.name pnguyen9` and
+    `git config user.email 22443655+pnguyen9@users.noreply.github.com`. Check `git config user.email`
+    before the first commit.
+  - Node 22 through nvm (`nvm use` reads `.nvmrc`), `npm install`, then once
+    `node node_modules/electron/install.js` (install scripts are disabled).
+  - Google Chrome for the browser checks (`google-chrome`, or its path in `CHROME`), and a desktop
+    session for the Electron checks (`npm run checks:desktop`).
+  - Verify the setup before any change: `npm test`, `npm run typecheck`, and one check
+    (`npm run checks -- storyboard`). All must pass on the untouched clone.
+  - Clone FOV Atlas beside it as the reference this plan copies from:
+    `git clone https://github.com/pnguyen9/FOV-Atlas.git`.
+  - The working rules (short sessions, one task per fresh agent, Opus for judgment, reviews) come
+    from the claude-setup repository (`https://github.com/pnguyen9/claude-setup`), whose `CLAUDE.md`
+    the user-level `~/.claude/CLAUDE.md` imports; the project's own rules are in `CLAUDE.md` here.
+
+## Effort, measured against FOV Atlas
+
+FOV Atlas went through the same plan in one long day (2026-12-08): 142 commits, about 30 agent
+tasks (8 items, import cycles, its messages to JSON in about 6 batches, 7 more batches found by the
+closing audit, 2 reviews, a round of fixes, 6 `/simplify` agents). It started with strict ESLint
+already in place and no file over about 600 lines.
+
+Cyberdeck is about two and a half to three times that: about 40,700 lines of source against 18,800,
+three god components (2,300, 1,534 and 942 lines) and 15 files over 500 lines, no ESLint, and
+messages in two languages across three packages. Expect 3 to 4 days of sessions without item 9,
+4 to 6 with it, in tasks sized to finish under about 150k of context:
+
+| Work | Tasks |
+|---|---|
+| PlayerView (items 1, 2): the riskiest, behaviour must not change; a targeted browser check after each step | 3–4 |
+| StoryboardTab, LibraryView, EditorContext, injected globals (items 3, 4, 5, 7) | 4–5 |
+| ESLint from nothing (item 6): expect hundreds of warnings at first | 2–3 |
+| Closing audit batches: MapView, ProfilesView, SettingsPanel, TagTextEditor, openProject, storyRuntime, storyFormat and more are over 500 lines | 8–12 |
+| Lint guards, the CLAUDE.md Architecture section, reviews, fixes, `/simplify` | 6–8 |
+| Item 9, messages as JSON (optional) | 5–8 |
+
+Then a version is finished as `CLAUDE.md` describes ("Finishing a version"), with every web and
+desktop check.
+
+Suggested order: item 6 first, as a short task with the size guards only as warnings, because its
+counts show how much the audit will find; then items 1 to 5, 7 and 8; then the closing phase.
+
+## What to copy from FOV Atlas
+
+Paths are in the FOV Atlas repository.
+
+- `eslint.config.js`: the `layerBan(name, message)` helper (static and dynamic imports, literal
+  paths only), the `viewRules` helper shared by views, browser globals banned outside the adapter
+  folder, and the size guards `max-lines` 500, `max-lines-per-function` 250, `complexity` 30
+  (generated files exempt). The rule there: split a file that hits a guard, never raise the limit.
+- `tests/unit/importCycles.test.ts`: fails on any import cycle, type-only ones included.
+- State per visit, never module singletons: `create*()` factories, provided and injected under
+  `InjectionKey`s through `provide*()` and `use*()`, with one `injectProvided` helper
+  (`src/state/provided.ts`); created at the composition roots (`src/main.ts`, `src/App.vue`).
+- Browser adapters in `src/platform/` (`browserPage.ts`, `browserStorage.ts`), bound only by the
+  composition root; views reach them through injected ports.
+- Presenter composables beside their page (`src/pages/compare/useComparePresenter.ts`,
+  `src/pages/measure/useMeasureRun.ts`), tested without the template through
+  `tests/unit/visitState.ts` (`runInVisit`, which runs a composable under `app.runWithContext`).
+  Tests fake the outside through what the roots provide, never through `vi.mock` or a stubbed
+  global.
+- Lib code returns codes, and views word them with `useMessages()`.
+- The `## Architecture` section of its `CLAUDE.md`: the model for phase C below.
+- For item 9: the compiler in `src/i18n/compile/` over `@messageformat/parser` (pinned to an exact
+  version), `messages/en.json` with `"@key"` descriptions, and `src/i18n/sentences.ts` for whole
+  messages combined in code.
+
 ## Architecture review (2026-12-08, at 3.12.0)
 
 A read-only review of how logic and UI are split, how dependencies are injected, and how readable
@@ -67,7 +148,9 @@ first. Work through the items one task at a time, each committed and checked bef
      without a locale in `datajack/src/library/gameLibrary.ts` and `core/src/progress/progress.ts`)
      and format counts with `Intl.NumberFormat`.
    - Order: datajack first as the pilot (8 files), then stage, then cyberdeck, one package per task.
-   - It retires the CSV round-trip in `~/pascal/cyberdeck-labels`. French rules are unchanged
+   - It retires the CSV round-trip for translators (plain-text CSVs with a mapping back to the
+     code, kept outside the repository on the work laptop; the JSON files replace them, so nothing
+     needs to be carried over). French rules are unchanged
      (`\u00a0` in the JSON). When it lands, update CLAUDE.md ("French text" and the diff path in
      step 6 of "Finishing a version", which becomes `packages/*/messages`).
 
@@ -133,3 +216,9 @@ Shape, to settle in the task:
 
 A code belongs to the story, not to a player: the same code unlocks the same thing for everyone
 (for example "an outfit for your female character").
+
+## Progress
+
+One line per task, added in the task's own commit.
+
+- Nothing started yet (2026-12-09). Repository at 3.12.0 plus this plan; next: item 6 (ESLint).
