@@ -2,14 +2,19 @@
 import { emptyProgress, exploreStory, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import {
   AUTOSAVE_SLOT,
+  browserPictureDecoder,
+  createAnimatedPictures,
+  createBrowserAppPage,
   createBrowserClock,
   createBrowserScheduler,
+  createSampleLoader,
   createStorageSaveStore,
   createStorageSettingsStore,
   localeOfChoice,
   MapView,
   PlayerView,
   provideApp,
+  providePictureSurroundings,
   provideLocale,
   type PlayerSettings,
 } from '@cyberdeck/stage'
@@ -29,6 +34,8 @@ import ShortcutsPanel from './shortcuts/ShortcutsPanel.vue'
 const desktop = findDesktopBridge()
 const scheduler = createBrowserScheduler()
 const clock = createBrowserClock()
+providePictureSurroundings({ pictures: createAnimatedPictures(scheduler, browserPictureDecoder), scheduler })
+const loadSample = createSampleLoader(document, scheduler)
 const store = desktop === undefined ? createIndexedDbProjectStore() : createDesktopProjectStore(desktop)
 /** Previews save in the browser, apart from the profiles of Datajack. */
 const previewSaves = createStorageSaveStore(() => window.localStorage, 'cyberdeck:preview:')
@@ -127,7 +134,8 @@ const text = computed(() => appMessages[locale.value])
  */
 provideApp({
   name: 'Cyberdeck',
-  hasDesktopBridge: desktop !== undefined,
+  page: createBrowserAppPage(desktop !== undefined),
+  scheduler,
   aboutLinks: 'project',
   keepSafe: { en: appMessages.en.keepSafe, fr: appMessages.fr.keepSafe },
 })
@@ -192,6 +200,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
     v-else
     :store="store"
     :preview-saves="previewSaves"
+    :load-sample="loadSample"
     @open="projectId => openProjectId = projectId"
   />
   <ShortcutsPanel v-if="isPanelOpen" />

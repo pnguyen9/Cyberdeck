@@ -1,4 +1,4 @@
-import type { Scheduler } from '@cyberdeck/stage'
+import type { NextFrame, Scheduler } from '@cyberdeck/stage'
 import { inject, provide, type InjectionKey } from 'vue'
 
 /** The time the screens of Datajack count with, chosen by the application's root. */
@@ -6,6 +6,7 @@ export interface PageTime {
   /** The system's time in milliseconds, which the player may set. */
   now: () => number
   scheduler: Scheduler
+  nextFrame: NextFrame
 }
 
 const PAGE_TIME: InjectionKey<PageTime> = Symbol('page time')

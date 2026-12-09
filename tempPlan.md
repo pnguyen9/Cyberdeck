@@ -522,3 +522,44 @@ One line per task, added in the task's own commit.
   `crypto.randomUUID` in both App.vue files (composition roots), and `new Date(text)` reading a
   stored date (gameArchive, SaveLoadPanel, StoryLevel, ProjectsView, profileFile), which reads no
   clock. Next: item 7b, then item 8, the densest comments as plain sentences.
+- Item 7, second part (2026-12-09): the timers, the module state and the browser reads left in leaf
+  modules passed in, this commit. Stage's `platform/` holds the adapters, bound by each App.vue and
+  main.ts: `browserPage.ts` (`createBrowserAppPage(hasDesktopBridge)`: how the page runs, from
+  `window.location`, `navigator.standalone` and `matchMedia`; `localStorage` for the look; the root
+  element; `browserMediaQueries`; the service workers, the reload, the page shown again and closed),
+  given to `provideApp` as its `AppPage` with the root's scheduler; `browserKeyboard.ts`
+  (`browserLayoutReader`, `navigator.keyboard`), which main.ts gives `readKeyboardLayout` with a
+  scheduler for its time-out; `browserPictures.ts` (`browserPictureDecoder`: `fetch`, `ImageDecoder`,
+  an `Image` held for a still); `browserTimers.ts` adds `nextBrowserFrame` (the `NextFrame` port).
+  `app/mediaQuery.ts` keeps the `MediaQueries` port, provided by `provideApp` (`useMediaQueries`),
+  `useMediaQuery` and `lessMotion.ts` taking it by parameter. `look/appLookState.ts` is
+  `createAppLookState` (tested) over `AppLookSurroundings`, which `provideAppLook` provides.
+  `components/animatedPictures.ts` is `createAnimatedPictures(scheduler, decoder)`, its caches and
+  release timers per instance, created by each App.vue and provided with the scheduler as
+  `PictureSurroundings` (`components/pictureSurroundings.ts`) to StagePicture, whose frames run on
+  it, and to PlayerView's pictures ahead. ChoiceMenu and StageView take PlayerView's scheduler as a
+  prop. `app/samples.ts` is `createSampleLoader(page, scheduler)`, its waiting and loading maps per
+  loader, made by each App.vue and passed to ProjectsView and LibraryView (`installSample` takes it).
+  Datajack's `PageTime` adds `nextFrame`, which ProfilesView focuses with; ProjectEditor provides an
+  editor scheduler (`provideEditorScheduler`, `projects/editorClock.ts`) for ImportTab's delayed
+  preview. No behaviour changes. Tests: `stage/tests/animatedPictures.test.ts` (3),
+  `appLookState.test.ts` (2), `keyboardLayout.test.ts` (2), `mediaQuery.test.ts` (2), and
+  `samples.test.ts` on the fake scheduler, 881 in all; typecheck passes; ESLint 0 errors on the
+  changed files, the new files no warnings. Every web check passes (101 run) except the known machine
+  failures author-css, fonts and sample-page-cuts; desktop checks (cyberdeck-desktop,
+  library-desktop, library-per-profile-desktop, profile-export-desktop, profiles-desktop,
+  video-desktop) not run on this machine, each starting from an App.vue and main.ts changed here.
+  Deliberately left at root or adapter level, for the
+  lint guard's allowlist: stage's `platform/` files (`browserTimers`, `browserAudio`,
+  `browserSaveFiles`, `browserPage`, `browserKeyboard`, `browserPictures`), both applications'
+  `platform/desktopBridge.ts`, the App.vue files (`window.localStorage` getters, `document` for the
+  sample loader, `crypto.randomUUID`, `document.documentElement.lang`) and main.ts files,
+  `indexedDbProjectStore.ts` and `indexedDbLibraryStorage.ts` (IndexedDB adapters, the first asking
+  `navigator.storage` to persist), and `new Date(text)` reading a stored date. Left for item 7c: the
+  `navigator.userAgent` reads in MapView (the Ctrl key's name on a Mac) and `i18n/pinMessages.ts`,
+  `navigator.languages` as `systemLocale`'s default, `components/spriteFeet.ts` (module-level caches
+  of the feet measured, over `new Image()`), `input/keyboardLayout.ts`'s module-level layout (read by
+  every key name), LandscapeOffer's `document.fullscreenElement`, and core's `defaultEnvironment`
+  (as 7a says). Window and document event listeners in components (keys, full screen) stay: events,
+  not reads. Next: item 7c, these and `defaultEnvironment`, which finish item 7 (both are small and
+  the closing phase's lint guard needs them); then item 8, the densest comments as plain sentences.

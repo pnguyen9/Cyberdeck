@@ -39,10 +39,11 @@ import StageView from './StageView.vue'
 import { useFullscreen, useStageScale } from './stageWindow'
 import TextBox from './TextBox.vue'
 import { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from '../settings/lessMotion'
+import { useMediaQueries } from '../app/mediaQuery'
 import FullScreenText from './FullScreenText.vue'
 import GaugePanel from './GaugePanel.vue'
 import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
-import { preparePicture } from './animatedPictures'
+import { usePictureSurroundings } from './pictureSurroundings'
 import { spriteFeet } from './spriteFeet'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
 import { createBrowserClock, createBrowserScheduler, currentDate } from '../platform/browserTimers'
@@ -217,13 +218,14 @@ const { slotSummaries, saveFile, autosave, openSlots, pickSlot, resume, writing:
   messages: () => text.value,
   showNotice,
 })
+const { pictures } = usePictureSurroundings()
 const { prepareAhead } = usePicturesAhead({
   runtime,
   story: () => props.story,
   catalog,
   scheduler,
   clock,
-  readyPicture: url => void preparePicture(url),
+  readyPicture: url => void pictures.preparePicture(url),
   readyFeet: url => void spriteFeet(url),
 })
 
@@ -431,7 +433,7 @@ const foldButtonLabel = computed(() => text.value.menuButton(running.value))
 
 const sceneElement = useTemplateRef<HTMLElement>('scene')
 const flashElement = useTemplateRef<HTMLElement>('flash')
-const systemLessMotion = useSystemLessMotion()
+const systemLessMotion = useSystemLessMotion(useMediaQueries())
 const lessMotion = computed(() => wantsLessMotion(settings.value.motion, systemLessMotion.value))
 provide(LESS_MOTION, lessMotion)
 
@@ -819,6 +821,7 @@ onUnmounted(() => {
         <StageView
           :stage="drawnStage"
           :catalog="catalog"
+          :scheduler="scheduler"
         />
       </div>
       <GaugePanel
@@ -910,6 +913,7 @@ onUnmounted(() => {
         :key="choice.id"
         :choice="choice"
         :time="choiceTime"
+        :scheduler="scheduler"
         @choose="choose"
       />
       <GridMenu

@@ -7,12 +7,12 @@ import {
   SampleCard,
   SampleNotLoadedNote,
   isHosted,
-  loadSample,
   useAboutApp,
   useLocale,
   useMessages,
   type ErasedData,
   type SampleIndexEntry,
+  type SampleLoader,
   type SaveStore,
 } from '@cyberdeck/stage'
 import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
@@ -24,7 +24,7 @@ import LanguageSelect from '../settings/LanguageSelect.vue'
 import { createNewProject, createProjectFromGame, freshCopyName, listProjects, restoreBackup } from './openProject'
 import type { ProjectStore } from './projectStore'
 
-const props = defineProps<{ store: ProjectStore; previewSaves: SaveStore }>()
+const props = defineProps<{ store: ProjectStore; previewSaves: SaveStore; loadSample: SampleLoader }>()
 const emit = defineEmits<{ open: [projectId: string] }>()
 
 const projects = shallowRef<ProjectDocument[]>([])
@@ -117,7 +117,7 @@ async function startFromSample(sample: SampleIndexEntry) {
   try {
     let archive: Uint8Array<ArrayBuffer>
     try {
-      archive = await loadSample(sample)
+      archive = await props.loadSample(sample)
     } catch {
       const isOnHost = about !== null && isHosted(about.howItRuns)
       sampleError.value = { sampleId: sample.id, text: text.value.sampleNotLoaded(sample.name, isOnHost) }

@@ -1,4 +1,4 @@
-import { onUnmounted, ref, type Ref } from 'vue'
+import { inject, onScopeDispose, provide, ref, type InjectionKey, type Ref } from 'vue'
 
 /**
  * A screen without a mouse, a finger its pointer. `(hover: none)` alone would also hold where there
@@ -6,19 +6,36 @@ import { onUnmounted, ref, type Ref } from 'vue'
  */
 export const TOUCH_SCREEN_QUERY = '(hover: none) and (pointer: coarse)'
 
-/** The browser's list for a media query; undefined where there is no window, or no `matchMedia` to evaluate it. */
-export function mediaQueryList(query: string): MediaQueryList | undefined {
-  return typeof window === 'undefined' || typeof window.matchMedia !== 'function' ? undefined : window.matchMedia(query)
+/** What a media query tells, now and as it changes. */
+export type MediaQuerySource = Pick<MediaQueryList, 'matches' | 'addEventListener' | 'removeEventListener'>
+
+/** Evaluates a media query; undefined where the page cannot evaluate one. */
+export type MediaQueries = (query: string) => MediaQuerySource | undefined
+
+const MEDIA_QUERIES: InjectionKey<MediaQueries> = Symbol('media queries')
+
+/** Given once at the application's root, for every screen below. */
+export function provideMediaQueries(queries: MediaQueries) {
+  provide(MEDIA_QUERIES, queries)
 }
 
-/** Whether a media query holds, followed while the component lives; false where there is no window. */
-export function useMediaQuery(query: string): Readonly<Ref<boolean>> {
-  const list = mediaQueryList(query)
+/** The media queries the application's root provides, failing loudly when a screen runs outside it. */
+export function useMediaQueries(): MediaQueries {
+  const queries = inject(MEDIA_QUERIES)
+  if (queries === undefined) {
+    throw new Error('No media queries provided: a screen must be inside the application')
+  }
+  return queries
+}
+
+/** Whether a media query holds, followed while the component lives; false where the page cannot evaluate it. */
+export function useMediaQuery(queries: MediaQueries, query: string): Readonly<Ref<boolean>> {
+  const list = queries(query)
   const matches = ref(list?.matches === true)
-  const follow = (event: MediaQueryListEvent) => {
-    matches.value = event.matches
+  const follow = (event: Event) => {
+    matches.value = (event as MediaQueryListEvent).matches
   }
   list?.addEventListener('change', follow)
-  onUnmounted(() => list?.removeEventListener('change', follow))
+  onScopeDispose(() => list?.removeEventListener('change', follow))
   return matches
 }

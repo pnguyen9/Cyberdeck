@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { LESS_MOTION, TOUCH_SCREEN_QUERY, useMediaQuery, useMessages } from '@cyberdeck/stage'
+import { LESS_MOTION, TOUCH_SCREEN_QUERY, useMediaQueries, useMediaQuery, useMessages } from '@cyberdeck/stage'
 import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { landscapeMessages } from '../i18n/landscapeMessages'
 import { landscapeAsk } from './landscape'
@@ -17,8 +17,9 @@ const text = useMessages(landscapeMessages)
 /** The player's Motion setting, as Datajack gives it: the device drawn turning stands still with less motion. */
 const lessMotion = inject(LESS_MOTION, ref(false))
 
-const isTouchScreen = useMediaQuery(TOUCH_SCREEN_QUERY)
-const isPortrait = useMediaQuery('(orientation: portrait)')
+const mediaQueries = useMediaQueries()
+const isTouchScreen = useMediaQuery(mediaQueries, TOUCH_SCREEN_QUERY)
+const isPortrait = useMediaQuery(mediaQueries, '(orientation: portrait)')
 const isFullscreen = ref(document.fullscreenElement !== null)
 const canFullscreen = document.fullscreenEnabled
 

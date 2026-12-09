@@ -1,4 +1,4 @@
-import { loadSample, type SampleIndexEntry } from '@cyberdeck/stage'
+import type { SampleIndexEntry, SampleLoader } from '@cyberdeck/stage'
 import { samples } from 'virtual:samples'
 import type { GameLibrary, InstallOutcome } from './gameLibrary'
 import { SampleNotLoaded, type SampleRecord } from './sampleShelf'
@@ -14,6 +14,7 @@ export const builtInSamples: readonly SampleIndexEntry[] = samples
 export async function installSample(
   library: GameLibrary,
   record: SampleRecord,
+  loadSample: SampleLoader,
   sample: SampleIndexEntry,
   profileId: string,
 ): Promise<InstallOutcome> {

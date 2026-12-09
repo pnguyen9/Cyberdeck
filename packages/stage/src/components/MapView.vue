@@ -15,6 +15,7 @@ import { mapMessages } from '../i18n/mapMessages'
 import { describeInput, isPlainKeyPress, type InputBinding } from '../input/bindings'
 import { createBrowserClock } from '../platform/browserTimers'
 import { useSystemLessMotion } from '../settings/lessMotion'
+import { useMediaQueries } from '../app/mediaQuery'
 import { useDialogFocus } from '../useDialogFocus'
 import { useScrollEdges } from '../useScrollEdges'
 
@@ -196,7 +197,7 @@ const keysHint = computed(() => ({
   arrows: (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'] as const).map(code => describeInput({ type: 'key', code }, locale.value)),
   ends: (['Home', 'End'] as const).map(code => describeInput({ type: 'key', code }, locale.value)),
 }))
-const systemLessMotion = useSystemLessMotion()
+const systemLessMotion = useSystemLessMotion(useMediaQueries())
 
 /** Where there is more map beyond the edges of the view, and how much room the scrollbars take there. */
 const mapContent = useTemplateRef<HTMLElement>('mapContent')

@@ -9,7 +9,7 @@ import {
   previewImport,
   type ImportTarget,
 } from '@cyberdeck/core'
-import { createTextboxLayout, useLocale, useMessages } from '@cyberdeck/stage'
+import { createTextboxLayout, useLocale, useMessages, type ScheduledTask } from '@cyberdeck/stage'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { importMessages } from '../i18n/importMessages'
@@ -18,6 +18,7 @@ import { storyWords } from '../i18n/storyWords'
 import { problemMessage } from '../importing/problemMessages'
 import { SAMPLE_STORY } from '../importing/sampleStory'
 import { useDocumentStarter } from './documentStarter'
+import { useEditorScheduler } from './editorClock'
 import { useImportDraft } from './importDraft'
 import { useProjectModel } from './projectModel'
 import LanguagePicker from './LanguagePicker.vue'
@@ -99,14 +100,15 @@ const target = computed((): ImportTarget | null => {
  */
 const PREVIEW_DELAY_MILLISECONDS = 250
 const previewedText = ref(importDraft.value.text)
-let previewTimer: ReturnType<typeof setTimeout> | undefined
+const scheduler = useEditorScheduler()
+let previewTimer: ScheduledTask | undefined
 watch(() => importDraft.value.text, text => {
-  clearTimeout(previewTimer)
-  previewTimer = setTimeout(() => {
+  previewTimer?.cancel()
+  previewTimer = scheduler.start(() => {
     previewedText.value = text
   }, PREVIEW_DELAY_MILLISECONDS)
 })
-onUnmounted(() => clearTimeout(previewTimer))
+onUnmounted(() => previewTimer?.cancel())
 /** Against every document, so that definitions are declared once; a chapter replaced may declare its own again. */
 const previewOf = (text: string) => text.trim() === '' ? null : previewImport(text, project.value, layout, {
   language: importLanguage.value,

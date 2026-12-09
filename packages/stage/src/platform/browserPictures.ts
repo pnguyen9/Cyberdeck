@@ -1,0 +1,78 @@
+import { required } from '@cyberdeck/core'
+import type { DecodedAnimation, PictureDecoder } from '../components/animatedPictures'
+
+/** A frame said to last no time at all, as many GIFs are, lasts what browsers give it. */
+const SHORTEST_FRAME_MS = 20
+const UNSAID_FRAME_MS = 100
+
+/**
+ * The kind of picture its bytes say it is, whatever the file is called, when it may move: a GIF, a
+ * WebP marked animated, a PNG with an animation chunk before its image data. A still PNG or WebP is
+ * told apart from its first chunks, without decoding it.
+ */
+function movingPictureType(bytes: Uint8Array): string | null {
+  const text = (start: number, end: number) => String.fromCharCode(...bytes.subarray(start, end))
+  if (text(0, 4) === 'GIF8') {
+    return 'image/gif'
+  }
+  if (text(0, 4) === 'RIFF' && text(8, 12) === 'WEBP') {
+    const ANIMATION_FLAG = 0x02
+    return text(12, 16) === 'VP8X' && ((bytes[20] ?? 0) & ANIMATION_FLAG) !== 0 ? 'image/webp' : null
+  }
+  if (bytes[0] === 0x89 && text(1, 4) === 'PNG') {
+    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+    // Chunks follow the 8-byte signature: length, type, data, checksum.
+    for (let offset = 8; offset + 8 <= bytes.length; offset += 12 + view.getUint32(offset)) {
+      const type = text(offset + 4, offset + 8)
+      if (type === 'acTL') {
+        return 'image/png'
+      }
+      if (type === 'IDAT') {
+        return null
+      }
+    }
+    return null
+  }
+  return null
+}
+
+async function decodeFrames(url: string): Promise<DecodedAnimation | null> {
+  if (typeof ImageDecoder === 'undefined') {
+    return null
+  }
+  const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
+  const type = movingPictureType(bytes)
+  if (type === null || !(await ImageDecoder.isTypeSupported(type))) {
+    return null
+  }
+  const decoder = new ImageDecoder({ data: bytes, type })
+  try {
+    await decoder.tracks.ready
+    const track = decoder.tracks.selectedTrack
+    if (track === null || !track.animated || track.frameCount < 2) {
+      return null
+    }
+    await decoder.completed
+    const frames: { bitmap: ImageBitmap; durationMs: number }[] = []
+    for (let frameIndex = 0; frameIndex < track.frameCount; frameIndex++) {
+      const { image } = await decoder.decode({ frameIndex })
+      const durationMs = image.duration === null ? UNSAID_FRAME_MS : image.duration / 1000
+      frames.push({ bitmap: await createImageBitmap(image), durationMs: durationMs < SHORTEST_FRAME_MS ? UNSAID_FRAME_MS : durationMs })
+      image.close()
+    }
+    const first = required(frames[0], 'first frame').bitmap
+    return { frames, repetitions: track.repetitionCount, width: first.width, height: first.height }
+  } finally {
+    decoder.close()
+  }
+}
+
+/** Pictures decoded by the browser: frames by its `ImageDecoder`, stills by an image kept while held. */
+export const browserPictureDecoder: PictureDecoder = {
+  frames: decodeFrames,
+  still(url) {
+    const image = new Image()
+    image.src = url
+    return { decode: () => image.decode() }
+  },
+}

@@ -14,6 +14,7 @@ import {
   useLocale,
   useMessages,
   type LanguageChoice,
+  type SampleLoader,
   type SaveStore,
 } from '@cyberdeck/stage'
 import { computed, onMounted, ref, useTemplateRef } from 'vue'
@@ -46,6 +47,7 @@ const props = defineProps<{
   locks: ProfileLocks
   openGames: Map<string, string>
   sampleRecord: SampleRecord
+  loadSample: SampleLoader
 }>()
 const languageChoice = defineModel<LanguageChoice>('languageChoice', { required: true })
 const emit = defineEmits<{
@@ -111,7 +113,7 @@ const { select, toggleGame, moveBetweenCards, cancelQuestion, foldPanel, remove,
 const sampleShelf = useSampleShelf({
   samples: builtInSamples,
   entries,
-  install: sample => installSample(props.library, props.sampleRecord, sample, props.profile.id),
+  install: sample => installSample(props.library, props.sampleRecord, props.loadSample, sample, props.profile.id),
   installed: () => props.sampleRecord.read(props.profile.id),
   newVersion: {
     isOnHost: () => about !== null && isHosted(about.howItRuns),

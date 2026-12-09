@@ -12,3 +12,6 @@ export interface Scheduler {
 export interface Clock {
   now(): number
 }
+
+/** Calls back before the page's next frame is drawn: the browser's animation frame in the applications. */
+export type NextFrame = (callback: () => void) => void

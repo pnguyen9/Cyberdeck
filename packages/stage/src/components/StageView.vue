@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { effectiveFacing, withoutEntry, type ResolvedAnimation, type StageCatalog, type StageState } from '@cyberdeck/core'
+import type { ScheduledTask, Scheduler } from '../playback/timers'
 import StagePicture from './StagePicture.vue'
 import { feetOrigin, knownFeet, spriteFeet } from './spriteFeet'
 
-const props = defineProps<{ stage: StageState; catalog: StageCatalog }>()
+const props = defineProps<{ stage: StageState; catalog: StageCatalog; scheduler: Scheduler }>()
 
 /** Far enough for a character to start or end outside the stage, wherever it stands. */
 const SLIDE_DISTANCE = '1920px'
@@ -49,7 +50,7 @@ const DEPTH_STYLES = {
  * then the new one widens from it, each half of the time given.
  */
 const turnovers = ref<Readonly<Record<string, { expressionId: string; half: 'out' | 'in'; halfMs: number }>>>({})
-const turnoverTimers = new Map<string, ReturnType<typeof setTimeout>>()
+const turnoverTimers = new Map<string, ScheduledTask>()
 function endTurnover(characterId: string) {
   turnovers.value = withoutEntry(turnovers.value, characterId)
   turnoverTimers.delete(characterId)
@@ -64,16 +65,16 @@ watch(() => props.stage.characters.map(onStage => ({
     if (before === undefined || before.expressionId === expressionId || turnMs === undefined || turnMs <= 0) {
       continue
     }
-    clearTimeout(turnoverTimers.get(characterId))
+    turnoverTimers.get(characterId)?.cancel()
     const halfMs = turnMs / 2
     turnovers.value = { ...turnovers.value, [characterId]: { expressionId: before.expressionId, half: 'out', halfMs } }
-    turnoverTimers.set(characterId, setTimeout(() => {
+    turnoverTimers.set(characterId, props.scheduler.start(() => {
       turnovers.value = { ...turnovers.value, [characterId]: { expressionId, half: 'in', halfMs } }
-      turnoverTimers.set(characterId, setTimeout(() => endTurnover(characterId), halfMs))
+      turnoverTimers.set(characterId, props.scheduler.start(() => endTurnover(characterId), halfMs))
     }, halfMs))
   }
 })
-onBeforeUnmount(() => turnoverTimers.forEach(timer => clearTimeout(timer)))
+onBeforeUnmount(() => turnoverTimers.forEach(timer => timer.cancel()))
 
 /**
  * An upper-body picture is drawn this tall, its file's size aside, and this far past the bottom of

@@ -3,6 +3,7 @@ import type { StoredChoice } from '@cyberdeck/core'
 import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import { useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
+import type { ScheduledTask, Scheduler } from '../playback/timers'
 import { stepFocus } from '../useDialogFocus'
 import { useScrollEdges } from '../useScrollEdges'
 
@@ -10,6 +11,7 @@ const props = defineProps<{
   choice: StoredChoice
   /** For a timed choice: the time left and the whole time, which the bar shows running out. */
   time?: { leftMs: number; limitMs: number } | null
+  scheduler: Scheduler
 }>()
 const text = useMessages(playerMessages)
 const timeBarStyle = computed(() => props.time == null ? undefined : {
@@ -55,7 +57,7 @@ function onWheel(event: WheelEvent) {
 
 const optionButtons = useTemplateRef<HTMLButtonElement[]>('optionButtons')
 const isArmed = ref(false)
-let armingTimer: ReturnType<typeof setTimeout> | undefined
+let armingTimer: ScheduledTask | undefined
 
 function choose(optionId: string) {
   if (isArmed.value) {
@@ -78,14 +80,14 @@ function onKeydown(event: KeyboardEvent) {
 }
 
 onMounted(() => {
-  armingTimer = setTimeout(() => {
+  armingTimer = props.scheduler.start(() => {
     isArmed.value = true
   }, ARMING_DELAY_MILLISECONDS)
   window.addEventListener('keydown', onKeydown)
 })
 
 onUnmounted(() => {
-  clearTimeout(armingTimer)
+  armingTimer?.cancel()
   window.removeEventListener('keydown', onKeydown)
 })
 </script>

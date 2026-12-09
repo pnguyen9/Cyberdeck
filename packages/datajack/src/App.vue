@@ -2,14 +2,20 @@
 import { emptyProgress, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import {
   AUTOSAVE_SLOT,
+  browserPictureDecoder,
+  createAnimatedPictures,
+  createBrowserAppPage,
   createBrowserScheduler,
+  createSampleLoader,
   createStorageSettingsStore,
   currentDate,
   defaultPlayerSettings,
   LESS_MOTION,
   localeOfChoice,
   MapView,
+  nextBrowserFrame,
   PlayerView,
+  providePictureSurroundings,
   provideApp,
   provideLocale,
   removeSplash,
@@ -38,9 +44,13 @@ import ProfilesView from './profiles/ProfilesView.vue'
 import LandscapeOffer from './play/LandscapeOffer.vue'
 
 const desktop = findDesktopBridge()
+const page = createBrowserAppPage(desktop !== undefined)
 /** The system's time, which the PINs' waits are kept in, and the timers of the screens. */
 const now = () => currentDate().getTime()
-providePageTime({ now, scheduler: createBrowserScheduler() })
+const scheduler = createBrowserScheduler()
+providePageTime({ now, scheduler, nextFrame: nextBrowserFrame })
+providePictureSurroundings({ pictures: createAnimatedPictures(scheduler, browserPictureDecoder), scheduler })
+const loadSample = createSampleLoader(document, scheduler)
 /** Null while the player picks or creates a profile. */
 const profile = shallowRef<Profile | null>(null)
 /** Every screen below speaks the profile's language, the game's settings included; the profiles screen the last one chosen. */
@@ -58,7 +68,8 @@ const text = computed(() => appMessages[locale.value])
  */
 provideApp({
   name: 'Datajack',
-  hasDesktopBridge: desktop !== undefined,
+  page,
+  scheduler,
   aboutLinks: 'downloads',
   keepSafe: { en: appMessages.en.keepSafe, fr: appMessages.fr.keepSafe },
   lookKeys: () => profile.value === null ? [DEVICE_LOOK_KEY] : [lookKey(profile.value.id), DEVICE_LOOK_KEY],
@@ -195,7 +206,7 @@ async function showGallery(story: PlayableStory) {
   }
 }
 /** Animated pictures outside a game, in its gallery, move as the player chose for it. */
-const systemLessMotion = useSystemLessMotion()
+const systemLessMotion = useSystemLessMotion(page.mediaQueries)
 provide(LESS_MOTION, computed(() => wantsLessMotion((galleryShown.value?.settings ?? settings.value).motion, systemLessMotion.value)))
 
 /** Playing from a point of the map starts a new path from there; the autosave follows it. */
@@ -329,6 +340,7 @@ onMounted(async () => {
       :locks="locks"
       :open-games="openGameByProfile"
       :sample-record="sampleRecord"
+      :load-sample="loadSample"
       :style="zoomed(settings.interfaceScale)"
       @play="(story, resumeFrom) => playing = { story, resumeFrom }"
       @map="story => showMap(story, 'library')"

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { mediaQueryList, useAboutApp, useBackdropClose, useMessages } from '@cyberdeck/stage'
+import { useAboutApp, useBackdropClose, useMediaQueries, useMessages } from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
 import { pinMessages } from '../i18n/pinMessages'
 import { usePageTime } from '../pageTime'
@@ -21,7 +21,7 @@ const backdrop = useBackdropClose(dialog)
 
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 /** On a touch screen the system's keyboard would cover the dialog's digits: the field opens none. */
-const inputMode = mediaQueryList('(pointer: coarse)')?.matches === true ? 'none' : 'numeric'
+const inputMode = useMediaQueries()('(pointer: coarse)')?.matches === true ? 'none' : 'numeric'
 const isDesktop = useAboutApp()?.howItRuns === 'desktop'
 const wasLocked = props.locks.isLocked(props.profile.id)
 /** Managing a PIN already set starts with a choice: change it, or remove it. */

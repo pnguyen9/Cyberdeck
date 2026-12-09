@@ -5,6 +5,7 @@ import { freeProfileName, MAXIMUM_PROFILE_NAME_LENGTH, profileNameProblem } from
 import { describeError } from '../i18n/errorMessages'
 import { pinMessages } from '../i18n/pinMessages'
 import { profileMessages } from '../i18n/profileMessages'
+import { usePageTime } from '../pageTime'
 import LockIcon from './LockIcon.vue'
 import NameAndFolderFields from './NameAndFolderFields.vue'
 import { useNameAndFolder } from './nameAndFolder'
@@ -32,12 +33,13 @@ const removingId = ref<string | null>(null)
 const errorMessage = ref<string | null>(null)
 const message = ref<string | null>(null)
 const newFields = useTemplateRef('newFields')
+const { nextFrame } = usePageTime()
 
 onMounted(async () => {
   await refresh()
   isLoaded.value = true
   if (list.value.profiles.length === 0) {
-    requestAnimationFrame(() => newFields.value?.focus())
+    nextFrame(() => newFields.value?.focus())
   }
   const entering = list.value.profiles.find(profile => profile.id === props.entering)
   if (entering !== undefined) {

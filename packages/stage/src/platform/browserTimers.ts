@@ -1,4 +1,4 @@
-import type { Clock, Scheduler } from '../playback/timers'
+import type { Clock, NextFrame, Scheduler } from '../playback/timers'
 
 /** The browser's timers behind the player's scheduler. */
 export function createBrowserScheduler(): Scheduler {
@@ -18,4 +18,9 @@ export function createBrowserClock(): Clock {
 /** The system's date and time, which the player may set: for what is dated, as saves and backups are. */
 export function currentDate(): Date {
   return new Date()
+}
+
+/** The browser's next animation frame. */
+export const nextBrowserFrame: NextFrame = callback => {
+  requestAnimationFrame(() => callback())
 }

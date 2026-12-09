@@ -1,6 +1,6 @@
-import { readKeyboardLayout } from '@cyberdeck/stage'
+import { browserLayoutReader, createBrowserScheduler, readKeyboardLayout } from '@cyberdeck/stage'
 import { createApp } from 'vue'
 import App from './App.vue'
 
 // The player's settings are read with the default keys of their keyboard, known once its layout is.
-void readKeyboardLayout().then(() => createApp(App).mount('#app'))
+void readKeyboardLayout(browserLayoutReader(), createBrowserScheduler()).then(() => createApp(App).mount('#app'))

@@ -1,6 +1,7 @@
 import { required } from '@cyberdeck/core'
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { loadSample, sampleScriptOf, sampleScriptPath } from '../src/app/samples'
+import { describe, expect, it } from 'vitest'
+import { createSampleLoader, sampleScriptOf, sampleScriptPath } from '../src/app/samples'
+import { createFakeTimers } from './fakeTimers'
 
 /** A page that does what a browser does with a script: runs it, or fails it, when it is inserted. */
 function fakePage(
@@ -27,14 +28,13 @@ function fakePage(
 const hash = 'a'.repeat(64)
 const sample = { id: 'pairs', hash, script: sampleScriptPath('pairs', hash) }
 
-describe('loading a sample', () => {
-  beforeEach(() => {
-    vi.useFakeTimers()
-  })
-  afterEach(() => {
-    vi.useRealTimers()
-  })
+/** A loader into `page`, on timers driven by hand. */
+function loaderOf(page: Document, timeoutMilliseconds?: number) {
+  const timers = createFakeTimers()
+  return { load: createSampleLoader(page, timers.scheduler, timeoutMilliseconds), timers }
+}
 
+describe('loading a sample', () => {
   it('names the script after the start of the hash, and has it give the hash back', () => {
     expect(sample.script).toBe(`samples/pairs.${'a'.repeat(12)}.js`)
     expect(sampleScriptOf('pairs', hash, 'AAAA')).toBe(`window.cyberdeckSample("pairs", "${hash}", "AAAA")\n`)
@@ -45,7 +45,7 @@ describe('loading a sample', () => {
       required(callbacks.cyberdeckSample, 'sample callback')('pairs', hash, btoa('PK'))
       script.onload()
     })
-    expect([...await loadSample(sample, page)]).toEqual([80, 75])
+    expect([...await loaderOf(page).load(sample)]).toEqual([80, 75])
     expect(required(inserted[0], 'inserted script').src).toBe(`http://localhost/app/${sample.script}`)
     expect(required(inserted[0], 'inserted script').removed).toBe(true)
   })
@@ -55,46 +55,49 @@ describe('loading a sample', () => {
       required(callbacks.cyberdeckSample, 'sample callback')('pairs', 'b'.repeat(64), btoa('PK'))
       script.onload()
     })
-    await expect(loadSample(sample, page)).rejects.toThrow('not the release')
+    await expect(loaderOf(page).load(sample)).rejects.toThrow('not the release')
   })
 
   it('rejects a script that fails, or that gives nothing', async () => {
-    await expect(loadSample(sample, fakePage(script => script.onerror()).page)).rejects.toThrow('could not be loaded')
-    await expect(loadSample(sample, fakePage(script => script.onload()).page)).rejects.toThrow('gave no game')
+    await expect(loaderOf(fakePage(script => script.onerror()).page).load(sample)).rejects.toThrow('could not be loaded')
+    await expect(loaderOf(fakePage(script => script.onload()).page).load(sample)).rejects.toThrow('gave no game')
   })
 
   it('gives the load under way to a second ask, and loads again after it ends', async () => {
     let inserts = 0
+    const timers = createFakeTimers()
     const { page } = fakePage((script, callbacks) => {
       inserts += 1
-      setTimeout(() => {
+      timers.scheduler.start(() => {
         required(callbacks.cyberdeckSample, 'sample callback')('pairs', hash, btoa('PK'))
         script.onload()
       }, 10)
     })
-    const first = loadSample(sample, page)
-    const second = loadSample(sample, page)
+    const load = createSampleLoader(page, timers.scheduler)
+    const first = load(sample)
+    const second = load(sample)
     expect(second).toBe(first)
-    await vi.advanceTimersByTimeAsync(10)
+    await timers.pass(10)
     await first
     expect(inserts).toBe(1)
-    const third = loadSample(sample, page)
-    await vi.advanceTimersByTimeAsync(10)
+    const third = load(sample)
+    await timers.pass(10)
     await third
     expect(inserts).toBe(2)
   })
 
   it('gives up after the time allowed, and removes the script', async () => {
     const { page, inserted } = fakePage(() => {})
-    const loading = loadSample(sample, page, 1000)
+    const { load, timers } = loaderOf(page, 1000)
+    const loading = load(sample)
     const rejection = expect(loading).rejects.toThrow('took too long')
-    await vi.advanceTimersByTimeAsync(1000)
+    await timers.pass(1000)
     await rejection
     expect(required(inserted[0], 'inserted script').removed).toBe(true)
     // It can be asked again.
-    const again = loadSample(sample, page, 1000)
+    const again = load(sample)
     const second = expect(again).rejects.toThrow('took too long')
-    await vi.advanceTimersByTimeAsync(1000)
+    await timers.pass(1000)
     await second
   })
 })

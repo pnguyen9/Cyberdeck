@@ -1,8 +1,10 @@
 import { inject, provide, ref, type InjectionKey, type Ref } from 'vue'
 import type { Locale } from '../i18n/locale'
 import { provideAppLook } from '../look/appLookState'
-import { howThisPageRuns, isHosted, type HowItRuns } from './howItRuns'
-import { keepOffline, SERVICE_WORKER } from './offline'
+import type { Scheduler } from '../playback/timers'
+import { isHosted, type HowItRuns } from './howItRuns'
+import { provideMediaQueries, type MediaQueries } from './mediaQuery'
+import { keepOffline, SERVICE_WORKER, type WorkersLike } from './offline'
 
 export { DOWNLOADS_ADDRESS, GUIDE_ADDRESS, LICENSE_ADDRESS, REPOSITORY_ADDRESS } from './projectAddresses'
 
@@ -21,10 +23,28 @@ export function aboutLinksOf(links: AboutLinks, how: HowItRuns): AboutLinks {
   return links === 'downloads' && how !== 'desktop' && how !== 'files' ? 'none' : links
 }
 
+/** What the application's root reads of the page it runs in: `createBrowserAppPage` in the browser. */
+export interface AppPage {
+  howItRuns: HowItRuns
+  /** Where the application's look is kept. */
+  storage: () => Storage
+  /** The page's root element, which the look is given to. */
+  root: HTMLElement
+  mediaQueries: MediaQueries
+  /** The page's service workers; undefined where the browser has none. */
+  serviceWorkers: WorkersLike | undefined
+  reload: () => void
+  /** Calls back each time the page is shown again. */
+  onShown: (callback: () => void) => void
+  /** Calls back when the page is being closed. */
+  onPageHide: (callback: () => void) => void
+}
+
 export interface AppOptions {
   /** `Cyberdeck` or `Datajack`. */
   name: string
-  hasDesktopBridge: boolean
+  page: AppPage
+  scheduler: Scheduler
   /**
    * What the About panel links to: Cyberdeck, the project; Datajack, the downloads (on the desktop and
    * from files only); a build sold in a store, `none`.
@@ -59,29 +79,26 @@ const ABOUT_APP: InjectionKey<AboutApp> = Symbol('about-app')
 
 /**
  * Given once at the application's root: its version (`__APP_VERSION__`) and how the page runs, for
- * its first screen and the setting of its look; its own look, kept under `<name>:look` or `lookKeys`; and on a
- * web host, the service worker that keeps the application offline and tells of new versions (never
- * on the development server, whose files change as they are edited).
+ * its first screen and the setting of its look; its own look, kept under `<name>:look` or `lookKeys`;
+ * the page's media queries; and on a web host, the service worker that keeps the application offline
+ * and tells of new versions (never on the development server, whose files change as they are edited).
  */
 export function provideApp(options: AppOptions): AboutApp {
-  const how = howThisPageRuns(options.hasDesktopBridge)
+  const { page } = options
+  const how = page.howItRuns
   const newVersion = ref<(() => void) | null>(null)
   let checkNewVersion = () => {}
-  if (!import.meta.env.DEV && isHosted(how) && 'serviceWorker' in navigator) {
+  if (!import.meta.env.DEV && isHosted(how) && page.serviceWorkers !== undefined) {
     keepOffline(
-      navigator.serviceWorker,
+      page.serviceWorkers,
       `./${SERVICE_WORKER}`,
       takeOver => {
         newVersion.value = takeOver
       },
-      () => window.location.reload(),
+      page.reload,
       check => {
         checkNewVersion = check
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') {
-            check()
-          }
-        })
+        page.onShown(check)
       },
     ).catch(() => {
       // A browser refusing service workers (private windows, some settings) still runs the page, online.
@@ -98,7 +115,11 @@ export function provideApp(options: AppOptions): AboutApp {
     checkNewVersion: () => checkNewVersion(),
   }
   provide(ABOUT_APP, about)
-  provideAppLook(() => window.localStorage, options.lookKeys ?? `${options.name.toLowerCase()}:look`)
+  provideMediaQueries(page.mediaQueries)
+  provideAppLook(
+    { storage: page.storage, root: page.root, scheduler: options.scheduler, onPageHide: page.onPageHide },
+    options.lookKeys ?? `${options.name.toLowerCase()}:look`,
+  )
   return about
 }
 

@@ -1,5 +1,3 @@
-import { mediaQueryList } from './mediaQuery'
-
 /**
  * How an application runs: its desktop build, its double-click build (files opened in a browser), or
  * its web build, either as a web page or installed from the browser (a progressive web app).
@@ -28,12 +26,4 @@ export function howItRuns({ hasDesktopBridge, protocol, isStandalone }: WhereItR
 /** Served by a web host, where the browser alone keeps what the application stores, and may erase it. */
 export function isHosted(how: HowItRuns): boolean {
   return how === 'web' || how === 'installed'
-}
-
-/** How this page runs, from the browser. */
-export function howThisPageRuns(hasDesktopBridge: boolean): HowItRuns {
-  const isStandalone = mediaQueryList('(display-mode: standalone)')?.matches === true
-    // Safari on iPhones and iPads says so its own way.
-    || (navigator as Navigator & { standalone?: boolean }).standalone === true
-  return howItRuns({ hasDesktopBridge, protocol: window.location.protocol, isStandalone })
 }

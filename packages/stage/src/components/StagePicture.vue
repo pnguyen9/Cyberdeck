@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { required } from '@cyberdeck/core'
 import { inject, nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue'
+import { useMediaQueries } from '../app/mediaQuery'
+import type { ScheduledTask } from '../playback/timers'
 import { LESS_MOTION, systemAsksLessMotion } from '../settings/lessMotion'
-import { readiedPicture, readyPicture, releaseAnimation, type DecodedAnimation } from './animatedPictures'
+import type { DecodedAnimation } from './animatedPictures'
+import { usePictureSurroundings } from './pictureSurroundings'
 
 /**
  * A picture of the stage: a character, a background, an illustration, a grid's tile. An animated one
@@ -22,7 +25,9 @@ const shown = shallowRef<{ url: string; animation: DecodedAnimation | null } | n
 const canvas = useTemplateRef<HTMLCanvasElement>('canvas')
 /** The player's choice of motion; outside the player, the system's. */
 const lessMotion = inject(LESS_MOTION, null)
-let frameTimer: ReturnType<typeof setTimeout> | undefined
+const mediaQueries = useMediaQueries()
+const { pictures, scheduler } = usePictureSurroundings()
+let frameTimer: ScheduledTask | undefined
 let showing = 0
 
 function draw(decoded: DecodedAnimation, frameIndex: number) {
@@ -41,27 +46,27 @@ function play(decoded: DecodedAnimation, round = 0, frameIndex = 0) {
   if (isLastFrame && round >= decoded.repetitions) {
     return
   }
-  frameTimer = setTimeout(
+  frameTimer = scheduler.start(
     () => play(decoded, isLastFrame ? round + 1 : round, isLastFrame ? 0 : frameIndex + 1),
     required(decoded.frames[frameIndex], 'frame').durationMs,
   )
 }
 
 function show(url: string, decoded: DecodedAnimation | null) {
-  clearTimeout(frameTimer)
+  frameTimer?.cancel()
   const before = shown.value
   shown.value = { url, animation: decoded }
   if (before !== null) {
-    releaseAnimation(before.url)
+    pictures.releaseAnimation(before.url)
   }
 }
 
 watch(() => props.url, async url => {
   const thisShowing = ++showing
-  const ready = readyPicture(url)
-  const decoded = ready !== undefined ? ready : await readiedPicture(url)
+  const ready = pictures.readyPicture(url)
+  const decoded = ready !== undefined ? ready : await pictures.readiedPicture(url)
   if (thisShowing !== showing) {
-    releaseAnimation(url)
+    pictures.releaseAnimation(url)
     return
   }
   show(url, decoded)
@@ -72,7 +77,7 @@ watch(() => props.url, async url => {
   if (thisShowing !== showing) {
     return
   }
-  if (lessMotion?.value ?? systemAsksLessMotion()) {
+  if (lessMotion?.value ?? systemAsksLessMotion(mediaQueries)) {
     // Less motion: a picture that plays once shows where it ends, one that loops where it starts.
     draw(decoded, Number.isFinite(decoded.repetitions) ? decoded.frames.length - 1 : 0)
   } else {
@@ -81,10 +86,10 @@ watch(() => props.url, async url => {
 }, { immediate: true })
 
 onBeforeUnmount(() => {
-  clearTimeout(frameTimer)
+  frameTimer?.cancel()
   showing++
   if (shown.value !== null) {
-    releaseAnimation(shown.value.url)
+    pictures.releaseAnimation(shown.value.url)
   }
 })
 </script>
