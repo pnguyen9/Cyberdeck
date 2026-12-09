@@ -94,3 +94,43 @@ B. **Detailed lint guards**, each rule landing with its fixes and the lint passi
 C. **An Architecture section in CLAUDE.md**: the layers and what belongs in each, how to add a
    feature (presenter composable and its test, then the view, plus a port for any browser API),
    the anti-patterns, and which rules the lint enforces.
+
+## Features after the refactor
+
+Not scheduled before the closing phase above: each is built in the new structure (a presenter
+composable and its test, then the view).
+
+### Codes: a word the player must find (asked 2026-12-09)
+
+The story asks the player for a word; the right one opens something. Two uses:
+
+- **An enigma.** A riddle, a door code, a name to guess. The author decides what happens on a wrong
+  answer: try again, come back later, give up.
+- **A code from outside the game.** An author who builds a mini game elsewhere (in their own engine,
+  on a website, on paper) gives its winners a pass code, base64 or any other gibberish; typed into
+  the story, it unlocks the reward there.
+
+Shape, to settle in the task:
+
+- One new directive, everything else being what the story already has. A sketch:
+  `[ask code: Vault door = swordfish | sword fish]`, then `[if: Vault door is right]`. The result
+  works as a decision (`right`, `wrong`, nothing until asked), so the reward is ordinary staging:
+  `[set]`, `[add: Coins 50]`, a chapter's condition. Retrying is a `[loop]` with a choice (Try
+  again / Come back later / Give up) and, if wanted, a counter of attempts; `[remember]` with
+  `[if: not remembered …]` makes a code count once per profile, across playthroughs.
+- Matching: by default case, accents and spaces are ignored (`Sword Fish` = `swordfish`); `exact`
+  for codes where they matter (base64 is case-sensitive).
+- The field: longer than `[ask]`'s 12 characters (64?), pasting allowed (a code copied from another
+  game), on every input the player has (keyboard, touch, gamepad).
+- The answers are not readable in the exported game: the export keeps only a salted hash, as the
+  profile PINs do (reuse that helper). Cyberdeck shows them in the source and in the preview. Say
+  in the guide that a short answer can still be found by trying every word: fine for a game, not a
+  lock.
+- What saves, the log and the map keep: whether it was right; probably not what was typed (a code
+  shown in the log could be copied by a friend). To decide.
+- Import checks: a code with no answer, a test of a code never asked.
+- Documentation: a README syntax row and a Vocabulary row (the word: "Code"?), a guide section
+  with the outside-game case, a small riddle in a sample. Raises the "Needs Datajack" version.
+
+Open question for the maintainer: codes tied to one player (derived from the profile, so a code
+cannot be shared) would need the outside game to know the profile; leave it out unless asked.
