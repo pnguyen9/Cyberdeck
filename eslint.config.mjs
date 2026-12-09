@@ -54,8 +54,10 @@ export default defineConfigWithVueTs(
     rules: {
       'no-eval': 'error',
       'no-restricted-properties': ['error', ...restrictedProperties],
-      'id-length': ['error', { min: 2, exceptions: ['_'] }],
-      'max-len': ['error', { code: 140, ignoreUrls: true }],
+      // Property names come from the story format and saved data, where a stage position's `x` is part of the format.
+      'id-length': ['error', { min: 2, exceptions: ['_'], properties: 'never' }],
+      // A line holding nothing but a string is prose or story text, which stays whole on its own line.
+      'max-len': ['error', { code: 140, ignoreUrls: true, ignorePattern: '^\\s*([\'"`]).*\\1,?$' }],
       // Moving an element's content onto its own lines adds spaces around it, which show where white space is kept.
       'vue/singleline-html-element-content-newline': 'off',
       'vue/multiline-html-element-content-newline': 'off',

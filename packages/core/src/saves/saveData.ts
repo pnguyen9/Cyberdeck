@@ -156,7 +156,6 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
         const expression = character?.expressions.find(candidate => candidate.id === onStage.expressionId)
         return character === undefined || expression === undefined
           ? []
-          // eslint-disable-next-line id-length -- x is the stage position's field in the story format
           : [{ name: character.name, expression: expression.name, x: onStage.x, facing: onStage.facing, ...(onStage.depth === 'middle' ? {} : { depth: onStage.depth }) }]
       }),
       ...(state.stage.cover === null ? {} : { cover: state.stage.cover }),
@@ -264,7 +263,6 @@ export function stateFromSave(story: PlayableStory, save: SaveData): RuntimeStat
       : [{
           characterId: character.id,
           expressionId: expression.id,
-          // eslint-disable-next-line id-length -- x is the stage position's field in the story format
           x: saved.x,
           facing: saved.facing,
           depth: saved.depth ?? 'middle',

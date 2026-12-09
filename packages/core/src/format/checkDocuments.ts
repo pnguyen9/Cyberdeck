@@ -150,7 +150,6 @@ const placement: Check<Placement> = (value, path) => {
     case 'preset':
       return { type: 'preset', presetId: string(fields.presetId, `${path}.presetId`) }
     case 'exact':
-      // eslint-disable-next-line id-length -- x is the stage position's field in the story format
       return { type: 'exact', x: percentage(fields.x, `${path}.x`) }
     default:
       return fail(`${path}.type`, 'auto, preset or exact')
@@ -481,7 +480,6 @@ const checkProjectFields: Check<ProjectDocument> = object({
   }),
   fonts: array(object({ id: string, name: string, assetId: nullable(string), widthScale: (value, path) => finiteNumber(value, path) > 0 && (value as number) <= 4 ? value as number : fail(path, 'a width scale') })),
   assets: array(object({ id: string, fileName: string, mediaType: string, byteSize: finiteNumber })),
-  // eslint-disable-next-line id-length -- x is the stage position's field in the story format
   positions: array(object({ id: string, name: string, x: percentage })),
   stageDefaults: object({
     enter: object({ kind: animationKind, durationMs: duration }),

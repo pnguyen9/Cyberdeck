@@ -14,7 +14,6 @@ function stageByName(story: PlayableStory, runtime: StoryRuntime) {
       return {
         name: character?.name,
         expression: character?.expressions.find(expression => expression.id === onStage.expressionId)?.name,
-        // eslint-disable-next-line id-length -- x is the stage position's field in the story format
         x: onStage.x,
       }
     }),
@@ -377,7 +376,6 @@ describe('StoryRuntime', () => {
     runtime.start()
     expect(stageByName(story, runtime)).toEqual({
       background: 'classroom',
-      // eslint-disable-next-line id-length -- x is the stage position's field in the story format
       characters: [{ name: 'Marie', x: 25, expression: 'normal' }],
     })
   })

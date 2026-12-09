@@ -117,7 +117,6 @@ function classifyWord(word: string, vocabulary: StageVocabulary): ArgumentWord {
   const percentage = /^(\d+(?:\.\d+)?)%$/.exec(lowerCaseWord)
   if (percentage !== null) {
     const percent = Number(percentage[1])
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     return percent <= 100 ? { type: 'position', position: { type: 'exact', x: percent } } : { type: 'invalid' }
   }
   if (lowerCaseWord === 'near' || lowerCaseWord === 'middle' || lowerCaseWord === 'far') {

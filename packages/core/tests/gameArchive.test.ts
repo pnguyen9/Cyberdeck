@@ -338,7 +338,6 @@ describe('checkChapterDocument', () => {
     const animation = { kind: null, durationMs: null, wait: false }
     const chapter = (move: object) => ({ formatVersion: '3.7', id: 'chapter', title: null, nodes: [{ type: 'stage', id: 'stage', commands: [{ type: 'move', characterId: 'marie', animation, ...move }] }], createdAt: '', updatedAt: '' })
     expect(() => checkChapterDocument(chapter({ placement: null, depth: 'middle' }), 'chapter')).toThrow('chapter.nodes[0].commands[0].placement')
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(checkChapterDocument(chapter({ placement: { type: 'exact', x: 18 }, depth: 'middle' }), 'chapter').nodes).toHaveLength(1)
     expect(checkChapterDocument(chapter({ placement: null, depth: 'far' }), 'chapter').nodes).toHaveLength(1)
   })

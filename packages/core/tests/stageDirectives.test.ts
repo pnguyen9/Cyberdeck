@@ -32,16 +32,13 @@ describe('interpretStageDirective', () => {
     expect(interpret('move', ['marie'])).toBeNull()
     expect(interpret('exit', ['marie', 'far'])).toBeNull()
     expect(interpret('enter', ['marie', 'near', 'far'])).toBeNull()
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(interpret('move', ['marie', '18%', 'middle'])).toMatchObject({ depth: 'middle', position: { type: 'exact', x: 18 } })
     expect(interpret('move', ['marie', 'middle', 'left'])).toMatchObject({ depth: 'middle', position: { type: 'preset', name: 'left' } })
     expect(interpret('move', ['marie', 'middle'])).toMatchObject({ depth: null, position: { type: 'preset', name: 'center' } })
   })
 
   it('reads exact positions as percentages of the stage width', () => {
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(interpret('enter', ['marie', '35%'])).toMatchObject({ position: { type: 'exact', x: 35 } })
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(interpret('enter', ['marie', '12.5%'])).toMatchObject({ position: { type: 'exact', x: 12.5 } })
     expect(interpret('enter', ['marie', '150%'])).toBeNull()
   })
@@ -73,7 +70,6 @@ describe('interpretStageDirective', () => {
     expect(interpret('move', ['old', 'marie', 'left'])).toEqual({
       type: 'move', character: 'old marie', position: { type: 'preset', name: 'left' }, depth: null, animation: noAnimation,
     })
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(interpret('move', ['marie', '35%', 'instant'])).toMatchObject({ position: { type: 'exact', x: 35 }, animation: { kind: 'instant' } })
   })
 

@@ -244,7 +244,6 @@ describe('storeImport', () => {
 
       expect(text?.commandsBefore).toMatchObject([
         { type: 'enter', placement: { type: 'auto' }, facing: null },
-        // eslint-disable-next-line id-length -- x is the stage position's field in the story format
         { type: 'enter', placement: { type: 'exact', x: 35 }, facing: 'left', animation: { kind: 'slide-from-right', durationMs: 1000, wait: true } },
         { type: 'move', placement: { type: 'preset', presetId: 'position-far-right' }, animation: { kind: 'instant', durationMs: null, wait: false } },
       ])

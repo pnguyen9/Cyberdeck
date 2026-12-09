@@ -280,15 +280,10 @@ export interface PositionPreset {
 
 /** Positions every project starts with; their identifiers are fixed so that automatic layout can rely on them. */
 export const DEFAULT_POSITION_PRESETS: readonly PositionPreset[] = [
-  // eslint-disable-next-line id-length -- x is the stage position's field in the story format
   { id: 'position-far-left', name: 'far-left', x: 10 },
-  // eslint-disable-next-line id-length -- x is the stage position's field in the story format
   { id: 'position-left', name: 'left', x: 25 },
-  // eslint-disable-next-line id-length -- x is the stage position's field in the story format
   { id: 'position-center', name: 'center', x: 50 },
-  // eslint-disable-next-line id-length -- x is the stage position's field in the story format
   { id: 'position-right', name: 'right', x: 75 },
-  // eslint-disable-next-line id-length -- x is the stage position's field in the story format
   { id: 'position-far-right', name: 'far-right', x: 90 },
 ]
 

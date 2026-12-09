@@ -203,7 +203,6 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
       const character: CharacterOnStage = {
         characterId: command.characterId,
         expressionId: command.expressionId,
-        // eslint-disable-next-line id-length -- x is the stage position's field in the story format
         x: placementX(command.placement, others, context),
         facing: command.facing,
         depth: command.depth ?? 'middle',
@@ -224,7 +223,6 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
     case 'move':
       return updateCharacter(stage, command.characterId, onStage => ({
         ...onStage,
-        // eslint-disable-next-line id-length -- x is the stage position's field in the story format
         x: command.placement === null ? onStage.x : placementX(command.placement, stage.characters.filter(other => other.characterId !== command.characterId), context),
         depth: command.depth ?? onStage.depth,
         moveDurationMs: command.animation.kind === 'instant' ? 0 : command.animation.durationMs ?? context.defaults.move.durationMs,

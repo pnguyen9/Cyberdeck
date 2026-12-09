@@ -42,7 +42,6 @@ describe('toSave', () => {
       chapter: 'The Letter',
       excerpt: 'I see.',
       decisions: { Clues: ['Letter'], Answer: ['Truth'] },
-      // eslint-disable-next-line id-length -- x is the stage position's field in the story format
       stage: { background: 'classroom', music: 'calm', characters: [{ name: 'Marie', expression: 'smile', x: 25, facing: null }] },
       choices: [{ decision: 'Answer', option: 'Tell the truth.' }],
     })
@@ -111,7 +110,6 @@ describe('stateFromSave', () => {
     const edited = {
       ...save,
       decisions: { clues: ['letter', 'KEY'], Answer: ['Lie'], Weather: ['Rain'] },
-      // eslint-disable-next-line id-length -- x is the stage position's field in the story format
       stage: { ...save.stage, characters: [...save.stage.characters, { name: 'Nobody', expression: 'sad', x: 75, facing: null }] },
     }
 
@@ -142,9 +140,7 @@ describe('parseSave', () => {
     expect(parseSave({ ...save, saveFormat: 2 })).toBeNull()
     expect(parseSave({ ...save, decisions: { Clues: 'Letter' } })).toBeNull()
     expect(parseSave({ ...save, page: { chapterId: 1 } })).toBeNull()
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(parseSave({ ...save, stage: { ...save.stage, characters: [{ name: 'Marie', expression: 'smile', x: 'upstairs', facing: null }] } })).toBeNull()
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(parseSave({ ...save, stage: { ...save.stage, characters: [{ name: 'Marie', expression: 'smile', x: 250, facing: null }] } })).toBeNull()
     expect(parseSave({ ...save, excerpt: '<img src=x onerror=alert(1)>' })).not.toBeNull()
   })

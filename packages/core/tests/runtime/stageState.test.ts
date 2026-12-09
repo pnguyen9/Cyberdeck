@@ -3,7 +3,6 @@ import { describe, expect, it } from 'vitest'
 import { applyStageCommand, createStageContext, effectiveFacing, EMPTY_STAGE, waitMillisecondsOf, type StageState } from '../../src/runtime/stageState'
 import { required } from '../../src/required'
 
-// eslint-disable-next-line id-length -- x is the stage position's field in the story format
 const context = createStageContext({ positions: [...DEFAULT_POSITION_PRESETS, { id: 'doorway', name: 'doorway', x: 85 }], stageDefaults: DEFAULT_STAGE_DEFAULTS })
 const byDefault: AnimationSpec = { kind: null, durationMs: null, wait: false }
 const auto: Placement = { type: 'auto' }
@@ -13,36 +12,29 @@ const enter = (characterId: string, placement: Placement = auto, extra: Partial<
 
 const apply = (stage: StageState, ...commands: StageCommand[]) => commands.reduce((current, command) => applyStageCommand(current, command, context), stage)
 
-// eslint-disable-next-line id-length -- x is the stage position's field in the story format
 const layout = (stage: StageState) => stage.characters.map(character => ({ id: character.characterId, x: character.x, facing: effectiveFacing(character) }))
 
 describe('automatic layout', () => {
   it('places the first character on the left facing right, the second on the right facing left', () => {
     expect(layout(apply(EMPTY_STAGE, enter('marie'), enter('jules')))).toEqual([
-      // eslint-disable-next-line id-length -- x is the stage position's field in the story format
       { id: 'marie', x: 25, facing: 'right' },
-      // eslint-disable-next-line id-length -- x is the stage position's field in the story format
       { id: 'jules', x: 75, facing: 'left' },
     ])
   })
 
   it('places a third character in the center, facing the viewer', () => {
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(layout(apply(EMPTY_STAGE, enter('marie'), enter('jules'), enter('ana')))[2]).toEqual({ id: 'ana', x: 50, facing: null })
   })
 
   it('keeps everyone in place when someone leaves, and gives the free spot to the next one', () => {
     const stage = apply(EMPTY_STAGE, enter('marie'), enter('jules'), { type: 'exit', characterId: 'marie', animation: byDefault }, enter('ana'))
     expect(layout(stage)).toEqual([
-      // eslint-disable-next-line id-length -- x is the stage position's field in the story format
       { id: 'jules', x: 75, facing: 'left' },
-      // eslint-disable-next-line id-length -- x is the stage position's field in the story format
       { id: 'ana', x: 25, facing: 'right' },
     ])
   })
 
   it('fills around characters placed explicitly', () => {
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(layout(apply(EMPTY_STAGE, enter('marie', { type: 'preset', presetId: 'position-left' }), enter('jules')))[1]).toEqual({ id: 'jules', x: 75, facing: 'left' })
   })
 })
@@ -50,20 +42,16 @@ describe('automatic layout', () => {
 describe('explicit placement and facing', () => {
   it('uses presets, the project\'s own included, and exact percentages', () => {
     expect(apply(EMPTY_STAGE, enter('marie', { type: 'preset', presetId: 'doorway' })).characters[0]?.x).toBe(85)
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(apply(EMPTY_STAGE, enter('marie', { type: 'exact', x: 35 })).characters[0]?.x).toBe(35)
   })
 
   it('keeps an explicit facing wherever the character goes', () => {
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     const stage = apply(EMPTY_STAGE, enter('marie', auto, { facing: 'left' }), { type: 'move', characterId: 'marie', depth: null, placement: { type: 'exact', x: 90 }, animation: byDefault })
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(layout(stage)).toEqual([{ id: 'marie', x: 90, facing: 'left' }])
   })
 
   it('turns a character who crosses the middle, when the facing was not chosen', () => {
     const stage = apply(EMPTY_STAGE, enter('marie'), { type: 'move', characterId: 'marie', depth: null, placement: { type: 'preset', presetId: 'position-right' }, animation: byDefault })
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(layout(stage)).toEqual([{ id: 'marie', x: 75, facing: 'left' }])
   })
 })
@@ -85,10 +73,8 @@ describe('animations', () => {
   })
 
   it('moves over the default duration, or at once when told so', () => {
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     const moved = apply(EMPTY_STAGE, enter('marie'), { type: 'move', characterId: 'marie', depth: null, placement: { type: 'exact', x: 60 }, animation: byDefault })
     expect(moved.characters[0]?.moveDurationMs).toBe(600)
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     const jumped = apply(EMPTY_STAGE, enter('marie'), { type: 'move', characterId: 'marie', depth: null, placement: { type: 'exact', x: 60 }, animation: { kind: 'instant', durationMs: null, wait: false } })
     expect(jumped.characters[0]?.moveDurationMs).toBe(0)
   })
@@ -125,9 +111,7 @@ describe('other commands', () => {
     const near = apply(EMPTY_STAGE, enter('marie', auto, { depth: 'near' }), enter('jules'))
     expect(near.characters.map(character => character.depth)).toEqual(['near', 'middle'])
     const pushedBack = apply(near, { type: 'move', characterId: 'marie', placement: null, depth: 'far', animation: byDefault })
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(pushedBack.characters[0]).toMatchObject({ depth: 'far', x: required(near.characters[0]).x })
-    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(apply(pushedBack, { type: 'move', characterId: 'marie', placement: { type: 'exact', x: 60 }, depth: null, animation: byDefault }).characters[0]).toMatchObject({ depth: 'far', x: 60 })
   })
 
