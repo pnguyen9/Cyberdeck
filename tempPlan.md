@@ -349,3 +349,24 @@ One line per task, added in the task's own commit.
   now: 0 errors, 46 warnings (the size guards), so item 6 is done; `npm run lint` still fails on those
   warnings until the closing audit splits the files. Next, in the plan's suggested order: items 1 to 5,
   7 and 8, item 1 (PlayerView playback extraction) first.
+- Item 1, task 1a (2026-12-09): playback extracted from `PlayerView.vue` (2,638 lines, now 2,317) into
+  `packages/stage/src/playback/`, this commit. `usePlayback` (the presenter: the snapshot and `act`, playing
+  forward, title cards, skipping, going back and its locks, decisions and choices, the error shown, `isHudShown`)
+  composes `useTyping` (typing, `[wait]`, a video holding the text), `useAutoMode`, `useChoiceTimer` and
+  `useCoveredStage` (the stage under a fade out). Timers go through an injected `Scheduler` and `Clock`
+  (`playback/timers.ts`), bound to the browser's in `src/platform/browserTimers.ts` by PlayerView; no
+  `setTimeout`, `Date` or `performance.now` in the playback code. The player hears of each move through hooks
+  (`onActed`: voice, cues, read aloud, progress, pictures ahead, autosave; `onChoosing` and `onDecision`: progress;
+  `onWentBack`, `onReturnedToPage`, `onRefused`, which PlayerView words) and tells the presenter what it holds
+  (video, voice, panel, hidden text, page read, ending reached) through getters. Tests: `stage/tests/playback.test.ts`
+  (21, in an effect scope, with hand-driven timers in `tests/fakeTimers.ts`), 712 in all; typecheck passes; ESLint
+  0 errors on the changed files (PlayerView keeps its two warnings, size and `perform`'s complexity). These checks
+  pass: text, auto-choice, menu-buttons, shortcuts, touch, saves, going-back, no-going-back, game-mode,
+  timed-choice-pause, title-cards, names-timed-accessibility, full-screen-text, screen-effects,
+  counters-voice-video, stage-layers, turnover, animations, player-settings, without-text. Next: task 1b, the rest
+  of item 1 in PlayerView: the input mapping (`perform`, `onKeydown`, the mouse, wheel and touch handlers, with
+  their bounce intervals and `mountedAt`) and the menu's folding (`isMenuFolded`, `fromMenu`, `autoFromMenu`,
+  `toggleMenu`, `foldButtonLabel`) into a tested input presenter, bringing `perform` under the complexity guard;
+  the asked name and number (`typedNumberReading`, `typedNumberNote`, `answer`, `answerNumber`) and the end
+  screen's new-game question into presenters; the notice timer through the scheduler. Saves, progress and cues
+  (with the pictures-ahead and save-file timers) stay for item 2.

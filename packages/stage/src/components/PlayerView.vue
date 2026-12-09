@@ -40,11 +40,8 @@ import {
   StoryRuntime,
   toSave,
   withLasting,
-  splitAtFirstWait,
   makesMapPoints,
-  stageLockOf,
   stagesAhead,
-  waitMillisecondsOf,
   EFFECT_DEFAULTS,
   MAXIMUM_ASKED_NAME_LENGTH,
   readTypedNumber,
@@ -52,12 +49,9 @@ import {
   type Cue,
   type PendingOption,
   type PlayableStory,
-  type PlayerSnapshot,
-  type PlayerStep,
   type ProgressData,
   type RestoreOutcome,
   type SaveData,
-  type StageCommand,
   type StageState,
   type StoredPage,
   type HeldChange,
@@ -82,6 +76,8 @@ import GaugePanel from './GaugePanel.vue'
 import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
 import { preparePicture } from './animatedPictures'
 import { spriteFeet } from './spriteFeet'
+import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
+import { createBrowserClock, createBrowserScheduler } from '../platform/browserTimers'
 import type { StyledPart } from '../textRuns'
 
 const props = defineProps<{
@@ -122,8 +118,6 @@ function menuKey(action: PlayerAction): string {
   return key === undefined ? '' : describeInput(key, locale.value)
 }
 
-/** While skipping, each page already read stays this long. */
-const SKIP_INTERVAL_MILLISECONDS = 70
 /** A worn mouse sends two clicks a few milliseconds apart; a deliberate second click takes longer. */
 const MINIMUM_CLICK_INTERVAL_MILLISECONDS = 150
 /** Wheels and trackpads send bursts of events: one step at most per interval. */
@@ -133,68 +127,92 @@ const bindings = computed(() => settings.value.bindings)
 
 const runtime = new StoryRuntime(props.story)
 const catalog = createStageCatalog(props.story)
-const snapshot = shallowRef<PlayerSnapshot>(runtime.snapshot)
-
-/**
- * The stage under the cover: while a fade out darkens the screen, the stage as it was, so that what the
- * story changes after `[fade out]`, a background, a tint, characters, appears only once the screen is covered.
- */
-const stageBeforeCover = shallowRef<StageState | null>(null)
-let coverTimer: ReturnType<typeof setTimeout> | undefined
-watch(() => snapshot.value.stage, (stage, before) => {
-  if (stage.cover === null) {
-    clearTimeout(coverTimer)
-    stageBeforeCover.value = null
-  } else if (before.cover === null && stage.coverFadeMs > 0) {
-    clearTimeout(coverTimer)
-    stageBeforeCover.value = before
-    coverTimer = setTimeout(() => { stageBeforeCover.value = null }, stage.coverFadeMs)
-  }
-})
-const drawnStage = computed(() => stageBeforeCover.value ?? snapshot.value.stage)
-const canGoBack = ref(false)
-/**
- * In a part played as a game, `[game mode]`, or forward only, `[no going back]`, the player cannot go
- * back, save or load; a lock `until an ending` lifts once they have reached an ending of the game.
- * The reason the player is told, null while nothing is locked.
- */
-const lockedNote = computed((): string | null => {
-  const stage = snapshot.value.stage
-  const lock = props.ignoresLocks ? null : stageLockOf(stage, progress.value.endingIds.length > 0)
-  return lock === null ? null
-    : lock === 'gameMode' ? text.value.gameModeLocked
-    : text.value.storyLocked(stage.noGoingBack === 'untilEnding')
-})
-const isGameLocked = computed(() => lockedNote.value !== null)
-const canGoBackNow = computed(() => canGoBack.value && !isGameLocked.value)
-const errorMessage = ref<string | null>(null)
 const openPanel = ref<'none' | 'log' | 'journal' | 'save' | 'load' | 'settings'>('none')
 /** The text box and the menu hidden, to look at the picture; any input shows them again. */
 const isTextHidden = ref(false)
 /** The video over the whole screen, and its captions: the text waits until it ends, or the player passes it. */
 const playingVideo = ref<{ url: string; captionsUrl: string | null } | null>(null)
 const videoElement = useTemplateRef<HTMLVideoElement>('video')
+/** What this profile has seen of the game over every playthrough; loaded before the game starts. */
+const progress = shallowRef<ProgressData>(emptyProgress(props.story))
+/** Whether the page shown had been read before: skipping passes only those. */
+let pageWasRead = false
+/** Whether the line of the page is being spoken, or was heard to its end: auto mode waits for it. */
+const isVoicePlaying = ref(false)
+const wasVoiceHeard = ref(false)
+
+const playback = usePlayback({
+  runtime,
+  scheduler: createBrowserScheduler(),
+  clock: createBrowserClock(),
+  settings: () => settings.value,
+  showsTitleCards: () => props.story.project.chapterTitleCards,
+  ignoresLocks: () => props.ignoresLocks,
+  skipsUnread: () => props.skipsUnread,
+  hasReachedEnding: () => progress.value.endingIds.length > 0,
+  wasPageRead: () => pageWasRead,
+  isVideoPlaying: () => playingVideo.value !== null,
+  isVoicePlaying: () => isVoicePlaying.value,
+  wasVoiceHeard: () => wasVoiceHeard.value,
+  isPanelOpen: () => openPanel.value !== 'none',
+  isTextHidden: () => isTextHidden.value,
+  hooks: {
+    onActed,
+    onDecision: notePlayedNow,
+    onChoosing,
+    onWentBack: forgetPendingIfUndone,
+    onReturnedToPage: replayVoice,
+    onRefused,
+  },
+})
+const {
+  snapshot,
+  screenful,
+  drawnStage,
+  page,
+  choice,
+  visibleLength,
+  isTypingComplete,
+  isAuto,
+  isSkipping,
+  titleCard,
+  choiceTime,
+  errorMessage,
+  isGameLocked,
+  canGoBackNow,
+  isHudShown,
+  act,
+  decide,
+  choose,
+  advance,
+  goBack,
+  startTyping,
+  dismissTitleCard,
+  forgetTitleCard,
+  toggleAuto,
+  takeOverFromAuto,
+  toggleSkipping,
+} = playback
+
+/**
+ * In a part played as a game, `[game mode]`, or forward only, `[no going back]`, the player cannot go
+ * back, save or load; a lock `until an ending` lifts once they have reached an ending of the game.
+ * The reason the player is told, null while nothing is locked.
+ */
+const lockedNote = computed((): string | null => {
+  const lock = playback.lock.value
+  return lock === null ? null
+    : lock === 'gameMode' ? text.value.gameModeLocked
+    : text.value.storyLocked(snapshot.value.stage.noGoingBack === 'untilEnding')
+})
 /** Counters shown as bars, as they stand now; the snapshot changes whenever one of them may. */
 const gauges = computed(() => snapshot.value.stage.gauges.length === 0 ? [] : runtime.gaugesShown())
-/** The text, choices and menu: hidden by the player, and under a panel or the end screen, which have their own buttons. */
-const isHudShown = computed(() =>
-  !isTextHidden.value
-    && openPanel.value === 'none'
-    && snapshot.value.step.type !== 'end'
-    && errorMessage.value === null
-    && titleCard.value === null
-    && playingVideo.value === null,
-)
 const notice = ref<string | null>(null)
 let noticeTimer: ReturnType<typeof setTimeout> | undefined
 const NOTICE_MILLISECONDS = 3500
-const visibleLength = ref(0)
-let typingTimer: ReturnType<typeof setTimeout> | undefined
 let lastClickTime = Number.NEGATIVE_INFINITY
 /** When the player mounted, on the clock of `Event.timeStamp`. */
 let mountedAt = Number.POSITIVE_INFINITY
-/** What this profile has seen of the game over every playthrough; loaded before the game starts. */
-const progress = shallowRef<ProgressData>(emptyProgress(props.story))
 /** The choice shown last, and the option picked there until we know where it leads. */
 let currentPointKey: string | null = null
 let pendingOption: PendingOption | null = null
@@ -214,14 +232,8 @@ function forgetPendingIfUndone() {
     pendingOption = null
   }
 }
-/** Whether the page shown had been read before: skipping passes only those. */
-let pageWasRead = false
-const isSkipping = ref(false)
-let skipTimer: ReturnType<typeof setTimeout> | undefined
 let lastWheelTime = Number.NEGATIVE_INFINITY
 
-const page = computed(() => snapshot.value.step.type === 'page' ? snapshot.value.step.page : null)
-const choice = computed(() => snapshot.value.step.type === 'choice' ? snapshot.value.step.choice : null)
 /** A grid of picture buttons, with what its list holds at each place. */
 const grid = computed(() => snapshot.value.step.type === 'grid' ? snapshot.value.step : null)
 /** The name the player is asked for, with what stands in for it. */
@@ -333,7 +345,6 @@ async function loadFonts() {
 void loadFonts()
 const pageStyles = computed(() => page.value === null ? [] : stylesOf(page.value))
 /** In full-screen text, the pages of the screen, up to the one shown; null in a text box. */
-const screenful = shallowRef<StoredPage[]>([])
 const fullScreenPages = computed(() => snapshot.value.stage.textMode !== 'full'
   ? null
   : screenful.value.map(shownPage => ({
@@ -344,7 +355,6 @@ const fullScreenPages = computed(() => snapshot.value.stage.textMode !== 'full'
     text: shownPage.text,
     styles: stylesOf(shownPage),
   })))
-const isTypingComplete = computed(() => page.value !== null && visibleLength.value >= page.value.text.length)
 /** Where the speaker stands, for the name plate to sit above; null when not on stage. */
 const speakerX = computed(() => snapshot.value.stage.characters.find(onStage => onStage.characterId === page.value?.speakerId)?.x ?? null)
 const speakerName = computed(() => page.value?.speakerId == null ? null : characterName(page.value.speakerId))
@@ -434,11 +444,6 @@ async function startNewGame() {
 
 /** The map, once a choice was reached; for an author testing the story, from the start, every path shown. */
 const isMapOffered = computed(() => props.canOpenMap && (progress.value.points.length > 0 || props.canInspect))
-/** The title of a chapter just started, over the stage before its text: each time one starts, if the game shows them. */
-const titleCard = ref<{ chapterId: string; title: string } | null>(null)
-let titleCardTimer: ReturnType<typeof setTimeout> | undefined
-const TITLE_CARD_MILLISECONDS = 2800
-
 /** The looks of a reserved style, `chapter title` or `ending`: its properties, and its class in the game's CSS. */
 function reservedStyleClasses(styleName: string): string[] {
   const style = props.story.project.styles.find(candidate => normalizeName(candidate.name) === normalizeName(styleName))
@@ -464,68 +469,19 @@ function plateLooksOf(characterId: string | null): { classes: string[]; color: s
 }
 const pagePlate = computed(() => plateLooksOf(page.value?.speakerId ?? null))
 
-/** Plays forward, then shows the title of a chapter just started; its text starts typing once the title is gone. */
-function playForward(action: () => void) {
-  const chapterBefore = runtime.currentChapter
-  act(action)
-  const chapter = runtime.currentChapter
-  if (
-    props.story.project.chapterTitleCards
-    && chapter !== null
-    && chapter !== chapterBefore
-    && chapter.title !== null
-    && !isSkipping.value
-  ) {
-    titleCard.value = { chapterId: chapter.id, title: chapter.title }
-    clearTimeout(titleCardTimer)
-    titleCardTimer = setTimeout(dismissTitleCard, TITLE_CARD_MILLISECONDS)
-    return
-  }
-  startTyping()
-}
-
-/** Going back or loading leaves the chapter's start behind: its title goes, and nothing waits for it. */
-function forgetTitleCard() {
-  clearTimeout(titleCardTimer)
-  titleCard.value = null
-}
-
-function dismissTitleCard() {
-  clearTimeout(titleCardTimer)
-  if (titleCard.value !== null) {
-    titleCard.value = null
-    startTyping()
-  }
-}
-
 const endingsReached = computed(() => props.story.project.endings.filter(ending => progress.value.endingIds.includes(ending.id)).length)
 /** The endings players are told of: those of chapters the game keeps quiet about only once reached. */
 const endingsCounted = computed(() =>
   countedEndingCount(props.story.project.endings, props.story.uncountedEndingIds, progress.value.endingIds),
 )
 
-/**
- * Runs a runtime action and shows its new state; a story that loops becomes an error message,
- * not a frozen page. Reaching a new page or choice autosaves.
- */
 /** Sound effects playing, stopped when the player is closed. Skipping passes them by. */
 const playingSounds = new Set<HTMLAudioElement>()
 /** The line being spoken: one at a time, stopped as the player moves on. */
 let voice: HTMLAudioElement | null = null
 /** A line reached with a video, spoken once the video is over. */
 let voiceAfterVideo: string | null = null
-/** Whether the line of the page is being spoken, or was heard to its end: auto mode waits for it. */
-const isVoicePlaying = ref(false)
-const wasVoiceHeard = ref(false)
 
-/**
- * Auto mode: pages move on by themselves. A page with a voice waits for its line, then a moment;
- * another waits a reading time from its length, once it is whole, so that text shown at once gets the
- * same time. Videos, title cards, panels, hidden text and whatever the player answers (a choice, a
- * name asked, a grid) hold it, and it goes on once answered. The end stops it, as any input of the
- * player's other than its own does on a page. Going back and loading answer nothing: they stop it anywhere.
- */
-const isAuto = ref(false)
 /** The state of the story beside the stage, for an author testing it. */
 const isStateShown = ref(false)
 /** What the profile remembers and the endings it has seen, read again whenever the story moves. */
@@ -536,17 +492,6 @@ const remembered = computed(() => {
 })
 /** The journal is offered once the story shows the player anything. */
 const isJournalOffered = computed(() => hasJournal(props.story.project, remembered.value.endingIds))
-let autoTimer: ReturnType<typeof setTimeout> | undefined
-const AUTO_PAUSE_AFTER_VOICE_MILLISECONDS = 700
-const AUTO_PAUSE_MILLISECONDS = 1000
-
-/** On a page, any input of the player's other than Auto takes over from auto mode; answering a question keeps it. */
-function takeOverFromAuto() {
-  if (snapshot.value.step.type === 'page') {
-    isAuto.value = false
-  }
-}
-
 /** A button of the menu pressed, other than Auto itself, takes over from auto mode. */
 function fromMenu(action: () => void) {
   takeOverFromAuto()
@@ -587,19 +532,9 @@ function foldOnceUsed() {
   isMenuUnfoldedOnce.value = false
 }
 
-/** The step auto mode or skipping last moved the story to by itself. */
-let stepReachedByItself: PlayerStep | null = null
-
-/** Auto mode and skipping move the story on by themselves: the menu stays as the player left it. */
-function moveOnByItself() {
-  const stepBefore = snapshot.value.step
-  playForward(() => runtime.next())
-  stepReachedByItself = snapshot.value.step === stepBefore ? stepReachedByItself : snapshot.value.step
-}
-
 // Moving on folds again the buttons shown when needed, unless auto mode or skipping moved the story.
 watch(() => snapshot.value.step, step => {
-  if (step !== stepReachedByItself) {
+  if (!playback.isReachedByItself(step)) {
     foldOnceUsed()
   }
 })
@@ -621,13 +556,6 @@ watch(isMenuFolded, isFolded => {
  */
 const foldButtonLabel = computed(() => text.value.menuButton(isAuto.value ? 'auto' : isSkipping.value ? 'skip' : null))
 
-function toggleAuto() {
-  isAuto.value = !isAuto.value
-  if (isAuto.value) {
-    isSkipping.value = false
-    clearTimeout(skipTimer)
-  }
-}
 const sceneElement = useTemplateRef<HTMLElement>('scene')
 const flashElement = useTemplateRef<HTMLElement>('flash')
 const systemLessMotion = useSystemLessMotion()
@@ -793,7 +721,7 @@ function playVideo(videoId: string) {
   if (url === null) {
     return
   }
-  clearTimeout(typingTimer)
+  playback.pauseTyping()
   playingVideo.value = { url, captionsUrl: catalog.captionsUrl(videoId) }
 }
 
@@ -819,67 +747,22 @@ function endVideo() {
   } else {
     readAloud()
   }
-  if (page.value !== null && !isTypingComplete.value) {
-    if (visibleLength.value === 0) {
-      startTyping()
-    } else {
-      typeNextCharacter()
-    }
-  }
+  playback.resumeTyping()
 }
 
-watch([isAuto, () => snapshot.value.step, isTypingComplete, isVoicePlaying, playingVideo, openPanel, titleCard, isTextHidden], () => {
-  clearTimeout(autoTimer)
-  if (!isAuto.value) {
-    return
-  }
-  const step = snapshot.value.step
-  if (step.type === 'end') {
-    isAuto.value = false
-    return
-  }
-  if (step.type !== 'page') {
-    return
-  }
-  if (
-    !isTypingComplete.value
-    || isVoicePlaying.value
-    || playingVideo.value !== null
-    || openPanel.value !== 'none'
-    || titleCard.value !== null
-    || isTextHidden.value
-  ) {
-    return
-  }
-  const readingMilliseconds = Array.from(step.page.text).length / settings.value.autoSpeed * 1000
-  autoTimer = setTimeout(() => {
-    if (isAuto.value && snapshot.value.step === step) {
-      moveOnByItself()
-    }
-  }, wasVoiceHeard.value ? AUTO_PAUSE_AFTER_VOICE_MILLISECONDS : AUTO_PAUSE_MILLISECONDS + readingMilliseconds)
-})
-
-function act(action: () => void) {
-  const stepBefore = runtime.snapshot.step
-  try {
-    action()
-  } catch (error) {
-    errorMessage.value = error instanceof Error ? error.message : String(error)
-  }
-  snapshot.value = runtime.snapshot
-  screenful.value = runtime.screenfulPages()
-  canGoBack.value = runtime.canGoBack
-  if (runtime.snapshot.step !== stepBefore) {
+/** After each runtime action: a new page or choice silences the one before, then plays its cues, is read aloud and autosaves. */
+function onActed(isNewStep: boolean) {
+  if (isNewStep) {
     stopVoice()
     playingVideo.value = null
   }
   playCues(runtime.takeCues())
-  if (runtime.snapshot.step !== stepBefore) {
+  if (isNewStep) {
     readAloud()
     recordProgress()
     preparePicturesAhead()
   }
-  if (runtime.snapshot.step !== stepBefore && runtime.snapshot.step.type !== 'end') {
+  if (isNewStep && runtime.snapshot.step.type !== 'end') {
     autosave()
   }
 }
@@ -977,12 +860,6 @@ function openMap() {
   emit('map')
 }
 
-/** A decision of the player's, which plays forward from it. */
-function decide(action: () => void) {
-  notePlayedNow()
-  playForward(action)
-}
-
 function leave() {
   notePlayedNow()
   emit('leave')
@@ -1016,6 +893,10 @@ function recordProgress() {
   keepProgress(recorded)
 }
 
+function onRefused(refusal: PlaybackRefusal) {
+  showNotice(refusal === 'locked' ? lockedNote.value ?? '' : text.value.skipsReadTextOnly)
+}
+
 function showNotice(message: string) {
   clearTimeout(noticeTimer)
   notice.value = message
@@ -1026,7 +907,7 @@ function showNotice(message: string) {
 
 /** `fromMapPoint`: a point of the map, where the lasting values stay as the profile keeps them now. */
 function resume(save: SaveData, fromMapPoint = false) {
-  isAuto.value = false
+  playback.stopAuto()
   forgetTitleCard()
   let outcome: RestoreOutcome = 'exact'
   pendingOption = save.arrivedBy ?? null
@@ -1037,7 +918,7 @@ function resume(save: SaveData, fromMapPoint = false) {
       fromMapPoint ? withLasting(props.story, state, progress.value.lasting ?? { decisions: {}, counters: {} }) : state,
     )
   })
-  errorMessage.value = null
+  playback.clearError()
   startTyping()
   replayVoice()
   showNotice(text.value.restored[outcome])
@@ -1166,155 +1047,11 @@ async function pickSlot(slot: string) {
   }
 }
 
+/** A stop of the log picked: the story goes back there, and the log closes, unless a lock holds it. */
 function goBackTo(stopIndex: number) {
-  if (isGameLocked.value) {
-    return
+  if (playback.goBackTo(stopIndex)) {
+    openPanel.value = 'none'
   }
-  openPanel.value = 'none'
-  isAuto.value = false
-  errorMessage.value = null
-  forgetTitleCard()
-  act(() => {
-    runtime.backTo(stopIndex)
-    forgetPendingIfUndone()
-  })
-  showWholePage()
-  replayVoice()
-}
-
-/** Starts the text once the animations the page waits for are over. */
-function startTyping() {
-  clearTimeout(typingTimer)
-  visibleLength.value = 0
-  if (playingVideo.value !== null) {
-    return
-  }
-  const delayMilliseconds = splitAtFirstWait(page.value?.commandsBefore ?? []).untilWait.reduce(
-    (total, command) => total + waitMillisecondsOf(command, runtime.context),
-    0,
-  )
-  const type = settings.value.textSpeed === 0 ? showWholePage : typeNextCharacter
-  if (delayMilliseconds > 0) {
-    typingTimer = setTimeout(() => playHeldBackThen(type), delayMilliseconds)
-  } else {
-    playHeldBackThen(type)
-  }
-  continueSkipping()
-}
-
-/** Plays the tags a `[wait]` held back before the text, each wait in turn, then goes on. */
-function playHeldBackThen(next: () => void) {
-  if (!runtime.hasCommandsWaiting(0)) {
-    next()
-    return
-  }
-  let reachedCommands: StageCommand[] = []
-  act(() => {
-    reachedCommands = runtime.reachOffset(0, true)
-  })
-  typingTimer = setTimeout(
-    () => playHeldBackThen(next),
-    reachedCommands.reduce((total, command) => total + waitMillisecondsOf(command, runtime.context), 0),
-  )
-}
-
-/** Passes the page if it was read before; new text, a choice or the end stops skipping. */
-function continueSkipping() {
-  clearTimeout(skipTimer)
-  if (!isSkipping.value) {
-    return
-  }
-  const shownPage = page.value
-  if (shownPage === null || !(pageWasRead || props.skipsUnread)) {
-    isSkipping.value = false
-    return
-  }
-  skipTimer = setTimeout(() => {
-    if (isSkipping.value && page.value === shownPage) {
-      showWholePage()
-      moveOnByItself()
-    }
-  }, SKIP_INTERVAL_MILLISECONDS)
-}
-
-function toggleSkipping() {
-  if (isSkipping.value) {
-    isSkipping.value = false
-    clearTimeout(skipTimer)
-  } else if (page.value !== null && (pageWasRead || props.skipsUnread)) {
-    isSkipping.value = true
-    continueSkipping()
-  } else {
-    showNotice(text.value.skipsReadTextOnly)
-  }
-}
-
-/** Shows one more character, after the inline commands written at this point; `[wait]` and waited animations pause. */
-function typeNextCharacter() {
-  const text = page.value?.text
-  if (text === undefined) {
-    return
-  }
-  let reachedCommands: StageCommand[] = []
-  act(() => {
-    reachedCommands = runtime.reachOffset(visibleLength.value, true)
-  })
-  // A video reached in the text holds it back until it ends.
-  if (visibleLength.value >= text.length || playingVideo.value !== null) {
-    return
-  }
-
-  const waitMilliseconds = reachedCommands.reduce((total, command) => total + waitMillisecondsOf(command, runtime.context), 0)
-  // Tags written after a `[wait]` at this point play once it is over, before the text goes on.
-  if (runtime.hasCommandsWaiting(visibleLength.value)) {
-    typingTimer = setTimeout(typeNextCharacter, waitMilliseconds)
-    return
-  }
-  typingTimer = setTimeout(() => {
-    visibleLength.value++
-    typeNextCharacter()
-  }, waitMilliseconds + 1000 / Math.max(1, settings.value.textSpeed))
-}
-
-function showWholePage() {
-  clearTimeout(typingTimer)
-  const currentPage = page.value
-  if (currentPage !== null) {
-    visibleLength.value = currentPage.text.length
-    act(() => runtime.reachOffset(currentPage.text.length))
-  }
-}
-
-/** First press shows the whole page at once; the next one moves on. */
-function advance() {
-  if (page.value === null) {
-    return
-  }
-  if (!isTypingComplete.value) {
-    showWholePage()
-    return
-  }
-  playForward(() => runtime.next())
-}
-
-/** The previous page comes back complete: it was already read. */
-function goBack() {
-  if (isGameLocked.value) {
-    showNotice(lockedNote.value ?? '')
-    return
-  }
-  if (!runtime.canGoBack) {
-    return
-  }
-  isAuto.value = false
-  errorMessage.value = null
-  forgetTitleCard()
-  act(() => {
-    runtime.back()
-    forgetPendingIfUndone()
-  })
-  showWholePage()
-  replayVoice()
 }
 
 /** Gives the number typed, once the field takes it; nothing typed takes the number proposed. */
@@ -1332,8 +1069,7 @@ function answerNumber() {
  * profile remembers or has seen is kept for the next previews, as a player's would be.
  */
 function changeHeld(change: HeldChange) {
-  runtime.change(change)
-  snapshot.value = runtime.snapshot
+  playback.applyChange(change)
   let recorded = recordMemories(progress.value, runtime.memoryIds, runtime.forgottenMemoryIds)
   if (change.type === 'ending') {
     recorded = { ...recorded, endingIds: runtime.endingIds }
@@ -1349,55 +1085,6 @@ function answer() {
   decide(() => runtime.answer(typed))
 }
 
-/**
- * The time left to pick in a timed choice, counted while the choice is shown: a panel opened over it
- * pauses it. Nothing counts when the player asked choices to wait for them.
- */
-const choiceTime = shallowRef<{ step: PlayerStep; leftMs: number; limitMs: number } | null>(null)
-let choiceTimer: ReturnType<typeof setTimeout> | undefined
-let choiceTimerStartedAt = 0
-
-watch([() => snapshot.value.step, isHudShown, () => settings.value.untimedChoices], ([step, isShown, untimed]) => {
-  pauseChoiceTimer()
-  // Time runs only towards an option offered: one whose condition does not hold leaves the choice untimed.
-  if (
-    step.type !== 'choice'
-    || step.choice.timeLimitMs === undefined
-    || untimed
-    || !step.choice.options.some(option => option.timeout === true)
-  ) {
-    choiceTime.value = null
-    return
-  }
-  if (choiceTime.value?.step !== step) {
-    choiceTime.value = { step, leftMs: step.choice.timeLimitMs, limitMs: step.choice.timeLimitMs }
-  }
-  if (isShown) {
-    choiceTimerStartedAt = performance.now()
-    choiceTimer = setTimeout(timeRunsOut, choiceTime.value.leftMs)
-  }
-})
-
-function pauseChoiceTimer() {
-  if (choiceTimer === undefined) {
-    return
-  }
-  clearTimeout(choiceTimer)
-  choiceTimer = undefined
-  const time = choiceTime.value
-  if (time !== null) {
-    choiceTime.value = { ...time, leftMs: Math.max(0, time.leftMs - (performance.now() - choiceTimerStartedAt)) }
-  }
-}
-
-function timeRunsOut() {
-  choiceTimer = undefined
-  const timeout = choice.value?.options.find(option => option.timeout === true)
-  if (timeout !== undefined) {
-    choose(timeout.id, false)
-  }
-}
-
 /** A tile of the grid picked: its counter takes its number. */
 function pickCell(number: number) {
   decide(() => runtime.pickCell(number))
@@ -1408,8 +1095,8 @@ function markCell(number: number) {
   decide(() => runtime.pickCell(number, true))
 }
 
-/** An option picked: by the player, a decision of theirs; or by the time running out, which is not one. */
-function choose(optionId: string, isPlayersPick = true) {
+/** Before an option plays forward: the map learns which option of its choice was picked, and a player's pick is a decision. */
+function onChoosing(optionId: string, isPlayersPick: boolean) {
   let recorded = progress.value
   if (makesMapPoints(runtime.snapshot.stage)) {
     pendingOption = currentPointKey === null ? null : { pointKey: currentPointKey, optionId }
@@ -1419,7 +1106,6 @@ function choose(optionId: string, isPlayersPick = true) {
     }
   }
   keepProgress(isPlayersPick ? recordPlaying(recorded, new Date()) : recorded)
-  playForward(() => runtime.choose(optionId))
 }
 
 function perform(action: PlayerAction) {
@@ -1459,8 +1145,7 @@ function perform(action: PlayerAction) {
     return
   }
   if (action !== 'skip' && isSkipping.value) {
-    isSkipping.value = false
-    clearTimeout(skipTimer)
+    playback.stopSkipping()
     return
   }
   switch (action) {
@@ -1769,22 +1454,16 @@ onUnmounted(() => {
   window.removeEventListener('keydown', onKeydown)
   playingSounds.forEach(sound => sound.pause())
   stopVoice()
-  clearTimeout(choiceTimer)
-  clearTimeout(autoTimer)
-  clearTimeout(coverTimer)
   window.removeEventListener('mousedown', onMouseDown)
   window.removeEventListener('mouseup', onMouseUp)
   window.removeEventListener('pagehide', notePlayedNow)
   document.removeEventListener('visibilitychange', notePlayedWhenHidden)
-  clearTimeout(typingTimer)
   clearTimeout(noticeTimer)
   clearTimeout(preparingTimer)
-  clearTimeout(titleCardTimer)
   forgetSaveFile()
   document.adoptedStyleSheets = document.adoptedStyleSheets.filter(sheet => sheet !== authorSheet)
   isLeaving = true
   loadedFonts.forEach(face => document.fonts.delete(face))
-  clearTimeout(skipTimer)
   touch.dispose()
 })
 </script>
