@@ -264,6 +264,21 @@ headless runs at a fixed 1280x720, so screen size and scaling play no part.
   installed web app), guide and README mention if the look changes.
 - Done when author-css, fonts and sample-page-cuts pass on the Linux PC and still on Windows.
 
+### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
+
+Replace the Unlicense with the MIT License in both repositories: more established and more proper.
+Versions already released stay under the Unlicense (a dedication cannot be withdrawn); the change
+applies from the next version, noted in the CHANGELOG.
+- Copyright line: `Copyright (c) <years> <holder>`; ask the maintainer which name and years.
+- Cyberdeck: `LICENSE`; `"license": "MIT"` in the root and every `packages/*/package.json` (core,
+  stage, cyberdeck, datajack, desktop), so the desktop builds carry it; README's licence paragraph
+  (~line 1396); the About panel (`stage/src/i18n/aboutMessages.ts` `license`/`unlicense` keys and
+  their use in `AboutApp.vue`, in English and French: « Sous licence MIT »), renaming the key; any
+  check or guide text that quotes it (`grep -ri unlicense`); `package-lock.json` refreshed.
+- FOV Atlas (no plan file of its own): `LICENSE`, `package.json`'s `"license"`, README line ~67
+  ("Public domain ([Unlicense](LICENSE))"), and any in-app mention.
+- Small; can go in any version. Done when `grep -ri unlicense` finds only the CHANGELOG note.
+
 ## Features after the refactor
 
 Not scheduled before the closing phase above: each is built in the new structure (a presenter
