@@ -36,6 +36,15 @@ const numberOf = (entryId: string) => {
   const entry = entryOf(entryId)
   return entry?.type === 'card' ? entry.number : ''
 }
+/** A choice's options on one line, each with its condition, the one taken when time runs out marked. */
+const optionsLine = (options: Extract<StoredNode, { type: 'choice' }>['options']) => options
+  .map(option => {
+    const shown = option.condition === null
+      ? option.text
+      : `${option.text} (if ${props.conditionText(option.condition)})`
+    return `${option.timeout === true ? '⏱ ' : ''}${shown}`
+  })
+  .join(' / ')
 const branchEntryId = (nodeId: string, branchIndex: number, branchId: string) => branchIndex === 0 ? nodeId : `${nodeId}/${branchId}`
 const stateClasses = (entryId: string) => ({
   focused: entryId === props.focusedId,
@@ -163,7 +172,9 @@ const stateClasses = (entryId: string) => ({
         </template>
         <template v-else-if="node.type === 'choice'">
           <span class="number">{{ numberOf(node.id) }}</span>
-          <span class="line"><strong class="speaker">{{ text.choiceOf(decisionName(node.decisionId)) }}</strong>{{ node.options.map(option => `${option.timeout === true ? '⏱ ' : ''}${option.condition === null ? option.text : `${option.text} (if ${conditionText(option.condition)})`}`).join(' / ') }}</span>
+          <span
+            class="line"
+          ><strong class="speaker">{{ text.choiceOf(decisionName(node.decisionId)) }}</strong>{{ optionsLine(node.options) }}</span>
         </template>
         <template v-else>
           <span class="symbol">{{ MARKER_SYMBOLS[node.type] }}</span>

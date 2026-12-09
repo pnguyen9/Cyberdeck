@@ -70,7 +70,11 @@ export function createTouchTracker(handlers: {
       }, LONG_PRESS_MILLISECONDS)
     },
     onPointerMove(event: PointerEvent) {
-      if (touch?.pointerId === event.pointerId && longPressTimer !== undefined && !staysInPlace(event.clientX - touch.x, event.clientY - touch.y)) {
+      if (
+        touch?.pointerId === event.pointerId
+        && longPressTimer !== undefined
+        && !staysInPlace(event.clientX - touch.x, event.clientY - touch.y)
+      ) {
         clearTimeout(longPressTimer)
         longPressTimer = undefined
       }
@@ -90,7 +94,11 @@ export function createTouchTracker(handlers: {
         return
       }
       forget()
-      const gesture = classifyTouch({ dx: event.clientX - lifted.x, dy: event.clientY - lifted.y, durationMs: event.timeStamp - lifted.time })
+      const gesture = classifyTouch({
+        dx: event.clientX - lifted.x,
+        dy: event.clientY - lifted.y,
+        durationMs: event.timeStamp - lifted.time,
+      })
       if (gesture === 'swipeLeft' || gesture === 'swipeRight') {
         swallowNextClick()
         handlers.onSwipe?.(gesture)

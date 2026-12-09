@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { docxToText, flattenNodes, languageCode, languageName as languageName_, languagesOf, normalizeName, previewImport, type ImportTarget } from '@cyberdeck/core'
+import {
+  docxToText,
+  flattenNodes,
+  languageCode,
+  languageName as languageName_,
+  languagesOf,
+  normalizeName,
+  previewImport,
+  type ImportTarget,
+} from '@cyberdeck/core'
 import { createTextboxLayout, useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
@@ -44,7 +53,8 @@ watch(language, shown => {
 const importLanguage = computed(() => declared.value.language ?? textLanguage.value)
 /** The story's chapters and scenes in that language, which the text is laid over, hollow where it has none yet. */
 const inLanguage = computed(() => {
-  // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- reading the documents makes this recompute whenever an edit changes them
+  /* eslint-disable-next-line @typescript-eslint/no-unused-expressions --
+     reading the documents makes this recompute whenever an edit changes them */
   documents.value
   return open.documentsIn(importLanguage.value)
 })
@@ -56,7 +66,9 @@ const chapterOfSameTitle = computed(() => {
   const declaredTitle = declared.value.title
   return declaredTitle === null
     ? undefined
-    : chaptersInLanguage.value.find(chapter => chapter.hollow !== true && chapter.title !== null && normalizeName(chapter.title) === normalizeName(declaredTitle))
+    : chaptersInLanguage.value.find(
+        chapter => chapter.hollow !== true && chapter.title !== null && normalizeName(chapter.title) === normalizeName(declaredTitle),
+      )
 })
 const destination = computed((): Destination => {
   if (chosenDestination.value !== null) {
@@ -106,7 +118,9 @@ const summary = computed(() => {
     return null
   }
   return {
-    pageCount: [...result.chapters, ...result.scenes].flatMap(chapter => flattenNodes(chapter.nodes)).filter(node => node.type === 'page').length,
+    pageCount: [...result.chapters, ...result.scenes]
+      .flatMap(chapter => flattenNodes(chapter.nodes))
+      .filter(node => node.type === 'page').length,
     titles: result.chapters.map(chapter => chapter.title ?? common.value.untitledChapter),
     /** Scenes go in whatever the destination; one named like a scene of the project replaces it. */
     sceneNames: result.scenes.map(scene => scene.title ?? ''),
@@ -134,7 +148,9 @@ const placesTaken = computed(() => {
   return written > 0 ? text.value.comesAfter(written, name) : null
 })
 const errorCount = computed(() => preview.value?.problems.filter(problem => problem.severity === 'error').length ?? 0)
-const canImport = computed(() => preview.value !== null && !preview.value.hasErrors && target.value !== null && (summary.value?.pageCount ?? 0) > 0)
+const canImport = computed(() =>
+  preview.value !== null && !preview.value.hasErrors && target.value !== null && (summary.value?.pageCount ?? 0) > 0,
+)
 
 /** A Word document is shown as the text it gives, to be checked before importing. */
 async function openFile(fileList: FileList | null) {
@@ -171,7 +187,10 @@ async function runImport() {
   }
   // Imported in another language than the one shown, the story is shown in it: the message says so.
   const shownNow = currentPreview.language === language.value ? '' : text.value.nowShownIn(languageName(currentPreview.language))
-  const succeeded = await act(() => open.importText(currentPreview, currentTarget, importDraft.value.fileName), `${messages[currentTarget.type]}${shownNow}`)
+  const succeeded = await act(
+    () => open.importText(currentPreview, currentTarget, importDraft.value.fileName),
+    `${messages[currentTarget.type]}${shownNow}`,
+  )
   if (succeeded) {
     importDraft.value = { text: '', fileName: null }
     chosenDestination.value = null

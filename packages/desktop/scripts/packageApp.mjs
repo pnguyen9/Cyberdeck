@@ -55,9 +55,16 @@ if (withGuide) {
   const guideFolder = join(packageFolder, '..', '..', 'docs', 'guide')
   cpSync(guideFolder, join(appFolder, 'guide'), { recursive: true, filter: source => source !== join(guideFolder, 'guide.md') })
 }
-writeFileSync(join(appFolder, 'package.json'), `${JSON.stringify({ name: executableName, productName, version, type: 'module', main: 'dist-electron/main.js' }, null, 2)}\n`)
+writeFileSync(
+  join(appFolder, 'package.json'),
+  `${JSON.stringify({ name: executableName, productName, version, type: 'module', main: 'dist-electron/main.js' }, null, 2)}\n`,
+)
 
-const executables = { linux: ['electron', executableName], win32: ['electron.exe', `${productName}.exe`], darwin: ['Electron.app', `${productName}.app`] }
+const executables = {
+  linux: ['electron', executableName],
+  win32: ['electron.exe', `${productName}.exe`],
+  darwin: ['Electron.app', `${productName}.app`],
+}
 const [from, to] = executables[platform] ?? []
 if (from !== undefined) {
   renameSync(join(releaseFolder, from), join(releaseFolder, to))

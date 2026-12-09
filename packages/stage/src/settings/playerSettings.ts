@@ -1,4 +1,13 @@
-import { actionOf, DEFAULT_BINDINGS, defaultBindings, isSameInput, PLAYER_ACTIONS, type Bindings, type InputBinding, type PlayerAction } from '../input/bindings'
+import {
+  actionOf,
+  DEFAULT_BINDINGS,
+  defaultBindings,
+  isSameInput,
+  PLAYER_ACTIONS,
+  type Bindings,
+  type InputBinding,
+  type PlayerAction,
+} from '../input/bindings'
 
 /** What a player chooses about how every game plays. */
 export interface PlayerSettings {
@@ -118,25 +127,36 @@ export function parsePlayerSettings(value: unknown): PlayerSettings {
   const fields = isRecord(value) ? value : {}
   const defaults = defaultPlayerSettings()
   return {
-    textSpeed: fields.textSpeed === 0 || (isNumber(fields.textSpeed) && fields.textSpeed >= TEXT_SPEED_RANGE.slowest && fields.textSpeed <= TEXT_SPEED_RANGE.fastest)
+    textSpeed: fields.textSpeed === 0
+      || (isNumber(fields.textSpeed) && fields.textSpeed >= TEXT_SPEED_RANGE.slowest && fields.textSpeed <= TEXT_SPEED_RANGE.fastest)
       ? fields.textSpeed
       : defaults.textSpeed,
     musicVolume: isVolume(fields.musicVolume) ? fields.musicVolume : defaults.musicVolume,
     soundVolume: isVolume(fields.soundVolume) ? fields.soundVolume : defaults.soundVolume,
     voiceVolume: isVolume(fields.voiceVolume) ? fields.voiceVolume : defaults.voiceVolume,
-    autoSpeed: isNumber(fields.autoSpeed) && fields.autoSpeed >= AUTO_SPEED_RANGE.slowest && fields.autoSpeed <= AUTO_SPEED_RANGE.fastest ? fields.autoSpeed : defaults.autoSpeed,
-    interfaceScale: (INTERFACE_SCALES as readonly unknown[]).includes(fields.interfaceScale) ? fields.interfaceScale as InterfaceScale : defaults.interfaceScale,
-    textScale: (TEXT_SCALES as readonly unknown[]).includes(fields.textScale) ? fields.textScale as TextScale : defaults.textScale,
+    autoSpeed: isNumber(fields.autoSpeed) && fields.autoSpeed >= AUTO_SPEED_RANGE.slowest && fields.autoSpeed <= AUTO_SPEED_RANGE.fastest
+      ? fields.autoSpeed
+      : defaults.autoSpeed,
+    interfaceScale: (INTERFACE_SCALES as readonly unknown[]).includes(fields.interfaceScale)
+      ? (fields.interfaceScale as InterfaceScale)
+      : defaults.interfaceScale,
+    textScale: (TEXT_SCALES as readonly unknown[]).includes(fields.textScale) ? (fields.textScale as TextScale) : defaults.textScale,
     readableFont: fields.readableFont === true,
     strongContrast: fields.strongContrast === true,
     readAloud: fields.readAloud === true,
     untimedChoices: fields.untimedChoices === true,
     captions: fields.captions === true,
-    namePlateMotion: (NAME_PLATE_MOTIONS as readonly unknown[]).includes(fields.namePlateMotion) ? fields.namePlateMotion as NamePlateMotion : defaults.namePlateMotion,
-    namePlatePlace: (NAME_PLATE_PLACES as readonly unknown[]).includes(fields.namePlatePlace) ? fields.namePlatePlace as NamePlatePlace : defaults.namePlatePlace,
-    motion: (MOTION_CHOICES as readonly unknown[]).includes(fields.motion) ? fields.motion as MotionChoice : defaults.motion,
+    namePlateMotion: (NAME_PLATE_MOTIONS as readonly unknown[]).includes(fields.namePlateMotion)
+      ? (fields.namePlateMotion as NamePlateMotion)
+      : defaults.namePlateMotion,
+    namePlatePlace: (NAME_PLATE_PLACES as readonly unknown[]).includes(fields.namePlatePlace)
+      ? (fields.namePlatePlace as NamePlatePlace)
+      : defaults.namePlatePlace,
+    motion: (MOTION_CHOICES as readonly unknown[]).includes(fields.motion) ? (fields.motion as MotionChoice) : defaults.motion,
     showKeys: fields.showKeys === true,
-    menuButtons: (MENU_BUTTONS as readonly unknown[]).includes(fields.menuButtons) ? fields.menuButtons as MenuButtons : defaults.menuButtons,
+    menuButtons: (MENU_BUTTONS as readonly unknown[]).includes(fields.menuButtons)
+      ? (fields.menuButtons as MenuButtons)
+      : defaults.menuButtons,
     menuFolded: fields.menuFolded === true,
     keysOnLayout: true,
     bindings: parseBindings(isRecord(fields.bindings) ? fields.bindings : {}, fields.keysOnLayout !== true, defaults.bindings),
@@ -151,7 +171,8 @@ function parseBindings(saved: Record<string, unknown>, isOnUsKeys: boolean, defa
       chosen.set(action, inputs)
     }
   }
-  const chosenBindings = Object.fromEntries(PLAYER_ACTIONS.map(action => [action, chosen.get(action) ?? []])) as Record<PlayerAction, InputBinding[]>
+  const chosenEntries = PLAYER_ACTIONS.map(action => [action, chosen.get(action) ?? []])
+  const chosenBindings = Object.fromEntries(chosenEntries) as Record<PlayerAction, InputBinding[]>
   return Object.fromEntries(PLAYER_ACTIONS.map(action => [
     action,
     chosen.get(action) ?? defaults[action].filter(input => actionOf(chosenBindings, input, action) === null),

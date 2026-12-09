@@ -66,7 +66,8 @@ export function createBrowserProfileStore(getStorage: () => Storage, createId: (
     list: () => Promise.resolve(read()),
     defaultSaveFolder: () => Promise.resolve(null),
     chooseFolder: () => Promise.resolve(null),
-    /* eslint-disable @typescript-eslint/require-await -- a refused name or storage throws, and async hands that to callers as a rejection */
+    /* eslint-disable @typescript-eslint/require-await --
+       a refused name or storage throws, and async hands that to callers as a rejection */
     create: async name => {
       const list = read()
       const profile: Profile = {

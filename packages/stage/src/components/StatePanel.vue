@@ -1,5 +1,13 @@
 <script setup lang="ts">
-import { readTypedNumber, valuesReader, type Counter, type Decision, type HeldChange, type PlayableStory, type PlayerSnapshot } from '@cyberdeck/core'
+import {
+  readTypedNumber,
+  valuesReader,
+  type Counter,
+  type Decision,
+  type HeldChange,
+  type PlayableStory,
+  type PlayerSnapshot,
+} from '@cyberdeck/core'
 import { computed, ref, useTemplateRef } from 'vue'
 import { useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
@@ -10,7 +18,13 @@ import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
  * counter's number, the names given, what the profile remembers and the endings it has seen. Beside
  * the stage, never over the text.
  */
-const props = defineProps<{ story: PlayableStory; snapshot: PlayerSnapshot; memoryIds: readonly string[]; endingIds: readonly string[]; editable?: boolean }>()
+const props = defineProps<{
+  story: PlayableStory
+  snapshot: PlayerSnapshot
+  memoryIds: readonly string[]
+  endingIds: readonly string[]
+  editable?: boolean
+}>()
 const emit = defineEmits<{ close: []; change: [change: HeldChange] }>()
 const text = useMessages(playerMessages)
 
@@ -66,8 +80,17 @@ function onKeydown(event: KeyboardEvent) {
   }
 }
 
+/** A decision holding one value at most, set from its list: the empty entry holds nothing. */
+function chooseValue(decision: Decision, valueId: string) {
+  emit('change', { type: 'decision', decisionId: decision.id, valueIds: valueId === '' ? [] : [valueId] })
+}
+
 function toggleValue(decision: Decision, valueIds: readonly string[], valueId: string, isHeld: boolean) {
-  emit('change', { type: 'decision', decisionId: decision.id, valueIds: isHeld ? [...valueIds, valueId] : valueIds.filter(held => held !== valueId) })
+  emit('change', {
+    type: 'decision',
+    decisionId: decision.id,
+    valueIds: isHeld ? [...valueIds, valueId] : valueIds.filter(held => held !== valueId),
+  })
 }
 </script>
 
@@ -123,7 +146,7 @@ function toggleValue(decision: Decision, valueIds: readonly string[], valueId: s
               class="field"
               :aria-label="row.decision.name"
               :value="row.valueIds[0] ?? ''"
-              @change="emit('change', { type: 'decision', decisionId: row.decision.id, valueIds: ($event.target as HTMLSelectElement).value === '' ? [] : [($event.target as HTMLSelectElement).value] })"
+              @change="chooseValue(row.decision, ($event.target as HTMLSelectElement).value)"
             >
               <option value="">{{ text.stateNone }}</option>
               <option

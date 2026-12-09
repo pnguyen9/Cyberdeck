@@ -304,3 +304,19 @@ One line per task, added in the task's own commit.
   `sampleShelf`). Tests (691) and typecheck pass. Lint now: 1,201 errors, every one max-len (checks,
   scripts and root 874, cyberdeck 172, stage 107, datajack 43, desktop 5), 44 warnings. Next: 3c, the
   other packages' src, root and scripts.
+- Item 6, task 3c (2026-12-09): every max-len error outside `checks/` fixed (360: cyberdeck 172, stage 107,
+  datajack 43, scripts 23, root build files 10, desktop 5). Long signatures, calls, literals, imports,
+  conditions and template bindings wrapped; long doc comments rewrapped, PlayerView's dense ones as plain
+  sentences; long disable reasons moved onto a second line of a block comment. Template text breaks only at
+  spaces it already had (its condensed text compared with the previous version's). Named pieces:
+  `completingArgument`, `completingWord` and `decisionNames` in `tagText`'s completions, `lowerWords` in
+  `conditionWords`, `optionsLine` in `StoryTree`, `originOf` in `StoryLevel`, `showTitleCards` and
+  `CSS_PLACEHOLDER` in `DefinitionsTab`, `ACCEPTED_FILES` in `CastTab`, `chooseValue` in `StatePanel`,
+  `pointText` for the map's lines, the save file's `twoDigits` stamp; the import sample story is a list of
+  lines joined (the same text). Tests (691) and typecheck pass; these checks pass: storyboard, text,
+  menu-buttons, saves, library-web, profile-pin, panel-focus, map, editor-web, definitions, title-cards,
+  state-edit, map-lines, tree, storyboard-grid, story-level-graph-blocks, turnover and going-back. Two new
+  size warnings from the wrapping: `ProjectsView.vue` (507 lines) and `StoryboardGrid.vue` (504), 46 in all.
+  Lint now: 841 errors, every one max-len in `checks/` (108 files). Next: 3d, `checks/` from
+  `animated-picture` to `minigame-minesweeper` with `harness.mjs` and `make-test-assets.mjs` (427); 3e,
+  `minigame-pairs` to `without-text` with `run.mjs` (414).

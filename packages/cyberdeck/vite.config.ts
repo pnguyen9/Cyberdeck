@@ -2,7 +2,11 @@ import vue from '@vitejs/plugin-vue'
 import { defineConfig, mergeConfig } from 'vite'
 import { webApp } from '../../webBuild'
 
-const app = { name: 'Cyberdeck', description: 'A visual novel engine: write a story, preview it, export it as a game.', folder: import.meta.dirname }
+const app = {
+  name: 'Cyberdeck',
+  description: 'A visual novel engine: write a story, preview it, export it as a game.',
+  folder: import.meta.dirname,
+}
 
 export default defineConfig(({ mode }) => mergeConfig({
   plugins: [vue()],

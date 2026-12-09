@@ -27,8 +27,22 @@ watch(project, async current => {
   imageUrls.value = urls
 }, { immediate: true })
 
+/** The files the drop area offers to choose: pictures, sounds, videos, captions, fonts and ZIP files. */
+const ACCEPTED_FILES = [
+  'image/*,audio/*,video/mp4,video/webm',
+  '.png,.jpg,.jpeg,.webp,.avif,.gif,.svg',
+  '.ogg,.mp3,.wav,.flac,.m4a,.weba',
+  '.webm,.mp4,.vtt',
+  '.woff2,.woff,.ttf,.otf,.zip',
+].join(',')
+
 const fileOf = (assetId: string | null) => project.value.assets.find(asset => asset.id === assetId) ?? null
-const entry = (id: string, name: string, assetId: string | null) => ({ id, name, file: fileOf(assetId), imageUrl: assetId === null ? null : imageUrls.value.get(assetId) ?? null })
+const entry = (id: string, name: string, assetId: string | null) => ({
+  id,
+  name,
+  file: fileOf(assetId),
+  imageUrl: assetId === null ? null : (imageUrls.value.get(assetId) ?? null),
+})
 
 const characters = computed(() => project.value.characters.map(character => ({
   id: character.id,
@@ -38,21 +52,36 @@ const characters = computed(() => project.value.characters.map(character => ({
   framing: character.framing ?? 'project',
   /** The character whose pictures it shows, `[character: card1 = card]`: its own wait for no file. */
   lenderName: project.value.characters.find(candidate => candidate.id === character.picturesFrom)?.name ?? null,
-  expressions: character.picturesFrom === undefined ? character.expressions.map(expression => entry(expression.id, expression.name, expression.assetId)) : [],
+  expressions: character.picturesFrom === undefined
+    ? character.expressions.map(expression => entry(expression.id, expression.name, expression.assetId))
+    : [],
 })))
 const backgrounds = computed(() => project.value.backgrounds.map(background => entry(background.id, background.name, background.assetId)))
 const music = computed(() => project.value.music.map(track => entry(track.id, track.name, track.assetId)))
 const sounds = computed(() => project.value.sounds.map(sound => entry(sound.id, sound.name, sound.assetId)))
-const illustrations = computed(() => project.value.illustrations.map(illustration => entry(illustration.id, illustration.name, illustration.assetId)))
-const videos = computed(() => project.value.videos.map(video => ({ ...entry(video.id, video.name, video.assetId), captions: fileOf(video.captionsAssetId ?? null) })))
+const illustrations = computed(() =>
+  project.value.illustrations.map(illustration => entry(illustration.id, illustration.name, illustration.assetId)),
+)
+const videos = computed(() =>
+  project.value.videos.map(video => ({ ...entry(video.id, video.name, video.assetId), captions: fileOf(video.captionsAssetId ?? null) })),
+)
 const fonts = computed(() => project.value.fonts.map(font => ({ ...entry(font.id, font.name, font.assetId), widthScale: font.widthScale })))
-const missingCount = computed(() => [...characters.value.flatMap(character => character.expressions), ...backgrounds.value, ...illustrations.value, ...music.value, ...sounds.value, ...videos.value]
-  .filter(candidate => candidate.file === null).length)
+const missingCount = computed(() => [
+  ...characters.value.flatMap(character => character.expressions),
+  ...backgrounds.value,
+  ...illustrations.value,
+  ...music.value,
+  ...sounds.value,
+  ...videos.value,
+].filter(candidate => candidate.file === null).length)
 
 /** Entries the story names no longer, which keep a file or a setting: removed only when the author says so. */
 const unusedKept = computed(() => unusedNames(project.value, everyText.value).filter(name => name.isKept))
 const characterNameOf = (characterId: string) => project.value.characters.find(character => character.id === characterId)?.name ?? '?'
-const describeUnused = (name: UnusedName) => name.kind === 'expression' ? text.value.unusedExpression(characterNameOf(name.characterId), name.name) : text.value.unusedEntry(name.kind, name.name)
+const describeUnused = (name: UnusedName) =>
+  name.kind === 'expression'
+    ? text.value.unusedExpression(characterNameOf(name.characterId), name.name)
+    : text.value.unusedEntry(name.kind, name.name)
 
 function removeUnused(name: UnusedName) {
   void act(() => open.removeUnusedName(name), text.value.unusedRemoved(describeUnused(name)))
@@ -60,7 +89,17 @@ function removeUnused(name: UnusedName) {
 
 /** Each kind of file in a section of its own, folded until opened; a filter shows one kind alone. */
 type SectionKind = 'characters' | 'backgrounds' | 'illustrations' | 'music' | 'sounds' | 'videos' | 'frames' | 'unusedKept' | 'fonts'
-const SECTION_TITLES = { characters: 'characters', backgrounds: 'backgrounds', illustrations: 'illustrations', music: 'music', sounds: 'sounds', videos: 'videos', frames: 'frames', unusedKept: 'notUsed', fonts: 'fonts' } as const
+const SECTION_TITLES = {
+  characters: 'characters',
+  backgrounds: 'backgrounds',
+  illustrations: 'illustrations',
+  music: 'music',
+  sounds: 'sounds',
+  videos: 'videos',
+  frames: 'frames',
+  unusedKept: 'notUsed',
+  fonts: 'fonts',
+} as const
 const counts = computed((): Record<SectionKind, number> => ({
   characters: characters.value.length,
   backgrounds: backgrounds.value.length,
@@ -90,7 +129,8 @@ async function addFiles(fileList: FileList | null | undefined) {
   await act(async () => {
     const matches = await open.addFiles(files, measureFontWidth, locale.value)
     const used = matches.flatMap(match => match.entry === null ? [] : [{ fileName: match.fileName, entry: match.entry }])
-    const unused = (reason: FileMatch['unused']) => matches.filter(match => match.entry === null && match.unused === reason).map(match => match.fileName)
+    const unused = (reason: FileMatch['unused']) =>
+      matches.filter(match => match.entry === null && match.unused === reason).map(match => match.fileName)
     const noEntry = unused('noEntry')
     const unknownKind = unused('unknownKind')
     report = [
@@ -142,11 +182,14 @@ function setDrawnFacing(characterId: string, value: string) {
         class="file-input"
         type="file"
         multiple
-        accept="image/*,audio/*,video/mp4,video/webm,.png,.jpg,.jpeg,.webp,.avif,.gif,.svg,.ogg,.mp3,.wav,.flac,.m4a,.weba,.webm,.mp4,.vtt,.woff2,.woff,.ttf,.otf,.zip"
+        :accept="ACCEPTED_FILES"
         @change="addFiles(($event.target as HTMLInputElement).files)"
       >
       <strong>{{ text.dropTitle }}</strong>
-      <span class="muted">{{ text.dropHelpStart }} <code>rooftop.jpg</code>, <code>marie-smile.png</code>, <code>calm.ogg</code>, <code>door.ogg</code>, <code>opening.webm</code> {{ text.dropHelpCaptions }} <code>opening.vtt</code>{{ text.dropHelpMiddle }}<code>.woff2</code>, <code>.woff</code>, <code>.ttf</code>, <code>.otf</code>{{ text.dropHelpEnd }}</span>
+      <span class="muted">{{ text.dropHelpStart }} <code>rooftop.jpg</code>, <code>marie-smile.png</code>, <code>calm.ogg</code>,
+        <code>door.ogg</code>, <code>opening.webm</code> {{ text.dropHelpCaptions }}
+        <code>opening.vtt</code>{{ text.dropHelpMiddle }}<code>.woff2</code>, <code>.woff</code>,
+        <code>.ttf</code>, <code>.otf</code>{{ text.dropHelpEnd }}</span>
     </label>
 
     <p
@@ -445,7 +488,8 @@ function setDrawnFacing(characterId: string, value: string) {
         class="entry"
       >
         <code>font-family: "{{ font.name }}"</code>
-        <span :class="font.file === null ? 'missing' : 'present'">{{ font.file?.fileName ?? text.noFile }} · {{ text.fontWidth(Math.round(font.widthScale * 100)) }}</span>
+        <span :class="font.file === null ? 'missing' : 'present'">{{ font.file?.fileName ?? text.noFile }} ·
+          {{ text.fontWidth(Math.round(font.widthScale * 100)) }}</span>
       </div>
     </FoldedSection>
   </section>

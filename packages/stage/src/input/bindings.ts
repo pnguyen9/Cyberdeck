@@ -3,7 +3,22 @@ import { inputMessages } from '../i18n/inputMessages'
 import { codePrinting, printedOn } from './keyboardLayout'
 
 /** What the player can do with an input. */
-export type PlayerAction = 'advance' | 'back' | 'log' | 'journal' | 'save' | 'load' | 'skip' | 'auto' | 'map' | 'foldMenu' | 'hideText' | 'settings' | 'fullscreen' | 'leave' | 'markTile'
+export type PlayerAction =
+  | 'advance'
+  | 'back'
+  | 'log'
+  | 'journal'
+  | 'save'
+  | 'load'
+  | 'skip'
+  | 'auto'
+  | 'map'
+  | 'foldMenu'
+  | 'hideText'
+  | 'settings'
+  | 'fullscreen'
+  | 'leave'
+  | 'markTile'
 
 /**
  * Actions of a grid that marks, `marking Flag`, done on its tiles alone: their inputs may be the
@@ -99,7 +114,8 @@ export function defaultBindings(): Bindings {
     const code = letter === undefined ? undefined : codePrinting(letter.toLowerCase())
     return code === undefined ? binding : { type: 'key', code }
   }
-  return Object.fromEntries(PLAYER_ACTIONS.map(action => [action, DEFAULT_BINDINGS[action].map(onPlayersKeyboard)])) as Record<PlayerAction, InputBinding[]>
+  const entries = PLAYER_ACTIONS.map(action => [action, DEFAULT_BINDINGS[action].map(onPlayersKeyboard)])
+  return Object.fromEntries(entries) as Record<PlayerAction, InputBinding[]>
 }
 
 /** The first key of an action, as its button shows it, if it has one. */
@@ -154,10 +170,14 @@ export function isPlainKeyPress(event: KeyboardEvent): boolean {
  */
 export function rebind(bindings: Bindings, action: PlayerAction, input: InputBinding): Bindings {
   const actions = Object.keys(bindings) as PlayerAction[]
-  const withoutInput = Object.fromEntries(actions.map(candidate => [
-    candidate,
-    isGridAction(candidate) === isGridAction(action) ? bindings[candidate].filter(binding => !isSameInput(binding, input)) : bindings[candidate],
-  ])) as Record<PlayerAction, InputBinding[]>
+  const withoutInput = Object.fromEntries(
+    actions.map(candidate => [
+      candidate,
+      isGridAction(candidate) === isGridAction(action)
+        ? bindings[candidate].filter(binding => !isSameInput(binding, input))
+        : bindings[candidate],
+    ]),
+  ) as Record<PlayerAction, InputBinding[]>
   return { ...withoutInput, [action]: [...withoutInput[action], input] }
 }
 
@@ -171,7 +191,8 @@ export function actionOf(bindings: Bindings, input: InputBinding, action: Player
   return findAction(bindings, binding => isSameInput(binding, input), isGridAction(action))
 }
 
-const MOUSE_BUTTON_NAMES = Object.fromEntries(Object.entries(MOUSE_BUTTON).map(([name, button]) => [button, name])) as Readonly<Record<number, keyof typeof MOUSE_BUTTON>>
+const MOUSE_BUTTON_NAMES = Object.fromEntries(Object.entries(MOUSE_BUTTON).map(([name, button]) => [button, name])) as
+  Readonly<Record<number, keyof typeof MOUSE_BUTTON>>
 
 /**
  * An input as players call it, in their language. A key is named by what it prints on the player's

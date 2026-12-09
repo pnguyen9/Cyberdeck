@@ -43,9 +43,33 @@ function flat(colour: string): Pick<AppLook, 'backgroundKind' | 'backgroundColou
 
 export const PRESET_LOOKS: Readonly<Record<LookPreset, AppLook>> = {
   /** The look the apps always had. */
-  cyberpunk: { borderColour: '#2c3442', borderKind: 'solid', ...flat('#0b0d12'), font: 'system', textColour: '#e6e9ef', accentColour: '#9eeaff', readableBox: false },
-  graphite: { borderColour: '#4a4d55', borderKind: 'solid', ...flat('#1f2023'), font: 'system', textColour: '#ececec', accentColour: '#a8c7fa', readableBox: false },
-  paper: { borderColour: '#b9b0a0', borderKind: 'solid', ...flat('#f7f4ec'), font: 'serif', textColour: '#1f2328', accentColour: '#1a5296', readableBox: false },
+  cyberpunk: {
+    borderColour: '#2c3442',
+    borderKind: 'solid',
+    ...flat('#0b0d12'),
+    font: 'system',
+    textColour: '#e6e9ef',
+    accentColour: '#9eeaff',
+    readableBox: false,
+  },
+  graphite: {
+    borderColour: '#4a4d55',
+    borderKind: 'solid',
+    ...flat('#1f2023'),
+    font: 'system',
+    textColour: '#ececec',
+    accentColour: '#a8c7fa',
+    readableBox: false,
+  },
+  paper: {
+    borderColour: '#b9b0a0',
+    borderKind: 'solid',
+    ...flat('#f7f4ec'),
+    font: 'serif',
+    textColour: '#1f2328',
+    accentColour: '#1a5296',
+    readableBox: false,
+  },
   dusk: {
     borderColour: '#e3a0c8',
     borderKind: 'dashed',
@@ -69,7 +93,15 @@ export const PRESET_LOOKS: Readonly<Record<LookPreset, AppLook>> = {
     accentColour: '#a1006b',
     readableBox: true,
   },
-  forest: { borderColour: '#4f7a5a', borderKind: 'solid', ...flat('#14241a'), font: 'system', textColour: '#eaf4e4', accentColour: '#a7e08a', readableBox: false },
+  forest: {
+    borderColour: '#4f7a5a',
+    borderKind: 'solid',
+    ...flat('#14241a'),
+    font: 'system',
+    textColour: '#eaf4e4',
+    accentColour: '#a7e08a',
+    readableBox: false,
+  },
   ocean: {
     borderColour: '#5a8fb8',
     borderKind: 'solid',
@@ -81,7 +113,15 @@ export const PRESET_LOOKS: Readonly<Record<LookPreset, AppLook>> = {
     accentColour: '#7fdbff',
     readableBox: false,
   },
-  contrast: { borderColour: '#ffffff', borderKind: 'solid', ...flat('#000000'), font: 'readable', textColour: '#ffffff', accentColour: '#ffff00', readableBox: false },
+  contrast: {
+    borderColour: '#ffffff',
+    borderKind: 'solid',
+    ...flat('#000000'),
+    font: 'readable',
+    textColour: '#ffffff',
+    accentColour: '#ffff00',
+    readableBox: false,
+  },
 }
 
 export const DEFAULT_APP_LOOK: AppLook = PRESET_LOOKS.cyberpunk
@@ -114,7 +154,8 @@ function normalised(look: AppLook): AppLook {
 export function parseAppLook(value: unknown): AppLook {
   const fields = typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {}
   const colour = (field: unknown, fallback: string) => isHexColour(field) ? field.toLowerCase() : fallback
-  const oneOf = <T extends string>(choices: readonly T[], field: unknown, fallback: T): T => (choices as readonly unknown[]).includes(field) ? field as T : fallback
+  const oneOf = <T extends string>(choices: readonly T[], field: unknown, fallback: T): T =>
+    (choices as readonly unknown[]).includes(field) ? (field as T) : fallback
   const savedCorners = Array.isArray(fields.corners) && fields.corners.length === 4 ? fields.corners : []
   const fallback = DEFAULT_APP_LOOK
   return {
@@ -199,7 +240,10 @@ export function readableBoxColour(look: AppLook): string {
   const [towards, start] = isBright(look.textColour) ? ['#000000', 0.72] : ['#ffffff', 0.82]
   for (let amount = start; amount < 1; amount += 0.02) {
     const candidate = mixColours(background, towards, amount)
-    if (contrastRatio(look.textColour, candidate) >= READABLE_CONTRAST && contrastRatio(look.accentColour, candidate) >= READABLE_CONTRAST) {
+    if (
+      contrastRatio(look.textColour, candidate) >= READABLE_CONTRAST
+      && contrastRatio(look.accentColour, candidate) >= READABLE_CONTRAST
+    ) {
       return candidate
     }
   }
@@ -330,7 +374,10 @@ export function lookVariables(look: AppLook, preset: LookPreset | null = presetO
  * the background's colour, for the browser's bar and the installed application's window. Returns
  * the preset the look is, if any.
  */
-export function applyAppLook(look: AppLook, element: Pick<HTMLElement, 'style' | 'dataset'> & { ownerDocument?: Document | null }): LookPreset | null {
+export function applyAppLook(
+  look: AppLook,
+  element: Pick<HTMLElement, 'style' | 'dataset'> & { ownerDocument?: Document | null },
+): LookPreset | null {
   const preset = presetOf(look)
   for (const [name, value] of Object.entries(lookVariables(look, preset))) {
     element.style.setProperty(name, value)
@@ -365,7 +412,10 @@ export function createAppLookStore(storage: () => Storage, key: string) {
     read(): KeptLook {
       try {
         const stored: unknown = JSON.parse(storage().getItem(key) ?? 'null')
-        const custom = typeof stored === 'object' && stored !== null && 'custom' in stored && typeof stored.custom === 'object' && stored.custom !== null ? parseAppLook(stored.custom) : null
+        const custom =
+          typeof stored === 'object' && stored !== null && 'custom' in stored && typeof stored.custom === 'object' && stored.custom !== null
+            ? parseAppLook(stored.custom)
+            : null
         return { look: parseAppLook(stored), custom }
       } catch {
         return { look: DEFAULT_APP_LOOK, custom: null }

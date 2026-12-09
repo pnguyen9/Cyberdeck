@@ -1,4 +1,11 @@
-import { describeCondition, type ChapterDocument, type ProjectDocument, type StoredNode, type StoredPage, type StoryWords } from '@cyberdeck/core'
+import {
+  describeCondition,
+  type ChapterDocument,
+  type ProjectDocument,
+  type StoredNode,
+  type StoredPage,
+  type StoryWords,
+} from '@cyberdeck/core'
 
 /**
  * The whole story as a map, laid out by itself: chapters one under the other, each block forking into
@@ -80,7 +87,15 @@ function shifted(block: Block, dx: number, dy: number): Block {
 
 function single(box: Omit<GraphBox, 'x' | 'y' | 'width' | 'height'> & { height?: number }, stops = false): Block {
   const height = box.height ?? PADDING + LINE_HEIGHT * (1 + box.lines.length)
-  return { width: BOX_WIDTH, height, boxes: [{ ...box, x: 0, y: 0, width: BOX_WIDTH, height }], edges: [], centre: BOX_WIDTH / 2, stops, plays: [] }
+  return {
+    width: BOX_WIDTH,
+    height,
+    boxes: [{ ...box, x: 0, y: 0, width: BOX_WIDTH, height }],
+    edges: [],
+    centre: BOX_WIDTH / 2,
+    stops,
+    plays: [],
+  }
 }
 
 /** Blocks one under the other, centred, the flow drawn from each to the next unless one stops it. */
@@ -124,7 +139,16 @@ function layoutNodes(nodes: readonly StoredNode[], documentId: string, layout: L
     const pages = run.filter((node): node is StoredPage => node.type === 'page')
     const first = pages[0]
     if (first !== undefined) {
-      blocks.push(single({ id: `${documentId}/${first.id}`, kind: 'pages', label: words.pages(pages.length), lines: [shortText(first.text)], documentId, nodeId: first.id }))
+      blocks.push(
+        single({
+          id: `${documentId}/${first.id}`,
+          kind: 'pages',
+          label: words.pages(pages.length),
+          lines: [shortText(first.text)],
+          documentId,
+          nodeId: first.id,
+        }),
+      )
     }
     run = []
   }
@@ -150,16 +174,42 @@ function layoutNodes(nodes: readonly StoredNode[], documentId: string, layout: L
         flushRun()
         const shown = node.options.filter(option => option.timeout !== true).map(option => `› ${shortText(option.text, 30)}`)
         const lines = shown.length > MAXIMUM_OPTIONS_SHOWN ? [...shown.slice(0, MAXIMUM_OPTIONS_SHOWN), '…'] : shown
-        blocks.push(single({ id: `${documentId}/${node.id}`, kind: 'choice', label: words.choice(layout.decisionNames.get(node.decisionId) ?? '?'), lines, documentId, nodeId: node.id }))
+        blocks.push(
+          single({
+            id: `${documentId}/${node.id}`,
+            kind: 'choice',
+            label: words.choice(layout.decisionNames.get(node.decisionId) ?? '?'),
+            lines,
+            documentId,
+            nodeId: node.id,
+          }),
+        )
         break
       }
       case 'ending':
         flushRun()
-        blocks.push(single({ id: `${documentId}/${node.id}`, kind: 'ending', label: `★ ${layout.endingNames.get(node.endingId) ?? '?'}`, lines: [], documentId, nodeId: node.id }, true))
+        blocks.push(
+          single(
+            {
+              id: `${documentId}/${node.id}`,
+              kind: 'ending',
+              label: `★ ${layout.endingNames.get(node.endingId) ?? '?'}`,
+              lines: [],
+              documentId,
+              nodeId: node.id,
+            },
+            true,
+          ),
+        )
         break
       case 'break':
         flushRun()
-        blocks.push(single({ id: `${documentId}/${node.id}`, kind: 'break', label: words.outOfTheLoop, lines: [], documentId, nodeId: node.id }, true))
+        blocks.push(
+          single(
+            { id: `${documentId}/${node.id}`, kind: 'break', label: words.outOfTheLoop, lines: [], documentId, nodeId: node.id },
+            true,
+          ),
+        )
         break
       case 'play': {
         flushRun()
@@ -174,7 +224,18 @@ function layoutNodes(nodes: readonly StoredNode[], documentId: string, layout: L
         const body = layoutNodes(node.nodes, documentId, layout)
         const header = LINE_HEIGHT + PADDING
         const width = body.width + 2 * PADDING
-        const frame: GraphBox = { id: `${documentId}/${node.id}`, kind: 'loop', x: 0, y: 0, width, height: header + body.height + 2 * PADDING, label: `↻ ${words.loop}`, lines: [], documentId, nodeId: node.id }
+        const frame: GraphBox = {
+          id: `${documentId}/${node.id}`,
+          kind: 'loop',
+          x: 0,
+          y: 0,
+          width,
+          height: header + body.height + 2 * PADDING,
+          label: `↻ ${words.loop}`,
+          lines: [],
+          documentId,
+          nodeId: node.id,
+        }
         const inner = shifted(body, PADDING, header + PADDING)
         const left = PADDING / 2
         blocks.push({
@@ -184,7 +245,15 @@ function layoutNodes(nodes: readonly StoredNode[], documentId: string, layout: L
           edges: [
             ...inner.edges,
             // The way back: from the end of the body to its start.
-            { kind: 'back', points: [{ x: PADDING + body.centre, y: header + PADDING + body.height }, { x: left, y: header + PADDING + body.height }, { x: left, y: header + PADDING }, { x: PADDING + body.centre, y: header + PADDING }] },
+            {
+              kind: 'back',
+              points: [
+                { x: PADDING + body.centre, y: header + PADDING + body.height },
+                { x: left, y: header + PADDING + body.height },
+                { x: left, y: header + PADDING },
+                { x: PADDING + body.centre, y: header + PADDING },
+              ],
+            },
           ],
           centre: width / 2,
           stops: false,
@@ -206,16 +275,34 @@ function layoutNodes(nodes: readonly StoredNode[], documentId: string, layout: L
 function layoutCondition(node: Extract<StoredNode, { type: 'condition' }>, documentId: string, layout: Layout): Block {
   const { project, words } = layout
   const conditions = node.branches.map(branch => branch.condition === null ? null : describeCondition(branch.condition, project))
-  const head = single({ id: `${documentId}/${node.id}`, kind: 'fork', label: words.ifCondition(conditions[0] ?? ''), lines: [], documentId, nodeId: node.id })
+  const head = single({
+    id: `${documentId}/${node.id}`,
+    kind: 'fork',
+    label: words.ifCondition(conditions[0] ?? ''),
+    lines: [],
+    documentId,
+    nodeId: node.id,
+  })
   const hasElse = conditions.includes(null)
   const lanes = node.branches.map((branch, index) => {
     const condition = conditions[index] ?? null
     const label = condition === null ? words.otherwise : index === 0 ? words.ifCondition(condition) : words.elseIf(condition)
-    const title = single({ id: `${documentId}/${node.id}/${branch.id}`, kind: 'branch', label: shortText(label, 36), lines: [], documentId, nodeId: node.id, conditionId: node.id, branchId: branch.id, isElse: condition === null })
+    const title = single({
+      id: `${documentId}/${node.id}/${branch.id}`,
+      kind: 'branch',
+      label: shortText(label, 36),
+      lines: [],
+      documentId,
+      nodeId: node.id,
+      conditionId: node.id,
+      branchId: branch.id,
+      isElse: condition === null,
+    })
     const body = layoutNodes(branch.nodes, documentId, layout)
     return branch.nodes.length === 0 ? title : stack([title, body])
   })
-  const lanesWidth = lanes.reduce((total, lane) => total + lane.width, 0) + COLUMN_GAP * Math.max(0, lanes.length - 1) + (hasElse ? 0 : COLUMN_GAP)
+  const lanesWidth =
+    lanes.reduce((total, lane) => total + lane.width, 0) + COLUMN_GAP * Math.max(0, lanes.length - 1) + (hasElse ? 0 : COLUMN_GAP)
   const width = Math.max(BOX_WIDTH, lanesWidth)
   const centre = width / 2
   const lanesTop = head.height + GAP
@@ -231,23 +318,54 @@ function layoutCondition(node: Extract<StoredNode, { type: 'condition' }>, docum
     result.boxes.push(...placed.boxes)
     result.edges.push(...placed.edges)
     result.plays.push(...placed.plays)
-    result.edges.push({ kind: 'flow', points: [{ x: centre, y: head.height }, { x: centre, y: head.height + GAP / 2 }, { x: laneCentre, y: head.height + GAP / 2 }, { x: laneCentre, y: lanesTop }] })
+    result.edges.push({
+      kind: 'flow',
+      points: [
+        { x: centre, y: head.height },
+        { x: centre, y: head.height + GAP / 2 },
+        { x: laneCentre, y: head.height + GAP / 2 },
+        { x: laneCentre, y: lanesTop },
+      ],
+    })
     if (!lane.stops) {
-      result.edges.push({ kind: 'flow', points: [{ x: laneCentre, y: lanesTop + lane.height }, { x: laneCentre, y: joinY - GAP / 2 }, { x: centre, y: joinY - GAP / 2 }, { x: centre, y: joinY }] })
+      result.edges.push({
+        kind: 'flow',
+        points: [
+          { x: laneCentre, y: lanesTop + lane.height },
+          { x: laneCentre, y: joinY - GAP / 2 },
+          { x: centre, y: joinY - GAP / 2 },
+          { x: centre, y: joinY },
+        ],
+      })
     }
     laneLeft += lane.width + COLUMN_GAP
   }
   // Without an [else], the story may pass the block by: a way round it, on its right.
   if (!hasElse) {
     const bypass = laneLeft - COLUMN_GAP / 2
-    result.edges.push({ kind: 'flow', points: [{ x: centre, y: head.height }, { x: centre, y: head.height + GAP / 2 }, { x: bypass, y: head.height + GAP / 2 }, { x: bypass, y: joinY - GAP / 2 }, { x: centre, y: joinY - GAP / 2 }, { x: centre, y: joinY }] })
+    result.edges.push({
+      kind: 'flow',
+      points: [
+        { x: centre, y: head.height },
+        { x: centre, y: head.height + GAP / 2 },
+        { x: bypass, y: head.height + GAP / 2 },
+        { x: bypass, y: joinY - GAP / 2 },
+        { x: centre, y: joinY - GAP / 2 },
+        { x: centre, y: joinY },
+      ],
+    })
   }
   result.stops = hasElse && lanes.every(lane => lane.stops)
   return result
 }
 
 /** The map of the story: its chapters in playing order on the left, its scenes in a column on the right. */
-export function layOutStoryGraph(project: ProjectDocument, chapters: readonly ChapterDocument[], scenes: readonly ChapterDocument[], words: GraphWords): StoryGraph {
+export function layOutStoryGraph(
+  project: ProjectDocument,
+  chapters: readonly ChapterDocument[],
+  scenes: readonly ChapterDocument[],
+  words: GraphWords,
+): StoryGraph {
   const layout: Layout = {
     project,
     decisionNames: new Map(project.decisions.map(decision => [decision.id, decision.name])),

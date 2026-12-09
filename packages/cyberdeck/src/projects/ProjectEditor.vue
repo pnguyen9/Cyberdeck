@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { languageName, languagesOf, type ChapterDocument, type ChapterView, type NameKind, type PlayableStory, type ProjectDocument, type SaveData } from '@cyberdeck/core'
+import {
+  languageName,
+  languagesOf,
+  type ChapterDocument,
+  type ChapterView,
+  type NameKind,
+  type PlayableStory,
+  type ProjectDocument,
+  type SaveData,
+} from '@cyberdeck/core'
 import { AppLookButton, useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, onMounted, onUnmounted, provide, ref, shallowRef } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
@@ -125,7 +134,12 @@ async function confirmRename() {
 }
 
 async function backUp() {
-  await act(async () => backupDownload.offer(text.value.backupFileName(safeFileName(props.open.project.name, locale.value)), await props.open.backup(new Date())))
+  await act(async () =>
+    backupDownload.offer(
+      text.value.backupFileName(safeFileName(props.open.project.name, locale.value)),
+      await props.open.backup(new Date()),
+    ),
+  )
 }
 
 let leaveGuard: ((proceed: () => void) => boolean) | null = null
@@ -243,7 +257,26 @@ function openIndex(kind: NameKind, id: string) {
     showTab('index')
   })
 }
-provide(EDITOR, { open: props.open, project, chapters, scenes, documents, language, everyText, act, preview, previewFrom, importDraft, storyboardChapterId, openStoryboard, setLeaveGuard, storyboardRequest, indexFocus, openIndex, startEmptyDocument })
+provide(EDITOR, {
+  open: props.open,
+  project,
+  chapters,
+  scenes,
+  documents,
+  language,
+  everyText,
+  act,
+  preview,
+  previewFrom,
+  importDraft,
+  storyboardChapterId,
+  openStoryboard,
+  setLeaveGuard,
+  storyboardRequest,
+  indexFocus,
+  openIndex,
+  startEmptyDocument,
+})
 </script>
 
 <template>

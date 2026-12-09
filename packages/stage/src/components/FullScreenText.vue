@@ -10,7 +10,14 @@ import { useDialogFocus } from '../useDialogFocus'
  * one typed as the text box would.
  */
 const props = defineProps<{
-  pages: readonly { id: string; speaker: string | null; speakerClasses?: readonly string[]; speakerColor?: string | null; text: string; styles: readonly StyledPart[] }[]
+  pages: readonly {
+    id: string
+    speaker: string | null
+    speakerClasses?: readonly string[]
+    speakerColor?: string | null
+    text: string
+    styles: readonly StyledPart[]
+  }[]
   /** Characters shown of the last page; earlier ones are complete. */
   visibleLength: number
   isComplete: boolean

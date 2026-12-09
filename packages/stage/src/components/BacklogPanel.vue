@@ -22,10 +22,16 @@ export interface BacklogLine {
 const props = defineProps<{ lines: BacklogLine[]; lockedNote?: string | null; showsKeys?: boolean }>()
 
 /** Lines in their styles as they were read, without shaking: a list scrolled through stays still. */
-const shownLines = computed(() => props.lines.map(line => ({
-  ...line,
-  runs: textRuns(line.text, line.text.length, line.styles.map(part => ({ ...part, properties: part.properties.filter(property => property !== 'shaking') }))),
-})))
+const shownLines = computed(() =>
+  props.lines.map(line => ({
+    ...line,
+    runs: textRuns(
+      line.text,
+      line.text.length,
+      line.styles.map(part => ({ ...part, properties: part.properties.filter(property => property !== 'shaking') })),
+    ),
+  })),
+)
 const emit = defineEmits<{ close: []; goBack: [stopIndex: number] }>()
 
 const list = useTemplateRef<HTMLElement>('list')

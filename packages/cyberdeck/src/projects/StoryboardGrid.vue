@@ -135,7 +135,11 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
           :key="element.id"
           :ref="domElement => register(element.id, domElement)"
           class="element"
-          :class="[element.kind === 'block' ? ['block', { collapsed: element.isCollapsed }] : element.entry.type, stateClasses(element.id), { unreachable: element.isUnreachable }]"
+          :class="[
+            element.kind === 'block' ? ['block', { collapsed: element.isCollapsed }] : element.entry.type,
+            stateClasses(element.id),
+            { unreachable: element.isUnreachable },
+          ]"
           :title="element.isUnreachable ? text.unreachedTitle : undefined"
           :style="{ '--branch-color': branchColor(element.kind === 'entry' ? element.entry.branch : lane.branch) }"
           role="option"
@@ -162,7 +166,9 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
           </template>
           <template v-else-if="element.kind === 'entry' && element.entry.type === 'card' && element.entry.node.type === 'choice'">
             <span class="number">{{ element.entry.number }}</span>
-            <span class="speaker">{{ text.choiceOf(decisionName(element.entry.node.decisionId)) }}<template v-if="element.entry.node.timeLimitMs !== undefined"> · ⏱</template></span>
+            <span class="speaker">{{ text.choiceOf(decisionName(element.entry.node.decisionId)) }}<template
+              v-if="element.entry.node.timeLimitMs !== undefined"
+            > · ⏱</template></span>
             <span
               v-for="option in shownOptions(element.entry.node.options)"
               :key="option.id"
@@ -187,7 +193,9 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
             <span class="speaker">{{ element.node.type === 'loop' ? text.collapsedLoop : text.collapsedBranches }}</span>
             <span class="text">{{ element.branches[0]?.text }}</span>
             <span class="summary">
-              <template v-if="element.node.type === 'condition'">{{ text.routes(routeCount(element)) }} · </template>{{ common.pageCount(element.pageCount) }}
+              <template
+                v-if="element.node.type === 'condition'"
+              >{{ text.routes(routeCount(element)) }} · </template>{{ common.pageCount(element.pageCount) }}
               <span
                 v-if="element.isEndless"
                 class="unreachable-mark"
@@ -204,7 +212,8 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
           </template>
           <template v-else>
             <span class="block-title">
-              {{ element.node.type === 'loop' ? text.loop : `◆ ${element.branches[0]?.text}` }} <span class="block-numbers">{{ element.numbers }}</span>
+              {{ element.node.type === 'loop' ? text.loop : `◆ ${element.branches[0]?.text}` }}
+              <span class="block-numbers">{{ element.numbers }}</span>
               <span
                 v-if="element.isEndless"
                 class="unreachable-mark"
@@ -239,7 +248,8 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
                 :class="[inner.kind === 'block' ? 'nested' : inner.entry.type, { unreachable: inner.isUnreachable }]"
               >
                 <template v-if="inner.kind === 'block'">◆ {{ inner.pageCount }}</template>
-                <template v-else-if="inner.entry.type === 'card'"><strong>{{ inner.entry.number }}</strong> {{ inner.entry.node.type === 'page' ? inner.entry.node.text : text.choice }}</template>
+                <template v-else-if="inner.entry.type === 'card'"><strong>{{ inner.entry.number }}</strong>
+                  {{ inner.entry.node.type === 'page' ? inner.entry.node.text : text.choice }}</template>
                 <template v-else>{{ MARKER_SYMBOLS[inner.entry.node.type] }} {{ inner.entry.text }}</template>
               </span>
             </span>
@@ -346,7 +356,11 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
 /* A block as one card: a stack, so that it never passes for a page. */
 .element.block.collapsed {
   border-color: var(--look-amber);
-  box-shadow: 4px 4px 0 -1px var(--look-surface), 4px 4px 0 0 var(--look-amber), 8px 8px 0 -1px var(--look-surface), 8px 8px 0 0 color-mix(in srgb, var(--look-amber) 50%, transparent);
+  box-shadow:
+    4px 4px 0 -1px var(--look-surface),
+    4px 4px 0 0 var(--look-amber),
+    8px 8px 0 -1px var(--look-surface),
+    8px 8px 0 0 color-mix(in srgb, var(--look-amber) 50%, transparent);
   margin-right: 8px;
 }
 

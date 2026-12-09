@@ -6,7 +6,16 @@ import './stageLook.css'
 export { default as PlayerView } from './components/PlayerView.vue'
 export { describeInput } from './input/bindings'
 export { readKeyboardLayout } from './input/keyboardLayout'
-export { AUTOSAVE_SLOT, createStorageSaveStore, MANUAL_SLOTS, PROGRESS_SLOT, slotsErased, storageKeysStartingWith, type ErasedData, type SaveStore } from './saveStore'
+export {
+  AUTOSAVE_SLOT,
+  createStorageSaveStore,
+  MANUAL_SLOTS,
+  PROGRESS_SLOT,
+  slotsErased,
+  storageKeysStartingWith,
+  type ErasedData,
+  type SaveStore,
+} from './saveStore'
 export { createTextboxLayout, TEXTBOX_FONT_FAMILY, TEXTBOX_FONT_SIZE } from './textboxLayout'
 export { default as MapView } from './components/MapView.vue'
 export { default as StagePicture } from './components/StagePicture.vue'

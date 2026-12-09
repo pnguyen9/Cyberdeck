@@ -41,7 +41,10 @@ function play(decoded: DecodedAnimation, round = 0, frameIndex = 0) {
   if (isLastFrame && round >= decoded.repetitions) {
     return
   }
-  frameTimer = setTimeout(() => play(decoded, isLastFrame ? round + 1 : round, isLastFrame ? 0 : frameIndex + 1), required(decoded.frames[frameIndex], 'frame').durationMs)
+  frameTimer = setTimeout(
+    () => play(decoded, isLastFrame ? round + 1 : round, isLastFrame ? 0 : frameIndex + 1),
+    required(decoded.frames[frameIndex], 'frame').durationMs,
+  )
 }
 
 function show(url: string, decoded: DecodedAnimation | null) {

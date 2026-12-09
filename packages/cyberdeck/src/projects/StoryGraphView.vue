@@ -121,7 +121,12 @@ function backToBox() {
 /** On the map itself: the arrows move it, + and − zoom around its middle. */
 const PAN_STEP = 80
 function onKeydown(event: KeyboardEvent) {
-  const steps: Record<string, { x: number; y: number }> = { ArrowLeft: { x: PAN_STEP, y: 0 }, ArrowRight: { x: -PAN_STEP, y: 0 }, ArrowUp: { x: 0, y: PAN_STEP }, ArrowDown: { x: 0, y: -PAN_STEP } }
+  const steps: Record<string, { x: number; y: number }> = {
+    ArrowLeft: { x: PAN_STEP, y: 0 },
+    ArrowRight: { x: -PAN_STEP, y: 0 },
+    ArrowUp: { x: 0, y: PAN_STEP },
+    ArrowDown: { x: 0, y: -PAN_STEP },
+  }
   const step = steps[event.key]
   if (step !== undefined) {
     event.preventDefault()
@@ -131,11 +136,15 @@ function onKeydown(event: KeyboardEvent) {
   if (event.key === '+' || event.key === '=' || event.key === '-' || event.key === '−') {
     event.preventDefault()
     const rect = viewport.value?.getBoundingClientRect()
-    zoomAround({ x: (rect?.width ?? 0) / 2, y: (rect?.height ?? 0) / 2 }, event.key === '-' || event.key === '−' ? 1 / ZOOM_STEP : ZOOM_STEP)
+    zoomAround(
+      { x: (rect?.width ?? 0) / 2, y: (rect?.height ?? 0) / 2 },
+      event.key === '-' || event.key === '−' ? 1 / ZOOM_STEP : ZOOM_STEP,
+    )
   }
 }
 
-const pathOf = (points: readonly { x: number; y: number }[]) => points.map((point, index) => `${index === 0 ? 'M' : 'L'}${String(point.x)},${String(point.y)}`).join(' ')
+const pathOf = (points: readonly { x: number; y: number }[]) =>
+  points.map((point, index) => `${index === 0 ? 'M' : 'L'}${String(point.x)},${String(point.y)}`).join(' ')
 </script>
 
 <template>
@@ -244,7 +253,10 @@ const pathOf = (points: readonly { x: number; y: number }[]) => points.map((poin
           class="button small"
           @click="emit('addOption', selected.documentId, selected.nodeId ?? '')"
         >{{ text.graphAddOption }}</button>
-        <template v-if="selected.kind === 'branch' && selected.conditionId !== undefined && selected.branchId !== undefined && selected.isElse !== true">
+        <template
+          v-if="selected.kind === 'branch' && selected.conditionId !== undefined && selected.branchId !== undefined
+            && selected.isElse !== true"
+        >
           <button
             class="button small"
             @click="emit('moveBranch', selected.documentId, selected.conditionId, selected.branchId, -1)"

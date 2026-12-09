@@ -98,7 +98,11 @@ const pieces = computed((): Piece[] => {
   const value = text.value
   const pushText = (from: number, to: number) => {
     if (caret.value >= from && caret.value <= to && hasFocus.value) {
-      result.push({ type: 'text', text: value.slice(from, caret.value) }, { type: 'caret' }, { type: 'text', text: value.slice(caret.value, to) })
+      result.push(
+        { type: 'text', text: value.slice(from, caret.value) },
+        { type: 'caret' },
+        { type: 'text', text: value.slice(caret.value, to) },
+      )
     } else {
       result.push({ type: 'text', text: value.slice(from, to) })
     }
@@ -132,7 +136,9 @@ const tagHint = computed(() => {
   if (tagEndingAt(text.value, caret.value) !== null) {
     return messages.value.enterTagHint(firstKeysOf(shortcuts.value, 'enterTagBefore', locale.value))
   }
-  return tagStartingAt(text.value, caret.value) === null ? null : messages.value.enterTagHint(firstKeysOf(shortcuts.value, 'enterTagAfter', locale.value))
+  return tagStartingAt(text.value, caret.value) === null
+    ? null
+    : messages.value.enterTagHint(firstKeysOf(shortcuts.value, 'enterTagAfter', locale.value))
 })
 
 /** The problem of the tag the caret is in or next to, said under the text. */
@@ -168,7 +174,8 @@ async function refreshCaret() {
   // The field holds the text as typed; the model catches up only once the parent has re-rendered.
   caret.value = element.selectionStart
   selectionEnd = element.selectionEnd
-  completion.value = element.selectionStart === element.selectionEnd ? completionAt(element.value, caret.value, props.vocabulary, locale.value) : null
+  completion.value =
+    element.selectionStart === element.selectionEnd ? completionAt(element.value, caret.value, props.vocabulary, locale.value) : null
   chosenIndex.value = 0
   await nextTick()
   syncScroll()
@@ -192,7 +199,8 @@ function replaceRange(from: number, to: number, replacement: string) {
   }
   element.focus()
   element.setSelectionRange(from, to)
-  // eslint-disable-next-line @typescript-eslint/no-deprecated -- execCommand alone keeps the change in the field's undo history; setRangeText covers browsers without it
+  /* eslint-disable-next-line @typescript-eslint/no-deprecated --
+     execCommand alone keeps the change in the field's undo history; setRangeText covers browsers without it */
   const isReplaced = replacement === '' ? document.execCommand('delete') : document.execCommand('insertText', false, replacement)
   if (!isReplaced) {
     element.setRangeText(replacement, from, to, 'end')
@@ -250,7 +258,10 @@ function onKeydown(event: KeyboardEvent) {
   const action = actionFor(shortcuts.value, event, 'Editing a page')
   if ((action === 'enterTagBefore' || action === 'enterTagAfter') && element.selectionStart === element.selectionEnd) {
     // Into the tag beside the caret, at the end of what it says: `[transition: black|]`.
-    const tag = action === 'enterTagBefore' ? tagEndingAt(element.value, element.selectionStart) : tagStartingAt(element.value, element.selectionStart)
+    const tag =
+      action === 'enterTagBefore'
+        ? tagEndingAt(element.value, element.selectionStart)
+        : tagStartingAt(element.value, element.selectionStart)
     if (tag !== null) {
       event.preventDefault()
       element.setSelectionRange(tag.end - 1, tag.end - 1)

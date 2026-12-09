@@ -177,7 +177,14 @@ const videoElement = useTemplateRef<HTMLVideoElement>('video')
 /** Counters shown as bars, as they stand now; the snapshot changes whenever one of them may. */
 const gauges = computed(() => snapshot.value.stage.gauges.length === 0 ? [] : runtime.gaugesShown())
 /** The text, choices and menu: hidden by the player, and under a panel or the end screen, which have their own buttons. */
-const isHudShown = computed(() => !isTextHidden.value && openPanel.value === 'none' && snapshot.value.step.type !== 'end' && errorMessage.value === null && titleCard.value === null && playingVideo.value === null)
+const isHudShown = computed(() =>
+  !isTextHidden.value
+    && openPanel.value === 'none'
+    && snapshot.value.step.type !== 'end'
+    && errorMessage.value === null
+    && titleCard.value === null
+    && playingVideo.value === null,
+)
 const notice = ref<string | null>(null)
 let noticeTimer: ReturnType<typeof setTimeout> | undefined
 const NOTICE_MILLISECONDS = 3500
@@ -200,7 +207,10 @@ let pendingChoiceCount = 0
  */
 function forgetPendingIfUndone() {
   const choices = runtime.snapshot.choices
-  if (pendingOption !== null && (choices.length < pendingChoiceCount || choices[pendingChoiceCount - 1]?.optionId !== pendingOption.optionId)) {
+  if (
+    pendingOption !== null
+    && (choices.length < pendingChoiceCount || choices[pendingChoiceCount - 1]?.optionId !== pendingOption.optionId)
+  ) {
     pendingOption = null
   }
 }
@@ -229,7 +239,8 @@ const askedNumber = computed(() => {
   if (step.type !== 'askNumber') {
     return null
   }
-  const counter: { name: string; decimals?: number } = props.story.project.counters.find(candidate => candidate.id === step.ask.counterId) ?? { name: '?' }
+  const counter: { name: string; decimals?: number } =
+    props.story.project.counters.find(candidate => candidate.id === step.ask.counterId) ?? { name: '?' }
   const shown = (units: number) => shownAmount(units, counter, props.story.project.locale)
   return {
     step,
@@ -271,7 +282,9 @@ const typedNumberNote = computed(() => {
       return text.value.numberAtMost(asked.maximum ?? '')
   }
 })
-const isTypedNumberTaken = computed(() => typedNumberReading.value !== null && ('units' in typedNumberReading.value || typedNumberReading.value.problem === 'empty'))
+const isTypedNumberTaken = computed(() =>
+  typedNumberReading.value !== null && ('units' in typedNumberReading.value || typedNumberReading.value.problem === 'empty'),
+)
 /** A character's name, which may be one the player gave: `{Hero}`. */
 const characterName = (characterId: string) => runtime.withValues(catalog.characterName(characterId))
 /** The styled parts of a page, with the properties of their styles. */
@@ -369,7 +382,9 @@ const endWords = computed(() => missingChapters.value
   : storyText.value.theEnd)
 const endingName = computed(() => {
   const step = snapshot.value.step
-  return step.type === 'end' && step.endingId !== null ? props.story.project.endings.find(ending => ending.id === step.endingId)?.name ?? null : null
+  return step.type === 'end' && step.endingId !== null
+    ? (props.story.project.endings.find(ending => ending.id === step.endingId)?.name ?? null)
+    : null
 })
 
 /**
@@ -442,7 +457,10 @@ const plateClasses = computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.na
 function plateLooksOf(characterId: string | null): { classes: string[]; color: string | null } {
   return characterId === null
     ? { classes: [], color: null }
-    : { classes: [...plateClasses.value, ...reservedStyleClasses(catalog.characterName(characterId))], color: catalog.nameColor(characterId) }
+    : {
+        classes: [...plateClasses.value, ...reservedStyleClasses(catalog.characterName(characterId))],
+        color: catalog.nameColor(characterId),
+      }
 }
 const pagePlate = computed(() => plateLooksOf(page.value?.speakerId ?? null))
 
@@ -451,7 +469,13 @@ function playForward(action: () => void) {
   const chapterBefore = runtime.currentChapter
   act(action)
   const chapter = runtime.currentChapter
-  if (props.story.project.chapterTitleCards && chapter !== null && chapter !== chapterBefore && chapter.title !== null && !isSkipping.value) {
+  if (
+    props.story.project.chapterTitleCards
+    && chapter !== null
+    && chapter !== chapterBefore
+    && chapter.title !== null
+    && !isSkipping.value
+  ) {
     titleCard.value = { chapterId: chapter.id, title: chapter.title }
     clearTimeout(titleCardTimer)
     titleCardTimer = setTimeout(dismissTitleCard, TITLE_CARD_MILLISECONDS)
@@ -476,7 +500,9 @@ function dismissTitleCard() {
 
 const endingsReached = computed(() => props.story.project.endings.filter(ending => progress.value.endingIds.includes(ending.id)).length)
 /** The endings players are told of: those of chapters the game keeps quiet about only once reached. */
-const endingsCounted = computed(() => countedEndingCount(props.story.project.endings, props.story.uncountedEndingIds, progress.value.endingIds))
+const endingsCounted = computed(() =>
+  countedEndingCount(props.story.project.endings, props.story.uncountedEndingIds, progress.value.endingIds),
+)
 
 /**
  * Runs a runtime action and shows its new state; a story that loops becomes an error message,
@@ -589,7 +615,10 @@ watch(isMenuFolded, isFolded => {
   }
 })
 
-/** What ☰ tells screen readers: that auto mode or skipping moves the story, as its glow shows, so that it never runs unseen behind a folded menu. */
+/**
+ * What ☰ tells screen readers: whether auto mode or skipping moves the story. Its glow shows the same
+ * on screen, so the story never runs unseen behind a folded menu.
+ */
 const foldButtonLabel = computed(() => text.value.menuButton(isAuto.value ? 'auto' : isSkipping.value ? 'skip' : null))
 
 function toggleAuto() {
@@ -638,7 +667,10 @@ function playCues(cues: readonly Cue[]) {
         const keyframes = Array.from({ length: 9 }, (_, index) => {
           const fading = 1 - index / 8
           const side = index % 2 === 0 ? 1 : -1
-          return { transform: index === 8 ? 'none' : `translate(${String(side * distance * fading)}px, ${String(-side * distance * 0.4 * fading)}px)` }
+          return {
+            transform:
+              index === 8 ? 'none' : `translate(${String(side * distance * fading)}px, ${String(-side * distance * 0.4 * fading)}px)`,
+          }
         })
         sceneElement.value?.animate(keyframes, { duration: cue.durationMs ?? EFFECT_DEFAULTS.shakeMs, easing: 'linear' })
         break
@@ -646,7 +678,10 @@ function playCues(cues: readonly Cue[]) {
       case 'flash': {
         const durationMs = cue.durationMs ?? EFFECT_DEFAULTS.flashMs
         flashElement.value?.animate(
-          [{ opacity: lessMotion.value ? SOFT_FLASH.opacity : 1, background: FLASH_COLORS[cue.color] }, { opacity: 0, background: FLASH_COLORS[cue.color] }],
+          [
+            { opacity: lessMotion.value ? SOFT_FLASH.opacity : 1, background: FLASH_COLORS[cue.color] },
+            { opacity: 0, background: FLASH_COLORS[cue.color] },
+          ],
           { duration: lessMotion.value ? Math.max(durationMs, SOFT_FLASH.minimumMs) : durationMs, easing: 'ease-out' },
         )
         break
@@ -709,7 +744,14 @@ function stopVoice() {
  * a page with a voice of its own is heard, not read.
  */
 function readAloud() {
-  if (!settings.value.readAloud || typeof speechSynthesis === 'undefined' || isSkipping.value || voice !== null || voiceAfterVideo !== null || playingVideo.value !== null) {
+  if (
+    !settings.value.readAloud
+    || typeof speechSynthesis === 'undefined'
+    || isSkipping.value
+    || voice !== null
+    || voiceAfterVideo !== null
+    || playingVideo.value !== null
+  ) {
     return
   }
   const step = runtime.snapshot.step
@@ -799,7 +841,14 @@ watch([isAuto, () => snapshot.value.step, isTypingComplete, isVoicePlaying, play
   if (step.type !== 'page') {
     return
   }
-  if (!isTypingComplete.value || isVoicePlaying.value || playingVideo.value !== null || openPanel.value !== 'none' || titleCard.value !== null || isTextHidden.value) {
+  if (
+    !isTypingComplete.value
+    || isVoicePlaying.value
+    || playingVideo.value !== null
+    || openPanel.value !== 'none'
+    || titleCard.value !== null
+    || isTextHidden.value
+  ) {
     return
   }
   const readingMilliseconds = Array.from(step.page.text).length / settings.value.autoSpeed * 1000
@@ -836,7 +885,10 @@ function act(action: () => void) {
 }
 
 let preparingTimer: ReturnType<typeof setTimeout> | undefined
-/** How far ahead the pictures are readied, in stops; halved whenever looking costs more than a frame, none for a story too heavy to look into. */
+/**
+ * How many stops ahead the pictures are readied. It is halved whenever looking ahead takes longer
+ * than a frame, and drops to none for a story too heavy to look into.
+ */
 let stopsAhead = 12
 const LOOKING_AHEAD_MS = 16
 /**
@@ -852,7 +904,10 @@ function preparePicturesAhead() {
     const started = performance.now()
     let stages: StageState[]
     try {
-      stages = [runtime.snapshot.stage, ...stagesAhead(props.story, runtime.exportState(), { memoryIds: runtime.memoryIds, endingIds: runtime.endingIds }, stopsAhead)]
+      stages = [
+        runtime.snapshot.stage,
+        ...stagesAhead(props.story, runtime.exportState(), { memoryIds: runtime.memoryIds, endingIds: runtime.endingIds }, stopsAhead),
+      ]
     } catch {
       return
     }
@@ -871,7 +926,8 @@ function preparePicturesAhead() {
     })
     // Full-body sprites' feet, for sizes near or far to change around them from their first showing.
     for (const onStage of stages.flatMap(stage => stage.characters)) {
-      const url = catalog.framing(onStage.characterId) === 'upperBody' ? null : catalog.expressionUrl(onStage.characterId, onStage.expressionId)
+      const url =
+        catalog.framing(onStage.characterId) === 'upperBody' ? null : catalog.expressionUrl(onStage.characterId, onStage.expressionId)
       if (url !== null) {
         void spriteFeet(url)
       }
@@ -977,7 +1033,9 @@ function resume(save: SaveData, fromMapPoint = false) {
   const state = stateFromSave(props.story, save)
   pendingChoiceCount = state.choices.length
   act(() => {
-    outcome = runtime.restoreState(fromMapPoint ? withLasting(props.story, state, progress.value.lasting ?? { decisions: {}, counters: {} }) : state)
+    outcome = runtime.restoreState(
+      fromMapPoint ? withLasting(props.story, state, progress.value.lasting ?? { decisions: {}, counters: {} }) : state,
+    )
   })
   errorMessage.value = null
   startTyping()
@@ -989,7 +1047,13 @@ const backlogLines = ref<BacklogLine[]>([])
 
 function openLog() {
   backlogLines.value = runtime.backlog().map(entry => entry.type === 'page'
-    ? { stopIndex: entry.stopIndex, speaker: entry.page.speakerId === null ? null : characterName(entry.page.speakerId), text: entry.page.text, styles: stylesOf(entry.page), isChoice: false }
+    ? {
+      stopIndex: entry.stopIndex,
+      speaker: entry.page.speakerId === null ? null : characterName(entry.page.speakerId),
+      text: entry.page.text,
+      styles: stylesOf(entry.page),
+      isChoice: false,
+    }
     : { stopIndex: entry.stopIndex, speaker: null, text: entry.optionText, styles: [], isChoice: true })
   openPanel.value = 'log'
 }
@@ -1069,7 +1133,9 @@ async function readSlots(mode: 'save' | 'load') {
   if (mode === 'save') {
     const now = new Date()
     const save = await currentSave(now)
-    const stamp = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}h${String(now.getMinutes()).padStart(2, '0')}`
+    const twoDigits = (value: number) => String(value).padStart(2, '0')
+    const day = `${String(now.getFullYear())}-${twoDigits(now.getMonth() + 1)}-${twoDigits(now.getDate())}`
+    const stamp = `${day} ${twoDigits(now.getHours())}h${twoDigits(now.getMinutes())}`
     saveFile.value = {
       url: URL.createObjectURL(new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' })),
       name: `${safeFileName(`${props.story.project.name} ${stamp}`, 'save')}.json`,
@@ -1079,7 +1145,9 @@ async function readSlots(mode: 'save' | 'load') {
     ...(mode === 'load' ? [{ slot: AUTOSAVE_SLOT, label: text.value.autosaveSlot }] : []),
     ...MANUAL_SLOTS.map(slot => ({ slot, label: text.value.slot(slot) })),
   ]
-  slotSummaries.value = await Promise.all(slots.map(async summary => ({ ...summary, save: await props.saveStore.read(gameId, summary.slot) })))
+  slotSummaries.value = await Promise.all(
+    slots.map(async summary => ({ ...summary, save: await props.saveStore.read(gameId, summary.slot) })),
+  )
   openPanel.value = mode
 }
 
@@ -1121,7 +1189,10 @@ function startTyping() {
   if (playingVideo.value !== null) {
     return
   }
-  const delayMilliseconds = splitAtFirstWait(page.value?.commandsBefore ?? []).untilWait.reduce((total, command) => total + waitMillisecondsOf(command, runtime.context), 0)
+  const delayMilliseconds = splitAtFirstWait(page.value?.commandsBefore ?? []).untilWait.reduce(
+    (total, command) => total + waitMillisecondsOf(command, runtime.context),
+    0,
+  )
   const type = settings.value.textSpeed === 0 ? showWholePage : typeNextCharacter
   if (delayMilliseconds > 0) {
     typingTimer = setTimeout(() => playHeldBackThen(type), delayMilliseconds)
@@ -1141,7 +1212,10 @@ function playHeldBackThen(next: () => void) {
   act(() => {
     reachedCommands = runtime.reachOffset(0, true)
   })
-  typingTimer = setTimeout(() => playHeldBackThen(next), reachedCommands.reduce((total, command) => total + waitMillisecondsOf(command, runtime.context), 0))
+  typingTimer = setTimeout(
+    () => playHeldBackThen(next),
+    reachedCommands.reduce((total, command) => total + waitMillisecondsOf(command, runtime.context), 0),
+  )
 }
 
 /** Passes the page if it was read before; new text, a choice or the end stops skipping. */
@@ -1286,7 +1360,12 @@ let choiceTimerStartedAt = 0
 watch([() => snapshot.value.step, isHudShown, () => settings.value.untimedChoices], ([step, isShown, untimed]) => {
   pauseChoiceTimer()
   // Time runs only towards an option offered: one whose condition does not hold leaves the choice untimed.
-  if (step.type !== 'choice' || step.choice.timeLimitMs === undefined || untimed || !step.choice.options.some(option => option.timeout === true)) {
+  if (
+    step.type !== 'choice'
+    || step.choice.timeLimitMs === undefined
+    || untimed
+    || !step.choice.options.some(option => option.timeout === true)
+  ) {
     choiceTime.value = null
     return
   }
@@ -1486,7 +1565,9 @@ function performMouseButton(button: number) {
 }
 
 const touch = createTouchTracker({
-  accepts: event => openPanel.value === 'none' && !(event.target instanceof Element && event.target.closest('button, input, select, textarea, a, label, [role="grid"]') !== null),
+  accepts: event =>
+    openPanel.value === 'none'
+    && !(event.target instanceof Element && event.target.closest('button, input, select, textarea, a, label, [role="grid"]') !== null),
   onLongPress: () => performMouseButton(MOUSE_BUTTON.secondary),
   onSwipe: gesture => {
     const action = actionForSwipe(gesture)
@@ -1584,7 +1665,9 @@ observeHeight(() => textBox.value?.$el, height => {
 observeHeight(() => quickMenu.value, height => {
   quickMenuHeight.value = height ?? 0
 })
-const quickMenuBottom = computed(() => Math.max(choice.value?.below === true ? QUICK_MENU_BOTTOM : QUICK_MENU_BOTTOM / interfaceScale.value, textBoxTop.value ?? 0))
+const quickMenuBottom = computed(() =>
+  Math.max(choice.value?.below === true ? QUICK_MENU_BOTTOM : QUICK_MENU_BOTTOM / interfaceScale.value, textBoxTop.value ?? 0),
+)
 /** Where the menu's top edge stands over the bottom: what goes above it (options, gauges, a grid) stays clear of its rows. */
 const quickMenuTop = computed(() => quickMenuBottom.value + quickMenuHeight.value)
 /** The menu's top edge on the stage's left: folded, it keeps only ☰, at its right end, and the left is free down to its row. */
@@ -1640,14 +1723,22 @@ const GRID_MARGIN = { top: 40, around: 24 }
  */
 const gridArea = computed(() => {
   const menuGap = quickMenuTop.value + GRID_MARGIN.around
-  const full = { width: boxWidth.value, top: GRID_MARGIN.top, height: Math.max(120, interfaceStage.value.height - GRID_MARGIN.top - menuGap) }
+  const full = {
+    width: boxWidth.value,
+    top: GRID_MARGIN.top,
+    height: Math.max(120, interfaceStage.value.height - GRID_MARGIN.top - menuGap),
+  }
   if (gauges.value.length === 0 || grid.value === null) {
     return full
   }
   const reach = gaugeReach.value
   const between = { ...full, width: Math.min(full.width, interfaceStage.value.width - 2 * (reach.side + GRID_MARGIN.around)) }
   const top = Math.max(GRID_MARGIN.top, reach.top + GRID_MARGIN.around)
-  const across = { ...full, top, height: Math.max(120, interfaceStage.value.height - top - Math.max(menuGap, reach.bottom + GRID_MARGIN.around)) }
+  const across = {
+    ...full,
+    top,
+    height: Math.max(120, interfaceStage.value.height - top - Math.max(menuGap, reach.bottom + GRID_MARGIN.around)),
+  }
   const { columns, rows } = grid.value.grid
   return gridTileSize(between, columns, rows) >= gridTileSize(across, columns, rows) ? between : across
 })
@@ -2090,7 +2181,9 @@ onUnmounted(() => {
         class="end-screen"
         @click.stop
       >
-        <p :class="errorMessage === null ? ['ending-name', ...reservedStyleClasses(RESERVED_STYLE_NAMES.ending)] : []">{{ errorMessage ?? endingName ?? endWords }}</p>
+        <p
+          :class="errorMessage === null ? ['ending-name', ...reservedStyleClasses(RESERVED_STYLE_NAMES.ending)] : []"
+        >{{ errorMessage ?? endingName ?? endWords }}</p>
         <p
           v-if="errorMessage === null && story.project.endings.length > 0"
           class="endings-count"
@@ -2121,7 +2214,8 @@ onUnmounted(() => {
           v-else
           class="end-actions"
         >
-          <!-- First in order: one Tab from the end screen reaches it; never focused at once, so that the keys reading the last page cannot start the game again. -->
+          <!-- First in order: one Tab from the end screen reaches it. It is never focused at once, so
+               that the keys reading the last page cannot start the game again. -->
           <button
             v-if="errorMessage === null"
             ref="newGameButton"

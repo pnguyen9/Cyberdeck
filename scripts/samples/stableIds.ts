@@ -28,9 +28,19 @@ const isRecord = (value: unknown): value is { [key: string]: Json } => typeof va
 const isIdentified = (value: unknown) => isRecord(value) && typeof value.id === 'string'
 const hashOf = (value: unknown) => createHash('sha256').update(JSON.stringify(value)).digest('hex').slice(0, 8)
 
-/** Letters and digits of a name, in lower case and without accents, joined by hyphens, short enough for the longest identifier to fit in 100 characters. */
+/**
+ * Letters and digits of a name, in lower case and without accents, joined by hyphens, short enough
+ * for the longest identifier to fit in 100 characters.
+ */
 export function slugOf(name: string, fallback: unknown): string {
-  const slug = name.normalize('NFKD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 28).replace(/-+$/, '')
+  const slug = name
+    .normalize('NFKD')
+    .replace(/\p{M}/gu, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-+|-+$/g, '')
+    .slice(0, 28)
+    .replace(/-+$/, '')
   return slug === '' ? hashOf(fallback) : slug
 }
 
@@ -106,7 +116,9 @@ function partChanges(chapter: ChapterDocument): Map<string, string> {
   for (const part of partsOf({ nodes: chapter.nodes } as unknown as Json)) {
     const { id, ...own } = part
     // What the part holds, without the parts inside it: editing a page leaves the choice around it as it was.
-    const shallow = Object.fromEntries(Object.entries(own).filter(([, value]) => !(Array.isArray(value) ? value : [value]).some(isIdentified)))
+    const shallow = Object.fromEntries(
+      Object.entries(own).filter(([, value]) => !(Array.isArray(value) ? value : [value]).some(isIdentified)),
+    )
     const key = hashOf(shallow)
     const count = (seen.get(key) ?? 0) + 1
     seen.set(key, count)
@@ -120,7 +132,11 @@ function partChanges(chapter: ChapterDocument): Map<string, string> {
  * (`assetIds`: new to old, to read the files by). The project's own identifier stays; an entry renamed
  * in `previousNames` keeps the one of its previous name.
  */
-export function withStableIds(project: ProjectDocument, documents: readonly ChapterDocument[], previousNames: PreviousNames = {}): { project: ProjectDocument; documents: ChapterDocument[]; assetIds: Map<string, string> } {
+export function withStableIds(
+  project: ProjectDocument,
+  documents: readonly ChapterDocument[],
+  previousNames: PreviousNames = {},
+): { project: ProjectDocument; documents: ChapterDocument[]; assetIds: Map<string, string> } {
   const named = namedChanges(project, documents, previousNames)
   const renamed = documents.map(document => replaced(document as unknown as Json, named) as unknown as ChapterDocument)
   const parts = renamed.map(partChanges)

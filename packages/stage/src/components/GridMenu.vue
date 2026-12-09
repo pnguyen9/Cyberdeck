@@ -23,7 +23,14 @@ import { createTouchTracker } from '../input/touchTracker'
  * `bindings`: the player's, whose *Mark a tile* inputs mark on a grid that marks.
  * `area`: what the grid may take on the stage, from `top` down, above the menu and clear of the gauges.
  */
-const props = defineProps<{ grid: StoredGrid; items: readonly string[]; catalog: StageCatalog; start: number; bindings: Bindings; area: { width: number; height: number; top: number } }>()
+const props = defineProps<{
+  grid: StoredGrid
+  items: readonly string[]
+  catalog: StageCatalog
+  start: number
+  bindings: Bindings
+  area: { width: number; height: number; top: number }
+}>()
 const emit = defineEmits<{ pick: [number: number]; mark: [number: number] }>()
 /**
  * A grid that marks too, `marking Flag`: the player's *Mark a tile* inputs, F and a right click unless
@@ -31,7 +38,8 @@ const emit = defineEmits<{ pick: [number: number]; mark: [number: number] }>()
  */
 const canMark = computed(() => props.grid.markCounterId !== undefined)
 const marksWithKey = (code: string) => canMark.value && marksTile(props.bindings, { type: 'key', code })
-const marksWithButton = (button: number) => canMark.value && button !== MOUSE_BUTTON.main && marksTile(props.bindings, { type: 'mouseButton', button })
+const marksWithButton = (button: number) =>
+  canMark.value && button !== MOUSE_BUTTON.main && marksTile(props.bindings, { type: 'mouseButton', button })
 
 /**
  * A finger's long press is a right click: on a grid that marks with it, it marks the tile, which its

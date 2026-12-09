@@ -34,7 +34,10 @@ export interface SecureAppOptions {
   pageFolder: string
   preloadPath: string
   backgroundColor: string
-  /** The guide's copy packaged with the application (`index.html` and its images), opened offline in place of the online guide when it is there. */
+  /**
+   * The guide's copy packaged with the application (`index.html` and its images). When it is there,
+   * the guide opens from it, offline.
+   */
   guideFolder?: string
   /** Called once the application is ready, when its paths are known. */
   start: (context: ChannelContext) => { channels: Record<string, ChannelHandler>; routes?: FileRoute[] }
@@ -44,7 +47,12 @@ export interface SecureAppOptions {
 /** The system's own dialog before closing on changes not saved, in the system's language. */
 const UNSAVED_CHANGES_DIALOG = {
   en: { keepEditing: 'Keep editing', close: 'Close without saving', message: 'Changes are not saved', detail: 'Closing now loses them.' },
-  fr: { keepEditing: 'Continuer à modifier', close: 'Fermer sans enregistrer', message: 'Certaines modifications ne sont pas enregistrées', detail: 'Si vous fermez maintenant, elles seront perdues.' },
+  fr: {
+    keepEditing: 'Continuer à modifier',
+    close: 'Fermer sans enregistrer',
+    message: 'Certaines modifications ne sont pas enregistrées',
+    detail: 'Si vous fermez maintenant, elles seront perdues.',
+  },
 }
 
 const CONTENT_SECURITY_POLICY = [
@@ -66,7 +74,9 @@ export function startSecureApp(options: SecureAppOptions) {
   const guideFolder = options.guideFolder !== undefined && existsSync(join(options.guideFolder, 'index.html')) ? options.guideFolder : null
   app.setName(options.name)
   app.enableSandbox()
-  protocol.registerSchemesAsPrivileged([{ scheme: options.scheme, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } }])
+  protocol.registerSchemesAsPrivileged([
+    { scheme: options.scheme, privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
+  ])
 
   if (!app.requestSingleInstanceLock()) {
     // A second copy writing the same files would race the first one.

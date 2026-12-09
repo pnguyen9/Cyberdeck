@@ -21,7 +21,11 @@ const WRITE_DELAY_MILLISECONDS = 400
  * and written under all of them.
  * Called once, at the root.
  */
-export function provideAppLook(storage: () => Storage, keys: string | (() => readonly string[]), root: HTMLElement = document.documentElement): AppLookState {
+export function provideAppLook(
+  storage: () => Storage,
+  keys: string | (() => readonly string[]),
+  root: HTMLElement = document.documentElement,
+): AppLookState {
   const keysNow = typeof keys === 'string' ? () => [keys] : keys
   const read = (from: readonly string[]) => {
     const key = from.find(candidate => {

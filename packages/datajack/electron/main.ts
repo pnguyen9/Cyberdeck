@@ -78,7 +78,8 @@ function channelsOf(profileFiles: ProfileFiles, libraryFiles: LibraryFiles, { ch
     'library:readManifest': async (_event, profileId, gameId) => libraryFiles.readManifest(profileId, gameId),
     'library:writeManifest': async (_event, profileId, gameId, text) => libraryFiles.writeManifest(profileId, gameId, text),
     'library:readChapter': async (_event, profileId, gameId, chapterId) => libraryFiles.readChapter(profileId, gameId, chapterId),
-    'library:writeChapter': async (_event, profileId, gameId, chapterId, text) => libraryFiles.writeChapter(profileId, gameId, chapterId, text),
+    'library:writeChapter': async (_event, profileId, gameId, chapterId, text) =>
+      libraryFiles.writeChapter(profileId, gameId, chapterId, text),
     'library:hasAsset': async (_event, fileName) => libraryFiles.hasAsset(fileName),
     'library:writeAsset': async (_event, fileName, bytes) => libraryFiles.writeAsset(fileName, bytes),
     'library:readAsset': async (_event, fileName) => libraryFiles.readAsset(fileName),

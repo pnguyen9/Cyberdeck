@@ -7,11 +7,19 @@ import { sampleScriptOf, sampleScriptPath, type SampleIndexEntry } from './packa
 /** The module the applications import the index of samples from. */
 const INDEX_MODULE = 'virtual:samples'
 
-const MEDIA_TYPES: Readonly<Record<string, string>> = { js: 'text/javascript', svg: 'image/svg+xml', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' }
+const MEDIA_TYPES: Readonly<Record<string, string>> = {
+  js: 'text/javascript',
+  svg: 'image/svg+xml',
+  png: 'image/png',
+  jpg: 'image/jpeg',
+  webp: 'image/webp',
+}
 
 /** A sample's files as the page asks for them: its script, and its cover if it has one. */
 export function sampleFiles(sample: BuiltSample): Map<string, Uint8Array | string> {
-  const files = new Map<string, Uint8Array | string>([[sampleScriptPath(sample.id, sample.hash), sampleScriptOf(sample.id, sample.hash, Buffer.from(sample.archive).toString('base64'))]])
+  const files = new Map<string, Uint8Array | string>([
+    [sampleScriptPath(sample.id, sample.hash), sampleScriptOf(sample.id, sample.hash, Buffer.from(sample.archive).toString('base64'))],
+  ])
   if (sample.cover !== null) {
     files.set(coverPath(sample, sample.cover), sample.cover.bytes)
   }
@@ -19,11 +27,19 @@ export function sampleFiles(sample: BuiltSample): Map<string, Uint8Array | strin
 }
 
 /** Named after the content, as the script is, so that no cache serves a cover of another release. */
-const coverPath = (sample: BuiltSample, cover: NonNullable<BuiltSample['cover']>) => `samples/${sample.id}.cover.${sample.hash.slice(0, 12)}.${(cover.fileName.split('.').pop() ?? '').toLowerCase()}`
+const coverPath = (sample: BuiltSample, cover: NonNullable<BuiltSample['cover']>) =>
+  `samples/${sample.id}.cover.${sample.hash.slice(0, 12)}.${(cover.fileName.split('.').pop() ?? '').toLowerCase()}`
 
 /** What the index holds of a sample: the small facts, with the cover's address. */
 export function indexEntryOf(sample: BuiltSample): SampleIndexEntry {
-  return { id: sample.id, name: sample.name, description: sample.description, hash: sample.hash, script: sampleScriptPath(sample.id, sample.hash), cover: sample.cover === null ? null : coverPath(sample, sample.cover) }
+  return {
+    id: sample.id,
+    name: sample.name,
+    description: sample.description,
+    hash: sample.hash,
+    script: sampleScriptPath(sample.id, sample.hash),
+    cover: sample.cover === null ? null : coverPath(sample, sample.cover),
+  }
 }
 
 const SAMPLES_FOLDER = resolve(import.meta.dirname, 'docs/sample')
@@ -33,8 +49,9 @@ let building: Promise<BuiltSample[]> | undefined
 export function builtSamples(): Promise<BuiltSample[]> {
   const exportedAt = new Date()
   // The generator runs the editor's own code, which Node cannot load as it is: Vite's module runner does.
-  building ??= runnerImport<typeof import('./scripts/samples/sampleArchives')>(resolve(import.meta.dirname, 'scripts/samples/sampleArchives.ts'))
-    .then(({ module }) => Promise.all(module.SAMPLES.map(sample => module.buildSample(sample, SAMPLES_FOLDER, exportedAt))))
+  building ??= runnerImport<typeof import('./scripts/samples/sampleArchives')>(
+    resolve(import.meta.dirname, 'scripts/samples/sampleArchives.ts'),
+  ).then(({ module }) => Promise.all(module.SAMPLES.map(sample => module.buildSample(sample, SAMPLES_FOLDER, exportedAt))))
   building.catch(() => {
     building = undefined
   })

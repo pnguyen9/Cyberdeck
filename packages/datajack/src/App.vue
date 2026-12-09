@@ -76,7 +76,9 @@ const transfer = createProfileTransfer({ store: profileStore, library, locks, st
 const isLoading = ref(true)
 const saveStore = computed(() => profile.value === null ? null : profileStore.saveStore(profile.value.id))
 /** Each profile has its own settings, kept in the browser (Electron's page too). */
-const settingsStore = computed(() => profile.value === null ? null : createStorageSettingsStore(() => window.localStorage, settingsKey(profile.value.id)))
+const settingsStore = computed(() =>
+  profile.value === null ? null : createStorageSettingsStore(() => window.localStorage, settingsKey(profile.value.id)),
+)
 const settings = shallowRef<PlayerSettings>(defaultPlayerSettings())
 watch(settingsStore, store => {
   settings.value = store?.read() ?? defaultPlayerSettings()
@@ -85,7 +87,9 @@ watch(settings, value => settingsStore.value?.write(value))
 
 /** A game's own settings, when the player gave it some, kept beside the profile's; `aside` while it uses the profile's. */
 function gameSettingsStore(gameId: string, aside = false) {
-  return profile.value === null ? null : createStorageSettingsStore(() => window.localStorage, gameSettingsKey(profile.value.id, gameId) + (aside ? ASIDE_SUFFIX : ''))
+  return profile.value === null
+    ? null
+    : createStorageSettingsStore(() => window.localStorage, gameSettingsKey(profile.value.id, gameId) + (aside ? ASIDE_SUFFIX : ''))
 }
 /** The game played or whose settings are open, and its own settings: null while it uses the profile's. */
 const gameSettingsOf = shallowRef<{ gameId: string; gameName: string; own: PlayerSettings | null } | null>(null)
@@ -173,7 +177,11 @@ const galleryShown = shallowRef<{ story: PlayableStory; progress: ProgressData; 
 async function showGallery(story: PlayableStory) {
   const ownStore = gameSettingsStore(story.project.id)
   const gameOwn = ownStore?.has() === true ? ownStore.read() : null
-  galleryShown.value = { story, progress: await saveStore.value?.readProgress(story.project.id) ?? emptyProgress(story), settings: gameOwn ?? settings.value }
+  galleryShown.value = {
+    story,
+    progress: await saveStore.value?.readProgress(story.project.id) ?? emptyProgress(story),
+    settings: gameOwn ?? settings.value,
+  }
 }
 /** Animated pictures outside a game, in its gallery, move as the player chose for it. */
 const systemLessMotion = useSystemLessMotion()
@@ -192,7 +200,14 @@ function playFrom(save: SaveData) {
 const zoomed = (scale: number) => ({ zoom: scale, '--interface-scale': scale })
 
 /** Whether the game is the screen shown, rather than its map, its settings or a gallery over it. */
-const isGameShown = computed(() => profile.value !== null && playing.value !== null && mapShown.value === null && !settingsShown.value && !gameSettingsShown.value && galleryShown.value === null)
+const isGameShown = computed(() =>
+  profile.value !== null
+    && playing.value !== null
+    && mapShown.value === null
+    && !settingsShown.value
+    && !gameSettingsShown.value
+    && galleryShown.value === null,
+)
 
 /** The games whose player said *Not now* to turning the device, until Datajack is closed. */
 const landscapeDismissedFor = ref(new Set<string>())

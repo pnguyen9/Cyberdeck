@@ -71,7 +71,9 @@ export class ProjectFolders {
   readChapters(projectId: string): Promise<string[]> {
     return this.inTurn(async () => {
       const folder = join(await this.projectFolder(projectId), 'chapters')
-      const files = (await readdir(folder).catch(() => [])).filter(fileName => fileName.endsWith('.json') && SAFE_SEGMENT.test(fileName.slice(0, -5)))
+      const files = (await readdir(folder).catch(() => [])).filter(
+        fileName => fileName.endsWith('.json') && SAFE_SEGMENT.test(fileName.slice(0, -5)),
+      )
       return Promise.all(files.map(fileName => readFile(join(folder, fileName), 'utf8')))
     })
   }
@@ -87,7 +89,8 @@ export class ProjectFolders {
 
   deleteChapter(projectId: string, chapterId: string): Promise<void> {
     return this.inTurn(async () => {
-      await unlink(join(await this.projectFolder(projectId), 'chapters', `${checkedSegment(chapterId, 'chapter')}.json`)).catch(ignoreMissing)
+      const fileName = `${checkedSegment(chapterId, 'chapter')}.json`
+      await unlink(join(await this.projectFolder(projectId), 'chapters', fileName)).catch(ignoreMissing)
     })
   }
 
@@ -128,7 +131,9 @@ export class ProjectFolders {
     return this.inTurn(async () => {
       const project = await readOptional(join(await this.projectFolder(projectId), 'project.json'))
       const assets: unknown = project === null ? [] : (JSON.parse(project) as { assets?: unknown }).assets
-      const asset = Array.isArray(assets) ? assets.find(candidate => typeof candidate === 'object' && candidate !== null && candidate.id === assetId) : undefined
+      const asset = Array.isArray(assets)
+        ? assets.find(candidate => typeof candidate === 'object' && candidate !== null && candidate.id === assetId)
+        : undefined
       return typeof asset?.mediaType === 'string' ? { path: await this.assetPathNow(projectId, assetId), mediaType: asset.mediaType } : null
     })
   }

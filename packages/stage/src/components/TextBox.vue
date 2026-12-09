@@ -51,10 +51,17 @@ const plateStyle = computed(() => {
     ? props.boxWidth / 2
     : fixedPlace !== null || props.speakerX == null
       ? null
-      : Math.min(Math.max(props.speakerX / 100 * props.stageWidth - (props.stageWidth - props.boxWidth) / 2, PLATE_MARGIN), props.boxWidth - PLATE_MARGIN)
+      : Math.min(
+        Math.max(props.speakerX / 100 * props.stageWidth - (props.stageWidth - props.boxWidth) / 2, PLATE_MARGIN),
+        props.boxWidth - PLATE_MARGIN,
+      )
   return {
     // At the right, the plate keeps the margin it has at the left.
-    ...(fixedPlace === 'right' ? { left: 'auto', right: '56px' } : centre === null ? {} : { left: `${String(centre)}px`, transform: 'translateX(-50%)' }),
+    ...(fixedPlace === 'right'
+      ? { left: 'auto', right: '56px' }
+      : centre === null
+        ? {}
+        : { left: `${String(centre)}px`, transform: 'translateX(-50%)' }),
     ...(props.plateMotion === 'slide' || props.plateMotion === undefined ? {} : { transition: 'none' }),
     ...frameStyle(props.plateFrame, 20),
     ...(props.plateColor == null ? {} : { color: props.plateColor }),

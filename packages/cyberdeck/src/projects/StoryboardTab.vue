@@ -48,7 +48,20 @@ import UnsavedQuestion from './UnsavedQuestion.vue'
 import { useUnsavedChanges } from './unsavedChanges'
 import StoryTree from './StoryTree.vue'
 
-const { open, project, chapters, scenes, documents, language, act, storyboardChapterId, previewFrom, storyboardRequest, openIndex, openStoryboard } = useEditor()
+const {
+  open,
+  project,
+  chapters,
+  scenes,
+  documents,
+  language,
+  act,
+  storyboardChapterId,
+  previewFrom,
+  storyboardRequest,
+  openIndex,
+  openStoryboard,
+} = useEditor()
 const { shortcuts, isPanelOpen } = useShortcuts()
 const settings = useEditorSettings()
 const locale = useLocale()
@@ -60,7 +73,14 @@ const indexText = useMessages(indexMessages)
 const keysOf = (actionId: ShortcutId) => firstKeysOf(shortcuts.value, actionId, locale.value)
 
 // The look's colours, readable on its background.
-const BRANCH_COLORS = ['var(--look-teal)', 'var(--look-amber)', 'var(--look-violet)', 'var(--look-rose)', 'var(--look-lime)', 'var(--look-blue)']
+const BRANCH_COLORS = [
+  'var(--look-teal)',
+  'var(--look-amber)',
+  'var(--look-violet)',
+  'var(--look-rose)',
+  'var(--look-lime)',
+  'var(--look-blue)',
+]
 
 type EditableEntry = Extract<StoryboardEntry, { type: 'card' | 'marker' }>
 type BlockElement = Extract<LevelElement, { kind: 'block' }>
@@ -71,7 +91,9 @@ interface GridItem extends PlacedElement {
 }
 
 /** Chapters then scenes: the storyboard shows either. */
-const chapter = computed(() => documents.value.find(candidate => candidate.id === storyboardChapterId.value) ?? chapters.value[0] ?? scenes.value[0] ?? null)
+const chapter = computed(() =>
+  documents.value.find(candidate => candidate.id === storyboardChapterId.value) ?? chapters.value[0] ?? scenes.value[0] ?? null,
+)
 const isScene = computed(() => chapter.value !== null && project.value.sceneOrder.includes(chapter.value.id))
 /** For a scene, every `[play]` calling it, in whichever chapter or scene: a way back to each. */
 const playedFrom = computed(() => {
@@ -82,7 +104,9 @@ const playedFrom = computed(() => {
   return playNodesOf(documents.value, scene.id).map(({ chapter: document, nodeId }) => ({
     documentId: document.id,
     nodeId,
-    title: project.value.sceneOrder.includes(document.id) ? common.value.sceneLabel(document.title ?? '') : document.title ?? common.value.untitledChapter,
+    title: project.value.sceneOrder.includes(document.id)
+      ? common.value.sceneLabel(document.title ?? '')
+      : (document.title ?? common.value.untitledChapter),
   }))
 })
 const sceneNames = computed(() => new Map(scenes.value.map(scene => [scene.id, scene.title ?? ''])))
@@ -99,7 +123,8 @@ const unreachableIds = computed(() => flow.value.unreachableIds)
 const endlessLoopIds = computed(() => flow.value.endlessLoopIds)
 const chapterUnreachableCount = computed(() => chapter.value === null
   ? 0
-  : flattenStoredNodes(chapter.value.nodes).filter(node => (node.type === 'page' || node.type === 'choice') && unreachableIds.value.has(node.id)).length)
+  : flattenStoredNodes(chapter.value.nodes)
+    .filter(node => (node.type === 'page' || node.type === 'choice') && unreachableIds.value.has(node.id)).length)
 const level = computed(() => chapter.value === null
   ? null
   : storyboardLevel(chapter.value, project.value, blockId.value, {
@@ -114,7 +139,9 @@ const gridItems = computed<GridItem[]>(() => (level.value?.lanes ?? []).flatMap(
   ? [{ id: emptyLaneId(lane.containerId), containerId: lane.containerId, index: 0, element: null }]
   : lane.elements.map(element => ({ id: element.id, containerId: lane.containerId, index: element.index, element }))))
 const itemsById = computed(() => new Map(gridItems.value.map(item => [item.id, item])))
-const treeEntries = computed(() => chapter.value === null ? [] : storyboardEntries(chapter.value, project.value, { sceneNames: sceneNames.value, words: words.value }))
+const treeEntries = computed(() =>
+  chapter.value === null ? [] : storyboardEntries(chapter.value, project.value, { sceneNames: sceneNames.value, words: words.value }),
+)
 const entriesById = computed(() => new Map(treeEntries.value.map(entry => [entry.id, entry])))
 
 /** Where the keyboard is: hovering an element does not select it. */
@@ -168,12 +195,32 @@ const isPanelShown = ref(false)
 const editor = ref<{ focus: () => void } | null>(null)
 const vocabulary = computed(() => vocabularyOf(project.value, scenes.value))
 /** The project's names as the edit may use them: worked out once for each edit, not on every key typed. */
-const editKnownNames = computed(() => editing.value === null ? null : knownNamesForEdit(project.value, documents.value, editing.value.chapterId, editing.value.target, words.value))
-const editPreview = computed(() => editing.value === null || editKnownNames.value === null
-  ? null
-  : previewNodeEdit(editing.value.text, project.value, documents.value, editing.value.chapterId, editing.value.target, layout, editKnownNames.value))
-const editPageCount = computed(() => editPreview.value?.result.chapters.flatMap(written => flattenNodes(written.nodes)).filter(node => node.type === 'page').length ?? 0)
-const canSaveEdit = computed(() => editPreview.value !== null && !editPreview.value.hasErrors && (editing.value?.target.type === 'replace' || editing.value?.text.trim() !== ''))
+const editKnownNames = computed(() =>
+  editing.value === null
+    ? null
+    : knownNamesForEdit(project.value, documents.value, editing.value.chapterId, editing.value.target, words.value),
+)
+const editPreview = computed(() =>
+  editing.value === null || editKnownNames.value === null
+    ? null
+    : previewNodeEdit(
+        editing.value.text,
+        project.value,
+        documents.value,
+        editing.value.chapterId,
+        editing.value.target,
+        layout,
+        editKnownNames.value,
+      ),
+)
+const editPageCount = computed(() =>
+  editPreview.value?.result.chapters.flatMap(written => flattenNodes(written.nodes)).filter(node => node.type === 'page').length ?? 0,
+)
+const canSaveEdit = computed(() =>
+  editPreview.value !== null
+    && !editPreview.value.hasErrors
+    && (editing.value?.target.type === 'replace' || editing.value?.text.trim() !== ''),
+)
 
 watch(() => chapter.value?.id, () => {
   blockId.value = null
@@ -221,7 +268,9 @@ function startEditing(entry: EditableEntry) {
     void nextTick(() => editor.value?.focus())
     return
   }
-  settleEdit(unsavedQuestion(), () => openEdit({ type: 'replace', nodeId: entry.node.id }, nodesText(project.value, [entry.node], scenes.value, language.value)))
+  settleEdit(unsavedQuestion(), () =>
+    openEdit({ type: 'replace', nodeId: entry.node.id }, nodesText(project.value, [entry.node], scenes.value, language.value)),
+  )
 }
 
 /** Right after the focused element; in an empty branch, its start; with no focus, at the end of the level's first list. */
@@ -231,7 +280,9 @@ function slotAfterFocus(): DropSlot {
   }
   const firstLane = level.value?.lanes[0]
   const item = focusedItem.value ?? gridItems.value.findLast(candidate => candidate.containerId === firstLane?.containerId) ?? null
-  return item === null ? { containerId: null, index: 0 } : { containerId: item.containerId, index: item.element === null ? 0 : item.index + 1 }
+  return item === null
+    ? { containerId: null, index: 0 }
+    : { containerId: item.containerId, index: item.element === null ? 0 : item.index + 1 }
 }
 
 function startAdding() {
@@ -251,7 +302,9 @@ function startEditingBlock(block: BlockElement) {
     void nextTick(() => editor.value?.focus())
     return
   }
-  settleEdit(unsavedQuestion(), () => openEdit({ type: 'replace', nodeId: block.node.id }, nodesText(project.value, [block.node], scenes.value, language.value)))
+  settleEdit(unsavedQuestion(), () =>
+    openEdit({ type: 'replace', nodeId: block.node.id }, nodesText(project.value, [block.node], scenes.value, language.value)),
+  )
 }
 
 async function saveEdit(): Promise<boolean> {
@@ -517,7 +570,9 @@ function verticalNeighbour(fromId: string | null | undefined, candidateIds: read
   if (beyond.length === 0) {
     return undefined
   }
-  const nearest = beyond.reduce((best, candidate) => (direction === 1 ? candidate.rect.top < best.rect.top : candidate.rect.bottom > best.rect.bottom) ? candidate : best)
+  const nearest = beyond.reduce((best, candidate) =>
+    (direction === 1 ? candidate.rect.top < best.rect.top : candidate.rect.bottom > best.rect.bottom) ? candidate : best,
+  )
   const centre = current.left + current.width / 2
   const distance = (rect: DOMRect) => Math.abs(rect.left + rect.width / 2 - centre)
   return beyond
@@ -761,14 +816,21 @@ function follow(nodeIds: readonly string[]) {
   if (view.value === 'grid') {
     blockId.value = blockOfContainer(current, place.containerId)
   }
-  selection.value = { containerId: place.containerId, ids: nodeIds.filter(nodeId => locateNode(current, nodeId)?.containerId === place.containerId) }
+  selection.value = {
+    containerId: place.containerId,
+    ids: nodeIds.filter(nodeId => locateNode(current, nodeId)?.containerId === place.containerId),
+  }
   focusedId.value = firstId
   anchorId.value = firstId
   scrollToFocus()
 }
 
 /** Applies a move to the chapter shown, then follows the nodes moved; false when the move changes nothing. */
-async function applyMove(nodeIds: readonly string[], transform: (current: ChapterDocument, now: string) => ChapterDocument, successMessage?: string): Promise<boolean> {
+async function applyMove(
+  nodeIds: readonly string[],
+  transform: (current: ChapterDocument, now: string) => ChapterDocument,
+  successMessage?: string,
+): Promise<boolean> {
   const current = chapter.value
   if (current === null || nodeIds.length === 0) {
     return false
@@ -800,7 +862,11 @@ async function stepSelection(direction: -1 | 1) {
 /** To the place of the element in the row above or below, which may be in the next branch. */
 async function moveSelectionVertically(direction: -1 | 1) {
   const { containerId, ids } = shownSelection.value
-  const targetId = verticalNeighbour(direction === 1 ? ids.at(-1) : ids[0], gridItems.value.filter(item => !ids.includes(item.id)).map(item => item.id), direction)
+  const targetId = verticalNeighbour(
+    direction === 1 ? ids.at(-1) : ids[0],
+    gridItems.value.filter(item => !ids.includes(item.id)).map(item => item.id),
+    direction,
+  )
   const target = itemsById.value.get(targetId ?? '')
   if (target === undefined) {
     return
@@ -844,7 +910,8 @@ async function removeSelected() {
     return
   }
   // Definitions removed stay declared, in the project's definitions.
-  const definitionCount = flattenStoredNodes(flattenStoredNodes(current.nodes).filter(node => ids.includes(node.id))).filter(node => node.type === 'definition').length
+  const selectedNodes = flattenStoredNodes(current.nodes).filter(node => ids.includes(node.id))
+  const definitionCount = flattenStoredNodes(selectedNodes).filter(node => node.type === 'definition').length
   await act(() => open.replaceChapter(removeNodes(current, ids, new Date().toISOString())), text.value.removed(count, definitionCount))
   selection.value = NO_SELECTION
   const lane = gridItems.value.filter(item => item.containerId === first.containerId)
@@ -923,7 +990,8 @@ function dragOverBoard(event: DragEvent) {
   const lane = level.value.lanes[laneElement === null ? level.value.lanes.length - 1 : Number(laneElement.getAttribute('data-lane'))]
   if (lane !== undefined) {
     const last = lane.elements.at(-1)
-    dropTarget.value = last === undefined ? { elementId: emptyLaneId(lane.containerId), side: 'before' } : { elementId: last.id, side: 'after' }
+    dropTarget.value =
+      last === undefined ? { elementId: emptyLaneId(lane.containerId), side: 'before' } : { elementId: last.id, side: 'after' }
   }
 }
 
@@ -960,7 +1028,12 @@ function stagingOf(entry: EditableEntry): string[] {
   const page = entry.node
   return [
     ...page.commandsBefore.map(command => describeStageCommand(command, project.value)),
-    ...page.inlineCommands.map(command => text.value.inlineStaging(describeStageCommand(command, project.value), page.text.slice(Math.max(0, command.offset - 24), command.offset))),
+    ...page.inlineCommands.map(command =>
+      text.value.inlineStaging(
+        describeStageCommand(command, project.value),
+        page.text.slice(Math.max(0, command.offset - 24), command.offset),
+      ),
+    ),
   ]
 }
 
@@ -973,7 +1046,8 @@ const namesInView = computed(() => {
   if (current === null) {
     return []
   }
-  const block = view.value === 'grid' && blockId.value !== null ? flattenStoredNodes(current.nodes).find(node => node.id === blockId.value) : undefined
+  const block =
+    view.value === 'grid' && blockId.value !== null ? flattenStoredNodes(current.nodes).find(node => node.id === blockId.value) : undefined
   const nodeIds = new Set(flattenStoredNodes(block === undefined ? current.nodes : [block]).map(node => node.id))
   return indexNames(project.value, [current])
     .filter(name => name.kind === 'decision' || name.kind === 'counter' || name.kind === 'memory')
@@ -988,7 +1062,8 @@ const decisionsById = computed(() => new Map(project.value.decisions.map(decisio
 const speakerName = (speakerId: string | null) => speakerId === null ? null : characterNames.value.get(speakerId) ?? null
 const conditionText = (condition: StoredCondition) => describeCondition(condition, project.value)
 const decisionName = (decisionId: string) => decisionsById.value.get(decisionId)?.name ?? '?'
-const valueName = (decisionId: string, valueId: string) => decisionsById.value.get(decisionId)?.values.find(value => value.id === valueId)?.name ?? '?'
+const valueName = (decisionId: string, valueId: string) =>
+  decisionsById.value.get(decisionId)?.values.find(value => value.id === valueId)?.name ?? '?'
 const pagesWord = (count: number) => common.value.pageCount(count)
 const branchPageCount = (lane: BlockElement['branches'][number], block: BlockElement) => {
   const branch = block.node.type === 'condition' ? block.node.branches.find(candidate => candidate.id === lane.containerId) : block.node
@@ -1469,7 +1544,9 @@ const branchPageCount = (lane: BlockElement['branches'][number], block: BlockEle
                   :title="text.everyPlaceInIndex(indexText.kindLabels[entry.name.kind])"
                   @click="openIndex(entry.name.kind, entry.name.id)"
                 >{{ entry.name.name }}</button>
-                <span class="muted uses-text">{{ entry.name.kind === 'memory' ? text.memoryPrefix : entry.name.kind === 'counter' ? text.counterPrefix : '' }}{{ summariseUses(entry.name, entry.uses, project, locale) }}</span>
+                <span class="muted uses-text">{{
+                  entry.name.kind === 'memory' ? text.memoryPrefix : entry.name.kind === 'counter' ? text.counterPrefix : ''
+                }}{{ summariseUses(entry.name, entry.uses, project, locale) }}</span>
               </li>
             </ul>
           </details>
@@ -1500,7 +1577,9 @@ const branchPageCount = (lane: BlockElement['branches'][number], block: BlockEle
             <button
               class="button small"
               @click="startAdding"
-            >{{ chapter.nodes.length === 0 ? text.writeFirstPage : focusedItem?.element === null ? text.writePageHere : text.addPageAfter }} <kbd>{{ keysOf('addPage') }}</kbd></button>
+            >{{ chapter.nodes.length === 0
+              ? text.writeFirstPage
+              : focusedItem?.element === null ? text.writePageHere : text.addPageAfter }} <kbd>{{ keysOf('addPage') }}</kbd></button>
             <button
               class="button small"
               :title="text.newBlockHelp"

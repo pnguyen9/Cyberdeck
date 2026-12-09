@@ -54,7 +54,11 @@ export const SAMPLE_LOAD_TIMEOUT_MILLISECONDS = 120_000
  * Loads a sample's game archive by inserting its script; rejects when the script cannot be loaded
  * (offline, the first time), gives nothing, gives another release than the index's, or takes too long.
  */
-export function loadSample(sample: Pick<SampleIndexEntry, 'id' | 'hash' | 'script'>, page: Document = document, timeoutMilliseconds = SAMPLE_LOAD_TIMEOUT_MILLISECONDS): Promise<Uint8Array<ArrayBuffer>> {
+export function loadSample(
+  sample: Pick<SampleIndexEntry, 'id' | 'hash' | 'script'>,
+  page: Document = document,
+  timeoutMilliseconds = SAMPLE_LOAD_TIMEOUT_MILLISECONDS,
+): Promise<Uint8Array<ArrayBuffer>> {
   const inFlight = loading.get(sample.id)
   if (inFlight !== undefined) {
     return inFlight

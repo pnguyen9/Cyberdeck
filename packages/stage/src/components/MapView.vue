@@ -1,5 +1,14 @@
 <script setup lang="ts">
-import { isStageLocked, journalOf, layOutProgressMap, stateFromSave, type MapNode, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
+import {
+  isStageLocked,
+  journalOf,
+  layOutProgressMap,
+  stateFromSave,
+  type MapNode,
+  type PlayableStory,
+  type ProgressData,
+  type SaveData,
+} from '@cyberdeck/core'
 import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { useLocale, useMessages } from '../i18n/locale'
 import { mapMessages } from '../i18n/mapMessages'
@@ -14,14 +23,26 @@ import { useScrollEdges } from '../useScrollEdges'
  * in part; its points tell all their values. `switchLabel`: a button to show the other map.
  */
 /** `closeInputs`: the player's inputs for the map, which close it as they open it. */
-const props = defineProps<{ story: PlayableStory; progress: ProgressData; closeLabel: string; ignoresLocks?: boolean; everyPath?: { isWhole: boolean } | null; switchLabel?: string; closeInputs?: readonly InputBinding[]; showsKeys?: boolean }>()
+const props = defineProps<{
+  story: PlayableStory
+  progress: ProgressData
+  closeLabel: string
+  ignoresLocks?: boolean
+  everyPath?: { isWhole: boolean } | null
+  switchLabel?: string
+  closeInputs?: readonly InputBinding[]
+  showsKeys?: boolean
+}>()
 const emit = defineEmits<{ play: [save: SaveData]; close: []; switch: [] }>()
 const text = useMessages(mapMessages)
 /** What a point held of what the journal shows players, as it was then: shown on hovering its card, or with its button. */
 function valuesAt(save: SaveData): string | undefined {
   if (props.everyPath != null) {
     // The author sees every value of the point, not only what players are shown.
-    const lines = [...Object.entries(save.decisions).map(([name, values]) => `${name}: ${values.join(', ')}`), ...Object.entries(save.counters ?? {}).map(([name, count]) => `${name}: ${String(count)}`)]
+    const lines = [
+      ...Object.entries(save.decisions).map(([name, values]) => `${name}: ${values.join(', ')}`),
+      ...Object.entries(save.counters ?? {}).map(([name, count]) => `${name}: ${String(count)}`),
+    ]
     return lines.length === 0 ? undefined : lines.join('\n')
   }
   const entries = journalOf(props.story.project, stateFromSave(props.story, save), props.progress.endingIds).entries
@@ -35,7 +56,10 @@ const highlighted = ref<string | null>(null)
 
 /** Playing from a point reached where the story goes only forward would take the player back: not while that holds. */
 function canPlayFrom(save: SaveData): boolean {
-  return props.ignoresLocks || !isStageLocked({ gameMode: save.stage.game ?? null, noGoingBack: save.stage.locked ?? null }, props.progress.endingIds.length > 0)
+  return (
+    props.ignoresLocks
+    || !isStageLocked({ gameMode: save.stage.game ?? null, noGoingBack: save.stage.locked ?? null }, props.progress.endingIds.length > 0)
+  )
 }
 
 const CARD_WIDTH = 260
@@ -63,7 +87,9 @@ const heightOf = (node: MapNode) => node.type === 'end' ? END_HEIGHT : HEADER_HE
 const xOf = (column: number) => PADDING + column * (CARD_WIDTH + COLUMN_GAP)
 
 /** Each point's values, worked out once for the map rather than at each drawing. */
-const values = computed(() => new Map(map.value.nodes.flatMap(node => node.type === 'point' ? [[node.key, valuesAt(node.point.save)] as const] : [])))
+const values = computed(() =>
+  new Map(map.value.nodes.flatMap(node => node.type === 'point' ? [[node.key, valuesAt(node.point.save)] as const] : [])),
+)
 
 /**
  * The map laid out: where each card stands, and the lines from each option taken to where it led.
@@ -94,6 +120,7 @@ const layout = computed(() => {
   const rowHeight = Math.max(END_HEIGHT, ...map.value.nodes.map(heightOf)) + rowGap
   const cardsHeight = rowHeight - rowGap
   const yOf = (row: number) => PADDING + row * rowHeight
+  const pointText = (pointX: number, pointY: number) => `${String(pointX)} ${String(pointY)}`
   const curves = lines.map(({ edge, from, to, startX, runX, endX, under, lane }) => {
     const optionIndex = from.options.findIndex(option => option.optionId === edge.optionId)
     const startY = yOf(from.row) + HEADER_HEIGHT + optionIndex * OPTION_HEIGHT + OPTION_HEIGHT / 2
@@ -102,10 +129,16 @@ const layout = computed(() => {
     if (under !== null) {
       // The lanes under a row, centred in the gap below it.
       const laneY = yOf(under + 1) - rowGap / 2 + (lane - ((lanesUnder.get(under) ?? 1) - 1) / 2) * LANE_SPACING
-      path = `M ${String(startX)} ${String(startY)} H ${String(runX)} C ${String(runX + TURN / 2)} ${String(startY)}, ${String(runX + TURN / 2)} ${String(laneY)}, ${String(runX + TURN)} ${String(laneY)} H ${String(endX - TURN)} C ${String(endX - TURN / 2)} ${String(laneY)}, ${String(endX - TURN / 2)} ${String(endY)}, ${String(endX)} ${String(endY)}`
+      path = [
+        `M ${pointText(startX, startY)} H ${String(runX)}`,
+        `C ${pointText(runX + TURN / 2, startY)}, ${pointText(runX + TURN / 2, laneY)}, ${pointText(runX + TURN, laneY)}`,
+        `H ${String(endX - TURN)}`,
+        `C ${pointText(endX - TURN / 2, laneY)}, ${pointText(endX - TURN / 2, endY)}, ${pointText(endX, endY)}`,
+      ].join(' ')
     } else {
       const bend = Math.max(40, (endX - runX) / 2)
-      path = `M ${String(startX)} ${String(startY)} H ${String(runX)} C ${String(runX + bend)} ${String(startY)}, ${String(endX - bend)} ${String(endY)}, ${String(endX)} ${String(endY)}`
+      const curve = `C ${pointText(runX + bend, startY)}, ${pointText(endX - bend, endY)}, ${pointText(endX, endY)}`
+      path = `M ${pointText(startX, startY)} H ${String(runX)} ${curve}`
     }
     return {
       key: `${edge.from}/${edge.optionId}/${edge.to}`,
@@ -200,7 +233,10 @@ function turnPage(axis: 'across' | 'down', direction: 1 | -1) {
   if (element === null) {
     return
   }
-  const { left, top } = turning !== null && performance.now() - turning.startedAt < TURN_MILLISECONDS ? turning : { left: element.scrollLeft, top: element.scrollTop }
+  const { left, top } =
+    turning !== null && performance.now() - turning.startedAt < TURN_MILLISECONDS
+      ? turning
+      : { left: element.scrollLeft, top: element.scrollTop }
   const landed = axis === 'across'
     ? scrollMapTo({ left: pageTurned(left, element.clientWidth, CARD_WIDTH + COLUMN_GAP, CARD_WIDTH, direction), top })
     : scrollMapTo({ left, top: pageTurned(top, element.clientHeight, layout.value.rowHeight, layout.value.cardsHeight, direction) })
@@ -211,7 +247,13 @@ function turnPage(axis: 'across' | 'down', direction: 1 | -1) {
   const view = { ...landed, width: element.clientWidth, height: element.clientHeight }
   const whole = map.value.nodes.filter(node => {
     const position = layout.value.positions.get(node.key)
-    return position !== undefined && position.x >= view.left && position.x + CARD_WIDTH <= view.left + view.width && position.y >= view.top && position.y + heightOf(node) <= view.top + view.height
+    return (
+      position !== undefined
+      && position.x >= view.left
+      && position.x + CARD_WIDTH <= view.left + view.width
+      && position.y >= view.top
+      && position.y + heightOf(node) <= view.top + view.height
+    )
   })
   const first = nearest(whole, node => placeOrder(node, axis))
   if (first !== undefined) {
@@ -230,7 +272,12 @@ const strips = computed(() => {
   ] as const).filter(strip => moreAt[strip.side].value)
 })
 
-const PAGE_KEYS: Readonly<Record<string, readonly ['across' | 'down', 1 | -1]>> = { ArrowRight: ['across', 1], ArrowLeft: ['across', -1], ArrowDown: ['down', 1], ArrowUp: ['down', -1] }
+const PAGE_KEYS: Readonly<Record<string, readonly ['across' | 'down', 1 | -1]>> = {
+  ArrowRight: ['across', 1],
+  ArrowLeft: ['across', -1],
+  ArrowDown: ['down', 1],
+  ArrowUp: ['down', -1],
+}
 
 /** The candidate at the least distance, the first of those at the same. */
 function nearest(candidates: readonly MapNode[], distance: (node: MapNode) => number): MapNode | undefined {
@@ -260,12 +307,18 @@ function cardTowards(node: MapNode, arrow: string): MapNode | undefined {
   const nodes = map.value.nodes
   if (arrow === 'ArrowUp' || arrow === 'ArrowDown') {
     const step = arrow === 'ArrowDown' ? 1 : -1
-    return nearest(nodes.filter(other => other.column === node.column && (other.row - node.row) * step > 0), other => Math.abs(other.row - node.row))
+    return nearest(
+      nodes.filter(other => other.column === node.column && (other.row - node.row) * step > 0),
+      other => Math.abs(other.row - node.row),
+    )
   }
   const step = arrow === 'ArrowRight' ? 1 : -1
   const ahead = nodes.filter(other => (other.column - node.column) * step > 0)
   const column = nearest(ahead, other => Math.abs(other.column - node.column))?.column
-  return nearest(ahead.filter(other => other.column === column), other => 2 * Math.abs(other.row - node.row) + (other.row > node.row ? 1 : 0))
+  return nearest(
+    ahead.filter(other => other.column === column),
+    other => 2 * Math.abs(other.row - node.row) + (other.row > node.row ? 1 : 0),
+  )
 }
 
 /** The card holding the map's one Tab stop: the one last focused, else the one reached last, else the first. */
@@ -301,7 +354,11 @@ function cardLabel(node: MapNode): string {
   if (node.type === 'end') {
     return node.endingName ?? text.value.theEnd
   }
-  return text.value.pointCard(node.chapterTitle ?? text.value.untitledChapter, node.decisionName, canPlayFrom(node.point.save) ? playKey.value : null)
+  return text.value.pointCard(
+    node.chapterTitle ?? text.value.untitledChapter,
+    node.decisionName,
+    canPlayFrom(node.point.save) ? playKey.value : null,
+  )
 }
 
 /**
@@ -328,7 +385,13 @@ function onCardKeydown(event: KeyboardEvent, node: MapNode) {
     }
   } else if ((event.code === 'Home' || event.code === 'End') && !isCtrl) {
     event.preventDefault()
-    const target = event.code === 'Home' ? firstCard(map.value.nodes) : nearest(map.value.nodes.filter(other => other.column === map.value.columnCount - 1), other => other.row)
+    const target =
+      event.code === 'Home'
+        ? firstCard(map.value.nodes)
+        : nearest(
+            map.value.nodes.filter(other => other.column === map.value.columnCount - 1),
+            other => other.row,
+          )
     scrollMapTo(event.code === 'Home' ? { left: 0, top: 0 } : { left: Infinity, top: layout.value.lastColumnTop - PADDING })
     if (target !== undefined) {
       focusCard(target.key, false)
@@ -341,7 +404,12 @@ function onCardKeydown(event: KeyboardEvent, node: MapNode) {
     } else {
       focusCard(node.key, false)
     }
-  } else if ((event.code === 'Enter' || event.code === 'NumpadEnter') && isOnCard && node.type === 'point' && canPlayFrom(node.point.save)) {
+  } else if (
+    (event.code === 'Enter' || event.code === 'NumpadEnter')
+    && isOnCard
+    && node.type === 'point'
+    && canPlayFrom(node.point.save)
+  ) {
     event.preventDefault()
     // The player that opens in the map's place listens to the window: this Enter is not its own.
     event.stopPropagation()
@@ -372,7 +440,10 @@ watch(() => map.value.nodes.length > 0, isDrawn => {
   }
 })
 
-/** Escape, or the player's key for the map, closes the map from anywhere on it: a header button, its background, an empty map. A card's buttons keep theirs. */
+/**
+ * Escape, or the player's key for the map, closes the map from anywhere on it: a header button, its
+ * background, an empty map. A card's buttons keep these keys for themselves.
+ */
 function onScreenKeydown(event: KeyboardEvent) {
   const isMapKey = !event.repeat && isPlainKeyPress(event)
     && (props.closeInputs ?? []).some(input => input.type === 'key' && input.code === event.code)
@@ -499,7 +570,12 @@ const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, 
             :tabindex="tabIndexOf(node)"
             :aria-label="cardLabel(node)"
             :title="values.get(node.key)"
-            :style="{ left: `${layout.positions.get(node.key)?.x}px`, top: `${layout.positions.get(node.key)?.y}px`, width: `${CARD_WIDTH}px`, height: `${heightOf(node)}px` }"
+            :style="{
+              left: `${layout.positions.get(node.key)?.x}px`,
+              top: `${layout.positions.get(node.key)?.y}px`,
+              width: `${CARD_WIDTH}px`,
+              height: `${heightOf(node)}px`,
+            }"
             @focusin="chosenCard = node.key"
             @focus="focusedCard = node.key"
             @blur="focusedCard = null"

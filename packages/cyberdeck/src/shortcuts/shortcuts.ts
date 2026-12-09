@@ -67,7 +67,13 @@ export interface ShortcutAction {
 
 export type ShortcutMap = Readonly<Record<ShortcutId, readonly KeyChord[]>>
 
-const chord = (key: string, modifiers: Partial<Omit<KeyChord, 'key'>> = {}): KeyChord => ({ key, ctrl: false, alt: false, shift: false, ...modifiers })
+const chord = (key: string, modifiers: Partial<Omit<KeyChord, 'key'>> = {}): KeyChord => ({
+  key,
+  ctrl: false,
+  alt: false,
+  shift: false,
+  ...modifiers,
+})
 
 export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
   { id: 'focusPrevious', screen: 'Storyboard', defaults: [chord('ArrowLeft')], isFocusMove: true },
@@ -113,7 +119,9 @@ export const SHORTCUT_ACTIONS: readonly ShortcutAction[] = [
   { id: 'tabExport', screen: 'Everywhere', defaults: [] },
 ]
 
-export const DEFAULT_SHORTCUTS: ShortcutMap = Object.fromEntries(SHORTCUT_ACTIONS.map(action => [action.id, action.defaults])) as ShortcutMap
+export const DEFAULT_SHORTCUTS: ShortcutMap = Object.fromEntries(
+  SHORTCUT_ACTIONS.map(action => [action.id, action.defaults]),
+) as ShortcutMap
 
 /** Keys that are a symbol need Shift on some keyboards and not others: Shift does not count for them. */
 function isSymbol(key: string): boolean {
@@ -126,7 +134,11 @@ export function chordOf(event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey'
 }
 
 /** The action of the screen (or of every screen) whose keys were pressed, or null. */
-export function actionFor(map: ShortcutMap, event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'>, screen: ShortcutScreen): ShortcutId | null {
+export function actionFor(
+  map: ShortcutMap,
+  event: Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey'>,
+  screen: ShortcutScreen,
+): ShortcutId | null {
   const pressed = chordOf(event)
   const action = SHORTCUT_ACTIONS.find(candidate => (candidate.screen === screen || candidate.screen === 'Everywhere')
     && map[candidate.id].some(bound => bound.key === pressed.key && bound.alt === pressed.alt
@@ -139,7 +151,9 @@ export function chordDescriber(locale: Locale): (chord: KeyChord) => string {
   const text = shortcutMessages[locale]
   return chord => {
     const key = text.keyNames[chord.key] ?? (chord.key.length === 1 ? chord.key.toUpperCase() : chord.key)
-    return [chord.ctrl ? text.ctrl : '', chord.alt ? text.alt : '', chord.shift ? text.shift : '', key].filter(part => part !== '').join('+')
+    return [chord.ctrl ? text.ctrl : '', chord.alt ? text.alt : '', chord.shift ? text.shift : '', key]
+      .filter(part => part !== '')
+      .join('+')
   }
 }
 
@@ -205,5 +219,10 @@ function isChord(value: unknown): value is KeyChord {
     return false
   }
   const fields = value as Record<string, unknown>
-  return typeof fields.key === 'string' && typeof fields.ctrl === 'boolean' && typeof fields.alt === 'boolean' && typeof fields.shift === 'boolean'
+  return (
+    typeof fields.key === 'string'
+    && typeof fields.ctrl === 'boolean'
+    && typeof fields.alt === 'boolean'
+    && typeof fields.shift === 'boolean'
+  )
 }

@@ -31,7 +31,13 @@ const { open, project, chapters, scenes, documents, language, act, preview, star
 /** The language shown, by its name in the editor's language. */
 const languageName = computed(() => languageName_(language.value, locale.value) ?? language.value)
 /** Every language of the story, named, when there are several: removing a chapter removes it in all of them. */
-const everyLanguage = computed(() => languagesOf(project.value).length > 1 ? languagesOf(project.value).map(code => languageName_(code, locale.value) ?? code).join(', ') : null)
+const everyLanguage = computed(() =>
+  languagesOf(project.value).length > 1
+    ? languagesOf(project.value)
+        .map(code => languageName_(code, locale.value) ?? code)
+        .join(', ')
+    : null,
+)
 const locale = useLocale()
 const text = useMessages(storyLevelMessages)
 const common = useMessages(commonMessages)
@@ -41,10 +47,21 @@ const settings = useEditorSettings()
 const keysOf = (actionId: ShortcutId) => firstKeysOf(shortcuts.value, actionId, locale.value)
 
 const titleOf = (document: ChapterDocument) => document.title ?? common.value.untitledChapter
+/** Where a chapter's text comes from: written here, or the file it was imported from and the day. */
+function originOf(document: ChapterDocument): string {
+  if (document.importedFrom === undefined) {
+    return text.value.writtenHere
+  }
+  const importedOn = new Date(document.importedFrom.importedAt).toLocaleDateString(locale.value, { dateStyle: 'medium' })
+  return text.value.importedFrom(document.importedFrom.fileName, importedOn)
+}
 /** How many pages and endings each chapter and scene holds, counted once per change. */
 const countsById = computed(() => new Map(documents.value.map(document => {
   const nodes = flattenStoredNodes(document.nodes)
-  return [document.id, { pages: nodes.filter(node => node.type === 'page').length, endings: nodes.filter(node => node.type === 'ending').length }]
+  return [
+    document.id,
+    { pages: nodes.filter(node => node.type === 'page').length, endings: nodes.filter(node => node.type === 'ending').length },
+  ]
 })))
 const pageCountOf = (document: ChapterDocument) => countsById.value.get(document.id)?.pages ?? 0
 const endingCountOf = (document: ChapterDocument) => countsById.value.get(document.id)?.endings ?? 0
@@ -59,7 +76,11 @@ const routes = computed(() => {
     if (last !== undefined && key !== null && last.key === key) {
       last.chapters.push({ chapter, index })
     } else {
-      groups.push({ key, condition: chapter.condition === undefined ? null : describeCondition(chapter.condition, project.value), chapters: [{ chapter, index }] })
+      groups.push({
+        key,
+        condition: chapter.condition === undefined ? null : describeCondition(chapter.condition, project.value),
+        chapters: [{ chapter, index }],
+      })
     }
   })
   return groups
@@ -73,7 +94,9 @@ const focused = computed(() => documents.value.find(document => document.id === 
 const isScene = computed(() => focused.value !== null && scenes.value.some(scene => scene.id === focused.value?.id))
 const focusedIndex = computed(() => chapters.value.findIndex(chapter => chapter.id === focusedId.value))
 /** The route the focused chapter belongs to, when it plays under a condition. */
-const focusedRoute = computed(() => routes.value.find(route => route.key !== null && route.chapters.some(entry => entry.chapter.id === focusedId.value)) ?? null)
+const focusedRoute = computed(() =>
+  routes.value.find(route => route.key !== null && route.chapters.some(entry => entry.chapter.id === focusedId.value)) ?? null,
+)
 
 const board = useTemplateRef<HTMLElement>('board')
 const cards = renderedElements()
@@ -103,7 +126,9 @@ const renameProblem = computed(() => {
   if (target.title.trim() === '') {
     return text.value.sceneNeedsName
   }
-  return scenes.value.some(scene => scene.id !== target.id && normalizeName(scene.title ?? '') === normalizeName(target.title)) ? text.value.sceneNameTaken : null
+  return scenes.value.some(scene => scene.id !== target.id && normalizeName(scene.title ?? '') === normalizeName(target.title))
+    ? text.value.sceneNameTaken
+    : null
 })
 
 async function confirmRename() {
@@ -128,7 +153,10 @@ async function confirmRemove(document: ChapterDocument) {
 
 function exportText(document: ChapterDocument) {
   textChapterId.value = document.id
-  textDownload.offer(`${safeFileName(titleOf(document), locale.value)}.txt`, open.exportText([document.id], settings.value.paragraphsAsWritten ? layout : null))
+  textDownload.offer(
+    `${safeFileName(titleOf(document), locale.value)}.txt`,
+    open.exportText([document.id], settings.value.paragraphsAsWritten ? layout : null),
+  )
 }
 
 /** The condition written for the focused chapter, or its route, checked as it is typed. */
@@ -145,7 +173,10 @@ async function applyCondition(chapterIds: readonly string[]) {
   if (problems.length > 0) {
     return
   }
-  await act(() => open.setChapterConditions(chapterIds, condition), condition === undefined ? text.value.alwaysPlayedNow(chapterIds.length) : text.value.conditionApplied(chapterIds.length))
+  await act(
+    () => open.setChapterConditions(chapterIds, condition),
+    condition === undefined ? text.value.alwaysPlayedNow(chapterIds.length) : text.value.conditionApplied(chapterIds.length),
+  )
 }
 
 async function moveTo(chapterId: string, toIndex: number) {
@@ -172,7 +203,12 @@ function onKeydown(event: KeyboardEvent) {
   const step = moves[action]
   if (step !== undefined || action === 'focusFirst' || action === 'focusLast') {
     event.preventDefault()
-    const target = action === 'focusFirst' ? 0 : action === 'focusLast' ? stops.value.length - 1 : Math.min(stops.value.length - 1, Math.max(0, index + (step ?? 0)))
+    const target =
+      action === 'focusFirst'
+        ? 0
+        : action === 'focusLast'
+          ? stops.value.length - 1
+          : Math.min(stops.value.length - 1, Math.max(0, index + (step ?? 0)))
     focusedId.value = stops.value[target] ?? focusedId.value
     void nextTick(() => cards.get(focusedId.value ?? '')?.scrollIntoView({ block: 'nearest' }))
     return
@@ -247,7 +283,9 @@ function onKeydown(event: KeyboardEvent) {
       :aria-activedescendant="focusedId === null ? undefined : `story-${focusedId}`"
       @keydown="onKeydown"
     >
-      <p class="muted keys">{{ text.storyKeys(keysOf('edit'), keysOf('moveSelectionForward'), keysOf('cut'), keysOf('paste'), keysOf('addPage')) }}</p>
+      <p class="muted keys">{{
+        text.storyKeys(keysOf('edit'), keysOf('moveSelectionForward'), keysOf('cut'), keysOf('paste'), keysOf('addPage'))
+      }}</p>
       <p
         v-if="chapters.length === 0"
         class="muted"
@@ -295,7 +333,9 @@ function onKeydown(event: KeyboardEvent) {
               <span
                 v-else
                 class="muted"
-              >{{ common.pageCount(pageCountOf(entry.chapter)) }}<template v-if="endingCountOf(entry.chapter) > 0"> · ★ {{ endingCountOf(entry.chapter) }}</template></span>
+              >{{ common.pageCount(pageCountOf(entry.chapter)) }}<template
+                v-if="endingCountOf(entry.chapter) > 0"
+              > · ★ {{ endingCountOf(entry.chapter) }}</template></span>
             </button>
           </div>
         </section>
@@ -382,7 +422,7 @@ function onKeydown(event: KeyboardEvent) {
         class="muted"
       >
         {{ common.pageCount(pageCountOf(focused)) }} ·
-        {{ focused.importedFrom === undefined ? text.writtenHere : text.importedFrom(focused.importedFrom.fileName, new Date(focused.importedFrom.importedAt).toLocaleDateString(locale, { dateStyle: 'medium' })) }}
+        {{ originOf(focused) }}
       </p>
 
       <div
@@ -390,7 +430,9 @@ function onKeydown(event: KeyboardEvent) {
         class="confirmation"
       >
         <p>
-          {{ isScene ? text.confirmRemoveScene(focused.title ?? '', everyLanguage) : text.confirmRemoveChapter(titleOf(focused), everyLanguage) }}
+          {{ isScene
+            ? text.confirmRemoveScene(focused.title ?? '', everyLanguage)
+            : text.confirmRemoveChapter(titleOf(focused), everyLanguage) }}
           <template v-if="focused.importedFrom !== undefined">{{ text.importedTextKept }}</template>
         </p>
         <p

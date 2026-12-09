@@ -35,7 +35,8 @@ export function useFilledStage(viewport: Readonly<Ref<HTMLElement | null>>) {
     if (entry !== undefined) {
       const { width, height } = entry.contentRect
       const scale = Math.min(width / STAGE_WIDTH, height / STAGE_HEIGHT)
-      filled.value = scale > 0 ? { scale, width: width / scale, height: height / scale } : { scale, width: STAGE_WIDTH, height: STAGE_HEIGHT }
+      filled.value =
+        scale > 0 ? { scale, width: width / scale, height: height / scale } : { scale, width: STAGE_WIDTH, height: STAGE_HEIGHT }
     }
   })
   onMounted(() => {

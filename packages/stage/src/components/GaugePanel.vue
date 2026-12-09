@@ -47,7 +47,10 @@ const corners = computed(() => {
     .map(place => ({ place, gauges: props.gauges.filter(gauge => gauge.place === place) }))
     .filter(corner => corner.gauges.length > 0)
   const sideOf = (place: string) => place.split(' ')[1]
-  return shown.map(corner => ({ ...corner, sharesSide: shown.some(other => other !== corner && sideOf(other.place) === sideOf(corner.place)) }))
+  return shown.map(corner => ({
+    ...corner,
+    sharesSide: shown.some(other => other !== corner && sideOf(other.place) === sideOf(corner.place)),
+  }))
 })
 
 /** The stacks shown, measured as they grow or shrink. */
@@ -103,7 +106,9 @@ function emitSizes() {
         aria-valuemin="0"
         aria-valuemax="100"
         :aria-valuenow="Math.round(gauge.share * 100)"
-        :aria-valuetext="gauge.numbers === null ? `${Math.round(gauge.share * 100)}%` : text.gaugeNumbers(gauge.numbers.held, gauge.numbers.maximum)"
+        :aria-valuetext="gauge.numbers === null
+          ? `${Math.round(gauge.share * 100)}%`
+          : text.gaugeNumbers(gauge.numbers.held, gauge.numbers.maximum)"
       >
         <div class="heading">
           <span class="label">{{ gauge.label }}</span>

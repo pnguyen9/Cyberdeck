@@ -58,7 +58,13 @@ watch(storedText, text => {
 const words = computed(() => storyWords[locale.value])
 const knownNames = computed(() => knownNamesFor(project.value, documents.value, undefined, words.value))
 const allNames = computed(() => indexNames(project.value, documents.value))
-const preview = computed(() => previewDefinitions(draft.value, project.value, documents.value, layout, { baseText: baseText.value, knownNames: knownNames.value, index: allNames.value }))
+const preview = computed(() =>
+  previewDefinitions(draft.value, project.value, documents.value, layout, {
+    baseText: baseText.value,
+    knownNames: knownNames.value,
+    index: allNames.value,
+  }),
+)
 
 /** The CSS of the styles, saved apart from the definitions: it is checked as it is typed. */
 const cssDraft = ref(project.value.css)
@@ -85,7 +91,8 @@ async function saveCss() {
 const vocabulary = computed(() => vocabularyOf(project.value, scenes.value))
 
 /** The kinds of names declared as definitions. */
-const definitionKindOf = (kind: NameKind): DefinitionKind | null => kind === 'decision' || kind === 'counter' || kind === 'style' ? kind : null
+const definitionKindOf = (kind: NameKind): DefinitionKind | null =>
+  kind === 'decision' || kind === 'counter' || kind === 'style' ? kind : null
 const index = computed(() => allNames.value.flatMap(name => {
   const kind = definitionKindOf(name.kind)
   return kind === null ? [] : [{ ...name, kind }]
@@ -100,11 +107,27 @@ const local = computed(() => index.value.flatMap(name => {
   const home = homeOf(name, project.value)
   return home.type === 'chapter' ? [{ name, documentId: home.documentId, nodeId: home.nodeId }] : []
 }))
+/** An example of the CSS a project may hold, shown while the field is empty. */
+const CSS_PLACEHOLDER = [
+  '.ghost {',
+  '  color: #8af;',
+  '  text-shadow: 0 0 6px #8af;',
+  '  animation: drift 2s ease-in-out infinite;',
+  '}',
+  '@keyframes drift {',
+  '  50% { opacity: 0.6; }',
+  '}',
+].join('\n')
+
 /** Declared nowhere: made by the choices that name it, a counter by its `[add]`, or a style named after a property alone. */
 const implicit = computed(() => index.value.filter(name => homeOf(name, project.value).type === 'implicit').map(name => {
   const first = name.uses.find(entry => entry.role !== 'declared')
   return { name, place: first === undefined ? null : { documentId: first.documentId, nodeId: first.nodeId } }
 }))
+
+async function showTitleCards(isShown: boolean) {
+  await act(() => open.setChapterTitleCards(isShown), isShown ? text.value.titleCardsShown : text.value.titleCardsHidden)
+}
 
 async function removeUnused(name: IndexedName & { kind: DefinitionKind }) {
   await act(() => open.removeUnusedDefinition(name.kind, name.id), text.value.removedUnused(name.name))
@@ -195,7 +218,9 @@ useUnsavedChanges(() => hasChanges.value, ask)
         :key="problemIndex"
         :class="problem.severity"
       >
-        <strong v-if="problem.line > 0">{{ lineLabels.line(problem.line) }}</strong><template v-if="problem.line > 0"> — </template>{{ problemMessage(problem, locale) }}
+        <template
+          v-if="problem.line > 0"
+        ><strong>{{ lineLabels.line(problem.line) }}</strong> — </template>{{ problemMessage(problem, locale) }}
       </li>
     </ul>
     <div class="actions">
@@ -226,7 +251,7 @@ useUnsavedChanges(() => hasChanges.value, ask)
       rows="8"
       spellcheck="false"
       :aria-label="text.cssOfStyles"
-      :placeholder="'.ghost {\n  color: #8af;\n  text-shadow: 0 0 6px #8af;\n  animation: drift 2s ease-in-out infinite;\n}\n@keyframes drift {\n  50% { opacity: 0.6; }\n}'"
+      :placeholder="CSS_PLACEHOLDER"
     />
     <p
       v-if="checkedCss.classes.length > 0"
@@ -285,12 +310,13 @@ useUnsavedChanges(() => hasChanges.value, ask)
       <input
         type="checkbox"
         :checked="project.chapterTitleCards"
-        @change="act(() => open.setChapterTitleCards(($event.target as HTMLInputElement).checked), ($event.target as HTMLInputElement).checked ? text.titleCardsShown : text.titleCardsHidden)"
+        @change="showTitleCards(($event.target as HTMLInputElement).checked)"
       >
       {{ text.showTitleCards }}
     </label>
     <p class="muted">
-      {{ text.titleCardsHelpStart }} <code>chapter title</code>{{ text.titleCardsHelpAnd }} <code>ending</code> {{ text.titleCardsHelpEnding }}
+      {{ text.titleCardsHelpStart }} <code>chapter title</code>{{ text.titleCardsHelpAnd }}
+      <code>ending</code> {{ text.titleCardsHelpEnding }}
       <code>[style: Chapter title = gold, large, fade-in]</code>{{ text.titleCardsHelpClass }}
       <code>.chapter-title</code>, <code>.ending</code>{{ text.titleCardsHelpEnd }}
     </p>
@@ -347,7 +373,9 @@ useUnsavedChanges(() => hasChanges.value, ask)
           class="entry"
         >
           <span class="definition">{{ describeDefinition(entry.name.kind, entry.name.id) }}</span>
-          <span class="muted">{{ entry.place === null ? indexText.usedNowhere(entry.name.kind) : text.firstIn(placeOf(entry.place.documentId, entry.place.nodeId)) }}</span>
+          <span class="muted">{{ entry.place === null
+            ? indexText.usedNowhere(entry.name.kind)
+            : text.firstIn(placeOf(entry.place.documentId, entry.place.nodeId)) }}</span>
           <span class="entry-actions">
             <button
               v-if="entry.name.kind !== 'style' && entry.place !== null"

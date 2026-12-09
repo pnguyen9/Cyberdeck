@@ -14,7 +14,11 @@ export type InstalledSamples = Readonly<Record<string, string>>
  * A sample installed that the shelf has no record of, such as one installed from a downloaded
  * archive, is offered the update: installing over it only merges, and keeps the saves.
  */
-export function sampleState(sample: Pick<SampleIndexEntry, 'id' | 'hash'>, libraryIds: ReadonlySet<string>, installed: InstalledSamples): SampleState {
+export function sampleState(
+  sample: Pick<SampleIndexEntry, 'id' | 'hash'>,
+  libraryIds: ReadonlySet<string>,
+  installed: InstalledSamples,
+): SampleState {
   if (!libraryIds.has(sampleGameId(sample.id))) {
     return 'add'
   }
@@ -57,7 +61,10 @@ export function createSampleRecord(storage: () => Storage) {
       }
       const owned = Object.fromEntries(Object.entries(all).filter(([, value]) => typeof value === 'object' && value !== null))
       try {
-        storage().setItem(SAMPLES_KEY, JSON.stringify({ ...Object.fromEntries(profileIds.map(profileId => [profileId, earlier])), ...owned }))
+        storage().setItem(
+          SAMPLES_KEY,
+          JSON.stringify({ ...Object.fromEntries(profileIds.map(profileId => [profileId, earlier])), ...owned }),
+        )
       } catch {
         // Kept as it was: tried again at the next start.
       }

@@ -33,7 +33,8 @@ export function slotsErased(erased: ErasedData): string[] {
 
 /** The keys of a `Storage` starting with the prefix. */
 export function storageKeysStartingWith(storage: Pick<Storage, 'key' | 'length'>, prefix: string): string[] {
-  return Array.from({ length: storage.length }, (_, index) => storage.key(index)).filter((key): key is string => key?.startsWith(prefix) ?? false)
+  return Array.from({ length: storage.length }, (_, index) => storage.key(index))
+    .filter((key): key is string => key?.startsWith(prefix) ?? false)
 }
 
 /**
@@ -42,7 +43,10 @@ export function storageKeysStartingWith(storage: Pick<Storage, 'key' | 'length'>
  * can be missing or refuse access: reads then find nothing and writes report failure, without
  * breaking the game.
  */
-export function createStorageSaveStore(getStorage: () => Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>, keyPrefix: string): SaveStore {
+export function createStorageSaveStore(
+  getStorage: () => Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>,
+  keyPrefix: string,
+): SaveStore {
   const keyOf = (gameId: string, slot: string) => `${keyPrefix}${gameId}:${slot}`
   const readJson = (gameId: string, slot: string): unknown => {
     try {

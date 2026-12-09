@@ -2,8 +2,9 @@ import { pinKey } from './profileKeys'
 
 /**
  * The PIN a profile may be locked with: four digits Datajack asks for before opening the profile, and
- * again before exporting it, erasing its saves or progress, renaming, moving or removing it, or changing its PIN. Only a salted hash is kept, never the digits; the
- * profile's data is not encrypted: it keeps people using Datajack out, not the browser's tools.
+ * again before exporting it, erasing its saves or progress, renaming, moving or removing it, or
+ * changing its PIN. Only a salted hash is kept, never the digits. The profile's data is not
+ * encrypted: the PIN keeps people using Datajack out, not the browser's tools.
  */
 export const PIN_LENGTH = 4
 /** Wrong PINs in a row before a wait. */

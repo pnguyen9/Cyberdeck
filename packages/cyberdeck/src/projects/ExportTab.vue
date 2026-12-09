@@ -31,13 +31,19 @@ const excludedLanguages = ref<string[]>([])
 const languages = computed(() => {
   const shippedIds = new Set([...included.value.map(chapter => chapter.id), ...scenes.value.map(scene => scene.id)])
   return languagesOf(project.value).map((code, index) => {
-    const missing = everyText.value.filter(view => view.language === code && view.hollow === true && shippedIds.has(view.id)).map(view => view.title ?? common.value.untitledChapter)
+    const missing = everyText.value
+      .filter(view => view.language === code && view.hollow === true && shippedIds.has(view.id))
+      .map(view => view.title ?? common.value.untitledChapter)
     return { code, isFirst: index === 0, missing }
   })
 })
 /** The story's first language always goes: chapters it lacks must be written, or left out of the game. */
 const firstLanguageMissing = computed(() => languages.value[0]?.missing ?? [])
-const shippedLanguages = computed(() => languages.value.filter(entry => entry.isFirst || (entry.missing.length === 0 && !excludedLanguages.value.includes(entry.code))).map(entry => entry.code))
+const shippedLanguages = computed(() =>
+  languages.value
+    .filter(entry => entry.isFirst || (entry.missing.length === 0 && !excludedLanguages.value.includes(entry.code)))
+    .map(entry => entry.code),
+)
 
 function setLanguageShipped(code: string, isShipped: boolean) {
   const others = excludedLanguages.value.filter(excluded => excluded !== code)
@@ -56,7 +62,10 @@ const settings = useEditorSettings()
 const layout = createTextboxLayout()
 
 function exportStoryText() {
-  textDownload.offer(`${safeFileName(project.value.name, locale.value)}.txt`, open.exportText(null, settings.value.paragraphsAsWritten ? layout : null))
+  textDownload.offer(
+    `${safeFileName(project.value.name, locale.value)}.txt`,
+    open.exportText(null, settings.value.paragraphsAsWritten ? layout : null),
+  )
 }
 
 function exportGame() {
@@ -64,7 +73,13 @@ function exportGame() {
   const wholeGame = included.value.length === chapters.value.length
   const suffix = wholeGame ? '' : ` - ${included.value.map(chapter => chapter.title ?? common.value.untitled).join(', ')}`
   return act(async () => {
-    const bytes = await open.exportGame(releaseLabel, included.value.map(chapter => chapter.id), new Date(), shippedLanguages.value, leftOutChapters.value)
+    const bytes = await open.exportGame(
+      releaseLabel,
+      included.value.map(chapter => chapter.id),
+      new Date(),
+      shippedLanguages.value,
+      leftOutChapters.value,
+    )
     download.offer(`${safeFileName(`${project.value.name} ${releaseLabel}${suffix}`, locale.value)}.zip`, bytes)
   })
 }
@@ -169,7 +184,8 @@ function exportGame() {
         :href="download.prepared.value.url"
         :download="download.prepared.value.fileName"
       >
-        {{ common.download(download.prepared.value.fileName) }} <span class="muted">({{ formatSize(download.prepared.value.byteSize, locale) }})</span>
+        {{ common.download(download.prepared.value.fileName) }}
+        <span class="muted">({{ formatSize(download.prepared.value.byteSize, locale) }})</span>
       </a>
     </div>
 

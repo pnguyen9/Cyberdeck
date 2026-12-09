@@ -26,7 +26,12 @@ function npm(script, workspace) {
   // `npm run release` says where npm is; run otherwise, the npm of the PATH builds.
   const npmCli = process.env.npm_execpath
   const [command, prefix] = npmCli === undefined ? ['npm', []] : [process.execPath, [npmCli]]
-  execFileSync(command, [...prefix, 'run', script, '-w', `@cyberdeck/${workspace}`], { cwd: root, stdio: 'inherit', env: environment, shell: npmCli === undefined && process.platform === 'win32' })
+  execFileSync(command, [...prefix, 'run', script, '-w', `@cyberdeck/${workspace}`], {
+    cwd: root,
+    stdio: 'inherit',
+    env: environment,
+    shell: npmCli === undefined && process.platform === 'win32',
+  })
 }
 
 /** Zips a folder into the release, the folder itself at the root of the archive. */

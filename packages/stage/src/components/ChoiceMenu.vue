@@ -18,7 +18,9 @@ const timeBarStyle = computed(() => props.time == null ? undefined : {
 })
 const emit = defineEmits<{ choose: [optionId: string] }>()
 /** The option taken when the time runs out, while it runs: it carries the bar and a clock, so that waiting says what it picks. */
-const waitedOptionId = computed(() => timeBarStyle.value === undefined ? null : props.choice.options.find(option => option.timeout === true)?.id ?? null)
+const waitedOptionId = computed(() =>
+  timeBarStyle.value === undefined ? null : (props.choice.options.find(option => option.timeout === true)?.id ?? null),
+)
 
 /**
  * Players press keys and click quickly to get through text. Options start unfocused and ignore

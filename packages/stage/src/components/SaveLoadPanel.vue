@@ -12,8 +12,16 @@ export interface SlotSummary {
   save: SaveData | null
 }
 
-/** `file`: the playthrough as a file to download, when saving; `showsKeys`: the close button shows its key, as the player's settings ask. */
-const props = defineProps<{ mode: 'save' | 'load'; slots: SlotSummary[]; file?: { url: string; name: string } | null; showsKeys?: boolean }>()
+/**
+ * `file`: the playthrough as a file to download, when saving; `showsKeys`: the close button shows
+ * its key, as the player's settings ask.
+ */
+const props = defineProps<{
+  mode: 'save' | 'load'
+  slots: SlotSummary[]
+  file?: { url: string; name: string } | null
+  showsKeys?: boolean
+}>()
 const emit = defineEmits<{ close: []; pick: [slot: string] }>()
 
 const locale = useLocale()

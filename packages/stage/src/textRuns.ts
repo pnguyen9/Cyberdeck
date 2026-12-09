@@ -21,6 +21,10 @@ export function textRuns(text: string, visibleLength: number, styles: readonly S
     const over = styles.filter(span => span.start <= start && span.end >= end)
     const properties = [...new Set(over.flatMap(span => span.properties))]
     const authorClasses = [...new Set(over.flatMap(span => span.authorClass === undefined ? [] : [span.authorClass]))]
-    return { start, text: text.slice(start, end), classes: [...properties.map(property => `style-${property}`), ...authorClasses, { 'not-yet-shown': start >= visibleLength }] }
+    return {
+      start,
+      text: text.slice(start, end),
+      classes: [...properties.map(property => `style-${property}`), ...authorClasses, { 'not-yet-shown': start >= visibleLength }],
+    }
   })
 }

@@ -1,7 +1,16 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { createGameArchive, ENGLISH_STORY_WORDS, previewImport, readGameArchive, required, type ChapterDocument, type Environment, type PageLayout } from '@cyberdeck/core'
+import {
+  createGameArchive,
+  ENGLISH_STORY_WORDS,
+  previewImport,
+  readGameArchive,
+  required,
+  type ChapterDocument,
+  type Environment,
+  type PageLayout,
+} from '@cyberdeck/core'
 import { sampleGameId } from '../../packages/stage/src/app/samples'
 import { createNewProject, OpenProject } from '../../packages/cyberdeck/src/projects/openProject'
 import { memoryProjectStore } from '../../packages/cyberdeck/tests/projects/memoryProjectStore'
@@ -21,16 +30,60 @@ export interface SampleSource {
 }
 
 export const SAMPLES: readonly SampleSource[] = [
-  { id: 'sakura-week', folder: 'sakura-week', name: 'Sakura Week', description: 'A school week in April, five days before the cherry blossom festival: friends to make, a job to choose, and an evening under the lanterns. Many choices, several endings.' },
-  { id: 'knee-deep', folder: 'knee-deep', name: 'Knee-Deep', description: 'A humorous dungeon crawl with a very small hero, a very large debt to a tavern keeper, and a Delve that keeps changing its mind. Fights, shops, bargains, bosses and endings that the next game remembers.',
+  {
+    id: 'sakura-week',
+    folder: 'sakura-week',
+    name: 'Sakura Week',
+    description:
+      'A school week in April, five days before the cherry blossom festival: friends to make, a job to choose, and an evening under the lanterns. Many choices, several endings.',
+  },
+  {
+    id: 'knee-deep',
+    folder: 'knee-deep',
+    name: 'Knee-Deep',
+    description:
+      'A humorous dungeon crawl with a very small hero, a very large debt to a tavern keeper, and a Delve that keeps changing its mind. Fights, shops, bargains, bosses and endings that the next game remembers.',
     // Renamed in 3.7.0: counters-tohit and counters-ac stay, so that 3.6 saves keep them.
-    previousNames: { counters: { 'To hit': 'ToHit', 'Armour class': 'AC' } } },
-  { id: 'battle', folder: 'minigames/battle', name: 'Battle', description: 'A minigame: two creatures in an arena, with fire, leaf and water special moves, guards and potions. A single duel or three in a row.' },
-  { id: 'blackjack', folder: 'minigames/blackjack', name: 'Blackjack', description: 'A minigame: cards against the dealer, with a shoe of one to eight decks, hitting, standing, doubling and a purse that is kept from one game to the next.' },
-  { id: 'minesweeper', folder: 'minigames/minesweeper', name: 'Minesweeper', description: 'A minigame: a grid with hidden mines, numbers to read and flags to plant.' },
-  { id: 'pairs', folder: 'minigames/pairs', name: 'Pairs', description: 'A minigame: sixteen tiles face down, eight pairs of animals to find, and a count of the turns it took.' },
-  { id: 'rock-paper-scissors', folder: 'minigames/rock-paper-scissors', name: 'Rock, paper, scissors', description: 'A minigame: the oldest duel there is, played against a computer that may or may not be cheating.' },
-  { id: 'virtual-pet', folder: 'minigames/virtual-pet', name: 'Virtual pet', description: 'A minigame: Pip needs feeding, play, petting and sleep, and notices the time of day you come to visit.' },
+    previousNames: { counters: { 'To hit': 'ToHit', 'Armour class': 'AC' } },
+  },
+  {
+    id: 'battle',
+    folder: 'minigames/battle',
+    name: 'Battle',
+    description:
+      'A minigame: two creatures in an arena, with fire, leaf and water special moves, guards and potions. A single duel or three in a row.',
+  },
+  {
+    id: 'blackjack',
+    folder: 'minigames/blackjack',
+    name: 'Blackjack',
+    description:
+      'A minigame: cards against the dealer, with a shoe of one to eight decks, hitting, standing, doubling and a purse that is kept from one game to the next.',
+  },
+  {
+    id: 'minesweeper',
+    folder: 'minigames/minesweeper',
+    name: 'Minesweeper',
+    description: 'A minigame: a grid with hidden mines, numbers to read and flags to plant.',
+  },
+  {
+    id: 'pairs',
+    folder: 'minigames/pairs',
+    name: 'Pairs',
+    description: 'A minigame: sixteen tiles face down, eight pairs of animals to find, and a count of the turns it took.',
+  },
+  {
+    id: 'rock-paper-scissors',
+    folder: 'minigames/rock-paper-scissors',
+    name: 'Rock, paper, scissors',
+    description: 'A minigame: the oldest duel there is, played against a computer that may or may not be cheating.',
+  },
+  {
+    id: 'virtual-pet',
+    folder: 'minigames/virtual-pet',
+    name: 'Virtual pet',
+    description: 'A minigame: Pip needs feeding, play, petting and sleep, and notices the time of day you come to visit.',
+  },
 ]
 
 /** A sample as the shelves hold it. */
@@ -59,7 +112,10 @@ const PAGE_LAYOUT: PageLayout = {
  */
 const MADE_AT = '2026-01-01T00:00:00.000Z'
 
-/** Identifiers made of the sample's name and a count, as the importer asks for them; `withStableIds` then replaces them by ones that last. The first is the project's. */
+/**
+ * Identifiers made of the sample's name and a count, as the importer asks for them; `withStableIds`
+ * then replaces them by ones that last. The first is the project's.
+ */
 export function sampleEnvironment(id: string): Environment {
   let count = 0
   return {
@@ -89,7 +145,12 @@ export function buildSample(source: SampleSource, samplesFolder: string, exporte
 }
 
 /** `buildSample` for a text and a zip given: what the samples' own files are read into, and what the tests edit. */
-export async function buildSampleFrom(source: SampleSource, text: string, assets: Uint8Array<ArrayBuffer>, exportedAt: Date): Promise<BuiltSample> {
+export async function buildSampleFrom(
+  source: SampleSource,
+  text: string,
+  assets: Uint8Array<ArrayBuffer>,
+  exportedAt: Date,
+): Promise<BuiltSample> {
   const memory = memoryProjectStore()
   const environment = sampleEnvironment(source.id)
   const created = await createNewProject(memory.store, source.name, 'en', environment)
@@ -118,6 +179,9 @@ export async function buildSampleFrom(source: SampleSource, text: string, assets
     description: source.description,
     hash: await contentHash(archive),
     archive,
-    cover: coverAsset === undefined ? null : { fileName: coverAsset.fileName, bytes: await memory.store.readAsset(open.project.id, coverAsset.id) },
+    cover:
+      coverAsset === undefined
+        ? null
+        : { fileName: coverAsset.fileName, bytes: await memory.store.readAsset(open.project.id, coverAsset.id) },
   }
 }

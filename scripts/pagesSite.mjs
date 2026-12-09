@@ -20,7 +20,11 @@ if (!process.argv.includes('--no-build')) {
   const [command, prefix] = npmCli === undefined ? ['npm', []] : [process.execPath, [npmCli]]
   for (const workspace of ['cyberdeck', 'datajack']) {
     console.log(`· ${workspace}: build`)
-    execFileSync(command, [...prefix, 'run', 'build', '-w', `@cyberdeck/${workspace}`], { cwd: root, stdio: 'inherit', shell: npmCli === undefined && process.platform === 'win32' })
+    execFileSync(command, [...prefix, 'run', 'build', '-w', `@cyberdeck/${workspace}`], {
+      cwd: root,
+      stdio: 'inherit',
+      shell: npmCli === undefined && process.platform === 'win32',
+    })
   }
 }
 

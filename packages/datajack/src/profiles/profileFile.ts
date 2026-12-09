@@ -102,9 +102,17 @@ export class ProfileFileError extends Error {
  * The profile as one archive. Refuses, before it is all written, a profile larger than importing
  * reads (`limits`), rather than make a file no Datajack would import.
  */
-export async function writeProfileFile(contents: ProfileToWrite, exportedAt: Date, limits: ZipLimits = PROFILE_ZIP_LIMITS): Promise<Uint8Array<ArrayBuffer>> {
+export async function writeProfileFile(
+  contents: ProfileToWrite,
+  exportedAt: Date,
+  limits: ZipLimits = PROFILE_ZIP_LIMITS,
+): Promise<Uint8Array<ArrayBuffer>> {
   const encoder = new TextEncoder()
-  const json = (path: string, value: unknown): ZipEntryToWrite => ({ path, bytes: encoder.encode(JSON.stringify(value, null, 2)), compress: true })
+  const json = (path: string, value: unknown): ZipEntryToWrite => ({
+    path,
+    bytes: encoder.encode(JSON.stringify(value, null, 2)),
+    compress: true,
+  })
   async function* entries(): AsyncGenerator<ZipEntryToWrite> {
     yield json(PROFILE_FILE_PATH, {
       profileFormat: PROFILE_FORMAT,
@@ -163,7 +171,8 @@ export async function readProfileFile(bytes: Uint8Array<ArrayBuffer>, limits: Zi
     }
   }
   const value = await readJson(byPath.get(`${root}${PROFILE_FILE_PATH}`))
-  const fields: Record<string, unknown> = typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {}
+  const fields: Record<string, unknown> =
+    typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
   if (typeof fields.profileFormat !== 'number') {
     throw new ProfileFileError({ code: 'notProfile' })
   }
@@ -171,7 +180,13 @@ export async function readProfileFile(bytes: Uint8Array<ArrayBuffer>, limits: Zi
     throw new ProfileFileError({ code: 'newerFormat' })
   }
   const profile = fields.profile as Record<string, unknown> | null | undefined
-  if (fields.profileFormat !== PROFILE_FORMAT || typeof profile?.id !== 'string' || !isPlainIdentifier(profile.id) || typeof profile.name !== 'string' || !Array.isArray(fields.games)) {
+  if (
+    fields.profileFormat !== PROFILE_FORMAT
+    || typeof profile?.id !== 'string'
+    || !isPlainIdentifier(profile.id)
+    || typeof profile.name !== 'string'
+    || !Array.isArray(fields.games)
+  ) {
     throw new ProfileFileError({ code: 'damaged' })
   }
 
@@ -221,9 +236,12 @@ export async function readProfileFile(bytes: Uint8Array<ArrayBuffer>, limits: Zi
   }
 
   const keptText = (kept: unknown) => typeof kept === 'string' && kept.length <= MAXIMUM_KEPT_LENGTH ? kept : null
-  const textsByKey = (record: unknown, isKey: (key: string) => boolean) => typeof record === 'object' && record !== null && !Array.isArray(record)
-    ? Object.fromEntries(Object.entries(record).flatMap(([key, kept]) => isKey(key) && keptText(kept) !== null ? [[key, kept as string]] : []))
-    : {}
+  const textsByKey = (record: unknown, isKey: (key: string) => boolean) =>
+    typeof record === 'object' && record !== null && !Array.isArray(record)
+      ? Object.fromEntries(
+          Object.entries(record).flatMap(([key, kept]) => isKey(key) && keptText(kept) !== null ? [[key, kept as string]] : []),
+        )
+      : {}
   const exportedAt = typeof fields.exportedAt === 'string' ? new Date(fields.exportedAt) : null
   return {
     profile: { id: profile.id, name: profile.name },
@@ -232,7 +250,9 @@ export async function readProfileFile(bytes: Uint8Array<ArrayBuffer>, limits: Zi
     saves,
     progress,
     settings: keptText(fields.settings),
-    gameSettings: textsByKey(fields.gameSettings, key => isPlainIdentifier(key.endsWith(ASIDE_SUFFIX) ? key.slice(0, -ASIDE_SUFFIX.length) : key)),
+    gameSettings: textsByKey(fields.gameSettings, key =>
+      isPlainIdentifier(key.endsWith(ASIDE_SUFFIX) ? key.slice(0, -ASIDE_SUFFIX.length) : key),
+    ),
     look: keptText(fields.look),
     language: keptText(fields.language),
     samples: textsByKey(fields.samples, key => key.length <= 200),
@@ -251,7 +271,9 @@ export function isProfileFile(bytes: Uint8Array<ArrayBuffer>): boolean {
 
 /** The folder of the archive holding the file: `` at its root, `<folder>/` one level down; null without it. */
 function rootOf(entries: readonly ZipEntry[], fileName: string): string | null {
-  const found = entries.map(entry => entry.path).filter(path => path === fileName || (path.endsWith(`/${fileName}`) && path.split('/').length === 2))
+  const found = entries
+    .map(entry => entry.path)
+    .filter(path => path === fileName || (path.endsWith(`/${fileName}`) && path.split('/').length === 2))
   return found.length === 1 ? required(found[0]).slice(0, -fileName.length) : null
 }
 
@@ -313,7 +335,9 @@ export function createProfileTransfer({ store, library, locks, storage }: Profil
       saves,
       progress,
       settings: storage().getItem(settingsKey(profile.id)),
-      gameSettings: Object.fromEntries(gameSettingsKeys(profile.id).map(key => [key.slice(gameSettingsPrefix.length), storage().getItem(key) ?? ''])),
+      gameSettings: Object.fromEntries(
+        gameSettingsKeys(profile.id).map(key => [key.slice(gameSettingsPrefix.length), storage().getItem(key) ?? '']),
+      ),
       look: storage().getItem(lookKey(profile.id)),
       language: storage().getItem(profileLanguageKey(profile.id)),
       samples: samples.read(profile.id),
@@ -351,7 +375,8 @@ export function createProfileTransfer({ store, library, locks, storage }: Profil
 
   /** What the page keeps for the profile, besides its saves and its PIN. */
   function forgetKept(profileId: string) {
-    [settingsKey(profileId), lookKey(profileId), profileLanguageKey(profileId), ...gameSettingsKeys(profileId)].forEach(key => storage().removeItem(key))
+    const keys = [settingsKey(profileId), lookKey(profileId), profileLanguageKey(profileId), ...gameSettingsKeys(profileId)]
+    keys.forEach(key => storage().removeItem(key))
   }
 
   /**

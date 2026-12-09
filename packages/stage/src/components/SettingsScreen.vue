@@ -36,7 +36,11 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeyDown))
   >
     <div
       class="stage"
-      :style="{ width: `${stage.width / interfaceScale}px`, height: `${stage.height / interfaceScale}px`, transform: `translate(-50%, -50%) scale(${stage.scale * interfaceScale})` }"
+      :style="{
+        width: `${stage.width / interfaceScale}px`,
+        height: `${stage.height / interfaceScale}px`,
+        transform: `translate(-50%, -50%) scale(${stage.scale * interfaceScale})`,
+      }"
     >
       <SettingsPanel
         v-model="settings"

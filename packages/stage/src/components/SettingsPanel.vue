@@ -1,10 +1,31 @@
 <script setup lang="ts">
 import { computed, onUnmounted, ref, useTemplateRef } from 'vue'
-import { actionOf, defaultBindings, PLAYER_ACTIONS, describeInput as describeInputIn, rebind, unbind, type InputBinding, type PlayerAction } from '../input/bindings'
+import {
+  actionOf,
+  defaultBindings,
+  PLAYER_ACTIONS,
+  describeInput as describeInputIn,
+  rebind,
+  unbind,
+  type InputBinding,
+  type PlayerAction,
+} from '../input/bindings'
 import { knowsKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
 import { settingsMessages } from '../i18n/settingsMessages'
-import { AUTO_SPEED_RANGE, DEFAULT_CHOICES, drawnTextScale, INTERFACE_SCALES, MENU_BUTTONS, MOTION_CHOICES, NAME_PLATE_MOTIONS, NAME_PLATE_PLACES, TEXT_SCALES, TEXT_SPEED_RANGE, type PlayerSettings } from '../settings/playerSettings'
+import {
+  AUTO_SPEED_RANGE,
+  DEFAULT_CHOICES,
+  drawnTextScale,
+  INTERFACE_SCALES,
+  MENU_BUTTONS,
+  MOTION_CHOICES,
+  NAME_PLATE_MOTIONS,
+  NAME_PLATE_PLACES,
+  TEXT_SCALES,
+  TEXT_SPEED_RANGE,
+  type PlayerSettings,
+} from '../settings/playerSettings'
 import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
 import LanguageSelect from './LanguageSelect.vue'
 
@@ -43,8 +64,32 @@ function resetSpeedAndVolumes() {
 }
 
 function resetAccessibility() {
-  const { interfaceScale, textScale, readableFont, strongContrast, readAloud, untimedChoices, captions, namePlateMotion, namePlatePlace, motion, showKeys } = DEFAULT_CHOICES
-  update({ interfaceScale, textScale, readableFont, strongContrast, readAloud, untimedChoices, captions, namePlateMotion, namePlatePlace, motion, showKeys })
+  const {
+    interfaceScale,
+    textScale,
+    readableFont,
+    strongContrast,
+    readAloud,
+    untimedChoices,
+    captions,
+    namePlateMotion,
+    namePlatePlace,
+    motion,
+    showKeys,
+  } = DEFAULT_CHOICES
+  update({
+    interfaceScale,
+    textScale,
+    readableFont,
+    strongContrast,
+    readAloud,
+    untimedChoices,
+    captions,
+    namePlateMotion,
+    namePlatePlace,
+    motion,
+    showKeys,
+  })
 }
 
 function update(change: Partial<PlayerSettings>) {

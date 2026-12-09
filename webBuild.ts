@@ -35,7 +35,11 @@ export function versionOf(folder: string): string {
  */
 export function webApp(app: WebApp, mode: string): UserConfig {
   const version = versionOf(app.folder)
-  const shared: UserConfig = { base: './', define: { __APP_VERSION__: JSON.stringify(version) }, plugins: [builtInSamples(), splashScreen(app.name)] }
+  const shared: UserConfig = {
+    base: './',
+    define: { __APP_VERSION__: JSON.stringify(version) },
+    plugins: [builtInSamples(), splashScreen(app.name)],
+  }
   return mode === 'file' ? mergeConfig(shared, fileBuild()) : mergeConfig(shared, { plugins: [installableApp(app, version)] })
 }
 
@@ -48,14 +52,22 @@ export function webApp(app: WebApp, mode: string): UserConfig {
 function splashScreen(appName: string): Plugin {
   const look = PRESET_LOOKS.cyberpunk
   const style = `<style>
-      #${SPLASH_ID} { position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1rem; background: ${look.backgroundColour}; color: ${look.accentColour}; font: 600 1.25rem ${FONT_STACKS[look.font]}; letter-spacing: 0.08em; }
+      #${SPLASH_ID} {
+        position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; align-items: center;
+        justify-content: center; gap: 1rem; background: ${look.backgroundColour}; color: ${look.accentColour};
+        font: 600 1.25rem ${FONT_STACKS[look.font]}; letter-spacing: 0.08em;
+      }
       #${SPLASH_ID} img { width: 6rem; height: 6rem; border-radius: 1.25rem; }
-      #${SPLASH_ID} small { max-width: 20rem; padding: 0 1rem; text-align: center; color: ${look.textColour}; font-weight: 400; font-size: 0.9rem; letter-spacing: normal; animation: splash-late 0.6s 15s both; }
+      #${SPLASH_ID} small {
+        max-width: 20rem; padding: 0 1rem; text-align: center; color: ${look.textColour}; font-weight: 400; font-size: 0.9rem;
+        letter-spacing: normal; animation: splash-late 0.6s 15s both;
+      }
       @media (prefers-reduced-motion: no-preference) { #${SPLASH_ID} img { animation: splash-pulse 1.6s ease-in-out infinite alternate; } }
       @keyframes splash-pulse { from { opacity: 0.55; } to { opacity: 1; } }
       @keyframes splash-late { from { opacity: 0; } to { opacity: 1; } }
     </style>`
-  const markup = `<div id="${SPLASH_ID}" aria-hidden="true"><img src="./icon.svg" alt="" /><span>${appName}</span><small>Still loading… If nothing appears, reload the page.</small></div>`
+  const markup = `<div id="${SPLASH_ID}" aria-hidden="true"><img src="./icon.svg" alt="" /><span>${appName}</span>`
+    + '<small>Still loading… If nothing appears, reload the page.</small></div>'
   return {
     name: 'splash-screen',
     transformIndexHtml: html => html
@@ -88,7 +100,10 @@ export function manifestOf(app: Pick<WebApp, 'name' | 'description'>) {
 /** The folder of the built-in samples. */
 export const SAMPLES_FOLDER = 'samples/'
 
-/** The script of a sample: big, and wanted by few, so the service worker keeps one only once it is picked. The covers are small, and the shelves show them: they are kept. */
+/**
+ * The script of a sample: big, and wanted by few, so the service worker keeps one only once it is
+ * picked. The covers are small, and the shelves show them: they are kept.
+ */
 const isSampleScript = (path: string) => path.startsWith(SAMPLES_FOLDER) && path.endsWith('.js')
 
 /** The files the service worker keeps, as paths relative to the page, with `/`; the worker itself and the samples' scripts left out. */

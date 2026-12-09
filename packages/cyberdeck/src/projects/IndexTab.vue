@@ -77,7 +77,10 @@ const sections = computed(() => {
     title: text.value[section.title],
     names: index.value.filter(name => name.kind === section.kind).flatMap(name => {
       const isFoundByName = wanted === '' || normalizeName(name.name).includes(wanted)
-      const matchedValue = isFoundByName || name.kind !== 'decision' ? null : valuesByDecision.value.get(name.id)?.find(value => normalizeName(value.name).includes(wanted))?.name ?? null
+      const matchedValue =
+        isFoundByName || name.kind !== 'decision'
+          ? null
+          : (valuesByDecision.value.get(name.id)?.find(value => normalizeName(value.name).includes(wanted))?.name ?? null)
       return isFoundByName || matchedValue !== null ? [{ name, matchedValue }] : []
     }),
   }))
@@ -100,9 +103,12 @@ function valuesOf(name: IndexedName): string[] {
     const counter = project.value.counters.find(candidate => candidate.id === name.id)
     return counter === undefined ? [] : [text.value.startsAt(writtenAmount(counter.initial, counter))]
   }
-  return name.kind === 'decision' ? project.value.decisions.find(decision => decision.id === name.id)?.values.map(value => value.name) ?? [] : []
+  return name.kind === 'decision'
+    ? (project.value.decisions.find(decision => decision.id === name.id)?.values.map(value => value.name) ?? [])
+    : []
 }
-const isMultiple = (name: IndexedName) => name.kind === 'decision' && project.value.decisions.find(decision => decision.id === name.id)?.multiple === true
+const isMultiple = (name: IndexedName) =>
+  name.kind === 'decision' && project.value.decisions.find(decision => decision.id === name.id)?.multiple === true
 
 function toggle(name: IndexedName) {
   const keys = new Set(openKeys.value)

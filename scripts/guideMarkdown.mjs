@@ -20,7 +20,12 @@ const decode = text => text.replace(/&(#x?[0-9a-f]+|[a-z]+);/giu, (whole, name) 
 })
 
 /** GitHub's anchor for a heading: lower case, punctuation dropped, spaces as hyphens. */
-const slugOf = heading => decode(heading.replace(/<[^>]+>/gu, '')).trim().toLowerCase().replace(/[^\p{L}\p{N}\s-]/gu, '').replace(/\s/gu, '-')
+const slugOf = heading =>
+  decode(heading.replace(/<[^>]+>/gu, ''))
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}\s-]/gu, '')
+    .replace(/\s/gu, '-')
 
 const main = html.slice(html.indexOf('<main>') + '<main>'.length, html.indexOf('</main>'))
 const anchors = new Map([...main.matchAll(/<h[23] id="([^"]+)">([\s\S]*?)<\/h[23]>/gu)].map(([, id, heading]) => [id, slugOf(heading)]))
@@ -37,7 +42,8 @@ function inline(fragment) {
   return decode(kept
     .replace(/<strong>([\s\S]*?)<\/strong>/gu, '**$1**')
     .replace(/<em>([\s\S]*?)<\/em>/gu, '*$1*')
-    .replace(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gu, (whole, href, text) => `[${text}](${href.startsWith('#') ? `#${anchors.get(href.slice(1)) ?? href.slice(1)}` : href})`)
+    .replace(/<a href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/gu, (whole, href, text) =>
+      `[${text}](${href.startsWith('#') ? `#${anchors.get(href.slice(1)) ?? href.slice(1)}` : href})`)
     .replace(/<(?!\/?kbd>)[^>]+>/gu, ''))
     .replace(/\s*\n\s*/gu, ' ')
     .replace(/\u0000(\d+)\u0000/gu, (whole, index) => codes[Number(index)])
@@ -49,7 +55,9 @@ const cellsOf = row => [...row.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gu)].ma
 /** A list; an ordered one goes on from its `start`. */
 function listOf(tag, attributes, content) {
   const start = Number(/start="(\d+)"/u.exec(attributes)?.[1] ?? 1)
-  return [...content.matchAll(/<li>([\s\S]*?)<\/li>/gu)].map(([, item], index) => `${tag === 'ol' ? `${start + index}.` : '-'} ${inline(item)}`).join('\n')
+  return [...content.matchAll(/<li>([\s\S]*?)<\/li>/gu)]
+    .map(([, item], index) => `${tag === 'ol' ? `${start + index}.` : '-'} ${inline(item)}`)
+    .join('\n')
 }
 
 const blocks = []
@@ -81,7 +89,9 @@ for (const [, tag, attributes = '', content] of main.matchAll(BLOCK)) {
     case 'table': {
       const rows = [...content.matchAll(/<tr>([\s\S]*?)<\/tr>/gu)].map(([, row]) => cellsOf(row))
       const [head = [], ...body] = rows
-      blocks.push([`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...body.map(cells => `| ${cells.join(' | ')} |`)].join('\n'))
+      blocks.push(
+        [`| ${head.join(' | ')} |`, `|${head.map(() => '---').join('|')}|`, ...body.map(cells => `| ${cells.join(' | ')} |`)].join('\n'),
+      )
       break
     }
     case 'div': {
@@ -90,7 +100,13 @@ for (const [, tag, attributes = '', content] of main.matchAll(BLOCK)) {
       break
     }
     case 'nav':
-      blocks.push([...content.matchAll(/<(p|ol)(\s[^>]*)?>([\s\S]*?)<\/\1>/gu)].map(([, part, partAttributes = '', partContent]) => part === 'p' ? `**${inline(partContent)}**` : listOf('ol', partAttributes, partContent)).join('\n\n'))
+      blocks.push(
+        [...content.matchAll(/<(p|ol)(\s[^>]*)?>([\s\S]*?)<\/\1>/gu)]
+          .map(([, part, partAttributes = '', partContent]) =>
+            part === 'p' ? `**${inline(partContent)}**` : listOf('ol', partAttributes, partContent),
+          )
+          .join('\n\n'),
+      )
       break
     case 'ul':
     case 'ol':

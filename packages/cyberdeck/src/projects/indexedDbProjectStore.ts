@@ -15,7 +15,8 @@ const ASSETS = 'assets'
 export function createIndexedDbProjectStore(): ProjectStore {
   let database: Promise<IDBDatabase> | null = null
   const open = () => database ??= new Promise((resolve, reject) => {
-    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- navigator.storage is missing outside secure contexts, and persist in some browsers
+    /* eslint-disable-next-line @typescript-eslint/no-unnecessary-condition --
+       navigator.storage is missing outside secure contexts, and persist in some browsers */
     void navigator.storage?.persist?.().catch(() => false)
     const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION)
     request.onupgradeneeded = () => {
@@ -27,7 +28,11 @@ export function createIndexedDbProjectStore(): ProjectStore {
     request.onerror = () => reject(request.error ?? new AuthorError(text => text.storageRefused))
   })
   /** Runs requests in one transaction, resolving with the last request's result once the transaction is done. */
-  const run = async <Result>(stores: string[], mode: IDBTransactionMode, makeRequest: (transaction: IDBTransaction) => IDBRequest<Result> | undefined): Promise<Result | undefined> => {
+  const run = async <Result>(
+    stores: string[],
+    mode: IDBTransactionMode,
+    makeRequest: (transaction: IDBTransaction) => IDBRequest<Result> | undefined,
+  ): Promise<Result | undefined> => {
     const transaction = (await open()).transaction(stores, mode)
     const request = makeRequest(transaction)
     return new Promise((resolve, reject) => {
@@ -55,8 +60,10 @@ export function createIndexedDbProjectStore(): ProjectStore {
 
   return {
     listProjects: async () => await run([PROJECTS], 'readonly', transaction => transaction.objectStore(PROJECTS).getAll()) ?? [],
-    readProject: async projectId => await run([PROJECTS], 'readonly', transaction => transaction.objectStore(PROJECTS).get(projectId)) ?? null,
-    readChapters: async projectId => await run([CHAPTERS], 'readonly', transaction => transaction.objectStore(CHAPTERS).getAll(rangeOf(projectId))) ?? [],
+    readProject: async projectId =>
+      await run([PROJECTS], 'readonly', transaction => transaction.objectStore(PROJECTS).get(projectId)) ?? null,
+    readChapters: async projectId =>
+      await run([CHAPTERS], 'readonly', transaction => transaction.objectStore(CHAPTERS).getAll(rangeOf(projectId))) ?? [],
     writeProject: async project => {
       await run([PROJECTS], 'readwrite', transaction => transaction.objectStore(PROJECTS).put(project, project.id))
     },
@@ -68,7 +75,9 @@ export function createIndexedDbProjectStore(): ProjectStore {
     },
     writeAsset: async (projectId, assetId, bytes, mediaType) => {
       forgetUrl(`${projectId}/${assetId}`)
-      await run([ASSETS], 'readwrite', transaction => transaction.objectStore(ASSETS).put(new Blob([bytes], { type: mediaType }), `${projectId}/${assetId}`))
+      await run([ASSETS], 'readwrite', transaction =>
+        transaction.objectStore(ASSETS).put(new Blob([bytes], { type: mediaType }), `${projectId}/${assetId}`),
+      )
     },
     readAsset: async (projectId, assetId) => new Uint8Array(await (await readBlob(projectId, assetId)).arrayBuffer()),
     assetUrl: async (projectId, assetId) => {

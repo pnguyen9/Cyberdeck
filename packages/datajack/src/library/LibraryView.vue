@@ -7,8 +7,34 @@ const openGameByProfile = new Map<string, string>()
 </script>
 
 <script setup lang="ts">
-import { emptyProgressOf, languageName, mergeProgress, parseProgress, parseSave, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
-import { AboutApp, AppLookButton, NewVersionBar, SampleNotLoadedNote, AUTOSAVE_SLOT, LanguageSelect, SampleCard, isHosted, renderedElements, useAboutApp, useLocale, useMessages, type ErasedData, type LanguageChoice, type SampleIndexEntry, type SaveStore } from '@cyberdeck/stage'
+import {
+  emptyProgressOf,
+  languageName,
+  mergeProgress,
+  parseProgress,
+  parseSave,
+  type PlayableStory,
+  type ProgressData,
+  type SaveData,
+} from '@cyberdeck/core'
+import {
+  AboutApp,
+  AppLookButton,
+  NewVersionBar,
+  SampleNotLoadedNote,
+  AUTOSAVE_SLOT,
+  LanguageSelect,
+  SampleCard,
+  isHosted,
+  renderedElements,
+  useAboutApp,
+  useLocale,
+  useMessages,
+  type ErasedData,
+  type LanguageChoice,
+  type SampleIndexEntry,
+  type SaveStore,
+} from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { describeError } from '../i18n/errorMessages'
 import { describeInstall, describeSampleInstall, libraryMessages } from '../i18n/libraryMessages'
@@ -27,7 +53,14 @@ import { sampleState } from './sampleShelf'
 
 const props = defineProps<{ library: GameLibrary; saveStore: SaveStore; profile: Pick<Profile, 'id' | 'name'>; locks: ProfileLocks }>()
 const languageChoice = defineModel<LanguageChoice>('languageChoice', { required: true })
-const emit = defineEmits<{ play: [story: PlayableStory, resumeFrom: SaveData | null]; map: [story: PlayableStory]; gallery: [story: PlayableStory]; settings: []; gameSettings: [gameId: string, gameName: string]; switchProfile: [] }>()
+const emit = defineEmits<{
+  play: [story: PlayableStory, resumeFrom: SaveData | null]
+  map: [story: PlayableStory]
+  gallery: [story: PlayableStory]
+  settings: []
+  gameSettings: [gameId: string, gameName: string]
+  switchProfile: []
+}>()
 
 const entries = shallowRef<LibraryEntry[]>([])
 const autosaves = shallowRef<ReadonlyMap<string, SaveData>>(new Map())
@@ -197,7 +230,9 @@ async function refresh() {
     if (!entries.value.some(entry => entry.id === openGameId.value)) {
       openGameId.value = null
     }
-    const found = await Promise.all(entries.value.map(async entry => [entry.id, await props.saveStore.read(entry.id, AUTOSAVE_SLOT)] as const))
+    const found = await Promise.all(
+      entries.value.map(async entry => [entry.id, await props.saveStore.read(entry.id, AUTOSAVE_SLOT)] as const),
+    )
     autosaves.value = new Map(found.filter((pair): pair is readonly [string, SaveData] => pair[1] !== null))
     const progress = await Promise.all(entries.value.map(async entry => [entry.id, await props.saveStore.readProgress(entry.id)] as const))
     progressByGame.value = new Map(progress.filter((pair): pair is readonly [string, ProgressData] => pair[1] !== null))
@@ -230,7 +265,10 @@ async function install(files: readonly File[]) {
       reports.push(describeInstall(await props.library.install(bytes, props.profile.id), text.value))
     } catch (error) {
       // A profile file goes to the profiles screen: the player is told where, not that it is no game.
-      errorMessage.value = text.value.fileError(file.name, bytes !== null && isProfileFile(bytes) ? text.value.profileNotGame : errorText(error))
+      errorMessage.value = text.value.fileError(
+        file.name,
+        bytes !== null && isProfileFile(bytes) ? text.value.profileNotGame : errorText(error),
+      )
     }
   }
   message.value = reports.length === 0 ? null : reports.join(' ')
@@ -257,11 +295,20 @@ async function addSample(sample: SampleIndexEntry) {
   loadingSampleId.value = sample.id
   sampleReport.value = null
   try {
-    sampleReport.value = { sampleId: sample.id, text: describeSampleInstall(await installSample(props.library, sample, props.profile.id), text.value), isError: false }
+    sampleReport.value = {
+      sampleId: sample.id,
+      text: describeSampleInstall(await installSample(props.library, sample, props.profile.id), text.value),
+      isError: false,
+    }
   } catch (error) {
     const notLoaded = error instanceof SampleNotLoaded
     const isOnHost = about !== null && isHosted(about.howItRuns)
-    sampleReport.value = { sampleId: sample.id, text: notLoaded ? text.value.sampleNotLoaded(sample.name, isOnHost) : errorText(error), isError: true, notLoaded }
+    sampleReport.value = {
+      sampleId: sample.id,
+      text: notLoaded ? text.value.sampleNotLoaded(sample.name, isOnHost) : errorText(error),
+      isError: true,
+      notLoaded,
+    }
     if (notLoaded && isOnHost) {
       // This page may be an older release, kept on the device, whose sample the host no longer has.
       about.isNewVersionPutOff.value = false
@@ -280,7 +327,8 @@ async function play(entry: LibraryEntry, resumeFrom: SaveData | null) {
   confirming.value = null
   try {
     // A save is resumed in the language it was played in, when the game still has it.
-    const language = resumeFrom?.language !== undefined && entry.languages.includes(resumeFrom.language) ? resumeFrom.language : languageOf(entry)
+    const language =
+      resumeFrom?.language !== undefined && entry.languages.includes(resumeFrom.language) ? resumeFrom.language : languageOf(entry)
     emit('play', await props.library.open(entry.id, props.profile.id, language), resumeFrom)
   } catch (error) {
     errorMessage.value = text.value.cannotOpen(entry.name, errorText(error))
@@ -515,7 +563,9 @@ function onDrop(event: DragEvent) {
         >
         {{ text.loadSave }}
       </label>
-      <span class="hint">{{ text.dropHint.beforeGame }}<code>.zip</code>{{ text.dropHint.beforeSave }}<code>.json</code>{{ text.dropHint.after }}</span>
+      <span
+        class="hint"
+      >{{ text.dropHint.beforeGame }}<code>.zip</code>{{ text.dropHint.beforeSave }}<code>.json</code>{{ text.dropHint.after }}</span>
     </div>
     <p
       v-if="message !== null"
@@ -612,8 +662,12 @@ function onDrop(event: DragEvent) {
               <p class="chapters">
                 <template v-if="card.installedCount === card.listedCount">{{ text.chapterCount(card.installedCount) }}</template>
                 <template v-else>{{ text.someChapters(card.installedCount, card.listedCount, card.missing) }}</template>
-                <template v-if="card.entry.endingCount > 0"> · {{ text.endingsReached(card.endingsReached, card.entry.endingCount) }}</template>
-                <template v-if="card.entry.illustrationCount > 0"> · {{ text.illustrationsSeen(card.illustrationsSeen, card.entry.illustrationCount) }}</template>
+                <template
+                  v-if="card.entry.endingCount > 0"
+                > · {{ text.endingsReached(card.endingsReached, card.entry.endingCount) }}</template>
+                <template
+                  v-if="card.entry.illustrationCount > 0"
+                > · {{ text.illustrationsSeen(card.illustrationsSeen, card.entry.illustrationCount) }}</template>
               </p>
 
               <div

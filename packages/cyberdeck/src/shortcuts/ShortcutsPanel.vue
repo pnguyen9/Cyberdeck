@@ -20,11 +20,16 @@ const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const backdrop = useBackdropClose(dialog)
 useDialogFocus(() => dialog.value)
 
-const groups = computed(() => SCREENS.map(screen => ({
-  screen,
-  actions: SHORTCUT_ACTIONS.filter(action => action.screen === screen).map(action => ({ ...action, keys: shortcuts.value[action.id].map(describeChord.value) })),
-  fixed: text.value.fixedKeys[screen],
-})))
+const groups = computed(() =>
+  SCREENS.map(screen => ({
+    screen,
+    actions: SHORTCUT_ACTIONS.filter(action => action.screen === screen).map(action => ({
+      ...action,
+      keys: shortcuts.value[action.id].map(describeChord.value),
+    })),
+    fixed: text.value.fixedKeys[screen],
+  })),
+)
 const labelOf = (actionId: ShortcutId) => text.value.actions[actionId]
 
 /** While capturing, the next keys pressed are the new shortcut; Escape gives up. */

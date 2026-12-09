@@ -1,6 +1,20 @@
 <script setup lang="ts">
 import { languageName, languagesOf, type ProjectDocument } from '@cyberdeck/core'
-import { AboutApp, AppLookButton, NewVersionBar, SampleCard, SampleNotLoadedNote, isHosted, loadSample, useAboutApp, useLocale, useMessages, type ErasedData, type SampleIndexEntry, type SaveStore } from '@cyberdeck/stage'
+import {
+  AboutApp,
+  AppLookButton,
+  NewVersionBar,
+  SampleCard,
+  SampleNotLoadedNote,
+  isHosted,
+  loadSample,
+  useAboutApp,
+  useLocale,
+  useMessages,
+  type ErasedData,
+  type SampleIndexEntry,
+  type SaveStore,
+} from '@cyberdeck/stage'
 import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
 import { samples } from 'virtual:samples'
 import { commonMessages } from '../i18n/commonMessages'
@@ -183,7 +197,9 @@ function restore(fileList: FileList | null) {
   return attempt(async () => {
     const restored = await restoreBackup(props.store, new Uint8Array(await file.arrayBuffer()))
     await refresh()
-    message.value = restored.fromGame ? text.value.openedFromGame(restored.project.name, restored.chaptersLeftOut) : text.value.restored(restored.project.name)
+    message.value = restored.fromGame
+      ? text.value.openedFromGame(restored.project.name, restored.chaptersLeftOut)
+      : text.value.restored(restored.project.name)
   })
 }
 
@@ -308,7 +324,8 @@ const formatDate = (date: string) => new Date(date).toLocaleString(locale.value,
             <span class="project-name">{{ project.name }}</span>
             <span class="muted">
               {{ common.chapterCount(project.chapterOrder.length) }}
-              · {{ languagesOf(project).map(code => languageName(code, locale) ?? code).join(', ') }} · {{ text.changedOn(formatDate(project.updatedAt)) }}
+              · {{ languagesOf(project).map(code => languageName(code, locale) ?? code).join(', ') }}
+              · {{ text.changedOn(formatDate(project.updatedAt)) }}
             </span>
           </button>
           <button

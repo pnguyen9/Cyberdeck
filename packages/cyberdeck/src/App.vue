@@ -1,6 +1,16 @@
 <script setup lang="ts">
 import { emptyProgress, exploreStory, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
-import { AUTOSAVE_SLOT, createStorageSaveStore, createStorageSettingsStore, localeOfChoice, MapView, PlayerView, provideApp, provideLocale, type PlayerSettings } from '@cyberdeck/stage'
+import {
+  AUTOSAVE_SLOT,
+  createStorageSaveStore,
+  createStorageSettingsStore,
+  localeOfChoice,
+  MapView,
+  PlayerView,
+  provideApp,
+  provideLocale,
+  type PlayerSettings,
+} from '@cyberdeck/stage'
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch, watchEffect } from 'vue'
 import { appMessages } from './i18n/appMessages'
 import { createDesktopProjectStore } from './projects/desktopProjectStore'
@@ -31,7 +41,11 @@ function startNewGame() {
 const { shortcuts, isPanelOpen } = useShortcuts()
 
 /** The map of the story previewed: the routes the previews explored, as Datajack shows players theirs. */
-const previewMap = shallowRef<{ story: PlayableStory; progress: ProgressData; everyPath: { progress: ProgressData; isWhole: boolean } | null } | null>(null)
+const previewMap = shallowRef<{
+  story: PlayableStory
+  progress: ProgressData
+  everyPath: { progress: ProgressData; isWhole: boolean } | null
+} | null>(null)
 
 /** Between the paths the previews played and every path, explored from the story once asked for. */
 const isExploring = ref(false)
@@ -101,7 +115,12 @@ const text = computed(() => appMessages[locale.value])
  * The version and how the page runs, for the projects screen; the service worker of the web build;
  * Cyberdeck's own look, never the preview's, which plays as Datajack shows it.
  */
-provideApp({ name: 'Cyberdeck', hasDesktopBridge: desktop !== undefined, aboutLinks: 'project', keepSafe: { en: appMessages.en.keepSafe, fr: appMessages.fr.keepSafe } })
+provideApp({
+  name: 'Cyberdeck',
+  hasDesktopBridge: desktop !== undefined,
+  aboutLinks: 'project',
+  keepSafe: { en: appMessages.en.keepSafe, fr: appMessages.fr.keepSafe },
+})
 
 /** The shortcuts open from anywhere but a field being typed in, and not over the preview, which has its own keys. */
 function onKeydown(event: KeyboardEvent) {

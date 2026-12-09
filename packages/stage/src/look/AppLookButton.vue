@@ -34,7 +34,8 @@ const backdrop = useBackdropClose(dialog)
 const isOpen = ref(false)
 
 /** Each preset's button wears it, as the page behind the screens would. */
-const PRESET_SWATCHES = Object.fromEntries(LOOK_PRESETS.map(name => [name, lookVariables(PRESET_LOOKS[name])])) as Record<LookPreset, Record<string, string>>
+const PRESET_SWATCHES = Object.fromEntries(LOOK_PRESETS.map(name => [name, lookVariables(PRESET_LOOKS[name])])) as
+  Record<LookPreset, Record<string, string>>
 const customSwatch = computed(() => custom.value === null ? null : lookVariables(custom.value))
 
 const preset = computed(() => presetOf(look.value))

@@ -45,7 +45,9 @@ export function createIndexedDbLibraryStorage(): LibraryStorage {
     }
     request.onupgradeneeded = () => {
       // A library from an older version keeps its stores; only those missing are made.
-      for (const store of [GAMES, CHAPTERS, ASSETS, PROFILE_GAMES, PROFILE_CHAPTERS].filter(name => !request.result.objectStoreNames.contains(name))) {
+      const missingStores = [GAMES, CHAPTERS, ASSETS, PROFILE_GAMES, PROFILE_CHAPTERS]
+        .filter(name => !request.result.objectStoreNames.contains(name))
+      for (const store of missingStores) {
         request.result.createObjectStore(store)
       }
     }
@@ -67,7 +69,11 @@ export function createIndexedDbLibraryStorage(): LibraryStorage {
     request.onerror = () => refuse(request.error ?? new Error('The browser refused to store games'))
   })
   /** Runs requests in one transaction, resolving with the last request's result once the transaction is done. */
-  const run = async <Result>(stores: string[], mode: IDBTransactionMode, makeRequest: (transaction: IDBTransaction) => IDBRequest<Result> | undefined): Promise<Result | undefined> => {
+  const run = async <Result>(
+    stores: string[],
+    mode: IDBTransactionMode,
+    makeRequest: (transaction: IDBTransaction) => IDBRequest<Result> | undefined,
+  ): Promise<Result | undefined> => {
     const transaction = (await open()).transaction(stores, mode)
     const request = makeRequest(transaction)
     return new Promise((resolve, reject) => {
@@ -81,17 +87,24 @@ export function createIndexedDbLibraryStorage(): LibraryStorage {
   const gameKey = (profileId: string, gameId: string) => `${profileId}/${gameId}`
 
   return {
-    listManifests: async profileId => await run([PROFILE_GAMES], 'readonly', transaction => transaction.objectStore(PROFILE_GAMES).getAll(startingWith(`${profileId}/`))) ?? [],
-    readManifest: async (profileId, gameId) => await run([PROFILE_GAMES], 'readonly', transaction => transaction.objectStore(PROFILE_GAMES).get(gameKey(profileId, gameId))) ?? null,
+    listManifests: async profileId => await run([PROFILE_GAMES], 'readonly', transaction =>
+      transaction.objectStore(PROFILE_GAMES).getAll(startingWith(`${profileId}/`))) ?? [],
+    readManifest: async (profileId, gameId) => await run([PROFILE_GAMES], 'readonly', transaction =>
+      transaction.objectStore(PROFILE_GAMES).get(gameKey(profileId, gameId))) ?? null,
     writeManifest: async (profileId, gameId, manifest) => {
-      await run([PROFILE_GAMES], 'readwrite', transaction => transaction.objectStore(PROFILE_GAMES).put(manifest, gameKey(profileId, gameId)))
+      await run([PROFILE_GAMES], 'readwrite', transaction =>
+        transaction.objectStore(PROFILE_GAMES).put(manifest, gameKey(profileId, gameId)),
+      )
     },
     readChapter: async (profileId, gameId, chapterId) => await run([PROFILE_CHAPTERS], 'readonly', transaction =>
       transaction.objectStore(PROFILE_CHAPTERS).get(`${gameKey(profileId, gameId)}/${chapterId}`)) ?? null,
     writeChapter: async (profileId, gameId, chapter) => {
-      await run([PROFILE_CHAPTERS], 'readwrite', transaction => transaction.objectStore(PROFILE_CHAPTERS).put(chapter, `${gameKey(profileId, gameId)}/${chapter.id}`))
+      await run([PROFILE_CHAPTERS], 'readwrite', transaction =>
+        transaction.objectStore(PROFILE_CHAPTERS).put(chapter, `${gameKey(profileId, gameId)}/${chapter.id}`),
+      )
     },
-    hasAsset: async fileName => (await run([ASSETS], 'readonly', transaction => transaction.objectStore(ASSETS).count(fileName)) ?? 0) > 0,
+    hasAsset: async fileName =>
+      (await run([ASSETS], 'readonly', transaction => transaction.objectStore(ASSETS).count(fileName)) ?? 0) > 0,
     writeAsset: async (fileName, bytes) => {
       const blob = new Blob([bytes], { type: MEDIA_TYPES_BY_EXTENSION[fileName.slice(fileName.lastIndexOf('.') + 1)] ?? '' })
       await run([ASSETS], 'readwrite', transaction => transaction.objectStore(ASSETS).put(blob, fileName))
@@ -146,7 +159,8 @@ export function createIndexedDbLibraryStorage(): LibraryStorage {
     },
     earlier: {
       listManifests: async () => await run([GAMES], 'readonly', transaction => transaction.objectStore(GAMES).getAll()) ?? [],
-      readChapter: async (gameId, chapterId) => await run([CHAPTERS], 'readonly', transaction => transaction.objectStore(CHAPTERS).get(`${gameId}/${chapterId}`)) ?? null,
+      readChapter: async (gameId, chapterId) =>
+        await run([CHAPTERS], 'readonly', transaction => transaction.objectStore(CHAPTERS).get(`${gameId}/${chapterId}`)) ?? null,
       removeGame: async gameId => {
         await run([GAMES, CHAPTERS], 'readwrite', transaction => {
           transaction.objectStore(GAMES).delete(gameId)

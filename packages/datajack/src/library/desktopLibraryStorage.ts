@@ -20,7 +20,8 @@ export function createDesktopLibraryStorage(bridge: DesktopBridge): LibraryStora
     readManifest: async (profileId, gameId) => parse(await invoke('library:readManifest', profileId, gameId)),
     writeManifest: (profileId, gameId, manifest) => invoke('library:writeManifest', profileId, gameId, JSON.stringify(manifest, null, 2)),
     readChapter: async (profileId, gameId, chapterId) => parse(await invoke('library:readChapter', profileId, gameId, chapterId)),
-    writeChapter: (profileId, gameId, chapter) => invoke('library:writeChapter', profileId, gameId, chapter.id, JSON.stringify(chapter, null, 2)),
+    writeChapter: (profileId, gameId, chapter) =>
+      invoke('library:writeChapter', profileId, gameId, chapter.id, JSON.stringify(chapter, null, 2)),
     hasAsset: fileName => invoke('library:hasAsset', fileName),
     writeAsset: (fileName, bytes) => invoke('library:writeAsset', fileName, bytes),
     readAsset: async fileName => {

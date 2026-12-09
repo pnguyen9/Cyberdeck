@@ -141,7 +141,10 @@ export class GameLibrary {
       // Storage failing is another matter: the copying stops, the earlier game kept for the next time.
       const { chapters, scenes } = await readDocuments(manifest, chapterId => this.storage.earlier.readChapter(gameId, chapterId), true)
       const copied = new Set(chapters.map(chapter => chapter.id))
-      const copiedManifest = { ...manifest, chapters: manifest.chapters.map(chapter => ({ ...chapter, included: chapter.included && copied.has(chapter.id) })) }
+      const copiedManifest = {
+        ...manifest,
+        chapters: manifest.chapters.map(chapter => ({ ...chapter, included: chapter.included && copied.has(chapter.id) })),
+      }
       for (const profileId of profileIds) {
         // A copy cut short has its chapters but not yet its manifest: it is made again.
         if (await this.storage.readManifest(profileId, gameId) != null) {
@@ -265,7 +268,9 @@ export class GameLibrary {
   }
 
   private async removeUnusedAssets() {
-    const kept = checkedManifests(await this.storage.listAllManifests()).flatMap(manifest => Object.values(manifest.assetFiles).map(storedAssetFileName))
+    const kept = checkedManifests(await this.storage.listAllManifests()).flatMap(manifest =>
+      Object.values(manifest.assetFiles).map(storedAssetFileName),
+    )
     await this.storage.removeAssetsExcept(kept)
   }
 
@@ -351,9 +356,15 @@ export function storedAssetFileName(file: { path: string; sha256: string }): str
  * The newer export (by date) brings the project, the release and the chapter list; chapters it
  * includes replace the installed ones. An older archive only adds the chapters still missing.
  */
-export function mergeManifests(installed: GameManifest | null, archive: GameManifest): { manifest: GameManifest; chapterIdsToWrite: Set<string> } {
+export function mergeManifests(
+  installed: GameManifest | null,
+  archive: GameManifest,
+): { manifest: GameManifest; chapterIdsToWrite: Set<string> } {
   if (installed === null) {
-    return { manifest: archive, chapterIdsToWrite: new Set(archive.chapters.filter(chapter => chapter.included).map(chapter => chapter.id)) }
+    return {
+      manifest: archive,
+      chapterIdsToWrite: new Set(archive.chapters.filter(chapter => chapter.included).map(chapter => chapter.id)),
+    }
   }
   const isNewer = archive.exportedAt >= installed.exportedAt
   const base = isNewer ? archive : installed
@@ -366,7 +377,9 @@ export function mergeManifests(installed: GameManifest | null, archive: GameMani
     manifest: {
       ...base,
       chapters: base.chapters.map(chapter => ({ ...chapter, included: installedIds.has(chapter.id) || chapterIdsToWrite.has(chapter.id) })),
-      assetFiles: Object.fromEntries(Object.entries(assetFiles).filter(([assetId]) => base.project.assets.some(asset => asset.id === assetId))),
+      assetFiles: Object.fromEntries(
+        Object.entries(assetFiles).filter(([assetId]) => base.project.assets.some(asset => asset.id === assetId)),
+      ),
     },
     chapterIdsToWrite,
   }

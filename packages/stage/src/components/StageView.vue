@@ -54,7 +54,11 @@ function endTurnover(characterId: string) {
   turnovers.value = withoutEntry(turnovers.value, characterId)
   turnoverTimers.delete(characterId)
 }
-watch(() => props.stage.characters.map(onStage => ({ characterId: onStage.characterId, expressionId: onStage.expressionId, turnMs: onStage.turnMs })), (current, previous) => {
+watch(() => props.stage.characters.map(onStage => ({
+  characterId: onStage.characterId,
+  expressionId: onStage.expressionId,
+  turnMs: onStage.turnMs,
+})), (current, previous) => {
   for (const { characterId, expressionId, turnMs } of current) {
     const before = previous.find(candidate => candidate.characterId === characterId)
     if (before === undefined || before.expressionId === expressionId || turnMs === undefined || turnMs <= 0) {
@@ -88,7 +92,10 @@ const STAGE_EDGE_ORIGIN = `50% ${((UPPER_BODY_HEIGHT - UPPER_BODY_BELOW) / UPPER
  */
 const feetKnown = ref<Readonly<Record<string, number>>>({})
 watch(() => props.stage.characters.flatMap(onStage => {
-  const url = props.catalog.framing(onStage.characterId) === 'upperBody' ? null : props.catalog.expressionUrl(onStage.characterId, onStage.expressionId)
+  const url =
+    props.catalog.framing(onStage.characterId) === 'upperBody'
+      ? null
+      : props.catalog.expressionUrl(onStage.characterId, onStage.expressionId)
   return url === null || feetKnown.value[url] !== undefined ? [] : [url]
 }), urls => {
   for (const url of urls) {
@@ -125,8 +132,12 @@ const characters = computed(() => props.stage.characters.map(onStage => {
       transitionDuration: `${String(onStage.moveDurationMs)}ms`,
       ...DEPTH_STYLES[onStage.depth],
       ...(isUpperBody
-        ? { bottom: `-${String(UPPER_BODY_BELOW)}px`, '--upper-body-height': `${String(UPPER_BODY_HEIGHT)}px`, transformOrigin: onStage.depth === 'near' ? FACE_ORIGIN : STAGE_EDGE_ORIGIN }
-        : { transformOrigin: feetOrigin(imageUrl === null ? 1 : feetKnown.value[imageUrl] ?? knownFeet(imageUrl) ?? 1) }),
+        ? {
+            bottom: `-${String(UPPER_BODY_BELOW)}px`,
+            '--upper-body-height': `${String(UPPER_BODY_HEIGHT)}px`,
+            transformOrigin: onStage.depth === 'near' ? FACE_ORIGIN : STAGE_EDGE_ORIGIN,
+          }
+        : { transformOrigin: feetOrigin(imageUrl === null ? 1 : (feetKnown.value[imageUrl] ?? knownFeet(imageUrl) ?? 1)) }),
     },
   }
 }))
@@ -152,7 +163,12 @@ const illustration = computed(() => {
   const url = props.catalog.illustrationUrl(illustrationId)
   return url !== null
     ? { key: illustrationId, style: {}, url, placeholderName: null }
-    : { key: illustrationId, style: { background: 'linear-gradient(160deg, #2a2440, #0d0b14)' }, url: null, placeholderName: props.catalog.illustrationName(illustrationId) }
+    : {
+        key: illustrationId,
+        style: { background: 'linear-gradient(160deg, #2a2440, #0d0b14)' },
+        url: null,
+        placeholderName: props.catalog.illustrationName(illustrationId),
+      }
 })
 
 /** Music with a file is heard; without one, its name stands in. */
@@ -187,7 +203,11 @@ function play(element: Element, animation: ResolvedAnimation | undefined, direct
     done()
     return
   }
-  const running = element.animate(keyframes, { duration: animation.durationMs, easing: direction === 'normal' ? 'ease-out' : 'ease-in', direction })
+  const running = element.animate(keyframes, {
+    duration: animation.durationMs,
+    easing: direction === 'normal' ? 'ease-out' : 'ease-in',
+    direction,
+  })
   running.onfinish = done
   running.oncancel = done
 }
