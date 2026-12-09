@@ -269,7 +269,8 @@ headless runs at a fixed 1280x720, so screen size and scaling play no part.
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
 Versions already released stay under the Unlicense (a dedication cannot be withdrawn); the change
 applies from the next version, noted in the CHANGELOG.
-- Copyright line: `Copyright (c) <years> <holder>`; ask the maintainer which name and years.
+- Copyright line, the same in both: `Copyright (c) 2026 pnguyen9` (the login, as in
+  ubuntu-touch-utility-scripts; both projects started in 2026).
 - Cyberdeck: `LICENSE`; `"license": "MIT"` in the root and every `packages/*/package.json` (core,
   stage, cyberdeck, datajack, desktop), so the desktop builds carry it; README's licence paragraph
   (~line 1396); the About panel (`stage/src/i18n/aboutMessages.ts` `license`/`unlicense` keys and
