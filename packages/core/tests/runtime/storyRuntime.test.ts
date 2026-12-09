@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { PlayableStory } from '../../src/runtime/playableStory'
 import { StoryRuntime, type Cue } from '../../src/runtime/storyRuntime'
 import { storyFromText } from './storyFromText'
+import { required } from '../../src/required'
 
 /** What a runtime shows on stage, by name, to compare with the story text. */
 function stageByName(story: PlayableStory, runtime: StoryRuntime) {
@@ -13,6 +14,7 @@ function stageByName(story: PlayableStory, runtime: StoryRuntime) {
       return {
         name: character?.name,
         expression: character?.expressions.find(expression => expression.id === onStage.expressionId)?.name,
+        // eslint-disable-next-line id-length -- x is the stage position's field in the story format
         x: onStage.x,
       }
     }),
@@ -45,7 +47,7 @@ function playThrough(lines: string[], optionTexts: string[] = []): string[] {
       const optionText = remainingOptions.shift()
       const option = step.choice.options.find(candidate => candidate.text === optionText)
       if (option === undefined) {
-        throw new Error(`No option "${optionText}" in ${JSON.stringify(step.choice.options.map(candidate => candidate.text))}`)
+        throw new Error(`No option "${String(optionText)}" in ${JSON.stringify(step.choice.options.map(candidate => candidate.text))}`)
       }
       shown.push(`> ${option.text}`)
       runtime.choose(option.id)
@@ -182,7 +184,7 @@ describe('StoryRuntime', () => {
     }
     const pick = (text: string) => {
       const step = runtime.snapshot.step
-      runtime.choose(step.type === 'choice' ? step.choice.options.find(option => option.text === text)!.id : '')
+      runtime.choose(step.type === 'choice' ? required(step.choice.options.find(option => option.text === text)).id : '')
       runtime.next()
     }
     runtime.start()
@@ -191,7 +193,7 @@ describe('StoryRuntime', () => {
     expect(offered()).toEqual(['The park', 'Go home'])
     pick('The park')
     expect(offered()).toEqual(['Go home'])
-    expect(() => runtime.choose(story.chapters[0]!.nodes.flatMap(node => node.type === 'loop' ? node.nodes : []).find(node => node.type === 'choice')!.options[0]!.id)).toThrow()
+    expect(() => runtime.choose(required(required(required(story.chapters[0]).nodes.flatMap(node => node.type === 'loop' ? node.nodes : []).find(node => node.type === 'choice')).options[0]).id)).toThrow()
   })
 
   it('skips a choice none of whose options holds', () => {
@@ -222,7 +224,7 @@ describe('StoryRuntime', () => {
     const runtime = new StoryRuntime(story)
     runtime.start()
     const step = runtime.snapshot.step
-    runtime.choose(step.type === 'choice' ? step.choice.options[0]!.id : '')
+    runtime.choose(step.type === 'choice' ? required(step.choice.options[0]).id : '')
     const restored = new StoryRuntime(story)
     expect(restored.restoreState(runtime.exportState())).toBe('exact')
     restored.next()
@@ -351,12 +353,12 @@ describe('StoryRuntime', () => {
 
   it('reads decisions from a downloaded game whatever their identifiers', () => {
     const story = storyFromText(['[choice: Answer]', '> Yes', '> No', '[if: Answer is A]', 'Yes.', '[end]', 'End.'])
-    const decision = story.project.decisions[0]!
+    const decision = required(story.project.decisions[0])
     const renamed = JSON.parse(JSON.stringify(story).replaceAll(decision.id, 'constructor'))
     const runtime = new StoryRuntime({ ...renamed, assetUrls: new Map() })
     expect(() => runtime.start()).not.toThrow()
     const step = runtime.snapshot.step
-    runtime.choose(step.type === 'choice' ? step.choice.options[0]!.id : '')
+    runtime.choose(step.type === 'choice' ? required(step.choice.options[0]).id : '')
     expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('Yes.')
   })
 
@@ -375,6 +377,7 @@ describe('StoryRuntime', () => {
     runtime.start()
     expect(stageByName(story, runtime)).toEqual({
       background: 'classroom',
+      // eslint-disable-next-line id-length -- x is the stage position's field in the story format
       characters: [{ name: 'Marie', x: 25, expression: 'normal' }],
     })
   })
@@ -447,14 +450,14 @@ describe('StoryRuntime', () => {
       }
       const [yes, no] = choiceStep.choice.options
 
-      runtime.choose(yes!.id)
+      runtime.choose(required(yes).id)
       expect(currentText(runtime)).toBe('Yes branch.')
 
       runtime.back()
       expect(runtime.snapshot.step.type).toBe('choice')
       expect(runtime.snapshot.decisions).toEqual({})
 
-      runtime.choose(no!.id)
+      runtime.choose(required(no).id)
       expect(currentText(runtime)).toBe('No branch.')
     })
 
@@ -494,11 +497,11 @@ describe('endings', () => {
     if (step.type !== 'choice') {
       throw new Error('Expected the choice')
     }
-    runtime.choose(step.choice.options[0]!.id)
+    runtime.choose(required(step.choice.options[0]).id)
     runtime.next()
 
     const ending = story.project.endings.find(candidate => candidate.name === 'The Empty Room')
-    expect(runtime.snapshot.step).toEqual({ type: 'end', endingId: ending!.id })
+    expect(runtime.snapshot.step).toEqual({ type: 'end', endingId: required(ending).id })
     runtime.next()
     expect(runtime.snapshot.step.type).toBe('end')
     runtime.back()

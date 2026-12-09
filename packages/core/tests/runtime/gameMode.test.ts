@@ -47,7 +47,7 @@ describe('parts where the player cannot go back', () => {
 
   it('takes on, off, until an ending, or nothing', () => {
     const imported = importText(['[game mode: on]', 'One.', '[no going back: Until an  ending]', 'Two.', '[game mode: maybe]', 'Three.'].join('\n'), { layout: monospaceLayout, locale: 'en' })
-    const problems = [...imported.problems, ...checkReferences(imported)].map(problem => `${problem.code} ${problem.line}`)
+    const problems = [...imported.problems, ...checkReferences(imported)].map(problem => `${problem.code} ${String(problem.line)}`)
     expect(problems).toEqual(['invalidStageDirective 5'])
   })
 })

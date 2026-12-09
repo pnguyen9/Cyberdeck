@@ -64,7 +64,7 @@ function oneOf<const Values extends readonly string[]>(...values: Values): Check
 }
 
 function array<Value>(check: Check<Value>): Check<Value[]> {
-  return (value, path) => Array.isArray(value) ? value.map((item, index) => check(item, `${path}[${index}]`)) : fail(path, 'a list')
+  return (value, path) => Array.isArray(value) ? value.map((item, index) => check(item, `${path}[${String(index)}]`)) : fail(path, 'a list')
 }
 
 function record(value: unknown, path: string): Record<string, unknown> {
@@ -110,7 +110,7 @@ function withDecimals<Shape extends object>(check: Check<Shape>): Check<Shape & 
     }
     return Number.isInteger(decimals) && (decimals as number) > 0 && (decimals as number) <= MAXIMUM_COUNTER_DECIMALS
       ? { ...check(value, path), decimals: decimals as number }
-      : fail(`${path}.decimals`, `a number of decimals, 1 to ${MAXIMUM_COUNTER_DECIMALS}`)
+      : fail(`${path}.decimals`, `a number of decimals, 1 to ${String(MAXIMUM_COUNTER_DECIMALS)}`)
   }
 }
 
@@ -150,6 +150,7 @@ const placement: Check<Placement> = (value, path) => {
     case 'preset':
       return { type: 'preset', presetId: string(fields.presetId, `${path}.presetId`) }
     case 'exact':
+      // eslint-disable-next-line id-length -- x is the stage position's field in the story format
       return { type: 'exact', x: percentage(fields.x, `${path}.x`) }
     default:
       return fail(`${path}.type`, 'auto, preset or exact')
@@ -203,7 +204,7 @@ const inlineStageCommand: Check<InlineStageCommand> = (value, path) =>
 
 function condition(value: unknown, path: string, depth: number): StoredCondition {
   if (depth > MAXIMUM_NESTING) {
-    return fail(path, `at most ${MAXIMUM_NESTING} nested conditions`)
+    return fail(path, `at most ${String(MAXIMUM_NESTING)} nested conditions`)
   }
   const fields = record(value, path)
   if (fields.type === 'is') {
@@ -226,7 +227,7 @@ function condition(value: unknown, path: string, depth: number): StoredCondition
   }
   if (fields.type === 'and' || fields.type === 'or') {
     const conditions = Array.isArray(fields.conditions) ? fields.conditions : fail(`${path}.conditions`, 'a list')
-    return { type: fields.type, conditions: conditions.map((part, index) => condition(part, `${path}.conditions[${index}]`, depth + 1)) }
+    return { type: fields.type, conditions: conditions.map((part, index) => condition(part, `${path}.conditions[${String(index)}]`, depth + 1)) }
   }
   return fail(`${path}.type`, 'is, counter, remembered, endingSeen, and or or')
 }
@@ -250,7 +251,7 @@ function node(value: unknown, path: string, depth: number): StoredNode {
         page.styles = array(object({ start: finiteNumber, end: finiteNumber, styleId: string }))(fields.styles, `${path}.styles`)
         page.styles.forEach((span, index) => {
           if (span.start < 0 || span.start > span.end || span.end > page.text.length) {
-            fail(`${path}.styles[${index}]`, 'a part of the page text')
+            fail(`${path}.styles[${String(index)}]`, 'a part of the page text')
           }
         })
       }
@@ -356,27 +357,27 @@ function node(value: unknown, path: string, depth: number): StoredNode {
       return object({ type: oneOf('play'), id: string, sceneId: string })(value, path)
     case 'loop': {
       if (depth > MAXIMUM_NESTING) {
-        return fail(path, `at most ${MAXIMUM_NESTING} nested blocks`)
+        return fail(path, `at most ${String(MAXIMUM_NESTING)} nested blocks`)
       }
       const nodes = Array.isArray(fields.nodes) ? fields.nodes : fail(`${path}.nodes`, 'a list')
-      return { type: 'loop', id: string(fields.id, `${path}.id`), nodes: nodes.map((inner, index) => node(inner, `${path}.nodes[${index}]`, depth + 1)) }
+      return { type: 'loop', id: string(fields.id, `${path}.id`), nodes: nodes.map((inner, index) => node(inner, `${path}.nodes[${String(index)}]`, depth + 1)) }
     }
     case 'condition': {
       if (depth > MAXIMUM_NESTING) {
-        return fail(path, `at most ${MAXIMUM_NESTING} nested branches`)
+        return fail(path, `at most ${String(MAXIMUM_NESTING)} nested branches`)
       }
       const branches = Array.isArray(fields.branches) ? fields.branches : fail(`${path}.branches`, 'a list')
       return {
         type: 'condition',
         id: string(fields.id, `${path}.id`),
         branches: branches.map((branch, index) => {
-          const branchPath = `${path}.branches[${index}]`
+          const branchPath = `${path}.branches[${String(index)}]`
           const branchFields = record(branch, branchPath)
           const nodes = Array.isArray(branchFields.nodes) ? branchFields.nodes : fail(`${branchPath}.nodes`, 'a list')
           return {
             id: string(branchFields.id, `${branchPath}.id`),
             condition: branchFields.condition === null ? null : condition(branchFields.condition, `${branchPath}.condition`, 0),
-            nodes: nodes.map((inner, innerIndex) => node(inner, `${branchPath}.nodes[${innerIndex}]`, depth + 1)),
+            nodes: nodes.map((inner, innerIndex) => node(inner, `${branchPath}.nodes[${String(innerIndex)}]`, depth + 1)),
           }
         }),
       }
@@ -465,7 +466,7 @@ const checkProjectFields: Check<ProjectDocument> = object({
   characters: array((value, path) => {
     const character: Character = object({ id: string, name: string, expressions: array(withAssetId), drawnFacing: nullable(facing) })(value, path)
     const { nameColor: color, picturesFrom, framing } = record(value, path)
-    const colored = color === undefined ? character : { ...character, nameColor: /^#[0-9a-f]{6}$/i.test(String(color)) ? String(color) : fail(`${path}.nameColor`, 'a colour, #rrggbb') }
+    const colored = color === undefined ? character : { ...character, nameColor: typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color) ? color : fail(`${path}.nameColor`, 'a colour, #rrggbb') }
     const lending = picturesFrom === undefined ? colored : { ...colored, picturesFrom: string(picturesFrom, `${path}.picturesFrom`) }
     return framing === undefined ? lending : { ...lending, framing: oneOf('fullBody', 'upperBody')(framing, `${path}.framing`) }
   }),
@@ -480,6 +481,7 @@ const checkProjectFields: Check<ProjectDocument> = object({
   }),
   fonts: array(object({ id: string, name: string, assetId: nullable(string), widthScale: (value, path) => finiteNumber(value, path) > 0 && (value as number) <= 4 ? value as number : fail(path, 'a width scale') })),
   assets: array(object({ id: string, fileName: string, mediaType: string, byteSize: finiteNumber })),
+  // eslint-disable-next-line id-length -- x is the stage position's field in the story format
   positions: array(object({ id: string, name: string, x: percentage })),
   stageDefaults: object({
     enter: object({ kind: animationKind, durationMs: duration }),
@@ -503,7 +505,7 @@ export const checkChapterDocument: Check<ChapterDocument> = (value, path) => {
     formatVersion: formatVersion(fields.formatVersion, `${path}.formatVersion`),
     id: string(fields.id, `${path}.id`),
     title: nullable(string)(fields.title, `${path}.title`),
-    nodes: nodes.map((inner, index) => node(inner, `${path}.nodes[${index}]`, 0)),
+    nodes: nodes.map((inner, index) => node(inner, `${path}.nodes[${String(index)}]`, 0)),
     createdAt: string(fields.createdAt, `${path}.createdAt`),
     updatedAt: string(fields.updatedAt, `${path}.updatedAt`),
   }
@@ -520,7 +522,7 @@ export const checkChapterDocument: Check<ChapterDocument> = (value, path) => {
       const translatedNodes = Array.isArray(translationFields.nodes) ? translationFields.nodes : fail(`${translationPath}.nodes`, 'a list')
       return {
         title: nullable(string)(translationFields.title, `${translationPath}.title`),
-        nodes: translatedNodes.map((inner, index) => node(inner, `${translationPath}.nodes[${index}]`, 0)),
+        nodes: translatedNodes.map((inner, index) => node(inner, `${translationPath}.nodes[${String(index)}]`, 0)),
         ...(translationFields.importedFrom === undefined ? {} : { importedFrom: object({ fileName: nullable(string), importedAt: string })(translationFields.importedFrom, `${translationPath}.importedFrom`) }),
       }
     })(fields.translations, `${path}.translations`)

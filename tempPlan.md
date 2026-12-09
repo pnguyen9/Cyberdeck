@@ -236,3 +236,13 @@ One line per task, added in the task's own commit.
   `stage/src/settings/lessMotion.ts` must stay or be replaced by an explicit check, as the value is
   `undefined` where `matchMedia` is missing. Next: task 2, the type-aware errors and id-length; task
   3, max-len (rewrapping, with item 8's comment rewrites where a long line is a dense comment).
+- Item 6, task 2a (2026-12-09): every ESLint error in `packages/core` but max-len fixed (594). Checked
+  helpers, exported from core for the other packages: `required(value, what)` throws where a value is
+  guaranteed (regex groups that always match, lookups already checked), `omit(object, ...keys)` and
+  `withoutEntry(record, key)` copy without keys (no unused `_` bindings, no dynamic `delete`).
+  `exploreStory` takes the clock (`now`); Cyberdeck's `App.vue` passes `Date.now`. `nameColor` must
+  now be a string. Narrow disables, each with its reason: 41 `id-length` on the stage position's `x`
+  (setting `id-length` to `properties: 'never'` would let them go), `defaultEnvironment`'s clock,
+  one TypeScript loop narrowing in `readDocx.ts`, one `any` and one async generator in tests. Tests
+  (691: core 431) and typecheck pass. Core max-len is 660 now (calls added length). Next: 2b,
+  cyberdeck (about 330 errors); 2c, stage, datajack, checks and scripts (about 330); then task 3.

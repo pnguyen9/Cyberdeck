@@ -2,6 +2,7 @@ import { alwaysStops } from '../format/readingFlow'
 import { ENGLISH_STORY_WORDS } from './storyWords'
 import { flattenStoredNodes, innerListsOf, type ChapterDocument, type ProjectDocument, type StoredConditionNode, type StoredLoop, type StoredNode } from '../format/storyFormat'
 import { moveNodes, storyboardEntries, type DropSlot, type StoryboardEntry, type StoryboardOptions } from './storyboard'
+import { required } from '../required'
 
 /**
  * The storyboard grid shows a chapter one level at a time: its pages and markers, and each
@@ -79,13 +80,13 @@ export function storyboardLevel(chapter: ChapterDocument, project: ProjectDocume
   const isUnreachable = (nodeId: string) => options.unreachableIds?.has(nodeId) ?? false
 
   const branchText = (node: StoredConditionNode, branchIndex: number) => {
-    const branch = node.branches[branchIndex]!
+    const branch = required(node.branches[branchIndex])
     const entry = entriesById.get(branchIndex === 0 ? node.id : `${node.id}/${branch.id}`)
     const text = entry !== undefined && 'text' in entry ? entry.text : ''
     return branchIndex === 0 ? `if ${text}` : text
   }
   const branchLetters = (node: StoredConditionNode, branchIndex: number) => {
-    const branch = node.branches[branchIndex]!
+    const branch = required(node.branches[branchIndex])
     return entriesById.get(branchIndex === 0 ? node.id : `${node.id}/${branch.id}`)?.branch ?? ''
   }
   /** The lanes of a block: a condition's branches, a loop's body. */
@@ -127,7 +128,7 @@ export function storyboardLevel(chapter: ChapterDocument, project: ProjectDocume
       allRoutesEnd: node.type === 'condition' && alwaysStops([node], options.playStops),
       isEndless: options.endlessLoopIds?.has(node.id) ?? false,
       unreachablePageCount: cards.filter(card => isUnreachable(card.id)).length,
-      numbers: numbers.length === 0 ? '' : first === last ? String(first) : `${first}–${last}`,
+      numbers: numbers.length === 0 ? '' : first === last ? String(first) : `${String(first)}–${String(last)}`,
       branches: lanesOf(node, !isCollapsed),
     }]
   })
@@ -181,10 +182,11 @@ export function blockOfContainer(chapter: ChapterDocument, containerId: string |
  */
 export function stepNodes(chapter: ChapterDocument, nodeIds: readonly string[], direction: -1 | 1, now: string): ChapterDocument {
   const places = nodeIds.map(nodeId => locateNode(chapter, nodeId)).filter(place => place !== null)
-  if (places.length === 0 || places.some(place => place.containerId !== places[0]!.containerId)) {
+  const [firstPlace] = places
+  if (firstPlace === undefined || places.some(place => place.containerId !== firstPlace.containerId)) {
     return chapter
   }
-  const containerId = places[0]!.containerId
+  const containerId = firstPlace.containerId
   const first = Math.min(...places.map(place => place.index))
   const last = Math.max(...places.map(place => place.index))
   const length = containerNodes(chapter, containerId)?.length ?? 0

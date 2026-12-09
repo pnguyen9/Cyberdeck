@@ -29,6 +29,7 @@ import {
 } from '../format/storyFormat'
 import { describeAskNumber, describeGauge, describeAssignment, describeCopy, describeDraw, describeGrid, describeListNode, describeCondition, describeCount, describeDefinition, describeStageCommand, describeUnset } from './describeNodes'
 import { ENGLISH_STORY_WORDS, type StoryWords } from './storyWords'
+import { required } from '../required'
 
 /**
  * A chapter laid out as the storyboard shows it: one entry after another, read left to right and
@@ -76,7 +77,7 @@ export function storyboardEntries(chapter: ChapterDocument, project: ProjectDocu
         case 'page':
         case 'choice':
           number++
-          entries.push({ type: 'card', id: node.id, node, number: `${number}${branch}`, branch, slot })
+          entries.push({ type: 'card', id: node.id, node, number: `${String(number)}${branch}`, branch, slot })
           break
         case 'stage':
           entries.push({ type: 'marker', id: node.id, node, text: node.commands.map(command => describeStageCommand(command, project)).join(', '), branch, slot })
@@ -166,7 +167,8 @@ export function storyboardEntries(chapter: ChapterDocument, project: ProjectDocu
  */
 export function moveNodes(chapter: ChapterDocument, nodeIds: readonly string[], slot: DropSlot, now: string): ChapterDocument {
   const moved = topmostNodes(chapter.nodes, new Set(nodeIds))
-  if (moved.length === 0 || (slot.containerId !== null && moved.some(node => containsContainer(node, slot.containerId!)))) {
+  const containerId = slot.containerId
+  if (moved.length === 0 || (containerId !== null && moved.some(node => containsContainer(node, containerId)))) {
     return chapter
   }
   // A `[break]` leaves the loop around it: out of every loop, it would have nothing to leave.
@@ -219,7 +221,7 @@ export function moveBranch(chapter: ChapterDocument, conditionId: string, branch
     return chapter
   }
   const branches = [...node.branches]
-  ;[branches[from], branches[to]] = [branches[to]!, branches[from]!]
+  ;[branches[from], branches[to]] = [required(branches[to]), required(branches[from])]
   return replaceNode(chapter, conditionId, [{ ...node, branches }], now)
 }
 
@@ -230,7 +232,7 @@ export function removeNodes(chapter: ChapterDocument, nodeIds: readonly string[]
 /** Letters of branches: a to z, then aa, ab… for conditions with more branches than letters. */
 function branchLetter(index: number): string {
   const letters = 'abcdefghijklmnopqrstuvwxyz'
-  return index < letters.length ? letters[index]! : `${letters[Math.floor(index / letters.length) - 1]}${letters[index % letters.length]}`
+  return index < letters.length ? letters.charAt(index) : `${letters.charAt(Math.floor(index / letters.length) - 1)}${letters.charAt(index % letters.length)}`
 }
 
 /** Breaks among the nodes, those of their own loops aside. */

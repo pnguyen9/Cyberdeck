@@ -11,11 +11,9 @@ import type { ImportProblem, ImportResult } from '../importer/importTypes'
 import type { PageLayout } from '../pagination/paginate'
 import { storeImport, type StoredImport } from '../format/storeImport'
 import {
-  createProject,
   defaultEnvironment,
   flattenStoredNodes,
   FORMAT_VERSION,
-  mapInnerLists,
   shownWhileNotZero,
   withShown,
   type ChapterDocument,
@@ -28,8 +26,9 @@ import {
   type ProjectDocument,
   type ShownWhen,
   type StoredCondition,
-  type StoredNode,
 } from '../format/storyFormat'
+import { required } from '../required'
+import { omit } from '../omit'
 
 /**
  * Changes an author makes to a project in Cyberdeck. Each returns new documents, with `updatedAt`
@@ -272,7 +271,7 @@ export function applyImport(
     const isWholeTranslation = preview.result.kind === 'story' && preview.language !== firstLanguageOf(inLanguage)
     const placeIds = isWholeTranslation ? project.chapterOrder : project.chapterOrder.filter(chapterId => chapters.find(chapter => chapter.id === chapterId)?.hollow === true)
     const filled = stored.chapters.slice(0, placeIds.length).map((chapter, index) => {
-      const place = chapters.find(candidate => candidate.id === placeIds[index])!
+      const place = required(chapters.find(candidate => candidate.id === placeIds[index]))
       return { ...chapter, id: place.id, createdAt: place.createdAt, ...(place.condition === undefined ? {} : { condition: place.condition }) }
     })
     const added = stored.chapters.slice(placeIds.length)
@@ -286,7 +285,7 @@ export function applyImport(
     throw new Error(`No chapter ${target.chapterId} in the project`)
   }
   const newChapterIds = new Set(stored.chapters.map(storedChapter => storedChapter.id))
-  const { hollow: _wasHollow, language: _language, ...extended } = chapter as ChapterDocument & { language?: string }
+  const extended = omit(chapter as ChapterDocument & { language?: string }, 'hollow', 'language')
   return withLanguage({
     project: { ...stored.project, chapterOrder: stored.project.chapterOrder.filter(chapterId => !newChapterIds.has(chapterId)), updatedAt: now },
     chapters: [{ ...extended, nodes: [...chapter.nodes, ...stored.chapters.flatMap(storedChapter => storedChapter.nodes)], updatedAt: now }, ...stored.scenes],
@@ -425,7 +424,7 @@ export function previewChapterCondition(
 
 /** The chapter played only under this condition, or always for `undefined`. */
 export function withChapterCondition(chapter: ChapterDocument, condition: StoredCondition | undefined, now: string): ChapterDocument {
-  const { condition: _previous, ...rest } = chapter
+  const rest = omit(chapter, 'condition')
   return condition === undefined ? { ...rest, updatedAt: now } : { ...rest, condition, updatedAt: now }
 }
 
@@ -474,7 +473,7 @@ export function setNameColor(project: ProjectDocument, characterId: string, name
       if (character.id !== characterId) {
         return character
       }
-      const { nameColor: _previous, ...rest } = character
+      const rest = omit(character, 'nameColor')
       return nameColor === null ? rest : { ...rest, nameColor }
     }),
     updatedAt: now,
@@ -484,7 +483,7 @@ export function setNameColor(project: ProjectDocument, characterId: string, name
 /** How a character's pictures are drawn, or null for as the project's; with no character, the project's own. */
 export function setFraming(project: ProjectDocument, characterId: string | null, framing: Framing | null, now: string): ProjectDocument {
   if (characterId === null) {
-    const { characterFraming: _previous, ...rest } = project
+    const rest = omit(project, 'characterFraming')
     return { ...(framing === null || framing === 'fullBody' ? rest : { ...rest, characterFraming: framing }), updatedAt: now }
   }
   return {
@@ -493,7 +492,7 @@ export function setFraming(project: ProjectDocument, characterId: string | null,
       if (character.id !== characterId) {
         return character
       }
-      const { framing: _previous, ...rest } = character
+      const rest = omit(character, 'framing')
       return framing === null ? rest : { ...rest, framing }
     }),
     updatedAt: now,

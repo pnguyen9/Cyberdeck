@@ -13,17 +13,18 @@ import {
   type StoryboardEntry,
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
+import { required } from '../../src/required'
 
 const NOW = '2026-10-26T12:00:00.000Z'
 
 function chapterOf(lines: string[]): { project: ProjectDocument; chapter: ChapterDocument } {
   let nextId = 1
-  const environment = { createId: () => `id-${nextId++}`, now: () => NOW }
+  const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
   const project = createProject({ name: 'Game', locale: 'en' }, environment)
   const preview = previewImport(lines.join('\n'), project, monospaceLayout)
   expect(preview.problems).toEqual([])
   const applied = applyImport(preview, project, [], { type: 'newChapters' }, { fileName: null }, environment)
-  return { project: applied.project, chapter: applied.chapters[0]! }
+  return { project: applied.project, chapter: required(applied.chapters[0]) }
 }
 
 /** Entries as one compact string each: what the storyboard shows. */
@@ -123,7 +124,7 @@ describe('storyboardEntries', () => {
 describe('moveNodes', () => {
   const pagesInOrder = (lines: string[], move: (chapter: ChapterDocument, ids: (text: string) => string) => ChapterDocument) => {
     const { chapter } = chapterOf(lines)
-    const ids = (text: string) => flattenStoredNodes(chapter.nodes).find(node => node.type === 'page' && node.text === text)!.id
+    const ids = (text: string) => required(flattenStoredNodes(chapter.nodes).find(node => node.type === 'page' && node.text === text)).id
     return pageTexts(move(chapter, ids))
   }
 
@@ -136,12 +137,12 @@ describe('moveNodes', () => {
 
   it('moves pages into and out of branches', () => {
     const { chapter } = chapterOf(BRANCHING)
-    const ids = (text: string) => flattenStoredNodes(chapter.nodes).find(node => node.type === 'page' && node.text === text)!.id
-    const condition = chapter.nodes.find(node => node.type === 'condition')!
+    const ids = (text: string) => required(flattenStoredNodes(chapter.nodes).find(node => node.type === 'page' && node.text === text)).id
+    const condition = required(chapter.nodes.find(node => node.type === 'condition'))
 
-    const intoBranch = moveNodes(chapter, [ids('One.')], { containerId: condition.branches[1]!.id, index: 1 }, NOW)
-    const intoCondition = intoBranch.nodes.find(node => node.type === 'condition')!
-    expect(intoCondition.branches[1]!.nodes.flatMap(node => node.type === 'page' ? [node.text] : [])).toEqual(['No one.', 'One.'])
+    const intoBranch = moveNodes(chapter, [ids('One.')], { containerId: required(condition.branches[1]).id, index: 1 }, NOW)
+    const intoCondition = required(intoBranch.nodes.find(node => node.type === 'condition'))
+    expect(required(intoCondition.branches[1]).nodes.flatMap(node => node.type === 'page' ? [node.text] : [])).toEqual(['No one.', 'One.'])
 
     const outOfBranch = moveNodes(chapter, [ids('Yes two.')], CHAPTER_START, NOW)
     expect(pageTexts(outOfBranch)).toEqual(['Yes two.', 'One.', 'Yes one.', 'No one.', 'After.'])
@@ -150,22 +151,22 @@ describe('moveNodes', () => {
 
   it('moves a condition with everything in it, but never inside itself', () => {
     const { chapter } = chapterOf(BRANCHING)
-    const condition = chapter.nodes.find(node => node.type === 'condition')!
+    const condition = required(chapter.nodes.find(node => node.type === 'condition'))
     expect(pageTexts(moveNodes(chapter, [condition.id], CHAPTER_START, NOW))).toEqual(['Yes one.', 'Yes two.', 'No one.', 'One.', 'After.'])
-    expect(moveNodes(chapter, [condition.id], { containerId: condition.branches[1]!.id, index: 0 }, NOW)).toBe(chapter)
+    expect(moveNodes(chapter, [condition.id], { containerId: required(condition.branches[1]).id, index: 0 }, NOW)).toBe(chapter)
   })
 
   it('moves pages into and out of a loop, and the loop as a whole, never inside itself', () => {
     const { chapter } = chapterOf(['One.', '[loop]', 'Again.', '[break]', '[end]', 'After.'])
-    const ids = (text: string) => flattenStoredNodes(chapter.nodes).find(node => node.type === 'page' && node.text === text)!.id
-    const loop = chapter.nodes.find(node => node.type === 'loop')!
+    const ids = (text: string) => required(flattenStoredNodes(chapter.nodes).find(node => node.type === 'page' && node.text === text)).id
+    const loop = required(chapter.nodes.find(node => node.type === 'loop'))
 
     const intoLoop = moveNodes(chapter, [ids('One.')], { containerId: loop.id, index: 0 }, NOW)
-    const loopAfter = intoLoop.nodes.find(node => node.type === 'loop')!
+    const loopAfter = required(intoLoop.nodes.find(node => node.type === 'loop'))
     expect(loopAfter.nodes.map(node => node.type === 'page' ? node.text : node.type)).toEqual(['One.', 'Again.', 'break'])
     expect(pageTexts(moveNodes(chapter, [loop.id], { containerId: null, index: 3 }, NOW))).toEqual(['One.', 'After.', 'Again.'])
     expect(moveNodes(chapter, [loop.id], { containerId: loop.id, index: 0 }, NOW)).toBe(chapter)
-    const breakId = loop.nodes.find(node => node.type === 'break')!.id
+    const breakId = required(loop.nodes.find(node => node.type === 'break')).id
     expect(moveNodes(chapter, [breakId], CHAPTER_START, NOW)).toBe(chapter)
     expect(moveNodes(chapter, [breakId], { containerId: loop.id, index: 0 }, NOW)).not.toBe(chapter)
     expect(pageTexts(removeNodes(chapter, [ids('Again.')], NOW))).toEqual(['One.', 'After.'])
@@ -182,13 +183,13 @@ describe('drop slots', () => {
   it('put dropped nodes right after the entry, inside a branch after its opening entries', () => {
     const { project, chapter } = chapterOf(BRANCHING)
     const entries = storyboardEntries(chapter, project)
-    const condition = chapter.nodes.find(node => node.type === 'condition')!
-    const slotAfter = (text: string) => entries[shown(entries).indexOf(text)]!.slot
+    const condition = required(chapter.nodes.find(node => node.type === 'condition'))
+    const slotAfter = (text: string) => required(entries[shown(entries).indexOf(text)]).slot
 
     expect(slotAfter('1 One.')).toEqual({ containerId: null, index: 1 })
-    expect(slotAfter('if Answer is A')).toEqual({ containerId: condition.branches[0]!.id, index: 0 })
-    expect(slotAfter('4a Yes two.')).toEqual({ containerId: condition.branches[0]!.id, index: 2 })
-    expect(slotAfter('else')).toEqual({ containerId: condition.branches[1]!.id, index: 0 })
+    expect(slotAfter('if Answer is A')).toEqual({ containerId: required(condition.branches[0]).id, index: 0 })
+    expect(slotAfter('4a Yes two.')).toEqual({ containerId: required(condition.branches[0]).id, index: 2 })
+    expect(slotAfter('else')).toEqual({ containerId: required(condition.branches[1]).id, index: 0 })
     expect(slotAfter('end')).toEqual({ containerId: null, index: 3 })
   })
 })
@@ -198,13 +199,13 @@ describe('moveBranch', () => {
     const { storyFromText } = await import('../runtime/storyFromText')
     const { moveBranch } = await import('../../src/index')
     const story = storyFromText(['[choice: Mood]', '> Calm', '> Angry', '[if: Mood is A]', 'Calm.', '[else if: Mood is B]', 'Angry.', '[else]', 'Neither.', '[end]'])
-    const chapter = story.chapters[0]!
-    const block = chapter.nodes.find(node => node.type === 'condition')!
-    const [first, second, otherwise] = block.type === 'condition' ? block.branches : []
-    const moved = moveBranch(chapter, block.id, second!.id, -1, 'now')
+    const chapter = required(story.chapters[0])
+    const block = required(chapter.nodes.find(node => node.type === 'condition'))
+    const [first, second, otherwise] = block.branches
+    const moved = moveBranch(chapter, block.id, required(second).id, -1, 'now')
     const movedBlock = moved.nodes.find(node => node.type === 'condition')
-    expect(movedBlock?.type === 'condition' && movedBlock.branches.map(branch => branch.id)).toEqual([second!.id, first!.id, otherwise!.id])
-    expect(moveBranch(chapter, block.id, second!.id, 1, 'now')).toBe(chapter)
-    expect(moveBranch(chapter, block.id, otherwise!.id, -1, 'now')).toBe(chapter)
+    expect(movedBlock?.type === 'condition' && movedBlock.branches.map(branch => branch.id)).toEqual([required(second).id, required(first).id, required(otherwise).id])
+    expect(moveBranch(chapter, block.id, required(second).id, 1, 'now')).toBe(chapter)
+    expect(moveBranch(chapter, block.id, required(otherwise).id, -1, 'now')).toBe(chapter)
   })
 })

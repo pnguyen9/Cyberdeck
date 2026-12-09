@@ -10,18 +10,19 @@ import {
   type ProjectDocument,
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
+import { required } from '../../src/required'
 
 const NOW = '2026-10-26T12:00:00.000Z'
 
 /** A new project made from the text, as Cyberdeck's import does. */
 function projectFrom(text: string) {
   let nextId = 1
-  const environment = { createId: () => `id-${nextId++}`, now: () => NOW }
+  const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
   const project = createProject({ name: 'Game', locale: 'en' }, environment)
   const preview = previewImport(text, project, monospaceLayout)
   expect(preview.problems).toEqual([])
   const applied = applyImport(preview, project, [], { type: 'newChapters' }, { fileName: null }, environment)
-  const inOrder = (ids: string[]) => ids.map(id => applied.chapters.find(chapter => chapter.id === id)!)
+  const inOrder = (ids: string[]) => ids.map(id => required(applied.chapters.find(chapter => chapter.id === id)))
   return { project: applied.project, chapters: inOrder(applied.project.chapterOrder), scenes: inOrder(applied.project.sceneOrder), environment }
 }
 
@@ -81,7 +82,7 @@ const EVERYTHING = [
 
 const structureOf = (chapters: ChapterDocument[]) => chapters.map(chapter => ({
   title: chapter.title,
-  nodes: flattenStoredNodes(chapter.nodes).map(node => node.type === 'page' ? `${node.kind} ${node.text} (${node.commandsBefore.length}+${node.inlineCommands.map(command => command.offset).join(',')})` : node.type),
+  nodes: flattenStoredNodes(chapter.nodes).map(node => node.type === 'page' ? `${node.kind} ${node.text} (${String(node.commandsBefore.length)}+${node.inlineCommands.map(command => command.offset).join(',')})` : node.type),
 }))
 
 describe('exportText', () => {
@@ -124,10 +125,10 @@ describe('exportText', () => {
 
   it('writes conditions without parentheses, `and` distributed over `or`', () => {
     const { project, chapters } = projectFrom(['[decision: A = Yes | No]', '[decision: B = Yes | No]', '[decision: C = Yes | No]', '[if: A is Yes]', 'Hm.', '[end]'].join('\n'))
-    const [a, b, c] = project.decisions.map(decision => ({ decisionId: decision.id, valueId: decision.values[0]!.id }))
-    const condition = { type: 'and' as const, conditions: [{ type: 'is' as const, ...a!, negated: false }, { type: 'or' as const, conditions: [{ type: 'is' as const, ...b!, negated: false }, { type: 'is' as const, ...c!, negated: true }] }] }
-    const chapter = chapters[0]!
-    const edited = { ...chapter, nodes: chapter.nodes.map(node => node.type === 'condition' ? { ...node, branches: [{ ...node.branches[0]!, condition }] } : node) }
+    const [aIsYes, bIsYes, cIsYes] = project.decisions.map(decision => ({ decisionId: decision.id, valueId: required(decision.values[0]).id }))
+    const condition = { type: 'and' as const, conditions: [{ type: 'is' as const, ...required(aIsYes), negated: false }, { type: 'or' as const, conditions: [{ type: 'is' as const, ...required(bIsYes), negated: false }, { type: 'is' as const, ...required(cIsYes), negated: true }] }] }
+    const chapter = required(chapters[0])
+    const edited = { ...chapter, nodes: chapter.nodes.map(node => node.type === 'condition' ? { ...node, branches: [{ ...required(node.branches[0]), condition }] } : node) }
 
     expect(exportText(project, [edited], { declareDecisions: false })).toContain('[if: A is Yes and B is Yes or A is Yes and C is not Yes]')
   })
@@ -140,14 +141,14 @@ describe('text that could be misread', () => {
     const second = projectFrom(exported)
     expect(exportText(second.project, second.chapters, { declareDecisions: true, scenes: second.scenes })).toBe(exported)
     expect(second.chapters).toHaveLength(1)
-    expect(second.project.decisions[0]!.values.map(value => value.name)).toEqual(['Yes please', 'B'])
+    expect(required(second.project.decisions[0]).values.map(value => value.name)).toEqual(['Yes please', 'B'])
   })
 })
 
 describe('replacing a chapter by its edited text', () => {
   it('keeps its place and identifier, so that saves inside it resume there', () => {
     const { project, chapters, environment } = projectFrom('# One\nHello.\n# Two\nThe end.\n# Three\nAfter.')
-    const two = chapters[1]!
+    const two = required(chapters[1])
     const edited = exportText(project, [two], { declareDecisions: false }).replace('The end.', 'The end.\nReally the end.')
 
     const preview = previewImport(edited, project, monospaceLayout)
@@ -155,7 +156,7 @@ describe('replacing a chapter by its edited text', () => {
     const applied = applyImport(preview, project, chapters, { type: 'replaceChapter', chapterId: two.id }, { fileName: 'two.txt' }, environment)
 
     expect(applied.project.chapterOrder).toEqual(project.chapterOrder)
-    const replaced = applied.chapters.find(chapter => chapter.id === two.id)!
+    const replaced = required(applied.chapters.find(chapter => chapter.id === two.id))
     expect(flattenStoredNodes(replaced.nodes).flatMap(node => node.type === 'page' ? [node.text] : [])).toEqual(['The end.', 'Really the end.'])
 
     const updatedChapters = chapters.map(chapter => applied.chapters.find(changed => changed.id === chapter.id) ?? chapter)

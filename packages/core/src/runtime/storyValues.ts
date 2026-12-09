@@ -4,6 +4,7 @@ import type { ValueOf } from '../format/textValues'
 import { normalizeName } from '../importer/storyNodes'
 import type { CounterState, DecisionState, ListState, NameState } from './storyRuntime'
 import { listsOf, listPlaceSplitter } from '../format/lists'
+import { required } from '../required'
 
 /** What a playthrough holds: the values of its decisions, its counters and the names given. */
 export interface HeldValues {
@@ -29,7 +30,7 @@ export function valuesReader(project: ProjectDocument): (held: HeldValues) => Va
     // `{Board 3}`, `{Board Cell}`, `{Board size}`: a place of a list, or how many values it holds.
     const placed = splitPlace(name)
     if (placed !== null) {
-      const list = listsByName.get(normalizeName(placed.list))!
+      const list = required(listsByName.get(normalizeName(placed.list)))
       const items = held.lists !== undefined && Object.hasOwn(held.lists, list.id) ? held.lists[list.id] ?? [] : list.initial
       if (normalizeName(placed.place) === 'size') {
         return String(items.length)

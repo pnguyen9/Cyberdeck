@@ -41,6 +41,7 @@ import {
   declarationKind,
   SHOWN_DIRECTIVES,
 } from './readControl'
+import { required } from '../required'
 
 export interface ImportOptions {
   layout: PageLayout
@@ -111,11 +112,11 @@ function valuesDeclaredIn(input: string, known: PossibleValues = new Map()): Map
     const trimmed = line.trim()
     const option = trimmed.startsWith('>') ? OPTION_WITH_VALUE.exec(trimmed.slice(1).replace(/\[[^\]]*\]/g, '').trim()) : null
     if (option !== null && choiceName !== null) {
-      addPossibleValue(possible, choiceName, asInTags(option[2]!))
+      addPossibleValue(possible, choiceName, asInTags(required(option[2])))
     }
     for (const tag of trimmed.matchAll(/\[\s*([a-z ]+?)\s*:([^\]]*)\]/gi)) {
-      const name = tag[1]!.toLowerCase().replace(/\s+/g, ' ')
-      const text = tag[2]!.trim()
+      const name = required(tag[1]).toLowerCase().replace(/\s+/g, ' ')
+      const text = required(tag[2]).trim()
       const declared = declarationKind(name)
       if (name === 'choice') {
         choiceName = readChoiceHeading(text).decision
@@ -180,8 +181,8 @@ class TextImporter {
   run(input: string): ImportResult {
     // Styles declared large anywhere in the text, above their first use or below: pages are cut before declarations are all read.
     for (const declaration of input.matchAll(/\[\s*style\s*:([^=\]]+)=([^\]]*)\]/gi)) {
-      if (/(^|[\s,])large($|[\s,])/i.test(declaration[2]!)) {
-        this.largeStyles.add(normalizeName(declaration[1]!))
+      if (/(^|[\s,])large($|[\s,])/i.test(required(declaration[2]))) {
+        this.largeStyles.add(normalizeName(required(declaration[1])))
       }
     }
     this.valuesKnown = valuesDeclaredIn(input, this.options.possibleValues)
@@ -210,13 +211,16 @@ class TextImporter {
     const stopsByName = new Map<string, boolean>()
     const playStops = (play: StoryNode): boolean => {
       const name = play.type === 'play' ? normalizeName(play.scene) : ''
-      if (!stopsByName.has(name)) {
-        // A scene playing itself is reported by the reference checks; meanwhile it is taken to come back.
-        stopsByName.set(name, false)
-        const scene = scenesByName.get(name)
-        stopsByName.set(name, scene !== undefined && alwaysStops(scene.nodes, playStops))
+      const known = stopsByName.get(name)
+      if (known !== undefined) {
+        return known
       }
-      return stopsByName.get(name)!
+      // A scene playing itself is reported by the reference checks; meanwhile it is taken to come back.
+      stopsByName.set(name, false)
+      const scene = scenesByName.get(name)
+      const stops = scene !== undefined && alwaysStops(scene.nodes, playStops)
+      stopsByName.set(name, stops)
+      return stops
     }
     const { unreachable, endlessLoops } = readingFlow(this.result.chapters.map(chapter => chapter.nodes), {
       scenes: this.result.scenes.map(scene => scene.nodes),
@@ -381,8 +385,8 @@ class TextImporter {
       this.addProblem('error', 'invalidStyle', lineNumber, invalidWord ?? text)
       return
     }
-    this.result.styles.push({ sourceLine: lineNumber, name: assignment!.name, properties: words.map(word => readStyleProperty(word)!) })
-    this.addNode({ type: 'definition', sourceLine: lineNumber, kind: 'style', name: assignment!.name })
+    this.result.styles.push({ sourceLine: lineNumber, name: required(assignment).name, properties: words.map(word => required(readStyleProperty(word))) })
+    this.addNode({ type: 'definition', sourceLine: lineNumber, kind: 'style', name: required(assignment).name })
   }
 
   private readOption(optionLine: string, lineNumber: number) {
@@ -398,7 +402,7 @@ class TextImporter {
     const timeoutTag = OPTION_TIMEOUT.exec(optionLine)
     const withoutTimeout = timeoutTag === null ? optionLine : optionLine.replace(timeoutTag[0], ' ')
     const conditionTag = OPTION_CONDITION.exec(withoutTimeout)
-    const condition = conditionTag === null ? undefined : readCondition(asInTags(conditionTag[1]!))
+    const condition = conditionTag === null ? undefined : readCondition(asInTags(required(conditionTag[1])))
     if (condition?.type === 'invalid') {
       this.addProblem('error', 'invalidCondition', lineNumber, condition.text)
     }
@@ -423,7 +427,7 @@ class TextImporter {
       case 'decision lasting':
       case 'decision multi lasting': {
         const declaration = readDecisionDeclaration(text)
-        const { multiple, lasting } = declarationKind(directive.name)!
+        const { multiple, lasting } = required(declarationKind(directive.name))
         if (declaration === null) {
           this.addProblem('error', 'invalidDecision', lineNumber, text)
         } else {
@@ -459,7 +463,7 @@ class TextImporter {
           return
         }
         this.flushPendingDirectives()
-        this.addNode({ type: 'take', sourceLine: lineNumber, into: take[1]!.trim(), end: take[2]!.toLowerCase() as 'first' | 'last', list: take[3]!.trim() })
+        this.addNode({ type: 'take', sourceLine: lineNumber, into: required(take[1]).trim(), end: required(take[2]).toLowerCase() as 'first' | 'last', list: required(take[3]).trim() })
         return
       }
       case 'character': {
@@ -478,7 +482,7 @@ class TextImporter {
         // Names are listed with commas, `[shown: Bag, Trust]`, which no name in a tag holds.
         const names = (directive.written ?? text).split(',').map(name => name.trim().replace(/\s+/g, ' ')).filter(name => name !== '')
         if (names.length > 0) {
-          this.result.shown.push({ sourceLine: lineNumber, names, when: SHOWN_DIRECTIVES[directive.name]! })
+          this.result.shown.push({ sourceLine: lineNumber, names, when: required(SHOWN_DIRECTIVES[directive.name]) })
         }
         return
       }
@@ -488,7 +492,7 @@ class TextImporter {
         if (declaration === null) {
           this.addProblem('error', 'invalidCounter', lineNumber, text)
         } else {
-          this.result.counters.push({ sourceLine: lineNumber, ...declaration, lasting: declarationKind(directive.name)!.lasting })
+          this.result.counters.push({ sourceLine: lineNumber, ...declaration, lasting: required(declarationKind(directive.name)).lasting })
           this.addNode({ type: 'definition', sourceLine: lineNumber, kind: 'counter', name: declaration.name })
         }
         return
@@ -531,7 +535,7 @@ class TextImporter {
             return
           }
           this.flushPendingDirectives()
-          const gridNode: GridNode = { type: 'grid', sourceLine: lineNumber, counter: grid[1]!.trim(), columns, rows, list: grid[4]!.trim(), character: grid[5]?.trim() ?? null, ...(marking === null ? {} : { marking: marking[1]!.trim() }) }
+          const gridNode: GridNode = { type: 'grid', sourceLine: lineNumber, counter: required(grid[1]).trim(), columns, rows, list: required(grid[4]).trim(), character: grid[5]?.trim() ?? null, ...(marking === null ? {} : { marking: required(marking[1]).trim() }) }
           this.addNode(gridNode)
           this.gridAwaitingCaption = gridNode
           return
@@ -543,7 +547,7 @@ class TextImporter {
       }
       case 'ask': {
         const assignment = text.includes('=') ? readAssignment(text) : { name: text, value: '' }
-        if (assignment === null || !isAskableName(assignment.name) || [...assignment.value].length > MAXIMUM_ASKED_NAME_LENGTH) {
+        if (assignment === null || !isAskableName(assignment.name) || Array.from(assignment.value).length > MAXIMUM_ASKED_NAME_LENGTH) {
           this.addProblem('error', 'invalidAsk', lineNumber, text === '' ? undefined : text)
           return
         }
@@ -739,13 +743,13 @@ class TextImporter {
       this.addProblem('error', 'emptyChoice', choice.sourceLine, choice.decision)
       return
     }
-    const timeouts = choice.options.filter(option => option.timeout === true)
-    if (choice.timeLimitMs !== undefined && timeouts.length === 0) {
+    const [firstTimeout, secondTimeout] = choice.options.filter(option => option.timeout === true)
+    if (choice.timeLimitMs !== undefined && firstTimeout === undefined) {
       this.addProblem('error', 'timedChoiceWithoutTimeout', choice.sourceLine, choice.decision)
-    } else if (choice.timeLimitMs === undefined && timeouts.length > 0) {
-      this.addProblem('error', 'timeoutWithoutTime', timeouts[0]!.sourceLine, choice.decision)
-    } else if (timeouts.length > 1) {
-      this.addProblem('error', 'severalTimeouts', timeouts[1]!.sourceLine, choice.decision)
+    } else if (choice.timeLimitMs === undefined && firstTimeout !== undefined) {
+      this.addProblem('error', 'timeoutWithoutTime', firstTimeout.sourceLine, choice.decision)
+    } else if (secondTimeout !== undefined) {
+      this.addProblem('error', 'severalTimeouts', secondTimeout.sourceLine, choice.decision)
     }
     // Players read a long list in a list that scrolls: past this many, they are told it is long.
     if (choice.options.length > MANY_OPTIONS) {

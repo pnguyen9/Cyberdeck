@@ -99,7 +99,7 @@ export function measuringValues(measureText: MeasureText, possible: PossibleValu
 
 /** What a player typed, as the story keeps it: trimmed, cut to the longest name allowed. */
 export function givenName(typed: string): string {
-  return [...typed.trim().replace(/\s+/g, ' ')].slice(0, MAXIMUM_ASKED_NAME_LENGTH).join('')
+  return Array.from(typed.trim().replace(/\s+/g, ' ')).slice(0, MAXIMUM_ASKED_NAME_LENGTH).join('')
 }
 
 /** What `{name}` shows, or undefined for a name the story does not know, which is left as written. */

@@ -9,6 +9,8 @@ import { drawsNumbers, newSeed } from '../runtime/chance'
 import { chaptersInOrder } from '../runtime/playableStory'
 import { EMPTY_STAGE, isStageLock, PAGES_PER_SCREENFUL, type CharacterOnStage, type GaugeOnStage, type StageLock } from '../runtime/stageState'
 import type { CounterState, DecisionState, LastingValues, NameState, RuntimeState } from '../runtime/storyRuntime'
+import { required } from '../required'
+import { withoutEntry } from '../omit'
 
 /**
  * A save file: plain JSON a player can read, with names wherever a person might look. Editing it
@@ -154,6 +156,7 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
         const expression = character?.expressions.find(candidate => candidate.id === onStage.expressionId)
         return character === undefined || expression === undefined
           ? []
+          // eslint-disable-next-line id-length -- x is the stage position's field in the story format
           : [{ name: character.name, expression: expression.name, x: onStage.x, facing: onStage.facing, ...(onStage.depth === 'middle' ? {} : { depth: onStage.depth }) }]
       }),
       ...(state.stage.cover === null ? {} : { cover: state.stage.cover }),
@@ -166,9 +169,10 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
       ...(state.stage.gauges.length === 0 ? {} : { gauges: state.stage.gauges.flatMap(({ counterId, look }): SavedGauge[] => {
         const counter = countersById.get(counterId)
         const maximum = look.maximum
+        const maximumCounter = maximum.type === 'amount' ? undefined : countersById.get(maximum.counterId)
         const of = counter === undefined ? undefined
           : maximum.type === 'amount' ? savedAmount(maximum.amount, counter)
-            : countersById.has(maximum.counterId) ? { counter: countersById.get(maximum.counterId)!.name } : undefined
+            : maximumCounter === undefined ? undefined : { counter: maximumCounter.name }
         if (counter === undefined || of === undefined) {
           return []
         }
@@ -200,12 +204,12 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
  * lost, `[counter lasting: Money]`.
  */
 export function withLasting(story: PlayableStory, state: RuntimeState, lasting: LastingValues): RuntimeState {
-  const decisions: Record<string, readonly string[]> = { ...state.decisions }
-  const counters: Record<string, number> = { ...state.counters }
+  let decisions: Record<string, readonly string[]> = { ...state.decisions }
+  let counters: Record<string, number> = { ...state.counters }
   for (const decision of story.project.decisions.filter(candidate => candidate.lasting === true)) {
     const values = Object.hasOwn(lasting.decisions, decision.id) ? lasting.decisions[decision.id] : undefined
     if (values === undefined) {
-      delete decisions[decision.id]
+      decisions = withoutEntry(decisions, decision.id)
     } else {
       decisions[decision.id] = values
     }
@@ -213,7 +217,7 @@ export function withLasting(story: PlayableStory, state: RuntimeState, lasting: 
   for (const counter of story.project.counters.filter(candidate => candidate.lasting === true)) {
     const count = Object.hasOwn(lasting.counters, counter.id) ? lasting.counters[counter.id] : undefined
     if (count === undefined) {
-      delete counters[counter.id]
+      counters = withoutEntry(counters, counter.id)
     } else {
       counters[counter.id] = count
     }
@@ -260,6 +264,7 @@ export function stateFromSave(story: PlayableStory, save: SaveData): RuntimeStat
       : [{
           characterId: character.id,
           expressionId: expression.id,
+          // eslint-disable-next-line id-length -- x is the stage position's field in the story format
           x: saved.x,
           facing: saved.facing,
           depth: saved.depth ?? 'middle',
@@ -299,7 +304,7 @@ export function stateFromSave(story: PlayableStory, save: SaveData): RuntimeStat
         if (counter === undefined || (typeof saved.of !== 'number' && maximumCounter === undefined)) {
           return []
         }
-        const maximum: StoredAskBound = typeof saved.of === 'number' ? { type: 'amount', amount: unitsFromSaved(saved.of, counter) } : { type: 'counter', counterId: maximumCounter!.id }
+        const maximum: StoredAskBound = typeof saved.of === 'number' ? { type: 'amount', amount: unitsFromSaved(saved.of, counter) } : { type: 'counter', counterId: required(maximumCounter).id }
         return [{ counterId: counter.id, look: { maximum, place: saved.place, color: saved.color ?? null, numbers: saved.numbers === true, label: saved.label ?? null } }]
       }),
     },

@@ -11,12 +11,13 @@ import {
   type StoredNode,
 } from '../src/index'
 import { monospaceLayout } from './monospaceLayout'
+import { required } from '../src/required'
 
 /** Identifiers `id-1`, `id-2`… and a fixed clock, so documents can be compared exactly. */
 function testEnvironment() {
   let nextId = 1
   return {
-    createId: () => `id-${nextId++}`,
+    createId: () => `id-${String(nextId++)}`,
     now: () => '2026-10-26T10:00:00.000Z',
   }
 }
@@ -124,7 +125,7 @@ describe('storeImport', () => {
     expect(confession.values.map(value => value.name)).toEqual(['Accept', 'Refuse'])
     const [accept, refuse] = confession.values
 
-    const chapter = stored.chapters[0]!
+    const chapter = required(stored.chapters[0])
     expect(nodesOfType(chapter, 'choice')[0]).toMatchObject({
       decisionId: confession.id,
       options: [{ text: 'Yes', valueId: accept?.id }, { text: 'No', valueId: refuse?.id }],
@@ -149,7 +150,7 @@ describe('storeImport', () => {
 
     const clues = named(second.project.decisions, 'Clues')
     expect(second.project.decisions).toHaveLength(1)
-    expect(nodesOfType(second.chapters[0]!, 'set')[0]).toMatchObject({ decisionId: clues.id, valueId: clues.values[1]?.id })
+    expect(nodesOfType(required(second.chapters[0]), 'set')[0]).toMatchObject({ decisionId: clues.id, valueId: clues.values[1]?.id })
   })
 
   it('refuses an import whose references were not checked', () => {
@@ -197,7 +198,7 @@ describe('storeImport', () => {
       const marie = named(stored.project.characters, 'Marie')
       const jules = named(stored.project.characters, 'Jules')
       const [normal, smile, sad] = marie.expressions
-      const [hi, bye] = nodesOfType(stored.chapters[0]!, 'page')
+      const [hi, bye] = nodesOfType(required(stored.chapters[0]), 'page')
 
       expect(hi).toMatchObject({
         speakerId: marie.id,
@@ -239,10 +240,11 @@ describe('storeImport', () => {
     it('stores positions as presets, exact percentages, or automatic placement', () => {
       const stored = storeImport(importLines(['[enter: marie] [enter: jules 35% facing-left slide-from-right 1s wait]', '[move: marie far-right instant]', 'Text.']),
         newProject(), { fileName: null }, testEnvironment())
-      const [text] = nodesOfType(stored.chapters[0]!, 'page')
+      const [text] = nodesOfType(required(stored.chapters[0]), 'page')
 
       expect(text?.commandsBefore).toMatchObject([
         { type: 'enter', placement: { type: 'auto' }, facing: null },
+        // eslint-disable-next-line id-length -- x is the stage position's field in the story format
         { type: 'enter', placement: { type: 'exact', x: 35 }, facing: 'left', animation: { kind: 'slide-from-right', durationMs: 1000, wait: true } },
         { type: 'move', placement: { type: 'preset', presetId: 'position-far-right' }, animation: { kind: 'instant', durationMs: null, wait: false } },
       ])
@@ -259,9 +261,9 @@ describe('isSupportedFormatVersion', () => {
   it('accepts the current version and older minor versions of the same major version', () => {
     const [major, minor] = FORMAT_VERSION.split('.').map(Number) as [number, number]
     expect(isSupportedFormatVersion(FORMAT_VERSION)).toBe(true)
-    expect(isSupportedFormatVersion(`${major}.0`)).toBe(true)
-    expect(isSupportedFormatVersion(`${major}.${minor + 1}`)).toBe(false)
-    expect(isSupportedFormatVersion(`${major + 1}.0`)).toBe(false)
+    expect(isSupportedFormatVersion(`${String(major)}.0`)).toBe(true)
+    expect(isSupportedFormatVersion(`${String(major)}.${String(minor + 1)}`)).toBe(false)
+    expect(isSupportedFormatVersion(`${String(major + 1)}.0`)).toBe(false)
     expect(isSupportedFormatVersion('not a version')).toBe(false)
   })
 })

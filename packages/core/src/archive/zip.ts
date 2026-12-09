@@ -5,6 +5,7 @@
  * stopped, checksums are verified, and paths that could leave their folder are refused.
  */
 import { ArchiveError } from './archiveError'
+import { required } from '../required'
 
 export interface ZipEntryToWrite {
   path: string
@@ -231,7 +232,7 @@ function findEndOfCentralDirectory(view: DataView): number {
 
 /** Inflates chunk by chunk, giving up as soon as the output exceeds what the entry declares. */
 async function inflate(data: Uint8Array<ArrayBuffer>, declaredSize: number, path: string): Promise<Uint8Array<ArrayBuffer>> {
-  const reader = new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader()
+  const reader = new Blob([data]).stream().pipeThrough<Uint8Array<ArrayBuffer>>(new DecompressionStream('deflate-raw')).getReader()
   const chunks: Uint8Array<ArrayBuffer>[] = []
   let length = 0
   try {
@@ -286,7 +287,7 @@ const CRC_TABLE = Uint32Array.from({ length: 256 }, (_, byte) => {
 function crc32(bytes: Uint8Array<ArrayBuffer>): number {
   let crc = 0xffffffff
   for (const byte of bytes) {
-    crc = CRC_TABLE[(crc ^ byte) & 0xff]! ^ (crc >>> 8)
+    crc = required(CRC_TABLE[(crc ^ byte) & 0xff]) ^ (crc >>> 8)
   }
   return (crc ^ 0xffffffff) >>> 0
 }

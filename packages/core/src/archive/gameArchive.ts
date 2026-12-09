@@ -9,6 +9,8 @@ import { drawsNumbers } from '../runtime/chance'
 import { normalizeName } from '../importer/storyNodes'
 import { ArchiveError } from './archiveError'
 import { isSafeArchivePath, readZip, writeZip, type ZipEntryToWrite } from './zip'
+import { required } from '../required'
+import { omit } from '../omit'
 
 /**
  * A game as players download it, a ZIP archive:
@@ -165,7 +167,7 @@ const RESERVED_WINDOWS_NAMES = /^(con|prn|aux|nul|com\d|lpt\d)$/i
  */
 export function mediaTypeOfFile(fileName: string, reported: string): string {
   const extension = fileName.split('.').pop()?.toLowerCase() ?? ''
-  return Object.hasOwn(MEDIA_TYPES_BY_EXTENSION, extension) ? MEDIA_TYPES_BY_EXTENSION[extension]! : reported
+  return (Object.hasOwn(MEDIA_TYPES_BY_EXTENSION, extension) ? MEDIA_TYPES_BY_EXTENSION[extension] : undefined) ?? reported
 }
 
 export function isSupportedAssetMediaType(mediaType: string): boolean {
@@ -179,7 +181,7 @@ export async function createGameArchive(source: GameArchiveSource): Promise<Uint
   if (unknownChapterId !== undefined) {
     throw new Error(`No chapter ${unknownChapterId} in the project`)
   }
-  const included = project.chapterOrder.filter(chapterId => includedChapterIds.includes(chapterId)).map(chapterId => chaptersById.get(chapterId)!)
+  const included = project.chapterOrder.filter(chapterId => includedChapterIds.includes(chapterId)).map(chapterId => required(chaptersById.get(chapterId)))
   const scenes = project.sceneOrder.map(sceneId => {
     const scene = chaptersById.get(sceneId)
     if (scene === undefined) {
@@ -190,7 +192,7 @@ export async function createGameArchive(source: GameArchiveSource): Promise<Uint
 
   // Each language players get has a text for every chapter shipped and every scene: none hollow.
   const storyLanguages = languagesOf(project)
-  const first = storyLanguages[0]!
+  const first = required(storyLanguages[0], 'story language')
   const languages = storyLanguages.filter(language => (source.languages ?? storyLanguages).includes(language))
   if (!languages.includes(first)) {
     throw new Error(`A game always carries the story's first language, ${first}`)
@@ -203,7 +205,7 @@ export async function createGameArchive(source: GameArchiveSource): Promise<Uint
 
   const release = source.release.trim()
   if (release === '' || release.length > MAXIMUM_RELEASE_LENGTH) {
-    throw new Error(`A release needs 1 to ${MAXIMUM_RELEASE_LENGTH} characters`)
+    throw new Error(`A release needs 1 to ${String(MAXIMUM_RELEASE_LENGTH)} characters`)
   }
 
   const assetFiles: Record<string, ArchivedAssetFile> = {}
@@ -373,7 +375,9 @@ function textsShownBy(node: StoredNode): string[] {
  * A chapter as players get it, in the languages they get: without where it was imported from, nor
  * where definitions are written, which play nothing.
  */
-function forPlayers({ importedFrom: _editorHistory, translations, hollow: _hollow, ...chapter }: ChapterDocument, formatVersion: string, languages: readonly string[]): ChapterDocument {
+function forPlayers(document: ChapterDocument, formatVersion: string, languages: readonly string[]): ChapterDocument {
+  const { translations } = document
+  const chapter = omit(document, 'importedFrom', 'translations', 'hollow')
   const withoutDefinitions = (nodes: readonly StoredNode[]): StoredNode[] => nodes
     .filter(node => node.type !== 'definition')
     .map(node => mapInnerLists(node, list => withoutDefinitions(list.nodes)))
@@ -575,7 +579,7 @@ function assetFolderAndName(project: ProjectDocument, assetId: string): { folder
 function uniquePath({ folder, name }: { folder: string; name: string }, extension: string, takenPaths: Set<string>): string {
   const baseName = safeFileName(name)
   for (let number = 1; ; number++) {
-    const path = `${folder}/${number === 1 ? baseName : `${baseName} ${number}`}.${extension}`
+    const path = `${folder}/${number === 1 ? baseName : `${baseName} ${String(number)}`}.${extension}`
     if (!takenPaths.has(path.toLocaleLowerCase())) {
       takenPaths.add(path.toLocaleLowerCase())
       return path
@@ -608,7 +612,7 @@ export function checkGameManifest(value: unknown): GameManifest {
       throw new ArchiveError({ code: 'newerPlayer' })
     }
     if (typeof fields.release !== 'string' || fields.release.trim() === '' || fields.release.length > MAXIMUM_RELEASE_LENGTH) {
-      throw new DocumentError('game.release', `1 to ${MAXIMUM_RELEASE_LENGTH} characters`)
+      throw new DocumentError('game.release', `1 to ${String(MAXIMUM_RELEASE_LENGTH)} characters`)
     }
     if (typeof fields.exportedAt !== 'string' || Number.isNaN(Date.parse(fields.exportedAt))) {
       throw new DocumentError('game.exportedAt', 'a date')
@@ -621,7 +625,7 @@ export function checkGameManifest(value: unknown): GameManifest {
     const chapterList = Array.isArray(fields.chapters) ? fields.chapters : []
     const chapters = chapterList.map((chapter: unknown, index): ArchivedChapter => {
       const chapterFields = typeof chapter === 'object' && chapter !== null ? chapter as Record<string, unknown> : {}
-      const path = `game.chapters[${index}]`
+      const path = `game.chapters[${String(index)}]`
       if (typeof chapterFields.id !== 'string' || !isPlainIdentifier(chapterFields.id)) {
         throw new DocumentError(`${path}.id`, 'a plain identifier')
       }
@@ -651,7 +655,7 @@ export function checkGameManifest(value: unknown): GameManifest {
     }
     project.sceneOrder.forEach((sceneId, index) => {
       if (!isPlainIdentifier(sceneId)) {
-        throw new DocumentError(`game.project.sceneOrder[${index}]`, 'a plain identifier')
+        throw new DocumentError(`game.project.sceneOrder[${String(index)}]`, 'a plain identifier')
       }
     })
 

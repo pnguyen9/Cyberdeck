@@ -11,6 +11,7 @@ import {
   type ChapterDocument,
 } from '../../src/index'
 import { storyFromText } from './storyFromText'
+import { required } from '../../src/required'
 
 describe('voices and videos', () => {
   it('are cues: a voice is one of the sounds, a video an entry of its own, both reached once', () => {
@@ -43,23 +44,23 @@ describe('voices and videos', () => {
 
   it('take their files by name: a video file goes to the video of its name', () => {
     const { project } = storyFromText(['[video: Opening Credits]', 'Hello.'])
-    expect(matchAssetFile('opening_credits.webm', 'video/webm', project)).toEqual({ type: 'video', videoId: project.videos[0]!.id })
+    expect(matchAssetFile('opening_credits.webm', 'video/webm', project)).toEqual({ type: 'video', videoId: required(project.videos[0]).id })
     expect(matchAssetFile('opening_credits.png', 'image/png', project)).toBeNull()
   })
 
   it('take their captions from a .vtt file of the same name, and need Datajack 1.3 then', async () => {
     const story = storyFromText(['[video: Opening]', 'Hello.'])
     const target = matchAssetFile('opening.vtt', 'text/vtt', story.project)
-    expect(target).toEqual({ type: 'captions', videoId: story.project.videos[0]!.id })
+    expect(target).toEqual({ type: 'captions', videoId: required(story.project.videos[0]).id })
     const video = { id: 'asset-1', fileName: 'opening.mp4', mediaType: 'video/mp4', byteSize: 3 }
     const captions = { id: 'asset-2', fileName: 'opening.vtt', mediaType: 'text/vtt', byteSize: 6 }
-    const project = assignAsset(assignAsset(story.project, { type: 'video', videoId: story.project.videos[0]!.id }, video), target!, captions)
+    const project = assignAsset(assignAsset(story.project, { type: 'video', videoId: required(story.project.videos[0]).id }, video), required(target), captions)
     expect(project.videos[0]).toMatchObject({ assetId: 'asset-1', captionsAssetId: 'asset-2' })
     const archive = await readGameArchive(await createGameArchive({
       project,
       chapters: story.chapters,
       includedChapterIds: project.chapterOrder,
-      readAsset: async asset => new Uint8Array(asset.id === 'asset-1' ? [1, 2, 3] : [87, 69, 66, 86, 84, 84]),
+      readAsset: asset => Promise.resolve(new Uint8Array(asset.id === 'asset-1' ? [1, 2, 3] : [87, 69, 66, 86, 84, 84])),
       release: '1',
       exportedAt: new Date('2026-10-28T10:00:00.000Z'),
     }))
@@ -77,13 +78,13 @@ describe('voices and videos', () => {
       project,
       chapters,
       includedChapterIds: project.chapterOrder,
-      readAsset: async () => new Uint8Array([1, 2, 3]),
+      readAsset: () => Promise.resolve(new Uint8Array([1, 2, 3])),
       release: '1',
       exportedAt: new Date('2026-10-28T10:00:00.000Z'),
     })
     const archive = await readGameArchive(bytes)
     expect(archive.manifest.assetFiles['asset-1']?.path).toBe('assets/videos/Opening.mp4')
     expect(archive.manifest.project.formatVersion).toBe('1.3')
-    expect(flattenStoredNodes(archive.chapters[0]!.nodes)[0]).toMatchObject({ type: 'page', commandsBefore: [{ type: 'video' }] })
+    expect(flattenStoredNodes(required(archive.chapters[0]).nodes)[0]).toMatchObject({ type: 'page', commandsBefore: [{ type: 'video' }] })
   })
 })

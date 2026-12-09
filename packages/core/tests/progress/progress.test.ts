@@ -24,6 +24,7 @@ import {
 import { storyFromText } from '../runtime/storyFromText'
 import { pointKeyOf, stagedPointKeyOf } from '../../src/progress/progress'
 import { findGuidedPath } from '../../src/progress/guidedSearch'
+import { required } from '../../src/required'
 
 const NOW = '2026-10-26T12:00:00.000Z'
 
@@ -53,7 +54,7 @@ function play(story: PlayableStory, progress: ProgressData, optionTexts: string[
       const wanted = remaining.shift()
       const option = step.choice.options.find(candidate => candidate.text === wanted)
       if (option === undefined) {
-        throw new Error(`No option ${wanted} among ${step.choice.options.map(candidate => candidate.text).join(', ')}`)
+        throw new Error(`No option ${String(wanted)} among ${step.choice.options.map(candidate => candidate.text).join(', ')}`)
       }
       pending = { pointKey: recorded.pointKey, optionId: option.id }
       runtime.choose(option.id)
@@ -76,10 +77,10 @@ describe('progress', () => {
     progress = play(story, progress, ['Smile', 'Blue hat', 'Open'])
 
     expect(progress.points).toHaveLength(3)
-    const hat = progress.points[1]!
+    const hat = required(progress.points[1])
     expect(hat.taken.map(option => option.next)).toEqual([
-      { type: 'point', key: progress.points[2]!.key },
-      { type: 'point', key: progress.points[2]!.key },
+      { type: 'point', key: required(progress.points[2]).key },
+      { type: 'point', key: required(progress.points[2]).key },
     ])
 
     progress = play(story, progress, ['Frown', 'Red hat', 'Leave'])
@@ -98,9 +99,9 @@ describe('progress', () => {
     }
     const twice = playThrough(playThrough(emptyProgress(story)))
     expect(twice.points).toHaveLength(1)
-    const moneyId = story.project.counters.find(counter => counter.name === 'Money')!.id
-    const fromPoint = withLasting(story, stateFromSave(story, twice.points[0]!.save), twice.lasting!)
-    expect([stateFromSave(story, twice.points[0]!.save).counters[moneyId], fromPoint.counters[moneyId]]).toEqual([undefined, 200])
+    const moneyId = required(story.project.counters.find(counter => counter.name === 'Money')).id
+    const fromPoint = withLasting(story, stateFromSave(story, required(twice.points[0]).save), required(twice.lasting))
+    expect([stateFromSave(story, required(twice.points[0]).save).counters[moneyId], fromPoint.counters[moneyId]]).toEqual([undefined, 200])
   })
 
   it('keeps apart arrivals at a choice inside a loop that differ on what the loop tests before it', () => {
@@ -134,30 +135,30 @@ describe('progress', () => {
       runtime.start(seed)
       progress = play(story, progress, ['Get up', 'Walk'], runtime)
     }
-    const walks = progress.points.filter(point => point.choiceId !== progress.points[0]!.choiceId)
+    const walks = progress.points.filter(point => point.choiceId !== required(progress.points[0]).choiceId)
     expect(walks).toHaveLength(2)
-    expect(progress.points[0]!.taken).toEqual(walks.map(walk => ({ optionId: progress.points[0]!.taken[0]!.optionId, next: { type: 'point', key: walk.key } })))
+    expect(required(progress.points[0]).taken).toEqual(walks.map(walk => ({ optionId: required(required(progress.points[0]).taken[0]).optionId, next: { type: 'point', key: walk.key } })))
   })
 
   it('records the pages read once', () => {
     const story = storyFromText(STORY)
     const progress = play(story, emptyProgress(story), ['Smile', 'Red hat', 'Open'])
     expect(progress.readPageIds).toHaveLength(3)
-    expect(recordPageRead(progress, progress.readPageIds[0]!)).toBe(progress)
+    expect(recordPageRead(progress, required(progress.readPageIds[0]))).toBe(progress)
   })
 
   it('resumes a point exactly, so that another option joins the same map', () => {
     const story = storyFromText(STORY)
     let progress = play(story, emptyProgress(story), ['Frown', 'Red hat', 'Open'])
-    const door = progress.points[2]!
+    const door = required(progress.points[2])
 
     const runtime = new StoryRuntime(story)
     runtime.restoreState(stateFromSave(story, door.save))
     progress = play(story, progress, ['Leave'], runtime)
 
     expect(progress.points).toHaveLength(3)
-    const empty = story.project.endings.find(ending => ending.name === 'Empty')!
-    expect(progress.points[2]!.taken.map(option => option.next)).toEqual([
+    const empty = required(story.project.endings.find(ending => ending.name === 'Empty'))
+    expect(required(progress.points[2]).taken.map(option => option.next)).toEqual([
       { type: 'end', endingId: empty.id },
       { type: 'end', endingId: null },
     ])
@@ -171,7 +172,7 @@ describe('progress', () => {
     ])
     const runtime = startedRuntime(story)
     const first = runtime.snapshot.step
-    runtime.choose(first.type === 'choice' ? first.choice.options[0]!.id : '')
+    runtime.choose(first.type === 'choice' ? required(first.choice.options[0]).id : '')
     const reached = recordChoiceReached(emptyProgress(story), story, runtime.exportState(), null, NOW)
 
     // Through a save, as when the map is closed or a point played from: the decision unset is no longer there.
@@ -180,7 +181,7 @@ describe('progress', () => {
     const again = recordChoiceReached(reached.progress, story, resumed.exportState(), null, NOW)
     expect([again.progress.points.length, again.pointKey]).toEqual([1, reached.pointKey])
 
-    const point = reached.progress.points[0]!
+    const point = required(reached.progress.points[0])
     const keyBefore = pointKeyOf(point.choiceId, point.save, decisionsTestedFrom(story, point.choiceId), { keepsUnset: true })
     expect(keyBefore).not.toBe(point.key)
     const joined = recordChoiceReached({ ...reached.progress, points: [{ ...point, key: keyBefore }] }, story, runtime.exportState(), null, NOW)
@@ -202,17 +203,17 @@ describe('progress', () => {
 describe('the map', () => {
   it('searches for an ending only some values open, and draws its way', () => {
     // Three days, each raising one bond: only a player who chose Mika twice may see her ending.
-    const days = [1, 2, 3].flatMap(day => [`[choice: Day${day}]`, '> Mika = Mika', '> Sota = Sota', '> Rest = Rest', `[if: Day${day} is Mika]`, '[add: MikaBond 1]', `[else if: Day${day} is Sota]`, '[add: SotaBond 1]', '[end]', `Day ${day} ends.`])
+    const days = [1, 2, 3].flatMap(day => [`[choice: Day${String(day)}]`, '> Mika = Mika', '> Sota = Sota', '> Rest = Rest', `[if: Day${String(day)} is Mika]`, '[add: MikaBond 1]', `[else if: Day${String(day)} is Sota]`, '[add: SotaBond 1]', '[end]', `Day ${String(day)} ends.`])
     const story = storyFromText(['[counter: MikaBond = 0]', '[counter: SotaBond = 0]', ...days, '[choice: Evening]', '> Find Mika = Mika [if: MikaBond >= 2]', '> Go home = Home', '[if: Evening is Mika]', '[ending: Fireworks]', '[end]', '[ending: Quiet]'])
-    const fireworks = story.chapters[0]!.nodes.flatMap(function find(node): string[] {
+    const fireworks = required(required(story.chapters[0]).nodes.flatMap(function find(node): string[] {
       return node.type === 'ending' && story.project.endings.find(ending => ending.id === node.endingId)?.name === 'Fireworks' ? [node.id] : node.type === 'condition' ? node.branches.flatMap(branch => branch.nodes.flatMap(find)) : []
-    })[0]!
+    })[0])
     const path = findGuidedPath(story, fireworks)
     expect(path).not.toBeNull()
-    const { progress, isWhole } = exploreStory(story)
+    const { progress, isWhole } = exploreStory(story, () => 0)
     expect([progress.endingIds.length, isWhole]).toEqual([2, true])
     // The option only those values open is played from the map from a path where it is offered.
-    const evening = layOutProgressMap(progress, story).nodes.flatMap(node => node.type === 'point' && node.decisionName === 'Evening' ? [node] : [])[0]!
+    const evening = required(layOutProgressMap(progress, story).nodes.flatMap(node => node.type === 'point' && node.decisionName === 'Evening' ? [node] : [])[0])
     const mika = evening.options.find(option => option.text === 'Find Mika')
     const runtime = new StoryRuntime(story)
     runtime.restoreState(stateFromSave(story, mika?.offeredIn ?? evening.point.save))
@@ -223,21 +224,21 @@ describe('the map', () => {
   it('draws a choice a loop asks again as a point after the first, every line going forward', () => {
     // Two stops of an afternoon, each a place and, at the shop, a scene with its own choice.
     const story = storyFromText(['[set: Slots = 0]', '[loop]', '[choice: Where]', '> The shop = Shop', '> The library = Library', '[if: Where is Shop]', '[play: Shop]', '[end]', '[add: Slots 1]', '[if: Slots >= 2]', '[break]', '[end]', '[end]', '[ending: Home]', '', '# Scene: Shop', '[choice: Dango]', '> Sweet = Sweet', '> Plain = Plain', 'Thanks!'])
-    const map = layOutProgressMap(exploreStory(story).progress, story)
+    const map = layOutProgressMap(exploreStory(story, () => 0).progress, story)
     const columnOf = new Map(map.nodes.map(node => [node.key, node.column]))
     const names = map.nodes.flatMap(node => node.type === 'point' ? [node.decisionName] : []).sort()
     expect(names).toEqual(['Dango', 'Dango', 'Where', 'Where'])
-    expect(map.edges.every(edge => columnOf.get(edge.to)! > columnOf.get(edge.from)!)).toBe(true)
+    expect(map.edges.every(edge => required(columnOf.get(edge.to)) > required(columnOf.get(edge.from)))).toBe(true)
   })
 
   it('explores every path of the story, each choice one point, every option taken, every ending found', () => {
     const story = storyFromText(STORY)
-    const { progress, isWhole } = exploreStory(story)
+    const { progress, isWhole } = exploreStory(story, () => 0)
     const map = layOutProgressMap(progress, story)
     expect(isWhole).toBe(true)
     expect([...progress.endingIds].sort()).toEqual(story.project.endings.map(ending => ending.id).sort())
     expect(map.nodes.every(node => node.type !== 'point' || node.options.every(option => option.isTaken))).toBe(true)
-    expect(map.nodes.filter(node => node.type === 'point').map(node => node.type === 'point' ? node.decisionName : '').sort()).toEqual(['Door', 'Hat', 'Mood'])
+    expect(map.nodes.filter(node => node.type === 'point').map(node => node.decisionName).sort()).toEqual(['Door', 'Hat', 'Mood'])
   })
 
   it('joins paths that reach a choice with different stages, and keeps points recorded with the stage', () => {
@@ -245,17 +246,17 @@ describe('the map', () => {
     const story = storyFromText(lines)
     let progress = play(story, emptyProgress(story), ['Park', 'Home'])
     progress = play(story, progress, ['Street', 'Home'])
-    expect(progress.points.map(point => point.choiceId === story.chapters[0]!.nodes.at(-2)?.id ? 'Then' : 'Way')).toEqual(['Way', 'Then'])
+    expect(progress.points.map(point => point.choiceId === required(story.chapters[0]).nodes.at(-2)?.id ? 'Then' : 'Way')).toEqual(['Way', 'Then'])
 
     // A point keyed the way it was before 3.2, the stage in its key: the same arrival joins it.
     const runtime = startedRuntime(story)
     const first = runtime.snapshot.step
-    runtime.choose(first.type === 'choice' ? first.choice.options[0]!.id : '')
+    runtime.choose(first.type === 'choice' ? required(first.choice.options[0]).id : '')
     while (runtime.snapshot.step.type === 'page') {
       runtime.next()
     }
     const fresh = recordChoiceReached(emptyProgress(story), story, runtime.exportState(), null, NOW).progress
-    const point = fresh.points[0]!
+    const point = required(fresh.points[0])
     const legacyKey = stagedPointKeyOf(point.choiceId, point.save, decisionsTestedFrom(story, point.choiceId))
     expect(legacyKey).not.toBe(point.key)
     const legacy = { ...fresh, points: [{ ...point, key: legacyKey }] }
@@ -272,7 +273,7 @@ describe('the map', () => {
     }
     const reached = recordChoiceReached(emptyProgress(story), story, runtime.exportState(), null, NOW)
     const step = runtime.snapshot.step
-    const smile = step.type === 'choice' ? step.choice.options[0]!.id : ''
+    const smile = step.type === 'choice' ? required(step.choice.options[0]).id : ''
     const picked = { pointKey: reached.pointKey, optionId: smile }
     let progress = recordOptionPicked(reached.progress, picked)
     expect(progress.points[0]?.taken).toEqual([{ optionId: smile, next: null }])
@@ -284,7 +285,7 @@ describe('the map', () => {
       runtime.next()
     }
     progress = recordChoiceReached(progress, story, runtime.exportState(), autosave?.arrivedBy ?? null, NOW).progress
-    expect(progress.points[0]?.taken).toEqual([{ optionId: smile, next: { type: 'point', key: progress.points[1]!.key } }])
+    expect(progress.points[0]?.taken).toEqual([{ optionId: smile, next: { type: 'point', key: required(progress.points[1]).key } }])
   })
 
   it('shows each option with the values its point held, as the choice did', () => {
@@ -301,8 +302,8 @@ describe('the map', () => {
     const map = layOutProgressMap(progress, story)
 
     const shown = map.nodes.map(node => node.type === 'point'
-      ? `${node.decisionName} @${node.column},${node.row} [${node.options.map(option => `${option.text}${option.isTaken ? '' : '?'}`).join(', ')}]`
-      : `end ${node.endingName ?? '(plain)'} @${node.column},${node.row}`)
+      ? `${node.decisionName} @${String(node.column)},${String(node.row)} [${node.options.map(option => `${option.text}${option.isTaken ? '' : '?'}`).join(', ')}]`
+      : `end ${node.endingName ?? '(plain)'} @${String(node.column)},${String(node.row)}`)
     expect(shown).toEqual([
       'Mood @0,0 [Smile, Frown]',
       'Hat @1,0 [Red hat, Blue hat?]',
@@ -341,7 +342,7 @@ describe('progress brought from elsewhere', () => {
     }
     const merged = mergeProgress(own, brought)
     expect(merged.points.map(point => point.key)).toEqual(['door', 'hall'])
-    expect(merged.points[0]!.taken).toEqual([{ optionId: 'open', next: { type: 'end', endingId: 'out' } }, { optionId: 'knock', next: { type: 'point', key: 'hall' } }])
+    expect(required(merged.points[0]).taken).toEqual([{ optionId: 'open', next: { type: 'end', endingId: 'out' } }, { optionId: 'knock', next: { type: 'point', key: 'hall' } }])
     expect([merged.endingIds, merged.readPageIds, merged.lasting]).toEqual([['out', 'in'], ['p1', 'p2'], { decisions: {}, counters: { Coins: 7 } }])
   })
 })
@@ -351,7 +352,7 @@ describe('points of the map', () => {
     const story = storyFromText(['[choice: Door]', '> Open = Open', '> Leave = Leave', '[if: Door is Open]', 'In.', '[ending: Party]', '[end]', 'Out.', '[ending: Gone]'])
     let progress = play(story, emptyProgress(story), ['Leave'])
     progress = play(story, progress, ['Open'])
-    const ends = layOutProgressMap(progress, story).nodes.flatMap(node => node.type === 'end' ? [`${node.endingName} @${node.row}`] : [])
+    const ends = layOutProgressMap(progress, story).nodes.flatMap(node => node.type === 'end' ? [`${String(node.endingName)} @${String(node.row)}`] : [])
     expect(ends.sort()).toEqual(['Gone @1', 'Party @0'])
   })
 
@@ -379,9 +380,9 @@ describe('lines of the map', () => {
 
   it('say the option they follow where their point branches: its text, or its value when the text is long', () => {
     const story = storyFromText(STOPS)
-    const map = layOutProgressMap(exploreStory(story).progress, story)
+    const map = layOutProgressMap(exploreStory(story, () => 0).progress, story)
     const names = new Map(map.nodes.map(node => [node.key, node.type === 'point' ? node.decisionName : 'end']))
-    const lines = map.edges.map(edge => `${names.get(edge.from)} > ${names.get(edge.to)}: ${edge.label ?? '-'}`).sort()
+    const lines = map.edges.map(edge => `${String(names.get(edge.from))} > ${String(names.get(edge.to))}: ${edge.label ?? '-'}`).sort()
     expect(lines).toEqual(['Dango > Night: Plain', 'Dango > Night: Sweet', 'Night > end: -', 'Where > Dango: The shop', 'Where > Night: Home'])
   })
 
@@ -392,12 +393,12 @@ describe('lines of the map', () => {
 
   it('go under a point in their way, below its row, and straight on when none is', () => {
     const story = storyFromText(STOPS)
-    const map = layOutProgressMap(exploreStory(story).progress, story)
+    const map = layOutProgressMap(exploreStory(story, () => 0).progress, story)
     const nodeOf = new Map(map.nodes.map(node => [node.key, node]))
-    const home = map.edges.find(edge => edge.label === 'Home')!
-    const dango = map.nodes.find(node => node.type === 'point' && node.decisionName === 'Dango')!
+    const home = required(map.edges.find(edge => edge.label === 'Home'))
+    const dango = required(map.nodes.find(node => node.type === 'point' && node.decisionName === 'Dango'))
     // Home skips the column of Dango, which stands on its row.
-    expect([nodeOf.get(home.from)!.row, dango.row, nodeOf.get(home.to)!.row]).toEqual([0, 0, 0])
+    expect([required(nodeOf.get(home.from)).row, dango.row, required(nodeOf.get(home.to)).row]).toEqual([0, 0, 0])
     expect(home.under).toBe(0)
     expect(map.edges.filter(edge => edge !== home).every(edge => edge.under === null)).toBe(true)
   })

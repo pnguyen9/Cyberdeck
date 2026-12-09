@@ -12,6 +12,7 @@ import {
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from './storyFromText'
+import { required } from '../../src/required'
 
 const STORY = [
   '[if: hour >= 22 or hour < 6]',
@@ -58,7 +59,7 @@ describe('the clock’s counters', () => {
   it('cannot be changed, and leave the name to a decision or a counter the story declares', () => {
     const problems = (lines: string[]) => {
       const imported = importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
-      return checkReferences(imported).map(problem => `${problem.code} ${problem.subject}`)
+      return checkReferences(imported).map(problem => `${problem.code} ${String(problem.subject)}`)
     }
     expect(problems(['[set: hour = 3]', '[add: time away 5]', 'Hi.'])).toEqual(['clockReadOnly hour', 'clockReadOnly time away'])
     expect(problems(['[counter: hour = 9]', '[add: hour 1]', 'Hi.'])).toEqual([])
@@ -92,12 +93,12 @@ describe('values changed by hand, as an author testing the story', () => {
       runtime.next()
       return shownText(runtime)
     }
-    const way = story.project.decisions[0]!
-    const coins = story.project.counters[0]!
-    const cat = story.project.memories[0]!
+    const way = required(story.project.decisions[0])
+    const coins = required(story.project.counters[0])
+    const cat = required(story.project.memories[0])
     expect(playThrough(() => undefined)).toBe('Nothing.')
     expect(playThrough(runtime => {
-      runtime.change({ type: 'decision', decisionId: way.id, valueIds: [way.values[1]!.id] })
+      runtime.change({ type: 'decision', decisionId: way.id, valueIds: [required(way.values[1]).id] })
       runtime.change({ type: 'counter', counterId: coins.id, units: 9 })
     })).toBe('Rich, on the right.')
     expect(playThrough(runtime => runtime.change({ type: 'memory', memoryId: cat.id, isHeld: true }))).toBe('The cat knows you.')

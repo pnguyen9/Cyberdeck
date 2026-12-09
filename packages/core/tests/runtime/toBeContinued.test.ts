@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { exportText, playerFormatVersion, stateFromSave, StoryRuntime, toSave } from '../../src/index'
 import { storyFromText } from './storyFromText'
+import { required } from '../../src/required'
 
 const STORY = [
   '[to be continued: The story goes on in the next update.]',
@@ -23,7 +24,7 @@ describe('what a game says on running out of chapters', () => {
     const continuedAfter = (option: number) => {
       const runtime = new StoryRuntime(story)
       runtime.start()
-      runtime.choose(story.chapters[0]!.nodes.flatMap(node => node.type === 'choice' ? node.options : [])[option]!.id)
+      runtime.choose(required(required(story.chapters[0]).nodes.flatMap(node => node.type === 'choice' ? node.options : [])[option]).id)
       return runtime
     }
     const marie = continuedAfter(0)

@@ -141,6 +141,7 @@ export class StageRegistry {
   /** Preset names were checked by the import, which only recognizes the project's presets. */
   placement(position: PositionWord): Placement {
     if (position.type === 'exact') {
+      // eslint-disable-next-line id-length -- x is the stage position's field in the story format
       return { type: 'exact', x: position.x }
     }
     const preset = findNamed([...this.positions], position.name)

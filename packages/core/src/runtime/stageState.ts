@@ -1,4 +1,5 @@
 import type { AnimationKind, AnimationSpec, Depth, Facing, FadeColor, GaugeLook, Placement, PositionPreset, StageCommand, StageDefaults, StoredGauge, TintName } from '../format/storyFormat'
+import { omit } from '../omit'
 
 /** An animation with the project defaults filled in. */
 export interface ResolvedAnimation {
@@ -202,6 +203,7 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
       const character: CharacterOnStage = {
         characterId: command.characterId,
         expressionId: command.expressionId,
+        // eslint-disable-next-line id-length -- x is the stage position's field in the story format
         x: placementX(command.placement, others, context),
         facing: command.facing,
         depth: command.depth ?? 'middle',
@@ -222,13 +224,14 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
     case 'move':
       return updateCharacter(stage, command.characterId, onStage => ({
         ...onStage,
+        // eslint-disable-next-line id-length -- x is the stage position's field in the story format
         x: command.placement === null ? onStage.x : placementX(command.placement, stage.characters.filter(other => other.characterId !== command.characterId), context),
         depth: command.depth ?? onStage.depth,
         moveDurationMs: command.animation.kind === 'instant' ? 0 : command.animation.durationMs ?? context.defaults.move.durationMs,
       }))
     case 'expression':
       return updateCharacter(stage, command.characterId, onStage => {
-        const { turnMs: _, ...changed } = onStage
+        const changed = omit(onStage, 'turnMs')
         return { ...changed, expressionId: command.expressionId, ...(command.turn === undefined ? {} : { turnMs: command.turn.durationMs }) }
       })
     case 'wait':
@@ -281,8 +284,8 @@ function placementX(placement: Placement, others: CharacterOnStage[], context: S
     case 'preset':
       return context.presetX(placement.presetId) ?? CENTER_X
     case 'auto': {
-      const isFree = (x: number) => others.every(other => Math.abs(other.x - x) >= SAME_SPOT_DISTANCE)
-      const freeSlot = AUTOMATIC_SLOTS.map(slot => context.presetX(slot)).find(x => x !== undefined && isFree(x))
+      const isFree = (slotX: number) => others.every(other => Math.abs(other.x - slotX) >= SAME_SPOT_DISTANCE)
+      const freeSlot = AUTOMATIC_SLOTS.map(slot => context.presetX(slot)).find(slotX => slotX !== undefined && isFree(slotX))
       return freeSlot ?? CENTER_X
     }
   }

@@ -1,5 +1,6 @@
 import { normalizeName } from '../importer/storyNodes'
 import type { ListPlace, ListValue, ProjectDocument, StoryList } from './storyFormat'
+import { required } from '../required'
 
 /**
  * Lists, `[list: Board = 16 × none]`: a place is written after the list's name, a number or a
@@ -20,7 +21,7 @@ export function readListItems(text: string): string[] | null {
   const repeated = /^(\d{1,4})\s*[×x*]\s*(\S.*)$/i.exec(trimmed)
   if (repeated !== null) {
     const count = Number(repeated[1])
-    return count > 0 && count <= 2000 ? Array.from({ length: count }, () => repeated[2]!.trim()) : null
+    return count > 0 && count <= 2000 ? Array.from({ length: count }, () => required(repeated[2]).trim()) : null
   }
   const items = trimmed.split('|').map(item => item.trim())
   return items.some(item => item === '') ? null : items

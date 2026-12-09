@@ -1,7 +1,7 @@
 import { checkReferences, createProject, importText, storeImport } from '../../src/index'
 import type { PlayableStory } from '../../src/runtime/playableStory'
 
-const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => [...text].length }
+const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 
 /** Builds a story the way Cyberdeck will: import, check, store. Fails on any error, so tests start from valid stories. */
 export function storyFromText(lines: string[]): PlayableStory {

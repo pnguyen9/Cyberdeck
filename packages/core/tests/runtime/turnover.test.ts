@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { checkProjectDocument, exportText, playerFormatVersion, StoryRuntime, waitMillisecondsOf, type StageCommand } from '../../src/index'
 import { storyFromText } from './storyFromText'
+import { required } from '../../src/required'
 
 function expressionOf(runtime: StoryRuntime, story: ReturnType<typeof storyFromText>): string | undefined {
   const onStage = runtime.snapshot.stage.characters[0]
@@ -67,7 +68,7 @@ describe('a picture turning over', () => {
     expect(runtime.snapshot.stage.characters[0]?.turnMs).toBe(600)
     runtime.next()
     expect(runtime.snapshot.stage.characters[0]?.turnMs).toBeUndefined()
-    const turned = turnOf(story)[0]!
+    const turned = required(turnOf(story)[0])
     expect(waitMillisecondsOf({ type: 'expression', characterId: 'c', expressionId: 'e', turn: turned }, runtime.context)).toBe(600)
     expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain('[card: ace flip 0.6s wait]')
     expect(playerFormatVersion(story.project, story.chapters)).toBe('3.1')

@@ -18,6 +18,8 @@ import { savedAmount, scaleOf, unitsFromText, wholeAmount, writtenAmount } from 
 import { valuesReader, type HeldValues } from './storyValues'
 import { chaptersInOrder, scenesOf, type PlayableStory } from './playableStory'
 import { applyStageCommand, createStageContext, EMPTY_STAGE, showPage, withGauge, type StageContext, type StageState } from './stageState'
+import { required } from '../required'
+import { withoutEntry } from '../omit'
 
 export type PlayerStep =
   | { type: 'page'; page: StoredPage }
@@ -282,12 +284,9 @@ export class StoryRuntime {
     const snapshot = this.currentSnapshot
     switch (change.type) {
       case 'decision': {
-        const decisions = { ...snapshot.decisions }
-        if (change.valueIds.length === 0) {
-          delete decisions[change.decisionId]
-        } else {
-          decisions[change.decisionId] = [...change.valueIds]
-        }
+        const decisions = change.valueIds.length === 0
+          ? withoutEntry(snapshot.decisions, change.decisionId)
+          : { ...snapshot.decisions, [change.decisionId]: [...change.valueIds] }
         this.currentSnapshot = { ...snapshot, decisions }
         break
       }
@@ -298,13 +297,8 @@ export class StoryRuntime {
         }
         break
       case 'name': {
-        const names = { ...snapshot.names }
         const given = givenName(change.name)
-        if (given === '') {
-          delete names[change.askedNameId]
-        } else {
-          names[change.askedNameId] = given
-        }
+        const names = given === '' ? withoutEntry(snapshot.names, change.askedNameId) : { ...snapshot.names, [change.askedNameId]: given }
         this.currentSnapshot = { ...snapshot, names }
         break
       }
@@ -556,12 +550,7 @@ export class StoryRuntime {
     }
     this.isReplaying = false
     const name = givenName(typed)
-    const names = { ...this.currentSnapshot.names }
-    if (name === '') {
-      delete names[step.ask.askedNameId]
-    } else {
-      names[step.ask.askedNameId] = name
-    }
+    const names = name === '' ? withoutEntry(this.currentSnapshot.names, step.ask.askedNameId) : { ...this.currentSnapshot.names, [step.ask.askedNameId]: name }
     this.currentSnapshot = { ...this.currentSnapshot, names }
     this.playUntilStop()
   }
@@ -725,7 +714,7 @@ export class StoryRuntime {
         case 'take': {
           const items = this.listOf(node.listId)
           if (items.length > 0) {
-            const taken = node.end === 'first' ? items[0]! : items.at(-1)!
+            const taken = node.end === 'first' ? required(items[0]) : required(items.at(-1))
             this.setList(node.listId, node.end === 'first' ? items.slice(1) : items.slice(0, -1))
             this.giveTaken(node.into, taken)
           }
@@ -741,13 +730,14 @@ export class StoryRuntime {
         }
         case 'draw': {
           const decision = this.decisionsById.get(node.decisionId)
-          const leftOut = node.notInDecisionId === null ? new Set<string>()
-            : new Set(this.heldValues(node.notInDecisionId).map(valueId => normalizeName(this.decisionsById.get(node.notInDecisionId!)?.values.find(value => value.id === valueId)?.name ?? '')))
+          const notInDecisionId = node.notInDecisionId
+          const leftOut = notInDecisionId === null ? new Set<string>()
+            : new Set(this.heldValues(notInDecisionId).map(valueId => normalizeName(this.decisionsById.get(notInDecisionId)?.values.find(value => value.id === valueId)?.name ?? '')))
           const candidates = (decision?.values ?? []).filter(value => !leftOut.has(normalizeName(value.name)))
           if (candidates.length > 0) {
             const draw = drawFrom(this.currentSnapshot.seed)
             this.currentSnapshot = { ...this.currentSnapshot, seed: draw.seed }
-            this.decide(node.decisionId, candidates[Math.floor(draw.fraction * candidates.length)]!.id)
+            this.decide(node.decisionId, required(candidates[Math.floor(draw.fraction * candidates.length)]).id)
           }
           break
         }
@@ -827,7 +817,7 @@ export class StoryRuntime {
         return null
       }
       playFrame.index++
-      sceneFrames[0]!.playId = play.id
+      required(sceneFrames[0]).playId = play.id
       frames = [...frames, ...sceneFrames]
     }
     return frames
@@ -953,7 +943,7 @@ export class StoryRuntime {
           const draw = drawFrom(seed)
           seed = draw.seed
           const other = Math.floor(draw.fraction * (index + 1))
-          ;[items[index], items[other]] = [items[other]!, items[index]!]
+          ;[items[index], items[other]] = [required(items[other]), required(items[index])]
         }
         this.currentSnapshot = { ...this.currentSnapshot, seed }
         break
@@ -1092,7 +1082,7 @@ function framesLeadingTo(nodes: StoredNode[], nodeId: string): Frame[] | null {
       const innerFrames = framesLeadingTo(list.nodes, nodeId)
       if (innerFrames !== null) {
         const [listFrame, ...deeperFrames] = innerFrames
-        return [{ nodes, index: index + 1 }, { ...listFrame!, ...(node.type === 'loop' ? { repeats: true } : {}) }, ...deeperFrames]
+        return [{ nodes, index: index + 1 }, { ...required(listFrame), ...(node.type === 'loop' ? { repeats: true } : {}) }, ...deeperFrames]
       }
     }
   }

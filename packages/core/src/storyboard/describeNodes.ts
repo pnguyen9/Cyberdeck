@@ -14,7 +14,7 @@ export function lockText(command: Extract<StageCommand, { type: 'gameMode' | 'no
 }
 
 export function effectText(command: Extract<StageCommand, { type: 'transition' | 'shake' | 'flash' | 'fade' | 'tint' }>): string {
-  const seconds = (durationMs: number | null) => durationMs === null ? '' : `${durationMs / 1000}s`
+  const seconds = (durationMs: number | null) => durationMs === null ? '' : `${String(durationMs / 1000)}s`
   const written = (name: string, words: string[]) => {
     const argumentText = words.filter(word => word !== '').join(' ')
     return argumentText === '' ? name : `${name}: ${argumentText}`
@@ -74,7 +74,7 @@ export function describeStageCommand(command: StageCommand, project: ProjectDocu
     case 'expression':
       return `${characterName(command.characterId)}: ${[valueWritten(command, project) ?? expressionName(command.characterId, command.expressionId), pictureTurnWords(command.turn)].filter(word => word !== '').join(' ')}`
     case 'wait':
-      return `wait: ${command.seconds}`
+      return `wait: ${String(command.seconds)}`
   }
 }
 
@@ -89,7 +89,7 @@ export function describeCondition(condition: StoredCondition, project: ProjectDo
       return `${listName(condition.listId, project)} ${listPlaceText(condition.place, project)} ${condition.negated ? 'is not' : 'is'} ${listValueText(condition.value, project)}`
     case 'listSize': {
       const other = condition.otherCounterId === undefined ? null : project.counters.find(candidate => candidate.id === condition.otherCounterId)
-      return `${listName(condition.listId, project)} size ${operatorWords(condition.operator)} ${condition.otherCounterId === undefined ? condition.amount : `{${other?.name ?? '?'}}`}`
+      return `${listName(condition.listId, project)} size ${operatorWords(condition.operator)} ${condition.otherCounterId === undefined ? String(condition.amount) : `{${other?.name ?? '?'}}`}`
     }
     case 'counter': {
       const counter = project.counters.find(candidate => candidate.id === condition.counterId)
@@ -140,7 +140,7 @@ export function describeCount(node: StoredCount, project: ProjectDocument): stri
 export function counterValueText(from: { counterId: string; factor: number }, project: ProjectDocument): string {
   const name = project.counters.find(counter => counter.id === from.counterId)?.name ?? '?'
   const size = Math.abs(from.factor)
-  return `${from.factor < 0 ? '-' : ''}{${name}}${size === 1 ? '' : ` * ${size}`}`
+  return `${from.factor < 0 ? '-' : ''}{${name}}${size === 1 ? '' : ` * ${String(size)}`}`
 }
 
 /** `choice: Cell grid 4 × 4 from Shown with tile`, as the tag is written. */
@@ -243,11 +243,11 @@ function placementWords(placement: Placement, project: ProjectDocument): string 
     case 'preset':
       return project.positions.find(position => position.id === placement.presetId)?.name ?? '?'
     case 'exact':
-      return `${placement.x}%`
+      return `${String(placement.x)}%`
   }
 }
 
 function animationWords(animation: AnimationSpec): string {
-  return [animation.kind ?? '', animation.durationMs === null ? '' : `${animation.durationMs / 1000}s`, animation.wait ? 'wait' : '']
+  return [animation.kind ?? '', animation.durationMs === null ? '' : `${String(animation.durationMs / 1000)}s`, animation.wait ? 'wait' : '']
     .filter(word => word !== '').join(' ')
 }

@@ -2,14 +2,16 @@ import { describe, expect, it } from 'vitest'
 import { applyDefinitions, checkProjectDocument, checkReferences, definitionsText, hasJournal, importText, journalOf, playerFormatVersion, previewDefinitions, setShown, shownWhen } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from '../runtime/storyFromText'
+import { required } from '../../src/required'
+import { omit } from '../../src/omit'
 
 const STORY = ['[decision multi: Bag = Key | Lamp]', '[counter: Trust]', '[shown: Bag, endings reached]', '[shown after an ending: Trust]', 'Hello.']
 
 describe('what players may see', () => {
   it('is said among the definitions, names listed with commas, and written back there', () => {
     const { project, chapters } = storyFromText(STORY)
-    const bag = project.decisions[0]!.id
-    const trust = project.counters[0]!.id
+    const bag = required(project.decisions[0]).id
+    const trust = required(project.counters[0]).id
     expect(project.shown).toEqual({ always: [bag], afterAnEnding: [trust], endings: 'always' })
     expect(definitionsText(project, chapters).split('\n').filter(line => line.startsWith('[shown'))).toEqual(['[shown: Bag, endings reached]', '[shown after an ending: Trust]'])
   })
@@ -23,7 +25,7 @@ describe('what players may see', () => {
 
   it('names only decisions and counters, or the endings reached', () => {
     const imported = importText('[counter: Trust]\n[shown: Trsut]\nHello.', { layout: monospaceLayout, locale: 'en' })
-    expect(checkReferences(imported).map(problem => `${problem.line} ${problem.code} ${problem.subject}`)).toEqual(['2 unknownShown Trsut'])
+    expect(checkReferences(imported).map(problem => `${String(problem.line)} ${problem.code} ${String(problem.subject)}`)).toEqual(['2 unknownShown Trsut'])
   })
 })
 
@@ -31,12 +33,12 @@ describe('the journal', () => {
   it('shows what the author chose, a bag while it holds items, and more once an ending is reached', async () => {
     const { journalOf, hasJournal } = await import('../../src/index')
     const { project } = storyFromText([...STORY.slice(0, -1), '[ending: Home]', '[ending: Away]', 'Hello.'])
-    const bag = project.decisions[0]!
-    const trust = project.counters[0]!
-    const holding = { decisions: { [bag.id]: [bag.values[1]!.id] }, counters: { [trust.id]: 3 }, names: {} }
+    const bag = required(project.decisions[0])
+    const trust = required(project.counters[0])
+    const holding = { decisions: { [bag.id]: [required(bag.values[1]).id] }, counters: { [trust.id]: 3 }, names: {} }
     expect(journalOf(project, { decisions: {}, counters: {}, names: {} }, [])).toEqual({ entries: [], endings: { reached: [], total: 2 } })
     expect(journalOf(project, holding, []).entries.map(entry => `${entry.name}: ${entry.items.join(', ')}`)).toEqual(['Bag: Lamp'])
-    const home = project.endings[0]!.id
+    const home = required(project.endings[0]).id
     expect(journalOf(project, holding, [home])).toEqual({
       entries: [{ id: bag.id, name: 'Bag', kind: 'decision', items: ['Lamp'] }, { id: trust.id, name: 'Trust', kind: 'counter', items: ['3'] }],
       endings: { reached: ['Home'], total: 2 },
@@ -50,7 +52,7 @@ describe('what is shown while not zero', () => {
 
   it('is said among the definitions, a decision there shown as with [shown], and written back', () => {
     const { project, chapters } = storyFromText(WHILE_NOT_ZERO)
-    const bag = project.decisions[0]!.id
+    const bag = required(project.decisions[0]).id
     const [luck, level] = project.counters.map(counter => counter.id)
     expect(project.shown).toEqual({ always: [level, bag], afterAnEnding: [], whileNotZero: [luck], endings: null })
     expect(definitionsText(project, chapters).split('\n').filter(line => line.startsWith('[shown'))).toEqual(['[shown: Level, Bag]', '[shown while not zero: Luck]'])
@@ -64,7 +66,7 @@ describe('what is shown while not zero', () => {
 
   it('reports a name neither a decision nor a counter', () => {
     const imported = importText('[counter: Luck]\n[shown while not zero: Lcuk]\nHello.', { layout: monospaceLayout, locale: 'en' })
-    expect(checkReferences(imported).map(problem => `${problem.line} ${problem.code} ${problem.subject}`)).toEqual(['2 unknownShown Lcuk'])
+    expect(checkReferences(imported).map(problem => `${String(problem.line)} ${problem.code} ${String(problem.subject)}`)).toEqual(['2 unknownShown Lcuk'])
   })
 
   it('shows a counter in the journal only while it is not 0, a counter shown always even at 0', () => {
@@ -88,14 +90,14 @@ describe('what is shown while not zero', () => {
     const [luck, level] = project.counters.map(counter => counter.id) as [string, string]
     expect([shownWhen(project, luck), shownWhen(project, level)]).toEqual(['whileNotZero', 'always'])
     const moved = setShown(setShown(project, luck, 'always', 'now'), level, 'whileNotZero', 'now')
-    expect(moved.shown).toEqual({ always: [project.decisions[0]!.id, luck], afterAnEnding: [], whileNotZero: [level], endings: null })
+    expect(moved.shown).toEqual({ always: [required(project.decisions[0]).id, luck], afterAnEnding: [], whileNotZero: [level], endings: null })
     expect(setShown(moved, level, null, 'now').shown).not.toHaveProperty('whileNotZero')
   })
 
   it('is kept by the project document, which a project from before 3.7 reads without', () => {
     const { project } = storyFromText(WHILE_NOT_ZERO)
     expect(checkProjectDocument(JSON.parse(JSON.stringify(project)), 'project').shown).toEqual(project.shown)
-    const { whileNotZero: _counters, ...older } = project.shown
+    const older = omit(project.shown, 'whileNotZero')
     expect(checkProjectDocument({ ...project, shown: older }, 'project').shown).toEqual(older)
   })
 

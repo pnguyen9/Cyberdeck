@@ -7,6 +7,7 @@ import { placeholdersIn } from '../format/textValues'
 import { isPropertyAlone, RESERVED_STYLE_NAMES } from '../format/textStyles'
 import { storyboardEntries } from '../storyboard/storyboard'
 import { ENGLISH_STORY_WORDS, type StoryWords } from '../storyboard/storyWords'
+import { required } from '../required'
 
 const RESERVED_NAMES: ReadonlySet<string> = new Set(Object.values(RESERVED_STYLE_NAMES))
 
@@ -63,7 +64,7 @@ export function storyFlow(chapters: readonly ChapterDocument[], scenes: readonly
       const scene = scenesById.get(sceneId)
       stopsById.set(sceneId, scene !== undefined && alwaysStops(scene.nodes, playStops))
     }
-    return stopsById.get(sceneId)!
+    return required(stopsById.get(sceneId))
   }
   const flow = readingFlow(chapters.map(chapter => chapter.nodes), {
     scenes: scenes.map(scene => scene.nodes),

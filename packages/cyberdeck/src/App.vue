@@ -54,7 +54,7 @@ function switchPreviewMap() {
   // A large story takes a moment to explore: the button says so before the work begins.
   isExploring.value = true
   setTimeout(() => {
-    const everyPath = exploreStory(shown.story)
+    const everyPath = exploreStory(shown.story, () => Date.now())
     explored.set(shown.story, everyPath)
     previewMap.value = { ...shown, everyPath }
     isExploring.value = false

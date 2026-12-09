@@ -24,7 +24,7 @@ export function unitsFromText(text: string, counter: Pick<Counter, 'decimals'>):
 const numberFormats = new Map<string, Intl.NumberFormat>()
 
 function numberFormat(locale: string, decimals: number): Intl.NumberFormat {
-  const key = `${locale}|${decimals}`
+  const key = `${locale}|${String(decimals)}`
   const known = numberFormats.get(key)
   if (known !== undefined) {
     return known
@@ -42,7 +42,7 @@ export function writtenAmount(units: number, counter: Pick<Counter, 'decimals'>)
   }
   const whole = Math.trunc(Math.abs(units) / scaleOf(counter))
   const fraction = String(Math.abs(units) % scaleOf(counter)).padStart(decimals, '0')
-  return `${units < 0 ? '-' : ''}${whole}.${fraction}`
+  return `${units < 0 ? '-' : ''}${String(whole)}.${fraction}`
 }
 
 /**
@@ -86,7 +86,8 @@ export function readTypedNumber(typed: string, counter: Pick<Counter, 'decimals'
     return { problem: 'empty' }
   }
   const parts = /^([+-]?)(\d*)(?:[.,](\d*))?$/.exec(text)
-  if (parts === null || (parts[2] === '' && (parts[3] ?? '') === '') || parts[2]!.length > 12) {
+  const wholeDigits = parts?.[2]
+  if (parts === null || wholeDigits === undefined || (wholeDigits === '' && (parts[3] ?? '') === '') || wholeDigits.length > 12) {
     return { problem: 'notANumber' }
   }
   const decimals = counter.decimals ?? 0
@@ -95,7 +96,7 @@ export function readTypedNumber(typed: string, counter: Pick<Counter, 'decimals'
   if (fraction.length > decimals) {
     return { problem: 'tooPrecise' }
   }
-  const magnitude = Number(parts[2] === '' ? '0' : parts[2]) * scaleOf(counter) + Number(fraction.padEnd(decimals, '0') || '0')
+  const magnitude = Number(wholeDigits === '' ? '0' : wholeDigits) * scaleOf(counter) + Number(fraction.padEnd(decimals, '0') || '0')
   const units = parts[1] === '-' ? -magnitude : magnitude
   if (minimum !== null && units < minimum) {
     return { problem: 'belowMinimum' }

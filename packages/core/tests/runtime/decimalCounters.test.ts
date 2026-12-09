@@ -65,7 +65,7 @@ describe('a counter with decimals', () => {
   it('reports a number with more decimals than its counter keeps', () => {
     const problems = (lines: string[]) => {
       const imported = importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
-      return checkReferences(imported).map(problem => `${problem.code} ${problem.subject} ${problem.suggestion ?? ''}`.trim())
+      return checkReferences(imported).map(problem => `${problem.code} ${String(problem.subject)} ${problem.suggestion ?? ''}`.trim())
     }
     expect(problems(['[counter: Coins = 0]', '[add: Coins 0.5]', 'Hi.'])).toEqual(['counterTooPrecise Coins: 0.5 0'])
     expect(problems(['[counter: Money = 0.0]', '[set: Money = 2.25]', '[if: Money > 1.05]', 'Hi.', '[end]'])).toEqual([
@@ -118,7 +118,7 @@ describe('a number asked for', () => {
 
   it('reports a bound naming no counter', () => {
     const imported = importText(['[ask number: Bet = 1, from 1 to {Mony}]', 'Hi.'].join('\n'), { layout: monospaceLayout, locale: 'en' })
-    expect(checkReferences(imported).map(problem => `${problem.code} ${problem.subject}`)).toEqual(['unknownCounter Mony'])
+    expect(checkReferences(imported).map(problem => `${problem.code} ${String(problem.subject)}`)).toEqual(['unknownCounter Mony'])
   })
 })
 
@@ -154,6 +154,6 @@ describe('a counter counting with another', () => {
     expect(['[add: Money -{Bet}]', '[if: Money >= {Bet}]', '[add: Money {Bet} * 2.5]', '[set: Hand = {Bet}]'].map(line => written.includes(line))).toEqual([true, true, true, true])
     expect(playerFormatVersion(story.project, story.chapters)).toBe('2.1')
     const imported = importText(['[counter: Money = 0]', '[add: Money {Bt}]', '[if: Money > {Bt}]', 'Hi.', '[end]'].join('\n'), { layout: monospaceLayout, locale: 'en' })
-    expect(checkReferences(imported).map(problem => `${problem.code} ${problem.subject}`)).toEqual(['unknownCounter Bt', 'unknownCounter Bt'])
+    expect(checkReferences(imported).map(problem => `${problem.code} ${String(problem.subject)}`)).toEqual(['unknownCounter Bt', 'unknownCounter Bt'])
   })
 })

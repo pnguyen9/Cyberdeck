@@ -2,6 +2,7 @@ import { decisionChoosingPicture, entriesNamedByValue } from '../format/valueTag
 import { placeholdersOfStoredNode } from '../format/textValues'
 import { normalizeName } from '../importer/storyNodes'
 import { flattenStoredNodes, withShown, type ChapterDocument, type ProjectDocument, type StageCommand, type StoredCondition, type StoredNode } from '../format/storyFormat'
+import { required } from '../required'
 
 /**
  * Names the text made by naming them, which it names no longer: a track replaced by another, a
@@ -179,7 +180,7 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
   entries('video', project.videos)
   // A character whose pictures another shows is used, with all its pictures.
   for (const borrower of project.characters.filter(character => used.has(character.id) && character.picturesFrom !== undefined)) {
-    used.add(borrower.picturesFrom!)
+    used.add(required(borrower.picturesFrom))
     project.characters.find(character => character.id === borrower.picturesFrom)?.expressions.forEach(expression => used.add(expression.id))
   }
   for (const character of project.characters) {

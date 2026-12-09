@@ -2,6 +2,7 @@ import { flattenStoredNodes, type ChapterDocument, type StoredCondition, type St
 import type { PlayableStory } from '../runtime/playableStory'
 import type { RuntimeState, StoryRuntime } from '../runtime/storyRuntime'
 import { branchFrom, playToNextStop, startedRuntime, stateKeyOf, type ExploringMemory, type StopBudget } from './playing'
+import { required } from '../required'
 
 /** Stops visited at most by one search, pages and choices together. */
 const MAXIMUM_STOPS = 40_000
@@ -38,7 +39,7 @@ export function findGuidedPath(story: PlayableStory, targetNodeId: string, memor
     while (waiting.length > 0 && budget.stops > 0) {
       // The most promising path first; of two alike, the shorter.
       waiting.sort((first, second) => second.score - first.score || first.optionIds.length - second.optionIds.length)
-      const { runtime, optionIds } = waiting.shift()!
+      const { runtime, optionIds } = required(waiting.shift())
       playToNextStop(runtime, budget)
       if (isTarget(runtime)) {
         return optionIds
@@ -109,8 +110,8 @@ function requirementsOf(story: PlayableStory, targetNodeId: string): Requirement
   const options = story.chapters.flatMap((document: ChapterDocument) => flattenStoredNodes(document.nodes))
     .flatMap(node => node.type === 'choice' ? node.options.map(option => ({ decisionId: node.decisionId, ...option })) : [])
   const opening = requirements.flatMap(requirement => requirement.type !== 'decision' ? [] : options
-    .filter(option => option.decisionId === requirement.decisionId && option.valueId === requirement.valueId && option.condition !== null)
-    .flatMap(option => requirementsIn(option.condition!)))
+    .flatMap(option => option.decisionId === requirement.decisionId && option.valueId === requirement.valueId && option.condition !== null
+      ? requirementsIn(option.condition) : []))
   return [...requirements, ...opening]
 }
 
@@ -143,7 +144,7 @@ function requirementsIn(condition: StoredCondition): Requirement[] {
     case 'and':
       return condition.conditions.flatMap(requirementsIn)
     case 'or':
-      return condition.conditions.length === 0 ? [] : requirementsIn(condition.conditions[0]!)
+      return condition.conditions.length === 0 ? [] : requirementsIn(required(condition.conditions[0]))
     case 'is':
       return condition.negated ? [] : [{ type: 'decision', decisionId: condition.decisionId, valueId: condition.valueId }]
     case 'counter':

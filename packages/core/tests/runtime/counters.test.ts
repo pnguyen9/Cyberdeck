@@ -19,6 +19,7 @@ import {
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from './storyFromText'
+import { required } from '../../src/required'
 
 /** Plays to the end, picking the first option offered at each choice unless told which; returns the pages shown. */
 function pagesShown(lines: string[], optionTexts: string[] = []): string[] {
@@ -32,7 +33,7 @@ function pagesShown(lines: string[], optionTexts: string[] = []): string[] {
       runtime.next()
     } else if (step.type === 'choice') {
       const wanted = remaining.shift()
-      const option = step.choice.options.find(candidate => wanted === undefined || candidate.text === wanted)!
+      const option = required(step.choice.options.find(candidate => wanted === undefined || candidate.text === wanted))
       shown.push(`> ${option.text}`)
       runtime.choose(option.id)
     }
@@ -42,7 +43,7 @@ function pagesShown(lines: string[], optionTexts: string[] = []): string[] {
 
 const problemsOf = (lines: string[]) => {
   const imported = importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
-  return [...imported.problems, ...checkReferences(imported)].sort((first, second) => first.line - second.line).map(problem => `${problem.line} ${problem.code}${problem.subject === undefined ? '' : ` ${problem.subject}`}`)
+  return [...imported.problems, ...checkReferences(imported)].sort((first, second) => first.line - second.line).map(problem => `${String(problem.line)} ${problem.code}${problem.subject === undefined ? '' : ` ${problem.subject}`}`)
 }
 
 describe('counters', () => {
@@ -107,10 +108,10 @@ describe('counters', () => {
     ]))
     runtime.start()
     const choice = runtime.snapshot.step.type === 'choice' ? runtime.snapshot.step.choice : null
-    runtime.choose(choice!.options[0]!.id)
+    runtime.choose(required(required(choice).options[0]).id)
     expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('She smiles.')
     runtime.back()
-    runtime.choose(choice!.options[1]!.id)
+    runtime.choose(required(required(choice).options[1]).id)
     expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('She shrugs.')
   })
 
@@ -152,7 +153,7 @@ describe('counters', () => {
       'Strong enough.',
       '[end]',
     ])
-    const strong = flattenStoredNodes(story.chapters[0]!.nodes).find(node => node.type === 'page')!
+    const strong = required(flattenStoredNodes(required(story.chapters[0]).nodes).find(node => node.type === 'page'))
     expect(findPathTo(story, strong.id)?.optionIds.length).toBe(3)
   })
 

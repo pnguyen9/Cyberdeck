@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import { findPathTo, flattenStoredNodes, StoryRuntime, type PlayableStory } from '../../src/index'
 import { storyFromText } from './storyFromText'
+import { required } from '../../src/required'
 
 const pageId = (story: PlayableStory, text: string) =>
-  story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)).find(node => node.type === 'page' && node.text === text)!.id
+  required(story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)).find(node => node.type === 'page' && node.text === text)).id
 
 const optionText = (story: PlayableStory, optionId: string) => story.chapters
   .flatMap(chapter => flattenStoredNodes(chapter.nodes))
@@ -39,7 +40,7 @@ describe('findPathTo', () => {
 
     expect(found?.optionIds.map(optionId => optionText(story, optionId))).toEqual(['Open', 'Wait'])
     const runtime = new StoryRuntime(story)
-    runtime.restoreState(found!.state)
+    runtime.restoreState(required(found).state)
     expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('She smiles.')
     expect(runtime.snapshot.stage.characters).toHaveLength(1)
     expect(runtime.snapshot.stage.backgroundId).not.toBeNull()
@@ -65,7 +66,7 @@ describe('findPathTo', () => {
   it('reaches the last page of a long story with many choices', () => {
     const lines: string[] = []
     for (let choice = 0; choice < 50; choice++) {
-      lines.push(`[choice: Pick${choice}]`, '> One', '> Two', ...Array.from({ length: 60 }, (_, page) => `Page ${choice}-${page}.`))
+      lines.push(`[choice: Pick${String(choice)}]`, '> One', '> Two', ...Array.from({ length: 60 }, (_, page) => `Page ${String(choice)}-${String(page)}.`))
     }
     lines.push('The very end.')
     const story = storyFromText(lines)

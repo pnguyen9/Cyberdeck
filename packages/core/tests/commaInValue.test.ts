@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { importText } from '../src/index'
 import { monospaceLayout } from './monospaceLayout'
+import { required } from '../src/required'
 
 const importLines = (lines: string[]) => importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
 
@@ -11,7 +12,7 @@ describe('a comma in a decision value', () => {
       '[set: Foe = The Lost Property, Again]',
       'Text.',
     ])
-    expect(imported.decisions[0]!.values).toEqual(['The Lost Property Again', 'Auntie Ember', 'Sir Rattlebones the Undefeated'])
+    expect(required(imported.decisions[0]).values).toEqual(['The Lost Property Again', 'Auntie Ember', 'Sir Rattlebones the Undefeated'])
     expect(imported.problems).toEqual([
       { severity: 'warning', code: 'commaInValue', line: 1, subject: 'The Lost Property, Again', suggestion: 'The Lost Property Again' },
       { severity: 'warning', code: 'commaInValue', line: 1, subject: 'Sir Rattlebones, the Undefeated', suggestion: 'Sir Rattlebones the Undefeated' },

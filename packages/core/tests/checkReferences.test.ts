@@ -116,7 +116,7 @@ describe('checkReferences', () => {
 
 describe('memories and endings', () => {
   const check = (lines: string[], knownNames?: Parameters<typeof checkReferences>[1]) =>
-    checkReferences(importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' }), knownNames).map(problem => `${problem.code} ${problem.subject}`)
+    checkReferences(importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' }), knownNames).map(problem => `${problem.code} ${String(problem.subject)}`)
 
   it('may be tested before the place that names them', () => {
     expect(check(['[if: remembered Secret or seen ending Gone]', 'Hm.', '[end]', '[remember: Secret]', '[ending: Gone]'])).toEqual([])

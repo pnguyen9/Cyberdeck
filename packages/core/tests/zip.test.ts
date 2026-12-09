@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ArchiveError } from '../src/archive/archiveError'
 import { readZip, writeZip } from '../src/archive/zip'
+import { required } from '../src/required'
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()
@@ -42,6 +43,7 @@ describe('ZIP archives', () => {
   })
 
   it('writes entries given one at a time, as a generator yields them', async () => {
+    // eslint-disable-next-line @typescript-eslint/require-await -- an async generator is what this test feeds writeZip
     async function* entries() {
       yield { path: 'a.txt', bytes: new TextEncoder().encode('first'), compress: true }
       yield { path: 'b.bin', bytes: new Uint8Array([1, 2, 3]), compress: false }
@@ -57,8 +59,8 @@ describe('ZIP archives', () => {
   it('refuses paths that would climb out of their folder or be absolute', async () => {
     const tamperings = [['aa/evil.json', '../evil.json'], ['xevil.json', '/evil.json'], ['a_b.json', 'a\\b.json'], ['C_evil.json', 'C:evil.json']]
     for (const [written, tampered] of tamperings) {
-      const bytes = await writeZip([{ path: written!, bytes: encoder.encode('{}'), compress: false }], MODIFIED_AT)
-      expect(() => readZip(patch(bytes, written!, tampered!)), tampered).toThrow('Invalid path')
+      const bytes = await writeZip([{ path: required(written), bytes: encoder.encode('{}'), compress: false }], MODIFIED_AT)
+      expect(() => readZip(patch(bytes, required(written), required(tampered))), tampered).toThrow('Invalid path')
     }
   })
 

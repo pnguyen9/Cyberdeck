@@ -15,12 +15,13 @@ import {
   type ProjectDocument,
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
+import { required } from '../../src/required'
 
 const NOW = '2026-10-26T12:00:00.000Z'
 
 function testEnvironment() {
   let nextId = 1
-  return { createId: () => `id-${nextId++}`, now: () => NOW }
+  return { createId: () => `id-${String(nextId++)}`, now: () => NOW }
 }
 
 /** A project with what the text imports, as Cyberdeck builds it import after import. */
@@ -56,7 +57,7 @@ describe('importing into a project', () => {
   it('appends pages to the end of a chapter, without creating one', () => {
     const environment = testEnvironment()
     const first = importInto('# One\nHello.', createProject({ name: 'Game', locale: 'en' }, environment), [], environment)
-    const chapter = first.chapters[0]!
+    const chapter = required(first.chapters[0])
     const preview = previewImport('[import: pages]\nGoodbye.', first.project, monospaceLayout)
 
     const applied = applyImport(preview, first.project, first.chapters, { type: 'endOfChapter', chapterId: chapter.id }, { fileName: null }, environment)
@@ -75,19 +76,19 @@ describe('chapters', () => {
   it('move within the order', () => {
     const { project } = threeChapters()
     const [one, two, three] = project.chapterOrder
-    expect(moveChapter(project, three!, 0, NOW).chapterOrder).toEqual([three, one, two])
-    expect(moveChapter(project, one!, 99, NOW).chapterOrder).toEqual([two, three, one])
+    expect(moveChapter(project, required(three), 0, NOW).chapterOrder).toEqual([three, one, two])
+    expect(moveChapter(project, required(one), 99, NOW).chapterOrder).toEqual([two, three, one])
   })
 
   it('are renamed, a blank title leaving them untitled', () => {
     const { chapters } = threeChapters()
-    expect(renameChapter(chapters[0]!, '  Prologue ', NOW).title).toBe('Prologue')
-    expect(renameChapter(chapters[0]!, ' ', NOW).title).toBeNull()
+    expect(renameChapter(required(chapters[0]), '  Prologue ', NOW).title).toBe('Prologue')
+    expect(renameChapter(required(chapters[0]), ' ', NOW).title).toBeNull()
   })
 
   it('are removed from the order', () => {
     const { project, chapters } = threeChapters()
-    expect(removeChapter(project, chapters[2]!.id, NOW).chapterOrder).toEqual([chapters[0]!.id, chapters[1]!.id])
+    expect(removeChapter(project, required(chapters[2]).id, NOW).chapterOrder).toEqual([required(chapters[0]).id, required(chapters[1]).id])
   })
 })
 
@@ -95,7 +96,7 @@ describe('assets', () => {
   it('finds files no entry uses any more, the cover counting as a use', () => {
     const environment = testEnvironment()
     let { project } = importInto('[bg: street]\nHello.', createProject({ name: 'Game', locale: 'en' }, environment), [], environment)
-    const target = matchAssetFile('street.png', 'image/png', project)!
+    const target = required(matchAssetFile('street.png', 'image/png', project))
     project = assignAsset(project, target, { id: 'old', fileName: 'street.png', mediaType: 'image/png', byteSize: 1 })
     project = assignAsset(project, target, { id: 'new', fileName: 'street.png', mediaType: 'image/png', byteSize: 1 })
     project = { ...project, assets: [...project.assets, { id: 'cover', fileName: 'cover.png', mediaType: 'image/png', byteSize: 1 }] }

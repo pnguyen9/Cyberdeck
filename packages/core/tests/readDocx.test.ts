@@ -1,15 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import { docxToText, importText, writeZip } from '../src/index'
 import { monospaceLayout } from './monospaceLayout'
+import { required } from '../src/required'
 
 const encoder = new TextEncoder()
-const W = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
+const WORD_NAMESPACE = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'
 
 /** A minimal Word document: the paragraphs' XML, and styles as Word names them. */
-function docx(paragraphsXml: string, stylesXml = `<w:styles ${W}><w:style w:type="paragraph" w:styleId="Titre1"><w:name w:val="heading 1"/></w:style></w:styles>`) {
+function docx(paragraphsXml: string, stylesXml = `<w:styles ${WORD_NAMESPACE}><w:style w:type="paragraph" w:styleId="Titre1"><w:name w:val="heading 1"/></w:style></w:styles>`) {
   return writeZip([
     { path: '[Content_Types].xml', bytes: encoder.encode('<Types/>'), compress: true },
-    { path: 'word/document.xml', bytes: encoder.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${W}><w:body>${paragraphsXml}<w:sectPr/></w:body></w:document>`), compress: true },
+    { path: 'word/document.xml', bytes: encoder.encode(`<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document ${WORD_NAMESPACE}><w:body>${paragraphsXml}<w:sectPr/></w:body></w:document>`), compress: true },
     { path: 'word/styles.xml', bytes: encoder.encode(stylesXml), compress: true },
   ], new Date('2026-10-26T12:00:00Z'))
 }
@@ -36,9 +37,9 @@ describe('docxToText', () => {
       paragraph(run('Not italic', '<w:i w:val="0"/>')),
     ].join('')))
     expect(text).toBe('It was [style: italic]so[style: none] quiet. [style: italic]Too quiet.\n# Chapter\n> Leave\n[bg: night]\nNot italic')
-    const imported = importText(text.split('\n')[0]!, { layout: monospaceLayout, locale: 'en' })
+    const imported = importText(required(text.split('\n')[0]), { layout: monospaceLayout, locale: 'en' })
     expect(imported.problems).toEqual([])
-    expect(imported.chapters[0]!.nodes[0]).toMatchObject({ text: 'It was so quiet. Too quiet.', styles: [{ start: 7, end: 9, style: 'italic' }, { start: 17, end: 27, style: 'italic' }] })
+    expect(required(imported.chapters[0]).nodes[0]).toMatchObject({ text: 'It was so quiet. Too quiet.', styles: [{ start: 7, end: 9, style: 'italic' }, { start: 17, end: 27, style: 'italic' }] })
   })
 
   it('makes chapters of Heading 1 paragraphs, whatever the language of Word', async () => {

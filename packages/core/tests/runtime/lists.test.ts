@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { assetsUsedBy, checkReferences, exportText, importText, indexNames, nameWarnings, playerFormatVersion, stateFromSave, StoryRuntime, storyFlow, toSave } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from './storyFromText'
+import { required } from '../../src/required'
 
 const shownText = (runtime: StoryRuntime) => {
   const step = runtime.snapshot.step
@@ -70,7 +71,7 @@ describe('a list', () => {
     const story = storyFromText(['[list: Deck = a | b | c | d | e]', '[shuffle: Deck]', 'Top: {Deck 1}.', 'Next.'])
     const runtime = new StoryRuntime(story)
     runtime.start(42)
-    const deck = runtime.exportState().lists?.[story.project.lists![0]!.id]
+    const deck = runtime.exportState().lists?.[required(required(story.project.lists)[0]).id]
     expect([...deck ?? []].sort()).toEqual(['a', 'b', 'c', 'd', 'e'])
     const save = toSave(story, runtime.exportState(), '2026-11-10T10:00:00.000Z')
     expect(save.lists).toEqual({ Deck: [...deck ?? []] })
@@ -87,7 +88,7 @@ describe('a list', () => {
   })
 
   it('is checked at import: a list declared, a place a number or a counter', () => {
-    const problems = (lines: string[]) => checkReferences(importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })).map(problem => `${problem.code} ${problem.subject}`)
+    const problems = (lines: string[]) => checkReferences(importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })).map(problem => `${problem.code} ${String(problem.subject)}`)
     expect(problems(['[list: Board = 2 × none]', '[shuffle: Bord]', '[set: Board Cel = x]', '[add: Queue = x]', 'Hi.'])).toEqual([
       'unknownList Bord',
       'unknownCounter Cel',
@@ -124,7 +125,7 @@ describe('a grid of picture buttons', () => {
 
   it('has its pictures carried by an exported game, though no tag names them', () => {
     const story = storyFromText(['[list: Shown = 2 × back]', '[choice: Cell grid 2 × 1 from Shown with tile]', '[set: Shown Cell = open]', 'Opened.'])
-    const tile = story.project.characters.find(character => character.name === 'tile')!
+    const tile = required(story.project.characters.find(character => character.name === 'tile'))
     const project = { ...story.project, characters: story.project.characters.map(character => character === tile
       ? { ...character, expressions: character.expressions.map(expression => ({ ...expression, assetId: `file-${expression.name}` })) }
       : character) }

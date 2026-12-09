@@ -2,7 +2,7 @@ import { flattenStoredNodes, defaultEnvironment, innerListsOf, mapInnerLists, ty
 import { storeImport } from '../format/storeImport'
 import type { ImportProblem } from '../importer/importTypes'
 import type { PageLayout } from '../pagination/paginate'
-import { insertNodes, removeNodes, replaceNode, type DropSlot } from '../storyboard/storyboard'
+import { insertNodes, replaceNode, type DropSlot } from '../storyboard/storyboard'
 import type { KnownNames } from '../importer/checkReferences'
 import type { StoryWords } from '../storyboard/storyWords'
 import { knownNamesFor, previewImport, type ImportPreview } from './projectEdits'
@@ -105,7 +105,7 @@ export function applyNodeEdit(
       throw new Error('The card edited is no longer in its chapter: copy your text, then write it as a new page.')
     }
     const [first, ...others] = nodes
-    if (first !== undefined && first.type === replaced?.type) {
+    if (first !== undefined && first.type === replaced.type) {
       nodes = [{ ...first, id: replaced.id }, ...others]
     }
     edited = replaceNode(chapter, target.nodeId, nodes, now)

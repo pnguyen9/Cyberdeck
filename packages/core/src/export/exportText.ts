@@ -24,6 +24,7 @@ import type {
   StoredNode,
   StoredPage,
 } from '../format/storyFormat'
+import { required } from '../required'
 
 export interface TextExportOptions {
   /**
@@ -103,10 +104,10 @@ export function globalDefinitionLines(project: ProjectDocument, documents: reado
   // Counters an `[add]` or an `[ask number]` makes come back with it, needing no declaration.
   const added = new Set(nodes.flatMap(node => (node.type === 'count' && node.operation === 'add') || node.type === 'askNumber' ? [node.counterId] : []))
   return [
-    ...project.decisions.filter(decision => !homed.has(decision.id) && !(decision.implicit === true && chosen.has(decision.id))).map(decision => definitionLine(project, 'decision', decision.id)!),
+    ...project.decisions.filter(decision => !homed.has(decision.id) && !(decision.implicit === true && chosen.has(decision.id))).map(decision => required(definitionLine(project, 'decision', decision.id))),
     // The clock's counters are every story's: never declared.
-    ...project.counters.filter(counter => counter.clock === undefined && !homed.has(counter.id) && !(counter.implicit === true && added.has(counter.id))).map(counter => definitionLine(project, 'counter', counter.id)!),
-    ...project.styles.filter(style => style.implicit !== true && !homed.has(style.id) && !isPropertyAlone(style)).map(style => definitionLine(project, 'style', style.id)!),
+    ...project.counters.filter(counter => counter.clock === undefined && !homed.has(counter.id) && !(counter.implicit === true && added.has(counter.id))).map(counter => required(definitionLine(project, 'counter', counter.id))),
+    ...project.styles.filter(style => style.implicit !== true && !homed.has(style.id) && !isPropertyAlone(style)).map(style => required(definitionLine(project, 'style', style.id))),
     // Lists are every chapter's: declared with the definitions.
     ...listsOf(project).map(list => `[list: ${list.name}${listItemsText(list.initial)}]`),
     ...project.characters.flatMap(character => {
@@ -262,7 +263,7 @@ class TextWriter {
           break
         case 'choice': {
           const decision = this.decision(node.decisionId)
-          this.line(`[choice: ${decision?.name ?? '?'}${node.timeLimitMs === undefined ? '' : ` ${node.timeLimitMs / 1000}s`}${node.below === true ? ' below' : ''}]`)
+          this.line(`[choice: ${decision?.name ?? '?'}${node.timeLimitMs === undefined ? '' : ` ${String(node.timeLimitMs / 1000)}s`}${node.below === true ? ' below' : ''}]`)
           for (const option of node.options) {
             const condition = option.condition === null ? '' : ` [if: ${this.condition(option.condition)}]`
             const timeout = option.timeout === true ? ' [timeout]' : ''
@@ -441,7 +442,7 @@ class TextWriter {
       case 'expression':
         return `[${this.characterName(command.characterId)}: ${words(valueWritten(command, this.project) ?? this.expressionName(command.characterId, command.expressionId), pictureTurnWords(command.turn))}]`
       case 'wait':
-        return `[wait: ${command.seconds}]`
+        return `[wait: ${String(command.seconds)}]`
     }
   }
 
@@ -463,7 +464,7 @@ class TextWriter {
       case 'preset':
         return this.project.positions.find(position => position.id === placement.presetId)?.name ?? '?'
       case 'exact':
-        return `${placement.x}%`
+        return `${String(placement.x)}%`
     }
   }
 
@@ -506,7 +507,7 @@ function alternativesOf(condition: StoredCondition): Exclude<StoredCondition, { 
 }
 
 function animationWords(animation: AnimationSpec): string {
-  return words(animation.kind ?? '', animation.durationMs === null ? '' : `${animation.durationMs / 1000}s`, animation.wait ? 'wait' : '')
+  return words(animation.kind ?? '', animation.durationMs === null ? '' : `${String(animation.durationMs / 1000)}s`, animation.wait ? 'wait' : '')
 }
 
 function words(...parts: string[]): string {
@@ -518,5 +519,6 @@ function listItemsText(items: readonly string[]): string {
   if (items.length === 0) {
     return ''
   }
-  return items.length > 1 && items.every(item => item === items[0]) ? ` = ${items.length} × ${items[0]}` : ` = ${items.join(' | ')}`
+  const first = required(items[0])
+  return items.length > 1 && items.every(item => item === first) ? ` = ${String(items.length)} × ${first}` : ` = ${items.join(' | ')}`
 }

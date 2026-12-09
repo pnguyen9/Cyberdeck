@@ -1,6 +1,7 @@
 import type { PlayableStory } from './playableStory'
 import type { StageState } from './stageState'
 import { StoryRuntime, type RuntimeState } from './storyRuntime'
+import { required } from '../required'
 
 /** How far ahead the player looks: stops in all, every option of a choice sharing them. */
 const STOPS_AHEAD = 12
@@ -26,7 +27,7 @@ export function stagesAhead(
   const stages: StageState[] = []
   const queue = [runtimeAt(state)]
   for (let next = 0; next < queue.length && stages.length < stops; next++) {
-    const runtime = queue[next]!
+    const runtime = required(queue[next])
     const step = runtime.snapshot.step
     const moved: StoryRuntime[] = []
     if (step.type === 'choice') {

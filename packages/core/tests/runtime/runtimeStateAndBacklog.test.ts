@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { StoryRuntime } from '../../src/runtime/storyRuntime'
 import { storyFromText } from './storyFromText'
+import { required } from '../../src/required'
 
 const STORY = [
   '# One',
@@ -25,7 +26,7 @@ function chooseText(runtime: StoryRuntime, optionText: string) {
     throw new Error(`Expected a choice, got ${step.type}`)
   }
   const option = step.choice.options.find(candidate => candidate.text === optionText)
-  runtime.choose(option!.id)
+  runtime.choose(required(option).id)
 }
 
 const currentText = (runtime: StoryRuntime) => {
@@ -52,7 +53,7 @@ describe('backlog', () => {
     chooseText(runtime, 'Yes')
     runtime.next()
 
-    runtime.backTo(runtime.backlog()[0]!.stopIndex)
+    runtime.backTo(required(runtime.backlog()[0]).stopIndex)
     expect(currentText(runtime)).toBe('First.')
     expect(runtime.backlog()).toEqual([])
   })
@@ -95,7 +96,7 @@ describe('exporting and restoring the state', () => {
     runtime.next()
     chooseText(runtime, 'Yes')
     runtime.next()
-    const state = { ...runtime.exportState(), page: { chapterId: story.chapters[1]!.id, nodeId: 'removed-page' } }
+    const state = { ...runtime.exportState(), page: { chapterId: required(story.chapters[1]).id, nodeId: 'removed-page' } }
 
     const restored = new StoryRuntime(story)
     expect(restored.restoreState(state)).toBe('chapterStart')

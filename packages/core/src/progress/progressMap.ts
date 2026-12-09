@@ -4,6 +4,7 @@ import { withValues } from '../format/textValues'
 import { stateFromSave, type SaveData } from '../saves/saveData'
 import { valuesReader } from '../runtime/storyValues'
 import { choicesOf, type ProgressData, type ProgressPoint, type ProgressTarget } from './progress'
+import { required } from '../required'
 
 /**
  * The map of what a profile has explored, laid out left to right: each point one column after the
@@ -45,10 +46,10 @@ export const LINE_LABEL_LENGTH = 14
 
 /** What a line says of the option it follows: its text, or its value when the text is long. */
 export function optionLabel(text: string, value: string): string {
-  if ([...text].length <= LINE_LABEL_LENGTH) {
+  if (Array.from(text).length <= LINE_LABEL_LENGTH) {
     return text
   }
-  const characters = [...value]
+  const characters = Array.from(value)
   return characters.length <= LINE_LABEL_LENGTH ? value : `${characters.slice(0, LINE_LABEL_LENGTH - 1).join('')}…`
 }
 
@@ -123,7 +124,7 @@ export function layOutProgressMap(progress: ProgressData, story: PlayableStory):
     if (parents.length === 0) {
       place(key, nextRootRow)
     } else {
-      const parent = parents[0]!
+      const parent = required(parents[0])
       const lane = (outgoing.get(parent.from) ?? []).indexOf(parent)
       place(key, (rows.get(parent.from) ?? 0) + Math.max(0, lane))
     }

@@ -8,6 +8,7 @@ import type { PageLayout } from '../pagination/paginate'
 import type { KnownNames } from '../importer/checkReferences'
 import { homeOf, indexNames, type IndexedName } from './nameIndex'
 import { previewImport, type ImportPreview } from './projectEdits'
+import { required } from '../required'
 
 /**
  * The project's own definitions, those of no chapter, edited as the text that declares them: one
@@ -32,8 +33,8 @@ const KIND_LISTS = { decision: 'decisions', counter: 'counters', style: 'styles'
 function declaredNamesIn(text: string): Record<keyof DefinitionIds, Set<string>> {
   const declared: Record<keyof DefinitionIds, Set<string>> = { decisions: new Set(), counters: new Set(), styles: new Set() }
   for (const tag of text.matchAll(/\[\s*([a-z ]+?)\s*:([^=\]]+)([=\]])/gi)) {
-    const directiveName = tag[1]!.toLowerCase().replace(/\s+/g, ' ')
-    const name = normalizeName(tag[2]!)
+    const directiveName = required(tag[1]).toLowerCase().replace(/\s+/g, ' ')
+    const name = normalizeName(required(tag[2]))
     const kind = declarationKind(directiveName)?.kind
     if (kind === 'decision' && tag[3] === '=') {
       declared.decisions.add(name)

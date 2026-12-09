@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { checkReferences, exportText, importText, recordMemories, StoryRuntime } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from './storyFromText'
+import { required } from '../../src/required'
 
 describe('forgetting', () => {
   it('takes a memory away, for this game and for the profile, and writes back as imported', () => {
@@ -11,7 +12,7 @@ describe('forgetting', () => {
     runtime.next()
     expect(runtime.snapshot.step.type === 'page' ? runtime.snapshot.step.page.text : '').toBe('Gone.')
     expect([runtime.memoryIds, runtime.forgottenMemoryIds.length]).toEqual([[], 1])
-    const progress = { memoryIds: [runtime.forgottenMemoryIds[0]!, 'other'] }
+    const progress = { memoryIds: [required(runtime.forgottenMemoryIds[0]), 'other'] }
     expect(recordMemories(progress as never, runtime.memoryIds, runtime.forgottenMemoryIds).memoryIds).toEqual(['other'])
     expect(exportText(story.project, story.chapters, { declareDecisions: false })).toContain('[forget: Found the key]')
   })
@@ -27,7 +28,7 @@ describe('forgetting', () => {
 
   it('reports a memory forgotten that nothing remembers', () => {
     const imported = importText('[forget: Fuond the key]\nHello.', { layout: monospaceLayout, locale: 'en' })
-    expect(checkReferences(imported).map(problem => `${problem.code} ${problem.subject}`)).toEqual(['unknownMemory Fuond the key'])
+    expect(checkReferences(imported).map(problem => `${problem.code} ${String(problem.subject)}`)).toEqual(['unknownMemory Fuond the key'])
   })
 })
 

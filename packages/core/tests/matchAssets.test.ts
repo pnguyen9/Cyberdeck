@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addFontFile, assignAsset, DEFAULT_POSITION_PRESETS, DEFAULT_STAGE_DEFAULTS, fontMediaTypeOf, matchAssetFile, type ProjectDocument } from '../src/index'
+import { required } from '../src/required'
 
 const project: ProjectDocument = {
   formatVersion: '1.0',
@@ -96,10 +97,10 @@ describe('assignAsset', () => {
 describe('fonts', () => {
   it('makes a font of each font file, named after it, and gives a file named like a font to it', () => {
     let nextId = 1
-    const asset = (fileName: string) => ({ id: `asset-${nextId}`, fileName, mediaType: fontMediaTypeOf(fileName)!, byteSize: 1 })
-    const first = addFontFile(project, 'Cinzel-Regular.woff2', asset('Cinzel-Regular.woff2'), 1.2, () => `font-${nextId++}`)
+    const asset = (fileName: string) => ({ id: `asset-${String(nextId)}`, fileName, mediaType: required(fontMediaTypeOf(fileName)), byteSize: 1 })
+    const first = addFontFile(project, 'Cinzel-Regular.woff2', asset('Cinzel-Regular.woff2'), 1.2, () => `font-${String(nextId++)}`)
     expect(first.project.fonts).toEqual([{ id: 'font-1', name: 'Cinzel-Regular', assetId: 'asset-1', widthScale: 1.2 }])
-    const again = addFontFile(first.project, 'cinzel_regular.TTF', asset('cinzel_regular.TTF'), 1.25, () => `font-${nextId++}`)
+    const again = addFontFile(first.project, 'cinzel_regular.TTF', asset('cinzel_regular.TTF'), 1.25, () => `font-${String(nextId++)}`)
     expect(again.project.fonts).toEqual([{ id: 'font-1', name: 'Cinzel-Regular', assetId: 'asset-2', widthScale: 1.25 }])
     expect(fontMediaTypeOf('song.ogg')).toBeNull()
   })

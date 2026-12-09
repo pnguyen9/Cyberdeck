@@ -1,4 +1,6 @@
 import type { ChapterDocument, ChapterTranslation, Ending, ProjectDocument } from './storyFormat'
+import { required } from '../required'
+import { omit } from '../omit'
 
 /**
  * A story in several languages: one structure, its chapters in order, its scenes and its names, and
@@ -49,7 +51,7 @@ export function languagesOf(project: ProjectDocument): readonly string[] {
 
 /** The story's first language, which its chapters' own text is in. */
 export function firstLanguageOf(project: ProjectDocument): string {
-  return languagesOf(project)[0]!
+  return required(languagesOf(project)[0], 'story language')
 }
 
 /** A chapter or a scene as read in one language: its title, pages and source in it; `hollow` when it has none yet. */
@@ -90,7 +92,7 @@ export function withTextOf(stored: ChapterDocument | undefined, view: ChapterDoc
     updatedAt: view.updatedAt,
     hollow: true,
   }
-  const { condition: _condition, hollow, importedFrom, translations, ...rest } = base
+  const { hollow, importedFrom, translations, ...rest } = omit(base, 'condition')
   const shared = { ...rest, ...(view.condition === undefined ? {} : { condition: view.condition }), updatedAt: view.updatedAt }
   if (language === first) {
     // A hollow chapter renamed, or given a condition, has still no text of its own.

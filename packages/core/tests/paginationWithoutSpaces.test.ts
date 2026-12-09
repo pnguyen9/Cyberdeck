@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { paginate, wrapLines } from '../src/index'
 
-const measure = (text: string) => [...text].length
+const measure = (text: string) => Array.from(text).length
 
 describe('languages written without spaces', () => {
   it('break their lines between words, never before a closing mark nor after an opening one', () => {

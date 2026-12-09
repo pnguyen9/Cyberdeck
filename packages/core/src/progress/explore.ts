@@ -6,6 +6,7 @@ import { toSave } from '../saves/saveData'
 import { findGuidedPath } from './guidedSearch'
 import { branchFrom, EXPLORED_AT, playToNextStop, startedRuntime, stateKeyOf, type ExploringMemory, type StopBudget } from './playing'
 import { emptyProgress, isSameTarget, type PendingOption, type ProgressData, type ProgressPoint, type ProgressTarget } from './progress'
+import { required } from '../required'
 
 /** States explored at most, all choices together: past them, the broad exploration stops. */
 const MAXIMUM_STATES = 5000
@@ -43,9 +44,9 @@ type Repeats = ReadonlyMap<string, { times: number; scope: string }>
  * explored all the same, the paths out of it linked to the choice before it. A choice or an ending
  * still missing is then searched for, the paths nearest to the values that open it first, and its way
  * drawn. `isWhole` is false when some choice or ending is not on the map: past a grid, or opened by
- * values no search gathered in time.
+ * values no search gathered in time, measured on `now`, the time in milliseconds.
  */
-export function exploreStory(story: PlayableStory, memory: ExploringMemory = { memoryIds: [], endingIds: [] }): { progress: ProgressData; isWhole: boolean } {
+export function exploreStory(story: PlayableStory, now: () => number, memory: ExploringMemory = { memoryIds: [], endingIds: [] }): { progress: ProgressData; isWhole: boolean } {
   const points = new Map<string, ProgressPoint>()
   const endingIds: string[] = []
   const budget: StopBudget = { stops: MAXIMUM_STOPS }
@@ -69,13 +70,13 @@ export function exploreStory(story: PlayableStory, memory: ExploringMemory = { m
     const times = Math.min((repeats.get(place)?.times ?? 0) + 1, MAXIMUM_ROUNDS)
     const next = new Map(repeats).set(place, { times, scope })
     const round = Math.max(...[...next.values()].filter(entry => entry.scope === scope).map(entry => entry.times))
-    return { pointKey: `${place}#${round}`, repeats: next }
+    return { pointKey: `${place}#${String(round)}`, repeats: next }
   }
   /** Draws a choice reached, with the options it offers in this state. */
   const recordPoint = (state: RuntimeState, choiceId: string, pointKey: string, offered: readonly { id: string }[]) => {
     let point = points.get(pointKey)
     if (point === undefined) {
-      point = { key: pointKey, chapterId: state.page!.chapterId, choiceId, reachedAt: EXPLORED_AT, save: toSave(story, state, EXPLORED_AT), taken: [], offeredIn: {} }
+      point = { key: pointKey, chapterId: required(state.page).chapterId, choiceId, reachedAt: EXPLORED_AT, save: toSave(story, state, EXPLORED_AT), taken: [], offeredIn: {} }
       points.set(pointKey, point)
     }
     const offeredIn = point.offeredIn ?? {}
@@ -90,9 +91,12 @@ export function exploreStory(story: PlayableStory, memory: ExploringMemory = { m
    * lead to a scene's choice on one path and to the next chapter on another.
    */
   const link = (arrivedBy: PendingOption | null, target: ProgressTarget) => {
-    const point = arrivedBy === null ? undefined : points.get(arrivedBy.pointKey)
-    if (point !== undefined && !point.taken.some(option => option.optionId === arrivedBy!.optionId && isSameTarget(option.next, target))) {
-      point.taken = [...point.taken, { optionId: arrivedBy!.optionId, next: target }]
+    if (arrivedBy === null) {
+      return
+    }
+    const point = points.get(arrivedBy.pointKey)
+    if (point !== undefined && !point.taken.some(option => option.optionId === arrivedBy.optionId && isSameTarget(option.next, target))) {
+      point.taken = [...point.taken, { optionId: arrivedBy.optionId, next: target }]
     }
   }
   const recordEnd = (endingId: string | null, arrivedBy: PendingOption | null) => {
@@ -104,7 +108,7 @@ export function exploreStory(story: PlayableStory, memory: ExploringMemory = { m
 
   const queue: ({ runtime: StoryRuntime; arrivedBy: PendingOption | null; repeats: Repeats } | undefined)[] = [{ runtime: startedRuntime(story, memory), arrivedBy: null, repeats: new Map() }]
   for (let next = 0; next < queue.length && budget.stops > 0; next++) {
-    const { runtime, arrivedBy, repeats } = queue[next]!
+    const { runtime, arrivedBy, repeats } = required(queue[next])
     // A path played is let go of: a large story explores thousands.
     queue[next] = undefined
     try {
@@ -154,12 +158,12 @@ export function exploreStory(story: PlayableStory, memory: ExploringMemory = { m
   const nodes = story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes))
   const isMissing = (node: (typeof nodes)[number]) => (node.type === 'ending' && !endingIds.includes(node.endingId))
     || (node.type === 'choice' && !gameChoiceIds.has(node.id) && ![...points.values()].some(point => point.choiceId === node.id))
-  const searchEndsAt = Date.now() + SEARCH_MILLISECONDS
+  const searchEndsAt = now() + SEARCH_MILLISECONDS
   for (const target of nodes) {
     if (!isMissing(target)) {
       continue
     }
-    if (Date.now() > searchEndsAt) {
+    if (now() > searchEndsAt) {
       break
     }
     const optionIds = findGuidedPath(story, target.id, memory)

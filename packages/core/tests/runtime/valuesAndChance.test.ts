@@ -10,11 +10,12 @@ import {
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from './storyFromText'
+import { required } from '../../src/required'
 
 const problemsOf = (lines: string[]) => {
   const imported = importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
   return [...imported.problems, ...checkReferences(imported)].sort((first, second) => first.line - second.line)
-    .map(problem => `${problem.line} ${problem.code}${problem.subject === undefined ? '' : ` ${problem.subject}`}`)
+    .map(problem => `${String(problem.line)} ${problem.code}${problem.subject === undefined ? '' : ` ${problem.subject}`}`)
 }
 
 const shownText = (runtime: StoryRuntime) => {
@@ -52,10 +53,10 @@ describe('values in the text', () => {
   it('cut pages as if each value were as long as it may be', () => {
     // A counter is measured as eight characters, a name as twelve: the same line fits with the first, not the second.
     const line = 'The clock on the wall said {Hour} and still nobody came to the door at all.'
-    const pagesWith = (declaration: string) => importText(`${declaration}\n${line}`, { layout: monospaceLayout, locale: 'en', possibleValues: new Map([['hour', ['-0000000']]]) })
-      .chapters[0]!.nodes.filter(node => node.type === 'page').length
+    const pagesWith = (declaration: string) => required(importText(`${declaration}\n${line}`, { layout: monospaceLayout, locale: 'en', possibleValues: new Map([['hour', ['-0000000']]]) })
+      .chapters[0]).nodes.filter(node => node.type === 'page').length
     expect(pagesWith('[counter: Hour]')).toBe(1)
-    expect(importText(`[ask: Hour]\n${line}`, { layout: monospaceLayout, locale: 'en' }).chapters[0]!.nodes.filter(node => node.type === 'page')).toHaveLength(2)
+    expect(required(importText(`[ask: Hour]\n${line}`, { layout: monospaceLayout, locale: 'en' }).chapters[0]).nodes.filter(node => node.type === 'page')).toHaveLength(2)
   })
 
   it('make a game for Datajack 1.4, which an older one would show as written', () => {
@@ -70,7 +71,7 @@ describe('values in the text', () => {
 
   it('are never cut in two by a page break', () => {
     const imported = importText(['[counter: Hour count]', `${'word '.repeat(13)}{Hour count} and the rest of the line goes on and on.`].join('\n'), { layout: monospaceLayout, locale: 'en' })
-    const pages = imported.chapters[0]!.nodes.flatMap(node => node.type === 'page' ? [node.text] : [])
+    const pages = required(imported.chapters[0]).nodes.flatMap(node => node.type === 'page' ? [node.text] : [])
     expect(pages.length).toBeGreaterThan(1)
     expect(pages.filter(text => text.includes('{Hour') || text.includes('count}'))).toEqual(pages.filter(text => text.includes('{Hour count}')))
   })
@@ -80,7 +81,7 @@ describe('values in the text', () => {
       '[decision: Mood = Calm | Absolutely furious and exhausted]',
       'Yes {Mood} now, said the old clock on the wall there, and more.',
     ].join('\n'), { layout: monospaceLayout, locale: 'en' })
-    expect(imported.chapters[0]!.nodes.filter(node => node.type === 'page')).toHaveLength(2)
+    expect(required(imported.chapters[0]).nodes.filter(node => node.type === 'page')).toHaveLength(2)
   })
 
   it('keep on a full screen what they showed when each page came', () => {
@@ -92,7 +93,7 @@ describe('values in the text', () => {
 
   it('report a counter or a decision named as a name another chapter asks for', () => {
     const imported = importText(['[counter: Hero]', '[add: Hero]', 'Hi {Hero}.'].join('\n'), { layout: monospaceLayout, locale: 'en' })
-    expect(checkReferences(imported, { decisions: [], askedNames: ['Hero'] }).map(problem => `${problem.line} ${problem.code}`)).toEqual(['1 nameIsAsked'])
+    expect(checkReferences(imported, { decisions: [], askedNames: ['Hero'] }).map(problem => `${String(problem.line)} ${problem.code}`)).toEqual(['1 nameIsAsked'])
   })
 })
 
@@ -105,7 +106,7 @@ describe('chance', () => {
     for (let game = 0; game < 30; game++) {
       const runtime = new StoryRuntime(story)
       runtime.start()
-      const roll = Number(/\d+/.exec(shownText(runtime))![0])
+      const roll = Number(required(/\d+/.exec(shownText(runtime)))[0])
       expect(roll >= 1 && roll <= 6).toBe(true)
     }
   })

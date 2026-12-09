@@ -10,6 +10,7 @@ import {
   type ProjectDocument,
 } from '../src/index'
 import { monospaceLayout } from './monospaceLayout'
+import { required } from '../src/required'
 
 describe('checkAuthorCss', () => {
   it('keeps the looks of text, renames classes and keyframes so they touch nothing else', () => {
@@ -87,13 +88,13 @@ describe('CSS classes as styles', () => {
   it('cuts a paragraph holding a larger style as if all of it were that wide, and finds pages cut before', () => {
     // Two lines of 40 characters at the normal size; at 1.5 times, it needs a second page.
     const text = 'One two three four five six seven eight nine ten eleven twelve.'
-    const plain = previewImport(text, project(''), layout).result.chapters[0]!.nodes.length
-    const large = previewImport(`[style: shout]${text}`, project('.shout { font-size: 1.5em }'), layout).result.chapters[0]!.nodes.length
+    const plain = required(previewImport(text, project(''), layout).result.chapters[0]).nodes.length
+    const large = required(previewImport(`[style: shout]${text}`, project('.shout { font-size: 1.5em }'), layout).result.chapters[0]).nodes.length
     expect(large).toBeGreaterThan(plain)
 
     const before = project('.shout { color: red }')
     const applied = applyImport(previewImport(`[style: shout]${text}`, before, layout), before, [], { type: 'newChapters' }, { fileName: null })
-    expect(flattenStoredNodes(applied.chapters[0]!.nodes)).toHaveLength(plain)
+    expect(flattenStoredNodes(required(applied.chapters[0]).nodes)).toHaveLength(plain)
     expect(pagesTooLong(applied.project, applied.chapters, layout)).toEqual([])
     expect(pagesTooLong({ ...applied.project, css: '.shout { font-size: 1.5em }' }, applied.chapters, layout)).toHaveLength(plain)
   })

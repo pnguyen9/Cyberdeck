@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { parseSave, stateFromSave, toSave } from '../../src/saves/saveData'
 import { StoryRuntime } from '../../src/runtime/storyRuntime'
 import { storyFromText } from './storyFromText'
+import { required } from '../../src/required'
 
 const STORY = [
   '# The Letter',
@@ -25,7 +26,7 @@ function playedToSecondPage() {
   if (step.type !== 'choice') {
     throw new Error('Expected the choice')
   }
-  runtime.choose(step.choice.options[0]!.id)
+  runtime.choose(required(step.choice.options[0]).id)
   return { story, runtime }
 }
 
@@ -41,6 +42,7 @@ describe('toSave', () => {
       chapter: 'The Letter',
       excerpt: 'I see.',
       decisions: { Clues: ['Letter'], Answer: ['Truth'] },
+      // eslint-disable-next-line id-length -- x is the stage position's field in the story format
       stage: { background: 'classroom', music: 'calm', characters: [{ name: 'Marie', expression: 'smile', x: 25, facing: null }] },
       choices: [{ decision: 'Answer', option: 'Tell the truth.' }],
     })
@@ -58,7 +60,7 @@ describe('saves of screen effects and scenes', () => {
     expect(parseSave(save)).not.toBeNull()
     const restored = new StoryRuntime(story)
     restored.restoreState(stateFromSave(story, save))
-    expect([restored.snapshot.stage.cover, restored.snapshot.stage.tint, restored.snapshot.stage.illustrationId]).toEqual(['white', 'night', story.project.illustrations[0]!.id])
+    expect([restored.snapshot.stage.cover, restored.snapshot.stage.tint, restored.snapshot.stage.illustrationId]).toEqual(['white', 'night', required(story.project.illustrations[0]).id])
     expect(parseSave({ ...save, stage: { ...save.stage, tint: 'purple' } })).toBeNull()
   })
 
@@ -87,7 +89,7 @@ describe('saves of screen effects and scenes', () => {
     const runtime = new StoryRuntime(story)
     runtime.start()
     const step = runtime.snapshot.step
-    runtime.choose(step.type === 'choice' ? step.choice.options[1]!.id : '')
+    runtime.choose(step.type === 'choice' ? required(step.choice.options[1]).id : '')
     expect(toSave(story, runtime.exportState(), '2026-10-27T12:00:00.000Z').choices).toMatchObject([{ decision: 'Answer', option: 'No' }])
   })
 })
@@ -109,15 +111,16 @@ describe('stateFromSave', () => {
     const edited = {
       ...save,
       decisions: { clues: ['letter', 'KEY'], Answer: ['Lie'], Weather: ['Rain'] },
+      // eslint-disable-next-line id-length -- x is the stage position's field in the story format
       stage: { ...save.stage, characters: [...save.stage.characters, { name: 'Nobody', expression: 'sad', x: 75, facing: null }] },
     }
 
     const state = stateFromSave(story, edited)
-    const clues = story.project.decisions.find(decision => decision.name === 'Clues')!
-    const answer = story.project.decisions.find(decision => decision.name === 'Answer')!
+    const clues = required(story.project.decisions.find(decision => decision.name === 'Clues'))
+    const answer = required(story.project.decisions.find(decision => decision.name === 'Answer'))
     expect(state.decisions).toEqual({
       [clues.id]: clues.values.map(value => value.id),
-      [answer.id]: [answer.values.find(value => value.name === 'Lie')!.id],
+      [answer.id]: [required(answer.values.find(value => value.name === 'Lie')).id],
     })
     expect(state.stage.characters).toHaveLength(1)
   })
@@ -139,7 +142,9 @@ describe('parseSave', () => {
     expect(parseSave({ ...save, saveFormat: 2 })).toBeNull()
     expect(parseSave({ ...save, decisions: { Clues: 'Letter' } })).toBeNull()
     expect(parseSave({ ...save, page: { chapterId: 1 } })).toBeNull()
+    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(parseSave({ ...save, stage: { ...save.stage, characters: [{ name: 'Marie', expression: 'smile', x: 'upstairs', facing: null }] } })).toBeNull()
+    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
     expect(parseSave({ ...save, stage: { ...save.stage, characters: [{ name: 'Marie', expression: 'smile', x: 250, facing: null }] } })).toBeNull()
     expect(parseSave({ ...save, excerpt: '<img src=x onerror=alert(1)>' })).not.toBeNull()
   })

@@ -2,6 +2,7 @@ import type { AnimationKind, Depth, Facing, FadeColor, FlashColor, PictureTurn, 
 import type { Directive } from '../importer/importTypes'
 import { CONTROL_DIRECTIVE_NAMES } from '../importer/readControl'
 import { normalizeName } from '../importer/storyNodes'
+import { required } from '../required'
 
 /**
  * A stage directive as the writer meant it, still with names: the import checks it, then the
@@ -92,7 +93,7 @@ export function pictureTurnWords(turn: PictureTurn | undefined): string {
   if (turn === undefined) {
     return ''
   }
-  return ['flip', turn.durationMs === DEFAULT_TURN_MS ? '' : `${turn.durationMs / 1000}s`, turn.wait === true ? 'wait' : ''].filter(word => word !== '').join(' ')
+  return ['flip', turn.durationMs === DEFAULT_TURN_MS ? '' : `${String(turn.durationMs / 1000)}s`, turn.wait === true ? 'wait' : ''].filter(word => word !== '').join(' ')
 }
 
 /** A word after the character name, sorted into what it sets; `other` words are expressions or mistakes. */
@@ -115,8 +116,9 @@ function classifyWord(word: string, vocabulary: StageVocabulary): ArgumentWord {
   }
   const percentage = /^(\d+(?:\.\d+)?)%$/.exec(lowerCaseWord)
   if (percentage !== null) {
-    const x = Number(percentage[1])
-    return x <= 100 ? { type: 'position', position: { type: 'exact', x } } : { type: 'invalid' }
+    const percent = Number(percentage[1])
+    // eslint-disable-next-line id-length -- x is the stage position's field in the story format
+    return percent <= 100 ? { type: 'position', position: { type: 'exact', x: percent } } : { type: 'invalid' }
   }
   if (lowerCaseWord === 'near' || lowerCaseWord === 'middle' || lowerCaseWord === 'far') {
     return { type: 'depth', depth: lowerCaseWord }
@@ -311,8 +313,8 @@ export function interpretStageDirective(directive: Directive, vocabulary: StageV
       if (turned === null) {
         return { type: 'expression', character: directive.name, expression: argumentText, turn: null }
       }
-      const durationMs = turned[2] === undefined ? DEFAULT_TURN_MS : Number(turned[2]) * (turned[3]!.toLowerCase() === 's' ? 1000 : 1)
-      return { type: 'expression', character: directive.name, expression: turned[1]!, turn: { durationMs, ...(turned[4] === undefined ? {} : { wait: true as const }) } }
+      const durationMs = turned[2] === undefined ? DEFAULT_TURN_MS : Number(turned[2]) * (required(turned[3]).toLowerCase() === 's' ? 1000 : 1)
+      return { type: 'expression', character: directive.name, expression: required(turned[1]), turn: { durationMs, ...(turned[4] === undefined ? {} : { wait: true as const }) } }
     }
   }
 }

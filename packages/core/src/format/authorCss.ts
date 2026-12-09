@@ -1,3 +1,4 @@
+import { required } from '../required'
 /**
  * The CSS an author writes for the project's styles, checked before any page uses it: a downloaded
  * game is never trusted. Only rules on class names and `@keyframes` are read, with properties that
@@ -88,11 +89,11 @@ function reasonText(why: LeftOutReason): string {
     case 'inlineOnly':
       return 'text stays in its line: display is inline or inline-block'
     case 'fontSize':
-      return `font-size in em or %, at most ${why.maximum}em, for the text to fit the box`
+      return `font-size in em or %, at most ${String(why.maximum)}em, for the text to fit the box`
     case 'spacingUnit':
       return `${why.property} in em or px, for the pages to be cut to fit`
     case 'edgeSize':
-      return `${why.edge} in em or px, at most ${why.maximum}em, for the text to fit its line`
+      return `${why.edge} in em or px, at most ${String(why.maximum)}em, for the text to fit its line`
   }
 }
 
@@ -118,14 +119,14 @@ function check(source: string): CheckedCss {
   const rules: string[] = []
   const blocks = readBlocks(source.replace(/\/\*[\s\S]*?\*\//g, ''), dropped)
   const keyframeNames = new Set(blocks.flatMap(block => {
-    const match = /^@keyframes\s+(\S+)$/i.exec(block.prelude)
-    return match !== null && KEYFRAMES_NAME.test(match[1]!) ? [match[1]!] : []
+    const name = keyframesNameOf(block.prelude)
+    return name !== null && KEYFRAMES_NAME.test(name) ? [name] : []
   }))
 
   for (const block of blocks) {
-    const keyframes = /^@keyframes\s+(\S+)$/i.exec(block.prelude)
+    const keyframes = keyframesNameOf(block.prelude)
     if (keyframes !== null) {
-      if (!KEYFRAMES_NAME.test(keyframes[1]!)) {
+      if (!KEYFRAMES_NAME.test(keyframes)) {
         dropped.push(leftOut(block.prelude, { code: 'keyframesName' }))
         continue
       }
@@ -137,7 +138,7 @@ function check(source: string): CheckedCss {
         const declarations = checkDeclarations(step.body, keyframeNames, dropped)
         return declarations.length === 0 ? [] : [`${step.prelude} { ${declarations.map(([property, value]) => `${property}: ${value};`).join(' ')} }`]
       })
-      rules.push(`@keyframes author-${keyframes[1]} { ${steps.join(' ')} }`)
+      rules.push(`@keyframes author-${keyframes} { ${steps.join(' ')} }`)
       continue
     }
     const selectors = block.prelude.split(',').map(selector => selector.trim())
@@ -173,6 +174,11 @@ function check(source: string): CheckedCss {
   return { css: rules.join('\n'), classes, dropped, widthScales, fontFamilies }
 }
 /** Top-level `prelude { body }` blocks, braces nested once (keyframes); what is not a block is reported. */
+/** The name an `@keyframes` prelude gives, or null for any other prelude. */
+function keyframesNameOf(prelude: string): string | null {
+  return /^@keyframes\s+(\S+)$/i.exec(prelude)?.[1] ?? null
+}
+
 function readBlocks(source: string, dropped: CheckedCss['dropped']): { prelude: string; body: string }[] {
   const blocks: { prelude: string; body: string }[] = []
   let index = 0
@@ -215,7 +221,7 @@ function emOf(length: string): number | null {
     return 0
   }
   const match = LENGTH.exec(length)
-  return match === null ? null : Number(match[1]) / (match[2]!.toLowerCase() === 'px' ? TEXT_FONT_PIXELS : 1)
+  return match === null ? null : Number(match[1]) / (required(match[2]).toLowerCase() === 'px' ? TEXT_FONT_PIXELS : 1)
 }
 
 /** The declarations kept, each property and value, keyframe names renamed as the rules are. */

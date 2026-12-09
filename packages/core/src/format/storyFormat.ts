@@ -1,5 +1,6 @@
 import type { StyleProperty } from './textStyles'
 import { idsReadBy } from './lists'
+import { omit } from '../omit'
 /**
  * Version of the stored documents, shared by Cyberdeck projects and Datajack chips.
  *
@@ -258,7 +259,7 @@ export function withShown(shown: ShownToPlayers, id: string, when: ShownWhen | n
   const afterAnEnding = shown.afterAnEnding.filter(candidate => candidate !== id)
   const others = shownWhileNotZero(shown).filter(candidate => candidate !== id)
   const whileNotZero = when === 'whileNotZero' ? [...others, id] : others
-  const { whileNotZero: _before, ...rest } = shown
+  const rest = omit(shown, 'whileNotZero')
   return {
     ...rest,
     always: when === 'always' ? [...always, id] : always,
@@ -279,10 +280,15 @@ export interface PositionPreset {
 
 /** Positions every project starts with; their identifiers are fixed so that automatic layout can rely on them. */
 export const DEFAULT_POSITION_PRESETS: readonly PositionPreset[] = [
+  // eslint-disable-next-line id-length -- x is the stage position's field in the story format
   { id: 'position-far-left', name: 'far-left', x: 10 },
+  // eslint-disable-next-line id-length -- x is the stage position's field in the story format
   { id: 'position-left', name: 'left', x: 25 },
+  // eslint-disable-next-line id-length -- x is the stage position's field in the story format
   { id: 'position-center', name: 'center', x: 50 },
+  // eslint-disable-next-line id-length -- x is the stage position's field in the story format
   { id: 'position-right', name: 'right', x: 75 },
+  // eslint-disable-next-line id-length -- x is the stage position's field in the story format
   { id: 'position-far-right', name: 'far-right', x: 90 },
 ]
 
@@ -841,6 +847,7 @@ export interface Environment {
 
 export const defaultEnvironment: Environment = {
   createId: () => globalThis.crypto.randomUUID(),
+  // eslint-disable-next-line no-restricted-syntax -- the default environment is core's one adapter to the clock; callers needing repeatable results inject their own
   now: () => new Date().toISOString(),
 }
 

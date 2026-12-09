@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { paginate, splitClauses, splitSentences, wrapLines } from '../src/index'
 import { monospaceLayout } from './monospaceLayout'
 
-const characterCount = (text: string) => [...text].length
+const characterCount = (text: string) => Array.from(text).length
 
 /** Pieces as strings, to read expectations more easily than offsets. */
 const piecesOf = (text: string, ranges: { start: number; end: number }[]) =>

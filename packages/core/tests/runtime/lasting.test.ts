@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { emptyProgress, exportText, parseProgress, recordLasting, StoryRuntime } from '../../src/index'
 import { storyFromText } from './storyFromText'
+import { required } from '../../src/required'
 
 const STORY = ['[counter lasting: Coins = 0]', '[decision multi lasting: Bag = Key | Lamp]', '[counter: Day]', 'You have {Coins} coins and {Bag}.', '[add: Coins 10]', '[set: Bag = Key]', '[add: Day]', 'Day {Day}.']
 
@@ -11,10 +12,10 @@ describe('lasting counters and decisions', () => {
     first.start()
     first.next()
     const kept = recordLasting(emptyProgress(story), first.lastingValues)
-    expect(Object.values(kept.lasting!.counters)).toEqual([10])
+    expect(Object.values(required(kept.lasting).counters)).toEqual([10])
 
     const second = new StoryRuntime(story)
-    second.useLasting(kept.lasting!)
+    second.useLasting(required(kept.lasting))
     second.start()
     const step = second.snapshot.step
     expect(step.type === 'page' ? step.page.text : '').toBe('You have 10 coins and Key.')

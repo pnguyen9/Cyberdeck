@@ -34,6 +34,7 @@ import { placeholdersOfNode } from './textValues'
 import { listPlaceSplitter } from './lists'
 import { valueNamedIn } from './valueTags'
 import { unitsFromSaved as unitsOf } from './counterNumbers'
+import { required } from '../required'
 
 export interface StoredImport {
   /** A new project document; the one given is left untouched. */
@@ -348,7 +349,7 @@ export function storeImport(
 
   const scenes = result.scenes.map((scene, index): ChapterDocument => ({
     formatVersion: FORMAT_VERSION,
-    id: importedSceneIds[index]!,
+    id: required(importedSceneIds[index]),
     title: scene.title,
     importedFrom: { fileName: source.fileName, importedAt: now },
     nodes: storeNodes(scene.nodes),
@@ -428,11 +429,12 @@ class StyleRegistry {
     for (const declaration of declared) {
       const properties = declaration.properties as StyleProperty[]
       const index = this.styles.findIndex(style => normalizeName(style.name) === normalizeName(declaration.name))
+      const known = this.styles[index]
       // Declared again where it may be (the project's definitions, the text it is replaced from): same identifier, new properties.
-      if (index === -1) {
+      if (known === undefined) {
         this.styles.push({ id: environment.createId(), name: declaration.name, properties })
       } else {
-        this.styles[index] = { id: this.styles[index]!.id, name: declaration.name, properties }
+        this.styles[index] = { id: known.id, name: declaration.name, properties }
       }
     }
   }

@@ -47,7 +47,7 @@ function englishMessage(problem: ArchiveProblem): string {
     case 'notZip':
       return 'This file is not a ZIP archive'
     case 'tooManyFiles':
-      return `The archive holds too many files (${problem.fileCount})`
+      return `The archive holds too many files (${String(problem.fileCount)})`
     case 'fileListCutShort':
       return 'The archive is damaged: its file list is cut short'
     case 'damagedFile':

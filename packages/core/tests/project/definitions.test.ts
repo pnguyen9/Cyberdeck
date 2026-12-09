@@ -23,12 +23,13 @@ import {
   type ProjectDocument,
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
+import { required } from '../../src/required'
 
 const NOW = '2026-10-28T12:00:00.000Z'
 
 function projectFrom(text: string) {
   let nextId = 1
-  const environment = { createId: () => `id-${nextId++}`, now: () => NOW }
+  const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
   const project = createProject({ name: 'Game', locale: 'en' }, environment)
   const preview = previewImport(text, project, monospaceLayout)
   expect(preview.problems).toEqual([])
@@ -55,17 +56,17 @@ A key.
 [ending: Gone]`
 
 const definitionNodes = (chapter: ChapterDocument) => flattenStoredNodes(chapter.nodes).filter(node => node.type === 'definition')
-const decisionNamed = (project: ProjectDocument, name: string) => project.decisions.find(decision => decision.name === name)!
+const decisionNamed = (project: ProjectDocument, name: string) => required(project.decisions.find(decision => decision.name === name))
 
 describe('where definitions live', () => {
   it('keeps those above the first heading in the definitions, those of a chapter in it, and marks those made by a choice', () => {
     const { project, chapters } = projectFrom(STORY)
-    expect(definitionNodes(chapters[0]!)).toEqual([{ type: 'definition', id: expect.any(String), kind: 'decision', definedId: decisionNamed(project, 'Clues').id }])
-    expect(definitionNodes(chapters[1]!)).toEqual([])
+    expect(definitionNodes(required(chapters[0]))).toEqual([{ type: 'definition', id: expect.any(String), kind: 'decision', definedId: decisionNamed(project, 'Clues').id }])
+    expect(definitionNodes(required(chapters[1]))).toEqual([])
     expect(decisionNamed(project, 'Answer').implicit).toBe(true)
     expect(decisionNamed(project, 'Route').implicit).toBeUndefined()
     expect(definitionsText(project, chapters)).toBe('[decision: Route = Marie | Jules]\n[style: Whisper = italic, grey]')
-    expect(definitionsOf(chapters[0]!, project)).toEqual(['Clues'])
+    expect(definitionsOf(required(chapters[0]), project)).toEqual(['Clues'])
   })
 
   it('writes each where it lives, so that the text imports back the same', () => {
@@ -78,7 +79,7 @@ describe('where definitions live', () => {
 
   it('lets a chapter declare again what lives in the definitions, which then lives there', () => {
     const state = projectFrom(STORY)
-    const chapter = state.chapters[1]!
+    const chapter = required(state.chapters[1])
     const target = { type: 'insert' as const, slot: { containerId: null, index: 0 } }
     const preview = previewNodeEdit('[decision: Route = Marie | Jules | Theo]', state.project, state.chapters, chapter.id, target, monospaceLayout)
     expect(preview.problems).toEqual([])
@@ -87,19 +88,19 @@ describe('where definitions live', () => {
     expect(route.values.map(value => value.name)).toEqual(['Marie', 'Jules', 'Theo'])
     expect(route.id).toBe(decisionNamed(state.project, 'Route').id)
     expect(definitionNodes(applied.chapter)).toHaveLength(1)
-    expect(definitionsText(applied.project, [state.chapters[0]!, applied.chapter])).toBe('[style: Whisper = italic, grey]')
+    expect(definitionsText(applied.project, [required(state.chapters[0]), applied.chapter])).toBe('[style: Whisper = italic, grey]')
   })
 
   it('refuses a second declaration elsewhere, saying where the first one is', () => {
     const state = projectFrom(STORY)
-    const preview = previewNodeEdit('[decision multi: Clues = Letter | Key | Map]', state.project, state.chapters, state.chapters[1]!.id, { type: 'insert', slot: { containerId: null, index: 0 } }, monospaceLayout)
+    const preview = previewNodeEdit('[decision multi: Clues = Letter | Key | Map]', state.project, state.chapters, required(state.chapters[1]).id, { type: 'insert', slot: { containerId: null, index: 0 } }, monospaceLayout)
     expect(preview.problems).toEqual([{ severity: 'error', code: 'duplicateDecision', line: 1, subject: 'Clues', suggestion: 'Chapter 1 · at the start' }])
   })
 
   it('lets the declaration be edited in place, but keeps the values still used elsewhere', () => {
     const state = projectFrom(STORY)
-    const chapter = state.chapters[0]!
-    const target = { type: 'replace' as const, nodeId: definitionNodes(chapter)[0]!.id }
+    const chapter = required(state.chapters[0])
+    const target = { type: 'replace' as const, nodeId: required(definitionNodes(chapter)[0]).id }
     const dropsKey = previewNodeEdit('[decision multi: Clues = Letter]', state.project, state.chapters, chapter.id, target, monospaceLayout)
     expect(dropsKey.problems).toEqual([{ severity: 'error', code: 'decisionValueStillUsed', line: 1, subject: 'Clues: Key' }])
     const addsMap = previewNodeEdit('[decision multi: Clues = Letter | Key | Map]', state.project, state.chapters, chapter.id, target, monospaceLayout)
@@ -110,25 +111,25 @@ describe('where definitions live', () => {
 
   it('lets later choices add values to a decision made by choices', () => {
     const state = projectFrom(STORY)
-    const preview = previewNodeEdit('[choice: Answer]\n> Maybe = Maybe', state.project, state.chapters, state.chapters[1]!.id, { type: 'insert', slot: { containerId: null, index: 0 } }, monospaceLayout)
+    const preview = previewNodeEdit('[choice: Answer]\n> Maybe = Maybe', state.project, state.chapters, required(state.chapters[1]).id, { type: 'insert', slot: { containerId: null, index: 0 } }, monospaceLayout)
     expect(preview.problems).toEqual([])
-    const applied = applyNodeEdit(preview, state.project, state.chapters, state.chapters[1]!.id, { type: 'insert', slot: { containerId: null, index: 0 } }, state.environment)
+    const applied = applyNodeEdit(preview, state.project, state.chapters, required(state.chapters[1]).id, { type: 'insert', slot: { containerId: null, index: 0 } }, state.environment)
     expect(decisionNamed(applied.project, 'Answer').values.map(value => value.name)).toEqual(['Yes', 'No', 'Maybe'])
   })
 
   it('moves a definition removed from its chapter to the definitions', () => {
     const { project, chapters } = projectFrom(STORY)
-    const chapter = removeNodes(chapters[0]!, [definitionNodes(chapters[0]!)[0]!.id], NOW)
-    expect(definitionsText(project, [chapter, chapters[1]!])).toContain('[decision multi: Clues = Letter | Key]')
+    const chapter = removeNodes(required(chapters[0]), [required(definitionNodes(required(chapters[0]))[0]).id], NOW)
+    expect(definitionsText(project, [chapter, required(chapters[1])])).toContain('[decision multi: Clues = Letter | Key]')
   })
 
   it('leaves definitions out of games, which are stamped for the oldest Datajack that plays them', async () => {
     const { project, chapters } = projectFrom(STORY)
-    const archive = await readGameArchive(await createGameArchive({ project, chapters, includedChapterIds: project.chapterOrder, release: '1.1', exportedAt: new Date(NOW), readAsset: async () => new Uint8Array() }))
+    const archive = await readGameArchive(await createGameArchive({ project, chapters, includedChapterIds: project.chapterOrder, release: '1.1', exportedAt: new Date(NOW), readAsset: () => Promise.resolve(new Uint8Array()) }))
     expect(archive.chapters.flatMap(chapter => definitionNodes(chapter))).toEqual([])
     expect(archive.manifest.project.formatVersion).toBe('1.1')
     const glowing: ProjectDocument = { ...project, styles: [...project.styles, { id: 'glow', name: 'Glow', properties: ['glow'] }] }
-    const newer = await readGameArchive(await createGameArchive({ project: glowing, chapters, includedChapterIds: project.chapterOrder, release: '1.1', exportedAt: new Date(NOW), readAsset: async () => new Uint8Array() }))
+    const newer = await readGameArchive(await createGameArchive({ project: glowing, chapters, includedChapterIds: project.chapterOrder, release: '1.1', exportedAt: new Date(NOW), readAsset: () => Promise.resolve(new Uint8Array()) }))
     expect(newer.manifest.project.formatVersion).toBe('1.2')
   })
 })
@@ -136,7 +137,7 @@ describe('where definitions live', () => {
 describe('what 1.1.0 was reviewed for', () => {
   it('keeps an [only if] valid under a declaration, and a value written twice once', () => {
     const { project, chapters } = projectFrom('# One\n[decision: X = a | A | b]\n[only if: X is a]\nText.')
-    expect(chapters[0]!.condition).toBeDefined()
+    expect(required(chapters[0]).condition).toBeDefined()
     expect(decisionNamed(project, 'X').values.map(value => value.name)).toEqual(['a', 'b'])
   })
 
@@ -152,8 +153,8 @@ describe('what 1.1.0 was reviewed for', () => {
 
   it('takes out of the definitions only what was deleted from the text the author started from', () => {
     const { project, chapters } = projectFrom(`${STORY}\n[decision: Lone = A]`)
-    const moved = removeNodes(chapters[1]!, [definitionNodes(chapters[1]!)[0]!.id], NOW)
-    const preview = previewDefinitions('[decision: Route = Marie | Jules]\n[style: Whisper = italic, grey]', project, [chapters[0]!, moved], monospaceLayout, {
+    const moved = removeNodes(required(chapters[1]), [required(definitionNodes(required(chapters[1]))[0]).id], NOW)
+    const preview = previewDefinitions('[decision: Route = Marie | Jules]\n[style: Whisper = italic, grey]', project, [required(chapters[0]), moved], monospaceLayout, {
       baseText: '[decision: Route = Marie | Jules]\n[style: Whisper = italic, grey]',
     })
     expect(preview.removedIds).toEqual({ decisions: [], counters: [], styles: [] })
@@ -182,7 +183,7 @@ describe('the index of names', () => {
   it('counts a value shown in the text as a use', () => {
     const { project, chapters } = projectFrom('[counter: Score]\n[add: Score]\n[decision: Mood = Calm | Angry]\n[set: Mood = Calm]\nScore {Score}, mood {Mood}.')
     const index = indexNames(project, chapters)
-    expect(index.find(name => name.name === 'Score')!.uses.map(entry => entry.role)).toEqual(['declared', 'changed', 'shown'])
+    expect(required(index.find(name => name.name === 'Score')).uses.map(entry => entry.role)).toEqual(['declared', 'changed', 'shown'])
     expect(nameWarnings(index, project, storyFlow(chapters, [])).map(warning => warning.code)).toEqual([])
   })
 
@@ -194,9 +195,9 @@ describe('the index of names', () => {
   it('lists every use, and what looks forgotten', () => {
     const { project, chapters } = projectFrom(`${STORY}\n[decision: Unused = A | B]`)
     const index = indexNames(project, chapters)
-    const clues = index.find(name => name.kind === 'decision' && name.name === 'Clues')!
+    const clues = required(index.find(name => name.kind === 'decision' && name.name === 'Clues'))
     expect(clues.uses.map(entry => entry.role)).toEqual(['declared', 'set', 'tested'])
-    const labels = placeLabels(chapters[0]!, project)
+    const labels = placeLabels(required(chapters[0]), project)
     expect(clues.uses.map(entry => entry.nodeId === null ? null : labels.get(entry.nodeId) ?? null)).toEqual(['at the start', 'after 2a', null])
     const warnings = nameWarnings(index, project, storyFlow(chapters, []))
     expect(warnings.map(warning => `${warning.severity} ${warning.code} ${warning.name.name}${warning.valueName === undefined ? '' : `: ${warning.valueName}`}`)).toEqual([
@@ -218,7 +219,7 @@ describe('the index of names', () => {
 describe('a story begun without a text', () => {
   it('adds an empty chapter at the end of the story, or an empty scene', () => {
     let nextId = 1
-    const environment = { createId: () => `id-${nextId++}`, now: () => NOW }
+    const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
     const project = createProject({ name: 'Blank', locale: 'en' }, environment)
     const chapter = addEmptyDocument(project, 'chapter', 'Chapter 1', environment)
     const scene = addEmptyDocument(chapter.project, 'scene', ' Scene 1 ', environment)

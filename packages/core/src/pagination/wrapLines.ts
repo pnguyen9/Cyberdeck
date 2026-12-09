@@ -1,5 +1,6 @@
 import { placeholderSpans } from '../format/textValues'
 import { textOfRange, wholeTextRange, type TextRange } from './textRange'
+import { required } from '../required'
 
 /** Width of a text as displayed, in the same unit as the line width (pixels in the player). */
 export type MeasureText = (text: string) => number
@@ -26,7 +27,7 @@ function wordSegmenterFor(locale: string): Intl.Segmenter {
 
 /** Whether a language is written without spaces between words: its lines also break between them. */
 export function isWrittenWithoutSpaces(locale: string): boolean {
-  return WITHOUT_SPACES.has(locale.split('-')[0]!.toLowerCase())
+  return WITHOUT_SPACES.has(required(locale.split('-')[0]).toLowerCase())
 }
 
 /**
@@ -48,7 +49,7 @@ export function chunkRanges(text: string, range: TextRange, locale = 'en'): Text
   for (let index = range.start + 1; index < range.end; index++) {
     const startsNewWord = text[index - 1] === ' ' && text[index] !== ' '
     const startsWordWithoutSpace = wordStarts !== null && wordStarts.has(index) && text[index] !== ' ' && text[index - 1] !== ' '
-      && !NEVER_STARTS_A_LINE.test(text[index]!) && !NEVER_ENDS_A_LINE.test(text[index - 1]!)
+      && !NEVER_STARTS_A_LINE.test(text.charAt(index)) && !NEVER_ENDS_A_LINE.test(text.charAt(index - 1))
     if ((startsNewWord || startsWordWithoutSpace) && !isInsideValue(index) && isBreakAllowedBefore(text, chunkStart, index)) {
       chunks.push({ start: chunkStart, end: index })
       chunkStart = index

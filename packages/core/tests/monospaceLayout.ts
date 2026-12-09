@@ -4,5 +4,5 @@ import type { PageLayout } from '../src/index'
 export const monospaceLayout: PageLayout = {
   lineWidth: 40,
   maxLines: 2,
-  measureText: text => [...text].length,
+  measureText: text => Array.from(text).length,
 }

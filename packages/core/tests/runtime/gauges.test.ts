@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { checkReferences, exportText, importText, indexNames, parseSave, playerFormatVersion, stateFromSave, StoryRuntime, toSave } from '../../src/index'
 import { storyFromText } from './storyFromText'
+import { required } from '../../src/required'
 
-const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => [...text].length }
+const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 
 const STORY = [
   '[counter: HP = 30]', '[counter: MaxHP = 30]', '[counter: Gold = 0]', '[ask: Hero = Alex]',
@@ -51,7 +52,7 @@ describe('gauges', () => {
     const save = parseSave(JSON.parse(JSON.stringify(toSave(story, runtime.exportState(), '2026-11-11T00:00:00.000Z'))))
     expect(save?.stage.gauges).toEqual([{ counter: 'HP', of: { counter: 'MaxHP' }, place: 'top right', numbers: true, label: '{Hero}' }])
     const resumed = new StoryRuntime(story)
-    resumed.restoreState(stateFromSave(story, save!))
+    resumed.restoreState(stateFromSave(story, required(save)))
     expect(resumed.gaugesShown().map(gauge => [gauge.label, gauge.share])).toEqual([['Sam', 18 / 30]])
 
     playedTo(runtime, 'Nothing shown.')

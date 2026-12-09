@@ -2,6 +2,7 @@ import { flattenStoredNodes, innerListsOf, testedIdsIn, type StoredChoice, type 
 import { chaptersInOrder, scenesOf, type PlayableStory } from '../runtime/playableStory'
 import type { LastingValues, RuntimeState } from '../runtime/storyRuntime'
 import { parseSave, toSave, type SaveData } from '../saves/saveData'
+import { required } from '../required'
 
 /**
  * What a profile has seen of a game over every playthrough: the choices reached, where each option
@@ -93,7 +94,10 @@ export function recordLasting(progress: ProgressData, values: LastingValues): Pr
 
 function sameLastingValues(first: LastingValues, second: LastingValues): boolean {
   const same = <Value>(left: Readonly<Record<string, Value>>, right: Readonly<Record<string, Value>>, equal: (one: Value, other: Value) => boolean) =>
-    Object.keys(left).length === Object.keys(right).length && Object.entries(left).every(([key, value]) => Object.hasOwn(right, key) && equal(value, right[key]!))
+    Object.keys(left).length === Object.keys(right).length && Object.entries(left).every(([key, value]) => {
+      const other = right[key]
+      return Object.hasOwn(right, key) && other !== undefined && equal(value, other)
+    })
   return same(first.counters, second.counters, (one, other) => one === other)
     && same(first.decisions, second.decisions, (one, other) => one.length === other.length && one.every((value, index) => value === other[index]))
 }
@@ -492,7 +496,7 @@ function fingerprint(text: string): string {
   const hash = (seed: number) => {
     let value = seed
     for (const character of text) {
-      value = Math.imul(value ^ character.codePointAt(0)!, 0x01000193) >>> 0
+      value = Math.imul(value ^ required(character.codePointAt(0)), 0x01000193) >>> 0
     }
     return value.toString(16).padStart(8, '0')
   }

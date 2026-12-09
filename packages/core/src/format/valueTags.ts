@@ -9,8 +9,7 @@ import type { ProjectDocument, StageCommand } from './storyFormat'
 
 /** A name in braces, as a tag writes a value: `{Drawn}` → `Drawn`; null for an ordinary name. */
 export function valueNamedIn(word: string): string | null {
-  const braced = /^\{([^{}]+)\}$/.exec(word.trim())
-  return braced === null ? null : braced[1]!.trim()
+  return /^\{([^{}]+)\}$/.exec(word.trim())?.[1]?.trim() ?? null
 }
 
 /** The commands a decision's value may choose a picture for. */

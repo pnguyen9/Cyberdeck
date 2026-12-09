@@ -11,6 +11,7 @@ import { readStyleProperty } from '../format/textStyles'
 import type { AskBound, Condition, ImportedChapter, ImportProblem, ImportResult, StoryNode } from './importTypes'
 import { decimalsOf, decimalsWritten, readAmount, readCounterValue, readDraw, readRandom } from './readControl'
 import { flattenNodes, normalizeName } from './storyNodes'
+import { required } from '../required'
 
 /**
  * A decision, counter or style the project has. Declared somewhere else (`declaredIn` names where), it cannot
@@ -87,8 +88,9 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
   for (const decision of result.decisions) {
     const name = normalizeName(decision.name)
     const known = knownByName.get(name)
-    if (declaredHere.has(name) || (known !== undefined && typeof known.declaredIn === 'string')) {
-      problems.push({ severity: 'error', code: 'duplicateDecision', line: decision.sourceLine, subject: decision.name, ...(declaredHere.has(name) ? {} : { suggestion: known!.declaredIn! }) })
+    const declaredIn = known?.declaredIn
+    if (declaredHere.has(name) || typeof declaredIn === 'string') {
+      problems.push({ severity: 'error', code: 'duplicateDecision', line: decision.sourceLine, subject: decision.name, ...(declaredHere.has(name) || typeof declaredIn !== 'string' ? {} : { suggestion: declaredIn }) })
       continue
     }
     declaredHere.add(name)
@@ -138,7 +140,7 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
     const directives = node.type === 'page' ? [...node.directivesBefore, ...node.inlineDirectives] : node.type === 'stage' ? node.directives : []
     for (const directive of directives) {
       for (const [, braced] of directive.arguments.join(' ').matchAll(/\{([^{}]+)\}/g)) {
-        const name = braced!.trim()
+        const name = required(braced).trim()
         const showsPicture = PICTURE_TAGS.has(directive.name) || !STAGE_KEYWORDS.includes(directive.name)
         if (!showsPicture) {
           problems.push({ severity: 'error', code: 'tagValueNotHere', line: node.sourceLine, subject: `${directive.name}: {${name}}` })
