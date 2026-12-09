@@ -720,3 +720,23 @@ One line per task, added in the task's own commit.
   892 (two for the surroundings); typecheck passes; ESLint 0 errors, the three files' size warnings
   as before. Every web check passes except the known machine failures author-css, fonts and
   sample-page-cuts; desktop checks not run on this machine. Next: task A2.
+- Task A2 (2026-12-09): browser globals moved into `platform/` adapters, injected from the roots.
+  Cyberdeck: `platform/browserFontWidth.ts` (font measured on a canvas), `platform/browserCloseWarning.ts`
+  (`beforeunload`) and `platform/indexedDbProjectStore.ts` (moved); `projects/editorClock.ts` became
+  `projects/editorSurroundings.ts`, one `EditorSurroundings` (date, scheduler, text box layout, font
+  width, close warning) made by App.vue and given to ProjectView and ProjectEditor, which provides it to
+  the tabs (CastTab, StoryboardTab, StoryLevel, DefinitionsTab, ImportTab, ExportTab, `useUnsavedChanges`).
+  Datajack: `platform/indexedDbLibraryStorage.ts` (moved), `LibraryBlockedError` into `gameLibrary.ts`
+  beside `LibraryStorage`. Both desktop stores take the page's origin from App.vue. Stage:
+  `createTextboxLayout(measureText)` is pure, `platform/browserTextboxLayout.ts` measures on a canvas;
+  `stagePicture.ts` became `platform/browserStagePictures.ts` (`createBrowserStagePictures`), its image
+  cache per application (`components/loadedOnce.ts`) over `loadBrowserImage`, shared with
+  `browserPixelReader`, provided in `PictureSurroundings.stagePictures`; PlayerView's author stylesheet
+  and fonts are `useAuthorStyles` (`player/authorStyles.ts`) over the `AuthorStylesPort` in
+  `PlayerSurroundings.authorStyles` (adapter `platform/browserAuthorStyles.ts`, which guards fonts
+  arriving after removal); SettingsPanel reads `audio.canSpeak()`. The IndexedDB `run` and JSON
+  `parse` duplications are left for A3. Tests: `loadedOnce` (3), `authorStyles` (3), `textboxLayout`
+  (1), the desktop stores' asset addresses (2), 901 in all; typecheck passes; ESLint 0 errors on the
+  changed files, warnings as before (file sizes, StoryLevel's complexity). Every web check passes (100
+  run) except the known machine failures author-css, fonts and sample-page-cuts; desktop checks not
+  run on this machine. Next: task A3.

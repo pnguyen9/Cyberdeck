@@ -1,6 +1,6 @@
 import { ArchiveError, type ArchiveProblem } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
-import { LibraryBlockedError } from '../library/indexedDbLibraryStorage'
+import { LibraryBlockedError } from '../library/gameLibrary'
 import { ProfileFileError, type ProfileFileProblem } from '../profiles/profileFile'
 import { libraryMessages } from './libraryMessages'
 import { profileMessages } from './profileMessages'

@@ -1,17 +1,15 @@
 import { onMounted, onUnmounted } from 'vue'
 import { useEditorNavigation } from './editorNavigation'
+import { useEditorSurroundings } from './editorSurroundings'
 
 /**
  * Keeps what a tab has not saved: another tab or leaving the project waits for `ask` to have the
- * author save or drop it, and the browser asks before the page is closed or reloaded.
+ * author save or drop it, and the page asks before it is closed or reloaded.
  */
 export function useUnsavedChanges(hasChanges: () => boolean, ask: (proceed: () => void) => void) {
   const { setLeaveGuard } = useEditorNavigation()
-  const onBeforeUnload = (event: BeforeUnloadEvent) => {
-    if (hasChanges()) {
-      event.preventDefault()
-    }
-  }
+  const { warnBeforeClosing } = useEditorSurroundings()
+  let stopWarning = () => {}
   onMounted(() => {
     setLeaveGuard(proceed => {
       if (!hasChanges()) {
@@ -20,10 +18,10 @@ export function useUnsavedChanges(hasChanges: () => boolean, ask: (proceed: () =
       ask(proceed)
       return false
     })
-    window.addEventListener('beforeunload', onBeforeUnload)
+    stopWarning = warnBeforeClosing(hasChanges)
   })
   onUnmounted(() => {
     setLeaveGuard(null)
-    window.removeEventListener('beforeunload', onBeforeUnload)
+    stopWarning()
   })
 }

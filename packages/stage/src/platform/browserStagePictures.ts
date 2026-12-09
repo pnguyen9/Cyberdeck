@@ -1,6 +1,9 @@
 import { effectiveFacing, type StageCatalog, type StageState } from '@cyberdeck/core'
-import type { SpriteFeet } from './components/spriteFeet'
-import { STAGE_HEIGHT, STAGE_WIDTH } from './textboxLayout'
+import { loadedOnce } from '../components/loadedOnce'
+import type { StagePictures } from '../components/pictureSurroundings'
+import type { SpriteFeet } from '../components/spriteFeet'
+import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
+import { loadBrowserImage } from './browserPictures'
 
 /** A sixth of the stage, the shape of the game's cover: enough to recognise a moment in a list of saves. */
 const PICTURE_WIDTH = 320
@@ -10,22 +13,8 @@ const SPRITE_MAXIMUM = { width: 800, height: 960 }
 const DEPTH_SCALES = { near: 1.25, middle: 1, far: 0.75 } as const
 const DEPTH_ORDER = { far: 0, middle: 1, near: 2 } as const
 
-const images = new Map<string, Promise<HTMLImageElement | null>>()
-
-/** An image of the game, loaded once for every picture. Null when it cannot be drawn. */
-function imageAt(url: string): Promise<HTMLImageElement | null> {
-  let loading = images.get(url)
-  if (loading === undefined) {
-    loading = new Promise(resolve => {
-      const image = new Image()
-      image.onload = () => resolve(image)
-      image.onerror = () => resolve(null)
-      image.src = url
-    })
-    images.set(url, loading)
-  }
-  return loading
-}
+/** An image of the game, or null when it cannot be drawn. */
+type ImageAt = (url: string) => Promise<HTMLImageElement | null>
 
 /** Draws the image over the whole area, cut to its shape, as `background-size: cover` does. */
 function drawCovering(context: CanvasRenderingContext2D, image: HTMLImageElement) {
@@ -40,7 +29,12 @@ function drawCovering(context: CanvasRenderingContext2D, image: HTMLImageElement
  * they stand (around their feet, where `knownFeet` tells them), an illustration over them, a screen
  * faded out. Names without a file are left out. Null where the browser cannot draw.
  */
-export async function stagePicture(stage: StageState, catalog: StageCatalog, knownFeet: SpriteFeet['known']): Promise<string | null> {
+async function stagePicture(
+  imageAt: ImageAt,
+  stage: StageState,
+  catalog: StageCatalog,
+  knownFeet: SpriteFeet['known'],
+): Promise<string | null> {
   const canvas = document.createElement('canvas')
   canvas.width = PICTURE_WIDTH
   canvas.height = PICTURE_HEIGHT
@@ -95,4 +89,10 @@ export async function stagePicture(stage: StageState, catalog: StageCatalog, kno
     // A picture from another origin taints the canvas: the save goes without one.
     return null
   }
+}
+
+/** Pictures of the stage drawn on a canvas of the browser, each image of the game loaded once for every picture. */
+export function createBrowserStagePictures(): StagePictures {
+  const imageAt: ImageAt = loadedOnce(loadBrowserImage)
+  return (stage, catalog, knownFeet) => stagePicture(imageAt, stage, catalog, knownFeet)
 }

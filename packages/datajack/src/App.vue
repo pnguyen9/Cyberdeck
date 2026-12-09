@@ -2,6 +2,7 @@
 import { emptyProgress, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import {
   AUTOSAVE_SLOT,
+  browserAuthorStyles,
   browserPictureDecoder,
   browserPixelReader,
   createAnimatedPictures,
@@ -10,6 +11,7 @@ import {
   createBrowserClock,
   createBrowserSaveFiles,
   createBrowserScheduler,
+  createBrowserStagePictures,
   createSampleLoader,
   createSpriteFeet,
   createStorageSettingsStore,
@@ -36,7 +38,7 @@ import { appMessages } from './i18n/appMessages'
 import { createLanguageChoice } from './i18n/languageChoice'
 import { createDesktopLibraryStorage } from './library/desktopLibraryStorage'
 import { GameLibrary } from './library/gameLibrary'
-import { createIndexedDbLibraryStorage } from './library/indexedDbLibraryStorage'
+import { createIndexedDbLibraryStorage } from './platform/indexedDbLibraryStorage'
 import { createSampleRecord } from './library/sampleShelf'
 import { providePageTime } from './pageTime'
 import { findDesktopBridge } from './platform/desktopBridge'
@@ -62,6 +64,7 @@ providePictureSurroundings({
   pictures: createAnimatedPictures(scheduler, browserPictureDecoder),
   feet: createSpriteFeet(browserPixelReader),
   scheduler,
+  stagePictures: createBrowserStagePictures(),
 })
 providePlayerSurroundings({
   scheduler,
@@ -69,6 +72,7 @@ providePlayerSurroundings({
   now: currentDate,
   audio: createBrowserAudio(),
   saveFiles: createBrowserSaveFiles(),
+  authorStyles: browserAuthorStyles,
 })
 const loadSample = createSampleLoader(document, scheduler)
 /** Null while the player picks or creates a profile. */
@@ -110,11 +114,12 @@ const entering = ref<string | null>(null)
 const sampleRecord = createSampleRecord(() => window.localStorage)
 /** The game unfolded in each profile's library, kept while Datajack runs. */
 const openGameByProfile = new Map<string, string>()
+const libraryStorage = desktop === undefined ? createIndexedDbLibraryStorage() : createDesktopLibraryStorage(desktop, location.origin)
 /**
  * Each profile has its own library. The profiles listed receive the games installed before profiles
  * had their own libraries, and the shelf's record of the samples among them.
  */
-const library = new GameLibrary(desktop === undefined ? createIndexedDbLibraryStorage() : createDesktopLibraryStorage(desktop), {
+const library = new GameLibrary(libraryStorage, {
   knownProfiles: async () => (await profileStore.list()).profiles.map(listed => listed.id),
   adopted: profileIds => sampleRecord.adoptEarlier(profileIds),
 })

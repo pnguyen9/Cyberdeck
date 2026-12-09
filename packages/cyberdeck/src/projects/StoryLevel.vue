@@ -10,7 +10,7 @@ import {
   languageName as languageName_,
   languagesOf,
 } from '@cyberdeck/core'
-import { createTextboxLayout, renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
+import { renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { storyLevelMessages } from '../i18n/storyLevelMessages'
 import { commonMessages } from '../i18n/commonMessages'
@@ -20,6 +20,7 @@ import { useShortcuts } from '../shortcuts/shortcutStore'
 import { useEditorSettings } from '../settings/editorSettings'
 import { useDocumentStarter } from './documentStarter'
 import { useEditorPreview } from './editorPreview'
+import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './projectModel'
 import { safeFileName, usePreparedDownload } from './preparedDownload'
 
@@ -50,7 +51,7 @@ const locale = useLocale()
 const text = useMessages(storyLevelMessages)
 const common = useMessages(commonMessages)
 const { shortcuts } = useShortcuts()
-const layout = createTextboxLayout()
+const { textboxLayout: layout } = useEditorSurroundings()
 const settings = useEditorSettings()
 const keysOf = (actionId: ShortcutId) => firstKeysOf(shortcuts.value, actionId, locale.value)
 

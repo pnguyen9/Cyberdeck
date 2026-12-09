@@ -68,6 +68,14 @@ async function decodeFrames(url: string): Promise<DecodedAnimation | null> {
   }
 }
 
+/** An image of the page, ready to draw once decoded. Rejects when it cannot be. */
+export async function loadBrowserImage(url: string): Promise<HTMLImageElement> {
+  const image = new Image()
+  image.src = url
+  await image.decode()
+  return image
+}
+
 /** Pictures decoded by the browser: frames by its `ImageDecoder`, stills by an image kept while held. */
 export const browserPictureDecoder: PictureDecoder = {
   frames: decodeFrames,
@@ -83,9 +91,7 @@ export const browserPictureDecoder: PictureDecoder = {
  * another origin taints the canvas, and reading it throws.
  */
 export const browserPixelReader: PixelReader = async (url, maxHeight) => {
-  const image = new Image()
-  image.src = url
-  await image.decode()
+  const image = await loadBrowserImage(url)
   const scale = Math.min(1, maxHeight / image.naturalHeight)
   const width = Math.max(1, Math.round(image.naturalWidth * scale))
   const height = Math.max(1, Math.round(image.naturalHeight * scale))

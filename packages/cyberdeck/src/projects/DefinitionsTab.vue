@@ -15,7 +15,7 @@ import {
   type IndexedName,
   type NameKind,
 } from '@cyberdeck/core'
-import { createTextboxLayout, useLocale, useMessages } from '@cyberdeck/stage'
+import { useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, ref, watch } from 'vue'
 import TagTextEditor from '../editing/TagTextEditor.vue'
 import { vocabularyOf } from '../editing/tagText'
@@ -26,6 +26,7 @@ import { importMessages } from '../i18n/importMessages'
 import { indexMessages } from '../i18n/indexMessages'
 import { problemMessage } from '../importing/problemMessages'
 import { useEditorNavigation } from './editorNavigation'
+import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './projectModel'
 import { storyWords } from '../i18n/storyWords'
 import UnsavedQuestion from './UnsavedQuestion.vue'
@@ -37,7 +38,7 @@ import { useUnsavedChanges } from './unsavedChanges'
  */
 const { open, project, scenes, documents, act } = useProjectModel()
 const { openStoryboard, openIndex } = useEditorNavigation()
-const layout = createTextboxLayout()
+const { textboxLayout: layout } = useEditorSurroundings()
 const locale = useLocale()
 const text = useMessages(definitionsMessages)
 const common = useMessages(commonMessages)

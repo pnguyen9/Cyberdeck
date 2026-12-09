@@ -19,6 +19,17 @@ import {
 } from '@cyberdeck/core'
 
 /**
+ * Another tab or window of Datajack, from before the library changed shape, still holds it open: the
+ * library cannot be read until that one is closed. Worded for the player by `describeError`.
+ */
+export class LibraryBlockedError extends Error {
+  constructor() {
+    super('The library is held open by another Datajack tab or window')
+    this.name = 'LibraryBlockedError'
+  }
+}
+
+/**
  * Where installed games are kept: files on the desktop, IndexedDB in the browser. Each profile keeps
  * its own copy of each game in its library: the manifest (`game.json` as merged from the archives it
  * installed) and the chapters. Asset files are shared by every game of every profile, named

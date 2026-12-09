@@ -2,6 +2,7 @@
 import { emptyProgress, exploreStory, type Environment, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import {
   AUTOSAVE_SLOT,
+  browserAuthorStyles,
   browserPictureDecoder,
   browserPixelReader,
   createAnimatedPictures,
@@ -10,6 +11,8 @@ import {
   createBrowserClock,
   createBrowserSaveFiles,
   createBrowserScheduler,
+  createBrowserStagePictures,
+  createBrowserTextboxLayout,
   createSampleLoader,
   createSpriteFeet,
   createStorageSaveStore,
@@ -27,8 +30,11 @@ import {
 } from '@cyberdeck/stage'
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch, watchEffect } from 'vue'
 import { appMessages } from './i18n/appMessages'
+import { browserCloseWarning } from './platform/browserCloseWarning'
+import { browserFontWidth } from './platform/browserFontWidth'
 import { createDesktopProjectStore } from './projects/desktopProjectStore'
-import { createIndexedDbProjectStore } from './projects/indexedDbProjectStore'
+import type { EditorSurroundings } from './projects/editorSurroundings'
+import { createIndexedDbProjectStore } from './platform/indexedDbProjectStore'
 import { findDesktopBridge } from './platform/desktopBridge'
 import ProjectsView from './projects/ProjectsView.vue'
 import ProjectView from './projects/ProjectView.vue'
@@ -47,6 +53,7 @@ providePictureSurroundings({
   pictures: createAnimatedPictures(scheduler, browserPictureDecoder),
   feet: createSpriteFeet(browserPixelReader),
   scheduler,
+  stagePictures: createBrowserStagePictures(),
 })
 providePlayerSurroundings({
   scheduler,
@@ -54,11 +61,19 @@ providePlayerSurroundings({
   now: currentDate,
   audio: createBrowserAudio(),
   saveFiles: createBrowserSaveFiles(),
+  authorStyles: browserAuthorStyles,
 })
 const loadSample = createSampleLoader(document, scheduler)
 /** Where the identifiers and dates of the projects' edits come from. */
 const environment: Environment = { createId: () => crypto.randomUUID(), now: () => currentDate().toISOString() }
-const store = desktop === undefined ? createIndexedDbProjectStore() : createDesktopProjectStore(desktop)
+const editorSurroundings: EditorSurroundings = {
+  now: currentDate,
+  scheduler,
+  textboxLayout: createBrowserTextboxLayout(),
+  measureFontWidth: browserFontWidth,
+  warnBeforeClosing: browserCloseWarning,
+}
+const store = desktop === undefined ? createIndexedDbProjectStore() : createDesktopProjectStore(desktop, location.origin)
 /** Previews save in the browser, apart from the profiles of Datajack. */
 const previewSaves = createStorageSaveStore(() => window.localStorage, 'cyberdeck:preview:')
 /** The author's player settings for previews: text speed, volumes, keys. */
@@ -185,8 +200,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
       v-show="previewing === null && previewMap === null"
       :store="store"
       :environment="environment"
-      :now="currentDate"
-      :scheduler="scheduler"
+      :surroundings="editorSurroundings"
       :project-id="openProjectId"
       @close="openProjectId = null"
       @preview="(story, resumeFrom) => previewing = { story, resumeFrom }"

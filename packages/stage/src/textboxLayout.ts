@@ -23,18 +23,15 @@ export function textboxWidth(stageWidth: number): number {
   return Math.min(TEXTBOX_TEXT_WIDTH + 2 * TEXTBOX_PADDING, stageWidth - 2 * TEXTBOX_MARGIN)
 }
 
-/** Measures with the textbox font, so pagination agrees with what the textbox will show. */
-export function createTextboxLayout(): PageLayout {
-  const context = document.createElement('canvas').getContext('2d')
-  if (context === null) {
-    throw new Error('This browser cannot measure text')
-  }
-  context.font = `${String(TEXTBOX_FONT_SIZE)}px ${TEXTBOX_FONT_FAMILY}`
+/** How wide a text is drawn in the text box's font, in pixels of the stage. */
+export type TextMeasurer = (text: string) => number
 
+/** The text box's measures, its text measured by `measureText` in its font, so that pagination agrees with what it shows. */
+export function createTextboxLayout(measureText: TextMeasurer): PageLayout {
   return {
     // A small margin absorbs rounding differences between canvas measurement and text layout.
     lineWidth: TEXTBOX_TEXT_WIDTH - TEXTBOX_FONT_SIZE / 2,
     maxLines: TEXTBOX_MAX_LINES,
-    measureText: text => context.measureText(text).width,
+    measureText,
   }
 }

@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { languageName, languagesOf, type LeftOutChapters } from '@cyberdeck/core'
-import { createTextboxLayout, useLocale, useMessages } from '@cyberdeck/stage'
+import { useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, ref } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { detailsMessages } from '../i18n/detailsMessages'
 import { useEditorSettings } from '../settings/editorSettings'
 import { languageLabel } from '../i18n/languageNames'
-import { useEditorClock } from './editorClock'
+import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './projectModel'
 import { formatSize, safeFileName, usePreparedDownload } from './preparedDownload'
 
@@ -60,8 +60,7 @@ function setIncluded(chapterId: string, isIncluded: boolean) {
 }
 
 const settings = useEditorSettings()
-const now = useEditorClock()
-const layout = createTextboxLayout()
+const { now, textboxLayout: layout } = useEditorSurroundings()
 
 function exportStoryText() {
   textDownload.offer(

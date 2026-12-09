@@ -10,11 +10,12 @@ import type { FileMatch } from './openProject'
 import FoldedSection from './FoldedSection.vue'
 import { useFoldedSections } from './foldedSections'
 import KindFilter from './KindFilter.vue'
-import { measureFontWidth } from './fontWidth'
+import { useEditorSurroundings } from './editorSurroundings'
 
 const { open, project, everyText, act } = useProjectModel()
 const common = useMessages(commonMessages)
 const locale = useLocale()
+const { measureFontWidth } = useEditorSurroundings()
 const text = useMessages(castMessages)
 const isDraggingOver = ref(false)
 /** Addresses of the image files, for thumbnails. */

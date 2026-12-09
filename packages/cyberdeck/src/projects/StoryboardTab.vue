@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { describeCondition, languageName as languageName_, type StoredCondition } from '@cyberdeck/core'
-import { createTextboxLayout, renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
+import { renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
 import StoryLevel from './StoryLevel.vue'
 import StoryGraphView from './StoryGraphView.vue'
 import { storyWords } from '../i18n/storyWords'
@@ -13,7 +13,7 @@ import { useShortcuts } from '../shortcuts/shortcutStore'
 import { actionFor, firstKeysOf, type ShortcutId } from '../shortcuts/shortcuts'
 import TagTextEditor from '../editing/TagTextEditor.vue'
 import { problemMessage } from '../importing/problemMessages'
-import { useEditorClock } from './editorClock'
+import { useEditorSurroundings } from './editorSurroundings'
 import { useEditorNavigation } from './editorNavigation'
 import { useEditorPreview } from './editorPreview'
 import { useProjectModel } from './projectModel'
@@ -58,7 +58,7 @@ const storyLevel = ref<{ focus: () => void } | null>(null)
 const editor = ref<{ focus: () => void } | null>(null)
 const emit = defineEmits<{ import: [] }>()
 const elements = renderedElements()
-const layout = createTextboxLayout()
+const { now, textboxLayout: layout } = useEditorSurroundings()
 
 /** The screen as the presenters reach it: the focus, scrolling and where elements are, through the template refs. */
 const screen: StoryboardScreen = {
@@ -91,7 +91,7 @@ const moves = useStoryboardMoves({
   ...navigation,
   board: storyboard,
   editing: edits,
-  now: useEditorClock(),
+  now,
   messages: () => ({ ...text.value, undone: common.value.undone, undoneLast: common.value.undoneLast }),
   keysOf,
   screen,

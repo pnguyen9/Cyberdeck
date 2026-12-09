@@ -14,7 +14,6 @@ import {
   countedEndingCount,
   isMissingChapters,
   hasJournal,
-  checkAuthorCss,
   normalizeName,
   RESERVED_STYLE_NAMES,
   styleClassName,
@@ -26,7 +25,6 @@ import {
   type HeldChange,
 } from '@cyberdeck/core'
 import type { SaveStore } from '../saveStore'
-import { stagePicture } from '../stagePicture'
 import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../textboxLayout'
 import BacklogPanel, { type BacklogLine } from './BacklogPanel.vue'
 import JournalPanel from './JournalPanel.vue'
@@ -48,6 +46,7 @@ import { usePictureSurroundings } from './pictureSurroundings'
 import { usePlayerSurroundings } from './playerSurroundings'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
 import { useAskedName } from '../player/useAskedName'
+import { useAuthorStyles } from '../player/authorStyles'
 import { useAskedNumber } from '../player/useAskedNumber'
 import { useMenuFolding } from '../player/useMenuFolding'
 import { useNewGameQuestion } from '../player/useNewGameQuestion'
@@ -113,7 +112,7 @@ const openPanel = ref<PlayerPanel>('none')
 const isTextHidden = ref(false)
 const videoElement = useTemplateRef<HTMLVideoElement>('video')
 
-const { scheduler, clock, now, audio, saveFiles } = usePlayerSurroundings()
+const { scheduler, clock, now, audio, saveFiles, authorStyles } = usePlayerSurroundings()
 const playerProgress = useProgress({
   runtime,
   story: () => props.story,
@@ -212,7 +211,7 @@ const { slotSummaries, saveFile, autosave, openSlots, pickSlot, resume, writing:
   now,
   scheduler,
   files: saveFiles,
-  drawStage: stage => stagePicture(stage, catalog, feet.known),
+  drawStage: stage => stagePictures(stage, catalog, feet.known),
   progress: playerProgress,
   playback,
   replayVoice,
@@ -221,7 +220,7 @@ const { slotSummaries, saveFile, autosave, openSlots, pickSlot, resume, writing:
   messages: () => text.value,
   showNotice,
 })
-const { pictures, feet } = usePictureSurroundings()
+const { pictures, feet, stagePictures } = usePictureSurroundings()
 const { prepareAhead } = usePicturesAhead({
   runtime,
   story: () => props.story,
@@ -267,37 +266,9 @@ function stylesOf(shownPage: StoredPage): StyledPart[] {
 }
 const stylesById = computed(() => new Map(props.story.project.styles.map(style => [style.id, style])))
 
-/**
- * The game's own CSS, checked again here since games are downloaded: added to the page while the
- * story plays, as a stylesheet of its own, and taken away after.
- */
-const authorSheet = new CSSStyleSheet()
-document.adoptedStyleSheets = [...document.adoptedStyleSheets, authorSheet]
-watch(() => props.story.project.css, css => authorSheet.replaceSync(checkAuthorCss(css).css), { immediate: true })
-
-/**
- * The game's fonts, which its CSS names. They are read as bytes and given to the page, so nothing is
- * loaded from elsewhere. They are taken away with the story. A font that cannot be read leaves its
- * text in another font.
- */
-const loadedFonts: FontFace[] = []
+useAuthorStyles(authorStyles, () => props.story.project.css, catalog.fonts)
+/** Set once the player is taken off the page, for the work still running then. */
 let isLeaving = false
-async function loadFonts() {
-  for (const font of catalog.fonts) {
-    try {
-      const face = new FontFace(font.name, await (await fetch(font.url)).arrayBuffer())
-      await face.load()
-      if (isLeaving) {
-        return
-      }
-      document.fonts.add(face)
-      loadedFonts.push(face)
-    } catch {
-      // The text shows in the next font of the CSS, or the text box's.
-    }
-  }
-}
-void loadFonts()
 const pageStyles = computed(() => page.value === null ? [] : stylesOf(page.value))
 /** In full-screen text, the pages of the screen, up to the one shown. Null in a text box. */
 const fullScreenPages = computed(() => snapshot.value.stage.textMode !== 'full'
@@ -791,9 +762,7 @@ onUnmounted(() => {
   window.removeEventListener('mouseup', onMouseUp)
   window.removeEventListener('pagehide', notePlayedNow)
   document.removeEventListener('visibilitychange', notePlayedWhenHidden)
-  document.adoptedStyleSheets = document.adoptedStyleSheets.filter(sheet => sheet !== authorSheet)
   isLeaving = true
-  loadedFonts.forEach(face => document.fonts.delete(face))
   touch.dispose()
 })
 </script>

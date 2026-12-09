@@ -1,20 +1,19 @@
 <script setup lang="ts">
 import type { Environment, PlayableStory, SaveData } from '@cyberdeck/core'
-import { useLocale, useMessages, type Scheduler } from '@cyberdeck/stage'
+import { useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, onMounted, shallowRef } from 'vue'
 import { errorText } from '../i18n/errorMessages'
 import { projectsMessages } from '../i18n/projectsMessages'
 import { OpenProject } from './openProject'
-import type { EditorClock } from './editorClock'
+import type { EditorSurroundings } from './editorSurroundings'
 import ProjectEditor from './ProjectEditor.vue'
 import type { ProjectStore } from './projectStore'
 
 const props = defineProps<{
   store: ProjectStore
   environment: Environment
-  /** The date and the timers of the editor's tabs, which ProjectEditor provides to them. */
-  now: EditorClock
-  scheduler: Scheduler
+  /** What the editor's tabs work with, which ProjectEditor provides to them. */
+  surroundings: EditorSurroundings
   projectId: string
 }>()
 const emit = defineEmits<{ close: []; preview: [story: PlayableStory, resumeFrom: SaveData | null] }>()
@@ -38,8 +37,7 @@ onMounted(async () => {
   <ProjectEditor
     v-if="open !== null"
     :open="open"
-    :now="now"
-    :scheduler="scheduler"
+    :surroundings="surroundings"
     @close="emit('close')"
     @preview="(story, resumeFrom) => emit('preview', story, resumeFrom)"
   />

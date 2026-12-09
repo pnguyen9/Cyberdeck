@@ -1,11 +1,13 @@
 import { inject, provide, type InjectionKey } from 'vue'
 import type { Clock, Scheduler } from '../playback/timers'
 import type { AudioPort } from '../player/audioPort'
+import type { AuthorStylesPort } from '../player/authorStyles'
 import type { SaveFiles } from '../player/useSaves'
 
 /**
  * What a game is played with: the timers and clocks of the player and its map, the date its saves
- * are dated with, the sounds and voices, and the save files offered for download.
+ * are dated with, the sounds and voices, the save files offered for download, and the game's own
+ * stylesheet and fonts.
  */
 export interface PlayerSurroundings {
   scheduler: Scheduler
@@ -15,6 +17,7 @@ export interface PlayerSurroundings {
   now: () => Date
   audio: AudioPort
   saveFiles: SaveFiles
+  authorStyles: AuthorStylesPort
 }
 
 const PLAYER_SURROUNDINGS: InjectionKey<PlayerSurroundings> = Symbol('player surroundings')

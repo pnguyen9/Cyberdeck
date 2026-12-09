@@ -28,6 +28,7 @@ import {
 } from '../settings/playerSettings'
 import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
 import LanguageSelect from './LanguageSelect.vue'
+import { usePlayerSurroundings } from './playerSurroundings'
 
 /**
  * The player's settings, one category at a time:
@@ -59,7 +60,7 @@ const isInstant = () => settings.value.textSpeed === 0
 
 const CATEGORIES = ['general', 'accessibility', 'controls'] as const
 const category = ref<(typeof CATEGORIES)[number]>('general')
-const canReadAloud = typeof speechSynthesis !== 'undefined'
+const canReadAloud = usePlayerSurroundings().audio.canSpeak()
 
 function resetSpeedAndVolumes() {
   const { textSpeed, musicVolume, soundVolume, voiceVolume, autoSpeed } = DEFAULT_CHOICES

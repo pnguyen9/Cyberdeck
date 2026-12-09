@@ -1,5 +1,5 @@
 import { AuthorError } from '../i18n/errorMessages'
-import type { ProjectStore } from './projectStore'
+import type { ProjectStore } from '../projects/projectStore'
 
 const DATABASE_NAME = 'cyberdeck-projects'
 const DATABASE_VERSION = 1

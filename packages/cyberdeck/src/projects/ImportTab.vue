@@ -9,7 +9,7 @@ import {
   previewImport,
   type ImportTarget,
 } from '@cyberdeck/core'
-import { createTextboxLayout, useLocale, useMessages, type ScheduledTask } from '@cyberdeck/stage'
+import { useLocale, useMessages, type ScheduledTask } from '@cyberdeck/stage'
 import { computed, onUnmounted, ref, watch } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { importMessages } from '../i18n/importMessages'
@@ -18,7 +18,7 @@ import { storyWords } from '../i18n/storyWords'
 import { problemMessage } from '../importing/problemMessages'
 import { SAMPLE_STORY } from '../importing/sampleStory'
 import { useDocumentStarter } from './documentStarter'
-import { useEditorScheduler } from './editorClock'
+import { useEditorSurroundings } from './editorSurroundings'
 import { useImportDraft } from './importDraft'
 import { useProjectModel } from './projectModel'
 import LanguagePicker from './LanguagePicker.vue'
@@ -32,7 +32,7 @@ const text = useMessages(importMessages)
 const common = useMessages(commonMessages)
 const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
-const layout = createTextboxLayout()
+const { scheduler, textboxLayout: layout } = useEditorSurroundings()
 type Destination = ImportTarget['type']
 
 /** Null follows what the text declares: `[import: pages]` goes at the end of a chapter, `[import: chapter]` titled like one replaces it. */
@@ -100,7 +100,6 @@ const target = computed((): ImportTarget | null => {
  */
 const PREVIEW_DELAY_MILLISECONDS = 250
 const previewedText = ref(importDraft.value.text)
-const scheduler = useEditorScheduler()
 let previewTimer: ScheduledTask | undefined
 watch(() => importDraft.value.text, text => {
   previewTimer?.cancel()

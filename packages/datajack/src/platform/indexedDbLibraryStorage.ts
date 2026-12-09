@@ -1,5 +1,5 @@
 import { MEDIA_TYPES_BY_EXTENSION } from '@cyberdeck/core'
-import type { LibraryStorage } from './gameLibrary'
+import { LibraryBlockedError, type LibraryStorage } from '../library/gameLibrary'
 
 const DATABASE_NAME = 'datajack-library'
 /** 2 gave each profile its own library. */
@@ -16,17 +16,6 @@ const PROFILE_CHAPTERS = 'profileChapters'
 
 /** The keys starting with that prefix. */
 const startingWith = (prefix: string) => IDBKeyRange.bound(prefix, `${prefix}\uffff`)
-
-/**
- * Another tab or window of Datajack, from before the library changed shape, still holds it open: the
- * library cannot be read until that one is closed. Worded for the player by `describeError`.
- */
-export class LibraryBlockedError extends Error {
-  constructor() {
-    super('The library is held open by another Datajack tab or window')
-    this.name = 'LibraryBlockedError'
-  }
-}
 
 /**
  * Installed games in the browser's IndexedDB: unlike `localStorage`, it holds images and music,

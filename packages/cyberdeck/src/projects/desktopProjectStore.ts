@@ -2,8 +2,11 @@ import { createInvoke } from '@cyberdeck/desktop/invoke'
 import { PROJECT_ASSETS_PATH, type DesktopBridge } from '../../electron/bridge'
 import type { ProjectStore } from './projectStore'
 
-/** Projects as folders on the disk, reached through the preload bridge. */
-export function createDesktopProjectStore(bridge: DesktopBridge): ProjectStore {
+/**
+ * Projects as folders on the disk, reached through the preload bridge. Their assets are served
+ * under `origin`, the page's own.
+ */
+export function createDesktopProjectStore(bridge: DesktopBridge, origin: string): ProjectStore {
   const invoke = createInvoke(bridge)
   const parse = (text: string | null): unknown => {
     if (text === null) {
@@ -24,7 +27,7 @@ export function createDesktopProjectStore(bridge: DesktopBridge): ProjectStore {
     deleteChapter: (projectId, chapterId) => invoke('projects:deleteChapter', projectId, chapterId),
     writeAsset: (projectId, assetId, bytes) => invoke('projects:writeAsset', projectId, assetId, bytes),
     readAsset: async (projectId, assetId) => new Uint8Array(await invoke('projects:readAsset', projectId, assetId)),
-    assetUrl: (projectId, assetId) => Promise.resolve(`${location.origin}${PROJECT_ASSETS_PATH}${projectId}/${assetId}`),
+    assetUrl: (projectId, assetId) => Promise.resolve(`${origin}${PROJECT_ASSETS_PATH}${projectId}/${assetId}`),
     deleteAsset: (projectId, assetId) => invoke('projects:deleteAsset', projectId, assetId),
     deleteProject: projectId => invoke('projects:deleteProject', projectId),
     folder: {
