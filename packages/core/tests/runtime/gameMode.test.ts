@@ -15,7 +15,7 @@ import { storyFromText } from './storyFromText'
 /** Each page's locks, as the stage holds them on it: game mode, then no going back. */
 function locksOf(lines: string[]): string[] {
   const runtime = new StoryRuntime(storyFromText(lines))
-  runtime.start()
+  runtime.start(0)
   const locks: string[] = []
   while (runtime.snapshot.step.type === 'page') {
     locks.push(`${runtime.snapshot.stage.gameMode ?? '-'} ${runtime.snapshot.stage.noGoingBack ?? '-'}`)
@@ -55,10 +55,10 @@ describe('parts where the player cannot go back', () => {
     const lines = ['[no going back: until an ending]', '[game mode]', 'Dealing.', '[game mode: off]', '[no going back: off]', 'After.']
     const story = storyFromText(lines)
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     const save = toSave(story, runtime.exportState(), '2026-11-11T10:00:00.000Z')
     expect([save.stage.game, save.stage.locked]).toEqual(['always', 'untilEnding'])
-    const restored = stateFromSave(story, save).stage
+    const restored = stateFromSave(story, save, () => 0).stage
     expect([restored.gameMode, restored.noGoingBack]).toEqual(['always', 'untilEnding'])
     const written = exportText(story.project, story.chapters, { declareDecisions: true })
     expect(

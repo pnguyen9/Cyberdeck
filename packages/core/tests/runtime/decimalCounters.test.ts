@@ -35,21 +35,21 @@ describe('a counter with decimals', () => {
     const story = storyFromText(STORY)
     expect(story.project.counters[0]).toMatchObject({ name: 'Money', initial: 100000, decimals: 2 })
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     // 1000 − 0.50 + 0.1 + 0.2 is exactly 999.80, never 999.8000000000001.
     expect(shownText(runtime)).toBe('You have 999.80 dollars.')
     const french = new StoryRuntime({ ...story, project: projectIn(story.project, 'fr') })
-    french.start()
+    french.start(0)
     expect(shownText(french)).toBe('You have 999,80 dollars.')
   })
 
   it('keeps its number in saves as it reads, and back', () => {
     const story = storyFromText(STORY)
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     const save = toSave(story, runtime.exportState(), '2026-11-10T10:00:00.000Z')
     expect(save.counters).toEqual({ Money: 999.8 })
-    expect(stateFromSave(story, save).counters).toEqual(runtime.exportState().counters)
+    expect(stateFromSave(story, save, () => 0).counters).toEqual(runtime.exportState().counters)
   })
 
   it('writes back as written, and needs Datajack 2.1', () => {
@@ -120,13 +120,13 @@ describe('a number asked for', () => {
   it('is kept within its bounds, a counter bound read as it is asked, and writes back as written', () => {
     const story = storyFromText(BET)
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     const step = runtime.snapshot.step
     expect(step.type === 'askNumber' ? [step.minimum, step.maximum, step.proposed] : step.type).toEqual([50, 10000, 1000])
     runtime.answerNumber(2550)
     expect(shownText(runtime)).toBe('You bet 25.50.')
     const proposed = new StoryRuntime(story)
-    proposed.start()
+    proposed.start(0)
     proposed.answerNumber(null)
     expect(shownText(proposed)).toBe('You bet 10.00.')
     expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain(
@@ -159,7 +159,7 @@ describe('a counter counting with another', () => {
   it('adds, takes and sets what another holds, times a factor, whatever decimals each keeps, and compares with it', () => {
     const story = storyFromText(BET)
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     expect(shownText(runtime)).toBe('Bet placed: 90.00 left.')
     runtime.next()
     expect(shownText(runtime)).toBe('You could bet again.')

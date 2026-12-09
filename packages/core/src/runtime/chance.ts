@@ -7,10 +7,11 @@ export function drawsNumbers(documents: readonly ChapterDocument[]): boolean {
   )
 }
 
-/** A seed for the draws of a new game. */
-export function newSeed(): number {
-  return Math.floor(Math.random() * 2 ** 32)
-}
+/** Where the seeds of new games come from: random in the applications, fixed in the tests. */
+export type SeedSource = () => number
+
+/** The seed source of a state that is only read, never played on: its draws do not matter. */
+export const seedForReading: SeedSource = () => 0
 
 /** A draw between 0 and 1 from the seed, and the seed of the next one (mulberry32): the same seed always draws the same. */
 export function drawFrom(seed: number): { fraction: number; seed: number } {

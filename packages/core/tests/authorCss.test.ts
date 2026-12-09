@@ -38,14 +38,14 @@ describe('checkAuthorCss', () => {
     `)
     expect(checked.css).toBe('.author-a { color: red; }')
     // The rules are read first, then their properties checked.
-    expect(checked.dropped.map(entry => entry.reason)).toEqual([
-      'a brace is never closed',
-      'nothing may be loaded or computed: no url(), var(), attr(), @, \\ or quotes but around font names',
-      'not a property of how text looks',
-      'nothing may be loaded or computed: no url(), var(), attr(), @, \\ or quotes but around font names',
-      'text stays in its line: display is inline or inline-block',
-      'font-size in em or %, at most 1.5em, for the text to fit the box',
-      'only class names are styled here: .ghost, or .ghost, .whisper',
+    expect(checked.dropped.map(entry => entry.why)).toEqual([
+      { code: 'braceNotClosed' },
+      { code: 'loadsOrComputes' },
+      { code: 'notHowTextLooks' },
+      { code: 'loadsOrComputes' },
+      { code: 'inlineOnly' },
+      { code: 'fontSize', maximum: 1.5 },
+      { code: 'classNamesOnly' },
     ])
   })
 
@@ -62,10 +62,10 @@ describe('checkAuthorCss', () => {
     expect(checked.css).toBe(
       '.author-a { letter-spacing: .1em; padding: 0 0.2em; font-family: "Times New Roman", serif; }\n.author-b { border: 3px solid red; }',
     )
-    expect(checked.dropped.map(entry => entry.reason)).toEqual([
-      'padding in em or px, at most 0.25em, for the text to fit its line',
-      'letter-spacing in em or px, for the pages to be cut to fit',
-      'nothing may be loaded or computed: no url(), var(), attr(), @, \\ or quotes but around font names',
+    expect(checked.dropped.map(entry => entry.why)).toEqual([
+      { code: 'edgeSize', edge: 'padding', maximum: 0.25 },
+      { code: 'spacingUnit', property: 'letter-spacing' },
+      { code: 'loadsOrComputes' },
     ])
   })
 

@@ -62,7 +62,7 @@ describe('gauges', () => {
     const save = parseSave(JSON.parse(JSON.stringify(toSave(story, runtime.exportState(), '2026-11-11T00:00:00.000Z'))))
     expect(save?.stage.gauges).toEqual([{ counter: 'HP', of: { counter: 'MaxHP' }, place: 'top right', numbers: true, label: '{Hero}' }])
     const resumed = new StoryRuntime(story)
-    resumed.restoreState(stateFromSave(story, required(save)))
+    resumed.restoreState(stateFromSave(story, required(save), () => 0))
     expect(resumed.gaugesShown().map(gauge => [gauge.label, gauge.share])).toEqual([['Sam', 18 / 30]])
 
     playedTo(runtime, 'Nothing shown.')

@@ -36,7 +36,7 @@ function played(hour: number, away: number) {
   const story = storyFromText(STORY)
   const runtime = new StoryRuntime(story)
   runtime.useClock({ now: () => sunday(hour), minutesAway: away })
-  runtime.start()
+  runtime.start(0)
   return { story, runtime }
 }
 
@@ -88,7 +88,7 @@ describe('values changed by hand, as an author testing the story', () => {
     ])
     const playThrough = (changes: (runtime: StoryRuntime) => void) => {
       const runtime = new StoryRuntime(story)
-      runtime.start()
+      runtime.start(0)
       changes(runtime)
       runtime.next()
       return shownText(runtime)

@@ -18,14 +18,14 @@ describe('lasting counters and decisions', () => {
   it('start a new game with what the last one left, and only they do', () => {
     const story = storyFromText(STORY)
     const first = new StoryRuntime(story)
-    first.start()
+    first.start(0)
     first.next()
     const kept = recordLasting(emptyProgress(story), first.lastingValues)
     expect(Object.values(required(kept.lasting).counters)).toEqual([10])
 
     const second = new StoryRuntime(story)
     second.useLasting(required(kept.lasting))
-    second.start()
+    second.start(0)
     const step = second.snapshot.step
     expect(step.type === 'page' ? step.page.text : '').toBe('You have 10 coins and Key.')
     second.next()
@@ -35,7 +35,7 @@ describe('lasting counters and decisions', () => {
   it('are undone by going back, as any value is', () => {
     const story = storyFromText(STORY)
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     runtime.back()
     expect(runtime.lastingValues).toEqual({ decisions: {}, counters: {} })

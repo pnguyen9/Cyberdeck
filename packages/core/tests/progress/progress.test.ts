@@ -72,7 +72,7 @@ function play(
 
 function startedRuntime(story: PlayableStory) {
   const runtime = new StoryRuntime(story)
-  runtime.start()
+  runtime.start(0)
   return runtime
 }
 
@@ -112,15 +112,16 @@ describe('progress', () => {
     const playThrough = (progress: ProgressData) => {
       const runtime = new StoryRuntime(story)
       runtime.useLasting(progress.lasting ?? { decisions: {}, counters: {} })
-      runtime.start()
+      runtime.start(0)
       const played = play(story, progress, ['Play'], runtime)
       return recordLasting(played, runtime.lastingValues)
     }
     const twice = playThrough(playThrough(emptyProgress(story)))
     expect(twice.points).toHaveLength(1)
     const moneyId = required(story.project.counters.find(counter => counter.name === 'Money')).id
-    const fromPoint = withLasting(story, stateFromSave(story, required(twice.points[0]).save), required(twice.lasting))
-    expect([stateFromSave(story, required(twice.points[0]).save).counters[moneyId], fromPoint.counters[moneyId]]).toEqual([undefined, 200])
+    const atPoint = stateFromSave(story, required(twice.points[0]).save, () => 0)
+    const fromPoint = withLasting(story, atPoint, required(twice.lasting))
+    expect([atPoint.counters[moneyId], fromPoint.counters[moneyId]]).toEqual([undefined, 200])
   })
 
   it('keeps apart arrivals at a choice inside a loop that differ on what the loop tests before it', () => {
@@ -174,7 +175,7 @@ describe('progress', () => {
     const door = required(progress.points[2])
 
     const runtime = new StoryRuntime(story)
-    runtime.restoreState(stateFromSave(story, door.save))
+    runtime.restoreState(stateFromSave(story, door.save, () => 0))
     progress = play(story, progress, ['Leave'], runtime)
 
     expect(progress.points).toHaveLength(3)
@@ -198,7 +199,7 @@ describe('progress', () => {
 
     // Through a save, as when the map is closed or a point played from: the decision unset is no longer there.
     const resumed = new StoryRuntime(story)
-    resumed.restoreState(stateFromSave(story, toSave(story, runtime.exportState(), NOW)))
+    resumed.restoreState(stateFromSave(story, toSave(story, runtime.exportState(), NOW), () => 0))
     const again = recordChoiceReached(reached.progress, story, resumed.exportState(), null, NOW)
     expect([again.progress.points.length, again.pointKey]).toEqual([1, reached.pointKey])
 
@@ -271,7 +272,7 @@ describe('the map', () => {
     )
     const mika = evening.options.find(option => option.text === 'Find Mika')
     const runtime = new StoryRuntime(story)
-    runtime.restoreState(stateFromSave(story, mika?.offeredIn ?? evening.point.save))
+    runtime.restoreState(stateFromSave(story, mika?.offeredIn ?? evening.point.save, () => 0))
     const step = runtime.snapshot.step
     expect(step.type === 'choice' && step.choice.options.map(option => option.text)).toEqual(['Find Mika', 'Go home'])
   })

@@ -15,7 +15,7 @@ export interface CheckedCss {
   css: string
   /** The class names the CSS defines, as written: each is a style the text may use. */
   classes: string[]
-  /** Each part left out, and why: in English, and as a code with what it depends on, for an editor's own words. */
+  /** Each part left out, and why: a code with what it depends on, for an editor to word. */
   dropped: LeftOut[]
   /** How much wider than normal the text of a class is drawn, from its `font-size`: pages are cut to fit. */
   widthScales: Map<string, number>
@@ -64,55 +64,15 @@ export type LeftOutReason =
 
 export interface LeftOut {
   text: string
-  reason: string
   why: LeftOutReason
 }
 
-/** The English of each reason. */
-function reasonText(why: LeftOutReason): string {
-  switch (why.code) {
-    case 'keyframesName':
-      return 'a keyframes name is letters, digits, hyphens and underscores'
-    case 'keyframeStep':
-      return 'a keyframe is from, to or a percentage'
-    case 'classNamesOnly':
-      return 'only class names are styled here: .ghost, or .ghost, .whisper'
-    case 'notARule':
-      return 'not a rule: a class name, then its properties in braces'
-    case 'braceNotClosed':
-      return 'a brace is never closed'
-    case 'nameAndValue':
-      return 'a property is written name: value'
-    case 'notHowTextLooks':
-      return 'not a property of how text looks'
-    case 'loadsOrComputes':
-      return 'nothing may be loaded or computed: no url(), var(), attr(), @, \\ or quotes but around font names'
-    case 'inlineOnly':
-      return 'text stays in its line: display is inline or inline-block'
-    case 'fontSize':
-      return `font-size in em or %, at most ${String(why.maximum)}em, for the text to fit the box`
-    case 'spacingUnit':
-      return `${why.property} in em or px, for the pages to be cut to fit`
-    case 'edgeSize':
-      return `${why.edge} in em or px, at most ${String(why.maximum)}em, for the text to fit its line`
-  }
-}
-
 function leftOut(text: string, why: LeftOutReason): LeftOut {
-  return { text, reason: reasonText(why), why }
+  return { text, why }
 }
 
-/** The last CSS checked, and its result: the same CSS is checked again on every key typed elsewhere. */
-let lastChecked: { source: string; result: CheckedCss } | null = null
-
+/** Checks the author's CSS: the rules and properties kept, and each part left out with its reason. */
 export function checkAuthorCss(source: string): CheckedCss {
-  if (lastChecked?.source !== source) {
-    lastChecked = { source, result: check(source) }
-  }
-  return lastChecked.result
-}
-
-function check(source: string): CheckedCss {
   const dropped: CheckedCss['dropped'] = []
   const classes: string[] = []
   /** The properties each class ends up with, rules on the same class added up, the last one winning. */

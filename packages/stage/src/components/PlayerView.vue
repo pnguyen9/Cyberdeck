@@ -112,7 +112,7 @@ const openPanel = ref<PlayerPanel>('none')
 const isTextHidden = ref(false)
 const videoElement = useTemplateRef<HTMLVideoElement>('video')
 
-const { scheduler, clock, now, audio, saveFiles, authorStyles } = usePlayerSurroundings()
+const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed } = usePlayerSurroundings()
 const playerProgress = useProgress({
   runtime,
   story: () => props.story,
@@ -211,6 +211,7 @@ const { slotSummaries, saveFile, autosave, openSlots, pickSlot, resume, writing:
   now,
   scheduler,
   files: saveFiles,
+  newSeed,
   drawStage: stage => stagePictures(stage, catalog, feet.known),
   progress: playerProgress,
   playback,
@@ -750,7 +751,7 @@ onMounted(async () => {
   runtime.useMemory(progress.value)
   runtime.useLasting(progress.value.lasting ?? { decisions: {}, counters: {} })
   if (props.resumeFrom === null) {
-    decide(() => runtime.start())
+    decide(() => runtime.start(newSeed()))
   } else {
     resume(props.resumeFrom, props.resumesFromMap)
   }

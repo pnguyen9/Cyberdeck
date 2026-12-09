@@ -37,7 +37,7 @@ const currentText = (runtime: StoryRuntime) => {
 describe('backlog', () => {
   it('lists the pages read and the options picked before the current stop', () => {
     const runtime = new StoryRuntime(storyFromText(STORY))
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     chooseText(runtime, 'Yes')
     runtime.next()
@@ -48,7 +48,7 @@ describe('backlog', () => {
 
   it('goes back to an entry, as many steps as needed', () => {
     const runtime = new StoryRuntime(storyFromText(STORY))
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     chooseText(runtime, 'Yes')
     runtime.next()
@@ -63,7 +63,7 @@ describe('exporting and restoring the state', () => {
   it('restores the page, decisions, stage and choices, and plays on identically', () => {
     const story = storyFromText(STORY)
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     chooseText(runtime, 'No')
     const state = runtime.exportState()
@@ -82,7 +82,7 @@ describe('exporting and restoring the state', () => {
   it('restores a state saved on a choice', () => {
     const story = storyFromText(STORY)
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     const restored = new StoryRuntime(story)
     restored.restoreState(runtime.exportState())
@@ -92,7 +92,7 @@ describe('exporting and restoring the state', () => {
   it('falls back to the start of the chapter when the page no longer exists, keeping decisions', () => {
     const story = storyFromText(STORY)
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     chooseText(runtime, 'Yes')
     runtime.next()
@@ -107,7 +107,7 @@ describe('exporting and restoring the state', () => {
   it('falls back to the start of the story when the chapter no longer exists', () => {
     const story = storyFromText(STORY)
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     const state = { ...runtime.exportState(), page: { chapterId: 'removed-chapter', nodeId: 'removed-page' } }
 
     const restored = new StoryRuntime(story)
@@ -118,7 +118,7 @@ describe('exporting and restoring the state', () => {
   it('has nothing to go back to right after restoring', () => {
     const story = storyFromText(STORY)
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     const restored = new StoryRuntime(story)
     restored.restoreState(runtime.exportState())

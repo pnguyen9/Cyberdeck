@@ -24,7 +24,7 @@ const shownText = (runtime: StoryRuntime) => {
 /** The pages a story shows, read through to its end. */
 function pagesOf(lines: string[]): string[] {
   const runtime = new StoryRuntime(storyFromText(lines))
-  runtime.start()
+  runtime.start(0)
   const pages: string[] = []
   while (runtime.snapshot.step.type === 'page' && pages.length < 50) {
     pages.push(shownText(runtime))
@@ -87,7 +87,7 @@ describe('a list', () => {
     expect([...deck ?? []].sort()).toEqual(['a', 'b', 'c', 'd', 'e'])
     const save = toSave(story, runtime.exportState(), '2026-11-10T10:00:00.000Z')
     expect(save.lists).toEqual({ Deck: [...deck ?? []] })
-    expect(stateFromSave(story, save).lists).toEqual(runtime.exportState().lists)
+    expect(stateFromSave(story, save, () => 0).lists).toEqual(runtime.exportState().lists)
   })
 
   it('reads a number back into a counter, writes back as written, and needs Datajack 3.0', () => {
@@ -141,7 +141,7 @@ describe('a grid of picture buttons', () => {
       'open',
     ])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     const items = () => runtime.snapshot.step.type === 'grid' ? runtime.snapshot.step.items : null
     expect(items()).toEqual(['back', 'back', 'back', 'back'])
     runtime.pickCell(3)
@@ -212,7 +212,7 @@ describe('a grid with a caption and the clock now', () => {
       'Picked {Cell}.',
     ])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     const step = runtime.snapshot.step
     expect(step.type === 'grid' ? step.grid.caption : null).toBe('3 cells left')
     expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain(
@@ -226,7 +226,7 @@ describe('a grid with a caption and the clock now', () => {
     const runtime = new StoryRuntime(story)
     let time = 1_000_000_000_000
     runtime.useClock({ now: () => new Date(time), minutesAway: 0 })
-    runtime.start()
+    runtime.start(0)
     expect(shownText(runtime)).toBe('Started at 1000000000.')
     time += 95_000
     runtime.next()
@@ -248,7 +248,7 @@ describe('a grid with a second way to pick', () => {
       '[end]',
     ])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.pickCell(3, true)
     expect(shownText(runtime)).toBe('Cell 0, flag 3.')
     runtime.next()

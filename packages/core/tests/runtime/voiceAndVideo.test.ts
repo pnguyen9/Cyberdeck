@@ -20,7 +20,7 @@ describe('voices and videos', () => {
     expect(story.project.videos.map(video => video.name)).toEqual(['Opening'])
 
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     expect(runtime.takeCues().map(cue => cue.type)).toEqual(['video', 'voice'])
     runtime.next()
     expect(runtime.takeCues().map(cue => cue.type)).toEqual(['sound'])

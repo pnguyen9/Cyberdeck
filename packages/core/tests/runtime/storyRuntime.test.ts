@@ -27,7 +27,7 @@ function playThrough(lines: string[], optionTexts: string[] = []): string[] {
   const remainingOptions = [...optionTexts]
   const shown: string[] = []
 
-  runtime.start()
+  runtime.start(0)
   for (let step = runtime.snapshot.step; step.type !== 'end'; step = runtime.snapshot.step) {
     if (step.type === 'page') {
       const speaker = story.project.characters.find(character => character.id === step.page.speakerId)
@@ -62,7 +62,7 @@ describe('StoryRuntime', () => {
 
   it('ends at once on an empty story', () => {
     const runtime = new StoryRuntime(storyFromText(['[bg: void]']))
-    runtime.start()
+    runtime.start(0)
     expect(runtime.snapshot.step).toEqual({ type: 'end', endingId: null })
   })
 
@@ -195,7 +195,7 @@ describe('StoryRuntime', () => {
       runtime.choose(step.type === 'choice' ? required(step.choice.options.find(option => option.text === text)).id : '')
       runtime.next()
     }
-    runtime.start()
+    runtime.start(0)
     expect(offered()).toEqual(['The library', 'The park', 'Go home'])
     pick('The library')
     expect(offered()).toEqual(['The park', 'Go home'])
@@ -237,7 +237,7 @@ describe('StoryRuntime', () => {
   it('resumes a save inside a loop, which still repeats', () => {
     const story = storyFromText(HUB)
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     const step = runtime.snapshot.step
     runtime.choose(step.type === 'choice' ? required(step.choice.options[0]).id : '')
     const restored = new StoryRuntime(story)
@@ -275,7 +275,7 @@ describe('StoryRuntime', () => {
   it('resumes a save inside a scene, going back where it was played from', () => {
     const story = storyFromText(SCENES)
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     for (let step = 0; step < 6; step++) {
       runtime.next()
     }
@@ -309,7 +309,7 @@ describe('StoryRuntime', () => {
     const runtime = new StoryRuntime(story)
     const names = (cues: Cue[]) =>
       cues.map(cue => cue.type === 'sound' ? story.project.sounds.find(sound => sound.id === cue.soundId)?.name : cue.type)
-    runtime.start()
+    runtime.start(0)
     expect(names(runtime.takeCues())).toEqual(['Door', 'shake'])
     runtime.next()
     expect(names(runtime.takeCues())).toEqual([])
@@ -338,7 +338,7 @@ describe('StoryRuntime', () => {
     ])
     const runtime = new StoryRuntime(story)
     const screen = () => runtime.screenfulPages().map(page => page.text)
-    runtime.start()
+    runtime.start(0)
     expect(screen()).toEqual(['One.'])
     runtime.next()
     expect(screen()).toEqual(['One.', 'Two.'])
@@ -358,7 +358,7 @@ describe('StoryRuntime', () => {
   it('keeps a restored page of full-screen text on its screen once, and keeps the page shown when a clear is in its text', () => {
     const story = storyFromText(['[text: full]', 'P1.', 'P2.', 'P3.', 'P4.', 'P5.', 'P6.', 'Then [clear] more.', 'After.'])
     const live = new StoryRuntime(story)
-    live.start()
+    live.start(0)
     live.next()
     live.next()
     const restored = new StoryRuntime(story)
@@ -381,7 +381,7 @@ describe('StoryRuntime', () => {
     const decision = required(story.project.decisions[0])
     const renamed = JSON.parse(JSON.stringify(story).replaceAll(decision.id, 'constructor'))
     const runtime = new StoryRuntime({ ...renamed, assetUrls: new Map() })
-    expect(() => runtime.start()).not.toThrow()
+    expect(() => runtime.start(0)).not.toThrow()
     const step = runtime.snapshot.step
     runtime.choose(step.type === 'choice' ? required(step.choice.options[0]).id : '')
     expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('Yes.')
@@ -393,13 +393,13 @@ describe('StoryRuntime', () => {
 
   it('stops a story that loops without showing anything', () => {
     const runtime = new StoryRuntime(storyFromText(['[loop]', '[remember: Nothing]', '[end]']))
-    expect(() => runtime.start()).toThrow('loops')
+    expect(() => runtime.start(0)).toThrow('loops')
   })
 
   it('sets the stage before showing a page, including directives with no page of their own', () => {
     const story = storyFromText(['[bg: classroom]', '[remember: Visit]', '[enter: marie left]', '— Marie: Hi.'])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     expect(stageByName(story, runtime)).toEqual({
       background: 'classroom',
       characters: [{ name: 'Marie', x: 25, expression: 'normal' }],
@@ -414,7 +414,7 @@ describe('StoryRuntime', () => {
     ])
     const runtime = new StoryRuntime(story)
     const expression = () => stageByName(story, runtime).characters[0]?.expression
-    runtime.start()
+    runtime.start(0)
     expect(expression()).toBe('normal')
 
     expect(runtime.reachOffset(6).map(command => command.type)).toEqual(['expression'])
@@ -436,7 +436,7 @@ describe('StoryRuntime', () => {
     it('returns to the previous page, with the stage as it was when that page appeared', () => {
       const story = storyFromText(['[bg: street]', 'One.', '[bg: rooftop] [enter: marie left]', 'Two.'])
       const runtime = new StoryRuntime(story)
-      runtime.start()
+      runtime.start(0)
       runtime.next()
       expect(stageByName(story, runtime).background).toBe('rooftop')
 
@@ -447,7 +447,7 @@ describe('StoryRuntime', () => {
 
     it('cannot go back from the first page', () => {
       const runtime = new StoryRuntime(storyFromText(['One.', 'Two.']))
-      runtime.start()
+      runtime.start(0)
       expect(runtime.canGoBack).toBe(false)
       runtime.back()
       expect(currentText(runtime)).toBe('One.')
@@ -458,7 +458,7 @@ describe('StoryRuntime', () => {
 
     it('goes back from the end to the last page', () => {
       const runtime = new StoryRuntime(storyFromText(['Only page.']))
-      runtime.start()
+      runtime.start(0)
       runtime.next()
       expect(runtime.snapshot.step.type).toBe('end')
       runtime.back()
@@ -469,7 +469,7 @@ describe('StoryRuntime', () => {
       const runtime = new StoryRuntime(
         storyFromText(['[choice: Answer]', '> Yes', '> No', '[if: Answer is A]', 'Yes branch.', '[else]', 'No branch.', '[end]']),
       )
-      runtime.start()
+      runtime.start(0)
       const choiceStep = runtime.snapshot.step
       if (choiceStep.type !== 'choice') {
         throw new Error('Expected a choice')
@@ -491,7 +491,7 @@ describe('StoryRuntime', () => {
       const story = storyFromText(['[enter: marie]', '— Marie: Oh. [marie: sad] No.', 'After.'])
       const runtime = new StoryRuntime(story)
       const expression = () => stageByName(story, runtime).characters[0]?.expression
-      runtime.start()
+      runtime.start(0)
       runtime.next()
       runtime.back()
       expect(expression()).toBe('normal')
@@ -505,7 +505,7 @@ describe('StoryRuntime', () => {
 
   it('replaces the snapshot instead of changing it, so interfaces can compare them', () => {
     const runtime = new StoryRuntime(storyFromText(['[enter: marie center]', '— Marie: One.', '[marie: sad]', '— Marie: Two.']))
-    runtime.start()
+    runtime.start(0)
     const firstSnapshot = runtime.snapshot
     runtime.next()
 
@@ -528,7 +528,7 @@ describe('endings', () => {
       '[ending: Home]',
     ])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     const step = runtime.snapshot.step
     if (step.type !== 'choice') {
       throw new Error('Expected the choice')
@@ -572,20 +572,20 @@ describe('memories', () => {
   it('are tested before the place that remembers them, for the next playthrough', () => {
     const story = storyFromText(GHOST)
     const first = new StoryRuntime(story)
-    first.start()
+    first.start(0)
     expect(pageTexts(first)).toEqual(['Who are you?', 'She fades.'])
     expect(first.memoryIds).toHaveLength(1)
 
     const second = new StoryRuntime(story)
     second.useMemory({ memoryIds: first.memoryIds, endingIds: story.project.endings.map(ending => ending.id) })
-    second.start()
+    second.start(0)
     expect(pageTexts(second)).toEqual(['Hello again, Mira.', 'You know how this ends.', 'She fades.'])
   })
 
   it('are not forgotten by going back', () => {
     const story = storyFromText(['First.', '[remember: Secret]', 'Second.'])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     runtime.back()
     expect(runtime.memoryIds).toEqual(story.project.memories.map(memory => memory.id))

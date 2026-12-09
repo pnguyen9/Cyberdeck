@@ -27,7 +27,7 @@ function pagesShown(lines: string[], optionTexts: string[] = []): string[] {
   const runtime = new StoryRuntime(storyFromText(lines))
   const remaining = [...optionTexts]
   const shown: string[] = []
-  runtime.start()
+  runtime.start(0)
   for (let step = runtime.snapshot.step; step.type !== 'end'; step = runtime.snapshot.step) {
     if (step.type === 'page') {
       shown.push(step.page.text)
@@ -109,7 +109,7 @@ describe('counters', () => {
       'She shrugs.',
       '[end]',
     ]))
-    runtime.start()
+    runtime.start(0)
     const choice = runtime.snapshot.step.type === 'choice' ? runtime.snapshot.step.choice : null
     runtime.choose(required(required(choice).options[0]).id)
     expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('She smiles.')
@@ -121,14 +121,14 @@ describe('counters', () => {
   it('are saved by name, and read back into the same values', () => {
     const story = storyFromText(['[counter: Trust = 1]', '[add: Trust 4]', 'Saved here.', '[if: Trust is 5]', 'Kept.', '[end]'])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     const save = toSave(story, runtime.exportState(), '2026-10-28T10:00:00.000Z')
     expect(save.counters).toEqual({ Trust: 5 })
     expect(parseSave(JSON.parse(JSON.stringify(save)))).not.toBeNull()
     expect(parseSave({ ...save, counters: { Trust: 'five' } })).toBeNull()
 
     const resumed = new StoryRuntime(story)
-    resumed.restoreState(stateFromSave(story, save))
+    resumed.restoreState(stateFromSave(story, save, () => 0))
     resumed.next()
     expect(resumed.snapshot.step.type === 'page' && resumed.snapshot.step.page.text).toBe('Kept.')
   })
@@ -136,7 +136,7 @@ describe('counters', () => {
   it('leave saves of stories without counters as they were', () => {
     const story = storyFromText(['Hello.'])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     expect(toSave(story, runtime.exportState(), '2026-10-28T10:00:00.000Z')).not.toHaveProperty('counters')
   })
 

@@ -33,7 +33,7 @@ describe('values in the text', () => {
       '[set: Found = Key]',
       'It is {hour} o\'clock; you found {Found}. {{not a value}',
     ]))
-    runtime.start()
+    runtime.start(0)
     expect(shownText(runtime)).toBe('It is 10 o\'clock; you found Letter, Key. {not a value}')
   })
 
@@ -41,7 +41,7 @@ describe('values in the text', () => {
     const runtime = new StoryRuntime(
       storyFromText(['[decision: Mood = Calm | Angry]', 'Mood: [{Mood}]'.replace('[', '(').replace(']', ')')]),
     )
-    runtime.start()
+    runtime.start(0)
     expect(shownText(runtime)).toBe('Mood: ()')
   })
 
@@ -100,7 +100,7 @@ describe('values in the text', () => {
 
   it('keep on a full screen what they showed when each page came', () => {
     const runtime = new StoryRuntime(storyFromText(['[counter: Hour = 1]', '[text: full]', 'At {Hour}.', '[add: Hour 5]', 'Now {Hour}.']))
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     expect(runtime.screenfulPages().map(page => page.text)).toEqual(['At 1.', 'Now 6.'])
   })
@@ -121,7 +121,7 @@ describe('chance', () => {
     expect(exportText(story.project, story.chapters, { declareDecisions: false })).toContain('[set: Roll = random 1 6]')
     for (let game = 0; game < 30; game++) {
       const runtime = new StoryRuntime(story)
-      runtime.start()
+      runtime.start(game)
       const roll = Number(required(/\d+/.exec(shownText(runtime)))[0])
       expect(roll >= 1 && roll <= 6).toBe(true)
     }
@@ -130,7 +130,7 @@ describe('chance', () => {
   it('draws again what it drew when the player goes back, and a save keeps the draws', () => {
     const story = storyFromText(['[counter: Roll]', ...DICE])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     const second = shownText(runtime)
     runtime.back()
@@ -141,7 +141,7 @@ describe('chance', () => {
     const save = toSave(story, runtime.exportState(), '2026-11-04T10:00:00.000Z')
     expect(save.seed).toBeTypeOf('number')
     const resumed = new StoryRuntime(story)
-    resumed.restoreState(stateFromSave(story, save))
+    resumed.restoreState(stateFromSave(story, save, () => 0))
     resumed.next()
     expect(shownText(resumed)).toBe(second)
   })
@@ -153,10 +153,19 @@ describe('chance', () => {
     ])
   })
 
+  it('resumes a save without a seed from the seed source given', () => {
+    const story = storyFromText(['[counter: Roll]', ...DICE])
+    const runtime = new StoryRuntime(story)
+    runtime.start(0)
+    const save = toSave(story, runtime.exportState(), '2026-11-04T10:00:00.000Z')
+    delete save.seed
+    expect(stateFromSave(story, save, () => 1234).seed).toBe(1234)
+  })
+
   it('leaves no seed in saves of games that never draw', () => {
     const story = storyFromText(['Hello.'])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     expect(toSave(story, runtime.exportState(), '2026-11-04T10:00:00.000Z')).not.toHaveProperty('seed')
   })
 })
@@ -196,7 +205,7 @@ describe('drawing among what was not drawn yet', () => {
     ])
     for (let game = 0; game < 20; game++) {
       const runtime = new StoryRuntime(story)
-      runtime.start()
+      runtime.start(game)
       const shown: string[] = []
       while (shownText(runtime) !== 'The end.' && shown.length < 10) {
         shown.push(shownText(runtime))

@@ -37,7 +37,7 @@ describe('names the player gives', () => {
       '> Fine, {Hero} = Fine',
     ])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     expect(runtime.snapshot.step.type).toBe('ask')
     runtime.answer('  Morgan   le   Fay and more  ')
     expect(shownText(runtime)).toBe('I am Morgan le Fa.')
@@ -51,7 +51,7 @@ describe('names the player gives', () => {
 
   it('keep their default when the player gives none, and go back with the story', () => {
     const runtime = new StoryRuntime(storyFromText(['[ask: Hero = Alex]', 'Hi {Hero}.']))
-    runtime.start()
+    runtime.start(0)
     runtime.answer('   ')
     expect(shownText(runtime)).toBe('Hi Alex.')
     runtime.back()
@@ -82,13 +82,13 @@ describe('names the player gives', () => {
   it('are saved by name', () => {
     const story = storyFromText(['[ask: Hero = Alex]', 'Hi {Hero}.'])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.answer('Sam')
     const save = toSave(story, runtime.exportState(), '2026-10-28T10:00:00.000Z')
     expect(save.names).toEqual({ Hero: 'Sam' })
     expect(parseSave({ ...save, names: { Hero: 3 } })).toBeNull()
     const resumed = new StoryRuntime(story)
-    resumed.restoreState(stateFromSave(story, save))
+    resumed.restoreState(stateFromSave(story, save, () => 0))
     expect(shownText(resumed)).toBe('Hi Sam.')
   })
 
@@ -128,7 +128,7 @@ describe('timed choices', () => {
     )
 
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     const timeout = required(choice.options.find(option => option.timeout === true))
     runtime.choose(timeout.id)
     expect(shownText(runtime)).toBe('You said nothing.')
@@ -138,11 +138,11 @@ describe('timed choices', () => {
     const alone = new StoryRuntime(
       storyFromText(['[choice: Answer 5s]', '> Yes = Yes [if: Answer is Yes]', '> … = Silent [timeout]', 'After.']),
     )
-    alone.start()
+    alone.start(0)
     expect(shownText(alone)).toBe('choice')
     const yes = storyFromText(['[choice: Answer 5s]', '> Yes. = Accept [timeout]', '> No. = Refuse', 'After.'])
     const runtime = new StoryRuntime(yes)
-    runtime.start()
+    runtime.start(0)
     const step = runtime.snapshot.step
     expect(
       step.type === 'choice' ? step.choice.options.map(option => `${option.text}${option.timeout === true ? ' (waited)' : ''}`) : [],

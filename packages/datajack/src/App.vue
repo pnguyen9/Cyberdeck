@@ -24,6 +24,7 @@ import {
   PlayerView,
   providePictureSurroundings,
   providePlayerSurroundings,
+  randomSeed,
   provideApp,
   provideLocale,
   removeSplash,
@@ -73,6 +74,7 @@ providePlayerSurroundings({
   audio: createBrowserAudio(),
   saveFiles: createBrowserSaveFiles(),
   authorStyles: browserAuthorStyles,
+  newSeed: randomSeed,
 })
 const loadSample = createSampleLoader(document, scheduler)
 /** Null while the player picks or creates a profile. */

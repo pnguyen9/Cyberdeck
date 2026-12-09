@@ -4,7 +4,7 @@ import { renderToString } from 'vue/server-renderer'
 import { providePlayerSurroundings, usePlayerSurroundings, type PlayerSurroundings } from '../src/components/playerSurroundings'
 import { createFakeTimers } from './fakeTimers'
 
-/** Surroundings with nothing of the browser: the fake timers, a fixed date, silent audio, no files, no styles. */
+/** Surroundings with nothing of the browser: the fake timers, a fixed date, silent audio, no files, no styles, one seed. */
 function fakeSurroundings(): PlayerSurroundings {
   const { scheduler, clock } = createFakeTimers()
   return {
@@ -14,6 +14,7 @@ function fakeSurroundings(): PlayerSurroundings {
     audio: { play: () => ({ pause: () => {} }), canSpeak: () => false, speak: () => {}, stopSpeaking: () => {} },
     saveFiles: { urlOf: () => 'file:1', free: () => {} },
     authorStyles: () => ({ setCss: () => {}, loadFonts: () => Promise.resolve(), remove: () => {} }),
+    newSeed: () => 0,
   }
 }
 

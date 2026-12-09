@@ -13,6 +13,6 @@ export function someSave(): SaveData {
   )
   const story = { project: stored.project, chapters: stored.chapters, assetUrls: new Map<string, string>() }
   const runtime = new StoryRuntime(story)
-  runtime.start()
+  runtime.start(0)
   return toSave(story, runtime.exportState(), '2026-10-26T12:00:00.000Z')
 }

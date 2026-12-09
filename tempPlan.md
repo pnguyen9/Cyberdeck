@@ -823,3 +823,21 @@ One line per task, added in the task's own commit.
   existing file-size warnings. Web checks pass: online, shortcuts, library-web, editor-web,
   samples-shelf, samples-new-project, definitions, storyboard, storyboard-editing, storyboard-scenes,
   story-level-graph-blocks, scenes. Next: task A6.
+- Task A6 (2026-12-09): core is pure. Core's `newSeed()` (`Math.random`) is gone: `StoryRuntime.start(seed)`
+  takes the seed, and `stateFromSave(story, save, newSeed)` a `SeedSource` for a save without one, so
+  restoring a save is deterministic. Stage's `platform/randomSeeds.ts` (`randomSeed`, over `Math.random`)
+  is given by both App.vue files as `PlayerSurroundings.newSeed`, which PlayerView passes to the start and
+  to `useSaves`; the map's values and core's progress map read states through `seedForReading`. An ESLint
+  rule refuses `Math.random` in core. `checkAuthorCss` returns each part left out with only its `why`; the
+  English and French sentences are both in cyberdeck's `i18n/cssReasons.ts` (`cssReasonText(why, locale)`),
+  and the module-level `lastChecked` memo is gone (checking is cheap, and the editor's computed and the
+  player's watch already check once per change). `storyFormat.ts`'s default clock was already removed in 7d.
+  Left as they are, for a later decision: `ENGLISH_STORY_WORDS` as the default `words` of `nameIndex`,
+  `describeNodes`, `storyboard` and `storyboardLevel`; `ArchiveError`'s English message (the apps word its
+  code); the `Intl.DisplayNames` cache in `languages.ts`; `crypto.subtle` in `gameArchive.ts` (a
+  deterministic digest); `toLocaleLowerCase()` without a locale in `gameArchive.ts`. Tests: 911 (a seedless
+  save takes the injected seed; the CSS reasons in English and French); runtime tests start from a fixed
+  seed; typecheck passes; ESLint 0 errors on the changed files, the size and complexity warnings as before.
+  Web checks pass: saves, going-back, auto-choice, french, definitions, sample-knee-deep, map,
+  map-going-back, preview-map, minigame-blackjack, minigame-battle, minigame-pairs, journal-lasting-forget;
+  author-css fails only on its known machine line (pages cut before the class grew), as before. Next: task A7.

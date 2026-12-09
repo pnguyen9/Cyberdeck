@@ -140,6 +140,7 @@ function savesOver(options: { store?: SaveStore; isLocked?: boolean } = {}) {
     saveStore: () => store,
     now: () => NOW,
     scheduler: timers.scheduler,
+    newSeed: () => 0,
     files: {
       urlOf: json => {
         files.made.push(json)

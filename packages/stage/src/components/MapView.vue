@@ -3,6 +3,7 @@ import {
   isStageLocked,
   journalOf,
   layOutProgressMap,
+  seedForReading,
   stateFromSave,
   type MapNode,
   type PlayableStory,
@@ -50,7 +51,7 @@ function valuesAt(save: SaveData): string | undefined {
     ]
     return lines.length === 0 ? undefined : lines.join('\n')
   }
-  const entries = journalOf(props.story.project, stateFromSave(props.story, save), props.progress.endingIds).entries
+  const entries = journalOf(props.story.project, stateFromSave(props.story, save, seedForReading), props.progress.endingIds).entries
   return entries.length === 0 ? undefined : entries.map(entry => `${entry.name}: ${entry.items.join(', ')}`).join('\n')
 }
 

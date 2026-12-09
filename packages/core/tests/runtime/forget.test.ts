@@ -17,7 +17,7 @@ describe('forgetting', () => {
       '[end]',
     ])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     expect(runtime.snapshot.step.type === 'page' ? runtime.snapshot.step.page.text : '').toBe('Gone.')
     expect([runtime.memoryIds, runtime.forgottenMemoryIds.length]).toEqual([[], 1])
@@ -29,7 +29,7 @@ describe('forgetting', () => {
   it('is not undone by going back, as remembering is not', () => {
     const story = storyFromText(['[remember: Seen]', 'One.', '[forget: Seen]', 'Two.'])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     runtime.back()
     expect(runtime.memoryIds).toEqual([])

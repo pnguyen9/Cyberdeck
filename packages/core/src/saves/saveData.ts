@@ -15,7 +15,7 @@ import {
   type TintName,
 } from '../format/storyFormat'
 import type { PlayableStory } from '../runtime/playableStory'
-import { drawsNumbers, newSeed } from '../runtime/chance'
+import { drawsNumbers, type SeedSource } from '../runtime/chance'
 import { chaptersInOrder } from '../runtime/playableStory'
 import {
   EMPTY_STAGE,
@@ -256,8 +256,11 @@ export function withLasting(story: PlayableStory, state: RuntimeState, lasting: 
   return { ...state, decisions, counters }
 }
 
-/** Reads a save back through its names, ignoring those the story does not have (anymore). */
-export function stateFromSave(story: PlayableStory, save: SaveData): RuntimeState {
+/**
+ * Reads a save back through its names, ignoring those the story does not have (anymore). A save
+ * without a seed draws from `newSeed`.
+ */
+export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: SeedSource): RuntimeState {
   const { project } = story
   const findNamed = <Entry extends { name: string }>(entries: Entry[], name: string | null) =>
     name === null ? undefined : entries.find(entry => normalizeName(entry.name) === normalizeName(name))

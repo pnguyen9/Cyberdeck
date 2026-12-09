@@ -269,7 +269,7 @@ useUnsavedChanges(() => hasChanges.value, ask)
         :key="droppedIndex"
         class="warning"
       >
-        {{ text.leftOut }} <code>{{ entry.text }}</code> — {{ cssReasonText(entry, locale) }}.
+        {{ text.leftOut }} <code>{{ entry.text }}</code> — {{ cssReasonText(entry.why, locale) }}.
       </li>
     </ul>
     <div

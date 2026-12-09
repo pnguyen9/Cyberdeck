@@ -1,9 +1,38 @@
-import type { LeftOut, LeftOutReason } from '@cyberdeck/core'
+import type { LeftOutReason } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 
-/** Why a part of the CSS is left out, in the editor's language: core gives the English. */
-export function cssReasonText(entry: LeftOut, locale: Locale): string {
-  return locale === 'fr' ? frenchReason(entry.why) : entry.reason
+/** Why a part of the CSS is left out, in the editor's language. */
+export function cssReasonText(why: LeftOutReason, locale: Locale): string {
+  return locale === 'fr' ? frenchReason(why) : englishReason(why)
+}
+
+function englishReason(why: LeftOutReason): string {
+  switch (why.code) {
+    case 'keyframesName':
+      return 'a keyframes name is letters, digits, hyphens and underscores'
+    case 'keyframeStep':
+      return 'a keyframe is from, to or a percentage'
+    case 'classNamesOnly':
+      return 'only class names are styled here: .ghost, or .ghost, .whisper'
+    case 'notARule':
+      return 'not a rule: a class name, then its properties in braces'
+    case 'braceNotClosed':
+      return 'a brace is never closed'
+    case 'nameAndValue':
+      return 'a property is written name: value'
+    case 'notHowTextLooks':
+      return 'not a property of how text looks'
+    case 'loadsOrComputes':
+      return 'nothing may be loaded or computed: no url(), var(), attr(), @, \\ or quotes but around font names'
+    case 'inlineOnly':
+      return 'text stays in its line: display is inline or inline-block'
+    case 'fontSize':
+      return `font-size in em or %, at most ${String(why.maximum)}em, for the text to fit the box`
+    case 'spacingUnit':
+      return `${why.property} in em or px, for the pages to be cut to fit`
+    case 'edgeSize':
+      return `${why.edge} in em or px, at most ${String(why.maximum)}em, for the text to fit its line`
+  }
 }
 
 function frenchReason(why: LeftOutReason): string {

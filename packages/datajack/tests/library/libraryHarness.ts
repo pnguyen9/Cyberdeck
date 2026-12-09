@@ -49,7 +49,7 @@ export function someGame(name: string, languages: readonly string[] = ['en', 'fr
   /** A save of the game at its first page, played in the language given. */
   function save(language?: string): SaveData {
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     const made = toSave(story, runtime.exportState(), '2026-12-09T08:00:00.000Z')
     return language === undefined ? made : { ...made, language }
   }

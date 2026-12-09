@@ -24,6 +24,7 @@ import {
   provideApp,
   providePictureSurroundings,
   providePlayerSurroundings,
+  randomSeed,
   provideLocale,
   useKeyboardLayout,
   type PlayerSettings,
@@ -62,6 +63,7 @@ providePlayerSurroundings({
   audio: createBrowserAudio(),
   saveFiles: createBrowserSaveFiles(),
   authorStyles: browserAuthorStyles,
+  newSeed: randomSeed,
 })
 const loadSample = createSampleLoader(document, scheduler)
 /** Where the identifiers and dates of the projects' edits come from. */

@@ -23,7 +23,7 @@ describe('a wait before the text', () => {
       'Turned.',
     ])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     // On arriving, only what comes before the first wait.
     expect(expressionOf(runtime, story)).toBe('edge')
@@ -38,7 +38,7 @@ describe('a wait before the text', () => {
   it('lets everything play at once when the player moves on, and again when coming back', () => {
     const story = storyFromText(['[enter: card center back]', 'Dealt.', '[card: edge]', '[wait: 0.15]', '[card: ace]', 'Turned.', 'Next.'])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     runtime.next()
     expect(expressionOf(runtime, story)).toBe('ace')
@@ -50,7 +50,7 @@ describe('a wait before the text', () => {
   it('in the text too: tags after a wait at the same point wait for it', () => {
     const story = storyFromText(['[enter: card center back]', 'Look [card: edge][wait: 0.15][card: ace] here.'])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     expect(runtime.reachOffset(5, true).map(command => command.type)).toEqual(['expression', 'wait'])
     expect(expressionOf(runtime, story)).toBe('edge')
     expect(runtime.hasCommandsWaiting(5)).toBe(true)
@@ -83,7 +83,7 @@ describe('a picture turning over', () => {
   it('is kept on stage for the player to draw, holds the text when asked, and is written back as written', () => {
     const story = storyFromText(['[enter: card center back]', 'One.', '[card: ace flip 0.6s wait]', 'Two.', '[card: king]', 'Three.'])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     expect(runtime.snapshot.stage.characters[0]?.turnMs).toBe(600)
     runtime.next()

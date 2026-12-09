@@ -23,7 +23,7 @@ describe('what a game says on running out of chapters', () => {
     const story = storyFromText(STORY)
     const continuedAfter = (option: number) => {
       const runtime = new StoryRuntime(story)
-      runtime.start()
+      runtime.start(0)
       runtime.choose(required(required(story.chapters[0]).nodes.flatMap(node => node.type === 'choice' ? node.options : [])[option]).id)
       return runtime
     }
@@ -33,7 +33,7 @@ describe('what a game says on running out of chapters', () => {
 
     const save = toSave(story, marie.exportState(), '2026-11-10T10:00:00.000Z')
     expect(save.stage.continued).toBe('Marie’s story, too, goes on.')
-    expect(stateFromSave(story, save).stage.continuedText).toBe('Marie’s story, too, goes on.')
+    expect(stateFromSave(story, save, () => 0).stage.continuedText).toBe('Marie’s story, too, goes on.')
   })
 
   it('writes back as written, and needs Datajack 2.1', () => {
@@ -46,7 +46,7 @@ describe('what a game says on running out of chapters', () => {
 
   it('goes back to the default with none', () => {
     const runtime = new StoryRuntime(storyFromText(['[to be continued: Soon.]', 'One.', '[to be continued: none]', 'Two.']))
-    runtime.start()
+    runtime.start(0)
     expect(runtime.snapshot.stage.continuedText).toBe('Soon.')
     runtime.next()
     expect(runtime.snapshot.stage.continuedText).toBeNull()

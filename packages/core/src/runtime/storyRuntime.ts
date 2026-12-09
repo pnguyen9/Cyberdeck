@@ -28,7 +28,7 @@ import {
 } from '../format/storyFormat'
 import { givenName, pageWithValues, withValues, type ValueOf } from '../format/textValues'
 import { normalizeName } from '../importer/storyNodes'
-import { drawFrom, newSeed } from './chance'
+import { drawFrom } from './chance'
 import { withValueChosen } from '../format/valueTags'
 import { listsOf } from '../format/lists'
 import { savedAmount, scaleOf, unitsFromText, wholeAmount, writtenAmount } from '../format/counterNumbers'
@@ -367,8 +367,8 @@ export class StoryRuntime {
     return [...this.endingsSeenIds]
   }
 
-  /** Plays from the start of the story, its draws from `seed`: a new one each game unless told. */
-  start(seed = newSeed()) {
+  /** Plays from the start of the story, its draws from `seed`. */
+  start(seed: number) {
     this.isReplaying = false
     this.queuedCues = []
     this.chapterIndex = -1

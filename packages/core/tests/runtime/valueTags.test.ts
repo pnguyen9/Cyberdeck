@@ -33,7 +33,7 @@ describe('a picture named by a decision’s value', () => {
     const expressionName = (runtime: StoryRuntime) =>
       card1.expressions.find(expression => expression.id === runtime.snapshot.stage.characters[0]?.expressionId)?.name
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     expect(expressionName(runtime)).toBe('queen-hearts')
     expect(story.project.backgrounds.find(background => background.id === runtime.snapshot.stage.backgroundId)?.name).toBe('rooftop')
     runtime.next()
@@ -79,7 +79,7 @@ describe('a value drawn at random', () => {
     ])
     for (let game = 0; game < 10; game++) {
       const runtime = new StoryRuntime(story)
-      runtime.start()
+      runtime.start(0)
       const drawn: string[] = []
       while (runtime.snapshot.step.type === 'page' && drawn.length < 10) {
         const step = runtime.snapshot.step
@@ -127,7 +127,7 @@ describe('a character showing another’s pictures', () => {
       assetUrls: new Map([['asset-queen', 'blob:queen']]),
     }
     const runtime = new StoryRuntime(withFile)
-    runtime.start()
+    runtime.start(0)
     const shown = required(runtime.snapshot.stage.characters[0])
     expect(createStageCatalog(withFile).expressionUrl(shown.characterId, shown.expressionId)).toBe('blob:queen')
     expect(exportText(story.project, story.chapters, { declareDecisions: true })).toContain('[character: card1 = card]')

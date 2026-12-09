@@ -1,6 +1,7 @@
 import type { StoredChoice } from '../format/storyFormat'
 import type { PlayableStory } from '../runtime/playableStory'
 import { withValues } from '../format/textValues'
+import { seedForReading } from '../runtime/chance'
 import { stateFromSave, type SaveData } from '../saves/saveData'
 import { valuesReader } from '../runtime/storyValues'
 import { choicesOf, type ProgressData, type ProgressPoint, type ProgressTarget } from './progress'
@@ -154,7 +155,7 @@ export function layOutProgressMap(progress: ProgressData, story: PlayableStory):
       const choice = choices.get(point.choiceId)
       const decision = story.project.decisions.find(candidate => candidate.id === choice?.decisionId)
       const valueOf = (choice?.options ?? []).some(option => option.text.includes('{'))
-        ? readValues(stateFromSave(story, point.save))
+        ? readValues(stateFromSave(story, point.save, seedForReading))
         : null
       return {
         type: 'point',

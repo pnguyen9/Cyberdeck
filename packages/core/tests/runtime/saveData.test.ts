@@ -20,7 +20,7 @@ const STORY = [
 function playedToSecondPage() {
   const story = storyFromText(STORY)
   const runtime = new StoryRuntime(story)
-  runtime.start()
+  runtime.start(0)
   runtime.next()
   const step = runtime.snapshot.step
   if (step.type !== 'choice') {
@@ -52,13 +52,13 @@ describe('saves of screen effects and scenes', () => {
   it('keep the screen faded out, the tint and the illustration, through a save', () => {
     const story = storyFromText(['[tint: night] [illustration: Kiss]', 'Dark streets.', '[fade out: white]', 'Blinding.'])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     const save = JSON.parse(JSON.stringify(toSave(story, runtime.exportState(), '2026-10-27T12:00:00.000Z')))
     expect(save.stage).toMatchObject({ cover: 'white', tint: 'night', illustration: 'Kiss' })
     expect(parseSave(save)).not.toBeNull()
     const restored = new StoryRuntime(story)
-    restored.restoreState(stateFromSave(story, save))
+    restored.restoreState(stateFromSave(story, save, () => 0))
     expect([restored.snapshot.stage.cover, restored.snapshot.stage.tint, restored.snapshot.stage.illustrationId]).toEqual([
       'white',
       'night',
@@ -70,13 +70,13 @@ describe('saves of screen effects and scenes', () => {
   it('keep the pages already on a screen of full-screen text, and where the screen ends', () => {
     const story = storyFromText(['[text: full]', 'P1.', 'P2.', 'P3.', 'P4.', 'P5.', 'P6.'])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     runtime.next()
     const save = JSON.parse(JSON.stringify(toSave(story, runtime.exportState(), '2026-10-27T12:00:00.000Z')))
     expect(parseSave(save)).not.toBeNull()
     const restored = new StoryRuntime(story)
-    restored.restoreState(stateFromSave(story, save))
+    restored.restoreState(stateFromSave(story, save, () => 0))
     const screen = () => restored.screenfulPages().map(page => page.text)
     expect(screen()).toEqual(['P1.', 'P2.', 'P3.'])
     restored.next()
@@ -90,7 +90,7 @@ describe('saves of screen effects and scenes', () => {
   it('keep the choices made inside a scene', () => {
     const story = storyFromText(['[play: Question]', 'After.', '# Scene: Question', '[choice: Answer]', '> Yes', '> No'])
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     const step = runtime.snapshot.step
     runtime.choose(step.type === 'choice' ? required(step.choice.options[1]).id : '')
     expect(toSave(story, runtime.exportState(), '2026-10-27T12:00:00.000Z').choices).toMatchObject([{ decision: 'Answer', option: 'No' }])
@@ -103,7 +103,7 @@ describe('stateFromSave', () => {
     const save = toSave(story, runtime.exportState(), '2026-10-26T12:00:00.000Z')
 
     const restored = new StoryRuntime(story)
-    expect(restored.restoreState(stateFromSave(story, save))).toBe('exact')
+    expect(restored.restoreState(stateFromSave(story, save, () => 0))).toBe('exact')
     expect(restored.snapshot.decisions).toEqual(runtime.snapshot.decisions)
     expect(restored.snapshot.stage).toEqual(runtime.snapshot.stage)
   })
@@ -117,7 +117,7 @@ describe('stateFromSave', () => {
       stage: { ...save.stage, characters: [...save.stage.characters, { name: 'Nobody', expression: 'sad', x: 75, facing: null }] },
     }
 
-    const state = stateFromSave(story, edited)
+    const state = stateFromSave(story, edited, () => 0)
     const clues = required(story.project.decisions.find(decision => decision.name === 'Clues'))
     const answer = required(story.project.decisions.find(decision => decision.name === 'Answer'))
     expect(state.decisions).toEqual({

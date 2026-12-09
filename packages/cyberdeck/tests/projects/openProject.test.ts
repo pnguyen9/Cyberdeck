@@ -295,7 +295,7 @@ describe('projects', () => {
   it('preview from a chapter', async () => {
     const { open } = await projectWith('# One\nHello.\n# Two\nGoodbye.')
     const runtime = new StoryRuntime(await open.playable(required(open.chapters[1]).id))
-    runtime.start()
+    runtime.start(0)
     expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('Goodbye.')
   })
 

@@ -84,7 +84,7 @@ describe('GameLibrary', () => {
     const story = await library.open('id-1', ME)
     expect(story.assetUrls.size).toBe(2)
     const runtime = new StoryRuntime(story)
-    runtime.start()
+    runtime.start(0)
     expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('Hello.')
   })
 
@@ -112,7 +112,7 @@ describe('GameLibrary', () => {
     const library = new GameLibrary(memoryLibraryStorage().storage)
     const pagesOf = async () => {
       const runtime = new StoryRuntime(await library.open(required((await library.list(ME))[0], 'listed game').id, ME))
-      runtime.start()
+      runtime.start(0)
       const texts: string[] = []
       for (let step = runtime.snapshot.step; step.type === 'page'; step = runtime.snapshot.step) {
         texts.push(step.page.text)
@@ -146,7 +146,7 @@ describe('GameLibrary', () => {
     expect(outcome).toMatchObject({ isNewGame: false, addedChapters: ['Two'], updatedChapters: [], release: '1.1' })
     expect((await library.list(ME))[0]?.chapters.map(chapter => chapter.included)).toEqual([true, true])
     const runtime = new StoryRuntime(await library.open('id-1', ME))
-    runtime.start()
+    runtime.start(0)
     runtime.next()
     expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('Goodbye.')
   })
@@ -161,7 +161,7 @@ describe('GameLibrary', () => {
       { id: game.two.id, title: 'Two', included: true },
     ])
     const runtime = new StoryRuntime(await library.open('id-1', ME))
-    runtime.start()
+    runtime.start(0)
     expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('Goodbye.')
   })
 

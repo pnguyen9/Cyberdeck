@@ -12,6 +12,7 @@ import {
   type PlayableStory,
   type RestoreOutcome,
   type SaveData,
+  type SeedSource,
   type StageState,
   type StoryRuntime,
 } from '@cyberdeck/core'
@@ -56,6 +57,8 @@ export interface SavesDependencies {
   now: () => Date
   scheduler: Scheduler
   files: SaveFiles
+  /** The seed of a save resumed without one. */
+  newSeed: SeedSource
   /** A picture of the stage for the list of saves to show. Null where it cannot be drawn. */
   drawStage: (stage: StageState) => Promise<string | null>
   progress: Pick<PlayerProgress, 'progress' | 'pendingOption' | 'arriveBy'>
@@ -189,7 +192,7 @@ export function useSaves(dependencies: SavesDependencies): Saves {
     playback.stopAuto()
     playback.forgetTitleCard()
     let outcome: RestoreOutcome = 'exact'
-    const state = stateFromSave(story(), save)
+    const state = stateFromSave(story(), save, dependencies.newSeed)
     progress.arriveBy(save.arrivedBy ?? null, state.choices.length)
     const lasting = progress.progress.value.lasting ?? { decisions: {}, counters: {} }
     playback.act(() => {
