@@ -21,16 +21,22 @@ export default async function check(page, { url }) {
     }
   }
   const pick = async text => {
-    await page.evaluate(`[...document.querySelectorAll('.viewport .option')].find(option => option.textContent.trim() === ${JSON.stringify(text)}).click()`)
+    await page.evaluate(
+      `[...document.querySelectorAll('.viewport .option')].find(option => option.textContent.trim() === ${JSON.stringify(text)}).click()`,
+    )
     await pause(600)
   }
   const openMap = async () => {
-    await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Map').click()`)
+    await page.evaluate(
+      `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Map').click()`,
+    )
     await page.waitFor('.map-screen')
     await pause(500)
   }
   const mapNow = async () => [
-    await page.evaluate(`[...document.querySelectorAll('.map-screen .node')].map(node => node.querySelector('h2')?.textContent).join(' / ')`),
+    await page.evaluate(
+      `[...document.querySelectorAll('.map-screen .node')].map(node => node.querySelector('h2')?.textContent).join(' / ')`,
+    ),
     await page.evaluate(`document.querySelectorAll('.map-screen .curves path:not(.highlighted)').length`),
   ]
 
@@ -52,5 +58,9 @@ export default async function check(page, { url }) {
   await advanceTo(step => step === 'CHOICE')
   await openMap()
   page.check('still joins the option to the next choice, and the option undone to nothing', await mapNow(), ['Road / Rest', 1])
-  page.check('both options picked are shown taken', await page.evaluate(`[...document.querySelectorAll('.map-screen .options li')].map(option => option.textContent.trim()).slice(0, 2)`), ['› Left', '› Right'])
+  page.check(
+    'both options picked are shown taken',
+    await page.evaluate(`[...document.querySelectorAll('.map-screen .options li')].map(option => option.textContent.trim()).slice(0, 2)`),
+    ['› Left', '› Right'],
+  )
 }

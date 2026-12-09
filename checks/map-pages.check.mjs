@@ -18,7 +18,9 @@ export default async function check(page, { url }) {
     const scroller = document.querySelector('.map-scroll')
     const nodes = [...scroller.querySelectorAll('.node')]
     const tallest = Math.max(...nodes.map(node => node.offsetHeight))
-    const whole = (starts, size, scrolled, length) => [...new Set(starts)].sort((first, second) => first - second).filter(start => start >= scrolled - 1 && start + size <= scrolled + length + 1)
+    const whole = (starts, size, scrolled, length) => [...new Set(starts)]
+      .sort((first, second) => first - second)
+      .filter(start => start >= scrolled - 1 && start + size <= scrolled + length + 1)
     const columns = whole(nodes.map(node => node.offsetLeft), nodes[0].offsetWidth, scroller.scrollLeft, scroller.clientWidth)
     const rows = whole(nodes.map(node => node.offsetTop), tallest, scroller.scrollTop, scroller.clientHeight)
     return {
@@ -32,7 +34,9 @@ export default async function check(page, { url }) {
       everyRow: [...new Set(nodes.map(node => node.offsetTop))].sort((first, second) => first - second),
       strips: [...document.querySelectorAll('.page-strip')].map(strip => strip.classList[1]).sort(),
       isFocused: document.activeElement?.classList.contains('node') && scroller.contains(document.activeElement),
-      focusedCard: document.activeElement?.classList.contains('node') ? { left: document.activeElement.offsetLeft, top: document.activeElement.offsetTop } : null,
+      focusedCard: document.activeElement?.classList.contains('node')
+        ? { left: document.activeElement.offsetLeft, top: document.activeElement.offsetTop }
+        : null,
       isWide: scroller.scrollWidth > scroller.clientWidth,
       isTall: scroller.scrollHeight > scroller.clientHeight,
     }
@@ -41,15 +45,27 @@ export default async function check(page, { url }) {
   const start = await view()
   page.check('the map is wide and tall: the check means something', [start.isWide, start.isTall], [true, true])
   page.check('a card has the focus once the map is open, for its keys', start.isFocused, true)
-  page.check('the keys are told in the header', (await page.evaluate(`document.querySelector('.keys-hint').textContent.replace(/\\s+/g, ' ').trim()`)), '←→↑↓ move from card to card · Ctrl + ←→↑↓ turn a page · HomeEnd go to the start or the last column')
+  page.check(
+    'the keys are told in the header',
+    await page.evaluate(`document.querySelector('.keys-hint').textContent.replace(/\\s+/g, ' ').trim()`),
+    '←→↑↓ move from card to card · Ctrl + ←→↑↓ turn a page · HomeEnd go to the start or the last column',
+  )
   page.check('at the start, strips only to the right and below', start.strips, ['down', 'right'])
-  page.check('the strips have names', await page.evaluate(`[...document.querySelectorAll('.page-strip')].map(strip => strip.getAttribute('aria-label')).sort()`), ['Page below', 'Page to the right'])
+  page.check(
+    'the strips have names',
+    await page.evaluate(`[...document.querySelectorAll('.page-strip')].map(strip => strip.getAttribute('aria-label')).sort()`),
+    ['Page below', 'Page to the right'],
+  )
   await page.screenshot('start')
 
   await page.press('ArrowRight', { ctrl: true })
   await pause(TURN_PAUSE)
   const turned = await view()
-  page.check('Ctrl+→: the last column wholly in view comes first, at its card, the padding before it', [turned.firstColumn, turned.firstColumn - turned.left], [start.lastColumn, 24])
+  page.check(
+    'Ctrl+→: the last column wholly in view comes first, at its card, the padding before it',
+    [turned.firstColumn, turned.firstColumn - turned.left],
+    [start.lastColumn, 24],
+  )
   page.check('a strip to the left now', turned.strips, ['down', 'left', 'right'])
   page.check('the focus follows to the first card of the column brought first', turned.focusedCard?.left, turned.firstColumn)
   await page.screenshot('turned')
@@ -72,8 +88,13 @@ export default async function check(page, { url }) {
   await page.press('ArrowDown', { ctrl: true })
   await pause(TURN_PAUSE)
   const down = await view()
-  // Sakura Week's rows stand further apart than this view is tall: the page moves on as Page Down does, a strip of the view before kept on screen.
-  page.check('Ctrl+↓: rows further apart than the view, the page keeps 64 pixels of the one before', [down.height < start.everyRow[1] - start.everyRow[0], start.top + start.height - down.top], [true, 64])
+  // Sakura Week's rows stand further apart than this view is tall: the page moves on as Page Down does,
+  // a strip of the view before kept on screen.
+  page.check(
+    'Ctrl+↓: rows further apart than the view, the page keeps 64 pixels of the one before',
+    [down.height < start.everyRow[1] - start.everyRow[0], start.top + start.height - down.top],
+    [true, 64],
+  )
   page.check('a strip above now', down.strips.includes('up'), true)
   await page.screenshot('down')
   await page.press('ArrowUp', { ctrl: true })
@@ -83,7 +104,11 @@ export default async function check(page, { url }) {
   await page.press('End')
   await pause(TURN_PAUSE * 2)
   const end = await view()
-  page.check('End: the last column, at its first card: no strip to the right', [end.strips.includes('right'), end.strips.includes('left'), end.firstRow - end.top], [false, true, 24])
+  page.check(
+    'End: the last column, at its first card: no strip to the right',
+    [end.strips.includes('right'), end.strips.includes('left'), end.firstRow - end.top],
+    [false, true, 24],
+  )
   await page.screenshot('end')
   await page.press('Home')
   await pause(TURN_PAUSE * 2)

@@ -38,7 +38,11 @@ const menu = page => page.evaluate(`(() => {
   const fold = document.querySelector('.viewport .fold-button')
   return {
     buttons: [...document.querySelectorAll('.viewport .quick-button:not(.fold-button)')].length,
-    fold: fold === null ? null : { expanded: fold.getAttribute('aria-expanded'), label: fold.getAttribute('aria-label'), lit: fold.classList.contains('lit') },
+    fold: fold === null ? null : {
+      expanded: fold.getAttribute('aria-expanded'),
+      label: fold.getAttribute('aria-label'),
+      lit: fold.classList.contains('lit'),
+    },
     gaugeBottom: document.querySelector('.viewport .corner.bottom-left')?.getBoundingClientRect().bottom ?? null,
   }
 })()`)
@@ -49,7 +53,9 @@ const openPanel = page => page.evaluate(`document.querySelector('.overlay')?.get
 async function chooseMenuButtons(page, label) {
   await page.press('o')
   await page.waitFor('.overlay')
-  await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Menu buttons"] .choice-button')].find(button => button.textContent.trim() === ${JSON.stringify(label)}).click()`)
+  await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Menu buttons"] .choice-button')]
+    .find(button => button.textContent.trim() === ${JSON.stringify(label)})
+    .click()`)
   await pause(150)
   await page.press('Escape')
   await pause(300)
@@ -58,9 +64,13 @@ async function chooseMenuButtons(page, label) {
 async function chooseInterfaceSize(page, label) {
   await page.press('o')
   await page.waitFor('.overlay')
-  await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`,
+  )
   await pause(100)
-  await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Interface size"] .choice-button')].find(button => button.textContent.trim() === ${JSON.stringify(label)}).click()`)
+  await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Interface size"] .choice-button')]
+    .find(button => button.textContent.trim() === ${JSON.stringify(label)})
+    .click()`)
   await pause(150)
   await page.press('Escape')
   await pause(300)
@@ -81,19 +91,35 @@ export default async function check(page, { url }) {
   await page.waitFor('.overlay')
   page.check('Menu buttons is a General setting, folded by hand unless chosen', await page.evaluate(`(() => {
     const group = document.querySelector('.overlay [aria-label="Menu buttons"]')
-    return [...group.querySelectorAll('.choice-button')].map(button => button.textContent.trim() + (button.getAttribute('aria-checked') === 'true' ? ' ✓' : ''))
+    return [...group.querySelectorAll('.choice-button')]
+      .map(button => button.textContent.trim() + (button.getAttribute('aria-checked') === 'true' ? ' ✓' : ''))
   })()`), ['Always shown', 'Shown or folded by hand ✓', 'Shown when needed'])
-  page.check('the setting follows the reset of speeds and volumes, its help about ☰ by hand', await page.evaluate(`(() => {
-    const setting = document.querySelector('.overlay [aria-label="Menu buttons"]').closest('.setting')
-    return [setting.previousElementSibling.textContent.trim(), setting.querySelector('.setting-value').textContent.trim()]
-  })()`), ['Default speed and volumes', '☰ folds and unfolds them, and they stay as they are left. Their keys work even when they are folded.'])
+  page.check(
+    'the setting follows the reset of speeds and volumes, its help about ☰ by hand',
+    await page.evaluate(`(() => {
+      const setting = document.querySelector('.overlay [aria-label="Menu buttons"]').closest('.setting')
+      return [setting.previousElementSibling.textContent.trim(), setting.querySelector('.setting-value').textContent.trim()]
+    })()`),
+    [
+      'Default speed and volumes',
+      '☰ folds and unfolds them, and they stay as they are left. Their keys work even when they are folded.',
+    ],
+  )
   await page.screenshot('setting')
   await page.press('Escape')
   await pause(300)
 
   const unfolded = await menu(page)
-  page.check('by hand, the menu shows its buttons and ☰ at its end', [unfolded.buttons > 5, unfolded.fold], [true, { expanded: 'true', label: 'Menu', lit: false }])
-  page.check('☰ ends the row', await page.evaluate(`document.querySelector('.viewport .quick-menu').lastElementChild.classList.contains('fold-button')`), true)
+  page.check(
+    'by hand, the menu shows its buttons and ☰ at its end',
+    [unfolded.buttons > 5, unfolded.fold],
+    [true, { expanded: 'true', label: 'Menu', lit: false }],
+  )
+  page.check(
+    '☰ ends the row',
+    await page.evaluate(`document.querySelector('.viewport .quick-menu').lastElementChild.classList.contains('fold-button')`),
+    true,
+  )
   await clickFold(page)
   await pause(300)
   const folded = await menu(page)
@@ -150,7 +176,11 @@ export default async function check(page, { url }) {
   await pause(300)
   await page.clickAt('.viewport .menu-buttons .quick-button:nth-child(1)')
   await pause(300)
-  page.check('a click on Back goes back, folding the menu and handing the focus to ☰', [await shownStep(page), (await menu(page)).buttons, await page.evaluate(`document.activeElement?.classList.contains('fold-button')`)], ['The first page.', 0, true])
+  page.check(
+    'a click on Back goes back, folding the menu and handing the focus to ☰',
+    [await shownStep(page), (await menu(page)).buttons, await page.evaluate(`document.activeElement?.classList.contains('fold-button')`)],
+    ['The first page.', 0, true],
+  )
   await page.evaluate(`document.activeElement.blur()`)
 
   // The keyboard reaches a button through ☰, then presses it: the focus comes back to ☰ once it folds.
@@ -158,13 +188,19 @@ export default async function check(page, { url }) {
   await page.press('Enter', { text: '\r' })
   await pause(300)
   page.check('Enter on ☰ unfolds it', (await menu(page)).fold.expanded, 'true')
-  await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Log').focus()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Log').focus()`,
+  )
   await page.press('Enter', { text: '\r' })
   await pause(400)
   page.check('Enter on Log opens the log', await openPanel(page), 'Log')
   await page.press('Escape')
   await pause(400)
-  page.check('closed, the log gives the focus to ☰, the menu folded', [await page.evaluate(`document.activeElement?.classList.contains('fold-button')`), (await menu(page)).buttons], [true, 0])
+  page.check(
+    'closed, the log gives the focus to ☰, the menu folded',
+    [await page.evaluate(`document.activeElement?.classList.contains('fold-button')`), (await menu(page)).buttons],
+    [true, 0],
+  )
   await page.evaluate(`document.activeElement.blur()`)
 
   // Auto mode moves the story on by itself: the menu unfolded stays so, until one of its buttons is used.
@@ -174,7 +210,11 @@ export default async function check(page, { url }) {
   for (let wait = 0; wait < 40 && await shownStep(page) === 'The first page.'; wait++) {
     await pause(200)
   }
-  page.check('auto mode moving on leaves the menu unfolded', [await shownStep(page), (await menu(page)).fold.expanded], ['The second page.', 'true'])
+  page.check(
+    'auto mode moving on leaves the menu unfolded',
+    [await shownStep(page), (await menu(page)).fold.expanded],
+    ['The second page.', 'true'],
+  )
   await page.evaluate(`document.querySelector('.viewport .auto-button').click()`)
   await pause(300)
   page.check('the Auto button stops auto mode and folds the menu', [(await menu(page)).fold.lit, (await menu(page)).buttons], [false, 0])
@@ -190,7 +230,8 @@ export default async function check(page, { url }) {
   await pause(500)
   const gridLayout = () => page.evaluate(`(() => {
     const box = element => (({ left, top, right, bottom }) => ({ left, top, right, bottom }))(element.getBoundingClientRect())
-    const overlaps = (first, second) => first.left < second.right && second.left < first.right && first.top < second.bottom && second.top < first.bottom
+    const overlaps = (first, second) => first.left < second.right && second.left < first.right
+      && first.top < second.bottom && second.top < first.bottom
     const grid = box(document.querySelector('.viewport .grid-menu'))
     const corners = [...document.querySelectorAll('.viewport .corner')].map(box)
     const menu = box(document.querySelector('.viewport .quick-menu'))
@@ -221,10 +262,12 @@ export default async function check(page, { url }) {
   }
   const risingLayout = () => page.evaluate(`(() => {
     const box = element => (({ left, top, right, bottom }) => ({ left, top, right, bottom }))(element.getBoundingClientRect())
-    const overlaps = (first, second) => first.left < second.right && second.left < first.right && first.top < second.bottom && second.top < first.bottom
+    const overlaps = (first, second) => first.left < second.right && second.left < first.right
+      && first.top < second.bottom && second.top < first.bottom
     const grid = box(document.querySelector('.viewport .grid-menu'))
     const gauge = box(document.querySelector('.viewport .corner.bottom-left'))
-    return { gaugeBottom: gauge.bottom, clear: !overlaps(gauge, grid) && !overlaps(box(document.querySelector('.viewport .quick-menu')), grid) }
+    const menu = box(document.querySelector('.viewport .quick-menu'))
+    return { gaugeBottom: gauge.bottom, clear: !overlaps(gauge, grid) && !overlaps(menu, grid) }
   })()`)
   const lowGauge = await risingLayout()
   page.check('folded, the grid keeps clear of the gauge below it', lowGauge.clear, true)

@@ -14,7 +14,10 @@ export function portOf(base) {
 
 /** The middle of the element an expression gives, in the page's pixels. */
 export function middleOfElement(page, expression) {
-  return page.evaluate(`(() => { const rect = (${expression}).getBoundingClientRect(); return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 } })()`)
+  return page.evaluate(`(() => {
+    const rect = (${expression}).getBoundingClientRect()
+    return { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 }
+  })()`)
 }
 
 /** The middle of the first element matching a selector. */
@@ -22,7 +25,22 @@ export function middleOf(page, selector) {
   return middleOfElement(page, `document.querySelector(${JSON.stringify(selector)})`)
 }
 
-const KEY_CODES = { Backspace: 8, Tab: 9, Enter: 13, Escape: 27, ' ': 32, PageDown: 34, End: 35, Home: 36, ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40, Delete: 46, '?': 191 }
+const KEY_CODES = {
+  Backspace: 8,
+  Tab: 9,
+  Enter: 13,
+  Escape: 27,
+  ' ': 32,
+  PageDown: 34,
+  End: 35,
+  Home: 36,
+  ArrowLeft: 37,
+  ArrowUp: 38,
+  ArrowRight: 39,
+  ArrowDown: 40,
+  Delete: 46,
+  '?': 191,
+}
 /** `KeyboardEvent.code` of the keys that are neither letters nor named keys: the player reads codes. */
 const PHYSICAL_CODES = { ' ': 'Space', '?': 'Slash' }
 
@@ -65,10 +83,13 @@ function createPage(outputDirectory, connection, stop) {
   const page = {
     send,
     results,
-    evaluate: async expression => (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.result?.value,
+    evaluate: async expression =>
+      (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.result?.value,
     check: (name, actual, expected) => {
       const isPassed = JSON.stringify(actual) === JSON.stringify(expected)
-      results.push(`${isPassed ? 'PASS' : 'FAIL'} ${name}: ${JSON.stringify(actual)}${isPassed ? '' : ` (expected ${JSON.stringify(expected)})`}`)
+      results.push(
+        `${isPassed ? 'PASS' : 'FAIL'} ${name}: ${JSON.stringify(actual)}${isPassed ? '' : ` (expected ${JSON.stringify(expected)})`}`,
+      )
     },
     navigate: async url => {
       await send('Page.navigate', { url })
@@ -106,18 +127,33 @@ function createPage(outputDirectory, connection, stop) {
       const windowsVirtualKeyCode = KEY_CODES[key] ?? key.toUpperCase().charCodeAt(0)
       const code = PHYSICAL_CODES[key] ?? (key.length === 1 ? `Key${key.toUpperCase()}` : key)
       const text = typed ?? (key.length === 1 && !ctrl ? key : undefined)
-      await send('Input.dispatchKeyEvent', { type: 'keyDown', key, code, windowsVirtualKeyCode, modifiers, ...(text === undefined ? {} : { text }), ...(commands.length === 0 ? {} : { commands }) })
+      await send('Input.dispatchKeyEvent', {
+        type: 'keyDown',
+        key,
+        code,
+        windowsVirtualKeyCode,
+        modifiers,
+        ...(text === undefined ? {} : { text }),
+        ...(commands.length === 0 ? {} : { commands }),
+      })
       await send('Input.dispatchKeyEvent', { type: 'keyUp', key, code, windowsVirtualKeyCode, modifiers })
       await pause(150)
     },
     /** Sizes the page as a screen of this many CSS pixels, each drawn with `scale` device pixels. */
-    setViewport: (width, height, scale = 1) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false }),
+    setViewport: (width, height, scale = 1) =>
+      send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false }),
     resetViewport: () => send('Emulation.clearDeviceMetricsOverride'),
     /** Clicks the middle of an element with the mouse, as a real click: pointer capture and all. */
     clickAt: async selector => {
       const point = await middleOf(page, selector)
       for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
-        await send('Input.dispatchMouseEvent', { type, x: point.x, y: point.y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 })
+        await send('Input.dispatchMouseEvent', {
+          type,
+          x: point.x,
+          y: point.y,
+          button: type === 'mouseMoved' ? 'none' : 'left',
+          clickCount: type === 'mouseMoved' ? 0 : 1,
+        })
       }
     },
     /** Drags an element onto another, by the events a mouse drag fires; `side` picks the half of the target dropped on. */
@@ -128,7 +164,9 @@ function createPage(outputDirectory, connection, stop) {
         const rect = target.getBoundingClientRect()
         const clientX = ${JSON.stringify(side)} === 'before' ? rect.left + 2 : rect.right - 2
         const dataTransfer = new DataTransfer()
-        const fire = (element, type) => element.dispatchEvent(new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer, clientX, clientY: rect.top + 2 }))
+        const fire = (element, type) => element.dispatchEvent(
+          new DragEvent(type, { bubbles: true, cancelable: true, dataTransfer, clientX, clientY: rect.top + 2 }),
+        )
         fire(source, 'dragstart')
         fire(target, 'dragover')
         fire(target, 'drop')
@@ -148,22 +186,37 @@ function createPage(outputDirectory, connection, stop) {
       field.dispatchEvent(new Event(${JSON.stringify(eventName)}))
       return true
     })()`),
-    clickButton: (text, selector = 'button') => page.evaluate(`(() => { const button = [...document.querySelectorAll(${JSON.stringify(selector)})].find(candidate => candidate.textContent.trim() === ${JSON.stringify(text)}); button?.click(); return button !== undefined })()`),
-    statusText: () => page.evaluate(`document.querySelector('[role=status]')?.textContent ?? document.querySelector('[role=alert]')?.textContent ?? null`),
+    clickButton: (text, selector = 'button') => page.evaluate(`(() => {
+      const button = [...document.querySelectorAll(${JSON.stringify(selector)})]
+        .find(candidate => candidate.textContent.trim() === ${JSON.stringify(text)})
+      button?.click()
+      return button !== undefined
+    })()`),
+    statusText: () =>
+      page.evaluate(`document.querySelector('[role=status]')?.textContent ?? document.querySelector('[role=alert]')?.textContent ?? null`),
     /** Saves what the last link matching the selector offers to download, and returns its path. */
     saveDownload: async (fileName, selector = '.download') => {
-      const base64 = await page.evaluate(`fetch([...document.querySelectorAll(${JSON.stringify(selector)})].at(-1).href).then(response => response.arrayBuffer()).then(buffer => {
-        const bytes = new Uint8Array(buffer)
-        let text = ''
-        for (let index = 0; index < bytes.length; index += 8192) text += String.fromCharCode(...bytes.subarray(index, index + 8192))
-        return btoa(text)
-      })`)
+      const base64 = await page.evaluate(`fetch([...document.querySelectorAll(${JSON.stringify(selector)})].at(-1).href)
+        .then(response => response.arrayBuffer())
+        .then(buffer => {
+          const bytes = new Uint8Array(buffer)
+          let text = ''
+          for (let index = 0; index < bytes.length; index += 8192) text += String.fromCharCode(...bytes.subarray(index, index + 8192))
+          return btoa(text)
+        })`)
       const path = `${outputDirectory}/${fileName}`
       writeFileSync(path, Buffer.from(base64, 'base64'))
       return path
     },
     /** Starts noting the content security policy violations of the page, until it is left. */
-    watchViolations: () => page.evaluate(`window.violations ??= []; document.addEventListener('securitypolicyviolation', event => window.violations.push(event.violatedDirective + ' ' + event.blockedURI)); true`),
+    watchViolations: () => page.evaluate(`
+      window.violations ??= []
+      document.addEventListener(
+        'securitypolicyviolation',
+        event => window.violations.push(event.violatedDirective + ' ' + event.blockedURI),
+      )
+      true
+    `),
     violations: () => page.evaluate(`JSON.stringify(window.violations ?? null)`),
     /** What the page shows inside `clip` ({ x, y, width, height }, in CSS pixels), as base64 PNG: to compare frames. */
     capture: async clip => (await send('Page.captureScreenshot', { format: 'png', clip: { ...clip, scale: 1 } })).result.data,
@@ -184,7 +237,18 @@ function createPage(outputDirectory, connection, stop) {
 export async function openBrowser(outputDirectory, port) {
   rmSync(`${outputDirectory}/profile`, { recursive: true, force: true })
   mkdirSync(outputDirectory, { recursive: true })
-  const chrome = spawn(process.env.CHROME ?? 'google-chrome', ['--headless=new', `--remote-debugging-port=${port}`, '--window-size=1280,720', '--hide-scrollbars', `--user-data-dir=${outputDirectory}/profile`, 'about:blank'], { stdio: 'ignore' })
+  const chrome = spawn(
+    process.env.CHROME ?? 'google-chrome',
+    [
+      '--headless=new',
+      `--remote-debugging-port=${port}`,
+      '--window-size=1280,720',
+      '--hide-scrollbars',
+      `--user-data-dir=${outputDirectory}/profile`,
+      'about:blank',
+    ],
+    { stdio: 'ignore' },
+  )
   const connection = await connect(port, 50)
   if (connection === null) {
     chrome.kill()
@@ -234,9 +298,17 @@ export async function openFirefox(outputDirectory, port) {
   const profile = `${outputDirectory}/firefox-profile`
   rmSync(profile, { recursive: true, force: true })
   mkdirSync(profile, { recursive: true })
-  writeFileSync(`${profile}/user.js`, ['browser.shell.checkDefaultBrowser', 'datareporting.policy.dataSubmissionEnabled', 'toolkit.telemetry.reportingpolicy.firstRun']
-    .map(name => `user_pref("${name}", false);`).join('\n') + '\n')
-  const firefox = spawn(process.env.FIREFOX ?? 'firefox', ['--headless', `--remote-debugging-port=${port}`, '--profile', profile, 'about:blank'], { stdio: 'ignore' })
+  writeFileSync(
+    `${profile}/user.js`,
+    ['browser.shell.checkDefaultBrowser', 'datareporting.policy.dataSubmissionEnabled', 'toolkit.telemetry.reportingpolicy.firstRun']
+      .map(name => `user_pref("${name}", false);`)
+      .join('\n') + '\n',
+  )
+  const firefox = spawn(
+    process.env.FIREFOX ?? 'firefox',
+    ['--headless', `--remote-debugging-port=${port}`, '--profile', profile, 'about:blank'],
+    { stdio: 'ignore' },
+  )
   let socket = null
   for (let attempt = 0; attempt < 50 && socket === null; attempt++) {
     await pause(200)
@@ -287,14 +359,34 @@ export async function openFirefox(outputDirectory, port) {
         await evaluate(`document.execCommand('insertText', false, ${JSON.stringify(params.text)})`)
         return {}
       case 'Input.dispatchKeyEvent':
-        return bidi('input.performActions', { context, actions: [{ type: 'key', id: 'keyboard', actions: keyActions(params.key, params.modifiers ?? 0, params.type) }] })
+        return bidi('input.performActions', {
+          context,
+          actions: [{ type: 'key', id: 'keyboard', actions: keyActions(params.key, params.modifiers ?? 0, params.type) }],
+        })
       case 'Input.dispatchMouseEvent':
-        return bidi('input.performActions', { context, actions: [{ type: 'pointer', id: 'mouse', actions: [
-          { type: 'pointerMove', x: Math.round(params.x), y: Math.round(params.y) },
-          ...(params.type === 'mousePressed' ? [{ type: 'pointerDown', button: 0 }] : params.type === 'mouseReleased' ? [{ type: 'pointerUp', button: 0 }] : []),
-        ] }] })
+        return bidi('input.performActions', {
+          context,
+          actions: [
+            {
+              type: 'pointer',
+              id: 'mouse',
+              actions: [
+                { type: 'pointerMove', x: Math.round(params.x), y: Math.round(params.y) },
+                ...(params.type === 'mousePressed'
+                  ? [{ type: 'pointerDown', button: 0 }]
+                  : params.type === 'mouseReleased'
+                    ? [{ type: 'pointerUp', button: 0 }]
+                    : []),
+              ],
+            },
+          ],
+        })
       case 'Emulation.setDeviceMetricsOverride':
-        return bidi('browsingContext.setViewport', { context, viewport: { width: params.width, height: params.height }, devicePixelRatio: params.deviceScaleFactor })
+        return bidi('browsingContext.setViewport', {
+          context,
+          viewport: { width: params.width, height: params.height },
+          devicePixelRatio: params.deviceScaleFactor,
+        })
       case 'Emulation.clearDeviceMetricsOverride':
         return bidi('browsingContext.setViewport', { context, viewport: { width: 1280, height: 720 }, devicePixelRatio: null })
       case 'DOM.getDocument':
@@ -302,11 +394,19 @@ export async function openFirefox(outputDirectory, port) {
       case 'DOM.querySelector':
         return { result: { nodeId: params.selector } }
       case 'DOM.setFileInputFiles': {
-        const found = await bidi('script.evaluate', { expression: `document.querySelector(${JSON.stringify(params.nodeId)})`, target: { context }, awaitPromise: false, resultOwnership: 'root' })
+        const found = await bidi('script.evaluate', {
+          expression: `document.querySelector(${JSON.stringify(params.nodeId)})`,
+          target: { context },
+          awaitPromise: false,
+          resultOwnership: 'root',
+        })
         return bidi('input.setFiles', { context, element: { sharedId: found.result.result.sharedId }, files: params.files })
       }
       case 'Page.captureScreenshot': {
-        const clip = params.clip === undefined ? undefined : { type: 'box', x: params.clip.x, y: params.clip.y, width: params.clip.width, height: params.clip.height }
+        const clip =
+          params.clip === undefined
+            ? undefined
+            : { type: 'box', x: params.clip.x, y: params.clip.y, width: params.clip.width, height: params.clip.height }
         const shot = await bidi('browsingContext.captureScreenshot', { context, ...(clip === undefined ? {} : { clip }) })
         return { result: { data: shot.result?.data } }
       }
@@ -428,7 +528,9 @@ export async function openChapterBoard(page) {
 
 /** Focuses a chapter or scene of the story's level by its title, for its panel's actions. */
 export async function focusStoryCard(page, title) {
-  await page.evaluate(`[...document.querySelectorAll('.story-level .card')].find(card => card.querySelector('.title')?.textContent.trim() === ${JSON.stringify(title)})?.click()`)
+  await page.evaluate(`[...document.querySelectorAll('.story-level .card')]
+    .find(card => card.querySelector('.title')?.textContent.trim() === ${JSON.stringify(title)})
+    ?.click()`)
   await pause(200)
 }
 
@@ -459,7 +561,8 @@ export function libraryGames(page) {
  */
 export async function openGame(page, name = '') {
   const isClicked = await page.evaluate(`(() => {
-    const card = [...document.querySelectorAll('.games .game-card')].find(candidate => candidate.querySelector('.card-name').textContent.trim().startsWith(${JSON.stringify(name)}))
+    const card = [...document.querySelectorAll('.games .game-card')]
+      .find(candidate => candidate.querySelector('.card-name').textContent.trim().startsWith(${JSON.stringify(name)}))
     if (card?.getAttribute('aria-expanded') !== 'false') {
       return false
     }
@@ -477,7 +580,10 @@ export async function openGame(page, name = '') {
  */
 export async function addSample(page, name) {
   await page.waitFor('.shelf .sample')
-  await page.evaluate(`[...document.querySelectorAll('.shelf .sample')].find(card => card.querySelector('h3').textContent === ${JSON.stringify(name)}).querySelector('button').click()`)
+  await page.evaluate(`[...document.querySelectorAll('.shelf .sample')]
+    .find(card => card.querySelector('h3').textContent === ${JSON.stringify(name)})
+    .querySelector('button')
+    .click()`)
   await page.waitUntil(`(() => {
     const report = document.querySelector('.shelf .sample [role=status]')
     return report?.textContent.includes(${JSON.stringify(name)}) && document.activeElement === report
@@ -493,14 +599,18 @@ export async function switchProfile(page) {
 
 /** On Datajack's profiles screen, opens the profile of that name (a PIN, if it has one, is then asked). */
 export async function playProfile(page, name) {
-  await page.evaluate(`[...document.querySelectorAll('.play-profile')].find(button => button.querySelector('.profile-name').textContent === ${JSON.stringify(name)}).click()`)
+  await page.evaluate(`[...document.querySelectorAll('.play-profile')]
+    .find(button => button.querySelector('.profile-name').textContent === ${JSON.stringify(name)})
+    .click()`)
   await pause(800)
 }
 
 /** From Datajack's library, opens the library of another profile, creating it when there is none of that name. */
 export async function switchTo(page, name) {
   await switchProfile(page)
-  const exists = await page.evaluate(`[...document.querySelectorAll('.profile-name')].some(element => element.textContent === ${JSON.stringify(name)})`)
+  const exists = await page.evaluate(
+    `[...document.querySelectorAll('.profile-name')].some(element => element.textContent === ${JSON.stringify(name)})`,
+  )
   if (exists) {
     await playProfile(page, name)
   } else {
@@ -520,7 +630,8 @@ export async function typePin(page, pin) {
 /** On Datajack's profiles screen, clicks one of a profile's links, by its label: `Rename`, `Remove`… */
 export async function profileAction(page, name, action) {
   await page.evaluate(`(() => {
-    const profile = [...document.querySelectorAll('.profile')].find(candidate => candidate.querySelector('.profile-name')?.textContent === ${JSON.stringify(name)})
+    const profile = [...document.querySelectorAll('.profile')]
+      .find(candidate => candidate.querySelector('.profile-name')?.textContent === ${JSON.stringify(name)})
     ;[...profile.querySelectorAll('.actions .link-button')].find(button => button.textContent.trim() === ${JSON.stringify(action)}).click()
   })()`)
   await pause(500)
@@ -556,7 +667,9 @@ export async function advanceUntil(page, condition, limit = 20) {
 
 /** Clicks the option of the player's menu whose text holds `text`; 'missing' when there is none. */
 export function pickOption(page, text) {
-  return page.evaluate(`[...document.querySelectorAll('.viewport .option')].find(option => option.textContent.includes(${JSON.stringify(text)}))?.click() ?? 'missing'`)
+  return page.evaluate(`[...document.querySelectorAll('.viewport .option')]
+    .find(option => option.textContent.includes(${JSON.stringify(text)}))
+    ?.click() ?? 'missing'`)
 }
 
 /** Whether the player shows its end screen. */

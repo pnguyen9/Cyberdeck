@@ -19,18 +19,32 @@ export default async function check(page, { url }) {
 
   await page.press('a')
   await pause(3000)
-  page.check('auto mode waits at the choice, still on', [await page.evaluate(`document.querySelectorAll('.viewport .option').length`), await isAutoPressed(page)], [2, 'true'])
+  page.check(
+    'auto mode waits at the choice, still on',
+    [await page.evaluate(`document.querySelectorAll('.viewport .option').length`), await isAutoPressed(page)],
+    [2, 'true'],
+  )
   // Arrows move between options: they answer the question, they do not take over from auto mode.
   await page.press('ArrowDown')
   await pause(300)
   page.check('moving between options keeps it on', await isAutoPressed(page), 'true')
 
-  await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.includes('Back')).click()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.includes('Back')).click()`,
+  )
   await pause(3000)
-  page.check('Back at the choice stops it, the page before staying', [await isAutoPressed(page), await shownStep(page)], ['false', 'A free day.'])
+  page.check(
+    'Back at the choice stops it, the page before staying',
+    [await isAutoPressed(page), await shownStep(page)],
+    ['false', 'A free day.'],
+  )
   await page.press('a')
   await pause(3000)
-  page.check('turned on again, it waits at the choice', [await page.evaluate(`document.querySelectorAll('.viewport .option').length`), await isAutoPressed(page)], [2, 'true'])
+  page.check(
+    'turned on again, it waits at the choice',
+    [await page.evaluate(`document.querySelectorAll('.viewport .option').length`), await isAutoPressed(page)],
+    [2, 'true'],
+  )
 
   await pickOption(page, 'Go for a walk')
   await pause(300)
@@ -39,5 +53,9 @@ export default async function check(page, { url }) {
   page.check('and auto mode goes on from it', await shownStep(page), 'Night falls.')
 
   await pause(3000)
-  page.check('it reaches the end, which stops it', [await isEnded(page), await page.evaluate(`!!document.querySelector('.auto-button[aria-pressed="true"]')`)], [true, false])
+  page.check(
+    'it reaches the end, which stops it',
+    [await isEnded(page), await page.evaluate(`!!document.querySelector('.auto-button[aria-pressed="true"]')`)],
+    [true, false],
+  )
 }

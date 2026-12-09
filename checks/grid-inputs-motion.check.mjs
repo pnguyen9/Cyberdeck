@@ -29,7 +29,9 @@ const hasGrid = page => page.evaluate(`!!document.querySelector('.viewport .grid
 async function openCategory(page, name) {
   await page.press('o')
   await page.waitFor('.overlay')
-  await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === ${JSON.stringify(name)}).click()`)
+  await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')]
+    .find(button => button.textContent.trim() === ${JSON.stringify(name)})
+    .click()`)
   await pause(150)
 }
 
@@ -63,14 +65,23 @@ export default async function check(page, { url }) {
   page.check('F on a tile marks it', [await caption(page), await page.evaluate('document.fullscreenElement === null')], ['Flag 3', true])
 
   await openCategory(page, 'Controls')
-  await page.evaluate(`[...document.querySelectorAll('.overlay .key-row')].find(row => row.textContent.includes('Mark a tile')).querySelector('.add').click()`)
+  await page.evaluate(`[...document.querySelectorAll('.overlay .key-row')]
+    .find(row => row.textContent.includes('Mark a tile'))
+    .querySelector('.add')
+    .click()`)
   await pause(100)
   await page.press('g')
   await pause(100)
-  page.check('a key given to Mark a tile', [
-    await page.evaluate(`document.querySelector('.overlay .notice').textContent`),
-    await page.evaluate(`[...document.querySelectorAll('.overlay .key-row')].find(row => row.textContent.includes('Full screen')).querySelector('.inputs').textContent.includes('F')`),
-  ], ['G now does “Mark a tile of a game board”.', true])
+  page.check(
+    'a key given to Mark a tile',
+    [
+      await page.evaluate(`document.querySelector('.overlay .notice').textContent`),
+      await page.evaluate(`[...document.querySelectorAll('.overlay .key-row')]
+        .find(row => row.textContent.includes('Full screen'))
+        .querySelector('.inputs').textContent.includes('F')`),
+    ],
+    ['G now does “Mark a tile of a game board”.', true],
+  )
   await page.press('Escape')
   await pause(300)
   await page.evaluate(`${tile(2)}.focus()`)
@@ -82,11 +93,17 @@ export default async function check(page, { url }) {
   page.check('a right click on a tile marks it, the text staying', [await caption(page), await hasGrid(page)], ['Flag 4', true])
 
   await openCategory(page, 'Accessibility')
-  await page.evaluate(`[...document.querySelectorAll('.overlay .choice-button')].find(button => button.textContent.trim() === 'Less motion').click()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.overlay .choice-button')].find(button => button.textContent.trim() === 'Less motion').click()`,
+  )
   await pause(100)
   await page.press('Escape')
   await pause(300)
-  page.check('less motion, chosen in the settings', await page.evaluate(`document.querySelector('.viewport .screen').classList.contains('less-motion')`), true)
+  page.check(
+    'less motion, chosen in the settings',
+    await page.evaluate(`document.querySelector('.viewport .screen').classList.contains('less-motion')`),
+    true,
+  )
   await page.evaluate(`${tile(1)}.click()`)
   await pause(60)
   page.check('the stage does not shake; the flash is soft', await page.evaluate(`[

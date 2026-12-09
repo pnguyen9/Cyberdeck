@@ -16,13 +16,31 @@ export default async function check(page, { url, fixtures }) {
   page.check('list items get their bullet back', text.includes('• Marie: You came after all.'), true)
   page.check('runs are joined', text.includes('The classroom was empty, and the dust floated in the light.'), true)
   page.check('it says to check before importing', await page.statusText(), 'story.docx is shown as text: check it, then import it.')
-  page.check('the import sees two chapters', (await page.evaluate(`[...document.querySelectorAll('.import p.muted')].map(paragraph => paragraph.textContent).join()`))?.includes('2 chapters (Chapter 1 — The Letter, Chapter 2 — Rooftop)'), true)
+  page.check(
+    'the import sees two chapters',
+    (await page.evaluate(`[...document.querySelectorAll('.import p.muted')].map(paragraph => paragraph.textContent).join()`))?.includes(
+      '2 chapters (Chapter 1 — The Letter, Chapter 2 — Rooftop)',
+    ),
+    true,
+  )
   page.check('without a problem', await page.evaluate(`document.querySelectorAll('.problems li').length`), 0)
   await page.clickButton('Import', '.import-actions .button')
   await pause(800)
-  page.check('the chapters are imported', await page.evaluate(`[...document.querySelectorAll('.story-level .chapter .title')].map(title => title.textContent).join(' | ')`), 'Chapter 1 — The Letter | Chapter 2 — Rooftop')
-  page.check('they say where they came from', (await page.evaluate(`document.querySelector('.story-level .inspector')?.textContent`))?.includes('Imported from story.docx'), true)
+  page.check(
+    'the chapters are imported',
+    await page.evaluate(`[...document.querySelectorAll('.story-level .chapter .title')].map(title => title.textContent).join(' | ')`),
+    'Chapter 1 — The Letter | Chapter 2 — Rooftop',
+  )
+  page.check(
+    'they say where they came from',
+    (await page.evaluate(`document.querySelector('.story-level .inspector')?.textContent`))?.includes('Imported from story.docx'),
+    true,
+  )
   await openChapterBoard(page)
   await pause(500)
-  page.check('the list items are dialogue', await page.evaluate(`[...document.querySelectorAll('.element.card .speaker')].map(speaker => speaker.textContent).join(', ')`), 'Marie, Theo, Marie')
+  page.check(
+    'the list items are dialogue',
+    await page.evaluate(`[...document.querySelectorAll('.element.card .speaker')].map(speaker => speaker.textContent).join(', ')`),
+    'Marie, Theo, Marie',
+  )
 }

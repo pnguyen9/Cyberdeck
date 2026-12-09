@@ -15,12 +15,19 @@ export default async function check(page, { url, output }) {
   await createProject(page, url, 'Falling')
   await page.setValue('.import .source', readFileSync(join(example, 'falling.txt'), 'utf8'))
   await pause(800)
-  page.check('the example imports without problems', await page.evaluate(`[...document.querySelectorAll('.import .problems li')].map(item => item.textContent)`), [])
+  page.check(
+    'the example imports without problems',
+    await page.evaluate(`[...document.querySelectorAll('.import .problems li')].map(item => item.textContent)`),
+    [],
+  )
   await page.clickButton('Import', '.import-actions .button')
   await pause(800)
   await page.clickButton('Cast & files', '.tab')
   await page.waitFor('.drop-zone .file-input')
-  await page.setFiles('.drop-zone .file-input', ['kai-standing.webp', 'kai-falling.webp', 'kai-lying.webp'].map(fileName => join(example, fileName)))
+  await page.setFiles(
+    '.drop-zone .file-input',
+    ['kai-standing.webp', 'kai-falling.webp', 'kai-lying.webp'].map(fileName => join(example, fileName)),
+  )
   await page.waitFor('.message[role=status]', 30000)
   await pause(600)
   page.check('every picture finds its entry', await page.evaluate(`document.querySelectorAll('.cast .missing-count').length`), 0)
@@ -34,7 +41,13 @@ export default async function check(page, { url, output }) {
       const box = document.querySelector('.viewport .character .sprite').getBoundingClientRect()
       return { x: box.x + box.width * 0.5 - 3, y: box.y + box.height * 250 / 1500 - 3, width: 6, height: 6 }
     })()`)
-    return { name: await page.evaluate(`(() => { const sprite = document.querySelector('.viewport .character .sprite'); return sprite.getAttribute('alt') ?? sprite.getAttribute('aria-label') })()`), frame: await page.capture(head) }
+    return {
+      name: await page.evaluate(`(() => {
+        const sprite = document.querySelector('.viewport .character .sprite')
+        return sprite.getAttribute('alt') ?? sprite.getAttribute('aria-label')
+      })()`),
+      frame: await page.capture(head),
+    }
   }
   const standing = await sprite()
 
@@ -97,5 +110,9 @@ export default async function check(page, { url, output }) {
   background.push(await drawnAs('.background'))
   await page.press(' ')
   await pause(1500)
-  page.check('an animated background or illustration is played by the stage, a still one stays a picture', [...background, await drawnAs('.illustration')], ['canvas', 'img', 'canvas'])
+  page.check(
+    'an animated background or illustration is played by the stage, a still one stays a picture',
+    [...background, await drawnAs('.illustration')],
+    ['canvas', 'img', 'canvas'],
+  )
 }

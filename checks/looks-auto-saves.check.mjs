@@ -29,7 +29,11 @@ export default async function check(page, { url, assets, output }) {
   await page.waitFor('.drop-zone .file-input')
   await page.setFiles('.drop-zone .file-input', [frame, `${assets}/Rooftop.svg`, `${assets}/marie.svg`])
   await pause(1200)
-  page.check('a picture named text-box becomes the frame of the text box', (await page.statusText())?.includes('text-box.svg → Frame of the text box'), true)
+  page.check(
+    'a picture named text-box becomes the frame of the text box',
+    (await page.statusText())?.includes('text-box.svg → Frame of the text box'),
+    true,
+  )
   await page.setValue('.cast input[type=color]', '#ff6699', 'change')
   await pause(300)
 
@@ -59,17 +63,26 @@ export default async function check(page, { url, assets, output }) {
   const taken = await shownStep(page)
   const pressed = await page.evaluate(`document.querySelector('.viewport .auto-button').getAttribute('aria-pressed')`)
   await pause(3500)
-  page.check('a key of the player\'s takes over from it', [taken, pressed, await shownStep(page)], ['Still nobody.', 'false', 'Still nobody.'])
+  page.check(
+    "a key of the player's takes over from it",
+    [taken, pressed, await shownStep(page)],
+    ['Still nobody.', 'false', 'Still nobody.'],
+  )
 
-  await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Save').click()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Save').click()`,
+  )
   await page.waitFor('.overlay .slot')
   await page.evaluate(`document.querySelector('.overlay .slot').click()`)
   await pause(800)
-  await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Load').click()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Load').click()`,
+  )
   await page.waitFor('.overlay .slot')
   await pause(400)
   page.check('a save shows a picture of the stage', await page.evaluate(`(() => {
-    const picture = [...document.querySelectorAll('.overlay .slot img.slot-picture')].at(-1) ?? document.querySelector('.overlay .slot img.slot-picture')
+    const picture = [...document.querySelectorAll('.overlay .slot img.slot-picture')].at(-1)
+      ?? document.querySelector('.overlay .slot img.slot-picture')
     return picture !== null && picture.src.startsWith('data:image/jpeg') && picture.naturalWidth === 320
   })()`), true)
   await page.screenshot('slots')

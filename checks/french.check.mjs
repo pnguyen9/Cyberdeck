@@ -41,21 +41,38 @@ export default async function check(page, { url, serve }) {
 
   await choose('.language-select', 'fr')
   await pause(300)
-  page.check('Cyberdeck speaks French once chosen, and keeps the choice', [await tabs(), await page.evaluate(`[document.documentElement.lang, localStorage.getItem('cyberdeck:language')]`)], [
-    ['Storyboard', 'Import', 'Personnages et fichiers', 'Définitions', 'Index', 'Détails', 'Export'],
-    ['fr', 'fr'],
-  ])
+  page.check(
+    'Cyberdeck speaks French once chosen, and keeps the choice',
+    [await tabs(), await page.evaluate(`[document.documentElement.lang, localStorage.getItem('cyberdeck:language')]`)],
+    [
+      ['Storyboard', 'Import', 'Personnages et fichiers', 'Définitions', 'Index', 'Détails', 'Export'],
+      ['fr', 'fr'],
+    ],
+  )
 
   await openChapterBoard(page)
   await page.waitFor('.grid')
   await pause(300)
-  page.check('the storyboard says its own words in French, the syntax as written', await page.evaluate(`[...document.querySelectorAll('.grid .element')].map(element => element.textContent.replace(/\\s+/g, ' ').trim()).find(text => text.startsWith('◇'))`), '◇ Indices (plusieurs) : Lettre | Clé')
+  page.check(
+    'the storyboard says its own words in French, the syntax as written',
+    await page.evaluate(`[...document.querySelectorAll('.grid .element')]
+      .map(element => element.textContent.replace(/\\s+/g, ' ').trim())
+      .find(text => text.startsWith('◇'))`),
+    '◇ Indices (plusieurs) : Lettre | Clé',
+  )
   await page.screenshot('storyboard')
 
   await page.clickButton('Index', '.tab')
   await page.waitFor('.index')
   await pause(300)
-  page.check('places are named in French', await page.evaluate(`[...document.querySelectorAll('.name-header')].map(header => header.textContent.replace(/\\s+/g, ' ').trim()).find(text => text.startsWith('Indices'))?.includes('Chapitre 1 · au début')`), true)
+  page.check(
+    'places are named in French',
+    await page.evaluate(`[...document.querySelectorAll('.name-header')]
+      .map(header => header.textContent.replace(/\\s+/g, ' ').trim())
+      .find(text => text.startsWith('Indices'))
+      ?.includes('Chapitre 1 · au début')`),
+    true,
+  )
   await page.screenshot('index')
 
   // The export helper presses the English buttons.
@@ -67,11 +84,19 @@ export default async function check(page, { url, serve }) {
   await pause(300)
   await installGame(page, archive)
   await openGame(page)
-  page.check('Datajack speaks French once chosen', await page.evaluate(`document.querySelector('.game .button.primary')?.textContent.trim()`), 'Jouer')
+  page.check(
+    'Datajack speaks French once chosen',
+    await page.evaluate(`document.querySelector('.game .button.primary')?.textContent.trim()`),
+    'Jouer',
+  )
   await page.evaluate(`document.querySelector('.game .button.primary').click()`)
   await page.waitFor('.viewport')
   await pause(600)
-  page.check("the game's menu too", await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].map(button => button.textContent.trim()).slice(1, 3)`), ['Historique', 'Sauvegarder'])
+  page.check(
+    "the game's menu too",
+    await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].map(button => button.textContent.trim()).slice(1, 3)`),
+    ['Historique', 'Sauvegarder'],
+  )
   for (let press = 0; press < 12 && await page.evaluate(`!document.querySelector('.viewport .option')`); press++) {
     await page.press(' ')
     await pause(150)
@@ -84,6 +109,10 @@ export default async function check(page, { url, serve }) {
   }
   await pause(400)
   page.check("the end screen says the game's words, in its language", (await shownStep(page))?.startsWith('Seule'), true)
-  page.check('and how many endings were reached', await page.evaluate(`document.querySelector('.viewport .endings-count')?.textContent.trim()`), 'Fins atteintes : 1 sur 1')
+  page.check(
+    'and how many endings were reached',
+    await page.evaluate(`document.querySelector('.viewport .endings-count')?.textContent.trim()`),
+    'Fins atteintes : 1 sur 1',
+  )
   await page.screenshot('ending')
 }

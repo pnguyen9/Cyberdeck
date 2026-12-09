@@ -10,7 +10,11 @@ You bet {Bet}, and have {Money} left.`
 
 export default async function check(page, { url }) {
   await createProjectWithStory(page, url, 'Bets', STORY)
-  page.check('the story imports without problems', await page.evaluate(`[...document.querySelectorAll('.import .problems li')].map(item => item.textContent)`), [])
+  page.check(
+    'the story imports without problems',
+    await page.evaluate(`[...document.querySelectorAll('.import .problems li')].map(item => item.textContent)`),
+    [],
+  )
   await page.clickButton('Preview ▶', '.button')
   await page.waitFor('.viewport #asked-number')
   await pause(500)
@@ -23,7 +27,11 @@ export default async function check(page, { url }) {
     await page.setValue('.viewport #asked-number', typed)
     await pause(150)
   }
-  page.check('the field says its bounds, and what nothing typed gives', await field(), ['From 0.50 to 100.00', '10.00 if you type nothing', false])
+  page.check('the field says its bounds, and what nothing typed gives', await field(), [
+    'From 0.50 to 100.00',
+    '10.00 if you type nothing',
+    false,
+  ])
   await type('13,37')
   page.check('a comma reads as the decimal sign', await field(), ['From 0.50 to 100.00', 'Read as 13.37', false])
   await type('1 000')

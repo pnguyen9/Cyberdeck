@@ -6,7 +6,8 @@ import { createProfile, createProjectWithSample, exportGame, installGame, librar
 export const app = 'datajack'
 
 export default async function check(page, { url, assets, serve }) {
-  const buttonShown = text => page.evaluate(`[...document.querySelectorAll('.button')].some(button => button.textContent.trim() === ${JSON.stringify(text)})`)
+  const buttonShown = text =>
+    page.evaluate(`[...document.querySelectorAll('.button')].some(button => button.textContent.trim() === ${JSON.stringify(text)})`)
 
   await createProjectWithSample(page, await serve('cyberdeck'), 'The Letter')
   await page.clickButton('Cast & files', '.tab')
@@ -30,29 +31,55 @@ export default async function check(page, { url, assets, serve }) {
 
   await createProfile(page, url, 'Pascal')
   await page.watchViolations()
-  page.check('the library starts empty', (await page.evaluate(`document.querySelector('.empty')?.textContent.trim()`))?.startsWith('No games yet'), true)
+  page.check(
+    'the library starts empty',
+    (await page.evaluate(`document.querySelector('.empty')?.textContent.trim()`))?.startsWith('No games yet'),
+    true,
+  )
   await installGame(page, archive)
   await openGame(page)
   page.check('installing reports the game', await page.statusText(), 'The Letter 1.0 installed.')
-  page.check('the card shows the description', await page.evaluate(`document.querySelector('.description')?.textContent`), 'An empty classroom, a letter, and a choice.')
+  page.check(
+    'the card shows the description',
+    await page.evaluate(`document.querySelector('.description')?.textContent`),
+    'An empty classroom, a letter, and a choice.',
+  )
   page.check('and the chapters', await page.evaluate(`document.querySelector('.chapters')?.textContent.trim()`), '1 chapter')
-  page.check('the cover is shown from the installed file', await page.evaluate(`(() => { const image = document.querySelector('.cover img'); return image !== null && image.complete && image.naturalWidth > 0 })()`), true)
+  page.check(
+    'the cover is shown from the installed file',
+    await page.evaluate(
+      `(() => { const image = document.querySelector('.cover img'); return image !== null && image.complete && image.naturalWidth > 0 })()`,
+    ),
+    true,
+  )
   await page.clickButton('Credits', '.link-button')
   await pause(200)
-  page.check('credits keep their lines', await page.evaluate(`document.querySelector('.credits')?.innerText`), 'Story: Pascal\nTest art: drawn by a script')
+  page.check(
+    'credits keep their lines',
+    await page.evaluate(`document.querySelector('.credits')?.innerText`),
+    'Story: Pascal\nTest art: drawn by a script',
+  )
   await page.screenshot('library-card')
 
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport .text')
   await pause(300)
   page.check('the game starts from the library', (await shownStep(page)).startsWith('The classroom was empty'), true)
-  page.check('the background comes from the installed file', await page.evaluate(`[...document.querySelectorAll('.viewport .background img')].some(picture => picture.src.includes('blob:'))`), true)
+  page.check(
+    'the background comes from the installed file',
+    await page.evaluate(`[...document.querySelectorAll('.viewport .background img')].some(picture => picture.src.includes('blob:'))`),
+    true,
+  )
   for (let press = 0; press < 4; press++) {
     await page.press(' ')
   }
   await pause(400)
   const textBeforeLeaving = await shownStep(page)
-  page.check('the leave button names the library', await page.evaluate(`document.querySelector('.leave-button')?.textContent.trim()`), '← Library')
+  page.check(
+    'the leave button names the library',
+    await page.evaluate(`document.querySelector('.leave-button')?.textContent.trim()`),
+    '← Library',
+  )
   await page.evaluate(`document.querySelector('.leave-button').click()`)
   await pause(800)
   page.check('Continue is offered after playing', await buttonShown('Continue'), true)
@@ -71,17 +98,29 @@ export default async function check(page, { url, assets, serve }) {
 
   await page.clickButton('New game', '.button')
   await pause(300)
-  page.check('starting over asks first when there is an autosave', (await page.evaluate(`document.querySelector('.confirmation p')?.textContent`))?.startsWith('Start over?'), true)
+  page.check(
+    'starting over asks first when there is an autosave',
+    (await page.evaluate(`document.querySelector('.confirmation p')?.textContent`))?.startsWith('Start over?'),
+    true,
+  )
   await page.clickButton('Cancel', '.button')
   await pause(200)
   await page.clickButton('Remove', '.link-button')
   await pause(200)
   await page.evaluate(`document.querySelector('.button.danger').click()`)
   await pause(800)
-  page.check('removing empties the library', (await page.evaluate(`document.querySelector('.empty')?.textContent.trim()`))?.startsWith('No games yet'), true)
+  page.check(
+    'removing empties the library',
+    (await page.evaluate(`document.querySelector('.empty')?.textContent.trim()`))?.startsWith('No games yet'),
+    true,
+  )
 
   await installGame(page, `${assets}/calm.wav`)
-  page.check('a file that is not a game is refused clearly', await page.evaluate(`document.querySelector('.error')?.textContent`), 'calm.wav: This file is not a ZIP archive')
+  page.check(
+    'a file that is not a game is refused clearly',
+    await page.evaluate(`document.querySelector('.error')?.textContent`),
+    'calm.wav: This file is not a ZIP archive',
+  )
   page.check('no content security violation', await page.violations(), '[]')
 
   await page.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 700, deviceScaleFactor: 1, mobile: true })

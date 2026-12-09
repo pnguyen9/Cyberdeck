@@ -2,7 +2,18 @@
 // page to Datajack's library. `npm run guide:images` runs it and copies the screenshots into the guide;
 // `npm run checks` runs it too, leaving the guide as it is.
 import { readdirSync } from 'node:fs'
-import { advanceUntil, createProfile, createProject, exportGame, installGame, openChapterBoard, openGame, pause, showStory, shownStep } from './harness.mjs'
+import {
+  advanceUntil,
+  createProfile,
+  createProject,
+  exportGame,
+  installGame,
+  openChapterBoard,
+  openGame,
+  pause,
+  showStory,
+  shownStep,
+} from './harness.mjs'
 
 const HUB = `# Chapter 2 — The Fair
 [style: Whisper = italic, small, grey]
@@ -61,7 +72,13 @@ export default async function check(page, { url, assets, serve }) {
   await pause(200)
   await page.press('Enter')
   await pause(300)
-  await page.evaluate(`(() => { const field = document.querySelector('.tag-editor .field'); field.focus(); field.setSelectionRange(field.value.length, field.value.length); field.dispatchEvent(new Event('click')); return true })()`)
+  await page.evaluate(`(() => {
+    const field = document.querySelector('.tag-editor .field')
+    field.focus()
+    field.setSelectionRange(field.value.length, field.value.length)
+    field.dispatchEvent(new Event('click'))
+    return true
+  })()`)
   await page.typeText(' [Ma')
   await pause(300)
   await page.screenshot('page-edit')
@@ -87,7 +104,9 @@ export default async function check(page, { url, assets, serve }) {
   await page.press('o')
   await pause(300)
   await page.screenshot('settings')
-  await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`,
+  )
   await pause(200)
   await page.screenshot('accessibility')
   await page.press('Escape')
@@ -134,7 +153,8 @@ export default async function check(page, { url, assets, serve }) {
   await page.waitFor('.definitions .tag-editor .field')
   await page.evaluate(`(() => {
     const field = document.querySelector('.definitions .tag-editor .field')
-    field.value = (field.value === '' ? '' : field.value + '\\n') + '[style: Chapter title = gold, large, fade-in]\\n[shown: Answer, endings reached]'
+    field.value = (field.value === '' ? '' : field.value + '\\n')
+      + '[style: Chapter title = gold, large, fade-in]\\n[shown: Answer, endings reached]'
     field.dispatchEvent(new Event('input'))
   })()`)
   await pause(300)

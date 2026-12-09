@@ -21,7 +21,8 @@ Le vent était froid.
 
 export default async function check(page, { url, serve }) {
   await createProjectWithStory(page, url, 'Letter', ENGLISH)
-  const cards = () => page.evaluate(`[...document.querySelectorAll('.story-level .card.chapter')].map(card => card.querySelector('.title').textContent + (card.classList.contains('hollow') ? ' (hollow)' : ''))`)
+  const cards = () => page.evaluate(`[...document.querySelectorAll('.story-level .card.chapter')]
+    .map(card => card.querySelector('.title').textContent + (card.classList.contains('hollow') ? ' (hollow)' : ''))`)
   await showStory(page)
   page.check('the story is in English', await cards(), ['The Letter', 'The Roof'])
 
@@ -30,27 +31,54 @@ export default async function check(page, { url, serve }) {
   await page.waitFor('.import .source')
   await page.setValue('.import .source', FRENCH)
   await pause(600)
-  page.check('the text says its own language', await page.evaluate(`[...document.querySelectorAll('.said-language > span')].map(span => span.textContent.replace(/\\s+/g, ' ').trim())`), ['Language of the text', 'French — français (fr) · as its first line says'])
+  page.check(
+    'the text says its own language',
+    await page.evaluate(
+      `[...document.querySelectorAll('.said-language > span')].map(span => span.textContent.replace(/\\s+/g, ' ').trim())`,
+    ),
+    ['Language of the text', 'French — français (fr) · as its first line says'],
+  )
   await page.clickButton('Import', '.import-actions .button')
   await pause(800)
   await showStory(page)
-  page.check('the story is now shown in French, the roof hollow, its English title standing in', await cards(), ['La Lettre', 'The Roof (hollow)'])
-  page.check('and the header says which language is shown', await page.evaluate(`document.querySelector('.story-language .button.primary')?.textContent.trim()`), 'French')
+  page.check('the story is now shown in French, the roof hollow, its English title standing in', await cards(), [
+    'La Lettre',
+    'The Roof (hollow)',
+  ])
+  page.check(
+    'and the header says which language is shown',
+    await page.evaluate(`document.querySelector('.story-language .button.primary')?.textContent.trim()`),
+    'French',
+  )
   page.check('and that the story is now shown in it', (await page.statusText()).endsWith('The story is now shown in French.'), true)
   await page.screenshot('french')
 
   // Exporting: French cannot go while a chapter is hollow in it.
   await page.clickButton('Export', '.tab')
   await page.waitFor('.export')
-  page.check('the Export tab says which chapter French still lacks', await page.evaluate(`[...document.querySelectorAll('.export .chapter')].map(label => label.textContent.replace(/\\s+/g, ' ').trim()).filter(text => text.includes('français'))`), ['French — français (fr) · not written yet in it: The Roof. Translate it, or untick it above, for this language to be in the game'])
+  page.check(
+    'the Export tab says which chapter French still lacks',
+    await page.evaluate(`[...document.querySelectorAll('.export .chapter')]
+      .map(label => label.textContent.replace(/\\s+/g, ' ').trim())
+      .filter(text => text.includes('français'))`),
+    ['French — français (fr) · not written yet in it: The Roof. Translate it, or untick it above, for this language to be in the game'],
+  )
 
   await page.clickButton('Import', '.tab')
   await page.waitFor('.import .source')
   await page.setValue('.import .source', FRENCH_ROOF)
   await pause(600)
-  await page.evaluate(`(() => { const select = [...document.querySelectorAll('.destination select')][0]; select.value = 'replaceChapter'; select.dispatchEvent(new Event('change')) })()`)
+  await page.evaluate(`(() => {
+    const select = [...document.querySelectorAll('.destination select')][0]
+    select.value = 'replaceChapter'
+    select.dispatchEvent(new Event('change'))
+  })()`)
   await pause(200)
-  await page.evaluate(`(() => { const select = [...document.querySelectorAll('.destination select')][1]; select.value = [...select.options].find(option => option.textContent === 'The Roof').value; select.dispatchEvent(new Event('change')) })()`)
+  await page.evaluate(`(() => {
+    const select = [...document.querySelectorAll('.destination select')][1]
+    select.value = [...select.options].find(option => option.textContent === 'The Roof').value
+    select.dispatchEvent(new Event('change'))
+  })()`)
   await pause(400)
   await page.clickButton('Import', '.import-actions .button')
   await pause(800)
@@ -65,15 +93,27 @@ export default async function check(page, { url, serve }) {
   // A language added from the header, every chapter waiting for its text, then taken out again.
   await page.clickButton('Add a language…', '.story-language .link-button')
   await pause(300)
-  page.check('adding a language opens a field to pick it, ready to type in', await page.evaluate(`document.activeElement?.closest('.add-language') !== null`), true)
+  page.check(
+    'adding a language opens a field to pick it, ready to type in',
+    await page.evaluate(`document.activeElement?.closest('.add-language') !== null`),
+    true,
+  )
   await page.typeText('Spanish — español (es)')
   await pause(200)
   await page.clickButton('Add this language', '.add-language .button')
   await pause(600)
-  page.check('the story is shown in it, every chapter hollow', [await page.evaluate(`document.querySelector('.story-language .button.primary')?.textContent.trim()`), await cards()], ['Spanish', ['The Letter (hollow)', 'The Roof (hollow)']])
+  page.check(
+    'the story is shown in it, every chapter hollow',
+    [await page.evaluate(`document.querySelector('.story-language .button.primary')?.textContent.trim()`), await cards()],
+    ['Spanish', ['The Letter (hollow)', 'The Roof (hollow)']],
+  )
   await page.clickButton('Remove this language', '.story-language .link-button')
   await pause(600)
-  page.check('a language with no text yet can be taken out again', await page.evaluate(`[...document.querySelectorAll('.story-language .button')].map(button => button.textContent.trim())`), ['English', 'French'])
+  page.check(
+    'a language with no text yet can be taken out again',
+    await page.evaluate(`[...document.querySelectorAll('.story-language .button')].map(button => button.textContent.trim())`),
+    ['English', 'French'],
+  )
 
   const archive = await exportGame(page, 'letter.zip')
 
@@ -92,8 +132,16 @@ export default async function check(page, { url, serve }) {
   })()`), [true, true])
   await page.resetViewport()
   await pause(300)
-  page.check('the library offers both languages', await page.evaluate(`[...document.querySelectorAll('.story-language option')].map(option => option.textContent)`), ['English', 'français'])
-  await page.evaluate(`(() => { const select = document.querySelector('.story-language select'); select.value = 'fr'; select.dispatchEvent(new Event('change')) })()`)
+  page.check(
+    'the library offers both languages',
+    await page.evaluate(`[...document.querySelectorAll('.story-language option')].map(option => option.textContent)`),
+    ['English', 'français'],
+  )
+  await page.evaluate(`(() => {
+    const select = document.querySelector('.story-language select')
+    select.value = 'fr'
+    select.dispatchEvent(new Event('change'))
+  })()`)
   await pause(200)
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport .text')
@@ -106,7 +154,11 @@ export default async function check(page, { url, serve }) {
     const category = document.querySelector('.overlay .category')
     category.scrollTop = category.scrollHeight
     const last = category.lastElementChild.getBoundingClientRect()
-    return [category.scrollHeight > category.clientHeight, last.bottom <= category.getBoundingClientRect().bottom + 1, category.lastElementChild.querySelector('select') !== null]
+    return [
+      category.scrollHeight > category.clientHeight,
+      last.bottom <= category.getBoundingClientRect().bottom + 1,
+      category.lastElementChild.querySelector('select') !== null
+    ]
   })()`), [true, true, true])
   await page.press('Escape')
   await pause(300)

@@ -3,7 +3,21 @@
 // and plays it; removing or erasing touches one library only; the samples' shelf is per profile, the
 // pictures two profiles have stored once; removing a profile deletes its library; and the games
 // installed before each profile had its own library go into every profile there is.
-import { addSample, askProfileRemoval, createProfile, createProjectWithStory, exportGame, installGame, libraryGames, openGame, pause, playProfile, shownStep, switchProfile, switchTo as switchToProfile } from './harness.mjs'
+import {
+  addSample,
+  askProfileRemoval,
+  createProfile,
+  createProjectWithStory,
+  exportGame,
+  installGame,
+  libraryGames,
+  openGame,
+  pause,
+  playProfile,
+  shownStep,
+  switchProfile,
+  switchTo as switchToProfile,
+} from './harness.mjs'
 
 const STORY = `# One
 The first page of the diary.`
@@ -64,7 +78,8 @@ export default async function check(page, { url, serve }) {
     await page.waitFor('.shelf .sample')
   }
   const shelfState = name => page.evaluate(`(() => {
-    const card = [...document.querySelectorAll('.shelf .sample')].find(candidate => candidate.querySelector('h3').textContent === ${JSON.stringify(name)})
+    const card = [...document.querySelectorAll('.shelf .sample')]
+      .find(candidate => candidate.querySelector('h3').textContent === ${JSON.stringify(name)})
     return card.querySelector('button')?.textContent.trim() ?? card.querySelector('.in-library')?.textContent.trim()
   })()`)
   const confirmation = () => page.evaluate(`document.querySelector('.confirmation p')?.textContent.trim()`)
@@ -80,11 +95,19 @@ export default async function check(page, { url, serve }) {
   page.check('a new profile starts with an empty library', await libraryGames(page), '')
   page.check('its shelf offers the sample Pascal added', await shelfState('Pairs'), 'Add to library')
   await installGame(page, older)
-  page.check('Alex installs the same diary, as any new game, nothing said of Pascal', [await libraryGames(page), await page.statusText()], ['Diary 1.0', 'Diary 1.0 installed.'])
+  page.check(
+    'Alex installs the same diary, as any new game, nothing said of Pascal',
+    [await libraryGames(page), await page.statusText()],
+    ['Diary 1.0', 'Diary 1.0 installed.'],
+  )
   page.check('Alex adds the same sample', await addSample(page, 'Pairs'), 'Pairs 1.0 installed.')
   page.check('their pictures are stored once', (await page.evaluate(STORE_COUNTS)).assets, assetsOnce)
   await installGame(page, newer)
-  page.check('Alex updates the diary', [await libraryGames(page), await page.statusText()], ['Diary 2.0,Pairs 1.0', 'Diary 2.0: updated One.'])
+  page.check(
+    'Alex updates the diary',
+    [await libraryGames(page), await page.statusText()],
+    ['Diary 2.0,Pairs 1.0', 'Diary 2.0: updated One.'],
+  )
 
   await switchTo('Pascal')
   page.check('Pascal keeps the version installed', await libraryGames(page), 'Diary 1.0,Pairs 1.0')
@@ -97,29 +120,59 @@ export default async function check(page, { url, serve }) {
   await pause(800)
   await page.evaluate(`[...${gamePanel}.querySelectorAll('.link-button')].find(button => button.textContent.trim() === 'Remove').click()`)
   await pause(300)
-  page.check('removing asks about Pascal’s library', await confirmation(), 'Remove Diary from your library? Your saves are kept, for when you install it again.')
+  page.check(
+    'removing asks about Pascal’s library',
+    await confirmation(),
+    'Remove Diary from your library? Your saves are kept, for when you install it again.',
+  )
   await page.evaluate(`document.querySelector('.game .confirmation .button.danger').click()`)
   await pause(800)
-  page.check('the diary leaves Pascal’s library', [await libraryGames(page), await page.statusText()], ['Pairs 1.0', 'Diary was removed from your library.'])
+  page.check(
+    'the diary leaves Pascal’s library',
+    [await libraryGames(page), await page.statusText()],
+    ['Pairs 1.0', 'Diary was removed from your library.'],
+  )
 
   await switchTo('Alex')
   page.check('Alex still has it', await libraryGames(page), 'Diary 2.0,Pairs 1.0')
   await page.clickButton('Erase your games and saves…', '.link-button')
   await pause(300)
-  page.check('erasing speaks of Alex’s library', await confirmation(), 'Erase every game in your library? Your saves and progress are kept, unless you erase them too. Other profiles keep their libraries, saves and progress.')
+  page.check(
+    'erasing speaks of Alex’s library',
+    await confirmation(),
+    'Erase every game in your library? Your saves and progress are kept, unless you erase them too. Other profiles keep their libraries, saves and progress.',
+  )
   await page.clickButton('Erase the games', '.button.danger')
   await pause(800)
-  page.check('Alex’s library is empty, and its shelf offers the sample again', [await libraryGames(page), await shelfState('Pairs')], ['', 'Add to library'])
+  page.check(
+    'Alex’s library is empty, and its shelf offers the sample again',
+    [await libraryGames(page), await shelfState('Pairs')],
+    ['', 'Add to library'],
+  )
   await switchTo('Pascal')
-  page.check('Pascal’s library is untouched, its sample still in it', [await libraryGames(page), await shelfState('Pairs')], ['Pairs 1.0', 'In your library'])
+  page.check(
+    'Pascal’s library is untouched, its sample still in it',
+    [await libraryGames(page), await shelfState('Pairs')],
+    ['Pairs 1.0', 'In your library'],
+  )
   page.check('the pictures Pascal’s sample uses are kept', (await page.evaluate(STORE_COUNTS)).assets, assetsOnce)
 
   await switchProfile(page)
   await askProfileRemoval(page, 'Pascal')
-  page.check('removing Pascal says its library goes with it', await confirmation(), 'Remove Pascal? Its games and saves are deleted with it. Export it first to keep a copy.')
+  page.check(
+    'removing Pascal says its library goes with it',
+    await confirmation(),
+    'Remove Pascal? Its games and saves are deleted with it. Export it first to keep a copy.',
+  )
   await page.evaluate(`document.querySelector('.button.danger').click()`)
   await pause(800)
-  page.check('its games and the pictures nobody else uses are deleted', await page.evaluate(STORE_COUNTS), { assets: 0, chapters: 0, games: 0, profileChapters: 0, profileGames: 0 })
+  page.check('its games and the pictures nobody else uses are deleted', await page.evaluate(STORE_COUNTS), {
+    assets: 0,
+    chapters: 0,
+    games: 0,
+    profileChapters: 0,
+    profileGames: 0,
+  })
 
   // The games of an earlier Datajack go into every profile there is.
   await playProfile(page, 'Alex')

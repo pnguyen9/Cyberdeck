@@ -1,7 +1,17 @@
 // The map from the keyboard, in Datajack and in Cyberdeck's map of every path: it opens focused on a
 // card, the arrows go from card to card, Tab goes through the card's own buttons and then leaves the
 // map, Escape goes back from a button to its card, and Enter plays from the card.
-import { createProfile, createProjectWithStory, exportGame, installGame, openGame, pause, pickOption, playUntilStop, shownStep } from './harness.mjs'
+import {
+  createProfile,
+  createProjectWithStory,
+  exportGame,
+  installGame,
+  openGame,
+  pause,
+  pickOption,
+  playUntilStop,
+  shownStep,
+} from './harness.mjs'
 
 const STORY = `[counter: Bond = 0]
 A free day.
@@ -53,12 +63,29 @@ export default async function check(page, { url, serve }) {
   await page.waitFor('.map-screen .node')
   await pause(800)
   page.check('every path: the map opens focused on its first card', await focused(page), 'Day')
-  page.check('the card has a name telling what Enter does', await page.evaluate(`document.activeElement.getAttribute('aria-label')`), 'Untitled chapter, Day: Enter to play from here')
-  page.check('one Tab stop in the map: the card, and its own buttons (Day shows no values)', await page.evaluate(`[...document.querySelectorAll('.map-scroll [tabindex="0"]')].map(element => element.className).join(' / ')`), 'node point / play-button')
-  page.check('→ → ← ↓: from card to card, the nearest by height, down the column', await focusAfter(page, ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowUp']), ['Evening', '★ Fireworks', 'Evening', 'Day', 'Day'])
+  page.check(
+    'the card has a name telling what Enter does',
+    await page.evaluate(`document.activeElement.getAttribute('aria-label')`),
+    'Untitled chapter, Day: Enter to play from here',
+  )
+  page.check(
+    'one Tab stop in the map: the card, and its own buttons (Day shows no values)',
+    await page.evaluate(`[...document.querySelectorAll('.map-scroll [tabindex="0"]')].map(element => element.className).join(' / ')`),
+    'node point / play-button',
+  )
+  page.check(
+    '→ → ← ↓: from card to card, the nearest by height, down the column',
+    await focusAfter(page, ['ArrowRight', 'ArrowRight', 'ArrowLeft', 'ArrowLeft', 'ArrowUp']),
+    ['Evening', '★ Fireworks', 'Evening', 'Day', 'Day'],
+  )
   await page.press('ArrowRight')
   await pause(200)
-  page.check('Tab goes through the card\'s buttons in order, then leaves the map', await focusAfter(page, ['Tab', 'Tab', 'Tab', 'Tab']), ['Evening / option-play', 'Evening / values-button', 'Evening / play-button', 'outside'])
+  page.check("Tab goes through the card's buttons in order, then leaves the map", await focusAfter(page, ['Tab', 'Tab', 'Tab', 'Tab']), [
+    'Evening / option-play',
+    'Evening / values-button',
+    'Evening / play-button',
+    'outside',
+  ])
   await page.press('Tab', { shift: true })
   await pause(200)
   page.check('Shift+Tab comes back to the last of them', await focused(page), 'Evening / play-button')
@@ -80,14 +107,19 @@ export default async function check(page, { url, serve }) {
   await page.waitFor('.map-screen')
   await page.clickButton('Every path', '.switch-button')
   await pause(800)
-  await page.evaluate(`[...document.querySelectorAll('.map-screen .node')].find(node => node.querySelector('h2')?.textContent === 'Evening').focus()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.map-screen .node')].find(node => node.querySelector('h2')?.textContent === 'Evening').focus()`,
+  )
   await page.press('Tab')
   await pause(200)
   page.check('Tab reaches the ▶ of the option only some values open', await focused(page), 'Evening / option-play')
   await page.press('Enter', { text: '\r' })
   await page.waitFor('.viewport .option')
   await pause(1000)
-  page.check('Enter on the ▶ previews from the path that offers the option, not from the card\'s point', await previewOptions(), ['Find Mika', 'Go home'])
+  page.check("Enter on the ▶ previews from the path that offers the option, not from the card's point", await previewOptions(), [
+    'Find Mika',
+    'Go home',
+  ])
 
   // Datajack: the map of the paths played.
   await createProfile(page, await serve('datajack'), 'Pascal')
@@ -107,14 +139,26 @@ export default async function check(page, { url, serve }) {
   await page.waitFor('.map-screen .node')
   await pause(600)
   page.check('Datajack: the map opens focused on the card reached last', await focused(page), 'Evening')
-  page.check('← → →: from card to card', await focusAfter(page, ['ArrowLeft', 'ArrowRight', 'ArrowRight', 'ArrowDown']), ['Day', 'Evening', '★ Fireworks', '★ Fireworks'])
+  page.check('← → →: from card to card', await focusAfter(page, ['ArrowLeft', 'ArrowRight', 'ArrowRight', 'ArrowDown']), [
+    'Day',
+    'Evening',
+    '★ Fireworks',
+    '★ Fireworks',
+  ])
   await page.press('ArrowLeft')
-  page.check('Tab: the card\'s button (no values shown to players here), then out of the map', await focusAfter(page, ['Tab', 'Tab']), ['Evening / play-button', 'outside'])
+  page.check("Tab: the card's button (no values shown to players here), then out of the map", await focusAfter(page, ['Tab', 'Tab']), [
+    'Evening / play-button',
+    'outside',
+  ])
   // Past the page's last element, the browser may hold the focus for a press before the page has it again.
   for (let press = 0; press < 3 && await focused(page) !== 'Evening / play-button'; press++) {
     await page.press('Tab', { shift: true })
   }
-  page.check('Shift+Tab back to the button, then to the card', [await focused(page), ...await focusAfter(page, ['Tab'], { shift: true })], ['Evening / play-button', 'Evening'])
+  page.check(
+    'Shift+Tab back to the button, then to the card',
+    [await focused(page), ...(await focusAfter(page, ['Tab'], { shift: true }))],
+    ['Evening / play-button', 'Evening'],
+  )
   await page.screenshot('datajack')
   await page.press('Enter')
   await page.waitFor('.viewport')

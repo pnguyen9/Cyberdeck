@@ -21,8 +21,14 @@ After the game.
 > Finish = Finish
 The end.`
 
-const quickButton = (page, label) => page.evaluate(`(() => { const button = [...document.querySelectorAll('.viewport .quick-button')].find(candidate => candidate.textContent.trim().startsWith(${JSON.stringify(label)})); return button === undefined ? 'missing' : button.disabled ? 'off' : 'on' })()`)
-const pickOption = (page, text) => page.evaluate(`[...document.querySelectorAll('.viewport .option')].find(option => option.textContent.trim() === ${JSON.stringify(text)}).click()`)
+const quickButton = (page, label) => page.evaluate(`(() => {
+  const button = [...document.querySelectorAll('.viewport .quick-button')]
+    .find(candidate => candidate.textContent.trim().startsWith(${JSON.stringify(label)}))
+  return button === undefined ? 'missing' : button.disabled ? 'off' : 'on'
+})()`)
+const pickOption = (page, text) => page.evaluate(`[...document.querySelectorAll('.viewport .option')]
+  .find(option => option.textContent.trim() === ${JSON.stringify(text)})
+  .click()`)
 const lockedButtons = async page => [await quickButton(page, '◀ Back'), await quickButton(page, 'Save'), await quickButton(page, 'Load')]
 
 export default async function check(page, { url, serve }) {
@@ -54,10 +60,24 @@ export default async function check(page, { url, serve }) {
   page.check('in the game, no going back, saving or loading', await lockedButtons(page), ['off', 'off', 'off'])
   await page.press('ArrowLeft')
   await pause(300)
-  page.check('the key to go back says why it does nothing', [await shownStep(page), await page.evaluate(`document.querySelector('.viewport .notice')?.textContent.trim() ?? null`)], ['Cards are dealt.', 'This part is played as a game: no going back, saving or loading until it ends.'])
-  await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim().startsWith('Log')).click()`)
+  page.check(
+    'the key to go back says why it does nothing',
+    [await shownStep(page), await page.evaluate(`document.querySelector('.viewport .notice')?.textContent.trim() ?? null`)],
+    ['Cards are dealt.', 'This part is played as a game: no going back, saving or loading until it ends.'],
+  )
+  await page.evaluate(
+    `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim().startsWith('Log')).click()`,
+  )
   await pause(400)
-  page.check('the log can be read, not gone back through', await page.evaluate(`[document.querySelectorAll('.lines .line').length > 0, [...document.querySelectorAll('.lines .line')].every(line => line.disabled), document.querySelector('.overlay .hint')?.textContent]`), [true, true, 'This part is played as a game: no going back, saving or loading until it ends.'])
+  page.check(
+    'the log can be read, not gone back through',
+    await page.evaluate(`[
+      document.querySelectorAll('.lines .line').length > 0,
+      [...document.querySelectorAll('.lines .line')].every(line => line.disabled),
+      document.querySelector('.overlay .hint')?.textContent
+    ]`),
+    [true, true, 'This part is played as a game: no going back, saving or loading until it ends.'],
+  )
   await page.evaluate(`document.querySelector('.overlay .close-button').click()`)
   await pause(300)
   await page.press(' ')
@@ -66,7 +86,11 @@ export default async function check(page, { url, serve }) {
   await pause(600)
   await page.press(' ')
   await pause(800)
-  page.check('after [game mode: off], everything is back', [await shownStep(page), ...await lockedButtons(page)], ['After the game.', 'on', 'on', 'on'])
+  page.check(
+    'after [game mode: off], everything is back',
+    [await shownStep(page), ...(await lockedButtons(page))],
+    ['After the game.', 'on', 'on', 'on'],
+  )
   await page.press(' ')
   await pause(600)
   await pickOption(page, 'Finish')
@@ -76,7 +100,11 @@ export default async function check(page, { url, serve }) {
   await page.clickButton('Map', '.end-button')
   await page.waitFor('.map-screen')
   await pause(500)
-  page.check('the map leaves the game out, from the choice before it to the one after', await page.evaluate(`[...document.querySelectorAll('.map-screen .node.point h2')].map(heading => heading.textContent)`), ['Start', 'End'])
+  page.check(
+    'the map leaves the game out, from the choice before it to the one after',
+    await page.evaluate(`[...document.querySelectorAll('.map-screen .node.point h2')].map(heading => heading.textContent)`),
+    ['Start', 'End'],
+  )
   page.check('linked', await page.evaluate(`document.querySelectorAll('.map-screen .curves path:not(.highlighted)').length`), 2)
   await page.screenshot('map')
 }

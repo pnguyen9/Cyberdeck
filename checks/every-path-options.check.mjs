@@ -26,10 +26,16 @@ export default async function check(page, { url }) {
   await page.waitFor('.viewport .text')
   await pause(600)
   // Nothing played yet: the map is offered all the same, on every path.
-  await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Map').click()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Map').click()`,
+  )
   await page.waitFor('.map-screen .node')
   await pause(600)
-  page.check('the map from the first page, on every path', await page.evaluate(`document.querySelector('.map-screen .subtitle').textContent`), 'every path the story allows')
+  page.check(
+    'the map from the first page, on every path',
+    await page.evaluate(`document.querySelector('.map-screen .subtitle').textContent`),
+    'every path the story allows',
+  )
   await page.clickButton('← Preview', '.close-button')
   await page.waitFor('.viewport .text')
   await pause(600)
@@ -37,12 +43,18 @@ export default async function check(page, { url }) {
     await page.press(' ')
     await pause(500)
   }
-  await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Map').click()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Map').click()`,
+  )
   await page.waitFor('.map-screen')
   await page.clickButton('Every path', '.switch-button')
   await pause(800)
   const evening = `[...document.querySelectorAll('.map-screen .node')].find(node => node.querySelector('h2')?.textContent === 'Evening')`
-  page.check('the option closed where the point was first reached has its own ▶', await page.evaluate(`[...${evening}.querySelectorAll('.options li')].map(option => !!option.querySelector('.option-play'))`), [true, false])
+  page.check(
+    'the option closed where the point was first reached has its own ▶',
+    await page.evaluate(`[...${evening}.querySelectorAll('.options li')].map(option => !!option.querySelector('.option-play'))`),
+    [true, false],
+  )
   await page.evaluate(`${evening}.querySelector('.option-play').click()`)
   await page.waitFor('.viewport .option')
   await pause(600)

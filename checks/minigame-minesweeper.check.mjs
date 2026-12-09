@@ -9,7 +9,10 @@ import { createProject, pause } from './harness.mjs'
 
 const sample = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'sample', 'minigames', 'minesweeper')
 const options = page => page.evaluate(`[...document.querySelectorAll('.viewport .option')].map(option => option.textContent.trim())`)
-const tiles = page => page.evaluate(`[...document.querySelectorAll('.viewport .grid-menu .tile')].map(tile => tile.getAttribute('aria-label').split(': ')[1] ?? '')`)
+const tiles = page =>
+  page.evaluate(
+    `[...document.querySelectorAll('.viewport .grid-menu .tile')].map(tile => tile.getAttribute('aria-label').split(': ')[1] ?? '')`,
+  )
 
 async function untilOptions(page) {
   for (let press = 0; press < 6 && (await options(page)).length === 0; press++) {
@@ -20,7 +23,9 @@ async function untilOptions(page) {
 
 async function playLevel(page, level) {
   await untilOptions(page)
-  await page.evaluate(`[...document.querySelectorAll('.viewport .option')].find(option => option.textContent.trim().startsWith(${JSON.stringify(level)})).click()`)
+  await page.evaluate(`[...document.querySelectorAll('.viewport .option')]
+    .find(option => option.textContent.trim().startsWith(${JSON.stringify(level)}))
+    .click()`)
   await pause(1500)
 }
 
@@ -28,7 +33,11 @@ export default async function check(page, { url }) {
   await createProject(page, url, 'Minesweeper')
   await page.setValue('.import .source', readFileSync(join(sample, 'minesweeper.txt'), 'utf8'))
   await pause(1500)
-  page.check('the sample imports without problems', await page.evaluate(`[...document.querySelectorAll('.import .problems li')].map(item => item.textContent)`), [])
+  page.check(
+    'the sample imports without problems',
+    await page.evaluate(`[...document.querySelectorAll('.import .problems li')].map(item => item.textContent)`),
+    [],
+  )
   await page.clickButton('Import', '.import-actions .button')
   await pause(1500)
   await page.clickButton('Cast & files', '.tab')
@@ -37,7 +46,11 @@ export default async function check(page, { url }) {
   await page.waitFor('.message[role=status]', 30000)
   await pause(600)
   const report = await page.statusText()
-  page.check('every file finds its entry, the cover the game\'s cover', [report.includes('Not used'), report.includes('cover.svg → Cover of the game')], [false, true])
+  page.check(
+    "every file finds its entry, the cover the game's cover",
+    [report.includes('Not used'), report.includes('cover.svg → Cover of the game')],
+    [false, true],
+  )
   page.check('and no entry is left without a file', await page.evaluate(`document.querySelectorAll('.cast .missing-count').length`), 0)
 
   await page.clickButton('Preview ▶', '.button')
@@ -50,10 +63,15 @@ export default async function check(page, { url }) {
   await page.evaluate(`document.querySelectorAll('.viewport .grid-menu .tile')[40].click()`)
   await pause(1500)
   const opened = await tiles(page)
-  page.check('and counts down as cells open', Number((await caption())?.split(' ')[0]), 71 - opened.filter(tile => !['hidden', 'mine', 'boom'].includes(tile)).length)
+  page.check(
+    'and counts down as cells open',
+    Number((await caption())?.split(' ')[0]),
+    71 - opened.filter(tile => !['hidden', 'mine', 'boom'].includes(tile)).length,
+  )
   // A right click flags a hidden cell: picking it then does nothing; F on it takes the flag away.
   const hidden = opened.indexOf('hidden')
-  await page.evaluate(`document.querySelectorAll('.viewport .grid-menu .tile')[${hidden}].dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }))`)
+  await page.evaluate(`document.querySelectorAll('.viewport .grid-menu .tile')[${hidden}]
+    .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }))`)
   await pause(800)
   page.check('a right click flags a hidden cell', [(await tiles(page))[hidden], (await caption())?.endsWith('· 1 flagged')], ['flag', true])
   await page.evaluate(`document.querySelectorAll('.viewport .grid-menu .tile')[${hidden}].click()`)
@@ -77,6 +95,13 @@ export default async function check(page, { url }) {
   page.check('an expert board: 480 cells', (await tiles(page)).length, 480)
   await page.evaluate(`document.querySelectorAll('.viewport .grid-menu .tile')[200].click()`)
   await pause(3000)
-  page.check('worked through without being taken for a loop', [await page.evaluate(`!!document.querySelector('.viewport .grid-menu')`), ['mine', 'boom', 'hidden'].includes((await tiles(page))[200])], [true, false])
+  page.check(
+    'worked through without being taken for a loop',
+    [
+      await page.evaluate(`!!document.querySelector('.viewport .grid-menu')`),
+      ['mine', 'boom', 'hidden'].includes((await tiles(page))[200]),
+    ],
+    [true, false],
+  )
   await page.screenshot('expert')
 }

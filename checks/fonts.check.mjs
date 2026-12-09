@@ -26,9 +26,15 @@ export default async function check(page, { url, output }) {
   await page.setFiles('.drop-zone .file-input', [fontFile])
   await pause(1500)
   page.check('the font file becomes a font of its name', await page.statusText(), '1 file added: Typewriter.ttf → Font Typewriter.')
-  const shown = await page.evaluate(`[...document.querySelectorAll('.cast .entry')].map(entry => entry.textContent.replace(/\\s+/g, ' ').trim()).find(text => text.includes('Typewriter'))`)
+  const shown = await page.evaluate(`[...document.querySelectorAll('.cast .entry')]
+    .map(entry => entry.textContent.replace(/\\s+/g, ' ').trim())
+    .find(text => text.includes('Typewriter'))`)
   const percent = Number(/(\d+) % as wide/.exec(shown ?? '')?.[1])
-  page.check('it is named for the CSS, and measured wider than the text box\'s font', [shown?.startsWith('font-family: "Typewriter"'), percent > 110], [true, true])
+  page.check(
+    "it is named for the CSS, and measured wider than the text box's font",
+    [shown?.startsWith('font-family: "Typewriter"'), percent > 110],
+    [true, true],
+  )
   await page.screenshot('fonts')
 
   await page.clickButton('Definitions', '.tab')
@@ -41,10 +47,14 @@ export default async function check(page, { url, output }) {
   await page.waitFor('.import .source')
   await page.setValue('.import .source', PARAGRAPH)
   await pause(800)
-  const plainPages = await page.evaluate(`Number(/(\\d+) pages?/.exec(document.querySelector('.import p.muted:last-of-type')?.textContent ?? '')?.[1])`)
+  const plainPages = await page.evaluate(
+    `Number(/(\\d+) pages?/.exec(document.querySelector('.import p.muted:last-of-type')?.textContent ?? '')?.[1])`,
+  )
   await page.setValue('.import .source', `[style: typed]${PARAGRAPH}`)
   await pause(800)
-  const typedPages = await page.evaluate(`Number(/(\\d+) pages?/.exec(document.querySelector('.import p.muted:last-of-type')?.textContent ?? '')?.[1])`)
+  const typedPages = await page.evaluate(
+    `Number(/(\\d+) pages?/.exec(document.querySelector('.import p.muted:last-of-type')?.textContent ?? '')?.[1])`,
+  )
   page.check('the same paragraph in the wider font is cut into more pages', [plainPages, typedPages], [1, 2])
   await page.clickButton('Import', '.import-actions .button')
   await pause(800)

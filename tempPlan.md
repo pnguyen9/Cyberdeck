@@ -320,3 +320,17 @@ One line per task, added in the task's own commit.
   Lint now: 841 errors, every one max-len in `checks/` (108 files). Next: 3d, `checks/` from
   `animated-picture` to `minigame-minesweeper` with `harness.mjs` and `make-test-assets.mjs` (427); 3e,
   `minigame-pairs` to `without-text` with `run.mjs` (414).
+- Item 6, task 3d (2026-12-09): every max-len error in `checks/` from `animated-picture` to
+  `minigame-minesweeper`, with `harness.mjs` and `make-test-assets.mjs`, fixed (427). `page.check` calls
+  one argument per line; long evaluated sources written as multi-line template literals, one statement or
+  one chained call per line (only whitespace and statement semicolons changed in what runs); long expected
+  strings on their own line, kept whole. Named pieces: `typeHex` for the colour fields in `app-look`,
+  `LONG_PAGE` in `interface-size` and `LONG_PARAGRAPH` in `journal-lasting-forget` (the story and the
+  export check share it), `SIX_OPTIONS` in `many-options`, `optionTops` in `minigame-battle`, `menu` in
+  `menu-buttons`, `desk` and the window corners in `make-test-assets` (its SVGs the same but for
+  whitespace). These checks pass: every web check from `animated-picture` to `minigame-minesweeper` (46),
+  except `author-css` (pages cut before the class grew) and `fonts` (the wider font's pages), which fail the
+  same way on the previous commit. Desktop checks (`cyberdeck-desktop`, `library-desktop`,
+  `library-per-profile-desktop`) not run: Electron draws a blank window on this machine. Lint now: 414
+  errors, every one max-len in `checks/`, 46 warnings. Next: 3e, `minigame-pairs` to `without-text` with
+  `run.mjs`.

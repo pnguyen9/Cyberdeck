@@ -25,7 +25,18 @@ The end.`
 
 export default async function check(page, { url, assets, output }) {
   const video = `${output}/Opening.webm`
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=duration=4:size=320x180:rate=15', '-c:v', 'libvpx', '-y', video])
+  execFileSync('ffmpeg', [
+    '-loglevel',
+    'error',
+    '-f',
+    'lavfi',
+    '-i',
+    'testsrc=duration=4:size=320x180:rate=15',
+    '-c:v',
+    'libvpx',
+    '-y',
+    video,
+  ])
   const captions = `${output}/Opening.vtt`
   writeFileSync(captions, 'WEBVTT\n\n00:00.000 --> 00:04.000\nOnce upon a time.\n')
   const voice = `${output}/hello-line.wav`
@@ -38,19 +49,39 @@ export default async function check(page, { url, assets, output }) {
   await page.waitFor('.drop-zone .file-input')
   await page.setFiles('.drop-zone .file-input', [video, captions, voice])
   await pause(1200)
-  page.check('the video, its captions and the voice get their files', await page.statusText(), '3 files added: Opening.webm → Video Opening, Opening.vtt → Captions of Opening, hello-line.wav → Sound hello-line.')
-  page.check('Cast & files lists the video', await page.evaluate(`[...document.querySelectorAll('.section-title')].some(title => title.textContent.trim().startsWith('Videos'))`), true)
+  page.check(
+    'the video, its captions and the voice get their files',
+    await page.statusText(),
+    '3 files added: Opening.webm → Video Opening, Opening.vtt → Captions of Opening, hello-line.wav → Sound hello-line.',
+  )
+  page.check(
+    'Cast & files lists the video',
+    await page.evaluate(`[...document.querySelectorAll('.section-title')].some(title => title.textContent.trim().startsWith('Videos'))`),
+    true,
+  )
 
   await openChapterBoard(page)
   await page.waitFor('.grid')
   await pause(400)
-  page.check('the storyboard shows what the counter does', await page.evaluate(`[...document.querySelectorAll('.grid .element')].map(element => element.textContent.replace(/\\s+/g, ' ').trim()).filter(text => text.startsWith('◇') || text.startsWith('±'))`), ['◇ Trust: starts at 1'])
+  page.check(
+    'the storyboard shows what the counter does',
+    await page.evaluate(`[...document.querySelectorAll('.grid .element')]
+      .map(element => element.textContent.replace(/\\s+/g, ' ').trim())
+      .filter(text => text.startsWith('◇') || text.startsWith('±'))`),
+    ['◇ Trust: starts at 1'],
+  )
   await page.screenshot('storyboard')
 
   await page.clickButton('Index', '.tab')
   await page.waitFor('.index')
   await pause(300)
-  page.check('the Index lists the counter, where it is declared', await page.evaluate(`[...document.querySelectorAll('.name-header')].map(header => [...header.children].map(part => part.textContent.trim()).join(' | ')).find(text => text.startsWith('Trust'))`), 'Trust | declared in Untitled chapter · at the start | declared · changed · tested')
+  page.check(
+    'the Index lists the counter, where it is declared',
+    await page.evaluate(`[...document.querySelectorAll('.name-header')]
+      .map(header => [...header.children].map(part => part.textContent.trim()).join(' | '))
+      .find(text => text.startsWith('Trust'))`),
+    'Trust | declared in Untitled chapter · at the start | declared · changed · tested',
+  )
   await page.screenshot('index')
 
   // Every voice the page starts is noted, with its volume, and whether it was stopped.
@@ -67,13 +98,30 @@ export default async function check(page, { url, assets, output }) {
   await page.clickButton('Preview ▶', '.button')
   await page.waitFor('.viewport')
   await pause(800)
-  page.check('the video plays over the whole screen, the text and the menu hidden', await page.evaluate(`[!!document.querySelector('.viewport .video-screen video'), !!document.querySelector('.viewport .textbox'), !!document.querySelector('.viewport .quick-menu')]`), [true, false, false])
+  page.check(
+    'the video plays over the whole screen, the text and the menu hidden',
+    await page.evaluate(`[
+      !!document.querySelector('.viewport .video-screen video'),
+      !!document.querySelector('.viewport .textbox'),
+      !!document.querySelector('.viewport .quick-menu')
+    ]`),
+    [true, false, false],
+  )
   page.check('the voice of the page waits for the video', await page.evaluate(`window.voices.length`), 0)
-  page.check('captions stay off until the player asks for them', await page.evaluate(`document.querySelector('.viewport video track') === null`), true)
+  page.check(
+    'captions stay off until the player asks for them',
+    await page.evaluate(`document.querySelector('.viewport video track') === null`),
+    true,
+  )
   await page.press('o')
-  await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`,
+  )
   await pause(100)
-  await page.evaluate(`[...document.querySelectorAll('.overlay .check')].find(check => check.textContent.includes('Captions')).querySelector('input').click()`)
+  await page.evaluate(`[...document.querySelectorAll('.overlay .check')]
+    .find(check => check.textContent.includes('Captions'))
+    .querySelector('input')
+    .click()`)
   await page.press('Escape')
   await pause(800)
   page.check('then the video shows its captions', await page.evaluate(`(() => {
@@ -84,7 +132,11 @@ export default async function check(page, { url, assets, output }) {
 
   await page.press(' ')
   await pause(1200)
-  page.check('moving on passes the video: the page and its line come', [await page.evaluate(`!!document.querySelector('.viewport .video-screen')`), await shownStep(page)], [false, 'Hello.'])
+  page.check(
+    'moving on passes the video: the page and its line come',
+    [await page.evaluate(`!!document.querySelector('.viewport .video-screen')`), await shownStep(page)],
+    [false, 'Hello.'],
+  )
   page.check('the line plays at the voices volume', await page.evaluate(`window.voices.map(voice => voice.volume)`), [1])
 
   await page.press(' ')

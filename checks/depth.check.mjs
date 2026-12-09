@@ -33,7 +33,11 @@ export default async function check(page, { url, output }) {
   await page.clickButton('Preview ▶', '.button')
   await page.waitFor('.viewport .character .sprite')
   await pause(1500)
-  const depths = () => page.evaluate(`[...document.querySelectorAll('.viewport .character')].map(character => [character.querySelector('.sprite').getAttribute('alt').split(',')[0], character.style.scale, character.style.zIndex].join(' '))`)
+  const depths = () => page.evaluate(`[...document.querySelectorAll('.viewport .character')].map(character => [
+    character.querySelector('.sprite').getAttribute('alt').split(',')[0],
+    character.style.scale,
+    character.style.zIndex
+  ].join(' '))`)
   page.check('near is larger and in front, far smaller and behind', await depths(), ['marie 1.25 3', 'jules 0.75 1'])
   page.check('characters stay under the menu', await page.evaluate(`(() => {
     const button = [...document.querySelectorAll('.viewport .quick-button')].find(candidate => candidate.textContent === 'Load')
@@ -46,13 +50,20 @@ export default async function check(page, { url, output }) {
     const scale = stage.height / 1080
     return Object.fromEntries([...document.querySelectorAll('.viewport .character')].map(character => {
       const box = character.querySelector('.sprite').getBoundingClientRect()
-      return [character.querySelector('.sprite').getAttribute('alt').split(',')[0], Math.round((box.top + box.height * ${PADDED_FEET / PADDED_HEIGHT} - stage.top) / scale)]
+      return [
+        character.querySelector('.sprite').getAttribute('alt').split(',')[0],
+        Math.round((box.top + box.height * ${PADDED_FEET / PADDED_HEIGHT} - stage.top) / scale)
+      ]
     }))
   })()`)
   const before = await feet()
   // At the middle depth, the feet stand where the picture puts them: 360 pixels above the bottom.
   const line = 1080 - (PADDED_HEIGHT - PADDED_FEET)
-  page.check('near and far, the feet stand on the same line, where the middle depth puts them', [before.marie, before.jules].map(at => Math.abs(at - line) <= 3 ? line : at), [line, line])
+  page.check(
+    'near and far, the feet stand on the same line, where the middle depth puts them',
+    [before.marie, before.jules].map(at => (Math.abs(at - line) <= 3 ? line : at)),
+    [line, line],
+  )
   await page.screenshot('depth')
   await page.press(' ')
   await page.press(' ')

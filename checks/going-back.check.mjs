@@ -22,7 +22,11 @@ export default async function check(page, { url }) {
   await page.press('ArrowRight')
   page.check('the right arrow completes the page, then moves on', await startsWith('Somewhere'), true)
   await page.press('ArrowLeft')
-  page.check('the left arrow goes back, the page shown complete', await shownStep(page), 'The classroom was empty. The last rays of the sun slid across the desks, and the dust floated in the light as if it had nowhere else to be.')
+  page.check(
+    'the left arrow goes back, the page shown complete',
+    await shownStep(page),
+    'The classroom was empty. The last rays of the sun slid across the desks, and the dust floated in the light as if it had nowhere else to be.',
+  )
   page.check('its typing is complete', await page.evaluate(`!!document.querySelector('.viewport .continue-mark')`), true)
 
   await mouseButton('left')

@@ -25,14 +25,22 @@ export default async function check(page, { url }) {
   await pause(800)
   await page.clickButton('Preview ▶', '.button')
   await page.waitFor('.viewport .full-text')
-  const screen = () => page.evaluate(`[...document.querySelectorAll('.viewport .full-text .paragraph')].map(paragraph => paragraph.textContent.trim())`)
+  const screen = () =>
+    page.evaluate(`[...document.querySelectorAll('.viewport .full-text .paragraph')].map(paragraph => paragraph.textContent.trim())`)
   const next = async () => {
     await page.press(' ')
     await page.press(' ')
     await pause(500)
   }
   await page.press(' ')
-  page.check('the text is over the whole screen, the speaker on a plate above', await page.evaluate(`[...document.querySelectorAll('.viewport .full-text .paragraph')].map(paragraph => [paragraph.querySelector('.speaker')?.textContent ?? null, paragraph.querySelector('.paragraph-text').textContent.trim()])`), [['Marie', 'The first page.']])
+  page.check(
+    'the text is over the whole screen, the speaker on a plate above',
+    await page.evaluate(`[...document.querySelectorAll('.viewport .full-text .paragraph')].map(paragraph => [
+      paragraph.querySelector('.speaker')?.textContent ?? null,
+      paragraph.querySelector('.paragraph-text').textContent.trim()
+    ])`),
+    [['Marie', 'The first page.']],
+  )
   await next()
   page.check('pages pile up', (await screen()).length, 2)
   page.check('the menu sits below the text', await page.evaluate(`(() => {
@@ -57,7 +65,14 @@ export default async function check(page, { url }) {
   page.check('going back shows the screen as it was', (await screen()).length, 2)
   await page.press(' ')
   await next()
-  page.check('the box comes back', [await page.evaluate(`document.querySelector('.viewport .full-text') === null`), await page.evaluate(`document.querySelector('.viewport .textbox .text')?.textContent`)], [true, 'Back in the box.'])
+  page.check(
+    'the box comes back',
+    [
+      await page.evaluate(`document.querySelector('.viewport .full-text') === null`),
+      await page.evaluate(`document.querySelector('.viewport .textbox .text')?.textContent`),
+    ],
+    [true, 'Back in the box.'],
+  )
   await pause(400)
   page.check('the name plate sits above the speaker, on the right', await page.evaluate(`(() => {
     const plate = document.querySelector('.viewport .textbox .speaker').getBoundingClientRect()
@@ -73,12 +88,16 @@ export default async function check(page, { url }) {
     return [Math.round(plate.left - box.left) < box.width / 4, Math.round(box.right - plate.right) < box.width / 4]
   })()`)
   const pickSetting = async label => {
-    await page.evaluate(`[...document.querySelectorAll('.overlay .choice-button')].find(button => button.textContent.trim() === ${JSON.stringify(label)}).click()`)
+    await page.evaluate(`[...document.querySelectorAll('.overlay .choice-button')]
+      .find(button => button.textContent.trim() === ${JSON.stringify(label)})
+      .click()`)
     await pause(100)
   }
   await page.press('o')
   await pause(200)
-  await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`,
+  )
   await pause(100)
   await pickSetting('Stays put')
   await page.press('Escape')
@@ -86,7 +105,9 @@ export default async function check(page, { url }) {
   page.check('staying put, the plate stays at the left of the box', await plateSide(), [true, false])
   await page.press('o')
   await pause(200)
-  await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`,
+  )
   await pause(100)
   await pickSetting('Right')
   await page.press('Escape')

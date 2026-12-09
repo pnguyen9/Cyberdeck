@@ -24,7 +24,10 @@ async function untilOptions(page, limit = 12) {
   }
   return passed
 }
-const pick = (page, text) => page.evaluate(`[...document.querySelectorAll('.viewport .option')].find(option => option.textContent.trim() === ${JSON.stringify(text)}).click()`)
+const pick = (page, text) =>
+  page.evaluate(
+    `[...document.querySelectorAll('.viewport .option')].find(option => option.textContent.trim() === ${JSON.stringify(text)}).click()`,
+  )
 const gauges = page => page.evaluate(`[...document.querySelectorAll('.viewport .gauge')].map(gauge => ({
   label: gauge.querySelector('.label').textContent,
   numbers: gauge.querySelector('.numbers')?.textContent ?? null,
@@ -34,8 +37,10 @@ const gauges = page => page.evaluate(`[...document.querySelectorAll('.viewport .
 /** The creature Rei sends out, read from its gauge. */
 const foe = page => gauges(page).then(shown => /^Rei's (\w+)$/.exec(shown[1]?.label ?? '')?.[1] ?? null)
 /** Where each creature on stage stands and how its depth scales it, as [left, scale], sorted from left to right. */
-const lineUp = page => page.evaluate(`[...document.querySelectorAll('.viewport .character')].map(character => [character.style.left, character.style.scale])`)
-  .then(places => places.sort((one, other) => parseFloat(one[0]) - parseFloat(other[0])))
+const lineUp = page =>
+  page
+    .evaluate(`[...document.querySelectorAll('.viewport .character')].map(character => [character.style.left, character.style.scale])`)
+    .then(places => places.sort((one, other) => parseFloat(one[0]) - parseFloat(other[0])))
 const LINE_UP_OPTIONS = ['Pyrrup: quick and fierce, but fragile', 'Fernling: slow and sturdy', 'Ripplet: steady in everything']
 /** The three creatures side by side, at the same depth, as `lineUp` reads them. */
 const LINED_UP = [['18%', '1'], ['50%', '1'], ['82%', '1']]
@@ -62,7 +67,11 @@ export default async function check(page, { url }) {
   await createProject(page, url, 'Arena')
   await page.setValue('.import .source', readFileSync(join(sample, 'battle.txt'), 'utf8'))
   await pause(1200)
-  page.check('the sample imports without problems', await page.evaluate(`[...document.querySelectorAll('.import .problems li')].map(item => item.textContent)`), [])
+  page.check(
+    'the sample imports without problems',
+    await page.evaluate(`[...document.querySelectorAll('.import .problems li')].map(item => item.textContent)`),
+    [],
+  )
   await page.clickButton('Import', '.import-actions .button')
   await pause(1200)
 
@@ -82,7 +91,10 @@ export default async function check(page, { url }) {
   page.check('side by side, at the same depth', await lineUp(page), LINED_UP)
   await page.screenshot('battle-line-up')
   await pickThen(page, 'Fernling: slow and sturdy')
-  page.check('the one picked is teamed up with or the others seen again', await options(page), ['Team up with Fernling', 'See the others again'])
+  page.check('the one picked is teamed up with or the others seen again', await options(page), [
+    'Team up with Fernling',
+    'See the others again',
+  ])
   page.check('it steps forward, the others back, nobody leaving', await lineUp(page), [['16%', '0.75'], ['50%', '1.25'], ['84%', '0.75']])
   await page.screenshot('battle-picked')
   await pickThen(page, 'See the others again')
@@ -91,18 +103,34 @@ export default async function check(page, { url }) {
   await pickThen(page, 'Pyrrup: quick and fierce, but fragile')
   const firstTurn = await pickThen(page, 'Team up with Pyrrup')
   // The foe is drawn: against another Pyrrup, a tie, yours still moves first.
-  page.check('the quicker creature moves first, and the turn says so before its moves', ['Your Pyrrup is quicker, and moves first.', 'Two Pyrrups, just as quick as each other: yours moves first, out of sheer keenness.'].includes(firstTurn.at(-1)), true)
+  page.check(
+    'the quicker creature moves first, and the turn says so before its moves',
+    [
+      'Your Pyrrup is quicker, and moves first.',
+      'Two Pyrrups, just as quick as each other: yours moves first, out of sheer keenness.',
+    ].includes(firstTurn.at(-1)),
+    true,
+  )
   page.check('a turn offers the moves, no potion at full health', await options(page), ['Strike', 'Ember burst (3 left)', 'Guard'])
   const before = await gauges(page)
   const foes = [await foe(page)]
-  page.check('both gauges show, each over its creature, with their numbers', before.map(gauge => [gauge.corner, gauge.share]), [['top-left', 100], ['top-right', 100]])
+  page.check(
+    'both gauges show, each over its creature, with their numbers',
+    before.map(gauge => [gauge.corner, gauge.share]),
+    [['top-left', 100], ['top-right', 100]],
+  )
   page.check('yours reads its health', before[0]?.numbers, '37 / 37')
-  page.check('each gauge is named by its creature', before[0]?.label === 'Your Pyrrup' && /^Rei's (Pyrrup|Fernling|Ripplet)$/.test(before[1]?.label ?? ''), true)
+  page.check(
+    'each gauge is named by its creature',
+    before[0]?.label === 'Your Pyrrup' && /^Rei's (Pyrrup|Fernling|Ripplet)$/.test(before[1]?.label ?? ''),
+    true,
+  )
   // The moves sit along the bottom, in one row, leaving the creatures in view.
   page.check('the moves are laid out in a row along the bottom of the stage', await page.evaluate(`(() => {
     const menu = document.querySelector('.viewport .choice-menu.below')
     const viewport = document.querySelector('.viewport').getBoundingClientRect()
-    const tops = [...new Set([...document.querySelectorAll('.viewport .option')].map(option => Math.round(option.getBoundingClientRect().top)))]
+    const optionTops = [...document.querySelectorAll('.viewport .option')].map(option => Math.round(option.getBoundingClientRect().top))
+    const tops = [...new Set(optionTops)]
     return menu !== null && tops.length === 1 && menu.getBoundingClientRect().top > viewport.top + viewport.height * 0.7
   })()`), true)
   page.check('both creatures are on stage', await page.evaluate(`document.querySelectorAll('.viewport .character').length`), 2)
@@ -143,5 +171,9 @@ export default async function check(page, { url }) {
     await page.press(' ')
     await pause(450)
   }
-  page.check('leaving ends on the record', /^Battles won: [0-3]\. Battles lost: [0-3]\. Gauntlets cleared: 0\.$/.test(await shownStep(page)), true)
+  page.check(
+    'leaving ends on the record',
+    /^Battles won: [0-3]\. Battles lost: [0-3]\. Gauntlets cleared: 0\.$/.test(await shownStep(page)),
+    true,
+  )
 }

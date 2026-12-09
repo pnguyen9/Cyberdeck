@@ -4,24 +4,43 @@ import { mkdirSync, writeFileSync } from 'node:fs'
 const [, , outputDirectory] = process.argv
 mkdirSync(outputDirectory, { recursive: true })
 
+/** A desk on its two legs, its left edge at `left`. */
+const desk = left => `<rect x="${left}" y="700" width="400" height="40" fill="#8a6a52"/>`
+  + `<rect x="${left + 20}" y="740" width="20" height="200" fill="#6b5040"/>`
+  + `<rect x="${left + 360}" y="740" width="20" height="200" fill="#6b5040"/>`
+
 const classroom = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
-  <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4a261"/><stop offset="1" stop-color="#7a3b2e"/></linearGradient></defs>
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4a261"/><stop offset="1" stop-color="#7a3b2e"/>
+    </linearGradient>
+  </defs>
   <rect width="1920" height="1080" fill="#3b2a24"/>
   <rect x="160" y="120" width="700" height="480" fill="url(#sky)" stroke="#2a1d18" stroke-width="24"/>
   <rect x="1060" y="120" width="700" height="480" fill="url(#sky)" stroke="#2a1d18" stroke-width="24"/>
   <rect x="0" y="760" width="1920" height="320" fill="#5a4034"/>
-  ${[200, 760, 1320].map(left => `<rect x="${left}" y="700" width="400" height="40" fill="#8a6a52"/><rect x="${left + 20}" y="740" width="20" height="200" fill="#6b5040"/><rect x="${left + 360}" y="740" width="20" height="200" fill="#6b5040"/>`).join('')}
+  ${[200, 760, 1320].map(desk).join('')}
 </svg>`
 
 const rooftop = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
-  <defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1d2b53"/><stop offset="1" stop-color="#7e2553"/></linearGradient></defs>
+  <defs>
+    <linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1d2b53"/><stop offset="1" stop-color="#7e2553"/>
+    </linearGradient>
+  </defs>
   <rect width="1920" height="1080" fill="url(#dusk)"/>
   ${Array.from({ length: 14 }, (_, index) => {
     const width = 110 + (index * 37) % 90
     const height = 260 + (index * 113) % 380
     const left = index * 140
-    const windows = Array.from({ length: 12 }, (_, windowIndex) => (index + windowIndex) % 3 === 0
-      ? `<rect x="${left + 20 + (windowIndex % 3) * 30}" y="${1080 - height + 30 + Math.floor(windowIndex / 3) * 50}" width="16" height="22" fill="#ffd166"/>` : '').join('')
+    const windows = Array.from({ length: 12 }, (_, windowIndex) => {
+      if ((index + windowIndex) % 3 !== 0) {
+        return ''
+      }
+      const windowLeft = left + 20 + (windowIndex % 3) * 30
+      const windowTop = 1080 - height + 30 + Math.floor(windowIndex / 3) * 50
+      return `<rect x="${windowLeft}" y="${windowTop}" width="16" height="22" fill="#ffd166"/>`
+    }).join('')
     return `<rect x="${left}" y="${1080 - height}" width="${width}" height="${height}" fill="#0b1026"/>${windows}`
   }).join('')}
   <rect x="0" y="900" width="1920" height="180" fill="#2b2d42"/>
