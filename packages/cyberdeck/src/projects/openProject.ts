@@ -17,7 +17,6 @@ import {
   findPathTo,
   fontMediaTypeOf,
   createProjectBackup,
-  defaultEnvironment,
   isSupportedAssetMediaType,
   mediaTypeOfFile,
   readZip,
@@ -141,7 +140,7 @@ export async function createNewProject(
   store: ProjectStore,
   name: string,
   locale: string,
-  environment: Environment = defaultEnvironment,
+  environment: Environment,
 ): Promise<ProjectDocument> {
   const trimmedName = name.trim()
   if (trimmedName === '') {
@@ -214,7 +213,7 @@ export async function createProjectFromGame(
   store: ProjectStore,
   bytes: Uint8Array<ArrayBuffer>,
   name: string,
-  environment: Environment = defaultEnvironment,
+  environment: Environment,
 ): Promise<ProjectDocument> {
   const { backup } = projectFromGame(await readGameArchive(bytes))
   const now = environment.now()
@@ -244,7 +243,8 @@ export class OpenProject {
     private readonly store: ProjectStore,
     private currentProject: ProjectDocument,
     private storedChapters: ChapterDocument[],
-    private readonly environment: Environment,
+    /** Where the project's identifiers and dates come from. */
+    readonly environment: Environment,
   ) {
     this.currentLanguage = firstLanguageOf(currentProject)
   }
@@ -322,7 +322,7 @@ export class OpenProject {
     return this.textsOf(this.storedDocuments)
   }
 
-  static async open(store: ProjectStore, projectId: string, environment: Environment = defaultEnvironment): Promise<OpenProject> {
+  static async open(store: ProjectStore, projectId: string, environment: Environment): Promise<OpenProject> {
     const project = checkProjectDocument(await store.readProject(projectId), 'project')
     const chapters = (await store.readChapters(projectId)).map(value => checkChapterDocument(value, 'chapter'))
     return new OpenProject(store, project, chapters, environment)

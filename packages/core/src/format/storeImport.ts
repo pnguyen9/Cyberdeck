@@ -6,7 +6,6 @@ import { interpretStageDirective } from '../stage/stageDirectives'
 import { checkAuthorCss, styleClassName } from './authorCss'
 import { StageRegistry, type RegistryCreations } from './stageRegistry'
 import {
-  defaultEnvironment,
   FORMAT_VERSION,
   type AskedName,
   CLOCK_COUNTERS,
@@ -61,7 +60,7 @@ export function storeImport(
   result: ImportResult,
   project: ProjectDocument,
   source: { fileName: string | null; language?: string },
-  environment: Environment = defaultEnvironment,
+  environment: Environment,
   knownScenes: readonly { name: string; id: string }[] = [],
 ): StoredImport {
   // The language the text is in: what it says, else what the import was told, else the story's first.

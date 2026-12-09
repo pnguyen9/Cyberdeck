@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { PlayableStory, SaveData } from '@cyberdeck/core'
+import type { Environment, PlayableStory, SaveData } from '@cyberdeck/core'
 import { useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, onMounted, shallowRef } from 'vue'
 import { errorText } from '../i18n/errorMessages'
@@ -8,7 +8,7 @@ import { OpenProject } from './openProject'
 import ProjectEditor from './ProjectEditor.vue'
 import type { ProjectStore } from './projectStore'
 
-const props = defineProps<{ store: ProjectStore; projectId: string }>()
+const props = defineProps<{ store: ProjectStore; environment: Environment; projectId: string }>()
 const emit = defineEmits<{ close: []; preview: [story: PlayableStory, resumeFrom: SaveData | null] }>()
 
 const open = shallowRef<OpenProject | null>(null)
@@ -19,7 +19,7 @@ const errorMessage = computed(() => failure.value === null ? null : text.value.c
 
 onMounted(async () => {
   try {
-    open.value = await OpenProject.open(props.store, props.projectId)
+    open.value = await OpenProject.open(props.store, props.projectId, props.environment)
   } catch (error) {
     failure.value = { error }
   }

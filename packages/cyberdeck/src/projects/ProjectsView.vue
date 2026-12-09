@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { languageName, languagesOf, type ProjectDocument } from '@cyberdeck/core'
+import { languageName, languagesOf, type Environment, type ProjectDocument } from '@cyberdeck/core'
 import {
   AboutApp,
   AppLookButton,
@@ -24,7 +24,7 @@ import LanguageSelect from '../settings/LanguageSelect.vue'
 import { createNewProject, createProjectFromGame, freshCopyName, listProjects, restoreBackup } from './openProject'
 import type { ProjectStore } from './projectStore'
 
-const props = defineProps<{ store: ProjectStore; previewSaves: SaveStore; loadSample: SampleLoader }>()
+const props = defineProps<{ store: ProjectStore; environment: Environment; previewSaves: SaveStore; loadSample: SampleLoader }>()
 const emit = defineEmits<{ open: [projectId: string] }>()
 
 const projects = shallowRef<ProjectDocument[]>([])
@@ -70,7 +70,7 @@ async function attempt(change: () => Promise<void>) {
 function create() {
   return attempt(async () => {
     // The language of the first text imported becomes the story's; until then, the editor's.
-    const project = await createNewProject(props.store, newName.value, locale.value)
+    const project = await createNewProject(props.store, newName.value, locale.value, props.environment)
     openProject(project.id)
   })
 }
@@ -149,7 +149,7 @@ async function startFromSample(sample: SampleIndexEntry) {
 }
 
 async function makeProject(start: number, archive: Uint8Array<ArrayBuffer>, name: string) {
-  const project = await createProjectFromGame(props.store, archive, name)
+  const project = await createProjectFromGame(props.store, archive, name, props.environment)
   if (start === latestStart && !isGone) {
     emit('open', project.id)
   }

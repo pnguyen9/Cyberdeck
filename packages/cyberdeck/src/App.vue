@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { emptyProgress, exploreStory, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
+import { emptyProgress, exploreStory, type Environment, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import {
   AUTOSAVE_SLOT,
   browserPictureDecoder,
@@ -12,6 +12,7 @@ import {
   createSpriteFeet,
   createStorageSaveStore,
   createStorageSettingsStore,
+  currentDate,
   localeOfChoice,
   MapView,
   PlayerView,
@@ -45,6 +46,8 @@ providePictureSurroundings({
   scheduler,
 })
 const loadSample = createSampleLoader(document, scheduler)
+/** Where the identifiers and dates of the projects' edits come from. */
+const environment: Environment = { createId: () => crypto.randomUUID(), now: () => currentDate().toISOString() }
 const store = desktop === undefined ? createIndexedDbProjectStore() : createDesktopProjectStore(desktop)
 /** Previews save in the browser, apart from the profiles of Datajack. */
 const previewSaves = createStorageSaveStore(() => window.localStorage, 'cyberdeck:preview:')
@@ -169,6 +172,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
     <ProjectView
       v-show="previewing === null && previewMap === null"
       :store="store"
+      :environment="environment"
       :project-id="openProjectId"
       @close="openProjectId = null"
       @preview="(story, resumeFrom) => previewing = { story, resumeFrom }"
@@ -208,6 +212,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
   <ProjectsView
     v-else
     :store="store"
+    :environment="environment"
     :preview-saves="previewSaves"
     :load-sample="loadSample"
     @open="projectId => openProjectId = projectId"

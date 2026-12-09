@@ -1,5 +1,6 @@
 import {
   CHAPTER_START,
+  countingEnvironment,
   flattenStoredNodes,
   moveNodes,
   previewImport,
@@ -26,14 +27,9 @@ import { memoryProjectStore } from './memoryProjectStore'
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const NOW = '2026-10-26T12:00:00.000Z'
 
-function testEnvironment() {
-  let nextId = 1
-  return { createId: () => `id-${String(nextId++)}`, now: () => NOW }
-}
-
 async function projectWith(text: string) {
   const memory = memoryProjectStore()
-  const environment = testEnvironment()
+  const environment = countingEnvironment({ date: NOW })
   const created = await createNewProject(memory.store, 'The Letter', 'en', environment)
   const open = await OpenProject.open(memory.store, created.id, environment)
   const preview = previewImport(text, open.project, layout)
@@ -278,7 +274,7 @@ describe('projects', () => {
     expect(fromGame).toBe(false)
     await restoreBackup(elsewhere.store, backup)
 
-    const reopened = await OpenProject.open(elsewhere.store, restored.id)
+    const reopened = await OpenProject.open(elsewhere.store, restored.id, countingEnvironment({ date: NOW }))
     expect(reopened.project).toEqual(open.project)
     expect(reopened.chapters).toEqual(open.chapters)
     expect(await elsewhere.store.readAsset(restored.id, required(open.project.assets[0]).id)).toEqual(new Uint8Array([1]))
@@ -292,7 +288,7 @@ describe('projects', () => {
     const elsewhere = memoryProjectStore()
     const restored = await restoreBackup(elsewhere.store, game)
     expect([restored.fromGame, restored.chaptersLeftOut, restored.project.id]).toEqual([true, 1, open.project.id])
-    const reopened = await OpenProject.open(elsewhere.store, open.project.id)
+    const reopened = await OpenProject.open(elsewhere.store, open.project.id, countingEnvironment({ date: NOW }))
     expect(reopened.chapters.map(chapter => chapter.title)).toEqual(['Two'])
   })
 
@@ -398,7 +394,7 @@ describe('projects made from a game', () => {
   it('are new projects under a new identifier, whatever project has the game’s', async () => {
     const bytes = await sampleGame()
     const memory = memoryProjectStore()
-    const environment = testEnvironment()
+    const environment = countingEnvironment({ date: NOW })
     const mine = await createNewProject(memory.store, 'The Letter', 'en', environment)
     const original = await createProjectFromGame(memory.store, bytes, 'The Letter', environment)
     const copy = await createProjectFromGame(memory.store, bytes, 'The Letter (2)', environment)
@@ -416,7 +412,7 @@ describe('projects made from a game', () => {
     const bytes = await sampleGame()
     const memory = memoryProjectStore()
     const gameId = (await readGameArchive(bytes)).manifest.project.id
-    const environment = testEnvironment()
+    const environment = countingEnvironment({ date: NOW })
     await memory.store.writeProject({
       ...(await createNewProject(memoryProjectStore().store, 'Mine', 'en', environment)),
       id: gameId,

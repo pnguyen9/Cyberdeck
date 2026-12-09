@@ -874,19 +874,16 @@ export function testedIdsOf(documents: readonly ChapterDocument[]): Set<string> 
   ]))
 }
 
-/** Where identifiers and dates come from; tests replace it to get predictable documents. */
+/**
+ * Where identifiers and dates come from: an application passes one over its clock, tests and scripts
+ * a fixed one to get predictable documents.
+ */
 export interface Environment {
   createId: () => string
   now: () => string
 }
 
-export const defaultEnvironment: Environment = {
-  createId: () => globalThis.crypto.randomUUID(),
-  // eslint-disable-next-line no-restricted-syntax -- core's one adapter to the clock; callers needing repeatable results inject their own
-  now: () => new Date().toISOString(),
-}
-
-export function createProject(settings: { name: string; locale: string }, environment: Environment = defaultEnvironment): ProjectDocument {
+export function createProject(settings: { name: string; locale: string }, environment: Environment): ProjectDocument {
   const now = environment.now()
   return {
     formatVersion: FORMAT_VERSION,

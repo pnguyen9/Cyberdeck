@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
+  countingEnvironment,
+  type Environment,
   applyImport,
   chapterIn,
   createGameArchive,
@@ -42,7 +44,7 @@ Pris !
 [ending: The Empty Room = La Chambre vide]`
 
 /** Imports a text in a language as the editor does: chapters as views in it, put back in their documents. */
-function importIn(text: string, project: ProjectDocument, stored: readonly ChapterDocument[], language: string) {
+function importIn(text: string, project: ProjectDocument, stored: readonly ChapterDocument[], language: string, environment: Environment) {
   const views = [...project.chapterOrder, ...project.sceneOrder].map(id =>
     chapterIn(required(stored.find(chapter => chapter.id === id)), language, project),
   )
@@ -54,6 +56,7 @@ function importIn(text: string, project: ProjectDocument, stored: readonly Chapt
     views.filter(view => project.chapterOrder.includes(view.id)),
     { type: 'newChapters' },
     { fileName: null },
+    environment,
   )
   const byId = new Map(stored.map(chapter => [chapter.id, chapter]))
   for (const chapter of applied.chapters) {
@@ -63,8 +66,9 @@ function importIn(text: string, project: ProjectDocument, stored: readonly Chapt
 }
 
 function storyInTwoLanguages() {
-  const english = importIn(ENGLISH, createProject({ name: 'Letter', locale: 'en' }), [], 'en')
-  return { english, both: importIn(FRENCH, english.project, english.chapters, 'fr') }
+  const environment = countingEnvironment()
+  const english = importIn(ENGLISH, createProject({ name: 'Letter', locale: 'en' }, environment), [], 'en', environment)
+  return { english, both: importIn(FRENCH, english.project, english.chapters, 'fr', environment), environment }
 }
 
 describe('a story in several languages', () => {
@@ -90,8 +94,8 @@ describe('a story in several languages', () => {
   })
 
   it('takes a chapter new to the story from any language, hollow in the others', () => {
-    const { both } = storyInTwoLanguages()
-    const more = importIn('# Le Toit\nLe vent.\n# Le Retour\nRetour.', both.project, both.chapters, 'fr')
+    const { both, environment } = storyInTwoLanguages()
+    const more = importIn('# Le Toit\nLe vent.\n# Le Retour\nRetour.', both.project, both.chapters, 'fr', environment)
     // The roof was hollow in French: the first new chapter fills it, the second is new to the story.
     expect(more.project.chapterOrder.length).toBe(3)
     const added = required(more.chapters.find(chapter => chapter.id === more.project.chapterOrder[2]))
@@ -125,8 +129,9 @@ describe('a story in several languages', () => {
   })
 
   it('lays a whole story in another language over the story by place, translated chapters included', () => {
-    const { both } = storyInTwoLanguages()
-    const whole = importIn('[import: story fr]\n# La Lettre encore\nVide.\n# Le Toit\nLe vent.', both.project, both.chapters, 'fr')
+    const { both, environment } = storyInTwoLanguages()
+    const text = '[import: story fr]\n# La Lettre encore\nVide.\n# Le Toit\nLe vent.'
+    const whole = importIn(text, both.project, both.chapters, 'fr', environment)
     expect(whole.project.chapterOrder).toEqual(both.project.chapterOrder)
     expect(
       whole.project.chapterOrder.map(

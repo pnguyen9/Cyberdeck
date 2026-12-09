@@ -594,11 +594,25 @@ One line per task, added in the task's own commit.
   `document.documentElement.lang`) and main.ts files, `indexedDbProjectStore.ts` and
   `indexedDbLibraryStorage.ts` (IndexedDB adapters, the first asking `navigator.storage` to persist),
   `stagePicture.ts` (a save's picture drawn on a canvas, its images loaded once per page: a browser
-  drawing in all but its folder), `new Date(text)` reading a stored date, and until 7d core's
-  `defaultEnvironment`. Window and document event listeners in components (keys) stay: events, not
+  drawing in all but its folder), and `new Date(text)` reading a stored date. Window and document event listeners in components (keys) stay: events, not
   reads. Left for item 7d: core's `defaultEnvironment` in `format/storyFormat.ts`
   (`crypto.randomUUID` and `new Date()` as the default environment of core's edits, `storeImport`,
   `createProject` and Cyberdeck's `openProject.ts`): the environment made required, the roots
   passing one over `currentDate` and `crypto.randomUUID`, tests and checks a fixed one (about 150
   calls); kept apart to fit one context. Next: item 7d, which finishes item 7; then item 8, the
   densest comments as plain sentences.
+- Item 7, fourth part, 7d (2026-12-09): core reads no clock, this commit. `defaultEnvironment` is
+  gone: the environment is a required parameter of `createProject`, `storeImport`, `applyImport`,
+  `addEmptyDocument`, `applyNodeEdit`, `applyDefinitions` and `previewChapterCondition`, and of
+  Cyberdeck's `createNewProject`, `createProjectFromGame` and `OpenProject.open`; an open project
+  keeps it (`open.environment`, which StoryLevel passes to the condition's preview). Cyberdeck's
+  App.vue makes the one environment (`crypto.randomUUID`, stage's `currentDate`) and gives it to
+  ProjectsView and ProjectView. Core's `countingEnvironment({ date, idPrefix })` (identifiers
+  `id-1`, `id-2`… and one date) is the fixed environment of the tests, which used three copies of it
+  or the clock; the samples script keeps its own `sampleEnvironment`; the checks go through the
+  application. No behaviour changes; dates written in the tests' documents are the same. Tests:
+  `core/tests/countingEnvironment.test.ts` (2), 890 in all; typecheck passes; ESLint 0 errors on
+  the changed files, the new files no warnings. Every web check passes except the known machine
+  failures author-css, fonts and sample-page-cuts; desktop checks not run on this machine. The lint
+  guard's allowlist loses `defaultEnvironment`. Item 7 is complete. Next: item 8, the densest
+  comments rewritten as plain sentences.

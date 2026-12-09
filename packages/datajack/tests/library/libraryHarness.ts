@@ -1,4 +1,5 @@
 import {
+  countingEnvironment,
   createProject,
   emptyProgressOf,
   importText,
@@ -25,10 +26,13 @@ export const ME = 'sam'
 
 /** A one-page game, playable, with its library entry: in English and French unless told otherwise. */
 export function someGame(name: string, languages: readonly string[] = ['en', 'fr']) {
+  // Identifiers after the game's name, so that two games are told apart.
+  const environment = countingEnvironment({ idPrefix: name })
   const stored = storeImport(
     importText('Hello.', { layout: monospaceLayout, locale: 'en' }),
-    createProject({ name, locale: 'en' }),
+    createProject({ name, locale: 'en' }, environment),
     { fileName: null },
+    environment,
   )
   const story: PlayableStory = { project: stored.project, chapters: stored.chapters, assetUrls: new Map<string, string>() }
   const entry: LibraryEntry = {

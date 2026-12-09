@@ -170,7 +170,9 @@ watch(focused, document => {
   renaming.value = null
   removingId.value = null
 }, { immediate: true })
-const conditionPreview = computed(() => previewChapterCondition(conditionDraft.value, project.value, layout, documents.value))
+const conditionPreview = computed(() =>
+  previewChapterCondition(conditionDraft.value, project.value, layout, documents.value, open.environment),
+)
 
 async function applyCondition(chapterIds: readonly string[]) {
   const { condition, problems } = conditionPreview.value

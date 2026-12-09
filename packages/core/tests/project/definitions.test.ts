@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  countingEnvironment,
   addEmptyDocument,
   applyDefinitions,
   applyImport,
@@ -215,7 +216,7 @@ describe('what 1.1.0 was reviewed for', () => {
     const text = exportText(styled, withoutChoice, { declareDecisions: true })
     expect(text).toContain('[decision: Answer = Yes]')
     expect(text).toContain('[style: ghost = plain]')
-    expect(previewImport(text, createProject({ name: 'Again', locale: 'en' }), monospaceLayout).problems).toEqual([])
+    expect(previewImport(text, createProject({ name: 'Again', locale: 'en' }, countingEnvironment()), monospaceLayout).problems).toEqual([])
   })
 
   it('takes out of the definitions only what was deleted from the text the author started from', () => {

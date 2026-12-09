@@ -1,7 +1,6 @@
 import { globalDefinitionLines } from '../export/exportText'
 import { shownWith, storeImport } from '../format/storeImport'
 import {
-  defaultEnvironment,
   flattenStoredNodes,
   NOTHING_SHOWN,
   type ChapterDocument,
@@ -111,7 +110,7 @@ export function previewDefinitions(
 export function applyDefinitions(
   preview: DefinitionsPreview,
   project: ProjectDocument,
-  environment: Environment = defaultEnvironment,
+  environment: Environment,
 ): ProjectDocument {
   if (preview.hasErrors) {
     throw new Error('The definitions have errors: fix them first')

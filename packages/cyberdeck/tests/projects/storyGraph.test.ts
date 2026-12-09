@@ -1,4 +1,4 @@
-import { applyImport, createProject, previewImport, required } from '@cyberdeck/core'
+import { countingEnvironment, applyImport, createProject, previewImport, required } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import { layOutStoryGraph, type GraphWords } from '../../src/projects/storyGraph'
 
@@ -17,10 +17,11 @@ const WORDS: GraphWords = {
 }
 
 function graphOf(text: string) {
-  const project = createProject({ name: 'Graph', locale: 'en' })
+  const environment = countingEnvironment()
+  const project = createProject({ name: 'Graph', locale: 'en' }, environment)
   const preview = previewImport(text, project, layout)
   expect(preview.problems.filter(problem => problem.severity === 'error')).toEqual([])
-  const applied = applyImport(preview, project, [], { type: 'newChapters' }, { fileName: null })
+  const applied = applyImport(preview, project, [], { type: 'newChapters' }, { fileName: null }, environment)
   const byId = new Map(applied.chapters.map(chapter => [chapter.id, chapter]))
   const ordered = (ids: string[]) => ids.map(id => required(byId.get(id)))
   return layOutStoryGraph(applied.project, ordered(applied.project.chapterOrder), ordered(applied.project.sceneOrder), WORDS)

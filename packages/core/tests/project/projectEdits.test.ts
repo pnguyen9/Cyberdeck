@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   applyImport,
   assignAsset,
+  countingEnvironment,
   createProject,
   flattenStoredNodes,
   matchAssetFile,
@@ -19,13 +20,13 @@ import { required } from '../../src/required'
 
 const NOW = '2026-10-26T12:00:00.000Z'
 
-function testEnvironment() {
-  let nextId = 1
-  return { createId: () => `id-${String(nextId++)}`, now: () => NOW }
-}
-
 /** A project with what the text imports, as Cyberdeck builds it import after import. */
-function importInto(text: string, project: ProjectDocument, chapters: ChapterDocument[] = [], environment = testEnvironment()) {
+function importInto(
+  text: string,
+  project: ProjectDocument,
+  chapters: ChapterDocument[] = [],
+  environment = countingEnvironment({ date: NOW }),
+) {
   const preview = previewImport(text, project, monospaceLayout)
   expect(preview.problems).toEqual([])
   const applied = applyImport(preview, project, chapters, { type: 'newChapters' }, { fileName: null }, environment)
@@ -36,7 +37,7 @@ const pageTexts = (chapter: ChapterDocument) => flattenStoredNodes(chapter.nodes
 
 describe('importing into a project', () => {
   it('adds chapters, knowing the characters and decisions already there', () => {
-    const environment = testEnvironment()
+    const environment = countingEnvironment({ date: NOW })
     const first = importInto(
       ['# One', '[enter: marie]', '— Marie: Hello.', '[choice: Answer]', '> Yes', '> No'].join('\n'),
       createProject({ name: 'Game', locale: 'en' }, environment),
@@ -58,15 +59,17 @@ describe('importing into a project', () => {
   })
 
   it('reports references to decisions the project does not have', () => {
-    const preview = previewImport('[if: Mood is Happy]\nHello.\n[end]', createProject({ name: 'Game', locale: 'en' }), monospaceLayout)
+    const environment = countingEnvironment({ date: NOW })
+    const project = createProject({ name: 'Game', locale: 'en' }, environment)
+    const preview = previewImport('[if: Mood is Happy]\nHello.\n[end]', project, monospaceLayout)
     expect(preview.hasErrors).toBe(true)
     expect(() =>
-      applyImport(preview, createProject({ name: 'Game', locale: 'en' }), [], { type: 'newChapters' }, { fileName: null }),
+      applyImport(preview, project, [], { type: 'newChapters' }, { fileName: null }, environment),
     ).toThrow('errors')
   })
 
   it('appends pages to the end of a chapter, without creating one', () => {
-    const environment = testEnvironment()
+    const environment = countingEnvironment({ date: NOW })
     const first = importInto('# One\nHello.', createProject({ name: 'Game', locale: 'en' }, environment), [], environment)
     const chapter = required(first.chapters[0])
     const preview = previewImport('[import: pages]\nGoodbye.', first.project, monospaceLayout)
@@ -87,7 +90,7 @@ describe('importing into a project', () => {
 
 describe('chapters', () => {
   function threeChapters() {
-    const environment = testEnvironment()
+    const environment = countingEnvironment({ date: NOW })
     return importInto(
       ['# One', 'The end.', '# Two', 'Two.', '# Three', 'Three.'].join('\n'),
       createProject({ name: 'Game', locale: 'en' }, environment),
@@ -117,7 +120,7 @@ describe('chapters', () => {
 
 describe('assets', () => {
   it('finds files no entry uses any more, the cover counting as a use', () => {
-    const environment = testEnvironment()
+    const environment = countingEnvironment({ date: NOW })
     let { project } = importInto('[bg: street]\nHello.', createProject({ name: 'Game', locale: 'en' }, environment), [], environment)
     const target = required(matchAssetFile('street.png', 'image/png', project))
     project = assignAsset(project, target, { id: 'old', fileName: 'street.png', mediaType: 'image/png', byteSize: 1 })

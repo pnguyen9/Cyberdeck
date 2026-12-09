@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  countingEnvironment,
   createProject,
   DEFAULT_POSITION_PRESETS,
   DEFAULT_STAGE_DEFAULTS,
@@ -13,18 +14,11 @@ import {
 import { monospaceLayout } from './monospaceLayout'
 import { required } from '../src/required'
 
-/** Identifiers `id-1`, `id-2`… and a fixed clock, so documents can be compared exactly. */
-function testEnvironment() {
-  let nextId = 1
-  return {
-    createId: () => `id-${String(nextId++)}`,
-    now: () => '2026-10-26T10:00:00.000Z',
-  }
-}
+const NOW = '2026-10-26T10:00:00.000Z'
 
 const importLines = (lines: string[]) => importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
 
-const newProject = () => createProject({ name: 'Rain City', locale: 'en' }, testEnvironment())
+const newProject = () => createProject({ name: 'Rain City', locale: 'en' }, countingEnvironment({ date: NOW }))
 
 function nodesOfType<Type extends StoredNode['type']>(chapter: ChapterDocument, type: Type): Extract<StoredNode, { type: Type }>[] {
   const flatten = (nodes: StoredNode[]): StoredNode[] =>
@@ -42,7 +36,7 @@ function named<Entry extends { name: string }>(entries: Entry[], name: string): 
 
 describe('createProject', () => {
   it('creates an empty project with an identifier, the format version and audit dates', () => {
-    expect(createProject({ name: 'Rain City', locale: 'en' }, testEnvironment())).toEqual({
+    expect(createProject({ name: 'Rain City', locale: 'en' }, countingEnvironment({ date: NOW }))).toEqual({
       formatVersion: FORMAT_VERSION,
       id: 'id-1',
       name: 'Rain City',
@@ -79,7 +73,7 @@ describe('createProject', () => {
 
 describe('storeImport', () => {
   it('gives every chapter and node an identifier and appends the chapters to the project', () => {
-    const environment = testEnvironment()
+    const environment = countingEnvironment({ date: NOW })
     const project = createProject({ name: 'Rain City', locale: 'en' }, environment)
 
     const stored = storeImport(importLines(['# One', 'Hello.', '# Two', '[bg: rooftop]']), project, { fileName: 'story.docx' }, environment)
@@ -119,7 +113,7 @@ describe('storeImport', () => {
       'Sad.',
       '[end]',
       '[set: Confession = Accept]',
-    ]), newProject(), { fileName: null }, testEnvironment())
+    ]), newProject(), { fileName: null }, countingEnvironment({ date: NOW }))
 
     const confession = named(stored.project.decisions, 'Confession')
     expect(confession.values.map(value => value.name)).toEqual(['Accept', 'Refuse'])
@@ -141,14 +135,14 @@ describe('storeImport', () => {
       importLines(['[choice: Answer]', '> Yes', '> No = Never']),
       newProject(),
       { fileName: null },
-      testEnvironment(),
+      countingEnvironment({ date: NOW }),
     )
 
     expect(named(stored.project.decisions, 'Answer')).toMatchObject({ multiple: false, values: [{ name: 'A' }, { name: 'Never' }] })
   })
 
   it('reuses the decisions the project already has, ignoring case', () => {
-    const environment = testEnvironment()
+    const environment = countingEnvironment({ date: NOW })
     const first = storeImport(importLines(['[decision multi: Clues = Letter | Key]']),
       createProject({ name: 'Rain City', locale: 'en' }, environment), { fileName: null }, environment)
     const second = storeImport(importLines(['[set: clues = KEY]']), first.project, { fileName: null }, environment)
@@ -159,8 +153,9 @@ describe('storeImport', () => {
   })
 
   it('refuses an import whose references were not checked', () => {
-    expect(() => storeImport(importLines(['[set: Nowhere = Yes]']), newProject(), { fileName: null }, testEnvironment())).toThrow('Nowhere')
-    expect(() => storeImport(importLines(['[move: marie]', 'Text.']), newProject(), { fileName: null }, testEnvironment())).toThrow('move')
+    const environment = countingEnvironment({ date: NOW })
+    expect(() => storeImport(importLines(['[set: Nowhere = Yes]']), newProject(), { fileName: null }, environment)).toThrow('Nowhere')
+    expect(() => storeImport(importLines(['[move: marie]', 'Text.']), newProject(), { fileName: null }, environment)).toThrow('move')
   })
 
   describe('registry', () => {
@@ -174,7 +169,7 @@ describe('storeImport', () => {
     ]
 
     it('creates the characters, expressions, backgrounds, music and sounds the text uses, and reports them', () => {
-      const stored = storeImport(importLines(story), newProject(), { fileName: null }, testEnvironment())
+      const stored = storeImport(importLines(story), newProject(), { fileName: null }, countingEnvironment({ date: NOW }))
 
       expect(stored.project.characters.map(character => character.name)).toEqual(['Marie', 'Jules'])
       expect(named(stored.project.characters, 'Marie').expressions.map(expression => expression.name)).toEqual(['normal', 'smile', 'sad'])
@@ -199,7 +194,7 @@ describe('storeImport', () => {
     })
 
     it('stores speakers and stage directives by identifier', () => {
-      const stored = storeImport(importLines(story), newProject(), { fileName: null }, testEnvironment())
+      const stored = storeImport(importLines(story), newProject(), { fileName: null }, countingEnvironment({ date: NOW }))
       const marie = named(stored.project.characters, 'Marie')
       const jules = named(stored.project.characters, 'Jules')
       const [normal, smile, sad] = marie.expressions
@@ -236,7 +231,7 @@ describe('storeImport', () => {
     })
 
     it('reuses what the project already has, ignoring case', () => {
-      const environment = testEnvironment()
+      const environment = countingEnvironment({ date: NOW })
       const first = storeImport(
         importLines(story),
         createProject({ name: 'Rain City', locale: 'en' }, environment),
@@ -268,7 +263,7 @@ describe('storeImport', () => {
         importLines(['[enter: marie] [enter: jules 35% facing-left slide-from-right 1s wait]', '[move: marie far-right instant]', 'Text.']),
         newProject(),
         { fileName: null },
-        testEnvironment(),
+        countingEnvironment({ date: NOW }),
       )
       const [text] = nodesOfType(required(stored.chapters[0]), 'page')
 
@@ -289,7 +284,7 @@ describe('storeImport', () => {
     })
 
     it('gives new characters no drawn facing, so that they are never mirrored until the author says which way they look', () => {
-      const stored = storeImport(importLines(['— Marie: Hi.']), newProject(), { fileName: null }, testEnvironment())
+      const stored = storeImport(importLines(['— Marie: Hi.']), newProject(), { fileName: null }, countingEnvironment({ date: NOW }))
       expect(stored.project.characters[0]?.drawnFacing).toBeNull()
     })
   })

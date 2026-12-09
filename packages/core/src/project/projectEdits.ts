@@ -11,7 +11,6 @@ import type { ImportProblem, ImportResult } from '../importer/importTypes'
 import type { PageLayout } from '../pagination/paginate'
 import { storeImport, type StoredImport } from '../format/storeImport'
 import {
-  defaultEnvironment,
   flattenStoredNodes,
   FORMAT_VERSION,
   shownWhileNotZero,
@@ -288,7 +287,7 @@ export function applyImport(
   chapters: readonly ChapterDocument[],
   target: ImportTarget,
   source: { fileName: string | null },
-  environment: Environment = defaultEnvironment,
+  environment: Environment,
 ): AppliedImport {
   if (preview.hasErrors) {
     throw new Error('The text has errors: fix them before importing')
@@ -414,7 +413,7 @@ export function addEmptyDocument(
   project: ProjectDocument,
   kind: 'chapter' | 'scene',
   title: string,
-  environment: Environment = defaultEnvironment,
+  environment: Environment,
 ): { project: ProjectDocument; document: ChapterDocument } {
   const now = environment.now()
   const document: ChapterDocument = {
@@ -478,6 +477,7 @@ export function previewChapterCondition(
   project: ProjectDocument,
   layout: PageLayout,
   documents: readonly ChapterDocument[],
+  environment: Environment,
 ): { condition: StoredCondition | undefined; problems: ImportProblem[] } {
   if (text.trim() === '') {
     return { condition: undefined, problems: [] }
@@ -488,7 +488,7 @@ export function previewChapterCondition(
   if (problems.length > 0) {
     return { condition: undefined, problems }
   }
-  const stored = storeImport(preview.result, project, { fileName: null }, defaultEnvironment, preview.knownScenes)
+  const stored = storeImport(preview.result, project, { fileName: null }, environment, preview.knownScenes)
   return { condition: stored.chapters[0]?.condition, problems: [] }
 }
 

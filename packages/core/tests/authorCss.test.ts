@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  countingEnvironment,
   applyImport,
   checkAuthorCss,
   createProject,
@@ -78,14 +79,17 @@ describe('checkAuthorCss', () => {
 })
 
 describe('CSS classes as styles', () => {
-  const project = (css: string): ProjectDocument => ({ ...createProject({ name: 'Game', locale: 'en' }), css })
+  const project = (css: string): ProjectDocument => ({
+    ...createProject({ name: 'Game', locale: 'en' }, countingEnvironment({ idPrefix: 'project' })),
+    css,
+  })
   const layout = { ...monospaceLayout }
 
   it('lets the text use a class of the CSS without declaring it, as a style of its own', () => {
     const owner = project('.ghost { color: #8af }')
     const preview = previewImport('— Marie: [style: ghost]Boo.[style: none]', owner, layout)
     expect(preview.problems).toEqual([])
-    const applied = applyImport(preview, owner, [], { type: 'newChapters' }, { fileName: null })
+    const applied = applyImport(preview, owner, [], { type: 'newChapters' }, { fileName: null }, countingEnvironment())
     expect(applied.project.styles).toEqual([{ id: expect.any(String), name: 'ghost', properties: [], implicit: true }])
     expect(previewImport('[style: phantom]Boo.', owner, layout).problems.map(problem => problem.code)).toEqual(['unknownStyle'])
   })
@@ -105,6 +109,7 @@ describe('CSS classes as styles', () => {
       [],
       { type: 'newChapters' },
       { fileName: null },
+      countingEnvironment(),
     )
     expect(flattenStoredNodes(required(applied.chapters[0]).nodes)).toHaveLength(plain)
     expect(pagesTooLong(applied.project, applied.chapters, layout)).toEqual([])

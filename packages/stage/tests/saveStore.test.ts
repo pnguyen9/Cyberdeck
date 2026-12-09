@@ -1,4 +1,4 @@
-import { checkReferences, createProject, importText, storeImport, StoryRuntime, toSave } from '@cyberdeck/core'
+import { countingEnvironment, checkReferences, createProject, importText, storeImport, StoryRuntime, toSave } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import { createStorageSaveStore } from '../src/saveStore'
 import { memoryStorage } from './memoryStorage'
@@ -8,7 +8,8 @@ const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string
 function someSave() {
   const imported = importText('Hello.', { layout: monospaceLayout, locale: 'en' })
   expect(checkReferences(imported)).toEqual([])
-  const stored = storeImport(imported, createProject({ name: 'Test', locale: 'en' }), { fileName: null })
+  const environment = countingEnvironment()
+  const stored = storeImport(imported, createProject({ name: 'Test', locale: 'en' }, environment), { fileName: null }, environment)
   const story = { project: stored.project, chapters: stored.chapters, assetUrls: new Map<string, string>() }
   const runtime = new StoryRuntime(story)
   runtime.start()

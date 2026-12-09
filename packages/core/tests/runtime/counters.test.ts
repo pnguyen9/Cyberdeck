@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  countingEnvironment,
   applyImport,
   checkReferences,
   createProject,
@@ -198,10 +199,11 @@ describe('counters', () => {
       '[end]',
       '',
     ].join('\n')
-    const project = createProject({ name: 'Game', locale: 'en' })
+    const environment = countingEnvironment()
+    const project = createProject({ name: 'Game', locale: 'en' }, environment)
     const preview = previewImport(text, project, monospaceLayout)
     expect(preview.problems).toEqual([])
-    const applied = applyImport(preview, project, [], { type: 'newChapters' }, { fileName: null })
+    const applied = applyImport(preview, project, [], { type: 'newChapters' }, { fileName: null }, environment)
     expect(applied.project.counters.map(counter => [counter.name, counter.initial, counter.implicit === true])).toEqual([
       ['Trust', 2, false],
       ['Fear', 0, true],

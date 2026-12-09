@@ -7,6 +7,7 @@ export type { TextRange } from './pagination/textRange'
 export { chunkRanges, wrapLines, type MeasureText } from './pagination/wrapLines'
 export { storeImport, type StoredImport } from './format/storeImport'
 export * from './format/storyFormat'
+export { countingEnvironment } from './format/countingEnvironment'
 export {
   chapterIn,
   firstLanguageOf,

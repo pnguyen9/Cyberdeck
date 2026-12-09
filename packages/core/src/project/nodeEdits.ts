@@ -1,6 +1,5 @@
 import {
   flattenStoredNodes,
-  defaultEnvironment,
   innerListsOf,
   mapInnerLists,
   type ChapterDocument,
@@ -103,7 +102,7 @@ export function applyNodeEdit(
   chapters: readonly ChapterDocument[],
   chapterId: string,
   target: NodeEditTarget,
-  environment: Environment = defaultEnvironment,
+  environment: Environment,
 ): { project: ProjectDocument; chapter: ChapterDocument; nodeIds: string[] } {
   if (preview.hasErrors) {
     throw new Error('The text has errors: fix them first')
