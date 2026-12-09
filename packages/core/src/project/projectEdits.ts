@@ -148,20 +148,25 @@ export interface ReplacedPart {
 }
 
 /**
- * The project's names as an import may use them. Given the documents:
+ * Where the project's names live: all of its documents, the words that name their places in the
+ * editor's language, and the part that `replacing` writes over.
+ */
+export interface NamePlaces {
+  documents: readonly ChapterDocument[]
+  words: StoryWords
+  replacing?: ReplacedPart
+}
+
+/**
+ * The project's names as an import may use them. Given the places:
  * - each decision, counter and style says where it is declared. It says nothing when it is declared
  *   in the project's definitions or in the part replaced, where a new declaration may take its place;
  * - each decision says which of its values are used elsewhere, which a new declaration must keep.
  */
-export function knownNamesFor(
-  project: ProjectDocument,
-  documents: readonly ChapterDocument[] | undefined,
-  replacing?: ReplacedPart,
-  words?: StoryWords,
-): KnownNames {
+export function knownNamesFor(project: ProjectDocument, places?: NamePlaces): KnownNames {
   const endings = project.endings.map(ending => ending.name)
   const memories = project.memories.map(memory => memory.name)
-  if (documents === undefined) {
+  if (places === undefined) {
     return {
       decisions: project.decisions.map(decision => ({
         name: decision.name,
@@ -181,6 +186,7 @@ export function knownNamesFor(
       styles: project.styles.map(style => style.name),
     }
   }
+  const { documents, words, replacing } = places
   const replacedDocument = documents.find(document => document.id === replacing?.documentId)
   const replacedNodes = replacing?.nodeId === undefined || replacedDocument === undefined
     ? null
@@ -234,7 +240,7 @@ export function knownNamesFor(
 /**
  * Imports text against what the project already has: its characters, positions, decisions,
  * endings, memories and scenes are known names. `scenes` are the documents of the project's scenes.
- * `documents` are all of the project's documents. They tell where each definition lives and what is
+ * `places` hold all of the project's documents. They tell where each definition lives and what is
  * still used, apart from the part that `replacing` writes over.
  */
 export function previewImport(
@@ -244,12 +250,9 @@ export function previewImport(
   options: {
     isInsideLoop?: boolean
     scenes?: readonly ChapterDocument[]
-    documents?: readonly ChapterDocument[]
-    replacing?: ReplacedPart
+    places?: NamePlaces
     /** Worked out once by `knownNamesFor` for many previews of the same place, rather than on every key typed. */
     knownNames?: KnownNames
-    /** The words of places named in problems, in the editor's language. */
-    words?: StoryWords
     /**
      * The language the text is imported in, unless the text says its own. By default, the story's
      * first language.
@@ -270,7 +273,7 @@ export function previewImport(
   const problems = [
     ...result.problems,
     ...checkReferences(result, {
-      ...(options.knownNames ?? knownNamesFor(project, options.documents, options.replacing, options.words)),
+      ...(options.knownNames ?? knownNamesFor(project, options.places)),
       styleClasses: checkAuthorCss(project.css).classes,
       scenes: scenes.map(scene => ({ name: scene.title ?? '', plays: playedSceneNames(scene, scenes) })),
     }),
@@ -482,14 +485,14 @@ export function previewChapterCondition(
   text: string,
   project: ProjectDocument,
   layout: PageLayout,
-  documents: readonly ChapterDocument[],
+  places: Omit<NamePlaces, 'replacing'>,
   environment: Environment,
 ): { condition: StoredCondition | undefined; problems: ImportProblem[] } {
   if (text.trim() === '') {
     return { condition: undefined, problems: [] }
   }
   // Written alone on a line, a bracket would end the tag: the condition is read as it would be there.
-  const preview = previewImport(`#\n[only if: ${text.replace(/[[\]\n]/g, ' ')}]`, project, layout, { scenes: documents, documents })
+  const preview = previewImport(`#\n[only if: ${text.replace(/[[\]\n]/g, ' ')}]`, project, layout, { scenes: places.documents, places })
   const problems = preview.problems.filter(problem => problem.severity === 'error')
   if (problems.length > 0) {
     return { condition: undefined, problems }

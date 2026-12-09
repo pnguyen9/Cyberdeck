@@ -1,3 +1,5 @@
+import { listText } from '@cyberdeck/stage'
+
 /** The Details tab, and the Export tab. */
 const en = {
   saved: 'Saved.',
@@ -23,7 +25,8 @@ const en = {
     counted: 'Only how many there are, nothing of what they hold',
     hidden: 'Nothing: their game seems whole, for a story still being written or kept a mystery',
   } as Record<'named' | 'counted' | 'hidden', string>,
-  scenesToo: (count: number, names: string) => `Every archive carries the ${count === 1 ? 'scene' : `${String(count)} scenes`} too (${names}): any chapter may play them.`,
+  scenesToo: (titles: readonly string[]) =>
+    `Every archive carries the ${titles.length === 1 ? 'scene' : `${String(titles.length)} scenes`} too (${listText(titles, 'en')}): any chapter may play them.`,
   export: 'Export',
   firstLanguage: 'the story’s first language: always in the game',
   firstLanguageLacks: (titles: readonly string[]) => `still to write in this language: ${titles.join(', ')}. Write ${titles.length === 1 ? 'it' : 'them'}, or untick ${titles.length === 1 ? 'it' : 'them'} above`,
@@ -63,9 +66,9 @@ const fr: DetailsMessages = {
     counted: 'Seulement leur nombre, sans rien de leur contenu',
     hidden: 'Rien\u00a0: le jeu semble complet, pour une histoire encore en cours d’écriture ou gardée secrète',
   },
-  scenesToo: (count, names) => count <= 1
-    ? `Chaque archive contient aussi la scène ${names}, que n’importe quel chapitre peut jouer.`
-    : `Chaque archive contient aussi les ${String(count)} scènes (${names}), que n’importe quel chapitre peut jouer.`,
+  scenesToo: titles => titles.length <= 1
+    ? `Chaque archive contient aussi la scène ${listText(titles, 'fr')}, que n’importe quel chapitre peut jouer.`
+    : `Chaque archive contient aussi les ${String(titles.length)} scènes (${listText(titles, 'fr')}), que n’importe quel chapitre peut jouer.`,
   export: 'Exporter',
   firstLanguage: 'langue d’origine de l’histoire, toujours incluse dans le jeu',
   firstLanguageLacks: titles => `encore à écrire dans cette langue\u00a0: ${titles.join(', ')}. Écrivez-${titles.length <= 1 ? 'le' : 'les'}, ou décochez-${titles.length <= 1 ? 'le' : 'les'} plus haut`,

@@ -197,7 +197,7 @@ const pathOf = (points: readonly { x: number; y: number }[]) =>
             :class="[box.kind, { selected: box.id === selectedId }]"
             tabindex="0"
             role="button"
-            :aria-label="[box.label, ...box.lines].join(', ')"
+            :aria-label="text.graphBoxName(box.label, box.lines)"
             :aria-pressed="box.id === selectedId"
             @focus="onBoxFocus(box)"
             @keydown.enter.stop.prevent="selectFromKeyboard(box, $event)"

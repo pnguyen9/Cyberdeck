@@ -243,9 +243,9 @@ function toggleValue(decision: Decision, valueIds: readonly string[], valueId: s
     </section>
     <section v-else>
       <h3>{{ text.stateRemembered }}</h3>
-      <p :class="{ none: memories.length === 0 }">{{ memories.length === 0 ? text.stateNone : memories.join(', ') }}</p>
+      <p :class="{ none: memories.length === 0 }">{{ memories.length === 0 ? text.stateNone : text.stateList(memories) }}</p>
       <h3>{{ text.stateEndingsSeen }}</h3>
-      <p :class="{ none: endings.length === 0 }">{{ endings.length === 0 ? text.stateNone : endings.join(', ') }}</p>
+      <p :class="{ none: endings.length === 0 }">{{ endings.length === 0 ? text.stateNone : text.stateList(endings) }}</p>
     </section>
   </aside>
 </template>

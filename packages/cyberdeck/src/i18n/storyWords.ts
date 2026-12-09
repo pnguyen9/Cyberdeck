@@ -1,9 +1,26 @@
-import { ENGLISH_STORY_WORDS, type StoryWords } from '@cyberdeck/core'
+import type { StoryWords } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 
 /** The words core puts around names and story syntax in places and markers, in each language of the editor. */
 export const storyWords: Readonly<Record<Locale, StoryWords>> = {
-  en: ENGLISH_STORY_WORDS,
+  en: {
+    page: number => `page ${number}`,
+    choice: number => `choice ${number}`,
+    after: number => `after ${number}`,
+    atTheStart: 'at the start',
+    untitledChapter: 'Untitled chapter',
+    scene: title => `Scene: ${title}`,
+    colon: ': ',
+    several: 'several',
+    startsAt: amount => `starts at ${amount}`,
+    askedName: (name, defaultName) => defaultName === '' ? name : `${name}, ${defaultName} by default`,
+    fromTheCss: 'from the CSS',
+    none: 'none',
+    noMore: value => `no more ${value}`,
+    outOfTheLoop: 'out of the loop',
+    repeatsUntilBreak: 'repeats until a break',
+    loop: 'loop',
+  },
   fr: {
     page: number => `page ${number}`,
     choice: number => `choix ${number}`,

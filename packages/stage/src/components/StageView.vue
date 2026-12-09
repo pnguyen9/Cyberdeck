@@ -124,10 +124,13 @@ const characters = computed(() => props.stage.characters.map(onStage => {
   const expressionId = turnover?.expressionId ?? onStage.expressionId
   const isUpperBody = props.catalog.framing(onStage.characterId) === 'upperBody'
   const imageUrl = props.catalog.expressionUrl(onStage.characterId, expressionId)
+  const name = props.catalog.characterName(onStage.characterId)
+  const expression = props.catalog.expressionName(onStage.characterId, expressionId)
   return {
     characterId: onStage.characterId,
-    name: props.catalog.characterName(onStage.characterId),
-    expression: props.catalog.expressionName(onStage.characterId, expressionId),
+    name,
+    expression,
+    pictureName: `${name}, ${expression}`,
     imageUrl,
     turnClass: turnover === undefined ? null : `turning-${turnover.half}`,
     turnStyle: turnover === undefined ? {} : { '--turn-ms': `${String(turnover.halfMs)}ms` },
@@ -285,7 +288,7 @@ function onLeave(element: Element, done: () => void) {
             class="sprite"
             :class="{ mirrored: character.isMirrored }"
             :url="character.imageUrl"
-            :alt="`${character.name}, ${character.expression}`"
+            :alt="character.pictureName"
           />
           <template v-else>
             <div class="silhouette">

@@ -13,6 +13,7 @@ import {
   type StoryboardEntry,
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
+import { englishStoryWords } from '../englishStoryWords'
 import { required } from '../../src/required'
 
 const NOW = '2026-10-26T12:00:00.000Z'
@@ -70,7 +71,7 @@ const BRANCHING = [
 describe('storyboardEntries', () => {
   it('numbers cards, lettering branch pages, the main line resuming after the longest branch', () => {
     const { project, chapter } = chapterOf(BRANCHING)
-    expect(shown(storyboardEntries(chapter, project))).toEqual([
+    expect(shown(storyboardEntries(chapter, project, { words: englishStoryWords }))).toEqual([
       '1 One.',
       '2 choice',
       'if Answer is A',
@@ -100,7 +101,7 @@ describe('storyboardEntries', () => {
       '> Stay calm = Calm',
       '> Shout = Angry',
     ])
-    expect(shown(storyboardEntries(chapter, project))).toEqual([
+    expect(shown(storyboardEntries(chapter, project, { words: englishStoryWords }))).toEqual([
       '[definition: Mood: Calm | Angry]',
       '[definition: Weather: Sun | Rain]',
       'if Mood is Calm',
@@ -116,7 +117,7 @@ describe('storyboardEntries', () => {
 
   it('numbers the pages of a loop on the main line, between its opening and its end', () => {
     const { project, chapter } = chapterOf(['One.', '[loop]', 'Again.', '[break]', '[end]', 'After.'])
-    expect(shown(storyboardEntries(chapter, project))).toEqual([
+    expect(shown(storyboardEntries(chapter, project, { words: englishStoryWords }))).toEqual([
       '1 One.',
       'loop',
       '2 Again.',
@@ -191,7 +192,7 @@ describe('moveNodes', () => {
 describe('drop slots', () => {
   it('put dropped nodes right after the entry, inside a branch after its opening entries', () => {
     const { project, chapter } = chapterOf(BRANCHING)
-    const entries = storyboardEntries(chapter, project)
+    const entries = storyboardEntries(chapter, project, { words: englishStoryWords })
     const condition = required(chapter.nodes.find(node => node.type === 'condition'))
     const slotAfter = (text: string) => required(entries[shown(entries).indexOf(text)]).slot
 

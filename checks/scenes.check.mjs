@@ -48,7 +48,7 @@ export default async function check(page, { url }) {
     await page.evaluate(
       `[...document.querySelector('.story-level .scene')?.children ?? []].map(part => part.textContent.trim()).join(' ')`,
     ),
-    '▷ Caught played by Chapter 2, Chapter 5',
+    '▷ Caught played by Chapter 2 and Chapter 5',
   )
   page.check(
     'apart from the chapters',

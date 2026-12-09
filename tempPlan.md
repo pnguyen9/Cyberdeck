@@ -841,3 +841,27 @@ One line per task, added in the task's own commit.
   Web checks pass: saves, going-back, auto-choice, french, definitions, sample-knee-deep, map,
   map-going-back, preview-map, minigame-blackjack, minigame-battle, minigame-pairs, journal-lasting-forget;
   author-css fails only on its known machine line (pages cut before the class grew), as before. Next: task A7.
+- Task A7 (2026-12-09): lists and sentences out of templates, English display words out of core. Stage's
+  `listText(items, locale)` (`i18n/listText.ts`, exported) lists names with `Intl.ListFormat` (« a, b et c »,
+  "a, b and c" in British English); messages take arrays and count them for plurals: StoryLevel's `playedBy`,
+  `scenePlayedBy`, `declarationsMove`, `confirmRemoveChapter`/`Scene` (languages) and `removed`, ExportTab's
+  `scenesToo`, DefinitionsTab's `stylesFromCss`, ProjectsView's languages, ImportTab's `takesPlacesOf` and
+  `importedScenes`, StatePanel's memories and endings (`stateList`). Other text built in templates moved into
+  messages or computed values: StoryGraphView's box name, StageView's picture alt (`pictureName`), GridMenu's tile
+  label (`gridTile`, « 3 : Clé » with its non-breaking space), MapView's `★` ending and strip tooltips, the
+  storyboard grid's `◆` blocks, GaugePanel's percentage (« 50 % » in French), StoryboardTab's scene label (a null
+  title no longer printed as "null"). The `StoryWords` are display words of the editor's language, not story
+  syntax: `ENGLISH_STORY_WORDS` left core for cyberdeck's `i18n/storyWords.ts`, and `words` is required in
+  `placeLabels`, `placeDescriber`, `documentLabel`, `describeDefinition`, `describeUnset`, `storyboardEntries` and
+  `storyboardLevel`. Core's `NamePlaces` (documents, words, replacing) is what `knownNamesFor`, `previewImport`,
+  `previewDefinitions` and `previewChapterCondition` take, and `previewNodeEdit` takes the words, so the places
+  named in the problems of the Definitions tab, the chapter condition and the storyboard's edits are in the
+  editor's language (they were English). Core's tests use `tests/englishStoryWords.ts`. `touchTracker.ts` was
+  already fixed in 7a (`createSwallowedClicks(clock)`). Tests: 913 (`listText`, 2); typecheck passes; ESLint 0
+  errors on the changed files, the size and complexity warnings as before. Web checks pass: french,
+  story-level-graph-blocks, storyboard, storyboard-choice-card, storyboard-editing, storyboard-endings,
+  storyboard-grid, storyboard-loops, storyboard-scenes, map, map-going-back, map-keyboard, map-lines, map-pages,
+  preview-map, state-edit, journal-lasting-forget, names-timed-accessibility, touch, grid-inputs-motion, scenes
+  (its expectation now "played by Chapter 2 and Chapter 5"), definitions, chapter-conditions, page-edit,
+  languages, depth, animations, editor-web, partial-game, tree, docx, samples-new-project; author-css fails only
+  on its known machine line. Next: task A8.

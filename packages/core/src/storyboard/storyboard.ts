@@ -41,7 +41,7 @@ import {
   describeStageCommand,
   describeUnset,
 } from './describeNodes'
-import { ENGLISH_STORY_WORDS, type StoryWords } from './storyWords'
+import type { StoryWords } from './storyWords'
 import { required } from '../required'
 
 /**
@@ -101,12 +101,12 @@ export interface StoryboardOptions {
   /** Names of the project's scenes by identifier, for the plays. */
   sceneNames?: ReadonlyMap<string, string>
   /** The words around names, in the editor's language. */
-  words?: StoryWords
+  words: StoryWords
 }
 
-export function storyboardEntries(chapter: ChapterDocument, project: ProjectDocument, options: StoryboardOptions = {}): StoryboardEntry[] {
+export function storyboardEntries(chapter: ChapterDocument, project: ProjectDocument, options: StoryboardOptions): StoryboardEntry[] {
   const entries: StoryboardEntry[] = []
-  const words = options.words ?? ENGLISH_STORY_WORDS
+  const { words } = options
 
   /** Lays out a list of nodes. Returns the number of the last card. */
   const layOut = (nodes: readonly StoredNode[], containerId: string | null, branch: string, previousNumber: number): number => {

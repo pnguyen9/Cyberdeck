@@ -3,7 +3,6 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
   createGameArchive,
-  ENGLISH_STORY_WORDS,
   previewImport,
   readGameArchive,
   required,
@@ -155,7 +154,7 @@ export async function buildSampleFrom(
   const environment = sampleEnvironment(source.id)
   const created = await createNewProject(memory.store, source.name, 'en', environment)
   const open = await OpenProject.open(memory.store, created.id, environment)
-  const preview = previewImport(text, open.project, PAGE_LAYOUT, { words: ENGLISH_STORY_WORDS })
+  const preview = previewImport(text, open.project, PAGE_LAYOUT)
   if (preview.problems.length > 0) {
     throw new Error(`The sample ${source.id} does not import: ${JSON.stringify(preview.problems)}`)
   }

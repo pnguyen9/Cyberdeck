@@ -15,7 +15,7 @@ import { normalizeName } from '../importer/storyNodes'
 import { placeholdersIn } from '../format/textValues'
 import { isPropertyAlone, RESERVED_STYLE_NAMES } from '../format/textStyles'
 import { storyboardEntries } from '../storyboard/storyboard'
-import { ENGLISH_STORY_WORDS, type StoryWords } from '../storyboard/storyWords'
+import type { StoryWords } from '../storyboard/storyWords'
 import { required } from '../required'
 
 const RESERVED_NAMES: ReadonlySet<string> = new Set(Object.values(RESERVED_STYLE_NAMES))
@@ -436,7 +436,7 @@ export function nameWarnings(
 export function placeLabels(
   document: ChapterDocument,
   project: ProjectDocument,
-  words: StoryWords = ENGLISH_STORY_WORDS,
+  words: StoryWords,
 ): Map<string, string> {
   const labels = new Map<string, string>()
   let lastNumber: string | null = null
@@ -458,7 +458,7 @@ export function placeLabels(
 export function placeDescriber(
   documents: readonly ChapterDocument[],
   project: ProjectDocument,
-  words: StoryWords = ENGLISH_STORY_WORDS,
+  words: StoryWords,
 ): (documentId: string, nodeId: string | null) => string {
   const labelsByDocument = new Map<string, Map<string, string>>()
   return (documentId, nodeId) => {
@@ -477,6 +477,6 @@ export function placeDescriber(
 }
 
 /** `Chapter 2 — Rooftop`, `Scene: Caught`, `Untitled chapter`. */
-export function documentLabel(document: ChapterDocument, project: ProjectDocument, words: StoryWords = ENGLISH_STORY_WORDS): string {
+export function documentLabel(document: ChapterDocument, project: ProjectDocument, words: StoryWords): string {
   return project.sceneOrder.includes(document.id) ? words.scene(document.title ?? '') : document.title ?? words.untitledChapter
 }

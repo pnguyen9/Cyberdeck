@@ -57,6 +57,8 @@ const en = {
   graphKeys: 'Tab goes from box to box, Enter selects one and moves to its panel, Esc goes back to the box; the arrows move the view, + and − zoom.',
   graphOnlyIf: (condition: string) => `only if ${condition}`,
   graphChoice: (decision: string) => `Choice: ${decision}`,
+  /** A box as a screen reader names it: its label, then each of its lines. */
+  graphBoxName: (label: string, lines: readonly string[]) => [label, ...lines].join(', '),
   graphOpen: 'Open in the grid',
   graphAddBranch: 'Add a branch',
   graphAddOption: 'Add an option',
@@ -153,6 +155,8 @@ const en = {
   routes: (count: number) => `${String(count)} paths`,
   neverStops: '⚠ never stops',
   loop: '↻ loop',
+  /** A block of the grid by what its first branch tests. */
+  block: (condition: string) => `◆ ${condition}`,
   nothing: 'nothing',
   choice: 'choice',
   loopUntilBreak: '↻ loop, until a break',
@@ -199,6 +203,7 @@ const fr: StoryboardMessages = {
   graphKeys: 'Tab passe d’un nœud à l’autre, Entrée sélectionne le nœud et passe à son panneau, Échap revient au nœud ; les flèches déplacent la vue, + et − règlent le zoom.',
   graphOnlyIf: condition => `seulement si ${condition}`,
   graphChoice: decision => `Choix : ${decision}`,
+  graphBoxName: (label, lines) => [label, ...lines].join(', '),
   graphOpen: 'Ouvrir dans la grille',
   graphAddBranch: 'Ajouter une branche',
   graphAddOption: 'Ajouter une option',
@@ -297,6 +302,7 @@ const fr: StoryboardMessages = {
   routes: count => `${String(count)} parcours`,
   neverStops: '⚠ boucle sans fin',
   loop: '↻ boucle',
+  block: condition => `◆ ${condition}`,
   nothing: 'rien',
   choice: 'choix',
   loopUntilBreak: '↻ boucle, jusqu’à un break',

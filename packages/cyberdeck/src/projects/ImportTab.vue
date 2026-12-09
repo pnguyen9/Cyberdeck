@@ -115,9 +115,11 @@ onUnmounted(() => previewTimer?.cancel())
 const previewOf = (text: string) => text.trim() === '' ? null : previewImport(text, project.value, layout, {
   language: importLanguage.value,
   scenes: scenesInLanguage.value,
-  documents: inLanguage.value,
-  words: storyWords[locale.value],
-  ...(target.value?.type === 'replaceChapter' ? { replacing: { documentId: target.value.chapterId } } : {}),
+  places: {
+    documents: inLanguage.value,
+    words: storyWords[locale.value],
+    ...(target.value?.type === 'replaceChapter' ? { replacing: { documentId: target.value.chapterId } } : {}),
+  },
 })
 const preview = computed(() => previewOf(previewedText.value))
 const summary = computed(() => {

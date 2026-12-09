@@ -23,6 +23,7 @@ import {
   restoreBackup,
 } from '../../src/projects/openProject'
 import { memoryProjectStore } from './memoryProjectStore'
+import { storyWords } from '../../src/i18n/storyWords'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const NOW = '2026-10-26T12:00:00.000Z'
@@ -174,7 +175,7 @@ describe('projects', () => {
 
     const preview = previewImport('[import: story fr]\n# Un\n[bg: rue]\nBonjour.', open.project, layout, {
       language: 'fr',
-      documents: open.documents,
+      places: { documents: open.documents, words: storyWords.en },
       scenes: open.scenes,
     })
     await open.importText(preview, { type: 'newChapters' }, 'un.txt')
@@ -185,7 +186,7 @@ describe('projects', () => {
     const target = { type: 'replace' as const, nodeId: page.id }
     await open.editNodes(
       required(open.chapters[0]).id,
-      previewNodeEdit('Salut.', open.project, open.documents, required(open.chapters[0]).id, target, layout),
+      previewNodeEdit('Salut.', open.project, open.documents, required(open.chapters[0]).id, target, layout, storyWords.en),
       target,
     )
     expect(pageTexts(open.chapters[0])).toEqual(['Salut.'])
@@ -210,9 +211,8 @@ describe('projects', () => {
 
     const preview = previewImport('# Un\n[decision: Brave = Yes | No]\nBonjour.', open.project, layout, {
       language: 'fr',
-      documents: open.documents,
+      places: { documents: open.documents, words: storyWords.en, replacing: { documentId: chapterId } },
       scenes: open.scenes,
-      replacing: { documentId: chapterId },
     })
     await open.importText(preview, { type: 'replaceChapter', chapterId }, null)
     const definition = required(flattenStoredNodes(required(open.chapters[0]).nodes).find(node => node.type === 'definition'))
@@ -327,13 +327,21 @@ describe('projects', () => {
     const pageTarget = { type: 'replace' as const, nodeId: page.id }
     await open.editNodes(
       chapter().id,
-      previewNodeEdit('[music: loud]\nA.', open.project, open.chapters, chapter().id, pageTarget, layout),
+      previewNodeEdit('[music: loud]\nA.', open.project, open.chapters, chapter().id, pageTarget, layout, storyWords.en),
       pageTarget,
     )
     const choiceTarget = { type: 'replace' as const, nodeId: choice.id }
     await open.editNodes(
       chapter().id,
-      previewNodeEdit('[choice: Answer]\n> Yes = Accept\n> No = Refuse', open.project, open.chapters, chapter().id, choiceTarget, layout),
+      previewNodeEdit(
+        '[choice: Answer]\n> Yes = Accept\n> No = Refuse',
+        open.project,
+        open.chapters,
+        chapter().id,
+        choiceTarget,
+        layout,
+        storyWords.en,
+      ),
       choiceTarget,
     )
 
@@ -344,7 +352,7 @@ describe('projects', () => {
     }
     await open.editNodes(
       chapter().id,
-      previewNodeEdit('A, at last.', open.project, open.chapters, chapter().id, pageTarget, layout),
+      previewNodeEdit('A, at last.', open.project, open.chapters, chapter().id, pageTarget, layout, storyWords.en),
       pageTarget,
     )
     expect(open.project.music.map(track => track.name)).toEqual(['calm'])
@@ -354,7 +362,7 @@ describe('projects', () => {
     const street = { type: 'replace' as const, nodeId: page.id }
     await open.editNodes(
       chapter().id,
-      previewNodeEdit('A, without the street.', open.project, open.chapters, chapter().id, street, layout),
+      previewNodeEdit('A, without the street.', open.project, open.chapters, chapter().id, street, layout, storyWords.en),
       street,
     )
     expect(open.unusedNamesKept.map(name => `${name.kind} ${name.name}`)).toEqual(['background street'])
@@ -368,7 +376,7 @@ describe('projects', () => {
     const pageId = required(flattenStoredNodes(chapter().nodes).find(node => node.type === 'page' && node.text === 'B.')).id
     const target = { type: 'replace' as const, nodeId: pageId }
 
-    const preview = previewNodeEdit('— Jules: B, said by Jules.', open.project, open.chapters, chapter().id, target, layout)
+    const preview = previewNodeEdit('— Jules: B, said by Jules.', open.project, open.chapters, chapter().id, target, layout, storyWords.en)
     expect(await open.editNodes(chapter().id, preview, target)).toEqual([pageId])
 
     const reopened = await OpenProject.open(store, open.project.id, environment)

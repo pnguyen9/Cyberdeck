@@ -274,6 +274,9 @@ function turnPage(axis: 'across' | 'down', direction: 1 | -1) {
   }
 }
 
+/** Ctrl (⌘ on a Mac, where the map takes either) with an arrow turns a page: the hint names the one the keyboard has. */
+const ctrlName = useSystemFacts().operatingSystem === 'mac' ? '⌘' : 'Ctrl'
+
 /** A strip at each edge beyond which there is more map. */
 const strips = computed(() => {
   const [left, right, up, down] = keysHint.value.arrows
@@ -282,7 +285,9 @@ const strips = computed(() => {
     { side: 'right', axis: 'across', direction: 1, arrow: '›', label: text.value.pageRight, key: right },
     { side: 'up', axis: 'down', direction: -1, arrow: '˄', label: text.value.pageUp, key: up },
     { side: 'down', axis: 'down', direction: 1, arrow: '˅', label: text.value.pageDown, key: down },
-  ] as const).filter(strip => moreAt[strip.side].value)
+  ] as const)
+    .filter(strip => moreAt[strip.side].value)
+    .map(strip => ({ ...strip, title: text.value.pageStrip(strip.label, ctrlName, strip.key ?? '') }))
 })
 
 const PAGE_KEYS: Readonly<Record<string, readonly ['across' | 'down', 1 | -1]>> = {
@@ -470,8 +475,6 @@ function onScreenKeydown(event: KeyboardEvent) {
   }
 }
 
-/** Ctrl (⌘ on a Mac, where the map takes either) with an arrow turns a page: the hint names the one the keyboard has. */
-const ctrlName = useSystemFacts().operatingSystem === 'mac' ? '⌘' : 'Ctrl'
 const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
 </script>
 
@@ -662,7 +665,7 @@ const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, 
             <p
               v-else
               class="ending"
-            >{{ node.endingName === null ? text.theEnd : `★ ${node.endingName}` }}</p>
+            >{{ node.endingName === null ? text.theEnd : text.namedEnding(node.endingName) }}</p>
           </section>
         </div>
       </div>
@@ -673,7 +676,7 @@ const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, 
         class="page-strip"
         :class="strip.side"
         :aria-label="strip.label"
-        :title="`${strip.label} (${ctrlName} + ${strip.key})`"
+        :title="strip.title"
         tabindex="-1"
         @mousedown.prevent
         @click="turnPage(strip.axis, strip.direction)"

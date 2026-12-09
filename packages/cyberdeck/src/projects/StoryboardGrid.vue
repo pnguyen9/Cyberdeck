@@ -98,7 +98,7 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
           @dragover.prevent.stop
           @drop.prevent.stop="index < level.path.length - 1 && emit('dropOnPath', index + 1)"
         >
-          {{ entry.kind === 'loop' ? text.loop : `◆ ${entry.text}` }}
+          {{ entry.kind === 'loop' ? text.loop : text.block(entry.text) }}
         </button>
       </template>
     </nav>
@@ -215,7 +215,7 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
           </template>
           <template v-else>
             <span class="block-title">
-              {{ element.node.type === 'loop' ? text.loop : `◆ ${element.branches[0]?.text}` }}
+              {{ element.node.type === 'loop' ? text.loop : text.block(element.branches[0]?.text ?? '') }}
               <span class="block-numbers">{{ element.numbers }}</span>
               <span
                 v-if="element.isEndless"

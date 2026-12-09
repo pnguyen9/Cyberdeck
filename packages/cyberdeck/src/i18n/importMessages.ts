@@ -1,7 +1,9 @@
+import { listText } from '@cyberdeck/stage'
+
 const en = {
   shownAsText: (fileName: string) => `${fileName} is shown as text: check it, then import it.`,
   scenesPart: (names: string) => ` Scenes: ${names}.`,
-  importedScenes: (names: readonly string[]) => `Imported ${names.length === 1 ? 'the scene' : 'the scenes'} ${names.join(', ')}.`,
+  importedScenes: (names: readonly string[]) => `Imported ${names.length === 1 ? 'the scene' : 'the scenes'} ${listText(names, 'en')}.`,
   importedChapters: (titles: readonly string[]) => `Imported ${titles.length === 1 ? `1 chapter: ${titles.join(', ')}` : `${String(titles.length)} chapters: ${titles.join(', ')}`}.`,
   importedPages: (pageCount: number, chapterTitle: string | null) => `Imported ${String(pageCount)} pages at the end of ${chapterTitle ?? 'the chapter'}.`,
   replacedChapter: (chapterTitle: string | null, pageCount: number) => `${chapterTitle ?? 'the chapter'} was replaced by the text imported: ${String(pageCount)} pages.`,
@@ -12,7 +14,7 @@ const en = {
   importAs: 'Import as',
   textLanguage: 'Language of the text',
   languageSaid: 'as its first line says',
-  takesPlacesOf: (titles: readonly string[], language: string) => `In ${language}, this text goes in place of ${titles.join(', ')} (not written in ${language} yet). To put it elsewhere, choose “In place of a chapter”.`,
+  takesPlacesOf: (titles: readonly string[], language: string) => `In ${language}, this text goes in place of ${listText(titles, 'en')} (not written in ${language} yet). To put it elsewhere, choose “In place of a chapter”.`,
   laidOverByPlace: (language: string) => `A whole story in ${language}: its chapters take the places of the story’s, in order, those already written in ${language} included.`,
   comesAfter: (count: number, language: string) => `The story is already written in ${language}: these chapters come after its ${count === 1 ? 'chapter' : `${String(count)} chapters`}. A translation? Pick its language above.`,
   nowShownIn: (language: string) => ` The story is now shown in ${language}.`,
@@ -50,7 +52,7 @@ const fr: ImportMessages = {
   importAs: 'Importer en tant que',
   textLanguage: 'Langue du texte',
   languageSaid: 'indiquée par sa première ligne',
-  takesPlacesOf: (titles, language) => `En ${language}, ce texte prend la place de ${titles.join(', ')} (pas encore écrit${titles.length <= 1 ? '' : 's'} en ${language}). Pour le placer ailleurs, choisissez «\u00a0À la place d’un chapitre\u00a0».`,
+  takesPlacesOf: (titles, language) => `En ${language}, ce texte prend la place de ${listText(titles, 'fr')} (pas encore écrit${titles.length <= 1 ? '' : 's'} en ${language}). Pour le placer ailleurs, choisissez «\u00a0À la place d’un chapitre\u00a0».`,
   laidOverByPlace: language => `Une histoire entière en ${language}\u00a0: ses chapitres prennent la place de ceux de l’histoire, dans l’ordre, y compris ceux déjà écrits en ${language}.`,
   comesAfter: (count, language) => `L’histoire est déjà écrite en ${language}\u00a0: ces chapitres s’ajoutent après ${count <= 1 ? 'son chapitre' : `ses ${String(count)} chapitres`}. Une traduction\u00a0? Choisissez sa langue ci-dessus.`,
   nowShownIn: language => ` L’histoire est maintenant affichée en ${language}.`,

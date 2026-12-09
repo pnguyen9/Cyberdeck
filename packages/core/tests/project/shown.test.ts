@@ -14,6 +14,7 @@ import {
   shownWhen,
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
+import { englishStoryWords } from '../englishStoryWords'
 import { storyFromText } from '../runtime/storyFromText'
 import { required } from '../../src/required'
 import { omit } from '../../src/omit'
@@ -42,7 +43,7 @@ describe('what players may see', () => {
   it('is what the definitions say once edited: a name taken out of them is no longer shown', () => {
     const { project, chapters } = storyFromText(STORY)
     const text = definitionsText(project, chapters).replace('[shown: Bag, endings reached]', '[shown: Bag]')
-    const preview = previewDefinitions(text, project, chapters, monospaceLayout)
+    const preview = previewDefinitions(text, project, { documents: chapters, words: englishStoryWords }, monospaceLayout)
     const edited = applyDefinitions(preview, project, countingEnvironment({ idPrefix: 'edit' }))
     expect([edited.shown.always.length, edited.shown.endings]).toEqual([1, null])
   })

@@ -13,6 +13,7 @@ import {
   type StoredPage,
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
+import { englishStoryWords } from '../englishStoryWords'
 import { required } from '../../src/required'
 
 const NOW = '2026-10-26T12:00:00.000Z'
@@ -33,7 +34,7 @@ function edit(
   text: string,
 ) {
   const chapter = required(state.chapters[0])
-  const preview = previewNodeEdit(text, state.project, state.chapters, chapter.id, target, monospaceLayout)
+  const preview = previewNodeEdit(text, state.project, state.chapters, chapter.id, target, monospaceLayout, englishStoryWords)
   return {
     preview,
     applied: preview.hasErrors ? null : applyNodeEdit(preview, state.project, state.chapters, chapter.id, target, state.environment),

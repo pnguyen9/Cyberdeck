@@ -472,7 +472,7 @@ const pagesWord = (count: number) => common.value.pageCount(count)
           <StoryboardGrid
             v-else-if="level !== null"
             :level="level"
-            :chapter-title="isScene ? common.sceneLabel(`${chapter.title}`) : chapter.title ?? common.untitledChapter"
+            :chapter-title="isScene ? common.sceneLabel(chapter.title ?? '') : chapter.title ?? common.untitledChapter"
             :focused-id="focusedId"
             :selected-ids="selectedIds"
             :editing-id="editingId"

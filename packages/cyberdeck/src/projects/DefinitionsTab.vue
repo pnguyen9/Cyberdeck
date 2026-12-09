@@ -59,10 +59,11 @@ watch(storedText, text => {
 })
 /** Worked out once for the project as stored, not on every key typed. */
 const words = computed(() => storyWords[locale.value])
-const knownNames = computed(() => knownNamesFor(project.value, documents.value, undefined, words.value))
+const places = computed(() => ({ documents: documents.value, words: words.value }))
+const knownNames = computed(() => knownNamesFor(project.value, places.value))
 const allNames = computed(() => indexNames(project.value, documents.value))
 const preview = computed(() =>
-  previewDefinitions(draft.value, project.value, documents.value, layout, {
+  previewDefinitions(draft.value, project.value, places.value, layout, {
     baseText: baseText.value,
     knownNames: knownNames.value,
     index: allNames.value,
@@ -259,7 +260,7 @@ useUnsavedChanges(() => hasChanges.value, ask)
     <p
       v-if="checkedCss.classes.length > 0"
       class="muted"
-    >{{ text.stylesFromCss(checkedCss.classes.join(', ')) }}</p>
+    >{{ text.stylesFromCss(checkedCss.classes) }}</p>
     <ul
       v-if="checkedCss.dropped.length > 0"
       class="problems"

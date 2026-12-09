@@ -10,6 +10,8 @@ const en = {
   playOption: (option: string) => `Play from a path that offers “${option}” (here, the values held do not allow it)`,
   forwardOnly: 'The story only goes forward here',
   theEnd: 'The end',
+  /** The card of an ending the story names. */
+  namedEnding: (ending: string) => `★ ${ending}`,
   showValues: 'What the journal showed here',
   fromCardToCard: 'move from card to card',
   turnPage: 'turn a page',
@@ -18,6 +20,8 @@ const en = {
   pageRight: 'Page to the right',
   pageUp: 'Page above',
   pageDown: 'Page below',
+  /** The tooltip of a strip at an edge: the page it turns to, and the keys that do the same. */
+  pageStrip: (page: string, ctrl: string, key: string) => `${page} (${ctrl} + ${key})`,
   pointCard: (chapter: string, decision: string, playKey: string | null) => `${chapter}, ${decision}: ${playKey === null ? 'the story only goes forward here' : `${playKey} to play from here`}`,
 }
 
@@ -34,6 +38,7 @@ const fr: MapMessages = {
   playOption: option => `Jouer à partir d’un parcours qui propose « ${option} » (ici, les valeurs actuelles ne le permettent pas)`,
   forwardOnly: 'Ici, l’histoire ne fait qu’avancer',
   theEnd: 'Fin',
+  namedEnding: ending => `★ ${ending}`,
   showValues: 'Contenu du journal à cet endroit',
   fromCardToCard: 'passer d’une carte à l’autre',
   turnPage: 'tourner une page',
@@ -42,6 +47,7 @@ const fr: MapMessages = {
   pageRight: 'Page de droite',
   pageUp: 'Page au-dessus',
   pageDown: 'Page en dessous',
+  pageStrip: (page, ctrl, key) => `${page} (${ctrl} + ${key})`,
   pointCard: (chapter, decision, playKey) => `${chapter}, ${decision}\u00a0: ${playKey === null ? 'ici, l’histoire ne fait qu’avancer' : `${playKey} pour jouer à partir d’ici`}`,
 }
 

@@ -323,7 +323,7 @@ const formatDate = (date: string) => new Date(date).toLocaleString(locale.value,
             <span class="project-name">{{ project.name }}</span>
             <span class="muted">
               {{ common.chapterCount(project.chapterOrder.length) }}
-              · {{ languagesOf(project).map(code => languageName(code, locale) ?? code).join(', ') }}
+              · {{ text.languages(languagesOf(project).map(code => languageName(code, locale) ?? code)) }}
               · {{ text.changedOn(formatDate(project.updatedAt)) }}
             </span>
           </button>

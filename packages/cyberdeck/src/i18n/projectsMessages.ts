@@ -1,3 +1,5 @@
+import { listText } from '@cyberdeck/stage'
+
 /** The list of projects, and a project that cannot be opened. */
 const en = {
   projects: 'Projects',
@@ -16,6 +18,8 @@ const en = {
   previewDataErased: (name: string, erased: { saves: boolean; progress: boolean }) => erased.saves && erased.progress
     ? `The saves and progress of the previews of ${name} were erased.`
     : erased.saves ? `The saves of the previews of ${name} were erased.` : `The progress of the previews of ${name} was erased: endings, map, gallery, pages read and memories.`,
+  /** The languages a story is written in, by their names. */
+  languages: (names: readonly string[]) => listText(names, 'en'),
   changedOn: (date: string) => `changed ${date}`,
   newProject: 'New project',
   name: 'Name',
@@ -67,6 +71,7 @@ const fr: ProjectsMessages = {
   previewDataErased: (name, erased) => erased.saves && erased.progress
     ? `Les sauvegardes et la progression des aperçus de ${name} ont été effacées.`
     : erased.saves ? `Les sauvegardes des aperçus de ${name} ont été effacées.` : `La progression des aperçus de ${name} a été effacée\u00a0: fins, carte, galerie, pages lues et souvenirs.`,
+  languages: names => listText(names, 'fr'),
   changedOn: date => `modifié le ${date}`,
   newProject: 'Nouveau projet',
   name: 'Nom',

@@ -23,6 +23,7 @@ const text = useMessages(detailsMessages)
 const common = useMessages(commonMessages)
 
 const included = computed(() => chapters.value.filter(chapter => !excludedChapterIds.value.includes(chapter.id)))
+const sceneTitles = computed(() => scenes.value.map(scene => scene.title ?? ''))
 
 /**
  * The story's languages, each with the chapters shipped and scenes it has no text for yet: a
@@ -143,7 +144,7 @@ function exportGame() {
         v-if="scenes.length > 0"
         class="muted"
       >
-        {{ text.scenesToo(scenes.length, scenes.map(scene => scene.title).join(', ')) }}
+        {{ text.scenesToo(sceneTitles) }}
       </p>
     </fieldset>
     <fieldset

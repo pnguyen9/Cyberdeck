@@ -54,13 +54,14 @@ export function previewNodeEdit(
   chapterId: string,
   target: NodeEditTarget,
   layout: PageLayout,
+  words: StoryWords,
   knownNames?: KnownNames,
 ): ImportPreview {
   const chapter = chapters.find(candidate => candidate.id === chapterId)
   const preview = previewImport(text, project, layout, {
     isInsideLoop: chapter !== undefined && editsInsideLoop(chapter, target),
     scenes: chapters,
-    knownNames: knownNames ?? knownNamesForEdit(project, chapters, chapterId, target),
+    knownNames: knownNames ?? knownNamesForEdit(project, chapters, chapterId, target, words),
   })
   // A page edited lies inside a chapter: a heading or a condition on the whole chapter has no place there.
   const onlyIfLine = preview.result.chapters.some(edited => edited.condition !== undefined)
@@ -84,12 +85,12 @@ export function knownNamesForEdit(
   chapters: readonly ChapterDocument[],
   chapterId: string,
   target: NodeEditTarget,
-  words?: StoryWords,
+  words: StoryWords,
 ): KnownNames {
   const edited = target.type === 'replace'
     ? { documentId: chapterId, nodeId: target.nodeId }
     : target.type === 'whole' ? { documentId: chapterId } : undefined
-  return knownNamesFor(project, chapters, edited, words)
+  return knownNamesFor(project, { documents: chapters, words, ...(edited === undefined ? {} : { replacing: edited }) })
 }
 
 /**

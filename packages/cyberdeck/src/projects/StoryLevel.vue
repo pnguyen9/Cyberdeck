@@ -14,6 +14,7 @@ import { renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { storyLevelMessages } from '../i18n/storyLevelMessages'
 import { commonMessages } from '../i18n/commonMessages'
+import { storyWords } from '../i18n/storyWords'
 import { problemMessage } from '../importing/problemMessages'
 import { actionFor, firstKeysOf, type ShortcutId } from '../shortcuts/shortcuts'
 import { useShortcuts } from '../shortcuts/shortcutStore'
@@ -42,9 +43,7 @@ const languageName = computed(() => languageName_(language.value, locale.value) 
 /** Every language of the story, named, when there are several: removing a chapter removes it in all of them. */
 const everyLanguage = computed(() =>
   languagesOf(project.value).length > 1
-    ? languagesOf(project.value)
-        .map(code => languageName_(code, locale.value) ?? code)
-        .join(', ')
+    ? languagesOf(project.value).map(code => languageName_(code, locale.value) ?? code)
     : null,
 )
 const locale = useLocale()
@@ -175,9 +174,10 @@ watch(focused, document => {
   renaming.value = null
   removingId.value = null
 }, { immediate: true })
-const conditionPreview = computed(() =>
-  previewChapterCondition(conditionDraft.value, project.value, layout, documents.value, open.environment),
-)
+const conditionPreview = computed(() => {
+  const places = { documents: documents.value, words: storyWords[locale.value] }
+  return previewChapterCondition(conditionDraft.value, project.value, layout, places, open.environment)
+})
 
 async function applyCondition(chapterIds: readonly string[]) {
   const { condition, problems } = conditionPreview.value
@@ -377,7 +377,7 @@ function onKeydown(event: KeyboardEvent) {
             <span
               v-else
               class="muted"
-            >{{ row.playedBy.length === 0 ? text.playedNowhere : text.playedBy(row.playedBy.join(', ')) }}</span>
+            >{{ row.playedBy.length === 0 ? text.playedNowhere : text.playedBy(row.playedBy) }}</span>
           </button>
         </div>
       </template>
@@ -449,11 +449,11 @@ function onKeydown(event: KeyboardEvent) {
         <p
           v-if="isScene && focusedPlayers.length > 0"
           class="warning"
-        >{{ text.scenePlayedBy(focusedPlayers.join(', '), focusedPlayers.length) }}</p>
+        >{{ text.scenePlayedBy(focusedPlayers) }}</p>
         <p
           v-if="focusedMovedDefinitions.length > 0"
           class="muted"
-        >{{ text.declarationsMove(focusedMovedDefinitions.join(', ')) }}</p>
+        >{{ text.declarationsMove(focusedMovedDefinitions) }}</p>
         <div class="actions">
           <button
             class="button danger small"

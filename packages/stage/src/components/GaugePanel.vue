@@ -107,7 +107,7 @@ function emitSizes() {
         aria-valuemax="100"
         :aria-valuenow="Math.round(gauge.share * 100)"
         :aria-valuetext="gauge.numbers === null
-          ? `${Math.round(gauge.share * 100)}%`
+          ? text.gaugePercent(Math.round(gauge.share * 100))
           : text.gaugeNumbers(gauge.numbers.held, gauge.numbers.maximum)"
       >
         <div class="heading">

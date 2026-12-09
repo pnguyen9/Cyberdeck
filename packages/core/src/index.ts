@@ -136,6 +136,7 @@ export {
   type AppliedImport,
   type ImportPreview,
   type ImportTarget,
+  type NamePlaces,
   type ReplacedPart,
 } from './project/projectEdits'
 export {
@@ -172,7 +173,7 @@ export {
   describeStageCommand,
   describeUnset,
 } from './storyboard/describeNodes'
-export { ENGLISH_STORY_WORDS, type StoryWords } from './storyboard/storyWords'
+export type { StoryWords } from './storyboard/storyWords'
 export {
   CHAPTER_START,
   insertNodes,

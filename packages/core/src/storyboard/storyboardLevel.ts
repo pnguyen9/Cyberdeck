@@ -1,5 +1,4 @@
 import { alwaysStops } from '../format/readingFlow'
-import { ENGLISH_STORY_WORDS } from './storyWords'
 import {
   flattenStoredNodes,
   innerListsOf,
@@ -94,7 +93,7 @@ export function storyboardLevel(
   options: LevelOptions,
 ): StoryboardLevel | null {
   const entries = storyboardEntries(chapter, project, options)
-  const words = options.words ?? ENGLISH_STORY_WORDS
+  const { words } = options
   const entriesById = new Map(entries.map(entry => [entry.id, entry]))
   const isUnreachable = (nodeId: string) => options.unreachableIds?.has(nodeId) ?? false
 

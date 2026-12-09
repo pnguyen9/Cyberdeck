@@ -21,7 +21,7 @@ import {
   type StoredListChange,
   type StoredTake,
 } from '../format/storyFormat'
-import { ENGLISH_STORY_WORDS, type StoryWords } from './storyWords'
+import type { StoryWords } from './storyWords'
 
 /** Short descriptions of what nodes do, in the words of the writing syntax, for the storyboard. */
 
@@ -282,7 +282,7 @@ export function describeDefinition(
   kind: DefinitionKind,
   definedId: string,
   project: ProjectDocument,
-  words: StoryWords = ENGLISH_STORY_WORDS,
+  words: StoryWords,
 ): string {
   if (kind === 'decision') {
     const decision = project.decisions.find(candidate => candidate.id === definedId)
@@ -305,7 +305,7 @@ export function describeUnset(
   decisionId: string,
   valueId: string | null,
   project: ProjectDocument,
-  words: StoryWords = ENGLISH_STORY_WORDS,
+  words: StoryWords,
 ): string {
   const decision = project.decisions.find(candidate => candidate.id === decisionId)
   return valueId === null

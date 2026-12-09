@@ -16,6 +16,7 @@ import {
   type ProjectDocument,
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
+import { englishStoryWords } from '../englishStoryWords'
 import { required } from '../../src/required'
 import { omit } from '../../src/omit'
 
@@ -48,7 +49,8 @@ function importIn(text: string, project: ProjectDocument, stored: readonly Chapt
   const views = [...project.chapterOrder, ...project.sceneOrder].map(id =>
     chapterIn(required(stored.find(chapter => chapter.id === id)), language, project),
   )
-  const preview = previewImport(text, project, monospaceLayout, { language, scenes: views, documents: views })
+  const places = { documents: views, words: englishStoryWords }
+  const preview = previewImport(text, project, monospaceLayout, { language, scenes: views, places })
   expect(preview.problems.filter(problem => problem.severity === 'error')).toEqual([])
   const applied = applyImport(
     preview,

@@ -13,6 +13,8 @@ import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef } from 
 import StagePicture from './StagePicture.vue'
 import { marksTile, MOUSE_BUTTON, type Bindings } from '../input/bindings'
 import { createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
+import { useMessages } from '../i18n/locale'
+import { playerMessages } from '../i18n/playerMessages'
 
 /**
  * A choice shown as rows of picture buttons. Each place shows the picture its list names, or the
@@ -87,9 +89,11 @@ function onTileButton(event: MouseEvent, number: number | null) {
 }
 
 const tileSize = computed(() => gridTileSize(props.area, props.grid.columns, props.grid.rows))
+const text = useMessages(playerMessages)
 const tiles = computed(() => props.items.map((item, index) => ({
   number: index + 1,
   item,
+  label: text.value.gridTile(index + 1, item),
   url: props.grid.characterId === null || item === '' ? null : props.catalog.expressionUrlByName(props.grid.characterId, item),
 })))
 
@@ -140,7 +144,7 @@ function onKeydown(event: KeyboardEvent) {
       class="tile"
       role="gridcell"
       :tabindex="tile.number === focused ? 0 : -1"
-      :aria-label="tile.item === '' ? String(tile.number) : `${tile.number}: ${tile.item}`"
+      :aria-label="tile.label"
       :style="{ width: `${tileSize}px`, height: `${tileSize}px`, fontSize: `${Math.max(10, Math.floor(tileSize / 3))}px` }"
       :data-number="tile.number"
       @focus="focused = tile.number"

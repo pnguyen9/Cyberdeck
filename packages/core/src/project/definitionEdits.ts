@@ -13,7 +13,7 @@ import { declarationKind } from '../importer/readControl'
 import type { PageLayout } from '../pagination/paginate'
 import type { KnownNames } from '../importer/checkReferences'
 import { homeOf, indexNames, type IndexedName } from './nameIndex'
-import { previewImport, type ImportPreview } from './projectEdits'
+import { previewImport, type ImportPreview, type NamePlaces } from './projectEdits'
 import { required } from '../required'
 
 /**
@@ -62,13 +62,14 @@ function declaredNamesIn(text: string): Record<keyof DefinitionIds, Set<string>>
 export function previewDefinitions(
   text: string,
   project: ProjectDocument,
-  documents: readonly ChapterDocument[],
+  places: Omit<NamePlaces, 'replacing'>,
   layout: PageLayout,
   options: { baseText?: string; knownNames?: KnownNames; index?: readonly IndexedName[] } = {},
 ): DefinitionsPreview {
+  const { documents } = places
   const preview = previewImport(text, project, layout, {
     scenes: documents,
-    documents,
+    places,
     ...(options.knownNames === undefined ? {} : { knownNames: options.knownNames }),
   })
   const problems: ImportProblem[] = [...preview.problems]

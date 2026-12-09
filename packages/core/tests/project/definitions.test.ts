@@ -24,6 +24,7 @@ import {
   type ProjectDocument,
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
+import { englishStoryWords } from '../englishStoryWords'
 import { required } from '../../src/required'
 
 const NOW = '2026-10-28T12:00:00.000Z'
@@ -97,6 +98,7 @@ describe('where definitions live', () => {
       chapter.id,
       target,
       monospaceLayout,
+      englishStoryWords,
     )
     expect(preview.problems).toEqual([])
     const applied = applyNodeEdit(preview, state.project, state.chapters, chapter.id, target, state.environment)
@@ -116,6 +118,7 @@ describe('where definitions live', () => {
       required(state.chapters[1]).id,
       { type: 'insert', slot: { containerId: null, index: 0 } },
       monospaceLayout,
+      englishStoryWords,
     )
     expect(preview.problems).toEqual([
       { severity: 'error', code: 'duplicateDecision', line: 1, subject: 'Clues', suggestion: 'Chapter 1 · at the start' },
@@ -126,7 +129,15 @@ describe('where definitions live', () => {
     const state = projectFrom(STORY)
     const chapter = required(state.chapters[0])
     const target = { type: 'replace' as const, nodeId: required(definitionNodes(chapter)[0]).id }
-    const dropsKey = previewNodeEdit('[decision multi: Clues = Letter]', state.project, state.chapters, chapter.id, target, monospaceLayout)
+    const dropsKey = previewNodeEdit(
+      '[decision multi: Clues = Letter]',
+      state.project,
+      state.chapters,
+      chapter.id,
+      target,
+      monospaceLayout,
+      englishStoryWords,
+    )
     expect(dropsKey.problems).toEqual([{ severity: 'error', code: 'decisionValueStillUsed', line: 1, subject: 'Clues: Key' }])
     const addsMap = previewNodeEdit(
       '[decision multi: Clues = Letter | Key | Map]',
@@ -135,6 +146,7 @@ describe('where definitions live', () => {
       chapter.id,
       target,
       monospaceLayout,
+      englishStoryWords,
     )
     expect(addsMap.problems).toEqual([])
     const applied = applyNodeEdit(addsMap, state.project, state.chapters, chapter.id, target, state.environment)
@@ -150,6 +162,7 @@ describe('where definitions live', () => {
       required(state.chapters[1]).id,
       { type: 'insert', slot: { containerId: null, index: 0 } },
       monospaceLayout,
+      englishStoryWords,
     )
     expect(preview.problems).toEqual([])
     const applied = applyNodeEdit(
@@ -225,7 +238,7 @@ describe('what 1.1.0 was reviewed for', () => {
     const preview = previewDefinitions(
       '[decision: Route = Marie | Jules]\n[style: Whisper = italic, grey]',
       project,
-      [required(chapters[0]), moved],
+      { documents: [required(chapters[0]), moved], words: englishStoryWords },
       monospaceLayout,
       {
         baseText: '[decision: Route = Marie | Jules]\n[style: Whisper = italic, grey]',
@@ -241,7 +254,7 @@ describe('the definitions tab', () => {
     const keepsAll = previewDefinitions(
       '[decision: Route = Marie | Jules]\n[style: Whisper = italic]\n[decision: Mood = Calm]',
       project,
-      chapters,
+      { documents: chapters, words: englishStoryWords },
       monospaceLayout,
     )
     expect(keepsAll.problems).toEqual([])
@@ -251,9 +264,10 @@ describe('the definitions tab', () => {
     expect(saved.styles.find(style => style.name === 'Whisper')?.properties).toEqual(['italic'])
     expect(saved.chapterOrder).toEqual(project.chapterOrder)
 
-    const dropsRoute = previewDefinitions('[style: Whisper = italic, grey]', project, chapters, monospaceLayout)
+    const places = { documents: chapters, words: englishStoryWords }
+    const dropsRoute = previewDefinitions('[style: Whisper = italic, grey]', project, places, monospaceLayout)
     expect(dropsRoute.problems).toEqual([{ severity: 'error', code: 'definitionStillUsed', line: 0, subject: 'Route' }])
-    const takesPages = previewDefinitions('Hello.\n[decision multi: Clues = Letter]', project, chapters, monospaceLayout)
+    const takesPages = previewDefinitions('Hello.\n[decision multi: Clues = Letter]', project, places, monospaceLayout)
     expect(takesPages.problems.map(problem => problem.code)).toEqual([
       'definitionStillUsed',
       'definitionStillUsed',
@@ -285,7 +299,7 @@ describe('the index of names', () => {
     const index = indexNames(project, chapters)
     const clues = required(index.find(name => name.kind === 'decision' && name.name === 'Clues'))
     expect(clues.uses.map(entry => entry.role)).toEqual(['declared', 'set', 'tested'])
-    const labels = placeLabels(required(chapters[0]), project)
+    const labels = placeLabels(required(chapters[0]), project, englishStoryWords)
     expect(clues.uses.map(entry => entry.nodeId === null ? null : labels.get(entry.nodeId) ?? null)).toEqual([
       'at the start',
       'after 2a',

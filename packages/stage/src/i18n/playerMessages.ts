@@ -1,3 +1,5 @@
+import { listText } from './listText'
+
 /** The player view: its menu, its notices and the buttons of the end screen. */
 const en = {
   back: '◀ Back',
@@ -20,6 +22,10 @@ const en = {
   stateRemembered: 'Memories',
   stateEndingsSeen: 'Endings seen',
   stateNone: 'none',
+  /** The memories kept, or the endings seen. */
+  stateList: (names: readonly string[]) => listText(names, 'en'),
+  /** A tile of a grid of picture buttons, by its number and the picture on it. */
+  gridTile: (number: number, item: string) => item === '' ? String(number) : `${String(number)}: ${item}`,
   stateEditable: 'Change any of these to try the story from here: the rest of the story uses the new values.',
   stateNotGiven: (defaultName: string) => defaultName === '' ? 'not given yet' : `not given yet (${defaultName})`,
   close: 'Close',
@@ -57,6 +63,8 @@ const en = {
   numberDecimals: (decimals: number) => decimals === 0 ? 'Whole numbers only' : `At most ${String(decimals)} ${decimals === 1 ? 'decimal' : 'decimals'}`,
   takenWhenTimeRunsOut: (option: string) => `${option}, taken when the time runs out`,
   gaugeNumbers: (held: string, maximum: string) => `${held} of ${maximum}`,
+  /** How full a gauge without numbers is, for a screen reader. */
+  gaugePercent: (percent: number) => `${String(percent)}%`,
   fullscreenUnavailable: 'Full screen is not available here.',
   gameModeLocked: 'This part is played as a game: no going back, saving or loading until it ends.',
   storyLocked: (untilEnding: boolean) => `Here the story only goes forward: no going back, saving or loading${untilEnding ? ' until you have reached an ending' : ''}.`,
@@ -83,6 +91,8 @@ const fr: PlayerMessages = {
   stateRemembered: 'Souvenirs',
   stateEndingsSeen: 'Fins vues',
   stateNone: 'vide',
+  stateList: names => listText(names, 'fr'),
+  gridTile: (number, item) => item === '' ? String(number) : `${String(number)}\u00a0: ${item}`,
   stateEditable: 'Modifiez ces valeurs pour essayer l’histoire à partir d’ici : la suite de l’histoire tiendra compte des nouvelles valeurs.',
   stateNotGiven: defaultName => defaultName === '' ? 'pas encore donné' : `pas encore donné (${defaultName})`,
   close: 'Fermer',
@@ -114,6 +124,7 @@ const fr: PlayerMessages = {
   numberDecimals: decimals => decimals === 0 ? 'Des nombres entiers seulement' : `Au plus ${String(decimals)} ${decimals <= 1 ? 'décimale' : 'décimales'}`,
   takenWhenTimeRunsOut: option => `${option} (sélection automatique à la fin du temps imparti)`,
   gaugeNumbers: (held, maximum) => `${held} sur ${maximum}`,
+  gaugePercent: percent => `${String(percent)}\u00a0%`,
   fullscreenUnavailable: 'Le plein écran n’est pas disponible ici.',
   gameModeLocked: 'Ce passage se joue comme un jeu\u00a0: ni retour en arrière, ni sauvegarde, ni chargement avant sa fin.',
   storyLocked: untilEnding => `Ici, l’histoire ne fait qu’avancer\u00a0: ni retour en arrière, ni sauvegarde, ni chargement${untilEnding ? ' avant d’avoir atteint une fin' : ''}.`,

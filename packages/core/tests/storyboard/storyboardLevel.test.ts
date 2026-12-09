@@ -15,6 +15,7 @@ import {
   unreachableNodes,
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
+import { englishStoryWords as words } from '../englishStoryWords'
 import { required } from '../../src/required'
 
 const NOW = '2026-10-27T12:00:00.000Z'
@@ -64,24 +65,24 @@ const STORY = [
 describe('storyboardLevel', () => {
   it('shows a condition as one block, its branches inside the frame while small', () => {
     const { project, chapter } = chapterOf(STORY)
-    expect(lanesShown(required(storyboardLevel(chapter, project, null, { blockPageLimit: 5 })).lanes)).toEqual([
+    expect(lanesShown(required(storyboardLevel(chapter, project, null, { blockPageLimit: 5, words })).lanes)).toEqual([
       'chapter: 1 One. / 2 choice / block 3–4 (3 pages): if Answer is A → 3a Yes one. 4a Yes two. | else → 3b No one. / 5 After.',
     ])
   })
 
   it('shows a block holding more pages than the limit as one card', () => {
     const { project, chapter } = chapterOf(STORY)
-    expect(shown(required(required(storyboardLevel(chapter, project, null, { blockPageLimit: 2 })).lanes[0]).elements)[2])
+    expect(shown(required(required(storyboardLevel(chapter, project, null, { blockPageLimit: 2, words })).lanes[0]).elements)[2])
       .toBe('block 3–4 (3 pages, one card): if Answer is A → — | else → —')
   })
 
   it('shows the branches of a block entered as lanes, with the path to it', () => {
     const { project, chapter } = chapterOf(STORY)
     const condition = required(chapter.nodes.find(node => node.type === 'condition'))
-    const level = required(storyboardLevel(chapter, project, condition.id, { blockPageLimit: 2 }))
+    const level = required(storyboardLevel(chapter, project, condition.id, { blockPageLimit: 2, words }))
     expect(level.path).toEqual([{ id: condition.id, kind: 'condition', text: 'if Answer is A' }])
     expect(lanesShown(level.lanes)).toEqual(['if Answer is A: 3a Yes one. / 4a Yes two.', 'else: 3b No one.'])
-    expect(storyboardLevel(chapter, project, 'gone', { blockPageLimit: 2 })).toBeNull()
+    expect(storyboardLevel(chapter, project, 'gone', { blockPageLimit: 2, words })).toBeNull()
   })
 })
 
@@ -130,13 +131,13 @@ describe('endings in the storyboard', () => {
   it('marks blocks whose routes end, and what comes after a block they all end in', () => {
     const { project, chapter } = chapterOf(lines)
     const unreachableIds = new Set([...unreachableNodes([chapter.nodes])].map(node => node.id))
-    const level = required(storyboardLevel(chapter, project, null, { blockPageLimit: 5, unreachableIds }))
+    const level = required(storyboardLevel(chapter, project, null, { blockPageLimit: 5, unreachableIds, words }))
     const [, block, after] = required(level.lanes[0]).elements
     expect(block?.kind === 'block' && [block.endingRouteCount, block.allRoutesEnd, block.isUnreachable]).toEqual([2, true, false])
     expect(after?.isUnreachable).toBe(true)
     expect(required(level.lanes[0]).stops).toBe(true)
 
-    const inside = required(storyboardLevel(chapter, project, required(block).id, { blockPageLimit: 5, unreachableIds }))
+    const inside = required(storyboardLevel(chapter, project, required(block).id, { blockPageLimit: 5, unreachableIds, words }))
     expect(inside.lanes.map(lane => lane.stops)).toEqual([true, true])
   })
 
@@ -144,7 +145,7 @@ describe('endings in the storyboard', () => {
     const withDeadPage = [...lines.slice(0, 6), 'Lost after the ending.', ...lines.slice(6)]
     const { project, chapter } = chapterOf(withDeadPage)
     const unreachableIds = new Set([...unreachableNodes([chapter.nodes])].map(node => node.id))
-    const level = required(storyboardLevel(chapter, project, null, { blockPageLimit: 1, unreachableIds }))
+    const level = required(storyboardLevel(chapter, project, null, { blockPageLimit: 1, unreachableIds, words }))
     const [, block] = required(level.lanes[0]).elements
     expect(block?.kind === 'block' && [block.isCollapsed, block.unreachablePageCount]).toEqual([true, 1])
   })
@@ -156,6 +157,7 @@ describe('endings in the storyboard', () => {
     const level = required(
       storyboardLevel(chapter, project, null, {
         blockPageLimit: 5,
+        words,
         unreachableIds: new Set([...unreachableNodes([chapter.nodes])].map(node => node.id)),
       }),
     )
@@ -188,6 +190,7 @@ describe('loops in the storyboard', () => {
     const { unreachable, endlessLoops } = readingFlow([chapter.nodes])
     const options = {
       blockPageLimit: 5,
+      words,
       unreachableIds: new Set([...unreachable].map(node => node.id)),
       endlessLoopIds: new Set([...endlessLoops].map(node => node.id)),
     }

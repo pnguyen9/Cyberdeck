@@ -1,3 +1,4 @@
+import { listText } from '@cyberdeck/stage'
 
 const en = {
   cssSaved: 'The CSS is saved.',
@@ -20,7 +21,7 @@ const en = {
   cssHelpClass: ', and a style declared above takes its class too,',
   cssExampleClass: '.whisper',
   cssHelpEnd: 'for Whisper. Only how text looks is kept: colours, fonts, shadows, borders, transforms, animations. Nothing is loaded from outside, and the player\'s own buttons and panels are never touched.',
-  stylesFromCss: (classes: string) => `Styles from the CSS: ${classes}.`,
+  stylesFromCss: (classes: readonly string[]) => `Styles from the CSS: ${listText(classes, 'en')}.`,
   leftOut: 'Left out:',
   pagesTooLong: (count: number) => count === 1
     ? '1 page was cut before its style grew larger or a value it shows grew longer, and no longer fits the text box. Edit it in the storyboard and save: the page is cut again.'
@@ -72,7 +73,7 @@ const fr: DefinitionsMessages = {
   cssHelpClass: ', et chaque style déclaré ci-dessus a aussi sa classe, par exemple',
   cssExampleClass: '.murmure',
   cssHelpEnd: 'pour le style Murmure. Seule l’apparence du texte est conservée\u00a0: couleurs, polices, ombres, bordures, transformations, animations. Rien n’est chargé depuis l’extérieur, et les boutons et panneaux propres au jeu ne sont jamais modifiés.',
-  stylesFromCss: classes => `Styles définis dans le CSS\u00a0: ${classes}.`,
+  stylesFromCss: classes => `Styles définis dans le CSS\u00a0: ${listText(classes, 'fr')}.`,
   leftOut: 'Ignoré\u00a0:',
   pagesTooLong: count => count <= 1
     ? 'Une page a été découpée avant que son style ne grandisse ou qu’une valeur qu’elle affiche ne s’allonge\u00a0: elle ne tient plus dans la zone de texte. Ouvrez-la dans le storyboard et enregistrez-la pour la redécouper.'

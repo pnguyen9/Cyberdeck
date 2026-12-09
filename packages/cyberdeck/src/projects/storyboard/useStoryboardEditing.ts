@@ -68,7 +68,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
     editing.value === null || editKnownNames.value === null
       ? null
       : previewNodeEdit(editing.value.text, project.value, documents.value, editing.value.chapterId, editing.value.target, layout,
-        editKnownNames.value),
+        words(), editKnownNames.value),
   )
   const editPageCount = computed(() =>
     editPreview.value?.result.chapters.flatMap(written => flattenNodes(written.nodes)).filter(node => node.type === 'page').length ?? 0,
