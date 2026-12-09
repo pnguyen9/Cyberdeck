@@ -387,3 +387,26 @@ One line per task, added in the task's own commit.
   partial-game, counters-voice-video, interface-size, map-going-back. Item 1 is done. Next: item 2, PlayerView's
   saves and progress into `useSaves` and its cues into `useCues` behind an audio port (with the pictures-ahead
   and save-file timers).
+- Item 2 (2026-12-09): saves, progress and cues out of `PlayerView.vue` (2,043 lines, now 1,626), this commit.
+  In `packages/stage/src/player/`: `useProgress` (pages read and whether the page shown was, the map's
+  choices and the option waiting, endings, memories, lasting values, illustrations, `time away`, the
+  chained progress writes, the State panel's hand changes), `useSaves` (the chained autosave with its
+  stage picture, opening the slots under the locks, picking a slot, resuming, the save file and its
+  name, its address freed a minute after the Save panel closes on the injected `Scheduler`),
+  `useCues` (sounds, the voice line and the line held under a video, the video and its end, reading
+  aloud, the line heard again on coming back) behind the `AudioPort` (`audioPort.ts`), with shakes and
+  flashes handed to the view as keyframes from `stageEffects.ts`, and `usePicturesAhead` (the pictures
+  of the stops ahead on the injected `Scheduler` and `Clock`, looking less far when slow). Browser
+  adapters bound by PlayerView: `src/platform/browserAudio.ts` (`new Audio`, `speechSynthesis`) and
+  `browserSaveFiles.ts` (object URLs); the date comes in as `now`. Sounds, the voice, the pictures
+  ahead and the save file are stopped or let go when the player's scope ends. Tests:
+  `stage/tests/playerCues.test.ts` (17) and `playerSaves.test.ts` (11), with `tests/effectScopes.ts`
+  shared by the presenter tests, 781 in all; typecheck passes; ESLint 0 errors on the changed files,
+  PlayerView keeps one warning (size, 1,409 counted lines), the new files none. These checks pass:
+  saves, looks-auto-saves, text, going-back, counters-voice-video, journal-lasting-forget,
+  partial-game, end-new-game, map, turnover, stage-layers, animated-picture, player-settings, sounds,
+  pictures-ready, progress-file, time-away, screen-effects, names-timed-accessibility, map-going-back,
+  map-pages, preview-map, upper-body, illustrations, state-edit, auto-choice, title-cards, game-mode,
+  no-going-back, shortcuts, menu-buttons; desktop checks (`video-desktop` among them) not run on this
+  machine. Item 2 is done. Next: item 3, StoryboardTab into `useStoryboardEditing` and
+  `useStoryboardSelection`.

@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { effectScope, nextTick, ref, shallowRef, type EffectScope } from 'vue'
+import { nextTick, ref, shallowRef } from 'vue'
 import type { Counter, PlayerStep } from '@cyberdeck/core'
 import { playerMessages } from '../src/i18n/playerMessages'
 import { defaultPlayerSettings, type PlayerSettings } from '../src/settings/playerSettings'
@@ -8,23 +8,10 @@ import { useAskedNumber } from '../src/player/useAskedNumber'
 import { useMenuFolding } from '../src/player/useMenuFolding'
 import { useNewGameQuestion } from '../src/player/useNewGameQuestion'
 import { NOTICE_MILLISECONDS, useNotice } from '../src/player/useNotice'
+import { inScope, stopScopes } from './effectScopes'
 import { createFakeTimers } from './fakeTimers'
 
-const scopes: EffectScope[] = []
-afterEach(() => {
-  scopes.splice(0).forEach(scope => scope.stop())
-})
-
-/** Runs a presenter in an effect scope, stopped after the test, as a component's setup would. */
-function inScope<Presenter>(create: () => Presenter): Presenter {
-  const scope = effectScope()
-  scopes.push(scope)
-  const presenter = scope.run(create)
-  if (presenter === undefined) {
-    throw new Error('The effect scope ran nothing')
-  }
-  return presenter
-}
+afterEach(stopScopes)
 
 const END: PlayerStep = { type: 'end', endingId: null }
 
@@ -283,7 +270,7 @@ describe('notices', () => {
     const notice = inScope(() => useNotice(timers.scheduler))
     notice.show('Saved.')
     expect(timers.waitingCount()).toBe(1)
-    scopes.splice(0).forEach(scope => scope.stop())
+    stopScopes()
     expect(timers.waitingCount()).toBe(0)
   })
 })

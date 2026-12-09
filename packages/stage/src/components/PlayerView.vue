@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, provide, ref, shallowRef, useTemplateRef, watch } from 'vue'
+import { computed, onMounted, onUnmounted, provide, ref, useTemplateRef, watch } from 'vue'
 import { describeInput, firstKeyOf, isPlainKeyPress, type PlayerAction } from '../input/bindings'
 import { usePlayerInput, type PlayerPanel } from '../input/usePlayerInput'
 import { createTouchTracker } from '../input/touchTracker'
@@ -9,50 +9,29 @@ import { storyLocale, storyMessages } from '../i18n/storyMessages'
 import { defaultPlayerSettings, drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
 import {
   createStageCatalog,
-  emptyProgress,
-  recordChoiceReached,
-  recordOptionPicked,
-  recordEndReached,
   minutesAway,
-  recordPlaying,
   countedEndingCount,
   isMissingChapters,
-  recordIllustrationSeen,
   hasJournal,
-  recordLasting,
-  recordMemories,
-  recordPageRead,
   checkAuthorCss,
   normalizeName,
   RESERVED_STYLE_NAMES,
-  safeFileName,
-  stateFromSave,
   styleClassName,
   StoryRuntime,
-  toSave,
-  withLasting,
-  makesMapPoints,
-  stagesAhead,
-  EFFECT_DEFAULTS,
   MAXIMUM_ASKED_NAME_LENGTH,
-  type Cue,
-  type PendingOption,
   type PlayableStory,
-  type ProgressData,
-  type RestoreOutcome,
   type SaveData,
-  type StageState,
   type StoredPage,
   type HeldChange,
 } from '@cyberdeck/core'
-import { AUTOSAVE_SLOT, MANUAL_SLOTS, type SaveStore } from '../saveStore'
+import type { SaveStore } from '../saveStore'
 import { stagePicture } from '../stagePicture'
 import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../textboxLayout'
 import BacklogPanel, { type BacklogLine } from './BacklogPanel.vue'
 import JournalPanel from './JournalPanel.vue'
 import ChoiceMenu from './ChoiceMenu.vue'
 import GridMenu, { gridTileSize } from './GridMenu.vue'
-import SaveLoadPanel, { type SlotSummary } from './SaveLoadPanel.vue'
+import SaveLoadPanel from './SaveLoadPanel.vue'
 import SettingsPanel from './SettingsPanel.vue'
 import StatePanel from './StatePanel.vue'
 import MusicPlayer from './MusicPlayer.vue'
@@ -67,11 +46,18 @@ import { preparePicture } from './animatedPictures'
 import { spriteFeet } from './spriteFeet'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
 import { createBrowserClock, createBrowserScheduler } from '../platform/browserTimers'
+import { createBrowserAudio } from '../platform/browserAudio'
+import { createBrowserSaveFiles } from '../platform/browserSaveFiles'
 import { useAskedName } from '../player/useAskedName'
 import { useAskedNumber } from '../player/useAskedNumber'
 import { useMenuFolding } from '../player/useMenuFolding'
 import { useNewGameQuestion } from '../player/useNewGameQuestion'
 import { useNotice } from '../player/useNotice'
+import { useCues } from '../player/useCues'
+import { usePicturesAhead } from '../player/usePicturesAhead'
+import { useProgress } from '../player/useProgress'
+import { useSaves } from '../player/useSaves'
+import { flashAnimation, shakeAnimation, type StageEffectCue } from '../player/stageEffects'
 import type { StyledPart } from '../textRuns'
 
 const props = defineProps<{
@@ -119,19 +105,38 @@ const catalog = createStageCatalog(props.story)
 const openPanel = ref<PlayerPanel>('none')
 /** The text box and the menu hidden, to look at the picture; any input shows them again. */
 const isTextHidden = ref(false)
-/** The video over the whole screen, and its captions: the text waits until it ends, or the player passes it. */
-const playingVideo = ref<{ url: string; captionsUrl: string | null } | null>(null)
 const videoElement = useTemplateRef<HTMLVideoElement>('video')
-/** What this profile has seen of the game over every playthrough; loaded before the game starts. */
-const progress = shallowRef<ProgressData>(emptyProgress(props.story))
-/** Whether the page shown had been read before: skipping passes only those. */
-let pageWasRead = false
-/** Whether the line of the page is being spoken, or was heard to its end: auto mode waits for it. */
-const isVoicePlaying = ref(false)
-const wasVoiceHeard = ref(false)
 
 const scheduler = createBrowserScheduler()
 const clock = createBrowserClock()
+const now = () => new Date()
+const playerProgress = useProgress({
+  runtime,
+  story: () => props.story,
+  saveStore: () => props.saveStore,
+  now,
+  isMissingChapters: () => missingChapters.value,
+})
+/** What this profile has seen of the game over every playthrough; loaded before the game starts. */
+const { progress, notePlayedNow } = playerProgress
+const cues = useCues({
+  audio: createBrowserAudio(),
+  catalog,
+  settings: () => settings.value,
+  language: () => props.story.project.locale,
+  step: () => runtime.snapshot.step,
+  page: () => page.value,
+  names: {
+    speaker: () => speakerName.value,
+    asked: () => asked.value?.name ?? null,
+    askedNumber: () => askedNumber.value?.counter.name ?? null,
+  },
+  isSkipping: () => isSkipping.value,
+  pauseTyping: () => playback.pauseTyping(),
+  resumeTyping: () => playback.resumeTyping(),
+  playEffect,
+})
+const { playingVideo, endVideo, replayVoice } = cues
 const playback = usePlayback({
   runtime,
   scheduler,
@@ -141,17 +146,17 @@ const playback = usePlayback({
   ignoresLocks: () => props.ignoresLocks,
   skipsUnread: () => props.skipsUnread,
   hasReachedEnding: () => progress.value.endingIds.length > 0,
-  wasPageRead: () => pageWasRead,
+  wasPageRead: playerProgress.wasPageRead,
   isVideoPlaying: () => playingVideo.value !== null,
-  isVoicePlaying: () => isVoicePlaying.value,
-  wasVoiceHeard: () => wasVoiceHeard.value,
+  isVoicePlaying: () => cues.isVoicePlaying.value,
+  wasVoiceHeard: () => cues.wasVoiceHeard.value,
   isPanelOpen: () => openPanel.value !== 'none',
   isTextHidden: () => isTextHidden.value,
   hooks: {
     onActed,
     onDecision: notePlayedNow,
-    onChoosing,
-    onWentBack: forgetPendingIfUndone,
+    onChoosing: playerProgress.recordChoosing,
+    onWentBack: playerProgress.forgetPendingIfUndone,
     onReturnedToPage: replayVoice,
     onRefused,
   },
@@ -172,14 +177,11 @@ const {
   isGameLocked,
   canGoBackNow,
   isHudShown,
-  act,
   decide,
   choose,
   advance,
   goBack,
-  startTyping,
   dismissTitleCard,
-  forgetTitleCard,
   toggleAuto,
   takeOverFromAuto,
   toggleSkipping,
@@ -199,25 +201,31 @@ const lockedNote = computed((): string | null => {
 /** Counters shown as bars, as they stand now; the snapshot changes whenever one of them may. */
 const gauges = computed(() => snapshot.value.stage.gauges.length === 0 ? [] : runtime.gaugesShown())
 const { message: notice, show: showNotice } = useNotice(scheduler)
-/** The choice shown last, and the option picked there until we know where it leads. */
-let currentPointKey: string | null = null
-let pendingOption: PendingOption | null = null
-/** How many options the playthrough had picked with the one waiting: going back to before it undoes it. */
-let pendingChoiceCount = 0
-
-/**
- * Going back keeps the option waiting to learn where it leads, unless it went back to its choice or
- * before: a page stepped back to after the pick still leads to the next choice.
- */
-function forgetPendingIfUndone() {
-  const choices = runtime.snapshot.choices
-  if (
-    pendingOption !== null
-    && (choices.length < pendingChoiceCount || choices[pendingChoiceCount - 1]?.optionId !== pendingOption.optionId)
-  ) {
-    pendingOption = null
-  }
-}
+const { slotSummaries, saveFile, autosave, openSlots, pickSlot, resume, writing: autosaving } = useSaves({
+  runtime,
+  story: () => props.story,
+  saveStore: () => props.saveStore,
+  now,
+  scheduler,
+  files: createBrowserSaveFiles(),
+  drawStage: stage => stagePicture(stage, catalog),
+  progress: playerProgress,
+  playback,
+  replayVoice,
+  openPanel,
+  lockedNote: () => lockedNote.value,
+  messages: () => text.value,
+  showNotice,
+})
+const { prepareAhead } = usePicturesAhead({
+  runtime,
+  story: () => props.story,
+  catalog,
+  scheduler,
+  clock,
+  readyPicture: url => void preparePicture(url),
+  readyFeet: url => void spriteFeet(url),
+})
 
 /** A grid of picture buttons, with what its list holds at each place. */
 const grid = computed(() => snapshot.value.step.type === 'grid' ? snapshot.value.step : null)
@@ -343,7 +351,7 @@ const cancelNewGameButton = useTemplateRef<HTMLButtonElement>('cancelNewGameButt
 const { isConfirmingNewGame, isToBeContinued, startNewGame, cancelNewGame } = useNewGameQuestion({
   step: () => snapshot.value.step,
   isMissingChapters: () => missingChapters.value,
-  pendingWrites: () => Promise.all([progressWriting, autosaving]),
+  pendingWrites: () => Promise.all([playerProgress.writing(), autosaving()]),
   isLeaving: () => isLeaving,
   startNewGame: () => emit('newGame'),
   focusQuestion: () => cancelNewGameButton.value?.focus(),
@@ -382,13 +390,6 @@ const endingsReached = computed(() => props.story.project.endings.filter(ending 
 const endingsCounted = computed(() =>
   countedEndingCount(props.story.project.endings, props.story.uncountedEndingIds, progress.value.endingIds),
 )
-
-/** Sound effects playing, stopped when the player is closed. Skipping passes them by. */
-const playingSounds = new Set<HTMLAudioElement>()
-/** The line being spoken: one at a time, stopped as the player moves on. */
-let voice: HTMLAudioElement | null = null
-/** A line reached with a video, spoken once the video is over. */
-let voiceAfterVideo: string | null = null
 
 /** The state of the story beside the stage, for an author testing it. */
 const isStateShown = ref(false)
@@ -433,168 +434,18 @@ const flashElement = useTemplateRef<HTMLElement>('flash')
 const systemLessMotion = useSystemLessMotion()
 const lessMotion = computed(() => wantsLessMotion(settings.value.motion, systemLessMotion.value))
 provide(LESS_MOTION, lessMotion)
-/** With less motion, a flash is this bright at most, and fades over this long at least. */
-const SOFT_FLASH = { opacity: 0.35, minimumMs: 600 }
-const FLASH_COLORS = { white: '#fff', red: '#e11d48', black: '#000' } as const
-const SHAKE_DISTANCES = { light: 12, strong: 32 } as const
 
-/** Effects played once as the story reaches them: sounds, voices, videos, shakes, flashes. */
-function playCues(cues: readonly Cue[]) {
-  if (isSkipping.value) {
-    return
-  }
-  for (const cue of cues) {
-    switch (cue.type) {
-      case 'sound':
-        playSound(cue.soundId)
-        break
-      case 'voice':
-        if (playingVideo.value === null) {
-          playVoice(cue.soundId)
-        } else {
-          voiceAfterVideo = cue.soundId
-        }
-        break
-      case 'video':
-        playVideo(cue.videoId)
-        break
-      case 'shake': {
-        if (lessMotion.value) {
-          break
-        }
-        const distance = SHAKE_DISTANCES[cue.strength]
-        // Ever smaller jolts, side to side and a little up and down.
-        const keyframes = Array.from({ length: 9 }, (_, index) => {
-          const fading = 1 - index / 8
-          const side = index % 2 === 0 ? 1 : -1
-          return {
-            transform:
-              index === 8 ? 'none' : `translate(${String(side * distance * fading)}px, ${String(-side * distance * 0.4 * fading)}px)`,
-          }
-        })
-        sceneElement.value?.animate(keyframes, { duration: cue.durationMs ?? EFFECT_DEFAULTS.shakeMs, easing: 'linear' })
-        break
-      }
-      case 'flash': {
-        const durationMs = cue.durationMs ?? EFFECT_DEFAULTS.flashMs
-        flashElement.value?.animate(
-          [
-            { opacity: lessMotion.value ? SOFT_FLASH.opacity : 1, background: FLASH_COLORS[cue.color] },
-            { opacity: 0, background: FLASH_COLORS[cue.color] },
-          ],
-          { duration: lessMotion.value ? Math.max(durationMs, SOFT_FLASH.minimumMs) : durationMs, easing: 'ease-out' },
-        )
-        break
-      }
+/** Shakes the scene or flashes over it, as the story's cue asks. */
+function playEffect(cue: StageEffectCue) {
+  if (cue.type === 'shake') {
+    const animation = shakeAnimation(cue, lessMotion.value)
+    if (animation !== null) {
+      sceneElement.value?.animate(animation.keyframes, animation.options)
     }
+  } else {
+    const animation = flashAnimation(cue, lessMotion.value)
+    flashElement.value?.animate(animation.keyframes, animation.options)
   }
-}
-
-function playSound(soundId: string) {
-  const url = catalog.soundUrl(soundId)
-  if (url === null) {
-    return
-  }
-  const sound = new Audio(url)
-  sound.volume = settings.value.soundVolume
-  playingSounds.add(sound)
-  sound.addEventListener('ended', () => playingSounds.delete(sound))
-  // Browsers refuse to play before the page received a click or a key.
-  sound.play().catch(() => playingSounds.delete(sound))
-}
-
-function playVoice(soundId: string) {
-  stopVoice()
-  const url = catalog.soundUrl(soundId)
-  if (url === null) {
-    return
-  }
-  const line = new Audio(url)
-  line.volume = settings.value.voiceVolume
-  voice = line
-  isVoicePlaying.value = true
-  line.addEventListener('ended', () => {
-    if (voice === line) {
-      isVoicePlaying.value = false
-      wasVoiceHeard.value = true
-    }
-  })
-  line.play().catch(() => {
-    isVoicePlaying.value = false
-  })
-}
-
-/** The page or options being read aloud, if any. */
-let reading: SpeechSynthesisUtterance | null = null
-
-function stopVoice() {
-  voice?.pause()
-  voice = null
-  voiceAfterVideo = null
-  isVoicePlaying.value = false
-  wasVoiceHeard.value = false
-  reading = null
-  if (typeof speechSynthesis !== 'undefined') {
-    speechSynthesis.cancel()
-  }
-}
-
-/**
- * Reads the page or the options aloud, in the language of the story, when the player asked for it;
- * a page with a voice of its own is heard, not read.
- */
-function readAloud() {
-  if (
-    !settings.value.readAloud
-    || typeof speechSynthesis === 'undefined'
-    || isSkipping.value
-    || voice !== null
-    || voiceAfterVideo !== null
-    || playingVideo.value !== null
-  ) {
-    return
-  }
-  const step = runtime.snapshot.step
-  const parts = step.type === 'page' ? [speakerName.value ?? '', step.page.text]
-    : step.type === 'choice' ? step.choice.options.map(option => option.text)
-      : step.type === 'ask' ? [asked.value?.name ?? '']
-        : step.type === 'askNumber' ? [askedNumber.value?.counter.name ?? ''] : []
-  const spoken = parts.filter(part => part !== '').join('. ')
-  if (spoken !== '') {
-    const utterance = new SpeechSynthesisUtterance(spoken)
-    utterance.lang = props.story.project.locale
-    // Auto mode waits for the page read aloud as for a voice.
-    reading = utterance
-    isVoicePlaying.value = true
-    const finish = () => {
-      if (reading === utterance) {
-        reading = null
-        isVoicePlaying.value = false
-        wasVoiceHeard.value = true
-      }
-    }
-    utterance.addEventListener('end', finish)
-    utterance.addEventListener('error', finish)
-    speechSynthesis.speak(utterance)
-  }
-}
-
-/** Coming back to a page, by going back or loading, its line is heard again; its other effects are not. */
-function replayVoice() {
-  const shown = page.value
-  const line = shown === null ? undefined : [...shown.commandsBefore, ...shown.inlineCommands].find(command => command.type === 'voice')
-  if (line?.type === 'voice' && !isSkipping.value) {
-    playVoice(line.soundId)
-  }
-}
-
-function playVideo(videoId: string) {
-  const url = catalog.videoUrl(videoId)
-  if (url === null) {
-    return
-  }
-  playback.pauseTyping()
-  playingVideo.value = { url, captionsUrl: catalog.captionsUrl(videoId) }
 }
 
 /** Starts the video once shown; a browser that refuses to play sound before a click plays it muted rather than not at all. */
@@ -608,119 +459,28 @@ watch(videoElement, element => {
   }
 })
 
-/** The video ended or was passed: the text it held back goes on. */
-function endVideo() {
-  if (playingVideo.value === null) {
-    return
-  }
-  playingVideo.value = null
-  if (voiceAfterVideo !== null) {
-    playVoice(voiceAfterVideo)
-  } else {
-    readAloud()
-  }
-  playback.resumeTyping()
-}
-
 /** After each runtime action: a new page or choice silences the one before, then plays its cues, is read aloud and autosaves. */
 function onActed(isNewStep: boolean) {
   if (isNewStep) {
-    stopVoice()
-    playingVideo.value = null
+    cues.leaveStep()
   }
-  playCues(runtime.takeCues())
+  cues.playCues(runtime.takeCues())
   if (isNewStep) {
-    readAloud()
-    recordProgress()
-    preparePicturesAhead()
+    cues.readAloud()
+    playerProgress.recordStep()
+    prepareAhead()
   }
   if (isNewStep && runtime.snapshot.step.type !== 'end') {
     autosave()
   }
 }
 
-let preparingTimer: ReturnType<typeof setTimeout> | undefined
 /**
- * How many stops ahead the pictures are readied. It is halved whenever looking ahead takes longer
- * than a frame, and drops to none for a story too heavy to look into.
+ * `time away` counts from when the player last decided something or left the game, even after a long
+ * while on its end screen. Opening the map notes it, and so does hiding or closing the window, as far
+ * as the browser lets the write finish: phones often close an app hidden in the background without a
+ * word.
  */
-let stopsAhead = 12
-const LOOKING_AHEAD_MS = 16
-/**
- * The pictures of the next stops, readied while this one is read: each is drawn the moment it is
- * needed, instead of after a blink the first time. Looked for once the stop is on screen.
- */
-function preparePicturesAhead() {
-  clearTimeout(preparingTimer)
-  if (runtime.snapshot.step.type === 'end' || stopsAhead === 0) {
-    return
-  }
-  preparingTimer = setTimeout(() => {
-    const started = performance.now()
-    let stages: StageState[]
-    try {
-      stages = [
-        runtime.snapshot.stage,
-        ...stagesAhead(props.story, runtime.exportState(), { memoryIds: runtime.memoryIds, endingIds: runtime.endingIds }, stopsAhead),
-      ]
-    } catch {
-      return
-    }
-    if (performance.now() - started > LOOKING_AHEAD_MS) {
-      stopsAhead = Math.floor(stopsAhead / 2)
-    }
-    const urls = new Set(stages.flatMap(stage => [
-      stage.backgroundId === null ? null : catalog.backgroundUrl(stage.backgroundId),
-      stage.illustrationId === null ? null : catalog.illustrationUrl(stage.illustrationId),
-      ...stage.characters.map(onStage => catalog.expressionUrl(onStage.characterId, onStage.expressionId)),
-    ]))
-    urls.forEach(url => {
-      if (url !== null) {
-        void preparePicture(url)
-      }
-    })
-    // Full-body sprites' feet, for sizes near or far to change around them from their first showing.
-    for (const onStage of stages.flatMap(stage => stage.characters)) {
-      const url =
-        catalog.framing(onStage.characterId) === 'upperBody' ? null : catalog.expressionUrl(onStage.characterId, onStage.expressionId)
-      if (url !== null) {
-        void spriteFeet(url)
-      }
-    }
-  })
-}
-
-/**
- * What the profile keeps is written one change after the other, and a new game waits for the last:
- * it starts with the lasting values read back from there, the ending just reached included.
- */
-let progressWriting: Promise<unknown> = Promise.resolve()
-function writeProgress(recorded: ProgressData) {
-  progressWriting = progressWriting
-    .then(() => props.saveStore.writeProgress(props.story.project.id, recorded))
-    .catch(() => false)
-}
-
-/** Keeps what the profile has reached, written when it changed. */
-function keepProgress(recorded: ProgressData) {
-  if (recorded !== progress.value) {
-    progress.value = recorded
-    writeProgress(recorded)
-  }
-}
-
-/**
- * What `time away` counts from: when the player last decided something (a new game, an option, a
- * tile, an answer) or left the game, even after a long while on its end screen. Pages read are not
- * counted, so continuing a game to reread its last page and reach its end, then starting a new one,
- * still counts the time away since the visit before. Opening the map notes it, and so does hiding or
- * closing the window, as far as the browser lets the write finish: phones often close an app hidden
- * in the background without a word.
- */
-function notePlayedNow() {
-  keepProgress(recordPlaying(progress.value, new Date()))
-}
-
 function notePlayedWhenHidden() {
   if (document.visibilityState === 'hidden') {
     notePlayedNow()
@@ -737,55 +497,8 @@ function leave() {
   emit('leave')
 }
 
-/** Notes the page read, the choice reached or the end, and where the option picked last led. */
-function recordProgress() {
-  const step = runtime.snapshot.step
-  let recorded = progress.value
-  if (step.type === 'page') {
-    pageWasRead = recorded.readPageIds.includes(step.page.id)
-    recorded = recordPageRead(recorded, step.page.id)
-  } else if (step.type === 'choice' && !makesMapPoints(runtime.snapshot.stage)) {
-    // A part played as a game makes no points: the map goes from the choice before it to the one after.
-    currentPointKey = null
-  } else if (step.type === 'choice') {
-    const reached = recordChoiceReached(recorded, props.story, runtime.exportState(), pendingOption, new Date().toISOString())
-    recorded = reached.progress
-    currentPointKey = reached.pointKey
-    pendingOption = null
-  } else if (step.type === 'end') {
-    // Chapters not installed are where the story goes on: running out of them is no end to show on the map.
-    if (step.endingId !== null || !missingChapters.value) {
-      recorded = recordEndReached(recorded, step.endingId, pendingOption)
-    }
-    pendingOption = null
-  }
-  recorded = recordMemories(recorded, runtime.memoryIds, runtime.forgottenMemoryIds)
-  recorded = recordLasting(recorded, runtime.lastingValues)
-  recorded = recordIllustrationSeen(recorded, runtime.snapshot.stage.illustrationId)
-  keepProgress(recorded)
-}
-
 function onRefused(refusal: PlaybackRefusal) {
   showNotice(refusal === 'locked' ? lockedNote.value ?? '' : text.value.skipsReadTextOnly)
-}
-
-/** `fromMapPoint`: a point of the map, where the lasting values stay as the profile keeps them now. */
-function resume(save: SaveData, fromMapPoint = false) {
-  playback.stopAuto()
-  forgetTitleCard()
-  let outcome: RestoreOutcome = 'exact'
-  pendingOption = save.arrivedBy ?? null
-  const state = stateFromSave(props.story, save)
-  pendingChoiceCount = state.choices.length
-  act(() => {
-    outcome = runtime.restoreState(
-      fromMapPoint ? withLasting(props.story, state, progress.value.lasting ?? { decisions: {}, counters: {} }) : state,
-    )
-  })
-  playback.clearError()
-  startTyping()
-  replayVoice()
-  showNotice(text.value.restored[outcome])
 }
 
 const backlogLines = ref<BacklogLine[]>([])
@@ -803,114 +516,6 @@ function openLog() {
   openPanel.value = 'log'
 }
 
-const slotSummaries = ref<SlotSummary[]>([])
-/** The playthrough as a file, offered while the Save panel is open: nothing moves in the meantime. */
-const saveFile = shallowRef<{ url: string; name: string } | null>(null)
-
-/**
- * The file's address is freed a while after the panel closes, never at once: clicking its link closes
- * the panel, and the browser starts the download only after the click, from that address.
- */
-const SAVE_FILE_KEPT_MILLISECONDS = 60_000
-
-function forgetSaveFile() {
-  if (saveFile.value !== null) {
-    const { url } = saveFile.value
-    setTimeout(() => URL.revokeObjectURL(url), SAVE_FILE_KEPT_MILLISECONDS)
-    saveFile.value = null
-  }
-}
-
-watch(openPanel, panel => {
-  if (panel !== 'save') {
-    forgetSaveFile()
-  }
-})
-
-/** The playthrough as it stands, with a picture of its stage for the list of saves to show. */
-async function currentSave(now = new Date()): Promise<SaveData> {
-  const made = toSave(props.story, runtime.exportState(), now.toISOString())
-  // The option picked last travels with the save, so that resuming it links the choice it leads to.
-  const save = pendingOption === null ? made : { ...made, arrivedBy: pendingOption }
-  const picture = await stagePicture(runtime.snapshot.stage, catalog).catch(() => null)
-  return picture === null ? save : { ...save, picture }
-}
-
-/**
- * Autosaves are written one after the other, in the order the pages came: a picture slow to draw
- * never lets an older autosave land over a newer one.
- */
-let autosaving: Promise<void> = Promise.resolve()
-function autosave() {
-  const save = currentSave()
-  autosaving = autosaving
-    .then(() => save)
-    .then(made => props.saveStore.write(props.story.project.id, AUTOSAVE_SLOT, made))
-    .then(isWritten => {
-      if (!isWritten) {
-        showNotice(text.value.autosaveFailed)
-      }
-    })
-    .catch(() => showNotice(text.value.autosaveFailed))
-}
-
-/** Set while the slots are read, so that a second press does not open the panel twice. */
-let isOpeningSlots = false
-
-async function openSlots(mode: 'save' | 'load') {
-  if (isGameLocked.value) {
-    showNotice(lockedNote.value ?? '')
-    return
-  }
-  if (isOpeningSlots) {
-    return
-  }
-  isOpeningSlots = true
-  try {
-    await readSlots(mode)
-  } finally {
-    isOpeningSlots = false
-  }
-}
-
-async function readSlots(mode: 'save' | 'load') {
-  const gameId = props.story.project.id
-  if (mode === 'save') {
-    const now = new Date()
-    const save = await currentSave(now)
-    const twoDigits = (value: number) => String(value).padStart(2, '0')
-    const day = `${String(now.getFullYear())}-${twoDigits(now.getMonth() + 1)}-${twoDigits(now.getDate())}`
-    const stamp = `${day} ${twoDigits(now.getHours())}h${twoDigits(now.getMinutes())}`
-    saveFile.value = {
-      url: URL.createObjectURL(new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' })),
-      name: `${safeFileName(`${props.story.project.name} ${stamp}`, 'save')}.json`,
-    }
-  }
-  const slots = [
-    ...(mode === 'load' ? [{ slot: AUTOSAVE_SLOT, label: text.value.autosaveSlot }] : []),
-    ...MANUAL_SLOTS.map(slot => ({ slot, label: text.value.slot(slot) })),
-  ]
-  slotSummaries.value = await Promise.all(
-    slots.map(async summary => ({ ...summary, save: await props.saveStore.read(gameId, summary.slot) })),
-  )
-  openPanel.value = mode
-}
-
-async function pickSlot(slot: string) {
-  const gameId = props.story.project.id
-  const mode = openPanel.value
-  openPanel.value = 'none'
-  if (mode === 'save') {
-    const isWritten = await props.saveStore.write(gameId, slot, await currentSave())
-    showNotice(isWritten ? text.value.savedInSlot(slot) : text.value.saveFailed)
-  } else {
-    const save = await props.saveStore.read(gameId, slot)
-    if (save !== null) {
-      resume(save)
-    }
-  }
-}
-
 /** A stop of the log picked: the story goes back there, and the log closes, unless a lock holds it. */
 function goBackTo(stopIndex: number) {
   if (playback.goBackTo(stopIndex)) {
@@ -924,12 +529,7 @@ function goBackTo(stopIndex: number) {
  */
 function changeHeld(change: HeldChange) {
   playback.applyChange(change)
-  let recorded = recordMemories(progress.value, runtime.memoryIds, runtime.forgottenMemoryIds)
-  if (change.type === 'ending') {
-    recorded = { ...recorded, endingIds: runtime.endingIds }
-  }
-  recorded = recordLasting(recorded, runtime.lastingValues)
-  keepProgress(recorded)
+  playerProgress.recordHeldChange(change)
 }
 
 /** A tile of the grid picked: its counter takes its number. */
@@ -940,19 +540,6 @@ function pickCell(number: number) {
 /** A tile of a grid that marks, right-clicked or F: its marking counter takes its number. */
 function markCell(number: number) {
   decide(() => runtime.pickCell(number, true))
-}
-
-/** Before an option plays forward: the map learns which option of its choice was picked, and a player's pick is a decision. */
-function onChoosing(optionId: string, isPlayersPick: boolean) {
-  let recorded = progress.value
-  if (makesMapPoints(runtime.snapshot.stage)) {
-    pendingOption = currentPointKey === null ? null : { pointKey: currentPointKey, optionId }
-    pendingChoiceCount = runtime.snapshot.choices.length + 1
-    if (pendingOption !== null) {
-      recorded = recordOptionPicked(recorded, pendingOption)
-    }
-  }
-  keepProgress(isPlayersPick ? recordPlaying(recorded, new Date()) : recorded)
 }
 
 const input = usePlayerInput({
@@ -1161,14 +748,14 @@ onMounted(async () => {
   window.addEventListener('keydown', onKeydown)
   window.addEventListener('mousedown', onMouseDown)
   window.addEventListener('mouseup', onMouseUp)
-  progress.value = await props.saveStore.readProgress(props.story.project.id) ?? progress.value
+  await playerProgress.load()
   // Left while the progress was read: nothing to start, and no listener the unmounting could remove.
   if (isLeaving) {
     return
   }
   window.addEventListener('pagehide', notePlayedNow)
   document.addEventListener('visibilitychange', notePlayedWhenHidden)
-  runtime.useClock({ now: () => new Date(), minutesAway: minutesAway(progress.value, new Date()) })
+  runtime.useClock({ now, minutesAway: minutesAway(progress.value, now()) })
   runtime.useMemory(progress.value)
   runtime.useLasting(progress.value.lasting ?? { decisions: {}, counters: {} })
   if (props.resumeFrom === null) {
@@ -1180,14 +767,10 @@ onMounted(async () => {
 
 onUnmounted(() => {
   window.removeEventListener('keydown', onKeydown)
-  playingSounds.forEach(sound => sound.pause())
-  stopVoice()
   window.removeEventListener('mousedown', onMouseDown)
   window.removeEventListener('mouseup', onMouseUp)
   window.removeEventListener('pagehide', notePlayedNow)
   document.removeEventListener('visibilitychange', notePlayedWhenHidden)
-  clearTimeout(preparingTimer)
-  forgetSaveFile()
   document.adoptedStyleSheets = document.adoptedStyleSheets.filter(sheet => sheet !== authorSheet)
   isLeaving = true
   loadedFonts.forEach(face => document.fonts.delete(face))
