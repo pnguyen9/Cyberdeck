@@ -1,4 +1,4 @@
-import type { Locale } from '@cyberdeck/stage'
+import { readStoredJson, writeStoredJson, type Locale } from '@cyberdeck/stage'
 import { shortcutMessages } from '../i18n/shortcutMessages'
 
 /**
@@ -192,28 +192,23 @@ const STORAGE_KEY = 'cyberdeck:shortcuts'
  * defaults.
  */
 export function loadShortcuts(getStorage: () => Pick<Storage, 'getItem'>): ShortcutMap {
-  try {
-    const saved: unknown = JSON.parse(getStorage().getItem(STORAGE_KEY) ?? '{}')
-    const changed = typeof saved === 'object' && saved !== null ? saved as Record<string, unknown> : {}
-    return Object.fromEntries(SHORTCUT_ACTIONS.map(action => {
-      const chords = changed[action.id]
-      return [action.id, Array.isArray(chords) && chords.every(isChord) ? chords : action.defaults]
-    })) as ShortcutMap
-  } catch {
-    return DEFAULT_SHORTCUTS
-  }
+  const saved = readStoredJson(getStorage, STORAGE_KEY)
+  const changed = typeof saved === 'object' && saved !== null ? saved as Record<string, unknown> : {}
+  return Object.fromEntries(SHORTCUT_ACTIONS.map(action => {
+    const chords = changed[action.id]
+    return [action.id, Array.isArray(chords) && chords.every(isChord) ? chords : action.defaults]
+  })) as ShortcutMap
 }
 
-/** Keeps only what differs from the defaults, so that later defaults reach authors who never changed them. */
+/**
+ * Keeps only what differs from the defaults, so that later defaults reach authors who never changed
+ * them. When storage refuses, the change lasts until the page is closed.
+ */
 export function saveShortcuts(getStorage: () => Pick<Storage, 'setItem'>, map: ShortcutMap) {
   const changed = Object.fromEntries(SHORTCUT_ACTIONS
     .filter(action => JSON.stringify(map[action.id]) !== JSON.stringify(action.defaults))
     .map(action => [action.id, map[action.id]]))
-  try {
-    getStorage().setItem(STORAGE_KEY, JSON.stringify(changed))
-  } catch {
-    // Unsaved, the change lasts until the page is closed.
-  }
+  writeStoredJson(getStorage, STORAGE_KEY, changed)
 }
 
 function sameChord(first: KeyChord, second: KeyChord): boolean {

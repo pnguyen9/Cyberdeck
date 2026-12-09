@@ -1,4 +1,5 @@
 import { parseProgress, parseSave, type ProgressData, type SaveData } from '@cyberdeck/core'
+import { readStoredJson, writeStoredJson } from './storedValues'
 
 /** `auto` is written at every page and choice. The others only when the player asks. */
 export const AUTOSAVE_SLOT = 'auto'
@@ -48,22 +49,8 @@ export function createStorageSaveStore(
   keyPrefix: string,
 ): SaveStore {
   const keyOf = (gameId: string, slot: string) => `${keyPrefix}${gameId}:${slot}`
-  const readJson = (gameId: string, slot: string): unknown => {
-    try {
-      const text = getStorage().getItem(keyOf(gameId, slot))
-      return text === null ? null : JSON.parse(text)
-    } catch {
-      return null
-    }
-  }
-  const writeJson = (gameId: string, slot: string, value: unknown) => {
-    try {
-      getStorage().setItem(keyOf(gameId, slot), JSON.stringify(value))
-      return true
-    } catch {
-      return false
-    }
-  }
+  const readJson = (gameId: string, slot: string) => readStoredJson(getStorage, keyOf(gameId, slot))
+  const writeJson = (gameId: string, slot: string, value: unknown) => writeStoredJson(getStorage, keyOf(gameId, slot), value)
   return {
     read: (gameId, slot) => Promise.resolve(parseSave(readJson(gameId, slot))),
     write: (gameId, slot, save) => Promise.resolve(writeJson(gameId, slot, save)),

@@ -762,3 +762,20 @@ One line per task, added in the task's own commit.
   changed files, warnings as before (file sizes, StoryLevel's complexity). Every web check passes (100
   run) except the known machine failures author-css, fonts and sample-page-cuts; desktop checks not
   run on this machine. Next: task A3.
+- Task A3 (2026-12-09): duplicated helpers merged, one home each. `checkedSegment` and `readOptional`
+  moved to `@cyberdeck/desktop/files`, used by `projectFolders.ts` and `libraryFiles.ts`. The JSON
+  `parse` of the desktop stores is `parseDocument` in `@cyberdeck/desktop/invoke`, used by
+  desktopProjectStore, desktopLibraryStorage and desktopProfileStore's save reads; datajack's
+  `desktop/desktopInvoke.ts` alias is gone (`createInvoke` used directly). The IndexedDB transaction
+  helper is stage's `platform/indexedDbTransaction.ts` (`runTransaction`, exported), each store
+  passing its own fallback error. Stage's `storedValues.ts` (`readStoredText`, `writeStoredText`,
+  `readStoredJson`, `writeStoredJson`, exported) replaces the try/catch storage reads and writes of
+  appLook, appLookState, playerSettings, saveStore and locale, and of cyberdeck's shortcuts and
+  editorSettings and datajack's profileLocks, profileStore, sampleShelf and languageChoice; writes
+  that threw on purpose (profile list, PIN locks) still throw. Tests: `storedValues` (5), 906 in all;
+  typecheck passes; ESLint clean on the changed files. Web checks pass (26 run: app-look, looks-auto-saves, saves, player-settings, game-settings,
+  languages, shortcuts, editor-web, editor-erase, library-web, library-erase, library-per-profile,
+  library-settings, library-grid, library-header, profile-pin, profiles-web, profile-export, samples-shelf,
+  samples-new-project, progress-file, project-from-game, interface-size, time-away, end-new-game, french). Desktop checks not
+  run on this machine (cyberdeck-desktop, library-desktop, library-per-profile-desktop,
+  profiles-desktop, profile-export-desktop cover the electron and desktop-store changes). Next: task A4.

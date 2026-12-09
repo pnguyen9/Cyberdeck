@@ -1,6 +1,7 @@
 import { inject, provide, ref, shallowRef, watch, type InjectionKey, type Ref } from 'vue'
 import './appLook.css'
 import type { ScheduledTask, Scheduler } from '../playback/timers'
+import { readStoredText } from '../storedValues'
 import { applyAppLook, createAppLookStore, DEFAULT_APP_LOOK, presetOf, type AppLook } from './appLook'
 
 /** The look chosen, and the last look made one's own (null before any), which a sixth choice brings back. */
@@ -36,13 +37,7 @@ export function createAppLookState(
 ): AppLookState {
   const keysNow = typeof keys === 'string' ? () => [keys] : keys
   const read = (from: readonly string[]) => {
-    const key = from.find(candidate => {
-      try {
-        return storage().getItem(candidate) !== null
-      } catch {
-        return false
-      }
-    })
+    const key = from.find(candidate => readStoredText(storage, candidate) !== null)
     const kept = createAppLookStore(storage, key ?? from[0] ?? '').read()
     return { look: kept.look, custom: kept.custom ?? (presetOf(kept.look) === null ? kept.look : null) }
   }

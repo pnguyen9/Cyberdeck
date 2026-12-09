@@ -1,7 +1,7 @@
 import { required } from '@cyberdeck/core'
 import type { SaveFolderChange } from '../../electron/bridge'
 import { checkedProfileName } from '../../electron/profileNames'
-import { createStorageSaveStore, storageKeysStartingWith, type Locale, type SaveStore } from '@cyberdeck/stage'
+import { createStorageSaveStore, readStoredJson, storageKeysStartingWith, type Locale, type SaveStore } from '@cyberdeck/stage'
 import { PROFILES_KEY, savesKeyPrefix } from './profileKeys'
 
 /** Who is playing, and where their saves go. */
@@ -47,12 +47,8 @@ export interface ProfileStore {
 /** Profiles kept in a `Storage` (`localStorage`), with their saves next to them. */
 export function createBrowserProfileStore(getStorage: () => Storage, createId: () => string, now: () => string): ProfileStore {
   const read = (): ProfileList => {
-    try {
-      const value: unknown = JSON.parse(getStorage().getItem(PROFILES_KEY) ?? 'null')
-      return isProfileList(value) ? value : { profiles: [], lastUsedId: null }
-    } catch {
-      return { profiles: [], lastUsedId: null }
-    }
+    const value = readStoredJson(getStorage, PROFILES_KEY)
+    return isProfileList(value) ? value : { profiles: [], lastUsedId: null }
   }
   const write = (list: ProfileList) => getStorage().setItem(PROFILES_KEY, JSON.stringify(list))
   const saveStoreOf = (profileId: string) => createStorageSaveStore(getStorage, savesKeyPrefix(profileId))

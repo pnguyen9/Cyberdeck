@@ -1,4 +1,4 @@
-import { createInvoke } from '@cyberdeck/desktop/invoke'
+import { createInvoke, parseDocument } from '@cyberdeck/desktop/invoke'
 import { PROJECT_ASSETS_PATH, type DesktopBridge } from '../../electron/bridge'
 import type { ProjectStore } from './projectStore'
 
@@ -8,20 +8,10 @@ import type { ProjectStore } from './projectStore'
  */
 export function createDesktopProjectStore(bridge: DesktopBridge, origin: string): ProjectStore {
   const invoke = createInvoke(bridge)
-  const parse = (text: string | null): unknown => {
-    if (text === null) {
-      return null
-    }
-    try {
-      return JSON.parse(text)
-    } catch {
-      return null
-    }
-  }
   return {
-    listProjects: async () => (await invoke('projects:list')).map(parse),
-    readProject: async projectId => parse(await invoke('projects:readProject', projectId)),
-    readChapters: async projectId => (await invoke('projects:readChapters', projectId)).map(parse),
+    listProjects: async () => (await invoke('projects:list')).map(parseDocument),
+    readProject: async projectId => parseDocument(await invoke('projects:readProject', projectId)),
+    readChapters: async projectId => (await invoke('projects:readChapters', projectId)).map(parseDocument),
     writeProject: project => invoke('projects:writeProject', project.id, JSON.stringify(project, null, 2)),
     writeChapter: (projectId, chapter) => invoke('projects:writeChapter', projectId, chapter.id, JSON.stringify(chapter, null, 2)),
     deleteChapter: (projectId, chapterId) => invoke('projects:deleteChapter', projectId, chapterId),

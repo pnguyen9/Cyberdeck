@@ -1,4 +1,5 @@
 import { MEDIA_TYPES_BY_EXTENSION } from '@cyberdeck/core'
+import { runTransaction } from '@cyberdeck/stage'
 import { LibraryBlockedError, type LibraryStorage } from '../library/gameLibrary'
 
 const DATABASE_NAME = 'datajack-library'
@@ -57,20 +58,11 @@ export function createIndexedDbLibraryStorage(): LibraryStorage {
     }
     request.onerror = () => refuse(request.error ?? new Error('The browser refused to store games'))
   })
-  /** Runs requests in one transaction, resolving with the last request's result once the transaction is done. */
   const run = async <Result>(
     stores: string[],
     mode: IDBTransactionMode,
     makeRequest: (transaction: IDBTransaction) => IDBRequest<Result> | undefined,
-  ): Promise<Result | undefined> => {
-    const transaction = (await open()).transaction(stores, mode)
-    const request = makeRequest(transaction)
-    return new Promise((resolve, reject) => {
-      transaction.oncomplete = () => resolve(request?.result)
-      transaction.onerror = () => reject(transaction.error ?? new Error('The browser could not store the game'))
-      transaction.onabort = () => reject(transaction.error ?? new Error('The browser could not store the game'))
-    })
-  }
+  ) => runTransaction(await open(), stores, mode, makeRequest, () => new Error('The browser could not store the game'))
   const urls = new Map<string, string>()
 
   const gameKey = (profileId: string, gameId: string) => `${profileId}/${gameId}`

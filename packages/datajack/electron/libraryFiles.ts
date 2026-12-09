@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, rm, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
-import { isFileError, isJsonObject, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import { checkedSegment, isFileError, isJsonObject, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
 
 /** The files games may carry, by extension; the same list as the archive format's. */
 export const MEDIA_TYPES_BY_EXTENSION: Readonly<Record<string, string>> = {
@@ -191,13 +191,6 @@ export function mediaTypeOfAsset(fileName: string): string | null {
   return MEDIA_TYPES_BY_EXTENSION[ASSET_FILE_NAME.exec(fileName)?.[2] ?? ''] ?? null
 }
 
-function checkedSegment(identifier: string, kind: string): string {
-  if (typeof identifier !== 'string' || !SAFE_SEGMENT.test(identifier)) {
-    throw new Error(`Invalid ${kind} identifier ${JSON.stringify(identifier)}`)
-  }
-  return identifier
-}
-
 /** The manifest of each game folder in there that has one. */
 async function readManifestsIn(gamesFolder: string): Promise<string[]> {
   const games = await readdir(gamesFolder, { withFileTypes: true }).catch(() => [])
@@ -218,16 +211,5 @@ function chapterPath(gameFolder: string, chapterId: string) {
 function checkJson(text: string, maximumLength: number) {
   if (!isJsonObject(text, maximumLength)) {
     throw new Error('Expected a JSON object')
-  }
-}
-
-async function readOptional(path: string): Promise<string | null> {
-  try {
-    return await readFile(path, 'utf8')
-  } catch (error) {
-    if (isFileError(error, 'ENOENT')) {
-      return null
-    }
-    throw error
   }
 }

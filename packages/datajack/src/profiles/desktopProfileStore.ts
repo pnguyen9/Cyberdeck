@@ -1,12 +1,12 @@
 import { parseProgress, parseSave } from '@cyberdeck/core'
+import { createInvoke, parseDocument } from '@cyberdeck/desktop/invoke'
 import { PROGRESS_SLOT, slotsErased, type SaveStore } from '@cyberdeck/stage'
 import type { DesktopBridge } from '../../electron/bridge'
-import { createDesktopInvoke } from '../desktop/desktopInvoke'
 import type { ProfileStore } from './profileStore'
 
 /** Profiles and saves of the desktop player: files on the disk, reached through the preload bridge. */
 export function createDesktopProfileStore(bridge: DesktopBridge): ProfileStore {
-  const invoke = createDesktopInvoke(bridge)
+  const invoke = createInvoke(bridge)
 
   return {
     choosesSaveFolder: true,
@@ -22,8 +22,7 @@ export function createDesktopProfileStore(bridge: DesktopBridge): ProfileStore {
     saveStore: (profileId): SaveStore => {
       const readJson = async (gameId: string, slot: string): Promise<unknown> => {
         try {
-          const text = await invoke('saves:read', profileId, gameId, slot)
-          return text === null ? null : JSON.parse(text)
+          return parseDocument(await invoke('saves:read', profileId, gameId, slot))
         } catch {
           return null
         }

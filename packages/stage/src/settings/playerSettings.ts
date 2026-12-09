@@ -9,6 +9,7 @@ import {
   type PlayerAction,
 } from '../input/bindings'
 import type { KeyboardLayout } from '../input/keyboardLayout'
+import { readStoredJson, readStoredText, writeStoredJson } from '../storedValues'
 
 /** What a player chooses about how every game plays. */
 export interface PlayerSettings {
@@ -190,27 +191,14 @@ function parseBindings(saved: Record<string, unknown>, isOnUsKeys: boolean, defa
 export function createStorageSettingsStore(storage: () => Storage, key: string, layout: () => KeyboardLayout | null) {
   return {
     read(): PlayerSettings {
-      try {
-        return parsePlayerSettings(JSON.parse(storage().getItem(key) ?? 'null'), layout())
-      } catch {
-        return defaultPlayerSettings(layout())
-      }
+      return parsePlayerSettings(readStoredJson(storage, key), layout())
     },
     write(settings: PlayerSettings): boolean {
-      try {
-        storage().setItem(key, JSON.stringify(settings))
-        return true
-      } catch {
-        return false
-      }
+      return writeStoredJson(storage, key, settings)
     },
     /** Whether settings were written here: a game without its own uses the profile's. */
     has(): boolean {
-      try {
-        return storage().getItem(key) !== null
-      } catch {
-        return false
-      }
+      return readStoredText(storage, key) !== null
     },
     remove() {
       try {

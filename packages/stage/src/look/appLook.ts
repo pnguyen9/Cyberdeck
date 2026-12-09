@@ -1,3 +1,5 @@
+import { readStoredJson, writeStoredJson } from '../storedValues'
+
 /**
  * The look of Cyberdeck's and Datajack's own screens: their colours, borders, background and font.
  * Never a game's: the stage a game plays on keeps its own colours and its author's CSS.
@@ -413,24 +415,15 @@ export interface KeptLook {
 export function createAppLookStore(storage: () => Storage, key: string) {
   return {
     read(): KeptLook {
-      try {
-        const stored: unknown = JSON.parse(storage().getItem(key) ?? 'null')
-        const custom =
-          typeof stored === 'object' && stored !== null && 'custom' in stored && typeof stored.custom === 'object' && stored.custom !== null
-            ? parseAppLook(stored.custom)
-            : null
-        return { look: parseAppLook(stored), custom }
-      } catch {
-        return { look: DEFAULT_APP_LOOK, custom: null }
-      }
+      const stored = readStoredJson(storage, key)
+      const custom =
+        typeof stored === 'object' && stored !== null && 'custom' in stored && typeof stored.custom === 'object' && stored.custom !== null
+          ? parseAppLook(stored.custom)
+          : null
+      return { look: parseAppLook(stored), custom }
     },
     write({ look, custom }: KeptLook): boolean {
-      try {
-        storage().setItem(key, JSON.stringify(custom === null ? look : { ...look, custom }))
-        return true
-      } catch {
-        return false
-      }
+      return writeStoredJson(storage, key, custom === null ? look : { ...look, custom })
     },
   }
 }

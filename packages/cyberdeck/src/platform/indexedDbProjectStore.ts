@@ -1,3 +1,4 @@
+import { runTransaction } from '@cyberdeck/stage'
 import { AuthorError } from '../i18n/errorMessages'
 import type { ProjectStore } from '../projects/projectStore'
 
@@ -27,20 +28,11 @@ export function createIndexedDbProjectStore(): ProjectStore {
     request.onsuccess = () => resolve(request.result)
     request.onerror = () => reject(request.error ?? new AuthorError(text => text.storageRefused))
   })
-  /** Runs requests in one transaction, resolving with the last request's result once the transaction is done. */
   const run = async <Result>(
     stores: string[],
     mode: IDBTransactionMode,
     makeRequest: (transaction: IDBTransaction) => IDBRequest<Result> | undefined,
-  ): Promise<Result | undefined> => {
-    const transaction = (await open()).transaction(stores, mode)
-    const request = makeRequest(transaction)
-    return new Promise((resolve, reject) => {
-      transaction.oncomplete = () => resolve(request?.result)
-      transaction.onerror = () => reject(transaction.error ?? new AuthorError(text => text.saveFailed))
-      transaction.onabort = () => reject(transaction.error ?? new AuthorError(text => text.saveFailed))
-    })
-  }
+  ) => runTransaction(await open(), stores, mode, makeRequest, () => new AuthorError(text => text.saveFailed))
   const rangeOf = (projectId: string) => IDBKeyRange.bound(`${projectId}/`, `${projectId}/￿`)
   const urls = new Map<string, string>()
   const forgetUrl = (key: string) => {

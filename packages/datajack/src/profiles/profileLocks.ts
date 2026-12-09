@@ -1,3 +1,4 @@
+import { readStoredJson } from '@cyberdeck/stage'
 import { pinKey } from './profileKeys'
 
 /**
@@ -82,12 +83,8 @@ interface LockOptions {
 /** Locks kept in a `Storage` (`localStorage`, the desktop page's too), one key per locked profile. */
 export function createProfileLocks(getStorage: () => Storage, { now, iterations = ITERATIONS }: LockOptions): ProfileLocks {
   const read = (profileId: string): StoredLock | null => {
-    try {
-      const value: unknown = JSON.parse(getStorage().getItem(pinKey(profileId)) ?? 'null')
-      return isStoredLock(value) ? value : null
-    } catch {
-      return null
-    }
+    const value = readStoredJson(getStorage, pinKey(profileId))
+    return isStoredLock(value) ? value : null
   }
   const write = (profileId: string, lock: StoredLock) => getStorage().setItem(pinKey(profileId), JSON.stringify(lock))
   /**

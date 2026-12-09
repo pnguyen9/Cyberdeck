@@ -1,5 +1,5 @@
 import type { SampleIndexEntry } from '@cyberdeck/stage'
-import { sampleGameId } from '@cyberdeck/stage'
+import { readStoredJson, sampleGameId, writeStoredJson } from '@cyberdeck/stage'
 
 /**
  * Where a sample stands on the shelf: not in the library (`add`), in it with the content built into
@@ -44,12 +44,8 @@ export type SampleRecord = ReturnType<typeof createSampleRecord>
  */
 export function createSampleRecord(storage: () => Storage) {
   const readAll = (): Record<string, unknown> => {
-    try {
-      const value: unknown = JSON.parse(storage().getItem(SAMPLES_KEY) ?? '{}')
-      return typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {}
-    } catch {
-      return {}
-    }
+    const value = readStoredJson(storage, SAMPLES_KEY)
+    return typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {}
   }
   const hashesIn = (value: object): InstalledSamples =>
     Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))
@@ -67,29 +63,17 @@ export function createSampleRecord(storage: () => Storage) {
         return
       }
       const owned = Object.fromEntries(Object.entries(all).filter(([, value]) => typeof value === 'object' && value !== null))
-      try {
-        storage().setItem(
-          SAMPLES_KEY,
-          JSON.stringify({ ...Object.fromEntries(profileIds.map(profileId => [profileId, earlier])), ...owned }),
-        )
-      } catch {
-        // Kept as it was: tried again at the next start.
-      }
+      // When storage refuses, the record stays as it was and is tried again at the next start.
+      writeStoredJson(storage, SAMPLES_KEY, { ...Object.fromEntries(profileIds.map(profileId => [profileId, earlier])), ...owned })
     },
     /** What a profile file says the shelf installed for its profile. */
     replace(profileId: string, installed: InstalledSamples) {
-      try {
-        storage().setItem(SAMPLES_KEY, JSON.stringify({ ...readAll(), [profileId]: installed }))
-      } catch {
-        // Without a record, the samples are offered again as updates: harmless.
-      }
+      // Without a record, the samples are offered again as updates: harmless.
+      writeStoredJson(storage, SAMPLES_KEY, { ...readAll(), [profileId]: installed })
     },
     write(profileId: string, sampleId: string, hash: string) {
-      try {
-        storage().setItem(SAMPLES_KEY, JSON.stringify({ ...readAll(), [profileId]: { ...this.read(profileId), [sampleId]: hash } }))
-      } catch {
-        // Without a record, the sample is offered again as an update: harmless.
-      }
+      // Without a record, the sample is offered again as an update: harmless.
+      writeStoredJson(storage, SAMPLES_KEY, { ...readAll(), [profileId]: { ...this.read(profileId), [sampleId]: hash } })
     },
   }
 }

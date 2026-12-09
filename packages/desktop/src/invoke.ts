@@ -28,3 +28,15 @@ export function createInvoke<Channels extends ChannelList<Channels>>(bridge: Cha
     }
   }
 }
+
+/** The value of a document the main process sent as text: null when there is none or it is not JSON. */
+export function parseDocument(text: string | null): unknown {
+  if (text === null) {
+    return null
+  }
+  try {
+    return JSON.parse(text)
+  } catch {
+    return null
+  }
+}

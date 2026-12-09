@@ -1,4 +1,5 @@
 import { computed, inject, provide, ref, type ComputedRef, type InjectionKey, type Ref } from 'vue'
+import { readStoredText, writeStoredText } from '../storedValues'
 
 /** The languages Cyberdeck and Datajack are written in. Another is one more table of messages per package. */
 export const LOCALES = ['en', 'fr'] as const
@@ -38,20 +39,13 @@ export function localeOfChoice(choice: LanguageChoice, languages: () => readonly
 
 /** The choice as kept in the browser's storage: the system's when missing or unreadable. */
 export function readLanguageChoice(getStorage: () => Pick<Storage, 'getItem'>, key: string): LanguageChoice {
-  try {
-    const stored = getStorage().getItem(key)
-    return isLocale(stored) ? stored : 'system'
-  } catch {
-    return 'system'
-  }
+  const stored = readStoredText(getStorage, key)
+  return isLocale(stored) ? stored : 'system'
 }
 
+/** Keeps the choice in the browser's storage. When storage refuses, the choice holds until the page is closed. */
 export function writeLanguageChoice(getStorage: () => Pick<Storage, 'setItem'>, key: string, choice: LanguageChoice) {
-  try {
-    getStorage().setItem(key, choice)
-  } catch {
-    // Not kept: the choice holds until the page is closed.
-  }
+  writeStoredText(getStorage, key, choice)
 }
 
 const LOCALE: InjectionKey<Readonly<Ref<Locale>>> = Symbol('locale')

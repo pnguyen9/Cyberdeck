@@ -1,14 +1,6 @@
-import { readLanguageChoice, writeLanguageChoice, type LanguageChoice } from '@cyberdeck/stage'
+import { readLanguageChoice, readStoredText, writeLanguageChoice, type LanguageChoice } from '@cyberdeck/stage'
 import { ref, watch, type Ref } from 'vue'
 import { LANGUAGE_KEY, profileLanguageKey } from '../profiles/profileKeys'
-
-function hasKey(getStorage: () => Storage, key: string): boolean {
-  try {
-    return getStorage().getItem(key) !== null
-  } catch {
-    return false
-  }
-}
 
 /**
  * The player's language, read from the browser's storage and written back on each change. Each
@@ -17,7 +9,7 @@ function hasKey(getStorage: () => Storage, key: string): boolean {
  * device's, which the profiles screen speaks.
  */
 export function createLanguageChoice(getStorage: () => Storage, profileId: () => string | null = () => null): Ref<LanguageChoice> {
-  const keyOf = (id: string | null) => id !== null && hasKey(getStorage, profileLanguageKey(id)) ? profileLanguageKey(id) : LANGUAGE_KEY
+  const keyOf = (id: string | null) => id !== null && readStoredText(getStorage, profileLanguageKey(id)) !== null ? profileLanguageKey(id) : LANGUAGE_KEY
   const choice = ref<LanguageChoice>(readLanguageChoice(getStorage, keyOf(profileId())))
   const write = (value: LanguageChoice) => {
     const id = profileId()

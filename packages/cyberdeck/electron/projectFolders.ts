@@ -1,4 +1,4 @@
-import { isFileError, isJsonObject, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import { checkedSegment, isFileError, isJsonObject, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
 import { mkdir, readdir, readFile, unlink } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 
@@ -174,24 +174,6 @@ export class ProjectFolders {
 function checkDocument(text: string, id: string) {
   if (!isJsonObject(text, MAXIMUM_DOCUMENT_LENGTH) || (JSON.parse(text) as { id?: unknown }).id !== id) {
     throw new Error(`Expected the document of ${id}`)
-  }
-}
-
-function checkedSegment(identifier: string, kind: string): string {
-  if (typeof identifier !== 'string' || !SAFE_SEGMENT.test(identifier)) {
-    throw new Error(`Invalid ${kind} identifier ${JSON.stringify(identifier)}`)
-  }
-  return identifier
-}
-
-async function readOptional(path: string): Promise<string | null> {
-  try {
-    return await readFile(path, 'utf8')
-  } catch (error) {
-    if (isFileError(error, 'ENOENT')) {
-      return null
-    }
-    throw error
   }
 }
 

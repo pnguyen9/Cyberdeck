@@ -1,5 +1,5 @@
+import { createInvoke, parseDocument } from '@cyberdeck/desktop/invoke'
 import { INSTALLED_ASSETS_PATH, type DesktopBridge } from '../../electron/bridge'
-import { createDesktopInvoke } from '../desktop/desktopInvoke'
 import type { LibraryStorage } from './gameLibrary'
 
 /**
@@ -7,22 +7,12 @@ import type { LibraryStorage } from './gameLibrary'
  * Their assets are served under `origin`, the page's own.
  */
 export function createDesktopLibraryStorage(bridge: DesktopBridge, origin: string): LibraryStorage {
-  const invoke = createDesktopInvoke(bridge)
-  const parse = (text: string | null): unknown => {
-    if (text === null) {
-      return null
-    }
-    try {
-      return JSON.parse(text)
-    } catch {
-      return null
-    }
-  }
+  const invoke = createInvoke(bridge)
   return {
-    listManifests: async profileId => (await invoke('library:listManifests', profileId)).map(parse),
-    readManifest: async (profileId, gameId) => parse(await invoke('library:readManifest', profileId, gameId)),
+    listManifests: async profileId => (await invoke('library:listManifests', profileId)).map(parseDocument),
+    readManifest: async (profileId, gameId) => parseDocument(await invoke('library:readManifest', profileId, gameId)),
     writeManifest: (profileId, gameId, manifest) => invoke('library:writeManifest', profileId, gameId, JSON.stringify(manifest, null, 2)),
-    readChapter: async (profileId, gameId, chapterId) => parse(await invoke('library:readChapter', profileId, gameId, chapterId)),
+    readChapter: async (profileId, gameId, chapterId) => parseDocument(await invoke('library:readChapter', profileId, gameId, chapterId)),
     writeChapter: (profileId, gameId, chapter) =>
       invoke('library:writeChapter', profileId, gameId, chapter.id, JSON.stringify(chapter, null, 2)),
     hasAsset: fileName => invoke('library:hasAsset', fileName),
@@ -35,11 +25,11 @@ export function createDesktopLibraryStorage(bridge: DesktopBridge, origin: strin
     assetUrl: fileName => Promise.resolve(`${origin}${INSTALLED_ASSETS_PATH}${fileName}`),
     removeGame: (profileId, gameId) => invoke('library:removeGame', profileId, gameId),
     removeLibrary: profileId => invoke('library:removeLibrary', profileId),
-    listAllManifests: async () => (await invoke('library:listAllManifests')).map(parse),
+    listAllManifests: async () => (await invoke('library:listAllManifests')).map(parseDocument),
     removeAssetsExcept: fileNames => invoke('library:removeAssetsExcept', [...fileNames]),
     earlier: {
-      listManifests: async () => (await invoke('library:listEarlierManifests')).map(parse),
-      readChapter: async (gameId, chapterId) => parse(await invoke('library:readEarlierChapter', gameId, chapterId)),
+      listManifests: async () => (await invoke('library:listEarlierManifests')).map(parseDocument),
+      readChapter: async (gameId, chapterId) => parseDocument(await invoke('library:readEarlierChapter', gameId, chapterId)),
       removeGame: gameId => invoke('library:removeEarlierGame', gameId),
     },
   }
