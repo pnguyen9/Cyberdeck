@@ -146,7 +146,7 @@ first. Work through the items one task at a time, each committed and checked bef
      `cssReasons.ts`.
    - In the same task: sort with an `Intl.Collator` for the interface locale (`localeCompare`
      without a locale in `datajack/src/library/gameLibrary.ts` and `core/src/progress/progress.ts`)
-     and format counts with `Intl.NumberFormat`.
+     and format counts with `Intl.NumberFormat`; `toLocaleLowerCase()` without a locale in `core/src/archive/gameArchive.ts` (~661) too.
    - Order: datajack first as the pilot (8 files), then stage, then cyberdeck, one package per task.
    - It retires the CSV round-trip for translators (plain-text CSVs with a mapping back to the
      code, kept outside the repository on the work laptop; the JSON files replace them, so nothing
