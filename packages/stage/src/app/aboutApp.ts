@@ -1,4 +1,4 @@
-import { inject, provide, ref, type InjectionKey, type Ref } from 'vue'
+import { inject, provide, readonly, ref, type InjectionKey, type Ref } from 'vue'
 import type { Locale } from '../i18n/locale'
 import { provideAppLook } from '../look/appLookState'
 import type { Scheduler } from '../playback/timers'
@@ -75,12 +75,29 @@ export interface AboutApp {
   /** Reloads into the new version waiting. Null while there is none. */
   newVersion: Readonly<Ref<(() => void) | null>>
   /** *Later* was said to the new version: it is offered again on the next visit. */
-  isNewVersionPutOff: Ref<boolean>
+  isNewVersionPutOff: Readonly<Ref<boolean>>
+  /** Says *Later* to the new version. */
+  putOffNewVersion: () => void
   /**
-   * Asks the host for a new version now, as when the page is shown again: `newVersion` is set once
-   * one is ready. Does nothing off a web host.
+   * Offers the new version again, even one put off, and asks the host for a new version now, as when
+   * the page is shown again: `newVersion` is set once one is ready. Asks nothing off a web host.
    */
-  checkNewVersion: () => void
+  recheckNewVersion: () => void
+}
+
+/** The put-off part of the new version's offer, over `check`, which asks the host for a new version. */
+export function createNewVersionPutOff(check: () => void): Pick<AboutApp, 'isNewVersionPutOff' | 'putOffNewVersion' | 'recheckNewVersion'> {
+  const isNewVersionPutOff = ref(false)
+  return {
+    isNewVersionPutOff: readonly(isNewVersionPutOff),
+    putOffNewVersion: () => {
+      isNewVersionPutOff.value = true
+    },
+    recheckNewVersion: () => {
+      isNewVersionPutOff.value = false
+      check()
+    },
+  }
 }
 
 const ABOUT_APP: InjectionKey<AboutApp> = Symbol('about-app')
@@ -122,8 +139,7 @@ export function provideApp(options: AppOptions): AboutApp {
     aboutLinks: aboutLinksOf(options.aboutLinks, how),
     keepSafe: options.keepSafe,
     newVersion,
-    isNewVersionPutOff: ref(false),
-    checkNewVersion: () => checkNewVersion(),
+    ...createNewVersionPutOff(() => checkNewVersion()),
   }
   provide(ABOUT_APP, about)
   provideMediaQueries(page.mediaQueries)

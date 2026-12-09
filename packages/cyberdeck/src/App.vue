@@ -90,7 +90,7 @@ function startNewGame() {
 }
 const shortcutStore = createShortcutStore(() => window.localStorage)
 provideShortcuts(shortcutStore)
-const { shortcuts, isPanelOpen } = shortcutStore
+const { shortcuts, isPanelOpen, openPanel } = shortcutStore
 provideEditorSettings(createEditorSettings(() => window.localStorage))
 
 /** The map of the story previewed: the routes the previews explored, as Datajack shows players theirs. */
@@ -185,7 +185,7 @@ function onKeydown(event: KeyboardEvent) {
   const isTyping = target !== null && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
   if (!isTyping && previewing.value === null && !isPanelOpen.value && actionFor(shortcuts.value, event, 'Everywhere') === 'showShortcuts') {
     event.preventDefault()
-    isPanelOpen.value = true
+    openPanel()
   }
 }
 

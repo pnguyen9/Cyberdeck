@@ -1,4 +1,4 @@
-import { provide, ref, shallowRef, type InjectionKey, type Ref, type ShallowRef } from 'vue'
+import { provide, readonly, ref, shallowRef, type InjectionKey, type Ref, type ShallowRef } from 'vue'
 import { injectProvided, INSIDE_APP } from '../provided'
 import {
   assignChord,
@@ -14,7 +14,9 @@ import {
 /** The keys in use, shared by every screen. Changes are saved at once. */
 export interface ShortcutStore {
   shortcuts: Readonly<ShallowRef<ShortcutMap>>
-  isPanelOpen: Ref<boolean>
+  isPanelOpen: Readonly<Ref<boolean>>
+  openPanel: () => void
+  closePanel: () => void
   change: (actionId: ShortcutId, chord: KeyChord) => void
   reset: (actionId: ShortcutId) => void
   resetAll: () => void
@@ -27,9 +29,16 @@ export function createShortcutStore(getStorage: () => Storage): ShortcutStore {
     shortcuts.value = map
     saveShortcuts(getStorage, map)
   }
+  const isPanelOpen = ref(false)
   return {
     shortcuts,
-    isPanelOpen: ref(false),
+    isPanelOpen: readonly(isPanelOpen),
+    openPanel: () => {
+      isPanelOpen.value = true
+    },
+    closePanel: () => {
+      isPanelOpen.value = false
+    },
     change: (actionId, chord) => store(assignChord(shortcuts.value, actionId, chord)),
     reset: actionId => store({ ...shortcuts.value, [actionId]: SHORTCUT_ACTIONS.find(action => action.id === actionId)?.defaults ?? [] }),
     resetAll: () => store(DEFAULT_SHORTCUTS),

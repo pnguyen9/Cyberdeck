@@ -27,7 +27,7 @@ const text = useMessages(aboutMessages)
       <button
         class="button"
         type="button"
-        @click="about.isNewVersionPutOff.value = true"
+        @click="about.putOffNewVersion"
       >{{ text.later }}</button>
     </span>
   </div>

@@ -110,7 +110,7 @@ function removeShownLanguage() {
 
 const renaming = ref<string | null>(null)
 const backupDownload = usePreparedDownload()
-const { shortcuts, isPanelOpen } = useShortcuts()
+const { shortcuts, isPanelOpen, openPanel } = useShortcuts()
 
 async function confirmRename() {
   const name = renaming.value
@@ -184,7 +184,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
           <button
             class="button"
             :title="text.keyboardShortcuts"
-            @click="isPanelOpen = true"
+            @click="openPanel"
           >{{ text.shortcuts }}</button>
           <button
             class="button"

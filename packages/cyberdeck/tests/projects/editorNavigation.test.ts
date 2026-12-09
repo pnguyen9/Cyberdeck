@@ -58,15 +58,17 @@ describe('editor navigation', () => {
     const asking = askingGuard()
     navigation.setLeaveGuard(asking.guard)
     navigation.openIndex('counter', 'coins')
-    expect(navigation.indexFocus.value).toBeNull()
+    expect(navigation.tab.value).not.toBe('index')
     asking.answer()
     expect(navigation.tab.value).toBe('index')
-    expect(navigation.indexFocus.value).toEqual({ kind: 'counter', id: 'coins' })
+    expect(navigation.takeIndexFocus()).toEqual({ kind: 'counter', id: 'coins' })
+    expect(navigation.takeIndexFocus()).toBeNull()
   })
 
   it('shows the imported story from its first chapter, keeping the message of the import', () => {
     const { navigation, cleared } = navigationOn('import')
-    navigation.storyboardChapterId.value = 'chapter-3'
+    navigation.showStoryboardChapter('chapter-3')
+    expect(navigation.tab.value).toBe('import')
     navigation.showImportedStory()
     expect(navigation.tab.value).toBe('storyboard')
     expect(navigation.storyboardChapterId.value).toBeNull()

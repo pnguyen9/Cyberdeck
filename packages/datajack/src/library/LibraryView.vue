@@ -120,8 +120,7 @@ const sampleShelf = useSampleShelf({
     isOnHost: () => about !== null && isHosted(about.howItRuns),
     check() {
       if (about !== null) {
-        about.isNewVersionPutOff.value = false
-        about.checkNewVersion()
+        about.recheckNewVersion()
       }
     },
   },

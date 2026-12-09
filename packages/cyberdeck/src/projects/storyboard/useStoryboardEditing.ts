@@ -25,7 +25,7 @@ export type StoryboardEditingMessages = Pick<
 >
 
 export interface StoryboardEditingDependencies
-  extends Pick<ProjectModel, 'act' | 'project' | 'scenes' | 'documents' | 'language'>, Pick<EditorNavigation, 'storyboardChapterId'> {
+  extends Pick<ProjectModel, 'act' | 'project' | 'scenes' | 'documents' | 'language'>, Pick<EditorNavigation, 'showStoryboardChapter'> {
   board: StoryboardBoard
   open: Pick<OpenProject, 'editNodes'>
   words: () => StoryWords
@@ -44,7 +44,7 @@ export type StoryboardEditing = ReturnType<typeof useStoryboardEditing>
  * away unasked. Whatever would leave changes, another card, view or chapter, asks first.
  */
 export function useStoryboardEditing(dependencies: StoryboardEditingDependencies) {
-  const { act, open, project, scenes, documents, language, storyboardChapterId, board, layout, words, messages, screen } = dependencies
+  const { act, open, project, scenes, documents, language, showStoryboardChapter, board, layout, words, messages, screen } = dependencies
   const { chapter, view, isPanelShown, isStoryLevel, blockId, hint } = board
 
   /**
@@ -218,7 +218,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
   function pickChapter(chosenId: string) {
     settleEdit(unsavedQuestion(), () => {
       editing.value = null
-      storyboardChapterId.value = chosenId
+      showStoryboardChapter(chosenId)
     })
   }
 
@@ -274,7 +274,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
   }
 
   function openFromStory(documentId: string) {
-    storyboardChapterId.value = documentId
+    showStoryboardChapter(documentId)
     isStoryLevel.value = false
     void nextTick(() => screen.focusBoard())
   }
@@ -283,7 +283,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
   function openFromGraph(documentId: string, nodeId: string | null) {
     settleEdit(unsavedQuestion(), () => {
       editing.value = null
-      storyboardChapterId.value = documentId
+      showStoryboardChapter(documentId)
       view.value = 'grid'
       void nextTick(() => {
         screen.focusBoard()
@@ -302,7 +302,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
       return
     }
     settleEdit(unsavedQuestion(), () => {
-      storyboardChapterId.value = documentId
+      showStoryboardChapter(documentId)
       view.value = 'grid'
       void nextTick(() => {
         board.reveal(nodeId)

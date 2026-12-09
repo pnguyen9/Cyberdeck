@@ -123,8 +123,7 @@ async function startFromSample(sample: SampleIndexEntry) {
       sampleError.value = { sampleId: sample.id, text: text.value.sampleNotLoaded(sample.name, isOnHost) }
       if (isOnHost) {
         // This page may be an older release, kept on the device, whose sample the host no longer has.
-        about.isNewVersionPutOff.value = false
-        about.checkNewVersion()
+        about.recheckNewVersion()
       }
       return
     }

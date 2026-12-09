@@ -5,7 +5,7 @@ import { shortcutMessages } from '../i18n/shortcutMessages'
 import { useShortcuts } from './shortcutStore'
 import { chordDescriber, chordOf, conflictsOf, SHORTCUT_ACTIONS, type KeyChord, type ShortcutId, type ShortcutScreen } from './shortcuts'
 
-const { shortcuts, isPanelOpen, change, reset, resetAll } = useShortcuts()
+const { shortcuts, closePanel, change, reset, resetAll } = useShortcuts()
 
 const SCREENS: ShortcutScreen[] = ['Storyboard', 'Editing a page', 'Everywhere']
 const locale = useLocale()
@@ -37,7 +37,7 @@ function onKeydown(event: KeyboardEvent) {
   if (capturing.value === null) {
     if (event.key === 'Escape' && pending.value === null) {
       event.preventDefault()
-      isPanelOpen.value = false
+      closePanel()
     }
     return
   }
@@ -82,7 +82,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown, true))
     aria-labelledby="shortcuts-title"
     tabindex="-1"
     @cancel.prevent
-    @close="isPanelOpen = false"
+    @close="closePanel"
     @pointerdown="backdrop.onPointerDown"
     @click="backdrop.onClick"
   >
@@ -90,7 +90,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown, true))
       <h2 id="shortcuts-title">{{ text.keyboardShortcuts }}</h2>
       <button
         class="button small"
-        @click="isPanelOpen = false"
+        @click="closePanel"
       >{{ text.close }} <kbd>{{ text.keyNames.Escape }}</kbd></button>
     </header>
     <p class="muted">{{ text.changeHelp }}</p>

@@ -27,7 +27,7 @@ import { storyWords } from '../i18n/storyWords'
  * forgotten across the whole story: a condition that never holds, an ending nobody reaches.
  */
 const { open, project, chapters, scenes, documents, act } = useProjectModel()
-const { openStoryboard, indexFocus } = useEditorNavigation()
+const { openStoryboard, takeIndexFocus } = useEditorNavigation()
 
 /** Shown to players in their journal, or not: a `[shown]` line of the definitions, written for the author. */
 const endingsShownChoice = (choice: string) => choice === 'always' || choice === 'afterAnEnding' ? choice : null
@@ -150,9 +150,9 @@ function showWhere(name: IndexedName) {
 }
 
 onMounted(() => {
-  if (indexFocus.value !== null) {
-    show(indexFocus.value)
-    indexFocus.value = null
+  const focus = takeIndexFocus()
+  if (focus !== null) {
+    show(focus)
   }
 })
 </script>

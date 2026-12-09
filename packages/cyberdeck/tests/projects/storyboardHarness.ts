@@ -71,6 +71,7 @@ export async function storyboardOver(storyText: string) {
       showStored()
     }
   }
+  const storyboardChapterId = ref<string | null>(null)
   const context = {
     open,
     project,
@@ -79,7 +80,10 @@ export async function storyboardOver(storyText: string) {
     documents,
     language: ref('en'),
     act,
-    storyboardChapterId: ref<string | null>(null),
+    storyboardChapterId,
+    showStoryboardChapter: (chapterId: string) => {
+      storyboardChapterId.value = chapterId
+    },
     storyboardRequest,
     previewFrom: (chapterId: string, nodeId: string) => {
       previews.push(`${chapterId}:${nodeId}`)
@@ -106,7 +110,7 @@ export async function storyboardOver(storyText: string) {
     const selection = useStoryboardSelection({ ...context, board, editing, moves, answeredRequests, messages: () => text, screen })
     return { board, editing, moves, selection }
   })
-  context.storyboardChapterId.value = chapters.value[0]?.id ?? null
+  storyboardChapterId.value = chapters.value[0]?.id ?? null
   await nextTick()
 
   /** The nodes of the chapter shown, inside its blocks too. */

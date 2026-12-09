@@ -5,7 +5,7 @@
  */
 
 import type { NameKind } from '@cyberdeck/core'
-import { provide, ref, type InjectionKey, type Ref } from 'vue'
+import { provide, readonly, ref, type InjectionKey, type Ref } from 'vue'
 import { injectProvided, INSIDE_PROJECT } from '../provided'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 
@@ -40,7 +40,9 @@ export interface EditorNavigation {
   /** Asked before the tab shown changes or the project closes. */
   setLeaveGuard: (guard: LeaveGuard | null) => void
   /** The chapter or scene the storyboard shows. Null shows the first chapter. */
-  storyboardChapterId: Ref<string | null>
+  storyboardChapterId: Readonly<Ref<string | null>>
+  /** Shows a chapter or scene in the storyboard, leaving the tab shown as it is. */
+  showStoryboardChapter: (chapterId: string) => void
   /** What the storyboard is asked to do from anywhere in the project. */
   storyboardRequest: Readonly<Ref<StoryboardRequest | null>>
   /** Storyboard requests already answered: each storyboard shown answers the one waiting, never one answered before. */
@@ -50,8 +52,8 @@ export interface EditorNavigation {
    * holding it.
    */
   openStoryboard: (chapterId: string, nodeId?: string) => void
-  /** The name the Index opens on. `openIndex` sets it, and the Index takes it once shown. */
-  indexFocus: Ref<{ kind: NameKind; id: string } | null>
+  /** The name the Index opens on, set by `openIndex`: the Index takes it once shown, which clears it. */
+  takeIndexFocus: () => { kind: NameKind; id: string } | null
   openIndex: (kind: NameKind, id: string) => void
   /** Follows a shortcut of the whole project. True when the key was one, so that it goes no further. */
   followShortcut: (action: ShortcutId | null) => boolean
@@ -162,11 +164,18 @@ export function createEditorNavigation(dependencies: EditorNavigationDependencie
     setLeaveGuard: guard => {
       leaveGuard = guard
     },
-    storyboardChapterId,
+    storyboardChapterId: readonly(storyboardChapterId),
+    showStoryboardChapter: chapterId => {
+      storyboardChapterId.value = chapterId
+    },
     storyboardRequest,
     answeredStoryboardRequests: new WeakSet<object>(),
     openStoryboard,
-    indexFocus,
+    takeIndexFocus: () => {
+      const focus = indexFocus.value
+      indexFocus.value = null
+      return focus
+    },
     openIndex,
     followShortcut,
   }

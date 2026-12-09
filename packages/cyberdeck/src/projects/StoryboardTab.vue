@@ -34,7 +34,7 @@ const navigation = useEditorNavigation()
 const { project, chapters, scenes, language } = model
 const { openIndex, openStoryboard } = navigation
 const { previewFrom } = useEditorPreview()
-const { shortcuts, isPanelOpen } = useShortcuts()
+const { shortcuts, openPanel } = useShortcuts()
 const settings = useEditorSettings()
 const locale = useLocale()
 const text = useMessages(storyboardMessages)
@@ -356,7 +356,7 @@ const pagesWord = (count: number) => common.value.pageCount(count)
           {{ text.addAndPreviewKeys(keysOf('addPage'), keysOf('previewFromHere')) }}
           <button
             class="link-button"
-            @click="isPanelOpen = true"
+            @click="openPanel"
           >{{ text.allShortcuts }} <kbd>{{ keysOf('showShortcuts') }}</kbd></button>
         </p>
       </div>

@@ -28,7 +28,7 @@ export type StoryboardMovesMessages = Pick<
 > & Pick<typeof commonMessages.en, 'undone' | 'undoneLast'>
 
 export interface StoryboardMovesDependencies
-  extends Pick<ProjectModel, 'act' | 'documents'>, Pick<EditorNavigation, 'storyboardChapterId'> {
+  extends Pick<ProjectModel, 'act' | 'documents'>, Pick<EditorNavigation, 'showStoryboardChapter'> {
   board: StoryboardBoard
   editing: Pick<StoryboardEditing, 'isEditChanged' | 'settleEdit'>
   open: Pick<OpenProject, 'replaceChapter' | 'undo' | 'canUndo' | 'moveToDefinitions'>
@@ -52,7 +52,7 @@ export type StoryboardMoves = ReturnType<typeof useStoryboardMoves>
  * dragging, removing and undoing. A change waits for the edit open to be settled first.
  */
 export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
-  const { act, open, documents, storyboardChapterId, board, editing, now, messages, screen } = dependencies
+  const { act, open, documents, showStoryboardChapter, board, editing, now, messages, screen } = dependencies
   const { chapter, level, gridItems, itemsById, focusedId, selection, anchorId, hint, shownSelection } = board
 
   /** Nodes cut, waiting for Ctrl+V to put them after the focused element, at any level of the chapter. */
@@ -185,7 +185,7 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
     await act(async () => {
       const chapterId = await open.undo()
       if (chapterId !== null) {
-        storyboardChapterId.value = chapterId
+        showStoryboardChapter(chapterId)
       }
     }, () => open.canUndo ? messages().undone : messages().undoneLast)
   }

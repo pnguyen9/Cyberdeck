@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
+import { isReadonly, nextTick } from 'vue'
 import { inScope, memoryStorage, stopScopes } from '@cyberdeck/stage/testing'
 import { createEditorSettings } from '../../src/settings/editorSettings'
 import { createLanguageChoice } from '../../src/settings/languageChoice'
@@ -52,5 +52,15 @@ describe('the shortcuts', () => {
     expect(createShortcutStore(() => memoryStorage()).shortcuts.value).toEqual(DEFAULT_SHORTCUTS)
     store.resetAll()
     expect(createShortcutStore(() => storage).shortcuts.value).toEqual(DEFAULT_SHORTCUTS)
+  })
+
+  it('open and close their panel through the store, whose open state is read-only to others', () => {
+    const store = createShortcutStore(() => memoryStorage())
+    expect(store.isPanelOpen.value).toBe(false)
+    store.openPanel()
+    expect(store.isPanelOpen.value).toBe(true)
+    store.closePanel()
+    expect(store.isPanelOpen.value).toBe(false)
+    expect(isReadonly(store.isPanelOpen)).toBe(true)
   })
 })

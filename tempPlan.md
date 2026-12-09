@@ -809,3 +809,17 @@ One line per task, added in the task's own commit.
   passes; ESLint clean on the changed files; both web builds pass. Web checks pass: online, shortcuts,
   editor-web, library-web. Desktop checks not run on this machine (cyberdeck-desktop and
   library-desktop cover the links and the security policy). Next: task A5.
+- Task A5 (2026-12-09): shared state changes only through its owner's commands. Stage's AboutApp has
+  `putOffNewVersion()` and `recheckNewVersion()` (`createNewVersionPutOff`), `isNewVersionPutOff`
+  read-only; NewVersionBar, ProjectsView and LibraryView use them, and `checkNewVersion` is gone from
+  the interface. Cyberdeck's shortcut store has `openPanel()`/`closePanel()`, `isPanelOpen` read-only
+  (App, ProjectEditor, StoryboardTab, ShortcutsPanel). Found by the sweep and fixed the same way:
+  EditorNavigation's `storyboardChapterId` is read-only, set through `showStoryboardChapter()` by
+  useStoryboardEditing and useStoryboardMoves; `indexFocus` became `takeIndexFocus()`, which IndexTab
+  calls once shown. Left as they are (settings and drafts whose ref is their whole interface, saved by
+  a watch): `useEditorSettings` (v-model in StoryboardTab, ExportTab), `useImportDraft` (ImportTab),
+  `useLanguageChoice` (LanguageSelect), `useAppLook().look` (AppLookButton). Tests: 908 (new-version
+  put-off, shortcut panel; navigation tests updated); typecheck passes; ESLint 0 errors, only the
+  existing file-size warnings. Web checks pass: online, shortcuts, library-web, editor-web,
+  samples-shelf, samples-new-project, definitions, storyboard, storyboard-editing, storyboard-scenes,
+  story-level-graph-blocks, scenes. Next: task A6.
