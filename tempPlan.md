@@ -242,6 +242,28 @@ shortcutMessages.ts; `datajack/src/desktop/desktopInvoke.ts` alias; orphan doc c
 `desktop/src/secureApp.ts:46`; window keydown listeners in ChoiceMenu, SettingsScreen,
 ShortcutsPanel, GalleryView.
 
+### Bundled text fonts (asked 2026-12-09, after A17, before the re-audit)
+
+The text box font is `Georgia, "Times New Roman", serif` (`stage/src/textboxLayout.ts`), measured
+by canvas to cut pages. Windows has Georgia; Linux Mint has neither font and falls back to Noto or
+Liberation Serif, with other widths. So the same game is cut into different pages per machine: the
+author sees one cut, a Linux player another. The checks author-css, fonts and sample-page-cuts fail
+on the Linux PC for this reason alone, identically at v3.12.0 and after A2 (checked in a worktree):
+headless runs at a fixed 1280x720, so screen size and scaling play no part.
+- Ship a free font with the apps for the text box and measure with it, loaded before the first
+  page is cut. Gelasio (OFL) is metric-compatible with Georgia, so Windows cuts and the samples'
+  built-in archives stay as they are; confirm by rerunning sample-page-cuts on both machines.
+- The readable-font setting (`playerSettings.readableFont`, PlayerView's `.readable-font` rule:
+  `Verdana, 'DejaVu Sans', …`) only swaps the drawn font while pages stay cut for Georgia, and
+  Verdana is wider: check whether text overflows the box, and cut pages with the font actually
+  drawn. Ship its font too (a free one made for legibility, such as Atkinson Hyperlegible, OFL),
+  so it reads the same everywhere.
+- Same question for the interface's `FONT_STACKS` in `stage/src/look/appLook.ts` (no paging
+  there, so lower stakes): decide whether to bundle or keep system fonts.
+- Fonts counted in the release size, licences in the repository, offline use kept (desktop and
+  installed web app), guide and README mention if the look changes.
+- Done when author-css, fonts and sample-page-cuts pass on the Linux PC and still on Windows.
+
 ## Features after the refactor
 
 Not scheduled before the closing phase above: each is built in the new structure (a presenter
