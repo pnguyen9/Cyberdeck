@@ -178,6 +178,70 @@ C. **An Architecture section in CLAUDE.md**: the layers and what belongs in each
    feature (presenter composable and its test, then the view, plus a port for any browser API),
    the anti-patterns, and which rules the lint enforces.
 
+### Closing phase A, first audit (2026-12-09): refactor tasks
+
+Two fresh read-only reviewers (core+stage; cyberdeck+datajack+desktop). Line numbers are from
+HEAD at be06949: recheck them. One task per fresh agent, committed and checked before the next.
+Order: wiring and small fixes first, so the presenter tasks build on injected dependencies.
+
+Small (S):
+- A1. Injection from the roots. ProjectEditor.vue builds its own scheduler and reads
+  `currentDate` (App.vue already has both): pass them down. PlayerView.vue builds scheduler,
+  clock, `currentDate`, audio and save files (49–51, 113–115); LibraryView.vue:106 builds
+  save files: inject all from each app root. MapView's `createBrowserClock` too.
+- A2. Browser globals into `platform/`: `fontWidth.ts` (injected into CastTab),
+  `unsavedChanges.ts` beforeunload, the IndexedDB stores, `location.origin` in the desktop
+  stores, `stagePicture.ts` image cache (module-level, duplicates `browserPictures.ts:75–90`),
+  `textboxLayout.ts:28` canvas, PlayerView's author stylesheet and font loading (272–295) as a
+  `browserAuthorStyles` port, SettingsPanel's `speechSynthesis`.
+- A3. Duplicated helpers: `checkedSegment`/`readOptional` into `@cyberdeck/desktop/files`;
+  JSON `parse` (desktopProjectStore, desktopLibraryStorage, desktopProfileStore) into
+  `desktop/invoke`; the IndexedDB `run` transaction helper shared; the stored-JSON read/write
+  in appLook, playerSettings, saveStore, locale as one `storedJson` helper.
+- A4. Package boundaries: stage test helpers (`effectScopes`, `fakeTimers`, `memoryStorage`)
+  exported from a `@cyberdeck/stage/testing` entry; desktop's `projectLinks.ts` stops reaching
+  into stage's source (own module or declared dependency); `projectLinks.test.ts` moves under
+  `packages/desktop/tests`; `webBuild.test.ts` imports splash through an export.
+- A5. Shared state through owners' commands: `recheckNewVersion()` on AboutApp (ProjectsView,
+  LibraryView); `openPanel()`/`closePanel()` on the shortcut store, `isPanelOpen` read-only.
+- A6. Purity in core: `newSeed()`'s `Math.random` called from `saveData.ts:309` becomes an
+  injected seed source; `authorCss.ts` returns only `why` (English sentences move to the
+  app's i18n beside the French), and its module-level `lastChecked` memo goes; the `new Date()`
+  default clock in `storyFormat.ts`.
+- A7. Lists and sentences out of templates: `.join(', ')` in StoryLevel, ExportTab,
+  StoryGraphView, StatePanel passed as arrays to messages with `Intl.ListFormat`; StageView alt
+  text, GridMenu aria-label, MapView titles into messages or computed values. `touchTracker.ts`
+  module-level `clickSwallowedUntil` and `performance.now()` (check whether 7a already fixed).
+
+Medium (M), presenters with tests:
+- A8. PlayerView: `usePanels` owning `openPanel` (written today by usePlayerInput, useSaves, the
+  script and the template), then `usePlayerScreen` (announcement, end words, locked note, log
+  mapping, plate looks) and `usePlayerLayout` (gauge, grid area, quick menu). Window and document
+  listeners through the page port. May take two tasks.
+- A9. MapView: pure `mapLayout.ts` (layout, curves, nearest card, arrow navigation, tab stop)
+  with tests, and a `useMapView` presenter (page turns, focus, highlights).
+- A10. SettingsPanel: `useRebinding` presenter over the keyboard port, with tests.
+- A11. Cyberdeck views: `useStoryLevel`, `useProjectsScreen`, then the Import, Definitions,
+  Cast and Index tabs (one task per one or two views).
+- A12. Datajack views: `usePinDialog`, `useProfilesScreen`.
+- A13. Roots: `useGameSettings` (datajack App.vue 110–234) and `usePreviewMap` (cyberdeck App.vue
+  58–132).
+
+Large (L), domain splits:
+- A14. Core layers: `normalizeName` into `format/names.ts`; `storeImport` (with readControl's
+  amount readers) into the importer layer or a `storing/` layer above both, so `format/` stops
+  importing `importer/`; same check for `stage/` and `archive/`.
+- A15. `storeImport` (385-line function) split into one storing step per concern.
+- A16. `StoryRuntime` (30 fields, ~70 members): extract `RuntimeHistory` and `ProfileValues`.
+  Two tasks.
+- A17. `OpenProject` (~50 members): `addFiles` returns `AssetTarget`, wording moves to a CastTab
+  presenter (S); then assets, languages and export as collaborators behind the facade (L).
+
+Cosmetic (do not block; fold into nearby tasks): type-only cycle shortcuts.ts ↔
+shortcutMessages.ts; `datajack/src/desktop/desktopInvoke.ts` alias; orphan doc comment
+`desktop/src/secureApp.ts:46`; window keydown listeners in ChoiceMenu, SettingsScreen,
+ShortcutsPanel, GalleryView.
+
 ## Features after the refactor
 
 Not scheduled before the closing phase above: each is built in the new structure (a presenter
@@ -647,3 +711,5 @@ One line per task, added in the task's own commit.
   Tests: 890; typecheck passes; ESLint 0 errors on the changed files, the warnings those files had
   before unchanged. Item 8 is complete. Next: the closing phase, step A, the architecture audit by a
   fresh reviewer.
+- Closing phase A, first audit (2026-12-09): two fresh reviewers found 18 structural and 4 cosmetic
+  findings, recorded as tasks A1–A17 above. Next: task A1, then audit again after A17.
