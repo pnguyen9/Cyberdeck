@@ -122,15 +122,14 @@ Shape, to settle in the task:
   for codes where they matter (base64 is case-sensitive).
 - The field: longer than `[ask]`'s 12 characters (64?), pasting allowed (a code copied from another
   game), on every input the player has (keyboard, touch, gamepad).
-- The answers are not readable in the exported game: the export keeps only a salted hash, as the
-  profile PINs do (reuse that helper). Cyberdeck shows them in the source and in the preview. Say
-  in the guide that a short answer can still be found by trying every word: fine for a game, not a
-  lock.
-- What saves, the log and the map keep: whether it was right; probably not what was typed (a code
-  shown in the log could be copied by a friend). To decide.
+- The answers are stored as written, like the rest of the story: an exported game can be
+  reimported, and players who want to cheat may (the project's philosophy: everything is made
+  easy, nothing is locked away from players or authors).
+- The log records the action (a code was entered, right or wrong), never what was typed; saves
+  and the map keep only the result.
 - Import checks: a code with no answer, a test of a code never asked.
 - Documentation: a README syntax row and a Vocabulary row (the word: "Code"?), a guide section
   with the outside-game case, a small riddle in a sample. Raises the "Needs Datajack" version.
 
-Open question for the maintainer: codes tied to one player (derived from the profile, so a code
-cannot be shared) would need the outside game to know the profile; leave it out unless asked.
+A code belongs to the story, not to a player: the same code unlocks the same thing for everyone
+(for example "an outfit for your female character").
