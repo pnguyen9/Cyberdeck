@@ -5,7 +5,7 @@ import { someSave } from '../someSave'
 
 function createStore(storage = memoryStorage()) {
   let nextId = 1
-  return createBrowserProfileStore(() => storage, () => `profile-${nextId++}`, () => '2026-10-26T10:00:00.000Z')
+  return createBrowserProfileStore(() => storage, () => `profile-${String(nextId++)}`, () => '2026-10-26T10:00:00.000Z')
 }
 
 describe('createBrowserProfileStore', () => {

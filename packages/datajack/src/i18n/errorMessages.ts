@@ -11,7 +11,7 @@ function frenchArchiveMessage(problem: Exclude<ArchiveProblem, { code: 'encrypte
     case 'notZip':
       return 'Ce fichier n’est pas une archive ZIP'
     case 'tooManyFiles':
-      return `L’archive contient trop de fichiers (${problem.fileCount})`
+      return `L’archive contient trop de fichiers (${String(problem.fileCount)})`
     case 'fileListCutShort':
       return 'L’archive est endommagée : sa liste de fichiers est incomplète'
     case 'damagedFile':

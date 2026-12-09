@@ -262,3 +262,27 @@ One line per task, added in the task's own commit.
   typecheck pass, and the storyboard, story-level-graph-blocks, scenes, panel-focus, depth and
   definitions checks. Cyberdeck max-len is 207 now. Next: 2c, stage, datajack, checks and scripts;
   then task 3.
+- Item 6, task 2c (2026-12-09): every ESLint error but max-len fixed in `packages/stage`,
+  `packages/datajack`, the checks, the scripts and the root build files (301, and the one
+  `rollupOptions` deprecation in `packages/desktop`). Core's `required`, `withoutEntry` and
+  `firstLanguageOf` used in place of assertions and unused bindings; no core value imports in
+  `appLook.ts`, `splash.ts`, `offline.ts` or `samples.ts`, which the build config loads in plain Node.
+  Moved: `renderedElements()` to stage (Cyberdeck imports it from there), now also used by the
+  library for its asking buttons and sample reports; `GAUGE_INSET` and `GaugeStackSizes` to
+  `gaugeLayout.ts`. New: `mediaQueryList(query)` in stage, the explicit check for a missing
+  `matchMedia` (`howItRuns`, `lessMotion` and `PinDialog` keep `?.matches === true`). The landscape
+  offer focuses its first button through refs. `pinAsk`'s commands are arrow functions (no unbound
+  methods). Vite 8's `rolldownOptions` and `codeSplitting: false` replace the deprecated names (the
+  file build still makes one script). `appVersion.d.ts` and `virtualSamples.d.ts` are listed in the
+  apps' tsconfigs in place of triple-slash references. Stores that never throw return
+  `Promise.resolve`; the Electron asset route keeps its rejection through `new Promise`. Narrow
+  disables, each with its reason: the browser profile store's methods that throw (one block, async
+  turns the throw into the rejection callers catch), `screen.orientation?.lock?.` in
+  `LandscapeOffer`, the splash and the theme-colour meta (outside any template), the reactive read
+  and the exhaustive switch in `PlayerView`. Tests (691) and typecheck pass; the Datajack desktop
+  and file builds run; these checks pass: text, auto-choice,
+  menu-buttons, saves, looks-auto-saves, journal-lasting-forget, animated-picture, turnover,
+  stage-layers, app-look, map, shortcuts, touch, online, library-web, library-erase, samples-shelf,
+  profile-pin, storyboard, storyboard-loops and panel-focus (desktop checks not run). Lint now: 1,997 problems, 42 size and complexity
+  warnings, every error max-len (checks, scripts and root 874, core 657, cyberdeck 207, stage 124,
+  datajack 87, desktop 5). Next: task 3, max-len.

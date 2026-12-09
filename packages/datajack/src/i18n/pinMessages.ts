@@ -21,8 +21,8 @@ const en = {
   toConfirm: (profileName: string) => `Enter ${profileName}’s PIN to go on.`,
   toChange: 'Enter the current PIN to change it.',
   toRemove: 'Enter the current PIN to remove it.',
-  choose: (profileName: string) => `Choose ${PIN_LENGTH} digits. Datajack will ask for them before opening ${profileName}’s profile, exporting it, or erasing its saves or progress. Remember them: a forgotten PIN cannot be recovered.`,
-  repeat: `Enter the same ${PIN_LENGTH} digits again, to be sure.`,
+  choose: (profileName: string) => `Choose ${String(PIN_LENGTH)} digits. Datajack will ask for them before opening ${profileName}’s profile, exporting it, or erasing its saves or progress. Remember them: a forgotten PIN cannot be recovered.`,
+  repeat: `Enter the same ${String(PIN_LENGTH)} digits again, to be sure.`,
   manageHint: (profileName: string) => `${profileName} is protected by a PIN. Changing or removing it asks for the current one first.`,
   newPin: 'New PIN',
   repeatPin: 'Confirm the PIN',
@@ -35,9 +35,9 @@ const en = {
   remove: 'Remove the PIN',
   /** A wait, in seconds below a minute, in minutes from one. */
   duration: (seconds: number) => seconds < 60
-    ? `${seconds}${NBSP}${seconds === 1 ? 'second' : 'seconds'}`
-    : `${Math.ceil(seconds / 60)}${NBSP}${Math.ceil(seconds / 60) === 1 ? 'minute' : 'minutes'}`,
-  wrong: (triesLeft: number) => `Wrong PIN. ${triesLeft} more ${triesLeft === 1 ? 'try' : 'tries'} before a ${WAIT_SECONDS[0]}-second wait.`,
+    ? `${String(seconds)}${NBSP}${seconds === 1 ? 'second' : 'seconds'}`
+    : `${String(Math.ceil(seconds / 60))}${NBSP}${Math.ceil(seconds / 60) === 1 ? 'minute' : 'minutes'}`,
+  wrong: (triesLeft: number) => `Wrong PIN. ${String(triesLeft)} more ${triesLeft === 1 ? 'try' : 'tries'} before a ${String(WAIT_SECONDS[0])}-second wait.`,
   wait: (duration: string) => `Too many wrong PINs: try again in ${duration}.`,
   differ: 'The two PINs don’t match: try again.',
   failed: 'Datajack could not read or keep the PIN: the browser’s storage may be full or blocked. Try again.',
@@ -60,8 +60,8 @@ const fr: PinMessages = {
   toConfirm: profileName => `Saisissez le code secret de ${profileName} pour continuer.`,
   toChange: 'Saisissez le code secret actuel pour le changer.',
   toRemove: 'Saisissez le code secret actuel pour le supprimer.',
-  choose: profileName => `Choisissez ${PIN_LENGTH} chiffres. Datajack les demandera avant d’ouvrir le profil ${profileName}, de l’exporter, ou d’effacer ses sauvegardes ou sa progression. Retenez-les bien : un code secret oublié ne peut pas être retrouvé.`,
-  repeat: `Saisissez à nouveau les ${PIN_LENGTH} chiffres, pour confirmer.`,
+  choose: profileName => `Choisissez ${String(PIN_LENGTH)} chiffres. Datajack les demandera avant d’ouvrir le profil ${profileName}, de l’exporter, ou d’effacer ses sauvegardes ou sa progression. Retenez-les bien : un code secret oublié ne peut pas être retrouvé.`,
+  repeat: `Saisissez à nouveau les ${String(PIN_LENGTH)} chiffres, pour confirmer.`,
   manageHint: profileName => `Le profil ${profileName} est protégé par un code secret. Pour le changer ou le supprimer, saisissez d’abord le code actuel.`,
   newPin: 'Nouveau code secret',
   repeatPin: 'Confirmez le code secret',
@@ -73,9 +73,9 @@ const fr: PinMessages = {
   change: 'Changer le code secret',
   remove: 'Supprimer le code secret',
   duration: seconds => seconds < 60
-    ? `${seconds}${NBSP}${seconds <= 1 ? 'seconde' : 'secondes'}`
-    : `${Math.ceil(seconds / 60)}${NBSP}${Math.ceil(seconds / 60) <= 1 ? 'minute' : 'minutes'}`,
-  wrong: triesLeft => `Code secret incorrect. Il vous reste ${triesLeft} ${triesLeft <= 1 ? 'essai' : 'essais'} avant de devoir attendre ${WAIT_SECONDS[0]}${NBSP}secondes.`,
+    ? `${String(seconds)}${NBSP}${seconds <= 1 ? 'seconde' : 'secondes'}`
+    : `${String(Math.ceil(seconds / 60))}${NBSP}${Math.ceil(seconds / 60) <= 1 ? 'minute' : 'minutes'}`,
+  wrong: triesLeft => `Code secret incorrect. Il vous reste ${String(triesLeft)} ${triesLeft <= 1 ? 'essai' : 'essais'} avant de devoir attendre ${String(WAIT_SECONDS[0])}${NBSP}secondes.`,
   wait: duration => `Trop d’essais incorrects : réessayez dans ${duration}.`,
   differ: 'Les deux codes ne correspondent pas : recommencez.',
   failed: 'Datajack n’a pas pu lire ou conserver le code secret : le stockage du navigateur est peut-être plein ou bloqué. Réessayez.',

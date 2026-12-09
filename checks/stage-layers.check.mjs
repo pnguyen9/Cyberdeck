@@ -59,9 +59,9 @@ export default async function check(page, { url }) {
   await pause(1500)
 
   /** A small square of the stage, at fractions of its width and height. */
-  const stageClip = async (x, y) => squareAround(await page.evaluate(`(() => {
+  const stageClip = async (acrossFraction, downFraction) => squareAround(await page.evaluate(`(() => {
     const box = document.querySelector('.viewport .stage').getBoundingClientRect()
-    return { x: box.x + box.width * ${x}, y: box.y + box.height * ${y} }
+    return { x: box.x + box.width * ${acrossFraction}, y: box.y + box.height * ${downFraction} }
   })()`), 10)
   /** Advances one page: presses, then polls closely until the text shown changes, and returns the moment it did. */
   const advance = async () => {

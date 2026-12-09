@@ -48,7 +48,8 @@ if (checks.length === 0) {
 }
 
 // Inherited from VS Code's terminal, this setting would make Vite's and Electron's child processes plain Node.
-const { ELECTRON_RUN_AS_NODE: _ignored, ...environment } = process.env
+const environment = { ...process.env }
+delete environment.ELECTRON_RUN_AS_NODE
 mkdirSync(outputFolder, { recursive: true })
 const vite = join(rootFolder, 'node_modules/vite/bin/vite.js')
 

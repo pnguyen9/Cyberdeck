@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref, watch } from 'vue'
-import { effectiveFacing, type ResolvedAnimation, type StageCatalog, type StageState } from '@cyberdeck/core'
+import { effectiveFacing, withoutEntry, type ResolvedAnimation, type StageCatalog, type StageState } from '@cyberdeck/core'
 import StagePicture from './StagePicture.vue'
 import { feetOrigin, knownFeet, spriteFeet } from './spriteFeet'
 
@@ -31,7 +31,7 @@ const background = computed(() => {
   const hue = hueOf(name)
   return {
     key: backgroundId,
-    style: { background: `linear-gradient(160deg, hsl(${hue} 45% 30%), hsl(${(hue + 40) % 360} 50% 12%))` },
+    style: { background: `linear-gradient(160deg, hsl(${String(hue)} 45% 30%), hsl(${String((hue + 40) % 360)} 50% 12%))` },
     url: null,
     placeholderName: name,
   }
@@ -51,13 +51,12 @@ const DEPTH_STYLES = {
 const turnovers = ref<Readonly<Record<string, { expressionId: string; half: 'out' | 'in'; halfMs: number }>>>({})
 const turnoverTimers = new Map<string, ReturnType<typeof setTimeout>>()
 function endTurnover(characterId: string) {
-  const { [characterId]: _, ...others } = turnovers.value
-  turnovers.value = others
+  turnovers.value = withoutEntry(turnovers.value, characterId)
   turnoverTimers.delete(characterId)
 }
 watch(() => props.stage.characters.map(onStage => ({ characterId: onStage.characterId, expressionId: onStage.expressionId, turnMs: onStage.turnMs })), (current, previous) => {
   for (const { characterId, expressionId, turnMs } of current) {
-    const before = previous?.find(candidate => candidate.characterId === characterId)
+    const before = previous.find(candidate => candidate.characterId === characterId)
     if (before === undefined || before.expressionId === expressionId || turnMs === undefined || turnMs <= 0) {
       continue
     }
@@ -117,16 +116,16 @@ const characters = computed(() => props.stage.characters.map(onStage => {
     expression: props.catalog.expressionName(onStage.characterId, expressionId),
     imageUrl,
     turnClass: turnover === undefined ? null : `turning-${turnover.half}`,
-    turnStyle: turnover === undefined ? {} : { '--turn-ms': `${turnover.halfMs}ms` },
+    turnStyle: turnover === undefined ? {} : { '--turn-ms': `${String(turnover.halfMs)}ms` },
     facingArrow: facing === 'left' ? '←' : facing === 'right' ? '→' : '',
     isMirrored: drawnFacing !== null && facing !== null && facing !== drawnFacing,
     isUpperBody,
     style: {
-      left: `${onStage.x}%`,
-      transitionDuration: `${onStage.moveDurationMs}ms`,
+      left: `${String(onStage.x)}%`,
+      transitionDuration: `${String(onStage.moveDurationMs)}ms`,
       ...DEPTH_STYLES[onStage.depth],
       ...(isUpperBody
-        ? { bottom: `-${UPPER_BODY_BELOW}px`, '--upper-body-height': `${UPPER_BODY_HEIGHT}px`, transformOrigin: onStage.depth === 'near' ? FACE_ORIGIN : STAGE_EDGE_ORIGIN }
+        ? { bottom: `-${String(UPPER_BODY_BELOW)}px`, '--upper-body-height': `${String(UPPER_BODY_HEIGHT)}px`, transformOrigin: onStage.depth === 'near' ? FACE_ORIGIN : STAGE_EDGE_ORIGIN }
         : { transformOrigin: feetOrigin(imageUrl === null ? 1 : feetKnown.value[imageUrl] ?? knownFeet(imageUrl) ?? 1) }),
     },
   }
@@ -140,7 +139,7 @@ const transition = computed(() => {
   return {
     name,
     mode: name === 'black' || name === 'white' ? 'out-in' as const : 'default' as const,
-    style: { '--transition-ms': `${announced?.durationMs ?? 0}ms`, background: name === 'white' ? '#fff' : '#000' },
+    style: { '--transition-ms': `${String(announced?.durationMs ?? 0)}ms`, background: name === 'white' ? '#fff' : '#000' },
   }
 })
 

@@ -4,6 +4,7 @@ import {
   createProject,
   importText,
   matchAssetFile,
+  required,
   storeImport,
   StoryRuntime,
   type ProjectDocument,
@@ -12,7 +13,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { GameLibrary } from '../../src/library/gameLibrary'
 import { memoryLibraryStorage } from './memoryLibraryStorage'
 
-const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => [...text].length }
+const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 
 /** The profile adding the games, when only one is needed. */
 const ME = 'sam'
@@ -22,21 +23,21 @@ const STORY = ['# One', '[bg: street]', 'Hello.', '# Two', '[bg: rooftop]', 'Goo
 /** One game, from which archives are exported at various dates with various chapters. */
 function buildGame(name = 'The Letter', idPrefix = 'id', story = STORY) {
   let nextId = 1
-  const environment = { createId: () => `${idPrefix}-${nextId++}`, now: () => '2026-10-26T09:00:00.000Z' }
+  const environment = { createId: () => `${idPrefix}-${String(nextId++)}`, now: () => '2026-10-26T09:00:00.000Z' }
   const stored = storeImport(importText(story, { layout: monospaceLayout, locale: 'en' }), createProject({ name, locale: 'en' }, environment), { fileName: null }, environment)
   let project: ProjectDocument = stored.project
   for (const [fileName, byte] of [['street.png', 1], ['rooftop.png', 2]] as const) {
-    project = assignAsset(project, matchAssetFile(fileName, 'image/png', project)!, { id: `asset-${byte}`, fileName, mediaType: 'image/png', byteSize: 1 })
+    project = assignAsset(project, required(matchAssetFile(fileName, 'image/png', project), 'asset slot'), { id: `asset-${String(byte)}`, fileName, mediaType: 'image/png', byteSize: 1 })
   }
   const [one, two] = stored.chapters
   return {
-    one: one!,
-    two: two!,
+    one: required(one, 'chapter One'),
+    two: required(two, 'chapter Two'),
     export: (options: { chapters?: string[]; exportedAt: string; release?: string; rename?: string }) => createGameArchive({
       project: options.rename === undefined ? project : { ...project, name: options.rename },
       chapters: stored.chapters,
       includedChapterIds: options.chapters ?? project.chapterOrder,
-      readAsset: async asset => new Uint8Array([asset.id === 'asset-1' ? 1 : 2]),
+      readAsset: asset => Promise.resolve(new Uint8Array([asset.id === 'asset-1' ? 1 : 2])),
       release: options.release ?? '1.0',
       exportedAt: new Date(options.exportedAt),
     }),
@@ -72,7 +73,7 @@ describe('GameLibrary', () => {
 
   it('installs the scenes with any chapter, and plays them where the chapters say', async () => {
     let nextId = 1
-    const environment = { createId: () => `scene-game-${nextId++}`, now: () => '2026-10-26T09:00:00.000Z' }
+    const environment = { createId: () => `scene-game-${String(nextId++)}`, now: () => '2026-10-26T09:00:00.000Z' }
     const exportWith = (sceneText: string, exportedAt: string) => {
       const text = ['# One', 'Hello.', '# Two', '[play: Farewell]', 'After.', '# Scene: Farewell', sceneText].join('\n')
       nextId = 1
@@ -80,15 +81,15 @@ describe('GameLibrary', () => {
       return createGameArchive({
         project: stored.project,
         chapters: [...stored.chapters, ...stored.scenes],
-        includedChapterIds: [stored.chapters[1]!.id],
-        readAsset: async () => new Uint8Array([0]),
+        includedChapterIds: [required(stored.chapters[1], 'chapter Two').id],
+        readAsset: () => Promise.resolve(new Uint8Array([0])),
         release: exportedAt,
         exportedAt: new Date(exportedAt),
       })
     }
     const library = new GameLibrary(memoryLibraryStorage().storage)
     const pagesOf = async () => {
-      const runtime = new StoryRuntime(await library.open((await library.list(ME))[0]!.id, ME))
+      const runtime = new StoryRuntime(await library.open(required((await library.list(ME))[0], 'listed game').id, ME))
       runtime.start()
       const texts: string[] = []
       for (let step = runtime.snapshot.step; step.type === 'page'; step = runtime.snapshot.step) {
@@ -203,7 +204,7 @@ describe('a library per profile', () => {
 
   function twoProfiles(known: () => readonly string[] | null = () => ['alex', 'sam']) {
     const memory = memoryLibraryStorage()
-    return { memory, library: new GameLibrary(memory.storage, { knownProfiles: async () => known() }) }
+    return { memory, library: new GameLibrary(memory.storage, { knownProfiles: () => Promise.resolve(known()) }) }
   }
 
   it('lists a game in the library of the profile that added it only', async () => {
@@ -304,7 +305,7 @@ describe('a library per profile', () => {
     const memory = memoryLibraryStorage()
     await memory.addEarlier(await buildGame().export({ exportedAt: '2026-10-01' }))
     const adopted: (readonly string[])[] = []
-    const library = new GameLibrary(memory.storage, { knownProfiles: async () => ['sam'], adopted: profileIds => adopted.push(profileIds) })
+    const library = new GameLibrary(memory.storage, { knownProfiles: () => Promise.resolve(['sam']), adopted: profileIds => adopted.push(profileIds) })
     const listEarlier = vi.spyOn(memory.storage.earlier, 'listManifests')
 
     await names(library, 'sam')
@@ -318,7 +319,7 @@ describe('a library per profile', () => {
     const memory = memoryLibraryStorage()
     const game = buildGame()
     await memory.addEarlier(await game.export({ exportedAt: '2026-10-01' }))
-    const library = new GameLibrary(memory.storage, { knownProfiles: async () => ['sam'] })
+    const library = new GameLibrary(memory.storage, { knownProfiles: () => Promise.resolve(['sam']) })
     const readChapter = vi.spyOn(memory.storage.earlier, 'readChapter').mockRejectedValueOnce(new Error('EBUSY'))
 
     await expect(library.adoptEarlierGames()).rejects.toThrow('EBUSY')

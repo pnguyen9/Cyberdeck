@@ -1,17 +1,8 @@
-<script lang="ts">
-import type { GaugePlace } from '@cyberdeck/core'
-
-/** Where the stacks stand, in the stage's pixels: from its top edge and its sides, and above the menu's top edge. */
-export const GAUGE_INSET = { top: 36, side: 48, aboveMenu: 17 } as const
-
-/** The size of each stack shown, in the stage's pixels. */
-export type GaugeStackSizes = Partial<Record<GaugePlace, { width: number; height: number }>>
-</script>
-
 <script setup lang="ts">
 import { computed, onUnmounted } from 'vue'
-import { GAUGE_PLACES, type GaugeColor, type ShownGauge } from '@cyberdeck/core'
+import { GAUGE_PLACES, type GaugeColor, type GaugePlace, type ShownGauge } from '@cyberdeck/core'
 import { useMessages } from '../i18n/locale'
+import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
 import { playerMessages } from '../i18n/playerMessages'
 
 /**
@@ -28,9 +19,9 @@ const emit = defineEmits<{ sizes: [sizes: GaugeStackSizes] }>()
 
 /** The insets the styles place the stacks with. */
 const insetStyle = {
-  '--gauge-top': `${GAUGE_INSET.top}px`,
-  '--gauge-side': `${GAUGE_INSET.side}px`,
-  '--gauge-above-menu': `${GAUGE_INSET.aboveMenu}px`,
+  '--gauge-top': `${String(GAUGE_INSET.top)}px`,
+  '--gauge-side': `${String(GAUGE_INSET.side)}px`,
+  '--gauge-above-menu': `${String(GAUGE_INSET.aboveMenu)}px`,
 }
 
 const COLORS: Readonly<Record<GaugeColor, string>> = {

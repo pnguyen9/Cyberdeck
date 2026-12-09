@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { required } from '@cyberdeck/core'
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { describeInput } from '../input/bindings'
 import { backlogMessages } from '../i18n/backlogMessages'
@@ -84,11 +85,11 @@ function onKeydown(event: KeyboardEvent) {
 /** The line about a screen's height above or below another; measured on screen, so that the stage's scale cancels out. */
 function lineAScreenAway(buttons: HTMLButtonElement[], fromIndex: number, direction: 1 | -1) {
   const screenHeight = list.value?.getBoundingClientRect().height ?? 0
-  const wantedTop = buttons[fromIndex]!.getBoundingClientRect().top + direction * screenHeight
-  let target = buttons[fromIndex]
+  let target = required(buttons[fromIndex], 'line')
+  const wantedTop = target.getBoundingClientRect().top + direction * screenHeight
   for (let index = fromIndex + direction; index >= 0 && index < buttons.length; index += direction) {
-    target = buttons[index]
-    const top = target!.getBoundingClientRect().top
+    target = required(buttons[index], 'line')
+    const top = target.getBoundingClientRect().top
     if (direction > 0 ? top >= wantedTop : top <= wantedTop) {
       break
     }

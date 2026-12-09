@@ -5,6 +5,7 @@ import {
   parseSave,
   readGameArchive,
   readZip,
+  required,
   writeZip,
   type GameArchive,
   type ProgressData,
@@ -251,7 +252,7 @@ export function isProfileFile(bytes: Uint8Array<ArrayBuffer>): boolean {
 /** The folder of the archive holding the file: `` at its root, `<folder>/` one level down; null without it. */
 function rootOf(entries: readonly ZipEntry[], fileName: string): string | null {
   const found = entries.map(entry => entry.path).filter(path => path === fileName || (path.endsWith(`/${fileName}`) && path.split('/').length === 2))
-  return found.length === 1 ? found[0]!.slice(0, -fileName.length) : null
+  return found.length === 1 ? required(found[0]).slice(0, -fileName.length) : null
 }
 
 interface ProfileTransferOptions {

@@ -14,7 +14,7 @@ export function electronProcessBuild(process: 'main' | 'preload'): UserConfig {
       outDir: 'dist-electron',
       emptyOutDir: process === 'main',
       target: 'node22',
-      rollupOptions: {
+      rolldownOptions: {
         input: process === 'main' ? 'electron/main.ts' : 'electron/preload.ts',
         external: ['electron', /^node:/],
         output: { format: process === 'main' ? 'es' : 'cjs', entryFileNames: process === 'main' ? 'main.js' : 'preload.cjs' },

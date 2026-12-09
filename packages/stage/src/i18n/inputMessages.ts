@@ -25,7 +25,7 @@ const en = {
     forward: 'Mouse forward button',
   },
   /** A button without a name, numbered from 1. */
-  mouseButton: (number: number) => `Mouse button ${number}`,
+  mouseButton: (number: number) => `Mouse button ${String(number)}`,
   wheelUp: 'Wheel up',
   wheelDown: 'Wheel down',
 }
@@ -75,7 +75,7 @@ const fr: InputMessages = {
     back: 'Bouton Précédent de la souris',
     forward: 'Bouton Suivant de la souris',
   },
-  mouseButton: number => `Bouton ${number} de la souris`,
+  mouseButton: number => `Bouton ${String(number)} de la souris`,
   wheelUp: 'Molette vers le haut',
   wheelDown: 'Molette vers le bas',
 }

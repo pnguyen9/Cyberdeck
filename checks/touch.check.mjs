@@ -40,10 +40,10 @@ async function touch(page, points, holdMilliseconds = 40) {
   await pause(400)
 }
 
-const tap = (page, x, y) => touch(page, [{ x, y }])
-const longPress = (page, x, y) => touch(page, [{ x, y }], 800)
+const tap = (page, pageX, pageY) => touch(page, [{ x: pageX, y: pageY }])
+const longPress = (page, pageX, pageY) => touch(page, [{ x: pageX, y: pageY }], 800)
 /** Across the screen, in a few steps: `dx` positive to the right. */
-const swipe = (page, x, y, dx) => touch(page, Array.from({ length: 6 }, (_, step) => ({ x: x + dx * step / 5, y: y + step })))
+const swipe = (page, pageX, pageY, dx) => touch(page, Array.from({ length: 6 }, (_, step) => ({ x: pageX + dx * step / 5, y: pageY + step })))
 
 export default async function check(page, { url, assets, output, serve }) {
   const archive = await exportSampleGame(`${output}/cyberdeck`, await serve('cyberdeck'), assets)

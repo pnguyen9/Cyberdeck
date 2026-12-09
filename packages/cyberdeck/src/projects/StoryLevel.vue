@@ -10,7 +10,7 @@ import {
   languageName as languageName_,
   languagesOf,
 } from '@cyberdeck/core'
-import { createTextboxLayout, useLocale, useMessages } from '@cyberdeck/stage'
+import { createTextboxLayout, renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
 import { storyLevelMessages } from '../i18n/storyLevelMessages'
 import { commonMessages } from '../i18n/commonMessages'
@@ -20,7 +20,6 @@ import { useShortcuts } from '../shortcuts/shortcutStore'
 import { useEditorSettings } from '../settings/editorSettings'
 import { useEditor } from './editorContext'
 import { safeFileName, usePreparedDownload } from './preparedDownload'
-import { renderedElements } from './renderedElements'
 
 /**
  * The story as the storyboard's first level: each chapter a card, in playing order; chapters following

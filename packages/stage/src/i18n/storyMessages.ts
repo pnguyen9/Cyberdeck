@@ -4,7 +4,7 @@ import { localeOf, type Locale } from './locale'
 const en = {
   theEnd: 'The end.',
   toBeContinued: 'To be continued…',
-  endingsReached: (reached: number, total: number) => `Endings reached: ${reached} of ${total}`,
+  endingsReached: (reached: number, total: number) => `Endings reached: ${String(reached)} of ${String(total)}`,
 }
 
 type StoryMessages = typeof en
@@ -12,7 +12,7 @@ type StoryMessages = typeof en
 const fr: StoryMessages = {
   theEnd: 'Fin.',
   toBeContinued: 'À suivre…',
-  endingsReached: (reached, total) => `Fins atteintes : ${reached} sur ${total}`,
+  endingsReached: (reached, total) => `Fins atteintes : ${String(reached)} sur ${String(total)}`,
 }
 
 export const storyMessages = { en, fr }

@@ -37,11 +37,13 @@ const ask = computed(() => landscapeAsk({
 }))
 
 /** The first button, full screen where there is one, takes the focus each time the offer appears or changes. */
-const box = useTemplateRef<HTMLElement>('box')
+const fullscreenButton = useTemplateRef<HTMLButtonElement>('fullscreenButton')
+const notNowButton = useTemplateRef<HTMLButtonElement>('notNowButton')
 watch(ask, async current => {
   if (current !== 'none') {
     await nextTick()
-    box.value?.querySelector('button')?.focus()
+    const firstButton = fullscreenButton.value ?? notNowButton.value
+    firstButton?.focus()
   }
 }, { immediate: true })
 
@@ -56,6 +58,7 @@ async function playFullscreen() {
     return
   }
   try {
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- screen.orientation is missing in older Safari
     await (screen.orientation as LockableOrientation | undefined)?.lock?.('landscape')
   } catch {
     // Locking is refused: the message asks to turn the device while it is held upright.
@@ -73,10 +76,7 @@ async function playFullscreen() {
     aria-labelledby="landscape-offer-text"
     @keydown.esc.stop.prevent="emit('dismiss')"
   >
-    <div
-      ref="box"
-      class="box"
-    >
+    <div class="box">
       <div
         v-if="ask === 'turn'"
         class="device"
@@ -86,10 +86,12 @@ async function playFullscreen() {
       <div class="buttons">
         <button
           v-if="canFullscreen && !isFullscreen"
+          ref="fullscreenButton"
           class="button primary"
           @click="playFullscreen"
         >{{ text.playFullscreen }}</button>
         <button
+          ref="notNowButton"
           class="button"
           @click="emit('dismiss')"
         >{{ text.notNow }}</button>

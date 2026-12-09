@@ -1,4 +1,3 @@
-/// <reference path="../virtualSamples.d.ts" />
 /**
  * The samples built into both applications. Each is a classic script, `samples/<id>.<hash>.js`, which
  * hands its game archive to a function of the page, once the page inserts it: a classic script loads

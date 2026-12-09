@@ -1,5 +1,6 @@
 import { resolve, sep } from 'node:path'
-import { runnerImport, type Plugin, type ResolvedConfig } from 'vite'
+import type { ServerResponse } from 'node:http'
+import { runnerImport, type Connect, type Plugin, type ResolvedConfig } from 'vite'
 import type { BuiltSample } from './scripts/samples/sampleArchives'
 import { sampleScriptOf, sampleScriptPath, type SampleIndexEntry } from './packages/stage/src/app/samples'
 
@@ -12,17 +13,17 @@ const MEDIA_TYPES: Readonly<Record<string, string>> = { js: 'text/javascript', s
 export function sampleFiles(sample: BuiltSample): Map<string, Uint8Array | string> {
   const files = new Map<string, Uint8Array | string>([[sampleScriptPath(sample.id, sample.hash), sampleScriptOf(sample.id, sample.hash, Buffer.from(sample.archive).toString('base64'))]])
   if (sample.cover !== null) {
-    files.set(coverPath(sample), sample.cover.bytes)
+    files.set(coverPath(sample, sample.cover), sample.cover.bytes)
   }
   return files
 }
 
 /** Named after the content, as the script is, so that no cache serves a cover of another release. */
-const coverPath = (sample: BuiltSample) => `samples/${sample.id}.cover.${sample.hash.slice(0, 12)}.${sample.cover!.fileName.split('.').pop()!.toLowerCase()}`
+const coverPath = (sample: BuiltSample, cover: NonNullable<BuiltSample['cover']>) => `samples/${sample.id}.cover.${sample.hash.slice(0, 12)}.${(cover.fileName.split('.').pop() ?? '').toLowerCase()}`
 
 /** What the index holds of a sample: the small facts, with the cover's address. */
 export function indexEntryOf(sample: BuiltSample): SampleIndexEntry {
-  return { id: sample.id, name: sample.name, description: sample.description, hash: sample.hash, script: sampleScriptPath(sample.id, sample.hash), cover: sample.cover === null ? null : coverPath(sample) }
+  return { id: sample.id, name: sample.name, description: sample.description, hash: sample.hash, script: sampleScriptPath(sample.id, sample.hash), cover: sample.cover === null ? null : coverPath(sample, sample.cover) }
 }
 
 const SAMPLES_FOLDER = resolve(import.meta.dirname, 'docs/sample')
@@ -95,7 +96,7 @@ export function builtInSamples(): Plugin {
           server.ws.send({ type: 'full-reload' })
         }
       })
-      server.middlewares.use(async (request, response, next) => {
+      const serveSample = async (request: Connect.IncomingMessage, response: ServerResponse, next: Connect.NextFunction) => {
         const path = new URL(request.url ?? '/', 'http://localhost').pathname.replace(/^\//, '')
         if (!path.startsWith('samples/')) {
           next()
@@ -107,12 +108,15 @@ export function builtInSamples(): Plugin {
             next()
             return
           }
-          response.setHeader('Content-Type', MEDIA_TYPES[path.split('.').pop()!] ?? 'application/octet-stream')
+          response.setHeader('Content-Type', MEDIA_TYPES[path.split('.').pop() ?? ''] ?? 'application/octet-stream')
           response.end(content)
         } catch (error) {
           server.config.logger.error(`The samples could not be built: ${error instanceof Error ? error.message : String(error)}`)
           next()
         }
+      }
+      server.middlewares.use((request, response, next) => {
+        void serveSample(request, response, next)
       })
     },
     generateBundle() {

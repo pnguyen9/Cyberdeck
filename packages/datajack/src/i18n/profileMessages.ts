@@ -24,10 +24,10 @@ const en = {
   useDefault: 'Use the default',
   createAndPlay: 'Create and play',
   nowSavesIn: (profileName: string, folder: string) => `${profileName} now saves in ${folder}.`,
-  savesMoved: (count: number) => `${count} ${count === 1 ? 'save' : 'saves'} moved there.`,
-  savesKept: (count: number) => `${count} ${count === 1 ? 'save was' : 'saves were'} already there and kept instead.`,
+  savesMoved: (count: number) => `${String(count)} ${count === 1 ? 'save' : 'saves'} moved there.`,
+  savesKept: (count: number) => `${String(count)} ${count === 1 ? 'save was' : 'saves were'} already there and kept instead.`,
   removed: (profileName: string) => `${profileName} was removed.`,
-  nameLength: (maximumLength: number) => `A profile name needs 1 to ${maximumLength} characters.`,
+  nameLength: (maximumLength: number) => `A profile name needs 1 to ${String(maximumLength)} characters.`,
   nameTaken: (name: string) => `Another profile is already named ${name}.`,
   folderTaken: 'Another profile already saves in this folder.',
   export: 'Export to a file',
@@ -53,14 +53,14 @@ const en = {
   newerProfileFile: 'This profile file was made by a newer Datajack: update Datajack, then import the file again.',
   damagedProfileFile: 'This profile file is damaged. If you can, export the profile again from the device it came from.',
   gameInFile: (gameName: string, error: string) => `${gameName}, in this file, cannot be installed: ${error}`,
-  tooLarge: (gigabytes: number) => `This profile is too large for one file: a profile file holds at most ${gigabytes} GB. Remove a few games from its library, then export it again.`,
+  tooLarge: (gigabytes: number) => `This profile is too large for one file: a profile file holds at most ${String(gigabytes)} GB. Remove a few games from its library, then export it again.`,
   saveNotWritten: (gameName: string, slot: string) => `${slot === AUTOSAVE_SLOT ? 'The autosave' : `The save in slot ${slot}`} of ${gameName} could not be written.`,
   progressNotWritten: (gameName: string) => `The progress of ${gameName} could not be written.`,
 }
 
 /** How many games and saves came, in English. */
 function countOf(games: number, saves: number): string {
-  return `${games} ${games === 1 ? 'game' : 'games'} and ${saves} ${saves === 1 ? 'save' : 'saves'}`
+  return `${String(games)} ${games === 1 ? 'game' : 'games'} and ${String(saves)} ${saves === 1 ? 'save' : 'saves'}`
 }
 
 type ProfileMessages = typeof en
@@ -88,12 +88,12 @@ const fr: ProfileMessages = {
   useDefault: 'Utiliser le dossier par défaut',
   createAndPlay: 'Créer et jouer',
   nowSavesIn: (profileName, folder) => `Les sauvegardes de ${profileName} vont désormais dans ${folder}.`,
-  savesMoved: count => count <= 1 ? `${count} sauvegarde y a été déplacée.` : `${count} sauvegardes y ont été déplacées.`,
+  savesMoved: count => count <= 1 ? `${String(count)} sauvegarde y a été déplacée.` : `${String(count)} sauvegardes y ont été déplacées.`,
   savesKept: count => count <= 1
     ? 'Une sauvegarde s’y trouvait déjà : c’est elle qui a été conservée.'
-    : `${count} sauvegardes s’y trouvaient déjà : ce sont elles qui ont été conservées.`,
+    : `${String(count)} sauvegardes s’y trouvaient déjà : ce sont elles qui ont été conservées.`,
   removed: profileName => `Le profil ${profileName} a été supprimé.`,
-  nameLength: maximumLength => `Un nom de profil doit contenir entre 1 et ${maximumLength} caractères.`,
+  nameLength: maximumLength => `Un nom de profil doit contenir entre 1 et ${String(maximumLength)} caractères.`,
   nameTaken: name => `Un autre profil s’appelle déjà ${name}.`,
   folderTaken: 'Ce dossier est déjà utilisé par un autre profil.',
   export: 'Exporter dans un fichier',
@@ -119,14 +119,14 @@ const fr: ProfileMessages = {
   newerProfileFile: 'Ce fichier de profil a été créé par une version plus récente de Datajack : mettez Datajack à jour, puis importez de nouveau le fichier.',
   damagedProfileFile: 'Ce fichier de profil est endommagé. Si vous le pouvez, exportez de nouveau le profil depuis l’appareil d’origine.',
   gameInFile: (gameName, error) => `Le jeu ${gameName} de ce fichier ne peut pas être installé : ${error}`,
-  tooLarge: gigabytes => `Ce profil est trop volumineux pour un seul fichier : un fichier de profil contient au plus ${gigabytes} Go. Retirez quelques jeux de sa bibliothèque, puis exportez-le de nouveau.`,
+  tooLarge: gigabytes => `Ce profil est trop volumineux pour un seul fichier : un fichier de profil contient au plus ${String(gigabytes)} Go. Retirez quelques jeux de sa bibliothèque, puis exportez-le de nouveau.`,
   saveNotWritten: (gameName, slot) => `${slot === AUTOSAVE_SLOT ? 'La sauvegarde automatique' : `La sauvegarde de l’emplacement ${slot}`} de ${gameName} n’a pas pu être enregistrée.`,
   progressNotWritten: gameName => `La progression de ${gameName} n’a pas pu être enregistrée.`,
 }
 
 /** How many games and saves came, in French: singular up to one. */
 function frenchCountOf(games: number, saves: number): string {
-  return `${games} ${games <= 1 ? 'jeu' : 'jeux'} et ${saves} ${saves <= 1 ? 'sauvegarde' : 'sauvegardes'}`
+  return `${String(games)} ${games <= 1 ? 'jeu' : 'jeux'} et ${String(saves)} ${saves <= 1 ? 'sauvegarde' : 'sauvegardes'}`
 }
 
 export const profileMessages = { en, fr }

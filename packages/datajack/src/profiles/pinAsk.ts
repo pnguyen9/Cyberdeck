@@ -17,22 +17,22 @@ export function usePinAsk(locks: ProfileLocks) {
   return {
     asked,
     /** Runs the action directly for a profile without a PIN; asks it first otherwise. */
-    withPin(profile: PinAsked['profile'], purpose: 'enter' | 'confirm', action: () => unknown) {
+    withPin: (profile: PinAsked['profile'], purpose: 'enter' | 'confirm', action: () => unknown) => {
       if (locks.isLocked(profile.id)) {
         asked.value = { profile, purpose, then: () => void action() }
       } else {
         void action()
       }
     },
-    managePin(profile: PinAsked['profile'], then: (message: string | null) => void) {
+    managePin: (profile: PinAsked['profile'], then: (message: string | null) => void) => {
       asked.value = { profile, purpose: 'manage', then }
     },
-    pinDone(message: string | null) {
+    pinDone: (message: string | null) => {
       const shown = asked.value
       asked.value = null
       shown?.then(message)
     },
-    pinClosed() {
+    pinClosed: () => {
       asked.value = null
     },
   }

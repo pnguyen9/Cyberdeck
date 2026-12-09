@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import type { ChapterDocument, ProjectDocument } from '@cyberdeck/core'
+import { required, type ChapterDocument, type ProjectDocument } from '@cyberdeck/core'
 
 /**
  * Identifiers that depend on what they name, not on the order things were made in. Saves point at a
@@ -66,7 +66,7 @@ function namedChanges(project: ProjectDocument, chapters: readonly ChapterDocume
   const claim = (old: string, wanted: string) => {
     let identifier = wanted
     for (let number = 2; taken.has(identifier); number++) {
-      identifier = `${wanted}-${number}`
+      identifier = `${wanted}-${String(number)}`
     }
     taken.add(identifier)
     changes.set(old, identifier)
@@ -84,7 +84,7 @@ function namedChanges(project: ProjectDocument, chapters: readonly ChapterDocume
   visit(project as unknown as { [key: string]: Json }, null)
   for (const [ids, kind] of [[project.chapterOrder, 'chapter'], [project.sceneOrder, 'scene']] as const) {
     for (const chapterId of ids) {
-      const chapter = chapters.find(candidate => candidate.id === chapterId)!
+      const chapter = required(chapters.find(candidate => candidate.id === chapterId), `chapter ${chapterId}`)
       claim(chapterId, `${kind}-${slugOf(chapter.title ?? '', chapter.nodes)}`)
     }
   }
@@ -110,7 +110,7 @@ function partChanges(chapter: ChapterDocument): Map<string, string> {
     const key = hashOf(shallow)
     const count = (seen.get(key) ?? 0) + 1
     seen.set(key, count)
-    changes.set(id, `${chapter.id}-${key}${count === 1 ? '' : `-${count}`}`)
+    changes.set(id, `${chapter.id}-${key}${count === 1 ? '' : `-${String(count)}`}`)
   }
   return changes
 }
@@ -128,7 +128,7 @@ export function withStableIds(project: ProjectDocument, documents: readonly Chap
   const result = {
     project: replaced(project as unknown as Json, everything) as unknown as ProjectDocument,
     documents: renamed.map(document => replaced(document as unknown as Json, everything) as unknown as ChapterDocument),
-    assetIds: new Map(project.assets.map(asset => [named.get(asset.id)!, asset.id])),
+    assetIds: new Map(project.assets.map(asset => [required(named.get(asset.id), `name of asset ${asset.id}`), asset.id])),
   }
   const leftover = JSON.stringify([result.project, result.documents]).match(new RegExp(`"${project.id}-\\d+"`))
   if (leftover !== null) {

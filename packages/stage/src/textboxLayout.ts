@@ -29,7 +29,7 @@ export function createTextboxLayout(): PageLayout {
   if (context === null) {
     throw new Error('This browser cannot measure text')
   }
-  context.font = `${TEXTBOX_FONT_SIZE}px ${TEXTBOX_FONT_FAMILY}`
+  context.font = `${String(TEXTBOX_FONT_SIZE)}px ${TEXTBOX_FONT_FAMILY}`
 
   return {
     // A small margin absorbs rounding differences between canvas measurement and text layout.

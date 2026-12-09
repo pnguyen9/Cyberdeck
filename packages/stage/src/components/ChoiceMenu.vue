@@ -14,7 +14,7 @@ const props = defineProps<{
 const text = useMessages(playerMessages)
 const timeBarStyle = computed(() => props.time == null ? undefined : {
   '--time-left': String(props.time.leftMs / props.time.limitMs),
-  animationDuration: `${props.time.leftMs}ms`,
+  animationDuration: `${String(props.time.leftMs)}ms`,
 })
 const emit = defineEmits<{ choose: [optionId: string] }>()
 /** The option taken when the time runs out, while it runs: it carries the bar and a clock, so that waiting says what it picks. */

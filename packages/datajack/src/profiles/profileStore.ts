@@ -1,3 +1,4 @@
+import { required } from '@cyberdeck/core'
 import type { SaveFolderChange } from '../../electron/bridge'
 import { checkedProfileName } from '../../electron/profileNames'
 import { createStorageSaveStore, storageKeysStartingWith, type Locale, type SaveStore } from '@cyberdeck/stage'
@@ -62,9 +63,10 @@ export function createBrowserProfileStore(getStorage: () => Storage, createId: (
 
   return {
     choosesSaveFolder: false,
-    list: async () => read(),
-    defaultSaveFolder: async () => null,
-    chooseFolder: async () => null,
+    list: () => Promise.resolve(read()),
+    defaultSaveFolder: () => Promise.resolve(null),
+    chooseFolder: () => Promise.resolve(null),
+    /* eslint-disable @typescript-eslint/require-await -- a refused name or storage throws, and async hands that to callers as a rejection */
     create: async name => {
       const list = read()
       const profile: Profile = {
@@ -97,15 +99,14 @@ export function createBrowserProfileStore(getStorage: () => Storage, createId: (
       if (profileId !== null) find(list, profileId)
       write({ ...list, lastUsedId: profileId })
     },
-    changeSaveFolder: async () => {
-      throw new Error('The browser keeps the saves itself.')
-    },
+    changeSaveFolder: () => Promise.reject(new Error('The browser keeps the saves itself.')),
     saveStore: saveStoreOf,
     // Keys are `<prefix><game>:<slot>`, a game's identifier holding no colon.
     savedGames: async profileId => {
       const prefix = savesKeyPrefix(profileId)
-      return [...new Set(storageKeysStartingWith(getStorage(), prefix).map(key => key.slice(prefix.length).split(':')[0]!))]
+      return [...new Set(storageKeysStartingWith(getStorage(), prefix).map(key => required(key.slice(prefix.length).split(':')[0])))]
     },
+    /* eslint-enable @typescript-eslint/require-await */
   }
 }
 

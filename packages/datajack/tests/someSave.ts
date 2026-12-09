@@ -1,6 +1,6 @@
 import { createProject, importText, storeImport, StoryRuntime, toSave, type SaveData } from '@cyberdeck/core'
 
-const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => [...text].length }
+const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 
 /** A valid save of a one-page story, for tests about where saves are kept. */
 export function someSave(): SaveData {

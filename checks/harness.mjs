@@ -334,7 +334,8 @@ export async function openElectron(outputDirectory, port, { electron, appFolder,
   mkdirSync(`${home}/.config`, { recursive: true })
   writeFileSync(`${home}/.config/user-dirs.dirs`, 'XDG_DOCUMENTS_DIR="$HOME/Documents"\n')
   // Inherited from VS Code's terminal, this setting would start Electron as plain Node.
-  const { ELECTRON_RUN_AS_NODE: _ignored, ...environment } = process.env
+  const environment = { ...process.env }
+  delete environment.ELECTRON_RUN_AS_NODE
   let application = null
   const start = async () => {
     application = spawn(electron, [appFolder, '--ozone-platform=headless', `--remote-debugging-port=${port}`], {

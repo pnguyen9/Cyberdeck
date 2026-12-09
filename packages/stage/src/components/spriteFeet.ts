@@ -33,7 +33,7 @@ export function feetOfPixels(pixels: ArrayLike<number>, width: number, height: n
 
 /** The point a sprite grows and shrinks around, in its own box: its middle, at its feet. */
 export function feetOrigin(feet: number): string {
-  return `50% ${Number((feet * 100).toFixed(2))}%`
+  return `50% ${String(Number((feet * 100).toFixed(2)))}%`
 }
 
 const feetByUrl = new Map<string, number>()

@@ -1,6 +1,6 @@
 // Loops: a hub the player leaves with a break, shown and entered as a block in the grid and played by the
 // preview; a loop nothing leaves is warned about at import and marked in the grid.
-import { advanceUntil, createProjectWithStory, openChapterBoard, pause, shownStep } from './harness.mjs'
+import { advanceUntil, openChapterBoard, pause, shownStep } from './harness.mjs'
 
 const STORY = `# Hub
 [loop]

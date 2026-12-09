@@ -8,7 +8,7 @@ const openGameByProfile = new Map<string, string>()
 
 <script setup lang="ts">
 import { emptyProgressOf, languageName, mergeProgress, parseProgress, parseSave, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
-import { AboutApp, AppLookButton, NewVersionBar, SampleNotLoadedNote, AUTOSAVE_SLOT, LanguageSelect, SampleCard, isHosted, useAboutApp, useLocale, useMessages, type ErasedData, type LanguageChoice, type SampleIndexEntry, type SaveStore } from '@cyberdeck/stage'
+import { AboutApp, AppLookButton, NewVersionBar, SampleNotLoadedNote, AUTOSAVE_SLOT, LanguageSelect, SampleCard, isHosted, renderedElements, useAboutApp, useLocale, useMessages, type ErasedData, type LanguageChoice, type SampleIndexEntry, type SaveStore } from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, ref, shallowRef, useTemplateRef, watch } from 'vue'
 import { describeError } from '../i18n/errorMessages'
 import { describeInstall, describeSampleInstall, libraryMessages } from '../i18n/libraryMessages'
@@ -141,8 +141,8 @@ function moveBetweenCards(event: KeyboardEvent, index: number) {
   }
 }
 
-/** In the grid's loop, a list: one panel at most is open. */
-const gamePanels = useTemplateRef<HTMLElement[]>('gamePanels')
+/** The open panel's buttons that ask a question, by the question; one panel at most is open. */
+const askingButtons = renderedElements()
 
 /** In the grid's loop, a list: one question at most is asked. */
 const cancelButtons = useTemplateRef<HTMLElement[]>('cancelButtons')
@@ -160,7 +160,9 @@ async function cancelConfirming() {
   const action = confirming.value?.action
   confirming.value = null
   await nextTick()
-  gamePanels.value?.[0]?.querySelector<HTMLElement>(`[data-asks="${action}"]`)?.focus()
+  if (action !== undefined) {
+    askingButtons.get(action)?.focus()
+  }
 }
 
 /** Escape in the panel cancels its question, if it asks one, or else folds it, the focus back on its card. */
@@ -248,14 +250,7 @@ const shelf = computed(() => {
 /** What the shelf says of the last installation, by the sample's card, where the player is looking. */
 /** `notLoaded`: the sample's files could not be had, which a new version of Datajack may explain. */
 const sampleReport = ref<{ sampleId: string; text: string; isError: boolean; notLoaded?: boolean } | null>(null)
-const reportElements = new Map<string, HTMLElement>()
-const setReportElement = (sampleId: string, element: unknown) => {
-  if (element instanceof HTMLElement) {
-    reportElements.set(sampleId, element)
-  } else {
-    reportElements.delete(sampleId)
-  }
-}
+const reportElements = renderedElements()
 const about = useAboutApp()
 
 async function addSample(sample: SampleIndexEntry) {
@@ -585,7 +580,6 @@ function onDrop(event: DragEvent) {
           <li
             v-if="index === openIndex"
             id="game-panel"
-            ref="gamePanels"
             class="game"
             @keydown.esc="foldPanel"
           >
@@ -687,9 +681,9 @@ function onDrop(event: DragEvent) {
                   @click="play(card.entry, card.autosave)"
                 >{{ text.continue }}</button>
                 <button
+                  :ref="element => askingButtons.keep('restart', element)"
                   class="button"
                   :class="{ primary: card.autosave === null }"
-                  data-asks="restart"
                   @click="startOver(card.entry, card.autosave !== null)"
                 >
                   {{ card.autosave === null ? text.play : text.newGame }}
@@ -721,13 +715,13 @@ function onDrop(event: DragEvent) {
                   @click="emit('gameSettings', card.entry.id, card.entry.name)"
                 >{{ text.settings }}</button>
                 <button
+                  :ref="element => askingButtons.keep('erase', element)"
                   class="link-button"
-                  data-asks="erase"
                   @click="confirming = { gameId: card.entry.id, action: 'erase' }"
                 >{{ text.eraseGameData }}</button>
                 <button
+                  :ref="element => askingButtons.keep('remove', element)"
                   class="link-button"
-                  data-asks="remove"
                   @click="confirming = { gameId: card.entry.id, action: 'remove' }"
                 >{{ text.remove }}</button>
               </div>
@@ -775,7 +769,7 @@ function onDrop(event: DragEvent) {
           >{{ text.inYourLibrary }}</span>
           <p
             v-if="sampleReport?.sampleId === sample.id"
-            :ref="element => setReportElement(sample.id, element)"
+            :ref="element => reportElements.keep(sample.id, element)"
             tabindex="-1"
             :class="sampleReport?.isError ? 'error' : 'message'"
             :role="sampleReport?.isError ? 'alert' : 'status'"

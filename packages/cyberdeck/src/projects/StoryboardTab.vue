@@ -26,7 +26,7 @@ import {
   type StoryboardEntry,
   languageName as languageName_,
 } from '@cyberdeck/core'
-import { createTextboxLayout, useLocale, useMessages } from '@cyberdeck/stage'
+import { createTextboxLayout, renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
 import StoryLevel from './StoryLevel.vue'
 import StoryGraphView from './StoryGraphView.vue'
 import { storyWords } from '../i18n/storyWords'
@@ -47,7 +47,6 @@ import StoryboardGrid from './StoryboardGrid.vue'
 import UnsavedQuestion from './UnsavedQuestion.vue'
 import { useUnsavedChanges } from './unsavedChanges'
 import StoryTree from './StoryTree.vue'
-import { renderedElements } from './renderedElements'
 
 const { open, project, chapters, scenes, documents, language, act, storyboardChapterId, previewFrom, storyboardRequest, openIndex, openStoryboard } = useEditor()
 const { shortcuts, isPanelOpen } = useShortcuts()

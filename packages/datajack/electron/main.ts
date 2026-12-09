@@ -33,10 +33,11 @@ startSecureApp({
       channels: channelsOf(profileFiles, libraryFiles, context),
       routes: [{
         prefix: INSTALLED_ASSETS_PATH,
-        find: async fileName => {
+        // A name the library refuses rejects the promise, which the route answers as not found.
+        find: fileName => new Promise(resolve => {
           const mediaType = mediaTypeOfAsset(fileName)
-          return mediaType === null ? null : { path: libraryFiles.assetPath(fileName), mediaType }
-        },
+          resolve(mediaType === null ? null : { path: libraryFiles.assetPath(fileName), mediaType })
+        }),
       }],
     }
   },
@@ -57,7 +58,7 @@ function folderDialogTitle(language: unknown): string {
 /** The player's channels: profiles and their saves, and the library of installed games; save folders only as picked. */
 function channelsOf(profileFiles: ProfileFiles, libraryFiles: LibraryFiles, { chooseFolder, pickedFolder }: ChannelContext): Handlers {
   return {
-    'profiles:list': async _event => profileFiles.list(),
+    'profiles:list': async () => profileFiles.list(),
     'profiles:defaultSaveFolder': async (_event, name) => profileFiles.defaultSaveFolder(name),
     'profiles:chooseFolder': async (event, language) => chooseFolder(event, folderDialogTitle(language)),
     'profiles:create': async (_event, name, saveFolder) =>
@@ -73,7 +74,7 @@ function channelsOf(profileFiles: ProfileFiles, libraryFiles: LibraryFiles, { ch
     'saves:erase': async (_event, profileId, gameId, slots) => profileFiles.eraseGameSlots(profileId, gameId, slots),
     'saves:games': async (_event, profileId) => profileFiles.savedGames(profileId),
     'library:listManifests': async (_event, profileId) => libraryFiles.listManifests(profileId),
-    'library:listAllManifests': async _event => libraryFiles.listAllManifests(),
+    'library:listAllManifests': async () => libraryFiles.listAllManifests(),
     'library:readManifest': async (_event, profileId, gameId) => libraryFiles.readManifest(profileId, gameId),
     'library:writeManifest': async (_event, profileId, gameId, text) => libraryFiles.writeManifest(profileId, gameId, text),
     'library:readChapter': async (_event, profileId, gameId, chapterId) => libraryFiles.readChapter(profileId, gameId, chapterId),
@@ -84,7 +85,7 @@ function channelsOf(profileFiles: ProfileFiles, libraryFiles: LibraryFiles, { ch
     'library:removeGame': async (_event, profileId, gameId) => libraryFiles.removeGame(profileId, gameId),
     'library:removeLibrary': async (_event, profileId) => libraryFiles.removeLibrary(profileId),
     'library:removeAssetsExcept': async (_event, fileNames) => libraryFiles.removeAssetsExcept(fileNames),
-    'library:listEarlierManifests': async _event => libraryFiles.listEarlierManifests(),
+    'library:listEarlierManifests': async () => libraryFiles.listEarlierManifests(),
     'library:readEarlierChapter': async (_event, gameId, chapterId) => libraryFiles.readEarlierChapter(gameId, chapterId),
     'library:removeEarlierGame': async (_event, gameId) => libraryFiles.removeEarlierGame(gameId),
   }

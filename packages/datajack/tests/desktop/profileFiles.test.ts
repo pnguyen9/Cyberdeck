@@ -1,3 +1,4 @@
+import { required } from '@cyberdeck/core'
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
@@ -14,7 +15,7 @@ function createProfileFiles() {
   return new ProfileFiles({
     settingsFolder,
     documentsFolder,
-    createId: () => `profile-${nextId++}`,
+    createId: () => `profile-${String(nextId++)}`,
     now: () => '2026-10-26T10:00:00.000Z',
   })
 }
@@ -121,7 +122,7 @@ describe('profiles', () => {
     await profileFiles.create('Pascal', null)
     const kept = (await readdir(settingsFolder)).filter(fileName => fileName.startsWith('profiles.json.unreadable'))
     expect(kept).toHaveLength(1)
-    expect(await readFile(join(settingsFolder, kept[0]!), 'utf8')).toBe('{ broken')
+    expect(await readFile(join(settingsFolder, required(kept[0], 'kept file')), 'utf8')).toBe('{ broken')
   })
 })
 

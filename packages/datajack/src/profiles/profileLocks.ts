@@ -10,7 +10,7 @@ export const PIN_LENGTH = 4
 export const TRIES_BEFORE_WAIT = 5
 /** The waits, in seconds: after the fifth wrong PIN in a row, then after each further one; the last is kept. */
 export const WAIT_SECONDS = [30, 60, 300, 900] as const
-const PIN_PATTERN = new RegExp(`^[0-9]{${PIN_LENGTH}}$`)
+const PIN_PATTERN = new RegExp(`^[0-9]{${String(PIN_LENGTH)}}$`)
 /** PBKDF2 rounds: slow enough to make each try cost, fast enough on a small tablet. */
 const ITERATIONS = 100_000
 /** More rounds than any PIN carried in a file may ask, which would keep the page busy for ever. */
@@ -103,7 +103,7 @@ export function createProfileLocks(getStorage: () => Storage, { now = Date.now, 
     isLocked: profileId => read(profileId) !== null,
     set: async (profileId, pin) => {
       if (!isPinShaped(pin)) {
-        throw new Error(`A PIN is ${PIN_LENGTH} digits.`)
+        throw new Error(`A PIN is ${String(PIN_LENGTH)} digits.`)
       }
       const salt = toBase64(crypto.getRandomValues(new Uint8Array(SALT_LENGTH)))
       write(profileId, { salt, hash: await hashOf(pin, salt, iterations), iterations, failures: 0, waitUntil: 0 })

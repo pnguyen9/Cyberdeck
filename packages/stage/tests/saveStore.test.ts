@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createStorageSaveStore } from '../src/saveStore'
 import { memoryStorage } from './memoryStorage'
 
-const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => [...text].length }
+const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 
 function someSave() {
   const imported = importText('Hello.', { layout: monospaceLayout, locale: 'en' })

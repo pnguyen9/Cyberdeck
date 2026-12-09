@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { createGameArchive, ENGLISH_STORY_WORDS, previewImport, readGameArchive, type ChapterDocument, type Environment, type PageLayout } from '@cyberdeck/core'
+import { createGameArchive, ENGLISH_STORY_WORDS, previewImport, readGameArchive, required, type ChapterDocument, type Environment, type PageLayout } from '@cyberdeck/core'
 import { sampleGameId } from '../../packages/stage/src/app/samples'
 import { createNewProject, OpenProject } from '../../packages/cyberdeck/src/projects/openProject'
 import { memoryProjectStore } from '../../packages/cyberdeck/tests/projects/memoryProjectStore'
@@ -50,7 +50,7 @@ export interface BuiltSample {
 const PAGE_LAYOUT: PageLayout = {
   lineWidth: 1520 - 22,
   maxLines: 2,
-  measureText: text => [...text].reduce((total, character) => total + (GEORGIA_WIDTHS[character] ?? FALLBACK_WIDTH), 0),
+  measureText: text => Array.from(text).reduce((total, character) => total + (GEORGIA_WIDTHS[character] ?? FALLBACK_WIDTH), 0),
 }
 
 /**
@@ -65,7 +65,7 @@ export function sampleEnvironment(id: string): Environment {
   return {
     createId: () => {
       count += 1
-      return count === 1 ? sampleGameId(id) : `${sampleGameId(id)}-${count}`
+      return count === 1 ? sampleGameId(id) : `${sampleGameId(id)}-${String(count)}`
     },
     now: () => MADE_AT,
   }
@@ -107,7 +107,7 @@ export async function buildSampleFrom(source: SampleSource, text: string, assets
     project: stable.project,
     chapters: stable.documents,
     includedChapterIds: stable.project.chapterOrder,
-    readAsset: asset => memory.store.readAsset(open.project.id, stable.assetIds.get(asset.id)!),
+    readAsset: asset => memory.store.readAsset(open.project.id, required(stable.assetIds.get(asset.id), 'renamed asset')),
     release: '1.0',
     exportedAt,
   })

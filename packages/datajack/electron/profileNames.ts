@@ -21,7 +21,7 @@ export function checkedProfileName(name: string, otherNames: readonly string[]):
   const trimmedName = name.trim()
   switch (profileNameProblem(name, otherNames)) {
     case 'length':
-      throw new Error(`A profile name needs 1 to ${MAXIMUM_PROFILE_NAME_LENGTH} characters.`)
+      throw new Error(`A profile name needs 1 to ${String(MAXIMUM_PROFILE_NAME_LENGTH)} characters.`)
     case 'taken':
       throw new Error(`Another profile is already named ${trimmedName}.`)
     case null:
@@ -39,7 +39,7 @@ export function freeProfileName(name: string, otherNames: readonly string[]): st
     return trimmedName
   }
   for (let number = 2; ; number++) {
-    const suffix = ` ${number}`
+    const suffix = ` ${String(number)}`
     const candidate = `${trimmedName.slice(0, MAXIMUM_PROFILE_NAME_LENGTH - suffix.length).trimEnd()}${suffix}`
     if (profileNameProblem(candidate, otherNames) === null) {
       return candidate

@@ -1,3 +1,4 @@
+import { required } from '@cyberdeck/core'
 /** A part of a page in a style, with the properties of that style and the class its CSS gives it. */
 export interface StyledPart {
   start: number
@@ -16,7 +17,7 @@ export function textRuns(text: string, visibleLength: number, styles: readonly S
     .filter(cut => cut >= 0 && cut <= text.length)
     .sort((first, second) => first - second)
   return cuts.slice(0, -1).map((start, index) => {
-    const end = cuts[index + 1]!
+    const end = required(cuts[index + 1], 'cut')
     const over = styles.filter(span => span.start <= start && span.end >= end)
     const properties = [...new Set(over.flatMap(span => span.properties))]
     const authorClasses = [...new Set(over.flatMap(span => span.authorClass === undefined ? [] : [span.authorClass]))]

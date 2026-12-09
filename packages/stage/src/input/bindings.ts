@@ -181,10 +181,10 @@ export function describeInput(input: InputBinding, locale: Locale = 'en'): strin
   const names = inputMessages[locale]
   switch (input.type) {
     case 'key': {
-      const keypadKey = /^Numpad(.+)$/.exec(input.code)
+      const keypadKey = /^Numpad(.+)$/.exec(input.code)?.[1]
       return names.keys[input.code]
         ?? printedOn(input.code)?.replace(/^[a-z]$/, letter => letter.toUpperCase())
-        ?? (keypadKey === null ? input.code.replace(/^(Key|Digit)/, '') : names.keypadKey(names.keypadSymbols[keypadKey[1]!] ?? keypadKey[1]!))
+        ?? (keypadKey === undefined ? input.code.replace(/^(Key|Digit)/, '') : names.keypadKey(names.keypadSymbols[keypadKey] ?? keypadKey))
     }
     case 'mouseButton': {
       const buttonName = MOUSE_BUTTON_NAMES[input.button]

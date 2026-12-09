@@ -78,7 +78,8 @@ import { useFullscreen, useStageScale } from './stageWindow'
 import TextBox from './TextBox.vue'
 import { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from '../settings/lessMotion'
 import FullScreenText from './FullScreenText.vue'
-import GaugePanel, { GAUGE_INSET, type GaugeStackSizes } from './GaugePanel.vue'
+import GaugePanel from './GaugePanel.vue'
+import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
 import { preparePicture } from './animatedPictures'
 import { spriteFeet } from './spriteFeet'
 import type { StyledPart } from '../textRuns'
@@ -293,7 +294,7 @@ const stylesById = computed(() => new Map(props.story.project.styles.map(style =
  */
 const authorSheet = new CSSStyleSheet()
 document.adoptedStyleSheets = [...document.adoptedStyleSheets, authorSheet]
-watch(() => props.story.project.css, css => authorSheet.replaceSync(checkAuthorCss(css ?? '').css), { immediate: true })
+watch(() => props.story.project.css, css => authorSheet.replaceSync(checkAuthorCss(css).css), { immediate: true })
 
 /**
  * The game's fonts, which its CSS names: read as bytes and given to the page, nothing loaded from
@@ -339,6 +340,7 @@ const musicUrl = computed(() => snapshot.value.stage.musicId === null ? null : c
  * What screen readers announce: each page whole as it appears, rather than letter by letter as it is
  * typed; the options of a choice; the name asked for; the end. Nothing while a video plays.
  */
+// eslint-disable-next-line vue/return-in-computed-property -- the switch covers every type of step, which TypeScript checks
 const announcement = computed(() => {
   const step = snapshot.value.step
   if (playingVideo.value !== null) {
@@ -502,6 +504,7 @@ const isAuto = ref(false)
 const isStateShown = ref(false)
 /** What the profile remembers and the endings it has seen, read again whenever the story moves. */
 const remembered = computed(() => {
+  // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- reading the snapshot makes this recompute whenever the story moves
   snapshot.value
   return { memoryIds: runtime.memoryIds, endingIds: runtime.endingIds }
 })
@@ -635,7 +638,7 @@ function playCues(cues: readonly Cue[]) {
         const keyframes = Array.from({ length: 9 }, (_, index) => {
           const fading = 1 - index / 8
           const side = index % 2 === 0 ? 1 : -1
-          return { transform: index === 8 ? 'none' : `translate(${side * distance * fading}px, ${-side * distance * 0.4 * fading}px)` }
+          return { transform: index === 8 ? 'none' : `translate(${String(side * distance * fading)}px, ${String(-side * distance * 0.4 * fading)}px)` }
         })
         sceneElement.value?.animate(keyframes, { duration: cue.durationMs ?? EFFECT_DEFAULTS.shakeMs, easing: 'linear' })
         break
@@ -799,7 +802,7 @@ watch([isAuto, () => snapshot.value.step, isTypingComplete, isVoicePlaying, play
   if (!isTypingComplete.value || isVoicePlaying.value || playingVideo.value !== null || openPanel.value !== 'none' || titleCard.value !== null || isTextHidden.value) {
     return
   }
-  const readingMilliseconds = [...step.page.text].length / settings.value.autoSpeed * 1000
+  const readingMilliseconds = Array.from(step.page.text).length / settings.value.autoSpeed * 1000
   autoTimer = setTimeout(() => {
     if (isAuto.value && snapshot.value.step === step) {
       moveOnByItself()
@@ -1066,7 +1069,7 @@ async function readSlots(mode: 'save' | 'load') {
   if (mode === 'save') {
     const now = new Date()
     const save = await currentSave(now)
-    const stamp = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}h${String(now.getMinutes()).padStart(2, '0')}`
+    const stamp = `${String(now.getFullYear())}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')} ${String(now.getHours()).padStart(2, '0')}h${String(now.getMinutes()).padStart(2, '0')}`
     saveFile.value = {
       url: URL.createObjectURL(new Blob([JSON.stringify(save, null, 2)], { type: 'application/json' })),
       name: `${safeFileName(`${props.story.project.name} ${stamp}`, 'save')}.json`,

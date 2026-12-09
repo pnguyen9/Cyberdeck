@@ -164,7 +164,7 @@ export class ProfileFiles {
       const profile = findProfile(await this.readSettings(), profileId)
       for (const [gameId, slots] of await savesIn(profile.saveFolder)) {
         for (const slot of slots) {
-          await unlink(saveFilePath(profile, gameId, slot)).catch(error => {
+          await unlink(saveFilePath(profile, gameId, slot)).catch((error: unknown) => {
             if (!isFileError(error, 'ENOENT')) {
               throw error
             }
@@ -180,7 +180,7 @@ export class ProfileFiles {
     return this.inTurn(async () => {
       const profile = findProfile(await this.readSettings(), profileId)
       for (const slot of slots) {
-        await unlink(saveFilePath(profile, gameId, slot)).catch(error => {
+        await unlink(saveFilePath(profile, gameId, slot)).catch((error: unknown) => {
           if (!isFileError(error, 'ENOENT')) {
             throw error
           }
@@ -221,7 +221,7 @@ export class ProfileFiles {
     }
     const settings = parseSettings(text)
     if (settings === null) {
-      await rename(this.settingsPath, `${this.settingsPath}.unreadable-${Date.now()}`)
+      await rename(this.settingsPath, `${this.settingsPath}.unreadable-${String(Date.now())}`)
       return { version: 1, profiles: [], lastUsedId: null }
     }
     return settings
@@ -237,7 +237,7 @@ export class ProfileFiles {
     // Windows and macOS see Pascal and pascal as the same folder.
     const taken = new Set(profiles.map(profile => resolve(profile.saveFolder).toLocaleLowerCase()))
     for (let number = 1; ; number++) {
-      const folder = join(this.options.documentsFolder, 'Datajack', number === 1 ? baseName : `${baseName} ${number}`)
+      const folder = join(this.options.documentsFolder, 'Datajack', number === 1 ? baseName : `${baseName} ${String(number)}`)
       if (!taken.has(resolve(folder).toLocaleLowerCase())) {
         return folder
       }

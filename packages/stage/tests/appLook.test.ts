@@ -1,3 +1,4 @@
+import { required } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import {
   applyAppLook,
@@ -77,8 +78,8 @@ describe('the apps’ own look', () => {
       expect(worstContrast(look.textColour, look)).toBeGreaterThanOrEqual(READABLE_CONTRAST)
       expect(worstContrast(look.accentColour, look)).toBeGreaterThanOrEqual(READABLE_CONTRAST)
     }
-    expect(isBright(readableBoxColour(looks[0]!))).toBe(false)
-    expect(isBright(readableBoxColour(looks[1]!))).toBe(true)
+    expect(isBright(readableBoxColour(required(looks[0], 'dark look')))).toBe(false)
+    expect(isBright(readableBoxColour(required(looks[1], 'bright look')))).toBe(true)
   })
 
   it('judges the text by the worst corner, or by the box when there is one', () => {
@@ -93,7 +94,7 @@ describe('the apps’ own look', () => {
     expect(contrastRatio(onPaper, '#ffffff')).toBeGreaterThanOrEqual(READABLE_CONTRAST)
     const paper = lookVariables(PRESET_LOOKS.paper)
     for (const name of ['--look-muted', '--look-soft', '--look-error', '--look-warning', '--look-success', '--look-amber', '--look-violet', '--look-teal']) {
-      expect(contrastRatio(paper[name]!, paper['--look-ground']!), name).toBeGreaterThanOrEqual(READABLE_CONTRAST)
+      expect(contrastRatio(required(paper[name], name), required(paper['--look-ground'], 'ground')), name).toBeGreaterThanOrEqual(READABLE_CONTRAST)
     }
   })
 
@@ -152,8 +153,8 @@ describe('the apps’ own look', () => {
 
   it('keeps a faint edge on controls when the look has no border, and a visible focus ring', () => {
     const bare = lookVariables({ ...DEFAULT_APP_LOOK, borderKind: 'none' })
-    const edge = /^1px solid (#[0-9a-f]{6})$/.exec(bare['--look-control-border']!)?.[1]
-    expect(contrastRatio(edge!, bare['--look-ground']!)).toBeGreaterThanOrEqual(VISIBLE_CONTRAST)
+    const edge = /^1px solid (#[0-9a-f]{6})$/.exec(required(bare['--look-control-border'], 'control border'))?.[1]
+    expect(contrastRatio(required(edge, 'edge colour'), required(bare['--look-ground'], 'ground'))).toBeGreaterThanOrEqual(VISIBLE_CONTRAST)
     expect(lookVariables(DEFAULT_APP_LOOK)['--look-control-border']).toBe('1px solid #2c3442')
     expect(lookVariables(DEFAULT_APP_LOOK)['--look-focus']).toBe('#9eeaff')
     expect(lookVariables({ ...PRESET_LOOKS.paper, accentColour: '#eeeeee' })['--look-focus']).toBe(PRESET_LOOKS.paper.textColour)

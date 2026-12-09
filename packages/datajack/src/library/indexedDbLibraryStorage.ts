@@ -67,7 +67,7 @@ export function createIndexedDbLibraryStorage(): LibraryStorage {
     request.onerror = () => refuse(request.error ?? new Error('The browser refused to store games'))
   })
   /** Runs requests in one transaction, resolving with the last request's result once the transaction is done. */
-  const run = async <Result>(stores: string[], mode: IDBTransactionMode, makeRequest: (transaction: IDBTransaction) => IDBRequest<Result> | void): Promise<Result | undefined> => {
+  const run = async <Result>(stores: string[], mode: IDBTransactionMode, makeRequest: (transaction: IDBTransaction) => IDBRequest<Result> | undefined): Promise<Result | undefined> => {
     const transaction = (await open()).transaction(stores, mode)
     const request = makeRequest(transaction)
     return new Promise((resolve, reject) => {

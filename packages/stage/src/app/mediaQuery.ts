@@ -6,9 +6,14 @@ import { onUnmounted, ref, type Ref } from 'vue'
  */
 export const TOUCH_SCREEN_QUERY = '(hover: none) and (pointer: coarse)'
 
+/** The browser's list for a media query; undefined where there is no window, or no `matchMedia` to evaluate it. */
+export function mediaQueryList(query: string): MediaQueryList | undefined {
+  return typeof window === 'undefined' || typeof window.matchMedia !== 'function' ? undefined : window.matchMedia(query)
+}
+
 /** Whether a media query holds, followed while the component lives; false where there is no window. */
 export function useMediaQuery(query: string): Readonly<Ref<boolean>> {
-  const list = typeof window === 'undefined' ? undefined : window.matchMedia?.(query)
+  const list = mediaQueryList(query)
   const matches = ref(list?.matches === true)
   const follow = (event: MediaQueryListEvent) => {
     matches.value = event.matches

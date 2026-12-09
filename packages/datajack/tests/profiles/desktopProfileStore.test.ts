@@ -7,9 +7,12 @@ import { someSave } from '../someSave'
 function fakeBridge(answer: (channel: string, parameters: unknown[]) => unknown) {
   const calls: [string, unknown[]][] = []
   const bridge = {
-    invoke: async (channel: string, ...parameters: unknown[]) => {
+    invoke: (channel: string, ...parameters: unknown[]) => {
       calls.push([channel, parameters])
-      return answer(channel, parameters)
+      // An answer that throws is a refusal from the main process, which reaches the store as a rejection.
+      return new Promise<unknown>(resolve => {
+        resolve(answer(channel, parameters))
+      })
     },
   } as DesktopBridge
   return { bridge, calls }

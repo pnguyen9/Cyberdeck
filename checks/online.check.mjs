@@ -99,9 +99,9 @@ export default async function check(page, { url }) {
     page.check('Escape closes it, the focus back on its button', await page.evaluate(`[document.querySelector('.about-panel') === null, document.activeElement?.classList.contains('about-button')]`), [true, true])
     await page.clickButton('About', '.about-button')
     await pause(300)
-    const clickAt = async (x, y) => {
+    const clickAt = async (pageX, pageY) => {
       for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
-        await page.send('Input.dispatchMouseEvent', { type, x, y, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 })
+        await page.send('Input.dispatchMouseEvent', { type, x: pageX, y: pageY, button: type === 'mouseMoved' ? 'none' : 'left', clickCount: type === 'mouseMoved' ? 0 : 1 })
       }
       await pause(200)
     }

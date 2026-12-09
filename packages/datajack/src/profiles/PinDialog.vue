@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useBackdropClose, useMessages } from '@cyberdeck/stage'
+import { mediaQueryList, useBackdropClose, useMessages } from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import { pinMessages } from '../i18n/pinMessages'
 import type { PinPurpose } from './pinAsk'
@@ -19,7 +19,7 @@ const backdrop = useBackdropClose(dialog)
 
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 /** On a touch screen the system's keyboard would cover the dialog's digits: the field opens none. */
-const inputMode = window.matchMedia?.('(pointer: coarse)').matches ? 'none' : 'numeric'
+const inputMode = mediaQueryList('(pointer: coarse)')?.matches === true ? 'none' : 'numeric'
 const isDesktop = window.datajackDesktop !== undefined
 const wasLocked = props.locks.isLocked(props.profile.id)
 /** Managing a PIN already set starts with a choice: change it, or remove it. */
@@ -36,7 +36,7 @@ const waitEnds = ref<number | null>(null)
 const waitSeconds = ref(0)
 const clock = ref(Date.now())
 const secondsLeft = computed(() => waitEnds.value === null ? 0 : Math.max(1, Math.ceil((waitEnds.value - clock.value) / 1000)))
-const countdown = computed(() => `${Math.floor(secondsLeft.value / 60)}:${String(secondsLeft.value % 60).padStart(2, '0')}`)
+const countdown = computed(() => `${String(Math.floor(secondsLeft.value / 60))}:${String(secondsLeft.value % 60).padStart(2, '0')}`)
 const isBlocked = computed(() => isChecking.value || waitEnds.value !== null)
 
 const hint = computed(() => {

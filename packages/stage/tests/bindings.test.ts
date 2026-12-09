@@ -42,18 +42,18 @@ describe('bindings', () => {
   })
 
   it('shares inputs between marking a tile and the everyday actions, which keep them everywhere else', () => {
-    const f = { type: 'key', code: 'KeyF' } as const
+    const fKey = { type: 'key', code: 'KeyF' } as const
     const rightClick = { type: 'mouseButton', button: MOUSE_BUTTON.secondary } as const
     expect([actionForKey(DEFAULT_BINDINGS, 'KeyF'), actionForMouseButton(DEFAULT_BINDINGS, MOUSE_BUTTON.secondary)]).toEqual(['fullscreen', 'hideText'])
-    expect([marksTile(DEFAULT_BINDINGS, f), marksTile(DEFAULT_BINDINGS, rightClick)]).toEqual([true, true])
+    expect([marksTile(DEFAULT_BINDINGS, fKey), marksTile(DEFAULT_BINDINGS, rightClick)]).toEqual([true, true])
 
     // Given to marking, an input stays with its everyday action; given to an everyday action, it stays with marking.
     const markingWithG = rebind(DEFAULT_BINDINGS, 'markTile', { type: 'key', code: 'KeyG' })
     expect(actionForKey(markingWithG, 'KeyG')).toBeNull()
-    const logWithF = rebind(DEFAULT_BINDINGS, 'log', f)
-    expect([actionForKey(logWithF, 'KeyF'), marksTile(logWithF, f)]).toEqual(['log', true])
-    expect(actionOf(DEFAULT_BINDINGS, f, 'log')).toBe('fullscreen')
-    expect(actionOf(DEFAULT_BINDINGS, f, 'markTile')).toBe('markTile')
+    const logWithF = rebind(DEFAULT_BINDINGS, 'log', fKey)
+    expect([actionForKey(logWithF, 'KeyF'), marksTile(logWithF, fKey)]).toEqual(['log', true])
+    expect(actionOf(DEFAULT_BINDINGS, fKey, 'log')).toBe('fullscreen')
+    expect(actionOf(DEFAULT_BINDINGS, fKey, 'markTile')).toBe('markTile')
   })
 
   it('does not add an input twice to the same action', () => {

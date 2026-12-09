@@ -91,8 +91,8 @@ export function presetOf(look: AppLook): LookPreset | null {
   return LOOK_PRESETS.find(preset => sameLook(PRESET_LOOKS[preset], look)) ?? null
 }
 
-function sameLook(a: AppLook, b: AppLook): boolean {
-  return JSON.stringify(normalised(a)) === JSON.stringify(normalised(b))
+function sameLook(look: AppLook, other: AppLook): boolean {
+  return JSON.stringify(normalised(look)) === JSON.stringify(normalised(other))
 }
 
 /** The fields in one order, colours in lower case. */
@@ -146,14 +146,19 @@ function hexOf(rgb: Rgb): string {
 
 /** `amount` of the way from `from` to `to`, in sRGB as CSS mixes by default. */
 export function mixColours(from: string, to: string, amount: number): string {
-  const [a, b] = [rgbOf(from), rgbOf(to)]
-  return hexOf(a.map((channel, index) => channel + (b[index]! - channel) * amount) as unknown as Rgb)
+  const [fromRed, fromGreen, fromBlue] = rgbOf(from)
+  const [toRed, toGreen, toBlue] = rgbOf(to)
+  const mix = (start: number, end: number) => start + (end - start) * amount
+  return hexOf([mix(fromRed, toRed), mix(fromGreen, toGreen), mix(fromBlue, toBlue)])
 }
 
 /** The average of colours, as the eye takes a gradient in at a glance. */
 export function averageColour(colours: readonly string[]): string {
-  const rgbs = colours.map(rgbOf)
-  return hexOf([0, 1, 2].map(index => rgbs.reduce((sum, rgb) => sum + rgb[index]!, 0) / rgbs.length) as unknown as Rgb)
+  const [redSum, greenSum, blueSum] = colours.map(rgbOf).reduce<Rgb>(
+    ([redSoFar, greenSoFar, blueSoFar], [red, green, blue]) => [redSoFar + red, greenSoFar + green, blueSoFar + blue],
+    [0, 0, 0],
+  )
+  return hexOf([redSum / colours.length, greenSum / colours.length, blueSum / colours.length])
 }
 
 /** Relative luminance, as WCAG defines it: 0 for black, 1 for white. */
@@ -166,8 +171,8 @@ export function luminance(colour: string): number {
 }
 
 /** WCAG's contrast ratio, from 1 (none) to 21 (black on white). */
-export function contrastRatio(a: string, b: string): number {
-  const [lighter, darker] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number]
+export function contrastRatio(colour: string, otherColour: string): number {
+  const [lighter, darker] = [luminance(colour), luminance(otherColour)].sort((first, second) => second - first) as [number, number]
   return (lighter + 0.05) / (darker + 0.05)
 }
 
@@ -333,6 +338,7 @@ export function applyAppLook(look: AppLook, element: Pick<HTMLElement, 'style' |
   element.dataset.look = preset ?? 'custom'
   const document = element.ownerDocument
   if (document != null) {
+    // eslint-disable-next-line no-restricted-properties -- the theme colour is a meta element in the page's head, outside any template
     let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
     if (meta === null) {
       meta = document.createElement('meta')

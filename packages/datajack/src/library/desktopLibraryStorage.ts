@@ -28,7 +28,7 @@ export function createDesktopLibraryStorage(bridge: DesktopBridge): LibraryStora
       // Crossing processes, the bytes may arrive in a view of a larger buffer: copied into their own.
       return bytes === null ? null : new Uint8Array(bytes)
     },
-    assetUrl: async fileName => `${location.origin}${INSTALLED_ASSETS_PATH}${fileName}`,
+    assetUrl: fileName => Promise.resolve(`${location.origin}${INSTALLED_ASSETS_PATH}${fileName}`),
     removeGame: (profileId, gameId) => invoke('library:removeGame', profileId, gameId),
     removeLibrary: profileId => invoke('library:removeLibrary', profileId),
     listAllManifests: async () => (await invoke('library:listAllManifests')).map(parse),

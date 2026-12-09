@@ -11,7 +11,7 @@ export function fileBuild(): UserConfig {
     build: {
       outDir: 'dist-file',
       modulePreload: false,
-      rollupOptions: { output: { format: 'iife', inlineDynamicImports: true } },
+      rolldownOptions: { output: { format: 'iife', codeSplitting: false } },
     },
     plugins: [{
       name: 'classic-script',

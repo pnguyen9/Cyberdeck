@@ -35,7 +35,7 @@ const props = defineProps<{
 
 /** A picture stretched by its edges, its corners whole: a frame of any size from one image. */
 const frameStyle = (url: string | null | undefined, width: number) => url == null ? {} : {
-  borderImage: `url("${url}") 30% fill / ${width}px stretch`,
+  borderImage: `url("${url}") 30% fill / ${String(width)}px stretch`,
   background: 'none',
   borderColor: 'transparent',
   boxShadow: 'none',
@@ -54,7 +54,7 @@ const plateStyle = computed(() => {
       : Math.min(Math.max(props.speakerX / 100 * props.stageWidth - (props.stageWidth - props.boxWidth) / 2, PLATE_MARGIN), props.boxWidth - PLATE_MARGIN)
   return {
     // At the right, the plate keeps the margin it has at the left.
-    ...(fixedPlace === 'right' ? { left: 'auto', right: '56px' } : centre === null ? {} : { left: `${centre}px`, transform: 'translateX(-50%)' }),
+    ...(fixedPlace === 'right' ? { left: 'auto', right: '56px' } : centre === null ? {} : { left: `${String(centre)}px`, transform: 'translateX(-50%)' }),
     ...(props.plateMotion === 'slide' || props.plateMotion === undefined ? {} : { transition: 'none' }),
     ...frameStyle(props.plateFrame, 20),
     ...(props.plateColor == null ? {} : { color: props.plateColor }),
@@ -63,12 +63,12 @@ const plateStyle = computed(() => {
 
 const runs = computed(() => textRuns(props.text, props.visibleLength, props.styles ?? []))
 
-const textWidth = computed(() => `${props.boxWidth - 2 * TEXTBOX_PADDING}px`)
-const padding = `${TEXTBOX_PADDING}px`
-const fontSize = `${TEXTBOX_FONT_SIZE}px`
-const textHeight = `${TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT * TEXTBOX_MAX_LINES}px`
+const textWidth = computed(() => `${String(props.boxWidth - 2 * TEXTBOX_PADDING)}px`)
+const padding = `${String(TEXTBOX_PADDING)}px`
+const fontSize = `${String(TEXTBOX_FONT_SIZE)}px`
+const textHeight = `${String(TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT * TEXTBOX_MAX_LINES)}px`
 /** In pixels, inherited as such: a larger style draws larger letters without making its line taller. */
-const lineHeight = `${TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT}px`
+const lineHeight = `${String(TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT)}px`
 </script>
 
 <template>

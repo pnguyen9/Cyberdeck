@@ -1,4 +1,3 @@
-/// <reference path="../appVersion.d.ts" />
 import { inject, provide, ref, type InjectionKey, type Ref } from 'vue'
 import type { Locale } from '../i18n/locale'
 import { provideAppLook } from '../look/appLookState'

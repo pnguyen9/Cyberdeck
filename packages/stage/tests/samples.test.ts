@@ -1,3 +1,4 @@
+import { required } from '@cyberdeck/core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { loadSample, sampleScriptOf, sampleScriptPath } from '../src/app/samples'
 
@@ -36,17 +37,17 @@ describe('loading a sample', () => {
 
   it('gives the archive of the script that ran, and removes the script', async () => {
     const { page, inserted } = fakePage((script, callbacks) => {
-      callbacks.cyberdeckSample!('pairs', hash, btoa('PK'))
+      required(callbacks.cyberdeckSample, 'sample callback')('pairs', hash, btoa('PK'))
       script.onload()
     })
     expect([...await loadSample(sample, page)]).toEqual([80, 75])
-    expect(inserted[0]!.src).toBe(`http://localhost/app/${sample.script}`)
-    expect(inserted[0]!.removed).toBe(true)
+    expect(required(inserted[0], 'inserted script').src).toBe(`http://localhost/app/${sample.script}`)
+    expect(required(inserted[0], 'inserted script').removed).toBe(true)
   })
 
   it('refuses a script of another release than the index’s', async () => {
     const { page } = fakePage((script, callbacks) => {
-      callbacks.cyberdeckSample!('pairs', 'b'.repeat(64), btoa('PK'))
+      required(callbacks.cyberdeckSample, 'sample callback')('pairs', 'b'.repeat(64), btoa('PK'))
       script.onload()
     })
     await expect(loadSample(sample, page)).rejects.toThrow('not the release')
@@ -62,7 +63,7 @@ describe('loading a sample', () => {
     const { page } = fakePage((script, callbacks) => {
       inserts += 1
       setTimeout(() => {
-        callbacks.cyberdeckSample!('pairs', hash, btoa('PK'))
+        required(callbacks.cyberdeckSample, 'sample callback')('pairs', hash, btoa('PK'))
         script.onload()
       }, 10)
     })
@@ -84,7 +85,7 @@ describe('loading a sample', () => {
     const rejection = expect(loading).rejects.toThrow('took too long')
     await vi.advanceTimersByTimeAsync(1000)
     await rejection
-    expect(inserted[0]!.removed).toBe(true)
+    expect(required(inserted[0], 'inserted script').removed).toBe(true)
     // It can be asked again.
     const again = loadSample(sample, page, 1000)
     const second = expect(again).rejects.toThrow('took too long')

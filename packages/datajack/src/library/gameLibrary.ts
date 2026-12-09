@@ -9,6 +9,7 @@ import {
   type GameArchive,
   type GameManifest,
   chapterIn,
+  firstLanguageOf,
   languagesOf,
   projectIn,
   type PlayableStory,
@@ -293,7 +294,7 @@ export class GameLibrary {
       assetUrls.set(assetId, await this.storage.assetUrl(storedAssetFileName(file)))
     }
     const languages = languagesOf(manifest.project)
-    const played = language !== null && languages.includes(language) ? language : languages[0]!
+    const played = language !== null && languages.includes(language) ? language : firstLanguageOf(manifest.project)
     return {
       project: projectIn(manifest.project, played),
       // Scenes are played as chapters are.

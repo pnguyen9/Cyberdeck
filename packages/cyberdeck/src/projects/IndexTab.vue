@@ -11,7 +11,7 @@ import {
   type NameKind,
   writtenAmount,
 } from '@cyberdeck/core'
-import { useLocale, useMessages } from '@cyberdeck/stage'
+import { renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, ref } from 'vue'
 import { indexMessages } from '../i18n/indexMessages'
 import { useEditor } from './editorContext'
@@ -20,7 +20,6 @@ import { useFoldedSections } from './foldedSections'
 import KindFilter from './KindFilter.vue'
 import { describeUse, summariseUses, usesByGroup, warningMessage } from './nameUses'
 import { storyWords } from '../i18n/storyWords'
-import { renderedElements } from './renderedElements'
 
 /**
  * Every decision, counter and memory of the project with every place it is used, and above them, what looks

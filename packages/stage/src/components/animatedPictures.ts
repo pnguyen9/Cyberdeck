@@ -4,6 +4,8 @@
  * for a while after, for an expression shown again soon.
  */
 
+import { required } from '@cyberdeck/core'
+
 export interface DecodedAnimation {
   frames: readonly { bitmap: ImageBitmap; durationMs: number }[]
   /** Times played again after the first; `Infinity` for one that loops for ever. */
@@ -170,7 +172,7 @@ async function decode(url: string): Promise<DecodedAnimation | null> {
       frames.push({ bitmap: await createImageBitmap(image), durationMs: durationMs < SHORTEST_FRAME_MS ? UNSAID_FRAME_MS : durationMs })
       image.close()
     }
-    const first = frames[0]!.bitmap
+    const first = required(frames[0], 'first frame').bitmap
     return { frames, repetitions: track.repetitionCount, width: first.width, height: first.height }
   } finally {
     decoder.close()

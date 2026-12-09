@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { required } from '@cyberdeck/core'
 import { inject, nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } from 'vue'
 import { LESS_MOTION, systemAsksLessMotion } from '../settings/lessMotion'
 import { readiedPicture, readyPicture, releaseAnimation, type DecodedAnimation } from './animatedPictures'
@@ -30,7 +31,7 @@ function draw(decoded: DecodedAnimation, frameIndex: number) {
     return
   }
   context.clearRect(0, 0, decoded.width, decoded.height)
-  context.drawImage(decoded.frames[frameIndex]!.bitmap, 0, 0)
+  context.drawImage(required(decoded.frames[frameIndex], 'frame').bitmap, 0, 0)
 }
 
 /** Plays from the first frame, as many times as the file says; the last frame stays. */
@@ -40,7 +41,7 @@ function play(decoded: DecodedAnimation, round = 0, frameIndex = 0) {
   if (isLastFrame && round >= decoded.repetitions) {
     return
   }
-  frameTimer = setTimeout(() => play(decoded, isLastFrame ? round + 1 : round, isLastFrame ? 0 : frameIndex + 1), decoded.frames[frameIndex]!.durationMs)
+  frameTimer = setTimeout(() => play(decoded, isLastFrame ? round + 1 : round, isLastFrame ? 0 : frameIndex + 1), required(decoded.frames[frameIndex], 'frame').durationMs)
 }
 
 function show(url: string, decoded: DecodedAnimation | null) {

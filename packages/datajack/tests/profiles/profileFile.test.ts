@@ -1,4 +1,4 @@
-import { ArchiveError, assignAsset, createGameArchive, createProject, emptyProgressOf, importText, matchAssetFile, readZip, storeImport, writeZip, type ProjectDocument } from '@cyberdeck/core'
+import { ArchiveError, assignAsset, createGameArchive, createProject, emptyProgressOf, importText, matchAssetFile, readZip, required, storeImport, writeZip, type ProjectDocument } from '@cyberdeck/core'
 import { describe, expect, it, vi } from 'vitest'
 import { describeError } from '../../src/i18n/errorMessages'
 import { GameLibrary } from '../../src/library/gameLibrary'
@@ -11,7 +11,7 @@ import { memoryLibraryStorage } from '../library/memoryLibraryStorage'
 import { memoryStorage } from '../memoryStorage'
 import { someSave } from '../someSave'
 
-const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => [...text].length }
+const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const encoder = new TextEncoder()
 
 /** A game of one chapter and one picture, exported as players download it. */
@@ -19,15 +19,15 @@ function gameArchive(name: string, gameId: string, exportedAt = '2026-10-01') {
   const environment = { createId: () => gameId, now: () => '2026-10-26T09:00:00.000Z' }
   const stored = storeImport(importText('# One\n[bg: street]\nHello.', { layout: monospaceLayout, locale: 'en' }), createProject({ name, locale: 'en' }, environment), { fileName: null }, { createId: (() => {
     let next = 1
-    return () => `${gameId}-${next++}`
+    return () => `${gameId}-${String(next++)}`
   })(), now: environment.now })
   let project: ProjectDocument = { ...stored.project, id: gameId }
-  project = assignAsset(project, matchAssetFile('street.png', 'image/png', project)!, { id: 'asset-street', fileName: 'street.png', mediaType: 'image/png', byteSize: 1 })
+  project = assignAsset(project, required(matchAssetFile('street.png', 'image/png', project), 'asset slot'), { id: 'asset-street', fileName: 'street.png', mediaType: 'image/png', byteSize: 1 })
   return createGameArchive({
     project,
     chapters: stored.chapters,
     includedChapterIds: project.chapterOrder,
-    readAsset: async () => new Uint8Array([gameId.length]),
+    readAsset: () => Promise.resolve(new Uint8Array([gameId.length])),
     release: '1.0',
     exportedAt: new Date(exportedAt),
   })
@@ -37,7 +37,7 @@ function gameArchive(name: string, gameId: string, exportedAt = '2026-10-01') {
 function device(idPrefix = 'home') {
   const storage = memoryStorage()
   let nextId = 1
-  const store = createBrowserProfileStore(() => storage, () => `${idPrefix}-${nextId++}`, () => '2026-10-26T10:00:00.000Z')
+  const store = createBrowserProfileStore(() => storage, () => `${idPrefix}-${String(nextId++)}`, () => '2026-10-26T10:00:00.000Z')
   const libraryStorage = memoryLibraryStorage()
   const library = new GameLibrary(libraryStorage.storage)
   const locks = createProfileLocks(() => storage, { iterations: 1000 })
@@ -114,7 +114,7 @@ describe('profile files', () => {
     const pascal = await pascalOn(home)
     const file = await readProfileFile(await home.transfer.exportFile(pascal))
     const saveStore = home.store.saveStore
-    vi.spyOn(home.store, 'saveStore').mockImplementation(profileId => ({ ...saveStore(profileId), writeProgress: async () => false }))
+    vi.spyOn(home.store, 'saveStore').mockImplementation(profileId => ({ ...saveStore(profileId), writeProgress: () => Promise.resolve(false) }))
 
     const error = await home.transfer.importFile(file, 'Pascal 2', null).catch((caught: unknown) => caught)
 
@@ -156,7 +156,7 @@ describe('profile files', () => {
   })
 
   it('are not made larger than importing reads: the export stops before the game that would not fit', async () => {
-    const archiveOf = vi.fn(async () => new Uint8Array(600))
+    const archiveOf = vi.fn(() => Promise.resolve(new Uint8Array(600)))
     const contents = { profile: { id: 'p', name: 'Pascal' }, games: [{ id: 'one', name: 'One' }, { id: 'two', name: 'Two' }, { id: 'three', name: 'Three' }], archiveOf, saves: [], progress: [], settings: null, gameSettings: {}, look: null, language: null, samples: {}, pin: null }
 
     const error = await writeProfileFile(contents, new Date(), { ...PROFILE_ZIP_LIMITS, maximumTotalSize: 1500 }).catch((caught: unknown) => caught)
@@ -203,13 +203,13 @@ describe('profile files', () => {
     })
 
     it('a game of the file that cannot be installed, saying which and why', async () => {
-      const contents = { profile: { id: 'p', name: 'Pascal' }, games: [{ id: 'letter', name: 'The Letter' }], archiveOf: async () => encoder.encode('not a zip'), saves: [], progress: [], settings: null, gameSettings: {}, look: null, language: null, samples: {}, pin: null }
+      const contents = { profile: { id: 'p', name: 'Pascal' }, games: [{ id: 'letter', name: 'The Letter' }], archiveOf: () => Promise.resolve(encoder.encode('not a zip')), saves: [], progress: [], settings: null, gameSettings: {}, look: null, language: null, samples: {}, pin: null }
       const error = await refusal(await writeProfileFile(contents, new Date()))
       expect(describeError(error, 'en')).toBe('The Letter, in this file, cannot be installed: This file is not a ZIP archive')
       expect(describeError(error, 'fr')).toBe('Le jeu The Letter de ce fichier ne peut pas être installé : Ce fichier n’est pas une archive ZIP')
     })
 
-    it('a PIN asking more rounds than any Datajack would, which would keep the page busy', async () => {
+    it('a PIN asking more rounds than any Datajack would, which would keep the page busy', () => {
       const locks = createProfileLocks(() => memoryStorage(), { iterations: 1000 })
       expect(locks.restore('p', { salt: 'AAAA', hash: 'AAAA', iterations: 1e12 })).toBe(false)
       expect(locks.restore('p', { salt: 'AAAA', hash: 'AAAA' })).toBe(false)
@@ -220,7 +220,7 @@ describe('profile files', () => {
       const storage = memoryStorage()
       const home = createProfileLocks(() => storage, { iterations: 1000 })
       await home.set('p', '1234')
-      const carried = home.carried('p')!
+      const carried = required(home.carried('p'), 'carried PIN')
       const locks = createProfileLocks(() => memoryStorage(), { iterations: 1000 })
 
       expect([

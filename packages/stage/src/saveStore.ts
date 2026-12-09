@@ -61,24 +61,26 @@ export function createStorageSaveStore(getStorage: () => Pick<Storage, 'getItem'
     }
   }
   return {
-    read: async (gameId, slot) => parseSave(readJson(gameId, slot)),
-    write: async (gameId, slot, save) => writeJson(gameId, slot, save),
-    readProgress: async gameId => parseProgress(readJson(gameId, PROGRESS_SLOT)),
-    writeProgress: async (gameId, progress) => writeJson(gameId, PROGRESS_SLOT, progress),
-    eraseGame: async (gameId, erased) => {
+    read: (gameId, slot) => Promise.resolve(parseSave(readJson(gameId, slot))),
+    write: (gameId, slot, save) => Promise.resolve(writeJson(gameId, slot, save)),
+    readProgress: gameId => Promise.resolve(parseProgress(readJson(gameId, PROGRESS_SLOT))),
+    writeProgress: (gameId, progress) => Promise.resolve(writeJson(gameId, PROGRESS_SLOT, progress)),
+    eraseGame: (gameId, erased) => {
       try {
         slotsErased(erased).forEach(slot => getStorage().removeItem(keyOf(gameId, slot)))
       } catch {
         // Storage refused: there is nothing it lets us erase.
       }
+      return Promise.resolve()
     },
-    eraseAll: async () => {
+    eraseAll: () => {
       try {
         const storage = getStorage()
         storageKeysStartingWith(storage, keyPrefix).forEach(key => storage.removeItem(key))
       } catch {
         // Storage refused: there is nothing it lets us erase.
       }
+      return Promise.resolve()
     },
   }
 }

@@ -21,7 +21,7 @@ const text = useMessages(mapMessages)
 function valuesAt(save: SaveData): string | undefined {
   if (props.everyPath != null) {
     // The author sees every value of the point, not only what players are shown.
-    const lines = [...Object.entries(save.decisions).map(([name, values]) => `${name}: ${values.join(', ')}`), ...Object.entries(save.counters ?? {}).map(([name, count]) => `${name}: ${count}`)]
+    const lines = [...Object.entries(save.decisions).map(([name, values]) => `${name}: ${values.join(', ')}`), ...Object.entries(save.counters ?? {}).map(([name, count]) => `${name}: ${String(count)}`)]
     return lines.length === 0 ? undefined : lines.join('\n')
   }
   const entries = journalOf(props.story.project, stateFromSave(props.story, save), props.progress.endingIds).entries
@@ -102,10 +102,10 @@ const layout = computed(() => {
     if (under !== null) {
       // The lanes under a row, centred in the gap below it.
       const laneY = yOf(under + 1) - rowGap / 2 + (lane - ((lanesUnder.get(under) ?? 1) - 1) / 2) * LANE_SPACING
-      path = `M ${startX} ${startY} H ${runX} C ${runX + TURN / 2} ${startY}, ${runX + TURN / 2} ${laneY}, ${runX + TURN} ${laneY} H ${endX - TURN} C ${endX - TURN / 2} ${laneY}, ${endX - TURN / 2} ${endY}, ${endX} ${endY}`
+      path = `M ${String(startX)} ${String(startY)} H ${String(runX)} C ${String(runX + TURN / 2)} ${String(startY)}, ${String(runX + TURN / 2)} ${String(laneY)}, ${String(runX + TURN)} ${String(laneY)} H ${String(endX - TURN)} C ${String(endX - TURN / 2)} ${String(laneY)}, ${String(endX - TURN / 2)} ${String(endY)}, ${String(endX)} ${String(endY)}`
     } else {
       const bend = Math.max(40, (endX - runX) / 2)
-      path = `M ${startX} ${startY} H ${runX} C ${runX + bend} ${startY}, ${endX - bend} ${endY}, ${endX} ${endY}`
+      path = `M ${String(startX)} ${String(startY)} H ${String(runX)} C ${String(runX + bend)} ${String(startY)}, ${String(endX - bend)} ${String(endY)}, ${String(endX)} ${String(endY)}`
     }
     return {
       key: `${edge.from}/${edge.optionId}/${edge.to}`,

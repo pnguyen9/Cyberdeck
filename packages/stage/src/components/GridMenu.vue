@@ -92,8 +92,9 @@ onMounted(() => focusTile(props.start))
 function onKeydown(event: KeyboardEvent) {
   const columns = props.grid.columns
   const moves: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }
-  if (event.key in moves) {
-    focusTile(focused.value + moves[event.key]!)
+  const move = moves[event.key]
+  if (move !== undefined) {
+    focusTile(focused.value + move)
   } else if (event.key === 'Enter' || event.key === ' ') {
     emit('pick', focused.value)
   } else if (marksWithKey(event.code)) {
