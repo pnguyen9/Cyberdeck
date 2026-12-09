@@ -410,3 +410,27 @@ One line per task, added in the task's own commit.
   no-going-back, shortcuts, menu-buttons; desktop checks (`video-desktop` among them) not run on this
   machine. Item 2 is done. Next: item 3, StoryboardTab into `useStoryboardEditing` and
   `useStoryboardSelection`.
+- Item 3 (2026-12-09): StoryboardTab split into presenters (1,853 lines, now 996), this commit. In
+  `packages/cyberdeck/src/projects/storyboard/`: `useStoryboardBoard` (the chapter or scene shown, the
+  view, the level of the grid and its items, the focus, the selection and its anchor, the hint, the
+  panel, the story's level, and the moves every command shares: reveal, follow, the slot after the
+  focus), `useStoryboardEditing` (the edit, save and discard state machine: the question asked before
+  changes are left and its answers, the Text view always open, a card gone with changes kept as new
+  pages, the chapter picker, the views, going up to the story and the edits started from the graph),
+  `useStoryboardMoves` (moving the selection by keys, cut and paste, removing, undoing, dragging and
+  dropping, all waiting for the edit open to be settled) and `useStoryboardSelection` (the keys, the
+  clicks, opening elements and levels, Escape, going to the board and the requests from other tabs),
+  with `boardGeometry.ts` (the element above or below, from the rectangles laid out) and
+  `storyboardInspector.ts` (staging, names in view, branch pages). The view binds a
+  `StoryboardScreen` port (`storyboardScreen.ts`: focusing the board, the editor and the story's
+  level, scrolling, rectangles, where the focus is) to its template refs; the clock comes in as
+  `now`, the words as `messages`. Tests: `cyberdeck/tests/projects/storyboardEditing.test.ts` (12)
+  and `storyboardSelection.test.ts` (16) over a project held in memory (`storyboardHarness.ts`), 809
+  in all; typecheck passes; ESLint 0 errors on the changed files, StoryboardTab keeps one warning
+  (size, 930 counted lines, most of it template and style), the new files none. These checks pass:
+  storyboard, storyboard-choice-card, storyboard-editing, storyboard-endings, storyboard-grid,
+  storyboard-loops, storyboard-scenes, panel-focus, story-level-graph-blocks, editor-web, scenes,
+  depth, definitions, tree, tree-nested, state-edit, text-view, shortcuts, page-edit,
+  chapter-conditions, preview-from, split-web; desktop checks not run on this machine. Item 3 is
+  done. Next: item 4, LibraryView's `readSaveOrProgress`, `loadProgress` and install reporting into
+  a tested module.
