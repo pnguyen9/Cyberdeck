@@ -1,11 +1,21 @@
 // Profiles in the web build of Datajack: the first start, the last profile opening directly,
 // switching, names already taken, removal, and saves kept per profile.
-import { askProfileRemoval, createProjectWithSample, exportGame, installGame, openGame, pause, playProfile, switchProfile } from './harness.mjs'
+import {
+  askProfileRemoval,
+  createProjectWithSample,
+  exportGame,
+  installGame,
+  openGame,
+  pause,
+  playProfile,
+  switchProfile,
+} from './harness.mjs'
 
 export const app = 'datajack'
 
 export default async function check(page, { url, serve }) {
-  const hasContinue = () => page.evaluate(`[...document.querySelectorAll('.button')].some(button => button.textContent.trim() === 'Continue')`)
+  const hasContinue = () => page.evaluate(`[...document.querySelectorAll('.button')]
+    .some(button => button.textContent.trim() === 'Continue')`)
   const profileButton = () => page.evaluate(`document.querySelector('.profile-button')?.textContent.trim()`)
   const submitNewProfile = async () => {
     await page.evaluate(`document.querySelector('.new-profile button[type=submit]').click()`)
@@ -42,14 +52,26 @@ export default async function check(page, { url, serve }) {
   page.check('the last profile opens directly after a restart', await profileButton(), 'Pascal · Switch profile')
 
   await switchProfile(page)
-  page.check('switching lists the profiles', await page.evaluate(`[...document.querySelectorAll('.profile-name')].map(element => element.textContent).join()`), 'Pascal')
+  page.check(
+    'switching lists the profiles',
+    await page.evaluate(`[...document.querySelectorAll('.profile-name')].map(element => element.textContent).join()`),
+    'Pascal',
+  )
   await page.reload()
   await page.waitFor('.profile-name')
-  page.check('after switching, a restart shows the profiles, not the last one', await page.evaluate(`document.querySelector('.library') === null`), true)
+  page.check(
+    'after switching, a restart shows the profiles, not the last one',
+    await page.evaluate(`document.querySelector('.library') === null`),
+    true,
+  )
   await page.evaluate(`document.querySelector('.new-profile .text-input').focus()`)
   await page.typeText('pascal')
   await submitNewProfile()
-  page.check('a name already taken is refused', await page.evaluate(`document.querySelector('.error')?.textContent`), 'Another profile is already named pascal.')
+  page.check(
+    'a name already taken is refused',
+    await page.evaluate(`document.querySelector('.error')?.textContent`),
+    'Another profile is already named pascal.',
+  )
   await page.evaluate(`document.querySelector('.new-profile .text-input').select()`)
   await page.typeText('Alex')
   await submitNewProfile()
@@ -58,7 +80,11 @@ export default async function check(page, { url, serve }) {
   await switchProfile(page)
   await page.screenshot('profile-list')
   await askProfileRemoval(page, 'Alex')
-  page.check('removing asks first', await page.evaluate(`document.querySelector('.confirmation p')?.textContent.trim()`), 'Remove Alex? Its games and saves are deleted with it. Export it first to keep a copy.')
+  page.check(
+    'removing asks first',
+    await page.evaluate(`document.querySelector('.confirmation p')?.textContent.trim()`),
+    'Remove Alex? Its games and saves are deleted with it. Export it first to keep a copy.',
+  )
   await page.evaluate(`document.querySelector('.button.danger').click()`)
   await pause(300)
   await playProfile(page, 'Pascal')

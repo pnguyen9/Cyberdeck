@@ -42,14 +42,21 @@ export default async function check(page, { url }) {
   await page.press('Home')
   await page.press('ArrowRight')
   await page.press('Enter')
-  const optionTexts = () => page.evaluate(`[...document.querySelectorAll('.grid .element.card .option')].map(option => option.textContent.replace(/\\s+/g, ' ').trim())`)
+  const optionTexts = () => page.evaluate(`[...document.querySelectorAll('.grid .element.card .option')]
+    .map(option => option.textContent.replace(/\\s+/g, ' ').trim())`)
   page.check('the choice card says which options have a condition', await optionTexts(), [
     '› The library · if Visited is not Library',
     '› The park · if Visited is not Park',
     '› Go home',
   ])
   await page.press('Home')
-  page.check('so does the panel', (await page.evaluate(`document.querySelector('.inspector ul')?.textContent.replace(/\\s+/g, ' ')`))?.includes('The library → Library, offered only if Visited is not Library'), true)
+  page.check(
+    'so does the panel',
+    (await page.evaluate(`document.querySelector('.inspector ul')?.textContent.replace(/\\s+/g, ' ')`))?.includes(
+      'The library → Library, offered only if Visited is not Library',
+    ),
+    true,
+  )
   await page.screenshot('choice')
 
   await page.clickButton('Preview ▶', '.button')
@@ -60,7 +67,9 @@ export default async function check(page, { url }) {
     return page.evaluate(`[...document.querySelectorAll('.viewport .option')].map(option => option.textContent.trim())`)
   }
   const choose = async text => {
-    await page.evaluate(`[...document.querySelectorAll('.viewport .option')].find(option => option.textContent.includes(${JSON.stringify(text)})).click()`)
+    await page.evaluate(`[...document.querySelectorAll('.viewport .option')]
+      .find(option => option.textContent.includes(${JSON.stringify(text)}))
+      .click()`)
     await pause(300)
   }
   page.check('every place is offered at first', await offered(), ['The library', 'The park', 'Go home'])

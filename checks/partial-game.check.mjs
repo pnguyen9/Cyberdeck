@@ -30,7 +30,11 @@ export default async function check(page, { url, serve }) {
   await createProfile(page, await serve('datajack'), 'Pascal')
   await installGame(page, archive)
   await openGame(page)
-  page.check('the library says nothing of the chapter left out, nor of the ending only it leads to', await page.evaluate(`document.querySelector('.chapters')?.textContent.trim()`), '1 chapter')
+  page.check(
+    'the library says nothing of the chapter left out, nor of the ending only it leads to',
+    await page.evaluate(`document.querySelector('.chapters')?.textContent.trim()`),
+    '1 chapter',
+  )
   await page.clickButton('Play', '.button')
   await page.waitFor('.viewport')
   await pause(500)
@@ -45,11 +49,21 @@ export default async function check(page, { url, serve }) {
     await pause(200)
   }
   await pause(500)
-  page.check('the end screen says the story goes on, as the route taken wrote it', (await shownStep(page))?.startsWith('Tuesday, and its toast, come with the next update.'), true)
+  page.check(
+    'the end screen says the story goes on, as the route taken wrote it',
+    (await shownStep(page))?.startsWith('Tuesday, and its toast, come with the next update.'),
+    true,
+  )
   await page.screenshot('to-be-continued')
 
   await page.clickButton('Map', '.end-button')
   await page.waitFor('.map-screen')
   await pause(300)
-  page.check('the map shows the choice, and no end after it', await page.evaluate(`[...document.querySelectorAll('.node')].map(node => node.querySelector('h2')?.textContent ?? node.textContent.trim())`), ['Breakfast'])
+  page.check(
+    'the map shows the choice, and no end after it',
+    await page.evaluate(
+      `[...document.querySelectorAll('.node')].map(node => node.querySelector('h2')?.textContent ?? node.textContent.trim())`,
+    ),
+    ['Breakfast'],
+  )
 }

@@ -9,7 +9,8 @@ export const app = 'datajack-desktop'
 
 export default async function check(page, { output, serve }) {
   const video = `${output}/Opening.webm`
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', 'testsrc=duration=4:size=320x180:rate=15', '-c:v', 'libvpx', '-y', video])
+  const testPattern = 'testsrc=duration=4:size=320x180:rate=15'
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', testPattern, '-c:v', 'libvpx', '-y', video])
   const captions = `${output}/Opening.vtt`
   writeFileSync(captions, 'WEBVTT\n\n00:00.000 --> 00:04.000\nOnce upon a time.\n')
   const browser = await openBrowser(`${output}/cyberdeck`, 9337)
@@ -41,9 +42,14 @@ export default async function check(page, { output, serve }) {
     return [video.src.startsWith('datajack://app/installed-assets/'), video.videoWidth, video.currentTime > 0]
   })()`), [true, 320, true])
   await page.press('o')
-  await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`,
+  )
   await pause(100)
-  await page.evaluate(`[...document.querySelectorAll('.overlay .check')].find(check => check.textContent.includes('Captions')).querySelector('input').click()`)
+  await page.evaluate(`[...document.querySelectorAll('.overlay .check')]
+    .find(check => check.textContent.includes('Captions'))
+    .querySelector('input')
+    .click()`)
   await page.press('Escape')
   await pause(800)
   page.check('its captions are served too, and shown', await page.evaluate(`(() => {

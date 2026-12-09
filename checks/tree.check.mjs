@@ -2,24 +2,47 @@
 import { createProjectWithSample, openChapterBoard, pause } from './harness.mjs'
 
 export default async function check(page, { url }) {
-  const treeOrder = () => page.evaluate(`[...document.querySelectorAll('.board.tree .item.card .line')].map(line => line.textContent.trim().slice(0, 20))`)
+  const treeOrder = () => page.evaluate(`[...document.querySelectorAll('.board.tree .item.card .line')]
+    .map(line => line.textContent.trim().slice(0, 20))`)
 
   await createProjectWithSample(page, url, 'Tree')
   await openChapterBoard(page)
   await page.waitFor('.grid')
   await page.clickButton('Tree', '.view-switch .button')
   await page.waitFor('.board.tree')
-  page.check('a condition shows its branches side by side', await page.evaluate(`[...document.querySelectorAll('.board.tree .branches > .branch > .test')].map(test => test.textContent.trim()).join(' | ')`), '◆ if Answer is Truth | else')
-  page.check('each with its own pages', await page.evaluate(`[...document.querySelectorAll('.board.tree .branch')].map(branch => branch.querySelectorAll('.item.card').length).join(',')`), '2,2')
+  page.check(
+    'a condition shows its branches side by side',
+    await page.evaluate(
+      `[...document.querySelectorAll('.board.tree .branches > .branch > .test')].map(test => test.textContent.trim()).join(' | ')`,
+    ),
+    '◆ if Answer is Truth | else',
+  )
+  page.check(
+    'each with its own pages',
+    await page.evaluate(
+      `[...document.querySelectorAll('.board.tree .branch')].map(branch => branch.querySelectorAll('.item.card').length).join(',')`,
+    ),
+    '2,2',
+  )
   page.check('joining again at its end', await page.evaluate(`document.querySelector('.board.tree .join')?.textContent.trim()`), '◆ end')
   await page.screenshot('tree')
 
-  await page.evaluate(`[...document.querySelectorAll('.board.tree .item.card')].find(item => item.textContent.includes("Don't do that")).click()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.board.tree .item.card')].find(item => item.textContent.includes("Don't do that")).click()`,
+  )
   await pause(200)
-  page.check('clicking a page shows it in the panel', await page.evaluate(`document.querySelector('.inspector .full-text')?.textContent`), "Don't do that.")
+  page.check(
+    'clicking a page shows it in the panel',
+    await page.evaluate(`document.querySelector('.inspector .full-text')?.textContent`),
+    "Don't do that.",
+  )
   await page.press('Enter')
   await pause(300)
-  page.check('Enter edits it', (await page.evaluate(`document.querySelector('.tag-editor .field')?.value`))?.endsWith("— Marie: Don't do that."), true)
+  page.check(
+    'Enter edits it',
+    (await page.evaluate(`document.querySelector('.tag-editor .field')?.value`))?.endsWith("— Marie: Don't do that."),
+    true,
+  )
   await page.press('Escape')
   await pause(200)
 

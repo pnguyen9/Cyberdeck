@@ -15,7 +15,8 @@ They walk to the park.`
 
 /** Noise, which PNG cannot squeeze: a large file, slow to decode. */
 function noisePicture(path, size) {
-  execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', `nullsrc=size=${size},geq=random(1)*255:random(2)*255:random(3)*255`, '-frames:v', '1', '-y', path])
+  const noise = `nullsrc=size=${size},geq=random(1)*255:random(2)*255:random(3)*255`
+  execFileSync('ffmpeg', ['-loglevel', 'error', '-f', 'lavfi', '-i', noise, '-frames:v', '1', '-y', path])
 }
 
 /** Notes, frame by frame, whether the character and the background are drawn, until `stopWatching()`. */
@@ -27,7 +28,12 @@ const WATCH = `(() => {
   const watch = () => {
     const sprite = document.querySelector('.viewport .character .sprite')
     const background = [...document.querySelectorAll('.viewport .background')].at(-1)?.querySelector('img, canvas')
-    window.watchedFrames.push({ sprite: sprite?.getAttribute('alt') ?? null, isSpriteDrawn: isDrawn(sprite), background: background?.getAttribute('src') ?? null, isBackgroundDrawn: isDrawn(background) })
+    window.watchedFrames.push({
+      sprite: sprite?.getAttribute('alt') ?? null,
+      isSpriteDrawn: isDrawn(sprite),
+      background: background?.getAttribute('src') ?? null,
+      isBackgroundDrawn: isDrawn(background),
+    })
     if (window.isWatching) {
       requestAnimationFrame(watch)
     }

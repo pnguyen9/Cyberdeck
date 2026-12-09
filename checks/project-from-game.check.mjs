@@ -27,8 +27,16 @@ export default async function check(page, { url }) {
 
   await page.setFiles('.file-button input[type=file]', [game])
   await pause(1500)
-  page.check('the game restores as its project, saying what it left out', await page.statusText(), 'Week was rebuilt from the game. The game left out a chapter: import it to have the whole story. Pictures and sounds without a file in the game are waiting for one in Cast & files.')
+  page.check(
+    'the game restores as its project, saying what it left out',
+    await page.statusText(),
+    'Week was rebuilt from the game. The game left out a chapter: import it to have the whole story. Pictures and sounds without a file in the game are waiting for one in Cast & files.',
+  )
   await page.evaluate(`document.querySelector('.open-project').click()`)
   await pause(1000)
-  page.check('its chapter is back', await page.evaluate(`[...document.querySelectorAll('.story-level .card.chapter .title')].map(title => title.textContent)`), ['Monday'])
+  page.check(
+    'its chapter is back',
+    await page.evaluate(`[...document.querySelectorAll('.story-level .card.chapter .title')].map(title => title.textContent)`),
+    ['Monday'],
+  )
 }

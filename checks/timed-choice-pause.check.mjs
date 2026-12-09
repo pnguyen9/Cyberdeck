@@ -16,9 +16,13 @@ export default async function check(page, { url }) {
   await page.press(' ')
   await page.waitFor('.viewport .option')
   const panel = async label => {
-    await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim().startsWith(${JSON.stringify(label)})).click()`)
+    await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')]
+      .find(button => button.textContent.trim().startsWith(${JSON.stringify(label)}))
+      .click()`)
     await pause(1500)
-    await page.evaluate(`document.querySelector('.overlay .close-button, .settings-panel .close-button, [role=dialog] .close-button')?.click()`)
+    await page.evaluate(
+      `document.querySelector('.overlay .close-button, .settings-panel .close-button, [role=dialog] .close-button')?.click()`,
+    )
     await pause(200)
   }
   await pause(2000)
@@ -30,5 +34,9 @@ export default async function check(page, { url }) {
     await pause(100)
   }
   const tookAfterClosing = (Date.now() - closedAt) / 1000
-  page.check('after two panels, the time left goes on: about 4 s, not the whole 8 again', [await shownStep(page), tookAfterClosing > 2.5 && tookAfterClosing < 6], ['You Waited.', true])
+  page.check(
+    'after two panels, the time left goes on: about 4 s, not the whole 8 again',
+    [await shownStep(page), tookAfterClosing > 2.5 && tookAfterClosing < 6],
+    ['You Waited.', true],
+  )
 }

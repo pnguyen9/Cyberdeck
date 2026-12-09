@@ -24,7 +24,11 @@ export default async function check(page, { url }) {
     await pause(300)
   }
   await preview()
-  page.check('the State panel offers its values to change', await page.evaluate(`document.querySelector('.state-panel .hint')?.textContent.trim()`), 'Change any of these to try the story from here: the rest of the story uses the new values.')
+  page.check(
+    'the State panel offers its values to change',
+    await page.evaluate(`document.querySelector('.state-panel .hint')?.textContent.trim()`),
+    'Change any of these to try the story from here: the rest of the story uses the new values.',
+  )
   await page.setValue('.state-panel input[aria-label="Coins"]', '9')
   await page.evaluate(`document.querySelector('.state-panel input[aria-label="Coins"]').dispatchEvent(new Event('change'))`)
   await pause(200)
@@ -36,7 +40,10 @@ export default async function check(page, { url }) {
 
   // A new preview: no memory yet; ticked by hand, the cat knows you, as on a second playthrough.
   await preview()
-  await page.evaluate(`[...document.querySelectorAll('.state-panel .check')].find(label => label.textContent.includes('Met the cat')).querySelector('input').click()`)
+  await page.evaluate(`[...document.querySelectorAll('.state-panel .check')]
+    .find(label => label.textContent.includes('Met the cat'))
+    .querySelector('input')
+    .click()`)
   await pause(200)
   await page.screenshot('state')
   await page.press(' ')

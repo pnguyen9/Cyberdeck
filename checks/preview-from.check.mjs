@@ -14,16 +14,30 @@ export default async function check(page, { url }) {
   await pause(200)
   await page.press('Enter')
   await clickCard(`card => card.querySelector('.text')?.textContent === "Don't do that."`)
-  page.check('a card offers to preview from it', await page.evaluate(`[...document.querySelectorAll('.inspector .button')].some(button => button.textContent.startsWith('Preview from here'))`), true)
+  page.check(
+    'a card offers to preview from it',
+    await page.evaluate(
+      `[...document.querySelectorAll('.inspector .button')].some(button => button.textContent.startsWith('Preview from here'))`,
+    ),
+    true,
+  )
   await page.press('p')
   await page.waitFor('.viewport .text')
   await pause(500)
-  page.check('the preview opens on that page', await page.evaluate(`document.querySelector('.viewport .text')?.textContent`), "Don't do that.")
+  page.check(
+    'the preview opens on that page',
+    await page.evaluate(`document.querySelector('.viewport .text')?.textContent`),
+    "Don't do that.",
+  )
   page.check('with the stage of the path to it', await page.evaluate(`document.querySelectorAll('.viewport .character').length`), 1)
   await page.screenshot('preview-from-page')
   await page.evaluate(`document.querySelector('.leave-button').click()`)
   await pause(800)
-  page.check('leaving comes back to the storyboard', await page.evaluate(`document.querySelector('.tab.current')?.textContent.trim()`), 'Storyboard')
+  page.check(
+    'leaving comes back to the storyboard',
+    await page.evaluate(`document.querySelector('.tab.current')?.textContent.trim()`),
+    'Storyboard',
+  )
 
   await page.evaluate(`document.querySelector('.board').focus()`)
   await page.press('Escape')

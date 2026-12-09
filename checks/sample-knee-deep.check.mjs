@@ -1,10 +1,10 @@
-// The Knee-Deep sample in docs/sample/knee-deep: its text imports without a problem and its files,
-// given as the zip they come in, each find their entry, its cover the game's; played, it first asks
-// whether to play the adventure or go sightseeing, then the hero is named,
-// the town offers its three places, the journal the hero's to-hit and armour by readable names, the Delve
-// shows the hero's gauge and three doors with what lies behind them; then a player picking at random wanders it for a while, fighting, opening chests, meeting odd
-// folk, and never finds the game stuck or a value left unfilled; met, the Lost Property can be neither
-// talked round nor run from.
+// The Knee-Deep sample in docs/sample/knee-deep. Its text imports without a problem, and its files, given
+// as the zip they come in, each find their entry, its cover the game's. Played, it first asks whether to
+// play the adventure or go sightseeing, then the hero is named. The town offers its three places, the
+// journal shows the hero's to-hit and armour by readable names, and the Delve shows the hero's gauge and
+// three doors with what lies behind them. Then a player picking at random wanders it for a while,
+// fighting, opening chests and meeting odd folk, and never finds the game stuck or a value left unfilled.
+// The Lost Property, once met, can be neither talked round nor run from.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,7 +13,9 @@ import { createProject, pause, shownStep } from './harness.mjs'
 const sample = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'sample', 'knee-deep')
 
 const options = page => page.evaluate(`[...document.querySelectorAll('.viewport .option')].map(option => option.textContent.trim())`)
-const pick = (page, text) => page.evaluate(`[...document.querySelectorAll('.viewport .option')].find(option => option.textContent.trim() === ${JSON.stringify(text)}).click()`)
+const pick = (page, text) => page.evaluate(`[...document.querySelectorAll('.viewport .option')]
+  .find(option => option.textContent.trim() === ${JSON.stringify(text)})
+  .click()`)
 const hasGrid = page => page.evaluate(`!!document.querySelector('.viewport .grid-menu')`)
 const gaugeLabels = page => page.evaluate(`[...document.querySelectorAll('.viewport .gauge .label')].map(label => label.textContent)`)
 async function untilOptions(page, limit = 30) {
@@ -27,7 +29,11 @@ export default async function check(page, { url }) {
   await createProject(page, url, 'Knee-Deep')
   await page.setValue('.import .source', readFileSync(join(sample, 'knee-deep.txt'), 'utf8'))
   await pause(2500)
-  page.check('the sample imports without problems', await page.evaluate(`[...document.querySelectorAll('.import .problems li')].map(item => item.textContent)`), [])
+  page.check(
+    'the sample imports without problems',
+    await page.evaluate(`[...document.querySelectorAll('.import .problems li')].map(item => item.textContent)`),
+    [],
+  )
   await page.clickButton('Import', '.import-actions .button')
   await pause(2500)
 
@@ -37,7 +43,11 @@ export default async function check(page, { url }) {
   await page.waitFor('.message[role=status]', 60000)
   await pause(800)
   const report = await page.statusText()
-  page.check('every file of the zip finds its entry, the cover the game\'s cover', [report.includes('Not used'), report.includes('cover.svg → Cover of the game')], [false, true])
+  page.check(
+    "every file of the zip finds its entry, the cover the game's cover",
+    [report.includes('Not used'), report.includes('cover.svg → Cover of the game')],
+    [false, true],
+  )
   page.check('and no entry is left without a file', await page.evaluate(`document.querySelectorAll('.cast .missing-count').length`), 0)
 
   // The game's draws all follow from the seed it takes when it starts: one fixed seed makes the wander
@@ -47,7 +57,11 @@ export default async function check(page, { url }) {
   await pause(300)
   await page.evaluate(`Math.random = window.__random`)
   await untilOptions(page)
-  page.check('the game first asks how to play: the adventure or sightseeing', (await options(page)).map(option => option.split(':')[0]), ['The adventure', 'Sightseeing'])
+  page.check(
+    'the game first asks how to play: the adventure or sightseeing',
+    (await options(page)).map(option => option.split(':')[0]),
+    ['The adventure', 'Sightseeing'],
+  )
   await page.waitFor('.viewport .armed .option')
   await pick(page, (await options(page))[0])
   await pause(300)
@@ -59,19 +73,33 @@ export default async function check(page, { url }) {
   await page.press('Enter')
   await pause(400)
   await untilOptions(page)
-  page.check('the town offers the shop, the tavern and the Delve', await options(page), ['Grizelda\'s Everything Shop', 'The Tipsy Anvil, the tavern', 'Down into the Delve (30 of 30 HP)'])
+  page.check('the town offers the shop, the tavern and the Delve', await options(page), [
+    "Grizelda's Everything Shop",
+    'The Tipsy Anvil, the tavern',
+    'Down into the Delve (30 of 30 HP)',
+  ])
   await page.screenshot('town')
   await page.press('j')
   await pause(300)
-  const journal = await page.evaluate(`[...document.querySelectorAll('.viewport .entry')].map(entry => entry.innerText.replace(/\\s+/g, ' ').trim())`)
-  page.check('the journal shows the to-hit and the armour, by readable names', ['To hit 3', 'Armour class 10'].every(entry => journal.includes(entry)), true)
+  const journal = await page.evaluate(
+    `[...document.querySelectorAll('.viewport .entry')].map(entry => entry.innerText.replace(/\\s+/g, ' ').trim())`,
+  )
+  page.check(
+    'the journal shows the to-hit and the armour, by readable names',
+    ['To hit 3', 'Armour class 10'].every(entry => journal.includes(entry)),
+    true,
+  )
   await page.press('Escape')
   await pause(300)
   await pick(page, 'Down into the Delve (30 of 30 HP)')
   await pause(400)
   await untilOptions(page)
   const doors = await options(page)
-  page.check('a room offers three doors, each saying what lies behind it', doors.slice(0, 3).map(door => door.split(': ')[0]), ['To the left', 'Straight ahead', 'To the right'])
+  page.check(
+    'a room offers three doors, each saying what lies behind it',
+    doors.slice(0, 3).map(door => door.split(': ')[0]),
+    ['To the left', 'Straight ahead', 'To the right'],
+  )
   page.check('and the hero\'s gauge shows, by the name given', await gaugeLabels(page), ['Pebble'])
   await page.screenshot('doors')
 

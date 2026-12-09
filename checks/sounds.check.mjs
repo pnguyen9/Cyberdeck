@@ -24,7 +24,13 @@ export default async function check(page, { url, assets }) {
   await page.waitFor('.drop-zone .file-input')
   await page.setFiles('.drop-zone .file-input', [`${assets}/door.wav`])
   await pause(800)
-  page.check('the sound gets its file', await page.evaluate(`[...document.querySelectorAll('.entry')].map(entry => [...entry.children].map(part => part.textContent.trim()).join(' ')).find(text => text.startsWith('door'))`), 'door door.wav')
+  page.check(
+    'the sound gets its file',
+    await page.evaluate(`[...document.querySelectorAll('.entry')]
+      .map(entry => [...entry.children].map(part => part.textContent.trim()).join(' '))
+      .find(text => text.startsWith('door'))`),
+    'door door.wav',
+  )
 
   // Every sound the page starts is noted, with its volume.
   await page.evaluate(`(() => {

@@ -30,7 +30,11 @@ export default async function check(page, { url, serve }) {
   page.check('the card counts the ending reached', (await card())?.endsWith('endings reached: 1 of 1'), true)
 
   const link = '.game a.link-button'
-  page.check('the card offers its progress as a file', await page.evaluate(`document.querySelector('${link}')?.textContent.trim()`), 'Progress to a file')
+  page.check(
+    'the card offers its progress as a file',
+    await page.evaluate(`document.querySelector('${link}')?.textContent.trim()`),
+    'Progress to a file',
+  )
   await page.evaluate(`document.querySelector('${link}').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))`)
   await pause(200)
   const file = await page.saveDownload('progress.json', link)
@@ -45,6 +49,10 @@ export default async function check(page, { url, serve }) {
 
   await page.setFiles('.load-button .file-input', [file])
   await pause(1000)
-  page.check('loading the file says so', await page.statusText(), 'The progress of Homeward was loaded and merged with what you had already reached.')
+  page.check(
+    'loading the file says so',
+    await page.statusText(),
+    'The progress of Homeward was loaded and merged with what you had already reached.',
+  )
   page.check('and the ending reached is back', (await card())?.endsWith('endings reached: 1 of 1'), true)
 }

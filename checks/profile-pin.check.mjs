@@ -11,10 +11,16 @@ export default async function check(page, { url }) {
   const problem = () => inDialog('#pin-problem p')
   const profileButton = () => page.evaluate(`document.querySelector('.profile-button')?.textContent.trim() ?? null`)
   const libraryMessage = () => page.evaluate(`document.querySelector('.library .message')?.textContent.trim() ?? null`)
-  const pinRecord = () => page.evaluate(`Object.keys(localStorage).filter(key => key.startsWith('datajack:pin:')).map(key => localStorage.getItem(key)).join()`)
+  const pinRecord = () => page.evaluate(`Object.keys(localStorage)
+    .filter(key => key.startsWith('datajack:pin:'))
+    .map(key => localStorage.getItem(key))
+    .join()`)
   const fieldLabel = () => inDialog('.pin-field span')
   const hint = () => inDialog('#pin-hint')
-  const pinButton = () => page.evaluate(`(() => { const button = document.querySelector('.pin-button'); return button === null ? null : (button.querySelector('svg') === null ? '' : 'padlock ') + button.textContent.trim() })()`)
+  const pinButton = () => page.evaluate(`(() => {
+    const button = document.querySelector('.pin-button')
+    return button === null ? null : (button.querySelector('svg') === null ? '' : 'padlock ') + button.textContent.trim()
+  })()`)
   /** Tapped on the dialog's digits, then OK. */
   const tapPin = async pin => {
     for (const digit of pin) {
@@ -33,7 +39,9 @@ export default async function check(page, { url }) {
     return JSON.parse(localStorage.getItem(key))
   })()`)
   const clickLink = async (text, index = 0) => {
-    await page.evaluate(`[...document.querySelectorAll('.link-button')].filter(button => button.textContent.trim() === ${JSON.stringify(text)})[${index}].click()`)
+    await page.evaluate(`[...document.querySelectorAll('.link-button')]
+      .filter(button => button.textContent.trim() === ${JSON.stringify(text)})[${index}]
+      .click()`)
     await pause(300)
   }
 
@@ -46,14 +54,35 @@ export default async function check(page, { url }) {
   page.check('the field has the focus', await page.evaluate(`document.activeElement?.classList.contains('pin-input')`), true)
   page.check('a new PIN is asked for first', await fieldLabel(), 'New PIN')
   page.check('the field is labelled', await page.evaluate(`document.querySelector('.pin-input').labels[0]?.textContent.trim()`), 'New PIN')
-  page.check('it says what the PIN guards', await hint(), 'Choose 4 digits. Datajack will ask for them before opening Pascal’s profile, exporting it, or erasing its saves or progress. Remember them: a forgotten PIN cannot be recovered.')
+  page.check(
+    'it says what the PIN guards',
+    await hint(),
+    'Choose 4 digits. Datajack will ask for them before opening Pascal’s profile, exporting it, or erasing its saves or progress. Remember them: a forgotten PIN cannot be recovered.',
+  )
   page.check('with a mouse, the system offers its digits', await page.evaluate(`document.querySelector('.pin-input').inputMode`), 'numeric')
-  page.check('no password field, so no password to save, but dots', await page.evaluate(`[document.querySelector('input[type=password]') === null, document.querySelector('.pin-input').type, document.querySelector('.pin-input').autocomplete, getComputedStyle(document.querySelector('.pin-input')).webkitTextSecurity]`), [true, 'text', 'off', 'disc'])
-  page.check('no forgotten PIN to help with when choosing one', await page.evaluate(`!!document.querySelector('.pin-dialog .forgot')`), false)
+  page.check(
+    'no password field, so no password to save, but dots',
+    await page.evaluate(`[
+      document.querySelector('input[type=password]') === null,
+      document.querySelector('.pin-input').type,
+      document.querySelector('.pin-input').autocomplete,
+      getComputedStyle(document.querySelector('.pin-input')).webkitTextSecurity,
+    ]`),
+    [true, 'text', 'off', 'disc'],
+  )
+  page.check(
+    'no forgotten PIN to help with when choosing one',
+    await page.evaluate(`!!document.querySelector('.pin-dialog .forgot')`),
+    false,
+  )
   await page.screenshot('pin-choose')
   await page.typeText('1234')
   await pause(500)
-  page.check('four digits are not sent on their own', [await fieldLabel(), await page.evaluate(`document.querySelector('.pin-dialog .key.confirm').disabled`)], ['New PIN', false])
+  page.check(
+    'four digits are not sent on their own',
+    [await fieldLabel(), await page.evaluate(`document.querySelector('.pin-dialog .key.confirm').disabled`)],
+    ['New PIN', false],
+  )
   await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' })
   await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
   await pause(400)
@@ -79,7 +108,11 @@ export default async function check(page, { url }) {
   page.check('a forgotten PIN has its way out', await inDialog('.forgot summary'), 'Forgot the PIN?')
   await page.evaluate(`document.querySelector('.pin-dialog .forgot summary').click()`)
   await pause(200)
-  page.check('in the browser, erasing its data', await inDialog('.forgot p'), 'Datajack cannot recover it. The only way out is to erase the data the browser keeps for Datajack, in the browser’s settings: every profile, save and game is erased with it.')
+  page.check(
+    'in the browser, erasing its data',
+    await inDialog('.forgot p'),
+    'Datajack cannot recover it. The only way out is to erase the data the browser keeps for Datajack, in the browser’s settings: every profile, save and game is erased with it.',
+  )
   await page.press('Escape')
   await pause(300)
   page.check('Escape closes the dialog', await isDialogOpen(), false)
@@ -97,8 +130,19 @@ export default async function check(page, { url }) {
   await page.screenshot('pin-startup')
   await page.press('Escape')
   await pause(300)
-  page.check('cancelled, the profiles are listed', await page.evaluate(`[...document.querySelectorAll('.profile-name')].map(element => element.textContent).join()`), 'Pascal')
-  page.check('the list says which has a PIN, with a padlock', await page.evaluate(`(() => { const badge = document.querySelector('.play-profile .locked'); return [badge?.textContent.trim(), !!badge?.querySelector('svg[aria-hidden=true]')] })()`), ['Protected by a PIN', true])
+  page.check(
+    'cancelled, the profiles are listed',
+    await page.evaluate(`[...document.querySelectorAll('.profile-name')].map(element => element.textContent).join()`),
+    'Pascal',
+  )
+  page.check(
+    'the list says which has a PIN, with a padlock',
+    await page.evaluate(`(() => {
+      const badge = document.querySelector('.play-profile .locked')
+      return [badge?.textContent.trim(), !!badge?.querySelector('svg[aria-hidden=true]')]
+    })()`),
+    ['Protected by a PIN', true],
+  )
 
   // Another profile, without a PIN, opens directly; Pascal's wrong PINs end in waits that grow.
   await page.evaluate(`document.querySelector('.new-profile .text-input').focus()`)
@@ -118,12 +162,24 @@ export default async function check(page, { url }) {
   page.check('one try left', await problem(), 'Wrong PIN. 1 more try before a 30-second wait.')
   await typePin(page, '4444')
   page.check('the fifth wrong PIN makes the player wait', await problem(), 'Too many wrong PINs: try again in 30\u00a0seconds.')
-  page.check('said once, the ticking clock only seen', await page.evaluate(`(() => {
-    const countdown = document.querySelector('#pin-problem .countdown')
-    return [document.querySelectorAll('.pin-dialog [role=status]').length, countdown?.getAttribute('aria-hidden'), /^0:(30|29|28)$/.test(countdown?.textContent ?? '')]
-  })()`), [1, 'true', true])
+  page.check(
+    'said once, the ticking clock only seen',
+    await page.evaluate(`(() => {
+      const countdown = document.querySelector('#pin-problem .countdown')
+      return [
+        document.querySelectorAll('.pin-dialog [role=status]').length,
+        countdown?.getAttribute('aria-hidden'),
+        /^0:(30|29|28)$/.test(countdown?.textContent ?? ''),
+      ]
+    })()`),
+    [1, 'true', true],
+  )
   page.check('the field waits too', await page.evaluate(`document.querySelector('.pin-input').disabled`), true)
-  page.check('the digits wait too', await page.evaluate(`[...document.querySelectorAll('.pin-dialog .key')].every(key => key.disabled)`), true)
+  page.check(
+    'the digits wait too',
+    await page.evaluate(`[...document.querySelectorAll('.pin-dialog .key')].every(key => key.disabled)`),
+    true,
+  )
   await page.screenshot('pin-wait')
   // The wait, ended as 30 seconds would.
   await setLock({ waitUntil: 0 })
@@ -160,16 +216,34 @@ export default async function check(page, { url }) {
   await pause(300)
   page.check('cancelled, nothing is asked to confirm', await page.evaluate(`!!document.querySelector('.confirmation')`), false)
   await clickLink('Remove', 1)
-  page.check('removing Alex asks for no PIN', [await isDialogOpen(), await page.evaluate(`document.querySelector('.confirmation p')?.textContent.trim()`)], [false, 'Remove Alex? Its games and saves are deleted with it. Export it first to keep a copy.'])
+  page.check(
+    'removing Alex asks for no PIN',
+    [await isDialogOpen(), await page.evaluate(`document.querySelector('.confirmation p')?.textContent.trim()`)],
+    [false, 'Remove Alex? Its games and saves are deleted with it. Export it first to keep a copy.'],
+  )
   await page.clickButton('Cancel', '.confirmation .button')
   await pause(200)
 
   // Storage that refuses to keep the PIN says so, and the dialog is not stuck.
   await playProfile(page, 'Pascal')
-  await page.evaluate(`(() => { window.realSetItem = Storage.prototype.setItem; Storage.prototype.setItem = function () { throw new DOMException('Full', 'QuotaExceededError') } })()`)
+  await page.evaluate(`(() => {
+    window.realSetItem = Storage.prototype.setItem
+    Storage.prototype.setItem = function () { throw new DOMException('Full', 'QuotaExceededError') }
+  })()`)
   await typePin(page, '1234')
-  page.check('a storage that cannot keep it says so', await problem(), 'Datajack could not read or keep the PIN: the browser’s storage may be full or blocked. Try again.')
-  page.check('the dialog can still be used', await page.evaluate(`[document.querySelector('.pin-input').disabled, [...document.querySelectorAll('.pin-dialog .actions .button')].some(button => button.disabled)]`), [false, false])
+  page.check(
+    'a storage that cannot keep it says so',
+    await problem(),
+    'Datajack could not read or keep the PIN: the browser’s storage may be full or blocked. Try again.',
+  )
+  page.check(
+    'the dialog can still be used',
+    await page.evaluate(`[
+      document.querySelector('.pin-input').disabled,
+      [...document.querySelectorAll('.pin-dialog .actions .button')].some(button => button.disabled),
+    ]`),
+    [false, false],
+  )
   await page.evaluate(`Storage.prototype.setItem = window.realSetItem`)
   await typePin(page, '1234')
   page.check('storage back, the PIN opens the profile', await profileButton(), 'Pascal · Switch profile')
@@ -177,7 +251,11 @@ export default async function check(page, { url }) {
   // Removing the PIN asks for the current one.
   await page.evaluate(`document.querySelector('.pin-button').click()`)
   await pause(400)
-  page.check('a PIN set offers to change or remove it', await page.evaluate(`[...document.querySelectorAll('.pin-dialog .actions .button')].map(button => button.textContent.trim()).join()`), 'Change the PIN,Remove the PIN,Cancel')
+  page.check(
+    'a PIN set offers to change or remove it',
+    await page.evaluate(`[...document.querySelectorAll('.pin-dialog .actions .button')].map(button => button.textContent.trim()).join()`),
+    'Change the PIN,Remove the PIN,Cancel',
+  )
   page.check('with its own hint', await hint(), 'Pascal is protected by a PIN. Changing or removing it asks for the current one first.')
   page.check('the choices are one under the other, full width', await page.evaluate(`(() => {
     const boxes = [...document.querySelectorAll('.pin-dialog .actions .button')].map(button => button.getBoundingClientRect())
@@ -185,14 +263,22 @@ export default async function check(page, { url }) {
   })()`), true)
   await page.clickButton('Change the PIN', '.pin-dialog .button')
   await pause(300)
-  page.check('changing it asks for the current PIN', [await fieldLabel(), await hint()], ['Current PIN', 'Enter the current PIN to change it.'])
+  page.check(
+    'changing it asks for the current PIN',
+    [await fieldLabel(), await hint()],
+    ['Current PIN', 'Enter the current PIN to change it.'],
+  )
   await page.press('Escape')
   await pause(300)
   await page.evaluate(`document.querySelector('.pin-button').click()`)
   await pause(400)
   await page.clickButton('Remove the PIN', '.pin-dialog .button')
   await pause(300)
-  page.check('removing it asks for the current PIN', [await fieldLabel(), await hint()], ['Current PIN', 'Enter the current PIN to remove it.'])
+  page.check(
+    'removing it asks for the current PIN',
+    [await fieldLabel(), await hint()],
+    ['Current PIN', 'Enter the current PIN to remove it.'],
+  )
   await typePin(page, '9999')
   page.check('a wrong one does not remove it', await problem(), 'Wrong PIN. 4 more tries before a 30-second wait.')
   await typePin(page, '1234')
@@ -208,8 +294,20 @@ export default async function check(page, { url }) {
   await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
   await page.evaluate(`document.querySelector('.pin-button').click()`)
   await pause(400)
-  page.check('the dialog fits a phone', await page.evaluate(`document.querySelector('.pin-dialog').getBoundingClientRect().right <= 375`), true)
-  page.check('the digits are large enough to tap', await page.evaluate(`[...document.querySelectorAll('.pin-dialog .key')].every(key => key.getBoundingClientRect().height >= 44)`), true)
-  page.check('a touch screen opens no system keyboard', await page.evaluate(`[matchMedia('(pointer: coarse)').matches, document.querySelector('.pin-input').inputMode]`), [true, 'none'])
+  page.check(
+    'the dialog fits a phone',
+    await page.evaluate(`document.querySelector('.pin-dialog').getBoundingClientRect().right <= 375`),
+    true,
+  )
+  page.check(
+    'the digits are large enough to tap',
+    await page.evaluate(`[...document.querySelectorAll('.pin-dialog .key')].every(key => key.getBoundingClientRect().height >= 44)`),
+    true,
+  )
+  page.check(
+    'a touch screen opens no system keyboard',
+    await page.evaluate(`[matchMedia('(pointer: coarse)').matches, document.querySelector('.pin-input').inputMode]`),
+    [true, 'none'],
+  )
   await page.screenshot('pin-phone')
 }

@@ -27,8 +27,18 @@ export default async function check(page, { url }) {
   await page.clickButton('Map', '.end-button')
   await page.waitFor('.map-screen')
   await pause(500)
-  page.check('the preview has the map: the choice, the option tried, the ending', await page.evaluate(`[...document.querySelectorAll('.map-screen .node')].map(node => node.querySelector('h2')?.textContent ?? node.textContent.trim())`), ['Road', '★ Arrived'])
-  page.check('the author plays from any point, [no going back] or not', await page.evaluate(`!!document.querySelector('.map-screen .play-button')`), true)
+  page.check(
+    'the preview has the map: the choice, the option tried, the ending',
+    await page.evaluate(
+      `[...document.querySelectorAll('.map-screen .node')].map(node => node.querySelector('h2')?.textContent ?? node.textContent.trim())`,
+    ),
+    ['Road', '★ Arrived'],
+  )
+  page.check(
+    'the author plays from any point, [no going back] or not',
+    await page.evaluate(`!!document.querySelector('.map-screen .play-button')`),
+    true,
+  )
   await page.clickButton('Every path', '.switch-button')
   await pause(600)
   page.check('every path, explored from the story: both options taken, though one was played', [
@@ -37,12 +47,18 @@ export default async function check(page, { url }) {
   ], ['every path the story allows', ['› Left', '› Right']])
   await page.clickButton('The paths played', '.switch-button')
   await pause(600)
-  page.check('and back to the paths played', await page.evaluate(`[...document.querySelectorAll('.map-screen .options li')].map(option => option.textContent.trim())`), ['› Left', '? Right'])
+  page.check(
+    'and back to the paths played',
+    await page.evaluate(`[...document.querySelectorAll('.map-screen .options li')].map(option => option.textContent.trim())`),
+    ['› Left', '? Right'],
+  )
   await page.evaluate(`document.querySelector('.map-screen .play-button').click()`)
   await page.waitFor('.viewport .option')
   await pause(600)
   page.check('playing from the point previews from it', await shownStep(page), 'CHOICE')
-  await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Map').click()`)
+  await page.evaluate(
+    `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Map').click()`,
+  )
   await page.waitFor('.map-screen')
   await pause(400)
   await page.clickButton('← Preview', '.close-button')

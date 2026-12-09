@@ -25,10 +25,23 @@ export default async function check(page, { url }) {
   await page.waitFor('.viewport .title-card')
   const card = () => page.evaluate(`(() => {
     const title = document.querySelector('.viewport .title-card-text')
-    return title === null ? null : [title.textContent, title.className.split(' ').filter(name => name.startsWith('style-') || name.startsWith('author-')).join(' ')]
+    if (title === null) {
+      return null
+    }
+    const styles = title.className.split(' ').filter(name => name.startsWith('style-') || name.startsWith('author-'))
+    return [title.textContent, styles.join(' ')]
   })()`)
-  page.check('the first chapter opens on its title, in its style', await card(), ['Chapter 1 — The Letter', 'style-gold style-large style-fade-in author-chapter-title'])
-  page.check('its text waits, the menu too', await page.evaluate(`[document.querySelector('.viewport .textbox'), document.querySelector('.viewport .quick-menu')].every(element => element === null)`), true)
+  page.check('the first chapter opens on its title, in its style', await card(), [
+    'Chapter 1 — The Letter',
+    'style-gold style-large style-fade-in author-chapter-title',
+  ])
+  page.check(
+    'its text waits, the menu too',
+    await page.evaluate(
+      `[document.querySelector('.viewport .textbox'), document.querySelector('.viewport .quick-menu')].every(element => element === null)`,
+    ),
+    true,
+  )
   await pause(700)
   await page.screenshot('title-card')
   await page.press(' ')

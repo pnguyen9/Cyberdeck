@@ -40,7 +40,11 @@ export default async function check(page, { url }) {
   await page.waitFor('.viewport')
   await pause(600)
   const coverOpacity = () => page.evaluate(`document.querySelector('.viewport .cover').style.opacity`)
-  page.check('the tint colours the stage', await page.evaluate(`document.querySelector('.viewport .stage').classList.contains('tint-sepia')`), true)
+  page.check(
+    'the tint colours the stage',
+    await page.evaluate(`document.querySelector('.viewport .stage').classList.contains('tint-sepia')`),
+    true,
+  )
   await page.screenshot('tinted')
 
   const nextPage = async () => {
@@ -55,12 +59,24 @@ export default async function check(page, { url }) {
   page.check('a fade out covers the screen', [await shownStep(page), await coverOpacity()], ['In the dark.', '1'])
   await page.screenshot('dark')
   await nextPage()
-  page.check('a fade in uncovers it, the tint gone too', [await coverOpacity(), await page.evaluate(`document.querySelector('.viewport .stage').classList.length`)], ['0', 1])
+  page.check(
+    'a fade in uncovers it, the tint gone too',
+    [await coverOpacity(), await page.evaluate(`document.querySelector('.viewport .stage').classList.length`)],
+    ['0', 1],
+  )
   await pause(1500)
-  page.check('the shake and the flash play as the text reaches them', await page.evaluate(`window.animations.filter(animation => /^(scene|flash) /.test(animation))`), ['scene 300', 'flash 200'])
+  page.check(
+    'the shake and the flash play as the text reaches them',
+    await page.evaluate(`window.animations.filter(animation => /^(scene|flash) /.test(animation))`),
+    ['scene 300', 'flash 200'],
+  )
 
   await page.press(' ')
   await page.waitUntil(`document.querySelector('.viewport .text')?.textContent === 'Down in the street.'`, 1000)
   await pause(100)
-  page.check('a cut leaves the old background behind at once, under a tint too', await page.evaluate(`document.querySelectorAll('.viewport .stage > .background').length`), 1)
+  page.check(
+    'a cut leaves the old background behind at once, under a tint too',
+    await page.evaluate(`document.querySelectorAll('.viewport .stage > .background').length`),
+    1,
+  )
 }

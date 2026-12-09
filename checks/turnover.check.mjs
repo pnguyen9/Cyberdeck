@@ -29,7 +29,9 @@ export default async function check(page, { url }) {
   await pause(1200)
   const card = () => page.evaluate(`(() => {
     const turn = document.querySelector('.viewport .character .turn')
-    return [turn.querySelector('.placeholder-label').textContent.split('· ')[1], [...turn.classList].filter(name => name.startsWith('turning')).join(' ')].join(' ').trim()
+    const face = turn.querySelector('.placeholder-label').textContent.split('· ')[1]
+    const turning = [...turn.classList].filter(name => name.startsWith('turning')).join(' ')
+    return [face, turning].join(' ').trim()
   })()`)
   page.check('the card is dealt face down', await card(), 'back')
 

@@ -48,16 +48,23 @@ const pagesOf = (page, name) => page.evaluate(`(async () => {
   }
   const documents = (await entries('chapters')).filter(([key]) => key.startsWith(project.id + '/')).map(entry => entry[1])
   const pagesIn = value => Array.isArray(value) ? value.flatMap(pagesIn)
-    : value !== null && typeof value === 'object' ? [...(value.type === 'page' ? [value.text] : []), ...Object.values(value).flatMap(pagesIn)] : []
+    : value !== null && typeof value === 'object'
+      ? [...(value.type === 'page' ? [value.text] : []), ...Object.values(value).flatMap(pagesIn)]
+      : []
   const ids = [...project.chapterOrder, ...project.sceneOrder]
-  return ids.length === 0 || documents.length < ids.length ? null : ids.map(id => pagesIn(documents.find(document => document.id === id).nodes))
+  return ids.length === 0 || documents.length < ids.length
+    ? null
+    : ids.map(id => pagesIn(documents.find(document => document.id === id).nodes))
 })()`)
 
 export default async function check(page, { url }) {
   for (const [name, folder, id] of SAMPLES) {
     await page.navigate(url)
     await page.waitFor('.samples .sample')
-    await page.evaluate(`[...document.querySelectorAll('.samples .sample')].find(card => card.querySelector('h3').textContent === ${JSON.stringify(name)}).querySelector('button').click()`)
+    await page.evaluate(`[...document.querySelectorAll('.samples .sample')]
+      .find(card => card.querySelector('h3').textContent === ${JSON.stringify(name)})
+      .querySelector('button')
+      .click()`)
     await page.waitFor('.tab', 60000)
     await pause(500)
 
@@ -78,10 +85,20 @@ export default async function check(page, { url }) {
       const others = imported?.[index] ?? []
       if (pages.length !== others.length || pages.some((text, number) => text !== others[number])) {
         const first = pages.findIndex((text, number) => text !== others[number])
-        differences.push(`document ${index}: ${pages.length} pages built in, ${others.length} imported; the first to differ is page ${first}: ${JSON.stringify(pages[first])} against ${JSON.stringify(others[first])}`)
+        const counts = `${pages.length} pages built in, ${others.length} imported`
+        const firstDifference = `${JSON.stringify(pages[first])} against ${JSON.stringify(others[first])}`
+        differences.push(`document ${index}: ${counts}; the first to differ is page ${first}: ${firstDifference}`)
       }
     }
-    page.check(`${name}: the built-in archive has as many chapters and scenes as the text imported`, [built?.length ?? null, built?.length === imported?.length], [imported?.length ?? 0, true])
-    page.check(`${name}: every page of the built-in archive ends where the imported one does (${(built ?? []).flat().length} pages)`, differences.slice(0, 3), [])
+    page.check(
+      `${name}: the built-in archive has as many chapters and scenes as the text imported`,
+      [built?.length ?? null, built?.length === imported?.length],
+      [imported?.length ?? 0, true],
+    )
+    page.check(
+      `${name}: every page of the built-in archive ends where the imported one does (${(built ?? []).flat().length} pages)`,
+      differences.slice(0, 3),
+      [],
+    )
   }
 }

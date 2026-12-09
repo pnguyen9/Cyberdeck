@@ -24,7 +24,8 @@ export default async function check(page, { url, assets }) {
   await pause(800)
   // Jules keeps full body, against the project.
   await page.evaluate(`(() => {
-    const group = [...document.querySelectorAll('.group')].find(candidate => candidate.querySelector('.group-name')?.textContent.trim().startsWith('jules'))
+    const group = [...document.querySelectorAll('.group')]
+      .find(candidate => candidate.querySelector('.group-name')?.textContent.trim().startsWith('jules'))
     const select = group.querySelector('.framing select')
     select.value = 'fullBody'
     select.dispatchEvent(new Event('change'))
@@ -47,10 +48,18 @@ export default async function check(page, { url, assets }) {
     }))
   })()`)
   const first = await pictures()
-  page.check('upper body: drawn taller than the stage, past its bottom; full body as before', [first.marie?.height, first.marie?.pastBottom, first.jules !== undefined && first.jules.height <= 960, first.jules?.pastBottom], [1300, true, true, false])
+  page.check(
+    'upper body: drawn taller than the stage, past its bottom; full body as before',
+    [first.marie?.height, first.marie?.pastBottom, first.jules !== undefined && first.jules.height <= 960, first.jules?.pastBottom],
+    [1300, true, true, false],
+  )
   await page.press(' ')
   await pause(1500)
   const second = await pictures()
-  page.check('near zooms on the face: the head stays near where it was', Math.abs((second.marie?.top ?? 0) - (first.marie?.top ?? 0)) < 60 && (second.marie?.height ?? 0) > 1600, true)
+  page.check(
+    'near zooms on the face: the head stays near where it was',
+    Math.abs((second.marie?.top ?? 0) - (first.marie?.top ?? 0)) < 60 && (second.marie?.height ?? 0) > 1600,
+    true,
+  )
   await page.screenshot('upper-body')
 }

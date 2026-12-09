@@ -16,7 +16,16 @@ You went home.
 [end]
 Nobody reads this.`
 
-const DESCRIBE = `element => element.classList.contains('block') ? '[block]' : (element.querySelector('.text') ?? element.querySelector('.speaker') ?? element).textContent.trim()`
+const DESCRIBE = `element => element.classList.contains('block')
+  ? '[block]'
+  : (element.querySelector('.text') ?? element.querySelector('.speaker') ?? element).textContent.trim()`
+
+/** Sets how many pages a block may hold before it shows as one card. */
+const setBlockLimit = (page, limit) => page.evaluate(`(() => {
+  const input = document.querySelector('.block-limit input')
+  input.value = '${limit}'
+  input.dispatchEvent(new Event('input'))
+})()`)
 
 export default async function check(page, { url }) {
   await page.navigate(url)
@@ -28,10 +37,14 @@ export default async function check(page, { url }) {
   await page.evaluate(`document.querySelector('.import .source').focus()`)
   await page.typeText(STORY)
   await pause(600)
-  page.check('the import warns about the page no path reaches', await page.evaluate(`[...document.querySelectorAll('.problems li')].map(item => item.textContent.trim())`), [
-    'Line 8 — Never reached: every path stops before this point, at an [ending] or in a block where every branch, [else] included, ends.',
-    'Line 13 — Never reached: every path stops before this point, at an [ending] or in a block where every branch, [else] included, ends.',
-  ])
+  page.check(
+    'the import warns about the page no path reaches',
+    await page.evaluate(`[...document.querySelectorAll('.problems li')].map(item => item.textContent.trim())`),
+    [
+      'Line 8 — Never reached: every path stops before this point, at an [ending] or in a block where every branch, [else] included, ends.',
+      'Line 13 — Never reached: every path stops before this point, at an [ending] or in a block where every branch, [else] included, ends.',
+    ],
+  )
   await page.clickButton('Import', '.import-actions .button')
   await pause(800)
   await openChapterBoard(page)
@@ -39,19 +52,45 @@ export default async function check(page, { url }) {
 
   const unreachable = () => page.evaluate(`[...document.querySelectorAll('.grid .element.unreachable')].map(${DESCRIBE}).join()`)
   page.check('the page shows faded', await unreachable(), 'Nobody reads this.')
-  page.check('the block says its routes all end', await page.evaluate(`document.querySelector('.element.block .ending-mark')?.textContent.trim()`), '★ every path ends')
-  page.check('the block counts the page it hides that no path reaches', await page.evaluate(`document.querySelector('.element.block .unreachable-mark')?.textContent.trim()`), '⚠ 1 never reached')
-  page.check('the chapter says how many pages are never reached', (await page.evaluate(`document.querySelector('.storyboard > p.warning')?.textContent`))?.includes('2 pages of this chapter are never reached'), true)
-  await page.evaluate(`(() => { const input = document.querySelector('.block-limit input'); input.value = '1'; input.dispatchEvent(new Event('input')) })()`)
+  page.check(
+    'the block says its routes all end',
+    await page.evaluate(`document.querySelector('.element.block .ending-mark')?.textContent.trim()`),
+    '★ every path ends',
+  )
+  page.check(
+    'the block counts the page it hides that no path reaches',
+    await page.evaluate(`document.querySelector('.element.block .unreachable-mark')?.textContent.trim()`),
+    '⚠ 1 never reached',
+  )
+  page.check(
+    'the chapter says how many pages are never reached',
+    (await page.evaluate(`document.querySelector('.storyboard > p.warning')?.textContent`))?.includes(
+      '2 pages of this chapter are never reached',
+    ),
+    true,
+  )
+  await setBlockLimit(page, 1)
   await pause(300)
-  page.check('shown as one card, the block still says so', await page.evaluate(`document.querySelector('.element.block.collapsed .unreachable-mark')?.textContent.trim()`), '⚠ 1 never reached')
+  page.check(
+    'shown as one card, the block still says so',
+    await page.evaluate(`document.querySelector('.element.block.collapsed .unreachable-mark')?.textContent.trim()`),
+    '⚠ 1 never reached',
+  )
   await page.screenshot('collapsed')
-  await page.evaluate(`(() => { const input = document.querySelector('.block-limit input'); input.value = '5'; input.dispatchEvent(new Event('input')) })()`)
+  await setBlockLimit(page, 5)
   await pause(300)
-  page.check('each route says it ends', await page.evaluate(`[...document.querySelectorAll('.element.block .route-name')].map(name => name.textContent.trim())`), ['if Door is A ★', 'else ★'])
+  page.check(
+    'each route says it ends',
+    await page.evaluate(`[...document.querySelectorAll('.element.block .route-name')].map(name => name.textContent.trim())`),
+    ['if Door is A ★', 'else ★'],
+  )
   await page.evaluate(`document.querySelector('.board').focus()`)
   await page.press('End')
-  page.check('the panel says why and what to do', (await page.evaluate(`document.querySelector('.inspector .warning')?.textContent`))?.includes('Never reached'), true)
+  page.check(
+    'the panel says why and what to do',
+    (await page.evaluate(`document.querySelector('.inspector .warning')?.textContent`))?.includes('Never reached'),
+    true,
+  )
   await page.screenshot('unreachable')
 
   await page.press(' ')
@@ -62,6 +101,10 @@ export default async function check(page, { url }) {
   await page.press('ArrowRight')
   await page.press('ArrowRight')
   await page.press('Enter')
-  page.check('inside, each branch says it ends', await page.evaluate(`[...document.querySelectorAll('.grid .lane-title')].map(title => title.textContent.trim())`), ['if Door is A · ★ ends', 'else · ★ ends'])
+  page.check(
+    'inside, each branch says it ends',
+    await page.evaluate(`[...document.querySelectorAll('.grid .lane-title')].map(title => title.textContent.trim())`),
+    ['if Door is A · ★ ends', 'else · ★ ends'],
+  )
   await page.screenshot('inside')
 }

@@ -21,24 +21,42 @@ export default async function check(page, { url }) {
   await page.waitFor('.text-view textarea')
   await pause(300)
   const written = () => page.evaluate(`document.querySelector('.text-view textarea').value`)
-  page.check('the chapter shows as the text it imports from', (await written()).split('\n').slice(0, 2), ['The sun rises.', '[decision: Way = Left | Right]'])
+  page.check('the chapter shows as the text it imports from', (await written()).split('\n').slice(0, 2), [
+    'The sun rises.',
+    '[decision: Way = Left | Right]',
+  ])
 
   await page.setValue('.text-view textarea', (await written()).replace('The day ends.', 'The night falls.'))
   await pause(400)
   await page.clickButton('Grid', '.view-switch .button')
   await pause(300)
-  page.check('leaving with changes asks first, the text still shown', [await page.evaluate(`!!document.querySelector('.text-view .pending')`), await page.evaluate(`!!document.querySelector('.text-view textarea')`)], [true, true])
+  page.check(
+    'leaving with changes asks first, the text still shown',
+    [
+      await page.evaluate(`!!document.querySelector('.text-view .pending')`),
+      await page.evaluate(`!!document.querySelector('.text-view textarea')`),
+    ],
+    [true, true],
+  )
   await page.screenshot('asks')
   await page.evaluate(`[...document.querySelectorAll('.text-view .pending .button')].at(-1).click()`)
   await pause(200)
   await page.evaluate(`document.querySelector('.text-view .edit-actions .button.primary').click()`)
   await pause(800)
   page.check('saving writes the chapter anew', await page.statusText(), 'Saved. Ctrl+Z puts the old text back.')
-  page.check('and the text stays open, saved', [(await written()).includes('The night falls.'), await page.evaluate(`document.querySelector('.text-view .changed') === null`)], [true, true])
+  page.check(
+    'and the text stays open, saved',
+    [(await written()).includes('The night falls.'), await page.evaluate(`document.querySelector('.text-view .changed') === null`)],
+    [true, true],
+  )
 
   await page.clickButton('Grid', '.view-switch .button')
   await pause(500)
-  page.check('the board shows the new text', await page.evaluate(`document.querySelector('.board')?.textContent.includes('The night falls.')`), true)
+  page.check(
+    'the board shows the new text',
+    await page.evaluate(`document.querySelector('.board')?.textContent.includes('The night falls.')`),
+    true,
+  )
   await page.evaluate(`document.querySelector('.element.block').dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`)
   await pause(400)
   await page.clickButton('Text', '.view-switch .button')

@@ -32,27 +32,62 @@ export default async function check(page, { url }) {
   await page.evaluate(`document.querySelector('.import .source').focus()`)
   await page.typeText(STORY)
   await pause(600)
-  const paragraphs = () => page.evaluate(`[...document.querySelectorAll('.import p.muted')].map(paragraph => paragraph.textContent.replace(/\\s+/g, ' ').trim())`)
-  page.check('the import names the scene apart from the chapters', (await paragraphs()).some(text => text.startsWith('Scene: Caught.')), true)
+  const paragraphs = () => page.evaluate(`[...document.querySelectorAll('.import p.muted')]
+    .map(paragraph => paragraph.textContent.replace(/\\s+/g, ' ').trim())`)
+  page.check(
+    'the import names the scene apart from the chapters',
+    (await paragraphs()).some(text => text.startsWith('Scene: Caught.')),
+    true,
+  )
   page.check('without a problem', await page.evaluate(`document.querySelectorAll('.problems li').length`), 0)
   await page.clickButton('Import', '.import-actions .button')
   await pause(800)
 
-  page.check('the story lists the scene, and who plays it', await page.evaluate(`[...document.querySelector('.story-level .scene')?.children ?? []].map(part => part.textContent.trim()).join(' ')`), '▷ Caught played by Chapter 2, Chapter 5')
-  page.check('apart from the chapters', await page.evaluate(`[...document.querySelectorAll('.story-level .chapter:not(.scene) .title')].map(title => title.textContent).join(' | ')`), 'Chapter 2 | Chapter 5')
+  page.check(
+    'the story lists the scene, and who plays it',
+    await page.evaluate(
+      `[...document.querySelector('.story-level .scene')?.children ?? []].map(part => part.textContent.trim()).join(' ')`,
+    ),
+    '▷ Caught played by Chapter 2, Chapter 5',
+  )
+  page.check(
+    'apart from the chapters',
+    await page.evaluate(
+      `[...document.querySelectorAll('.story-level .chapter:not(.scene) .title')].map(title => title.textContent).join(' | ')`,
+    ),
+    'Chapter 2 | Chapter 5',
+  )
 
   await page.press('Enter')
   await page.waitFor('.grid')
-  page.check('the play shows in the block, naming the scene', await page.evaluate(`[...document.querySelectorAll('.grid .element.block .mini.marker')].map(mini => mini.textContent.trim())`), ['▷ Caught'])
-  page.check('the branch playing a scene that ends is marked as ending', await page.evaluate(`document.querySelector('.grid .element.block .ending-mark')?.textContent.trim()`), '★ 1 path ends')
+  page.check(
+    'the play shows in the block, naming the scene',
+    await page.evaluate(`[...document.querySelectorAll('.grid .element.block .mini.marker')].map(mini => mini.textContent.trim())`),
+    ['▷ Caught'],
+  )
+  page.check(
+    'the branch playing a scene that ends is marked as ending',
+    await page.evaluate(`document.querySelector('.grid .element.block .ending-mark')?.textContent.trim()`),
+    '★ 1 path ends',
+  )
   await page.screenshot('chapter')
 
-  const sceneId = await page.evaluate(`[...document.querySelectorAll('.chapter-picker option')].find(option => option.textContent === 'Caught').value`)
+  const sceneId = await page.evaluate(
+    `[...document.querySelectorAll('.chapter-picker option')].find(option => option.textContent === 'Caught').value`,
+  )
   await page.setValue('.chapter-picker select', sceneId)
   await page.evaluate(`document.querySelector('.chapter-picker select').dispatchEvent(new Event('change'))`)
   await pause(300)
-  page.check('the storyboard shows the scene, said to be one', await page.evaluate(`document.querySelector('.chapter-picker span')?.textContent`), 'Scene')
-  page.check('with its page', await page.evaluate(`[...document.querySelectorAll('.grid .element.card .text')].map(text => text.textContent)`), ['Stop right there.'])
+  page.check(
+    'the storyboard shows the scene, said to be one',
+    await page.evaluate(`document.querySelector('.chapter-picker span')?.textContent`),
+    'Scene',
+  )
+  page.check(
+    'with its page',
+    await page.evaluate(`[...document.querySelectorAll('.grid .element.card .text')].map(text => text.textContent)`),
+    ['Stop right there.'],
+  )
   await page.screenshot('scene')
 
   await page.clickButton('Preview ▶', '.button')

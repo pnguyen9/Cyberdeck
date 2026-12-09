@@ -334,3 +334,18 @@ One line per task, added in the task's own commit.
   `library-per-profile-desktop`) not run: Electron draws a blank window on this machine. Lint now: 414
   errors, every one max-len in `checks/`, 46 warnings. Next: 3e, `minigame-pairs` to `without-text` with
   `run.mjs`.
+- Item 6, task 3e (2026-12-09): every max-len error in `checks/` from `minigame-pairs` to `without-text`,
+  with `run.mjs`, fixed (414), the same way as 3d. Lines of evaluated code that only a whole-line template
+  kept within the rule's exemption are split too (`hasContinue`, `pinRecord`, `treeOrder` and the like);
+  only expected prose strings stay longer than 140, and one SVG string the URL exemption let through
+  (`sample-zip`) is split. Named pieces: `NEXT_KEYS_HOLD_N` in `player-settings`, `setBlockLimit` in
+  `storyboard-grid` and `storyboard-endings`, `hasUnmatchedPartner` in `minigame-pairs`, `lateOpacities`
+  in `stage-layers`, `counts` and `firstDifference` in `sample-page-cuts`, `cause` in `run.mjs`, `noise`
+  and `testPattern` for the ffmpeg sources in `pictures-ready` and `video-desktop`; the Knee-Deep check's
+  opening comment rewritten as plain sentences. These checks pass: every web check from `minigame-pairs`
+  to `without-text` (53), except `sample-page-cuts`, whose built-in archives cut five samples' pages
+  elsewhere than the import on this machine (font measurement), failing the same way on the previous
+  commit. Desktop checks (`profile-export-desktop`, `profiles-desktop`, `video-desktop`) not run. Lint
+  now: 0 errors, 46 warnings (the size guards), so item 6 is done; `npm run lint` still fails on those
+  warnings until the closing audit splits the files. Next, in the plan's suggested order: items 1 to 5,
+  7 and 8, item 1 (PlayerView playback extraction) first.

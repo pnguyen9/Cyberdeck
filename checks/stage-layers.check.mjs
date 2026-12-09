@@ -49,7 +49,10 @@ const brightness = colour => colour[0] + colour[1] + colour[2]
 const distance = (one, other) => one.reduce((sum, value, index) => sum + Math.abs(value - other[index]), 0)
 
 /** Each background element of the stage: its inline background, and the opacity it is drawn with now. */
-const backgrounds = page => page.evaluate(`[...document.querySelectorAll('.viewport .stage > .background')].map(element => ({ style: element.style.background, opacity: Number(getComputedStyle(element).opacity) }))`)
+const backgrounds = page => page.evaluate(`[...document.querySelectorAll('.viewport .stage > .background')].map(element => ({
+  style: element.style.background,
+  opacity: Number(getComputedStyle(element).opacity),
+}))`)
 
 export default async function check(page, { url }) {
   await createProjectWithStory(page, url, 'Layers', STORY)
@@ -87,14 +90,27 @@ export default async function check(page, { url }) {
   await settle()
   await advance()
   await settle()
-  page.check('the illustration is up, Marie still on stage', [await page.evaluate(`!!document.querySelector('.viewport .illustration')`), await page.evaluate(`document.querySelectorAll('.viewport .character').length`)], [true, 1])
+  page.check(
+    'the illustration is up, Marie still on stage',
+    [
+      await page.evaluate(`!!document.querySelector('.viewport .illustration')`),
+      await page.evaluate(`document.querySelectorAll('.viewport .character').length`),
+    ],
+    [true, 1],
+  )
   const withMarie = await colourIn(page, silhouette)
   await page.screenshot('illustration-over-marie')
   await advance()
   await settle()
   page.check('Marie has left', await page.evaluate(`document.querySelectorAll('.viewport .character').length`), 0)
   const withoutMarie = await colourIn(page, silhouette)
-  page.check('an illustration covers a character standing at a depth: nothing of her shows through', distance(withMarie, withoutMarie) <= 6 ? 'covered' : `shows through: ${JSON.stringify(withMarie)} against ${JSON.stringify(withoutMarie)}`, 'covered')
+  page.check(
+    'an illustration covers a character standing at a depth: nothing of her shows through',
+    distance(withMarie, withoutMarie) <= 6
+      ? 'covered'
+      : `shows through: ${JSON.stringify(withMarie)} against ${JSON.stringify(withoutMarie)}`,
+    'covered',
+  )
 
   // 2. A fade between backgrounds, 2 s, as the illustration goes: the new one comes in over time, never at once.
   const rooftopStyle = (await backgrounds(page))[0]?.style
@@ -104,8 +120,16 @@ export default async function check(page, { url }) {
     fadeSamples.push({ at: Date.now() - start, backgrounds: await backgrounds(page) })
     await pause(50)
   }
-  const midFade = fadeSamples.filter(sample => sample.backgrounds.some(drawn => drawn.style !== rooftopStyle && drawn.opacity > 0.05 && drawn.opacity < 0.95))
-  page.check('a fade between backgrounds shows the new one half drawn on the way', midFade.length > 0 ? 'fades' : `never half drawn: ${JSON.stringify(fadeSamples.slice(0, 6).map(sample => sample.backgrounds.map(drawn => drawn.opacity)))}`, 'fades')
+  const midFade = fadeSamples.filter(sample =>
+    sample.backgrounds.some(drawn => drawn.style !== rooftopStyle && drawn.opacity > 0.05 && drawn.opacity < 0.95),
+  )
+  page.check(
+    'a fade between backgrounds shows the new one half drawn on the way',
+    midFade.length > 0
+      ? 'fades'
+      : `never half drawn: ${JSON.stringify(fadeSamples.slice(0, 6).map(sample => sample.backgrounds.map(drawn => drawn.opacity)))}`,
+    'fades',
+  )
   await settle()
   page.check('the fade ends on the street alone, fully drawn', (await backgrounds(page)).map(drawn => drawn.opacity), [1])
   const streetStyle = (await backgrounds(page))[0]?.style
@@ -121,22 +145,63 @@ export default async function check(page, { url }) {
     await pause(30)
   }
   const early = blackSamples.filter(sample => sample.colour !== null)
-  page.check('through black, the old background fades out rather than leaving black at once', early.some(sample => brightness(sample.colour) >= brightness(street) / 2) ? 'fades out' : `black at once: ${JSON.stringify(early.map(sample => [sample.at, sample.colour]))} against ${JSON.stringify(street)}`, 'fades out')
-  const fadingIn = blackSamples.filter(sample => sample.backgrounds.some(drawn => drawn.style !== streetStyle && drawn.opacity > 0.05 && drawn.opacity < 0.95))
-  page.check('through black, the new background fades in rather than appearing at once', fadingIn.length > 0 ? 'fades in' : `at once: ${JSON.stringify(blackSamples.filter(sample => sample.at > 700).slice(0, 8).map(sample => [sample.at, sample.backgrounds.map(drawn => drawn.opacity)]))}`, 'fades in')
+  page.check(
+    'through black, the old background fades out rather than leaving black at once',
+    early.some(sample => brightness(sample.colour) >= brightness(street) / 2)
+      ? 'fades out'
+      : `black at once: ${JSON.stringify(early.map(sample => [sample.at, sample.colour]))} against ${JSON.stringify(street)}`,
+    'fades out',
+  )
+  const fadingIn = blackSamples.filter(sample =>
+    sample.backgrounds.some(drawn => drawn.style !== streetStyle && drawn.opacity > 0.05 && drawn.opacity < 0.95),
+  )
+  const lateOpacities = blackSamples
+    .filter(sample => sample.at > 700)
+    .slice(0, 8)
+    .map(sample => [sample.at, sample.backgrounds.map(drawn => drawn.opacity)])
+  page.check(
+    'through black, the new background fades in rather than appearing at once',
+    fadingIn.length > 0 ? 'fades in' : `at once: ${JSON.stringify(lateOpacities)}`,
+    'fades in',
+  )
   await settle()
   const roof = await colourIn(page, square)
-  page.check('the roof drawn again', [distance(roof, street) > 20, (await backgrounds(page)).map(drawn => drawn.style === rooftopStyle)], [true, [true]])
+  page.check(
+    'the roof drawn again',
+    [distance(roof, street) > 20, (await backgrounds(page)).map(drawn => drawn.style === rooftopStyle)],
+    [true, [true]],
+  )
 
   // 4. A fade out, 2 s, then the street: the roof stays drawn under the darkening cover, the street comes only once covered.
   start = await advance()
   const coverSamples = []
   while (Date.now() - start < 1600) {
-    coverSamples.push({ at: Date.now() - start, styles: (await backgrounds(page)).map(drawn => drawn.style === rooftopStyle ? 'roof' : drawn.style === streetStyle ? 'street' : drawn.style), cover: await page.evaluate(`getComputedStyle(document.querySelector('.viewport .cover')).opacity`) })
+    coverSamples.push({
+      at: Date.now() - start,
+      styles: (await backgrounds(page)).map(drawn =>
+        drawn.style === rooftopStyle ? 'roof' : drawn.style === streetStyle ? 'street' : drawn.style,
+      ),
+      cover: await page.evaluate(`getComputedStyle(document.querySelector('.viewport .cover')).opacity`),
+    })
     await pause(50)
   }
-  page.check('while the fade out darkens the screen, the old background stays drawn', coverSamples.filter(sample => sample.styles.join() !== 'roof').map(sample => [sample.at, sample.styles, sample.cover]).slice(0, 4), [])
-  page.check('the cover was darkening meanwhile, not yet black', coverSamples.some(sample => Number(sample.cover) > 0.1 && Number(sample.cover) < 0.9), true)
+  page.check(
+    'while the fade out darkens the screen, the old background stays drawn',
+    coverSamples
+      .filter(sample => sample.styles.join() !== 'roof')
+      .map(sample => [sample.at, sample.styles, sample.cover])
+      .slice(0, 4),
+    [],
+  )
+  page.check(
+    'the cover was darkening meanwhile, not yet black',
+    coverSamples.some(sample => Number(sample.cover) > 0.1 && Number(sample.cover) < 0.9),
+    true,
+  )
   await pause(1500)
-  page.check('once covered, the street is drawn under the cover', [await shownStep(page), (await backgrounds(page)).map(drawn => drawn.style === streetStyle ? 'street' : drawn.style)], ['In the dark.', ['street']])
+  page.check(
+    'once covered, the street is drawn under the cover',
+    [await shownStep(page), (await backgrounds(page)).map(drawn => drawn.style === streetStyle ? 'street' : drawn.style)],
+    ['In the dark.', ['street']],
+  )
 }

@@ -74,7 +74,8 @@ async function serve(app) {
         break
       } catch (error) {
         if (attempt === 100) {
-          throw new Error(`The development server of ${app} did not start on port ${port} (${error.cause?.message ?? error.message}): see checks/output/server-${app}.log`)
+          const cause = error.cause?.message ?? error.message
+          throw new Error(`The development server of ${app} did not start on port ${port} (${cause}): see checks/output/server-${app}.log`)
         }
         await pause(200)
       }
@@ -102,7 +103,9 @@ async function buildDesktop(app) {
 async function writeAssets() {
   const assets = join(outputFolder, 'assets')
   rmSync(assets, { recursive: true, force: true })
-  const exitCode = await new Promise(resolve => runNode([join(checksFolder, 'make-test-assets.mjs'), assets], checksFolder, 'assets.log').on('exit', resolve))
+  const exitCode = await new Promise(resolve =>
+    runNode([join(checksFolder, 'make-test-assets.mjs'), assets], checksFolder, 'assets.log').on('exit', resolve),
+  )
   if (exitCode !== 0) {
     throw new Error('Writing the test assets failed: see checks/output/assets.log')
   }
@@ -124,7 +127,11 @@ try {
       }
       const home = join(output, 'home')
       rmSync(home, { recursive: true, force: true })
-      page = await openElectron(output, ELECTRON_PORT, { electron: join(rootFolder, 'node_modules/electron/dist/electron'), appFolder: DESKTOP_APPS[app], home })
+      page = await openElectron(output, ELECTRON_PORT, {
+        electron: join(rootFolder, 'node_modules/electron/dist/electron'),
+        appFolder: DESKTOP_APPS[app],
+        home,
+      })
       context.home = home
     } else {
       context.url = await serve(app)

@@ -56,7 +56,11 @@ export default async function check(page, { url, serve, output }) {
   await page.reload()
   await page.waitFor('.game-card')
   await openGame(page)
-  page.check('after a reload, Continue is still offered', await page.evaluate(`[...document.querySelectorAll('.button')].some(button => button.textContent.trim() === 'Continue')`), true)
+  page.check(
+    'after a reload, Continue is still offered',
+    await page.evaluate(`[...document.querySelectorAll('.button')].some(button => button.textContent.trim() === 'Continue')`),
+    true,
+  )
 
   await page.clickButton('Continue', '.button')
   await page.waitFor('.viewport .text')
@@ -64,7 +68,13 @@ export default async function check(page, { url, serve, output }) {
   const savedPage = await shownStep(page)
   await page.clickButton('Save', '.quick-button')
   await pause(300)
-  page.check('the save is offered as a file, named after the game and the time', /^The Letter \d{4}-\d\d-\d\d \d\dh\d\d\.json$/.test(await page.evaluate(`document.querySelector('.file-link')?.getAttribute('download')`)), true)
+  page.check(
+    'the save is offered as a file, named after the game and the time',
+    /^The Letter \d{4}-\d\d-\d\d \d\dh\d\d\.json$/.test(
+      await page.evaluate(`document.querySelector('.file-link')?.getAttribute('download')`),
+    ),
+    true,
+  )
   const saveFile = await page.saveDownload('saved.json', '.file-link')
   await page.screenshot('save-to-file')
   // Clicked, the link closes the panel: the file must still be there for the browser to download it.
@@ -91,5 +101,9 @@ export default async function check(page, { url, serve, output }) {
   writeFileSync(`${output}/not-a-save.json`, '{"game": 3}')
   await page.setFiles('.load-button .file-input', [`${output}/not-a-save.json`])
   await pause(400)
-  page.check('anything else is refused', await page.evaluate(`document.querySelector('.error')?.textContent`), 'not-a-save.json is neither a save nor a game\'s progress.')
+  page.check(
+    'anything else is refused',
+    await page.evaluate(`document.querySelector('.error')?.textContent`),
+    "not-a-save.json is neither a save nor a game's progress.",
+  )
 }

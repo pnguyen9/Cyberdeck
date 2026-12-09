@@ -34,13 +34,25 @@ export default async function check(page, { home, output, assets, serve }) {
   const saveFiles = readdirSync(`${saveFolder}/${gameFolders[0]}`).sort()
   page.check('the autosave, the slot and the progress are files', saveFiles.join(), '2.json,auto.json,progress.json')
   page.check('a save is readable JSON', readFileSync(`${saveFolder}/${gameFolders[0]}/auto.json`, 'utf8').includes('\n  "excerpt": '), true)
-  page.check('the profile list is in the application data', readFileSync(`${home}/.config/Datajack/profiles.json`, 'utf8').includes('"name": "Pascal"'), true)
+  page.check(
+    'the profile list is in the application data',
+    readFileSync(`${home}/.config/Datajack/profiles.json`, 'utf8').includes('"name": "Pascal"'),
+    true,
+  )
 
   await page.restart()
-  page.check('the last profile opens directly after a restart', await page.evaluate(`document.querySelector('.profile-button')?.textContent.trim()`), 'Pascal · Switch profile')
+  page.check(
+    'the last profile opens directly after a restart',
+    await page.evaluate(`document.querySelector('.profile-button')?.textContent.trim()`),
+    'Pascal · Switch profile',
+  )
   await openGame(page)
   page.check('Continue is offered from the file', await page.clickButton('Continue', '.button'), true)
   await page.waitFor('.viewport .text')
   await pause(500)
-  page.check('Continue resumes where the autosave was', (await page.evaluate(`document.querySelector('.viewport .text')?.textContent`))?.startsWith('Somewhere'), true)
+  page.check(
+    'Continue resumes where the autosave was',
+    (await page.evaluate(`document.querySelector('.viewport .text')?.textContent`))?.startsWith('Somewhere'),
+    true,
+  )
 }

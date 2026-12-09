@@ -3,7 +3,18 @@
 // save folder as creating a profile does, and writes the saves there; importing it again beside
 // Pascal adds another profile, saving in a folder of its own.
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
-import { askProfileRemoval, exportSampleGame, installGame, libraryGames, newProfile, openGame, pause, playProfile, profileAction, switchProfile } from './harness.mjs'
+import {
+  askProfileRemoval,
+  exportSampleGame,
+  installGame,
+  libraryGames,
+  newProfile,
+  openGame,
+  pause,
+  playProfile,
+  profileAction,
+  switchProfile,
+} from './harness.mjs'
 
 export const app = 'datajack-desktop'
 
@@ -14,7 +25,8 @@ export default async function check(page, { home, output, assets, serve }) {
   const profiles = () => JSON.parse(readFileSync(`${home}/.config/Datajack/profiles.json`, 'utf8')).profiles
   const message = () => page.evaluate(`document.querySelector('.profiles .message')?.textContent.trim() ?? null`)
   const saveFiles = () => readdirSync(saveFolder).flatMap(game => readdirSync(`${saveFolder}/${game}`)).sort().join()
-  const hasContinue = () => page.evaluate(`[...document.querySelectorAll('.button')].some(button => button.textContent.trim() === 'Continue')`)
+  const hasContinue = () => page.evaluate(`[...document.querySelectorAll('.button')]
+    .some(button => button.textContent.trim() === 'Continue')`)
 
   await newProfile(page, 'Pascal')
   await installGame(page, archive)
@@ -37,16 +49,32 @@ export default async function check(page, { home, output, assets, serve }) {
   await askProfileRemoval(page, 'Pascal')
   await page.evaluate(`document.querySelector('.confirmation .button.danger').click()`)
   await pause(800)
-  page.check('removed, Pascal’s game files are deleted, its saves stay', [existsSync(assetFolder) ? readdirSync(assetFolder).length : 0, saveFiles()], [0, 'auto.json,progress.json'])
+  page.check(
+    'removed, Pascal’s game files are deleted, its saves stay',
+    [existsSync(assetFolder) ? readdirSync(assetFolder).length : 0, saveFiles()],
+    [0, 'auto.json,progress.json'],
+  )
 
   await page.setFiles('.import-button .file-input', [profileFile])
   await pause(2500)
-  page.check('importing asks the save folder, the default one for its name', await page.evaluate(`document.querySelector('.import-form .folder-path')?.textContent`), saveFolder)
+  page.check(
+    'importing asks the save folder, the default one for its name',
+    await page.evaluate(`document.querySelector('.import-form .folder-path')?.textContent`),
+    saveFolder,
+  )
   await page.screenshot('desktop-profile-import')
   await page.evaluate(`document.querySelector('.import-form button[type=submit]').click()`)
   await pause(2500)
-  page.check('the import says what came', await message(), 'Pascal was imported, with 1 game and 1 save. It is in the list above; open it to play.')
-  page.check('Pascal comes back as a new profile, saving in that folder', [profiles()[0].id !== pascalId, profiles()[0].saveFolder], [true, saveFolder])
+  page.check(
+    'the import says what came',
+    await message(),
+    'Pascal was imported, with 1 game and 1 save. It is in the list above; open it to play.',
+  )
+  page.check(
+    'Pascal comes back as a new profile, saving in that folder',
+    [profiles()[0].id !== pascalId, profiles()[0].saveFolder],
+    [true, saveFolder],
+  )
   page.check('the game’s files are back in Datajack’s folder', readdirSync(assetFolder).length > 0, true)
   await playProfile(page, 'Pascal')
   await openGame(page)
@@ -60,10 +88,25 @@ export default async function check(page, { home, output, assets, serve }) {
   await switchProfile(page)
   await page.setFiles('.import-button .file-input', [profileFile])
   await pause(2500)
-  page.check('importing again offers a free name and its own folder', [await page.evaluate(`document.querySelector('.import-form .text-input').value`), await page.evaluate(`document.querySelector('.import-form .folder-path')?.textContent`)], ['Pascal 2', `${saveFolder} 2`])
+  page.check(
+    'importing again offers a free name and its own folder',
+    [
+      await page.evaluate(`document.querySelector('.import-form .text-input').value`),
+      await page.evaluate(`document.querySelector('.import-form .folder-path')?.textContent`),
+    ],
+    ['Pascal 2', `${saveFolder} 2`],
+  )
   await page.evaluate(`document.querySelector('.import-form button[type=submit]').click()`)
   await pause(2500)
-  page.check('Pascal 2 is added, Pascal left as it was', [await message(), profiles().map(profile => profile.saveFolder).join(), saveFiles()], ['Pascal 2 was imported, with 1 game and 1 save. It is in the list above; open it to play.', `${saveFolder},${saveFolder} 2`, 'auto.json,progress.json'])
+  page.check(
+    'Pascal 2 is added, Pascal left as it was',
+    [await message(), profiles().map(profile => profile.saveFolder).join(), saveFiles()],
+    [
+      'Pascal 2 was imported, with 1 game and 1 save. It is in the list above; open it to play.',
+      `${saveFolder},${saveFolder} 2`,
+      'auto.json,progress.json',
+    ],
+  )
   await playProfile(page, 'Pascal 2')
   page.check('its game is there', await libraryGames(page), 'The Letter 1.0')
   await switchProfile(page)

@@ -7,7 +7,8 @@ const EDIT = 'Edit the card, or open the block'
 
 export default async function check(page, { url }) {
   const hint = () => page.evaluate(`document.querySelector('p.keys')?.innerText`)
-  const row = label => `[...document.querySelectorAll('.dialog .row')].find(row => row.firstElementChild.textContent === ${JSON.stringify(label)})`
+  const row = label => `[...document.querySelectorAll('.dialog .row')]
+    .find(row => row.firstElementChild.textContent === ${JSON.stringify(label)})`
   const rowKeys = label => page.evaluate(`${row(label)}?.querySelector('.keys-button').textContent.trim()`)
   const clickRow = async label => {
     await page.evaluate(`${row(label)}.querySelector('.keys-button').click()`)
@@ -26,7 +27,11 @@ export default async function check(page, { url }) {
   await page.press('?')
   await pause(300)
   page.check('? opens the shortcuts', await page.evaluate(`document.querySelector('.dialog h2')?.textContent`), 'Keyboard shortcuts')
-  page.check('listed by screen', await page.evaluate(`[...document.querySelectorAll('.dialog h3')].map(title => title.textContent).join(', ')`), 'Storyboard, Editing a page, Everywhere')
+  page.check(
+    'listed by screen',
+    await page.evaluate(`[...document.querySelectorAll('.dialog h3')].map(title => title.textContent).join(', ')`),
+    'Storyboard, Editing a page, Everywhere',
+  )
   page.check('with their keys', await rowKeys('Move the selection back'), 'Ctrl+Shift+←')
   await page.screenshot('shortcuts')
 
@@ -36,7 +41,11 @@ export default async function check(page, { url }) {
   page.check('the new keys are shown', await rowKeys(ADD_PAGE), 'K')
   await clickRow(EDIT)
   await page.press('k')
-  page.check('keys already used are not taken silently', (await page.evaluate(`document.querySelector('.pending')?.textContent`))?.includes(`K already does “${ADD_PAGE}”`), true)
+  page.check(
+    'keys already used are not taken silently',
+    (await page.evaluate(`document.querySelector('.pending')?.textContent`))?.includes(`K already does “${ADD_PAGE}”`),
+    true,
+  )
   await page.evaluate(`document.querySelector('.pending .button.primary').click()`)
   await pause(200)
   page.check('confirming moves them', [await rowKeys(EDIT), await rowKeys(ADD_PAGE)].join(' / '), 'K / none')

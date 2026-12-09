@@ -52,6 +52,10 @@ export default async function check(page, { url }) {
     }
     return overlaps
   })()`), [])
-  page.check('the board scrolls sideways instead', await page.evaluate(`(() => { const board = document.querySelector('.board.tree'); return board.scrollWidth > board.clientWidth })()`), true)
+  page.check(
+    'the board scrolls sideways instead',
+    await page.evaluate(`(() => { const board = document.querySelector('.board.tree'); return board.scrollWidth > board.clientWidth })()`),
+    true,
+  )
   await page.screenshot('tree-nested')
 }
