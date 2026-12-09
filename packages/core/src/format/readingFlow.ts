@@ -27,7 +27,10 @@ export interface FlowOptions<Node> {
 }
 
 /** Follows the chapters in playing order: one whose every path stops leaves the next one unreached. */
-export function readingFlow<Node extends FlowNode>(chapters: readonly (readonly Node[])[], options: FlowOptions<Node> = {}): ReadingFlow<Node> {
+export function readingFlow<Node extends FlowNode>(
+  chapters: readonly (readonly Node[])[],
+  options: FlowOptions<Node> = {},
+): ReadingFlow<Node> {
   const flow: ReadingFlow<FlowNode> = { unreachable: new Set(), endlessLoops: new Set() }
   const playStops = options.playStops as ((play: FlowNode) => boolean) | undefined
   chapters.reduce((isReached, nodes, index) => {
@@ -40,13 +43,21 @@ export function readingFlow<Node extends FlowNode>(chapters: readonly (readonly 
   return flow as ReadingFlow<Node>
 }
 
-export function unreachableNodes<Node extends FlowNode>(chapters: readonly (readonly Node[])[], options: FlowOptions<Node> = {}): Set<Node> {
+export function unreachableNodes<Node extends FlowNode>(
+  chapters: readonly (readonly Node[])[],
+  options: FlowOptions<Node> = {},
+): Set<Node> {
   return readingFlow(chapters, options).unreachable
 }
 
 /** Whether playing the nodes always stops before their end, at an ending: a branch, or a scene, that ends. */
 export function alwaysStops<Node extends FlowNode>(nodes: readonly Node[], playStops?: (play: Node) => boolean): boolean {
-  const passage = playThrough(nodes, true, { unreachable: new Set(), endlessLoops: new Set() }, playStops as ((play: FlowNode) => boolean) | undefined)
+  const passage = playThrough(
+    nodes,
+    true,
+    { unreachable: new Set(), endlessLoops: new Set() },
+    playStops as ((play: FlowNode) => boolean) | undefined,
+  )
   return !passage.goesOn && !passage.breaks
 }
 
@@ -56,7 +67,12 @@ interface Passage {
   breaks: boolean
 }
 
-function playThrough(nodes: readonly FlowNode[], isReached: boolean, flow: ReadingFlow<FlowNode>, playStops: ((play: FlowNode) => boolean) | undefined): Passage {
+function playThrough(
+  nodes: readonly FlowNode[],
+  isReached: boolean,
+  flow: ReadingFlow<FlowNode>,
+  playStops: ((play: FlowNode) => boolean) | undefined,
+): Passage {
   let isReachedHere = isReached
   let breaks = false
   for (const node of nodes) {
@@ -67,7 +83,8 @@ function playThrough(nodes: readonly FlowNode[], isReached: boolean, flow: Readi
     if (node.branches !== undefined) {
       const passages = node.branches.map(branch => playThrough(branch.nodes, isReachedHere, flow, playStops))
       breaks ||= passages.some(passage => passage.breaks)
-      isReachedHere = passages.some(passage => passage.goesOn) || (isReachedHere && !node.branches.some(branch => branch.condition === null))
+      isReachedHere =
+        passages.some(passage => passage.goesOn) || (isReachedHere && !node.branches.some(branch => branch.condition === null))
     } else if (node.type === 'loop') {
       const body = node.nodes ?? []
       const passage = playThrough(body, isReachedHere, flow, playStops)

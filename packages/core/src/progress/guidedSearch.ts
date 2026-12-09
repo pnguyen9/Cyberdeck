@@ -19,7 +19,11 @@ type Requirement =
  * option offered only then: the options to take from the start, null when none was found. The search
  * plays the paths whose values come nearest to what the target needs first, each state once.
  */
-export function findGuidedPath(story: PlayableStory, targetNodeId: string, memory: ExploringMemory = { memoryIds: [], endingIds: [] }): string[] | null {
+export function findGuidedPath(
+  story: PlayableStory,
+  targetNodeId: string,
+  memory: ExploringMemory = { memoryIds: [], endingIds: [] },
+): string[] | null {
   const requirements = requirementsOf(story, targetNodeId)
   const target = story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)).find(node => node.id === targetNodeId)
   if (target === undefined) {
@@ -27,14 +31,17 @@ export function findGuidedPath(story: PlayableStory, targetNodeId: string, memor
   }
   const isTarget = (runtime: StoryRuntime) => {
     const step = runtime.snapshot.step
-    return target.type === 'ending' ? step.type === 'end' && step.endingId === target.endingId
+    return target.type === 'ending'
+      ? step.type === 'end' && step.endingId === target.endingId
       : step.type === 'choice' && step.choice.id === targetNodeId
   }
   const budget: StopBudget = { stops: MAXIMUM_STOPS }
   const scoreOf = (state: RuntimeState) => requirements.reduce((score, requirement) => score + nearness(requirement, state), 0)
 
   const explored = new Set<string>()
-  let waiting: { runtime: StoryRuntime; optionIds: string[]; score: number }[] = [{ runtime: startedRuntime(story, memory), optionIds: [], score: 0 }]
+  let waiting: { runtime: StoryRuntime; optionIds: string[]; score: number }[] = [
+    { runtime: startedRuntime(story, memory), optionIds: [], score: 0 },
+  ]
   try {
     while (waiting.length > 0 && budget.stops > 0) {
       // The most promising path first; of two alike, the shorter.
@@ -72,7 +79,8 @@ export function findGuidedPath(story: PlayableStory, targetNodeId: string, memor
 /** How near a state is to a requirement, from 0 to 1: a counter at 1 of the 2 it needs is halfway. */
 function nearness(requirement: Requirement, state: RuntimeState): number {
   if (requirement.type === 'decision') {
-    return (Object.hasOwn(state.decisions, requirement.decisionId) ? state.decisions[requirement.decisionId] ?? [] : []).includes(requirement.valueId) ? 1 : 0
+    const chosen = Object.hasOwn(state.decisions, requirement.decisionId) ? state.decisions[requirement.decisionId] ?? [] : []
+    return chosen.includes(requirement.valueId) ? 1 : 0
   }
   const count = Object.hasOwn(state.counters, requirement.counterId) ? state.counters[requirement.counterId] ?? 0 : 0
   switch (requirement.operator) {
@@ -116,14 +124,22 @@ function requirementsOf(story: PlayableStory, targetNodeId: string): Requirement
 }
 
 /** The conditions of the branches leading to a node, null when it is not in these nodes. */
-function conditionsAround(nodes: readonly StoredNode[], targetNodeId: string, conditions: readonly StoredCondition[]): StoredCondition[] | null {
+function conditionsAround(
+  nodes: readonly StoredNode[],
+  targetNodeId: string,
+  conditions: readonly StoredCondition[],
+): StoredCondition[] | null {
   for (const node of nodes) {
     if (node.id === targetNodeId) {
       return [...conditions]
     }
     if (node.type === 'condition') {
       for (const branch of node.branches) {
-        const found = conditionsAround(branch.nodes, targetNodeId, branch.condition === null ? conditions : [...conditions, branch.condition])
+        const found = conditionsAround(
+          branch.nodes,
+          targetNodeId,
+          branch.condition === null ? conditions : [...conditions, branch.condition],
+        )
         if (found !== null) {
           return found
         }
@@ -148,7 +164,9 @@ function requirementsIn(condition: StoredCondition): Requirement[] {
     case 'is':
       return condition.negated ? [] : [{ type: 'decision', decisionId: condition.decisionId, valueId: condition.valueId }]
     case 'counter':
-      return condition.otherCounterId !== undefined ? [] : [{ type: 'counter', counterId: condition.counterId, operator: condition.operator, amount: condition.amount }]
+      return condition.otherCounterId !== undefined
+        ? []
+        : [{ type: 'counter', counterId: condition.counterId, operator: condition.operator, amount: condition.amount }]
     default:
       return []
   }

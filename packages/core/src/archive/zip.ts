@@ -56,7 +56,10 @@ const decoder = new TextDecoder('utf-8', { fatal: true })
  * Entries may come one at a time, from a generator: an entry is only held until the archive is put
  * together. Throws when the archive would need ZIP64: over 65,535 entries, or 4 GB.
  */
-export async function writeZip(entries: Iterable<ZipEntryToWrite> | AsyncIterable<ZipEntryToWrite>, modifiedAt: Date): Promise<Uint8Array<ArrayBuffer>> {
+export async function writeZip(
+  entries: Iterable<ZipEntryToWrite> | AsyncIterable<ZipEntryToWrite>,
+  modifiedAt: Date,
+): Promise<Uint8Array<ArrayBuffer>> {
   const { time, date } = dosDateTime(modifiedAt)
   const localParts: Uint8Array<ArrayBuffer>[] = []
   const centralParts: Uint8Array<ArrayBuffer>[] = []

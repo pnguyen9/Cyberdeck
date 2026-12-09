@@ -11,7 +11,11 @@ import { styleWidthScales } from './projectEdits'
  * longer fit the text box: measured as the import would, the whole page as wide as its widest style.
  * Editing or importing them again cuts them anew.
  */
-export function pagesTooLong(project: ProjectDocument, documents: readonly ChapterDocument[], layout: PageLayout): { documentId: string; nodeId: string }[] {
+export function pagesTooLong(
+  project: ProjectDocument,
+  documents: readonly ChapterDocument[],
+  layout: PageLayout,
+): { documentId: string; nodeId: string }[] {
   const scales = styleWidthScales(project)
   const measureText = measuringValues(layout.measureText, possibleValues(project))
   const stylesById = new Map(project.styles.map(style => [style.id, style]))

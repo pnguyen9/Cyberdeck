@@ -1,6 +1,14 @@
 import { alwaysStops } from '../format/readingFlow'
 import { ENGLISH_STORY_WORDS } from './storyWords'
-import { flattenStoredNodes, innerListsOf, type ChapterDocument, type ProjectDocument, type StoredConditionNode, type StoredLoop, type StoredNode } from '../format/storyFormat'
+import {
+  flattenStoredNodes,
+  innerListsOf,
+  type ChapterDocument,
+  type ProjectDocument,
+  type StoredConditionNode,
+  type StoredLoop,
+  type StoredNode,
+} from '../format/storyFormat'
 import { moveNodes, storyboardEntries, type DropSlot, type StoryboardEntry, type StoryboardOptions } from './storyboard'
 import { required } from '../required'
 
@@ -73,7 +81,12 @@ export interface LevelOptions extends Pick<StoryboardOptions, 'sceneNames' | 'wo
 }
 
 /** The level inside the block `blockId`, or the chapter's own when null; null when the block no longer exists. */
-export function storyboardLevel(chapter: ChapterDocument, project: ProjectDocument, blockId: string | null, options: LevelOptions): StoryboardLevel | null {
+export function storyboardLevel(
+  chapter: ChapterDocument,
+  project: ProjectDocument,
+  blockId: string | null,
+  options: LevelOptions,
+): StoryboardLevel | null {
   const entries = storyboardEntries(chapter, project, options)
   const words = options.words ?? ENGLISH_STORY_WORDS
   const entriesById = new Map(entries.map(entry => [entry.id, entry]))
@@ -106,35 +119,41 @@ export function storyboardLevel(chapter: ChapterDocument, project: ProjectDocume
         elements: showElements ? elementsOf(branch.nodes, branch.id) : [],
       }))
 
-  const elementsOf = (nodes: readonly StoredNode[], containerId: string | null): LevelElement[] => nodes.flatMap((node, index): LevelElement[] => {
-    if (node.type !== 'condition' && node.type !== 'loop') {
-      const entry = entriesById.get(node.id)
-      return entry?.type === 'card' || entry?.type === 'marker' ? [{ kind: 'entry', id: node.id, entry, containerId, index, isUnreachable: isUnreachable(node.id) }] : []
-    }
-    const cards = flattenStoredNodes(innerListsOf(node).flatMap(list => list.nodes)).filter(inner => inner.type === 'page' || inner.type === 'choice')
-    const numbers = cards.map(card => Number.parseInt((entriesById.get(card.id) as { number?: string } | undefined)?.number ?? '', 10)).filter(Number.isFinite)
-    const [first, last] = [Math.min(...numbers), Math.max(...numbers)]
-    const isCollapsed = cards.length > options.blockPageLimit
-    return [{
-      kind: 'block',
-      id: node.id,
-      node,
-      containerId,
-      index,
-      pageCount: cards.length,
-      isCollapsed,
-      isUnreachable: isUnreachable(node.id),
-      endingRouteCount: node.type === 'loop' ? 0 : node.branches.filter(branch => alwaysStops(branch.nodes, options.playStops)).length,
-      allRoutesEnd: node.type === 'condition' && alwaysStops([node], options.playStops),
-      isEndless: options.endlessLoopIds?.has(node.id) ?? false,
-      unreachablePageCount: cards.filter(card => isUnreachable(card.id)).length,
-      numbers: numbers.length === 0 ? '' : first === last ? String(first) : `${String(first)}–${String(last)}`,
-      branches: lanesOf(node, !isCollapsed),
-    }]
-  })
+  const numberOf = (card: StoredNode) => Number.parseInt((entriesById.get(card.id) as { number?: string } | undefined)?.number ?? '', 10)
+  const elementsOf = (nodes: readonly StoredNode[], containerId: string | null): LevelElement[] =>
+    nodes.flatMap((node, index): LevelElement[] => {
+      if (node.type !== 'condition' && node.type !== 'loop') {
+        const entry = entriesById.get(node.id)
+        return entry?.type === 'card' || entry?.type === 'marker'
+          ? [{ kind: 'entry', id: node.id, entry, containerId, index, isUnreachable: isUnreachable(node.id) }]
+          : []
+      }
+      const cards = flattenStoredNodes(innerListsOf(node).flatMap(list => list.nodes))
+        .filter(inner => inner.type === 'page' || inner.type === 'choice')
+      const numbers = cards.map(numberOf).filter(Number.isFinite)
+      const [first, last] = [Math.min(...numbers), Math.max(...numbers)]
+      const isCollapsed = cards.length > options.blockPageLimit
+      return [{
+        kind: 'block',
+        id: node.id,
+        node,
+        containerId,
+        index,
+        pageCount: cards.length,
+        isCollapsed,
+        isUnreachable: isUnreachable(node.id),
+        endingRouteCount: node.type === 'loop' ? 0 : node.branches.filter(branch => alwaysStops(branch.nodes, options.playStops)).length,
+        allRoutesEnd: node.type === 'condition' && alwaysStops([node], options.playStops),
+        isEndless: options.endlessLoopIds?.has(node.id) ?? false,
+        unreachablePageCount: cards.filter(card => isUnreachable(card.id)).length,
+        numbers: numbers.length === 0 ? '' : first === last ? String(first) : `${String(first)}–${String(last)}`,
+        branches: lanesOf(node, !isCollapsed),
+      }]
+    })
 
   if (blockId === null) {
-    return { path: [], lanes: [{ containerId: null, text: null, branch: '', stops: alwaysStops(chapter.nodes, options.playStops), elements: elementsOf(chapter.nodes, null) }] }
+    const stops = alwaysStops(chapter.nodes, options.playStops)
+    return { path: [], lanes: [{ containerId: null, text: null, branch: '', stops, elements: elementsOf(chapter.nodes, null) }] }
   }
   const ancestors = blockPath(chapter.nodes, blockId)
   const block = ancestors?.at(-1)

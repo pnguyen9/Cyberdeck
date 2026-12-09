@@ -9,7 +9,10 @@ import { omit } from '../omit'
  */
 export const FORMAT_VERSION = '3.7'
 
-/** True when this version of the code can read a document written in `version`: any version up to its own, every earlier major one included. */
+/**
+ * True when this version of the code can read a document written in `version`: any version up to
+ * its own, every earlier major one included.
+ */
 export function isSupportedFormatVersion(version: string): boolean {
   const [currentMajor = 0, currentMinor = 0] = FORMAT_VERSION.split('.').map(Number)
   const parsedVersion = /^(\d+)\.(\d+)$/.exec(version)
@@ -210,7 +213,11 @@ export interface Character {
 }
 
 /** The file an expression shows: its own, or that of the expression of the same name of the character it takes its pictures from. */
-export function expressionAssetId(characters: readonly Character[], character: Character | undefined, expression: Expression | undefined): string | null {
+export function expressionAssetId(
+  characters: readonly Character[],
+  character: Character | undefined,
+  expression: Expression | undefined,
+): string | null {
   if (expression === undefined) {
     return null
   }
@@ -504,7 +511,16 @@ export type StageCommand =
   /** Shown over the whole stage until another one, or null to take it away. Since 1.1. */
   | { type: 'illustration'; illustrationId: string | null; from?: string }
   /** `facing` null: the player turns the character towards the middle of the stage; `depth` null stands in the middle. */
-  | { type: 'enter'; characterId: string; expressionId: string; placement: Placement; facing: Facing | null; depth: Depth | null; animation: AnimationSpec; from?: string }
+  | {
+      type: 'enter'
+      characterId: string
+      expressionId: string
+      placement: Placement
+      facing: Facing | null
+      depth: Depth | null
+      animation: AnimationSpec
+      from?: string
+    }
   | { type: 'exit'; characterId: string; animation: AnimationSpec }
   /** A null placement or depth keeps the current one; at least one of them is given. */
   | { type: 'move'; characterId: string; placement: Placement | null; depth: Depth | null; animation: AnimationSpec }
@@ -572,7 +588,10 @@ export interface StoredChoice {
   id: string
   decisionId: string
   options: StoredChoiceOption[]
-  /** The time the player has to pick, after which the option marked `timeout` is taken. Since 1.4; that option offered as the others since 2.0. */
+  /**
+   * The time the player has to pick, after which the option marked `timeout` is taken. Since 1.4;
+   * that option offered as the others since 2.0.
+   */
   timeLimitMs?: number
   /** The options side by side along the bottom of the stage, leaving its middle to the pictures. Since 3.3. */
   below?: true
@@ -770,7 +789,28 @@ export interface StoredBreak {
   id: string
 }
 
-export type StoredNode = StoredPage | StoredStage | StoredChoice | StoredConditionNode | StoredLoop | StoredBreak | StoredPlay | StoredSet | StoredUnset | StoredCount | StoredDraw | StoredCopy | StoredListChange | StoredTake | StoredGrid | StoredAsk | StoredAskNumber | StoredGauge | StoredDefinition | StoredEnding | StoredRemember
+export type StoredNode =
+  | StoredPage
+  | StoredStage
+  | StoredChoice
+  | StoredConditionNode
+  | StoredLoop
+  | StoredBreak
+  | StoredPlay
+  | StoredSet
+  | StoredUnset
+  | StoredCount
+  | StoredDraw
+  | StoredCopy
+  | StoredListChange
+  | StoredTake
+  | StoredGrid
+  | StoredAsk
+  | StoredAskNumber
+  | StoredGauge
+  | StoredDefinition
+  | StoredEnding
+  | StoredRemember
 
 /** A list of nodes inside a block: a branch of a condition, or the body of a loop, which bears the loop's identifier. */
 export interface InnerList {
@@ -842,7 +882,7 @@ export interface Environment {
 
 export const defaultEnvironment: Environment = {
   createId: () => globalThis.crypto.randomUUID(),
-  // eslint-disable-next-line no-restricted-syntax -- the default environment is core's one adapter to the clock; callers needing repeatable results inject their own
+  // eslint-disable-next-line no-restricted-syntax -- core's one adapter to the clock; callers needing repeatable results inject their own
   now: () => new Date().toISOString(),
 }
 

@@ -24,7 +24,9 @@ export async function createProjectBackup(
   const encode = (value: unknown) => new TextEncoder().encode(JSON.stringify(value, null, 2))
   const folder = project.id
   // Scenes are kept with the chapters, as in the project's folder.
-  const ordered = [...project.chapterOrder, ...project.sceneOrder].flatMap(chapterId => chapters.filter(chapter => chapter.id === chapterId))
+  const ordered = [...project.chapterOrder, ...project.sceneOrder].flatMap(chapterId =>
+    chapters.filter(chapter => chapter.id === chapterId),
+  )
   const assets = await Promise.all(project.assets.map(async asset => ({ asset, bytes: await readAsset(asset) })))
   return writeZip([
     { path: `${folder}/project.json`, bytes: encode(project), compress: true },
@@ -53,7 +55,8 @@ export async function readProjectBackup(bytes: Uint8Array<ArrayBuffer>): Promise
     try {
       return check(JSON.parse(text))
     } catch (error) {
-      throw new Error(`${path} is invalid: ${error instanceof DocumentError || error instanceof SyntaxError ? error.message : String(error)}`)
+      const detail = error instanceof DocumentError || error instanceof SyntaxError ? error.message : String(error)
+      throw new Error(`${path} is invalid: ${detail}`)
     }
   }
 
@@ -66,7 +69,9 @@ export async function readProjectBackup(bytes: Uint8Array<ArrayBuffer>): Promise
     if (!isPlainIdentifier(chapterId)) {
       throw new Error(`Invalid chapter identifier ${JSON.stringify(chapterId)}`)
     }
-    const chapter = await readJson(`${folder}/chapters/${chapterId}.json`, 'chapter', value => checkChapterDocument(value, 'chapter')) as ChapterDocument
+    const chapter = (await readJson(`${folder}/chapters/${chapterId}.json`, 'chapter', value =>
+      checkChapterDocument(value, 'chapter'),
+    )) as ChapterDocument
     if (chapter.id !== chapterId) {
       throw new Error(`${folder}/chapters/${chapterId}.json holds another chapter`)
     }

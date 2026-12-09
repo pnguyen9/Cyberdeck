@@ -27,7 +27,20 @@ import {
   type StoredDefinition,
   type StoredStage,
 } from '../format/storyFormat'
-import { describeAskNumber, describeGauge, describeAssignment, describeCopy, describeDraw, describeGrid, describeListNode, describeCondition, describeCount, describeDefinition, describeStageCommand, describeUnset } from './describeNodes'
+import {
+  describeAskNumber,
+  describeGauge,
+  describeAssignment,
+  describeCopy,
+  describeDraw,
+  describeGrid,
+  describeListNode,
+  describeCondition,
+  describeCount,
+  describeDefinition,
+  describeStageCommand,
+  describeUnset,
+} from './describeNodes'
 import { ENGLISH_STORY_WORDS, type StoryWords } from './storyWords'
 import { required } from '../required'
 
@@ -42,7 +55,31 @@ import { required } from '../required'
  */
 export type StoryboardEntry =
   | { type: 'card'; id: string; node: StoredPage | StoredChoice; number: string; branch: string; slot: DropSlot }
-  | { type: 'marker'; id: string; node: StoredStage | StoredSet | StoredCount | StoredDraw | StoredCopy | StoredListChange | StoredTake | StoredGrid | StoredAsk | StoredAskNumber | StoredGauge | StoredUnset | StoredDefinition | StoredEnding | StoredRemember | StoredBreak | StoredPlay; text: string; branch: string; slot: DropSlot }
+  | {
+      type: 'marker'
+      id: string
+      node:
+        | StoredStage
+        | StoredSet
+        | StoredCount
+        | StoredDraw
+        | StoredCopy
+        | StoredListChange
+        | StoredTake
+        | StoredGrid
+        | StoredAsk
+        | StoredAskNumber
+        | StoredGauge
+        | StoredUnset
+        | StoredDefinition
+        | StoredEnding
+        | StoredRemember
+        | StoredBreak
+        | StoredPlay
+      text: string
+      branch: string
+      slot: DropSlot
+    }
   | { type: 'conditionStart'; id: string; node: StoredConditionNode; text: string; branch: string; slot: DropSlot }
   | { type: 'branchStart'; id: string; node: StoredConditionNode; branchIndex: number; text: string; branch: string; slot: DropSlot }
   | { type: 'conditionEnd'; id: string; node: StoredConditionNode; branch: string; slot: DropSlot }
@@ -80,14 +117,35 @@ export function storyboardEntries(chapter: ChapterDocument, project: ProjectDocu
           entries.push({ type: 'card', id: node.id, node, number: `${String(number)}${branch}`, branch, slot })
           break
         case 'stage':
-          entries.push({ type: 'marker', id: node.id, node, text: node.commands.map(command => describeStageCommand(command, project)).join(', '), branch, slot })
+          entries.push({
+            type: 'marker',
+            id: node.id,
+            node,
+            text: node.commands.map(command => describeStageCommand(command, project)).join(', '),
+            branch,
+            slot,
+          })
           break
         case 'set':
-          entries.push({ type: 'marker', id: node.id, node, text: describeAssignment(node.decisionId, node.valueId, project), branch, slot })
+          entries.push({
+            type: 'marker',
+            id: node.id,
+            node,
+            text: describeAssignment(node.decisionId, node.valueId, project),
+            branch,
+            slot,
+          })
           break
         case 'ask': {
           const asked = project.askedNames.find(candidate => candidate.id === node.askedNameId)
-          entries.push({ type: 'marker', id: node.id, node, text: asked === undefined ? '?' : words.askedName(asked.name, asked.defaultName), branch, slot })
+          entries.push({
+            type: 'marker',
+            id: node.id,
+            node,
+            text: asked === undefined ? '?' : words.askedName(asked.name, asked.defaultName),
+            branch,
+            slot,
+          })
           break
         }
         case 'count':
@@ -113,16 +171,44 @@ export function storyboardEntries(chapter: ChapterDocument, project: ProjectDocu
           entries.push({ type: 'marker', id: node.id, node, text: describeGrid(node, project), branch, slot })
           break
         case 'unset':
-          entries.push({ type: 'marker', id: node.id, node, text: describeUnset(node.decisionId, node.valueId, project, words), branch, slot })
+          entries.push({
+            type: 'marker',
+            id: node.id,
+            node,
+            text: describeUnset(node.decisionId, node.valueId, project, words),
+            branch,
+            slot,
+          })
           break
         case 'ending':
-          entries.push({ type: 'marker', id: node.id, node, text: project.endings.find(ending => ending.id === node.endingId)?.name ?? '?', branch, slot })
+          entries.push({
+            type: 'marker',
+            id: node.id,
+            node,
+            text: project.endings.find(ending => ending.id === node.endingId)?.name ?? '?',
+            branch,
+            slot,
+          })
           break
         case 'remember':
-          entries.push({ type: 'marker', id: node.id, node, text: project.memories.find(memory => memory.id === node.memoryId)?.name ?? '?', branch, slot })
+          entries.push({
+            type: 'marker',
+            id: node.id,
+            node,
+            text: project.memories.find(memory => memory.id === node.memoryId)?.name ?? '?',
+            branch,
+            slot,
+          })
           break
         case 'definition':
-          entries.push({ type: 'marker', id: node.id, node, text: describeDefinition(node.kind, node.definedId, project, words), branch, slot })
+          entries.push({
+            type: 'marker',
+            id: node.id,
+            node,
+            text: describeDefinition(node.kind, node.definedId, project, words),
+            branch,
+            slot,
+          })
           break
         case 'break':
           entries.push({ type: 'marker', id: node.id, node, text: words.outOfTheLoop, branch, slot })
@@ -141,10 +227,25 @@ export function storyboardEntries(chapter: ChapterDocument, project: ProjectDocu
             const letters = `${branch}${branchLetter(branchIndex)}`
             const branchSlot = { containerId: conditionBranch.id, index: 0 }
             if (branchIndex === 0) {
-              entries.push({ type: 'conditionStart', id: node.id, node, text: conditionBranch.condition === null ? 'always' : describeCondition(conditionBranch.condition, project), branch: letters, slot: branchSlot })
+              entries.push({
+                type: 'conditionStart',
+                id: node.id,
+                node,
+                text: conditionBranch.condition === null ? 'always' : describeCondition(conditionBranch.condition, project),
+                branch: letters,
+                slot: branchSlot,
+              })
             } else {
               const text = conditionBranch.condition === null ? 'else' : `else if ${describeCondition(conditionBranch.condition, project)}`
-              entries.push({ type: 'branchStart', id: `${node.id}/${conditionBranch.id}`, node, branchIndex, text, branch: letters, slot: branchSlot })
+              entries.push({
+                type: 'branchStart',
+                id: `${node.id}/${conditionBranch.id}`,
+                node,
+                branchIndex,
+                text,
+                branch: letters,
+                slot: branchSlot,
+              })
             }
             longest = Math.max(longest, layOut(conditionBranch.nodes, conditionBranch.id, letters, number))
           }
@@ -232,12 +333,16 @@ export function removeNodes(chapter: ChapterDocument, nodeIds: readonly string[]
 /** Letters of branches: a to z, then aa, ab… for conditions with more branches than letters. */
 function branchLetter(index: number): string {
   const letters = 'abcdefghijklmnopqrstuvwxyz'
-  return index < letters.length ? letters.charAt(index) : `${letters.charAt(Math.floor(index / letters.length) - 1)}${letters.charAt(index % letters.length)}`
+  return index < letters.length
+    ? letters.charAt(index)
+    : `${letters.charAt(Math.floor(index / letters.length) - 1)}${letters.charAt(index % letters.length)}`
 }
 
 /** Breaks among the nodes, those of their own loops aside. */
 function hasLooseBreak(nodes: readonly StoredNode[]): boolean {
-  return nodes.some(node => node.type === 'break' || (node.type === 'condition' && node.branches.some(branch => hasLooseBreak(branch.nodes))))
+  return nodes.some(
+    node => node.type === 'break' || (node.type === 'condition' && node.branches.some(branch => hasLooseBreak(branch.nodes))),
+  )
 }
 
 /** Whether the list of that identifier lies inside a loop; the chapter's own never does. */

@@ -43,13 +43,25 @@ export class StageRegistry {
   readonly positions: readonly PositionPreset[]
   readonly illustrations: Illustration[]
   readonly videos: VideoClip[]
-  readonly created: RegistryCreations = { characters: [], expressions: [], backgrounds: [], music: [], sounds: [], illustrations: [], videos: [] }
+  readonly created: RegistryCreations = {
+    characters: [],
+    expressions: [],
+    backgrounds: [],
+    music: [],
+    sounds: [],
+    illustrations: [],
+    videos: [],
+  }
 
   /**
    * `decisionNamed` finds the decision a tag names in braces, `[card1: {Drawn}]`, whose values name
    * the pictures it may show; none, and the name in braces is taken as written.
    */
-  constructor(project: ProjectDocument, private readonly environment: Environment, private readonly decisionNamed: (name: string) => Decision | undefined = () => undefined) {
+  constructor(
+    project: ProjectDocument,
+    private readonly environment: Environment,
+    private readonly decisionNamed: (name: string) => Decision | undefined = () => undefined,
+  ) {
     this.characters = project.characters.map(character => ({ ...character, expressions: [...character.expressions] }))
     this.backgrounds = [...project.backgrounds]
     this.music = [...project.music]
@@ -202,7 +214,10 @@ export class StageRegistry {
           const [first] = decision.values.map(value => this.illustration(value.name))
           return { type: 'illustration', illustrationId: first?.id ?? null, from: decision.id }
         }
-        return { type: 'illustration', illustrationId: instruction.illustration === null ? null : this.illustration(instruction.illustration).id }
+        return {
+          type: 'illustration',
+          illustrationId: instruction.illustration === null ? null : this.illustration(instruction.illustration).id,
+        }
       }
       case 'music':
         return { type: 'music', musicId: instruction.track === null ? null : this.musicTrack(instruction.track).id }
@@ -238,7 +253,13 @@ export class StageRegistry {
       case 'expression': {
         const character = this.character(instruction.character)
         const chosen = this.expressionChosen(character, instruction.expression)
-        return { type: 'expression', characterId: character.id, expressionId: chosen.expressionId, ...(chosen.from === undefined ? {} : { from: chosen.from }), ...(instruction.turn === null ? {} : { turn: instruction.turn }) }
+        return {
+          type: 'expression',
+          characterId: character.id,
+          expressionId: chosen.expressionId,
+          ...(chosen.from === undefined ? {} : { from: chosen.from }),
+          ...(instruction.turn === null ? {} : { turn: instruction.turn }),
+        }
       }
       case 'wait':
         return { type: 'wait', seconds: instruction.seconds }

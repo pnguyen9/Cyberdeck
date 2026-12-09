@@ -15,7 +15,15 @@ export type StageInstruction =
   | { type: 'sound'; sound: string }
   | { type: 'voice'; sound: string }
   | { type: 'video'; video: string }
-  | { type: 'enter'; character: string; position: PositionWord | null; facing: Facing | null; depth: Depth | null; expression: string | null; animation: AnimationWords }
+  | {
+      type: 'enter'
+      character: string
+      position: PositionWord | null
+      facing: Facing | null
+      depth: Depth | null
+      expression: string | null
+      animation: AnimationWords
+    }
   | { type: 'exit'; character: string; animation: AnimationWords }
   | { type: 'move'; character: string; position: PositionWord | null; depth: Depth | null; animation: AnimationWords }
   | { type: 'expression'; character: string; expression: string; turn: PictureTurn | null }
@@ -48,7 +56,32 @@ export interface StageVocabulary {
   positionNames: readonly string[]
 }
 
-export const STAGE_KEYWORDS: readonly string[] = ['bg', 'background', 'transition', 'music', 'sound', 'voice', 'video', 'enter', 'exit', 'move', 'wait', 'shake', 'flash', 'fade out', 'fade in', 'tint', 'text', 'clear', 'illustration', 'cg', 'style', 'to be continued', 'game mode', 'no going back']
+export const STAGE_KEYWORDS: readonly string[] = [
+  'bg',
+  'background',
+  'transition',
+  'music',
+  'sound',
+  'voice',
+  'video',
+  'enter',
+  'exit',
+  'move',
+  'wait',
+  'shake',
+  'flash',
+  'fade out',
+  'fade in',
+  'tint',
+  'text',
+  'clear',
+  'illustration',
+  'cg',
+  'style',
+  'to be continued',
+  'game mode',
+  'no going back',
+]
 
 const SHAKE_STRENGTHS: readonly ShakeStrength[] = ['light', 'strong']
 const FLASH_COLORS: readonly FlashColor[] = ['white', 'red', 'black']
@@ -59,7 +92,10 @@ const TINTS: readonly TintName[] = ['sepia', 'night', 'grey']
  * The words of an effect: at most one of `names`, at most one duration (`0.4s`, `500ms`, or a
  * number of seconds). Null when a word is anything else.
  */
-function readEffectWords<Name extends string>(words: readonly string[], names: readonly Name[]): { name: Name | null; durationMs: number | null } | null {
+function readEffectWords<Name extends string>(
+  words: readonly string[],
+  names: readonly Name[],
+): { name: Name | null; durationMs: number | null } | null {
   const read = { name: null as Name | null, durationMs: null as number | null }
   for (const word of words.map(candidate => candidate.toLowerCase())) {
     const duration = /^(\d+(?:\.\d+)?)(s|ms)?$/.exec(word)
@@ -93,7 +129,9 @@ export function pictureTurnWords(turn: PictureTurn | undefined): string {
   if (turn === undefined) {
     return ''
   }
-  return ['flip', turn.durationMs === DEFAULT_TURN_MS ? '' : `${String(turn.durationMs / 1000)}s`, turn.wait === true ? 'wait' : ''].filter(word => word !== '').join(' ')
+  return ['flip', turn.durationMs === DEFAULT_TURN_MS ? '' : `${String(turn.durationMs / 1000)}s`, turn.wait === true ? 'wait' : '']
+    .filter(word => word !== '')
+    .join(' ')
 }
 
 /** A word after the character name, sorted into what it sets; `other` words are expressions or mistakes. */
@@ -140,7 +178,13 @@ function classifyWord(word: string, vocabulary: StageVocabulary): ArgumentWord {
  * position, an animation this directive cannot play, or an unknown word where none is allowed.
  */
 function readArgumentWords(words: readonly string[], directive: 'enter' | 'exit' | 'move', vocabulary: StageVocabulary) {
-  const read = { position: null as PositionWord | null, facing: null as Facing | null, depth: null as Depth | null, expression: null as string | null, animation: { kind: null, durationMs: null, wait: false } as AnimationWords }
+  const read = {
+    position: null as PositionWord | null,
+    facing: null as Facing | null,
+    depth: null as Depth | null,
+    expression: null as string | null,
+    animation: { kind: null, durationMs: null, wait: false } as AnimationWords,
+  }
   // `middle` is both an old name for the centre and a depth: beside another position, it is the depth.
   const classifiedWords = words.map(word => ({ isMiddle: word.toLowerCase() === 'middle', classified: classifyWord(word, vocabulary) }))
   const hasOtherPosition = classifiedWords.some(({ isMiddle, classified }) => !isMiddle && classified.type === 'position')
@@ -229,7 +273,14 @@ export function interpretStageDirective(directive: Directive, vocabulary: StageV
     case 'fade in': {
       // Fading in clears whatever colour the screen faded out to.
       const read = readEffectWords(directiveArguments, directive.name === 'fade out' ? FADE_COLORS : [])
-      return read === null ? null : { type: 'fade', direction: directive.name === 'fade out' ? 'out' : 'in', color: read.name ?? 'black', durationMs: read.durationMs }
+      return read === null
+        ? null
+        : {
+            type: 'fade',
+            direction: directive.name === 'fade out' ? 'out' : 'in',
+            color: read.name ?? 'black',
+            durationMs: read.durationMs,
+          }
     }
     case 'text': {
       const mode = argumentText.toLowerCase()
@@ -239,7 +290,9 @@ export function interpretStageDirective(directive: Directive, vocabulary: StageV
       return argumentText === '' ? { type: 'clear' } : null
     case 'illustration':
     case 'cg':
-      return argumentText === '' ? null : { type: 'illustration', illustration: argumentText.toLowerCase() === 'none' ? null : argumentText }
+      return argumentText === ''
+        ? null
+        : { type: 'illustration', illustration: argumentText.toLowerCase() === 'none' ? null : argumentText }
     case 'to be continued': {
       // As written, commas included: the words players read when the game runs out of chapters.
       const written = (directive.written ?? argumentText).trim()
@@ -255,7 +308,11 @@ export function interpretStageDirective(directive: Directive, vocabulary: StageV
     }
     case 'tint': {
       const tint = argumentText.toLowerCase()
-      return tint === 'none' ? { type: 'tint', tint: null } : (TINTS as readonly string[]).includes(tint) ? { type: 'tint', tint: tint as TintName } : null
+      return tint === 'none'
+        ? { type: 'tint', tint: null }
+        : (TINTS as readonly string[]).includes(tint)
+          ? { type: 'tint', tint: tint as TintName }
+          : null
     }
     case 'music':
       if (argumentText === '') {
@@ -294,7 +351,9 @@ export function interpretStageDirective(directive: Directive, vocabulary: StageV
       if (directive.name === 'exit') {
         return { type: 'exit', character, animation: read.animation }
       }
-      return read.position === null && read.depth === null ? null : { type: 'move', character, position: read.position, depth: read.depth, animation: read.animation }
+      return read.position === null && read.depth === null
+        ? null
+        : { type: 'move', character, position: read.position, depth: read.depth, animation: read.animation }
     }
     case 'wait': {
       if (argumentText === '') {
@@ -312,8 +371,14 @@ export function interpretStageDirective(directive: Directive, vocabulary: StageV
       if (turned === null) {
         return { type: 'expression', character: directive.name, expression: argumentText, turn: null }
       }
-      const durationMs = turned[2] === undefined ? DEFAULT_TURN_MS : Number(turned[2]) * (required(turned[3]).toLowerCase() === 's' ? 1000 : 1)
-      return { type: 'expression', character: directive.name, expression: required(turned[1]), turn: { durationMs, ...(turned[4] === undefined ? {} : { wait: true as const }) } }
+      const durationMs =
+        turned[2] === undefined ? DEFAULT_TURN_MS : Number(turned[2]) * (required(turned[3]).toLowerCase() === 's' ? 1000 : 1)
+      return {
+        type: 'expression',
+        character: directive.name,
+        expression: required(turned[1]),
+        turn: { durationMs, ...(turned[4] === undefined ? {} : { wait: true as const }) },
+      }
     }
   }
 }

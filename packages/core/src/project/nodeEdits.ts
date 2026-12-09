@@ -1,4 +1,13 @@
-import { flattenStoredNodes, defaultEnvironment, innerListsOf, mapInnerLists, type ChapterDocument, type Environment, type ProjectDocument, type StoredNode } from '../format/storyFormat'
+import {
+  flattenStoredNodes,
+  defaultEnvironment,
+  innerListsOf,
+  mapInnerLists,
+  type ChapterDocument,
+  type Environment,
+  type ProjectDocument,
+  type StoredNode,
+} from '../format/storyFormat'
 import { storeImport } from '../format/storeImport'
 import type { ImportProblem } from '../importer/importTypes'
 import type { PageLayout } from '../pagination/paginate'
@@ -71,8 +80,17 @@ export function previewNodeEdit(
 }
 
 /** The project's names as an edit at this place may use them: worked out once for an edit, not on every key typed. */
-export function knownNamesForEdit(project: ProjectDocument, chapters: readonly ChapterDocument[], chapterId: string, target: NodeEditTarget, words?: StoryWords): KnownNames {
-  return knownNamesFor(project, chapters, target.type === 'replace' ? { documentId: chapterId, nodeId: target.nodeId } : target.type === 'whole' ? { documentId: chapterId } : undefined, words)
+export function knownNamesForEdit(
+  project: ProjectDocument,
+  chapters: readonly ChapterDocument[],
+  chapterId: string,
+  target: NodeEditTarget,
+  words?: StoryWords,
+): KnownNames {
+  const edited = target.type === 'replace'
+    ? { documentId: chapterId, nodeId: target.nodeId }
+    : target.type === 'whole' ? { documentId: chapterId } : undefined
+  return knownNamesFor(project, chapters, edited, words)
 }
 
 /**

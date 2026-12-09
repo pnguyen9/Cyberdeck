@@ -80,7 +80,9 @@ export function emptyProgressOf(game: { id: string; name: string }): ProgressDat
 
 /** Adds an illustration seen; unchanged progress is returned as is. */
 export function recordIllustrationSeen(progress: ProgressData, illustrationId: string | null): ProgressData {
-  return illustrationId === null || progress.illustrationIds.includes(illustrationId) ? progress : { ...progress, illustrationIds: [...progress.illustrationIds, illustrationId] }
+  return illustrationId === null || progress.illustrationIds.includes(illustrationId)
+    ? progress
+    : { ...progress, illustrationIds: [...progress.illustrationIds, illustrationId] }
 }
 
 /** Keeps what the lasting decisions and counters hold now; a story with none keeps nothing. */
@@ -93,13 +95,24 @@ export function recordLasting(progress: ProgressData, values: LastingValues): Pr
 }
 
 function sameLastingValues(first: LastingValues, second: LastingValues): boolean {
-  const same = <Value>(left: Readonly<Record<string, Value>>, right: Readonly<Record<string, Value>>, equal: (one: Value, other: Value) => boolean) =>
-    Object.keys(left).length === Object.keys(right).length && Object.entries(left).every(([key, value]) => {
+  const same = <Value>(
+    left: Readonly<Record<string, Value>>,
+    right: Readonly<Record<string, Value>>,
+    equal: (one: Value, other: Value) => boolean,
+  ) =>
+    Object.keys(left).length === Object.keys(right).length
+    && Object.entries(left).every(([key, value]) => {
       const other = right[key]
       return Object.hasOwn(right, key) && other !== undefined && equal(value, other)
     })
-  return same(first.counters, second.counters, (one, other) => one === other)
-    && same(first.decisions, second.decisions, (one, other) => one.length === other.length && one.every((value, index) => value === other[index]))
+  return (
+    same(first.counters, second.counters, (one, other) => one === other)
+    && same(
+      first.decisions,
+      second.decisions,
+      (one, other) => one.length === other.length && one.every((value, index) => value === other[index]),
+    )
+  )
 }
 
 /** Adds what the profile now remembers, and takes away what it forgot; unchanged progress is returned as is. */
@@ -129,7 +142,9 @@ export function recordChoiceReached(
   const testedAhead = decisionsTestedFrom(story, state.page.nodeId)
   // What the profile carries from one playthrough to the next does not tell points apart: a second
   // game with more money is the same choice, played from with the money held now.
-  const lastingNames = new Set([...story.project.decisions, ...story.project.counters].filter(value => value.lasting === true).map(value => value.name))
+  const lastingNames = new Set(
+    [...story.project.decisions, ...story.project.counters].filter(value => value.lasting === true).map(value => value.name),
+  )
   const namesThatMatter = new Set([...testedAhead].filter(name => !lastingNames.has(name)))
   // A point recorded before 3.2.1 was keyed by its lasting values too, and before 3.2 by its stage;
   // before 3.2.2, a decision unset counted apart from one never given: an arrival in the same state joins it.
@@ -158,7 +173,9 @@ export function recordOptionPicked(progress: ProgressData, picked: PendingOption
   }
   return {
     ...progress,
-    points: progress.points.map(candidate => candidate !== point ? candidate : { ...point, taken: [...point.taken, { optionId: picked.optionId, next: null }] }),
+    points: progress.points.map(candidate =>
+      candidate !== point ? candidate : { ...point, taken: [...point.taken, { optionId: picked.optionId, next: null }] },
+    ),
   }
 }
 
@@ -179,7 +196,8 @@ export function pointKeyOf(
   namesThatMatter: ReadonlySet<string>,
   how: KeyOptions = {},
 ): string {
-  return `${choiceId}:${fingerprint(JSON.stringify({ ...valuesThatMatter(save, namesThatMatter, how), playedFrom: save.page?.playedFrom ?? [] }))}`
+  const keyed = { ...valuesThatMatter(save, namesThatMatter, how), playedFrom: save.page?.playedFrom ?? [] }
+  return `${choiceId}:${fingerprint(JSON.stringify(keyed))}`
 }
 
 /** `keepsUnset`: a decision holding no value counts apart from one never given, as keys had it before 3.2.2. */
@@ -205,7 +223,18 @@ export function stagedPointKeyOf(choiceId: string, save: SaveData, namesThatMatt
   const characters = [...save.stage.characters].sort((first, second) => first.name.localeCompare(second.name))
   const playedFrom = save.page?.playedFrom ?? []
   const { background, music, cover, tint, text, illustration } = save.stage
-  return `${choiceId}:${fingerprint(JSON.stringify({ ...valuesThatMatter(save, namesThatMatter, { keepsUnset: true }), background, music, characters, cover, tint, text, illustration, playedFrom }))}`
+  const keyed = {
+    ...valuesThatMatter(save, namesThatMatter, { keepsUnset: true }),
+    background,
+    music,
+    characters,
+    cover,
+    tint,
+    text,
+    illustration,
+    playedFrom,
+  }
+  return `${choiceId}:${fingerprint(JSON.stringify(keyed))}`
 }
 
 const testedDecisionsByStory = new WeakMap<PlayableStory, Map<string, ReadonlySet<string>>>()
@@ -236,7 +265,8 @@ function valueReads(story: PlayableStory): readonly ValueRead[] {
   }
   const singleDecisionIds = new Set(story.project.decisions.filter(decision => !decision.multiple).map(decision => decision.id))
   const reads: ValueRead[] = []
-  const leavesLoop = (node: StoredNode): boolean => node.type === 'break' || node.type === 'ending' || innerListsOf(node).some(list => list.nodes.some(leavesLoop))
+  const leavesLoop = (node: StoredNode): boolean =>
+    node.type === 'break' || node.type === 'ending' || innerListsOf(node).some(list => list.nodes.some(leavesLoop))
   const readSequence = (sequence: string, documents: readonly { nodes: StoredNode[] }[]) => {
     const positions = new Map(documents.flatMap(document => flattenStoredNodes(document.nodes)).map((node, index) => [node.id, index]))
     const read = (ids: readonly string[], node: StoredNode, given: ReadonlyMap<string, number>) => {
@@ -338,9 +368,12 @@ export function decisionsTestedFrom(story: PlayableStory, choiceId: string): Rea
   const sequenceNodes = sceneOfChoice === undefined ? chapterNodes : flattenStoredNodes(sceneOfChoice[1].nodes)
   const choiceAt = sequenceNodes.findIndex(node => node.id === choiceId)
   // The outermost loop around the choice, by the positions it spans: its body comes round again.
-  const loop = sequenceNodes.flatMap((node, at) => node.type === 'loop' && flattenStoredNodes(node.nodes).some(inner => inner.id === choiceId)
-    ? [{ start: at, end: at + flattenStoredNodes(node.nodes).length }]
-    : [])[0] ?? null
+  const loop =
+    sequenceNodes.flatMap((node, at) =>
+      node.type === 'loop' && flattenStoredNodes(node.nodes).some(inner => inner.id === choiceId)
+        ? [{ start: at, end: at + flattenStoredNodes(node.nodes).length }]
+        : [],
+    )[0] ?? null
   // A test ahead finds what the paths to the choice left, unless the story gives it a new value after
   // the choice, on the way to the test. Every scene may be played ahead, and the chapters after a
   // scene's choice too, but a test there whose value is given on the way to it never finds what came before.
@@ -423,7 +456,13 @@ export function parseProgress(value: unknown): ProgressData | null {
     const pointFields = typeof point === 'object' && point !== null ? point as Record<string, unknown> : {}
     const save = parseSave(pointFields.save)
     const { key, chapterId, choiceId, reachedAt } = pointFields
-    if (save === null || typeof key !== 'string' || typeof chapterId !== 'string' || typeof choiceId !== 'string' || typeof reachedAt !== 'string') {
+    if (
+      save === null
+      || typeof key !== 'string'
+      || typeof chapterId !== 'string'
+      || typeof choiceId !== 'string'
+      || typeof reachedAt !== 'string'
+    ) {
       return []
     }
     const taken = (Array.isArray(pointFields.taken) ? pointFields.taken : []).flatMap((option: unknown) => {
@@ -433,9 +472,22 @@ export function parseProgress(value: unknown): ProgressData | null {
     return [{ key, chapterId, choiceId, reachedAt, save, taken }]
   })
   const lasting = parseLasting(fields.lasting)
-  const language = typeof fields.language === 'string' && /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,3}$/.test(fields.language) ? fields.language : null
-  const lastPlayedAt = typeof fields.lastPlayedAt === 'string' && !Number.isNaN(Date.parse(fields.lastPlayedAt)) ? fields.lastPlayedAt : null
-  return { progressFormat: 1, game: { id: game.id, name: game.name }, points, endingIds: strings(fields.endingIds), memoryIds: strings(fields.memoryIds), readPageIds: strings(fields.readPageIds), illustrationIds: strings(fields.illustrationIds), ...(lasting === null ? {} : { lasting }), ...(language === null ? {} : { language }), ...(lastPlayedAt === null ? {} : { lastPlayedAt }) }
+  const language =
+    typeof fields.language === 'string' && /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,3}$/.test(fields.language) ? fields.language : null
+  const lastPlayedAt =
+    typeof fields.lastPlayedAt === 'string' && !Number.isNaN(Date.parse(fields.lastPlayedAt)) ? fields.lastPlayedAt : null
+  return {
+    progressFormat: 1,
+    game: { id: game.id, name: game.name },
+    points,
+    endingIds: strings(fields.endingIds),
+    memoryIds: strings(fields.memoryIds),
+    readPageIds: strings(fields.readPageIds),
+    illustrationIds: strings(fields.illustrationIds),
+    ...(lasting === null ? {} : { lasting }),
+    ...(language === null ? {} : { language }),
+    ...(lastPlayedAt === null ? {} : { lastPlayedAt }),
+  }
 }
 
 /** Lasting values as a progress file holds them, every field checked: anything else is left out. */
@@ -446,7 +498,11 @@ function parseLasting(value: unknown): LastingValues | null {
   const fields = value as Record<string, unknown>
   const entries = (record: unknown) => typeof record === 'object' && record !== null && !Array.isArray(record) ? Object.entries(record) : []
   return {
-    decisions: Object.fromEntries(entries(fields.decisions).filter((entry): entry is [string, string[]] => Array.isArray(entry[1]) && entry[1].every(item => typeof item === 'string'))),
+    decisions: Object.fromEntries(
+      entries(fields.decisions).filter(
+        (entry): entry is [string, string[]] => Array.isArray(entry[1]) && entry[1].every(item => typeof item === 'string'),
+      ),
+    ),
     counters: Object.fromEntries(entries(fields.counters).filter((entry): entry is [string, number] => Number.isSafeInteger(entry[1]))),
   }
 }
@@ -468,7 +524,9 @@ function linkOption(progress: ProgressData, arrivedBy: PendingOption | null, tar
   }
   return {
     ...progress,
-    points: progress.points.map(point => point.key !== arrivedBy.pointKey ? point : { ...point, taken: withTarget(point.taken, arrivedBy.optionId, target) }),
+    points: progress.points.map(point =>
+      point.key !== arrivedBy.pointKey ? point : { ...point, taken: withTarget(point.taken, arrivedBy.optionId, target) },
+    ),
   }
 }
 

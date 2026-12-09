@@ -18,7 +18,9 @@ const PLACEHOLDER = /\{\{|\{([^{}\n]+)\}/gu
 
 /** Where each `{…}` of a text starts and ends, `{{` left out: a page never breaks inside one. */
 export function placeholderSpans(text: string): { start: number; end: number }[] {
-  return [...text.matchAll(PLACEHOLDER)].flatMap(match => match[1] === undefined ? [] : [{ start: match.index, end: match.index + match[0].length }])
+  return [...text.matchAll(PLACEHOLDER)].flatMap(match =>
+    match[1] === undefined ? [] : [{ start: match.index, end: match.index + match[0].length }],
+  )
 }
 
 /** A name as `[ask: …]` takes it: a single word, so that `{Name}` reads at once. */
@@ -33,8 +35,16 @@ export function placeholdersIn(text: string): string[] {
 
 /** The names an imported node shows with `{…}`: in a page and its speaker, an option, a grid's caption. */
 export function placeholdersOfNode(node: StoryNode): string[] {
-  const texts = node.type === 'page' ? [node.text, node.speaker ?? ''] : node.type === 'choice' ? node.options.map(option => option.text) : node.type === 'grid' ? [node.caption ?? '']
-    : node.type === 'gauge' ? [node.shown?.label ?? ''] : []
+  const texts =
+    node.type === 'page'
+      ? [node.text, node.speaker ?? '']
+      : node.type === 'choice'
+        ? node.options.map(option => option.text)
+        : node.type === 'grid'
+          ? [node.caption ?? '']
+          : node.type === 'gauge'
+            ? [node.shown?.label ?? '']
+            : []
   return texts.flatMap(placeholdersIn)
 }
 
@@ -91,9 +101,12 @@ const WIDEST_NAME = 'M'.repeat(MAXIMUM_ASKED_NAME_LENGTH)
  * taken as wide as a name. Pages cut so always fit.
  */
 export function measuringValues(measureText: MeasureText, possible: PossibleValues = new Map()): MeasureText {
-  const widest = new Map([...possible].map(([name, texts]) => [name, texts.reduce((wider, candidate) => measureText(candidate) > measureText(wider) ? candidate : wider, '')]))
+  const widestOf = (texts: readonly string[]) =>
+    texts.reduce((wider, candidate) => measureText(candidate) > measureText(wider) ? candidate : wider, '')
+  const widest = new Map([...possible].map(([name, texts]) => [name, widestOf(texts)]))
   return text => measureText(text.includes('{')
-    ? text.replace(PLACEHOLDER, (placeholder, name: string | undefined) => name === undefined ? '{' : widest.get(normalizeName(name)) ?? WIDEST_NAME)
+    ? text.replace(PLACEHOLDER, (placeholder, name: string | undefined) =>
+      name === undefined ? '{' : widest.get(normalizeName(name)) ?? WIDEST_NAME)
     : text)
 }
 
@@ -107,7 +120,11 @@ export type ValueOf = (name: string) => string | undefined
 
 /** The text with each `{…}` the story knows replaced by its value, and `{{` by a brace. */
 export function withValues(text: string, valueOf: ValueOf): string {
-  return text.includes('{') ? text.replace(PLACEHOLDER, (placeholder, name: string | undefined) => name === undefined ? '{' : valueOf(name.trim()) ?? placeholder) : text
+  return text.includes('{')
+    ? text.replace(PLACEHOLDER, (placeholder, name: string | undefined) =>
+        name === undefined ? '{' : (valueOf(name.trim()) ?? placeholder),
+      )
+    : text
 }
 
 /** The page as shown: its values in place, its styles and inline commands moved with the text. */
@@ -143,6 +160,8 @@ export function pageWithValues(page: StoredPage, valueOf: ValueOf): StoredPage {
     ...page,
     text,
     inlineCommands: page.inlineCommands.map(command => ({ ...command, offset: moved(command.offset) })),
-    ...(page.styles === undefined ? {} : { styles: page.styles.map(span => ({ ...span, start: moved(span.start), end: moved(span.end) })) }),
+    ...(page.styles === undefined
+      ? {}
+      : { styles: page.styles.map(span => ({ ...span, start: moved(span.start), end: moved(span.end) })) }),
   }
 }

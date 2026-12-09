@@ -2,7 +2,25 @@ import { writtenAmount } from '../format/counterNumbers'
 import { valueWritten } from '../format/valueTags'
 import { pictureTurnWords } from '../stage/stageDirectives'
 import { listName, listPlaceText, listValueText } from '../format/lists'
-import { DEFAULT_GAUGE_PLACE, type AnimationSpec, type Counter, type DefinitionKind, type Placement, type ProjectDocument, type StageCommand, type StoredAskBound, type StoredAskNumber, type StoredCondition, type StoredCopy, type StoredCount, type StoredDraw, type StoredGauge, type StoredGrid, type StoredListChange, type StoredTake } from '../format/storyFormat'
+import {
+  DEFAULT_GAUGE_PLACE,
+  type AnimationSpec,
+  type Counter,
+  type DefinitionKind,
+  type Placement,
+  type ProjectDocument,
+  type StageCommand,
+  type StoredAskBound,
+  type StoredAskNumber,
+  type StoredCondition,
+  type StoredCopy,
+  type StoredCount,
+  type StoredDraw,
+  type StoredGauge,
+  type StoredGrid,
+  type StoredListChange,
+  type StoredTake,
+} from '../format/storyFormat'
 import { ENGLISH_STORY_WORDS, type StoryWords } from './storyWords'
 
 /** Short descriptions of what nodes do, in the words of the writing syntax, for the storyboard. */
@@ -10,7 +28,11 @@ import { ENGLISH_STORY_WORDS, type StoryWords } from './storyWords'
 /** A transition or screen effect as written, defaults left out: `shake: strong 0.4s`, `fade out: white`, `tint: none`. */
 /** A lock as its tag is written, brackets aside: `game mode`, `no going back: until an ending`, `game mode: off`. */
 export function lockText(command: Extract<StageCommand, { type: 'gameMode' | 'noGoingBack' }>): string {
-  return `${command.type === 'gameMode' ? 'game mode' : 'no going back'}${command.on ? (command.untilEnding === true ? ': until an ending' : '') : ': off'}`
+  const name = command.type === 'gameMode' ? 'game mode' : 'no going back'
+  if (!command.on) {
+    return `${name}: off`
+  }
+  return command.untilEnding === true ? `${name}: until an ending` : name
 }
 
 export function effectText(command: Extract<StageCommand, { type: 'transition' | 'shake' | 'flash' | 'fade' | 'tint' }>): string {
@@ -35,11 +57,16 @@ export function effectText(command: Extract<StageCommand, { type: 'transition' |
 
 export function describeStageCommand(command: StageCommand, project: ProjectDocument): string {
   const characterName = (characterId: string) => project.characters.find(character => character.id === characterId)?.name ?? '?'
-  const expressionName = (characterId: string, expressionId: string) =>
-    project.characters.find(character => character.id === characterId)?.expressions.find(expression => expression.id === expressionId)?.name ?? '?'
+  const expressionName = (characterId: string, expressionId: string) => {
+    const character = project.characters.find(candidate => candidate.id === characterId)
+    return character?.expressions.find(expression => expression.id === expressionId)?.name ?? '?'
+  }
+  const joined = (...parts: string[]) => parts.filter(word => word !== '').join(' ')
   switch (command.type) {
-    case 'background':
-      return `bg: ${valueWritten(command, project) ?? project.backgrounds.find(background => background.id === command.backgroundId)?.name ?? '?'}`
+    case 'background': {
+      const background = project.backgrounds.find(candidate => candidate.id === command.backgroundId)
+      return `bg: ${valueWritten(command, project) ?? background?.name ?? '?'}`
+    }
     case 'transition':
     case 'shake':
     case 'flash':
@@ -55,8 +82,11 @@ export function describeStageCommand(command: StageCommand, project: ProjectDocu
       return `text: ${command.mode}`
     case 'clear':
       return 'clear'
-    case 'illustration':
-      return `illustration: ${valueWritten(command, project) ?? (command.illustrationId === null ? 'none' : project.illustrations.find(illustration => illustration.id === command.illustrationId)?.name ?? '?')}`
+    case 'illustration': {
+      const illustration = project.illustrations.find(candidate => candidate.id === command.illustrationId)
+      const named = command.illustrationId === null ? 'none' : (illustration?.name ?? '?')
+      return `illustration: ${valueWritten(command, project) ?? named}`
+    }
     case 'music':
       return command.musicId === null ? 'music: stop' : `music: ${project.music.find(track => track.id === command.musicId)?.name ?? '?'}`
     case 'sound':
@@ -64,15 +94,30 @@ export function describeStageCommand(command: StageCommand, project: ProjectDocu
       return `${command.type}: ${project.sounds.find(sound => sound.id === command.soundId)?.name ?? '?'}`
     case 'video':
       return `video: ${project.videos.find(video => video.id === command.videoId)?.name ?? '?'}`
-    case 'enter':
-      return `enter: ${[characterName(command.characterId), placementWords(command.placement, project), command.facing === null ? '' : `facing-${command.facing}`,
-        command.depth ?? '', valueWritten(command, project) ?? expressionName(command.characterId, command.expressionId), animationWords(command.animation)].filter(word => word !== '' && word !== 'normal').join(' ')}`
+    case 'enter': {
+      const parts = [
+        characterName(command.characterId),
+        placementWords(command.placement, project),
+        command.facing === null ? '' : `facing-${command.facing}`,
+        command.depth ?? '',
+        valueWritten(command, project) ?? expressionName(command.characterId, command.expressionId),
+        animationWords(command.animation),
+      ]
+      return `enter: ${parts.filter(word => word !== '' && word !== 'normal').join(' ')}`
+    }
     case 'exit':
-      return `exit: ${[characterName(command.characterId), animationWords(command.animation)].filter(word => word !== '').join(' ')}`
+      return `exit: ${joined(characterName(command.characterId), animationWords(command.animation))}`
     case 'move':
-      return `move: ${[characterName(command.characterId), command.placement === null ? '' : placementWords(command.placement, project), command.depth ?? '', animationWords(command.animation)].filter(word => word !== '').join(' ')}`
-    case 'expression':
-      return `${characterName(command.characterId)}: ${[valueWritten(command, project) ?? expressionName(command.characterId, command.expressionId), pictureTurnWords(command.turn)].filter(word => word !== '').join(' ')}`
+      return `move: ${joined(
+        characterName(command.characterId),
+        command.placement === null ? '' : placementWords(command.placement, project),
+        command.depth ?? '',
+        animationWords(command.animation),
+      )}`
+    case 'expression': {
+      const expression = valueWritten(command, project) ?? expressionName(command.characterId, command.expressionId)
+      return `${characterName(command.characterId)}: ${joined(expression, pictureTurnWords(command.turn))}`
+    }
     case 'wait':
       return `wait: ${String(command.seconds)}`
   }
@@ -85,27 +130,36 @@ function operatorWords(operator: string): string {
 
 export function describeCondition(condition: StoredCondition, project: ProjectDocument): string {
   switch (condition.type) {
-    case 'listItem':
-      return `${listName(condition.listId, project)} ${listPlaceText(condition.place, project)} ${condition.negated ? 'is not' : 'is'} ${listValueText(condition.value, project)}`
+    case 'listItem': {
+      const place = listPlaceText(condition.place, project)
+      const verb = condition.negated ? 'is not' : 'is'
+      return `${listName(condition.listId, project)} ${place} ${verb} ${listValueText(condition.value, project)}`
+    }
     case 'listSize': {
-      const other = condition.otherCounterId === undefined ? null : project.counters.find(candidate => candidate.id === condition.otherCounterId)
-      return `${listName(condition.listId, project)} size ${operatorWords(condition.operator)} ${condition.otherCounterId === undefined ? String(condition.amount) : `{${other?.name ?? '?'}}`}`
+      const other = project.counters.find(candidate => candidate.id === condition.otherCounterId)
+      const compared = condition.otherCounterId === undefined ? String(condition.amount) : `{${other?.name ?? '?'}}`
+      return `${listName(condition.listId, project)} size ${operatorWords(condition.operator)} ${compared}`
     }
     case 'counter': {
       const counter = project.counters.find(candidate => candidate.id === condition.counterId)
       const operator = operatorWords(condition.operator)
-      const other = condition.otherCounterId === undefined ? null : project.counters.find(candidate => candidate.id === condition.otherCounterId)
-      return `${counter?.name ?? '?'} ${operator} ${condition.otherCounterId === undefined ? writtenAmount(condition.amount, counter ?? {}) : `{${other?.name ?? '?'}}`}`
+      const other = project.counters.find(candidate => candidate.id === condition.otherCounterId)
+      const compared = condition.otherCounterId === undefined ? writtenAmount(condition.amount, counter ?? {}) : `{${other?.name ?? '?'}}`
+      return `${counter?.name ?? '?'} ${operator} ${compared}`
     }
     case 'is': {
       const decision = project.decisions.find(candidate => candidate.id === condition.decisionId)
       const value = decision?.values.find(candidate => candidate.id === condition.valueId)
       return `${decision?.name ?? '?'} ${condition.negated ? 'is not' : 'is'} ${value?.name ?? '?'}`
     }
-    case 'remembered':
-      return `${condition.negated ? 'not ' : ''}remembered ${project.memories.find(memory => memory.id === condition.memoryId)?.name ?? '?'}`
-    case 'endingSeen':
-      return `${condition.negated ? 'not ' : ''}seen ending ${project.endings.find(ending => ending.id === condition.endingId)?.name ?? '?'}`
+    case 'remembered': {
+      const memory = project.memories.find(candidate => candidate.id === condition.memoryId)
+      return `${condition.negated ? 'not ' : ''}remembered ${memory?.name ?? '?'}`
+    }
+    case 'endingSeen': {
+      const ending = project.endings.find(candidate => candidate.id === condition.endingId)
+      return `${condition.negated ? 'not ' : ''}seen ending ${ending?.name ?? '?'}`
+    }
     case 'and':
     case 'or':
       return condition.conditions.map(part => part.type !== 'and' && part.type !== 'or' || part.type === condition.type
@@ -147,9 +201,12 @@ export function counterValueText(from: { counterId: string; factor: number }, pr
 export function describeGrid(node: StoredGrid, project: ProjectDocument): string {
   const counter = project.counters.find(candidate => candidate.id === node.counterId)?.name ?? '?'
   const character = node.characterId === null ? null : project.characters.find(candidate => candidate.id === node.characterId)?.name ?? '?'
-  const size = (counterId: string | undefined, written: number) => counterId === undefined ? String(written) : `{${project.counters.find(candidate => candidate.id === counterId)?.name ?? '?'}}`
-  const marking = node.markCounterId === undefined ? '' : `, marking ${project.counters.find(candidate => candidate.id === node.markCounterId)?.name ?? '?'}`
-  return `choice: ${counter} grid ${size(node.columnsFrom, node.columns)} × ${size(node.rowsFrom, node.rows)} from ${listName(node.listId, project)}${character === null ? '' : ` with ${character}`}${marking}`
+  const size = (counterId: string | undefined, written: number) =>
+    counterId === undefined ? String(written) : `{${project.counters.find(candidate => candidate.id === counterId)?.name ?? '?'}}`
+  const marked = project.counters.find(candidate => candidate.id === node.markCounterId)
+  const marking = node.markCounterId === undefined ? '' : `, marking ${marked?.name ?? '?'}`
+  const grid = `${size(node.columnsFrom, node.columns)} × ${size(node.rowsFrom, node.rows)}`
+  return `choice: ${counter} grid ${grid} from ${listName(node.listId, project)}${character === null ? '' : ` with ${character}`}${marking}`
 }
 
 /** A list's change or a value taken from it, as the tag is written: `set: Board 3 = cat`, `shuffle: Board`. */
@@ -187,7 +244,9 @@ export function describeDraw(node: StoredDraw, project: ProjectDocument): string
 
 /** A bound as written: a number with the decimals of the counter it bounds, or a counter in braces. */
 function boundText(bound: StoredAskBound, counter: Counter | undefined, project: ProjectDocument): string {
-  return bound.type === 'amount' ? writtenAmount(bound.amount, counter ?? {}) : `{${project.counters.find(candidate => candidate.id === bound.counterId)?.name ?? '?'}}`
+  return bound.type === 'amount'
+    ? writtenAmount(bound.amount, counter ?? {})
+    : `{${project.counters.find(candidate => candidate.id === bound.counterId)?.name ?? '?'}}`
 }
 
 /** `ask number: Bet = 10, from 1 to {Money}`, as the tag is written. */
@@ -211,14 +270,24 @@ export function describeGauge(node: StoredGauge, project: ProjectDocument): stri
   }
   const { maximum, place, color, numbers, label } = node.shown
   const words = [place === DEFAULT_GAUGE_PLACE ? '' : place, color ?? '', numbers ? 'numbers' : ''].filter(word => word !== '')
-  return `gauge: ${counter?.name ?? '?'} / ${boundText(maximum, counter, project)}${words.map(word => ` ${word}`).join('')}${label === null ? '' : ` = ${label}`}`
+  const labelled = label === null ? '' : ` = ${label}`
+  return `gauge: ${counter?.name ?? '?'} / ${boundText(maximum, counter, project)}${words.map(word => ` ${word}`).join('')}${labelled}`
 }
 
 /** `Confession: Accept | Refuse`, `Clues (several): Letter | Key`, `Trust: starts at 2`, `Whisper: italic, small`. */
-export function describeDefinition(kind: DefinitionKind, definedId: string, project: ProjectDocument, words: StoryWords = ENGLISH_STORY_WORDS): string {
+export function describeDefinition(
+  kind: DefinitionKind,
+  definedId: string,
+  project: ProjectDocument,
+  words: StoryWords = ENGLISH_STORY_WORDS,
+): string {
   if (kind === 'decision') {
     const decision = project.decisions.find(candidate => candidate.id === definedId)
-    return decision === undefined ? '?' : `${decision.name}${decision.multiple ? ` (${words.several})` : ''}${words.colon}${decision.values.map(value => value.name).join(' | ')}`
+    if (decision === undefined) {
+      return '?'
+    }
+    const several = decision.multiple ? ` (${words.several})` : ''
+    return `${decision.name}${several}${words.colon}${decision.values.map(value => value.name).join(' | ')}`
   }
   if (kind === 'counter') {
     const counter = project.counters.find(candidate => candidate.id === definedId)
@@ -229,7 +298,12 @@ export function describeDefinition(kind: DefinitionKind, definedId: string, proj
 }
 
 /** `Clues: no more Key`, or `Clues: none` when every value is taken away. */
-export function describeUnset(decisionId: string, valueId: string | null, project: ProjectDocument, words: StoryWords = ENGLISH_STORY_WORDS): string {
+export function describeUnset(
+  decisionId: string,
+  valueId: string | null,
+  project: ProjectDocument,
+  words: StoryWords = ENGLISH_STORY_WORDS,
+): string {
   const decision = project.decisions.find(candidate => candidate.id === decisionId)
   return valueId === null
     ? `${decision?.name ?? '?'}${words.colon}${words.none}`
@@ -248,6 +322,11 @@ function placementWords(placement: Placement, project: ProjectDocument): string 
 }
 
 function animationWords(animation: AnimationSpec): string {
-  return [animation.kind ?? '', animation.durationMs === null ? '' : `${String(animation.durationMs / 1000)}s`, animation.wait ? 'wait' : '']
-    .filter(word => word !== '').join(' ')
+  return [
+    animation.kind ?? '',
+    animation.durationMs === null ? '' : `${String(animation.durationMs / 1000)}s`,
+    animation.wait ? 'wait' : '',
+  ]
+    .filter(word => word !== '')
+    .join(' ')
 }

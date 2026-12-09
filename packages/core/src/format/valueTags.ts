@@ -43,7 +43,9 @@ export function entriesNamedByValue(command: StageCommand, project: ProjectDocum
   if (!isValueCommand(command)) {
     return []
   }
-  const names = new Set(project.decisions.find(decision => decision.id === command.from)?.values.map(value => normalizeName(value.name)) ?? [])
+  const names = new Set(
+    project.decisions.find(decision => decision.id === command.from)?.values.map(value => normalizeName(value.name)) ?? [],
+  )
   return picturesFor(command, project).filter(entry => names.has(normalizeName(entry.name))).map(entry => entry.id)
 }
 
@@ -51,7 +53,11 @@ export function entriesNamedByValue(command: StageCommand, project: ProjectDocum
  * The command as it plays, its picture the one named like the value the decision holds; while the
  * decision holds none, or one naming no picture, the first value's.
  */
-export function withValueChosen(command: StageCommand, project: ProjectDocument, decisions: Readonly<Record<string, readonly string[]>>): StageCommand {
+export function withValueChosen(
+  command: StageCommand,
+  project: ProjectDocument,
+  decisions: Readonly<Record<string, readonly string[]>>,
+): StageCommand {
   if (!isValueCommand(command)) {
     return command
   }

@@ -71,17 +71,31 @@ export function chapterIn(chapter: ChapterDocument, language: string, project: P
   if (translation === undefined || translation.nodes.length === 0) {
     return translation === undefined ? hollowView : { ...hollowView, title: translation.title }
   }
-  return { ...shared, title: translation.title, nodes: translation.nodes, ...(translation.importedFrom === undefined ? {} : { importedFrom: translation.importedFrom }), language }
+  return {
+    ...shared,
+    title: translation.title,
+    nodes: translation.nodes,
+    ...(translation.importedFrom === undefined ? {} : { importedFrom: translation.importedFrom }),
+    language,
+  }
 }
 
 /**
  * The stored chapter with the text of a view put back in its language, the other languages kept; a
  * chapter new to the story, made from a language other than the first, is hollow in the first.
  */
-export function withTextOf(stored: ChapterDocument | undefined, view: ChapterDocument & { language?: string }, project: ProjectDocument): ChapterDocument {
+export function withTextOf(
+  stored: ChapterDocument | undefined,
+  view: ChapterDocument & { language?: string },
+  project: ProjectDocument,
+): ChapterDocument {
   const first = firstLanguageOf(project)
   const language = view.language ?? first
-  const text: ChapterTranslation = { title: view.title, nodes: view.nodes, ...(view.importedFrom === undefined ? {} : { importedFrom: view.importedFrom }) }
+  const text: ChapterTranslation = {
+    title: view.title,
+    nodes: view.nodes,
+    ...(view.importedFrom === undefined ? {} : { importedFrom: view.importedFrom }),
+  }
   const base: ChapterDocument = stored ?? {
     formatVersion: view.formatVersion,
     id: view.id,

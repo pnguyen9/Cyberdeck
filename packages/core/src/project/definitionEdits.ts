@@ -1,6 +1,13 @@
 import { globalDefinitionLines } from '../export/exportText'
 import { shownWith, storeImport } from '../format/storeImport'
-import { defaultEnvironment, flattenStoredNodes, NOTHING_SHOWN, type ChapterDocument, type Environment, type ProjectDocument } from '../format/storyFormat'
+import {
+  defaultEnvironment,
+  flattenStoredNodes,
+  NOTHING_SHOWN,
+  type ChapterDocument,
+  type Environment,
+  type ProjectDocument,
+} from '../format/storyFormat'
 import type { ImportProblem } from '../importer/importTypes'
 import { flattenNodes, normalizeName } from '../importer/storyNodes'
 import { declarationKind } from '../importer/readControl'
@@ -60,7 +67,11 @@ export function previewDefinitions(
   layout: PageLayout,
   options: { baseText?: string; knownNames?: KnownNames; index?: readonly IndexedName[] } = {},
 ): DefinitionsPreview {
-  const preview = previewImport(text, project, layout, { scenes: documents, documents, ...(options.knownNames === undefined ? {} : { knownNames: options.knownNames }) })
+  const preview = previewImport(text, project, layout, {
+    scenes: documents,
+    documents,
+    ...(options.knownNames === undefined ? {} : { knownNames: options.knownNames }),
+  })
   const problems: ImportProblem[] = [...preview.problems]
   const { result } = preview
   for (const node of [...result.chapters, ...result.scenes].flatMap(document => flattenNodes(document.nodes))) {
@@ -97,7 +108,11 @@ export function previewDefinitions(
 }
 
 /** Gives the project the definitions of the text: those declared again keep their identifiers, those left out and unused go. */
-export function applyDefinitions(preview: DefinitionsPreview, project: ProjectDocument, environment: Environment = defaultEnvironment): ProjectDocument {
+export function applyDefinitions(
+  preview: DefinitionsPreview,
+  project: ProjectDocument,
+  environment: Environment = defaultEnvironment,
+): ProjectDocument {
   if (preview.hasErrors) {
     throw new Error('The definitions have errors: fix them first')
   }

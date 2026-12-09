@@ -7,16 +7,42 @@ export type { TextRange } from './pagination/textRange'
 export { chunkRanges, wrapLines, type MeasureText } from './pagination/wrapLines'
 export { storeImport, type StoredImport } from './format/storeImport'
 export * from './format/storyFormat'
-export { chapterIn, firstLanguageOf, languageCode, languageName, languagesOf, projectIn, withTextOf, type ChapterView } from './format/languages'
+export {
+  chapterIn,
+  firstLanguageOf,
+  languageCode,
+  languageName,
+  languagesOf,
+  projectIn,
+  withTextOf,
+  type ChapterView,
+} from './format/languages'
 export { alwaysStops, readingFlow, unreachableNodes, type FlowNode, type ReadingFlow } from './format/readingFlow'
 export { addFontFile, assignAsset, captionsMediaTypeOf, fontMediaTypeOf, matchAssetFile, type AssetTarget } from './assets/matchAssets'
 export type { RegistryCreations } from './format/stageRegistry'
 export { CONTROL_DIRECTIVE_NAMES, SHOWN_DIRECTIVES } from './importer/readControl'
-export { ANIMATIONS_BY_DIRECTIVE, closestStageKeyword, interpretStageDirective, STAGE_KEYWORDS, type AnimationWords, type PositionWord, type StageInstruction, type StageVocabulary } from './stage/stageDirectives'
+export {
+  ANIMATIONS_BY_DIRECTIVE,
+  closestStageKeyword,
+  interpretStageDirective,
+  STAGE_KEYWORDS,
+  type AnimationWords,
+  type PositionWord,
+  type StageInstruction,
+  type StageVocabulary,
+} from './stage/stageDirectives'
 export { flattenNodes, normalizeName } from './importer/storyNodes'
 export { checkChapterDocument, checkProjectDocument, DocumentError, isPlainIdentifier, MAXIMUM_CSS_LENGTH } from './format/checkDocuments'
 export { ArchiveError, type ArchiveProblem, type ArchiveProblemCode } from './archive/archiveError'
-export { DEFAULT_ZIP_LIMITS, isSafeArchivePath, readZip, writeZip, type ZipEntry, type ZipEntryToWrite, type ZipLimits } from './archive/zip'
+export {
+  DEFAULT_ZIP_LIMITS,
+  isSafeArchivePath,
+  readZip,
+  writeZip,
+  type ZipEntry,
+  type ZipEntryToWrite,
+  type ZipLimits,
+} from './archive/zip'
 export {
   ARCHIVE_FORMAT,
   ASSET_FILE_PATH,
@@ -136,9 +162,27 @@ export { RESERVED_STYLE_NAMES } from './format/textStyles'
 export { givenName, MAXIMUM_ASKED_NAME_LENGTH, possibleValues, type PossibleValues } from './format/textValues'
 export { playerFormatVersion } from './archive/gameArchive'
 export { createProjectBackup, readProjectBackup, type ProjectBackup } from './project/projectBackup'
-export { describeAssignment, describeCondition, describeCount, describeDefinition, describeStageCommand, describeUnset } from './storyboard/describeNodes'
+export {
+  describeAssignment,
+  describeCondition,
+  describeCount,
+  describeDefinition,
+  describeStageCommand,
+  describeUnset,
+} from './storyboard/describeNodes'
 export { ENGLISH_STORY_WORDS, type StoryWords } from './storyboard/storyWords'
-export { CHAPTER_START, insertNodes, moveBranch, moveNodes, removeNodes, replaceNode, storyboardEntries, type DropSlot, type StoryboardEntry, type StoryboardOptions } from './storyboard/storyboard'
+export {
+  CHAPTER_START,
+  insertNodes,
+  moveBranch,
+  moveNodes,
+  removeNodes,
+  replaceNode,
+  storyboardEntries,
+  type DropSlot,
+  type StoryboardEntry,
+  type StoryboardOptions,
+} from './storyboard/storyboard'
 export {
   choicesOf,
   decisionsTestedFrom,
@@ -167,7 +211,16 @@ export { applyNodeEdit, previewNodeEdit, type NodeEditTarget } from './project/n
 export { exploreStory } from './progress/explore'
 export { findPathTo, type FoundPath } from './runtime/findPath'
 export { docxToText } from './importer/readDocx'
-export { blockOfContainer, locateNode, stepNodes, storyboardLevel, type LevelElement, type LevelLane, type LevelOptions, type StoryboardLevel } from './storyboard/storyboardLevel'
+export {
+  blockOfContainer,
+  locateNode,
+  stepNodes,
+  storyboardLevel,
+  type LevelElement,
+  type LevelLane,
+  type LevelOptions,
+  type StoryboardLevel,
+} from './storyboard/storyboardLevel'
 export { readTypedNumber, shownAmount, writtenAmount, type TypedNumberProblem } from './format/counterNumbers'
 export { projectFromGame } from './project/projectFromGame'
 export { required } from './required'

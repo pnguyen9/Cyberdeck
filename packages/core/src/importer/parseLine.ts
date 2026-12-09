@@ -129,7 +129,9 @@ function readDirective(content: string): Directive | null {
   const directive = { name, arguments: argumentsPart.split(/[\s,]+/).filter(argument => argument !== '') }
   // Arguments drop commas, which separate names and belong to sentences. Decisions keep them as written
   // too: their values lose their commas, which the import points out.
-  return AS_WRITTEN_DIRECTIVES.has(name) || declarationKind(name)?.kind === 'decision' ? { ...directive, written: argumentsPart.trim() } : directive
+  return AS_WRITTEN_DIRECTIVES.has(name) || declarationKind(name)?.kind === 'decision'
+    ? { ...directive, written: argumentsPart.trim() }
+    : directive
 }
 
 /**
@@ -137,7 +139,12 @@ function readDirective(content: string): Directive | null {
  * is narration, kept as written (a dash followed by one space whatever Word put there) and
  * reported: the writer may have meant dialogue.
  */
-function readOpening(text: string): { kind: 'narration' | 'dialogue'; speaker: string | null; remainder: string; problem: LineProblem | null } {
+function readOpening(text: string): {
+  kind: 'narration' | 'dialogue'
+  speaker: string | null
+  remainder: string
+  problem: LineProblem | null
+} {
   const dash = DIALOGUE_DASH.exec(text)
   const afterDash = dash === null ? text : text.slice(dash[0].length)
   const speakerPrefix = SPEAKER_PREFIX.exec(afterDash)
@@ -146,10 +153,20 @@ function readOpening(text: string): { kind: 'narration' | 'dialogue'; speaker: s
     return { kind: 'dialogue', speaker: speakerPrefix[1] ?? null, remainder: afterDash.slice(speakerPrefix[0].length), problem: null }
   }
   if (dash !== null) {
-    return { kind: 'narration', speaker: null, remainder: `${dash[0].trim()} ${afterDash}`, problem: { severity: 'warning', code: 'dashWithoutSpeaker' } }
+    return {
+      kind: 'narration',
+      speaker: null,
+      remainder: `${dash[0].trim()} ${afterDash}`,
+      problem: { severity: 'warning', code: 'dashWithoutSpeaker' },
+    }
   }
   if (speakerPrefix !== null) {
-    return { kind: 'narration', speaker: null, remainder: text, problem: { severity: 'warning', code: 'speakerWithoutDash', subject: speakerPrefix[1] ?? '' } }
+    return {
+      kind: 'narration',
+      speaker: null,
+      remainder: text,
+      problem: { severity: 'warning', code: 'speakerWithoutDash', subject: speakerPrefix[1] ?? '' },
+    }
   }
   return { kind: 'narration', speaker: null, remainder: text, problem: null }
 }

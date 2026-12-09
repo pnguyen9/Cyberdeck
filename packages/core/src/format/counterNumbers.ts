@@ -80,7 +80,12 @@ export type TypedNumberProblem = 'empty' | 'notANumber' | 'tooPrecise' | 'belowM
  * that), spaces ignored, a sign in front. Then checks it keeps no more decimals than the counter and
  * lies within the bounds, in the same units, null for none.
  */
-export function readTypedNumber(typed: string, counter: Pick<Counter, 'decimals'>, minimum: number | null, maximum: number | null): { units: number } | { problem: TypedNumberProblem } {
+export function readTypedNumber(
+  typed: string,
+  counter: Pick<Counter, 'decimals'>,
+  minimum: number | null,
+  maximum: number | null,
+): { units: number } | { problem: TypedNumberProblem } {
   const text = typed.replace(/[\s  ]/g, '').replace('−', '-')
   if (text === '') {
     return { problem: 'empty' }

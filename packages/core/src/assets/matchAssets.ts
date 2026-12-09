@@ -102,7 +102,9 @@ export function assignAsset(project: ProjectDocument, target: AssetTarget, asset
     case 'background':
       return {
         ...withAsset,
-        backgrounds: project.backgrounds.map(background => background.id === target.backgroundId ? { ...background, assetId: asset.id } : background),
+        backgrounds: project.backgrounds.map(background =>
+          background.id === target.backgroundId ? { ...background, assetId: asset.id } : background,
+        ),
       }
     case 'music':
       return {
@@ -112,7 +114,9 @@ export function assignAsset(project: ProjectDocument, target: AssetTarget, asset
     case 'illustration':
       return {
         ...withAsset,
-        illustrations: project.illustrations.map(illustration => illustration.id === target.illustrationId ? { ...illustration, assetId: asset.id } : illustration),
+        illustrations: project.illustrations.map(illustration =>
+          illustration.id === target.illustrationId ? { ...illustration, assetId: asset.id } : illustration,
+        ),
       }
     case 'sound':
       return {
@@ -141,7 +145,8 @@ export function assignAsset(project: ProjectDocument, target: AssetTarget, asset
         ...withAsset,
         characters: project.characters.map(character => character.id !== target.characterId ? character : {
           ...character,
-          expressions: character.expressions.map(expression => expression.id === target.expressionId ? { ...expression, assetId: asset.id } : expression),
+          expressions: character.expressions.map(expression =>
+            expression.id === target.expressionId ? { ...expression, assetId: asset.id } : expression),
         }),
       }
   }
@@ -163,7 +168,13 @@ export function fontMediaTypeOf(fileName: string): string | null {
  * Adds a font file: to the font named like it, or to a new one named after it, with how much wider
  * than the text box's font it draws text. Returns a new project and the font.
  */
-export function addFontFile(project: ProjectDocument, fileName: string, asset: Asset, widthScale: number, createId: () => string): { project: ProjectDocument; fontId: string } {
+export function addFontFile(
+  project: ProjectDocument,
+  fileName: string,
+  asset: Asset,
+  widthScale: number,
+  createId: () => string,
+): { project: ProjectDocument; fontId: string } {
   const target = matchAssetFile(fileName, asset.mediaType, project)
   const fontId = target?.type === 'font' ? target.fontId : createId()
   const withFont = target?.type === 'font'

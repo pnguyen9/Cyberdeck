@@ -117,13 +117,23 @@ export function refersOnlyToKnownDefinitions(chapter: ChapterDocument, project: 
       case 'draw':
         return valueIds.has(node.decisionId) && (node.notInDecisionId === null || valueIds.has(node.notInDecisionId))
       case 'gauge':
-        return (node.counterId === null || counterIds.has(node.counterId)) && (node.shown?.maximum.type !== 'counter' || counterIds.has(node.shown.maximum.counterId))
+        return (
+          (node.counterId === null || counterIds.has(node.counterId))
+          && (node.shown?.maximum.type !== 'counter' || counterIds.has(node.shown.maximum.counterId))
+        )
       case 'askNumber':
-        return counterIds.has(node.counterId) && [node.minimum, node.maximum].every(bound => bound?.type !== 'counter' || counterIds.has(bound.counterId))
+        return (
+          counterIds.has(node.counterId)
+          && [node.minimum, node.maximum].every(bound => bound?.type !== 'counter' || counterIds.has(bound.counterId))
+        )
       case 'condition':
         return node.branches.every(branch => knowsCondition(branch.condition))
       case 'definition':
-        return node.kind === 'decision' ? valueIds.has(node.definedId) : node.kind === 'counter' ? counterIds.has(node.definedId) : styleIds.has(node.definedId)
+        return node.kind === 'decision'
+          ? valueIds.has(node.definedId)
+          : node.kind === 'counter'
+            ? counterIds.has(node.definedId)
+            : styleIds.has(node.definedId)
       case 'page':
         return (node.styles ?? []).every(span => styleIds.has(span.styleId))
       default:
@@ -144,13 +154,27 @@ export interface ReplacedPart {
  * declaration may take its place; and each decision which of its values are used elsewhere, which a
  * new declaration must keep.
  */
-export function knownNamesFor(project: ProjectDocument, documents: readonly ChapterDocument[] | undefined, replacing?: ReplacedPart, words?: StoryWords): KnownNames {
+export function knownNamesFor(
+  project: ProjectDocument,
+  documents: readonly ChapterDocument[] | undefined,
+  replacing?: ReplacedPart,
+  words?: StoryWords,
+): KnownNames {
   const endings = project.endings.map(ending => ending.name)
   const memories = project.memories.map(memory => memory.name)
   if (documents === undefined) {
     return {
-      decisions: project.decisions.map(decision => ({ name: decision.name, values: decision.values.map(value => value.name), declaredIn: '' })),
-      counters: project.counters.map(counter => ({ name: counter.name, declaredIn: '', ...(counter.decimals === undefined ? {} : { decimals: counter.decimals }), ...(counter.clock === undefined ? {} : { clock: true }) })),
+      decisions: project.decisions.map(decision => ({
+        name: decision.name,
+        values: decision.values.map(value => value.name),
+        declaredIn: '',
+      })),
+      counters: project.counters.map(counter => ({
+        name: counter.name,
+        declaredIn: '',
+        ...(counter.decimals === undefined ? {} : { decimals: counter.decimals }),
+        ...(counter.clock === undefined ? {} : { clock: true }),
+      })),
       askedNames: project.askedNames.map(asked => asked.name),
       lists: (project.lists ?? []).map(list => list.name),
       endings,
@@ -159,9 +183,10 @@ export function knownNamesFor(project: ProjectDocument, documents: readonly Chap
     }
   }
   const replacedDocument = documents.find(document => document.id === replacing?.documentId)
-  const replacedNodeIds = replacing?.nodeId === undefined || replacedDocument === undefined
+  const replacedNodes = replacing?.nodeId === undefined || replacedDocument === undefined
     ? null
-    : new Set(flattenStoredNodes(flattenStoredNodes(replacedDocument.nodes).filter(node => node.id === replacing.nodeId)).map(node => node.id))
+    : flattenStoredNodes(flattenStoredNodes(replacedDocument.nodes).filter(node => node.id === replacing.nodeId))
+  const replacedNodeIds = replacedNodes === null ? null : new Set(replacedNodes.map(node => node.id))
   const isReplaced = (documentId: string, nodeId: string | null) => documentId === replacing?.documentId
     && (replacedNodeIds === null || (nodeId !== null && replacedNodeIds.has(nodeId)))
   const placeOf = placeDescriber(documents, project, words)
@@ -175,7 +200,11 @@ export function knownNamesFor(project: ProjectDocument, documents: readonly Chap
   return {
     decisions: project.decisions.map(decision => {
       const uses = namesByKey.get(`decision:${decision.id}`)?.uses ?? []
-      const usedValueIds = new Set(uses.filter(entry => entry.role !== 'declared' && entry.valueId !== undefined && !isReplaced(entry.documentId, entry.nodeId)).map(entry => entry.valueId))
+      const usedValueIds = new Set(
+        uses
+          .filter(entry => entry.role !== 'declared' && entry.valueId !== undefined && !isReplaced(entry.documentId, entry.nodeId))
+          .map(entry => entry.valueId),
+      )
       return {
         name: decision.name,
         values: decision.values.map(value => value.name),
@@ -184,12 +213,22 @@ export function knownNamesFor(project: ProjectDocument, documents: readonly Chap
         usedValues: decision.values.filter(value => usedValueIds.has(value.id)).map(value => value.name),
       }
     }),
-    counters: project.counters.map(counter => ({ name: counter.name, declaredIn: declaredIn('counter', counter.id), ...(counter.implicit === true ? { implicit: true } : {}), ...(counter.decimals === undefined ? {} : { decimals: counter.decimals }), ...(counter.clock === undefined ? {} : { clock: true }) })),
+    counters: project.counters.map(counter => ({
+      name: counter.name,
+      declaredIn: declaredIn('counter', counter.id),
+      ...(counter.implicit === true ? { implicit: true } : {}),
+      ...(counter.decimals === undefined ? {} : { decimals: counter.decimals }),
+      ...(counter.clock === undefined ? {} : { clock: true }),
+    })),
     askedNames: project.askedNames.map(asked => asked.name),
     lists: (project.lists ?? []).map(list => list.name),
     endings,
     memories,
-    styles: project.styles.map(style => ({ name: style.name, declaredIn: declaredIn('style', style.id), ...(style.implicit === true ? { implicit: true } : {}) })),
+    styles: project.styles.map(style => ({
+      name: style.name,
+      declaredIn: declaredIn('style', style.id),
+      ...(style.implicit === true ? { implicit: true } : {}),
+    })),
   }
 }
 
@@ -269,16 +308,30 @@ export function applyImport(
     // A whole story in another language than the first lays its chapters over the story's, by their
     // place; other new chapters first fill the places the language has no text for yet, then take new ones.
     const isWholeTranslation = preview.result.kind === 'story' && preview.language !== firstLanguageOf(inLanguage)
-    const placeIds = isWholeTranslation ? project.chapterOrder : project.chapterOrder.filter(chapterId => chapters.find(chapter => chapter.id === chapterId)?.hollow === true)
+    const placeIds = isWholeTranslation
+      ? project.chapterOrder
+      : project.chapterOrder.filter(chapterId => chapters.find(chapter => chapter.id === chapterId)?.hollow === true)
     const filled = stored.chapters.slice(0, placeIds.length).map((chapter, index) => {
       const place = required(chapters.find(candidate => candidate.id === placeIds[index]))
-      return { ...chapter, id: place.id, createdAt: place.createdAt, ...(place.condition === undefined ? {} : { condition: place.condition }) }
+      return {
+        ...chapter,
+        id: place.id,
+        createdAt: place.createdAt,
+        ...(place.condition === undefined ? {} : { condition: place.condition }),
+      }
     })
     const added = stored.chapters.slice(placeIds.length)
     const addedIds = new Set(added.map(chapter => chapter.id))
     const storedIds = new Set(stored.chapters.map(chapter => chapter.id))
     const chapterOrder = stored.project.chapterOrder.filter(chapterId => !storedIds.has(chapterId) || addedIds.has(chapterId))
-    return withLanguage({ project: { ...stored.project, chapterOrder, updatedAt: now }, chapters: [...filled, ...added, ...stored.scenes], created: stored.created }, preview.language)
+    return withLanguage(
+      {
+        project: { ...stored.project, chapterOrder, updatedAt: now },
+        chapters: [...filled, ...added, ...stored.scenes],
+        created: stored.created,
+      },
+      preview.language,
+    )
   }
   const chapter = chapters.find(candidate => candidate.id === target.chapterId)
   if (chapter === undefined) {
@@ -286,11 +339,21 @@ export function applyImport(
   }
   const newChapterIds = new Set(stored.chapters.map(storedChapter => storedChapter.id))
   const extended = omit(chapter as ChapterDocument & { language?: string }, 'hollow', 'language')
-  return withLanguage({
-    project: { ...stored.project, chapterOrder: stored.project.chapterOrder.filter(chapterId => !newChapterIds.has(chapterId)), updatedAt: now },
-    chapters: [{ ...extended, nodes: [...chapter.nodes, ...stored.chapters.flatMap(storedChapter => storedChapter.nodes)], updatedAt: now }, ...stored.scenes],
-    created: stored.created,
-  }, preview.language)
+  return withLanguage(
+    {
+      project: {
+        ...stored.project,
+        chapterOrder: stored.project.chapterOrder.filter(chapterId => !newChapterIds.has(chapterId)),
+        updatedAt: now,
+      },
+      chapters: [
+        { ...extended, nodes: [...chapter.nodes, ...stored.chapters.flatMap(storedChapter => storedChapter.nodes)], updatedAt: now },
+        ...stored.scenes,
+      ],
+      created: stored.created,
+    },
+    preview.language,
+  )
 }
 
 /**
@@ -354,7 +417,14 @@ export function addEmptyDocument(
   environment: Environment = defaultEnvironment,
 ): { project: ProjectDocument; document: ChapterDocument } {
   const now = environment.now()
-  const document: ChapterDocument = { formatVersion: FORMAT_VERSION, id: environment.createId(), title: title.trim() === '' ? null : title.trim(), nodes: [], createdAt: now, updatedAt: now }
+  const document: ChapterDocument = {
+    formatVersion: FORMAT_VERSION,
+    id: environment.createId(),
+    title: title.trim() === '' ? null : title.trim(),
+    nodes: [],
+    createdAt: now,
+    updatedAt: now,
+  }
   return {
     project: kind === 'chapter'
       ? { ...project, chapterOrder: [...project.chapterOrder, document.id], updatedAt: now }
@@ -448,7 +518,10 @@ export function setDrawnFacing(project: ProjectDocument, characterId: string, dr
   }
 }
 
-/** Whether players see a decision or a counter in their journal: never (null), always, once an ending is reached, or while a counter is not zero. */
+/**
+ * Whether players see a decision or a counter in their journal: never (null), always, once an ending
+ * is reached, or while a counter is not zero.
+ */
 export function setShown(project: ProjectDocument, id: string, when: ShownWhen | null, now: string): ProjectDocument {
   return { ...project, shown: withShown(project.shown, id, when), updatedAt: now }
 }

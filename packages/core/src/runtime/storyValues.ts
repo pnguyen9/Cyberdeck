@@ -36,8 +36,11 @@ export function valuesReader(project: ProjectDocument): (held: HeldValues) => Va
         return String(items.length)
       }
       const counter = countersByName.get(normalizeName(placed.place))
-      const number = /^\d+$/.test(placed.place) ? Number(placed.place)
-        : counter === undefined ? Number.NaN : wholeAmount(Object.hasOwn(held.counters, counter.id) ? held.counters[counter.id] ?? 0 : counter.initial, counter)
+      const number = /^\d+$/.test(placed.place)
+        ? Number(placed.place)
+        : counter === undefined
+          ? Number.NaN
+          : wholeAmount(Object.hasOwn(held.counters, counter.id) ? (held.counters[counter.id] ?? 0) : counter.initial, counter)
       return items[number - 1] ?? ''
     }
     const key = normalizeName(name)
@@ -47,7 +50,11 @@ export function valuesReader(project: ProjectDocument): (held: HeldValues) => Va
     }
     const counter = countersByName.get(key)
     if (counter !== undefined) {
-      return shownAmount(Object.hasOwn(held.counters, counter.id) ? held.counters[counter.id] ?? 0 : counter.initial, counter, project.locale)
+      return shownAmount(
+        Object.hasOwn(held.counters, counter.id) ? (held.counters[counter.id] ?? 0) : counter.initial,
+        counter,
+        project.locale,
+      )
     }
     const decision = decisionsByName.get(key)
     if (decision === undefined) {

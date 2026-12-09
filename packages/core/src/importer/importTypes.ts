@@ -147,7 +147,10 @@ export interface AskNumberNode {
   maximum: AskBound | null
 }
 
-/** `[gauge: HP / {MaxHP} top right = {Name}]`: a counter shown as a bar on the stage; `shown` null takes it away, `counter` null every bar. */
+/**
+ * `[gauge: HP / {MaxHP} top right = {Name}]`: a counter shown as a bar on the stage; `shown` null
+ * takes it away, `counter` null every bar.
+ */
 export interface GaugeNode {
   type: 'gauge'
   sourceLine: number
@@ -264,7 +267,27 @@ export interface PlayNode {
   scene: string
 }
 
-export type StoryNode = PageNode | StageNode | ChoiceNode | ConditionNode | LoopNode | BreakNode | PlayNode | SetNode | AddNode | ListAddNode | ShuffleNode | TakeNode | GridNode | AskNode | AskNumberNode | GaugeNode | UnsetNode | DefinitionNode | EndingNode | RememberNode
+export type StoryNode =
+  | PageNode
+  | StageNode
+  | ChoiceNode
+  | ConditionNode
+  | LoopNode
+  | BreakNode
+  | PlayNode
+  | SetNode
+  | AddNode
+  | ListAddNode
+  | ShuffleNode
+  | TakeNode
+  | GridNode
+  | AskNode
+  | AskNumberNode
+  | GaugeNode
+  | UnsetNode
+  | DefinitionNode
+  | EndingNode
+  | RememberNode
 
 /**
  * `[decision: Confession = Accept | Refuse]`, or `[decision multi: …]` when several values can hold at
@@ -278,7 +301,10 @@ export interface DecisionDeclaration {
   lasting: boolean
 }
 
-/** `[counter: Trust = 2]`, or `[counter: Trust]` starting at 0; `[counter lasting: …]`, its number kept from one playthrough to the next. */
+/**
+ * `[counter: Trust = 2]`, or `[counter: Trust]` starting at 0; `[counter lasting: …]`, its number
+ * kept from one playthrough to the next.
+ */
 export interface CounterDeclaration {
   sourceLine: number
   name: string
@@ -403,7 +429,10 @@ export interface ImportResult {
   chapters: ImportedChapter[]
   /** `# Scene: Name`: pages of no chapter, played wherever a `[play: Name]` is. */
   scenes: ImportedChapter[]
-  /** `[shown: Bag, Trust]`, `[shown after an ending: …]`, `[shown while not zero: …]`: what players may see, `endings reached` among the names for the endings. */
+  /**
+   * `[shown: Bag, Trust]`, `[shown after an ending: …]`, `[shown while not zero: …]`: what players
+   * may see, `endings reached` among the names for the endings.
+   */
   shown: ShownDeclaration[]
   /** `[list: Board = 16 × none]`: lists, with what they hold at first. */
   lists?: { sourceLine: number; name: string; items: string[] }[]

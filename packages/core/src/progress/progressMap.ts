@@ -67,11 +67,17 @@ export function layOutProgressMap(progress: ProgressData, story: PlayableStory):
   const points = [...progress.points].sort((first, second) => first.reachedAt.localeCompare(second.reachedAt))
   const targetKey = (target: ProgressTarget) => target.type === 'point' ? target.key : `end:${target.endingId ?? ''}`
   const knownKeys = new Set(points.map(point => point.key))
-  const edges: MapEdge[] = points.flatMap(point => point.taken.flatMap(option =>
-    option.next === null || (option.next.type === 'point' && !knownKeys.has(option.next.key)) ? [] : [{ from: point.key, optionId: option.optionId, to: targetKey(option.next), label: null, under: null }]))
+  const edges: MapEdge[] = points.flatMap(point =>
+    point.taken.flatMap(option =>
+      option.next === null || (option.next.type === 'point' && !knownKeys.has(option.next.key))
+        ? []
+        : [{ from: point.key, optionId: option.optionId, to: targetKey(option.next), label: null, under: null }],
+    ),
+  )
   const endKeys = [...new Set(edges.map(edge => edge.to).filter(key => key.startsWith('end:')))]
 
-  // Depth-first from the points nobody leads to, the earliest first; edges back to a point being visited close a loop and are left out of the layering.
+  // Depth-first from the points nobody leads to, the earliest first. An edge back to a point being
+  // visited closes a loop and is left out of the layering.
   const outgoing = grouped(edges, edge => edge.from)
   const hasIncoming = new Set(edges.map(edge => edge.to))
   const order: string[] = []
@@ -90,7 +96,8 @@ export function layOutProgressMap(progress: ProgressData, story: PlayableStory):
     state.set(key, 'done')
     order.unshift(key)
   }
-  for (const key of [...points.filter(point => !hasIncoming.has(point.key)).map(point => point.key), ...points.map(point => point.key), ...endKeys]) {
+  const startKeys = points.filter(point => !hasIncoming.has(point.key)).map(point => point.key)
+  for (const key of [...startKeys, ...points.map(point => point.key), ...endKeys]) {
     if (!state.has(key)) {
       visit(key)
     }
@@ -142,7 +149,9 @@ export function layOutProgressMap(progress: ProgressData, story: PlayableStory):
     ...points.map((point): MapNode => {
       const choice = choices.get(point.choiceId)
       const decision = story.project.decisions.find(candidate => candidate.id === choice?.decisionId)
-      const valueOf = (choice?.options ?? []).some(option => option.text.includes('{')) ? readValues(stateFromSave(story, point.save)) : null
+      const valueOf = (choice?.options ?? []).some(option => option.text.includes('{'))
+        ? readValues(stateFromSave(story, point.save))
+        : null
       return {
         type: 'point',
         key: point.key,
@@ -154,11 +163,22 @@ export function layOutProgressMap(progress: ProgressData, story: PlayableStory):
         options: (choice?.options ?? []).map(option => {
           const text = valueOf === null ? option.text : withValues(option.text, valueOf)
           if ((outgoing.get(point.key)?.length ?? 0) >= 2) {
-            labels.set(`${point.key} ${option.id}`, optionLabel(text, decision?.values.find(value => value.id === option.valueId)?.name ?? text))
+            labels.set(
+              `${point.key} ${option.id}`,
+              optionLabel(text, decision?.values.find(value => value.id === option.valueId)?.name ?? text),
+            )
           }
-          const taken = point.taken.find(candidate => candidate.optionId === option.id && candidate.next !== null) ?? point.taken.find(candidate => candidate.optionId === option.id)
+          const taken =
+            point.taken.find(candidate => candidate.optionId === option.id && candidate.next !== null)
+            ?? point.taken.find(candidate => candidate.optionId === option.id)
           const offeredIn = point.offeredIn?.[option.id]
-          return { optionId: option.id, text, next: taken?.next == null ? null : targetKey(taken.next), isTaken: taken !== undefined, offeredIn: offeredIn === undefined || offeredIn === point.save ? null : offeredIn }
+          return {
+            optionId: option.id,
+            text,
+            next: taken?.next == null ? null : targetKey(taken.next),
+            isTaken: taken !== undefined,
+            offeredIn: offeredIn === undefined || offeredIn === point.save ? null : offeredIn,
+          }
         }),
       }
     }),
@@ -174,7 +194,11 @@ export function layOutProgressMap(progress: ProgressData, story: PlayableStory):
   const nodesByColumn = grouped(nodes, node => node.column)
   return {
     nodes,
-    edges: edges.map(edge => ({ ...edge, label: labels.get(`${edge.from} ${edge.optionId}`) ?? null, under: rowUnder(edge, nodesByKey, nodesByColumn) })),
+    edges: edges.map(edge => ({
+      ...edge,
+      label: labels.get(`${edge.from} ${edge.optionId}`) ?? null,
+      under: rowUnder(edge, nodesByKey, nodesByColumn),
+    })),
     columnCount: Math.max(0, ...nodes.map(node => node.column + 1)),
     rowCount: Math.max(0, ...nodes.map(node => node.row + 1)),
     endingsReached: progress.endingIds.filter(endingId => story.project.endings.some(ending => ending.id === endingId)).length,
@@ -187,7 +211,11 @@ export function layOutProgressMap(progress: ProgressData, story: PlayableStory):
  * the rows it spans, from the one it leaves to the one it reaches: the lowest such row, so that the
  * line steps down below it, runs between the rows, where nothing stands, and comes back up.
  */
-function rowUnder(edge: MapEdge, nodesByKey: ReadonlyMap<string, MapNode>, nodesByColumn: ReadonlyMap<number, readonly MapNode[]>): number | null {
+function rowUnder(
+  edge: MapEdge,
+  nodesByKey: ReadonlyMap<string, MapNode>,
+  nodesByColumn: ReadonlyMap<number, readonly MapNode[]>,
+): number | null {
   const from = nodesByKey.get(edge.from)
   const to = nodesByKey.get(edge.to)
   if (from === undefined || to === undefined || to.column <= from.column + 1) {
@@ -235,7 +263,11 @@ function untangle(
   points: readonly ProgressPoint[],
   choices: ReadonlyMap<string, StoredChoice>,
 ) {
-  const optionRank = new Map(points.flatMap(point => (choices.get(point.choiceId)?.options ?? []).map((option, rank) => [`${point.key} ${option.id}`, rank] as const)))
+  const optionRank = new Map(
+    points.flatMap(point =>
+      (choices.get(point.choiceId)?.options ?? []).map((option, rank) => [`${point.key} ${option.id}`, rank] as const),
+    ),
+  )
   const columnCount = Math.max(0, ...columns.values()) + 1
   // Each column's points, gathered once for every sweep.
   const keysByColumn = grouped(columns, ([, column]) => column)

@@ -39,7 +39,9 @@ export function journalOf(project: ProjectDocument, held: HeldValues, endingIds:
     const counter = counters.get(id)
     if (counter !== undefined) {
       const count = Object.hasOwn(held.counters, id) ? held.counters[id] ?? 0 : counter.initial
-      return count === 0 && whileNotZero.has(id) ? [] : [{ id, name: counter.name, kind: 'counter', items: [shownAmount(count, counter, project.locale)] }]
+      return count === 0 && whileNotZero.has(id)
+        ? []
+        : [{ id, name: counter.name, kind: 'counter', items: [shownAmount(count, counter, project.locale)] }]
     }
     return []
   })
@@ -51,5 +53,10 @@ export function journalOf(project: ProjectDocument, held: HeldValues, endingIds:
 /** Whether the story shows players anything at all, now: otherwise the menu offers no journal. */
 export function hasJournal(project: ProjectDocument, endingIds: readonly string[]): boolean {
   const { always, afterAnEnding, endings } = project.shown
-  return always.length > 0 || shownWhileNotZero(project.shown).length > 0 || endings === 'always' || (endingIds.length > 0 && (afterAnEnding.length > 0 || endings === 'afterAnEnding'))
+  return (
+    always.length > 0
+    || shownWhileNotZero(project.shown).length > 0
+    || endings === 'always'
+    || (endingIds.length > 0 && (afterAnEnding.length > 0 || endings === 'afterAnEnding'))
+  )
 }

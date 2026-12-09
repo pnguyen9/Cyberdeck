@@ -37,7 +37,8 @@ const ALLOWED_PROPERTIES = new Set([
 const ALLOWED_PREFIXES = ['border', 'outline', 'padding', 'animation', 'transition', 'text-decoration', '-webkit-text-stroke']
 
 /** Anything that could load, run or escape: refused wherever it appears in a value. */
-const FORBIDDEN_IN_VALUES = /url\s*\(|image(-set)?\s*\(|cross-fade\s*\(|element\s*\(|expression\s*\(|attr\s*\(|var\s*\(|javascript:|[\\<>@]/i
+const FORBIDDEN_IN_VALUES =
+  /url\s*\(|image(-set)?\s*\(|cross-fade\s*\(|element\s*\(|expression\s*\(|attr\s*\(|var\s*\(|javascript:|[\\<>@]/i
 
 /** Larger text would no longer fit the two lines of the text box, even cut shorter. */
 const MAXIMUM_FONT_SCALE = 1.5
@@ -136,7 +137,9 @@ function check(source: string): CheckedCss {
           return []
         }
         const declarations = checkDeclarations(step.body, keyframeNames, dropped)
-        return declarations.length === 0 ? [] : [`${step.prelude} { ${declarations.map(([property, value]) => `${property}: ${value};`).join(' ')} }`]
+        return declarations.length === 0
+          ? []
+          : [`${step.prelude} { ${declarations.map(([property, value]) => `${property}: ${value};`).join(' ')} }`]
       })
       rules.push(`@keyframes author-${keyframes} { ${steps.join(' ')} }`)
       continue
@@ -161,7 +164,8 @@ function check(source: string): CheckedCss {
       declarations.forEach(([property, value]) => properties.set(property, value))
       propertiesByClass.set(name, properties)
     }
-    rules.push(`${names.map(name => `.author-${name}`).join(', ')} { ${declarations.map(([property, value]) => `${property}: ${value};`).join(' ')} }`)
+    const classSelectors = names.map(name => `.author-${name}`).join(', ')
+    rules.push(`${classSelectors} { ${declarations.map(([property, value]) => `${property}: ${value};`).join(' ')} }`)
   }
   const widthScales = new Map([...propertiesByClass].flatMap(([name, properties]) => {
     const scale = widthScaleOf(properties)
@@ -253,7 +257,11 @@ function reasonToLeaveOut(property: string, value: string): LeftOutReason | null
   }
   // Font names alone may be quoted, "Times New Roman"; a quote anywhere else could hide the end of a value.
   const quotes = value.match(/["']/g)?.length ?? 0
-  if (FORBIDDEN_IN_VALUES.test(value) || /[{}]|\/\*|src\s*\(/i.test(value) || (quotes > 0 && (property !== 'font-family' || quotes % 2 !== 0))) {
+  if (
+    FORBIDDEN_IN_VALUES.test(value)
+    || /[{}]|\/\*|src\s*\(/i.test(value)
+    || (quotes > 0 && (property !== 'font-family' || quotes % 2 !== 0))
+  ) {
     return { code: 'loadsOrComputes' }
   }
   if (property === 'display' && !/^(inline|inline-block)$/i.test(value)) {

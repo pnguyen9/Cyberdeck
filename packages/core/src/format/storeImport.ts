@@ -107,7 +107,10 @@ export function storeImport(
   }
   const splitPlace = listPlaceSplitter(lists.names())
   /** A place of a list as written: a number, or a counter's name. */
-  const listPlace = (written: string): ListPlace => /^\d+$/.test(written.trim()) ? { type: 'number', number: Number(written.trim()) } : { type: 'counter', counterId: counters.find(written).id }
+  const listPlace = (written: string): ListPlace =>
+    /^\d+$/.test(written.trim())
+      ? { type: 'number', number: Number(written.trim()) }
+      : { type: 'counter', counterId: counters.find(written).id }
   /** A value as written: itself, or in braces what a place, a decision or a counter holds. */
   const listValue = (written: string): ListValue => {
     const braced = valueNamedIn(written)
@@ -137,7 +140,9 @@ export function storeImport(
   // lists hold at first, what the story writes in them, and every value of a decision it copies there.
   const gridCharacters = importedNodes.flatMap(node => node.type === 'grid' && node.character !== null ? [node.character] : [])
   if (gridCharacters.length > 0) {
-    const written = importedNodes.flatMap(node => node.type === 'listAdd' ? [node.value] : node.type === 'set' && splitPlace(node.decision) !== null ? [node.value] : [])
+    const written = importedNodes.flatMap(node =>
+      node.type === 'listAdd' ? [node.value] : node.type === 'set' && splitPlace(node.decision) !== null ? [node.value] : [],
+    )
     const tileNames = new Set([
       ...lists.all().flatMap(list => list.initial),
       ...written.filter(value => valueNamedIn(value) === null).map(value => value.trim()),
@@ -173,7 +178,8 @@ export function storeImport(
 
   const endings = new NameRegistry(project.endings, environment)
   const memories = new NameRegistry(project.memories, environment)
-  const toCondition = (condition: Condition) => storeCondition(condition, decisions, counters, endings, memories, { lists, splitPlace, listPlace, listValue })
+  const toCondition = (condition: Condition) =>
+    storeCondition(condition, decisions, counters, endings, memories, { lists, splitPlace, listPlace, listValue })
   const styles = new StyleRegistry(project.styles, result.styles, environment, new Set(checkAuthorCss(project.css).classes))
   // Plays may name scenes written further down: every scene has its identifier before any node is stored.
   const sceneIds = new Map(knownScenes.map(scene => [normalizeName(scene.name), scene.id]))
@@ -196,7 +202,9 @@ export function storeImport(
           text: node.text,
           commandsBefore: node.directivesBefore.map(toCommand),
           inlineCommands: node.inlineDirectives.map(directive => ({ offset: directive.offset, ...toCommand(directive) })),
-          ...(node.styles === undefined ? {} : { styles: node.styles.map(span => ({ start: span.start, end: span.end, styleId: styles.idOf(span.style) })) }),
+          ...(node.styles === undefined
+            ? {}
+            : { styles: node.styles.map(span => ({ start: span.start, end: span.end, styleId: styles.idOf(span.style) })) }),
         }
       case 'stage':
         return { type: 'stage', id, commands: node.directives.map(toCommand) }
@@ -242,22 +250,48 @@ export function storeImport(
         // `[set: Board 3 = cat]`: a place of a list.
         const placed = splitPlace(node.decision)
         if (placed !== null) {
-          return { type: 'list', id, listId: lists.find(placed.list).id, change: { type: 'set', place: listPlace(placed.place), value: listValue(node.value) } }
+          return {
+            type: 'list',
+            id,
+            listId: lists.find(placed.list).id,
+            change: { type: 'set', place: listPlace(placed.place), value: listValue(node.value) },
+          }
         }
         const counter = counters.get(node.decision)
         if (counter !== undefined) {
           const copied = readCounterValue(node.value)
           const fromPlace = copied === null ? null : splitPlace(copied.counter)
           if (fromPlace !== null) {
-            return { type: 'count', id, counterId: counter.id, operation: 'set', amount: 0, fromItem: { listId: lists.find(fromPlace.list).id, place: listPlace(fromPlace.place) } }
+            return {
+              type: 'count',
+              id,
+              counterId: counter.id,
+              operation: 'set',
+              amount: 0,
+              fromItem: { listId: lists.find(fromPlace.list).id, place: listPlace(fromPlace.place) },
+            }
           }
           if (copied !== null) {
-            return { type: 'count', id, counterId: counter.id, operation: 'set', amount: 0, from: { counterId: counters.find(copied.counter).id, factor: copied.factor } }
+            return {
+              type: 'count',
+              id,
+              counterId: counter.id,
+              operation: 'set',
+              amount: 0,
+              from: { counterId: counters.find(copied.counter).id, factor: copied.factor },
+            }
           }
           const random = readRandom(node.value)
           return random === null
             ? { type: 'count', id, counterId: counter.id, operation: 'set', amount: unitsOf(amountOf(node.value), counter) }
-            : { type: 'count', id, counterId: counter.id, operation: 'random', amount: unitsOf(random.minimum, counter), maximum: unitsOf(random.maximum, counter) }
+            : {
+                type: 'count',
+                id,
+                counterId: counter.id,
+                operation: 'random',
+                amount: unitsOf(random.minimum, counter),
+                maximum: unitsOf(random.maximum, counter),
+              }
         }
         const decision = decisions.find(node.decision)
         const copied = valueNamedIn(node.value)
@@ -296,12 +330,21 @@ export function storeImport(
           id,
           listId: lists.find(node.list).id,
           end: node.end,
-          into: decisions.has(node.into) ? { type: 'decision', decisionId: decisions.find(node.into).id } : { type: 'counter', counterId: counters.find(node.into).id },
+          into: decisions.has(node.into)
+            ? { type: 'decision', decisionId: decisions.find(node.into).id }
+            : { type: 'counter', counterId: counters.find(node.into).id },
         }
       case 'askNumber': {
         const counter = counters.find(node.counter)
         const bound = (written: AskBound | null) => written === null ? null : storedBound(written, counter)
-        return { type: 'askNumber', id, counterId: counter.id, defaultAmount: unitsOf(node.defaultAmount, counter), minimum: bound(node.minimum), maximum: bound(node.maximum) }
+        return {
+          type: 'askNumber',
+          id,
+          counterId: counter.id,
+          defaultAmount: unitsOf(node.defaultAmount, counter),
+          minimum: bound(node.minimum),
+          maximum: bound(node.maximum),
+        }
       }
       case 'gauge': {
         const counter = node.counter === null ? null : counters.find(node.counter)
@@ -311,7 +354,14 @@ export function storeImport(
       case 'add': {
         const counter = counters.find(node.counter)
         if (node.from !== undefined) {
-          return { type: 'count', id, counterId: counter.id, operation: 'add', amount: 0, from: { counterId: counters.find(node.from.counter).id, factor: node.from.factor } }
+          return {
+            type: 'count',
+            id,
+            counterId: counter.id,
+            operation: 'add',
+            amount: 0,
+            from: { counterId: counters.find(node.from.counter).id, factor: node.from.factor },
+          }
         }
         return { type: 'count', id, counterId: counter.id, operation: 'add', amount: unitsOf(node.amount, counter) }
       }
@@ -320,14 +370,24 @@ export function storeImport(
           return { type: 'list', id, listId: lists.find(node.decision).id, change: { type: 'clear' } }
         }
         const decision = decisions.find(node.decision)
-        return { type: 'unset', id, decisionId: decision.id, valueId: node.value === null ? null : decisions.findValue(decision, node.value).id }
+        return {
+          type: 'unset',
+          id,
+          decisionId: decision.id,
+          valueId: node.value === null ? null : decisions.findValue(decision, node.value).id,
+        }
       }
       case 'definition':
         return {
           type: 'definition',
           id,
           kind: node.kind,
-          definedId: node.kind === 'decision' ? decisions.find(node.name).id : node.kind === 'counter' ? counters.find(node.name).id : styles.idOf(node.name),
+          definedId:
+            node.kind === 'decision'
+              ? decisions.find(node.name).id
+              : node.kind === 'counter'
+                ? counters.find(node.name).id
+                : styles.idOf(node.name),
         }
       case 'ending':
         return { type: 'ending', id, endingId: endings.idOf(node.name) }
@@ -386,7 +446,11 @@ export function storeImport(
 
 /** Endings with what players read of them in a language, as `[ending: Name = shown as]` says. */
 function withEndingNames(endings: readonly Ending[], nodes: readonly StoryNode[], language: string): Ending[] {
-  const shownAs = new Map(nodes.flatMap(node => node.type === 'ending' && node.shownAs !== undefined ? [[normalizeName(node.name), node.shownAs] as const] : []))
+  const shownAs = new Map(
+    nodes.flatMap(node =>
+      node.type === 'ending' && node.shownAs !== undefined ? [[normalizeName(node.name), node.shownAs] as const] : [],
+    ),
+  )
   return endings.map(ending => {
     const name = shownAs.get(normalizeName(ending.name))
     return name === undefined ? ending : { ...ending, translations: { ...ending.translations, [language]: name } }
@@ -399,7 +463,12 @@ function withEndingNames(endings: readonly Ending[], nodes: readonly StoryNode[]
  * `[shown while not zero]` changes nothing for a decision, shown only while it holds something
  * anyway, nor for the endings reached, none until one is: they are shown always, or once an ending is reached.
  */
-export function shownWith(shown: ShownToPlayers, declarations: readonly ShownDeclaration[], decisions: readonly Decision[], counters: readonly Counter[]): ShownToPlayers {
+export function shownWith(
+  shown: ShownToPlayers,
+  declarations: readonly ShownDeclaration[],
+  decisions: readonly Decision[],
+  counters: readonly Counter[],
+): ShownToPlayers {
   const idsByName = new Map([...decisions, ...counters].map(entry => [normalizeName(entry.name), entry.id]))
   const counterIds = new Set(counters.map(counter => counter.id))
   let result = shown
@@ -424,7 +493,12 @@ export function shownWith(shown: ShownToPlayers, declarations: readonly ShownDec
 class StyleRegistry {
   private readonly styles: TextStyle[]
 
-  constructor(existing: readonly TextStyle[], declared: readonly StyleDeclaration[], private readonly environment: Environment, private readonly cssClasses: ReadonlySet<string> = new Set()) {
+  constructor(
+    existing: readonly TextStyle[],
+    declared: readonly StyleDeclaration[],
+    private readonly environment: Environment,
+    private readonly cssClasses: ReadonlySet<string> = new Set(),
+  ) {
     this.styles = [...existing]
     for (const declaration of declared) {
       const properties = declaration.properties as StyleProperty[]
@@ -480,9 +554,20 @@ class DecisionRegistry {
     const index = this.decisions.findIndex(candidate => normalizeName(candidate.name) === normalizeName(name))
     const existing = this.decisions[index]
     // A value written twice, whatever its case, is one value.
-    const distinctNames = valueNames.filter((valueName, valueIndex) => valueNames.findIndex(other => normalizeName(other) === normalizeName(valueName)) === valueIndex)
-    const values = distinctNames.map(valueName => existing?.values.find(value => normalizeName(value.name) === normalizeName(valueName)) ?? { id: this.environment.createId(), name: valueName })
-    const decision: Decision = { id: existing?.id ?? this.environment.createId(), name, multiple, values, ...(lasting ? { lasting: true as const } : {}) }
+    const distinctNames = valueNames.filter(
+      (valueName, valueIndex) => valueNames.findIndex(other => normalizeName(other) === normalizeName(valueName)) === valueIndex,
+    )
+    const values = distinctNames.map(valueName => {
+      const known = existing?.values.find(value => normalizeName(value.name) === normalizeName(valueName))
+      return known ?? { id: this.environment.createId(), name: valueName }
+    })
+    const decision: Decision = {
+      id: existing?.id ?? this.environment.createId(),
+      name,
+      multiple,
+      values,
+      ...(lasting ? { lasting: true as const } : {}),
+    }
     if (existing === undefined) {
       this.decisions.push(decision)
     } else {
@@ -524,7 +609,9 @@ class DecisionRegistry {
   findValue(decision: Decision, valueName: string): DecisionValue {
     const value = decision.values.find(candidate => normalizeName(candidate.name) === normalizeName(valueName))
     if (value === undefined) {
-      throw new Error(`Unknown value "${valueName}" of decision "${decision.name}": check the import with checkReferences before storing it`)
+      throw new Error(
+        `Unknown value "${valueName}" of decision "${decision.name}": check the import with checkReferences before storing it`,
+      )
     }
     return value
   }
@@ -538,7 +625,11 @@ class DecisionRegistry {
 class CounterRegistry {
   private readonly counters: Counter[]
 
-  constructor(existing: readonly Counter[], private readonly environment: Environment, private readonly isDecision: (name: string) => boolean = () => false) {
+  constructor(
+    existing: readonly Counter[],
+    private readonly environment: Environment,
+    private readonly isDecision: (name: string) => boolean = () => false,
+  ) {
     this.counters = [...existing]
   }
 
@@ -660,7 +751,14 @@ interface ListReading {
   listValue: (written: string) => ListValue
 }
 
-function storeCondition(condition: Condition, decisions: DecisionRegistry, counters: CounterRegistry, endings: NameRegistry, memories: NameRegistry, reading: ListReading): StoredCondition {
+function storeCondition(
+  condition: Condition,
+  decisions: DecisionRegistry,
+  counters: CounterRegistry,
+  endings: NameRegistry,
+  memories: NameRegistry,
+  reading: ListReading,
+): StoredCondition {
   switch (condition.type) {
     case 'is': {
       const placed = reading.splitPlace(condition.decision)
@@ -668,20 +766,43 @@ function storeCondition(condition: Condition, decisions: DecisionRegistry, count
         const operator = condition.negated ? '!=' : '='
         const other = valueNamedIn(condition.value)
         if (other !== null) {
-          return { type: 'listSize', listId: reading.lists.find(placed.list).id, operator, amount: 0, otherCounterId: counters.find(other).id }
+          return {
+            type: 'listSize',
+            listId: reading.lists.find(placed.list).id,
+            operator,
+            amount: 0,
+            otherCounterId: counters.find(other).id,
+          }
         }
         return { type: 'listSize', listId: reading.lists.find(placed.list).id, operator, amount: readAmount(condition.value) ?? 0 }
       }
       if (placed !== null) {
-        return { type: 'listItem', listId: reading.lists.find(placed.list).id, place: reading.listPlace(placed.place), value: reading.listValue(condition.value), negated: condition.negated }
+        return {
+          type: 'listItem',
+          listId: reading.lists.find(placed.list).id,
+          place: reading.listPlace(placed.place),
+          value: reading.listValue(condition.value),
+          negated: condition.negated,
+        }
       }
       const counter = counters.get(condition.decision)
       if (counter !== undefined) {
         const other = valueNamedIn(condition.value)
         if (other !== null) {
-          return { type: 'counter', counterId: counter.id, operator: condition.negated ? '!=' : '=', amount: 0, otherCounterId: counters.find(other).id }
+          return {
+            type: 'counter',
+            counterId: counter.id,
+            operator: condition.negated ? '!=' : '=',
+            amount: 0,
+            otherCounterId: counters.find(other).id,
+          }
         }
-        return { type: 'counter', counterId: counter.id, operator: condition.negated ? '!=' : '=', amount: unitsOf(amountOf(condition.value), counter) }
+        return {
+          type: 'counter',
+          counterId: counter.id,
+          operator: condition.negated ? '!=' : '=',
+          amount: unitsOf(amountOf(condition.value), counter),
+        }
       }
       const decision = decisions.find(condition.decision)
       return { type: 'is', decisionId: decision.id, valueId: decisions.findValue(decision, condition.value).id, negated: condition.negated }
@@ -696,7 +817,13 @@ function storeCondition(condition: Condition, decisions: DecisionRegistry, count
       }
       const counter = counters.find(condition.counter)
       if (condition.other !== undefined) {
-        return { type: 'counter', counterId: counter.id, operator: condition.operator, amount: 0, otherCounterId: counters.find(condition.other).id }
+        return {
+          type: 'counter',
+          counterId: counter.id,
+          operator: condition.operator,
+          amount: 0,
+          otherCounterId: counters.find(condition.other).id,
+        }
       }
       return { type: 'counter', counterId: counter.id, operator: condition.operator, amount: unitsOf(condition.amount, counter) }
     }
@@ -706,7 +833,10 @@ function storeCondition(condition: Condition, decisions: DecisionRegistry, count
       return { type: 'endingSeen', endingId: endings.idOf(condition.ending), negated: condition.negated }
     case 'and':
     case 'or':
-      return { type: condition.type, conditions: condition.conditions.map(part => storeCondition(part, decisions, counters, endings, memories, reading)) }
+      return {
+        type: condition.type,
+        conditions: condition.conditions.map(part => storeCondition(part, decisions, counters, endings, memories, reading)),
+      }
     case 'invalid':
       throw new Error(`Invalid condition "${condition.text}": the import reported it as an error`)
   }

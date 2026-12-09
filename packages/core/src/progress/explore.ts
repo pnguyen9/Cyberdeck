@@ -46,7 +46,11 @@ type Repeats = ReadonlyMap<string, { times: number; scope: string }>
  * drawn. `isWhole` is false when some choice or ending is not on the map: past a grid, or opened by
  * values no search gathered in time, measured on `now`, the time in milliseconds.
  */
-export function exploreStory(story: PlayableStory, now: () => number, memory: ExploringMemory = { memoryIds: [], endingIds: [] }): { progress: ProgressData; isWhole: boolean } {
+export function exploreStory(
+  story: PlayableStory,
+  now: () => number,
+  memory: ExploringMemory = { memoryIds: [], endingIds: [] },
+): { progress: ProgressData; isWhole: boolean } {
   const points = new Map<string, ProgressPoint>()
   const endingIds: string[] = []
   const budget: StopBudget = { stops: MAXIMUM_STOPS }
@@ -58,7 +62,11 @@ export function exploreStory(story: PlayableStory, now: () => number, memory: Ex
   /** Where a choice is: the choice, and in a scene, where the scene was played from. */
   const choicePlaceOf = (state: RuntimeState, choiceId: string) => `${choiceId}:${JSON.stringify(state.page?.playedFrom ?? [])}`
   /** The chapter each `[play]` is written in: a scene's choices count in the chapter that played it. */
-  const chapterOfPlay = new Map(story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes).flatMap(node => node.type === 'play' ? [[node.id, chapter.id] as const] : [])))
+  const chapterOfPlay = new Map(
+    story.chapters.flatMap(chapter =>
+      flattenStoredNodes(chapter.nodes).flatMap(node => (node.type === 'play' ? [[node.id, chapter.id] as const] : [])),
+    ),
+  )
   /**
    * Where a choice is on a path: its place, and the round of its chapter, the most times a choice of
    * that chapter, or of a scene it played, was reached on the path.
@@ -76,7 +84,15 @@ export function exploreStory(story: PlayableStory, now: () => number, memory: Ex
   const recordPoint = (state: RuntimeState, choiceId: string, pointKey: string, offered: readonly { id: string }[]) => {
     let point = points.get(pointKey)
     if (point === undefined) {
-      point = { key: pointKey, chapterId: required(state.page).chapterId, choiceId, reachedAt: EXPLORED_AT, save: toSave(story, state, EXPLORED_AT), taken: [], offeredIn: {} }
+      point = {
+        key: pointKey,
+        chapterId: required(state.page).chapterId,
+        choiceId,
+        reachedAt: EXPLORED_AT,
+        save: toSave(story, state, EXPLORED_AT),
+        taken: [],
+        offeredIn: {},
+      }
       points.set(pointKey, point)
     }
     const offeredIn = point.offeredIn ?? {}
@@ -106,7 +122,9 @@ export function exploreStory(story: PlayableStory, now: () => number, memory: Ex
     link(arrivedBy, { type: 'end', endingId })
   }
 
-  const queue: ({ runtime: StoryRuntime; arrivedBy: PendingOption | null; repeats: Repeats } | undefined)[] = [{ runtime: startedRuntime(story, memory), arrivedBy: null, repeats: new Map() }]
+  const queue: ({ runtime: StoryRuntime; arrivedBy: PendingOption | null; repeats: Repeats } | undefined)[] = [
+    { runtime: startedRuntime(story, memory), arrivedBy: null, repeats: new Map() },
+  ]
   for (let next = 0; next < queue.length && budget.stops > 0; next++) {
     const { runtime, arrivedBy, repeats } = required(queue[next])
     // A path played is let go of: a large story explores thousands.
@@ -137,7 +155,8 @@ export function exploreStory(story: PlayableStory, now: () => number, memory: Ex
     if (exploredStates.size > MAXIMUM_STATES) {
       break
     }
-    const branch = (optionId: string, from: PendingOption | null) => queue.push({ runtime: branchFrom(story, memory, runtime, state, optionId, budget), arrivedBy: from, repeats: here.repeats })
+    const branch = (optionId: string, from: PendingOption | null) =>
+      queue.push({ runtime: branchFrom(story, memory, runtime, state, optionId, budget), arrivedBy: from, repeats: here.repeats })
     if (!makesMapPoints(runtime.snapshot.stage)) {
       gameChoiceIds.add(step.choice.id)
       if (isNewState) {
@@ -156,7 +175,8 @@ export function exploreStory(story: PlayableStory, now: () => number, memory: Ex
   // What the broad exploration missed, a choice or an ending some values open, is searched for on its
   // own, the paths nearest to those values first, and its way drawn.
   const nodes = story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes))
-  const isMissing = (node: (typeof nodes)[number]) => (node.type === 'ending' && !endingIds.includes(node.endingId))
+  const isMissing = (node: (typeof nodes)[number]) =>
+    (node.type === 'ending' && !endingIds.includes(node.endingId))
     || (node.type === 'choice' && !gameChoiceIds.has(node.id) && ![...points.values()].some(point => point.choiceId === node.id))
   const searchEndsAt = now() + SEARCH_MILLISECONDS
   for (const target of nodes) {

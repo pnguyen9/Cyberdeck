@@ -48,8 +48,10 @@ const string: Check<string> = (value, path) => typeof value === 'string' ? value
 const boolean: Check<boolean> = (value, path) => typeof value === 'boolean' ? value : fail(path, 'true or false')
 const finiteNumber: Check<number> = (value, path) => typeof value === 'number' && Number.isFinite(value) ? value : fail(path, 'a number')
 const integer: Check<number> = (value, path) => Number.isSafeInteger(value) ? value as number : fail(path, 'a whole number')
-const percentage: Check<number> = (value, path) => finiteNumber(value, path) >= 0 && (value as number) <= 100 ? value as number : fail(path, 'a percentage')
-const duration: Check<number> = (value, path) => finiteNumber(value, path) >= 0 && (value as number) <= 600_000 ? value as number : fail(path, 'a duration')
+const percentage: Check<number> = (value, path) =>
+  finiteNumber(value, path) >= 0 && (value as number) <= 100 ? (value as number) : fail(path, 'a percentage')
+const duration: Check<number> = (value, path) =>
+  finiteNumber(value, path) >= 0 && (value as number) <= 600_000 ? (value as number) : fail(path, 'a duration')
 
 function fail(path: string, expected: string): never {
   throw new DocumentError(path, expected)
@@ -75,7 +77,9 @@ function record(value: unknown, path: string): Record<string, unknown> {
 function object<Shape extends object>(shape: { [Key in keyof Shape]: Check<Shape[Key]> }): Check<Shape> {
   return (value, path) => {
     const fields = record(value, path)
-    return Object.fromEntries(Object.entries(shape).map(([key, check]) => [key, (check as Check<unknown>)(fields[key], `${path}.${key}`)])) as Shape
+    return Object.fromEntries(
+      Object.entries(shape).map(([key, check]) => [key, (check as Check<unknown>)(fields[key], `${path}.${key}`)]),
+    ) as Shape
   }
 }
 
@@ -89,10 +93,14 @@ function withFlag<Shape extends object, Field extends string>(field: Field, chec
 }
 
 /** A field kept only when there is one: a later version's, which earlier documents do not have. */
-function withOptional<Shape extends object, Field extends string, Value>(field: Field, fieldCheck: Check<Value>, check: Check<Shape>): Check<Shape & { [Key in Field]?: Value }> {
+function withOptional<Shape extends object, Field extends string, Value>(
+  field: Field,
+  fieldCheck: Check<Value>,
+  check: Check<Shape>,
+): Check<Shape & { [Key in Field]?: Value }> {
   return (value, path) => {
     const written = record(value, path)[field]
-    return (written === undefined ? check(value, path) : { ...check(value, path), [field]: fieldCheck(written, `${path}.${field}`) })
+    return written === undefined ? check(value, path) : { ...check(value, path), [field]: fieldCheck(written, `${path}.${field}`) }
   }
 }
 
@@ -115,18 +123,25 @@ function withDecimals<Shape extends object>(check: Check<Shape>): Check<Shape & 
 }
 
 /** A language code, as a key or a value: letters, then subtags, nothing that could leave a folder. */
-const languageCode: Check<string> = (value, path) => typeof value === 'string' && /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,3}$/.test(value) ? value : fail(path, 'a language code')
+const languageCode: Check<string> = (value, path) =>
+  typeof value === 'string' && /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,3}$/.test(value) ? value : fail(path, 'a language code')
 
 /** An object whose keys are language codes, each value checked. */
 function byLanguage<Value>(check: Check<Value>): Check<Record<string, Value>> {
-  return (value, path) => Object.fromEntries(Object.entries(record(value, path)).map(([key, item]) => [languageCode(key, `${path} key`), check(item, `${path}.${key}`)]))
+  return (value, path) =>
+    Object.fromEntries(
+      Object.entries(record(value, path)).map(([key, item]) => [languageCode(key, `${path} key`), check(item, `${path}.${key}`)]),
+    )
 }
 
 /** Properties this version draws; those a newer version adds are dropped, the text shown without them. */
 const styleProperties: Check<(typeof STYLE_PROPERTIES)[number][]> = (value, path) =>
-  array(string)(value, path).filter((property): property is (typeof STYLE_PROPERTIES)[number] => (STYLE_PROPERTIES as readonly string[]).includes(property))
+  array(string)(value, path).filter((property): property is (typeof STYLE_PROPERTIES)[number] =>
+    (STYLE_PROPERTIES as readonly string[]).includes(property),
+  )
 
-const formatVersion: Check<string> = (value, path) => isSupportedFormatVersion(string(value, path)) ? value as string : fail(path, 'a format version this player reads')
+const formatVersion: Check<string> = (value, path) =>
+  isSupportedFormatVersion(string(value, path)) ? (value as string) : fail(path, 'a format version this player reads')
 
 /** A bound of a number asked for: a number, or a counter. */
 const askBound: Check<StoredAskBound> = (value, path) => {
@@ -164,7 +179,9 @@ const placement: Check<Placement> = (value, path) => {
 function movesSomewhere(check: Check<Extract<StageCommand, { type: 'move' }>>): Check<Extract<StageCommand, { type: 'move' }>> {
   return (value, path) => {
     const move = check(value, path)
-    return move.placement === null && move.depth === 'middle' ? fail(`${path}.placement`, 'a position, which a move to the middle depth names') : move
+    return move.placement === null && move.depth === 'middle'
+      ? fail(`${path}.placement`, 'a position, which a move to the middle depth names')
+      : move
   }
 }
 
@@ -185,11 +202,31 @@ const STAGE_COMMANDS: { [Type in StageCommand['type']]: Check<Extract<StageComma
   sound: object({ type: oneOf('sound'), soundId: string }),
   voice: object({ type: oneOf('voice'), soundId: string }),
   video: object({ type: oneOf('video'), videoId: string }),
-  enter: withValueFrom(object({ type: oneOf('enter'), characterId: string, expressionId: string, placement, facing: nullable(facing), depth: nullable(depth), animation })),
+  enter: withValueFrom(
+    object({
+      type: oneOf('enter'),
+      characterId: string,
+      expressionId: string,
+      placement,
+      facing: nullable(facing),
+      depth: nullable(depth),
+      animation,
+    }),
+  ),
   exit: object({ type: oneOf('exit'), characterId: string, animation }),
-  move: movesSomewhere(object({ type: oneOf('move'), characterId: string, placement: nullable(placement), depth: nullable(depth), animation })),
-  expression: withOptional('turn', withFlag('wait', object({ durationMs: duration })), withValueFrom(object({ type: oneOf('expression'), characterId: string, expressionId: string }))),
-  wait: object({ type: oneOf('wait'), seconds: (value, path) => finiteNumber(value, path) >= 0 && (value as number) <= 600 ? value as number : fail(path, 'at most ten minutes, in seconds') }),
+  move: movesSomewhere(
+    object({ type: oneOf('move'), characterId: string, placement: nullable(placement), depth: nullable(depth), animation }),
+  ),
+  expression: withOptional(
+    'turn',
+    withFlag('wait', object({ durationMs: duration })),
+    withValueFrom(object({ type: oneOf('expression'), characterId: string, expressionId: string })),
+  ),
+  wait: object({
+    type: oneOf('wait'),
+    seconds: (value, path) =>
+      finiteNumber(value, path) >= 0 && (value as number) <= 600 ? (value as number) : fail(path, 'at most ten minutes, in seconds'),
+  }),
 }
 
 const stageCommand: Check<StageCommand> = (value, path) => {
@@ -216,17 +253,34 @@ function condition(value: unknown, path: string, depth: number): StoredCondition
     return object({ type: oneOf('endingSeen'), endingId: string, negated: boolean })(value, path)
   }
   if (fields.type === 'counter') {
-    return withOptional('otherCounterId', string, object({ type: oneOf('counter'), counterId: string, operator: oneOf('=', '!=', '<', '<=', '>', '>='), amount: integer }))(value, path)
+    return withOptional(
+      'otherCounterId',
+      string,
+      object({ type: oneOf('counter'), counterId: string, operator: oneOf('=', '!=', '<', '<=', '>', '>='), amount: integer }),
+    )(value, path)
   }
   if (fields.type === 'listItem') {
-    return { type: 'listItem', listId: string(fields.listId, `${path}.listId`), place: listPlace(fields.place, `${path}.place`), value: listValue(fields.value, `${path}.value`), negated: boolean(fields.negated, `${path}.negated`) }
+    return {
+      type: 'listItem',
+      listId: string(fields.listId, `${path}.listId`),
+      place: listPlace(fields.place, `${path}.place`),
+      value: listValue(fields.value, `${path}.value`),
+      negated: boolean(fields.negated, `${path}.negated`),
+    }
   }
   if (fields.type === 'listSize') {
-    return withOptional('otherCounterId', string, object({ type: oneOf('listSize'), listId: string, operator: oneOf('=', '!=', '<', '<=', '>', '>='), amount: integer }))(value, path)
+    return withOptional(
+      'otherCounterId',
+      string,
+      object({ type: oneOf('listSize'), listId: string, operator: oneOf('=', '!=', '<', '<=', '>', '>='), amount: integer }),
+    )(value, path)
   }
   if (fields.type === 'and' || fields.type === 'or') {
     const conditions = Array.isArray(fields.conditions) ? fields.conditions : fail(`${path}.conditions`, 'a list')
-    return { type: fields.type, conditions: conditions.map((part, index) => condition(part, `${path}.conditions[${String(index)}]`, depth + 1)) }
+    return {
+      type: fields.type,
+      conditions: conditions.map((part, index) => condition(part, `${path}.conditions[${String(index)}]`, depth + 1)),
+    }
   }
   return fail(`${path}.type`, 'is, counter, remembered, endingSeen, and or or')
 }
@@ -263,7 +317,17 @@ function node(value: unknown, path: string, depth: number): StoredNode {
         type: oneOf('choice'),
         id: string,
         decisionId: string,
-        options: array(withFlag('timeout', object({ id: string, text: string, valueId: string, condition: (option, optionPath) => option === null ? null : condition(option, optionPath, 0) }))),
+        options: array(
+          withFlag(
+            'timeout',
+            object({
+              id: string,
+              text: string,
+              valueId: string,
+              condition: (option, optionPath) => (option === null ? null : condition(option, optionPath, 0)),
+            }),
+          ),
+        ),
       })(value, path)
       if (fields.timeLimitMs !== undefined) {
         choice.timeLimitMs = duration(fields.timeLimitMs, `${path}.timeLimitMs`)
@@ -281,7 +345,16 @@ function node(value: unknown, path: string, depth: number): StoredNode {
       const listId = string(fields.listId, `${path}.listId`)
       switch (change.type) {
         case 'set':
-          return { type: 'list', id, listId, change: { type: 'set', place: listPlace(change.place, `${path}.change.place`), value: listValue(change.value, `${path}.change.value`) } }
+          return {
+            type: 'list',
+            id,
+            listId,
+            change: {
+              type: 'set',
+              place: listPlace(change.place, `${path}.change.place`),
+              value: listValue(change.value, `${path}.change.value`),
+            },
+          }
         case 'add':
           return { type: 'list', id, listId, change: { type: 'add', value: listValue(change.value, `${path}.change.value`) } }
         case 'shuffle':
@@ -292,8 +365,20 @@ function node(value: unknown, path: string, depth: number): StoredNode {
       }
     }
     case 'grid': {
-      const grid: Check<StoredGrid> = object({ type: oneOf('grid'), id: string, counterId: string, columns: integer, rows: integer, listId: string, characterId: nullable(string) })
-      return withOptional('markCounterId', string, withOptional('caption', string, withOptional('rowsFrom', string, withOptional('columnsFrom', string, grid))))(value, path)
+      const grid: Check<StoredGrid> = object({
+        type: oneOf('grid'),
+        id: string,
+        counterId: string,
+        columns: integer,
+        rows: integer,
+        listId: string,
+        characterId: nullable(string),
+      })
+      return withOptional(
+        'markCounterId',
+        string,
+        withOptional('caption', string, withOptional('rowsFrom', string, withOptional('columnsFrom', string, grid))),
+      )(value, path)
     }
     case 'take': {
       const into = record(fields.into, `${path}.into`)
@@ -302,7 +387,10 @@ function node(value: unknown, path: string, depth: number): StoredNode {
         id: string(fields.id, `${path}.id`),
         listId: string(fields.listId, `${path}.listId`),
         end: oneOf('first', 'last')(fields.end, `${path}.end`),
-        into: into.type === 'decision' ? { type: 'decision', decisionId: string(into.decisionId, `${path}.into.decisionId`) } : { type: 'counter', counterId: string(into.counterId, `${path}.into.counterId`) },
+        into:
+          into.type === 'decision'
+            ? { type: 'decision', decisionId: string(into.decisionId, `${path}.into.decisionId`) }
+            : { type: 'counter', counterId: string(into.counterId, `${path}.into.counterId`) },
       }
     }
     case 'copy':
@@ -323,20 +411,39 @@ function node(value: unknown, path: string, depth: number): StoredNode {
         })),
       })(value, path)
     case 'askNumber':
-      return object({ type: oneOf('askNumber'), id: string, counterId: string, defaultAmount: integer, minimum: nullable(askBound), maximum: nullable(askBound) })(value, path)
+      return object({
+        type: oneOf('askNumber'),
+        id: string,
+        counterId: string,
+        defaultAmount: integer,
+        minimum: nullable(askBound),
+        maximum: nullable(askBound),
+      })(value, path)
     case 'set':
       return object({ type: oneOf('set'), id: string, decisionId: string, valueId: string })(value, path)
     case 'unset':
       return object({ type: oneOf('unset'), id: string, decisionId: string, valueId: nullable(string) })(value, path)
     case 'count': {
-      const count: StoredCount = object({ type: oneOf('count'), id: string, counterId: string, operation: oneOf('add', 'set', 'random'), amount: integer })(value, path)
+      const count: StoredCount = object({
+        type: oneOf('count'),
+        id: string,
+        counterId: string,
+        operation: oneOf('add', 'set', 'random'),
+        amount: integer,
+      })(value, path)
       if (fields.from !== undefined) {
         const from = record(fields.from, `${path}.from`)
-        count.from = { counterId: string(from.counterId, `${path}.from.counterId`), factor: finiteNumber(from.factor, `${path}.from.factor`) }
+        count.from = {
+          counterId: string(from.counterId, `${path}.from.counterId`),
+          factor: finiteNumber(from.factor, `${path}.from.factor`),
+        }
       }
       if (fields.fromItem !== undefined) {
         const fromItem = record(fields.fromItem, `${path}.fromItem`)
-        count.fromItem = { listId: string(fromItem.listId, `${path}.fromItem.listId`), place: listPlace(fromItem.place, `${path}.fromItem.place`) }
+        count.fromItem = {
+          listId: string(fromItem.listId, `${path}.fromItem.listId`),
+          place: listPlace(fromItem.place, `${path}.fromItem.place`),
+        }
       }
       if (count.operation === 'random') {
         const maximum = integer(fields.maximum, `${path}.maximum`)
@@ -359,7 +466,11 @@ function node(value: unknown, path: string, depth: number): StoredNode {
         return fail(path, `at most ${String(MAXIMUM_NESTING)} nested blocks`)
       }
       const nodes = Array.isArray(fields.nodes) ? fields.nodes : fail(`${path}.nodes`, 'a list')
-      return { type: 'loop', id: string(fields.id, `${path}.id`), nodes: nodes.map((inner, index) => node(inner, `${path}.nodes[${String(index)}]`, depth + 1)) }
+      return {
+        type: 'loop',
+        id: string(fields.id, `${path}.id`),
+        nodes: nodes.map((inner, index) => node(inner, `${path}.nodes[${String(index)}]`, depth + 1)),
+      }
     }
     case 'condition': {
       if (depth > MAXIMUM_NESTING) {
@@ -414,9 +525,16 @@ export const MAXIMUM_CSS_LENGTH = 200_000
 const css: Check<string> = (value, path) => string(value, path).length <= MAXIMUM_CSS_LENGTH ? value as string : ''
 
 export const checkProjectDocument: Check<ProjectDocument> = (value, path) => {
-  const project = checkProjectFields(typeof value === 'object' && value !== null && !Array.isArray(value) ? { ...LATER_PROJECT_FIELDS, ...value } : value, path)
+  const project = checkProjectFields(
+    typeof value === 'object' && value !== null && !Array.isArray(value) ? { ...LATER_PROJECT_FIELDS, ...value } : value,
+    path,
+  )
   // Lists, since 3.0: kept only by projects that have some.
-  return withOptional('characterFraming', oneOf('fullBody', 'upperBody'), withOptional('lists', array(object({ id: string, name: string, initial: array(string) })), () => project))(value, path)
+  return withOptional(
+    'characterFraming',
+    oneOf('fullBody', 'upperBody'),
+    withOptional('lists', array(object({ id: string, name: string, initial: array(string) })), () => project),
+  )(value, path)
 }
 
 /** A place in a list: a number from 1, or a counter. */
@@ -452,20 +570,37 @@ const checkProjectFields: Check<ProjectDocument> = object({
   languages: array(languageCode),
   chapterOrder: array(string),
   sceneOrder: array(string),
-  decisions: array(withFlag('lasting', withFlag('implicit', object({ id: string, name: string, multiple: boolean, values: array(object({ id: string, name: string })) })))),
-  counters: array(withOptional('clock', oneOf('hour', 'weekday', 'timeAway', 'now'), withDecimals(withFlag('lasting', withFlag('implicit', object({ id: string, name: string, initial: integer })))))),
+  decisions: array(
+    withFlag(
+      'lasting',
+      withFlag('implicit', object({ id: string, name: string, multiple: boolean, values: array(object({ id: string, name: string })) })),
+    ),
+  ),
+  counters: array(
+    withOptional(
+      'clock',
+      oneOf('hour', 'weekday', 'timeAway', 'now'),
+      withDecimals(withFlag('lasting', withFlag('implicit', object({ id: string, name: string, initial: integer })))),
+    ),
+  ),
   askedNames: array(object({ id: string, name: string, defaultName: string })),
   endings: array((ending, endingPath) => {
     const checked = object({ id: string, name: string })(ending, endingPath)
     const translations = record(ending, endingPath).translations
-    return translations === undefined ? checked : { ...checked, translations: byLanguage(string)(translations, `${endingPath}.translations`) }
+    return translations === undefined
+      ? checked
+      : { ...checked, translations: byLanguage(string)(translations, `${endingPath}.translations`) }
   }),
   memories: array(object({ id: string, name: string })),
   styles: array(withFlag('implicit', object({ id: string, name: string, properties: styleProperties }))),
   characters: array((value, path) => {
-    const character: Character = object({ id: string, name: string, expressions: array(withAssetId), drawnFacing: nullable(facing) })(value, path)
+    const checkCharacter = object({ id: string, name: string, expressions: array(withAssetId), drawnFacing: nullable(facing) })
+    const character: Character = checkCharacter(value, path)
     const { nameColor: color, picturesFrom, framing } = record(value, path)
-    const colored = color === undefined ? character : { ...character, nameColor: typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color) ? color : fail(`${path}.nameColor`, 'a colour, #rrggbb') }
+    const isColor = typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)
+    const colored = color === undefined
+      ? character
+      : { ...character, nameColor: isColor ? color : fail(`${path}.nameColor`, 'a colour, #rrggbb') }
     const lending = picturesFrom === undefined ? colored : { ...colored, picturesFrom: string(picturesFrom, `${path}.picturesFrom`) }
     return framing === undefined ? lending : { ...lending, framing: oneOf('fullBody', 'upperBody')(framing, `${path}.framing`) }
   }),
@@ -478,7 +613,15 @@ const checkProjectFields: Check<ProjectDocument> = object({
     const captions = record(value, path).captionsAssetId
     return captions === undefined ? video : { ...video, captionsAssetId: string(captions, `${path}.captionsAssetId`) }
   }),
-  fonts: array(object({ id: string, name: string, assetId: nullable(string), widthScale: (value, path) => finiteNumber(value, path) > 0 && (value as number) <= 4 ? value as number : fail(path, 'a width scale') })),
+  fonts: array(
+    object({
+      id: string,
+      name: string,
+      assetId: nullable(string),
+      widthScale: (value, path) =>
+        finiteNumber(value, path) > 0 && (value as number) <= 4 ? (value as number) : fail(path, 'a width scale'),
+    }),
+  ),
   assets: array(object({ id: string, fileName: string, mediaType: string, byteSize: finiteNumber })),
   positions: array(object({ id: string, name: string, x: percentage })),
   stageDefaults: object({
@@ -491,7 +634,11 @@ const checkProjectFields: Check<ProjectDocument> = object({
   chapterTitleCards: boolean,
   frames: object({ textBox: nullable(string), namePlate: nullable(string) }),
   // Counters shown while not zero, since 3.7: kept only by projects that have some.
-  shown: withOptional('whileNotZero', array(string), object({ always: array(string), afterAnEnding: array(string), endings: nullable(oneOf('always', 'afterAnEnding')) })),
+  shown: withOptional(
+    'whileNotZero',
+    array(string),
+    object({ always: array(string), afterAnEnding: array(string), endings: nullable(oneOf('always', 'afterAnEnding')) }),
+  ),
   createdAt: string,
   updatedAt: string,
 })
@@ -510,9 +657,10 @@ export const checkChapterDocument: Check<ChapterDocument> = (value, path) => {
   if (fields.condition !== undefined) {
     chapter.condition = condition(fields.condition, `${path}.condition`, 0)
   }
+  const importedFrom = object({ fileName: nullable(string), importedAt: string })
   // Kept in project backups; game archives leave it out.
   if (fields.importedFrom !== undefined) {
-    chapter.importedFrom = object({ fileName: nullable(string), importedAt: string })(fields.importedFrom, `${path}.importedFrom`)
+    chapter.importedFrom = importedFrom(fields.importedFrom, `${path}.importedFrom`)
   }
   if (fields.translations !== undefined) {
     chapter.translations = byLanguage((translation, translationPath) => {
@@ -521,7 +669,9 @@ export const checkChapterDocument: Check<ChapterDocument> = (value, path) => {
       return {
         title: nullable(string)(translationFields.title, `${translationPath}.title`),
         nodes: translatedNodes.map((inner, index) => node(inner, `${translationPath}.nodes[${String(index)}]`, 0)),
-        ...(translationFields.importedFrom === undefined ? {} : { importedFrom: object({ fileName: nullable(string), importedAt: string })(translationFields.importedFrom, `${translationPath}.importedFrom`) }),
+        ...(translationFields.importedFrom === undefined
+          ? {}
+          : { importedFrom: importedFrom(translationFields.importedFrom, `${translationPath}.importedFrom`) }),
       }
     })(fields.translations, `${path}.translations`)
   }

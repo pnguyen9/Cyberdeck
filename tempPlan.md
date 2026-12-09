@@ -286,3 +286,12 @@ One line per task, added in the task's own commit.
   profile-pin, storyboard, storyboard-loops and panel-focus (desktop checks not run). Lint now: 1,997 problems, 42 size and complexity
   warnings, every error max-len (checks, scripts and root 874, core 657, cyberdeck 207, stage 124,
   datajack 87, desktop 5). Next: task 3, max-len.
+- Item 6, task 3a (2026-12-09): every max-len error in `packages/core/src` fixed (393). Long
+  signatures, calls, object literals, conditions and imports wrapped one item per line; dense
+  template strings and lookups split into named locals (`describeNodes`, `exportText`, point keys in
+  `progress.ts` and `findPath.ts`, `saveData`); long doc comments rewrapped. One disable reason
+  shortened to fit (`readDocx.ts`). Tests (691) and typecheck pass. Two new size warnings from the
+  wrapping: `checkDocuments.ts` and `checkReferences.ts` now pass 500 lines (44 warnings in all). Lint
+  now: 1,561 errors, every one max-len (checks, scripts and root 874, core tests 264, cyberdeck 172,
+  stage 107, datajack 43, datajack tests 44, cyberdeck tests 35, stage tests 17, desktop 5). Next: 3b,
+  tests in every package.

@@ -2,7 +2,10 @@ import type { AskBound, Condition, CounterValue, Directive, GaugeNode } from './
 import { DEFAULT_GAUGE_PLACE, GAUGE_COLORS, type GaugeColor, type GaugePlace, type ShownWhen } from '../format/storyFormat'
 import { required } from '../required'
 
-/** The `[shown…]` directives, each with when what it names is shown: `[shown: Bag]` always, `[shown after an ending: …]`, `[shown while not zero: …]`. */
+/**
+ * The `[shown…]` directives, each with when what it names is shown: `[shown: Bag]` always,
+ * `[shown after an ending: …]`, `[shown while not zero: …]`.
+ */
 export const SHOWN_DIRECTIVES: Readonly<Record<string, ShownWhen>> = {
   shown: 'always',
   'shown after an ending': 'afterAnEnding',
@@ -83,7 +86,9 @@ export const MAXIMUM_COUNTER_DECIMALS = 4
 
 /** A number as written in a tag: `3`, `-1`, `+2`, and with a point for decimals, `0.50`. */
 export function readAmount(text: string): number | null {
-  const amount = new RegExp(`^[+-]?\\d{1,12}(?:\\.\\d{1,${String(MAXIMUM_COUNTER_DECIMALS)}})?$`).test(text.trim()) ? Number(text.trim()) : Number.NaN
+  const amount = new RegExp(`^[+-]?\\d{1,12}(?:\\.\\d{1,${String(MAXIMUM_COUNTER_DECIMALS)}})?$`).test(text.trim())
+    ? Number(text.trim())
+    : Number.NaN
   return Number.isFinite(amount) ? amount : null
 }
 
@@ -164,13 +169,17 @@ function boundWritten(written: string): AskBound | null {
   return amount === null ? null : { type: 'amount', amount }
 }
 
-export function readAskNumber(text: string): { counter: string; defaultAmount: number; decimals: number; minimum: AskBound | null; maximum: AskBound | null } | null {
+export function readAskNumber(
+  text: string,
+): { counter: string; defaultAmount: number; decimals: number; minimum: AskBound | null; maximum: AskBound | null } | null {
   const bound = String.raw`([+-]?\d+(?:\.\d+)?|\{[^{}]+\})`
-  const parts = new RegExp(String.raw`^(.+?)\s*=\s*([+-]?\d+(?:\.\d+)?)\s*(?:,\s*(?:from\s+${bound})?\s*(?:to\s+${bound})?)?$`, 'i').exec(text.trim())
+  const pattern = new RegExp(String.raw`^(.+?)\s*=\s*([+-]?\d+(?:\.\d+)?)\s*(?:,\s*(?:from\s+${bound})?\s*(?:to\s+${bound})?)?$`, 'i')
+  const parts = pattern.exec(text.trim())
   if (parts === null || required(parts[1]).trim() === '' || (text.includes(',') && parts[3] === undefined && parts[4] === undefined)) {
     return null
   }
-  const readBound = (written: string | undefined): AskBound | null | undefined => written === undefined ? null : boundWritten(written) ?? undefined
+  const readBound = (written: string | undefined): AskBound | null | undefined =>
+    written === undefined ? null : (boundWritten(written) ?? undefined)
   const defaultAmount = readAmount(required(parts[2]))
   const minimum = readBound(parts[3])
   const maximum = readBound(parts[4])
@@ -245,7 +254,10 @@ export function readGauge(text: string): GaugeReading {
  * `below` may come in either order, and each may be left out. A decision whose own name ends in
  * `below`, as `isDecision` knows it, keeps it.
  */
-export function readChoiceHeading(text: string, isDecision: (name: string) => boolean = () => false): { decision: string; timeLimitMs: number | null; below: boolean } {
+export function readChoiceHeading(
+  text: string,
+  isDecision: (name: string) => boolean = () => false,
+): { decision: string; timeLimitMs: number | null; below: boolean } {
   const withoutBelow = (written: string) => /^(.*\S)\s+below$/i.exec(written)?.[1] ?? null
   const withoutTime = (written: string) => {
     const timed = /^(.*\S)\s+(\d+(?:\.\d+)?)\s*s$/i.exec(written)
@@ -304,16 +316,26 @@ function readComparison(text: string): Condition | null {
   if (flag !== null) {
     const name = (flag[3] ?? '').trim()
     const negated = flag[1] !== undefined
-    return /^remembered$/i.test(flag[2] ?? '') ? { type: 'remembered', memory: name, negated } : { type: 'endingSeen', ending: name, negated }
+    return /^remembered$/i.test(flag[2] ?? '')
+      ? { type: 'remembered', memory: name, negated }
+      : { type: 'endingSeen', ending: name, negated }
   }
   const versus = /^(.+?)\s*(<=|>=|<|>)\s*\{([^{}]+)\}$/.exec(text.trim())
   if (versus !== null) {
-    return { type: 'compare', counter: required(versus[1]).trim(), operator: versus[2] as '<' | '<=' | '>' | '>=', amount: 0, other: required(versus[3]).trim() }
+    return {
+      type: 'compare',
+      counter: required(versus[1]).trim(),
+      operator: versus[2] as '<' | '<=' | '>' | '>=',
+      amount: 0,
+      other: required(versus[3]).trim(),
+    }
   }
   const counter = /^(.+?)\s*(<=|>=|<|>)\s*([+-]?\d+(?:\.\d+)?)$/.exec(text.trim())
   if (counter !== null) {
     const amount = readAmount(required(counter[3]))
-    return amount === null ? null : { type: 'compare', counter: required(counter[1]).trim(), operator: counter[2] as '<' | '<=' | '>' | '>=', amount }
+    return amount === null
+      ? null
+      : { type: 'compare', counter: required(counter[1]).trim(), operator: counter[2] as '<' | '<=' | '>' | '>=', amount }
   }
   const comparison = /^(.+?)\s+is\s+(not\s+)?(.+)$/i.exec(text.trim())
   if (comparison === null) {

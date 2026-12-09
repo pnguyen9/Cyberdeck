@@ -48,11 +48,13 @@ export function createStageCatalog(story: PlayableStory): StageCatalog {
     drawnFacing: characterId => characters.get(characterId)?.drawnFacing ?? null,
     framing: characterId => characters.get(characterId)?.framing ?? project.characterFraming ?? 'fullBody',
     expressionName: (characterId, expressionId) => expressionOf(characterId, expressionId)?.name ?? '',
-    expressionUrl: (characterId, expressionId) => urlOf(expressionAssetId(project.characters, characters.get(characterId), expressionOf(characterId, expressionId))),
+    expressionUrl: (characterId, expressionId) =>
+      urlOf(expressionAssetId(project.characters, characters.get(characterId), expressionOf(characterId, expressionId))),
     expressionUrlByName: (characterId, name) => {
       const character = characters.get(characterId)
       const wanted = name.trim().toLowerCase()
-      return urlOf(expressionAssetId(project.characters, character, character?.expressions.find(expression => expression.name.trim().toLowerCase() === wanted)))
+      const expression = character?.expressions.find(candidate => candidate.name.trim().toLowerCase() === wanted)
+      return urlOf(expressionAssetId(project.characters, character, expression))
     },
     musicName: musicId => music.get(musicId)?.name ?? '',
     musicUrl: musicId => urlOf(music.get(musicId)?.assetId),

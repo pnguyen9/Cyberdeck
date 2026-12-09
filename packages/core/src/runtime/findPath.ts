@@ -20,11 +20,20 @@ export interface FoundPath {
  * end, and a loop counting up for ever does not hide the way out. Each option goes on from the state at its choice, so that the
  * story is played once, not again for every option. Null when no path reaches the node.
  */
-export function findPathTo(story: PlayableStory, nodeId: string, memory: { memoryIds: readonly string[]; endingIds: readonly string[] } = { memoryIds: [], endingIds: [] }): FoundPath | null {
+export function findPathTo(
+  story: PlayableStory,
+  nodeId: string,
+  memory: { memoryIds: readonly string[]; endingIds: readonly string[] } = { memoryIds: [], endingIds: [] },
+): FoundPath | null {
   const explored = new Set<string>()
   let budget = MAXIMUM_STOPS
   const testedIds = testedIdsOf(story.chapters)
-  const tested = (values: Readonly<Record<string, unknown>>) => JSON.stringify(Object.entries(values).filter(([id]) => testedIds.has(id)).sort(([first], [second]) => first.localeCompare(second)))
+  const tested = (values: Readonly<Record<string, unknown>>) =>
+    JSON.stringify(
+      Object.entries(values)
+        .filter(([id]) => testedIds.has(id))
+        .sort(([first], [second]) => first.localeCompare(second)),
+    )
 
   try {
     const first = new StoryRuntime(story)
@@ -35,7 +44,13 @@ export function findPathTo(story: PlayableStory, nodeId: string, memory: { memor
     for (let next = 0; next < queue.length; next++) {
       const { runtime, optionIds } = required(queue[next])
       // Pages are read on; names asked for are left to their defaults.
-      for (let step = runtime.snapshot.step; budget-- > 0 && (step.type === 'page' || step.type === 'ask' || step.type === 'askNumber' || step.type === 'grid') && nodeIdOf(step) !== nodeId; step = runtime.snapshot.step) {
+      for (
+        let step = runtime.snapshot.step;
+        budget-- > 0
+        && (step.type === 'page' || step.type === 'ask' || step.type === 'askNumber' || step.type === 'grid')
+        && nodeIdOf(step) !== nodeId;
+        step = runtime.snapshot.step
+      ) {
         if (step.type === 'page') {
           runtime.next()
         } else if (step.type === 'askNumber') {
@@ -60,7 +75,9 @@ export function findPathTo(story: PlayableStory, nodeId: string, memory: { memor
       // So do memories gained on the way: they open pages a path without them never reaches.
       const state = runtime.exportState()
       const gainedMemoryIds = runtime.memoryIds
-      const key = `${step.choice.id}:${JSON.stringify(state.page?.playedFrom ?? [])}:${tested(state.decisions)}:${tested(state.counters)}:${[...gainedMemoryIds].sort().join(',')}`
+      const memoriesKey = [...gainedMemoryIds].sort().join(',')
+      const playedFrom = JSON.stringify(state.page?.playedFrom ?? [])
+      const key = `${step.choice.id}:${playedFrom}:${tested(state.decisions)}:${tested(state.counters)}:${memoriesKey}`
       if (explored.has(key)) {
         continue
       }

@@ -2,7 +2,14 @@ import { DEFAULT_POSITION_PRESETS } from '../format/storyFormat'
 import { languageCode } from '../format/languages'
 import { alwaysStops, readingFlow } from '../format/readingFlow'
 import { styleClassName } from '../format/authorCss'
-import { addPossibleValue, counterTexts, isAskableName, MAXIMUM_ASKED_NAME_LENGTH, measuringValues, type PossibleValues } from '../format/textValues'
+import {
+  addPossibleValue,
+  counterTexts,
+  isAskableName,
+  MAXIMUM_ASKED_NAME_LENGTH,
+  measuringValues,
+  type PossibleValues,
+} from '../format/textValues'
 import { LARGE_WIDTH_SCALE, readStyleProperty } from '../format/textStyles'
 import { paginate, type PageLayout } from '../pagination/paginate'
 import type { TextRange } from '../pagination/textRange'
@@ -149,7 +156,17 @@ function valuesDeclaredIn(input: string, known: PossibleValues = new Map()): Map
 }
 
 class TextImporter {
-  private readonly result: ImportResult = { kind: null, language: null, decisions: [], counters: [], styles: [], chapters: [], scenes: [], shown: [], problems: [] }
+  private readonly result: ImportResult = {
+    kind: null,
+    language: null,
+    decisions: [],
+    counters: [],
+    styles: [],
+    chapters: [],
+    scenes: [],
+    shown: [],
+    problems: [],
+  }
   private currentChapter: ImportedChapter | null = null
   /** Names of the styles the text declares `large`. */
   private readonly largeStyles = new Set<string>()
@@ -250,10 +267,8 @@ class TextImporter {
         positionNames: this.options.knownPositionNames ?? DEFAULT_POSITION_PRESETS.map(preset => preset.name),
       }),
     }))
-    const knownCharacters = new Set([
-      ...characterNames,
-      ...instructions.flatMap(({ instruction }) => instruction?.type === 'enter' ? [instruction.character] : []),
-    ].map(normalizeName))
+    const enteringCharacters = instructions.flatMap(({ instruction }) => instruction?.type === 'enter' ? [instruction.character] : [])
+    const knownCharacters = new Set([...characterNames, ...enteringCharacters].map(normalizeName))
 
     for (const { directive, line, instruction } of instructions) {
       if (instruction === null) {
@@ -343,7 +358,9 @@ class TextImporter {
   private takeStyleDirectives(parsedLine: ParsedLine, lineNumber: number): StyleSpan[] {
     const markers = [
       ...parsedLine.directivesBefore.filter(directive => directive.name === 'style').map(directive => ({ directive, offset: 0 })),
-      ...parsedLine.inlineDirectives.filter(directive => directive.name === 'style').map(directive => ({ directive, offset: directive.offset })),
+      ...parsedLine.inlineDirectives
+        .filter(directive => directive.name === 'style')
+        .map(directive => ({ directive, offset: directive.offset })),
     ]
     parsedLine.directivesBefore = parsedLine.directivesBefore.filter(directive => directive.name !== 'style')
     parsedLine.inlineDirectives = parsedLine.inlineDirectives.filter(directive => directive.name !== 'style')
@@ -385,7 +402,11 @@ class TextImporter {
       this.addProblem('error', 'invalidStyle', lineNumber, invalidWord ?? text)
       return
     }
-    this.result.styles.push({ sourceLine: lineNumber, name: required(assignment).name, properties: words.map(word => required(readStyleProperty(word))) })
+    this.result.styles.push({
+      sourceLine: lineNumber,
+      name: required(assignment).name,
+      properties: words.map(word => required(readStyleProperty(word))),
+    })
     this.addNode({ type: 'definition', sourceLine: lineNumber, kind: 'style', name: required(assignment).name })
   }
 
@@ -463,7 +484,13 @@ class TextImporter {
           return
         }
         this.flushPendingDirectives()
-        this.addNode({ type: 'take', sourceLine: lineNumber, into: required(take[1]).trim(), end: required(take[2]).toLowerCase() as 'first' | 'last', list: required(take[3]).trim() })
+        this.addNode({
+          type: 'take',
+          sourceLine: lineNumber,
+          into: required(take[1]).trim(),
+          end: required(take[2]).toLowerCase() as 'first' | 'last',
+          list: required(take[3]).trim(),
+        })
         return
       }
       case 'character': {
@@ -473,14 +500,20 @@ class TextImporter {
           this.addProblem('error', 'invalidSharedPictures', lineNumber, text === '' ? undefined : text)
           return
         }
-        this.result.sharedPictures = [...this.result.sharedPictures ?? [], { sourceLine: lineNumber, name: assignment.name, from: assignment.value }]
+        this.result.sharedPictures = [
+          ...(this.result.sharedPictures ?? []),
+          { sourceLine: lineNumber, name: assignment.name, from: assignment.value },
+        ]
         return
       }
       case 'shown':
       case 'shown after an ending':
       case 'shown while not zero': {
         // Names are listed with commas, `[shown: Bag, Trust]`, which no name in a tag holds.
-        const names = (directive.written ?? text).split(',').map(name => name.trim().replace(/\s+/g, ' ')).filter(name => name !== '')
+        const names = (directive.written ?? text)
+          .split(',')
+          .map(name => name.trim().replace(/\s+/g, ' '))
+          .filter(name => name !== '')
         if (names.length > 0) {
           this.result.shown.push({ sourceLine: lineNumber, names, when: required(SHOWN_DIRECTIVES[directive.name]) })
         }
@@ -511,7 +544,13 @@ class TextImporter {
           return
         }
         this.flushPendingDirectives()
-        this.addNode({ type: 'add', sourceLine: lineNumber, counter: addition.name, amount: addition.amount, ...(addition.from === undefined ? {} : { from: addition.from }) })
+        this.addNode({
+          type: 'add',
+          sourceLine: lineNumber,
+          counter: addition.name,
+          amount: addition.amount,
+          ...(addition.from === undefined ? {} : { from: addition.from }),
+        })
         return
       }
       case 'choice': {
@@ -523,7 +562,8 @@ class TextImporter {
         // `, marking Flag` at the end: a second way to pick a tile, which gives its number to another counter.
         const marking = /(?:,\s*|\s+)marking\s+(\S.*)$/i.exec(text.trim())
         const gridText = marking === null ? text.trim() : text.trim().slice(0, marking.index).trim()
-        const grid = /^(.+?)\s+grid\s+(\d{1,2}|\{[^{}]+\})\s*[×x*]\s*(\d{1,2}|\{[^{}]+\})\s+from\s+(.+?)(?:\s+with\s+(.+))?$/i.exec(gridText)
+        const gridPattern = /^(.+?)\s+grid\s+(\d{1,2}|\{[^{}]+\})\s*[×x*]\s*(\d{1,2}|\{[^{}]+\})\s+from\s+(.+?)(?:\s+with\s+(.+))?$/i
+        const grid = gridPattern.exec(gridText)
         if (grid !== null || /\sgrid\s/i.test(` ${text} `)) {
           const size = (written: string | undefined, largest: number): number | string | null => written === undefined ? null
             : written.startsWith('{') ? written.slice(1, -1).trim()
@@ -535,14 +575,30 @@ class TextImporter {
             return
           }
           this.flushPendingDirectives()
-          const gridNode: GridNode = { type: 'grid', sourceLine: lineNumber, counter: required(grid[1]).trim(), columns, rows, list: required(grid[4]).trim(), character: grid[5]?.trim() ?? null, ...(marking === null ? {} : { marking: required(marking[1]).trim() }) }
+          const gridNode: GridNode = {
+            type: 'grid',
+            sourceLine: lineNumber,
+            counter: required(grid[1]).trim(),
+            columns,
+            rows,
+            list: required(grid[4]).trim(),
+            character: grid[5]?.trim() ?? null,
+            ...(marking === null ? {} : { marking: required(marking[1]).trim() }),
+          }
           this.addNode(gridNode)
           this.gridAwaitingCaption = gridNode
           return
         }
         this.flushPendingDirectives()
         const heading = readChoiceHeading(text, name => this.valuesKnown.has(normalizeName(name)))
-        this.openChoice = { type: 'choice', sourceLine: lineNumber, decision: heading.decision, options: [], ...(heading.timeLimitMs === null ? {} : { timeLimitMs: heading.timeLimitMs }), ...(heading.below ? { below: true as const } : {}) }
+        this.openChoice = {
+          type: 'choice',
+          sourceLine: lineNumber,
+          decision: heading.decision,
+          options: [],
+          ...(heading.timeLimitMs === null ? {} : { timeLimitMs: heading.timeLimitMs }),
+          ...(heading.below ? { below: true as const } : {}),
+        }
         return
       }
       case 'ask': {
@@ -552,7 +608,12 @@ class TextImporter {
           return
         }
         this.flushPendingDirectives()
-        this.addNode({ type: 'ask', sourceLine: lineNumber, name: assignment.name, defaultName: assignment.value === '' ? null : assignment.value })
+        this.addNode({
+          type: 'ask',
+          sourceLine: lineNumber,
+          name: assignment.name,
+          defaultName: assignment.value === '' ? null : assignment.value,
+        })
         return
       }
       case 'ask number': {
@@ -562,7 +623,15 @@ class TextImporter {
           return
         }
         this.flushPendingDirectives()
-        this.addNode({ type: 'askNumber', sourceLine: lineNumber, counter: asked.counter, defaultAmount: asked.defaultAmount, decimals: asked.decimals, minimum: asked.minimum, maximum: asked.maximum })
+        this.addNode({
+          type: 'askNumber',
+          sourceLine: lineNumber,
+          counter: asked.counter,
+          defaultAmount: asked.defaultAmount,
+          decimals: asked.decimals,
+          minimum: asked.minimum,
+          maximum: asked.maximum,
+        })
         return
       }
       case 'gauge': {
@@ -621,7 +690,12 @@ class TextImporter {
       case 'only if': {
         // Only first in a chapter, definitions apart: a scene is played when asked, and a chapter cannot stop half way.
         const chapter = this.ensureChapter(lineNumber)
-        if (this.result.scenes.includes(chapter) || chapter.nodes.some(node => node.type !== 'definition') || chapter.condition !== undefined || this.openChoice !== null) {
+        if (
+          this.result.scenes.includes(chapter)
+          || chapter.nodes.some(node => node.type !== 'definition')
+          || chapter.condition !== undefined
+          || this.openChoice !== null
+        ) {
           this.addProblem('error', 'onlyIfMisplaced', lineNumber)
           return
         }
@@ -681,8 +755,12 @@ class TextImporter {
           return
         }
         this.flushPendingDirectives()
-        this.addNode(directive.name === 'ending' ? endingNode(text, lineNumber)
-          : { type: 'remember', sourceLine: lineNumber, name: text, ...(directive.name === 'forget' ? { forget: true as const } : {}) })
+        if (directive.name === 'ending') {
+          this.addNode(endingNode(text, lineNumber))
+        } else {
+          const forget = directive.name === 'forget' ? { forget: true as const } : {}
+          this.addNode({ type: 'remember', sourceLine: lineNumber, name: text, ...forget })
+        }
         return
     }
   }
@@ -776,7 +854,9 @@ class TextImporter {
 
   private addNode(node: StoryNode) {
     const innermostBlock = this.openBlocks.at(-1)
-    const nodes = (innermostBlock?.type === 'loop' ? innermostBlock.nodes : innermostBlock?.branches.at(-1)?.nodes) ?? this.ensureChapter(node.sourceLine).nodes
+    const nodes =
+      (innermostBlock?.type === 'loop' ? innermostBlock.nodes : innermostBlock?.branches.at(-1)?.nodes)
+      ?? this.ensureChapter(node.sourceLine).nodes
     nodes.push(node)
   }
 

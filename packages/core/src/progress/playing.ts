@@ -42,7 +42,14 @@ export function playToNextStop(runtime: StoryRuntime, budget: StopBudget) {
 }
 
 /** A path going on from a choice by one of its options, remembering what the path so far gained. */
-export function branchFrom(story: PlayableStory, memory: ExploringMemory, runtime: StoryRuntime, state: RuntimeState, optionId: string, budget: StopBudget): StoryRuntime {
+export function branchFrom(
+  story: PlayableStory,
+  memory: ExploringMemory,
+  runtime: StoryRuntime,
+  state: RuntimeState,
+  optionId: string,
+  budget: StopBudget,
+): StoryRuntime {
   const branched = new StoryRuntime(story)
   branched.useMemory({ memoryIds: [...new Set([...memory.memoryIds, ...runtime.memoryIds])], endingIds: memory.endingIds })
   branched.restoreState(state)

@@ -1,5 +1,14 @@
 import { alwaysStops, readingFlow } from '../format/readingFlow'
-import { commandsOf, flattenStoredNodes, type ChapterDocument, type ListPlace, type ListValue, type ProjectDocument, type StoredCondition, type StoredNode } from '../format/storyFormat'
+import {
+  commandsOf,
+  flattenStoredNodes,
+  type ChapterDocument,
+  type ListPlace,
+  type ListValue,
+  type ProjectDocument,
+  type StoredCondition,
+  type StoredNode,
+} from '../format/storyFormat'
 import { decisionChoosingPicture } from '../format/valueTags'
 import { idsReadBy, listPlaceSplitter, listsOf } from '../format/lists'
 import { normalizeName } from '../importer/storyNodes'
@@ -24,7 +33,8 @@ export type NameKind = 'decision' | 'counter' | 'memory' | 'ending' | 'style' | 
  * memory remembered, forgotten or tested; an ending reached or tested; a style declared or used by a page; a
  * scene played. A decision or a counter is also shown by a text, `{Mood}`.
  */
-export type UseRole = 'declared' | 'chosen' | 'set' | 'unset' | 'changed' | 'tested' | 'shown' | 'remembered' | 'forgotten' | 'reached' | 'used' | 'played'
+export type UseRole =
+  'declared' | 'chosen' | 'set' | 'unset' | 'changed' | 'tested' | 'shown' | 'remembered' | 'forgotten' | 'reached' | 'used' | 'played'
 
 export interface NameUse {
   role: UseRole
@@ -81,13 +91,17 @@ export function storyFlow(chapters: readonly ChapterDocument[], scenes: readonly
 /** Every decision, counter, memory, ending, style and scene of the project, in the project's order, each with its uses in the documents. */
 export function indexNames(project: ProjectDocument, documents: readonly ChapterDocument[]): IndexedName[] {
   const names = new Map<string, IndexedName>()
-  const add = (kind: NameKind, entries: readonly { id: string; name: string }[]) => entries.forEach(entry => names.set(`${kind}:${entry.id}`, { kind, id: entry.id, name: entry.name, uses: [] }))
+  const add = (kind: NameKind, entries: readonly { id: string; name: string }[]) =>
+    entries.forEach(entry => names.set(`${kind}:${entry.id}`, { kind, id: entry.id, name: entry.name, uses: [] }))
   add('decision', project.decisions)
   add('counter', project.counters)
   add('memory', project.memories)
   add('ending', project.endings)
   add('style', project.styles)
-  add('scene', documents.filter(document => project.sceneOrder.includes(document.id)).map(scene => ({ id: scene.id, name: scene.title ?? '' })))
+  add(
+    'scene',
+    documents.filter(document => project.sceneOrder.includes(document.id)).map(scene => ({ id: scene.id, name: scene.title ?? '' })),
+  )
 
   const use = (kind: NameKind, id: string, entry: NameUse) => names.get(`${kind}:${id}`)?.uses.push(entry)
   // `{…}` names a decision or a counter as written; a name asked for, also shown so, is no name of the index.
@@ -128,7 +142,13 @@ export function indexNames(project: ProjectDocument, documents: readonly Chapter
         listRead(condition.place, condition.value, documentId, nodeId)
         break
       case 'is':
-        use('decision', condition.decisionId, { role: 'tested', documentId, nodeId, valueId: condition.valueId, ...(withElse ? { withElse: true as const } : {}) })
+        use('decision', condition.decisionId, {
+          role: 'tested',
+          documentId,
+          nodeId,
+          valueId: condition.valueId,
+          ...(withElse ? { withElse: true as const } : {}),
+        })
         break
       case 'counter':
         use('counter', condition.counterId, { role: 'tested', documentId, nodeId })
@@ -243,7 +263,12 @@ export function indexNames(project: ProjectDocument, documents: readonly Chapter
           }
           break
         case 'unset':
-          use('decision', node.decisionId, { role: 'unset', documentId, nodeId, ...(node.valueId === null ? {} : { valueId: node.valueId }) })
+          use('decision', node.decisionId, {
+            role: 'unset',
+            documentId,
+            nodeId,
+            ...(node.valueId === null ? {} : { valueId: node.valueId }),
+          })
           break
         case 'ending':
           use('ending', node.endingId, { role: 'reached', documentId, nodeId })
@@ -266,7 +291,10 @@ export function indexNames(project: ProjectDocument, documents: readonly Chapter
   return [...names.values()]
 }
 
-/** Where a declared decision, counter or style lives: in a chapter, at its definition node; in the project's definitions; or nowhere, made by use alone. */
+/**
+ * Where a declared decision, counter or style lives: in a chapter, at its definition node; in the
+ * project's definitions; or nowhere, made by use alone.
+ */
 export type DefinitionHome = { type: 'chapter'; documentId: string; nodeId: string } | { type: 'definitions' } | { type: 'implicit' }
 
 export function homeOf(name: IndexedName, project: ProjectDocument): DefinitionHome {
@@ -307,7 +335,11 @@ export interface NameWarning {
   valueName?: string
 }
 
-export function nameWarnings(index: readonly IndexedName[], project: ProjectDocument, flow: Pick<StoryFlow, 'unreachableIds'>): NameWarning[] {
+export function nameWarnings(
+  index: readonly IndexedName[],
+  project: ProjectDocument,
+  flow: Pick<StoryFlow, 'unreachableIds'>,
+): NameWarning[] {
   const warnings: NameWarning[] = []
   const has = (name: IndexedName, ...roles: UseRole[]) => name.uses.some(entry => roles.includes(entry.role))
   for (const name of index) {
@@ -327,10 +359,14 @@ export function nameWarnings(index: readonly IndexedName[], project: ProjectDocu
           warnings.push({ severity: 'notice', code: 'givenNeverTested', name })
         }
         const decision = project.decisions.find(candidate => candidate.id === name.id)
-        const givenValueIds = new Set(name.uses.filter(entry => entry.role === 'chosen' || entry.role === 'set').map(entry => entry.valueId))
+        const givenValueIds = new Set(
+          name.uses.filter(entry => entry.role === 'chosen' || entry.role === 'set').map(entry => entry.valueId),
+        )
         const testedValueIds = new Set(name.uses.filter(entry => entry.role === 'tested').map(entry => entry.valueId))
         // Of a decision holding one value, those an `[else]` takes need no test of their own.
-        const isTested = has(name, 'tested') && !(decision?.multiple !== true && name.uses.some(entry => entry.role === 'tested' && entry.withElse === true))
+        const isTested =
+          has(name, 'tested')
+          && !(decision?.multiple !== true && name.uses.some(entry => entry.role === 'tested' && entry.withElse === true))
         for (const value of decision?.values ?? []) {
           if (isGiven && testedValueIds.has(value.id) && !givenValueIds.has(value.id)) {
             warnings.push({ severity: 'warning', code: 'valueTestedNeverGiven', name, valueName: value.name })
@@ -388,7 +424,11 @@ export function nameWarnings(index: readonly IndexedName[], project: ProjectDocu
  * Labels of the places of a chapter or scene, as the storyboard numbers them: `page 7a`,
  * `choice 6`, and for what lies between cards, `after 7a` or `at the start`.
  */
-export function placeLabels(document: ChapterDocument, project: ProjectDocument, words: StoryWords = ENGLISH_STORY_WORDS): Map<string, string> {
+export function placeLabels(
+  document: ChapterDocument,
+  project: ProjectDocument,
+  words: StoryWords = ENGLISH_STORY_WORDS,
+): Map<string, string> {
   const labels = new Map<string, string>()
   let lastNumber: string | null = null
   for (const entry of storyboardEntries(document, project, { words })) {
@@ -406,7 +446,11 @@ export function placeLabels(document: ChapterDocument, project: ProjectDocument,
  * Says where a place is, `Chapter 2 — Rooftop · page 7a`, or the chapter alone for its `[only if]`;
  * the labels of a chapter are made the first time one of its places is asked for.
  */
-export function placeDescriber(documents: readonly ChapterDocument[], project: ProjectDocument, words: StoryWords = ENGLISH_STORY_WORDS): (documentId: string, nodeId: string | null) => string {
+export function placeDescriber(
+  documents: readonly ChapterDocument[],
+  project: ProjectDocument,
+  words: StoryWords = ENGLISH_STORY_WORDS,
+): (documentId: string, nodeId: string | null) => string {
   const labelsByDocument = new Map<string, Map<string, string>>()
   return (documentId, nodeId) => {
     const document = documents.find(candidate => candidate.id === documentId)

@@ -1,4 +1,17 @@
-import type { AnimationKind, AnimationSpec, Depth, Facing, FadeColor, GaugeLook, Placement, PositionPreset, StageCommand, StageDefaults, StoredGauge, TintName } from '../format/storyFormat'
+import type {
+  AnimationKind,
+  AnimationSpec,
+  Depth,
+  Facing,
+  FadeColor,
+  GaugeLook,
+  Placement,
+  PositionPreset,
+  StageCommand,
+  StageDefaults,
+  StoredGauge,
+  TintName,
+} from '../format/storyFormat'
 import { omit } from '../omit'
 
 /** An animation with the project defaults filled in. */
@@ -54,7 +67,10 @@ export function makesMapPoints(stage: Pick<StageState, 'gameMode'>): boolean {
  * Which lock forbids going back, saving and loading now, knowing whether an ending was reached: a part
  * played as a game first, then one played forward only; null when the player is free.
  */
-export function stageLockOf(stage: Pick<StageState, 'gameMode' | 'noGoingBack'>, hasReachedEnding: boolean): 'gameMode' | 'noGoingBack' | null {
+export function stageLockOf(
+  stage: Pick<StageState, 'gameMode' | 'noGoingBack'>,
+  hasReachedEnding: boolean,
+): 'gameMode' | 'noGoingBack' | null {
   const holds = (lock: StageLock | null) => lock === 'always' || (lock === 'untilEnding' && !hasReachedEnding)
   return holds(stage.gameMode) ? 'gameMode' : holds(stage.noGoingBack) ? 'noGoingBack' : null
 }
@@ -174,7 +190,11 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
     case 'transition':
       return { ...stage, nextTransition: { name: command.name, durationMs: command.durationMs ?? EFFECT_DEFAULTS.transitionMs } }
     case 'fade':
-      return { ...stage, cover: command.direction === 'out' ? command.color : null, coverFadeMs: command.durationMs ?? EFFECT_DEFAULTS.fadeMs }
+      return {
+        ...stage,
+        cover: command.direction === 'out' ? command.color : null,
+        coverFadeMs: command.durationMs ?? EFFECT_DEFAULTS.fadeMs,
+      }
     case 'tint':
       return { ...stage, tint: command.tint }
     case 'continued':
@@ -220,17 +240,23 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
         characters: stage.characters.filter(onStage => onStage.characterId !== command.characterId),
         departures: { ...stage.departures, [command.characterId]: resolveAnimation(command.animation, context.defaults.exit) },
       }
-    case 'move':
+    case 'move': {
+      const othersOnStage = stage.characters.filter(other => other.characterId !== command.characterId)
       return updateCharacter(stage, command.characterId, onStage => ({
         ...onStage,
-        x: command.placement === null ? onStage.x : placementX(command.placement, stage.characters.filter(other => other.characterId !== command.characterId), context),
+        x: command.placement === null ? onStage.x : placementX(command.placement, othersOnStage, context),
         depth: command.depth ?? onStage.depth,
         moveDurationMs: command.animation.kind === 'instant' ? 0 : command.animation.durationMs ?? context.defaults.move.durationMs,
       }))
+    }
     case 'expression':
       return updateCharacter(stage, command.characterId, onStage => {
         const changed = omit(onStage, 'turnMs')
-        return { ...changed, expressionId: command.expressionId, ...(command.turn === undefined ? {} : { turnMs: command.turn.durationMs }) }
+        return {
+          ...changed,
+          expressionId: command.expressionId,
+          ...(command.turn === undefined ? {} : { turnMs: command.turn.durationMs }),
+        }
       })
     case 'wait':
       return stage
@@ -245,7 +271,10 @@ export function showPage(stage: StageState, pageId: string): StageState {
   if (stage.textMode !== 'full') {
     return stage
   }
-  return { ...stage, screenfulPageIds: stage.screenfulPageIds.length >= PAGES_PER_SCREENFUL ? [pageId] : [...stage.screenfulPageIds, pageId] }
+  return {
+    ...stage,
+    screenfulPageIds: stage.screenfulPageIds.length >= PAGES_PER_SCREENFUL ? [pageId] : [...stage.screenfulPageIds, pageId],
+  }
 }
 
 /** How long the typewriter holds the text for this command: pauses, and animations the text waits for. */

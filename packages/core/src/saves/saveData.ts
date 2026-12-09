@@ -3,11 +3,28 @@ import { listsOf } from '../format/lists'
 import { normalizeName } from '../importer/storyNodes'
 import { givenName, withValues } from '../format/textValues'
 import { valuesReader } from '../runtime/storyValues'
-import { flattenStoredNodes, GAUGE_COLORS, GAUGE_PLACES, type Facing, type FadeColor, type GaugeColor, type GaugePlace, type StoredAskBound, type TintName } from '../format/storyFormat'
+import {
+  flattenStoredNodes,
+  GAUGE_COLORS,
+  GAUGE_PLACES,
+  type Facing,
+  type FadeColor,
+  type GaugeColor,
+  type GaugePlace,
+  type StoredAskBound,
+  type TintName,
+} from '../format/storyFormat'
 import type { PlayableStory } from '../runtime/playableStory'
 import { drawsNumbers, newSeed } from '../runtime/chance'
 import { chaptersInOrder } from '../runtime/playableStory'
-import { EMPTY_STAGE, isStageLock, PAGES_PER_SCREENFUL, type CharacterOnStage, type GaugeOnStage, type StageLock } from '../runtime/stageState'
+import {
+  EMPTY_STAGE,
+  isStageLock,
+  PAGES_PER_SCREENFUL,
+  type CharacterOnStage,
+  type GaugeOnStage,
+  type StageLock,
+} from '../runtime/stageState'
 import type { CounterState, DecisionState, LastingValues, NameState, RuntimeState } from '../runtime/storyRuntime'
 import { required } from '../required'
 import { withoutEntry } from '../omit'
@@ -97,7 +114,10 @@ const MAXIMUM_PICTURE_LENGTH = 200_000
  * The decisions and counters of a state as a save holds them, by name: what a point of the map is
  * keyed by, without the rest of a save, which is slower to make.
  */
-export function savedValues(story: PlayableStory, state: Pick<RuntimeState, 'decisions' | 'counters'>): Pick<SaveData, 'decisions' | 'counters'> {
+export function savedValues(
+  story: PlayableStory,
+  state: Pick<RuntimeState, 'decisions' | 'counters'>,
+): Pick<SaveData, 'decisions' | 'counters'> {
   const { project } = story
   const decisionsById = new Map(project.decisions.map(decision => [decision.id, decision]))
   const countersById = new Map(project.counters.map(counter => [counter.id, counter]))
@@ -133,7 +153,9 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
   const charactersById = new Map(project.characters.map(character => [character.id, character]))
   const chapter = chaptersInOrder(story).find(candidate => candidate.id === state.page?.chapterId)
   // Scenes included: a choice made in one is part of the playthrough too.
-  const choicesById = new Map(story.chapters.flatMap(candidate => flattenStoredNodes(candidate.nodes).filter(node => node.type === 'choice')).map(choice => [choice.id, choice]))
+  const choices = story.chapters.flatMap(candidate => flattenStoredNodes(candidate.nodes).filter(node => node.type === 'choice'))
+  const choicesById = new Map(choices.map(choice => [choice.id, choice]))
+  const illustrationShown = project.illustrations.find(illustration => illustration.id === state.stage.illustrationId)
 
   return {
     saveFormat: 1,
@@ -154,9 +176,11 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
       characters: state.stage.characters.flatMap(onStage => {
         const character = charactersById.get(onStage.characterId)
         const expression = character?.expressions.find(candidate => candidate.id === onStage.expressionId)
-        return character === undefined || expression === undefined
-          ? []
-          : [{ name: character.name, expression: expression.name, x: onStage.x, facing: onStage.facing, ...(onStage.depth === 'middle' ? {} : { depth: onStage.depth }) }]
+        if (character === undefined || expression === undefined) {
+          return []
+        }
+        const depth = onStage.depth === 'middle' ? {} : { depth: onStage.depth }
+        return [{ name: character.name, expression: expression.name, x: onStage.x, facing: onStage.facing, ...depth }]
       }),
       ...(state.stage.cover === null ? {} : { cover: state.stage.cover }),
       ...(state.stage.tint === null ? {} : { tint: state.stage.tint }),
@@ -164,7 +188,7 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
       ...(state.stage.gameMode === null ? {} : { game: state.stage.gameMode }),
       ...(state.stage.noGoingBack === null ? {} : { locked: state.stage.noGoingBack }),
       ...(state.stage.textMode === 'full' ? { text: 'full' as const, screen: [...state.stage.screenfulPageIds] } : {}),
-      ...(state.stage.illustrationId === null ? {} : { illustration: project.illustrations.find(illustration => illustration.id === state.stage.illustrationId)?.name ?? '' }),
+      ...(state.stage.illustrationId === null ? {} : { illustration: illustrationShown?.name ?? '' }),
       ...(state.stage.gauges.length === 0 ? {} : { gauges: state.stage.gauges.flatMap(({ counterId, look }): SavedGauge[] => {
         const counter = countersById.get(counterId)
         const maximum = look.maximum
@@ -302,8 +326,17 @@ export function stateFromSave(story: PlayableStory, save: SaveData): RuntimeStat
         if (counter === undefined || (typeof saved.of !== 'number' && maximumCounter === undefined)) {
           return []
         }
-        const maximum: StoredAskBound = typeof saved.of === 'number' ? { type: 'amount', amount: unitsFromSaved(saved.of, counter) } : { type: 'counter', counterId: required(maximumCounter).id }
-        return [{ counterId: counter.id, look: { maximum, place: saved.place, color: saved.color ?? null, numbers: saved.numbers === true, label: saved.label ?? null } }]
+        const maximum: StoredAskBound = typeof saved.of === 'number'
+          ? { type: 'amount', amount: unitsFromSaved(saved.of, counter) }
+          : { type: 'counter', counterId: required(maximumCounter).id }
+        const look = {
+          maximum,
+          place: saved.place,
+          color: saved.color ?? null,
+          numbers: saved.numbers === true,
+          label: saved.label ?? null,
+        }
+        return [{ counterId: counter.id, look }]
       }),
     },
     choices: save.choices.map(({ choiceId, optionId }) => ({ choiceId, optionId })),
@@ -326,13 +359,18 @@ export function parseSave(value: unknown): SaveData | null {
     && (page === null || (isRecord(page) && isString(page.chapterId) && isString(page.nodeId)
       && (page.playedFrom === undefined || (Array.isArray(page.playedFrom) && page.playedFrom.every(isString)))))
     && isRecord(decisions) && Object.values(decisions).every(values => Array.isArray(values) && values.every(isString))
-    && (value.counters === undefined || (isRecord(value.counters) && Object.values(value.counters).every(count => typeof count === 'number' && Number.isFinite(count) && Math.abs(count) < 1e15)))
+    && (value.counters === undefined || (isRecord(value.counters)
+      && Object.values(value.counters).every(count => typeof count === 'number' && Number.isFinite(count) && Math.abs(count) < 1e15)))
     && (value.names === undefined || (isRecord(value.names) && Object.values(value.names).every(isString)))
-    && (value.lists === undefined || (isRecord(value.lists) && Object.values(value.lists).every(items => Array.isArray(items) && items.length <= 10_000 && items.every(isString))))
+    && (value.lists === undefined || (isRecord(value.lists)
+      && Object.values(value.lists).every(items => Array.isArray(items) && items.length <= 10_000 && items.every(isString))))
     && (value.seed === undefined || (Number.isSafeInteger(value.seed) && (value.seed as number) >= 0))
-    && (value.arrivedBy === undefined || (isRecord(value.arrivedBy) && isString(value.arrivedBy.pointKey) && isString(value.arrivedBy.optionId)))
-    && (value.language === undefined || (typeof value.language === 'string' && /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,3}$/.test(value.language)))
-    && (value.picture === undefined || (isString(value.picture) && value.picture.length <= MAXIMUM_PICTURE_LENGTH && value.picture.startsWith('data:image/jpeg;base64,')))
+    && (value.arrivedBy === undefined
+      || (isRecord(value.arrivedBy) && isString(value.arrivedBy.pointKey) && isString(value.arrivedBy.optionId)))
+    && (value.language === undefined
+      || (typeof value.language === 'string' && /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,3}$/.test(value.language)))
+    && (value.picture === undefined || (isString(value.picture)
+      && value.picture.length <= MAXIMUM_PICTURE_LENGTH && value.picture.startsWith('data:image/jpeg;base64,')))
     && isRecord(stage)
     && (stage.background === null || isString(stage.background))
     && (stage.music === null || isString(stage.music))
@@ -342,9 +380,11 @@ export function parseSave(value: unknown): SaveData | null {
     && (stage.game === undefined || isStageLock(stage.game))
     && (stage.locked === undefined || isStageLock(stage.locked))
     && (stage.text === undefined || stage.text === 'full')
-    && (stage.screen === undefined || (Array.isArray(stage.screen) && stage.screen.length <= PAGES_PER_SCREENFUL && stage.screen.every(isString)))
+    && (stage.screen === undefined
+      || (Array.isArray(stage.screen) && stage.screen.length <= PAGES_PER_SCREENFUL && stage.screen.every(isString)))
     && (stage.illustration === undefined || isString(stage.illustration))
-    && (stage.gauges === undefined || (Array.isArray(stage.gauges) && stage.gauges.length <= MAXIMUM_SAVED_GAUGES && stage.gauges.every(isSavedGauge)))
+    && (stage.gauges === undefined
+      || (Array.isArray(stage.gauges) && stage.gauges.length <= MAXIMUM_SAVED_GAUGES && stage.gauges.every(isSavedGauge)))
     && Array.isArray(stage.characters) && stage.characters.every(character => isRecord(character)
       && isString(character.name) && isString(character.expression) && isPercentage(character.x)
       && (character.facing === null || character.facing === 'left' || character.facing === 'right')

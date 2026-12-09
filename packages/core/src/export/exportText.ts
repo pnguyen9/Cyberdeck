@@ -1,7 +1,16 @@
 import { writtenAmount } from '../format/counterNumbers'
 import { valueWritten } from '../format/valueTags'
 import { pictureTurnWords } from '../stage/stageDirectives'
-import { counterValueText, describeAskNumber, describeGauge, describeCondition, describeCopy, describeDraw, describeGrid, describeListNode } from '../storyboard/describeNodes'
+import {
+  counterValueText,
+  describeAskNumber,
+  describeGauge,
+  describeCondition,
+  describeCopy,
+  describeDraw,
+  describeGrid,
+  describeListNode,
+} from '../storyboard/describeNodes'
 import { listsOf, listValueText } from '../format/lists'
 import { firstLanguageOf } from '../format/languages'
 import { effectText, lockText } from '../storyboard/describeNodes'
@@ -54,7 +63,12 @@ export interface TextExportOptions {
  */
 export function exportText(project: ProjectDocument, chapters: readonly ChapterDocument[], options: TextExportOptions): string {
   const language = options.language ?? firstLanguageOf(project)
-  const writer = new TextWriter(project, [...(options.allScenes ?? []), ...(options.scenes ?? [])], options.paragraphsAsWrittenFor === undefined ? null : pageJoiner(project, options.paragraphsAsWrittenFor, language), language)
+  const writer = new TextWriter(
+    project,
+    [...(options.allScenes ?? []), ...(options.scenes ?? [])],
+    options.paragraphsAsWrittenFor === undefined ? null : pageJoiner(project, options.paragraphsAsWrittenFor, language),
+    language,
+  )
   if (options.declareDecisions) {
     // The language is always written, so that a text sent to a translator comes back as a translation.
     writer.line(`[import: story ${language}]`)
@@ -83,11 +97,17 @@ export function exportText(project: ProjectDocument, chapters: readonly ChapterD
 export function definitionLine(project: ProjectDocument, kind: DefinitionKind, definedId: string): string | null {
   if (kind === 'decision') {
     const decision = project.decisions.find(candidate => candidate.id === definedId)
-    return decision === undefined ? null : `[decision${decision.multiple ? ' multi' : ''}${decision.lasting === true ? ' lasting' : ''}: ${decision.name} = ${decision.values.map(value => value.name).join(' | ')}]`
+    if (decision === undefined) {
+      return null
+    }
+    const flags = `${decision.multiple ? ' multi' : ''}${decision.lasting === true ? ' lasting' : ''}`
+    return `[decision${flags}: ${decision.name} = ${decision.values.map(value => value.name).join(' | ')}]`
   }
   if (kind === 'counter') {
     const counter = project.counters.find(candidate => candidate.id === definedId)
-    return counter === undefined ? null : `[counter${counter.lasting === true ? ' lasting' : ''}: ${counter.name} = ${writtenAmount(counter.initial, counter)}]`
+    return counter === undefined
+      ? null
+      : `[counter${counter.lasting === true ? ' lasting' : ''}: ${counter.name} = ${writtenAmount(counter.initial, counter)}]`
   }
   const style = project.styles.find(candidate => candidate.id === definedId)
   return style === undefined ? null : `[style: ${style.name} = ${style.properties.length === 0 ? 'plain' : style.properties.join(', ')}]`
@@ -102,12 +122,20 @@ export function globalDefinitionLines(project: ProjectDocument, documents: reado
   const homed = new Set(nodes.flatMap(node => node.type === 'definition' ? [node.definedId] : []))
   const chosen = new Set(nodes.flatMap(node => node.type === 'choice' ? [node.decisionId] : []))
   // Counters an `[add]` or an `[ask number]` makes come back with it, needing no declaration.
-  const added = new Set(nodes.flatMap(node => (node.type === 'count' && node.operation === 'add') || node.type === 'askNumber' ? [node.counterId] : []))
+  const added = new Set(
+    nodes.flatMap(node => ((node.type === 'count' && node.operation === 'add') || node.type === 'askNumber' ? [node.counterId] : [])),
+  )
   return [
-    ...project.decisions.filter(decision => !homed.has(decision.id) && !(decision.implicit === true && chosen.has(decision.id))).map(decision => required(definitionLine(project, 'decision', decision.id))),
+    ...project.decisions
+      .filter(decision => !homed.has(decision.id) && !(decision.implicit === true && chosen.has(decision.id)))
+      .map(decision => required(definitionLine(project, 'decision', decision.id))),
     // The clock's counters are every story's: never declared.
-    ...project.counters.filter(counter => counter.clock === undefined && !homed.has(counter.id) && !(counter.implicit === true && added.has(counter.id))).map(counter => required(definitionLine(project, 'counter', counter.id))),
-    ...project.styles.filter(style => style.implicit !== true && !homed.has(style.id) && !isPropertyAlone(style)).map(style => required(definitionLine(project, 'style', style.id))),
+    ...project.counters
+      .filter(counter => counter.clock === undefined && !homed.has(counter.id) && !(counter.implicit === true && added.has(counter.id)))
+      .map(counter => required(definitionLine(project, 'counter', counter.id))),
+    ...project.styles
+      .filter(style => style.implicit !== true && !homed.has(style.id) && !isPropertyAlone(style))
+      .map(style => required(definitionLine(project, 'style', style.id))),
     // Lists are every chapter's: declared with the definitions.
     ...listsOf(project).map(list => `[list: ${list.name}${listItemsText(list.initial)}]`),
     ...project.characters.flatMap(character => {
@@ -121,7 +149,10 @@ export function globalDefinitionLines(project: ProjectDocument, documents: reado
 /** `[shown: …]`, `[shown while not zero: …]` and `[shown after an ending: …]`, as the definitions write what players may see. */
 function shownLines(project: ProjectDocument): string[] {
   const nameOf = new Map([...project.decisions, ...project.counters].map(entry => [entry.id, entry.name]))
-  const names = (ids: readonly string[], endings: boolean) => [...ids.flatMap(id => nameOf.get(id) ?? []), ...(endings ? [ENDINGS_REACHED] : [])]
+  const names = (ids: readonly string[], endings: boolean) => [
+    ...ids.flatMap(id => nameOf.get(id) ?? []),
+    ...(endings ? [ENDINGS_REACHED] : []),
+  ]
   const always = names(project.shown.always, project.shown.endings === 'always')
   const afterAnEnding = names(project.shown.afterAnEnding, project.shown.endings === 'afterAnEnding')
   const whileNotZero = names(shownWhileNotZero(project.shown), false)
@@ -142,7 +173,12 @@ function definitionLinesOfStory(project: ProjectDocument, documents: readonly Ch
 }
 
 /** Nodes as the lines that import back into them: what the storyboard shows for editing a page or a marker. */
-export function nodesText(project: ProjectDocument, nodes: readonly StoredNode[], scenes: readonly ChapterDocument[] = [], language: string = firstLanguageOf(project)): string {
+export function nodesText(
+  project: ProjectDocument,
+  nodes: readonly StoredNode[],
+  scenes: readonly ChapterDocument[] = [],
+  language: string = firstLanguageOf(project),
+): string {
   const writer = new TextWriter(project, scenes, null, language)
   writer.nodes(nodes)
   return writer.text().replace(/\n$/, '')
@@ -250,7 +286,8 @@ class TextWriter {
           const text = this.page(node)
           if (node.kind === 'narration' && /^[#>]/.test(text)) {
             // Alone on its line, this text would read as a heading or an option: what comes before the page opens the line instead.
-            const opening = node.commandsBefore.length === 0 ? '[wait: 0]' : node.commandsBefore.map(command => this.directive(command)).join(' ')
+            const opening =
+              node.commandsBefore.length === 0 ? '[wait: 0]' : node.commandsBefore.map(command => this.directive(command)).join(' ')
             this.line(`${opening}${text}`)
           } else {
             node.commandsBefore.forEach(command => this.line(this.directive(command)))
@@ -263,11 +300,13 @@ class TextWriter {
           break
         case 'choice': {
           const decision = this.decision(node.decisionId)
-          this.line(`[choice: ${decision?.name ?? '?'}${node.timeLimitMs === undefined ? '' : ` ${String(node.timeLimitMs / 1000)}s`}${node.below === true ? ' below' : ''}]`)
+          const timeLimit = node.timeLimitMs === undefined ? '' : ` ${String(node.timeLimitMs / 1000)}s`
+          this.line(`[choice: ${decision?.name ?? '?'}${timeLimit}${node.below === true ? ' below' : ''}]`)
           for (const option of node.options) {
             const condition = option.condition === null ? '' : ` [if: ${this.condition(option.condition)}]`
             const timeout = option.timeout === true ? ' [timeout]' : ''
-            this.line(`> ${option.text} = ${decision?.values.find(value => value.id === option.valueId)?.name ?? '?'}${condition}${timeout}`)
+            const value = decision?.values.find(candidate => candidate.id === option.valueId)
+            this.line(`> ${option.text} = ${value?.name ?? '?'}${condition}${timeout}`)
           }
           break
         }
@@ -347,9 +386,11 @@ class TextWriter {
         case 'ending':
           this.line(this.endingLine(node.endingId))
           break
-        case 'remember':
-          this.line(`[${node.forget === true ? 'forget' : 'remember'}: ${this.project.memories.find(memory => memory.id === node.memoryId)?.name ?? '?'}]`)
+        case 'remember': {
+          const memory = this.project.memories.find(candidate => candidate.id === node.memoryId)
+          this.line(`[${node.forget === true ? 'forget' : 'remember'}: ${memory?.name ?? '?'}]`)
           break
+        }
         case 'definition': {
           const line = definitionLine(this.project, node.kind, node.definedId)
           if (line !== null) {
@@ -397,8 +438,10 @@ class TextWriter {
 
   private directive(command: StageCommand | InlineStageCommand): string {
     switch (command.type) {
-      case 'background':
-        return `[bg: ${valueWritten(command, this.project) ?? this.project.backgrounds.find(background => background.id === command.backgroundId)?.name ?? '?'}]`
+      case 'background': {
+        const background = this.project.backgrounds.find(candidate => candidate.id === command.backgroundId)
+        return `[bg: ${valueWritten(command, this.project) ?? background?.name ?? '?'}]`
+      }
       case 'transition':
       case 'shake':
       case 'flash':
@@ -414,8 +457,11 @@ class TextWriter {
         return `[text: ${command.mode}]`
       case 'clear':
         return '[clear]'
-      case 'illustration':
-        return `[illustration: ${valueWritten(command, this.project) ?? (command.illustrationId === null ? 'none' : this.project.illustrations.find(illustration => illustration.id === command.illustrationId)?.name ?? '?')}]`
+      case 'illustration': {
+        const illustration = this.project.illustrations.find(candidate => candidate.id === command.illustrationId)
+        const named = command.illustrationId === null ? 'none' : (illustration?.name ?? '?')
+        return `[illustration: ${valueWritten(command, this.project) ?? named}]`
+      }
       case 'music':
         return `[music: ${command.musicId === null ? 'stop' : this.project.music.find(track => track.id === command.musicId)?.name ?? '?'}]`
       case 'sound':
@@ -438,9 +484,16 @@ class TextWriter {
       case 'exit':
         return `[exit: ${words(this.characterName(command.characterId), animationWords(command.animation))}]`
       case 'move':
-        return `[move: ${words(this.characterName(command.characterId), command.placement === null ? '' : this.placement(command.placement), command.depth ?? '', animationWords(command.animation))}]`
-      case 'expression':
-        return `[${this.characterName(command.characterId)}: ${words(valueWritten(command, this.project) ?? this.expressionName(command.characterId, command.expressionId), pictureTurnWords(command.turn))}]`
+        return `[move: ${words(
+          this.characterName(command.characterId),
+          command.placement === null ? '' : this.placement(command.placement),
+          command.depth ?? '',
+          animationWords(command.animation),
+        )}]`
+      case 'expression': {
+        const expression = valueWritten(command, this.project) ?? this.expressionName(command.characterId, command.expressionId)
+        return `[${this.characterName(command.characterId)}: ${words(expression, pictureTurnWords(command.turn))}]`
+      }
       case 'wait':
         return `[wait: ${String(command.seconds)}]`
     }
@@ -486,7 +539,8 @@ class TextWriter {
   }
 
   private expressionName(characterId: string, expressionId: string): string {
-    return this.project.characters.find(character => character.id === characterId)?.expressions.find(expression => expression.id === expressionId)?.name ?? '?'
+    const character = this.project.characters.find(candidate => candidate.id === characterId)
+    return character?.expressions.find(expression => expression.id === expressionId)?.name ?? '?'
   }
 
 }
@@ -507,7 +561,11 @@ function alternativesOf(condition: StoredCondition): Exclude<StoredCondition, { 
 }
 
 function animationWords(animation: AnimationSpec): string {
-  return words(animation.kind ?? '', animation.durationMs === null ? '' : `${String(animation.durationMs / 1000)}s`, animation.wait ? 'wait' : '')
+  return words(
+    animation.kind ?? '',
+    animation.durationMs === null ? '' : `${String(animation.durationMs / 1000)}s`,
+    animation.wait ? 'wait' : '',
+  )
 }
 
 function words(...parts: string[]): string {

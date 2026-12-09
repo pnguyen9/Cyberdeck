@@ -2,7 +2,19 @@ import { decisionChoosingPicture, entriesNamedByValue } from '../format/valueTag
 import { listsOf } from '../format/lists'
 import { checkChapterDocument, checkProjectDocument, DocumentError, isPlainIdentifier } from '../format/checkDocuments'
 import { chapterIn, languagesOf } from '../format/languages'
-import { commandsOf, expressionAssetId, flattenStoredNodes, mapInnerLists, shownWhileNotZero, type Asset, type ChapterDocument, type ProjectDocument, type StageCommand, type StoredCondition, type StoredNode } from '../format/storyFormat'
+import {
+  commandsOf,
+  expressionAssetId,
+  flattenStoredNodes,
+  mapInnerLists,
+  shownWhileNotZero,
+  type Asset,
+  type ChapterDocument,
+  type ProjectDocument,
+  type StageCommand,
+  type StoredCondition,
+  type StoredNode,
+} from '../format/storyFormat'
 import { STYLE_PROPERTIES_OF_1_1 } from '../format/textStyles'
 import { isAskableName, placeholdersAsWritten } from '../format/textValues'
 import { drawsNumbers } from '../runtime/chance'
@@ -48,7 +60,11 @@ export function uncountedEndingIds(chapters: readonly ArchivedChapter[]): Set<st
 }
 
 /** How many endings players are told of: all but those kept quiet about, unless already reached. */
-export function countedEndingCount(endings: readonly { id: string }[], uncountedIds: ReadonlySet<string> | undefined, reachedIds: readonly string[] = []): number {
+export function countedEndingCount(
+  endings: readonly { id: string }[],
+  uncountedIds: ReadonlySet<string> | undefined,
+  reachedIds: readonly string[] = [],
+): number {
   return endings.filter(ending => !(uncountedIds?.has(ending.id) ?? false) || reachedIds.includes(ending.id)).length
 }
 
@@ -152,7 +168,9 @@ export const MEDIA_TYPES_BY_EXTENSION: Readonly<Record<string, string>> = {
 }
 
 /** The cover, or a file of one of the asset folders, with an extension Datajack plays. */
-export const ASSET_FILE_PATH = new RegExp(`^assets/(cover|(backgrounds|illustrations|music|sounds|videos|fonts|frames|characters/[^/]+)/[^/]+)\\.(${Object.keys(MEDIA_TYPES_BY_EXTENSION).join('|')})$`)
+export const ASSET_FILE_PATH = new RegExp(
+  `^assets/(cover|(backgrounds|illustrations|music|sounds|videos|fonts|frames|characters/[^/]+)/[^/]+)\\.(${Object.keys(MEDIA_TYPES_BY_EXTENSION).join('|')})$`,
+)
 
 const SHA_256 = /^[0-9a-f]{64}$/
 const MAXIMUM_RELEASE_LENGTH = 40
@@ -181,7 +199,9 @@ export async function createGameArchive(source: GameArchiveSource): Promise<Uint
   if (unknownChapterId !== undefined) {
     throw new Error(`No chapter ${unknownChapterId} in the project`)
   }
-  const included = project.chapterOrder.filter(chapterId => includedChapterIds.includes(chapterId)).map(chapterId => required(chaptersById.get(chapterId)))
+  const included = project.chapterOrder
+    .filter(chapterId => includedChapterIds.includes(chapterId))
+    .map(chapterId => required(chaptersById.get(chapterId)))
   const scenes = project.sceneOrder.map(sceneId => {
     const scene = chaptersById.get(sceneId)
     if (scene === undefined) {
@@ -252,7 +272,10 @@ export async function createGameArchive(source: GameArchiveSource): Promise<Uint
       const isIncluded = includedChapterIds.includes(chapterId)
       const shown = isIncluded ? 'named' : source.leftOutChapters ?? 'named'
       const document = chaptersById.get(chapterId)
-      const ownEndingIds = shown === 'hidden' && document !== undefined ? [...new Set(endingIdsIn(document))].filter(endingId => !shippedEndingIds.has(endingId)) : []
+      const ownEndingIds =
+        shown === 'hidden' && document !== undefined
+          ? [...new Set(endingIdsIn(document))].filter(endingId => !shippedEndingIds.has(endingId))
+          : []
       return {
         id: chapterId,
         title: shown === 'named' ? document?.title ?? null : null,
@@ -301,25 +324,48 @@ export function playerFormatVersion(project: ProjectDocument, documents: readonl
   const showsNewerValues = (text: string) => text.includes('{{')
     || placeholdersAsWritten(text).some(name => !isAskableName(name) || !askedNames.has(normalizeName(name)))
   // An older Datajack would read a forget as a remember, hide the option waiting takes, and carry nothing over.
-  const needsDatajack20 = languagesOf(project).length > 1 || project.decisions.some(decision => decision.lasting === true) || project.counters.some(counter => counter.lasting === true)
-    || documents.some(document => flattenStoredNodes(document.nodes).some(node => (node.type === 'remember' && node.forget === true) || (node.type === 'choice' && node.timeLimitMs !== undefined)))
+  const needsDatajack20 =
+    languagesOf(project).length > 1
+    || project.decisions.some(decision => decision.lasting === true)
+    || project.counters.some(counter => counter.lasting === true)
+    || documents.some(document =>
+      flattenStoredNodes(document.nodes).some(
+        node => (node.type === 'remember' && node.forget === true) || (node.type === 'choice' && node.timeLimitMs !== undefined),
+      ),
+    )
   // Datajack 3.6 would leave out of the journal the counters shown while not zero, even when they are not.
   if (shownWhileNotZero(project.shown).length > 0) {
     return '3.7'
   }
   // Datajack 3.2 does not know a gauge, and would leave options meant below in the middle.
-  if (documents.some(document => flattenStoredNodes(document.nodes).some(node => node.type === 'gauge' || (node.type === 'choice' && node.below === true)))) {
+  if (
+    documents.some(document =>
+      flattenStoredNodes(document.nodes).some(node => node.type === 'gauge' || (node.type === 'choice' && node.below === true)),
+    )
+  ) {
     return '3.3'
   }
   // Datajack 3.1 does not know a part played as a game or forward only, a grid's caption, nor the
   // clock's `now`: it would refuse them.
-  const needsDatajack32Node = (node: StoredNode) => (node.type === 'grid' && (node.caption !== undefined || node.markCounterId !== undefined))
+  const needsDatajack32Node = (node: StoredNode) =>
+    (node.type === 'grid' && (node.caption !== undefined || node.markCounterId !== undefined))
     || commandsOf(node).some(command => command.type === 'gameMode' || command.type === 'noGoingBack')
-  if (project.counters.some(counter => counter.clock === 'now') || project.characterFraming !== undefined || project.characters.some(character => character.framing !== undefined) || documents.some(document => flattenStoredNodes(document.nodes).some(needsDatajack32Node))) {
+  if (
+    project.counters.some(counter => counter.clock === 'now')
+    || project.characterFraming !== undefined
+    || project.characters.some(character => character.framing !== undefined)
+    || documents.some(document => flattenStoredNodes(document.nodes).some(needsDatajack32Node))
+  ) {
     return '3.2'
   }
   // Datajack 3.0 does not turn a picture over: it would refuse the tag.
-  if (documents.some(document => flattenStoredNodes(document.nodes).some(node => commandsOf(node).some(command => command.type === 'expression' && command.turn !== undefined)))) {
+  if (
+    documents.some(document =>
+      flattenStoredNodes(document.nodes).some(node =>
+        commandsOf(node).some(command => command.type === 'expression' && command.turn !== undefined),
+      ),
+    )
+  ) {
     return '3.1'
   }
   // Datajack 2 does not know lists.
@@ -354,9 +400,12 @@ export function playerFormatVersion(project: ProjectDocument, documents: readonl
   if (needsDatajack13) {
     return '1.4'
   }
-  const needsDatajack12 = project.counters.length > 0
+  const needsDatajack12 =
+    project.counters.length > 0
     || project.videos.length > 0
-    || documents.some(document => flattenStoredNodes(document.nodes).some(node => commandsOf(node).some(command => command.type === 'voice')))
+    || documents.some(document =>
+      flattenStoredNodes(document.nodes).some(node => commandsOf(node).some(command => command.type === 'voice')),
+    )
   if (needsDatajack12) {
     return '1.3'
   }
@@ -383,7 +432,12 @@ function forPlayers(document: ChapterDocument, formatVersion: string, languages:
     .map(node => mapInnerLists(node, list => withoutDefinitions(list.nodes)))
   const shipped = Object.entries(onlyIn(translations ?? {}, languages))
     .map(([language, translation]) => [language, { title: translation.title, nodes: withoutDefinitions(translation.nodes) }] as const)
-  return { ...chapter, formatVersion, nodes: withoutDefinitions(chapter.nodes), ...(shipped.length === 0 ? {} : { translations: Object.fromEntries(shipped) }) }
+  return {
+    ...chapter,
+    formatVersion,
+    nodes: withoutDefinitions(chapter.nodes),
+    ...(shipped.length === 0 ? {} : { translations: Object.fromEntries(shipped) }),
+  }
 }
 
 /** What a record by language holds for the languages players get. */
@@ -475,7 +529,11 @@ export async function writeInstalledGameArchive(
 /** Assets shown or played by the chapters: what an archive of these chapters must carry. */
 export function assetsUsedBy(project: ProjectDocument, chapters: readonly ChapterDocument[]): Set<string> {
   // Fonts are named by the CSS, which any chapter's styles may use, and frames draw every page: every archive carries them all.
-  const used = new Set<string>([...project.fonts.map(font => font.assetId), project.frames.textBox, project.frames.namePlate].flatMap(assetId => assetId === null ? [] : [assetId]))
+  const used = new Set<string>(
+    [...project.fonts.map(font => font.assetId), project.frames.textBox, project.frames.namePlate].flatMap(assetId =>
+      assetId === null ? [] : [assetId],
+    ),
+  )
   const add = (assetId: string | null | undefined) => {
     if (assetId != null) {
       used.add(assetId)
@@ -488,14 +546,17 @@ export function assetsUsedBy(project: ProjectDocument, chapters: readonly Chapte
       project.backgrounds.filter(background => named.has(background.id)).forEach(background => add(background.assetId))
       project.illustrations.filter(illustration => named.has(illustration.id)).forEach(illustration => add(illustration.assetId))
       for (const character of project.characters) {
-        character.expressions.filter(expression => named.has(expression.id)).forEach(expression => add(expressionAssetId(project.characters, character, expression)))
+        character.expressions
+          .filter(expression => named.has(expression.id))
+          .forEach(expression => add(expressionAssetId(project.characters, character, expression)))
       }
     }
     switch (command.type) {
       case 'enter':
       case 'expression': {
         const character = project.characters.find(candidate => candidate.id === command.characterId)
-        add(expressionAssetId(project.characters, character, character?.expressions.find(expression => expression.id === command.expressionId)))
+        const expression = character?.expressions.find(candidate => candidate.id === command.expressionId)
+        add(expressionAssetId(project.characters, character, expression))
         break
       }
       case 'background':
@@ -659,7 +720,8 @@ export function checkGameManifest(value: unknown): GameManifest {
       }
     })
 
-    const assetFileFields = typeof fields.assetFiles === 'object' && fields.assetFiles !== null ? fields.assetFiles as Record<string, unknown> : null
+    const assetFileFields =
+      typeof fields.assetFiles === 'object' && fields.assetFiles !== null ? (fields.assetFiles as Record<string, unknown>) : null
     if (assetFileFields === null) {
       throw new DocumentError('game.assetFiles', 'an object')
     }

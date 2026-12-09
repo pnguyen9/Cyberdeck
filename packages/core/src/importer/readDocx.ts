@@ -64,7 +64,7 @@ function paragraphsOf(documentXml: string, headingStyleIds: ReadonlySet<string>)
     if (content !== undefined) {
       if (isInText && skippedDepth === 0 && text !== null) {
         if (isRunItalic !== isWrittenItalic && !isInsideTag(text)) {
-          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the loop's other assignments make either value possible here
+          // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the loop's other assignments allow either value
           text += isRunItalic ? ITALIC_MARKER : PLAIN_MARKER
           isWrittenItalic = isRunItalic
         }

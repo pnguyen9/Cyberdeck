@@ -90,7 +90,13 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
     const known = knownByName.get(name)
     const declaredIn = known?.declaredIn
     if (declaredHere.has(name) || typeof declaredIn === 'string') {
-      problems.push({ severity: 'error', code: 'duplicateDecision', line: decision.sourceLine, subject: decision.name, ...(declaredHere.has(name) || typeof declaredIn !== 'string' ? {} : { suggestion: declaredIn }) })
+      problems.push({
+        severity: 'error',
+        code: 'duplicateDecision',
+        line: decision.sourceLine,
+        subject: decision.name,
+        ...(declaredHere.has(name) || typeof declaredIn !== 'string' ? {} : { suggestion: declaredIn }),
+      })
       continue
     }
     declaredHere.add(name)
@@ -98,7 +104,12 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
     const values = new Set(decision.values.map(normalizeName))
     for (const used of known?.usedValues ?? []) {
       if (!values.has(normalizeName(used))) {
-        problems.push({ severity: 'error', code: 'decisionValueStillUsed', line: decision.sourceLine, subject: `${decision.name}: ${used}` })
+        problems.push({
+          severity: 'error',
+          code: 'decisionValueStillUsed',
+          line: decision.sourceLine,
+          subject: `${decision.name}: ${used}`,
+        })
       }
     }
   }
@@ -115,13 +126,25 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
       ?? allNodes.find(node => node.type === 'choice' && normalizeName(node.decision) === name)
     if (clash !== undefined || knownByName.has(name)) {
       const written = firstCounterWritten(result, allNodes, name)
-      problems.push({ severity: 'error', code: 'counterNamedLikeDecision', line: clash?.sourceLine ?? written?.line ?? 1, subject: written?.name ?? name })
+      problems.push({
+        severity: 'error',
+        code: 'counterNamedLikeDecision',
+        line: clash?.sourceLine ?? written?.line ?? 1,
+        subject: written?.name ?? name,
+      })
     }
   }
   // The clock's counters, for names no decision and no counter of the story bears: tested and shown,
   // never changed but by the clock.
-  const decisionNames = new Set([...knownByName.keys(), ...result.decisions.map(declaration => normalizeName(declaration.name)), ...allNodes.flatMap(node => node.type === 'choice' ? [normalizeName(node.decision)] : [])])
-  const ownCounters = new Set([...result.counters.map(declaration => normalizeName(declaration.name)), ...(knownNames.counters ?? []).filter(counter => counter.clock !== true).map(counter => normalizeName(counter.name))])
+  const decisionNames = new Set([
+    ...knownByName.keys(),
+    ...result.decisions.map(declaration => normalizeName(declaration.name)),
+    ...allNodes.flatMap(node => (node.type === 'choice' ? [normalizeName(node.decision)] : [])),
+  ])
+  const ownCounters = new Set([
+    ...result.counters.map(declaration => normalizeName(declaration.name)),
+    ...(knownNames.counters ?? []).filter(counter => counter.clock !== true).map(counter => normalizeName(counter.name)),
+  ])
   for (const clock of CLOCK_COUNTERS) {
     const name = normalizeName(clock.name)
     if (decisionNames.has(name) || ownCounters.has(name)) {
@@ -137,7 +160,8 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
   }
   // A tag showing a picture may name it by a decision's value, `[card1: {Drawn}]`; no other tag can.
   for (const node of allNodes) {
-    const directives = node.type === 'page' ? [...node.directivesBefore, ...node.inlineDirectives] : node.type === 'stage' ? node.directives : []
+    const directives =
+      node.type === 'page' ? [...node.directivesBefore, ...node.inlineDirectives] : node.type === 'stage' ? node.directives : []
     for (const directive of directives) {
       for (const [, braced] of directive.arguments.join(' ').matchAll(/\{([^{}]+)\}/g)) {
         const name = required(braced).trim()
@@ -161,7 +185,12 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
       if (declaredDecisions.has(decisionName)) {
         for (const option of node.options) {
           if (!decisionValues.get(decisionName)?.has(normalizeName(option.value))) {
-            problems.push({ severity: 'error', code: 'unknownDecisionValue', line: option.sourceLine, subject: `${node.decision}: ${option.value}` })
+            problems.push({
+              severity: 'error',
+              code: 'unknownDecisionValue',
+              line: option.sourceLine,
+              subject: `${node.decision}: ${option.value}`,
+            })
           }
         }
       } else {
@@ -189,7 +218,8 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
 
   /** A place must be a number from 1, or a counter; `size` only where a number is read. */
   const checkPlace = (place: string, line: number, sizeAllowed = false) => {
-    if (/^\d+$/.test(place.trim()) ? Number(place) < 1 : !(counters.has(normalizeName(place)) || (sizeAllowed && normalizeName(place) === 'size'))) {
+    const isCounterOrSize = counters.has(normalizeName(place)) || (sizeAllowed && normalizeName(place) === 'size')
+    if (/^\d+$/.test(place.trim()) ? Number(place) < 1 : !isCounterOrSize) {
       problems.push({ severity: 'error', code: 'unknownCounter', line, subject: place })
     }
   }
@@ -248,7 +278,12 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
     if (readAmount(value) === null && draw === null) {
       problems.push({ severity: 'error', code: 'counterNeedsNumber', line, subject: `${name}: ${value}` })
     } else {
-      checkPrecision(name, draw === null ? decimalsWritten(value) : Math.max(decimalsOf(draw.minimum), decimalsOf(draw.maximum)), value, line)
+      checkPrecision(
+        name,
+        draw === null ? decimalsWritten(value) : Math.max(decimalsOf(draw.minimum), decimalsOf(draw.maximum)),
+        value,
+        line,
+      )
     }
   }
   const isCounter = (name: string) => counters.has(normalizeName(name))
@@ -261,7 +296,12 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
         if (part.type === 'is' && normalizeName(placed.place) !== 'size') {
           checkListValue(part.value, line)
         }
-        const sizedBy = part.type === 'compare' ? part.other : part.type === 'is' && normalizeName(placed.place) === 'size' ? valueNamedIn(part.value) ?? undefined : undefined
+        const sizedBy =
+          part.type === 'compare'
+            ? part.other
+            : part.type === 'is' && normalizeName(placed.place) === 'size'
+              ? (valueNamedIn(part.value) ?? undefined)
+              : undefined
         if (sizedBy !== undefined && !isCounter(sizedBy)) {
           problems.push({ severity: 'error', code: 'unknownCounter', line, subject: sizedBy })
         }
@@ -309,7 +349,12 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
         // A value named like another decision's: both must be decisions.
         for (const named of [node.decision, copied]) {
           if (!decisionValues.has(normalizeName(named))) {
-            problems.push({ severity: 'error', code: isCounter(named) ? 'tagValueNeedsDecision' : 'unknownDecision', line: node.sourceLine, subject: named })
+            problems.push({
+              severity: 'error',
+              code: isCounter(named) ? 'tagValueNeedsDecision' : 'unknownDecision',
+              line: node.sourceLine,
+              subject: named,
+            })
           }
         }
       } else if (isCounter(node.decision)) {
@@ -398,7 +443,15 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
       }
     }
   }
-  problems.push(...checkPlaceholders(result, allNodes, knownNames.askedNames ?? [], new Set([...decisionValues.keys(), ...counters]), name => placeOf(name) !== null))
+  problems.push(
+    ...checkPlaceholders(
+      result,
+      allNodes,
+      knownNames.askedNames ?? [],
+      new Set([...decisionValues.keys(), ...counters]),
+      name => placeOf(name) !== null,
+    ),
+  )
   return problems.sort((first, second) => first.line - second.line)
 }
 
@@ -407,7 +460,13 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
  * counter, no decision. A name asked for that is also a counter's or a decision's is reported where
  * it is asked: `{…}` could not tell which is meant.
  */
-function checkPlaceholders(result: ImportResult, allNodes: readonly StoryNode[], knownAskedNames: readonly string[], counterAndDecisionNames: ReadonlySet<string>, isListPlace: (name: string) => boolean): ImportProblem[] {
+function checkPlaceholders(
+  result: ImportResult,
+  allNodes: readonly StoryNode[],
+  knownAskedNames: readonly string[],
+  counterAndDecisionNames: ReadonlySet<string>,
+  isListPlace: (name: string) => boolean,
+): ImportProblem[] {
   const asks = allNodes.flatMap(node => node.type === 'ask' ? [node] : [])
   const asked = new Set([...knownAskedNames, ...asks.map(node => node.name)].map(normalizeName))
   const unknown = allNodes.flatMap(node => [...new Set(placeholdersOfNode(node))]
@@ -437,15 +496,27 @@ function checkPlaceholders(result: ImportResult, allNodes: readonly StoryNode[],
  * The names of every counter, normalised: the project's, those declared here and those an `[add]`
  * makes. A counter declared twice, or declared here while a chapter elsewhere declares it, is reported.
  */
-function checkCounters(result: ImportResult, allNodes: readonly StoryNode[], knownCounters: readonly KnownDefinition[], problems: ImportProblem[]): Set<string> {
+function checkCounters(
+  result: ImportResult,
+  allNodes: readonly StoryNode[],
+  knownCounters: readonly KnownDefinition[],
+  problems: ImportProblem[],
+): Set<string> {
   const names = new Set(knownCounters.map(counter => normalizeName(counter.name)))
-  const placeOf = new Map(knownCounters.flatMap(counter => typeof counter.declaredIn === 'string' ? [[normalizeName(counter.name), counter.declaredIn] as const] : []))
+  const placeOf = new Map(knownCounters.flatMap(counter =>
+    typeof counter.declaredIn === 'string' ? [[normalizeName(counter.name), counter.declaredIn] as const] : []))
   const declaredHere = new Set<string>()
   for (const declaration of result.counters) {
     const name = normalizeName(declaration.name)
     if (declaredHere.has(name) || placeOf.has(name)) {
       const place = declaredHere.has(name) ? '' : placeOf.get(name) ?? ''
-      problems.push({ severity: 'error', code: 'duplicateCounter', line: declaration.sourceLine, subject: declaration.name, ...(place === '' ? {} : { suggestion: place }) })
+      problems.push({
+        severity: 'error',
+        code: 'duplicateCounter',
+        line: declaration.sourceLine,
+        subject: declaration.name,
+        ...(place === '' ? {} : { suggestion: place }),
+      })
     }
     declaredHere.add(name)
     names.add(name)
@@ -461,8 +532,15 @@ function checkCounters(result: ImportResult, allNodes: readonly StoryNode[], kno
   return names
 }
 
-/** Where a counter is first written in the import, its declaration or its first `[add]`, and its name there; undefined when only the project has it. */
-function firstCounterWritten(result: ImportResult, allNodes: readonly StoryNode[], name: string): { line: number; name: string } | undefined {
+/**
+ * Where a counter is first written in the import, its declaration or its first `[add]`, and its name
+ * there; undefined when only the project has it.
+ */
+function firstCounterWritten(
+  result: ImportResult,
+  allNodes: readonly StoryNode[],
+  name: string,
+): { line: number; name: string } | undefined {
   const declaration = result.counters.find(candidate => normalizeName(candidate.name) === name)
   if (declaration !== undefined) {
     return { line: declaration.sourceLine, name: declaration.name }
@@ -472,18 +550,30 @@ function firstCounterWritten(result: ImportResult, allNodes: readonly StoryNode[
 }
 
 /** Styles declared twice, and styles used that are neither declared nor a property alone (`italic`). */
-function checkStyles(result: ImportResult, allNodes: readonly StoryNode[], knownStyles: readonly (string | KnownDefinition)[], styleClasses: readonly string[]): ImportProblem[] {
+function checkStyles(
+  result: ImportResult,
+  allNodes: readonly StoryNode[],
+  knownStyles: readonly (string | KnownDefinition)[],
+  styleClasses: readonly string[],
+): ImportProblem[] {
   const classes = new Set(styleClasses)
   const problems: ImportProblem[] = []
   const known = knownStyles.map(style => typeof style === 'string' ? { name: style, declaredIn: '' } : style)
   const declared = new Set(known.map(style => normalizeName(style.name)))
-  const placeOf = new Map(known.flatMap(style => typeof style.declaredIn === 'string' ? [[normalizeName(style.name), style.declaredIn] as const] : []))
+  const placeOf = new Map(known.flatMap(style =>
+    typeof style.declaredIn === 'string' ? [[normalizeName(style.name), style.declaredIn] as const] : []))
   const declaredHere = new Set<string>()
   for (const declaration of result.styles) {
     const name = normalizeName(declaration.name)
     if (declaredHere.has(name) || placeOf.has(name)) {
       const place = declaredHere.has(name) ? '' : placeOf.get(name) ?? ''
-      problems.push({ severity: 'error', code: 'duplicateStyle', line: declaration.sourceLine, subject: declaration.name, ...(place === '' ? {} : { suggestion: place }) })
+      problems.push({
+        severity: 'error',
+        code: 'duplicateStyle',
+        line: declaration.sourceLine,
+        subject: declaration.name,
+        ...(place === '' ? {} : { suggestion: place }),
+      })
     }
     declaredHere.add(name)
     declared.add(name)

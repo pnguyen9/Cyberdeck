@@ -1,7 +1,15 @@
 import { decisionChoosingPicture, entriesNamedByValue } from '../format/valueTags'
 import { placeholdersOfStoredNode } from '../format/textValues'
 import { normalizeName } from '../importer/storyNodes'
-import { flattenStoredNodes, withShown, type ChapterDocument, type ProjectDocument, type StageCommand, type StoredCondition, type StoredNode } from '../format/storyFormat'
+import {
+  flattenStoredNodes,
+  withShown,
+  type ChapterDocument,
+  type ProjectDocument,
+  type StageCommand,
+  type StoredCondition,
+  type StoredNode,
+} from '../format/storyFormat'
 import { required } from '../required'
 
 /**
@@ -11,7 +19,12 @@ import { required } from '../required'
  * only the author may throw away.
  */
 export type UnusedName =
-  | { kind: 'character' | 'background' | 'music' | 'sound' | 'illustration' | 'video' | 'counter' | 'decision'; id: string; name: string; isKept: boolean }
+  | {
+      kind: 'character' | 'background' | 'music' | 'sound' | 'illustration' | 'video' | 'counter' | 'decision'
+      id: string
+      name: string
+      isKept: boolean
+    }
   | { kind: 'expression'; id: string; characterId: string; name: string; isKept: boolean }
   | { kind: 'decisionValue'; id: string; decisionId: string; name: string; isKept: false }
 
@@ -128,7 +141,9 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
         }
         if (node.characterId !== null) {
           used.add(node.characterId)
-          project.characters.find(character => character.id === node.characterId)?.expressions.forEach(expression => used.add(expression.id))
+          project.characters
+            .find(character => character.id === node.characterId)
+            ?.expressions.forEach(expression => used.add(expression.id))
         }
         break
       case 'copy':
@@ -168,7 +183,10 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
   }
 
   const unused: UnusedName[] = []
-  const entries = (kind: 'background' | 'music' | 'sound' | 'illustration' | 'video', list: readonly { id: string; name: string; assetId: string | null; captionsAssetId?: string }[]) => {
+  const entries = (
+    kind: 'background' | 'music' | 'sound' | 'illustration' | 'video',
+    list: readonly { id: string; name: string; assetId: string | null; captionsAssetId?: string }[],
+  ) => {
     for (const entry of list.filter(candidate => !used.has(candidate.id))) {
       unused.push({ kind, id: entry.id, name: entry.name, isKept: entry.assetId !== null || entry.captionsAssetId !== undefined })
     }
@@ -186,11 +204,22 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
   for (const character of project.characters) {
     const hasFile = character.expressions.some(expression => expression.assetId !== null)
     if (!used.has(character.id)) {
-      unused.push({ kind: 'character', id: character.id, name: character.name, isKept: hasFile || character.drawnFacing !== null || character.nameColor !== undefined })
+      unused.push({
+        kind: 'character',
+        id: character.id,
+        name: character.name,
+        isKept: hasFile || character.drawnFacing !== null || character.nameColor !== undefined,
+      })
       continue
     }
     for (const expression of character.expressions.filter(candidate => !used.has(candidate.id))) {
-      unused.push({ kind: 'expression', id: expression.id, characterId: character.id, name: expression.name, isKept: expression.assetId !== null })
+      unused.push({
+        kind: 'expression',
+        id: expression.id,
+        characterId: character.id,
+        name: expression.name,
+        isKept: expression.assetId !== null,
+      })
     }
   }
   // Declared decisions and counters keep their values: the author wrote them down.
@@ -206,7 +235,12 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
   // A clock's counter is used where the text shows it, `{hour}`, as well as where a condition tests it.
   const clockCounters = project.counters.filter(candidate => candidate.clock !== undefined)
   if (clockCounters.length > 0) {
-    const shownNames = new Set(documents.flatMap(document => flattenStoredNodes(document.nodes)).flatMap(placeholdersOfStoredNode).map(normalizeName))
+    const shownNames = new Set(
+      documents
+        .flatMap(document => flattenStoredNodes(document.nodes))
+        .flatMap(placeholdersOfStoredNode)
+        .map(normalizeName),
+    )
     clockCounters.filter(counter => shownNames.has(normalizeName(counter.name))).forEach(counter => used.add(counter.id))
   }
   for (const counter of project.counters.filter(candidate => candidate.implicit === true && !used.has(candidate.id))) {
