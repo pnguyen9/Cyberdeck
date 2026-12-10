@@ -921,3 +921,16 @@ One line per task, added in the task's own commit.
   minigame-minesweeper, minigame-pairs, counters-voice-video, screen-effects, timed-choice-pause, text-view,
   looks-auto-saves, partial-game, upper-body, stage-layers, many-options, auto-choice, plain-prose, without-text, sounds,
   preview-from, library-grid; author-css fails only on its known machine line. Next: task A9.
+- Task A9 (2026-12-10): MapView's layout and presenter. Stage's new `map/` folder: `mapLayout.ts` (pure) lays the map out
+  (`layOutMap`: cards, curves, lanes under a point, row gap, size, End's scroll), turns pages (`pageTurned`, `turnedPage`),
+  and finds cards (`nearest`, `placeOrder`, `cardTowards` for the arrows, `firstCard`, `lastColumnCard`, `firstWholeCard`
+  after a page turn, `tabStopCard`); `mapPoints.ts` (pure) has a point's values (`pointValues`) and `canPlayFrom`.
+  `useMapView` (`map/useMapView.ts`) owns the map and its layout, the values shown, the highlighted option and focused
+  card, the Tab stop, the page strips' sides, the page turn under way (on the injected clock) and the keys of the cards
+  and the screen (`pressCardKey` says whether a key was used or kept from the page), and takes the focus once a map is
+  drawn. The scrolling area, the cards' focus and the page's focus go through the `MapScreenPort`, adapter
+  `platform/browserMapScreen.ts` over the view's elements (made by the view, which owns them). MapView: 1035 lines to
+  708 (its script 479 to 152). Tests: 945 (`mapLayout` 10, `mapView` 10); typecheck passes; ESLint 0 errors on the
+  changed files, MapView's size warning left. Web checks pass (13 run): map, map-going-back, map-keyboard, map-lines,
+  map-pages, preview-map, game-settings, game-mode, no-going-back, every-path-options, partial-game, scrollbars,
+  player-settings. Next: task A10.
