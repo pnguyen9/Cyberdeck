@@ -1091,3 +1091,17 @@ One line per task, added in the task's own commit.
   pass (16 run): editor-web, docx, plain-prose, text, scenes, definitions, languages, french, samples-shelf,
   samples-new-project, sample-zip, counters-voice-video, option-conditions, chapter-conditions, stage-layers, map.
   Next: task A16.
+- Task A16a (2026-12-10): `RuntimeHistory` extracted from `StoryRuntime`, in `runtime/runtimeHistory.ts`: the stops
+  reached, the current one last, kept up to 500 (`record`, `clear`, `canGoBack`, `currentStopIndex`, `back` returning
+  the stop before with frames of its own, `backlog`, `shownPages` for full-screen text, `recordedStage`), with the
+  `Stop` and `BacklogEntry` types. StoryRuntime keeps its interface as a facade (`canGoBack`, `back`, `backTo`,
+  `backlog`, `screenfulPages`); what coming back resets (cues, replaying, the page's pending tags) stays in it. `Frame`,
+  `copyFrames` and `framesLeadingTo` moved to `runtime/frames.ts`; the snapshot types (`PlayerStep`, `PlayerSnapshot`,
+  `DecisionState`, `CounterState`, `NameState`, `ListState`, `ChoiceRecord`) to `runtime/playerSnapshot.ts`, so the
+  history and `storyValues` import them without a cycle through storyRuntime (index and saveData import them from
+  there). storyRuntime.ts 1211 → 1083 lines. No behaviour change. Tests: 1075 (9 new in
+  `core/tests/runtime/runtimeHistory.test.ts`); typecheck passes; `npx eslint .` 0 errors, no warning in the new files
+  (storyRuntime's file length and `playUntilStop` complexity warnings predate A16a). Web checks pass (16 run): saves,
+  progress-file, stage-layers, ask-number, names-timed-accessibility, map, game-settings, library-web,
+  counters-voice-video, option-conditions, chapter-conditions, samples-shelf, going-back, map-going-back,
+  no-going-back, full-screen-text. Next: task A16b (ProfileValues).

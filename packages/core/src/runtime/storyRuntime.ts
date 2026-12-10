@@ -3,26 +3,21 @@ import type {
   CounterOperator,
   Decision,
   StageCommand,
-  StoredChoice,
   StoredCondition,
   StoredNode,
   StoredPage,
 } from '../format/storyFormat'
 import {
   flattenStoredNodes,
-  innerListsOf,
   MAXIMUM_GRID,
   type Counter,
   type ProjectDocument,
   type ClockValue,
   type ListPlace,
   type ListValue,
-  type StoredGrid,
   type StoredListChange,
   type StoredTake,
-  type StoredAsk,
   type StoredAskBound,
-  type StoredAskNumber,
   type GaugeColor,
   type GaugePlace,
 } from '../format/storyFormat'
@@ -37,23 +32,9 @@ import { chaptersInOrder, scenesOf, type PlayableStory } from './playableStory'
 import { applyStageCommand, createStageContext, EMPTY_STAGE, showPage, withGauge, type StageContext, type StageState } from './stageState'
 import { required } from '../required'
 import { withoutEntry } from '../omit'
-
-export type PlayerStep =
-  | { type: 'page'; page: StoredPage }
-  /** The choice as offered: only the options whose condition holds. */
-  | { type: 'choice'; choice: StoredChoice }
-  /** The player is asked for a name. */
-  | { type: 'ask'; ask: StoredAsk }
-  /**
-   * The player is asked for a number for a counter. The bounds are in that counter's units and are
-   * worked out as it is asked: a bound naming another counter is what that counter holds then. A null
-   * bound means none. The number proposed is kept within the bounds too.
-   */
-  | { type: 'askNumber'; ask: StoredAskNumber; minimum: number | null; maximum: number | null; proposed: number }
-  /** A grid of picture buttons, each place with what its list holds there. */
-  | { type: 'grid'; grid: StoredGrid; items: readonly string[] }
-  /** The end of the story, or of this path when an `[ending: …]` was reached. */
-  | { type: 'end'; endingId: string | null }
+import { framesLeadingTo, type Frame } from './frames'
+import { RuntimeHistory, type BacklogEntry } from './runtimeHistory'
+import type { ChoiceRecord, CounterState, DecisionState, ListState, NameState, PlayerSnapshot, PlayerStep } from './playerSnapshot'
 
 /** A gauge as the player draws it. */
 export interface ShownGauge {
@@ -74,49 +55,11 @@ export type HeldChange =
   | { type: 'memory'; memoryId: string; isHeld: boolean }
   | { type: 'ending'; endingId: string; isHeld: boolean }
 
-/** Values held by each decision, by identifier. A decision nobody made yet is absent. */
-export type DecisionState = Readonly<Record<string, readonly string[]>>
-
-/**
- * Values of the counters changed so far, by identifier. A counter never changed holds its initial
- * value.
- */
-export type CounterState = Readonly<Record<string, number>>
-
 /** What the lasting decisions and counters held when the profile last played, which a new game starts with. */
 export interface LastingValues {
   decisions: DecisionState
   counters: CounterState
 }
-
-/** Names the player gave, by identifier of the asked name. */
-export type NameState = Readonly<Record<string, string>>
-
-/** An option picked, in the order of the playthrough. */
-export interface ChoiceRecord {
-  choiceId: string
-  optionId: string
-}
-
-export interface PlayerSnapshot {
-  step: PlayerStep
-  stage: StageState
-  decisions: DecisionState
-  counters: CounterState
-  names: NameState
-  /** Where the draws of `random` stand: going back to a stop draws again what was drawn from it. */
-  seed: number
-  /** Every option picked so far: the playthrough itself, from which it could be replayed. */
-  choices: readonly ChoiceRecord[]
-  /** What each list holds, by identifier, for those changed so far. Since 3.0. */
-  lists?: ListState
-}
-
-/**
- * What each list changed so far holds, by identifier. A list never changed holds what it starts
- * with.
- */
-export type ListState = Readonly<Record<string, readonly string[]>>
 
 /** An effect played once as it is reached, leaving nothing on stage. */
 export type Cue = Extract<StageCommand, { type: 'sound' | 'voice' | 'video' | 'shake' | 'flash' }>
@@ -144,11 +87,6 @@ export interface RuntimeState {
 /** How closely a restored state matches what was saved, when the story changed in between. */
 export type RestoreOutcome = 'exact' | 'chapterStart' | 'storyStart'
 
-/** A past stop shown in the backlog. `stopIndex` is what `backTo` takes to return there. */
-export type BacklogEntry =
-  | { type: 'page'; page: StoredPage; stopIndex: number }
-  | { type: 'choice'; choice: StoredChoice; optionText: string; stopIndex: number }
-
 const START_SNAPSHOT: PlayerSnapshot = {
   step: { type: 'end', endingId: null },
   stage: EMPTY_STAGE,
@@ -159,23 +97,6 @@ const START_SNAPSHOT: PlayerSnapshot = {
   choices: [],
 }
 
-/** A list of nodes being played, and the index of the next node to play in it. */
-interface Frame {
-  nodes: StoredNode[]
-  index: number
-  /** The body of a loop: played again from its start once finished. */
-  repeats?: boolean
-  /** The play node that started this scene, whose frame goes on once the scene is over. */
-  playId?: string
-}
-
-/** Everything needed to come back to a stop (page, choice or end) exactly as it was. */
-interface Stop {
-  snapshot: PlayerSnapshot
-  chapterIndex: number
-  frames: Frame[]
-}
-
 /**
  * How many nodes may play in a row, without reaching a page or a choice, before the story is
  * declared looping. It leaves room for a game that works through a whole board between two picks,
@@ -183,9 +104,6 @@ interface Stop {
  * fraction of a second.
  */
 const MAXIMUM_SILENT_NODES = 200_000
-
-/** Stops kept for going back. Older ones are forgotten. */
-const MAXIMUM_HISTORY_LENGTH = 500
 
 /**
  * Plays a story: walks its nodes, evaluates conditions, records decisions and keeps the stage
@@ -215,8 +133,7 @@ export class StoryRuntime {
   /** The tags before the page's text written after a `[wait]`: they play once the wait is over. */
   private pendingCommandsBefore: readonly StageCommand[] = []
   private currentSnapshot: PlayerSnapshot = START_SNAPSHOT
-  /** Stops reached so far, the current one last. */
-  private history: Stop[] = []
+  private readonly history = new RuntimeHistory()
   /** What the profile remembers and the endings it has reached, over every playthrough: going back never forgets them. */
   private readonly rememberedIds = new Set<string>()
   /** Memories `[forget]` took away during this game, which the profile forgets too. */
@@ -266,7 +183,7 @@ export class StoryRuntime {
   }
 
   get canGoBack(): boolean {
-    return this.history.length > 1
+    return this.history.canGoBack
   }
 
   /** The chapter being played, including a scene it plays. Null before the start. */
@@ -373,7 +290,7 @@ export class StoryRuntime {
     this.queuedCues = []
     this.chapterIndex = -1
     this.frames = []
-    this.history = []
+    this.history.clear()
     this.currentSnapshot = {
       ...START_SNAPSHOT,
       seed,
@@ -411,7 +328,7 @@ export class StoryRuntime {
   restoreState(state: RuntimeState): RestoreOutcome {
     this.isReplaying = true
     this.queuedCues = []
-    this.history = []
+    this.history.clear()
     this.chapterIndex = -1
     this.frames = []
     let outcome: RestoreOutcome = 'storyStart'
@@ -481,23 +398,12 @@ export class StoryRuntime {
 
   /** Past stops, oldest first, with the option picked at each choice. */
   backlog(): BacklogEntry[] {
-    return this.history.slice(0, -1).flatMap((stop, stopIndex): BacklogEntry[] => {
-      const step = stop.snapshot.step
-      if (step.type === 'page') {
-        return [{ type: 'page', page: step.page, stopIndex }]
-      }
-      if (step.type === 'choice') {
-        const picked = this.history[stopIndex + 1]?.snapshot.choices.at(-1)
-        const option = step.choice.options.find(candidate => candidate.id === picked?.optionId)
-        return option === undefined ? [] : [{ type: 'choice', choice: step.choice, optionText: option.text, stopIndex }]
-      }
-      return []
-    })
+    return this.history.backlog()
   }
 
   /** Goes back to a past stop of the backlog in one move. */
   backTo(stopIndex: number) {
-    while (this.history.length - 1 > stopIndex && this.canGoBack) {
+    while (this.history.currentStopIndex > stopIndex && this.canGoBack) {
       this.back()
     }
   }
@@ -512,12 +418,11 @@ export class StoryRuntime {
     }
     this.isReplaying = true
     this.queuedCues = []
-    this.history.pop()
-    const previousStop = this.history.at(-1)
+    const previousStop = this.history.back()
     if (previousStop !== undefined) {
       this.currentSnapshot = previousStop.snapshot
       this.chapterIndex = previousStop.chapterIndex
-      this.frames = copyFrames(previousStop.frames)
+      this.frames = previousStop.frames
       this.appliedInlineCommandCount = 0
       this.pendingCommandsBefore =
         previousStop.snapshot.step.type === 'page' ? splitAtFirstWait(previousStop.snapshot.step.page.commandsBefore).afterWait : []
@@ -574,7 +479,7 @@ export class StoryRuntime {
    */
   screenfulPages(): StoredPage[] {
     // The stop as recorded, before its inline commands: a `[clear]` in the text takes effect at the next page.
-    const stage = this.history.at(-1)?.snapshot.stage ?? this.currentSnapshot.stage
+    const stage = this.history.recordedStage ?? this.currentSnapshot.stage
     if (stage.textMode !== 'full') {
       return []
     }
@@ -583,11 +488,7 @@ export class StoryRuntime {
       .flatMap(node => node.type === 'page' ? [[node.id, node] as const] : []))
     // Each page as it was shown, with its values as they were then. After loading a save, the pages
     // show the values held at the moment of loading.
-    const shownPages = new Map(
-      this.history.flatMap(stop =>
-        stop.snapshot.step.type === 'page' ? [[stop.snapshot.step.page.id, stop.snapshot.step.page] as const] : [],
-      ),
-    )
+    const shownPages = this.history.shownPages()
     const valueOf = this.valueOf()
     return stage.screenfulPageIds.flatMap(pageId => {
       const shown = shownPages.get(pageId)
@@ -1130,10 +1031,7 @@ export class StoryRuntime {
   /** Every step is a stop: it is recorded so that the player can come back to it. */
   private setStep(step: PlayerStep) {
     this.currentSnapshot = { ...this.currentSnapshot, step }
-    this.history.push({ snapshot: this.currentSnapshot, chapterIndex: this.chapterIndex, frames: copyFrames(this.frames) })
-    if (this.history.length > MAXIMUM_HISTORY_LENGTH) {
-      this.history.shift()
-    }
+    this.history.record({ snapshot: this.currentSnapshot, chapterIndex: this.chapterIndex, frames: this.frames })
   }
 }
 
@@ -1152,32 +1050,6 @@ function compare(count: number, operator: CounterOperator, amount: number): bool
     case '>=':
       return count >= amount
   }
-}
-
-/** Frames advance as nodes are played: stops keep their own copies. Node lists are never modified, so they are shared. */
-function copyFrames(frames: Frame[]): Frame[] {
-  return frames.map(frame => ({ ...frame }))
-}
-
-/** The frames from `nodes` down to the node, each pointing at the node that leads further down. */
-function framesLeadingTo(nodes: StoredNode[], nodeId: string): Frame[] | null {
-  for (const [index, node] of nodes.entries()) {
-    if (node.id === nodeId) {
-      return [{ nodes, index }]
-    }
-    for (const list of innerListsOf(node)) {
-      const innerFrames = framesLeadingTo(list.nodes, nodeId)
-      if (innerFrames !== null) {
-        const [listFrame, ...deeperFrames] = innerFrames
-        return [
-          { nodes, index: index + 1 },
-          { ...required(listFrame), ...(node.type === 'loop' ? { repeats: true } : {}) },
-          ...deeperFrames,
-        ]
-      }
-    }
-  }
-  return null
 }
 
 /** The tags before a page's text: those played on arriving, up to the first `[wait]`, and those it holds back. */

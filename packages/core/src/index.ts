@@ -91,20 +91,22 @@ export {
 export {
   splitAtFirstWait,
   StoryRuntime,
-  type BacklogEntry,
   type Cue,
-  type ChoiceRecord,
-  type CounterState,
   type LastingValues,
-  type NameState,
-  type DecisionState,
   type HeldChange,
-  type PlayerSnapshot,
-  type PlayerStep,
   type RestoreOutcome,
   type RuntimeState,
   type ShownGauge,
 } from './runtime/storyRuntime'
+export type { BacklogEntry } from './runtime/runtimeHistory'
+export type {
+  ChoiceRecord,
+  CounterState,
+  DecisionState,
+  NameState,
+  PlayerSnapshot,
+  PlayerStep,
+} from './runtime/playerSnapshot'
 export { valuesReader, type HeldValues } from './runtime/storyValues'
 export { stagesAhead } from './runtime/stagesAhead'
 export { seedForReading, type SeedSource } from './runtime/chance'

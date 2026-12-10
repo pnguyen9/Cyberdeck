@@ -25,7 +25,8 @@ import {
   type GaugeOnStage,
   type StageLock,
 } from '../runtime/stageState'
-import type { CounterState, DecisionState, LastingValues, NameState, RuntimeState } from '../runtime/storyRuntime'
+import type { LastingValues, RuntimeState } from '../runtime/storyRuntime'
+import type { CounterState, DecisionState, NameState } from '../runtime/playerSnapshot'
 import { required } from '../required'
 import { withoutEntry } from '../omit'
 

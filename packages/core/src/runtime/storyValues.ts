@@ -2,7 +2,7 @@ import { shownAmount, wholeAmount } from '../format/counterNumbers'
 import type { ProjectDocument } from '../format/storyFormat'
 import type { ValueOf } from '../format/textValues'
 import { normalizeName } from '../format/names'
-import type { CounterState, DecisionState, ListState, NameState } from './storyRuntime'
+import type { CounterState, DecisionState, ListState, NameState } from './playerSnapshot'
 import { listsOf, listPlaceSplitter } from '../format/lists'
 import { required } from '../required'
 
