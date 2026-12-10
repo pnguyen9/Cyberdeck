@@ -1,232 +1,61 @@
 <script setup lang="ts">
 import { AboutApp, NewVersionBar, LanguageSelect, useLocale, useMessages, type LanguageChoice } from '@cyberdeck/stage'
-import { nextTick, onMounted, onUnmounted, ref, shallowRef, useTemplateRef } from 'vue'
-import { freeProfileName, MAXIMUM_PROFILE_NAME_LENGTH, profileNameProblem } from '../../electron/profileNames'
+import { onMounted, useTemplateRef } from 'vue'
+import { MAXIMUM_PROFILE_NAME_LENGTH } from '../../electron/profileNames'
 import { describeError } from '../i18n/errorMessages'
 import { pinMessages } from '../i18n/pinMessages'
 import { profileMessages } from '../i18n/profileMessages'
 import { usePageTime } from '../pageTime'
+import { createBrowserProfilesScreen } from '../platform/browserProfilesScreen'
 import LockIcon from './LockIcon.vue'
 import NameAndFolderFields from './NameAndFolderFields.vue'
-import { useNameAndFolder } from './nameAndFolder'
-import { usePinAsk } from './pinAsk'
 import PinDialog from './PinDialog.vue'
-import { profileFileName, readProfileFile, type ProfileContents, type ProfileTransfer } from './profileFile'
+import type { ProfileTransfer } from './profileFile'
 import type { ProfileLocks } from './profileLocks'
-import type { Profile, ProfileList, ProfileStore } from './profileStore'
+import type { Profile, ProfileStore } from './profileStore'
+import { useProfilesScreen, type ProfileFileLinks } from './useProfilesScreen'
 
-/** `entering`: the profile Datajack opened last, which asks for its PIN before opening again. */
-const props = defineProps<{ store: ProfileStore; locks: ProfileLocks; transfer: ProfileTransfer; entering?: string | null }>()
+/**
+ * `entering`: the profile Datajack opened last, which asks for its PIN before opening again.
+ * `fileLinks`: the addresses an exported profile file is saved from.
+ */
+const props = defineProps<{
+  store: ProfileStore
+  locks: ProfileLocks
+  transfer: ProfileTransfer
+  fileLinks: ProfileFileLinks
+  entering?: string | null
+}>()
 const emit = defineEmits<{ chosen: [profile: Profile] }>()
 const languageChoice = defineModel<LanguageChoice>('languageChoice', { required: true })
 const locale = useLocale()
 const text = useMessages(profileMessages)
 const pinText = useMessages(pinMessages)
-/** A profile with a PIN asks for it before opening, and before being renamed, moved, exported or removed. */
-const { asked: pinAsked, withPin, pinDone, pinClosed } = usePinAsk(props.locks)
-
-const list = ref<ProfileList>({ profiles: [], lastUsedId: null })
-const isLoaded = ref(false)
-const { name: newName, folder: newFolder, defaultFolder: newDefaultFolder } = useNameAndFolder(props.store)
-const renaming = ref<{ id: string; name: string } | null>(null)
-const removingId = ref<string | null>(null)
-const errorMessage = ref<string | null>(null)
-const message = ref<string | null>(null)
 const newFields = useTemplateRef('newFields')
-const { nextFrame } = usePageTime()
-
-onMounted(async () => {
-  await refresh()
-  isLoaded.value = true
-  if (list.value.profiles.length === 0) {
-    nextFrame(() => newFields.value?.focus())
-  }
-  const entering = list.value.profiles.find(profile => profile.id === props.entering)
-  if (entering !== undefined) {
-    choose(entering)
-  }
-})
-
-async function refresh() {
-  list.value = await props.store.list()
-}
-
-/** Runs a change, showing its error to the player instead of failing silently. */
-async function attempt(change: () => Promise<void>) {
-  errorMessage.value = null
-  message.value = null
-  try {
-    await change()
-  } catch (error) {
-    errorMessage.value = describeError(error, locale.value)
-  }
-}
-
-/**
- * Refuses, in the player's language, what the store would refuse in English: a name blank, too
- * long or taken, a folder another profile saves in.
- */
-function checkNameAndFolder(name: string, folder: string | null, otherProfiles: readonly Profile[]) {
-  switch (profileNameProblem(name, otherProfiles.map(other => other.name))) {
-    case 'length':
-      throw new Error(text.value.nameLength(MAXIMUM_PROFILE_NAME_LENGTH))
-    case 'taken':
-      throw new Error(text.value.nameTaken(name.trim()))
-  }
-  if (folder !== null && otherProfiles.some(other => other.saveFolder === folder)) {
-    throw new Error(text.value.folderTaken)
-  }
-}
-
-function choose(profile: Profile) {
-  withPin(profile, 'enter', () => attempt(async () => {
-    await props.store.use(profile.id)
-    emit('chosen', profile)
-  }))
-}
-
-function create() {
-  return attempt(async () => {
-    checkNameAndFolder(newName.value, newFolder.value, list.value.profiles)
-    const profile = await props.store.create(newName.value, newFolder.value)
-    emit('chosen', profile)
-  })
-}
-
-function confirmRename() {
-  const target = renaming.value
-  if (target === null) {
-    return
-  }
-  return attempt(async () => {
-    checkNameAndFolder(target.name, null, list.value.profiles.filter(other => other.id !== target.id))
-    await props.store.rename(target.id, target.name)
-    renaming.value = null
-    await refresh()
-  })
-}
-
-function changeFolder(profile: Profile) {
-  return attempt(async () => {
-    const folder = await props.store.chooseFolder(locale.value)
-    if (folder === null) {
-      return
-    }
-    checkNameAndFolder(profile.name, folder, list.value.profiles.filter(other => other.id !== profile.id))
-    const change = await props.store.changeSaveFolder(profile.id, folder)
-    await refresh()
-    message.value = [
-      text.value.nowSavesIn(profile.name, folder),
-      change.moved === 0 ? '' : text.value.savesMoved(change.moved),
-      change.keptInNewFolder === 0 ? '' : text.value.savesKept(change.keptInNewFolder),
-    ].filter(sentence => sentence !== '').join(' ')
-  })
-}
-
-/**
- * The profile file being made, then offered to save, with the profile it belongs to. `url` is set
- * once it is made.
- */
-const exported = shallowRef<{ profileId: string; fileName: string; url: string | null } | null>(null)
-/** The link saving the file, for the keyboard to land on once the file is made. */
+/** The link saving the file, in the list's loop: one file at most is offered. */
 const saveLinks = useTemplateRef<HTMLElement[]>('saveLink')
 
-function closeExport() {
-  if (exported.value?.url != null) {
-    URL.revokeObjectURL(exported.value.url)
-  }
-  exported.value = null
-}
-onUnmounted(closeExport)
+const profiles = useProfilesScreen({
+  store: props.store,
+  locks: props.locks,
+  transfer: props.transfer,
+  entering: props.entering ?? null,
+  locale: () => locale.value,
+  messages: () => text.value,
+  describeError: error => describeError(error, locale.value),
+  chosen: profile => emit('chosen', profile),
+  screen: createBrowserProfilesScreen({ newName: () => newFields.value, saveLink: () => saveLinks.value?.[0] }),
+  fileLinks: props.fileLinks,
+  nextFrame: usePageTime().nextFrame,
+})
+const { pinAsked, pinDone, pinClosed, isLoaded, rows, hasProfiles, newProfile, newProfileTitle, newProfileHint } = profiles
+const { renaming, removingId, exported, exportReady, importing, isImporting, imported, importQuestion, errorMessage, message } = profiles
+const { choose, create, startRename, cancelRename, confirmRename, changeFolder, exportProfile, closeExport } = profiles
+const { importFile, cancelImport, confirmImport, askRemove, cancelRemove, confirmRemove } = profiles
+const { name: newName, folder: newFolder, defaultFolder: newDefaultFolder } = newProfile
+const { name: importName, folder: importFolder, defaultFolder: importDefaultFolder } = imported
 
-/** A profile with a PIN asks for it before its file is made: the file holds its saves, readable by anyone. */
-function exportProfile(profile: Profile) {
-  withPin(profile, 'confirm', async () => {
-    closeExport()
-    errorMessage.value = null
-    message.value = null
-    const shown = { profileId: profile.id, fileName: profileFileName(profile.name, locale.value), url: null }
-    exported.value = shown
-    try {
-      const url = URL.createObjectURL(new Blob([await props.transfer.exportFile(profile)], { type: 'application/zip' }))
-      if (exported.value === shown) {
-        exported.value = { ...shown, url }
-        await nextTick()
-        saveLinks.value?.[0]?.focus()
-      } else {
-        URL.revokeObjectURL(url)
-      }
-    } catch (error) {
-      exported.value = null
-      errorMessage.value = text.value.exportFailed(profile.name, describeError(error, locale.value))
-    }
-  })
-}
-
-/**
- * A profile file read, checked whole before anything changes, then imported as a new profile under
- * the name the player confirms: the file's, or a free one when another profile has it.
- */
-type Importing =
-  | { step: 'reading' }
-  | { step: 'name'; contents: ProfileContents; fileName: string; taken: { name: string; freeName: string } | null }
-const importing = shallowRef<Importing | null>(null)
-const isImporting = ref(false)
-const { name: importName, folder: importFolder, defaultFolder: importDefaultFolder } = useNameAndFolder(props.store)
-
-/** The file picked. The field is emptied, so that the same file picked again is read again. */
-async function importChosen(input: HTMLInputElement) {
-  const file = input.files?.[0]
-  input.value = ''
-  if (file === undefined) {
-    return
-  }
-  closeExport()
-  errorMessage.value = null
-  message.value = null
-  importing.value = { step: 'reading' }
-  try {
-    const contents = await readProfileFile(new Uint8Array(await file.arrayBuffer()))
-    await refresh()
-    const fileName = contents.profile.name.trim()
-    const otherNames = list.value.profiles.map(profile => profile.name)
-    const freeName = freeProfileName(fileName, otherNames)
-    importName.value = freeName
-    importFolder.value = null
-    importing.value = { step: 'name', contents, fileName, taken: freeName === fileName ? null : { name: fileName, freeName } }
-  } catch (error) {
-    importing.value = null
-    errorMessage.value = text.value.fileError(file.name, describeError(error, locale.value))
-  }
-}
-
-function confirmImport() {
-  const shown = importing.value
-  if (shown?.step !== 'name') {
-    return
-  }
-  return attempt(async () => {
-    isImporting.value = true
-    try {
-      checkNameAndFolder(importName.value, importFolder.value, list.value.profiles)
-      const outcome = await props.transfer.importFile(shown.contents, importName.value, importFolder.value)
-      importing.value = null
-      await refresh()
-      message.value = text.value.imported(outcome.profile.name, outcome.games, outcome.saves)
-    } finally {
-      isImporting.value = false
-    }
-  })
-}
-
-function confirmRemove(profile: Profile) {
-  return attempt(async () => {
-    await props.transfer.remove(profile)
-    removingId.value = null
-    await refresh()
-    message.value = text.value.removed(profile.name)
-  })
-}
+onMounted(profiles.load)
 </script>
 
 <template>
@@ -245,14 +74,14 @@ function confirmRemove(profile: Profile) {
       </div>
     </header>
 
-    <template v-if="list.profiles.length > 0">
+    <template v-if="hasProfiles">
       <h2>{{ text.whoIsPlaying }}</h2>
       <ul class="profile-list">
         <li
-          v-for="profile in list.profiles"
+          v-for="{ profile, isLastUsed, isLocked, removeQuestion } in rows"
           :key="profile.id"
           class="profile"
-          :class="{ 'last-used': profile.id === list.lastUsedId }"
+          :class="{ 'last-used': isLastUsed }"
         >
           <form
             v-if="renaming?.id === profile.id"
@@ -273,7 +102,7 @@ function confirmRemove(profile: Profile) {
             <button
               class="button"
               type="button"
-              @click="renaming = null"
+              @click="cancelRename"
             >{{ text.cancel }}</button>
           </form>
 
@@ -281,12 +110,7 @@ function confirmRemove(profile: Profile) {
             v-else-if="removingId === profile.id"
             class="confirmation"
           >
-            <p>
-              {{ text.confirmRemove(profile.name) }}
-              <template v-if="profile.saveFolder !== null">{{ text.savesStayIn(profile.saveFolder) }}</template>
-              <template v-else>{{ text.savesDeleted }}</template>
-              {{ text.exportFirst }}
-            </p>
+            <p>{{ removeQuestion }}</p>
             <div class="actions">
               <button
                 class="button danger"
@@ -294,7 +118,7 @@ function confirmRemove(profile: Profile) {
               >{{ text.remove }}</button>
               <button
                 class="button"
-                @click="removingId = null"
+                @click="cancelRemove"
               >{{ text.cancel }}</button>
             </div>
           </div>
@@ -310,19 +134,19 @@ function confirmRemove(profile: Profile) {
                 class="folder"
               >{{ profile.saveFolder }}</span>
               <span
-                v-if="locks.isLocked(profile.id)"
+                v-if="isLocked"
                 class="locked"
               ><LockIcon /> {{ pinText.lockedBadge }}</span>
             </button>
             <div class="actions">
               <button
                 class="link-button"
-                @click="withPin(profile, 'confirm', () => renaming = { id: profile.id, name: profile.name })"
+                @click="startRename(profile)"
               >{{ text.rename }}</button>
               <button
                 v-if="store.choosesSaveFolder"
                 class="link-button"
-                @click="withPin(profile, 'confirm', () => changeFolder(profile))"
+                @click="changeFolder(profile)"
               >{{ text.changeSaveFolder }}</button>
               <button
                 class="link-button"
@@ -330,7 +154,7 @@ function confirmRemove(profile: Profile) {
               >{{ text.export }}</button>
               <button
                 class="link-button"
-                @click="withPin(profile, 'confirm', () => removingId = profile.id)"
+                @click="askRemove(profile)"
               >{{ text.remove }}</button>
             </div>
             <div
@@ -342,7 +166,7 @@ function confirmRemove(profile: Profile) {
                 role="status"
               >{{ text.exporting }}</p>
               <template v-else>
-                <p role="status">{{ text.exportReady(profile.name, locks.isLocked(profile.id)) }}</p>
+                <p role="status">{{ exportReady }}</p>
                 <p class="hint">{{ text.notEncrypted }}</p>
                 <div class="export-actions">
                   <a
@@ -367,20 +191,18 @@ function confirmRemove(profile: Profile) {
       class="new-profile"
       @submit.prevent="create"
     >
-      <h2>{{ list.profiles.length === 0 ? text.createYourProfile : text.newProfile }}</h2>
+      <h2>{{ newProfileTitle }}</h2>
       <p
-        v-if="list.profiles.length === 0"
+        v-if="newProfileHint !== null"
         class="hint"
-      >
-        {{ text.profileKeepsSaves }}<template v-if="store.choosesSaveFolder">{{ text.inFolderOfYourChoice }}</template>.
-        {{ text.opensDirectly }}
-      </p>
+      >{{ newProfileHint }}</p>
       <NameAndFolderFields
         ref="newFields"
         v-model:name="newName"
         v-model:folder="newFolder"
-        :store="store"
+        :chooses-save-folder="store.choosesSaveFolder"
         :default-folder="newDefaultFolder"
+        @pick-folder="newProfile.pickFolder"
       />
       <button
         class="button primary"
@@ -393,12 +215,13 @@ function confirmRemove(profile: Profile) {
       <h2>{{ text.importProfile }}</h2>
       <template v-if="importing === null">
         <p class="hint">{{ text.importHint }}</p>
+        <!-- The field leaves while the file is read: the same file picked again is read again. -->
         <label class="button import-button">
           <input
             class="file-input"
             type="file"
             accept=".zip,application/zip"
-            @change="importChosen($event.target as HTMLInputElement)"
+            @change="importFile(($event.target as HTMLInputElement).files?.[0])"
           >
           {{ text.chooseProfileFile }}
         </label>
@@ -408,32 +231,33 @@ function confirmRemove(profile: Profile) {
         role="status"
       >{{ text.reading }}</p>
       <form
-        v-else
+        v-else-if="importQuestion !== null"
         class="import-form"
         @submit.prevent="confirmImport"
       >
-        <p>{{ text.fileHolds(importing.fileName, importing.contents.exportedAt) }}</p>
+        <p>{{ importQuestion.holds }}</p>
         <p
-          v-if="importing.taken !== null"
+          v-if="importQuestion.takenNote !== null"
           class="hint"
-        >{{ text.nameTakenUse(importing.taken.name, importing.taken.freeName) }}</p>
+        >{{ importQuestion.takenNote }}</p>
         <NameAndFolderFields
           v-model:name="importName"
           v-model:folder="importFolder"
-          :store="store"
+          :chooses-save-folder="store.choosesSaveFolder"
           :default-folder="importDefaultFolder"
+          @pick-folder="imported.pickFolder"
         />
         <div class="import-actions">
           <button
             class="button primary"
             type="submit"
             :disabled="importName.trim() === '' || isImporting"
-          >{{ text.importNamed(importName.trim() || importing.fileName) }}</button>
+          >{{ importQuestion.confirmLabel }}</button>
           <button
             class="button"
             type="button"
             :disabled="isImporting"
-            @click="importing = null"
+            @click="cancelImport"
           >{{ text.cancel }}</button>
         </div>
       </form>

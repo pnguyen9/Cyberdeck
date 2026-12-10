@@ -1019,3 +1019,21 @@ One line per task, added in the task's own commit.
   story-level-graph-blocks, storyboard, storyboard-editing, storyboard-grid, storyboard-choice-card, storyboard-scenes,
   storyboard-loops, storyboard-endings, tree, tree-nested, page-edit, languages, pictures-ready, looks-auto-saves,
   shortcuts, samples-shelf; fonts fails only on its known machine line. Next: task A12.
+- Task A12 (2026-12-10): PinDialog's and ProfilesView's presenters. `usePinDialog` (`profiles/usePinDialog.ts`) owns the
+  step (the choice, the current PIN, the new one, the repeat), the digits typed, the title, hint, field label and problem
+  worded, the wait after wrong PINs (composing `usePinWait` on the injected clock and scheduler) with its message, what to
+  do about a forgotten PIN, the keyboard the field opens, sending, and closing only while nothing is kept; showing,
+  closing and focusing the dialog go through the `PinScreen` port, adapter `platform/browserPinScreen.ts`.
+  `useProfilesScreen` (`profiles/useProfilesScreen.ts`) owns the list (each row's badge and question before removing,
+  worded), the PIN asked first (composing `usePinAsk`), choosing, creating, renaming, moving the saves with the message, the
+  names and folders refused in the player's language, exporting, importing a picked file (plain data: a name and its bytes)
+  under a free name, removing, and the new profile's title and hint; the focus through the `ProfilesScreen` port (adapter
+  `platform/browserProfilesScreen.ts`), the exported file's address through a `ProfileFileLinks` port (adapter
+  `platform/browserProfileFileLinks.ts`, given by App.vue), let go of on scope disposal. In-scope gap fixed:
+  NameAndFolderFields asked the store for a folder itself; `useNameAndFolder` now owns `pickFolder` and the fields forward
+  it. The file field is not emptied by hand: it leaves while the file is read. No bridge behaviour changed. PinDialog: 455
+  lines to 335 (its script 184 to 64); ProfilesView: 679 to 503 (its script 230 to 59). Tests: 1002 (`pinDialog` 6,
+  `profilesScreen` 6); typecheck passes; ESLint 0 errors and 0 warnings on the changed files. Web checks pass (11 run):
+  profiles-web, profile-pin, profile-export, library-header, app-look, library-per-profile, library-web,
+  library-settings, library-erase, touch, interface-size. Desktop checks it reaches, not run on this machine:
+  profiles-desktop, profile-export-desktop, library-per-profile-desktop, library-desktop. Next: task A13.

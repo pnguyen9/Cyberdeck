@@ -1,3 +1,4 @@
+import type { Locale } from '@cyberdeck/stage'
 import { ref, watch } from 'vue'
 import type { ProfileStore } from './profileStore'
 
@@ -5,7 +6,7 @@ import type { ProfileStore } from './profileStore'
  * A profile's name and save folder, as the player types and picks them: a new profile's, or an
  * imported one's. `folder` is null while the default folder for the name is used.
  */
-export function useNameAndFolder(store: ProfileStore) {
+export function useNameAndFolder(store: Pick<ProfileStore, 'defaultSaveFolder' | 'chooseFolder'>, locale: () => Locale) {
   const name = ref('')
   const folder = ref<string | null>(null)
   const defaultFolder = ref<string | null>(null)
@@ -15,5 +16,14 @@ export function useNameAndFolder(store: ProfileStore) {
       defaultFolder.value = found
     }
   }, { immediate: true })
-  return { name, folder, defaultFolder }
+
+  /** Asks the player for a folder, in their language. A cancelled choice keeps the folder. */
+  async function pickFolder() {
+    const picked = await store.chooseFolder(locale())
+    if (picked !== null) {
+      folder.value = picked
+    }
+  }
+
+  return { name, folder, defaultFolder, pickFolder }
 }

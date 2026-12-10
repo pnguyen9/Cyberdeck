@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import { useAboutApp, useBackdropClose, useMediaQueries, useMessages, useSystemFacts } from '@cyberdeck/stage'
-import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
+import { onMounted, useTemplateRef } from 'vue'
 import { pinMessages } from '../i18n/pinMessages'
 import { usePageTime } from '../pageTime'
+import { createBrowserPinScreen } from '../platform/browserPinScreen'
 import type { PinPurpose } from './pinAsk'
 import { PIN_LENGTH, type ProfileLocks } from './profileLocks'
-import { usePinWait } from './pinWait'
+import { usePinDialog } from './usePinDialog'
 
 /**
  * The PIN of a profile, over the screen. It is entered to open the profile or to let an action on
@@ -18,93 +19,35 @@ const text = useMessages(pinMessages)
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const input = useTemplateRef<HTMLInputElement>('input')
 const backdrop = useBackdropClose(dialog)
+const { now, scheduler } = usePageTime()
 
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
-/** On a touch screen the system's keyboard would cover the dialog's digits: the field opens none. */
-const inputMode = useMediaQueries()('(pointer: coarse)')?.matches === true ? 'none' : 'numeric'
-const isDesktop = useAboutApp()?.howItRuns === 'desktop'
-const { operatingSystem } = useSystemFacts()
-const wasLocked = props.locks.isLocked(props.profile.id)
-/** Managing a PIN already set starts with a choice: change it, or remove it. */
-const step = ref<'choice' | 'current' | 'new' | 'repeat'>(props.purpose !== 'manage' ? 'current' : wasLocked ? 'choice' : 'new')
-const intent = ref<'change' | 'remove'>('change')
-const entry = ref('')
-const chosen = ref('')
-const errorMessage = ref<string | null>(null)
-/** While the PIN is hashed or kept: nothing else is done, not even closing. */
-const isChecking = ref(false)
-const { now, scheduler } = usePageTime()
-/** While too many wrong PINs make the player wait, the seconds left. */
-const { waitEnds, waitSeconds, countdown, begin: beginWait, start: startWait } = usePinWait({
-  waitUntil: () => props.locks.waitUntil(props.profile.id),
+const pin = usePinDialog({
+  locks: props.locks,
+  profile: props.profile,
+  purpose: props.purpose,
+  messages: () => text.value,
   now,
   scheduler,
-  ended: () => {
-    errorMessage.value = null
-    void focusField()
-  },
+  isDesktop: useAboutApp()?.howItRuns === 'desktop',
+  operatingSystem: useSystemFacts().operatingSystem,
+  hasCoarsePointer: useMediaQueries()('(pointer: coarse)')?.matches === true,
+  screen: createBrowserPinScreen({ dialog: () => dialog.value, field: () => input.value }),
+  done: message => emit('done', message),
 })
-const isBlocked = computed(() => isChecking.value || waitEnds.value !== null)
+const { step, entry, errorMessage, isChecking, isBlocked, canSubmit, waitEnds, countdown } = pin
+const { title, hint, fieldLabel, waitMessage, forgotText, inputMode } = pin
+const { begin, press, eraseDigit, close, submit } = pin
 
-const hint = computed(() => {
-  switch (step.value) {
-    case 'choice':
-      return text.value.manageHint(props.profile.name)
-    case 'new':
-      return text.value.choose(props.profile.name)
-    case 'repeat':
-      return text.value.repeat
-    case 'current':
-      return props.purpose === 'enter' ? text.value.toPlay(props.profile.name)
-        : props.purpose === 'confirm' ? text.value.toConfirm(props.profile.name)
-          : intent.value === 'change' ? text.value.toChange : text.value.toRemove
-  }
-})
-const fieldLabel = computed(() => step.value === 'new' ? text.value.newPin
-  : step.value === 'repeat' ? text.value.repeatPin
-    : props.purpose === 'manage' ? text.value.currentPin : text.value.pin)
+onMounted(pin.open)
 
-onMounted(() => {
-  dialog.value?.showModal()
-  beginWait()
-  void focusField()
-})
-
-async function focusField() {
-  await nextTick()
-  input.value?.focus()
-}
-
-function begin(chosenIntent: 'change' | 'remove') {
-  intent.value = chosenIntent
-  step.value = 'current'
-  void focusField()
-}
-
-/** Only digits are kept, as many as a PIN has. */
-function type(value: string, field?: HTMLInputElement) {
-  entry.value = value.replace(/[^0-9]/g, '').slice(0, PIN_LENGTH)
-  if (field !== undefined) {
-    field.value = entry.value
-  }
-}
-
-function press(digit: string) {
-  if (!isBlocked.value) {
-    type(entry.value + digit)
-    void focusField()
-  }
-}
-
-function eraseDigit() {
-  entry.value = entry.value.slice(0, -1)
-}
-
-/** Closing waits while the PIN is hashed or kept. */
-function close() {
-  if (!isChecking.value) {
-    dialog.value?.close()
-  }
+/**
+ * The field shows only the digits kept. A letter typed leaves them unchanged, so nothing would draw
+ * the field again: it is set here.
+ */
+function type(field: HTMLInputElement) {
+  pin.type(field.value)
+  field.value = entry.value
 }
 
 function onCancel(event: Event) {
@@ -116,69 +59,6 @@ function onCancel(event: Event) {
 function onBackdropClick(event: MouseEvent) {
   if (!isChecking.value) {
     backdrop.onClick(event)
-  }
-}
-
-/**
- * Runs what reads or keeps the PIN, with the field disabled meanwhile, then gives the field the
- * focus back. When storage is full or blocked, or hashing is missing, the dialog says so and does
- * not hang.
- */
-async function guarded(work: () => Promise<void>) {
-  isChecking.value = true
-  try {
-    await work()
-  } catch {
-    errorMessage.value = text.value.failed
-  } finally {
-    isChecking.value = false
-  }
-  return focusField()
-}
-
-function submit() {
-  if (isBlocked.value || entry.value.length !== PIN_LENGTH) {
-    return
-  }
-  const pin = entry.value
-  entry.value = ''
-  errorMessage.value = null
-  switch (step.value) {
-    case 'current':
-      return guarded(() => checkCurrent(pin))
-    case 'new':
-      chosen.value = pin
-      step.value = 'repeat'
-      return focusField()
-    case 'repeat':
-      if (pin !== chosen.value) {
-        errorMessage.value = text.value.differ
-        step.value = 'new'
-        return focusField()
-      }
-      return guarded(async () => {
-        await props.locks.set(props.profile.id, pin)
-        emit('done', wasLocked ? text.value.changed(props.profile.name) : text.value.isSet(props.profile.name))
-      })
-  }
-}
-
-async function checkCurrent(pin: string) {
-  const result = await props.locks.check(props.profile.id, pin)
-  if (result.outcome === 'wrong') {
-    errorMessage.value = text.value.wrong(result.triesLeft)
-    return
-  }
-  if (result.outcome === 'wait') {
-    startWait(result.until); return;
-  }
-  if (props.purpose !== 'manage') {
-    emit('done', null)
-  } else if (intent.value === 'remove') {
-    props.locks.remove(props.profile.id)
-    emit('done', text.value.removed(props.profile.name))
-  } else {
-    step.value = 'new'
   }
 }
 </script>
@@ -195,7 +75,7 @@ async function checkCurrent(pin: string) {
     @click="onBackdropClick"
     @keydown.stop
   >
-    <h2 id="pin-title">{{ text.pinOf(profile.name) }}</h2>
+    <h2 id="pin-title">{{ title }}</h2>
     <p
       id="pin-hint"
       class="hint"
@@ -245,7 +125,7 @@ async function checkCurrent(pin: string) {
           :disabled="isBlocked"
           :aria-invalid="errorMessage !== null"
           aria-describedby="pin-problem"
-          @input="type(($event.target as HTMLInputElement).value, $event.target as HTMLInputElement)"
+          @input="type($event.target as HTMLInputElement)"
         >
       </label>
       <div
@@ -278,7 +158,7 @@ async function checkCurrent(pin: string) {
         <button
           type="submit"
           class="key confirm"
-          :disabled="isBlocked || entry.length !== PIN_LENGTH"
+          :disabled="!canSubmit"
         >{{ text.confirm }}</button>
       </div>
       <div id="pin-problem">
@@ -286,7 +166,7 @@ async function checkCurrent(pin: string) {
           <p
             class="error"
             role="status"
-          >{{ text.wait(text.duration(waitSeconds)) }}</p>
+          >{{ waitMessage }}</p>
           <p
             class="countdown"
             aria-hidden="true"
@@ -299,11 +179,11 @@ async function checkCurrent(pin: string) {
         >{{ errorMessage }}</p>
       </div>
       <details
-        v-if="purpose !== 'manage'"
+        v-if="forgotText !== null"
         class="forgot"
       >
         <summary>{{ text.forgot }}</summary>
-        <p>{{ isDesktop ? text.forgotDesktop(operatingSystem) : text.forgotWeb }}</p>
+        <p>{{ forgotText }}</p>
       </details>
       <div class="actions">
         <button

@@ -44,6 +44,7 @@ import { createIndexedDbLibraryStorage } from './platform/indexedDbLibraryStorag
 import { createSampleRecord } from './library/sampleShelf'
 import { providePageTime } from './pageTime'
 import { findDesktopBridge } from './platform/desktopBridge'
+import { browserProfileFileLinks } from './platform/browserProfileFileLinks'
 import GalleryView from './library/GalleryView.vue'
 import LibraryView from './library/LibraryView.vue'
 import { createDesktopProfileStore } from './profiles/desktopProfileStore'
@@ -322,6 +323,7 @@ onMounted(async () => {
       :store="profileStore"
       :locks="locks"
       :transfer="transfer"
+      :file-links="browserProfileFileLinks"
       :entering="entering"
       @chosen="chosen => { entering = null; profile = chosen }"
     />
