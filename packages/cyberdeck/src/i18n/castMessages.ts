@@ -1,3 +1,4 @@
+import { listText } from '@cyberdeck/stage/listText'
 import type { UnusedName } from '@cyberdeck/core'
 
 const UNUSED_KINDS_EN: Readonly<Record<UnusedName['kind'], string>> = {
@@ -10,9 +11,11 @@ const UNUSED_KINDS_FR: Readonly<Record<UnusedName['kind'], string>> = {
 }
 
 const en = {
-  filesAdded: (count: number, matches: string) => `${String(count)} ${count === 1 ? 'file' : 'files'} added: ${matches}.`,
-  filesUnused: (fileNames: readonly string[]) => `Not used, no entry of that name: ${fileNames.join(', ')}.`,
-  filesNotPlayed: (fileNames: readonly string[]) => `Not used, not a kind of file Datajack plays: ${fileNames.join(', ')}.`,
+  /** Each file added, with the entry it went to. */
+  filesAdded: (matches: readonly { fileName: string; entry: string }[]) =>
+    `${String(matches.length)} ${matches.length === 1 ? 'file' : 'files'} added: ${listText(matches.map(match => `${match.fileName} → ${match.entry}`), 'en')}.`,
+  filesUnused: (fileNames: readonly string[]) => `Not used, no entry of that name: ${listText(fileNames, 'en')}.`,
+  filesNotPlayed: (fileNames: readonly string[]) => `Not used, not a kind of file Datajack plays: ${listText(fileNames, 'en')}.`,
   dropTitle: 'Drop images, music, sounds, videos and fonts here',
   dropHelpStart: 'or click to choose them. Each file goes to the entry it is named after:',
   dropHelpCaptions: 'and its captions',
@@ -69,15 +72,16 @@ const en = {
 type CastMessages = typeof en
 
 const fr: CastMessages = {
-  filesAdded: (count, matches) => `${String(count)} ${count <= 1 ? 'fichier ajouté' : 'fichiers ajoutés'} : ${matches}.`,
-  filesUnused: fileNames => `${fileNames.length <= 1 ? 'Fichier non utilisé' : 'Fichiers non utilisés'}, faute d’entrée du même nom\u00a0: ${fileNames.join(', ')}.`,
+  filesAdded: matches =>
+    `${String(matches.length)} ${matches.length <= 1 ? 'fichier ajouté' : 'fichiers ajoutés'}\u00a0: ${listText(matches.map(match => `${match.fileName} → ${match.entry}`), 'fr')}.`,
+  filesUnused: fileNames => `${fileNames.length <= 1 ? 'Fichier non utilisé' : 'Fichiers non utilisés'}, faute d’entrée du même nom\u00a0: ${listText(fileNames, 'fr')}.`,
   filesNotPlayed: fileNames => fileNames.length <= 1
-    ? `Fichier non utilisé, car Datajack ne lit pas ce type de fichier\u00a0: ${fileNames.join(', ')}.`
-    : `Fichiers non utilisés, car Datajack ne lit pas ces types de fichiers\u00a0: ${fileNames.join(', ')}.`,
+    ? `Fichier non utilisé, car Datajack ne lit pas ce type de fichier\u00a0: ${listText(fileNames, 'fr')}.`
+    : `Fichiers non utilisés, car Datajack ne lit pas ces types de fichiers\u00a0: ${listText(fileNames, 'fr')}.`,
   dropTitle: 'Déposez ici images, musiques, sons, vidéos et polices',
   dropHelpStart: 'ou cliquez pour les choisir. Chaque fichier va à l’entrée qui porte son nom\u00a0:',
   dropHelpCaptions: 'et ses sous-titres',
-  dropHelpMiddle: ' ; un nouveau fichier remplace l’ancien. Un fichier de police (',
+  dropHelpMiddle: '\u00a0; un nouveau fichier remplace l’ancien. Un fichier de police (',
   dropHelpEnd: ') devient une police du même nom, utilisable dans le CSS. Un fichier zip est traité comme si vous l’aviez décompressé.',
   nothingYet: 'Les personnages, décors, illustrations, musiques, sons et vidéos apparaissent ici dès qu’un texte qui les nomme est importé.',
   missingFiles: count => `${String(count)} ${count <= 1 ? 'entrée n’a' : 'entrées n’ont'} pas encore de fichier\u00a0: les joueurs verront un élément de remplacement.`,

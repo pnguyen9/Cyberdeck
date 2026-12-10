@@ -103,7 +103,7 @@ export default async function check(page, { url, serve }) {
   )
 
   await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Interface size"] .choice-button')]
-    .find(button => button.textContent.trim() === '150 %')
+    .find(button => button.textContent.trim() === '150%')
     .click()`)
   await pause(200)
   await page.press('Escape')

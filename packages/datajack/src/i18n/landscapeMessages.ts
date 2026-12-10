@@ -9,7 +9,7 @@ const en = {
 type LandscapeMessages = typeof en
 
 const fr: LandscapeMessages = {
-  turn: 'Tournez votre appareil : le jeu se joue en mode paysage.',
+  turn: 'Tournez votre appareil\u00a0: le jeu se joue en mode paysage.',
   fullscreenOffer: 'Le jeu est plus agréable en plein écran.',
   playFullscreen: 'Jouer en plein écran',
   notNow: 'Pas maintenant',

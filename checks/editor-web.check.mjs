@@ -98,7 +98,7 @@ export default async function check(page, { url, assets, serve }) {
     true,
   )
   // The sample story names no sound: the test knock is one more file of no entry.
-  page.check('files of no entry are reported', castReport?.includes('Not used, no entry of that name: door.wav, street.svg.'), true)
+  page.check('files of no entry are reported', castReport?.includes('Not used, no entry of that name: door.wav and street.svg.'), true)
   page.check(
     'thumbnails show the files',
     await page.evaluate(

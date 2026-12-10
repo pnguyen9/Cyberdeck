@@ -1,4 +1,4 @@
-import { listText } from '@cyberdeck/stage'
+import { listText } from '@cyberdeck/stage/listText'
 
 /** The Details tab, and the Export tab. */
 const en = {
@@ -29,8 +29,8 @@ const en = {
     `Every archive carries the ${titles.length === 1 ? 'scene' : `${String(titles.length)} scenes`} too (${listText(titles, 'en')}): any chapter may play them.`,
   export: 'Export',
   firstLanguage: 'the story’s first language: always in the game',
-  firstLanguageLacks: (titles: readonly string[]) => `still to write in this language: ${titles.join(', ')}. Write ${titles.length === 1 ? 'it' : 'them'}, or untick ${titles.length === 1 ? 'it' : 'them'} above`,
-  notWrittenYet: (titles: readonly string[]) => `not written yet in it: ${titles.join(', ')}. Translate ${titles.length === 1 ? 'it' : 'them'}, or untick ${titles.length === 1 ? 'it' : 'them'} above, for this language to be in the game`,
+  firstLanguageLacks: (titles: readonly string[]) => `still to write in this language: ${listText(titles, 'en')}. Write ${titles.length === 1 ? 'it' : 'them'}, or untick ${titles.length === 1 ? 'it' : 'them'} above`,
+  notWrittenYet: (titles: readonly string[]) => `not written yet in it: ${listText(titles, 'en')}. Translate ${titles.length === 1 ? 'it' : 'them'}, or untick ${titles.length === 1 ? 'it' : 'them'} above, for this language to be in the game`,
   exportStoryText: (language: string) => `Export the story as text, in ${language}`,
   paragraphs: 'Paragraphs, for every text export (here and in a chapter’s panel)',
   onePagePerParagraph: 'One page per paragraph: imported again, it is cut exactly the same',
@@ -71,8 +71,8 @@ const fr: DetailsMessages = {
     : `Chaque archive contient aussi les ${String(titles.length)} scènes (${listText(titles, 'fr')}), que n’importe quel chapitre peut jouer.`,
   export: 'Exporter',
   firstLanguage: 'langue d’origine de l’histoire, toujours incluse dans le jeu',
-  firstLanguageLacks: titles => `encore à écrire dans cette langue\u00a0: ${titles.join(', ')}. Écrivez-${titles.length <= 1 ? 'le' : 'les'}, ou décochez-${titles.length <= 1 ? 'le' : 'les'} plus haut`,
-  notWrittenYet: titles => `pas encore écrit${titles.length <= 1 ? '' : 's'} dans cette langue\u00a0: ${titles.join(', ')}. Traduisez-${titles.length <= 1 ? 'le' : 'les'}, ou décochez-${titles.length <= 1 ? 'le' : 'les'} plus haut, pour inclure cette langue dans le jeu`,
+  firstLanguageLacks: titles => `encore à écrire dans cette langue\u00a0: ${listText(titles, 'fr')}. Écrivez-${titles.length <= 1 ? 'le' : 'les'}, ou décochez-${titles.length <= 1 ? 'le' : 'les'} plus haut`,
+  notWrittenYet: titles => `pas encore écrit${titles.length <= 1 ? '' : 's'} dans cette langue\u00a0: ${listText(titles, 'fr')}. Traduisez-${titles.length <= 1 ? 'le' : 'les'}, ou décochez-${titles.length <= 1 ? 'le' : 'les'} plus haut, pour inclure cette langue dans le jeu`,
   exportStoryText: language => `Exporter le texte de l’histoire en ${language}`,
   paragraphs: 'Paragraphes, pour tout export en texte (ici et dans le panneau d’un chapitre)',
   onePagePerParagraph: 'Une page par paragraphe\u00a0: une fois réimporté, le texte est découpé exactement de la même façon',

@@ -19,7 +19,7 @@ export default async function check(page, { url, fixtures }) {
   page.check(
     'the import sees two chapters',
     (await page.evaluate(`[...document.querySelectorAll('.import p.muted')].map(paragraph => paragraph.textContent).join()`))?.includes(
-      '2 chapters (Chapter 1 — The Letter, Chapter 2 — Rooftop)',
+      '2 chapters (Chapter 1 — The Letter and Chapter 2 — Rooftop)',
     ),
     true,
   )

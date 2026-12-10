@@ -128,7 +128,7 @@ export default async function check(page, { url }) {
   )
   await pause(100)
   await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Text size"] .choice-button')]
-    .find(button => button.textContent.trim() === '150 %')
+    .find(button => button.textContent.trim() === '150%')
     .click()`)
   await tick('plainer, more readable font')
   await tick('Stronger contrast')

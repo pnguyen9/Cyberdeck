@@ -66,4 +66,3 @@ export {
   type LanguageChoice,
   type Locale,
 } from './i18n/locale'
-export { listText } from './i18n/listText'

@@ -1,4 +1,4 @@
-import { listText } from '@cyberdeck/stage'
+import { listText } from '@cyberdeck/stage/listText'
 
 const en = {
   cssSaved: 'The CSS is saved.',
@@ -79,7 +79,7 @@ const fr: DefinitionsMessages = {
     ? 'Une page a été découpée avant que son style ne grandisse ou qu’une valeur qu’elle affiche ne s’allonge\u00a0: elle ne tient plus dans la zone de texte. Ouvrez-la dans le storyboard et enregistrez-la pour la redécouper.'
     : `${String(count)} pages ont été découpées avant que leur style ne grandisse ou qu’une valeur qu’elles affichent ne s’allonge\u00a0: elles ne tiennent plus dans la zone de texte. Ouvrez chacune d’elles dans le storyboard et enregistrez-la pour la redécouper.`,
   saveCss: 'Enregistrer le CSS',
-  cssTooLong: maximumLength => `Trop long : ${maximumLength.toLocaleString('fr')} caractères au plus.`,
+  cssTooLong: maximumLength => `Trop long\u00a0: ${maximumLength.toLocaleString('fr')} caractères au plus.`,
   titleCards: 'Cartons de titre',
   titleCardsShown: 'Le titre de chaque chapitre s’affiche désormais quand il commence.',
   titleCardsHidden: 'Les chapitres commencent sans leur titre.',
@@ -87,7 +87,7 @@ const fr: DefinitionsMessages = {
   titleCardsHelpStart: 'Leur apparence dépend de deux styles dédiés\u00a0:',
   titleCardsHelpAnd: ', et',
   titleCardsHelpEnding: 'pour le nom de la fin, sur l’écran de fin. Déclarez-les ci-dessus,',
-  titleCardsHelpClass: ', ou donnez-leur une classe dans le CSS :',
+  titleCardsHelpClass: ', ou donnez-leur une classe dans le CSS\u00a0:',
   titleCardsHelpEnd: '.',
   declaredInChapters: 'Déclarations dans les chapitres',
   inChaptersHelp: 'Ces déclarations restent dans le texte du chapitre où elles sont écrites. Le bouton «\u00a0Déplacer dans l’onglet Définitions\u00a0» les range ici.',
@@ -98,7 +98,7 @@ const fr: DefinitionsMessages = {
   madeByUse: 'Sans déclaration',
   none: 'Tout est déclaré.',
   implicitHelp: 'Ces noms ne sont déclarés nulle part\u00a0: une décision est créée par les choix qui la nomment, et les choix suivants peuvent lui ajouter des valeurs\u00a0; un compteur est créé par un [add] et commence à 0\u00a0; un style porte le nom d’une seule propriété.',
-  firstIn: place => `première utilisation : ${place}`,
+  firstIn: place => `première utilisation\u00a0: ${place}`,
   declareHere: 'Déclarer ici',
 }
 

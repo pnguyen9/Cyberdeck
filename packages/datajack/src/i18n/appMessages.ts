@@ -11,7 +11,7 @@ type AppMessages = typeof en
 const fr: AppMessages = {
   library: 'Bibliothèque',
   game: 'Jeu',
-  keepSafe: 'Exportez votre profil de temps en temps (Exporter dans un fichier, sur l’écran des profils) : un seul fichier conserve vos jeux, vos sauvegardes et votre progression.',
+  keepSafe: 'Exportez votre profil de temps en temps (Exporter dans un fichier, sur l’écran des profils)\u00a0: un seul fichier conserve vos jeux, vos sauvegardes et votre progression.',
 }
 
 export const appMessages = { en, fr }

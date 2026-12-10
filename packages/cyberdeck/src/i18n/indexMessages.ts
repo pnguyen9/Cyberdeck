@@ -135,7 +135,7 @@ const fr: IndexMessages = {
       case 'counterTestedNeverChanged':
         return 'testé, mais aucun [add] ni [set] ne le modifie\u00a0: il garde toujours sa valeur de départ. Modifiez-le avec un [add] ou un [set] là où il doit évoluer.'
       case 'counterChangedNeverTested':
-        return 'modifié, mais jamais testé ni affiché : il ne change rien pour l’instant. Testez-le dans un [if], Confiance >= 3 par exemple, ou affichez-le dans le texte, {Confiance}.'
+        return 'modifié, mais jamais testé ni affiché\u00a0: il ne change rien pour l’instant. Testez-le dans un [if], Confiance >= 3 par exemple, ou affichez-le dans le texte, {Confiance}.'
       case 'memoryTestedNeverRemembered':
         return 'testé, mais jamais mémorisé\u00a0: ces conditions ne sont donc jamais remplies. Ajoutez [remember: …] là où le joueur découvre l’information.'
       case 'memoryNeverTested':

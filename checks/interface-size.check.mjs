@@ -76,17 +76,17 @@ export default async function check(page, { url }) {
   const normalTitle = await titleHeight()
   page.check('Interface size comes first, each size saying what it changes', await hints(page), [
     'Buttons, panels and text.',
-    'The text alone, if set larger than the interface: text shown at 100 %.',
+    'The text alone, if set larger than the interface: text shown at 100%.',
   ])
-  await chooseSize(page, 'Interface size', '125 %')
-  await chooseSize(page, 'Text size', '150 %')
-  page.check('the larger text size wins', (await hints(page))[1], 'The text alone, if set larger than the interface: text shown at 150 %.')
-  await chooseSize(page, 'Interface size', '150 %')
-  await chooseSize(page, 'Text size', '125 %')
+  await chooseSize(page, 'Interface size', '125%')
+  await chooseSize(page, 'Text size', '150%')
+  page.check('the larger text size wins', (await hints(page))[1], 'The text alone, if set larger than the interface: text shown at 150%.')
+  await chooseSize(page, 'Interface size', '150%')
+  await chooseSize(page, 'Text size', '125%')
   page.check(
     'the larger interface size wins',
     (await hints(page))[1],
-    'The text alone, if set larger than the interface: text shown at 150 %.',
+    'The text alone, if set larger than the interface: text shown at 150%.',
   )
   page.check('the panel is drawn larger', Math.round(await titleHeight() / normalTitle * 10) / 10, 1.5)
   page.check('the categories still fit and scroll', await page.evaluate(`(() => {
@@ -186,6 +186,6 @@ export default async function check(page, { url }) {
   page.check(
     'the defaults take the interface back to 100 %',
     await page.evaluate(`document.querySelector('.overlay [aria-label="Interface size"] .active').textContent.trim()`),
-    '100 %',
+    '100%',
   )
 }

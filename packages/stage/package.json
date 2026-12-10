@@ -8,6 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./splash": "./src/app/splash.ts",
+    "./listText": "./src/i18n/listText.ts",
     "./testing": "./tests/testing.ts"
   },
   "scripts": {

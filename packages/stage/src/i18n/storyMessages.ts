@@ -12,7 +12,7 @@ type StoryMessages = typeof en
 const fr: StoryMessages = {
   theEnd: 'Fin.',
   toBeContinued: 'À suivre…',
-  endingsReached: (reached, total) => `Fins atteintes : ${String(reached)} sur ${String(total)}`,
+  endingsReached: (reached, total) => `Fins atteintes\u00a0: ${String(reached)} sur ${String(total)}`,
 }
 
 export const storyMessages = { en, fr }

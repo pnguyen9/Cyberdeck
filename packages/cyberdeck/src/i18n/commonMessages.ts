@@ -24,7 +24,7 @@ const fr: CommonMessages = {
   untitled: 'Sans titre',
   pageCount: count => `${String(count)} ${count <= 1 ? 'page' : 'pages'}`,
   chapterCount: count => `${String(count)} ${count <= 1 ? 'chapitre' : 'chapitres'}`,
-  sceneLabel: title => `Scène : ${title}`,
+  sceneLabel: title => `Scène\u00a0: ${title}`,
   download: fileName => `Télécharger ${fileName}`,
   rename: 'Renommer',
   remove: 'Supprimer',
@@ -32,8 +32,8 @@ const fr: CommonMessages = {
   save: 'Enregistrer',
   undone: 'Annulé.',
   undoneLast: 'Annulé. Plus rien à annuler.',
-  kilobytes: count => `${String(count)} Ko`,
-  megabytes: amount => `${amount.toFixed(1).replace('.', ',')} Mo`,
+  kilobytes: count => `${String(count)}\u00a0Ko`,
+  megabytes: amount => `${amount.toFixed(1).replace('.', ',')}\u00a0Mo`,
 }
 
 export const commonMessages = { en, fr }

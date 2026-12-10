@@ -38,7 +38,7 @@ export default async function check(page, { serve }) {
   await page.resetViewport()
   await pause(300)
   await page.evaluate(`[...document.querySelectorAll('.settings-screen [aria-label="Interface size"] .choice-button')]
-    .find(button => button.textContent.trim() === '150 %')
+    .find(button => button.textContent.trim() === '150%')
     .click()`)
   await pause(100)
   await page.press('Escape')

@@ -52,7 +52,7 @@ export default async function check(page, { url, assets, output }) {
   page.check(
     'the video, its captions and the voice get their files',
     await page.statusText(),
-    '3 files added: Opening.webm → Video Opening, Opening.vtt → Captions of Opening, hello-line.wav → Sound hello-line.',
+    '3 files added: Opening.webm → Video Opening, Opening.vtt → Captions of Opening and hello-line.wav → Sound hello-line.',
   )
   page.check(
     'Cast & files lists the video',

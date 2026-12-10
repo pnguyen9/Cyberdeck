@@ -136,7 +136,7 @@ async function addFiles(fileList: FileList | null | undefined) {
     const noEntry = unused('noEntry')
     const unknownKind = unused('unknownKind')
     report = [
-      used.length === 0 ? '' : text.value.filesAdded(used.length, used.map(match => `${match.fileName} → ${match.entry}`).join(', ')),
+      used.length === 0 ? '' : text.value.filesAdded(used),
       noEntry.length === 0 ? '' : text.value.filesUnused(noEntry),
       unknownKind.length === 0 ? '' : text.value.filesNotPlayed(unknownKind),
     ].filter(sentence => sentence !== '').join(' ')

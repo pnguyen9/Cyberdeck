@@ -1,4 +1,4 @@
-import { listText } from '@cyberdeck/stage'
+import { listText } from '@cyberdeck/stage/listText'
 
 const en = {
   writtenHere: 'Written in Cyberdeck',

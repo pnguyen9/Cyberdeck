@@ -864,4 +864,17 @@ One line per task, added in the task's own commit.
   preview-map, state-edit, journal-lasting-forget, names-timed-accessibility, touch, grid-inputs-motion, scenes
   (its expectation now "played by Chapter 2 and Chapter 5"), definitions, chapter-conditions, page-edit,
   languages, depth, animations, editor-web, partial-game, tree, docx, samples-new-project; author-css fails only
-  on its known machine line. Next: task A8.
+  on its known machine line. Follow-up: every list shown in a sentence goes through `listText` (Cast's
+  `filesAdded`, `filesUnused`, `filesNotPlayed`; Export's `firstLanguageLacks`, `notWrittenYet`; Import's
+  `importedChapters`, `importedScenes`, `newChaptersSummary`, `scenesSummary`; the shortcuts' `alreadyUsed`;
+  Datajack's `someChapters` and the chapters an archive added or updated, `chapterList`); the graph box name and
+  the map's key hint stay as they are. English percentages are written "150%", French « 150 % ». The French
+  tables' non-breaking spaces, all typed as the character, are written `\u00a0` (158 of them); no plain space
+  before `: ; ! ? »` or after `«` was found. `listText` is imported from `@cyberdeck/stage/listText`, a subpath
+  export: through the package index, the messages pulled Vue components into the samples' build, which then
+  failed and left the shelf empty (samples-shelf, library-per-profile). Tests: 913 (Datajack's install reports
+  updated); typecheck passes; ESLint 0 errors. Web checks pass: samples-shelf, library-per-profile,
+  samples-new-project, sample-knee-deep, project-from-game, library-web, game-settings, interface-size,
+  library-settings, menu-buttons, names-timed-accessibility, player-settings, french, editor-web, shortcuts,
+  docx, languages, counters-voice-video (expectations updated to the new wording in docx, editor-web,
+  counters-voice-video and the percentage checks); fonts fails only on its known machine line. Next: task A8.

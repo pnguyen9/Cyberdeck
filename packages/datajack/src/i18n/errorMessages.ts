@@ -13,9 +13,9 @@ function frenchArchiveMessage(problem: Exclude<ArchiveProblem, { code: 'encrypte
     case 'tooManyFiles':
       return `L’archive contient trop de fichiers (${String(problem.fileCount)})`
     case 'fileListCutShort':
-      return 'L’archive est endommagée : sa liste de fichiers est incomplète'
+      return 'L’archive est endommagée\u00a0: sa liste de fichiers est incomplète'
     case 'damagedFile':
-      return `L’archive est endommagée : ${problem.path} est illisible`
+      return `L’archive est endommagée\u00a0: ${problem.path} est illisible`
     case 'largerThanDeclared':
       return `${problem.path} dépasse la taille annoncée`
     case 'duplicateFile':
@@ -25,9 +25,9 @@ function frenchArchiveMessage(problem: Exclude<ArchiveProblem, { code: 'encrypte
     case 'fileTooLarge':
       return `${problem.path} est trop volumineux`
     case 'invalidPath':
-      return problem.path === null ? 'Chemin invalide dans l’archive : il n’est pas encodé en UTF-8' : `Chemin invalide dans l’archive : ${JSON.stringify(problem.path)}`
+      return problem.path === null ? 'Chemin invalide dans l’archive\u00a0: il n’est pas encodé en UTF-8' : `Chemin invalide dans l’archive\u00a0: ${JSON.stringify(problem.path)}`
     case 'notAGame':
-      return `Cette archive ne contient pas ${problem.path} : ce n’est pas un jeu Datajack`
+      return `Cette archive ne contient pas ${problem.path}\u00a0: ce n’est pas un jeu Datajack`
     case 'missingFile':
       return `Cette archive ne contient pas ${problem.path}`
     case 'invalidJson':
@@ -35,15 +35,15 @@ function frenchArchiveMessage(problem: Exclude<ArchiveProblem, { code: 'encrypte
     case 'invalidDocument':
       return `${problem.path} n’est pas valide (${problem.detail})`
     case 'newerFormat':
-      return `Ce jeu nécessite une version plus récente de Datajack : téléchargez la dernière version (${problem.path} : ${problem.detail})`
+      return `Ce jeu nécessite une version plus récente de Datajack\u00a0: téléchargez la dernière version (${problem.path}\u00a0: ${problem.detail})`
     case 'otherChapter':
       return `${problem.path} contient un autre chapitre`
     case 'otherScene':
       return `${problem.path} contient une autre scène`
     case 'alteredFile':
-      return `${problem.path} ne correspond pas au fichier exporté avec le jeu : l’archive a été modifiée ou endommagée`
+      return `${problem.path} ne correspond pas au fichier exporté avec le jeu\u00a0: l’archive a été modifiée ou endommagée`
     case 'newerPlayer':
-      return 'Ce jeu a été conçu pour une version plus récente de Datajack : téléchargez la dernière version'
+      return 'Ce jeu a été conçu pour une version plus récente de Datajack\u00a0: téléchargez la dernière version'
   }
 }
 

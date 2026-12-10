@@ -220,7 +220,7 @@ export default async function check(page, { url }) {
   page.check('the Auto button stops auto mode and folds the menu', [(await menu(page)).fold.lit, (await menu(page)).buttons], [false, 0])
 
   // A grid at 150 %, reached by skipping, the menu folded, then unfolded.
-  await chooseInterfaceSize(page, '150 %')
+  await chooseInterfaceSize(page, '150%')
   await page.press('s')
   page.check('skipping, ☰ glows and says so', (await menu(page)).fold, { expanded: 'false', label: 'Menu, skipping read text', lit: true })
   for (let press = 0; press < 6 && await page.evaluate(`document.querySelector('.viewport .grid-menu') === null`); press++) {
@@ -249,7 +249,7 @@ export default async function check(page, { url }) {
 
   // A single gauge in the bottom left corner, a wide grid above it, the menu folded by hand from the
   // start, then unfolded by B: the gauge rises without changing size.
-  await chooseInterfaceSize(page, '100 %')
+  await chooseInterfaceSize(page, '100%')
   await chooseMenuButtons(page, 'Shown or folded by hand')
   await page.press('b')
   await pause(300)

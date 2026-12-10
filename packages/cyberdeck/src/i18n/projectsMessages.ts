@@ -1,4 +1,4 @@
-import { listText } from '@cyberdeck/stage'
+import { listText } from '@cyberdeck/stage/listText'
 
 /** The list of projects, and a project that cannot be opened. */
 const en = {
@@ -60,8 +60,8 @@ const fr: ProjectsMessages = {
   folderAfter: ', un dossier par projet.',
   changeFolder: 'Changer…',
   noProject: 'Aucun projet pour l’instant\u00a0: créez-en un ci-dessous, puis importez son texte.',
-  confirmDeleteFolder: name => `Supprimer ${name} ? Son dossier sera placé dans la corbeille, d’où vous pourrez le récupérer.`,
-  confirmDelete: name => `Supprimer ${name}, avec ses chapitres et ses fichiers ? Si vous pensez en avoir encore besoin, téléchargez d’abord une copie de secours.`,
+  confirmDeleteFolder: name => `Supprimer ${name}\u00a0? Son dossier sera placé dans la corbeille, d’où vous pourrez le récupérer.`,
+  confirmDelete: name => `Supprimer ${name}, avec ses chapitres et ses fichiers\u00a0? Si vous pensez en avoir encore besoin, téléchargez d’abord une copie de secours.`,
   delete: 'Supprimer',
   erasePreviewData: 'Effacer les données d’aperçu…',
   confirmErasePreview: name => `Que faut-il effacer des aperçus de ${name}\u00a0: la progression, les sauvegardes ou les deux\u00a0? Le projet lui-même n’est pas modifié.`,

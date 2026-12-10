@@ -1,3 +1,4 @@
+import { listText } from '@cyberdeck/stage/listText'
 import type { ShortcutId, ShortcutScreen } from '../shortcuts/shortcutTypes'
 
 const en = {
@@ -68,7 +69,7 @@ const en = {
   keyboardShortcuts: 'Keyboard shortcuts',
   close: 'Close',
   changeHelp: 'Click keys to change them, then press the new ones.',
-  alreadyUsed: (keys: string, actions: readonly string[]) => `${keys} already does “${actions.join('”, “')}”.`,
+  alreadyUsed: (keys: string, actions: readonly string[]) => `${keys} already does ${listText(actions.map(action => `“${action}”`), 'en')}.`,
   useFor: (action: string) => `Use it for “${action}”`,
   keepAsItWas: 'Keep as it was',
   pressNewKeys: 'Press the new keys…',
@@ -127,7 +128,7 @@ const fr: ShortcutMessages = {
   },
   fixedKeys: {
     Storyboard: ['Maj avec un déplacement étend la sélection', 'Ctrl avec un déplacement conserve la sélection', 'Clic, Ctrl+clic et Maj+clic sélectionnent'],
-    'Editing a page': ['[ suggère une balise', '↑ ↓ choisissent une suggestion, Entrée ou Tab la valide', 'Retour arrière et Suppr suppriment une balise entière ; ← → passent par-dessus'],
+    'Editing a page': ['[ suggère une balise', '↑ ↓ choisissent une suggestion, Entrée ou Tab la valide', 'Retour arrière et Suppr suppriment une balise entière\u00a0; ← → passent par-dessus'],
     Everywhere: [],
   },
   keyNames: {
@@ -151,8 +152,8 @@ const fr: ShortcutMessages = {
   keyboardShortcuts: 'Raccourcis clavier',
   close: 'Fermer',
   changeHelp: 'Cliquez sur un raccourci, puis appuyez sur les nouvelles touches.',
-  alreadyUsed: (keys, actions) => `${keys} sert déjà à « ${actions.join(' », « ')} ».`,
-  useFor: action => `Utiliser pour « ${action} »`,
+  alreadyUsed: (keys, actions) => `${keys} sert déjà à ${listText(actions.map(action => `«\u00a0${action}\u00a0»`), 'fr')}.`,
+  useFor: action => `Utiliser pour «\u00a0${action}\u00a0»`,
   keepAsItWas: 'Ne rien changer',
   pressNewKeys: 'Appuyez sur les nouvelles touches…',
   noKeys: 'aucune',

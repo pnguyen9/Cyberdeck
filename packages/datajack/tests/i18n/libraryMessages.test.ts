@@ -25,22 +25,22 @@ describe('install reports', () => {
 
   it('list the chapters added and updated', () => {
     const outcome = { ...OUTCOME, addedChapters: ['Three', 'Four'], updatedChapters: ['One'] }
-    expect(describeInstall(outcome, libraryMessages.en)).toBe('The Letter 1.1: added Three, Four; updated One.')
-    expect(describeInstall(outcome, libraryMessages.fr)).toBe('The Letter 1.1 : ajout de Three, Four ; mise à jour de One.')
+    expect(describeInstall(outcome, libraryMessages.en)).toBe('The Letter 1.1: added Three and Four; updated One.')
+    expect(describeInstall(outcome, libraryMessages.fr)).toBe('The Letter 1.1 : ajout de Three et Four ; mise à jour de One.')
   })
 
   it('count the untitled chapters after those named by their titles', () => {
     expect(describeInstall({ ...OUTCOME, addedChapters: [null, 'Three'] }, libraryMessages.en)).toBe(
-      'The Letter 1.1: added Three, an untitled chapter.',
+      'The Letter 1.1: added Three and an untitled chapter.',
     )
     expect(describeInstall({ ...OUTCOME, addedChapters: [null, 'Three', null], updatedChapters: [null] }, libraryMessages.en)).toBe(
-      'The Letter 1.1: added Three, 2 untitled chapters; updated an untitled chapter.',
+      'The Letter 1.1: added Three and 2 untitled chapters; updated an untitled chapter.',
     )
     expect(describeInstall({ ...OUTCOME, addedChapters: [null, 'Three'] }, libraryMessages.fr)).toBe(
-      'The Letter 1.1\u00a0: ajout de Three, un chapitre sans titre.',
+      'The Letter 1.1\u00a0: ajout de Three et un chapitre sans titre.',
     )
     expect(describeInstall({ ...OUTCOME, addedChapters: [null, 'Three', null], updatedChapters: [null] }, libraryMessages.fr)).toBe(
-      'The Letter 1.1\u00a0: ajout de Three, 2 chapitres sans titre\u00a0; mise à jour d’un chapitre sans titre.',
+      'The Letter 1.1\u00a0: ajout de Three et 2 chapitres sans titre\u00a0; mise à jour d’un chapitre sans titre.',
     )
   })
 
