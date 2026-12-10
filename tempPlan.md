@@ -264,6 +264,24 @@ headless runs at a fixed 1280x720, so screen size and scaling play no part.
   installed web app), guide and README mention if the look changes.
 - Done when author-css, fonts and sample-page-cuts pass on the Linux PC and still on Windows.
 
+### Code layout through @stylistic (asked 2026-12-10, after A17, before the re-audit)
+
+Layout rules from claude-setup's `CLAUDE.md` ("ESLint from the first commit"). Add
+`@stylistic/eslint-plugin` 5.10.0 as a devDependency and, in `eslint.config.mjs`:
+- `'@stylistic/indent': ['error', 4, { SwitchCase: 1 }]` and `'vue/html-indent': ['error', 4]`; in
+  `**/*.vue`, `'@stylistic/indent': 'off'` and `'vue/script-indent': ['error', 4, { switchCase: 1 }]`.
+- `'@stylistic/function-paren-newline': ['error', 'multiline-arguments']` and
+  `'@stylistic/function-call-argument-newline': ['error', 'consistent']`. Not `minItems`: it joins
+  long calls onto one line.
+- `'@stylistic/padding-line-between-statements'`: `'always'` from `'*'` to `['if', 'for', 'while',
+  'do', 'switch', 'try', 'block']`; `'always'` from `['const', 'let', 'var']` to `'*'`; `'any'`
+  between declarations. Not `block-like` (without semicolons it matches arrow-function constants).
+- `padded-blocks` stays off.
+- Then `eslint --fix`, check the result reads well (no joined long calls), tests and typecheck
+  pass, and commit the reformat alone, with no other change in it.
+- Open: `max-len` (140 today). The 4-space indent pushes about 210 lines past 140; the maintainer
+  is choosing the value. Ask before this task if still undecided, and fix what exceeds it here.
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
