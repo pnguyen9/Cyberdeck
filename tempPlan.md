@@ -277,6 +277,13 @@ Layout rules from claude-setup's `CLAUDE.md` ("ESLint from the first commit"). A
   'do', 'switch', 'try', 'block']`; `'always'` from `['const', 'let', 'var']` to `'*'`; `'any'`
   between declarations. Not `block-like` (without semicolons it matches arrow-function constants).
 - `padded-blocks` stays off.
+- Code generators that write indented output (scripts writing source files, such as message
+  emitters) switch to 4 spaces, along with the tests that expect their text; otherwise the generated
+  files fail lint or the tests.
+- `eslint --fix` leaves a comment right after an outer-level opening `{`, `(` or `[` one level too
+  shallow, since `@stylistic/indent` also accepts a comment aligned with the line above (20 such
+  comments in FOV Atlas). After the fix, find comments indented less than the next code line and
+  shift them.
 - Then `eslint --fix`, check the result reads well (no joined long calls), tests and typecheck
   pass, and commit the reformat alone, with no other change in it.
 - Open: `max-len` (140 today). The 4-space indent pushes about 210 lines past 140; the maintainer
