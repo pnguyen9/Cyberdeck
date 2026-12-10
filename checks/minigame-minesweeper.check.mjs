@@ -1,7 +1,7 @@
 // The Minesweeper sample in docs/sample/minigames: its text imports without a problem and its files each
 // find their entry; a beginner board of 9 × 9 shown as a grid, the first cell opened never a mine and
 // opening an area around it when nothing is near; an expert board of 30 × 16 too, the whole board worked
-// through between two picks.
+// through between two picks; a board of my own can go back to the levels.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -91,6 +91,11 @@ export default async function check(page, { url }) {
   await page.clickButton('Preview ▶', '.button')
   await page.waitFor('.viewport .text')
   await pause(600)
+  // A board of my own leads back to the levels when the player picked it by mistake.
+  await playLevel(page, 'A board of my own')
+  page.check('a board of my own asks first', await options(page), ['Choose its size and mines', 'Back to the levels'])
+  await playLevel(page, 'Back to the levels')
+  page.check('back to the levels', (await options(page)).length, 4)
   await playLevel(page, 'Expert')
   page.check('an expert board: 480 cells', (await tiles(page)).length, 480)
   await page.evaluate(`document.querySelectorAll('.viewport .grid-menu .tile')[200].click()`)

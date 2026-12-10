@@ -5,6 +5,7 @@
 [decision: Level = Beginner | Intermediate | Expert | Custom]
 [decision: Mode = Count | Open]
 [decision: Again = Yes | No]
+[decision: Own board = Size | Back]
 [counter: Columns = 9]
 [counter: Rows = 9]
 [counter: Mines = 10]
@@ -45,11 +46,22 @@
 [bg: field]
 Open every cell that hides no mine. A number tells how many mines touch that cell; the first cell you open never hides one. Right-click a cell, or press F on it, to flag a mine you have found.
 [loop]
+[loop]
 [choice: Level]
 > Beginner: 9 × 9, 10 mines = Beginner
 > Intermediate: 16 × 16, 40 mines = Intermediate
 > Expert: 30 × 16, 99 mines = Expert
 > A board of my own = Custom
+[if: Level is not Custom]
+[break]
+[end]
+[choice: Own board]
+> Choose its size and mines = Size
+> Back to the levels = Back
+[if: Own board is Size]
+[break]
+[end]
+[end]
 [if: Level is Beginner]
 [set: Columns = 9]
 [set: Rows = 9]
