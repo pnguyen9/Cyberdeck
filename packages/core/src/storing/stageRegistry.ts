@@ -1,6 +1,6 @@
-import { normalizeName } from '../importer/storyNodes'
-import { valueNamedIn } from './valueTags'
-import type { PositionWord, StageInstruction } from '../stage/stageDirectives'
+import { normalizeName } from '../format/names'
+import { valueNamedIn } from '../format/valueTags'
+import type { PositionWord, StageInstruction } from '../importer/stageDirectives'
 import type {
   Decision,
   Background,
@@ -15,7 +15,7 @@ import type {
   PositionPreset,
   ProjectDocument,
   StageCommand,
-} from './storyFormat'
+} from '../format/storyFormat'
 
 /** What an import added to the registry, for the import preview: a typo shows up here as an unexpected entry. */
 export interface RegistryCreations {

@@ -1,5 +1,8 @@
 import type { Counter } from './storyFormat'
 
+/** The most decimals a counter may count with: hundredths of a cent would already be past what stories need. */
+export const MAXIMUM_COUNTER_DECIMALS = 4
+
 /**
  * A counter with decimals keeps whole numbers of its smallest unit, such as hundredths for `1000.00`.
  * That way, every sum and comparison is exact. The functions below turn its units into what people

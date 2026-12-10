@@ -1,6 +1,6 @@
 import { savedAmount, unitsFromSaved } from '../format/counterNumbers'
 import { listsOf } from '../format/lists'
-import { normalizeName } from '../importer/storyNodes'
+import { normalizeName } from '../format/names'
 import { givenName, withValues } from '../format/textValues'
 import { valuesReader } from '../runtime/storyValues'
 import {

@@ -1,6 +1,6 @@
 import { writtenAmount } from '../format/counterNumbers'
 import { valueWritten } from '../format/valueTags'
-import { pictureTurnWords } from '../stage/stageDirectives'
+import { pictureTurnWords } from '../importer/stageDirectives'
 import {
   counterValueText,
   describeAskNumber,
@@ -16,7 +16,8 @@ import { firstLanguageOf } from '../format/languages'
 import { effectText, lockText } from '../storyboard/describeNodes'
 import { ENDINGS_REACHED, flattenStoredNodes, shownWhileNotZero } from '../format/storyFormat'
 import { isPropertyAlone } from '../format/textStyles'
-import { measuringValues, possibleValues } from '../format/textValues'
+import { possibleValues } from '../format/textValues'
+import { measuringValues } from '../pagination/measuringValues'
 import type { PageLayout } from '../pagination/paginate'
 import { splitClauses, splitSentences } from '../pagination/splitText'
 import { textOfRange, wholeTextRange } from '../pagination/textRange'

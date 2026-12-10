@@ -27,7 +27,7 @@ import {
   type GaugePlace,
 } from '../format/storyFormat'
 import { givenName, pageWithValues, withValues, type ValueOf } from '../format/textValues'
-import { normalizeName } from '../importer/storyNodes'
+import { normalizeName } from '../format/names'
 import { drawFrom } from './chance'
 import { withValueChosen } from '../format/valueTags'
 import { listsOf } from '../format/lists'

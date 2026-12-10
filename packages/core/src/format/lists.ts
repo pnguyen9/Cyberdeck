@@ -1,4 +1,4 @@
-import { normalizeName } from '../importer/storyNodes'
+import { normalizeName } from './names'
 import type { ListPlace, ListValue, ProjectDocument, StoryList } from './storyFormat'
 import { required } from '../required'
 

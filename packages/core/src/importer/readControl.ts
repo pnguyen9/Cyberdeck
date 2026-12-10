@@ -1,5 +1,6 @@
 import type { AskBound, Condition, CounterValue, Directive, GaugeNode } from './importTypes'
 import { DEFAULT_GAUGE_PLACE, GAUGE_COLORS, type GaugeColor, type GaugePlace, type ShownWhen } from '../format/storyFormat'
+import { MAXIMUM_COUNTER_DECIMALS } from '../format/counterNumbers'
 import { required } from '../required'
 
 /**
@@ -81,9 +82,6 @@ export function readDecisionDeclaration(text: string): { name: string; values: s
   const values = assignment.value.split('|').map(value => value.trim()).filter(value => value !== '')
   return values.length === 0 ? null : { name: assignment.name, values }
 }
-
-/** The most decimals a counter may count with: hundredths of a cent would already be past what stories need. */
-export const MAXIMUM_COUNTER_DECIMALS = 4
 
 /** A number as written in a tag: `3`, `-1`, `+2`, and with a point for decimals, `0.50`. */
 export function readAmount(text: string): number | null {

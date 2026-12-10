@@ -7,7 +7,6 @@ import {
   counterTexts,
   isAskableName,
   MAXIMUM_ASKED_NAME_LENGTH,
-  measuringValues,
   type PossibleValues,
 } from '../format/textValues'
 import { LARGE_WIDTH_SCALE, readStyleProperty } from '../format/textStyles'
@@ -29,8 +28,10 @@ import {
   type StoryNode,
 } from './importTypes'
 import { parseLine, type ParsedLine } from './parseLine'
-import { closestStageKeyword, interpretStageDirective } from '../stage/stageDirectives'
-import { flattenNodes, normalizeName } from './storyNodes'
+import { closestStageKeyword, interpretStageDirective } from './stageDirectives'
+import { normalizeName } from '../format/names'
+import { flattenNodes } from './storyNodes'
+import { measuringValues } from '../pagination/measuringValues'
 import { readListItems } from '../format/lists'
 import { MAXIMUM_GRID } from '../format/storyFormat'
 import {

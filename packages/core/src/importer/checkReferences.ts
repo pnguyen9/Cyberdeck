@@ -1,16 +1,16 @@
 import { CLOCK_COUNTERS, ENDINGS_REACHED } from '../format/storyFormat'
-import { STAGE_KEYWORDS } from '../stage/stageDirectives'
+import { STAGE_KEYWORDS } from './stageDirectives'
 import { valueNamedIn } from '../format/valueTags'
 import { listPlaceSplitter } from '../format/lists'
 
 /** Tags showing a picture, which a decision's value may name: besides a character's own, `[marie: {Mood}]`. */
 const PICTURE_TAGS: ReadonlySet<string> = new Set(['enter', 'bg', 'background', 'illustration', 'cg'])
 import { styleClassName } from '../format/authorCss'
-import { placeholdersOfNode } from '../format/textValues'
 import { readStyleProperty } from '../format/textStyles'
 import type { AskBound, Condition, ImportedChapter, ImportProblem, ImportResult, StoryNode } from './importTypes'
 import { decimalsOf, decimalsWritten, readAmount, readCounterValue, readDraw, readRandom } from './readControl'
-import { flattenNodes, normalizeName } from './storyNodes'
+import { normalizeName } from '../format/names'
+import { flattenNodes, placeholdersOfNode } from './storyNodes'
 import { required } from '../required'
 
 /**

@@ -1,5 +1,5 @@
 import { globalDefinitionLines } from '../export/exportText'
-import { shownWith, storeImport } from '../format/storeImport'
+import { shownWith, storeImport } from '../storing/storeImport'
 import {
   flattenStoredNodes,
   NOTHING_SHOWN,
@@ -8,7 +8,8 @@ import {
   type ProjectDocument,
 } from '../format/storyFormat'
 import type { ImportProblem } from '../importer/importTypes'
-import { flattenNodes, normalizeName } from '../importer/storyNodes'
+import { normalizeName } from '../format/names'
+import { flattenNodes } from '../importer/storyNodes'
 import { declarationKind } from '../importer/readControl'
 import type { PageLayout } from '../pagination/paginate'
 import type { KnownNames } from '../importer/checkReferences'

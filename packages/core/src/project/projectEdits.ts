@@ -5,11 +5,11 @@ import { possibleValues } from '../format/textValues'
 import { firstLanguageOf, languagesOf } from '../format/languages'
 import { homeOf, indexNames, placeDescriber } from './nameIndex'
 import type { StoryWords } from '../storyboard/storyWords'
-import { normalizeName } from '../importer/storyNodes'
+import { normalizeName } from '../format/names'
 import { importText } from '../importer/importText'
 import type { ImportProblem, ImportResult } from '../importer/importTypes'
 import type { PageLayout } from '../pagination/paginate'
-import { storeImport, type StoredImport } from '../format/storeImport'
+import { storeImport, type StoredImport } from '../storing/storeImport'
 import {
   flattenStoredNodes,
   FORMAT_VERSION,

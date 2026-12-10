@@ -1,9 +1,10 @@
-import { firstLanguageOf } from './languages'
+import { firstLanguageOf } from '../format/languages'
 import type { AskBound, Condition, Directive, ImportResult, ShownDeclaration, StoryNode, StyleDeclaration } from '../importer/importTypes'
 import { readAmount, readCounterValue, readDraw, readRandom } from '../importer/readControl'
-import { flattenNodes, normalizeName } from '../importer/storyNodes'
-import { interpretStageDirective } from '../stage/stageDirectives'
-import { checkAuthorCss, styleClassName } from './authorCss'
+import { normalizeName } from '../format/names'
+import { flattenNodes, placeholdersOfNode } from '../importer/storyNodes'
+import { interpretStageDirective } from '../importer/stageDirectives'
+import { checkAuthorCss, styleClassName } from '../format/authorCss'
 import { StageRegistry, type RegistryCreations } from './stageRegistry'
 import {
   FORMAT_VERSION,
@@ -27,12 +28,11 @@ import {
   type StoredCondition,
   type StoredNode,
   type TextStyle,
-} from './storyFormat'
-import { readStyleProperty, type StyleProperty } from './textStyles'
-import { placeholdersOfNode } from './textValues'
-import { listPlaceSplitter } from './lists'
-import { valueNamedIn } from './valueTags'
-import { unitsFromSaved as unitsOf } from './counterNumbers'
+} from '../format/storyFormat'
+import { readStyleProperty, type StyleProperty } from '../format/textStyles'
+import { listPlaceSplitter } from '../format/lists'
+import { valueNamedIn } from '../format/valueTags'
+import { unitsFromSaved as unitsOf } from '../format/counterNumbers'
 import { required } from '../required'
 
 export interface StoredImport {

@@ -1,6 +1,6 @@
 import { decisionChoosingPicture, entriesNamedByValue } from '../format/valueTags'
 import { placeholdersOfStoredNode } from '../format/textValues'
-import { normalizeName } from '../importer/storyNodes'
+import { normalizeName } from '../format/names'
 import {
   flattenStoredNodes,
   withShown,

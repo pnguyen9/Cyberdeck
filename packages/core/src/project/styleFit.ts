@@ -3,7 +3,8 @@ import { styleClassName } from '../format/authorCss'
 import { flattenStoredNodes, type ChapterDocument, type ProjectDocument } from '../format/storyFormat'
 import type { PageLayout } from '../pagination/paginate'
 import { wrapLines } from '../pagination/wrapLines'
-import { measuringValues, possibleValues } from '../format/textValues'
+import { possibleValues } from '../format/textValues'
+import { measuringValues } from '../pagination/measuringValues'
 import { styleWidthScales } from './projectEdits'
 
 /**

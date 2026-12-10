@@ -1,4 +1,4 @@
-import { normalizeName } from '../importer/storyNodes'
+import { normalizeName } from './names'
 import type { ProjectDocument, StageCommand } from './storyFormat'
 
 /**

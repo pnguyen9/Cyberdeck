@@ -1,4 +1,4 @@
-import { MAXIMUM_COUNTER_DECIMALS } from '../importer/readControl'
+import { MAXIMUM_COUNTER_DECIMALS } from './counterNumbers'
 import {
   GAUGE_COLORS,
   GAUGE_PLACES,

@@ -1058,3 +1058,19 @@ One line per task, added in the task's own commit.
   end-new-game, app-look, interface-size, shortcuts, profiles-web, profile-pin, library-web, library-per-profile,
   french, illustrations, touch. Desktop checks it reaches, not run on this machine: profiles-desktop,
   library-desktop, library-per-profile-desktop, profile-export-desktop, cyberdeck-desktop. Next: task A14.
+- Task A14 (2026-12-10): core layers. `normalizeName` moved into `format/names.ts`, `MAXIMUM_COUNTER_DECIMALS` into
+  `format/counterNumbers.ts` (read by `checkDocuments` and `readControl`), `placeholdersOfNode` (an imported node's
+  `{…}`) into `importer/storyNodes.ts`, `measuringValues` into `pagination/measuringValues.ts` (over `withValues`, with
+  `WIDEST_NAME` exported from `textValues`). `storeImport` moved whole into a new `storing/` layer above `format/` and
+  `importer/`, with `stageRegistry` (only storing uses it); readControl's amount readers stay in the importer, which
+  storing may read. `stage/stageDirectives.ts` moved into `importer/`: it reads the importer's `Directive` and control
+  keywords while the importer reads it, a cycle; export and the storyboard take `pictureTurnWords` from there.
+  `format/` now imports no other folder. Layers, each importing only those before it: format; pagination, runtime;
+  archive (format, runtime); importer (format, pagination, archive's zip); storing; saves; progress; storyboard;
+  export; assets; project. No layer import ban or CLAUDE.md section documented core's layers: phase B and C add them.
+  No behaviour changed. Tests: 1026; typecheck passes; ESLint 0 errors on the changed files (size warnings only, as
+  before). Web checks pass (26 run): editor-web, docx, plain-prose, text, scenes, definitions, languages, french,
+  samples-shelf, samples-new-project, sample-zip, sample-knee-deep, storyboard, library-web, game-settings,
+  project-from-game, styles, counters-voice-video, option-conditions, chapter-conditions, progress-file, saves,
+  stage-layers, ask-number, names-timed-accessibility, map; samples-shelf and samples-new-project build the samples.
+  Next: task A15.

@@ -7,7 +7,7 @@ import {
   type ProjectDocument,
   type StoredNode,
 } from '../format/storyFormat'
-import { storeImport } from '../format/storeImport'
+import { storeImport } from '../storing/storeImport'
 import type { ImportProblem } from '../importer/importTypes'
 import type { PageLayout } from '../pagination/paginate'
 import { insertNodes, replaceNode, type DropSlot } from '../storyboard/storyboard'

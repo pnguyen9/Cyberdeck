@@ -1,7 +1,7 @@
 import type { AnimationKind, Depth, Facing, FadeColor, FlashColor, PictureTurn, ShakeStrength, TintName } from '../format/storyFormat'
-import type { Directive } from '../importer/importTypes'
-import { CONTROL_DIRECTIVE_NAMES } from '../importer/readControl'
-import { normalizeName } from '../importer/storyNodes'
+import type { Directive } from './importTypes'
+import { CONTROL_DIRECTIVE_NAMES } from './readControl'
+import { normalizeName } from '../format/names'
 import { required } from '../required'
 
 /**

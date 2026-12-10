@@ -5,7 +5,7 @@ export { paginate, type PageLayout } from './pagination/paginate'
 export { splitClauses, splitSentences } from './pagination/splitText'
 export type { TextRange } from './pagination/textRange'
 export { chunkRanges, wrapLines, type MeasureText } from './pagination/wrapLines'
-export { storeImport, type StoredImport } from './format/storeImport'
+export { storeImport, type StoredImport } from './storing/storeImport'
 export * from './format/storyFormat'
 export { countingEnvironment } from './format/countingEnvironment'
 export {
@@ -20,7 +20,7 @@ export {
 } from './format/languages'
 export { alwaysStops, readingFlow, unreachableNodes, type FlowNode, type ReadingFlow } from './format/readingFlow'
 export { addFontFile, assignAsset, captionsMediaTypeOf, fontMediaTypeOf, matchAssetFile, type AssetTarget } from './assets/matchAssets'
-export type { RegistryCreations } from './format/stageRegistry'
+export type { RegistryCreations } from './storing/stageRegistry'
 export { CONTROL_DIRECTIVE_NAMES, SHOWN_DIRECTIVES } from './importer/readControl'
 export {
   ANIMATIONS_BY_DIRECTIVE,
@@ -31,8 +31,9 @@ export {
   type PositionWord,
   type StageInstruction,
   type StageVocabulary,
-} from './stage/stageDirectives'
-export { flattenNodes, normalizeName } from './importer/storyNodes'
+} from './importer/stageDirectives'
+export { flattenNodes } from './importer/storyNodes'
+export { normalizeName } from './format/names'
 export { checkChapterDocument, checkProjectDocument, DocumentError, isPlainIdentifier, MAXIMUM_CSS_LENGTH } from './format/checkDocuments'
 export { ArchiveError, type ArchiveProblem, type ArchiveProblemCode } from './archive/archiveError'
 export {

@@ -1,8 +1,6 @@
 import { writtenAmount } from './counterNumbers'
-import type { MeasureText } from '../pagination/wrapLines'
-import { normalizeName } from '../importer/storyNodes'
+import { normalizeName } from './names'
 import type { ProjectDocument, StoredNode, StoredPage } from './storyFormat'
-import type { StoryNode } from '../importer/importTypes'
 
 /** Names given by players are cut to this many characters, so that pages written with them still fit. */
 export const MAXIMUM_ASKED_NAME_LENGTH = 12
@@ -31,21 +29,6 @@ export function isAskableName(name: string): boolean {
 /** The names a text shows with `{…}`, spaces around them left out. `{{` names nothing. */
 export function placeholdersIn(text: string): string[] {
   return placeholdersAsWritten(text).map(name => name.trim())
-}
-
-/** The names an imported node shows with `{…}`: in a page and its speaker, an option, a grid's caption. */
-export function placeholdersOfNode(node: StoryNode): string[] {
-  const texts =
-    node.type === 'page'
-      ? [node.text, node.speaker ?? '']
-      : node.type === 'choice'
-        ? node.options.map(option => option.text)
-        : node.type === 'grid'
-          ? [node.caption ?? '']
-          : node.type === 'gauge'
-            ? [node.shown?.label ?? '']
-            : []
-  return texts.flatMap(placeholdersIn)
 }
 
 /** The `{…}` of a stored node's texts: a page's, its options', a grid's caption, a gauge's name. */
@@ -93,22 +76,8 @@ export function addPossibleValue(possible: Map<string, string[]>, name: string, 
   possible.set(key, [...possible.get(key) ?? [], text])
 }
 
-const WIDEST_NAME = 'M'.repeat(MAXIMUM_ASKED_NAME_LENGTH)
-
-/**
- * Measures a text as if each `{…}` showed the widest it may, measured: the widest name a player may
- * give, a counter's longest number, a decision's widest value. A value nothing says anything of is
- * taken as wide as a name. Pages cut so always fit.
- */
-export function measuringValues(measureText: MeasureText, possible: PossibleValues = new Map()): MeasureText {
-  const widestOf = (texts: readonly string[]) =>
-    texts.reduce((wider, candidate) => measureText(candidate) > measureText(wider) ? candidate : wider, '')
-  const widest = new Map([...possible].map(([name, texts]) => [name, widestOf(texts)]))
-  return text => measureText(text.includes('{')
-    ? text.replace(PLACEHOLDER, (placeholder, name: string | undefined) =>
-      name === undefined ? '{' : widest.get(normalizeName(name)) ?? WIDEST_NAME)
-    : text)
-}
+/** The widest name a player may give: a page showing a name is cut so that this one fits. */
+export const WIDEST_NAME = 'M'.repeat(MAXIMUM_ASKED_NAME_LENGTH)
 
 /** What a player typed, as the story keeps it: trimmed, cut to the longest name allowed. */
 export function givenName(typed: string): string {

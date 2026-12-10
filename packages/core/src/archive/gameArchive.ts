@@ -18,7 +18,7 @@ import {
 import { STYLE_PROPERTIES_OF_1_1 } from '../format/textStyles'
 import { isAskableName, placeholdersAsWritten } from '../format/textValues'
 import { drawsNumbers } from '../runtime/chance'
-import { normalizeName } from '../importer/storyNodes'
+import { normalizeName } from '../format/names'
 import { ArchiveError } from './archiveError'
 import { isSafeArchivePath, readZip, writeZip, type ZipEntryToWrite } from './zip'
 import { required } from '../required'

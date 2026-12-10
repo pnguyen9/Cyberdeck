@@ -11,7 +11,7 @@ import {
 } from '../format/storyFormat'
 import { decisionChoosingPicture } from '../format/valueTags'
 import { idsReadBy, listPlaceSplitter, listsOf } from '../format/lists'
-import { normalizeName } from '../importer/storyNodes'
+import { normalizeName } from '../format/names'
 import { placeholdersIn } from '../format/textValues'
 import { isPropertyAlone, RESERVED_STYLE_NAMES } from '../format/textStyles'
 import { storyboardEntries } from '../storyboard/storyboard'
