@@ -286,8 +286,9 @@ Layout rules from claude-setup's `CLAUDE.md` ("ESLint from the first commit"). A
   shift them.
 - Then `eslint --fix`, check the result reads well (no joined long calls), tests and typecheck
   pass, and commit the reformat alone, with no other change in it.
-- Open: `max-len` (140 today). The 4-space indent pushes about 210 lines past 140; the maintainer
-  is choosing the value. Ask before this task if still undecided, and fix what exceeds it here.
+- `max-len` goes from 140 to 160 (decided 2026-12-10), so two files fit side by side. Keep
+  `ignoreUrls`, the `ignorePattern` exempting a line that holds only a string, and the message
+  files' `'max-len': 'off'`. Fix what still exceeds 160 after the reformat here.
 
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
