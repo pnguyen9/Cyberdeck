@@ -1,12 +1,14 @@
 import { listText } from '@cyberdeck/stage/listText'
 
+const enPages = (count: number) => `${String(count)} ${count === 1 ? 'page' : 'pages'}`
+
 const en = {
   shownAsText: (fileName: string) => `${fileName} is shown as text: check it, then import it.`,
-  scenesPart: (names: string) => ` Scenes: ${names}.`,
+  scenesPart: (names: readonly string[]) => ` ${names.length === 1 ? 'Scene' : 'Scenes'}: ${listText(names, 'en')}.`,
   importedScenes: (names: readonly string[]) => `Imported ${names.length === 1 ? 'the scene' : 'the scenes'} ${listText(names, 'en')}.`,
   importedChapters: (titles: readonly string[]) => `Imported ${titles.length === 1 ? `1 chapter: ${listText(titles, 'en')}` : `${String(titles.length)} chapters: ${listText(titles, 'en')}`}.`,
-  importedPages: (pageCount: number, chapterTitle: string | null) => `Imported ${String(pageCount)} pages at the end of ${chapterTitle ?? 'the chapter'}.`,
-  replacedChapter: (chapterTitle: string | null, pageCount: number) => `${chapterTitle ?? 'the chapter'} was replaced by the text imported: ${String(pageCount)} pages.`,
+  importedPages: (pageCount: number, chapterTitle: string | null) => `Imported ${enPages(pageCount)} at the end of ${chapterTitle ?? 'the chapter'}.`,
+  replacedChapter: (chapterTitle: string | null, pageCount: number) => `${chapterTitle ?? 'the chapter'} was replaced by the text imported: ${enPages(pageCount)}.`,
   openDocument: 'Open a document…',
   useSample: 'Use the sample story',
   textToImport: 'Text to import',
@@ -23,9 +25,9 @@ const en = {
   replaceChapter: 'In place of a chapter',
   chapter: 'Chapter',
   newChaptersSummary: (titles: readonly string[], pageCount: number) =>
-    `${titles.length === 0 ? '' : `${String(titles.length)} ${titles.length === 1 ? 'chapter' : 'chapters'} (${listText(titles, 'en')}), `}${String(pageCount)} pages.`,
-  replaceSummary: (pageCount: number) => `${String(pageCount)} pages, in place of the chapter chosen.`,
-  endOfChapterSummary: (pageCount: number, dropsHeadings: boolean) => `${String(pageCount)} pages${dropsHeadings ? '; chapter headings are dropped' : ''}.`,
+    `${titles.length === 0 ? '' : `${String(titles.length)} ${titles.length === 1 ? 'chapter' : 'chapters'} (${listText(titles, 'en')}), `}${enPages(pageCount)}.`,
+  replaceSummary: (pageCount: number) => `${enPages(pageCount)}, in place of the chapter chosen.`,
+  endOfChapterSummary: (pageCount: number, dropsHeadings: boolean) => `${enPages(pageCount)}${dropsHeadings ? '; chapter headings are dropped' : ''}.`,
   scenesSummary: (names: readonly string[]) => `${names.length === 1 ? 'Scene' : 'Scenes'}: ${listText(names, 'en')}. A scene named like one of the project replaces it.`,
   line: (line: number) => `Line ${String(line)}`,
   import: 'Import',
@@ -40,7 +42,7 @@ const pages = (count: number) => `${String(count)} ${count <= 1 ? 'page' : 'page
 
 const fr: ImportMessages = {
   shownAsText: fileName => `Le contenu de ${fileName} est affiché sous forme de texte\u00a0: relisez-le, puis importez-le.`,
-  scenesPart: names => ` Scènes\u00a0: ${names}.`,
+  scenesPart: names => ` ${names.length <= 1 ? 'Scène' : 'Scènes'}\u00a0: ${listText(names, 'fr')}.`,
   importedScenes: names => `${names.length <= 1 ? 'Scène importée' : 'Scènes importées'}\u00a0: ${listText(names, 'fr')}.`,
   importedChapters: titles => `${titles.length <= 1 ? '1 chapitre importé' : `${String(titles.length)} chapitres importés`}\u00a0: ${listText(titles, 'fr')}.`,
   importedPages: (pageCount, chapterTitle) => `${String(pageCount)} ${pageCount <= 1 ? 'page importée' : 'pages importées'} à la fin ${chapterTitle === null ? 'du chapitre' : `de ${chapterTitle}`}.`,

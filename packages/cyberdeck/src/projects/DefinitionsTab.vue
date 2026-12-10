@@ -1,189 +1,75 @@
 <script setup lang="ts">
-import {
-  checkAuthorCss,
-  definitionLine,
-  definitionsText,
-  describeDefinition as describeNameDefinition,
-  homeOf,
-  indexNames,
-  knownNamesFor,
-  MAXIMUM_CSS_LENGTH,
-  pagesTooLong,
-  placeDescriber,
-  previewDefinitions,
-  type DefinitionKind,
-  type IndexedName,
-  type NameKind,
-} from '@cyberdeck/core'
 import { useLocale, useMessages } from '@cyberdeck/stage'
-import { computed, ref, watch } from 'vue'
 import TagTextEditor from '../editing/TagTextEditor.vue'
-import { vocabularyOf } from '../editing/tagText'
 import { commonMessages } from '../i18n/commonMessages'
 import { cssReasonText } from '../i18n/cssReasons'
 import { definitionsMessages } from '../i18n/definitionsMessages'
 import { importMessages } from '../i18n/importMessages'
 import { indexMessages } from '../i18n/indexMessages'
+import { storyWords } from '../i18n/storyWords'
 import { problemMessage } from '../importing/problemMessages'
+import { CSS_PLACEHOLDER } from './definitions/useStylesCss'
+import { useDefinitionsTab } from './definitions/useDefinitionsTab'
 import { useEditorNavigation } from './editorNavigation'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './projectModel'
-import { storyWords } from '../i18n/storyWords'
 import UnsavedQuestion from './UnsavedQuestion.vue'
 import { useUnsavedChanges } from './unsavedChanges'
 
-/**
- * The decisions, counters and styles of the project: those of no chapter, edited here as text, and
- * those a chapter declares, or that choices or `[add]` made, listed with where they are.
- */
-const { open, project, scenes, documents, act } = useProjectModel()
+const { project, ...model } = useProjectModel()
 const { openStoryboard, openIndex } = useEditorNavigation()
-const { textboxLayout: layout } = useEditorSurroundings()
+const { textboxLayout } = useEditorSurroundings()
 const locale = useLocale()
 const text = useMessages(definitionsMessages)
 const common = useMessages(commonMessages)
 const lineLabels = useMessages(importMessages)
 const indexText = useMessages(indexMessages)
-
-const storedText = computed(() => definitionsText(project.value, documents.value))
-/** The text as last stored, which the draft started from: it differs from it once the author types. */
-const baseText = ref(storedText.value)
-const draft = ref(storedText.value)
-const isChanged = computed(() => draft.value !== baseText.value)
-// Saved, moved or changed elsewhere: the text follows, unless the author is changing it.
-watch(storedText, text => {
-  if (!isChanged.value) {
-    draft.value = text
-  }
-  baseText.value = text
+const {
+  draft,
+  isChanged,
+  hasErrors,
+  problems,
+  vocabulary,
+  edit,
+  undoChanges,
+  save,
+  cssDraft,
+  isCssChanged,
+  isCssTooLong,
+  cssTooLongText,
+  stylesText,
+  leftOut,
+  pagesTooLong,
+  tooLongText,
+  editCss,
+  undoCssChanges,
+  saveCss,
+  local,
+  implicit,
+  moveHere,
+  removeUnused,
+  hasChanges,
+  isAsking,
+  unsavedQuestion,
+  canSaveAll,
+  ask,
+  cancelEditing,
+  keepEditing,
+  answerSave,
+  answerDiscard,
+  showTitleCards,
+  declare,
+} = useDefinitionsTab({
+  ...model,
+  project,
+  layout: textboxLayout,
+  messages: () => text.value,
+  words: () => storyWords[locale.value],
+  describeProblem: problem => problemMessage(problem, locale.value),
+  lineLabel: line => lineLabels.value.line(line),
+  describeCssReason: why => cssReasonText(why, locale.value),
+  usedNowhere: kind => indexText.value.usedNowhere(kind),
 })
-/** Worked out once for the project as stored, not on every key typed. */
-const words = computed(() => storyWords[locale.value])
-const places = computed(() => ({ documents: documents.value, words: words.value }))
-const knownNames = computed(() => knownNamesFor(project.value, places.value))
-const allNames = computed(() => indexNames(project.value, documents.value))
-const preview = computed(() =>
-  previewDefinitions(draft.value, project.value, places.value, layout, {
-    baseText: baseText.value,
-    knownNames: knownNames.value,
-    index: allNames.value,
-  }),
-)
-
-/** The CSS of the styles, saved apart from the definitions: it is checked as it is typed. */
-const cssDraft = ref(project.value.css)
-const isCssChanged = computed(() => cssDraft.value !== project.value.css)
-const checkedCss = computed(() => checkAuthorCss(cssDraft.value))
-/** How much wider the CSS draws each class: what pages depend on, which changes far less often than the CSS typed. */
-const cssWidths = computed(() => JSON.stringify([...checkedCss.value.widthScales]))
-/** The CSS as pages are measured with: it follows the draft when a class changes size, not at every key. */
-const measuredCss = ref(cssDraft.value)
-watch(cssWidths, () => {
-  measuredCss.value = cssDraft.value
-})
-/** Pages cut before, which this CSS draws too large for the text box. */
-const tooLong = computed(() => pagesTooLong({ ...project.value, css: measuredCss.value }, documents.value, layout))
-const isCssTooLong = computed(() => cssDraft.value.length > MAXIMUM_CSS_LENGTH)
-const hasChanges = computed(() => isChanged.value || isCssChanged.value)
-
-async function saveCss() {
-  if (isCssChanged.value && !isCssTooLong.value) {
-    const css = cssDraft.value
-    await act(() => open.saveCss(css), checkedCss.value.dropped.length === 0 ? text.value.cssSaved : text.value.cssSavedWithoutDropped)
-  }
-}
-const vocabulary = computed(() => vocabularyOf(project.value, scenes.value))
-
-/** The kinds of names declared as definitions. */
-const definitionKindOf = (kind: NameKind): DefinitionKind | null =>
-  kind === 'decision' || kind === 'counter' || kind === 'style' ? kind : null
-const index = computed(() => allNames.value.flatMap(name => {
-  const kind = definitionKindOf(name.kind)
-  return kind === null ? [] : [{ ...name, kind }]
-}))
-const placeOf = computed(() => placeDescriber(documents.value, project.value, words.value))
-
-/** `Confession: Accept | Refuse`, `Clues (several): Letter | Key`, `Trust: starts at 2`, `Whisper: italic, small`. */
-const describeDefinition = (kind: DefinitionKind, definedId: string) => describeNameDefinition(kind, definedId, project.value, words.value)
-
-/** Declared in a chapter or scene, at a definition node. */
-const local = computed(() => index.value.flatMap(name => {
-  const home = homeOf(name, project.value)
-  return home.type === 'chapter' ? [{ name, documentId: home.documentId, nodeId: home.nodeId }] : []
-}))
-/** An example of the CSS a project may hold, shown while the field is empty. */
-const CSS_PLACEHOLDER = [
-  '.ghost {',
-  '  color: #8af;',
-  '  text-shadow: 0 0 6px #8af;',
-  '  animation: drift 2s ease-in-out infinite;',
-  '}',
-  '@keyframes drift {',
-  '  50% { opacity: 0.6; }',
-  '}',
-].join('\n')
-
-/** Declared nowhere: made by the choices that name it, a counter by its `[add]`, or a style named after a property alone. */
-const implicit = computed(() => index.value.filter(name => homeOf(name, project.value).type === 'implicit').map(name => {
-  const first = name.uses.find(entry => entry.role !== 'declared')
-  return { name, place: first === undefined ? null : { documentId: first.documentId, nodeId: first.nodeId } }
-}))
-
-async function showTitleCards(isShown: boolean) {
-  await act(() => open.setChapterTitleCards(isShown), isShown ? text.value.titleCardsShown : text.value.titleCardsHidden)
-}
-
-async function removeUnused(name: IndexedName & { kind: DefinitionKind }) {
-  await act(() => open.removeUnusedDefinition(name.kind, name.id), text.value.removedUnused(name.name))
-}
-
-async function save() {
-  if (preview.value.hasErrors || !isChanged.value) {
-    return
-  }
-  const saved = preview.value
-  if (await act(() => open.saveDefinitions(saved), text.value.definitionsSaved)) {
-    draft.value = storedText.value
-    baseText.value = storedText.value
-  }
-}
-
-async function moveHere(entry: { name: IndexedName; documentId: string; nodeId: string }) {
-  await act(() => open.moveToDefinitions(entry.documentId, entry.nodeId), text.value.movedHere(entry.name.name))
-}
-
-/** A name declared nowhere gets its declaration written at the end of the text, to save or change first. */
-function declare(name: IndexedName & { kind: DefinitionKind }) {
-  const line = definitionLine(project.value, name.kind, name.id)
-  if (line !== null) {
-    draft.value = draft.value.trim() === '' ? line : `${draft.value.replace(/\n+$/, '')}\n${line}`
-  }
-}
-
-/** What waits for the author to save or drop the changes of the text: nothing written is thrown away unasked. */
-const pending = ref<{ run: () => void } | null>(null)
-
-function ask(run: () => void) {
-  pending.value = { run }
-}
-
-async function answerSave() {
-  const waiting = pending.value
-  await save()
-  await saveCss()
-  if (!hasChanges.value) {
-    pending.value = null
-    waiting?.run()
-  }
-}
-
-function answerDiscard() {
-  const waiting = pending.value
-  draft.value = baseText.value
-  cssDraft.value = project.value.css
-  pending.value = null
-  waiting?.run()
-}
 
 useUnsavedChanges(() => hasChanges.value, ask)
 </script>
@@ -196,47 +82,48 @@ useUnsavedChanges(() => hasChanges.value, ask)
 
     <h2 class="section-title">{{ text.inDefinitions }}</h2>
     <UnsavedQuestion
-      v-if="pending !== null"
-      :question="text.unsavedChanges(isChanged, isCssChanged)"
-      :can-save="!preview.hasErrors && !isCssTooLong"
+      v-if="isAsking"
+      :question="unsavedQuestion"
+      :can-save="canSaveAll"
       :cannot-save-reason="text.cannotSave"
       @save="answerSave"
       @discard="answerDiscard"
-      @keep="pending = null"
+      @keep="keepEditing"
     />
     <TagTextEditor
-      v-model="draft"
+      :model-value="draft"
       :vocabulary="vocabulary"
-      :layout="layout"
+      :layout="textboxLayout"
       :label="text.projectDefinitions"
       :placeholder="text.placeholder"
       @submit="save"
-      @cancel="isChanged && ask(() => {})"
+      @update:model-value="edit"
+      @cancel="cancelEditing"
     />
     <ul
-      v-if="preview.problems.length > 0"
+      v-if="problems.length > 0"
       class="problems"
     >
       <li
-        v-for="(problem, problemIndex) in preview.problems"
+        v-for="(problem, problemIndex) in problems"
         :key="problemIndex"
         :class="problem.severity"
       >
         <template
-          v-if="problem.line > 0"
-        ><strong>{{ lineLabels.line(problem.line) }}</strong> — </template>{{ problemMessage(problem, locale) }}
+          v-if="problem.lineLabel !== null"
+        ><strong>{{ problem.lineLabel }}</strong> — </template>{{ problem.text }}
       </li>
     </ul>
     <div class="actions">
       <button
         class="button primary"
-        :disabled="preview.hasErrors || !isChanged"
+        :disabled="hasErrors || !isChanged"
         @click="save"
       >{{ common.save }}</button>
       <button
         class="button"
         :disabled="!isChanged"
-        @click="draft = baseText"
+        @click="undoChanges"
       >{{ text.undoChanges }}</button>
       <span
         v-if="isChanged"
@@ -250,45 +137,46 @@ useUnsavedChanges(() => hasChanges.value, ask)
       <code>{{ text.cssExampleClass }}</code> {{ text.cssHelpEnd }}
     </p>
     <textarea
-      v-model="cssDraft"
+      :value="cssDraft"
       class="text-input css"
       rows="8"
       spellcheck="false"
       :aria-label="text.cssOfStyles"
       :placeholder="CSS_PLACEHOLDER"
+      @input="editCss(($event.target as HTMLTextAreaElement).value)"
     />
     <p
-      v-if="checkedCss.classes.length > 0"
+      v-if="stylesText !== null"
       class="muted"
-    >{{ text.stylesFromCss(checkedCss.classes) }}</p>
+    >{{ stylesText }}</p>
     <ul
-      v-if="checkedCss.dropped.length > 0"
+      v-if="leftOut.length > 0"
       class="problems"
     >
       <li
-        v-for="(entry, droppedIndex) in checkedCss.dropped"
+        v-for="(entry, droppedIndex) in leftOut"
         :key="droppedIndex"
         class="warning"
       >
-        {{ text.leftOut }} <code>{{ entry.text }}</code> — {{ cssReasonText(entry.why, locale) }}.
+        {{ text.leftOut }} <code>{{ entry.text }}</code> — {{ entry.reason }}.
       </li>
     </ul>
     <div
-      v-if="tooLong.length > 0"
+      v-if="tooLongText !== null"
       class="problems"
     >
       <p class="warning">
-        {{ text.pagesTooLong(tooLong.length) }}
+        {{ tooLongText }}
       </p>
       <ul class="pages">
         <li
-          v-for="page in tooLong"
+          v-for="page in pagesTooLong"
           :key="page.nodeId"
         >
           <button
             class="link-button"
             @click="openStoryboard(page.documentId, page.nodeId)"
-          >{{ placeOf(page.documentId, page.nodeId) }}</button>
+          >{{ page.place }}</button>
         </li>
       </ul>
     </div>
@@ -299,13 +187,13 @@ useUnsavedChanges(() => hasChanges.value, ask)
         @click="saveCss"
       >{{ text.saveCss }}</button>
       <span
-        v-if="isCssTooLong"
+        v-if="cssTooLongText !== null"
         class="error"
-      >{{ text.cssTooLong(MAXIMUM_CSS_LENGTH) }}</span>
+      >{{ cssTooLongText }}</span>
       <button
         class="button"
         :disabled="!isCssChanged"
-        @click="cssDraft = project.css"
+        @click="undoCssChanges"
       >{{ text.undoChanges }}</button>
     </div>
 
@@ -340,20 +228,20 @@ useUnsavedChanges(() => hasChanges.value, ask)
     >
       <li
         v-for="entry in local"
-        :key="`${entry.name.kind}:${entry.name.id}`"
+        :key="entry.key"
         class="entry"
       >
-        <span class="definition">{{ describeDefinition(entry.name.kind, entry.name.id) }}</span>
-        <span class="muted">{{ placeOf(entry.documentId, entry.nodeId) }}</span>
+        <span class="definition">{{ entry.definition }}</span>
+        <span class="muted">{{ entry.place }}</span>
         <span class="entry-actions">
           <button
             class="link-button"
             @click="openStoryboard(entry.documentId, entry.nodeId)"
           >{{ text.show }}</button>
           <button
-            v-if="entry.name.kind !== 'style'"
+            v-if="entry.hasUses"
             class="link-button"
-            @click="openIndex(entry.name.kind, entry.name.id)"
+            @click="openIndex(entry.kind, entry.definedId)"
           >{{ text.uses }}</button>
           <button
             class="link-button"
@@ -373,28 +261,26 @@ useUnsavedChanges(() => hasChanges.value, ask)
       <ul class="entries">
         <li
           v-for="entry in implicit"
-          :key="`${entry.name.kind}:${entry.name.id}`"
+          :key="entry.key"
           class="entry"
         >
-          <span class="definition">{{ describeDefinition(entry.name.kind, entry.name.id) }}</span>
-          <span class="muted">{{ entry.place === null
-            ? indexText.usedNowhere(entry.name.kind)
-            : text.firstIn(placeOf(entry.place.documentId, entry.place.nodeId)) }}</span>
+          <span class="definition">{{ entry.definition }}</span>
+          <span class="muted">{{ entry.place }}</span>
           <span class="entry-actions">
             <button
-              v-if="entry.name.kind !== 'style' && entry.place !== null"
+              v-if="entry.hasUses"
               class="link-button"
-              @click="openIndex(entry.name.kind, entry.name.id)"
+              @click="openIndex(entry.kind, entry.definedId)"
             >{{ text.uses }}</button>
             <button
-              v-if="entry.place === null"
+              v-if="entry.firstUse === null"
               class="link-button"
-              @click="removeUnused(entry.name)"
+              @click="removeUnused(entry)"
             >{{ common.remove }}</button>
             <button
-              v-if="entry.name.kind !== 'style'"
+              v-if="entry.canDeclare"
               class="link-button"
-              @click="declare(entry.name)"
+              @click="declare(entry)"
             >{{ text.declareHere }}</button>
           </span>
         </li>

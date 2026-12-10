@@ -978,3 +978,22 @@ One line per task, added in the task's own commit.
   0 errors and 0 warnings on the changed files. Web checks pass (18 run): chapter-conditions, docx, editor-erase, editor-web, languages, page-edit,
   plain-prose, project-from-game, samples-new-project, samples-shelf, scenes, storyboard, story-level-graph-blocks, text,
   without-text, online, shortcuts, split-web. Next: task A11b (ImportTab, DefinitionsTab).
+- Task A11b (2026-12-10): ImportTab's and DefinitionsTab's presenters. `useImportTab` (`projects/useImportTab.ts`) owns where
+  the text goes (the destination and chapter chosen or declared by `[import: …]`, the language said or picked), the preview
+  after the typing pause (on the injected scheduler, its timer let go on scope disposal), the summary, scenes and errors
+  worded, the problems, opening a file (an `OpenedFile`: a `Blob` with its name, a Word document shown as text), the sample,
+  and importing with its message; the view forwards the textarea, selects and file input. `useDefinitionsTab`
+  (`projects/definitions/useDefinitionsTab.ts`) owns the question before leaving with unsaved changes, saving or dropping
+  both drafts, and the title cards; it composes `useDefinitionsText` (the draft, its problems, saving, undoing, a
+  declaration appended), `useStylesCss` (the CSS draft, the styles it makes, the parts left out with their reason, the pages
+  it draws too long with their place, saving) and `useDefinitionEntries` (the definitions declared in chapters and those made
+  by use, each worded with its place, moving one into Definitions, removing an unused one). Shared `problemLines`
+  (`projects/problemLines.ts`) words a text's problems with their line label for both tabs. No browser access was left in
+  either view beyond `$event.target`, so no new port. In-scope gaps fixed: `scenesPart` took a joined string; it now takes
+  the names (`Intl.ListFormat`, singular for one scene in both languages); the English import messages said "1 pages"
+  (`enPages` agrees with the count). ImportTab: 396 lines to 229 (its script 212 to 54); DefinitionsTab: 489 to 375 (its
+  script 189 to 75). Tests: 980 (`importTab` 6, `definitionsTab` 8); typecheck passes; ESLint 0 errors and 0 warnings on the
+  changed files. Web checks pass (15 run): definitions, docx, editor-web, languages, plain-prose, text, scenes, french,
+  styles, title-cards, chapter-conditions, option-conditions, storyboard-editing, turnover; author-css fails only on its
+  known machine line (pages cut before the class grew), the same logic now covered by a `definitionsTab` test. Next: task
+  A11c (CastTab, IndexTab).
