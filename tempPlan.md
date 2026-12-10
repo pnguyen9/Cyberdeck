@@ -345,6 +345,20 @@ Shape, to settle in the task:
 A code belongs to the story, not to a player: the same code unlocks the same thing for everyone
 (for example "an outfit for your female character").
 
+### Grids without gaps between tiles (asked 2026-12-10)
+
+In a grid choice (`[choice: Cell grid 4 × 4 from Board with tile, marking Flag]`), the tiles have
+space between them. Playing Minesweeper, a right click that lands in that space reaches the page
+instead of a tile: it hides the interface rather than marking a square, which happens often.
+
+Shape, to settle in the task:
+
+- An option for the author to set tiles edge to edge (a word in the choice directive, or a look
+  setting), so no gap exists; the tile picture keeps its own border if it wants one.
+- Whether a right click on a grid's gaps should hide the interface at all: the grid's whole area
+  could swallow it (do nothing, or mark the nearest tile), with or without the option.
+- Covered by a web check (a right click between two tiles) and the Minesweeper sample.
+
 ## Progress
 
 One line per task, added in the task's own commit.
