@@ -1,11 +1,10 @@
 import { unusedNames, type Facing, type Framing, type UnusedName } from '@cyberdeck/core'
-import type { Locale } from '@cyberdeck/stage'
 import { computed, ref, shallowRef, watch } from 'vue'
 import type { castMessages } from '../i18n/castMessages'
+import { addedFilesReport } from './addedFilesReport'
 import type { FontWidthMeasurer } from './editorSurroundings'
 import { useFoldedSections } from './foldedSections'
 import { readGivenFiles, type PickedFile } from './givenFiles'
-import type { FileMatch } from './openProject'
 import type { ProjectModel } from './projectModel'
 
 /** The files the drop area offers to choose: pictures, sounds, videos, captions, fonts and ZIP files. */
@@ -19,8 +18,6 @@ export const ACCEPTED_CAST_FILES = [
 
 export interface CastTabDependencies extends Pick<ProjectModel, 'open' | 'project' | 'everyText' | 'act'> {
   measureFontWidth: FontWidthMeasurer
-  /** The language entries are described in, when files go to them. */
-  locale: () => Locale
   messages: () => typeof castMessages.en
 }
 
@@ -59,7 +56,7 @@ const facingOf = (value: string): Facing | null => value === 'left' || value ===
  * them no longer, and the files the author gives, matched to the entries named like them.
  */
 export function useCastTab(dependencies: CastTabDependencies) {
-  const { open, project, everyText, act, measureFontWidth, locale, messages } = dependencies
+  const { open, project, everyText, act, measureFontWidth, messages } = dependencies
 
   /** Addresses of the image files, for thumbnails. */
   const imageUrls = shallowRef<ReadonlyMap<string, string>>(new Map())
@@ -172,20 +169,6 @@ export function useCastTab(dependencies: CastTabDependencies) {
   const folding = useFoldedSections(kindsPresent)
   const filterKinds = computed(() => kindsPresent.value.map(kind => ({ kind, label: messages()[SECTION_TITLES[kind]] })))
 
-  /** What became of the files given: those that went to an entry, and those that went nowhere, and why. */
-  function reportOf(matches: readonly FileMatch[]) {
-    const used = matches.flatMap(match => match.entry === null ? [] : [{ fileName: match.fileName, entry: match.entry }])
-    const unused = (reason: FileMatch['unused']) =>
-      matches.filter(match => match.entry === null && match.unused === reason).map(match => match.fileName)
-    const noEntry = unused('noEntry')
-    const unknownKind = unused('unknownKind')
-    return [
-      used.length === 0 ? '' : messages().filesAdded(used),
-      noEntry.length === 0 ? '' : messages().filesUnused(noEntry),
-      unknownKind.length === 0 ? '' : messages().filesNotPlayed(unknownKind),
-    ].filter(sentence => sentence !== '').join(' ')
-  }
-
   /** Gives each file to the entry named like it, then says what became of them. */
   async function addFiles(picked: Iterable<PickedFile>) {
     const files = await readGivenFiles(picked)
@@ -195,7 +178,8 @@ export function useCastTab(dependencies: CastTabDependencies) {
 
     let report = ''
     await act(async () => {
-      report = reportOf(await open.addFiles(files, measureFontWidth, locale()))
+      const matches = await open.addFiles(files, measureFontWidth)
+      report = addedFilesReport(matches, open.project, messages())
     }, () => report)
   }
 

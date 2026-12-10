@@ -48,7 +48,8 @@ export default async function check(page, { url, assets, output }) {
   await page.clickButton('Cast & files', '.tab')
   await page.waitFor('.drop-zone .file-input')
   await page.setFiles('.drop-zone .file-input', [video, captions, voice])
-  await pause(1200)
+  // The status appears once every file is stored, which for a video can take longer on a busy machine.
+  await page.waitFor('.message[role=status]', 30000)
   page.check(
     'the video, its captions and the voice get their files',
     await page.statusText(),

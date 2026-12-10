@@ -1,0 +1,52 @@
+import type { ProjectDocument } from '@cyberdeck/core'
+import type { castMessages } from '../i18n/castMessages'
+import type { FileMatch, FileTarget } from './openProject'
+
+type CastMessages = typeof castMessages.en
+
+/** The entry a file went to as the author knows it, such as `Background street` or `Marie, smile`. */
+export function describeFileTarget(target: FileTarget, project: ProjectDocument, messages: CastMessages): string {
+  switch (target.type) {
+    case 'background':
+      return messages.backgroundTarget(project.backgrounds.find(background => background.id === target.backgroundId)?.name ?? '')
+    case 'music':
+      return messages.musicTarget(project.music.find(track => track.id === target.musicId)?.name ?? '')
+    case 'sound':
+      return messages.soundTarget(project.sounds.find(sound => sound.id === target.soundId)?.name ?? '')
+    case 'illustration':
+      return messages.illustrationTarget(project.illustrations.find(illustration => illustration.id === target.illustrationId)?.name ?? '')
+    case 'video':
+      return messages.videoTarget(project.videos.find(video => video.id === target.videoId)?.name ?? '')
+    case 'frame':
+      return messages.frameTarget(target.frame)
+    case 'captions':
+      return messages.captionsTarget(project.videos.find(video => video.id === target.videoId)?.name ?? '')
+    case 'font':
+      return messages.fontTarget(project.fonts.find(font => font.id === target.fontId)?.name ?? '')
+    case 'cover':
+      return messages.coverTarget
+    case 'expression': {
+      const character = project.characters.find(candidate => candidate.id === target.characterId)
+      return `${character?.name ?? ''}, ${character?.expressions.find(expression => expression.id === target.expressionId)?.name ?? ''}`
+    }
+  }
+}
+
+/**
+ * What became of the files given, in `project` as they left it: those that went to an entry, and
+ * those that went nowhere, and why.
+ */
+export function addedFilesReport(matches: readonly FileMatch[], project: ProjectDocument, messages: CastMessages): string {
+  const used = matches.flatMap(match =>
+    match.target === null ? [] : [{ fileName: match.fileName, entry: describeFileTarget(match.target, project, messages) }],
+  )
+  const unused = (reason: 'noEntry' | 'unknownKind') =>
+    matches.filter(match => match.target === null && match.unused === reason).map(match => match.fileName)
+  const noEntry = unused('noEntry')
+  const unknownKind = unused('unknownKind')
+  return [
+    used.length === 0 ? '' : messages.filesAdded(used),
+    noEntry.length === 0 ? '' : messages.filesUnused(noEntry),
+    unknownKind.length === 0 ? '' : messages.filesNotPlayed(unknownKind),
+  ].filter(sentence => sentence !== '').join(' ')
+}

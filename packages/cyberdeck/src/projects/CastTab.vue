@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { useLocale, useMessages } from '@cyberdeck/stage'
+import { useMessages } from '@cyberdeck/stage'
 import { castMessages } from '../i18n/castMessages'
 import { commonMessages } from '../i18n/commonMessages'
 import { useEditorSurroundings } from './editorSurroundings'
@@ -10,7 +10,6 @@ import { ACCEPTED_CAST_FILES, useCastTab } from './useCastTab'
 
 const common = useMessages(commonMessages)
 const text = useMessages(castMessages)
-const locale = useLocale()
 const { measureFontWidth } = useEditorSurroundings()
 const {
   projectFraming,
@@ -46,7 +45,6 @@ const {
 } = useCastTab({
   ...useProjectModel(),
   measureFontWidth,
-  locale: () => locale.value,
   messages: () => text.value,
 })
 </script>

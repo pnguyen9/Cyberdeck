@@ -72,8 +72,6 @@ import {
   readGameArchive,
   type ProjectBackup,
 } from '@cyberdeck/core'
-import type { Locale } from '@cyberdeck/stage'
-import { castMessages } from '../i18n/castMessages'
 import { AuthorError } from '../i18n/errorMessages'
 import type { ProjectStore } from './projectStore'
 
@@ -87,13 +85,16 @@ export interface GivenFile {
 /** Why a preview does not start where asked as a player would reach it, if it does not. */
 export type PreviewNote = 'reachedWithEarlierPlaythroughs' | 'unreached'
 
-export interface FileMatch {
-  fileName: string
-  /** What the file went to, such as `Marie, smile`. Null when it went nowhere. */
-  entry: string | null
-  /** Why it went nowhere: no entry has its name, or Datajack plays no file of its kind. */
-  unused?: 'noEntry' | 'unknownKind'
-}
+/** Where a file given went: to an entry of the cast, or to be the game's cover. */
+export type FileTarget = AssetTarget | { type: 'cover' }
+
+/**
+ * What became of a file given: the entry it went to, or that it went nowhere and why, no entry
+ * having its name or Datajack playing no file of its kind.
+ */
+export type FileMatch =
+  | { fileName: string; target: FileTarget }
+  | { fileName: string; target: null; unused: 'noEntry' | 'unknownKind' }
 
 /**
  * The files given, with each zip among them replaced by the files it holds, as if it had been
@@ -386,12 +387,11 @@ export class OpenProject {
   /**
    * Gives each file to the entry it is named after, replacing the file it had. Files of no entry are
    * reported. A font file makes a font of its name, measured by `measureFont`: how much wider it
-   * draws than the text box's font, so that pages in it fit. Entries are described in `locale`.
+   * draws than the text box's font, so that pages in it fit.
    */
   async addFiles(
     files: readonly GivenFile[],
     measureFont: (bytes: Uint8Array<ArrayBuffer>) => Promise<number> = () => Promise.resolve(1),
-    locale: Locale = 'en',
   ): Promise<FileMatch[]> {
     let project = this.currentProject
     const matches: FileMatch[] = []
@@ -402,7 +402,7 @@ export class OpenProject {
         try {
           widthScale = await measureFont(file.bytes)
         } catch {
-          matches.push({ fileName: file.name, entry: null, unused: 'unknownKind' })
+          matches.push({ fileName: file.name, target: null, unused: 'unknownKind' })
           continue
         }
         const assetId = this.environment.createId()
@@ -415,30 +415,30 @@ export class OpenProject {
           () => this.environment.createId(),
         )
         project = added.project
-        matches.push({ fileName: file.name, entry: describeTarget(project, { type: 'font', fontId: added.fontId }, locale) })
+        matches.push({ fileName: file.name, target: { type: 'font', fontId: added.fontId } })
         continue
       }
       // Systems name files many ways, or not at all: their extension says what they are.
       const mediaType = captionsMediaTypeOf(file.name) ?? mediaTypeOfFile(file.name, file.mediaType)
       if (!isSupportedAssetMediaType(mediaType)) {
-        matches.push({ fileName: file.name, entry: null, unused: 'unknownKind' })
+        matches.push({ fileName: file.name, target: null, unused: 'unknownKind' })
         continue
       }
       const target = matchAssetFile(file.name, mediaType, project)
       // A picture named `cover` covers a game that has none yet: one the author chose stays.
       if (target === null && isCoverFileName(file.name) && mediaType.startsWith('image/') && project.details.coverAssetId === null) {
         project = await this.withCover(project, file, mediaType)
-        matches.push({ fileName: file.name, entry: castMessages[locale].coverTarget })
+        matches.push({ fileName: file.name, target: { type: 'cover' } })
         continue
       }
       if (target === null) {
-        matches.push({ fileName: file.name, entry: null, unused: 'noEntry' })
+        matches.push({ fileName: file.name, target: null, unused: 'noEntry' })
         continue
       }
       const assetId = this.environment.createId()
       await this.store.writeAsset(project.id, assetId, file.bytes, mediaType)
       project = assignAsset(project, target, { id: assetId, fileName: file.name, mediaType, byteSize: file.bytes.length })
-      matches.push({ fileName: file.name, entry: describeTarget(project, target, locale) })
+      matches.push({ fileName: file.name, target })
     }
     await this.saveWithoutUnusedFiles(project)
     return matches
@@ -847,30 +847,4 @@ export class OpenProject {
 function isCoverFileName(fileName: string): boolean {
   const baseName = fileName.split('/').at(-1) ?? fileName
   return baseName.replace(/\.[^.]+$/, '').trim().toLowerCase() === 'cover'
-}
-
-function describeTarget(project: ProjectDocument, target: AssetTarget, locale: Locale): string {
-  const text = castMessages[locale]
-  switch (target.type) {
-    case 'background':
-      return text.backgroundTarget(project.backgrounds.find(background => background.id === target.backgroundId)?.name ?? '')
-    case 'music':
-      return text.musicTarget(project.music.find(track => track.id === target.musicId)?.name ?? '')
-    case 'sound':
-      return text.soundTarget(project.sounds.find(sound => sound.id === target.soundId)?.name ?? '')
-    case 'illustration':
-      return text.illustrationTarget(project.illustrations.find(illustration => illustration.id === target.illustrationId)?.name ?? '')
-    case 'video':
-      return text.videoTarget(project.videos.find(video => video.id === target.videoId)?.name ?? '')
-    case 'frame':
-      return text.frameTarget(target.frame)
-    case 'captions':
-      return text.captionsTarget(project.videos.find(video => video.id === target.videoId)?.name ?? '')
-    case 'font':
-      return text.fontTarget(project.fonts.find(font => font.id === target.fontId)?.name ?? '')
-    case 'expression': {
-      const character = project.characters.find(candidate => candidate.id === target.characterId)
-      return `${character?.name ?? ''}, ${character?.expressions.find(expression => expression.id === target.expressionId)?.name ?? ''}`
-    }
-  }
 }

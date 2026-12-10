@@ -28,7 +28,6 @@ async function castTabOver(text: string) {
   const castTab = inScope(() => useCastTab({
     ...model,
     measureFontWidth: () => Promise.resolve(1.25),
-    locale: () => 'en',
     messages: () => castMessages.en,
   }))
   return { castTab, model }

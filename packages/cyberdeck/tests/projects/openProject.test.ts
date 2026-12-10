@@ -63,11 +63,13 @@ describe('projects', () => {
       file('notes.png', 'image/png', 3),
       file('script.js', 'text/javascript', 4),
     ])
+    const [street] = open.project.backgrounds
+    const [marie] = open.project.characters
     expect(matches).toEqual([
-      { fileName: 'street.png', entry: 'Background street' },
-      { fileName: 'marie.png', entry: 'marie, normal' },
-      { fileName: 'notes.png', entry: null, unused: 'noEntry' },
-      { fileName: 'script.js', entry: null, unused: 'unknownKind' },
+      { fileName: 'street.png', target: { type: 'background', backgroundId: street?.id } },
+      { fileName: 'marie.png', target: { type: 'expression', characterId: marie?.id, expressionId: marie?.expressions[0]?.id } },
+      { fileName: 'notes.png', target: null, unused: 'noEntry' },
+      { fileName: 'script.js', target: null, unused: 'unknownKind' },
     ])
     expect(assets.size).toBe(2)
 
@@ -85,12 +87,12 @@ describe('projects', () => {
       file('rain.ogg', 'audio/x-vorbis+ogg', 4),
       file('notes.txt', 'text/plain', 5),
     ])
-    expect(matches.map(match => [match.fileName, match.entry, match.unused ?? null])).toEqual([
-      ['calm.ogg', 'Music calm', null],
-      ['door.ogg', 'Sound door', null],
-      ['Street.PNG', 'Background street', null],
-      ['rain.ogg', null, 'noEntry'],
-      ['notes.txt', null, 'unknownKind'],
+    expect(matches.map(match => [match.fileName, match.target === null ? match.unused : match.target.type])).toEqual([
+      ['calm.ogg', 'music'],
+      ['door.ogg', 'sound'],
+      ['Street.PNG', 'background'],
+      ['rain.ogg', 'noEntry'],
+      ['notes.txt', 'unknownKind'],
     ])
     expect(open.project.assets.find(asset => asset.fileName === 'calm.ogg')?.mediaType).toBe('audio/ogg')
   })
@@ -104,7 +106,7 @@ describe('projects', () => {
       { path: 'assets/.DS_Store', bytes: new Uint8Array([4]), compress: true },
     ], new Date('2026-11-06T10:00:00Z'))
     const matches = await open.addFiles([{ name: 'assets.zip', mediaType: 'application/zip', bytes: zip }])
-    expect(matches.map(match => [match.fileName, match.entry])).toEqual([['calm.ogg', 'Music calm'], ['street.png', 'Background street']])
+    expect(matches.map(match => [match.fileName, match.target?.type])).toEqual([['calm.ogg', 'music'], ['street.png', 'background']])
     await expect(open.addFiles([file('broken.zip', 'application/zip', 9)])).rejects.toThrow()
   })
 

@@ -242,7 +242,13 @@ Large (L), domain splits:
   `playUntilStop`'s node switch split into one handler per node type, so that storyRuntime.ts
   loses its `max-lines` and `complexity` warnings.
 - A17. `OpenProject` (~50 members): `addFiles` returns `AssetTarget`, wording moves to a CastTab
-  presenter (S); then assets, languages and export as collaborators behind the facade (L).
+  presenter (S); then assets, languages and export as collaborators behind the facade (L). Split:
+  - A17a (S): `addFiles` returns each file's target, worded by the cast tab.
+  - A17b: the assets as a collaborator: `addFiles` with `withZipsOpened`, `setCover`, `withCover`,
+    `assetUrl`, `saveWithoutUnusedFiles` and the files' writes and deletions.
+  - A17c: the languages (`language`, `showLanguage`, `removeLanguage`, `changeLanguage`,
+    `documentsIn`) and the export (`exportGame`, `exportText`, `backup`, `previewFrom`, `playable`)
+    as collaborators, so that openProject.ts loses its `max-lines` warning.
 
 Cosmetic (do not block; fold into nearby tasks): type-only cycle shortcuts.ts ↔
 shortcutMessages.ts; `datajack/src/desktop/desktopInvoke.ts` alias; orphan doc comment
@@ -1146,3 +1152,16 @@ One line per task, added in the task's own commit.
   journal-lasting-forget, state-edit, end-new-game, clock, time-away, ask-number (failed its last step once in the
   long run, passed alone), map, scenes, minigame-battle, -blackjack, -minesweeper, -pairs, -rock-paper-scissors,
   -virtual-pet, grid-inputs-motion, sample-knee-deep, interface-size. Next: task A17.
+- Task A17a (2026-12-11): `OpenProject.addFiles` returns what became of each file (`FileMatch`): its `FileTarget`, an
+  `AssetTarget` or the game's cover, or no target with why (`noEntry`, `unknownKind`); it takes no locale and
+  openProject.ts imports no messages. The wording moved to `projects/addedFilesReport.ts` (`describeFileTarget`,
+  `addedFilesReport`), which `useCastTab` calls over the project as stored after the files; CastTab passes no locale.
+  L part split as A17b (assets) and A17c (languages and export), listed under A17. counters-voice-video read the
+  status after a fixed 1.2 s while the video was still being stored, so it failed now and then (null status, no Videos
+  section): it now waits for the status. openProject.ts 876 → 850 lines. No behaviour change. Tests: 1098 (2 new in
+  `addedFilesReport.test.ts`); typecheck passes; `npx eslint .` 0 errors, no new warning. Web checks pass (32 run):
+  editor-web, counters-voice-video (then three runs alone, all passing), styles, definitions, languages, french,
+  samples-new-project, project-from-game, animated-picture, animations, depth, docx, illustrations, library-web,
+  looks-auto-saves, minigame-battle, -blackjack, -minesweeper, -pairs, -rock-paper-scissors, -virtual-pet,
+  pictures-ready, plain-prose, profile-export, progress-file, sample-knee-deep, sample-zip, saves, sounds,
+  upper-body. Next: task A17b.
