@@ -1,0 +1,125 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { computed, ref, shallowRef } from 'vue'
+import { createStageCatalog, StoryRuntime, type PlayableStory } from '@cyberdeck/core'
+import { playerMessages } from '../src/i18n/playerMessages'
+import { storyMessages } from '../src/i18n/storyMessages'
+import { usePlayerScreen } from '../src/player/usePlayerScreen'
+import { inScope, stopScopes } from './effectScopes'
+import { storyFromText } from './storyFromText'
+
+afterEach(stopScopes)
+
+const STORY = [
+  '[style: name plate = bold]',
+  '— Marie: Hello.',
+  'Quiet.',
+  '[choice: Door]',
+  '> Left = Left',
+  '> Right = Right',
+  '[ending: Gone]',
+]
+
+/** The screen over a story, with what the playback shows following the runtime as each move is made. */
+function screenOver(lines: string[] = STORY, options: { isMissingChapters?: boolean } = {}) {
+  const story: PlayableStory = storyFromText(lines)
+  const runtime = new StoryRuntime(story)
+  const snapshot = shallowRef(runtime.snapshot)
+  const page = computed(() => snapshot.value.step.type === 'page' ? snapshot.value.step.page : null)
+  const lock = ref<'gameMode' | 'noGoingBack' | null>(null)
+  const errorMessage = ref<string | null>(null)
+  const isVideoPlaying = ref(false)
+  const endingIdsReached = ref<string[]>([])
+  const screen = inScope(() => usePlayerScreen({
+    story: () => story,
+    catalog: createStageCatalog(story),
+    runtime,
+    playback: {
+      snapshot,
+      screenful: computed(() => page.value === null ? [] : [page.value]),
+      page,
+      errorMessage,
+      lock: computed(() => lock.value),
+    },
+    isVideoPlaying: () => isVideoPlaying.value,
+    askedName: () => null,
+    askedNumberName: () => null,
+    isMissingChapters: () => options.isMissingChapters ?? false,
+    endingIdsReached: () => endingIdsReached.value,
+    lockMessages: () => playerMessages.en,
+    endMessages: () => storyMessages.en,
+  }))
+  /** Runs a runtime action and shows where it leads, as the playback does. */
+  function move(action: () => void) {
+    action()
+    snapshot.value = runtime.snapshot
+  }
+  move(() => runtime.start(0))
+  return { screen, story, runtime, move, lock, errorMessage, isVideoPlaying, endingIdsReached }
+}
+
+describe('the player\'s screen', () => {
+  it('announces a page with its speaker, a choice\'s options, and nothing while a video plays', () => {
+    const { screen, runtime, move, isVideoPlaying } = screenOver()
+    expect(screen.speakerName.value).toBe('Marie')
+    expect(screen.announcement.value).toBe('Marie: Hello.')
+    isVideoPlaying.value = true
+    expect(screen.announcement.value).toBe('')
+    isVideoPlaying.value = false
+    move(() => runtime.next())
+    expect(screen.speakerName.value).toBeNull()
+    expect(screen.announcement.value).toBe('Quiet.')
+    move(() => runtime.next())
+    expect(screen.announcement.value).toBe('Left / Right')
+  })
+
+  it('names the ending reached, and counts the endings this profile has seen', () => {
+    const { screen, story, runtime, move, endingIdsReached, errorMessage } = screenOver()
+    move(() => runtime.next())
+    move(() => runtime.next())
+    const optionId = runtime.snapshot.step.type === 'choice' ? runtime.snapshot.step.choice.options[0]?.id ?? '' : ''
+    move(() => runtime.choose(optionId))
+    expect(screen.endingName.value).toBe('Gone')
+    expect(screen.announcement.value).toBe('Gone')
+    expect(screen.endingsReached.value).toEqual({ reached: 0, counted: 1 })
+    endingIdsReached.value = story.project.endings.map(ending => ending.id)
+    expect(screen.endingsReached.value).toEqual({ reached: 1, counted: 1 })
+    errorMessage.value = 'Broken.'
+    expect(screen.announcement.value).toBe('Broken.')
+  })
+
+  it('ends a game missing chapters with the words that it goes on', () => {
+    expect(screenOver(['Hello.']).screen.endWords.value).toBe('The end.')
+    expect(screenOver(['Hello.'], { isMissingChapters: true }).screen.endWords.value).toBe('To be continued…')
+  })
+
+  it('tells why going back, saving and loading are locked', () => {
+    const { screen, lock } = screenOver()
+    expect(screen.lockedNote.value).toBeNull()
+    lock.value = 'gameMode'
+    expect(screen.lockedNote.value).toBe(playerMessages.en.gameModeLocked)
+    lock.value = 'noGoingBack'
+    expect(screen.lockedNote.value).toBe(playerMessages.en.storyLocked(false))
+  })
+
+  it('draws the speaker\'s plate in the style `name plate` and their own class', () => {
+    const { screen, runtime, move } = screenOver()
+    expect(screen.pagePlate.value).toEqual({
+      classes: ['style-bold', 'author-name-plate', 'author-marie'],
+      color: null,
+    })
+    expect(screen.boxClasses.value).toEqual(['author-text-box'])
+    expect(screen.fullScreenPages.value).toBeNull()
+    move(() => runtime.next())
+    expect(screen.pagePlate.value).toEqual({ classes: [], color: null })
+  })
+
+  it('lists the pages and the options picked before the stop shown, for the log', () => {
+    const { screen, runtime, move } = screenOver()
+    move(() => runtime.next())
+    move(() => runtime.next())
+    expect(screen.logLines()).toEqual([
+      { stopIndex: 0, speaker: 'Marie', text: 'Hello.', styles: [], isChoice: false },
+      { stopIndex: 1, speaker: null, text: 'Quiet.', styles: [], isChoice: false },
+    ])
+  })
+})

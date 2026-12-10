@@ -1,4 +1,5 @@
 import type { Ref } from 'vue'
+import type { Panels } from '../player/usePanels'
 import { actionForKey, actionForMouseButton, actionForWheel, MOUSE_BUTTON, type Bindings, type PlayerAction } from './bindings'
 import { actionForSwipe, type TouchGesture } from './touchGestures'
 import type { Clock } from '../playback/timers'
@@ -7,9 +8,6 @@ import type { Clock } from '../playback/timers'
 export const MINIMUM_CLICK_INTERVAL_MILLISECONDS = 150
 /** Wheels and trackpads send bursts of events: one step at most per interval. */
 export const MINIMUM_WHEEL_INTERVAL_MILLISECONDS = 250
-
-/** The panel open over the stage, which takes the keyboard and the mouse. `none` for the stage itself. */
-export type PlayerPanel = 'none' | 'log' | 'journal' | 'save' | 'load' | 'settings'
 
 /** A key pressed. Times are on the injected clock, which is the clock of `Event.timeStamp`. */
 export interface KeyPress {
@@ -67,7 +65,8 @@ export interface PlayerInputCommands {
 export interface PlayerInputDependencies {
   clock: Clock
   bindings: () => Bindings
-  openPanel: Ref<PlayerPanel>
+  /** The panel open takes the keyboard and the mouse. */
+  panels: Pick<Panels, 'openPanel' | 'open' | 'close'>
   /** The text box and the menu hidden, to look at the picture. Any input shows them again. */
   isTextHidden: Ref<boolean>
   state: PlayerInputState
@@ -107,7 +106,8 @@ export interface PlayerInput {
  * a video, hidden text, a title card or skipping take the input that ends them.
  */
 export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInput {
-  const { clock, bindings, openPanel, isTextHidden, state, commands } = dependencies
+  const { clock, bindings, panels, isTextHidden, state, commands } = dependencies
+  const { openPanel } = panels
   /** When the player started listening, on the clock of `Event.timeStamp`. */
   let listeningSince = Number.POSITIVE_INFINITY
   let lastClickTime = Number.NEGATIVE_INFINITY
@@ -164,7 +164,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
         break
       case 'journal':
         if (state.isJournalOffered()) {
-          openPanel.value = 'journal'
+          panels.open('journal')
         }
         break
       case 'save':
@@ -186,7 +186,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
         isTextHidden.value = true
         break
       case 'settings':
-        openPanel.value = 'settings'
+        panels.open('settings')
         break
       case 'fullscreen':
         commands.toggleFullscreen()
@@ -243,7 +243,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
     // A panel takes the keyboard: Escape (or the key that opens it) closes it, its buttons do the rest.
     if (openPanel.value !== 'none') {
       if (action === 'leave' || action === openPanel.value) {
-        openPanel.value = 'none'
+        panels.close()
         return true
       }
       return false

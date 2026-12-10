@@ -17,7 +17,7 @@ import {
   type StoryRuntime,
 } from '@cyberdeck/core'
 import type { playerMessages } from '../i18n/playerMessages'
-import type { PlayerPanel } from '../input/usePlayerInput'
+import type { Panels } from './usePanels'
 import type { Playback } from '../playback/usePlayback'
 import type { Scheduler } from '../playback/timers'
 import { AUTOSAVE_SLOT, MANUAL_SLOTS, type SaveStore } from '../saveStore'
@@ -65,7 +65,7 @@ export interface SavesDependencies {
   playback: Pick<Playback, 'act' | 'stopAuto' | 'forgetTitleCard' | 'clearError' | 'startTyping' | 'isGameLocked'>
   /** A save resumed: the line of its page is heard again. */
   replayVoice: () => void
-  openPanel: Ref<PlayerPanel>
+  panels: Pick<Panels, 'openPanel' | 'open' | 'close'>
   /** Why saving and loading are locked, as the player is told. */
   lockedNote: () => string | null
   messages: () => SavesMessages
@@ -98,7 +98,8 @@ export function saveFileName(gameName: string, date: Date): string {
 }
 
 export function useSaves(dependencies: SavesDependencies): Saves {
-  const { runtime, story, saveStore, progress, playback, openPanel, messages, showNotice } = dependencies
+  const { runtime, story, saveStore, progress, playback, panels, messages, showNotice } = dependencies
+  const { openPanel } = panels
   const slotSummaries = ref<SlotSummary[]>([])
   const saveFile = shallowRef<SaveFile | null>(null)
   /** Autosaves are chained: a picture slow to draw never lets an older autosave land over a newer one. */
@@ -170,13 +171,13 @@ export function useSaves(dependencies: SavesDependencies): Saves {
     slotSummaries.value = await Promise.all(
       slots.map(async summary => ({ ...summary, save: await saveStore().read(gameId, summary.slot) })),
     )
-    openPanel.value = mode
+    panels.open(mode)
   }
 
   async function pickSlot(slot: string) {
     const gameId = story().project.id
     const mode = openPanel.value
-    openPanel.value = 'none'
+    panels.close()
     if (mode === 'save') {
       const isWritten = await saveStore().write(gameId, slot, await currentSave())
       showNotice(isWritten ? messages().savedInSlot(slot) : messages().saveFailed)

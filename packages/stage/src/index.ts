@@ -20,7 +20,7 @@ export type { Clock, NextFrame, ScheduledTask, Scheduler } from './playback/time
 export type { SaveFiles } from './player/useSaves'
 export { createBrowserClock, createBrowserScheduler, currentDate, nextBrowserFrame } from './platform/browserTimers'
 export { browserLayoutReader } from './platform/browserKeyboard'
-export { createBrowserAppPage } from './platform/browserPage'
+export { browserPlayerPage, createBrowserAppPage } from './platform/browserPage'
 export { browserPictureDecoder, browserPixelReader } from './platform/browserPictures'
 export { createBrowserStagePictures } from './platform/browserStagePictures'
 export { createAnimatedPictures } from './components/animatedPictures'

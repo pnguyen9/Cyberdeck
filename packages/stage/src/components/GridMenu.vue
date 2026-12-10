@@ -1,16 +1,8 @@
-<script lang="ts">
-const GAP = 6
-
-/** The size of a grid's square tiles, as large as the area allows. */
-export function gridTileSize(area: { width: number; height: number }, columns: number, rows: number): number {
-  return Math.floor(Math.min((area.width - GAP * (columns - 1)) / columns, (area.height - GAP * (rows - 1)) / rows))
-}
-</script>
-
 <script setup lang="ts">
 import type { StageCatalog, StoredGrid } from '@cyberdeck/core'
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import StagePicture from './StagePicture.vue'
+import { GRID_GAP, gridTileSize } from './gridLayout'
 import { marksTile, MOUSE_BUTTON, type Bindings } from '../input/bindings'
 import { createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
 import { useMessages } from '../i18n/locale'
@@ -129,7 +121,7 @@ function onKeydown(event: KeyboardEvent) {
   <div
     class="grid-menu"
     role="grid"
-    :style="{ top: `${area.top}px`, gridTemplateColumns: `repeat(${grid.columns}, ${tileSize}px)`, gap: `${GAP}px` }"
+    :style="{ top: `${area.top}px`, gridTemplateColumns: `repeat(${grid.columns}, ${tileSize}px)`, gap: `${GRID_GAP}px` }"
     @click.stop
     @keydown="onKeydown"
     @pointerdown="touch.onPointerDown"

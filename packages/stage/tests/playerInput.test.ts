@@ -8,8 +8,8 @@ import {
   type KeyPress,
   type PlayerInputCommands,
   type PlayerInputState,
-  type PlayerPanel,
 } from '../src/input/usePlayerInput'
+import { usePanels } from '../src/player/usePanels'
 
 /** The moment the player starts listening, on the test's clock. */
 const LISTENING_SINCE = 1000
@@ -58,12 +58,13 @@ function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {
     isMapOffered: () => flags.isMapOffered,
     isAtEnd: () => flags.isAtEnd,
   }
-  const openPanel = ref<PlayerPanel>('none')
+  const panels = usePanels()
+  const { openPanel } = panels
   const isTextHidden = ref(false)
   const input = usePlayerInput({
     clock: { now: () => LISTENING_SINCE },
     bindings: () => DEFAULT_BINDINGS,
-    openPanel,
+    panels,
     isTextHidden,
     state,
     commands,
@@ -71,7 +72,7 @@ function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {
   input.startListening()
   /** The commands given, apart from auto mode taken over, which most inputs do first. */
   const actions = () => given.filter(name => name !== 'takeOverFromAuto')
-  return { input, flags, given, actions, openPanel, isTextHidden }
+  return { input, flags, given, actions, panels, openPanel, isTextHidden }
 }
 
 function key(code: string, press: Partial<KeyPress> = {}): KeyPress {
@@ -214,12 +215,12 @@ describe('keys', () => {
   })
 
   it('closes an open panel with Escape or its own key, other keys left to it', () => {
-    const { input, given, openPanel } = playerInput()
-    openPanel.value = 'settings'
+    const { input, given, panels, openPanel } = playerInput()
+    panels.open('settings')
     expect(input.pressKey(key('Space'))).toBe(false)
     expect(input.pressKey(key('KeyO'))).toBe(true)
     expect(openPanel.value).toBe('none')
-    openPanel.value = 'log'
+    panels.open('log')
     expect(input.pressKey(key('Escape'))).toBe(true)
     expect(openPanel.value).toBe('none')
     expect(given).toEqual([])
@@ -236,9 +237,9 @@ describe('mouse, wheel and touch', () => {
   })
 
   it('ignores the click after a gesture and clicks under a panel', () => {
-    const { input, given, openPanel } = playerInput()
+    const { input, given, panels } = playerInput()
     input.click({ button: MOUSE_BUTTON.main, timeStamp: 2000, followsGesture: true })
-    openPanel.value = 'log'
+    panels.open('log')
     input.click({ button: MOUSE_BUTTON.main, timeStamp: 3000, followsGesture: false })
     expect(given).toEqual([])
   })
@@ -264,20 +265,20 @@ describe('mouse, wheel and touch', () => {
   })
 
   it('goes back on a swipe to the right, moves on on one to the left, unless a panel is open', () => {
-    const { input, actions, openPanel } = playerInput()
+    const { input, actions, panels } = playerInput()
     input.swipe('swipeRight')
     input.swipe('swipeLeft')
-    openPanel.value = 'journal'
+    panels.open('journal')
     input.swipe('swipeLeft')
     expect(actions()).toEqual(['goBack', 'advance'])
   })
 
   it('takes one wheel step per interval, none under a panel', () => {
-    const { input, actions, openPanel } = playerInput()
+    const { input, actions, panels } = playerInput()
     input.turnWheel(100, 2000)
     input.turnWheel(100, 2000 + MINIMUM_WHEEL_INTERVAL_MILLISECONDS - 1)
     input.turnWheel(-100, 2000 + MINIMUM_WHEEL_INTERVAL_MILLISECONDS)
-    openPanel.value = 'settings'
+    panels.open('settings')
     input.turnWheel(100, 5000)
     expect(actions()).toEqual(['advance', 'goBack'])
   })

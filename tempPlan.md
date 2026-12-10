@@ -878,3 +878,21 @@ One line per task, added in the task's own commit.
   library-settings, menu-buttons, names-timed-accessibility, player-settings, french, editor-web, shortcuts,
   docx, languages, counters-voice-video (expectations updated to the new wording in docx, editor-web,
   counters-voice-video and the percentage checks); fonts fails only on its known machine line. Next: task A8.
+- Task A8 (2026-12-10): PlayerView's presenters. `usePanels` (`player/usePanels.ts`, where `PlayerPanel` moved) owns the open
+  panel and the State panel beside the stage, `openPanel` and `isStateShown` read-only, changed through `open`, `close`,
+  `toggleState` and `hideState` by usePlayerInput, useSaves, the script and the template. `usePlayerScreen`
+  (`player/usePlayerScreen.ts`) has the locked note, the announcement (a grid's step announces nothing, as before), the
+  ending's name, the end words and the endings reached, the speaker's name and place, the page's styles, the full-screen
+  pages, the log's lines and the looks of the text box, name plates, title cards and endings. `usePlayerLayout`
+  (`player/usePlayerLayout.ts`) has the interface's stage and scale, the text box's width, the menu's places, the gauges'
+  reach and the grid's area, from the heights and sizes the view measures; `gridTileSize` moved from GridMenu.vue to
+  `components/gridLayout.ts`. The window's keys and mouse buttons and the page hidden or closed go through the
+  `PlayerPagePort` (`player/playerPage.ts`), adapter `browserPlayerPage` in `platform/browserPage.ts`, given by both
+  App.vue files as `PlayerSurroundings.page`. PlayerView: 1622 lines to 1423 (its script 769 to 570). Tests: 925
+  (`playerPanels` 2, `playerScreen` 6, `playerLayout` 4); typecheck passes; ESLint 0 errors on the changed files,
+  PlayerView's size warning left. Web checks pass (38 run): player-settings, menu-buttons, touch, grid-inputs-motion,
+  journal-lasting-forget, names-timed-accessibility, game-settings, interface-size, map, saves, panel-focus, game-mode,
+  no-going-back, full-screen-text, title-cards, state-edit, styles, time-away, end-new-game, going-back, ask-number,
+  minigame-minesweeper, minigame-pairs, counters-voice-video, screen-effects, timed-choice-pause, text-view,
+  looks-auto-saves, partial-game, upper-body, stage-layers, many-options, auto-choice, plain-prose, without-text, sounds,
+  preview-from, library-grid; author-css fails only on its known machine line. Next: task A9.

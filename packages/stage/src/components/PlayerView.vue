@@ -1,35 +1,30 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, provide, ref, useTemplateRef, watch } from 'vue'
-import { describeInput, firstKeyOf, isPlainKeyPress, type PlayerAction } from '../input/bindings'
-import { usePlayerInput, type PlayerPanel } from '../input/usePlayerInput'
+import { describeInput, firstKeyOf, type PlayerAction } from '../input/bindings'
+import { usePlayerInput } from '../input/usePlayerInput'
 import { createSwallowedClicks, createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
 import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
 import { storyLocale, storyMessages } from '../i18n/storyMessages'
-import { drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
+import type { PlayerSettings } from '../settings/playerSettings'
 import {
   createStageCatalog,
   minutesAway,
-  countedEndingCount,
   isMissingChapters,
   hasJournal,
-  normalizeName,
-  RESERVED_STYLE_NAMES,
-  styleClassName,
   StoryRuntime,
   MAXIMUM_ASKED_NAME_LENGTH,
   type PlayableStory,
   type SaveData,
-  type StoredPage,
   type HeldChange,
 } from '@cyberdeck/core'
 import type { SaveStore } from '../saveStore'
-import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../textboxLayout'
+import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
 import BacklogPanel, { type BacklogLine } from './BacklogPanel.vue'
 import JournalPanel from './JournalPanel.vue'
 import ChoiceMenu from './ChoiceMenu.vue'
-import GridMenu, { gridTileSize } from './GridMenu.vue'
+import GridMenu from './GridMenu.vue'
 import SaveLoadPanel from './SaveLoadPanel.vue'
 import SettingsPanel from './SettingsPanel.vue'
 import StatePanel from './StatePanel.vue'
@@ -41,7 +36,6 @@ import { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from '../settings/l
 import { useMediaQueries } from '../app/mediaQuery'
 import FullScreenText from './FullScreenText.vue'
 import GaugePanel from './GaugePanel.vue'
-import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
 import { usePictureSurroundings } from './pictureSurroundings'
 import { usePlayerSurroundings } from './playerSurroundings'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
@@ -54,9 +48,11 @@ import { useNotice } from '../player/useNotice'
 import { useCues } from '../player/useCues'
 import { usePicturesAhead } from '../player/usePicturesAhead'
 import { useProgress } from '../player/useProgress'
+import { usePanels } from '../player/usePanels'
+import { usePlayerLayout } from '../player/usePlayerLayout'
+import { usePlayerScreen } from '../player/usePlayerScreen'
 import { useSaves } from '../player/useSaves'
 import { flashAnimation, shakeAnimation, type StageEffectCue } from '../player/stageEffects'
-import type { StyledPart } from '../textRuns'
 
 const props = defineProps<{
   story: PlayableStory
@@ -107,12 +103,13 @@ const bindings = computed(() => settings.value.bindings)
 
 const runtime = new StoryRuntime(props.story)
 const catalog = createStageCatalog(props.story)
-const openPanel = ref<PlayerPanel>('none')
+const panels = usePanels()
+const { openPanel, isStateShown } = panels
 /** The text box and the menu hidden, to look at the picture. Any input shows them again. */
 const isTextHidden = ref(false)
 const videoElement = useTemplateRef<HTMLVideoElement>('video')
 
-const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed } = usePlayerSurroundings()
+const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed, page: playerPage } = usePlayerSurroundings()
 const playerProgress = useProgress({
   runtime,
   story: () => props.story,
@@ -166,7 +163,6 @@ const playback = usePlayback({
 })
 const {
   snapshot,
-  screenful,
   drawnStage,
   page,
   choice,
@@ -190,16 +186,36 @@ const {
   toggleSkipping,
 } = playback
 
-/**
- * The reason the player is told why they cannot go back, save or load. Null while nothing is locked.
- * A part played as a game, `[game mode]`, or forward only, `[no going back]`, locks them. A lock
- * `until an ending` lifts once the player has reached an ending of the game.
- */
-const lockedNote = computed((): string | null => {
-  const lock = playback.lock.value
-  return lock === null ? null
-    : lock === 'gameMode' ? text.value.gameModeLocked
-    : text.value.storyLocked(snapshot.value.stage.noGoingBack === 'untilEnding')
+const missingChapters = computed(() => isMissingChapters(props.story))
+const {
+  lockedNote,
+  announcement,
+  endingName,
+  endWords,
+  endingsReached,
+  speakerName,
+  speakerX,
+  pageStyles,
+  fullScreenPages,
+  boxClasses,
+  boxFrame,
+  plateFrame,
+  pagePlate,
+  chapterTitleClasses,
+  endingClasses,
+  logLines,
+} = usePlayerScreen({
+  story: () => props.story,
+  catalog,
+  runtime,
+  playback,
+  isVideoPlaying: () => playingVideo.value !== null,
+  askedName: () => asked.value?.name ?? null,
+  askedNumberName: () => askedNumber.value?.counter.name ?? null,
+  isMissingChapters: () => missingChapters.value,
+  endingIdsReached: () => progress.value.endingIds,
+  lockMessages: () => text.value,
+  endMessages: () => storyText.value,
 })
 /** Counters shown as bars, as they stand. The snapshot changes whenever one of them may. */
 const gauges = computed(() => snapshot.value.stage.gauges.length === 0 ? [] : runtime.gaugesShown())
@@ -216,7 +232,7 @@ const { slotSummaries, saveFile, autosave, openSlots, pickSlot, resume, writing:
   progress: playerProgress,
   playback,
   replayVoice,
-  openPanel,
+  panels,
   lockedNote: () => lockedNote.value,
   messages: () => text.value,
   showNotice,
@@ -251,83 +267,10 @@ const { askedNumber, typedNumber, boundsNote, typedNumberNote, isTypedNumberTake
 })
 const numberInput = useTemplateRef<HTMLInputElement>('numberInput')
 watch(numberInput, input => input?.focus())
-/** A character's name, which may be one the player gave: `{Hero}`. */
-const characterName = (characterId: string) => runtime.withValues(catalog.characterName(characterId))
-/** The styled parts of a page, with the properties of their styles. */
-function stylesOf(shownPage: StoredPage): StyledPart[] {
-  return (shownPage.styles ?? []).map(span => {
-    const style = stylesById.value.get(span.styleId)
-    return {
-      start: span.start,
-      end: span.end,
-      properties: style?.properties ?? [],
-      ...(style === undefined ? {} : { authorClass: `author-${styleClassName(style.name)}` }),
-    }
-  })
-}
-const stylesById = computed(() => new Map(props.story.project.styles.map(style => [style.id, style])))
-
 useAuthorStyles(authorStyles, () => props.story.project.css, catalog.fonts)
 /** Set once the player is taken off the page, for the work still running then. */
 let isLeaving = false
-const pageStyles = computed(() => page.value === null ? [] : stylesOf(page.value))
-/** In full-screen text, the pages of the screen, up to the one shown. Null in a text box. */
-const fullScreenPages = computed(() => snapshot.value.stage.textMode !== 'full'
-  ? null
-  : screenful.value.map(shownPage => ({
-    id: shownPage.id,
-    speaker: shownPage.speakerId === null ? null : characterName(shownPage.speakerId),
-    speakerClasses: plateLooksOf(shownPage.speakerId).classes,
-    speakerColor: plateLooksOf(shownPage.speakerId).color,
-    text: shownPage.text,
-    styles: stylesOf(shownPage),
-  })))
-/** Where the speaker stands, for the name plate to sit above. Null when the speaker is not on stage. */
-const speakerX = computed(() => snapshot.value.stage.characters.find(onStage => onStage.characterId === page.value?.speakerId)?.x ?? null)
-const speakerName = computed(() => page.value?.speakerId == null ? null : characterName(page.value.speakerId))
 const musicUrl = computed(() => snapshot.value.stage.musicId === null ? null : catalog.musicUrl(snapshot.value.stage.musicId))
-/**
- * What screen readers announce. Nothing is announced while a video plays. Otherwise:
- * - each page whole as it appears, not letter by letter as it is typed;
- * - the options of a choice;
- * - the name asked for;
- * - the end.
- */
-// eslint-disable-next-line vue/return-in-computed-property -- the switch covers every type of step, which TypeScript checks
-const announcement = computed(() => {
-  const step = snapshot.value.step
-  if (playingVideo.value !== null) {
-    return ''
-  }
-  switch (step.type) {
-    case 'page':
-      return speakerName.value === null ? step.page.text : `${speakerName.value}: ${step.page.text}`
-    case 'choice':
-      return step.choice.options.map(option => option.text).join(' / ')
-    case 'ask':
-      return asked.value?.name ?? ''
-    case 'askNumber':
-      return askedNumber.value?.counter.name ?? ''
-    case 'end':
-      return errorMessage.value ?? endingName.value ?? endWords.value
-  }
-})
-const missingChapters = computed(() => isMissingChapters(props.story))
-/**
- * What an end without an ending says. Usually that is the end. In a game missing chapters, it says
- * the story goes on, in the words the story last gave with `[to be continued: …]` or else in the
- * default words.
- */
-const endWords = computed(() => missingChapters.value
-  ? snapshot.value.stage.continuedText ?? storyText.value.toBeContinued
-  : storyText.value.theEnd)
-const endingName = computed(() => {
-  const step = snapshot.value.step
-  return step.type === 'end' && step.endingId !== null
-    ? (props.story.project.endings.find(ending => ending.id === step.endingId)?.name ?? null)
-    : null
-})
-
 const newGameButton = useTemplateRef<HTMLButtonElement>('newGameButton')
 const cancelNewGameButton = useTemplateRef<HTMLButtonElement>('cancelNewGameButton')
 const { isConfirmingNewGame, isToBeContinued, startNewGame, cancelNewGame } = useNewGameQuestion({
@@ -345,39 +288,6 @@ const { isConfirmingNewGame, isToBeContinued, startNewGame, cancelNewGame } = us
  * start, with every path shown.
  */
 const isMapOffered = computed(() => props.canOpenMap && (progress.value.points.length > 0 || props.canInspect))
-/** The looks of a reserved style, `chapter title` or `ending`: its properties, and its class in the game's CSS. */
-function reservedStyleClasses(styleName: string): string[] {
-  const style = props.story.project.styles.find(candidate => normalizeName(candidate.name) === normalizeName(styleName))
-  return [...(style?.properties ?? []).map(property => `style-${property}`), `author-${styleClassName(styleName)}`]
-}
-
-/** The text box as the game draws it: its style `text box`, the class `.text-box`, its picture frame. */
-const boxClasses = computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.textBox))
-const boxFrame = computed(() => catalog.frameUrl('textBox'))
-const plateFrame = computed(() => catalog.frameUrl('namePlate'))
-const plateClasses = computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.namePlate))
-/**
- * A speaker's plate: the style `name plate` and the class `.name-plate`, then the character's own
- * style or class, `.marie`, and the colour given to their name.
- */
-function plateLooksOf(characterId: string | null): { classes: string[]; color: string | null } {
-  return characterId === null
-    ? { classes: [], color: null }
-    : {
-        classes: [...plateClasses.value, ...reservedStyleClasses(catalog.characterName(characterId))],
-        color: catalog.nameColor(characterId),
-      }
-}
-const pagePlate = computed(() => plateLooksOf(page.value?.speakerId ?? null))
-
-const endingsReached = computed(() => props.story.project.endings.filter(ending => progress.value.endingIds.includes(ending.id)).length)
-/** The endings players are told of: those of chapters the game keeps quiet about only once reached. */
-const endingsCounted = computed(() =>
-  countedEndingCount(props.story.project.endings, props.story.uncountedEndingIds, progress.value.endingIds),
-)
-
-/** The state of the story beside the stage, for an author testing it. */
-const isStateShown = ref(false)
 /** What the profile remembers and the endings it has seen, read again whenever the story moves. */
 const remembered = computed(() => {
   // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- reading the snapshot makes this recompute whenever the story moves
@@ -469,12 +379,6 @@ function onActed(isNewStep: boolean) {
  * far as the browser lets the write finish: phones often close an app hidden in the background
  * without warning.
  */
-function notePlayedWhenHidden() {
-  if (document.visibilityState === 'hidden') {
-    notePlayedNow()
-  }
-}
-
 function openMap() {
   notePlayedNow()
   emit('map')
@@ -492,22 +396,14 @@ function onRefused(refusal: PlaybackRefusal) {
 const backlogLines = ref<BacklogLine[]>([])
 
 function openLog() {
-  backlogLines.value = runtime.backlog().map(entry => entry.type === 'page'
-    ? {
-      stopIndex: entry.stopIndex,
-      speaker: entry.page.speakerId === null ? null : characterName(entry.page.speakerId),
-      text: entry.page.text,
-      styles: stylesOf(entry.page),
-      isChoice: false,
-    }
-    : { stopIndex: entry.stopIndex, speaker: null, text: entry.optionText, styles: [], isChoice: true })
-  openPanel.value = 'log'
+  backlogLines.value = logLines()
+  panels.open('log')
 }
 
 /** A stop of the log picked: the story goes back there, and the log closes, unless a lock holds it. */
 function goBackTo(stopIndex: number) {
   if (playback.goBackTo(stopIndex)) {
-    openPanel.value = 'none'
+    panels.close()
   }
 }
 
@@ -533,7 +429,7 @@ function markCell(number: number) {
 const input = usePlayerInput({
   clock,
   bindings: () => bindings.value,
-  openPanel,
+  panels,
   isTextHidden,
   state: {
     isConfirmingNewGame: () => isConfirmingNewGame.value,
@@ -564,21 +460,6 @@ const input = usePlayerInput({
   },
 })
 
-function onKeydown(event: KeyboardEvent) {
-  const target = event.target
-  const isTaken = input.pressKey({
-    code: event.code,
-    timeStamp: event.timeStamp,
-    isRepeat: event.repeat,
-    isPlain: isPlainKeyPress(event),
-    focus: target instanceof HTMLInputElement && target.type === 'text' ? 'textField'
-      : target instanceof HTMLButtonElement ? 'button' : 'other',
-  })
-  if (isTaken) {
-    event.preventDefault()
-  }
-}
-
 /** Shared with the grid's tiles, whose long press may come to the stage as a click. */
 const touchSurroundings: TouchSurroundings = { scheduler, clicks: createSwallowedClicks(clock) }
 /**
@@ -598,19 +479,6 @@ function onScreenClick(event: MouseEvent) {
   input.click({ button: event.button, timeStamp: event.timeStamp, followsGesture: touch.swallowsClick() })
 }
 
-/** The side buttons of a mouse would navigate the browser history: their default is cancelled on press and release. */
-function onMouseDown(event: MouseEvent) {
-  if (input.pressButton(event.button)) {
-    event.preventDefault()
-  }
-}
-
-function onMouseUp(event: MouseEvent) {
-  if (input.releaseButton(event.button)) {
-    event.preventDefault()
-  }
-}
-
 /** The right button opens no browser menu over the game: it does what it is bound to. */
 function onContextMenu(event: MouseEvent) {
   event.preventDefault()
@@ -625,44 +493,30 @@ const viewport = useTemplateRef<HTMLElement>('viewport')
 const scale = useStageScale(viewport)
 const { isFullscreen, toggleFullscreen } = useFullscreen(() => showNotice(text.value.fullscreenUnavailable))
 
-/**
- * How many times larger the interface is drawn: the text box, menus and panels. They are laid out on
- * a stage this many times smaller, then scaled up by as much over the pictures, which keep the whole
- * stage. So everything in the interface grows, a game's own CSS included, and its layout fits the
- * smaller stage.
- */
-const interfaceScale = computed(() => settings.value.interfaceScale)
-const interfaceStage = computed(() => ({ width: STAGE_WIDTH / interfaceScale.value, height: STAGE_HEIGHT / interfaceScale.value }))
-/** The text box's width, padding included, which the menu, a choice drawn below and a grid follow. */
-const boxWidth = computed(() => textboxWidth(interfaceStage.value.width))
-/** The menu's right end over the end of the text's lines. */
-const menuRight = computed(() => (interfaceStage.value.width - boxWidth.value) / 2 + TEXTBOX_PADDING)
-/** In the interface's pixels, which are already drawn at its size. */
-const textScale = computed(() => drawnTextScale(settings.value) / interfaceScale.value)
-
-/**
- * The menu stays above the text box, which grows when the player chooses larger text. Without a text
- * box, the menu keeps its place on the stage whatever the interface's size. The exception is a
- * choice drawn below: it takes the text box's place, and the menu stays above it.
- */
-const QUICK_MENU_BOTTOM = 310
+const {
+  interfaceScale,
+  interfaceStage,
+  boxWidth,
+  menuRight,
+  textScale,
+  quickMenuBottom,
+  quickMenuTop,
+  quickMenuTopLeft,
+  gridArea,
+  measureTextBox,
+  measureQuickMenu,
+  measureGauges,
+} = usePlayerLayout({
+  settings: () => settings.value,
+  isChoiceBelow: () => choice.value?.below === true,
+  isMenuFolded: () => isMenuFolded.value,
+  hasGauges: () => gauges.value.length > 0,
+  grid: () => grid.value?.grid ?? null,
+})
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
 const quickMenu = useTemplateRef<HTMLElement>('quickMenu')
-const textBoxTop = ref<number | null>(null)
-const quickMenuHeight = ref(0)
-observeHeight(() => textBox.value?.$el, height => {
-  textBoxTop.value = height === null ? null : 48 + height + 26
-})
-observeHeight(() => quickMenu.value, height => {
-  quickMenuHeight.value = height ?? 0
-})
-const quickMenuBottom = computed(() =>
-  Math.max(choice.value?.below === true ? QUICK_MENU_BOTTOM : QUICK_MENU_BOTTOM / interfaceScale.value, textBoxTop.value ?? 0),
-)
-/** Where the menu's top edge stands over the bottom: what goes above it (options, gauges, a grid) stays clear of its rows. */
-const quickMenuTop = computed(() => quickMenuBottom.value + quickMenuHeight.value)
-/** The menu's top edge on the stage's left: folded, it keeps only ☰, at its right end, and the left is free down to its row. */
-const quickMenuTopLeft = computed(() => isMenuFolded.value ? quickMenuBottom.value : quickMenuTop.value)
+observeHeight(() => textBox.value?.$el, measureTextBox)
+observeHeight(() => quickMenu.value, measureQuickMenu)
 
 /** Follows the height of an element while it is shown. Null once it is gone. */
 function observeHeight(element: () => unknown, onHeight: (height: number | null) => void) {
@@ -684,69 +538,18 @@ function observeHeight(element: () => unknown, onHeight: (height: number | null)
   onUnmounted(() => observer.disconnect())
 }
 
-/** The size of each gauge stack shown, as they measure it. */
-const gaugeStackSizes = ref<GaugeStackSizes>({})
-
-/**
- * How far the gauges' stacks reach into the stage. The top stacks are measured from the top edge.
- * The bottom stacks stand above the menu, folded or not, and are measured from the bottom edge.
- * The widest stack is measured from its side. Where no stack stands, 0.
- */
-const gaugeReach = computed(() => {
-  const reach = { top: 0, bottom: 0, side: 0 }
-  for (const [place, size] of Object.entries(gaugeStackSizes.value)) {
-    reach.side = Math.max(reach.side, GAUGE_INSET.side + size.width)
-    if (place.startsWith('top')) {
-      reach.top = Math.max(reach.top, GAUGE_INSET.top + size.height)
-    } else {
-      const menuTop = place.endsWith('left') ? quickMenuTopLeft.value : quickMenuTop.value
-      reach.bottom = Math.max(reach.bottom, menuTop + GAUGE_INSET.aboveMenu + size.height)
-    }
-  }
-  return reach
-})
-/** Between a grid and what stands around it: the stage's top edge, the gauges, the menu. */
-const GRID_MARGIN = { top: 40, around: 24 }
-
-/**
- * The grid of a `[grid]` takes the stage above the menu, at most as wide as the text box, and stays
- * clear of the gauges. It fits either between their stacks or across the stage below and above them,
- * whichever draws its tiles larger.
- */
-const gridArea = computed(() => {
-  const menuGap = quickMenuTop.value + GRID_MARGIN.around
-  const full = {
-    width: boxWidth.value,
-    top: GRID_MARGIN.top,
-    height: Math.max(120, interfaceStage.value.height - GRID_MARGIN.top - menuGap),
-  }
-  if (gauges.value.length === 0 || grid.value === null) {
-    return full
-  }
-  const reach = gaugeReach.value
-  const between = { ...full, width: Math.min(full.width, interfaceStage.value.width - 2 * (reach.side + GRID_MARGIN.around)) }
-  const top = Math.max(GRID_MARGIN.top, reach.top + GRID_MARGIN.around)
-  const across = {
-    ...full,
-    top,
-    height: Math.max(120, interfaceStage.value.height - top - Math.max(menuGap, reach.bottom + GRID_MARGIN.around)),
-  }
-  const { columns, rows } = grid.value.grid
-  return gridTileSize(between, columns, rows) >= gridTileSize(across, columns, rows) ? between : across
-})
+/** What stops each listening to the page, once the player is taken off it. */
+const stopListening: (() => void)[] = []
 
 onMounted(async () => {
   input.startListening()
-  window.addEventListener('keydown', onKeydown)
-  window.addEventListener('mousedown', onMouseDown)
-  window.addEventListener('mouseup', onMouseUp)
+  stopListening.push(playerPage.listenToInputs(input))
   await playerProgress.load()
   // Left while the progress was read: nothing to start, and no listener the unmounting could remove.
   if (isLeaving) {
     return
   }
-  window.addEventListener('pagehide', notePlayedNow)
-  document.addEventListener('visibilitychange', notePlayedWhenHidden)
+  stopListening.push(playerPage.onHidden(notePlayedNow))
   runtime.useClock({ now, minutesAway: minutesAway(progress.value, now()) })
   runtime.useMemory(progress.value)
   runtime.useLasting(progress.value.lasting ?? { decisions: {}, counters: {} })
@@ -758,11 +561,9 @@ onMounted(async () => {
 })
 
 onUnmounted(() => {
-  window.removeEventListener('keydown', onKeydown)
-  window.removeEventListener('mousedown', onMouseDown)
-  window.removeEventListener('mouseup', onMouseUp)
-  window.removeEventListener('pagehide', notePlayedNow)
-  document.removeEventListener('visibilitychange', notePlayedWhenHidden)
+  for (const stop of stopListening) {
+    stop()
+  }
   isLeaving = true
   touch.dispose()
 })
@@ -814,7 +615,7 @@ onUnmounted(() => {
         v-if="gauges.length > 0 && isHudShown"
         :gauges="gauges"
         :less-motion="lessMotion"
-        @sizes="sizes => { gaugeStackSizes = sizes }"
+        @sizes="measureGauges"
       />
       <div
         class="cover"
@@ -1013,7 +814,7 @@ onUnmounted(() => {
           <button
             v-if="isJournalOffered"
             class="quick-button"
-            @click.stop="fromMenu(() => { openPanel = 'journal' })"
+            @click.stop="fromMenu(() => panels.open('journal'))"
           >{{ text.journal }}<kbd
             v-if="menuKey('journal')"
             aria-hidden="true"
@@ -1039,7 +840,7 @@ onUnmounted(() => {
             class="quick-button"
             :class="{ active: isStateShown }"
             :aria-pressed="isStateShown"
-            @click.stop="fromMenu(() => { isStateShown = !isStateShown })"
+            @click.stop="fromMenu(panels.toggleState)"
           >{{ text.state }}</button>
           <button
             class="quick-button auto-button"
@@ -1069,7 +870,7 @@ onUnmounted(() => {
           >{{ menuKey('map') }}</kbd></button>
           <button
             class="quick-button"
-            @click.stop="fromMenu(() => { openPanel = 'settings' })"
+            @click.stop="fromMenu(() => panels.open('settings'))"
           >{{ text.settings }}<kbd
             v-if="menuKey('settings')"
             aria-hidden="true"
@@ -1100,7 +901,7 @@ onUnmounted(() => {
         :ending-ids="remembered.endingIds"
         editable
         @change="changeHeld"
-        @close="isStateShown = false"
+        @close="panels.hideState"
       />
       <JournalPanel
         v-if="openPanel === 'journal'"
@@ -1108,14 +909,14 @@ onUnmounted(() => {
         :snapshot="snapshot"
         :ending-ids="remembered.endingIds"
         :shows-keys="settings.showKeys"
-        @close="openPanel = 'none'"
+        @close="panels.close"
       />
       <BacklogPanel
         v-if="openPanel === 'log'"
         :lines="backlogLines"
         :locked-note="lockedNote"
         :shows-keys="settings.showKeys"
-        @close="openPanel = 'none'"
+        @close="panels.close"
         @go-back="goBackTo"
       />
       <SettingsPanel
@@ -1125,7 +926,7 @@ onUnmounted(() => {
         :is-fullscreen="isFullscreen"
         :scope="hasOwnSettings === undefined ? null : { gameName: story.project.name, isOwn: hasOwnSettings }"
         @scope="isOwn => emit('ownSettings', isOwn)"
-        @close="openPanel = 'none'"
+        @close="panels.close"
         @toggle-fullscreen="toggleFullscreen"
       />
       <SaveLoadPanel
@@ -1134,7 +935,7 @@ onUnmounted(() => {
         :slots="slotSummaries"
         :file="saveFile"
         :shows-keys="settings.showKeys"
-        @close="openPanel = 'none'"
+        @close="panels.close"
         @pick="pickSlot"
       />
       <Transition name="notice">
@@ -1153,7 +954,7 @@ onUnmounted(() => {
         >
           <p
             class="title-card-text"
-            :class="reservedStyleClasses(RESERVED_STYLE_NAMES.chapterTitle)"
+            :class="chapterTitleClasses"
           >{{ titleCard.title }}</p>
         </div>
       </Transition>
@@ -1163,13 +964,13 @@ onUnmounted(() => {
         @click.stop
       >
         <p
-          :class="errorMessage === null ? ['ending-name', ...reservedStyleClasses(RESERVED_STYLE_NAMES.ending)] : []"
+          :class="errorMessage === null ? ['ending-name', ...endingClasses] : []"
         >{{ errorMessage ?? endingName ?? endWords }}</p>
         <p
           v-if="errorMessage === null && story.project.endings.length > 0"
           class="endings-count"
         >
-          {{ storyText.endingsReached(endingsReached, endingsCounted) }}
+          {{ storyText.endingsReached(endingsReached.reached, endingsReached.counted) }}
         </p>
         <p
           v-if="isConfirmingNewGame"

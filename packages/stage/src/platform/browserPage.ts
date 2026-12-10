@@ -2,6 +2,9 @@ import type { AppPage } from '../app/aboutApp'
 import { howItRuns, type HowItRuns } from '../app/howItRuns'
 import type { MediaQueries } from '../app/mediaQuery'
 import { operatingSystemOf } from '../app/system'
+import { isPlainKeyPress } from '../input/bindings'
+import type { KeyPress } from '../input/usePlayerInput'
+import type { PlayerPagePort } from '../player/playerPage'
 import { createBrowserFullscreen } from './browserFullscreen'
 
 /** The browser's media queries. None where there is no window, or no `matchMedia` to evaluate them. */
@@ -36,4 +39,64 @@ export function createBrowserAppPage(hasDesktopBridge: boolean): AppPage {
     system: { operatingSystem: operatingSystemOf(navigator.userAgent), languages: () => navigator.languages },
     fullscreen: createBrowserFullscreen(),
   }
+}
+
+/** What has the focus as a key is pressed: a text field keeps its letters, a button its Space and Enter. */
+function focusOf(target: EventTarget | null): KeyPress['focus'] {
+  return target instanceof HTMLInputElement && target.type === 'text' ? 'textField'
+    : target instanceof HTMLButtonElement ? 'button' : 'other'
+}
+
+/**
+ * The page a game is played on: keys and mouse buttons from the whole window, and the page hidden or
+ * closed. The side buttons of a mouse would navigate the browser history: the player takes them on
+ * press and release, which cancels their default.
+ */
+export const browserPlayerPage: PlayerPagePort = {
+  listenToInputs: inputs => {
+    const onKeydown = (event: KeyboardEvent) => {
+      const isTaken = inputs.pressKey({
+        code: event.code,
+        timeStamp: event.timeStamp,
+        isRepeat: event.repeat,
+        isPlain: isPlainKeyPress(event),
+        focus: focusOf(event.target),
+      })
+      if (isTaken) {
+        event.preventDefault()
+      }
+    }
+    const onMouseDown = (event: MouseEvent) => {
+      if (inputs.pressButton(event.button)) {
+        event.preventDefault()
+      }
+    }
+    const onMouseUp = (event: MouseEvent) => {
+      if (inputs.releaseButton(event.button)) {
+        event.preventDefault()
+      }
+    }
+    window.addEventListener('keydown', onKeydown)
+    window.addEventListener('mousedown', onMouseDown)
+    window.addEventListener('mouseup', onMouseUp)
+    return () => {
+      window.removeEventListener('keydown', onKeydown)
+      window.removeEventListener('mousedown', onMouseDown)
+      window.removeEventListener('mouseup', onMouseUp)
+    }
+  },
+  onHidden: callback => {
+    const onPageHide = () => callback()
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        callback()
+      }
+    }
+    window.addEventListener('pagehide', onPageHide)
+    document.addEventListener('visibilitychange', onVisibilityChange)
+    return () => {
+      window.removeEventListener('pagehide', onPageHide)
+      document.removeEventListener('visibilitychange', onVisibilityChange)
+    }
+  },
 }

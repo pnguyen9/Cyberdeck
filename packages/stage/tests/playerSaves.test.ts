@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { computed, ref } from 'vue'
+import { computed } from 'vue'
 import { StoryRuntime, type PlayableStory, type SaveData } from '@cyberdeck/core'
 import { playerMessages } from '../src/i18n/playerMessages'
-import type { PlayerPanel } from '../src/input/usePlayerInput'
 import { AUTOSAVE_SLOT, createStorageSaveStore, type SaveStore } from '../src/saveStore'
+import { usePanels } from '../src/player/usePanels'
 import { useProgress } from '../src/player/useProgress'
 import { SAVE_FILE_KEPT_MILLISECONDS, saveFileName, useSaves } from '../src/player/useSaves'
 import { inScope, stopScopes } from './effectScopes'
@@ -130,7 +130,8 @@ function savesOver(options: { store?: SaveStore; isLocked?: boolean } = {}) {
   const store = options.store ?? memoryStore()
   const { story, runtime, progress, move, pick } = progressOver(storyFromText(STORY), store)
   const timers = createFakeTimers()
-  const openPanel = ref<PlayerPanel>('none')
+  const panels = usePanels()
+  const { openPanel } = panels
   const notices: string[] = []
   const given: string[] = []
   const files = { made: [] as string[], freed: [] as string[] }
@@ -162,13 +163,13 @@ function savesOver(options: { store?: SaveStore; isLocked?: boolean } = {}) {
       isGameLocked: computed(() => options.isLocked ?? false),
     },
     replayVoice: () => given.push('replayVoice'),
-    openPanel,
+    panels,
     lockedNote: () => 'Locked.',
     messages: () => playerMessages.en,
     showNotice: message => notices.push(message),
   }))
   move(() => runtime.start(0))
-  return { saves, story, runtime, progress, store, timers, openPanel, notices, given, files, move, pick }
+  return { saves, story, runtime, progress, store, timers, panels, openPanel, notices, given, files, move, pick }
 }
 
 async function slotSave(store: SaveStore, story: PlayableStory, slot: string): Promise<SaveData | null> {
@@ -188,12 +189,12 @@ describe('saves', () => {
   })
 
   it('opens the Save panel with the manual slots and the playthrough as a file, freed a while after it closes', async () => {
-    const { saves, openPanel, files, timers } = savesOver()
+    const { saves, panels, openPanel, files, timers } = savesOver()
     await saves.openSlots('save')
     expect(openPanel.value).toBe('save')
     expect(saves.slotSummaries.value.map(summary => summary.slot)).toEqual(['1', '2', '3', '4', '5', '6'])
     expect(saves.saveFile.value).toEqual({ url: 'file:1', name: 'Test 2026-12-09 08h05.json' })
-    openPanel.value = 'none'
+    panels.close()
     await timers.pass(0)
     expect(saves.saveFile.value).toBeNull()
     await timers.pass(SAVE_FILE_KEPT_MILLISECONDS - 1)

@@ -3,12 +3,13 @@ import type { SeedSource } from '@cyberdeck/core'
 import type { Clock, Scheduler } from '../playback/timers'
 import type { AudioPort } from '../player/audioPort'
 import type { AuthorStylesPort } from '../player/authorStyles'
+import type { PlayerPagePort } from '../player/playerPage'
 import type { SaveFiles } from '../player/useSaves'
 
 /**
  * What a game is played with: the timers and clocks of the player and its map, the date its saves
  * are dated with, the sounds and voices, the save files offered for download, the game's own
- * stylesheet and fonts, and the seeds its numbers are drawn from.
+ * stylesheet and fonts, the seeds its numbers are drawn from, and the page's inputs and hiding.
  */
 export interface PlayerSurroundings {
   scheduler: Scheduler
@@ -21,6 +22,7 @@ export interface PlayerSurroundings {
   authorStyles: AuthorStylesPort
   /** The seed of a new game's draws, and of a save resumed without one. */
   newSeed: SeedSource
+  page: PlayerPagePort
 }
 
 const PLAYER_SURROUNDINGS: InjectionKey<PlayerSurroundings> = Symbol('player surroundings')

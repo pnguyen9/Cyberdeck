@@ -6,6 +6,7 @@ import {
   browserPictureDecoder,
   browserPixelReader,
   createAnimatedPictures,
+  browserPlayerPage,
   createBrowserAppPage,
   createBrowserAudio,
   createBrowserClock,
@@ -64,6 +65,7 @@ providePlayerSurroundings({
   saveFiles: createBrowserSaveFiles(),
   authorStyles: browserAuthorStyles,
   newSeed: randomSeed,
+  page: browserPlayerPage,
 })
 const loadSample = createSampleLoader(document, scheduler)
 /** Where the identifiers and dates of the projects' edits come from. */
