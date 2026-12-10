@@ -1,5 +1,6 @@
 import { globalDefinitionLines } from '../export/exportText'
-import { shownWith, storeImport } from '../storing/storeImport'
+import { shownWith } from '../storing/shownWith'
+import { storeImport } from '../storing/storeImport'
 import {
   flattenStoredNodes,
   NOTHING_SHOWN,

@@ -1074,3 +1074,20 @@ One line per task, added in the task's own commit.
   project-from-game, styles, counters-voice-video, option-conditions, chapter-conditions, progress-file, saves,
   stage-layers, ask-number, names-timed-accessibility, map; samples-shelf and samples-new-project build the samples.
   Next: task A15.
+- Task A15 (2026-12-10): `storeImport` split into one storing step per concern, all in `storing/`. Registries, each with
+  the step that fills it from the import: `decisionRegistry.ts` (`decisionsOfImport`: declarations, then choices),
+  `counterRegistry.ts` (`countersOfImport`: declarations, `[add]`/grids/`[ask number]`, clock counters shown),
+  `listRegistry.ts` (`listsOfImport`), `listReading.ts` (`listReadingOf`: places and values as written),
+  `nameRegistries.ts` (`askedNamesOfImport`, `NameRegistry` for endings and memories), `styleRegistry.ts`,
+  `stageOfImport.ts` (shared pictures, grid tiles, speakers, then directives; `stageCommandOf`). `registriesOfImport.ts`
+  builds them in the order identifiers are made; `importRegistries.ts` holds the `ImportRegistries` and `NodeStoring`
+  types. Node storing: `storeNodes.ts` (dispatch, pages, choices, conditions, loops, plays, definitions),
+  `storeSetNode.ts` (list place, counter, decision), `storeCountNodes.ts` (add, ask number, gauge, grid),
+  `storeListNodes.ts` (add to, shuffle, take, unset), `storeCondition.ts`, `storedAmounts.ts`. `endingNames.ts` and
+  `shownWith.ts` (definitionEdits imports it from there). `storeImport.ts` is now 129 lines composing them. No
+  behaviour change: before committing, the old and new `storeImport` gave identical JSON for every sample and every
+  `tests/import/*.txt`. Tests: 1066 (40 new in `core/tests/storing/`, one per step); typecheck passes; `npx eslint .`
+  0 errors, no warning in the new storing files (stageRegistry's `resolve` complexity warning predates A15). Web checks
+  pass (16 run): editor-web, docx, plain-prose, text, scenes, definitions, languages, french, samples-shelf,
+  samples-new-project, sample-zip, counters-voice-video, option-conditions, chapter-conditions, stage-layers, map.
+  Next: task A16.
