@@ -5,7 +5,7 @@ import './stageLook.css'
 
 export { default as PlayerView } from './components/PlayerView.vue'
 export { describeInput } from './input/bindings'
-export { keyboardLayoutPlugin, readKeyboardLayout, useKeyboardLayout } from './input/keyboardLayout'
+export { keyboardLayoutPlugin, readKeyboardLayout, useKeyboardLayout, type KeyboardLayout } from './input/keyboardLayout'
 export {
   AUTOSAVE_SLOT,
   createStorageSaveStore,

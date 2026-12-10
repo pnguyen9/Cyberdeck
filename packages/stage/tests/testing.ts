@@ -5,3 +5,4 @@
 export { inScope, stopScopes } from './effectScopes'
 export { createFakeTimers, type FakeTimers } from './fakeTimers'
 export { memoryStorage } from './memoryStorage'
+export { storyFromText } from './storyFromText'

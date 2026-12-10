@@ -1037,3 +1037,24 @@ One line per task, added in the task's own commit.
   profiles-web, profile-pin, profile-export, library-header, app-look, library-per-profile, library-web,
   library-settings, library-erase, touch, interface-size. Desktop checks it reaches, not run on this machine:
   profiles-desktop, profile-export-desktop, library-per-profile-desktop, library-desktop. Next: task A13.
+- Task A13 (2026-12-10): the app roots. Datajack: `useGameSettings` (`play/useGameSettings.ts`) owns the profile's
+  settings and the game's own, kept beside them or set aside while the game uses the profile's, loading, changing and
+  choosing them, and what a game plays with read without opening it (for its gallery); `useGameScreens`
+  (`play/useGameScreens.ts`) owns the game played, new games, its map opened from the game or the library and closed back
+  to the autosave, playing from a point, the gallery with its motion, the settings screens, whether the game is the
+  screen shown, the games whose player said *Not now* to turning the device, and the leave and map labels worded;
+  `useCurrentProfile` (`profiles/useCurrentProfile.ts`) owns the profile playing, its saves, the PIN asked first and
+  opening the profile played last, choosing and switching. Cyberdeck: `usePreviewMap` (`projects/usePreviewMap.ts`) owns
+  the preview, new games, the map with its paths drawn, exploring every path once per story on the injected scheduler
+  and clock, the switch label worded, closing back to the autosave and previewing from a point. In-scope gaps fixed: the
+  shortcuts' panel key moved out of Cyberdeck's root into `useShortcutsPanelKey` over a `ShortcutKeys` port (adapter
+  `platform/browserShortcutKeys.ts`); both roots set the page's language through `page.root`; stage exports the
+  `KeyboardLayout` type and `storyFromText` from `@cyberdeck/stage/testing`; datajack's test `someStory` beside
+  `someSave`. No bridge behaviour changed. Datajack App.vue: 407 lines to 277 (its script 314 to 183); Cyberdeck
+  App.vue: 255 to 187 (its script 198 to 130). Tests: 1026 (`gameSettings` 5, `gameScreens` 8, `currentProfile` 4,
+  `previewMap` 4, `shortcutsPanelKey` 3); typecheck passes; ESLint 0 errors and 0 warnings on the changed files. Web
+  checks pass (23 run): game-settings, library-settings, player-settings, editor-web, storyboard,
+  story-level-graph-blocks, map, map-going-back, map-keyboard, preview-map, preview-from, every-path-options,
+  end-new-game, app-look, interface-size, shortcuts, profiles-web, profile-pin, library-web, library-per-profile,
+  french, illustrations, touch. Desktop checks it reaches, not run on this machine: profiles-desktop,
+  library-desktop, library-per-profile-desktop, profile-export-desktop, cyberdeck-desktop. Next: task A14.
