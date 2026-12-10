@@ -92,13 +92,13 @@ export {
   splitAtFirstWait,
   StoryRuntime,
   type Cue,
-  type LastingValues,
   type HeldChange,
   type RestoreOutcome,
   type RuntimeState,
   type ShownGauge,
 } from './runtime/storyRuntime'
 export type { BacklogEntry } from './runtime/runtimeHistory'
+export type { LastingValues } from './runtime/profileValues'
 export type {
   ChoiceRecord,
   CounterState,

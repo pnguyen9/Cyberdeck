@@ -12,7 +12,6 @@ import {
   MAXIMUM_GRID,
   type Counter,
   type ProjectDocument,
-  type ClockValue,
   type ListPlace,
   type ListValue,
   type StoredListChange,
@@ -35,6 +34,8 @@ import { withoutEntry } from '../omit'
 import { framesLeadingTo, type Frame } from './frames'
 import { RuntimeHistory, type BacklogEntry } from './runtimeHistory'
 import type { ChoiceRecord, CounterState, DecisionState, ListState, NameState, PlayerSnapshot, PlayerStep } from './playerSnapshot'
+import { ProfileValues, type LastingValues, type ProfileChange } from './profileValues'
+import { ClockCounters, type PlayerClock } from './clockCounters'
 
 /** A gauge as the player draws it. */
 export interface ShownGauge {
@@ -52,14 +53,7 @@ export type HeldChange =
   | { type: 'decision'; decisionId: string; valueIds: readonly string[] }
   | { type: 'counter'; counterId: string; units: number }
   | { type: 'name'; askedNameId: string; name: string }
-  | { type: 'memory'; memoryId: string; isHeld: boolean }
-  | { type: 'ending'; endingId: string; isHeld: boolean }
-
-/** What the lasting decisions and counters held when the profile last played, which a new game starts with. */
-export interface LastingValues {
-  decisions: DecisionState
-  counters: CounterState
-}
+  | ProfileChange
 
 /** An effect played once as it is reached, leaving nothing on stage. */
 export type Cue = Extract<StageCommand, { type: 'sound' | 'voice' | 'video' | 'shake' | 'flash' }>
@@ -134,31 +128,19 @@ export class StoryRuntime {
   private pendingCommandsBefore: readonly StageCommand[] = []
   private currentSnapshot: PlayerSnapshot = START_SNAPSHOT
   private readonly history = new RuntimeHistory()
-  /** What the profile remembers and the endings it has reached, over every playthrough: going back never forgets them. */
-  private readonly rememberedIds = new Set<string>()
-  /** Memories `[forget]` took away during this game, which the profile forgets too. */
-  private readonly forgottenIds = new Set<string>()
-  private readonly endingsSeenIds = new Set<string>()
-  /** Decisions and counters declared `lasting`: a new game starts with what the profile kept of them. */
-  private readonly lastingDecisionIds: ReadonlySet<string>
-  private readonly lastingCounterIds: ReadonlySet<string>
-  private lastingStart: LastingValues = { decisions: {}, counters: {} }
+  private readonly profile: ProfileValues
   /** The decimals of each counter that keeps some, by identifier: for bounds read from another counter. */
   private readonly counterDecimals: ReadonlyMap<string, number>
   private readonly counterNames: ReadonlyMap<string, string>
-  /** Counters the clock gives, and the clock, once the player's is given. */
-  private readonly clockCounters: readonly { id: string; clock: ClockValue }[]
+  private readonly clockCounters: ClockCounters
   private readonly project: ProjectDocument
   /** What each list holds when a game starts. */
   private readonly initialLists: ReadonlyMap<string, readonly string[]>
-  private clock: { now: () => Date; minutesAway: number } | null = null
 
   constructor(story: PlayableStory) {
     this.project = story.project
     this.initialLists = new Map(listsOf(story.project).map(list => [list.id, list.initial]))
-    this.clockCounters = story.project.counters.flatMap(counter =>
-      counter.clock === undefined ? [] : [{ id: counter.id, clock: counter.clock }],
-    )
+    this.clockCounters = new ClockCounters(story.project)
     this.counterNames = new Map(story.project.counters.map(counter => [counter.id, counter.name]))
     this.counterDecimals = new Map(
       story.project.counters.flatMap(counter => (counter.decimals === undefined ? [] : [[counter.id, counter.decimals] as const])),
@@ -168,8 +150,7 @@ export class StoryRuntime {
     this.decisionsById = new Map(story.project.decisions.map(decision => [decision.id, decision]))
     this.initialCounts = new Map(story.project.counters.map(counter => [counter.id, counter.initial]))
     this.readValues = valuesReader(story.project)
-    this.lastingDecisionIds = new Set(story.project.decisions.filter(decision => decision.lasting === true).map(decision => decision.id))
-    this.lastingCounterIds = new Set(story.project.counters.filter(counter => counter.lasting === true).map(counter => counter.id))
+    this.profile = new ProfileValues(story.project)
     this.stageContext = createStageContext(story.project)
   }
 
@@ -193,43 +174,35 @@ export class StoryRuntime {
 
   /** Gives the runtime what the profile already remembers and the endings it has reached, from its progress. */
   useMemory(memory: { memoryIds: readonly string[]; endingIds: readonly string[] }) {
-    memory.memoryIds.forEach(memoryId => this.rememberedIds.add(memoryId))
-    memory.endingIds.forEach(endingId => this.endingsSeenIds.add(endingId))
+    this.profile.useMemory(memory)
   }
 
   /** Memories of the profile, those `[remember]` added during this game included. */
   get memoryIds(): string[] {
-    return [...this.rememberedIds]
+    return this.profile.memoryIds
   }
 
   /** Memories this game took away, so that the profile forgets them as well. */
   get forgottenMemoryIds(): string[] {
-    return [...this.forgottenIds]
+    return this.profile.forgottenMemoryIds
   }
 
   /**
    * Gives the runtime the player's clock, and how long the profile was away from the game, in
    * minutes: the clock's counters read them as the story plays. Without it, they hold 0.
    */
-  useClock(clock: { now: () => Date; minutesAway: number }) {
-    this.clock = clock
+  useClock(clock: PlayerClock) {
+    this.clockCounters.use(clock)
   }
 
   /** Gives the runtime the lasting values the profile kept, which the next `start` begins with. */
   useLasting(values: LastingValues) {
-    this.lastingStart = this.lastingOf(values)
+    this.profile.useLasting(values)
   }
 
   /** What the lasting decisions and counters hold now, for the profile to keep. */
   get lastingValues(): LastingValues {
-    return this.lastingOf(this.currentSnapshot)
-  }
-
-  private lastingOf(values: LastingValues): LastingValues {
-    return {
-      decisions: Object.fromEntries(Object.entries(values.decisions).filter(([decisionId]) => this.lastingDecisionIds.has(decisionId))),
-      counters: Object.fromEntries(Object.entries(values.counters).filter(([counterId]) => this.lastingCounterIds.has(counterId))),
-    }
+    return this.profile.lastingOf(this.currentSnapshot)
   }
 
   /**
@@ -250,7 +223,7 @@ export class StoryRuntime {
       }
       case 'counter':
         // The clock's counters follow the clock: a value given by hand would not last past the next step.
-        if (!this.clockCounters.some(counter => counter.id === change.counterId)) {
+        if (!this.clockCounters.gives(change.counterId)) {
           this.currentSnapshot = { ...snapshot, counters: { ...snapshot.counters, [change.counterId]: change.units } }
         }
         break
@@ -261,27 +234,15 @@ export class StoryRuntime {
         break
       }
       case 'memory':
-        if (change.isHeld) {
-          this.rememberedIds.add(change.memoryId)
-          this.forgottenIds.delete(change.memoryId)
-        } else {
-          this.rememberedIds.delete(change.memoryId)
-          this.forgottenIds.add(change.memoryId)
-        }
-        break
       case 'ending':
-        if (change.isHeld) {
-          this.endingsSeenIds.add(change.endingId)
-        } else {
-          this.endingsSeenIds.delete(change.endingId)
-        }
+        this.profile.change(change)
         break
     }
   }
 
   /** Endings the profile has reached, those of this game included. */
   get endingIds(): string[] {
-    return [...this.endingsSeenIds]
+    return this.profile.endingIds
   }
 
   /** Plays from the start of the story, its draws from `seed`. */
@@ -291,12 +252,7 @@ export class StoryRuntime {
     this.chapterIndex = -1
     this.frames = []
     this.history.clear()
-    this.currentSnapshot = {
-      ...START_SNAPSHOT,
-      seed,
-      decisions: { ...this.lastingStart.decisions },
-      counters: { ...this.lastingStart.counters },
-    }
+    this.currentSnapshot = { ...START_SNAPSHOT, seed, ...this.profile.startingValues() }
     this.playUntilStop()
   }
 
@@ -763,17 +719,15 @@ export class StoryRuntime {
           break
         }
         case 'ending':
-          this.endingsSeenIds.add(node.endingId)
+          this.profile.reachEnding(node.endingId)
           this.setStep({ type: 'end', endingId: node.endingId })
           return
         case 'remember':
           // Neither is undone by going back: what the game knows, it knows whatever the player takes back.
           if (node.forget === true) {
-            this.rememberedIds.delete(node.memoryId)
-            this.forgottenIds.add(node.memoryId)
+            this.profile.forget(node.memoryId)
           } else {
-            this.rememberedIds.add(node.memoryId)
-            this.forgottenIds.delete(node.memoryId)
+            this.profile.remember(node.memoryId)
           }
           break
       }
@@ -829,22 +783,10 @@ export class StoryRuntime {
 
   /** The clock's counters as the clock reads now: the hour, the day of the week, the time away. */
   private readClock() {
-    if (this.clockCounters.length === 0 || this.clock === null) {
-      return
+    const counters = this.clockCounters.read(this.currentSnapshot.counters)
+    if (counters !== this.currentSnapshot.counters) {
+      this.currentSnapshot = { ...this.currentSnapshot, counters }
     }
-    const now = this.clock.now()
-    const values: Record<ClockValue, number> = {
-      hour: now.getHours(),
-      // Monday 1 to Sunday 7, as most of the world counts the days of the week.
-      weekday: ((now.getDay() + 6) % 7) + 1,
-      timeAway: Math.max(0, Math.floor(this.clock.minutesAway)),
-      now: Math.floor(now.getTime() / 1000),
-    }
-    const counters = { ...this.currentSnapshot.counters }
-    for (const counter of this.clockCounters) {
-      counters[counter.id] = values[counter.clock]
-    }
-    this.currentSnapshot = { ...this.currentSnapshot, counters }
   }
 
   /** A number in one counter's units, in another's: hundredths of a dollar as whole dollars, or back. */
@@ -993,9 +935,9 @@ export class StoryRuntime {
           ? condition.amount
           : savedAmount(this.countOf(condition.otherCounterId), this.counterOf(condition.otherCounterId)))
       case 'remembered':
-        return this.rememberedIds.has(condition.memoryId) !== condition.negated
+        return this.profile.isRemembered(condition.memoryId) !== condition.negated
       case 'endingSeen':
-        return this.endingsSeenIds.has(condition.endingId) !== condition.negated
+        return this.profile.hasSeenEnding(condition.endingId) !== condition.negated
       case 'and':
         return condition.conditions.every(part => this.holds(part))
       case 'or':

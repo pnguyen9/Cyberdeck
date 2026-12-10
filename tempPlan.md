@@ -235,6 +235,12 @@ Large (L), domain splits:
 - A15. `storeImport` (385-line function) split into one storing step per concern.
 - A16. `StoryRuntime` (30 fields, ~70 members): extract `RuntimeHistory` and `ProfileValues`.
   Two tasks.
+- A16c. The playthrough's values as a collaborator of `StoryRuntime`: `countOf`, `wholeCountOf`,
+  `inUnitsOf`, `counterOf`, `boundOf`, `listOf`, `setList`, `placeNumber`, `itemAt`, `textOf`,
+  `heldValues`, `heldValueName`, `valueNamed`, `decide`, `undecide`, `holds` (with `compare`),
+  `changeList`, `giveTaken`, over the snapshot's decisions, counters and lists. Then
+  `playUntilStop`'s node switch split into one handler per node type, so that storyRuntime.ts
+  loses its `max-lines` and `complexity` warnings.
 - A17. `OpenProject` (~50 members): `addFiles` returns `AssetTarget`, wording moves to a CastTab
   presenter (S); then assets, languages and export as collaborators behind the facade (L).
 
@@ -1105,3 +1111,20 @@ One line per task, added in the task's own commit.
   progress-file, stage-layers, ask-number, names-timed-accessibility, map, game-settings, library-web,
   counters-voice-video, option-conditions, chapter-conditions, samples-shelf, going-back, map-going-back,
   no-going-back, full-screen-text. Next: task A16b (ProfileValues).
+- Task A16b (2026-12-11): `ProfileValues` extracted from `StoryRuntime`, in `runtime/profileValues.ts`: what lasts on
+  the profile across playthroughs, the memories held and those a game took away, the endings seen (`useMemory`,
+  `remember`, `forget`, `reachEnding`, `isRemembered`, `hasSeenEnding`, `change` for a memory or ending set by hand,
+  `memoryIds`, `forgottenMemoryIds`, `endingIds`), and the lasting decisions and counters (`useLasting`,
+  `startingValues` that `start` begins from, `lastingOf`), with the `LastingValues` type (progress, saveData and index
+  import it from there) and `ProfileChange`, which `HeldChange` includes. The clock's counters went to their own
+  `runtime/clockCounters.ts` (`ClockCounters`: `use`, `gives`, `read`, with the `PlayerClock` type): the clock is the
+  player's device read at each step into the playthrough's counters, nothing the profile keeps, and only
+  `minutesAway` comes from the profile, through the app. StoryRuntime keeps its interface as a facade (`useMemory`,
+  `memoryIds`, `forgottenMemoryIds`, `endingIds`, `useClock`, `useLasting`, `lastingValues`, `change`).
+  storyRuntime.ts 1083 → 1025 lines. No behaviour change. Tests: 1086 (6 new in `core/tests/runtime/profileValues.test.ts`,
+  5 in `playerClock.test.ts`); typecheck passes; `npx eslint .` 0 errors, no warning in the new files (storyRuntime's
+  file length and `playUntilStop` complexity warnings predate A16b, for A16c). Web checks pass (18 run): saves, progress-file,
+  game-settings, library-web, library-per-profile, names-timed-accessibility, counters-voice-video (failed once adding
+  files in the long run, passed alone), option-conditions, chapter-conditions, samples-shelf, going-back, stage-layers,
+  journal-lasting-forget, state-edit, end-new-game, clock, time-away, storyboard-endings.
+  Next: task A16c.

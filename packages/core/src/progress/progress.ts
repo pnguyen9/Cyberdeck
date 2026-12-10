@@ -1,6 +1,7 @@
 import { flattenStoredNodes, innerListsOf, testedIdsIn, type StoredChoice, type StoredNode } from '../format/storyFormat'
 import { chaptersInOrder, scenesOf, type PlayableStory } from '../runtime/playableStory'
-import type { LastingValues, RuntimeState } from '../runtime/storyRuntime'
+import type { RuntimeState } from '../runtime/storyRuntime'
+import type { LastingValues } from '../runtime/profileValues'
 import { parseSave, toSave, type SaveData } from '../saves/saveData'
 import { required } from '../required'
 
