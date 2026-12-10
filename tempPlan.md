@@ -935,3 +935,13 @@ One line per task, added in the task's own commit.
   changed files, MapView's size warning left. Web checks pass (13 run): map, map-going-back, map-keyboard, map-lines,
   map-pages, preview-map, game-settings, game-mode, no-going-back, every-path-options, partial-game, scrollbars,
   player-settings. Next: task A10.
+- Task A10 (2026-12-10): SettingsPanel's rebinding. `useRebinding` (`settings/useRebinding.ts`) owns the action waiting
+  for an input and the sentence telling what changed, and gives (`listen`), removes (`remove`) and resets (`resetKeys`) the
+  inputs: the next key or mouse button comes from the new `takeNextInput` of the `PlayerPagePort` (a `PressedInput`, taken
+  before the page sees it, its default cancelled, one press only), adapter in `platform/browserPage.ts`; Escape cancels,
+  and closing the settings stops the wait. SettingsScreen's Escape goes through the page port's `listenToInputs` (the
+  cosmetic note's SettingsScreen listener; ChoiceMenu, ShortcutsPanel and GalleryView keep theirs). SettingsPanel: 786
+  lines to 726 (its script 169 to 109). Tests: 951 (`rebinding` 6); typecheck passes; ESLint 0 errors on the changed
+  files, SettingsPanel's size warning left. Web checks pass (11 run): player-settings, game-settings, library-settings,
+  panel-focus, menu-buttons, interface-size, grid-inputs-motion, shortcuts, names-timed-accessibility,
+  library-per-profile, library-web. Next: task A11.

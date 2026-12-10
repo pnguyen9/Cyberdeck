@@ -1,3 +1,4 @@
+import type { InputBinding } from '../input/bindings'
 import type { KeyPress } from '../input/usePlayerInput'
 
 /** What the player does with the keys and mouse buttons pressed anywhere on the page. */
@@ -10,10 +11,18 @@ export interface PageInputs {
   releaseButton: (button: number) => boolean
 }
 
+/** A key or mouse button pressed, as a binding would hold it. */
+export type PressedInput = Extract<InputBinding, { type: 'key' | 'mouseButton' }>
+
 /** The page a game is played on, as far as the player listens to it. Each listening returns how to stop it. */
 export interface PlayerPagePort {
   /** Hands the keys and mouse buttons pressed anywhere on the page to the player. */
   listenToInputs: (inputs: PageInputs) => () => void
   /** Calls back each time the page is hidden or closed. */
   onHidden: (callback: () => void) => () => void
+  /**
+   * Hands the next key or mouse button pressed anywhere on the page to `take`, before anything else
+   * on the page sees it, its default cancelled. Listens to one press only.
+   */
+  takeNextInput: (take: (input: PressedInput) => void) => () => void
 }

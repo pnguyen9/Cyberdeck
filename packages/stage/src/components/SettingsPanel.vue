@@ -1,15 +1,6 @@
 <script setup lang="ts">
-import { computed, onUnmounted, ref, useTemplateRef } from 'vue'
-import {
-  actionOf,
-  defaultBindings,
-  PLAYER_ACTIONS,
-  describeInput as describeInputIn,
-  rebind,
-  unbind,
-  type InputBinding,
-  type PlayerAction,
-} from '../input/bindings'
+import { computed, ref, useTemplateRef } from 'vue'
+import { PLAYER_ACTIONS, describeInput as describeInputIn, type InputBinding } from '../input/bindings'
 import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
 import { settingsMessages } from '../i18n/settingsMessages'
@@ -26,6 +17,7 @@ import {
   TEXT_SPEED_RANGE,
   type PlayerSettings,
 } from '../settings/playerSettings'
+import { useRebinding } from '../settings/useRebinding'
 import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
 import LanguageSelect from './LanguageSelect.vue'
 import { usePlayerSurroundings } from './playerSurroundings'
@@ -47,11 +39,6 @@ const locale = useLocale()
 const keyboardLayout = useKeyboardLayout()
 const text = useMessages(settingsMessages)
 const describeInput = (input: InputBinding) => describeInputIn(input, locale.value, keyboardLayout.value)
-const actionLabel = (action: PlayerAction) => text.value.actions[action]
-
-/** The action waiting for an input to be given to it. The next key or mouse button pressed is taken. */
-const listeningFor = ref<PlayerAction | null>(null)
-const notice = ref<string | null>(null)
 
 /** The size the text is drawn at, the larger of the interface's and its own, as the text size's hint says it. */
 const textSizeHelp = computed(() => text.value.textSizeHelp(text.value.percent(Math.round(drawnTextScale(settings.value) * 100))))
@@ -60,7 +47,16 @@ const isInstant = () => settings.value.textSpeed === 0
 
 const CATEGORIES = ['general', 'accessibility', 'controls'] as const
 const category = ref<(typeof CATEGORIES)[number]>('general')
-const canReadAloud = usePlayerSurroundings().audio.canSpeak()
+const surroundings = usePlayerSurroundings()
+const canReadAloud = surroundings.audio.canSpeak()
+const { listeningFor, notice, actionLabel, listen, remove, resetKeys } = useRebinding({
+  bindings: () => settings.value.bindings,
+  setBindings: bindings => update({ bindings }),
+  layout: () => keyboardLayout.value,
+  text: () => text.value,
+  describeInput,
+  page: surroundings.page,
+})
 
 function resetSpeedAndVolumes() {
   const { textSpeed, musicVolume, soundVolume, voiceVolume, autoSpeed } = DEFAULT_CHOICES
@@ -103,62 +99,6 @@ function update(change: Partial<PlayerSettings>) {
 function setInstant(isOn: boolean) {
   update({ textSpeed: isOn ? 0 : DEFAULT_CHOICES.textSpeed })
 }
-
-function listen(action: PlayerAction) {
-  listeningFor.value = action
-  notice.value = text.value.pressInputFor(actionLabel(action), describeInput({ type: 'key', code: 'Escape' }))
-  window.addEventListener('keydown', takeKey, { capture: true })
-  window.addEventListener('mousedown', takeMouseButton, { capture: true })
-}
-
-function stopListening() {
-  listeningFor.value = null
-  window.removeEventListener('keydown', takeKey, { capture: true })
-  window.removeEventListener('mousedown', takeMouseButton, { capture: true })
-}
-
-/** Inputs are taken before the player sees them: Escape cancels rather than closing the panel. */
-function takeKey(event: KeyboardEvent) {
-  event.preventDefault()
-  event.stopPropagation()
-  if (event.code === 'Escape') {
-    stopListening()
-    notice.value = null
-    return
-  }
-  give({ type: 'key', code: event.code })
-}
-
-function takeMouseButton(event: MouseEvent) {
-  event.preventDefault()
-  event.stopPropagation()
-  give({ type: 'mouseButton', button: event.button })
-}
-
-function give(input: InputBinding) {
-  const action = listeningFor.value
-  stopListening()
-  if (action === null) {
-    return
-  }
-  const previous = actionOf(settings.value.bindings, input, action)
-  update({ bindings: rebind(settings.value.bindings, action, input) })
-  notice.value = previous !== null && previous !== action
-    ? text.value.inputMovedFrom(describeInput(input), actionLabel(action), actionLabel(previous))
-    : text.value.inputNowDoes(describeInput(input), actionLabel(action))
-}
-
-function remove(action: PlayerAction, input: InputBinding) {
-  update({ bindings: unbind(settings.value.bindings, action, input) })
-  notice.value = settings.value.bindings[action].length === 0 ? text.value.nothingDoes(actionLabel(action)) : null
-}
-
-function resetKeys() {
-  update({ bindings: defaultBindings(keyboardLayout.value) })
-  notice.value = text.value.defaultKeysBack
-}
-
-onUnmounted(stopListening)
 
 /**
  * The category shown takes the focus, so that the arrow keys scroll it from the start. Tab goes on to

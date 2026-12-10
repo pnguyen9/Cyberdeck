@@ -18,7 +18,7 @@ function fakeSurroundings(): PlayerSurroundings {
     saveFiles: { urlOf: () => 'file:1', free: () => {} },
     authorStyles: () => ({ setCss: () => {}, loadFonts: () => Promise.resolve(), remove: () => {} }),
     newSeed: () => 0,
-    page: { listenToInputs: () => () => {}, onHidden: () => () => {} },
+    page: { listenToInputs: () => () => {}, onHidden: () => () => {}, takeNextInput: () => () => {} },
   }
 }
 

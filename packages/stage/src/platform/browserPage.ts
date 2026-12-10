@@ -4,7 +4,7 @@ import type { MediaQueries } from '../app/mediaQuery'
 import { operatingSystemOf } from '../app/system'
 import { isPlainKeyPress } from '../input/bindings'
 import type { KeyPress } from '../input/usePlayerInput'
-import type { PlayerPagePort } from '../player/playerPage'
+import type { PlayerPagePort, PressedInput } from '../player/playerPage'
 import { createBrowserFullscreen } from './browserFullscreen'
 
 /** The browser's media queries. None where there is no window, or no `matchMedia` to evaluate them. */
@@ -98,5 +98,22 @@ export const browserPlayerPage: PlayerPagePort = {
       window.removeEventListener('pagehide', onPageHide)
       document.removeEventListener('visibilitychange', onVisibilityChange)
     }
+  },
+  takeNextInput: take => {
+    const stop = () => {
+      window.removeEventListener('keydown', onKeydown, { capture: true })
+      window.removeEventListener('mousedown', onMouseDown, { capture: true })
+    }
+    const taken = (event: Event, input: PressedInput) => {
+      event.preventDefault()
+      event.stopPropagation()
+      stop()
+      take(input)
+    }
+    const onKeydown = (event: KeyboardEvent) => taken(event, { type: 'key', code: event.code })
+    const onMouseDown = (event: MouseEvent) => taken(event, { type: 'mouseButton', button: event.button })
+    window.addEventListener('keydown', onKeydown, { capture: true })
+    window.addEventListener('mousedown', onMouseDown, { capture: true })
+    return stop
   },
 }
