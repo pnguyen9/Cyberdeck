@@ -17,6 +17,7 @@ import type { commonMessages } from '../i18n/commonMessages'
 import type { importMessages } from '../i18n/importMessages'
 import { languageLabel } from '../i18n/languageNames'
 import { SAMPLE_STORY } from '../importing/sampleStory'
+import type { PickedFile } from './givenFiles'
 import type { ImportDraft } from './importDraft'
 import { problemLines } from './problemLines'
 import type { ProjectModel } from './projectModel'
@@ -35,7 +36,7 @@ export const PREVIEW_DELAY_MILLISECONDS = 250
 export type ImportDestination = ImportTarget['type']
 
 /** A file the author opened: its name and media type, and what reads its content. */
-export type OpenedFile = Pick<Blob, 'type' | 'arrayBuffer' | 'text'> & { name: string }
+export type OpenedFile = PickedFile & Pick<Blob, 'text'>
 
 export interface ImportTabDependencies extends Pick<ProjectModel, 'open' | 'project' | 'chapters' | 'documents' | 'language' | 'act'> {
   /** The text being prepared, kept while the author visits other tabs. */

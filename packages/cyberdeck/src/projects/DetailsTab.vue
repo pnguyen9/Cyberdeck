@@ -23,7 +23,7 @@ function save(field: 'description' | 'credits', value: string) {
 }
 
 async function chooseCover(fileList: FileList | null) {
-  const [file] = await readGivenFiles(fileList)
+  const [file] = await readGivenFiles(fileList ?? [])
   if (file !== undefined) {
     await act(() => open.setCover(file), text.value.coverChanged)
   }

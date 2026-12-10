@@ -13,6 +13,7 @@ import { useShortcuts } from '../shortcuts/shortcutStore'
 import { actionFor, firstKeysOf, type ShortcutId } from '../shortcuts/shortcuts'
 import TagTextEditor from '../editing/TagTextEditor.vue'
 import { problemMessage } from '../importing/problemMessages'
+import { createBrowserStoryboardScreen } from '../platform/browserStoryboardScreen'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useEditorNavigation } from './editorNavigation'
 import { useEditorPreview } from './editorPreview'
@@ -23,7 +24,6 @@ import UnsavedQuestion from './UnsavedQuestion.vue'
 import { useUnsavedChanges } from './unsavedChanges'
 import StoryTree from './StoryTree.vue'
 import { branchPageCount, namesInView as namesInViewOf, stagingOf as stagingOfEntry } from './storyboard/storyboardInspector'
-import type { FocusPlace, StoryboardScreen } from './storyboard/storyboardScreen'
 import { useStoryboardBoard, type EditableEntry } from './storyboard/useStoryboardBoard'
 import { useStoryboardEditing } from './storyboard/useStoryboardEditing'
 import { useStoryboardMoves } from './storyboard/useStoryboardMoves'
@@ -60,21 +60,12 @@ const emit = defineEmits<{ import: [] }>()
 const elements = renderedElements()
 const { now, textboxLayout: layout } = useEditorSurroundings()
 
-/** The screen as the presenters reach it: the focus, scrolling and where elements are, through the template refs. */
-const screen: StoryboardScreen = {
-  focusBoard: () => board.value?.focus(),
-  focusEditor: () => editor.value?.focus(),
-  focusStoryLevel: () => storyLevel.value?.focus(),
-  scrollToElement: elementId => elements.get(elementId)?.scrollIntoView({ block: 'nearest' }),
-  rectOf: elementId => elements.get(elementId)?.getBoundingClientRect(),
-  focusPlace: (): FocusPlace => {
-    const active = document.activeElement
-    if (active === board.value) {
-      return 'board'
-    }
-    return active instanceof HTMLElement && active.closest('.edit') !== null ? 'editor' : 'elsewhere'
-  },
-}
+const screen = createBrowserStoryboardScreen({
+  board: () => board.value,
+  editor: () => editor.value,
+  storyLevel: () => storyLevel.value,
+  element: elementId => elements.get(elementId),
+})
 
 const words = () => storyWords[locale.value]
 const storyboard = useStoryboardBoard({

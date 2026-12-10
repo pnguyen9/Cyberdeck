@@ -223,7 +223,7 @@ Medium (M), presenters with tests:
 - A10. SettingsPanel: `useRebinding` presenter over the keyboard port, with tests.
 - A11. Cyberdeck views: `useStoryLevel`, `useProjectsScreen`, then the Import, Definitions,
   Cast and Index tabs (one task per one or two views). Split: A11a StoryLevel and ProjectsView
-  (done); A11b ImportTab and DefinitionsTab; A11c CastTab and IndexTab.
+  (done); A11b ImportTab and DefinitionsTab (done); A11c CastTab and IndexTab (done).
 - A12. Datajack views: `usePinDialog`, `useProfilesScreen`.
 - A13. Roots: `useGameSettings` (datajack App.vue 110–234) and `usePreviewMap` (cyberdeck App.vue
   58–132).
@@ -243,7 +243,8 @@ shortcutMessages.ts; `datajack/src/desktop/desktopInvoke.ts` alias; orphan doc c
 `desktop/src/secureApp.ts:46`; window keydown listeners in ChoiceMenu, SettingsScreen,
 ShortcutsPanel, GalleryView.
 StoryboardTab reads `document.activeElement` inline for its screen port (noted by A11a): move it
-into a `platform/` adapter like `browserStoryLevelScreen.ts`, in A11c or the re-audit.
+into a `platform/` adapter like `browserStoryLevelScreen.ts`, in A11c or the re-audit. Done in A11c
+(`platform/browserStoryboardScreen.ts`).
 
 ### Bundled text fonts (asked 2026-12-09, after A17, before the re-audit)
 
@@ -997,3 +998,24 @@ One line per task, added in the task's own commit.
   styles, title-cards, chapter-conditions, option-conditions, storyboard-editing, turnover; author-css fails only on its
   known machine line (pages cut before the class grew), the same logic now covered by a `definitionsTab` test. Next: task
   A11c (CastTab, IndexTab).
+- Task A11c (2026-12-10): CastTab's and IndexTab's presenters. `useCastTab` (`projects/useCastTab.ts`) owns the thumbnails'
+  addresses, each entry with its file or that it has none (worded), the characters with their note (whose pictures they
+  show, or that they only speak) and the project's framing, the videos' captions and the fonts' widths worded, the entries
+  kept though unused with their description, each section's count and files missing, the filter and folding, dragging
+  over the drop area, adding files with the message saying what became of each, removing an unused entry, and setting a
+  character's framing, facing and name colour. `useIndexTab` (`projects/useIndexTab.ts`) owns the warnings worded with
+  where they lead, the search (a decision found by a value), the sections with their empty text, each name's head and
+  summary worded and its details while open (values, when it is shown, its places grouped and worded), opening the name
+  asked for on arrival, the places leading to the storyboard, and when names and endings are shown; bringing a name into
+  view goes through the `IndexScreen` port, adapter `platform/browserIndexScreen.ts`. The StoryboardTab note is done: its
+  screen port, with `document.activeElement`, is `platform/browserStoryboardScreen.ts`. In-scope gap fixed:
+  `readGivenFiles` took a `FileList`; it now takes any `PickedFile`s (a `Blob`'s type and bytes with a name), so the
+  presenter tests with plain objects; ImportTab's `OpenedFile` builds on it, DetailsTab passes its list. The report of
+  added files is worded in `useCastTab` from `OpenProject.addFiles`'s matches, ready for A17's `AssetTarget`. CastTab: 600
+  lines to 473 (its script 175 to 52); IndexTab: 488 to 373 (its script 158 to 42); StoryboardTab: 1,005 to 996. Tests:
+  990 (`castTab` 5, `indexTab` 5); typecheck passes; ESLint 0 errors on the changed files, StoryboardTab keeps its size
+  warning. Web checks pass (29 run): editor-web, definitions, illustrations, sounds, counters-voice-video,
+  animated-picture, upper-body, depth, samples-new-project, sample-zip, french, journal-lasting-forget,
+  story-level-graph-blocks, storyboard, storyboard-editing, storyboard-grid, storyboard-choice-card, storyboard-scenes,
+  storyboard-loops, storyboard-endings, tree, tree-nested, page-edit, languages, pictures-ready, looks-auto-saves,
+  shortcuts, samples-shelf; fonts fails only on its known machine line. Next: task A12.
