@@ -1,6 +1,7 @@
 import { testedIdsOf } from '../format/storyFormat'
 import type { PlayableStory } from './playableStory'
-import { nodeIdOf, StoryRuntime, type RuntimeState } from './storyRuntime'
+import { StoryRuntime, type RuntimeState } from './storyRuntime'
+import { nodeIdOf } from './playerSnapshot'
 import { required } from '../required'
 
 /** Stops visited in all before the search gives up: deep enough for any story, quick enough for a click. */

@@ -1,52 +1,38 @@
-import type {
-  ChapterDocument,
-  CounterOperator,
-  Decision,
-  StageCommand,
-  StoredCondition,
-  StoredNode,
-  StoredPage,
-} from '../format/storyFormat'
 import {
   flattenStoredNodes,
-  MAXIMUM_GRID,
-  type Counter,
+  type ChapterDocument,
   type ProjectDocument,
-  type ListPlace,
-  type ListValue,
-  type StoredListChange,
-  type StoredTake,
-  type StoredAskBound,
-  type GaugeColor,
-  type GaugePlace,
+  type StageCommand,
+  type StoredCondition,
+  type StoredNode,
+  type StoredPage,
 } from '../format/storyFormat'
-import { givenName, pageWithValues, withValues, type ValueOf } from '../format/textValues'
-import { normalizeName } from '../format/names'
-import { drawFrom } from './chance'
+import { pageWithValues, withValues, type ValueOf } from '../format/textValues'
 import { withValueChosen } from '../format/valueTags'
-import { listsOf } from '../format/lists'
-import { savedAmount, scaleOf, unitsFromText, wholeAmount, writtenAmount } from '../format/counterNumbers'
+import { scaleOf } from '../format/counterNumbers'
 import { valuesReader, type HeldValues } from './storyValues'
 import { chaptersInOrder, scenesOf, type PlayableStory } from './playableStory'
 import { applyStageCommand, createStageContext, EMPTY_STAGE, showPage, withGauge, type StageContext, type StageState } from './stageState'
-import { required } from '../required'
 import { withoutEntry } from '../omit'
-import { framesLeadingTo, type Frame } from './frames'
+import { framesAlong, type Frame } from './frames'
 import { RuntimeHistory, type BacklogEntry } from './runtimeHistory'
-import type { ChoiceRecord, CounterState, DecisionState, ListState, NameState, PlayerSnapshot, PlayerStep } from './playerSnapshot'
+import {
+  nodeIdOf,
+  type ChoiceRecord,
+  type CounterState,
+  type DecisionState,
+  type ListState,
+  type NameState,
+  type PlayerSnapshot,
+  type PlayerStep,
+} from './playerSnapshot'
 import { ProfileValues, type LastingValues, type ProfileChange } from './profileValues'
 import { ClockCounters, type PlayerClock } from './clockCounters'
-
-/** A gauge as the player draws it. */
-export interface ShownGauge {
-  counterId: string
-  label: string
-  /** How full the bar is, from 0 to 1. */
-  share: number
-  numbers: { held: string; maximum: string } | null
-  place: GaugePlace
-  color: GaugeColor | null
-}
+import { PlaythroughValues, withNameGiven } from './playthroughValues'
+import { isValueNode, playValueNode } from './valueNodes'
+import { followFlowNode, isFlowNode, type FlowContext } from './flowNodes'
+import { isQuestionNode, questionStep, within } from './questionSteps'
+import { gaugesShown, type ShownGauge } from './shownGauges'
 
 /** A value changed by hand, by an author testing the story: what a playthrough holds, or what the profile has. */
 export type HeldChange =
@@ -107,8 +93,6 @@ const MAXIMUM_SILENT_NODES = 200_000
  */
 export class StoryRuntime {
   private readonly chapters: ChapterDocument[]
-  private readonly decisionsById: Map<string, Decision>
-  private readonly initialCounts: ReadonlyMap<string, number>
   /** What `{…}` may name, by name normalised: a name the player gives, a counter, a decision. */
   private readonly readValues: (held: HeldValues) => ValueOf
   private readonly stageContext: StageContext
@@ -129,28 +113,22 @@ export class StoryRuntime {
   private currentSnapshot: PlayerSnapshot = START_SNAPSHOT
   private readonly history = new RuntimeHistory()
   private readonly profile: ProfileValues
-  /** The decimals of each counter that keeps some, by identifier: for bounds read from another counter. */
-  private readonly counterDecimals: ReadonlyMap<string, number>
+  private readonly values: PlaythroughValues
+  private readonly flowContext: FlowContext
   private readonly counterNames: ReadonlyMap<string, string>
   private readonly clockCounters: ClockCounters
   private readonly project: ProjectDocument
-  /** What each list holds when a game starts. */
-  private readonly initialLists: ReadonlyMap<string, readonly string[]>
 
   constructor(story: PlayableStory) {
     this.project = story.project
-    this.initialLists = new Map(listsOf(story.project).map(list => [list.id, list.initial]))
     this.clockCounters = new ClockCounters(story.project)
     this.counterNames = new Map(story.project.counters.map(counter => [counter.id, counter.name]))
-    this.counterDecimals = new Map(
-      story.project.counters.flatMap(counter => (counter.decimals === undefined ? [] : [[counter.id, counter.decimals] as const])),
-    )
     this.chapters = chaptersInOrder(story)
     this.scenes = scenesOf(story)
-    this.decisionsById = new Map(story.project.decisions.map(decision => [decision.id, decision]))
-    this.initialCounts = new Map(story.project.counters.map(counter => [counter.id, counter.initial]))
     this.readValues = valuesReader(story.project)
     this.profile = new ProfileValues(story.project)
+    this.values = new PlaythroughValues(story.project, this.profile)
+    this.flowContext = { holds: condition => this.holds(condition), scenes: this.scenes }
     this.stageContext = createStageContext(story.project)
   }
 
@@ -224,15 +202,12 @@ export class StoryRuntime {
       case 'counter':
         // The clock's counters follow the clock: a value given by hand would not last past the next step.
         if (!this.clockCounters.gives(change.counterId)) {
-          this.currentSnapshot = { ...snapshot, counters: { ...snapshot.counters, [change.counterId]: change.units } }
+          this.currentSnapshot = this.values.withCount(snapshot, change.counterId, change.units)
         }
         break
-      case 'name': {
-        const given = givenName(change.name)
-        const names = given === '' ? withoutEntry(snapshot.names, change.askedNameId) : { ...snapshot.names, [change.askedNameId]: given }
-        this.currentSnapshot = { ...snapshot, names }
+      case 'name':
+        this.currentSnapshot = { ...snapshot, names: withNameGiven(snapshot.names, change.askedNameId, change.name) }
         break
-      }
       case 'memory':
       case 'ending':
         this.profile.change(change)
@@ -292,7 +267,7 @@ export class StoryRuntime {
     const page = state.page
     if (page !== null) {
       for (const [chapterIndex, chapter] of this.chapters.entries()) {
-        const frames = this.framesAlong(chapter.nodes, [...(page.playedFrom ?? []), page.nodeId])
+        const frames = framesAlong(chapter.nodes, [...(page.playedFrom ?? []), page.nodeId], this.scenes)
         if (frames !== null) {
           this.chapterIndex = chapterIndex
           this.frames = frames
@@ -332,24 +307,8 @@ export class StoryRuntime {
    * label with the values in it, and its numbers when it shows them.
    */
   gaugesShown(): ShownGauge[] {
-    const valueOf = this.valueOf()
-    return this.currentSnapshot.stage.gauges.map(({ counterId, look }) => {
-      const counter = this.counterOf(counterId)
-      const units = this.countOf(counterId)
-      const maximum =
-        look.maximum.type === 'amount'
-          ? look.maximum.amount
-          : this.inUnitsOf(this.countOf(look.maximum.counterId), look.maximum.counterId, counterId)
-      const label = look.label ?? this.counterNames.get(counterId) ?? ''
-      return {
-        counterId,
-        label: withValues(label, valueOf),
-        share: maximum <= 0 ? 0 : Math.min(1, Math.max(0, units / maximum)),
-        numbers: look.numbers ? { held: writtenAmount(units, counter), maximum: writtenAmount(Math.round(maximum), counter) } : null,
-        place: look.place,
-        color: look.color,
-      }
-    })
+    const reading = { values: this.values, held: this.currentSnapshot, counterNames: this.counterNames, valueOf: this.valueOf() }
+    return gaugesShown(this.currentSnapshot.stage, reading)
   }
 
   /** Past stops, oldest first, with the option picked at each choice. */
@@ -468,12 +427,7 @@ export class StoryRuntime {
       return
     }
     this.isReplaying = false
-    const name = givenName(typed)
-    const names =
-      name === ''
-        ? withoutEntry(this.currentSnapshot.names, step.ask.askedNameId)
-        : { ...this.currentSnapshot.names, [step.ask.askedNameId]: name }
-    this.currentSnapshot = { ...this.currentSnapshot, names }
+    this.currentSnapshot = { ...this.currentSnapshot, names: withNameGiven(this.currentSnapshot.names, step.ask.askedNameId, typed) }
     this.playUntilStop()
   }
 
@@ -488,7 +442,7 @@ export class StoryRuntime {
     }
     this.isReplaying = false
     const given = within(units ?? step.proposed, step.minimum, step.maximum)
-    this.currentSnapshot = { ...this.currentSnapshot, counters: { ...this.currentSnapshot.counters, [step.ask.counterId]: given } }
+    this.currentSnapshot = this.values.withCount(this.currentSnapshot, step.ask.counterId, given)
     this.playUntilStop()
   }
 
@@ -507,7 +461,7 @@ export class StoryRuntime {
     // When a tile is picked, the grid's counter takes the number and the marking counter takes 0.
     // When a tile is marked, it is the other way round.
     const markCounterId = step.grid.markCounterId
-    const units = (counterId: string, wanted: boolean) => (wanted ? number : 0) * scaleOf(this.counterOf(counterId))
+    const units = (counterId: string, wanted: boolean) => (wanted ? number : 0) * scaleOf(this.values.counterOf(counterId))
     this.currentSnapshot = {
       ...this.currentSnapshot,
       counters: {
@@ -539,10 +493,10 @@ export class StoryRuntime {
       throw new Error(`No option ${optionId} in the current choice`)
     }
     this.isReplaying = false
-    this.decide(step.choice.decisionId, option.valueId)
+    const decided = this.values.decide(this.currentSnapshot, step.choice.decisionId, option.valueId)
     this.currentSnapshot = {
-      ...this.currentSnapshot,
-      choices: [...this.currentSnapshot.choices, { choiceId: step.choice.id, optionId: option.id }],
+      ...decided,
+      choices: [...decided.choices, { choiceId: step.choice.id, optionId: option.id }],
     }
     this.playUntilStop()
   }
@@ -550,235 +504,117 @@ export class StoryRuntime {
   private playUntilStop() {
     this.readClock()
     for (let silentNodeCount = 0; silentNodeCount < MAXIMUM_SILENT_NODES; silentNodeCount++) {
-      const frame = this.frames.at(-1)
-      if (frame === undefined) {
-        this.chapterIndex++
-        const chapter = this.chapters[this.chapterIndex]
-        if (chapter?.condition !== undefined && !this.holds(chapter.condition)) {
-          continue
-        }
-        if (chapter === undefined) {
-          this.setStep({ type: 'end', endingId: null })
-          return
-        }
-        this.frames = [{ nodes: chapter.nodes, index: 0 }]
-        continue
+      const node = this.nextNode()
+      if (node === 'end') {
+        this.setStep({ type: 'end', endingId: null })
+        return
       }
 
-      const node = frame.nodes[frame.index]
-      if (node === undefined) {
-        if (frame.repeats === true) {
-          frame.index = 0
-        } else {
-          this.frames.pop()
-        }
-        continue
-      }
-      frame.index++
-
-      switch (node.type) {
-        case 'page': {
-          // A `[wait]` holds back the tags written after it: they play as the text begins.
-          const { untilWait, afterWait } = splitAtFirstWait(node.commandsBefore)
-          untilWait.forEach(command => this.applyToStage(command))
-          this.currentSnapshot = { ...this.currentSnapshot, stage: showPage(this.currentSnapshot.stage, node.id) }
-          this.appliedInlineCommandCount = 0
-          this.pendingCommandsBefore = afterWait
-          this.setStep({ type: 'page', page: pageWithValues(node, this.valueOf()) })
-          return
-        }
-        case 'choice': {
-          // The step carries the choice as offered: options whose condition does not hold are left out,
-          // and a choice none of whose options holds is skipped.
-          const options = node.options.filter(option => option.condition === null || this.holds(option.condition))
-          if (options.length === 0) {
-            break
-          }
-          const valueOf = this.valueOf()
-          const shown = options.map(option => option.text.includes('{') ? { ...option, text: withValues(option.text, valueOf) } : option)
-          const isUnchanged = shown.length === node.options.length && shown.every((option, index) => option === node.options[index])
-          this.setStep({ type: 'choice', choice: isUnchanged ? node : { ...node, options: shown } })
-          return
-        }
-        case 'ask':
-          this.setStep({ type: 'ask', ask: node })
-          return
-        case 'grid': {
-          // A size given by counters, `grid {Columns} × {Rows}`, is read now, within what a grid may be.
-          const sized = (counterId: string | undefined, written: number, largest: number) => counterId === undefined ? written
-            : within(this.wholeCountOf(counterId), 1, largest)
-          const grid = {
-            ...node,
-            columns: sized(node.columnsFrom, node.columns, MAXIMUM_GRID.columns),
-            rows: sized(node.rowsFrom, node.rows, MAXIMUM_GRID.rows),
-            ...(node.caption === undefined ? {} : { caption: withValues(node.caption, this.valueOf()) }),
-          }
-          const items = this.listOf(node.listId)
-          this.setStep({ type: 'grid', grid, items: Array.from({ length: grid.columns * grid.rows }, (_, index) => items[index] ?? '') })
-          return
-        }
-        case 'askNumber': {
-          const minimum = this.boundOf(node.minimum, node.counterId, 'up')
-          const maximum = this.boundOf(node.maximum, node.counterId, 'down')
-          this.setStep({ type: 'askNumber', ask: node, minimum, maximum, proposed: within(node.defaultAmount, minimum, maximum) })
-          return
-        }
-        case 'stage':
-          node.commands.forEach(command => this.applyToStage(command))
-          break
-        case 'gauge': {
-          const stage = withGauge(this.currentSnapshot.stage, node)
-          if (stage !== this.currentSnapshot.stage) {
-            this.currentSnapshot = { ...this.currentSnapshot, stage }
-          }
-          break
-        }
-        case 'set':
-          this.decide(node.decisionId, node.valueId)
-          break
-        case 'list':
-          this.changeList(node)
-          break
-        case 'take': {
-          const items = this.listOf(node.listId)
-          if (items.length > 0) {
-            const taken = node.end === 'first' ? required(items[0]) : required(items.at(-1))
-            this.setList(node.listId, node.end === 'first' ? items.slice(1) : items.slice(0, -1))
-            this.giveTaken(node.into, taken)
-          }
-          break
-        }
-        case 'copy': {
-          const name = this.heldValueName(node.fromDecisionId)
-          const value = name === undefined ? undefined : this.valueNamed(node.decisionId, name)
-          if (value !== undefined) {
-            this.decide(node.decisionId, value.id)
-          }
-          break
-        }
-        case 'draw': {
-          const decision = this.decisionsById.get(node.decisionId)
-          const notInDecisionId = node.notInDecisionId
-          const valueName = (decisionId: string, valueId: string) =>
-            this.decisionsById.get(decisionId)?.values.find(value => value.id === valueId)?.name ?? ''
-          const leftOut = notInDecisionId === null
-            ? new Set<string>()
-            : new Set(this.heldValues(notInDecisionId).map(valueId => normalizeName(valueName(notInDecisionId, valueId))))
-          const candidates = (decision?.values ?? []).filter(value => !leftOut.has(normalizeName(value.name)))
-          if (candidates.length > 0) {
-            const draw = drawFrom(this.currentSnapshot.seed)
-            this.currentSnapshot = { ...this.currentSnapshot, seed: draw.seed }
-            this.decide(node.decisionId, required(candidates[Math.floor(draw.fraction * candidates.length)]).id)
-          }
-          break
-        }
-        case 'unset':
-          this.undecide(node.decisionId, node.valueId)
-          break
-        case 'count': {
-          // Another counter's value, `{Bet} * 2.5`, in this counter's units, rounded to what it keeps.
-          const amount =
-            node.fromItem !== undefined
-              ? (unitsFromText(this.itemAt(node.fromItem.listId, node.fromItem.place), this.counterOf(node.counterId)) ?? 0)
-              : node.from === undefined
-                ? node.amount
-                : Math.round(this.inUnitsOf(this.countOf(node.from.counterId), node.from.counterId, node.counterId) * node.from.factor)
-          let count = node.operation === 'add' ? this.countOf(node.counterId) + amount : amount
-          let seed = this.currentSnapshot.seed
-          if (node.operation === 'random') {
-            const draw = drawFrom(seed)
-            seed = draw.seed
-            count = node.amount + Math.floor(draw.fraction * ((node.maximum ?? node.amount) - node.amount + 1))
-          }
-          this.currentSnapshot = { ...this.currentSnapshot, seed, counters: { ...this.currentSnapshot.counters, [node.counterId]: count } }
-          break
-        }
-        case 'condition': {
-          const branch = node.branches.find(candidate => candidate.condition === null || this.holds(candidate.condition))
-          if (branch !== undefined) {
-            this.frames.push({ nodes: branch.nodes, index: 0 })
-          }
-          break
-        }
-        case 'loop':
-          this.frames.push({ nodes: node.nodes, index: 0, repeats: true })
-          break
-        case 'break': {
-          // The import refuses a break outside any loop, a loop of the scene playing included: one would do nothing.
-          const loopFrameIndex = this.frames.findLastIndex(candidate => candidate.repeats === true)
-          if (loopFrameIndex > this.frames.findLastIndex(candidate => candidate.playId !== undefined)) {
-            this.frames.length = loopFrameIndex
-          }
-          break
-        }
-        case 'play': {
-          const scene = this.scenes.get(node.sceneId)
-          if (scene !== undefined) {
-            this.frames.push({ nodes: scene.nodes, index: 0, playId: node.id })
-          }
-          break
-        }
-        case 'ending':
-          this.profile.reachEnding(node.endingId)
-          this.setStep({ type: 'end', endingId: node.endingId })
-          return
-        case 'remember':
-          // Neither is undone by going back: what the game knows, it knows whatever the player takes back.
-          if (node.forget === true) {
-            this.profile.forget(node.memoryId)
-          } else {
-            this.profile.remember(node.memoryId)
-          }
-          break
+      if (node !== undefined && this.playNode(node)) {
+        return
       }
     }
     throw new Error('The story loops without showing any page or choice')
   }
 
   /**
-   * The frames down to the last node of the path, through the scenes its plays start: each play is
-   * passed, so that the scene comes back after it. Null when the path no longer leads there.
+   * The next node to play, the frames moved past it. Undefined for a move that reaches no node yet:
+   * into the next chapter (skipped when its condition does not hold), back to a loop's start, out of
+   * a finished list. `end` past the last chapter.
    */
-  private framesAlong(chapterNodes: StoredNode[], path: readonly string[]): Frame[] | null {
-    let frames = framesLeadingTo(chapterNodes, path[0] ?? '')
-    for (const nodeId of path.slice(1)) {
-      const playFrame = frames?.at(-1)
-      const play = playFrame?.nodes[playFrame.index]
-      const scene = play?.type === 'play' ? this.scenes.get(play.sceneId) : undefined
-      const sceneFrames = scene === undefined ? null : framesLeadingTo(scene.nodes, nodeId)
-      if (frames === null || playFrame === undefined || play === undefined || sceneFrames === null) {
-        return null
+  private nextNode(): StoredNode | 'end' | undefined {
+    const frame = this.frames.at(-1)
+    if (frame === undefined) {
+      this.chapterIndex++
+      const chapter = this.chapters[this.chapterIndex]
+      if (chapter === undefined) {
+        return 'end'
       }
-      playFrame.index++
-      required(sceneFrames[0]).playId = play.id
-      frames = [...frames, ...sceneFrames]
+
+      if (chapter.condition === undefined || this.holds(chapter.condition)) {
+        this.frames = [{ nodes: chapter.nodes, index: 0 }]
+      }
+      return undefined
     }
-    return frames
+
+    const node = frame.nodes[frame.index]
+    if (node === undefined) {
+      if (frame.repeats === true) {
+        frame.index = 0
+      } else {
+        this.frames.pop()
+      }
+      return undefined
+    }
+
+    frame.index++
+    return node
   }
 
-  /** Own entries only: a decision identifier from a downloaded game may be `constructor` or `__proto__`. */
-  private heldValues(decisionId: string): readonly string[] {
-    return Object.hasOwn(this.currentSnapshot.decisions, decisionId) ? this.currentSnapshot.decisions[decisionId] ?? [] : []
+  /** Plays a node. Returns whether the story stops there: at a page, a question or an ending. */
+  private playNode(node: StoredNode): boolean {
+    if (isValueNode(node)) {
+      this.currentSnapshot = playValueNode(this.values, this.currentSnapshot, node)
+      return false
+    }
+
+    if (isFlowNode(node)) {
+      followFlowNode(this.frames, node, this.flowContext)
+      return false
+    }
+
+    if (isQuestionNode(node)) {
+      const step = questionStep(this.values, this.currentSnapshot, () => this.valueOf(), node)
+      if (step !== null) {
+        this.setStep(step)
+      }
+      return step !== null
+    }
+
+    switch (node.type) {
+      case 'page':
+        this.showPageNode(node)
+        return true
+      case 'stage':
+        node.commands.forEach(command => this.applyToStage(command))
+        return false
+      case 'gauge': {
+        const stage = withGauge(this.currentSnapshot.stage, node)
+        if (stage !== this.currentSnapshot.stage) {
+          this.currentSnapshot = { ...this.currentSnapshot, stage }
+        }
+        return false
+      }
+      case 'ending':
+        this.profile.reachEnding(node.endingId)
+        this.setStep({ type: 'end', endingId: node.endingId })
+        return true
+      case 'remember':
+        // Neither is undone by going back: what the game knows, it knows whatever the player takes back.
+        if (node.forget === true) {
+          this.profile.forget(node.memoryId)
+        } else {
+          this.profile.remember(node.memoryId)
+        }
+        return false
+      case 'definition':
+        return false
+    }
+  }
+
+  private showPageNode(node: StoredPage) {
+    // A `[wait]` holds back the tags written after it: they play as the text begins.
+    const { untilWait, afterWait } = splitAtFirstWait(node.commandsBefore)
+    untilWait.forEach(command => this.applyToStage(command))
+    this.currentSnapshot = { ...this.currentSnapshot, stage: showPage(this.currentSnapshot.stage, node.id) }
+    this.appliedInlineCommandCount = 0
+    this.pendingCommandsBefore = afterWait
+    this.setStep({ type: 'page', page: pageWithValues(node, this.valueOf()) })
   }
 
   /** What `{…}` shows, from the values held now. */
   private valueOf(): ValueOf {
     return this.readValues(this.currentSnapshot)
-  }
-
-  /**
-   * A bound in the units of the counter asked for: a number as stored, or what a counter holds now,
-   * rounded towards the inside when it keeps more decimals.
-   */
-  private boundOf(bound: StoredAskBound | null, askedCounterId: string, rounding: 'up' | 'down'): number | null {
-    if (bound === null) {
-      return null
-    }
-    if (bound.type === 'amount') {
-      return bound.amount
-    }
-    const scaled = this.inUnitsOf(this.countOf(bound.counterId), bound.counterId, askedCounterId)
-    return rounding === 'up' ? Math.ceil(scaled) : Math.floor(scaled)
   }
 
   /** The clock's counters as the clock reads now: the hour, the day of the week, the time away. */
@@ -789,173 +625,8 @@ export class StoryRuntime {
     }
   }
 
-  /** A number in one counter's units, in another's: hundredths of a dollar as whole dollars, or back. */
-  private inUnitsOf(units: number, fromCounterId: string, toCounterId: string): number {
-    return units * 10 ** ((this.counterOf(toCounterId).decimals ?? 0) - (this.counterOf(fromCounterId).decimals ?? 0))
-  }
-
-  /** How a counter keeps its numbers: its decimals, none when it keeps whole numbers. */
-  private counterOf(counterId: string): Pick<Counter, 'decimals'> {
-    return { decimals: this.counterDecimals.get(counterId) ?? 0 }
-  }
-
-  /** What a counter holds now, as a whole number. */
-  private wholeCountOf(counterId: string): number {
-    return wholeAmount(this.countOf(counterId), this.counterOf(counterId))
-  }
-
-  /** What a list holds now. */
-  private listOf(listId: string): readonly string[] {
-    const lists = this.currentSnapshot.lists ?? {}
-    return Object.hasOwn(lists, listId) ? lists[listId] ?? [] : this.initialLists.get(listId) ?? []
-  }
-
-  /** Gives a list its new values: an array of its own, which nothing else changes afterwards. */
-  private setList(listId: string, items: readonly string[]) {
-    this.currentSnapshot = { ...this.currentSnapshot, lists: { ...this.currentSnapshot.lists, [listId]: items } }
-  }
-
-  /** The number of a place: written, or what a counter holds, whole. */
-  private placeNumber(place: ListPlace): number {
-    return place.type === 'number' ? place.number : this.wholeCountOf(place.counterId)
-  }
-
-  /** What a place of a list holds. Nothing for a place outside the list. */
-  private itemAt(listId: string, place: ListPlace): string {
-    return this.listOf(listId)[this.placeNumber(place) - 1] ?? ''
-  }
-
-  /** A value as text: written, a decision's value, a counter's number, another place's value. */
-  private textOf(value: ListValue): string {
-    switch (value.type) {
-      case 'text':
-        return value.text
-      case 'decision':
-        return this.heldValueName(value.decisionId) ?? ''
-      case 'counter':
-        return writtenAmount(this.countOf(value.counterId), this.counterOf(value.counterId))
-      case 'item':
-        return this.itemAt(value.listId, value.place)
-    }
-  }
-
-  private changeList(node: StoredListChange) {
-    const items = [...this.listOf(node.listId)]
-    switch (node.change.type) {
-      case 'set': {
-        // A place past the end makes the list longer, the places between holding nothing.
-        const index = this.placeNumber(node.change.place) - 1
-        if (index < 0 || index >= 10_000) {
-          return
-        }
-        while (items.length <= index) {
-          items.push('')
-        }
-        items[index] = this.textOf(node.change.value)
-        break
-      }
-      case 'add':
-        items.push(this.textOf(node.change.value))
-        break
-      case 'shuffle': {
-        // Fisher–Yates, from the seed: a save resumed shuffles as the game would have.
-        let seed = this.currentSnapshot.seed
-        for (let index = items.length - 1; index > 0; index--) {
-          const draw = drawFrom(seed)
-          seed = draw.seed
-          const other = Math.floor(draw.fraction * (index + 1))
-          ;[items[index], items[other]] = [required(items[other]), required(items[index])]
-        }
-        this.currentSnapshot = { ...this.currentSnapshot, seed }
-        break
-      }
-      case 'clear':
-        items.length = 0
-        break
-    }
-    this.setList(node.listId, items)
-  }
-
-  /** A value taken out of a list, into a counter (as a number) or a decision (as the value of that name). */
-  private giveTaken(into: StoredTake['into'], taken: string) {
-    if (into.type === 'counter') {
-      const units = unitsFromText(taken, this.counterOf(into.counterId))
-      if (units !== null) {
-        this.currentSnapshot = { ...this.currentSnapshot, counters: { ...this.currentSnapshot.counters, [into.counterId]: units } }
-      }
-      return
-    }
-    const value = this.valueNamed(into.decisionId, taken)
-    if (value !== undefined) {
-      this.decide(into.decisionId, value.id)
-    }
-  }
-
-  /** The name of the value a decision holds, its first for a decision holding several. */
-  private heldValueName(decisionId: string): string | undefined {
-    const heldId = this.heldValues(decisionId)[0]
-    return this.decisionsById.get(decisionId)?.values.find(value => value.id === heldId)?.name
-  }
-
-  /** A decision's value named as given, whatever the case or spacing. */
-  private valueNamed(decisionId: string, name: string) {
-    const wanted = normalizeName(name)
-    return this.decisionsById.get(decisionId)?.values.find(value => normalizeName(value.name) === wanted)
-  }
-
-  private countOf(counterId: string): number {
-    return Object.hasOwn(this.currentSnapshot.counters, counterId)
-      ? (this.currentSnapshot.counters[counterId] ?? 0)
-      : (this.initialCounts.get(counterId) ?? 0)
-  }
-
   private holds(condition: StoredCondition): boolean {
-    switch (condition.type) {
-      case 'counter':
-        if (condition.otherCounterId !== undefined) {
-          // Two counters compared as numbers, whatever decimals each keeps.
-          return compare(
-            savedAmount(this.countOf(condition.counterId), this.counterOf(condition.counterId)),
-            condition.operator,
-            savedAmount(this.countOf(condition.otherCounterId), this.counterOf(condition.otherCounterId)),
-          )
-        }
-        return compare(this.countOf(condition.counterId), condition.operator, condition.amount)
-      case 'is': {
-        const isHeld = this.heldValues(condition.decisionId).includes(condition.valueId)
-        return condition.negated ? !isHeld : isHeld
-      }
-      case 'listItem':
-        return (
-          (normalizeName(this.itemAt(condition.listId, condition.place)) === normalizeName(this.textOf(condition.value)))
-          !== condition.negated
-        )
-      case 'listSize':
-        return compare(this.listOf(condition.listId).length, condition.operator, condition.otherCounterId === undefined
-          ? condition.amount
-          : savedAmount(this.countOf(condition.otherCounterId), this.counterOf(condition.otherCounterId)))
-      case 'remembered':
-        return this.profile.isRemembered(condition.memoryId) !== condition.negated
-      case 'endingSeen':
-        return this.profile.hasSeenEnding(condition.endingId) !== condition.negated
-      case 'and':
-        return condition.conditions.every(part => this.holds(part))
-      case 'or':
-        return condition.conditions.some(part => this.holds(part))
-    }
-  }
-
-  private decide(decisionId: string, valueId: string) {
-    const heldValues = this.heldValues(decisionId)
-    const values = this.decisionsById.get(decisionId)?.multiple
-      ? [...heldValues.filter(heldValue => heldValue !== valueId), valueId]
-      : [valueId]
-    this.currentSnapshot = { ...this.currentSnapshot, decisions: { ...this.currentSnapshot.decisions, [decisionId]: values } }
-  }
-
-  private undecide(decisionId: string, valueId: string | null) {
-    const values = valueId === null ? [] : this.heldValues(decisionId).filter(heldValue => heldValue !== valueId)
-    this.currentSnapshot = { ...this.currentSnapshot, decisions: { ...this.currentSnapshot.decisions, [decisionId]: values } }
+    return this.values.holds(this.currentSnapshot, condition)
   }
 
   private applyToStage(written: StageCommand) {
@@ -977,23 +648,6 @@ export class StoryRuntime {
   }
 }
 
-function compare(count: number, operator: CounterOperator, amount: number): boolean {
-  switch (operator) {
-    case '=':
-      return count === amount
-    case '!=':
-      return count !== amount
-    case '<':
-      return count < amount
-    case '<=':
-      return count <= amount
-    case '>':
-      return count > amount
-    case '>=':
-      return count >= amount
-  }
-}
-
 /** The tags before a page's text: those played on arriving, up to the first `[wait]`, and those it holds back. */
 export function splitAtFirstWait(commands: readonly StageCommand[]): {
   untilWait: readonly StageCommand[]
@@ -1003,23 +657,4 @@ export function splitAtFirstWait(commands: readonly StageCommand[]): {
   return waitAt === -1
     ? { untilWait: commands, afterWait: [] }
     : { untilWait: commands.slice(0, waitAt + 1), afterWait: commands.slice(waitAt + 1) }
-}
-
-/** The node a player stops at: a page, a choice or a question. Null at the end or before the start. */
-export function nodeIdOf(step: PlayerStep): string | null {
-  return step.type === 'page'
-    ? step.page.id
-    : step.type === 'choice'
-      ? step.choice.id
-      : step.type === 'ask' || step.type === 'askNumber'
-        ? step.ask.id
-        : step.type === 'grid'
-          ? step.grid.id
-          : null
-}
-
-/** A number kept within bounds. A highest bound below the lowest gives the lowest. */
-function within(units: number, minimum: number | null, maximum: number | null): number {
-  const capped = maximum === null ? units : Math.min(units, maximum)
-  return minimum === null ? capped : Math.max(capped, minimum)
 }

@@ -1128,3 +1128,21 @@ One line per task, added in the task's own commit.
   files in the long run, passed alone), option-conditions, chapter-conditions, samples-shelf, going-back, stage-layers,
   journal-lasting-forget, state-edit, end-new-game, clock, time-away, storyboard-endings.
   Next: task A16c.
+- Task A16c (2026-12-11): the playthrough's values extracted from `StoryRuntime`, in `runtime/playthroughValues.ts`:
+  `PlaythroughValues` over the story's decisions, counters and lists (`countOf`, `wholeCountOf`, `inUnitsOf`,
+  `counterOf`, `withCount`, `boundOf`, `listOf`, `setList`, `placeNumber`, `itemAt`, `textOf`, `heldValues`,
+  `heldValueName`, `valueName`, `valueNamed`, `valuesOf`, `decide`, `undecide`, `holds` with `compare`, `changeList`,
+  `giveTaken`), reading what a playthrough holds (`PlaythroughHeld`: decisions, counters, lists, seed) and returning
+  what it holds next, with `withNameGiven` shared by `answer` and `change`; the profile's memories and endings reach
+  `holds` through a `ProfileKnowledge` port. `playUntilStop` split: `nextNode` moves the frames and chapters,
+  `playNode` dispatches by family: `valueNodes.ts` (set, unset, count, draw, copy, list, take), `flowNodes.ts`
+  (condition, loop, break, play, over the frames), `questionSteps.ts` (choice, ask, grid, ask number, with
+  `within`), the page, stage, gauge, ending and remember nodes staying in the runtime. `gaugesShown` and the
+  `ShownGauge` type moved to `shownGauges.ts`, `framesAlong` to `frames.ts`, `nodeIdOf` to `playerSnapshot.ts`.
+  storyRuntime.ts 1025 → 660 lines, no warning left. No behaviour change. Tests: 1096 (10 new in
+  `core/tests/runtime/playthroughValues.test.ts`); typecheck passes; `npx eslint .` 0 errors, no warning in runtime/.
+  Web checks pass (28 run): saves, progress-file, game-settings, library-web, names-timed-accessibility,
+  counters-voice-video, option-conditions, chapter-conditions, samples-shelf, going-back, stage-layers,
+  journal-lasting-forget, state-edit, end-new-game, clock, time-away, ask-number (failed its last step once in the
+  long run, passed alone), map, scenes, minigame-battle, -blackjack, -minesweeper, -pairs, -rock-paper-scissors,
+  -virtual-pet, grid-inputs-motion, sample-knee-deep, interface-size. Next: task A17.

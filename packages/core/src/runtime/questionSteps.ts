@@ -1,0 +1,79 @@
+import {
+  MAXIMUM_GRID,
+  type StoredAsk,
+  type StoredAskNumber,
+  type StoredChoice,
+  type StoredGrid,
+  type StoredNode,
+} from '../format/storyFormat'
+import { withValues, type ValueOf } from '../format/textValues'
+import type { PlayerStep } from './playerSnapshot'
+import type { PlaythroughHeld, PlaythroughValues } from './playthroughValues'
+
+/** A node where the player is asked something: a choice, a name, a number, a place of a grid. */
+export type QuestionNode = StoredChoice | StoredAsk | StoredGrid | StoredAskNumber
+
+const QUESTION_NODE_TYPES: ReadonlySet<StoredNode['type']> = new Set(['choice', 'ask', 'grid', 'askNumber'])
+
+export function isQuestionNode(node: StoredNode): node is QuestionNode {
+  return QUESTION_NODE_TYPES.has(node.type)
+}
+
+/**
+ * The step a question stops at, as the player sees it now: its values in its text, its bounds and
+ * sizes read from the counters. Null for a choice none of whose options holds, which is skipped.
+ */
+export function questionStep(
+  values: PlaythroughValues,
+  held: PlaythroughHeld,
+  valueOf: () => ValueOf,
+  node: QuestionNode,
+): PlayerStep | null {
+  switch (node.type) {
+    case 'choice':
+      return choiceStep(values, held, valueOf, node)
+    case 'ask':
+      return { type: 'ask', ask: node }
+    case 'grid':
+      return gridStep(values, held, valueOf, node)
+    case 'askNumber': {
+      const minimum = values.boundOf(held, node.minimum, node.counterId, 'up')
+      const maximum = values.boundOf(held, node.maximum, node.counterId, 'down')
+      return { type: 'askNumber', ask: node, minimum, maximum, proposed: within(node.defaultAmount, minimum, maximum) }
+    }
+  }
+}
+
+/** The choice as offered: options whose condition does not hold are left out. */
+function choiceStep(values: PlaythroughValues, held: PlaythroughHeld, valueOf: () => ValueOf, node: StoredChoice): PlayerStep | null {
+  const options = node.options.filter(option => option.condition === null || values.holds(held, option.condition))
+  if (options.length === 0) {
+    return null
+  }
+
+  const shownValueOf = valueOf()
+  const shown = options.map(option => option.text.includes('{') ? { ...option, text: withValues(option.text, shownValueOf) } : option)
+  const isUnchanged = shown.length === node.options.length && shown.every((option, index) => option === node.options[index])
+  return { type: 'choice', choice: isUnchanged ? node : { ...node, options: shown } }
+}
+
+/** The grid with each place's value. A size given by counters, `grid {Columns} × {Rows}`, is read now, within what a grid may be. */
+function gridStep(values: PlaythroughValues, held: PlaythroughHeld, valueOf: () => ValueOf, node: StoredGrid): PlayerStep {
+  const sized = (counterId: string | undefined, written: number, largest: number) => counterId === undefined
+    ? written
+    : within(values.wholeCountOf(held, counterId), 1, largest)
+  const grid = {
+    ...node,
+    columns: sized(node.columnsFrom, node.columns, MAXIMUM_GRID.columns),
+    rows: sized(node.rowsFrom, node.rows, MAXIMUM_GRID.rows),
+    ...(node.caption === undefined ? {} : { caption: withValues(node.caption, valueOf()) }),
+  }
+  const items = values.listOf(held, node.listId)
+  return { type: 'grid', grid, items: Array.from({ length: grid.columns * grid.rows }, (_, index) => items[index] ?? '') }
+}
+
+/** A number kept within bounds. A highest bound below the lowest gives the lowest. */
+export function within(units: number, minimum: number | null, maximum: number | null): number {
+  const capped = maximum === null ? units : Math.min(units, maximum)
+  return minimum === null ? capped : Math.max(capped, minimum)
+}

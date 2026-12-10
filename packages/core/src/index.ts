@@ -95,8 +95,8 @@ export {
   type HeldChange,
   type RestoreOutcome,
   type RuntimeState,
-  type ShownGauge,
 } from './runtime/storyRuntime'
+export type { ShownGauge } from './runtime/shownGauges'
 export type { BacklogEntry } from './runtime/runtimeHistory'
 export type { LastingValues } from './runtime/profileValues'
 export type {

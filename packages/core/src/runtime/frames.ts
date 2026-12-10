@@ -1,4 +1,4 @@
-import { innerListsOf, type StoredNode } from '../format/storyFormat'
+import { innerListsOf, type ChapterDocument, type StoredNode } from '../format/storyFormat'
 import { required } from '../required'
 
 /** A list of nodes being played, and the index of the next node to play in it. */
@@ -35,4 +35,29 @@ export function framesLeadingTo(nodes: StoredNode[], nodeId: string): Frame[] | 
     }
   }
   return null
+}
+
+/**
+ * The frames down to the last node of the path, through the scenes its plays start: each play is
+ * passed, so that the scene comes back after it. Null when the path no longer leads there.
+ */
+export function framesAlong(
+  chapterNodes: StoredNode[],
+  path: readonly string[],
+  scenes: ReadonlyMap<string, ChapterDocument>,
+): Frame[] | null {
+  let frames = framesLeadingTo(chapterNodes, path[0] ?? '')
+  for (const nodeId of path.slice(1)) {
+    const playFrame = frames?.at(-1)
+    const play = playFrame?.nodes[playFrame.index]
+    const scene = play?.type === 'play' ? scenes.get(play.sceneId) : undefined
+    const sceneFrames = scene === undefined ? null : framesLeadingTo(scene.nodes, nodeId)
+    if (frames === null || playFrame === undefined || play === undefined || sceneFrames === null) {
+      return null
+    }
+    playFrame.index++
+    required(sceneFrames[0]).playId = play.id
+    frames = [...frames, ...sceneFrames]
+  }
+  return frames
 }

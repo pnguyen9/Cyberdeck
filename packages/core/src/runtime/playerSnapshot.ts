@@ -55,3 +55,16 @@ export interface PlayerSnapshot {
   /** What each list holds, by identifier, for those changed so far. Since 3.0. */
   lists?: ListState
 }
+
+/** The node a player stops at: a page, a choice or a question. Null at the end or before the start. */
+export function nodeIdOf(step: PlayerStep): string | null {
+  return step.type === 'page'
+    ? step.page.id
+    : step.type === 'choice'
+      ? step.choice.id
+      : step.type === 'ask' || step.type === 'askNumber'
+        ? step.ask.id
+        : step.type === 'grid'
+          ? step.grid.id
+          : null
+}
