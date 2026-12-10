@@ -242,6 +242,8 @@ Cosmetic (do not block; fold into nearby tasks): type-only cycle shortcuts.ts â†
 shortcutMessages.ts; `datajack/src/desktop/desktopInvoke.ts` alias; orphan doc comment
 `desktop/src/secureApp.ts:46`; window keydown listeners in ChoiceMenu, SettingsScreen,
 ShortcutsPanel, GalleryView.
+StoryboardTab reads `document.activeElement` inline for its screen port (noted by A11a): move it
+into a `platform/` adapter like `browserStoryLevelScreen.ts`, in A11c or the re-audit.
 
 ### Bundled text fonts (asked 2026-12-09, after A17, before the re-audit)
 
