@@ -1,21 +1,11 @@
 <script setup lang="ts">
-import {
-  definitionsOf,
-  describeCondition,
-  flattenStoredNodes,
-  normalizeName,
-  playsOf,
-  previewChapterCondition,
-  type ChapterDocument,
-  languageName as languageName_,
-  languagesOf,
-} from '@cyberdeck/core'
 import { renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
-import { computed, nextTick, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { onMounted, useTemplateRef } from 'vue'
 import { storyLevelMessages } from '../i18n/storyLevelMessages'
 import { commonMessages } from '../i18n/commonMessages'
 import { storyWords } from '../i18n/storyWords'
 import { problemMessage } from '../importing/problemMessages'
+import { createBrowserStoryLevelScreen } from '../platform/browserStoryLevelScreen'
 import { actionFor, firstKeysOf, type ShortcutId } from '../shortcuts/shortcuts'
 import { useShortcuts } from '../shortcuts/shortcutStore'
 import { useEditorSettings } from '../settings/editorSettings'
@@ -23,7 +13,8 @@ import { useDocumentStarter } from './documentStarter'
 import { useEditorPreview } from './editorPreview'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './projectModel'
-import { safeFileName, usePreparedDownload } from './preparedDownload'
+import { usePreparedDownload } from './preparedDownload'
+import { storyCardId, useStoryLevel } from './storyboard/useStoryLevel'
 
 /**
  * The story as the storyboard's first level:
@@ -35,250 +26,66 @@ import { safeFileName, usePreparedDownload } from './preparedDownload'
  * Enter opens a chapter, and chapters move as cards do.
  */
 const emit = defineEmits<{ open: [documentId: string]; import: [] }>()
-const { open, project, chapters, scenes, documents, language, act } = useProjectModel()
-const { preview } = useEditorPreview()
-const { startEmptyDocument } = useDocumentStarter()
-/** The language shown, by its name in the editor's language. */
-const languageName = computed(() => languageName_(language.value, locale.value) ?? language.value)
-/** Every language of the story, named, when there are several: removing a chapter removes it in all of them. */
-const everyLanguage = computed(() =>
-  languagesOf(project.value).length > 1
-    ? languagesOf(project.value).map(code => languageName_(code, locale.value) ?? code)
-    : null,
-)
 const locale = useLocale()
 const text = useMessages(storyLevelMessages)
 const common = useMessages(commonMessages)
 const { shortcuts } = useShortcuts()
-const { textboxLayout: layout } = useEditorSurroundings()
+const { textboxLayout, downloadLinks } = useEditorSurroundings()
 const settings = useEditorSettings()
 const keysOf = (actionId: ShortcutId) => firstKeysOf(shortcuts.value, actionId, locale.value)
 
-const titleOf = (document: ChapterDocument) => document.title ?? common.value.untitledChapter
-/** Where a chapter's text comes from: written here, or the file it was imported from and the day. */
-function originOf(document: ChapterDocument): string {
-  if (document.importedFrom === undefined) {
-    return text.value.writtenHere
-  }
-  const importedOn = new Date(document.importedFrom.importedAt).toLocaleDateString(locale.value, { dateStyle: 'medium' })
-  return text.value.importedFrom(document.importedFrom.fileName, importedOn)
-}
-/** How many pages and endings each chapter and scene holds, counted once per change. */
-const countsById = computed(() => new Map(documents.value.map(document => {
-  const nodes = flattenStoredNodes(document.nodes)
-  return [
-    document.id,
-    { pages: nodes.filter(node => node.type === 'page').length, endings: nodes.filter(node => node.type === 'ending').length },
-  ]
-})))
-const pageCountOf = (document: ChapterDocument) => countsById.value.get(document.id)?.pages ?? 0
-const endingCountOf = (document: ChapterDocument) => countsById.value.get(document.id)?.endings ?? 0
-const conditionKey = (document: ChapterDocument) => document.condition === undefined ? null : JSON.stringify(document.condition)
-
-/** Chapters in order, those following one another under the same condition gathered in a route. */
-const routes = computed(() => {
-  const groups: { key: string | null; condition: string | null; chapters: { chapter: ChapterDocument; index: number }[] }[] = []
-  chapters.value.forEach((chapter, index) => {
-    const key = conditionKey(chapter)
-    const last = groups.at(-1)
-    if (last !== undefined && key !== null && last.key === key) {
-      last.chapters.push({ chapter, index })
-    } else {
-      groups.push({
-        key,
-        condition: chapter.condition === undefined ? null : describeCondition(chapter.condition, project.value),
-        chapters: [{ chapter, index }],
-      })
-    }
-  })
-  return groups
-})
-const sceneRows = computed(() => scenes.value.map(scene => ({ scene, playedBy: playsOf(documents.value, scene.id).map(titleOf) })))
-
-/** Every card in reading order: the chapters, then the scenes. */
-const stops = computed(() => documents.value.map(document => document.id))
-const focusedId = ref<string | null>(null)
-const focused = computed(() => documents.value.find(document => document.id === focusedId.value) ?? null)
-const isScene = computed(() => focused.value !== null && scenes.value.some(scene => scene.id === focused.value?.id))
-const focusedIndex = computed(() => chapters.value.findIndex(chapter => chapter.id === focusedId.value))
-/** The route the focused chapter belongs to, when it plays under a condition. */
-const focusedRoute = computed(() =>
-  routes.value.find(route => route.key !== null && route.chapters.some(entry => entry.chapter.id === focusedId.value)) ?? null,
-)
-
 const board = useTemplateRef<HTMLElement>('board')
 const cards = renderedElements()
+const model = useProjectModel()
+const { chapters } = model
+const storyLevel = useStoryLevel({
+  ...model,
+  ...useEditorPreview(),
+  ...useDocumentStarter(),
+  locale: () => locale.value,
+  messages: () => text.value,
+  common: () => common.value,
+  words: () => storyWords[locale.value],
+  describeProblem: problem => problemMessage(problem, locale.value),
+  keysOf,
+  layout: textboxLayout,
+  paragraphsAsWritten: () => settings.value.paragraphsAsWritten,
+  textDownload: usePreparedDownload(downloadLinks),
+  openDocument: documentId => emit('open', documentId),
+  screen: createBrowserStoryLevelScreen({ board: () => board.value, card: documentId => cards.get(documentId) }),
+})
+const {
+  routes,
+  sceneCards,
+  focusedId,
+  focused,
+  isScene,
+  applyToRouteLabel,
+  activeDescendant,
+  cutId,
+  renaming,
+  removingId,
+  focusedTitle,
+  focusedSummary,
+  renameProblem,
+  movedNote,
+  playersWarning,
+  removeQuestion,
+  focusedText,
+  conditionDraft,
+  conditionProblems,
+} = storyLevel
+
 defineExpose({ focus: () => board.value?.focus() })
-onMounted(() => {
-  focusedId.value ??= stops.value[0] ?? null
-  board.value?.focus()
-})
-watch(stops, ids => {
-  if (focusedId.value === null || !ids.includes(focusedId.value)) {
-    focusedId.value = ids[0] ?? null
-  }
-})
-
-const cutId = ref<string | null>(null)
-const renaming = ref<{ id: string; title: string } | null>(null)
-const removingId = ref<string | null>(null)
-const textDownload = usePreparedDownload()
-const textChapterId = ref<string | null>(null)
-
-/** Scenes are played by name in texts: two of the same name could not be told apart. */
-const renameProblem = computed(() => {
-  const target = renaming.value
-  if (target === null || !scenes.value.some(scene => scene.id === target.id)) {
-    return null
-  }
-  if (target.title.trim() === '') {
-    return text.value.sceneNeedsName
-  }
-  return scenes.value.some(scene => scene.id !== target.id && normalizeName(scene.title ?? '') === normalizeName(target.title))
-    ? text.value.sceneNameTaken
-    : null
-})
-
-async function confirmRename() {
-  const target = renaming.value
-  if (target !== null && renameProblem.value === null && await act(() => open.renameChapter(target.id, target.title))) {
-    renaming.value = null
-    board.value?.focus()
-  }
-}
-
-const movedDefinitions = (document: ChapterDocument) => definitionsOf(document, project.value)
-/** What removing the focused card would change: the definitions it moves, and the plays of a scene left playing nothing. */
-const focusedMovedDefinitions = computed(() => focused.value === null ? [] : movedDefinitions(focused.value))
-const focusedPlayers = computed(() => sceneRows.value.find(row => row.scene.id === focused.value?.id)?.playedBy ?? [])
-
-async function confirmRemove(document: ChapterDocument) {
-  if (await act(() => open.removeChapter(document.id), text.value.removed(titleOf(document), movedDefinitions(document), keysOf('undo')))) {
-    removingId.value = null
-    board.value?.focus()
-  }
-}
-
-function exportText(document: ChapterDocument) {
-  textChapterId.value = document.id
-  textDownload.offer(
-    `${safeFileName(titleOf(document), locale.value)}.txt`,
-    open.exportText([document.id], settings.value.paragraphsAsWritten ? layout : null),
-  )
-}
-
-/** The condition written for the focused chapter, or its route, checked as it is typed. */
-const conditionDraft = ref('')
-watch(focused, document => {
-  conditionDraft.value = document?.condition === undefined ? '' : describeCondition(document.condition, project.value)
-  renaming.value = null
-  removingId.value = null
-}, { immediate: true })
-const conditionPreview = computed(() => {
-  const places = { documents: documents.value, words: storyWords[locale.value] }
-  return previewChapterCondition(conditionDraft.value, project.value, layout, places, open.environment)
-})
-
-async function applyCondition(chapterIds: readonly string[]) {
-  const { condition, problems } = conditionPreview.value
-  if (problems.length > 0) {
-    return
-  }
-  await act(
-    () => open.setChapterConditions(chapterIds, condition),
-    condition === undefined ? text.value.alwaysPlayedNow(chapterIds.length) : text.value.conditionApplied(chapterIds.length),
-  )
-}
-
-async function moveTo(chapterId: string, toIndex: number) {
-  if (toIndex >= 0 && toIndex < chapters.value.length) {
-    await act(() => open.moveChapter(chapterId, toIndex))
-  }
-}
-
-/** A new chapter right after the one focused, or at the end. */
-function addChapterAfterFocus() {
-  void startEmptyDocument('chapter', focusedIndex.value === -1 ? undefined : focusedIndex.value + 1)
-}
+onMounted(() => board.value?.focus())
 
 function onKeydown(event: KeyboardEvent) {
   if (event.target !== board.value) {
     return
   }
   const action = actionFor(shortcuts.value, event, 'Storyboard')
-  const index = stops.value.indexOf(focusedId.value ?? '')
-  const moves: Partial<Record<ShortcutId, number>> = { focusPrevious: -1, focusAbove: -1, focusNext: 1, focusBelow: 1 }
-  if (action === null) {
-    return
-  }
-  const step = moves[action]
-  if (step !== undefined || action === 'focusFirst' || action === 'focusLast') {
+  if (action !== null && storyLevel.runAction(action)) {
     event.preventDefault()
-    const target =
-      action === 'focusFirst'
-        ? 0
-        : action === 'focusLast'
-          ? stops.value.length - 1
-          : Math.min(stops.value.length - 1, Math.max(0, index + (step ?? 0)))
-    focusedId.value = stops.value[target] ?? focusedId.value
-    void nextTick(() => cards.get(focusedId.value ?? '')?.scrollIntoView({ block: 'nearest' }))
-    return
-  }
-  const chapterId = focusedIndex.value === -1 ? null : focusedId.value
-  switch (action) {
-    case 'edit':
-      event.preventDefault()
-      if (focusedId.value !== null) {
-        emit('open', focusedId.value)
-      }
-      return
-    case 'moveSelectionBack':
-    case 'moveSelectionUp':
-    case 'moveSelectionForward':
-    case 'moveSelectionDown':
-      event.preventDefault()
-      if (chapterId !== null) {
-        void moveTo(chapterId, focusedIndex.value + (action === 'moveSelectionBack' || action === 'moveSelectionUp' ? -1 : 1))
-      }
-      return
-    case 'cut':
-      event.preventDefault()
-      cutId.value = chapterId
-      return
-    case 'paste': {
-      event.preventDefault()
-      const cut = cutId.value
-      const from = chapters.value.findIndex(chapter => chapter.id === cut)
-      if (cut !== null && from !== -1 && focusedIndex.value !== -1) {
-        cutId.value = null
-        void moveTo(cut, from < focusedIndex.value ? focusedIndex.value : focusedIndex.value + 1)
-      }
-      return
-    }
-    case 'remove':
-      event.preventDefault()
-      removingId.value = focusedId.value
-      return
-    case 'addPage':
-      event.preventDefault()
-      addChapterAfterFocus()
-      return
-    case 'undo':
-      event.preventDefault()
-      if (open.canUndo) {
-        void act(() => open.undo(), () => open.canUndo ? common.value.undone : common.value.undoneLast)
-      }
-      return
-    case 'previewFromHere':
-      event.preventDefault()
-      if (chapterId !== null) {
-        void preview(chapterId)
-      }
-      return
-    case 'leave':
-      cutId.value = null
-      removingId.value = null
-      return
   }
 }
 </script>
@@ -291,7 +98,7 @@ function onKeydown(event: KeyboardEvent) {
       tabindex="0"
       role="listbox"
       :aria-label="text.story"
-      :aria-activedescendant="focusedId === null ? undefined : `story-${focusedId}`"
+      :aria-activedescendant="activeDescendant"
       @keydown="onKeydown"
     >
       <p class="muted keys">{{
@@ -307,13 +114,13 @@ function onKeydown(event: KeyboardEvent) {
         >{{ text.importText }}</button> {{ text.noChaptersAfter }}
         {{ text.orStartWithout }} <button
           class="link-button"
-          @click="addChapterAfterFocus"
+          @click="storyLevel.addChapterAfterFocus"
         >{{ text.newChapter }}</button>.
       </p>
       <div class="routes">
         <section
           v-for="(route, routeIndex) in routes"
-          :key="route.chapters[0]?.chapter.id ?? routeIndex"
+          :key="route.cards[0]?.chapter.id ?? routeIndex"
           class="route"
           :class="{ conditional: route.key !== null }"
         >
@@ -323,72 +130,56 @@ function onKeydown(event: KeyboardEvent) {
           >{{ text.playedOnlyIf(route.condition) }}</p>
           <div class="cards">
             <button
-              v-for="entry in route.chapters"
-              :id="`story-${entry.chapter.id}`"
-              :key="entry.chapter.id"
-              :ref="element => cards.keep(entry.chapter.id, element)"
+              v-for="card in route.cards"
+              :id="storyCardId(card.chapter.id)"
+              :key="card.chapter.id"
+              :ref="element => cards.keep(card.chapter.id, element)"
               class="card chapter"
-              :class="{ focused: focusedId === entry.chapter.id, cut: cutId === entry.chapter.id, hollow: entry.chapter.hollow === true }"
+              :class="{ focused: focusedId === card.chapter.id, cut: cutId === card.chapter.id, hollow: card.chapter.hollow === true }"
               role="option"
               tabindex="-1"
-              :aria-selected="focusedId === entry.chapter.id"
-              @click="focusedId = entry.chapter.id; board?.focus()"
-              @dblclick="emit('open', entry.chapter.id)"
+              :aria-selected="focusedId === card.chapter.id"
+              @click="storyLevel.pick(card.chapter.id)"
+              @dblclick="emit('open', card.chapter.id)"
             >
-              <span class="number">{{ entry.index + 1 }}</span>
-              <span class="title">{{ titleOf(entry.chapter) }}</span>
-              <span
-                v-if="entry.chapter.hollow === true"
-                class="muted"
-              >{{ text.notWrittenIn(languageName) }}</span>
-              <span
-                v-else
-                class="muted"
-              >{{ common.pageCount(pageCountOf(entry.chapter)) }}<template
-                v-if="endingCountOf(entry.chapter) > 0"
-              > · ★ {{ endingCountOf(entry.chapter) }}</template></span>
+              <span class="number">{{ card.number }}</span>
+              <span class="title">{{ card.title }}</span>
+              <span class="muted">{{ card.note }}</span>
             </button>
           </div>
         </section>
       </div>
-      <template v-if="sceneRows.length > 0">
+      <template v-if="sceneCards.length > 0">
         <h3 class="scenes-heading">{{ text.scenes }}</h3>
         <p class="muted">{{ text.scenesIntroBefore }} <code>[play: …]</code> {{ text.scenesIntroAfter }}</p>
         <div class="cards">
           <button
-            v-for="row in sceneRows"
-            :id="`story-${row.scene.id}`"
-            :key="row.scene.id"
-            :ref="element => cards.keep(row.scene.id, element)"
+            v-for="card in sceneCards"
+            :id="storyCardId(card.scene.id)"
+            :key="card.scene.id"
+            :ref="element => cards.keep(card.scene.id, element)"
             class="card chapter scene"
-            :class="{ focused: focusedId === row.scene.id, hollow: row.scene.hollow === true }"
+            :class="{ focused: focusedId === card.scene.id, hollow: card.scene.hollow === true }"
             role="option"
             tabindex="-1"
-            :aria-selected="focusedId === row.scene.id"
-            @click="focusedId = row.scene.id; board?.focus()"
-            @dblclick="emit('open', row.scene.id)"
+            :aria-selected="focusedId === card.scene.id"
+            @click="storyLevel.pick(card.scene.id)"
+            @dblclick="emit('open', card.scene.id)"
           >
             <span class="number">▷</span>
-            <span class="title">{{ row.scene.title }}</span>
-            <span
-              v-if="row.scene.hollow === true"
-              class="muted"
-            >{{ text.notWrittenIn(languageName) }}</span>
-            <span
-              v-else
-              class="muted"
-            >{{ row.playedBy.length === 0 ? text.playedNowhere : text.playedBy(row.playedBy) }}</span>
+            <span class="title">{{ card.scene.title }}</span>
+            <span class="muted">{{ card.note }}</span>
           </button>
         </div>
       </template>
       <div class="add-actions">
         <button
           class="button small"
-          @click="addChapterAfterFocus"
+          @click="storyLevel.addChapterAfterFocus"
         >{{ text.newChapter }} <kbd>{{ keysOf('addPage') }}</kbd></button>
         <button
           class="button small"
-          @click="startEmptyDocument('scene')"
+          @click="storyLevel.addScene"
         >{{ text.newScene }}</button>
       </div>
     </div>
@@ -400,7 +191,7 @@ function onKeydown(event: KeyboardEvent) {
       <form
         v-if="renaming?.id === focused.id"
         class="rename"
-        @submit.prevent="confirmRename"
+        @submit.prevent="storyLevel.confirmRename"
       >
         <input
           v-model="renaming.title"
@@ -416,52 +207,37 @@ function onKeydown(event: KeyboardEvent) {
         <button
           class="button small"
           type="button"
-          @click="renaming = null"
+          @click="storyLevel.cancelRenaming"
         >{{ common.cancel }}</button>
         <span
           v-if="renameProblem !== null"
           class="error"
         >{{ renameProblem }}</span>
       </form>
-      <h3 v-else>{{ isScene ? focused.title : titleOf(focused) }}</h3>
-      <p
-        v-if="focused.hollow === true"
-        class="muted"
-      >{{ text.hollowHelp(languageName) }}</p>
-      <p
-        v-else
-        class="muted"
-      >
-        {{ common.pageCount(pageCountOf(focused)) }} ·
-        {{ originOf(focused) }}
-      </p>
+      <h3 v-else>{{ focusedTitle }}</h3>
+      <p class="muted">{{ focusedSummary }}</p>
 
       <div
         v-if="removingId === focused.id"
         class="confirmation"
       >
-        <p>
-          {{ isScene
-            ? text.confirmRemoveScene(focused.title ?? '', everyLanguage)
-            : text.confirmRemoveChapter(titleOf(focused), everyLanguage) }}
-          <template v-if="focused.importedFrom !== undefined">{{ text.importedTextKept }}</template>
-        </p>
+        <p>{{ removeQuestion }}</p>
         <p
-          v-if="isScene && focusedPlayers.length > 0"
+          v-if="playersWarning !== null"
           class="warning"
-        >{{ text.scenePlayedBy(focusedPlayers) }}</p>
+        >{{ playersWarning }}</p>
         <p
-          v-if="focusedMovedDefinitions.length > 0"
+          v-if="movedNote !== null"
           class="muted"
-        >{{ text.declarationsMove(focusedMovedDefinitions) }}</p>
+        >{{ movedNote }}</p>
         <div class="actions">
           <button
             class="button danger small"
-            @click="confirmRemove(focused)"
+            @click="storyLevel.confirmRemove"
           >{{ common.remove }}</button>
           <button
             class="button small"
-            @click="removingId = null; board?.focus()"
+            @click="storyLevel.cancelRemove"
           >{{ common.cancel }}</button>
         </div>
       </div>
@@ -471,42 +247,42 @@ function onKeydown(event: KeyboardEvent) {
       >
         <button
           class="button small primary"
-          @click="emit('open', focused.id)"
+          @click="storyLevel.openFocused"
         >{{ text.open }} <kbd>{{ keysOf('edit') }}</kbd></button>
         <button
           v-if="!isScene"
           class="button small"
-          @click="preview(focused.id)"
+          @click="storyLevel.previewFocused"
         >{{ text.previewFromHere }}</button>
         <button
           class="button small"
-          @click="exportText(focused)"
+          @click="storyLevel.exportText"
         >{{ text.exportAsText }}</button>
         <button
           class="button small"
-          @click="renaming = { id: focused.id, title: focused.title ?? '' }"
+          @click="storyLevel.startRenaming"
         >{{ common.rename }}</button>
         <button
           class="button small"
-          @click="removingId = focused.id"
+          @click="storyLevel.askRemove"
         >{{ common.remove }} <kbd>{{ keysOf('remove') }}</kbd></button>
       </div>
       <p
-        v-if="textChapterId === focused.id && textDownload.prepared.value !== null"
+        v-if="focusedText !== null"
         class="text-download"
       >
         <a
           class="download"
-          :href="textDownload.prepared.value.url"
-          :download="textDownload.prepared.value.fileName"
-        >{{ common.download(textDownload.prepared.value.fileName) }}</a>
-        <span class="muted"> {{ isScene ? text.sceneTextHelp : text.chapterTextHelp }}</span>
+          :href="focusedText.url"
+          :download="focusedText.fileName"
+        >{{ focusedText.label }}</a>
+        <span class="muted"> {{ focusedText.help }}</span>
       </p>
 
       <form
         v-if="!isScene"
         class="condition"
-        @submit.prevent="applyCondition([focused.id])"
+        @submit.prevent="storyLevel.applyToChapter"
       >
         <label class="field">
           <span>{{ text.conditionLabel }}</span>
@@ -519,29 +295,29 @@ function onKeydown(event: KeyboardEvent) {
         </label>
         <p class="muted">{{ text.conditionHelp }}</p>
         <ul
-          v-if="conditionPreview.problems.length > 0"
+          v-if="conditionProblems.length > 0"
           class="problems"
         >
           <li
-            v-for="(problem, problemIndex) in conditionPreview.problems"
+            v-for="(problem, problemIndex) in conditionProblems"
             :key="problemIndex"
             class="error"
-          >{{ problemMessage(problem, locale) }}</li>
+          >{{ problem }}</li>
         </ul>
         <div class="actions">
           <button
             class="button small"
             type="submit"
-            :disabled="conditionPreview.problems.length > 0"
+            :disabled="conditionProblems.length > 0"
           >{{ text.applyToChapter }}</button>
           <button
-            v-if="focusedRoute !== null && focusedRoute.chapters.length > 1"
+            v-if="applyToRouteLabel !== null"
             class="button small"
             type="button"
-            :disabled="conditionPreview.problems.length > 0"
-            @click="applyCondition(focusedRoute.chapters.map(entry => entry.chapter.id))"
+            :disabled="conditionProblems.length > 0"
+            @click="storyLevel.applyToRoute"
           >
-            {{ text.applyToRoute(focusedRoute.chapters.length) }}
+            {{ applyToRouteLabel }}
           </button>
         </div>
       </form>

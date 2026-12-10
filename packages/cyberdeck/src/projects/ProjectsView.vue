@@ -1,245 +1,73 @@
 <script setup lang="ts">
-import { languageName, languagesOf, type Environment, type ProjectDocument } from '@cyberdeck/core'
+import type { Environment } from '@cyberdeck/core'
 import {
   AboutApp,
   AppLookButton,
   NewVersionBar,
   SampleCard,
   SampleNotLoadedNote,
-  isHosted,
+  renderedElements,
   useAboutApp,
   useLocale,
   useMessages,
-  type ErasedData,
-  type SampleIndexEntry,
   type SampleLoader,
   type SaveStore,
 } from '@cyberdeck/stage'
-import { nextTick, onBeforeUnmount, onMounted, ref, shallowRef } from 'vue'
+import { onMounted } from 'vue'
 import { samples } from 'virtual:samples'
 import { commonMessages } from '../i18n/commonMessages'
 import { errorText } from '../i18n/errorMessages'
 import { projectsMessages } from '../i18n/projectsMessages'
+import { createBrowserProjectsScreen } from '../platform/browserProjectsScreen'
 import LanguageSelect from '../settings/LanguageSelect.vue'
-import { createNewProject, createProjectFromGame, freshCopyName, listProjects, restoreBackup } from './openProject'
 import type { ProjectStore } from './projectStore'
+import { useProjectsScreen } from './useProjectsScreen'
 
 const props = defineProps<{ store: ProjectStore; environment: Environment; previewSaves: SaveStore; loadSample: SampleLoader }>()
 const emit = defineEmits<{ open: [projectId: string] }>()
 
-const projects = shallowRef<ProjectDocument[]>([])
-const isLoaded = ref(false)
-const newName = ref('')
-const deletingId = ref<string | null>(null)
-/** Where the projects are, on the desktop. Null in the browser, which keeps them itself. */
-const projectsFolder = ref<string | null>(null)
-const message = ref<string | null>(null)
-const errorMessage = ref<string | null>(null)
 const locale = useLocale()
 const text = useMessages(projectsMessages)
 const common = useMessages(commonMessages)
-
-onMounted(refresh)
-
-async function refresh() {
-  projects.value = await listProjects(props.store)
-  projectsFolder.value = await props.store.folder?.current() ?? null
-  isLoaded.value = true
-}
-
-function chooseFolder() {
-  return attempt(async () => {
-    const folder = await props.store.folder?.choose()
-    if (folder != null) {
-      await refresh()
-      message.value = text.value.folderChanged(folder)
-    }
-  })
-}
-
-async function attempt(change: () => Promise<void>) {
-  message.value = null
-  errorMessage.value = null
-  try {
-    await change()
-  } catch (error) {
-    errorMessage.value = errorText(error, locale.value)
-  }
-}
-
-function create() {
-  return attempt(async () => {
-    // The language of the first text imported becomes the story's. Until then, it is the editor's.
-    const project = await createNewProject(props.store, newName.value, locale.value, props.environment)
-    openProject(project.id)
-  })
-}
-
-/** The sample being loaded or copied, whose button waits. */
-const loadingSampleId = ref<string | null>(null)
-/** The sample whose name a project has already, with its archive loaded, waiting for the author to say what to do. */
-const clashing = ref<{ sample: SampleIndexEntry; archive: Uint8Array<ArrayBuffer>; mine: ProjectDocument } | null>(null)
-/** What went wrong with a sample, said by its card. */
-const sampleError = ref<{ sampleId: string; text: string } | null>(null)
-let openMineButton: HTMLButtonElement | null = null
-const setOpenMineButton = (element: unknown) => {
-  openMineButton = element instanceof HTMLButtonElement ? element : null
-}
-const startButtons = new Map<string, HTMLButtonElement>()
-const setStartButton = (sampleId: string, element: unknown) => {
-  if (element instanceof HTMLButtonElement) {
-    startButtons.set(sampleId, element)
-  } else {
-    startButtons.delete(sampleId)
-  }
-}
-const about = useAboutApp()
-
-/** Counts what the author started: a sample that finishes loading after another start, or after leaving, opens nothing. */
-let latestStart = 0
-let isGone = false
-onBeforeUnmount(() => {
-  isGone = true
+/** The buttons the focus goes back to: the clashing sample's *Open mine*, and each sample's start. */
+const buttons = renderedElements()
+const OPEN_MINE = 'open-mine'
+const sampleStartKey = (sampleId: string) => `start-${sampleId}`
+const projectsScreen = useProjectsScreen({
+  store: props.store,
+  environment: props.environment,
+  previewSaves: props.previewSaves,
+  loadSample: props.loadSample,
+  about: useAboutApp(),
+  locale: () => locale.value,
+  messages: () => text.value,
+  common: () => common.value,
+  describeError: error => errorText(error, locale.value),
+  openProject: projectId => emit('open', projectId),
+  screen: createBrowserProjectsScreen({
+    openMine: () => buttons.get(OPEN_MINE),
+    sampleStart: sampleId => buttons.get(sampleStartKey(sampleId)),
+  }),
 })
-function openProject(projectId: string) {
-  latestStart += 1
-  emit('open', projectId)
-}
+const {
+  projects,
+  rows,
+  isLoaded,
+  newName,
+  deletingId,
+  erasingId,
+  isConfirmingErase,
+  projectsFolder,
+  message,
+  errorMessage,
+  loadingSampleId,
+  clashing,
+  sampleError,
+  eraseQuestion,
+  sampleButtonLabel,
+} = projectsScreen
 
-/** Always a new project: if one has the sample's name, the author is asked, never replaced or merged into. */
-async function startFromSample(sample: SampleIndexEntry) {
-  const start = ++latestStart
-  message.value = null
-  errorMessage.value = null
-  sampleError.value = null
-  clashing.value = null
-  loadingSampleId.value = sample.id
-  try {
-    let archive: Uint8Array<ArrayBuffer>
-    try {
-      archive = await props.loadSample(sample)
-    } catch {
-      const isOnHost = about !== null && isHosted(about.howItRuns)
-      sampleError.value = { sampleId: sample.id, text: text.value.sampleNotLoaded(sample.name, isOnHost) }
-      if (isOnHost) {
-        // This page may be an older release, kept on the device, whose sample the host no longer has.
-        about.recheckNewVersion()
-      }
-      return
-    }
-    if (start !== latestStart || isGone) {
-      return
-    }
-    const mine = projects.value.find(project => project.name === sample.name)
-    if (mine === undefined) {
-      await makeProject(start, archive, sample.name)
-      return
-    }
-    clashing.value = { sample, archive, mine }
-    await nextTick()
-    openMineButton?.focus()
-  } catch (error) {
-    errorMessage.value = errorText(error, locale.value)
-  } finally {
-    if (!isGone) {
-      loadingSampleId.value = null
-    }
-  }
-}
-
-async function makeProject(start: number, archive: Uint8Array<ArrayBuffer>, name: string) {
-  const project = await createProjectFromGame(props.store, archive, name, props.environment)
-  if (start === latestStart && !isGone) {
-    emit('open', project.id)
-  }
-}
-
-async function makeFreshCopy() {
-  const asked = clashing.value
-  if (asked === null || loadingSampleId.value !== null) {
-    return
-  }
-  const start = ++latestStart
-  clashing.value = null
-  loadingSampleId.value = asked.sample.id
-  try {
-    await makeProject(start, asked.archive, freshCopyName(asked.sample.name, projects.value.map(project => project.name)))
-  } catch (error) {
-    errorMessage.value = errorText(error, locale.value)
-  } finally {
-    if (!isGone) {
-      loadingSampleId.value = null
-    }
-  }
-}
-
-function openMine() {
-  if (clashing.value !== null) {
-    openProject(clashing.value.mine.id)
-  }
-}
-
-async function cancelClash() {
-  const sampleId = clashing.value?.sample.id
-  clashing.value = null
-  await nextTick()
-  if (sampleId !== undefined) {
-    startButtons.get(sampleId)?.focus()
-  }
-}
-
-function restore(fileList: FileList | null) {
-  const file = fileList?.[0]
-  if (file === undefined) {
-    return
-  }
-  return attempt(async () => {
-    const restored = await restoreBackup(props.store, new Uint8Array(await file.arrayBuffer()))
-    await refresh()
-    message.value = restored.fromGame
-      ? text.value.openedFromGame(restored.project.name, restored.chaptersLeftOut)
-      : text.value.restored(restored.project.name)
-  })
-}
-
-function remove(project: ProjectDocument) {
-  return attempt(async () => {
-    await props.store.deleteProject(project.id)
-    deletingId.value = null
-    await refresh()
-    message.value = text.value.deleted(project.name)
-  })
-}
-
-/** The project whose previews' data the author is erasing, waiting to be told what. */
-const erasingId = ref<string | null>(null)
-
-function erasePreviewData(project: ProjectDocument, erased: ErasedData) {
-  erasingId.value = null
-  return attempt(async () => {
-    await props.previewSaves.eraseGame(project.id, erased)
-    message.value = text.value.previewDataErased(project.name, erased)
-  })
-}
-
-/** Erasing what Cyberdeck keeps waits for the author to say what. */
-const isConfirmingErase = ref(false)
-
-function eraseAll(withProjects: boolean) {
-  isConfirmingErase.value = false
-  return attempt(async () => {
-    await props.previewSaves.eraseAll()
-    if (withProjects) {
-      for (const project of projects.value) {
-        await props.store.deleteProject(project.id)
-      }
-      await refresh()
-    }
-    message.value = withProjects ? text.value.everythingErased : text.value.previewsErased
-  })
-}
-
-const formatDate = (date: string) => new Date(date).toLocaleString(locale.value, { dateStyle: 'medium', timeStyle: 'short' })
+onMounted(projectsScreen.refresh)
 </script>
 
 <template>
@@ -261,7 +89,7 @@ const formatDate = (date: string) => new Date(date).toLocaleString(locale.value,
       {{ text.folderBefore }} <code>{{ projectsFolder }}</code>{{ text.folderAfter }}
       <button
         class="link-button"
-        @click="chooseFolder"
+        @click="projectsScreen.chooseFolder"
       >{{ text.changeFolder }}</button>
     </p>
     <p
@@ -270,7 +98,7 @@ const formatDate = (date: string) => new Date(date).toLocaleString(locale.value,
     >{{ text.noProject }}</p>
     <ul class="projects">
       <li
-        v-for="project in projects"
+        v-for="{ project, details, deleteQuestion } in rows"
         :key="project.id"
         class="project"
       >
@@ -278,16 +106,15 @@ const formatDate = (date: string) => new Date(date).toLocaleString(locale.value,
           v-if="deletingId === project.id"
           class="confirmation"
         >
-          <p v-if="projectsFolder !== null">{{ text.confirmDeleteFolder(project.name) }}</p>
-          <p v-else>{{ text.confirmDelete(project.name) }}</p>
+          <p>{{ deleteQuestion }}</p>
           <div class="actions">
             <button
               class="button danger"
-              @click="remove(project)"
+              @click="projectsScreen.remove(project)"
             >{{ text.delete }}</button>
             <button
               class="button"
-              @click="deletingId = null"
+              @click="projectsScreen.cancelDelete"
             >{{ common.cancel }}</button>
           </div>
         </div>
@@ -299,41 +126,37 @@ const formatDate = (date: string) => new Date(date).toLocaleString(locale.value,
           <div class="actions">
             <button
               class="button danger"
-              @click="erasePreviewData(project, { saves: false, progress: true })"
+              @click="projectsScreen.erasePreviewData(project, { saves: false, progress: true })"
             >{{ text.erasePreviewProgress }}</button>
             <button
               class="button danger"
-              @click="erasePreviewData(project, { saves: true, progress: false })"
+              @click="projectsScreen.erasePreviewData(project, { saves: true, progress: false })"
             >{{ text.erasePreviewSaves }}</button>
             <button
               class="button danger"
-              @click="erasePreviewData(project, { saves: true, progress: true })"
+              @click="projectsScreen.erasePreviewData(project, { saves: true, progress: true })"
             >{{ text.erasePreviewBoth }}</button>
             <button
               class="button"
-              @click="erasingId = null"
+              @click="projectsScreen.cancelErasePreviewData"
             >{{ common.cancel }}</button>
           </div>
         </div>
         <template v-else>
           <button
             class="open-project"
-            @click="openProject(project.id)"
+            @click="projectsScreen.open(project.id)"
           >
             <span class="project-name">{{ project.name }}</span>
-            <span class="muted">
-              {{ common.chapterCount(project.chapterOrder.length) }}
-              · {{ text.languages(languagesOf(project).map(code => languageName(code, locale) ?? code)) }}
-              · {{ text.changedOn(formatDate(project.updatedAt)) }}
-            </span>
+            <span class="muted">{{ details }}</span>
           </button>
           <button
             class="link-button"
-            @click="erasingId = project.id; deletingId = null"
+            @click="projectsScreen.askErasePreviewData(project.id)"
           >{{ text.erasePreviewData }}</button>
           <button
             class="link-button"
-            @click="deletingId = project.id; erasingId = null"
+            @click="projectsScreen.askDelete(project.id)"
           >{{ text.delete }}</button>
         </template>
       </li>
@@ -342,7 +165,7 @@ const formatDate = (date: string) => new Date(date).toLocaleString(locale.value,
     <h2 class="section-title">{{ text.newProject }}</h2>
     <form
       class="new-project"
-      @submit.prevent="create"
+      @submit.prevent="projectsScreen.create"
     >
       <label class="field name">
         <span>{{ text.name }}</span>
@@ -375,28 +198,28 @@ const formatDate = (date: string) => new Date(date).toLocaleString(locale.value,
           <p>{{ text.sampleExists(sample.name) }}</p>
           <div class="actions">
             <button
-              :ref="setOpenMineButton"
+              :ref="element => buttons.keep(OPEN_MINE, element)"
               class="button primary"
-              @click="openMine"
+              @click="projectsScreen.openMine"
             >{{ text.openMine }}</button>
             <button
               class="button"
-              @click="makeFreshCopy"
+              @click="projectsScreen.makeFreshCopy"
             >{{ text.freshCopy }}</button>
             <button
               class="button"
-              @click="cancelClash"
+              @click="projectsScreen.cancelClash"
             >{{ common.cancel }}</button>
           </div>
         </div>
         <button
           v-else
-          :ref="element => setStartButton(sample.id, element)"
+          :ref="element => buttons.keep(sampleStartKey(sample.id), element)"
           class="button"
           :disabled="loadingSampleId !== null"
-          @click="startFromSample(sample)"
+          @click="projectsScreen.startFromSample(sample)"
         >
-          {{ loadingSampleId === sample.id ? text.loadingSample : text.startFromSample }}
+          {{ sampleButtonLabel(sample.id) }}
         </button>
         <p
           v-if="sampleError?.sampleId === sample.id"
@@ -415,7 +238,7 @@ const formatDate = (date: string) => new Date(date).toLocaleString(locale.value,
       <input
         type="file"
         accept=".zip,application/zip"
-        @change="restore(($event.target as HTMLInputElement).files)"
+        @change="projectsScreen.restore(($event.target as HTMLInputElement).files?.[0])"
       >
     </label>
     <p class="muted">{{ text.backupReplaces }}</p>
@@ -424,26 +247,26 @@ const formatDate = (date: string) => new Date(date).toLocaleString(locale.value,
       <button
         v-if="!isConfirmingErase"
         class="link-button"
-        @click="isConfirmingErase = true"
+        @click="projectsScreen.askEraseAll"
       >{{ text.eraseAll }}</button>
       <div
         v-else
         class="confirmation"
       >
-        <p>{{ text.confirmErase }} {{ projectsFolder !== null ? text.confirmEraseFolders : text.confirmEraseBrowser }}</p>
+        <p>{{ eraseQuestion }}</p>
         <div class="actions">
           <button
             class="button"
-            @click="eraseAll(false)"
+            @click="projectsScreen.eraseAll(false)"
           >{{ text.erasePreviews }}</button>
           <button
             class="button danger"
             :disabled="projects.length === 0"
-            @click="eraseAll(true)"
+            @click="projectsScreen.eraseAll(true)"
           >{{ text.eraseEverything }}</button>
           <button
             class="button"
-            @click="isConfirmingErase = false"
+            @click="projectsScreen.cancelEraseAll"
           >{{ common.cancel }}</button>
         </div>
       </div>

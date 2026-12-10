@@ -1,18 +1,19 @@
 import { safeFileName as fileNameFor } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
-import { onUnmounted, shallowRef } from 'vue'
+import { onScopeDispose, shallowRef } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
+import type { DownloadLinks } from './editorSurroundings'
 
 /** Word and Notepad recognise UTF-8 text by this mark. The import ignores it. */
 const BYTE_ORDER_MARK = '\uFEFF'
 
 /** A file made in the page, offered as a download link until replaced or the screen closes. */
-export function usePreparedDownload() {
+export function usePreparedDownload(links: DownloadLinks) {
   const prepared = shallowRef<{ fileName: string; url: string; byteSize: number } | null>(null)
 
   function forget() {
     if (prepared.value !== null) {
-      URL.revokeObjectURL(prepared.value.url)
+      links.revoke(prepared.value.url)
       prepared.value = null
     }
   }
@@ -20,15 +21,17 @@ export function usePreparedDownload() {
   /** Archives are bytes. Text is written as UTF-8. */
   function offer(fileName: string, content: Uint8Array<ArrayBuffer> | string) {
     forget()
-    const blob = typeof content === 'string'
-      ? new Blob([BYTE_ORDER_MARK + content], { type: 'text/plain;charset=utf-8' })
-      : new Blob([content], { type: 'application/zip' })
-    prepared.value = { fileName, url: URL.createObjectURL(blob), byteSize: blob.size }
+    const link = typeof content === 'string'
+      ? links.create(BYTE_ORDER_MARK + content, 'text/plain;charset=utf-8')
+      : links.create(content, 'application/zip')
+    prepared.value = { fileName, ...link }
   }
 
-  onUnmounted(forget)
+  onScopeDispose(forget)
   return { prepared, offer, forget }
 }
+
+export type PreparedDownload = ReturnType<typeof usePreparedDownload>
 
 export function formatSize(byteSize: number, locale: Locale): string {
   const text = commonMessages[locale]

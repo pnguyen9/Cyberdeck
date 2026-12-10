@@ -33,6 +33,7 @@ import {
 import { computed, onMounted, onUnmounted, ref, shallowRef, watch, watchEffect } from 'vue'
 import { appMessages } from './i18n/appMessages'
 import { browserCloseWarning } from './platform/browserCloseWarning'
+import { browserDownloadLinks } from './platform/browserDownloadLinks'
 import { browserFontWidth } from './platform/browserFontWidth'
 import { createDesktopProjectStore } from './projects/desktopProjectStore'
 import type { EditorSurroundings } from './projects/editorSurroundings'
@@ -76,6 +77,7 @@ const editorSurroundings: EditorSurroundings = {
   textboxLayout: createBrowserTextboxLayout(),
   measureFontWidth: browserFontWidth,
   warnBeforeClosing: browserCloseWarning,
+  downloadLinks: browserDownloadLinks,
 }
 const store = desktop === undefined ? createIndexedDbProjectStore() : createDesktopProjectStore(desktop, location.origin)
 /** Previews save in the browser, apart from the profiles of Datajack. */

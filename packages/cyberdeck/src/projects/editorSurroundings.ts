@@ -18,6 +18,14 @@ export type FontWidthMeasurer = (bytes: Uint8Array<ArrayBuffer>) => Promise<numb
  */
 export type CloseWarning = (hasChanges: () => boolean) => () => void
 
+/** Links to files made in the page, which the author downloads by following them. */
+export interface DownloadLinks {
+  /** A link to a file holding `content`, of the media type given, with the file's size in bytes. */
+  create: (content: Uint8Array<ArrayBuffer> | string, mediaType: string) => { url: string; byteSize: number }
+  /** Lets go of the file a link held. */
+  revoke: (url: string) => void
+}
+
 /** What the tabs of an open project work with, given by the application's root. */
 export interface EditorSurroundings {
   now: EditorClock
@@ -27,6 +35,7 @@ export interface EditorSurroundings {
   textboxLayout: PageLayout
   measureFontWidth: FontWidthMeasurer
   warnBeforeClosing: CloseWarning
+  downloadLinks: DownloadLinks
 }
 
 const EDITOR_SURROUNDINGS: InjectionKey<EditorSurroundings> = Symbol('editor surroundings')

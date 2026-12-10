@@ -222,7 +222,8 @@ Medium (M), presenters with tests:
   with tests, and a `useMapView` presenter (page turns, focus, highlights).
 - A10. SettingsPanel: `useRebinding` presenter over the keyboard port, with tests.
 - A11. Cyberdeck views: `useStoryLevel`, `useProjectsScreen`, then the Import, Definitions,
-  Cast and Index tabs (one task per one or two views).
+  Cast and Index tabs (one task per one or two views). Split: A11a StoryLevel and ProjectsView
+  (done); A11b ImportTab and DefinitionsTab; A11c CastTab and IndexTab.
 - A12. Datajack views: `usePinDialog`, `useProfilesScreen`.
 - A13. Roots: `useGameSettings` (datajack App.vue 110–234) and `usePreviewMap` (cyberdeck App.vue
   58–132).
@@ -959,3 +960,19 @@ One line per task, added in the task's own commit.
   files, SettingsPanel's size warning left. Web checks pass (11 run): player-settings, game-settings, library-settings,
   panel-focus, menu-buttons, interface-size, grid-inputs-motion, shortcuts, names-timed-accessibility,
   library-per-profile, library-web. Next: task A11.
+- Task A11a (2026-12-10): StoryLevel's and ProjectsView's presenters. `useStoryLevel` (`projects/storyboard/useStoryLevel.ts`)
+  owns the card focused, the cut chapter and the board's keys (`runAction` says whether a key was used), moving, adding and
+  previewing chapters; it composes `useStoryCards` (`storyboard/useStoryCards.ts`: the routes, scene cards and each card's
+  note, worded there) and `useStoryLevelInspector` (`storyboard/useStoryLevelInspector.ts`: the title and summary,
+  renaming, the question before removing, the text export and the condition, its problems worded). The board's focus and
+  scrolling go through the `StoryLevelScreen` port, adapter `platform/browserStoryLevelScreen.ts`. `useProjectsScreen`
+  (`projects/useProjectsScreen.ts`) owns the list (each row's details and delete question worded), creating, starting from a
+  sample with its clash question, restoring (a `Blob`), deleting and erasing, and the messages; the focus after a clash
+  through the `ProjectsScreen` port, adapter `platform/browserProjectsScreen.ts`. In-scope gap fixed: `usePreparedDownload`
+  made object URLs itself; it now takes a `DownloadLinks` port (`EditorSurroundings.downloadLinks`, adapter
+  `platform/browserDownloadLinks.ts`, given by App.vue; ExportTab and ProjectEditor pass it too) and lets go of its link on
+  scope disposal, so presenters using it test without a component. StoryLevel: 708 lines to 484 (its script 284 to 91);
+  ProjectsView: 557 to 380 (its script 243 to 71). Tests: 966 (`storyLevel` 8, `projectsScreen` 7); typecheck passes; ESLint
+  0 errors and 0 warnings on the changed files. Web checks pass (18 run): chapter-conditions, docx, editor-erase, editor-web, languages, page-edit,
+  plain-prose, project-from-game, samples-new-project, samples-shelf, scenes, storyboard, story-level-graph-blocks, text,
+  without-text, online, shortcuts, split-web. Next: task A11b (ImportTab, DefinitionsTab).

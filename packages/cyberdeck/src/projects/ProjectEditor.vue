@@ -109,7 +109,7 @@ function removeShownLanguage() {
 }
 
 const renaming = ref<string | null>(null)
-const backupDownload = usePreparedDownload()
+const backupDownload = usePreparedDownload(props.surroundings.downloadLinks)
 const { shortcuts, isPanelOpen, openPanel } = useShortcuts()
 
 async function confirmRename() {

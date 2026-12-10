@@ -16,8 +16,9 @@ const excludedChapterIds = ref<string[]>([])
 /** What players see of the chapters left out: their titles, how many there are, or nothing. */
 const leftOutChapters = ref<LeftOutChapters>('counted')
 const LEFT_OUT_CHOICES: readonly LeftOutChapters[] = ['named', 'counted', 'hidden']
-const download = usePreparedDownload()
-const textDownload = usePreparedDownload()
+const { now, textboxLayout: layout, downloadLinks } = useEditorSurroundings()
+const download = usePreparedDownload(downloadLinks)
+const textDownload = usePreparedDownload(downloadLinks)
 const locale = useLocale()
 const text = useMessages(detailsMessages)
 const common = useMessages(commonMessages)
@@ -61,7 +62,6 @@ function setIncluded(chapterId: string, isIncluded: boolean) {
 }
 
 const settings = useEditorSettings()
-const { now, textboxLayout: layout } = useEditorSurroundings()
 
 function exportStoryText() {
   textDownload.offer(
