@@ -497,6 +497,25 @@ Shape, to settle in the task:
   could swallow it (do nothing, or mark the nearest tile), with or without the option.
 - Covered by a web check (a right click between two tiles) and the Minesweeper sample.
 
+### Picture tags on a decision a choice made (asked 2026-12-11)
+
+A picture tag naming a decision's value (`[bg: {Place}]`, `[enter: card1 {Card}]`, `[illustration: {Scene}]`)
+is checked only against decisions declared with `[decision: Place = beach | forest]`. A decision that only a
+choice made (`[choice: Place]` with `> Go to the beach = beach` options, no `[decision]` line) is reported as
+`unknownDecision` on the tag, although everywhere else (`[if: Place is beach]`, `[set]`) a choice declares its
+decision with its options' values (`importer/checkReferences.ts`, the note on choices; found by R12b).
+
+- A tag value on a decision a choice made works as on a declared one: the tag's entries are made for the
+  values of the choice's options (each waiting for its file in Cast & files), the game carries them all. The
+  `[decision]` line stays the way to fix the values in advance, so an author need not list them twice.
+- Where several choices on the same decision offer different values, the entries cover all of them.
+- Tests in core for exactly this story (no `[decision]` line, the tag after and before the choice), and the
+  guide's table line for picture tags saying a choice's decision works too.
+- Then look through the samples (`docs/sample/`) and the games shipped with the apps for `[decision]` lines
+  written only so that a picture tag would accept the decision: simplify those the maintainer agrees to, each
+  sample's check still passing and its built-in archive rebuilt.
+- For the next CHANGELOG (with the Datajack version it needs, if the game format changes).
+
 ## Progress
 
 One line per task, added in the task's own commit.
