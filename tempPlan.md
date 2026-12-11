@@ -371,6 +371,11 @@ wrong way, and god functions in core. One task per fresh agent, in this order, t
   `sampleReport` mapping, `installSample` wiring and new-version check into `useSampleShelf` /
   the library presenters; template split (header, grid, game panel). `readProfileFile`
   (`datajack/src/profiles/profileFile.ts:175`, complexity 42) split into validate, decode, apply.
+- R8b (S, left by R8 at 590291e). LibraryView's toolbar file inputs empty themselves by hand after
+  a pick, and its drop handling reads the event in the view: data-driven inputs (a key that
+  renews the input, or the screen adapter) and the drop through `browserLibraryScreen`.
+  ProfilesView and PinDialog keep their own `.actions` and `.confirmation` styles: use R8's
+  `ActionRow.vue` and `LibraryQuestion.vue` (moved where both apps' profile screens can reach them).
 - R9 (M). `stage/src/look/`: applying the look to the DOM (`style.setProperty`, the theme-color
   meta through `querySelector`/`createElement`, `appLook.ts:395-420`) as
   `platform/browserLook.ts`; the Storage-backed store in its own module; `appLook.ts` pure.
