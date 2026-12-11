@@ -168,9 +168,9 @@ export function createTouchTracker(handlers: {
         /** Whether the click arriving at this moment followed a long press or a swipe, and is not a tap. */
         swallowsClick: () => clicks.take(),
         /**
-     * Whether a menu event comes from a finger. Android sends one on a long press, but the tracker
-     * tells long presses itself, the same way on every device.
-     */
+         * Whether a menu event comes from a finger. Android sends one on a long press, but the tracker
+         * tells long presses itself, the same way on every device.
+         */
         isFromTouch(event: MouseEvent): boolean {
             return fingersDown > 0 || ('pointerType' in event && event.pointerType === 'touch') || event.timeStamp - lastLiftTime < 300
         },

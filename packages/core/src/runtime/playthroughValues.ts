@@ -77,9 +77,9 @@ export class PlaythroughValues {
     }
 
     /**
-   * A bound in the units of the counter asked for: a number as stored, or what a counter holds now,
-   * rounded towards the inside when it keeps more decimals.
-   */
+     * A bound in the units of the counter asked for: a number as stored, or what a counter holds now,
+     * rounded towards the inside when it keeps more decimals.
+     */
     boundOf(held: PlaythroughHeld, bound: StoredAskBound | null, askedCounterId: string, rounding: 'up' | 'down'): number | null {
         if (bound === null) {
             return null

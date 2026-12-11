@@ -11,9 +11,9 @@ export default async function check(page, { url }) {
     await openEveryPathMap(page, url)
 
     /**
-   * What the view shows: where it is scrolled, the columns and rows wholly in view (by the left and
-   * top of their cards, in the map), and the strips at its edges.
-   */
+     * What the view shows: where it is scrolled, the columns and rows wholly in view (by the left and
+     * top of their cards, in the map), and the strips at its edges.
+     */
     const view = () => page.evaluate(`(() => {
     const scroller = document.querySelector('.map-scroll')
     const nodes = [...scroller.querySelectorAll('.node')]

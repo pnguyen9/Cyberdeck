@@ -41,9 +41,9 @@ export interface ImportOptions {
     /** The text goes inside a loop, a page edited there for instance: `[break]` belongs. */
     isInsideLoop?: boolean
     /**
-   * How much wider than normal the project's styles draw text, by class name (`styleClassName`):
-   * a paragraph holding one is cut as if all of it were that wide, so that its pages always fit.
-   */
+     * How much wider than normal the project's styles draw text, by class name (`styleClassName`):
+     * a paragraph holding one is cut as if all of it were that wide, so that its pages always fit.
+     */
     styleWidthScales?: ReadonlyMap<string, number>
     /** What each value of the project may show (`possibleValues`), for the `{…}` of pages. */
     possibleValues?: PossibleValues
@@ -182,9 +182,9 @@ class TextImporter {
     }
 
     /**
-   * Reports stage directives missing what they need, and those that would create a character
-   * while their name looks like a misspelled keyword (`[backgound: rooftop]`).
-   */
+     * Reports stage directives missing what they need, and those that would create a character
+     * while their name looks like a misspelled keyword (`[backgound: rooftop]`).
+     */
 
     /** Warns about endless loops, and once per run of nodes never reached, at its first one: a new chapter starts a new run. */
     private checkReadingFlow() {
@@ -332,10 +332,10 @@ class TextImporter {
     }
 
     /**
-   * Takes the `[style]` directives out of the line: declarations, which must be alone on it, and
-   * the markers of styled parts, which become spans of the paragraph text. A style lasts until
-   * `[style: none]`, another style, or the end of the paragraph.
-   */
+     * Takes the `[style]` directives out of the line: declarations, which must be alone on it, and
+     * the markers of styled parts, which become spans of the paragraph text. A style lasts until
+     * `[style: none]`, another style, or the end of the paragraph.
+     */
     private takeStyleDirectives(parsedLine: ParsedLine, lineNumber: number): StyleSpan[] {
         const markers = [
             ...parsedLine.directivesBefore.filter(directive => directive.name === 'style').map(directive => ({ directive, offset: 0 })),
@@ -534,10 +534,10 @@ class TextImporter {
     }
 
     /**
-   * Definitions written above the first heading of a text with headings belong to none of its
-   * chapters. They belong to the whole story, as an export writes them. They stay declared, and only
-   * their place is dropped.
-   */
+     * Definitions written above the first heading of a text with headings belong to none of its
+     * chapters. They belong to the whole story, as an export writes them. They stay declared, and only
+     * their place is dropped.
+     */
     private dropPreamble() {
         const preamble = this.untitledChapter
         const hasHeadings = this.result.chapters.length + this.result.scenes.length > (preamble === null ? 0 : 1)

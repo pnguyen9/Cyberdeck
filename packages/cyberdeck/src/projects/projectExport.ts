@@ -42,9 +42,9 @@ export class ProjectExport {
     constructor(private readonly dependencies: ProjectExportDependencies) {}
 
     /**
-   * The game players download: the chapters chosen and the files they use, in the languages chosen
-   * (every one by default), the story's first among them.
-   */
+     * The game players download: the chapters chosen and the files they use, in the languages chosen
+     * (every one by default), the story's first among them.
+     */
     exportGame(
         release: string,
         includedChapterIds: readonly string[],
@@ -67,10 +67,10 @@ export class ProjectExport {
     }
 
     /**
-   * The whole story as text, with its decisions declared, to become a project again. Or chapters or
-   * scenes as text, to replace their own after editing. With the layout the pages were cut for,
-   * paragraphs read as written.
-   */
+     * The whole story as text, with its decisions declared, to become a project again. Or chapters or
+     * scenes as text, to replace their own after editing. With the layout the pages were cut for,
+     * paragraphs read as written.
+     */
     exportText(chapterIds: readonly string[] | null, paragraphsAsWrittenFor: PageLayout | null = null): string {
         const project = this.dependencies.project()
         const chapters = this.dependencies.chapters()
@@ -99,11 +99,11 @@ export class ProjectExport {
     }
 
     /**
-   * The story ready to play at a page or choice, as a save made there would resume it. A path to it
-   * is searched from the start of its chapter, then from the start of the story, then with every
-   * memory and ending taken as known. `note` says when the path is only possible that last way, or
-   * when there is none at all.
-   */
+     * The story ready to play at a page or choice, as a save made there would resume it. A path to it
+     * is searched from the start of its chapter, then from the start of the story, then with every
+     * memory and ending taken as known. `note` says when the path is only possible that last way, or
+     * when there is none at all.
+     */
     async previewFrom(
         chapterId: string,
         nodeId: string,

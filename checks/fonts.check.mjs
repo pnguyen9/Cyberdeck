@@ -25,16 +25,17 @@ export default async function check(page, { url, output }) {
     await page.clickButton('Cast & files', '.tab')
     await page.waitFor('.drop-zone .file-input')
     await page.setFiles('.drop-zone .file-input', [fontFile])
-    await pause(1500)
-    page.check('the font file becomes a font of its name', await page.statusText(), '1 file added: Typewriter.ttf → Font Typewriter.')
-    const shown = await page.evaluate(`[...document.querySelectorAll('.cast .entry')]
+    await page.checkSoon('the font file becomes a font of its name', page.statusText, '1 file added: Typewriter.ttf → Font Typewriter.', 30000)
+    await page.checkSoon(
+        "it is named for the CSS, and measured wider than the text box's font",
+        async () => {
+            const shown = await page.evaluate(`[...document.querySelectorAll('.cast .entry')]
     .map(entry => entry.textContent.replace(/\\s+/g, ' ').trim())
     .find(text => text.includes('Typewriter'))`)
-    const percent = Number(/(\d+) % as wide/.exec(shown ?? '')?.[1])
+            const percent = Number(/(\d+) % as wide/.exec(shown ?? '')?.[1])
 
-    page.check(
-        "it is named for the CSS, and measured wider than the text box's font",
-        [shown?.startsWith('font-family: "Typewriter"'), percent > 110],
+            return [shown?.startsWith('font-family: "Typewriter"'), percent > 110]
+        },
         [true, true],
     )
     await page.screenshot('fonts')
@@ -43,30 +44,29 @@ export default async function check(page, { url, output }) {
     await page.waitFor('.definitions textarea.css')
     await page.setValue('.definitions textarea.css', '.typed { font-family: "Typewriter", monospace }')
     await page.clickButton('Save the CSS', '.button')
-    await pause(300)
+    await page.waitUntil(`document.querySelector('[role=status]')?.textContent.startsWith('The CSS is saved') === true`)
 
     await page.clickButton('Import', '.tab')
     await page.waitFor('.import .source')
     await page.setValue('.import .source', PARAGRAPH)
-    await pause(800)
-    const plainPages = await page.evaluate(
-        `Number(/(\\d+) pages?/.exec(document.querySelector('.import p.muted:last-of-type')?.textContent ?? '')?.[1])`,
-    )
+    // The import's summary counts the pages once the text is read, a moment after it changes.
+    const shownPages = `Number(/(\\d+) pages?/.exec(document.querySelector('.import p.muted:last-of-type')?.textContent ?? '')?.[1])`
+
+    await page.waitUntil(`${shownPages} > 0`)
+    const plainPages = await page.evaluate(shownPages)
 
     await page.setValue('.import .source', `[style: typed]${PARAGRAPH}`)
-    await pause(800)
-    const typedPages = await page.evaluate(
-        `Number(/(\\d+) pages?/.exec(document.querySelector('.import p.muted:last-of-type')?.textContent ?? '')?.[1])`,
+    await page.checkSoon(
+        'the same paragraph in the wider font is cut into more pages',
+        async () => [plainPages, await page.evaluate(shownPages)],
+        [1, 2],
     )
-
-    page.check('the same paragraph in the wider font is cut into more pages', [plainPages, typedPages], [1, 2])
     await page.clickButton('Import', '.import-actions .button')
-    await pause(800)
+    await page.waitUntil(`document.querySelector('[role=status]')?.textContent.startsWith('Imported') === true`)
 
     await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport .textbox')
-    await pause(1200)
-    page.check('the preview draws the text in the font, loaded from the project', await page.evaluate(`(() => {
+    await page.checkSoon('the preview draws the text in the font, loaded from the project', () => page.evaluate(`(() => {
     const run = document.querySelector('.viewport .textbox .text .author-typed')
     return [getComputedStyle(run).fontFamily.startsWith('Typewriter'), document.fonts.check('44px "Typewriter"')]
   })()`), [true, true])

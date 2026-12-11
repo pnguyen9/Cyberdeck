@@ -214,9 +214,9 @@ export function useCastTab(dependencies: CastTabDependencies) {
     }
 
     /**
-   * How a character's pictures are drawn, or `project` to draw them as the project does. With no
-   * character, the project's own way.
-   */
+     * How a character's pictures are drawn, or `project` to draw them as the project does. With no
+     * character, the project's own way.
+     */
     function setFraming(characterId: string | null, value: string) {
         return act(() => open.setFraming(characterId, framingOf(value)))
     }

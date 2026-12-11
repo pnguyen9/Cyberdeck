@@ -11,9 +11,9 @@ export class DecisionRegistry {
     }
 
     /**
-   * A declaration: creates the decision, or gives one declared again its values, those it already
-   * had keeping their identifiers. `checkReferences` made sure no value dropped is still used.
-   */
+     * A declaration: creates the decision, or gives one declared again its values, those it already
+     * had keeping their identifiers. `checkReferences` made sure no value dropped is still used.
+     */
     declare(name: string, valueNames: string[], multiple: boolean, lasting: boolean) {
         const index = this.decisions.findIndex(candidate => normalizeName(candidate.name) === normalizeName(name))
         const existing = this.decisions[index]

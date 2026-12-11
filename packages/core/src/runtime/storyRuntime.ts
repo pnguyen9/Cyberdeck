@@ -49,10 +49,10 @@ const CUE_TYPES: ReadonlySet<StageCommand['type']> = new Set(['sound', 'voice', 
 /** Where a playthrough stands, enough to resume it: what saves are made of. */
 export interface RuntimeState {
     /**
-   * The page or choice shown. Null at the end of the story. Inside a scene, `playedFrom` holds the
-   * plays it was reached through, outermost first. The first one is in the chapter, and tells where
-   * to go back to.
-   */
+     * The page or choice shown. Null at the end of the story. Inside a scene, `playedFrom` holds the
+     * plays it was reached through, outermost first. The first one is in the chapter, and tells where
+     * to go back to.
+     */
     page: { chapterId: string; nodeId: string; playedFrom?: string[] } | null
     decisions: DecisionState
     counters: CounterState
@@ -102,9 +102,9 @@ export class StoryRuntime {
     private pagesById: ReadonlyMap<string, StoredPage> | undefined
     private frames: Frame[] = []
     /**
-   * One-off effects reached since the interface last took them. There are none while coming back to
-   * a stop already played.
-   */
+     * One-off effects reached since the interface last took them. There are none while coming back to
+     * a stop already played.
+     */
     private queuedCues: Cue[] = []
     private isReplaying = false
     private appliedInlineCommandCount = 0
@@ -166,9 +166,9 @@ export class StoryRuntime {
     }
 
     /**
-   * Gives the runtime the player's clock, and how long the profile was away from the game, in
-   * minutes: the clock's counters read them as the story plays. Without it, they hold 0.
-   */
+     * Gives the runtime the player's clock, and how long the profile was away from the game, in
+     * minutes: the clock's counters read them as the story plays. Without it, they hold 0.
+     */
     useClock(clock: PlayerClock) {
         this.clockCounters.use(clock)
     }
@@ -184,11 +184,11 @@ export class StoryRuntime {
     }
 
     /**
-   * Changes a value by hand, as an author testing the story may. The value may be a decision, a
-   * counter or a name given. It may also be what the profile remembers or the endings it has seen,
-   * which no single playthrough could give. The page shown stays as it is, and what follows reads
-   * the new value.
-   */
+     * Changes a value by hand, as an author testing the story may. The value may be a decision, a
+     * counter or a name given. It may also be what the profile remembers or the endings it has seen,
+     * which no single playthrough could give. The page shown stays as it is, and what follows reads
+     * the new value.
+     */
     change(change: HeldChange) {
         const snapshot = this.currentSnapshot
 
@@ -255,10 +255,10 @@ export class StoryRuntime {
     }
 
     /**
-   * Resumes a playthrough. When the saved page no longer exists (the story was updated), resumes
-   * at the start of its chapter, or failing that of the story, keeping the decisions made. There
-   * is nothing to go back to before the restored stop.
-   */
+     * Resumes a playthrough. When the saved page no longer exists (the story was updated), resumes
+     * at the start of its chapter, or failing that of the story, keeping the decisions made. There
+     * is nothing to go back to before the restored stop.
+     */
     restoreState(state: RuntimeState): RestoreOutcome {
         this.isReplaying = true
         this.queuedCues = []
@@ -310,9 +310,9 @@ export class StoryRuntime {
     }
 
     /**
-   * The gauges on the stage as they show now: each counter's share of its maximum, from 0 to 1, its
-   * label with the values in it, and its numbers when it shows them.
-   */
+     * The gauges on the stage as they show now: each counter's share of its maximum, from 0 to 1, its
+     * label with the values in it, and its numbers when it shows them.
+     */
     gaugesShown(): ShownGauge[] {
         const reading = { values: this.values, held: this.currentSnapshot, counterNames: this.counterNames, valueOf: this.valueOf() }
 
@@ -332,9 +332,9 @@ export class StoryRuntime {
     }
 
     /**
-   * Returns to the previous stop as it was when reached: stage, decisions and page. Going
-   * back past a choice undoes it, so that the player may pick another option.
-   */
+     * Returns to the previous stop as it was when reached: stage, decisions and page. Going
+     * back past a choice undoes it, so that the player may pick another option.
+     */
     back() {
         if (!this.canGoBack) {
             return
@@ -354,11 +354,11 @@ export class StoryRuntime {
     }
 
     /**
-   * Called as the typewriter shows the page text. Applies the tags due up to `offset`: first those
-   * before the text that a `[wait]` held back, then those written in the text up to there. Returns
-   * them, so that the interface can act on the ones it handles itself, such as `wait`. With
-   * `untilWait`, it stops after the first `[wait]`, so that what follows plays once the wait is over.
-   */
+     * Called as the typewriter shows the page text. Applies the tags due up to `offset`: first those
+     * before the text that a `[wait]` held back, then those written in the text up to there. Returns
+     * them, so that the interface can act on the ones it handles itself, such as `wait`. With
+     * `untilWait`, it stops after the first `[wait]`, so that what follows plays once the wait is over.
+     */
     reachOffset(offset: number, untilWait = false): StageCommand[] {
         const step = this.currentSnapshot.step
 
@@ -391,9 +391,9 @@ export class StoryRuntime {
     }
 
     /**
-   * The sounds, voices, videos, shakes and flashes to play now: those reached since the last call, going forward.
-   * Coming back to a stop, by going back or restoring a save, plays none until the story moves on.
-   */
+     * The sounds, voices, videos, shakes and flashes to play now: those reached since the last call, going forward.
+     * Coming back to a stop, by going back or restoring a save, plays none until the story moves on.
+     */
     takeCues(): Cue[] {
         const cues = this.queuedCues
 
@@ -402,9 +402,9 @@ export class StoryRuntime {
     }
 
     /**
-   * In full-screen text, the pages of the screen shown, oldest first and the current one last. Empty
-   * in a text box. Pages that the story does not have any more after an update are left out.
-   */
+     * In full-screen text, the pages of the screen shown, oldest first and the current one last. Empty
+     * in a text box. Pages that the story does not have any more after an update are left out.
+     */
     screenfulPages(): StoredPage[] {
         // The stop as recorded, before its inline commands: a `[clear]` in the text takes effect at the next page.
         const stage = this.history.recordedStage ?? this.currentSnapshot.stage
@@ -450,9 +450,9 @@ export class StoryRuntime {
     }
 
     /**
-   * Gives the number asked for, in the counter's units, kept within the bounds. Null takes the
-   * number proposed.
-   */
+     * Gives the number asked for, in the counter's units, kept within the bounds. Null takes the
+     * number proposed.
+     */
     answerNumber(units: number | null) {
         const step = this.currentSnapshot.step
 
@@ -545,10 +545,10 @@ export class StoryRuntime {
     }
 
     /**
-   * The next node to play, the frames moved past it. Undefined for a move that reaches no node yet:
-   * into the next chapter (skipped when its condition does not hold), back to a loop's start, out of
-   * a finished list. `end` past the last chapter.
-   */
+     * The next node to play, the frames moved past it. Undefined for a move that reaches no node yet:
+     * into the next chapter (skipped when its condition does not hold), back to a loop's start, out of
+     * a finished list. `end` past the last chapter.
+     */
     private nextNode(): StoredNode | 'end' | undefined {
         const frame = this.frames.at(-1)
 

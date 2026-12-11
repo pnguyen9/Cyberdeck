@@ -25,9 +25,9 @@ export interface ProjectModel {
     /** Why the last change failed. */
     errorMessage: Readonly<Ref<string | null>>
     /**
-   * Runs a change, then shows the project as stored. An error becomes the message shown. Resolves to
-   * whether it succeeded.
-   */
+     * Runs a change, then shows the project as stored. An error becomes the message shown. Resolves to
+     * whether it succeeded.
+     */
     act: (change: () => Promise<unknown>, successMessage?: string | (() => string)) => Promise<boolean>
     /** Shows a message of its own, in place of the one the last change left. */
     tell: (message: string) => void

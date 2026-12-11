@@ -1,6 +1,6 @@
 // Illustrations: made in Cyberdeck with their file, shown over the stage when Datajack plays the game,
 // and collected in the game's gallery, those not seen yet locked.
-import { createProfile, exportGame, installGame, openGame, pause, shownStep } from './harness.mjs'
+import { createProfile, exportGame, installGame, openGame, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -25,14 +25,15 @@ export default async function check(page, { url, assets, serve }) {
     await page.waitFor('.import .source')
     await page.evaluate(`document.querySelector('.import .source').focus()`)
     await page.typeText(STORY)
-    await pause(600)
+    await page.waitFor('.import-actions .button:not([disabled])')
     await page.clickButton('Import', '.import-actions .button')
-    await pause(800)
+    await page.waitUntil(`document.querySelector('[role=status]')?.textContent.startsWith('Imported') === true`)
     await page.clickButton('Cast & files', '.tab')
     await page.waitFor('.drop-zone .file-input')
     // Any image does for the test: the background's picture stands in for the illustration's too.
     await page.setFiles('.drop-zone .file-input', [`${assets}/Rooftop.svg`])
-    await pause(800)
+    // The status appears once the file is stored.
+    await page.waitFor('.message[role=status]', 30000)
     page.check(
         'Cast & files lists the illustrations',
         await page
@@ -51,22 +52,22 @@ export default async function check(page, { url, assets, serve }) {
         true,
     )
     await page.clickButton('Play', '.button')
-    await page.waitFor('.viewport')
-    await pause(600)
+    await page.waitUntil(`document.querySelector('.viewport .text')?.textContent === 'The roof, at dawn.'`)
     await page.press(' ')
     await page.press(' ')
-    await pause(900)
-    page.check(
+    await page.checkSoon(
         'the illustration covers the stage',
-        [await shownStep(page), await page.evaluate(`document.querySelector('.viewport .illustration .illustration-label')?.textContent`)],
+        async () => [
+            await shownStep(page),
+            await page.evaluate(`document.querySelector('.viewport .illustration .illustration-label')?.textContent`),
+        ],
         ['The sun came up over the city.', 'Rooftop sunrise'],
     )
     await page.screenshot('illustration')
     await page.press('Escape')
-    await pause(800)
-    page.check(
+    await page.checkSoon(
         'back in the library, one is seen',
-        (await page.evaluate(`document.querySelector('.chapters')?.textContent`))?.includes('illustrations seen: 1 of 2'),
+        async () => (await page.evaluate(`document.querySelector('.chapters')?.textContent`))?.includes('illustrations seen: 1 of 2'),
         true,
     )
 
@@ -80,14 +81,16 @@ export default async function check(page, { url, assets, serve }) {
     )
     await page.screenshot('gallery')
     await page.evaluate(`document.querySelector('.gallery .tile').click()`)
-    await pause(200)
-    page.check('a seen one opens on the whole screen', await page.evaluate(`document.querySelector('.gallery .shown') !== null`), true)
+    await page.checkSoon(
+        'a seen one opens on the whole screen',
+        () => page.evaluate(`document.querySelector('.gallery .shown') !== null`),
+        true,
+    )
     await page.press('Escape')
     await page.press('Escape')
-    await pause(300)
-    page.check(
+    await page.checkSoon(
         'Escape goes back to the library',
-        await page.evaluate(`document.querySelector('.gallery') === null && document.querySelector('.games') !== null`),
+        () => page.evaluate(`document.querySelector('.gallery') === null && document.querySelector('.games') !== null`),
         true,
     )
 }

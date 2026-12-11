@@ -29,7 +29,8 @@ export default async function check(page, { url, assets, output }) {
     await page.clickButton('Cast & files', '.tab')
     await page.waitFor('.drop-zone .file-input')
     await page.setFiles('.drop-zone .file-input', [frame, `${assets}/Rooftop.svg`, `${assets}/marie.svg`])
-    await pause(1200)
+    // The status appears once every file is stored.
+    await page.waitFor('.message[role=status]', 30000)
     page.check(
         'a picture named text-box becomes the frame of the text box',
         (await page.statusText())?.includes('text-box.svg → Frame of the text box'),
@@ -42,13 +43,12 @@ export default async function check(page, { url, assets, output }) {
     await page.waitFor('.definitions textarea.css')
     await page.setValue('.definitions textarea.css', '.name-plate { background: #3a0d24; border-color: #ff6699 }')
     await page.clickButton('Save the CSS', '.button')
-    await pause(300)
+    await page.waitUntil(`document.querySelector('[role=status]')?.textContent.startsWith('The CSS is saved') === true`)
 
     await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport .textbox')
-    await pause(1500)
-    page.check('values show in the text', await shownStep(page), 'It is 8 o\'clock.')
-    page.check('the box takes its frame, the plate the CSS and the character\'s colour', await page.evaluate(`(() => {
+    await page.checkSoon('values show in the text', () => shownStep(page), 'It is 8 o\'clock.')
+    await page.checkSoon('the box takes its frame, the plate the CSS and the character\'s colour', () => page.evaluate(`(() => {
     const box = getComputedStyle(document.querySelector('.viewport .textbox'))
     const plate = getComputedStyle(document.querySelector('.viewport .speaker'))
     return [box.borderImageSource.startsWith('url('), plate.backgroundColor, plate.color]
@@ -57,10 +57,11 @@ export default async function check(page, { url, assets, output }) {
 
     // Auto mode moves on by itself, then a key of the player's takes over.
     await page.press('a')
-    await pause(2700)
-    page.check('auto mode moves on by itself, after a reading time', await shownStep(page), 'Now it is 10.')
+    await page.checkSoon('auto mode moves on by itself, after a reading time', () => shownStep(page), 'Now it is 10.', 6000)
+    // A key pressed while the page is still being typed out shows it whole: the key that takes over waits for the whole page.
+    await page.waitUntil(`document.querySelector('.viewport .text .not-yet-shown') === null`)
     await page.press(' ')
-    await pause(300)
+    await page.waitUntil(`document.querySelector('.viewport .text')?.textContent !== 'Now it is 10.'`)
     const taken = await shownStep(page)
     const pressed = await page.evaluate(`document.querySelector('.viewport .auto-button').getAttribute('aria-pressed')`)
 
@@ -76,13 +77,12 @@ export default async function check(page, { url, assets, output }) {
     )
     await page.waitFor('.overlay .slot')
     await page.evaluate(`document.querySelector('.overlay .slot').click()`)
-    await pause(800)
+    await page.waitUntil(`document.querySelector('.viewport .notice')?.textContent.startsWith('Saved in slot') === true`)
     await page.evaluate(
         `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Load').click()`,
     )
     await page.waitFor('.overlay .slot')
-    await pause(400)
-    page.check('a save shows a picture of the stage', await page.evaluate(`(() => {
+    await page.checkSoon('a save shows a picture of the stage', () => page.evaluate(`(() => {
     const picture = [...document.querySelectorAll('.overlay .slot img.slot-picture')].at(-1)
       ?? document.querySelector('.overlay .slot img.slot-picture')
     return picture !== null && picture.src.startsWith('data:image/jpeg') && picture.naturalWidth === 320

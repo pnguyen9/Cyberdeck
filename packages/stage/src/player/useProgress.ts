@@ -48,17 +48,17 @@ export interface PlayerProgress {
     /** Before an option plays forward: the map learns which option of its choice was picked, and a player's pick is a decision. */
     recordChoosing: (optionId: string, isPlayersPick: boolean) => void
     /**
-   * Notes when the player last decided something (a new game, an option, a tile, an answer) or left
-   * the game, which `time away` counts from. Pages read are not counted, so continuing a game to
-   * reread its last page and reach its end, then starting a new one, still counts the time away
-   * since the visit before.
-   */
+     * Notes when the player last decided something (a new game, an option, a tile, an answer) or left
+     * the game, which `time away` counts from. Pages read are not counted, so continuing a game to
+     * reread its last page and reach its end, then starting a new one, still counts the time away
+     * since the visit before.
+     */
     notePlayedNow: () => void
     /**
-   * The option picked last waits to learn where it leads. Going back keeps it waiting, since a page
-   * stepped back to after the pick still leads to the next choice. Going back to its choice or
-   * before it forgets the option.
-   */
+     * The option picked last waits to learn where it leads. Going back keeps it waiting, since a page
+     * stepped back to after the pick still leads to the next choice. Going back to its choice or
+     * before it forgets the option.
+     */
     forgetPendingIfUndone: () => void
     /** A save resumed: the option it was reached by, and how many options its playthrough had picked. */
     arriveBy: (option: PendingOption | null, choiceCount: number) => void
@@ -78,9 +78,9 @@ export function useProgress(dependencies: ProgressDependencies): PlayerProgress 
     /** How many options the playthrough had picked with the one waiting: going back to before it undoes it. */
     let pendingChoiceCount = 0
     /**
-   * Written one change after the other, so that a new game waiting for the last starts with the
-   * lasting values read back from there, the ending just reached included.
-   */
+     * Written one change after the other, so that a new game waiting for the last starts with the
+     * lasting values read back from there, the ending just reached included.
+     */
     let progressWriting: Promise<unknown> = Promise.resolve()
 
     function writeProgress(recorded: ProgressData) {

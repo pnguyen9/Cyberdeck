@@ -8,10 +8,10 @@ export interface FlowNode {
 
 export interface ReadingFlow<Node> {
     /**
-   * Nodes that playing never reaches: those after an ending or a break, after a block whose
-   * branches all stop, an `else` among them (a block without `else` can always be passed by), or
-   * after a loop no `[break]` leaves.
-   */
+     * Nodes that playing never reaches: those after an ending or a break, after a block whose
+     * branches all stop, an `else` among them (a block without `else` can always be passed by), or
+     * after a loop no `[break]` leaves.
+     */
     unreachable: Set<Node>
     /** Loops played that nothing inside can leave: no break or ending. The player would be stuck. */
     endlessLoops: Set<Node>
@@ -21,9 +21,9 @@ export interface FlowOptions<Node> {
     /** Scenes, each read from its start: they are played from wherever a `[play]` is. */
     scenes?: readonly (readonly Node[])[]
     /**
-   * Whether a `[play]` never comes back, because its scene always ends. When not told, it
-   * comes back.
-   */
+     * Whether a `[play]` never comes back, because its scene always ends. When not told, it
+     * comes back.
+     */
     playStops?: (play: Node) => boolean
     /** Indexes of the chapters played only on a condition: like a block without `else`, they can be passed by. */
     conditionalChapters?: ReadonlySet<number>

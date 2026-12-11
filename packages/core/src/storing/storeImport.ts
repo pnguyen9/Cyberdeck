@@ -18,9 +18,9 @@ export interface StoredImport {
     /** In the order of the import, already appended to `project.chapterOrder`. */
     chapters: ChapterDocument[]
     /**
-   * New scenes appended to `project.sceneOrder`. A scene named like a scene of the project replaces
-   * it, keeping its identifier.
-   */
+     * New scenes appended to `project.sceneOrder`. A scene named like a scene of the project replaces
+     * it, keeping its identifier.
+     */
     scenes: ChapterDocument[]
     /** Registry entries the import created because the text named them. */
     created: RegistryCreations

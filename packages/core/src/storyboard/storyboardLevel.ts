@@ -47,9 +47,9 @@ export type LevelElement =
       /** Pages and choices inside that no path reaches, hidden when the block shows as one card. */
       unreachablePageCount: number
       /**
-     * The numbers of the main line it spans, branch letters aside, such as `7–9`. Empty when it holds
-     * no page.
-     */
+       * The numbers of the main line it spans, branch letters aside, such as `7–9`. Empty when it holds
+       * no page.
+       */
       numbers: string
       branches: LevelLane[]
   }

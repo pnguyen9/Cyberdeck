@@ -36,9 +36,9 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
     const { chapter, view, level, gridItems, itemsById, treeEntries, focusedId, selection, anchorId, hint, shownSelection } = board
 
     /**
-   * Moves the focus. With `extend`, the selection runs to there from its anchor, or from where the
-   * focus was.
-   */
+     * Moves the focus. With `extend`, the selection runs to there from its anchor, or from where the
+     * focus was.
+     */
     function focusOn(elementId: string, extend: boolean) {
         const previousId = focusedId.value
 
@@ -76,9 +76,9 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
     }
 
     /**
-   * Runs an action of the storyboard's keys. `extend` means Shift is held, which extends the selection
-   * as the focus moves.
-   */
+     * Runs an action of the storyboard's keys. `extend` means Shift is held, which extends the selection
+     * as the focus moves.
+     */
     function runAction(action: ShortcutId, extend: boolean) {
         if (isFocusStep(action)) {
             stepFocus(action, extend)
@@ -166,9 +166,9 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
     }
 
     /**
-   * Enter opens the focused element, where the eyes are, when at most one is selected. When several
-   * are selected, it opens nothing.
-   */
+     * Enter opens the focused element, where the eyes are, when at most one is selected. When several
+     * are selected, it opens nothing.
+     */
     function openTarget() {
         if (view.value === 'tree') {
             if (board.focusedEntry.value !== null) {
@@ -221,9 +221,9 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
     }
 
     /**
-   * Escape lets go of the selection. With no selection, it leaves the block. At the chapter's level,
-   * it forgets what was cut.
-   */
+     * Escape lets go of the selection. With no selection, it leaves the block. At the chapter's level,
+     * it forgets what was cut.
+     */
     function leave() {
         if (shownSelection.value.ids.length > 0) {
             selection.value = NO_SELECTION
@@ -235,10 +235,10 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
     }
 
     /**
-   * Moves the focus between the board and the page edited. From elsewhere, it goes to the board, on
-   * the selection, or on the first element when nothing is selected. From the page edited, it goes to
-   * that page's card. From the board, it goes back into the page edited.
-   */
+     * Moves the focus between the board and the page edited. From elsewhere, it goes to the board, on
+     * the selection, or on the first element when nothing is selected. From the page edited, it goes to
+     * that page's card. From the board, it goes back into the page edited.
+     */
     function goToBoard() {
         if (board.isStoryLevel.value || chapter.value === null) {
             screen.focusStoryLevel()

@@ -93,9 +93,9 @@ export interface StageState {
     coverFadeMs: number
     tint: TintName | null
     /**
-   * What a game missing chapters says on running out of them, as the story last wrote it. Null for
-   * the default text.
-   */
+     * What a game missing chapters says on running out of them, as the story last wrote it. Null for
+     * the default text.
+     */
     continuedText: string | null
     /** In a part played as a game, `[game mode]`: no going back, saving or loading, no points on the map. */
     gameMode: StageLock | null

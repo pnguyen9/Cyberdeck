@@ -43,27 +43,27 @@ interface DecodingEntry {
 /** The pictures of an application, decoded once for every screen that shows them. */
 export interface AnimatedPictures {
     /**
-   * The picture's frames if it moves. Null for a still picture, or in a browser that cannot decode
-   * them. Each call is matched by `releaseAnimation` once the picture is not shown any more.
-   */
+     * The picture's frames if it moves. Null for a still picture, or in a browser that cannot decode
+     * them. Each call is matched by `releaseAnimation` once the picture is not shown any more.
+     */
     decodedAnimation(url: string): Promise<DecodedAnimation | null>
     /** A picture no longer shown: its frames are let go of a while after nothing shows them. */
     releaseAnimation(url: string): void
     /**
-   * A picture readied already, to show at once: its frames, or null for a still one decoded.
-   * Undefined while it is not ready. A picture shown this way is matched by `releaseAnimation`, as
-   * one asked for is.
-   */
+     * A picture readied already, to show at once: its frames, or null for a still one decoded.
+     * Undefined while it is not ready. A picture shown this way is matched by `releaseAnimation`, as
+     * one asked for is.
+     */
     readyPicture(url: string): DecodedAnimation | null | undefined
     /**
-   * A picture readied before it is needed: its frames if it moves, else the picture decoded, so that
-   * it is drawn at once when shown, instead of after a moment empty.
-   */
+     * A picture readied before it is needed: its frames if it moves, else the picture decoded, so that
+     * it is drawn at once when shown, instead of after a moment empty.
+     */
     preparePicture(url: string): Promise<void>
     /**
-   * The picture's frames once decoded, or null for a still picture once it is decoded too. Each call
-   * is matched by `releaseAnimation`, as `decodedAnimation` is.
-   */
+     * The picture's frames once decoded, or null for a still picture once it is decoded too. Each call
+     * is matched by `releaseAnimation`, as `decodedAnimation` is.
+     */
     readiedPicture(url: string): Promise<DecodedAnimation | null>
 }
 
@@ -103,9 +103,9 @@ export function createAnimatedPictures(scheduler: Scheduler, decoder: PictureDec
     }
 
     /**
-   * A still picture decoded, so that an image showing it draws it at once. A broken file is let
-   * through, and shows broken.
-   */
+     * A still picture decoded, so that an image showing it draws it at once. A broken file is let
+     * through, and shows broken.
+     */
     async function decodedStill(url: string): Promise<void> {
         const known = stillsReady.get(url)
 

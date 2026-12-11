@@ -67,9 +67,9 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
     })
     const sceneNames = computed(() => new Map(scenes.value.map(scene => [scene.id, scene.title ?? ''])))
     /**
-   * The grid sorts cards like slides. The tree shows each condition's branches side by side, for
-   * reading, not moving.
-   */
+     * The grid sorts cards like slides. The tree shows each condition's branches side by side, for
+     * reading, not moving.
+     */
     const view = ref<StoryboardView>('grid')
     /** In a narrow window, the panel slides over the board from the right. In a wide one, it is always beside it. */
     const isPanelShown = ref(false)
@@ -207,9 +207,9 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
     }
 
     /**
-   * Right after the focused element. In an empty branch, at its start. With no focus, at the end of
-   * the level's first list.
-   */
+     * Right after the focused element. In an empty branch, at its start. With no focus, at the end of
+     * the level's first list.
+     */
     function slotAfterFocus(): DropSlot {
         if (view.value === 'tree') {
             return entriesById.value.get(focusedId.value ?? '')?.slot ?? { containerId: null, index: chapter.value?.nodes.length ?? 0 }

@@ -230,9 +230,9 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     }
 
     /**
-   * The profile's library is emptied, and the other profiles' libraries are left alone. Erasing its
-   * saves and progress asks for its PIN.
-   */
+     * The profile's library is emptied, and the other profiles' libraries are left alone. Erasing its
+     * saves and progress asks for its PIN.
+     */
     function eraseAll(withSaves: boolean) {
         if (withSaves) {
             dependencies.withPin(() => eraseAllNow(true))

@@ -140,9 +140,9 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
     }
 
     /**
-   * Whether the game is the screen shown, rather than its map, its settings or a gallery over it.
-   * Without a profile, hence without saves, the profiles screen is shown.
-   */
+     * Whether the game is the screen shown, rather than its map, its settings or a gallery over it.
+     * Without a profile, hence without saves, the profiles screen is shown.
+     */
     const isGameShown = computed(() =>
         saveStore() !== null
       && playing.value !== null

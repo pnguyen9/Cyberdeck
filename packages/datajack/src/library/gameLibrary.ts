@@ -97,9 +97,9 @@ export interface GameLibraryOptions {
     /** The profiles there are. Null, or an error, when they cannot be read. */
     knownProfiles?: () => Promise<readonly string[] | null>
     /**
-   * Told once the earlier games are copied, with the profiles that received them. Not told when there
-   * were no earlier games.
-   */
+     * Told once the earlier games are copied, with the profiles that received them. Not told when there
+     * were no earlier games.
+     */
     adopted?: (profileIds: readonly string[]) => void
 }
 
@@ -121,14 +121,14 @@ export class GameLibrary {
     ) {}
 
     /**
-   * Copies the games installed before each profile had its own library into the library of every
-   * profile there is, then removes the old copies, so that each profile goes on with what it had.
-   *
-   * It is tried at start, before a profile can be made, so that a profile made later starts with an
-   * empty library. It may not finish then, when there is no profile yet, or when profiles or games
-   * cannot be read. It is then tried again before each library is read. The earlier games then go to
-   * every profile there is at that time, including those made meanwhile, so that they are not lost.
-   */
+     * Copies the games installed before each profile had its own library into the library of every
+     * profile there is, then removes the old copies, so that each profile goes on with what it had.
+     *
+     * It is tried at start, before a profile can be made, so that a profile made later starts with an
+     * empty library. It may not finish then, when there is no profile yet, or when profiles or games
+     * cannot be read. It is then tried again before each library is read. The earlier games then go to
+     * every profile there is at that time, including those made meanwhile, so that they are not lost.
+     */
     adoptEarlierGames(): Promise<void> {
         if (this.isAdopted) {
             return Promise.resolve()
@@ -215,10 +215,10 @@ export class GameLibrary {
     }
 
     /**
-   * Adds the game to the profile's library, or updates the profile's copy: other profiles keep the
-   * version they have. Throws an error worded for the player when the file is not a game Datajack can
-   * play.
-   */
+     * Adds the game to the profile's library, or updates the profile's copy: other profiles keep the
+     * version they have. Throws an error worded for the player when the file is not a game Datajack can
+     * play.
+     */
     async install(bytes: Uint8Array<ArrayBuffer>, profileId: string): Promise<InstallOutcome> {
         return this.installArchive(await readGameArchive(bytes), profileId)
     }
@@ -288,9 +288,9 @@ export class GameLibrary {
     }
 
     /**
-   * Empties the profile's library, when the player erases it or the profile is removed, and removes
-   * the files no game of any profile uses any more.
-   */
+     * Empties the profile's library, when the player erases it or the profile is removed, and removes
+     * the files no game of any profile uses any more.
+     */
     async removeAll(profileId: string) {
         await this.storage.removeLibrary(profileId)
         await this.removeUnusedAssets()
@@ -304,9 +304,9 @@ export class GameLibrary {
     }
 
     /**
-   * The profile's copy of a game as one archive, which installing reads as any downloaded game: to
-   * carry the game, at the version the profile has, in a profile file.
-   */
+     * The profile's copy of a game as one archive, which installing reads as any downloaded game: to
+     * carry the game, at the version the profile has, in a profile file.
+     */
     async archive(gameId: string, profileId: string): Promise<Uint8Array<ArrayBuffer>> {
         const manifest = checkGameManifest(await this.storage.readManifest(profileId, gameId))
         const documents = await readDocuments(manifest, chapterId => this.storage.readChapter(profileId, gameId, chapterId), false)
@@ -322,9 +322,9 @@ export class GameLibrary {
     }
 
     /**
-   * The game of the profile's library, ready to play in the given language when the game has it, and
-   * in the story's first language otherwise.
-   */
+     * The game of the profile's library, ready to play in the given language when the game has it, and
+     * in the story's first language otherwise.
+     */
     async open(gameId: string, profileId: string, language: string | null = null): Promise<PlayableStory> {
         const manifest = checkGameManifest(await this.storage.readManifest(profileId, gameId))
         const { chapters, scenes } = await readDocuments(manifest, chapterId => this.storage.readChapter(profileId, gameId, chapterId), false)

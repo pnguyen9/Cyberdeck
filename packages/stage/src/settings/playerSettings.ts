@@ -24,14 +24,14 @@ export interface PlayerSettings {
     /** How fast auto mode reckons the player reads, in characters per second. */
     autoSpeed: number
     /**
-   * How much larger the whole interface is drawn, its text included: the text box, the buttons, the
-   * choices and the panels. The pictures of the stage keep their size.
-   */
+     * How much larger the whole interface is drawn, its text included: the text box, the buttons, the
+     * choices and the panels. The pictures of the stage keep their size.
+     */
     interfaceScale: InterfaceScale
     /**
-   * How much larger the text is drawn, on top of the interface's size. The text box grows to hold
-   * it.
-   */
+     * How much larger the text is drawn, on top of the interface's size. The text box grows to hold
+     * it.
+     */
     textScale: TextScale
     /** The text in a plain, open font, whatever the game's styles name. */
     readableFont: boolean
@@ -48,24 +48,24 @@ export interface PlayerSettings {
     /** Where the name plate stays when it stays put. */
     namePlatePlace: NamePlatePlace
     /**
-   * Less motion, as the system asks or chosen here: animated pictures show where they end or start,
-   * pictures change without turning, the name plate jumps, the stage does not shake, a flash is a
-   * soft glow.
-   */
+     * Less motion, as the system asks or chosen here: animated pictures show where they end or start,
+     * pictures change without turning, the name plate jumps, the stage does not shake, a flash is a
+     * soft glow.
+     */
     motion: MotionChoice
     /** Each button of the menu shows its action's first key beside its name, and buttons that close or go back show Escape. */
     showKeys: boolean
     /**
-   * How the menu's buttons show: always, folded and unfolded by the player with the menu's button
-   * ☰ (`menuFolded`), or folded until ☰ unfolds them for one use.
-   */
+     * How the menu's buttons show: always, folded and unfolded by the player with the menu's button
+     * ☰ (`menuFolded`), or folded until ☰ unfolds them for one use.
+     */
     menuButtons: MenuButtons
     /** The menu's buttons folded by the player, when they fold by hand: kept as they were left. */
     menuFolded: boolean
     /**
-   * The keys are on the player's keyboard. Settings written before keys followed the keyboard lack
-   * it: their actions on the US defaults are moved to the keys printing the same letters.
-   */
+     * The keys are on the player's keyboard. Settings written before keys followed the keyboard lack
+     * it: their actions on the US defaults are moved to the keys printing the same letters.
+     */
     keysOnLayout: true
     bindings: Bindings
 }

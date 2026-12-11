@@ -39,9 +39,9 @@ export interface TitleCard {
 /** What playback tells the rest of the player as the story moves. */
 export interface PlaybackHooks {
     /**
-   * After every runtime action, the new state shown. `isNewStep` is true when the action reached
-   * another page, choice or end.
-   */
+     * After every runtime action, the new state shown. `isNewStep` is true when the action reached
+     * another page, choice or end.
+     */
     onActed: (isNewStep: boolean) => void
     /** Before a decision of the player's plays forward: an answer, a tile, the start. */
     onDecision: () => void
@@ -178,9 +178,9 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
     })
 
     /**
-   * Runs a runtime action and shows its new state. A story that loops becomes an error message, not a
-   * frozen page.
-   */
+     * Runs a runtime action and shows its new state. A story that loops becomes an error message, not a
+     * frozen page.
+     */
     function act(action: () => void) {
         const stepBefore = runtime.snapshot.step
 
@@ -196,9 +196,9 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
     }
 
     /**
-   * Plays forward, then shows the title of a chapter just started. The chapter's text starts typing
-   * once the title is gone.
-   */
+     * Plays forward, then shows the title of a chapter just started. The chapter's text starts typing
+     * once the title is gone.
+     */
     function playForward(action: () => void) {
         const chapterBefore = runtime.currentChapter
 
@@ -252,9 +252,9 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
     }
 
     /**
-   * On a page, any input of the player's other than Auto takes over from auto mode. Answering a
-   * question keeps auto mode.
-   */
+     * On a page, any input of the player's other than Auto takes over from auto mode. Answering a
+     * question keeps auto mode.
+     */
     function takeOverFromAuto() {
         if (snapshot.value.step.type === 'page') {
             isAuto.value = false
@@ -352,9 +352,9 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
     }
 
     /**
-   * An option picked, either by the player, which is a decision of theirs, or by the time running out,
-   * which is not.
-   */
+     * An option picked, either by the player, which is a decision of theirs, or by the time running out,
+     * which is not.
+     */
     function choose(optionId: string, isPlayersPick = true) {
         hooks.onChoosing(optionId, isPlayersPick)
         playForward(() => runtime.choose(optionId))

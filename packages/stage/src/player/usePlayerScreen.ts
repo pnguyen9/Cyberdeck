@@ -55,9 +55,9 @@ export interface PlateLooks {
 
 export interface PlayerScreen {
     /**
-   * The reason the player is told why they cannot go back, save or load. Null while nothing is
-   * locked.
-   */
+     * The reason the player is told why they cannot go back, save or load. Null while nothing is
+     * locked.
+     */
     readonly lockedNote: ComputedRef<string | null>
     /** What screen readers announce. */
     readonly announcement: ComputedRef<string>
@@ -122,9 +122,9 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
     const plateClasses = computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.namePlate))
 
     /**
-   * A speaker's plate: the style `name plate` and the class `.name-plate`, then the character's own
-   * style or class, `.marie`, and the colour given to their name.
-   */
+     * A speaker's plate: the style `name plate` and the class `.name-plate`, then the character's own
+     * style or class, `.marie`, and the colour given to their name.
+     */
     function plateLooksOf(characterId: string | null): PlateLooks {
         return characterId === null
             ? { classes: [], color: null }
@@ -135,10 +135,10 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
     }
 
     /**
-   * A part played as a game, `[game mode]`, or forward only, `[no going back]`, locks going back,
-   * saving and loading. A lock `until an ending` lifts once the player has reached an ending of the
-   * game.
-   */
+     * A part played as a game, `[game mode]`, or forward only, `[no going back]`, locks going back,
+     * saving and loading. A lock `until an ending` lifts once the player has reached an ending of the
+     * game.
+     */
     const lockedNote = computed((): string | null => {
         const lock = playback.lock.value
 
@@ -150,9 +150,9 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
     const speakerName = computed(() => page.value?.speakerId == null ? null : characterName(page.value.speakerId))
 
     /**
-   * Usually that is the end. In a game missing chapters, it says the story goes on, in the words the
-   * story last gave with `[to be continued: …]` or else in the default words.
-   */
+     * Usually that is the end. In a game missing chapters, it says the story goes on, in the words the
+     * story last gave with `[to be continued: …]` or else in the default words.
+     */
     const endWords = computed(() => dependencies.isMissingChapters()
         ? snapshot.value.stage.continuedText ?? dependencies.endMessages().toBeContinued
         : dependencies.endMessages().theEnd)
@@ -165,13 +165,13 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
     })
 
     /**
-   * Nothing is announced while a video plays. Otherwise:
-   * - each page whole as it appears, not letter by letter as it is typed;
-   * - the options of a choice;
-   * - the name asked for;
-   * - the end.
-   * A grid announces nothing here: its tiles carry their own labels.
-   */
+     * Nothing is announced while a video plays. Otherwise:
+     * - each page whole as it appears, not letter by letter as it is typed;
+     * - the options of a choice;
+     * - the name asked for;
+     * - the end.
+     * A grid announces nothing here: its tiles carry their own labels.
+     */
     const announcement = computed((): string => {
         const step = snapshot.value.step
 

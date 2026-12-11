@@ -151,10 +151,10 @@ export function useMapView(dependencies: MapViewDependencies): MapView {
     const playableFrom = (save: SaveData) => canPlayFrom(save, dependencies.progress(), dependencies.ignoresLocks())
 
     /**
-   * Where a page turn is taking the view, while it scrolls smoothly there: a turn following quickly
-   * on another goes on from it, not from wherever the scrolling has got to. The player scrolling the
-   * map in between (wheel, pointer, arrows) forgets it.
-   */
+     * Where a page turn is taking the view, while it scrolls smoothly there: a turn following quickly
+     * on another goes on from it, not from wherever the scrolling has got to. The player scrolling the
+     * map in between (wheel, pointer, arrows) forgets it.
+     */
     let turning: { left: number; top: number; startedAt: number } | null = null
 
     function forgetTurn() {
@@ -208,11 +208,11 @@ export function useMapView(dependencies: MapViewDependencies): MapView {
     }
 
     /**
-   * The keys of the map, on a card or one of its buttons. The arrows go from card to card, and Ctrl
-   * with an arrow turns a page. Home goes to the first card, End to the first card of the last
-   * column. On a card, Enter plays from it and Escape closes the map. On a button, Escape goes back
-   * to its card.
-   */
+     * The keys of the map, on a card or one of its buttons. The arrows go from card to card, and Ctrl
+     * with an arrow turns a page. Home goes to the first card, End to the first card of the last
+     * column. On a card, Enter plays from it and Escape closes the map. On a button, Escape goes back
+     * to its card.
+     */
     function pressCardKey(node: MapNode, press: CardKeyPress): KeyUse {
         if (press.isAltOrShift) {
             return 'unused'
@@ -263,9 +263,9 @@ export function useMapView(dependencies: MapViewDependencies): MapView {
     }
 
     /**
-   * Escape, or the player's key for the map, closes the map from anywhere on it: a header button, its
-   * background, an empty map. A card's buttons keep these keys for themselves.
-   */
+     * Escape, or the player's key for the map, closes the map from anywhere on it: a header button, its
+     * background, an empty map. A card's buttons keep these keys for themselves.
+     */
     function pressScreenKey(press: ScreenKeyPress): boolean {
         const isMapKey = !press.isRepeat && press.isPlain
       && dependencies.closeInputs().some(input => input.type === 'key' && input.code === press.code)

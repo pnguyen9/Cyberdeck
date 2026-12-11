@@ -171,7 +171,12 @@ A. **Architecture audit, as a gate.** A fresh reviewer who hasn't seen this plan
    clean (cosmetic findings don't block).
 B. **Detailed lint guards**, each rule landing with its fixes and the lint passing with zero
    warnings: layer boundaries per folder and no import cycles; browser globals (`fetch`,
-   `setTimeout`, `Date`, `localStorage`, `window`, `Audio`) only in adapter files; no bare strings
+   `setTimeout`, `Date`, `localStorage`, `window`, `Audio`) only in adapter files. Core's guard
+   allows, as its runtime, the Web globals that browsers and Node 22 both provide, which core runs
+   in (the apps, the tests, the desktop main process): `crypto.subtle` (`archive/gameArchive.ts`, the
+   archive's digest), `Blob`, `CompressionStream`, `DecompressionStream` and `Response`
+   (`archive/zip.ts`), `TextEncoder` and `TextDecoder` (the archive, backup and docx readers), and
+   ECMAScript's `Intl`; any other global in core is an error. No bare strings
    in templates; size and complexity limits set just above the largest values after the refactor;
    Vue rules (script setup only, explicit emits, no mutated props).
 C. **An Architecture section in CLAUDE.md**: the layers and what belongs in each, how to add a
@@ -1787,3 +1792,21 @@ One line per task, added in the task's own commit.
   re-audit: `export * from './stageFormat'` in storyFormat.ts is a deliberate single entry for the format's 79
   importers; MapView.vue and SettingsPanel.vue sizes need a task; 15 core files still hold JSDoc lines at 3 spaces
   (some correctly, under union members). Next: R13.
+- R13 done (this commit): checks and tooling. The harness's page gains `checkSoon(name, read, expected, timeout)`, which
+  reads a value again until it is the one expected or the time runs out, then records the check; editor-web, fonts,
+  illustrations, looks-auto-saves and depth read through it, or wait for the state first (the Cast & files status once
+  files are stored, the Import button enabled once the text is read, "The CSS is saved", "Imported", the save's
+  notice, the page fully typed before the key that takes over from auto mode), in place of the pauses before each
+  read; the pauses left precede actions or screenshots, and looks-auto-saves keeps its 3.5 s showing auto mode stays
+  off. `eslint` from `packages/datajack` crashed on `LockIcon.vue` (no `<script>`): `defineConfigWithVueTs` lists
+  the Vue files without a TypeScript script, to lift the type-aware rules from them, relative to `process.cwd()`,
+  while `files` patterns start at the config's folder, so from a package folder the list matched nothing;
+  `configureVueProject({ rootDir: import.meta.dirname })` fixes it (lint passes from the root and from any package).
+  Phase B's text records core's allowed runtime (Web globals of browsers and Node 22: `crypto.subtle`, `Blob`,
+  `CompressionStream`, `DecompressionStream`, `Response`, `TextEncoder`, `TextDecoder`, and `Intl`). JSDoc aligned to
+  its `/**` in 59 files (454 lines at 3 spaces under a `/**` at 4, 21 at 5 under one at 6 or 8, harness.mjs
+  included), and the six `//` comments after an opening `{` in eslint.config.mjs, whitespace only (`git diff -w`
+  empty for them); a scan finds no block-comment line left off its opener. Tests: 1806 (core 1013), unchanged;
+  typecheck passes; `npx eslint .` 0 errors, 2 warnings (MapView.vue, SettingsPanel.vue sizes, R14's). Web checks
+  (port offset 189, run three times, the last two after every change): editor-web, fonts, illustrations,
+  looks-auto-saves and depth pass each time; fonts, known to fail here, passed all three. Next: R14.

@@ -49,9 +49,9 @@ export class RuntimeHistory {
     }
 
     /**
-   * Forgets the current stop and returns the one before it, with frames of its own to play on from.
-   * Undefined, forgetting nothing, when there is no stop before.
-   */
+     * Forgets the current stop and returns the one before it, with frames of its own to play on from.
+     * Undefined, forgetting nothing, when there is no stop before.
+     */
     back(): Stop | undefined {
         if (!this.canGoBack) {
             return undefined

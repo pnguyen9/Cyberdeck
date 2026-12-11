@@ -44,9 +44,9 @@ export function useNewGameQuestion(dependencies: NewGameQuestionDependencies): N
     })
 
     /**
-   * Once what the profile keeps is written, and the last autosave, the game starts again with no
-   * save, as from the library: its lasting values carry over as they always do.
-   */
+     * Once what the profile keeps is written, and the last autosave, the game starts again with no
+     * save, as from the library: its lasting values carry over as they always do.
+     */
     async function startNewGame() {
         if (!isConfirmingNewGame.value) {
             isConfirmingNewGame.value = true

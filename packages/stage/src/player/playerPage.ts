@@ -21,9 +21,9 @@ export interface PlayerPagePort {
     /** Calls back each time the page is hidden or closed. */
     onHidden: (callback: () => void) => () => void
     /**
-   * Hands the next key or mouse button pressed anywhere on the page to `take`, before anything else
-   * on the page sees it, its default cancelled. Listens to one press only.
-   */
+     * Hands the next key or mouse button pressed anywhere on the page to `take`, before anything else
+     * on the page sees it, its default cancelled. Listens to one press only.
+     */
     takeNextInput: (take: (input: PressedInput) => void) => () => void
     /** Whether `target` is, or is inside, a control of its own: a button, a field, a link or a grid's tile. */
     isOnControl: (target: EventTarget | null) => boolean

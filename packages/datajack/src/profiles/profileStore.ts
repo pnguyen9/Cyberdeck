@@ -33,9 +33,9 @@ export interface ProfileStore {
     /** Forgets the profile. Desktop save files stay on the disk. Browser saves are deleted with it. */
     remove: (profileId: string) => Promise<void>
     /**
-   * The profile that opens directly at the next start. Null after switching, so that the profiles
-   * screen shows.
-   */
+     * The profile that opens directly at the next start. Null after switching, so that the profiles
+     * screen shows.
+     */
     use: (profileId: string | null) => Promise<void>
     changeSaveFolder: (profileId: string, saveFolder: string) => Promise<SaveFolderChange>
     saveStore: (profileId: string) => SaveStore

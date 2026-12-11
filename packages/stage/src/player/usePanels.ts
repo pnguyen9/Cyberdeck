@@ -11,9 +11,9 @@ export interface Panels {
     /** Closes the panel open, giving the stage back its inputs. */
     close: () => void
     /**
-   * The state of the story beside the stage, for an author testing it. It is not one of the panels:
-   * it stays shown under them, out of sight while one is open.
-   */
+     * The state of the story beside the stage, for an author testing it. It is not one of the panels:
+     * it stays shown under them, out of sight while one is open.
+     */
     readonly isStateShown: Readonly<Ref<boolean>>
     toggleState: () => void
     hideState: () => void

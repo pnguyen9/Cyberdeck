@@ -37,9 +37,9 @@ export interface PageNode {
     directivesBefore: Directive[]
     inlineDirectives: InlineDirective[]
     /**
-   * Parts of the text in a named style, from `[style: …]` to `[style: none]` or the end of the
-   * paragraph. Absent when there are none.
-   */
+     * Parts of the text in a named style, from `[style: …]` to `[style: none]` or the end of the
+     * paragraph. Absent when there are none.
+     */
     styles?: StyleSpan[]
 }
 
@@ -434,9 +434,9 @@ export interface ImportResult {
     /** Declared by `[import: …]` on the first line, null when the writer left it to the interface. */
     kind: ImportKind | null
     /**
-   * The language the text says it is written in, as in `[import: story fr]`, as a standard code. Null
-   * when it says none.
-   */
+     * The language the text says it is written in, as in `[import: story fr]`, as a standard code. Null
+     * when it says none.
+     */
     language: string | null
     decisions: DecisionDeclaration[]
     counters: CounterDeclaration[]
@@ -445,9 +445,9 @@ export interface ImportResult {
     /** `# Scene: Name`: pages of no chapter, played wherever a `[play: Name]` is. */
     scenes: ImportedChapter[]
     /**
-   * `[shown: Bag, Trust]`, `[shown after an ending: …]`, `[shown while not zero: …]`: what players
-   * may see, `endings reached` among the names for the endings.
-   */
+     * `[shown: Bag, Trust]`, `[shown after an ending: …]`, `[shown while not zero: …]`: what players
+     * may see, `endings reached` among the names for the endings.
+     */
     shown: ShownDeclaration[]
     /** `[list: Board = 16 × none]`: lists, with what they hold at first. */
     lists?: { sourceLine: number; name: string; items: string[] }[]

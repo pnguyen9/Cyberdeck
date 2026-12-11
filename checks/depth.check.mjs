@@ -2,7 +2,7 @@
 // may change the depth alone. Full body, sizes change around the feet, the lowest drawn row of the
 // picture: two sprites with room under their feet, one near and one far, stand on the same line.
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { createProjectWithStory, pause } from './harness.mjs'
+import { createProjectWithStory } from './harness.mjs'
 
 const STORY = `[enter: marie left near] [enter: jules right far]
 Both of them.
@@ -30,17 +30,17 @@ export default async function check(page, { url, output }) {
     await page.clickButton('Cast & files', '.tab')
     await page.waitFor('.drop-zone .file-input')
     await page.setFiles('.drop-zone .file-input', [`${files}/marie.svg`, `${files}/jules.svg`])
-    await pause(1500)
+    // The status appears once every file is stored.
+    await page.waitFor('.message[role=status]', 30000)
     await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport .character .sprite')
-    await pause(1500)
     const depths = () => page.evaluate(`[...document.querySelectorAll('.viewport .character')].map(character => [
     character.querySelector('.sprite').getAttribute('alt').split(',')[0],
     character.style.scale,
     character.style.zIndex
   ].join(' '))`)
 
-    page.check('near is larger and in front, far smaller and behind', await depths(), ['marie 1.25 3', 'jules 0.75 1'])
+    await page.checkSoon('near is larger and in front, far smaller and behind', depths, ['marie 1.25 3', 'jules 0.75 1'])
     page.check('characters stay under the menu', await page.evaluate(`(() => {
     const button = [...document.querySelectorAll('.viewport .quick-button')].find(candidate => candidate.textContent === 'Load')
     const rect = button.getBoundingClientRect()
@@ -58,21 +58,23 @@ export default async function check(page, { url, output }) {
       ]
     }))
   })()`)
-    const before = await feet()
     // At the middle depth, the feet stand where the picture puts them: 360 pixels above the bottom.
     const line = 1080 - (PADDED_HEIGHT - PADDED_FEET)
+    /** Where a character's feet stand, as the line when within 3 pixels of it: pictures load and scales glide. */
+    const onLine = at => (Math.abs(at - line) <= 3 ? line : at)
 
-    page.check(
+    await page.checkSoon(
         'near and far, the feet stand on the same line, where the middle depth puts them',
-        [before.marie, before.jules].map(at => (Math.abs(at - line) <= 3 ? line : at)),
+        async () => {
+            const before = await feet()
+
+            return [before.marie, before.jules].map(onLine)
+        },
         [line, line],
     )
     await page.screenshot('depth')
     await page.press(' ')
     await page.press(' ')
-    await pause(1500)
-    page.check('a move to a depth alone', await depths(), ['marie 0.75 1', 'jules 0.75 1'])
-    const after = await feet()
-
-    page.check('stepping back, the feet stay on their line', Math.abs(after.marie - line) <= 3 ? line : after.marie, line)
+    await page.checkSoon('a move to a depth alone', depths, ['marie 0.75 1', 'jules 0.75 1'])
+    await page.checkSoon('stepping back, the feet stay on their line', async () => onLine((await feet()).marie), line)
 }

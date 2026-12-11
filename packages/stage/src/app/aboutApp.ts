@@ -61,16 +61,16 @@ export interface AppOptions {
     page: AppPage
     scheduler: Scheduler
     /**
-   * What the About panel links to. Cyberdeck links to the project. Datajack links to the downloads,
-   * on the desktop and from files only. A build sold in a store links to `none`.
-   */
+     * What the About panel links to. Cyberdeck links to the project. Datajack links to the downloads,
+     * on the desktop and from files only. A build sold in a store links to `none`.
+     */
     aboutLinks: AboutLinks
     /** What keeps the work safe should the browser erase it, in each language: exporting it. */
     keepSafe: Readonly<Record<Locale, string>>
     /**
-   * Where its look is kept. The first key holding a look is read. Datajack gives the profile's key,
-   * then the device's. Without keys, the look is kept under `<name>:look`.
-   */
+     * Where its look is kept. The first key holding a look is read. Datajack gives the profile's key,
+     * then the device's. Without keys, the look is kept under `<name>:look`.
+     */
     lookKeys?: () => readonly string[]
 }
 
@@ -89,9 +89,9 @@ export interface AboutApp {
     /** Says *Later* to the new version. */
     putOffNewVersion: () => void
     /**
-   * Offers the new version again, even one put off, and asks the host for a new version now, as when
-   * the page is shown again: `newVersion` is set once one is ready. Asks nothing off a web host.
-   */
+     * Offers the new version again, even one put off, and asks the host for a new version now, as when
+     * the page is shown again: `newVersion` is set once one is ready. Asks nothing off a web host.
+     */
     recheckNewVersion: () => void
 }
 

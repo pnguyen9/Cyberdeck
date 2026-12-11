@@ -11,9 +11,9 @@ export interface FakeTimers {
     scheduler: Scheduler
     clock: Clock
     /**
-   * Moves the time forward, running each callback when its time comes, in time order. After each
-   * one, the watchers it triggered run, as they would before the browser's next timer.
-   */
+     * Moves the time forward, running each callback when its time comes, in time order. After each
+     * one, the watchers it triggered run, as they would before the browser's next timer.
+     */
     pass: (milliseconds: number) => Promise<void>
     /** How many callbacks are waiting. */
     waitingCount: () => number

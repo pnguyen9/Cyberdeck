@@ -144,9 +144,9 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
     }
 
     /**
-   * Refuses, in the player's language, what the store would refuse in English: a name blank, too
-   * long or taken, a folder another profile saves in.
-   */
+     * Refuses, in the player's language, what the store would refuse in English: a name blank, too
+     * long or taken, a folder another profile saves in.
+     */
     function checkNameAndFolder(name: string, folder: string | null, otherProfiles: readonly Profile[]) {
         switch (profileNameProblem(name, otherProfiles.map(other => other.name))) {
             case 'length':

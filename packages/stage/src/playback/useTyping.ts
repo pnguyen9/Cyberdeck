@@ -75,9 +75,9 @@ export function useTyping(dependencies: TypingDependencies): Typing {
     }
 
     /**
-   * Shows one more character, after the inline commands written at this point. `[wait]` and waited
-   * animations pause the typing.
-   */
+     * Shows one more character, after the inline commands written at this point. `[wait]` and waited
+     * animations pause the typing.
+     */
     function typeNextCharacter() {
         const text = page.value?.text
 

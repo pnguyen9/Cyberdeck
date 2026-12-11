@@ -66,9 +66,9 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
     }, { immediate: true })
 
     /**
-   * Applies a move to the chapter shown, then follows the nodes moved. False when the move changes
-   * nothing.
-   */
+     * Applies a move to the chapter shown, then follows the nodes moved. False when the move changes
+     * nothing.
+     */
     async function applyMove(
         nodeIds: readonly string[],
         transform: (current: ChapterDocument, changedAt: string) => ChapterDocument,
@@ -216,9 +216,9 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
     }
 
     /**
-   * Starts dragging the selection, or the element alone when it is not selected. Returns the count
-   * dragged, or null when nothing is.
-   */
+     * Starts dragging the selection, or the element alone when it is not selected. Returns the count
+     * dragged, or null when nothing is.
+     */
     function startDrag(elementId: string): number | null {
         const item = itemsById.value.get(elementId)
 
@@ -244,9 +244,9 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
     }
 
     /**
-   * Over the empty end of a list, nodes go after its last element. Outside every list, they go after
-   * the last list's last element.
-   */
+     * Over the empty end of a list, nodes go after its last element. Outside every list, they go after
+     * the last list's last element.
+     */
     function dragOverLane(laneIndex: number | null) {
         if (!isDragging.value || level.value === null) {
             return

@@ -24,9 +24,9 @@ export type ChannelHandler = (event: IpcMainInvokeEvent, ...parameters: never[])
 
 export interface ChannelContext {
     /**
-   * Opens the system folder picker. Null when cancelled. Folders picked this way become acceptable
-   * to `pickedFolder`.
-   */
+     * Opens the system folder picker. Null when cancelled. Folders picked this way become acceptable
+     * to `pickedFolder`.
+     */
     chooseFolder: (event: IpcMainInvokeEvent, title: string) => Promise<string | null>
     /** Throws unless the user picked this folder in the dialog. */
     pickedFolder: (folder: string) => string
@@ -40,9 +40,9 @@ export interface SecureAppOptions {
     preloadPath: string
     backgroundColor: string
     /**
-   * The guide's copy packaged with the application (`index.html` and its images). When it is there,
-   * the guide opens from it, offline.
-   */
+     * The guide's copy packaged with the application (`index.html` and its images). When it is there,
+     * the guide opens from it, offline.
+     */
     guideFolder?: string
     /** Called once the application is ready, when its paths are known. */
     start: (context: ChannelContext) => { channels: Record<string, ChannelHandler>; routes?: FileRoute[] }

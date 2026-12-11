@@ -74,9 +74,9 @@ export function exploreStory(
             flattenStoredNodes(chapter.nodes).flatMap(node => (node.type === 'play' ? [[node.id, chapter.id] as const] : []))),
     )
     /**
-   * Where a choice is on a path: its place, and the round of its chapter, the most times a choice of
-   * that chapter, or of a scene it played, was reached on the path.
-   */
+     * Where a choice is on a path: its place, and the round of its chapter, the most times a choice of
+     * that chapter, or of a scene it played, was reached on the path.
+     */
     const reached = (state: RuntimeState, choiceId: string, repeats: Repeats) => {
         const place = choicePlaceOf(state, choiceId)
         const outermostPlay = state.page?.playedFrom?.[0]
@@ -113,9 +113,9 @@ export function exploreStory(
         }
     }
     /**
-   * An option leads to each place its paths went: by the values gathered before, the same option may
-   * lead to a scene's choice on one path and to the next chapter on another.
-   */
+     * An option leads to each place its paths went: by the values gathered before, the same option may
+     * lead to a scene's choice on one path and to the next chapter on another.
+     */
     const link = (arrivedBy: PendingOption | null, target: ProgressTarget) => {
         if (arrivedBy === null) {
             return

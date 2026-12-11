@@ -147,10 +147,10 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
     }
 
     /**
-   * Runs what reads or keeps the PIN, with the field disabled meanwhile, then gives the field the
-   * focus back. When storage is full or blocked, or hashing is missing, the dialog says so and does
-   * not hang.
-   */
+     * Runs what reads or keeps the PIN, with the field disabled meanwhile, then gives the field the
+     * focus back. When storage is full or blocked, or hashing is missing, the dialog says so and does
+     * not hang.
+     */
     async function guarded(work: () => Promise<void>) {
         isChecking.value = true
 

@@ -36,11 +36,11 @@ export interface GridArea {
 
 export interface PlayerLayout {
     /**
-   * How many times larger the interface is drawn: the text box, menus and panels. They are laid out
-   * on a stage this many times smaller, then scaled up by as much over the pictures, which keep the
-   * whole stage. So everything in the interface grows, a game's own CSS included, and its layout fits
-   * the smaller stage.
-   */
+     * How many times larger the interface is drawn: the text box, menus and panels. They are laid out
+     * on a stage this many times smaller, then scaled up by as much over the pictures, which keep the
+     * whole stage. So everything in the interface grows, a game's own CSS included, and its layout fits
+     * the smaller stage.
+     */
     readonly interfaceScale: ComputedRef<number>
     /** The stage the interface is laid out on, in the interface's pixels. */
     readonly interfaceStage: ComputedRef<{ width: number; height: number }>
@@ -57,10 +57,10 @@ export interface PlayerLayout {
     /** The menu's top edge on the stage's left: folded, it keeps only ☰, at its right end, and the left is free down to its row. */
     readonly quickMenuTopLeft: ComputedRef<number>
     /**
-   * The grid of a `[grid]` takes the stage above the menu, at most as wide as the text box, and stays
-   * clear of the gauges. It fits either between their stacks or across the stage below and above
-   * them, whichever draws its tiles larger.
-   */
+     * The grid of a `[grid]` takes the stage above the menu, at most as wide as the text box, and stays
+     * clear of the gauges. It fits either between their stacks or across the stage below and above
+     * them, whichever draws its tiles larger.
+     */
     readonly gridArea: ComputedRef<GridArea>
     /** The text box's height as drawn. Null while no text box is shown. */
     measureTextBox: (height: number | null) => void
@@ -87,10 +87,10 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
     const quickMenuTopLeft = computed(() => dependencies.isMenuFolded() ? quickMenuBottom.value : quickMenuTop.value)
 
     /**
-   * How far the gauges' stacks reach into the stage. The top stacks are measured from the top edge.
-   * The bottom stacks stand above the menu, folded or not, and are measured from the bottom edge.
-   * The widest stack is measured from its side. Where no stack stands, 0.
-   */
+     * How far the gauges' stacks reach into the stage. The top stacks are measured from the top edge.
+     * The bottom stacks stand above the menu, folded or not, and are measured from the bottom edge.
+     * The widest stack is measured from its side. Where no stack stands, 0.
+     */
     const gaugeReach = computed(() => {
         const reach = { top: 0, bottom: 0, side: 0 }
 

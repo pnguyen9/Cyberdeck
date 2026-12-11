@@ -72,9 +72,9 @@ export function useGameSettings(dependencies: GameSettingsDependencies) {
     }
 
     /**
-   * A game given its own settings for the first time starts from the profile's. Going back to the
-   * profile's sets its own aside, so choosing its own again brings them back.
-   */
+     * A game given its own settings for the first time starts from the profile's. Going back to the
+     * profile's sets its own aside, so choosing its own again brings them back.
+     */
     function chooseOwnSettings(isOwn: boolean) {
         const shown = gameSettingsOf.value
         const store = shown === null ? null : gameStore(shown.gameId)

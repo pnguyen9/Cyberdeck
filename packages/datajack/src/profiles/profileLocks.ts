@@ -62,9 +62,9 @@ export interface ProfileLocks {
     /** The profile's PIN, to carry in a profile file. Null without one. */
     carried: (profileId: string) => CarriedLock | null
     /**
-   * Locks the profile with a PIN carried in a profile file. False, with nothing kept, when the PIN
-   * cannot be read.
-   */
+     * Locks the profile with a PIN carried in a profile file. False, with nothing kept, when the PIN
+     * cannot be read.
+     */
     restore: (profileId: string, lock: unknown) => boolean
 }
 
@@ -89,9 +89,9 @@ export function createProfileLocks(getStorage: () => Storage, { now, iterations 
     }
     const write = (profileId: string, lock: StoredLock) => getStorage().setItem(pinKey(profileId), JSON.stringify(lock))
     /**
-   * When tries are allowed again, null when they are. A wait further ahead than the one its wrong PINs
-   * earned (the clock was put back) is shortened to that, and kept so.
-   */
+     * When tries are allowed again, null when they are. A wait further ahead than the one its wrong PINs
+     * earned (the clock was put back) is shortened to that, and kept so.
+     */
     const waitUntil = (profileId: string, lock: StoredLock) => {
         const latest = now() + waitSecondsAfter(lock.failures) * 1000
 

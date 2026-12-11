@@ -52,9 +52,9 @@ export interface Cues {
     /** Reads the page or the options aloud, when the player asked for it and nothing else speaks. */
     readAloud: () => void
     /**
-   * Coming back to a page, by going back or loading, its line is heard again. Its other cues are
-   * not.
-   */
+     * Coming back to a page, by going back or loading, its line is heard again. Its other cues are
+     * not.
+     */
     replayVoice: () => void
     /** The video ended or was passed: its line is heard, or the page read aloud, and the text goes on. */
     endVideo: () => void

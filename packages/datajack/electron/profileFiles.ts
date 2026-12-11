@@ -102,9 +102,9 @@ export class ProfileFiles {
     }
 
     /**
-   * Moves the saves into the new folder. A save already there for the same game and slot, written
-   * on another computer sharing the folder for instance, is kept, and the old one left where it was.
-   */
+     * Moves the saves into the new folder. A save already there for the same game and slot, written
+     * on another computer sharing the folder for instance, is kept, and the old one left where it was.
+     */
     changeSaveFolder(profileId: string, saveFolder: string): Promise<SaveFolderChange> {
         return this.inTurn(async () => {
             const settings = await this.readSettings()
@@ -166,9 +166,9 @@ export class ProfileFiles {
     }
 
     /**
-   * Erases the profile's saves and progress, of every game: only the files Datajack writes there,
-   * then the game folders left empty; anything else in the folder stays.
-   */
+     * Erases the profile's saves and progress, of every game: only the files Datajack writes there,
+     * then the game folders left empty; anything else in the folder stays.
+     */
     eraseSaves(profileId: string): Promise<void> {
         return this.inTurn(async () => {
             const profile = findProfile(await this.readSettings(), profileId)

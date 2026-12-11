@@ -22,9 +22,9 @@ export type MapNode =
       chapterTitle: string | null
       decisionName: string
       /**
-     * `offeredIn`, on a map explored for the author: the state of a path offering an option the
-     * point's own state does not, to play it from there.
-     */
+       * `offeredIn`, on a map explored for the author: the state of a path offering an option the
+       * point's own state does not, to play it from there.
+       */
       options: { optionId: string; text: string; next: string | null; isTaken: boolean; offeredIn: SaveData | null }[]
   }
   | { type: 'end'; key: string; column: number; row: number; endingName: string | null }

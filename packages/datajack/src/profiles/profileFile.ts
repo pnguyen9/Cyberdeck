@@ -61,9 +61,9 @@ interface ProfileData {
     saves: { gameId: string; slot: string; save: SaveData }[]
     progress: ProgressData[]
     /**
-   * Kept as the page keeps them. The page's own readers read them, and they treat anything they
-   * cannot read as nothing.
-   */
+     * Kept as the page keeps them. The page's own readers read them, and they treat anything they
+     * cannot read as nothing.
+     */
     settings: string | null
     gameSettings: Record<string, string>
     look: string | null
@@ -472,10 +472,10 @@ export function createProfileTransfer({ store, library, locks, storage, now }: P
     }
 
     /**
-   * Removes the profile. Its library goes first, since nothing could reach it once the profile is
-   * gone. This holds on the desktop too. There the profile's saves stay, because they are in a folder
-   * the player chose, while the games are in Datajack's own folder.
-   */
+     * Removes the profile. Its library goes first, since nothing could reach it once the profile is
+     * gone. This holds on the desktop too. There the profile's saves stay, because they are in a folder
+     * the player chose, while the games are in Datajack's own folder.
+     */
     async function remove(profile: Pick<Profile, 'id'>) {
         await library.removeAll(profile.id)
         await store.remove(profile.id)
@@ -490,11 +490,11 @@ export function createProfileTransfer({ store, library, locks, storage, now }: P
         },
 
         /**
-     * Makes a new profile of the file, under that name. The profile gets a new identifier, never the
-     * file's, so that it takes the place of no profile here. If any part of it cannot be written, the
-     * profile is removed again, as when the player removes one, and the error is thrown. On the
-     * desktop, saves already written then stay in its folder.
-     */
+         * Makes a new profile of the file, under that name. The profile gets a new identifier, never the
+         * file's, so that it takes the place of no profile here. If any part of it cannot be written, the
+         * profile is removed again, as when the player removes one, and the error is thrown. On the
+         * desktop, saves already written then stay in its folder.
+         */
         async importFile(contents: ProfileContents, name: string, saveFolder: string | null): Promise<ImportOutcome> {
             const { lastUsedId } = await store.list()
             const profile = await store.create(name, saveFolder)

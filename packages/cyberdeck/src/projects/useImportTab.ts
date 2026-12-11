@@ -74,9 +74,9 @@ export function useImportTab(dependencies: ImportTabDependencies) {
     const { open, project, chapters, documents, language, act, draft, scheduler, layout, locale, messages, common } = dependencies
 
     /**
-   * Null follows what the text declares: `[import: pages]` goes at the end of a chapter,
-   * `[import: chapter]` titled like one replaces it.
-   */
+     * Null follows what the text declares: `[import: pages]` goes at the end of a chapter,
+     * `[import: chapter]` titled like one replaces it.
+     */
     const chosenDestination = ref<ImportDestination | null>(null)
     const chosenChapterId = ref<string | null>(null)
     const declared = computed(() => declaredBy(draft.value.text))
@@ -146,9 +146,9 @@ export function useImportTab(dependencies: ImportTabDependencies) {
     })
     onScopeDispose(() => previewTimer?.cancel())
     /**
-   * Against every document, so that definitions are declared once. A chapter replaced may declare its
-   * own again.
-   */
+     * Against every document, so that definitions are declared once. A chapter replaced may declare its
+     * own again.
+     */
     const previewOf = (text: string) => text.trim() === '' ? null : previewImport(text, project.value, layout, {
         language: importLanguage.value,
         scenes: scenesInLanguage.value,
@@ -181,9 +181,9 @@ export function useImportTab(dependencies: ImportTabDependencies) {
         }
     })
     /**
-   * Where new chapters go in the language of the text, said before importing: over the story's chapters
-   * by place for a whole translation, in the places it has no text for yet, or after the chapters it has.
-   */
+     * Where new chapters go in the language of the text, said before importing: over the story's chapters
+     * by place for a whole translation, in the places it has no text for yet, or after the chapters it has.
+     */
     const placesTaken = computed(() => {
         const titles = summary.value?.titles ?? []
 

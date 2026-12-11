@@ -84,14 +84,14 @@ export interface PlayerInput {
     /** Whether the button pressed is a side one, whose default (browser history) is cancelled. */
     pressButton: (button: number) => boolean
     /**
-   * Whether the button released is a side one, which is then handled here. Its default action is
-   * cancelled.
-   */
+     * Whether the button released is a side one, which is then handled here. Its default action is
+     * cancelled.
+     */
     releaseButton: (button: number) => boolean
     /**
-   * The right button's menu event: it does what the right button is bound to. `isFromTouch`: the one
-   * Android sends on a long press, which `longPress` already answered.
-   */
+     * The right button's menu event: it does what the right button is bound to. `isFromTouch`: the one
+     * Android sends on a long press, which `longPress` already answered.
+     */
     openContextMenu: (isFromTouch: boolean) => void
     /** A finger resting on the stage: what the right button is bound to. */
     longPress: () => void
@@ -114,9 +114,9 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
     let lastWheelTime = Number.NEGATIVE_INFINITY
 
     /**
-   * Folding the menu changes what shows, not where the story stands: auto and skipping go on. Over a
-   * video, a title card or the end screen, no menu shows to fold.
-   */
+     * Folding the menu changes what shows, not where the story stands: auto and skipping go on. Over a
+     * video, a title card or the end screen, no menu shows to fold.
+     */
     function foldMenu() {
         if (isTextHidden.value) {
             isTextHidden.value = false

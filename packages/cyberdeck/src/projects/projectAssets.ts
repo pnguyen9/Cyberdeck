@@ -57,10 +57,10 @@ export class ProjectAssets {
     constructor(private readonly dependencies: ProjectAssetsDependencies) {}
 
     /**
-   * Gives each file to the entry it is named after, replacing the file it had. Files of no entry are
-   * reported. A font file makes a font of its name, measured by `measureFont`: how much wider it
-   * draws than the text box's font, so that pages in it fit.
-   */
+     * Gives each file to the entry it is named after, replacing the file it had. Files of no entry are
+     * reported. A font file makes a font of its name, measured by `measureFont`: how much wider it
+     * draws than the text box's font, so that pages in it fit.
+     */
     async addFiles(files: readonly GivenFile[], measureFont: MeasureFont): Promise<FileMatch[]> {
         let project = this.dependencies.project()
         const matches: FileMatch[] = []

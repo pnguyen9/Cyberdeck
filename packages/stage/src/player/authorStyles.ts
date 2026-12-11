@@ -5,9 +5,9 @@ import { onScopeDispose, watch } from 'vue'
 export interface AuthorStyles {
     setCss(css: string): void
     /**
-   * Reads each font as bytes and gives it to the page, so nothing is loaded from elsewhere. A font
-   * that cannot be read leaves its text in another font.
-   */
+     * Reads each font as bytes and gives it to the page, so nothing is loaded from elsewhere. A font
+     * that cannot be read leaves its text in another font.
+     */
     loadFonts(fonts: StageCatalog['fonts']): Promise<void>
     /** Takes the stylesheet and the fonts away, including fonts that finish loading afterwards. */
     remove(): void

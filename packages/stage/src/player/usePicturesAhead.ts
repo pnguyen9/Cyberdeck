@@ -27,9 +27,9 @@ export function usePicturesAhead(dependencies: PicturesAheadDependencies): { pre
     const { runtime, catalog, scheduler, clock } = dependencies
     let preparing: ScheduledTask | undefined
     /**
-   * How many stops ahead the pictures are readied. It is halved whenever looking ahead takes longer
-   * than a frame, and drops to none for a story too heavy to look into.
-   */
+     * How many stops ahead the pictures are readied. It is halved whenever looking ahead takes longer
+     * than a frame, and drops to none for a story too heavy to look into.
+     */
     let stopsAhead = STOPS_AHEAD
 
     function stagesToCome(): StageState[] | null {

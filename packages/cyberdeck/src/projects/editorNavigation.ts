@@ -48,9 +48,9 @@ export interface EditorNavigation {
     /** Storyboard requests already answered: each storyboard shown answers the one waiting, never one answered before. */
     answeredStoryboardRequests: WeakSet<object>
     /**
-   * Shows a chapter or scene in the storyboard. With a node, shows the card itself, inside the blocks
-   * holding it.
-   */
+     * Shows a chapter or scene in the storyboard. With a node, shows the card itself, inside the blocks
+     * holding it.
+     */
     openStoryboard: (chapterId: string, nodeId?: string) => void
     /** The name the Index opens on, set by `openIndex`: the Index takes it once shown, which clears it. */
     takeIndexFocus: () => { kind: NameKind; id: string } | null

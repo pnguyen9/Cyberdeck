@@ -33,9 +33,9 @@ export interface ProgressData {
     /** The language the profile plays a game of several languages in. Since 2.0. */
     language?: string
     /**
-   * When the profile last played the game, noted as the player makes choices and when they leave.
-   * `time away` counts from it. Since 2.1.
-   */
+     * When the profile last played the game, noted as the player makes choices and when they leave.
+     * `time away` counts from it. Since 2.1.
+     */
     lastPlayedAt?: string
 }
 
@@ -62,14 +62,14 @@ export interface ProgressPoint {
     /** The state when the choice was reached, as a save holds it. Playing from the point loads it. */
     save: SaveData
     /**
-   * Options picked here, with what they led to once that is known. There is one entry for each place
-   * an option led to.
-   */
+     * Options picked here, with what they led to once that is known. There is one entry for each place
+     * an option led to.
+     */
     taken: { optionId: string; next: ProgressTarget | null }[]
     /**
-   * Only on a map explored for the author: for each option, the state of a path that offered it. That
-   * way, an option that only some values open can be played from the map.
-   */
+     * Only on a map explored for the author: for each option, the state of a path that offered it. That
+     * way, an option that only some values open can be played from the map.
+     */
     offeredIn?: Readonly<Record<string, SaveData>>
 }
 
@@ -288,9 +288,9 @@ interface ValueRead {
     /** Positions in the sequence, in reading order. */
     at: number
     /**
-   * Where the story last gave the value a new value before the test, on every way there. Null when
-   * the value may come from anywhere before.
-   */
+     * Where the story last gave the value a new value before the test, on every way there. Null when
+     * the value may come from anywhere before.
+     */
     lastSetAt: number | null
 }
 

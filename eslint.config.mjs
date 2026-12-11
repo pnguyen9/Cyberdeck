@@ -1,6 +1,6 @@
 import pluginVue from 'eslint-plugin-vue'
 import stylistic from '@stylistic/eslint-plugin'
-import { defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
+import { configureVueProject, defineConfigWithVueTs, vueTsConfigs } from '@vue/eslint-config-typescript'
 
 // Every TypeScript project in the repository: the type-aware rules read each file through the one that includes it.
 const typeScriptProjects = [
@@ -36,6 +36,10 @@ const restrictedProperties = [
 const coreClockMessage = 'core is pure; take the time or the scheduler as a parameter.'
 const coreChanceMessage = 'core is pure; take the seed or a seed source as a parameter.'
 const coreTimers = ['setTimeout', 'setInterval', 'clearTimeout', 'clearInterval', 'requestAnimationFrame', 'queueMicrotask']
+
+// The Vue files without a TypeScript script go without the type-aware rules. They are found from the root, where
+// `files` patterns start, so that ESLint run from a package's folder skips those rules on them too.
+configureVueProject({ rootDir: import.meta.dirname })
 
 export default defineConfigWithVueTs(
     {
@@ -85,7 +89,7 @@ export default defineConfigWithVueTs(
         },
     },
     {
-    // A Vue file's script is indented by the Vue rule, which knows where the <script> block starts.
+        // A Vue file's script is indented by the Vue rule, which knows where the <script> block starts.
         files: ['**/*.vue'],
         rules: {
             '@stylistic/indent': 'off',
@@ -93,7 +97,7 @@ export default defineConfigWithVueTs(
         },
     },
     {
-    // The build scripts and browser checks are plain JavaScript run by Node, outside every tsconfig.
+        // The build scripts and browser checks are plain JavaScript run by Node, outside every tsconfig.
         files: ['**/*.js', '**/*.mjs'],
         extends: [vueTsConfigs.disableTypeChecked],
         rules: {
@@ -102,7 +106,7 @@ export default defineConfigWithVueTs(
         },
     },
     {
-    // Message files hold whole sentences, one per line, however long.
+        // Message files hold whole sentences, one per line, however long.
         files: ['packages/*/src/i18n/**', 'packages/cyberdeck/src/importing/problemMessages.ts'],
         rules: { 'max-len': 'off' },
     },
@@ -120,14 +124,14 @@ export default defineConfigWithVueTs(
         },
     },
     {
-    // The shared test helpers stay out of the applications' builds.
+        // The shared test helpers stay out of the applications' builds.
         files: ['packages/*/src/**'],
         rules: {
             'no-restricted-imports': ['error', { paths: [{ name: '@cyberdeck/stage/testing', message: 'Test helpers are for tests only.' }] }],
         },
     },
     {
-    // Size guards, warnings until the closing audit splits what exceeds them; then they become errors set just above the largest.
+        // Size guards, warnings until the closing audit splits what exceeds them; then they become errors set just above the largest.
         files: ['packages/*/src/**/*.ts', 'packages/*/src/**/*.vue', 'packages/*/electron/**/*.ts', 'packages/*/shared/**/*.ts'],
         rules: {
             'max-lines': ['warn', { max: 500, skipBlankLines: true, skipComments: true }],
@@ -136,7 +140,7 @@ export default defineConfigWithVueTs(
         },
     },
     {
-    // Last, so it replaces the project service the Vue config sets, which would only find each file's nearest tsconfig.json.
+        // Last, so it replaces the project service the Vue config sets, which would only find each file's nearest tsconfig.json.
         files: ['**/*.ts', '**/*.vue'],
         languageOptions: {
             parserOptions: { projectService: false, project: typeScriptProjects, tsconfigRootDir: import.meta.dirname },

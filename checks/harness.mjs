@@ -84,6 +84,9 @@ async function connect(port, attempts) {
     return { socket, send }
 }
 
+/** Whether a value read is the one expected, compared as JSON. */
+const isSame = (actual, expected) => JSON.stringify(actual) === JSON.stringify(expected)
+
 /** What a check does with a page, over a connection that restarting an application replaces. */
 function createPage(outputDirectory, connection, stop) {
     const results = []
@@ -94,11 +97,24 @@ function createPage(outputDirectory, connection, stop) {
         evaluate: async expression =>
             (await send('Runtime.evaluate', { expression, awaitPromise: true, returnByValue: true })).result?.result?.value,
         check: (name, actual, expected) => {
-            const isPassed = JSON.stringify(actual) === JSON.stringify(expected)
+            const isPassed = isSame(actual, expected)
 
             results.push(
                 `${isPassed ? 'PASS' : 'FAIL'} ${name}: ${JSON.stringify(actual)}${isPassed ? '' : ` (expected ${JSON.stringify(expected)})`}`,
             )
+        },
+        /**
+         * Checks a value the page is still settling: reads it again until it is the one expected or the
+         * time runs out, then records the last value read.
+         */
+        checkSoon: async (name, read, expected, timeoutMilliseconds = 15000) => {
+            let actual = await read()
+
+            for (let waited = 0; waited < timeoutMilliseconds && !isSame(actual, expected); waited += 100) {
+                await pause(100)
+                actual = await read()
+            }
+            page.check(name, actual, expected)
         },
         navigate: async url => {
             await send('Page.navigate', { url })
@@ -108,7 +124,6 @@ function createPage(outputDirectory, connection, stop) {
             await send('Page.reload')
             await pause(1500)
         },
-        /** Waits until an element matches, for pages still loading or reloading. */
         /** Whether an expression (a promise's value too) comes true within the time. */
         waitUntil: async (expression, timeoutMilliseconds = 15000) => {
             for (let waited = 0; waited < timeoutMilliseconds; waited += 100) {
@@ -119,6 +134,7 @@ function createPage(outputDirectory, connection, stop) {
             }
             return false
         },
+        /** Waits until an element matches, for pages still loading or reloading. */
         waitFor: async (selector, timeoutMilliseconds = 15000) => {
             if (await page.waitUntil(`!!document.querySelector(${JSON.stringify(selector)})`, timeoutMilliseconds)) {
                 return true
@@ -127,10 +143,10 @@ function createPage(outputDirectory, connection, stop) {
         },
         typeText: text => send('Input.insertText', { text }),
         /**
-     * A key as the keyboard sends it, to the element that has the focus. `commands` are the editing
-     * commands Chrome runs for the key, such as `undo`, which synthetic key events do not trigger.
-     * `text`: the character the key types, for a key with a name: `\r` makes Enter click a focused button.
-     */
+         * A key as the keyboard sends it, to the element that has the focus. `commands` are the editing
+         * commands Chrome runs for the key, such as `undo`, which synthetic key events do not trigger.
+         * `text`: the character the key types, for a key with a name: `\r` makes Enter click a focused button.
+         */
         press: async (key, { ctrl = false, shift = false, alt = false, commands = [], text: typed } = {}) => {
             const modifiers = (alt ? 1 : 0) | (ctrl ? 2 : 0) | (shift ? 8 : 0)
             const windowsVirtualKeyCode = KEY_CODES[key] ?? key.toUpperCase().charCodeAt(0)

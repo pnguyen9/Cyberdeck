@@ -264,9 +264,9 @@ export function previewImport(
         /** Worked out once by `knownNamesFor` for many previews of the same place, rather than on every key typed. */
         knownNames?: KnownNames
         /**
-     * The language the text is imported in, unless the text says its own. By default, the story's
-     * first language.
-     */
+         * The language the text is imported in, unless the text says its own. By default, the story's
+         * first language.
+         */
         language?: string
     } = {},
 ): ImportPreview {

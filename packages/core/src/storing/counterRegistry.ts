@@ -42,9 +42,9 @@ export class CounterRegistry {
     }
 
     /**
-   * A counter by name. A counter of the clock is made when first named, unless a decision bears that
-   * name.
-   */
+     * A counter by name. A counter of the clock is made when first named, unless a decision bears that
+     * name.
+     */
     get(name: string): Counter | undefined {
         const found = this.counters.find(candidate => normalizeName(candidate.name) === normalizeName(name))
         const clock = CLOCK_COUNTERS.find(candidate => normalizeName(candidate.name) === normalizeName(name))

@@ -323,10 +323,10 @@ export class OpenProject {
     }
 
     /**
-   * Gives each file to the entry it is named after, replacing the file it had. Files of no entry are
-   * reported. A font file makes a font of its name, measured by `measureFont`: how much wider it
-   * draws than the text box's font, so that pages in it fit.
-   */
+     * Gives each file to the entry it is named after, replacing the file it had. Files of no entry are
+     * reported. A font file makes a font of its name, measured by `measureFont`: how much wider it
+     * draws than the text box's font, so that pages in it fit.
+     */
     addFiles(files: readonly GivenFile[], measureFont: MeasureFont = () => Promise.resolve(1)): Promise<FileMatch[]> {
         return this.assets.addFiles(files, measureFont)
     }
@@ -342,9 +342,9 @@ export class OpenProject {
     }
 
     /**
-   * Stores chapters changed together: one `undo` restores them all. Their text goes in the language
-   * of each, unless they are `whole` documents, every language in them.
-   */
+     * Stores chapters changed together: one `undo` restores them all. Their text goes in the language
+     * of each, unless they are `whole` documents, every language in them.
+     */
     private async replaceChapters(chapters: readonly ChapterDocument[], { whole = false } = {}) {
         const replaced: ChapterDocument[] = []
 
@@ -373,10 +373,10 @@ export class OpenProject {
     }
 
     /**
-   * Stores a page or marker edited as text in the storyboard, or new pages. Returns the identifiers
-   * of the nodes written. The project is stored first. It may then list a new character nobody uses
-   * yet, which is harmless. A chapter naming a character the project lacks would not be.
-   */
+     * Stores a page or marker edited as text in the storyboard, or new pages. Returns the identifiers
+     * of the nodes written. The project is stored first. It may then list a new character nobody uses
+     * yet, which is harmless. A chapter naming a character the project lacks would not be.
+     */
     async editNodes(chapterId: string, preview: ImportPreview, target: NodeEditTarget): Promise<string[]> {
         const applied = applyNodeEdit(preview, this.currentProject, this.documents, chapterId, target, this.environment)
 
@@ -390,9 +390,9 @@ export class OpenProject {
     }
 
     /**
-   * Restores what the last change replaced or removed. Returns the chapter concerned, or null when
-   * there was nothing to undo.
-   */
+     * Restores what the last change replaced or removed. Returns the chapter concerned, or null when
+     * there was nothing to undo.
+     */
     async undo(): Promise<string | null> {
         const step = this.undoSteps.at(-1)
 
@@ -425,9 +425,9 @@ export class OpenProject {
     }
 
     /**
-   * A chapter or a scene with no page yet, to write in the storyboard. A chapter goes at `atIndex`
-   * when it is given. Returns its identifier.
-   */
+     * A chapter or a scene with no page yet, to write in the storyboard. A chapter goes at `atIndex`
+     * when it is given. Returns its identifier.
+     */
     async addEmptyDocument(kind: 'chapter' | 'scene', title: string, atIndex?: number): Promise<string> {
         const added = addEmptyDocument(this.currentProject, kind, title, this.environment)
         // Begun in another language than the first, it is hollow in the first.
@@ -495,9 +495,9 @@ export class OpenProject {
     }
 
     /**
-   * Whether players see a decision or a counter in their journal: never (null), always, after an
-   * ending, or while a counter is not zero.
-   */
+     * Whether players see a decision or a counter in their journal: never (null), always, after an
+     * ending, or while a counter is not zero.
+     */
     setShown(id: string, when: ShownWhen | null) {
         return this.saveProject(setShown(this.currentProject, id, when, this.now()))
     }
@@ -513,9 +513,9 @@ export class OpenProject {
     }
 
     /**
-   * How a character's pictures are drawn, or null to draw them as the project does. With no
-   * character, the project's own way.
-   */
+     * How a character's pictures are drawn, or null to draw them as the project does. With no
+     * character, the project's own way.
+     */
     setFraming(characterId: string | null, framing: Framing | null) {
         return this.saveProject(setFraming(this.currentProject, characterId, framing, this.now()))
     }
@@ -564,9 +564,9 @@ export class OpenProject {
     }
 
     /**
-   * Removes a name nothing uses, and its files with it. An undo bringing back a chapter that names it
-   * could not any more: those steps go, as when a definition goes.
-   */
+     * Removes a name nothing uses, and its files with it. An undo bringing back a chapter that names it
+     * could not any more: those steps go, as when a definition goes.
+     */
     removeUnusedName(name: UnusedName) {
         const namesIt = (chapter: ChapterDocument) =>
             !unusedNames(this.currentProject, this.textsOf([chapter])).some(unused => unused.kind === name.kind && unused.id === name.id)
@@ -576,9 +576,9 @@ export class OpenProject {
     }
 
     /**
-   * The game players download: the chapters chosen and the files they use, in the languages chosen
-   * (every one by default), the story's first among them.
-   */
+     * The game players download: the chapters chosen and the files they use, in the languages chosen
+     * (every one by default), the story's first among them.
+     */
     exportGame(
         release: string,
         includedChapterIds: readonly string[],
@@ -590,10 +590,10 @@ export class OpenProject {
     }
 
     /**
-   * The whole story as text, with its decisions declared, to become a project again. Or chapters or
-   * scenes as text, to replace their own after editing. With the layout the pages were cut for,
-   * paragraphs read as written.
-   */
+     * The whole story as text, with its decisions declared, to become a project again. Or chapters or
+     * scenes as text, to replace their own after editing. With the layout the pages were cut for,
+     * paragraphs read as written.
+     */
     exportText(chapterIds: readonly string[] | null, paragraphsAsWrittenFor: PageLayout | null = null): string {
         return this.exports.exportText(chapterIds, paragraphsAsWrittenFor)
     }
@@ -608,11 +608,11 @@ export class OpenProject {
     }
 
     /**
-   * The story ready to play at a page or choice, as a save made there would resume it. A path to it
-   * is searched from the start of its chapter, then from the start of the story, then with every
-   * memory and ending taken as known. `note` says when the path is only possible that last way, or
-   * when there is none at all.
-   */
+     * The story ready to play at a page or choice, as a save made there would resume it. A path to it
+     * is searched from the start of its chapter, then from the start of the story, then with every
+     * memory and ending taken as known. `note` says when the path is only possible that last way, or
+     * when there is none at all.
+     */
     previewFrom(
         chapterId: string,
         nodeId: string,
@@ -627,9 +627,9 @@ export class OpenProject {
     }
 
     /**
-   * Names the text no longer uses, which hold nothing of the author's, go: a track renamed, the values
-   * of options renamed. What an undo could bring back is still used.
-   */
+     * Names the text no longer uses, which hold nothing of the author's, go: a track renamed, the values
+     * of options renamed. What an undo could bring back is still used.
+     */
     private async forgetUnusedNames() {
         const unused = unusedNames(this.currentProject, [...this.everyText, ...this.undoableChapters]).filter(name => !name.isKept)
 
@@ -644,9 +644,9 @@ export class OpenProject {
     }
 
     /**
-   * Stores a whole document, as it is, in the current format: an edit may add what only it describes,
-   * a loop, a style.
-   */
+     * Stores a whole document, as it is, in the current format: an edit may add what only it describes,
+     * a loop, a style.
+     */
     private async storeDocument(document: ChapterDocument) {
         const chapter = { ...document, formatVersion: FORMAT_VERSION }
 
