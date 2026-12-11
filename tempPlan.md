@@ -306,6 +306,114 @@ Layout rules from claude-setup's `CLAUDE.md` ("ESLint from the first commit"). A
   `ignoreUrls`, the `ignorePattern` exempting a line that holds only a string, and the message
   files' `'max-len': 'off'`. Fix what still exceeds 160 after the reformat here.
 
+### Closing phase A, re-audit (2026-12-11): refactor tasks
+
+Two fresh reviewers (core and stage; cyberdeck, datajack and desktop) found no import cycles, no
+upward imports in core, no clock or randomness in core, no module singletons outside the caches
+below, and presenters tested without mounting wherever they exist. What remains is presentation
+logic still in a few large views, a few DOM uses outside `platform/`, two package dependencies the
+wrong way, and god functions in core. One task per fresh agent, in this order, then audit again.
+
+- R1 (S). Dependencies the wrong way and duplicated loading code:
+  - `stage/src/app/aboutApp.ts:11` imports `@cyberdeck/desktop/addresses`: move
+    `projectAddresses.ts` into stage (or core) and have desktop import it from there.
+  - `AuthorError` lives in `cyberdeck/src/i18n/errorMessages.ts` and is imported by
+    `openProject.ts`, `projectAssets.ts`, `indexedDbProjectStore.ts`: move to
+    `projects/authorError.ts`.
+  - `datajack/src/profiles/profileStore.ts:2-3` imports from `../../electron/`: the page/shell
+    contract (bridge types, `checkedProfileName`) goes in a shared module both sides import.
+  - IndexedDB opening is hand-rolled twice (`cyberdeck/src/platform/indexedDbProjectStore.ts:17`,
+    `datajack/src/platform/indexedDbLibraryStorage.ts:25`) and has drifted: cyberdeck keeps a
+    refused open for the whole session, datajack retries. One `openDatabase(name, version,
+    upgrade)` in stage next to `runTransaction`, retrying; the two `platform/desktopBridge.ts`
+    files as one `desktopBridgeAt(name)`.
+  - `writeProjectFiles` in openProject.ts (restore, create from game) writes assets straight to
+    the store: route it through `ProjectAssets` or say why not.
+- R2 (S). `desktop/src/secureApp.ts:186-246`: `serveFile`'s folder-containment check and route
+  matching, and `registerChannels`' `isPlainArgument`, as a pure tested module
+  (`resolveAppRequest(url, pageFolder, routes)`), Electron I/O left in secureApp.
+- R3 (S-M). Editor presenters missing:
+  - `ExportTab.vue:14-93` (languages shipped, chapters included, `canExport`, the file-name
+    suffix built with `.join(', ')`) as `useExportTab`, tested like `useImportTab`.
+  - `ProjectEditor.vue:77-135` (language picking, `confirmLanguage`, `removeShownLanguage`,
+    rename, backup) as `useProjectEditor`, tested.
+  - `DetailsTab.vue:37-47` cover-shape rule (over 5% off 16:9) as a pure tested `coverShape`.
+  - A speaks-only character's note has no test (noted by A11c).
+- R4 (S-M). Browser APIs outside `platform/`:
+  - window keydown listeners in `ChoiceMenu.vue:89`, `ProjectEditor.vue:146`,
+    `ShortcutsPanel.vue:75`, `GalleryView.vue:51`: one injected key-listener port (ChoiceMenu
+    through `PlayerPagePort.listenToInputs`).
+  - `document.activeElement` in `GalleryView.vue:32`, `PlayerView.vue:319`, `BacklogPanel.vue:97`,
+    `useDialogFocus.ts`, `useScrollEdges.ts`.
+  - ResizeObserver created four times (`PlayerView.vue:534`, `GaugePanel.vue:58` with a
+    module-level `cornerElements` Map, `components/stageWindow.ts:41`, `useScrollEdges.ts:30`):
+    one `useObservedSize(elementRef)` over an injected observer factory.
+  - Stage modules in the wrong folder: `stageWindow.ts`, `playerSurroundings.ts`,
+    `pictureSurroundings.ts`, `animatedPictures.ts`, `spriteFeet.ts`, `gridLayout.ts`,
+    `gaugeLayout.ts` sit in `components/`; `useDialogFocus.ts`, `useScrollEdges.ts` at the src
+    root: move into `player/`, `app/` or `platform/`.
+  - `PinDialog` writes filtered digits into its input by hand (noted by A12).
+- R5 (S-M). `StoryGraphView.vue:40-160`: pan, zoom around a point, keep-box-in-view and the
+  keyboard step table as a tested `useMapViewport`; instance `let` state into it. Check whether
+  the graph words `'else'`, `'if …'` (:23-25) are syntax or need message files.
+- R6 (M). `TagTextEditor.vue` (549 lines, `onKeydown` complexity 34): completion, `problemOf`,
+  `pieces`, `tagHint`, `caretProblem`, `accept`, `insertTemplate` and the key-to-command map as a
+  tested `useTagTextEditor`; `document.execCommand`, selection and `setRangeText` in a
+  `platform/browserTextField` adapter. Split `completionAt` (`editing/tagText.ts:162`, complexity
+  70) per context.
+- R7 (M). `StoryboardTab.vue` (931 lines): `branchColor`, the name and decision lookups,
+  `namesInView` and drag-and-drop translation (`closest('[data-lane]')`) into a tested
+  `useStoryboardLabels` and the screen adapter; template split into toolbar, inspector and editor
+  panels. `useStoryboardEditing` (252-line function): the Text view as `useStoryboardTextView`.
+  `StoryboardGrid.vue` (504 lines): the card as `StoryboardCard.vue`.
+- R8 (M). `LibraryView.vue` (795 lines): its `LibraryScreen` built inline (:80-89,
+  `getComputedStyle`, `dataset`, `focus`) as `platform/browserLibraryScreen.ts`; the
+  `sampleReport` mapping, `installSample` wiring and new-version check into `useSampleShelf` /
+  the library presenters; template split (header, grid, game panel). `readProfileFile`
+  (`datajack/src/profiles/profileFile.ts:175`, complexity 42) split into validate, decode, apply.
+- R9 (M). `stage/src/look/`: applying the look to the DOM (`style.setProperty`, the theme-color
+  meta through `querySelector`/`createElement`, `appLook.ts:395-420`) as
+  `platform/browserLook.ts`; the Storage-backed store in its own module; `appLook.ts` pure.
+  `appLookState.ts`: commands (`change`, `changeCorner`, `pickPreset`) and a readonly look
+  instead of a writable ref saved by a watch; throw when nothing was provided; the contrast
+  warnings from `AppLookButton.vue:47-70` moved in and tested.
+- R10 (M). `StageView.vue:16-257`: the turnover timers and scheduler, the feet loading, the
+  character depth and layout math, the placeholder hue and the transition choice as a tested
+  `useStageView` over the fake scheduler; keyframe hooks stay in the view.
+- R11 (L, may split). `PlayerView.vue` (1270 counted lines): the session as `usePlayerSession`
+  (runtime and catalog creation, `onActed`, start and resume, `remembered` without its
+  eslint-disable, the module-level `isLeaving`), tested; `element.animate`, video
+  `play`/`muted` and `observeHeight` through adapters (R4's `useObservedSize`); template split
+  (`QuickMenu.vue`, the ask-name/number and new-game parts). Also in stage views: the escape-key
+  name computed six times (PlayerView, BacklogPanel, SaveLoadPanel, JournalPanel, SettingsPanel,
+  MapView) as one `useKeyName`; `SaveLoadPanel.vue:86` date and `SettingsPanel.vue:206-230`
+  percents as computed fields; SettingsPanel's general and accessibility resets (noted by A10)
+  as presenter commands.
+- R12 (L, four tasks). God functions in core, each as handler tables or one function per kind,
+  outputs verified identical over all samples and fixtures (as A15 did):
+  - R12a: `importer/importText.ts:473` `readControlDirective` (315 lines, complexity 109; file
+    851 lines) as handler modules by family next to `readControl.ts` (`:223`, complexity 31).
+  - R12b: `importer/checkReferences.ts:75` (363 lines, complexity 118) as one check per kind;
+    `format/checkDocuments.ts:305` (complexity 39, file 610 lines).
+  - R12c: `saves/saveData.ts:386` `parseSave` (complexity 76) as one parser per section;
+    `archive/gameArchive.ts` (629 lines) as write and read modules; `profileFile`-style
+    validation shared if it fits.
+  - R12d: `importer/stageDirectives.ts:263` (73), `export/exportText.ts:330,505` (70, 46),
+    `project/nameIndex.ts:101,372` (49, 35), `importer/readDocx.ts:55` (42),
+    `storyboard/describeNodes.ts:61,140` (43, 31), `storing/stageRegistry.ts:202` (37),
+    `storyboard/storyboard.ts:112` (34), `format/storyFormat.ts` (588 lines).
+- R13 (S). Checks and tooling: editor-web, fonts, illustrations, looks-auto-saves and depth read
+  after fixed pauses (noted by A17a): wait for state. `eslint` run from `packages/datajack`
+  crashes on `LockIcon.vue` typed linting (noted by A12). Core uses Web globals present in
+  browsers and Node 22 (`crypto.subtle` in `gameArchive.ts:848`, `Blob`,
+  `DecompressionStream`, `Response` in `zip.ts`): record them as the allowed runtime in phase B's
+  core lint guard.
+
+Cosmetic (do not block; fold into nearby tasks): the Intl and WeakMap memo caches in core
+(`progress.ts`, `counterNumbers.ts`, `languages.ts`, `splitText.ts`, `wrapLines.ts`) could share
+one `memoize`; `ProjectExport` joins chapters and scenes itself and its field is named `exports`;
+inline `.filter`/`.map` in `TagTextEditor.vue` and `ShortcutsPanel.vue` templates.
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
@@ -1235,3 +1343,7 @@ One line per task, added in the task's own commit.
   the 500 `max-lines` warning). Web checks run (port offset 19): editor-web, library-web, samples-shelf, styles,
   plain-prose, sample-knee-deep, minigame-battle, languages, all passing; desktop checks not run (not reachable
   from layout). Next: the re-audit (phase A gate).
+- Closing phase A, re-audit (2026-12-11), after A17, the bundled fonts and @stylistic: two fresh reviewers (core and
+  stage; cyberdeck, datajack and desktop) found 13 structural groups and a few cosmetic points, recorded as tasks
+  R1-R13 above with the points earlier tasks left for the re-audit. No import cycles, no upward imports in core, no
+  clock or randomness in core. Next: task R1, then audit again after R13.
