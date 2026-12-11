@@ -1,5 +1,6 @@
 import { readZip, writeZip } from '../archive/zip'
-import { checkChapterDocument, checkProjectDocument, DocumentError, isPlainIdentifier } from '../format/checkDocuments'
+import { checkChapterDocument, checkProjectDocument, isPlainIdentifier } from '../format/checkDocuments'
+import { DocumentError } from '../format/documentChecks'
 import type { Asset, ChapterDocument, ProjectDocument } from '../format/storyFormat'
 
 /**

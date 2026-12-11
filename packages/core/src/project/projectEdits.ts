@@ -1,6 +1,7 @@
 import { checkAuthorCss, styleClassName } from '../format/authorCss'
 import { LARGE_WIDTH_SCALE } from '../format/textStyles'
-import { checkReferences, type KnownNames } from '../importer/checkReferences'
+import { checkReferences } from '../importer/checkReferences'
+import type { KnownNames } from '../importer/knownNames'
 import { possibleValues } from '../format/textValues'
 import { firstLanguageOf, languagesOf } from '../format/languages'
 import { homeOf, indexNames, placeDescriber } from './nameIndex'

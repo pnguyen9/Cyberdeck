@@ -1641,3 +1641,31 @@ One line per task, added in the task's own commit.
   storyboard-endings, minigame-minesweeper, minigame-pairs, minigame-blackjack, minigame-battle,
   journal-lasting-forget. Desktop checks it reaches (a text imported, games built by import), not judged on this PC:
   cyberdeck-desktop, library-desktop, library-per-profile-desktop, video-desktop, profiles-desktop. Next: R12b.
+- R12b done: checkReferences (363 lines, complexity 118) as one check per kind. `importer/checkReferences.ts` (153 lines)
+  only gathers the names and runs the checks in their former order; `referenceDeclarations.ts` checks decisions,
+  counters, counters named like decisions and the clock's counters; `referenceContext.ts` holds a `ReferenceContext`
+  (the names gathered, the problems) and the checks of values, places, lists, precision and conditions;
+  `referenceNodes.ts` checks a node through a `NODE_CHECKS` table by node type, and tag values;
+  `sceneAndStyleReferences.ts` the scenes and styles; `KnownNames` moved into `knownNames.ts`. Tag values are still
+  checked against the decisions declared before choices are read, as before. checkDocuments (file 610 lines,
+  `node` complexity 39) split in three: `format/documentChecks.ts` (DocumentError and the generic checks),
+  `format/storyNodeChecks.ts` (stage commands, conditions, list places and values, and a `STORY_NODES` table, one
+  check per node type), `format/checkDocuments.ts` (project and chapter documents, 208 lines). No change of behaviour.
+  Before splitting, `core/tests/checkReferences.test.ts` gained a table case per problem the check can raise (48
+  cases) and a new `core/tests/checkDocuments.test.ts` one case per node kind read and per refusal of `node` (39).
+  Identity: as R12a, a throwaway vitest file in `core/tests/` imported the HEAD copy of `core/src` beside the new one.
+  checkReferences over every `docs/sample/**/*.txt` and `tests/import/*.txt` and 1581 string literals holding a tag
+  from every package's tests (alone and joined per file), each under three option sets and five sets of known names
+  (none, a rich project, everything declared elsewhere, declarations replaced with a value still used, implicit):
+  24165 runs, identical JSON, all 26 problem codes reached. Document checks over the chapter and project documents
+  stored from each of those texts, the samples' and fixtures' ones also with every field and every object in turn
+  replaced by 13 faulty values, and nestings to 70: 624333 runs (584846 refused), identical document or error.
+  Tests: 1444. Typecheck passes; `npx eslint .` 0 errors, 15 warnings. Web checks pass (44 run, port offset 181):
+  editor-web, docx, plain-prose, text, split-web, scenes, definitions, languages, french, samples-shelf,
+  samples-new-project, sample-zip, sample-knee-deep, sample-page-cuts, styles, chapter-conditions, option-conditions,
+  counters-voice-video, ask-number, names-timed-accessibility, grid-inputs-motion, map, page-edit, state-edit,
+  storyboard-loops, storyboard-grid, storyboard-endings, minigame-minesweeper, minigame-pairs, minigame-blackjack,
+  minigame-battle, journal-lasting-forget, library-web, library-erase, library-grid, library-header,
+  library-per-profile, project-from-game, turnover, online, profile-export, partial-game, saves. Desktop checks it
+  reaches (a text imported, games and backups read), not judged on this PC: cyberdeck-desktop, library-desktop,
+  library-per-profile-desktop, video-desktop, profiles-desktop, profile-export-desktop. Next: R12c.

@@ -147,3 +147,162 @@ describe('memories and endings', () => {
         ).toEqual([])
     })
 })
+
+describe('every problem the check reports', () => {
+    const report = (lines: string[], knownNames?: KnownNames) =>
+        checkReferences(importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' }), knownNames).map(problem =>
+            `${String(problem.line)} ${problem.code} ${String(problem.subject)}${problem.suggestion === undefined ? '' : ` → ${problem.suggestion}`}`)
+
+    it.each<[string, string[], KnownNames | undefined, string[]]>([
+        [
+            'a decision declared in another chapter',
+            ['[decision: Mood = Calm]'],
+            { decisions: [{ name: 'Mood', values: [], declaredIn: 'Two' }] },
+            ['1 duplicateDecision Mood → Two'],
+        ],
+        [
+            'a declaration dropping a value still used',
+            ['[decision: Clues = Map]'],
+            { decisions: [{ name: 'Clues', values: ['Key'], declaredIn: null, usedValues: ['Key'] }] },
+            ['1 decisionValueStillUsed Clues: Key'],
+        ],
+        ['a counter declared twice', ['[counter: Fear]', '[counter: fear]'], undefined, ['2 duplicateCounter fear']],
+        [
+            'a counter declared in another chapter',
+            ['[counter: Fear]'],
+            { decisions: [], counters: [{ name: 'Fear', declaredIn: 'Two' }] },
+            ['1 duplicateCounter Fear → Two'],
+        ],
+        ['a counter named like a declared decision', ['[decision: Mood = Calm]', '[add: Mood]'], undefined, ['1 counterNamedLikeDecision Mood']],
+        ['a counter named like a choice', ['[counter: Path]', '[choice: Path]', '> Left'], undefined, ['2 counterNamedLikeDecision Path']],
+        ['a counter named like a decision of the project', ['[add: Mood]'], { decisions: [{ name: 'Mood', values: [] }] }, ['1 counterNamedLikeDecision Mood']],
+        [
+            'a counter of the project named like a decision of the project',
+            ['Hi.'],
+            { decisions: [{ name: 'Mood', values: [] }], counters: [{ name: 'Mood' }] },
+            ['1 counterNamedLikeDecision mood'],
+        ],
+        [
+            'a clock counter changed',
+            ['[set: hour = 3]', '[add: time away 5]', '[ask number: now = 1]'],
+            undefined,
+            ['1 clockReadOnly hour', '2 clockReadOnly time away', '3 clockReadOnly now'],
+        ],
+        ['a value in a tag showing no picture', ['[decision: Mood = calm]', '[music: {Mood}]'], undefined, ['2 tagValueNotHere music: {Mood}']],
+        ['a counter in a picture tag', ['[counter: Coins]', '[bg: {Coins}]'], undefined, ['2 tagValueNeedsDecision Coins']],
+        ['an unknown decision in a picture tag', ['[marie: {Mod}]', 'Hi.'], undefined, ['2 unknownDecision Mod']],
+        [
+            'a style neither declared, a property nor a class',
+            ['[style: Loud]Hey.', '[style: shout]Hey.'],
+            { decisions: [], styleClasses: ['shout'] },
+            ['1 unknownStyle Loud'],
+        ],
+        [
+            'a style declared in another chapter',
+            ['[style: Whisper = italic]'],
+            { decisions: [], styles: [{ name: 'Whisper', declaredIn: 'Two' }] },
+            ['1 duplicateStyle Whisper → Two'],
+        ],
+        ['a list place in a condition naming no counter', ['[list: Board = 2 × none]', '[if: Board Cel is x]', '[end]'], undefined, ['2 unknownCounter Cel']],
+        [
+            'a list value in a condition naming nothing',
+            ['[list: Board = 2 × none]', '[if: Board 1 is {Nothing}]', '[end]'],
+            undefined,
+            ['2 unknownValue Nothing'],
+        ],
+        [
+            'a list size compared to no counter',
+            ['[list: Board = 2 × none]', '[if: Board size < {Cut}]', '[end]', '[if: Board size is {Cut}]', '[end]'],
+            undefined,
+            ['2 unknownCounter Cut', '4 unknownCounter Cut'],
+        ],
+        ['a list place in a condition from 0', ['[list: Board = 2 × none]', '[if: Board 0 is x]', '[end]'], undefined, ['2 unknownCounter 0']],
+        ['a counter tested for a word', ['[counter: Fear]', '[if: Fear is many]', '[end]'], undefined, ['2 counterNeedsNumber Fear: many']],
+        ['a counter tested against another unknown', ['[counter: Fear]', '[if: Fear is {Dread}]', '[end]'], undefined, ['2 unknownCounter Dread']],
+        [
+            'a counter tested against a list place naming no counter',
+            ['[counter: Fear]', '[list: Board = 2 × none]', '[if: Fear is {Board Cel}]', '[end]'],
+            undefined,
+            ['3 unknownCounter Cel'],
+        ],
+        ['a counter tested with too many decimals', ['[counter: Fear]', '[if: Fear is 1.5]', '[end]'], undefined, ['2 counterTooPrecise Fear: 1.5 → 0']],
+        ['an unknown counter compared', ['[if: Courage > 2]', '[end]'], undefined, ['1 unknownCounter Courage']],
+        ['a counter compared to an unknown one', ['[counter: Money]', '[if: Money > {Bt}]', '[end]'], undefined, ['2 unknownCounter Bt']],
+        ['a counter compared with too many decimals', ['[counter: Money]', '[if: Money > 1.5]', '[end]'], undefined, ['2 counterTooPrecise Money: 1.5 → 0']],
+        ['a chapter condition', ['# Two', '[only if: Mood is Happy]', 'Hi.'], undefined, ['2 unknownDecision Mood']],
+        ['a list place given a value naming no counter', ['[list: Board = 2 × none]', '[set: Board Cel = x]'], undefined, ['2 unknownCounter Cel']],
+        ['a list place given an unknown value', ['[list: Board = 2 × none]', '[set: Board 1 = {Nothing}]'], undefined, ['2 unknownValue Nothing']],
+        ['a decision copied from an unknown one', ['[set: Mood = {Weather}]'], undefined, ['1 unknownDecision Mood', '1 unknownDecision Weather']],
+        [
+            'a decision copied from a counter',
+            ['[decision: Mood = calm]', '[counter: Coins]', '[set: Mood = {Coins}]'],
+            undefined,
+            ['3 tagValueNeedsDecision Coins'],
+        ],
+        ['a counter set to a word', ['[counter: Fear]', '[set: Fear = a lot]'], undefined, ['2 counterNeedsNumber Fear: a lot']],
+        [
+            'a counter set to a random number with too many decimals',
+            ['[counter: Roll]', '[set: Roll = random 1 6.5]'],
+            undefined,
+            ['2 counterTooPrecise Roll: random 1 6.5 → 0'],
+        ],
+        [
+            'a decision drawn at random, or not in another, unknown',
+            ['[set: Card = random]', '[decision: Seen = One]', '[set: Seen = random not in Gone]'],
+            undefined,
+            ['1 unknownDecision Card', '3 unknownDecision Gone'],
+        ],
+        ['an amount added from an unknown counter', ['[counter: Money]', '[add: Money -{Bet}]'], undefined, ['2 unknownCounter Bet']],
+        ['an amount added with too many decimals', ['[counter: Coins]', '[add: Coins 0.5]'], undefined, ['2 counterTooPrecise Coins: 0.5 → 0']],
+        [
+            'a number asked for with bounds too precise or naming no counter',
+            ['[counter: Bet]', '[ask number: Bet = 1, from 0.5 to {Mony}]'],
+            undefined,
+            ['2 counterTooPrecise Bet: 0.5 → 0', '2 unknownCounter Mony'],
+        ],
+        [
+            'a gauge of an unknown counter, and its maximum',
+            ['[gauge: Health / {Most}]', 'Hi.'],
+            undefined,
+            ['1 unknownCounter Health', '1 unknownCounter Most'],
+        ],
+        ['a gauge maximum too precise', ['[counter: HP]', '[gauge: HP / 10.5]', 'Hi.'], undefined, ['2 counterTooPrecise HP: 10.5 → 0']],
+        [
+            'a grid of an unknown list, sized by unknown counters',
+            ['[choice: Cell grid {Wide} × {High} from Tiles]'],
+            undefined,
+            ['1 unknownList Tiles', '1 unknownCounter Wide', '1 unknownCounter High'],
+        ],
+        [
+            'a shuffle or an addition to an unknown list',
+            ['[shuffle: Bord]', '[add: Queue = {Nothing}]'],
+            undefined,
+            ['1 unknownList Bord', '2 unknownList Queue', '2 unknownValue Nothing'],
+        ],
+        ['a take from an unknown list, into nothing known', ['[take: Card = first of Deck]'], undefined, ['1 unknownList Deck', '1 invalidTake Card']],
+        ['an unset list is left alone', ['[list: Board = 2 × none]', '[unset: Board]'], undefined, []],
+        ['an unset counter', ['[counter: Fear]', '[unset: Fear]'], undefined, ['2 unsetCounter Fear']],
+        [
+            'an unset of an unknown value, or of an unknown decision',
+            ['[decision: Mood = calm]', '[unset: Mood = sad]', '[unset: Weather]'],
+            undefined,
+            ['2 unknownDecisionValue Mood: sad', '3 unknownDecision Weather'],
+        ],
+        ['a memory forgotten that nothing remembers', ['[forget: Rain]'], undefined, ['1 unknownMemory Rain']],
+        ['a name shown that is nothing', ['[shown: Trsut]', 'Hi.'], undefined, ['1 unknownShown Trsut']],
+        [
+            'a value naming nothing kept, and a name asked taken',
+            ['[counter: Hour]', '[ask: Hour]', 'At {Hour}, {Nobody} came.'],
+            undefined,
+            ['2 askedNameTaken Hour', '3 unknownValue Nobody'],
+        ],
+        [
+            'a counter or a decision named as a name asked elsewhere',
+            ['[counter: Hero]', '[add: Hero]', '[set: Name = x]'],
+            { decisions: [], askedNames: ['Hero', 'Name'] },
+            ['1 nameIsAsked Hero', '3 unknownDecision Name', '3 nameIsAsked Name'],
+        ],
+    ])('%s', (_title, lines, knownNames, expected) => {
+        expect(report(lines, knownNames)).toEqual(expected)
+    })
+})

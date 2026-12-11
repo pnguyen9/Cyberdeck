@@ -1,4 +1,5 @@
-export { checkReferences, type KnownNames } from './importer/checkReferences'
+export { checkReferences } from './importer/checkReferences'
+export type { KnownNames } from './importer/knownNames'
 export { importText, type ImportOptions } from './importer/importText'
 export * from './importer/importTypes'
 export { paginate, type PageLayout } from './pagination/paginate'
@@ -34,7 +35,8 @@ export {
 } from './importer/stageDirectives'
 export { flattenNodes } from './importer/storyNodes'
 export { normalizeName } from './format/names'
-export { checkChapterDocument, checkProjectDocument, DocumentError, isPlainIdentifier, MAXIMUM_CSS_LENGTH } from './format/checkDocuments'
+export { checkChapterDocument, checkProjectDocument, isPlainIdentifier, MAXIMUM_CSS_LENGTH } from './format/checkDocuments'
+export { DocumentError } from './format/documentChecks'
 export { ArchiveError, type ArchiveProblem, type ArchiveProblemCode } from './archive/archiveError'
 export {
     DEFAULT_ZIP_LIMITS,

@@ -1,6 +1,7 @@
 import { decisionChoosingPicture, entriesNamedByValue } from '../format/valueTags'
 import { listsOf } from '../format/lists'
-import { checkChapterDocument, checkProjectDocument, DocumentError, isPlainIdentifier } from '../format/checkDocuments'
+import { checkChapterDocument, checkProjectDocument, isPlainIdentifier } from '../format/checkDocuments'
+import { DocumentError } from '../format/documentChecks'
 import { chapterIn, languagesOf } from '../format/languages'
 import {
     commandsOf,

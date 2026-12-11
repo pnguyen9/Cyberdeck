@@ -11,7 +11,7 @@ import { storeImport } from '../storing/storeImport'
 import type { ImportProblem } from '../importer/importTypes'
 import type { PageLayout } from '../pagination/paginate'
 import { insertNodes, replaceNode, type DropSlot } from '../storyboard/storyboard'
-import type { KnownNames } from '../importer/checkReferences'
+import type { KnownNames } from '../importer/knownNames'
 import type { StoryWords } from '../storyboard/storyWords'
 import { knownNamesFor, previewImport, type ImportPreview } from './projectEdits'
 
