@@ -4,6 +4,7 @@ import type { LevelElement, StoredCondition, StoredPage } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
 import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
+import StoryboardMark from './StoryboardMark.vue'
 
 /**
  * What an element of the grid shows inside its frame: a page, a choice, a marker, or a block, as one
@@ -86,36 +87,36 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
             <template
                 v-if="element.node.type === 'condition'"
             >{{ text.routes(routeCount(element)) }} · </template>{{ common.pageCount(element.pageCount) }}
-            <span
+            <StoryboardMark
                 v-if="element.isEndless"
-                class="unreachable-mark"
-            >{{ text.neverStops }}</span>
-            <span
+                kind="unreachable"
+            >{{ text.neverStops }}</StoryboardMark>
+            <StoryboardMark
                 v-if="endingMark(element) !== null"
-                class="ending-mark"
-            >{{ endingMark(element) }}</span>
-            <span
+                kind="ending"
+            >{{ endingMark(element) }}</StoryboardMark>
+            <StoryboardMark
                 v-if="unreachableMark(element) !== null"
-                class="unreachable-mark"
-            >{{ unreachableMark(element) }}</span>
+                kind="unreachable"
+            >{{ unreachableMark(element) }}</StoryboardMark>
         </span>
     </template>
     <template v-else>
         <span class="block-title">
             {{ element.node.type === 'loop' ? text.loop : text.block(element.branches[0]?.text ?? '') }}
             <span class="block-numbers">{{ element.numbers }}</span>
-            <span
+            <StoryboardMark
                 v-if="element.isEndless"
-                class="unreachable-mark"
-            >{{ text.neverStops }}</span>
-            <span
+                kind="unreachable"
+            >{{ text.neverStops }}</StoryboardMark>
+            <StoryboardMark
                 v-if="endingMark(element) !== null"
-                class="ending-mark"
-            >{{ endingMark(element) }}</span>
-            <span
+                kind="ending"
+            >{{ endingMark(element) }}</StoryboardMark>
+            <StoryboardMark
                 v-if="unreachableMark(element) !== null"
-                class="unreachable-mark"
-            >{{ unreachableMark(element) }}</span>
+                kind="unreachable"
+            >{{ unreachableMark(element) }}</StoryboardMark>
         </span>
         <span
             v-for="branch in element.branches"
@@ -198,19 +199,9 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
   color: var(--look-amber);
 }
 
-.ending-mark,
-.unreachable-mark {
-  font-weight: 400;
-  color: var(--look-pink);
-}
-
 .block-title .ending-mark,
 .block-title .unreachable-mark {
   margin-left: 6px;
-}
-
-.unreachable-mark {
-  color: var(--look-error);
 }
 
 .mini.unreachable {

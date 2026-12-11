@@ -1,5 +1,6 @@
 // Scenes: one bad end written once and played from two chapters. The import, the story's level, the
-// storyboard (the play, the branch it ends, the scene itself) and the preview reaching its ending.
+// storyboard (the play, the branch it ends, the scene picked, asked first while a page is edited, the
+// scene itself) and the preview reaching its ending.
 import { advanceUntil, pause, shownStep } from './harness.mjs'
 
 const STORY = `# Chapter 2
@@ -77,9 +78,32 @@ export default async function check(page, { url }) {
         `[...document.querySelectorAll('.chapter-picker option')].find(option => option.textContent === 'Caught').value`,
     )
 
-    await page.setValue('.chapter-picker select', sceneId)
-    await page.evaluate(`document.querySelector('.chapter-picker select').dispatchEvent(new Event('change'))`)
+    const pickedChapter = () => page.evaluate(`document.querySelector('.chapter-picker select').selectedOptions[0].textContent`)
+    const pickScene = async () => {
+        await page.setValue('.chapter-picker select', sceneId)
+        await page.evaluate(`document.querySelector('.chapter-picker select').dispatchEvent(new Event('change'))`)
+        await pause(300)
+    }
+
+    await page.evaluate(`document.querySelector('.chapter-picker select').focus()`)
+    await page.press('g', { alt: true })
+    await pause(200)
+    await page.press('Enter')
     await pause(300)
+    await page.press('End', { ctrl: true })
+    await page.typeText(' Unsaved.')
+    await pause(200)
+    await pickScene()
+    page.check(
+        'picking a scene with a page edited asks first, the picker still on the chapter',
+        [await page.evaluate(`document.querySelector('.pending p')?.textContent ?? null`), await pickedChapter()],
+        ['Your changes to the page open are not saved.', 'Chapter 2'],
+    )
+    await page.clickButton('Discard', '.pending .button')
+    await pause(300)
+    page.check('discarding then shows the scene in the picker', await pickedChapter(), 'Caught')
+
+    await pickScene()
     page.check(
         'the storyboard shows the scene, said to be one',
         await page.evaluate(`document.querySelector('.chapter-picker span')?.textContent`),

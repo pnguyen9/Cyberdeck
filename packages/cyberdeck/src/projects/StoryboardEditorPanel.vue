@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { ImportProblem, PageLayout } from '@cyberdeck/core'
-import { useLocale, useMessages } from '@cyberdeck/stage'
+import { useMessages } from '@cyberdeck/stage'
 import { useTemplateRef } from 'vue'
 import TagTextEditor from '../editing/TagTextEditor.vue'
 import type { TagVocabulary } from '../editing/tagText'
 import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
-import { problemMessage } from '../importing/problemMessages'
 import type { ShortcutId } from '../shortcuts/shortcuts'
+import PageProblems from './PageProblems.vue'
 
 /** In the panel, a card or block open as text, or new pages being written, with its problems and how many pages it makes. */
 defineProps<{
@@ -24,7 +24,6 @@ defineProps<{
 const emit = defineEmits<{ save: []; cancel: [] }>()
 const pageText = defineModel<string>('draft', { required: true })
 const editor = useTemplateRef('editor')
-const locale = useLocale()
 const text = useMessages(storyboardMessages)
 const common = useMessages(commonMessages)
 
@@ -48,16 +47,11 @@ defineExpose({ focus: () => editor.value?.focus() })
             @submit="emit('save')"
             @cancel="emit('cancel')"
         />
-        <ul
+        <PageProblems
             v-if="problems.length > 0"
-            class="problems"
-        >
-            <li
-                v-for="(problem, index) in problems"
-                :key="index"
-                :class="problem.severity"
-            >{{ problemMessage(problem, locale) }}</li>
-        </ul>
+            :problems="problems"
+            size="normal"
+        />
         <p
             v-else-if="pageCount > 1"
             class="muted"
@@ -91,12 +85,6 @@ h3 {
 
 .changed {
   color: var(--look-gold);
-}
-
-.problems {
-  margin: 0;
-  padding-left: 18px;
-  font-size: 14px;
 }
 
 .edit-actions {

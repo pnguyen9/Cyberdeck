@@ -1473,3 +1473,9 @@ One line per task, added in the task's own commit.
   storyboard-endings, storyboard-grid, storyboard-loops, storyboard-scenes, story-level-graph-blocks, text, text-view,
   tree, tree-nested, without-text. Desktop checks it reaches, not judged on this PC: cyberdeck-desktop (the editor in
   the shell). Next: R8.
+- R7 follow-up done: the ending and unreachable marks as `StoryboardMark.vue`, shared by StoryboardGrid and StoryboardCard;
+  the page problems list as `PageProblems.vue` (a `size` prop), shared by the editor panel and the Text view; the
+  toolbar's chapter picker bound to `pickedId ?? chapterId`, so it returns to the board's chapter by re-rendering, and
+  the scenes check now asserts it stays there while an unsaved page is asked about. No change of behaviour. Tests: 1237;
+  typecheck passes; `npx eslint .` 27 warnings. Web checks pass (port offset 85): page-edit, scenes, storyboard,
+  storyboard-editing, storyboard-endings, storyboard-grid, text-view. Next: R8.

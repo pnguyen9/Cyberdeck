@@ -4,6 +4,7 @@ import { useMessages } from '@cyberdeck/stage'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import { emptyLaneId } from './gridSelection'
 import StoryboardCard from './StoryboardCard.vue'
+import StoryboardMark from './StoryboardMark.vue'
 
 /**
  * One level of the storyboard. It is either the chapter's pages and markers, with each condition as
@@ -91,10 +92,10 @@ const text = useMessages(storyboardMessages)
             <h3
                 v-if="lane.text !== null"
                 class="lane-title"
-            >{{ lane.text }}<span
+            >{{ lane.text }}<StoryboardMark
                 v-if="lane.stops"
-                class="ending-mark"
-            >{{ ` ${text.laneEnds}` }}</span></h3>
+                kind="ending"
+            >{{ ` ${text.laneEnds}` }}</StoryboardMark></h3>
             <div class="elements">
                 <div
                     v-if="lane.elements.length === 0"
@@ -264,11 +265,6 @@ const text = useMessages(storyboardMessages)
   border-style: dashed;
   border-color: var(--look-error);
   background-image: repeating-linear-gradient(135deg, transparent 0 8px, color-mix(in srgb, var(--look-error) 8%, transparent) 8px 16px);
-}
-
-.ending-mark {
-  font-weight: 400;
-  color: var(--look-pink);
 }
 
 .empty-lane {
