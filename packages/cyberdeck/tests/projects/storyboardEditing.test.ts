@@ -161,6 +161,25 @@ describe('storyboard editing', () => {
         expect(editing.editing.value.target.type).toBe('whole')
     })
 
+    it('opens the Text view on the block opened in the grid, and opens it again after saving', async () => {
+        const storyboard = await storyboardOver('# One\n[choice: Door]\n> Left = Left\n> Right = Right\n[if: Door is Left]\nInside.\n[end]\nAfter.')
+        const { editing, board } = storyboard
+        const block = required(storyboard.nodes().find(node => node.type === 'condition'))
+
+        board.blockId.value = block.id
+        editing.showView('text')
+        await settle()
+        expect(editing.editing.value?.target).toEqual({ type: 'replace', nodeId: block.id })
+        expect(editing.editing.value?.text).toContain('Inside.')
+        expect(editing.editing.value?.text).not.toContain('After.')
+
+        required(editing.editing.value).text = '[if: Door is Left]\nIndoors.\n[end]'
+        expect(await editing.saveEdit()).toBe(true)
+        await settle()
+        expect(storyboard.pageTexts()).toEqual(['Indoors.', 'After.'])
+        expect(editing.editing.value?.text).toContain('Indoors.')
+    })
+
     it('keeps changes as new pages when the card edited is gone, saying so; closes an edit unchanged', async () => {
         const storyboard = await editingPage('Goodbye.')
         const { editing, board } = storyboard

@@ -16,6 +16,7 @@ import type { EditorNavigation } from '../editorNavigation'
 import type { ProjectModel } from '../projectModel'
 import type { OpenProject } from '../openProject'
 import type { StoryboardScreen } from './storyboardScreen'
+import { useStoryboardTextView } from './useStoryboardTextView'
 import type { BlockElement, EditableEntry, StoryboardBoard, StoryboardView } from './useStoryboardBoard'
 
 /** The storyboard's messages that word editing: what is saved, and what is asked before changes are left. */
@@ -45,7 +46,7 @@ export type StoryboardEditing = ReturnType<typeof useStoryboardEditing>
  */
 export function useStoryboardEditing(dependencies: StoryboardEditingDependencies) {
     const { act, open, project, scenes, documents, language, showStoryboardChapter, board, layout, words, messages, screen } = dependencies
-    const { chapter, view, isPanelShown, isStoryLevel, blockId, hint } = board
+    const { chapter, view, isPanelShown, isStoryLevel, hint } = board
 
     /**
    * A page or marker being edited as text, or new pages being written at a slot. It stays in the
@@ -238,26 +239,6 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
         })
     }
 
-    /**
-   * The Text view: the level being worked on, as the text it imports from, written like a document.
-   * It is the block opened in the grid, or the whole chapter. Saving writes that part anew, as
-   * editing a page does.
-   */
-    function openTextEdit() {
-        const current = chapter.value
-
-        if (current === null) {
-            return
-        }
-        const block = blockId.value === null ? undefined : flattenStoredNodes(current.nodes).find(node => node.id === blockId.value)
-
-        if (block !== undefined) {
-            openEdit({ type: 'replace', nodeId: block.id }, textOf([block]))
-        } else {
-            openEdit({ type: 'whole' }, textOf(current.nodes))
-        }
-    }
-
     /** Switches views. Leaving the Text view with changes asks first, as closing an edited page does. */
     function showView(next: StoryboardView) {
         if (next === view.value) {
@@ -270,19 +251,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
         })
     }
 
-    // In the Text view, the text is always open: after saving, after another chapter is picked.
-    watch([view, () => chapter.value?.id, () => editing.value === null, blockId], ([shown, , isClosed]) => {
-        if (shown === 'text' && isClosed) {
-            openTextEdit()
-        }
-    })
-
-    /** In the Text view, undoes the changes not saved yet. The text stays open. */
-    function revertText() {
-        if (editing.value !== null) {
-            editing.value = { ...editing.value, text: editing.value.original }
-        }
-    }
+    const { revertText } = useStoryboardTextView({ board, editing, openEdit, textOf })
 
     function goUpToStory() {
         settleEdit(unsavedQuestion(), () => {

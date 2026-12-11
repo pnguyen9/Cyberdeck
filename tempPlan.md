@@ -1455,3 +1455,21 @@ One line per task, added in the task's own commit.
   offset 71): chips, page-edit, storyboard-editing, definitions, tree, editor-web, text-view, title-cards,
   story-level-graph-blocks, guide-images. Desktop checks it reaches, not judged on this PC: cyberdeck-desktop (the
   editor in the shell). Next: R7.
+- R7 done: the storyboard's labels as `projects/storyboard/useStoryboardLabels.ts`, tested without a UI: `branchColor` (with
+  `BRANCH_COLORS`), the speaker, decision and value names, `conditionText`, `stagingOf`, and `namesInView` as rows ready to
+  draw (kind, id, name, uses with the memory or counter prefix). The drag's translation from browser events (the lane
+  under the pointer through `closest('[data-lane]')`, the element's rect, the text carried) as `browserStoryboardDrag` in
+  `platform/browserStoryboardScreen.ts`. StoryboardTab's template split into `StoryboardToolbar.vue` (the block limit
+  through `v-model`), `StoryboardInspector.vue` (the panel, with slots for the question and the edit),
+  `StoryboardEditorPanel.vue` (the page edit, keeping the `.edit` class the screen adapter reads) and
+  `StoryboardTextView.vue`; each child exposes `focus` for the screen's `focusEditor`. The Text view's opening and revert
+  as `useStoryboardTextView`, composed by `useStoryboardEditing` (same commands for the view). StoryboardGrid's card
+  content as `StoryboardCard.vue` (a fragment, so the frame still lays out its parts). StoryboardTab 931 → 454 lines,
+  StoryboardGrid 504 → 333. No change of behaviour. Tests: 1237 (5 new: `storyboardLabels.test.ts`, the Text view on
+  a block opened); typecheck passes; `npx eslint .` 0 errors, 27 warnings (30 before: StoryboardTab, StoryboardGrid and
+  `useStoryboardEditing` sizes gone). Web checks pass (29 run, port offset 81): author-css, chapter-conditions, chips,
+  counters-voice-video, definitions, docx, editor-web, french, guide-images, map, option-conditions, page-edit,
+  preview-from, scenes, shortcuts, split-web, storyboard, storyboard-choice-card, storyboard-editing,
+  storyboard-endings, storyboard-grid, storyboard-loops, storyboard-scenes, story-level-graph-blocks, text, text-view,
+  tree, tree-nested, without-text. Desktop checks it reaches, not judged on this PC: cyberdeck-desktop (the editor in
+  the shell). Next: R8.
