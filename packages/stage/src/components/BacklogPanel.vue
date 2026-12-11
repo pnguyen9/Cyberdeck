@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { required } from '@cyberdeck/core'
 import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
-import { describeInput } from '../input/bindings'
+import { useKeyName } from '../input/useKeyName'
 import { backlogMessages } from '../i18n/backlogMessages'
-import { useKeyboardLayout } from '../input/keyboardLayout'
-import { useLocale, useMessages } from '../i18n/locale'
+import { useMessages } from '../i18n/locale'
 import { textRuns, type StyledPart } from '../textRuns'
 import { useFocusedElement } from '../app/focusedElement'
 import { focusAndReveal, keepScrollingKeys, SCROLLING_KEYS, stepFocus, useDialogFocus } from '../app/useDialogFocus'
@@ -36,10 +35,8 @@ const shownLines = computed(() =>
 const emit = defineEmits<{ close: []; goBack: [stopIndex: number] }>()
 
 const list = useTemplateRef<HTMLElement>('list')
-const locale = useLocale()
-const keyboardLayout = useKeyboardLayout()
 const text = useMessages(backlogMessages)
-const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
+const escapeKey = useKeyName('Escape')
 
 const lineButtons = useTemplateRef<HTMLButtonElement[]>('lineButtons')
 const focusedElement = useFocusedElement()

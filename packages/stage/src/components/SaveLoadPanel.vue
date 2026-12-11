@@ -1,8 +1,7 @@
 <script setup lang="ts">
 import type { SaveData } from '@cyberdeck/core'
 import { computed, useTemplateRef } from 'vue'
-import { describeInput } from '../input/bindings'
-import { useKeyboardLayout } from '../input/keyboardLayout'
+import { useKeyName } from '../input/useKeyName'
 import { useLocale, useMessages } from '../i18n/locale'
 import { saveLoadMessages } from '../i18n/saveLoadMessages'
 import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
@@ -26,10 +25,15 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; pick: [slot: string] }>()
 
 const locale = useLocale()
-const keyboardLayout = useKeyboardLayout()
 const text = useMessages(saveLoadMessages)
-const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
+const escapeKey = useKeyName('Escape')
 const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }))
+/** Each slot with the date of its save, if any, as the player's language writes it. */
+const shownSlots = computed(() =>
+    props.slots.map(summary => ({
+        ...summary,
+        savedOn: summary.save === null ? null : dateFormat.value.format(new Date(summary.save.savedAt)),
+    })))
 
 /** Saving goes into any manual slot. Loading needs a save, and never writes the autosave. */
 function isEnabled(summary: SlotSummary): boolean {
@@ -62,7 +66,7 @@ useDialogFocus(() => slotButtons.value?.find(button => !button.disabled) ?? clos
         </header>
         <div class="slots">
             <button
-                v-for="summary in slots"
+                v-for="summary in shownSlots"
                 ref="slotButtons"
                 :key="summary.slot"
                 class="slot"
@@ -83,7 +87,7 @@ useDialogFocus(() => slotButtons.value?.find(button => !button.disabled) ?? clos
                 <template v-if="summary.save !== null">
                     <span class="slot-chapter">{{ summary.save.chapter ?? text.untitledChapter }}</span>
                     <span class="slot-excerpt">{{ summary.save.excerpt }}</span>
-                    <span class="slot-date">{{ dateFormat.format(new Date(summary.save.savedAt)) }}</span>
+                    <span class="slot-date">{{ summary.savedOn }}</span>
                 </template>
                 <span
                     v-else

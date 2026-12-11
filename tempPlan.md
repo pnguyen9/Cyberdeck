@@ -1586,3 +1586,15 @@ One line per task, added in the task's own commit.
   partial-game, plain-prose, player-settings, preview-map, samples-shelf, saves, screen-effects, sounds, stage-layers,
   state-edit, styles, time-away, timed-choice-pause, title-cards, touch. Desktop checks it reaches (a game played, its
   end, a video), not judged on this PC: cyberdeck-desktop, library-desktop, video-desktop. Next: R11c.
+- R11c done. The key names the stage views showed (Escape in PlayerView, BacklogPanel, SaveLoadPanel, JournalPanel,
+  SettingsPanel and MapView, Enter in MapView) as one tested `input/useKeyName.ts` (`keyNameIn` over given locale and
+  layout, `useKeyName` over the application's). SaveLoadPanel's dates as a computed `shownSlots`. SettingsPanel's
+  percents (volumes, interface and text sizes, text size hint), its instant text, volume changes and its general and
+  accessibility resets as a tested `settings/useSettingsPanel.ts` presenter: the template calls no formatting. No change
+  of behaviour. Tests: 1291. Typecheck passes; `npx eslint .` 0 errors, 25 warnings. Web checks pass (31 run, port
+  offset 141): app-look, counters-voice-video, end-new-game, french, full-screen-text, game-mode, game-settings,
+  grid-inputs-motion, interface-size, journal-lasting-forget, languages, library-settings, looks-auto-saves, map,
+  map-going-back, map-keyboard, map-lines, map-pages, menu-buttons, names-timed-accessibility, no-going-back,
+  panel-focus, partial-game, player-settings, preview-map, samples-shelf, saves, scrollbars, sounds, timed-choice-pause,
+  touch. Desktop checks it reaches (a game played, a save in a slot), not judged on this PC: cyberdeck-desktop,
+  library-desktop, video-desktop, profiles-desktop. Next: R11d.

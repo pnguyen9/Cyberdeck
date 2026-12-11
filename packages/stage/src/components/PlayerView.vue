@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, provide, ref, useTemplateRef, watch } from 'vue'
-import { describeInput } from '../input/bindings'
+import { useKeyName } from '../input/useKeyName'
 import { usePlayerInput } from '../input/usePlayerInput'
 import { createSwallowedClicks, createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
-import { useKeyboardLayout } from '../input/keyboardLayout'
-import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
+import { useMessages, type LanguageChoice } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
 import { storyLocale, storyMessages } from '../i18n/storyMessages'
 import type { PlayerSettings } from '../settings/playerSettings'
@@ -79,12 +78,10 @@ const settings = defineModel<PlayerSettings>('settings', { required: true })
 /** The application's language, which the Settings panel offers when the application gives it. */
 const languageChoice = defineModel<LanguageChoice>('languageChoice')
 
-const locale = useLocale()
-const keyboardLayout = useKeyboardLayout()
 const text = useMessages(playerMessages)
 /** The end screen speaks the game's language, whoever plays it. */
 const storyText = computed(() => storyMessages[storyLocale(props.story.project)])
-const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
+const escapeKey = useKeyName('Escape')
 
 const bindings = computed(() => settings.value.bindings)
 

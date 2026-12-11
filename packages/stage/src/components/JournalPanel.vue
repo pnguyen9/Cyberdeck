@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { journalOf, type PlayableStory, type PlayerSnapshot } from '@cyberdeck/core'
 import { computed, useTemplateRef } from 'vue'
-import { describeInput } from '../input/bindings'
-import { useKeyboardLayout } from '../input/keyboardLayout'
-import { useLocale, useMessages } from '../i18n/locale'
+import { useKeyName } from '../input/useKeyName'
+import { useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
 import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
 
@@ -14,10 +13,8 @@ import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
 /** `showsKeys`: the close button shows its key, as the player's settings ask. */
 const props = defineProps<{ story: PlayableStory; snapshot: PlayerSnapshot; endingIds: readonly string[]; showsKeys?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
-const locale = useLocale()
-const keyboardLayout = useKeyboardLayout()
 const text = useMessages(playerMessages)
-const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
+const escapeKey = useKeyName('Escape')
 const journal = computed(() => journalOf(props.story.project, props.snapshot, props.endingIds))
 const isEmpty = computed(() => journal.value.entries.length === 0 && journal.value.endings === null)
 /** Nothing in the journal is a control: the keyboard scrolls the entries themselves. */

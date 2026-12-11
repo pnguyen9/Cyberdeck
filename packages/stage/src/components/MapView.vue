@@ -5,6 +5,7 @@ import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages } from '../i18n/locale'
 import { mapMessages } from '../i18n/mapMessages'
 import { describeInput, isPlainKeyPress, type InputBinding } from '../input/bindings'
+import { useKeyName } from '../input/useKeyName'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { useSystemLessMotion } from '../settings/lessMotion'
 import { useMediaQueries } from '../app/mediaQuery'
@@ -94,8 +95,8 @@ const keysHint = computed(() => ({
     arrows: ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].map(describeKey),
     ends: ['Home', 'End'].map(describeKey),
 }))
-const playKey = computed(() => describeKey('Enter'))
-const escapeKey = computed(() => describeKey('Escape'))
+const playKey = useKeyName('Enter')
+const escapeKey = useKeyName('Escape')
 /** Ctrl (⌘ on a Mac, where the map takes either) with an arrow turns a page: the hint names the one the keyboard has. */
 const ctrlName = useSystemFacts().operatingSystem === 'mac' ? '⌘' : 'Ctrl'
 

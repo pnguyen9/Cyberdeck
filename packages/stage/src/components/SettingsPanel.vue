@@ -1,23 +1,21 @@
 <script setup lang="ts">
-import { computed, ref, useTemplateRef } from 'vue'
+import { ref, useTemplateRef } from 'vue'
 import { PLAYER_ACTIONS, describeInput as describeInputIn, type InputBinding } from '../input/bindings'
 import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
 import { settingsMessages } from '../i18n/settingsMessages'
 import {
     AUTO_SPEED_RANGE,
-    DEFAULT_CHOICES,
-    drawnTextScale,
-    INTERFACE_SCALES,
     MENU_BUTTONS,
     MOTION_CHOICES,
     NAME_PLATE_MOTIONS,
     NAME_PLATE_PLACES,
-    TEXT_SCALES,
     TEXT_SPEED_RANGE,
     type PlayerSettings,
 } from '../settings/playerSettings'
 import { useRebinding } from '../settings/useRebinding'
+import { useSettingsPanel } from '../settings/useSettingsPanel'
+import { useKeyName } from '../input/useKeyName'
 import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
 import LanguageSelect from './LanguageSelect.vue'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
@@ -41,10 +39,19 @@ const keyboardLayout = useKeyboardLayout()
 const text = useMessages(settingsMessages)
 const describeInput = (input: InputBinding) => describeInputIn(input, locale.value, keyboardLayout.value)
 
-/** The size the text is drawn at, the larger of the interface's and its own, as the text size's hint says it. */
-const textSizeHelp = computed(() => text.value.textSizeHelp(text.value.percent(Math.round(drawnTextScale(settings.value) * 100))))
-
-const isInstant = () => settings.value.textSpeed === 0
+const escapeKey = useKeyName('Escape')
+const {
+    update,
+    isInstant,
+    setInstant,
+    volumes,
+    setVolume,
+    interfaceScales,
+    textScales,
+    textSizeHelp,
+    resetSpeedAndVolumes,
+    resetAccessibility,
+} = useSettingsPanel({ settings, text: () => text.value })
 
 const CATEGORIES = ['general', 'accessibility', 'controls'] as const
 const category = ref<(typeof CATEGORIES)[number]>('general')
@@ -58,50 +65,6 @@ const { listeningFor, notice, actionLabel, listen, remove, resetKeys } = useRebi
     describeInput,
     page: surroundings.page,
 })
-
-function resetSpeedAndVolumes() {
-    const { textSpeed, musicVolume, soundVolume, voiceVolume, autoSpeed } = DEFAULT_CHOICES
-
-    update({ textSpeed, musicVolume, soundVolume, voiceVolume, autoSpeed })
-}
-
-function resetAccessibility() {
-    const {
-        interfaceScale,
-        textScale,
-        readableFont,
-        strongContrast,
-        readAloud,
-        untimedChoices,
-        captions,
-        namePlateMotion,
-        namePlatePlace,
-        motion,
-        showKeys,
-    } = DEFAULT_CHOICES
-
-    update({
-        interfaceScale,
-        textScale,
-        readableFont,
-        strongContrast,
-        readAloud,
-        untimedChoices,
-        captions,
-        namePlateMotion,
-        namePlatePlace,
-        motion,
-        showKeys,
-    })
-}
-
-function update(change: Partial<PlayerSettings>) {
-    settings.value = { ...settings.value, ...change }
-}
-
-function setInstant(isOn: boolean) {
-    update({ textSpeed: isOn ? 0 : DEFAULT_CHOICES.textSpeed })
-}
 
 /**
  * The category shown takes the focus, so that the arrow keys scroll it from the start. Tab goes on to
@@ -127,7 +90,7 @@ useDialogFocus(() => categoryArea.value)
             <button
                 class="close-button"
                 @click="emit('close')"
-            >{{ text.close }} <kbd v-if="settings.showKeys">{{ describeInput({ type: 'key', code: 'Escape' }) }}</kbd></button>
+            >{{ text.close }} <kbd v-if="settings.showKeys">{{ escapeKey }}</kbd></button>
         </header>
 
         <div
@@ -178,17 +141,17 @@ useDialogFocus(() => categoryArea.value)
                     type="range"
                     :min="TEXT_SPEED_RANGE.slowest"
                     :max="TEXT_SPEED_RANGE.fastest"
-                    :value="isInstant() ? TEXT_SPEED_RANGE.fastest : settings.textSpeed"
-                    :disabled="isInstant()"
+                    :value="isInstant ? TEXT_SPEED_RANGE.fastest : settings.textSpeed"
+                    :disabled="isInstant"
                     :aria-label="text.charactersPerSecond"
                     @input="update({ textSpeed: Number(($event.target as HTMLInputElement).value) })"
                 >
-                <span class="setting-value">{{ isInstant() ? text.instant : text.speed(settings.textSpeed) }}</span>
+                <span class="setting-value">{{ isInstant ? text.instant : text.speed(settings.textSpeed) }}</span>
             </label>
             <label class="check">
                 <input
                     type="checkbox"
-                    :checked="isInstant()"
+                    :checked="isInstant"
                     @change="setInstant(($event.target as HTMLInputElement).checked)"
                 >
                 {{ text.showPagesAtOnce }}
@@ -199,11 +162,11 @@ useDialogFocus(() => categoryArea.value)
                     type="range"
                     min="0"
                     max="100"
-                    :value="Math.round(settings.musicVolume * 100)"
+                    :value="volumes.musicVolume.percent"
                     :aria-label="text.musicVolume"
-                    @input="update({ musicVolume: Number(($event.target as HTMLInputElement).value) / 100 })"
+                    @input="setVolume('musicVolume', Number(($event.target as HTMLInputElement).value))"
                 >
-                <span class="setting-value">{{ text.percent(Math.round(settings.musicVolume * 100)) }}</span>
+                <span class="setting-value">{{ volumes.musicVolume.label }}</span>
             </label>
             <label class="setting">
                 <span class="setting-name">{{ text.soundEffects }}</span>
@@ -211,11 +174,11 @@ useDialogFocus(() => categoryArea.value)
                     type="range"
                     min="0"
                     max="100"
-                    :value="Math.round(settings.soundVolume * 100)"
+                    :value="volumes.soundVolume.percent"
                     :aria-label="text.soundEffectsVolume"
-                    @input="update({ soundVolume: Number(($event.target as HTMLInputElement).value) / 100 })"
+                    @input="setVolume('soundVolume', Number(($event.target as HTMLInputElement).value))"
                 >
-                <span class="setting-value">{{ text.percent(Math.round(settings.soundVolume * 100)) }}</span>
+                <span class="setting-value">{{ volumes.soundVolume.label }}</span>
             </label>
             <label class="setting">
                 <span class="setting-name">{{ text.voices }}</span>
@@ -223,11 +186,11 @@ useDialogFocus(() => categoryArea.value)
                     type="range"
                     min="0"
                     max="100"
-                    :value="Math.round(settings.voiceVolume * 100)"
+                    :value="volumes.voiceVolume.percent"
                     :aria-label="text.voicesVolume"
-                    @input="update({ voiceVolume: Number(($event.target as HTMLInputElement).value) / 100 })"
+                    @input="setVolume('voiceVolume', Number(($event.target as HTMLInputElement).value))"
                 >
-                <span class="setting-value">{{ text.percent(Math.round(settings.voiceVolume * 100)) }}</span>
+                <span class="setting-value">{{ volumes.voiceVolume.label }}</span>
             </label>
             <label class="setting">
                 <span class="setting-name">{{ text.autoSpeed }}</span>
@@ -297,7 +260,7 @@ useDialogFocus(() => categoryArea.value)
                     :aria-label="text.interfaceSize"
                 >
                     <button
-                        v-for="scale in INTERFACE_SCALES"
+                        v-for="{ scale, label } in interfaceScales"
                         :key="scale"
                         class="choice-button"
                         role="radio"
@@ -305,7 +268,7 @@ useDialogFocus(() => categoryArea.value)
                         :aria-checked="settings.interfaceScale === scale"
                         @click="update({ interfaceScale: scale })"
                     >
-                        {{ text.percent(scale * 100) }}
+                        {{ label }}
                     </button>
                 </div>
                 <span class="setting-value">{{ text.interfaceSizeHelp }}</span>
@@ -318,7 +281,7 @@ useDialogFocus(() => categoryArea.value)
                     :aria-label="text.textSize"
                 >
                     <button
-                        v-for="scale in TEXT_SCALES"
+                        v-for="{ scale, label } in textScales"
                         :key="scale"
                         class="choice-button"
                         role="radio"
@@ -326,7 +289,7 @@ useDialogFocus(() => categoryArea.value)
                         :aria-checked="settings.textScale === scale"
                         @click="update({ textScale: scale })"
                     >
-                        {{ text.percent(scale * 100) }}
+                        {{ label }}
                     </button>
                 </div>
                 <span class="setting-value">{{ textSizeHelp }}</span>
