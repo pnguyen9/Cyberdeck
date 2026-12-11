@@ -1,6 +1,7 @@
 import {
     DEFAULT_ZIP_LIMITS,
     isPlainIdentifier,
+    isRecord,
     parseProgress,
     parseSave,
     readGameArchive,
@@ -203,7 +204,7 @@ async function validDescription(entries: readonly ZipEntry[]): Promise<ProfileDe
     }
     const byPath = new Map(entries.map(entry => [entry.path, entry]))
     const value = await readJson(byPath.get(`${root}${PROFILE_FILE_PATH}`))
-    const fields = isObject(value) ? value : {}
+    const fields = isRecord(value) ? value : {}
 
     if (typeof fields.profileFormat !== 'number') {
         throw new ProfileFileError({ code: 'notProfile' })
@@ -237,7 +238,7 @@ async function decodedGames(description: ProfileDescription): Promise<ProfileCon
     const games: ProfileContents['games'] = []
 
     for (const game of description.games) {
-        const { id, name } = isObject(game) ? game : {}
+        const { id, name } = isRecord(game) ? game : {}
 
         if (typeof id !== 'string' || !isPlainIdentifier(id) || typeof name !== 'string') {
             throw new ProfileFileError({ code: 'damaged' })
@@ -319,13 +320,9 @@ function keptText(kept: unknown): string | null {
 
 /** The texts of an object kept under the keys `isKey` accepts. */
 function textsByKey(record: unknown, isKey: (key: string) => boolean): Record<string, string> {
-    return isObject(record)
+    return isRecord(record)
         ? Object.fromEntries(Object.entries(record).flatMap(([key, kept]) => isKey(key) && keptText(kept) !== null ? [[key, kept as string]] : []))
         : {}
-}
-
-function isObject(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 /** An entry of the file read as JSON: missing, too large or not JSON, the file is damaged. */

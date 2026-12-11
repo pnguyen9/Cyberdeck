@@ -5,8 +5,6 @@ import { givenName, withValues } from '../format/textValues'
 import { valuesReader } from '../runtime/storyValues'
 import {
     flattenStoredNodes,
-    GAUGE_COLORS,
-    GAUGE_PLACES,
     type Facing,
     type FadeColor,
     type GaugeColor,
@@ -19,8 +17,6 @@ import { drawsNumbers, type SeedSource } from '../runtime/chance'
 import { chaptersInOrder } from '../runtime/playableStory'
 import {
     EMPTY_STAGE,
-    isStageLock,
-    PAGES_PER_SCREENFUL,
     type CharacterOnStage,
     type GaugeOnStage,
     type StageLock,
@@ -43,9 +39,9 @@ export interface SaveData {
     chapter: string | null
     excerpt: string
     /**
-   * The page or choice shown. Null at the end of the story. Inside a scene, it holds the plays the
-   * page was reached through.
-   */
+     * The page or choice shown. Null at the end of the story. Inside a scene, it holds the plays the
+     * page was reached through.
+     */
     page: { chapterId: string; nodeId: string; playedFrom?: string[] } | null
     /** Decision name → names of the values it holds. */
     decisions: Record<string, string[]>
@@ -58,16 +54,16 @@ export interface SaveData {
     /** Where the draws of `random` stand. Absent from saves of games that never draw. */
     seed?: number
     /**
-   * The stage when it was saved, as a small JPEG in a data URL, for the list of saves. Absent when it
-   * could not be drawn.
-   */
+     * The stage when it was saved, as a small JPEG in a data URL, for the list of saves. Absent when it
+     * could not be drawn.
+     */
     picture?: string
     /** The language the game was played in, for a game of several: resumed in it. Since 2.0. */
     language?: string
     /**
-   * The option last picked, at a point of the map, whose next choice is not reached yet: resuming the
-   * save links that option to it, as if the game had never been left. Since 3.2.
-   */
+     * The option last picked, at a point of the map, whose next choice is not reached yet: resuming the
+     * save links that option to it, as if the game had never been left. Since 3.2.
+     */
     arrivedBy?: { pointKey: string; optionId: string }
     stage: {
         background: string | null
@@ -102,23 +98,7 @@ export interface SavedGauge {
     label?: string
 }
 
-/** Far more bars than a stage shows: a save holding more is refused. */
-const MAXIMUM_SAVED_GAUGES = 100
-
-function isSavedGauge(value: unknown): boolean {
-    return isRecord(value) && isString(value.counter)
-    && ((typeof value.of === 'number' && Number.isFinite(value.of)) || (isRecord(value.of) && isString(value.of.counter)))
-    && (GAUGE_PLACES as readonly unknown[]).includes(value.place)
-    && (value.color === undefined || (GAUGE_COLORS as readonly unknown[]).includes(value.color))
-    && (value.numbers === undefined || value.numbers === true)
-    && (value.label === undefined || isString(value.label))
-}
-
 const EXCERPT_LENGTH = 140
-/**
- * Far beyond the small picture a player draws. A save that would carry anything bigger is refused.
- */
-const MAXIMUM_PICTURE_LENGTH = 200_000
 
 /**
  * The decisions and counters of a state as a save holds them, by name: what a point of the map is
@@ -377,71 +357,6 @@ export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: See
         },
         choices: save.choices.map(({ choiceId, optionId }) => ({ choiceId, optionId })),
     }
-}
-
-/**
- * Checks that a value read from storage or from a file is a save, field by field. Anything else
- * gives null: save files travel between players and are never trusted.
- */
-export function parseSave(value: unknown): SaveData | null {
-    if (!isRecord(value) || value.saveFormat !== 1) {
-        return null
-    }
-    const { game, page, decisions, stage, choices } = value
-    const isValid = isRecord(game) && isString(game.id) && isString(game.name)
-    && isString(value.savedAt)
-    && (value.chapter === null || isString(value.chapter))
-    && isString(value.excerpt)
-    && (page === null || (isRecord(page) && isString(page.chapterId) && isString(page.nodeId)
-      && (page.playedFrom === undefined || (Array.isArray(page.playedFrom) && page.playedFrom.every(isString)))))
-    && isRecord(decisions) && Object.values(decisions).every(values => Array.isArray(values) && values.every(isString))
-    && (value.counters === undefined || (isRecord(value.counters)
-      && Object.values(value.counters).every(count => typeof count === 'number' && Number.isFinite(count) && Math.abs(count) < 1e15)))
-    && (value.names === undefined || (isRecord(value.names) && Object.values(value.names).every(isString)))
-    && (value.lists === undefined || (isRecord(value.lists)
-      && Object.values(value.lists).every(items => Array.isArray(items) && items.length <= 10_000 && items.every(isString))))
-    && (value.seed === undefined || (Number.isSafeInteger(value.seed) && (value.seed as number) >= 0))
-    && (value.arrivedBy === undefined
-      || (isRecord(value.arrivedBy) && isString(value.arrivedBy.pointKey) && isString(value.arrivedBy.optionId)))
-    && (value.language === undefined
-      || (typeof value.language === 'string' && /^[A-Za-z]{2,3}(?:-[A-Za-z0-9]{1,8}){0,3}$/.test(value.language)))
-    && (value.picture === undefined || (isString(value.picture)
-      && value.picture.length <= MAXIMUM_PICTURE_LENGTH && value.picture.startsWith('data:image/jpeg;base64,')))
-    && isRecord(stage)
-    && (stage.background === null || isString(stage.background))
-    && (stage.music === null || isString(stage.music))
-    && (stage.cover === undefined || stage.cover === 'black' || stage.cover === 'white')
-    && (stage.tint === undefined || stage.tint === 'sepia' || stage.tint === 'night' || stage.tint === 'grey')
-    && (stage.continued === undefined || isString(stage.continued))
-    && (stage.game === undefined || isStageLock(stage.game))
-    && (stage.locked === undefined || isStageLock(stage.locked))
-    && (stage.text === undefined || stage.text === 'full')
-    && (stage.screen === undefined
-      || (Array.isArray(stage.screen) && stage.screen.length <= PAGES_PER_SCREENFUL && stage.screen.every(isString)))
-    && (stage.illustration === undefined || isString(stage.illustration))
-    && (stage.gauges === undefined
-      || (Array.isArray(stage.gauges) && stage.gauges.length <= MAXIMUM_SAVED_GAUGES && stage.gauges.every(isSavedGauge)))
-    && Array.isArray(stage.characters) && stage.characters.every(character => isRecord(character)
-      && isString(character.name) && isString(character.expression) && isPercentage(character.x)
-      && (character.facing === null || character.facing === 'left' || character.facing === 'right')
-      && (character.depth === undefined || character.depth === 'near' || character.depth === 'far'))
-    && Array.isArray(choices) && choices.every(choice => isRecord(choice)
-      && isString(choice.choiceId) && isString(choice.optionId) && isString(choice.decision) && isString(choice.option))
-
-    return isValid ? value as unknown as SaveData : null
-}
-
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isString(value: unknown): value is string {
-    return typeof value === 'string'
-}
-
-function isPercentage(value: unknown): value is number {
-    return typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= 100
 }
 
 /** The text shown where the save was made, its values in place, cut short. */

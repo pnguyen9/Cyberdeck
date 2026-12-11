@@ -49,27 +49,22 @@ export {
 } from './archive/zip'
 export {
     ARCHIVE_FORMAT,
-    ASSET_FILE_PATH,
-    assetsUsedBy,
     chapterPath,
-    checkGameManifest,
-    createGameArchive,
-    isSupportedAssetMediaType,
     MANIFEST_PATH,
-    MEDIA_TYPES_BY_EXTENSION,
-    mediaTypeOfFile,
-    readGameArchive,
-    writeInstalledGameArchive,
     uncountedEndingIds,
     countedEndingCount,
-    safeFileName,
     type ArchivedAssetFile,
     type ArchivedChapter,
     type LeftOutChapters,
     type GameArchive,
-    type GameArchiveSource,
     type GameManifest,
 } from './archive/gameArchive'
+export { ASSET_FILE_PATH, isSupportedAssetMediaType, MEDIA_TYPES_BY_EXTENSION, mediaTypeOfFile } from './archive/mediaTypes'
+export { assetsUsedBy } from './archive/assetsUsedBy'
+export { safeFileName } from './archive/assetPaths'
+export { checkGameManifest } from './archive/checkGameManifest'
+export { readGameArchive } from './archive/readGameArchive'
+export { createGameArchive, writeInstalledGameArchive, type GameArchiveSource } from './archive/writeGameArchive'
 export { chaptersInOrder, isMissingChapters, scenesOf, type PlayableStory } from './runtime/playableStory'
 export { createStageCatalog, type StageCatalog } from './runtime/stageCatalog'
 export {
@@ -113,7 +108,8 @@ export { valuesReader, type HeldValues } from './runtime/storyValues'
 export { stagesAhead } from './runtime/stagesAhead'
 export { seedForReading, type SeedSource } from './runtime/chance'
 export { hasJournal, journalOf, type Journal, type JournalEntry } from './runtime/journal'
-export { parseSave, stateFromSave, toSave, withLasting, type SaveData } from './saves/saveData'
+export { stateFromSave, toSave, withLasting, type SaveData } from './saves/saveData'
+export { parseSave } from './saves/parseSave'
 export {
     addEmptyDocument,
     applyImport,
@@ -168,7 +164,7 @@ export { unusedNames, withoutNames, type UnusedName } from './project/unusedName
 export { checkAuthorCss, styleClassName, type CheckedCss, type LeftOut, type LeftOutReason } from './format/authorCss'
 export { RESERVED_STYLE_NAMES } from './format/textStyles'
 export { givenName, MAXIMUM_ASKED_NAME_LENGTH, possibleValues, type PossibleValues } from './format/textValues'
-export { playerFormatVersion } from './archive/gameArchive'
+export { playerFormatVersion } from './archive/playerFormatVersion'
 export { createProjectBackup, readProjectBackup, type ProjectBackup } from './project/projectBackup'
 export {
     describeAssignment,
@@ -232,4 +228,5 @@ export {
 export { readTypedNumber, shownAmount, writtenAmount, type TypedNumberProblem } from './format/counterNumbers'
 export { projectFromGame } from './project/projectFromGame'
 export { required } from './required'
+export { isRecord } from './jsonValues'
 export { omit, withoutEntry } from './omit'

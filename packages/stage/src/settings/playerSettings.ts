@@ -1,3 +1,4 @@
+import { isRecord } from '@cyberdeck/core'
 import {
     actionOf,
     DEFAULT_BINDINGS,
@@ -212,10 +213,6 @@ export function createStorageSettingsStore(storage: () => Storage, key: string, 
             }
         },
     }
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value)
 }
 
 function isNumber(value: unknown): value is number {

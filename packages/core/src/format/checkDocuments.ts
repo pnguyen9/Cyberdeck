@@ -1,5 +1,6 @@
 import { isSupportedFormatVersion, type ChapterDocument, type Character, type ProjectDocument, type VideoClip } from './storyFormat'
 import { STYLE_PROPERTIES } from './textStyles'
+import { isRecord } from '../jsonValues'
 import {
     array,
     boolean,
@@ -68,7 +69,7 @@ const css: Check<string> = (value, path) => string(value, path).length <= MAXIMU
 
 export const checkProjectDocument: Check<ProjectDocument> = (value, path) => {
     const project = checkProjectFields(
-        typeof value === 'object' && value !== null && !Array.isArray(value) ? { ...LATER_PROJECT_FIELDS, ...value } : value,
+        isRecord(value) ? { ...LATER_PROJECT_FIELDS, ...value } : value,
         path,
     )
 

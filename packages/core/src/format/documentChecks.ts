@@ -1,4 +1,5 @@
 import { MAXIMUM_COUNTER_DECIMALS } from './counterNumbers'
+import { isRecord } from '../jsonValues'
 
 /**
  * Checks documents that come from outside (a downloaded game) before anything uses them: every
@@ -39,7 +40,7 @@ export function array<Value>(check: Check<Value>): Check<Value[]> {
 }
 
 export function record(value: unknown, path: string): Record<string, unknown> {
-    return typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : fail(path, 'an object')
+    return isRecord(value) ? value : fail(path, 'an object')
 }
 
 /** Keeps only the fields of the shape, each checked. */

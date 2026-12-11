@@ -1,3 +1,4 @@
+import { isRecord } from '@cyberdeck/core'
 import type { SampleIndexEntry, SampleLoader } from '@cyberdeck/stage'
 import { readStoredJson, sampleGameId, writeStoredJson } from '@cyberdeck/stage'
 import type { GameLibrary, InstallOutcome } from './gameLibrary'
@@ -47,7 +48,7 @@ export function createSampleRecord(storage: () => Storage) {
     const readAll = (): Record<string, unknown> => {
         const value = readStoredJson(storage, SAMPLES_KEY)
 
-        return typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {}
+        return isRecord(value) ? value : {}
     }
     const hashesIn = (value: object): InstalledSamples =>
         Object.fromEntries(Object.entries(value).filter((entry): entry is [string, string] => typeof entry[1] === 'string'))

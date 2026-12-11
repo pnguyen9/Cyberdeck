@@ -2,8 +2,10 @@ import { flattenStoredNodes, innerListsOf, testedIdsIn, type StoredChoice, type 
 import { chaptersInOrder, scenesOf, type PlayableStory } from '../runtime/playableStory'
 import type { RuntimeState } from '../runtime/storyRuntime'
 import type { LastingValues } from '../runtime/profileValues'
-import { parseSave, toSave, type SaveData } from '../saves/saveData'
+import { toSave, type SaveData } from '../saves/saveData'
+import { parseSave } from '../saves/parseSave'
 import { required } from '../required'
+import { isRecord } from '../jsonValues'
 
 /**
  * What a profile has seen of a game over every playthrough: the choices reached, where each option
@@ -567,7 +569,7 @@ function parseLasting(value: unknown): LastingValues | null {
         return null
     }
     const fields = value as Record<string, unknown>
-    const entries = (record: unknown) => typeof record === 'object' && record !== null && !Array.isArray(record) ? Object.entries(record) : []
+    const entries = (record: unknown) => isRecord(record) ? Object.entries(record) : []
 
     return {
         decisions: Object.fromEntries(

@@ -4,6 +4,7 @@ import {
     assignAsset,
     chapterPath,
     checkChapterDocument,
+    checkGameManifest,
     checkProjectDocument,
     createGameArchive,
     createProject,
@@ -100,6 +101,35 @@ async function alter(
         [...files].map(([path, content]) => ({ path, bytes: content, compress: false })),
         EXPORTED_AT,
     )
+}
+
+/** A game of two chapters and a scene, archived with only its second chapter. */
+async function gameWithScene(): Promise<{ bytes: Uint8Array<ArrayBuffer>; sceneId: string }> {
+    let nextId = 1
+    const environment = { createId: () => `id-${String(nextId++)}`, now: () => '2026-10-26T09:00:00.000Z' }
+    const text = ['# One', 'Hello.', '[play: Farewell]', '# Two', 'Later.', '# Scene: Farewell', '[bg: rooftop]', 'Bye.'].join('\n')
+    const stored = storeImport(
+        importText(text, { layout: monospaceLayout, locale: 'en' }),
+        createProject({ name: 'Scenes', locale: 'en' }, environment),
+        { fileName: null },
+        environment,
+    )
+    const project = assignAsset(stored.project, required(matchAssetFile('rooftop.webp', 'image/webp', stored.project)), {
+        id: 'asset-rooftop',
+        fileName: 'rooftop.webp',
+        mediaType: 'image/webp',
+        byteSize: 1,
+    })
+    const bytes = await createGameArchive({
+        project,
+        chapters: [...stored.chapters, ...stored.scenes],
+        includedChapterIds: [required(stored.chapters[1]).id],
+        readAsset: () => Promise.resolve(new Uint8Array([30])),
+        release: '2',
+        exportedAt: EXPORTED_AT,
+    })
+
+    return { bytes, sceneId: required(stored.scenes[0]).id }
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the tests write values the document types forbid
@@ -272,37 +302,13 @@ describe('game archives', () => {
     })
 
     it('carries every scene with the assets it uses, even in an archive of a chapter that does not play it', async () => {
-        let nextId = 1
-        const environment = { createId: () => `id-${String(nextId++)}`, now: () => '2026-10-26T09:00:00.000Z' }
-        const text = ['# One', 'Hello.', '[play: Farewell]', '# Two', 'Later.', '# Scene: Farewell', '[bg: rooftop]', 'Bye.'].join('\n')
-        const stored = storeImport(
-            importText(text, { layout: monospaceLayout, locale: 'en' }),
-            createProject({ name: 'Scenes', locale: 'en' }, environment),
-            { fileName: null },
-            environment,
-        )
-        const project = assignAsset(stored.project, required(matchAssetFile('rooftop.webp', 'image/webp', stored.project)), {
-            id: 'asset-rooftop',
-            fileName: 'rooftop.webp',
-            mediaType: 'image/webp',
-            byteSize: 1,
-        })
-        const bytes = await createGameArchive({
-            project,
-            chapters: [...stored.chapters, ...stored.scenes],
-            includedChapterIds: [required(stored.chapters[1]).id],
-            readAsset: () => Promise.resolve(new Uint8Array([30])),
-            release: '2',
-            exportedAt: EXPORTED_AT,
-        })
+        const { bytes, sceneId } = await gameWithScene()
         const archive = await readGameArchive(bytes)
 
         expect(archive.chapters.map(chapter => chapter.title)).toEqual(['Two'])
         expect(archive.scenes.map(scene => scene.title)).toEqual(['Farewell'])
         expect(Object.keys(archive.manifest.assetFiles)).toEqual(['asset-rooftop'])
-        await expect(
-            readGameArchive(await alter(bytes, files => files.delete(`scenes/${required(stored.scenes[0]).id}/scene.json`))),
-        ).rejects.toThrow('scene.json')
+        await expect(readGameArchive(await alter(bytes, files => files.delete(`scenes/${sceneId}/scene.json`)))).rejects.toThrow('scene.json')
     })
 
     it('refuses to export a chapter the project does not have', async () => {
@@ -420,6 +426,34 @@ describe('game archives', () => {
             expect((error as ArchiveError).message).toBe('This file is not a ZIP archive')
         })
 
+        it('a chapter file holding another chapter, an asset file missing, a scene file holding another scene', async () => {
+            expect(await refusal((files, game) => files.set(chapterPath(game.one.id), required(files.get(chapterPath(game.two.id))))))
+                .toBe(`${chapterPath(buildGame().one.id)} holds another chapter`)
+            expect(await refusal(files => files.delete(required([...files.keys()].find(candidate => candidate.endsWith('.webp'))))))
+                .toBe('This archive has no assets/backgrounds/rooftop.webp')
+            expect(await refusal(files => changeJson(files, MANIFEST_PATH, manifest => {
+                manifest.archiveFormat = 1
+            }))).toBe('accepted')
+
+            const { bytes, sceneId } = await gameWithScene()
+            const otherScene = await alter(bytes, files => changeJson(files, `scenes/${sceneId}/scene.json`, scene => {
+                scene.id = 'other'
+            }))
+
+            await expect(readGameArchive(otherScene)).rejects.toThrow(`scenes/${sceneId}/scene.json holds another scene`)
+        })
+
+        it('a chapter file that is not JSON, or a scene file that is no scene', async () => {
+            expect(await refusal((files, game) => files.set(chapterPath(game.one.id), new TextEncoder().encode('{'))))
+                .toBe(`${chapterPath(buildGame().one.id)} is not valid JSON`)
+            const { bytes, sceneId } = await gameWithScene()
+            const notScene = await alter(bytes, files => changeJson(files, `scenes/${sceneId}/scene.json`, scene => {
+                scene.nodes = 'none'
+            }))
+
+            await expect(readGameArchive(notScene)).rejects.toThrow(`scenes/${sceneId}/scene.json is invalid`)
+        })
+
         it('an asset file of a kind Datajack does not play', async () => {
             expect(await refusal(files => changeJson(files, MANIFEST_PATH, manifest => {
                 manifest.assetFiles['asset-street.png'].path = 'assets/backgrounds/script.js'
@@ -428,6 +462,140 @@ describe('game archives', () => {
                 manifest.assetFiles['asset-street.png'].path = 'assets/../game.png'
             }))).toBe('game.json is invalid: game.assetFiles.asset-street.png.path: expected an asset file Datajack plays')
         })
+    })
+})
+
+describe('checkGameManifest', () => {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the tests write values the manifest type forbids
+    type ManifestChange = (manifest: any) => void
+
+    async function manifestMessage(change: ManifestChange): Promise<string> {
+        const manifest = JSON.parse(JSON.stringify((await readGameArchive(await buildGame().archive(undefined, '1.0', 'hidden'))).manifest)) as unknown
+
+        change(manifest)
+
+        try {
+            checkGameManifest(manifest)
+            return 'accepted'
+        } catch (error) {
+            return error instanceof Error ? error.message : String(error)
+        }
+    }
+
+    it.each<[string, ManifestChange]>([
+        ['a release of 40 characters', (manifest) => { manifest.release = 'r'.repeat(40) }],
+        ['a chapter listed with its endings', (manifest) => { manifest.chapters[0].endingIds = ['ending'] }],
+        ['a chapter listed', (manifest) => { delete manifest.chapters[0].listed }],
+        ['a chapter without title', (manifest) => { manifest.chapters[0].title = null }],
+        ['two assets of one file', (manifest) => {
+            manifest.assetFiles['asset-calm.ogg'] = { ...manifest.assetFiles['asset-street.png'] }
+        }],
+        ['no asset files', (manifest) => { manifest.assetFiles = {} }],
+    ])('accepts %s', async (_description, change) => {
+        expect(await manifestMessage(change)).toBe('accepted')
+    })
+
+    it.each<[string, ManifestChange, string]>([
+        ['no format', (manifest) => { manifest.archiveFormat = undefined }, 'This game was made for a newer Datajack: download the latest one'],
+        ['another format', (manifest) => { manifest.archiveFormat = '1' }, 'This game was made for a newer Datajack: download the latest one'],
+        ['a release that is no text', (manifest) => { manifest.release = 1 }, 'game.release: expected 1 to 40 characters'],
+        ['a blank release', (manifest) => { manifest.release = '  ' }, 'game.release: expected 1 to 40 characters'],
+        ['a release too long', (manifest) => { manifest.release = 'r'.repeat(41) }, 'game.release: expected 1 to 40 characters'],
+        ['a date that is no text', (manifest) => { manifest.exportedAt = 1 }, 'game.exportedAt: expected a date'],
+        ['a date that is no date', (manifest) => { manifest.exportedAt = 'yesterday' }, 'game.exportedAt: expected a date'],
+        ['a project that is no project', (manifest) => { manifest.project = 'project' }, 'game.project: expected an object'],
+        ['a project identifier that could leave its folder', (manifest) => { manifest.project.id = 'a/b' }, 'game.project.id: expected a plain identifier'],
+        ['chapters that are no list', (manifest) => { manifest.chapters = {} }, 'game.chapters: expected the chapters of game.project.chapterOrder'],
+        ['a chapter that is no object', (manifest) => { manifest.chapters[0] = 'one' }, 'game.chapters[0].id: expected a plain identifier'],
+        ['a chapter identifier that is no text', (manifest) => { manifest.chapters[0].id = 1 }, 'game.chapters[0].id: expected a plain identifier'],
+        ['a chapter identifier that is not plain', (manifest) => { manifest.chapters[1].id = '..' }, 'game.chapters[1].id: expected a plain identifier'],
+        ['a chapter title that is no text', (manifest) => { manifest.chapters[0].title = 1 }, 'game.chapters[0].title: expected a string'],
+        ['a chapter without inclusion', (manifest) => { delete manifest.chapters[0].included }, 'game.chapters[0].included: expected true or false'],
+        ['a chapter listed as true', (manifest) => { manifest.chapters[0].listed = true }, 'game.chapters[0].listed: expected false, or nothing'],
+        ['endings that are no list', (manifest) => { manifest.chapters[0].endingIds = 'ending' }, 'game.chapters[0].endingIds: expected a list of identifiers'],
+        ['an ending that is no text', (manifest) => { manifest.chapters[0].endingIds = [1] }, 'game.chapters[0].endingIds: expected a list of identifiers'],
+        ['chapters in another order', (manifest) => { manifest.chapters.reverse() }, 'game.chapters: expected the chapters of game.project.chapterOrder'],
+        ['a chapter missing', (manifest) => { manifest.chapters.pop() }, 'game.chapters: expected the chapters of game.project.chapterOrder'],
+        ['a scene identifier that is not plain', (manifest) => {
+            manifest.project.sceneOrder = ['a b']
+        }, 'game.project.sceneOrder[0]: expected a plain identifier'],
+        ['asset files that are no object', (manifest) => { manifest.assetFiles = null }, 'game.assetFiles: expected an object'],
+        ['an asset file that is no object', (manifest) => {
+            manifest.assetFiles['asset-street.png'] = 'street'
+        }, 'game.assetFiles.asset-street.png.path: expected an asset file Datajack plays'],
+        ['an asset path that is no text', (manifest) => {
+            manifest.assetFiles['asset-street.png'].path = 1
+        }, 'game.assetFiles.asset-street.png.path: expected an asset file Datajack plays'],
+        ['an asset path outside the asset folders', (manifest) => {
+            manifest.assetFiles['asset-street.png'].path = 'chapters/street.png'
+        }, 'game.assetFiles.asset-street.png.path: expected an asset file Datajack plays'],
+        ['a hash that is no text', (manifest) => {
+            manifest.assetFiles['asset-street.png'].sha256 = 1
+        }, 'game.assetFiles.asset-street.png.sha256: expected the SHA-256 of the file'],
+        ['a hash in capitals', (manifest) => {
+            manifest.assetFiles['asset-street.png'].sha256 = manifest.assetFiles['asset-street.png'].sha256.toUpperCase()
+        }, 'game.assetFiles.asset-street.png.sha256: expected the SHA-256 of the file'],
+        ['one file of two hashes', (manifest) => {
+            manifest.assetFiles['asset-calm.ogg'].path = manifest.assetFiles['asset-street.png'].path
+        }, 'game.assetFiles.asset-calm.ogg.sha256: expected the SHA-256 of the file'],
+        ['an asset the project does not have', (manifest) => {
+            manifest.assetFiles.unknown = { ...manifest.assetFiles['asset-street.png'] }
+        }, 'game.assetFiles.unknown: expected an asset of the project'],
+    ])('refuses %s', async (_description, change, detail) => {
+        const message = await manifestMessage(change)
+
+        expect(message.startsWith('This game') ? message : message.replace(/^game\.json is invalid: /, '')).toBe(detail)
+    })
+
+    it('refuses what is no object', () => {
+        expect(() => checkGameManifest(null)).toThrow('game.json is invalid: game: expected an object')
+        expect(() => checkGameManifest('game')).toThrow('game.json is invalid: game: expected an object')
+    })
+})
+
+describe('createGameArchive refuses', () => {
+    it('a scene the project does not have', async () => {
+        const game = buildGame()
+
+        await expect(createGameArchive({
+            project: { ...game.project, sceneOrder: ['missing'] },
+            chapters: game.chapters,
+            includedChapterIds: game.project.chapterOrder,
+            readAsset: () => Promise.resolve(new Uint8Array([1])),
+            release: '1',
+            exportedAt: EXPORTED_AT,
+        })).rejects.toThrow('No scene missing in the project')
+    })
+
+    it("languages without the story's first", async () => {
+        const game = buildGame()
+
+        await expect(createGameArchive({
+            project: game.project,
+            chapters: game.chapters,
+            includedChapterIds: game.project.chapterOrder,
+            languages: ['fr'],
+            readAsset: () => Promise.resolve(new Uint8Array([1])),
+            release: '1',
+            exportedAt: EXPORTED_AT,
+        })).rejects.toThrow("A game always carries the story's first language, en")
+    })
+
+    it('a release too long, and an asset of a kind Datajack does not play', async () => {
+        const game = buildGame()
+
+        await expect(game.archive(undefined, 'r'.repeat(41))).rejects.toThrow('A release needs 1 to 40 characters')
+        await expect(createGameArchive({
+            project: {
+                ...game.project,
+                assets: game.project.assets.map(asset => asset.fileName === 'street.png' ? { ...asset, mediaType: 'image/bmp' } : asset),
+            },
+            chapters: game.chapters,
+            includedChapterIds: game.project.chapterOrder,
+            readAsset: () => Promise.resolve(new Uint8Array([1])),
+            release: '1',
+            exportedAt: EXPORTED_AT,
+        })).rejects.toThrow('street.png: Datajack does not play image/bmp files')
     })
 })
 
