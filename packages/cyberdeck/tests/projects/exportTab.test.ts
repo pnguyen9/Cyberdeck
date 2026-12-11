@@ -1,0 +1,142 @@
+import { previewImport, readGameArchive } from '@cyberdeck/core'
+import { inScope, stopScopes } from '@cyberdeck/stage/testing'
+import { afterEach, describe, expect, it } from 'vitest'
+import { commonMessages } from '../../src/i18n/commonMessages'
+import { detailsMessages } from '../../src/i18n/detailsMessages'
+import { storyWords } from '../../src/i18n/storyWords'
+import { createNewProject, OpenProject } from '../../src/projects/openProject'
+import { createProjectModel } from '../../src/projects/projectModel'
+import { useExportTab } from '../../src/projects/useExportTab'
+import { memoryLinks } from './memoryLinks'
+import { memoryProjectStore } from './memoryProjectStore'
+
+afterEach(stopScopes)
+
+const NOW = '2026-12-10T12:00:00.000Z'
+const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
+
+/** The export tab over a project of the text given, held in memory, with the files it offered. */
+async function exportTabOver(text: string) {
+    let nextId = 1
+    const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
+    const memory = memoryProjectStore()
+    const created = await createNewProject(memory.store, 'The Letter', 'en', environment)
+    const open = await OpenProject.open(memory.store, created.id, environment)
+
+    await open.importText(previewImport(text, open.project, layout), { type: 'newChapters' }, null)
+    const model = createProjectModel(open, error => String(error))
+    const { links, files } = memoryLinks()
+    const settings = { paragraphsAsWritten: false }
+    const exportTab = inScope(() => useExportTab({
+        ...model,
+        now: () => new Date(NOW),
+        layout,
+        downloadLinks: links,
+        paragraphsAsWritten: () => settings.paragraphsAsWritten,
+        locale: () => 'en',
+        messages: () => detailsMessages.en,
+        common: () => commonMessages.en,
+    }))
+
+    return { exportTab, model, files, settings }
+}
+
+/** The French text of the first chapter, imported in its place: the second has none yet. */
+async function translateFirstChapter(model: ReturnType<typeof createProjectModel>) {
+    await model.act(() => model.open.showLanguage('fr'))
+    const preview = previewImport('[import: story fr]\n# Un\nBonjour.', model.open.project, layout, {
+        language: 'fr',
+        places: { documents: model.open.documents, words: storyWords.en },
+        scenes: model.open.scenes,
+    })
+
+    await model.act(() => model.open.importText(preview, { type: 'newChapters' }, null))
+}
+
+describe('export tab', () => {
+    it('exports the whole game under its release, the file named after the project', async () => {
+        const { exportTab, model, files } = await exportTabOver('# One\nHello.\n# Two\nGoodbye.')
+
+        expect(exportTab.chapterChoices.value.map(chapter => [chapter.title, chapter.isIncluded])).toEqual([['One', true], ['Two', true]])
+        expect([exportTab.isLeavingOut.value, exportTab.canExport.value, exportTab.scenesText.value]).toEqual([false, true, null])
+        await exportTab.exportGame()
+        expect(model.errorMessage.value).toBeNull()
+        expect(exportTab.download.prepared.value?.fileName).toBe('The Letter 1.0.zip')
+        const game = await readGameArchive([...files.values()][0] as Uint8Array<ArrayBuffer>)
+
+        expect([game.chapters.length, game.manifest.release]).toEqual([2, '1.0'])
+    })
+
+    it('names the chapters exported in the file when some are left out, and forgets the file once a choice changes', async () => {
+        const { exportTab, files } = await exportTabOver('# One\nHello.\n# Two\nGoodbye.\n# Three\nThe end.')
+        const [, two] = exportTab.chapterChoices.value
+
+        exportTab.setIncluded(String(two?.id), false)
+        expect(exportTab.isLeavingOut.value).toBe(true)
+        expect(exportTab.leftOutChapters.value).toBe('counted')
+        await exportTab.exportGame()
+        expect(exportTab.download.prepared.value?.fileName).toBe('The Letter 1.0 - One, Three.zip')
+
+        exportTab.chooseLeftOut('named')
+        expect([exportTab.leftOutChapters.value, exportTab.download.prepared.value, files.size]).toEqual(['named', null, 0])
+    })
+
+    it('holds the export while no chapter is ticked or the release is empty', async () => {
+        const { exportTab } = await exportTabOver('# One\nHello.')
+        const chapterId = String(exportTab.chapterChoices.value[0]?.id)
+
+        exportTab.editRelease('  ')
+        expect(exportTab.canExport.value).toBe(false)
+        exportTab.editRelease('2.0')
+        exportTab.setIncluded(chapterId, false)
+        expect(exportTab.canExport.value).toBe(false)
+        exportTab.setIncluded(chapterId, true)
+        expect([exportTab.release.value, exportTab.canExport.value]).toEqual(['2.0', true])
+    })
+
+    it('ships a language only once every chapter exported has its text, the first always', async () => {
+        const { exportTab, model } = await exportTabOver('# One\nHello.\n# Two\nGoodbye.')
+
+        await translateFirstChapter(model)
+        expect(exportTab.languageChoices.value.map(entry => [entry.code, entry.isShipped, entry.isLocked, entry.note, entry.isWarning])).toEqual([
+            ['en', true, true, 'the story’s first language: always in the game', false],
+            ['fr', false, true, 'not written yet in it: Two. Translate it, or untick it above, for this language to be in the game', false],
+        ])
+        expect(exportTab.storyTextLabel.value).toBe('Export the story as text, in French')
+
+        exportTab.setIncluded(String(exportTab.chapterChoices.value[1]?.id), false)
+        expect(exportTab.languageChoices.value.map(entry => [entry.code, entry.isShipped, entry.isLocked, entry.note])).toEqual([
+            ['en', true, true, 'the story’s first language: always in the game'],
+            ['fr', true, false, null],
+        ])
+        exportTab.setLanguageShipped('fr', false)
+        expect(exportTab.shippedLanguages.value).toEqual(['en'])
+    })
+
+    it('warns when the first language lacks a chapter exported, holding the export', async () => {
+        const { exportTab, model } = await exportTabOver('# One\nHello.')
+
+        await translateFirstChapter(model)
+        const preview = previewImport('# Deux\nAu revoir.', model.open.project, layout, {
+            language: 'fr',
+            places: { documents: model.open.documents, words: storyWords.en },
+            scenes: model.open.scenes,
+        })
+
+        await model.act(() => model.open.importText(preview, { type: 'newChapters' }, null))
+        expect(exportTab.languageChoices.value.map(entry => [entry.code, entry.isLocked, entry.note, entry.isWarning])).toEqual([
+            ['en', true, 'still to write in this language: Deux. Write it, or untick it above', true],
+            ['fr', false, null, false],
+        ])
+        expect(exportTab.canExport.value).toBe(false)
+    })
+
+    it('offers the story as text in the language shown, its paragraphs as the author chose', async () => {
+        const { exportTab, files, settings } = await exportTabOver('# One\nHello.')
+
+        settings.paragraphsAsWritten = true
+        exportTab.exportStoryText()
+        expect(exportTab.textDownload.prepared.value?.fileName).toBe('The Letter.txt')
+        expect([...files.values()][0]).toContain('# One')
+    })
+})

@@ -1384,3 +1384,18 @@ One line per task, added in the task's own commit.
   hosts, malformed escapes and routes; `desktop/tests/channelArguments.test.ts`); typecheck passes; `npx eslint .`
   0 errors, 33 warnings (none new). No web check reaches it. Desktop checks it reaches, not judged on this PC: all of
   them (every one loads the page through `serveFile` and calls channels). Next: R3.
+- R3 done: the editor's last presenters. `projects/useExportTab.ts` owns the export tab: the release, the chapters
+  ticked and what players see of those left out, each language's tick (shipped, locked when first or lacking text,
+  its note and whether it warns), `canExport`, the game's file name with the chapters exported when some are left
+  out (still joined with `', '`), the story as text, and the two prepared downloads, forgotten whenever a choice
+  changes. `projects/useProjectEditor.ts` owns the header: the story's languages as buttons, picking one to add or
+  to change to, taking out an empty one (both through `whenFree`), renaming, and the backup; the window's keydown
+  listener stays in ProjectEditor.vue for R4. `projects/coverShape.ts`'s `coverShape(width, height)` is DetailsTab's
+  rule of a cover over 5% off 16:9. `tests/projects/memoryLinks.ts` holds the download links in memory that
+  storyLevel's test had to itself, now keeping the bytes given. No change of behaviour. Tests: 1152 (15 new:
+  `exportTab.test.ts`, `projectEditor.test.ts`, `coverShape.test.ts`, and a cast tab test of a speaks-only character's
+  note beside one showing another's pictures); typecheck passes; `npx eslint .` 0 errors, 33 warnings (none new).
+  Web checks pass (6 run, port offset 31): editor-web, languages, partial-game, sample-zip, text, end-new-game.
+  Desktop checks it reaches, not judged on this PC: cyberdeck-desktop (the editor in the shell), and through the
+  web editor's export library-desktop, library-per-profile-desktop, profile-export-desktop, profiles-desktop,
+  video-desktop. Next: R4.

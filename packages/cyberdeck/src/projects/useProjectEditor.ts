@@ -1,0 +1,124 @@
+import { languageName, languagesOf } from '@cyberdeck/core'
+import type { Locale } from '@cyberdeck/stage'
+import { computed, ref } from 'vue'
+import type { editorMessages } from '../i18n/editorMessages'
+import type { DownloadLinks, EditorClock } from './editorSurroundings'
+import type { EditorNavigation } from './editorNavigation'
+import { safeFileName, usePreparedDownload } from './preparedDownload'
+import type { ProjectModel } from './projectModel'
+
+/** Why a language is being picked: to add to the story, or to set right the one a story of one language is in. */
+export type LanguagePurpose = 'add' | 'change'
+
+export interface ProjectEditorDependencies
+    extends Pick<ProjectModel, 'open' | 'project' | 'language' | 'everyText' | 'act'>, Pick<EditorNavigation, 'whenFree'> {
+    /** The date a backup is made on. */
+    now: EditorClock
+    downloadLinks: DownloadLinks
+    locale: () => Locale
+    messages: () => Pick<typeof editorMessages.en, 'backupFileName'>
+}
+
+/**
+ * The editor's header: the story's languages, shown, added, changed or taken out, the project's
+ * name, and its backup, offered as a download.
+ */
+export function useProjectEditor(dependencies: ProjectEditorDependencies) {
+    const { open, project, language, everyText, act, whenFree, locale, messages } = dependencies
+    const backupDownload = usePreparedDownload(dependencies.downloadLinks)
+
+    const pickingLanguage = ref<LanguagePurpose | null>(null)
+    const languagePicked = ref('')
+    /** The name being typed, or null while the project is not being renamed. */
+    const renaming = ref<string | null>(null)
+
+    const storyLanguages = computed(() => languagesOf(project.value).map(code => ({
+        code,
+        label: languageName(code, locale()) ?? code,
+        isShown: code === language.value,
+    })))
+    /** A story of one language may say it is in another. */
+    const canChangeLanguage = computed(() => storyLanguages.value.length === 1)
+    /** A language added by mistake, with no text yet, can be taken out again. */
+    const isShownLanguageEmpty = computed(() => language.value !== languagesOf(project.value)[0]
+        && !everyText.value.some(text => text.language === language.value && text.hollow !== true))
+
+    /** Shows the story in another of its languages, or in a new one. Nothing unsaved is lost on the way. */
+    function showLanguage(code: string) {
+        pickingLanguage.value = null
+        whenFree(() => void act(() => open.showLanguage(code)))
+    }
+
+    function startPicking(purpose: LanguagePurpose) {
+        languagePicked.value = ''
+        pickingLanguage.value = purpose
+    }
+
+    function cancelPicking() {
+        pickingLanguage.value = null
+    }
+
+    function confirmLanguage() {
+        const code = languagePicked.value
+
+        if (code === '') {
+            return
+        }
+
+        if (pickingLanguage.value === 'change') {
+            pickingLanguage.value = null
+            void act(() => open.changeLanguage(code))
+        } else {
+            showLanguage(code)
+        }
+    }
+
+    function removeShownLanguage() {
+        const code = language.value
+
+        whenFree(() => void act(() => open.removeLanguage(code)))
+    }
+
+    function startRenaming() {
+        renaming.value = project.value.name
+    }
+
+    function cancelRenaming() {
+        renaming.value = null
+    }
+
+    async function confirmRename() {
+        const name = renaming.value
+
+        if (name !== null && await act(() => open.rename(name))) {
+            renaming.value = null
+        }
+    }
+
+    async function backUp() {
+        await act(async () =>
+            backupDownload.offer(
+                messages().backupFileName(safeFileName(open.project.name, locale())),
+                await open.backup(dependencies.now()),
+            ))
+    }
+
+    return {
+        pickingLanguage,
+        languagePicked,
+        renaming,
+        storyLanguages,
+        canChangeLanguage,
+        isShownLanguageEmpty,
+        backupDownload,
+        showLanguage,
+        startPicking,
+        cancelPicking,
+        confirmLanguage,
+        removeShownLanguage,
+        startRenaming,
+        cancelRenaming,
+        confirmRename,
+        backUp,
+    }
+}

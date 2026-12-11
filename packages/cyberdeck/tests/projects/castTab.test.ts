@@ -88,6 +88,16 @@ describe('cast tab', () => {
         expect(castTab.unusedKept.value).toEqual([])
     })
 
+    it('notes a character that only speaks, and one showing another’s pictures', async () => {
+        const { castTab } = await castTabOver('# One\n[character: card1 = card]\n[enter: card1]\n— Marie: Hello.')
+
+        expect(castTab.characters.value.map(character => [character.name, character.note])).toEqual([
+            ['card', null],
+            ['card1', 'Shows the pictures of card: the files go to the entries of card.'],
+            ['Marie', 'Speaks only, never on stage'],
+        ])
+    })
+
     it('sets how characters are drawn, a choice it does not know drawing them as the project does', async () => {
         const { castTab } = await castTabOver('# One\n[enter: marie]\nHello.')
         const marieId = required(castTab.characters.value[0]).id

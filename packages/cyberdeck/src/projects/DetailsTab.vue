@@ -2,6 +2,7 @@
 import { useMessages } from '@cyberdeck/stage'
 import { ref, shallowRef, watch } from 'vue'
 import { detailsMessages } from '../i18n/detailsMessages'
+import { coverShape, type CoverSize } from './coverShape'
 import { readGivenFiles } from './givenFiles'
 import { useProjectModel } from './projectModel'
 
@@ -30,20 +31,16 @@ async function chooseCover(fileList: FileList | null) {
     }
 }
 
-/**
- * The cover's size when it is far from 16:9, the shape the library shows it in, cutting what overflows:
- * the author is told so before players see only part of it. Null for a cover close enough, or none.
- */
-const coverShape = ref<{ width: number; height: number } | null>(null)
+/** The cover's size when the library would cut it, measured once it is drawn. Null for none. */
+const cutCover = ref<CoverSize | null>(null)
 
 watch(coverUrl, () => {
-    coverShape.value = null
+    cutCover.value = null
 })
 function measureCover(event: Event) {
     const { naturalWidth: width, naturalHeight: height } = event.target as HTMLImageElement
-    const isCut = width > 0 && height > 0 && Math.abs(width / height - 16 / 9) / (16 / 9) > 0.05
 
-    coverShape.value = isCut ? { width, height } : null
+    cutCover.value = coverShape(width, height)
 }
 </script>
 
@@ -103,10 +100,10 @@ function measureCover(event: Event) {
                     >{{ text.removeCover }}</button>
                     <span class="muted">{{ text.coverRatio }}</span>
                     <span
-                        v-if="coverShape !== null"
+                        v-if="cutCover !== null"
                         class="warning"
                         role="note"
-                    >{{ text.coverCut(coverShape.width, coverShape.height) }}</span>
+                    >{{ text.coverCut(cutCover.width, cutCover.height) }}</span>
                 </div>
             </div>
         </div>

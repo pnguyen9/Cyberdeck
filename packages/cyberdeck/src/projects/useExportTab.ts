@@ -1,0 +1,157 @@
+import { languageName, languagesOf, type LeftOutChapters, type PageLayout } from '@cyberdeck/core'
+import type { Locale } from '@cyberdeck/stage'
+import { computed, ref } from 'vue'
+import type { commonMessages } from '../i18n/commonMessages'
+import type { detailsMessages } from '../i18n/detailsMessages'
+import { languageLabel } from '../i18n/languageNames'
+import type { DownloadLinks, EditorClock } from './editorSurroundings'
+import { safeFileName, usePreparedDownload } from './preparedDownload'
+import type { ProjectModel } from './projectModel'
+
+/** What players may see of the chapters left out: their titles, how many there are, or nothing. */
+export const LEFT_OUT_CHOICES: readonly LeftOutChapters[] = ['named', 'counted', 'hidden']
+
+export interface ExportTabDependencies extends Pick<ProjectModel, 'open' | 'project' | 'chapters' | 'scenes' | 'everyText' | 'language' | 'act'> {
+    /** The date the game is exported on. */
+    now: EditorClock
+    /** The text box's measures, which a paragraph's pages are joined again by. */
+    layout: PageLayout
+    downloadLinks: DownloadLinks
+    /** Whether the story's text is exported with a paragraph's pages joined again. */
+    paragraphsAsWritten: () => boolean
+    locale: () => Locale
+    messages: () => typeof detailsMessages.en
+    common: () => Pick<typeof commonMessages.en, 'untitled' | 'untitledChapter'>
+}
+
+/**
+ * The export of the story: as a game, of the chapters and languages ticked under a release, or as
+ * text in the language shown. A file prepared is offered until what it was made of changes.
+ */
+export function useExportTab(dependencies: ExportTabDependencies) {
+    const { open, project, chapters, scenes, everyText, language, act, locale, messages, common } = dependencies
+    const download = usePreparedDownload(dependencies.downloadLinks)
+    const textDownload = usePreparedDownload(dependencies.downloadLinks)
+
+    const release = ref('1.0')
+    const excludedChapterIds = ref<string[]>([])
+    const leftOutChapters = ref<LeftOutChapters>('counted')
+    const excludedLanguages = ref<string[]>([])
+
+    const included = computed(() => chapters.value.filter(chapter => !excludedChapterIds.value.includes(chapter.id)))
+    const chapterChoices = computed(() => chapters.value.map(chapter => ({
+        id: chapter.id,
+        title: chapter.title ?? common().untitledChapter,
+        isIncluded: !excludedChapterIds.value.includes(chapter.id),
+    })))
+    const isLeavingOut = computed(() => included.value.length < chapters.value.length)
+    const scenesText = computed(() => scenes.value.length === 0 ? null : messages().scenesToo(scenes.value.map(scene => scene.title ?? '')))
+
+    /**
+     * The story's languages, each with the chapters shipped and scenes it has no text for yet: a
+     * language players get has every one. The first always goes.
+     */
+    const languages = computed(() => {
+        const shippedIds = new Set([...included.value.map(chapter => chapter.id), ...scenes.value.map(scene => scene.id)])
+
+        return languagesOf(project.value).map((code, index) => {
+            const missing = everyText.value
+                .filter(view => view.language === code && view.hollow === true && shippedIds.has(view.id))
+                .map(view => view.title ?? common().untitledChapter)
+
+            return { code, isFirst: index === 0, missing }
+        })
+    })
+    /** The story's first language always goes: chapters it lacks must be written, or left out of the game. */
+    const firstLanguageMissing = computed(() => languages.value[0]?.missing ?? [])
+    const shippedLanguages = computed(() =>
+        languages.value
+            .filter(entry => entry.isFirst || (entry.missing.length === 0 && !excludedLanguages.value.includes(entry.code)))
+            .map(entry => entry.code))
+    /** Each language's tick, which the author may change unless it is the first or lacks text, and what it lacks. */
+    const languageChoices = computed(() => languages.value.map(entry => {
+        const lacksText = entry.missing.length > 0
+        const lacking = entry.isFirst ? messages().firstLanguageLacks(entry.missing) : messages().notWrittenYet(entry.missing)
+
+        return {
+            code: entry.code,
+            label: languageLabel(entry.code, locale()),
+            isShipped: shippedLanguages.value.includes(entry.code),
+            isLocked: entry.isFirst || lacksText,
+            note: lacksText ? lacking : (entry.isFirst ? messages().firstLanguage : null),
+            isWarning: entry.isFirst && lacksText,
+        }
+    }))
+    const canExport = computed(() => included.value.length > 0 && release.value.trim() !== '' && firstLanguageMissing.value.length === 0)
+    const storyTextLabel = computed(() => messages().exportStoryText(languageName(language.value, locale()) ?? language.value))
+
+    function editRelease(value: string) {
+        release.value = value
+        download.forget()
+    }
+
+    function setIncluded(chapterId: string, isIncluded: boolean) {
+        const others = excludedChapterIds.value.filter(excluded => excluded !== chapterId)
+
+        excludedChapterIds.value = isIncluded ? others : [...others, chapterId]
+        download.forget()
+    }
+
+    function chooseLeftOut(choice: LeftOutChapters) {
+        leftOutChapters.value = choice
+        download.forget()
+    }
+
+    function setLanguageShipped(code: string, isShipped: boolean) {
+        const others = excludedLanguages.value.filter(excluded => excluded !== code)
+
+        excludedLanguages.value = isShipped ? others : [...others, code]
+        download.forget()
+    }
+
+    function exportStoryText() {
+        textDownload.offer(
+            `${safeFileName(project.value.name, locale())}.txt`,
+            open.exportText(null, dependencies.paragraphsAsWritten() ? dependencies.layout : null),
+        )
+    }
+
+    /** The game's file is named after the project and release, and the chapters it holds when some are left out. */
+    function exportGame() {
+        const releaseLabel = release.value.trim()
+        const wholeGame = included.value.length === chapters.value.length
+        const suffix = wholeGame ? '' : ` - ${included.value.map(chapter => chapter.title ?? common().untitled).join(', ')}`
+
+        return act(async () => {
+            const bytes = await open.exportGame(
+                releaseLabel,
+                included.value.map(chapter => chapter.id),
+                dependencies.now(),
+                shippedLanguages.value,
+                leftOutChapters.value,
+            )
+
+            download.offer(`${safeFileName(`${project.value.name} ${releaseLabel}${suffix}`, locale())}.zip`, bytes)
+        })
+    }
+
+    return {
+        release,
+        leftOutChapters,
+        chapterChoices,
+        isLeavingOut,
+        scenesText,
+        languageChoices,
+        shippedLanguages,
+        canExport,
+        storyTextLabel,
+        download,
+        textDownload,
+        editRelease,
+        setIncluded,
+        chooseLeftOut,
+        setLanguageShipped,
+        exportStoryText,
+        exportGame,
+    }
+}

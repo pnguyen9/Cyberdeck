@@ -1,12 +1,7 @@
 <script setup lang="ts">
-import {
-    languageName,
-    languagesOf,
-    type PlayableStory,
-    type SaveData,
-} from '@cyberdeck/core'
+import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import { AppLookButton, useLocale, useMessages } from '@cyberdeck/stage'
-import { computed, onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, onUnmounted } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { editorMessages } from '../i18n/editorMessages'
 import { errorText } from './authorError'
@@ -29,7 +24,8 @@ import type { OpenProject } from './openProject'
 import { createProjectModel, provideProjectModel } from './projectModel'
 import { useShortcuts } from '../shortcuts/shortcutStore'
 import { actionFor } from '../shortcuts/shortcuts'
-import { formatSize, safeFileName, usePreparedDownload } from './preparedDownload'
+import { formatSize } from './preparedDownload'
+import { useProjectEditor } from './useProjectEditor'
 
 const props = defineProps<{ open: OpenProject; surroundings: EditorSurroundings }>()
 const emit = defineEmits<{ close: []; preview: [story: PlayableStory, resumeFrom: SaveData | null] }>()
@@ -40,7 +36,7 @@ const common = useMessages(commonMessages)
 const projectsText = useMessages(projectsMessages)
 
 const model = createProjectModel(props.open, error => errorText(error, locale.value))
-const { project, chapters, language, everyText, message, errorMessage, act } = model
+const { project, chapters, message, errorMessage } = model
 const navigation = createEditorNavigation({
     initialTab: chapters.value.length === 0 ? 'import' : 'storyboard',
     clearMessages: model.clearMessages,
@@ -73,64 +69,32 @@ function provideEditorParts() {
     return editorPreview
 }
 
-/** A language being picked: to add to the story, or to set right the one a story of one language is in. */
-const pickingLanguage = ref<'add' | 'change' | null>(null)
-const languagePicked = ref('')
-/** A language added by mistake, with no text yet, can be taken out again. */
-const isShownLanguageEmpty = computed(() => language.value !== languagesOf(project.value)[0]
-    && !everyText.value.some(text => text.language === language.value && text.hollow !== true))
-
-/** Shows the story in another of its languages, or in a new one. Nothing unsaved is lost on the way. */
-function showLanguage(code: string) {
-    pickingLanguage.value = null
-    whenFree(() => void act(() => props.open.showLanguage(code)))
-}
-
-function startPicking(purpose: 'add' | 'change') {
-    languagePicked.value = ''
-    pickingLanguage.value = purpose
-}
-
-function confirmLanguage() {
-    const code = languagePicked.value
-
-    if (code === '') {
-        return
-    }
-
-    if (pickingLanguage.value === 'change') {
-        pickingLanguage.value = null
-        void act(() => props.open.changeLanguage(code))
-    } else {
-        showLanguage(code)
-    }
-}
-
-function removeShownLanguage() {
-    const code = language.value
-
-    whenFree(() => void act(() => props.open.removeLanguage(code)))
-}
-
-const renaming = ref<string | null>(null)
-const backupDownload = usePreparedDownload(props.surroundings.downloadLinks)
+const {
+    pickingLanguage,
+    languagePicked,
+    renaming,
+    storyLanguages,
+    canChangeLanguage,
+    isShownLanguageEmpty,
+    backupDownload,
+    showLanguage,
+    startPicking,
+    cancelPicking,
+    confirmLanguage,
+    removeShownLanguage,
+    startRenaming,
+    cancelRenaming,
+    confirmRename,
+    backUp,
+} = useProjectEditor({
+    ...model,
+    whenFree,
+    now: props.surroundings.now,
+    downloadLinks: props.surroundings.downloadLinks,
+    locale: () => locale.value,
+    messages: () => text.value,
+})
 const { shortcuts, isPanelOpen, openPanel } = useShortcuts()
-
-async function confirmRename() {
-    const name = renaming.value
-
-    if (name !== null && await act(() => props.open.rename(name))) {
-        renaming.value = null
-    }
-}
-
-async function backUp() {
-    await act(async () =>
-        backupDownload.offer(
-            text.value.backupFileName(safeFileName(props.open.project.name, locale.value)),
-            await props.open.backup(props.surroundings.now()),
-        ))
-}
 
 /** Shortcuts of the whole project, which work while typing too: they all take Alt by default. */
 function onKeydown(event: KeyboardEvent) {
@@ -173,14 +137,14 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
                     <button
                         class="button small"
                         type="button"
-                        @click="renaming = null"
+                        @click="cancelRenaming"
                     >{{ common.cancel }}</button>
                 </form>
                 <h1 v-else>
                     {{ project.name }}
                     <button
                         class="link-button"
-                        @click="renaming = project.name"
+                        @click="startRenaming"
                     >{{ common.rename }}</button>
                 </h1>
                 <div class="header-tools">
@@ -210,21 +174,21 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
             >
                 <span class="muted">{{ text.storyLanguage }}</span>
                 <button
-                    v-for="code in languagesOf(project)"
-                    :key="code"
+                    v-for="entry in storyLanguages"
+                    :key="entry.code"
                     class="button small"
-                    :class="{ primary: code === language }"
-                    :aria-pressed="code === language"
-                    @click="code !== language && showLanguage(code)"
+                    :class="{ primary: entry.isShown }"
+                    :aria-pressed="entry.isShown"
+                    @click="!entry.isShown && showLanguage(entry.code)"
                 >
-                    {{ languageName(code, locale) ?? code }}
+                    {{ entry.label }}
                 </button>
                 <button
                     class="link-button"
                     @click="startPicking('add')"
                 >{{ text.addLanguage }}</button>
                 <button
-                    v-if="languagesOf(project).length === 1"
+                    v-if="canChangeLanguage"
                     class="link-button"
                     @click="startPicking('change')"
                 >{{ text.changeLanguage }}</button>
@@ -256,7 +220,7 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
                 <button
                     class="button small"
                     type="button"
-                    @click="pickingLanguage = null"
+                    @click="cancelPicking"
                 >{{ common.cancel }}</button>
                 <span class="muted">{{ pickingLanguage === 'add' ? text.addLanguageHelp : text.changeLanguageHelp }}</span>
             </form>

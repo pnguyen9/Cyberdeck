@@ -7,12 +7,12 @@ import { storyLevelMessages } from '../../src/i18n/storyLevelMessages'
 import { storyWords } from '../../src/i18n/storyWords'
 import { problemMessage } from '../../src/importing/problemMessages'
 import type { DocumentKind } from '../../src/projects/documentStarter'
-import type { DownloadLinks } from '../../src/projects/editorSurroundings'
 import { createNewProject, OpenProject } from '../../src/projects/openProject'
 import { usePreparedDownload } from '../../src/projects/preparedDownload'
 import { createProjectModel } from '../../src/projects/projectModel'
 import type { StoryRoute } from '../../src/projects/storyboard/useStoryCards'
 import { useStoryLevel } from '../../src/projects/storyboard/useStoryLevel'
+import { memoryLinks } from './memoryLinks'
 import { memoryProjectStore } from './memoryProjectStore'
 
 afterEach(stopScopes)
@@ -33,22 +33,6 @@ The library at night.
 # Epilogue
 The end.
 [ending: Home]`
-
-/** Links handed out as numbered addresses, with the files they hold. */
-function memoryLinks() {
-    const files = new Map<string, string>()
-    const links: DownloadLinks = {
-        create: content => {
-            const url = `link:${String(files.size + 1)}`
-
-            files.set(url, typeof content === 'string' ? content : '(bytes)')
-            return { url, byteSize: content.length }
-        },
-        revoke: url => files.delete(url),
-    }
-
-    return { links, files }
-}
 
 /** The story's level over a project held in memory, made from the text given, with what it asked of the editor. */
 async function storyLevelOver(storyText: string) {
