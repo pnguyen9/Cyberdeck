@@ -1688,3 +1688,24 @@ One line per task, added in the task's own commit.
   library-per-profile, project-from-game, turnover, online, profile-export, partial-game, saves. Desktop checks it
   reaches (a text imported, games and backups read), not judged on this PC: cyberdeck-desktop, library-desktop,
   library-per-profile-desktop, video-desktop, profiles-desktop, profile-export-desktop. Next: R12c.
+- R12c done (f2a79c0): `parseSave` (complexity 76) in `saves/parseSave.ts` as one check per section of a save (heading,
+  page, values, resumption, stage with its characters and gauges, choices) through `isAbsentOr` and `isListOf`;
+  `saveData.ts` keeps the format, `toSave` and `stateFromSave`. `archive/gameArchive.ts` (629 lines, now 96) keeps the
+  format, its types and paths; `writeGameArchive.ts` (createGameArchive, writeInstalledGameArchive),
+  `readGameArchive.ts`, `checkGameManifest.ts` (with `withDocumentPath`), `assetPaths.ts` (archive paths,
+  `safeFileName`), `mediaTypes.ts`, `assetsUsedBy.ts`, `playerFormatVersion.ts`. `core/src/jsonValues.ts` holds
+  `isRecord`/`isString`, used by parseSave, the document checks, progress, profileFile, sampleShelf and playerSettings
+  (exported from core). Tests: a case per field parseSave accepts or refuses, a case per refusal of checkGameManifest,
+  createGameArchive's refusals, the scene and chapter file refusals of readGameArchive. Identity: a throwaway vitest file
+  compared the HEAD copy of core with the new one, streamed (counts and first mismatches only, mutations sampled to 400
+  per value, 120 per archive manifest), under `systemd-run --user --scope -p MemoryMax=6G` and
+  `--max-old-space-size=4096`, peak 574 MB: parseSave 82274 runs (68473 refused), createGameArchive 2104 (823 refused),
+  checkGameManifest 31594 (29767 refused), readGameArchive 16708 over 124 archives (15421 refused),
+  writeInstalledGameArchive 105, playerFormatVersion and assetsUsedBy 59 each: 0 mismatches. Tests: 1571. Typecheck
+  passes; `npx eslint .` 0 errors, 13 warnings (11 of them R12d's). Web checks pass (port offset 183): samples-shelf,
+  saves, profile-export, sample-zip, partial-game, library-web, project-from-game. For the re-audit:
+  `checkGameManifest` and `progress.ts` (points, options, lasting) keep checks that take an array for an object, so
+  they do not use `isRecord`; `stage/src/look/appLook.ts` cannot import `@cyberdeck/core` (the build config
+  `webBuild.ts` loads it under Node), so it keeps its own check, as does `desktop/src/files.ts`; about 200 JSDoc
+  lines in 16 files still sit at 3 spaces (`   *`) after the @stylistic reindent (fixed in saveData.ts and
+  writeGameArchive.ts here). Next: R12d.
