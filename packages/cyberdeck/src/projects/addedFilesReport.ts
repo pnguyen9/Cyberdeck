@@ -1,6 +1,6 @@
 import type { ProjectDocument } from '@cyberdeck/core'
 import type { castMessages } from '../i18n/castMessages'
-import type { FileMatch, FileTarget } from './openProject'
+import type { FileMatch, FileTarget } from './projectAssets'
 
 type CastMessages = typeof castMessages.en
 

@@ -3,24 +3,16 @@ import {
   MAXIMUM_CSS_LENGTH,
   refersOnlyToKnownDefinitions,
   addEmptyDocument,
-  addFontFile,
   applyDefinitions,
   applyImport,
   applyNodeEdit,
-  assignAsset,
-  captionsMediaTypeOf,
   checkChapterDocument,
   checkProjectDocument,
   createGameArchive,
   createProject,
   exportText,
   findPathTo,
-  fontMediaTypeOf,
   createProjectBackup,
-  isSupportedAssetMediaType,
-  mediaTypeOfFile,
-  readZip,
-  matchAssetFile,
   moveChapter,
   withChapterCondition,
   unusedNames,
@@ -44,10 +36,7 @@ import {
   setShown,
   setShownEndings,
   toSave,
-  unusedAssetIds,
   updateDetails,
-  withoutAssets,
-  type AssetTarget,
   type ChapterDocument,
   type DefinitionKind,
   type StoredCondition,
@@ -73,57 +62,11 @@ import {
   type ProjectBackup,
 } from '@cyberdeck/core'
 import { AuthorError } from '../i18n/errorMessages'
+import { ProjectAssets, type FileMatch, type GivenFile, type MeasureFont } from './projectAssets'
 import type { ProjectStore } from './projectStore'
-
-/** A file the author gave: dropped, or picked in a file dialog. */
-export interface GivenFile {
-  name: string
-  mediaType: string
-  bytes: Uint8Array<ArrayBuffer>
-}
 
 /** Why a preview does not start where asked as a player would reach it, if it does not. */
 export type PreviewNote = 'reachedWithEarlierPlaythroughs' | 'unreached'
-
-/** Where a file given went: to an entry of the cast, or to be the game's cover. */
-export type FileTarget = AssetTarget | { type: 'cover' }
-
-/**
- * What became of a file given: the entry it went to, or that it went nowhere and why, no entry
- * having its name or Datajack playing no file of its kind.
- */
-export type FileMatch =
-  | { fileName: string; target: FileTarget }
-  | { fileName: string; target: null; unused: 'noEntry' | 'unknownKind' }
-
-/**
- * The files given, with each zip among them replaced by the files it holds, as if it had been
- * unzipped and its files dropped. Its folders are passed over, and so is what systems add beside
- * the files (`__MACOSX`, `._x`, `.DS_Store`).
- */
-async function withZipsOpened(files: readonly GivenFile[]): Promise<GivenFile[]> {
-  const opened: GivenFile[] = []
-  for (const file of files) {
-    if (!/\.zip$/i.test(file.name)) {
-      opened.push(file)
-      continue
-    }
-    let entries
-    try {
-      entries = readZip(file.bytes)
-    } catch {
-      throw new AuthorError(text => text.zipUnreadable(file.name))
-    }
-    for (const entry of entries) {
-      const name = entry.path.split('/').pop() ?? ''
-      if (name === '' || name.startsWith('.') || entry.path.split('/').includes('__MACOSX') || /\.zip$/i.test(name)) {
-        continue
-      }
-      opened.push({ name, mediaType: '', bytes: await entry.read() })
-    }
-  }
-  return opened
-}
 
 /** Projects as listed: those whose document cannot be read are left out. */
 export async function listProjects(store: ProjectStore): Promise<ProjectDocument[]> {
@@ -251,7 +194,16 @@ export class OpenProject {
     readonly environment: Environment,
   ) {
     this.currentLanguage = firstLanguageOf(currentProject)
+    this.assets = new ProjectAssets({
+      store,
+      environment,
+      project: () => this.currentProject,
+      saveProject: project => this.saveProject(project),
+    })
   }
+
+  /** The project's files, written and deleted as the project lists them. */
+  private readonly assets: ProjectAssets
 
   /** The language the editor shows the story in: chapters and scenes are read, written and imported in it. */
   private currentLanguage: string
@@ -389,85 +341,13 @@ export class OpenProject {
    * reported. A font file makes a font of its name, measured by `measureFont`: how much wider it
    * draws than the text box's font, so that pages in it fit.
    */
-  async addFiles(
-    files: readonly GivenFile[],
-    measureFont: (bytes: Uint8Array<ArrayBuffer>) => Promise<number> = () => Promise.resolve(1),
-  ): Promise<FileMatch[]> {
-    let project = this.currentProject
-    const matches: FileMatch[] = []
-    for (const file of await withZipsOpened(files)) {
-      const fontMediaType = fontMediaTypeOf(file.name)
-      if (fontMediaType !== null) {
-        let widthScale: number
-        try {
-          widthScale = await measureFont(file.bytes)
-        } catch {
-          matches.push({ fileName: file.name, target: null, unused: 'unknownKind' })
-          continue
-        }
-        const assetId = this.environment.createId()
-        await this.store.writeAsset(project.id, assetId, file.bytes, fontMediaType)
-        const added = addFontFile(
-          project,
-          file.name,
-          { id: assetId, fileName: file.name, mediaType: fontMediaType, byteSize: file.bytes.length },
-          widthScale,
-          () => this.environment.createId(),
-        )
-        project = added.project
-        matches.push({ fileName: file.name, target: { type: 'font', fontId: added.fontId } })
-        continue
-      }
-      // Systems name files many ways, or not at all: their extension says what they are.
-      const mediaType = captionsMediaTypeOf(file.name) ?? mediaTypeOfFile(file.name, file.mediaType)
-      if (!isSupportedAssetMediaType(mediaType)) {
-        matches.push({ fileName: file.name, target: null, unused: 'unknownKind' })
-        continue
-      }
-      const target = matchAssetFile(file.name, mediaType, project)
-      // A picture named `cover` covers a game that has none yet: one the author chose stays.
-      if (target === null && isCoverFileName(file.name) && mediaType.startsWith('image/') && project.details.coverAssetId === null) {
-        project = await this.withCover(project, file, mediaType)
-        matches.push({ fileName: file.name, target: { type: 'cover' } })
-        continue
-      }
-      if (target === null) {
-        matches.push({ fileName: file.name, target: null, unused: 'noEntry' })
-        continue
-      }
-      const assetId = this.environment.createId()
-      await this.store.writeAsset(project.id, assetId, file.bytes, mediaType)
-      project = assignAsset(project, target, { id: assetId, fileName: file.name, mediaType, byteSize: file.bytes.length })
-      matches.push({ fileName: file.name, target })
-    }
-    await this.saveWithoutUnusedFiles(project)
-    return matches
+  addFiles(files: readonly GivenFile[], measureFont: MeasureFont = () => Promise.resolve(1)): Promise<FileMatch[]> {
+    return this.assets.addFiles(files, measureFont)
   }
 
   /** A null file removes the cover. */
-  async setCover(file: GivenFile | null) {
-    let project = this.currentProject
-    if (file !== null) {
-      const mediaType = mediaTypeOfFile(file.name, file.mediaType)
-      if (!mediaType.startsWith('image/') || !isSupportedAssetMediaType(mediaType)) {
-        throw new AuthorError(text => text.coverNotAnImage(file.name))
-      }
-      project = await this.withCover(project, file, mediaType)
-    } else {
-      project = updateDetails(project, { coverAssetId: null }, this.now())
-    }
-    await this.saveWithoutUnusedFiles(project)
-  }
-
-  /** Stores a picture and makes it the game's cover. */
-  private async withCover(project: ProjectDocument, file: GivenFile, mediaType: string): Promise<ProjectDocument> {
-    const assetId = this.environment.createId()
-    await this.store.writeAsset(project.id, assetId, file.bytes, mediaType)
-    const withAsset = {
-      ...project,
-      assets: [...project.assets, { id: assetId, fileName: file.name, mediaType, byteSize: file.bytes.length }],
-    }
-    return updateDetails(withAsset, { coverAssetId: assetId }, this.now())
+  setCover(file: GivenFile | null) {
+    return this.assets.setCover(file)
   }
 
   /** Stores a chapter changed in the storyboard. The version it replaces can be restored with `undo`. */
@@ -690,7 +570,7 @@ export class OpenProject {
     const namesIt = (chapter: ChapterDocument) =>
       !unusedNames(this.currentProject, this.textsOf([chapter])).some(unused => unused.kind === name.kind && unused.id === name.id)
     this.undoSteps = this.undoSteps.filter(step => !step.chapters.some(namesIt))
-    return this.saveWithoutUnusedFiles(withoutNames(this.currentProject, [name]))
+    return this.assets.saveWithoutUnusedFiles(withoutNames(this.currentProject, [name]))
   }
 
   /**
@@ -744,7 +624,7 @@ export class OpenProject {
 
   /** An address the page can show or play an asset from. */
   assetUrl(assetId: string): Promise<string> {
-    return this.store.assetUrl(this.currentProject.id, assetId)
+    return this.assets.assetUrl(assetId)
   }
 
   /**
@@ -805,15 +685,6 @@ export class OpenProject {
     }
   }
 
-  /** Files no entry uses any more are deleted once the project no longer lists them. */
-  private async saveWithoutUnusedFiles(project: ProjectDocument) {
-    const unused = unusedAssetIds(project)
-    await this.saveProject({ ...withoutAssets(project, unused), updatedAt: this.now() })
-    for (const assetId of unused) {
-      await this.store.deleteAsset(project.id, assetId)
-    }
-  }
-
   /** Writes a chapter's text in its language (a view's, or the first for a document), the other languages kept. */
   private writeChapter(edited: ChapterDocument) {
     return this.storeDocument(withTextOf(this.storedChapters.find(candidate => candidate.id === edited.id), edited, this.currentProject))
@@ -841,10 +712,4 @@ export class OpenProject {
   private now() {
     return this.environment.now()
   }
-}
-
-/** `cover.png`, `Cover.webp`: a file named to be the game's cover. */
-function isCoverFileName(fileName: string): boolean {
-  const baseName = fileName.split('/').at(-1) ?? fileName
-  return baseName.replace(/\.[^.]+$/, '').trim().toLowerCase() === 'cover'
 }

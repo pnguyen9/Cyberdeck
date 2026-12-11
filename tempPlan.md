@@ -1165,3 +1165,17 @@ One line per task, added in the task's own commit.
   looks-auto-saves, minigame-battle, -blackjack, -minesweeper, -pairs, -rock-paper-scissors, -virtual-pet,
   pictures-ready, plain-prose, profile-export, progress-file, sample-knee-deep, sample-zip, saves, sounds,
   upper-body. Next: task A17b.
+- Task A17b (2026-12-11): `OpenProject`'s files as a `ProjectAssets` collaborator (`projects/projectAssets.ts`):
+  `addFiles` (split into `withFont` and `withFile`, each file written under a new identifier by `written`),
+  `withZipsOpened`, `setCover`, `withCover`, `assetUrl`, `saveWithoutUnusedFiles` and `isCoverFileName`, with the
+  `GivenFile`, `FileTarget`, `FileMatch` and `MeasureFont` types (givenFiles.ts and addedFilesReport.ts import them from
+  there). It reads the project and stores it through injected `project` and `saveProject` ports, over the store and
+  environment OpenProject was opened with; OpenProject builds it in its constructor and forwards `addFiles`, `setCover`,
+  `assetUrl` and `removeUnusedName`'s save to it, its interface unchanged. openProject.ts 850 → 715 lines (still over
+  `max-lines`, for A17c), projectAssets.ts 205. No behaviour change. Tests: 1102 (4 new in
+  `cyberdeck/tests/projects/projectAssets.test.ts`: files written before the project lists them and deleted after,
+  a cover by name only when none, fonts measured or left out, the cover set, refused and removed); typecheck passes;
+  `npx eslint .` 0 errors, no new warning. Web checks pass (19 run): editor-web, counters-voice-video, illustrations,
+  animated-picture, animations, sounds, pictures-ready, sample-zip, samples-new-project, project-from-game,
+  looks-auto-saves, styles, languages, profile-export, docx, definitions, french, upper-body, depth. Desktop checks it
+  reaches, not run here: cyberdeck-desktop, library-desktop, video-desktop. Next: task A17c.
