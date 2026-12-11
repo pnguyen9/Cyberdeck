@@ -1,5 +1,3 @@
-import { readStoredJson, writeStoredJson } from '../storedValues'
-
 /**
  * The look of Cyberdeck's and Datajack's own screens: their colours, borders, background and font.
  * Never a game's: the stage a game plays on keeps its own colours and its author's CSS.
@@ -385,60 +383,42 @@ export function lookVariables(look: AppLook, preset: LookPreset | null = presetO
     return preset === 'cyberpunk' ? { ...variables, ...CYBERPUNK_SHADES } : variables
 }
 
-/**
- * Gives an element, the page's root, the look's custom properties, and its document's `theme-color`
- * the background's colour, for the browser's bar and the installed application's window. Returns
- * the preset the look is, if any.
- */
-export function applyAppLook(
-    look: AppLook,
-    element: Pick<HTMLElement, 'style' | 'dataset'> & { ownerDocument?: Document | null },
-): LookPreset | null {
+/** What a page shows of a look: its custom properties, its name, and the colour of the browser's bar. */
+export interface ShownLook {
+    variables: Readonly<Record<string, string>>
+    /** The preset the look is, or `custom`. */
+    name: LookPreset | 'custom'
+    /** The background as one colour, for the browser's bar and the installed application's window. */
+    themeColour: string
+}
+
+export function shownLook(look: AppLook): ShownLook {
     const preset = presetOf(look)
 
-    for (const [name, value] of Object.entries(lookVariables(look, preset))) {
-        element.style.setProperty(name, value)
-    }
-    element.dataset.look = preset ?? 'custom'
-    const document = element.ownerDocument
-
-    if (document != null) {
-        // eslint-disable-next-line no-restricted-properties -- the theme colour is a meta element in the page's head, outside any template
-        let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
-
-        if (meta === null) {
-            meta = document.createElement('meta')
-            meta.name = 'theme-color'
-            document.head.append(meta)
-        }
-        meta.content = backgroundOf(look)
-    }
-    return preset
+    return { variables: lookVariables(look, preset), name: preset ?? 'custom', themeColour: backgroundOf(look) }
 }
 
-/** The look chosen, and the last look the person made their own, to come back to after trying a preset. */
-export interface KeptLook {
-    look: AppLook
-    custom: AppLook | null
+/** How well a look's colours stand out over what they lie on, and whether to warn of it. */
+export interface LookContrasts {
+    text: number
+    accent: number
+    /** Null without borders: controls then keep a faint edge that always stands out enough. */
+    border: number | null
+    isTextLow: boolean
+    /** The presets' borders are drawn soft on purpose (their buttons are told by their fill too): only a look of one's own is warned. */
+    isBorderLow: boolean
 }
 
-/**
- * A look kept in a `Storage` (`localStorage`) under one key, with the last custom look. Unreadable
- * or unwritable storage keeps the default.
- */
-export function createAppLookStore(storage: () => Storage, key: string) {
+export function lookContrasts(look: AppLook): LookContrasts {
+    const text = worstContrast(look.textColour, look)
+    const accent = worstContrast(look.accentColour, look)
+    const border = look.borderKind === 'none' ? null : worstContrast(look.borderColour, look)
+
     return {
-        read(): KeptLook {
-            const stored = readStoredJson(storage, key)
-            const custom =
-                typeof stored === 'object' && stored !== null && 'custom' in stored && typeof stored.custom === 'object' && stored.custom !== null
-                    ? parseAppLook(stored.custom)
-                    : null
-
-            return { look: parseAppLook(stored), custom }
-        },
-        write({ look, custom }: KeptLook): boolean {
-            return writeStoredJson(storage, key, custom === null ? look : { ...look, custom })
-        },
+        text,
+        accent,
+        border,
+        isTextLow: Math.min(text, accent) < READABLE_CONTRAST,
+        isBorderLow: presetOf(look) === null && border !== null && border < VISIBLE_CONTRAST,
     }
 }

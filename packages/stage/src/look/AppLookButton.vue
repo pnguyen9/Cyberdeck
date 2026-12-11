@@ -6,18 +6,12 @@ import { useLocale, useMessages } from '../i18n/locale'
 import { lookMessages } from '../i18n/lookMessages'
 import {
     BORDER_KINDS,
-    DEFAULT_APP_LOOK,
     FONT_CHOICES,
     FONT_STACKS,
     LOOK_PRESETS,
     lookVariables,
     PRESET_LOOKS,
-    presetOf,
-    READABLE_CONTRAST,
-    VISIBLE_CONTRAST,
-    worstContrast,
     type AppLook,
-    type Corners,
     type LookPreset,
 } from './appLook'
 import { useAppLook } from './appLookState'
@@ -25,7 +19,7 @@ import ColourField from './ColourField.vue'
 
 defineOptions({ inheritAttrs: false })
 /** The button opening the setting of the application's own look, and the setting, over the screen. */
-const { look, custom } = useAppLook()
+const { look, custom, preset, contrasts, change, changeCorner, pickPreset, refreshContrasts } = useAppLook()
 const appName = useAboutApp()?.name ?? ''
 const locale = useLocale()
 const text = useMessages(lookMessages)
@@ -38,43 +32,13 @@ const PRESET_SWATCHES = Object.fromEntries(LOOK_PRESETS.map(name => [name, lookV
     Record<LookPreset, Record<string, string>>
 const customSwatch = computed(() => custom.value === null ? null : lookVariables(custom.value))
 
-const preset = computed(() => presetOf(look.value))
 const number = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }))
-
-/** The contrasts, read again once a colour is chosen rather than at each key typed or step of the picker dragged. */
-const contrasts = ref(contrastsOf(look.value))
-
-function contrastsOf(shown: AppLook) {
-    return {
-        text: worstContrast(shown.textColour, shown),
-        accent: worstContrast(shown.accentColour, shown),
-        // Without borders, controls keep a faint edge that always stands out enough.
-        border: shown.borderKind === 'none' ? null : worstContrast(shown.borderColour, shown),
-    }
-}
-function refreshContrasts() {
-    contrasts.value = contrastsOf(look.value)
-}
-const isTextLow = computed(() => Math.min(contrasts.value.text, contrasts.value.accent) < READABLE_CONTRAST)
-/** The presets' borders are drawn soft on purpose (their buttons are told by their fill too): only a look of one's own is warned. */
-const isBorderLow = computed(() => preset.value === null && contrasts.value.border !== null && contrasts.value.border < VISIBLE_CONTRAST)
 
 async function open() {
     refreshContrasts()
     isOpen.value = true
     await nextTick()
     dialog.value?.showModal()
-}
-
-function change(fields: Partial<AppLook>) {
-    look.value = { ...look.value, ...fields }
-}
-
-function changeCorner(index: number, colour: string) {
-    const corners = [...look.value.corners]
-
-    corners[index] = colour
-    change({ corners: corners as unknown as Corners })
 }
 
 function onDialogClick(event: MouseEvent) {
@@ -124,7 +88,7 @@ function onDialogClick(event: MouseEvent) {
                 class="preset"
                 :aria-pressed="preset === name"
                 :data-preset="name"
-                @click="look = PRESET_LOOKS[name]"
+                @click="pickPreset(name)"
             >
                 <span
                     class="swatch look-swatch"
@@ -139,7 +103,7 @@ function onDialogClick(event: MouseEvent) {
                 class="preset"
                 :aria-pressed="preset === null"
                 data-preset="custom"
-                @click="look = custom"
+                @click="pickPreset('custom')"
             >
                 <span
                     class="swatch look-swatch"
@@ -252,13 +216,13 @@ function onDialogClick(event: MouseEvent) {
 
         <p
             class="contrast"
-            :class="{ low: isTextLow || isBorderLow }"
+            :class="{ low: contrasts.isTextLow || contrasts.isBorderLow }"
             role="status"
         >
             {{ text.contrast(number.format(contrasts.text), number.format(contrasts.accent)) }}
             <template v-if="contrasts.border !== null">{{ text.borderContrast(number.format(contrasts.border)) }}</template>
-            <template v-if="isTextLow"><br>{{ text.lowContrast }}</template>
-            <template v-if="isBorderLow"><br>{{ text.lowBorders }}</template>
+            <template v-if="contrasts.isTextLow"><br>{{ text.lowContrast }}</template>
+            <template v-if="contrasts.isBorderLow"><br>{{ text.lowBorders }}</template>
         </p>
 
         <footer class="look-footer">
@@ -266,7 +230,7 @@ function onDialogClick(event: MouseEvent) {
                 type="button"
                 class="button"
                 :disabled="preset === 'cyberpunk'"
-                @click="look = DEFAULT_APP_LOOK"
+                @click="pickPreset('cyberpunk')"
             >{{ text.backToDefault }}</button>
             <button
                 type="button"

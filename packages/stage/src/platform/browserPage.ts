@@ -6,6 +6,7 @@ import { isPlainKeyPress } from '../input/bindings'
 import type { KeyPress } from '../input/usePlayerInput'
 import type { PlayerPagePort, PressedInput } from '../player/playerPage'
 import { createBrowserFullscreen } from './browserFullscreen'
+import { createBrowserShowLook } from './browserLook'
 import { browserFocusedElement, browserObserveSize, browserPageKeys } from './browserScreen'
 
 /** The browser's media queries. None where there is no window, or no `matchMedia` to evaluate them. */
@@ -29,6 +30,7 @@ export function createBrowserAppPage(hasDesktopBridge: boolean): AppPage {
         howItRuns: howThisPageRuns(hasDesktopBridge),
         storage: () => window.localStorage,
         root: document.documentElement,
+        showLook: createBrowserShowLook(document.documentElement),
         mediaQueries: browserMediaQueries,
         serviceWorkers: 'serviceWorker' in navigator ? navigator.serviceWorker : undefined,
         reload: () => window.location.reload(),

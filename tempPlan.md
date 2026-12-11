@@ -1513,3 +1513,18 @@ One line per task, added in the task's own commit.
   Typecheck passes; `npx eslint .` 0 errors, 25 warnings. Web checks pass (31 run, port offset 95), the same list as R8.
   Desktop checks it reaches, not judged on this PC: library-desktop, library-per-profile-desktop, profile-export-desktop,
   profiles-desktop. Next: R9.
+- R9 done. The look shown through a `ShowLook` port: `appLook.ts` is pure (`shownLook` gives the custom properties, the
+  preset's name or `custom`, and the theme colour; `lookContrasts` the text, accent and border contrasts and whether to
+  warn of them), `platform/browserLook.ts` (`createBrowserShowLook`) sets them on the root and the `theme-color` meta, and
+  `AppPage` carries it as `showLook` (its `root` stays for the language). The Storage-backed store moved to
+  `look/appLookStore.ts` (with `isKept`), same key and format. `appLookState.ts` exposes a readonly `look` and `custom`,
+  `preset`, `contrasts`, and the commands `change`, `changeCorner`, `pickPreset` (a preset or `custom`) and
+  `refreshContrasts`, which show and schedule the write themselves (no watch on the look; the keys' watch stays);
+  `useAppLook` throws outside the application. AppLookButton only renders and forwards, its contrast warnings now in
+  `lookContrasts`. No change of behaviour. Tests: 1251 (10 new: the look shown, the contrast warnings, the store's
+  `isKept` and stored format, the state's showing at once, own look kept beside a preset, the custom look read back, a
+  corner changed, no custom to pick, contrasts refreshed on demand, keys changing, the missing provider). Typecheck
+  passes; `npx eslint .` 0 errors, 25 warnings. Web checks pass (port offset 101): app-look, library-grid,
+  library-per-profile, looks-auto-saves, profiles-web, scrollbars. Desktop checks it reaches (every app start shows the
+  look), not judged on this PC: cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop,
+  profiles-desktop, video-desktop. Next: R10.

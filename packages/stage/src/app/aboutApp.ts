@@ -1,6 +1,6 @@
 import { inject, provide, readonly, ref, type InjectionKey, type Ref } from 'vue'
 import type { Locale } from '../i18n/locale'
-import { provideAppLook } from '../look/appLookState'
+import { provideAppLook, type ShowLook } from '../look/appLookState'
 import type { Scheduler } from '../playback/timers'
 import { provideFocusedElement, type FocusedElement } from './focusedElement'
 import { provideFullscreen, type FullscreenPort } from './fullscreen'
@@ -34,8 +34,10 @@ export interface AppPage {
     howItRuns: HowItRuns
     /** Where the application's look is kept. */
     storage: () => Storage
-    /** The page's root element, which the look is given to. */
+    /** The page's root element, which the screens give their language to. */
     root: HTMLElement
+    /** How the application's look is shown on the page. */
+    showLook: ShowLook
     mediaQueries: MediaQueries
     /** The page's service workers. Undefined where the browser has none. */
     serviceWorkers: WorkersLike | undefined
@@ -161,7 +163,7 @@ export function provideApp(options: AppOptions): AboutApp {
     provideFocusedElement(page.focusedElement)
     provideObserveSize(page.observeSize)
     provideAppLook(
-        { storage: page.storage, root: page.root, scheduler: options.scheduler, onPageHide: page.onPageHide },
+        { storage: page.storage, showLook: page.showLook, scheduler: options.scheduler, onPageHide: page.onPageHide },
         options.lookKeys ?? `${options.name.toLowerCase()}:look`,
     )
     return about

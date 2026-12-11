@@ -1,12 +1,11 @@
 import { required } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import {
-    applyAppLook,
     contrastRatio,
-    createAppLookStore,
     DEFAULT_APP_LOOK,
     isBright,
     LOOK_PRESETS,
+    lookContrasts,
     lookVariables,
     parseAppLook,
     presetOf,
@@ -15,10 +14,10 @@ import {
     VISIBLE_CONTRAST,
     readableBoxColour,
     readableOver,
+    shownLook,
     worstContrast,
     type AppLook,
 } from '../src/look/appLook'
-import { memoryStorage } from './memoryStorage'
 
 describe('the apps’ own look', () => {
     it('is cyberpunk by default, to the shade it always had', () => {
@@ -155,44 +154,28 @@ describe('the apps’ own look', () => {
         expect(lookVariables({ ...look, backgroundKind: 'gradient' })['--look-corner-top-right']).toBe('#00ff00')
     })
 
-    it('is given to the page as custom properties', () => {
-        const properties = new Map<string, string>()
-        const element = {
-            style: { setProperty: (name: string, value: string) => properties.set(name, value) },
-            dataset: {} as Record<string, string>,
-        }
+    it('is shown as its custom properties, its name and the colour of the browser\'s bar', () => {
+        const contrast = shownLook(PRESET_LOOKS.contrast)
 
-        applyAppLook(PRESET_LOOKS.contrast, element as unknown as HTMLElement)
-        expect(properties.get('--look-accent')).toBe('#ffff00')
-        expect(element.dataset.look).toBe('contrast')
-        applyAppLook({ ...PRESET_LOOKS.contrast, font: 'serif' }, element as unknown as HTMLElement)
-        expect(element.dataset.look).toBe('custom')
+        expect(contrast.variables['--look-accent']).toBe('#ffff00')
+        expect([contrast.name, contrast.themeColour]).toEqual(['contrast', '#000000'])
+        expect(shownLook({ ...PRESET_LOOKS.contrast, font: 'serif' }).name).toBe('custom')
+        expect(shownLook(PRESET_LOOKS.ocean).themeColour).toBe(lookVariables(PRESET_LOOKS.ocean)['--look-background'])
     })
 
-    it('is kept in a storage, the default standing in when it cannot be read', () => {
-        const storage = memoryStorage()
-        const store = createAppLookStore(() => storage, 'app:look')
+    it('warns of text or an accent that reads too little', () => {
+        expect(lookContrasts(PRESET_LOOKS.contrast)).toMatchObject({ text: 21, border: 21, isTextLow: false, isBorderLow: false })
+        const faint = lookContrasts({ ...DEFAULT_APP_LOOK, accentColour: '#1a1d24' })
 
-        expect(store.read()).toEqual({ look: DEFAULT_APP_LOOK, custom: null })
-        expect(store.write({ look: PRESET_LOOKS.graphite, custom: null })).toBe(true)
-        expect(store.read()).toEqual({ look: PRESET_LOOKS.graphite, custom: null })
-        storage.setItem('app:look', '{broken')
-        expect(store.read()).toEqual({ look: DEFAULT_APP_LOOK, custom: null })
-        const refusing = createAppLookStore(() => {
-            throw new Error('denied')
-        }, 'app:look')
-
-        expect(refusing.read()).toEqual({ look: DEFAULT_APP_LOOK, custom: null })
-        expect(refusing.write({ look: DEFAULT_APP_LOOK, custom: null })).toBe(false)
+        expect(faint.accent).toBeLessThan(READABLE_CONTRAST)
+        expect([faint.isTextLow, faint.isBorderLow]).toEqual([true, true])
     })
 
-    it('keeps the last custom look beside a preset taken, to come back to', () => {
-        const storage = memoryStorage()
-        const store = createAppLookStore(() => storage, 'app:look')
-        const own: AppLook = { ...PRESET_LOOKS.paper, borderKind: 'dotted' }
-
-        store.write({ look: PRESET_LOOKS.dusk, custom: own })
-        expect(store.read()).toEqual({ look: PRESET_LOOKS.dusk, custom: own })
+    it('warns of soft borders on a look of one\'s own only, and not without borders', () => {
+        expect(lookContrasts(DEFAULT_APP_LOOK).border).toBeLessThan(VISIBLE_CONTRAST)
+        expect(lookContrasts(DEFAULT_APP_LOOK).isBorderLow).toBe(false)
+        expect(lookContrasts({ ...DEFAULT_APP_LOOK, textColour: '#ffffff' }).isBorderLow).toBe(true)
+        expect(lookContrasts({ ...DEFAULT_APP_LOOK, textColour: '#ffffff', borderKind: 'none' })).toMatchObject({ border: null, isBorderLow: false })
     })
 
     it('keeps a faint edge on controls when the look has no border, and a visible focus ring', () => {
