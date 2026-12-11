@@ -422,7 +422,12 @@ wrong way, and god functions in core. One task per fresh agent, in this order, t
   crashes on `LockIcon.vue` typed linting (noted by A12). Core uses Web globals present in
   browsers and Node 22 (`crypto.subtle` in `gameArchive.ts:848`, `Blob`,
   `DecompressionStream`, `Response` in `zip.ts`): record them as the allowed runtime in phase B's
-  core lint guard.
+  core lint guard. JSDoc lines left at 3 spaces (`   *`) by the @stylistic reindent, in about 15
+  core files and others (noted by R12c, R12e): align them to their `/**`, leaving union members
+  that sit correctly under a 2-space `/**`.
+- R14 (M, found by R12e). The last two lint warnings are file size: `stage` `MapView.vue` (630
+  counted lines) and `SettingsPanel.vue` (635). Template split into parts and any logic still in
+  the views into their presenters (`useMapView`, `useSettingsPanel`), tested, until no warning.
 
 Cosmetic (do not block; fold into nearby tasks): the Intl and WeakMap memo caches in core
 (`progress.ts`, `counterNumbers.ts`, `languages.ts`, `splitText.ts`, `wrapLines.ts`) could share
