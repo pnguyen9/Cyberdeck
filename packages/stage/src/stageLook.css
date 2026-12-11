@@ -11,3 +11,24 @@
   outline: 2px solid rgb(var(--stage-cyan) / 0.5);
   outline-offset: -2px;
 }
+
+/* The stage's solid buttons: the end screen's, the question's, and the way out of the game. */
+.stage-button {
+  border: 1px solid rgb(var(--stage-cyan) / 0.5);
+  border-radius: 8px;
+  background: #0e2a36;
+  color: #9eeaff;
+  cursor: pointer;
+}
+
+/* The key a stage button answers to, shown beside its name. */
+.stage-key {
+  margin-left: 6px;
+  padding: 0 0.35em;
+  border: 1px solid currentColor;
+  border-radius: 4px;
+  font: inherit;
+  font-size: 0.75em;
+  vertical-align: 0.1em;
+  opacity: 0.7;
+}

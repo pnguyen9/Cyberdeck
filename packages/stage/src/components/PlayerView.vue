@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, onMounted, onUnmounted, provide, ref, useTemplateRef, watch } from 'vue'
-import { describeInput, firstKeyOf, type PlayerAction } from '../input/bindings'
+import { describeInput } from '../input/bindings'
 import { usePlayerInput } from '../input/usePlayerInput'
 import { createSwallowedClicks, createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
 import { useKeyboardLayout } from '../input/keyboardLayout'
@@ -10,7 +10,6 @@ import { storyLocale, storyMessages } from '../i18n/storyMessages'
 import type { PlayerSettings } from '../settings/playerSettings'
 import { isMissingChapters, hasJournal, MAXIMUM_ASKED_NAME_LENGTH, type PlayableStory, type SaveData } from '@cyberdeck/core'
 import type { SaveStore } from '../saveStore'
-import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
 import BacklogPanel, { type BacklogLine } from './BacklogPanel.vue'
 import JournalPanel from './JournalPanel.vue'
 import ChoiceMenu from './ChoiceMenu.vue'
@@ -18,16 +17,20 @@ import GridMenu from './GridMenu.vue'
 import SaveLoadPanel from './SaveLoadPanel.vue'
 import SettingsPanel from './SettingsPanel.vue'
 import StatePanel from './StatePanel.vue'
-import MusicPlayer from './MusicPlayer.vue'
-import StageView from './StageView.vue'
 import { useFullscreen, useStageScale } from '../player/stageWindow'
 import TextBox from './TextBox.vue'
 import { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from '../settings/lessMotion'
 import { useMediaQueries } from '../app/mediaQuery'
-import { useFocusedElement } from '../app/focusedElement'
 import { useObservedSize } from '../app/observedSize'
 import FullScreenText from './FullScreenText.vue'
 import GaugePanel from './GaugePanel.vue'
+import QuickMenu from './QuickMenu.vue'
+import AskForm from './AskForm.vue'
+import EndScreen from './EndScreen.vue'
+import VideoScreen from './VideoScreen.vue'
+import TitleCard from './TitleCard.vue'
+import StageLayers from './StageLayers.vue'
+import StageNotice from './StageNotice.vue'
 import { usePictureSurroundings } from '../player/pictureSurroundings'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
@@ -45,7 +48,6 @@ import { usePlayerLayout } from '../player/usePlayerLayout'
 import { usePlayerScreen } from '../player/usePlayerScreen'
 import { usePlayerSession } from '../player/usePlayerSession'
 import { useSaves } from '../player/useSaves'
-import { flashAnimation, shakeAnimation, type StageAnimation, type StageEffectCue } from '../player/stageEffects'
 
 const props = defineProps<{
     story: PlayableStory
@@ -84,19 +86,9 @@ const text = useMessages(playerMessages)
 const storyText = computed(() => storyMessages[storyLocale(props.story.project)])
 const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
 
-/**
- * The key a menu's button shows beside its name, when the player asks for keys (`showKeys`). Empty
- * for none.
- */
-function menuKey(action: PlayerAction): string {
-    const key = settings.value.showKeys ? firstKeyOf(settings.value.bindings, action) : undefined
-
-    return key === undefined ? '' : describeInput(key, locale.value, keyboardLayout.value)
-}
-
 const bindings = computed(() => settings.value.bindings)
 
-const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed, page: playerPage, elements } = usePlayerSurroundings()
+const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed, page: playerPage } = usePlayerSurroundings()
 const session = usePlayerSession({
     story: props.story,
     page: playerPage,
@@ -111,7 +103,6 @@ const panels = usePanels()
 const { openPanel, isStateShown } = panels
 /** The text box and the menu hidden, to look at the picture. Any input shows them again. */
 const isTextHidden = ref(false)
-const videoElement = useTemplateRef<HTMLVideoElement>('video')
 
 const playerProgress = useProgress({
     runtime,
@@ -137,7 +128,7 @@ const cues = useCues({
     isSkipping: () => isSkipping.value,
     pauseTyping: () => playback.pauseTyping(),
     resumeTyping: () => playback.resumeTyping(),
-    playEffect,
+    playEffect: cue => stageLayers.value?.playEffect(cue),
 })
 const { playingVideo, endVideo, replayVoice } = cues
 const playback = usePlayback({
@@ -258,10 +249,6 @@ const { asked, typedName, answer } = useAskedName({
     askedNames: () => props.story.project.askedNames,
     answer: typed => decide(() => runtime.answer(typed)),
 })
-const askInput = useTemplateRef<HTMLInputElement>('askInput')
-
-watch(askInput, input => input?.focus())
-
 const { askedNumber, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken, answerNumber } = useAskedNumber({
     step: () => snapshot.value.step,
     counters: () => props.story.project.counters,
@@ -269,21 +256,17 @@ const { askedNumber, typedNumber, boundsNote, typedNumberNote, isTypedNumberTake
     messages: () => text.value,
     answer: units => decide(() => runtime.answerNumber(units)),
 })
-const numberInput = useTemplateRef<HTMLInputElement>('numberInput')
 
-watch(numberInput, input => input?.focus())
 useAuthorStyles(authorStyles, () => props.story.project.css, catalog.fonts)
-const musicUrl = computed(() => snapshot.value.stage.musicId === null ? null : catalog.musicUrl(snapshot.value.stage.musicId))
-const newGameButton = useTemplateRef<HTMLButtonElement>('newGameButton')
-const cancelNewGameButton = useTemplateRef<HTMLButtonElement>('cancelNewGameButton')
+const endScreen = useTemplateRef<InstanceType<typeof EndScreen>>('endScreen')
 const { isConfirmingNewGame, isToBeContinued, startNewGame, cancelNewGame } = useNewGameQuestion({
     step: () => snapshot.value.step,
     isMissingChapters: () => missingChapters.value,
     pendingWrites: () => Promise.all([playerProgress.writing(), autosaving()]),
     isLeaving: session.isLeaving,
     startNewGame: () => emit('newGame'),
-    focusQuestion: () => cancelNewGameButton.value?.focus(),
-    focusAsker: () => newGameButton.value?.focus(),
+    focusQuestion: () => endScreen.value?.focusQuestion(),
+    focusAsker: () => endScreen.value?.focusAsker(),
 })
 
 /**
@@ -302,62 +285,12 @@ const { isMenuFolded, running, fromMenu, autoFromMenu, toggleMenu } = useMenuFol
     toggleAuto,
     takeOverFromAuto,
 })
-const foldButton = useTemplateRef<HTMLButtonElement>('foldButton')
-const focusedElement = useFocusedElement()
 
-/**
- * A button folded away hands the focus to ☰ before it goes: the focus stays on the menu, and a panel
- * the button opened from the keyboard gives the focus back there.
- */
-watch(isMenuFolded, isFolded => {
-    const focused = focusedElement()
-
-    if (isFolded && focused !== null && focused !== foldButton.value && quickMenu.value?.contains(focused) === true) {
-        foldButton.value?.focus({ preventScroll: true })
-    }
-})
-
-/**
- * What ☰ tells screen readers: whether auto mode or skipping moves the story. Its glow shows the same
- * on screen, so the story never runs unseen behind a folded menu.
- */
-const foldButtonLabel = computed(() => text.value.menuButton(running.value))
-
-const sceneElement = useTemplateRef<HTMLElement>('scene')
-const flashElement = useTemplateRef<HTMLElement>('flash')
+const stageLayers = useTemplateRef<InstanceType<typeof StageLayers>>('stageLayers')
 const systemLessMotion = useSystemLessMotion(useMediaQueries())
 const lessMotion = computed(() => wantsLessMotion(settings.value.motion, systemLessMotion.value))
 
 provide(LESS_MOTION, lessMotion)
-
-/** Shakes the scene or flashes over it, as the story's cue asks. */
-function playEffect(cue: StageEffectCue) {
-    if (cue.type === 'shake') {
-        const animation = shakeAnimation(cue, lessMotion.value)
-
-        if (animation !== null) {
-            animateElement(sceneElement.value, animation)
-        }
-    } else {
-        animateElement(flashElement.value, flashAnimation(cue, lessMotion.value))
-    }
-}
-
-function animateElement(element: HTMLElement | null, animation: StageAnimation) {
-    if (element !== null) {
-        elements.animate(element, animation)
-    }
-}
-
-/**
- * Starts the video once it is shown. A browser that refuses to play sound before a click plays it
- * muted, so that it still plays.
- */
-watch(videoElement, element => {
-    if (element !== null) {
-        elements.playVideo(element, settings.value.musicVolume).catch(endVideo)
-    }
-})
 
 /**
  * `time away` counts from when the player last decided something or left the game, even after a long
@@ -491,10 +424,10 @@ const {
     grid: () => grid.value?.grid ?? null,
 })
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
-const quickMenu = useTemplateRef<HTMLElement>('quickMenu')
+const quickMenu = useTemplateRef<{ $el: HTMLElement }>('quickMenu')
 
 const textBoxSize = useObservedSize(() => textBox.value?.$el)
-const quickMenuSize = useObservedSize(quickMenu)
+const quickMenuSize = useObservedSize(() => quickMenu.value?.$el)
 
 watch(textBoxSize, size => measureTextBox(size?.height ?? null))
 watch(quickMenuSize, size => measureQuickMenu(size?.height ?? null))
@@ -534,59 +467,31 @@ onUnmounted(() => touch.dispose())
                 aria-live="polite"
                 aria-atomic="true"
             >{{ announcement }}</p>
-            <div
-                ref="scene"
-                class="scene"
-                :style="{ width: `${STAGE_WIDTH}px`, height: `${STAGE_HEIGHT}px`, scale: 1 / interfaceScale }"
-            >
-                <StageView
-                    :stage="drawnStage"
-                    :catalog="catalog"
-                    :scheduler="scheduler"
-                />
-            </div>
-            <GaugePanel
-                v-if="gauges.length > 0 && isHudShown"
-                :gauges="gauges"
+            <StageLayers
+                ref="stageLayers"
+                :drawn="drawnStage"
+                :stage="snapshot.stage"
+                :catalog="catalog"
+                :scheduler="scheduler"
+                :interface-scale="interfaceScale"
                 :less-motion="lessMotion"
-                @sizes="measureGauges"
-            />
-            <div
-                class="cover"
-                :style="{
-                    background: snapshot.stage.cover === 'white' ? '#fff' : '#000',
-                    opacity: snapshot.stage.cover === null ? 0 : 1,
-                    transitionDuration: `${snapshot.stage.coverFadeMs}ms`,
-                }"
-            />
-            <div
-                ref="flash"
-                class="flash"
-            />
-            <MusicPlayer
-                :url="musicUrl"
-                :volume="playingVideo === null ? settings.musicVolume : 0"
-            />
-            <div
-                v-if="playingVideo !== null"
-                class="video-screen"
+                :music-volume="playingVideo === null ? settings.musicVolume : 0"
             >
-                <video
-                    ref="video"
-                    :src="playingVideo.url"
-                    playsinline
-                    @ended="endVideo"
-                    @error="endVideo"
-                >
-                    <track
-                        v-if="playingVideo.captionsUrl !== null && settings.captions"
-                        kind="captions"
-                        :src="playingVideo.captionsUrl"
-                        :srclang="story.project.locale"
-                        default
-                    >
-                </video>
-            </div>
+                <GaugePanel
+                    v-if="gauges.length > 0 && isHudShown"
+                    :gauges="gauges"
+                    :less-motion="lessMotion"
+                    @sizes="measureGauges"
+                />
+            </StageLayers>
+            <VideoScreen
+                v-if="playingVideo !== null"
+                :video="playingVideo"
+                :shows-captions="settings.captions"
+                :language="story.project.locale"
+                :volume="settings.musicVolume"
+                @end="endVideo"
+            />
             <!-- Kept while hidden under a panel: shown again, it leaves the focus where closing the panel put it. -->
             <FullScreenText
                 v-if="fullScreenPages !== null && fullScreenPages.length > 0"
@@ -650,181 +555,62 @@ onUnmounted(() => touch.dispose())
                 @pick="pickCell"
                 @mark="markCell"
             />
-            <form
+            <AskForm
                 v-if="asked !== null && isHudShown"
-                class="ask"
-                @click.stop
-                @submit.prevent="answer"
-            >
-                <label
-                    class="ask-label"
-                    for="asked-name"
-                >{{ asked.name }}</label>
-                <input
-                    id="asked-name"
-                    ref="askInput"
-                    v-model="typedName"
-                    class="ask-input"
-                    type="text"
-                    autocomplete="off"
-                    :maxlength="MAXIMUM_ASKED_NAME_LENGTH"
-                    :placeholder="asked.defaultName"
-                    @keydown.enter.prevent="answer"
-                >
-                <button
-                    class="ask-button"
-                    type="submit"
-                >{{ text.confirmName }}</button>
-            </form>
-            <form
+                v-model="typedName"
+                field-id="asked-name"
+                :label="asked.name"
+                :placeholder="asked.defaultName"
+                :maxlength="MAXIMUM_ASKED_NAME_LENGTH"
+                :confirm-label="text.confirmName"
+                @answer="answer"
+            />
+            <AskForm
                 v-if="askedNumber !== null && isHudShown"
-                class="ask"
-                @click.stop
-                @submit.prevent="answerNumber"
-            >
-                <label
-                    class="ask-label"
-                    for="asked-number"
-                >{{ askedNumber.counter.name }}</label>
-                <span
-                    v-if="boundsNote !== ''"
-                    class="ask-bounds"
-                >
-                    {{ boundsNote }}
-                </span>
-                <input
-                    id="asked-number"
-                    ref="numberInput"
-                    v-model="typedNumber"
-                    class="ask-input"
-                    type="text"
-                    inputmode="decimal"
-                    autocomplete="off"
-                    maxlength="24"
-                    :placeholder="askedNumber.proposed"
-                    aria-describedby="asked-number-note"
-                    @keydown.enter.prevent="answerNumber"
-                >
-                <span
-                    id="asked-number-note"
-                    class="ask-note"
-                    :class="{ refused: !isTypedNumberTaken }"
-                    aria-live="polite"
-                >{{ typedNumberNote }}</span>
-                <button
-                    class="ask-button"
-                    type="submit"
-                    :disabled="!isTypedNumberTaken"
-                >{{ text.confirmName }}</button>
-            </form>
+                v-model="typedNumber"
+                field-id="asked-number"
+                :label="askedNumber.counter.name"
+                :placeholder="askedNumber.proposed"
+                :maxlength="24"
+                inputmode="decimal"
+                :bounds="boundsNote"
+                :note="typedNumberNote"
+                :is-taken="isTypedNumberTaken"
+                :confirm-label="text.confirmName"
+                @answer="answerNumber"
+            />
             <!-- Kept while a panel is open, hidden, so that closing the panel gives the focus back to the button that opened it. -->
-            <div
+            <QuickMenu
                 v-if="isHudShown || openPanel !== 'none'"
                 v-show="isHudShown"
                 ref="quickMenu"
-                class="quick-menu"
                 :class="{ low: fullScreenPages !== null }"
                 :style="{ '--menu-right': `${menuRight}px`, ...fullScreenPages === null ? { bottom: `${quickMenuBottom}px` } : {} }"
-            >
-                <div
-                    v-if="!isMenuFolded"
-                    class="menu-buttons"
-                >
-                    <button
-                        class="quick-button"
-                        :disabled="!canGoBackNow"
-                        @click.stop="fromMenu(goBack)"
-                    >{{ text.back }}<kbd
-                        v-if="menuKey('back')"
-                        aria-hidden="true"
-                    >{{ menuKey('back') }}</kbd></button>
-                    <button
-                        class="quick-button"
-                        @click.stop="fromMenu(openLog)"
-                    >{{ text.log }}<kbd
-                        v-if="menuKey('log')"
-                        aria-hidden="true"
-                    >{{ menuKey('log') }}</kbd></button>
-                    <button
-                        v-if="isJournalOffered"
-                        class="quick-button"
-                        @click.stop="fromMenu(() => panels.open('journal'))"
-                    >{{ text.journal }}<kbd
-                        v-if="menuKey('journal')"
-                        aria-hidden="true"
-                    >{{ menuKey('journal') }}</kbd></button>
-                    <button
-                        class="quick-button"
-                        :disabled="isGameLocked"
-                        @click.stop="fromMenu(() => openSlots('save'))"
-                    >{{ text.save }}<kbd
-                        v-if="menuKey('save')"
-                        aria-hidden="true"
-                    >{{ menuKey('save') }}</kbd></button>
-                    <button
-                        class="quick-button"
-                        :disabled="isGameLocked"
-                        @click.stop="fromMenu(() => openSlots('load'))"
-                    >{{ text.load }}<kbd
-                        v-if="menuKey('load')"
-                        aria-hidden="true"
-                    >{{ menuKey('load') }}</kbd></button>
-                    <button
-                        v-if="canInspect"
-                        class="quick-button"
-                        :class="{ active: isStateShown }"
-                        :aria-pressed="isStateShown"
-                        @click.stop="fromMenu(panels.toggleState)"
-                    >{{ text.state }}</button>
-                    <button
-                        class="quick-button auto-button"
-                        :class="{ active: isAuto }"
-                        :aria-pressed="isAuto"
-                        @click.stop="autoFromMenu"
-                    >{{ text.auto }}<kbd
-                        v-if="menuKey('auto')"
-                        aria-hidden="true"
-                    >{{ menuKey('auto') }}</kbd></button>
-                    <button
-                        class="quick-button"
-                        :class="{ active: isSkipping }"
-                        :aria-pressed="isSkipping"
-                        @click.stop="fromMenu(toggleSkipping)"
-                    >{{ text.skip }}<kbd
-                        v-if="menuKey('skip')"
-                        aria-hidden="true"
-                    >{{ menuKey('skip') }}</kbd></button>
-                    <button
-                        v-if="isMapOffered"
-                        class="quick-button"
-                        @click.stop="fromMenu(openMap)"
-                    >{{ text.map }}<kbd
-                        v-if="menuKey('map')"
-                        aria-hidden="true"
-                    >{{ menuKey('map') }}</kbd></button>
-                    <button
-                        class="quick-button"
-                        @click.stop="fromMenu(() => panels.open('settings'))"
-                    >{{ text.settings }}<kbd
-                        v-if="menuKey('settings')"
-                        aria-hidden="true"
-                    >{{ menuKey('settings') }}</kbd></button>
-                </div>
-                <button
-                    v-if="settings.menuButtons !== 'always'"
-                    ref="foldButton"
-                    class="quick-button fold-button"
-                    :class="{ lit: isAuto || isSkipping }"
-                    :aria-label="foldButtonLabel"
-                    :aria-expanded="!isMenuFolded"
-                    @click.stop="toggleMenu"
-                >
-                    <span aria-hidden="true">☰</span><kbd
-                        v-if="menuKey('foldMenu')"
-                        aria-hidden="true"
-                    >{{ menuKey('foldMenu') }}</kbd>
-                </button>
-            </div>
+                :bindings="bindings"
+                :shows-keys="settings.showKeys"
+                :menu-buttons="settings.menuButtons"
+                :is-folded="isMenuFolded"
+                :running="running"
+                :can-go-back="canGoBackNow"
+                :is-game-locked="isGameLocked"
+                :is-journal-offered="isJournalOffered"
+                :is-map-offered="isMapOffered"
+                :can-inspect="canInspect"
+                :is-state-shown="isStateShown"
+                :is-auto="isAuto"
+                :is-skipping="isSkipping"
+                @back="fromMenu(goBack)"
+                @log="fromMenu(openLog)"
+                @journal="fromMenu(() => panels.open('journal'))"
+                @save="fromMenu(() => openSlots('save'))"
+                @load="fromMenu(() => openSlots('load'))"
+                @state="fromMenu(panels.toggleState)"
+                @auto="autoFromMenu"
+                @skip="fromMenu(toggleSkipping)"
+                @map="fromMenu(openMap)"
+                @settings="fromMenu(() => panels.open('settings'))"
+                @fold="toggleMenu"
+            />
             <!-- Kept under the other panels: it takes the focus when the State button opens it, never as one of them closes. -->
             <StatePanel
                 v-if="canInspect && isStateShown"
@@ -872,94 +658,39 @@ onUnmounted(() => touch.dispose())
                 @close="panels.close"
                 @pick="pickSlot"
             />
-            <Transition name="notice">
-                <div
-                    v-if="notice !== null"
-                    class="notice"
-                    role="status"
-                >{{ notice }}</div>
-            </Transition>
-            <Transition name="title-card">
-                <div
-                    v-if="titleCard !== null"
-                    :key="titleCard.chapterId"
-                    class="title-card"
-                    aria-live="polite"
-                >
-                    <p
-                        class="title-card-text"
-                        :class="chapterTitleClasses"
-                    >{{ titleCard.title }}</p>
-                </div>
-            </Transition>
-            <div
+            <StageNotice :message="notice" />
+            <TitleCard
+                :card="titleCard"
+                :title-classes="chapterTitleClasses"
+            />
+            <EndScreen
                 v-if="snapshot.step.type === 'end' || errorMessage !== null"
-                class="end-screen"
-                @click.stop
-            >
-                <p
-                    :class="errorMessage === null ? ['ending-name', ...endingClasses] : []"
-                >{{ errorMessage ?? endingName ?? endWords }}</p>
-                <p
-                    v-if="errorMessage === null && story.project.endings.length > 0"
-                    class="endings-count"
-                >
-                    {{ storyText.endingsReached(endingsReached.reached, endingsReached.counted) }}
-                </p>
-                <p
-                    v-if="isConfirmingNewGame"
-                    id="end-confirm"
-                    class="end-confirm"
-                >{{ text.confirmNewGame(isToBeContinued) }}</p>
-                <div
-                    v-if="isConfirmingNewGame"
-                    class="end-actions"
-                >
-                    <button
-                        class="end-button danger"
-                        @click="startNewGame"
-                    >{{ text.newGame }}</button>
-                    <button
-                        ref="cancelNewGameButton"
-                        class="end-button"
-                        aria-describedby="end-confirm"
-                        @click="cancelNewGame"
-                    >{{ text.cancel }}</button>
-                </div>
-                <div
-                    v-else
-                    class="end-actions"
-                >
-                    <!-- First in order: one Tab from the end screen reaches it. It is never focused at once, so
-               that the keys reading the last page cannot start the game again. -->
-                    <button
-                        v-if="errorMessage === null"
-                        ref="newGameButton"
-                        class="end-button"
-                        @click="startNewGame"
-                    >{{ text.newGame }}</button>
-                    <button
-                        v-if="canGoBackNow"
-                        class="end-button"
-                        @click="goBack"
-                    >{{ text.back }}</button>
-                    <button
-                        v-if="isMapOffered && errorMessage === null"
-                        class="end-button"
-                        @click="openMap"
-                    >{{ text.map }}</button>
-                    <button
-                        class="end-button"
-                        @click="leave"
-                    >← {{ leaveLabel }}</button>
-                </div>
-            </div>
+                ref="endScreen"
+                :error-message="errorMessage"
+                :ending-name="endingName"
+                :end-words="endWords"
+                :ending-classes="endingClasses"
+                :endings-line="story.project.endings.length > 0 ? storyText.endingsReached(endingsReached.reached, endingsReached.counted) : null"
+                :is-confirming-new-game="isConfirmingNewGame"
+                :is-to-be-continued="isToBeContinued"
+                :can-go-back="canGoBackNow"
+                :is-map-offered="isMapOffered"
+                :leave-label="leaveLabel"
+                @new-game="startNewGame"
+                @cancel-new-game="cancelNewGame"
+                @back="goBack"
+                @map="openMap"
+                @leave="leave"
+            />
         </div>
         <button
-            class="leave-button"
+            class="leave-button stage-button"
             :aria-label="leaveLabel"
             @click="leave"
-        >← <span class="leave-label">{{ leaveLabel }} <kbd v-if="settings.showKeys">{{ escapeKey }}</kbd></span></button>
+        >← <span class="leave-label">{{ leaveLabel }} <kbd
+            v-if="settings.showKeys"
+            class="stage-key"
+        >{{ escapeKey }}</kbd></span></button>
     </div>
 </template>
 
@@ -972,37 +703,6 @@ onUnmounted(() => touch.dispose())
   /* The game's own colours, whatever the look of the application around it: its controls stay dark. */
   color-scheme: dark;
   --scrollbar-thumb: rgb(var(--stage-cyan));
-}
-
-/* Under full-screen text, the menu goes to the bottom edge. */
-.quick-menu.low {
-  bottom: 48px;
-}
-
-.scene,
-.cover,
-.flash {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-
-/*
- * The whole stage, drawn back to its size within the interface's smaller one. Its own layer: the
- * depth of characters orders them among themselves, never above the text or the menu.
- */
-.scene {
-  isolation: isolate;
-  transform-origin: 0 0;
-}
-
-.cover {
-  transition-property: opacity, background;
-  transition-timing-function: ease-in-out;
-}
-
-.flash {
-  opacity: 0;
 }
 
 .screen {
@@ -1018,118 +718,6 @@ onUnmounted(() => touch.dispose())
   -webkit-touch-callout: none;
 }
 
-.screen input {
-  user-select: text;
-  -webkit-user-select: text;
-}
-
-/* Above the box and the speaker's name plate, wherever it stands. ☰ goes at the end of its last row. */
-.quick-menu {
-  position: absolute;
-  right: var(--menu-right);
-  bottom: 310px;
-  display: flex;
-  align-items: flex-end;
-  max-width: calc(100% - var(--menu-right));
-  gap: 16px;
-}
-
-.menu-buttons {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  min-width: 0;
-  gap: 16px;
-}
-
-.fold-button {
-  flex: none;
-}
-
-.quick-button {
-  padding: 8px 20px;
-  border: 1px solid rgb(120 220 255 / 0.35);
-  border-radius: 8px;
-  background: rgb(8 10 16 / 0.85);
-  font: 24px/1.2 system-ui, sans-serif;
-  color: #9eeaff;
-  cursor: pointer;
-}
-
-.quick-button:hover:not(:disabled),
-.quick-button:focus-visible,
-.ask-button:hover,
-.ask-button:focus-visible {
-  outline: none;
-  border-color: #9eeaff;
-  background: #0e2a36;
-}
-
-.quick-button.active {
-  border-color: #9eeaff;
-  background: #0e2a36;
-}
-
-/* While auto or skipping moves the story, ☰ glows, folded or not. */
-.fold-button.lit {
-  border-color: #9eeaff;
-  background: #0e2a36;
-  color: #e6fbff;
-  box-shadow: 0 0 20px rgb(0 200 255 / 0.8);
-}
-
-.quick-button:disabled {
-  opacity: 0.35;
-  cursor: default;
-}
-
-.notice {
-  position: absolute;
-  top: 40px;
-  left: 50%;
-  transform: translateX(-50%);
-  padding: 16px 32px;
-  border: 1px solid rgb(120 220 255 / 0.5);
-  border-radius: 10px;
-  background: rgb(8 10 16 / 0.9);
-  font: 28px/1.3 system-ui, sans-serif;
-  color: #e6e9ef;
-  pointer-events: none;
-}
-
-.notice-enter-active,
-.notice-leave-active {
-  transition: opacity 0.3s ease;
-}
-
-.notice-enter-from,
-.notice-leave-to {
-  opacity: 0;
-}
-
-.end-screen {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 40px;
-  background: rgb(0 0 0 / 0.7);
-  font: 56px/1.3 Gelasio, Georgia, serif;
-  color: #f2f4f8;
-  cursor: default;
-}
-
-.end-screen p {
-  margin: 0;
-}
-
-/*
- * A chapter's title over the stage, before its text. The style `chapter title` and the game's CSS
- * give it its looks.
- */
-/* The default looks sit on the card and are inherited: a style's class on the title itself wins over them. */
 /* The player's accessibility settings, over the game's own styles. */
 /*
  * Pages come cut in Gelasio. The plainer font draws text about as wide on average, so a page nearly
@@ -1162,70 +750,6 @@ onUnmounted(() => touch.dispose())
   background: #000;
 }
 
-.ask {
-  position: absolute;
-  left: 50%;
-  top: 40%;
-  transform: translate(-50%, -50%);
-  display: grid;
-  justify-items: center;
-  gap: 24px;
-  padding: 40px 72px;
-  border: 2px solid rgb(120 220 255 / 0.4);
-  border-radius: 20px;
-  background: rgb(8 10 16 / 0.9);
-  font-size: calc(38px * var(--text-scale, 1));
-}
-
-.ask-label {
-  font: 600 1em/1.2 system-ui, sans-serif;
-  color: #9eeaff;
-}
-
-.ask-bounds,
-.ask-note {
-  font: 0.6em/1.3 system-ui, sans-serif;
-  color: #a3acbb;
-}
-
-.ask-note.refused {
-  color: #ffb4a8;
-}
-
-.ask-button:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-.ask-input {
-  width: 14em;
-  padding: 12px 20px;
-  border: 2px solid rgb(120 220 255 / 0.5);
-  border-radius: 10px;
-  background: #05070c;
-  font: 1em/1.3 Gelasio, Georgia, serif;
-  color: #f2f4f8;
-  text-align: center;
-}
-
-/* Focused, the field glows as a chosen option does, rather than taking the browser's square ring. */
-.ask-input:focus,
-.ask-input:focus-visible {
-  outline: none;
-  border-color: #9eeaff;
-  box-shadow: 0 0 24px rgb(0 200 255 / 0.25);
-}
-
-.ask-button {
-  padding: 10px 40px;
-  border: 1px solid rgb(120 220 255 / 0.5);
-  border-radius: 8px;
-  background: #0e2a36;
-  font: 0.7em/1.2 system-ui, sans-serif;
-  color: #9eeaff;
-  cursor: pointer;
-}
-
 .announcement {
   position: absolute;
   width: 1px;
@@ -1233,89 +757,6 @@ onUnmounted(() => touch.dispose())
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-.video-screen {
-  position: absolute;
-  inset: 0;
-  background: #000;
-}
-
-.video-screen video {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.video-screen video::cue {
-  font-size: calc(40px * var(--text-scale, 1));
-  background: rgb(0 0 0 / 0.75);
-}
-
-.title-card {
-  position: absolute;
-  inset: 0;
-  display: grid;
-  place-items: center;
-  background: rgb(0 0 0 / 0.55);
-  font: 72px/1.25 Gelasio, Georgia, serif;
-  letter-spacing: 0.04em;
-  color: #f2f4f8;
-  text-shadow: 0 4px 24px rgb(0 0 0 / 0.6);
-  pointer-events: none;
-}
-
-.title-card-text {
-  max-width: 80%;
-  margin: 0;
-  text-align: center;
-}
-
-.title-card-enter-active,
-.title-card-leave-active {
-  transition: opacity 0.6s ease;
-}
-
-.title-card-enter-from,
-.title-card-leave-to {
-  opacity: 0;
-}
-
-.end-confirm {
-  max-width: min(1200px, 90%);
-  font: 32px/1.4 system-ui, sans-serif;
-  text-align: center;
-}
-
-.endings-count {
-  font: 28px/1.3 system-ui, sans-serif;
-  color: #a3acbb;
-}
-
-.end-actions {
-  display: flex;
-  gap: 24px;
-}
-
-.end-button,
-.leave-button {
-  border: 1px solid rgb(120 220 255 / 0.5);
-  border-radius: 8px;
-  background: #0e2a36;
-  color: #9eeaff;
-  cursor: pointer;
-}
-
-.end-button {
-  padding: 16px 40px;
-  font: 32px/1.2 system-ui, sans-serif;
-}
-
-/* Confirming a new game replaces the autosave: the button says so in a warning red. */
-.end-button.danger {
-  border-color: rgb(255 140 120 / 0.6);
-  background: #361512;
-  color: #ffb4a8;
 }
 
 .leave-button {
@@ -1346,16 +787,5 @@ onUnmounted(() => touch.dispose())
   .leave-button kbd {
     display: none;
   }
-}
-
-kbd {
-  margin-left: 6px;
-  padding: 0 0.35em;
-  border: 1px solid currentColor;
-  border-radius: 4px;
-  font: inherit;
-  font-size: 0.75em;
-  vertical-align: 0.1em;
-  opacity: 0.7;
 }
 </style>

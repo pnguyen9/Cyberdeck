@@ -1564,3 +1564,20 @@ One line per task, added in the task's own commit.
   player-settings, preview-from, preview-map, progress-file, samples-shelf, saves, screen-effects, sounds, state-edit,
   time-away, timed-choice-pause, title-cards, touch. Desktop checks it reaches (a game played, a video), not judged on
   this PC: cyberdeck-desktop, library-desktop, video-desktop. Next: R11b.
+- R11b done. PlayerView's template split into components, each with its styles: `QuickMenu.vue` (the menu's buttons
+  and ☰, their keys, ☰'s label, and the focus handed to ☰ as the menu folds), `AskForm.vue` (one form for the asked
+  name and the asked number, its field focused as it shows), `EndScreen.vue` (the end or the error, the new-game
+  question; it exposes `focusQuestion` and `focusAsker` to `useNewGameQuestion`), `StageLayers.vue` (the scene, a slot
+  for the gauges, the cover, the flash and the music; it exposes `playEffect`), `VideoScreen.vue` (the video, started
+  through the `PlayerElementsPort`), `TitleCard.vue` and `StageNotice.vue`. The look shared across them is defined
+  once in `stageLook.css`: `.stage-button` (the end screen's, the question's and the leave buttons) and `.stage-key`
+  (the keys beside the menu's and the leave button's names). Class names unchanged; the escape key's name stays in
+  PlayerView for R11c. No change of behaviour. PlayerView 1361 → 791 lines (709 counted): still over the limit, as
+  its script (the parts' assembly, about 400 counted lines) is over 400 alone; getting under 500 needs that assembly
+  out of the view, a task of its own. Tests: 1282. Typecheck passes; `npx eslint .` 0 errors, 25 warnings (PlayerView
+  still among them). Web checks pass (34 run, port offset 131): animations, app-look, ask-number, author-css,
+  auto-choice, counters-voice-video, end-new-game, french, full-screen-text, game-mode, going-back, grid-inputs-motion,
+  interface-size, journal-lasting-forget, map, menu-buttons, names-timed-accessibility, no-going-back, panel-focus,
+  partial-game, plain-prose, player-settings, preview-map, samples-shelf, saves, screen-effects, sounds, stage-layers,
+  state-edit, styles, time-away, timed-choice-pause, title-cards, touch. Desktop checks it reaches (a game played, its
+  end, a video), not judged on this PC: cyberdeck-desktop, library-desktop, video-desktop. Next: R11c.
