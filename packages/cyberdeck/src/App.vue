@@ -18,6 +18,7 @@ import {
     createStorageSaveStore,
     createStorageSettingsStore,
     currentDate,
+    desktopBridgeAt,
     localeOfChoice,
     MapView,
     PlayerView,
@@ -38,7 +39,7 @@ import { browserShortcutKeys } from './platform/browserShortcutKeys'
 import { createDesktopProjectStore } from './projects/desktopProjectStore'
 import type { EditorSurroundings } from './projects/editorSurroundings'
 import { createIndexedDbProjectStore } from './platform/indexedDbProjectStore'
-import { findDesktopBridge } from './platform/desktopBridge'
+import { DESKTOP_BRIDGE_NAME, type DesktopBridge } from '../shared/bridge'
 import ProjectsView from './projects/ProjectsView.vue'
 import ProjectView from './projects/ProjectView.vue'
 import { usePreviewMap } from './projects/usePreviewMap'
@@ -48,7 +49,7 @@ import { createShortcutStore, provideShortcuts } from './shortcuts/shortcutStore
 import ShortcutsPanel from './shortcuts/ShortcutsPanel.vue'
 import { useShortcutsPanelKey } from './shortcuts/useShortcutsPanelKey'
 
-const desktop = findDesktopBridge()
+const desktop = desktopBridgeAt<DesktopBridge>(DESKTOP_BRIDGE_NAME)
 const page = createBrowserAppPage(desktop !== undefined)
 const keyboardLayout = useKeyboardLayout()
 const scheduler = createBrowserScheduler()

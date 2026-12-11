@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useMessages } from '@cyberdeck/stage'
 import { useTemplateRef } from 'vue'
-import { MAXIMUM_PROFILE_NAME_LENGTH } from '../../electron/profileNames'
+import { MAXIMUM_PROFILE_NAME_LENGTH } from '../../shared/profileNames'
 import { profileMessages } from '../i18n/profileMessages'
 
 /**

@@ -14,6 +14,7 @@ import {
     createSampleLoader,
     createSpriteFeet,
     currentDate,
+    desktopBridgeAt,
     LESS_MOTION,
     localeOfChoice,
     MapView,
@@ -38,7 +39,7 @@ import { GameLibrary } from './library/gameLibrary'
 import { createIndexedDbLibraryStorage } from './platform/indexedDbLibraryStorage'
 import { createSampleRecord } from './library/sampleShelf'
 import { providePageTime } from './pageTime'
-import { findDesktopBridge } from './platform/desktopBridge'
+import { DESKTOP_BRIDGE_NAME, type DesktopBridge } from '../shared/bridge'
 import { browserProfileFileLinks } from './platform/browserProfileFileLinks'
 import GalleryView from './library/GalleryView.vue'
 import LibraryView from './library/LibraryView.vue'
@@ -53,7 +54,7 @@ import LandscapeOffer from './play/LandscapeOffer.vue'
 import { useGameScreens } from './play/useGameScreens'
 import { useGameSettings } from './play/useGameSettings'
 
-const desktop = findDesktopBridge()
+const desktop = desktopBridgeAt<DesktopBridge>(DESKTOP_BRIDGE_NAME)
 const page = createBrowserAppPage(desktop !== undefined)
 /** The player's keyboard, which the default keys of every profile's settings follow. */
 const keyboardLayout = useKeyboardLayout()

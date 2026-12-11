@@ -52,7 +52,7 @@ import {
     readGameArchive,
     type ProjectBackup,
 } from '@cyberdeck/core'
-import { AuthorError } from '../i18n/errorMessages'
+import { AuthorError } from './authorError'
 import { ProjectAssets, type FileMatch, type GivenFile, type MeasureFont } from './projectAssets'
 import { ProjectExport, type PreviewNote } from './projectExport'
 import { ProjectLanguages } from './projectLanguages'
@@ -119,7 +119,9 @@ export async function restoreBackup(
 
 /**
  * Writes a project's chapters and files, then the project itself last, so that an interrupted write
- * never leaves it pointing at what is missing.
+ * never leaves it pointing at what is missing. The files keep the identifiers the backup gives them and no
+ * project is open yet, so they go straight to the store: `ProjectAssets` handles the files given to an open
+ * project, which it names, matches to entries and deletes once unused.
  */
 async function writeProjectFiles(store: ProjectStore, project: ProjectDocument, backup: ProjectBackup): Promise<void> {
     for (const chapter of backup.chapters) {

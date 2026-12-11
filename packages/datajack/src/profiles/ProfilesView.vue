@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { AboutApp, NewVersionBar, LanguageSelect, useLocale, useMessages, type LanguageChoice } from '@cyberdeck/stage'
 import { onMounted, useTemplateRef } from 'vue'
-import { MAXIMUM_PROFILE_NAME_LENGTH } from '../../electron/profileNames'
+import { MAXIMUM_PROFILE_NAME_LENGTH } from '../../shared/profileNames'
 import { describeError } from '../i18n/errorMessages'
 import { pinMessages } from '../i18n/pinMessages'
 import { profileMessages } from '../i18n/profileMessages'

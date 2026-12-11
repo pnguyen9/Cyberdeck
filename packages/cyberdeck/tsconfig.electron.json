@@ -12,6 +12,7 @@
     ]
   },
   "include": [
-    "electron"
+    "electron",
+    "shared"
   ]
 }

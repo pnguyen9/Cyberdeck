@@ -1,7 +1,7 @@
 import type { ChannelBridge } from '@cyberdeck/desktop/invoke'
 
 /**
- * What the desktop shell offers the player page. The page reaches it through `window.datajackDesktop`,
+ * What the desktop shell offers the player page. The page reaches it through `window[DESKTOP_BRIDGE_NAME]`,
  * exposed by the preload script; every call crosses processes, hence the promises on the page side.
  */
 
@@ -71,3 +71,6 @@ export const INSTALLED_ASSETS_PATH = '/installed-assets/'
 export type DesktopChannel = keyof DesktopChannels
 
 export type DesktopBridge = ChannelBridge<DesktopChannels>
+
+/** Where the preload script exposes the bridge on the player page's window. */
+export const DESKTOP_BRIDGE_NAME = 'datajackDesktop'

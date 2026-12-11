@@ -1,5 +1,5 @@
 import { MEDIA_TYPES_BY_EXTENSION } from '@cyberdeck/core'
-import { runTransaction } from '@cyberdeck/stage'
+import { databaseOpener, runTransaction } from '@cyberdeck/stage'
 import { LibraryBlockedError, type LibraryStorage } from '../library/gameLibrary'
 
 const DATABASE_NAME = 'datajack-library'
@@ -23,44 +23,11 @@ const startingWith = (prefix: string) => IDBKeyRange.bound(prefix, `${prefix}\uf
  * and as much as the browser grants the site.
  */
 export function createIndexedDbLibraryStorage(): LibraryStorage {
-    let database: Promise<IDBDatabase> | null = null
-    const open = () => database ??= new Promise<IDBDatabase>((resolve, reject) => {
-        const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION)
-        let isRefused = false
-        const refuse = (error: Error) => {
-            isRefused = true
-            // Forgotten, so that the next action of the player tries again.
-            database = null
-            reject(error)
-        }
-
-        request.onupgradeneeded = () => {
-            // A library from an older version keeps its stores. Only the missing stores are made.
-            const missingStores = [GAMES, CHAPTERS, ASSETS, PROFILE_GAMES, PROFILE_CHAPTERS]
-                .filter(name => !request.result.objectStoreNames.contains(name))
-
-            for (const store of missingStores) {
-                request.result.createObjectStore(store)
-            }
-        }
-        request.onblocked = () => refuse(new LibraryBlockedError())
-        request.onsuccess = () => {
-            const opened = request.result
-
-            // Once the player closed the other tab, an opening already refused here may still succeed: unused, it is closed.
-            if (isRefused) {
-                opened.close()
-                return
-            }
-            // A newer Datajack opened in another tab needs the library to change shape: this one lets go of it.
-            opened.onversionchange = () => {
-                opened.close()
-                database = null
-            }
-            resolve(opened)
-        }
-        request.onerror = () => refuse(request.error ?? new Error('The browser refused to store games'))
-    })
+    const open = databaseOpener(
+        indexedDB,
+        { name: DATABASE_NAME, version: DATABASE_VERSION, stores: [GAMES, CHAPTERS, ASSETS, PROFILE_GAMES, PROFILE_CHAPTERS] },
+        { refused: () => new Error('The browser refused to store games'), blocked: () => new LibraryBlockedError() },
+    )
     const run = async <Result>(
         stores: string[],
         mode: IDBTransactionMode,

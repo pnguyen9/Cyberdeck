@@ -6,7 +6,8 @@
   "description": "Story format, text import and pagination shared by Cyberdeck and Datajack",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./addresses": "./src/projectAddresses.ts"
   },
   "scripts": {
     "test": "vitest run",

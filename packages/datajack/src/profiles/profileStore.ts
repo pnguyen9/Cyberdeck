@@ -1,6 +1,6 @@
 import { required } from '@cyberdeck/core'
-import type { SaveFolderChange } from '../../electron/bridge'
-import { checkedProfileName } from '../../electron/profileNames'
+import type { SaveFolderChange } from '../../shared/bridge'
+import { checkedProfileName } from '../../shared/profileNames'
 import { createStorageSaveStore, readStoredJson, storageKeysStartingWith, type Locale, type SaveStore } from '@cyberdeck/stage'
 import { PROFILES_KEY, savesKeyPrefix } from './profileKeys'
 

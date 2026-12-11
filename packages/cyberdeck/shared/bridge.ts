@@ -1,7 +1,7 @@
 import type { ChannelBridge } from '@cyberdeck/desktop/invoke'
 
 /**
- * What the desktop shell offers the editor page, reached through `window.cyberdeckDesktop`: project
+ * What the desktop shell offers the editor page, reached through `window[DESKTOP_BRIDGE_NAME]`: project
  * folders on the disk. Every call crosses processes, hence the promises on the page side.
  */
 export interface DesktopChannels {
@@ -27,3 +27,6 @@ export const PROJECT_ASSETS_PATH = '/project-assets/'
 export type DesktopChannel = keyof DesktopChannels
 
 export type DesktopBridge = ChannelBridge<DesktopChannels>
+
+/** Where the preload script exposes the bridge on the editor page's window. */
+export const DESKTOP_BRIDGE_NAME = 'cyberdeckDesktop'

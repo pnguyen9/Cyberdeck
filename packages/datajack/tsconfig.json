@@ -12,6 +12,7 @@
   },
   "include": [
     "src",
+    "shared",
     "tests",
     "../stage/src/appVersion.d.ts",
     "../stage/src/virtualSamples.d.ts",

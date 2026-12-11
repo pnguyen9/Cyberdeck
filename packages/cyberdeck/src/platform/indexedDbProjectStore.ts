@@ -1,5 +1,5 @@
-import { runTransaction } from '@cyberdeck/stage'
-import { AuthorError } from '../i18n/errorMessages'
+import { databaseOpener, runTransaction } from '@cyberdeck/stage'
+import { AuthorError } from '../projects/authorError'
 import type { ProjectStore } from '../projects/projectStore'
 
 const DATABASE_NAME = 'cyberdeck-projects'
@@ -14,21 +14,15 @@ const ASSETS = 'assets'
  * Backups remain the author's safety.
  */
 export function createIndexedDbProjectStore(): ProjectStore {
-    let database: Promise<IDBDatabase> | null = null
-    const open = () => database ??= new Promise((resolve, reject) => {
-        /* eslint-disable-next-line @typescript-eslint/no-unnecessary-condition --
-           navigator.storage is missing outside secure contexts, and persist in some browsers */
-        void navigator.storage?.persist?.().catch(() => false)
-        const request = indexedDB.open(DATABASE_NAME, DATABASE_VERSION)
-
-        request.onupgradeneeded = () => {
-            for (const store of [PROJECTS, CHAPTERS, ASSETS]) {
-                request.result.createObjectStore(store)
-            }
-        }
-        request.onsuccess = () => resolve(request.result)
-        request.onerror = () => reject(request.error ?? new AuthorError(text => text.storageRefused))
-    })
+    /* eslint-disable-next-line @typescript-eslint/no-unnecessary-condition --
+       navigator.storage is missing outside secure contexts, and persist in some browsers */
+    void navigator.storage?.persist?.().catch(() => false)
+    const refused = () => new AuthorError(text => text.storageRefused)
+    const open = databaseOpener(
+        indexedDB,
+        { name: DATABASE_NAME, version: DATABASE_VERSION, stores: [PROJECTS, CHAPTERS, ASSETS] },
+        { refused, blocked: refused },
+    )
     const run = async <Result>(
         stores: string[],
         mode: IDBTransactionMode,

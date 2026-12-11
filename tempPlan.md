@@ -1349,3 +1349,26 @@ One line per task, added in the task's own commit.
   stage; cyberdeck, datajack and desktop) found 13 structural groups and a few cosmetic points, recorded as tasks
   R1-R13 above with the points earlier tasks left for the re-audit. No import cycles, no upward imports in core, no
   clock or randomness in core. Next: task R1, then audit again after R13.
+- R1 (2026-12-11): dependencies the wrong way and duplicated loading code. `projectAddresses.ts` moved to core
+  (`@cyberdeck/core/addresses`, a subpath with no imports so that desktop's nodenext build reads it): stage's About and
+  desktop's `projectLinks` import it there; stage drops its dependency on `@cyberdeck/desktop`, desktop depends on core.
+  `AuthorError` and `errorText` in `cyberdeck/src/projects/authorError.ts` (errorText with it, or i18n and projects
+  would import each other); `i18n/errorMessages.ts` holds only the messages. The page/shell contracts moved to
+  `<app>/shared/` (datajack `bridge.ts` and `profileNames.ts`, cyberdeck `bridge.ts`, both apps for the same reason),
+  included by both the page's and the electron tsconfig, under the size guards; nothing in `src/` imports
+  `electron/` any more. Each `bridge.ts` names its window property (`DESKTOP_BRIDGE_NAME`), used by the preload
+  script and by the page through stage's `desktopBridgeAt(name)`, which replaces the two `platform/desktopBridge.ts`.
+  Stage's `databaseOpener(factory, { name, version, stores }, { refused, blocked })` in
+  `platform/indexedDbOpening.ts` beside `runTransaction` (an opener the stores call before each transaction, hence
+  the name; the upgrade is the stores list, which both databases need: missing stores created, others kept):
+  opens once, forgets a refused or blocked opening so the next call retries, closes a late success of a refused
+  opening, and lets go of the database on versionchange. Both IndexedDB stores use it; cyberdeck's thus retries
+  after a refusal and lets a newer tab upgrade, and asks for persistent storage when the store is made.
+  `writeProjectFiles` stays on the store, its reason in its comment: it copies a backup's files under the
+  identifiers they already have before any project is open, while `ProjectAssets` names, matches and deletes the
+  files given to an open project. Tests: 1119 (7 new: `stage/tests/indexedDbOpening.test.ts`,
+  `stage/tests/desktopBridge.test.ts`); typecheck passes; `npx eslint .` 0 errors, 33 warnings (none new).
+  Web checks pass (12 run, port offset 23): editor-web, editor-erase, project-from-game, samples-new-project,
+  samples-shelf, library-web, library-erase, library-per-profile, profiles-web, profile-export, online, app-look.
+  Desktop checks it reaches, not judged on this PC: all of them (cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop, profiles-desktop,
+  video-desktop: both preload scripts and main processes import the moved contracts and addresses). Next: R2.

@@ -4,7 +4,7 @@ import { app } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { INSTALLED_ASSETS_PATH, type DesktopChannel, type DesktopChannels, type DialogLanguage } from './bridge.js'
+import { INSTALLED_ASSETS_PATH, type DesktopChannel, type DesktopChannels, type DialogLanguage } from '../shared/bridge.js'
 import { LibraryFiles, mediaTypeOfAsset } from './libraryFiles.js'
 import { ProfileFiles } from './profileFiles.js'
 

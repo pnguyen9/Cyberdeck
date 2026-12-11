@@ -1,6 +1,6 @@
 import type { Locale, NextFrame } from '@cyberdeck/stage'
 import { computed, nextTick, onScopeDispose, ref, shallowRef } from 'vue'
-import { freeProfileName, MAXIMUM_PROFILE_NAME_LENGTH, profileNameProblem } from '../../electron/profileNames'
+import { freeProfileName, MAXIMUM_PROFILE_NAME_LENGTH, profileNameProblem } from '../../shared/profileNames'
 import type { profileMessages } from '../i18n/profileMessages'
 import { useNameAndFolder } from './nameAndFolder'
 import { usePinAsk } from './pinAsk'

@@ -1,5 +1,5 @@
 import { createInvoke, parseDocument } from '@cyberdeck/desktop/invoke'
-import { INSTALLED_ASSETS_PATH, type DesktopBridge } from '../../electron/bridge'
+import { INSTALLED_ASSETS_PATH, type DesktopBridge } from '../../shared/bridge'
 import type { LibraryStorage } from './gameLibrary'
 
 /**

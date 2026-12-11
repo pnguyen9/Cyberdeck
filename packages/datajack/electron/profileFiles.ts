@@ -1,9 +1,9 @@
 import { constants } from 'node:fs'
 import { copyFile, mkdir, readdir, readFile, rename, rmdir, unlink } from 'node:fs/promises'
 import { isAbsolute, join, resolve } from 'node:path'
-import type { ProfileList, ProfileRecord, SaveFolderChange } from './bridge.js'
+import type { ProfileList, ProfileRecord, SaveFolderChange } from '../shared/bridge.js'
 import { isFileError, isJsonObject, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
-import { checkedProfileName } from './profileNames.js'
+import { checkedProfileName } from '../shared/profileNames.js'
 
 export interface ProfileFilesOptions {
     /** Where the list of profiles is kept: the application's own data folder. */

@@ -2,7 +2,7 @@
 import type { Environment, PlayableStory, SaveData } from '@cyberdeck/core'
 import { useLocale, useMessages } from '@cyberdeck/stage'
 import { computed, onMounted, shallowRef } from 'vue'
-import { errorText } from '../i18n/errorMessages'
+import { errorText } from './authorError'
 import { projectsMessages } from '../i18n/projectsMessages'
 import { OpenProject } from './openProject'
 import type { EditorSurroundings } from './editorSurroundings'

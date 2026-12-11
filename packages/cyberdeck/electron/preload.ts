@@ -1,5 +1,5 @@
 import { exposeChannels } from '@cyberdeck/desktop/preload'
-import type { DesktopChannel } from './bridge.js'
+import { DESKTOP_BRIDGE_NAME, type DesktopChannel } from '../shared/bridge.js'
 
 const CHANNELS: Record<DesktopChannel, true> = {
     'projects:folder': true,
@@ -16,4 +16,4 @@ const CHANNELS: Record<DesktopChannel, true> = {
     'projects:deleteProject': true,
 }
 
-exposeChannels('cyberdeckDesktop', CHANNELS)
+exposeChannels(DESKTOP_BRIDGE_NAME, CHANNELS)

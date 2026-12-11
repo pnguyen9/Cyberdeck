@@ -14,7 +14,7 @@ import {
     type Environment,
     type ProjectDocument,
 } from '@cyberdeck/core'
-import { AuthorError } from '../i18n/errorMessages'
+import { AuthorError } from './authorError'
 import type { ProjectStore } from './projectStore'
 
 /** A file the author gave: dropped, or picked in a file dialog. */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { DesktopBridge } from '../../electron/bridge'
+import type { DesktopBridge } from '../../shared/bridge'
 import { createDesktopLibraryStorage } from '../../src/library/desktopLibraryStorage'
 
 /** A bridge no call reaches: reading an asset's address asks nothing of the main process. */

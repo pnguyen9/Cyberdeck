@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
-import { GUIDE_ADDRESS, REPOSITORY_ADDRESS, SITE_ADDRESS } from './projectAddresses.js'
+import { GUIDE_ADDRESS, REPOSITORY_ADDRESS, SITE_ADDRESS } from '@cyberdeck/core/addresses'
 
 /** The project's own pages: the only addresses the desktop page may open, in the system's browser. */
 const PROJECT_PAGES = [REPOSITORY_ADDRESS, SITE_ADDRESS]

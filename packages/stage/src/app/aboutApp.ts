@@ -8,7 +8,7 @@ import { provideMediaQueries, type MediaQueries } from './mediaQuery'
 import { keepOffline, SERVICE_WORKER, type WorkersLike } from './offline'
 import { provideSystemFacts, type SystemFacts } from './system'
 
-export { DOWNLOADS_ADDRESS, GUIDE_ADDRESS, LICENSE_ADDRESS, REPOSITORY_ADDRESS } from '@cyberdeck/desktop/addresses'
+export { DOWNLOADS_ADDRESS, GUIDE_ADDRESS, LICENSE_ADDRESS, REPOSITORY_ADDRESS } from '@cyberdeck/core/addresses'
 
 /**
  * What the About panel links to:

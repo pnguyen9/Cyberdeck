@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { checkedProfileName, freeProfileName, profileNameProblem } from '../../electron/profileNames'
+import { checkedProfileName, freeProfileName, profileNameProblem } from '../../shared/profileNames'
 
 describe('profile names', () => {
     it('tells the page what is wrong, for it to say so in the player\'s language', () => {

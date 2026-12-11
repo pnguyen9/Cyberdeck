@@ -1,5 +1,3 @@
-import type { Locale } from '@cyberdeck/stage'
-
 /** What goes wrong in a way the author can do something about. */
 const en = {
     projectWithoutName: 'A project needs a name',
@@ -24,18 +22,3 @@ const fr: ErrorMessages = {
 }
 
 export const errorMessages = { en, fr }
-
-/** An error said in the author's language: its English message is what code and tests see. */
-export class AuthorError extends Error {
-    constructor(readonly describe: (messages: ErrorMessages) => string) {
-        super(describe(en))
-    }
-}
-
-/** What an error caught says to the author. */
-export function errorText(error: unknown, locale: Locale): string {
-    if (error instanceof AuthorError) {
-        return error.describe(errorMessages[locale])
-    }
-    return error instanceof Error ? error.message : String(error)
-}

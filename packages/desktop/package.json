@@ -9,8 +9,10 @@
     "./files": "./src/files.ts",
     "./app": "./src/secureApp.ts",
     "./preload": "./src/preloadBridge.ts",
-    "./invoke": "./src/invoke.ts",
-    "./addresses": "./src/projectAddresses.ts"
+    "./invoke": "./src/invoke.ts"
+  },
+  "dependencies": {
+    "@cyberdeck/core": "*"
   },
   "scripts": {
     "test": "vitest run",

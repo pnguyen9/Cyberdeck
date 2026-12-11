@@ -1,5 +1,5 @@
 import { exposeChannels } from '@cyberdeck/desktop/preload'
-import type { DesktopChannel } from './bridge.js'
+import { DESKTOP_BRIDGE_NAME, type DesktopChannel } from '../shared/bridge.js'
 
 const CHANNELS: Record<DesktopChannel, true> = {
     'profiles:list': true,
@@ -32,4 +32,4 @@ const CHANNELS: Record<DesktopChannel, true> = {
     'library:removeEarlierGame': true,
 }
 
-exposeChannels('datajackDesktop', CHANNELS)
+exposeChannels(DESKTOP_BRIDGE_NAME, CHANNELS)

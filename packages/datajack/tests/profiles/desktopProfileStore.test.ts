@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { DesktopBridge } from '../../electron/bridge'
+import type { DesktopBridge } from '../../shared/bridge'
 import { createDesktopProfileStore } from '../../src/profiles/desktopProfileStore'
 import { someSave } from '../someSave'
 

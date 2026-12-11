@@ -1,5 +1,5 @@
 import { createInvoke, parseDocument } from '@cyberdeck/desktop/invoke'
-import { PROJECT_ASSETS_PATH, type DesktopBridge } from '../../electron/bridge'
+import { PROJECT_ASSETS_PATH, type DesktopBridge } from '../../shared/bridge'
 import type { ProjectStore } from './projectStore'
 
 /**

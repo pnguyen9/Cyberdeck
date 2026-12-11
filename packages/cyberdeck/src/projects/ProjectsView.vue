@@ -16,7 +16,7 @@ import {
 import { onMounted } from 'vue'
 import { samples } from 'virtual:samples'
 import { commonMessages } from '../i18n/commonMessages'
-import { errorText } from '../i18n/errorMessages'
+import { errorText } from './authorError'
 import { projectsMessages } from '../i18n/projectsMessages'
 import { createBrowserProjectsScreen } from '../platform/browserProjectsScreen'
 import LanguageSelect from '../settings/LanguageSelect.vue'

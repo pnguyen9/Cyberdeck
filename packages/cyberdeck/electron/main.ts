@@ -1,7 +1,7 @@
 import { startSecureApp, type ChannelContext } from '@cyberdeck/desktop/app'
 import { app, shell, type IpcMainInvokeEvent } from 'electron'
 import { fileURLToPath } from 'node:url'
-import { PROJECT_ASSETS_PATH, type DesktopChannel, type DesktopChannels } from './bridge.js'
+import { PROJECT_ASSETS_PATH, type DesktopChannel, type DesktopChannels } from '../shared/bridge.js'
 import { ProjectFolders } from './projectFolders.js'
 
 type Handlers = {
