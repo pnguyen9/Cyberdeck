@@ -1,6 +1,6 @@
 import { normalizeName } from '../format/names'
 import { valueNamedIn } from '../format/valueTags'
-import type { PositionWord, StageInstruction } from '../importer/stageDirectives'
+import type { PositionWord, StageInstruction } from '../importer/stageInstruction'
 import type {
     Decision,
     Background,
@@ -54,9 +54,9 @@ export class StageRegistry {
     }
 
     /**
-   * `decisionNamed` finds the decision a tag names in braces, as in `[card1: {Drawn}]`, whose values
-   * name the pictures it may show. Without it, the name in braces is taken as written.
-   */
+     * `decisionNamed` finds the decision a tag names in braces, as in `[card1: {Drawn}]`, whose values
+     * name the pictures it may show. Without it, the name in braces is taken as written.
+     */
     constructor(
         project: ProjectDocument,
         private readonly environment: Environment,
@@ -201,16 +201,8 @@ export class StageRegistry {
     /** The command for an instruction, creating the entries it names. */
     resolve(instruction: StageInstruction): StageCommand {
         switch (instruction.type) {
-            case 'background': {
-                const decision = this.valueDecision(instruction.background)
-
-                if (decision !== undefined) {
-                    const backgrounds = decision.values.map(value => this.background(value.name))
-
-                    return { type: 'background', backgroundId: backgrounds[0]?.id ?? this.background(instruction.background).id, from: decision.id }
-                }
-                return { type: 'background', backgroundId: this.background(instruction.background).id }
-            }
+            case 'background':
+                return this.backgroundCommand(instruction.background)
             case 'transition':
                 return { type: 'transition', name: instruction.name, durationMs: instruction.durationMs }
             case 'shake':
@@ -223,19 +215,8 @@ export class StageRegistry {
             case 'textMode':
             case 'clear':
                 return instruction
-            case 'illustration': {
-                const decision = instruction.illustration === null ? undefined : this.valueDecision(instruction.illustration)
-
-                if (decision !== undefined) {
-                    const [first] = decision.values.map(value => this.illustration(value.name))
-
-                    return { type: 'illustration', illustrationId: first?.id ?? null, from: decision.id }
-                }
-                return {
-                    type: 'illustration',
-                    illustrationId: instruction.illustration === null ? null : this.illustration(instruction.illustration).id,
-                }
-            }
+            case 'illustration':
+                return this.illustrationCommand(instruction.illustration)
             case 'music':
                 return { type: 'music', musicId: instruction.track === null ? null : this.musicTrack(instruction.track).id }
             case 'sound':
@@ -243,45 +224,79 @@ export class StageRegistry {
                 return { type: instruction.type, soundId: this.soundEffect(instruction.sound).id }
             case 'video':
                 return { type: 'video', videoId: this.video(instruction.video).id }
-            case 'enter': {
-                const character = this.character(instruction.character)
-                const chosen = this.expressionChosen(character, instruction.expression ?? DEFAULT_EXPRESSION)
-
-                return {
-                    type: 'enter',
-                    characterId: character.id,
-                    expressionId: chosen.expressionId,
-                    ...(chosen.from === undefined ? {} : { from: chosen.from }),
-                    placement: instruction.position === null ? { type: 'auto' } : this.placement(instruction.position),
-                    facing: instruction.facing,
-                    depth: instruction.depth,
-                    animation: instruction.animation,
-                }
-            }
+            case 'enter':
+                return this.enterCommand(instruction)
             case 'exit':
                 return { type: 'exit', characterId: this.character(instruction.character).id, animation: instruction.animation }
             case 'move':
-                return {
-                    type: 'move',
-                    characterId: this.character(instruction.character).id,
-                    placement: instruction.position === null ? null : this.placement(instruction.position),
-                    depth: instruction.depth,
-                    animation: instruction.animation,
-                }
-            case 'expression': {
-                const character = this.character(instruction.character)
-                const chosen = this.expressionChosen(character, instruction.expression)
-
-                return {
-                    type: 'expression',
-                    characterId: character.id,
-                    expressionId: chosen.expressionId,
-                    ...(chosen.from === undefined ? {} : { from: chosen.from }),
-                    ...(instruction.turn === null ? {} : { turn: instruction.turn }),
-                }
-            }
+                return this.moveCommand(instruction)
+            case 'expression':
+                return this.expressionCommand(instruction)
             case 'wait':
                 return { type: 'wait', seconds: instruction.seconds }
+        }
+    }
+
+    /** A background named, or with `{Decision}`, one per value, the first shown until the tag plays. */
+    private backgroundCommand(name: string): StageCommand {
+        const decision = this.valueDecision(name)
+
+        if (decision !== undefined) {
+            const backgrounds = decision.values.map(value => this.background(value.name))
+
+            return { type: 'background', backgroundId: backgrounds[0]?.id ?? this.background(name).id, from: decision.id }
+        }
+        return { type: 'background', backgroundId: this.background(name).id }
+    }
+
+    /** As a background, with none for `[illustration: none]`. */
+    private illustrationCommand(name: string | null): StageCommand {
+        const decision = name === null ? undefined : this.valueDecision(name)
+
+        if (decision !== undefined) {
+            const [first] = decision.values.map(value => this.illustration(value.name))
+
+            return { type: 'illustration', illustrationId: first?.id ?? null, from: decision.id }
+        }
+        return { type: 'illustration', illustrationId: name === null ? null : this.illustration(name).id }
+    }
+
+    private enterCommand(instruction: Extract<StageInstruction, { type: 'enter' }>): StageCommand {
+        const character = this.character(instruction.character)
+        const chosen = this.expressionChosen(character, instruction.expression ?? DEFAULT_EXPRESSION)
+
+        return {
+            type: 'enter',
+            characterId: character.id,
+            expressionId: chosen.expressionId,
+            ...(chosen.from === undefined ? {} : { from: chosen.from }),
+            placement: instruction.position === null ? { type: 'auto' } : this.placement(instruction.position),
+            facing: instruction.facing,
+            depth: instruction.depth,
+            animation: instruction.animation,
+        }
+    }
+
+    private moveCommand(instruction: Extract<StageInstruction, { type: 'move' }>): StageCommand {
+        return {
+            type: 'move',
+            characterId: this.character(instruction.character).id,
+            placement: instruction.position === null ? null : this.placement(instruction.position),
+            depth: instruction.depth,
+            animation: instruction.animation,
+        }
+    }
+
+    private expressionCommand(instruction: Extract<StageInstruction, { type: 'expression' }>): StageCommand {
+        const character = this.character(instruction.character)
+        const chosen = this.expressionChosen(character, instruction.expression)
+
+        return {
+            type: 'expression',
+            characterId: character.id,
+            expressionId: chosen.expressionId,
+            ...(chosen.from === undefined ? {} : { from: chosen.from }),
+            ...(instruction.turn === null ? {} : { turn: instruction.turn }),
         }
     }
 }

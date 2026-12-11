@@ -23,16 +23,9 @@ export { alwaysStops, readingFlow, unreachableNodes, type FlowNode, type Reading
 export { addFontFile, assignAsset, captionsMediaTypeOf, fontMediaTypeOf, matchAssetFile, type AssetTarget } from './assets/matchAssets'
 export type { RegistryCreations } from './storing/stageRegistry'
 export { CONTROL_DIRECTIVE_NAMES, SHOWN_DIRECTIVES } from './importer/readControl'
-export {
-    ANIMATIONS_BY_DIRECTIVE,
-    closestStageKeyword,
-    interpretStageDirective,
-    STAGE_KEYWORDS,
-    type AnimationWords,
-    type PositionWord,
-    type StageInstruction,
-    type StageVocabulary,
-} from './importer/stageDirectives'
+export { closestStageKeyword, interpretStageDirective, STAGE_KEYWORDS } from './importer/stageDirectives'
+export { type AnimationWords, type PositionWord, type StageInstruction, type StageVocabulary } from './importer/stageInstruction'
+export { ANIMATIONS_BY_DIRECTIVE } from './importer/stageWords'
 export { flattenNodes } from './importer/storyNodes'
 export { normalizeName } from './format/names'
 export { checkChapterDocument, checkProjectDocument, isPlainIdentifier, MAXIMUM_CSS_LENGTH } from './format/checkDocuments'
@@ -210,7 +203,8 @@ export {
     type ProgressTarget,
 } from './progress/progress'
 export { layOutProgressMap, LINE_LABEL_LENGTH, optionLabel, type MapEdge, type MapNode, type ProgressMap } from './progress/progressMap'
-export { definitionLine, exportText, globalDefinitionLines, nodesText, type TextExportOptions } from './export/exportText'
+export { exportText, nodesText, type TextExportOptions } from './export/exportText'
+export { definitionLine, globalDefinitionLines } from './export/definitionLines'
 export { applyNodeEdit, previewNodeEdit, type NodeEditTarget } from './project/nodeEdits'
 export { exploreStory } from './progress/explore'
 export { findPathTo, type FoundPath } from './runtime/findPath'

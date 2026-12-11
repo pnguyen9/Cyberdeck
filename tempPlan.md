@@ -403,7 +403,7 @@ wrong way, and god functions in core. One task per fresh agent, in this order, t
   into it) so the view only renders and forwards; the touch and gesture handlers (with their
   `closest()` test) through the screen adapter or `PlayerPagePort`, tested. Done when PlayerView
   raises no size warning.
-- R12 (L, four tasks). God functions in core, each as handler tables or one function per kind,
+- R12 (L, five tasks). God functions in core, each as handler tables or one function per kind,
   outputs verified identical over all samples and fixtures (as A15 did):
   - R12a: `importer/importText.ts:473` `readControlDirective` (315 lines, complexity 109; file
     851 lines) as handler modules by family next to `readControl.ts` (`:223`, complexity 31).
@@ -413,9 +413,10 @@ wrong way, and god functions in core. One task per fresh agent, in this order, t
     `archive/gameArchive.ts` (629 lines) as write and read modules; `profileFile`-style
     validation shared if it fits.
   - R12d: `importer/stageDirectives.ts:263` (73), `export/exportText.ts:330,505` (70, 46),
-    `project/nameIndex.ts:101,372` (49, 35), `importer/readDocx.ts:55` (42),
-    `storyboard/describeNodes.ts:61,140` (43, 31), `storing/stageRegistry.ts:202` (37),
-    `storyboard/storyboard.ts:112` (34), `format/storyFormat.ts` (588 lines).
+    `importer/readDocx.ts:55` (42), `storing/stageRegistry.ts:202` (37).
+  - R12e (left by R12d): `project/nameIndex.ts:101,372` (49, 35), `storyboard/describeNodes.ts:61,140`
+    (43, 31), `storyboard/storyboard.ts:112` (34), `format/storyFormat.ts` (588 lines; about 60 JSDoc
+    lines there still sit at 3 spaces). Line numbers as `npx eslint packages/core` gives them.
 - R13 (S). Checks and tooling: editor-web, fonts, illustrations, looks-auto-saves and depth read
   after fixed pauses (noted by A17a): wait for state. `eslint` run from `packages/datajack`
   crashes on `LockIcon.vue` typed linting (noted by A12). Core uses Web globals present in
@@ -1709,3 +1710,42 @@ One line per task, added in the task's own commit.
   `webBuild.ts` loads it under Node), so it keeps its own check, as does `desktop/src/files.ts`; about 200 JSDoc
   lines in 16 files still sit at 3 spaces (`   *`) after the @stylistic reindent (fixed in saveData.ts and
   writeGameArchive.ts here). Next: R12d.
+- R12d done (this commit): the first half of R12d's god functions; the rest is R12e. `interpretStageDirective`
+  (complexity 73) as one handler per directive name in `STAGE_HANDLERS` (`stageDirectives.ts`, 123 lines: the
+  keywords, the table, the lookup, `closestStageKeyword`), joined from `stageScenery.ts` (bg, music, sound, voice,
+  video, illustration), `stageEffects.ts` (transition, shake, flash, fades, tint, wait), `stageModes.ts` (text, clear,
+  to be continued, game mode, no going back) and `stageCharacters.ts` (enter, exit, move, and `readExpressionChange`
+  for a name that is no keyword, looked up with `Object.hasOwn` so `constructor` stays a character); the types in
+  `stageInstruction.ts` (with `StageHandler`), the word readers in `stageWords.ts` (with `ANIMATIONS_BY_DIRECTIVE`),
+  the turnover in `pictureTurn.ts` (`DEFAULT_TURN_MS`, `pictureTurnWords`, `readPictureTurn`). exportText's
+  `nodes` (70) and `directive` (46) as tables by type: `export/nodeLines.ts` (`NODE_LINES`, writing through a
+  `NodeWriting` the TextWriter builds), `export/directiveText.ts` (`DIRECTIVE_TEXTS`), `export/pageText.ts`,
+  `export/conditionText.ts`, `export/definitionLines.ts` (definitionLine, globalDefinitionLines, moved out so
+  nodeLines needs no cycle; index.ts and definitionEdits import them from there); exportText.ts is 233 lines.
+  readDocx's `paragraphsOf` (42) keeps the token loop and skipped elements; `importer/docxReading.ts` holds the
+  reading state and `DOCX_ELEMENTS`, one handler per Word element, and decodes entities only where the text is kept,
+  as before (a bad code point still throws only there). `StageRegistry.resolve` (37) dispatches to one private
+  method per kind that builds more than a literal. JSDoc at 3 spaces fixed in exportText.ts and stageRegistry.ts.
+  No change of behaviour. Tests: `stageHandlers.test.ts` (a case per handler and refusal, the table names every
+  keyword but `style`, names an object has), `docxReading.test.ts`, `export/exportPieces.test.ts` (a case per
+  command and node type), `storing/stageRegistry.test.ts` (a case per instruction kind, `{Decision}` names
+  included): 1683 tests in all (core 890). Typecheck passes; `npx eslint .` 0 errors, 8 warnings (6 of them R12e's,
+  MapView.vue and SettingsPanel.vue sizes). Identity: a throwaway vitest file in the scratchpad compared a HEAD copy
+  of core (`git archive`) with the new one, streamed, under `systemd-run --user --scope -p MemoryMax=6G` and
+  `--max-old-space-size=4096`, peak 260 MB, 1 min 46: over every `docs/sample/**/*.txt`, `tests/import/*.txt` and
+  the string literals holding a tag in every package's tests (1078 distinct texts), importText 6468 runs (en, fr,
+  inside a loop, known names), previewImport + applyImport 1078, exportText 11976 (declared or not, paragraphs as
+  written or not, scenes written or only named, two languages), nodesText 10380 (each chapter and each node),
+  definitionLine 2877, globalDefinitionLines 499, the exported texts imported again 5000; interpretStageDirective
+  1449232 (31 names including `style` and `constructor`, up to three of 43 words, two vocabularies, written text),
+  StageRegistry.resolve 460298 of its instructions plus 1333 comparisons of what the registries made; docxToText
+  over both fixtures and 40000 seeded random documents (bad entities, skipped elements, stray closings): 0
+  mismatches. Web checks pass (42 run, port offset 185): editor-web, docx, plain-prose, text, split-web, scenes,
+  definitions, languages, french, samples-shelf, samples-new-project, sample-zip, sample-knee-deep, styles,
+  chapter-conditions, option-conditions, counters-voice-video, ask-number, names-timed-accessibility,
+  grid-inputs-motion, map, page-edit, state-edit, storyboard-loops, storyboard-grid, storyboard-endings,
+  storyboard-editing, minigame-minesweeper, minigame-pairs, minigame-blackjack, minigame-battle,
+  journal-lasting-forget, screen-effects, game-mode, no-going-back, turnover, animations, depth, sounds, upper-body,
+  project-from-game, text-view. For the re-audit: `StageRegistry` finds entries by a linear scan with
+  `normalizeName` on both sides, quadratic when an import names thousands of characters (seen only in the identity
+  run's grid, not in real texts). Next: R12e.

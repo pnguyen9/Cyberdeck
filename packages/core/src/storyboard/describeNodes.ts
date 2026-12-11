@@ -1,6 +1,6 @@
 import { writtenAmount } from '../format/counterNumbers'
 import { valueWritten } from '../format/valueTags'
-import { pictureTurnWords } from '../importer/stageDirectives'
+import { pictureTurnWords } from '../importer/pictureTurn'
 import { listName, listPlaceText, listValueText } from '../format/lists'
 import {
     DEFAULT_GAUGE_PLACE,

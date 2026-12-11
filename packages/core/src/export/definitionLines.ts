@@ -1,0 +1,104 @@
+import { writtenAmount } from '../format/counterNumbers'
+import { listsOf } from '../format/lists'
+import { ENDINGS_REACHED, flattenStoredNodes, shownWhileNotZero } from '../format/storyFormat'
+import type { ChapterDocument, DefinitionKind, ProjectDocument } from '../format/storyFormat'
+import { isPropertyAlone } from '../format/textStyles'
+import { required } from '../required'
+
+/**
+ * The declaration of a decision, a counter or a style, as written. Null for one the project does not
+ * have.
+ */
+export function definitionLine(project: ProjectDocument, kind: DefinitionKind, definedId: string): string | null {
+    if (kind === 'decision') {
+        const decision = project.decisions.find(candidate => candidate.id === definedId)
+
+        if (decision === undefined) {
+            return null
+        }
+        const flags = `${decision.multiple ? ' multi' : ''}${decision.lasting === true ? ' lasting' : ''}`
+
+        return `[decision${flags}: ${decision.name} = ${decision.values.map(value => value.name).join(' | ')}]`
+    }
+
+    if (kind === 'counter') {
+        const counter = project.counters.find(candidate => candidate.id === definedId)
+
+        return counter === undefined
+            ? null
+            : `[counter${counter.lasting === true ? ' lasting' : ''}: ${counter.name} = ${writtenAmount(counter.initial, counter)}]`
+    }
+    const style = project.styles.find(candidate => candidate.id === definedId)
+
+    return style === undefined ? null : `[style: ${style.name} = ${style.properties.length === 0 ? 'plain' : style.properties.join(', ')}]`
+}
+
+/**
+ * The declarations of the project's own definitions: those of no chapter that are not made by use
+ * alone. Made by use alone are a decision made by its choices, a counter made by its `[add]` and a
+ * style named after a property.
+ */
+export function globalDefinitionLines(project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
+    const nodes = documents.flatMap(document => flattenStoredNodes(document.nodes))
+    const homed = new Set(nodes.flatMap(node => node.type === 'definition' ? [node.definedId] : []))
+    const chosen = new Set(nodes.flatMap(node => node.type === 'choice' ? [node.decisionId] : []))
+    // Counters that an `[add]` or an `[ask number]` makes come back with it and need no declaration.
+    const added = new Set(
+        nodes.flatMap(node => ((node.type === 'count' && node.operation === 'add') || node.type === 'askNumber' ? [node.counterId] : [])),
+    )
+
+    return [
+        ...project.decisions
+            .filter(decision => !homed.has(decision.id) && !(decision.implicit === true && chosen.has(decision.id)))
+            .map(decision => required(definitionLine(project, 'decision', decision.id))),
+        // The clock's counters belong to every story, so they are never declared.
+        ...project.counters
+            .filter(counter => counter.clock === undefined && !homed.has(counter.id) && !(counter.implicit === true && added.has(counter.id)))
+            .map(counter => required(definitionLine(project, 'counter', counter.id))),
+        ...project.styles
+            .filter(style => style.implicit !== true && !homed.has(style.id) && !isPropertyAlone(style))
+            .map(style => required(definitionLine(project, 'style', style.id))),
+        // Lists belong to every chapter, so they are declared with the definitions.
+        ...listsOf(project).map(list => `[list: ${list.name}${listItemsText(list.initial)}]`),
+        ...project.characters.flatMap(character => {
+            const lender = project.characters.find(candidate => candidate.id === character.picturesFrom)
+
+            return lender === undefined ? [] : [`[character: ${character.name} = ${lender.name}]`]
+        }),
+        ...shownLines(project),
+    ]
+}
+
+/**
+ * `[shown: …]`, `[shown while not zero: …]` and `[shown after an ending: …]`: how the definitions write
+ * what players may see.
+ */
+function shownLines(project: ProjectDocument): string[] {
+    const nameOf = new Map([...project.decisions, ...project.counters].map(entry => [entry.id, entry.name]))
+    const names = (ids: readonly string[], endings: boolean) => [
+        ...ids.flatMap(id => nameOf.get(id) ?? []),
+        ...(endings ? [ENDINGS_REACHED] : []),
+    ]
+    const always = names(project.shown.always, project.shown.endings === 'always')
+    const afterAnEnding = names(project.shown.afterAnEnding, project.shown.endings === 'afterAnEnding')
+    const whileNotZero = names(shownWhileNotZero(project.shown), false)
+
+    return [
+        ...(always.length === 0 ? [] : [`[shown: ${always.join(', ')}]`]),
+        ...(whileNotZero.length === 0 ? [] : [`[shown while not zero: ${whileNotZero.join(', ')}]`]),
+        ...(afterAnEnding.length === 0 ? [] : [`[shown after an ending: ${afterAnEnding.join(', ')}]`]),
+    ]
+}
+
+/**
+ * What a list holds at first, as its declaration writes it: ` = 16 × none`, ` = cat | dog`, or
+ * nothing.
+ */
+function listItemsText(items: readonly string[]): string {
+    if (items.length === 0) {
+        return ''
+    }
+    const first = required(items[0])
+
+    return items.length > 1 && items.every(item => item === first) ? ` = ${String(items.length)} × ${first}` : ` = ${items.join(' | ')}`
+}

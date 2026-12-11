@@ -1,4 +1,5 @@
 import { readZip } from '../archive/zip'
+import { addDocxContent, DOCX_ELEMENTS, startDocxReading } from './docxReading'
 
 /**
  * The text of a Word document (`.docx`), one line per paragraph, ready for `importText`: what the
@@ -53,28 +54,15 @@ function chapterStyleIds(stylesXml: string): Set<string> {
 }
 
 function paragraphsOf(documentXml: string, headingStyleIds: ReadonlySet<string>): string[] {
-    const paragraphs: string[] = []
-    let text: string | null = null
-    let styleId: string | null = null
-    let isListItem = false
-    let isInText = false
+    const reading = startDocxReading(headingStyleIds)
     let skippedDepth = 0
-    let isInRun = false
-    let isRunItalic = false
-    /** Whether the text written so far ends in italics, as its markers say. */
-    let isWrittenItalic = false
 
     for (const token of documentXml.matchAll(TOKEN)) {
         const [, closing, name, attributes = '', selfClosing, content] = token
 
         if (content !== undefined) {
-            if (isInText && skippedDepth === 0 && text !== null) {
-                if (isRunItalic !== isWrittenItalic && !isInsideTag(text)) {
-                    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the loop's other assignments allow either value
-                    text += isRunItalic ? ITALIC_MARKER : PLAIN_MARKER
-                    isWrittenItalic = isRunItalic
-                }
-                text += decodeEntities(content)
+            if (skippedDepth === 0) {
+                addDocxContent(reading, content)
             }
             continue
         }
@@ -90,95 +78,9 @@ function paragraphsOf(documentXml: string, headingStyleIds: ReadonlySet<string>)
             continue
         }
 
-        if (skippedDepth > 0) {
-            continue
-        }
-
-        switch (name) {
-            case 'w:p':
-                if (closing === '/') {
-                    if (text !== null) {
-                        const isHeading = styleId !== null && headingStyleIds.has(styleId)
-                        const kept = isHeading || isWithoutProse(text) ? withoutStyleMarkers(text) : text
-
-                        paragraphs.push(isHeading ? `# ${kept.trim()}` : isListItem ? `• ${kept.trimStart()}` : kept)
-                    }
-                    text = null
-                } else if (selfClosing === '/') {
-                    paragraphs.push('')
-                } else {
-                    text = ''
-                    styleId = null
-                    isListItem = false
-                    isWrittenItalic = false
-                }
-                break
-            case 'w:r':
-                isInRun = closing !== '/' && selfClosing !== '/'
-                isRunItalic = false
-                break
-            case 'w:i':
-                // The paragraph mark has its own formatting, outside any run: only the runs' count.
-                if (isInRun) {
-                    isRunItalic = !/w:val="(0|false|off)"/.test(attributes)
-                }
-                break
-            case 'w:pStyle':
-                styleId = /w:val="([^"]*)"/.exec(attributes)?.[1] ?? null
-                break
-            case 'w:numPr':
-                isListItem = true
-                break
-            case 'w:t':
-                isInText = closing !== '/' && selfClosing !== '/'
-                break
-            case 'w:tab':
-                if (text !== null && selfClosing === '/') {
-                    text += '\t'
-                }
-                break
-            case 'w:br':
-            case 'w:cr':
-                if (text !== null) {
-                    text += '\n'
-                }
-                break
-            case 'w:noBreakHyphen':
-                if (text !== null) {
-                    text += '‑'
-                }
-                break
+        if (skippedDepth <= 0 && Object.hasOwn(DOCX_ELEMENTS, name)) {
+            DOCX_ELEMENTS[name]?.(reading, { isClosing: closing === '/', isSelfClosing: selfClosing === '/', attributes })
         }
     }
-    return paragraphs
-}
-
-const ITALIC_MARKER = '[style: italic]'
-const PLAIN_MARKER = '[style: none]'
-
-/** Whether a `[` is still open at the end of the text: a marker there would break the tag. */
-function isInsideTag(text: string): boolean {
-    return text.lastIndexOf('[') > text.lastIndexOf(']')
-}
-
-/** Options (`> …`) and lines of tags alone carry no styled prose. */
-function isWithoutProse(text: string): boolean {
-    return withoutStyleMarkers(text).trimStart().startsWith('>') || withoutStyleMarkers(text).replace(/\[[^\]]*\]/g, '').trim() === ''
-}
-
-function withoutStyleMarkers(text: string): string {
-    return text.replaceAll(ITALIC_MARKER, '').replaceAll(PLAIN_MARKER, '')
-}
-
-function decodeEntities(text: string): string {
-    return text.replace(/&(amp|lt|gt|quot|apos|#x[0-9a-fA-F]+|#\d+);/g, (_, entity: string) => {
-        switch (entity) {
-            case 'amp': return '&'
-            case 'lt': return '<'
-            case 'gt': return '>'
-            case 'quot': return '"'
-            case 'apos': return "'"
-            default: return String.fromCodePoint(entity.startsWith('#x') ? Number.parseInt(entity.slice(2), 16) : Number(entity.slice(1)))
-        }
-    })
+    return reading.paragraphs
 }

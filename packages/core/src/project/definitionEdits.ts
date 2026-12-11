@@ -1,4 +1,4 @@
-import { globalDefinitionLines } from '../export/exportText'
+import { globalDefinitionLines } from '../export/definitionLines'
 import { shownWith } from '../storing/shownWith'
 import { storeImport } from '../storing/storeImport'
 import {
