@@ -3,62 +3,22 @@ import {
     commandsOf,
     flattenStoredNodes,
     type ChapterDocument,
-    type ListPlace,
-    type ListValue,
     type ProjectDocument,
-    type StoredCondition,
     type StoredNode,
 } from '../format/storyFormat'
 import { decisionChoosingPicture } from '../format/valueTags'
-import { idsReadBy, listPlaceSplitter, listsOf } from '../format/lists'
-import { normalizeName } from '../format/names'
-import { placeholdersIn } from '../format/textValues'
-import { isPropertyAlone, RESERVED_STYLE_NAMES } from '../format/textStyles'
+import { isPropertyAlone } from '../format/textStyles'
 import { storyboardEntries } from '../storyboard/storyboard'
 import type { StoryWords } from '../storyboard/storyWords'
 import { required } from '../required'
+import { nameKey, recordNodeUses, useRecorders, type IndexedName, type NameKind } from './nameUses'
 
-const RESERVED_NAMES: ReadonlySet<string> = new Set(Object.values(RESERVED_STYLE_NAMES))
+export type { IndexedName, NameKind, NameUse, UseRole } from './nameUses'
 
 /**
  * Every name of a project and every place it is used: what the Index lists, what "In this view"
  * shows of the cards on screen, and what tells an edit which values are still needed elsewhere.
  */
-
-export type NameKind = 'decision' | 'counter' | 'memory' | 'ending' | 'style' | 'scene'
-
-/**
- * How a place uses a name:
- * - a decision is declared, given a value by a choice or a `[set]`, emptied by `[unset]`, or tested
- *   by a condition;
- * - a counter is declared, changed by `[add]` or `[set]`, or tested;
- * - a memory is remembered, forgotten or tested;
- * - an ending is reached or tested;
- * - a style is declared or used by a page;
- * - a scene is played.
- *
- * A decision or a counter may also be shown by a text, `{Mood}`.
- */
-export type UseRole =
-  'declared' | 'chosen' | 'set' | 'unset' | 'changed' | 'tested' | 'shown' | 'remembered' | 'forgotten' | 'reached' | 'used' | 'played'
-
-export interface NameUse {
-    role: UseRole
-    documentId: string
-    /** Null for the condition of a whole chapter, `[only if]`. */
-    nodeId: string | null
-    /** The value of a decision concerned, when one is: the option picked, the value set or tested. */
-    valueId?: string
-    /** A test in a block with an `[else]`: the decision's other values lead there. */
-    withElse?: true
-}
-
-export interface IndexedName {
-    kind: NameKind
-    id: string
-    name: string
-    uses: NameUse[]
-}
 
 /** The story as it plays: what no path reaches, the loops nothing leaves, and whether each scene always ends. */
 export interface StoryFlow {
@@ -101,7 +61,7 @@ export function storyFlow(chapters: readonly ChapterDocument[], scenes: readonly
 export function indexNames(project: ProjectDocument, documents: readonly ChapterDocument[]): IndexedName[] {
     const names = new Map<string, IndexedName>()
     const add = (kind: NameKind, entries: readonly { id: string; name: string }[]) =>
-        entries.forEach(entry => names.set(`${kind}:${entry.id}`, { kind, id: entry.id, name: entry.name, uses: [] }))
+        entries.forEach(entry => names.set(nameKey(kind, entry.id), { kind, id: entry.id, name: entry.name, uses: [] }))
 
     add('decision', project.decisions)
     add('counter', project.counters)
@@ -112,210 +72,25 @@ export function indexNames(project: ProjectDocument, documents: readonly Chapter
         'scene',
         documents.filter(document => project.sceneOrder.includes(document.id)).map(scene => ({ id: scene.id, name: scene.title ?? '' })),
     )
-
-    const use = (kind: NameKind, id: string, entry: NameUse) => names.get(`${kind}:${id}`)?.uses.push(entry)
-    // `{…}` names a decision or a counter as written. A name asked for is also shown this way, but it
-    // is no name of the index.
-    const shownNames = new Map<string, { kind: NameKind; id: string }>([
-        ...project.decisions.map(decision => [normalizeName(decision.name), { kind: 'decision' as const, id: decision.id }] as const),
-        ...project.counters.map(counter => [normalizeName(counter.name), { kind: 'counter' as const, id: counter.id }] as const),
-    ])
-    const splitPlace = listPlaceSplitter(listsOf(project).map(list => list.name))
-    const shown = (texts: readonly string[], documentId: string, nodeId: string) => {
-        // `{Board Cell}` shows a place of a list: the counter naming the place is read.
-        const written = texts.flatMap(placeholdersIn).map(name => splitPlace(name)?.place ?? name)
-
-        for (const name of new Set(written.map(normalizeName))) {
-            const target = shownNames.get(name)
-
-            if (target !== undefined) {
-                use(target.kind, target.id, { role: 'shown', documentId, nodeId })
-            }
-        }
-    }
-    /** What a place or a value of a list reads: counters as tested, decisions as shown, being read whole. */
-    const listRead = (place: ListPlace | null, value: ListValue | null, documentId: string, nodeId: string | null) => {
-        for (const id of idsReadBy(place, value)) {
-            if (names.has(`counter:${id}`)) {
-                use('counter', id, { role: 'tested', documentId, nodeId })
-            } else {
-                use('decision', id, { role: 'shown', documentId, nodeId })
-            }
-        }
-    }
-    /** A decision that may be given any of its values: a random draw, a value taken from a list. */
-    const givenAnyValue = (decisionId: string, documentId: string, nodeId: string) => {
-        for (const value of project.decisions.find(decision => decision.id === decisionId)?.values ?? []) {
-            use('decision', decisionId, { role: 'set', documentId, nodeId, valueId: value.id })
-        }
-    }
-    const tested = (condition: StoredCondition, documentId: string, nodeId: string | null, withElse = false): void => {
-        switch (condition.type) {
-            case 'listItem':
-                listRead(condition.place, condition.value, documentId, nodeId)
-                break
-            case 'is':
-                use('decision', condition.decisionId, {
-                    role: 'tested',
-                    documentId,
-                    nodeId,
-                    valueId: condition.valueId,
-                    ...(withElse ? { withElse: true as const } : {}),
-                })
-                break
-            case 'counter':
-                use('counter', condition.counterId, { role: 'tested', documentId, nodeId })
-
-                if (condition.otherCounterId !== undefined) {
-                    use('counter', condition.otherCounterId, { role: 'tested', documentId, nodeId })
-                }
-                break
-            case 'remembered':
-                use('memory', condition.memoryId, { role: 'tested', documentId, nodeId })
-                break
-            case 'endingSeen':
-                use('ending', condition.endingId, { role: 'tested', documentId, nodeId })
-                break
-            case 'and':
-            case 'or':
-                condition.conditions.forEach(part => tested(part, documentId, nodeId, withElse))
-        }
-    }
+    const recorderAt = useRecorders(project, names)
 
     for (const document of documents) {
-        const documentId = document.id
-
         if (document.condition !== undefined) {
-            tested(document.condition, documentId, null)
+            recorderAt(document.id, null).tested(document.condition)
         }
 
         for (const node of flattenStoredNodes(document.nodes)) {
-            const nodeId = node.id
+            const recorder = recorderAt(document.id, node.id)
 
             // A picture chosen by a decision's value shows that value.
             for (const command of commandsOf(node)) {
                 const decisionId = decisionChoosingPicture(command)
 
                 if (decisionId !== null) {
-                    use('decision', decisionId, { role: 'shown', documentId, nodeId })
+                    recorder.use('decision', decisionId, 'shown')
                 }
             }
-
-            switch (node.type) {
-                case 'definition':
-                    use(node.kind, node.definedId, { role: 'declared', documentId, nodeId })
-                    break
-                case 'choice':
-                    shown(node.options.map(option => option.text), documentId, nodeId)
-
-                    for (const option of node.options) {
-                        use('decision', node.decisionId, { role: 'chosen', documentId, nodeId, valueId: option.valueId })
-
-                        if (option.condition !== null) {
-                            tested(option.condition, documentId, nodeId)
-                        }
-                    }
-                    break
-                case 'condition': {
-                    const hasElse = node.branches.some(branch => branch.condition === null)
-
-                    node.branches.forEach(branch => branch.condition !== null && tested(branch.condition, documentId, nodeId, hasElse))
-                    break
-                }
-                case 'set':
-                    use('decision', node.decisionId, { role: 'set', documentId, nodeId, valueId: node.valueId })
-                    break
-                case 'count':
-                    use('counter', node.counterId, { role: 'changed', documentId, nodeId })
-
-                    if (node.from !== undefined) {
-                        use('counter', node.from.counterId, { role: 'tested', documentId, nodeId })
-                    }
-
-                    if (node.fromItem !== undefined) {
-                        listRead(node.fromItem.place, null, documentId, nodeId)
-                    }
-                    break
-                case 'list':
-                    if (node.change.type === 'set' || node.change.type === 'add') {
-                        listRead(node.change.type === 'set' ? node.change.place : null, node.change.value, documentId, nodeId)
-                    }
-                    break
-                case 'take':
-                    if (node.into.type === 'counter') {
-                        use('counter', node.into.counterId, { role: 'changed', documentId, nodeId })
-                    } else {
-                        givenAnyValue(node.into.decisionId, documentId, nodeId)
-                    }
-                    break
-                case 'grid':
-                    use('counter', node.counterId, { role: 'changed', documentId, nodeId })
-
-                    if (node.markCounterId !== undefined) {
-                        use('counter', node.markCounterId, { role: 'changed', documentId, nodeId })
-                    }
-                    shown([node.caption ?? ''], documentId, nodeId)
-
-                    for (const counterId of [node.columnsFrom, node.rowsFrom]) {
-                        if (counterId !== undefined) {
-                            use('counter', counterId, { role: 'tested', documentId, nodeId })
-                        }
-                    }
-                    break
-                case 'copy':
-                    use('decision', node.decisionId, { role: 'set', documentId, nodeId })
-                    use('decision', node.fromDecisionId, { role: 'tested', documentId, nodeId })
-                    break
-                case 'draw':
-                    givenAnyValue(node.decisionId, documentId, nodeId)
-
-                    if (node.notInDecisionId !== null) {
-                        use('decision', node.notInDecisionId, { role: 'tested', documentId, nodeId })
-                    }
-                    break
-                case 'gauge':
-                    shown([node.shown?.label ?? ''], documentId, nodeId)
-
-                    for (const counterId of [node.counterId, node.shown?.maximum.type === 'counter' ? node.shown.maximum.counterId : null]) {
-                        if (counterId !== null) {
-                            use('counter', counterId, { role: 'shown', documentId, nodeId })
-                        }
-                    }
-                    break
-                case 'askNumber':
-                    use('counter', node.counterId, { role: 'changed', documentId, nodeId })
-
-                    for (const bound of [node.minimum, node.maximum]) {
-                        if (bound?.type === 'counter') {
-                            use('counter', bound.counterId, { role: 'shown', documentId, nodeId })
-                        }
-                    }
-                    break
-                case 'unset':
-                    use('decision', node.decisionId, {
-                        role: 'unset',
-                        documentId,
-                        nodeId,
-                        ...(node.valueId === null ? {} : { valueId: node.valueId }),
-                    })
-                    break
-                case 'ending':
-                    use('ending', node.endingId, { role: 'reached', documentId, nodeId })
-                    break
-                case 'remember':
-                    use('memory', node.memoryId, { role: node.forget === true ? 'forgotten' : 'remembered', documentId, nodeId })
-                    break
-                case 'play':
-                    use('scene', node.sceneId, { role: 'played', documentId, nodeId })
-                    break
-                case 'page':
-                    shown([node.text], documentId, nodeId)
-
-                    for (const styleId of new Set((node.styles ?? []).map(span => span.styleId))) {
-                        use('style', styleId, { role: 'used', documentId, nodeId })
-                    }
-                    break
-            }
+            recordNodeUses(node, recorder)
         }
     }
     return [...names.values()]
@@ -341,124 +116,6 @@ export function homeOf(name: IndexedName, project: ProjectDocument): DefinitionH
     const isNamedAfterProperty = definition !== undefined && 'properties' in definition && isPropertyAlone(definition)
 
     return definition?.implicit === true || isNamedAfterProperty ? { type: 'implicit' } : { type: 'definitions' }
-}
-
-export type NameWarningCode =
-  | 'declaredNeverUsed'
-  | 'testedNeverGiven'
-  | 'valueTestedNeverGiven'
-  | 'givenNeverTested'
-  | 'valueGivenNeverTested'
-  | 'counterTestedNeverChanged'
-  | 'counterChangedNeverTested'
-  | 'memoryTestedNeverRemembered'
-  | 'memoryNeverTested'
-  | 'endingNeverReached'
-  | 'styleNeverUsed'
-  | 'sceneNeverPlayed'
-
-/**
- * What looks forgotten, as an IDE would point it out. A `warning` changes how the story plays, such
- * as a condition that never holds or an ending no player reaches. A `notice` is only unused.
- */
-export interface NameWarning {
-    severity: 'warning' | 'notice'
-    code: NameWarningCode
-    name: IndexedName
-    /** The value concerned, for a decision. */
-    valueName?: string
-}
-
-export function nameWarnings(
-    index: readonly IndexedName[],
-    project: ProjectDocument,
-    flow: Pick<StoryFlow, 'unreachableIds'>,
-): NameWarning[] {
-    const warnings: NameWarning[] = []
-    const has = (name: IndexedName, ...roles: UseRole[]) => name.uses.some(entry => roles.includes(entry.role))
-
-    for (const name of index) {
-        const usedBeyondDeclaration = name.uses.some(entry => entry.role !== 'declared')
-
-        switch (name.kind) {
-            case 'decision': {
-                if (!usedBeyondDeclaration) {
-                    warnings.push({ severity: 'notice', code: 'declaredNeverUsed', name })
-                    break
-                }
-                const isGiven = has(name, 'chosen', 'set')
-
-                if (has(name, 'tested') && !isGiven) {
-                    warnings.push({ severity: 'warning', code: 'testedNeverGiven', name })
-                    break
-                }
-
-                if (isGiven && !has(name, 'tested', 'shown')) {
-                    warnings.push({ severity: 'notice', code: 'givenNeverTested', name })
-                }
-                const decision = project.decisions.find(candidate => candidate.id === name.id)
-                const givenValueIds = new Set(
-                    name.uses.filter(entry => entry.role === 'chosen' || entry.role === 'set').map(entry => entry.valueId),
-                )
-                const testedValueIds = new Set(name.uses.filter(entry => entry.role === 'tested').map(entry => entry.valueId))
-                // Of a decision holding one value, those an `[else]` takes need no test of their own.
-                const isTested =
-                    has(name, 'tested')
-          && !(decision?.multiple !== true && name.uses.some(entry => entry.role === 'tested' && entry.withElse === true))
-
-                for (const value of decision?.values ?? []) {
-                    if (isGiven && testedValueIds.has(value.id) && !givenValueIds.has(value.id)) {
-                        warnings.push({ severity: 'warning', code: 'valueTestedNeverGiven', name, valueName: value.name })
-                    }
-
-                    // A decision tested as a whole may still have values nothing tests: an option renamed, a value left over.
-                    if (isTested && givenValueIds.has(value.id) && !testedValueIds.has(value.id)) {
-                        warnings.push({ severity: 'notice', code: 'valueGivenNeverTested', name, valueName: value.name })
-                    }
-                }
-                break
-            }
-            case 'counter':
-                if (!usedBeyondDeclaration) {
-                    warnings.push({ severity: 'notice', code: 'declaredNeverUsed', name })
-                } else if (!has(name, 'changed')) {
-                    // Shown and never changed, it shows what it starts at: nothing forgotten.
-                    if (has(name, 'tested')) {
-                        warnings.push({ severity: 'warning', code: 'counterTestedNeverChanged', name })
-                    }
-                } else if (!has(name, 'tested', 'shown')) {
-                    warnings.push({ severity: 'notice', code: 'counterChangedNeverTested', name })
-                }
-                break
-            case 'memory':
-                if (!has(name, 'remembered')) {
-                    warnings.push({ severity: 'warning', code: 'memoryTestedNeverRemembered', name })
-                } else if (!has(name, 'tested')) {
-                    warnings.push({ severity: 'notice', code: 'memoryNeverTested', name })
-                }
-                break
-            case 'ending': {
-                const reached = name.uses.filter(entry => entry.role === 'reached')
-
-                if (reached.every(entry => entry.nodeId !== null && flow.unreachableIds.has(entry.nodeId))) {
-                    warnings.push({ severity: 'warning', code: 'endingNeverReached', name })
-                }
-                break
-            }
-            case 'style':
-                // The reserved styles are drawn on title cards and the end screen, not on pages.
-                if (!has(name, 'used') && !RESERVED_NAMES.has(normalizeName(name.name))) {
-                    warnings.push({ severity: 'notice', code: 'styleNeverUsed', name })
-                }
-                break
-            case 'scene':
-                if (!name.uses.some(entry => entry.role === 'played' && (entry.nodeId === null || !flow.unreachableIds.has(entry.nodeId)))) {
-                    warnings.push({ severity: 'warning', code: 'sceneNeverPlayed', name })
-                }
-                break
-        }
-    }
-    return warnings
 }
 
 /**

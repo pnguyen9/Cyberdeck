@@ -1,0 +1,152 @@
+import { valueWritten } from '../format/valueTags'
+import { pictureTurnWords } from '../importer/pictureTurn'
+import type { AnimationSpec, Placement, ProjectDocument, StageCommand } from '../format/storyFormat'
+
+/** Stage commands as the storyboard shows them, in the words of their tags: `bg: Rooftop`, `enter: Marie left happy`. */
+
+/** A lock as its tag is written, brackets aside: `game mode`, `no going back: until an ending`, `game mode: off`. */
+export function lockText(command: Extract<StageCommand, { type: 'gameMode' | 'noGoingBack' }>): string {
+    const name = command.type === 'gameMode' ? 'game mode' : 'no going back'
+
+    if (!command.on) {
+        return `${name}: off`
+    }
+    return command.untilEnding === true ? `${name}: until an ending` : name
+}
+
+/** A transition or screen effect as written, defaults left out: `shake: strong 0.4s`, `fade out: white`, `tint: none`. */
+export function effectText(command: Extract<StageCommand, { type: 'transition' | 'shake' | 'flash' | 'fade' | 'tint' }>): string {
+    const seconds = (durationMs: number | null) => durationMs === null ? '' : `${String(durationMs / 1000)}s`
+    const written = (name: string, words: string[]) => {
+        const argumentText = words.filter(word => word !== '').join(' ')
+
+        return argumentText === '' ? name : `${name}: ${argumentText}`
+    }
+
+    switch (command.type) {
+        case 'transition':
+            return written('transition', [command.name, seconds(command.durationMs)])
+        case 'shake':
+            return written('shake', [command.strength === 'light' ? '' : command.strength, seconds(command.durationMs)])
+        case 'flash':
+            return written('flash', [command.color === 'white' ? '' : command.color, seconds(command.durationMs)])
+        case 'fade':
+            return written(`fade ${command.direction}`, [command.color === 'black' ? '' : command.color, seconds(command.durationMs)])
+        case 'tint':
+            return written('tint', [command.tint ?? 'none'])
+    }
+}
+
+function placementWords(placement: Placement, project: ProjectDocument): string {
+    switch (placement.type) {
+        case 'auto':
+            return ''
+        case 'preset':
+            return project.positions.find(position => position.id === placement.presetId)?.name ?? '?'
+        case 'exact':
+            return `${String(placement.x)}%`
+    }
+}
+
+function animationWords(animation: AnimationSpec): string {
+    return [
+        animation.kind ?? '',
+        animation.durationMs === null ? '' : `${String(animation.durationMs / 1000)}s`,
+        animation.wait ? 'wait' : '',
+    ]
+        .filter(word => word !== '')
+        .join(' ')
+}
+
+function characterName(characterId: string, project: ProjectDocument): string {
+    return project.characters.find(character => character.id === characterId)?.name ?? '?'
+}
+
+function expressionName(characterId: string, expressionId: string, project: ProjectDocument): string {
+    const character = project.characters.find(candidate => candidate.id === characterId)
+
+    return character?.expressions.find(expression => expression.id === expressionId)?.name ?? '?'
+}
+
+function joined(...parts: string[]): string {
+    return parts.filter(word => word !== '').join(' ')
+}
+
+type CommandOf<Type extends StageCommand['type']> = Extract<StageCommand, { type: Type }>
+
+type CommandText<Type extends StageCommand['type']> = (command: CommandOf<Type>, project: ProjectDocument) => string
+
+const backgroundText: CommandText<'background'> = (command, project) => {
+    const background = project.backgrounds.find(candidate => candidate.id === command.backgroundId)
+
+    return `bg: ${valueWritten(command, project) ?? background?.name ?? '?'}`
+}
+
+const illustrationText: CommandText<'illustration'> = (command, project) => {
+    const illustration = project.illustrations.find(candidate => candidate.id === command.illustrationId)
+    const named = command.illustrationId === null ? 'none' : (illustration?.name ?? '?')
+
+    return `illustration: ${valueWritten(command, project) ?? named}`
+}
+
+const enterText: CommandText<'enter'> = (command, project) => {
+    const parts = [
+        characterName(command.characterId, project),
+        placementWords(command.placement, project),
+        command.facing === null ? '' : `facing-${command.facing}`,
+        command.depth ?? '',
+        valueWritten(command, project) ?? expressionName(command.characterId, command.expressionId, project),
+        animationWords(command.animation),
+    ]
+
+    return `enter: ${parts.filter(word => word !== '' && word !== 'normal').join(' ')}`
+}
+
+const moveText: CommandText<'move'> = (command, project) => `move: ${joined(
+    characterName(command.characterId, project),
+    command.placement === null ? '' : placementWords(command.placement, project),
+    command.depth ?? '',
+    animationWords(command.animation),
+)}`
+
+const expressionText: CommandText<'expression'> = (command, project) => {
+    const expression = valueWritten(command, project) ?? expressionName(command.characterId, command.expressionId, project)
+
+    return `${characterName(command.characterId, project)}: ${joined(expression, pictureTurnWords(command.turn))}`
+}
+
+function soundText(command: CommandOf<'sound' | 'voice'>, project: ProjectDocument): string {
+    return `${command.type}: ${project.sounds.find(sound => sound.id === command.soundId)?.name ?? '?'}`
+}
+
+const COMMAND_TEXTS: { [Type in StageCommand['type']]: CommandText<Type> } = {
+    background: backgroundText,
+    transition: effectText,
+    shake: effectText,
+    flash: effectText,
+    fade: effectText,
+    tint: effectText,
+    continued: command => `to be continued: ${command.text ?? 'none'}`,
+    gameMode: lockText,
+    noGoingBack: lockText,
+    textMode: command => `text: ${command.mode}`,
+    clear: () => 'clear',
+    illustration: illustrationText,
+    music: (command, project) => command.musicId === null
+        ? 'music: stop'
+        : `music: ${project.music.find(track => track.id === command.musicId)?.name ?? '?'}`,
+    sound: soundText,
+    voice: soundText,
+    video: (command, project) => `video: ${project.videos.find(video => video.id === command.videoId)?.name ?? '?'}`,
+    enter: enterText,
+    exit: (command, project) => `exit: ${joined(characterName(command.characterId, project), animationWords(command.animation))}`,
+    move: moveText,
+    expression: expressionText,
+    wait: command => `wait: ${String(command.seconds)}`,
+}
+
+export function describeStageCommand(command: StageCommand, project: ProjectDocument): string {
+    const describe = COMMAND_TEXTS[command.type] as CommandText<StageCommand['type']>
+
+    return describe(command, project)
+}

@@ -1,0 +1,267 @@
+import type { ListPlace, ListValue, ProjectDocument, StoredCondition, StoredNode } from '../format/storyFormat'
+import { idsReadBy, listPlaceSplitter, listsOf } from '../format/lists'
+import { normalizeName } from '../format/names'
+import { placeholdersIn } from '../format/textValues'
+
+export type NameKind = 'decision' | 'counter' | 'memory' | 'ending' | 'style' | 'scene'
+
+/**
+ * How a place uses a name:
+ * - a decision is declared, given a value by a choice or a `[set]`, emptied by `[unset]`, or tested
+ *   by a condition;
+ * - a counter is declared, changed by `[add]` or `[set]`, or tested;
+ * - a memory is remembered, forgotten or tested;
+ * - an ending is reached or tested;
+ * - a style is declared or used by a page;
+ * - a scene is played.
+ *
+ * A decision or a counter may also be shown by a text, `{Mood}`.
+ */
+export type UseRole =
+  'declared' | 'chosen' | 'set' | 'unset' | 'changed' | 'tested' | 'shown' | 'remembered' | 'forgotten' | 'reached' | 'used' | 'played'
+
+export interface NameUse {
+    role: UseRole
+    documentId: string
+    /** Null for the condition of a whole chapter, `[only if]`. */
+    nodeId: string | null
+    /** The value of a decision concerned, when one is: the option picked, the value set or tested. */
+    valueId?: string
+    /** A test in a block with an `[else]`: the decision's other values lead there. */
+    withElse?: true
+}
+
+export interface IndexedName {
+    kind: NameKind
+    id: string
+    name: string
+    uses: NameUse[]
+}
+
+/** What a use adds to its role and place: the value of a decision concerned, a test with an `[else]`. */
+type UseDetails = Pick<NameUse, 'valueId' | 'withElse'>
+
+/** Records the uses of names made at one place: a node, or a chapter's `[only if]`. */
+export interface UseRecorder {
+    readonly use: (kind: NameKind, id: string, role: UseRole, details?: UseDetails) => void
+    /** The decisions and counters the texts show, `{Mood}`. */
+    readonly shown: (texts: readonly string[]) => void
+    /** What a place or a value of a list reads: counters as tested, decisions as shown, being read whole. */
+    readonly listRead: (place: ListPlace | null, value: ListValue | null) => void
+    /** A decision that may be given any of its values: a random draw, a value taken from a list. */
+    readonly givenAnyValue: (decisionId: string) => void
+    readonly tested: (condition: StoredCondition, withElse?: boolean) => void
+}
+
+/** An index's names by kind and identifier, as `nameKey` writes them. */
+export type NamesByKey = ReadonlyMap<string, IndexedName>
+
+export function nameKey(kind: NameKind, id: string): string {
+    return `${kind}:${id}`
+}
+
+/** Makes the recorder of each place of the project's documents, adding to the uses of the names given. */
+export function useRecorders(project: ProjectDocument, names: NamesByKey): (documentId: string, nodeId: string | null) => UseRecorder {
+    // `{…}` names a decision or a counter as written. A name asked for is also shown this way, but it
+    // is no name of the index.
+    const shownNames = new Map<string, { kind: NameKind; id: string }>([
+        ...project.decisions.map(decision => [normalizeName(decision.name), { kind: 'decision' as const, id: decision.id }] as const),
+        ...project.counters.map(counter => [normalizeName(counter.name), { kind: 'counter' as const, id: counter.id }] as const),
+    ])
+    const splitPlace = listPlaceSplitter(listsOf(project).map(list => list.name))
+
+    return (documentId, nodeId) => {
+        const use = (kind: NameKind, id: string, role: UseRole, details: UseDetails = {}) => {
+            names.get(nameKey(kind, id))?.uses.push({ role, documentId, nodeId, ...details })
+        }
+        const recorder: UseRecorder = {
+            use,
+            shown: texts => {
+                // `{Board Cell}` shows a place of a list: the counter naming the place is read.
+                const written = texts.flatMap(placeholdersIn).map(name => splitPlace(name)?.place ?? name)
+
+                for (const name of new Set(written.map(normalizeName))) {
+                    const target = shownNames.get(name)
+
+                    if (target !== undefined) {
+                        use(target.kind, target.id, 'shown')
+                    }
+                }
+            },
+            listRead: (place, value) => {
+                for (const id of idsReadBy(place, value)) {
+                    if (names.has(nameKey('counter', id))) {
+                        use('counter', id, 'tested')
+                    } else {
+                        use('decision', id, 'shown')
+                    }
+                }
+            },
+            givenAnyValue: decisionId => {
+                for (const value of project.decisions.find(decision => decision.id === decisionId)?.values ?? []) {
+                    use('decision', decisionId, 'set', { valueId: value.id })
+                }
+            },
+            tested: (condition, withElse = false) => { recordTest(condition, recorder, withElse) },
+        }
+
+        return recorder
+    }
+}
+
+function recordTest(condition: StoredCondition, recorder: UseRecorder, withElse: boolean): void {
+    switch (condition.type) {
+        case 'listItem':
+            recorder.listRead(condition.place, condition.value)
+            break
+        case 'is':
+            recorder.use('decision', condition.decisionId, 'tested', { valueId: condition.valueId, ...(withElse ? { withElse: true as const } : {}) })
+            break
+        case 'counter':
+            recorder.use('counter', condition.counterId, 'tested')
+
+            if (condition.otherCounterId !== undefined) {
+                recorder.use('counter', condition.otherCounterId, 'tested')
+            }
+            break
+        case 'remembered':
+            recorder.use('memory', condition.memoryId, 'tested')
+            break
+        case 'endingSeen':
+            recorder.use('ending', condition.endingId, 'tested')
+            break
+        case 'and':
+        case 'or':
+            condition.conditions.forEach(part => { recordTest(part, recorder, withElse) })
+    }
+}
+
+type NodeOf<Type extends StoredNode['type']> = Extract<StoredNode, { type: Type }>
+
+type NodeUses<Type extends StoredNode['type']> = (node: NodeOf<Type>, recorder: UseRecorder) => void
+
+const choiceUses: NodeUses<'choice'> = (node, recorder) => {
+    recorder.shown(node.options.map(option => option.text))
+
+    for (const option of node.options) {
+        recorder.use('decision', node.decisionId, 'chosen', { valueId: option.valueId })
+
+        if (option.condition !== null) {
+            recorder.tested(option.condition)
+        }
+    }
+}
+
+const conditionUses: NodeUses<'condition'> = (node, recorder) => {
+    const hasElse = node.branches.some(branch => branch.condition === null)
+
+    node.branches.forEach(branch => branch.condition !== null && recorder.tested(branch.condition, hasElse))
+}
+
+const countUses: NodeUses<'count'> = (node, recorder) => {
+    recorder.use('counter', node.counterId, 'changed')
+
+    if (node.from !== undefined) {
+        recorder.use('counter', node.from.counterId, 'tested')
+    }
+
+    if (node.fromItem !== undefined) {
+        recorder.listRead(node.fromItem.place, null)
+    }
+}
+
+const gridUses: NodeUses<'grid'> = (node, recorder) => {
+    recorder.use('counter', node.counterId, 'changed')
+
+    if (node.markCounterId !== undefined) {
+        recorder.use('counter', node.markCounterId, 'changed')
+    }
+    recorder.shown([node.caption ?? ''])
+
+    for (const counterId of [node.columnsFrom, node.rowsFrom]) {
+        if (counterId !== undefined) {
+            recorder.use('counter', counterId, 'tested')
+        }
+    }
+}
+
+const gaugeUses: NodeUses<'gauge'> = (node, recorder) => {
+    recorder.shown([node.shown?.label ?? ''])
+
+    for (const counterId of [node.counterId, node.shown?.maximum.type === 'counter' ? node.shown.maximum.counterId : null]) {
+        if (counterId !== null) {
+            recorder.use('counter', counterId, 'shown')
+        }
+    }
+}
+
+const askNumberUses: NodeUses<'askNumber'> = (node, recorder) => {
+    recorder.use('counter', node.counterId, 'changed')
+
+    for (const bound of [node.minimum, node.maximum]) {
+        if (bound?.type === 'counter') {
+            recorder.use('counter', bound.counterId, 'shown')
+        }
+    }
+}
+
+const pageUses: NodeUses<'page'> = (node, recorder) => {
+    recorder.shown([node.text])
+
+    for (const styleId of new Set((node.styles ?? []).map(span => span.styleId))) {
+        recorder.use('style', styleId, 'used')
+    }
+}
+
+const NOTHING_USED = () => undefined
+
+/** The names each type of node uses, beside the pictures its stage commands choose by a decision. */
+const NODE_USES: { [Type in StoredNode['type']]: NodeUses<Type> } = {
+    definition: (node, recorder) => { recorder.use(node.kind, node.definedId, 'declared') },
+    choice: choiceUses,
+    condition: conditionUses,
+    set: (node, recorder) => { recorder.use('decision', node.decisionId, 'set', { valueId: node.valueId }) },
+    count: countUses,
+    list: (node, recorder) => {
+        if (node.change.type === 'set' || node.change.type === 'add') {
+            recorder.listRead(node.change.type === 'set' ? node.change.place : null, node.change.value)
+        }
+    },
+    take: (node, recorder) => {
+        if (node.into.type === 'counter') {
+            recorder.use('counter', node.into.counterId, 'changed')
+        } else {
+            recorder.givenAnyValue(node.into.decisionId)
+        }
+    },
+    grid: gridUses,
+    copy: (node, recorder) => {
+        recorder.use('decision', node.decisionId, 'set')
+        recorder.use('decision', node.fromDecisionId, 'tested')
+    },
+    draw: (node, recorder) => {
+        recorder.givenAnyValue(node.decisionId)
+
+        if (node.notInDecisionId !== null) {
+            recorder.use('decision', node.notInDecisionId, 'tested')
+        }
+    },
+    gauge: gaugeUses,
+    askNumber: askNumberUses,
+    unset: (node, recorder) => { recorder.use('decision', node.decisionId, 'unset', node.valueId === null ? {} : { valueId: node.valueId }) },
+    ending: (node, recorder) => { recorder.use('ending', node.endingId, 'reached') },
+    remember: (node, recorder) => { recorder.use('memory', node.memoryId, node.forget === true ? 'forgotten' : 'remembered') },
+    play: (node, recorder) => { recorder.use('scene', node.sceneId, 'played') },
+    page: pageUses,
+    stage: NOTHING_USED,
+    ask: NOTHING_USED,
+    loop: NOTHING_USED,
+    break: NOTHING_USED,
+}
+
+/** Records the names a node uses. */
+export function recordNodeUses(node: StoredNode, recorder: UseRecorder): void {
+    const record = NODE_USES[node.type] as NodeUses<StoredNode['type']>
+
+    record(node, recorder)
+}

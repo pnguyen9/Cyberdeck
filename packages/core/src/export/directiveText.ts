@@ -1,7 +1,7 @@
 import { valueWritten } from '../format/valueTags'
 import type { AnimationSpec, Placement, ProjectDocument, StageCommand } from '../format/storyFormat'
 import { pictureTurnWords } from '../importer/pictureTurn'
-import { effectText, lockText } from '../storyboard/describeNodes'
+import { effectText, lockText } from '../storyboard/stageCommandText'
 
 type CommandOf<Type extends StageCommand['type']> = Extract<StageCommand, { type: Type }>
 

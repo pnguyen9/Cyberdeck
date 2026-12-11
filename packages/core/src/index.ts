@@ -137,7 +137,6 @@ export {
     documentLabel,
     homeOf,
     indexNames,
-    nameWarnings,
     placeDescriber,
     placeLabels,
     storyFlow,
@@ -145,11 +144,10 @@ export {
     type IndexedName,
     type NameKind,
     type NameUse,
-    type NameWarning,
-    type NameWarningCode,
     type StoryFlow,
     type UseRole,
 } from './project/nameIndex'
+export { nameWarnings, type NameWarning, type NameWarningCode } from './project/nameWarnings'
 export { knownNamesForEdit } from './project/nodeEdits'
 export { applyDefinitions, definitionsOf, definitionsText, previewDefinitions, type DefinitionsPreview } from './project/definitionEdits'
 export { pagesTooLong } from './project/styleFit'
@@ -159,14 +157,9 @@ export { RESERVED_STYLE_NAMES } from './format/textStyles'
 export { givenName, MAXIMUM_ASKED_NAME_LENGTH, possibleValues, type PossibleValues } from './format/textValues'
 export { playerFormatVersion } from './archive/playerFormatVersion'
 export { createProjectBackup, readProjectBackup, type ProjectBackup } from './project/projectBackup'
-export {
-    describeAssignment,
-    describeCondition,
-    describeCount,
-    describeDefinition,
-    describeStageCommand,
-    describeUnset,
-} from './storyboard/describeNodes'
+export { describeAssignment, describeCount, describeDefinition, describeUnset } from './storyboard/describeNodes'
+export { describeCondition } from './storyboard/describeCondition'
+export { describeStageCommand } from './storyboard/stageCommandText'
 export type { StoryWords } from './storyboard/storyWords'
 export {
     CHAPTER_START,

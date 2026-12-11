@@ -1,0 +1,98 @@
+import type {
+    ProjectDocument,
+    StoredAsk,
+    StoredAskNumber,
+    StoredBreak,
+    StoredCopy,
+    StoredCount,
+    StoredDefinition,
+    StoredDraw,
+    StoredEnding,
+    StoredGauge,
+    StoredGrid,
+    StoredListChange,
+    StoredPlay,
+    StoredRemember,
+    StoredSet,
+    StoredStage,
+    StoredTake,
+    StoredUnset,
+} from '../format/storyFormat'
+import {
+    describeAskNumber,
+    describeAssignment,
+    describeCopy,
+    describeCount,
+    describeDefinition,
+    describeDraw,
+    describeGauge,
+    describeGrid,
+    describeListNode,
+    describeUnset,
+} from './describeNodes'
+import { describeStageCommand } from './stageCommandText'
+import type { StoryWords } from './storyWords'
+
+/** The nodes the storyboard shows as markers between cards, with the text each marker reads. */
+export type MarkerNode =
+  | StoredStage
+  | StoredSet
+  | StoredCount
+  | StoredDraw
+  | StoredCopy
+  | StoredListChange
+  | StoredTake
+  | StoredGrid
+  | StoredAsk
+  | StoredAskNumber
+  | StoredGauge
+  | StoredUnset
+  | StoredDefinition
+  | StoredEnding
+  | StoredRemember
+  | StoredBreak
+  | StoredPlay
+
+/** What a marker's text reads beside its node. */
+export interface MarkerContext {
+    project: ProjectDocument
+    words: StoryWords
+    /** Names of the project's scenes by identifier, for the plays. */
+    sceneNames?: ReadonlyMap<string, string>
+}
+
+type MarkerOf<Type extends MarkerNode['type']> = Extract<MarkerNode, { type: Type }>
+
+type MarkerText<Type extends MarkerNode['type']> = (node: MarkerOf<Type>, context: MarkerContext) => string
+
+const askText: MarkerText<'ask'> = (node, { project, words }) => {
+    const asked = project.askedNames.find(candidate => candidate.id === node.askedNameId)
+
+    return asked === undefined ? '?' : words.askedName(asked.name, asked.defaultName)
+}
+
+const MARKER_TEXTS: { [Type in MarkerNode['type']]: MarkerText<Type> } = {
+    stage: (node, { project }) => node.commands.map(command => describeStageCommand(command, project)).join(', '),
+    set: (node, { project }) => describeAssignment(node.decisionId, node.valueId, project),
+    ask: askText,
+    count: (node, { project }) => describeCount(node, project),
+    askNumber: (node, { project }) => describeAskNumber(node, project),
+    gauge: (node, { project }) => describeGauge(node, project),
+    draw: (node, { project }) => describeDraw(node, project),
+    copy: (node, { project }) => describeCopy(node, project),
+    list: (node, { project }) => describeListNode(node, project),
+    take: (node, { project }) => describeListNode(node, project),
+    grid: (node, { project }) => describeGrid(node, project),
+    unset: (node, { project, words }) => describeUnset(node.decisionId, node.valueId, project, words),
+    ending: (node, { project }) => project.endings.find(ending => ending.id === node.endingId)?.name ?? '?',
+    remember: (node, { project }) => project.memories.find(memory => memory.id === node.memoryId)?.name ?? '?',
+    definition: (node, { project, words }) => describeDefinition(node.kind, node.definedId, project, words),
+    break: (_node, { words }) => words.outOfTheLoop,
+    play: (node, { sceneNames }) => sceneNames?.get(node.sceneId) ?? '?',
+}
+
+export function markerText(node: MarkerNode, context: MarkerContext): string {
+    const describe = MARKER_TEXTS[node.type] as MarkerText<MarkerNode['type']>
+
+    return describe(node, context)
+}

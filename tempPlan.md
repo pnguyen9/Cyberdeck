@@ -1749,3 +1749,36 @@ One line per task, added in the task's own commit.
   project-from-game, text-view. For the re-audit: `StageRegistry` finds entries by a linear scan with
   `normalizeName` on both sides, quadratic when an import names thousands of characters (seen only in the identity
   run's grid, not in real texts). Next: R12e.
+- R12e done (this commit): the rest of R12's god functions; core raises no warning. `indexNames` (complexity 49) keeps
+  the names and the loop over documents; `project/nameUses.ts` holds the index's types (re-exported by nameIndex), a
+  `UseRecorder` per place built by `useRecorders` (shown names, list reads, any value given, tests with `[else]`) and
+  `NODE_USES`, one handler per node type. `nameWarnings` (35) as `project/nameWarnings.ts`, one check per name kind
+  (`NAME_CHECKS`), the values of a decision apart (`valueWarnings`); index.ts exports it from there.
+  `describeStageCommand` (43) as `COMMAND_TEXTS` in `storyboard/stageCommandText.ts`, with `lockText`, `effectText`
+  and the placement and animation words; `describeCondition` (31) as `CONDITION_TEXTS` in
+  `storyboard/describeCondition.ts`; describeNodes.ts keeps the node descriptions (186 lines). storyboardEntries'
+  `layOut` (34) lays out cards, loops and conditions (`layOutCondition`), every other node a marker whose text comes
+  from `MARKER_TEXTS` in `storyboard/markerText.ts` (with the `MarkerNode` type). `format/storyFormat.ts` (588 counted
+  lines) keeps the documents and nodes; the stage and its files (assets, characters, positions, animations, scenery,
+  Framing, StageCommand, PictureTurn) moved to `format/stageFormat.ts`, which storyFormat re-exports so its importers
+  keep one entry. JSDoc at 3 spaces fixed in both (36 lines; the rest at 3 spaces sit under `/**` at 2 in unions, as
+  they should). No change of behaviour. Tests: `tests/namedProject.ts` (a project naming one of everything),
+  `project/nameUses.test.ts` (a case per node type through a logging recorder, the recorder itself),
+  `project/nameWarnings.test.ts` (each code and its absence), `storyboard/stageCommandText.test.ts` (each command
+  type), `storyboard/describeCondition.test.ts` (each condition type), `storyboard/markerText.test.ts` (each marker
+  type): 1806 tests in all (core 1013). Typecheck passes; `npx eslint .` 0 errors, 2 warnings (MapView.vue 630 and
+  SettingsPanel.vue 635 counted lines, which no task names yet). Identity: a throwaway vitest file in the scratchpad
+  compared a HEAD copy of core with the new one, streamed, under `systemd-run --user --scope -p MemoryMax=6G` and
+  `--max-old-space-size=4096`, peak 159 MB, 2 s: over the 1078 texts of R12d's corpus, 711 stored (212 of them
+  fragments with import errors stored with the gate lifted), each with its project and with every name list emptied:
+  indexNames 1422, nameWarnings 4266 (the story's flow, nothing unreachable, everything unreachable), homeOf 878,
+  storyboardEntries 3048, placeLabels 1524, placeDescriber 12752, describeStageCommand 2206, describeCondition 1898,
+  lockText 38, effectText 218, core's export names and stage constants: 0 mismatches; all 21 node types, 21 command
+  types, 8 condition types, 12 warning codes and 18 kind-role pairs reached. Web checks pass (29 run, port offset
+  187): storyboard, storyboard-loops, storyboard-grid, storyboard-endings, storyboard-editing, storyboard-choice-card,
+  storyboard-scenes, story-level-graph-blocks, editor-web, definitions, names-timed-accessibility, samples-shelf,
+  sample-zip, page-edit, state-edit, text-view, tree, tree-nested, chapter-conditions, counters-voice-video,
+  journal-lasting-forget, french, scenes, text, split-web, map, preview-from, without-text, shortcuts. For the
+  re-audit: `export * from './stageFormat'` in storyFormat.ts is a deliberate single entry for the format's 79
+  importers; MapView.vue and SettingsPanel.vue sizes need a task; 15 core files still hold JSDoc lines at 3 spaces
+  (some correctly, under union members). Next: R13.

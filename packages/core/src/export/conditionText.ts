@@ -1,5 +1,5 @@
 import type { ProjectDocument, StoredCondition } from '../format/storyFormat'
-import { describeCondition } from '../storyboard/describeNodes'
+import { describeCondition } from '../storyboard/describeCondition'
 
 type Requirement = Exclude<StoredCondition, { type: 'and' | 'or' }>
 

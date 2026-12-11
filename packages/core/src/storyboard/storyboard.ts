@@ -4,43 +4,14 @@ import {
     mapInnerLists,
     type ChapterDocument,
     type ProjectDocument,
-    type StoredBreak,
-    type StoredPlay,
     type StoredChoice,
     type StoredConditionNode,
-    type StoredEnding,
     type StoredLoop,
     type StoredNode,
     type StoredPage,
-    type StoredRemember,
-    type StoredSet,
-    type StoredCount,
-    type StoredAsk,
-    type StoredAskNumber,
-    type StoredGauge,
-    type StoredDraw,
-    type StoredCopy,
-    type StoredListChange,
-    type StoredTake,
-    type StoredGrid,
-    type StoredUnset,
-    type StoredDefinition,
-    type StoredStage,
 } from '../format/storyFormat'
-import {
-    describeAskNumber,
-    describeGauge,
-    describeAssignment,
-    describeCopy,
-    describeDraw,
-    describeGrid,
-    describeListNode,
-    describeCondition,
-    describeCount,
-    describeDefinition,
-    describeStageCommand,
-    describeUnset,
-} from './describeNodes'
+import { describeCondition } from './describeCondition'
+import { markerText, type MarkerNode } from './markerText'
 import type { StoryWords } from './storyWords'
 import { required } from '../required'
 
@@ -58,31 +29,7 @@ import { required } from '../required'
  */
 export type StoryboardEntry =
   | { type: 'card'; id: string; node: StoredPage | StoredChoice; number: string; branch: string; slot: DropSlot }
-  | {
-      type: 'marker'
-      id: string
-      node:
-        | StoredStage
-        | StoredSet
-        | StoredCount
-        | StoredDraw
-        | StoredCopy
-        | StoredListChange
-        | StoredTake
-        | StoredGrid
-        | StoredAsk
-        | StoredAskNumber
-        | StoredGauge
-        | StoredUnset
-        | StoredDefinition
-        | StoredEnding
-        | StoredRemember
-        | StoredBreak
-        | StoredPlay
-      text: string
-      branch: string
-      slot: DropSlot
-  }
+  | { type: 'marker'; id: string; node: MarkerNode; text: string; branch: string; slot: DropSlot }
   | { type: 'conditionStart'; id: string; node: StoredConditionNode; text: string; branch: string; slot: DropSlot }
   | { type: 'branchStart'; id: string; node: StoredConditionNode; branchIndex: number; text: string; branch: string; slot: DropSlot }
   | { type: 'conditionEnd'; id: string; node: StoredConditionNode; branch: string; slot: DropSlot }
@@ -106,7 +53,31 @@ export interface StoryboardOptions {
 
 export function storyboardEntries(chapter: ChapterDocument, project: ProjectDocument, options: StoryboardOptions): StoryboardEntry[] {
     const entries: StoryboardEntry[] = []
-    const { words } = options
+    const markerContext = { ...options, project }
+
+    /** Lays out a condition's branches, each from the number before it. Returns the number the longest branch ends on. */
+    const layOutCondition = (node: StoredConditionNode, branch: string, previousNumber: number, slot: DropSlot): number => {
+        let longest = previousNumber
+
+        for (const [branchIndex, conditionBranch] of node.branches.entries()) {
+            const letters = `${branch}${branchLetter(branchIndex)}`
+            const branchSlot = { containerId: conditionBranch.id, index: 0 }
+            const condition = conditionBranch.condition
+
+            if (branchIndex === 0) {
+                const text = condition === null ? 'always' : describeCondition(condition, project)
+
+                entries.push({ type: 'conditionStart', id: node.id, node, text, branch: letters, slot: branchSlot })
+            } else {
+                const text = condition === null ? 'else' : `else if ${describeCondition(condition, project)}`
+
+                entries.push({ type: 'branchStart', id: `${node.id}/${conditionBranch.id}`, node, branchIndex, text, branch: letters, slot: branchSlot })
+            }
+            longest = Math.max(longest, layOut(conditionBranch.nodes, conditionBranch.id, letters, previousNumber))
+        }
+        entries.push({ type: 'conditionEnd', id: `${node.id}/end`, node, branch, slot })
+        return longest
+    }
 
     /** Lays out a list of nodes. Returns the number of the last card. */
     const layOut = (nodes: readonly StoredNode[], containerId: string | null, branch: string, previousNumber: number): number => {
@@ -121,147 +92,16 @@ export function storyboardEntries(chapter: ChapterDocument, project: ProjectDocu
                     number++
                     entries.push({ type: 'card', id: node.id, node, number: `${String(number)}${branch}`, branch, slot })
                     break
-                case 'stage':
-                    entries.push({
-                        type: 'marker',
-                        id: node.id,
-                        node,
-                        text: node.commands.map(command => describeStageCommand(command, project)).join(', '),
-                        branch,
-                        slot,
-                    })
-                    break
-                case 'set':
-                    entries.push({
-                        type: 'marker',
-                        id: node.id,
-                        node,
-                        text: describeAssignment(node.decisionId, node.valueId, project),
-                        branch,
-                        slot,
-                    })
-                    break
-                case 'ask': {
-                    const asked = project.askedNames.find(candidate => candidate.id === node.askedNameId)
-
-                    entries.push({
-                        type: 'marker',
-                        id: node.id,
-                        node,
-                        text: asked === undefined ? '?' : words.askedName(asked.name, asked.defaultName),
-                        branch,
-                        slot,
-                    })
-                    break
-                }
-                case 'count':
-                    entries.push({ type: 'marker', id: node.id, node, text: describeCount(node, project), branch, slot })
-                    break
-                case 'askNumber':
-                    entries.push({ type: 'marker', id: node.id, node, text: describeAskNumber(node, project), branch, slot })
-                    break
-                case 'gauge':
-                    entries.push({ type: 'marker', id: node.id, node, text: describeGauge(node, project), branch, slot })
-                    break
-                case 'draw':
-                    entries.push({ type: 'marker', id: node.id, node, text: describeDraw(node, project), branch, slot })
-                    break
-                case 'copy':
-                    entries.push({ type: 'marker', id: node.id, node, text: describeCopy(node, project), branch, slot })
-                    break
-                case 'list':
-                case 'take':
-                    entries.push({ type: 'marker', id: node.id, node, text: describeListNode(node, project), branch, slot })
-                    break
-                case 'grid':
-                    entries.push({ type: 'marker', id: node.id, node, text: describeGrid(node, project), branch, slot })
-                    break
-                case 'unset':
-                    entries.push({
-                        type: 'marker',
-                        id: node.id,
-                        node,
-                        text: describeUnset(node.decisionId, node.valueId, project, words),
-                        branch,
-                        slot,
-                    })
-                    break
-                case 'ending':
-                    entries.push({
-                        type: 'marker',
-                        id: node.id,
-                        node,
-                        text: project.endings.find(ending => ending.id === node.endingId)?.name ?? '?',
-                        branch,
-                        slot,
-                    })
-                    break
-                case 'remember':
-                    entries.push({
-                        type: 'marker',
-                        id: node.id,
-                        node,
-                        text: project.memories.find(memory => memory.id === node.memoryId)?.name ?? '?',
-                        branch,
-                        slot,
-                    })
-                    break
-                case 'definition':
-                    entries.push({
-                        type: 'marker',
-                        id: node.id,
-                        node,
-                        text: describeDefinition(node.kind, node.definedId, project, words),
-                        branch,
-                        slot,
-                    })
-                    break
-                case 'break':
-                    entries.push({ type: 'marker', id: node.id, node, text: words.outOfTheLoop, branch, slot })
-                    break
-                case 'play':
-                    entries.push({ type: 'marker', id: node.id, node, text: options.sceneNames?.get(node.sceneId) ?? '?', branch, slot })
-                    break
                 case 'loop':
                     entries.push({ type: 'loopStart', id: node.id, node, branch, slot: { containerId: node.id, index: 0 } })
                     number = layOut(node.nodes, node.id, branch, number)
                     entries.push({ type: 'loopEnd', id: `${node.id}/end`, node, branch, slot })
                     break
-                case 'condition': {
-                    let longest = number
-
-                    for (const [branchIndex, conditionBranch] of node.branches.entries()) {
-                        const letters = `${branch}${branchLetter(branchIndex)}`
-                        const branchSlot = { containerId: conditionBranch.id, index: 0 }
-
-                        if (branchIndex === 0) {
-                            entries.push({
-                                type: 'conditionStart',
-                                id: node.id,
-                                node,
-                                text: conditionBranch.condition === null ? 'always' : describeCondition(conditionBranch.condition, project),
-                                branch: letters,
-                                slot: branchSlot,
-                            })
-                        } else {
-                            const text = conditionBranch.condition === null ? 'else' : `else if ${describeCondition(conditionBranch.condition, project)}`
-
-                            entries.push({
-                                type: 'branchStart',
-                                id: `${node.id}/${conditionBranch.id}`,
-                                node,
-                                branchIndex,
-                                text,
-                                branch: letters,
-                                slot: branchSlot,
-                            })
-                        }
-                        longest = Math.max(longest, layOut(conditionBranch.nodes, conditionBranch.id, letters, number))
-                    }
-                    entries.push({ type: 'conditionEnd', id: `${node.id}/end`, node, branch, slot })
-                    number = longest
+                case 'condition':
+                    number = layOutCondition(node, branch, number, slot)
                     break
-                }
+                default:
+                    entries.push({ type: 'marker', id: node.id, node, text: markerText(node, markerContext), branch, slot })
             }
         }
         return number
