@@ -1422,3 +1422,16 @@ One line per task, added in the task's own commit.
   timed-choice-pause. Desktop checks it reaches, not judged on this PC: all of them (each app root provides the new
   ports: cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop, profiles-desktop,
   video-desktop). Next: R5.
+- R5 done: the story graph's viewport as `projects/useMapViewport.ts`, tested without a UI. It holds the zoom, the pan and
+  the press (the view's `let drag` gone): `pressAt`/`dragTo`/`release` (a press moved more than 4 pixels is a drag,
+  otherwise `release` gives the box clicked or null for the ground), `wheelAt` and `zoomAround` (clamped 0.15 to 2),
+  `bringIntoView` (the box kept 40 pixels inside the edges) and `pressKey` over a table of arrow steps and the + = - −
+  zoom keys, saying whether it took the key. The viewport's size comes through `useObservedSize` (now exported by
+  stage with `ElementSize`); the first fit to the map's width happens when the size first arrives, in place of
+  `onMounted` reading `clientWidth`. StoryGraphView keeps the pointer capture, the wheel point (its rect read on
+  the wheel only) and the focus return to the box left (`boxLeft`, a DOM element the view owns). The graph words
+  `else`, `else if …`, `if …` are the script's own directive names (`[if: …]`, `[else if: …]`, `[else]`, English in
+  every language, as core's storyboard writes them too): syntax, so no message files; a comment says so. No change
+  of behaviour. Tests: 1172 (12 new, `mapViewport.test.ts`); typecheck passes; `npx eslint .` 0 errors, 33 warnings
+  (none new). Web checks pass (2 run, port offset 61): story-level-graph-blocks, guide-images. Desktop checks it
+  reaches, not judged on this PC: cyberdeck-desktop (the editor in the shell). Next: R6.

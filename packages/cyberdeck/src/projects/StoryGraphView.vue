@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { useLocale, useMessages } from '@cyberdeck/stage'
-import { computed, nextTick, onMounted, ref, useTemplateRef } from 'vue'
+import { useLocale, useMessages, useObservedSize } from '@cyberdeck/stage'
+import { computed, nextTick, ref, useTemplateRef } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import { storyWords } from '../i18n/storyWords'
 import { useProjectModel } from './projectModel'
 import { layOutStoryGraph, type GraphBox } from './storyGraph'
+import { useMapViewport } from './useMapViewport'
 
 /**
  * The whole story as a map: drag it to move around, the wheel to zoom, a click on a box to select it.
+ * A box reached with Tab is brought into view; Enter or Space selects it.
  * The panel opens the card in the storyboard, and adds a branch, an option, or moves a branch.
  */
 const emit = defineEmits<{
@@ -26,90 +28,51 @@ const graph = computed(() => layOutStoryGraph(project.value, chapters.value, sce
     ...storyWords[locale.value],
     pages: count => common.value.pageCount(count),
     onlyIf: condition => text.value.graphOnlyIf(condition),
+    // The script's own words, `[if: …]`, `[else if: …]` and `[else]`, the same in every language.
     otherwise: 'else',
     elseIf: condition => `else if ${condition}`,
     ifCondition: condition => `if ${condition}`,
     choice: decision => text.value.graphChoice(decision),
 }))
 
-const MARGIN = 40
-const MINIMUM_ZOOM = 0.15
-const MAXIMUM_ZOOM = 2
-const ZOOM_STEP = 1.15
-const viewport = useTemplateRef<HTMLElement>('viewport')
-const zoom = ref(1)
-const pan = ref({ x: MARGIN, y: MARGIN })
+const viewportElement = useTemplateRef<HTMLElement>('viewport')
+const mapViewport = useMapViewport(useObservedSize(viewportElement), () => graph.value.width)
+const { zoom, pan } = mapViewport
 const selectedId = ref<string | null>(null)
 const selected = computed(() => graph.value.boxes.find(box => box.id === selectedId.value) ?? null)
 
-/** At first, the whole width of the story in view, never larger than life. */
-onMounted(() => {
-    const width = viewport.value?.clientWidth ?? 800
+/** Where a pointer event happened, in the viewport's own pixels. */
+function viewportPoint(event: MouseEvent) {
+    const rect = viewportElement.value?.getBoundingClientRect()
 
-    zoom.value = Math.min(1, Math.max(MINIMUM_ZOOM, (width - 2 * MARGIN) / Math.max(1, graph.value.width)))
-})
+    return { x: event.clientX - (rect?.left ?? 0), y: event.clientY - (rect?.top ?? 0) }
+}
 
 /**
  * A press on a box selects it once released without moving. A press anywhere then dragged moves the
- * map. The box is noted on the press, since once the pointer is captured, the release lands on the
- * viewport.
+ * map. The pointer is captured, so the release lands on the viewport wherever it ends.
  */
-let drag: { x: number; y: number; panX: number; panY: number; moved: boolean; boxId: string | null } | null = null
-
 function onPointerDown(event: PointerEvent) {
     const boxId = (event.target as Element).closest('[data-box]')?.getAttribute('data-box') ?? null
 
-    drag = { x: event.clientX, y: event.clientY, panX: pan.value.x, panY: pan.value.y, moved: false, boxId }
+    mapViewport.pressAt({ x: event.clientX, y: event.clientY }, boxId)
     ;(event.currentTarget as Element).setPointerCapture(event.pointerId)
 }
 function onPointerMove(event: PointerEvent) {
-    if (drag === null) {
-        return
-    }
-    const dx = event.clientX - drag.x
-    const dy = event.clientY - drag.y
-
-    drag.moved ||= Math.abs(dx) + Math.abs(dy) > 4
-    pan.value = { x: drag.panX + dx, y: drag.panY + dy }
+    mapViewport.dragTo({ x: event.clientX, y: event.clientY })
 }
 function onPointerUp() {
-    if (drag !== null && !drag.moved) {
-        selectedId.value = drag.boxId
+    const clicked = mapViewport.release()
+
+    if (clicked !== undefined) {
+        selectedId.value = clicked
     }
-    drag = null
-}
-
-/** Zooms in or out by `factor` around a point of the viewport, which keeps what is under it in place. */
-function zoomAround(point: { x: number; y: number }, factor: number) {
-    const next = Math.min(MAXIMUM_ZOOM, Math.max(MINIMUM_ZOOM, zoom.value * factor))
-
-    pan.value = { x: point.x - (point.x - pan.value.x) * next / zoom.value, y: point.y - (point.y - pan.value.y) * next / zoom.value }
-    zoom.value = next
 }
 
 function onWheel(event: WheelEvent) {
-    const rect = viewport.value?.getBoundingClientRect()
-
-    if (rect !== undefined) {
-        zoomAround({ x: event.clientX - rect.left, y: event.clientY - rect.top }, event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP)
+    if (viewportElement.value !== null) {
+        mapViewport.wheelAt(viewportPoint(event), event.deltaY)
     }
-}
-
-/** A box reached with Tab is brought into view. Enter or Space selects it. */
-function onBoxFocus(box: GraphBox) {
-    const rect = viewport.value?.getBoundingClientRect()
-
-    if (rect === undefined) {
-        return
-    }
-    const left = pan.value.x + box.x * zoom.value
-    const top = pan.value.y + box.y * zoom.value
-    const right = left + box.width * zoom.value
-    const bottom = top + box.height * zoom.value
-    const dx = left < MARGIN ? MARGIN - left : right > rect.width - MARGIN ? rect.width - MARGIN - right : 0
-    const dy = top < MARGIN ? MARGIN - top : bottom > rect.height - MARGIN ? rect.height - MARGIN - bottom : 0
-
-    pan.value = { x: pan.value.x + dx, y: pan.value.y + dy }
 }
 
 /**
@@ -128,32 +91,9 @@ function backToBox() {
     boxLeft?.focus()
 }
 
-/** On the map itself: the arrows move it, + and − zoom around its middle. */
-const PAN_STEP = 80
-
 function onKeydown(event: KeyboardEvent) {
-    const steps: Record<string, { x: number; y: number }> = {
-        ArrowLeft: { x: PAN_STEP, y: 0 },
-        ArrowRight: { x: -PAN_STEP, y: 0 },
-        ArrowUp: { x: 0, y: PAN_STEP },
-        ArrowDown: { x: 0, y: -PAN_STEP },
-    }
-    const step = steps[event.key]
-
-    if (step !== undefined) {
+    if (mapViewport.pressKey(event.key)) {
         event.preventDefault()
-        pan.value = { x: pan.value.x + step.x, y: pan.value.y + step.y }
-        return
-    }
-
-    if (event.key === '+' || event.key === '=' || event.key === '-' || event.key === '−') {
-        event.preventDefault()
-        const rect = viewport.value?.getBoundingClientRect()
-
-        zoomAround(
-            { x: (rect?.width ?? 0) / 2, y: (rect?.height ?? 0) / 2 },
-            event.key === '-' || event.key === '−' ? 1 / ZOOM_STEP : ZOOM_STEP,
-        )
     }
 }
 
@@ -212,7 +152,7 @@ const pathOf = (points: readonly { x: number; y: number }[]) =>
                         role="button"
                         :aria-label="text.graphBoxName(box.label, box.lines)"
                         :aria-pressed="box.id === selectedId"
-                        @focus="onBoxFocus(box)"
+                        @focus="mapViewport.bringIntoView(box)"
                         @keydown.enter.stop.prevent="selectFromKeyboard(box, $event)"
                         @keydown.space.stop.prevent="selectFromKeyboard(box, $event)"
                     >
