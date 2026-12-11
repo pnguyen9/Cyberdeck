@@ -161,7 +161,6 @@ export function tagProblem(content: string, vocabulary: TagVocabulary, layout: P
 /** Suggestions for what is being typed inside an open tag, the caret being at `caret`, described in `locale`. */
 export function completionAt(text: string, caret: number, vocabulary: TagVocabulary, locale: Locale = 'en'): Completion | null {
     const messages = tagTextMessages[locale]
-    const details = messages.details
     const lineStart = text.lastIndexOf('\n', caret - 1) + 1
     const open = text.lastIndexOf('[', caret - 1)
 
@@ -172,185 +171,255 @@ export function completionAt(text: string, caret: number, vocabulary: TagVocabul
     const colon = inside.indexOf(':')
 
     if (colon === -1) {
-        const query = inside.trimStart()
-        const from = caret - query.length
-        const directives = [
-            ...Object.entries(messages.stageDirectives).map(([name, detail]) => ({ label: name, insert: `${name}: `, detail })),
-            ...Object.entries(messages.controlDirectives).map(([name, detail]) => ({
-                label: name,
-                insert: BARE_DIRECTIVES.has(name) ? `${name}]` : `${name}: `,
-                detail,
-            })),
-            ...vocabulary.characters.map(character => ({
-                label: character.name,
-                insert: `${character.name}: `,
-                detail: details.characterExpression,
-            })),
-        ]
+        return directiveCompletion(inside.trimStart(), caret, vocabulary, messages)
+    }
+    const argument = tagArgument(inside.slice(0, colon).trim().toLowerCase(), inside.slice(colon + 1), caret, vocabulary, messages.details)
+    const completer = ARGUMENT_COMPLETERS.get(argument.name) ?? expressionCompletion
 
-        return completion(from, directives.filter(item => startsWith(item.label, query)))
+    return completer(argument)
+}
+
+/** The directives and the characters whose names start with `query`, typed just after `[`. */
+function directiveCompletion(query: string, caret: number, vocabulary: TagVocabulary, messages: TagTextMessages): Completion | null {
+    const directives = [
+        ...Object.entries(messages.stageDirectives).map(([name, detail]) => ({ label: name, insert: `${name}: `, detail })),
+        ...Object.entries(messages.controlDirectives).map(([name, detail]) => ({
+            label: name,
+            insert: BARE_DIRECTIVES.has(name) ? `${name}]` : `${name}: `,
+            detail,
+        })),
+        ...vocabulary.characters.map(character => ({
+            label: character.name,
+            insert: `${character.name}: `,
+            detail: messages.details.characterExpression,
+        })),
+    ]
+
+    return completion(caret - query.length, directives.filter(item => startsWith(item.label, query)))
+}
+
+type TagDetails = TagTextMessages['details']
+
+/** What is typed after a directive's colon, up to the caret. */
+interface TagArgument {
+    /** The directive's name, in lower case. */
+    name: string
+    /** Everything after the colon, spaces included. */
+    text: string
+    /** The argument without the spaces before it. */
+    whole: string
+    /** Where `whole` starts in the text. */
+    wholeFrom: number
+    /** The word being typed, empty after a space. */
+    lastWord: string
+    /** Where `lastWord` starts in the text. */
+    wordFrom: number
+    /** The words before the one being typed. */
+    previousWords: string[]
+    caret: number
+    vocabulary: TagVocabulary
+    details: TagDetails
+}
+
+function tagArgument(name: string, text: string, caret: number, vocabulary: TagVocabulary, details: TagDetails): TagArgument {
+    const whole = text.trimStart()
+    const lastWord = /\S*$/.exec(text)?.[0] ?? ''
+
+    return {
+        name,
+        text,
+        whole,
+        wholeFrom: caret - whole.length,
+        lastWord,
+        wordFrom: caret - lastWord.length,
+        previousWords: text.slice(0, text.length - lastWord.length).trim().split(/\s+/).filter(word => word !== ''),
+        caret,
+        vocabulary,
+        details,
+    }
+}
+
+type ArgumentCompleter = (argument: TagArgument) => Completion | null
+
+/** The items the whole argument so far starts, to replace it. */
+function completingArgument(argument: TagArgument, items: Completion['items']): Completion | null {
+    return completion(argument.wholeFrom, items.filter(item => startsWith(item.label, argument.whole)))
+}
+
+/** The items the word being typed starts, to replace that word. */
+function completingWord(argument: TagArgument, items: Completion['items']): Completion | null {
+    return completion(argument.wordFrom, items.filter(item => startsWith(item.label, argument.lastWord)))
+}
+
+/** A directive that takes one name, all it takes: choosing one closes the tag. */
+function closingName(candidates: (vocabulary: TagVocabulary) => readonly string[], detail: keyof TagDetails): ArgumentCompleter {
+    return argument => completingArgument(argument, closing(candidates(argument.vocabulary), argument.details[detail]))
+}
+
+/** A directive that takes words among `candidates`, one after another. */
+function nextWord(candidates: readonly string[], detail: keyof TagDetails): ArgumentCompleter {
+    return argument => completingWord(argument, words(candidates, argument.details[detail]))
+}
+
+/** The counter comes first. After its maximum come where the bar stands and how it looks. There is nothing to suggest in the label. */
+function gaugeCompletion(argument: TagArgument): Completion | null {
+    const { text, details, vocabulary } = argument
+
+    if (text.includes('=')) {
+        return null
     }
 
-    const name = inside.slice(0, colon).trim().toLowerCase()
-    const argumentText = inside.slice(colon + 1)
-    const wholeArgument = argumentText.trimStart()
-    const wholeFrom = caret - wholeArgument.length
-    const lastWord = /\S*$/.exec(argumentText)?.[0] ?? ''
-    const wordFrom = caret - lastWord.length
-    const previousWords = argumentText.slice(0, argumentText.length - lastWord.length).trim().split(/\s+/).filter(word => word !== '')
-    /** Names that are all the directive takes: choosing one closes the tag. */
-    const closing = (candidates: readonly string[], detail: string) =>
-        candidates.map(candidate => ({ label: candidate, insert: `${candidate}]`, detail }))
-    const characterNames = vocabulary.characters.map(character => character.name)
-    const decisionNames = vocabulary.decisions.map(decision => decision.name)
-    /** The items the whole argument so far starts, to replace it. */
-    const completingArgument = (items: Completion['items']) =>
-        completion(wholeFrom, items.filter(item => startsWith(item.label, wholeArgument)))
-    /** The items the word being typed starts, to replace that word. */
-    const completingWord = (items: Completion['items']) => completion(wordFrom, items.filter(item => startsWith(item.label, lastWord)))
-
-    switch (name) {
-        case 'bg':
-        case 'background':
-            return completingArgument(closing(vocabulary.backgrounds, details.background))
-        case 'music':
-            return completingArgument(closing([...vocabulary.music, 'stop'], details.music))
-        case 'video':
-            return completingArgument(closing(vocabulary.videos, details.video))
-        case 'sound':
-        case 'voice':
-            return completingArgument(closing(vocabulary.sounds, details.sound))
-        case 'transition':
-            return completingWord(words(['fade', 'black', 'white'], details.transition))
-        case 'shake':
-            return completingWord(words(['strong'], details.shake))
-        case 'flash':
-            return completingWord(words(['white', 'red', 'black'], details.colour))
-        case 'fade out':
-            return completingWord(words(['black', 'white'], details.colour))
-        case 'illustration':
-        case 'cg':
-            return completingArgument(closing([...vocabulary.illustrations, 'none'], details.illustration))
-        case 'text':
-            return completingArgument(closing(['full', 'box'], details.text))
-        case 'style':
-            return completingArgument(closing([...vocabulary.styles, 'none', 'italic', 'bold'], details.style))
-        case 'tint':
-            return completingArgument(closing(['sepia', 'night', 'grey', 'none'], details.tint))
-        case 'ending':
-            return completingArgument(closing(vocabulary.endings, details.ending))
-        case 'play':
-            return completingArgument(closing(vocabulary.scenes, details.scene))
-        case 'remember':
-        case 'forget':
-            return completingArgument(closing(vocabulary.memories, details.memory))
-        case 'choice':
-            return completingArgument(closing(decisionNames, details.decision))
-        case 'add':
-            return completingArgument(words(vocabulary.counters, details.counter))
-        case 'gauge': {
-            // The counter comes first. After its maximum come where the bar stands and how it looks. There
-            // is nothing to suggest in the label.
-            if (argumentText.includes('=')) {
-                return null
-            }
-
-            if (!argumentText.includes('/')) {
-                // A counter, or once one is named, none to take its bar away.
-                const isCounterNamed = previousWords.length > 0
-
-                return isCounterNamed
-                    ? completingWord(closing(['none'], details.gauge))
-                    : completingArgument([...words(vocabulary.counters, details.counter), ...closing(['none'], details.gauge)])
-            }
-            // The maximum: a counter in braces.
-            const afterSlash = argumentText.slice(argumentText.indexOf('/') + 1)
-
-            if (!/^\s*\S+\s/.test(afterSlash)) {
-                const typed = /^\s*\{([^{}]*)$/.exec(afterSlash)?.[1]
-
-                return typed === undefined
-                    ? null
-                    : completion(
-                        caret - typed.length,
-                        vocabulary.counters
-                            .map(counter => ({ label: counter, insert: `${counter}} `, detail: details.counter }))
-                            .filter(item => startsWith(item.label, typed)),
-                    )
-            }
-            // Then a corner, a colour and numbers, each once, never two words that cannot go together.
-            const said = new Set(previousWords.map(word => word.toLowerCase()))
-            const taken = (group: readonly string[]) => group.some(word => said.has(word))
-            const offered = [
-                ...(taken(['top', 'bottom']) ? [] : ['top', 'bottom']),
-                ...(taken(['left', 'right']) ? [] : ['left', 'right']),
-                ...(said.has('numbers') ? [] : ['numbers']),
-                ...(taken(GAUGE_COLORS) ? [] : GAUGE_COLORS),
-            ]
-
-            return completingWord(words(offered, details.gauge))
-        }
-        case 'shown':
-        case 'shown after an ending':
-        case 'shown while not zero': {
-            // Names listed with commas: what follows the last comma is the name being typed. Only a counter
-            // can be zero: a decision shows while it holds something anyway, the endings once one is reached.
-            const listed = argumentText.slice(argumentText.lastIndexOf(',') + 1).trimStart()
-            const names = SHOWN_DIRECTIVES[name] === 'whileNotZero'
-                ? vocabulary.counters
-                : [...decisionNames, ...vocabulary.counters, 'endings reached']
-
-            return completion(caret - listed.length, closing(names, details.decision).filter(item => startsWith(item.label, listed)))
-        }
-        case 'set':
-        case 'unset': {
-            const equals = argumentText.indexOf('=')
-
-            if (equals === -1) {
-                const counters = name === 'set' ? words(vocabulary.counters, details.counter) : []
-
-                return completingArgument([...words(decisionNames, details.decision), ...counters])
-            }
-            const decision = vocabulary.decisions.find(candidate => sameName(candidate.name, argumentText.slice(0, equals).trim()))
-
-            return completingWord(closing(decision?.values ?? [], details.value))
-        }
-        case 'if':
-        case 'else if':
-        case 'only if':
-            return completingWord(conditionWords(previousWords, vocabulary, details))
-        case 'enter':
-        case 'exit':
-        case 'move': {
-            if (previousWords.length === 0) {
-                return completingWord(words(characterNames, details.character))
-            }
-            const character = vocabulary.characters.find(
-                candidate => sameName(candidate.name, previousWords.join(' ')) || sameName(candidate.name, previousWords[0] ?? ''),
-            )
-            const candidates = [
-                ...(name === 'exit' ? [] : words(vocabulary.positions, details.position)),
-                ...(name === 'enter' ? words(['facing-left', 'facing-right'], details.facing) : []),
-                ...(name === 'exit' ? [] : words(['near', 'far'], details.depth)),
-                ...(name === 'enter' ? words(character?.expressions ?? [], details.expression) : []),
-                ...words(ANIMATIONS_BY_DIRECTIVE[name], details.animation),
-                ...words(['wait'], details.textWaits),
-            ]
-
-            return completingWord(candidates)
-        }
-        default: {
-            const character = vocabulary.characters.find(candidate => sameName(candidate.name, name))
-
-            // After the picture, `flip` turns it over, `[card1: {Drawn} flip]`.
-            if (previousWords.length > 0 && !(character?.expressions ?? []).some(expression => startsWith(expression, wholeArgument))) {
-                const afterFlip = previousWords.at(-1)?.toLowerCase() === 'flip'
-
-                return completingWord(afterFlip ? closing(['wait'], details.textWaits) : closing(['flip'], details.turnOver))
-            }
-            return completingArgument(closing(character?.expressions ?? [], details.expression))
-        }
+    if (!text.includes('/')) {
+        // A counter, or once one is named, none to take its bar away.
+        return argument.previousWords.length > 0
+            ? completingWord(argument, closing(['none'], details.gauge))
+            : completingArgument(argument, [...words(vocabulary.counters, details.counter), ...closing(['none'], details.gauge)])
     }
+    const afterSlash = text.slice(text.indexOf('/') + 1)
+
+    return /^\s*\S+\s/.test(afterSlash) ? gaugeLookCompletion(argument) : gaugeMaximumCompletion(argument, afterSlash)
+}
+
+/** The gauge's maximum: a counter in braces. */
+function gaugeMaximumCompletion(argument: TagArgument, afterSlash: string): Completion | null {
+    const typed = /^\s*\{([^{}]*)$/.exec(afterSlash)?.[1]
+
+    return typed === undefined
+        ? null
+        : completion(
+            argument.caret - typed.length,
+            argument.vocabulary.counters
+                .map(counter => ({ label: counter, insert: `${counter}} `, detail: argument.details.counter }))
+                .filter(item => startsWith(item.label, typed)),
+        )
+}
+
+/** After the gauge's maximum, a corner, a colour and numbers, each once, never two words that cannot go together. */
+function gaugeLookCompletion(argument: TagArgument): Completion | null {
+    const said = new Set(argument.previousWords.map(word => word.toLowerCase()))
+    const taken = (group: readonly string[]) => group.some(word => said.has(word))
+    const offered = [
+        ...(taken(['top', 'bottom']) ? [] : ['top', 'bottom']),
+        ...(taken(['left', 'right']) ? [] : ['left', 'right']),
+        ...(said.has('numbers') ? [] : ['numbers']),
+        ...(taken(GAUGE_COLORS) ? [] : GAUGE_COLORS),
+    ]
+
+    return completingWord(argument, words(offered, argument.details.gauge))
+}
+
+/**
+ * Names listed with commas: what follows the last comma is the name being typed. Only a counter can
+ * be zero: a decision shows while it holds something anyway, the endings once one is reached.
+ */
+function shownCompletion(argument: TagArgument): Completion | null {
+    const { text, vocabulary } = argument
+    const listed = text.slice(text.lastIndexOf(',') + 1).trimStart()
+    const names = SHOWN_DIRECTIVES[argument.name] === 'whileNotZero'
+        ? vocabulary.counters
+        : [...vocabulary.decisions.map(decision => decision.name), ...vocabulary.counters, 'endings reached']
+
+    return completion(argument.caret - listed.length, closing(names, argument.details.decision).filter(item => startsWith(item.label, listed)))
+}
+
+/** A decision, or for `set` a counter, then after `=` one of the decision's values. */
+function setCompletion(argument: TagArgument): Completion | null {
+    const { text, vocabulary, details } = argument
+    const equals = text.indexOf('=')
+
+    if (equals === -1) {
+        const counters = argument.name === 'set' ? words(vocabulary.counters, details.counter) : []
+
+        return completingArgument(argument, [...words(vocabulary.decisions.map(decision => decision.name), details.decision), ...counters])
+    }
+    const decision = vocabulary.decisions.find(candidate => sameName(candidate.name, text.slice(0, equals).trim()))
+
+    return completingWord(argument, closing(decision?.values ?? [], details.value))
+}
+
+function conditionCompletion(argument: TagArgument): Completion | null {
+    return completingWord(argument, conditionWords(argument.previousWords, argument.vocabulary, argument.details))
+}
+
+/** A character first, then where and how it enters, moves or leaves. */
+function characterMoveCompletion(directive: keyof typeof ANIMATIONS_BY_DIRECTIVE): ArgumentCompleter {
+    const isEntering = directive === 'enter'
+    const isLeaving = directive === 'exit'
+
+    return argument => {
+        const { previousWords, vocabulary, details } = argument
+
+        if (previousWords.length === 0) {
+            return completingWord(argument, words(vocabulary.characters.map(character => character.name), details.character))
+        }
+        const character = vocabulary.characters.find(
+            candidate => sameName(candidate.name, previousWords.join(' ')) || sameName(candidate.name, previousWords[0] ?? ''),
+        )
+
+        return completingWord(argument, [
+            ...(isLeaving ? [] : words(vocabulary.positions, details.position)),
+            ...(isEntering ? words(['facing-left', 'facing-right'], details.facing) : []),
+            ...(isLeaving ? [] : words(['near', 'far'], details.depth)),
+            ...(isEntering ? words(character?.expressions ?? [], details.expression) : []),
+            ...words(ANIMATIONS_BY_DIRECTIVE[directive], details.animation),
+            ...words(['wait'], details.textWaits),
+        ])
+    }
+}
+
+/** A tag named after a character, `[Marie: smile]`: one of its pictures, then `flip` to turn it over, `[card1: {Drawn} flip]`. */
+function expressionCompletion(argument: TagArgument): Completion | null {
+    const { name, previousWords, details } = argument
+    const expressions = argument.vocabulary.characters.find(candidate => sameName(candidate.name, name))?.expressions ?? []
+
+    if (previousWords.length > 0 && !expressions.some(expression => startsWith(expression, argument.whole))) {
+        const afterFlip = previousWords.at(-1)?.toLowerCase() === 'flip'
+
+        return completingWord(argument, afterFlip ? closing(['wait'], details.textWaits) : closing(['flip'], details.turnOver))
+    }
+    return completingArgument(argument, closing(expressions, details.expression))
+}
+
+/** What each directive suggests after its colon. A name not listed is a character's, for its pictures. */
+const ARGUMENT_COMPLETERS = new Map<string, ArgumentCompleter>([
+    ['bg', closingName(vocabulary => vocabulary.backgrounds, 'background')],
+    ['background', closingName(vocabulary => vocabulary.backgrounds, 'background')],
+    ['music', closingName(vocabulary => [...vocabulary.music, 'stop'], 'music')],
+    ['video', closingName(vocabulary => vocabulary.videos, 'video')],
+    ['sound', closingName(vocabulary => vocabulary.sounds, 'sound')],
+    ['voice', closingName(vocabulary => vocabulary.sounds, 'sound')],
+    ['transition', nextWord(['fade', 'black', 'white'], 'transition')],
+    ['shake', nextWord(['strong'], 'shake')],
+    ['flash', nextWord(['white', 'red', 'black'], 'colour')],
+    ['fade out', nextWord(['black', 'white'], 'colour')],
+    ['illustration', closingName(vocabulary => [...vocabulary.illustrations, 'none'], 'illustration')],
+    ['cg', closingName(vocabulary => [...vocabulary.illustrations, 'none'], 'illustration')],
+    ['text', closingName(() => ['full', 'box'], 'text')],
+    ['style', closingName(vocabulary => [...vocabulary.styles, 'none', 'italic', 'bold'], 'style')],
+    ['tint', closingName(() => ['sepia', 'night', 'grey', 'none'], 'tint')],
+    ['ending', closingName(vocabulary => vocabulary.endings, 'ending')],
+    ['play', closingName(vocabulary => vocabulary.scenes, 'scene')],
+    ['remember', closingName(vocabulary => vocabulary.memories, 'memory')],
+    ['forget', closingName(vocabulary => vocabulary.memories, 'memory')],
+    ['choice', closingName(vocabulary => vocabulary.decisions.map(decision => decision.name), 'decision')],
+    ['add', argument => completingArgument(argument, words(argument.vocabulary.counters, argument.details.counter))],
+    ['gauge', gaugeCompletion],
+    ['shown', shownCompletion],
+    ['shown after an ending', shownCompletion],
+    ['shown while not zero', shownCompletion],
+    ['set', setCompletion],
+    ['unset', setCompletion],
+    ['if', conditionCompletion],
+    ['else if', conditionCompletion],
+    ['only if', conditionCompletion],
+    ['enter', characterMoveCompletion('enter')],
+    ['exit', characterMoveCompletion('exit')],
+    ['move', characterMoveCompletion('move')],
+])
+
+/** Names that are all the directive takes: choosing one closes the tag. */
+function closing(candidates: readonly string[], detail: string): Completion['items'] {
+    return candidates.map(candidate => ({ label: candidate, insert: `${candidate}]`, detail }))
 }
 
 /** Words in the middle of a tag: the space that follows comes with them, to go on typing. */

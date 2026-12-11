@@ -147,3 +147,72 @@ describe('suggestions', () => {
         expect(suggest('Plain text|')).toBeNull()
     })
 })
+
+/** What is inserted, and from where, with the caret where `|` is. */
+function inserts(textWithCaret: string) {
+    const caret = textWithCaret.indexOf('|')
+    const completion = completionAt(textWithCaret.replace('|', ''), caret, VOCABULARY)
+
+    return completion === null ? null : { from: completion.from, inserts: completion.items.map(item => item.insert) }
+}
+
+describe('suggestions in each kind of tag', () => {
+    // Names that close the tag end with `]`; words in the middle of one bring the space that follows.
+    it.each([
+        ['[background: c|', { from: 13, inserts: ['classroom]'] }],
+        ['[video: |', { from: 8, inserts: ['Opening]'] }],
+        ['[sound: |', { from: 8, inserts: ['door]'] }],
+        ['[voice: d|', { from: 8, inserts: ['door]'] }],
+        ['[transition: |', { from: 13, inserts: ['fade ', 'black ', 'white '] }],
+        ['[transition: fade b|', { from: 18, inserts: ['black '] }],
+        ['[shake: |', { from: 8, inserts: ['strong '] }],
+        ['[flash: |', { from: 8, inserts: ['white ', 'red ', 'black '] }],
+        ['[fade out: |', { from: 11, inserts: ['black ', 'white '] }],
+        ['[illustration: |', { from: 15, inserts: ['Kiss]', 'none]'] }],
+        ['[cg: K|', { from: 5, inserts: ['Kiss]'] }],
+        ['[text: |', { from: 7, inserts: ['full]', 'box]'] }],
+        ['[style: |', { from: 8, inserts: ['Whisper]', 'none]', 'italic]', 'bold]'] }],
+        ['[tint: |', { from: 7, inserts: ['sepia]', 'night]', 'grey]', 'none]'] }],
+        ['[play: |', { from: 7, inserts: ['Caught]'] }],
+        ['[forget: |', { from: 9, inserts: ['The ghost\'s name]'] }],
+        ['[choice: |', { from: 9, inserts: ['Answer]'] }],
+        ['[choice: A|', { from: 9, inserts: ['Answer]'] }],
+        ['[add: |', { from: 6, inserts: ['Trust '] }],
+        ['[gauge: |', { from: 8, inserts: ['Trust ', 'none]'] }],
+        ['[gauge: Trust |', { from: 14, inserts: ['none]'] }],
+        ['[gauge: Trust / 1|', null],
+        ['[gauge: Trust / {T|', { from: 17, inserts: ['Trust} '] }],
+        ['[gauge: Trust / 10 bottom right green |', { from: 38, inserts: ['numbers '] }],
+        ['[shown: |', { from: 8, inserts: ['Answer]', 'Trust]', 'endings reached]'] }],
+        ['[shown: Answer, T|', { from: 16, inserts: ['Trust]'] }],
+        ['[shown after an ending: |', { from: 24, inserts: ['Answer]', 'Trust]', 'endings reached]'] }],
+        ['[shown while not zero: |', { from: 23, inserts: ['Trust]'] }],
+        ['[unset: Answer = |', { from: 17, inserts: ['Truth]', 'Dodge]'] }],
+        ['[set: Trust = |', null],
+        ['[else if: |', { from: 10, inserts: ['Answer ', 'Trust ', 'remembered ', 'seen ending ', 'not '] }],
+        ['[only if: A|', { from: 10, inserts: ['Answer '] }],
+        ['[if: not |', { from: 9, inserts: ['Answer ', 'remembered ', 'seen ending '] }],
+        ['[if: Answer is not |', { from: 19, inserts: ['Truth ', 'Dodge '] }],
+        ['[if: remembered |', { from: 16, inserts: ['The ghost\'s name '] }],
+        ['[if: Trust and |', { from: 15, inserts: ['Answer ', 'Trust ', 'remembered ', 'seen ending ', 'not '] }],
+        ['[if: Answer |', { from: 12, inserts: ['is ', 'and ', 'or '] }],
+        ['[move: Marie |', { from: 13, inserts: ['far-left ', 'left ', 'center ', 'right ', 'far-right ', 'near ', 'far ', 'instant '] }],
+        ['[enter: |', { from: 8, inserts: ['Marie ', 'Jules '] }],
+        ['[exit: Marie |', { from: 13, inserts: ['instant ', 'fade ', 'slide-to-left ', 'slide-to-right ', 'wait '] }],
+        ['[enter: Marie left |', { from: 19, inserts: ['far-left ', 'left ', 'center ', 'right ', 'far-right ', 'facing-left ', 'facing-right ', 'near '] }],
+        ['[Marie: smile |', { from: 14, inserts: ['flip]'] }],
+        ['[Marie: smile flip |', { from: 19, inserts: ['wait]'] }],
+        ['[Marie: |', { from: 8, inserts: ['normal]', 'smile]', 'surprised]'] }],
+        ['[Nobody: x |', { from: 11, inserts: ['flip]'] }],
+        ['[Jules: n|', { from: 8, inserts: ['normal]'] }],
+        ['[  en|', { from: 3, inserts: ['enter: ', 'end]', 'ending: '] }],
+    ])('in %j', (textWithCaret, expected) => {
+        expect(inserts(textWithCaret)).toEqual(expected)
+    })
+
+    it('start after the last line break, and only inside an open tag', () => {
+        expect(inserts('a [bg: x]\n[|')?.from).toBe(11)
+        expect(inserts('[bg: \n|')).toBeNull()
+        expect(inserts('[]|')).toBeNull()
+    })
+})

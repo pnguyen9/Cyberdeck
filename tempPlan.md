@@ -1435,3 +1435,23 @@ One line per task, added in the task's own commit.
   of behaviour. Tests: 1172 (12 new, `mapViewport.test.ts`); typecheck passes; `npx eslint .` 0 errors, 33 warnings
   (none new). Web checks pass (2 run, port offset 61): story-level-graph-blocks, guide-images. Desktop checks it
   reaches, not judged on this PC: cyberdeck-desktop (the editor in the shell). Next: R6.
+- R6 done: the tag text editor's logic as `editing/useTagTextEditor.ts`, tested without a UI: the caret and selection read
+  from the field, the suggestions (chosen with the arrows, taken with Enter or Tab, closed with Escape, which then stops
+  there), `problemOf` with its cache, `caretProblem`, `tagHint`, `accept`, `insertTemplate`, the insert menu, and the keys
+  as `pressKey` returning `unused`/`used`/`usedHere` (the view cancels the default, and stops the event for `usedHere`),
+  split into the suggestion keys, the page editor's shortcuts and a table of chip keys (Backspace and Delete remove a
+  tag whole, the plain arrows step over it). The pieces drawn as a pure `textPieces(value, caret, problemOf)`; the
+  templates in `editing/tagTemplates.ts`. The field behind a `TextField` port (`editing/textField.ts`: `read`, `select`,
+  `replace`), its browser adapter `platform/browserTextField.ts` created by the view over its template ref and passed
+  in; `replace` keeps `document.execCommand` (so undo takes a change back) with `setRangeText` and an input event when
+  the browser refuses. The view keeps placing the suggestions under the caret marker and syncing the layer's scroll,
+  after each refresh through the presenter's `caretRefreshed`. `completionAt` split per context: the directive list,
+  then a `Map` from directive name to its completer (closing names, next words, gauge with its maximum and its look,
+  shown lists, set and unset, conditions, enter/exit/move), a character's pictures and `flip` for any other name; 48
+  table cases covering each context were added before the split, and a throwaway comparison of the old and new
+  function over about 33,000 generated inputs in both languages found no difference. No change of behaviour. Tests:
+  1232 (60 new: the table in `tagText.test.ts`, `tagTextEditor.test.ts`); typecheck passes; `npx eslint .` 0 errors,
+  30 warnings (33 before: TagTextEditor's size and `onKeydown`, `completionAt` gone). Web checks pass (10 run, port
+  offset 71): chips, page-edit, storyboard-editing, definitions, tree, editor-web, text-view, title-cards,
+  story-level-graph-blocks, guide-images. Desktop checks it reaches, not judged on this PC: cyberdeck-desktop (the
+  editor in the shell). Next: R7.
