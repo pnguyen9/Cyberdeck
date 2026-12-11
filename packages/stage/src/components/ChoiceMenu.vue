@@ -158,7 +158,7 @@ onUnmounted(() => {
   border-radius: 14px;
   border: 2px solid rgb(120 220 255 / 0.4);
   background: rgb(8 10 16 / 0.85);
-  font: calc(38px * var(--text-scale, 1))/1.3 Georgia, serif;
+  font: calc(38px * var(--text-scale, 1))/1.3 Gelasio, Georgia, serif;
   color: #f2f4f8;
   cursor: pointer;
   opacity: 0;

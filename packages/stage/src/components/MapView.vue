@@ -670,7 +670,7 @@ function onScreenKeydown(event: KeyboardEvent) {
   border: 1px solid #3e6f80;
   border-radius: 50%;
   background: #0e2a36;
-  font: italic 600 15px/1 Georgia, serif;
+  font: italic 600 15px/1 Gelasio, Georgia, serif;
   color: #9eeaff;
   cursor: pointer;
 }

@@ -83,7 +83,7 @@ useDialogFocus(() => fullText.value)
   padding: 70px 260px 150px;
   background: rgb(5 7 12 / 0.82);
   /* The line height in pixels, inherited as such: a larger style keeps the lines where they are. */
-  font: calc(34px * var(--text-scale, 1)) / calc(49px * var(--text-scale, 1)) Georgia, serif;
+  font: calc(34px * var(--text-scale, 1)) / calc(49px * var(--text-scale, 1)) Gelasio, Georgia, serif;
   /* Text the player chose larger may not hold on one screen: it scrolls rather than spill. */
   overflow-y: auto;
   color: #f2f4f8;

@@ -1,0 +1,48 @@
+/*
+ * The fonts the story's text is drawn in, shipped with the applications so that a page reads, and is
+ * cut, the same on every computer. Gelasio draws every character as wide as Georgia, so pages cut
+ * where Georgia is installed are cut the same with it. Atkinson Hyperlegible is the plainer font a
+ * player may choose; it draws text about as wide as Gelasio. Both are under the SIL Open Font
+ * License, whose texts sit beside them and go out with every build.
+ */
+@font-face {
+  font-family: Gelasio;
+  font-style: normal;
+  font-weight: 400 700;
+  src: url('./Gelasio.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: Gelasio;
+  font-style: italic;
+  font-weight: 400 700;
+  src: url('./Gelasio-Italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 400;
+  src: url('./AtkinsonHyperlegible-Regular.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: italic;
+  font-weight: 400;
+  src: url('./AtkinsonHyperlegible-Italic.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: normal;
+  font-weight: 700;
+  src: url('./AtkinsonHyperlegible-Bold.woff2') format('woff2');
+}
+
+@font-face {
+  font-family: 'Atkinson Hyperlegible';
+  font-style: italic;
+  font-weight: 700;
+  src: url('./AtkinsonHyperlegible-BoldItalic.woff2') format('woff2');
+}

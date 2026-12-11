@@ -17,9 +17,24 @@ describe('the web build', () => {
   it('is installable, except as files to double-click, which are built as such', () => {
     const plugins = (mode: string) =>
       (webApp({ name: 'Cyberdeck', description: '', folder }, mode).plugins ?? []).map(plugin => (plugin as { name: string }).name)
-    expect(plugins('production')).toEqual(['built-in-samples', 'splash-screen', 'installable-app'])
-    expect(plugins('file')).toEqual(['built-in-samples', 'splash-screen', 'classic-script'])
+    expect(plugins('production')).toEqual(['built-in-samples', 'splash-screen', 'font-licences', 'installable-app'])
+    expect(plugins('file')).toEqual(['built-in-samples', 'splash-screen', 'font-licences', 'classic-script'])
     expect(webApp({ name: 'Cyberdeck', description: '', folder }, 'file').build?.outDir).toBe('dist-file')
+  })
+
+  it('ships the bundled fonts\' licences in every build', () => {
+    const emitted: { fileName: string; source: Uint8Array }[] = []
+    for (const mode of ['production', 'file']) {
+      const plugins = webApp({ name: 'Datajack', description: '', folder }, mode).plugins ?? []
+      const plugin = plugins.find(candidate => (candidate as { name: string }).name === 'font-licences') as unknown as {
+        generateBundle: (this: { emitFile: (file: { fileName: string; source: Uint8Array }) => void }) => void
+      }
+      plugin.generateBundle.call({ emitFile: file => emitted.push(file) })
+    }
+    expect(emitted.map(file => file.fileName)).toEqual([
+      'fonts/AtkinsonHyperlegible-OFL.txt', 'fonts/Gelasio-OFL.txt', 'fonts/AtkinsonHyperlegible-OFL.txt', 'fonts/Gelasio-OFL.txt',
+    ])
+    expect(emitted.every(file => new TextDecoder().decode(file.source).includes('SIL OPEN FONT LICENSE Version 1.1'))).toBe(true)
   })
 
   it('writes a splash screen into the page, shown before any script runs', () => {

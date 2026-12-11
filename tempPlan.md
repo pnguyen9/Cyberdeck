@@ -1196,3 +1196,31 @@ One line per task, added in the task's own commit.
   minigame-minesweeper, minigame-pairs, minigame-rock-paper-scissors, minigame-virtual-pet. Desktop checks it reaches,
   not run here: cyberdeck-desktop, library-desktop, video-desktop. A17 done. Next: the bundled text fonts task,
   then the @stylistic task, then the re-audit.
+- Bundled text fonts (2026-12-11): Gelasio (variable, roman and italic, woff2 from `SorkinType/Gelasio` at
+  `7ab20e7`, 153 kB) and Atkinson Hyperlegible (regular, italic, bold, bold italic, woff2 from
+  `googlefonts/atkinson-hyperlegible` at `1cb3116`, 97 kB), both OFL 1.1, in `packages/stage/src/fonts` with their
+  licences; `fonts/textFonts.css` (imported by the stage's index) declares them, so every build carries them as
+  assets (the service worker keeps them with the release's files), and webBuild's `fontLicences` plugin puts the
+  two `-OFL.txt` in every build's `fonts/` folder. About 250 kB more per build. `TEXTBOX_FONT_FAMILY` is now
+  `Gelasio, Georgia, "Times New Roman", serif`, the stage's story text (choices, full-screen text, gauges,
+  journal, backlog, saves, map, titles) puts Gelasio before Georgia, and Cyberdeck's `main.ts` mounts once
+  `loadTextboxFont` (`stage/platform/browserTextFonts.ts`) has the font, so the first cut is in Gelasio. Measured in
+  Chromium, Gelasio draws all 122 characters of `GEORGIA_WIDTHS` at Georgia's width to 0.01 px, so the samples'
+  archives and Windows cuts stay as they are. The readable font draws `'Atkinson Hyperlegible', Verdana, …`:
+  pages stay cut in Gelasio (they are cut in the archive, Datajack cuts none), and Atkinson draws text 0.4 %
+  narrower on average: of ~1400 pages cut from the samples' texts, none needs a third line in Atkinson, 161 did
+  in Verdana/DejaVu Sans (the box grows for those, as before). So no cut changes for existing players.
+  README: the plainer font named in Settings, the fonts and their licences under License. Tests: 1112 (1 new in
+  `cyberdeck/tests/webBuild.test.ts`, the plugin lists updated); typecheck passes; `npx eslint .` 0 errors, 32
+  warnings (none new). Web checks pass on this Linux PC (16 run): author-css, fonts and sample-page-cuts (which
+  failed here before for want of Georgia), editor-web, interface-size, library-web, minigame-battle,
+  minigame-pairs, names-timed-accessibility (its readable-font assertion now expects Atkinson Hyperlegible),
+  online, plain-prose, player-settings, sample-knee-deep, samples-shelf, styles. Desktop checks it reaches: all of
+  them (cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop,
+  profiles-desktop, video-desktop: the stage's CSS is packaged in both apps). Here cyberdeck-desktop fails 5
+  assertions (projects folder, restart, trash) identically with and without the font wait, and library-desktop
+  stops on a missing profiles.json: this PC's desktop setup, unrelated to the fonts. Still to do on Windows before
+  the task counts as done there: rerun author-css, fonts, sample-page-cuts and the desktop checks. Decision for the
+  maintainer, `FONT_STACKS` in `stage/src/look/appLook.ts` (left on system fonts): recommended, put the bundled
+  fonts first in `readable` ('Atkinson Hyperlegible') and `serif` (Gelasio), at no size cost since they ship
+  already, and keep `system` and `mono` on the system's fonts. Next: the @stylistic task.

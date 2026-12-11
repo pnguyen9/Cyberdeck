@@ -2,6 +2,8 @@
 import './textStyles.css'
 // The stage's cyan and the focus ring of its panels, shared by the panels' components.
 import './stageLook.css'
+// The fonts of the story's text, bundled: the text box's and the plainer one a player may choose.
+import './fonts/textFonts.css'
 
 export { default as PlayerView } from './components/PlayerView.vue'
 export { describeInput } from './input/bindings'
@@ -33,6 +35,7 @@ export { randomSeed } from './platform/randomSeeds'
 export { browserAuthorStyles } from './platform/browserAuthorStyles'
 export { TEXTBOX_FONT_FAMILY, TEXTBOX_FONT_SIZE } from './textboxLayout'
 export { createBrowserTextboxLayout } from './platform/browserTextboxLayout'
+export { loadTextboxFont } from './platform/browserTextFonts'
 export { runTransaction } from './platform/indexedDbTransaction'
 export { readStoredJson, readStoredText, writeStoredJson, writeStoredText } from './storedValues'
 export { default as MapView } from './components/MapView.vue'

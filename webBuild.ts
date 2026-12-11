@@ -38,7 +38,7 @@ export function webApp(app: WebApp, mode: string): UserConfig {
   const shared: UserConfig = {
     base: './',
     define: { __APP_VERSION__: JSON.stringify(version) },
-    plugins: [builtInSamples(), splashScreen(app.name)],
+    plugins: [builtInSamples(), splashScreen(app.name), fontLicences()],
   }
   return mode === 'file' ? mergeConfig(shared, fileBuild()) : mergeConfig(shared, { plugins: [installableApp(app, version)] })
 }
@@ -73,6 +73,22 @@ function splashScreen(appName: string): Plugin {
     transformIndexHtml: html => html
       .replace('</head>', `  ${style}\n  </head>`)
       .replace('<body>', `<body>\n    ${markup}`),
+  }
+}
+
+/** The bundled fonts' folder in the stage, holding their licences beside them. */
+const FONTS_FOLDER = join(import.meta.dirname, 'packages', 'stage', 'src', 'fonts')
+
+/** The licences of the bundled fonts, which the SIL Open Font License asks to go out with them: in every build, under `fonts/`. */
+function fontLicences(): Plugin {
+  return {
+    name: 'font-licences',
+    apply: 'build',
+    generateBundle() {
+      for (const fileName of readdirSync(FONTS_FOLDER).filter(name => name.endsWith('-OFL.txt'))) {
+        this.emitFile({ type: 'asset', fileName: `fonts/${fileName}`, source: readFileSync(join(FONTS_FOLDER, fileName)) })
+      }
+    },
   }
 }
 

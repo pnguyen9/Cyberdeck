@@ -195,7 +195,7 @@ function emitSizes() {
   background: rgb(10 12 20 / 0.78);
   box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
   color: #f2f4f8;
-  font-family: Georgia, 'Times New Roman', serif;
+  font-family: Gelasio, Georgia, 'Times New Roman', serif;
 }
 
 .heading {

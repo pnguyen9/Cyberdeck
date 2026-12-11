@@ -1182,7 +1182,7 @@ onUnmounted(() => {
   justify-content: center;
   gap: 40px;
   background: rgb(0 0 0 / 0.7);
-  font: 56px/1.3 Georgia, serif;
+  font: 56px/1.3 Gelasio, Georgia, serif;
   color: #f2f4f8;
   cursor: default;
 }
@@ -1197,13 +1197,17 @@ onUnmounted(() => {
  */
 /* The default looks sit on the card and are inherited: a style's class on the title itself wins over them. */
 /* The player's accessibility settings, over the game's own styles. */
+/*
+ * Pages come cut in Gelasio. The plainer font draws text about as wide on average, so a page nearly
+ * always keeps its two lines; one it draws wider makes the text box grow to hold it.
+ */
 .readable-font :deep(.textbox .text),
 .readable-font :deep(.textbox .text span),
 .readable-font :deep(.full-text),
 .readable-font :deep(.full-text .paragraph-text span),
 .readable-font :deep(.option),
 .readable-font :deep(.gauge) {
-  font-family: Verdana, 'DejaVu Sans', 'Bitstream Vera Sans', sans-serif !important;
+  font-family: 'Atkinson Hyperlegible', Verdana, 'DejaVu Sans', 'Bitstream Vera Sans', sans-serif !important;
 }
 
 /* Over a game's own looks too: a frame or a busy background gives way to a plain box. */
@@ -1265,7 +1269,7 @@ onUnmounted(() => {
   border: 2px solid rgb(120 220 255 / 0.5);
   border-radius: 10px;
   background: #05070c;
-  font: 1em/1.3 Georgia, serif;
+  font: 1em/1.3 Gelasio, Georgia, serif;
   color: #f2f4f8;
   text-align: center;
 }
@@ -1320,7 +1324,7 @@ onUnmounted(() => {
   display: grid;
   place-items: center;
   background: rgb(0 0 0 / 0.55);
-  font: 72px/1.25 Georgia, serif;
+  font: 72px/1.25 Gelasio, Georgia, serif;
   letter-spacing: 0.04em;
   color: #f2f4f8;
   text-shadow: 0 4px 24px rgb(0 0 0 / 0.6);

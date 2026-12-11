@@ -10,7 +10,8 @@ export const STAGE_HEIGHT = 1080
 export const TEXTBOX_TEXT_WIDTH = 1520
 export const TEXTBOX_FONT_SIZE = 44
 export const TEXTBOX_LINE_HEIGHT = 1.5
-export const TEXTBOX_FONT_FAMILY = 'Georgia, "Times New Roman", serif'
+/** Gelasio, bundled (`fonts/textFonts.css`), draws as wide as Georgia: the systems' fonts only stand in should it fail to load. */
+export const TEXTBOX_FONT_FAMILY = 'Gelasio, Georgia, "Times New Roman", serif'
 export const TEXTBOX_MAX_LINES = 2
 export const TEXTBOX_PADDING = 72
 const TEXTBOX_MARGIN = 48

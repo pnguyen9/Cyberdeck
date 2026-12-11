@@ -239,7 +239,7 @@ kbd {
   border-radius: 10px;
   background: none;
   text-align: left;
-  font: 36px/1.45 Georgia, serif;
+  font: 36px/1.45 Gelasio, Georgia, serif;
   color: #e6e9ef;
   cursor: pointer;
 }

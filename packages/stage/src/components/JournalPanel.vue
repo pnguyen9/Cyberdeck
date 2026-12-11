@@ -154,18 +154,18 @@ h3 {
   margin: 0;
   padding: 0;
   list-style: none;
-  font: calc(34px * var(--text-scale, 1))/1.5 Georgia, serif;
+  font: calc(34px * var(--text-scale, 1))/1.5 Gelasio, Georgia, serif;
   color: #e6e9ef;
 }
 
 .count {
   margin: 0;
-  font: 600 calc(48px * var(--text-scale, 1))/1.2 Georgia, serif;
+  font: 600 calc(48px * var(--text-scale, 1))/1.2 Gelasio, Georgia, serif;
   color: #e6e9ef;
 }
 
 .empty {
-  font: calc(34px * var(--text-scale, 1))/1.5 Georgia, serif;
+  font: calc(34px * var(--text-scale, 1))/1.5 Gelasio, Georgia, serif;
   color: #7b8597;
 }
 </style>

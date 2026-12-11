@@ -1138,7 +1138,7 @@ tells screen readers so, while auto mode or skipping moves the story, and every 
 the menu, the choices, the gauges and the panels, a game's own CSS with them, and Datajack's library
 and settings screens; the pictures keep the stage) and the size of the text alone (100, 125 or 150 %, the
 text box growing to hold it; the text is drawn at the larger of the two sizes, so that it never
-grows past 150 %, where a page cut for two lines still fits on the stage with the gauges), a plainer font, a stronger contrast behind the text, pages and options read aloud by
+grows past 150 %, where a page cut for two lines still fits on the stage with the gauges), a plainer font (Atkinson Hyperlegible, made for legibility), a stronger contrast behind the text, pages and options read aloud by
 the voice of the browser or the system (a page with a voice of its own is heard instead), timed
 choices that wait for the player, the captions of videos that have them, and the name over the text
 box: sliding to the character speaking (the default), jumping there, or staying put at the left,
@@ -1397,3 +1397,10 @@ Released into the public domain under the [Unlicense](LICENSE): anyone may use, 
 redistribute it, in source or built form, for any purpose, commercial or not, without giving
 credit. The builds include third-party code (Vue, and Electron in the desktop builds), which keeps
 its own licenses; the desktop builds ship Electron's license files with it.
+
+The story's text is drawn in two fonts shipped with both applications, so that pages read and are
+cut the same on every computer: [Gelasio](https://github.com/SorkinType/Gelasio), as wide as Georgia
+letter for letter, and, for the plainer font of the accessibility settings,
+[Atkinson Hyperlegible](https://github.com/googlefonts/atkinson-hyperlegible). Both are under the SIL
+Open Font License 1.1; their files and licences are in `packages/stage/src/fonts`, and every build
+carries the licences in its `fonts` folder. They add about 250 kB to each build.

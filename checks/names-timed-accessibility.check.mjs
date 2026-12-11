@@ -138,7 +138,7 @@ export default async function check(page, { url }) {
   const after = await textBox()
   page.check(
     'larger text makes the box taller, in a plainer font, on a black ground',
-    [after.height > before.height * 1.4, after.fontFamily.startsWith('Verdana'), after.background],
+    [after.height > before.height * 1.4, after.fontFamily.startsWith('"Atkinson Hyperlegible"'), after.background],
     [true, true, 'rgb(0, 0, 0)'],
   )
   await page.press(' ')

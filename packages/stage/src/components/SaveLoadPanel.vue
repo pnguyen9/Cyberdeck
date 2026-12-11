@@ -229,7 +229,7 @@ kbd {
   overflow: hidden;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
-  font: 28px/1.4 Georgia, serif;
+  font: 28px/1.4 Gelasio, Georgia, serif;
   color: #c5cad3;
 }
 
