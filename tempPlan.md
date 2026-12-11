@@ -278,7 +278,7 @@ headless runs at a fixed 1280x720, so screen size and scaling play no part.
   there, so lower stakes): decide whether to bundle or keep system fonts.
 - Fonts counted in the release size, licences in the repository, offline use kept (desktop and
   installed web app), guide and README mention if the look changes.
-- Done when author-css, fonts and sample-page-cuts pass on the Linux PC and still on Windows.
+- Done when author-css, fonts and sample-page-cuts pass on the Linux PC and still on the other computer.
 
 ### Code layout through @stylistic (asked 2026-12-10, after A17, before the re-audit)
 
@@ -1327,11 +1327,13 @@ One line per task, added in the task's own commit.
   them (cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop,
   profiles-desktop, video-desktop: the stage's CSS is packaged in both apps). Here cyberdeck-desktop fails 5
   assertions (projects folder, restart, trash) identically with and without the font wait, and library-desktop
-  stops on a missing profiles.json: this PC's desktop setup, unrelated to the fonts. Still to do on Windows before
-  the task counts as done there: rerun author-css, fonts, sample-page-cuts and the desktop checks. Decision for the
-  maintainer, `FONT_STACKS` in `stage/src/look/appLook.ts` (left on system fonts): recommended, put the bundled
-  fonts first in `readable` ('Atkinson Hyperlegible') and `serif` (Gelasio), at no size cost since they ship
-  already, and keep `system` and `mono` on the system's fonts. Next: the @stylistic task.
+  stops on a missing profiles.json: this PC's desktop setup, unrelated to the fonts. Still to do on the other computer
+  (which has never run Windows: "Windows" in this task was a guess at where Georgia was installed), as a
+  confirmation: rerun author-css, fonts, sample-page-cuts, and the desktop checks it runs before every version anyway.
+  `FONT_STACKS` in `stage/src/look/appLook.ts`, decided by the maintainer 2026-12-11 (the bundled fonts exist so
+  that nothing depends on the fonts a computer has): the bundled fonts come first in `readable`
+  ('Atkinson Hyperlegible') and `serif` (Gelasio), at no size cost; `system` and `mono` stay on the system's
+  fonts, `system` by definition and `mono` cutting no pages. Next: the @stylistic task.
 - Code layout through @stylistic (2026-12-11): `@stylistic/eslint-plugin` 5.10.0 added with the plan's rules (4-space
   indent, `vue/script-indent` in `.vue` files, one argument per line, blank lines around blocks) and `max-len` 160
   (ignoreUrls, string-only lines and the message files kept); `eslint.config.mjs` itself laid out by them. No code

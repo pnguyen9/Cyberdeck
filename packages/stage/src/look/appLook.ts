@@ -31,8 +31,8 @@ export type FontChoice = (typeof FONT_CHOICES)[number]
 /** Each font as a list the browser picks the first it has of. */
 export const FONT_STACKS: Readonly<Record<FontChoice, string>> = {
     system: 'system-ui, sans-serif',
-    readable: 'Verdana, "DejaVu Sans", "Bitstream Vera Sans", sans-serif',
-    serif: 'Georgia, "DejaVu Serif", "Times New Roman", serif',
+    readable: '"Atkinson Hyperlegible", Verdana, "DejaVu Sans", "Bitstream Vera Sans", sans-serif',
+    serif: 'Gelasio, Georgia, "DejaVu Serif", "Times New Roman", serif',
     mono: 'ui-monospace, "Cascadia Mono", "DejaVu Sans Mono", Menlo, monospace',
 }
 

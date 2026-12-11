@@ -1401,6 +1401,7 @@ its own licenses; the desktop builds ship Electron's license files with it.
 The story's text is drawn in two fonts shipped with both applications, so that pages read and are
 cut the same on every computer: [Gelasio](https://github.com/SorkinType/Gelasio), as wide as Georgia
 letter for letter, and, for the plainer font of the accessibility settings,
-[Atkinson Hyperlegible](https://github.com/googlefonts/atkinson-hyperlegible). Both are under the SIL
+[Atkinson Hyperlegible](https://github.com/googlefonts/atkinson-hyperlegible). The applications' own
+screens use them too when their look's font is the serif or the readable one. Both are under the SIL
 Open Font License 1.1; their files and licences are in `packages/stage/src/fonts`, and every build
 carries the licences in its `fonts` folder. They add about 250 kB to each build.
