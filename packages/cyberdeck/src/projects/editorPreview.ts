@@ -3,7 +3,8 @@
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import { provide, type InjectionKey } from 'vue'
 import { injectProvided, INSIDE_PROJECT } from '../provided'
-import type { OpenProject, PreviewNote } from './openProject'
+import type { OpenProject } from './openProject'
+import type { PreviewNote } from './projectExport'
 import type { ProjectModel } from './projectModel'
 
 export interface EditorPreview {

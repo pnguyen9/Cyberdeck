@@ -1179,3 +1179,20 @@ One line per task, added in the task's own commit.
   animated-picture, animations, sounds, pictures-ready, sample-zip, samples-new-project, project-from-game,
   looks-auto-saves, styles, languages, profile-export, docx, definitions, french, upper-body, depth. Desktop checks it
   reaches, not run here: cyberdeck-desktop, library-desktop, video-desktop. Next: task A17c.
+- Task A17c (2026-12-11): `OpenProject`'s languages as a `ProjectLanguages` collaborator (`projects/projectLanguages.ts`):
+  the language shown, `show`, `remove`, `change` and `documentsIn`, over injected `project`, `storedChapters`,
+  `storedDocuments`, `storeDocument`, `saveProject` and `now` ports; its export as a `ProjectExport` collaborator
+  (`projects/projectExport.ts`): `exportGame`, `exportText`, `backup`, `previewFrom` and `playable`, with the
+  `PreviewNote` type (editorPreview.ts, editorMessages.ts and projectModel.test.ts import it from there), over the store
+  and the project, its documents, language, chapters, scenes and asset addresses. OpenProject builds both in its
+  constructor and forwards to them, its interface unchanged; `importText` shows the imported language through
+  `ProjectLanguages.show`. The doc comment on OpenProject moved from above `MAXIMUM_UNDO_STEPS` onto the class.
+  openProject.ts 715 → 641 lines (450 counted, `max-lines` warning gone), projectLanguages.ts 110, projectExport.ts 145.
+  No behaviour change. Tests: 1111 (9 new: 5 in `cyberdeck/tests/projects/projectLanguages.test.ts`, 4 in
+  `projectExport.test.ts`); typecheck passes; `npx eslint .` 0 errors, 32 warnings (openProject.ts's gone, none new).
+  Web checks pass (24 run): languages, french, editor-web, docx, plain-prose, profile-export, sample-zip,
+  samples-new-project, project-from-game, library-web, styles, definitions, looks-auto-saves, pictures-ready,
+  sample-knee-deep, preview-from, preview-map, samples-shelf, minigame-battle, minigame-blackjack,
+  minigame-minesweeper, minigame-pairs, minigame-rock-paper-scissors, minigame-virtual-pet. Desktop checks it reaches,
+  not run here: cyberdeck-desktop, library-desktop, video-desktop. A17 done. Next: the bundled text fonts task,
+  then the @stylistic task, then the re-audit.

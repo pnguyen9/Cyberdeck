@@ -8,11 +8,7 @@ import {
   applyNodeEdit,
   checkChapterDocument,
   checkProjectDocument,
-  createGameArchive,
   createProject,
-  exportText,
-  findPathTo,
-  createProjectBackup,
   moveChapter,
   withChapterCondition,
   unusedNames,
@@ -26,16 +22,11 @@ import {
   setNameColor,
   setFraming,
   chapterIn,
-  firstLanguageOf,
   languagesOf,
-  omit,
   required,
-  withoutEntry,
-  projectIn,
   withTextOf,
   setShown,
   setShownEndings,
-  toSave,
   updateDetails,
   type ChapterDocument,
   type DefinitionKind,
@@ -63,10 +54,9 @@ import {
 } from '@cyberdeck/core'
 import { AuthorError } from '../i18n/errorMessages'
 import { ProjectAssets, type FileMatch, type GivenFile, type MeasureFont } from './projectAssets'
+import { ProjectExport, type PreviewNote } from './projectExport'
+import { ProjectLanguages } from './projectLanguages'
 import type { ProjectStore } from './projectStore'
-
-/** Why a preview does not start where asked as a player would reach it, if it does not. */
-export type PreviewNote = 'reachedWithEarlierPlaythroughs' | 'unreached'
 
 /** Projects as listed: those whose document cannot be read are left out. */
 export async function listProjects(store: ProjectStore): Promise<ProjectDocument[]> {
@@ -169,10 +159,6 @@ export async function createProjectFromGame(
   return project
 }
 
-/**
- * A project being edited. Every change is stored at once: chapters and files first, the project
- * document last, so that an interrupted change never leaves the project pointing at what is missing.
- */
 /** Storyboard changes that can be undone, the oldest forgotten first. */
 const MAXIMUM_UNDO_STEPS = 100
 
@@ -182,6 +168,10 @@ interface UndoStep {
   removedFrom?: { order: 'chapterOrder' | 'sceneOrder'; index: number }
 }
 
+/**
+ * A project being edited. Every change is stored at once: chapters and files first, the project
+ * document last, so that an interrupted change never leaves the project pointing at what is missing.
+ */
 export class OpenProject {
   /** What each storyboard change replaced or removed, the latest last: one Ctrl+Z puts a whole change back. */
   private undoSteps: UndoStep[] = []
@@ -193,72 +183,58 @@ export class OpenProject {
     /** Where the project's identifiers and dates come from. */
     readonly environment: Environment,
   ) {
-    this.currentLanguage = firstLanguageOf(currentProject)
     this.assets = new ProjectAssets({
       store,
       environment,
       project: () => this.currentProject,
       saveProject: project => this.saveProject(project),
     })
+    this.languages = new ProjectLanguages({
+      project: () => this.currentProject,
+      storedChapters: () => this.storedChapters,
+      storedDocuments: () => this.storedDocuments,
+      storeDocument: document => this.storeDocument(document),
+      saveProject: project => this.saveProject(project),
+      now: () => this.now(),
+    })
+    this.exports = new ProjectExport({
+      store,
+      project: () => this.currentProject,
+      storedDocuments: () => this.storedDocuments,
+      language: () => this.language,
+      chapters: () => this.chapters,
+      scenes: () => this.scenes,
+      assetUrl: assetId => this.assetUrl(assetId),
+    })
   }
 
   /** The project's files, written and deleted as the project lists them. */
   private readonly assets: ProjectAssets
 
-  /** The language the editor shows the story in: chapters and scenes are read, written and imported in it. */
-  private currentLanguage: string
+  /** The language shown, and the story's languages added, taken out or set right. */
+  private readonly languages: ProjectLanguages
 
+  /** The game, text, backup and previews made from the project. */
+  private readonly exports: ProjectExport
+
+  /** The language the editor shows the story in: chapters and scenes are read, written and imported in it. */
   get language(): string {
-    return this.currentLanguage
+    return this.languages.language
   }
 
   /** Shows the story in another of its languages, or in a new one, added to the story. */
-  async showLanguage(language: string) {
-    if (!languagesOf(this.currentProject).includes(language)) {
-      await this.saveProject({ ...this.currentProject, languages: [...languagesOf(this.currentProject), language], updatedAt: this.now() })
-    }
-    this.currentLanguage = language
+  showLanguage(language: string) {
+    return this.languages.show(language)
   }
 
   /** Takes a language with no text yet out of the story: one added by mistake. The first cannot go. */
-  async removeLanguage(language: string) {
-    const first = firstLanguageOf(this.currentProject)
-    const others = languagesOf(this.currentProject).slice(1)
-    if (
-      language === first
-      || !others.includes(language)
-      || this.storedChapters.some(chapter => (chapter.translations?.[language]?.nodes.length ?? 0) > 0)
-    ) {
-      return
-    }
-    for (const chapter of this.storedChapters.filter(candidate => candidate.translations?.[language] !== undefined)) {
-      const translations = withoutEntry(chapter.translations ?? {}, language)
-      const rest = omit(chapter, 'translations')
-      await this.storeDocument(Object.keys(translations).length === 0 ? rest : { ...rest, translations })
-    }
-    await this.saveProject({
-      ...this.currentProject,
-      languages: [first, ...others.filter(other => other !== language)],
-      updatedAt: this.now(),
-    })
-    if (this.currentLanguage === language) {
-      this.currentLanguage = first
-    }
+  removeLanguage(language: string) {
+    return this.languages.remove(language)
   }
 
   /** The language a story of one language is written in, set right: its text stays as it is. */
-  async changeLanguage(language: string) {
-    const languages = languagesOf(this.currentProject)
-    if (languages.length !== 1 || languages[0] === language) {
-      return
-    }
-    const endings = this.currentProject.endings.map(ending => {
-      const shownAs = ending.translations?.[firstLanguageOf(this.currentProject)]
-      const rest = omit(ending, 'translations')
-      return shownAs === undefined ? rest : { ...rest, translations: { [language]: shownAs } }
-    })
-    await this.saveProject({ ...this.currentProject, locale: language, languages: [language], endings, updatedAt: this.now() })
-    this.currentLanguage = language
+  changeLanguage(language: string) {
+    return this.languages.change(language)
   }
 
   /** The stored chapters and scenes in the project's order, every language in them: for backups and archives. */
@@ -290,17 +266,17 @@ export class OpenProject {
 
   /** The chapters in the project's order, in the language shown: hollow where it has no text yet. */
   get chapters(): ChapterView[] {
-    return this.inOrder(this.currentProject.chapterOrder).map(chapter => chapterIn(chapter, this.currentLanguage, this.currentProject))
+    return this.inOrder(this.currentProject.chapterOrder).map(chapter => chapterIn(chapter, this.language, this.currentProject))
   }
 
   /** The scenes, which are stored as chapters are, in the project's order, in the language shown. */
   get scenes(): ChapterView[] {
-    return this.inOrder(this.currentProject.sceneOrder).map(scene => chapterIn(scene, this.currentLanguage, this.currentProject))
+    return this.inOrder(this.currentProject.sceneOrder).map(scene => chapterIn(scene, this.language, this.currentProject))
   }
 
   /** Chapters then scenes in a language, the one an import's text is in: hollow where it has no text yet. */
   documentsIn(language: string): ChapterView[] {
-    return this.storedDocuments.map(document => chapterIn(document, language, this.currentProject))
+    return this.languages.documentsIn(language)
   }
 
   /** The stored documents of these identifiers, in that order. */
@@ -331,7 +307,7 @@ export class OpenProject {
     }
     this.storedChapters = [...this.storedChapters.filter(chapter => !stored.some(changed => changed.id === chapter.id)), ...stored]
     await this.saveProject(applied.project)
-    this.currentLanguage = preview.language
+    await this.languages.show(preview.language)
     await this.forgetUnusedNames()
     return applied.chapters
   }
@@ -437,7 +413,7 @@ export class OpenProject {
   async addEmptyDocument(kind: 'chapter' | 'scene', title: string, atIndex?: number): Promise<string> {
     const added = addEmptyDocument(this.currentProject, kind, title, this.environment)
     // Begun in another language than the first, it is hollow in the first.
-    const document = withTextOf(undefined, { ...added.document, language: this.currentLanguage }, this.currentProject)
+    const document = withTextOf(undefined, { ...added.document, language: this.language }, this.currentProject)
     await this.store.writeChapter(this.currentProject.id, document)
     this.storedChapters = [...this.storedChapters, document]
     await this.saveProject(atIndex === undefined ? added.project : moveChapter(added.project, added.document.id, atIndex, this.now()))
@@ -581,19 +557,10 @@ export class OpenProject {
     release: string,
     includedChapterIds: readonly string[],
     exportedAt: Date,
-    languages: readonly string[] = languagesOf(this.currentProject),
-    leftOutChapters: LeftOutChapters = 'named',
+    languages?: readonly string[],
+    leftOutChapters?: LeftOutChapters,
   ): Promise<Uint8Array<ArrayBuffer>> {
-    return createGameArchive({
-      project: this.currentProject,
-      chapters: this.storedDocuments,
-      includedChapterIds,
-      leftOutChapters,
-      languages,
-      readAsset: asset => this.store.readAsset(this.currentProject.id, asset.id),
-      release,
-      exportedAt,
-    })
+    return this.exports.exportGame(release, includedChapterIds, exportedAt, languages, leftOutChapters)
   }
 
   /**
@@ -602,24 +569,11 @@ export class OpenProject {
    * paragraphs read as written.
    */
   exportText(chapterIds: readonly string[] | null, paragraphsAsWrittenFor: PageLayout | null = null): string {
-    const asWritten = { language: this.currentLanguage, ...(paragraphsAsWrittenFor === null ? {} : { paragraphsAsWrittenFor }) }
-    return chapterIds === null
-      ? exportText(this.currentProject, this.chapters, { declareDecisions: true, scenes: this.scenes, ...asWritten })
-      : exportText(this.currentProject, this.chapters.filter(chapter => chapterIds.includes(chapter.id)), {
-        declareDecisions: false,
-        scenes: this.scenes.filter(scene => chapterIds.includes(scene.id)),
-        allScenes: this.scenes,
-        ...asWritten,
-      })
+    return this.exports.exportText(chapterIds, paragraphsAsWrittenFor)
   }
 
   backup(now: Date): Promise<Uint8Array<ArrayBuffer>> {
-    return createProjectBackup(
-      this.currentProject,
-      this.storedDocuments,
-      asset => this.store.readAsset(this.currentProject.id, asset.id),
-      now,
-    )
+    return this.exports.backup(now)
   }
 
   /** An address the page can show or play an asset from. */
@@ -633,45 +587,17 @@ export class OpenProject {
    * memory and ending taken as known. `note` says when the path is only possible that last way, or
    * when there is none at all.
    */
-  async previewFrom(
+  previewFrom(
     chapterId: string,
     nodeId: string,
     now: Date,
   ): Promise<{ story: PlayableStory; resumeFrom: SaveData | null; note: PreviewNote | null }> {
-    const fromChapter = await this.playable(chapterId)
-    const whole = await this.playable(null)
-    const everythingKnown = {
-      memoryIds: this.currentProject.memories.map(memory => memory.id),
-      endingIds: this.currentProject.endings.map(ending => ending.id),
-    }
-    const attempts: { story: PlayableStory; found: () => ReturnType<typeof findPathTo>; note: PreviewNote | null }[] = [
-      { story: fromChapter, found: () => findPathTo(fromChapter, nodeId), note: null },
-      { story: whole, found: () => findPathTo(whole, nodeId), note: null },
-      { story: whole, found: () => findPathTo(whole, nodeId, everythingKnown), note: 'reachedWithEarlierPlaythroughs' },
-    ]
-    for (const attempt of attempts) {
-      const found = attempt.found()
-      if (found !== null) {
-        return { story: attempt.story, resumeFrom: toSave(attempt.story, found.state, now.toISOString()), note: attempt.note }
-      }
-    }
-    return { story: fromChapter, resumeFrom: null, note: 'unreached' }
+    return this.exports.previewFrom(chapterId, nodeId, now)
   }
 
   /** The story as Datajack plays it, from the start or from a chapter. */
-  async playable(fromChapterId: string | null = null): Promise<PlayableStory> {
-    const order = this.currentProject.chapterOrder
-    const start = fromChapterId === null ? 0 : Math.max(0, order.indexOf(fromChapterId))
-    const assetUrls = new Map<string, string>()
-    for (const asset of this.currentProject.assets) {
-      assetUrls.set(asset.id, await this.assetUrl(asset.id))
-    }
-    // In the language shown, as a player who picked it would play it.
-    return {
-      project: { ...projectIn(this.currentProject, this.currentLanguage), chapterOrder: order.slice(start) },
-      chapters: this.documents,
-      assetUrls,
-    }
+  playable(fromChapterId: string | null = null): Promise<PlayableStory> {
+    return this.exports.playable(fromChapterId)
   }
 
   /**
