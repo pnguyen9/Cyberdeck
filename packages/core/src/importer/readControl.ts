@@ -74,6 +74,14 @@ export function argumentText(directive: Directive): string {
     return directive.arguments.join(' ')
 }
 
+/**
+ * A name as tags read it: their words are split at spaces and commas, so `Yes, please` in a tag is
+ * `Yes please`. Option lines are read whole: their values and conditions are made to match.
+ */
+export function asInTags(text: string): string {
+    return text.replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
 /** `Confession = Accept | Refuse | Ignore` → name and values. Null when either is missing. */
 export function readDecisionDeclaration(text: string): { name: string; values: string[] } | null {
     const assignment = readAssignment(text)
@@ -250,12 +258,28 @@ export function readGauge(text: string): GaugeReading {
     if (parts === null || maximum === null || (maximum.type === 'amount' && maximum.amount <= 0)) {
         return { problem: 'gaugeMaximum', subject: counter }
     }
+    const looks = readGaugeLooks(parts[2] ?? '')
+
+    if ('unknownWord' in looks) {
+        return { problem: 'gaugeWord', subject: looks.unknownWord }
+    }
+    const { place, color, numbers } = looks
+
+    return { gauge: { counter, shown: { maximum, place, color, numbers, label } } }
+}
+
+/**
+ * The words after a gauge's maximum, `top right red numbers`: its corner (top left unless told), its
+ * colour, whether its numbers show. Each may be written once, in any order; `unknownWord` is the first
+ * word that is none of these.
+ */
+function readGaugeLooks(written: string): { place: GaugePlace; color: GaugeColor | null; numbers: boolean } | { unknownWord: string } {
     let vertical: 'top' | 'bottom' | null = null
     let horizontal: 'left' | 'right' | null = null
     let color: GaugeColor | null = null
     let numbers = false
 
-    for (const word of (parts[2] ?? '').split(/\s+/).filter(candidate => candidate !== '')) {
+    for (const word of written.split(/\s+/).filter(candidate => candidate !== '')) {
         const lowerCaseWord = word.toLowerCase()
 
         if ((lowerCaseWord === 'top' || lowerCaseWord === 'bottom') && vertical === null) {
@@ -267,13 +291,13 @@ export function readGauge(text: string): GaugeReading {
         } else if (lowerCaseWord === 'numbers' && !numbers) {
             numbers = true
         } else {
-            return { problem: 'gaugeWord', subject: word }
+            return { unknownWord: word }
         }
     }
     const [defaultVertical, defaultHorizontal] = DEFAULT_GAUGE_PLACE.split(' ')
     const place = `${vertical ?? required(defaultVertical)} ${horizontal ?? required(defaultHorizontal)}` as GaugePlace
 
-    return { gauge: { counter, shown: { maximum, place, color, numbers, label } } }
+    return { place, color, numbers }
 }
 
 /**

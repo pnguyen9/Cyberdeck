@@ -1619,3 +1619,25 @@ One line per task, added in the task's own commit.
   passes it. player-settings now checks that the preview offers no such choice (fails without the fix). For the
   next CHANGELOG: the preview's settings no longer offer "this game's own settings". 1297 tests; game-settings,
   player-settings, library-settings pass. Desktop checks reached: library-desktop. Next: R12a.
+- R12a done: importText's `readControlDirective` (315 lines, complexity 109) as one handler per directive, in modules
+  by family next to `readControl.ts`: `controlDeclarations.ts` (decisions, counters, lists, characters sharing
+  pictures, `[shown…]`, commas in values), `controlValues.ts` (set, unset, add, shuffle, take, ask, ask number, gauge),
+  `controlChoices.ts` (choice, grid, timeout), `controlBlocks.ts` (if, else, end, loop, break, only if),
+  `controlMarks.ts` (play, ending, remember, forget, label, jump), joined in `controlDirectives.ts`'s
+  `CONTROL_HANDLERS` (a test checks it names every `CONTROL_DIRECTIVE_NAMES`). Handlers reach the import under way
+  through a `ControlContext` (`controlContext.ts`) that TextImporter builds: no handler touches its fields.
+  `valuesDeclaredIn` moved into `declaredValues.ts`, `asInTags` into readControl; `readGauge`'s placement words as
+  `readGaugeLooks` (complexity under 30). importText.ts is 633 lines, no size warning. No change of behaviour. Before
+  splitting, `core/tests/controlDirectives.test.ts` added a table case per directive and per problem (60 tests; invalid
+  decision, list, take, shared pictures, grid, asked number and set had none). Identity: a throwaway vitest file, put in
+  `core/tests/` for the run only, imported the HEAD copy of `core/src` (extracted with `git archive`) beside the new one
+  and compared their JSON over every `docs/sample/**/*.txt`, every `tests/import/*.txt`, and every string literal
+  holding a tag in every package's tests (alone and joined per file), 1690 inputs under three option sets (inside a
+  loop, French with known values): identical, every control problem code reached. Tests: 1357. Typecheck passes;
+  `npx eslint .` 0 errors, 20 warnings. Web checks pass (32 run, port offset 171): editor-web, docx, plain-prose, text,
+  split-web, scenes, definitions, languages, french, samples-shelf, samples-new-project, sample-zip, sample-knee-deep,
+  sample-page-cuts, styles, chapter-conditions, option-conditions, counters-voice-video, ask-number,
+  names-timed-accessibility, grid-inputs-motion, map, page-edit, state-edit, storyboard-loops, storyboard-grid,
+  storyboard-endings, minigame-minesweeper, minigame-pairs, minigame-blackjack, minigame-battle,
+  journal-lasting-forget. Desktop checks it reaches (a text imported, games built by import), not judged on this PC:
+  cyberdeck-desktop, library-desktop, library-per-profile-desktop, video-desktop, profiles-desktop. Next: R12b.

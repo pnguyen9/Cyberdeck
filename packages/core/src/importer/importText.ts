@@ -2,22 +2,14 @@ import { DEFAULT_POSITION_PRESETS } from '../format/storyFormat'
 import { languageCode } from '../format/languages'
 import { alwaysStops, readingFlow } from '../format/readingFlow'
 import { styleClassName } from '../format/authorCss'
-import {
-    addPossibleValue,
-    counterTexts,
-    isAskableName,
-    MAXIMUM_ASKED_NAME_LENGTH,
-    type PossibleValues,
-} from '../format/textValues'
+import type { PossibleValues } from '../format/textValues'
 import { LARGE_WIDTH_SCALE, readStyleProperty } from '../format/textStyles'
 import { paginate, type PageLayout } from '../pagination/paginate'
 import type { TextRange } from '../pagination/textRange'
 import {
     IMPORT_KINDS,
     type ChoiceNode,
-    type ConditionNode,
     type GridNode,
-    type LoopNode,
     type Directive,
     type ImportedChapter,
     type ImportKind,
@@ -32,23 +24,10 @@ import { closestStageKeyword, interpretStageDirective } from './stageDirectives'
 import { normalizeName } from '../format/names'
 import { flattenNodes } from './storyNodes'
 import { measuringValues } from '../pagination/measuringValues'
-import { readListItems } from '../format/lists'
-import { MAXIMUM_GRID } from '../format/storyFormat'
-import {
-    argumentText,
-    isControlDirective,
-    readAddition,
-    readAssignment,
-    readChoiceHeading,
-    readCondition,
-    readCounterDeclaration,
-    readDecisionDeclaration,
-    readAskNumber,
-    readGauge,
-    readRandom,
-    declarationKind,
-    SHOWN_DIRECTIVES,
-} from './readControl'
+import { argumentText, asInTags, isControlDirective, readAssignment, readCondition } from './readControl'
+import type { ControlContext, OpenBlock } from './controlContext'
+import { readControlDirective } from './controlDirectives'
+import { OPTION_WITH_VALUE, valuesDeclaredIn } from './declaredValues'
 import { required } from '../required'
 
 export interface ImportOptions {
@@ -75,17 +54,6 @@ const PLAIN_STYLE = 'plain'
 /** `# Scene: Caught` opens a scene rather than a chapter. */
 const SCENE_TITLE = /^scene\s*:(.*)$/i
 
-/** `> Yes, I'll go out with you. = Accept`: the value follows the last ` = `. */
-const OPTION_WITH_VALUE = /^(.*\S)\s+=\s*(\S.*)$/
-
-/**
- * A name as tags read it: their words are split at spaces and commas, so `Yes, please` in a tag is
- * `Yes please`. Option lines are read whole: their values and conditions are made to match.
- */
-function asInTags(text: string): string {
-    return text.replace(/,/g, ' ').replace(/\s+/g, ' ').trim()
-}
-
 /** `[if: …]` on an option's line, before or after its text. */
 const OPTION_CONDITION = /\[\s*if\s*:([^\]]*)\]/i
 /** More options than this fit on the screen only in a list that scrolls. */
@@ -109,60 +77,6 @@ export function importText(input: string, options: ImportOptions): ImportResult 
     return new TextImporter(options).run(input)
 }
 
-/**
- * What each value may show once the text is read: the project's, and what the text declares, sets
- * or offers anywhere in it, above its first use or below, since pages are cut as lines are read.
- */
-function valuesDeclaredIn(input: string, known: PossibleValues = new Map()): Map<string, string[]> {
-    const possible = new Map([...known].map(([name, texts]) => [name, [...texts]]))
-    let choiceName: string | null = null
-
-    for (const line of input.split(/\r\n?|\n/)) {
-        const trimmed = line.trim()
-        const option = trimmed.startsWith('>') ? OPTION_WITH_VALUE.exec(trimmed.slice(1).replace(/\[[^\]]*\]/g, '').trim()) : null
-
-        if (option !== null && choiceName !== null) {
-            addPossibleValue(possible, choiceName, asInTags(required(option[2])))
-        }
-
-        for (const tag of trimmed.matchAll(/\[\s*([a-z ]+?)\s*:([^\]]*)\]/gi)) {
-            const name = required(tag[1]).toLowerCase().replace(/\s+/g, ' ')
-            const text = required(tag[2]).trim()
-            const declared = declarationKind(name)
-
-            if (name === 'choice') {
-                choiceName = readChoiceHeading(text).decision
-            } else if (declared?.kind === 'decision') {
-                const declaration = readDecisionDeclaration(text)
-
-                if (declaration !== null) {
-                    for (const shown of declared.multiple ? [declaration.values.join(', ')] : declaration.values) {
-                        addPossibleValue(possible, declaration.name, shown)
-                    }
-                }
-            } else if (declared?.kind === 'counter') {
-                const declaration = readCounterDeclaration(text)
-
-                if (declaration !== null) {
-                    for (const shown of counterTexts(String(declaration.initial), declaration.decimals)) {
-                        addPossibleValue(possible, declaration.name, shown)
-                    }
-                }
-            } else if (name === 'set') {
-                const assignment = readAssignment(text)
-                const draw = assignment === null ? null : readRandom(assignment.value)
-
-                if (assignment !== null) {
-                    for (const shown of draw === null ? [assignment.value] : [String(draw.minimum), String(draw.maximum)]) {
-                        addPossibleValue(possible, assignment.name, shown)
-                    }
-                }
-            }
-        }
-    }
-    return possible
-}
-
 class TextImporter {
     private readonly result: ImportResult = {
         kind: null,
@@ -182,7 +96,7 @@ class TextImporter {
     private untitledChapter: ImportedChapter | null = null
     /** Innermost last: nodes go into the last branch of the innermost open condition. */
     /** Conditions and loops not closed yet, the innermost last: `[end]` closes it. */
-    private readonly openBlocks: (ConditionNode | LoopNode)[] = []
+    private readonly openBlocks: OpenBlock[] = []
     private openChoice: ChoiceNode | null = null
     private pendingDirectives: Directive[] = []
     private pendingDirectivesLine: number | null = null
@@ -198,9 +112,52 @@ class TextImporter {
     /** The language pages are cut for: the one given, unless the text says its own on its first line. */
     private locale: string
 
+    /** What the reading of control directives sees of this import. */
+    private readonly controlContext: ControlContext
+
     constructor(private readonly options: ImportOptions) {
         this.measureText = options.layout.measureText
         this.locale = options.locale
+        this.controlContext = this.controlContextOf()
+    }
+
+    private controlContextOf(): ControlContext {
+        return {
+            result: this.result,
+            addProblem: (severity, code, line, subject) => {
+                this.addProblem(severity, code, line, subject)
+            },
+            addNode: node => {
+                this.addNode(node)
+            },
+            addNodeAfterStage: node => {
+                this.flushPendingDirectives()
+                this.addNode(node)
+            },
+            flushPendingDirectives: () => {
+                this.flushPendingDirectives()
+            },
+            ensureChapter: line => this.ensureChapter(line),
+            openChoice: choice => {
+                this.openChoice = choice
+            },
+            hasOpenChoice: () => this.openChoice !== null,
+            awaitCaption: grid => {
+                this.gridAwaitingCaption = grid
+            },
+            isValueKnown: name => this.valuesKnown.has(name),
+            openBlock: block => {
+                this.flushPendingDirectives()
+                this.addNode(block)
+                this.openBlocks.push(block)
+            },
+            innermostBlock: () => this.openBlocks.at(-1),
+            closeBlock: () => {
+                this.flushPendingDirectives()
+                this.openBlocks.pop()
+            },
+            isInsideLoop: () => this.openBlocks.some(block => block.type === 'loop') || this.options.isInsideLoop === true,
+        }
     }
 
     run(input: string): ImportResult {
@@ -357,7 +314,7 @@ class TextImporter {
         if (parsedLine.text === '') {
             for (const directive of parsedLine.directivesBefore) {
                 if (isControlDirective(directive)) {
-                    this.readControlDirective(directive, lineNumber)
+                    readControlDirective(directive, lineNumber, this.controlContext)
                 } else {
                     this.stageDirectives.push({ directive, line: lineNumber })
                     this.addPendingDirective(directive, lineNumber)
@@ -468,367 +425,6 @@ class TextImporter {
             ...(condition === undefined ? {} : { condition }),
             ...(timeoutTag === null ? {} : { timeout: true as const }),
         })
-    }
-
-    private readControlDirective(directive: Directive, lineNumber: number) {
-        const text = argumentText(directive)
-
-        switch (directive.name) {
-            case 'decision':
-            case 'decision multi':
-            case 'decision lasting':
-            case 'decision multi lasting': {
-                const declaration = readDecisionDeclaration(text)
-                const { multiple, lasting } = required(declarationKind(directive.name))
-
-                if (declaration === null) {
-                    this.addProblem('error', 'invalidDecision', lineNumber, text)
-                } else {
-                    this.result.decisions.push({ sourceLine: lineNumber, ...declaration, multiple, lasting })
-                    this.reportCommasInValues(directive, lineNumber)
-                    this.addNode({ type: 'definition', sourceLine: lineNumber, kind: 'decision', name: declaration.name })
-                }
-                return
-            }
-            case 'list': {
-                // `[list: Board = 16 × none]`, `[list: Hand = cat | dog]`, `[list: Queue]`.
-                const assignment = text.includes('=') ? readAssignment(text) : { name: text.trim(), value: '' }
-                const items = assignment === null ? null : readListItems(assignment.value)
-
-                if (assignment === null || assignment.name === '' || items === null) {
-                    this.addProblem('error', 'invalidList', lineNumber, text === '' ? undefined : text)
-                    return
-                }
-                this.result.lists = [...this.result.lists ?? [], { sourceLine: lineNumber, name: assignment.name, items }]
-                return
-            }
-            case 'shuffle':
-                if (text.trim() === '') {
-                    this.addProblem('error', 'invalidList', lineNumber)
-                    return
-                }
-                this.flushPendingDirectives()
-                this.addNode({ type: 'shuffle', sourceLine: lineNumber, list: text.trim() })
-                return
-            case 'take': {
-                const take = /^(.+?)\s*=\s*(first|last)\s+of\s+(.+)$/i.exec(directive.written ?? text)
-
-                if (take === null) {
-                    this.addProblem('error', 'invalidTake', lineNumber, text === '' ? undefined : text)
-                    return
-                }
-                this.flushPendingDirectives()
-                this.addNode({
-                    type: 'take',
-                    sourceLine: lineNumber,
-                    into: required(take[1]).trim(),
-                    end: required(take[2]).toLowerCase() as 'first' | 'last',
-                    list: required(take[3]).trim(),
-                })
-                return
-            }
-            case 'character': {
-                // A character showing another's pictures: `[character: card1 = card]`.
-                const assignment = readAssignment(text)
-
-                if (assignment === null || normalizeName(assignment.name) === normalizeName(assignment.value)) {
-                    this.addProblem('error', 'invalidSharedPictures', lineNumber, text === '' ? undefined : text)
-                    return
-                }
-                this.result.sharedPictures = [
-                    ...(this.result.sharedPictures ?? []),
-                    { sourceLine: lineNumber, name: assignment.name, from: assignment.value },
-                ]
-                return
-            }
-            case 'shown':
-            case 'shown after an ending':
-            case 'shown while not zero': {
-                // Names are listed with commas, `[shown: Bag, Trust]`, which no name in a tag holds.
-                const names = (directive.written ?? text)
-                    .split(',')
-                    .map(name => name.trim().replace(/\s+/g, ' '))
-                    .filter(name => name !== '')
-
-                if (names.length > 0) {
-                    this.result.shown.push({ sourceLine: lineNumber, names, when: required(SHOWN_DIRECTIVES[directive.name]) })
-                }
-                return
-            }
-            case 'counter':
-            case 'counter lasting': {
-                const declaration = readCounterDeclaration(text)
-
-                if (declaration === null) {
-                    this.addProblem('error', 'invalidCounter', lineNumber, text)
-                } else {
-                    this.result.counters.push({ sourceLine: lineNumber, ...declaration, lasting: required(declarationKind(directive.name)).lasting })
-                    this.addNode({ type: 'definition', sourceLine: lineNumber, kind: 'counter', name: declaration.name })
-                }
-                return
-            }
-            case 'add': {
-                // `[add: Queue = {Cell}]`: a value at the end of a list.
-                const appended = (directive.written ?? text).includes('=') ? readAssignment(directive.written ?? text) : null
-
-                if (appended !== null) {
-                    this.flushPendingDirectives()
-                    this.addNode({ type: 'listAdd', sourceLine: lineNumber, list: appended.name, value: appended.value })
-                    return
-                }
-                const addition = readAddition(text)
-
-                if (addition === null) {
-                    this.addProblem('error', 'invalidAdd', lineNumber, text === '' ? undefined : text)
-                    return
-                }
-                this.flushPendingDirectives()
-                this.addNode({
-                    type: 'add',
-                    sourceLine: lineNumber,
-                    counter: addition.name,
-                    amount: addition.amount,
-                    ...(addition.from === undefined ? {} : { from: addition.from }),
-                })
-                return
-            }
-            case 'choice': {
-                if (text === '') {
-                    this.addProblem('error', 'missingDecisionName', lineNumber)
-                    return
-                }
-                // `[choice: Cell grid 4 × 4 from Shown with tile]`: a grid of picture buttons, no options written.
-                // `, marking Flag` at the end: a second way to pick a tile, which gives its number to another counter.
-                const marking = /(?:,\s*|\s+)marking\s+(\S.*)$/i.exec(text.trim())
-                const gridText = marking === null ? text.trim() : text.trim().slice(0, marking.index).trim()
-                const gridPattern = /^(.+?)\s+grid\s+(\d{1,2}|\{[^{}]+\})\s*[×x*]\s*(\d{1,2}|\{[^{}]+\})\s+from\s+(.+?)(?:\s+with\s+(.+))?$/i
-                const grid = gridPattern.exec(gridText)
-
-                if (grid !== null || /\sgrid\s/i.test(` ${text} `)) {
-                    const size = (written: string | undefined, largest: number): number | string | null => written === undefined ? null
-                        : written.startsWith('{') ? written.slice(1, -1).trim()
-                            : Number(written) >= 1 && Number(written) <= largest ? Number(written) : null
-                    const columns = size(grid?.[2], MAXIMUM_GRID.columns)
-                    const rows = size(grid?.[3], MAXIMUM_GRID.rows)
-
-                    if (grid === null || columns === null || rows === null) {
-                        this.addProblem('error', 'invalidGrid', lineNumber, text)
-                        return
-                    }
-                    this.flushPendingDirectives()
-                    const gridNode: GridNode = {
-                        type: 'grid',
-                        sourceLine: lineNumber,
-                        counter: required(grid[1]).trim(),
-                        columns,
-                        rows,
-                        list: required(grid[4]).trim(),
-                        character: grid[5]?.trim() ?? null,
-                        ...(marking === null ? {} : { marking: required(marking[1]).trim() }),
-                    }
-
-                    this.addNode(gridNode)
-                    this.gridAwaitingCaption = gridNode
-                    return
-                }
-                this.flushPendingDirectives()
-                const heading = readChoiceHeading(text, name => this.valuesKnown.has(normalizeName(name)))
-
-                this.openChoice = {
-                    type: 'choice',
-                    sourceLine: lineNumber,
-                    decision: heading.decision,
-                    options: [],
-                    ...(heading.timeLimitMs === null ? {} : { timeLimitMs: heading.timeLimitMs }),
-                    ...(heading.below ? { below: true as const } : {}),
-                }
-                return
-            }
-            case 'ask': {
-                const assignment = text.includes('=') ? readAssignment(text) : { name: text, value: '' }
-
-                if (assignment === null || !isAskableName(assignment.name) || Array.from(assignment.value).length > MAXIMUM_ASKED_NAME_LENGTH) {
-                    this.addProblem('error', 'invalidAsk', lineNumber, text === '' ? undefined : text)
-                    return
-                }
-                this.flushPendingDirectives()
-                this.addNode({
-                    type: 'ask',
-                    sourceLine: lineNumber,
-                    name: assignment.name,
-                    defaultName: assignment.value === '' ? null : assignment.value,
-                })
-                return
-            }
-            case 'ask number': {
-                const asked = readAskNumber(directive.written ?? text)
-
-                if (asked === null) {
-                    this.addProblem('error', 'invalidAskNumber', lineNumber, text === '' ? undefined : text)
-                    return
-                }
-                this.flushPendingDirectives()
-                this.addNode({
-                    type: 'askNumber',
-                    sourceLine: lineNumber,
-                    counter: asked.counter,
-                    defaultAmount: asked.defaultAmount,
-                    decimals: asked.decimals,
-                    minimum: asked.minimum,
-                    maximum: asked.maximum,
-                })
-                return
-            }
-            case 'gauge': {
-                const reading = readGauge(directive.written ?? text)
-
-                if ('problem' in reading) {
-                    this.addProblem('error', reading.problem, lineNumber, reading.subject === '' ? undefined : reading.subject)
-                    return
-                }
-                this.flushPendingDirectives()
-                this.addNode({ type: 'gauge', sourceLine: lineNumber, ...reading.gauge })
-                return
-            }
-            case 'timeout':
-                this.addProblem('error', 'timeoutOutsideOption', lineNumber)
-                return
-            case 'if': {
-                this.flushPendingDirectives()
-                const condition: ConditionNode = { type: 'condition', sourceLine: lineNumber, branches: [] }
-
-                this.addNode(condition)
-                this.openBlocks.push(condition)
-                this.addBranch(condition, text, lineNumber)
-                return
-            }
-            case 'else if':
-            case 'else': {
-                const condition = this.openBlocks.at(-1)
-
-                if (condition?.type !== 'condition') {
-                    this.addProblem('error', 'elseWithoutIf', lineNumber)
-                    return
-                }
-
-                // After `[else]`, a branch would never be played.
-                if (condition.branches.some(branch => branch.condition === null)) {
-                    this.addProblem('error', 'branchAfterElse', lineNumber)
-                    return
-                }
-                this.flushPendingDirectives()
-                this.addBranch(condition, directive.name === 'else' ? null : text, lineNumber)
-                return
-            }
-            case 'end':
-            case 'end if':
-                if (this.openBlocks.length === 0) {
-                    this.addProblem('error', 'endWithoutIf', lineNumber)
-                    return
-                }
-                this.flushPendingDirectives()
-                this.openBlocks.pop()
-                return
-            case 'loop': {
-                this.flushPendingDirectives()
-                const loop: LoopNode = { type: 'loop', sourceLine: lineNumber, nodes: [] }
-
-                this.addNode(loop)
-                this.openBlocks.push(loop)
-                return
-            }
-            case 'only if': {
-                // Only first in a chapter, definitions apart: a scene is played when asked, and a chapter cannot stop half way.
-                const chapter = this.ensureChapter(lineNumber)
-
-                if (
-                    this.result.scenes.includes(chapter)
-          || chapter.nodes.some(node => node.type !== 'definition')
-          || chapter.condition !== undefined
-          || this.openChoice !== null
-                ) {
-                    this.addProblem('error', 'onlyIfMisplaced', lineNumber)
-                    return
-                }
-                const condition = readCondition(text)
-
-                if (condition.type === 'invalid') {
-                    this.addProblem('error', 'invalidCondition', lineNumber, text)
-                }
-                chapter.condition = condition
-                return
-            }
-            case 'play':
-                if (text === '') {
-                    this.addProblem('error', 'missingSceneName', lineNumber)
-                    return
-                }
-                this.flushPendingDirectives()
-                this.addNode({ type: 'play', sourceLine: lineNumber, scene: text })
-                return
-            case 'break':
-                if (!this.openBlocks.some(block => block.type === 'loop') && this.options.isInsideLoop !== true) {
-                    this.addProblem('error', 'breakOutsideLoop', lineNumber)
-                    return
-                }
-                this.flushPendingDirectives()
-                this.addNode({ type: 'break', sourceLine: lineNumber })
-                return
-            case 'set': {
-                const assignment = readAssignment(text)
-
-                if (assignment === null) {
-                    this.addProblem('error', 'invalidSet', lineNumber, text)
-                    return
-                }
-                this.flushPendingDirectives()
-                this.addNode({ type: 'set', sourceLine: lineNumber, decision: assignment.name, value: assignment.value })
-                return
-            }
-            case 'unset': {
-                const assignment = text.includes('=') ? readAssignment(text) : text === '' ? null : { name: text, value: null }
-
-                if (assignment === null) {
-                    this.addProblem('error', 'invalidUnset', lineNumber, text)
-                    return
-                }
-                this.flushPendingDirectives()
-                this.addNode({ type: 'unset', sourceLine: lineNumber, decision: assignment.name, value: assignment.value })
-                return
-            }
-            // Known, so as to explain what to write instead, rather than taken for a character named Jump.
-            case 'label':
-            case 'jump':
-                this.addProblem('error', 'noJumps', lineNumber, directive.name)
-                return
-            case 'ending':
-            case 'remember':
-            case 'forget':
-                if (text === '') {
-                    this.addProblem('error', directive.name === 'ending' ? 'missingEndingName' : 'missingMemoryName', lineNumber)
-                    return
-                }
-                this.flushPendingDirectives()
-
-                if (directive.name === 'ending') {
-                    this.addNode(endingNode(text, lineNumber))
-                } else {
-                    const forget = directive.name === 'forget' ? { forget: true as const } : {}
-
-                    this.addNode({ type: 'remember', sourceLine: lineNumber, name: text, ...forget })
-                }
-                return
-        }
-    }
-
-    /** `conditionText` is null for `[else]`. */
-    private addBranch(condition: ConditionNode, conditionText: string | null, lineNumber: number) {
-        const branchCondition = conditionText === null ? null : readCondition(conditionText)
-
-        if (branchCondition?.type === 'invalid') {
-            this.addProblem('error', 'invalidCondition', lineNumber, conditionText ?? undefined)
-        }
-        condition.branches.push({ sourceLine: lineNumber, condition: branchCondition, nodes: [] })
     }
 
     private addPages(parsedLine: ParsedLine, lineNumber: number, styleSpans: readonly StyleSpan[] = []) {
@@ -995,33 +591,9 @@ class TextImporter {
         parsedLine.inlineDirectives = parsedLine.inlineDirectives.filter(directive => !isControlDirective(directive))
     }
 
-    /**
-   * `[decision: Name = The Lost Property, Again]`: tags read commas as spaces, so the value is
-   * `The Lost Property Again`. This is reported once per value. A value of commas alone is no value
-   * at all.
-   */
-    private reportCommasInValues(directive: Directive, line: number) {
-        for (const value of readDecisionDeclaration(directive.written ?? '')?.values.filter(written => written.includes(',')) ?? []) {
-            const suggestion = asInTags(value)
-
-            if (suggestion !== '') {
-                this.result.problems.push({ severity: 'warning', code: 'commaInValue', line, subject: value, suggestion })
-            }
-        }
-    }
-
     private addProblem(severity: ImportProblem['severity'], code: ImportProblem['code'], line: number, subject?: string) {
         this.result.problems.push(subject === undefined ? { severity, code, line } : { severity, code, line, subject })
     }
-}
-
-/** `[ending: Name]`, or `[ending: Name = what players read]`, the name before `=` the one the story knows it by. */
-function endingNode(text: string, lineNumber: number): StoryNode {
-    const equals = text.indexOf('=')
-    const name = equals === -1 ? text : text.slice(0, equals).trim()
-    const shownAs = equals === -1 ? '' : text.slice(equals + 1).trim()
-
-    return { type: 'ending', sourceLine: lineNumber, name, ...(shownAs === '' ? {} : { shownAs }) }
 }
 
 function isImportKind(value: string): value is ImportKind {

@@ -1,0 +1,128 @@
+import { isAskableName, MAXIMUM_ASKED_NAME_LENGTH } from '../format/textValues'
+import { required } from '../required'
+import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
+import { readAddition, readAskNumber, readAssignment, readGauge } from './readControl'
+
+function readSet({ text, line }: WrittenControl, context: ControlContext) {
+    const assignment = readAssignment(text)
+
+    if (assignment === null) {
+        context.addProblem('error', 'invalidSet', line, text)
+        return
+    }
+    context.addNodeAfterStage({ type: 'set', sourceLine: line, decision: assignment.name, value: assignment.value })
+}
+
+function readUnset({ text, line }: WrittenControl, context: ControlContext) {
+    const assignment = text.includes('=') ? readAssignment(text) : text === '' ? null : { name: text, value: null }
+
+    if (assignment === null) {
+        context.addProblem('error', 'invalidUnset', line, text)
+        return
+    }
+    context.addNodeAfterStage({ type: 'unset', sourceLine: line, decision: assignment.name, value: assignment.value })
+}
+
+/** `[add: Trust 2]` to a counter, or `[add: Queue = {Cell}]`: a value at the end of a list. */
+function readAdd({ directive, text, line }: WrittenControl, context: ControlContext) {
+    const appended = (directive.written ?? text).includes('=') ? readAssignment(directive.written ?? text) : null
+
+    if (appended !== null) {
+        context.addNodeAfterStage({ type: 'listAdd', sourceLine: line, list: appended.name, value: appended.value })
+        return
+    }
+    const addition = readAddition(text)
+
+    if (addition === null) {
+        context.addProblem('error', 'invalidAdd', line, subjectOf(text))
+        return
+    }
+    context.addNodeAfterStage({
+        type: 'add',
+        sourceLine: line,
+        counter: addition.name,
+        amount: addition.amount,
+        ...(addition.from === undefined ? {} : { from: addition.from }),
+    })
+}
+
+function readShuffle({ text, line }: WrittenControl, context: ControlContext) {
+    if (text.trim() === '') {
+        context.addProblem('error', 'invalidList', line)
+        return
+    }
+    context.addNodeAfterStage({ type: 'shuffle', sourceLine: line, list: text.trim() })
+}
+
+/** `[take: Card = first of Deck]`. */
+function readTake({ directive, text, line }: WrittenControl, context: ControlContext) {
+    const take = /^(.+?)\s*=\s*(first|last)\s+of\s+(.+)$/i.exec(directive.written ?? text)
+
+    if (take === null) {
+        context.addProblem('error', 'invalidTake', line, subjectOf(text))
+        return
+    }
+    context.addNodeAfterStage({
+        type: 'take',
+        sourceLine: line,
+        into: required(take[1]).trim(),
+        end: required(take[2]).toLowerCase() as 'first' | 'last',
+        list: required(take[3]).trim(),
+    })
+}
+
+/** `[ask: Name = Alex]`: a name players type, proposed as the one after `=`. */
+function readAsk({ text, line }: WrittenControl, context: ControlContext) {
+    const assignment = text.includes('=') ? readAssignment(text) : { name: text, value: '' }
+
+    if (assignment === null || !isAskableName(assignment.name) || Array.from(assignment.value).length > MAXIMUM_ASKED_NAME_LENGTH) {
+        context.addProblem('error', 'invalidAsk', line, subjectOf(text))
+        return
+    }
+    context.addNodeAfterStage({
+        type: 'ask',
+        sourceLine: line,
+        name: assignment.name,
+        defaultName: assignment.value === '' ? null : assignment.value,
+    })
+}
+
+function readAskedNumber({ directive, text, line }: WrittenControl, context: ControlContext) {
+    const asked = readAskNumber(directive.written ?? text)
+
+    if (asked === null) {
+        context.addProblem('error', 'invalidAskNumber', line, subjectOf(text))
+        return
+    }
+    context.addNodeAfterStage({
+        type: 'askNumber',
+        sourceLine: line,
+        counter: asked.counter,
+        defaultAmount: asked.defaultAmount,
+        decimals: asked.decimals,
+        minimum: asked.minimum,
+        maximum: asked.maximum,
+    })
+}
+
+function readGaugeDirective({ directive, text, line }: WrittenControl, context: ControlContext) {
+    const reading = readGauge(directive.written ?? text)
+
+    if ('problem' in reading) {
+        context.addProblem('error', reading.problem, line, subjectOf(reading.subject))
+        return
+    }
+    context.addNodeAfterStage({ type: 'gauge', sourceLine: line, ...reading.gauge })
+}
+
+/** Directives changing what decisions, counters and lists hold, or showing a counter. */
+export const VALUE_HANDLERS: Readonly<Record<string, ControlHandler>> = {
+    set: readSet,
+    unset: readUnset,
+    add: readAdd,
+    shuffle: readShuffle,
+    take: readTake,
+    ask: readAsk,
+    'ask number': readAskedNumber,
+    gauge: readGaugeDirective,
+}

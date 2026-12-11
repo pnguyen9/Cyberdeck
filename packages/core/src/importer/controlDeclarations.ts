@@ -1,0 +1,103 @@
+import { readListItems } from '../format/lists'
+import { normalizeName } from '../format/names'
+import { required } from '../required'
+import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
+import {
+    asInTags,
+    declarationKind,
+    readAssignment,
+    readCounterDeclaration,
+    readDecisionDeclaration,
+    SHOWN_DIRECTIVES,
+} from './readControl'
+
+function declareDecision(written: WrittenControl, context: ControlContext) {
+    const { directive, text, line } = written
+    const declaration = readDecisionDeclaration(text)
+    const { multiple, lasting } = required(declarationKind(directive.name))
+
+    if (declaration === null) {
+        context.addProblem('error', 'invalidDecision', line, text)
+        return
+    }
+    context.result.decisions.push({ sourceLine: line, ...declaration, multiple, lasting })
+    reportCommasInValues(written, context)
+    context.addNode({ type: 'definition', sourceLine: line, kind: 'decision', name: declaration.name })
+}
+
+/**
+ * `[decision: Name = The Lost Property, Again]`: tags read commas as spaces, so the value is
+ * `The Lost Property Again`. This is reported once per value. A value of commas alone is no value
+ * at all.
+ */
+function reportCommasInValues({ directive, line }: WrittenControl, context: ControlContext) {
+    for (const value of readDecisionDeclaration(directive.written ?? '')?.values.filter(written => written.includes(',')) ?? []) {
+        const suggestion = asInTags(value)
+
+        if (suggestion !== '') {
+            context.result.problems.push({ severity: 'warning', code: 'commaInValue', line, subject: value, suggestion })
+        }
+    }
+}
+
+function declareCounter({ directive, text, line }: WrittenControl, context: ControlContext) {
+    const declaration = readCounterDeclaration(text)
+
+    if (declaration === null) {
+        context.addProblem('error', 'invalidCounter', line, text)
+        return
+    }
+    context.result.counters.push({ sourceLine: line, ...declaration, lasting: required(declarationKind(directive.name)).lasting })
+    context.addNode({ type: 'definition', sourceLine: line, kind: 'counter', name: declaration.name })
+}
+
+/** `[list: Board = 16 × none]`, `[list: Hand = cat | dog]`, `[list: Queue]`. */
+function declareList({ text, line }: WrittenControl, context: ControlContext) {
+    const assignment = text.includes('=') ? readAssignment(text) : { name: text.trim(), value: '' }
+    const items = assignment === null ? null : readListItems(assignment.value)
+
+    if (assignment === null || assignment.name === '' || items === null) {
+        context.addProblem('error', 'invalidList', line, subjectOf(text))
+        return
+    }
+    context.result.lists = [...context.result.lists ?? [], { sourceLine: line, name: assignment.name, items }]
+}
+
+/** A character showing another's pictures: `[character: card1 = card]`. */
+function declareSharedPictures({ text, line }: WrittenControl, context: ControlContext) {
+    const assignment = readAssignment(text)
+
+    if (assignment === null || normalizeName(assignment.name) === normalizeName(assignment.value)) {
+        context.addProblem('error', 'invalidSharedPictures', line, subjectOf(text))
+        return
+    }
+    context.result.sharedPictures = [
+        ...(context.result.sharedPictures ?? []),
+        { sourceLine: line, name: assignment.name, from: assignment.value },
+    ]
+}
+
+/** Names are listed with commas, `[shown: Bag, Trust]`, which no name in a tag holds. */
+function declareShown({ directive, text, line }: WrittenControl, context: ControlContext) {
+    const names = (directive.written ?? text)
+        .split(',')
+        .map(name => name.trim().replace(/\s+/g, ' '))
+        .filter(name => name !== '')
+
+    if (names.length > 0) {
+        context.result.shown.push({ sourceLine: line, names, when: required(SHOWN_DIRECTIVES[directive.name]) })
+    }
+}
+
+/** Directives declaring what the story holds: decisions, counters, lists, characters sharing pictures, what is shown. */
+export const DECLARATION_HANDLERS: Readonly<Record<string, ControlHandler>> = {
+    decision: declareDecision,
+    'decision multi': declareDecision,
+    'decision lasting': declareDecision,
+    'decision multi lasting': declareDecision,
+    counter: declareCounter,
+    'counter lasting': declareCounter,
+    list: declareList,
+    character: declareSharedPictures,
+    ...Object.fromEntries(Object.keys(SHOWN_DIRECTIVES).map(name => [name, declareShown])),
+}
