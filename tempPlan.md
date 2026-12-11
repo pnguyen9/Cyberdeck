@@ -1479,3 +1479,22 @@ One line per task, added in the task's own commit.
   the scenes check now asserts it stays there while an unsaved page is asked about. No change of behaviour. Tests: 1237;
   typecheck passes; `npx eslint .` 27 warnings. Web checks pass (port offset 85): page-edit, scenes, storyboard,
   storyboard-editing, storyboard-endings, storyboard-grid, text-view. Next: R8.
+- R8 done: LibraryView's screen as `platform/browserLibraryScreen.ts` (`createBrowserLibraryScreen` over the elements the
+  grid and panel expose: the focus, and the grid's columns through `getComputedStyle`; `followLinkTo` for the progress
+  file's link, made as it is followed). `useSampleShelf` now installs (`installSample` moved into `sampleShelf.ts`, away
+  from the `virtual:samples` list), reads `about` to tell a host and ask it for a new version, and words its report as
+  `shownReport`; `useLibraryGames` words its status and problem as `statusText` and `problemText`. The template split into
+  `LibraryHeader.vue`, `LibraryGameGrid.vue` (the cards, the panel through a slot), `LibraryGamePanel.vue`, with
+  `LibraryQuestion.vue` (a question and its Cancel, also the erase-all question), `ActionRow.vue`, `GameName.vue` (the
+  name and its release) and `SectionTitle.vue`, so that each shared style has one definition. LibraryView 877 → 432
+  lines. `readProfileFile` split into `validDescription` (validate), `decodedGames` and `decodedSaves` (decode) and
+  `keptValues` (what the page keeps, which `apply` in `createProfileTransfer` writes); a test of each refusal reason and
+  one of what is left out were added before the split and pass unchanged. No change of behaviour. Tests: 1241 (4 new:
+  each refusal of a profile file, what a profile file leaves out, the shelf's older archive and failed install); the
+  shelf's tests rewritten over the new dependencies. Typecheck passes; `npx eslint .` 0 errors, 25 warnings (27 before:
+  LibraryView's size and `readProfileFile`'s complexity gone). Web checks pass (31 run, port offset 91): app-look,
+  editor-web, end-new-game, french, game-mode, game-settings, guide-images, illustrations, languages, library-erase,
+  library-grid, library-header, library-per-profile, library-settings, library-web, map, map-keyboard, no-going-back,
+  online, partial-game, plain-prose, preview-map, profile-export, profile-pin, profiles-web, progress-file, samples-shelf,
+  saves, split-web, time-away, touch. Desktop checks it reaches, not judged on this PC: library-desktop,
+  library-per-profile-desktop, profile-export-desktop, profiles-desktop. Next: R9.

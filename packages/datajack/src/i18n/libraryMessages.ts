@@ -78,7 +78,7 @@ const en = {
     sampleUpToDate: (name: string) => `${name} is up to date in your library.`,
 }
 
-type LibraryMessages = typeof en
+export type LibraryMessages = typeof en
 
 /** « de » before a list of chapters, « d’ » before « un chapitre sans titre » (or a title beginning with « un »). */
 function ofFrench(titles: string): string {

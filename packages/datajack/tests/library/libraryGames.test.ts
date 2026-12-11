@@ -1,14 +1,12 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { stopScopes } from '@cyberdeck/stage/testing'
-import { describeLibraryProblem, describeLibraryStatus, libraryMessages } from '../../src/i18n/libraryMessages'
+import { describeLibraryStatus, libraryMessages } from '../../src/i18n/libraryMessages'
 import { droppedSave, gameLanguage, libraryCard, readSaveOrProgress, resumeLanguage } from '../../src/library/libraryCards'
 import { PROGRESS_FILE_KEPT_MILLISECONDS } from '../../src/library/useLibraryGames'
 import { archiveOf, libraryOver, memorySaveStore, settle, someGame, textFile } from './libraryHarness'
 
 afterEach(stopScopes)
-
-const errorText = (error: unknown) => error instanceof Error ? error.message : String(error)
 
 describe('saves and progress read from files', () => {
     it('tells a save from a game\'s progress, and from anything else', () => {
@@ -99,14 +97,9 @@ describe('the library\'s games', () => {
         expect(library.games.isInstalling.value).toBe(true)
         await installing
         expect(library.games.isInstalling.value).toBe(false)
-        const status = library.games.status.value
-
-        expect(status === null ? null : describeLibraryStatus(status, libraryMessages.en))
-            .toBe('The Letter 1.0 installed. Harbour 1.0 installed.')
-        const problem = library.games.problem.value
-
-        expect(problem).toMatchObject({ kind: 'fileFailed', fileName: 'bad.zip', isProfileFile: false })
-        expect(problem === null ? null : describeLibraryProblem(problem, libraryMessages.en, errorText)).toBe('bad.zip: broken')
+        expect(library.games.statusText.value).toBe('The Letter 1.0 installed. Harbour 1.0 installed.')
+        expect(library.games.problem.value).toMatchObject({ kind: 'fileFailed', fileName: 'bad.zip', isProfileFile: false })
+        expect(library.games.problemText.value).toBe('bad.zip: broken')
         expect(library.games.entries.value.map(entry => entry.name)).toEqual(['The Letter', 'Harbour'])
     })
 
@@ -201,10 +194,7 @@ describe('the library\'s games', () => {
 
         library.installed.splice(0)
         await library.games.play(letter.entry, null)
-        const problem = library.games.problem.value
-
-        expect(problem === null ? null : describeLibraryProblem(problem, libraryMessages.en, errorText))
-            .toBe('The Letter cannot be opened: not installed')
+        expect(library.games.problemText.value).toBe('The Letter cannot be opened: not installed')
     })
 
     it('asks before starting over an autosave, and starts over once asked', async () => {

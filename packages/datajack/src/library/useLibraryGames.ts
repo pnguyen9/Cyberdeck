@@ -7,6 +7,7 @@
 import { emptyProgressOf, mergeProgress, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import { AUTOSAVE_SLOT, type ErasedData, type SaveFiles, type SaveStore, type Scheduler } from '@cyberdeck/stage'
 import { computed, ref, shallowReadonly, shallowRef, watch } from 'vue'
+import { describeLibraryProblem, describeLibraryStatus, type LibraryMessages } from '../i18n/libraryMessages'
 import { isProfileFile } from '../profiles/profileFile'
 import type { GameLibrary, LibraryEntry } from './gameLibrary'
 import { droppedSave, gameLanguage, libraryCard, readSaveOrProgress, resumeLanguage } from './libraryCards'
@@ -27,6 +28,8 @@ export interface LibraryGamesDependencies {
     profileId: () => string
     /** Datajack's language, which a game plays in when it has it and the profile picked none. */
     locale: () => string
+    messages: () => LibraryMessages
+    describeError: (error: unknown) => string
     /** Runs an action on the profile's saves or progress: at once, or once the profile's PIN is entered. */
     withPin: (action: () => unknown) => void
     /** A game opened to play, from its start or from a save. */
@@ -40,7 +43,7 @@ export interface LibraryGamesDependencies {
 export type LibraryGames = ReturnType<typeof useLibraryGames>
 
 export function useLibraryGames(dependencies: LibraryGamesDependencies) {
-    const { library, saveStore, profileId, locale, files, scheduler } = dependencies
+    const { library, saveStore, profileId, locale, messages, describeError, files, scheduler } = dependencies
     const entries = shallowRef<LibraryEntry[]>([])
     const autosaves = shallowRef<ReadonlyMap<string, SaveData>>(new Map())
     const progressByGame = shallowRef<ReadonlyMap<string, ProgressData>>(new Map())
@@ -54,6 +57,10 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     const isConfirmingErase = ref(false)
 
     const languageOf = (entry: LibraryEntry) => gameLanguage(entry, progressByGame.value.get(entry.id)?.language, locale())
+    /** What went well, worded for the player. */
+    const statusText = computed(() => status.value === null ? null : describeLibraryStatus(status.value, messages()))
+    /** What went wrong, worded for the player. */
+    const problemText = computed(() => problem.value === null ? null : describeLibraryProblem(problem.value, messages(), describeError))
     const cards = computed(() => entries.value.map(entry =>
         libraryCard(entry, autosaves.value.get(entry.id) ?? null, progressByGame.value.get(entry.id) ?? null, locale())))
 
@@ -278,6 +285,8 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         isInstalling: shallowReadonly(isInstalling),
         status: shallowReadonly(status),
         problem: shallowReadonly(problem),
+        statusText,
+        problemText,
         confirming: shallowReadonly(confirming),
         isConfirmingErase: shallowReadonly(isConfirmingErase),
         refresh,

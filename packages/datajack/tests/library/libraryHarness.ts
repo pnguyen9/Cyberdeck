@@ -12,6 +12,7 @@ import {
 import { createStorageSaveStore, type SaveStore } from '@cyberdeck/stage'
 import { nextTick, shallowRef } from 'vue'
 import { createFakeTimers, inScope } from '@cyberdeck/stage/testing'
+import { libraryMessages } from '../../src/i18n/libraryMessages'
 import type { GameLibrary, InstallOutcome, LibraryEntry } from '../../src/library/gameLibrary'
 import type { LibraryScreen } from '../../src/library/libraryScreen'
 import { useLibraryGames, type LibraryFile } from '../../src/library/useLibraryGames'
@@ -19,6 +20,9 @@ import { useLibraryPanel } from '../../src/library/useLibraryPanel'
 import { memoryStorage } from '../memoryStorage'
 
 const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
+
+/** An error as the tests word it: its message. */
+export const errorText = (error: unknown) => error instanceof Error ? error.message : String(error)
 
 /** The profile whose library is shown. */
 export const ME = 'sam'
@@ -158,6 +162,8 @@ export async function libraryOver(known: readonly SomeGame[], options: { install
         saveStore: () => saveStore.value,
         profileId: () => ME,
         locale: () => 'en',
+        messages: () => libraryMessages.en,
+        describeError: errorText,
         withPin: action => options.locked === true ? waitingForPin.push(action) : void action(),
         play: (story, resumeFrom) => played.push({ story, resumeFrom }),
         show: (story, view) => shown.push({ story, view }),

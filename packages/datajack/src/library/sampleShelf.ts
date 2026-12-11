@@ -1,5 +1,6 @@
-import type { SampleIndexEntry } from '@cyberdeck/stage'
+import type { SampleIndexEntry, SampleLoader } from '@cyberdeck/stage'
 import { readStoredJson, sampleGameId, writeStoredJson } from '@cyberdeck/stage'
+import type { GameLibrary, InstallOutcome } from './gameLibrary'
 
 /**
  * Where a sample stands on the shelf: not in the library (`add`), in it with the content built into
@@ -81,4 +82,27 @@ export function createSampleRecord(storage: () => Storage) {
             writeStoredJson(storage, SAMPLES_KEY, { ...readAll(), [profileId]: { ...this.read(profileId), [sampleId]: hash } })
         },
     }
+}
+
+/**
+ * Loads a sample and installs it in the profile's library, as a game downloaded would be, and notes
+ * in `record` what was installed. An archive older than what the library has only adds what is
+ * missing, so it is not noted: the sample is still offered as an update.
+ */
+export async function installSample(
+    library: Pick<GameLibrary, 'install'>,
+    record: Pick<SampleRecord, 'write'>,
+    loadSample: SampleLoader,
+    sample: SampleIndexEntry,
+    profileId: string,
+): Promise<InstallOutcome> {
+    const bytes = await loadSample(sample).catch((error: unknown) => {
+        throw new SampleNotLoaded(error instanceof Error ? error.message : String(error))
+    })
+    const outcome = await library.install(bytes, profileId)
+
+    if (!outcome.wasOlder) {
+        record.write(profileId, sample.id, sample.hash)
+    }
+    return outcome
 }

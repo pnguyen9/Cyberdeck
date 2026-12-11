@@ -174,26 +174,36 @@ export async function writeProfileFile(
  */
 export async function readProfileFile(bytes: Uint8Array<ArrayBuffer>, limits: ZipLimits = PROFILE_ZIP_LIMITS): Promise<ProfileContents> {
     const entries = readZip(bytes, limits)
+    const description = await validDescription(entries)
+
+    return {
+        profile: description.profile,
+        games: await decodedGames(description),
+        ...await decodedSaves(entries, description.root),
+        ...keptValues(description.fields),
+    }
+}
+
+/** The profile file's description, checked: where in the archive the profile is, who it is, and the games it lists. */
+interface ProfileDescription {
+    /** The folder of the archive holding the profile, `` at its root. */
+    root: string
+    entryAt: (path: string) => ZipEntry | undefined
+    fields: Record<string, unknown>
+    profile: { id: string; name: string }
+    games: readonly unknown[]
+}
+
+/** The description of the profile, read and checked: refused when the archive is no profile file, a newer one or a damaged one. */
+async function validDescription(entries: readonly ZipEntry[]): Promise<ProfileDescription> {
     const root = rootOf(entries, PROFILE_FILE_PATH)
 
     if (root === null) {
         throw new ProfileFileError({ code: rootOf(entries, 'game.json') === null ? 'notProfile' : 'isGame' })
     }
     const byPath = new Map(entries.map(entry => [entry.path, entry]))
-    const readJson = async (entry: ZipEntry | undefined): Promise<unknown> => {
-        if (entry === undefined || entry.size > MAXIMUM_JSON_SIZE) {
-            throw new ProfileFileError({ code: 'damaged' })
-        }
-
-        try {
-            return JSON.parse(new TextDecoder().decode(await entry.read()))
-        } catch (error) {
-            throw error instanceof SyntaxError ? new ProfileFileError({ code: 'damaged' }) : error
-        }
-    }
     const value = await readJson(byPath.get(`${root}${PROFILE_FILE_PATH}`))
-    const fields: Record<string, unknown> =
-        typeof value === 'object' && value !== null && !Array.isArray(value) ? (value as Record<string, unknown>) : {}
+    const fields = isObject(value) ? value : {}
 
     if (typeof fields.profileFormat !== 'number') {
         throw new ProfileFileError({ code: 'notProfile' })
@@ -213,16 +223,26 @@ export async function readProfileFile(bytes: Uint8Array<ArrayBuffer>, limits: Zi
     ) {
         throw new ProfileFileError({ code: 'damaged' })
     }
+    return {
+        root,
+        entryAt: path => byPath.get(`${root}${path}`),
+        fields,
+        profile: { id: profile.id, name: profile.name },
+        games: fields.games as unknown[],
+    }
+}
 
+/** Each game the description lists, read as installing reads an archive: one missing, unreadable or of another game refuses the file. */
+async function decodedGames(description: ProfileDescription): Promise<ProfileContents['games']> {
     const games: ProfileContents['games'] = []
 
-    for (const game of fields.games as unknown[]) {
-        const { id, name } = typeof game === 'object' && game !== null ? game as Record<string, unknown> : {}
+    for (const game of description.games) {
+        const { id, name } = isObject(game) ? game : {}
 
         if (typeof id !== 'string' || !isPlainIdentifier(id) || typeof name !== 'string') {
             throw new ProfileFileError({ code: 'damaged' })
         }
-        const entry = byPath.get(`${root}games/${id}.zip`)
+        const entry = description.entryAt(`games/${id}.zip`)
 
         if (entry === undefined) {
             throw new ProfileFileError({ code: 'damaged' })
@@ -240,9 +260,14 @@ export async function readProfileFile(bytes: Uint8Array<ArrayBuffer>, limits: Zi
         }
         games.push({ id, name, archive })
     }
+    return games
+}
 
-    // Saves are read the way a loaded save file is. A save that cannot be read is left out, since it
-    // could not be played.
+/**
+ * The saves and progress of the file, read the way a loaded save file is. A save that cannot be read
+ * is left out, since it could not be played.
+ */
+async function decodedSaves(entries: readonly ZipEntry[], root: string): Promise<Pick<ProfileContents, 'saves' | 'progress'>> {
     const saves: ProfileContents['saves'] = []
     const progress: ProgressData[] = []
 
@@ -269,22 +294,15 @@ export async function readProfileFile(bytes: Uint8Array<ArrayBuffer>, limits: Zi
             }
         }
     }
+    return { saves, progress }
+}
 
-    const keptText = (kept: unknown) => typeof kept === 'string' && kept.length <= MAXIMUM_KEPT_LENGTH ? kept : null
-    const textsByKey = (record: unknown, isKey: (key: string) => boolean) =>
-        typeof record === 'object' && record !== null && !Array.isArray(record)
-            ? Object.fromEntries(
-                Object.entries(record).flatMap(([key, kept]) => isKey(key) && keptText(kept) !== null ? [[key, kept as string]] : []),
-            )
-            : {}
+/** What the page keeps for the profile, and when the file was exported: a value that is none of these is left out. */
+function keptValues(fields: Record<string, unknown>): Omit<ProfileContents, 'profile' | 'games' | 'saves' | 'progress'> {
     const exportedAt = typeof fields.exportedAt === 'string' ? new Date(fields.exportedAt) : null
 
     return {
-        profile: { id: profile.id, name: profile.name },
         exportedAt: exportedAt !== null && !Number.isNaN(exportedAt.getTime()) ? exportedAt : null,
-        games,
-        saves,
-        progress,
         settings: keptText(fields.settings),
         gameSettings: textsByKey(fields.gameSettings, key =>
             isPlainIdentifier(key.endsWith(ASIDE_SUFFIX) ? key.slice(0, -ASIDE_SUFFIX.length) : key)),
@@ -292,6 +310,34 @@ export async function readProfileFile(bytes: Uint8Array<ArrayBuffer>, limits: Zi
         language: keptText(fields.language),
         samples: textsByKey(fields.samples, key => key.length <= 200),
         pin: typeof fields.pin === 'object' && fields.pin !== null ? fields.pin as CarriedLock : null,
+    }
+}
+
+function keptText(kept: unknown): string | null {
+    return typeof kept === 'string' && kept.length <= MAXIMUM_KEPT_LENGTH ? kept : null
+}
+
+/** The texts of an object kept under the keys `isKey` accepts. */
+function textsByKey(record: unknown, isKey: (key: string) => boolean): Record<string, string> {
+    return isObject(record)
+        ? Object.fromEntries(Object.entries(record).flatMap(([key, kept]) => isKey(key) && keptText(kept) !== null ? [[key, kept as string]] : []))
+        : {}
+}
+
+function isObject(value: unknown): value is Record<string, unknown> {
+    return typeof value === 'object' && value !== null && !Array.isArray(value)
+}
+
+/** An entry of the file read as JSON: missing, too large or not JSON, the file is damaged. */
+async function readJson(entry: ZipEntry | undefined): Promise<unknown> {
+    if (entry === undefined || entry.size > MAXIMUM_JSON_SIZE) {
+        throw new ProfileFileError({ code: 'damaged' })
+    }
+
+    try {
+        return JSON.parse(new TextDecoder().decode(await entry.read()))
+    } catch (error) {
+        throw error instanceof SyntaxError ? new ProfileFileError({ code: 'damaged' }) : error
     }
 }
 

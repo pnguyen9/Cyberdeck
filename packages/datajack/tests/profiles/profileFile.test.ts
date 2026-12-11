@@ -26,7 +26,7 @@ import {
     readProfileFile,
     writeProfileFile,
 } from '../../src/profiles/profileFile'
-import { gameSettingsKey, lookKey, profileLanguageKey, settingsKey } from '../../src/profiles/profileKeys'
+import { ASIDE_SUFFIX, gameSettingsKey, lookKey, profileLanguageKey, settingsKey } from '../../src/profiles/profileKeys'
 import { createProfileLocks } from '../../src/profiles/profileLocks'
 import { createBrowserProfileStore } from '../../src/profiles/profileStore'
 import { memoryLibraryStorage } from '../library/memoryLibraryStorage'
@@ -249,6 +249,49 @@ describe('profile files', () => {
         )
     })
 
+    it('leave out what cannot be read: saves of another game or slot, overlong or odd settings, a date or PIN that is none', async () => {
+        const save = saveOf('letter', 'The Letter')
+        const progress = emptyProgressOf({ id: 'letter', name: 'The Letter' })
+        const json = (path: string, value: unknown) =>
+            ({ path, bytes: encoder.encode(typeof value === 'string' ? value : JSON.stringify(value)), compress: true })
+        const file = await writeZip([
+            json(PROFILE_FILE_PATH, {
+                profileFormat: 1,
+                exportedAt: 'not a date',
+                profile: { id: 'p', name: 'Pascal' },
+                games: [],
+                settings: 'x'.repeat(1_000_001),
+                gameSettings: { letter: 'kept', [`letter${ASIDE_SUFFIX}`]: 'aside', '../up': 'odd', other: 3 },
+                look: 7,
+                language: 'fr',
+                samples: { 'knee-deep': 'abc', ['x'.repeat(201)]: 'long' },
+                pin: 'not a lock',
+            }),
+            json('saves/letter/auto.json', save),
+            json('saves/letter/progress.json', progress),
+            json('saves/other/2.json', save),
+            json('saves/letter/99.json', save),
+            json('saves/letter/1.json', '{ broken'),
+            json('saves/up..x/1.json', save),
+            json('elsewhere/letter/1.json', save),
+        ], new Date())
+        const contents = await readProfileFile(file)
+
+        expect({ ...contents, saves: contents.saves.map(({ gameId, slot }) => `${gameId}/${slot}`) }).toEqual({
+            profile: { id: 'p', name: 'Pascal' },
+            exportedAt: null,
+            games: [],
+            saves: ['letter/auto'],
+            progress: [progress],
+            settings: null,
+            gameSettings: { letter: 'kept', [`letter${ASIDE_SUFFIX}`]: 'aside' },
+            look: null,
+            language: 'fr',
+            samples: { 'knee-deep': 'abc' },
+            pin: null,
+        })
+    })
+
     it('are named after the profile, in the player’s language', () => {
         expect([
             profileFileName('Pascal', 'en'),
@@ -294,6 +337,54 @@ describe('profile files', () => {
                 'Ce fichier de profil est endommagé. Si vous le pouvez, exportez de nouveau le profil depuis l’appareil d’origine.',
                 'Ce fichier de profil est endommagé. Si vous le pouvez, exportez de nouveau le profil depuis l’appareil d’origine.',
             ])
+        })
+
+        it('each way a file can fail to be a readable profile, by the reason given', async () => {
+            const pascal = { id: 'p', name: 'Pascal' }
+            const letter = { path: 'games/letter.zip', bytes: await gameArchive('The Letter', 'letter'), compress: false }
+            const withFiles = (entries: { path: string; bytes: Uint8Array<ArrayBuffer>; compress: boolean }[]) => writeZip(entries, new Date())
+            const described = (value: unknown, path = PROFILE_FILE_PATH) =>
+                ({ path, bytes: encoder.encode(typeof value === 'string' ? value : JSON.stringify(value)), compress: true })
+            const codeOf = async (bytes: Promise<Uint8Array<ArrayBuffer>>) => {
+                const error = await refusal(await bytes)
+
+                return error instanceof ProfileFileError ? error.problem.code : error
+            }
+
+            expect({
+                twoDescriptions: await codeOf(withFiles([described({}, `one/${PROFILE_FILE_PATH}`), described({}, `two/${PROFILE_FILE_PATH}`)])),
+                descriptionTooDeep: await codeOf(withFiles([described({}, `one/two/${PROFILE_FILE_PATH}`)])),
+                gameInAFolder: await codeOf(withFiles([{ path: 'letter/game.json', bytes: encoder.encode('{}'), compress: true }])),
+                noFormat: await codeOf(profileJson({ profile: pascal, games: [] })),
+                notAnObject: await codeOf(profileJson([1])),
+                notJson: await codeOf(withFiles([described('{ profileFormat')])),
+                olderFormat: await codeOf(profileJson({ profileFormat: 0, profile: pascal, games: [] })),
+                noProfile: await codeOf(profileJson({ profileFormat: 1, games: [] })),
+                nameNotText: await codeOf(profileJson({ profileFormat: 1, profile: { id: 'p', name: 3 }, games: [] })),
+                gamesNotAList: await codeOf(profileJson({ profileFormat: 1, profile: pascal, games: {} })),
+                gameNotAnObject: await codeOf(profileJson({ profileFormat: 1, profile: pascal, games: ['letter'] })),
+                gameIdNotPlain: await codeOf(profileJson({ profileFormat: 1, profile: pascal, games: [{ id: '../letter', name: 'The Letter' }] })),
+                gameNameNotText: await codeOf(withFiles([described({ profileFormat: 1, profile: pascal, games: [{ id: 'letter' }] }), letter])),
+                gameOfAnotherId: await codeOf(withFiles([
+                    described({ profileFormat: 1, profile: pascal, games: [{ id: 'other', name: 'Other' }] }),
+                    { ...letter, path: 'games/other.zip' },
+                ])),
+            }).toEqual({
+                twoDescriptions: 'notProfile',
+                descriptionTooDeep: 'notProfile',
+                gameInAFolder: 'isGame',
+                noFormat: 'notProfile',
+                notAnObject: 'notProfile',
+                notJson: 'damaged',
+                olderFormat: 'damaged',
+                noProfile: 'damaged',
+                nameNotText: 'damaged',
+                gamesNotAList: 'damaged',
+                gameNotAnObject: 'damaged',
+                gameIdNotPlain: 'damaged',
+                gameNameNotText: 'damaged',
+                gameOfAnotherId: 'damaged',
+            })
         })
 
         it('a game of the file that cannot be installed, saying which and why', async () => {
