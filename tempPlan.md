@@ -1372,3 +1372,15 @@ One line per task, added in the task's own commit.
   samples-shelf, library-web, library-erase, library-per-profile, profiles-web, profile-export, online, app-look.
   Desktop checks it reaches, not judged on this PC: all of them (cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop, profiles-desktop,
   video-desktop: both preload scripts and main processes import the moved contracts and addresses). Next: R2.
+- R2 done: the desktop shell's request checks are pure and tested. `desktop/src/appRequest.ts`'s
+  `resolveAppRequest(url, pageFolder, routes)` says what an address of the page names (`route` with the rest
+  decoded, `page` with the file's path, its folder's `index.html` for the folder, or `none` for another host, a path
+  outside the page folder or an escape that cannot be decoded), reading nothing on the disk; route prefixes still
+  match the address as written. `desktop/src/channelArguments.ts`'s `areChannelArguments(parameters, handlerLength)`
+  holds the argument count and plain-argument check. `secureApp.ts` keeps the Electron I/O: `serveFile` switches on
+  the resolved request, `registerChannels` calls the check. One change of behaviour: an address whose escapes cannot
+  be decoded answers 404 where the protocol handler threw. Tests: 1137 (17 new: `desktop/tests/appRequest.test.ts`
+  for `..` plain and escaped, `%2F` separators, leading double slashes, the `/app-evil` sibling of `/app`, other
+  hosts, malformed escapes and routes; `desktop/tests/channelArguments.test.ts`); typecheck passes; `npx eslint .`
+  0 errors, 33 warnings (none new). No web check reaches it. Desktop checks it reaches, not judged on this PC: all of
+  them (every one loads the page through `serveFile` and calls channels). Next: R3.

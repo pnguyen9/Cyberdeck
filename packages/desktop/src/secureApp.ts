@@ -1,7 +1,9 @@
 import { app, BrowserWindow, dialog, ipcMain, net, protocol, session, shell, type IpcMainInvokeEvent } from 'electron'
 import { existsSync } from 'node:fs'
-import { isAbsolute, join, relative, resolve } from 'node:path'
+import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { resolveAppRequest } from './appRequest.js'
+import { areChannelArguments } from './channelArguments.js'
 import { addressToOpen } from './projectLinks.js'
 
 /**
@@ -184,25 +186,19 @@ function openWindow(options: SecureAppOptions, pageOrigin: string) {
 
 /** Serves the page's files and the routes', and nothing else. */
 async function serveFile(request: Request, pageFolder: string, routes: readonly FileRoute[]): Promise<Response> {
-    const url = new URL(request.url)
+    const resolved = resolveAppRequest(request.url, pageFolder, routes)
 
-    if (url.host !== 'app') {
-        return notFound()
+    switch (resolved.kind) {
+        case 'route': {
+            const found = await resolved.route.find(resolved.rest).catch(() => null)
+
+            return found === null ? notFound() : respondWithFile(found.path, { 'Content-Type': found.mediaType })
+        }
+        case 'page':
+            return respondWithFile(resolved.path, {})
+        case 'none':
+            return notFound()
     }
-    const route = routes.find(candidate => url.pathname.startsWith(candidate.prefix))
-
-    if (route !== undefined) {
-        const found = await route.find(decodeURIComponent(url.pathname.slice(route.prefix.length))).catch(() => null)
-
-        return found === null ? notFound() : respondWithFile(found.path, { 'Content-Type': found.mediaType })
-    }
-    const path = resolve(pageFolder, `.${decodeURIComponent(url.pathname)}`)
-    const pathInFolder = relative(pageFolder, path)
-
-    if (pathInFolder.startsWith('..') || isAbsolute(pathInFolder)) {
-        return notFound()
-    }
-    return respondWithFile(path === resolve(pageFolder) ? join(path, 'index.html') : path, {})
 }
 
 async function respondWithFile(path: string, headers: Record<string, string>): Promise<Response> {
@@ -231,16 +227,10 @@ function registerChannels(channels: Record<string, ChannelHandler>, pageOrigin: 
                 throw new Error('Only the application page may call the desktop')
             }
 
-            // Every handler declares the event and then its parameters, so its length tells how many it takes.
-            if (parameters.length !== handler.length - 1 || !parameters.every(isPlainArgument)) {
+            if (!areChannelArguments(parameters, handler.length)) {
                 throw new Error(`Invalid arguments for ${channel}`)
             }
             return (handler as (event: IpcMainInvokeEvent, ...rest: unknown[]) => Promise<unknown>)(event, ...parameters)
         })
     }
-}
-
-function isPlainArgument(value: unknown): boolean {
-    return typeof value === 'string' || value === null || value instanceof Uint8Array
-    || (Array.isArray(value) && value.every(item => typeof item === 'string'))
 }
