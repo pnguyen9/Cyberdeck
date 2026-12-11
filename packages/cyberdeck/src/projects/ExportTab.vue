@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import { useLocale, useMessages } from '@cyberdeck/stage'
 import { commonMessages } from '../i18n/commonMessages'
 import { detailsMessages } from '../i18n/detailsMessages'
@@ -42,6 +43,9 @@ const {
     messages: () => text.value,
     common: () => common.value,
 })
+
+/** The release as v-model writes it, so that a character composed by an input method arrives whole. */
+const releaseField = computed({ get: () => release.value, set: editRelease })
 </script>
 
 <template>
@@ -52,10 +56,9 @@ const {
         <label class="field release">
             <span>{{ text.release }}</span>
             <input
-                :value="release"
+                v-model="releaseField"
                 class="text-input"
                 maxlength="40"
-                @input="editRelease(($event.target as HTMLInputElement).value)"
             >
         </label>
         <fieldset class="chapters">
