@@ -29,7 +29,9 @@ export function createBrowserAppPage(hasDesktopBridge: boolean): AppPage {
     return {
         howItRuns: howThisPageRuns(hasDesktopBridge),
         storage: () => window.localStorage,
-        root: document.documentElement,
+        showLanguage: locale => {
+            document.documentElement.lang = locale
+        },
         showLook: createBrowserShowLook(document.documentElement),
         mediaQueries: browserMediaQueries,
         serviceWorkers: 'serviceWorker' in navigator ? navigator.serviceWorker : undefined,

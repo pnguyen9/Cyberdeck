@@ -106,7 +106,7 @@ const locale = computed(() => localeOfChoice(languageChoice.value, page.system.l
 
 provideLocale(locale)
 watchEffect(() => {
-    page.root.lang = locale.value
+    page.showLanguage(locale.value)
 })
 const {
     previewing,

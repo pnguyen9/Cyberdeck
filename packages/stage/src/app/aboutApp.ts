@@ -34,8 +34,8 @@ export interface AppPage {
     howItRuns: HowItRuns
     /** Where the application's look is kept. */
     storage: () => Storage
-    /** The page's root element, which the screens give their language to. */
-    root: HTMLElement
+    /** Gives the page the language its screens speak. */
+    showLanguage: (locale: Locale) => void
     /** How the application's look is shown on the page. */
     showLook: ShowLook
     mediaQueries: MediaQueries

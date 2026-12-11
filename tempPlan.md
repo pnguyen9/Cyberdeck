@@ -1531,3 +1531,9 @@ One line per task, added in the task's own commit.
   library-per-profile, looks-auto-saves, profiles-web, scrollbars. Desktop checks it reaches (every app start shows the
   look), not judged on this PC: cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop,
   profiles-desktop, video-desktop. Next: R10.
+- R9b done. The document's language shown through `AppPage.showLanguage` (the browser adapter in `createBrowserAppPage`
+  sets the root element's `lang`); both `App.vue` files call it from their watch, and `AppPage.root` is gone (nothing
+  else read it). No change of behaviour. Tests: 1251. Typecheck passes; `npx eslint .` 0 errors, 25 warnings. Web checks
+  pass (port offset 111): french, languages, app-look. Desktop checks it reaches (every app start gives the language),
+  not judged on this PC: cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop,
+  profiles-desktop, video-desktop. Next: R10.
