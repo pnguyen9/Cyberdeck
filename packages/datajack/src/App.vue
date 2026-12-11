@@ -4,6 +4,7 @@ import {
     browserPictureDecoder,
     browserPixelReader,
     createAnimatedPictures,
+    browserPlayerElements,
     browserPlayerPage,
     createBrowserAppPage,
     createBrowserAudio,
@@ -78,6 +79,7 @@ providePlayerSurroundings({
     authorStyles: browserAuthorStyles,
     newSeed: randomSeed,
     page: browserPlayerPage,
+    elements: browserPlayerElements,
 })
 const loadSample = createSampleLoader(document, scheduler)
 const profileStore: ProfileStore = desktop === undefined

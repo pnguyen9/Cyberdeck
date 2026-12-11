@@ -8,17 +8,7 @@ import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
 import { storyLocale, storyMessages } from '../i18n/storyMessages'
 import type { PlayerSettings } from '../settings/playerSettings'
-import {
-    createStageCatalog,
-    minutesAway,
-    isMissingChapters,
-    hasJournal,
-    StoryRuntime,
-    MAXIMUM_ASKED_NAME_LENGTH,
-    type PlayableStory,
-    type SaveData,
-    type HeldChange,
-} from '@cyberdeck/core'
+import { isMissingChapters, hasJournal, MAXIMUM_ASKED_NAME_LENGTH, type PlayableStory, type SaveData } from '@cyberdeck/core'
 import type { SaveStore } from '../saveStore'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
 import BacklogPanel, { type BacklogLine } from './BacklogPanel.vue'
@@ -53,8 +43,9 @@ import { useProgress } from '../player/useProgress'
 import { usePanels } from '../player/usePanels'
 import { usePlayerLayout } from '../player/usePlayerLayout'
 import { usePlayerScreen } from '../player/usePlayerScreen'
+import { usePlayerSession } from '../player/usePlayerSession'
 import { useSaves } from '../player/useSaves'
-import { flashAnimation, shakeAnimation, type StageEffectCue } from '../player/stageEffects'
+import { flashAnimation, shakeAnimation, type StageAnimation, type StageEffectCue } from '../player/stageEffects'
 
 const props = defineProps<{
     story: PlayableStory
@@ -105,15 +96,23 @@ function menuKey(action: PlayerAction): string {
 
 const bindings = computed(() => settings.value.bindings)
 
-const runtime = new StoryRuntime(props.story)
-const catalog = createStageCatalog(props.story)
+const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed, page: playerPage, elements } = usePlayerSurroundings()
+const session = usePlayerSession({
+    story: props.story,
+    page: playerPage,
+    now,
+    newSeed,
+    resumeFrom: () => props.resumeFrom,
+    resumesFromMap: () => props.resumesFromMap,
+    parts: () => ({ progress: playerProgress, cues, input, playback, prepareAhead, autosave, resume }),
+})
+const { runtime, catalog, remembered, onActed, changeHeld } = session
 const panels = usePanels()
 const { openPanel, isStateShown } = panels
 /** The text box and the menu hidden, to look at the picture. Any input shows them again. */
 const isTextHidden = ref(false)
 const videoElement = useTemplateRef<HTMLVideoElement>('video')
 
-const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed, page: playerPage } = usePlayerSurroundings()
 const playerProgress = useProgress({
     runtime,
     story: () => props.story,
@@ -274,8 +273,6 @@ const numberInput = useTemplateRef<HTMLInputElement>('numberInput')
 
 watch(numberInput, input => input?.focus())
 useAuthorStyles(authorStyles, () => props.story.project.css, catalog.fonts)
-/** Set once the player is taken off the page, for the work still running then. */
-let isLeaving = false
 const musicUrl = computed(() => snapshot.value.stage.musicId === null ? null : catalog.musicUrl(snapshot.value.stage.musicId))
 const newGameButton = useTemplateRef<HTMLButtonElement>('newGameButton')
 const cancelNewGameButton = useTemplateRef<HTMLButtonElement>('cancelNewGameButton')
@@ -283,7 +280,7 @@ const { isConfirmingNewGame, isToBeContinued, startNewGame, cancelNewGame } = us
     step: () => snapshot.value.step,
     isMissingChapters: () => missingChapters.value,
     pendingWrites: () => Promise.all([playerProgress.writing(), autosaving()]),
-    isLeaving: () => isLeaving,
+    isLeaving: session.isLeaving,
     startNewGame: () => emit('newGame'),
     focusQuestion: () => cancelNewGameButton.value?.focus(),
     focusAsker: () => newGameButton.value?.focus(),
@@ -294,12 +291,6 @@ const { isConfirmingNewGame, isToBeContinued, startNewGame, cancelNewGame } = us
  * start, with every path shown.
  */
 const isMapOffered = computed(() => props.canOpenMap && (progress.value.points.length > 0 || props.canInspect))
-/** What the profile remembers and the endings it has seen, read again whenever the story moves. */
-const remembered = computed(() => {
-    // eslint-disable-next-line @typescript-eslint/no-unused-expressions -- reading the snapshot makes this recompute whenever the story moves
-    snapshot.value
-    return { memoryIds: runtime.memoryIds, endingIds: runtime.endingIds }
-})
 /** The journal is offered once the story shows the player anything. */
 const isJournalOffered = computed(() => hasJournal(props.story.project, remembered.value.endingIds))
 const { isMenuFolded, running, fromMenu, autoFromMenu, toggleMenu } = useMenuFolding({
@@ -345,12 +336,16 @@ function playEffect(cue: StageEffectCue) {
         const animation = shakeAnimation(cue, lessMotion.value)
 
         if (animation !== null) {
-            sceneElement.value?.animate(animation.keyframes, animation.options)
+            animateElement(sceneElement.value, animation)
         }
     } else {
-        const animation = flashAnimation(cue, lessMotion.value)
+        animateElement(flashElement.value, flashAnimation(cue, lessMotion.value))
+    }
+}
 
-        flashElement.value?.animate(animation.keyframes, animation.options)
+function animateElement(element: HTMLElement | null, animation: StageAnimation) {
+    if (element !== null) {
+        elements.animate(element, animation)
     }
 }
 
@@ -360,31 +355,9 @@ function playEffect(cue: StageEffectCue) {
  */
 watch(videoElement, element => {
     if (element !== null) {
-        element.volume = settings.value.musicVolume
-        element.play().catch(() => {
-            element.muted = true
-            return element.play()
-        }).catch(endVideo)
+        elements.playVideo(element, settings.value.musicVolume).catch(endVideo)
     }
 })
-
-/** After each runtime action: a new page or choice silences the one before, then plays its cues, is read aloud and autosaves. */
-function onActed(isNewStep: boolean) {
-    if (isNewStep) {
-        cues.leaveStep()
-    }
-    cues.playCues(runtime.takeCues())
-
-    if (isNewStep) {
-        cues.readAloud()
-        playerProgress.recordStep()
-        prepareAhead()
-    }
-
-    if (isNewStep && runtime.snapshot.step.type !== 'end') {
-        autosave()
-    }
-}
 
 /**
  * `time away` counts from when the player last decided something or left the game, even after a long
@@ -418,15 +391,6 @@ function goBackTo(stopIndex: number) {
     if (playback.goBackTo(stopIndex)) {
         panels.close()
     }
-}
-
-/**
- * A value an author changed by hand in the State panel: the story reads it from now on, and what the
- * profile remembers or has seen is kept for the next previews, as a player's would be.
- */
-function changeHeld(change: HeldChange) {
-    playback.applyChange(change)
-    playerProgress.recordHeldChange(change)
 }
 
 /** A tile of the grid picked: its counter takes its number. */
@@ -535,37 +499,8 @@ const quickMenuSize = useObservedSize(quickMenu)
 watch(textBoxSize, size => measureTextBox(size?.height ?? null))
 watch(quickMenuSize, size => measureQuickMenu(size?.height ?? null))
 
-/** What stops each listening to the page, once the player is taken off it. */
-const stopListening: (() => void)[] = []
-
-onMounted(async () => {
-    input.startListening()
-    stopListening.push(playerPage.listenToInputs(input))
-    await playerProgress.load()
-
-    // Left while the progress was read: nothing to start, and no listener the unmounting could remove.
-    if (isLeaving) {
-        return
-    }
-    stopListening.push(playerPage.onHidden(notePlayedNow))
-    runtime.useClock({ now, minutesAway: minutesAway(progress.value, now()) })
-    runtime.useMemory(progress.value)
-    runtime.useLasting(progress.value.lasting ?? { decisions: {}, counters: {} })
-
-    if (props.resumeFrom === null) {
-        decide(() => runtime.start(newSeed()))
-    } else {
-        resume(props.resumeFrom, props.resumesFromMap)
-    }
-})
-
-onUnmounted(() => {
-    for (const stop of stopListening) {
-        stop()
-    }
-    isLeaving = true
-    touch.dispose()
-})
+onMounted(session.start)
+onUnmounted(() => touch.dispose())
 </script>
 
 <template>

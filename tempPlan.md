@@ -397,6 +397,7 @@ wrong way, and god functions in core. One task per fresh agent, in this order, t
   MapView) as one `useKeyName`; `SaveLoadPanel.vue:86` date and `SettingsPanel.vue:206-230`
   percents as computed fields; SettingsPanel's general and accessibility resets (noted by A10)
   as presenter commands.
+  Split in three: R11a the session and the adapters, R11b the template split, R11c the stage views' parts.
 - R12 (L, four tasks). God functions in core, each as handler tables or one function per kind,
   outputs verified identical over all samples and fixtures (as A15 did):
   - R12a: `importer/importText.ts:473` `readControlDirective` (315 lines, complexity 109; file
@@ -1548,3 +1549,18 @@ One line per task, added in the task's own commit.
   names-timed-accessibility, pictures-ready, preview-from, screen-effects, stage-layers, turnover, upper-body. Stage
   exports unchanged. Desktop checks it reaches (a game played), not judged on this PC: cyberdeck-desktop,
   library-desktop, video-desktop. Next: R11.
+- R11a done. PlayerView's session as `player/usePlayerSession.ts`: it creates the runtime and the catalog, follows each
+  runtime action (`onActed`), starts or resumes once the progress is read (`start`, called on mounting), forwards the
+  values an author changes by hand (`changeHeld`), and stops listening to the page as its scope ends (`isLeaving`, which
+  the view kept as a variable). `remembered` is read again after each runtime action and each held change, its
+  eslint-disable gone; the parts built over the runtime are read through one lazy `parts`. The stage's effects and the
+  video go through a `PlayerElementsPort` in the player's surroundings (`platform/browserPlayerElements.ts`:
+  `animate`, and `playVideo` with its muted retry), given by both `App.vue` files; the heights were already through
+  `useObservedSize`. No change of behaviour. PlayerView 1426 → 1361 lines. Tests: 1282 (13 new: the session's start,
+  resume, leaving during the read, leaving, steps, end, remembered, held change; the elements' animation, muted retry
+  and refusal). Typecheck passes; `npx eslint .` 0 errors, 25 warnings. Web checks pass (28 run, port offset 121):
+  ask-number, auto-choice, clock, counters-voice-video, end-new-game, going-back, grid-inputs-motion, interface-size,
+  journal-lasting-forget, map-going-back, menu-buttons, no-going-back, panel-focus, partial-game, plain-prose,
+  player-settings, preview-from, preview-map, progress-file, samples-shelf, saves, screen-effects, sounds, state-edit,
+  time-away, timed-choice-pause, title-cards, touch. Desktop checks it reaches (a game played, a video), not judged on
+  this PC: cyberdeck-desktop, library-desktop, video-desktop. Next: R11b.

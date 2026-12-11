@@ -6,7 +6,7 @@ import { createFakeTimers } from './fakeTimers'
 
 /**
  * Surroundings with nothing of the browser: the fake timers, a fixed date, silent audio, no files, no
- * styles, one seed, a page never touched.
+ * styles, one seed, a page and elements never touched.
  */
 function fakeSurroundings(): PlayerSurroundings {
     const { scheduler, clock } = createFakeTimers()
@@ -20,6 +20,7 @@ function fakeSurroundings(): PlayerSurroundings {
         authorStyles: () => ({ setCss: () => {}, loadFonts: () => Promise.resolve(), remove: () => {} }),
         newSeed: () => 0,
         page: { listenToInputs: () => () => {}, onHidden: () => () => {}, takeNextInput: () => () => {} },
+        elements: { animate: () => {}, playVideo: () => Promise.resolve() },
     }
 }
 
