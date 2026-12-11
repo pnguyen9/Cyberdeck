@@ -46,114 +46,118 @@ export const MOUSE_BUTTON = { main: 0, middle: 1, secondary: 2, back: 3, forward
  * keys printing the same letters on the player's keyboard.
  */
 export const DEFAULT_BINDINGS: Bindings = {
-  advance: [
-    { type: 'key', code: 'Space' },
-    { type: 'key', code: 'Enter' },
-    { type: 'key', code: 'NumpadEnter' },
-    { type: 'key', code: 'ArrowRight' },
-    { type: 'mouseButton', button: MOUSE_BUTTON.main },
-    { type: 'mouseButton', button: MOUSE_BUTTON.forward },
-    { type: 'wheel', direction: 'down' },
-  ],
-  back: [
-    { type: 'key', code: 'ArrowLeft' },
-    { type: 'key', code: 'Backspace' },
-    { type: 'key', code: 'PageUp' },
-    { type: 'mouseButton', button: MOUSE_BUTTON.back },
-    { type: 'wheel', direction: 'up' },
-  ],
-  log: [
-    { type: 'key', code: 'KeyL' },
-  ],
-  journal: [
-    { type: 'key', code: 'KeyJ' },
-  ],
-  save: [
-    { type: 'key', code: 'KeyK' },
-  ],
-  load: [
-    { type: 'key', code: 'KeyD' },
-  ],
-  auto: [
-    { type: 'key', code: 'KeyA' },
-  ],
-  skip: [
-    { type: 'key', code: 'KeyS' },
-  ],
-  map: [
-    { type: 'key', code: 'KeyM' },
-  ],
-  foldMenu: [
-    { type: 'key', code: 'KeyB' },
-  ],
-  hideText: [
-    { type: 'key', code: 'KeyH' },
-    { type: 'mouseButton', button: MOUSE_BUTTON.secondary },
-  ],
-  settings: [
-    { type: 'key', code: 'KeyO' },
-  ],
-  fullscreen: [
-    { type: 'key', code: 'KeyF' },
-  ],
-  leave: [
-    { type: 'key', code: 'Escape' },
-  ],
-  markTile: [
-    { type: 'key', code: 'KeyF' },
-    { type: 'mouseButton', button: MOUSE_BUTTON.secondary },
-  ],
+    advance: [
+        { type: 'key', code: 'Space' },
+        { type: 'key', code: 'Enter' },
+        { type: 'key', code: 'NumpadEnter' },
+        { type: 'key', code: 'ArrowRight' },
+        { type: 'mouseButton', button: MOUSE_BUTTON.main },
+        { type: 'mouseButton', button: MOUSE_BUTTON.forward },
+        { type: 'wheel', direction: 'down' },
+    ],
+    back: [
+        { type: 'key', code: 'ArrowLeft' },
+        { type: 'key', code: 'Backspace' },
+        { type: 'key', code: 'PageUp' },
+        { type: 'mouseButton', button: MOUSE_BUTTON.back },
+        { type: 'wheel', direction: 'up' },
+    ],
+    log: [
+        { type: 'key', code: 'KeyL' },
+    ],
+    journal: [
+        { type: 'key', code: 'KeyJ' },
+    ],
+    save: [
+        { type: 'key', code: 'KeyK' },
+    ],
+    load: [
+        { type: 'key', code: 'KeyD' },
+    ],
+    auto: [
+        { type: 'key', code: 'KeyA' },
+    ],
+    skip: [
+        { type: 'key', code: 'KeyS' },
+    ],
+    map: [
+        { type: 'key', code: 'KeyM' },
+    ],
+    foldMenu: [
+        { type: 'key', code: 'KeyB' },
+    ],
+    hideText: [
+        { type: 'key', code: 'KeyH' },
+        { type: 'mouseButton', button: MOUSE_BUTTON.secondary },
+    ],
+    settings: [
+        { type: 'key', code: 'KeyO' },
+    ],
+    fullscreen: [
+        { type: 'key', code: 'KeyF' },
+    ],
+    leave: [
+        { type: 'key', code: 'Escape' },
+    ],
+    markTile: [
+        { type: 'key', code: 'KeyF' },
+        { type: 'mouseButton', button: MOUSE_BUTTON.secondary },
+    ],
 }
 
 export const PLAYER_ACTIONS = Object.keys(DEFAULT_BINDINGS) as PlayerAction[]
 
 /** The default inputs on the player's keyboard (`layout`): Auto mode on the key printing A, whatever its place. */
 export function defaultBindings(layout: KeyboardLayout | null): Bindings {
-  const onPlayersKeyboard = (binding: InputBinding): InputBinding => {
-    const letter = binding.type === 'key' ? /^Key([A-Z])$/.exec(binding.code)?.[1] : undefined
-    const code = letter === undefined ? undefined : codePrinting(layout, letter.toLowerCase())
-    return code === undefined ? binding : { type: 'key', code }
-  }
-  const entries = PLAYER_ACTIONS.map(action => [action, DEFAULT_BINDINGS[action].map(onPlayersKeyboard)])
-  return Object.fromEntries(entries) as Record<PlayerAction, InputBinding[]>
+    const onPlayersKeyboard = (binding: InputBinding): InputBinding => {
+        const letter = binding.type === 'key' ? /^Key([A-Z])$/.exec(binding.code)?.[1] : undefined
+        const code = letter === undefined ? undefined : codePrinting(layout, letter.toLowerCase())
+
+        return code === undefined ? binding : { type: 'key', code }
+    }
+    const entries = PLAYER_ACTIONS.map(action => [action, DEFAULT_BINDINGS[action].map(onPlayersKeyboard)])
+
+    return Object.fromEntries(entries) as Record<PlayerAction, InputBinding[]>
 }
 
 /** The first key of an action, as its button shows it, if it has one. */
 export function firstKeyOf(bindings: Bindings, action: PlayerAction): InputBinding | undefined {
-  return bindings[action].find(binding => binding.type === 'key')
+    return bindings[action].find(binding => binding.type === 'key')
 }
 
 /** The everyday action an input does, or with `onGrid`, the grid's action. */
 function findAction(bindings: Bindings, matches: (binding: InputBinding) => boolean, onGrid = false): PlayerAction | null {
-  const actions = (Object.keys(bindings) as PlayerAction[]).filter(action => isGridAction(action) === onGrid)
-  return actions.find(action => bindings[action].some(matches)) ?? null
+    const actions = (Object.keys(bindings) as PlayerAction[]).filter(action => isGridAction(action) === onGrid)
+
+    return actions.find(action => bindings[action].some(matches)) ?? null
 }
 
 /** Whether an input marks a tile, on a grid that marks. */
 export function marksTile(bindings: Bindings, input: InputBinding): boolean {
-  return bindings.markTile.some(binding => isSameInput(binding, input))
+    return bindings.markTile.some(binding => isSameInput(binding, input))
 }
 
 export function actionForKey(bindings: Bindings, code: string): PlayerAction | null {
-  return findAction(bindings, binding => binding.type === 'key' && binding.code === code)
+    return findAction(bindings, binding => binding.type === 'key' && binding.code === code)
 }
 
 export function actionForMouseButton(bindings: Bindings, button: number): PlayerAction | null {
-  return findAction(bindings, binding => binding.type === 'mouseButton' && binding.button === button)
+    return findAction(bindings, binding => binding.type === 'mouseButton' && binding.button === button)
 }
 
 /** `deltaY` as in `WheelEvent`: negative when the wheel turns up. */
 export function actionForWheel(bindings: Bindings, deltaY: number): PlayerAction | null {
-  if (deltaY === 0) {
-    return null
-  }
-  const direction = deltaY < 0 ? 'up' : 'down'
-  return findAction(bindings, binding => binding.type === 'wheel' && binding.direction === direction)
+    if (deltaY === 0) {
+        return null
+    }
+    const direction = deltaY < 0 ? 'up' : 'down'
+
+    return findAction(bindings, binding => binding.type === 'wheel' && binding.direction === direction)
 }
 
 /** Whether two inputs, or two lists of inputs, are the same. */
 export function isSameInput<Input extends InputBinding | readonly InputBinding[]>(first: Input, second: Input): boolean {
-  return JSON.stringify(first) === JSON.stringify(second)
+    return JSON.stringify(first) === JSON.stringify(second)
 }
 
 /**
@@ -161,7 +165,7 @@ export function isSameInput<Input extends InputBinding | readonly InputBinding[]
  * key is the browser's or the system's shortcut. The modifier keys themselves may be bound.
  */
 export function isPlainKeyPress(event: KeyboardEvent): boolean {
-  return !(event.ctrlKey || event.altKey || event.metaKey) || /^(Control|Alt|Meta|Shift|OS)/.test(event.code)
+    return !(event.ctrlKey || event.altKey || event.metaKey) || /^(Control|Alt|Meta|Shift|OS)/.test(event.code)
 }
 
 /**
@@ -169,26 +173,27 @@ export function isPlainKeyPress(event: KeyboardEvent): boolean {
  * a grid's from another of the grid's. Returns new bindings.
  */
 export function rebind(bindings: Bindings, action: PlayerAction, input: InputBinding): Bindings {
-  const actions = Object.keys(bindings) as PlayerAction[]
-  const withoutInput = Object.fromEntries(
-    actions.map(candidate => [
-      candidate,
-      isGridAction(candidate) === isGridAction(action)
-        ? bindings[candidate].filter(binding => !isSameInput(binding, input))
-        : bindings[candidate],
-    ]),
-  ) as Record<PlayerAction, InputBinding[]>
-  return { ...withoutInput, [action]: [...withoutInput[action], input] }
+    const actions = Object.keys(bindings) as PlayerAction[]
+    const withoutInput = Object.fromEntries(
+        actions.map(candidate => [
+            candidate,
+            isGridAction(candidate) === isGridAction(action)
+                ? bindings[candidate].filter(binding => !isSameInput(binding, input))
+                : bindings[candidate],
+        ]),
+    ) as Record<PlayerAction, InputBinding[]>
+
+    return { ...withoutInput, [action]: [...withoutInput[action], input] }
 }
 
 /** Removes an input from an action. */
 export function unbind(bindings: Bindings, action: PlayerAction, input: InputBinding): Bindings {
-  return { ...bindings, [action]: bindings[action].filter(binding => !isSameInput(binding, input)) }
+    return { ...bindings, [action]: bindings[action].filter(binding => !isSameInput(binding, input)) }
 }
 
 /** The action that has the input among those of its kind, if any: the one it is taken from when given to `action`. */
 export function actionOf(bindings: Bindings, input: InputBinding, action: PlayerAction): PlayerAction | null {
-  return findAction(bindings, binding => isSameInput(binding, input), isGridAction(action))
+    return findAction(bindings, binding => isSameInput(binding, input), isGridAction(action))
 }
 
 const MOUSE_BUTTON_NAMES = Object.fromEntries(Object.entries(MOUSE_BUTTON).map(([name, button]) => [button, name])) as
@@ -199,19 +204,22 @@ const MOUSE_BUTTON_NAMES = Object.fromEntries(Object.entries(MOUSE_BUTTON).map((
  * keyboard where the browser tells it (`layout`), else after the US layout, which `code` follows.
  */
 export function describeInput(input: InputBinding, locale: Locale, layout: KeyboardLayout | null): string {
-  const names = inputMessages[locale]
-  switch (input.type) {
-    case 'key': {
-      const keypadKey = /^Numpad(.+)$/.exec(input.code)?.[1]
-      return names.keys[input.code]
+    const names = inputMessages[locale]
+
+    switch (input.type) {
+        case 'key': {
+            const keypadKey = /^Numpad(.+)$/.exec(input.code)?.[1]
+
+            return names.keys[input.code]
         ?? printedOn(layout, input.code)?.replace(/^[a-z]$/, letter => letter.toUpperCase())
         ?? (keypadKey === undefined ? input.code.replace(/^(Key|Digit)/, '') : names.keypadKey(names.keypadSymbols[keypadKey] ?? keypadKey))
+        }
+        case 'mouseButton': {
+            const buttonName = MOUSE_BUTTON_NAMES[input.button]
+
+            return buttonName === undefined ? names.mouseButton(input.button + 1) : names.mouseButtons[buttonName]
+        }
+        case 'wheel':
+            return input.direction === 'up' ? names.wheelUp : names.wheelDown
     }
-    case 'mouseButton': {
-      const buttonName = MOUSE_BUTTON_NAMES[input.button]
-      return buttonName === undefined ? names.mouseButton(input.button + 1) : names.mouseButtons[buttonName]
-    }
-    case 'wheel':
-      return input.direction === 'up' ? names.wheelUp : names.wheelDown
-  }
 }

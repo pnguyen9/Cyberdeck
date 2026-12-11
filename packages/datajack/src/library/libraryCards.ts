@@ -6,22 +6,24 @@ export type SaveOrProgress = { save: SaveData } | { progress: ProgressData } | n
 
 /** A save, or a game's progress, read from a file's text. Null for anything else. */
 export function readSaveOrProgress(text: string): SaveOrProgress {
-  try {
-    const value: unknown = JSON.parse(text)
-    const save = parseSave(value)
-    if (save !== null) {
-      return { save }
+    try {
+        const value: unknown = JSON.parse(text)
+        const save = parseSave(value)
+
+        if (save !== null) {
+            return { save }
+        }
+        const progress = parseProgress(value)
+
+        return progress === null ? null : { progress }
+    } catch {
+        return null
     }
-    const progress = parseProgress(value)
-    return progress === null ? null : { progress }
-  } catch {
-    return null
-  }
 }
 
 /** A save or a game's progress among files dropped, known by its `.json` name: when there is one, it alone is opened. */
 export function droppedSave<Dropped extends { name: string }>(files: readonly Dropped[]): Dropped | undefined {
-  return files.find(file => file.name.toLowerCase().endsWith('.json'))
+    return files.find(file => file.name.toLowerCase().endsWith('.json'))
 }
 
 /**
@@ -31,10 +33,10 @@ export function droppedSave<Dropped extends { name: string }>(files: readonly Dr
  * - the story's first.
  */
 export function gameLanguage(entry: Pick<LibraryEntry, 'languages'>, kept: string | undefined, locale: string): string {
-  if (kept !== undefined && entry.languages.includes(kept)) {
-    return kept
-  }
-  return entry.languages.find(language => language.split('-')[0] === locale) ?? entry.languages[0] ?? locale
+    if (kept !== undefined && entry.languages.includes(kept)) {
+        return kept
+    }
+    return entry.languages.find(language => language.split('-')[0] === locale) ?? entry.languages[0] ?? locale
 }
 
 /**
@@ -42,41 +44,42 @@ export function gameLanguage(entry: Pick<LibraryEntry, 'languages'>, kept: strin
  * resumed in the game's own language.
  */
 export function resumeLanguage(entry: Pick<LibraryEntry, 'languages'>, save: SaveData | null, gameOwn: string): string {
-  return save?.language !== undefined && entry.languages.includes(save.language) ? save.language : gameOwn
+    return save?.language !== undefined && entry.languages.includes(save.language) ? save.language : gameOwn
 }
 
 /** A game's card in the library: its chapters, what the profile reached, its autosave and its language. */
 export interface LibraryCard {
-  entry: LibraryEntry
-  installedCount: number
-  listedCount: number
-  /** The titles of the chapters left out, for those whose author shows them. */
-  missing: string[]
-  autosave: SaveData | null
-  hasMap: boolean
-  endingsReached: number
-  language: string
-  /** Each language by its own name, as players look for theirs. */
-  languageNames: { code: string; name: string }[]
-  illustrationsSeen: number
+    entry: LibraryEntry
+    installedCount: number
+    listedCount: number
+    /** The titles of the chapters left out, for those whose author shows them. */
+    missing: string[]
+    autosave: SaveData | null
+    hasMap: boolean
+    endingsReached: number
+    language: string
+    /** Each language by its own name, as players look for theirs. */
+    languageNames: { code: string; name: string }[]
+    illustrationsSeen: number
 }
 
 export function libraryCard(entry: LibraryEntry, autosave: SaveData | null, progress: ProgressData | null, locale: string): LibraryCard {
-  const installed = entry.chapters.filter(chapter => chapter.included)
-  // Chapters left out that their author keeps quiet about are not counted either.
-  const listedCount = entry.chapters.filter(chapter => chapter.included || chapter.listed !== false).length
-  // Chapters left out without their titles, as their author may choose, are only counted.
-  const missing = entry.chapters.flatMap(chapter => chapter.included || chapter.title === null ? [] : [chapter.title])
-  return {
-    entry,
-    installedCount: installed.length,
-    listedCount,
-    missing,
-    autosave,
-    hasMap: (progress?.points.length ?? 0) > 0,
-    endingsReached: progress?.endingIds.length ?? 0,
-    language: gameLanguage(entry, progress?.language, locale),
-    languageNames: entry.languages.map(language => ({ code: language, name: languageName(language, language) ?? language })),
-    illustrationsSeen: progress?.illustrationIds.length ?? 0,
-  }
+    const installed = entry.chapters.filter(chapter => chapter.included)
+    // Chapters left out that their author keeps quiet about are not counted either.
+    const listedCount = entry.chapters.filter(chapter => chapter.included || chapter.listed !== false).length
+    // Chapters left out without their titles, as their author may choose, are only counted.
+    const missing = entry.chapters.flatMap(chapter => chapter.included || chapter.title === null ? [] : [chapter.title])
+
+    return {
+        entry,
+        installedCount: installed.length,
+        listedCount,
+        missing,
+        autosave,
+        hasMap: (progress?.points.length ?? 0) > 0,
+        endingsReached: progress?.endingIds.length ?? 0,
+        language: gameLanguage(entry, progress?.language, locale),
+        languageNames: entry.languages.map(language => ({ code: language, name: languageName(language, language) ?? language })),
+        illustrationsSeen: progress?.illustrationIds.length ?? 0,
+    }
 }

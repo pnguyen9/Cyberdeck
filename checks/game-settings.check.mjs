@@ -25,107 +25,110 @@ const scope = page => page.evaluate(`(() => {
   ]
 })()`)
 const accessibility = page =>
-  page.evaluate(`[...document.querySelectorAll('.category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
+    page.evaluate(`[...document.querySelectorAll('.category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
 const pick = (page, text) =>
-  page.evaluate(
-    `[...document.querySelectorAll('.choice-button')].find(button => button.textContent.trim() === ${JSON.stringify(text)}).click()`,
-  )
+    page.evaluate(
+        `[...document.querySelectorAll('.choice-button')].find(button => button.textContent.trim() === ${JSON.stringify(text)}).click()`,
+    )
 
 export default async function check(page, { url, serve }) {
-  await createProjectWithStory(page, await serve('cyberdeck'), 'Own settings', STORY)
-  const archive = await exportGame(page, 'own-settings.zip')
-  await createProfile(page, url, 'Pascal')
-  await installGame(page, archive)
-  await openGame(page)
+    await createProjectWithStory(page, await serve('cyberdeck'), 'Own settings', STORY)
+    const archive = await exportGame(page, 'own-settings.zip')
 
-  await page.clickButton('Settings', '.game .link-button')
-  await page.waitFor('.settings-screen .overlay')
-  page.check('a game uses the profile settings at first', await scope(page), [
-    'Settings for Own settings:',
-    'the profile’s, for every game',
-  ])
-  await page.evaluate(
-    `[...document.querySelectorAll('.scope label')].find(label => label.textContent.trim() === 'its own').querySelector('input').click()`,
-  )
-  await pause(200)
-  await accessibility(page)
-  await pause(100)
-  await pick(page, 'Stays put')
-  await pause(200)
-  page.check(
-    'given its own, it changes for that game',
-    [await scope(page), await motion(page)],
-    [['Settings for Own settings:', 'its own'], 'Stays put'],
-  )
-  await page.press('Escape')
-  await pause(300)
+    await createProfile(page, url, 'Pascal')
+    await installGame(page, archive)
+    await openGame(page)
 
-  await page.clickButton('Settings', '.header-tools .button')
-  await page.waitFor('.settings-screen .overlay')
-  await accessibility(page)
-  await pause(100)
-  page.check('the profile keeps its own, with no game named', [await scope(page), await motion(page)], [null, 'Slides to who speaks'])
-  await page.press('Escape')
-  await pause(300)
+    await page.clickButton('Settings', '.game .link-button')
+    await page.waitFor('.settings-screen .overlay')
+    page.check('a game uses the profile settings at first', await scope(page), [
+        'Settings for Own settings:',
+        'the profile’s, for every game',
+    ])
+    await page.evaluate(
+        `[...document.querySelectorAll('.scope label')].find(label => label.textContent.trim() === 'its own').querySelector('input').click()`,
+    )
+    await pause(200)
+    await accessibility(page)
+    await pause(100)
+    await pick(page, 'Stays put')
+    await pause(200)
+    page.check(
+        'given its own, it changes for that game',
+        [await scope(page), await motion(page)],
+        [['Settings for Own settings:', 'its own'], 'Stays put'],
+    )
+    await page.press('Escape')
+    await pause(300)
 
-  await page.clickButton('Play', '.button')
-  await page.waitFor('.viewport .text')
-  await pause(600)
-  await page.evaluate(
-    `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Settings').click()`,
-  )
-  await pause(300)
-  await accessibility(page)
-  await pause(100)
-  page.check(
-    'in the game, its own settings',
-    [await scope(page), await motion(page)],
-    [['Settings for Own settings:', 'its own'], 'Stays put'],
-  )
-  await page.evaluate(`[...document.querySelectorAll('.scope label')]
+    await page.clickButton('Settings', '.header-tools .button')
+    await page.waitFor('.settings-screen .overlay')
+    await accessibility(page)
+    await pause(100)
+    page.check('the profile keeps its own, with no game named', [await scope(page), await motion(page)], [null, 'Slides to who speaks'])
+    await page.press('Escape')
+    await pause(300)
+
+    await page.clickButton('Play', '.button')
+    await page.waitFor('.viewport .text')
+    await pause(600)
+    await page.evaluate(
+        `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Settings').click()`,
+    )
+    await pause(300)
+    await accessibility(page)
+    await pause(100)
+    page.check(
+        'in the game, its own settings',
+        [await scope(page), await motion(page)],
+        [['Settings for Own settings:', 'its own'], 'Stays put'],
+    )
+    await page.evaluate(`[...document.querySelectorAll('.scope label')]
     .find(label => label.textContent.trim() === 'the profile’s, for every game')
     .querySelector('input')
     .click()`)
-  await pause(200)
-  page.check(
-    'back to the profile settings, its own set aside',
-    [await scope(page), await motion(page)],
-    [['Settings for Own settings:', 'the profile’s, for every game'], 'Slides to who speaks'],
-  )
-  await page.evaluate(
-    `[...document.querySelectorAll('.scope label')].find(label => label.textContent.trim() === 'its own').querySelector('input').click()`,
-  )
-  await pause(200)
-  page.check(
-    'its own again, as they were',
-    [await scope(page), await motion(page)],
-    [['Settings for Own settings:', 'its own'], 'Stays put'],
-  )
+    await pause(200)
+    page.check(
+        'back to the profile settings, its own set aside',
+        [await scope(page), await motion(page)],
+        [['Settings for Own settings:', 'the profile’s, for every game'], 'Slides to who speaks'],
+    )
+    await page.evaluate(
+        `[...document.querySelectorAll('.scope label')].find(label => label.textContent.trim() === 'its own').querySelector('input').click()`,
+    )
+    await pause(200)
+    page.check(
+        'its own again, as they were',
+        [await scope(page), await motion(page)],
+        [['Settings for Own settings:', 'its own'], 'Stays put'],
+    )
 
-  await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Interface size"] .choice-button')]
+    await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Interface size"] .choice-button')]
     .find(button => button.textContent.trim() === '150%')
     .click()`)
-  await pause(200)
-  await page.press('Escape')
-  await pause(300)
-  for (let press = 0; press < 4 && !(await page.evaluate(`!!document.querySelector('.viewport .option')`)); press++) {
-    await page.press(' ')
-    await pause(500)
-  }
-  await pickOption(page, 'Wave')
-  await pause(500)
+    await pause(200)
+    await page.press('Escape')
+    await pause(300)
 
-  // Reloaded, no game has been played: the map opened from the library reads the game's own settings.
-  await page.reload()
-  await page.waitFor('.play-profile, .library')
-  if (await page.evaluate(`!!document.querySelector('.play-profile')`)) {
-    await playProfile(page, 'Pascal')
-  }
-  await openGame(page)
-  await page.clickButton('Map', '.button')
-  await page.waitFor('.map-screen')
-  await pause(300)
-  page.check('its map, from the library, at its own interface size and one window tall', await page.evaluate(`(() => {
+    for (let press = 0; press < 4 && !(await page.evaluate(`!!document.querySelector('.viewport .option')`)); press++) {
+        await page.press(' ')
+        await pause(500)
+    }
+    await pickOption(page, 'Wave')
+    await pause(500)
+
+    // Reloaded, no game has been played: the map opened from the library reads the game's own settings.
+    await page.reload()
+    await page.waitFor('.play-profile, .library')
+
+    if (await page.evaluate(`!!document.querySelector('.play-profile')`)) {
+        await playProfile(page, 'Pascal')
+    }
+    await openGame(page)
+    await page.clickButton('Map', '.button')
+    await page.waitFor('.map-screen')
+    await pause(300)
+    page.check('its map, from the library, at its own interface size and one window tall', await page.evaluate(`(() => {
     const map = document.querySelector('.map-screen')
     return [
       getComputedStyle(map).zoom,
@@ -133,5 +136,5 @@ export default async function check(page, { url, serve }) {
       document.documentElement.scrollHeight <= window.innerHeight
     ]
   })()`), ['1.5', true, true])
-  await page.screenshot('map-150')
+    await page.screenshot('map-150')
 }

@@ -11,14 +11,14 @@ import { createProject, pause } from './harness.mjs'
 
 const samples = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'sample')
 const SAMPLES = [
-  ['Sakura Week', 'sakura-week', 'sakura-week'],
-  ['Knee-Deep', 'knee-deep', 'knee-deep'],
-  ['Battle', 'minigames/battle', 'battle'],
-  ['Blackjack', 'minigames/blackjack', 'blackjack'],
-  ['Minesweeper', 'minigames/minesweeper', 'minesweeper'],
-  ['Pairs', 'minigames/pairs', 'pairs'],
-  ['Rock, paper, scissors', 'minigames/rock-paper-scissors', 'rock-paper-scissors'],
-  ['Virtual pet', 'minigames/virtual-pet', 'virtual-pet'],
+    ['Sakura Week', 'sakura-week', 'sakura-week'],
+    ['Knee-Deep', 'knee-deep', 'knee-deep'],
+    ['Battle', 'minigames/battle', 'battle'],
+    ['Blackjack', 'minigames/blackjack', 'blackjack'],
+    ['Minesweeper', 'minigames/minesweeper', 'minesweeper'],
+    ['Pairs', 'minigames/pairs', 'pairs'],
+    ['Rock, paper, scissors', 'minigames/rock-paper-scissors', 'rock-paper-scissors'],
+    ['Virtual pet', 'minigames/virtual-pet', 'virtual-pet'],
 ]
 
 /** The text of every page of every chapter, then every scene, of the project of that name; null while it has none. */
@@ -58,47 +58,51 @@ const pagesOf = (page, name) => page.evaluate(`(async () => {
 })()`)
 
 export default async function check(page, { url }) {
-  for (const [name, folder, id] of SAMPLES) {
-    await page.navigate(url)
-    await page.waitFor('.samples .sample')
-    await page.evaluate(`[...document.querySelectorAll('.samples .sample')]
+    for (const [name, folder, id] of SAMPLES) {
+        await page.navigate(url)
+        await page.waitFor('.samples .sample')
+        await page.evaluate(`[...document.querySelectorAll('.samples .sample')]
       .find(card => card.querySelector('h3').textContent === ${JSON.stringify(name)})
       .querySelector('button')
       .click()`)
-    await page.waitFor('.tab', 60000)
-    await pause(500)
+        await page.waitFor('.tab', 60000)
+        await pause(500)
 
-    await createProject(page, url, `Imported ${name}`)
-    await page.setValue('.import .source', readFileSync(join(samples, folder, `${id}.txt`), 'utf8'))
-    await pause(1500)
-    await page.waitUntil(`document.querySelector('.import-actions .button:not([disabled])') !== null`, 60000)
-    await page.clickButton('Import', '.import-actions .button')
-    await page.waitUntil(`(async () => true)()`)
-    let imported = null
-    for (let attempt = 0; attempt < 120 && imported === null; attempt++) {
-      await pause(500)
-      imported = await pagesOf(page, `Imported ${name}`)
+        await createProject(page, url, `Imported ${name}`)
+        await page.setValue('.import .source', readFileSync(join(samples, folder, `${id}.txt`), 'utf8'))
+        await pause(1500)
+        await page.waitUntil(`document.querySelector('.import-actions .button:not([disabled])') !== null`, 60000)
+        await page.clickButton('Import', '.import-actions .button')
+        await page.waitUntil(`(async () => true)()`)
+        let imported = null
+
+        for (let attempt = 0; attempt < 120 && imported === null; attempt++) {
+            await pause(500)
+            imported = await pagesOf(page, `Imported ${name}`)
+        }
+        const built = await pagesOf(page, name)
+        const differences = []
+
+        for (const [index, pages] of (built ?? []).entries()) {
+            const others = imported?.[index] ?? []
+
+            if (pages.length !== others.length || pages.some((text, number) => text !== others[number])) {
+                const first = pages.findIndex((text, number) => text !== others[number])
+                const counts = `${pages.length} pages built in, ${others.length} imported`
+                const firstDifference = `${JSON.stringify(pages[first])} against ${JSON.stringify(others[first])}`
+
+                differences.push(`document ${index}: ${counts}; the first to differ is page ${first}: ${firstDifference}`)
+            }
+        }
+        page.check(
+            `${name}: the built-in archive has as many chapters and scenes as the text imported`,
+            [built?.length ?? null, built?.length === imported?.length],
+            [imported?.length ?? 0, true],
+        )
+        page.check(
+            `${name}: every page of the built-in archive ends where the imported one does (${(built ?? []).flat().length} pages)`,
+            differences.slice(0, 3),
+            [],
+        )
     }
-    const built = await pagesOf(page, name)
-    const differences = []
-    for (const [index, pages] of (built ?? []).entries()) {
-      const others = imported?.[index] ?? []
-      if (pages.length !== others.length || pages.some((text, number) => text !== others[number])) {
-        const first = pages.findIndex((text, number) => text !== others[number])
-        const counts = `${pages.length} pages built in, ${others.length} imported`
-        const firstDifference = `${JSON.stringify(pages[first])} against ${JSON.stringify(others[first])}`
-        differences.push(`document ${index}: ${counts}; the first to differ is page ${first}: ${firstDifference}`)
-      }
-    }
-    page.check(
-      `${name}: the built-in archive has as many chapters and scenes as the text imported`,
-      [built?.length ?? null, built?.length === imported?.length],
-      [imported?.length ?? 0, true],
-    )
-    page.check(
-      `${name}: every page of the built-in archive ends where the imported one does (${(built ?? []).flat().length} pages)`,
-      differences.slice(0, 3),
-      [],
-    )
-  }
 }

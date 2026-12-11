@@ -3,9 +3,9 @@ declare const __APP_VERSION__: string
 
 /** What the stage reads of Vite's `import.meta.env`: whether the page comes from the development server. */
 interface ImportMetaEnv {
-  readonly DEV: boolean
+    readonly DEV: boolean
 }
 
 interface ImportMeta {
-  readonly env: ImportMetaEnv
+    readonly env: ImportMetaEnv
 }

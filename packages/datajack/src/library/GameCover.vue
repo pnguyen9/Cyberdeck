@@ -4,20 +4,20 @@ defineProps<{ name: string; coverUrl: string | null }>()
 </script>
 
 <template>
-  <span
-    class="cover"
-    :class="{ placeholder: coverUrl === null }"
-  >
-    <img
-      v-if="coverUrl !== null"
-      :src="coverUrl"
-      alt=""
-    >
     <span
-      v-else
-      aria-hidden="true"
-    >{{ name.charAt(0) }}</span>
-  </span>
+        class="cover"
+        :class="{ placeholder: coverUrl === null }"
+    >
+        <img
+            v-if="coverUrl !== null"
+            :src="coverUrl"
+            alt=""
+        >
+        <span
+            v-else
+            aria-hidden="true"
+        >{{ name.charAt(0) }}</span>
+    </span>
 </template>
 
 <style scoped>

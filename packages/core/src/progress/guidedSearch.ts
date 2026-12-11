@@ -20,84 +20,97 @@ type Requirement =
  * plays the paths whose values come nearest to what the target needs first, each state once.
  */
 export function findGuidedPath(
-  story: PlayableStory,
-  targetNodeId: string,
-  memory: ExploringMemory = { memoryIds: [], endingIds: [] },
+    story: PlayableStory,
+    targetNodeId: string,
+    memory: ExploringMemory = { memoryIds: [], endingIds: [] },
 ): string[] | null {
-  const requirements = requirementsOf(story, targetNodeId)
-  const target = story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)).find(node => node.id === targetNodeId)
-  if (target === undefined) {
-    return null
-  }
-  const isTarget = (runtime: StoryRuntime) => {
-    const step = runtime.snapshot.step
-    return target.type === 'ending'
-      ? step.type === 'end' && step.endingId === target.endingId
-      : step.type === 'choice' && step.choice.id === targetNodeId
-  }
-  const budget: StopBudget = { stops: MAXIMUM_STOPS }
-  const scoreOf = (state: RuntimeState) => requirements.reduce((score, requirement) => score + nearness(requirement, state), 0)
+    const requirements = requirementsOf(story, targetNodeId)
+    const target = story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)).find(node => node.id === targetNodeId)
 
-  const explored = new Set<string>()
-  let waiting: { runtime: StoryRuntime; optionIds: string[]; score: number }[] = [
-    { runtime: startedRuntime(story, memory), optionIds: [], score: 0 },
-  ]
-  try {
-    while (waiting.length > 0 && budget.stops > 0) {
-      // The most promising path comes first. Of two alike, the shorter one does.
-      waiting.sort((first, second) => second.score - first.score || first.optionIds.length - second.optionIds.length)
-      const { runtime, optionIds } = required(waiting.shift())
-      playToNextStop(runtime, budget)
-      if (isTarget(runtime)) {
-        return optionIds
-      }
-      const step = runtime.snapshot.step
-      if (step.type !== 'choice') {
-        continue
-      }
-      const state = runtime.exportState()
-      const key = stateKeyOf(story, state, step.choice.id)
-      if (explored.has(key)) {
-        continue
-      }
-      explored.add(key)
-      for (const option of step.choice.options) {
-        const branch = branchFrom(story, memory, runtime, state, option.id, budget)
-        waiting.push({ runtime: branch, optionIds: [...optionIds, option.id], score: scoreOf(branch.exportState()) })
-      }
-      // Only the most promising paths are kept waiting: a story of many choices has too many.
-      if (waiting.length > MAXIMUM_WAITING) {
-        waiting = waiting.sort((first, second) => second.score - first.score).slice(0, MAXIMUM_WAITING / 2)
-      }
+    if (target === undefined) {
+        return null
     }
-  } catch {
+    const isTarget = (runtime: StoryRuntime) => {
+        const step = runtime.snapshot.step
+
+        return target.type === 'ending'
+            ? step.type === 'end' && step.endingId === target.endingId
+            : step.type === 'choice' && step.choice.id === targetNodeId
+    }
+    const budget: StopBudget = { stops: MAXIMUM_STOPS }
+    const scoreOf = (state: RuntimeState) => requirements.reduce((score, requirement) => score + nearness(requirement, state), 0)
+
+    const explored = new Set<string>()
+    let waiting: { runtime: StoryRuntime; optionIds: string[]; score: number }[] = [
+        { runtime: startedRuntime(story, memory), optionIds: [], score: 0 },
+    ]
+
+    try {
+        while (waiting.length > 0 && budget.stops > 0) {
+            // The most promising path comes first. Of two alike, the shorter one does.
+            waiting.sort((first, second) => second.score - first.score || first.optionIds.length - second.optionIds.length)
+            const { runtime, optionIds } = required(waiting.shift())
+
+            playToNextStop(runtime, budget)
+
+            if (isTarget(runtime)) {
+                return optionIds
+            }
+            const step = runtime.snapshot.step
+
+            if (step.type !== 'choice') {
+                continue
+            }
+            const state = runtime.exportState()
+            const key = stateKeyOf(story, state, step.choice.id)
+
+            if (explored.has(key)) {
+                continue
+            }
+            explored.add(key)
+
+            for (const option of step.choice.options) {
+                const branch = branchFrom(story, memory, runtime, state, option.id, budget)
+
+                waiting.push({ runtime: branch, optionIds: [...optionIds, option.id], score: scoreOf(branch.exportState()) })
+            }
+
+            // Only the most promising paths are kept waiting: a story of many choices has too many.
+            if (waiting.length > MAXIMUM_WAITING) {
+                waiting = waiting.sort((first, second) => second.score - first.score).slice(0, MAXIMUM_WAITING / 2)
+            }
+        }
+    } catch {
     // A path that loops without showing anything ends the search.
-  }
-  return null
+    }
+    return null
 }
 
 /** How near a state is to a requirement, from 0 to 1: a counter at 1 of the 2 it needs is halfway. */
 function nearness(requirement: Requirement, state: RuntimeState): number {
-  if (requirement.type === 'decision') {
-    const chosen = Object.hasOwn(state.decisions, requirement.decisionId) ? state.decisions[requirement.decisionId] ?? [] : []
-    return chosen.includes(requirement.valueId) ? 1 : 0
-  }
-  const count = Object.hasOwn(state.counters, requirement.counterId) ? state.counters[requirement.counterId] ?? 0 : 0
-  switch (requirement.operator) {
-    case '>=':
-    case '>': {
-      const needed = requirement.operator === '>' ? requirement.amount + 1 : requirement.amount
-      return needed <= 0 ? (count >= needed ? 1 : 0) : Math.max(0, Math.min(count / needed, 1))
+    if (requirement.type === 'decision') {
+        const chosen = Object.hasOwn(state.decisions, requirement.decisionId) ? state.decisions[requirement.decisionId] ?? [] : []
+
+        return chosen.includes(requirement.valueId) ? 1 : 0
     }
-    case '<':
-      return count < requirement.amount ? 1 : 0
-    case '<=':
-      return count <= requirement.amount ? 1 : 0
-    case '=':
-      return count === requirement.amount ? 1 : 0
-    case '!=':
-      return count !== requirement.amount ? 1 : 0
-  }
+    const count = Object.hasOwn(state.counters, requirement.counterId) ? state.counters[requirement.counterId] ?? 0 : 0
+
+    switch (requirement.operator) {
+        case '>=':
+        case '>': {
+            const needed = requirement.operator === '>' ? requirement.amount + 1 : requirement.amount
+
+            return needed <= 0 ? (count >= needed ? 1 : 0) : Math.max(0, Math.min(count / needed, 1))
+        }
+        case '<':
+            return count < requirement.amount ? 1 : 0
+        case '<=':
+            return count <= requirement.amount ? 1 : 0
+        case '=':
+            return count === requirement.amount ? 1 : 0
+        case '!=':
+            return count !== requirement.amount ? 1 : 0
+    }
 }
 
 /**
@@ -106,68 +119,74 @@ function nearness(requirement: Requirement, state: RuntimeState): number {
  * `[if: MikaBond >= 2]`).
  */
 function requirementsOf(story: PlayableStory, targetNodeId: string): Requirement[] {
-  const conditions: StoredCondition[] = []
-  for (const document of story.chapters) {
-    const around = conditionsAround(document.nodes, targetNodeId, [])
-    if (around !== null) {
-      conditions.push(...(document.condition === undefined ? [] : [document.condition]), ...around)
-      break
+    const conditions: StoredCondition[] = []
+
+    for (const document of story.chapters) {
+        const around = conditionsAround(document.nodes, targetNodeId, [])
+
+        if (around !== null) {
+            conditions.push(...(document.condition === undefined ? [] : [document.condition]), ...around)
+            break
+        }
     }
-  }
-  const requirements = conditions.flatMap(requirementsIn)
-  const options = story.chapters.flatMap((document: ChapterDocument) => flattenStoredNodes(document.nodes))
-    .flatMap(node => node.type === 'choice' ? node.options.map(option => ({ decisionId: node.decisionId, ...option })) : [])
-  const opening = requirements.flatMap(requirement => requirement.type !== 'decision' ? [] : options
-    .flatMap(option => option.decisionId === requirement.decisionId && option.valueId === requirement.valueId && option.condition !== null
-      ? requirementsIn(option.condition) : []))
-  return [...requirements, ...opening]
+    const requirements = conditions.flatMap(requirementsIn)
+    const options = story.chapters.flatMap((document: ChapterDocument) => flattenStoredNodes(document.nodes))
+        .flatMap(node => node.type === 'choice' ? node.options.map(option => ({ decisionId: node.decisionId, ...option })) : [])
+    const opening = requirements.flatMap(requirement => requirement.type !== 'decision' ? [] : options
+        .flatMap(option => option.decisionId === requirement.decisionId && option.valueId === requirement.valueId && option.condition !== null
+            ? requirementsIn(option.condition) : []))
+
+    return [...requirements, ...opening]
 }
 
 /** The conditions of the branches leading to a node, null when it is not in these nodes. */
 function conditionsAround(
-  nodes: readonly StoredNode[],
-  targetNodeId: string,
-  conditions: readonly StoredCondition[],
+    nodes: readonly StoredNode[],
+    targetNodeId: string,
+    conditions: readonly StoredCondition[],
 ): StoredCondition[] | null {
-  for (const node of nodes) {
-    if (node.id === targetNodeId) {
-      return [...conditions]
-    }
-    if (node.type === 'condition') {
-      for (const branch of node.branches) {
-        const found = conditionsAround(
-          branch.nodes,
-          targetNodeId,
-          branch.condition === null ? conditions : [...conditions, branch.condition],
-        )
-        if (found !== null) {
-          return found
+    for (const node of nodes) {
+        if (node.id === targetNodeId) {
+            return [...conditions]
         }
-      }
-    } else if (node.type === 'loop') {
-      const found = conditionsAround(node.nodes, targetNodeId, conditions)
-      if (found !== null) {
-        return found
-      }
+
+        if (node.type === 'condition') {
+            for (const branch of node.branches) {
+                const found = conditionsAround(
+                    branch.nodes,
+                    targetNodeId,
+                    branch.condition === null ? conditions : [...conditions, branch.condition],
+                )
+
+                if (found !== null) {
+                    return found
+                }
+            }
+        } else if (node.type === 'loop') {
+            const found = conditionsAround(node.nodes, targetNodeId, conditions)
+
+            if (found !== null) {
+                return found
+            }
+        }
     }
-  }
-  return null
+    return null
 }
 
 /** The requirements a condition states: every part of an `and`, the first way of an `or`. */
 function requirementsIn(condition: StoredCondition): Requirement[] {
-  switch (condition.type) {
-    case 'and':
-      return condition.conditions.flatMap(requirementsIn)
-    case 'or':
-      return condition.conditions.length === 0 ? [] : requirementsIn(required(condition.conditions[0]))
-    case 'is':
-      return condition.negated ? [] : [{ type: 'decision', decisionId: condition.decisionId, valueId: condition.valueId }]
-    case 'counter':
-      return condition.otherCounterId !== undefined
-        ? []
-        : [{ type: 'counter', counterId: condition.counterId, operator: condition.operator, amount: condition.amount }]
-    default:
-      return []
-  }
+    switch (condition.type) {
+        case 'and':
+            return condition.conditions.flatMap(requirementsIn)
+        case 'or':
+            return condition.conditions.length === 0 ? [] : requirementsIn(required(condition.conditions[0]))
+        case 'is':
+            return condition.negated ? [] : [{ type: 'decision', decisionId: condition.decisionId, valueId: condition.valueId }]
+        case 'counter':
+            return condition.otherCounterId !== undefined
+                ? []
+                : [{ type: 'counter', counterId: condition.counterId, operator: condition.operator, amount: condition.amount }]
+        default:
+            return []
+    }
 }

@@ -2,6 +2,7 @@
 import { mkdirSync, writeFileSync } from 'node:fs'
 
 const [, , outputDirectory] = process.argv
+
 mkdirSync(outputDirectory, { recursive: true })
 
 /** A desk on its two legs, its left edge at `left`. */
@@ -30,28 +31,30 @@ const rooftop = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="10
   </defs>
   <rect width="1920" height="1080" fill="url(#dusk)"/>
   ${Array.from({ length: 14 }, (_, index) => {
-    const width = 110 + (index * 37) % 90
-    const height = 260 + (index * 113) % 380
-    const left = index * 140
-    const windows = Array.from({ length: 12 }, (_, windowIndex) => {
-      if ((index + windowIndex) % 3 !== 0) {
-        return ''
-      }
-      const windowLeft = left + 20 + (windowIndex % 3) * 30
-      const windowTop = 1080 - height + 30 + Math.floor(windowIndex / 3) * 50
-      return `<rect x="${windowLeft}" y="${windowTop}" width="16" height="22" fill="#ffd166"/>`
-    }).join('')
-    return `<rect x="${left}" y="${1080 - height}" width="${width}" height="${height}" fill="#0b1026"/>${windows}`
-  }).join('')}
+        const width = 110 + (index * 37) % 90
+        const height = 260 + (index * 113) % 380
+        const left = index * 140
+        const windows = Array.from({ length: 12 }, (_, windowIndex) => {
+            if ((index + windowIndex) % 3 !== 0) {
+                return ''
+            }
+            const windowLeft = left + 20 + (windowIndex % 3) * 30
+            const windowTop = 1080 - height + 30 + Math.floor(windowIndex / 3) * 50
+
+            return `<rect x="${windowLeft}" y="${windowTop}" width="16" height="22" fill="#ffd166"/>`
+        }).join('')
+
+        return `<rect x="${left}" y="${1080 - height}" width="${width}" height="${height}" fill="#0b1026"/>${windows}`
+    }).join('')}
   <rect x="0" y="900" width="1920" height="180" fill="#2b2d42"/>
   <rect x="0" y="880" width="1920" height="24" fill="#8d99ae"/>
 </svg>`
 
 const MOUTHS = {
-  normal: 'M 270 330 Q 300 345 330 330',
-  smile: 'M 260 320 Q 300 370 340 320',
-  surprised: 'M 290 330 a 12 16 0 1 0 24 0 a 12 16 0 1 0 -24 0',
-  worried: 'M 265 345 Q 300 320 335 345',
+    normal: 'M 270 330 Q 300 345 330 330',
+    smile: 'M 260 320 Q 300 370 340 320',
+    surprised: 'M 290 330 a 12 16 0 1 0 24 0 a 12 16 0 1 0 -24 0',
+    worried: 'M 265 345 Q 300 320 335 345',
 }
 
 const sprite = (mouth, hair = '#5c3d2e', body = '#3d5a80') => `<svg xmlns="http://www.w3.org/2000/svg" width="600" height="960">
@@ -77,25 +80,27 @@ writeFileSync(`${outputDirectory}/jules.svg`, sprite(MOUTHS.smile, '#1b1b1b', '#
 
 /** A 16-bit mono WAV of the given length, each sample from its time in seconds. */
 function wav(seconds, sampleAt) {
-  const sampleRate = 22050
-  const samples = new Int16Array(Math.round(sampleRate * seconds))
-  samples.forEach((_, index) => {
-    samples[index] = Math.round(sampleAt(index / sampleRate) * 3000)
-  })
-  const header = Buffer.alloc(44)
-  header.write('RIFF', 0)
-  header.writeUInt32LE(36 + samples.byteLength, 4)
-  header.write('WAVEfmt ', 8)
-  header.writeUInt32LE(16, 16)
-  header.writeUInt16LE(1, 20)
-  header.writeUInt16LE(1, 22)
-  header.writeUInt32LE(sampleRate, 24)
-  header.writeUInt32LE(sampleRate * 2, 28)
-  header.writeUInt16LE(2, 32)
-  header.writeUInt16LE(16, 34)
-  header.write('data', 36)
-  header.writeUInt32LE(samples.byteLength, 40)
-  return Buffer.concat([header, Buffer.from(samples.buffer)])
+    const sampleRate = 22050
+    const samples = new Int16Array(Math.round(sampleRate * seconds))
+
+    samples.forEach((_, index) => {
+        samples[index] = Math.round(sampleAt(index / sampleRate) * 3000)
+    })
+    const header = Buffer.alloc(44)
+
+    header.write('RIFF', 0)
+    header.writeUInt32LE(36 + samples.byteLength, 4)
+    header.write('WAVEfmt ', 8)
+    header.writeUInt32LE(16, 16)
+    header.writeUInt16LE(1, 20)
+    header.writeUInt16LE(1, 22)
+    header.writeUInt32LE(sampleRate, 24)
+    header.writeUInt32LE(sampleRate * 2, 28)
+    header.writeUInt16LE(2, 32)
+    header.writeUInt16LE(16, 34)
+    header.write('data', 36)
+    header.writeUInt32LE(samples.byteLength, 40)
+    return Buffer.concat([header, Buffer.from(samples.buffer)])
 }
 
 // A quiet 220 Hz tone for music, and a short fading knock for a sound effect.

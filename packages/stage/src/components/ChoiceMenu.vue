@@ -8,21 +8,20 @@ import { stepFocus } from '../useDialogFocus'
 import { useScrollEdges } from '../useScrollEdges'
 
 const props = defineProps<{
-  choice: StoredChoice
-  /** For a timed choice: the time left and the whole time, which the bar shows running out. */
-  time?: { leftMs: number; limitMs: number } | null
-  scheduler: Scheduler
+    choice: StoredChoice
+    /** For a timed choice: the time left and the whole time, which the bar shows running out. */
+    time?: { leftMs: number; limitMs: number } | null
+    scheduler: Scheduler
 }>()
 const text = useMessages(playerMessages)
 const timeBarStyle = computed(() => props.time == null ? undefined : {
-  '--time-left': String(props.time.leftMs / props.time.limitMs),
-  animationDuration: `${String(props.time.leftMs)}ms`,
+    '--time-left': String(props.time.leftMs / props.time.limitMs),
+    animationDuration: `${String(props.time.leftMs)}ms`,
 })
 const emit = defineEmits<{ choose: [optionId: string] }>()
 /** The option taken when the time runs out, while it runs: it carries the bar and a clock, so that waiting says what it picks. */
 const waitedOptionId = computed(() =>
-  timeBarStyle.value === undefined ? null : (props.choice.options.find(option => option.timeout === true)?.id ?? null),
-)
+    timeBarStyle.value === undefined ? null : (props.choice.options.find(option => option.timeout === true)?.id ?? null))
 
 /**
  * Players press keys and click quickly to get through text. Options start unfocused and ignore
@@ -40,8 +39,9 @@ const isCompact = computed(() => props.choice.options.length >= COMPACT_FROM)
  * four columns.
  */
 const columnsBelow = computed(() => {
-  const count = props.choice.options.length
-  return count <= 3 ? count : count === 4 ? 2 : count <= 6 ? 3 : 4
+    const count = props.choice.options.length
+
+    return count <= 3 ? count : count === 4 ? 2 : count <= 6 ? 3 : 4
 })
 
 /**
@@ -50,10 +50,11 @@ const columnsBelow = computed(() => {
  */
 const menu = useTemplateRef<HTMLElement>('menu')
 const { moreUp: moreAbove, moreDown: moreBelow, measure: measureScroll } = useScrollEdges(menu)
+
 function onWheel(event: WheelEvent) {
-  if ((event.deltaY < 0 && moreAbove.value) || (event.deltaY > 0 && moreBelow.value)) {
-    event.stopPropagation()
-  }
+    if ((event.deltaY < 0 && moreAbove.value) || (event.deltaY > 0 && moreBelow.value)) {
+        event.stopPropagation()
+    }
 }
 
 const optionButtons = useTemplateRef<HTMLButtonElement[]>('optionButtons')
@@ -61,9 +62,9 @@ const isArmed = ref(false)
 let armingTimer: ScheduledTask | undefined
 
 function choose(optionId: string) {
-  if (isArmed.value) {
-    emit('choose', optionId)
-  }
+    if (isArmed.value) {
+        emit('choose', optionId)
+    }
 }
 
 /**
@@ -71,65 +72,66 @@ function choose(optionId: string) {
  * picks, as on any button. Left and right stay free for going back and forward.
  */
 function onKeydown(event: KeyboardEvent) {
-  const step = { ArrowDown: 1, ArrowUp: -1 }[event.code]
-  const buttons = optionButtons.value ?? []
-  if (step === undefined || buttons.length === 0) {
-    return
-  }
-  event.preventDefault()
-  stepFocus(buttons, step, step > 0 ? 0 : buttons.length - 1, true)
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.code]
+    const buttons = optionButtons.value ?? []
+
+    if (step === undefined || buttons.length === 0) {
+        return
+    }
+    event.preventDefault()
+    stepFocus(buttons, step, step > 0 ? 0 : buttons.length - 1, true)
 }
 
 onMounted(() => {
-  armingTimer = props.scheduler.start(() => {
-    isArmed.value = true
-  }, ARMING_DELAY_MILLISECONDS)
-  window.addEventListener('keydown', onKeydown)
+    armingTimer = props.scheduler.start(() => {
+        isArmed.value = true
+    }, ARMING_DELAY_MILLISECONDS)
+    window.addEventListener('keydown', onKeydown)
 })
 
 onUnmounted(() => {
-  armingTimer?.cancel()
-  window.removeEventListener('keydown', onKeydown)
+    armingTimer?.cancel()
+    window.removeEventListener('keydown', onKeydown)
 })
 </script>
 
 <template>
-  <div
-    ref="menu"
-    class="choice-menu"
-    :class="{ armed: isArmed, compact: isCompact, below: choice.below === true, 'more-above': moreAbove, 'more-below': moreBelow }"
-    :style="choice.below === true ? { '--columns-below': columnsBelow } : undefined"
-    role="menu"
-    @scroll="measureScroll"
-    @wheel="onWheel"
-  >
-    <button
-      v-for="option in choice.options"
-      ref="optionButtons"
-      :key="option.id"
-      class="option"
-      :class="{ waited: option.id === waitedOptionId }"
-      role="menuitem"
-      :aria-label="option.id === waitedOptionId ? text.takenWhenTimeRunsOut(option.text) : undefined"
-      @click.stop="choose(option.id)"
+    <div
+        ref="menu"
+        class="choice-menu"
+        :class="{ armed: isArmed, compact: isCompact, below: choice.below === true, 'more-above': moreAbove, 'more-below': moreBelow }"
+        :style="choice.below === true ? { '--columns-below': columnsBelow } : undefined"
+        role="menu"
+        @scroll="measureScroll"
+        @wheel="onWheel"
     >
-      <span
-        v-if="option.id === waitedOptionId"
-        class="clock"
-        aria-hidden="true"
-      >⏱ </span>{{ option.text }}
-      <span
-        v-if="option.id === waitedOptionId"
-        class="time"
-        aria-hidden="true"
-      >
-        <span
-          class="time-left"
-          :style="timeBarStyle"
-        />
-      </span>
-    </button>
-  </div>
+        <button
+            v-for="option in choice.options"
+            ref="optionButtons"
+            :key="option.id"
+            class="option"
+            :class="{ waited: option.id === waitedOptionId }"
+            role="menuitem"
+            :aria-label="option.id === waitedOptionId ? text.takenWhenTimeRunsOut(option.text) : undefined"
+            @click.stop="choose(option.id)"
+        >
+            <span
+                v-if="option.id === waitedOptionId"
+                class="clock"
+                aria-hidden="true"
+            >⏱ </span>{{ option.text }}
+            <span
+                v-if="option.id === waitedOptionId"
+                class="time"
+                aria-hidden="true"
+            >
+                <span
+                    class="time-left"
+                    :style="timeBarStyle"
+                />
+            </span>
+        </button>
+    </div>
 </template>
 
 <style scoped>

@@ -1,13 +1,13 @@
 import { computed, type ComputedRef } from 'vue'
 import {
-  countedEndingCount,
-  normalizeName,
-  RESERVED_STYLE_NAMES,
-  styleClassName,
-  type PlayableStory,
-  type StageCatalog,
-  type StoredPage,
-  type StoryRuntime,
+    countedEndingCount,
+    normalizeName,
+    RESERVED_STYLE_NAMES,
+    styleClassName,
+    type PlayableStory,
+    type StageCatalog,
+    type StoredPage,
+    type StoryRuntime,
 } from '@cyberdeck/core'
 import type { playerMessages } from '../i18n/playerMessages'
 import type { storyMessages } from '../i18n/storyMessages'
@@ -21,145 +21,150 @@ export type LockMessages = Pick<typeof playerMessages.en, 'gameModeLocked' | 'st
 export type EndMessages = Pick<typeof storyMessages.en, 'theEnd' | 'toBeContinued'>
 
 export interface PlayerScreenDependencies {
-  story: () => PlayableStory
-  catalog: Pick<StageCatalog, 'characterName' | 'nameColor' | 'frameUrl'>
-  runtime: Pick<StoryRuntime, 'withValues' | 'backlog'>
-  playback: Pick<Playback, 'snapshot' | 'screenful' | 'page' | 'errorMessage' | 'lock'>
-  isVideoPlaying: () => boolean
-  /** The name asked for. Null when no name is asked. */
-  askedName: () => string | null
-  /** The name of the counter whose number is asked. Null when no number is asked. */
-  askedNumberName: () => string | null
-  isMissingChapters: () => boolean
-  /** The endings this profile has reached over every playthrough. */
-  endingIdsReached: () => readonly string[]
-  lockMessages: () => LockMessages
-  endMessages: () => EndMessages
+    story: () => PlayableStory
+    catalog: Pick<StageCatalog, 'characterName' | 'nameColor' | 'frameUrl'>
+    runtime: Pick<StoryRuntime, 'withValues' | 'backlog'>
+    playback: Pick<Playback, 'snapshot' | 'screenful' | 'page' | 'errorMessage' | 'lock'>
+    isVideoPlaying: () => boolean
+    /** The name asked for. Null when no name is asked. */
+    askedName: () => string | null
+    /** The name of the counter whose number is asked. Null when no number is asked. */
+    askedNumberName: () => string | null
+    isMissingChapters: () => boolean
+    /** The endings this profile has reached over every playthrough. */
+    endingIdsReached: () => readonly string[]
+    lockMessages: () => LockMessages
+    endMessages: () => EndMessages
 }
 
 /** A page of full-screen text, with its speaker's plate. */
 export interface FullScreenPage {
-  id: string
-  speaker: string | null
-  speakerClasses: string[]
-  speakerColor: string | null
-  text: string
-  styles: StyledPart[]
+    id: string
+    speaker: string | null
+    speakerClasses: string[]
+    speakerColor: string | null
+    text: string
+    styles: StyledPart[]
 }
 
 /** The looks of a speaker's name plate: its classes and the colour of their name. */
 export interface PlateLooks {
-  classes: string[]
-  color: string | null
+    classes: string[]
+    color: string | null
 }
 
 export interface PlayerScreen {
-  /**
+    /**
    * The reason the player is told why they cannot go back, save or load. Null while nothing is
    * locked.
    */
-  readonly lockedNote: ComputedRef<string | null>
-  /** What screen readers announce. */
-  readonly announcement: ComputedRef<string>
-  /** The name of the ending reached. Null at an end without an ending, and before the end. */
-  readonly endingName: ComputedRef<string | null>
-  /** What an end without an ending says. */
-  readonly endWords: ComputedRef<string>
-  /** The endings this profile has reached, out of those the game counts for the player. */
-  readonly endingsReached: ComputedRef<{ reached: number; counted: number }>
-  /** The name of the page's speaker, which may be one the player gave. Null for narration. */
-  readonly speakerName: ComputedRef<string | null>
-  /** Where the speaker stands, for the name plate to sit above. Null when the speaker is not on stage. */
-  readonly speakerX: ComputedRef<number | null>
-  /** The styled parts of the page shown. */
-  readonly pageStyles: ComputedRef<StyledPart[]>
-  /** In full-screen text, the pages of the screen, up to the one shown. Null in a text box. */
-  readonly fullScreenPages: ComputedRef<FullScreenPage[] | null>
-  /** The text box as the game draws it: its style `text box` and the class `.text-box`. */
-  readonly boxClasses: ComputedRef<string[]>
-  readonly boxFrame: ComputedRef<string | null>
-  readonly plateFrame: ComputedRef<string | null>
-  /** The name plate of the page's speaker. */
-  readonly pagePlate: ComputedRef<PlateLooks>
-  /** The looks of a chapter's title card: its style `chapter title` and its class in the game's CSS. */
-  readonly chapterTitleClasses: ComputedRef<string[]>
-  /** The looks of an ending's name: its style `ending` and its class in the game's CSS. */
-  readonly endingClasses: ComputedRef<string[]>
-  /** The lines of the log: the pages and the options picked before the stop shown. */
-  logLines: () => BacklogLine[]
+    readonly lockedNote: ComputedRef<string | null>
+    /** What screen readers announce. */
+    readonly announcement: ComputedRef<string>
+    /** The name of the ending reached. Null at an end without an ending, and before the end. */
+    readonly endingName: ComputedRef<string | null>
+    /** What an end without an ending says. */
+    readonly endWords: ComputedRef<string>
+    /** The endings this profile has reached, out of those the game counts for the player. */
+    readonly endingsReached: ComputedRef<{ reached: number; counted: number }>
+    /** The name of the page's speaker, which may be one the player gave. Null for narration. */
+    readonly speakerName: ComputedRef<string | null>
+    /** Where the speaker stands, for the name plate to sit above. Null when the speaker is not on stage. */
+    readonly speakerX: ComputedRef<number | null>
+    /** The styled parts of the page shown. */
+    readonly pageStyles: ComputedRef<StyledPart[]>
+    /** In full-screen text, the pages of the screen, up to the one shown. Null in a text box. */
+    readonly fullScreenPages: ComputedRef<FullScreenPage[] | null>
+    /** The text box as the game draws it: its style `text box` and the class `.text-box`. */
+    readonly boxClasses: ComputedRef<string[]>
+    readonly boxFrame: ComputedRef<string | null>
+    readonly plateFrame: ComputedRef<string | null>
+    /** The name plate of the page's speaker. */
+    readonly pagePlate: ComputedRef<PlateLooks>
+    /** The looks of a chapter's title card: its style `chapter title` and its class in the game's CSS. */
+    readonly chapterTitleClasses: ComputedRef<string[]>
+    /** The looks of an ending's name: its style `ending` and its class in the game's CSS. */
+    readonly endingClasses: ComputedRef<string[]>
+    /** The lines of the log: the pages and the options picked before the stop shown. */
+    logLines: () => BacklogLine[]
 }
 
 /** What the player's screen shows and announces of where the story stands, in the game's looks. */
 export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerScreen {
-  const { story, catalog, runtime, playback } = dependencies
-  const { snapshot, page } = playback
+    const { story, catalog, runtime, playback } = dependencies
+    const { snapshot, page } = playback
 
-  /** A character's name, which may be one the player gave: `{Hero}`. */
-  const characterName = (characterId: string) => runtime.withValues(catalog.characterName(characterId))
-  const stylesById = computed(() => new Map(story().project.styles.map(style => [style.id, style])))
+    /** A character's name, which may be one the player gave: `{Hero}`. */
+    const characterName = (characterId: string) => runtime.withValues(catalog.characterName(characterId))
+    const stylesById = computed(() => new Map(story().project.styles.map(style => [style.id, style])))
 
-  /** The styled parts of a page, with the properties of their styles. */
-  function stylesOf(shownPage: StoredPage): StyledPart[] {
-    return (shownPage.styles ?? []).map(span => {
-      const style = stylesById.value.get(span.styleId)
-      return {
-        start: span.start,
-        end: span.end,
-        properties: style?.properties ?? [],
-        ...(style === undefined ? {} : { authorClass: `author-${styleClassName(style.name)}` }),
-      }
-    })
-  }
+    /** The styled parts of a page, with the properties of their styles. */
+    function stylesOf(shownPage: StoredPage): StyledPart[] {
+        return (shownPage.styles ?? []).map(span => {
+            const style = stylesById.value.get(span.styleId)
 
-  /** The looks of a reserved style, `chapter title` or `ending`: its properties, and its class in the game's CSS. */
-  function reservedStyleClasses(styleName: string): string[] {
-    const style = story().project.styles.find(candidate => normalizeName(candidate.name) === normalizeName(styleName))
-    return [...(style?.properties ?? []).map(property => `style-${property}`), `author-${styleClassName(styleName)}`]
-  }
+            return {
+                start: span.start,
+                end: span.end,
+                properties: style?.properties ?? [],
+                ...(style === undefined ? {} : { authorClass: `author-${styleClassName(style.name)}` }),
+            }
+        })
+    }
 
-  const plateClasses = computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.namePlate))
-  /**
+    /** The looks of a reserved style, `chapter title` or `ending`: its properties, and its class in the game's CSS. */
+    function reservedStyleClasses(styleName: string): string[] {
+        const style = story().project.styles.find(candidate => normalizeName(candidate.name) === normalizeName(styleName))
+
+        return [...(style?.properties ?? []).map(property => `style-${property}`), `author-${styleClassName(styleName)}`]
+    }
+
+    const plateClasses = computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.namePlate))
+
+    /**
    * A speaker's plate: the style `name plate` and the class `.name-plate`, then the character's own
    * style or class, `.marie`, and the colour given to their name.
    */
-  function plateLooksOf(characterId: string | null): PlateLooks {
-    return characterId === null
-      ? { classes: [], color: null }
-      : {
-          classes: [...plateClasses.value, ...reservedStyleClasses(catalog.characterName(characterId))],
-          color: catalog.nameColor(characterId),
-        }
-  }
+    function plateLooksOf(characterId: string | null): PlateLooks {
+        return characterId === null
+            ? { classes: [], color: null }
+            : {
+                classes: [...plateClasses.value, ...reservedStyleClasses(catalog.characterName(characterId))],
+                color: catalog.nameColor(characterId),
+            }
+    }
 
-  /**
+    /**
    * A part played as a game, `[game mode]`, or forward only, `[no going back]`, locks going back,
    * saving and loading. A lock `until an ending` lifts once the player has reached an ending of the
    * game.
    */
-  const lockedNote = computed((): string | null => {
-    const lock = playback.lock.value
-    return lock === null ? null
-      : lock === 'gameMode' ? dependencies.lockMessages().gameModeLocked
-      : dependencies.lockMessages().storyLocked(snapshot.value.stage.noGoingBack === 'untilEnding')
-  })
+    const lockedNote = computed((): string | null => {
+        const lock = playback.lock.value
 
-  const speakerName = computed(() => page.value?.speakerId == null ? null : characterName(page.value.speakerId))
+        return lock === null ? null
+            : lock === 'gameMode' ? dependencies.lockMessages().gameModeLocked
+                : dependencies.lockMessages().storyLocked(snapshot.value.stage.noGoingBack === 'untilEnding')
+    })
 
-  /**
+    const speakerName = computed(() => page.value?.speakerId == null ? null : characterName(page.value.speakerId))
+
+    /**
    * Usually that is the end. In a game missing chapters, it says the story goes on, in the words the
    * story last gave with `[to be continued: …]` or else in the default words.
    */
-  const endWords = computed(() => dependencies.isMissingChapters()
-    ? snapshot.value.stage.continuedText ?? dependencies.endMessages().toBeContinued
-    : dependencies.endMessages().theEnd)
-  const endingName = computed(() => {
-    const step = snapshot.value.step
-    return step.type === 'end' && step.endingId !== null
-      ? (story().project.endings.find(ending => ending.id === step.endingId)?.name ?? null)
-      : null
-  })
+    const endWords = computed(() => dependencies.isMissingChapters()
+        ? snapshot.value.stage.continuedText ?? dependencies.endMessages().toBeContinued
+        : dependencies.endMessages().theEnd)
+    const endingName = computed(() => {
+        const step = snapshot.value.step
 
-  /**
+        return step.type === 'end' && step.endingId !== null
+            ? (story().project.endings.find(ending => ending.id === step.endingId)?.name ?? null)
+            : null
+    })
+
+    /**
    * Nothing is announced while a video plays. Otherwise:
    * - each page whole as it appears, not letter by letter as it is typed;
    * - the options of a choice;
@@ -167,72 +172,76 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
    * - the end.
    * A grid announces nothing here: its tiles carry their own labels.
    */
-  const announcement = computed((): string => {
-    const step = snapshot.value.step
-    if (dependencies.isVideoPlaying()) {
-      return ''
-    }
-    switch (step.type) {
-      case 'page':
-        return speakerName.value === null ? step.page.text : `${speakerName.value}: ${step.page.text}`
-      case 'choice':
-        return step.choice.options.map(option => option.text).join(' / ')
-      case 'ask':
-        return dependencies.askedName() ?? ''
-      case 'askNumber':
-        return dependencies.askedNumberName() ?? ''
-      case 'grid':
-        return ''
-      case 'end':
-        return playback.errorMessage.value ?? endingName.value ?? endWords.value
-    }
-  })
+    const announcement = computed((): string => {
+        const step = snapshot.value.step
 
-  const endingsReached = computed(() => {
-    const { endings } = story().project
-    const reachedIds = dependencies.endingIdsReached()
-    return {
-      reached: endings.filter(ending => reachedIds.includes(ending.id)).length,
-      counted: countedEndingCount(endings, story().uncountedEndingIds, reachedIds),
-    }
-  })
+        if (dependencies.isVideoPlaying()) {
+            return ''
+        }
 
-  return {
-    lockedNote,
-    announcement,
-    endingName,
-    endWords,
-    endingsReached,
-    speakerName,
-    speakerX: computed(() => snapshot.value.stage.characters.find(onStage => onStage.characterId === page.value?.speakerId)?.x ?? null),
-    pageStyles: computed(() => page.value === null ? [] : stylesOf(page.value)),
-    fullScreenPages: computed(() => snapshot.value.stage.textMode !== 'full'
-      ? null
-      : playback.screenful.value.map(shownPage => {
-        const plate = plateLooksOf(shownPage.speakerId)
+        switch (step.type) {
+            case 'page':
+                return speakerName.value === null ? step.page.text : `${speakerName.value}: ${step.page.text}`
+            case 'choice':
+                return step.choice.options.map(option => option.text).join(' / ')
+            case 'ask':
+                return dependencies.askedName() ?? ''
+            case 'askNumber':
+                return dependencies.askedNumberName() ?? ''
+            case 'grid':
+                return ''
+            case 'end':
+                return playback.errorMessage.value ?? endingName.value ?? endWords.value
+        }
+    })
+
+    const endingsReached = computed(() => {
+        const { endings } = story().project
+        const reachedIds = dependencies.endingIdsReached()
+
         return {
-          id: shownPage.id,
-          speaker: shownPage.speakerId === null ? null : characterName(shownPage.speakerId),
-          speakerClasses: plate.classes,
-          speakerColor: plate.color,
-          text: shownPage.text,
-          styles: stylesOf(shownPage),
+            reached: endings.filter(ending => reachedIds.includes(ending.id)).length,
+            counted: countedEndingCount(endings, story().uncountedEndingIds, reachedIds),
         }
-      })),
-    boxClasses: computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.textBox)),
-    boxFrame: computed(() => catalog.frameUrl('textBox')),
-    plateFrame: computed(() => catalog.frameUrl('namePlate')),
-    pagePlate: computed(() => plateLooksOf(page.value?.speakerId ?? null)),
-    chapterTitleClasses: computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.chapterTitle)),
-    endingClasses: computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.ending)),
-    logLines: () => runtime.backlog().map(entry => entry.type === 'page'
-      ? {
-          stopIndex: entry.stopIndex,
-          speaker: entry.page.speakerId === null ? null : characterName(entry.page.speakerId),
-          text: entry.page.text,
-          styles: stylesOf(entry.page),
-          isChoice: false,
-        }
-      : { stopIndex: entry.stopIndex, speaker: null, text: entry.optionText, styles: [], isChoice: true }),
-  }
+    })
+
+    return {
+        lockedNote,
+        announcement,
+        endingName,
+        endWords,
+        endingsReached,
+        speakerName,
+        speakerX: computed(() => snapshot.value.stage.characters.find(onStage => onStage.characterId === page.value?.speakerId)?.x ?? null),
+        pageStyles: computed(() => page.value === null ? [] : stylesOf(page.value)),
+        fullScreenPages: computed(() => snapshot.value.stage.textMode !== 'full'
+            ? null
+            : playback.screenful.value.map(shownPage => {
+                const plate = plateLooksOf(shownPage.speakerId)
+
+                return {
+                    id: shownPage.id,
+                    speaker: shownPage.speakerId === null ? null : characterName(shownPage.speakerId),
+                    speakerClasses: plate.classes,
+                    speakerColor: plate.color,
+                    text: shownPage.text,
+                    styles: stylesOf(shownPage),
+                }
+            })),
+        boxClasses: computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.textBox)),
+        boxFrame: computed(() => catalog.frameUrl('textBox')),
+        plateFrame: computed(() => catalog.frameUrl('namePlate')),
+        pagePlate: computed(() => plateLooksOf(page.value?.speakerId ?? null)),
+        chapterTitleClasses: computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.chapterTitle)),
+        endingClasses: computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.ending)),
+        logLines: () => runtime.backlog().map(entry => entry.type === 'page'
+            ? {
+                stopIndex: entry.stopIndex,
+                speaker: entry.page.speakerId === null ? null : characterName(entry.page.speakerId),
+                text: entry.page.text,
+                styles: stylesOf(entry.page),
+                isChoice: false,
+            }
+            : { stopIndex: entry.stopIndex, speaker: null, text: entry.optionText, styles: [], isChoice: true }),
+    }
 }

@@ -6,8 +6,9 @@ import { createDesktopLibraryStorage } from '../../src/library/desktopLibrarySto
 const silentBridge = { invoke: () => Promise.reject(new Error('Not expected')) } as unknown as DesktopBridge
 
 describe('createDesktopLibraryStorage', () => {
-  it('reaches the installed assets under the origin it is given', async () => {
-    const storage = createDesktopLibraryStorage(silentBridge, 'app://datajack')
-    expect(await storage.assetUrl('abc.png')).toBe('app://datajack/installed-assets/abc.png')
-  })
+    it('reaches the installed assets under the origin it is given', async () => {
+        const storage = createDesktopLibraryStorage(silentBridge, 'app://datajack')
+
+        expect(await storage.assetUrl('abc.png')).toBe('app://datajack/installed-assets/abc.png')
+    })
 })

@@ -23,14 +23,14 @@ import { createBrowserMapScreen } from '../platform/browserMapScreen'
  */
 /** `closeInputs`: the player's inputs for the map, which close it as they open it. */
 const props = defineProps<{
-  story: PlayableStory
-  progress: ProgressData
-  closeLabel: string
-  ignoresLocks?: boolean
-  everyPath?: { isWhole: boolean } | null
-  switchLabel?: string
-  closeInputs?: readonly InputBinding[]
-  showsKeys?: boolean
+    story: PlayableStory
+    progress: ProgressData
+    closeLabel: string
+    ignoresLocks?: boolean
+    everyPath?: { isWhole: boolean } | null
+    switchLabel?: string
+    closeInputs?: readonly InputBinding[]
+    showsKeys?: boolean
 }>()
 const emit = defineEmits<{ play: [save: SaveData]; close: []; switch: [] }>()
 const text = useMessages(mapMessages)
@@ -49,35 +49,35 @@ const moreAt: Record<MapSide, { value: boolean }> = { left: edges.moreLeft, righ
 
 const systemLessMotion = useSystemLessMotion(useMediaQueries())
 const mapView = useMapView({
-  story: () => props.story,
-  progress: () => props.progress,
-  ignoresLocks: () => props.ignoresLocks,
-  isEveryPath: () => props.everyPath != null,
-  closeInputs: () => props.closeInputs ?? [],
-  hasMoreAt: side => moreAt[side].value,
-  lessMotion: () => systemLessMotion.value,
-  clock: usePlayerSurroundings().clock,
-  screen: createBrowserMapScreen({ screen: () => screen.value, scroller: () => scroller.value, card: cardElement }),
-  play: save => emit('play', save),
-  close: () => emit('close'),
+    story: () => props.story,
+    progress: () => props.progress,
+    ignoresLocks: () => props.ignoresLocks,
+    isEveryPath: () => props.everyPath != null,
+    closeInputs: () => props.closeInputs ?? [],
+    hasMoreAt: side => moreAt[side].value,
+    lessMotion: () => systemLessMotion.value,
+    clock: usePlayerSurroundings().clock,
+    screen: createBrowserMapScreen({ screen: () => screen.value, scroller: () => scroller.value, card: cardElement }),
+    play: save => emit('play', save),
+    close: () => emit('close'),
 })
 const {
-  map,
-  layout,
-  values,
-  valuesShownOf,
-  highlightedCurves,
-  canPlayFrom,
-  isHighlighted,
-  tabIndexOf,
-  toggleValues,
-  hideValues,
-  highlightOption,
-  clearHighlight,
-  chooseCard,
-  focusCardShown,
-  turnPage,
-  forgetTurn,
+    map,
+    layout,
+    values,
+    valuesShownOf,
+    highlightedCurves,
+    canPlayFrom,
+    isHighlighted,
+    tabIndexOf,
+    toggleValues,
+    hideValues,
+    highlightOption,
+    clearHighlight,
+    chooseCard,
+    focusCardShown,
+    turnPage,
+    forgetTurn,
 } = mapView
 
 /**
@@ -85,14 +85,14 @@ const {
  * is on the screen, where Escape closes it.
  */
 useDialogFocus(() => {
-  mapView.revealTabStop()
-  return cardElement(mapView.tabStop.value) ?? screen.value
+    mapView.revealTabStop()
+    return cardElement(mapView.tabStop.value) ?? screen.value
 })
 
 const describeKey = (code: string) => describeInput({ type: 'key', code }, locale.value, keyboardLayout.value)
 const keysHint = computed(() => ({
-  arrows: ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].map(describeKey),
-  ends: ['Home', 'End'].map(describeKey),
+    arrows: ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].map(describeKey),
+    ends: ['Home', 'End'].map(describeKey),
 }))
 const playKey = computed(() => describeKey('Enter'))
 const escapeKey = computed(() => describeKey('Escape'))
@@ -102,15 +102,16 @@ const ctrlName = useSystemFacts().operatingSystem === 'mac' ? '⌘' : 'Ctrl'
 const STRIP_ARROWS: Readonly<Record<MapSide, string>> = { left: '‹', right: '›', up: '˄', down: '˅' }
 /** A strip at each edge beyond which there is more map. */
 const strips = computed(() => {
-  const [left, right, up, down] = keysHint.value.arrows
-  const labels = { left: text.value.pageLeft, right: text.value.pageRight, up: text.value.pageUp, down: text.value.pageDown }
-  const keys = { left, right, up, down }
-  return mapView.pageSides.value.map(side => ({
-    side,
-    arrow: STRIP_ARROWS[side],
-    label: labels[side],
-    title: text.value.pageStrip(labels[side], ctrlName, keys[side] ?? ''),
-  }))
+    const [left, right, up, down] = keysHint.value.arrows
+    const labels = { left: text.value.pageLeft, right: text.value.pageRight, up: text.value.pageUp, down: text.value.pageDown }
+    const keys = { left, right, up, down }
+
+    return mapView.pageSides.value.map(side => ({
+        side,
+        arrow: STRIP_ARROWS[side],
+        label: labels[side],
+        title: text.value.pageStrip(labels[side], ctrlName, keys[side] ?? ''),
+    }))
 })
 
 /**
@@ -118,246 +119,249 @@ const strips = computed(() => {
  * an end, its name.
  */
 function cardLabel(node: MapNode): string {
-  if (node.type === 'end') {
-    return node.endingName ?? text.value.theEnd
-  }
-  return text.value.pointCard(
-    node.chapterTitle ?? text.value.untitledChapter,
-    node.decisionName,
-    canPlayFrom(node.point.save) ? playKey.value : null,
-  )
+    if (node.type === 'end') {
+        return node.endingName ?? text.value.theEnd
+    }
+    return text.value.pointCard(
+        node.chapterTitle ?? text.value.untitledChapter,
+        node.decisionName,
+        canPlayFrom(node.point.save) ? playKey.value : null,
+    )
 }
 
 function onCardKeydown(event: KeyboardEvent, node: MapNode) {
-  const use = mapView.pressCardKey(node, {
-    code: event.code,
-    isCtrl: event.ctrlKey || event.metaKey,
-    isAltOrShift: event.altKey || event.shiftKey,
-    isOnCard: event.target === event.currentTarget,
-  })
-  if (use !== 'unused') {
-    event.preventDefault()
-  }
-  if (use === 'kept') {
-    event.stopPropagation()
-  }
+    const use = mapView.pressCardKey(node, {
+        code: event.code,
+        isCtrl: event.ctrlKey || event.metaKey,
+        isAltOrShift: event.altKey || event.shiftKey,
+        isOnCard: event.target === event.currentTarget,
+    })
+
+    if (use !== 'unused') {
+        event.preventDefault()
+    }
+
+    if (use === 'kept') {
+        event.stopPropagation()
+    }
 }
 
 function onScreenKeydown(event: KeyboardEvent) {
-  const press = { code: event.code, isRepeat: event.repeat, isPlain: isPlainKeyPress(event), isTaken: event.defaultPrevented }
-  if (mapView.pressScreenKey(press)) {
-    event.preventDefault()
-  }
+    const press = { code: event.code, isRepeat: event.repeat, isPlain: isPlainKeyPress(event), isTaken: event.defaultPrevented }
+
+    if (mapView.pressScreenKey(press)) {
+        event.preventDefault()
+    }
 }
 </script>
 
 <template>
-  <div
-    ref="screen"
-    class="map-screen"
-    tabindex="-1"
-    @keydown="onScreenKeydown"
-  >
-    <header class="map-header">
-      <button
-        class="close-button"
-        @click="emit('close')"
-      >← {{ closeLabel }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
-      <h1>{{ story.project.name }} <span class="subtitle">{{ everyPath != null ? text.everyPath : text.routesExplored }}</span></h1>
-      <p
-        v-if="map.endingsTotal > 0"
-        class="endings"
-      >{{ text.endingsReached(map.endingsReached, map.endingsTotal) }}</p>
-      <button
-        v-if="switchLabel !== undefined"
-        class="close-button switch-button"
-        @click="emit('switch')"
-      >{{ switchLabel }}</button>
-      <p
-        v-if="map.nodes.length > 0"
-        id="map-keys"
-        class="keys-hint"
-      >
-        <kbd
-          v-for="arrow in keysHint.arrows"
-          :key="arrow"
-        >{{ arrow }}</kbd> {{ text.fromCardToCard }} ·
-        <kbd>{{ ctrlName }}</kbd> + <kbd
-          v-for="arrow in keysHint.arrows"
-          :key="arrow"
-        >{{ arrow }}</kbd> {{ text.turnPage }} ·
-        <kbd
-          v-for="end in keysHint.ends"
-          :key="end"
-        >{{ end }}</kbd> {{ text.startOrLastColumn }}
-      </p>
-    </header>
-    <p
-      v-if="everyPath != null && !everyPath.isWhole"
-      class="partly"
-    >{{ text.partly }}</p>
-
-    <p
-      v-if="map.nodes.length === 0"
-      class="empty"
-    >{{ text.nothingExplored }}</p>
     <div
-      v-else
-      class="map-area"
-      :style="{ '--scrollbar-right': `${scrollbarRight}px`, '--scrollbar-bottom': `${scrollbarBottom}px` }"
-    >
-      <div
-        ref="scroller"
-        class="map-scroll"
-        role="region"
-        :aria-label="everyPath != null ? text.everyPath : text.routesExplored"
-        aria-describedby="map-keys"
-        @scroll="measureScroll"
-        @wheel.passive="forgetTurn"
-        @pointerdown="forgetTurn"
-      >
-        <div
-          ref="mapContent"
-          class="map"
-          :style="{ width: `${layout.width}px`, height: `${layout.height}px` }"
-        >
-          <svg
-            class="curves"
-            :width="layout.width"
-            :height="layout.height"
-            aria-hidden="true"
-          >
-            <path
-              v-for="curve in layout.curves"
-              :key="curve.key"
-              :d="curve.path"
-              :data-under="curve.isUnder ? '' : undefined"
-            />
-            <path
-              v-for="curve in highlightedCurves"
-              :key="`${curve.key}/highlighted`"
-              class="highlighted"
-              :d="curve.path"
-            />
-            <template
-              v-for="curve in layout.curves"
-              :key="`${curve.key}/label`"
-            >
-              <text
-                v-if="curve.label !== null"
-                class="line-label"
-                :class="{ highlighted: isHighlighted(curve) }"
-                :x="curve.label.x"
-                :y="curve.label.y"
-              >{{ curve.label.text }}</text>
-            </template>
-          </svg>
-          <section
-            v-for="node in map.nodes"
-            ref="cards"
-            :key="node.key"
-            class="node"
-            :class="node.type"
-            :data-key="node.key"
-            role="group"
-            :tabindex="tabIndexOf(node)"
-            :aria-label="cardLabel(node)"
-            :title="values.get(node.key)"
-            :style="{
-              left: `${layout.positions.get(node.key)?.x}px`,
-              top: `${layout.positions.get(node.key)?.y}px`,
-              width: `${CARD_WIDTH}px`,
-              height: `${cardHeight(node)}px`,
-            }"
-            @focusin="chooseCard(node.key)"
-            @focus="focusCardShown(node.key)"
-            @blur="focusCardShown(null)"
-            @keydown="onCardKeydown($event, node)"
-          >
-            <template v-if="node.type === 'point'">
-              <div
-                class="point-header"
-                :style="{ height: `${HEADER_HEIGHT - CARD_PADDING_TOP}px` }"
-              >
-                <p class="chapter">{{ node.chapterTitle ?? text.untitledChapter }}</p>
-                <h2>{{ node.decisionName }}</h2>
-              </div>
-              <p
-                v-if="valuesShownOf === node.key"
-                :id="`map-values-${node.key}`"
-                class="values"
-                :style="{ top: `${HEADER_HEIGHT}px` }"
-                @click="hideValues"
-              >{{ values.get(node.key) }}</p>
-              <ul class="options">
-                <li
-                  v-for="option in node.options"
-                  :key="option.optionId"
-                  :class="{ untried: !option.isTaken }"
-                  @mouseenter="highlightOption(node.key, option.optionId)"
-                  @mouseleave="clearHighlight"
-                >
-                  <button
-                    v-if="option.offeredIn !== null && canPlayFrom(option.offeredIn)"
-                    class="option-play"
-                    :tabindex="tabIndexOf(node)"
-                    :title="text.playOption(option.text)"
-                    :aria-label="text.playOption(option.text)"
-                    @focus="highlightOption(node.key, option.optionId)"
-                    @blur="clearHighlight"
-                    @click="emit('play', option.offeredIn)"
-                  >
-                    ▶
-                  </button>
-                  <span v-else>{{ option.isTaken ? '›' : '?' }}</span> {{ option.text }}
-                </li>
-              </ul>
-              <!-- After the options, in the order Tab goes through a card's buttons; drawn in its corner all the same. -->
-              <button
-                v-if="values.get(node.key) !== undefined"
-                class="values-button"
-                :tabindex="tabIndexOf(node)"
-                :aria-label="text.showValues"
-                :aria-expanded="valuesShownOf === node.key"
-                :aria-controls="`map-values-${node.key}`"
-                @click="toggleValues(node.key)"
-              >
-                i
-              </button>
-              <button
-                v-if="canPlayFrom(node.point.save)"
-                class="play-button"
-                :tabindex="tabIndexOf(node)"
-                @click="emit('play', node.point.save)"
-              >{{ text.playFromHere }}</button>
-              <p
-                v-else
-                class="forward-only"
-              >{{ text.forwardOnly }}</p>
-            </template>
-            <p
-              v-else
-              class="ending"
-            >{{ node.endingName === null ? text.theEnd : text.namedEnding(node.endingName) }}</p>
-          </section>
-        </div>
-      </div>
-      <!-- Pressing a strip leaves the focus on the map, where its keys work: a strip goes once its edge is reached. -->
-      <button
-        v-for="strip in strips"
-        :key="strip.side"
-        class="page-strip"
-        :class="strip.side"
-        :aria-label="strip.label"
-        :title="strip.title"
+        ref="screen"
+        class="map-screen"
         tabindex="-1"
-        @mousedown.prevent
-        @click="turnPage(strip.side)"
-      >
-        {{ strip.arrow }}
-      </button>
+        @keydown="onScreenKeydown"
+    >
+        <header class="map-header">
+            <button
+                class="close-button"
+                @click="emit('close')"
+            >← {{ closeLabel }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
+            <h1>{{ story.project.name }} <span class="subtitle">{{ everyPath != null ? text.everyPath : text.routesExplored }}</span></h1>
+            <p
+                v-if="map.endingsTotal > 0"
+                class="endings"
+            >{{ text.endingsReached(map.endingsReached, map.endingsTotal) }}</p>
+            <button
+                v-if="switchLabel !== undefined"
+                class="close-button switch-button"
+                @click="emit('switch')"
+            >{{ switchLabel }}</button>
+            <p
+                v-if="map.nodes.length > 0"
+                id="map-keys"
+                class="keys-hint"
+            >
+                <kbd
+                    v-for="arrow in keysHint.arrows"
+                    :key="arrow"
+                >{{ arrow }}</kbd> {{ text.fromCardToCard }} ·
+                <kbd>{{ ctrlName }}</kbd> + <kbd
+                    v-for="arrow in keysHint.arrows"
+                    :key="arrow"
+                >{{ arrow }}</kbd> {{ text.turnPage }} ·
+                <kbd
+                    v-for="end in keysHint.ends"
+                    :key="end"
+                >{{ end }}</kbd> {{ text.startOrLastColumn }}
+            </p>
+        </header>
+        <p
+            v-if="everyPath != null && !everyPath.isWhole"
+            class="partly"
+        >{{ text.partly }}</p>
+
+        <p
+            v-if="map.nodes.length === 0"
+            class="empty"
+        >{{ text.nothingExplored }}</p>
+        <div
+            v-else
+            class="map-area"
+            :style="{ '--scrollbar-right': `${scrollbarRight}px`, '--scrollbar-bottom': `${scrollbarBottom}px` }"
+        >
+            <div
+                ref="scroller"
+                class="map-scroll"
+                role="region"
+                :aria-label="everyPath != null ? text.everyPath : text.routesExplored"
+                aria-describedby="map-keys"
+                @scroll="measureScroll"
+                @wheel.passive="forgetTurn"
+                @pointerdown="forgetTurn"
+            >
+                <div
+                    ref="mapContent"
+                    class="map"
+                    :style="{ width: `${layout.width}px`, height: `${layout.height}px` }"
+                >
+                    <svg
+                        class="curves"
+                        :width="layout.width"
+                        :height="layout.height"
+                        aria-hidden="true"
+                    >
+                        <path
+                            v-for="curve in layout.curves"
+                            :key="curve.key"
+                            :d="curve.path"
+                            :data-under="curve.isUnder ? '' : undefined"
+                        />
+                        <path
+                            v-for="curve in highlightedCurves"
+                            :key="`${curve.key}/highlighted`"
+                            class="highlighted"
+                            :d="curve.path"
+                        />
+                        <template
+                            v-for="curve in layout.curves"
+                            :key="`${curve.key}/label`"
+                        >
+                            <text
+                                v-if="curve.label !== null"
+                                class="line-label"
+                                :class="{ highlighted: isHighlighted(curve) }"
+                                :x="curve.label.x"
+                                :y="curve.label.y"
+                            >{{ curve.label.text }}</text>
+                        </template>
+                    </svg>
+                    <section
+                        v-for="node in map.nodes"
+                        ref="cards"
+                        :key="node.key"
+                        class="node"
+                        :class="node.type"
+                        :data-key="node.key"
+                        role="group"
+                        :tabindex="tabIndexOf(node)"
+                        :aria-label="cardLabel(node)"
+                        :title="values.get(node.key)"
+                        :style="{
+                            left: `${layout.positions.get(node.key)?.x}px`,
+                            top: `${layout.positions.get(node.key)?.y}px`,
+                            width: `${CARD_WIDTH}px`,
+                            height: `${cardHeight(node)}px`,
+                        }"
+                        @focusin="chooseCard(node.key)"
+                        @focus="focusCardShown(node.key)"
+                        @blur="focusCardShown(null)"
+                        @keydown="onCardKeydown($event, node)"
+                    >
+                        <template v-if="node.type === 'point'">
+                            <div
+                                class="point-header"
+                                :style="{ height: `${HEADER_HEIGHT - CARD_PADDING_TOP}px` }"
+                            >
+                                <p class="chapter">{{ node.chapterTitle ?? text.untitledChapter }}</p>
+                                <h2>{{ node.decisionName }}</h2>
+                            </div>
+                            <p
+                                v-if="valuesShownOf === node.key"
+                                :id="`map-values-${node.key}`"
+                                class="values"
+                                :style="{ top: `${HEADER_HEIGHT}px` }"
+                                @click="hideValues"
+                            >{{ values.get(node.key) }}</p>
+                            <ul class="options">
+                                <li
+                                    v-for="option in node.options"
+                                    :key="option.optionId"
+                                    :class="{ untried: !option.isTaken }"
+                                    @mouseenter="highlightOption(node.key, option.optionId)"
+                                    @mouseleave="clearHighlight"
+                                >
+                                    <button
+                                        v-if="option.offeredIn !== null && canPlayFrom(option.offeredIn)"
+                                        class="option-play"
+                                        :tabindex="tabIndexOf(node)"
+                                        :title="text.playOption(option.text)"
+                                        :aria-label="text.playOption(option.text)"
+                                        @focus="highlightOption(node.key, option.optionId)"
+                                        @blur="clearHighlight"
+                                        @click="emit('play', option.offeredIn)"
+                                    >
+                                        ▶
+                                    </button>
+                                    <span v-else>{{ option.isTaken ? '›' : '?' }}</span> {{ option.text }}
+                                </li>
+                            </ul>
+                            <!-- After the options, in the order Tab goes through a card's buttons; drawn in its corner all the same. -->
+                            <button
+                                v-if="values.get(node.key) !== undefined"
+                                class="values-button"
+                                :tabindex="tabIndexOf(node)"
+                                :aria-label="text.showValues"
+                                :aria-expanded="valuesShownOf === node.key"
+                                :aria-controls="`map-values-${node.key}`"
+                                @click="toggleValues(node.key)"
+                            >
+                                i
+                            </button>
+                            <button
+                                v-if="canPlayFrom(node.point.save)"
+                                class="play-button"
+                                :tabindex="tabIndexOf(node)"
+                                @click="emit('play', node.point.save)"
+                            >{{ text.playFromHere }}</button>
+                            <p
+                                v-else
+                                class="forward-only"
+                            >{{ text.forwardOnly }}</p>
+                        </template>
+                        <p
+                            v-else
+                            class="ending"
+                        >{{ node.endingName === null ? text.theEnd : text.namedEnding(node.endingName) }}</p>
+                    </section>
+                </div>
+            </div>
+            <!-- Pressing a strip leaves the focus on the map, where its keys work: a strip goes once its edge is reached. -->
+            <button
+                v-for="strip in strips"
+                :key="strip.side"
+                class="page-strip"
+                :class="strip.side"
+                :aria-label="strip.label"
+                :title="strip.title"
+                tabindex="-1"
+                @mousedown.prevent
+                @click="turnPage(strip.side)"
+            >
+                {{ strip.arrow }}
+            </button>
+        </div>
     </div>
-  </div>
 </template>
 
 <style scoped>

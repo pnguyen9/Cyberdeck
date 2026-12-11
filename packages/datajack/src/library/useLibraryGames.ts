@@ -22,262 +22,279 @@ export type LibraryFile = Pick<File, 'name' | 'text' | 'arrayBuffer'>
 export type QuestionAction = 'remove' | 'restart' | 'erase'
 
 export interface LibraryGamesDependencies {
-  library: () => Pick<GameLibrary, 'list' | 'install' | 'open' | 'remove' | 'removeAll'>
-  saveStore: () => SaveStore
-  profileId: () => string
-  /** Datajack's language, which a game plays in when it has it and the profile picked none. */
-  locale: () => string
-  /** Runs an action on the profile's saves or progress: at once, or once the profile's PIN is entered. */
-  withPin: (action: () => unknown) => void
-  /** A game opened to play, from its start or from a save. */
-  play: (story: PlayableStory, resumeFrom: SaveData | null) => void
-  /** A game opened on its map or its gallery. */
-  show: (story: PlayableStory, view: 'map' | 'gallery') => void
-  files: SaveFiles
-  scheduler: Scheduler
+    library: () => Pick<GameLibrary, 'list' | 'install' | 'open' | 'remove' | 'removeAll'>
+    saveStore: () => SaveStore
+    profileId: () => string
+    /** Datajack's language, which a game plays in when it has it and the profile picked none. */
+    locale: () => string
+    /** Runs an action on the profile's saves or progress: at once, or once the profile's PIN is entered. */
+    withPin: (action: () => unknown) => void
+    /** A game opened to play, from its start or from a save. */
+    play: (story: PlayableStory, resumeFrom: SaveData | null) => void
+    /** A game opened on its map or its gallery. */
+    show: (story: PlayableStory, view: 'map' | 'gallery') => void
+    files: SaveFiles
+    scheduler: Scheduler
 }
 
 export type LibraryGames = ReturnType<typeof useLibraryGames>
 
 export function useLibraryGames(dependencies: LibraryGamesDependencies) {
-  const { library, saveStore, profileId, locale, files, scheduler } = dependencies
-  const entries = shallowRef<LibraryEntry[]>([])
-  const autosaves = shallowRef<ReadonlyMap<string, SaveData>>(new Map())
-  const progressByGame = shallowRef<ReadonlyMap<string, ProgressData>>(new Map())
-  const isLoaded = ref(false)
-  const isInstalling = ref(false)
-  const status = shallowRef<LibraryStatus | null>(null)
-  const problem = shallowRef<LibraryProblem | null>(null)
-  /** The game whose removal, restart over an autosave, or erasing waits for confirmation. */
-  const confirming = ref<{ gameId: string; action: QuestionAction } | null>(null)
-  /** Erasing what Datajack keeps waits for the player to say what. */
-  const isConfirmingErase = ref(false)
+    const { library, saveStore, profileId, locale, files, scheduler } = dependencies
+    const entries = shallowRef<LibraryEntry[]>([])
+    const autosaves = shallowRef<ReadonlyMap<string, SaveData>>(new Map())
+    const progressByGame = shallowRef<ReadonlyMap<string, ProgressData>>(new Map())
+    const isLoaded = ref(false)
+    const isInstalling = ref(false)
+    const status = shallowRef<LibraryStatus | null>(null)
+    const problem = shallowRef<LibraryProblem | null>(null)
+    /** The game whose removal, restart over an autosave, or erasing waits for confirmation. */
+    const confirming = ref<{ gameId: string; action: QuestionAction } | null>(null)
+    /** Erasing what Datajack keeps waits for the player to say what. */
+    const isConfirmingErase = ref(false)
 
-  const languageOf = (entry: LibraryEntry) => gameLanguage(entry, progressByGame.value.get(entry.id)?.language, locale())
-  const cards = computed(() => entries.value.map(entry =>
-    libraryCard(entry, autosaves.value.get(entry.id) ?? null, progressByGame.value.get(entry.id) ?? null, locale())))
+    const languageOf = (entry: LibraryEntry) => gameLanguage(entry, progressByGame.value.get(entry.id)?.language, locale())
+    const cards = computed(() => entries.value.map(entry =>
+        libraryCard(entry, autosaves.value.get(entry.id) ?? null, progressByGame.value.get(entry.id) ?? null, locale())))
 
-  async function refresh() {
-    try {
-      entries.value = await library().list(profileId())
-      const found = await Promise.all(
-        entries.value.map(async entry => [entry.id, await saveStore().read(entry.id, AUTOSAVE_SLOT)] as const),
-      )
-      autosaves.value = new Map(found.filter((pair): pair is readonly [string, SaveData] => pair[1] !== null))
-      const progress = await Promise.all(entries.value.map(async entry => [entry.id, await saveStore().readProgress(entry.id)] as const))
-      progressByGame.value = new Map(progress.filter((pair): pair is readonly [string, ProgressData] => pair[1] !== null))
-    } catch (error) {
-      problem.value = { kind: 'failed', error }
-    } finally {
-      isLoaded.value = true
+    async function refresh() {
+        try {
+            entries.value = await library().list(profileId())
+            const found = await Promise.all(
+                entries.value.map(async entry => [entry.id, await saveStore().read(entry.id, AUTOSAVE_SLOT)] as const),
+            )
+
+            autosaves.value = new Map(found.filter((pair): pair is readonly [string, SaveData] => pair[1] !== null))
+            const progress = await Promise.all(entries.value.map(async entry => [entry.id, await saveStore().readProgress(entry.id)] as const))
+
+            progressByGame.value = new Map(progress.filter((pair): pair is readonly [string, ProgressData] => pair[1] !== null))
+        } catch (error) {
+            problem.value = { kind: 'failed', error }
+        } finally {
+            isLoaded.value = true
+        }
     }
-  }
-  watch(saveStore, refresh)
+    watch(saveStore, refresh)
 
-  async function install(picked: readonly LibraryFile[]) {
-    if (picked.length === 0) {
-      return
+    async function install(picked: readonly LibraryFile[]) {
+        if (picked.length === 0) {
+            return
+        }
+        isInstalling.value = true
+        status.value = null
+        problem.value = null
+        const outcomes = []
+
+        for (const file of picked) {
+            let bytes: Uint8Array<ArrayBuffer> | null = null
+
+            try {
+                bytes = new Uint8Array(await file.arrayBuffer())
+                outcomes.push(await library().install(bytes, profileId()))
+            } catch (error) {
+                problem.value = { kind: 'fileFailed', fileName: file.name, isProfileFile: bytes !== null && isProfileFile(bytes), error }
+            }
+        }
+        status.value = outcomes.length === 0 ? null : { kind: 'installed', outcomes }
+        isInstalling.value = false
+        await refresh()
     }
-    isInstalling.value = true
-    status.value = null
-    problem.value = null
-    const outcomes = []
-    for (const file of picked) {
-      let bytes: Uint8Array<ArrayBuffer> | null = null
-      try {
-        bytes = new Uint8Array(await file.arrayBuffer())
-        outcomes.push(await library().install(bytes, profileId()))
-      } catch (error) {
-        problem.value = { kind: 'fileFailed', fileName: file.name, isProfileFile: bytes !== null && isProfileFile(bytes), error }
-      }
+
+    /** Opens a save from a file, from this computer or another: its game must be installed. */
+    async function loadSave(file: LibraryFile | undefined) {
+        if (file === undefined) {
+            return
+        }
+        status.value = null
+        problem.value = null
+        const read = await file.text().then(readSaveOrProgress, () => null)
+
+        if (read === null) {
+            problem.value = { kind: 'notASave', fileName: file.name }
+            return
+        }
+
+        if ('progress' in read) {
+            await loadProgress(file.name, read.progress)
+            return
+        }
+        const save = read.save
+        const entry = entries.value.find(candidate => candidate.id === save.game.id)
+
+        if (entry === undefined) {
+            problem.value = { kind: 'saveOfGameNotInstalled', fileName: file.name, gameName: save.game.name }
+            return
+        }
+        await play(entry, save)
     }
-    status.value = outcomes.length === 0 ? null : { kind: 'installed', outcomes }
-    isInstalling.value = false
-    await refresh()
-  }
 
-  /** Opens a save from a file, from this computer or another: its game must be installed. */
-  async function loadSave(file: LibraryFile | undefined) {
-    if (file === undefined) {
-      return
+    /** A game's progress joined to the profile's: carried from another computer or another build. */
+    async function loadProgress(fileName: string, progress: ProgressData) {
+        const entry = entries.value.find(candidate => candidate.id === progress.game.id)
+
+        if (entry === undefined) {
+            problem.value = { kind: 'progressOfGameNotInstalled', fileName, gameName: progress.game.name }
+            return
+        }
+        const own = await saveStore().readProgress(entry.id) ?? emptyProgressOf({ id: entry.id, name: entry.name })
+
+        if (!await saveStore().writeProgress(entry.id, mergeProgress(own, progress))) {
+            problem.value = { kind: 'progressNotWritten', gameName: entry.name }
+            return
+        }
+        status.value = { kind: 'progressLoaded', gameName: entry.name }
+        await refresh()
     }
-    status.value = null
-    problem.value = null
-    const read = await file.text().then(readSaveOrProgress, () => null)
-    if (read === null) {
-      problem.value = { kind: 'notASave', fileName: file.name }
-      return
+
+    /** Saves dropped are opened, anything else is installed as a game. */
+    function drop(dropped: readonly LibraryFile[]) {
+        const save = droppedSave(dropped)
+
+        if (save !== undefined) {
+            void loadSave(save)
+            return
+        }
+        void install(dropped)
     }
-    if ('progress' in read) {
-      await loadProgress(file.name, read.progress)
-      return
+
+    async function pickLanguage(entry: LibraryEntry, language: string) {
+        const progress = { ...progressByGame.value.get(entry.id) ?? emptyProgressOf({ id: entry.id, name: entry.name }), language }
+
+        progressByGame.value = new Map([...progressByGame.value, [entry.id, progress]])
+        await saveStore().writeProgress(entry.id, progress)
     }
-    const save = read.save
-    const entry = entries.value.find(candidate => candidate.id === save.game.id)
-    if (entry === undefined) {
-      problem.value = { kind: 'saveOfGameNotInstalled', fileName: file.name, gameName: save.game.name }
-      return
+
+    async function play(entry: LibraryEntry, resumeFrom: SaveData | null) {
+        confirming.value = null
+
+        try {
+            const language = resumeLanguage(entry, resumeFrom, languageOf(entry))
+
+            dependencies.play(await library().open(entry.id, profileId(), language), resumeFrom)
+        } catch (error) {
+            problem.value = { kind: 'cannotOpen', gameName: entry.name, error }
+        }
     }
-    await play(entry, save)
-  }
 
-  /** A game's progress joined to the profile's: carried from another computer or another build. */
-  async function loadProgress(fileName: string, progress: ProgressData) {
-    const entry = entries.value.find(candidate => candidate.id === progress.game.id)
-    if (entry === undefined) {
-      problem.value = { kind: 'progressOfGameNotInstalled', fileName, gameName: progress.game.name }
-      return
+    async function show(entry: LibraryEntry, view: 'map' | 'gallery') {
+        try {
+            dependencies.show(await library().open(entry.id, profileId(), languageOf(entry)), view)
+        } catch (error) {
+            problem.value = { kind: 'cannotOpen', gameName: entry.name, error }
+        }
     }
-    const own = await saveStore().readProgress(entry.id) ?? emptyProgressOf({ id: entry.id, name: entry.name })
-    if (!await saveStore().writeProgress(entry.id, mergeProgress(own, progress))) {
-      problem.value = { kind: 'progressNotWritten', gameName: entry.name }
-      return
+
+    /** Starting over a game with an autosave asks first, as the autosave is replaced. */
+    function startOver(entry: LibraryEntry, hasAutosave: boolean) {
+        if (hasAutosave && confirming.value?.gameId !== entry.id) {
+            confirming.value = { gameId: entry.id, action: 'restart' }
+            return
+        }
+        void play(entry, null)
     }
-    status.value = { kind: 'progressLoaded', gameName: entry.name }
-    await refresh()
-  }
 
-  /** Saves dropped are opened, anything else is installed as a game. */
-  function drop(dropped: readonly LibraryFile[]) {
-    const save = droppedSave(dropped)
-    if (save !== undefined) {
-      void loadSave(save)
-      return
+    function ask(gameId: string, action: QuestionAction) {
+        confirming.value = { gameId, action }
     }
-    void install(dropped)
-  }
 
-  async function pickLanguage(entry: LibraryEntry, language: string) {
-    const progress = { ...progressByGame.value.get(entry.id) ?? emptyProgressOf({ id: entry.id, name: entry.name }), language }
-    progressByGame.value = new Map([...progressByGame.value, [entry.id, progress]])
-    await saveStore().writeProgress(entry.id, progress)
-  }
-
-  async function play(entry: LibraryEntry, resumeFrom: SaveData | null) {
-    confirming.value = null
-    try {
-      const language = resumeLanguage(entry, resumeFrom, languageOf(entry))
-      dependencies.play(await library().open(entry.id, profileId(), language), resumeFrom)
-    } catch (error) {
-      problem.value = { kind: 'cannotOpen', gameName: entry.name, error }
+    function cancelQuestion() {
+        confirming.value = null
     }
-  }
 
-  async function show(entry: LibraryEntry, view: 'map' | 'gallery') {
-    try {
-      dependencies.show(await library().open(entry.id, profileId(), languageOf(entry)), view)
-    } catch (error) {
-      problem.value = { kind: 'cannotOpen', gameName: entry.name, error }
+    /** Erases one game's saves, or its progress, or both. The game stays installed. */
+    function eraseGameData(entry: LibraryEntry, erased: ErasedData) {
+        dependencies.withPin(async () => {
+            confirming.value = null
+            await saveStore().eraseGame(entry.id, erased)
+            status.value = { kind: 'erasedGameData', gameName: entry.name, erased }
+            await refresh()
+        })
     }
-  }
 
-  /** Starting over a game with an autosave asks first, as the autosave is replaced. */
-  function startOver(entry: LibraryEntry, hasAutosave: boolean) {
-    if (hasAutosave && confirming.value?.gameId !== entry.id) {
-      confirming.value = { gameId: entry.id, action: 'restart' }
-      return
+    async function remove(entry: LibraryEntry) {
+        confirming.value = null
+        await library().remove(entry.id, profileId())
+        status.value = { kind: 'removed', gameName: entry.name }
+        await refresh()
     }
-    void play(entry, null)
-  }
 
-  function ask(gameId: string, action: QuestionAction) {
-    confirming.value = { gameId, action }
-  }
+    function askEraseAll(asked: boolean) {
+        isConfirmingErase.value = asked
+    }
 
-  function cancelQuestion() {
-    confirming.value = null
-  }
-
-  /** Erases one game's saves, or its progress, or both. The game stays installed. */
-  function eraseGameData(entry: LibraryEntry, erased: ErasedData) {
-    dependencies.withPin(async () => {
-      confirming.value = null
-      await saveStore().eraseGame(entry.id, erased)
-      status.value = { kind: 'erasedGameData', gameName: entry.name, erased }
-      await refresh()
-    })
-  }
-
-  async function remove(entry: LibraryEntry) {
-    confirming.value = null
-    await library().remove(entry.id, profileId())
-    status.value = { kind: 'removed', gameName: entry.name }
-    await refresh()
-  }
-
-  function askEraseAll(asked: boolean) {
-    isConfirmingErase.value = asked
-  }
-
-  /**
+    /**
    * The profile's library is emptied, and the other profiles' libraries are left alone. Erasing its
    * saves and progress asks for its PIN.
    */
-  function eraseAll(withSaves: boolean) {
-    if (withSaves) {
-      dependencies.withPin(() => eraseAllNow(true))
-    } else {
-      void eraseAllNow(false)
+    function eraseAll(withSaves: boolean) {
+        if (withSaves) {
+            dependencies.withPin(() => eraseAllNow(true))
+        } else {
+            void eraseAllNow(false)
+        }
     }
-  }
 
-  async function eraseAllNow(withSaves: boolean) {
-    isConfirmingErase.value = false
-    confirming.value = null
-    try {
-      await library().removeAll(profileId())
-      if (withSaves) {
-        await saveStore().eraseAll()
-      }
-      status.value = { kind: 'erasedAll', withSaves }
-    } catch (error) {
-      problem.value = { kind: 'failed', error }
+    async function eraseAllNow(withSaves: boolean) {
+        isConfirmingErase.value = false
+        confirming.value = null
+
+        try {
+            await library().removeAll(profileId())
+
+            if (withSaves) {
+                await saveStore().eraseAll()
+            }
+            status.value = { kind: 'erasedAll', withSaves }
+        } catch (error) {
+            problem.value = { kind: 'failed', error }
+        }
+        await refresh()
     }
-    await refresh()
-  }
 
-  /** Words written elsewhere, such as the PIN dialog's, told in place of the library's own. */
-  function tell(said: string | null) {
-    status.value = said === null ? null : { kind: 'said', text: said }
-    problem.value = null
-  }
-
-  /** The address of a game's progress as a file to download. Null when the profile has none for it. */
-  function progressFileUrl(gameId: string): string | null {
-    const progress = progressByGame.value.get(gameId)
-    if (progress === undefined) {
-      return null
+    /** Words written elsewhere, such as the PIN dialog's, told in place of the library's own. */
+    function tell(said: string | null) {
+        status.value = said === null ? null : { kind: 'said', text: said }
+        problem.value = null
     }
-    const url = files.urlOf(JSON.stringify(progress, null, 2))
-    scheduler.start(() => files.free(url), PROGRESS_FILE_KEPT_MILLISECONDS)
-    return url
-  }
 
-  return {
-    entries: shallowReadonly(entries),
-    progressByGame: shallowReadonly(progressByGame),
-    cards,
-    isLoaded: shallowReadonly(isLoaded),
-    isInstalling: shallowReadonly(isInstalling),
-    status: shallowReadonly(status),
-    problem: shallowReadonly(problem),
-    confirming: shallowReadonly(confirming),
-    isConfirmingErase: shallowReadonly(isConfirmingErase),
-    refresh,
-    install,
-    loadSave,
-    drop,
-    pickLanguage,
-    play,
-    show,
-    startOver,
-    ask,
-    cancelQuestion,
-    eraseGameData,
-    remove,
-    askEraseAll,
-    eraseAll,
-    tell,
-    progressFileUrl,
-  }
+    /** The address of a game's progress as a file to download. Null when the profile has none for it. */
+    function progressFileUrl(gameId: string): string | null {
+        const progress = progressByGame.value.get(gameId)
+
+        if (progress === undefined) {
+            return null
+        }
+        const url = files.urlOf(JSON.stringify(progress, null, 2))
+
+        scheduler.start(() => files.free(url), PROGRESS_FILE_KEPT_MILLISECONDS)
+        return url
+    }
+
+    return {
+        entries: shallowReadonly(entries),
+        progressByGame: shallowReadonly(progressByGame),
+        cards,
+        isLoaded: shallowReadonly(isLoaded),
+        isInstalling: shallowReadonly(isInstalling),
+        status: shallowReadonly(status),
+        problem: shallowReadonly(problem),
+        confirming: shallowReadonly(confirming),
+        isConfirmingErase: shallowReadonly(isConfirmingErase),
+        refresh,
+        install,
+        loadSave,
+        drop,
+        pickLanguage,
+        play,
+        show,
+        startOver,
+        ask,
+        cancelQuestion,
+        eraseGameData,
+        remove,
+        askEraseAll,
+        eraseAll,
+        tell,
+        progressFileUrl,
+    }
 }

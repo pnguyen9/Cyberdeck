@@ -9,11 +9,11 @@ import { textRuns, type StyledPart } from '../textRuns'
 import { focusAndReveal, keepScrollingKeys, SCROLLING_KEYS, stepFocus, useDialogFocus } from '../useDialogFocus'
 
 export interface BacklogLine {
-  stopIndex: number
-  speaker: string | null
-  text: string
-  styles: readonly StyledPart[]
-  isChoice: boolean
+    stopIndex: number
+    speaker: string | null
+    text: string
+    styles: readonly StyledPart[]
+    isChoice: boolean
 }
 
 /**
@@ -24,15 +24,14 @@ const props = defineProps<{ lines: BacklogLine[]; lockedNote?: string | null; sh
 
 /** Lines in their styles as they were read, without shaking: a list scrolled through stays still. */
 const shownLines = computed(() =>
-  props.lines.map(line => ({
-    ...line,
-    runs: textRuns(
-      line.text,
-      line.text.length,
-      line.styles.map(part => ({ ...part, properties: part.properties.filter(property => property !== 'shaking') })),
-    ),
-  })),
-)
+    props.lines.map(line => ({
+        ...line,
+        runs: textRuns(
+            line.text,
+            line.text.length,
+            line.styles.map(part => ({ ...part, properties: part.properties.filter(property => property !== 'shaking') })),
+        ),
+    })))
 const emit = defineEmits<{ close: []; goBack: [stopIndex: number] }>()
 
 const list = useTemplateRef<HTMLElement>('list')
@@ -50,9 +49,9 @@ const isLocked = computed(() => props.lockedNote != null)
 
 /** The most recent lines are at the bottom, where the reader's eye already is. */
 onMounted(() => {
-  if (list.value !== null) {
-    list.value.scrollTop = list.value.scrollHeight
-  }
+    if (list.value !== null) {
+        list.value.scrollTop = list.value.scrollHeight
+    }
 })
 /**
  * The focus starts on the list, not on a line: a key pressed out of habit (Space, Enter) cannot go
@@ -65,8 +64,9 @@ useDialogFocus(() => list.value)
  * focused, so that the Close button is a Tab away whatever the length of the log.
  */
 const tabLineIndex = ref(props.lines.length - 1)
+
 watch(() => props.lines.length, length => {
-  tabLineIndex.value = length - 1
+    tabLineIndex.value = length - 1
 })
 
 /**
@@ -80,21 +80,24 @@ watch(() => props.lines.length, length => {
  * them reaches the story behind.
  */
 function onKeydown(event: KeyboardEvent) {
-  keepScrollingKeys(event)
-  const buttons = lineButtons.value ?? []
-  if (!SCROLLING_KEYS.has(event.code) || isLocked.value || buttons.length === 0 || list.value === null) {
-    return
-  }
-  event.preventDefault()
-  const lastIndex = buttons.length - 1
-  if (event.code === 'Home' || event.code === 'End') {
-    focusAndReveal(buttons[event.code === 'Home' ? 0 : lastIndex])
-  } else if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
-    stepFocus(buttons, event.code === 'ArrowUp' ? -1 : 1, lastIndex, false)
-  } else {
-    const focusedIndex = buttons.findIndex(button => button === document.activeElement)
-    focusAndReveal(lineAScreenAway(buttons, focusedIndex === -1 ? lastIndex : focusedIndex, event.code === 'PageDown' ? 1 : -1))
-  }
+    keepScrollingKeys(event)
+    const buttons = lineButtons.value ?? []
+
+    if (!SCROLLING_KEYS.has(event.code) || isLocked.value || buttons.length === 0 || list.value === null) {
+        return
+    }
+    event.preventDefault()
+    const lastIndex = buttons.length - 1
+
+    if (event.code === 'Home' || event.code === 'End') {
+        focusAndReveal(buttons[event.code === 'Home' ? 0 : lastIndex])
+    } else if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
+        stepFocus(buttons, event.code === 'ArrowUp' ? -1 : 1, lastIndex, false)
+    } else {
+        const focusedIndex = buttons.findIndex(button => button === document.activeElement)
+
+        focusAndReveal(lineAScreenAway(buttons, focusedIndex === -1 ? lastIndex : focusedIndex, event.code === 'PageDown' ? 1 : -1))
+    }
 }
 
 /**
@@ -102,73 +105,75 @@ function onKeydown(event: KeyboardEvent) {
  * stage's scale cancels out.
  */
 function lineAScreenAway(buttons: HTMLButtonElement[], fromIndex: number, direction: 1 | -1) {
-  const screenHeight = list.value?.getBoundingClientRect().height ?? 0
-  let target = required(buttons[fromIndex], 'line')
-  const wantedTop = target.getBoundingClientRect().top + direction * screenHeight
-  for (let index = fromIndex + direction; index >= 0 && index < buttons.length; index += direction) {
-    target = required(buttons[index], 'line')
-    const top = target.getBoundingClientRect().top
-    if (direction > 0 ? top >= wantedTop : top <= wantedTop) {
-      break
+    const screenHeight = list.value?.getBoundingClientRect().height ?? 0
+    let target = required(buttons[fromIndex], 'line')
+    const wantedTop = target.getBoundingClientRect().top + direction * screenHeight
+
+    for (let index = fromIndex + direction; index >= 0 && index < buttons.length; index += direction) {
+        target = required(buttons[index], 'line')
+        const top = target.getBoundingClientRect().top
+
+        if (direction > 0 ? top >= wantedTop : top <= wantedTop) {
+            break
+        }
     }
-  }
-  return target
+    return target
 }
 </script>
 
 <template>
-  <div
-    class="overlay"
-    role="dialog"
-    :aria-label="text.log"
-    @click.stop
-    @wheel.stop
-    @keydown="onKeydown"
-  >
-    <header class="overlay-header">
-      <h2>{{ text.log }}</h2>
-      <span class="hint">{{ lockedNote ?? text.hint }}</span>
-      <button
-        class="close-button"
-        @click="emit('close')"
-      >{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
-    </header>
-    <ol
-      ref="list"
-      class="lines panel-focus"
-      :tabindex="isLocked || lines.length === 0 ? 0 : -1"
-      :aria-label="text.log"
+    <div
+        class="overlay"
+        role="dialog"
+        :aria-label="text.log"
+        @click.stop
+        @wheel.stop
+        @keydown="onKeydown"
     >
-      <li
-        v-if="lines.length === 0"
-        class="empty"
-      >{{ text.nothingRead }}</li>
-      <li
-        v-for="(line, lineIndex) in shownLines"
-        :key="line.stopIndex"
-      >
-        <button
-          ref="lineButtons"
-          class="line panel-focus"
-          :class="{ choice: line.isChoice }"
-          :disabled="isLocked"
-          :tabindex="lineIndex === tabLineIndex ? 0 : -1"
-          @focus="tabLineIndex = lineIndex"
-          @click="emit('goBack', line.stopIndex)"
+        <header class="overlay-header">
+            <h2>{{ text.log }}</h2>
+            <span class="hint">{{ lockedNote ?? text.hint }}</span>
+            <button
+                class="close-button"
+                @click="emit('close')"
+            >{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
+        </header>
+        <ol
+            ref="list"
+            class="lines panel-focus"
+            :tabindex="isLocked || lines.length === 0 ? 0 : -1"
+            :aria-label="text.log"
         >
-          <span
-            v-if="line.speaker !== null"
-            class="speaker"
-          >{{ line.speaker }}</span>
-          <span class="text"><template v-if="line.isChoice">▸ </template><span
-            v-for="run in line.runs"
-            :key="run.start"
-            :class="run.classes"
-          >{{ run.text }}</span></span>
-        </button>
-      </li>
-    </ol>
-  </div>
+            <li
+                v-if="lines.length === 0"
+                class="empty"
+            >{{ text.nothingRead }}</li>
+            <li
+                v-for="(line, lineIndex) in shownLines"
+                :key="line.stopIndex"
+            >
+                <button
+                    ref="lineButtons"
+                    class="line panel-focus"
+                    :class="{ choice: line.isChoice }"
+                    :disabled="isLocked"
+                    :tabindex="lineIndex === tabLineIndex ? 0 : -1"
+                    @focus="tabLineIndex = lineIndex"
+                    @click="emit('goBack', line.stopIndex)"
+                >
+                    <span
+                        v-if="line.speaker !== null"
+                        class="speaker"
+                    >{{ line.speaker }}</span>
+                    <span class="text"><template v-if="line.isChoice">▸ </template><span
+                        v-for="run in line.runs"
+                        :key="run.start"
+                        :class="run.classes"
+                    >{{ run.text }}</span></span>
+                </button>
+            </li>
+        </ol>
+    </div>
 </template>
 
 <style scoped>

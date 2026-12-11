@@ -8,18 +8,18 @@ const text = useMessages(languageMessages)
 </script>
 
 <template>
-  <select
-    v-model="choice"
-    class="language-select"
-  >
-    <option value="system">{{ text.system }}</option>
-    <option
-      v-for="locale in LOCALES"
-      :key="locale"
-      :value="locale"
-      :lang="locale"
-    >{{ LOCALE_NAMES[locale] }}</option>
-  </select>
+    <select
+        v-model="choice"
+        class="language-select"
+    >
+        <option value="system">{{ text.system }}</option>
+        <option
+            v-for="locale in LOCALES"
+            :key="locale"
+            :value="locale"
+            :lang="locale"
+        >{{ LOCALE_NAMES[locale] }}</option>
+    </select>
 </template>
 
 <style scoped>

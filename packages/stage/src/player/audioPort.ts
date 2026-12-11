@@ -1,24 +1,24 @@
 /** A sound or a spoken line playing, which can be stopped. */
 export interface PlayingAudio {
-  pause(): void
+    pause(): void
 }
 
 /** What happens to a sound once it starts. */
 export interface AudioEvents {
-  /** Heard to its end. */
-  onEnded: () => void
-  /** The browser refused to play it: before the page received a click or a key, or a file it cannot read. */
-  onRefused: () => void
+    /** Heard to its end. */
+    onEnded: () => void
+    /** The browser refused to play it: before the page received a click or a key, or a file it cannot read. */
+    onRefused: () => void
 }
 
 /** Sounds and speech: the browser's in the player, a record of what was asked in tests. */
 export interface AudioPort {
-  /** Plays a sound file at a volume from 0 to 1. */
-  play(url: string, volume: number, events: AudioEvents): PlayingAudio
-  /** Whether the browser can read text aloud. */
-  canSpeak(): boolean
-  /** Reads text aloud in a language. `onFinished` is called once it is read, or reading it failed. */
-  speak(text: string, language: string, onFinished: () => void): void
-  /** Stops reading aloud, and drops what was waiting to be read. */
-  stopSpeaking(): void
+    /** Plays a sound file at a volume from 0 to 1. */
+    play(url: string, volume: number, events: AudioEvents): PlayingAudio
+    /** Whether the browser can read text aloud. */
+    canSpeak(): boolean
+    /** Reads text aloud in a language. `onFinished` is called once it is read, or reading it failed. */
+    speak(text: string, language: string, onFinished: () => void): void
+    /** Stops reading aloud, and drops what was waiting to be read. */
+    stopSpeaking(): void
 }

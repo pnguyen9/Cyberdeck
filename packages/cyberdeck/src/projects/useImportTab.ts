@@ -1,15 +1,15 @@
 import {
-  docxToText,
-  flattenNodes,
-  languageCode,
-  languageName,
-  languagesOf,
-  normalizeName,
-  previewImport,
-  type ImportProblem,
-  type ImportTarget,
-  type PageLayout,
-  type StoryWords,
+    docxToText,
+    flattenNodes,
+    languageCode,
+    languageName,
+    languagesOf,
+    normalizeName,
+    previewImport,
+    type ImportProblem,
+    type ImportTarget,
+    type PageLayout,
+    type StoryWords,
 } from '@cyberdeck/core'
 import type { Locale, ScheduledTask, Scheduler } from '@cyberdeck/stage'
 import { computed, onScopeDispose, ref, watch, type Ref } from 'vue'
@@ -39,29 +39,30 @@ export type ImportDestination = ImportTarget['type']
 export type OpenedFile = PickedFile & Pick<Blob, 'text'>
 
 export interface ImportTabDependencies extends Pick<ProjectModel, 'open' | 'project' | 'chapters' | 'documents' | 'language' | 'act'> {
-  /** The text being prepared, kept while the author visits other tabs. */
-  draft: Ref<ImportDraft>
-  /** The timer of the preview's pause. */
-  scheduler: Scheduler
-  /** The text box's measures, which pages are cut by. */
-  layout: PageLayout
-  locale: () => Locale
-  messages: () => typeof importMessages.en
-  common: () => Pick<typeof commonMessages.en, 'untitledChapter'>
-  words: () => StoryWords
-  describeProblem: (problem: ImportProblem) => string
-  /** Called once a text is imported, to show the story it went into. */
-  onImported: () => void
+    /** The text being prepared, kept while the author visits other tabs. */
+    draft: Ref<ImportDraft>
+    /** The timer of the preview's pause. */
+    scheduler: Scheduler
+    /** The text box's measures, which pages are cut by. */
+    layout: PageLayout
+    locale: () => Locale
+    messages: () => typeof importMessages.en
+    common: () => Pick<typeof commonMessages.en, 'untitledChapter'>
+    words: () => StoryWords
+    describeProblem: (problem: ImportProblem) => string
+    /** Called once a text is imported, to show the story it went into. */
+    onImported: () => void
 }
 
 /** What a text says of itself in its first lines, before the import proper: its kind, its language, its first title. */
 function declaredBy(text: string) {
-  const importLine = /^\s*\[import:\s*(\w+)(?:\s+([A-Za-z0-9-]+))?\s*\]/i.exec(text)
-  return {
-    kind: importLine?.[1]?.toLowerCase() ?? null,
-    language: importLine?.[2] === undefined ? null : languageCode(importLine[2]),
-    title: /^#+[ \t]*(.*)$/m.exec(text)?.[1]?.trim() ?? null,
-  }
+    const importLine = /^\s*\[import:\s*(\w+)(?:\s+([A-Za-z0-9-]+))?\s*\]/i.exec(text)
+
+    return {
+        kind: importLine?.[1]?.toLowerCase() ?? null,
+        language: importLine?.[2] === undefined ? null : languageCode(importLine[2]),
+        title: /^#+[ \t]*(.*)$/m.exec(text)?.[1]?.trim() ?? null,
+    }
 }
 
 /**
@@ -70,249 +71,269 @@ function declaredBy(text: string) {
  * is imported.
  */
 export function useImportTab(dependencies: ImportTabDependencies) {
-  const { open, project, chapters, documents, language, act, draft, scheduler, layout, locale, messages, common } = dependencies
+    const { open, project, chapters, documents, language, act, draft, scheduler, layout, locale, messages, common } = dependencies
 
-  /**
+    /**
    * Null follows what the text declares: `[import: pages]` goes at the end of a chapter,
    * `[import: chapter]` titled like one replaces it.
    */
-  const chosenDestination = ref<ImportDestination | null>(null)
-  const chosenChapterId = ref<string | null>(null)
-  const declared = computed(() => declaredBy(draft.value.text))
+    const chosenDestination = ref<ImportDestination | null>(null)
+    const chosenChapterId = ref<string | null>(null)
+    const declared = computed(() => declaredBy(draft.value.text))
 
-  /** The language of the text: the one it says, else the one picked, else the one shown. */
-  const textLanguage = ref(language.value)
-  watch(language, shown => {
-    textLanguage.value = shown
-  })
-  const importLanguage = computed(() => declared.value.language ?? textLanguage.value)
-  /** The story's chapters and scenes in that language, which the text is laid over, hollow where it has none yet. */
-  const inLanguage = computed(() => {
-    /* eslint-disable-next-line @typescript-eslint/no-unused-expressions --
-       reading the documents makes this recompute whenever an edit changes them */
-    documents.value
-    return open.documentsIn(importLanguage.value)
-  })
-  const chaptersInLanguage = computed(() => inLanguage.value.filter(document => project.value.chapterOrder.includes(document.id)))
-  const scenesInLanguage = computed(() => inLanguage.value.filter(document => project.value.sceneOrder.includes(document.id)))
-  const nameOfLanguage = (code: string) => languageName(code, locale()) ?? code
-  const chapterOptions = computed(() => chaptersInLanguage.value.map(chapter => ({
-    id: chapter.id,
-    title: chapter.title ?? common().untitledChapter,
-  })))
-  /** Moving pages into a chapter, or replacing one, needs a chapter. */
-  const canTargetChapter = computed(() => chapters.value.length > 0)
+    /** The language of the text: the one it says, else the one picked, else the one shown. */
+    const textLanguage = ref(language.value)
 
-  const chapterOfSameTitle = computed(() => {
-    const declaredTitle = declared.value.title
-    return declaredTitle === null
-      ? undefined
-      : chaptersInLanguage.value.find(
-          chapter => chapter.hollow !== true && chapter.title !== null && normalizeName(chapter.title) === normalizeName(declaredTitle),
-        )
-  })
-  const destination = computed((): ImportDestination => {
-    if (chosenDestination.value !== null) {
-      return chosenDestination.value
-    }
-    if (declared.value.kind === 'pages' && chaptersInLanguage.value.length > 0) {
-      return 'endOfChapter'
-    }
-    return declared.value.kind === 'chapter' && chapterOfSameTitle.value !== undefined ? 'replaceChapter' : 'newChapters'
-  })
-  const targetChapterId = computed(() => chosenChapterId.value
+    watch(language, shown => {
+        textLanguage.value = shown
+    })
+    const importLanguage = computed(() => declared.value.language ?? textLanguage.value)
+    /** The story's chapters and scenes in that language, which the text is laid over, hollow where it has none yet. */
+    const inLanguage = computed(() => {
+        /* eslint-disable-next-line @typescript-eslint/no-unused-expressions --
+           reading the documents makes this recompute whenever an edit changes them */
+        documents.value
+        return open.documentsIn(importLanguage.value)
+    })
+    const chaptersInLanguage = computed(() => inLanguage.value.filter(document => project.value.chapterOrder.includes(document.id)))
+    const scenesInLanguage = computed(() => inLanguage.value.filter(document => project.value.sceneOrder.includes(document.id)))
+    const nameOfLanguage = (code: string) => languageName(code, locale()) ?? code
+    const chapterOptions = computed(() => chaptersInLanguage.value.map(chapter => ({
+        id: chapter.id,
+        title: chapter.title ?? common().untitledChapter,
+    })))
+    /** Moving pages into a chapter, or replacing one, needs a chapter. */
+    const canTargetChapter = computed(() => chapters.value.length > 0)
+
+    const chapterOfSameTitle = computed(() => {
+        const declaredTitle = declared.value.title
+
+        return declaredTitle === null
+            ? undefined
+            : chaptersInLanguage.value.find(
+                chapter => chapter.hollow !== true && chapter.title !== null && normalizeName(chapter.title) === normalizeName(declaredTitle),
+            )
+    })
+    const destination = computed((): ImportDestination => {
+        if (chosenDestination.value !== null) {
+            return chosenDestination.value
+        }
+
+        if (declared.value.kind === 'pages' && chaptersInLanguage.value.length > 0) {
+            return 'endOfChapter'
+        }
+        return declared.value.kind === 'chapter' && chapterOfSameTitle.value !== undefined ? 'replaceChapter' : 'newChapters'
+    })
+    const targetChapterId = computed(() => chosenChapterId.value
     ?? (destination.value === 'replaceChapter' ? chapterOfSameTitle.value?.id : undefined)
     ?? chaptersInLanguage.value.at(-1)?.id
     ?? null)
-  const target = computed((): ImportTarget | null => {
-    if (destination.value === 'newChapters') {
-      return { type: 'newChapters' }
-    }
-    return targetChapterId.value === null ? null : { type: destination.value, chapterId: targetChapterId.value }
-  })
+    const target = computed((): ImportTarget | null => {
+        if (destination.value === 'newChapters') {
+            return { type: 'newChapters' }
+        }
+        return targetChapterId.value === null ? null : { type: destination.value, chapterId: targetChapterId.value }
+    })
 
-  const previewedText = ref(draft.value.text)
-  let previewTimer: ScheduledTask | undefined
-  watch(() => draft.value.text, text => {
-    previewTimer?.cancel()
-    previewTimer = scheduler.start(() => {
-      previewedText.value = text
-    }, PREVIEW_DELAY_MILLISECONDS)
-  })
-  onScopeDispose(() => previewTimer?.cancel())
-  /**
+    const previewedText = ref(draft.value.text)
+    let previewTimer: ScheduledTask | undefined
+
+    watch(() => draft.value.text, text => {
+        previewTimer?.cancel()
+        previewTimer = scheduler.start(() => {
+            previewedText.value = text
+        }, PREVIEW_DELAY_MILLISECONDS)
+    })
+    onScopeDispose(() => previewTimer?.cancel())
+    /**
    * Against every document, so that definitions are declared once. A chapter replaced may declare its
    * own again.
    */
-  const previewOf = (text: string) => text.trim() === '' ? null : previewImport(text, project.value, layout, {
-    language: importLanguage.value,
-    scenes: scenesInLanguage.value,
-    places: {
-      documents: inLanguage.value,
-      words: dependencies.words(),
-      ...(target.value?.type === 'replaceChapter' ? { replacing: { documentId: target.value.chapterId } } : {}),
-    },
-  })
-  const preview = computed(() => previewOf(previewedText.value))
-  /** The language the text says it is in, worded, or null when it says none and the author picks it. */
-  const saidLanguage = computed(() => {
-    const previewed = preview.value
-    return previewed === null || previewed.result.language === null ? null : languageLabel(previewed.language, locale())
-  })
-  const summary = computed(() => {
-    const result = preview.value?.result
-    if (result === undefined) {
-      return null
-    }
-    return {
-      pageCount: [...result.chapters, ...result.scenes]
-        .flatMap(chapter => flattenNodes(chapter.nodes))
-        .filter(node => node.type === 'page').length,
-      titles: result.chapters.map(chapter => chapter.title ?? common().untitledChapter),
-      /** Scenes go in whatever the destination. A scene named like a scene of the project replaces it. */
-      sceneNames: result.scenes.map(scene => scene.title ?? ''),
-    }
-  })
-  /**
+    const previewOf = (text: string) => text.trim() === '' ? null : previewImport(text, project.value, layout, {
+        language: importLanguage.value,
+        scenes: scenesInLanguage.value,
+        places: {
+            documents: inLanguage.value,
+            words: dependencies.words(),
+            ...(target.value?.type === 'replaceChapter' ? { replacing: { documentId: target.value.chapterId } } : {}),
+        },
+    })
+    const preview = computed(() => previewOf(previewedText.value))
+    /** The language the text says it is in, worded, or null when it says none and the author picks it. */
+    const saidLanguage = computed(() => {
+        const previewed = preview.value
+
+        return previewed === null || previewed.result.language === null ? null : languageLabel(previewed.language, locale())
+    })
+    const summary = computed(() => {
+        const result = preview.value?.result
+
+        if (result === undefined) {
+            return null
+        }
+        return {
+            pageCount: [...result.chapters, ...result.scenes]
+                .flatMap(chapter => flattenNodes(chapter.nodes))
+                .filter(node => node.type === 'page').length,
+            titles: result.chapters.map(chapter => chapter.title ?? common().untitledChapter),
+            /** Scenes go in whatever the destination. A scene named like a scene of the project replaces it. */
+            sceneNames: result.scenes.map(scene => scene.title ?? ''),
+        }
+    })
+    /**
    * Where new chapters go in the language of the text, said before importing: over the story's chapters
    * by place for a whole translation, in the places it has no text for yet, or after the chapters it has.
    */
-  const placesTaken = computed(() => {
-    const titles = summary.value?.titles ?? []
-    if (destination.value !== 'newChapters' || titles.length === 0) {
-      return null
-    }
-    const name = nameOfLanguage(importLanguage.value)
-    const isFirst = importLanguage.value === languagesOf(project.value)[0]
-    if (declared.value.kind === 'story' && !isFirst && chaptersInLanguage.value.length > 0) {
-      return messages().laidOverByPlace(name)
-    }
-    const hollow = chaptersInLanguage.value.filter(chapter => chapter.hollow === true).slice(0, titles.length)
-    if (hollow.length > 0) {
-      return messages().takesPlacesOf(hollow.map(chapter => chapter.title ?? common().untitledChapter), name)
-    }
-    const written = chaptersInLanguage.value.length
-    return written > 0 ? messages().comesAfter(written, name) : null
-  })
-  /** What the text will make where it goes, said before importing. */
-  const summaryText = computed(() => {
-    const current = summary.value
-    if (current === null) {
-      return null
-    }
-    if (destination.value === 'newChapters') {
-      const made = messages().newChaptersSummary(current.titles, current.pageCount)
-      return placesTaken.value === null ? made : `${made} ${placesTaken.value}`
-    }
-    return destination.value === 'replaceChapter'
-      ? messages().replaceSummary(current.pageCount)
-      : messages().endOfChapterSummary(current.pageCount, current.titles.length > 1)
-  })
-  const scenesText = computed(() => {
-    const sceneNames = summary.value?.sceneNames ?? []
-    return sceneNames.length === 0 ? null : messages().scenesSummary(sceneNames)
-  })
-  const problems = computed(() => problemLines(preview.value?.problems ?? [], dependencies.describeProblem, messages().line))
-  const errorsText = computed(() => {
-    const errorCount = preview.value?.problems.filter(problem => problem.severity === 'error').length ?? 0
-    return errorCount === 0 ? null : messages().errorsToFix(errorCount)
-  })
-  const canImport = computed(() =>
-    preview.value !== null && !preview.value.hasErrors && target.value !== null && (summary.value?.pageCount ?? 0) > 0,
-  )
+    const placesTaken = computed(() => {
+        const titles = summary.value?.titles ?? []
 
-  function chooseDestination(chosen: ImportDestination) {
-    chosenDestination.value = chosen
-  }
+        if (destination.value !== 'newChapters' || titles.length === 0) {
+            return null
+        }
+        const name = nameOfLanguage(importLanguage.value)
+        const isFirst = importLanguage.value === languagesOf(project.value)[0]
 
-  function chooseChapter(chapterId: string) {
-    chosenChapterId.value = chapterId
-  }
+        if (declared.value.kind === 'story' && !isFirst && chaptersInLanguage.value.length > 0) {
+            return messages().laidOverByPlace(name)
+        }
+        const hollow = chaptersInLanguage.value.filter(chapter => chapter.hollow === true).slice(0, titles.length)
 
-  function chooseLanguage(code: string) {
-    textLanguage.value = code
-  }
+        if (hollow.length > 0) {
+            return messages().takesPlacesOf(hollow.map(chapter => chapter.title ?? common().untitledChapter), name)
+        }
+        const written = chaptersInLanguage.value.length
 
-  function takeSampleStory() {
-    draft.value = { text: SAMPLE_STORY, fileName: null }
-  }
+        return written > 0 ? messages().comesAfter(written, name) : null
+    })
+    /** What the text will make where it goes, said before importing. */
+    const summaryText = computed(() => {
+        const current = summary.value
 
-  function editText(text: string) {
-    draft.value = { ...draft.value, text }
-  }
+        if (current === null) {
+            return null
+        }
 
-  /** A Word document is shown as the text it gives, to be checked before importing. */
-  async function openFile(file: OpenedFile | undefined) {
-    if (file === undefined) {
-      return
+        if (destination.value === 'newChapters') {
+            const made = messages().newChaptersSummary(current.titles, current.pageCount)
+
+            return placesTaken.value === null ? made : `${made} ${placesTaken.value}`
+        }
+        return destination.value === 'replaceChapter'
+            ? messages().replaceSummary(current.pageCount)
+            : messages().endOfChapterSummary(current.pageCount, current.titles.length > 1)
+    })
+    const scenesText = computed(() => {
+        const sceneNames = summary.value?.sceneNames ?? []
+
+        return sceneNames.length === 0 ? null : messages().scenesSummary(sceneNames)
+    })
+    const problems = computed(() => problemLines(preview.value?.problems ?? [], dependencies.describeProblem, messages().line))
+    const errorsText = computed(() => {
+        const errorCount = preview.value?.problems.filter(problem => problem.severity === 'error').length ?? 0
+
+        return errorCount === 0 ? null : messages().errorsToFix(errorCount)
+    })
+    const canImport = computed(() =>
+        preview.value !== null && !preview.value.hasErrors && target.value !== null && (summary.value?.pageCount ?? 0) > 0)
+
+    function chooseDestination(chosen: ImportDestination) {
+        chosenDestination.value = chosen
     }
-    const isDocx = file.name.toLowerCase().endsWith('.docx') || file.type === DOCX_TYPE
-    await act(async () => {
-      const text = isDocx ? await docxToText(new Uint8Array(await file.arrayBuffer())) : await file.text()
-      draft.value = { text, fileName: file.name }
-    }, isDocx ? messages().shownAsText(file.name) : undefined)
-  }
 
-  /** What importing did, said once it is done. In another language than the one shown, the story is shown in it: the message says so. */
-  function importedMessage(currentTarget: ImportTarget, importedLanguage: string): string {
-    const titles = summary.value?.titles ?? []
-    const chapterTitle = currentTarget.type === 'newChapters'
-      ? null
-      : chaptersInLanguage.value.find(chapter => chapter.id === currentTarget.chapterId)?.title ?? null
-    const sceneNames = summary.value?.sceneNames ?? []
-    const scenesPart = sceneNames.length === 0 ? '' : messages().scenesPart(sceneNames)
-    const pageCount = summary.value?.pageCount ?? 0
-    const shownNow = importedLanguage === language.value ? '' : messages().nowShownIn(nameOfLanguage(importedLanguage))
-    if (currentTarget.type === 'newChapters' && titles.length === 0) {
-      return `${messages().importedScenes(sceneNames)}${shownNow}`
+    function chooseChapter(chapterId: string) {
+        chosenChapterId.value = chapterId
     }
-    const done = {
-      newChapters: () => messages().importedChapters(titles),
-      endOfChapter: () => messages().importedPages(pageCount, chapterTitle),
-      replaceChapter: () => messages().replacedChapter(chapterTitle, pageCount),
-    }[currentTarget.type]()
-    return `${done}${scenesPart}${shownNow}`
-  }
 
-  async function runImport() {
-    const currentPreview = previewedText.value === draft.value.text ? preview.value : previewOf(draft.value.text)
-    const currentTarget = target.value
-    if (currentPreview === null || currentTarget === null) {
-      return
+    function chooseLanguage(code: string) {
+        textLanguage.value = code
     }
-    const succeeded = await act(
-      () => open.importText(currentPreview, currentTarget, draft.value.fileName),
-      importedMessage(currentTarget, currentPreview.language),
-    )
-    if (succeeded) {
-      draft.value = { text: '', fileName: null }
-      chosenDestination.value = null
-      chosenChapterId.value = null
-      dependencies.onImported()
-    }
-  }
 
-  return {
-    draftText: computed(() => draft.value.text),
-    fileName: computed(() => draft.value.fileName),
-    importLanguage,
-    destination,
-    targetChapterId,
-    chapterOptions,
-    canTargetChapter,
-    preview,
-    saidLanguage,
-    summaryText,
-    scenesText,
-    problems,
-    errorsText,
-    canImport,
-    chooseDestination,
-    chooseChapter,
-    chooseLanguage,
-    takeSampleStory,
-    editText,
-    openFile,
-    runImport,
-  }
+    function takeSampleStory() {
+        draft.value = { text: SAMPLE_STORY, fileName: null }
+    }
+
+    function editText(text: string) {
+        draft.value = { ...draft.value, text }
+    }
+
+    /** A Word document is shown as the text it gives, to be checked before importing. */
+    async function openFile(file: OpenedFile | undefined) {
+        if (file === undefined) {
+            return
+        }
+        const isDocx = file.name.toLowerCase().endsWith('.docx') || file.type === DOCX_TYPE
+
+        await act(async () => {
+            const text = isDocx ? await docxToText(new Uint8Array(await file.arrayBuffer())) : await file.text()
+
+            draft.value = { text, fileName: file.name }
+        }, isDocx ? messages().shownAsText(file.name) : undefined)
+    }
+
+    /** What importing did, said once it is done. In another language than the one shown, the story is shown in it: the message says so. */
+    function importedMessage(currentTarget: ImportTarget, importedLanguage: string): string {
+        const titles = summary.value?.titles ?? []
+        const chapterTitle = currentTarget.type === 'newChapters'
+            ? null
+            : chaptersInLanguage.value.find(chapter => chapter.id === currentTarget.chapterId)?.title ?? null
+        const sceneNames = summary.value?.sceneNames ?? []
+        const scenesPart = sceneNames.length === 0 ? '' : messages().scenesPart(sceneNames)
+        const pageCount = summary.value?.pageCount ?? 0
+        const shownNow = importedLanguage === language.value ? '' : messages().nowShownIn(nameOfLanguage(importedLanguage))
+
+        if (currentTarget.type === 'newChapters' && titles.length === 0) {
+            return `${messages().importedScenes(sceneNames)}${shownNow}`
+        }
+        const done = {
+            newChapters: () => messages().importedChapters(titles),
+            endOfChapter: () => messages().importedPages(pageCount, chapterTitle),
+            replaceChapter: () => messages().replacedChapter(chapterTitle, pageCount),
+        }[currentTarget.type]()
+
+        return `${done}${scenesPart}${shownNow}`
+    }
+
+    async function runImport() {
+        const currentPreview = previewedText.value === draft.value.text ? preview.value : previewOf(draft.value.text)
+        const currentTarget = target.value
+
+        if (currentPreview === null || currentTarget === null) {
+            return
+        }
+        const succeeded = await act(
+            () => open.importText(currentPreview, currentTarget, draft.value.fileName),
+            importedMessage(currentTarget, currentPreview.language),
+        )
+
+        if (succeeded) {
+            draft.value = { text: '', fileName: null }
+            chosenDestination.value = null
+            chosenChapterId.value = null
+            dependencies.onImported()
+        }
+    }
+
+    return {
+        draftText: computed(() => draft.value.text),
+        fileName: computed(() => draft.value.fileName),
+        importLanguage,
+        destination,
+        targetChapterId,
+        chapterOptions,
+        canTargetChapter,
+        preview,
+        saidLanguage,
+        summaryText,
+        scenesText,
+        problems,
+        errorsText,
+        canImport,
+        chooseDestination,
+        chooseChapter,
+        chooseLanguage,
+        takeSampleStory,
+        editText,
+        openFile,
+        runImport,
+    }
 }

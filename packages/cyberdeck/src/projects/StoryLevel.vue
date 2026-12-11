@@ -39,290 +39,291 @@ const cards = renderedElements()
 const model = useProjectModel()
 const { chapters } = model
 const storyLevel = useStoryLevel({
-  ...model,
-  ...useEditorPreview(),
-  ...useDocumentStarter(),
-  locale: () => locale.value,
-  messages: () => text.value,
-  common: () => common.value,
-  words: () => storyWords[locale.value],
-  describeProblem: problem => problemMessage(problem, locale.value),
-  keysOf,
-  layout: textboxLayout,
-  paragraphsAsWritten: () => settings.value.paragraphsAsWritten,
-  textDownload: usePreparedDownload(downloadLinks),
-  openDocument: documentId => emit('open', documentId),
-  screen: createBrowserStoryLevelScreen({ board: () => board.value, card: documentId => cards.get(documentId) }),
+    ...model,
+    ...useEditorPreview(),
+    ...useDocumentStarter(),
+    locale: () => locale.value,
+    messages: () => text.value,
+    common: () => common.value,
+    words: () => storyWords[locale.value],
+    describeProblem: problem => problemMessage(problem, locale.value),
+    keysOf,
+    layout: textboxLayout,
+    paragraphsAsWritten: () => settings.value.paragraphsAsWritten,
+    textDownload: usePreparedDownload(downloadLinks),
+    openDocument: documentId => emit('open', documentId),
+    screen: createBrowserStoryLevelScreen({ board: () => board.value, card: documentId => cards.get(documentId) }),
 })
 const {
-  routes,
-  sceneCards,
-  focusedId,
-  focused,
-  isScene,
-  applyToRouteLabel,
-  activeDescendant,
-  cutId,
-  renaming,
-  removingId,
-  focusedTitle,
-  focusedSummary,
-  renameProblem,
-  movedNote,
-  playersWarning,
-  removeQuestion,
-  focusedText,
-  conditionDraft,
-  conditionProblems,
+    routes,
+    sceneCards,
+    focusedId,
+    focused,
+    isScene,
+    applyToRouteLabel,
+    activeDescendant,
+    cutId,
+    renaming,
+    removingId,
+    focusedTitle,
+    focusedSummary,
+    renameProblem,
+    movedNote,
+    playersWarning,
+    removeQuestion,
+    focusedText,
+    conditionDraft,
+    conditionProblems,
 } = storyLevel
 
 defineExpose({ focus: () => board.value?.focus() })
 onMounted(() => board.value?.focus())
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.target !== board.value) {
-    return
-  }
-  const action = actionFor(shortcuts.value, event, 'Storyboard')
-  if (action !== null && storyLevel.runAction(action)) {
-    event.preventDefault()
-  }
+    if (event.target !== board.value) {
+        return
+    }
+    const action = actionFor(shortcuts.value, event, 'Storyboard')
+
+    if (action !== null && storyLevel.runAction(action)) {
+        event.preventDefault()
+    }
 }
 </script>
 
 <template>
-  <div class="story-level">
-    <div
-      ref="board"
-      class="story-board"
-      tabindex="0"
-      role="listbox"
-      :aria-label="text.story"
-      :aria-activedescendant="activeDescendant"
-      @keydown="onKeydown"
-    >
-      <p class="muted keys">{{
-        text.storyKeys(keysOf('edit'), keysOf('moveSelectionForward'), keysOf('cut'), keysOf('paste'), keysOf('addPage'))
-      }}</p>
-      <p
-        v-if="chapters.length === 0"
-        class="muted"
-      >
-        {{ text.noChaptersBefore }} <button
-          class="link-button"
-          @click="emit('import')"
-        >{{ text.importText }}</button> {{ text.noChaptersAfter }}
-        {{ text.orStartWithout }} <button
-          class="link-button"
-          @click="storyLevel.addChapterAfterFocus"
-        >{{ text.newChapter }}</button>.
-      </p>
-      <div class="routes">
-        <section
-          v-for="(route, routeIndex) in routes"
-          :key="route.cards[0]?.chapter.id ?? routeIndex"
-          class="route"
-          :class="{ conditional: route.key !== null }"
+    <div class="story-level">
+        <div
+            ref="board"
+            class="story-board"
+            tabindex="0"
+            role="listbox"
+            :aria-label="text.story"
+            :aria-activedescendant="activeDescendant"
+            @keydown="onKeydown"
         >
-          <p
-            v-if="route.condition !== null"
-            class="route-heading"
-          >{{ text.playedOnlyIf(route.condition) }}</p>
-          <div class="cards">
-            <button
-              v-for="card in route.cards"
-              :id="storyCardId(card.chapter.id)"
-              :key="card.chapter.id"
-              :ref="element => cards.keep(card.chapter.id, element)"
-              class="card chapter"
-              :class="{ focused: focusedId === card.chapter.id, cut: cutId === card.chapter.id, hollow: card.chapter.hollow === true }"
-              role="option"
-              tabindex="-1"
-              :aria-selected="focusedId === card.chapter.id"
-              @click="storyLevel.pick(card.chapter.id)"
-              @dblclick="emit('open', card.chapter.id)"
+            <p class="muted keys">{{
+                text.storyKeys(keysOf('edit'), keysOf('moveSelectionForward'), keysOf('cut'), keysOf('paste'), keysOf('addPage'))
+            }}</p>
+            <p
+                v-if="chapters.length === 0"
+                class="muted"
             >
-              <span class="number">{{ card.number }}</span>
-              <span class="title">{{ card.title }}</span>
-              <span class="muted">{{ card.note }}</span>
-            </button>
-          </div>
-        </section>
-      </div>
-      <template v-if="sceneCards.length > 0">
-        <h3 class="scenes-heading">{{ text.scenes }}</h3>
-        <p class="muted">{{ text.scenesIntroBefore }} <code>[play: …]</code> {{ text.scenesIntroAfter }}</p>
-        <div class="cards">
-          <button
-            v-for="card in sceneCards"
-            :id="storyCardId(card.scene.id)"
-            :key="card.scene.id"
-            :ref="element => cards.keep(card.scene.id, element)"
-            class="card chapter scene"
-            :class="{ focused: focusedId === card.scene.id, hollow: card.scene.hollow === true }"
-            role="option"
-            tabindex="-1"
-            :aria-selected="focusedId === card.scene.id"
-            @click="storyLevel.pick(card.scene.id)"
-            @dblclick="emit('open', card.scene.id)"
-          >
-            <span class="number">▷</span>
-            <span class="title">{{ card.scene.title }}</span>
-            <span class="muted">{{ card.note }}</span>
-          </button>
+                {{ text.noChaptersBefore }} <button
+                    class="link-button"
+                    @click="emit('import')"
+                >{{ text.importText }}</button> {{ text.noChaptersAfter }}
+                {{ text.orStartWithout }} <button
+                    class="link-button"
+                    @click="storyLevel.addChapterAfterFocus"
+                >{{ text.newChapter }}</button>.
+            </p>
+            <div class="routes">
+                <section
+                    v-for="(route, routeIndex) in routes"
+                    :key="route.cards[0]?.chapter.id ?? routeIndex"
+                    class="route"
+                    :class="{ conditional: route.key !== null }"
+                >
+                    <p
+                        v-if="route.condition !== null"
+                        class="route-heading"
+                    >{{ text.playedOnlyIf(route.condition) }}</p>
+                    <div class="cards">
+                        <button
+                            v-for="card in route.cards"
+                            :id="storyCardId(card.chapter.id)"
+                            :key="card.chapter.id"
+                            :ref="element => cards.keep(card.chapter.id, element)"
+                            class="card chapter"
+                            :class="{ focused: focusedId === card.chapter.id, cut: cutId === card.chapter.id, hollow: card.chapter.hollow === true }"
+                            role="option"
+                            tabindex="-1"
+                            :aria-selected="focusedId === card.chapter.id"
+                            @click="storyLevel.pick(card.chapter.id)"
+                            @dblclick="emit('open', card.chapter.id)"
+                        >
+                            <span class="number">{{ card.number }}</span>
+                            <span class="title">{{ card.title }}</span>
+                            <span class="muted">{{ card.note }}</span>
+                        </button>
+                    </div>
+                </section>
+            </div>
+            <template v-if="sceneCards.length > 0">
+                <h3 class="scenes-heading">{{ text.scenes }}</h3>
+                <p class="muted">{{ text.scenesIntroBefore }} <code>[play: …]</code> {{ text.scenesIntroAfter }}</p>
+                <div class="cards">
+                    <button
+                        v-for="card in sceneCards"
+                        :id="storyCardId(card.scene.id)"
+                        :key="card.scene.id"
+                        :ref="element => cards.keep(card.scene.id, element)"
+                        class="card chapter scene"
+                        :class="{ focused: focusedId === card.scene.id, hollow: card.scene.hollow === true }"
+                        role="option"
+                        tabindex="-1"
+                        :aria-selected="focusedId === card.scene.id"
+                        @click="storyLevel.pick(card.scene.id)"
+                        @dblclick="emit('open', card.scene.id)"
+                    >
+                        <span class="number">▷</span>
+                        <span class="title">{{ card.scene.title }}</span>
+                        <span class="muted">{{ card.note }}</span>
+                    </button>
+                </div>
+            </template>
+            <div class="add-actions">
+                <button
+                    class="button small"
+                    @click="storyLevel.addChapterAfterFocus"
+                >{{ text.newChapter }} <kbd>{{ keysOf('addPage') }}</kbd></button>
+                <button
+                    class="button small"
+                    @click="storyLevel.addScene"
+                >{{ text.newScene }}</button>
+            </div>
         </div>
-      </template>
-      <div class="add-actions">
-        <button
-          class="button small"
-          @click="storyLevel.addChapterAfterFocus"
-        >{{ text.newChapter }} <kbd>{{ keysOf('addPage') }}</kbd></button>
-        <button
-          class="button small"
-          @click="storyLevel.addScene"
-        >{{ text.newScene }}</button>
-      </div>
+
+        <aside
+            v-if="focused !== null"
+            class="inspector"
+        >
+            <form
+                v-if="renaming?.id === focused.id"
+                class="rename"
+                @submit.prevent="storyLevel.confirmRename"
+            >
+                <input
+                    v-model="renaming.title"
+                    class="text-input"
+                    :aria-label="isScene ? text.sceneName : text.chapterTitle"
+                    autocomplete="off"
+                >
+                <button
+                    class="button primary small"
+                    type="submit"
+                    :disabled="renameProblem !== null"
+                >{{ common.rename }}</button>
+                <button
+                    class="button small"
+                    type="button"
+                    @click="storyLevel.cancelRenaming"
+                >{{ common.cancel }}</button>
+                <span
+                    v-if="renameProblem !== null"
+                    class="error"
+                >{{ renameProblem }}</span>
+            </form>
+            <h3 v-else>{{ focusedTitle }}</h3>
+            <p class="muted">{{ focusedSummary }}</p>
+
+            <div
+                v-if="removingId === focused.id"
+                class="confirmation"
+            >
+                <p>{{ removeQuestion }}</p>
+                <p
+                    v-if="playersWarning !== null"
+                    class="warning"
+                >{{ playersWarning }}</p>
+                <p
+                    v-if="movedNote !== null"
+                    class="muted"
+                >{{ movedNote }}</p>
+                <div class="actions">
+                    <button
+                        class="button danger small"
+                        @click="storyLevel.confirmRemove"
+                    >{{ common.remove }}</button>
+                    <button
+                        class="button small"
+                        @click="storyLevel.cancelRemove"
+                    >{{ common.cancel }}</button>
+                </div>
+            </div>
+            <div
+                v-else
+                class="actions"
+            >
+                <button
+                    class="button small primary"
+                    @click="storyLevel.openFocused"
+                >{{ text.open }} <kbd>{{ keysOf('edit') }}</kbd></button>
+                <button
+                    v-if="!isScene"
+                    class="button small"
+                    @click="storyLevel.previewFocused"
+                >{{ text.previewFromHere }}</button>
+                <button
+                    class="button small"
+                    @click="storyLevel.exportText"
+                >{{ text.exportAsText }}</button>
+                <button
+                    class="button small"
+                    @click="storyLevel.startRenaming"
+                >{{ common.rename }}</button>
+                <button
+                    class="button small"
+                    @click="storyLevel.askRemove"
+                >{{ common.remove }} <kbd>{{ keysOf('remove') }}</kbd></button>
+            </div>
+            <p
+                v-if="focusedText !== null"
+                class="text-download"
+            >
+                <a
+                    class="download"
+                    :href="focusedText.url"
+                    :download="focusedText.fileName"
+                >{{ focusedText.label }}</a>
+                <span class="muted"> {{ focusedText.help }}</span>
+            </p>
+
+            <form
+                v-if="!isScene"
+                class="condition"
+                @submit.prevent="storyLevel.applyToChapter"
+            >
+                <label class="field">
+                    <span>{{ text.conditionLabel }}</span>
+                    <input
+                        v-model="conditionDraft"
+                        class="text-input"
+                        autocomplete="off"
+                        :placeholder="text.conditionPlaceholder"
+                    >
+                </label>
+                <p class="muted">{{ text.conditionHelp }}</p>
+                <ul
+                    v-if="conditionProblems.length > 0"
+                    class="problems"
+                >
+                    <li
+                        v-for="(problem, problemIndex) in conditionProblems"
+                        :key="problemIndex"
+                        class="error"
+                    >{{ problem }}</li>
+                </ul>
+                <div class="actions">
+                    <button
+                        class="button small"
+                        type="submit"
+                        :disabled="conditionProblems.length > 0"
+                    >{{ text.applyToChapter }}</button>
+                    <button
+                        v-if="applyToRouteLabel !== null"
+                        class="button small"
+                        type="button"
+                        :disabled="conditionProblems.length > 0"
+                        @click="storyLevel.applyToRoute"
+                    >
+                        {{ applyToRouteLabel }}
+                    </button>
+                </div>
+            </form>
+        </aside>
     </div>
-
-    <aside
-      v-if="focused !== null"
-      class="inspector"
-    >
-      <form
-        v-if="renaming?.id === focused.id"
-        class="rename"
-        @submit.prevent="storyLevel.confirmRename"
-      >
-        <input
-          v-model="renaming.title"
-          class="text-input"
-          :aria-label="isScene ? text.sceneName : text.chapterTitle"
-          autocomplete="off"
-        >
-        <button
-          class="button primary small"
-          type="submit"
-          :disabled="renameProblem !== null"
-        >{{ common.rename }}</button>
-        <button
-          class="button small"
-          type="button"
-          @click="storyLevel.cancelRenaming"
-        >{{ common.cancel }}</button>
-        <span
-          v-if="renameProblem !== null"
-          class="error"
-        >{{ renameProblem }}</span>
-      </form>
-      <h3 v-else>{{ focusedTitle }}</h3>
-      <p class="muted">{{ focusedSummary }}</p>
-
-      <div
-        v-if="removingId === focused.id"
-        class="confirmation"
-      >
-        <p>{{ removeQuestion }}</p>
-        <p
-          v-if="playersWarning !== null"
-          class="warning"
-        >{{ playersWarning }}</p>
-        <p
-          v-if="movedNote !== null"
-          class="muted"
-        >{{ movedNote }}</p>
-        <div class="actions">
-          <button
-            class="button danger small"
-            @click="storyLevel.confirmRemove"
-          >{{ common.remove }}</button>
-          <button
-            class="button small"
-            @click="storyLevel.cancelRemove"
-          >{{ common.cancel }}</button>
-        </div>
-      </div>
-      <div
-        v-else
-        class="actions"
-      >
-        <button
-          class="button small primary"
-          @click="storyLevel.openFocused"
-        >{{ text.open }} <kbd>{{ keysOf('edit') }}</kbd></button>
-        <button
-          v-if="!isScene"
-          class="button small"
-          @click="storyLevel.previewFocused"
-        >{{ text.previewFromHere }}</button>
-        <button
-          class="button small"
-          @click="storyLevel.exportText"
-        >{{ text.exportAsText }}</button>
-        <button
-          class="button small"
-          @click="storyLevel.startRenaming"
-        >{{ common.rename }}</button>
-        <button
-          class="button small"
-          @click="storyLevel.askRemove"
-        >{{ common.remove }} <kbd>{{ keysOf('remove') }}</kbd></button>
-      </div>
-      <p
-        v-if="focusedText !== null"
-        class="text-download"
-      >
-        <a
-          class="download"
-          :href="focusedText.url"
-          :download="focusedText.fileName"
-        >{{ focusedText.label }}</a>
-        <span class="muted"> {{ focusedText.help }}</span>
-      </p>
-
-      <form
-        v-if="!isScene"
-        class="condition"
-        @submit.prevent="storyLevel.applyToChapter"
-      >
-        <label class="field">
-          <span>{{ text.conditionLabel }}</span>
-          <input
-            v-model="conditionDraft"
-            class="text-input"
-            autocomplete="off"
-            :placeholder="text.conditionPlaceholder"
-          >
-        </label>
-        <p class="muted">{{ text.conditionHelp }}</p>
-        <ul
-          v-if="conditionProblems.length > 0"
-          class="problems"
-        >
-          <li
-            v-for="(problem, problemIndex) in conditionProblems"
-            :key="problemIndex"
-            class="error"
-          >{{ problem }}</li>
-        </ul>
-        <div class="actions">
-          <button
-            class="button small"
-            type="submit"
-            :disabled="conditionProblems.length > 0"
-          >{{ text.applyToChapter }}</button>
-          <button
-            v-if="applyToRouteLabel !== null"
-            class="button small"
-            type="button"
-            :disabled="conditionProblems.length > 0"
-            @click="storyLevel.applyToRoute"
-          >
-            {{ applyToRouteLabel }}
-          </button>
-        </div>
-      </form>
-    </aside>
-  </div>
 </template>
 
 <style scoped>

@@ -6,9 +6,11 @@ import { fileURLToPath } from 'node:url'
 const checksFolder = dirname(fileURLToPath(import.meta.url))
 const screenshots = join(checksFolder, 'output', 'guide-images')
 const guideImages = join(checksFolder, '..', 'docs', 'guide', 'images')
+
 mkdirSync(guideImages, { recursive: true })
 const fileNames = readdirSync(screenshots).filter(fileName => fileName.endsWith('.png'))
+
 for (const fileName of fileNames) {
-  copyFileSync(join(screenshots, fileName), join(guideImages, fileName))
+    copyFileSync(join(screenshots, fileName), join(guideImages, fileName))
 }
 console.log(`${fileNames.length} screenshots copied into docs/guide/images.`)

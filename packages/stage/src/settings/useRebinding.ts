@@ -9,14 +9,14 @@ type SettingsText = (typeof settingsMessages)['en']
 const ESCAPE: PressedInput = { type: 'key', code: 'Escape' }
 
 export interface RebindingDependencies {
-  bindings: () => Bindings
-  setBindings: (bindings: Bindings) => void
-  /** The player's keyboard layout, null where the browser does not tell it. */
-  layout: () => KeyboardLayout | null
-  text: () => SettingsText
-  /** An input's name, as the player's keyboard prints it. */
-  describeInput: (input: InputBinding) => string
-  page: Pick<PlayerPagePort, 'takeNextInput'>
+    bindings: () => Bindings
+    setBindings: (bindings: Bindings) => void
+    /** The player's keyboard layout, null where the browser does not tell it. */
+    layout: () => KeyboardLayout | null
+    text: () => SettingsText
+    /** An input's name, as the player's keyboard prints it. */
+    describeInput: (input: InputBinding) => string
+    page: Pick<PlayerPagePort, 'takeNextInput'>
 }
 
 /**
@@ -25,65 +25,67 @@ export interface RebindingDependencies {
  * before the player sees it: Escape then cancels rather than closing the settings.
  */
 export function useRebinding(dependencies: RebindingDependencies) {
-  const { text, describeInput } = dependencies
-  /** The action waiting for an input to be given to it. */
-  const listeningFor = ref<PlayerAction | null>(null)
-  const notice = ref<string | null>(null)
-  let stopTaking: (() => void) | null = null
+    const { text, describeInput } = dependencies
+    /** The action waiting for an input to be given to it. */
+    const listeningFor = ref<PlayerAction | null>(null)
+    const notice = ref<string | null>(null)
+    let stopTaking: (() => void) | null = null
 
-  const actionLabel = (action: PlayerAction) => text().actions[action]
+    const actionLabel = (action: PlayerAction) => text().actions[action]
 
-  function stopListening() {
-    stopTaking?.()
-    stopTaking = null
-    listeningFor.value = null
-  }
-
-  function listen(action: PlayerAction) {
-    stopListening()
-    listeningFor.value = action
-    notice.value = text().pressInputFor(actionLabel(action), describeInput(ESCAPE))
-    stopTaking = dependencies.page.takeNextInput(input => {
-      stopTaking = null
-      take(action, input)
-    })
-  }
-
-  function take(action: PlayerAction, input: PressedInput) {
-    listeningFor.value = null
-
-    if (input.type === 'key' && input.code === 'Escape') {
-      notice.value = null
-      return
+    function stopListening() {
+        stopTaking?.()
+        stopTaking = null
+        listeningFor.value = null
     }
 
-    const bindings = dependencies.bindings()
-    const previous = actionOf(bindings, input, action)
-    dependencies.setBindings(rebind(bindings, action, input))
-    notice.value = previous !== null && previous !== action
-      ? text().inputMovedFrom(describeInput(input), actionLabel(action), actionLabel(previous))
-      : text().inputNowDoes(describeInput(input), actionLabel(action))
-  }
+    function listen(action: PlayerAction) {
+        stopListening()
+        listeningFor.value = action
+        notice.value = text().pressInputFor(actionLabel(action), describeInput(ESCAPE))
+        stopTaking = dependencies.page.takeNextInput(input => {
+            stopTaking = null
+            take(action, input)
+        })
+    }
 
-  function remove(action: PlayerAction, input: InputBinding) {
-    const bindings = unbind(dependencies.bindings(), action, input)
-    dependencies.setBindings(bindings)
-    notice.value = bindings[action].length === 0 ? text().nothingDoes(actionLabel(action)) : null
-  }
+    function take(action: PlayerAction, input: PressedInput) {
+        listeningFor.value = null
 
-  function resetKeys() {
-    dependencies.setBindings(defaultBindings(dependencies.layout()))
-    notice.value = text().defaultKeysBack
-  }
+        if (input.type === 'key' && input.code === 'Escape') {
+            notice.value = null
+            return
+        }
 
-  onScopeDispose(stopListening)
+        const bindings = dependencies.bindings()
+        const previous = actionOf(bindings, input, action)
 
-  return {
-    listeningFor: readonly(listeningFor) as Readonly<Ref<PlayerAction | null>>,
-    notice: readonly(notice) as Readonly<Ref<string | null>>,
-    actionLabel,
-    listen,
-    remove,
-    resetKeys,
-  }
+        dependencies.setBindings(rebind(bindings, action, input))
+        notice.value = previous !== null && previous !== action
+            ? text().inputMovedFrom(describeInput(input), actionLabel(action), actionLabel(previous))
+            : text().inputNowDoes(describeInput(input), actionLabel(action))
+    }
+
+    function remove(action: PlayerAction, input: InputBinding) {
+        const bindings = unbind(dependencies.bindings(), action, input)
+
+        dependencies.setBindings(bindings)
+        notice.value = bindings[action].length === 0 ? text().nothingDoes(actionLabel(action)) : null
+    }
+
+    function resetKeys() {
+        dependencies.setBindings(defaultBindings(dependencies.layout()))
+        notice.value = text().defaultKeysBack
+    }
+
+    onScopeDispose(stopListening)
+
+    return {
+        listeningFor: readonly(listeningFor) as Readonly<Ref<PlayerAction | null>>,
+        notice: readonly(notice) as Readonly<Ref<string | null>>,
+        actionLabel,
+        listen,
+        remove,
+        resetKeys,
+    }
 }

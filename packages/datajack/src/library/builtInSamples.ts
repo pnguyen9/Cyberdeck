@@ -12,18 +12,19 @@ export const builtInSamples: readonly SampleIndexEntry[] = samples
  * missing, so it is not noted: the sample is still offered as an update.
  */
 export async function installSample(
-  library: GameLibrary,
-  record: SampleRecord,
-  loadSample: SampleLoader,
-  sample: SampleIndexEntry,
-  profileId: string,
+    library: GameLibrary,
+    record: SampleRecord,
+    loadSample: SampleLoader,
+    sample: SampleIndexEntry,
+    profileId: string,
 ): Promise<InstallOutcome> {
-  const bytes = await loadSample(sample).catch((error: unknown) => {
-    throw new SampleNotLoaded(error instanceof Error ? error.message : String(error))
-  })
-  const outcome = await library.install(bytes, profileId)
-  if (!outcome.wasOlder) {
-    record.write(profileId, sample.id, sample.hash)
-  }
-  return outcome
+    const bytes = await loadSample(sample).catch((error: unknown) => {
+        throw new SampleNotLoaded(error instanceof Error ? error.message : String(error))
+    })
+    const outcome = await library.install(bytes, profileId)
+
+    if (!outcome.wasOlder) {
+        record.write(profileId, sample.id, sample.hash)
+    }
+    return outcome
 }

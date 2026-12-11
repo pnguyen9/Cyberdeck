@@ -16,10 +16,10 @@ Place your bet.
 The end.`
 
 export default async function check(page, { url }) {
-  await createProjectWithStory(page, url, 'Bets', `[counter: Money = 1000]\n${STORY}`)
-  await openChapterBoard(page)
-  await pause(600)
-  const cards = await page.evaluate(`[...document.querySelectorAll('.element.card')]
+    await createProjectWithStory(page, url, 'Bets', `[counter: Money = 1000]\n${STORY}`)
+    await openChapterBoard(page)
+    await pause(600)
+    const cards = await page.evaluate(`[...document.querySelectorAll('.element.card')]
     .filter(card => card.querySelector('.option') !== null)
     .map(card => {
       const box = card.getBoundingClientRect()
@@ -29,10 +29,11 @@ export default async function check(page, { url }) {
         readable: lines.every(line => line.getBoundingClientRect().height >= 14 && line.getBoundingClientRect().bottom <= box.bottom + 0.5),
       }
     })`)
-  page.check('a choice of five shows two options and how many more, each line readable', cards[0], {
-    options: ['› Bet $10', '› Bet $50', '+3 more options'],
-    readable: true,
-  })
-  page.check('a choice of two shows both', cards[1], { options: ['› Yes', '› No'], readable: true })
-  await page.screenshot('choice-cards')
+
+    page.check('a choice of five shows two options and how many more, each line readable', cards[0], {
+        options: ['› Bet $10', '› Bet $50', '+3 more options'],
+        readable: true,
+    })
+    page.check('a choice of two shows both', cards[1], { options: ['› Yes', '› No'], readable: true })
+    await page.screenshot('choice-cards')
 }

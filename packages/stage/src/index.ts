@@ -9,14 +9,14 @@ export { default as PlayerView } from './components/PlayerView.vue'
 export { describeInput } from './input/bindings'
 export { keyboardLayoutPlugin, readKeyboardLayout, useKeyboardLayout, type KeyboardLayout } from './input/keyboardLayout'
 export {
-  AUTOSAVE_SLOT,
-  createStorageSaveStore,
-  MANUAL_SLOTS,
-  PROGRESS_SLOT,
-  slotsErased,
-  storageKeysStartingWith,
-  type ErasedData,
-  type SaveStore,
+    AUTOSAVE_SLOT,
+    createStorageSaveStore,
+    MANUAL_SLOTS,
+    PROGRESS_SLOT,
+    slotsErased,
+    storageKeysStartingWith,
+    type ErasedData,
+    type SaveStore,
 } from './saveStore'
 export type { Clock, NextFrame, ScheduledTask, Scheduler } from './playback/timers'
 export type { SaveFiles } from './player/useSaves'
@@ -60,12 +60,12 @@ export { createStorageSettingsStore, defaultPlayerSettings, type PlayerSettings 
 export { default as AppLookButton } from './look/AppLookButton.vue'
 export { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from './settings/lessMotion'
 export {
-  localeOfChoice,
-  provideLocale,
-  readLanguageChoice,
-  useLocale,
-  useMessages,
-  writeLanguageChoice,
-  type LanguageChoice,
-  type Locale,
+    localeOfChoice,
+    provideLocale,
+    readLanguageChoice,
+    useLocale,
+    useMessages,
+    writeLanguageChoice,
+    type LanguageChoice,
+    type Locale,
 } from './i18n/locale'

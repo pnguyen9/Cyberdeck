@@ -10,73 +10,79 @@ afterEach(stopScopes)
 
 /** The settings of the profile given, kept in a page storage held in memory. */
 function settingsOver(profileId: string | null = 'ada') {
-  const storage = memoryStorage()
-  const profile = ref<string | null>(profileId)
-  const settings = inScope(() => useGameSettings({ storage: () => storage, profileId: () => profile.value, keyboardLayout: () => null }))
-  return { settings, storage, profile }
+    const storage = memoryStorage()
+    const profile = ref<string | null>(profileId)
+    const settings = inScope(() => useGameSettings({ storage: () => storage, profileId: () => profile.value, keyboardLayout: () => null }))
+
+    return { settings, storage, profile }
 }
 
 const stored = (storage: Storage, key: string) => JSON.parse(storage.getItem(key) ?? 'null') as { textSpeed?: number } | null
 
 describe('the profile\'s and the games\' settings', () => {
-  it('keeps the profile\'s settings under its key, and reads them again for another profile', async () => {
-    const { settings, storage, profile } = settingsOver()
-    settings.changeSettings({ ...settings.settings.value, textSpeed: 70 })
-    await nextTick()
-    expect(stored(storage, settingsKey('ada'))?.textSpeed).toBe(70)
+    it('keeps the profile\'s settings under its key, and reads them again for another profile', async () => {
+        const { settings, storage, profile } = settingsOver()
 
-    profile.value = 'grace'
-    await nextTick()
-    expect(settings.settings.value.textSpeed).toBe(defaultPlayerSettings(null).textSpeed)
-  })
+        settings.changeSettings({ ...settings.settings.value, textSpeed: 70 })
+        await nextTick()
+        expect(stored(storage, settingsKey('ada'))?.textSpeed).toBe(70)
 
-  it('plays a game without settings of its own with the profile\'s, and changes the profile\'s', async () => {
-    const { settings, storage } = settingsOver()
-    settings.loadGameSettings('letter', 'The Letter')
-    expect(settings.gameSettingsOf.value).toEqual({ gameId: 'letter', gameName: 'The Letter', own: null })
+        profile.value = 'grace'
+        await nextTick()
+        expect(settings.settings.value.textSpeed).toBe(defaultPlayerSettings(null).textSpeed)
+    })
 
-    settings.changeGameSettings({ ...settings.gameSettings.value, textSpeed: 30 })
-    await nextTick()
-    expect(settings.settings.value.textSpeed).toBe(30)
-    expect(storage.getItem(gameSettingsKey('ada', 'letter'))).toBeNull()
-  })
+    it('plays a game without settings of its own with the profile\'s, and changes the profile\'s', async () => {
+        const { settings, storage } = settingsOver()
 
-  it('gives a game its own settings, starting from the profile\'s, and keeps them apart', () => {
-    const { settings, storage } = settingsOver()
-    settings.changeSettings({ ...settings.settings.value, textSpeed: 50 })
-    settings.loadGameSettings('letter', 'The Letter')
-    settings.chooseOwnSettings(true)
-    expect(settings.gameSettingsOf.value?.own?.textSpeed).toBe(50)
+        settings.loadGameSettings('letter', 'The Letter')
+        expect(settings.gameSettingsOf.value).toEqual({ gameId: 'letter', gameName: 'The Letter', own: null })
 
-    settings.changeGameSettings({ ...settings.gameSettings.value, textSpeed: 90 })
-    expect(settings.gameSettings.value.textSpeed).toBe(90)
-    expect(settings.settings.value.textSpeed).toBe(50)
-    expect(stored(storage, gameSettingsKey('ada', 'letter'))?.textSpeed).toBe(90)
-    expect(settings.settingsOf('letter').textSpeed).toBe(90)
-    expect(settings.settingsOf('other').textSpeed).toBe(50)
-  })
+        settings.changeGameSettings({ ...settings.gameSettings.value, textSpeed: 30 })
+        await nextTick()
+        expect(settings.settings.value.textSpeed).toBe(30)
+        expect(storage.getItem(gameSettingsKey('ada', 'letter'))).toBeNull()
+    })
 
-  it('sets a game\'s own settings aside while it uses the profile\'s, and brings them back', () => {
-    const { settings, storage } = settingsOver()
-    settings.loadGameSettings('letter', 'The Letter')
-    settings.chooseOwnSettings(true)
-    settings.changeGameSettings({ ...settings.gameSettings.value, textSpeed: 90 })
+    it('gives a game its own settings, starting from the profile\'s, and keeps them apart', () => {
+        const { settings, storage } = settingsOver()
 
-    settings.chooseOwnSettings(false)
-    expect(settings.gameSettingsOf.value?.own).toBeNull()
-    expect(storage.getItem(gameSettingsKey('ada', 'letter'))).toBeNull()
-    expect(settings.settingsOf('letter').textSpeed).toBe(settings.settings.value.textSpeed)
+        settings.changeSettings({ ...settings.settings.value, textSpeed: 50 })
+        settings.loadGameSettings('letter', 'The Letter')
+        settings.chooseOwnSettings(true)
+        expect(settings.gameSettingsOf.value?.own?.textSpeed).toBe(50)
 
-    settings.chooseOwnSettings(true)
-    expect(settings.gameSettings.value.textSpeed).toBe(90)
-    expect(storage.getItem(`${gameSettingsKey('ada', 'letter')}:aside`)).toBeNull()
-  })
+        settings.changeGameSettings({ ...settings.gameSettings.value, textSpeed: 90 })
+        expect(settings.gameSettings.value.textSpeed).toBe(90)
+        expect(settings.settings.value.textSpeed).toBe(50)
+        expect(stored(storage, gameSettingsKey('ada', 'letter'))?.textSpeed).toBe(90)
+        expect(settings.settingsOf('letter').textSpeed).toBe(90)
+        expect(settings.settingsOf('other').textSpeed).toBe(50)
+    })
 
-  it('keeps nothing without a profile', () => {
-    const { settings, storage } = settingsOver(null)
-    settings.loadGameSettings('letter', 'The Letter')
-    settings.chooseOwnSettings(true)
-    expect(settings.gameSettingsOf.value?.own).toBeNull()
-    expect(storage.length).toBe(0)
-  })
+    it('sets a game\'s own settings aside while it uses the profile\'s, and brings them back', () => {
+        const { settings, storage } = settingsOver()
+
+        settings.loadGameSettings('letter', 'The Letter')
+        settings.chooseOwnSettings(true)
+        settings.changeGameSettings({ ...settings.gameSettings.value, textSpeed: 90 })
+
+        settings.chooseOwnSettings(false)
+        expect(settings.gameSettingsOf.value?.own).toBeNull()
+        expect(storage.getItem(gameSettingsKey('ada', 'letter'))).toBeNull()
+        expect(settings.settingsOf('letter').textSpeed).toBe(settings.settings.value.textSpeed)
+
+        settings.chooseOwnSettings(true)
+        expect(settings.gameSettings.value.textSpeed).toBe(90)
+        expect(storage.getItem(`${gameSettingsKey('ada', 'letter')}:aside`)).toBeNull()
+    })
+
+    it('keeps nothing without a profile', () => {
+        const { settings, storage } = settingsOver(null)
+
+        settings.loadGameSettings('letter', 'The Letter')
+        settings.chooseOwnSettings(true)
+        expect(settings.gameSettingsOf.value?.own).toBeNull()
+        expect(storage.length).toBe(0)
+    })
 })

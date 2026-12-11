@@ -8,11 +8,12 @@ import { StageRegistry } from './stageRegistry'
 
 /** A stage directive as a command naming the registry's entries by identifier, creating those it names first. */
 export function stageCommandOf(directive: Directive, registry: StageRegistry): StageCommand {
-  const instruction = interpretStageDirective(directive, registry.vocabulary())
-  if (instruction === null) {
-    throw new Error(`Invalid stage directive [${directive.name}]: the import reported it as an error`)
-  }
-  return registry.resolve(instruction)
+    const instruction = interpretStageDirective(directive, registry.vocabulary())
+
+    if (instruction === null) {
+        throw new Error(`Invalid stage directive [${directive.name}]: the import reported it as an error`)
+    }
+    return registry.resolve(instruction)
 }
 
 /**
@@ -22,32 +23,35 @@ export function stageCommandOf(directive: Directive, registry: StageRegistry): S
  * as written in directives (`[enter: marie]`).
  */
 export function stageOfImport(
-  project: ProjectDocument,
-  result: ImportResult,
-  nodes: readonly StoryNode[],
-  environment: Environment,
-  decisions: DecisionRegistry,
-  reading: ListReading,
+    project: ProjectDocument,
+    result: ImportResult,
+    nodes: readonly StoryNode[],
+    environment: Environment,
+    decisions: DecisionRegistry,
+    reading: ListReading,
 ): StageRegistry {
-  // A tag may name a picture by a decision's value, `[card1: {Drawn}]`: its decision is looked up among those of the import.
-  const registry = new StageRegistry(project, environment, name => decisions.get(name))
-  for (const shared of result.sharedPictures ?? []) {
-    registry.sharePictures(shared.name, shared.from)
-  }
-  addGridTiles(registry, nodes, decisions, reading)
-  for (const node of nodes) {
-    if (node.type === 'page' && node.speaker !== null) {
-      registry.character(node.speaker)
+    // A tag may name a picture by a decision's value, `[card1: {Drawn}]`: its decision is looked up among those of the import.
+    const registry = new StageRegistry(project, environment, name => decisions.get(name))
+
+    for (const shared of result.sharedPictures ?? []) {
+        registry.sharePictures(shared.name, shared.from)
     }
-  }
-  for (const node of nodes) {
-    if (node.type === 'page') {
-      [...node.directivesBefore, ...node.inlineDirectives].forEach(directive => stageCommandOf(directive, registry))
-    } else if (node.type === 'stage') {
-      node.directives.forEach(directive => stageCommandOf(directive, registry))
+    addGridTiles(registry, nodes, decisions, reading)
+
+    for (const node of nodes) {
+        if (node.type === 'page' && node.speaker !== null) {
+            registry.character(node.speaker)
+        }
     }
-  }
-  return registry
+
+    for (const node of nodes) {
+        if (node.type === 'page') {
+            [...node.directivesBefore, ...node.inlineDirectives].forEach(directive => stageCommandOf(directive, registry))
+        } else if (node.type === 'stage') {
+            node.directives.forEach(directive => stageCommandOf(directive, registry))
+        }
+    }
+    return registry
 }
 
 /**
@@ -55,27 +59,31 @@ export function stageOfImport(
  * lists hold at first, what the story writes in them, and every value of a decision it copies there.
  */
 function addGridTiles(registry: StageRegistry, nodes: readonly StoryNode[], decisions: DecisionRegistry, reading: ListReading) {
-  const gridCharacters = nodes.flatMap(node => node.type === 'grid' && node.character !== null ? [node.character] : [])
-  if (gridCharacters.length === 0) {
-    return
-  }
-  const tileNames = tileNamesOf(nodes, decisions, reading)
-  for (const characterName of gridCharacters) {
-    const character = registry.character(characterName)
-    tileNames.forEach(name => registry.expression(character, name))
-  }
+    const gridCharacters = nodes.flatMap(node => node.type === 'grid' && node.character !== null ? [node.character] : [])
+
+    if (gridCharacters.length === 0) {
+        return
+    }
+    const tileNames = tileNamesOf(nodes, decisions, reading)
+
+    for (const characterName of gridCharacters) {
+        const character = registry.character(characterName)
+
+        tileNames.forEach(name => registry.expression(character, name))
+    }
 }
 
 function tileNamesOf(nodes: readonly StoryNode[], decisions: DecisionRegistry, reading: ListReading): Set<string> {
-  const written = nodes.flatMap(node =>
-    node.type === 'listAdd' ? [node.value] : node.type === 'set' && reading.splitPlace(node.decision) !== null ? [node.value] : [],
-  )
-  return new Set([
-    ...reading.lists.all().flatMap(list => list.initial),
-    ...written.filter(value => valueNamedIn(value) === null).map(value => value.trim()),
-    ...written.flatMap(value => {
-      const braced = valueNamedIn(value)
-      return braced === null ? [] : decisions.get(braced)?.values.map(decisionValue => decisionValue.name) ?? []
-    }),
-  ].filter(name => name !== ''))
+    const written = nodes.flatMap(node =>
+        node.type === 'listAdd' ? [node.value] : node.type === 'set' && reading.splitPlace(node.decision) !== null ? [node.value] : [])
+
+    return new Set([
+        ...reading.lists.all().flatMap(list => list.initial),
+        ...written.filter(value => valueNamedIn(value) === null).map(value => value.trim()),
+        ...written.flatMap(value => {
+            const braced = valueNamedIn(value)
+
+            return braced === null ? [] : decisions.get(braced)?.values.map(decisionValue => decisionValue.name) ?? []
+        }),
+    ].filter(name => name !== ''))
 }

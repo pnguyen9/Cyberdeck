@@ -5,25 +5,26 @@
 export type HowItRuns = 'desktop' | 'files' | 'web' | 'installed'
 
 export interface WhereItRuns {
-  /** The desktop shell handed the page its bridge (`window.cyberdeckDesktop`, `window.datajackDesktop`). */
-  hasDesktopBridge: boolean
-  /** The page's `location.protocol`. */
-  protocol: string
-  /** The page fills a window of its own, as installed applications do. */
-  isStandalone: boolean
+    /** The desktop shell handed the page its bridge (`window.cyberdeckDesktop`, `window.datajackDesktop`). */
+    hasDesktopBridge: boolean
+    /** The page's `location.protocol`. */
+    protocol: string
+    /** The page fills a window of its own, as installed applications do. */
+    isStandalone: boolean
 }
 
 export function howItRuns({ hasDesktopBridge, protocol, isStandalone }: WhereItRuns): HowItRuns {
-  if (hasDesktopBridge) {
-    return 'desktop'
-  }
-  if (protocol === 'file:') {
-    return 'files'
-  }
-  return isStandalone ? 'installed' : 'web'
+    if (hasDesktopBridge) {
+        return 'desktop'
+    }
+
+    if (protocol === 'file:') {
+        return 'files'
+    }
+    return isStandalone ? 'installed' : 'web'
 }
 
 /** Served by a web host, where the browser alone keeps what the application stores, and may erase it. */
 export function isHosted(how: HowItRuns): boolean {
-  return how === 'web' || how === 'installed'
+    return how === 'web' || how === 'installed'
 }

@@ -16,18 +16,20 @@ const NEVER_STARTS_A_LINE = /[、。，．・：；？！ー…‥」』）〕�
 const NEVER_ENDS_A_LINE = /[「『（〔［｛〈《【〘〖‘“(\[{]/
 
 const wordSegmenters = new Map<string, Intl.Segmenter>()
+
 function wordSegmenterFor(locale: string): Intl.Segmenter {
-  let segmenter = wordSegmenters.get(locale)
-  if (segmenter === undefined) {
-    segmenter = new Intl.Segmenter(locale, { granularity: 'word' })
-    wordSegmenters.set(locale, segmenter)
-  }
-  return segmenter
+    let segmenter = wordSegmenters.get(locale)
+
+    if (segmenter === undefined) {
+        segmenter = new Intl.Segmenter(locale, { granularity: 'word' })
+        wordSegmenters.set(locale, segmenter)
+    }
+    return segmenter
 }
 
 /** Whether a language is written without spaces between words: its lines also break between them. */
 export function isWrittenWithoutSpaces(locale: string): boolean {
-  return WITHOUT_SPACES.has(required(locale.split('-')[0]).toLowerCase())
+    return WITHOUT_SPACES.has(required(locale.split('-')[0]).toLowerCase())
 }
 
 /**
@@ -38,33 +40,34 @@ export function isWrittenWithoutSpaces(locale: string): boolean {
  * so the pieces cover the whole range.
  */
 export function chunkRanges(text: string, range: TextRange, locale = 'en'): TextRange[] {
-  const chunks: TextRange[] = []
-  let chunkStart = range.start
-  const values = text.includes('{') ? placeholderSpans(text) : []
-  const isInsideValue = (index: number) => values.some(value => index > value.start && index < value.end)
-  const wordStarts = isWrittenWithoutSpaces(locale)
-    ? new Set([...wordSegmenterFor(locale).segment(textOfRange(text, range))].map(segment => range.start + segment.index))
-    : null
+    const chunks: TextRange[] = []
+    let chunkStart = range.start
+    const values = text.includes('{') ? placeholderSpans(text) : []
+    const isInsideValue = (index: number) => values.some(value => index > value.start && index < value.end)
+    const wordStarts = isWrittenWithoutSpaces(locale)
+        ? new Set([...wordSegmenterFor(locale).segment(textOfRange(text, range))].map(segment => range.start + segment.index))
+        : null
 
-  for (let index = range.start + 1; index < range.end; index++) {
-    const startsNewWord = text[index - 1] === ' ' && text[index] !== ' '
-    const startsWordWithoutSpace = wordStarts !== null && wordStarts.has(index) && text[index] !== ' ' && text[index - 1] !== ' '
+    for (let index = range.start + 1; index < range.end; index++) {
+        const startsNewWord = text[index - 1] === ' ' && text[index] !== ' '
+        const startsWordWithoutSpace = wordStarts !== null && wordStarts.has(index) && text[index] !== ' ' && text[index - 1] !== ' '
       && !NEVER_STARTS_A_LINE.test(text.charAt(index)) && !NEVER_ENDS_A_LINE.test(text.charAt(index - 1))
-    if ((startsNewWord || startsWordWithoutSpace) && !isInsideValue(index) && isBreakAllowedBefore(text, chunkStart, index)) {
-      chunks.push({ start: chunkStart, end: index })
-      chunkStart = index
-    }
-  }
-  chunks.push({ start: chunkStart, end: range.end })
 
-  return chunks
+        if ((startsNewWord || startsWordWithoutSpace) && !isInsideValue(index) && isBreakAllowedBefore(text, chunkStart, index)) {
+            chunks.push({ start: chunkStart, end: index })
+            chunkStart = index
+        }
+    }
+    chunks.push({ start: chunkStart, end: range.end })
+
+    return chunks
 }
 
 function isBreakAllowedBefore(text: string, chunkStart: number, index: number): boolean {
-  const followingText = text.slice(index, index + 1)
-  const precedingChunk = text.slice(chunkStart, index).trimEnd()
+    const followingText = text.slice(index, index + 1)
+    const precedingChunk = text.slice(chunkStart, index).trimEnd()
 
-  return !SPACED_PUNCTUATION_START.test(followingText) && !precedingChunk.endsWith('«')
+    return !SPACED_PUNCTUATION_START.test(followingText) && !precedingChunk.endsWith('«')
 }
 
 /**
@@ -72,25 +75,28 @@ function isBreakAllowedBefore(text: string, chunkStart: number, index: number): 
  * measured as written between them, a space where the text has one and none where it has none.
  */
 export function wrapLines(text: string, lineWidth: number, measureText: MeasureText, locale = 'en'): string[] {
-  const chunks = chunkRanges(text, wholeTextRange(text), locale)
-  const lines: string[] = []
-  let lineStart: number | null = null
-  let lineEnd = 0
-  for (const chunk of chunks) {
-    if (textOfRange(text, chunk).trim() === '') {
-      continue
-    }
-    if (lineStart === null) {
-      lineStart = chunk.start
-    } else if (measureText(text.slice(lineStart, chunk.end).trim()) > lineWidth) {
-      lines.push(text.slice(lineStart, lineEnd).trim())
-      lineStart = chunk.start
-    }
-    lineEnd = chunk.end
-  }
-  if (lineStart !== null) {
-    lines.push(text.slice(lineStart, lineEnd).trim())
-  }
+    const chunks = chunkRanges(text, wholeTextRange(text), locale)
+    const lines: string[] = []
+    let lineStart: number | null = null
+    let lineEnd = 0
 
-  return lines
+    for (const chunk of chunks) {
+        if (textOfRange(text, chunk).trim() === '') {
+            continue
+        }
+
+        if (lineStart === null) {
+            lineStart = chunk.start
+        } else if (measureText(text.slice(lineStart, chunk.end).trim()) > lineWidth) {
+            lines.push(text.slice(lineStart, lineEnd).trim())
+            lineStart = chunk.start
+        }
+        lineEnd = chunk.end
+    }
+
+    if (lineStart !== null) {
+        lines.push(text.slice(lineStart, lineEnd).trim())
+    }
+
+    return lines
 }

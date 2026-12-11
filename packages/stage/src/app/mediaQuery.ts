@@ -16,16 +16,17 @@ const MEDIA_QUERIES: InjectionKey<MediaQueries> = Symbol('media queries')
 
 /** Given once at the application's root, for every screen below. */
 export function provideMediaQueries(queries: MediaQueries) {
-  provide(MEDIA_QUERIES, queries)
+    provide(MEDIA_QUERIES, queries)
 }
 
 /** The media queries the application's root provides, failing loudly when a screen runs outside it. */
 export function useMediaQueries(): MediaQueries {
-  const queries = inject(MEDIA_QUERIES)
-  if (queries === undefined) {
-    throw new Error('No media queries provided: a screen must be inside the application')
-  }
-  return queries
+    const queries = inject(MEDIA_QUERIES)
+
+    if (queries === undefined) {
+        throw new Error('No media queries provided: a screen must be inside the application')
+    }
+    return queries
 }
 
 /**
@@ -33,12 +34,13 @@ export function useMediaQueries(): MediaQueries {
  * evaluate it.
  */
 export function useMediaQuery(queries: MediaQueries, query: string): Readonly<Ref<boolean>> {
-  const list = queries(query)
-  const matches = ref(list?.matches === true)
-  const follow = (event: Event) => {
-    matches.value = (event as MediaQueryListEvent).matches
-  }
-  list?.addEventListener('change', follow)
-  onScopeDispose(() => list?.removeEventListener('change', follow))
-  return matches
+    const list = queries(query)
+    const matches = ref(list?.matches === true)
+    const follow = (event: Event) => {
+        matches.value = (event as MediaQueryListEvent).matches
+    }
+
+    list?.addEventListener('change', follow)
+    onScopeDispose(() => list?.removeEventListener('change', follow))
+    return matches
 }

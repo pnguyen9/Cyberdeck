@@ -6,7 +6,7 @@ export type KeyboardLayout = ReadonlyMap<string, string>
 
 /** Reads the keyboard's layout: the Keyboard API of Chromium browsers and Electron (`browserLayoutReader`). */
 export interface LayoutReader {
-  getLayoutMap(): Promise<KeyboardLayout>
+    getLayoutMap(): Promise<KeyboardLayout>
 }
 
 /**
@@ -22,18 +22,21 @@ export type KnownLayout = Readonly<Ref<KeyboardLayout | null>>
  * application awaits it before reading the player's settings, and starts without it if it is slow.
  */
 export async function readKeyboardLayout(reader: LayoutReader | undefined, scheduler: Scheduler, timeoutMs = 500): Promise<KnownLayout> {
-  const layout = shallowRef<KeyboardLayout | null>(null)
-  if (reader === undefined) {
-    return layout
-  }
-  try {
-    // An empty map, as some systems give, tells nothing.
-    const read = reader.getLayoutMap().then(map => { layout.value = map.size === 0 ? null : map }, () => undefined)
-    await Promise.race([read, new Promise<void>(resolve => scheduler.start(resolve, timeoutMs))])
-  } catch {
+    const layout = shallowRef<KeyboardLayout | null>(null)
+
+    if (reader === undefined) {
+        return layout
+    }
+
+    try {
+        // An empty map, as some systems give, tells nothing.
+        const read = reader.getLayoutMap().then(map => { layout.value = map.size === 0 ? null : map }, () => undefined)
+
+        await Promise.race([read, new Promise<void>(resolve => scheduler.start(resolve, timeoutMs))])
+    } catch {
     // The keys stay named and placed as on a US keyboard.
-  }
-  return layout
+    }
+    return layout
 }
 
 const KEYBOARD_LAYOUT: InjectionKey<KnownLayout> = Symbol('keyboard layout')
@@ -43,36 +46,38 @@ const KEYBOARD_LAYOUT: InjectionKey<KnownLayout> = Symbol('keyboard layout')
  * `main.ts`: `createApp(App).use(keyboardLayoutPlugin(layout))`.
  */
 export function keyboardLayoutPlugin(layout: KnownLayout) {
-  return {
-    install(app: App) {
-      app.provide(KEYBOARD_LAYOUT, layout)
-    },
-  }
+    return {
+        install(app: App) {
+            app.provide(KEYBOARD_LAYOUT, layout)
+        },
+    }
 }
 
 /** The layout the application was given, failing loudly outside it. */
 export function useKeyboardLayout(): KnownLayout {
-  const layout = inject(KEYBOARD_LAYOUT)
-  if (layout === undefined) {
-    throw new Error('No keyboard layout provided: a screen must be inside the application')
-  }
-  return layout
+    const layout = inject(KEYBOARD_LAYOUT)
+
+    if (layout === undefined) {
+        throw new Error('No keyboard layout provided: a screen must be inside the application')
+    }
+    return layout
 }
 
 /** What the key at `code` prints on the player's keyboard, when known. */
 export function printedOn(layout: KeyboardLayout | null, code: string): string | undefined {
-  return layout?.get(code)
+    return layout?.get(code)
 }
 
 /** The code of the key printing `character` on the player's keyboard, when known. */
 export function codePrinting(layout: KeyboardLayout | null, character: string): string | undefined {
-  if (layout === null) {
-    return undefined
-  }
-  for (const [code, printed] of layout) {
-    if (printed === character) {
-      return code
+    if (layout === null) {
+        return undefined
     }
-  }
-  return undefined
+
+    for (const [code, printed] of layout) {
+        if (printed === character) {
+            return code
+        }
+    }
+    return undefined
 }

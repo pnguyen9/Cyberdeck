@@ -9,8 +9,8 @@ const text = useMessages(appMessages)
 </script>
 
 <template>
-  <label class="language-field">
-    <span>{{ text.language }}</span>
-    <LanguageSelect v-model="choice" />
-  </label>
+    <label class="language-field">
+        <span>{{ text.language }}</span>
+        <LanguageSelect v-model="choice" />
+    </label>
 </template>

@@ -3,13 +3,15 @@
  * ask. Null for an address that cannot be loaded.
  */
 export function loadedOnce<Loaded>(load: (url: string) => Promise<Loaded>): (url: string) => Promise<Loaded | null> {
-  const loading = new Map<string, Promise<Loaded | null>>()
-  return url => {
-    let loaded = loading.get(url)
-    if (loaded === undefined) {
-      loaded = load(url).catch(() => null)
-      loading.set(url, loaded)
+    const loading = new Map<string, Promise<Loaded | null>>()
+
+    return url => {
+        let loaded = loading.get(url)
+
+        if (loaded === undefined) {
+            loaded = load(url).catch(() => null)
+            loading.set(url, loaded)
+        }
+        return loaded
     }
-    return loaded
-  }
 }

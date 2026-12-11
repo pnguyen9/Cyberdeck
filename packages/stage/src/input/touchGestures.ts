@@ -19,38 +19,39 @@ export const SWIPE_MAX_MILLISECONDS = 1000
 
 /** A finger's way from where it touched to where it was lifted. */
 export interface TouchTrace {
-  dx: number
-  dy: number
-  durationMs: number
+    dx: number
+    dy: number
+    durationMs: number
 }
 
 /** Whether a finger is still where it touched, as a tap or a long press asks. */
 export function staysInPlace(dx: number, dy: number): boolean {
-  return Math.hypot(dx, dy) <= TAP_SLOP_PIXELS
+    return Math.hypot(dx, dy) <= TAP_SLOP_PIXELS
 }
 
 /** What a finger did, once lifted. */
 export function classifyTouch({ dx, dy, durationMs }: TouchTrace): TouchGesture {
-  if (staysInPlace(dx, dy)) {
-    return durationMs >= LONG_PRESS_MILLISECONDS ? 'longPress' : 'tap'
-  }
-  const isSwipe = Math.abs(dx) >= SWIPE_MIN_DISTANCE_PIXELS
+    if (staysInPlace(dx, dy)) {
+        return durationMs >= LONG_PRESS_MILLISECONDS ? 'longPress' : 'tap'
+    }
+    const isSwipe = Math.abs(dx) >= SWIPE_MIN_DISTANCE_PIXELS
     && Math.abs(dy) <= Math.abs(dx) * SWIPE_MAX_SLOPE
     && durationMs <= SWIPE_MAX_MILLISECONDS
-  if (!isSwipe) {
-    return 'none'
-  }
-  return dx > 0 ? 'swipeRight' : 'swipeLeft'
+
+    if (!isSwipe) {
+        return 'none'
+    }
+    return dx > 0 ? 'swipeRight' : 'swipeLeft'
 }
 
 /** What a swipe does. To the right, it turns back a page, as a book does. To the left, it moves on. */
 export function actionForSwipe(gesture: TouchGesture): PlayerAction | null {
-  switch (gesture) {
-    case 'swipeRight':
-      return 'back'
-    case 'swipeLeft':
-      return 'advance'
-    default:
-      return null
-  }
+    switch (gesture) {
+        case 'swipeRight':
+            return 'back'
+        case 'swipeLeft':
+            return 'advance'
+        default:
+            return null
+    }
 }

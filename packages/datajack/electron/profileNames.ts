@@ -6,27 +6,30 @@ export type ProfileNameProblem = 'length' | 'taken'
 
 /** What is wrong with a name once trimmed, for the page to say it in the player's language; null when nothing. */
 export function profileNameProblem(name: string, otherNames: readonly string[]): ProfileNameProblem | null {
-  const trimmedName = name.trim()
-  if (trimmedName === '' || trimmedName.length > MAXIMUM_PROFILE_NAME_LENGTH) {
-    return 'length'
-  }
-  if (otherNames.some(otherName => otherName.toLocaleLowerCase() === trimmedName.toLocaleLowerCase())) {
-    return 'taken'
-  }
-  return null
+    const trimmedName = name.trim()
+
+    if (trimmedName === '' || trimmedName.length > MAXIMUM_PROFILE_NAME_LENGTH) {
+        return 'length'
+    }
+
+    if (otherNames.some(otherName => otherName.toLocaleLowerCase() === trimmedName.toLocaleLowerCase())) {
+        return 'taken'
+    }
+    return null
 }
 
 /** The name trimmed; throws when it is blank, too long, or already taken whatever the case. */
 export function checkedProfileName(name: string, otherNames: readonly string[]): string {
-  const trimmedName = name.trim()
-  switch (profileNameProblem(name, otherNames)) {
-    case 'length':
-      throw new Error(`A profile name needs 1 to ${String(MAXIMUM_PROFILE_NAME_LENGTH)} characters.`)
-    case 'taken':
-      throw new Error(`Another profile is already named ${trimmedName}.`)
-    case null:
-      return trimmedName
-  }
+    const trimmedName = name.trim()
+
+    switch (profileNameProblem(name, otherNames)) {
+        case 'length':
+            throw new Error(`A profile name needs 1 to ${String(MAXIMUM_PROFILE_NAME_LENGTH)} characters.`)
+        case 'taken':
+            throw new Error(`Another profile is already named ${trimmedName}.`)
+        case null:
+            return trimmedName
+    }
 }
 
 /**
@@ -34,15 +37,18 @@ export function checkedProfileName(name: string, otherNames: readonly string[]):
  * name shortened to leave room for the number.
  */
 export function freeProfileName(name: string, otherNames: readonly string[]): string {
-  const trimmedName = name.trim()
-  if (profileNameProblem(trimmedName, otherNames) !== 'taken') {
-    return trimmedName
-  }
-  for (let number = 2; ; number++) {
-    const suffix = ` ${String(number)}`
-    const candidate = `${trimmedName.slice(0, MAXIMUM_PROFILE_NAME_LENGTH - suffix.length).trimEnd()}${suffix}`
-    if (profileNameProblem(candidate, otherNames) === null) {
-      return candidate
+    const trimmedName = name.trim()
+
+    if (profileNameProblem(trimmedName, otherNames) !== 'taken') {
+        return trimmedName
     }
-  }
+
+    for (let number = 2; ; number++) {
+        const suffix = ` ${String(number)}`
+        const candidate = `${trimmedName.slice(0, MAXIMUM_PROFILE_NAME_LENGTH - suffix.length).trimEnd()}${suffix}`
+
+        if (profileNameProblem(candidate, otherNames) === null) {
+            return candidate
+        }
+    }
 }

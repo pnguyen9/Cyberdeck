@@ -21,7 +21,7 @@ const TEXTBOX_MARGIN = 48
  * it, it keeps the margin it has below, and its lines wrap as a larger text's do.
  */
 export function textboxWidth(stageWidth: number): number {
-  return Math.min(TEXTBOX_TEXT_WIDTH + 2 * TEXTBOX_PADDING, stageWidth - 2 * TEXTBOX_MARGIN)
+    return Math.min(TEXTBOX_TEXT_WIDTH + 2 * TEXTBOX_PADDING, stageWidth - 2 * TEXTBOX_MARGIN)
 }
 
 /** How wide a text is drawn in the text box's font, in pixels of the stage. */
@@ -29,10 +29,10 @@ export type TextMeasurer = (text: string) => number
 
 /** The text box's measures, its text measured by `measureText` in its font, so that pagination agrees with what it shows. */
 export function createTextboxLayout(measureText: TextMeasurer): PageLayout {
-  return {
-    // A small margin absorbs rounding differences between canvas measurement and text layout.
-    lineWidth: TEXTBOX_TEXT_WIDTH - TEXTBOX_FONT_SIZE / 2,
-    maxLines: TEXTBOX_MAX_LINES,
-    measureText,
-  }
+    return {
+        // A small margin absorbs rounding differences between canvas measurement and text layout.
+        lineWidth: TEXTBOX_TEXT_WIDTH - TEXTBOX_FONT_SIZE / 2,
+        maxLines: TEXTBOX_MAX_LINES,
+        measureText,
+    }
 }

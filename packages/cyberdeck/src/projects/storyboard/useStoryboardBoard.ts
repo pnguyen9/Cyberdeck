@@ -1,15 +1,15 @@
 import {
-  blockOfContainer,
-  flattenStoredNodes,
-  locateNode,
-  playNodesOf,
-  storyboardEntries,
-  storyboardLevel,
-  storyFlow,
-  type DropSlot,
-  type LevelElement,
-  type StoryboardEntry,
-  type StoryWords,
+    blockOfContainer,
+    flattenStoredNodes,
+    locateNode,
+    playNodesOf,
+    storyboardEntries,
+    storyboardLevel,
+    storyFlow,
+    type DropSlot,
+    type LevelElement,
+    type StoryboardEntry,
+    type StoryWords,
 } from '@cyberdeck/core'
 import { computed, nextTick, ref, watch } from 'vue'
 import type { commonMessages } from '../../i18n/commonMessages'
@@ -24,17 +24,17 @@ export type StoryboardView = 'grid' | 'tree' | 'graph' | 'text'
 
 /** A stop of the keyboard in the grid: an element, or the stand-in of an empty branch. */
 export interface GridItem extends PlacedElement {
-  index: number
-  element: LevelElement | null
+    index: number
+    element: LevelElement | null
 }
 
 export interface StoryboardBoardDependencies
-  extends Pick<ProjectModel, 'project' | 'chapters' | 'scenes' | 'documents'>,
+    extends Pick<ProjectModel, 'project' | 'chapters' | 'scenes' | 'documents'>,
     Pick<EditorNavigation, 'storyboardChapterId' | 'storyboardRequest'> {
-  words: () => StoryWords
-  blockPageLimit: () => number
-  messages: () => Pick<typeof commonMessages.en, 'sceneLabel' | 'untitledChapter'>
-  screen: Pick<StoryboardScreen, 'scrollToElement'>
+    words: () => StoryWords
+    blockPageLimit: () => number
+    messages: () => Pick<typeof commonMessages.en, 'sceneLabel' | 'untitledChapter'>
+    screen: Pick<StoryboardScreen, 'scrollToElement'>
 }
 
 export type StoryboardBoard = ReturnType<typeof useStoryboardBoard>
@@ -44,203 +44,212 @@ export type StoryboardBoard = ReturnType<typeof useStoryboardBoard>
  * of the grid, the focus, the selection and the hint, with the moves that every command shares.
  */
 export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
-  const { project, chapters, scenes, documents, storyboardChapterId, storyboardRequest, words, messages, screen } = dependencies
+    const { project, chapters, scenes, documents, storyboardChapterId, storyboardRequest, words, messages, screen } = dependencies
 
-  /** Chapters then scenes: the storyboard shows either. */
-  const chapter = computed(() =>
-    documents.value.find(candidate => candidate.id === storyboardChapterId.value) ?? chapters.value[0] ?? scenes.value[0] ?? null,
-  )
-  const isScene = computed(() => chapter.value !== null && project.value.sceneOrder.includes(chapter.value.id))
-  /** For a scene, every `[play]` calling it, in whichever chapter or scene: a way back to each. */
-  const playedFrom = computed(() => {
-    const scene = chapter.value
-    if (scene === null || !isScene.value) {
-      return []
-    }
-    return playNodesOf(documents.value, scene.id).map(({ chapter: document, nodeId }) => ({
-      documentId: document.id,
-      nodeId,
-      title: project.value.sceneOrder.includes(document.id)
-        ? messages().sceneLabel(document.title ?? '')
-        : (document.title ?? messages().untitledChapter),
-    }))
-  })
-  const sceneNames = computed(() => new Map(scenes.value.map(scene => [scene.id, scene.title ?? ''])))
-  /**
+    /** Chapters then scenes: the storyboard shows either. */
+    const chapter = computed(() =>
+        documents.value.find(candidate => candidate.id === storyboardChapterId.value) ?? chapters.value[0] ?? scenes.value[0] ?? null)
+    const isScene = computed(() => chapter.value !== null && project.value.sceneOrder.includes(chapter.value.id))
+    /** For a scene, every `[play]` calling it, in whichever chapter or scene: a way back to each. */
+    const playedFrom = computed(() => {
+        const scene = chapter.value
+
+        if (scene === null || !isScene.value) {
+            return []
+        }
+        return playNodesOf(documents.value, scene.id).map(({ chapter: document, nodeId }) => ({
+            documentId: document.id,
+            nodeId,
+            title: project.value.sceneOrder.includes(document.id)
+                ? messages().sceneLabel(document.title ?? '')
+                : (document.title ?? messages().untitledChapter),
+        }))
+    })
+    const sceneNames = computed(() => new Map(scenes.value.map(scene => [scene.id, scene.title ?? ''])))
+    /**
    * The grid sorts cards like slides. The tree shows each condition's branches side by side, for
    * reading, not moving.
    */
-  const view = ref<StoryboardView>('grid')
-  /** In a narrow window, the panel slides over the board from the right. In a wide one, it is always beside it. */
-  const isPanelShown = ref(false)
+    const view = ref<StoryboardView>('grid')
+    /** In a narrow window, the panel slides over the board from the right. In a wide one, it is always beside it. */
+    const isPanelShown = ref(false)
 
-  /** The story's level, above the chapters: shown first, until a chapter is opened. */
-  const isStoryLevel = ref(storyboardChapterId.value === null)
-  watch(storyboardChapterId, chapterId => {
-    if (chapterId !== null) {
-      isStoryLevel.value = false
-    }
-  })
-  watch(storyboardRequest, request => {
-    if (request?.kind === 'reveal') {
-      isStoryLevel.value = false
-    }
-  })
+    /** The story's level, above the chapters: shown first, until a chapter is opened. */
+    const isStoryLevel = ref(storyboardChapterId.value === null)
 
-  /** The block whose branches the grid shows. Null for the chapter's own level. */
-  const blockId = ref<string | null>(null)
-  /** Over the whole story: an ending in one chapter can leave the next one unread, a scene that ends what follows its plays. */
-  const flow = computed(() => storyFlow(chapters.value, scenes.value))
-  /** Nodes no path reaches. */
-  const unreachableIds = computed(() => flow.value.unreachableIds)
-  const chapterUnreachableCount = computed(() => chapter.value === null
-    ? 0
-    : flattenStoredNodes(chapter.value.nodes)
-      .filter(node => (node.type === 'page' || node.type === 'choice') && unreachableIds.value.has(node.id)).length)
-  const level = computed(() => chapter.value === null
-    ? null
-    : storyboardLevel(chapter.value, project.value, blockId.value, {
-      words: words(),
-      blockPageLimit: dependencies.blockPageLimit(),
-      sceneNames: sceneNames.value,
-      playStops: flow.value.playStops,
-      unreachableIds: unreachableIds.value,
-      endlessLoopIds: flow.value.endlessLoopIds,
-    }))
-  const gridItems = computed<GridItem[]>(() => (level.value?.lanes ?? []).flatMap((lane): GridItem[] => lane.elements.length === 0
-    ? [{ id: emptyLaneId(lane.containerId), containerId: lane.containerId, index: 0, element: null }]
-    : lane.elements.map(element => ({ id: element.id, containerId: lane.containerId, index: element.index, element }))))
-  const itemsById = computed(() => new Map(gridItems.value.map(item => [item.id, item])))
-  const treeEntries = computed(() =>
-    chapter.value === null ? [] : storyboardEntries(chapter.value, project.value, { sceneNames: sceneNames.value, words: words() }),
-  )
-  const entriesById = computed(() => new Map(treeEntries.value.map(entry => [entry.id, entry])))
-  /** The elements of a list of the level shown, in order. */
-  const siblingsOf = (containerId: string | null) =>
-    gridItems.value.filter(item => item.containerId === containerId && item.element !== null)
-
-  /** Where the keyboard is: hovering an element does not select it. */
-  const focusedId = ref<string | null>(null)
-  const selection = ref<GridSelection>(NO_SELECTION)
-  const anchorId = ref<string | null>(null)
-  const hint = ref<string | null>(null)
-
-  /** The selection as far as it is on screen: nodes removed, or out of the level shown, drop out of it. */
-  const shownSelection = computed<GridSelection>(() => {
-    const ids = selection.value.ids.filter(id => {
-      const item = itemsById.value.get(id)
-      return item !== undefined && item.element !== null && item.containerId === selection.value.containerId
+    watch(storyboardChapterId, chapterId => {
+        if (chapterId !== null) {
+            isStoryLevel.value = false
+        }
     })
-    return ids.length === 0 ? NO_SELECTION : { containerId: selection.value.containerId, ids }
-  })
-  const selectedIds = computed(() => new Set(shownSelection.value.ids))
-  const focusedItem = computed(() => view.value === 'grid' ? itemsById.value.get(focusedId.value ?? '') ?? null : null)
-  const focusedEntry = computed((): EditableEntry | null => {
-    if (view.value === 'tree') {
-      const entry = entriesById.value.get(focusedId.value ?? '')
-      return entry?.type === 'card' || entry?.type === 'marker' ? entry : null
-    }
-    const element = focusedItem.value?.element
-    return element?.kind === 'entry' ? element.entry : null
-  })
-  const focusedBlock = computed((): BlockElement | null => focusedItem.value?.element?.kind === 'block' ? focusedItem.value.element : null)
+    watch(storyboardRequest, request => {
+        if (request?.kind === 'reveal') {
+            isStoryLevel.value = false
+        }
+    })
 
-  watch(() => chapter.value?.id, () => {
-    blockId.value = null
-    focusedId.value = null
-    selection.value = NO_SELECTION
-    anchorId.value = null
-    hint.value = null
-  }, { immediate: true })
+    /** The block whose branches the grid shows. Null for the chapter's own level. */
+    const blockId = ref<string | null>(null)
+    /** Over the whole story: an ending in one chapter can leave the next one unread, a scene that ends what follows its plays. */
+    const flow = computed(() => storyFlow(chapters.value, scenes.value))
+    /** Nodes no path reaches. */
+    const unreachableIds = computed(() => flow.value.unreachableIds)
+    const chapterUnreachableCount = computed(() => chapter.value === null
+        ? 0
+        : flattenStoredNodes(chapter.value.nodes)
+            .filter(node => (node.type === 'page' || node.type === 'choice') && unreachableIds.value.has(node.id)).length)
+    const level = computed(() => chapter.value === null
+        ? null
+        : storyboardLevel(chapter.value, project.value, blockId.value, {
+            words: words(),
+            blockPageLimit: dependencies.blockPageLimit(),
+            sceneNames: sceneNames.value,
+            playStops: flow.value.playStops,
+            unreachableIds: unreachableIds.value,
+            endlessLoopIds: flow.value.endlessLoopIds,
+        }))
+    const gridItems = computed<GridItem[]>(() => (level.value?.lanes ?? []).flatMap((lane): GridItem[] => lane.elements.length === 0
+        ? [{ id: emptyLaneId(lane.containerId), containerId: lane.containerId, index: 0, element: null }]
+        : lane.elements.map(element => ({ id: element.id, containerId: lane.containerId, index: element.index, element }))))
+    const itemsById = computed(() => new Map(gridItems.value.map(item => [item.id, item])))
+    const treeEntries = computed(() =>
+        chapter.value === null ? [] : storyboardEntries(chapter.value, project.value, { sceneNames: sceneNames.value, words: words() }))
+    const entriesById = computed(() => new Map(treeEntries.value.map(entry => [entry.id, entry])))
+    /** The elements of a list of the level shown, in order. */
+    const siblingsOf = (containerId: string | null) =>
+        gridItems.value.filter(item => item.containerId === containerId && item.element !== null)
 
-  /** A block undone or removed while shown: back to the chapter. */
-  watch(level, current => {
-    if (current === null && blockId.value !== null) {
-      blockId.value = null
-    }
-  })
+    /** Where the keyboard is: hovering an element does not select it. */
+    const focusedId = ref<string | null>(null)
+    const selection = ref<GridSelection>(NO_SELECTION)
+    const anchorId = ref<string | null>(null)
+    const hint = ref<string | null>(null)
 
-  function scrollToFocus() {
-    void nextTick(() => screen.scrollToElement(focusedId.value ?? ''))
-  }
+    /** The selection as far as it is on screen: nodes removed, or out of the level shown, drop out of it. */
+    const shownSelection = computed<GridSelection>(() => {
+        const ids = selection.value.ids.filter(id => {
+            const item = itemsById.value.get(id)
 
-  /** Shows a card wherever it is, inside the blocks holding it, and puts the focus on it without changing the selection. */
-  function reveal(nodeId: string) {
-    const current = chapter.value
-    const place = current === null ? null : locateNode(current, nodeId)
-    if (current === null || place === null) {
-      return
-    }
-    if (view.value === 'grid') {
-      blockId.value = blockOfContainer(current, place.containerId)
-    }
-    focusedId.value = nodeId
-    scrollToFocus()
-  }
+            return item !== undefined && item.element !== null && item.containerId === selection.value.containerId
+        })
 
-  /** Shows the level holding the nodes and selects them, after they moved or were written. */
-  function follow(nodeIds: readonly string[]) {
-    const current = chapter.value
-    const firstId = nodeIds[0]
-    const place = current === null || firstId === undefined ? null : locateNode(current, firstId)
-    if (current === null || firstId === undefined || place === null) {
-      return
-    }
-    if (view.value === 'grid') {
-      blockId.value = blockOfContainer(current, place.containerId)
-    }
-    selection.value = {
-      containerId: place.containerId,
-      ids: nodeIds.filter(nodeId => locateNode(current, nodeId)?.containerId === place.containerId),
-    }
-    focusedId.value = firstId
-    anchorId.value = firstId
-    scrollToFocus()
-  }
+        return ids.length === 0 ? NO_SELECTION : { containerId: selection.value.containerId, ids }
+    })
+    const selectedIds = computed(() => new Set(shownSelection.value.ids))
+    const focusedItem = computed(() => view.value === 'grid' ? itemsById.value.get(focusedId.value ?? '') ?? null : null)
+    const focusedEntry = computed((): EditableEntry | null => {
+        if (view.value === 'tree') {
+            const entry = entriesById.value.get(focusedId.value ?? '')
 
-  /**
+            return entry?.type === 'card' || entry?.type === 'marker' ? entry : null
+        }
+        const element = focusedItem.value?.element
+
+        return element?.kind === 'entry' ? element.entry : null
+    })
+    const focusedBlock = computed((): BlockElement | null => focusedItem.value?.element?.kind === 'block' ? focusedItem.value.element : null)
+
+    watch(() => chapter.value?.id, () => {
+        blockId.value = null
+        focusedId.value = null
+        selection.value = NO_SELECTION
+        anchorId.value = null
+        hint.value = null
+    }, { immediate: true })
+
+    /** A block undone or removed while shown: back to the chapter. */
+    watch(level, current => {
+        if (current === null && blockId.value !== null) {
+            blockId.value = null
+        }
+    })
+
+    function scrollToFocus() {
+        void nextTick(() => screen.scrollToElement(focusedId.value ?? ''))
+    }
+
+    /** Shows a card wherever it is, inside the blocks holding it, and puts the focus on it without changing the selection. */
+    function reveal(nodeId: string) {
+        const current = chapter.value
+        const place = current === null ? null : locateNode(current, nodeId)
+
+        if (current === null || place === null) {
+            return
+        }
+
+        if (view.value === 'grid') {
+            blockId.value = blockOfContainer(current, place.containerId)
+        }
+        focusedId.value = nodeId
+        scrollToFocus()
+    }
+
+    /** Shows the level holding the nodes and selects them, after they moved or were written. */
+    function follow(nodeIds: readonly string[]) {
+        const current = chapter.value
+        const firstId = nodeIds[0]
+        const place = current === null || firstId === undefined ? null : locateNode(current, firstId)
+
+        if (current === null || firstId === undefined || place === null) {
+            return
+        }
+
+        if (view.value === 'grid') {
+            blockId.value = blockOfContainer(current, place.containerId)
+        }
+        selection.value = {
+            containerId: place.containerId,
+            ids: nodeIds.filter(nodeId => locateNode(current, nodeId)?.containerId === place.containerId),
+        }
+        focusedId.value = firstId
+        anchorId.value = firstId
+        scrollToFocus()
+    }
+
+    /**
    * Right after the focused element. In an empty branch, at its start. With no focus, at the end of
    * the level's first list.
    */
-  function slotAfterFocus(): DropSlot {
-    if (view.value === 'tree') {
-      return entriesById.value.get(focusedId.value ?? '')?.slot ?? { containerId: null, index: chapter.value?.nodes.length ?? 0 }
-    }
-    const firstLane = level.value?.lanes[0]
-    const item = focusedItem.value ?? gridItems.value.findLast(candidate => candidate.containerId === firstLane?.containerId) ?? null
-    return item === null
-      ? { containerId: null, index: 0 }
-      : { containerId: item.containerId, index: item.element === null ? 0 : item.index + 1 }
-  }
+    function slotAfterFocus(): DropSlot {
+        if (view.value === 'tree') {
+            return entriesById.value.get(focusedId.value ?? '')?.slot ?? { containerId: null, index: chapter.value?.nodes.length ?? 0 }
+        }
+        const firstLane = level.value?.lanes[0]
+        const item = focusedItem.value ?? gridItems.value.findLast(candidate => candidate.containerId === firstLane?.containerId) ?? null
 
-  return {
-    chapter,
-    isScene,
-    playedFrom,
-    view,
-    isPanelShown,
-    isStoryLevel,
-    blockId,
-    unreachableIds,
-    chapterUnreachableCount,
-    level,
-    gridItems,
-    itemsById,
-    treeEntries,
-    entriesById,
-    siblingsOf,
-    focusedId,
-    selection,
-    anchorId,
-    hint,
-    shownSelection,
-    selectedIds,
-    focusedItem,
-    focusedEntry,
-    focusedBlock,
-    scrollToFocus,
-    reveal,
-    follow,
-    slotAfterFocus,
-  }
+        return item === null
+            ? { containerId: null, index: 0 }
+            : { containerId: item.containerId, index: item.element === null ? 0 : item.index + 1 }
+    }
+
+    return {
+        chapter,
+        isScene,
+        playedFrom,
+        view,
+        isPanelShown,
+        isStoryLevel,
+        blockId,
+        unreachableIds,
+        chapterUnreachableCount,
+        level,
+        gridItems,
+        itemsById,
+        treeEntries,
+        entriesById,
+        siblingsOf,
+        focusedId,
+        selection,
+        anchorId,
+        hint,
+        shownSelection,
+        selectedIds,
+        focusedItem,
+        focusedEntry,
+        focusedBlock,
+        scrollToFocus,
+        reveal,
+        follow,
+        slotAfterFocus,
+    }
 }

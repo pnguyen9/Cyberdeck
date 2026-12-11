@@ -12,9 +12,10 @@ export const INSIDE_APP = 'a screen must be inside the application'
  * `inside` where callers must run.
  */
 export function injectProvided<Value>(key: InjectionKey<Value>, what: string, inside: string): Value {
-  const value = inject(key)
-  if (value === undefined) {
-    throw new Error(`No ${what} provided: ${inside}`)
-  }
-  return value
+    const value = inject(key)
+
+    if (value === undefined) {
+        throw new Error(`No ${what} provided: ${inside}`)
+    }
+    return value
 }

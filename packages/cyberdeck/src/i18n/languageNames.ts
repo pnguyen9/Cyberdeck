@@ -11,22 +11,24 @@ const LANGUAGE_CODES = ('aa ab ae af ak am an ar as av ay az ba be bg bi bm bn b
  * then its code. Nothing for no language.
  */
 export function languageLabel(code: string, editorLocale: string): string {
-  if (code === '') {
-    return ''
-  }
-  const inEditor = languageName(code, editorLocale) ?? code
-  const inItself = languageName(code, code) ?? code
-  return inItself.toLowerCase() === inEditor.toLowerCase() ? `${inItself} (${code})` : `${inEditor} — ${inItself} (${code})`
+    if (code === '') {
+        return ''
+    }
+    const inEditor = languageName(code, editorLocale) ?? code
+    const inItself = languageName(code, code) ?? code
+
+    return inItself.toLowerCase() === inEditor.toLowerCase() ? `${inItself} (${code})` : `${inEditor} — ${inItself} (${code})`
 }
 
 /** Every language offered, named for the editor, in the alphabetical order of those names. */
 export function languageChoices(editorLocale: string): { code: string; label: string }[] {
-  return LANGUAGE_CODES.map(code => ({ code, label: languageLabel(code, editorLocale) }))
-    .sort((first, second) => first.label.localeCompare(second.label, editorLocale))
+    return LANGUAGE_CODES.map(code => ({ code, label: languageLabel(code, editorLocale) }))
+        .sort((first, second) => first.label.localeCompare(second.label, editorLocale))
 }
 
 /** The language a picker's text names: a label chosen, `(es)` at its end, or a code typed in full. */
 export function languageOfPicked(text: string): string | null {
-  const labelled = /\(([A-Za-z0-9-]+)\)\s*$/.exec(text)
-  return languageCode(labelled?.[1] ?? text)
+    const labelled = /\(([A-Za-z0-9-]+)\)\s*$/.exec(text)
+
+    return languageCode(labelled?.[1] ?? text)
 }

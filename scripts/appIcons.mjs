@@ -10,18 +10,20 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const profile = mkdtempSync(join(tmpdir(), 'app-icons-'))
+
 try {
-  for (const app of ['cyberdeck', 'datajack']) {
-    const folder = join(root, 'packages', app, 'public')
-    for (const size of [192, 512]) {
-      execFileSync(process.env.CHROME ?? 'google-chrome', [
-        '--headless=new', '--hide-scrollbars', '--force-device-scale-factor=1', `--user-data-dir=${profile}`,
-        `--window-size=${size},${size}`, `--screenshot=${join(folder, `icon-${size}.png`)}`,
-        pathToFileURL(join(folder, 'icon.svg')).href,
-      ], { stdio: 'ignore' })
-      console.log(`${app}: icon-${size}.png`)
+    for (const app of ['cyberdeck', 'datajack']) {
+        const folder = join(root, 'packages', app, 'public')
+
+        for (const size of [192, 512]) {
+            execFileSync(process.env.CHROME ?? 'google-chrome', [
+                '--headless=new', '--hide-scrollbars', '--force-device-scale-factor=1', `--user-data-dir=${profile}`,
+                `--window-size=${size},${size}`, `--screenshot=${join(folder, `icon-${size}.png`)}`,
+                pathToFileURL(join(folder, 'icon.svg')).href,
+            ], { stdio: 'ignore' })
+            console.log(`${app}: icon-${size}.png`)
+        }
     }
-  }
 } finally {
-  rmSync(profile, { recursive: true, force: true })
+    rmSync(profile, { recursive: true, force: true })
 }

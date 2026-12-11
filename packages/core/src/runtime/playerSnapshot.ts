@@ -38,33 +38,33 @@ export type ListState = Readonly<Record<string, readonly string[]>>
 
 /** An option picked, in the order of the playthrough. */
 export interface ChoiceRecord {
-  choiceId: string
-  optionId: string
+    choiceId: string
+    optionId: string
 }
 
 export interface PlayerSnapshot {
-  step: PlayerStep
-  stage: StageState
-  decisions: DecisionState
-  counters: CounterState
-  names: NameState
-  /** Where the draws of `random` stand: going back to a stop draws again what was drawn from it. */
-  seed: number
-  /** Every option picked so far: the playthrough itself, from which it could be replayed. */
-  choices: readonly ChoiceRecord[]
-  /** What each list holds, by identifier, for those changed so far. Since 3.0. */
-  lists?: ListState
+    step: PlayerStep
+    stage: StageState
+    decisions: DecisionState
+    counters: CounterState
+    names: NameState
+    /** Where the draws of `random` stand: going back to a stop draws again what was drawn from it. */
+    seed: number
+    /** Every option picked so far: the playthrough itself, from which it could be replayed. */
+    choices: readonly ChoiceRecord[]
+    /** What each list holds, by identifier, for those changed so far. Since 3.0. */
+    lists?: ListState
 }
 
 /** The node a player stops at: a page, a choice or a question. Null at the end or before the start. */
 export function nodeIdOf(step: PlayerStep): string | null {
-  return step.type === 'page'
-    ? step.page.id
-    : step.type === 'choice'
-      ? step.choice.id
-      : step.type === 'ask' || step.type === 'askNumber'
-        ? step.ask.id
-        : step.type === 'grid'
-          ? step.grid.id
-          : null
+    return step.type === 'page'
+        ? step.page.id
+        : step.type === 'choice'
+            ? step.choice.id
+            : step.type === 'ask' || step.type === 'askNumber'
+                ? step.ask.id
+                : step.type === 'grid'
+                    ? step.grid.id
+                    : null
 }

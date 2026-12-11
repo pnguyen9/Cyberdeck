@@ -10,125 +10,128 @@ import { storeSetNode } from './storeSetNode'
 
 /** The import's nodes as stored, each with a new identifier, naming what they use by identifier. */
 export function storeNodes(nodes: readonly StoryNode[], storing: NodeStoring): StoredNode[] {
-  return nodes.map(node => storeNode(node, storing))
+    return nodes.map(node => storeNode(node, storing))
 }
 
 function storeNode(node: StoryNode, storing: NodeStoring): StoredNode {
-  const id = storing.environment.createId()
-  switch (node.type) {
-    case 'page':
-      return storePageNode(node, id, storing)
-    case 'stage':
-      return { type: 'stage', id, commands: node.directives.map(directive => stageCommandOf(directive, storing.stage)) }
-    case 'choice':
-      return storeChoiceNode(node, id, storing)
-    case 'condition':
-      return storeConditionNode(node, id, storing)
-    case 'loop':
-      return { type: 'loop', id, nodes: storeNodes(node.nodes, storing) }
-    case 'break':
-      return { type: 'break', id }
-    case 'play':
-      return storePlayNode(node, id, storing)
-    case 'set':
-      return storeSetNode(node, id, storing)
-    case 'ask':
-      return { type: 'ask', id, askedNameId: storing.askedNames.find(node.name).id }
-    case 'grid':
-      return storeGridNode(node, id, storing)
-    case 'listAdd':
-      return storeListAddNode(node, id, storing)
-    case 'shuffle':
-      return storeShuffleNode(node, id, storing)
-    case 'take':
-      return storeTakeNode(node, id, storing)
-    case 'askNumber':
-      return storeAskNumberNode(node, id, storing)
-    case 'gauge':
-      return storeGaugeNode(node, id, storing)
-    case 'add':
-      return storeAddNode(node, id, storing)
-    case 'unset':
-      return storeUnsetNode(node, id, storing)
-    case 'definition':
-      return { type: 'definition', id, kind: node.kind, definedId: definedIdOf(node, storing) }
-    case 'ending':
-      return { type: 'ending', id, endingId: storing.endings.idOf(node.name) }
-    case 'remember':
-      return {
-        type: 'remember',
-        id,
-        memoryId: storing.memories.idOf(node.name),
-        ...(node.forget === true ? { forget: true as const } : {}),
-      }
-  }
+    const id = storing.environment.createId()
+
+    switch (node.type) {
+        case 'page':
+            return storePageNode(node, id, storing)
+        case 'stage':
+            return { type: 'stage', id, commands: node.directives.map(directive => stageCommandOf(directive, storing.stage)) }
+        case 'choice':
+            return storeChoiceNode(node, id, storing)
+        case 'condition':
+            return storeConditionNode(node, id, storing)
+        case 'loop':
+            return { type: 'loop', id, nodes: storeNodes(node.nodes, storing) }
+        case 'break':
+            return { type: 'break', id }
+        case 'play':
+            return storePlayNode(node, id, storing)
+        case 'set':
+            return storeSetNode(node, id, storing)
+        case 'ask':
+            return { type: 'ask', id, askedNameId: storing.askedNames.find(node.name).id }
+        case 'grid':
+            return storeGridNode(node, id, storing)
+        case 'listAdd':
+            return storeListAddNode(node, id, storing)
+        case 'shuffle':
+            return storeShuffleNode(node, id, storing)
+        case 'take':
+            return storeTakeNode(node, id, storing)
+        case 'askNumber':
+            return storeAskNumberNode(node, id, storing)
+        case 'gauge':
+            return storeGaugeNode(node, id, storing)
+        case 'add':
+            return storeAddNode(node, id, storing)
+        case 'unset':
+            return storeUnsetNode(node, id, storing)
+        case 'definition':
+            return { type: 'definition', id, kind: node.kind, definedId: definedIdOf(node, storing) }
+        case 'ending':
+            return { type: 'ending', id, endingId: storing.endings.idOf(node.name) }
+        case 'remember':
+            return {
+                type: 'remember',
+                id,
+                memoryId: storing.memories.idOf(node.name),
+                ...(node.forget === true ? { forget: true as const } : {}),
+            }
+    }
 }
 
 /** A page: its speaker, its directives as commands, and its styled spans. */
 function storePageNode(node: PageNode, id: string, { stage, styles }: NodeStoring): StoredNode {
-  return {
-    type: 'page',
-    id,
-    kind: node.kind,
-    speakerId: node.speaker === null ? null : stage.character(node.speaker).id,
-    text: node.text,
-    commandsBefore: node.directivesBefore.map(directive => stageCommandOf(directive, stage)),
-    inlineCommands: node.inlineDirectives.map(directive => ({ offset: directive.offset, ...stageCommandOf(directive, stage) })),
-    ...(node.styles === undefined
-      ? {}
-      : { styles: node.styles.map(span => ({ start: span.start, end: span.end, styleId: styles.idOf(span.style) })) }),
-  }
+    return {
+        type: 'page',
+        id,
+        kind: node.kind,
+        speakerId: node.speaker === null ? null : stage.character(node.speaker).id,
+        text: node.text,
+        commandsBefore: node.directivesBefore.map(directive => stageCommandOf(directive, stage)),
+        inlineCommands: node.inlineDirectives.map(directive => ({ offset: directive.offset, ...stageCommandOf(directive, stage) })),
+        ...(node.styles === undefined
+            ? {}
+            : { styles: node.styles.map(span => ({ start: span.start, end: span.end, styleId: styles.idOf(span.style) })) }),
+    }
 }
 
 /** A choice: its decision, and each option with the value it sets and the condition it shows under. */
 function storeChoiceNode(node: ChoiceNode, id: string, storing: NodeStoring): StoredNode {
-  const { decisions, environment } = storing
-  const decision = decisions.find(node.decision)
-  return {
-    type: 'choice',
-    id,
-    decisionId: decision.id,
-    options: node.options.map(option => ({
-      id: environment.createId(),
-      text: option.text,
-      valueId: decisions.findValue(decision, option.value).id,
-      condition: option.condition === undefined ? null : storeCondition(option.condition, storing),
-      ...(option.timeout === true ? { timeout: true as const } : {}),
-    })),
-    ...(node.timeLimitMs === undefined ? {} : { timeLimitMs: node.timeLimitMs }),
-    ...(node.below === true ? { below: true as const } : {}),
-  }
+    const { decisions, environment } = storing
+    const decision = decisions.find(node.decision)
+
+    return {
+        type: 'choice',
+        id,
+        decisionId: decision.id,
+        options: node.options.map(option => ({
+            id: environment.createId(),
+            text: option.text,
+            valueId: decisions.findValue(decision, option.value).id,
+            condition: option.condition === undefined ? null : storeCondition(option.condition, storing),
+            ...(option.timeout === true ? { timeout: true as const } : {}),
+        })),
+        ...(node.timeLimitMs === undefined ? {} : { timeLimitMs: node.timeLimitMs }),
+        ...(node.below === true ? { below: true as const } : {}),
+    }
 }
 
 function storeConditionNode(node: ConditionNode, id: string, storing: NodeStoring): StoredNode {
-  return {
-    type: 'condition',
-    id,
-    branches: node.branches.map(branch => ({
-      id: storing.environment.createId(),
-      condition: branch.condition === null ? null : storeCondition(branch.condition, storing),
-      nodes: storeNodes(branch.nodes, storing),
-    })),
-  }
+    return {
+        type: 'condition',
+        id,
+        branches: node.branches.map(branch => ({
+            id: storing.environment.createId(),
+            condition: branch.condition === null ? null : storeCondition(branch.condition, storing),
+            nodes: storeNodes(branch.nodes, storing),
+        })),
+    }
 }
 
 /** `[play: …]`: the scene it plays, which may be written further down. */
 function storePlayNode(node: PlayNode, id: string, { sceneIds }: NodeStoring): StoredNode {
-  const sceneId = sceneIds.get(normalizeName(node.scene))
-  if (sceneId === undefined) {
-    throw new Error(`Unknown scene "${node.scene}": check the import with checkReferences before storing it`)
-  }
-  return { type: 'play', id, sceneId }
+    const sceneId = sceneIds.get(normalizeName(node.scene))
+
+    if (sceneId === undefined) {
+        throw new Error(`Unknown scene "${node.scene}": check the import with checkReferences before storing it`)
+    }
+    return { type: 'play', id, sceneId }
 }
 
 /** What a definition defines: a decision, a counter or a style. */
 function definedIdOf(node: DefinitionNode, { decisions, counters, styles }: NodeStoring): string {
-  switch (node.kind) {
-    case 'decision':
-      return decisions.find(node.name).id
-    case 'counter':
-      return counters.find(node.name).id
-    default:
-      return styles.idOf(node.name)
-  }
+    switch (node.kind) {
+        case 'decision':
+            return decisions.find(node.name).id
+        case 'counter':
+            return counters.find(node.name).id
+        default:
+            return styles.idOf(node.name)
+    }
 }

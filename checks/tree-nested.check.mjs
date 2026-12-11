@@ -27,13 +27,13 @@ No.
 The end.`
 
 export default async function check(page, { url }) {
-  await createProjectWithStory(page, url, 'Nested', STORY)
-  await openChapterBoard(page)
-  await page.waitFor('.grid')
-  await page.clickButton('Tree', '.view-switch .button')
-  await page.waitFor('.board.tree')
-  await pause(300)
-  page.check('columns side by side never overlap', await page.evaluate(`(() => {
+    await createProjectWithStory(page, url, 'Nested', STORY)
+    await openChapterBoard(page)
+    await page.waitFor('.grid')
+    await page.clickButton('Tree', '.view-switch .button')
+    await page.waitFor('.board.tree')
+    await pause(300)
+    page.check('columns side by side never overlap', await page.evaluate(`(() => {
     const overlaps = []
     for (const branches of document.querySelectorAll('.board.tree .branches')) {
       const columns = [...branches.children].map(column => column.getBoundingClientRect())
@@ -52,10 +52,10 @@ export default async function check(page, { url }) {
     }
     return overlaps
   })()`), [])
-  page.check(
-    'the board scrolls sideways instead',
-    await page.evaluate(`(() => { const board = document.querySelector('.board.tree'); return board.scrollWidth > board.clientWidth })()`),
-    true,
-  )
-  await page.screenshot('tree-nested')
+    page.check(
+        'the board scrolls sideways instead',
+        await page.evaluate(`(() => { const board = document.querySelector('.board.tree'); return board.scrollWidth > board.clientWidth })()`),
+        true,
+    )
+    await page.screenshot('tree-nested')
 }

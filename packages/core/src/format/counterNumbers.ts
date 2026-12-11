@@ -11,7 +11,7 @@ export const MAXIMUM_COUNTER_DECIMALS = 4
 
 /** How many units make one. It is 100 for a counter that keeps hundredths, and 1 for whole numbers. */
 export function scaleOf(counter: Pick<Counter, 'decimals'>): number {
-  return 10 ** (counter.decimals ?? 0)
+    return 10 ** (counter.decimals ?? 0)
 }
 
 /**
@@ -19,7 +19,7 @@ export function scaleOf(counter: Pick<Counter, 'decimals'>): number {
  * makes sense, such as a place in a list or the size of a grid.
  */
 export function wholeAmount(units: number, counter: Pick<Counter, 'decimals'>): number {
-  return Math.trunc(units / scaleOf(counter))
+    return Math.trunc(units / scaleOf(counter))
 }
 
 /**
@@ -27,21 +27,24 @@ export function wholeAmount(units: number, counter: Pick<Counter, 'decimals'>): 
  * text is no number.
  */
 export function unitsFromText(text: string, counter: Pick<Counter, 'decimals'>): number | null {
-  const amount = Number(text.replace(',', '.'))
-  return Number.isFinite(amount) ? unitsFromSaved(amount, counter) : null
+    const amount = Number(text.replace(',', '.'))
+
+    return Number.isFinite(amount) ? unitsFromSaved(amount, counter) : null
 }
 
 const numberFormats = new Map<string, Intl.NumberFormat>()
 
 function numberFormat(locale: string, decimals: number): Intl.NumberFormat {
-  const key = `${locale}|${String(decimals)}`
-  const known = numberFormats.get(key)
-  if (known !== undefined) {
-    return known
-  }
-  const format = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
-  numberFormats.set(key, format)
-  return format
+    const key = `${locale}|${String(decimals)}`
+    const known = numberFormats.get(key)
+
+    if (known !== undefined) {
+        return known
+    }
+    const format = new Intl.NumberFormat(locale, { minimumFractionDigits: decimals, maximumFractionDigits: decimals })
+
+    numberFormats.set(key, format)
+    return format
 }
 
 /**
@@ -49,13 +52,15 @@ function numberFormat(locale: string, decimals: number): Intl.NumberFormat {
  * `-0.25`, `3`.
  */
 export function writtenAmount(units: number, counter: Pick<Counter, 'decimals'>): string {
-  const decimals = counter.decimals ?? 0
-  if (decimals === 0) {
-    return String(units)
-  }
-  const whole = Math.trunc(Math.abs(units) / scaleOf(counter))
-  const fraction = String(Math.abs(units) % scaleOf(counter)).padStart(decimals, '0')
-  return `${units < 0 ? '-' : ''}${String(whole)}.${fraction}`
+    const decimals = counter.decimals ?? 0
+
+    if (decimals === 0) {
+        return String(units)
+    }
+    const whole = Math.trunc(Math.abs(units) / scaleOf(counter))
+    const fraction = String(Math.abs(units) % scaleOf(counter)).padStart(decimals, '0')
+
+    return `${units < 0 ? '-' : ''}${String(whole)}.${fraction}`
 }
 
 /**
@@ -64,15 +69,17 @@ export function writtenAmount(units: number, counter: Pick<Counter, 'decimals'>)
  * as digits alone.
  */
 export function shownAmount(units: number, counter: Pick<Counter, 'decimals'>, locale: string): string {
-  const decimals = counter.decimals ?? 0
-  if (decimals === 0) {
-    return String(units)
-  }
-  try {
-    return numberFormat(locale, decimals).format(units / scaleOf(counter))
-  } catch {
-    return writtenAmount(units, counter)
-  }
+    const decimals = counter.decimals ?? 0
+
+    if (decimals === 0) {
+        return String(units)
+    }
+
+    try {
+        return numberFormat(locale, decimals).format(units / scaleOf(counter))
+    } catch {
+        return writtenAmount(units, counter)
+    }
 }
 
 /**
@@ -80,7 +87,7 @@ export function shownAmount(units: number, counter: Pick<Counter, 'decimals'>, l
  * for 100050 hundredths.
  */
 export function savedAmount(units: number, counter: Pick<Counter, 'decimals'>): number {
-  return units / scaleOf(counter)
+    return units / scaleOf(counter)
 }
 
 /**
@@ -88,7 +95,7 @@ export function savedAmount(units: number, counter: Pick<Counter, 'decimals'>): 
  * decimals the counter keeps.
  */
 export function unitsFromSaved(amount: number, counter: Pick<Counter, 'decimals'>): number {
-  return Math.round(amount * scaleOf(counter))
+    return Math.round(amount * scaleOf(counter))
 }
 
 /**
@@ -108,34 +115,39 @@ export type TypedNumberProblem = 'empty' | 'notANumber' | 'tooPrecise' | 'belowM
  * within the bounds. The bounds are in the same units, and null means no bound.
  */
 export function readTypedNumber(
-  typed: string,
-  counter: Pick<Counter, 'decimals'>,
-  minimum: number | null,
-  maximum: number | null,
+    typed: string,
+    counter: Pick<Counter, 'decimals'>,
+    minimum: number | null,
+    maximum: number | null,
 ): { units: number } | { problem: TypedNumberProblem } {
-  const text = typed.replace(/[\s  ]/g, '').replace('−', '-')
-  if (text === '') {
-    return { problem: 'empty' }
-  }
-  const parts = /^([+-]?)(\d*)(?:[.,](\d*))?$/.exec(text)
-  const wholeDigits = parts?.[2]
-  if (parts === null || wholeDigits === undefined || (wholeDigits === '' && (parts[3] ?? '') === '') || wholeDigits.length > 12) {
-    return { problem: 'notANumber' }
-  }
-  const decimals = counter.decimals ?? 0
-  // Trailing zeros count too, since `1,000` for a counter of whole numbers was most likely meant as a
-  // thousand.
-  const fraction = parts[3] ?? ''
-  if (fraction.length > decimals) {
-    return { problem: 'tooPrecise' }
-  }
-  const magnitude = Number(wholeDigits === '' ? '0' : wholeDigits) * scaleOf(counter) + Number(fraction.padEnd(decimals, '0') || '0')
-  const units = parts[1] === '-' ? -magnitude : magnitude
-  if (minimum !== null && units < minimum) {
-    return { problem: 'belowMinimum' }
-  }
-  if (maximum !== null && units > maximum) {
-    return { problem: 'aboveMaximum' }
-  }
-  return { units: units === 0 ? 0 : units }
+    const text = typed.replace(/[\s  ]/g, '').replace('−', '-')
+
+    if (text === '') {
+        return { problem: 'empty' }
+    }
+    const parts = /^([+-]?)(\d*)(?:[.,](\d*))?$/.exec(text)
+    const wholeDigits = parts?.[2]
+
+    if (parts === null || wholeDigits === undefined || (wholeDigits === '' && (parts[3] ?? '') === '') || wholeDigits.length > 12) {
+        return { problem: 'notANumber' }
+    }
+    const decimals = counter.decimals ?? 0
+    // Trailing zeros count too, since `1,000` for a counter of whole numbers was most likely meant as a
+    // thousand.
+    const fraction = parts[3] ?? ''
+
+    if (fraction.length > decimals) {
+        return { problem: 'tooPrecise' }
+    }
+    const magnitude = Number(wholeDigits === '' ? '0' : wholeDigits) * scaleOf(counter) + Number(fraction.padEnd(decimals, '0') || '0')
+    const units = parts[1] === '-' ? -magnitude : magnitude
+
+    if (minimum !== null && units < minimum) {
+        return { problem: 'belowMinimum' }
+    }
+
+    if (maximum !== null && units > maximum) {
+        return { problem: 'aboveMaximum' }
+    }
+    return { units: units === 0 ? 0 : units }
 }

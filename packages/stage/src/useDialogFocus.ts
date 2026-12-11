@@ -12,23 +12,25 @@ import { nextTick, onBeforeUnmount, onMounted } from 'vue'
  * reading the story, not open the log again.
  */
 export function useDialogFocus(initialTarget: () => HTMLElement | null | undefined): void {
-  let previousFocus: HTMLElement | null = null
+    let previousFocus: HTMLElement | null = null
 
-  onMounted(async () => {
-    const active = document.activeElement
-    previousFocus = active instanceof HTMLElement && active.matches(':focus-visible') ? active : null
-    await nextTick()
-    initialTarget()?.focus({ preventScroll: true })
-  })
+    onMounted(async () => {
+        const active = document.activeElement
 
-  onBeforeUnmount(() => {
-    const restored = previousFocus
-    void nextTick(() => {
-      if (restored?.isConnected === true) {
-        restored.focus({ preventScroll: true })
-      }
+        previousFocus = active instanceof HTMLElement && active.matches(':focus-visible') ? active : null
+        await nextTick()
+        initialTarget()?.focus({ preventScroll: true })
     })
-  })
+
+    onBeforeUnmount(() => {
+        const restored = previousFocus
+
+        void nextTick(() => {
+            if (restored?.isConnected === true) {
+                restored.focus({ preventScroll: true })
+            }
+        })
+    })
 }
 
 /** Keys that move through a panel's content: a line, a screen, or to either end. */
@@ -39,15 +41,15 @@ export const SCROLLING_KEYS: ReadonlySet<string> = new Set(['ArrowUp', 'ArrowDow
  * action (the log, going back) does not also have it done to the story behind.
  */
 export function keepScrollingKeys(event: KeyboardEvent): void {
-  if (SCROLLING_KEYS.has(event.code)) {
-    event.stopPropagation()
-  }
+    if (SCROLLING_KEYS.has(event.code)) {
+        event.stopPropagation()
+    }
 }
 
 /** Focuses an element of a list and scrolls the list just enough to show it. */
 export function focusAndReveal(element: HTMLElement | undefined): void {
-  element?.focus()
-  element?.scrollIntoView({ block: 'nearest' })
+    element?.focus()
+    element?.scrollIntoView({ block: 'nearest' })
 }
 
 /**
@@ -56,11 +58,12 @@ export function focusAndReveal(element: HTMLElement | undefined): void {
  * With `wraps`, past one end, the focus goes on from the other. Otherwise it stays at the end.
  */
 export function stepFocus(elements: readonly HTMLElement[], step: number, enteringIndex: number, wraps: boolean): void {
-  if (elements.length === 0) {
-    return
-  }
-  const focusedIndex = elements.findIndex(element => element === document.activeElement)
-  const wantedIndex = focusedIndex === -1 ? enteringIndex : focusedIndex + step
-  const index = wraps ? (wantedIndex + elements.length) % elements.length : Math.min(Math.max(wantedIndex, 0), elements.length - 1)
-  focusAndReveal(elements[index])
+    if (elements.length === 0) {
+        return
+    }
+    const focusedIndex = elements.findIndex(element => element === document.activeElement)
+    const wantedIndex = focusedIndex === -1 ? enteringIndex : focusedIndex + step
+    const index = wraps ? (wantedIndex + elements.length) % elements.length : Math.min(Math.max(wantedIndex, 0), elements.length - 1)
+
+    focusAndReveal(elements[index])
 }

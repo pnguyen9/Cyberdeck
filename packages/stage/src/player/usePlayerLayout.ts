@@ -18,133 +18,138 @@ const GRID_MARGIN = { top: 40, around: 24 }
 const GRID_MINIMUM_HEIGHT = 120
 
 export interface PlayerLayoutDependencies {
-  settings: () => Pick<PlayerSettings, 'interfaceScale' | 'textScale'>
-  /** A choice is drawn below, in the text box's place. */
-  isChoiceBelow: () => boolean
-  isMenuFolded: () => boolean
-  hasGauges: () => boolean
-  /** The columns and rows of the grid shown. Null when no grid is. */
-  grid: () => { columns: number; rows: number } | null
+    settings: () => Pick<PlayerSettings, 'interfaceScale' | 'textScale'>
+    /** A choice is drawn below, in the text box's place. */
+    isChoiceBelow: () => boolean
+    isMenuFolded: () => boolean
+    hasGauges: () => boolean
+    /** The columns and rows of the grid shown. Null when no grid is. */
+    grid: () => { columns: number; rows: number } | null
 }
 
 /** A rectangle of the interface's stage, from its top edge. */
 export interface GridArea {
-  width: number
-  top: number
-  height: number
+    width: number
+    top: number
+    height: number
 }
 
 export interface PlayerLayout {
-  /**
+    /**
    * How many times larger the interface is drawn: the text box, menus and panels. They are laid out
    * on a stage this many times smaller, then scaled up by as much over the pictures, which keep the
    * whole stage. So everything in the interface grows, a game's own CSS included, and its layout fits
    * the smaller stage.
    */
-  readonly interfaceScale: ComputedRef<number>
-  /** The stage the interface is laid out on, in the interface's pixels. */
-  readonly interfaceStage: ComputedRef<{ width: number; height: number }>
-  /** The text box's width, padding included, which the menu, a choice drawn below and a grid follow. */
-  readonly boxWidth: ComputedRef<number>
-  /** The menu's right end over the end of the text's lines. */
-  readonly menuRight: ComputedRef<number>
-  /** The text's scale in the interface's pixels, which are already drawn at its size. */
-  readonly textScale: ComputedRef<number>
-  /** Where the menu's bottom edge stands over the stage's bottom. */
-  readonly quickMenuBottom: ComputedRef<number>
-  /** Where the menu's top edge stands over the bottom: what goes above it (options, gauges, a grid) stays clear of its rows. */
-  readonly quickMenuTop: ComputedRef<number>
-  /** The menu's top edge on the stage's left: folded, it keeps only ☰, at its right end, and the left is free down to its row. */
-  readonly quickMenuTopLeft: ComputedRef<number>
-  /**
+    readonly interfaceScale: ComputedRef<number>
+    /** The stage the interface is laid out on, in the interface's pixels. */
+    readonly interfaceStage: ComputedRef<{ width: number; height: number }>
+    /** The text box's width, padding included, which the menu, a choice drawn below and a grid follow. */
+    readonly boxWidth: ComputedRef<number>
+    /** The menu's right end over the end of the text's lines. */
+    readonly menuRight: ComputedRef<number>
+    /** The text's scale in the interface's pixels, which are already drawn at its size. */
+    readonly textScale: ComputedRef<number>
+    /** Where the menu's bottom edge stands over the stage's bottom. */
+    readonly quickMenuBottom: ComputedRef<number>
+    /** Where the menu's top edge stands over the bottom: what goes above it (options, gauges, a grid) stays clear of its rows. */
+    readonly quickMenuTop: ComputedRef<number>
+    /** The menu's top edge on the stage's left: folded, it keeps only ☰, at its right end, and the left is free down to its row. */
+    readonly quickMenuTopLeft: ComputedRef<number>
+    /**
    * The grid of a `[grid]` takes the stage above the menu, at most as wide as the text box, and stays
    * clear of the gauges. It fits either between their stacks or across the stage below and above
    * them, whichever draws its tiles larger.
    */
-  readonly gridArea: ComputedRef<GridArea>
-  /** The text box's height as drawn. Null while no text box is shown. */
-  measureTextBox: (height: number | null) => void
-  /** The menu's height as drawn. Null while it is not shown. */
-  measureQuickMenu: (height: number | null) => void
-  /** The size of each gauge stack shown, as they measure it. */
-  measureGauges: (sizes: GaugeStackSizes) => void
+    readonly gridArea: ComputedRef<GridArea>
+    /** The text box's height as drawn. Null while no text box is shown. */
+    measureTextBox: (height: number | null) => void
+    /** The menu's height as drawn. Null while it is not shown. */
+    measureQuickMenu: (height: number | null) => void
+    /** The size of each gauge stack shown, as they measure it. */
+    measureGauges: (sizes: GaugeStackSizes) => void
 }
 
 /** Where the player's text box, menu, gauges and grid stand on the stage, from what they measure. */
 export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerLayout {
-  const textBoxTop = ref<number | null>(null)
-  const quickMenuHeight = ref(0)
-  const gaugeStackSizes = ref<GaugeStackSizes>({})
+    const textBoxTop = ref<number | null>(null)
+    const quickMenuHeight = ref(0)
+    const gaugeStackSizes = ref<GaugeStackSizes>({})
 
-  const interfaceScale = computed(() => dependencies.settings().interfaceScale)
-  const interfaceStage = computed(() => ({ width: STAGE_WIDTH / interfaceScale.value, height: STAGE_HEIGHT / interfaceScale.value }))
-  const boxWidth = computed(() => textboxWidth(interfaceStage.value.width))
-  const quickMenuBottom = computed(() => Math.max(
-    dependencies.isChoiceBelow() ? QUICK_MENU_BOTTOM : QUICK_MENU_BOTTOM / interfaceScale.value,
-    textBoxTop.value ?? 0,
-  ))
-  const quickMenuTop = computed(() => quickMenuBottom.value + quickMenuHeight.value)
-  const quickMenuTopLeft = computed(() => dependencies.isMenuFolded() ? quickMenuBottom.value : quickMenuTop.value)
+    const interfaceScale = computed(() => dependencies.settings().interfaceScale)
+    const interfaceStage = computed(() => ({ width: STAGE_WIDTH / interfaceScale.value, height: STAGE_HEIGHT / interfaceScale.value }))
+    const boxWidth = computed(() => textboxWidth(interfaceStage.value.width))
+    const quickMenuBottom = computed(() => Math.max(
+        dependencies.isChoiceBelow() ? QUICK_MENU_BOTTOM : QUICK_MENU_BOTTOM / interfaceScale.value,
+        textBoxTop.value ?? 0,
+    ))
+    const quickMenuTop = computed(() => quickMenuBottom.value + quickMenuHeight.value)
+    const quickMenuTopLeft = computed(() => dependencies.isMenuFolded() ? quickMenuBottom.value : quickMenuTop.value)
 
-  /**
+    /**
    * How far the gauges' stacks reach into the stage. The top stacks are measured from the top edge.
    * The bottom stacks stand above the menu, folded or not, and are measured from the bottom edge.
    * The widest stack is measured from its side. Where no stack stands, 0.
    */
-  const gaugeReach = computed(() => {
-    const reach = { top: 0, bottom: 0, side: 0 }
-    for (const [place, size] of Object.entries(gaugeStackSizes.value)) {
-      reach.side = Math.max(reach.side, GAUGE_INSET.side + size.width)
-      if (place.startsWith('top')) {
-        reach.top = Math.max(reach.top, GAUGE_INSET.top + size.height)
-      } else {
-        const menuTop = place.endsWith('left') ? quickMenuTopLeft.value : quickMenuTop.value
-        reach.bottom = Math.max(reach.bottom, menuTop + GAUGE_INSET.aboveMenu + size.height)
-      }
-    }
-    return reach
-  })
+    const gaugeReach = computed(() => {
+        const reach = { top: 0, bottom: 0, side: 0 }
 
-  const gridArea = computed((): GridArea => {
-    const menuGap = quickMenuTop.value + GRID_MARGIN.around
-    const full = {
-      width: boxWidth.value,
-      top: GRID_MARGIN.top,
-      height: Math.max(GRID_MINIMUM_HEIGHT, interfaceStage.value.height - GRID_MARGIN.top - menuGap),
-    }
-    const grid = dependencies.grid()
-    if (!dependencies.hasGauges() || grid === null) {
-      return full
-    }
-    const reach = gaugeReach.value
-    const between = { ...full, width: Math.min(full.width, interfaceStage.value.width - 2 * (reach.side + GRID_MARGIN.around)) }
-    const top = Math.max(GRID_MARGIN.top, reach.top + GRID_MARGIN.around)
-    const across = {
-      ...full,
-      top,
-      height: Math.max(GRID_MINIMUM_HEIGHT, interfaceStage.value.height - top - Math.max(menuGap, reach.bottom + GRID_MARGIN.around)),
-    }
-    return gridTileSize(between, grid.columns, grid.rows) >= gridTileSize(across, grid.columns, grid.rows) ? between : across
-  })
+        for (const [place, size] of Object.entries(gaugeStackSizes.value)) {
+            reach.side = Math.max(reach.side, GAUGE_INSET.side + size.width)
 
-  return {
-    interfaceScale,
-    interfaceStage,
-    boxWidth,
-    menuRight: computed(() => (interfaceStage.value.width - boxWidth.value) / 2 + TEXTBOX_PADDING),
-    textScale: computed(() => drawnTextScale(dependencies.settings()) / interfaceScale.value),
-    quickMenuBottom,
-    quickMenuTop,
-    quickMenuTopLeft,
-    gridArea,
-    measureTextBox: height => {
-      textBoxTop.value = height === null ? null : TEXT_BOX_MARGIN.bottom + height + TEXT_BOX_MARGIN.aboveMenu
-    },
-    measureQuickMenu: height => {
-      quickMenuHeight.value = height ?? 0
-    },
-    measureGauges: sizes => {
-      gaugeStackSizes.value = sizes
-    },
-  }
+            if (place.startsWith('top')) {
+                reach.top = Math.max(reach.top, GAUGE_INSET.top + size.height)
+            } else {
+                const menuTop = place.endsWith('left') ? quickMenuTopLeft.value : quickMenuTop.value
+
+                reach.bottom = Math.max(reach.bottom, menuTop + GAUGE_INSET.aboveMenu + size.height)
+            }
+        }
+        return reach
+    })
+
+    const gridArea = computed((): GridArea => {
+        const menuGap = quickMenuTop.value + GRID_MARGIN.around
+        const full = {
+            width: boxWidth.value,
+            top: GRID_MARGIN.top,
+            height: Math.max(GRID_MINIMUM_HEIGHT, interfaceStage.value.height - GRID_MARGIN.top - menuGap),
+        }
+        const grid = dependencies.grid()
+
+        if (!dependencies.hasGauges() || grid === null) {
+            return full
+        }
+        const reach = gaugeReach.value
+        const between = { ...full, width: Math.min(full.width, interfaceStage.value.width - 2 * (reach.side + GRID_MARGIN.around)) }
+        const top = Math.max(GRID_MARGIN.top, reach.top + GRID_MARGIN.around)
+        const across = {
+            ...full,
+            top,
+            height: Math.max(GRID_MINIMUM_HEIGHT, interfaceStage.value.height - top - Math.max(menuGap, reach.bottom + GRID_MARGIN.around)),
+        }
+
+        return gridTileSize(between, grid.columns, grid.rows) >= gridTileSize(across, grid.columns, grid.rows) ? between : across
+    })
+
+    return {
+        interfaceScale,
+        interfaceStage,
+        boxWidth,
+        menuRight: computed(() => (interfaceStage.value.width - boxWidth.value) / 2 + TEXTBOX_PADDING),
+        textScale: computed(() => drawnTextScale(dependencies.settings()) / interfaceScale.value),
+        quickMenuBottom,
+        quickMenuTop,
+        quickMenuTopLeft,
+        gridArea,
+        measureTextBox: height => {
+            textBoxTop.value = height === null ? null : TEXT_BOX_MARGIN.bottom + height + TEXT_BOX_MARGIN.aboveMenu
+        },
+        measureQuickMenu: height => {
+            quickMenuHeight.value = height ?? 0
+        },
+        measureGauges: sizes => {
+            gaugeStackSizes.value = sizes
+        },
+    }
 }

@@ -5,22 +5,23 @@
 export type LandscapeAsk = 'none' | 'offerFullscreen' | 'turn'
 
 export interface ScreenState {
-  /** A screen without a mouse, a finger its pointer. */
-  isTouchScreen: boolean
-  isPortrait: boolean
-  isFullscreen: boolean
-  /** Whether the browser lets a page fill the screen: an iPhone's Safari does not. */
-  canFullscreen: boolean
-  /** Whether the player said *Not now*, for this game. */
-  isDismissed: boolean
+    /** A screen without a mouse, a finger its pointer. */
+    isTouchScreen: boolean
+    isPortrait: boolean
+    isFullscreen: boolean
+    /** Whether the browser lets a page fill the screen: an iPhone's Safari does not. */
+    canFullscreen: boolean
+    /** Whether the player said *Not now*, for this game. */
+    isDismissed: boolean
 }
 
 export function landscapeAsk(state: ScreenState): LandscapeAsk {
-  if (!state.isTouchScreen || state.isDismissed) {
-    return 'none'
-  }
-  if (state.isPortrait) {
-    return 'turn'
-  }
-  return state.canFullscreen && !state.isFullscreen ? 'offerFullscreen' : 'none'
+    if (!state.isTouchScreen || state.isDismissed) {
+        return 'none'
+    }
+
+    if (state.isPortrait) {
+        return 'turn'
+    }
+    return state.canFullscreen && !state.isFullscreen ? 'offerFullscreen' : 'none'
 }

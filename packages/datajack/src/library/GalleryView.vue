@@ -14,10 +14,10 @@ const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, 
 const text = useMessages(galleryMessages)
 
 const tiles = computed(() => props.story.project.illustrations.map(illustration => ({
-  id: illustration.id,
-  name: illustration.name,
-  isSeen: props.progress.illustrationIds.includes(illustration.id),
-  url: illustration.assetId === null ? null : props.story.assetUrls.get(illustration.assetId) ?? null,
+    id: illustration.id,
+    name: illustration.name,
+    isSeen: props.progress.illustrationIds.includes(illustration.id),
+    url: illustration.assetId === null ? null : props.story.assetUrls.get(illustration.assetId) ?? null,
 })))
 const seenCount = computed(() => tiles.value.filter(tile => tile.isSeen).length)
 /** The illustration shown on the whole screen. Escape or a click goes back to the gallery. */
@@ -26,25 +26,26 @@ const shown = ref<(typeof tiles.value)[number] | null>(null)
 /** The illustration shown takes the focus, and gives it back to its tile when it goes. */
 const shownDialog = useTemplateRef<HTMLElement>('shownDialog')
 let focusBeforeShown: HTMLElement | null = null
+
 watch(() => shown.value !== null, async isShown => {
-  if (isShown) {
-    focusBeforeShown = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    await nextTick()
-    shownDialog.value?.focus()
-  } else {
-    focusBeforeShown?.focus()
-    focusBeforeShown = null
-  }
+    if (isShown) {
+        focusBeforeShown = document.activeElement instanceof HTMLElement ? document.activeElement : null
+        await nextTick()
+        shownDialog.value?.focus()
+    } else {
+        focusBeforeShown?.focus()
+        focusBeforeShown = null
+    }
 })
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.code === 'Escape') {
-    if (shown.value === null) {
-      emit('close')
-    } else {
-      shown.value = null
+    if (event.code === 'Escape') {
+        if (shown.value === null) {
+            emit('close')
+        } else {
+            shown.value = null
+        }
     }
-  }
 }
 
 onMounted(() => window.addEventListener('keydown', onKeydown))
@@ -52,65 +53,65 @@ onUnmounted(() => window.removeEventListener('keydown', onKeydown))
 </script>
 
 <template>
-  <section class="app-screen gallery">
-    <header class="gallery-header">
-      <h1>{{ story.project.name }} · {{ text.gallery }}</h1>
-      <span class="count">{{ text.seenCount(seenCount, tiles.length) }}</span>
-      <button
-        class="button"
-        @click="emit('close')"
-      >← {{ text.library }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
-    </header>
-    <ul class="tiles">
-      <li
-        v-for="tile in tiles"
-        :key="tile.id"
-      >
-        <button
-          v-if="tile.isSeen"
-          class="tile"
-          :aria-label="tile.name"
-          @click="shown = tile"
-        >
-          <img
-            v-if="tile.url !== null"
-            :src="tile.url"
-            alt=""
-          >
-          <span
-            v-else
-            class="tile-name"
-          >{{ tile.name }}</span>
-        </button>
+    <section class="app-screen gallery">
+        <header class="gallery-header">
+            <h1>{{ story.project.name }} · {{ text.gallery }}</h1>
+            <span class="count">{{ text.seenCount(seenCount, tiles.length) }}</span>
+            <button
+                class="button"
+                @click="emit('close')"
+            >← {{ text.library }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
+        </header>
+        <ul class="tiles">
+            <li
+                v-for="tile in tiles"
+                :key="tile.id"
+            >
+                <button
+                    v-if="tile.isSeen"
+                    class="tile"
+                    :aria-label="tile.name"
+                    @click="shown = tile"
+                >
+                    <img
+                        v-if="tile.url !== null"
+                        :src="tile.url"
+                        alt=""
+                    >
+                    <span
+                        v-else
+                        class="tile-name"
+                    >{{ tile.name }}</span>
+                </button>
+                <div
+                    v-else
+                    class="tile locked"
+                    role="img"
+                    :aria-label="text.notSeenYet"
+                >?</div>
+            </li>
+        </ul>
         <div
-          v-else
-          class="tile locked"
-          role="img"
-          :aria-label="text.notSeenYet"
-        >?</div>
-      </li>
-    </ul>
-    <div
-      v-if="shown !== null"
-      ref="shownDialog"
-      class="shown"
-      role="dialog"
-      :aria-label="shown.name"
-      tabindex="-1"
-      @click="shown = null"
-    >
-      <StagePicture
-        v-if="shown.url !== null"
-        class="shown-picture"
-        :url="shown.url"
-        :alt="shown.name"
-      />
-      <span
-        v-else
-        class="tile-name"
-      >{{ shown.name }}</span>
-    </div>
-  </section>
+            v-if="shown !== null"
+            ref="shownDialog"
+            class="shown"
+            role="dialog"
+            :aria-label="shown.name"
+            tabindex="-1"
+            @click="shown = null"
+        >
+            <StagePicture
+                v-if="shown.url !== null"
+                class="shown-picture"
+                :url="shown.url"
+                :alt="shown.name"
+            />
+            <span
+                v-else
+                class="tile-name"
+            >{{ shown.name }}</span>
+        </div>
+    </section>
 </template>
 
 <style scoped>

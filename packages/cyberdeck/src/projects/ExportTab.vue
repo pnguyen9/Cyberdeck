@@ -32,201 +32,206 @@ const sceneTitles = computed(() => scenes.value.map(scene => scene.title ?? ''))
  */
 const excludedLanguages = ref<string[]>([])
 const languages = computed(() => {
-  const shippedIds = new Set([...included.value.map(chapter => chapter.id), ...scenes.value.map(scene => scene.id)])
-  return languagesOf(project.value).map((code, index) => {
-    const missing = everyText.value
-      .filter(view => view.language === code && view.hollow === true && shippedIds.has(view.id))
-      .map(view => view.title ?? common.value.untitledChapter)
-    return { code, isFirst: index === 0, missing }
-  })
+    const shippedIds = new Set([...included.value.map(chapter => chapter.id), ...scenes.value.map(scene => scene.id)])
+
+    return languagesOf(project.value).map((code, index) => {
+        const missing = everyText.value
+            .filter(view => view.language === code && view.hollow === true && shippedIds.has(view.id))
+            .map(view => view.title ?? common.value.untitledChapter)
+
+        return { code, isFirst: index === 0, missing }
+    })
 })
 /** The story's first language always goes: chapters it lacks must be written, or left out of the game. */
 const firstLanguageMissing = computed(() => languages.value[0]?.missing ?? [])
 const shippedLanguages = computed(() =>
-  languages.value
-    .filter(entry => entry.isFirst || (entry.missing.length === 0 && !excludedLanguages.value.includes(entry.code)))
-    .map(entry => entry.code),
-)
+    languages.value
+        .filter(entry => entry.isFirst || (entry.missing.length === 0 && !excludedLanguages.value.includes(entry.code)))
+        .map(entry => entry.code))
 
 function setLanguageShipped(code: string, isShipped: boolean) {
-  const others = excludedLanguages.value.filter(excluded => excluded !== code)
-  excludedLanguages.value = isShipped ? others : [...others, code]
-  download.forget()
+    const others = excludedLanguages.value.filter(excluded => excluded !== code)
+
+    excludedLanguages.value = isShipped ? others : [...others, code]
+    download.forget()
 }
 const canExport = computed(() => included.value.length > 0 && release.value.trim() !== '' && firstLanguageMissing.value.length === 0)
 
 function setIncluded(chapterId: string, isIncluded: boolean) {
-  const others = excludedChapterIds.value.filter(excluded => excluded !== chapterId)
-  excludedChapterIds.value = isIncluded ? others : [...others, chapterId]
-  download.forget()
+    const others = excludedChapterIds.value.filter(excluded => excluded !== chapterId)
+
+    excludedChapterIds.value = isIncluded ? others : [...others, chapterId]
+    download.forget()
 }
 
 const settings = useEditorSettings()
 
 function exportStoryText() {
-  textDownload.offer(
-    `${safeFileName(project.value.name, locale.value)}.txt`,
-    open.exportText(null, settings.value.paragraphsAsWritten ? layout : null),
-  )
+    textDownload.offer(
+        `${safeFileName(project.value.name, locale.value)}.txt`,
+        open.exportText(null, settings.value.paragraphsAsWritten ? layout : null),
+    )
 }
 
 function exportGame() {
-  const releaseLabel = release.value.trim()
-  const wholeGame = included.value.length === chapters.value.length
-  const suffix = wholeGame ? '' : ` - ${included.value.map(chapter => chapter.title ?? common.value.untitled).join(', ')}`
-  return act(async () => {
-    const bytes = await open.exportGame(
-      releaseLabel,
-      included.value.map(chapter => chapter.id),
-      now(),
-      shippedLanguages.value,
-      leftOutChapters.value,
-    )
-    download.offer(`${safeFileName(`${project.value.name} ${releaseLabel}${suffix}`, locale.value)}.zip`, bytes)
-  })
+    const releaseLabel = release.value.trim()
+    const wholeGame = included.value.length === chapters.value.length
+    const suffix = wholeGame ? '' : ` - ${included.value.map(chapter => chapter.title ?? common.value.untitled).join(', ')}`
+
+    return act(async () => {
+        const bytes = await open.exportGame(
+            releaseLabel,
+            included.value.map(chapter => chapter.id),
+            now(),
+            shippedLanguages.value,
+            leftOutChapters.value,
+        )
+
+        download.offer(`${safeFileName(`${project.value.name} ${releaseLabel}${suffix}`, locale.value)}.zip`, bytes)
+    })
 }
 </script>
 
 <template>
-  <section class="export">
-    <p class="muted">
-      {{ text.exportIntro }}
-    </p>
-    <label class="field release">
-      <span>{{ text.release }}</span>
-      <input
-        v-model="release"
-        class="text-input"
-        maxlength="40"
-        @input="download.forget()"
-      >
-    </label>
-    <fieldset class="chapters">
-      <legend>{{ text.chapters }}</legend>
-      <p
-        v-if="chapters.length === 0"
-        class="muted"
-      >{{ text.noChapters }}</p>
-      <label
-        v-for="chapter in chapters"
-        :key="chapter.id"
-        class="chapter"
-      >
-        <input
-          type="checkbox"
-          :checked="!excludedChapterIds.includes(chapter.id)"
-          @change="setIncluded(chapter.id, ($event.target as HTMLInputElement).checked)"
-        >
-        {{ chapter.title ?? common.untitledChapter }}
-      </label>
-      <div
-        v-if="included.length < chapters.length"
-        class="left-out"
-        role="radiogroup"
-        :aria-label="text.leftOutChapters"
-      >
-        <span>{{ text.leftOutChapters }}</span>
-        <label
-          v-for="choice in LEFT_OUT_CHOICES"
-          :key="choice"
-          class="chapter"
-        >
-          <input
-            v-model="leftOutChapters"
-            type="radio"
-            :value="choice"
-            @change="download.forget()"
-          >
-          {{ text.leftOut[choice] }}
+    <section class="export">
+        <p class="muted">
+            {{ text.exportIntro }}
+        </p>
+        <label class="field release">
+            <span>{{ text.release }}</span>
+            <input
+                v-model="release"
+                class="text-input"
+                maxlength="40"
+                @input="download.forget()"
+            >
         </label>
-      </div>
-      <p
-        v-if="scenes.length > 0"
-        class="muted"
-      >
-        {{ text.scenesToo(sceneTitles) }}
-      </p>
-    </fieldset>
-    <fieldset
-      v-if="languages.length > 1"
-      class="chapters"
-    >
-      <legend>{{ text.languages }}</legend>
-      <label
-        v-for="entry in languages"
-        :key="entry.code"
-        class="chapter"
-      >
-        <input
-          type="checkbox"
-          :checked="shippedLanguages.includes(entry.code)"
-          :disabled="entry.isFirst || entry.missing.length > 0"
-          @change="setLanguageShipped(entry.code, ($event.target as HTMLInputElement).checked)"
+        <fieldset class="chapters">
+            <legend>{{ text.chapters }}</legend>
+            <p
+                v-if="chapters.length === 0"
+                class="muted"
+            >{{ text.noChapters }}</p>
+            <label
+                v-for="chapter in chapters"
+                :key="chapter.id"
+                class="chapter"
+            >
+                <input
+                    type="checkbox"
+                    :checked="!excludedChapterIds.includes(chapter.id)"
+                    @change="setIncluded(chapter.id, ($event.target as HTMLInputElement).checked)"
+                >
+                {{ chapter.title ?? common.untitledChapter }}
+            </label>
+            <div
+                v-if="included.length < chapters.length"
+                class="left-out"
+                role="radiogroup"
+                :aria-label="text.leftOutChapters"
+            >
+                <span>{{ text.leftOutChapters }}</span>
+                <label
+                    v-for="choice in LEFT_OUT_CHOICES"
+                    :key="choice"
+                    class="chapter"
+                >
+                    <input
+                        v-model="leftOutChapters"
+                        type="radio"
+                        :value="choice"
+                        @change="download.forget()"
+                    >
+                    {{ text.leftOut[choice] }}
+                </label>
+            </div>
+            <p
+                v-if="scenes.length > 0"
+                class="muted"
+            >
+                {{ text.scenesToo(sceneTitles) }}
+            </p>
+        </fieldset>
+        <fieldset
+            v-if="languages.length > 1"
+            class="chapters"
         >
-        {{ languageLabel(entry.code, locale) }}
-        <span
-          v-if="entry.missing.length > 0"
-          :class="entry.isFirst ? 'warning' : 'muted'"
-        >· {{ entry.isFirst ? text.firstLanguageLacks(entry.missing) : text.notWrittenYet(entry.missing) }}</span>
-        <span
-          v-else-if="entry.isFirst"
-          class="muted"
-        >· {{ text.firstLanguage }}</span>
-      </label>
-    </fieldset>
-    <div class="actions">
-      <button
-        class="button primary"
-        :disabled="!canExport"
-        @click="exportGame"
-      >{{ text.export }}</button>
-      <a
-        v-if="download.prepared.value !== null"
-        class="download"
-        :href="download.prepared.value.url"
-        :download="download.prepared.value.fileName"
-      >
-        {{ common.download(download.prepared.value.fileName) }}
-        <span class="muted">({{ formatSize(download.prepared.value.byteSize, locale) }})</span>
-      </a>
-    </div>
+            <legend>{{ text.languages }}</legend>
+            <label
+                v-for="entry in languages"
+                :key="entry.code"
+                class="chapter"
+            >
+                <input
+                    type="checkbox"
+                    :checked="shippedLanguages.includes(entry.code)"
+                    :disabled="entry.isFirst || entry.missing.length > 0"
+                    @change="setLanguageShipped(entry.code, ($event.target as HTMLInputElement).checked)"
+                >
+                {{ languageLabel(entry.code, locale) }}
+                <span
+                    v-if="entry.missing.length > 0"
+                    :class="entry.isFirst ? 'warning' : 'muted'"
+                >· {{ entry.isFirst ? text.firstLanguageLacks(entry.missing) : text.notWrittenYet(entry.missing) }}</span>
+                <span
+                    v-else-if="entry.isFirst"
+                    class="muted"
+                >· {{ text.firstLanguage }}</span>
+            </label>
+        </fieldset>
+        <div class="actions">
+            <button
+                class="button primary"
+                :disabled="!canExport"
+                @click="exportGame"
+            >{{ text.export }}</button>
+            <a
+                v-if="download.prepared.value !== null"
+                class="download"
+                :href="download.prepared.value.url"
+                :download="download.prepared.value.fileName"
+            >
+                {{ common.download(download.prepared.value.fileName) }}
+                <span class="muted">({{ formatSize(download.prepared.value.byteSize, locale) }})</span>
+            </a>
+        </div>
 
-    <h2 class="section-title">{{ text.asText }}</h2>
-    <p class="muted">
-      {{ text.asTextIntro }}
-    </p>
-    <fieldset
-      class="paragraphs"
-      @change="textDownload.forget()"
-    >
-      <legend>{{ text.paragraphs }}</legend>
-      <label><input
-        v-model="settings.paragraphsAsWritten"
-        type="radio"
-        :value="false"
-      > {{ text.onePagePerParagraph }}</label>
-      <label><input
-        v-model="settings.paragraphsAsWritten"
-        type="radio"
-        :value="true"
-      > {{ text.paragraphsAsWritten }}</label>
-    </fieldset>
-    <div class="actions">
-      <button
-        class="button"
-        :disabled="chapters.length === 0"
-        @click="exportStoryText"
-      >{{ text.exportStoryText(languageName(language, locale) ?? language) }}</button>
-      <a
-        v-if="textDownload.prepared.value !== null"
-        class="download"
-        :href="textDownload.prepared.value.url"
-        :download="textDownload.prepared.value.fileName"
-      >
-        {{ common.download(textDownload.prepared.value.fileName) }}
-      </a>
-    </div>
-  </section>
+        <h2 class="section-title">{{ text.asText }}</h2>
+        <p class="muted">
+            {{ text.asTextIntro }}
+        </p>
+        <fieldset
+            class="paragraphs"
+            @change="textDownload.forget()"
+        >
+            <legend>{{ text.paragraphs }}</legend>
+            <label><input
+                v-model="settings.paragraphsAsWritten"
+                type="radio"
+                :value="false"
+            > {{ text.onePagePerParagraph }}</label>
+            <label><input
+                v-model="settings.paragraphsAsWritten"
+                type="radio"
+                :value="true"
+            > {{ text.paragraphsAsWritten }}</label>
+        </fieldset>
+        <div class="actions">
+            <button
+                class="button"
+                :disabled="chapters.length === 0"
+                @click="exportStoryText"
+            >{{ text.exportStoryText(languageName(language, locale) ?? language) }}</button>
+            <a
+                v-if="textDownload.prepared.value !== null"
+                class="download"
+                :href="textDownload.prepared.value.url"
+                :download="textDownload.prepared.value.fileName"
+            >
+                {{ common.download(textDownload.prepared.value.fileName) }}
+            </a>
+        </div>
+    </section>
 </template>
 
 <style scoped>

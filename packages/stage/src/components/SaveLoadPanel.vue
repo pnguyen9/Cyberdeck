@@ -8,9 +8,9 @@ import { saveLoadMessages } from '../i18n/saveLoadMessages'
 import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
 
 export interface SlotSummary {
-  slot: string
-  label: string
-  save: SaveData | null
+    slot: string
+    label: string
+    save: SaveData | null
 }
 
 /**
@@ -18,10 +18,10 @@ export interface SlotSummary {
  * - `showsKeys`: the close button shows its key, as the player's settings ask.
  */
 const props = defineProps<{
-  mode: 'save' | 'load'
-  slots: SlotSummary[]
-  file?: { url: string; name: string } | null
-  showsKeys?: boolean
+    mode: 'save' | 'load'
+    slots: SlotSummary[]
+    file?: { url: string; name: string } | null
+    showsKeys?: boolean
 }>()
 const emit = defineEmits<{ close: []; pick: [slot: string] }>()
 
@@ -33,76 +33,77 @@ const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { dateSt
 
 /** Saving goes into any manual slot. Loading needs a save, and never writes the autosave. */
 function isEnabled(summary: SlotSummary): boolean {
-  return props.mode === 'save' ? summary.slot !== 'auto' : summary.save !== null
+    return props.mode === 'save' ? summary.slot !== 'auto' : summary.save !== null
 }
 
 /** The panel opens on the first slot that can be picked. With none, it opens on its Close button. */
 const slotButtons = useTemplateRef<HTMLButtonElement[]>('slotButtons')
 const closeButton = useTemplateRef<HTMLButtonElement>('closeButton')
+
 useDialogFocus(() => slotButtons.value?.find(button => !button.disabled) ?? closeButton.value)
 </script>
 
 <template>
-  <div
-    class="overlay"
-    role="dialog"
-    :aria-label="mode === 'save' ? text.save : text.load"
-    @click.stop
-    @wheel.stop
-    @keydown="keepScrollingKeys"
-  >
-    <header class="overlay-header">
-      <h2>{{ mode === 'save' ? text.save : text.load }}</h2>
-      <button
-        ref="closeButton"
-        class="close-button"
-        @click="emit('close')"
-      >{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
-    </header>
-    <div class="slots">
-      <button
-        v-for="summary in slots"
-        ref="slotButtons"
-        :key="summary.slot"
-        class="slot"
-        :disabled="!isEnabled(summary)"
-        @click="emit('pick', summary.slot)"
-      >
-        <img
-          v-if="summary.save?.picture !== undefined"
-          class="slot-picture"
-          :src="summary.save.picture"
-          alt=""
-        >
-        <span
-          v-else
-          class="slot-picture empty"
-        />
-        <span class="slot-label">{{ summary.label }}</span>
-        <template v-if="summary.save !== null">
-          <span class="slot-chapter">{{ summary.save.chapter ?? text.untitledChapter }}</span>
-          <span class="slot-excerpt">{{ summary.save.excerpt }}</span>
-          <span class="slot-date">{{ dateFormat.format(new Date(summary.save.savedAt)) }}</span>
-        </template>
-        <span
-          v-else
-          class="slot-empty"
-        >{{ text.empty }}</span>
-      </button>
-    </div>
-    <p
-      v-if="mode === 'save' && file != null"
-      class="to-file"
+    <div
+        class="overlay"
+        role="dialog"
+        :aria-label="mode === 'save' ? text.save : text.load"
+        @click.stop
+        @wheel.stop
+        @keydown="keepScrollingKeys"
     >
-      <a
-        class="file-link"
-        :href="file.url"
-        :download="file.name"
-        @click="emit('close')"
-      >{{ text.saveToFile }}</a>
-      {{ text.saveToFileReason }}
-    </p>
-  </div>
+        <header class="overlay-header">
+            <h2>{{ mode === 'save' ? text.save : text.load }}</h2>
+            <button
+                ref="closeButton"
+                class="close-button"
+                @click="emit('close')"
+            >{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
+        </header>
+        <div class="slots">
+            <button
+                v-for="summary in slots"
+                ref="slotButtons"
+                :key="summary.slot"
+                class="slot"
+                :disabled="!isEnabled(summary)"
+                @click="emit('pick', summary.slot)"
+            >
+                <img
+                    v-if="summary.save?.picture !== undefined"
+                    class="slot-picture"
+                    :src="summary.save.picture"
+                    alt=""
+                >
+                <span
+                    v-else
+                    class="slot-picture empty"
+                />
+                <span class="slot-label">{{ summary.label }}</span>
+                <template v-if="summary.save !== null">
+                    <span class="slot-chapter">{{ summary.save.chapter ?? text.untitledChapter }}</span>
+                    <span class="slot-excerpt">{{ summary.save.excerpt }}</span>
+                    <span class="slot-date">{{ dateFormat.format(new Date(summary.save.savedAt)) }}</span>
+                </template>
+                <span
+                    v-else
+                    class="slot-empty"
+                >{{ text.empty }}</span>
+            </button>
+        </div>
+        <p
+            v-if="mode === 'save' && file != null"
+            class="to-file"
+        >
+            <a
+                class="file-link"
+                :href="file.url"
+                :download="file.name"
+                @click="emit('close')"
+            >{{ text.saveToFile }}</a>
+            {{ text.saveToFileReason }}
+        </p>
+    </div>
 </template>
 
 <style scoped>

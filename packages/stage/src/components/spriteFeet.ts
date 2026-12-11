@@ -20,28 +20,30 @@ const READ_HEIGHT = 540
  * drawn.
  */
 export function feetOfPixels(pixels: ArrayLike<number>, width: number, height: number): number {
-  const drawnInRow = Math.max(DRAWN_PIXELS_AT_LEAST, Math.ceil(width * DRAWN_SHARE_OF_ROW))
-  for (let row = height - 1; row >= 0; row--) {
-    let drawn = 0
-    for (let column = 0, alpha = (row * width) * 4 + 3; column < width; column++, alpha += 4) {
-      if ((pixels[alpha] ?? 0) >= DRAWN_ALPHA && ++drawn >= drawnInRow) {
-        return (row + 1) / height
-      }
+    const drawnInRow = Math.max(DRAWN_PIXELS_AT_LEAST, Math.ceil(width * DRAWN_SHARE_OF_ROW))
+
+    for (let row = height - 1; row >= 0; row--) {
+        let drawn = 0
+
+        for (let column = 0, alpha = (row * width) * 4 + 3; column < width; column++, alpha += 4) {
+            if ((pixels[alpha] ?? 0) >= DRAWN_ALPHA && ++drawn >= drawnInRow) {
+                return (row + 1) / height
+            }
+        }
     }
-  }
-  return 1
+    return 1
 }
 
 /** The point a sprite grows and shrinks around, in its own box: its middle, at its feet. */
 export function feetOrigin(feet: number): string {
-  return `50% ${String(Number((feet * 100).toFixed(2)))}%`
+    return `50% ${String(Number((feet * 100).toFixed(2)))}%`
 }
 
 /** A picture's pixels, read from a copy at most `maxHeight` tall: RGBA, row after row. */
 export interface ReadPixels {
-  pixels: ArrayLike<number>
-  width: number
-  height: number
+    pixels: ArrayLike<number>
+    width: number
+    height: number
 }
 
 /** Reads a picture's pixels (`browserPixelReader`). Rejects when the picture cannot be read. */
@@ -49,36 +51,39 @@ export type PixelReader = (url: string, maxHeight: number) => Promise<ReadPixels
 
 /** The feet of the pictures of an application, each worked out once. */
 export interface SpriteFeet {
-  /** The feet of a picture already worked out. Undefined until then. */
-  known: (url: string) => number | undefined
-  /** The feet of a picture, worked out the first time only. The bottom edge when it cannot be read. */
-  measure: (url: string) => Promise<number>
+    /** The feet of a picture already worked out. Undefined until then. */
+    known: (url: string) => number | undefined
+    /** The feet of a picture, worked out the first time only. The bottom edge when it cannot be read. */
+    measure: (url: string) => Promise<number>
 }
 
 /** The feet of pictures read by `readPixels`, kept for as long as the application runs. */
 export function createSpriteFeet(readPixels: PixelReader): SpriteFeet {
-  const feetByUrl = new Map<string, number>()
-  const measuring = new Map<string, Promise<number>>()
-  return {
-    known: url => feetByUrl.get(url),
-    measure(url) {
-      const known = feetByUrl.get(url)
-      if (known !== undefined) {
-        return Promise.resolve(known)
-      }
-      let pending = measuring.get(url)
-      if (pending === undefined) {
-        pending = readPixels(url, READ_HEIGHT)
-          .then(({ pixels, width, height }) => feetOfPixels(pixels, width, height))
-          .catch(() => 1)
-          .then(feet => {
-            feetByUrl.set(url, feet)
-            measuring.delete(url)
-            return feet
-          })
-        measuring.set(url, pending)
-      }
-      return pending
-    },
-  }
+    const feetByUrl = new Map<string, number>()
+    const measuring = new Map<string, Promise<number>>()
+
+    return {
+        known: url => feetByUrl.get(url),
+        measure(url) {
+            const known = feetByUrl.get(url)
+
+            if (known !== undefined) {
+                return Promise.resolve(known)
+            }
+            let pending = measuring.get(url)
+
+            if (pending === undefined) {
+                pending = readPixels(url, READ_HEIGHT)
+                    .then(({ pixels, width, height }) => feetOfPixels(pixels, width, height))
+                    .catch(() => 1)
+                    .then(feet => {
+                        feetByUrl.set(url, feet)
+                        measuring.delete(url)
+                        return feet
+                    })
+                measuring.set(url, pending)
+            }
+            return pending
+        },
+    }
 }

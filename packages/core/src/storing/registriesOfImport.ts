@@ -16,25 +16,26 @@ import { StyleRegistry } from './styleRegistry'
  * endings, memories and styles that nodes create as they are stored.
  */
 export function registriesOfImport(
-  result: ImportResult,
-  project: ProjectDocument,
-  importedNodes: readonly StoryNode[],
-  environment: Environment,
+    result: ImportResult,
+    project: ProjectDocument,
+    importedNodes: readonly StoryNode[],
+    environment: Environment,
 ): ImportRegistries {
-  const decisions = decisionsOfImport(project.decisions, result.decisions, importedNodes, environment)
-  const counters = countersOfImport(project.counters, result.counters, importedNodes, environment, name => decisions.has(name))
-  const lists = listsOfImport(project.lists ?? [], result.lists, environment)
-  const reading = listReadingOf(lists, decisions, counters)
-  const askedNames = askedNamesOfImport(project.askedNames, importedNodes, environment)
-  const stage = stageOfImport(project, result, importedNodes, environment, decisions, reading)
-  return {
-    decisions,
-    counters,
-    reading,
-    askedNames,
-    stage,
-    endings: new NameRegistry(project.endings, environment),
-    memories: new NameRegistry(project.memories, environment),
-    styles: new StyleRegistry(project.styles, result.styles, environment, new Set(checkAuthorCss(project.css).classes)),
-  }
+    const decisions = decisionsOfImport(project.decisions, result.decisions, importedNodes, environment)
+    const counters = countersOfImport(project.counters, result.counters, importedNodes, environment, name => decisions.has(name))
+    const lists = listsOfImport(project.lists ?? [], result.lists, environment)
+    const reading = listReadingOf(lists, decisions, counters)
+    const askedNames = askedNamesOfImport(project.askedNames, importedNodes, environment)
+    const stage = stageOfImport(project, result, importedNodes, environment, decisions, reading)
+
+    return {
+        decisions,
+        counters,
+        reading,
+        askedNames,
+        stage,
+        endings: new NameRegistry(project.endings, environment),
+        memories: new NameRegistry(project.memories, environment),
+        styles: new StyleRegistry(project.styles, result.styles, environment, new Set(checkAuthorCss(project.css).classes)),
+    }
 }

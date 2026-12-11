@@ -18,83 +18,91 @@ const picked = (name: string, type: string) => ({ name, type, arrayBuffer: () =>
 
 /** The cast tab over a project of the text given, held in memory. */
 async function castTabOver(text: string) {
-  let nextId = 1
-  const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
-  const memory = memoryProjectStore()
-  const created = await createNewProject(memory.store, 'The Letter', 'en', environment)
-  const open = await OpenProject.open(memory.store, created.id, environment)
-  await open.importText(previewImport(text, open.project, layout), { type: 'newChapters' }, null)
-  const model = createProjectModel(open, error => String(error))
-  const castTab = inScope(() => useCastTab({
-    ...model,
-    measureFontWidth: () => Promise.resolve(1.25),
-    messages: () => castMessages.en,
-  }))
-  return { castTab, model }
+    let nextId = 1
+    const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
+    const memory = memoryProjectStore()
+    const created = await createNewProject(memory.store, 'The Letter', 'en', environment)
+    const open = await OpenProject.open(memory.store, created.id, environment)
+
+    await open.importText(previewImport(text, open.project, layout), { type: 'newChapters' }, null)
+    const model = createProjectModel(open, error => String(error))
+    const castTab = inScope(() => useCastTab({
+        ...model,
+        measureFontWidth: () => Promise.resolve(1.25),
+        messages: () => castMessages.en,
+    }))
+
+    return { castTab, model }
 }
 
 describe('cast tab', () => {
-  it('lists the entries the story names, saying which have no file yet', async () => {
-    const { castTab } = await castTabOver('# One\n[bg: street]\n[music: calm]\n[enter: marie]\nHello.')
-    expect(castTab.hasNoEntries.value).toBe(false)
-    expect(castTab.missingText.value).toBe('3 entries have no file yet: players will see a placeholder.')
-    expect(castTab.backgrounds.value.map(entry => [entry.name, entry.fileText])).toEqual([['street', 'no file']])
-    expect(castTab.sections.value.characters).toEqual({ count: 1, missingText: '1 without a file' })
-    expect(castTab.kindsPresent.value).toEqual(['characters', 'backgrounds', 'music'])
-    expect(castTab.filterKinds.value.map(kind => kind.label)).toEqual(['Characters', 'Backgrounds', 'Music'])
-  })
+    it('lists the entries the story names, saying which have no file yet', async () => {
+        const { castTab } = await castTabOver('# One\n[bg: street]\n[music: calm]\n[enter: marie]\nHello.')
 
-  it('gives dropped files to the entries named like them, saying what became of each, with thumbnails', async () => {
-    const { castTab, model } = await castTabOver('# One\n[bg: street]\nHello.')
-    castTab.dragOver()
-    expect(castTab.isDraggingOver.value).toBe(true)
-    await castTab.drop([picked('street.png', 'image/png'), picked('notes.png', 'image/png'), picked('script.js', 'text/javascript')])
-    expect(castTab.isDraggingOver.value).toBe(false)
-    expect(model.message.value).toBe(
-      '1 file added: street.png → Background street. Not used, no entry of that name: notes.png. '
+        expect(castTab.hasNoEntries.value).toBe(false)
+        expect(castTab.missingText.value).toBe('3 entries have no file yet: players will see a placeholder.')
+        expect(castTab.backgrounds.value.map(entry => [entry.name, entry.fileText])).toEqual([['street', 'no file']])
+        expect(castTab.sections.value.characters).toEqual({ count: 1, missingText: '1 without a file' })
+        expect(castTab.kindsPresent.value).toEqual(['characters', 'backgrounds', 'music'])
+        expect(castTab.filterKinds.value.map(kind => kind.label)).toEqual(['Characters', 'Backgrounds', 'Music'])
+    })
+
+    it('gives dropped files to the entries named like them, saying what became of each, with thumbnails', async () => {
+        const { castTab, model } = await castTabOver('# One\n[bg: street]\nHello.')
+
+        castTab.dragOver()
+        expect(castTab.isDraggingOver.value).toBe(true)
+        await castTab.drop([picked('street.png', 'image/png'), picked('notes.png', 'image/png'), picked('script.js', 'text/javascript')])
+        expect(castTab.isDraggingOver.value).toBe(false)
+        expect(model.message.value).toBe(
+            '1 file added: street.png → Background street. Not used, no entry of that name: notes.png. '
       + 'Not used, not a kind of file Datajack plays: script.js.',
-    )
-    expect(castTab.missingText.value).toBeNull()
-    await nextTick()
-    await Promise.resolve()
-    const [street] = castTab.backgrounds.value
-    expect([street?.fileName, street?.fileText, street?.imageUrl?.startsWith('memory:')]).toEqual(['street.png', 'street.png', true])
-  })
+        )
+        expect(castTab.missingText.value).toBeNull()
+        await nextTick()
+        await Promise.resolve()
+        const [street] = castTab.backgrounds.value
 
-  it('measures a font given, saying how wide it draws', async () => {
-    const { castTab } = await castTabOver('# One\nHello.')
-    await castTab.addFiles([picked('Quill.woff2', 'font/woff2')])
-    expect(castTab.fonts.value.map(font => [font.name, font.fileText, font.widthText])).toEqual([
-      ['Quill', 'Quill.woff2', '125 % as wide as the text box\'s font'],
-    ])
-  })
+        expect([street?.fileName, street?.fileText, street?.imageUrl?.startsWith('memory:')]).toEqual(['street.png', 'street.png', true])
+    })
 
-  it('removes an entry the story names no longer only when asked, saying so', async () => {
-    const { castTab, model } = await castTabOver('# One\nA.\n# Two\n[bg: street]\nB.')
-    await castTab.addFiles([picked('street.png', 'image/png')])
-    await model.act(() => model.open.removeChapter(required(model.chapters.value[1]).id))
-    expect(castTab.unusedKept.value.map(unused => unused.description)).toEqual(['Background street'])
-    expect(castTab.sections.value.unusedKept.count).toBe(1)
+    it('measures a font given, saying how wide it draws', async () => {
+        const { castTab } = await castTabOver('# One\nHello.')
 
-    await castTab.removeUnused(required(castTab.unusedKept.value[0]).name)
-    expect(model.message.value).toBe('Background street is removed, with its file.')
-    expect(castTab.unusedKept.value).toEqual([])
-  })
+        await castTab.addFiles([picked('Quill.woff2', 'font/woff2')])
+        expect(castTab.fonts.value.map(font => [font.name, font.fileText, font.widthText])).toEqual([
+            ['Quill', 'Quill.woff2', '125 % as wide as the text box\'s font'],
+        ])
+    })
 
-  it('sets how characters are drawn, a choice it does not know drawing them as the project does', async () => {
-    const { castTab } = await castTabOver('# One\n[enter: marie]\nHello.')
-    const marieId = required(castTab.characters.value[0]).id
-    expect(castTab.characters.value[0]?.note).toBeNull()
-    await castTab.setFraming(null, 'upperBody')
-    expect([castTab.projectFraming.value, castTab.asProjectText.value]).toEqual(['upperBody', 'as the project: upper body'])
-    await castTab.setFraming(marieId, 'fullBody')
-    await castTab.setDrawnFacing(marieId, 'left')
-    await castTab.setNameColor(marieId, '#ff0000')
-    expect(castTab.characters.value.map(character => [character.framing, character.drawnFacing, character.nameColor])).toEqual([
-      ['fullBody', 'left', '#ff0000'],
-    ])
-    await castTab.setFraming(marieId, 'project')
-    await castTab.setDrawnFacing(marieId, 'viewer')
-    expect(castTab.characters.value.map(character => [character.framing, character.drawnFacing])).toEqual([['project', 'viewer']])
-  })
+    it('removes an entry the story names no longer only when asked, saying so', async () => {
+        const { castTab, model } = await castTabOver('# One\nA.\n# Two\n[bg: street]\nB.')
+
+        await castTab.addFiles([picked('street.png', 'image/png')])
+        await model.act(() => model.open.removeChapter(required(model.chapters.value[1]).id))
+        expect(castTab.unusedKept.value.map(unused => unused.description)).toEqual(['Background street'])
+        expect(castTab.sections.value.unusedKept.count).toBe(1)
+
+        await castTab.removeUnused(required(castTab.unusedKept.value[0]).name)
+        expect(model.message.value).toBe('Background street is removed, with its file.')
+        expect(castTab.unusedKept.value).toEqual([])
+    })
+
+    it('sets how characters are drawn, a choice it does not know drawing them as the project does', async () => {
+        const { castTab } = await castTabOver('# One\n[enter: marie]\nHello.')
+        const marieId = required(castTab.characters.value[0]).id
+
+        expect(castTab.characters.value[0]?.note).toBeNull()
+        await castTab.setFraming(null, 'upperBody')
+        expect([castTab.projectFraming.value, castTab.asProjectText.value]).toEqual(['upperBody', 'as the project: upper body'])
+        await castTab.setFraming(marieId, 'fullBody')
+        await castTab.setDrawnFacing(marieId, 'left')
+        await castTab.setNameColor(marieId, '#ff0000')
+        expect(castTab.characters.value.map(character => [character.framing, character.drawnFacing, character.nameColor])).toEqual([
+            ['fullBody', 'left', '#ff0000'],
+        ])
+        await castTab.setFraming(marieId, 'project')
+        await castTab.setDrawnFacing(marieId, 'viewer')
+        expect(castTab.characters.value.map(character => [character.framing, character.drawnFacing])).toEqual([['project', 'viewer']])
+    })
 })

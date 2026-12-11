@@ -9,25 +9,25 @@ import { useMessages } from '../i18n/locale'
  * a new version is ready, the sample is said to come with it, with the reload beside.
  */
 defineProps<{
-  /** The sample's name. */
-  sample: string
-  /** What to say while no new version is ready: check the connection, or try again. */
-  otherwise: string
+    /** The sample's name. */
+    sample: string
+    /** What to say while no new version is ready: check the connection, or try again. */
+    otherwise: string
 }>()
 const about = useAboutApp()
 const text = useMessages(aboutMessages)
 </script>
 
 <template>
-  <template v-if="about !== null && about.newVersion.value !== null">
-    {{ text.sampleWithNewVersion(sample, about.name) }}
-    <button
-      class="button primary sample-reload"
-      type="button"
-      @click="about.newVersion.value?.()"
-    >{{ text.reload }}</button>
-  </template>
-  <template v-else>{{ otherwise }}</template>
+    <template v-if="about !== null && about.newVersion.value !== null">
+        {{ text.sampleWithNewVersion(sample, about.name) }}
+        <button
+            class="button primary sample-reload"
+            type="button"
+            @click="about.newVersion.value?.()"
+        >{{ text.reload }}</button>
+    </template>
+    <template v-else>{{ otherwise }}</template>
 </template>
 
 <style scoped>

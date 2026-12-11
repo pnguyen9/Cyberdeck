@@ -7,21 +7,22 @@ import { useEditorSurroundings } from './editorSurroundings'
  * author save or drop it, and the page asks before it is closed or reloaded.
  */
 export function useUnsavedChanges(hasChanges: () => boolean, ask: (proceed: () => void) => void) {
-  const { setLeaveGuard } = useEditorNavigation()
-  const { warnBeforeClosing } = useEditorSurroundings()
-  let stopWarning = () => {}
-  onMounted(() => {
-    setLeaveGuard(proceed => {
-      if (!hasChanges()) {
-        return true
-      }
-      ask(proceed)
-      return false
+    const { setLeaveGuard } = useEditorNavigation()
+    const { warnBeforeClosing } = useEditorSurroundings()
+    let stopWarning = () => {}
+
+    onMounted(() => {
+        setLeaveGuard(proceed => {
+            if (!hasChanges()) {
+                return true
+            }
+            ask(proceed)
+            return false
+        })
+        stopWarning = warnBeforeClosing(hasChanges)
     })
-    stopWarning = warnBeforeClosing(hasChanges)
-  })
-  onUnmounted(() => {
-    setLeaveGuard(null)
-    stopWarning()
-  })
+    onUnmounted(() => {
+        setLeaveGuard(null)
+        stopWarning()
+    })
 }

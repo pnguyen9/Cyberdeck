@@ -12,14 +12,14 @@ const examplesDirectory = new URL('./import/', import.meta.url)
 const inputFileNames = readdirSync(examplesDirectory).filter(fileName => fileName.endsWith('.txt')).sort()
 
 describe('import examples', () => {
-  for (const inputFileName of inputFileNames) {
-    const exampleName = inputFileName.replace(/\.txt$/, '')
+    for (const inputFileName of inputFileNames) {
+        const exampleName = inputFileName.replace(/\.txt$/, '')
 
-    it(exampleName, () => {
-      const input = readFileSync(new URL(inputFileName, examplesDirectory), 'utf8')
-      const expected = JSON.parse(readFileSync(new URL(`${exampleName}.expected.json`, examplesDirectory), 'utf8'))
+        it(exampleName, () => {
+            const input = readFileSync(new URL(inputFileName, examplesDirectory), 'utf8')
+            const expected = JSON.parse(readFileSync(new URL(`${exampleName}.expected.json`, examplesDirectory), 'utf8'))
 
-      expect(importText(input, { layout: monospaceLayout, locale: 'en' })).toEqual(expected)
-    })
-  }
+            expect(importText(input, { layout: monospaceLayout, locale: 'en' })).toEqual(expected)
+        })
+    }
 })

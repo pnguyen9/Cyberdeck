@@ -7,32 +7,34 @@ const props = defineProps<{ url: string | null; volume: number }>()
 const audio = useTemplateRef<HTMLAudioElement>('audio')
 
 watch([() => props.url, audio], ([url, element]) => {
-  if (element === null) {
-    return
-  }
-  if (url === null) {
-    element.pause()
-    return
-  }
-  if (element.src !== url) {
-    element.src = url
-  }
-  // Browsers refuse to play before the page received a click or a key. The next track change retries.
-  element.play().catch(() => undefined)
+    if (element === null) {
+        return
+    }
+
+    if (url === null) {
+        element.pause()
+        return
+    }
+
+    if (element.src !== url) {
+        element.src = url
+    }
+    // Browsers refuse to play before the page received a click or a key. The next track change retries.
+    element.play().catch(() => undefined)
 }, { immediate: true })
 
 watch([() => props.volume, audio], ([volume, element]) => {
-  if (element !== null) {
-    element.volume = volume
-  }
+    if (element !== null) {
+        element.volume = volume
+    }
 }, { immediate: true })
 
 onUnmounted(() => audio.value?.pause())
 </script>
 
 <template>
-  <audio
-    ref="audio"
-    loop
-  />
+    <audio
+        ref="audio"
+        loop
+    />
 </template>

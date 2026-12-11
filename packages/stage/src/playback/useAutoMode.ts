@@ -8,21 +8,21 @@ export const AUTO_PAUSE_AFTER_VOICE_MILLISECONDS = 700
 export const AUTO_PAUSE_MILLISECONDS = 1000
 
 export interface AutoModeDependencies {
-  scheduler: Scheduler
-  step: () => PlayerStep
-  isTypingComplete: () => boolean
-  /** A video, a title card, a panel or hidden text, each of which holds auto mode. */
-  isVideoPlaying: () => boolean
-  isTitleCardShown: () => boolean
-  isPanelOpen: () => boolean
-  isTextHidden: () => boolean
-  /** A voice or the page read aloud: auto mode waits for its end. */
-  isVoicePlaying: () => boolean
-  wasVoiceHeard: () => boolean
-  /** Characters a second the player reads at. */
-  autoSpeed: () => number
-  /** Moves the story on, as auto mode does by itself. */
-  moveOn: () => void
+    scheduler: Scheduler
+    step: () => PlayerStep
+    isTypingComplete: () => boolean
+    /** A video, a title card, a panel or hidden text, each of which holds auto mode. */
+    isVideoPlaying: () => boolean
+    isTitleCardShown: () => boolean
+    isPanelOpen: () => boolean
+    isTextHidden: () => boolean
+    /** A voice or the page read aloud: auto mode waits for its end. */
+    isVoicePlaying: () => boolean
+    wasVoiceHeard: () => boolean
+    /** Characters a second the player reads at. */
+    autoSpeed: () => number
+    /** Moves the story on, as auto mode does by itself. */
+    moveOn: () => void
 }
 
 /**
@@ -36,52 +36,57 @@ export interface AutoModeDependencies {
  * loading are not answers: they stop it wherever they happen.
  */
 export function useAutoMode(dependencies: AutoModeDependencies): Ref<boolean> {
-  const isAuto = ref(false)
-  let autoMove: ScheduledTask | undefined
+    const isAuto = ref(false)
+    let autoMove: ScheduledTask | undefined
 
-  watch(
-    [
-      isAuto,
-      dependencies.step,
-      dependencies.isTypingComplete,
-      dependencies.isVoicePlaying,
-      dependencies.isVideoPlaying,
-      dependencies.isPanelOpen,
-      dependencies.isTitleCardShown,
-      dependencies.isTextHidden,
-    ],
-    () => {
-      autoMove?.cancel()
-      if (!isAuto.value) {
-        return
-      }
-      const step = dependencies.step()
-      if (step.type === 'end') {
-        isAuto.value = false
-        return
-      }
-      if (step.type !== 'page') {
-        return
-      }
-      if (
-        !dependencies.isTypingComplete()
+    watch(
+        [
+            isAuto,
+            dependencies.step,
+            dependencies.isTypingComplete,
+            dependencies.isVoicePlaying,
+            dependencies.isVideoPlaying,
+            dependencies.isPanelOpen,
+            dependencies.isTitleCardShown,
+            dependencies.isTextHidden,
+        ],
+        () => {
+            autoMove?.cancel()
+
+            if (!isAuto.value) {
+                return
+            }
+            const step = dependencies.step()
+
+            if (step.type === 'end') {
+                isAuto.value = false
+                return
+            }
+
+            if (step.type !== 'page') {
+                return
+            }
+
+            if (
+                !dependencies.isTypingComplete()
         || dependencies.isVoicePlaying()
         || dependencies.isVideoPlaying()
         || dependencies.isPanelOpen()
         || dependencies.isTitleCardShown()
         || dependencies.isTextHidden()
-      ) {
-        return
-      }
-      const readingMilliseconds = Array.from(step.page.text).length / dependencies.autoSpeed() * 1000
-      autoMove = dependencies.scheduler.start(() => {
-        if (isAuto.value && dependencies.step() === step) {
-          dependencies.moveOn()
-        }
-      }, dependencies.wasVoiceHeard() ? AUTO_PAUSE_AFTER_VOICE_MILLISECONDS : AUTO_PAUSE_MILLISECONDS + readingMilliseconds)
-    },
-  )
+            ) {
+                return
+            }
+            const readingMilliseconds = Array.from(step.page.text).length / dependencies.autoSpeed() * 1000
 
-  onScopeDispose(() => autoMove?.cancel())
-  return isAuto
+            autoMove = dependencies.scheduler.start(() => {
+                if (isAuto.value && dependencies.step() === step) {
+                    dependencies.moveOn()
+                }
+            }, dependencies.wasVoiceHeard() ? AUTO_PAUSE_AFTER_VOICE_MILLISECONDS : AUTO_PAUSE_MILLISECONDS + readingMilliseconds)
+        },
+    )
+
+    onScopeDispose(() => autoMove?.cancel())
+    return isAuto
 }

@@ -2,13 +2,13 @@ import { createHash } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
-  createGameArchive,
-  previewImport,
-  readGameArchive,
-  required,
-  type ChapterDocument,
-  type Environment,
-  type PageLayout,
+    createGameArchive,
+    previewImport,
+    readGameArchive,
+    required,
+    type ChapterDocument,
+    type Environment,
+    type PageLayout,
 } from '@cyberdeck/core'
 import { sampleGameId } from '../../packages/stage/src/app/samples'
 import { createNewProject, OpenProject } from '../../packages/cyberdeck/src/projects/openProject'
@@ -18,91 +18,91 @@ import { FALLBACK_WIDTH, GEORGIA_WIDTHS } from './textWidths'
 
 /** A sample of docs/sample: where its files are, and how the shelves present it. */
 export interface SampleSource {
-  /** What its files, its built script and its project are named after: `knee-deep`. */
-  id: string
-  /** The folder of docs/sample holding `<id>.txt` and `<id>-assets.zip`. */
-  folder: string
-  name: string
-  description: string
-  /** Entries renamed since a release, which keep the identifier of their previous name: saves made before still find them. */
-  previousNames?: PreviousNames
+    /** What its files, its built script and its project are named after: `knee-deep`. */
+    id: string
+    /** The folder of docs/sample holding `<id>.txt` and `<id>-assets.zip`. */
+    folder: string
+    name: string
+    description: string
+    /** Entries renamed since a release, which keep the identifier of their previous name: saves made before still find them. */
+    previousNames?: PreviousNames
 }
 
 export const SAMPLES: readonly SampleSource[] = [
-  {
-    id: 'sakura-week',
-    folder: 'sakura-week',
-    name: 'Sakura Week',
-    description:
+    {
+        id: 'sakura-week',
+        folder: 'sakura-week',
+        name: 'Sakura Week',
+        description:
       'A school week in April, five days before the cherry blossom festival: friends to make, a job to choose, and an evening under the lanterns. Many choices, several endings.',
-  },
-  {
-    id: 'knee-deep',
-    folder: 'knee-deep',
-    name: 'Knee-Deep',
-    description:
+    },
+    {
+        id: 'knee-deep',
+        folder: 'knee-deep',
+        name: 'Knee-Deep',
+        description:
       'A humorous dungeon crawl with a very small hero, a very large debt to a tavern keeper, and a Delve that keeps changing its mind. Fights, shops, bargains, bosses and endings that the next game remembers.',
-    // Renamed in 3.7.0: counters-tohit and counters-ac stay, so that 3.6 saves keep them.
-    previousNames: { counters: { 'To hit': 'ToHit', 'Armour class': 'AC' } },
-  },
-  {
-    id: 'battle',
-    folder: 'minigames/battle',
-    name: 'Battle',
-    description:
+        // Renamed in 3.7.0: counters-tohit and counters-ac stay, so that 3.6 saves keep them.
+        previousNames: { counters: { 'To hit': 'ToHit', 'Armour class': 'AC' } },
+    },
+    {
+        id: 'battle',
+        folder: 'minigames/battle',
+        name: 'Battle',
+        description:
       'A minigame: two creatures in an arena, with fire, leaf and water special moves, guards and potions. A single duel or three in a row.',
-  },
-  {
-    id: 'blackjack',
-    folder: 'minigames/blackjack',
-    name: 'Blackjack',
-    description:
+    },
+    {
+        id: 'blackjack',
+        folder: 'minigames/blackjack',
+        name: 'Blackjack',
+        description:
       'A minigame: cards against the dealer, with a shoe of one to eight decks, hitting, standing, doubling and a purse that is kept from one game to the next.',
-  },
-  {
-    id: 'minesweeper',
-    folder: 'minigames/minesweeper',
-    name: 'Minesweeper',
-    description: 'A minigame: a grid with hidden mines, numbers to read and flags to plant.',
-  },
-  {
-    id: 'pairs',
-    folder: 'minigames/pairs',
-    name: 'Pairs',
-    description: 'A minigame: sixteen tiles face down, eight pairs of animals to find, and a count of the turns it took.',
-  },
-  {
-    id: 'rock-paper-scissors',
-    folder: 'minigames/rock-paper-scissors',
-    name: 'Rock, paper, scissors',
-    description: 'A minigame: the oldest duel there is, played against a computer that may or may not be cheating.',
-  },
-  {
-    id: 'virtual-pet',
-    folder: 'minigames/virtual-pet',
-    name: 'Virtual pet',
-    description: 'A minigame: Pip needs feeding, play, petting and sleep, and notices the time of day you come to visit.',
-  },
+    },
+    {
+        id: 'minesweeper',
+        folder: 'minigames/minesweeper',
+        name: 'Minesweeper',
+        description: 'A minigame: a grid with hidden mines, numbers to read and flags to plant.',
+    },
+    {
+        id: 'pairs',
+        folder: 'minigames/pairs',
+        name: 'Pairs',
+        description: 'A minigame: sixteen tiles face down, eight pairs of animals to find, and a count of the turns it took.',
+    },
+    {
+        id: 'rock-paper-scissors',
+        folder: 'minigames/rock-paper-scissors',
+        name: 'Rock, paper, scissors',
+        description: 'A minigame: the oldest duel there is, played against a computer that may or may not be cheating.',
+    },
+    {
+        id: 'virtual-pet',
+        folder: 'minigames/virtual-pet',
+        name: 'Virtual pet',
+        description: 'A minigame: Pip needs feeding, play, petting and sleep, and notices the time of day you come to visit.',
+    },
 ]
 
 /** A sample as the shelves hold it. */
 export interface BuiltSample {
-  id: string
-  name: string
-  description: string
-  /** SHA-256 of the exported game, without its date of export, in hexadecimal: what "the same content" means. */
-  hash: string
-  /** The game archive, as Datajack installs it and Cyberdeck makes a project from it. */
-  archive: Uint8Array<ArrayBuffer>
-  /** The game's cover file, if it has one. */
-  cover: { fileName: string; bytes: Uint8Array<ArrayBuffer> } | null
+    id: string
+    name: string
+    description: string
+    /** SHA-256 of the exported game, without its date of export, in hexadecimal: what "the same content" means. */
+    hash: string
+    /** The game archive, as Datajack installs it and Cyberdeck makes a project from it. */
+    archive: Uint8Array<ArrayBuffer>
+    /** The game's cover file, if it has one. */
+    cover: { fileName: string; bytes: Uint8Array<ArrayBuffer> } | null
 }
 
 /** How wide the pages may run: the text box of the stage, measured by the width of each character in Georgia. */
 const PAGE_LAYOUT: PageLayout = {
-  lineWidth: 1520 - 22,
-  maxLines: 2,
-  measureText: text => Array.from(text).reduce((total, character) => total + (GEORGIA_WIDTHS[character] ?? FALLBACK_WIDTH), 0),
+    lineWidth: 1520 - 22,
+    maxLines: 2,
+    measureText: text => Array.from(text).reduce((total, character) => total + (GEORGIA_WIDTHS[character] ?? FALLBACK_WIDTH), 0),
 }
 
 /**
@@ -116,20 +116,22 @@ const MADE_AT = '2026-01-01T00:00:00.000Z'
  * then replaces them by ones that last. The first is the project's.
  */
 export function sampleEnvironment(id: string): Environment {
-  let count = 0
-  return {
-    createId: () => {
-      count += 1
-      return count === 1 ? sampleGameId(id) : `${sampleGameId(id)}-${String(count)}`
-    },
-    now: () => MADE_AT,
-  }
+    let count = 0
+
+    return {
+        createId: () => {
+            count += 1
+            return count === 1 ? sampleGameId(id) : `${sampleGameId(id)}-${String(count)}`
+        },
+        now: () => MADE_AT,
+    }
 }
 
 /** What "the same content" means: the game as exported, but for the date it was exported on (its files by their hashes). */
 export async function contentHash(archive: Uint8Array<ArrayBuffer>): Promise<string> {
-  const { manifest, chapters, scenes } = await readGameArchive(archive)
-  return createHash('sha256').update(JSON.stringify({ manifest: { ...manifest, exportedAt: '' }, chapters, scenes })).digest('hex')
+    const { manifest, chapters, scenes } = await readGameArchive(archive)
+
+    return createHash('sha256').update(JSON.stringify({ manifest: { ...manifest, exportedAt: '' }, chapters, scenes })).digest('hex')
 }
 
 /**
@@ -138,49 +140,52 @@ export async function contentHash(archive: Uint8Array<ArrayBuffer>): Promise<str
  * `exportedAt` is the build's time, so that an archive installed over an older one is always the newer export.
  */
 export function buildSample(source: SampleSource, samplesFolder: string, exportedAt: Date): Promise<BuiltSample> {
-  const text = readFileSync(join(samplesFolder, source.folder, `${source.id}.txt`), 'utf8')
-  const assets = readFileSync(join(samplesFolder, source.folder, `${source.id}-assets.zip`))
-  return buildSampleFrom(source, text, new Uint8Array(assets), exportedAt)
+    const text = readFileSync(join(samplesFolder, source.folder, `${source.id}.txt`), 'utf8')
+    const assets = readFileSync(join(samplesFolder, source.folder, `${source.id}-assets.zip`))
+
+    return buildSampleFrom(source, text, new Uint8Array(assets), exportedAt)
 }
 
 /** `buildSample` for a text and a zip given: what the samples' own files are read into, and what the tests edit. */
 export async function buildSampleFrom(
-  source: SampleSource,
-  text: string,
-  assets: Uint8Array<ArrayBuffer>,
-  exportedAt: Date,
+    source: SampleSource,
+    text: string,
+    assets: Uint8Array<ArrayBuffer>,
+    exportedAt: Date,
 ): Promise<BuiltSample> {
-  const memory = memoryProjectStore()
-  const environment = sampleEnvironment(source.id)
-  const created = await createNewProject(memory.store, source.name, 'en', environment)
-  const open = await OpenProject.open(memory.store, created.id, environment)
-  const preview = previewImport(text, open.project, PAGE_LAYOUT)
-  if (preview.problems.length > 0) {
-    throw new Error(`The sample ${source.id} does not import: ${JSON.stringify(preview.problems)}`)
-  }
-  await open.importText(preview, { type: 'newChapters' }, `${source.id}.txt`)
-  await open.addFiles([{ name: `${source.id}-assets.zip`, mediaType: 'application/zip', bytes: assets }])
-  await open.updateDetails({ description: source.description })
-  const documents = (await memory.store.readChapters(open.project.id)) as ChapterDocument[]
-  const stable = withStableIds(open.project, documents, source.previousNames)
-  const archive = await createGameArchive({
-    project: stable.project,
-    chapters: stable.documents,
-    includedChapterIds: stable.project.chapterOrder,
-    readAsset: asset => memory.store.readAsset(open.project.id, required(stable.assetIds.get(asset.id), 'renamed asset')),
-    release: '1.0',
-    exportedAt,
-  })
-  const coverAsset = open.project.assets.find(asset => asset.id === open.project.details.coverAssetId)
-  return {
-    id: source.id,
-    name: source.name,
-    description: source.description,
-    hash: await contentHash(archive),
-    archive,
-    cover:
+    const memory = memoryProjectStore()
+    const environment = sampleEnvironment(source.id)
+    const created = await createNewProject(memory.store, source.name, 'en', environment)
+    const open = await OpenProject.open(memory.store, created.id, environment)
+    const preview = previewImport(text, open.project, PAGE_LAYOUT)
+
+    if (preview.problems.length > 0) {
+        throw new Error(`The sample ${source.id} does not import: ${JSON.stringify(preview.problems)}`)
+    }
+    await open.importText(preview, { type: 'newChapters' }, `${source.id}.txt`)
+    await open.addFiles([{ name: `${source.id}-assets.zip`, mediaType: 'application/zip', bytes: assets }])
+    await open.updateDetails({ description: source.description })
+    const documents = (await memory.store.readChapters(open.project.id)) as ChapterDocument[]
+    const stable = withStableIds(open.project, documents, source.previousNames)
+    const archive = await createGameArchive({
+        project: stable.project,
+        chapters: stable.documents,
+        includedChapterIds: stable.project.chapterOrder,
+        readAsset: asset => memory.store.readAsset(open.project.id, required(stable.assetIds.get(asset.id), 'renamed asset')),
+        release: '1.0',
+        exportedAt,
+    })
+    const coverAsset = open.project.assets.find(asset => asset.id === open.project.details.coverAssetId)
+
+    return {
+        id: source.id,
+        name: source.name,
+        description: source.description,
+        hash: await contentHash(archive),
+        archive,
+        cover:
       coverAsset === undefined
-        ? null
-        : { fileName: coverAsset.fileName, bytes: await memory.store.readAsset(open.project.id, coverAsset.id) },
-  }
+          ? null
+          : { fileName: coverAsset.fileName, bytes: await memory.store.readAsset(open.project.id, coverAsset.id) },
+    }
 }

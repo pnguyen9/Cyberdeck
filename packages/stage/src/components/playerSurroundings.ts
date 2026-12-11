@@ -12,31 +12,32 @@ import type { SaveFiles } from '../player/useSaves'
  * stylesheet and fonts, the seeds its numbers are drawn from, and the page's inputs and hiding.
  */
 export interface PlayerSurroundings {
-  scheduler: Scheduler
-  /** The page's own clock, for how long something lasted. */
-  clock: Clock
-  /** The system's date and time, for what is dated. */
-  now: () => Date
-  audio: AudioPort
-  saveFiles: SaveFiles
-  authorStyles: AuthorStylesPort
-  /** The seed of a new game's draws, and of a save resumed without one. */
-  newSeed: SeedSource
-  page: PlayerPagePort
+    scheduler: Scheduler
+    /** The page's own clock, for how long something lasted. */
+    clock: Clock
+    /** The system's date and time, for what is dated. */
+    now: () => Date
+    audio: AudioPort
+    saveFiles: SaveFiles
+    authorStyles: AuthorStylesPort
+    /** The seed of a new game's draws, and of a save resumed without one. */
+    newSeed: SeedSource
+    page: PlayerPagePort
 }
 
 const PLAYER_SURROUNDINGS: InjectionKey<PlayerSurroundings> = Symbol('player surroundings')
 
 /** Given once at the application's root, for the player, the map and the save files below. */
 export function providePlayerSurroundings(surroundings: PlayerSurroundings) {
-  provide(PLAYER_SURROUNDINGS, surroundings)
+    provide(PLAYER_SURROUNDINGS, surroundings)
 }
 
 /** The surroundings the application's root provides, failing loudly when a game is played outside it. */
 export function usePlayerSurroundings(): PlayerSurroundings {
-  const surroundings = inject(PLAYER_SURROUNDINGS)
-  if (surroundings === undefined) {
-    throw new Error('No player surroundings provided: a game must be inside the application')
-  }
-  return surroundings
+    const surroundings = inject(PLAYER_SURROUNDINGS)
+
+    if (surroundings === undefined) {
+        throw new Error('No player surroundings provided: a game must be inside the application')
+    }
+    return surroundings
 }

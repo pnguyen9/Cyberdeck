@@ -14,15 +14,15 @@ afterEach(stopScopes)
 const NOW = '2026-12-10T12:00:00.000Z'
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const STORY = [
-  '# One',
-  '[counter: Score]',
-  '[add: Score]',
-  '[decision: Mood = Calm | Angry]',
-  '[set: Mood = Calm]',
-  '[decision: Route = Left | Right]',
-  '[if: Route is Left]',
-  'Score {Score}.',
-  '[end]',
+    '# One',
+    '[counter: Score]',
+    '[add: Score]',
+    '[decision: Mood = Calm | Angry]',
+    '[set: Mood = Calm]',
+    '[decision: Route = Left | Right]',
+    '[if: Route is Left]',
+    'Score {Score}.',
+    '[end]',
 ].join('\n')
 
 /**
@@ -30,96 +30,106 @@ const STORY = [
  * storyboard, the names it brought into view, and what asks it to show a name.
  */
 async function indexTabOver() {
-  let nextId = 1
-  const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
-  const memory = memoryProjectStore()
-  const created = await createNewProject(memory.store, 'The Letter', 'en', environment)
-  const open = await OpenProject.open(memory.store, created.id, environment)
-  await open.importText(previewImport(STORY, open.project, layout), { type: 'newChapters' }, null)
-  const model = createProjectModel(open, error => String(error))
-  const opened: string[] = []
-  const revealed: string[] = []
-  let askedName: { kind: NameKind; id: string } | null = null
-  const indexTab = inScope(() => useIndexTab({
-    ...model,
-    openStoryboard: (chapterId, nodeId) => opened.push(nodeId === undefined ? chapterId : `${chapterId}/${nodeId}`),
-    takeIndexFocus: () => {
-      const taken = askedName
-      askedName = null
-      return taken
-    },
-    locale: () => 'en',
-    messages: () => indexMessages.en,
-    words: () => storyWords.en,
-    screen: { revealName: key => revealed.push(key) },
-  }))
-  const ask = (name: { kind: NameKind; id: string }) => {
-    askedName = name
-  }
-  return { indexTab, model, opened, revealed, ask }
+    let nextId = 1
+    const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
+    const memory = memoryProjectStore()
+    const created = await createNewProject(memory.store, 'The Letter', 'en', environment)
+    const open = await OpenProject.open(memory.store, created.id, environment)
+
+    await open.importText(previewImport(STORY, open.project, layout), { type: 'newChapters' }, null)
+    const model = createProjectModel(open, error => String(error))
+    const opened: string[] = []
+    const revealed: string[] = []
+    let askedName: { kind: NameKind; id: string } | null = null
+    const indexTab = inScope(() => useIndexTab({
+        ...model,
+        openStoryboard: (chapterId, nodeId) => opened.push(nodeId === undefined ? chapterId : `${chapterId}/${nodeId}`),
+        takeIndexFocus: () => {
+            const taken = askedName
+
+            askedName = null
+            return taken
+        },
+        locale: () => 'en',
+        messages: () => indexMessages.en,
+        words: () => storyWords.en,
+        screen: { revealName: key => revealed.push(key) },
+    }))
+    const ask = (name: { kind: NameKind; id: string }) => {
+        askedName = name
+    }
+
+    return { indexTab, model, opened, revealed, ask }
 }
 
 const entriesOf = (indexTab: Awaited<ReturnType<typeof indexTabOver>>['indexTab'], kind: NameKind) =>
-  indexTab.sections.value.find(section => section.kind === kind)?.names ?? []
+    indexTab.sections.value.find(section => section.kind === kind)?.names ?? []
 
 describe('index tab', () => {
-  it('words what looks forgotten, what changes how the story plays first', async () => {
-    const { indexTab } = await indexTabOver()
-    const warnings = indexTab.warnings.value
-    expect(warnings.map(warning => [warning.severity, warning.kindLabel, warning.name.name, warning.leadsSomewhere])).toEqual([
-      ['warning', 'Decision', 'Route', true],
-      ['notice', 'Decision', 'Mood', true],
-    ])
-    expect(warnings[0]?.text).toContain('no choice or [set] gives it a value')
-  })
+    it('words what looks forgotten, what changes how the story plays first', async () => {
+        const { indexTab } = await indexTabOver()
+        const warnings = indexTab.warnings.value
 
-  it('lists each kind of name worded, a search finding a decision by its value', async () => {
-    const { indexTab } = await indexTabOver()
-    const [score] = entriesOf(indexTab, 'counter')
-    expect([score?.name.name, score?.homeText, score?.details]).toEqual(['Score', 'declared in One · at the start', null])
-    expect(entriesOf(indexTab, 'memory')).toEqual([])
-    expect(indexTab.sections.value.find(section => section.kind === 'memory')?.emptyText).toBe(indexMessages.en.noneYet('memory'))
+        expect(warnings.map(warning => [warning.severity, warning.kindLabel, warning.name.name, warning.leadsSomewhere])).toEqual([
+            ['warning', 'Decision', 'Route', true],
+            ['notice', 'Decision', 'Mood', true],
+        ])
+        expect(warnings[0]?.text).toContain('no choice or [set] gives it a value')
+    })
 
-    indexTab.find('angr')
-    expect(entriesOf(indexTab, 'decision').map(entry => [entry.name.name, entry.matchedText])).toEqual([['Mood', ' · value Angry']])
-    expect(indexTab.sections.value.every(section => section.isOpen)).toBe(true)
-    expect(indexTab.sections.value.find(section => section.kind === 'counter')?.emptyText).toBe(indexMessages.en.noneOfThatName('counter'))
-  })
+    it('lists each kind of name worded, a search finding a decision by its value', async () => {
+        const { indexTab } = await indexTabOver()
+        const [score] = entriesOf(indexTab, 'counter')
 
-  it('opens the name it was asked to show, then brings it into view', async () => {
-    const { indexTab, revealed, ask } = await indexTabOver()
-    const scoreId = required(entriesOf(indexTab, 'counter')[0]).name.id
-    ask({ kind: 'counter', id: scoreId })
-    indexTab.showAskedName()
-    const [score] = entriesOf(indexTab, 'counter')
-    expect([score?.isOpen, score?.details?.values, indexTab.sections.value[1]?.isOpen]).toEqual([true, ['starts at 0'], true])
-    expect(score?.details?.useGroups.map(group => group.heading)).toEqual(['declared · 1', 'changed · 1', 'shown · 1'])
-    expect(revealed).toEqual([])
-    await nextTick()
-    expect(revealed).toEqual([`counter:${scoreId}`])
-  })
+        expect([score?.name.name, score?.homeText, score?.details]).toEqual(['Score', 'declared in One · at the start', null])
+        expect(entriesOf(indexTab, 'memory')).toEqual([])
+        expect(indexTab.sections.value.find(section => section.kind === 'memory')?.emptyText).toBe(indexMessages.en.noneYet('memory'))
 
-  it('leads a place to the storyboard, and toggles a name open and closed', async () => {
-    const { indexTab, opened } = await indexTabOver()
-    const mood = required(entriesOf(indexTab, 'decision').find(entry => entry.name.name === 'Mood')).name
-    indexTab.toggle(mood)
-    const details = required(entriesOf(indexTab, 'decision').find(entry => entry.name.id === mood.id)?.details)
-    const place = required(details.useGroups[0]?.uses[0])
-    indexTab.openPlace(place)
-    expect(opened).toEqual([`${place.documentId}/${required(place.nodeId)}`])
-    indexTab.toggle(mood)
-    expect(entriesOf(indexTab, 'decision').find(entry => entry.name.id === mood.id)?.isOpen).toBe(false)
-  })
+        indexTab.find('angr')
+        expect(entriesOf(indexTab, 'decision').map(entry => [entry.name.name, entry.matchedText])).toEqual([['Mood', ' · value Angry']])
+        expect(indexTab.sections.value.every(section => section.isOpen)).toBe(true)
+        expect(indexTab.sections.value.find(section => section.kind === 'counter')?.emptyText).toBe(indexMessages.en.noneOfThatName('counter'))
+    })
 
-  it('sets when a name and the endings are shown to players, an unknown choice showing them never', async () => {
-    const { indexTab } = await indexTabOver()
-    const score = required(entriesOf(indexTab, 'counter')[0]).name
-    await indexTab.setShown(score.id, 'whileNotZero')
-    indexTab.toggle(score)
-    expect(entriesOf(indexTab, 'counter')[0]?.details?.shown).toBe('whileNotZero')
-    await indexTab.setShown(score.id, 'sometimes')
-    expect(entriesOf(indexTab, 'counter')[0]?.details?.shown).toBe('never')
-    await indexTab.setShownEndings('afterAnEnding')
-    expect(indexTab.endingsShown.value).toBe('afterAnEnding')
-  })
+    it('opens the name it was asked to show, then brings it into view', async () => {
+        const { indexTab, revealed, ask } = await indexTabOver()
+        const scoreId = required(entriesOf(indexTab, 'counter')[0]).name.id
+
+        ask({ kind: 'counter', id: scoreId })
+        indexTab.showAskedName()
+        const [score] = entriesOf(indexTab, 'counter')
+
+        expect([score?.isOpen, score?.details?.values, indexTab.sections.value[1]?.isOpen]).toEqual([true, ['starts at 0'], true])
+        expect(score?.details?.useGroups.map(group => group.heading)).toEqual(['declared · 1', 'changed · 1', 'shown · 1'])
+        expect(revealed).toEqual([])
+        await nextTick()
+        expect(revealed).toEqual([`counter:${scoreId}`])
+    })
+
+    it('leads a place to the storyboard, and toggles a name open and closed', async () => {
+        const { indexTab, opened } = await indexTabOver()
+        const mood = required(entriesOf(indexTab, 'decision').find(entry => entry.name.name === 'Mood')).name
+
+        indexTab.toggle(mood)
+        const details = required(entriesOf(indexTab, 'decision').find(entry => entry.name.id === mood.id)?.details)
+        const place = required(details.useGroups[0]?.uses[0])
+
+        indexTab.openPlace(place)
+        expect(opened).toEqual([`${place.documentId}/${required(place.nodeId)}`])
+        indexTab.toggle(mood)
+        expect(entriesOf(indexTab, 'decision').find(entry => entry.name.id === mood.id)?.isOpen).toBe(false)
+    })
+
+    it('sets when a name and the endings are shown to players, an unknown choice showing them never', async () => {
+        const { indexTab } = await indexTabOver()
+        const score = required(entriesOf(indexTab, 'counter')[0]).name
+
+        await indexTab.setShown(score.id, 'whileNotZero')
+        indexTab.toggle(score)
+        expect(entriesOf(indexTab, 'counter')[0]?.details?.shown).toBe('whileNotZero')
+        await indexTab.setShown(score.id, 'sometimes')
+        expect(entriesOf(indexTab, 'counter')[0]?.details?.shown).toBe('never')
+        await indexTab.setShownEndings('afterAnEnding')
+        expect(indexTab.endingsShown.value).toBe('afterAnEnding')
+    })
 })

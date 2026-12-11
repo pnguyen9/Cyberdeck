@@ -14,197 +14,197 @@ const locale = useLocale()
 const text = useMessages(indexMessages)
 const nameEntries = renderedElements()
 const {
-  warnings,
-  filter,
-  filterKinds,
-  kindShown,
-  showKind,
-  toggleSection,
-  sections,
-  endingsShown,
-  find,
-  toggle,
-  showAskedName,
-  showWhere,
-  openPlace,
-  setShown,
-  setShownEndings,
+    warnings,
+    filter,
+    filterKinds,
+    kindShown,
+    showKind,
+    toggleSection,
+    sections,
+    endingsShown,
+    find,
+    toggle,
+    showAskedName,
+    showWhere,
+    openPlace,
+    setShown,
+    setShownEndings,
 } = useIndexTab({
-  ...useProjectModel(),
-  ...useEditorNavigation(),
-  locale: () => locale.value,
-  messages: () => text.value,
-  words: () => storyWords[locale.value],
-  screen: createBrowserIndexScreen(nameEntries.get),
+    ...useProjectModel(),
+    ...useEditorNavigation(),
+    locale: () => locale.value,
+    messages: () => text.value,
+    words: () => storyWords[locale.value],
+    screen: createBrowserIndexScreen(nameEntries.get),
 })
 
 onMounted(showAskedName)
 </script>
 
 <template>
-  <section class="index">
-    <p class="muted intro">{{ text.intro }}</p>
-    <h2 class="section-title">{{ text.toLookAt }}</h2>
-    <p
-      v-if="warnings.length === 0"
-      class="muted"
-    >{{ text.nothingToLookAt }}</p>
-    <ul
-      v-else
-      class="warnings"
-    >
-      <li
-        v-for="warning in warnings"
-        :key="warning.key"
-        :class="warning.severity"
-      >
-        <span class="kind">{{ warning.kindLabel }}</span>
-        <button
-          v-if="warning.leadsSomewhere"
-          class="link-button name"
-          @click="showWhere(warning.name)"
-        >{{ warning.name.name }}</button>
-        <span
-          v-else
-          class="name"
-        >{{ warning.name.name }}</span>
-        <span>{{ warning.text }}</span>
-      </li>
-    </ul>
-
-    <div class="filters">
-      <label class="field filter">
-        <span>{{ text.find }}</span>
-        <input
-          :value="filter"
-          class="text-input"
-          type="search"
-          autocomplete="off"
-          :placeholder="text.findPlaceholder"
-          @input="find(($event.target as HTMLInputElement).value)"
-        >
-      </label>
-      <KindFilter
-        :kinds="filterKinds"
-        :shown="kindShown"
-        :all-label="text.allKinds"
-        :label="text.showOnly"
-        @show="showKind"
-      />
-    </div>
-
-    <label class="field shown-choice endings-shown">
-      <span>{{ text.endingsInJournal }}</span>
-      <select
-        class="text-input"
-        :value="endingsShown"
-        @change="setShownEndings(($event.target as HTMLSelectElement).value)"
-      >
-        <option value="never">{{ text.shownNever }}</option>
-        <option value="always">{{ text.shownAlways }}</option>
-        <option value="afterAnEnding">{{ text.shownAfterAnEnding }}</option>
-      </select>
-    </label>
-
-    <FoldedSection
-      v-for="section in sections"
-      :key="section.kind"
-      class="names"
-      :title="section.title"
-      :count="section.names.length"
-      :open="section.isOpen"
-      @toggle="toggleSection(section.kind, $event)"
-    >
-      <p
-        v-if="section.emptyText !== null"
-        class="muted"
-      >{{ section.emptyText }}</p>
-      <article
-        v-for="entry in section.names"
-        :id="`name-${entry.key}`"
-        :key="entry.key"
-        :ref="element => nameEntries.keep(entry.key, element)"
-        class="name-entry"
-        :class="{ open: entry.isOpen }"
-      >
-        <button
-          class="name-header"
-          :aria-expanded="entry.isOpen"
-          @click="toggle(entry.name)"
-        >
-          <span class="name-title">{{ entry.name.name }}<span
-            v-if="entry.isMultiple"
+    <section class="index">
+        <p class="muted intro">{{ text.intro }}</p>
+        <h2 class="section-title">{{ text.toLookAt }}</h2>
+        <p
+            v-if="warnings.length === 0"
             class="muted"
-          >{{ text.several }}</span><span
-            v-if="entry.matchedText !== null"
-            class="matched"
-          >{{ entry.matchedText }}</span></span>
-          <span class="muted">{{ entry.homeText }}</span>
-          <span class="summary muted">{{ entry.summaryText }}</span>
-        </button>
-        <div
-          v-if="entry.details !== null"
-          class="name-body"
+        >{{ text.nothingToLookAt }}</p>
+        <ul
+            v-else
+            class="warnings"
         >
-          <p
-            v-if="entry.details.values.length > 0"
-            class="values"
-          >
-            <span
-              v-for="value in entry.details.values"
-              :key="value"
-              class="value"
-            >{{ value }}</span>
-          </p>
-          <div
-            v-if="entry.details.isDeclarable"
-            class="shown"
-          >
-            <label class="field shown-choice">
-              <span>{{ text.shownToPlayers }}</span>
-              <select
+            <li
+                v-for="warning in warnings"
+                :key="warning.key"
+                :class="warning.severity"
+            >
+                <span class="kind">{{ warning.kindLabel }}</span>
+                <button
+                    v-if="warning.leadsSomewhere"
+                    class="link-button name"
+                    @click="showWhere(warning.name)"
+                >{{ warning.name.name }}</button>
+                <span
+                    v-else
+                    class="name"
+                >{{ warning.name.name }}</span>
+                <span>{{ warning.text }}</span>
+            </li>
+        </ul>
+
+        <div class="filters">
+            <label class="field filter">
+                <span>{{ text.find }}</span>
+                <input
+                    :value="filter"
+                    class="text-input"
+                    type="search"
+                    autocomplete="off"
+                    :placeholder="text.findPlaceholder"
+                    @input="find(($event.target as HTMLInputElement).value)"
+                >
+            </label>
+            <KindFilter
+                :kinds="filterKinds"
+                :shown="kindShown"
+                :all-label="text.allKinds"
+                :label="text.showOnly"
+                @show="showKind"
+            />
+        </div>
+
+        <label class="field shown-choice endings-shown">
+            <span>{{ text.endingsInJournal }}</span>
+            <select
                 class="text-input"
-                :value="entry.details.shown"
-                :aria-describedby="`shown-help-${entry.key}`"
-                @change="setShown(entry.name.id, ($event.target as HTMLSelectElement).value)"
-              >
+                :value="endingsShown"
+                @change="setShownEndings(($event.target as HTMLSelectElement).value)"
+            >
                 <option value="never">{{ text.shownNever }}</option>
                 <option value="always">{{ text.shownAlways }}</option>
-                <option
-                  v-if="entry.name.kind === 'counter'"
-                  value="whileNotZero"
-                >{{ text.shownWhileNotZero }}</option>
                 <option value="afterAnEnding">{{ text.shownAfterAnEnding }}</option>
-              </select>
-            </label>
+            </select>
+        </label>
+
+        <FoldedSection
+            v-for="section in sections"
+            :key="section.kind"
+            class="names"
+            :title="section.title"
+            :count="section.names.length"
+            :open="section.isOpen"
+            @toggle="toggleSection(section.kind, $event)"
+        >
             <p
-              :id="`shown-help-${entry.key}`"
-              class="muted"
-            >{{ text.shownHelp }}</p>
-          </div>
-          <div
-            v-for="group in entry.details.useGroups"
-            :key="group.group"
-            class="use-group"
-          >
-            <h3 class="use-heading">{{ group.heading }}</h3>
-            <ul class="uses">
-              <li
-                v-for="(place, useIndex) in group.uses"
-                :key="useIndex"
-              >
+                v-if="section.emptyText !== null"
+                class="muted"
+            >{{ section.emptyText }}</p>
+            <article
+                v-for="entry in section.names"
+                :id="`name-${entry.key}`"
+                :key="entry.key"
+                :ref="element => nameEntries.keep(entry.key, element)"
+                class="name-entry"
+                :class="{ open: entry.isOpen }"
+            >
                 <button
-                  class="link-button"
-                  @click="openPlace(place)"
-                >{{ place.placeText }}</button>
-                <span class="muted use-role">{{ place.roleText }}</span>
-              </li>
-            </ul>
-          </div>
-        </div>
-      </article>
-    </FoldedSection>
-  </section>
+                    class="name-header"
+                    :aria-expanded="entry.isOpen"
+                    @click="toggle(entry.name)"
+                >
+                    <span class="name-title">{{ entry.name.name }}<span
+                        v-if="entry.isMultiple"
+                        class="muted"
+                    >{{ text.several }}</span><span
+                        v-if="entry.matchedText !== null"
+                        class="matched"
+                    >{{ entry.matchedText }}</span></span>
+                    <span class="muted">{{ entry.homeText }}</span>
+                    <span class="summary muted">{{ entry.summaryText }}</span>
+                </button>
+                <div
+                    v-if="entry.details !== null"
+                    class="name-body"
+                >
+                    <p
+                        v-if="entry.details.values.length > 0"
+                        class="values"
+                    >
+                        <span
+                            v-for="value in entry.details.values"
+                            :key="value"
+                            class="value"
+                        >{{ value }}</span>
+                    </p>
+                    <div
+                        v-if="entry.details.isDeclarable"
+                        class="shown"
+                    >
+                        <label class="field shown-choice">
+                            <span>{{ text.shownToPlayers }}</span>
+                            <select
+                                class="text-input"
+                                :value="entry.details.shown"
+                                :aria-describedby="`shown-help-${entry.key}`"
+                                @change="setShown(entry.name.id, ($event.target as HTMLSelectElement).value)"
+                            >
+                                <option value="never">{{ text.shownNever }}</option>
+                                <option value="always">{{ text.shownAlways }}</option>
+                                <option
+                                    v-if="entry.name.kind === 'counter'"
+                                    value="whileNotZero"
+                                >{{ text.shownWhileNotZero }}</option>
+                                <option value="afterAnEnding">{{ text.shownAfterAnEnding }}</option>
+                            </select>
+                        </label>
+                        <p
+                            :id="`shown-help-${entry.key}`"
+                            class="muted"
+                        >{{ text.shownHelp }}</p>
+                    </div>
+                    <div
+                        v-for="group in entry.details.useGroups"
+                        :key="group.group"
+                        class="use-group"
+                    >
+                        <h3 class="use-heading">{{ group.heading }}</h3>
+                        <ul class="uses">
+                            <li
+                                v-for="(place, useIndex) in group.uses"
+                                :key="useIndex"
+                            >
+                                <button
+                                    class="link-button"
+                                    @click="openPlace(place)"
+                                >{{ place.placeText }}</button>
+                                <span class="muted use-role">{{ place.roleText }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </article>
+        </FoldedSection>
+    </section>
 </template>
 
 <style scoped>

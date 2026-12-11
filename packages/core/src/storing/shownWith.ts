@@ -11,24 +11,27 @@ import type { ShownDeclaration } from '../importer/importTypes'
  * ending is reached.
  */
 export function shownWith(
-  shown: ShownToPlayers,
-  declarations: readonly ShownDeclaration[],
-  decisions: readonly Decision[],
-  counters: readonly Counter[],
+    shown: ShownToPlayers,
+    declarations: readonly ShownDeclaration[],
+    decisions: readonly Decision[],
+    counters: readonly Counter[],
 ): ShownToPlayers {
-  const idsByName = new Map([...decisions, ...counters].map(entry => [normalizeName(entry.name), entry.id]))
-  const counterIds = new Set(counters.map(counter => counter.id))
-  let result = shown
-  for (const declaration of declarations) {
-    for (const name of declaration.names) {
-      const id = idsByName.get(normalizeName(name))
-      if (normalizeName(name) === ENDINGS_REACHED) {
-        result = { ...result, endings: declaration.when === 'whileNotZero' ? 'afterAnEnding' : declaration.when }
-      } else if (id !== undefined) {
-        const when: ShownWhen = declaration.when === 'whileNotZero' && !counterIds.has(id) ? 'always' : declaration.when
-        result = withShown(result, id, when)
-      }
+    const idsByName = new Map([...decisions, ...counters].map(entry => [normalizeName(entry.name), entry.id]))
+    const counterIds = new Set(counters.map(counter => counter.id))
+    let result = shown
+
+    for (const declaration of declarations) {
+        for (const name of declaration.names) {
+            const id = idsByName.get(normalizeName(name))
+
+            if (normalizeName(name) === ENDINGS_REACHED) {
+                result = { ...result, endings: declaration.when === 'whileNotZero' ? 'afterAnEnding' : declaration.when }
+            } else if (id !== undefined) {
+                const when: ShownWhen = declaration.when === 'whileNotZero' && !counterIds.has(id) ? 'always' : declaration.when
+
+                result = withShown(result, id, when)
+            }
+        }
     }
-  }
-  return result
+    return result
 }

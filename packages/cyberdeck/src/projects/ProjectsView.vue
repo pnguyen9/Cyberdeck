@@ -1,17 +1,17 @@
 <script setup lang="ts">
 import type { Environment } from '@cyberdeck/core'
 import {
-  AboutApp,
-  AppLookButton,
-  NewVersionBar,
-  SampleCard,
-  SampleNotLoadedNote,
-  renderedElements,
-  useAboutApp,
-  useLocale,
-  useMessages,
-  type SampleLoader,
-  type SaveStore,
+    AboutApp,
+    AppLookButton,
+    NewVersionBar,
+    SampleCard,
+    SampleNotLoadedNote,
+    renderedElements,
+    useAboutApp,
+    useLocale,
+    useMessages,
+    type SampleLoader,
+    type SaveStore,
 } from '@cyberdeck/stage'
 import { onMounted } from 'vue'
 import { samples } from 'virtual:samples'
@@ -34,256 +34,256 @@ const buttons = renderedElements()
 const OPEN_MINE = 'open-mine'
 const sampleStartKey = (sampleId: string) => `start-${sampleId}`
 const projectsScreen = useProjectsScreen({
-  store: props.store,
-  environment: props.environment,
-  previewSaves: props.previewSaves,
-  loadSample: props.loadSample,
-  about: useAboutApp(),
-  locale: () => locale.value,
-  messages: () => text.value,
-  common: () => common.value,
-  describeError: error => errorText(error, locale.value),
-  openProject: projectId => emit('open', projectId),
-  screen: createBrowserProjectsScreen({
-    openMine: () => buttons.get(OPEN_MINE),
-    sampleStart: sampleId => buttons.get(sampleStartKey(sampleId)),
-  }),
+    store: props.store,
+    environment: props.environment,
+    previewSaves: props.previewSaves,
+    loadSample: props.loadSample,
+    about: useAboutApp(),
+    locale: () => locale.value,
+    messages: () => text.value,
+    common: () => common.value,
+    describeError: error => errorText(error, locale.value),
+    openProject: projectId => emit('open', projectId),
+    screen: createBrowserProjectsScreen({
+        openMine: () => buttons.get(OPEN_MINE),
+        sampleStart: sampleId => buttons.get(sampleStartKey(sampleId)),
+    }),
 })
 const {
-  projects,
-  rows,
-  isLoaded,
-  newName,
-  deletingId,
-  erasingId,
-  isConfirmingErase,
-  projectsFolder,
-  message,
-  errorMessage,
-  loadingSampleId,
-  clashing,
-  sampleError,
-  eraseQuestion,
-  sampleButtonLabel,
+    projects,
+    rows,
+    isLoaded,
+    newName,
+    deletingId,
+    erasingId,
+    isConfirmingErase,
+    projectsFolder,
+    message,
+    errorMessage,
+    loadingSampleId,
+    clashing,
+    sampleError,
+    eraseQuestion,
+    sampleButtonLabel,
 } = projectsScreen
 
 onMounted(projectsScreen.refresh)
 </script>
 
 <template>
-  <main class="app-screen editor-page">
-    <NewVersionBar />
-    <header class="page-header">
-      <h1>Cyberdeck</h1>
-      <div class="header-tools">
-        <LanguageSelect />
-        <AppLookButton class="button" />
-      </div>
-    </header>
+    <main class="app-screen editor-page">
+        <NewVersionBar />
+        <header class="page-header">
+            <h1>Cyberdeck</h1>
+            <div class="header-tools">
+                <LanguageSelect />
+                <AppLookButton class="button" />
+            </div>
+        </header>
 
-    <h2 class="section-title">{{ text.projects }}</h2>
-    <p
-      v-if="projectsFolder !== null"
-      class="muted folder"
-    >
-      {{ text.folderBefore }} <code>{{ projectsFolder }}</code>{{ text.folderAfter }}
-      <button
-        class="link-button"
-        @click="projectsScreen.chooseFolder"
-      >{{ text.changeFolder }}</button>
-    </p>
-    <p
-      v-if="isLoaded && projects.length === 0"
-      class="muted"
-    >{{ text.noProject }}</p>
-    <ul class="projects">
-      <li
-        v-for="{ project, details, deleteQuestion } in rows"
-        :key="project.id"
-        class="project"
-      >
-        <div
-          v-if="deletingId === project.id"
-          class="confirmation"
-        >
-          <p>{{ deleteQuestion }}</p>
-          <div class="actions">
-            <button
-              class="button danger"
-              @click="projectsScreen.remove(project)"
-            >{{ text.delete }}</button>
-            <button
-              class="button"
-              @click="projectsScreen.cancelDelete"
-            >{{ common.cancel }}</button>
-          </div>
-        </div>
-        <div
-          v-else-if="erasingId === project.id"
-          class="confirmation"
-        >
-          <p>{{ text.confirmErasePreview(project.name) }}</p>
-          <div class="actions">
-            <button
-              class="button danger"
-              @click="projectsScreen.erasePreviewData(project, { saves: false, progress: true })"
-            >{{ text.erasePreviewProgress }}</button>
-            <button
-              class="button danger"
-              @click="projectsScreen.erasePreviewData(project, { saves: true, progress: false })"
-            >{{ text.erasePreviewSaves }}</button>
-            <button
-              class="button danger"
-              @click="projectsScreen.erasePreviewData(project, { saves: true, progress: true })"
-            >{{ text.erasePreviewBoth }}</button>
-            <button
-              class="button"
-              @click="projectsScreen.cancelErasePreviewData"
-            >{{ common.cancel }}</button>
-          </div>
-        </div>
-        <template v-else>
-          <button
-            class="open-project"
-            @click="projectsScreen.open(project.id)"
-          >
-            <span class="project-name">{{ project.name }}</span>
-            <span class="muted">{{ details }}</span>
-          </button>
-          <button
-            class="link-button"
-            @click="projectsScreen.askErasePreviewData(project.id)"
-          >{{ text.erasePreviewData }}</button>
-          <button
-            class="link-button"
-            @click="projectsScreen.askDelete(project.id)"
-          >{{ text.delete }}</button>
-        </template>
-      </li>
-    </ul>
-
-    <h2 class="section-title">{{ text.newProject }}</h2>
-    <form
-      class="new-project"
-      @submit.prevent="projectsScreen.create"
-    >
-      <label class="field name">
-        <span>{{ text.name }}</span>
-        <input
-          v-model="newName"
-          class="text-input"
-          autocomplete="off"
-        >
-      </label>
-      <button
-        class="button primary"
-        type="submit"
-        :disabled="newName.trim() === ''"
-      >{{ text.create }}</button>
-    </form>
-    <p class="muted">{{ text.languageComesWithText }}</p>
-
-    <h2 class="section-title">{{ text.newFromSample }}</h2>
-    <p class="muted">{{ text.samplesIntro }}</p>
-    <ul class="samples">
-      <SampleCard
-        v-for="sample in samples"
-        :key="sample.id"
-        :sample="sample"
-      >
-        <div
-          v-if="clashing?.sample.id === sample.id"
-          class="confirmation"
-        >
-          <p>{{ text.sampleExists(sample.name) }}</p>
-          <div class="actions">
-            <button
-              :ref="element => buttons.keep(OPEN_MINE, element)"
-              class="button primary"
-              @click="projectsScreen.openMine"
-            >{{ text.openMine }}</button>
-            <button
-              class="button"
-              @click="projectsScreen.makeFreshCopy"
-            >{{ text.freshCopy }}</button>
-            <button
-              class="button"
-              @click="projectsScreen.cancelClash"
-            >{{ common.cancel }}</button>
-          </div>
-        </div>
-        <button
-          v-else
-          :ref="element => buttons.keep(sampleStartKey(sample.id), element)"
-          class="button"
-          :disabled="loadingSampleId !== null"
-          @click="projectsScreen.startFromSample(sample)"
-        >
-          {{ sampleButtonLabel(sample.id) }}
-        </button>
+        <h2 class="section-title">{{ text.projects }}</h2>
         <p
-          v-if="sampleError?.sampleId === sample.id"
-          class="error"
-          role="alert"
-        ><SampleNotLoadedNote
-          :sample="sample.name"
-          :otherwise="sampleError?.text ?? ''"
-        /></p>
-      </SampleCard>
-    </ul>
+            v-if="projectsFolder !== null"
+            class="muted folder"
+        >
+            {{ text.folderBefore }} <code>{{ projectsFolder }}</code>{{ text.folderAfter }}
+            <button
+                class="link-button"
+                @click="projectsScreen.chooseFolder"
+            >{{ text.changeFolder }}</button>
+        </p>
+        <p
+            v-if="isLoaded && projects.length === 0"
+            class="muted"
+        >{{ text.noProject }}</p>
+        <ul class="projects">
+            <li
+                v-for="{ project, details, deleteQuestion } in rows"
+                :key="project.id"
+                class="project"
+            >
+                <div
+                    v-if="deletingId === project.id"
+                    class="confirmation"
+                >
+                    <p>{{ deleteQuestion }}</p>
+                    <div class="actions">
+                        <button
+                            class="button danger"
+                            @click="projectsScreen.remove(project)"
+                        >{{ text.delete }}</button>
+                        <button
+                            class="button"
+                            @click="projectsScreen.cancelDelete"
+                        >{{ common.cancel }}</button>
+                    </div>
+                </div>
+                <div
+                    v-else-if="erasingId === project.id"
+                    class="confirmation"
+                >
+                    <p>{{ text.confirmErasePreview(project.name) }}</p>
+                    <div class="actions">
+                        <button
+                            class="button danger"
+                            @click="projectsScreen.erasePreviewData(project, { saves: false, progress: true })"
+                        >{{ text.erasePreviewProgress }}</button>
+                        <button
+                            class="button danger"
+                            @click="projectsScreen.erasePreviewData(project, { saves: true, progress: false })"
+                        >{{ text.erasePreviewSaves }}</button>
+                        <button
+                            class="button danger"
+                            @click="projectsScreen.erasePreviewData(project, { saves: true, progress: true })"
+                        >{{ text.erasePreviewBoth }}</button>
+                        <button
+                            class="button"
+                            @click="projectsScreen.cancelErasePreviewData"
+                        >{{ common.cancel }}</button>
+                    </div>
+                </div>
+                <template v-else>
+                    <button
+                        class="open-project"
+                        @click="projectsScreen.open(project.id)"
+                    >
+                        <span class="project-name">{{ project.name }}</span>
+                        <span class="muted">{{ details }}</span>
+                    </button>
+                    <button
+                        class="link-button"
+                        @click="projectsScreen.askErasePreviewData(project.id)"
+                    >{{ text.erasePreviewData }}</button>
+                    <button
+                        class="link-button"
+                        @click="projectsScreen.askDelete(project.id)"
+                    >{{ text.delete }}</button>
+                </template>
+            </li>
+        </ul>
 
-    <h2 class="section-title">{{ text.backups }}</h2>
-    <label class="button file-button">
-      {{ text.restoreBackup }}
-      <input
-        type="file"
-        accept=".zip,application/zip"
-        @change="projectsScreen.restore(($event.target as HTMLInputElement).files?.[0])"
-      >
-    </label>
-    <p class="muted">{{ text.backupReplaces }}</p>
+        <h2 class="section-title">{{ text.newProject }}</h2>
+        <form
+            class="new-project"
+            @submit.prevent="projectsScreen.create"
+        >
+            <label class="field name">
+                <span>{{ text.name }}</span>
+                <input
+                    v-model="newName"
+                    class="text-input"
+                    autocomplete="off"
+                >
+            </label>
+            <button
+                class="button primary"
+                type="submit"
+                :disabled="newName.trim() === ''"
+            >{{ text.create }}</button>
+        </form>
+        <p class="muted">{{ text.languageComesWithText }}</p>
 
-    <section class="erase">
-      <button
-        v-if="!isConfirmingErase"
-        class="link-button"
-        @click="projectsScreen.askEraseAll"
-      >{{ text.eraseAll }}</button>
-      <div
-        v-else
-        class="confirmation"
-      >
-        <p>{{ eraseQuestion }}</p>
-        <div class="actions">
-          <button
-            class="button"
-            @click="projectsScreen.eraseAll(false)"
-          >{{ text.erasePreviews }}</button>
-          <button
-            class="button danger"
-            :disabled="projects.length === 0"
-            @click="projectsScreen.eraseAll(true)"
-          >{{ text.eraseEverything }}</button>
-          <button
-            class="button"
-            @click="projectsScreen.cancelEraseAll"
-          >{{ common.cancel }}</button>
-        </div>
-      </div>
-    </section>
+        <h2 class="section-title">{{ text.newFromSample }}</h2>
+        <p class="muted">{{ text.samplesIntro }}</p>
+        <ul class="samples">
+            <SampleCard
+                v-for="sample in samples"
+                :key="sample.id"
+                :sample="sample"
+            >
+                <div
+                    v-if="clashing?.sample.id === sample.id"
+                    class="confirmation"
+                >
+                    <p>{{ text.sampleExists(sample.name) }}</p>
+                    <div class="actions">
+                        <button
+                            :ref="element => buttons.keep(OPEN_MINE, element)"
+                            class="button primary"
+                            @click="projectsScreen.openMine"
+                        >{{ text.openMine }}</button>
+                        <button
+                            class="button"
+                            @click="projectsScreen.makeFreshCopy"
+                        >{{ text.freshCopy }}</button>
+                        <button
+                            class="button"
+                            @click="projectsScreen.cancelClash"
+                        >{{ common.cancel }}</button>
+                    </div>
+                </div>
+                <button
+                    v-else
+                    :ref="element => buttons.keep(sampleStartKey(sample.id), element)"
+                    class="button"
+                    :disabled="loadingSampleId !== null"
+                    @click="projectsScreen.startFromSample(sample)"
+                >
+                    {{ sampleButtonLabel(sample.id) }}
+                </button>
+                <p
+                    v-if="sampleError?.sampleId === sample.id"
+                    class="error"
+                    role="alert"
+                ><SampleNotLoadedNote
+                    :sample="sample.name"
+                    :otherwise="sampleError?.text ?? ''"
+                /></p>
+            </SampleCard>
+        </ul>
 
-    <p
-      v-if="message !== null"
-      class="message"
-      role="status"
-    >{{ message }}</p>
-    <p
-      v-if="errorMessage !== null"
-      class="error"
-      role="alert"
-    >{{ errorMessage }}</p>
-    <AboutApp />
-  </main>
+        <h2 class="section-title">{{ text.backups }}</h2>
+        <label class="button file-button">
+            {{ text.restoreBackup }}
+            <input
+                type="file"
+                accept=".zip,application/zip"
+                @change="projectsScreen.restore(($event.target as HTMLInputElement).files?.[0])"
+            >
+        </label>
+        <p class="muted">{{ text.backupReplaces }}</p>
+
+        <section class="erase">
+            <button
+                v-if="!isConfirmingErase"
+                class="link-button"
+                @click="projectsScreen.askEraseAll"
+            >{{ text.eraseAll }}</button>
+            <div
+                v-else
+                class="confirmation"
+            >
+                <p>{{ eraseQuestion }}</p>
+                <div class="actions">
+                    <button
+                        class="button"
+                        @click="projectsScreen.eraseAll(false)"
+                    >{{ text.erasePreviews }}</button>
+                    <button
+                        class="button danger"
+                        :disabled="projects.length === 0"
+                        @click="projectsScreen.eraseAll(true)"
+                    >{{ text.eraseEverything }}</button>
+                    <button
+                        class="button"
+                        @click="projectsScreen.cancelEraseAll"
+                    >{{ common.cancel }}</button>
+                </div>
+            </div>
+        </section>
+
+        <p
+            v-if="message !== null"
+            class="message"
+            role="status"
+        >{{ message }}</p>
+        <p
+            v-if="errorMessage !== null"
+            class="error"
+            role="alert"
+        >{{ errorMessage }}</p>
+        <AboutApp />
+    </main>
 </template>
 
 <style scoped>

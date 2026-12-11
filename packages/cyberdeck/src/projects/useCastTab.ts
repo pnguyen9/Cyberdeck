@@ -9,41 +9,42 @@ import type { ProjectModel } from './projectModel'
 
 /** The files the drop area offers to choose: pictures, sounds, videos, captions, fonts and ZIP files. */
 export const ACCEPTED_CAST_FILES = [
-  'image/*,audio/*,video/mp4,video/webm',
-  '.png,.jpg,.jpeg,.webp,.avif,.gif,.svg',
-  '.ogg,.mp3,.wav,.flac,.m4a,.weba',
-  '.webm,.mp4,.vtt',
-  '.woff2,.woff,.ttf,.otf,.zip',
+    'image/*,audio/*,video/mp4,video/webm',
+    '.png,.jpg,.jpeg,.webp,.avif,.gif,.svg',
+    '.ogg,.mp3,.wav,.flac,.m4a,.weba',
+    '.webm,.mp4,.vtt',
+    '.woff2,.woff,.ttf,.otf,.zip',
 ].join(',')
 
 export interface CastTabDependencies extends Pick<ProjectModel, 'open' | 'project' | 'everyText' | 'act'> {
-  measureFontWidth: FontWidthMeasurer
-  messages: () => typeof castMessages.en
+    measureFontWidth: FontWidthMeasurer
+    messages: () => typeof castMessages.en
 }
 
 /** Each kind of file in a section of its own, titled by its message, folded until opened. A filter shows one kind alone. */
 const SECTION_TITLES = {
-  characters: 'characters',
-  backgrounds: 'backgrounds',
-  illustrations: 'illustrations',
-  music: 'music',
-  sounds: 'sounds',
-  videos: 'videos',
-  frames: 'frames',
-  unusedKept: 'notUsed',
-  fonts: 'fonts',
+    characters: 'characters',
+    backgrounds: 'backgrounds',
+    illustrations: 'illustrations',
+    music: 'music',
+    sounds: 'sounds',
+    videos: 'videos',
+    frames: 'frames',
+    unusedKept: 'notUsed',
+    fonts: 'fonts',
 } as const
+
 export type CastSectionKind = keyof typeof SECTION_TITLES
 
 /** An entry of the cast and the file it is drawn or played from, if it has one yet. */
 export interface CastEntry {
-  id: string
-  name: string
-  fileName: string | null
-  /** The file's name, or that it has none. */
-  fileText: string
-  /** The address of its picture, for a thumbnail. */
-  imageUrl: string | null
+    id: string
+    name: string
+    fileName: string | null
+    /** The file's name, or that it has none. */
+    fileText: string
+    /** The address of its picture, for a thumbnail. */
+    imageUrl: string | null
 }
 
 /** A framing chosen for a character's pictures, `project` drawing them as the project does. */
@@ -56,196 +57,205 @@ const facingOf = (value: string): Facing | null => value === 'left' || value ===
  * them no longer, and the files the author gives, matched to the entries named like them.
  */
 export function useCastTab(dependencies: CastTabDependencies) {
-  const { open, project, everyText, act, measureFontWidth, messages } = dependencies
+    const { open, project, everyText, act, measureFontWidth, messages } = dependencies
 
-  /** Addresses of the image files, for thumbnails. */
-  const imageUrls = shallowRef<ReadonlyMap<string, string>>(new Map())
-  watch(project, async current => {
-    const urls = new Map<string, string>()
-    for (const asset of current.assets.filter(candidate => candidate.mediaType.startsWith('image/'))) {
-      urls.set(asset.id, await open.assetUrl(asset.id))
-    }
-    imageUrls.value = urls
-  }, { immediate: true })
+    /** Addresses of the image files, for thumbnails. */
+    const imageUrls = shallowRef<ReadonlyMap<string, string>>(new Map())
 
-  const fileNameOf = (assetId: string | null) => project.value.assets.find(asset => asset.id === assetId)?.fileName ?? null
-  const imageUrlOf = (assetId: string | null) => assetId === null ? null : (imageUrls.value.get(assetId) ?? null)
-  const entry = (id: string, name: string, assetId: string | null): CastEntry => {
-    const fileName = fileNameOf(assetId)
-    return { id, name, fileName, fileText: fileName ?? messages().noFile, imageUrl: imageUrlOf(assetId) }
-  }
+    watch(project, async current => {
+        const urls = new Map<string, string>()
 
-  const projectFraming = computed(() => project.value.characterFraming ?? 'fullBody')
-  /** The choice of a character drawn as the project draws them, which says how that is. */
-  const asProjectText = computed(() => messages().framingAsProject(messages().framings[projectFraming.value]))
-  const characters = computed(() => project.value.characters.map(character => {
-    /** The character whose pictures it shows, `[character: card1 = card]`: its own wait for no file. */
-    const lenderName = project.value.characters.find(candidate => candidate.id === character.picturesFrom)?.name ?? null
-    const expressions = character.picturesFrom === undefined
-      ? character.expressions.map(expression => entry(expression.id, expression.name, expression.assetId))
-      : []
-    const speaksOnly = lenderName === null && expressions.length === 0
-    return {
-      id: character.id,
-      name: character.name,
-      drawnFacing: character.drawnFacing ?? 'viewer',
-      nameColor: character.nameColor ?? null,
-      framing: character.framing ?? 'project',
-      /** Whose pictures it shows, or that it only speaks. */
-      note: lenderName === null ? (speaksOnly ? messages().speaksOnly : null) : messages().showsPicturesOf(lenderName),
-      expressions,
-    }
-  }))
-  const backgrounds = computed(() => project.value.backgrounds.map(background => entry(background.id, background.name, background.assetId)))
-  const music = computed(() => project.value.music.map(track => entry(track.id, track.name, track.assetId)))
-  const sounds = computed(() => project.value.sounds.map(sound => entry(sound.id, sound.name, sound.assetId)))
-  const illustrations = computed(() =>
-    project.value.illustrations.map(illustration => entry(illustration.id, illustration.name, illustration.assetId)),
-  )
-  const videos = computed(() => project.value.videos.map(video => {
-    const captionsFileName = fileNameOf(video.captionsAssetId ?? null)
-    return {
-      ...entry(video.id, video.name, video.assetId),
-      captionsText: captionsFileName === null ? messages().noCaptions : messages().captions(captionsFileName),
-    }
-  }))
-  const fonts = computed(() => project.value.fonts.map(font => ({
-    ...entry(font.id, font.name, font.assetId),
-    widthText: messages().fontWidth(Math.round(font.widthScale * 100)),
-  })))
-  /** The frames of the text box and the name plate, when the project has their pictures. */
-  const frames = computed(() => (['textBox', 'namePlate'] as const).flatMap(frame => {
-    const assetId = project.value.frames[frame]
-    const fileName = fileNameOf(assetId)
-    return fileName === null ? [] : [{ frame, fileName, targetText: messages().frameTarget(frame), imageUrl: imageUrlOf(assetId) }]
-  }))
+        for (const asset of current.assets.filter(candidate => candidate.mediaType.startsWith('image/'))) {
+            urls.set(asset.id, await open.assetUrl(asset.id))
+        }
+        imageUrls.value = urls
+    }, { immediate: true })
 
-  const expressions = computed(() => characters.value.flatMap(character => character.expressions))
-  const drawnAndPlayed = computed(() => [
-    ...expressions.value,
-    ...backgrounds.value,
-    ...illustrations.value,
-    ...music.value,
-    ...sounds.value,
-    ...videos.value,
-  ])
-  const hasNoEntries = computed(() =>
-    [characters, backgrounds, illustrations, music, sounds, videos].every(entries => entries.value.length === 0),
-  )
-  /** That some entries have no file yet, players seeing a placeholder in their place. */
-  const missingText = computed(() => {
-    const missing = drawnAndPlayed.value.filter(candidate => candidate.fileName === null).length
-    return missing === 0 ? null : messages().missingFiles(missing)
-  })
+    const fileNameOf = (assetId: string | null) => project.value.assets.find(asset => asset.id === assetId)?.fileName ?? null
+    const imageUrlOf = (assetId: string | null) => assetId === null ? null : (imageUrls.value.get(assetId) ?? null)
+    const entry = (id: string, name: string, assetId: string | null): CastEntry => {
+        const fileName = fileNameOf(assetId)
 
-  const characterNameOf = (characterId: string) => project.value.characters.find(character => character.id === characterId)?.name ?? '?'
-  const describeUnused = (name: UnusedName) =>
-    name.kind === 'expression'
-      ? messages().unusedExpression(characterNameOf(name.characterId), name.name)
-      : messages().unusedEntry(name.kind, name.name)
-  /** Entries the story names no longer, which keep a file or a setting: removed only when the author says so. */
-  const unusedKept = computed(() =>
-    unusedNames(project.value, everyText.value).filter(name => name.isKept).map(name => ({ name, description: describeUnused(name) })),
-  )
-
-  /** "3 without a file", for the title of a section whose entries lack some. */
-  const withoutFileText = (entries: readonly { fileName: string | null }[]) => {
-    const missing = entries.filter(candidate => candidate.fileName === null).length
-    return missing === 0 ? null : messages().withoutFile(missing)
-  }
-  /** Each section's count, and how many of its entries have no file. */
-  const sections = computed((): Record<CastSectionKind, { count: number; missingText: string | null }> => ({
-    characters: { count: characters.value.length, missingText: withoutFileText(expressions.value) },
-    backgrounds: { count: backgrounds.value.length, missingText: withoutFileText(backgrounds.value) },
-    illustrations: { count: illustrations.value.length, missingText: withoutFileText(illustrations.value) },
-    music: { count: music.value.length, missingText: withoutFileText(music.value) },
-    sounds: { count: sounds.value.length, missingText: withoutFileText(sounds.value) },
-    videos: { count: videos.value.length, missingText: withoutFileText(videos.value) },
-    frames: { count: frames.value.length, missingText: null },
-    unusedKept: { count: unusedKept.value.length, missingText: null },
-    fonts: { count: fonts.value.length, missingText: withoutFileText(fonts.value) },
-  }))
-  const kindsPresent = computed(() => (Object.keys(sections.value) as CastSectionKind[]).filter(kind => sections.value[kind].count > 0))
-  const folding = useFoldedSections(kindsPresent)
-  const filterKinds = computed(() => kindsPresent.value.map(kind => ({ kind, label: messages()[SECTION_TITLES[kind]] })))
-
-  /** Gives each file to the entry named like it, then says what became of them. */
-  async function addFiles(picked: Iterable<PickedFile>) {
-    const files = await readGivenFiles(picked)
-    if (files.length === 0) {
-      return
+        return { id, name, fileName, fileText: fileName ?? messages().noFile, imageUrl: imageUrlOf(assetId) }
     }
 
-    let report = ''
-    await act(async () => {
-      const matches = await open.addFiles(files, measureFontWidth)
-      report = addedFilesReport(matches, open.project, messages())
-    }, () => report)
-  }
+    const projectFraming = computed(() => project.value.characterFraming ?? 'fullBody')
+    /** The choice of a character drawn as the project draws them, which says how that is. */
+    const asProjectText = computed(() => messages().framingAsProject(messages().framings[projectFraming.value]))
+    const characters = computed(() => project.value.characters.map(character => {
+        /** The character whose pictures it shows, `[character: card1 = card]`: its own wait for no file. */
+        const lenderName = project.value.characters.find(candidate => candidate.id === character.picturesFrom)?.name ?? null
+        const expressions = character.picturesFrom === undefined
+            ? character.expressions.map(expression => entry(expression.id, expression.name, expression.assetId))
+            : []
+        const speaksOnly = lenderName === null && expressions.length === 0
 
-  const isDraggingOver = ref(false)
-  function dragOver() {
-    isDraggingOver.value = true
-  }
-  function dragLeave() {
-    isDraggingOver.value = false
-  }
-  function drop(picked: Iterable<PickedFile>) {
-    isDraggingOver.value = false
-    return addFiles(picked)
-  }
+        return {
+            id: character.id,
+            name: character.name,
+            drawnFacing: character.drawnFacing ?? 'viewer',
+            nameColor: character.nameColor ?? null,
+            framing: character.framing ?? 'project',
+            /** Whose pictures it shows, or that it only speaks. */
+            note: lenderName === null ? (speaksOnly ? messages().speaksOnly : null) : messages().showsPicturesOf(lenderName),
+            expressions,
+        }
+    }))
+    const backgrounds = computed(() => project.value.backgrounds.map(background => entry(background.id, background.name, background.assetId)))
+    const music = computed(() => project.value.music.map(track => entry(track.id, track.name, track.assetId)))
+    const sounds = computed(() => project.value.sounds.map(sound => entry(sound.id, sound.name, sound.assetId)))
+    const illustrations = computed(() =>
+        project.value.illustrations.map(illustration => entry(illustration.id, illustration.name, illustration.assetId)))
+    const videos = computed(() => project.value.videos.map(video => {
+        const captionsFileName = fileNameOf(video.captionsAssetId ?? null)
 
-  function removeUnused(name: UnusedName) {
-    return act(() => open.removeUnusedName(name), messages().unusedRemoved(describeUnused(name)))
-  }
+        return {
+            ...entry(video.id, video.name, video.assetId),
+            captionsText: captionsFileName === null ? messages().noCaptions : messages().captions(captionsFileName),
+        }
+    }))
+    const fonts = computed(() => project.value.fonts.map(font => ({
+        ...entry(font.id, font.name, font.assetId),
+        widthText: messages().fontWidth(Math.round(font.widthScale * 100)),
+    })))
+    /** The frames of the text box and the name plate, when the project has their pictures. */
+    const frames = computed(() => (['textBox', 'namePlate'] as const).flatMap(frame => {
+        const assetId = project.value.frames[frame]
+        const fileName = fileNameOf(assetId)
 
-  function setNameColor(characterId: string, color: string | null) {
-    return act(() => open.setNameColor(characterId, color))
-  }
+        return fileName === null ? [] : [{ frame, fileName, targetText: messages().frameTarget(frame), imageUrl: imageUrlOf(assetId) }]
+    }))
 
-  /**
+    const expressions = computed(() => characters.value.flatMap(character => character.expressions))
+    const drawnAndPlayed = computed(() => [
+        ...expressions.value,
+        ...backgrounds.value,
+        ...illustrations.value,
+        ...music.value,
+        ...sounds.value,
+        ...videos.value,
+    ])
+    const hasNoEntries = computed(() =>
+        [characters, backgrounds, illustrations, music, sounds, videos].every(entries => entries.value.length === 0))
+    /** That some entries have no file yet, players seeing a placeholder in their place. */
+    const missingText = computed(() => {
+        const missing = drawnAndPlayed.value.filter(candidate => candidate.fileName === null).length
+
+        return missing === 0 ? null : messages().missingFiles(missing)
+    })
+
+    const characterNameOf = (characterId: string) => project.value.characters.find(character => character.id === characterId)?.name ?? '?'
+    const describeUnused = (name: UnusedName) =>
+        name.kind === 'expression'
+            ? messages().unusedExpression(characterNameOf(name.characterId), name.name)
+            : messages().unusedEntry(name.kind, name.name)
+    /** Entries the story names no longer, which keep a file or a setting: removed only when the author says so. */
+    const unusedKept = computed(() =>
+        unusedNames(project.value, everyText.value).filter(name => name.isKept).map(name => ({ name, description: describeUnused(name) })))
+
+    /** "3 without a file", for the title of a section whose entries lack some. */
+    const withoutFileText = (entries: readonly { fileName: string | null }[]) => {
+        const missing = entries.filter(candidate => candidate.fileName === null).length
+
+        return missing === 0 ? null : messages().withoutFile(missing)
+    }
+    /** Each section's count, and how many of its entries have no file. */
+    const sections = computed((): Record<CastSectionKind, { count: number; missingText: string | null }> => ({
+        characters: { count: characters.value.length, missingText: withoutFileText(expressions.value) },
+        backgrounds: { count: backgrounds.value.length, missingText: withoutFileText(backgrounds.value) },
+        illustrations: { count: illustrations.value.length, missingText: withoutFileText(illustrations.value) },
+        music: { count: music.value.length, missingText: withoutFileText(music.value) },
+        sounds: { count: sounds.value.length, missingText: withoutFileText(sounds.value) },
+        videos: { count: videos.value.length, missingText: withoutFileText(videos.value) },
+        frames: { count: frames.value.length, missingText: null },
+        unusedKept: { count: unusedKept.value.length, missingText: null },
+        fonts: { count: fonts.value.length, missingText: withoutFileText(fonts.value) },
+    }))
+    const kindsPresent = computed(() => (Object.keys(sections.value) as CastSectionKind[]).filter(kind => sections.value[kind].count > 0))
+    const folding = useFoldedSections(kindsPresent)
+    const filterKinds = computed(() => kindsPresent.value.map(kind => ({ kind, label: messages()[SECTION_TITLES[kind]] })))
+
+    /** Gives each file to the entry named like it, then says what became of them. */
+    async function addFiles(picked: Iterable<PickedFile>) {
+        const files = await readGivenFiles(picked)
+
+        if (files.length === 0) {
+            return
+        }
+
+        let report = ''
+
+        await act(async () => {
+            const matches = await open.addFiles(files, measureFontWidth)
+
+            report = addedFilesReport(matches, open.project, messages())
+        }, () => report)
+    }
+
+    const isDraggingOver = ref(false)
+
+    function dragOver() {
+        isDraggingOver.value = true
+    }
+    function dragLeave() {
+        isDraggingOver.value = false
+    }
+    function drop(picked: Iterable<PickedFile>) {
+        isDraggingOver.value = false
+        return addFiles(picked)
+    }
+
+    function removeUnused(name: UnusedName) {
+        return act(() => open.removeUnusedName(name), messages().unusedRemoved(describeUnused(name)))
+    }
+
+    function setNameColor(characterId: string, color: string | null) {
+        return act(() => open.setNameColor(characterId, color))
+    }
+
+    /**
    * How a character's pictures are drawn, or `project` to draw them as the project does. With no
    * character, the project's own way.
    */
-  function setFraming(characterId: string | null, value: string) {
-    return act(() => open.setFraming(characterId, framingOf(value)))
-  }
+    function setFraming(characterId: string | null, value: string) {
+        return act(() => open.setFraming(characterId, framingOf(value)))
+    }
 
-  /** Which way a character's pictures face, `viewer` for straight ahead. */
-  function setDrawnFacing(characterId: string, value: string) {
-    return act(() => open.setDrawnFacing(characterId, facingOf(value)))
-  }
+    /** Which way a character's pictures face, `viewer` for straight ahead. */
+    function setDrawnFacing(characterId: string, value: string) {
+        return act(() => open.setDrawnFacing(characterId, facingOf(value)))
+    }
 
-  return {
-    projectFraming,
-    asProjectText,
-    characters,
-    backgrounds,
-    illustrations,
-    music,
-    sounds,
-    videos,
-    fonts,
-    frames,
-    unusedKept,
-    hasNoEntries,
-    missingText,
-    sections,
-    kindsPresent,
-    filterKinds,
-    kindShown: folding.kindShown,
-    showKind: folding.showKind,
-    isShown: folding.isShown,
-    isOpen: folding.isOpen,
-    toggleSection: folding.toggleSection,
-    isDraggingOver,
-    dragOver,
-    dragLeave,
-    drop,
-    addFiles,
-    removeUnused,
-    setNameColor,
-    setFraming,
-    setDrawnFacing,
-  }
+    return {
+        projectFraming,
+        asProjectText,
+        characters,
+        backgrounds,
+        illustrations,
+        music,
+        sounds,
+        videos,
+        fonts,
+        frames,
+        unusedKept,
+        hasNoEntries,
+        missingText,
+        sections,
+        kindsPresent,
+        filterKinds,
+        kindShown: folding.kindShown,
+        showKind: folding.showKind,
+        isShown: folding.isShown,
+        isOpen: folding.isOpen,
+        toggleSection: folding.toggleSection,
+        isDraggingOver,
+        dragOver,
+        dragLeave,
+        drop,
+        addFiles,
+        removeUnused,
+        setNameColor,
+        setFraming,
+        setDrawnFacing,
+    }
 }

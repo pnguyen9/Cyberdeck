@@ -8,18 +8,18 @@ import type { UserConfig } from 'vite'
  * from other packages.
  */
 export function electronProcessBuild(process: 'main' | 'preload'): UserConfig {
-  return {
-    build: {
-      ssr: true,
-      outDir: 'dist-electron',
-      emptyOutDir: process === 'main',
-      target: 'node22',
-      rolldownOptions: {
-        input: process === 'main' ? 'electron/main.ts' : 'electron/preload.ts',
-        external: ['electron', /^node:/],
-        output: { format: process === 'main' ? 'es' : 'cjs', entryFileNames: process === 'main' ? 'main.js' : 'preload.cjs' },
-      },
-    },
-    ssr: { noExternal: true },
-  }
+    return {
+        build: {
+            ssr: true,
+            outDir: 'dist-electron',
+            emptyOutDir: process === 'main',
+            target: 'node22',
+            rolldownOptions: {
+                input: process === 'main' ? 'electron/main.ts' : 'electron/preload.ts',
+                external: ['electron', /^node:/],
+                output: { format: process === 'main' ? 'es' : 'cjs', entryFileNames: process === 'main' ? 'main.js' : 'preload.cjs' },
+            },
+        },
+        ssr: { noExternal: true },
+    }
 }

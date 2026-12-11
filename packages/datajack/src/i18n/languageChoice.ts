@@ -9,20 +9,22 @@ import { LANGUAGE_KEY, profileLanguageKey } from '../profiles/profileKeys'
  * device's, which the profiles screen speaks.
  */
 export function createLanguageChoice(getStorage: () => Storage, profileId: () => string | null = () => null): Ref<LanguageChoice> {
-  const keyOf = (id: string | null) => id !== null && readStoredText(getStorage, profileLanguageKey(id)) !== null ? profileLanguageKey(id) : LANGUAGE_KEY
-  const choice = ref<LanguageChoice>(readLanguageChoice(getStorage, keyOf(profileId())))
-  const write = (value: LanguageChoice) => {
-    const id = profileId()
-    if (id !== null) {
-      writeLanguageChoice(getStorage, profileLanguageKey(id), value)
+    const keyOf = (id: string | null) => id !== null && readStoredText(getStorage, profileLanguageKey(id)) !== null ? profileLanguageKey(id) : LANGUAGE_KEY
+    const choice = ref<LanguageChoice>(readLanguageChoice(getStorage, keyOf(profileId())))
+    const write = (value: LanguageChoice) => {
+        const id = profileId()
+
+        if (id !== null) {
+            writeLanguageChoice(getStorage, profileLanguageKey(id), value)
+        }
+        writeLanguageChoice(getStorage, LANGUAGE_KEY, value)
     }
-    writeLanguageChoice(getStorage, LANGUAGE_KEY, value)
-  }
-  // A profile chosen keeps its language (the device's, if it had none) and makes it the device's.
-  watch(profileId, id => {
-    choice.value = readLanguageChoice(getStorage, keyOf(id))
-    write(choice.value)
-  })
-  watch(choice, write)
-  return choice
+
+    // A profile chosen keeps its language (the device's, if it had none) and makes it the device's.
+    watch(profileId, id => {
+        choice.value = readLanguageChoice(getStorage, keyOf(id))
+        write(choice.value)
+    })
+    watch(choice, write)
+    return choice
 }

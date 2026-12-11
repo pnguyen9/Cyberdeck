@@ -1,33 +1,33 @@
 <script setup lang="ts">
 import type { Environment } from '@cyberdeck/core'
 import {
-  browserAuthorStyles,
-  browserPictureDecoder,
-  browserPixelReader,
-  createAnimatedPictures,
-  browserPlayerPage,
-  createBrowserAppPage,
-  createBrowserAudio,
-  createBrowserClock,
-  createBrowserSaveFiles,
-  createBrowserScheduler,
-  createBrowserStagePictures,
-  createBrowserTextboxLayout,
-  createSampleLoader,
-  createSpriteFeet,
-  createStorageSaveStore,
-  createStorageSettingsStore,
-  currentDate,
-  localeOfChoice,
-  MapView,
-  PlayerView,
-  provideApp,
-  providePictureSurroundings,
-  providePlayerSurroundings,
-  randomSeed,
-  provideLocale,
-  useKeyboardLayout,
-  type PlayerSettings,
+    browserAuthorStyles,
+    browserPictureDecoder,
+    browserPixelReader,
+    createAnimatedPictures,
+    browserPlayerPage,
+    createBrowserAppPage,
+    createBrowserAudio,
+    createBrowserClock,
+    createBrowserSaveFiles,
+    createBrowserScheduler,
+    createBrowserStagePictures,
+    createBrowserTextboxLayout,
+    createSampleLoader,
+    createSpriteFeet,
+    createStorageSaveStore,
+    createStorageSettingsStore,
+    currentDate,
+    localeOfChoice,
+    MapView,
+    PlayerView,
+    provideApp,
+    providePictureSurroundings,
+    providePlayerSurroundings,
+    randomSeed,
+    provideLocale,
+    useKeyboardLayout,
+    type PlayerSettings,
 } from '@cyberdeck/stage'
 import { computed, ref, shallowRef, watch, watchEffect } from 'vue'
 import { appMessages } from './i18n/appMessages'
@@ -53,32 +53,33 @@ const page = createBrowserAppPage(desktop !== undefined)
 const keyboardLayout = useKeyboardLayout()
 const scheduler = createBrowserScheduler()
 const clock = createBrowserClock()
+
 providePictureSurroundings({
-  pictures: createAnimatedPictures(scheduler, browserPictureDecoder),
-  feet: createSpriteFeet(browserPixelReader),
-  scheduler,
-  stagePictures: createBrowserStagePictures(),
+    pictures: createAnimatedPictures(scheduler, browserPictureDecoder),
+    feet: createSpriteFeet(browserPixelReader),
+    scheduler,
+    stagePictures: createBrowserStagePictures(),
 })
 providePlayerSurroundings({
-  scheduler,
-  clock,
-  now: currentDate,
-  audio: createBrowserAudio(),
-  saveFiles: createBrowserSaveFiles(),
-  authorStyles: browserAuthorStyles,
-  newSeed: randomSeed,
-  page: browserPlayerPage,
+    scheduler,
+    clock,
+    now: currentDate,
+    audio: createBrowserAudio(),
+    saveFiles: createBrowserSaveFiles(),
+    authorStyles: browserAuthorStyles,
+    newSeed: randomSeed,
+    page: browserPlayerPage,
 })
 const loadSample = createSampleLoader(document, scheduler)
 /** Where the identifiers and dates of the projects' edits come from. */
 const environment: Environment = { createId: () => crypto.randomUUID(), now: () => currentDate().toISOString() }
 const editorSurroundings: EditorSurroundings = {
-  now: currentDate,
-  scheduler,
-  textboxLayout: createBrowserTextboxLayout(),
-  measureFontWidth: browserFontWidth,
-  warnBeforeClosing: browserCloseWarning,
-  downloadLinks: browserDownloadLinks,
+    now: currentDate,
+    scheduler,
+    textboxLayout: createBrowserTextboxLayout(),
+    measureFontWidth: browserFontWidth,
+    warnBeforeClosing: browserCloseWarning,
+    downloadLinks: browserDownloadLinks,
 }
 const store = desktop === undefined ? createIndexedDbProjectStore() : createDesktopProjectStore(desktop, location.origin)
 /** Previews save in the browser, apart from the profiles of Datajack. */
@@ -86,34 +87,40 @@ const previewSaves = createStorageSaveStore(() => window.localStorage, 'cyberdec
 /** The author's player settings for previews: text speed, volumes, keys. */
 const previewSettingsStore = createStorageSettingsStore(() => window.localStorage, 'cyberdeck:preview-settings', () => keyboardLayout.value)
 const previewSettings = shallowRef<PlayerSettings>(previewSettingsStore.read())
+
 watch(previewSettings, value => previewSettingsStore.write(value))
 const openProjectId = ref<string | null>(null)
 const shortcutStore = createShortcutStore(() => window.localStorage)
+
 provideShortcuts(shortcutStore)
 const { isPanelOpen } = shortcutStore
+
 provideEditorSettings(createEditorSettings(() => window.localStorage))
 
 /** Every screen below speaks it, the preview's player included. */
 const languageChoice = createLanguageChoice(() => window.localStorage)
+
 provideLanguageChoice(languageChoice)
 const locale = computed(() => localeOfChoice(languageChoice.value, page.system.languages))
+
 provideLocale(locale)
 watchEffect(() => {
-  page.root.lang = locale.value
+    page.root.lang = locale.value
 })
 const {
-  previewing,
-  previewMap,
-  switchLabel,
-  preview,
-  leavePreview,
-  startNewGame,
-  switchPreviewMap,
-  showPreviewMap,
-  closePreviewMap,
-  previewFromPoint,
+    previewing,
+    previewMap,
+    switchLabel,
+    preview,
+    leavePreview,
+    startNewGame,
+    switchPreviewMap,
+    showPreviewMap,
+    closePreviewMap,
+    previewFromPoint,
 } = usePreviewMap({ saves: previewSaves, scheduler, now: () => clock.now(), messages: () => appMessages[locale.value] })
 const text = computed(() => appMessages[locale.value])
+
 /**
  * What the application provides to every screen:
  * - the version and how the page runs, for the projects screen;
@@ -121,67 +128,67 @@ const text = computed(() => appMessages[locale.value])
  * - Cyberdeck's own look, never the preview's, which plays as Datajack shows it.
  */
 provideApp({
-  name: 'Cyberdeck',
-  page,
-  scheduler,
-  aboutLinks: 'project',
-  keepSafe: { en: appMessages.en.keepSafe, fr: appMessages.fr.keepSafe },
+    name: 'Cyberdeck',
+    page,
+    scheduler,
+    aboutLinks: 'project',
+    keepSafe: { en: appMessages.en.keepSafe, fr: appMessages.fr.keepSafe },
 })
 
 useShortcutsPanelKey({ keys: browserShortcutKeys, store: shortcutStore, hasOwnKeys: () => previewing.value !== null })
 </script>
 
 <template>
-  <template v-if="openProjectId !== null">
-    <!-- Kept while previewing, so that the author comes back to the same tab and draft. -->
-    <ProjectView
-      v-show="previewing === null && previewMap === null"
-      :store="store"
-      :environment="environment"
-      :surroundings="editorSurroundings"
-      :project-id="openProjectId"
-      @close="openProjectId = null"
-      @preview="preview"
+    <template v-if="openProjectId !== null">
+        <!-- Kept while previewing, so that the author comes back to the same tab and draft. -->
+        <ProjectView
+            v-show="previewing === null && previewMap === null"
+            :store="store"
+            :environment="environment"
+            :surroundings="editorSurroundings"
+            :project-id="openProjectId"
+            @close="openProjectId = null"
+            @preview="preview"
+        />
+        <PlayerView
+            v-if="previewing !== null"
+            :key="previewing.newGame ?? 0"
+            v-model:settings="previewSettings"
+            :story="previewing.story"
+            :save-store="previewSaves"
+            :resume-from="previewing.resumeFrom"
+            :resumes-from-map="previewing.fromMap === true"
+            :leave-label="text.leaveLabel"
+            can-inspect
+            can-open-map
+            ignores-locks
+            skips-unread
+            @leave="leavePreview"
+            @new-game="startNewGame"
+            @map="showPreviewMap(previewing.story)"
+        />
+        <MapView
+            v-if="previewMap !== null"
+            :story="previewMap.story"
+            :progress="previewMap.drawn"
+            :close-label="text.previewLabel"
+            :every-path="previewMap.everyPath"
+            :close-inputs="previewSettings.bindings.map"
+            :shows-keys="previewSettings.showKeys"
+            :switch-label="switchLabel"
+            ignores-locks
+            @switch="switchPreviewMap"
+            @play="previewFromPoint"
+            @close="closePreviewMap"
+        />
+    </template>
+    <ProjectsView
+        v-else
+        :store="store"
+        :environment="environment"
+        :preview-saves="previewSaves"
+        :load-sample="loadSample"
+        @open="projectId => openProjectId = projectId"
     />
-    <PlayerView
-      v-if="previewing !== null"
-      :key="previewing.newGame ?? 0"
-      v-model:settings="previewSettings"
-      :story="previewing.story"
-      :save-store="previewSaves"
-      :resume-from="previewing.resumeFrom"
-      :resumes-from-map="previewing.fromMap === true"
-      :leave-label="text.leaveLabel"
-      can-inspect
-      can-open-map
-      ignores-locks
-      skips-unread
-      @leave="leavePreview"
-      @new-game="startNewGame"
-      @map="showPreviewMap(previewing.story)"
-    />
-    <MapView
-      v-if="previewMap !== null"
-      :story="previewMap.story"
-      :progress="previewMap.drawn"
-      :close-label="text.previewLabel"
-      :every-path="previewMap.everyPath"
-      :close-inputs="previewSettings.bindings.map"
-      :shows-keys="previewSettings.showKeys"
-      :switch-label="switchLabel"
-      ignores-locks
-      @switch="switchPreviewMap"
-      @play="previewFromPoint"
-      @close="closePreviewMap"
-    />
-  </template>
-  <ProjectsView
-    v-else
-    :store="store"
-    :environment="environment"
-    :preview-saves="previewSaves"
-    :load-sample="loadSample"
-    @open="projectId => openProjectId = projectId"
-  />
-  <ShortcutsPanel v-if="isPanelOpen" />
+    <ShortcutsPanel v-if="isPanelOpen" />
 </template>

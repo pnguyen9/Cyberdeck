@@ -7,48 +7,51 @@ export const SAFE_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/
 
 /** Writes beside the target, then replaces it in one move: readers see the old file or the new one, never half of it. */
 export async function writeAtomically(path: string, content: string | Uint8Array) {
-  const temporaryPath = `${path}.${randomUUID()}.tmp`
-  try {
-    await writeFile(temporaryPath, content, { flush: true })
-    await rename(temporaryPath, path)
-  } catch (error) {
-    await unlink(temporaryPath).catch(() => undefined)
-    throw error
-  }
+    const temporaryPath = `${path}.${randomUUID()}.tmp`
+
+    try {
+        await writeFile(temporaryPath, content, { flush: true })
+        await rename(temporaryPath, path)
+    } catch (error) {
+        await unlink(temporaryPath).catch(() => undefined)
+        throw error
+    }
 }
 
 export function isJsonObject(text: string, maximumLength: number): boolean {
-  if (typeof text !== 'string' || text.length > maximumLength) {
-    return false
-  }
-  try {
-    const value: unknown = JSON.parse(text)
-    return typeof value === 'object' && value !== null && !Array.isArray(value)
-  } catch {
-    return false
-  }
+    if (typeof text !== 'string' || text.length > maximumLength) {
+        return false
+    }
+
+    try {
+        const value: unknown = JSON.parse(text)
+
+        return typeof value === 'object' && value !== null && !Array.isArray(value)
+    } catch {
+        return false
+    }
 }
 
 export function isFileError(error: unknown, code: string): boolean {
-  return error instanceof Error && 'code' in error && error.code === code
+    return error instanceof Error && 'code' in error && error.code === code
 }
 
 /** The identifier, checked to be a safe folder or file name; `kind` names it in the error. */
 export function checkedSegment(identifier: string, kind: string): string {
-  if (typeof identifier !== 'string' || !SAFE_SEGMENT.test(identifier)) {
-    throw new Error(`Invalid ${kind} identifier ${JSON.stringify(identifier)}`)
-  }
-  return identifier
+    if (typeof identifier !== 'string' || !SAFE_SEGMENT.test(identifier)) {
+        throw new Error(`Invalid ${kind} identifier ${JSON.stringify(identifier)}`)
+    }
+    return identifier
 }
 
 /** The file's text, or null when there is no such file. */
 export async function readOptional(path: string): Promise<string | null> {
-  try {
-    return await readFile(path, 'utf8')
-  } catch (error) {
-    if (isFileError(error, 'ENOENT')) {
-      return null
+    try {
+        return await readFile(path, 'utf8')
+    } catch (error) {
+        if (isFileError(error, 'ENOENT')) {
+            return null
+        }
+        throw error
     }
-    throw error
-  }
 }

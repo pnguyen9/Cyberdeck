@@ -13,52 +13,52 @@ import { emptyLaneId } from './gridSelection'
  * for a page. This component only draws: what clicks and drops mean is the storyboard's business.
  */
 const props = defineProps<{
-  level: StoryboardLevel
-  chapterTitle: string
-  focusedId: string | null
-  selectedIds: ReadonlySet<string>
-  /** The card whose text is open in the panel. */
-  editingId: string | null
-  cutIds: ReadonlySet<string>
-  dropTarget: { elementId: string; side: 'before' | 'after' } | null
-  register: (elementId: string, element: unknown) => void
-  branchColor: (branch: string) => string | undefined
-  speakerName: (speakerId: string | null) => string | null
-  decisionName: (decisionId: string) => string
-  conditionText: (condition: StoredCondition) => string
+    level: StoryboardLevel
+    chapterTitle: string
+    focusedId: string | null
+    selectedIds: ReadonlySet<string>
+    /** The card whose text is open in the panel. */
+    editingId: string | null
+    cutIds: ReadonlySet<string>
+    dropTarget: { elementId: string; side: 'before' | 'after' } | null
+    register: (elementId: string, element: unknown) => void
+    branchColor: (branch: string) => string | undefined
+    speakerName: (speakerId: string | null) => string | null
+    decisionName: (decisionId: string) => string
+    conditionText: (condition: StoredCondition) => string
 }>()
 const emit = defineEmits<{
-  pick: [elementId: string, event: MouseEvent]
-  open: [elementId: string]
-  dragStart: [elementId: string, event: DragEvent]
-  dragOver: [elementId: string, event: DragEvent]
-  drop: []
-  dragEnd: []
-  /** Shows the level of a block of the path, or the chapter's for null. */
-  goTo: [blockId: string | null]
-  /** Something dragged was dropped on an entry of the path: it goes out to that level. */
-  dropOnPath: [pathIndex: number]
+    pick: [elementId: string, event: MouseEvent]
+    open: [elementId: string]
+    dragStart: [elementId: string, event: DragEvent]
+    dragOver: [elementId: string, event: DragEvent]
+    drop: []
+    dragEnd: []
+    /** Shows the level of a block of the path, or the chapter's for null. */
+    goTo: [blockId: string | null]
+    /** Something dragged was dropped on an entry of the path: it goes out to that level. */
+    dropOnPath: [pathIndex: number]
 }>()
 
 
 const stateClasses = (elementId: string) => ({
-  focused: elementId === props.focusedId,
-  selected: props.selectedIds.has(elementId),
-  editing: elementId === props.editingId,
-  cut: props.cutIds.has(elementId),
-  'drop-before': props.dropTarget?.elementId === elementId && props.dropTarget.side === 'before',
-  'drop-after': props.dropTarget?.elementId === elementId && props.dropTarget.side === 'after',
+    focused: elementId === props.focusedId,
+    selected: props.selectedIds.has(elementId),
+    editing: elementId === props.editingId,
+    cut: props.cutIds.has(elementId),
+    'drop-before': props.dropTarget?.elementId === elementId && props.dropTarget.side === 'before',
+    'drop-after': props.dropTarget?.elementId === elementId && props.dropTarget.side === 'after',
 })
 const text = useMessages(storyboardMessages)
 const common = useMessages(commonMessages)
 /** How many routes of a block end inside it, as its mark says. */
 const endingMark = (element: Extract<LevelElement, { kind: 'block' }>) => element.allRoutesEnd
-  ? text.value.everyRouteEnds
-  : element.endingRouteCount === 0 ? null : text.value.routesEnd(element.endingRouteCount)
+    ? text.value.everyRouteEnds
+    : element.endingRouteCount === 0 ? null : text.value.routesEnd(element.endingRouteCount)
 /** Pages inside a block that no path reaches. A block that is itself unreached is already shown faded. */
 const unreachableMark = (element: Extract<LevelElement, { kind: 'block' }>) => element.isUnreachable || element.unreachablePageCount === 0
-  ? null
-  : text.value.neverReached(element.unreachablePageCount)
+    ? null
+    : text.value.neverReached(element.unreachablePageCount)
 /** Inside a loop, its one lane: what it does, said here rather than as the storyboard words it. */
 const stagingCount = (page: StoredPage) => page.commandsBefore.length + page.inlineCommands.length
 const routeCount = (element: Extract<LevelElement, { kind: 'block' }>) => element.branches.length
@@ -68,199 +68,200 @@ const routeCount = (element: Extract<LevelElement, { kind: 'block' }>) => elemen
  * more there are.
  */
 const OPTION_LINES = 3
+
 function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
-  return options.length <= OPTION_LINES ? options : options.slice(0, OPTION_LINES - 1)
+    return options.length <= OPTION_LINES ? options : options.slice(0, OPTION_LINES - 1)
 }
 </script>
 
 <template>
-  <div class="grid">
-    <nav
-      v-if="level.path.length > 0"
-      class="path"
-      :aria-label="text.blocksEntered"
-    >
-      <button
-        class="path-entry"
-        @click="emit('goTo', null)"
-        @dragover.prevent.stop
-        @drop.prevent.stop="emit('dropOnPath', 0)"
-      >{{ chapterTitle }}</button>
-      <template
-        v-for="(entry, index) in level.path"
-        :key="entry.id"
-      >
-        <span class="separator">›</span>
-        <button
-          class="path-entry"
-          :class="{ current: index === level.path.length - 1 }"
-          @click="emit('goTo', entry.id)"
-          @dragover.prevent.stop
-          @drop.prevent.stop="index < level.path.length - 1 && emit('dropOnPath', index + 1)"
+    <div class="grid">
+        <nav
+            v-if="level.path.length > 0"
+            class="path"
+            :aria-label="text.blocksEntered"
         >
-          {{ entry.kind === 'loop' ? text.loop : text.block(entry.text) }}
-        </button>
-      </template>
-    </nav>
-
-    <section
-      v-for="(lane, laneIndex) in level.lanes"
-      :key="lane.containerId ?? 'chapter'"
-      :data-lane="laneIndex"
-      class="lane"
-      :class="{ titled: lane.text !== null }"
-      :style="{ '--branch-color': branchColor(lane.branch) }"
-    >
-      <h3
-        v-if="lane.text !== null"
-        class="lane-title"
-      >{{ lane.text }}<span
-        v-if="lane.stops"
-        class="ending-mark"
-      >{{ ` ${text.laneEnds}` }}</span></h3>
-      <div class="elements">
-        <div
-          v-if="lane.elements.length === 0"
-          :id="`element-${emptyLaneId(lane.containerId)}`"
-          :ref="element => register(emptyLaneId(lane.containerId), element)"
-          class="element empty-lane"
-          :class="stateClasses(emptyLaneId(lane.containerId))"
-          role="option"
-          @click="emit('pick', emptyLaneId(lane.containerId), $event)"
-          @dragover.prevent.stop="emit('dragOver', emptyLaneId(lane.containerId), $event)"
-          @drop.prevent.stop="emit('drop')"
-        >
-          {{ text.nothingHereYet }}
-        </div>
-        <div
-          v-for="element in lane.elements"
-          :id="`element-${element.id}`"
-          :key="element.id"
-          :ref="domElement => register(element.id, domElement)"
-          class="element"
-          :class="[
-            element.kind === 'block' ? ['block', { collapsed: element.isCollapsed }] : element.entry.type,
-            stateClasses(element.id),
-            { unreachable: element.isUnreachable },
-          ]"
-          :title="element.isUnreachable ? text.unreachedTitle : undefined"
-          :style="{ '--branch-color': branchColor(element.kind === 'entry' ? element.entry.branch : lane.branch) }"
-          role="option"
-          :aria-selected="selectedIds.has(element.id)"
-          draggable="true"
-          @click="emit('pick', element.id, $event)"
-          @dblclick="emit('open', element.id)"
-          @dragstart="emit('dragStart', element.id, $event)"
-          @dragover.prevent.stop="emit('dragOver', element.id, $event)"
-          @drop.prevent.stop="emit('drop')"
-          @dragend="emit('dragEnd')"
-        >
-          <template v-if="element.kind === 'entry' && element.entry.type === 'card' && element.entry.node.type === 'page'">
-            <span class="number">{{ element.entry.number }}</span>
-            <span
-              v-if="speakerName(element.entry.node.speakerId) !== null"
-              class="speaker"
-            >{{ speakerName(element.entry.node.speakerId) }}</span>
-            <span class="text">{{ element.entry.node.text }}</span>
-            <span
-              v-if="stagingCount(element.entry.node) > 0"
-              class="staging"
-            >◧ {{ stagingCount(element.entry.node) }}</span>
-          </template>
-          <template v-else-if="element.kind === 'entry' && element.entry.type === 'card' && element.entry.node.type === 'choice'">
-            <span class="number">{{ element.entry.number }}</span>
-            <span class="speaker">{{ text.choiceOf(decisionName(element.entry.node.decisionId)) }}<template
-              v-if="element.entry.node.timeLimitMs !== undefined"
-            > · ⏱</template></span>
-            <span
-              v-for="option in shownOptions(element.entry.node.options)"
-              :key="option.id"
-              class="option"
-              :title="option.condition === null ? undefined : text.optionOfferedOnlyIf(conditionText(option.condition))"
-            >{{ option.timeout === true ? '⏱' : '›' }} {{ option.text }}<span
-              v-if="option.condition !== null"
-              class="option-condition"
-            > · if {{ conditionText(option.condition) }}</span></span>
-            <span
-              v-if="element.entry.node.options.length > OPTION_LINES"
-              class="option more-options"
-            >{{ text.moreOptions(element.entry.node.options.length - (OPTION_LINES - 1)) }}</span>
-          </template>
-          <template v-else-if="element.kind === 'entry'">
-            <span class="marker-kind">{{ MARKER_SYMBOLS[element.entry.node.type] }}</span>
-            {{ element.entry.type === 'marker' ? element.entry.text : '' }}
-          </template>
-
-          <template v-else-if="element.isCollapsed">
-            <span class="number">{{ element.numbers }}</span>
-            <span class="speaker">{{ element.node.type === 'loop' ? text.collapsedLoop : text.collapsedBranches }}</span>
-            <span class="text">{{ element.branches[0]?.text }}</span>
-            <span class="summary">
-              <template
-                v-if="element.node.type === 'condition'"
-              >{{ text.routes(routeCount(element)) }} · </template>{{ common.pageCount(element.pageCount) }}
-              <span
-                v-if="element.isEndless"
-                class="unreachable-mark"
-              >{{ text.neverStops }}</span>
-              <span
-                v-if="endingMark(element) !== null"
-                class="ending-mark"
-              >{{ endingMark(element) }}</span>
-              <span
-                v-if="unreachableMark(element) !== null"
-                class="unreachable-mark"
-              >{{ unreachableMark(element) }}</span>
-            </span>
-          </template>
-          <template v-else>
-            <span class="block-title">
-              {{ element.node.type === 'loop' ? text.loop : text.block(element.branches[0]?.text ?? '') }}
-              <span class="block-numbers">{{ element.numbers }}</span>
-              <span
-                v-if="element.isEndless"
-                class="unreachable-mark"
-              >{{ text.neverStops }}</span>
-              <span
-                v-if="endingMark(element) !== null"
-                class="ending-mark"
-              >{{ endingMark(element) }}</span>
-              <span
-                v-if="unreachableMark(element) !== null"
-                class="unreachable-mark"
-              >{{ unreachableMark(element) }}</span>
-            </span>
-            <span
-              v-for="branch in element.branches"
-              :key="branch.containerId ?? ''"
-              class="route"
-              :style="{ '--branch-color': branchColor(branch.branch) }"
+            <button
+                class="path-entry"
+                @click="emit('goTo', null)"
+                @dragover.prevent.stop
+                @drop.prevent.stop="emit('dropOnPath', 0)"
+            >{{ chapterTitle }}</button>
+            <template
+                v-for="(entry, index) in level.path"
+                :key="entry.id"
             >
-              <span
-                v-if="element.node.type === 'condition'"
-                class="route-name"
-              >{{ branch.text }}<template v-if="branch.stops"> ★</template></span>
-              <span
-                v-if="branch.elements.length === 0"
-                class="mini empty"
-              >{{ text.nothing }}</span>
-              <span
-                v-for="inner in branch.elements"
-                :key="inner.id"
-                class="mini"
-                :class="[inner.kind === 'block' ? 'nested' : inner.entry.type, { unreachable: inner.isUnreachable }]"
-              >
-                <template v-if="inner.kind === 'block'">◆ {{ inner.pageCount }}</template>
-                <template v-else-if="inner.entry.type === 'card'"><strong>{{ inner.entry.number }}</strong>
-                  {{ inner.entry.node.type === 'page' ? inner.entry.node.text : text.choice }}</template>
-                <template v-else>{{ MARKER_SYMBOLS[inner.entry.node.type] }} {{ inner.entry.text }}</template>
-              </span>
-            </span>
-          </template>
-        </div>
-      </div>
-    </section>
-  </div>
+                <span class="separator">›</span>
+                <button
+                    class="path-entry"
+                    :class="{ current: index === level.path.length - 1 }"
+                    @click="emit('goTo', entry.id)"
+                    @dragover.prevent.stop
+                    @drop.prevent.stop="index < level.path.length - 1 && emit('dropOnPath', index + 1)"
+                >
+                    {{ entry.kind === 'loop' ? text.loop : text.block(entry.text) }}
+                </button>
+            </template>
+        </nav>
+
+        <section
+            v-for="(lane, laneIndex) in level.lanes"
+            :key="lane.containerId ?? 'chapter'"
+            :data-lane="laneIndex"
+            class="lane"
+            :class="{ titled: lane.text !== null }"
+            :style="{ '--branch-color': branchColor(lane.branch) }"
+        >
+            <h3
+                v-if="lane.text !== null"
+                class="lane-title"
+            >{{ lane.text }}<span
+                v-if="lane.stops"
+                class="ending-mark"
+            >{{ ` ${text.laneEnds}` }}</span></h3>
+            <div class="elements">
+                <div
+                    v-if="lane.elements.length === 0"
+                    :id="`element-${emptyLaneId(lane.containerId)}`"
+                    :ref="element => register(emptyLaneId(lane.containerId), element)"
+                    class="element empty-lane"
+                    :class="stateClasses(emptyLaneId(lane.containerId))"
+                    role="option"
+                    @click="emit('pick', emptyLaneId(lane.containerId), $event)"
+                    @dragover.prevent.stop="emit('dragOver', emptyLaneId(lane.containerId), $event)"
+                    @drop.prevent.stop="emit('drop')"
+                >
+                    {{ text.nothingHereYet }}
+                </div>
+                <div
+                    v-for="element in lane.elements"
+                    :id="`element-${element.id}`"
+                    :key="element.id"
+                    :ref="domElement => register(element.id, domElement)"
+                    class="element"
+                    :class="[
+                        element.kind === 'block' ? ['block', { collapsed: element.isCollapsed }] : element.entry.type,
+                        stateClasses(element.id),
+                        { unreachable: element.isUnreachable },
+                    ]"
+                    :title="element.isUnreachable ? text.unreachedTitle : undefined"
+                    :style="{ '--branch-color': branchColor(element.kind === 'entry' ? element.entry.branch : lane.branch) }"
+                    role="option"
+                    :aria-selected="selectedIds.has(element.id)"
+                    draggable="true"
+                    @click="emit('pick', element.id, $event)"
+                    @dblclick="emit('open', element.id)"
+                    @dragstart="emit('dragStart', element.id, $event)"
+                    @dragover.prevent.stop="emit('dragOver', element.id, $event)"
+                    @drop.prevent.stop="emit('drop')"
+                    @dragend="emit('dragEnd')"
+                >
+                    <template v-if="element.kind === 'entry' && element.entry.type === 'card' && element.entry.node.type === 'page'">
+                        <span class="number">{{ element.entry.number }}</span>
+                        <span
+                            v-if="speakerName(element.entry.node.speakerId) !== null"
+                            class="speaker"
+                        >{{ speakerName(element.entry.node.speakerId) }}</span>
+                        <span class="text">{{ element.entry.node.text }}</span>
+                        <span
+                            v-if="stagingCount(element.entry.node) > 0"
+                            class="staging"
+                        >◧ {{ stagingCount(element.entry.node) }}</span>
+                    </template>
+                    <template v-else-if="element.kind === 'entry' && element.entry.type === 'card' && element.entry.node.type === 'choice'">
+                        <span class="number">{{ element.entry.number }}</span>
+                        <span class="speaker">{{ text.choiceOf(decisionName(element.entry.node.decisionId)) }}<template
+                            v-if="element.entry.node.timeLimitMs !== undefined"
+                        > · ⏱</template></span>
+                        <span
+                            v-for="option in shownOptions(element.entry.node.options)"
+                            :key="option.id"
+                            class="option"
+                            :title="option.condition === null ? undefined : text.optionOfferedOnlyIf(conditionText(option.condition))"
+                        >{{ option.timeout === true ? '⏱' : '›' }} {{ option.text }}<span
+                            v-if="option.condition !== null"
+                            class="option-condition"
+                        > · if {{ conditionText(option.condition) }}</span></span>
+                        <span
+                            v-if="element.entry.node.options.length > OPTION_LINES"
+                            class="option more-options"
+                        >{{ text.moreOptions(element.entry.node.options.length - (OPTION_LINES - 1)) }}</span>
+                    </template>
+                    <template v-else-if="element.kind === 'entry'">
+                        <span class="marker-kind">{{ MARKER_SYMBOLS[element.entry.node.type] }}</span>
+                        {{ element.entry.type === 'marker' ? element.entry.text : '' }}
+                    </template>
+
+                    <template v-else-if="element.isCollapsed">
+                        <span class="number">{{ element.numbers }}</span>
+                        <span class="speaker">{{ element.node.type === 'loop' ? text.collapsedLoop : text.collapsedBranches }}</span>
+                        <span class="text">{{ element.branches[0]?.text }}</span>
+                        <span class="summary">
+                            <template
+                                v-if="element.node.type === 'condition'"
+                            >{{ text.routes(routeCount(element)) }} · </template>{{ common.pageCount(element.pageCount) }}
+                            <span
+                                v-if="element.isEndless"
+                                class="unreachable-mark"
+                            >{{ text.neverStops }}</span>
+                            <span
+                                v-if="endingMark(element) !== null"
+                                class="ending-mark"
+                            >{{ endingMark(element) }}</span>
+                            <span
+                                v-if="unreachableMark(element) !== null"
+                                class="unreachable-mark"
+                            >{{ unreachableMark(element) }}</span>
+                        </span>
+                    </template>
+                    <template v-else>
+                        <span class="block-title">
+                            {{ element.node.type === 'loop' ? text.loop : text.block(element.branches[0]?.text ?? '') }}
+                            <span class="block-numbers">{{ element.numbers }}</span>
+                            <span
+                                v-if="element.isEndless"
+                                class="unreachable-mark"
+                            >{{ text.neverStops }}</span>
+                            <span
+                                v-if="endingMark(element) !== null"
+                                class="ending-mark"
+                            >{{ endingMark(element) }}</span>
+                            <span
+                                v-if="unreachableMark(element) !== null"
+                                class="unreachable-mark"
+                            >{{ unreachableMark(element) }}</span>
+                        </span>
+                        <span
+                            v-for="branch in element.branches"
+                            :key="branch.containerId ?? ''"
+                            class="route"
+                            :style="{ '--branch-color': branchColor(branch.branch) }"
+                        >
+                            <span
+                                v-if="element.node.type === 'condition'"
+                                class="route-name"
+                            >{{ branch.text }}<template v-if="branch.stops"> ★</template></span>
+                            <span
+                                v-if="branch.elements.length === 0"
+                                class="mini empty"
+                            >{{ text.nothing }}</span>
+                            <span
+                                v-for="inner in branch.elements"
+                                :key="inner.id"
+                                class="mini"
+                                :class="[inner.kind === 'block' ? 'nested' : inner.entry.type, { unreachable: inner.isUnreachable }]"
+                            >
+                                <template v-if="inner.kind === 'block'">◆ {{ inner.pageCount }}</template>
+                                <template v-else-if="inner.entry.type === 'card'"><strong>{{ inner.entry.number }}</strong>
+                                    {{ inner.entry.node.type === 'page' ? inner.entry.node.text : text.choice }}</template>
+                                <template v-else>{{ MARKER_SYMBOLS[inner.entry.node.type] }} {{ inner.entry.text }}</template>
+                            </span>
+                        </span>
+                    </template>
+                </div>
+            </div>
+        </section>
+    </div>
 </template>
 
 <style scoped>

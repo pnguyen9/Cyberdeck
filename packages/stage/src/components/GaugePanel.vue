@@ -19,113 +19,119 @@ const emit = defineEmits<{ sizes: [sizes: GaugeStackSizes] }>()
 
 /** The insets the styles place the stacks with. */
 const insetStyle = {
-  '--gauge-top': `${String(GAUGE_INSET.top)}px`,
-  '--gauge-side': `${String(GAUGE_INSET.side)}px`,
-  '--gauge-above-menu': `${String(GAUGE_INSET.aboveMenu)}px`,
+    '--gauge-top': `${String(GAUGE_INSET.top)}px`,
+    '--gauge-side': `${String(GAUGE_INSET.side)}px`,
+    '--gauge-above-menu': `${String(GAUGE_INSET.aboveMenu)}px`,
 }
 
 const COLORS: Readonly<Record<GaugeColor, string>> = {
-  green: '#5fd97a',
-  blue: '#6cb8ff',
-  red: '#ff6b6b',
-  gold: '#f2c94c',
-  purple: '#b48cff',
-  pink: '#ff8cc6',
+    green: '#5fd97a',
+    blue: '#6cb8ff',
+    red: '#ff6b6b',
+    gold: '#f2c94c',
+    purple: '#b48cff',
+    pink: '#ff8cc6',
 }
 
 function colorOf(gauge: ShownGauge): string {
-  if (gauge.color !== null) {
-    return COLORS[gauge.color]
-  }
-  return gauge.share > 0.5 ? COLORS.green : gauge.share > 0.2 ? COLORS.gold : COLORS.red
+    if (gauge.color !== null) {
+        return COLORS[gauge.color]
+    }
+    return gauge.share > 0.5 ? COLORS.green : gauge.share > 0.2 ? COLORS.gold : COLORS.red
 }
 
 const text = useMessages(playerMessages)
 
 const corners = computed(() => {
-  const shown = GAUGE_PLACES
-    .map(place => ({ place, gauges: props.gauges.filter(gauge => gauge.place === place) }))
-    .filter(corner => corner.gauges.length > 0)
-  const sideOf = (place: string) => place.split(' ')[1]
-  return shown.map(corner => ({
-    ...corner,
-    sharesSide: shown.some(other => other !== corner && sideOf(other.place) === sideOf(corner.place)),
-  }))
+    const shown = GAUGE_PLACES
+        .map(place => ({ place, gauges: props.gauges.filter(gauge => gauge.place === place) }))
+        .filter(corner => corner.gauges.length > 0)
+    const sideOf = (place: string) => place.split(' ')[1]
+
+    return shown.map(corner => ({
+        ...corner,
+        sharesSide: shown.some(other => other !== corner && sideOf(other.place) === sideOf(corner.place)),
+    }))
 })
 
 /** The stacks shown, measured as they grow or shrink. */
 const cornerElements = new Map<GaugePlace, HTMLElement>()
 const observer = new ResizeObserver(emitSizes)
+
 onUnmounted(() => observer.disconnect())
 
 function keepCorner(place: GaugePlace, element: unknown) {
-  const previous = cornerElements.get(place)
-  if (element === previous) {
-    return
-  }
-  if (previous !== undefined) {
-    observer.unobserve(previous)
-    cornerElements.delete(place)
-  }
-  if (element instanceof HTMLElement) {
-    cornerElements.set(place, element)
-    observer.observe(element)
-  } else {
-    emitSizes()
-  }
+    const previous = cornerElements.get(place)
+
+    if (element === previous) {
+        return
+    }
+
+    if (previous !== undefined) {
+        observer.unobserve(previous)
+        cornerElements.delete(place)
+    }
+
+    if (element instanceof HTMLElement) {
+        cornerElements.set(place, element)
+        observer.observe(element)
+    } else {
+        emitSizes()
+    }
 }
 
 function emitSizes() {
-  const sizes: GaugeStackSizes = {}
-  for (const [place, element] of cornerElements) {
-    sizes[place] = { width: element.offsetWidth, height: element.offsetHeight }
-  }
-  emit('sizes', sizes)
+    const sizes: GaugeStackSizes = {}
+
+    for (const [place, element] of cornerElements) {
+        sizes[place] = { width: element.offsetWidth, height: element.offsetHeight }
+    }
+    emit('sizes', sizes)
 }
 </script>
 
 <template>
-  <div
-    class="gauges"
-    :class="{ 'less-motion': lessMotion }"
-    :style="insetStyle"
-  >
     <div
-      v-for="corner in corners"
-      :key="corner.place"
-      :ref="element => keepCorner(corner.place, element)"
-      class="corner"
-      :class="[corner.place.replace(' ', '-'), { 'shares-side': corner.sharesSide }]"
+        class="gauges"
+        :class="{ 'less-motion': lessMotion }"
+        :style="insetStyle"
     >
-      <div
-        v-for="gauge in corner.gauges"
-        :key="gauge.counterId"
-        class="gauge"
-        role="meter"
-        :aria-label="gauge.label"
-        aria-valuemin="0"
-        aria-valuemax="100"
-        :aria-valuenow="Math.round(gauge.share * 100)"
-        :aria-valuetext="gauge.numbers === null
-          ? text.gaugePercent(Math.round(gauge.share * 100))
-          : text.gaugeNumbers(gauge.numbers.held, gauge.numbers.maximum)"
-      >
-        <div class="heading">
-          <span class="label">{{ gauge.label }}</span>
-          <span
-            v-if="gauge.numbers !== null"
-            class="numbers"
-          >{{ gauge.numbers.held }} / {{ gauge.numbers.maximum }}</span>
+        <div
+            v-for="corner in corners"
+            :key="corner.place"
+            :ref="element => keepCorner(corner.place, element)"
+            class="corner"
+            :class="[corner.place.replace(' ', '-'), { 'shares-side': corner.sharesSide }]"
+        >
+            <div
+                v-for="gauge in corner.gauges"
+                :key="gauge.counterId"
+                class="gauge"
+                role="meter"
+                :aria-label="gauge.label"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                :aria-valuenow="Math.round(gauge.share * 100)"
+                :aria-valuetext="gauge.numbers === null
+                    ? text.gaugePercent(Math.round(gauge.share * 100))
+                    : text.gaugeNumbers(gauge.numbers.held, gauge.numbers.maximum)"
+            >
+                <div class="heading">
+                    <span class="label">{{ gauge.label }}</span>
+                    <span
+                        v-if="gauge.numbers !== null"
+                        class="numbers"
+                    >{{ gauge.numbers.held }} / {{ gauge.numbers.maximum }}</span>
+                </div>
+                <div class="track">
+                    <div
+                        class="fill"
+                        :style="{ transform: `scaleX(${gauge.share})`, background: colorOf(gauge) }"
+                    />
+                </div>
+            </div>
         </div>
-        <div class="track">
-          <div
-            class="fill"
-            :style="{ transform: `scaleX(${gauge.share})`, background: colorOf(gauge) }"
-          />
-        </div>
-      </div>
     </div>
-  </div>
 </template>
 
 <style scoped>

@@ -23,17 +23,17 @@ const { now, scheduler } = usePageTime()
 
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
 const pin = usePinDialog({
-  locks: props.locks,
-  profile: props.profile,
-  purpose: props.purpose,
-  messages: () => text.value,
-  now,
-  scheduler,
-  isDesktop: useAboutApp()?.howItRuns === 'desktop',
-  operatingSystem: useSystemFacts().operatingSystem,
-  hasCoarsePointer: useMediaQueries()('(pointer: coarse)')?.matches === true,
-  screen: createBrowserPinScreen({ dialog: () => dialog.value, field: () => input.value }),
-  done: message => emit('done', message),
+    locks: props.locks,
+    profile: props.profile,
+    purpose: props.purpose,
+    messages: () => text.value,
+    now,
+    scheduler,
+    isDesktop: useAboutApp()?.howItRuns === 'desktop',
+    operatingSystem: useSystemFacts().operatingSystem,
+    hasCoarsePointer: useMediaQueries()('(pointer: coarse)')?.matches === true,
+    screen: createBrowserPinScreen({ dialog: () => dialog.value, field: () => input.value }),
+    done: message => emit('done', message),
 })
 const { step, entry, errorMessage, isChecking, isBlocked, canSubmit, waitEnds, countdown } = pin
 const { title, hint, fieldLabel, waitMessage, forgotText, inputMode } = pin
@@ -46,155 +46,155 @@ onMounted(pin.open)
  * the field again: it is set here.
  */
 function type(field: HTMLInputElement) {
-  pin.type(field.value)
-  field.value = entry.value
+    pin.type(field.value)
+    field.value = entry.value
 }
 
 function onCancel(event: Event) {
-  if (isChecking.value) {
-    event.preventDefault()
-  }
+    if (isChecking.value) {
+        event.preventDefault()
+    }
 }
 
 function onBackdropClick(event: MouseEvent) {
-  if (!isChecking.value) {
-    backdrop.onClick(event)
-  }
+    if (!isChecking.value) {
+        backdrop.onClick(event)
+    }
 }
 </script>
 
 <template>
-  <dialog
-    ref="dialog"
-    class="pin-dialog"
-    aria-labelledby="pin-title"
-    aria-describedby="pin-hint"
-    @close="emit('close')"
-    @cancel="onCancel"
-    @pointerdown="backdrop.onPointerDown"
-    @click="onBackdropClick"
-    @keydown.stop
-  >
-    <h2 id="pin-title">{{ title }}</h2>
-    <p
-      id="pin-hint"
-      class="hint"
-    >{{ hint }}</p>
-
-    <div
-      v-if="step === 'choice'"
-      class="actions stacked"
+    <dialog
+        ref="dialog"
+        class="pin-dialog"
+        aria-labelledby="pin-title"
+        aria-describedby="pin-hint"
+        @close="emit('close')"
+        @cancel="onCancel"
+        @pointerdown="backdrop.onPointerDown"
+        @click="onBackdropClick"
+        @keydown.stop
     >
-      <button
-        type="button"
-        class="button primary"
-        @click="begin('change')"
-      >{{ text.change }}</button>
-      <button
-        type="button"
-        class="button danger"
-        @click="begin('remove')"
-      >{{ text.remove }}</button>
-      <button
-        type="button"
-        class="button"
-        @click="close"
-      >{{ text.cancel }}</button>
-    </div>
-
-    <form
-      v-else
-      class="pin-form"
-      @submit.prevent="submit"
-    >
-      <label class="pin-field">
-        <span>{{ fieldLabel }}</span>
-        <!-- A text field shown as dots, not a password one: browsers then offer no password to save. -->
-        <input
-          ref="input"
-          :key="step"
-          class="pin-input"
-          :value="entry"
-          type="text"
-          :inputmode="inputMode"
-          pattern="[0-9]*"
-          :maxlength="PIN_LENGTH"
-          autocomplete="off"
-          autocapitalize="off"
-          spellcheck="false"
-          :disabled="isBlocked"
-          :aria-invalid="errorMessage !== null"
-          aria-describedby="pin-problem"
-          @input="type($event.target as HTMLInputElement)"
-        >
-      </label>
-      <div
-        class="keypad"
-        role="group"
-        :aria-label="text.digits"
-      >
-        <button
-          v-for="digit in DIGITS"
-          :key="digit"
-          type="button"
-          class="key"
-          :disabled="isBlocked"
-          @click="press(digit)"
-        >{{ digit }}</button>
-        <button
-          type="button"
-          class="key"
-          :aria-label="text.eraseDigit"
-          :title="text.eraseDigit"
-          :disabled="isBlocked || entry === ''"
-          @click="eraseDigit"
-        >⌫</button>
-        <button
-          type="button"
-          class="key"
-          :disabled="isBlocked"
-          @click="press('0')"
-        >0</button>
-        <button
-          type="submit"
-          class="key confirm"
-          :disabled="!canSubmit"
-        >{{ text.confirm }}</button>
-      </div>
-      <div id="pin-problem">
-        <template v-if="waitEnds !== null">
-          <p
-            class="error"
-            role="status"
-          >{{ waitMessage }}</p>
-          <p
-            class="countdown"
-            aria-hidden="true"
-          >{{ countdown }}</p>
-        </template>
+        <h2 id="pin-title">{{ title }}</h2>
         <p
-          v-else-if="errorMessage !== null"
-          class="error"
-          role="alert"
-        >{{ errorMessage }}</p>
-      </div>
-      <details
-        v-if="forgotText !== null"
-        class="forgot"
-      >
-        <summary>{{ text.forgot }}</summary>
-        <p>{{ forgotText }}</p>
-      </details>
-      <div class="actions">
-        <button
-          type="button"
-          class="button"
-          :disabled="isChecking"
-          @click="close"
-        >{{ text.cancel }}</button>
-      </div>
-    </form>
-  </dialog>
+            id="pin-hint"
+            class="hint"
+        >{{ hint }}</p>
+
+        <div
+            v-if="step === 'choice'"
+            class="actions stacked"
+        >
+            <button
+                type="button"
+                class="button primary"
+                @click="begin('change')"
+            >{{ text.change }}</button>
+            <button
+                type="button"
+                class="button danger"
+                @click="begin('remove')"
+            >{{ text.remove }}</button>
+            <button
+                type="button"
+                class="button"
+                @click="close"
+            >{{ text.cancel }}</button>
+        </div>
+
+        <form
+            v-else
+            class="pin-form"
+            @submit.prevent="submit"
+        >
+            <label class="pin-field">
+                <span>{{ fieldLabel }}</span>
+                <!-- A text field shown as dots, not a password one: browsers then offer no password to save. -->
+                <input
+                    ref="input"
+                    :key="step"
+                    class="pin-input"
+                    :value="entry"
+                    type="text"
+                    :inputmode="inputMode"
+                    pattern="[0-9]*"
+                    :maxlength="PIN_LENGTH"
+                    autocomplete="off"
+                    autocapitalize="off"
+                    spellcheck="false"
+                    :disabled="isBlocked"
+                    :aria-invalid="errorMessage !== null"
+                    aria-describedby="pin-problem"
+                    @input="type($event.target as HTMLInputElement)"
+                >
+            </label>
+            <div
+                class="keypad"
+                role="group"
+                :aria-label="text.digits"
+            >
+                <button
+                    v-for="digit in DIGITS"
+                    :key="digit"
+                    type="button"
+                    class="key"
+                    :disabled="isBlocked"
+                    @click="press(digit)"
+                >{{ digit }}</button>
+                <button
+                    type="button"
+                    class="key"
+                    :aria-label="text.eraseDigit"
+                    :title="text.eraseDigit"
+                    :disabled="isBlocked || entry === ''"
+                    @click="eraseDigit"
+                >⌫</button>
+                <button
+                    type="button"
+                    class="key"
+                    :disabled="isBlocked"
+                    @click="press('0')"
+                >0</button>
+                <button
+                    type="submit"
+                    class="key confirm"
+                    :disabled="!canSubmit"
+                >{{ text.confirm }}</button>
+            </div>
+            <div id="pin-problem">
+                <template v-if="waitEnds !== null">
+                    <p
+                        class="error"
+                        role="status"
+                    >{{ waitMessage }}</p>
+                    <p
+                        class="countdown"
+                        aria-hidden="true"
+                    >{{ countdown }}</p>
+                </template>
+                <p
+                    v-else-if="errorMessage !== null"
+                    class="error"
+                    role="alert"
+                >{{ errorMessage }}</p>
+            </div>
+            <details
+                v-if="forgotText !== null"
+                class="forgot"
+            >
+                <summary>{{ text.forgot }}</summary>
+                <p>{{ forgotText }}</p>
+            </details>
+            <div class="actions">
+                <button
+                    type="button"
+                    class="button"
+                    :disabled="isChecking"
+                    @click="close"
+                >{{ text.cancel }}</button>
+            </div>
+        </form>
+    </dialog>
 </template>
 
 <style scoped>

@@ -3,38 +3,41 @@ import { required } from '../required'
 
 /** A list of nodes being played, and the index of the next node to play in it. */
 export interface Frame {
-  nodes: StoredNode[]
-  index: number
-  /** The body of a loop: played again from its start once finished. */
-  repeats?: boolean
-  /** The play node that started this scene, whose frame goes on once the scene is over. */
-  playId?: string
+    nodes: StoredNode[]
+    index: number
+    /** The body of a loop: played again from its start once finished. */
+    repeats?: boolean
+    /** The play node that started this scene, whose frame goes on once the scene is over. */
+    playId?: string
 }
 
 /** Frames advance as nodes are played: stops keep their own copies. Node lists are never modified, so they are shared. */
 export function copyFrames(frames: readonly Frame[]): Frame[] {
-  return frames.map(frame => ({ ...frame }))
+    return frames.map(frame => ({ ...frame }))
 }
 
 /** The frames from `nodes` down to the node, each pointing at the node that leads further down. */
 export function framesLeadingTo(nodes: StoredNode[], nodeId: string): Frame[] | null {
-  for (const [index, node] of nodes.entries()) {
-    if (node.id === nodeId) {
-      return [{ nodes, index }]
+    for (const [index, node] of nodes.entries()) {
+        if (node.id === nodeId) {
+            return [{ nodes, index }]
+        }
+
+        for (const list of innerListsOf(node)) {
+            const innerFrames = framesLeadingTo(list.nodes, nodeId)
+
+            if (innerFrames !== null) {
+                const [listFrame, ...deeperFrames] = innerFrames
+
+                return [
+                    { nodes, index: index + 1 },
+                    { ...required(listFrame), ...(node.type === 'loop' ? { repeats: true } : {}) },
+                    ...deeperFrames,
+                ]
+            }
+        }
     }
-    for (const list of innerListsOf(node)) {
-      const innerFrames = framesLeadingTo(list.nodes, nodeId)
-      if (innerFrames !== null) {
-        const [listFrame, ...deeperFrames] = innerFrames
-        return [
-          { nodes, index: index + 1 },
-          { ...required(listFrame), ...(node.type === 'loop' ? { repeats: true } : {}) },
-          ...deeperFrames,
-        ]
-      }
-    }
-  }
-  return null
+    return null
 }
 
 /**
@@ -42,22 +45,24 @@ export function framesLeadingTo(nodes: StoredNode[], nodeId: string): Frame[] | 
  * passed, so that the scene comes back after it. Null when the path no longer leads there.
  */
 export function framesAlong(
-  chapterNodes: StoredNode[],
-  path: readonly string[],
-  scenes: ReadonlyMap<string, ChapterDocument>,
+    chapterNodes: StoredNode[],
+    path: readonly string[],
+    scenes: ReadonlyMap<string, ChapterDocument>,
 ): Frame[] | null {
-  let frames = framesLeadingTo(chapterNodes, path[0] ?? '')
-  for (const nodeId of path.slice(1)) {
-    const playFrame = frames?.at(-1)
-    const play = playFrame?.nodes[playFrame.index]
-    const scene = play?.type === 'play' ? scenes.get(play.sceneId) : undefined
-    const sceneFrames = scene === undefined ? null : framesLeadingTo(scene.nodes, nodeId)
-    if (frames === null || playFrame === undefined || play === undefined || sceneFrames === null) {
-      return null
+    let frames = framesLeadingTo(chapterNodes, path[0] ?? '')
+
+    for (const nodeId of path.slice(1)) {
+        const playFrame = frames?.at(-1)
+        const play = playFrame?.nodes[playFrame.index]
+        const scene = play?.type === 'play' ? scenes.get(play.sceneId) : undefined
+        const sceneFrames = scene === undefined ? null : framesLeadingTo(scene.nodes, nodeId)
+
+        if (frames === null || playFrame === undefined || play === undefined || sceneFrames === null) {
+            return null
+        }
+        playFrame.index++
+        required(sceneFrames[0]).playId = play.id
+        frames = [...frames, ...sceneFrames]
     }
-    playFrame.index++
-    required(sceneFrames[0]).playId = play.id
-    frames = [...frames, ...sceneFrames]
-  }
-  return frames
+    return frames
 }

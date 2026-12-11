@@ -6,14 +6,15 @@ import type { Environment } from './storyFormat'
  * prefix of its own keeps the identifiers apart from those another counting environment made.
  */
 export function countingEnvironment(
-  { date = '2026-01-01T00:00:00.000Z', idPrefix = 'id' }: { date?: string; idPrefix?: string } = {},
+    { date = '2026-01-01T00:00:00.000Z', idPrefix = 'id' }: { date?: string; idPrefix?: string } = {},
 ): Environment {
-  let count = 0
-  return {
-    createId: () => {
-      count += 1
-      return `${idPrefix}-${String(count)}`
-    },
-    now: () => date,
-  }
+    let count = 0
+
+    return {
+        createId: () => {
+            count += 1
+            return `${idPrefix}-${String(count)}`
+        },
+        now: () => date,
+    }
 }

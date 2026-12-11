@@ -6,60 +6,64 @@ import { isHexColour } from './appLook'
 
 /** A colour picked from the system's picker, or typed as `#rrggbb` for those who would rather use the keyboard. */
 const colour = defineModel<string>({ required: true })
+
 defineProps<{ label: string }>()
 const text = useMessages(lookMessages)
 const helpId = useId()
 
 const typed = ref(colour.value)
+
 watch(colour, value => {
-  typed.value = value
+    typed.value = value
 })
 /** What is typed, with its `#` added when left out. */
 const candidate = computed(() => {
-  const trimmed = typed.value.trim()
-  return trimmed.startsWith('#') ? trimmed : `#${trimmed}`
+    const trimmed = typed.value.trim()
+
+    return trimmed.startsWith('#') ? trimmed : `#${trimmed}`
 })
 const isValid = computed(() => isHexColour(candidate.value))
 
 function onTyped(value: string) {
-  typed.value = value
-  if (isValid.value) {
-    colour.value = candidate.value.toLowerCase()
-  }
+    typed.value = value
+
+    if (isValid.value) {
+        colour.value = candidate.value.toLowerCase()
+    }
 }
 </script>
 
 <template>
-  <div class="colour-field">
-    <label class="picker">
-      <input
-        type="color"
-        :value="colour"
-        @input="colour = ($event.target as HTMLInputElement).value"
-      >
-      <span>{{ label }}</span>
-    </label>
-    <label class="typed">
-      <span class="format">{{ text.asHex }}</span>
-      <input
-        class="hex"
-        :value="typed"
-        :aria-label="text.hexadecimal(label)"
-        :aria-invalid="!isValid"
-        :aria-describedby="isValid ? undefined : helpId"
-        maxlength="7"
-        spellcheck="false"
-        autocomplete="off"
-        @input="onTyped(($event.target as HTMLInputElement).value)"
-        @blur="typed = colour"
-      >
-    </label>
-    <span
-      v-if="!isValid"
-      :id="helpId"
-      class="invalid"
-    >{{ text.notHex }}</span>
-  </div>
+    <div class="colour-field">
+        <label class="picker">
+            <input
+                type="color"
+                :value="colour"
+                @input="colour = ($event.target as HTMLInputElement).value"
+            >
+            <span>{{ label }}</span>
+        </label>
+        <label class="typed">
+            <span class="format">{{ text.asHex }}</span>
+            <input
+                class="hex"
+                :value="typed"
+                :aria-label="text.hexadecimal(label)"
+                :aria-invalid="!isValid"
+                :aria-describedby="isValid ? undefined : helpId"
+                maxlength="7"
+                spellcheck="false"
+                autocomplete="off"
+                @input="onTyped(($event.target as HTMLInputElement).value)"
+                @blur="typed = colour"
+            >
+        </label>
+        <span
+            v-if="!isValid"
+            :id="helpId"
+            class="invalid"
+        >{{ text.notHex }}</span>
+    </div>
 </template>
 
 <style scoped>

@@ -33,87 +33,96 @@ let frameTimer: ScheduledTask | undefined
 let showing = 0
 
 function draw(decoded: DecodedAnimation, frameIndex: number) {
-  const context = canvas.value?.getContext('2d')
-  if (context == null) {
-    return
-  }
-  context.clearRect(0, 0, decoded.width, decoded.height)
-  context.drawImage(required(decoded.frames[frameIndex], 'frame').bitmap, 0, 0)
+    const context = canvas.value?.getContext('2d')
+
+    if (context == null) {
+        return
+    }
+    context.clearRect(0, 0, decoded.width, decoded.height)
+    context.drawImage(required(decoded.frames[frameIndex], 'frame').bitmap, 0, 0)
 }
 
 /** Plays from the first frame, as many times as the file says. The last frame stays. */
 function play(decoded: DecodedAnimation, round = 0, frameIndex = 0) {
-  draw(decoded, frameIndex)
-  const isLastFrame = frameIndex === decoded.frames.length - 1
-  if (isLastFrame && round >= decoded.repetitions) {
-    return
-  }
-  frameTimer = scheduler.start(
-    () => play(decoded, isLastFrame ? round + 1 : round, isLastFrame ? 0 : frameIndex + 1),
-    required(decoded.frames[frameIndex], 'frame').durationMs,
-  )
+    draw(decoded, frameIndex)
+    const isLastFrame = frameIndex === decoded.frames.length - 1
+
+    if (isLastFrame && round >= decoded.repetitions) {
+        return
+    }
+    frameTimer = scheduler.start(
+        () => play(decoded, isLastFrame ? round + 1 : round, isLastFrame ? 0 : frameIndex + 1),
+        required(decoded.frames[frameIndex], 'frame').durationMs,
+    )
 }
 
 function show(url: string, decoded: DecodedAnimation | null) {
-  frameTimer?.cancel()
-  const before = shown.value
-  shown.value = { url, animation: decoded }
-  if (before !== null) {
-    pictures.releaseAnimation(before.url)
-  }
+    frameTimer?.cancel()
+    const before = shown.value
+
+    shown.value = { url, animation: decoded }
+
+    if (before !== null) {
+        pictures.releaseAnimation(before.url)
+    }
 }
 
 watch(() => props.url, async url => {
-  const thisShowing = ++showing
-  const ready = pictures.readyPicture(url)
-  const decoded = ready !== undefined ? ready : await pictures.readiedPicture(url)
-  if (thisShowing !== showing) {
-    pictures.releaseAnimation(url)
-    return
-  }
-  show(url, decoded)
-  if (decoded === null) {
-    return
-  }
-  await nextTick()
-  if (thisShowing !== showing) {
-    return
-  }
-  if (lessMotion?.value ?? systemAsksLessMotion(mediaQueries)) {
-    // Less motion: a picture that plays once shows where it ends, one that loops where it starts.
-    draw(decoded, Number.isFinite(decoded.repetitions) ? decoded.frames.length - 1 : 0)
-  } else {
-    play(decoded)
-  }
+    const thisShowing = ++showing
+    const ready = pictures.readyPicture(url)
+    const decoded = ready !== undefined ? ready : await pictures.readiedPicture(url)
+
+    if (thisShowing !== showing) {
+        pictures.releaseAnimation(url)
+        return
+    }
+    show(url, decoded)
+
+    if (decoded === null) {
+        return
+    }
+    await nextTick()
+
+    if (thisShowing !== showing) {
+        return
+    }
+
+    if (lessMotion?.value ?? systemAsksLessMotion(mediaQueries)) {
+        // Less motion: a picture that plays once shows where it ends, one that loops where it starts.
+        draw(decoded, Number.isFinite(decoded.repetitions) ? decoded.frames.length - 1 : 0)
+    } else {
+        play(decoded)
+    }
 }, { immediate: true })
 
 onBeforeUnmount(() => {
-  frameTimer?.cancel()
-  showing++
-  if (shown.value !== null) {
-    pictures.releaseAnimation(shown.value.url)
-  }
+    frameTimer?.cancel()
+    showing++
+
+    if (shown.value !== null) {
+        pictures.releaseAnimation(shown.value.url)
+    }
 })
 </script>
 
 <template>
-  <canvas
-    v-if="shown?.animation != null"
-    :key="shown.url"
-    ref="canvas"
-    :width="shown.animation.width"
-    :height="shown.animation.height"
-    :role="alt === '' ? undefined : 'img'"
-    :aria-label="alt === '' ? undefined : alt"
-    :aria-hidden="alt === '' ? 'true' : undefined"
-  />
-  <img
-    v-else
-    :class="{ pending: shown === null }"
-    :src="shown?.url ?? url"
-    :alt="alt"
-    draggable="false"
-  >
+    <canvas
+        v-if="shown?.animation != null"
+        :key="shown.url"
+        ref="canvas"
+        :width="shown.animation.width"
+        :height="shown.animation.height"
+        :role="alt === '' ? undefined : 'img'"
+        :aria-label="alt === '' ? undefined : alt"
+        :aria-hidden="alt === '' ? 'true' : undefined"
+    />
+    <img
+        v-else
+        :class="{ pending: shown === null }"
+        :src="shown?.url ?? url"
+        :alt="alt"
+        draggable="false"
+    >
 </template>
 
 <style scoped>

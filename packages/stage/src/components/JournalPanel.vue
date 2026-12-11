@@ -22,69 +22,70 @@ const journal = computed(() => journalOf(props.story.project, props.snapshot, pr
 const isEmpty = computed(() => journal.value.entries.length === 0 && journal.value.endings === null)
 /** Nothing in the journal is a control: the keyboard scrolls the entries themselves. */
 const entries = useTemplateRef<HTMLElement>('entries')
+
 useDialogFocus(() => entries.value)
 </script>
 
 <template>
-  <div
-    class="overlay"
-    role="dialog"
-    :aria-label="text.journal"
-    @click.stop
-    @wheel.stop
-    @keydown="keepScrollingKeys"
-  >
-    <header class="overlay-header">
-      <h2 id="journal-title">{{ text.journal }}</h2>
-      <button
-        class="close-button"
-        @click="emit('close')"
-      >{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
-    </header>
     <div
-      ref="entries"
-      class="entries panel-focus"
-      tabindex="0"
-      aria-labelledby="journal-title"
+        class="overlay"
+        role="dialog"
+        :aria-label="text.journal"
+        @click.stop
+        @wheel.stop
+        @keydown="keepScrollingKeys"
     >
-      <p
-        v-if="isEmpty"
-        class="empty"
-      >{{ text.journalEmpty }}</p>
-      <section
-        v-for="entry in journal.entries"
-        :key="entry.id"
-        class="entry"
-      >
-        <h3>{{ entry.name }}</h3>
-        <ul
-          v-if="entry.kind === 'decision'"
-          class="items"
+        <header class="overlay-header">
+            <h2 id="journal-title">{{ text.journal }}</h2>
+            <button
+                class="close-button"
+                @click="emit('close')"
+            >{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
+        </header>
+        <div
+            ref="entries"
+            class="entries panel-focus"
+            tabindex="0"
+            aria-labelledby="journal-title"
         >
-          <li
-            v-for="item in entry.items"
-            :key="item"
-          >{{ item }}</li>
-        </ul>
-        <p
-          v-else
-          class="count"
-        >{{ entry.items[0] }}</p>
-      </section>
-      <section
-        v-if="journal.endings !== null"
-        class="entry"
-      >
-        <h3>{{ text.endingsReached(journal.endings.reached.length, journal.endings.total) }}</h3>
-        <ul class="items">
-          <li
-            v-for="ending in journal.endings.reached"
-            :key="ending"
-          >★ {{ ending }}</li>
-        </ul>
-      </section>
+            <p
+                v-if="isEmpty"
+                class="empty"
+            >{{ text.journalEmpty }}</p>
+            <section
+                v-for="entry in journal.entries"
+                :key="entry.id"
+                class="entry"
+            >
+                <h3>{{ entry.name }}</h3>
+                <ul
+                    v-if="entry.kind === 'decision'"
+                    class="items"
+                >
+                    <li
+                        v-for="item in entry.items"
+                        :key="item"
+                    >{{ item }}</li>
+                </ul>
+                <p
+                    v-else
+                    class="count"
+                >{{ entry.items[0] }}</p>
+            </section>
+            <section
+                v-if="journal.endings !== null"
+                class="entry"
+            >
+                <h3>{{ text.endingsReached(journal.endings.reached.length, journal.endings.total) }}</h3>
+                <ul class="items">
+                    <li
+                        v-for="ending in journal.endings.reached"
+                        :key="ending"
+                    >★ {{ ending }}</li>
+                </ul>
+            </section>
+        </div>
     </div>
-  </div>
 </template>
 
 <style scoped>

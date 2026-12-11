@@ -1224,3 +1224,14 @@ One line per task, added in the task's own commit.
   maintainer, `FONT_STACKS` in `stage/src/look/appLook.ts` (left on system fonts): recommended, put the bundled
   fonts first in `readable` ('Atkinson Hyperlegible') and `serif` (Gelasio), at no size cost since they ship
   already, and keep `system` and `mono` on the system's fonts. Next: the @stylistic task.
+- Code layout through @stylistic (2026-12-11): `@stylistic/eslint-plugin` 5.10.0 added with the plan's rules (4-space
+  indent, `vue/script-indent` in `.vue` files, one argument per line, blank lines around blocks) and `max-len` 160
+  (ignoreUrls, string-only lines and the message files kept); `eslint.config.mjs` itself laid out by them. No code
+  generator writes linted source (the scripts write checksums, guide.md, an HTML redirect and a packaged
+  `package.json`), so none changed. `eslint --fix` reformatted 645 files; hand fixes: 73 `,)` left by the fixer
+  where a trailing comma met the closing parenthesis (removed), one 218-column test line split, 41 line comments
+  and 6 block comments right after an opening bracket shifted to the code's depth. Tests: 1112 (unchanged);
+  typecheck and `npx eslint .` clean of errors, 33 warnings (was 32: StoryboardGrid.vue now 504 lines against
+  the 500 `max-lines` warning). Web checks run (port offset 19): editor-web, library-web, samples-shelf, styles,
+  plain-prose, sample-knee-deep, minigame-battle, languages, all passing; desktop checks not run (not reachable
+  from layout). Next: the re-audit (phase A gate).

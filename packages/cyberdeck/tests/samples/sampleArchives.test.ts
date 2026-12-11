@@ -7,35 +7,37 @@ const samplesFolder = join(import.meta.dirname, '..', '..', '..', '..', 'docs', 
 const source = required(SAMPLES.find(sample => sample.id === 'pairs'))
 
 describe('the samples built', () => {
-  it('give the same identifiers each time, and the exported date the build gives', async () => {
-    const first = await buildSample(source, samplesFolder, new Date('2026-11-17T10:00:00Z'))
-    const second = await buildSample(source, samplesFolder, new Date('2026-11-18T10:00:00Z'))
-    const [one, two] = await Promise.all([readGameArchive(first.archive), readGameArchive(second.archive)])
-    expect(one.manifest.project.id).toBe('sample-pairs')
-    expect(one.manifest.project.id).toBe(two.manifest.project.id)
-    expect(one.manifest.chapters.map(chapter => chapter.id)).toEqual(two.manifest.chapters.map(chapter => chapter.id))
-    expect(Object.keys(one.manifest.assetFiles)).toEqual(Object.keys(two.manifest.assetFiles))
-    expect(one.manifest.exportedAt).toBe('2026-11-17T10:00:00.000Z')
-    expect(two.manifest.exportedAt).toBe('2026-11-18T10:00:00.000Z')
-    expect(first.hash).toBe(second.hash)
-    expect(one.manifest.project.details.description).toBe(source.description)
-    expect(first.cover?.fileName).toBe('cover.svg')
-  })
+    it('give the same identifiers each time, and the exported date the build gives', async () => {
+        const first = await buildSample(source, samplesFolder, new Date('2026-11-17T10:00:00Z'))
+        const second = await buildSample(source, samplesFolder, new Date('2026-11-18T10:00:00Z'))
+        const [one, two] = await Promise.all([readGameArchive(first.archive), readGameArchive(second.archive)])
 
-  it('are made of text and files that import without a problem, every one', async () => {
-    for (const sample of SAMPLES) {
-      const built = await buildSample(sample, samplesFolder, new Date('2026-11-17T10:00:00Z'))
-      const archive = await readGameArchive(built.archive)
-      expect(archive.manifest.project.name).toBe(sample.name)
-      expect(archive.chapters.length).toBeGreaterThan(0)
-      // Rock, paper, scissors is the one sample without a cover.
-      expect(built.cover === null).toBe(sample.id === 'rock-paper-scissors')
-    }
-  }, 120_000)
+        expect(one.manifest.project.id).toBe('sample-pairs')
+        expect(one.manifest.project.id).toBe(two.manifest.project.id)
+        expect(one.manifest.chapters.map(chapter => chapter.id)).toEqual(two.manifest.chapters.map(chapter => chapter.id))
+        expect(Object.keys(one.manifest.assetFiles)).toEqual(Object.keys(two.manifest.assetFiles))
+        expect(one.manifest.exportedAt).toBe('2026-11-17T10:00:00.000Z')
+        expect(two.manifest.exportedAt).toBe('2026-11-18T10:00:00.000Z')
+        expect(first.hash).toBe(second.hash)
+        expect(one.manifest.project.details.description).toBe(source.description)
+        expect(first.cover?.fileName).toBe('cover.svg')
+    })
+
+    it('are made of text and files that import without a problem, every one', async () => {
+        for (const sample of SAMPLES) {
+            const built = await buildSample(sample, samplesFolder, new Date('2026-11-17T10:00:00Z'))
+            const archive = await readGameArchive(built.archive)
+
+            expect(archive.manifest.project.name).toBe(sample.name)
+            expect(archive.chapters.length).toBeGreaterThan(0)
+            // Rock, paper, scissors is the one sample without a cover.
+            expect(built.cover === null).toBe(sample.id === 'rock-paper-scissors')
+        }
+    }, 120_000)
 })
 
 describe('the identifiers of a sample', () => {
-  const story = (extra: string) => `[import: story en]
+    const story = (extra: string) => `[import: story en]
 
 [decision: Which = Left | Right]
 
@@ -58,90 +60,99 @@ Same line.
 # Third
 Nothing changes here.
 `
-  const made = async (text: string) => {
-    const empty = await writeZip([], new Date('2026-01-01T00:00:00Z'))
-    const built = await buildSampleFrom(
-      { id: 'tiny', folder: '', name: 'Tiny', description: 'A tiny story.' },
-      text,
-      empty,
-      new Date('2026-11-17T10:00:00Z'),
-    )
-    return readGameArchive(built.archive)
-  }
-  const idsOf = (chapter: ChapterDocument) => [chapter.id, ...flattenStoredNodes(chapter.nodes).map(node => node.id)]
+    const made = async (text: string) => {
+        const empty = await writeZip([], new Date('2026-01-01T00:00:00Z'))
+        const built = await buildSampleFrom(
+            { id: 'tiny', folder: '', name: 'Tiny', description: 'A tiny story.' },
+            text,
+            empty,
+            new Date('2026-11-17T10:00:00Z'),
+        )
 
-  it('are made of what they name, so that a line inserted moves no other chapter’s, nor the lines around it', async () => {
-    const before = await made(story(''))
-    const after = await made(story('A new line, inserted.\n'))
-    expect(before.chapters.map(chapter => chapter.title)).toEqual(['First', 'Second', 'Third'])
-    expect(before.manifest.chapters.map(chapter => chapter.id)).toEqual(after.manifest.chapters.map(chapter => chapter.id))
-    expect(before.manifest.project.id).toBe('sample-tiny')
-
-    expect(idsOf(required(after.chapters[1]))).toEqual(idsOf(required(before.chapters[1])))
-    expect(idsOf(required(after.chapters[2]))).toEqual(idsOf(required(before.chapters[2])))
-    // In the chapter edited, every page there was is still there under its own identifier, and one is new.
-    const first = idsOf(required(before.chapters[0]))
-    const edited = idsOf(required(after.chapters[0]))
-    expect(first.every(id => edited.includes(id))).toBe(true)
-    expect(edited.length).toBe(first.length + 1)
-    // Identical pages of one chapter get an identifier each.
-    const second = idsOf(required(before.chapters[1]))
-    expect(new Set(second).size).toBe(second.length)
-  })
-
-  it('are plain, and none is left of the counter the importer counts with', async () => {
-    const archive = await made(story(''))
-    const text = JSON.stringify([archive.manifest, archive.chapters])
-    expect(text).not.toMatch(/"sample-tiny-\d+"/)
-    for (const id of [...archive.manifest.project.decisions.map(decision => decision.id), ...archive.chapters.flatMap(idsOf)]) {
-      expect(id).toMatch(/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/)
+        return readGameArchive(built.archive)
     }
-  })
+    const idsOf = (chapter: ChapterDocument) => [chapter.id, ...flattenStoredNodes(chapter.nodes).map(node => node.id)]
 
-  it('stay those of their previous names when the sample says so, so that older saves still find them', async () => {
-    const empty = await writeZip([], new Date('2026-01-01T00:00:00Z'))
-    const text =
-      '[import: story en]\n[counter: To hit = 3]\n[counter: Luck = 0]\n[decision: Mood = Calm | Angry]\n\n# First\n[add: To hit 1]\nA line.\n'
-    const source = { id: 'tiny', folder: '', name: 'Tiny', description: 'A tiny story.' }
-    const plain = await readGameArchive((await buildSampleFrom(source, text, empty, new Date('2026-11-17T10:00:00Z'))).archive)
-    const renamedSource = { ...source, previousNames: { counters: { 'To hit': 'ToHit' } } }
-    const kept = await readGameArchive((await buildSampleFrom(renamedSource, text, empty, new Date('2026-11-17T10:00:00Z'))).archive)
-    expect(plain.manifest.project.counters.map(counter => counter.id)).toEqual(['counters-to-hit', 'counters-luck'])
-    expect(kept.manifest.project.counters.map(counter => [counter.id, counter.name])).toEqual([
-      ['counters-tohit', 'To hit'],
-      ['counters-luck', 'Luck'],
-    ])
-    expect(JSON.stringify(kept.chapters)).toContain('"counters-tohit"')
-    expect(kept.manifest.project.decisions.map(decision => decision.id)).toEqual(
-      plain.manifest.project.decisions.map(decision => decision.id),
-    )
-  })
+    it('are made of what they name, so that a line inserted moves no other chapter’s, nor the lines around it', async () => {
+        const before = await made(story(''))
+        const after = await made(story('A new line, inserted.\n'))
 
-  it('of Knee-Deep stay those its saves of 3.6 point at, To hit and Armour class those of ToHit and AC', async () => {
-    const built = await buildSample(
-      required(SAMPLES.find(sample => sample.id === 'knee-deep')),
-      samplesFolder,
-      new Date('2026-11-17T10:00:00Z'),
-    )
-    const counters = (await readGameArchive(built.archive)).manifest.project.counters
-    expect(counters.find(counter => counter.name === 'To hit')?.id).toBe('counters-tohit')
-    expect(counters.find(counter => counter.name === 'Armour class')?.id).toBe('counters-ac')
-  }, 60_000)
+        expect(before.chapters.map(chapter => chapter.title)).toEqual(['First', 'Second', 'Third'])
+        expect(before.manifest.chapters.map(chapter => chapter.id)).toEqual(after.manifest.chapters.map(chapter => chapter.id))
+        expect(before.manifest.project.id).toBe('sample-tiny')
 
-  it('give the same hash for the same content, whatever the date of export, and another for other content', async () => {
-    const empty = await writeZip([], new Date('2026-01-01T00:00:00Z'))
-    const source = { id: 'tiny', folder: '', name: 'Tiny', description: 'A tiny story.' }
-    const first = await buildSampleFrom(source, story(''), empty, new Date('2026-11-17T10:00:00Z'))
-    const later = await buildSampleFrom(source, story(''), empty, new Date('2026-12-01T10:00:00Z'))
-    const edited = await buildSampleFrom(source, story('A new line.\n'), empty, new Date('2026-11-17T10:00:00Z'))
-    const renamed = await buildSampleFrom(
-      { ...source, description: 'Another description.' },
-      story(''),
-      empty,
-      new Date('2026-11-17T10:00:00Z'),
-    )
-    expect(later.hash).toBe(first.hash)
-    expect(edited.hash).not.toBe(first.hash)
-    expect(renamed.hash).not.toBe(first.hash)
-  })
+        expect(idsOf(required(after.chapters[1]))).toEqual(idsOf(required(before.chapters[1])))
+        expect(idsOf(required(after.chapters[2]))).toEqual(idsOf(required(before.chapters[2])))
+        // In the chapter edited, every page there was is still there under its own identifier, and one is new.
+        const first = idsOf(required(before.chapters[0]))
+        const edited = idsOf(required(after.chapters[0]))
+
+        expect(first.every(id => edited.includes(id))).toBe(true)
+        expect(edited.length).toBe(first.length + 1)
+        // Identical pages of one chapter get an identifier each.
+        const second = idsOf(required(before.chapters[1]))
+
+        expect(new Set(second).size).toBe(second.length)
+    })
+
+    it('are plain, and none is left of the counter the importer counts with', async () => {
+        const archive = await made(story(''))
+        const text = JSON.stringify([archive.manifest, archive.chapters])
+
+        expect(text).not.toMatch(/"sample-tiny-\d+"/)
+
+        for (const id of [...archive.manifest.project.decisions.map(decision => decision.id), ...archive.chapters.flatMap(idsOf)]) {
+            expect(id).toMatch(/^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/)
+        }
+    })
+
+    it('stay those of their previous names when the sample says so, so that older saves still find them', async () => {
+        const empty = await writeZip([], new Date('2026-01-01T00:00:00Z'))
+        const text =
+            '[import: story en]\n[counter: To hit = 3]\n[counter: Luck = 0]\n[decision: Mood = Calm | Angry]\n\n# First\n[add: To hit 1]\nA line.\n'
+        const source = { id: 'tiny', folder: '', name: 'Tiny', description: 'A tiny story.' }
+        const plain = await readGameArchive((await buildSampleFrom(source, text, empty, new Date('2026-11-17T10:00:00Z'))).archive)
+        const renamedSource = { ...source, previousNames: { counters: { 'To hit': 'ToHit' } } }
+        const kept = await readGameArchive((await buildSampleFrom(renamedSource, text, empty, new Date('2026-11-17T10:00:00Z'))).archive)
+
+        expect(plain.manifest.project.counters.map(counter => counter.id)).toEqual(['counters-to-hit', 'counters-luck'])
+        expect(kept.manifest.project.counters.map(counter => [counter.id, counter.name])).toEqual([
+            ['counters-tohit', 'To hit'],
+            ['counters-luck', 'Luck'],
+        ])
+        expect(JSON.stringify(kept.chapters)).toContain('"counters-tohit"')
+        expect(kept.manifest.project.decisions.map(decision => decision.id)).toEqual(
+            plain.manifest.project.decisions.map(decision => decision.id),
+        )
+    })
+
+    it('of Knee-Deep stay those its saves of 3.6 point at, To hit and Armour class those of ToHit and AC', async () => {
+        const built = await buildSample(
+            required(SAMPLES.find(sample => sample.id === 'knee-deep')),
+            samplesFolder,
+            new Date('2026-11-17T10:00:00Z'),
+        )
+        const counters = (await readGameArchive(built.archive)).manifest.project.counters
+
+        expect(counters.find(counter => counter.name === 'To hit')?.id).toBe('counters-tohit')
+        expect(counters.find(counter => counter.name === 'Armour class')?.id).toBe('counters-ac')
+    }, 60_000)
+
+    it('give the same hash for the same content, whatever the date of export, and another for other content', async () => {
+        const empty = await writeZip([], new Date('2026-01-01T00:00:00Z'))
+        const source = { id: 'tiny', folder: '', name: 'Tiny', description: 'A tiny story.' }
+        const first = await buildSampleFrom(source, story(''), empty, new Date('2026-11-17T10:00:00Z'))
+        const later = await buildSampleFrom(source, story(''), empty, new Date('2026-12-01T10:00:00Z'))
+        const edited = await buildSampleFrom(source, story('A new line.\n'), empty, new Date('2026-11-17T10:00:00Z'))
+        const renamed = await buildSampleFrom(
+            { ...source, description: 'Another description.' },
+            story(''),
+            empty,
+            new Date('2026-11-17T10:00:00Z'),
+        )
+
+        expect(later.hash).toBe(first.hash)
+        expect(edited.hash).not.toBe(first.hash)
+        expect(renamed.hash).not.toBe(first.hash)
+    })
 })

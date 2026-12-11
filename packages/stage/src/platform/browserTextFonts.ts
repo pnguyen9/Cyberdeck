@@ -6,5 +6,5 @@ import { TEXTBOX_FONT_FAMILY, TEXTBOX_FONT_SIZE } from '../textboxLayout'
  * one drawn, and pages are measured in that one.
  */
 export async function loadTextboxFont(): Promise<void> {
-  await document.fonts.load(`${String(TEXTBOX_FONT_SIZE)}px ${TEXTBOX_FONT_FAMILY}`).catch(() => [])
+    await document.fonts.load(`${String(TEXTBOX_FONT_SIZE)}px ${TEXTBOX_FONT_FAMILY}`).catch(() => [])
 }

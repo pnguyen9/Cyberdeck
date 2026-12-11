@@ -1,11 +1,11 @@
 import {
-  flattenStoredNodes,
-  innerListsOf,
-  mapInnerLists,
-  type ChapterDocument,
-  type Environment,
-  type ProjectDocument,
-  type StoredNode,
+    flattenStoredNodes,
+    innerListsOf,
+    mapInnerLists,
+    type ChapterDocument,
+    type Environment,
+    type ProjectDocument,
+    type StoredNode,
 } from '../format/storyFormat'
 import { storeImport } from '../storing/storeImport'
 import type { ImportProblem } from '../importer/importTypes'
@@ -25,72 +25,81 @@ export type NodeEditTarget = { type: 'replace'; nodeId: string } | { type: 'inse
 
 /** Whether the place edited lies inside a loop, where `[break]` belongs. */
 function editsInsideLoop(chapter: ChapterDocument, target: NodeEditTarget): boolean {
-  const search = (nodes: readonly StoredNode[], isInLoop: boolean): boolean | null => {
-    for (const node of nodes) {
-      if (target.type === 'replace' && node.id === target.nodeId) {
-        return isInLoop
-      }
-      for (const list of innerListsOf(node)) {
-        const isListInLoop = isInLoop || node.type === 'loop'
-        if (target.type === 'insert' && list.id === target.slot.containerId) {
-          return isListInLoop
+    const search = (nodes: readonly StoredNode[], isInLoop: boolean): boolean | null => {
+        for (const node of nodes) {
+            if (target.type === 'replace' && node.id === target.nodeId) {
+                return isInLoop
+            }
+
+            for (const list of innerListsOf(node)) {
+                const isListInLoop = isInLoop || node.type === 'loop'
+
+                if (target.type === 'insert' && list.id === target.slot.containerId) {
+                    return isListInLoop
+                }
+                const found = search(list.nodes, isListInLoop)
+
+                if (found !== null) {
+                    return found
+                }
+            }
         }
-        const found = search(list.nodes, isListInLoop)
-        if (found !== null) {
-          return found
-        }
-      }
+        return null
     }
-    return null
-  }
-  return search(chapter.nodes, false) ?? false
+
+    return search(chapter.nodes, false) ?? false
 }
 
 /** Previews the text against the project. `chapters` are its documents, scenes included. */
 export function previewNodeEdit(
-  text: string,
-  project: ProjectDocument,
-  chapters: readonly ChapterDocument[],
-  chapterId: string,
-  target: NodeEditTarget,
-  layout: PageLayout,
-  words: StoryWords,
-  knownNames?: KnownNames,
+    text: string,
+    project: ProjectDocument,
+    chapters: readonly ChapterDocument[],
+    chapterId: string,
+    target: NodeEditTarget,
+    layout: PageLayout,
+    words: StoryWords,
+    knownNames?: KnownNames,
 ): ImportPreview {
-  const chapter = chapters.find(candidate => candidate.id === chapterId)
-  const preview = previewImport(text, project, layout, {
-    isInsideLoop: chapter !== undefined && editsInsideLoop(chapter, target),
-    scenes: chapters,
-    knownNames: knownNames ?? knownNamesForEdit(project, chapters, chapterId, target, words),
-  })
-  // A page edited lies inside a chapter: a heading or a condition on the whole chapter has no place there.
-  const onlyIfLine = preview.result.chapters.some(edited => edited.condition !== undefined)
-    ? text.split('\n').findIndex(line => /\[\s*only if\s*:/i.test(line))
-    : -1
-  if (onlyIfLine !== -1) {
-    const misplaced: ImportProblem = { severity: 'error', code: 'onlyIfMisplaced', line: onlyIfLine + 1 }
-    return { ...preview, problems: [...preview.problems, misplaced].sort((first, second) => first.line - second.line), hasErrors: true }
-  }
-  const headingLine = text.split('\n').findIndex(line => line.trimStart().startsWith('#'))
-  if (headingLine === -1) {
-    return preview
-  }
-  const heading: ImportProblem = { severity: 'error', code: 'chapterHeadingInEdit', line: headingLine + 1 }
-  return { ...preview, problems: [...preview.problems, heading].sort((first, second) => first.line - second.line), hasErrors: true }
+    const chapter = chapters.find(candidate => candidate.id === chapterId)
+    const preview = previewImport(text, project, layout, {
+        isInsideLoop: chapter !== undefined && editsInsideLoop(chapter, target),
+        scenes: chapters,
+        knownNames: knownNames ?? knownNamesForEdit(project, chapters, chapterId, target, words),
+    })
+    // A page edited lies inside a chapter: a heading or a condition on the whole chapter has no place there.
+    const onlyIfLine = preview.result.chapters.some(edited => edited.condition !== undefined)
+        ? text.split('\n').findIndex(line => /\[\s*only if\s*:/i.test(line))
+        : -1
+
+    if (onlyIfLine !== -1) {
+        const misplaced: ImportProblem = { severity: 'error', code: 'onlyIfMisplaced', line: onlyIfLine + 1 }
+
+        return { ...preview, problems: [...preview.problems, misplaced].sort((first, second) => first.line - second.line), hasErrors: true }
+    }
+    const headingLine = text.split('\n').findIndex(line => line.trimStart().startsWith('#'))
+
+    if (headingLine === -1) {
+        return preview
+    }
+    const heading: ImportProblem = { severity: 'error', code: 'chapterHeadingInEdit', line: headingLine + 1 }
+
+    return { ...preview, problems: [...preview.problems, heading].sort((first, second) => first.line - second.line), hasErrors: true }
 }
 
 /** The project's names as an edit at this place may use them: worked out once for an edit, not on every key typed. */
 export function knownNamesForEdit(
-  project: ProjectDocument,
-  chapters: readonly ChapterDocument[],
-  chapterId: string,
-  target: NodeEditTarget,
-  words: StoryWords,
+    project: ProjectDocument,
+    chapters: readonly ChapterDocument[],
+    chapterId: string,
+    target: NodeEditTarget,
+    words: StoryWords,
 ): KnownNames {
-  const edited = target.type === 'replace'
-    ? { documentId: chapterId, nodeId: target.nodeId }
-    : target.type === 'whole' ? { documentId: chapterId } : undefined
-  return knownNamesFor(project, { documents: chapters, words, ...(edited === undefined ? {} : { replacing: edited }) })
+    const edited = target.type === 'replace'
+        ? { documentId: chapterId, nodeId: target.nodeId }
+        : target.type === 'whole' ? { documentId: chapterId } : undefined
+
+    return knownNamesFor(project, { documents: chapters, words, ...(edited === undefined ? {} : { replacing: edited }) })
 }
 
 /**
@@ -98,46 +107,50 @@ export function knownNamesForEdit(
  * it is of the same kind, so that saves on that page stay valid.
  */
 export function applyNodeEdit(
-  preview: ImportPreview,
-  project: ProjectDocument,
-  chapters: readonly ChapterDocument[],
-  chapterId: string,
-  target: NodeEditTarget,
-  environment: Environment,
+    preview: ImportPreview,
+    project: ProjectDocument,
+    chapters: readonly ChapterDocument[],
+    chapterId: string,
+    target: NodeEditTarget,
+    environment: Environment,
 ): { project: ProjectDocument; chapter: ChapterDocument; nodeIds: string[] } {
-  if (preview.hasErrors) {
-    throw new Error('The text has errors: fix them first')
-  }
-  const chapter = chapters.find(candidate => candidate.id === chapterId)
-  if (chapter === undefined) {
-    throw new Error(`No chapter ${chapterId} in the project`)
-  }
-  const now = environment.now()
-  const stored = storeImport(preview.result, project, { fileName: null }, environment, preview.knownScenes)
-  let nodes: StoredNode[] = stored.chapters.flatMap(storedChapter => storedChapter.nodes)
+    if (preview.hasErrors) {
+        throw new Error('The text has errors: fix them first')
+    }
+    const chapter = chapters.find(candidate => candidate.id === chapterId)
 
-  let edited: ChapterDocument
-  if (target.type === 'replace') {
-    const replaced = flattenStoredNodes(chapter.nodes).find(node => node.id === target.nodeId)
-    if (replaced === undefined) {
-      throw new Error('The card edited is no longer in its chapter: copy your text, then write it as a new page.')
+    if (chapter === undefined) {
+        throw new Error(`No chapter ${chapterId} in the project`)
     }
-    const [first, ...others] = nodes
-    if (first !== undefined && first.type === replaced.type) {
-      nodes = [{ ...first, id: replaced.id }, ...others]
+    const now = environment.now()
+    const stored = storeImport(preview.result, project, { fileName: null }, environment, preview.knownScenes)
+    let nodes: StoredNode[] = stored.chapters.flatMap(storedChapter => storedChapter.nodes)
+
+    let edited: ChapterDocument
+
+    if (target.type === 'replace') {
+        const replaced = flattenStoredNodes(chapter.nodes).find(node => node.id === target.nodeId)
+
+        if (replaced === undefined) {
+            throw new Error('The card edited is no longer in its chapter: copy your text, then write it as a new page.')
+        }
+        const [first, ...others] = nodes
+
+        if (first !== undefined && first.type === replaced.type) {
+            nodes = [{ ...first, id: replaced.id }, ...others]
+        }
+        edited = replaceNode(chapter, target.nodeId, nodes, now)
+    } else if (target.type === 'whole') {
+        nodes = withIdentifiersKept(chapter.nodes, nodes)
+        edited = { ...chapter, nodes, updatedAt: now }
+    } else {
+        edited = insertNodes(chapter, target.slot, nodes, now)
     }
-    edited = replaceNode(chapter, target.nodeId, nodes, now)
-  } else if (target.type === 'whole') {
-    nodes = withIdentifiersKept(chapter.nodes, nodes)
-    edited = { ...chapter, nodes, updatedAt: now }
-  } else {
-    edited = insertNodes(chapter, target.slot, nodes, now)
-  }
-  return {
-    project: { ...stored.project, chapterOrder: project.chapterOrder, updatedAt: now },
-    chapter: edited,
-    nodeIds: nodes.map(node => node.id),
-  }
+    return {
+        project: { ...stored.project, chapterOrder: project.chapterOrder, updatedAt: now },
+        chapter: edited,
+        nodeIds: nodes.map(node => node.id),
+    }
 }
 
 /**
@@ -145,20 +158,24 @@ export function applyNodeEdit(
  * by their text, so that saves made on them still resume there.
  */
 function withIdentifiersKept(before: readonly StoredNode[], after: StoredNode[]): StoredNode[] {
-  const keyOf = (node: StoredNode) => node.type === 'page' ? `page ${node.speakerId ?? ''} ${node.text}`
-    : node.type === 'choice' ? `choice ${node.decisionId} ${node.options.map(option => option.text).join(' / ')}` : null
-  const idsByKey = new Map<string, string[]>()
-  for (const node of flattenStoredNodes(before)) {
-    const key = keyOf(node)
-    if (key !== null) {
-      idsByKey.set(key, [...idsByKey.get(key) ?? [], node.id])
+    const keyOf = (node: StoredNode) => node.type === 'page' ? `page ${node.speakerId ?? ''} ${node.text}`
+        : node.type === 'choice' ? `choice ${node.decisionId} ${node.options.map(option => option.text).join(' / ')}` : null
+    const idsByKey = new Map<string, string[]>()
+
+    for (const node of flattenStoredNodes(before)) {
+        const key = keyOf(node)
+
+        if (key !== null) {
+            idsByKey.set(key, [...idsByKey.get(key) ?? [], node.id])
+        }
     }
-  }
-  const keep = (nodes: readonly StoredNode[]): StoredNode[] => nodes.map(node => {
-    const key = keyOf(node)
-    const id = key === null ? undefined : idsByKey.get(key)?.shift()
-    const kept = id === undefined ? node : { ...node, id }
-    return mapInnerLists(kept, list => keep(list.nodes))
-  })
-  return keep(after)
+    const keep = (nodes: readonly StoredNode[]): StoredNode[] => nodes.map(node => {
+        const key = keyOf(node)
+        const id = key === null ? undefined : idsByKey.get(key)?.shift()
+        const kept = id === undefined ? node : { ...node, id }
+
+        return mapInnerLists(kept, list => keep(list.nodes))
+    })
+
+    return keep(after)
 }

@@ -8,8 +8,9 @@ import type { MeasureText } from './wrapLines'
  * taken as wide as a name. Pages cut so always fit.
  */
 export function measuringValues(measureText: MeasureText, possible: PossibleValues = new Map()): MeasureText {
-  const widestOf = (texts: readonly string[]) =>
-    texts.reduce((wider, candidate) => measureText(candidate) > measureText(wider) ? candidate : wider, '')
-  const widest = new Map([...possible].map(([name, texts]) => [name, widestOf(texts)]))
-  return text => measureText(withValues(text, name => widest.get(normalizeName(name)) ?? WIDEST_NAME))
+    const widestOf = (texts: readonly string[]) =>
+        texts.reduce((wider, candidate) => measureText(candidate) > measureText(wider) ? candidate : wider, '')
+    const widest = new Map([...possible].map(([name, texts]) => [name, widestOf(texts)]))
+
+    return text => measureText(withValues(text, name => widest.get(normalizeName(name)) ?? WIDEST_NAME))
 }

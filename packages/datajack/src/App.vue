@@ -1,34 +1,34 @@
 <script setup lang="ts">
 import {
-  browserAuthorStyles,
-  browserPictureDecoder,
-  browserPixelReader,
-  createAnimatedPictures,
-  browserPlayerPage,
-  createBrowserAppPage,
-  createBrowserAudio,
-  createBrowserClock,
-  createBrowserSaveFiles,
-  createBrowserScheduler,
-  createBrowserStagePictures,
-  createSampleLoader,
-  createSpriteFeet,
-  currentDate,
-  LESS_MOTION,
-  localeOfChoice,
-  MapView,
-  nextBrowserFrame,
-  PlayerView,
-  providePictureSurroundings,
-  providePlayerSurroundings,
-  randomSeed,
-  provideApp,
-  provideLocale,
-  removeSplash,
-  SettingsScreen,
-  useKeyboardLayout,
-  useSystemLessMotion,
-  wantsLessMotion,
+    browserAuthorStyles,
+    browserPictureDecoder,
+    browserPixelReader,
+    createAnimatedPictures,
+    browserPlayerPage,
+    createBrowserAppPage,
+    createBrowserAudio,
+    createBrowserClock,
+    createBrowserSaveFiles,
+    createBrowserScheduler,
+    createBrowserStagePictures,
+    createSampleLoader,
+    createSpriteFeet,
+    currentDate,
+    LESS_MOTION,
+    localeOfChoice,
+    MapView,
+    nextBrowserFrame,
+    PlayerView,
+    providePictureSurroundings,
+    providePlayerSurroundings,
+    randomSeed,
+    provideApp,
+    provideLocale,
+    removeSplash,
+    SettingsScreen,
+    useKeyboardLayout,
+    useSystemLessMotion,
+    wantsLessMotion,
 } from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, provide, watchEffect } from 'vue'
 import { appMessages } from './i18n/appMessages'
@@ -60,27 +60,28 @@ const keyboardLayout = useKeyboardLayout()
 /** The system's time, which the PINs' waits are kept in, and the timers of the screens. */
 const now = () => currentDate().getTime()
 const scheduler = createBrowserScheduler()
+
 providePageTime({ now, scheduler, nextFrame: nextBrowserFrame })
 providePictureSurroundings({
-  pictures: createAnimatedPictures(scheduler, browserPictureDecoder),
-  feet: createSpriteFeet(browserPixelReader),
-  scheduler,
-  stagePictures: createBrowserStagePictures(),
+    pictures: createAnimatedPictures(scheduler, browserPictureDecoder),
+    feet: createSpriteFeet(browserPixelReader),
+    scheduler,
+    stagePictures: createBrowserStagePictures(),
 })
 providePlayerSurroundings({
-  scheduler,
-  clock: createBrowserClock(),
-  now: currentDate,
-  audio: createBrowserAudio(),
-  saveFiles: createBrowserSaveFiles(),
-  authorStyles: browserAuthorStyles,
-  newSeed: randomSeed,
-  page: browserPlayerPage,
+    scheduler,
+    clock: createBrowserClock(),
+    now: currentDate,
+    audio: createBrowserAudio(),
+    saveFiles: createBrowserSaveFiles(),
+    authorStyles: browserAuthorStyles,
+    newSeed: randomSeed,
+    page: browserPlayerPage,
 })
 const loadSample = createSampleLoader(document, scheduler)
 const profileStore: ProfileStore = desktop === undefined
-  ? createBrowserProfileStore(() => window.localStorage, () => crypto.randomUUID(), () => currentDate().toISOString())
-  : createDesktopProfileStore(desktop)
+    ? createBrowserProfileStore(() => window.localStorage, () => crypto.randomUUID(), () => currentDate().toISOString())
+    : createDesktopProfileStore(desktop)
 /** The PINs of profiles, kept in the browser (Electron's page too) beside their settings. */
 const locks = createProfileLocks(() => window.localStorage, { now })
 /** What the samples' shelf installed in each profile's library. */
@@ -93,15 +94,15 @@ const libraryStorage = desktop === undefined ? createIndexedDbLibraryStorage() :
  * had their own libraries, and the shelf's record of the samples among them.
  */
 const library = new GameLibrary(libraryStorage, {
-  knownProfiles: async () => (await profileStore.list()).profiles.map(listed => listed.id),
-  adopted: profileIds => sampleRecord.adoptEarlier(profileIds),
+    knownProfiles: async () => (await profileStore.list()).profiles.map(listed => listed.id),
+    adopted: profileIds => sampleRecord.adoptEarlier(profileIds),
 })
 /** Profiles to files and back, with their games, saves and what the page keeps for them. */
 const transfer = createProfileTransfer({ store: profileStore, library, locks, storage: () => window.localStorage, now: currentDate })
 const { profile, entering, isLoading, saveStore, openLast, choose, switchProfile } = useCurrentProfile({
-  store: profileStore,
-  library,
-  locks,
+    store: profileStore,
+    library,
+    locks,
 })
 /**
  * Every screen below speaks the profile's language, the game's settings included. The profiles
@@ -109,9 +110,10 @@ const { profile, entering, isLoading, saveStore, openLast, choose, switchProfile
  */
 const languageChoice = createLanguageChoice(() => window.localStorage, () => profile.value?.id ?? null)
 const locale = computed(() => localeOfChoice(languageChoice.value, page.system.languages))
+
 provideLocale(locale)
 watchEffect(() => {
-  page.root.lang = locale.value
+    page.root.lang = locale.value
 })
 /**
  * What the application provides to every screen:
@@ -121,50 +123,51 @@ watchEffect(() => {
  *   chose one takes the device's. The profiles screen shows the last look chosen.
  */
 provideApp({
-  name: 'Datajack',
-  page,
-  scheduler,
-  aboutLinks: 'downloads',
-  keepSafe: { en: appMessages.en.keepSafe, fr: appMessages.fr.keepSafe },
-  lookKeys: () => profile.value === null ? [DEVICE_LOOK_KEY] : [lookKey(profile.value.id), DEVICE_LOOK_KEY],
+    name: 'Datajack',
+    page,
+    scheduler,
+    aboutLinks: 'downloads',
+    keepSafe: { en: appMessages.en.keepSafe, fr: appMessages.fr.keepSafe },
+    lookKeys: () => profile.value === null ? [DEVICE_LOOK_KEY] : [lookKey(profile.value.id), DEVICE_LOOK_KEY],
 })
 /** Each profile has its own settings, kept in the browser (Electron's page too). */
 const profileSettings = useGameSettings({
-  storage: () => window.localStorage,
-  profileId: () => profile.value?.id ?? null,
-  keyboardLayout: () => keyboardLayout.value,
+    storage: () => window.localStorage,
+    profileId: () => profile.value?.id ?? null,
+    keyboardLayout: () => keyboardLayout.value,
 })
 const { settings, gameSettingsOf, gameSettings, changeSettings, changeGameSettings, chooseOwnSettings } = profileSettings
 const {
-  playing,
-  mapShown,
-  galleryShown,
-  settingsShown,
-  gameSettingsShown,
-  leaveLabel,
-  mapCloseLabel,
-  motion,
-  isGameShown,
-  isLandscapeDismissed,
-  play,
-  leaveGame,
-  startNewGame,
-  showMap,
-  closeMap,
-  playFrom,
-  showGallery,
-  closeGallery,
-  showSettings,
-  closeSettings,
-  showGameSettings,
-  closeGameSettings,
-  dismissLandscape,
+    playing,
+    mapShown,
+    galleryShown,
+    settingsShown,
+    gameSettingsShown,
+    leaveLabel,
+    mapCloseLabel,
+    motion,
+    isGameShown,
+    isLandscapeDismissed,
+    play,
+    leaveGame,
+    startNewGame,
+    showMap,
+    closeMap,
+    playFrom,
+    showGallery,
+    closeGallery,
+    showSettings,
+    closeSettings,
+    showGameSettings,
+    closeGameSettings,
+    dismissLandscape,
 } = useGameScreens({
-  saveStore: () => saveStore.value,
-  settings: profileSettings,
-  messages: () => appMessages[locale.value],
+    saveStore: () => saveStore.value,
+    settings: profileSettings,
+    messages: () => appMessages[locale.value],
 })
 const systemLessMotion = useSystemLessMotion(page.mediaQueries)
+
 provide(LESS_MOTION, computed(() => wantsLessMotion(motion.value, systemLessMotion.value)))
 
 /**
@@ -174,104 +177,104 @@ provide(LESS_MOTION, computed(() => wantsLessMotion(motion.value, systemLessMoti
 const zoomed = (scale: number) => ({ zoom: scale, '--interface-scale': scale })
 
 onMounted(async () => {
-  try {
-    await openLast()
-  } finally {
-    // The splash screen stays until the first screen is drawn under it.
-    await nextTick()
-    removeSplash()
-  }
+    try {
+        await openLast()
+    } finally {
+        // The splash screen stays until the first screen is drawn under it.
+        await nextTick()
+        removeSplash()
+    }
 })
 </script>
 
 <template>
-  <template v-if="!isLoading">
-    <ProfilesView
-      v-if="profile === null || saveStore === null"
-      v-model:language-choice="languageChoice"
-      :store="profileStore"
-      :locks="locks"
-      :transfer="transfer"
-      :file-links="browserProfileFileLinks"
-      :entering="entering"
-      @chosen="choose"
-    />
-    <MapView
-      v-else-if="mapShown !== null"
-      :story="mapShown.story"
-      :progress="mapShown.progress"
-      :close-label="mapCloseLabel"
-      :close-inputs="gameSettings.bindings.map"
-      :shows-keys="gameSettings.showKeys"
-      :style="zoomed(gameSettings.interfaceScale)"
-      @play="playFrom"
-      @close="closeMap"
-    />
-    <SettingsScreen
-      v-else-if="settingsShown"
-      v-model:language-choice="languageChoice"
-      :model-value="settings"
-      @update:model-value="changeSettings"
-      @close="closeSettings"
-    />
-    <SettingsScreen
-      v-else-if="gameSettingsShown && gameSettingsOf !== null"
-      v-model:language-choice="languageChoice"
-      :model-value="gameSettings"
-      :scope="{ gameName: gameSettingsOf.gameName, isOwn: gameSettingsOf.own !== null }"
-      @update:model-value="changeGameSettings"
-      @scope="chooseOwnSettings"
-      @close="closeGameSettings"
-    />
-    <GalleryView
-      v-else-if="galleryShown !== null"
-      :story="galleryShown.story"
-      :progress="galleryShown.progress"
-      :shows-keys="galleryShown.settings.showKeys"
-      :style="zoomed(galleryShown.settings.interfaceScale)"
-      @close="closeGallery"
-    />
-    <PlayerView
-      v-else-if="playing !== null"
-      :key="playing.newGame ?? 0"
-      v-model:language-choice="languageChoice"
-      :story="playing.story"
-      :save-store="saveStore"
-      :settings="gameSettings"
-      :resume-from="playing.resumeFrom"
-      :resumes-from-map="playing.fromMap === true"
-      :has-own-settings="gameSettingsOf?.own != null"
-      :leave-label="leaveLabel"
-      can-open-map
-      @update:settings="changeGameSettings"
-      @own-settings="chooseOwnSettings"
-      @leave="leaveGame"
-      @map="showMap(playing.story, 'game')"
-      @new-game="startNewGame"
-    />
-    <LibraryView
-      v-else
-      v-model:language-choice="languageChoice"
-      :library="library"
-      :save-store="saveStore"
-      :profile="profile"
-      :locks="locks"
-      :open-games="openGameByProfile"
-      :sample-record="sampleRecord"
-      :load-sample="loadSample"
-      :style="zoomed(settings.interfaceScale)"
-      @play="play"
-      @map="story => showMap(story, 'library')"
-      @gallery="showGallery"
-      @settings="showSettings"
-      @game-settings="showGameSettings"
-      @switch-profile="switchProfile"
-    />
-    <!-- On a phone or a tablet, asked over the game itself, until the player says *Not now* for that game. -->
-    <LandscapeOffer
-      v-if="isGameShown"
-      :is-dismissed="isLandscapeDismissed"
-      @dismiss="dismissLandscape"
-    />
-  </template>
+    <template v-if="!isLoading">
+        <ProfilesView
+            v-if="profile === null || saveStore === null"
+            v-model:language-choice="languageChoice"
+            :store="profileStore"
+            :locks="locks"
+            :transfer="transfer"
+            :file-links="browserProfileFileLinks"
+            :entering="entering"
+            @chosen="choose"
+        />
+        <MapView
+            v-else-if="mapShown !== null"
+            :story="mapShown.story"
+            :progress="mapShown.progress"
+            :close-label="mapCloseLabel"
+            :close-inputs="gameSettings.bindings.map"
+            :shows-keys="gameSettings.showKeys"
+            :style="zoomed(gameSettings.interfaceScale)"
+            @play="playFrom"
+            @close="closeMap"
+        />
+        <SettingsScreen
+            v-else-if="settingsShown"
+            v-model:language-choice="languageChoice"
+            :model-value="settings"
+            @update:model-value="changeSettings"
+            @close="closeSettings"
+        />
+        <SettingsScreen
+            v-else-if="gameSettingsShown && gameSettingsOf !== null"
+            v-model:language-choice="languageChoice"
+            :model-value="gameSettings"
+            :scope="{ gameName: gameSettingsOf.gameName, isOwn: gameSettingsOf.own !== null }"
+            @update:model-value="changeGameSettings"
+            @scope="chooseOwnSettings"
+            @close="closeGameSettings"
+        />
+        <GalleryView
+            v-else-if="galleryShown !== null"
+            :story="galleryShown.story"
+            :progress="galleryShown.progress"
+            :shows-keys="galleryShown.settings.showKeys"
+            :style="zoomed(galleryShown.settings.interfaceScale)"
+            @close="closeGallery"
+        />
+        <PlayerView
+            v-else-if="playing !== null"
+            :key="playing.newGame ?? 0"
+            v-model:language-choice="languageChoice"
+            :story="playing.story"
+            :save-store="saveStore"
+            :settings="gameSettings"
+            :resume-from="playing.resumeFrom"
+            :resumes-from-map="playing.fromMap === true"
+            :has-own-settings="gameSettingsOf?.own != null"
+            :leave-label="leaveLabel"
+            can-open-map
+            @update:settings="changeGameSettings"
+            @own-settings="chooseOwnSettings"
+            @leave="leaveGame"
+            @map="showMap(playing.story, 'game')"
+            @new-game="startNewGame"
+        />
+        <LibraryView
+            v-else
+            v-model:language-choice="languageChoice"
+            :library="library"
+            :save-store="saveStore"
+            :profile="profile"
+            :locks="locks"
+            :open-games="openGameByProfile"
+            :sample-record="sampleRecord"
+            :load-sample="loadSample"
+            :style="zoomed(settings.interfaceScale)"
+            @play="play"
+            @map="story => showMap(story, 'library')"
+            @gallery="showGallery"
+            @settings="showSettings"
+            @game-settings="showGameSettings"
+            @switch-profile="switchProfile"
+        />
+        <!-- On a phone or a tablet, asked over the game itself, until the player says *Not now* for that game. -->
+        <LandscapeOffer
+            v-if="isGameShown"
+            :is-dismissed="isLandscapeDismissed"
+            @dismiss="dismissLandscape"
+        />
+    </template>
 </template>

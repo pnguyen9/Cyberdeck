@@ -23,81 +23,82 @@ export type AboutLinks = 'project' | 'downloads' | 'none'
  * the desktop build and the files opened in a browser link to the downloads.
  */
 export function aboutLinksOf(links: AboutLinks, how: HowItRuns): AboutLinks {
-  return links === 'downloads' && how !== 'desktop' && how !== 'files' ? 'none' : links
+    return links === 'downloads' && how !== 'desktop' && how !== 'files' ? 'none' : links
 }
 
 /** What the application's root reads of the page it runs in: `createBrowserAppPage` in the browser. */
 export interface AppPage {
-  howItRuns: HowItRuns
-  /** Where the application's look is kept. */
-  storage: () => Storage
-  /** The page's root element, which the look is given to. */
-  root: HTMLElement
-  mediaQueries: MediaQueries
-  /** The page's service workers. Undefined where the browser has none. */
-  serviceWorkers: WorkersLike | undefined
-  reload: () => void
-  /** Calls back each time the page is shown again. */
-  onShown: (callback: () => void) => void
-  /** Calls back when the page is being closed. */
-  onPageHide: (callback: () => void) => void
-  system: SystemFacts
-  fullscreen: FullscreenPort
+    howItRuns: HowItRuns
+    /** Where the application's look is kept. */
+    storage: () => Storage
+    /** The page's root element, which the look is given to. */
+    root: HTMLElement
+    mediaQueries: MediaQueries
+    /** The page's service workers. Undefined where the browser has none. */
+    serviceWorkers: WorkersLike | undefined
+    reload: () => void
+    /** Calls back each time the page is shown again. */
+    onShown: (callback: () => void) => void
+    /** Calls back when the page is being closed. */
+    onPageHide: (callback: () => void) => void
+    system: SystemFacts
+    fullscreen: FullscreenPort
 }
 
 export interface AppOptions {
-  /** `Cyberdeck` or `Datajack`. */
-  name: string
-  page: AppPage
-  scheduler: Scheduler
-  /**
+    /** `Cyberdeck` or `Datajack`. */
+    name: string
+    page: AppPage
+    scheduler: Scheduler
+    /**
    * What the About panel links to. Cyberdeck links to the project. Datajack links to the downloads,
    * on the desktop and from files only. A build sold in a store links to `none`.
    */
-  aboutLinks: AboutLinks
-  /** What keeps the work safe should the browser erase it, in each language: exporting it. */
-  keepSafe: Readonly<Record<Locale, string>>
-  /**
+    aboutLinks: AboutLinks
+    /** What keeps the work safe should the browser erase it, in each language: exporting it. */
+    keepSafe: Readonly<Record<Locale, string>>
+    /**
    * Where its look is kept. The first key holding a look is read. Datajack gives the profile's key,
    * then the device's. Without keys, the look is kept under `<name>:look`.
    */
-  lookKeys?: () => readonly string[]
+    lookKeys?: () => readonly string[]
 }
 
 /** What the first screen says of the application: its version, how it runs, and a new version once online. */
 export interface AboutApp {
-  name: string
-  version: string
-  howItRuns: HowItRuns
-  /** What the About panel links to, for how the page runs. */
-  aboutLinks: AboutLinks
-  keepSafe: Readonly<Record<Locale, string>>
-  /** Reloads into the new version waiting. Null while there is none. */
-  newVersion: Readonly<Ref<(() => void) | null>>
-  /** *Later* was said to the new version: it is offered again on the next visit. */
-  isNewVersionPutOff: Readonly<Ref<boolean>>
-  /** Says *Later* to the new version. */
-  putOffNewVersion: () => void
-  /**
+    name: string
+    version: string
+    howItRuns: HowItRuns
+    /** What the About panel links to, for how the page runs. */
+    aboutLinks: AboutLinks
+    keepSafe: Readonly<Record<Locale, string>>
+    /** Reloads into the new version waiting. Null while there is none. */
+    newVersion: Readonly<Ref<(() => void) | null>>
+    /** *Later* was said to the new version: it is offered again on the next visit. */
+    isNewVersionPutOff: Readonly<Ref<boolean>>
+    /** Says *Later* to the new version. */
+    putOffNewVersion: () => void
+    /**
    * Offers the new version again, even one put off, and asks the host for a new version now, as when
    * the page is shown again: `newVersion` is set once one is ready. Asks nothing off a web host.
    */
-  recheckNewVersion: () => void
+    recheckNewVersion: () => void
 }
 
 /** The put-off part of the new version's offer, over `check`, which asks the host for a new version. */
 export function createNewVersionPutOff(check: () => void): Pick<AboutApp, 'isNewVersionPutOff' | 'putOffNewVersion' | 'recheckNewVersion'> {
-  const isNewVersionPutOff = ref(false)
-  return {
-    isNewVersionPutOff: readonly(isNewVersionPutOff),
-    putOffNewVersion: () => {
-      isNewVersionPutOff.value = true
-    },
-    recheckNewVersion: () => {
-      isNewVersionPutOff.value = false
-      check()
-    },
-  }
+    const isNewVersionPutOff = ref(false)
+
+    return {
+        isNewVersionPutOff: readonly(isNewVersionPutOff),
+        putOffNewVersion: () => {
+            isNewVersionPutOff.value = true
+        },
+        recheckNewVersion: () => {
+            isNewVersionPutOff.value = false
+            check()
+        },
+    }
 }
 
 const ABOUT_APP: InjectionKey<AboutApp> = Symbol('about-app')
@@ -112,46 +113,48 @@ const ABOUT_APP: InjectionKey<AboutApp> = Symbol('about-app')
  *   There is none on the development server, whose files change as they are edited.
  */
 export function provideApp(options: AppOptions): AboutApp {
-  const { page } = options
-  const how = page.howItRuns
-  const newVersion = ref<(() => void) | null>(null)
-  let checkNewVersion = () => {}
-  if (!import.meta.env.DEV && isHosted(how) && page.serviceWorkers !== undefined) {
-    keepOffline(
-      page.serviceWorkers,
-      `./${SERVICE_WORKER}`,
-      takeOver => {
-        newVersion.value = takeOver
-      },
-      page.reload,
-      check => {
-        checkNewVersion = check
-        page.onShown(check)
-      },
-    ).catch(() => {
-      // A browser refusing service workers (private windows, some settings) still runs the page, online.
-    })
-  }
-  const about: AboutApp = {
-    name: options.name,
-    version: __APP_VERSION__,
-    howItRuns: how,
-    aboutLinks: aboutLinksOf(options.aboutLinks, how),
-    keepSafe: options.keepSafe,
-    newVersion,
-    ...createNewVersionPutOff(() => checkNewVersion()),
-  }
-  provide(ABOUT_APP, about)
-  provideMediaQueries(page.mediaQueries)
-  provideSystemFacts(page.system)
-  provideFullscreen(page.fullscreen)
-  provideAppLook(
-    { storage: page.storage, root: page.root, scheduler: options.scheduler, onPageHide: page.onPageHide },
-    options.lookKeys ?? `${options.name.toLowerCase()}:look`,
-  )
-  return about
+    const { page } = options
+    const how = page.howItRuns
+    const newVersion = ref<(() => void) | null>(null)
+    let checkNewVersion = () => {}
+
+    if (!import.meta.env.DEV && isHosted(how) && page.serviceWorkers !== undefined) {
+        keepOffline(
+            page.serviceWorkers,
+            `./${SERVICE_WORKER}`,
+            takeOver => {
+                newVersion.value = takeOver
+            },
+            page.reload,
+            check => {
+                checkNewVersion = check
+                page.onShown(check)
+            },
+        ).catch(() => {
+            // A browser refusing service workers (private windows, some settings) still runs the page, online.
+        })
+    }
+    const about: AboutApp = {
+        name: options.name,
+        version: __APP_VERSION__,
+        howItRuns: how,
+        aboutLinks: aboutLinksOf(options.aboutLinks, how),
+        keepSafe: options.keepSafe,
+        newVersion,
+        ...createNewVersionPutOff(() => checkNewVersion()),
+    }
+
+    provide(ABOUT_APP, about)
+    provideMediaQueries(page.mediaQueries)
+    provideSystemFacts(page.system)
+    provideFullscreen(page.fullscreen)
+    provideAppLook(
+        { storage: page.storage, root: page.root, scheduler: options.scheduler, onPageHide: page.onPageHide },
+        options.lookKeys ?? `${options.name.toLowerCase()}:look`,
+    )
+    return about
 }
 
 export function useAboutApp(): AboutApp | null {
-  return inject(ABOUT_APP, null)
+    return inject(ABOUT_APP, null)
 }

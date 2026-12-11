@@ -13,21 +13,24 @@ import { styleWidthScales } from './projectEdits'
  * Editing or importing them again cuts them anew.
  */
 export function pagesTooLong(
-  project: ProjectDocument,
-  documents: readonly ChapterDocument[],
-  layout: PageLayout,
+    project: ProjectDocument,
+    documents: readonly ChapterDocument[],
+    layout: PageLayout,
 ): { documentId: string; nodeId: string }[] {
-  const scales = styleWidthScales(project)
-  const measureText = measuringValues(layout.measureText, possibleValues(project))
-  const stylesById = new Map(project.styles.map(style => [style.id, style]))
-  return documents.flatMap(document => flattenStoredNodes(document.nodes).flatMap(node => {
-    const styles = node.type === 'page' ? node.styles ?? [] : []
-    if (node.type !== 'page' || (styles.length === 0 && !node.text.includes('{'))) {
-      return []
-    }
-    const scale = Math.max(1, ...styles.map(span => scales.get(styleClassName(stylesById.get(span.styleId)?.name ?? '')) ?? 1))
-    const language = 'language' in document && typeof document.language === 'string' ? document.language : firstLanguageOf(project)
-    const fits = wrapLines(node.text, layout.lineWidth, text => measureText(text) * scale, language).length <= layout.maxLines
-    return fits ? [] : [{ documentId: document.id, nodeId: node.id }]
-  }))
+    const scales = styleWidthScales(project)
+    const measureText = measuringValues(layout.measureText, possibleValues(project))
+    const stylesById = new Map(project.styles.map(style => [style.id, style]))
+
+    return documents.flatMap(document => flattenStoredNodes(document.nodes).flatMap(node => {
+        const styles = node.type === 'page' ? node.styles ?? [] : []
+
+        if (node.type !== 'page' || (styles.length === 0 && !node.text.includes('{'))) {
+            return []
+        }
+        const scale = Math.max(1, ...styles.map(span => scales.get(styleClassName(stylesById.get(span.styleId)?.name ?? '')) ?? 1))
+        const language = 'language' in document && typeof document.language === 'string' ? document.language : firstLanguageOf(project)
+        const fits = wrapLines(node.text, layout.lineWidth, text => measureText(text) * scale, language).length <= layout.maxLines
+
+        return fits ? [] : [{ documentId: document.id, nodeId: node.id }]
+    }))
 }

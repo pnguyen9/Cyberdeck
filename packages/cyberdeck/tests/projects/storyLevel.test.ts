@@ -36,186 +36,201 @@ The end.
 
 /** Links handed out as numbered addresses, with the files they hold. */
 function memoryLinks() {
-  const files = new Map<string, string>()
-  const links: DownloadLinks = {
-    create: content => {
-      const url = `link:${String(files.size + 1)}`
-      files.set(url, typeof content === 'string' ? content : '(bytes)')
-      return { url, byteSize: content.length }
-    },
-    revoke: url => files.delete(url),
-  }
-  return { links, files }
+    const files = new Map<string, string>()
+    const links: DownloadLinks = {
+        create: content => {
+            const url = `link:${String(files.size + 1)}`
+
+            files.set(url, typeof content === 'string' ? content : '(bytes)')
+            return { url, byteSize: content.length }
+        },
+        revoke: url => files.delete(url),
+    }
+
+    return { links, files }
 }
 
 /** The story's level over a project held in memory, made from the text given, with what it asked of the editor. */
 async function storyLevelOver(storyText: string) {
-  let nextId = 1
-  const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
-  const memory = memoryProjectStore()
-  const created = await createNewProject(memory.store, 'The Letter', 'en', environment)
-  const open = await OpenProject.open(memory.store, created.id, environment)
-  const preview = previewImport(storyText, open.project, layout)
-  expect(preview.problems).toEqual([])
-  await open.importText(preview, { type: 'newChapters' }, 'letter.txt')
-  const model = createProjectModel(open, error => String(error))
-  const asked: string[] = []
-  const { links, files } = memoryLinks()
-  const storyLevel = inScope(() => useStoryLevel({
-    ...model,
-    preview: chapterId => {
-      asked.push(`preview:${String(chapterId)}`)
-      return Promise.resolve()
-    },
-    startEmptyDocument: (kind: DocumentKind, atIndex?: number) => {
-      asked.push(`start:${kind}:${String(atIndex)}`)
-      return Promise.resolve()
-    },
-    locale: () => 'en',
-    messages: () => storyLevelMessages.en,
-    common: () => commonMessages.en,
-    words: () => storyWords.en,
-    describeProblem: problem => problemMessage(problem, 'en'),
-    keysOf: actionId => actionId === 'undo' ? 'Ctrl+Z' : 'Key',
-    layout,
-    paragraphsAsWritten: () => false,
-    textDownload: usePreparedDownload(links),
-    openDocument: documentId => asked.push(`open:${documentId}`),
-    screen: {
-      focusBoard: () => asked.push('board'),
-      revealCard: documentId => asked.push(`reveal:${documentId}`),
-    },
-  }))
-  const idOf = (title: string) => {
-    const found = model.documents.value.find(document => document.title === title)
-    if (found === undefined) {
-      throw new Error(`No chapter "${title}"`)
+    let nextId = 1
+    const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
+    const memory = memoryProjectStore()
+    const created = await createNewProject(memory.store, 'The Letter', 'en', environment)
+    const open = await OpenProject.open(memory.store, created.id, environment)
+    const preview = previewImport(storyText, open.project, layout)
+
+    expect(preview.problems).toEqual([])
+    await open.importText(preview, { type: 'newChapters' }, 'letter.txt')
+    const model = createProjectModel(open, error => String(error))
+    const asked: string[] = []
+    const { links, files } = memoryLinks()
+    const storyLevel = inScope(() => useStoryLevel({
+        ...model,
+        preview: chapterId => {
+            asked.push(`preview:${String(chapterId)}`)
+            return Promise.resolve()
+        },
+        startEmptyDocument: (kind: DocumentKind, atIndex?: number) => {
+            asked.push(`start:${kind}:${String(atIndex)}`)
+            return Promise.resolve()
+        },
+        locale: () => 'en',
+        messages: () => storyLevelMessages.en,
+        common: () => commonMessages.en,
+        words: () => storyWords.en,
+        describeProblem: problem => problemMessage(problem, 'en'),
+        keysOf: actionId => actionId === 'undo' ? 'Ctrl+Z' : 'Key',
+        layout,
+        paragraphsAsWritten: () => false,
+        textDownload: usePreparedDownload(links),
+        openDocument: documentId => asked.push(`open:${documentId}`),
+        screen: {
+            focusBoard: () => asked.push('board'),
+            revealCard: documentId => asked.push(`reveal:${documentId}`),
+        },
+    }))
+    const idOf = (title: string) => {
+        const found = model.documents.value.find(document => document.title === title)
+
+        if (found === undefined) {
+            throw new Error(`No chapter "${title}"`)
+        }
+        return found.id
     }
-    return found.id
-  }
-  return { storyLevel, model, asked, files, idOf }
+
+    return { storyLevel, model, asked, files, idOf }
 }
 
 /** Lets the project's writes and the next tick go by. */
 async function settle() {
-  for (let round = 0; round < 5; round++) {
-    await nextTick()
-    await Promise.resolve()
-  }
+    for (let round = 0; round < 5; round++) {
+        await nextTick()
+        await Promise.resolve()
+    }
 }
 
 describe('story level', () => {
-  it('gathers chapters following one another under one condition in a route, each card saying its pages and endings', async () => {
-    const { storyLevel } = await storyLevelOver(ROUTES)
-    const cardsOf = (route: StoryRoute) => route.cards.map(card => `${String(card.number)} ${card.title}`)
-    expect(storyLevel.routes.value.map(route => [route.condition, cardsOf(route)])).toEqual([
-      [null, ['1 Prologue']],
-      ['Route is Marie', ["2 Marie's route", "3 Marie's evening"]],
-      [null, ['4 Epilogue']],
-    ])
-    expect(storyLevel.routes.value.at(-1)?.cards[0]?.note).toBe('1 page · ★ 1')
-    expect(storyLevel.routes.value[0]?.cards[0]?.note).toBe('0 pages')
-  })
+    it('gathers chapters following one another under one condition in a route, each card saying its pages and endings', async () => {
+        const { storyLevel } = await storyLevelOver(ROUTES)
+        const cardsOf = (route: StoryRoute) => route.cards.map(card => `${String(card.number)} ${card.title}`)
 
-  it('starts on the first card, steps through them by keys and reveals the card focused', async () => {
-    const { storyLevel, asked, idOf } = await storyLevelOver(ROUTES)
-    expect(storyLevel.focusedId.value).toBe(idOf('Prologue'))
-    expect(storyLevel.activeDescendant.value).toBe(`story-${idOf('Prologue')}`)
-    expect(storyLevel.runAction('focusNext')).toBe(true)
-    expect(storyLevel.focusedId.value).toBe(idOf("Marie's route"))
-    storyLevel.runAction('focusLast')
-    expect(storyLevel.focusedId.value).toBe(idOf('Epilogue'))
-    storyLevel.runAction('focusNext')
-    expect(storyLevel.focusedId.value).toBe(idOf('Epilogue'))
-    await nextTick()
-    expect(asked.at(-1)).toBe(`reveal:${idOf('Epilogue')}`)
-    expect(storyLevel.runAction('edit')).toBe(true)
-    expect(asked.at(-1)).toBe(`open:${idOf('Epilogue')}`)
-  })
+        expect(storyLevel.routes.value.map(route => [route.condition, cardsOf(route)])).toEqual([
+            [null, ['1 Prologue']],
+            ['Route is Marie', ["2 Marie's route", "3 Marie's evening"]],
+            [null, ['4 Epilogue']],
+        ])
+        expect(storyLevel.routes.value.at(-1)?.cards[0]?.note).toBe('1 page · ★ 1')
+        expect(storyLevel.routes.value[0]?.cards[0]?.note).toBe('0 pages')
+    })
 
-  it('moves the focused chapter by keys, and a cut one to after the focus', async () => {
-    const { storyLevel, model, idOf } = await storyLevelOver(ROUTES)
-    const titles = () => model.chapters.value.map(chapter => chapter.title)
-    storyLevel.runAction('moveSelectionForward')
-    await settle()
-    expect(titles()).toEqual(["Marie's route", 'Prologue', "Marie's evening", 'Epilogue'])
-    storyLevel.pick(idOf('Epilogue'))
-    storyLevel.runAction('cut')
-    expect(storyLevel.cutId.value).toBe(idOf('Epilogue'))
-    storyLevel.pick(idOf("Marie's route"))
-    storyLevel.runAction('paste')
-    await settle()
-    expect(titles()).toEqual(["Marie's route", 'Epilogue', 'Prologue', "Marie's evening"])
-    expect(storyLevel.cutId.value).toBeNull()
-  })
+    it('starts on the first card, steps through them by keys and reveals the card focused', async () => {
+        const { storyLevel, asked, idOf } = await storyLevelOver(ROUTES)
 
-  it('adds a chapter after the focused one, and previews from it', async () => {
-    const { storyLevel, asked, idOf } = await storyLevelOver(ROUTES)
-    storyLevel.pick(idOf("Marie's route"))
-    expect(asked.at(-1)).toBe('board')
-    storyLevel.runAction('addPage')
-    expect(asked.at(-1)).toBe('start:chapter:2')
-    storyLevel.runAction('previewFromHere')
-    expect(asked.at(-1)).toBe(`preview:${idOf("Marie's route")}`)
-  })
+        expect(storyLevel.focusedId.value).toBe(idOf('Prologue'))
+        expect(storyLevel.activeDescendant.value).toBe(`story-${idOf('Prologue')}`)
+        expect(storyLevel.runAction('focusNext')).toBe(true)
+        expect(storyLevel.focusedId.value).toBe(idOf("Marie's route"))
+        storyLevel.runAction('focusLast')
+        expect(storyLevel.focusedId.value).toBe(idOf('Epilogue'))
+        storyLevel.runAction('focusNext')
+        expect(storyLevel.focusedId.value).toBe(idOf('Epilogue'))
+        await nextTick()
+        expect(asked.at(-1)).toBe(`reveal:${idOf('Epilogue')}`)
+        expect(storyLevel.runAction('edit')).toBe(true)
+        expect(asked.at(-1)).toBe(`open:${idOf('Epilogue')}`)
+    })
 
-  it('asks before removing, saying the text imported stays, and removes the chapter with a way back', async () => {
-    const { storyLevel, model, idOf } = await storyLevelOver(ROUTES)
-    expect(storyLevel.runAction('remove')).toBe(true)
-    expect(storyLevel.removingId.value).toBe(idOf('Prologue'))
-    expect(storyLevel.removeQuestion.value).toBe('Remove Prologue? The text you imported it from is not touched.')
-    expect(storyLevel.movedNote.value).toBeNull()
-    expect(storyLevel.runAction('leave')).toBe(false)
-    expect(storyLevel.removingId.value).toBeNull()
-    storyLevel.askRemove()
-    await storyLevel.confirmRemove()
-    expect(model.chapters.value.map(chapter => chapter.title)).not.toContain('Prologue')
-    expect(model.message.value).toBe('Prologue was removed. Ctrl+Z puts it back.')
-    expect(storyLevel.removingId.value).toBeNull()
-  })
+    it('moves the focused chapter by keys, and a cut one to after the focus', async () => {
+        const { storyLevel, model, idOf } = await storyLevelOver(ROUTES)
+        const titles = () => model.chapters.value.map(chapter => chapter.title)
 
-  it('renames a scene only to a name no other scene has', async () => {
-    const { storyLevel, model, idOf } = await storyLevelOver('# One\n[play: Dream]\n# Scene: Dream\nA dream.')
-    const scene = model.scenes.value[0]
-    expect(storyLevel.sceneCards.value.map(card => card.note)).toEqual(['played by One'])
-    storyLevel.pick(scene?.id ?? '')
-    expect(storyLevel.isScene.value).toBe(true)
-    storyLevel.startRenaming()
-    if (storyLevel.renaming.value !== null) {
-      storyLevel.renaming.value.title = ' '
-    }
-    expect(storyLevel.renameProblem.value).toBe('A scene needs a name.')
-    if (storyLevel.renaming.value !== null) {
-      storyLevel.renaming.value.title = 'Nightmare'
-    }
-    await storyLevel.confirmRename()
-    expect(model.scenes.value[0]?.title).toBe('Nightmare')
-    expect(storyLevel.renaming.value).toBeNull()
-    expect(storyLevel.focusedId.value).toBe(idOf('Nightmare'))
-  })
+        storyLevel.runAction('moveSelectionForward')
+        await settle()
+        expect(titles()).toEqual(["Marie's route", 'Prologue', "Marie's evening", 'Epilogue'])
+        storyLevel.pick(idOf('Epilogue'))
+        storyLevel.runAction('cut')
+        expect(storyLevel.cutId.value).toBe(idOf('Epilogue'))
+        storyLevel.pick(idOf("Marie's route"))
+        storyLevel.runAction('paste')
+        await settle()
+        expect(titles()).toEqual(["Marie's route", 'Epilogue', 'Prologue', "Marie's evening"])
+        expect(storyLevel.cutId.value).toBeNull()
+    })
 
-  it('checks the condition as it is typed, and applies it to the chapter or its whole route', async () => {
-    const { storyLevel, model, idOf } = await storyLevelOver(ROUTES)
-    storyLevel.pick(idOf("Marie's route"))
-    await nextTick()
-    expect(storyLevel.conditionDraft.value).toBe('Route is Marie')
-    expect(storyLevel.applyToRouteLabel.value).toBe('Apply to its route, 2 chapters')
-    storyLevel.conditionDraft.value = 'Mood is high'
-    expect(storyLevel.conditionProblems.value).toHaveLength(1)
-    await storyLevel.applyToRoute()
-    expect(model.message.value).toBeNull()
-    storyLevel.conditionDraft.value = ''
-    await storyLevel.applyToRoute()
-    expect(model.message.value).toBe('The 2 chapters are always played.')
-    expect(storyLevel.routes.value.map(route => route.cards.length)).toEqual([1, 1, 1, 1])
-  })
+    it('adds a chapter after the focused one, and previews from it', async () => {
+        const { storyLevel, asked, idOf } = await storyLevelOver(ROUTES)
 
-  it('offers the focused chapter as text, the link shown while it stays focused', async () => {
-    const { storyLevel, files, idOf } = await storyLevelOver(ROUTES)
-    storyLevel.exportText()
-    expect(storyLevel.focusedText.value).toMatchObject({ fileName: 'Prologue.txt', label: 'Download Prologue.txt' })
-    expect([...files.values()][0]).toContain('# Prologue')
-    storyLevel.pick(idOf('Epilogue'))
-    expect(storyLevel.focusedText.value).toBeNull()
-  })
+        storyLevel.pick(idOf("Marie's route"))
+        expect(asked.at(-1)).toBe('board')
+        storyLevel.runAction('addPage')
+        expect(asked.at(-1)).toBe('start:chapter:2')
+        storyLevel.runAction('previewFromHere')
+        expect(asked.at(-1)).toBe(`preview:${idOf("Marie's route")}`)
+    })
+
+    it('asks before removing, saying the text imported stays, and removes the chapter with a way back', async () => {
+        const { storyLevel, model, idOf } = await storyLevelOver(ROUTES)
+
+        expect(storyLevel.runAction('remove')).toBe(true)
+        expect(storyLevel.removingId.value).toBe(idOf('Prologue'))
+        expect(storyLevel.removeQuestion.value).toBe('Remove Prologue? The text you imported it from is not touched.')
+        expect(storyLevel.movedNote.value).toBeNull()
+        expect(storyLevel.runAction('leave')).toBe(false)
+        expect(storyLevel.removingId.value).toBeNull()
+        storyLevel.askRemove()
+        await storyLevel.confirmRemove()
+        expect(model.chapters.value.map(chapter => chapter.title)).not.toContain('Prologue')
+        expect(model.message.value).toBe('Prologue was removed. Ctrl+Z puts it back.')
+        expect(storyLevel.removingId.value).toBeNull()
+    })
+
+    it('renames a scene only to a name no other scene has', async () => {
+        const { storyLevel, model, idOf } = await storyLevelOver('# One\n[play: Dream]\n# Scene: Dream\nA dream.')
+        const scene = model.scenes.value[0]
+
+        expect(storyLevel.sceneCards.value.map(card => card.note)).toEqual(['played by One'])
+        storyLevel.pick(scene?.id ?? '')
+        expect(storyLevel.isScene.value).toBe(true)
+        storyLevel.startRenaming()
+
+        if (storyLevel.renaming.value !== null) {
+            storyLevel.renaming.value.title = ' '
+        }
+        expect(storyLevel.renameProblem.value).toBe('A scene needs a name.')
+
+        if (storyLevel.renaming.value !== null) {
+            storyLevel.renaming.value.title = 'Nightmare'
+        }
+        await storyLevel.confirmRename()
+        expect(model.scenes.value[0]?.title).toBe('Nightmare')
+        expect(storyLevel.renaming.value).toBeNull()
+        expect(storyLevel.focusedId.value).toBe(idOf('Nightmare'))
+    })
+
+    it('checks the condition as it is typed, and applies it to the chapter or its whole route', async () => {
+        const { storyLevel, model, idOf } = await storyLevelOver(ROUTES)
+
+        storyLevel.pick(idOf("Marie's route"))
+        await nextTick()
+        expect(storyLevel.conditionDraft.value).toBe('Route is Marie')
+        expect(storyLevel.applyToRouteLabel.value).toBe('Apply to its route, 2 chapters')
+        storyLevel.conditionDraft.value = 'Mood is high'
+        expect(storyLevel.conditionProblems.value).toHaveLength(1)
+        await storyLevel.applyToRoute()
+        expect(model.message.value).toBeNull()
+        storyLevel.conditionDraft.value = ''
+        await storyLevel.applyToRoute()
+        expect(model.message.value).toBe('The 2 chapters are always played.')
+        expect(storyLevel.routes.value.map(route => route.cards.length)).toEqual([1, 1, 1, 1])
+    })
+
+    it('offers the focused chapter as text, the link shown while it stays focused', async () => {
+        const { storyLevel, files, idOf } = await storyLevelOver(ROUTES)
+
+        storyLevel.exportText()
+        expect(storyLevel.focusedText.value).toMatchObject({ fileName: 'Prologue.txt', label: 'Download Prologue.txt' })
+        expect([...files.values()][0]).toContain('# Prologue')
+        storyLevel.pick(idOf('Epilogue'))
+        expect(storyLevel.focusedText.value).toBeNull()
+    })
 })

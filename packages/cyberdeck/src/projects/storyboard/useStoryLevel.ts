@@ -9,21 +9,21 @@ import { useStoryLevelInspector, type StoryLevelInspectorDependencies } from './
 
 /** The story's level as drawn: its board and its cards, each by the id of its chapter or scene. */
 export interface StoryLevelScreen {
-  focusBoard: () => void
-  /** Scrolls just enough to show the card. */
-  revealCard: (documentId: string) => void
+    focusBoard: () => void
+    /** Scrolls just enough to show the card. */
+    revealCard: (documentId: string) => void
 }
 
 export interface StoryLevelDependencies
-  extends StoryCardsDependencies,
-  StoryLevelInspectorDependencies,
-  Pick<EditorPreview, 'preview'>,
-  Pick<DocumentStarter, 'startEmptyDocument'> {
-  messages: () => typeof storyLevelMessages.en
-  common: () => Pick<typeof commonMessages.en, 'untitledChapter' | 'pageCount' | 'download' | 'undone' | 'undoneLast'>
-  /** Opens a chapter or scene in the storyboard. */
-  openDocument: (documentId: string) => void
-  screen: StoryLevelScreen
+    extends StoryCardsDependencies,
+    StoryLevelInspectorDependencies,
+    Pick<EditorPreview, 'preview'>,
+    Pick<DocumentStarter, 'startEmptyDocument'> {
+    messages: () => typeof storyLevelMessages.en
+    common: () => Pick<typeof commonMessages.en, 'untitledChapter' | 'pageCount' | 'download' | 'undone' | 'undoneLast'>
+    /** Opens a chapter or scene in the storyboard. */
+    openDocument: (documentId: string) => void
+    screen: StoryLevelScreen
 }
 
 /** The element id of a card, which the board names as its active descendant. */
@@ -37,155 +37,161 @@ const FOCUS_STEPS: Partial<Record<ShortcutId, number>> = { focusPrevious: -1, fo
  * shows of it, and the board's keys, which move the focus, open, move and add chapters.
  */
 export function useStoryLevel(dependencies: StoryLevelDependencies) {
-  const { open, chapters, scenes, documents, act, preview, startEmptyDocument, common, openDocument, screen } = dependencies
-  const cards = useStoryCards(dependencies)
+    const { open, chapters, scenes, documents, act, preview, startEmptyDocument, common, openDocument, screen } = dependencies
+    const cards = useStoryCards(dependencies)
 
-  /** Every card in reading order: the chapters, then the scenes. */
-  const stops = computed(() => documents.value.map(document => document.id))
-  const focusedId = ref<string | null>(stops.value[0] ?? null)
-  const focused = computed(() => documents.value.find(document => document.id === focusedId.value) ?? null)
-  const isScene = computed(() => focused.value !== null && scenes.value.some(scene => scene.id === focused.value?.id))
-  const focusedIndex = computed(() => chapters.value.findIndex(chapter => chapter.id === focusedId.value))
-  const activeDescendant = computed(() => focusedId.value === null ? undefined : storyCardId(focusedId.value))
-  const cutId = ref<string | null>(null)
+    /** Every card in reading order: the chapters, then the scenes. */
+    const stops = computed(() => documents.value.map(document => document.id))
+    const focusedId = ref<string | null>(stops.value[0] ?? null)
+    const focused = computed(() => documents.value.find(document => document.id === focusedId.value) ?? null)
+    const isScene = computed(() => focused.value !== null && scenes.value.some(scene => scene.id === focused.value?.id))
+    const focusedIndex = computed(() => chapters.value.findIndex(chapter => chapter.id === focusedId.value))
+    const activeDescendant = computed(() => focusedId.value === null ? undefined : storyCardId(focusedId.value))
+    const cutId = ref<string | null>(null)
 
-  watch(stops, ids => {
-    if (focusedId.value === null || !ids.includes(focusedId.value)) {
-      focusedId.value = ids[0] ?? null
+    watch(stops, ids => {
+        if (focusedId.value === null || !ids.includes(focusedId.value)) {
+            focusedId.value = ids[0] ?? null
+        }
+    })
+
+    const inspector = useStoryLevelInspector(dependencies, cards, { focusedId, focused, isScene, focusBoard: screen.focusBoard })
+
+    async function moveTo(chapterId: string, toIndex: number) {
+        if (toIndex >= 0 && toIndex < chapters.value.length) {
+            await act(() => open.moveChapter(chapterId, toIndex))
+        }
     }
-  })
 
-  const inspector = useStoryLevelInspector(dependencies, cards, { focusedId, focused, isScene, focusBoard: screen.focusBoard })
-
-  async function moveTo(chapterId: string, toIndex: number) {
-    if (toIndex >= 0 && toIndex < chapters.value.length) {
-      await act(() => open.moveChapter(chapterId, toIndex))
+    /** A new chapter right after the one focused, or at the end. */
+    function addChapterAfterFocus() {
+        void startEmptyDocument('chapter', focusedIndex.value === -1 ? undefined : focusedIndex.value + 1)
     }
-  }
 
-  /** A new chapter right after the one focused, or at the end. */
-  function addChapterAfterFocus() {
-    void startEmptyDocument('chapter', focusedIndex.value === -1 ? undefined : focusedIndex.value + 1)
-  }
-
-  function addScene() {
-    void startEmptyDocument('scene')
-  }
-
-  /** Focuses a card clicked, the board keeping the keyboard. */
-  function pick(documentId: string) {
-    focusedId.value = documentId
-    screen.focusBoard()
-  }
-
-  function previewFocused() {
-    if (focusedId.value !== null) {
-      void preview(focusedId.value)
+    function addScene() {
+        void startEmptyDocument('scene')
     }
-  }
 
-  function openFocused() {
-    if (focusedId.value !== null) {
-      openDocument(focusedId.value)
+    /** Focuses a card clicked, the board keeping the keyboard. */
+    function pick(documentId: string) {
+        focusedId.value = documentId
+        screen.focusBoard()
     }
-  }
 
-  /** Moves the focus by the action's step or to an end. False for an action that does not move it. */
-  function stepFocus(action: ShortcutId): boolean {
-    const step = FOCUS_STEPS[action]
-    if (step === undefined && action !== 'focusFirst' && action !== 'focusLast') {
-      return false
+    function previewFocused() {
+        if (focusedId.value !== null) {
+            void preview(focusedId.value)
+        }
     }
-    const index = stops.value.indexOf(focusedId.value ?? '')
-    const lastIndex = stops.value.length - 1
-    const target = action === 'focusFirst' ? 0 : action === 'focusLast' ? lastIndex : Math.min(lastIndex, Math.max(0, index + (step ?? 0)))
-    focusedId.value = stops.value[target] ?? focusedId.value
-    const shownId = focusedId.value
-    if (shownId !== null) {
-      void nextTick(() => screen.revealCard(shownId))
-    }
-    return true
-  }
 
-  /** Moves the focused chapter one place back or forward, or the chapter cut to after the focused one. */
-  function runMove(action: ShortcutId, chapterId: string | null) {
-    if (action === 'paste') {
-      const cut = cutId.value
-      const from = chapters.value.findIndex(chapter => chapter.id === cut)
-      if (cut !== null && from !== -1 && focusedIndex.value !== -1) {
-        cutId.value = null
-        void moveTo(cut, from < focusedIndex.value ? focusedIndex.value : focusedIndex.value + 1)
-      }
-      return
+    function openFocused() {
+        if (focusedId.value !== null) {
+            openDocument(focusedId.value)
+        }
     }
-    if (chapterId !== null) {
-      void moveTo(chapterId, focusedIndex.value + (action === 'moveSelectionBack' || action === 'moveSelectionUp' ? -1 : 1))
-    }
-  }
 
-  function undo() {
-    if (open.canUndo) {
-      void act(() => open.undo(), () => open.canUndo ? common().undone : common().undoneLast)
-    }
-  }
+    /** Moves the focus by the action's step or to an end. False for an action that does not move it. */
+    function stepFocus(action: ShortcutId): boolean {
+        const step = FOCUS_STEPS[action]
 
-  /** Runs an action of the board's keys. Says whether the key was used, its default then cancelled. */
-  function runAction(action: ShortcutId): boolean {
-    if (stepFocus(action)) {
-      return true
-    }
-    const chapterId = focusedIndex.value === -1 ? null : focusedId.value
-    switch (action) {
-      case 'edit':
-        openFocused()
-        return true
-      case 'moveSelectionBack':
-      case 'moveSelectionUp':
-      case 'moveSelectionForward':
-      case 'moveSelectionDown':
-      case 'paste':
-        runMove(action, chapterId)
-        return true
-      case 'cut':
-        cutId.value = chapterId
-        return true
-      case 'remove':
-        inspector.askRemove()
-        return true
-      case 'addPage':
-        addChapterAfterFocus()
-        return true
-      case 'undo':
-        undo()
-        return true
-      case 'previewFromHere':
-        if (chapterId !== null) {
-          void preview(chapterId)
+        if (step === undefined && action !== 'focusFirst' && action !== 'focusLast') {
+            return false
+        }
+        const index = stops.value.indexOf(focusedId.value ?? '')
+        const lastIndex = stops.value.length - 1
+        const target = action === 'focusFirst' ? 0 : action === 'focusLast' ? lastIndex : Math.min(lastIndex, Math.max(0, index + (step ?? 0)))
+
+        focusedId.value = stops.value[target] ?? focusedId.value
+        const shownId = focusedId.value
+
+        if (shownId !== null) {
+            void nextTick(() => screen.revealCard(shownId))
         }
         return true
-      case 'leave':
-        cutId.value = null
-        inspector.dropRemove()
-        return false
-      default:
-        return false
     }
-  }
 
-  return {
-    ...inspector,
-    routes: cards.routes,
-    sceneCards: cards.sceneCards,
-    focusedId,
-    focused,
-    isScene,
-    activeDescendant,
-    cutId,
-    addChapterAfterFocus,
-    addScene,
-    pick,
-    previewFocused,
-    openFocused,
-    runAction,
-  }
+    /** Moves the focused chapter one place back or forward, or the chapter cut to after the focused one. */
+    function runMove(action: ShortcutId, chapterId: string | null) {
+        if (action === 'paste') {
+            const cut = cutId.value
+            const from = chapters.value.findIndex(chapter => chapter.id === cut)
+
+            if (cut !== null && from !== -1 && focusedIndex.value !== -1) {
+                cutId.value = null
+                void moveTo(cut, from < focusedIndex.value ? focusedIndex.value : focusedIndex.value + 1)
+            }
+            return
+        }
+
+        if (chapterId !== null) {
+            void moveTo(chapterId, focusedIndex.value + (action === 'moveSelectionBack' || action === 'moveSelectionUp' ? -1 : 1))
+        }
+    }
+
+    function undo() {
+        if (open.canUndo) {
+            void act(() => open.undo(), () => open.canUndo ? common().undone : common().undoneLast)
+        }
+    }
+
+    /** Runs an action of the board's keys. Says whether the key was used, its default then cancelled. */
+    function runAction(action: ShortcutId): boolean {
+        if (stepFocus(action)) {
+            return true
+        }
+        const chapterId = focusedIndex.value === -1 ? null : focusedId.value
+
+        switch (action) {
+            case 'edit':
+                openFocused()
+                return true
+            case 'moveSelectionBack':
+            case 'moveSelectionUp':
+            case 'moveSelectionForward':
+            case 'moveSelectionDown':
+            case 'paste':
+                runMove(action, chapterId)
+                return true
+            case 'cut':
+                cutId.value = chapterId
+                return true
+            case 'remove':
+                inspector.askRemove()
+                return true
+            case 'addPage':
+                addChapterAfterFocus()
+                return true
+            case 'undo':
+                undo()
+                return true
+            case 'previewFromHere':
+                if (chapterId !== null) {
+                    void preview(chapterId)
+                }
+                return true
+            case 'leave':
+                cutId.value = null
+                inspector.dropRemove()
+                return false
+            default:
+                return false
+        }
+    }
+
+    return {
+        ...inspector,
+        routes: cards.routes,
+        sceneCards: cards.sceneCards,
+        focusedId,
+        focused,
+        isScene,
+        activeDescendant,
+        cutId,
+        addChapterAfterFocus,
+        addScene,
+        pick,
+        previewFocused,
+        openFocused,
+        runAction,
+    }
 }

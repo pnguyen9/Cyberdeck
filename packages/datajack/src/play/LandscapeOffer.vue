@@ -27,30 +27,33 @@ const isFullscreen = ref(fullscreen.isActive())
 const canFullscreen = fullscreen.isEnabled
 
 let stopFollowingFullscreen = () => {}
+
 onMounted(() => {
-  stopFollowingFullscreen = fullscreen.onChange(() => {
-    isFullscreen.value = fullscreen.isActive()
-  })
+    stopFollowingFullscreen = fullscreen.onChange(() => {
+        isFullscreen.value = fullscreen.isActive()
+    })
 })
 onBeforeUnmount(() => stopFollowingFullscreen())
 
 const ask = computed(() => landscapeAsk({
-  isTouchScreen: isTouchScreen.value,
-  isPortrait: isPortrait.value,
-  isFullscreen: isFullscreen.value,
-  canFullscreen,
-  isDismissed: props.isDismissed,
+    isTouchScreen: isTouchScreen.value,
+    isPortrait: isPortrait.value,
+    isFullscreen: isFullscreen.value,
+    canFullscreen,
+    isDismissed: props.isDismissed,
 }))
 
 /** The first button, full screen where there is one, takes the focus each time the offer appears or changes. */
 const fullscreenButton = useTemplateRef<HTMLButtonElement>('fullscreenButton')
 const notNowButton = useTemplateRef<HTMLButtonElement>('notNowButton')
+
 watch(ask, async current => {
-  if (current !== 'none') {
-    await nextTick()
-    const firstButton = fullscreenButton.value ?? notNowButton.value
-    firstButton?.focus()
-  }
+    if (current !== 'none') {
+        await nextTick()
+        const firstButton = fullscreenButton.value ?? notNowButton.value
+
+        firstButton?.focus()
+    }
 }, { immediate: true })
 
 /**
@@ -58,51 +61,52 @@ watch(ask, async current => {
  * turns the device.
  */
 async function playFullscreen() {
-  try {
-    await fullscreen.enter()
-  } catch {
-    return
-  }
-  try {
-    await fullscreen.lockLandscape()
-  } catch {
+    try {
+        await fullscreen.enter()
+    } catch {
+        return
+    }
+
+    try {
+        await fullscreen.lockLandscape()
+    } catch {
     // Locking is refused: the message asks to turn the device while it is held upright.
-  }
+    }
 }
 </script>
 
 <template>
-  <div
-    v-if="ask !== 'none'"
-    class="landscape-offer"
-    :class="[ask, { 'less-motion': lessMotion }]"
-    :role="ask === 'turn' ? 'dialog' : 'region'"
-    :aria-modal="ask === 'turn' ? 'true' : undefined"
-    aria-labelledby="landscape-offer-text"
-    @keydown.esc.stop.prevent="emit('dismiss')"
-  >
-    <div class="box">
-      <div
-        v-if="ask === 'turn'"
-        class="device"
-        aria-hidden="true"
-      />
-      <p id="landscape-offer-text">{{ ask === 'turn' ? text.turn : text.fullscreenOffer }}</p>
-      <div class="buttons">
-        <button
-          v-if="canFullscreen && !isFullscreen"
-          ref="fullscreenButton"
-          class="button primary"
-          @click="playFullscreen"
-        >{{ text.playFullscreen }}</button>
-        <button
-          ref="notNowButton"
-          class="button"
-          @click="emit('dismiss')"
-        >{{ text.notNow }}</button>
-      </div>
+    <div
+        v-if="ask !== 'none'"
+        class="landscape-offer"
+        :class="[ask, { 'less-motion': lessMotion }]"
+        :role="ask === 'turn' ? 'dialog' : 'region'"
+        :aria-modal="ask === 'turn' ? 'true' : undefined"
+        aria-labelledby="landscape-offer-text"
+        @keydown.esc.stop.prevent="emit('dismiss')"
+    >
+        <div class="box">
+            <div
+                v-if="ask === 'turn'"
+                class="device"
+                aria-hidden="true"
+            />
+            <p id="landscape-offer-text">{{ ask === 'turn' ? text.turn : text.fullscreenOffer }}</p>
+            <div class="buttons">
+                <button
+                    v-if="canFullscreen && !isFullscreen"
+                    ref="fullscreenButton"
+                    class="button primary"
+                    @click="playFullscreen"
+                >{{ text.playFullscreen }}</button>
+                <button
+                    ref="notNowButton"
+                    class="button"
+                    @click="emit('dismiss')"
+                >{{ text.notNow }}</button>
+            </div>
+        </div>
     </div>
-  </div>
 </template>
 
 <style scoped>

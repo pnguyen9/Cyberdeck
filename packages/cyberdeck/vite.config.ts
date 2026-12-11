@@ -3,13 +3,13 @@ import { defineConfig, mergeConfig } from 'vite'
 import { webApp } from '../../webBuild'
 
 const app = {
-  name: 'Cyberdeck',
-  description: 'A visual novel engine: write a story, preview it, export it as a game.',
-  folder: import.meta.dirname,
+    name: 'Cyberdeck',
+    description: 'A visual novel engine: write a story, preview it, export it as a game.',
+    folder: import.meta.dirname,
 }
 
 export default defineConfig(({ mode }) => mergeConfig({
-  plugins: [vue()],
-  // Datajack's development server keeps the default port.
-  server: { port: 5174 },
+    plugins: [vue()],
+    // Datajack's development server keeps the default port.
+    server: { port: 5174 },
 }, webApp(app, mode)))

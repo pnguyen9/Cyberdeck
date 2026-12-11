@@ -1,14 +1,14 @@
 import type {
-  Counter,
-  CounterOperator,
-  Decision,
-  ListPlace,
-  ListValue,
-  ProjectDocument,
-  StoredAskBound,
-  StoredCondition,
-  StoredListChange,
-  StoredTake,
+    Counter,
+    CounterOperator,
+    Decision,
+    ListPlace,
+    ListValue,
+    ProjectDocument,
+    StoredAskBound,
+    StoredCondition,
+    StoredListChange,
+    StoredTake,
 } from '../format/storyFormat'
 import { normalizeName } from '../format/names'
 import { givenName } from '../format/textValues'
@@ -23,8 +23,8 @@ export type PlaythroughHeld = Pick<PlayerSnapshot, 'decisions' | 'counters' | 'l
 
 /** What the profile knows, for the conditions that ask it. */
 export interface ProfileKnowledge {
-  isRemembered: (memoryId: string) => boolean
-  hasSeenEnding: (endingId: string) => boolean
+    isRemembered: (memoryId: string) => boolean
+    hasSeenEnding: (endingId: string) => boolean
 }
 
 /**
@@ -33,228 +33,240 @@ export interface ProfileKnowledge {
  * one given left as it was.
  */
 export class PlaythroughValues {
-  private readonly decisionsById: ReadonlyMap<string, Decision>
-  private readonly initialCounts: ReadonlyMap<string, number>
-  /** The decimals of each counter that keeps some, by identifier: for bounds read from another counter. */
-  private readonly counterDecimals: ReadonlyMap<string, number>
-  /** What each list holds when a game starts. */
-  private readonly initialLists: ReadonlyMap<string, readonly string[]>
-  private readonly profile: ProfileKnowledge
+    private readonly decisionsById: ReadonlyMap<string, Decision>
+    private readonly initialCounts: ReadonlyMap<string, number>
+    /** The decimals of each counter that keeps some, by identifier: for bounds read from another counter. */
+    private readonly counterDecimals: ReadonlyMap<string, number>
+    /** What each list holds when a game starts. */
+    private readonly initialLists: ReadonlyMap<string, readonly string[]>
+    private readonly profile: ProfileKnowledge
 
-  constructor(project: Pick<ProjectDocument, 'decisions' | 'counters' | 'lists'>, profile: ProfileKnowledge) {
-    this.decisionsById = new Map(project.decisions.map(decision => [decision.id, decision]))
-    this.initialCounts = new Map(project.counters.map(counter => [counter.id, counter.initial]))
-    this.counterDecimals = new Map(
-      project.counters.flatMap(counter => (counter.decimals === undefined ? [] : [[counter.id, counter.decimals] as const])),
-    )
-    this.initialLists = new Map((project.lists ?? []).map(list => [list.id, list.initial]))
-    this.profile = profile
-  }
+    constructor(project: Pick<ProjectDocument, 'decisions' | 'counters' | 'lists'>, profile: ProfileKnowledge) {
+        this.decisionsById = new Map(project.decisions.map(decision => [decision.id, decision]))
+        this.initialCounts = new Map(project.counters.map(counter => [counter.id, counter.initial]))
+        this.counterDecimals = new Map(
+            project.counters.flatMap(counter => (counter.decimals === undefined ? [] : [[counter.id, counter.decimals] as const])),
+        )
+        this.initialLists = new Map((project.lists ?? []).map(list => [list.id, list.initial]))
+        this.profile = profile
+    }
 
-  /** What a counter holds now, in its units. */
-  countOf(held: PlaythroughHeld, counterId: string): number {
-    return Object.hasOwn(held.counters, counterId) ? (held.counters[counterId] ?? 0) : (this.initialCounts.get(counterId) ?? 0)
-  }
+    /** What a counter holds now, in its units. */
+    countOf(held: PlaythroughHeld, counterId: string): number {
+        return Object.hasOwn(held.counters, counterId) ? (held.counters[counterId] ?? 0) : (this.initialCounts.get(counterId) ?? 0)
+    }
 
-  /** What a counter holds now, as a whole number. */
-  wholeCountOf(held: PlaythroughHeld, counterId: string): number {
-    return wholeAmount(this.countOf(held, counterId), this.counterOf(counterId))
-  }
+    /** What a counter holds now, as a whole number. */
+    wholeCountOf(held: PlaythroughHeld, counterId: string): number {
+        return wholeAmount(this.countOf(held, counterId), this.counterOf(counterId))
+    }
 
-  /** A number in one counter's units, in another's: hundredths of a dollar as whole dollars, or back. */
-  inUnitsOf(units: number, fromCounterId: string, toCounterId: string): number {
-    return units * 10 ** ((this.counterOf(toCounterId).decimals ?? 0) - (this.counterOf(fromCounterId).decimals ?? 0))
-  }
+    /** A number in one counter's units, in another's: hundredths of a dollar as whole dollars, or back. */
+    inUnitsOf(units: number, fromCounterId: string, toCounterId: string): number {
+        return units * 10 ** ((this.counterOf(toCounterId).decimals ?? 0) - (this.counterOf(fromCounterId).decimals ?? 0))
+    }
 
-  /** How a counter keeps its numbers: its decimals, none when it keeps whole numbers. */
-  counterOf(counterId: string): Pick<Counter, 'decimals'> {
-    return { decimals: this.counterDecimals.get(counterId) ?? 0 }
-  }
+    /** How a counter keeps its numbers: its decimals, none when it keeps whole numbers. */
+    counterOf(counterId: string): Pick<Counter, 'decimals'> {
+        return { decimals: this.counterDecimals.get(counterId) ?? 0 }
+    }
 
-  /** The counter holding a number of its units. */
-  withCount<Held extends PlaythroughHeld>(held: Held, counterId: string, units: number): Held {
-    return { ...held, counters: { ...held.counters, [counterId]: units } }
-  }
+    /** The counter holding a number of its units. */
+    withCount<Held extends PlaythroughHeld>(held: Held, counterId: string, units: number): Held {
+        return { ...held, counters: { ...held.counters, [counterId]: units } }
+    }
 
-  /**
+    /**
    * A bound in the units of the counter asked for: a number as stored, or what a counter holds now,
    * rounded towards the inside when it keeps more decimals.
    */
-  boundOf(held: PlaythroughHeld, bound: StoredAskBound | null, askedCounterId: string, rounding: 'up' | 'down'): number | null {
-    if (bound === null) {
-      return null
-    }
-
-    if (bound.type === 'amount') {
-      return bound.amount
-    }
-
-    const scaled = this.inUnitsOf(this.countOf(held, bound.counterId), bound.counterId, askedCounterId)
-    return rounding === 'up' ? Math.ceil(scaled) : Math.floor(scaled)
-  }
-
-  /** What a list holds now. */
-  listOf(held: PlaythroughHeld, listId: string): readonly string[] {
-    const lists = held.lists ?? {}
-    return Object.hasOwn(lists, listId) ? lists[listId] ?? [] : this.initialLists.get(listId) ?? []
-  }
-
-  /** The list holding its new values: an array of its own, which nothing else changes afterwards. */
-  setList<Held extends PlaythroughHeld>(held: Held, listId: string, items: readonly string[]): Held {
-    return { ...held, lists: { ...held.lists, [listId]: items } }
-  }
-
-  /** The number of a place: written, or what a counter holds, whole. */
-  placeNumber(held: PlaythroughHeld, place: ListPlace): number {
-    return place.type === 'number' ? place.number : this.wholeCountOf(held, place.counterId)
-  }
-
-  /** What a place of a list holds. Nothing for a place outside the list. */
-  itemAt(held: PlaythroughHeld, listId: string, place: ListPlace): string {
-    return this.listOf(held, listId)[this.placeNumber(held, place) - 1] ?? ''
-  }
-
-  /** A value as text: written, a decision's value, a counter's number, another place's value. */
-  textOf(held: PlaythroughHeld, value: ListValue): string {
-    switch (value.type) {
-      case 'text':
-        return value.text
-      case 'decision':
-        return this.heldValueName(held, value.decisionId) ?? ''
-      case 'counter':
-        return writtenAmount(this.countOf(held, value.counterId), this.counterOf(value.counterId))
-      case 'item':
-        return this.itemAt(held, value.listId, value.place)
-    }
-  }
-
-  /** The values a decision holds. Own entries only: a decision identifier from a downloaded game may be `constructor` or `__proto__`. */
-  heldValues(held: PlaythroughHeld, decisionId: string): readonly string[] {
-    return Object.hasOwn(held.decisions, decisionId) ? held.decisions[decisionId] ?? [] : []
-  }
-
-  /** The name of the value a decision holds, its first for a decision holding several. */
-  heldValueName(held: PlaythroughHeld, decisionId: string): string | undefined {
-    const heldId = this.heldValues(held, decisionId)[0]
-    return this.valueName(decisionId, heldId)
-  }
-
-  /** The name of a decision's value. */
-  valueName(decisionId: string, valueId: string | undefined): string | undefined {
-    return this.decisionsById.get(decisionId)?.values.find(value => value.id === valueId)?.name
-  }
-
-  /** A decision's value named as given, whatever the case or spacing. */
-  valueNamed(decisionId: string, name: string) {
-    const wanted = normalizeName(name)
-    return this.decisionsById.get(decisionId)?.values.find(value => normalizeName(value.name) === wanted)
-  }
-
-  /** The values a decision may take: none for a decision the story does not have. */
-  valuesOf(decisionId: string): Decision['values'] {
-    return this.decisionsById.get(decisionId)?.values ?? []
-  }
-
-  /** The decision holding the value: added to those it holds when it holds several, in place of the one it held otherwise. */
-  decide<Held extends PlaythroughHeld>(held: Held, decisionId: string, valueId: string): Held {
-    const heldValues = this.heldValues(held, decisionId)
-    const values = this.decisionsById.get(decisionId)?.multiple
-      ? [...heldValues.filter(heldValue => heldValue !== valueId), valueId]
-      : [valueId]
-    return { ...held, decisions: { ...held.decisions, [decisionId]: values } }
-  }
-
-  /** The decision without the value, or without any value when none is given. */
-  undecide<Held extends PlaythroughHeld>(held: Held, decisionId: string, valueId: string | null): Held {
-    const values = valueId === null ? [] : this.heldValues(held, decisionId).filter(heldValue => heldValue !== valueId)
-    return { ...held, decisions: { ...held.decisions, [decisionId]: values } }
-  }
-
-  /** Whether a condition holds, on what the playthrough holds and what the profile knows. */
-  holds(held: PlaythroughHeld, condition: StoredCondition): boolean {
-    switch (condition.type) {
-      case 'counter':
-        if (condition.otherCounterId !== undefined) {
-          // Two counters compared as numbers, whatever decimals each keeps.
-          const otherCount = this.savedCountOf(held, condition.otherCounterId)
-          return compare(this.savedCountOf(held, condition.counterId), condition.operator, otherCount)
+    boundOf(held: PlaythroughHeld, bound: StoredAskBound | null, askedCounterId: string, rounding: 'up' | 'down'): number | null {
+        if (bound === null) {
+            return null
         }
 
-        return compare(this.countOf(held, condition.counterId), condition.operator, condition.amount)
-      case 'is':
-        return this.heldValues(held, condition.decisionId).includes(condition.valueId) !== condition.negated
-      case 'listItem':
-        return (
-          (normalizeName(this.itemAt(held, condition.listId, condition.place)) === normalizeName(this.textOf(held, condition.value)))
+        if (bound.type === 'amount') {
+            return bound.amount
+        }
+
+        const scaled = this.inUnitsOf(this.countOf(held, bound.counterId), bound.counterId, askedCounterId)
+
+        return rounding === 'up' ? Math.ceil(scaled) : Math.floor(scaled)
+    }
+
+    /** What a list holds now. */
+    listOf(held: PlaythroughHeld, listId: string): readonly string[] {
+        const lists = held.lists ?? {}
+
+        return Object.hasOwn(lists, listId) ? lists[listId] ?? [] : this.initialLists.get(listId) ?? []
+    }
+
+    /** The list holding its new values: an array of its own, which nothing else changes afterwards. */
+    setList<Held extends PlaythroughHeld>(held: Held, listId: string, items: readonly string[]): Held {
+        return { ...held, lists: { ...held.lists, [listId]: items } }
+    }
+
+    /** The number of a place: written, or what a counter holds, whole. */
+    placeNumber(held: PlaythroughHeld, place: ListPlace): number {
+        return place.type === 'number' ? place.number : this.wholeCountOf(held, place.counterId)
+    }
+
+    /** What a place of a list holds. Nothing for a place outside the list. */
+    itemAt(held: PlaythroughHeld, listId: string, place: ListPlace): string {
+        return this.listOf(held, listId)[this.placeNumber(held, place) - 1] ?? ''
+    }
+
+    /** A value as text: written, a decision's value, a counter's number, another place's value. */
+    textOf(held: PlaythroughHeld, value: ListValue): string {
+        switch (value.type) {
+            case 'text':
+                return value.text
+            case 'decision':
+                return this.heldValueName(held, value.decisionId) ?? ''
+            case 'counter':
+                return writtenAmount(this.countOf(held, value.counterId), this.counterOf(value.counterId))
+            case 'item':
+                return this.itemAt(held, value.listId, value.place)
+        }
+    }
+
+    /** The values a decision holds. Own entries only: a decision identifier from a downloaded game may be `constructor` or `__proto__`. */
+    heldValues(held: PlaythroughHeld, decisionId: string): readonly string[] {
+        return Object.hasOwn(held.decisions, decisionId) ? held.decisions[decisionId] ?? [] : []
+    }
+
+    /** The name of the value a decision holds, its first for a decision holding several. */
+    heldValueName(held: PlaythroughHeld, decisionId: string): string | undefined {
+        const heldId = this.heldValues(held, decisionId)[0]
+
+        return this.valueName(decisionId, heldId)
+    }
+
+    /** The name of a decision's value. */
+    valueName(decisionId: string, valueId: string | undefined): string | undefined {
+        return this.decisionsById.get(decisionId)?.values.find(value => value.id === valueId)?.name
+    }
+
+    /** A decision's value named as given, whatever the case or spacing. */
+    valueNamed(decisionId: string, name: string) {
+        const wanted = normalizeName(name)
+
+        return this.decisionsById.get(decisionId)?.values.find(value => normalizeName(value.name) === wanted)
+    }
+
+    /** The values a decision may take: none for a decision the story does not have. */
+    valuesOf(decisionId: string): Decision['values'] {
+        return this.decisionsById.get(decisionId)?.values ?? []
+    }
+
+    /** The decision holding the value: added to those it holds when it holds several, in place of the one it held otherwise. */
+    decide<Held extends PlaythroughHeld>(held: Held, decisionId: string, valueId: string): Held {
+        const heldValues = this.heldValues(held, decisionId)
+        const values = this.decisionsById.get(decisionId)?.multiple
+            ? [...heldValues.filter(heldValue => heldValue !== valueId), valueId]
+            : [valueId]
+
+        return { ...held, decisions: { ...held.decisions, [decisionId]: values } }
+    }
+
+    /** The decision without the value, or without any value when none is given. */
+    undecide<Held extends PlaythroughHeld>(held: Held, decisionId: string, valueId: string | null): Held {
+        const values = valueId === null ? [] : this.heldValues(held, decisionId).filter(heldValue => heldValue !== valueId)
+
+        return { ...held, decisions: { ...held.decisions, [decisionId]: values } }
+    }
+
+    /** Whether a condition holds, on what the playthrough holds and what the profile knows. */
+    holds(held: PlaythroughHeld, condition: StoredCondition): boolean {
+        switch (condition.type) {
+            case 'counter':
+                if (condition.otherCounterId !== undefined) {
+                    // Two counters compared as numbers, whatever decimals each keeps.
+                    const otherCount = this.savedCountOf(held, condition.otherCounterId)
+
+                    return compare(this.savedCountOf(held, condition.counterId), condition.operator, otherCount)
+                }
+
+                return compare(this.countOf(held, condition.counterId), condition.operator, condition.amount)
+            case 'is':
+                return this.heldValues(held, condition.decisionId).includes(condition.valueId) !== condition.negated
+            case 'listItem':
+                return (
+                    (normalizeName(this.itemAt(held, condition.listId, condition.place)) === normalizeName(this.textOf(held, condition.value)))
           !== condition.negated
-        )
-      case 'listSize':
-        return compare(this.listOf(held, condition.listId).length, condition.operator, condition.otherCounterId === undefined
-          ? condition.amount
-          : this.savedCountOf(held, condition.otherCounterId))
-      case 'remembered':
-        return this.profile.isRemembered(condition.memoryId) !== condition.negated
-      case 'endingSeen':
-        return this.profile.hasSeenEnding(condition.endingId) !== condition.negated
-      case 'and':
-        return condition.conditions.every(part => this.holds(held, part))
-      case 'or':
-        return condition.conditions.some(part => this.holds(held, part))
+                )
+            case 'listSize':
+                return compare(this.listOf(held, condition.listId).length, condition.operator, condition.otherCounterId === undefined
+                    ? condition.amount
+                    : this.savedCountOf(held, condition.otherCounterId))
+            case 'remembered':
+                return this.profile.isRemembered(condition.memoryId) !== condition.negated
+            case 'endingSeen':
+                return this.profile.hasSeenEnding(condition.endingId) !== condition.negated
+            case 'and':
+                return condition.conditions.every(part => this.holds(held, part))
+            case 'or':
+                return condition.conditions.some(part => this.holds(held, part))
+        }
     }
-  }
 
-  /** The list as a list node changes it: a place set, a value added, the list shuffled or cleared. */
-  changeList<Held extends PlaythroughHeld>(held: Held, node: StoredListChange): Held {
-    const items = [...this.listOf(held, node.listId)]
-    let seed = held.seed
-    switch (node.change.type) {
-      case 'set': {
-        // A place past the end makes the list longer, the places between holding nothing.
-        const index = this.placeNumber(held, node.change.place) - 1
-        if (index < 0 || index >= 10_000) {
-          return held
+    /** The list as a list node changes it: a place set, a value added, the list shuffled or cleared. */
+    changeList<Held extends PlaythroughHeld>(held: Held, node: StoredListChange): Held {
+        const items = [...this.listOf(held, node.listId)]
+        let seed = held.seed
+
+        switch (node.change.type) {
+            case 'set': {
+                // A place past the end makes the list longer, the places between holding nothing.
+                const index = this.placeNumber(held, node.change.place) - 1
+
+                if (index < 0 || index >= 10_000) {
+                    return held
+                }
+
+                while (items.length <= index) {
+                    items.push('')
+                }
+                items[index] = this.textOf(held, node.change.value)
+                break
+            }
+            case 'add':
+                items.push(this.textOf(held, node.change.value))
+                break
+            case 'shuffle':
+                seed = shuffleInPlace(items, seed)
+                break
+            case 'clear':
+                items.length = 0
+                break
+        }
+        return this.setList({ ...held, seed }, node.listId, items)
+    }
+
+    /** A value taken out of a list given to a counter (as a number) or a decision (as the value of that name). */
+    giveTaken<Held extends PlaythroughHeld>(held: Held, into: StoredTake['into'], taken: string): Held {
+        if (into.type === 'counter') {
+            const units = unitsFromText(taken, this.counterOf(into.counterId))
+
+            return units === null ? held : this.withCount(held, into.counterId, units)
         }
 
-        while (items.length <= index) {
-          items.push('')
-        }
-        items[index] = this.textOf(held, node.change.value)
-        break
-      }
-      case 'add':
-        items.push(this.textOf(held, node.change.value))
-        break
-      case 'shuffle':
-        seed = shuffleInPlace(items, seed)
-        break
-      case 'clear':
-        items.length = 0
-        break
-    }
-    return this.setList({ ...held, seed }, node.listId, items)
-  }
+        const value = this.valueNamed(into.decisionId, taken)
 
-  /** A value taken out of a list given to a counter (as a number) or a decision (as the value of that name). */
-  giveTaken<Held extends PlaythroughHeld>(held: Held, into: StoredTake['into'], taken: string): Held {
-    if (into.type === 'counter') {
-      const units = unitsFromText(taken, this.counterOf(into.counterId))
-      return units === null ? held : this.withCount(held, into.counterId, units)
+        return value === undefined ? held : this.decide(held, into.decisionId, value.id)
     }
 
-    const value = this.valueNamed(into.decisionId, taken)
-    return value === undefined ? held : this.decide(held, into.decisionId, value.id)
-  }
-
-  /** What a counter holds as the number it stands for, whatever decimals it keeps. */
-  private savedCountOf(held: PlaythroughHeld, counterId: string): number {
-    return savedAmount(this.countOf(held, counterId), this.counterOf(counterId))
-  }
+    /** What a counter holds as the number it stands for, whatever decimals it keeps. */
+    private savedCountOf(held: PlaythroughHeld, counterId: string): number {
+        return savedAmount(this.countOf(held, counterId), this.counterOf(counterId))
+    }
 }
 
 /** The names with the one typed for an asked name, cut to the longest allowed. Typing nothing leaves its default. */
 export function withNameGiven(names: NameState, askedNameId: string, typed: string): NameState {
-  const name = givenName(typed)
-  return name === '' ? withoutEntry(names, askedNameId) : { ...names, [askedNameId]: name }
+    const name = givenName(typed)
+
+    return name === '' ? withoutEntry(names, askedNameId) : { ...names, [askedNameId]: name }
 }
 
 /**
@@ -262,29 +274,32 @@ export function withNameGiven(names: NameState, askedNameId: string, typed: stri
  * game would have. Returns the seed after the draws.
  */
 function shuffleInPlace(items: string[], seed: number): number {
-  let nextSeed = seed
-  for (let index = items.length - 1; index > 0; index--) {
-    const draw = drawFrom(nextSeed)
-    nextSeed = draw.seed
-    const other = Math.floor(draw.fraction * (index + 1))
+    let nextSeed = seed
+
+    for (let index = items.length - 1; index > 0; index--) {
+        const draw = drawFrom(nextSeed)
+
+        nextSeed = draw.seed
+        const other = Math.floor(draw.fraction * (index + 1))
+
     ;[items[index], items[other]] = [required(items[other]), required(items[index])]
-  }
-  return nextSeed
+    }
+    return nextSeed
 }
 
 function compare(count: number, operator: CounterOperator, amount: number): boolean {
-  switch (operator) {
-    case '=':
-      return count === amount
-    case '!=':
-      return count !== amount
-    case '<':
-      return count < amount
-    case '<=':
-      return count <= amount
-    case '>':
-      return count > amount
-    case '>=':
-      return count >= amount
-  }
+    switch (operator) {
+        case '=':
+            return count === amount
+        case '!=':
+            return count !== amount
+        case '<':
+            return count < amount
+        case '<=':
+            return count <= amount
+        case '>':
+            return count > amount
+        case '>=':
+            return count >= amount
+    }
 }

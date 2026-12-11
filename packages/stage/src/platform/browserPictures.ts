@@ -12,78 +12,93 @@ const UNSAID_FRAME_MS = 100
  * told apart from its first chunks, without decoding it.
  */
 function movingPictureType(bytes: Uint8Array): string | null {
-  const text = (start: number, end: number) => String.fromCharCode(...bytes.subarray(start, end))
-  if (text(0, 4) === 'GIF8') {
-    return 'image/gif'
-  }
-  if (text(0, 4) === 'RIFF' && text(8, 12) === 'WEBP') {
-    const ANIMATION_FLAG = 0x02
-    return text(12, 16) === 'VP8X' && ((bytes[20] ?? 0) & ANIMATION_FLAG) !== 0 ? 'image/webp' : null
-  }
-  if (bytes[0] === 0x89 && text(1, 4) === 'PNG') {
-    const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
-    // Chunks follow the 8-byte signature: length, type, data, checksum.
-    for (let offset = 8; offset + 8 <= bytes.length; offset += 12 + view.getUint32(offset)) {
-      const type = text(offset + 4, offset + 8)
-      if (type === 'acTL') {
-        return 'image/png'
-      }
-      if (type === 'IDAT') {
+    const text = (start: number, end: number) => String.fromCharCode(...bytes.subarray(start, end))
+
+    if (text(0, 4) === 'GIF8') {
+        return 'image/gif'
+    }
+
+    if (text(0, 4) === 'RIFF' && text(8, 12) === 'WEBP') {
+        const ANIMATION_FLAG = 0x02
+
+        return text(12, 16) === 'VP8X' && ((bytes[20] ?? 0) & ANIMATION_FLAG) !== 0 ? 'image/webp' : null
+    }
+
+    if (bytes[0] === 0x89 && text(1, 4) === 'PNG') {
+        const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
+
+        // Chunks follow the 8-byte signature: length, type, data, checksum.
+        for (let offset = 8; offset + 8 <= bytes.length; offset += 12 + view.getUint32(offset)) {
+            const type = text(offset + 4, offset + 8)
+
+            if (type === 'acTL') {
+                return 'image/png'
+            }
+
+            if (type === 'IDAT') {
+                return null
+            }
+        }
         return null
-      }
     }
     return null
-  }
-  return null
 }
 
 async function decodeFrames(url: string): Promise<DecodedAnimation | null> {
-  if (typeof ImageDecoder === 'undefined') {
-    return null
-  }
-  const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
-  const type = movingPictureType(bytes)
-  if (type === null || !(await ImageDecoder.isTypeSupported(type))) {
-    return null
-  }
-  const decoder = new ImageDecoder({ data: bytes, type })
-  try {
-    await decoder.tracks.ready
-    const track = decoder.tracks.selectedTrack
-    if (track === null || !track.animated || track.frameCount < 2) {
-      return null
+    if (typeof ImageDecoder === 'undefined') {
+        return null
     }
-    await decoder.completed
-    const frames: { bitmap: ImageBitmap; durationMs: number }[] = []
-    for (let frameIndex = 0; frameIndex < track.frameCount; frameIndex++) {
-      const { image } = await decoder.decode({ frameIndex })
-      const durationMs = image.duration === null ? UNSAID_FRAME_MS : image.duration / 1000
-      frames.push({ bitmap: await createImageBitmap(image), durationMs: durationMs < SHORTEST_FRAME_MS ? UNSAID_FRAME_MS : durationMs })
-      image.close()
+    const bytes = new Uint8Array(await (await fetch(url)).arrayBuffer())
+    const type = movingPictureType(bytes)
+
+    if (type === null || !(await ImageDecoder.isTypeSupported(type))) {
+        return null
     }
-    const first = required(frames[0], 'first frame').bitmap
-    return { frames, repetitions: track.repetitionCount, width: first.width, height: first.height }
-  } finally {
-    decoder.close()
-  }
+    const decoder = new ImageDecoder({ data: bytes, type })
+
+    try {
+        await decoder.tracks.ready
+        const track = decoder.tracks.selectedTrack
+
+        if (track === null || !track.animated || track.frameCount < 2) {
+            return null
+        }
+        await decoder.completed
+        const frames: { bitmap: ImageBitmap; durationMs: number }[] = []
+
+        for (let frameIndex = 0; frameIndex < track.frameCount; frameIndex++) {
+            const { image } = await decoder.decode({ frameIndex })
+            const durationMs = image.duration === null ? UNSAID_FRAME_MS : image.duration / 1000
+
+            frames.push({ bitmap: await createImageBitmap(image), durationMs: durationMs < SHORTEST_FRAME_MS ? UNSAID_FRAME_MS : durationMs })
+            image.close()
+        }
+        const first = required(frames[0], 'first frame').bitmap
+
+        return { frames, repetitions: track.repetitionCount, width: first.width, height: first.height }
+    } finally {
+        decoder.close()
+    }
 }
 
 /** An image of the page, ready to draw once decoded. Rejects when it cannot be. */
 export async function loadBrowserImage(url: string): Promise<HTMLImageElement> {
-  const image = new Image()
-  image.src = url
-  await image.decode()
-  return image
+    const image = new Image()
+
+    image.src = url
+    await image.decode()
+    return image
 }
 
 /** Pictures decoded by the browser: frames by its `ImageDecoder`, stills by an image kept while held. */
 export const browserPictureDecoder: PictureDecoder = {
-  frames: decodeFrames,
-  still(url) {
-    const image = new Image()
-    image.src = url
-    return { decode: () => image.decode() }
-  },
+    frames: decodeFrames,
+    still(url) {
+        const image = new Image()
+
+        image.src = url
+        return { decode: () => image.decode() }
+    },
 }
 
 /**
@@ -91,17 +106,19 @@ export const browserPictureDecoder: PictureDecoder = {
  * another origin taints the canvas, and reading it throws.
  */
 export const browserPixelReader: PixelReader = async (url, maxHeight) => {
-  const image = await loadBrowserImage(url)
-  const scale = Math.min(1, maxHeight / image.naturalHeight)
-  const width = Math.max(1, Math.round(image.naturalWidth * scale))
-  const height = Math.max(1, Math.round(image.naturalHeight * scale))
-  const canvas = document.createElement('canvas')
-  canvas.width = width
-  canvas.height = height
-  const context = canvas.getContext('2d', { willReadFrequently: true })
-  if (context === null) {
-    throw new Error('No canvas to read the picture on')
-  }
-  context.drawImage(image, 0, 0, width, height)
-  return { pixels: context.getImageData(0, 0, width, height).data, width, height }
+    const image = await loadBrowserImage(url)
+    const scale = Math.min(1, maxHeight / image.naturalHeight)
+    const width = Math.max(1, Math.round(image.naturalWidth * scale))
+    const height = Math.max(1, Math.round(image.naturalHeight * scale))
+    const canvas = document.createElement('canvas')
+
+    canvas.width = width
+    canvas.height = height
+    const context = canvas.getContext('2d', { willReadFrequently: true })
+
+    if (context === null) {
+        throw new Error('No canvas to read the picture on')
+    }
+    context.drawImage(image, 0, 0, width, height)
+    return { pixels: context.getImageData(0, 0, width, height).data, width, height }
 }

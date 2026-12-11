@@ -3,9 +3,9 @@
 import { openEveryPathMap, pause } from './harness.mjs'
 
 export default async function check(page, { url }) {
-  await openEveryPathMap(page, url)
-  // The lines leaving Monday's job, each the option it follows, the long ones by their value.
-  const labelsAfter = decision => page.evaluate(`(() => {
+    await openEveryPathMap(page, url)
+    // The lines leaving Monday's job, each the option it follows, the long ones by their value.
+    const labelsAfter = decision => page.evaluate(`(() => {
     const point = [...document.querySelectorAll('.map-screen .node')]
       .find(node => node.querySelector('h2')?.textContent === ${JSON.stringify(decision)})
     const right = point.offsetLeft + point.offsetWidth
@@ -15,14 +15,15 @@ export default async function check(page, { url }) {
         && label.getBBox().y < point.offsetTop + point.offsetHeight)
       .map(label => label.textContent)
   })()`)
-  page.check('each line leaving the job says its option, its value when the text is long', await labelsAfter('Job'), [
-    'Decorations',
-    'Cash',
-    'Helper',
-  ])
-  page.check('and those leaving the quiz', await labelsAfter('Quiz'), ['Careful', 'Guess boldly', 'Cat'])
-  // No line crosses a point: along each, no spot falls inside a card.
-  const crossings = await page.evaluate(`(() => {
+
+    page.check('each line leaving the job says its option, its value when the text is long', await labelsAfter('Job'), [
+        'Decorations',
+        'Cash',
+        'Helper',
+    ])
+    page.check('and those leaving the quiz', await labelsAfter('Quiz'), ['Careful', 'Guess boldly', 'Cat'])
+    // No line crosses a point: along each, no spot falls inside a card.
+    const crossings = await page.evaluate(`(() => {
     const cards = [...document.querySelectorAll('.map-screen .node')].map(node => ({
       name: node.querySelector('h2')?.textContent ?? node.textContent.trim(),
       left: node.offsetLeft + 2,
@@ -43,17 +44,19 @@ export default async function check(page, { url }) {
     }
     return found
   })()`)
-  page.check('no line runs over a point', crossings, [])
-  page.check(
-    'the lines heading home go under the points in their way',
-    await page.evaluate(`document.querySelectorAll('.map-screen .curves path[data-under]').length > 0`),
-    true,
-  )
-  const size = await page.evaluate(`(() => {
+
+    page.check('no line runs over a point', crossings, [])
+    page.check(
+        'the lines heading home go under the points in their way',
+        await page.evaluate(`document.querySelectorAll('.map-screen .curves path[data-under]').length > 0`),
+        true,
+    )
+    const size = await page.evaluate(`(() => {
     const map = document.querySelector('.map-screen .map')
     return { width: map.offsetWidth, height: map.offsetHeight + 120 }
   })()`)
-  await page.setViewport(Math.min(size.width, 6000), Math.min(size.height, 4000))
-  await pause(500)
-  await page.screenshot('every-path')
+
+    await page.setViewport(Math.min(size.width, 6000), Math.min(size.height, 4000))
+    await pause(500)
+    await page.screenshot('every-path')
 }

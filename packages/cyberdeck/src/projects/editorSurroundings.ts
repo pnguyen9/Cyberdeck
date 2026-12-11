@@ -20,30 +20,30 @@ export type CloseWarning = (hasChanges: () => boolean) => () => void
 
 /** Links to files made in the page, which the author downloads by following them. */
 export interface DownloadLinks {
-  /** A link to a file holding `content`, of the media type given, with the file's size in bytes. */
-  create: (content: Uint8Array<ArrayBuffer> | string, mediaType: string) => { url: string; byteSize: number }
-  /** Lets go of the file a link held. */
-  revoke: (url: string) => void
+    /** A link to a file holding `content`, of the media type given, with the file's size in bytes. */
+    create: (content: Uint8Array<ArrayBuffer> | string, mediaType: string) => { url: string; byteSize: number }
+    /** Lets go of the file a link held. */
+    revoke: (url: string) => void
 }
 
 /** What the tabs of an open project work with, given by the application's root. */
 export interface EditorSurroundings {
-  now: EditorClock
-  /** The timers of the tabs. */
-  scheduler: Scheduler
-  /** The text box's measures, which pages are cut by. */
-  textboxLayout: PageLayout
-  measureFontWidth: FontWidthMeasurer
-  warnBeforeClosing: CloseWarning
-  downloadLinks: DownloadLinks
+    now: EditorClock
+    /** The timers of the tabs. */
+    scheduler: Scheduler
+    /** The text box's measures, which pages are cut by. */
+    textboxLayout: PageLayout
+    measureFontWidth: FontWidthMeasurer
+    warnBeforeClosing: CloseWarning
+    downloadLinks: DownloadLinks
 }
 
 const EDITOR_SURROUNDINGS: InjectionKey<EditorSurroundings> = Symbol('editor surroundings')
 
 export function provideEditorSurroundings(surroundings: EditorSurroundings): void {
-  provide(EDITOR_SURROUNDINGS, surroundings)
+    provide(EDITOR_SURROUNDINGS, surroundings)
 }
 
 export function useEditorSurroundings(): EditorSurroundings {
-  return injectProvided(EDITOR_SURROUNDINGS, 'editor surroundings', INSIDE_PROJECT)
+    return injectProvided(EDITOR_SURROUNDINGS, 'editor surroundings', INSIDE_PROJECT)
 }

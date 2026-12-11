@@ -15,38 +15,40 @@ const SWALLOW_MILLISECONDS = 600
  * the player's own.
  */
 export interface SwallowedClicks {
-  /** The click coming within a moment follows a gesture. */
-  swallowNext(): void
-  /** A new press, of any pointer. The click to come belongs to it. */
-  forget(): void
-  /** Whether a gesture left a click to swallow, however long ago. */
-  isWaiting(): boolean
-  /** Whether the click arriving at this moment is swallowed. It answers only once. */
-  take(): boolean
+    /** The click coming within a moment follows a gesture. */
+    swallowNext(): void
+    /** A new press, of any pointer. The click to come belongs to it. */
+    forget(): void
+    /** Whether a gesture left a click to swallow, however long ago. */
+    isWaiting(): boolean
+    /** Whether the click arriving at this moment is swallowed. It answers only once. */
+    take(): boolean
 }
 
 export function createSwallowedClicks(clock: Clock): SwallowedClicks {
-  let swallowedUntil = Number.NEGATIVE_INFINITY
-  return {
-    swallowNext() {
-      swallowedUntil = clock.now() + SWALLOW_MILLISECONDS
-    },
-    forget() {
-      swallowedUntil = Number.NEGATIVE_INFINITY
-    },
-    isWaiting: () => swallowedUntil !== Number.NEGATIVE_INFINITY,
-    take() {
-      const isSwallowed = clock.now() <= swallowedUntil
-      swallowedUntil = Number.NEGATIVE_INFINITY
-      return isSwallowed
-    },
-  }
+    let swallowedUntil = Number.NEGATIVE_INFINITY
+
+    return {
+        swallowNext() {
+            swallowedUntil = clock.now() + SWALLOW_MILLISECONDS
+        },
+        forget() {
+            swallowedUntil = Number.NEGATIVE_INFINITY
+        },
+        isWaiting: () => swallowedUntil !== Number.NEGATIVE_INFINITY,
+        take() {
+            const isSwallowed = clock.now() <= swallowedUntil
+
+            swallowedUntil = Number.NEGATIVE_INFINITY
+            return isSwallowed
+        },
+    }
 }
 
 /** What the trackers of one player share: the timers for long presses, and the clicks to swallow. */
 export interface TouchSurroundings {
-  scheduler: Scheduler
-  clicks: SwallowedClicks
+    scheduler: Scheduler
+    clicks: SwallowedClicks
 }
 
 /**
@@ -67,102 +69,111 @@ export interface TouchSurroundings {
  * - `surroundings` are those of the player the tracker is in.
  */
 export function createTouchTracker(handlers: {
-  accepts: (event: PointerEvent) => boolean
-  onLongPress: (target: EventTarget | null) => void
-  onSwipe?: (gesture: Extract<TouchGesture, 'swipeLeft' | 'swipeRight'>) => void
+    accepts: (event: PointerEvent) => boolean
+    onLongPress: (target: EventTarget | null) => void
+    onSwipe?: (gesture: Extract<TouchGesture, 'swipeLeft' | 'swipeRight'>) => void
 }, { scheduler, clicks }: TouchSurroundings) {
-  let touch: { pointerId: number; x: number; y: number; time: number; target: EventTarget | null } | null = null
-  let longPressTimer: ScheduledTask | undefined
-  let fingersDown = 0
-  let lastLiftTime = Number.NEGATIVE_INFINITY
+    let touch: { pointerId: number; x: number; y: number; time: number; target: EventTarget | null } | null = null
+    let longPressTimer: ScheduledTask | undefined
+    let fingersDown = 0
+    let lastLiftTime = Number.NEGATIVE_INFINITY
 
-  const forget = () => {
-    longPressTimer?.cancel()
-    longPressTimer = undefined
-    touch = null
-  }
+    const forget = () => {
+        longPressTimer?.cancel()
+        longPressTimer = undefined
+        touch = null
+    }
 
-  return {
-    onPointerDown(event: PointerEvent) {
-      clicks.forget()
-      if (event.pointerType !== 'touch') {
-        return
-      }
-      // The first finger down means no other finger is still down. Counting starts again, in case a
-      // lift went unseen, for example outside the window.
-      if (event.isPrimary) {
-        fingersDown = 0
-      }
-      fingersDown++
-      // A second finger makes a pinch, which is not for the game.
-      if (touch !== null || fingersDown > 1 || !handlers.accepts(event)) {
-        forget()
-        return
-      }
-      touch = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, target: event.target }
-      longPressTimer = scheduler.start(() => {
-        const pressed = touch
-        forget()
-        if (pressed !== null) {
-          clicks.swallowNext()
-          handlers.onLongPress(pressed.target)
-        }
-      }, LONG_PRESS_MILLISECONDS)
-    },
-    onPointerMove(event: PointerEvent) {
-      if (
-        touch?.pointerId === event.pointerId
+    return {
+        onPointerDown(event: PointerEvent) {
+            clicks.forget()
+
+            if (event.pointerType !== 'touch') {
+                return
+            }
+
+            // The first finger down means no other finger is still down. Counting starts again, in case a
+            // lift went unseen, for example outside the window.
+            if (event.isPrimary) {
+                fingersDown = 0
+            }
+            fingersDown++
+
+            // A second finger makes a pinch, which is not for the game.
+            if (touch !== null || fingersDown > 1 || !handlers.accepts(event)) {
+                forget()
+                return
+            }
+            touch = { pointerId: event.pointerId, x: event.clientX, y: event.clientY, time: event.timeStamp, target: event.target }
+            longPressTimer = scheduler.start(() => {
+                const pressed = touch
+
+                forget()
+
+                if (pressed !== null) {
+                    clicks.swallowNext()
+                    handlers.onLongPress(pressed.target)
+                }
+            }, LONG_PRESS_MILLISECONDS)
+        },
+        onPointerMove(event: PointerEvent) {
+            if (
+                touch?.pointerId === event.pointerId
         && longPressTimer !== undefined
         && !staysInPlace(event.clientX - touch.x, event.clientY - touch.y)
-      ) {
-        longPressTimer.cancel()
-        longPressTimer = undefined
-      }
-    },
-    onPointerUp(event: PointerEvent) {
-      if (event.pointerType !== 'touch') {
-        return
-      }
-      fingersDown = Math.max(0, fingersDown - 1)
-      lastLiftTime = event.timeStamp
-      // A long press was told while the finger rested. Its click comes once the finger is lifted,
-      // however long after.
-      if (clicks.isWaiting()) {
-        clicks.swallowNext()
-      }
-      const lifted = touch
-      if (lifted?.pointerId !== event.pointerId) {
-        return
-      }
-      forget()
-      const gesture = classifyTouch({
-        dx: event.clientX - lifted.x,
-        dy: event.clientY - lifted.y,
-        durationMs: event.timeStamp - lifted.time,
-      })
-      if (gesture === 'swipeLeft' || gesture === 'swipeRight') {
-        clicks.swallowNext()
-        handlers.onSwipe?.(gesture)
-      }
-    },
-    onPointerCancel(event: PointerEvent) {
-      if (event.pointerType === 'touch') {
-        fingersDown = Math.max(0, fingersDown - 1)
-        lastLiftTime = event.timeStamp
-        if (touch?.pointerId === event.pointerId) {
-          forget()
-        }
-      }
-    },
-    /** Whether the click arriving at this moment followed a long press or a swipe, and is not a tap. */
-    swallowsClick: () => clicks.take(),
-    /**
+            ) {
+                longPressTimer.cancel()
+                longPressTimer = undefined
+            }
+        },
+        onPointerUp(event: PointerEvent) {
+            if (event.pointerType !== 'touch') {
+                return
+            }
+            fingersDown = Math.max(0, fingersDown - 1)
+            lastLiftTime = event.timeStamp
+
+            // A long press was told while the finger rested. Its click comes once the finger is lifted,
+            // however long after.
+            if (clicks.isWaiting()) {
+                clicks.swallowNext()
+            }
+            const lifted = touch
+
+            if (lifted?.pointerId !== event.pointerId) {
+                return
+            }
+            forget()
+            const gesture = classifyTouch({
+                dx: event.clientX - lifted.x,
+                dy: event.clientY - lifted.y,
+                durationMs: event.timeStamp - lifted.time,
+            })
+
+            if (gesture === 'swipeLeft' || gesture === 'swipeRight') {
+                clicks.swallowNext()
+                handlers.onSwipe?.(gesture)
+            }
+        },
+        onPointerCancel(event: PointerEvent) {
+            if (event.pointerType === 'touch') {
+                fingersDown = Math.max(0, fingersDown - 1)
+                lastLiftTime = event.timeStamp
+
+                if (touch?.pointerId === event.pointerId) {
+                    forget()
+                }
+            }
+        },
+        /** Whether the click arriving at this moment followed a long press or a swipe, and is not a tap. */
+        swallowsClick: () => clicks.take(),
+        /**
      * Whether a menu event comes from a finger. Android sends one on a long press, but the tracker
      * tells long presses itself, the same way on every device.
      */
-    isFromTouch(event: MouseEvent): boolean {
-      return fingersDown > 0 || ('pointerType' in event && event.pointerType === 'touch') || event.timeStamp - lastLiftTime < 300
-    },
-    dispose: forget,
-  }
+        isFromTouch(event: MouseEvent): boolean {
+            return fingersDown > 0 || ('pointerType' in event && event.pointerType === 'touch') || event.timeStamp - lastLiftTime < 300
+        },
+        dispose: forget,
+    }
 }

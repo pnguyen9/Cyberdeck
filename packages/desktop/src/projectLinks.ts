@@ -7,14 +7,16 @@ const PROJECT_PAGES = [REPOSITORY_ADDRESS, SITE_ADDRESS]
 
 /** Whether an address is one of the project's pages, or under one, over HTTPS, without a user name. */
 export function isProjectLink(address: string): boolean {
-  let url: URL
-  try {
-    url = new URL(address)
-  } catch {
-    return false
-  }
-  const page = `${url.origin}${url.pathname}`
-  return url.protocol === 'https:' && url.username === '' && url.password === ''
+    let url: URL
+
+    try {
+        url = new URL(address)
+    } catch {
+        return false
+    }
+    const page = `${url.origin}${url.pathname}`
+
+    return url.protocol === 'https:' && url.username === '' && url.password === ''
     && PROJECT_PAGES.some(project => page === project || page.startsWith(project.endsWith('/') ? project : `${project}/`))
 }
 
@@ -26,14 +28,16 @@ export function isProjectLink(address: string): boolean {
  * - null for anything else.
  */
 export function addressToOpen(address: string, guideFolder: string | null): string | null {
-  if (!isProjectLink(address)) {
-    return null
-  }
-  const url = new URL(address)
-  if (guideFolder === null || ![GUIDE_ADDRESS, `${GUIDE_ADDRESS}index.html`].includes(`${url.origin}${url.pathname}`)) {
-    return address
-  }
-  const copy = pathToFileURL(join(guideFolder, 'index.html'))
-  copy.hash = url.hash
-  return copy.href
+    if (!isProjectLink(address)) {
+        return null
+    }
+    const url = new URL(address)
+
+    if (guideFolder === null || ![GUIDE_ADDRESS, `${GUIDE_ADDRESS}index.html`].includes(`${url.origin}${url.pathname}`)) {
+        return address
+    }
+    const copy = pathToFileURL(join(guideFolder, 'index.html'))
+
+    copy.hash = url.hash
+    return copy.href
 }

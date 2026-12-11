@@ -18,172 +18,172 @@ const locale = useLocale()
 const text = useMessages(importMessages)
 const common = useMessages(commonMessages)
 const {
-  draftText,
-  fileName,
-  importLanguage,
-  destination,
-  targetChapterId,
-  chapterOptions,
-  canTargetChapter,
-  preview,
-  saidLanguage,
-  summaryText,
-  scenesText,
-  problems,
-  errorsText,
-  canImport,
-  chooseDestination,
-  chooseChapter,
-  chooseLanguage,
-  takeSampleStory,
-  editText,
-  openFile,
-  runImport,
+    draftText,
+    fileName,
+    importLanguage,
+    destination,
+    targetChapterId,
+    chapterOptions,
+    canTargetChapter,
+    preview,
+    saidLanguage,
+    summaryText,
+    scenesText,
+    problems,
+    errorsText,
+    canImport,
+    chooseDestination,
+    chooseChapter,
+    chooseLanguage,
+    takeSampleStory,
+    editText,
+    openFile,
+    runImport,
 } = useImportTab({
-  ...useProjectModel(),
-  draft: useImportDraft(),
-  scheduler,
-  layout: textboxLayout,
-  locale: () => locale.value,
-  messages: () => text.value,
-  common: () => common.value,
-  words: () => storyWords[locale.value],
-  describeProblem: problem => problemMessage(problem, locale.value),
-  onImported: () => emit('imported'),
+    ...useProjectModel(),
+    draft: useImportDraft(),
+    scheduler,
+    layout: textboxLayout,
+    locale: () => locale.value,
+    messages: () => text.value,
+    common: () => common.value,
+    words: () => storyWords[locale.value],
+    describeProblem: problem => problemMessage(problem, locale.value),
+    onImported: () => emit('imported'),
 })
 </script>
 
 <template>
-  <section class="import">
-    <div class="toolbar">
-      <label class="button file-button">
-        {{ text.openDocument }}
-        <input
-          type="file"
-          :accept="IMPORTED_FILE_TYPES"
-          @change="openFile(($event.target as HTMLInputElement).files?.[0])"
+    <section class="import">
+        <div class="toolbar">
+            <label class="button file-button">
+                {{ text.openDocument }}
+                <input
+                    type="file"
+                    :accept="IMPORTED_FILE_TYPES"
+                    @change="openFile(($event.target as HTMLInputElement).files?.[0])"
+                >
+            </label>
+            <button
+                v-if="draftText === ''"
+                class="link-button"
+                @click="takeSampleStory"
+            >{{ text.useSample }}</button>
+            <button
+                v-if="draftText === ''"
+                class="link-button"
+                :title="text.startWithoutTextTitle"
+                @click="startEmptyDocument('chapter')"
+            >{{ text.startWithoutText }}</button>
+            <span
+                v-if="fileName !== null"
+                class="muted"
+            >{{ fileName }}</span>
+        </div>
+        <textarea
+            :value="draftText"
+            class="text-input source"
+            spellcheck="false"
+            :aria-label="text.textToImport"
+            :placeholder="text.placeholder"
+            @input="editText(($event.target as HTMLTextAreaElement).value)"
+        />
+
+        <div
+            v-if="preview !== null"
+            class="destination"
         >
-      </label>
-      <button
-        v-if="draftText === ''"
-        class="link-button"
-        @click="takeSampleStory"
-      >{{ text.useSample }}</button>
-      <button
-        v-if="draftText === ''"
-        class="link-button"
-        :title="text.startWithoutTextTitle"
-        @click="startEmptyDocument('chapter')"
-      >{{ text.startWithoutText }}</button>
-      <span
-        v-if="fileName !== null"
-        class="muted"
-      >{{ fileName }}</span>
-    </div>
-    <textarea
-      :value="draftText"
-      class="text-input source"
-      spellcheck="false"
-      :aria-label="text.textToImport"
-      :placeholder="text.placeholder"
-      @input="editText(($event.target as HTMLTextAreaElement).value)"
-    />
+            <LanguagePicker
+                v-if="saidLanguage === null"
+                :model-value="importLanguage"
+                :label="text.textLanguage"
+                @update:model-value="chooseLanguage"
+            />
+            <p
+                v-else
+                class="field said-language"
+            >
+                <span>{{ text.textLanguage }}</span>
+                <span>{{ saidLanguage }} <span class="muted">· {{ text.languageSaid }}</span></span>
+            </p>
+            <label class="field">
+                <span>{{ text.importAs }}</span>
+                <select
+                    class="text-input"
+                    :value="destination"
+                    @change="chooseDestination(($event.target as HTMLSelectElement).value as ImportDestination)"
+                >
+                    <option value="newChapters">{{ text.newChapters }}</option>
+                    <option
+                        value="endOfChapter"
+                        :disabled="!canTargetChapter"
+                    >{{ text.endOfChapter }}</option>
+                    <option
+                        value="replaceChapter"
+                        :disabled="!canTargetChapter"
+                    >{{ text.replaceChapter }}</option>
+                </select>
+            </label>
+            <label
+                v-if="destination !== 'newChapters'"
+                class="field"
+            >
+                <span>{{ text.chapter }}</span>
+                <select
+                    class="text-input"
+                    :value="targetChapterId ?? ''"
+                    @change="chooseChapter(($event.target as HTMLSelectElement).value)"
+                >
+                    <option
+                        v-for="chapter in chapterOptions"
+                        :key="chapter.id"
+                        :value="chapter.id"
+                    >{{ chapter.title }}</option>
+                </select>
+            </label>
+        </div>
 
-    <div
-      v-if="preview !== null"
-      class="destination"
-    >
-      <LanguagePicker
-        v-if="saidLanguage === null"
-        :model-value="importLanguage"
-        :label="text.textLanguage"
-        @update:model-value="chooseLanguage"
-      />
-      <p
-        v-else
-        class="field said-language"
-      >
-        <span>{{ text.textLanguage }}</span>
-        <span>{{ saidLanguage }} <span class="muted">· {{ text.languageSaid }}</span></span>
-      </p>
-      <label class="field">
-        <span>{{ text.importAs }}</span>
-        <select
-          class="text-input"
-          :value="destination"
-          @change="chooseDestination(($event.target as HTMLSelectElement).value as ImportDestination)"
+        <p
+            v-if="summaryText !== null"
+            class="muted"
         >
-          <option value="newChapters">{{ text.newChapters }}</option>
-          <option
-            value="endOfChapter"
-            :disabled="!canTargetChapter"
-          >{{ text.endOfChapter }}</option>
-          <option
-            value="replaceChapter"
-            :disabled="!canTargetChapter"
-          >{{ text.replaceChapter }}</option>
-        </select>
-      </label>
-      <label
-        v-if="destination !== 'newChapters'"
-        class="field"
-      >
-        <span>{{ text.chapter }}</span>
-        <select
-          class="text-input"
-          :value="targetChapterId ?? ''"
-          @change="chooseChapter(($event.target as HTMLSelectElement).value)"
+            {{ summaryText }}
+        </p>
+
+        <p
+            v-if="scenesText !== null"
+            class="muted"
         >
-          <option
-            v-for="chapter in chapterOptions"
-            :key="chapter.id"
-            :value="chapter.id"
-          >{{ chapter.title }}</option>
-        </select>
-      </label>
-    </div>
+            {{ scenesText }}
+        </p>
 
-    <p
-      v-if="summaryText !== null"
-      class="muted"
-    >
-      {{ summaryText }}
-    </p>
+        <ul
+            v-if="problems.length > 0"
+            class="problems"
+        >
+            <li
+                v-for="(problem, problemIndex) in problems"
+                :key="problemIndex"
+                :class="problem.severity"
+            >
+                <template
+                    v-if="problem.lineLabel !== null"
+                ><strong>{{ problem.lineLabel }}</strong> — </template>{{ problem.text }}
+            </li>
+        </ul>
 
-    <p
-      v-if="scenesText !== null"
-      class="muted"
-    >
-      {{ scenesText }}
-    </p>
-
-    <ul
-      v-if="problems.length > 0"
-      class="problems"
-    >
-      <li
-        v-for="(problem, problemIndex) in problems"
-        :key="problemIndex"
-        :class="problem.severity"
-      >
-        <template
-          v-if="problem.lineLabel !== null"
-        ><strong>{{ problem.lineLabel }}</strong> — </template>{{ problem.text }}
-      </li>
-    </ul>
-
-    <div class="import-actions">
-      <button
-        class="button primary"
-        :disabled="!canImport"
-        @click="runImport"
-      >{{ text.import }}</button>
-      <span
-        v-if="errorsText !== null"
-        class="error"
-      >{{ errorsText }}</span>
-    </div>
-  </section>
+        <div class="import-actions">
+            <button
+                class="button primary"
+                :disabled="!canImport"
+                @click="runImport"
+            >{{ text.import }}</button>
+            <span
+                v-if="errorsText !== null"
+                class="error"
+            >{{ errorsText }}</span>
+        </div>
+    </section>
 </template>
 
 <style scoped>

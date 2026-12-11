@@ -13,78 +13,78 @@ export const IMPORT_KINDS: readonly ImportKind[] = ['story', 'chapter', 'pages']
 
 /** A bracketed instruction such as `[enter: marie left smile]`: name `enter`, arguments `marie`, `left`, `smile`. */
 export interface Directive {
-  /** Lower-cased, so writers can type `[BG: …]` or `[bg: …]`. */
-  name: string
-  arguments: string[]
-  /** What follows the colon as written, commas included: for the few directives listing names or giving words to read, and decisions. */
-  written?: string
+    /** Lower-cased, so writers can type `[BG: …]` or `[bg: …]`. */
+    name: string
+    arguments: string[]
+    /** What follows the colon as written, commas included: for the few directives listing names or giving words to read, and decisions. */
+    written?: string
 }
 
 /** A directive written after some text: it fires when the typewriter reaches `offset` in the page text. */
 export interface InlineDirective extends Directive {
-  offset: number
+    offset: number
 }
 
 export interface PageNode {
-  type: 'page'
-  /** Line of the input the node comes from, starting at 1. A long paragraph gives several pages with the same line. */
-  sourceLine: number
-  kind: 'narration' | 'dialogue'
-  /** Null for narration, and for dash dialogue that names nobody. */
-  speaker: string | null
-  text: string
-  /** Applied when the page appears, before its text is shown. */
-  directivesBefore: Directive[]
-  inlineDirectives: InlineDirective[]
-  /**
+    type: 'page'
+    /** Line of the input the node comes from, starting at 1. A long paragraph gives several pages with the same line. */
+    sourceLine: number
+    kind: 'narration' | 'dialogue'
+    /** Null for narration, and for dash dialogue that names nobody. */
+    speaker: string | null
+    text: string
+    /** Applied when the page appears, before its text is shown. */
+    directivesBefore: Directive[]
+    inlineDirectives: InlineDirective[]
+    /**
    * Parts of the text in a named style, from `[style: …]` to `[style: none]` or the end of the
    * paragraph. Absent when there are none.
    */
-  styles?: StyleSpan[]
+    styles?: StyleSpan[]
 }
 
 /** Characters `start` to `end` (excluded) of the page text, in the style of that name. */
 export interface StyleSpan {
-  start: number
-  end: number
-  style: string
+    start: number
+    end: number
+    style: string
 }
 
 /** `[style: Whisper = italic, small, grey]`: a style any text may then use by name. */
 export interface StyleDeclaration {
-  sourceLine: number
-  name: string
-  properties: string[]
+    sourceLine: number
+    name: string
+    properties: string[]
 }
 
 /** Directives with no page to attach to: at the end of a chapter or branch, or before a choice or a block. */
 export interface StageNode {
-  type: 'stage'
-  sourceLine: number
-  directives: Directive[]
+    type: 'stage'
+    sourceLine: number
+    directives: Directive[]
 }
 
 export interface ChoiceOption {
-  sourceLine: number
-  text: string
-  /** Written after `=`, or the option's letter (`A`, `B`…) when the writer gave none. */
-  value: string
-  /** `[if: …]` on the option's line: it is offered only while this holds. */
-  condition?: Condition
-  /** `[timeout]` on the option's line: offered as the others, and taken when the time of the choice runs out. */
-  timeout?: true
+    sourceLine: number
+    text: string
+    /** Written after `=`, or the option's letter (`A`, `B`…) when the writer gave none. */
+    value: string
+    /** `[if: …]` on the option's line: it is offered only while this holds. */
+    condition?: Condition
+    /** `[timeout]` on the option's line: offered as the others, and taken when the time of the choice runs out. */
+    timeout?: true
 }
 
 /** Offers options to the player. The one picked becomes the value of `decision`. */
 export interface ChoiceNode {
-  type: 'choice'
-  sourceLine: number
-  decision: string
-  options: ChoiceOption[]
-  /** `[choice: Answer 10s]`: the time the player has to pick. */
-  timeLimitMs?: number
-  /** `[choice: Answer below]`: the options side by side along the bottom of the stage. */
-  below?: true
+    type: 'choice'
+    sourceLine: number
+    decision: string
+    options: ChoiceOption[]
+    /** `[choice: Answer 10s]`: the time the player has to pick. */
+    timeLimitMs?: number
+    /** `[choice: Answer below]`: the options side by side along the bottom of the stage. */
+    below?: true
 }
 
 /**
@@ -92,50 +92,50 @@ export interface ChoiceNode {
  * do.
  */
 export interface AskNode {
-  type: 'ask'
-  sourceLine: number
-  name: string
-  defaultName: string | null
+    type: 'ask'
+    sourceLine: number
+    name: string
+    defaultName: string | null
 }
 
 /** `[add: Queue = {Cell}]`: a value added at the end of a list. */
 export interface ListAddNode {
-  type: 'listAdd'
-  sourceLine: number
-  list: string
-  value: string
+    type: 'listAdd'
+    sourceLine: number
+    list: string
+    value: string
 }
 
 /** `[choice: Cell grid 4 × 4 from Shown with tile]`. */
 export interface GridNode {
-  type: 'grid'
-  sourceLine: number
-  counter: string
-  /** A number, or a counter in braces read as the grid is shown. */
-  columns: number | string
-  rows: number | string
-  list: string
-  character: string | null
-  /** The line under it, `> {Left} cells left`: shown in the text box while the grid waits. */
-  caption?: string
-  /** `, marking Flag`: the counter a tile marked rather than picked gives its number. */
-  marking?: string
+    type: 'grid'
+    sourceLine: number
+    counter: string
+    /** A number, or a counter in braces read as the grid is shown. */
+    columns: number | string
+    rows: number | string
+    list: string
+    character: string | null
+    /** The line under it, `> {Left} cells left`: shown in the text box while the grid waits. */
+    caption?: string
+    /** `, marking Flag`: the counter a tile marked rather than picked gives its number. */
+    marking?: string
 }
 
 /** `[shuffle: Board]`. */
 export interface ShuffleNode {
-  type: 'shuffle'
-  sourceLine: number
-  list: string
+    type: 'shuffle'
+    sourceLine: number
+    list: string
 }
 
 /** `[take: Cell = first of Queue]`, `last of`. */
 export interface TakeNode {
-  type: 'take'
-  sourceLine: number
-  into: string
-  end: 'first' | 'last'
-  list: string
+    type: 'take'
+    sourceLine: number
+    into: string
+    end: 'first' | 'last'
+    list: string
 }
 
 /** A bound of a number asked for: a number written, or what a counter holds when it is asked. */
@@ -143,14 +143,14 @@ export type AskBound = { type: 'amount'; amount: number } | { type: 'counter'; c
 
 /** `[ask number: Bet = 10, from 1 to {Money}]`: the player types a number, kept by a counter. */
 export interface AskNumberNode {
-  type: 'askNumber'
-  sourceLine: number
-  counter: string
-  defaultAmount: number
-  /** The decimals the number proposed is written with: those of a counter it makes. */
-  decimals: number
-  minimum: AskBound | null
-  maximum: AskBound | null
+    type: 'askNumber'
+    sourceLine: number
+    counter: string
+    defaultAmount: number
+    /** The decimals the number proposed is written with: those of a counter it makes. */
+    decimals: number
+    minimum: AskBound | null
+    maximum: AskBound | null
 }
 
 /**
@@ -158,10 +158,10 @@ export interface AskNumberNode {
  * takes the bar away, and a null `counter` takes every bar away.
  */
 export interface GaugeNode {
-  type: 'gauge'
-  sourceLine: number
-  counter: string | null
-  shown: { maximum: AskBound; place: GaugePlace; color: GaugeColor | null; numbers: boolean; label: string | null } | null
+    type: 'gauge'
+    sourceLine: number
+    counter: string | null
+    shown: { maximum: AskBound; place: GaugePlace; color: GaugeColor | null; numbers: boolean; label: string | null } | null
 }
 
 export type Condition =
@@ -180,17 +180,17 @@ export type Condition =
   | { type: 'invalid'; text: string }
 
 export interface ConditionBranch {
-  sourceLine: number
-  /** Null for `[else]`. */
-  condition: Condition | null
-  nodes: StoryNode[]
+    sourceLine: number
+    /** Null for `[else]`. */
+    condition: Condition | null
+    nodes: StoryNode[]
 }
 
 /** `[if]`, `[else if]`…, `[else]`, `[end]`: the first branch whose condition holds is played. */
 export interface ConditionNode {
-  type: 'condition'
-  sourceLine: number
-  branches: ConditionBranch[]
+    type: 'condition'
+    sourceLine: number
+    branches: ConditionBranch[]
 }
 
 /**
@@ -198,26 +198,26 @@ export interface ConditionNode {
  * as in `[set: Trust = 3]`.
  */
 export interface SetNode {
-  type: 'set'
-  sourceLine: number
-  decision: string
-  value: string
+    type: 'set'
+    sourceLine: number
+    decision: string
+    value: string
 }
 
 /** `[add: Trust 2]`, `[add: Trust -1]`, `[add: Trust]` for one more. */
 export interface AddNode {
-  type: 'add'
-  sourceLine: number
-  counter: string
-  amount: number
-  /** `[add: Money -{Bet}]`, `[add: Money {Bet} * 2.5]`: what another counter holds, times a factor, instead of `amount`. */
-  from?: CounterValue
+    type: 'add'
+    sourceLine: number
+    counter: string
+    amount: number
+    /** `[add: Money -{Bet}]`, `[add: Money {Bet} * 2.5]`: what another counter holds, times a factor, instead of `amount`. */
+    from?: CounterValue
 }
 
 /** Another counter's value, times a factor: `{Bet}`, `-{Bet}`, `{Bet} * 1.5`. */
 export interface CounterValue {
-  counter: string
-  factor: number
+    counter: string
+    factor: number
 }
 
 /**
@@ -226,27 +226,27 @@ export interface CounterValue {
  * none of its chapters', and no node marks it.
  */
 export interface DefinitionNode {
-  type: 'definition'
-  sourceLine: number
-  kind: 'decision' | 'counter' | 'style'
-  name: string
+    type: 'definition'
+    sourceLine: number
+    kind: 'decision' | 'counter' | 'style'
+    name: string
 }
 
 /** `[unset: Clues = Key]` takes a value away. `[unset: Clues]` leaves the decision with none. */
 export interface UnsetNode {
-  type: 'unset'
-  sourceLine: number
-  decision: string
-  value: string | null
+    type: 'unset'
+    sourceLine: number
+    decision: string
+    value: string | null
 }
 
 /** `[ending: Name]`: the path ends here, and the player has reached this ending. */
 export interface EndingNode {
-  type: 'ending'
-  sourceLine: number
-  name: string
-  /** `[ending: The Empty Room = La Chambre vide]`: what players read of it in the text's language. */
-  shownAs?: string
+    type: 'ending'
+    sourceLine: number
+    name: string
+    /** `[ending: The Empty Room = La Chambre vide]`: what players read of it in the text's language. */
+    shownAs?: string
 }
 
 /**
@@ -254,29 +254,29 @@ export interface EndingNode {
  * `[forget: Name]` takes it away again.
  */
 export interface RememberNode {
-  type: 'remember'
-  sourceLine: number
-  name: string
-  forget?: true
+    type: 'remember'
+    sourceLine: number
+    name: string
+    forget?: true
 }
 
 /** `[loop]` … `[end]`: plays its nodes again and again, until a `[break]` inside leaves it. */
 export interface LoopNode {
-  type: 'loop'
-  sourceLine: number
-  nodes: StoryNode[]
+    type: 'loop'
+    sourceLine: number
+    nodes: StoryNode[]
 }
 
 export interface BreakNode {
-  type: 'break'
-  sourceLine: number
+    type: 'break'
+    sourceLine: number
 }
 
 /** `[play: Caught]`: plays the scene of that name, then goes on here unless it ended the story. */
 export interface PlayNode {
-  type: 'play'
-  sourceLine: number
-  scene: string
+    type: 'play'
+    sourceLine: number
+    scene: string
 }
 
 export type StoryNode =
@@ -306,11 +306,11 @@ export type StoryNode =
  * once. `lasting` after either keeps its values from one playthrough to the next.
  */
 export interface DecisionDeclaration {
-  sourceLine: number
-  name: string
-  values: string[]
-  multiple: boolean
-  lasting: boolean
+    sourceLine: number
+    name: string
+    values: string[]
+    multiple: boolean
+    lasting: boolean
 }
 
 /**
@@ -318,21 +318,21 @@ export interface DecisionDeclaration {
  * number from one playthrough to the next.
  */
 export interface CounterDeclaration {
-  sourceLine: number
-  name: string
-  initial: number
-  /** The decimals it counts with, as its first number is written: `1000.00` two. */
-  decimals: number
-  lasting: boolean
+    sourceLine: number
+    name: string
+    initial: number
+    /** The decimals it counts with, as its first number is written: `1000.00` two. */
+    decimals: number
+    lasting: boolean
 }
 
 export interface ImportedChapter {
-  /** Null when the text starts with content before any `#` heading. A scene's name for a scene. */
-  title: string | null
-  sourceLine: number
-  /** `[only if: …]` right under the heading: the chapter is played only when it holds. */
-  condition?: Condition
-  nodes: StoryNode[]
+    /** Null when the text starts with content before any `#` heading. A scene's name for a scene. */
+    title: string | null
+    sourceLine: number
+    /** `[only if: …]` right under the heading: the chapter is played only when it holds. */
+    condition?: Condition
+    nodes: StoryNode[]
 }
 
 export type ImportProblemCode =
@@ -423,42 +423,42 @@ export type ImportProblemCode =
  * was probably meant.
  */
 export interface ImportProblem {
-  severity: 'error' | 'warning'
-  code: ImportProblemCode
-  line: number
-  subject?: string
-  suggestion?: string
+    severity: 'error' | 'warning'
+    code: ImportProblemCode
+    line: number
+    subject?: string
+    suggestion?: string
 }
 
 export interface ImportResult {
-  /** Declared by `[import: …]` on the first line, null when the writer left it to the interface. */
-  kind: ImportKind | null
-  /**
+    /** Declared by `[import: …]` on the first line, null when the writer left it to the interface. */
+    kind: ImportKind | null
+    /**
    * The language the text says it is written in, as in `[import: story fr]`, as a standard code. Null
    * when it says none.
    */
-  language: string | null
-  decisions: DecisionDeclaration[]
-  counters: CounterDeclaration[]
-  styles: StyleDeclaration[]
-  chapters: ImportedChapter[]
-  /** `# Scene: Name`: pages of no chapter, played wherever a `[play: Name]` is. */
-  scenes: ImportedChapter[]
-  /**
+    language: string | null
+    decisions: DecisionDeclaration[]
+    counters: CounterDeclaration[]
+    styles: StyleDeclaration[]
+    chapters: ImportedChapter[]
+    /** `# Scene: Name`: pages of no chapter, played wherever a `[play: Name]` is. */
+    scenes: ImportedChapter[]
+    /**
    * `[shown: Bag, Trust]`, `[shown after an ending: …]`, `[shown while not zero: …]`: what players
    * may see, `endings reached` among the names for the endings.
    */
-  shown: ShownDeclaration[]
-  /** `[list: Board = 16 × none]`: lists, with what they hold at first. */
-  lists?: { sourceLine: number; name: string; items: string[] }[]
-  /** `[character: card1 = card]`: a character showing another's pictures. */
-  sharedPictures?: { sourceLine: number; name: string; from: string }[]
-  problems: ImportProblem[]
+    shown: ShownDeclaration[]
+    /** `[list: Board = 16 × none]`: lists, with what they hold at first. */
+    lists?: { sourceLine: number; name: string; items: string[] }[]
+    /** `[character: card1 = card]`: a character showing another's pictures. */
+    sharedPictures?: { sourceLine: number; name: string; from: string }[]
+    problems: ImportProblem[]
 }
 
 export interface ShownDeclaration {
-  sourceLine: number
-  names: string[]
-  /** `[shown]` always, `[shown after an ending]` once an ending is reached, `[shown while not zero]` while a counter is not 0. */
-  when: ShownWhen
+    sourceLine: number
+    names: string[]
+    /** `[shown]` always, `[shown after an ending]` once an ending is reached, `[shown while not zero]` while a counter is not 0. */
+    when: ShownWhen
 }

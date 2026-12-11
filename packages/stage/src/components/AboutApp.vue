@@ -19,103 +19,103 @@ const opener = useTemplateRef<HTMLButtonElement>('opener')
 const backdrop = useBackdropClose(dialog)
 
 async function open() {
-  isOpen.value = true
-  await nextTick()
-  dialog.value?.showModal()
+    isOpen.value = true
+    await nextTick()
+    dialog.value?.showModal()
 }
 
 function onClose() {
-  isOpen.value = false
-  opener.value?.focus()
+    isOpen.value = false
+    opener.value?.focus()
 }
 </script>
 
 <template>
-  <footer
-    v-if="about !== null"
-    class="about-app"
-  >
-    <p
-      v-if="isHosted(about.howItRuns)"
-      class="may-erase"
-    ><strong>{{ text.mayErase }}</strong> {{ about.keepSafe[locale] }}</p>
-    <p class="version-line">
-      <span class="version">{{ about.name }} {{ about.version }}</span>
-      · <button
-        ref="opener"
-        class="about-button"
-        type="button"
-        aria-haspopup="dialog"
-        @click="open"
-      >{{ text.about }}</button>
-    </p>
-
-    <dialog
-      v-if="isOpen"
-      ref="dialog"
-      class="about-panel"
-      aria-labelledby="about-app-title"
-      @close="onClose"
-      @pointerdown="backdrop.onPointerDown"
-      @click="backdrop.onClick"
+    <footer
+        v-if="about !== null"
+        class="about-app"
     >
-      <h2 id="about-app-title">{{ text.aboutApp(about.name) }}</h2>
-      <p class="about-version">{{ text.version(about.version) }}</p>
-      <div class="runs">
-        <p>{{ text.runs[about.howItRuns] }}</p>
-        <p>{{ text.data[about.howItRuns] }}</p>
-      </div>
-      <div
-        v-if="about.howItRuns === 'web'"
-        class="install"
-      >
-        <p>{{ text.install.intro }}</p>
-        <ul>
-          <li
-            v-for="step in text.install.steps"
-            :key="step"
-          >{{ step }}</li>
-        </ul>
-        <p>{{ text.install.note }}</p>
-      </div>
-      <template v-if="about.aboutLinks === 'project'">
-        <p>
-          {{ text.license }}<a
-            :href="LICENSE_ADDRESS"
-            target="_blank"
-            rel="noopener noreferrer"
-          >{{ text.unlicense }}<span class="new-tab">{{ text.newTab }}</span></a>{{ text.licenseAfter }}
+        <p
+            v-if="isHosted(about.howItRuns)"
+            class="may-erase"
+        ><strong>{{ text.mayErase }}</strong> {{ about.keepSafe[locale] }}</p>
+        <p class="version-line">
+            <span class="version">{{ about.name }} {{ about.version }}</span>
+            · <button
+                ref="opener"
+                class="about-button"
+                type="button"
+                aria-haspopup="dialog"
+                @click="open"
+            >{{ text.about }}</button>
         </p>
-        <ul class="links">
-          <li><a
-            :href="GUIDE_ADDRESS"
-            target="_blank"
-            rel="noopener noreferrer"
-          >{{ text.guide }}<span class="new-tab">{{ text.newTab }}</span></a></li>
-          <li><a
-            :href="REPOSITORY_ADDRESS"
-            target="_blank"
-            rel="noopener noreferrer"
-          >{{ text.repository }}<span class="new-tab">{{ text.newTab }}</span></a></li>
-        </ul>
-      </template>
-      <template v-else>
-        <p>{{ text.license }}{{ text.unlicense }}{{ text.licenseAfter }}</p>
-        <p v-if="about.aboutLinks === 'downloads'">
-          <a
-            :href="DOWNLOADS_ADDRESS"
-            target="_blank"
-            rel="noopener noreferrer"
-          >{{ text.downloadLatest(about.name) }}<span class="new-tab">{{ text.newTab }}</span></a>
-        </p>
-      </template>
-      <button
-        class="button close"
-        type="button"
-        @click="dialog?.close()"
-      >{{ text.close }}</button>
-    </dialog>
-  </footer>
+
+        <dialog
+            v-if="isOpen"
+            ref="dialog"
+            class="about-panel"
+            aria-labelledby="about-app-title"
+            @close="onClose"
+            @pointerdown="backdrop.onPointerDown"
+            @click="backdrop.onClick"
+        >
+            <h2 id="about-app-title">{{ text.aboutApp(about.name) }}</h2>
+            <p class="about-version">{{ text.version(about.version) }}</p>
+            <div class="runs">
+                <p>{{ text.runs[about.howItRuns] }}</p>
+                <p>{{ text.data[about.howItRuns] }}</p>
+            </div>
+            <div
+                v-if="about.howItRuns === 'web'"
+                class="install"
+            >
+                <p>{{ text.install.intro }}</p>
+                <ul>
+                    <li
+                        v-for="step in text.install.steps"
+                        :key="step"
+                    >{{ step }}</li>
+                </ul>
+                <p>{{ text.install.note }}</p>
+            </div>
+            <template v-if="about.aboutLinks === 'project'">
+                <p>
+                    {{ text.license }}<a
+                        :href="LICENSE_ADDRESS"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >{{ text.unlicense }}<span class="new-tab">{{ text.newTab }}</span></a>{{ text.licenseAfter }}
+                </p>
+                <ul class="links">
+                    <li><a
+                        :href="GUIDE_ADDRESS"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >{{ text.guide }}<span class="new-tab">{{ text.newTab }}</span></a></li>
+                    <li><a
+                        :href="REPOSITORY_ADDRESS"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >{{ text.repository }}<span class="new-tab">{{ text.newTab }}</span></a></li>
+                </ul>
+            </template>
+            <template v-else>
+                <p>{{ text.license }}{{ text.unlicense }}{{ text.licenseAfter }}</p>
+                <p v-if="about.aboutLinks === 'downloads'">
+                    <a
+                        :href="DOWNLOADS_ADDRESS"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >{{ text.downloadLatest(about.name) }}<span class="new-tab">{{ text.newTab }}</span></a>
+                </p>
+            </template>
+            <button
+                class="button close"
+                type="button"
+                @click="dialog?.close()"
+            >{{ text.close }}</button>
+        </dialog>
+    </footer>
 </template>
 
 <style scoped>

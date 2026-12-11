@@ -9,28 +9,28 @@ defineProps<{ sample: SampleIndexEntry }>()
 </script>
 
 <template>
-  <li class="sample">
-    <div
-      class="sample-cover"
-      :class="{ placeholder: sample.cover === null }"
-    >
-      <img
-        v-if="sample.cover !== null"
-        :src="sample.cover"
-        alt=""
-        loading="lazy"
-      >
-      <span
-        v-else
-        aria-hidden="true"
-      >{{ sample.name.charAt(0) }}</span>
-    </div>
-    <div class="sample-details">
-      <h3>{{ sample.name }}</h3>
-      <p class="sample-description">{{ sample.description }}</p>
-      <slot />
-    </div>
-  </li>
+    <li class="sample">
+        <div
+            class="sample-cover"
+            :class="{ placeholder: sample.cover === null }"
+        >
+            <img
+                v-if="sample.cover !== null"
+                :src="sample.cover"
+                alt=""
+                loading="lazy"
+            >
+            <span
+                v-else
+                aria-hidden="true"
+            >{{ sample.name.charAt(0) }}</span>
+        </div>
+        <div class="sample-details">
+            <h3>{{ sample.name }}</h3>
+            <p class="sample-description">{{ sample.description }}</p>
+            <slot />
+        </div>
+    </li>
 </template>
 
 <style scoped>
