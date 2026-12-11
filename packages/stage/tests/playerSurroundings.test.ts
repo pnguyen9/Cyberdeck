@@ -19,7 +19,7 @@ function fakeSurroundings(): PlayerSurroundings {
         saveFiles: { urlOf: () => 'file:1', free: () => {} },
         authorStyles: () => ({ setCss: () => {}, loadFonts: () => Promise.resolve(), remove: () => {} }),
         newSeed: () => 0,
-        page: { listenToInputs: () => () => {}, onHidden: () => () => {}, takeNextInput: () => () => {} },
+        page: { listenToInputs: () => () => {}, onHidden: () => () => {}, takeNextInput: () => () => {}, isOnControl: () => false },
         elements: { animate: () => {}, playVideo: () => Promise.resolve() },
     }
 }

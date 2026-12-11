@@ -1,26 +1,18 @@
 <script setup lang="ts">
-import { computed, onMounted, onUnmounted, provide, ref, useTemplateRef, watch } from 'vue'
-import { useKeyName } from '../input/useKeyName'
-import { usePlayerInput } from '../input/usePlayerInput'
-import { createSwallowedClicks, createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
-import { useMessages, type LanguageChoice } from '../i18n/locale'
-import { playerMessages } from '../i18n/playerMessages'
-import { storyLocale, storyMessages } from '../i18n/storyMessages'
+import { useTemplateRef } from 'vue'
+import type { LanguageChoice } from '../i18n/locale'
 import type { PlayerSettings } from '../settings/playerSettings'
-import { isMissingChapters, hasJournal, MAXIMUM_ASKED_NAME_LENGTH, type PlayableStory, type SaveData } from '@cyberdeck/core'
+import { MAXIMUM_ASKED_NAME_LENGTH, type PlayableStory, type SaveData } from '@cyberdeck/core'
 import type { SaveStore } from '../saveStore'
-import BacklogPanel, { type BacklogLine } from './BacklogPanel.vue'
+import { usePlayer } from '../player/usePlayer'
+import BacklogPanel from './BacklogPanel.vue'
 import JournalPanel from './JournalPanel.vue'
 import ChoiceMenu from './ChoiceMenu.vue'
 import GridMenu from './GridMenu.vue'
 import SaveLoadPanel from './SaveLoadPanel.vue'
 import SettingsPanel from './SettingsPanel.vue'
 import StatePanel from './StatePanel.vue'
-import { useFullscreen, useStageScale } from '../player/stageWindow'
 import TextBox from './TextBox.vue'
-import { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from '../settings/lessMotion'
-import { useMediaQueries } from '../app/mediaQuery'
-import { useObservedSize } from '../app/observedSize'
 import FullScreenText from './FullScreenText.vue'
 import GaugePanel from './GaugePanel.vue'
 import QuickMenu from './QuickMenu.vue'
@@ -30,23 +22,6 @@ import VideoScreen from './VideoScreen.vue'
 import TitleCard from './TitleCard.vue'
 import StageLayers from './StageLayers.vue'
 import StageNotice from './StageNotice.vue'
-import { usePictureSurroundings } from '../player/pictureSurroundings'
-import { usePlayerSurroundings } from '../player/playerSurroundings'
-import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
-import { useAskedName } from '../player/useAskedName'
-import { useAuthorStyles } from '../player/authorStyles'
-import { useAskedNumber } from '../player/useAskedNumber'
-import { useMenuFolding } from '../player/useMenuFolding'
-import { useNewGameQuestion } from '../player/useNewGameQuestion'
-import { useNotice } from '../player/useNotice'
-import { useCues } from '../player/useCues'
-import { usePicturesAhead } from '../player/usePicturesAhead'
-import { useProgress } from '../player/useProgress'
-import { usePanels } from '../player/usePanels'
-import { usePlayerLayout } from '../player/usePlayerLayout'
-import { usePlayerScreen } from '../player/usePlayerScreen'
-import { usePlayerSession } from '../player/usePlayerSession'
-import { useSaves } from '../player/useSaves'
 
 const props = defineProps<{
     story: PlayableStory
@@ -78,359 +53,32 @@ const settings = defineModel<PlayerSettings>('settings', { required: true })
 /** The application's language, which the Settings panel offers when the application gives it. */
 const languageChoice = defineModel<LanguageChoice>('languageChoice')
 
-const text = useMessages(playerMessages)
-/** The end screen speaks the game's language, whoever plays it. */
-const storyText = computed(() => storyMessages[storyLocale(props.story.project)])
-const escapeKey = useKeyName('Escape')
-
-const bindings = computed(() => settings.value.bindings)
-
-const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed, page: playerPage } = usePlayerSurroundings()
-const session = usePlayerSession({
-    story: props.story,
-    page: playerPage,
-    now,
-    newSeed,
-    resumeFrom: () => props.resumeFrom,
-    resumesFromMap: () => props.resumesFromMap,
-    parts: () => ({ progress: playerProgress, cues, input, playback, prepareAhead, autosave, resume }),
-})
-const { runtime, catalog, remembered, onActed, changeHeld } = session
-const panels = usePanels()
-const { openPanel, isStateShown } = panels
-/** The text box and the menu hidden, to look at the picture. Any input shows them again. */
-const isTextHidden = ref(false)
-
-const playerProgress = useProgress({
-    runtime,
-    story: () => props.story,
-    saveStore: () => props.saveStore,
-    now,
-    isMissingChapters: () => missingChapters.value,
-})
-/** What this profile has seen of the game over every playthrough. Loaded before the game starts. */
-const { progress, notePlayedNow } = playerProgress
-const cues = useCues({
-    audio,
-    catalog,
-    settings: () => settings.value,
-    language: () => props.story.project.locale,
-    step: () => runtime.snapshot.step,
-    page: () => page.value,
-    names: {
-        speaker: () => speakerName.value,
-        asked: () => asked.value?.name ?? null,
-        askedNumber: () => askedNumber.value?.counter.name ?? null,
-    },
-    isSkipping: () => isSkipping.value,
-    pauseTyping: () => playback.pauseTyping(),
-    resumeTyping: () => playback.resumeTyping(),
-    playEffect: cue => stageLayers.value?.playEffect(cue),
-})
-const { playingVideo, endVideo, replayVoice } = cues
-const playback = usePlayback({
-    runtime,
-    scheduler,
-    clock,
-    settings: () => settings.value,
-    showsTitleCards: () => props.story.project.chapterTitleCards,
-    ignoresLocks: () => props.ignoresLocks,
-    skipsUnread: () => props.skipsUnread,
-    hasReachedEnding: () => progress.value.endingIds.length > 0,
-    wasPageRead: playerProgress.wasPageRead,
-    isVideoPlaying: () => playingVideo.value !== null,
-    isVoicePlaying: () => cues.isVoicePlaying.value,
-    wasVoiceHeard: () => cues.wasVoiceHeard.value,
-    isPanelOpen: () => openPanel.value !== 'none',
-    isTextHidden: () => isTextHidden.value,
-    hooks: {
-        onActed,
-        onDecision: notePlayedNow,
-        onChoosing: playerProgress.recordChoosing,
-        onWentBack: playerProgress.forgetPendingIfUndone,
-        onReturnedToPage: replayVoice,
-        onRefused,
-    },
-})
-const {
-    snapshot,
-    drawnStage,
-    page,
-    choice,
-    visibleLength,
-    isTypingComplete,
-    isAuto,
-    isSkipping,
-    titleCard,
-    choiceTime,
-    errorMessage,
-    isGameLocked,
-    canGoBackNow,
-    isHudShown,
-    decide,
-    choose,
-    advance,
-    goBack,
-    dismissTitleCard,
-    toggleAuto,
-    takeOverFromAuto,
-    toggleSkipping,
-} = playback
-
-const missingChapters = computed(() => isMissingChapters(props.story))
-const {
-    lockedNote,
-    announcement,
-    endingName,
-    endWords,
-    endingsReached,
-    speakerName,
-    speakerX,
-    pageStyles,
-    fullScreenPages,
-    boxClasses,
-    boxFrame,
-    plateFrame,
-    pagePlate,
-    chapterTitleClasses,
-    endingClasses,
-    logLines,
-} = usePlayerScreen({
-    story: () => props.story,
-    catalog,
-    runtime,
-    playback,
-    isVideoPlaying: () => playingVideo.value !== null,
-    askedName: () => asked.value?.name ?? null,
-    askedNumberName: () => askedNumber.value?.counter.name ?? null,
-    isMissingChapters: () => missingChapters.value,
-    endingIdsReached: () => progress.value.endingIds,
-    lockMessages: () => text.value,
-    endMessages: () => storyText.value,
-})
-/** Counters shown as bars, as they stand. The snapshot changes whenever one of them may. */
-const gauges = computed(() => snapshot.value.stage.gauges.length === 0 ? [] : runtime.gaugesShown())
-const { message: notice, show: showNotice } = useNotice(scheduler)
-const { slotSummaries, saveFile, autosave, openSlots, pickSlot, resume, writing: autosaving } = useSaves({
-    runtime,
-    story: () => props.story,
-    saveStore: () => props.saveStore,
-    now,
-    scheduler,
-    files: saveFiles,
-    newSeed,
-    drawStage: stage => stagePictures(stage, catalog, feet.known),
-    progress: playerProgress,
-    playback,
-    replayVoice,
-    panels,
-    lockedNote: () => lockedNote.value,
-    messages: () => text.value,
-    showNotice,
-})
-const { pictures, feet, stagePictures } = usePictureSurroundings()
-const { prepareAhead } = usePicturesAhead({
-    runtime,
-    story: () => props.story,
-    catalog,
-    scheduler,
-    clock,
-    readyPicture: url => void pictures.preparePicture(url),
-    readyFeet: url => void feet.measure(url),
-})
-
-/** A grid of picture buttons, with what its list holds at each place. */
-const grid = computed(() => snapshot.value.step.type === 'grid' ? snapshot.value.step : null)
-const { asked, typedName, answer } = useAskedName({
-    step: () => snapshot.value.step,
-    askedNames: () => props.story.project.askedNames,
-    answer: typed => decide(() => runtime.answer(typed)),
-})
-const { askedNumber, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken, answerNumber } = useAskedNumber({
-    step: () => snapshot.value.step,
-    counters: () => props.story.project.counters,
-    locale: () => props.story.project.locale,
-    messages: () => text.value,
-    answer: units => decide(() => runtime.answerNumber(units)),
-})
-
-useAuthorStyles(authorStyles, () => props.story.project.css, catalog.fonts)
-const endScreen = useTemplateRef<InstanceType<typeof EndScreen>>('endScreen')
-const { isConfirmingNewGame, isToBeContinued, startNewGame, cancelNewGame } = useNewGameQuestion({
-    step: () => snapshot.value.step,
-    isMissingChapters: () => missingChapters.value,
-    pendingWrites: () => Promise.all([playerProgress.writing(), autosaving()]),
-    isLeaving: session.isLeaving,
-    startNewGame: () => emit('newGame'),
-    focusQuestion: () => endScreen.value?.focusQuestion(),
-    focusAsker: () => endScreen.value?.focusAsker(),
-})
-
-/**
- * The map, once a choice was reached. For an author testing the story, the map is there from the
- * start, with every path shown.
- */
-const isMapOffered = computed(() => props.canOpenMap && (progress.value.points.length > 0 || props.canInspect))
-/** The journal is offered once the story shows the player anything. */
-const isJournalOffered = computed(() => hasJournal(props.story.project, remembered.value.endingIds))
-const { isMenuFolded, running, fromMenu, autoFromMenu, toggleMenu } = useMenuFolding({
-    settings,
-    step: () => snapshot.value.step,
-    isReachedByItself: playback.isReachedByItself,
-    isAuto: () => isAuto.value,
-    isSkipping: () => isSkipping.value,
-    toggleAuto,
-    takeOverFromAuto,
-})
-
 const stageLayers = useTemplateRef<InstanceType<typeof StageLayers>>('stageLayers')
-const systemLessMotion = useSystemLessMotion(useMediaQueries())
-const lessMotion = computed(() => wantsLessMotion(settings.value.motion, systemLessMotion.value))
-
-provide(LESS_MOTION, lessMotion)
-
-/**
- * `time away` counts from when the player last decided something or left the game, even after a long
- * while on its end screen. Opening the map notes the time. So does hiding or closing the window, as
- * far as the browser lets the write finish: phones often close an app hidden in the background
- * without warning.
- */
-function openMap() {
-    notePlayedNow()
-    emit('map')
-}
-
-function leave() {
-    notePlayedNow()
-    emit('leave')
-}
-
-function onRefused(refusal: PlaybackRefusal) {
-    showNotice(refusal === 'locked' ? lockedNote.value ?? '' : text.value.skipsReadTextOnly)
-}
-
-const backlogLines = ref<BacklogLine[]>([])
-
-function openLog() {
-    backlogLines.value = logLines()
-    panels.open('log')
-}
-
-/** A stop of the log picked: the story goes back there, and the log closes, unless a lock holds it. */
-function goBackTo(stopIndex: number) {
-    if (playback.goBackTo(stopIndex)) {
-        panels.close()
-    }
-}
-
-/** A tile of the grid picked: its counter takes its number. */
-function pickCell(number: number) {
-    decide(() => runtime.pickCell(number))
-}
-
-/** A tile of a grid that marks, right-clicked or F: its marking counter takes its number. */
-function markCell(number: number) {
-    decide(() => runtime.pickCell(number, true))
-}
-
-const input = usePlayerInput({
-    clock,
-    bindings: () => bindings.value,
-    panels,
-    isTextHidden,
-    state: {
-        isConfirmingNewGame: () => isConfirmingNewGame.value,
-        isHudShown: () => isHudShown.value,
-        isVideoPlaying: () => playingVideo.value !== null,
-        isTitleCardShown: () => titleCard.value !== null,
-        isSkipping: () => isSkipping.value,
-        isJournalOffered: () => isJournalOffered.value,
-        isMapOffered: () => isMapOffered.value,
-        isAtEnd: () => snapshot.value.step.type === 'end',
-    },
-    commands: {
-        advance,
-        goBack,
-        toggleAuto,
-        takeOverFromAuto,
-        toggleSkipping,
-        stopSkipping: playback.stopSkipping,
-        dismissTitleCard,
-        endVideo,
-        toggleMenu,
-        openLog,
-        openSlots: mode => void openSlots(mode),
-        openMap,
-        toggleFullscreen: () => toggleFullscreen(),
-        leave,
-        cancelNewGame: () => void cancelNewGame(),
-    },
-})
-
-/** Shared with the grid's tiles, whose long press may come to the stage as a click. */
-const touchSurroundings: TouchSurroundings = { scheduler, clicks: createSwallowedClicks(clock) }
-/**
- * A finger on the stage. A tap is the browser's click, and a long press does the right button's
- * action. A swipe to the right goes back, and a swipe to the left moves on. A touch starting on a
- * button, a field or a grid's tile is left to it, and an open panel handles its own touches.
- */
-const touch = createTouchTracker({
-    accepts: event =>
-        openPanel.value === 'none'
-        && !(event.target instanceof Element && event.target.closest('button, input, select, textarea, a, label, [role="grid"]') !== null),
-    onLongPress: input.longPress,
-    onSwipe: input.swipe,
-}, touchSurroundings)
-
-function onScreenClick(event: MouseEvent) {
-    input.click({ button: event.button, timeStamp: event.timeStamp, followsGesture: touch.swallowsClick() })
-}
-
-/** The right button opens no browser menu over the game: it does what it is bound to. */
-function onContextMenu(event: MouseEvent) {
-    event.preventDefault()
-    input.openContextMenu(touch.isFromTouch(event))
-}
-
-function onWheel(event: WheelEvent) {
-    input.turnWheel(event.deltaY, event.timeStamp)
-}
-
-const viewport = useTemplateRef<HTMLElement>('viewport')
-const scale = useStageScale(viewport)
-const { isFullscreen, toggleFullscreen } = useFullscreen(() => showNotice(text.value.fullscreenUnavailable))
-
-const {
-    interfaceScale,
-    interfaceStage,
-    boxWidth,
-    menuRight,
-    textScale,
-    quickMenuBottom,
-    quickMenuTop,
-    quickMenuTopLeft,
-    gridArea,
-    measureTextBox,
-    measureQuickMenu,
-    measureGauges,
-} = usePlayerLayout({
-    settings: () => settings.value,
-    isChoiceBelow: () => choice.value?.below === true,
-    isMenuFolded: () => isMenuFolded.value,
-    hasGauges: () => gauges.value.length > 0,
-    grid: () => grid.value?.grid ?? null,
-})
+const endScreen = useTemplateRef<InstanceType<typeof EndScreen>>('endScreen')
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
 const quickMenu = useTemplateRef<{ $el: HTMLElement }>('quickMenu')
-
-const textBoxSize = useObservedSize(() => textBox.value?.$el)
-const quickMenuSize = useObservedSize(() => quickMenu.value?.$el)
-
-watch(textBoxSize, size => measureTextBox(size?.height ?? null))
-watch(quickMenuSize, size => measureQuickMenu(size?.height ?? null))
-
-onMounted(session.start)
-onUnmounted(() => touch.dispose())
+const {
+    text, scheduler, catalog, remembered, changeHeld, panels, openPanel, isStateShown, snapshot, drawnStage, page, choice, choose, visibleLength,
+    isTypingComplete, isAuto, isSkipping, titleCard, choiceTime, errorMessage, isGameLocked, canGoBackNow, isHudShown, goBack, toggleSkipping,
+    playingVideo, endVideo, musicVolume, lockedNote, announcement, endingName, endWords, speakerName, speakerX, pageStyles, fullScreenPages,
+    boxClasses, boxFrame, plateFrame, pagePlate, chapterTitleClasses, endingClasses, gauges, notice, grid, endingsLine, slotSummaries, saveFile,
+    openSlots, pickSlot, asked, typedName, answer, askedNumber, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken, answerNumber,
+    isConfirmingNewGame, isToBeContinued, startNewGame, cancelNewGame, isMenuFolded, running, fromMenu, autoFromMenu, toggleMenu, escapeKey,
+    bindings, isMapOffered, isJournalOffered, isFullscreen, toggleFullscreen, backlogLines, openMap, leave, openLog, goBackTo, pickCell, markCell,
+    gestures, touchSurroundings, settingsScope, lessMotion, scale, interfaceScale, interfaceStage, boxWidth, menuRight, textScale, quickMenuBottom,
+    quickMenuTop, quickMenuTopLeft, gridArea, measureGauges,
+} = usePlayer({
+    props,
+    settings,
+    outputs: { leave: () => emit('leave'), map: () => emit('map'), newGame: () => emit('newGame') },
+    parts: {
+        viewport: useTemplateRef<HTMLElement>('viewport'),
+        textBox: () => textBox.value?.$el,
+        quickMenu: () => quickMenu.value?.$el,
+        stageLayers: () => stageLayers.value,
+        endScreen: () => endScreen.value,
+    },
+})
 </script>
 
 <template>
@@ -451,13 +99,13 @@ onUnmounted(() => touch.dispose())
                 '--quick-menu-top-left': `${quickMenuTopLeft}px`,
                 '--box-width': `${boxWidth}px`,
             }"
-            @click="onScreenClick"
-            @contextmenu="onContextMenu"
-            @wheel.passive="onWheel"
-            @pointerdown="touch.onPointerDown"
-            @pointermove="touch.onPointerMove"
-            @pointerup="touch.onPointerUp"
-            @pointercancel="touch.onPointerCancel"
+            @click="gestures.onClick"
+            @contextmenu="gestures.onContextMenu"
+            @wheel.passive="gestures.onWheel"
+            @pointerdown="gestures.onPointerDown"
+            @pointermove="gestures.onPointerMove"
+            @pointerup="gestures.onPointerUp"
+            @pointercancel="gestures.onPointerCancel"
         >
             <p
                 class="announcement"
@@ -472,7 +120,7 @@ onUnmounted(() => touch.dispose())
                 :scheduler="scheduler"
                 :interface-scale="interfaceScale"
                 :less-motion="lessMotion"
-                :music-volume="playingVideo === null ? settings.musicVolume : 0"
+                :music-volume="musicVolume"
             >
                 <GaugePanel
                     v-if="gauges.length > 0 && isHudShown"
@@ -641,7 +289,7 @@ onUnmounted(() => touch.dispose())
                 v-model="settings"
                 v-model:language-choice="languageChoice"
                 :is-fullscreen="isFullscreen"
-                :scope="hasOwnSettings === undefined ? null : { gameName: story.project.name, isOwn: hasOwnSettings }"
+                :scope="settingsScope"
                 @scope="isOwn => emit('ownSettings', isOwn)"
                 @close="panels.close"
                 @toggle-fullscreen="toggleFullscreen"
@@ -667,7 +315,7 @@ onUnmounted(() => touch.dispose())
                 :ending-name="endingName"
                 :end-words="endWords"
                 :ending-classes="endingClasses"
-                :endings-line="story.project.endings.length > 0 ? storyText.endingsReached(endingsReached.reached, endingsReached.counted) : null"
+                :endings-line="endingsLine"
                 :is-confirming-new-game="isConfirmingNewGame"
                 :is-to-be-continued="isToBeContinued"
                 :can-go-back="canGoBackNow"

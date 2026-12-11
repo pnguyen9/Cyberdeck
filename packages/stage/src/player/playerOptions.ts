@@ -1,0 +1,44 @@
+import type { Ref } from 'vue'
+import type { PlayableStory, SaveData } from '@cyberdeck/core'
+import type { SaveStore } from '../saveStore'
+import type { PlayerSettings } from '../settings/playerSettings'
+import type { StageEffectCue } from './stageEffects'
+
+/** What the application asks of a player, as `PlayerView`'s properties say it: a flag left out is false. */
+export interface PlayerProps {
+    readonly story: PlayableStory
+    readonly saveStore: SaveStore
+    readonly resumeFrom: SaveData | null
+    readonly resumesFromMap: boolean
+    readonly canOpenMap: boolean
+    readonly canInspect: boolean
+    readonly ignoresLocks: boolean
+    readonly skipsUnread: boolean
+    readonly hasOwnSettings?: boolean
+}
+
+/** What a player tells the application around it. */
+export interface PlayerOutputs {
+    leave: () => void
+    map: () => void
+    /** The end screen asks for the game again from its start. */
+    newGame: () => void
+}
+
+/** The parts of the player's screen its presenter reaches, once drawn: what they measure, play or focus. */
+export interface PlayerScreenParts {
+    /** The element the stage is scaled to fill. */
+    viewport: Readonly<Ref<HTMLElement | null>>
+    textBox: () => HTMLElement | undefined
+    quickMenu: () => HTMLElement | undefined
+    stageLayers: () => { playEffect: (cue: StageEffectCue) => void } | null
+    endScreen: () => { focusQuestion: () => void; focusAsker: () => void } | null
+}
+
+export interface PlayerOptions {
+    props: PlayerProps
+    /** The player's choices, which the application keeps. */
+    settings: Ref<PlayerSettings>
+    outputs: PlayerOutputs
+    parts: PlayerScreenParts
+}

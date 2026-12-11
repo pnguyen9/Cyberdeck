@@ -129,4 +129,5 @@ export const browserPlayerPage: PlayerPagePort = {
         window.addEventListener('mousedown', onMouseDown, { capture: true })
         return stop
     },
+    isOnControl: target => target instanceof Element && target.closest('button, input, select, textarea, a, label, [role="grid"]') !== null,
 }

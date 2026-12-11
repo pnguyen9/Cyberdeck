@@ -1598,3 +1598,18 @@ One line per task, added in the task's own commit.
   panel-focus, partial-game, player-settings, preview-map, samples-shelf, saves, scrollbars, sounds, timed-choice-pause,
   touch. Desktop checks it reaches (a game played, a save in a slot), not judged on this PC: cyberdeck-desktop,
   library-desktop, video-desktop, profiles-desktop. Next: R11d.
+- R11d done: PlayerView.vue's script (about 20 composables wired together) moved into a `player/usePlayer.ts` presenter,
+  composed of `usePlayerGame` (session, progress, cues, playback, screen, saves, pictures ahead, asked name and number),
+  `usePlayerControls` (new-game question, menu folding, map and journal offered, log, grid tiles, input, full screen) and
+  its own layout part; the view only passes its props, model, outputs and drawn parts, then renders and forwards. Its
+  template computes nothing more: the music volume, the settings scope and the endings line come from the presenter.
+  The touch, click, menu and wheel handlers as a tested `input/useStageGestures.ts`, the `closest()` test behind
+  `PlayerPagePort.isOnControl` in the browser page adapter. PlayerView is 436 lines, no size warning. No change of
+  behaviour. Tests: 1297. Typecheck passes; `npx eslint .` 0 errors, 24 warnings. Web checks pass (37 run, port offset
+  151): ask-number, auto-choice, counters-voice-video, end-new-game, full-screen-text, game-mode, game-settings,
+  going-back, grid-inputs-motion, interface-size, journal-lasting-forget, library-settings, looks-auto-saves,
+  many-options, map, map-going-back, menu-buttons, minigame-minesweeper, minigame-pairs, names-timed-accessibility,
+  no-going-back, panel-focus, partial-game, plain-prose, player-settings, preview-map, progress-file, samples-shelf,
+  saves, screen-effects, sounds, stage-layers, state-edit, time-away, timed-choice-pause, title-cards, touch. Desktop
+  checks it reaches (a game played), not judged on this PC: cyberdeck-desktop, library-desktop, video-desktop,
+  profiles-desktop. Next: R12a.

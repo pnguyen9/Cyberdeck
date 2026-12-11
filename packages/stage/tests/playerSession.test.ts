@@ -70,6 +70,7 @@ function sessionOver(options: { resumeFrom?: SaveData; resumesFromMap?: boolean 
                 }
             },
             takeNextInput: () => () => {},
+            isOnControl: () => false,
         },
         now: () => NOW,
         newSeed: () => SEED,
