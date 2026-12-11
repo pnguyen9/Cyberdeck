@@ -1,5 +1,6 @@
 import { computed, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
 import { useFullscreenPort } from '../app/fullscreen'
+import { useObservedSize } from '../app/observedSize'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
 
 /**
@@ -25,6 +26,22 @@ export function useFullscreen(onRefused: () => void = () => undefined) {
     return { isFullscreen, toggleFullscreen }
 }
 
+/** The stage's scale and the size that fills an element, in stage pixels. */
+export interface FilledStage {
+    scale: number
+    width: number
+    height: number
+}
+
+const UNSCALED_STAGE: FilledStage = { scale: 1, width: STAGE_WIDTH, height: STAGE_HEIGHT }
+
+/** The stage filling an element of `width` by `height` pixels. An element without a size scales it to 0, at the game's own size. */
+export function filledStage(width: number, height: number): FilledStage {
+    const scale = Math.min(width / STAGE_WIDTH, height / STAGE_HEIGHT)
+
+    return scale > 0 ? { scale, width: width / scale, height: height / scale } : { ...UNSCALED_STAGE, scale }
+}
+
 /** How much the stage is scaled to fit the element it is drawn in, whatever its size. */
 export function useStageScale(viewport: Readonly<Ref<HTMLElement | null>>) {
     const stage = useFilledStage(viewport)
@@ -37,22 +54,7 @@ export function useStageScale(viewport: Readonly<Ref<HTMLElement | null>>) {
  * whole element: wider or taller than a game's stage when the element's shape differs.
  */
 export function useFilledStage(viewport: Readonly<Ref<HTMLElement | null>>) {
-    const filled = ref({ scale: 1, width: STAGE_WIDTH, height: STAGE_HEIGHT })
-    const observer = new ResizeObserver(([entry]) => {
-        if (entry !== undefined) {
-            const { width, height } = entry.contentRect
-            const scale = Math.min(width / STAGE_WIDTH, height / STAGE_HEIGHT)
+    const size = useObservedSize(viewport)
 
-            filled.value =
-                scale > 0 ? { scale, width: width / scale, height: height / scale } : { scale, width: STAGE_WIDTH, height: STAGE_HEIGHT }
-        }
-    })
-
-    onMounted(() => {
-        if (viewport.value !== null) {
-            observer.observe(viewport.value)
-        }
-    })
-    onBeforeUnmount(() => observer.disconnect())
-    return filled
+    return computed(() => size.value === null ? UNSCALED_STAGE : filledStage(size.value.contentWidth, size.value.contentHeight))
 }

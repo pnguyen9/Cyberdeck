@@ -1,5 +1,5 @@
 import type { OperatingSystem, Scheduler } from '@cyberdeck/stage'
-import { computed, nextTick, ref } from 'vue'
+import { computed, customRef, nextTick, ref } from 'vue'
 import type { pinMessages } from '../i18n/pinMessages'
 import type { PinPurpose } from './pinAsk'
 import { PIN_LENGTH, type ProfileLocks } from './profileLocks'
@@ -112,6 +112,22 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
         entry.value = value.replace(/[^0-9]/g, '').slice(0, PIN_LENGTH)
     }
 
+    /**
+     * The field's text, for `v-model`: the digits typed. Writing it keeps the digits only and is told
+     * even when they stay the same, so that a field showing a letter just typed is drawn again without
+     * it. Through `v-model`, a character an input method composes is written once it is whole.
+     */
+    const field = customRef<string>((track, trigger) => ({
+        get: () => {
+            track()
+            return entry.value
+        },
+        set: value => {
+            type(value)
+            trigger()
+        },
+    }))
+
     function press(digit: string) {
         if (!isBlocked.value) {
             type(entry.value + digit)
@@ -205,6 +221,7 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
     return {
         step,
         entry,
+        field,
         errorMessage,
         isChecking,
         isBlocked,
@@ -219,7 +236,6 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
         inputMode,
         open,
         begin,
-        type,
         press,
         eraseDigit,
         close,

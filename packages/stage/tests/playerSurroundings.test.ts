@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createSSRApp, defineComponent, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
-import { providePlayerSurroundings, usePlayerSurroundings, type PlayerSurroundings } from '../src/components/playerSurroundings'
+import { providePlayerSurroundings, usePlayerSurroundings, type PlayerSurroundings } from '../src/player/playerSurroundings'
 import { createFakeTimers } from './fakeTimers'
 
 /**

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
-import { AppLookButton, useLocale, useMessages } from '@cyberdeck/stage'
-import { onMounted, onUnmounted } from 'vue'
+import { AppLookButton, useLocale, useMessages, usePageKeys } from '@cyberdeck/stage'
 import { commonMessages } from '../i18n/commonMessages'
 import { editorMessages } from '../i18n/editorMessages'
 import { errorText } from './authorError'
@@ -107,8 +106,7 @@ function onKeydown(event: KeyboardEvent) {
     }
 }
 
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onUnmounted(() => window.removeEventListener('keydown', onKeydown))
+usePageKeys(onKeydown)
 </script>
 
 <template>

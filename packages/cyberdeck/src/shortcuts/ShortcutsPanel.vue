@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useBackdropClose, useDialogFocus, useLocale, useMessages } from '@cyberdeck/stage'
-import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
+import { useBackdropClose, useDialogFocus, useLocale, useMessages, usePageKeys } from '@cyberdeck/stage'
+import { computed, onMounted, ref, useTemplateRef } from 'vue'
 import { shortcutMessages } from '../i18n/shortcutMessages'
 import { useShortcuts } from './shortcutStore'
 import { chordDescriber, chordOf, conflictsOf, SHORTCUT_ACTIONS, type KeyChord, type ShortcutId, type ShortcutScreen } from './shortcuts'
@@ -71,11 +71,8 @@ function confirm() {
     }
 }
 
-onMounted(() => {
-    window.addEventListener('keydown', onKeydown, true)
-    dialog.value?.showModal()
-})
-onUnmounted(() => window.removeEventListener('keydown', onKeydown, true))
+usePageKeys(onKeydown, { beforePage: true })
+onMounted(() => dialog.value?.showModal())
 </script>
 
 <template>

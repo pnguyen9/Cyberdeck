@@ -5,7 +5,7 @@ import { describeInput } from '../input/bindings'
 import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
-import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
+import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
 
 /**
  * What the player holds, as far as the author shows it: the items of a bag, a counter's number, the

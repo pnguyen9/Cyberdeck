@@ -30,14 +30,16 @@ import SettingsPanel from './SettingsPanel.vue'
 import StatePanel from './StatePanel.vue'
 import MusicPlayer from './MusicPlayer.vue'
 import StageView from './StageView.vue'
-import { useFullscreen, useStageScale } from './stageWindow'
+import { useFullscreen, useStageScale } from '../player/stageWindow'
 import TextBox from './TextBox.vue'
 import { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from '../settings/lessMotion'
 import { useMediaQueries } from '../app/mediaQuery'
+import { useFocusedElement } from '../app/focusedElement'
+import { useObservedSize } from '../app/observedSize'
 import FullScreenText from './FullScreenText.vue'
 import GaugePanel from './GaugePanel.vue'
-import { usePictureSurroundings } from './pictureSurroundings'
-import { usePlayerSurroundings } from './playerSurroundings'
+import { usePictureSurroundings } from '../player/pictureSurroundings'
+import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
 import { useAskedName } from '../player/useAskedName'
 import { useAuthorStyles } from '../player/authorStyles'
@@ -310,15 +312,16 @@ const { isMenuFolded, running, fromMenu, autoFromMenu, toggleMenu } = useMenuFol
     takeOverFromAuto,
 })
 const foldButton = useTemplateRef<HTMLButtonElement>('foldButton')
+const focusedElement = useFocusedElement()
 
 /**
  * A button folded away hands the focus to ☰ before it goes: the focus stays on the menu, and a panel
  * the button opened from the keyboard gives the focus back there.
  */
 watch(isMenuFolded, isFolded => {
-    const focused = document.activeElement
+    const focused = focusedElement()
 
-    if (isFolded && focused instanceof HTMLElement && focused !== foldButton.value && quickMenu.value?.contains(focused) === true) {
+    if (isFolded && focused !== null && focused !== foldButton.value && quickMenu.value?.contains(focused) === true) {
         foldButton.value?.focus({ preventScroll: true })
     }
 })
@@ -526,30 +529,11 @@ const {
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
 const quickMenu = useTemplateRef<HTMLElement>('quickMenu')
 
-observeHeight(() => textBox.value?.$el, measureTextBox)
-observeHeight(() => quickMenu.value, measureQuickMenu)
+const textBoxSize = useObservedSize(() => textBox.value?.$el)
+const quickMenuSize = useObservedSize(quickMenu)
 
-/** Follows the height of an element while it is shown. Null once it is gone. */
-function observeHeight(element: () => unknown, onHeight: (height: number | null) => void) {
-    const observer = new ResizeObserver(([entry]) => {
-        if (entry !== undefined) {
-            onHeight((entry.target as HTMLElement).offsetHeight)
-        }
-    })
-
-    watch(element, (current, previous) => {
-        if (previous instanceof HTMLElement) {
-            observer.unobserve(previous)
-        }
-
-        if (current instanceof HTMLElement) {
-            observer.observe(current)
-        } else {
-            onHeight(null)
-        }
-    })
-    onUnmounted(() => observer.disconnect())
-}
+watch(textBoxSize, size => measureTextBox(size?.height ?? null))
+watch(quickMenuSize, size => measureQuickMenu(size?.height ?? null))
 
 /** What stops each listening to the page, once the player is taken off it. */
 const stopListening: (() => void)[] = []

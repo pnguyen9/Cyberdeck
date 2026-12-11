@@ -1399,3 +1399,26 @@ One line per task, added in the task's own commit.
   Desktop checks it reaches, not judged on this PC: cyberdeck-desktop (the editor in the shell), and through the
   web editor's export library-desktop, library-per-profile-desktop, profile-export-desktop, profiles-desktop,
   video-desktop. Next: R4.
+- R4 done: browser APIs behind ports. Three ports in stage's `app/`, part of `AppPage` and provided by `provideApp`, the
+  browser adapters in `platform/browserScreen.ts`: `pageKeys.ts` (`PageKeys.listen(press, { beforePage })`, used through
+  `usePageKeys` by ProjectEditor, ShortcutsPanel (before the page, as its capture listener was) and GalleryView; ChoiceMenu
+  listens through `PlayerPagePort.listenToInputs`, keys only, its arrows taken as before), `focusedElement.ts` (the
+  focused element, read by `useDialogFocus`, `stepFocus` (which now takes it, and its move as `{ step, enteringIndex,
+  wraps }`), BacklogPanel, PlayerView's folded menu and GalleryView), and `observedSize.ts` (`ObserveSize`, one
+  ResizeObserver per element in the adapter; `followSize`/`useObservedSize(element)` give the border and content box,
+  null while there is no element, the old size kept until a new element is measured). PlayerView's text box and menu
+  heights, GaugePanel's stacks (a size per corner, emitted from a computed; the `cornerElements` Map is gone),
+  `useFilledStage` (over a pure `filledStage(width, height)`) and `useScrollEdges` use it. Moved: `stageWindow`,
+  `playerSurroundings`, `pictureSurroundings`, `animatedPictures`, `spriteFeet`, `gridLayout`, `gaugeLayout` from
+  `components/` to `player/`; `useDialogFocus`, `useScrollEdges` to `app/`; stage's public exports unchanged apart from
+  the new `usePageKeys` and `useFocusedElement`. PinDialog's field is `v-model` over `usePinDialog`'s `field`, a
+  customRef that keeps the digits only and triggers even when they are unchanged, so a letter typed is drawn away by the
+  render and an input method's composition is left whole; `type` stays inside the presenter. One change of timing:
+  the page's key listeners start when a component is set up, a moment before it is mounted. Tests: 1160 (8 new: `stage/tests/observedSize.test.ts`,
+  `pageKeys.test.ts`, `dialogFocus.test.ts`, a PIN field test); typecheck passes; `npx eslint .` 0 errors, 33 warnings
+  (none new). Web checks pass (20 run, port offset 51): interface-size, menu-buttons, minigame-battle, illustrations,
+  auto-choice, many-options, map-keyboard, panel-focus, storyboard-editing, story-level-graph-blocks, shortcuts,
+  profile-pin, scrollbars, library-settings, player-settings, samples-shelf, editor-web, library-web, going-back,
+  timed-choice-pause. Desktop checks it reaches, not judged on this PC: all of them (each app root provides the new
+  ports: cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop, profiles-desktop,
+  video-desktop). Next: R5.

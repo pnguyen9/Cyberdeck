@@ -4,8 +4,8 @@ import { inject, nextTick, onBeforeUnmount, shallowRef, useTemplateRef, watch } 
 import { useMediaQueries } from '../app/mediaQuery'
 import type { ScheduledTask } from '../playback/timers'
 import { LESS_MOTION, systemAsksLessMotion } from '../settings/lessMotion'
-import type { DecodedAnimation } from './animatedPictures'
-import { usePictureSurroundings } from './pictureSurroundings'
+import type { DecodedAnimation } from '../player/animatedPictures'
+import { usePictureSurroundings } from '../player/pictureSurroundings'
 
 /**
  * A picture of the stage: a character, a background, an illustration, a grid's tile.

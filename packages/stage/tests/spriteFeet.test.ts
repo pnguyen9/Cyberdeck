@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createSpriteFeet, feetOfPixels, feetOrigin, type PixelReader } from '../src/components/spriteFeet'
+import { createSpriteFeet, feetOfPixels, feetOrigin, type PixelReader } from '../src/player/spriteFeet'
 
 /** A picture as RGBA pixels, transparent but for the rows and columns given, drawn fully opaque. */
 function picture(width: number, height: number, drawn: (column: number, row: number) => boolean): Uint8ClampedArray {

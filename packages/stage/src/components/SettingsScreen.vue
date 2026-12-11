@@ -2,9 +2,9 @@
 import { computed, onScopeDispose, useTemplateRef } from 'vue'
 import type { LanguageChoice } from '../i18n/locale'
 import type { PlayerSettings } from '../settings/playerSettings'
-import { usePlayerSurroundings } from './playerSurroundings'
+import { usePlayerSurroundings } from '../player/playerSurroundings'
 import SettingsPanel from './SettingsPanel.vue'
-import { useFilledStage, useFullscreen } from './stageWindow'
+import { useFilledStage, useFullscreen } from '../player/stageWindow'
 
 /** The player's settings on a screen of their own, outside any game: drawn at a game's scale, on a stage stretched to fill the window. */
 const settings = defineModel<PlayerSettings>({ required: true })

@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onUnmounted } from 'vue'
+import { computed, shallowRef, watch } from 'vue'
 import { GAUGE_PLACES, type GaugeColor, type GaugePlace, type ShownGauge } from '@cyberdeck/core'
+import { useObservedSize } from '../app/observedSize'
 import { useMessages } from '../i18n/locale'
-import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
+import { GAUGE_INSET, type GaugeStackSizes } from '../player/gaugeLayout'
 import { playerMessages } from '../i18n/playerMessages'
 
 /**
@@ -54,39 +55,31 @@ const corners = computed(() => {
     }))
 })
 
-/** The stacks shown, measured as they grow or shrink. */
-const cornerElements = new Map<GaugePlace, HTMLElement>()
-const observer = new ResizeObserver(emitSizes)
+/** The stack drawn in each corner, null while its corner shows none, measured as it grows or shrinks. */
+const stacks = GAUGE_PLACES.map(place => {
+    const element = shallowRef<HTMLElement | null>(null)
 
-onUnmounted(() => observer.disconnect())
-
-function keepCorner(place: GaugePlace, element: unknown) {
-    const previous = cornerElements.get(place)
-
-    if (element === previous) {
-        return
-    }
-
-    if (previous !== undefined) {
-        observer.unobserve(previous)
-        cornerElements.delete(place)
-    }
-
-    if (element instanceof HTMLElement) {
-        cornerElements.set(place, element)
-        observer.observe(element)
-    } else {
-        emitSizes()
-    }
-}
-
-function emitSizes() {
+    return { place, element, size: useObservedSize(element) }
+})
+const stackSizes = computed(() => {
     const sizes: GaugeStackSizes = {}
 
-    for (const [place, element] of cornerElements) {
-        sizes[place] = { width: element.offsetWidth, height: element.offsetHeight }
+    for (const { place, size } of stacks) {
+        if (size.value !== null) {
+            sizes[place] = { width: size.value.width, height: size.value.height }
+        }
     }
-    emit('sizes', sizes)
+    return sizes
+})
+
+watch(stackSizes, sizes => emit('sizes', sizes))
+
+function keepCorner(place: GaugePlace, element: unknown) {
+    const stack = stacks.find(candidate => candidate.place === place)
+
+    if (stack !== undefined) {
+        stack.element.value = element instanceof HTMLElement ? element : null
+    }
 }
 </script>
 

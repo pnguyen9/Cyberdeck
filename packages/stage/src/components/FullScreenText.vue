@@ -3,7 +3,7 @@ import { computed, useTemplateRef } from 'vue'
 import { useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
 import { textRuns, type StyledPart } from '../textRuns'
-import { useDialogFocus } from '../useDialogFocus'
+import { useDialogFocus } from '../app/useDialogFocus'
 
 /**
  * Text over the whole screen, as in a book: the pages of the screen one under the other, the last

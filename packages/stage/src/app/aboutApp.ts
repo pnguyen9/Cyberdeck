@@ -2,10 +2,13 @@ import { inject, provide, readonly, ref, type InjectionKey, type Ref } from 'vue
 import type { Locale } from '../i18n/locale'
 import { provideAppLook } from '../look/appLookState'
 import type { Scheduler } from '../playback/timers'
+import { provideFocusedElement, type FocusedElement } from './focusedElement'
 import { provideFullscreen, type FullscreenPort } from './fullscreen'
 import { isHosted, type HowItRuns } from './howItRuns'
 import { provideMediaQueries, type MediaQueries } from './mediaQuery'
+import { provideObserveSize, type ObserveSize } from './observedSize'
 import { keepOffline, SERVICE_WORKER, type WorkersLike } from './offline'
+import { providePageKeys, type PageKeys } from './pageKeys'
 import { provideSystemFacts, type SystemFacts } from './system'
 
 export { DOWNLOADS_ADDRESS, GUIDE_ADDRESS, LICENSE_ADDRESS, REPOSITORY_ADDRESS } from '@cyberdeck/core/addresses'
@@ -43,6 +46,11 @@ export interface AppPage {
     onPageHide: (callback: () => void) => void
     system: SystemFacts
     fullscreen: FullscreenPort
+    /** The keys pressed anywhere on the page, for the screens' own shortcuts. */
+    keys: PageKeys
+    focusedElement: FocusedElement
+    /** How the screens follow the size of their elements. */
+    observeSize: ObserveSize
 }
 
 export interface AppOptions {
@@ -109,6 +117,7 @@ const ABOUT_APP: InjectionKey<AboutApp> = Symbol('about-app')
  *   setting of its look;
  * - the application's own look, kept under `<name>:look` or `lookKeys`;
  * - the page's media queries, the system's facts and the full screen;
+ * - the keys pressed on the page, the focused element and the sizes of elements, for every screen;
  * - on a web host, the service worker that keeps the application offline and tells of new versions.
  *   There is none on the development server, whose files change as they are edited.
  */
@@ -148,6 +157,9 @@ export function provideApp(options: AppOptions): AboutApp {
     provideMediaQueries(page.mediaQueries)
     provideSystemFacts(page.system)
     provideFullscreen(page.fullscreen)
+    providePageKeys(page.keys)
+    provideFocusedElement(page.focusedElement)
+    provideObserveSize(page.observeSize)
     provideAppLook(
         { storage: page.storage, root: page.root, scheduler: options.scheduler, onPageHide: page.onPageHide },
         options.lookKeys ?? `${options.name.toLowerCase()}:look`,

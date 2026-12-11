@@ -1,8 +1,8 @@
 import { computed, ref, type ComputedRef } from 'vue'
 import { drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
 import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../textboxLayout'
-import { GAUGE_INSET, type GaugeStackSizes } from '../components/gaugeLayout'
-import { gridTileSize } from '../components/gridLayout'
+import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
+import { gridTileSize } from './gridLayout'
 
 /**
  * The menu stays above the text box, which grows when the player chooses larger text. Without a text

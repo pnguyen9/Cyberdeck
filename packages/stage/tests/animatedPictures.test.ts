@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createAnimatedPictures, type DecodedAnimation, type PictureDecoder } from '../src/components/animatedPictures'
+import { createAnimatedPictures, type DecodedAnimation, type PictureDecoder } from '../src/player/animatedPictures'
 import { createFakeTimers } from './fakeTimers'
 
 const KEPT_UNSHOWN_MS = 60_000

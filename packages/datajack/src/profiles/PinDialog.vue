@@ -35,20 +35,11 @@ const pin = usePinDialog({
     screen: createBrowserPinScreen({ dialog: () => dialog.value, field: () => input.value }),
     done: message => emit('done', message),
 })
-const { step, entry, errorMessage, isChecking, isBlocked, canSubmit, waitEnds, countdown } = pin
+const { step, entry, field, errorMessage, isChecking, isBlocked, canSubmit, waitEnds, countdown } = pin
 const { title, hint, fieldLabel, waitMessage, forgotText, inputMode } = pin
 const { begin, press, eraseDigit, close, submit } = pin
 
 onMounted(pin.open)
-
-/**
- * The field shows only the digits kept. A letter typed leaves them unchanged, so nothing would draw
- * the field again: it is set here.
- */
-function type(field: HTMLInputElement) {
-    pin.type(field.value)
-    field.value = entry.value
-}
 
 function onCancel(event: Event) {
     if (isChecking.value) {
@@ -113,8 +104,8 @@ function onBackdropClick(event: MouseEvent) {
                 <input
                     ref="input"
                     :key="step"
+                    v-model="field"
                     class="pin-input"
-                    :value="entry"
                     type="text"
                     :inputmode="inputMode"
                     pattern="[0-9]*"
@@ -125,7 +116,6 @@ function onBackdropClick(event: MouseEvent) {
                     :disabled="isBlocked"
                     :aria-invalid="errorMessage !== null"
                     aria-describedby="pin-problem"
-                    @input="type($event.target as HTMLInputElement)"
                 >
             </label>
             <div

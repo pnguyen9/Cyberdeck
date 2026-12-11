@@ -4,8 +4,11 @@ import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import { useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
 import type { ScheduledTask, Scheduler } from '../playback/timers'
-import { stepFocus } from '../useDialogFocus'
-import { useScrollEdges } from '../useScrollEdges'
+import { useFocusedElement } from '../app/focusedElement'
+import { stepFocus } from '../app/useDialogFocus'
+import { useScrollEdges } from '../app/useScrollEdges'
+import type { KeyPress } from '../input/usePlayerInput'
+import { usePlayerSurroundings } from '../player/playerSurroundings'
 
 const props = defineProps<{
     choice: StoredChoice
@@ -58,6 +61,8 @@ function onWheel(event: WheelEvent) {
 }
 
 const optionButtons = useTemplateRef<HTMLButtonElement[]>('optionButtons')
+const focusedElement = useFocusedElement()
+const { page } = usePlayerSurroundings()
 const isArmed = ref(false)
 let armingTimer: ScheduledTask | undefined
 
@@ -69,29 +74,33 @@ function choose(optionId: string) {
 
 /**
  * Up and down arrows focus the options, and the first press enters the menu. Enter or Space then
- * picks, as on any button. Left and right stay free for going back and forward.
+ * picks, as on any button. Left and right stay free for going back and forward. Whether the key was
+ * taken: its default is then cancelled.
  */
-function onKeydown(event: KeyboardEvent) {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.code]
+function pressKey(press: KeyPress): boolean {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[press.code]
     const buttons = optionButtons.value ?? []
 
     if (step === undefined || buttons.length === 0) {
-        return
+        return false
     }
-    event.preventDefault()
-    stepFocus(buttons, step, step > 0 ? 0 : buttons.length - 1, true)
+    stepFocus(buttons, focusedElement(), { step, enteringIndex: step > 0 ? 0 : buttons.length - 1, wraps: true })
+    return true
 }
+
+/** The menu listens to keys only: the player's view has the mouse buttons. */
+let stopListening = () => {}
 
 onMounted(() => {
     armingTimer = props.scheduler.start(() => {
         isArmed.value = true
     }, ARMING_DELAY_MILLISECONDS)
-    window.addEventListener('keydown', onKeydown)
+    stopListening = page.listenToInputs({ pressKey, pressButton: () => false, releaseButton: () => false })
 })
 
 onUnmounted(() => {
     armingTimer?.cancel()
-    window.removeEventListener('keydown', onKeydown)
+    stopListening()
 })
 </script>
 

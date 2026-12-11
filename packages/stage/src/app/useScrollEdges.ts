@@ -1,4 +1,5 @@
-import { onUnmounted, ref, watch, type Ref } from 'vue'
+import { ref, watch, type Ref } from 'vue'
+import { useObservedSize } from './observedSize'
 
 /**
  * Where a scrolling element has more beyond each of its edges, and how much room its scrollbars
@@ -27,7 +28,10 @@ export function useScrollEdges(element: Readonly<Ref<HTMLElement | null>>, conte
         moreDown.value = scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1
     }
 
-    const resizeObserver = new ResizeObserver(() => {
+    const elementSize = useObservedSize(element)
+    const contentSize = useObservedSize(() => content?.value ?? null)
+
+    watch([elementSize, contentSize], () => {
         const scroller = element.value
 
         if (scroller !== null) {
@@ -36,17 +40,6 @@ export function useScrollEdges(element: Readonly<Ref<HTMLElement | null>>, conte
         }
         measure()
     })
-
-    watch([element, () => content?.value ?? null], observed => {
-        resizeObserver.disconnect()
-
-        for (const observedElement of observed) {
-            if (observedElement !== null) {
-                resizeObserver.observe(observedElement)
-            }
-        }
-    }, { flush: 'post', immediate: true })
-    onUnmounted(() => resizeObserver.disconnect())
 
     return { moreLeft, moreRight, moreUp, moreDown, scrollbarRight, scrollbarBottom, measure }
 }

@@ -5,7 +5,7 @@ import { describeInput } from '../input/bindings'
 import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages } from '../i18n/locale'
 import { saveLoadMessages } from '../i18n/saveLoadMessages'
-import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
+import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
 
 export interface SlotSummary {
     slot: string

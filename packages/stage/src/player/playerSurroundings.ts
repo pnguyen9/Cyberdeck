@@ -1,10 +1,10 @@
 import { inject, provide, type InjectionKey } from 'vue'
 import type { SeedSource } from '@cyberdeck/core'
 import type { Clock, Scheduler } from '../playback/timers'
-import type { AudioPort } from '../player/audioPort'
-import type { AuthorStylesPort } from '../player/authorStyles'
-import type { PlayerPagePort } from '../player/playerPage'
-import type { SaveFiles } from '../player/useSaves'
+import type { AudioPort } from './audioPort'
+import type { AuthorStylesPort } from './authorStyles'
+import type { PlayerPagePort } from './playerPage'
+import type { SaveFiles } from './useSaves'
 
 /**
  * What a game is played with: the timers and clocks of the player and its map, the date its saves

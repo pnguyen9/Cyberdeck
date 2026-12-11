@@ -18,9 +18,9 @@ import {
     type PlayerSettings,
 } from '../settings/playerSettings'
 import { useRebinding } from '../settings/useRebinding'
-import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
+import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
 import LanguageSelect from './LanguageSelect.vue'
-import { usePlayerSurroundings } from './playerSurroundings'
+import { usePlayerSurroundings } from '../player/playerSurroundings'
 
 /**
  * The player's settings, one category at a time:

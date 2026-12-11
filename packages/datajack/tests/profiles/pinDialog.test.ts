@@ -1,5 +1,6 @@
 import { createFakeTimers, inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
+import { nextTick, watchEffect } from 'vue'
 import { pinMessages } from '../../src/i18n/pinMessages'
 import type { PinPurpose } from '../../src/profiles/pinAsk'
 import { createProfileLocks, TRIES_BEFORE_WAIT, type ProfileLocks } from '../../src/profiles/profileLocks'
@@ -45,7 +46,7 @@ function dialogFor(locks: ProfileLocks, timers: ReturnType<typeof createFakeTime
 }
 
 async function typed(dialog: ReturnType<typeof usePinDialog>, pin: string) {
-    dialog.type(pin)
+    dialog.field.value = pin
     await dialog.submit()
 }
 
@@ -72,8 +73,9 @@ describe('the PIN dialog', () => {
         const { timers, locks } = lockedSam(null)
         const { dialog, given } = dialogFor(locks, timers, 'manage')
 
-        dialog.type('1a2b345')
+        dialog.field.value = '1a2b345'
         expect(dialog.entry.value).toBe('1234')
+        expect(dialog.field.value).toBe('1234')
         dialog.eraseDigit()
         expect(dialog.canSubmit.value).toBe(false)
         await dialog.submit()
@@ -81,6 +83,19 @@ describe('the PIN dialog', () => {
         dialog.press('9')
         expect(dialog.entry.value).toBe('1239')
         expect(given).toEqual([])
+    })
+
+    it('draws the field again when a letter typed leaves the digits as they were', async () => {
+        const { timers, locks } = lockedSam(null)
+        const { dialog } = dialogFor(locks, timers, 'manage')
+        const drawn: string[] = []
+
+        inScope(() => watchEffect(() => drawn.push(dialog.field.value)))
+        dialog.field.value = '12'
+        await nextTick()
+        dialog.field.value = '12a'
+        await nextTick()
+        expect(drawn).toEqual(['', '12', '12'])
     })
 
     it('makes the player wait after too many wrong PINs, then lets them try again', async () => {
@@ -153,7 +168,7 @@ describe('the PIN dialog', () => {
         const { dialog, asked } = dialogFor(failing, timers, 'manage', true)
 
         await typed(dialog, '1234')
-        dialog.type('1234')
+        dialog.field.value = '1234'
         const keeping = dialog.submit()
 
         expect(dialog.isChecking.value).toBe(true)

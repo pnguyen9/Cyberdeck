@@ -3,8 +3,8 @@ import { computed, onBeforeUnmount, ref, watch } from 'vue'
 import { effectiveFacing, withoutEntry, type ResolvedAnimation, type StageCatalog, type StageState } from '@cyberdeck/core'
 import type { ScheduledTask, Scheduler } from '../playback/timers'
 import StagePicture from './StagePicture.vue'
-import { usePictureSurroundings } from './pictureSurroundings'
-import { feetOrigin } from './spriteFeet'
+import { usePictureSurroundings } from '../player/pictureSurroundings'
+import { feetOrigin } from '../player/spriteFeet'
 
 const props = defineProps<{ stage: StageState; catalog: StageCatalog; scheduler: Scheduler }>()
 const { feet } = usePictureSurroundings()

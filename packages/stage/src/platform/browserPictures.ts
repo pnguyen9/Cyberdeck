@@ -1,6 +1,6 @@
 import { required } from '@cyberdeck/core'
-import type { DecodedAnimation, PictureDecoder } from '../components/animatedPictures'
-import type { PixelReader } from '../components/spriteFeet'
+import type { DecodedAnimation, PictureDecoder } from '../player/animatedPictures'
+import type { PixelReader } from '../player/spriteFeet'
 
 /** A frame said to last no time at all, as many GIFs are, lasts what browsers give it. */
 const SHORTEST_FRAME_MS = 20

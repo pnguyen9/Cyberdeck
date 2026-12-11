@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PlayableStory, ProgressData } from '@cyberdeck/core'
-import { describeInput, StagePicture, useKeyboardLayout, useLocale, useMessages } from '@cyberdeck/stage'
-import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef, watch } from 'vue'
+import { describeInput, StagePicture, useFocusedElement, useKeyboardLayout, useLocale, useMessages, usePageKeys } from '@cyberdeck/stage'
+import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { galleryMessages } from '../i18n/galleryMessages'
 
 /** The illustrations of a game this profile has seen, in any playthrough. The others stay locked. */
@@ -25,11 +25,12 @@ const shown = ref<(typeof tiles.value)[number] | null>(null)
 
 /** The illustration shown takes the focus, and gives it back to its tile when it goes. */
 const shownDialog = useTemplateRef<HTMLElement>('shownDialog')
+const focusedElement = useFocusedElement()
 let focusBeforeShown: HTMLElement | null = null
 
 watch(() => shown.value !== null, async isShown => {
     if (isShown) {
-        focusBeforeShown = document.activeElement instanceof HTMLElement ? document.activeElement : null
+        focusBeforeShown = focusedElement()
         await nextTick()
         shownDialog.value?.focus()
     } else {
@@ -48,8 +49,7 @@ function onKeydown(event: KeyboardEvent) {
     }
 }
 
-onMounted(() => window.addEventListener('keydown', onKeydown))
-onUnmounted(() => window.removeEventListener('keydown', onKeydown))
+usePageKeys(onKeydown)
 </script>
 
 <template>

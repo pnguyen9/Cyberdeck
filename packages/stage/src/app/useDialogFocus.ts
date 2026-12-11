@@ -1,4 +1,5 @@
 import { nextTick, onBeforeUnmount, onMounted } from 'vue'
+import { useFocusedElement } from './focusedElement'
 
 /**
  * Keyboard focus for a panel shown over the story.
@@ -12,12 +13,13 @@ import { nextTick, onBeforeUnmount, onMounted } from 'vue'
  * reading the story, not open the log again.
  */
 export function useDialogFocus(initialTarget: () => HTMLElement | null | undefined): void {
+    const focusedElement = useFocusedElement()
     let previousFocus: HTMLElement | null = null
 
     onMounted(async () => {
-        const active = document.activeElement
+        const active = focusedElement()
 
-        previousFocus = active instanceof HTMLElement && active.matches(':focus-visible') ? active : null
+        previousFocus = active?.matches(':focus-visible') === true ? active : null
         await nextTick()
         initialTarget()?.focus({ preventScroll: true })
     })
@@ -54,14 +56,20 @@ export function focusAndReveal(element: HTMLElement | undefined): void {
 
 /**
  * Moves the keyboard focus `step` elements along a list, such as the arrow keys through a menu's
- * options or a log's lines. With none of them focused, the focus enters the list on `enteringIndex`.
- * With `wraps`, past one end, the focus goes on from the other. Otherwise it stays at the end.
+ * options or a log's lines, from `focused`, the element that has it. With none of them focused, the
+ * focus enters the list on `enteringIndex`. With `wraps`, past one end, the focus goes on from the
+ * other. Otherwise it stays at the end.
  */
-export function stepFocus(elements: readonly HTMLElement[], step: number, enteringIndex: number, wraps: boolean): void {
+export function stepFocus(
+    elements: readonly HTMLElement[],
+    focused: HTMLElement | null,
+    move: { step: number; enteringIndex: number; wraps: boolean },
+): void {
     if (elements.length === 0) {
         return
     }
-    const focusedIndex = elements.findIndex(element => element === document.activeElement)
+    const { step, enteringIndex, wraps } = move
+    const focusedIndex = elements.findIndex(element => element === focused)
     const wantedIndex = focusedIndex === -1 ? enteringIndex : focusedIndex + step
     const index = wraps ? (wantedIndex + elements.length) % elements.length : Math.min(Math.max(wantedIndex, 0), elements.length - 1)
 

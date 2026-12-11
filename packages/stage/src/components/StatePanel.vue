@@ -11,7 +11,7 @@ import {
 import { computed, ref, useTemplateRef } from 'vue'
 import { useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
-import { keepScrollingKeys, useDialogFocus } from '../useDialogFocus'
+import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
 
 /**
  * What the story holds on the page shown, for an author testing it: each decision's values, each

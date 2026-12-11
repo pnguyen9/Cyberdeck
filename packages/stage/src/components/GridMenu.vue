@@ -2,7 +2,7 @@
 import type { StageCatalog, StoredGrid } from '@cyberdeck/core'
 import { computed, nextTick, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
 import StagePicture from './StagePicture.vue'
-import { GRID_GAP, gridTileSize } from './gridLayout'
+import { GRID_GAP, gridTileSize } from '../player/gridLayout'
 import { marksTile, MOUSE_BUTTON, type Bindings } from '../input/bindings'
 import { createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
 import { useMessages } from '../i18n/locale'

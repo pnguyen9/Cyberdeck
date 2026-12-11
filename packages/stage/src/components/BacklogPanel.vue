@@ -6,7 +6,8 @@ import { backlogMessages } from '../i18n/backlogMessages'
 import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages } from '../i18n/locale'
 import { textRuns, type StyledPart } from '../textRuns'
-import { focusAndReveal, keepScrollingKeys, SCROLLING_KEYS, stepFocus, useDialogFocus } from '../useDialogFocus'
+import { useFocusedElement } from '../app/focusedElement'
+import { focusAndReveal, keepScrollingKeys, SCROLLING_KEYS, stepFocus, useDialogFocus } from '../app/useDialogFocus'
 
 export interface BacklogLine {
     stopIndex: number
@@ -41,6 +42,7 @@ const text = useMessages(backlogMessages)
 const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
 
 const lineButtons = useTemplateRef<HTMLButtonElement[]>('lineButtons')
+const focusedElement = useFocusedElement()
 /**
  * Lines that can be gone back to. In a part played as a game there are none, and the list itself
  * scrolls.
@@ -92,9 +94,10 @@ function onKeydown(event: KeyboardEvent) {
     if (event.code === 'Home' || event.code === 'End') {
         focusAndReveal(buttons[event.code === 'Home' ? 0 : lastIndex])
     } else if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
-        stepFocus(buttons, event.code === 'ArrowUp' ? -1 : 1, lastIndex, false)
+        stepFocus(buttons, focusedElement(), { step: event.code === 'ArrowUp' ? -1 : 1, enteringIndex: lastIndex, wraps: false })
     } else {
-        const focusedIndex = buttons.findIndex(button => button === document.activeElement)
+        const focused = focusedElement()
+        const focusedIndex = buttons.findIndex(button => button === focused)
 
         focusAndReveal(lineAScreenAway(buttons, focusedIndex === -1 ? lastIndex : focusedIndex, event.code === 'PageDown' ? 1 : -1))
     }

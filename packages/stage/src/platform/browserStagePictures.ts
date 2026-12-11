@@ -1,7 +1,7 @@
 import { effectiveFacing, type StageCatalog, type StageState } from '@cyberdeck/core'
 import { loadedOnce } from '../components/loadedOnce'
-import type { StagePictures } from '../components/pictureSurroundings'
-import type { SpriteFeet } from '../components/spriteFeet'
+import type { StagePictures } from '../player/pictureSurroundings'
+import type { SpriteFeet } from '../player/spriteFeet'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
 import { loadBrowserImage } from './browserPictures'
 
