@@ -15,10 +15,11 @@ import {
     type SaveStore,
 } from '@cyberdeck/stage'
 import { onMounted, ref, useTemplateRef } from 'vue'
+import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
 import { describeError } from '../i18n/errorMessages'
 import { libraryMessages } from '../i18n/libraryMessages'
 import { usePageTime } from '../pageTime'
-import { createBrowserLibraryScreen, followLinkTo } from '../platform/browserLibraryScreen'
+import { createBrowserLibraryScreen, droppedFiles, followLinkTo, takePickedFiles } from '../platform/browserLibraryScreen'
 import { usePinAsk } from '../profiles/pinAsk'
 import PinDialog from '../profiles/PinDialog.vue'
 import type { ProfileLocks } from '../profiles/profileLocks'
@@ -28,7 +29,6 @@ import type { GameLibrary, LibraryEntry } from './gameLibrary'
 import LibraryGameGrid from './LibraryGameGrid.vue'
 import LibraryGamePanel from './LibraryGamePanel.vue'
 import LibraryHeader from './LibraryHeader.vue'
-import LibraryQuestion from './LibraryQuestion.vue'
 import SectionTitle from './SectionTitle.vue'
 import { useLibraryGames } from './useLibraryGames'
 import { useLibraryPanel } from './useLibraryPanel'
@@ -128,26 +128,17 @@ function choosePin() {
     })
 }
 
-/**
- * The games picked. The field is emptied, so that the same file picked again is read again, such as
- * a game removed then installed anew.
- */
-function installChosen(input: HTMLInputElement) {
-    const files = [...(input.files ?? [])]
-
-    input.value = ''
-    void games.install(files)
+function installChosen(event: Event) {
+    void games.install(takePickedFiles(event))
 }
 
-function onSaveChosen(input: HTMLInputElement) {
-    void games.loadSave(input.files?.[0])
-    // The same file chosen again is a new load.
-    input.value = ''
+function loadChosenSave(event: Event) {
+    void games.loadSave(takePickedFiles(event)[0])
 }
 
 function onDrop(event: DragEvent) {
     isDraggingOver.value = false
-    games.drop([...(event.dataTransfer?.files ?? [])])
+    games.drop(droppedFiles(event))
 }
 
 /** The progress of a game as a file, made as the link is followed: the link then downloads it. */
@@ -185,7 +176,7 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
                     accept=".zip,application/zip"
                     multiple
                     :disabled="isInstalling"
-                    @change="installChosen($event.target as HTMLInputElement)"
+                    @change="installChosen"
                 >
                 {{ isInstalling ? text.installing : text.addGame }}
             </label>
@@ -194,7 +185,7 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
                     class="file-input"
                     type="file"
                     accept=".json,application/json"
-                    @change="onSaveChosen($event.target as HTMLInputElement)"
+                    @change="loadChosenSave"
                 >
                 {{ text.loadSave }}
             </label>
@@ -306,9 +297,10 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
                 class="link-button"
                 @click="askEraseAll(true)"
             >{{ text.eraseAll }}</button>
-            <LibraryQuestion
+            <ConfirmationQuestion
                 v-else
                 :question="text.confirmErase"
+                :cancel-label="text.cancel"
                 @cancel="askEraseAll(false)"
             >
                 <button
@@ -319,7 +311,7 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
                     class="button danger"
                     @click="eraseAll(true)"
                 >{{ text.eraseGamesAndSaves }}</button>
-            </LibraryQuestion>
+            </ConfirmationQuestion>
         </section>
         <PinDialog
             v-if="pinAsked !== null"

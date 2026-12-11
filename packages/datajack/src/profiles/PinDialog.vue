@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { useAboutApp, useBackdropClose, useMediaQueries, useMessages, useSystemFacts } from '@cyberdeck/stage'
 import { onMounted, useTemplateRef } from 'vue'
+import ActionRow from '../components/ActionRow.vue'
 import { pinMessages } from '../i18n/pinMessages'
 import { usePageTime } from '../pageTime'
 import { createBrowserPinScreen } from '../platform/browserPinScreen'
@@ -72,9 +73,9 @@ function onBackdropClick(event: MouseEvent) {
             class="hint"
         >{{ hint }}</p>
 
-        <div
+        <ActionRow
             v-if="step === 'choice'"
-            class="actions stacked"
+            stacked
         >
             <button
                 type="button"
@@ -91,7 +92,7 @@ function onBackdropClick(event: MouseEvent) {
                 class="button"
                 @click="close"
             >{{ text.cancel }}</button>
-        </div>
+        </ActionRow>
 
         <form
             v-else
@@ -175,14 +176,14 @@ function onBackdropClick(event: MouseEvent) {
                 <summary>{{ text.forgot }}</summary>
                 <p>{{ forgotText }}</p>
             </details>
-            <div class="actions">
+            <ActionRow end>
                 <button
                     type="button"
                     class="button"
                     :disabled="isChecking"
                     @click="close"
                 >{{ text.cancel }}</button>
-            </div>
+            </ActionRow>
         </form>
     </dialog>
 </template>
@@ -305,17 +306,9 @@ h2 {
   margin: 4px 0 0;
 }
 
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: flex-end;
-  gap: 8px;
-}
-
-/* The choice of what to do with a PIN, one button under the other: long labels do not wrap badly. */
-.actions.stacked {
-  flex-direction: column;
-  align-items: stretch;
+/* The form's gap already spaces its rows. */
+.pin-form > .actions {
+  margin-top: 0;
 }
 
 .pin-dialog :focus-visible {

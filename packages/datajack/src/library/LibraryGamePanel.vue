@@ -3,11 +3,11 @@ import type { SaveData } from '@cyberdeck/core'
 import { renderedElements, useMessages, type ErasedData } from '@cyberdeck/stage'
 import { useTemplateRef } from 'vue'
 import { libraryMessages } from '../i18n/libraryMessages'
-import ActionRow from './ActionRow.vue'
+import ActionRow from '../components/ActionRow.vue'
+import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
 import GameCover from './GameCover.vue'
 import GameName from './GameName.vue'
 import type { LibraryCard } from './libraryCards'
-import LibraryQuestion from './LibraryQuestion.vue'
 import type { QuestionAction } from './useLibraryGames'
 
 /**
@@ -37,7 +37,7 @@ const emit = defineEmits<{
 const text = useMessages(libraryMessages)
 /** The buttons that ask a question, by the question. */
 const askingButtons = renderedElements()
-const questionAsked = useTemplateRef<InstanceType<typeof LibraryQuestion>>('questionAsked')
+const questionAsked = useTemplateRef<InstanceType<typeof ConfirmationQuestion>>('questionAsked')
 
 defineExpose({
     cancelButton: () => questionAsked.value?.cancelButton(),
@@ -88,12 +88,13 @@ defineExpose({
             > · {{ text.illustrationsSeen(card.illustrationsSeen, card.entry.illustrationCount) }}</template>
         </p>
 
-        <LibraryQuestion
+        <ConfirmationQuestion
             v-if="question !== null"
             ref="questionAsked"
             :question="question === 'remove'
                 ? text.confirmRemove(card.entry.name)
                 : question === 'erase' ? text.confirmEraseGame(card.entry.name) : text.confirmStartOver"
+            :cancel-label="text.cancel"
             @cancel="emit('cancel')"
         >
             <button
@@ -120,7 +121,7 @@ defineExpose({
                 class="button primary"
                 @click="emit('play', null)"
             >{{ text.startOver }}</button>
-        </LibraryQuestion>
+        </ConfirmationQuestion>
         <ActionRow v-else>
             <button
                 v-if="card.autosave !== null"

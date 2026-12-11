@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { useMessages } from '@cyberdeck/stage'
 import { useTemplateRef } from 'vue'
-import { libraryMessages } from '../i18n/libraryMessages'
 import ActionRow from './ActionRow.vue'
 
-/** A question asked before what cannot be undone: its answers, then Cancel, the button that changes nothing. */
-defineProps<{ question: string }>()
+/**
+ * A question asked before what cannot be undone: its answers, then Cancel, the button that changes
+ * nothing. Under what it is about, it leaves a space above itself; first in its place, none.
+ */
+defineProps<{ question: string; cancelLabel: string }>()
 const emit = defineEmits<{ cancel: [] }>()
 
-const text = useMessages(libraryMessages)
 const cancelButton = useTemplateRef<HTMLElement>('cancelButton')
 
 defineExpose({ cancelButton: () => cancelButton.value ?? undefined })
@@ -23,13 +23,17 @@ defineExpose({ cancelButton: () => cancelButton.value ?? undefined })
                 ref="cancelButton"
                 class="button"
                 @click="emit('cancel')"
-            >{{ text.cancel }}</button>
+            >{{ cancelLabel }}</button>
         </ActionRow>
     </div>
 </template>
 
 <style scoped>
+.confirmation:not(:first-child) {
+  margin-top: 12px;
+}
+
 .confirmation p {
-  margin: 12px 0 0;
+  margin: 0;
 }
 </style>

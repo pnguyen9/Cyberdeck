@@ -1503,3 +1503,13 @@ One line per task, added in the task's own commit.
   online, partial-game, plain-prose, preview-map, profile-export, profile-pin, profiles-web, progress-file, samples-shelf,
   saves, split-web, time-away, touch. Desktop checks it reaches, not judged on this PC: library-desktop,
   library-per-profile-desktop, profile-export-desktop, profiles-desktop. Next: R9.
+- R8b done. LibraryView's toolbar fields and drop go through `browserLibraryScreen`: `takePickedFiles` reads a file
+  field's pick and empties it (the field keeps the focus, so a key renewing it was not used), `droppedFiles` reads a drop.
+  `ActionRow.vue` and `LibraryQuestion.vue` moved to `datajack/src/components/`, the latter as `ConfirmationQuestion.vue`
+  with its Cancel label as a prop; ActionRow gained `end` and `stacked` for PinDialog, and the question leaves its space
+  above only when something is above it. ProfilesView (its actions and remove question) and PinDialog (its choice and
+  Cancel rows) use them, their own `.actions` and `.confirmation` styles gone. No change of behaviour; the profile row's
+  actions now share the library's spacing (12px above, 8px between wrapped lines, from 8px and 4px). Tests: 1241.
+  Typecheck passes; `npx eslint .` 0 errors, 25 warnings. Web checks pass (31 run, port offset 95), the same list as R8.
+  Desktop checks it reaches, not judged on this PC: library-desktop, library-per-profile-desktop, profile-export-desktop,
+  profiles-desktop. Next: R9.

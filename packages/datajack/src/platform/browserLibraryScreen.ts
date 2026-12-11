@@ -39,3 +39,20 @@ export function followLinkTo(event: MouseEvent, url: string | null) {
 
     link.href = url
 }
+
+/**
+ * The files picked in a file field, which is then emptied: the same file picked again, such as a game
+ * removed then installed anew, is a new pick.
+ */
+export function takePickedFiles(event: Event): File[] {
+    const input = event.target as HTMLInputElement
+    const files = [...(input.files ?? [])]
+
+    input.value = ''
+    return files
+}
+
+/** The files dropped on the screen. */
+export function droppedFiles(event: DragEvent): File[] {
+    return [...(event.dataTransfer?.files ?? [])]
+}

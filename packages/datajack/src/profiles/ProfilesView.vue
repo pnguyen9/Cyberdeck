@@ -2,6 +2,8 @@
 import { AboutApp, NewVersionBar, LanguageSelect, useLocale, useMessages, type LanguageChoice } from '@cyberdeck/stage'
 import { onMounted, useTemplateRef } from 'vue'
 import { MAXIMUM_PROFILE_NAME_LENGTH } from '../../shared/profileNames'
+import ActionRow from '../components/ActionRow.vue'
+import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
 import { describeError } from '../i18n/errorMessages'
 import { pinMessages } from '../i18n/pinMessages'
 import { profileMessages } from '../i18n/profileMessages'
@@ -106,22 +108,17 @@ onMounted(profiles.load)
                         >{{ text.cancel }}</button>
                     </form>
 
-                    <div
+                    <ConfirmationQuestion
                         v-else-if="removingId === profile.id"
-                        class="confirmation"
+                        :question="removeQuestion"
+                        :cancel-label="text.cancel"
+                        @cancel="cancelRemove"
                     >
-                        <p>{{ removeQuestion }}</p>
-                        <div class="actions">
-                            <button
-                                class="button danger"
-                                @click="confirmRemove(profile)"
-                            >{{ text.remove }}</button>
-                            <button
-                                class="button"
-                                @click="cancelRemove"
-                            >{{ text.cancel }}</button>
-                        </div>
-                    </div>
+                        <button
+                            class="button danger"
+                            @click="confirmRemove(profile)"
+                        >{{ text.remove }}</button>
+                    </ConfirmationQuestion>
 
                     <template v-else>
                         <button
@@ -138,7 +135,7 @@ onMounted(profiles.load)
                                 class="locked"
                             ><LockIcon /> {{ pinText.lockedBadge }}</span>
                         </button>
-                        <div class="actions">
+                        <ActionRow>
                             <button
                                 class="link-button"
                                 @click="startRename(profile)"
@@ -156,7 +153,7 @@ onMounted(profiles.load)
                                 class="link-button"
                                 @click="askRemove(profile)"
                             >{{ text.remove }}</button>
-                        </div>
+                        </ActionRow>
                         <div
                             v-if="exported?.profileId === profile.id"
                             class="export-panel"
@@ -365,17 +362,6 @@ h2 {
   font: 13px/1.4 ui-monospace, monospace;
   color: var(--look-muted);
   overflow-wrap: anywhere;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 16px;
-  margin-top: 8px;
-}
-
-.confirmation p {
-  margin: 0;
 }
 
 .export-panel {
