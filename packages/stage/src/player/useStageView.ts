@@ -1,0 +1,281 @@
+/**
+ * What the stage draws of its state: the background or its placeholder, the characters placed at
+ * their depth, the pictures turning over, the transition between backgrounds, the illustration and
+ * the music without a file. The keyframes of entrances and exits stay with the view, which owns the
+ * elements they move.
+ */
+
+import { computed, onScopeDispose, ref, watch, type ComputedRef } from 'vue'
+import { effectiveFacing, withoutEntry, type StageCatalog, type StageState } from '@cyberdeck/core'
+import type { ScheduledTask, Scheduler } from '../playback/timers'
+import { feetOrigin, type SpriteFeet } from './spriteFeet'
+
+export interface StageViewDependencies {
+    stage: () => StageState
+    catalog: () => StageCatalog
+    /** Times the pictures turning over. */
+    scheduler: Scheduler
+    /** Where full-body sprites' feet are, which they grow and shrink around. */
+    feet: SpriteFeet
+}
+
+/** A background or an illustration: its file, or its name on a plain picture standing in. */
+export interface StagePictureShown {
+    key: string
+    style: Record<string, string>
+    url: string | null
+    placeholderName: string | null
+}
+
+export interface CharacterShown {
+    characterId: string
+    name: string
+    expression: string
+    pictureName: string
+    imageUrl: string | null
+    /** `turning-out` or `turning-in` while the picture turns over. */
+    turnClass: string | null
+    turnStyle: Record<string, string>
+    facingArrow: string
+    isMirrored: boolean
+    isUpperBody: boolean
+    style: Record<string, string | number>
+}
+
+export interface TransitionShown {
+    /** `fade`, `black`, `white`, or `cut` for any other name. */
+    name: string
+    mode: 'out-in' | 'default'
+    style: Record<string, string>
+}
+
+export interface StageView {
+    background: ComputedRef<StagePictureShown>
+    characters: ComputedRef<CharacterShown[]>
+    transition: ComputedRef<TransitionShown>
+    illustration: ComputedRef<StagePictureShown | null>
+    /** The music's name while it has no file to be heard. */
+    silentMusicName: ComputedRef<string | null>
+}
+
+/** Until a file is given, each background name gets its own colours. */
+export function hueOf(name: string): number {
+    let hash = 0
+
+    for (const character of name) {
+        hash = (hash * 31 + character.charCodeAt(0)) % 360
+    }
+    return hash
+}
+
+/** Nearer is larger and in front, farther smaller, behind and a little dimmer. */
+const DEPTH_STYLES = {
+    near: { scale: '1.25', zIndex: 3, filter: 'none' },
+    middle: { scale: '1', zIndex: 2, filter: 'none' },
+    far: { scale: '0.75', zIndex: 1, filter: 'brightness(0.85)' },
+} as const
+
+/**
+ * An upper-body picture is drawn this tall, its file's size aside, and this far past the bottom of
+ * the stage: the head near the top, the rest hidden below, as the text box would.
+ */
+const UPPER_BODY_HEIGHT = 1300
+const UPPER_BODY_BELOW = 280
+/**
+ * In upper body, `near` zooms around the face. Otherwise sizes change from the stage's bottom edge,
+ * so that nothing floats.
+ */
+const FACE_ORIGIN = '50% 15%'
+const STAGE_EDGE_ORIGIN = `50% ${((UPPER_BODY_HEIGHT - UPPER_BODY_BELOW) / UPPER_BODY_HEIGHT * 100).toFixed(2)}%`
+
+/**
+ * Transitions the stage plays. Any other name is a cut. Through a colour, the old background fades
+ * out first.
+ */
+const KNOWN_TRANSITIONS = new Set(['fade', 'black', 'white'])
+
+interface Turnover {
+    expressionId: string
+    half: 'out' | 'in'
+    halfMs: number
+}
+
+/**
+ * Pictures turning over, `[card: {Drawn} flip]`, by character: the old picture narrows to nothing,
+ * then the new one widens from it, each half of the time given.
+ */
+function useTurnovers({ stage, scheduler }: Pick<StageViewDependencies, 'stage' | 'scheduler'>) {
+    const turnovers = ref<Readonly<Record<string, Turnover>>>({})
+    const turnoverTimers = new Map<string, ScheduledTask>()
+
+    function endTurnover(characterId: string) {
+        turnovers.value = withoutEntry(turnovers.value, characterId)
+        turnoverTimers.delete(characterId)
+    }
+    watch(() => stage().characters.map(onStage => ({
+        characterId: onStage.characterId,
+        expressionId: onStage.expressionId,
+        turnMs: onStage.turnMs,
+    })), (current, previous) => {
+        for (const { characterId, expressionId, turnMs } of current) {
+            const before = previous.find(candidate => candidate.characterId === characterId)
+
+            if (before === undefined || before.expressionId === expressionId || turnMs === undefined || turnMs <= 0) {
+                continue
+            }
+            turnoverTimers.get(characterId)?.cancel()
+            const halfMs = turnMs / 2
+
+            turnovers.value = { ...turnovers.value, [characterId]: { expressionId: before.expressionId, half: 'out', halfMs } }
+            turnoverTimers.set(characterId, scheduler.start(() => {
+                turnovers.value = { ...turnovers.value, [characterId]: { expressionId, half: 'in', halfMs } }
+                turnoverTimers.set(characterId, scheduler.start(() => endTurnover(characterId), halfMs))
+            }, halfMs))
+        }
+    })
+    onScopeDispose(() => turnoverTimers.forEach(timer => timer.cancel()))
+    return turnovers
+}
+
+/**
+ * In full body, sizes change around the feet, the lowest drawn row of the picture. That way, a
+ * sprite with room under its feet stands on the same line, near or far. The feet are worked out once
+ * per picture, and the bottom edge stands in until then. The value changes as each picture's feet
+ * become known, and the characters below read it again.
+ */
+function useFeetKnown({ stage, catalog, feet }: Pick<StageViewDependencies, 'stage' | 'catalog' | 'feet'>) {
+    const feetKnown = ref<Readonly<Record<string, number>>>({})
+
+    watch(() => stage().characters.flatMap(onStage => {
+        const url =
+            catalog().framing(onStage.characterId) === 'upperBody'
+                ? null
+                : catalog().expressionUrl(onStage.characterId, onStage.expressionId)
+
+        return url === null || feetKnown.value[url] !== undefined ? [] : [url]
+    }), urls => {
+        for (const url of urls) {
+            const known = feet.known(url)
+
+            if (known !== undefined) {
+                feetKnown.value = { ...feetKnown.value, [url]: known }
+                continue
+            }
+            void feet.measure(url).then(measured => {
+                feetKnown.value = { ...feetKnown.value, [url]: measured }
+            })
+        }
+    }, { immediate: true })
+    return (imageUrl: string | null) => imageUrl === null ? 1 : (feetKnown.value[imageUrl] ?? feet.known(imageUrl) ?? 1)
+}
+
+function backgroundOf(stage: StageState, catalog: StageCatalog): StagePictureShown {
+    const backgroundId = stage.backgroundId
+
+    if (backgroundId === null) {
+        return { key: 'none', style: { background: '#0b0d12' }, url: null, placeholderName: null }
+    }
+    const url = catalog.backgroundUrl(backgroundId)
+
+    if (url !== null) {
+        return { key: backgroundId, style: {}, url, placeholderName: null }
+    }
+    const name = catalog.backgroundName(backgroundId)
+    const hue = hueOf(name)
+
+    return {
+        key: backgroundId,
+        style: { background: `linear-gradient(160deg, hsl(${String(hue)} 45% 30%), hsl(${String((hue + 40) % 360)} 50% 12%))` },
+        url: null,
+        placeholderName: name,
+    }
+}
+
+/** Over the whole stage. Without a file, its name stands in, on a plain picture. */
+function illustrationOf(stage: StageState, catalog: StageCatalog): StagePictureShown | null {
+    const illustrationId = stage.illustrationId
+
+    if (illustrationId === null) {
+        return null
+    }
+    const url = catalog.illustrationUrl(illustrationId)
+
+    return url !== null
+        ? { key: illustrationId, style: {}, url, placeholderName: null }
+        : {
+            key: illustrationId,
+            style: { background: 'linear-gradient(160deg, #2a2440, #0d0b14)' },
+            url: null,
+            placeholderName: catalog.illustrationName(illustrationId),
+        }
+}
+
+function transitionOf(stage: StageState): TransitionShown {
+    const announced = stage.backgroundTransition
+    const name = announced !== null && KNOWN_TRANSITIONS.has(announced.name) ? announced.name : 'cut'
+
+    return {
+        name,
+        mode: name === 'black' || name === 'white' ? 'out-in' : 'default',
+        style: { '--transition-ms': `${String(announced?.durationMs ?? 0)}ms`, background: name === 'white' ? '#fff' : '#000' },
+    }
+}
+
+/** Where a character stands and how large: its depth, and the point it grows and shrinks around. */
+function placementOf(onStage: StageState['characters'][number], isUpperBody: boolean, feet: number) {
+    return {
+        left: `${String(onStage.x)}%`,
+        transitionDuration: `${String(onStage.moveDurationMs)}ms`,
+        ...DEPTH_STYLES[onStage.depth],
+        ...(isUpperBody
+            ? {
+                bottom: `-${String(UPPER_BODY_BELOW)}px`,
+                '--upper-body-height': `${String(UPPER_BODY_HEIGHT)}px`,
+                transformOrigin: onStage.depth === 'near' ? FACE_ORIGIN : STAGE_EDGE_ORIGIN,
+            }
+            : { transformOrigin: feetOrigin(feet) }),
+    }
+}
+
+export function useStageView(dependencies: StageViewDependencies): StageView {
+    const { stage, catalog } = dependencies
+    const turnovers = useTurnovers(dependencies)
+    const feetOf = useFeetKnown(dependencies)
+
+    const characters = computed(() => stage().characters.map(onStage => {
+        const facing = effectiveFacing(onStage)
+        const drawnFacing = catalog().drawnFacing(onStage.characterId)
+        const turnover = turnovers.value[onStage.characterId]
+        const expressionId = turnover?.expressionId ?? onStage.expressionId
+        const isUpperBody = catalog().framing(onStage.characterId) === 'upperBody'
+        const imageUrl = catalog().expressionUrl(onStage.characterId, expressionId)
+        const name = catalog().characterName(onStage.characterId)
+        const expression = catalog().expressionName(onStage.characterId, expressionId)
+
+        return {
+            characterId: onStage.characterId,
+            name,
+            expression,
+            pictureName: `${name}, ${expression}`,
+            imageUrl,
+            turnClass: turnover === undefined ? null : `turning-${turnover.half}`,
+            turnStyle: turnover === undefined ? {} : { '--turn-ms': `${String(turnover.halfMs)}ms` },
+            facingArrow: facing === 'left' ? '←' : facing === 'right' ? '→' : '',
+            isMirrored: drawnFacing !== null && facing !== null && facing !== drawnFacing,
+            isUpperBody,
+            style: placementOf(onStage, isUpperBody, isUpperBody ? 1 : feetOf(imageUrl)),
+        }
+    }))
+
+    return {
+        background: computed(() => backgroundOf(stage(), catalog())),
+        characters,
+        transition: computed(() => transitionOf(stage())),
+        illustration: computed(() => illustrationOf(stage(), catalog())),
+        silentMusicName: computed(() => {
+            const musicId = stage().musicId
+
+            return musicId === null || catalog().musicUrl(musicId) !== null ? null : catalog().musicName(musicId)
+        }),
+    }
+}

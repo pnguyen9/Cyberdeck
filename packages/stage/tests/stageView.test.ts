@@ -1,0 +1,258 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { nextTick, shallowRef } from 'vue'
+import { EMPTY_STAGE, type CharacterOnStage, type Framing, type StageCatalog, type StageState } from '@cyberdeck/core'
+import type { SpriteFeet } from '../src/player/spriteFeet'
+import { hueOf, useStageView } from '../src/player/useStageView'
+import { inScope, stopScopes } from './effectScopes'
+import { createFakeTimers } from './fakeTimers'
+
+afterEach(stopScopes)
+
+/** Every asset named after its identifier; only those listed in `urls` have a file, `pictures/<id>.png`. */
+function catalogOf(options: { urls?: readonly string[]; framing?: Framing } = {}): StageCatalog {
+    const urlOf = (assetId: string) => options.urls?.includes(assetId) === true ? `pictures/${assetId}.png` : null
+
+    return {
+        backgroundName: backgroundId => `Place ${backgroundId}`,
+        backgroundUrl: urlOf,
+        characterName: characterId => `Name ${characterId}`,
+        drawnFacing: () => 'left',
+        framing: () => options.framing ?? 'fullBody',
+        expressionName: (_characterId, expressionId) => `Face ${expressionId}`,
+        expressionUrl: (_characterId, expressionId) => urlOf(expressionId),
+        expressionUrlByName: () => null,
+        musicName: musicId => `Tune ${musicId}`,
+        musicUrl: urlOf,
+        soundUrl: () => null,
+        videoUrl: () => null,
+        captionsUrl: () => null,
+        illustrationName: illustrationId => `Scene ${illustrationId}`,
+        illustrationUrl: urlOf,
+        frameUrl: () => null,
+        nameColor: () => null,
+        fonts: [],
+    }
+}
+
+function character(overrides: Partial<CharacterOnStage> = {}): CharacterOnStage {
+    return {
+        characterId: 'ada',
+        expressionId: 'calm',
+        x: 25,
+        facing: 'right',
+        depth: 'middle',
+        entrance: { kind: 'instant', durationMs: 0, wait: false },
+        moveDurationMs: 300,
+        ...overrides,
+    }
+}
+
+/** Feet known for some pictures, the others measured when the test settles them. */
+function feetOf(known: Record<string, number> = {}) {
+    const settles = new Map<string, (feet: number) => void>()
+    const feet: SpriteFeet = {
+        known: url => known[url],
+        measure: url => new Promise(resolve => settles.set(url, resolve)),
+    }
+
+    return { feet, settles }
+}
+
+function stageViewOver(stage: StageState, options: { catalog?: StageCatalog; feet?: SpriteFeet } = {}) {
+    const timers = createFakeTimers()
+    const shown = shallowRef(stage)
+    const view = inScope(() => useStageView({
+        stage: () => shown.value,
+        catalog: () => options.catalog ?? catalogOf(),
+        scheduler: timers.scheduler,
+        feet: options.feet ?? feetOf().feet,
+    }))
+
+    return { view, shown, timers }
+}
+
+describe('the background', () => {
+    it('is a dark plain colour when there is none', () => {
+        const { view } = stageViewOver(EMPTY_STAGE)
+
+        expect(view.background.value).toEqual({ key: 'none', style: { background: '#0b0d12' }, url: null, placeholderName: null })
+    })
+
+    it('is its file when it has one', () => {
+        const { view } = stageViewOver({ ...EMPTY_STAGE, backgroundId: 'hall' }, { catalog: catalogOf({ urls: ['hall'] }) })
+
+        expect(view.background.value).toEqual({ key: 'hall', style: {}, url: 'pictures/hall.png', placeholderName: null })
+    })
+
+    it('without a file, is its name on colours of its own', () => {
+        const { view } = stageViewOver({ ...EMPTY_STAGE, backgroundId: 'hall' })
+        const hue = hueOf('Place hall')
+
+        expect(view.background.value.placeholderName).toBe('Place hall')
+        expect(view.background.value.style.background)
+            .toBe(`linear-gradient(160deg, hsl(${String(hue)} 45% 30%), hsl(${String((hue + 40) % 360)} 50% 12%))`)
+    })
+
+    it('gets the same hue for the same name, and a hue under 360', () => {
+        expect(hueOf('Place hall')).toBe(hueOf('Place hall'))
+        expect(hueOf('Place hall')).not.toBe(hueOf('Place yard'))
+        expect(hueOf('a much longer name for a place')).toBeLessThan(360)
+    })
+})
+
+describe('the transition', () => {
+    it('is a cut without one, or for a name the stage does not play', () => {
+        expect(stageViewOver(EMPTY_STAGE).view.transition.value)
+            .toEqual({ name: 'cut', mode: 'default', style: { '--transition-ms': '0ms', background: '#000' } })
+        expect(stageViewOver({ ...EMPTY_STAGE, backgroundTransition: { name: 'swirl', durationMs: 500 } }).view.transition.value.name)
+            .toBe('cut')
+    })
+
+    it('fades at once, and goes out first through a colour', () => {
+        const fade = stageViewOver({ ...EMPTY_STAGE, backgroundTransition: { name: 'fade', durationMs: 500 } }).view.transition.value
+        const white = stageViewOver({ ...EMPTY_STAGE, backgroundTransition: { name: 'white', durationMs: 800 } }).view.transition.value
+
+        expect(fade).toEqual({ name: 'fade', mode: 'default', style: { '--transition-ms': '500ms', background: '#000' } })
+        expect(white).toEqual({ name: 'white', mode: 'out-in', style: { '--transition-ms': '800ms', background: '#fff' } })
+    })
+})
+
+describe('the illustration and the music', () => {
+    it('show the illustration\'s file, or its name on a plain picture', () => {
+        const withFile = stageViewOver({ ...EMPTY_STAGE, illustrationId: 'map' }, { catalog: catalogOf({ urls: ['map'] }) })
+        const withoutFile = stageViewOver({ ...EMPTY_STAGE, illustrationId: 'map' })
+
+        expect(stageViewOver(EMPTY_STAGE).view.illustration.value).toBeNull()
+        expect(withFile.view.illustration.value).toEqual({ key: 'map', style: {}, url: 'pictures/map.png', placeholderName: null })
+        expect(withoutFile.view.illustration.value?.placeholderName).toBe('Scene map')
+    })
+
+    it('names the music only while it has no file', () => {
+        expect(stageViewOver(EMPTY_STAGE).view.silentMusicName.value).toBeNull()
+        expect(stageViewOver({ ...EMPTY_STAGE, musicId: 'rain' }).view.silentMusicName.value).toBe('Tune rain')
+        expect(stageViewOver({ ...EMPTY_STAGE, musicId: 'rain' }, { catalog: catalogOf({ urls: ['rain'] }) }).view.silentMusicName.value)
+            .toBeNull()
+    })
+})
+
+describe('a character', () => {
+    it('is named, placed and turned as the stage says', () => {
+        const { view } = stageViewOver({ ...EMPTY_STAGE, characters: [character()] })
+        const [shown] = view.characters.value
+
+        expect(shown).toMatchObject({
+            characterId: 'ada',
+            pictureName: 'Name ada, Face calm',
+            imageUrl: null,
+            turnClass: null,
+            facingArrow: '→',
+            isMirrored: true,
+            isUpperBody: false,
+        })
+        expect(shown?.style).toEqual({
+            left: '25%',
+            transitionDuration: '300ms',
+            scale: '1',
+            zIndex: 2,
+            filter: 'none',
+            transformOrigin: '50% 100%',
+        })
+    })
+
+    it('is larger in front when near, smaller, behind and dimmer when far', () => {
+        const near = stageViewOver({ ...EMPTY_STAGE, characters: [character({ depth: 'near' })] }).view.characters.value[0]?.style
+        const far = stageViewOver({ ...EMPTY_STAGE, characters: [character({ depth: 'far' })] }).view.characters.value[0]?.style
+
+        expect(near).toMatchObject({ scale: '1.25', zIndex: 3, filter: 'none' })
+        expect(far).toMatchObject({ scale: '0.75', zIndex: 1, filter: 'brightness(0.85)' })
+    })
+
+    it('in upper body, stands below the stage and zooms around its face when near', () => {
+        const catalog = catalogOf({ framing: 'upperBody' })
+        const near = stageViewOver({ ...EMPTY_STAGE, characters: [character({ depth: 'near' })] }, { catalog }).view.characters.value[0]
+        const far = stageViewOver({ ...EMPTY_STAGE, characters: [character({ depth: 'far' })] }, { catalog }).view.characters.value[0]
+
+        expect(near?.isUpperBody).toBe(true)
+        expect(near?.style).toMatchObject({ bottom: '-280px', '--upper-body-height': '1300px', transformOrigin: '50% 15%' })
+        expect(far?.style.transformOrigin).toBe('50% 78.46%')
+    })
+})
+
+describe('the feet of a full-body sprite', () => {
+    const SPRITE = 'pictures/calm.png'
+    const catalog = catalogOf({ urls: ['calm'] })
+
+    it('are known at once when already worked out', () => {
+        const { feet } = feetOf({ [SPRITE]: 0.9 })
+        const { view } = stageViewOver({ ...EMPTY_STAGE, characters: [character()] }, { catalog, feet })
+
+        expect(view.characters.value[0]?.style.transformOrigin).toBe('50% 90%')
+    })
+
+    it('stand on the bottom edge until measured', async () => {
+        const { feet, settles } = feetOf()
+        const { view } = stageViewOver({ ...EMPTY_STAGE, characters: [character()] }, { catalog, feet })
+
+        expect(view.characters.value[0]?.style.transformOrigin).toBe('50% 100%')
+        settles.get(SPRITE)?.(0.8)
+        await nextTick()
+        await nextTick()
+        expect(view.characters.value[0]?.style.transformOrigin).toBe('50% 80%')
+    })
+
+    it('are not measured for an upper-body picture', () => {
+        const { feet, settles } = feetOf()
+
+        stageViewOver({ ...EMPTY_STAGE, characters: [character()] }, { catalog: catalogOf({ urls: ['calm'], framing: 'upperBody' }), feet })
+        expect(settles.size).toBe(0)
+    })
+})
+
+describe('a picture turning over', () => {
+    it('narrows the old picture, widens the new one, each in half the time, then ends', async () => {
+        const { view, shown, timers } = stageViewOver({ ...EMPTY_STAGE, characters: [character()] })
+
+        shown.value = { ...EMPTY_STAGE, characters: [character({ expressionId: 'smile', turnMs: 400 })] }
+        await nextTick()
+        expect(view.characters.value[0]).toMatchObject({ expression: 'Face calm', turnClass: 'turning-out', turnStyle: { '--turn-ms': '200ms' } })
+
+        await timers.pass(200)
+        expect(view.characters.value[0]).toMatchObject({ expression: 'Face smile', turnClass: 'turning-in' })
+
+        await timers.pass(200)
+        expect(view.characters.value[0]).toMatchObject({ expression: 'Face smile', turnClass: null, turnStyle: {} })
+        expect(timers.waitingCount()).toBe(0)
+    })
+
+    it('does not turn a picture changed without a time, or a character just come on stage', async () => {
+        const { view, shown, timers } = stageViewOver({ ...EMPTY_STAGE, characters: [character()] })
+
+        shown.value = {
+            ...EMPTY_STAGE,
+            characters: [character({ expressionId: 'smile' }), character({ characterId: 'bea', turnMs: 400 })],
+        }
+        await nextTick()
+        expect(view.characters.value.map(onStage => onStage.turnClass)).toEqual([null, null])
+        expect(timers.waitingCount()).toBe(0)
+    })
+
+    it('starts again from the picture shown when turned over once more', async () => {
+        const { view, shown, timers } = stageViewOver({ ...EMPTY_STAGE, characters: [character()] })
+
+        shown.value = { ...EMPTY_STAGE, characters: [character({ expressionId: 'smile', turnMs: 400 })] }
+        await nextTick()
+        shown.value = { ...EMPTY_STAGE, characters: [character({ expressionId: 'frown', turnMs: 400 })] }
+        await nextTick()
+        expect(view.characters.value[0]).toMatchObject({ expression: 'Face smile', turnClass: 'turning-out' })
+        expect(timers.waitingCount()).toBe(1)
+    })
+
+    it('stops its timers when the stage goes', async () => {
+        const { shown, timers } = stageViewOver({ ...EMPTY_STAGE, characters: [character()] })
+
+        shown.value = { ...EMPTY_STAGE, characters: [character({ expressionId: 'smile', turnMs: 400 })] }
+        await nextTick()
+        stopScopes()
+        expect(timers.waitingCount()).toBe(0)
+    })
+})

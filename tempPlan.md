@@ -1537,3 +1537,14 @@ One line per task, added in the task's own commit.
   pass (port offset 111): french, languages, app-look. Desktop checks it reaches (every app start gives the language),
   not judged on this PC: cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop,
   profiles-desktop, video-desktop. Next: R10.
+- R10 done. StageView's presentation as `player/useStageView.ts` (`useStageView` over the stage, the catalog, the
+  scheduler and the sprites' feet): the background and its placeholder hue (`hueOf`), the characters (depth, upper-body
+  and feet placement, facing, mirroring), the pictures turning over on the injected scheduler (timers cancelled with the
+  scope), the feet measured once per picture, the transition chosen, the illustration and the silent music's name.
+  The entrance and exit keyframes and their `element.animate` hooks stay in the view. StageView 544 → 356 lines. No
+  change of behaviour. Tests: 1269 (18 new in `stageView.test.ts`). Typecheck passes; `npx eslint .` 0 errors,
+  25 warnings. Web checks pass (port offset 111): animated-picture, animations, app-look, chips, depth, editor-web,
+  full-screen-text, illustrations, library-web, looks-auto-saves, minigame-battle, minigame-blackjack,
+  names-timed-accessibility, pictures-ready, preview-from, screen-effects, stage-layers, turnover, upper-body. Stage
+  exports unchanged. Desktop checks it reaches (a game played), not judged on this PC: cyberdeck-desktop,
+  library-desktop, video-desktop. Next: R11.
