@@ -382,6 +382,9 @@ wrong way, and god functions in core. One task per fresh agent, in this order, t
   `appLookState.ts`: commands (`change`, `changeCorner`, `pickPreset`) and a readonly look
   instead of a writable ref saved by a watch; throw when nothing was provided; the contrast
   warnings from `AppLookButton.vue:47-70` moved in and tested.
+- R9b (XS, left by R9 at 39dfcd6). Both `App.vue` files write `page.root.lang` themselves: the
+  document's language shown through an `AppPage` port with its browser adapter, as R9 did for
+  the look, so `AppPage.root` can go if nothing else needs it.
 - R10 (M). `StageView.vue:16-257`: the turnover timers and scheduler, the feet loading, the
   character depth and layout math, the placeholder hue and the transition choice as a tested
   `useStageView` over the fake scheduler; keyframe hooks stay in the view.
