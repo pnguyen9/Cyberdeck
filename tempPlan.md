@@ -398,6 +398,11 @@ wrong way, and god functions in core. One task per fresh agent, in this order, t
   percents as computed fields; SettingsPanel's general and accessibility resets (noted by A10)
   as presenter commands.
   Split in three: R11a the session and the adapters, R11b the template split, R11c the stage views' parts.
+- R11d (M, left by R11b at 258ab46). PlayerView.vue is still 709 counted lines: its script wires
+  about 20 composables. That wiring as one player presenter (`usePlayer`, or the session growing
+  into it) so the view only renders and forwards; the touch and gesture handlers (with their
+  `closest()` test) through the screen adapter or `PlayerPagePort`, tested. Done when PlayerView
+  raises no size warning.
 - R12 (L, four tasks). God functions in core, each as handler tables or one function per kind,
   outputs verified identical over all samples and fixtures (as A15 did):
   - R12a: `importer/importText.ts:473` `readControlDirective` (315 lines, complexity 109; file
