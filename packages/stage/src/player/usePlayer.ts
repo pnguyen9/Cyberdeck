@@ -78,7 +78,7 @@ export function usePlayer(options: PlayerOptions) {
         openMap: controls.openMap, leave: controls.leave, openLog: controls.openLog, goBackTo: controls.goBackTo,
         pickCell: controls.pickCell, markCell: controls.markCell, gestures, touchSurroundings: gestures.touchSurroundings,
         /** The Settings panel offers to keep the settings for this game alone, when the application says whether they are. */
-        settingsScope: computed(() => props.hasOwnSettings === undefined ? null : { gameName: props.story.project.name, isOwn: props.hasOwnSettings }),
+        settingsScope: computed(() => props.settingsOf === undefined ? null : { gameName: props.story.project.name, isOwn: props.settingsOf === 'game' }),
         lessMotion, scale, ...layout,
     }
 }

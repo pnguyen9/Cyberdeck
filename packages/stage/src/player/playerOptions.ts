@@ -5,6 +5,9 @@ import type { PlayerSettings } from '../settings/playerSettings'
 import type { StageEffectCue } from './stageEffects'
 
 /** What the application asks of a player, as `PlayerView`'s properties say it: a flag left out is false. */
+/** Whose settings a game follows: its own, or the profile's shared by every game. */
+export type SettingsOwner = 'game' | 'profile'
+
 export interface PlayerProps {
     readonly story: PlayableStory
     readonly saveStore: SaveStore
@@ -14,7 +17,7 @@ export interface PlayerProps {
     readonly canInspect: boolean
     readonly ignoresLocks: boolean
     readonly skipsUnread: boolean
-    readonly hasOwnSettings?: boolean
+    readonly settingsOf?: SettingsOwner | undefined
 }
 
 /** What a player tells the application around it. */

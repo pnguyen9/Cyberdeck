@@ -1613,3 +1613,9 @@ One line per task, added in the task's own commit.
   saves, screen-effects, sounds, stage-layers, state-edit, time-away, timed-choice-pause, title-cards, touch. Desktop
   checks it reaches (a game played), not judged on this PC: cyberdeck-desktop, library-desktop, video-desktop,
   profiles-desktop. Next: R12a.
+- R11d fix (2026-12-11): the editor's preview offered the choice between a game's own settings and the profile's,
+  which only Datajack handles: `hasOwnSettings?: boolean` left out was read by Vue as false, never undefined.
+  PlayerView takes `settingsOf?: 'game' | 'profile'` instead (`SettingsOwner` in `player/playerOptions.ts`); Datajack
+  passes it. player-settings now checks that the preview offers no such choice (fails without the fix). For the
+  next CHANGELOG: the preview's settings no longer offer "this game's own settings". 1297 tests; game-settings,
+  player-settings, library-settings pass. Desktop checks reached: library-desktop. Next: R12a.

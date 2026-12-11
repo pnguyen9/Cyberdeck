@@ -246,7 +246,7 @@ onMounted(async () => {
             :settings="gameSettings"
             :resume-from="playing.resumeFrom"
             :resumes-from-map="playing.fromMap === true"
-            :has-own-settings="gameSettingsOf?.own != null"
+            :settings-of="gameSettingsOf?.own != null ? 'game' : 'profile'"
             :leave-label="leaveLabel"
             can-open-map
             @update:settings="changeGameSettings"

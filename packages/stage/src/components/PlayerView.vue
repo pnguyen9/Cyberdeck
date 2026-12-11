@@ -4,6 +4,7 @@ import type { LanguageChoice } from '../i18n/locale'
 import type { PlayerSettings } from '../settings/playerSettings'
 import { MAXIMUM_ASKED_NAME_LENGTH, type PlayableStory, type SaveData } from '@cyberdeck/core'
 import type { SaveStore } from '../saveStore'
+import type { SettingsOwner } from '../player/playerOptions'
 import { usePlayer } from '../player/usePlayer'
 import BacklogPanel from './BacklogPanel.vue'
 import JournalPanel from './JournalPanel.vue'
@@ -41,10 +42,10 @@ const props = defineProps<{
     /** Lets an author testing the story skip any text, not only what was read before. */
     skipsUnread?: boolean
     /**
-     * Whether the settings are this game's own rather than the profile's. When left out, the choice is
-     * not offered.
+     * Whose settings the game follows: its own or the profile's. When left out, the choice is not
+     * offered. Not a boolean, which Vue would read as false when left out.
      */
-    hasOwnSettings?: boolean
+    settingsOf?: SettingsOwner
 }>()
 /** `newGame`: the end screen asks for the game again from its start, as the library's *New game* starts it. */
 const emit = defineEmits<{ leave: []; map: []; newGame: []; ownSettings: [isOwn: boolean] }>()

@@ -17,6 +17,7 @@ export default async function check(page, { url }) {
 
     await page.press('o')
     page.check('O opens the settings', await page.evaluate(`document.querySelector('.overlay h2')?.textContent`), 'Settings')
+    page.check('the preview offers no choice of whose settings', await page.evaluate(`document.querySelector('.overlay .scope') === null`), true)
     await page.evaluate(`[...document.querySelectorAll('.overlay .check input')][0].click()`)
     await pause(100)
     page.check('pages can be shown at once', await page.evaluate(`document.querySelector('.overlay .setting-value').textContent`), 'instant')
