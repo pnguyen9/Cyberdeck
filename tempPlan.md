@@ -527,6 +527,23 @@ decision with its options' values (`importer/checkReferences.ts`, the note on ch
   sample's check still passing and its built-in archive rebuilt.
 - For the next CHANGELOG (with the Datajack version it needs, if the game format changes).
 
+### Samples review for authors (asked 2026-12-16)
+
+Run before the Knee-Deep fixes and the picture-tags sample pass, so the three change the samples together.
+A read-only reviewer reads every sample (`docs/sample/`, the minigames included) as an author would, and
+reports findings for the maintainer to accept or reject before anything changes:
+
+- the simplest syntax the format offers today, where a sample predates a feature that says the same in
+  fewer lines (the `[decision]` lines the picture-tags feature makes unnecessary, among others);
+- the same thing written the same way across samples (shops, dice rolls, random events, names, layout);
+- each part readable on its own, comments written for an author, no hidden trick;
+- the rules a sample states kept everywhere (rolls say their target, events play their sound), as the
+  Knee-Deep reports below found;
+- nothing beyond what the sample's lesson needs.
+
+Accepted findings are fixed in the same plain style, each sample's check still passing and its built-in
+archive rebuilt.
+
 ### Knee-Deep fixes (reported 2026-12-16 while playing)
 
 - The cat's portrait could be bought while already in the inventory, perhaps kept from a previous
