@@ -537,6 +537,12 @@ decision with its options' values (`importer/checkReferences.ts`, the note on ch
   through every event that changes health or money and give each the same sound as its kind.
 - Some dice rolls do not say what the player needs to roll, among them escaping and dodging the bucket of
   water (the outcome other than the dud plastic chicken): every roll states its target, as the others do.
+- Buying every curiosity takes many trips between the delve and the shop, since the shelf only restocks
+  after a delve ("There's always something new, after you've been down there"), and they are meant to be
+  mostly harmless. Offer a way to restock from the shop itself, paid to Grizelda, in one step: something
+  that makes sense in the story, such as renting a bed in a back room for the night (the shelf is restocked
+  by morning). Not the bar, which would mean leaving the shop and coming back. Agree the story reason and
+  the price with the maintainer before writing it.
 - Run the sample's checks (sample-knee-deep, samples-shelf) and rebuild its built-in archive; for the next
   CHANGELOG.
 
