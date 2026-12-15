@@ -76,6 +76,15 @@ export interface ScreenKeyPress {
  */
 export type KeyUse = 'unused' | 'used' | 'kept'
 
+/** Where a line branches, the option it follows. */
+export interface MapCurveLabel {
+    key: string
+    text: string
+    x: number
+    y: number
+    isHighlighted: boolean
+}
+
 export interface MapViewDependencies {
     story: () => PlayableStory
     progress: () => ProgressData
@@ -103,6 +112,8 @@ export interface MapView {
     readonly valuesShownOf: Readonly<Ref<string | null>>
     /** The lines of the option pointed at, or of the card focused, drawn again over the others. */
     readonly highlightedCurves: ComputedRef<readonly MapCurve[]>
+    /** The labels of the lines that have one, those of the lines standing out in bold. */
+    readonly curveLabels: ComputedRef<readonly MapCurveLabel[]>
     /** The card holding the map's one Tab stop. */
     readonly tabStop: ComputedRef<string | null>
     /** The sides beyond which there is more map, where a strip turns a page. */
@@ -299,6 +310,9 @@ export function useMapView(dependencies: MapViewDependencies): MapView {
         values,
         valuesShownOf: readonly(valuesShownOf),
         highlightedCurves: computed(() => layout.value.curves.filter(isHighlighted)),
+        curveLabels: computed(() => layout.value.curves.flatMap(curve => curve.label === null
+            ? []
+            : [{ key: curve.key, ...curve.label, isHighlighted: isHighlighted(curve) }])),
         tabStop,
         pageSides: computed(() => SIDES.filter(side => dependencies.hasMoreAt(side))),
         canPlayFrom: playableFrom,

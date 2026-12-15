@@ -88,6 +88,19 @@ describe('the map view', () => {
         expect(view.highlightedCurves.value).toEqual([])
     })
 
+    it('labels the lines that have a label, in bold while their line stands out', () => {
+        const { view } = mapViewOver()
+        const mood = pointNamed(view.map.value.nodes, 'Mood')
+        const labelled = view.layout.value.curves.filter(curve => curve.label !== null)
+
+        expect(labelled.length).toBeGreaterThan(0)
+        expect(view.curveLabels.value.map(label => label.text)).toEqual(labelled.map(curve => curve.label?.text))
+        expect(view.curveLabels.value.some(label => label.isHighlighted)).toBe(false)
+        view.focusCardShown(mood.key)
+        expect(view.curveLabels.value.filter(label => label.isHighlighted).map(label => label.key))
+            .toEqual(labelled.filter(curve => curve.from === mood.key).map(curve => curve.key))
+    })
+
     it('shows a point\'s values until its button is pressed again: every value on the map of every path', () => {
         const played = mapViewOver()
         const door = pointNamed(played.view.map.value.nodes, 'Door')

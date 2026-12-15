@@ -1,0 +1,105 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { computed, ref } from 'vue'
+import { exploreStory, layOutProgressMap, type MapNode, type ProgressMap } from '@cyberdeck/core'
+import { mapMessages } from '../src/i18n/mapMessages'
+import type { MapSide } from '../src/map/mapLayout'
+import { useMapLabels } from '../src/map/useMapLabels'
+import { inScope, stopScopes } from './effectScopes'
+import { storyFromText } from './storyFromText'
+
+afterEach(stopScopes)
+
+const STORY = storyFromText([
+    '[choice: Door]', '> Open = Open', '> Leave = Leave',
+    '[if: Door is Open]', 'Inside.', '[ending: Inside]', '[end]',
+    'You leave.',
+])
+const EXPLORED = layOutProgressMap(exploreStory(STORY, () => 0).progress, STORY)
+const text = mapMessages.en
+
+type PointNode = Extract<MapNode, { type: 'point' }>
+
+const doorOf = (map: ProgressMap) => map.nodes.find(node => node.type === 'point') as PointNode
+
+/** The labels over a map given as it is, whose points can all be played from while `isPlayable`. */
+function labelsOver(options: { map?: ProgressMap; isMac?: boolean } = {}) {
+    const map = ref(options.map ?? EXPLORED)
+    const pageSides = ref<MapSide[]>([])
+    const isEveryPath = ref(false)
+    const isPlayable = ref(true)
+    const labels = inScope(() => useMapLabels({
+        view: {
+            map: computed(() => map.value),
+            pageSides: computed(() => pageSides.value),
+            canPlayFrom: () => isPlayable.value,
+        },
+        text: () => text,
+        keyName: code => `<${code}>`,
+        isEveryPath: () => isEveryPath.value,
+        isMac: options.isMac ?? false,
+    }))
+
+    return { labels, map, pageSides, isEveryPath, isPlayable }
+}
+
+describe('the map\'s labels', () => {
+    it('names the map, and the endings reached when the story has some', () => {
+        const { labels, isEveryPath, map } = labelsOver()
+
+        expect(labels.mapName.value).toBe(text.routesExplored)
+        isEveryPath.value = true
+        expect(labels.mapName.value).toBe(text.everyPath)
+        expect(labels.endingsLine.value).toBe(text.endingsReached(EXPLORED.endingsReached, 1))
+        map.value = { ...EXPLORED, endingsTotal: 0 }
+        expect(labels.endingsLine.value).toBeNull()
+    })
+
+    it('names the keys as the keyboard prints them, ⌘ for Ctrl on a Mac', () => {
+        expect(labelsOver().labels.keys.value).toEqual({
+            escape: '<Escape>',
+            arrows: ['<ArrowLeft>', '<ArrowRight>', '<ArrowUp>', '<ArrowDown>'],
+            ends: ['<Home>', '<End>'],
+            ctrl: 'Ctrl',
+        })
+        expect(labelsOver({ isMac: true }).labels.keys.value.ctrl).toBe('⌘')
+    })
+
+    it('offers a strip on each side with more map, telling the keys that turn the same page', () => {
+        const { labels, pageSides } = labelsOver()
+
+        expect(labels.strips.value).toEqual([])
+        pageSides.value = ['right', 'down']
+        expect(labels.strips.value).toEqual([
+            { side: 'right', arrow: '›', label: text.pageRight, title: text.pageStrip(text.pageRight, 'Ctrl', '<ArrowRight>') },
+            { side: 'down', arrow: '˅', label: text.pageDown, title: text.pageStrip(text.pageDown, 'Ctrl', '<ArrowDown>') },
+        ])
+    })
+
+    it('tells a screen reader whether Enter plays from a point, and names an ending', () => {
+        const { labels, isPlayable } = labelsOver()
+        const door = doorOf(EXPLORED)
+        const doorCard = () => labels.cards.value.find(card => card.node.key === door.key)
+
+        expect(doorCard()).toMatchObject({
+            label: text.pointCard(text.untitledChapter, 'Door', '<Enter>'),
+            chapter: text.untitledChapter,
+            playFrom: door.point.save,
+        })
+        isPlayable.value = false
+        expect(doorCard()).toMatchObject({ label: text.pointCard(text.untitledChapter, 'Door', null), playFrom: null })
+        expect(labels.cards.value.find(card => card.type === 'end')).toMatchObject({ label: 'Inside', ending: text.namedEnding('Inside') })
+    })
+
+    it('marks options taken or not, and plays an option from the path that offers it', () => {
+        const door = doorOf(EXPLORED)
+        const elsewhere = { ...door.point.save }
+        const offered: PointNode = {
+            ...door,
+            options: door.options.map((option, optionIndex) => ({ ...option, isTaken: optionIndex === 0, offeredIn: optionIndex === 1 ? elsewhere : null })),
+        }
+        const { labels } = labelsOver({ map: { ...EXPLORED, nodes: [offered] } })
+        const card = labels.cards.value[0]
+
+        expect(card?.type === 'point' && card.options.map(option => [option.mark, option.playFrom])).toEqual([['›', null], ['?', elsewhere]])
+    })
+})

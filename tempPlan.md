@@ -1836,3 +1836,24 @@ One line per task, added in the task's own commit.
   typecheck passes; `npx eslint .` 0 errors, 2 warnings (MapView.vue, SettingsPanel.vue sizes, R14's). Web checks
   (port offset 189, run three times, the last two after every change): editor-web, fonts, illustrations,
   looks-auto-saves and depth pass each time; fonts, known to fail here, passed all three. Next: R14.
+- R14 done (this commit): MapView and SettingsPanel split into parts, each with its styles. The map: `MapHeader.vue` (the
+  way out, the story and which map, the endings, the switch, the keys hint), `MapCurves.vue` (the lines and their
+  labels) and `MapPointCard.vue` (a point card's chapter, decision, options, values and play button); MapView keeps the
+  screen, the scrolling area, the cards' boxes and the strips. The words it worked out (the map's name, the endings
+  line, the keys named, the strips, each card's screen-reader label and what it and each option play from) as a tested
+  `map/useMapLabels.ts`; the lines' labels with their highlight as `useMapView`'s `curveLabels`. The settings:
+  `SettingsGeneral.vue`, `SettingsAccessibility.vue` and `SettingsControls.vue`, drawn in one area keyed by category
+  (each opens at its top), over `SettingRange`, `SettingCheck` and `SettingChoices`; they reach the panel's presenter
+  through `provideSettingsPanel`/`useProvidedSettingsPanel`. `useSettingsPanel` composes `useRebinding` and owns the
+  category, the text speed's slider and label, the auto speed's line, every set of choices as `{ value, label }`, the
+  read-aloud hint, the key-positions hint, the notice and the controls' rows. The look the parts share (`.setting`,
+  `.setting-name`, `.setting-value`, `.wide-button`, `.add`, `.choice-button`) stays in SettingsPanel through
+  `:deep`, at the same specificity as before. No change of behaviour. MapView 713 → 371 lines, SettingsPanel 693 → 272.
+  Tests: 1818 (12 new: map labels, curve labels, the panel's choices, speeds, hints, categories, key rows). Typecheck
+  passes; `npx eslint .` 0 errors, 0 warnings. Web checks pass (33 run, port offset 191, run twice): app-look,
+  counters-voice-video, every-path-options, full-screen-text, game-mode, game-settings, grid-inputs-motion,
+  interface-size, journal-lasting-forget, languages, library-settings, looks-auto-saves, map, map-going-back,
+  map-keyboard, map-lines, map-pages, menu-buttons, names-timed-accessibility, no-going-back, online, panel-focus,
+  partial-game, player-settings, preview-map, profile-export, samples-shelf, saves, scrollbars, sounds, styles,
+  timed-choice-pause, touch. Desktop checks it reaches (settings in a game, the map), not judged on this PC:
+  library-desktop, profiles-desktop. Next: audit again, the phase A gate.

@@ -1,8 +1,9 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 import { settingsMessages } from '../src/i18n/settingsMessages'
-import { DEFAULT_BINDINGS } from '../src/input/bindings'
-import { DEFAULT_CHOICES, type PlayerSettings } from '../src/settings/playerSettings'
+import { DEFAULT_BINDINGS, describeInput } from '../src/input/bindings'
+import type { PressedInput } from '../src/player/playerPage'
+import { DEFAULT_CHOICES, TEXT_SPEED_RANGE, type PlayerSettings } from '../src/settings/playerSettings'
 import { useSettingsPanel } from '../src/settings/useSettingsPanel'
 import { inScope, stopScopes } from './effectScopes'
 
@@ -31,16 +32,34 @@ const CHANGED: PlayerSettings = {
     bindings: { ...DEFAULT_BINDINGS, log: [] },
 }
 
-function panelOver(settings: PlayerSettings, locale: 'en' | 'fr' = 'en') {
+/** The panel over a fake page, which hands over the input a test presses while it is listened to. */
+function panelOver(settings: PlayerSettings, options: { locale?: 'en' | 'fr'; isLayoutKnown?: boolean; canReadAloud?: boolean } = {}) {
     const shown = ref(settings)
-    const panel = inScope(() => useSettingsPanel({ settings: shown, text: () => settingsMessages[locale] }))
+    const layout = options.isLayoutKnown === true ? new Map<string, string>() : null
+    let take: ((input: PressedInput) => void) | null = null
+    const panel = inScope(() => useSettingsPanel({
+        settings: shown,
+        text: () => settingsMessages[options.locale ?? 'en'],
+        layout: () => layout,
+        describeInput: input => describeInput(input, 'en', layout),
+        page: {
+            takeNextInput: taker => {
+                take = taker
+                return () => {
+                    take = null
+                }
+            },
+        },
+        canReadAloud: options.canReadAloud ?? true,
+    }))
+    const press = (input: PressedInput) => take?.(input)
 
-    return { shown, panel }
+    return { shown, panel, press }
 }
 
 describe('the settings panel', () => {
     it('shows each volume as a whole percent, in the player\'s language', () => {
-        const { panel } = panelOver(CHANGED, 'fr')
+        const { panel } = panelOver(CHANGED, { locale: 'fr' })
 
         expect(panel.volumes.value.musicVolume).toEqual({ percent: 33, label: '33\u00a0%' })
         expect(panel.volumes.value.soundVolume.percent).toBe(20)
@@ -58,8 +77,8 @@ describe('the settings panel', () => {
     it('offers the interface and text sizes as percents, and tells the size the text is drawn at', () => {
         const { panel } = panelOver(CHANGED)
 
-        expect(panel.interfaceScales.value.map(choice => choice.label)).toEqual(['100%', '125%', '150%'])
-        expect(panel.textScales.value.map(choice => choice.scale)).toEqual([1, 1.25, 1.5])
+        expect(panel.choices.value.interfaceScale.map(choice => choice.label)).toEqual(['100%', '125%', '150%'])
+        expect(panel.choices.value.textScale.map(choice => choice.value)).toEqual([1, 1.25, 1.5])
         expect(panel.textSizeHelp.value).toBe(settingsMessages.en.textSizeHelp('150%'))
     })
 
@@ -101,5 +120,71 @@ describe('the settings panel', () => {
             menuButtons: CHANGED.menuButtons,
             bindings: CHANGED.bindings,
         })
+    })
+
+    it('names the choices offered as buttons in the player\'s language', () => {
+        const { panel } = panelOver(CHANGED, { locale: 'fr' })
+
+        expect(panel.choices.value.menuButtons).toEqual([
+            { value: 'always', label: settingsMessages.fr.menuButtonsChoices.always },
+            { value: 'byHand', label: settingsMessages.fr.menuButtonsChoices.byHand },
+            { value: 'whenNeeded', label: settingsMessages.fr.menuButtonsChoices.whenNeeded },
+        ])
+        expect(panel.choices.value.motion.map(choice => choice.label)).toEqual(Object.values(settingsMessages.fr.motions))
+    })
+
+    it('puts the text speed\'s slider at its fastest while the text shows at once', () => {
+        const { panel } = panelOver(CHANGED)
+
+        expect(panel.textSpeed.value).toEqual({ value: 90, label: settingsMessages.en.speed(90) })
+        panel.setInstant(true)
+        expect(panel.textSpeed.value).toEqual({ value: TEXT_SPEED_RANGE.fastest, label: settingsMessages.en.instant })
+        expect(panel.autoSpeedLabel.value).toBe(`${settingsMessages.en.speed(30)} · ${settingsMessages.en.autoSpeedHelp}`)
+    })
+
+    it('tells whether the story can be read aloud here', () => {
+        expect(panelOver(CHANGED).panel.readAloudHelp.value).toBe(settingsMessages.en.readAloudHelp)
+        expect(panelOver(CHANGED, { canReadAloud: false }).panel.readAloudHelp.value).toBe(settingsMessages.en.readAloudUnavailable)
+    })
+
+    it('shows one category at a time, named for a screen reader', () => {
+        const { panel } = panelOver(CHANGED)
+
+        expect(panel.category.value).toBe('general')
+        expect(panel.categoryLabel.value).toBe(settingsMessages.en.categories.general)
+        panel.chooseCategory('controls')
+        expect(panel.category.value).toBe('controls')
+        expect(panel.categoryLabel.value).toBe(settingsMessages.en.keys)
+    })
+
+    it('tells that keys are named as on a US keyboard where the layout is unknown, on the controls and under the keys shown', () => {
+        const unknown = panelOver(CHANGED)
+        const known = panelOver(CHANGED, { isLayoutKnown: true })
+
+        expect(unknown.panel.showsKeyPositionsHint.value).toBe(true)
+        expect(known.panel.showsKeyPositionsHint.value).toBe(false)
+        expect(unknown.panel.notice.value).toBe('')
+        unknown.panel.chooseCategory('controls')
+        known.panel.chooseCategory('controls')
+        expect(unknown.panel.notice.value).toBe(settingsMessages.en.keyPositions)
+        expect(known.panel.notice.value).toBe('')
+    })
+
+    it('lists each action\'s inputs, and gives one to the action listening, telling what changed', () => {
+        const { shown, panel, press } = panelOver(CHANGED, { isLayoutKnown: true })
+        const logRow = () => panel.keyRows.value.find(row => row.action === 'log')
+
+        expect(logRow()).toMatchObject({ label: settingsMessages.en.actions.log, isListening: false, inputs: [] })
+        panel.listen('log')
+        expect(logRow()?.isListening).toBe(true)
+        press({ type: 'key', code: 'KeyL' })
+        expect(shown.value.bindings.log).toEqual([{ type: 'key', code: 'KeyL' }])
+        expect(logRow()?.inputs).toEqual([{
+            id: JSON.stringify({ type: 'key', code: 'KeyL' }),
+            input: { type: 'key', code: 'KeyL' },
+            name: 'L',
+            removeLabel: settingsMessages.en.removeInput('L'),
+        }])
+        expect(panel.notice.value).toBe(settingsMessages.en.inputNowDoes('L', settingsMessages.en.actions.log))
     })
 })
