@@ -439,6 +439,75 @@ Cosmetic (do not block; fold into nearby tasks): the Intl and WeakMap memo cache
 one `memoize`; `ProjectExport` joins chapters and scenes itself and its field is named `exports`;
 inline `.filter`/`.map` in `TagTextEditor.vue` and `ShortcutsPanel.vue` templates.
 
+### Closing phase A, gate audit (2026-12-16): refactor tasks
+
+Two fresh reviewers (core and stage; cyberdeck, datajack and desktop) after R14 found the layering sound:
+no import cycles (file graphs of 278 and 263 files), nothing importing upward or across the apps, core
+importing no package and no browser global, no browser API outside `platform/` in presenters, no module
+state, no test mounting a component, 0 lint warnings. Settings groups reaching `useSettingsPanel` by
+provide/inject was judged acceptable (one typed key, provided by its own panel, failing loudly elsewhere,
+the codebase's pattern). What remains is untested logic in a few views, one adapter built in a view, and
+small duplications. One task per fresh agent, in this order, then audit again.
+
+- G1 (M). Stage playing media in views:
+  - `stage/src/components/StagePicture.vue:31-90` plays animated pictures itself (frame timer, round
+    counter, stale loads, release): a tested `useStagePicture` over the scheduler and a draw port.
+  - `StageView.vue:25-67` builds keyframes (`keyframesOf`) and calls `element.animate`, while
+    `StageLayers.vue:32-35` animates through `PlayerElementsPort.animate`: `keyframesOf` into
+    `player/stageEffects.ts` (pure, tested), the port's `animate` with a finished promise, one way.
+  - `MusicPlayer.vue:9-32` sets the `<audio>` src and volume and calls `play()`: `playMusic` on
+    `PlayerElementsPort`, as `playVideo`.
+- G2 (M). Stage input decided in views:
+  - `GridMenu.vue:36-110` (which inputs mark or pick a tile, long press, arrow-key focus moves): a tested
+    `useGridMenu`; the view keeps refs and focusing.
+  - `BacklogPanel.vue:85-120` (Home, End, arrows, Page Up/Down): the decision in a presenter given line
+    measurements; the view measures and focuses.
+  - `usePlayerControls.ts` and `usePlayerGame.ts` carry untested rules (when the map is offered,
+    `goBackTo` closing the panels, `openLog` filling the backlog): a test over the fake timers.
+- G3 (S). Stage and core wiring:
+  - `MapView.vue:17,64` imports and builds `createBrowserMapScreen`: a `mapScreen` factory in
+    `PlayerSurroundings`, wired where `browserPlayerElements` is.
+  - Presenters import types from components (`useSaves.ts:24` `SlotSummary` from SaveLoadPanel.vue,
+    `usePlayerControls.ts:3` and `usePlayerScreen.ts:16` `BacklogLine` from BacklogPanel.vue): declare
+    them in the presenters, components import them.
+  - `platform/browserStagePictures.ts:2` imports `components/loadedOnce.ts`: move it to `player/` or `app/`.
+  - `core/src/archive/assetsUsedBy.ts:62-67` and `project/unusedNames.ts:105-112` rewrite a node's commands
+    that `commandsOf` (`format/storyFormat.ts:634`) gives, and both repeat the rule that a grid uses every
+    picture of its character: use `commandsOf`, the grid rule as one helper beside it.
+- G4 (M). Editor views without presenters:
+  - `cyberdeck/src/projects/StoryGraphView.vue:27-91`: `getBoundingClientRect`, `closest('[data-box]')`,
+    `getAttribute`, `setPointerCapture`, `.focus()` in the view, the selection in the view, the graph's
+    `if`/`else if` words built there, untested: a tested `useStoryGraph` (selection, words, keyboard
+    selection) and `platform/browserStoryGraphScreen.ts` (hit-testing, viewport, pointer capture, focus),
+    like the other editor screens.
+  - `DetailsTab.vue:9-44,99`: state, an async watch on `open.assetUrl` and commands in the view: a tested
+    `useDetailsTab` (`save`, `chooseCover`, `removeCover`, `measureCover`).
+  - Templates: `StoryboardCard.vue:67` builds `text.optionOfferedOnlyIf(conditionText(...))`,
+    `StoryboardGrid.vue:77` drop-target logic, `StoryTree.vue:97-146` builds `${node.id}/end` four times:
+    into the presenter or computeds.
+- G5 (S-M). Library and desktop:
+  - `datajack/src/library/GalleryView.vue`: tiles (seen flag, asset URL), `seenCount`, `shown` and Escape
+    in the view: a tested `useGallery`; focus stays in the view.
+  - The `inTurn` write queue copied in `cyberdeck/electron/projectFolders.ts:23,177`,
+    `datajack/electron/profileFiles.ts:37,214`, `libraryFiles.ts:188`: one tested `createTurnQueue()` in
+    `desktop/src/files.ts`.
+  - `desktop/src/secureApp.ts:134-152,223-235`: the picked-folder allowlist and the sender-origin check are
+    security rules inline in Electron glue: a pure `pickedFolders` registry and `checkCall(origin,
+    parameters, arity)`, tested.
+  - `profileFiles.ts:240` calls `Date.now()` though `now` is injected; `:229-235` reimplements
+    `readOptional` from `desktop/src/files.ts`. Both `main.ts` declare the same `Handlers` type: one
+    `ChannelHandlers<Channels>` from `@cyberdeck/desktop/app`.
+  - `datajack/src/App.vue:227,249`: the scope object and `settingsOf` choice as computeds.
+    `LibraryView.vue:62-68,124-129` keeps `hasPin`, `isDraggingOver` and the `choosePin` flow: into the
+    library presenters.
+  - Cyberdeck's folder-picker title ("Where to keep the projects", `cyberdeck/electron/main.ts`) is English
+    only, Datajack's is localised: localise it (French reread as CLAUDE.md says).
+
+Cosmetic (do not block; fold into nearby tasks): `usePlayback` (287 lines, cohesive, 21 tests) could lose its
+skipping and title-card parts; `format/storyFormat.ts` (734 lines, 70 exports) mixes the format's types with
+operations (`createProject`, `withShown`, node walkers), which could live in `format/storyNodes.ts`;
+SettingsGeneral mixes the inject, an `isFullscreen` prop and a `languageChoice` model.
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
