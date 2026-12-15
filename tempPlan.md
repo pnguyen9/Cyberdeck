@@ -527,6 +527,26 @@ decision with its options' values (`importer/checkReferences.ts`, the note on ch
   sample's check still passing and its built-in archive rebuilt.
 - For the next CHANGELOG (with the Datajack version it needs, if the game format changes).
 
+### Knee-Deep fixes (reported 2026-12-16 while playing)
+
+- The cat's portrait could be bought while already in the inventory, perhaps kept from a previous
+  playthrough (a lasting value, or one a new game does not reset). Find why, make the shop offer it only
+  when the player does not have it, and say whether the cause is in the sample or in the runtime (a value
+  surviving a new game would be a runtime bug, fixed and tested in core).
+- Some random events in the delve give health or money without the sound effect the others play: go
+  through every event that changes health or money and give each the same sound as its kind.
+- Some dice rolls do not say what the player needs to roll, among them escaping and dodging the bucket of
+  water (the outcome other than the dud plastic chicken): every roll states its target, as the others do.
+- Run the sample's checks (sample-knee-deep, samples-shelf) and rebuild its built-in archive; for the next
+  CHANGELOG.
+
+### Samples and minigames stay simple (decided 2026-12-16)
+
+The samples (`docs/sample/`, the minigames included) are examples authors read and copy from. Their aim is
+to be easy to follow, so the simplest way to write them wins (keep it simple): they are not part of the
+clean-architecture audits, and no refactor splits or abstracts them for structure's sake. Fixes to them
+(like Knee-Deep's above) keep the same plain style.
+
 ## Progress
 
 One line per task, added in the task's own commit.
