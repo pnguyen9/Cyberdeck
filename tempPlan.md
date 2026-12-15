@@ -544,6 +544,20 @@ reports findings for the maintainer to accept or reject before anything changes:
 Accepted findings are fixed in the same plain style, each sample's check still passing and its built-in
 archive rebuilt.
 
+Every sample change (this review, the Knee-Deep fixes, the picture-tags pass) keeps the games playing as
+they did, proved by replay, as the core refactors proved their outputs identical:
+
+- Before changing a sample, play its current version headless through core's runtime (clock and seeds
+  injected): every choice taken in turn as far as it branches, plus a few thousand seeded random paths.
+  Record at each step what the player sees and hears: page, text, choices offered, sounds, values (money,
+  health, inventory), the ending. If the runtime cannot be driven this way yet, build that harness first
+  (a throwaway test file, outside the repository).
+- Replay the same inputs on the new version and compare, memory-capped and streamed like the identity runs.
+- Simplifications go in their own commits and must give 0 differences.
+- Intended fixes go in separate commits; their differences are listed and must be exactly what the fix
+  means to change. The list goes to the maintainer before the commit.
+- Knee-Deep is then played once by the maintainer before its archive is rebuilt.
+
 ### Knee-Deep fixes (reported 2026-12-16 while playing)
 
 - The cat's portrait could be bought while already in the inventory, perhaps kept from a previous
