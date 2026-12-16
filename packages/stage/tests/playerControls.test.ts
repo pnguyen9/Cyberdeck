@@ -1,0 +1,167 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { createApp, ref } from 'vue'
+import { playerMessages } from '../src/i18n/playerMessages'
+import type { PlayerOptions, PlayerProps } from '../src/player/playerOptions'
+import { usePlayerControls } from '../src/player/usePlayerControls'
+import { usePlayerGame } from '../src/player/usePlayerGame'
+import { createStorageSaveStore } from '../src/saveStore'
+import { defaultPlayerSettings } from '../src/settings/playerSettings'
+import { inScope, stopScopes } from './effectScopes'
+import { createFakeTimers } from './fakeTimers'
+import { fakePictureSurroundings, fakePlayerSurroundings } from './fakeSurroundings'
+import { memoryStorage } from './memoryStorage'
+import { storyFromText } from './storyFromText'
+
+afterEach(stopScopes)
+
+const STORY = ['Hello.', 'Next.', '[choice: Door]', '> Left = Left', '> Right = Right', 'After.', '[ending: Gone]']
+
+/**
+ * A player's game and controls over the fake timers and a story, its pages shown whole at once, with
+ * what it told the application. The game is started, its progress read from an empty store.
+ */
+async function playerOver(lines: string[], props: Partial<PlayerProps> = {}) {
+    const timers = createFakeTimers()
+    const told: string[] = []
+    const options: PlayerOptions = {
+        props: {
+            story: storyFromText(lines),
+            saveStore: createStorageSaveStore(() => memoryStorage(), 'test:'),
+            resumeFrom: null,
+            resumesFromMap: false,
+            canOpenMap: true,
+            canInspect: false,
+            ignoresLocks: false,
+            skipsUnread: false,
+            ...props,
+        },
+        settings: ref({ ...defaultPlayerSettings(null), textSpeed: 0 }),
+        outputs: { leave: () => told.push('leave'), map: () => told.push('map'), newGame: () => told.push('new game') },
+        parts: { viewport: ref(null), textBox: () => undefined, quickMenu: () => undefined, stageLayers: () => null, endScreen: () => null },
+    }
+    const surroundings = fakePlayerSurroundings(timers)
+    // Run in an application's context, as a component's setup is, its language English.
+    const { game, controls } = createApp({}).runWithContext(() => inScope(() => {
+        const created = usePlayerGame(options, surroundings, fakePictureSurroundings(), () => createdControls.input)
+        const createdControls = usePlayerControls(options, surroundings, created, { toggleFullscreen: () => told.push('full screen') })
+
+        return { game: created, controls: createdControls }
+    }))
+
+    await game.session.start()
+    await timers.pass(0)
+    const pageText = () => game.playback.page.value?.text ?? null
+
+    /** Moves on until the page shows `text`. */
+    async function readUntil(text: string) {
+        for (let pressed = 0; pageText() !== text && pressed < lines.length; pressed++) {
+            game.playback.advance()
+            await timers.pass(0)
+        }
+        expect(pageText()).toBe(text)
+    }
+    return { timers, game, controls, told, pageText, readUntil }
+}
+
+describe('the map', () => {
+    it('is offered once a choice was reached', async () => {
+        const { game, controls, readUntil } = await playerOver(STORY)
+
+        expect(controls.isMapOffered.value).toBe(false)
+        await readUntil('Next.')
+        game.playback.advance()
+        expect(game.playback.choice.value).not.toBeNull()
+        expect(controls.isMapOffered.value).toBe(true)
+    })
+
+    it('is offered from the start to an author testing the story, and never where the application has none', async () => {
+        expect((await playerOver(STORY, { canInspect: true })).controls.isMapOffered.value).toBe(true)
+
+        const { game, controls, readUntil } = await playerOver(STORY, { canOpenMap: false, canInspect: true })
+
+        await readUntil('Next.')
+        game.playback.advance()
+        expect(controls.isMapOffered.value).toBe(false)
+    })
+
+    it('is opened by the application, and so is leaving', async () => {
+        const { controls, told } = await playerOver(STORY)
+
+        controls.openMap()
+        controls.leave()
+        expect(told).toEqual(['map', 'leave'])
+    })
+})
+
+describe('the log', () => {
+    it('opens filled with the pages read and the options picked before the page shown', async () => {
+        const { game, controls, pageText, readUntil } = await playerOver(STORY)
+
+        await readUntil('Next.')
+        game.playback.advance()
+        game.playback.choose(game.playback.choice.value?.options[0]?.id ?? '')
+        expect(pageText()).toBe('After.')
+        controls.openLog()
+        expect(game.panels.openPanel.value).toBe('log')
+        expect(controls.backlogLines.value).toMatchObject([
+            { text: 'Hello.', isChoice: false },
+            { text: 'Next.', isChoice: false },
+            { text: 'Left', isChoice: true },
+        ])
+    })
+
+    it('goes back to a line picked, and closes', async () => {
+        const { game, controls, pageText, readUntil } = await playerOver(STORY)
+
+        await readUntil('Next.')
+        controls.openLog()
+        controls.goBackTo(controls.backlogLines.value[0]?.stopIndex ?? -1)
+        expect(pageText()).toBe('Hello.')
+        expect(game.panels.openPanel.value).toBe('none')
+    })
+
+    it('stays open where the story forbids going back, the page as it was', async () => {
+        const { game, controls, pageText, readUntil } = await playerOver(['[no going back]', ...STORY])
+
+        await readUntil('Next.')
+        controls.openLog()
+        controls.goBackTo(controls.backlogLines.value[0]?.stopIndex ?? -1)
+        expect(pageText()).toBe('Next.')
+        expect(game.panels.openPanel.value).toBe('log')
+    })
+})
+
+describe('what the game tells the player', () => {
+    it('notes why going back is refused where the story forbids it', async () => {
+        const { game, readUntil } = await playerOver(['[no going back]', ...STORY])
+
+        await readUntil('Next.')
+        game.playback.goBack()
+        expect(game.notice.value).toBe(game.screen.lockedNote.value)
+        expect(game.notice.value).not.toBeNull()
+    })
+
+    it('notes that only text already read is skipped', async () => {
+        const { game } = await playerOver(STORY)
+
+        game.playback.toggleSkipping()
+        expect(game.notice.value).toBe(playerMessages.en.skipsReadTextOnly)
+    })
+
+    it('counts the endings reached on the end screen, for a story that has endings', async () => {
+        const { game, readUntil } = await playerOver(STORY)
+
+        expect(game.endingsLine.value).toBe('Endings reached: 0 of 1')
+        await readUntil('Next.')
+        game.playback.advance()
+        game.playback.choose(game.playback.choice.value?.options[0]?.id ?? '')
+        await readUntil('After.')
+        game.playback.advance()
+        expect(game.playback.snapshot.value.step.type).toBe('end')
+        expect(game.endingsLine.value).toBe('Endings reached: 1 of 1')
+
+        const { game: withoutEndings } = await playerOver(['Hello.'])
+
+        expect(withoutEndings.endingsLine.value).toBeNull()
+    })
+})

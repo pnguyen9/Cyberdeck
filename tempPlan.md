@@ -2044,3 +2044,24 @@ One line per task, added in the task's own commit.
   minigame-battle, panel-focus, pictures-ready, player-settings, preview-from, sample-knee-deep, samples-shelf,
   screen-effects, sounds, stage-layers, turnover, upper-body. Desktop checks it reaches (a game played, the gallery),
   not judged on this PC: cyberdeck-desktop, library-desktop, video-desktop. Next: G2.
+- G2 done (this commit): the stage's input decided in presenters. `GridMenu.vue`'s rules (which keys and buttons pick
+  or mark a tile on a grid that marks, the long press that marks and swallows its tap, Android's menu event after it,
+  the arrows from tile to tile, the tiles' labels, pictures and size) as a tested `player/useGridMenu.ts`; `pressKey`
+  answers a `KeyUse` as the map's presenter does, and the view applies it, finds a touched tile's number
+  (`tileAt`) and focuses its button. `BacklogPanel.vue`'s keys (Home, End, arrows, Page Up/Down) and its shown lines
+  and Tab stop as a tested `player/useBacklogPanel.ts`: `lineToFocus` decides from the line count, the focused
+  index, the list's height and each line's top, measured by the view, which focuses and reveals the line; the index
+  rule of `stepFocus` is a pure `steppedIndex` beside it. `BacklogLine` is declared in `useBacklogPanel` (part of
+  G3's type item, done for this type). `usePlayerGame` takes the picture surroundings, and `usePlayerControls` the
+  full-screen toggle, from `usePlayer`, which also names the Escape key, so that both run in a test: a new
+  `playerControls.test.ts` plays them over the fake timers (the map offered once a choice is reached or to an author,
+  never without a map; opening the map and leaving; `openLog` filling the log; `goBackTo` closing it, or not under a
+  lock; the lock's and skipping's notices; the endings line). The fake player surroundings are shared in
+  `tests/fakeSurroundings.ts`. No change of behaviour. GridMenu 202 → 157 lines, BacklogPanel 274 → 212,
+  usePlayerControls 132 → 135, usePlayerGame 178 → 184. Tests: 1857 (23 new: grid tiles, keys, mouse and fingers;
+  the log's lines, Tab stop and keys; the player's map, log and notices). Typecheck passes; `npx eslint .` 0 errors,
+  0 warnings. Web checks pass (22 run, port offset 197): end-new-game, game-mode, game-settings, going-back,
+  grid-inputs-motion, journal-lasting-forget, map, map-going-back, map-keyboard, menu-buttons, minigame-battle,
+  minigame-minesweeper, minigame-pairs, names-timed-accessibility, no-going-back, panel-focus, partial-game,
+  player-settings, preview-map, scrollbars, shortcuts, touch. No desktop code or message changed; desktop checks
+  it reaches (a game played), not judged on this PC: cyberdeck-desktop, library-desktop. Next: G3.

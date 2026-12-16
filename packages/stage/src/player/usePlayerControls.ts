@@ -1,26 +1,29 @@
 import { computed, ref } from 'vue'
 import { hasJournal } from '@cyberdeck/core'
-import type { BacklogLine } from '../components/BacklogPanel.vue'
-import { useKeyName } from '../input/useKeyName'
+import type { BacklogLine } from './useBacklogPanel'
 import { usePlayerInput } from '../input/usePlayerInput'
 import { useStageGestures } from '../input/useStageGestures'
 import type { PlayerOptions } from './playerOptions'
 import type { PlayerSurroundings } from './playerSurroundings'
-import { useFullscreen } from './stageWindow'
 import { useMenuFolding } from './useMenuFolding'
 import { useNewGameQuestion } from './useNewGameQuestion'
 import type { PlayerGame } from './usePlayerGame'
 
 /**
  * What the player does to the game: the end screen's new game, the menu and what it opens, the log
- * and the grid's tiles, the keys, buttons, wheel and fingers, and the full screen.
+ * and the grid's tiles, the keys, buttons, wheel and fingers, and the full screen, toggled through
+ * `fullscreen`.
  */
-export function usePlayerControls(options: PlayerOptions, surroundings: PlayerSurroundings, game: PlayerGame) {
+export function usePlayerControls(
+    options: PlayerOptions,
+    surroundings: PlayerSurroundings,
+    game: PlayerGame,
+    fullscreen: { toggleFullscreen: () => void },
+) {
     const { props, settings, outputs, parts } = options
-    const { session, panels, playerProgress, playback, cues, saves, screen, text } = game
+    const { session, panels, playerProgress, playback, cues, saves, screen } = game
     const { runtime } = session
     const { snapshot, decide, isAuto, isSkipping, toggleAuto, takeOverFromAuto } = playback
-    const escapeKey = useKeyName('Escape')
     const bindings = computed(() => settings.value.bindings)
     const newGameQuestion = useNewGameQuestion({
         step: () => snapshot.value.step,
@@ -47,7 +50,7 @@ export function usePlayerControls(options: PlayerOptions, surroundings: PlayerSu
         toggleAuto,
         takeOverFromAuto,
     })
-    const { isFullscreen, toggleFullscreen } = useFullscreen(() => game.showNotice(text.value.fullscreenUnavailable))
+    const { toggleFullscreen } = fullscreen
     const backlogLines = ref<BacklogLine[]>([])
 
     /**
@@ -120,7 +123,7 @@ export function usePlayerControls(options: PlayerOptions, surroundings: PlayerSu
     })
 
     return {
-        escapeKey, bindings, newGameQuestion, isMapOffered, isJournalOffered, menuFolding, isFullscreen, toggleFullscreen, backlogLines,
+        bindings, newGameQuestion, isMapOffered, isJournalOffered, menuFolding, backlogLines,
         openMap, leave, openLog, goBackTo, input, gestures,
         /** A tile of the grid picked: its counter takes its number. */
         pickCell: (number: number) => decide(() => runtime.pickCell(number)),

@@ -6,7 +6,7 @@ import { storyLocale, storyMessages } from '../i18n/storyMessages'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
 import { useAuthorStyles } from './authorStyles'
 import type { PlayerOptions } from './playerOptions'
-import { usePictureSurroundings } from './pictureSurroundings'
+import type { PictureSurroundings } from './pictureSurroundings'
 import type { PlayerSurroundings } from './playerSurroundings'
 import { useAskedName } from './useAskedName'
 import { useAskedNumber } from './useAskedNumber'
@@ -22,10 +22,16 @@ import { useSaves } from './useSaves'
 /**
  * The game a player shows, apart from its controls and its layout: the session and its runtime, the
  * profile's progress, the cues, the playback and what the screen shows of it, the saves, the pictures
- * readied ahead, and the names and numbers asked. `input` is read once the session starts, since the
- * controls are built over this game.
+ * readied ahead, and the names and numbers asked. `pictureSurroundings` ready the pictures and draw
+ * the stage kept with saves. `input` is read once the session starts, since the controls are built
+ * over this game.
  */
-export function usePlayerGame(options: PlayerOptions, surroundings: PlayerSurroundings, input: () => SessionParts['input']) {
+export function usePlayerGame(
+    options: PlayerOptions,
+    surroundings: PlayerSurroundings,
+    pictureSurroundings: Pick<PictureSurroundings, 'pictures' | 'feet' | 'stagePictures'>,
+    input: () => SessionParts['input'],
+) {
     const { props, settings, parts } = options
     const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed, page: playerPage } = surroundings
     const text = useMessages(playerMessages)
@@ -113,7 +119,7 @@ export function usePlayerGame(options: PlayerOptions, surroundings: PlayerSurrou
     /** Counters shown as bars, as they stand. The snapshot changes whenever one of them may. */
     const gauges = computed(() => snapshot.value.stage.gauges.length === 0 ? [] : runtime.gaugesShown())
     const { message: notice, show: showNotice } = useNotice(scheduler)
-    const { pictures, feet, stagePictures } = usePictureSurroundings()
+    const { pictures, feet, stagePictures } = pictureSurroundings
     const saves = useSaves({
         runtime,
         story: () => props.story,

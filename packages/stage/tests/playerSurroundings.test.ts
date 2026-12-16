@@ -3,26 +3,7 @@ import { createSSRApp, defineComponent, h } from 'vue'
 import { renderToString } from 'vue/server-renderer'
 import { providePlayerSurroundings, usePlayerSurroundings, type PlayerSurroundings } from '../src/player/playerSurroundings'
 import { createFakeTimers } from './fakeTimers'
-
-/**
- * Surroundings with nothing of the browser: the fake timers, a fixed date, silent audio, no files, no
- * styles, one seed, a page and elements never touched.
- */
-function fakeSurroundings(): PlayerSurroundings {
-    const { scheduler, clock } = createFakeTimers()
-
-    return {
-        scheduler,
-        clock,
-        now: () => new Date('2026-12-09T10:00:00Z'),
-        audio: { play: () => ({ pause: () => {} }), canSpeak: () => false, speak: () => {}, stopSpeaking: () => {} },
-        saveFiles: { urlOf: () => 'file:1', free: () => {} },
-        authorStyles: () => ({ setCss: () => {}, loadFonts: () => Promise.resolve(), remove: () => {} }),
-        newSeed: () => 0,
-        page: { listenToInputs: () => () => {}, onHidden: () => () => {}, takeNextInput: () => () => {}, isOnControl: () => false },
-        elements: { animate: () => Promise.resolve(), playVideo: () => Promise.resolve(), playMusic: () => {} },
-    }
-}
+import { fakePlayerSurroundings } from './fakeSurroundings'
 
 /** The surroundings the screen under test received, for each render. */
 const received: PlayerSurroundings[] = []
@@ -37,7 +18,7 @@ const Screen = defineComponent({
 
 describe('the player\'s surroundings', () => {
     it('are the ones the application\'s root provides, for every screen below', async () => {
-        const surroundings = fakeSurroundings()
+        const surroundings = fakePlayerSurroundings(createFakeTimers())
         const root = {
             setup() {
                 providePlayerSurroundings(surroundings)

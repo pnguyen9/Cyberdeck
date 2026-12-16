@@ -70,7 +70,7 @@ const en = {
     storyLocked: (untilEnding: boolean) => `Here the story only goes forward: no going back, saving or loading${untilEnding ? ' until you have reached an ending' : ''}.`,
 }
 
-type PlayerMessages = typeof en
+export type PlayerMessages = typeof en
 
 const fr: PlayerMessages = {
     back: '◀ Retour',

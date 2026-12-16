@@ -13,7 +13,7 @@ import type { playerMessages } from '../i18n/playerMessages'
 import type { storyMessages } from '../i18n/storyMessages'
 import type { Playback } from '../playback/usePlayback'
 import type { StyledPart } from '../textRuns'
-import type { BacklogLine } from '../components/BacklogPanel.vue'
+import type { BacklogLine } from './useBacklogPanel'
 
 /** The player's messages that word a lock. */
 export type LockMessages = Pick<typeof playerMessages.en, 'gameModeLocked' | 'storyLocked'>

@@ -8,8 +8,10 @@ import { useMediaQueries } from '../app/mediaQuery'
 import { useObservedSize } from '../app/observedSize'
 import { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from '../settings/lessMotion'
 import type { PlayerOptions } from './playerOptions'
+import { useKeyName } from '../input/useKeyName'
+import { usePictureSurroundings } from './pictureSurroundings'
 import { usePlayerSurroundings } from './playerSurroundings'
-import { useStageScale } from './stageWindow'
+import { useFullscreen, useStageScale } from './stageWindow'
 import { usePlayerControls, type PlayerControls } from './usePlayerControls'
 import { usePlayerGame, type PlayerGame } from './usePlayerGame'
 import { usePlayerLayout } from './usePlayerLayout'
@@ -43,8 +45,9 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
 export function usePlayer(options: PlayerOptions) {
     const { props, settings } = options
     const surroundings = usePlayerSurroundings()
-    const game = usePlayerGame(options, surroundings, () => controls.input)
-    const controls = usePlayerControls(options, surroundings, game)
+    const game = usePlayerGame(options, surroundings, usePictureSurroundings(), () => controls.input)
+    const fullscreen = useFullscreen(() => game.showNotice(game.text.value.fullscreenUnavailable))
+    const controls = usePlayerControls(options, surroundings, game, fullscreen)
     const { lessMotion, layout, scale } = usePlayerFrame(options, game, controls)
     const { session, panels, playback, cues, screen, saves } = game
     const { newGameQuestion, menuFolding, gestures } = controls
@@ -73,8 +76,8 @@ export function usePlayer(options: PlayerOptions) {
         startNewGame: newGameQuestion.startNewGame, cancelNewGame: newGameQuestion.cancelNewGame,
         isMenuFolded: menuFolding.isMenuFolded, running: menuFolding.running, fromMenu: menuFolding.fromMenu,
         autoFromMenu: menuFolding.autoFromMenu, toggleMenu: menuFolding.toggleMenu,
-        escapeKey: controls.escapeKey, bindings: controls.bindings, isMapOffered: controls.isMapOffered, isJournalOffered: controls.isJournalOffered,
-        isFullscreen: controls.isFullscreen, toggleFullscreen: controls.toggleFullscreen, backlogLines: controls.backlogLines,
+        escapeKey: useKeyName('Escape'), bindings: controls.bindings, isMapOffered: controls.isMapOffered, isJournalOffered: controls.isJournalOffered,
+        isFullscreen: fullscreen.isFullscreen, toggleFullscreen: fullscreen.toggleFullscreen, backlogLines: controls.backlogLines,
         openMap: controls.openMap, leave: controls.leave, openLog: controls.openLog, goBackTo: controls.goBackTo,
         pickCell: controls.pickCell, markCell: controls.markCell, gestures, touchSurroundings: gestures.touchSurroundings,
         /** The Settings panel offers to keep the settings for this game alone, when the application says whether they are. */

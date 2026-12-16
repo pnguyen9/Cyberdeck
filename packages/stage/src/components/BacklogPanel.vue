@@ -1,37 +1,17 @@
 <script setup lang="ts">
-import { required } from '@cyberdeck/core'
-import { computed, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { onMounted, useTemplateRef } from 'vue'
 import { useKeyName } from '../input/useKeyName'
 import { backlogMessages } from '../i18n/backlogMessages'
 import { useMessages } from '../i18n/locale'
-import { textRuns, type StyledPart } from '../textRuns'
 import { useFocusedElement } from '../app/focusedElement'
-import { focusAndReveal, keepScrollingKeys, SCROLLING_KEYS, stepFocus, useDialogFocus } from '../app/useDialogFocus'
-
-export interface BacklogLine {
-    stopIndex: number
-    speaker: string | null
-    text: string
-    styles: readonly StyledPart[]
-    isChoice: boolean
-}
+import { focusAndReveal, keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
+import { useBacklogPanel, type BacklogLine } from '../player/useBacklogPanel'
 
 /**
  * `lockedNote`: in a part played as a game, why the lines can only be read, not gone back to.
  * `showsKeys`: the close button shows its key, as the player's settings ask.
  */
 const props = defineProps<{ lines: BacklogLine[]; lockedNote?: string | null; showsKeys?: boolean }>()
-
-/** Lines in their styles as they were read, without shaking: a list scrolled through stays still. */
-const shownLines = computed(() =>
-    props.lines.map(line => ({
-        ...line,
-        runs: textRuns(
-            line.text,
-            line.text.length,
-            line.styles.map(part => ({ ...part, properties: part.properties.filter(property => property !== 'shaking') })),
-        ),
-    })))
 const emit = defineEmits<{ close: []; goBack: [stopIndex: number] }>()
 
 const list = useTemplateRef<HTMLElement>('list')
@@ -40,11 +20,8 @@ const escapeKey = useKeyName('Escape')
 
 const lineButtons = useTemplateRef<HTMLButtonElement[]>('lineButtons')
 const focusedElement = useFocusedElement()
-/**
- * Lines that can be gone back to. In a part played as a game there are none, and the list itself
- * scrolls.
- */
-const isLocked = computed(() => props.lockedNote != null)
+const backlog = useBacklogPanel({ lines: () => props.lines, lockedNote: () => props.lockedNote })
+const { shownLines, isLocked, tabLineIndex } = backlog
 
 /** The most recent lines are at the bottom, where the reader's eye already is. */
 onMounted(() => {
@@ -58,66 +35,27 @@ onMounted(() => {
  */
 useDialogFocus(() => list.value)
 
-/**
- * The line Tab stops at, the others reached with the arrows: the most recent one until another is
- * focused, so that the Close button is a Tab away whatever the length of the log.
- */
-const tabLineIndex = ref(props.lines.length - 1)
-
-watch(() => props.lines.length, length => {
-    tabLineIndex.value = length - 1
-})
-
-/**
- * From line to line:
- * - up and down move one line;
- * - Page Up and Page Down move a screen's worth;
- * - Home and End go to the first line and the most recent one.
- *
- * From the list itself, the first key lands on the most recent line, or on the first one for Home.
- * A locked list has no lines to focus and scrolls as any list. These keys stay the log's: none of
- * them reaches the story behind.
- */
+/** The keys that move through the log stay the log's: none of them reaches the story behind. */
 function onKeydown(event: KeyboardEvent) {
     keepScrollingKeys(event)
     const buttons = lineButtons.value ?? []
+    const shownList = list.value
 
-    if (!SCROLLING_KEYS.has(event.code) || isLocked.value || buttons.length === 0 || list.value === null) {
+    if (shownList === null) {
         return
     }
-    event.preventDefault()
-    const lastIndex = buttons.length - 1
+    const focused = focusedElement()
+    const index = backlog.lineToFocus(event.code, {
+        count: buttons.length,
+        focusedIndex: buttons.findIndex(button => button === focused),
+        screenHeight: () => shownList.getBoundingClientRect().height,
+        lineTop: lineIndex => buttons[lineIndex]?.getBoundingClientRect().top ?? 0,
+    })
 
-    if (event.code === 'Home' || event.code === 'End') {
-        focusAndReveal(buttons[event.code === 'Home' ? 0 : lastIndex])
-    } else if (event.code === 'ArrowUp' || event.code === 'ArrowDown') {
-        stepFocus(buttons, focusedElement(), { step: event.code === 'ArrowUp' ? -1 : 1, enteringIndex: lastIndex, wraps: false })
-    } else {
-        const focused = focusedElement()
-        const focusedIndex = buttons.findIndex(button => button === focused)
-
-        focusAndReveal(lineAScreenAway(buttons, focusedIndex === -1 ? lastIndex : focusedIndex, event.code === 'PageDown' ? 1 : -1))
+    if (index !== null) {
+        event.preventDefault()
+        focusAndReveal(buttons[index])
     }
-}
-
-/**
- * The line about a screen's height above or below another. It is measured on screen, so that the
- * stage's scale cancels out.
- */
-function lineAScreenAway(buttons: HTMLButtonElement[], fromIndex: number, direction: 1 | -1) {
-    const screenHeight = list.value?.getBoundingClientRect().height ?? 0
-    let target = required(buttons[fromIndex], 'line')
-    const wantedTop = target.getBoundingClientRect().top + direction * screenHeight
-
-    for (let index = fromIndex + direction; index >= 0 && index < buttons.length; index += direction) {
-        target = required(buttons[index], 'line')
-        const top = target.getBoundingClientRect().top
-
-        if (direction > 0 ? top >= wantedTop : top <= wantedTop) {
-            break
-        }
-    }
-    return target
 }
 </script>
 
@@ -158,7 +96,7 @@ function lineAScreenAway(buttons: HTMLButtonElement[], fromIndex: number, direct
                     :class="{ choice: line.isChoice }"
                     :disabled="isLocked"
                     :tabindex="lineIndex === tabLineIndex ? 0 : -1"
-                    @focus="tabLineIndex = lineIndex"
+                    @focus="backlog.onLineFocus(lineIndex)"
                     @click="emit('goBack', line.stopIndex)"
                 >
                     <span

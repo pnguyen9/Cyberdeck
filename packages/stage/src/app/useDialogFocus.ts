@@ -54,24 +54,32 @@ export function focusAndReveal(element: HTMLElement | undefined): void {
     element?.scrollIntoView({ block: 'nearest' })
 }
 
+/** How the focus moves along a list: see `steppedIndex`. */
+export interface FocusStep {
+    step: number
+    enteringIndex: number
+    wraps: boolean
+}
+
 /**
- * Moves the keyboard focus `step` elements along a list, such as the arrow keys through a menu's
- * options or a log's lines, from `focused`, the element that has it. With none of them focused, the
- * focus enters the list on `enteringIndex`. With `wraps`, past one end, the focus goes on from the
- * other. Otherwise it stays at the end.
+ * The index the focus moves to, `step` elements along a list of `count` from `focusedIndex`. With none
+ * of them focused (-1), the focus enters the list on `enteringIndex`. With `wraps`, past one end, the
+ * focus goes on from the other. Otherwise it stays at the end.
  */
-export function stepFocus(
-    elements: readonly HTMLElement[],
-    focused: HTMLElement | null,
-    move: { step: number; enteringIndex: number; wraps: boolean },
-): void {
+export function steppedIndex(count: number, focusedIndex: number, move: FocusStep): number {
+    const { step, enteringIndex, wraps } = move
+    const wantedIndex = focusedIndex === -1 ? enteringIndex : focusedIndex + step
+
+    return wraps ? (wantedIndex + count) % count : Math.min(Math.max(wantedIndex, 0), count - 1)
+}
+
+/**
+ * Moves the keyboard focus along a list, such as the arrow keys through a menu's options or a log's
+ * lines, from `focused`, the element that has it, as `steppedIndex` says.
+ */
+export function stepFocus(elements: readonly HTMLElement[], focused: HTMLElement | null, move: FocusStep): void {
     if (elements.length === 0) {
         return
     }
-    const { step, enteringIndex, wraps } = move
-    const focusedIndex = elements.findIndex(element => element === focused)
-    const wantedIndex = focusedIndex === -1 ? enteringIndex : focusedIndex + step
-    const index = wraps ? (wantedIndex + elements.length) % elements.length : Math.min(Math.max(wantedIndex, 0), elements.length - 1)
-
-    focusAndReveal(elements[index])
+    focusAndReveal(elements[steppedIndex(elements.length, elements.findIndex(element => element === focused), move)])
 }

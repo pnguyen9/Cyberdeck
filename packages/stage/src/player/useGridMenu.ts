@@ -1,0 +1,168 @@
+import type { StageCatalog, StoredGrid } from '@cyberdeck/core'
+import { computed, onScopeDispose, readonly, ref, type ComputedRef, type Ref } from 'vue'
+import { marksTile, MOUSE_BUTTON, type Bindings } from '../input/bindings'
+import { createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
+import type { PlayerMessages } from '../i18n/playerMessages'
+import type { KeyUse } from '../map/useMapView'
+import { gridTileSize } from './gridLayout'
+
+export interface GridMenuDependencies {
+    grid: () => StoredGrid
+    items: () => readonly string[]
+    catalog: () => StageCatalog
+    bindings: () => Bindings
+    /** What the grid may take on the stage. */
+    area: () => { width: number; height: number }
+    /** The player's, for its long presses. */
+    touchSurroundings: TouchSurroundings
+    /** The number of the tile an element is in. Null for an element outside the tiles. */
+    tileAt: (target: EventTarget | null) => number | null
+    /** Gives the keyboard focus to a tile's button, once drawn. */
+    focusTile: (number: number) => void
+    pick: (number: number) => void
+    mark: (number: number) => void
+    messages: () => Pick<PlayerMessages, 'gridTile'>
+}
+
+/** A place of the grid, numbered from 1, with the picture its list names, or none. */
+export interface GridTile {
+    number: number
+    item: string
+    label: string
+    url: string | null
+}
+
+export interface GridMenu {
+    tiles: ComputedRef<GridTile[]>
+    /** The side of a tile, in stage pixels. */
+    tileSize: ComputedRef<number>
+    /** The size of a value written on a tile without a picture. */
+    fontSize: ComputedRef<number>
+    /** The tile the keyboard is on, which Tab stops at. */
+    focused: Readonly<Ref<number>>
+    /** Moves the keyboard to a tile, the nearest one for a number off the grid. */
+    moveFocusTo: (number: number) => void
+    /** A tile got the focus, by the keyboard or the mouse. */
+    onTileFocus: (number: number) => void
+    /** The arrows move from tile to tile, Enter or Space picks, and the *Mark a tile* keys mark. */
+    pressKey: (press: { key: string; code: string }) => KeyUse
+    onTileClick: (number: number) => void
+    /**
+     * A mouse button pressed, let go of or asking for its menu on a tile, `number` null when pressed.
+     * True when the grid takes it: the player's own use of it waits.
+     */
+    onTileButton: (event: MouseEvent, number: number | null) => boolean
+    onPointerDown: (event: PointerEvent) => void
+    onPointerMove: (event: PointerEvent) => void
+    onPointerUp: (event: PointerEvent) => void
+    onPointerCancel: (event: PointerEvent) => void
+}
+
+/**
+ * A choice shown as rows of picture buttons: which inputs pick a tile and which mark it, and where the
+ * keyboard goes from tile to tile. The touch tracker's long press waiting is forgotten with the scope.
+ */
+export function useGridMenu(dependencies: GridMenuDependencies): GridMenu {
+    const { grid, items, bindings, tileAt } = dependencies
+
+    /**
+     * A grid that marks too, `marking Flag`: the player's *Mark a tile* inputs, F and a right click unless
+     * changed, mark a tile rather than pick it. Elsewhere, and on other grids, they do what they always do.
+     */
+    const canMark = () => grid().markCounterId !== undefined
+    const marksWithKey = (code: string) => canMark() && marksTile(bindings(), { type: 'key', code })
+    const marksWithButton = (button: number) =>
+        canMark() && button !== MOUSE_BUTTON.main && marksTile(bindings(), { type: 'mouseButton', button })
+
+    /**
+     * A finger's long press is a right click: on a grid that marks with it, it marks the tile, which its
+     * tap does not then pick. Anywhere else, a tile is a button as it was.
+     */
+    const touch = createTouchTracker({
+        accepts: event => marksWithButton(MOUSE_BUTTON.secondary) && tileAt(event.target) !== null,
+        onLongPress: target => {
+            const number = tileAt(target)
+
+            if (number !== null) {
+                dependencies.mark(number)
+            }
+        },
+    }, dependencies.touchSurroundings)
+
+    onScopeDispose(touch.dispose)
+
+    const focused = ref(1)
+
+    function moveFocusTo(number: number) {
+        focused.value = Math.min(Math.max(number, 1), items().length)
+        dependencies.focusTile(focused.value)
+    }
+
+    function pressKey(press: { key: string; code: string }): KeyUse {
+        const columns = grid().columns
+        const moves: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }
+        const move = moves[press.key]
+
+        if (move !== undefined) {
+            moveFocusTo(focused.value + move)
+        } else if (press.key === 'Enter' || press.key === ' ') {
+            dependencies.pick(focused.value)
+        } else if (marksWithKey(press.code)) {
+            dependencies.mark(focused.value)
+        } else if (press.key !== 'Escape') {
+            return 'unused'
+        }
+        // Escape goes on to the player's own keys.
+        return press.key === 'Escape' ? 'used' : 'kept'
+    }
+
+    function onTileButton(event: MouseEvent, number: number | null): boolean {
+        // Android's menu event after a long press: the touch tracker marked already, on every device alike.
+        if (event.type === 'contextmenu' && touch.isFromTouch(event)) {
+            return true
+        }
+
+        if (!marksWithButton(event.button)) {
+            return false
+        }
+
+        // The right button marks with its menu event, the others as they are let go of.
+        if (number !== null && event.type === (event.button === MOUSE_BUTTON.secondary ? 'contextmenu' : 'mouseup')) {
+            dependencies.mark(number)
+        }
+        return true
+    }
+
+    const tileSize = computed(() => gridTileSize(dependencies.area(), grid().columns, grid().rows))
+
+    return {
+        tiles: computed(() => items().map((item, index) => {
+            const characterId = grid().characterId
+
+            return {
+                number: index + 1,
+                item,
+                label: dependencies.messages().gridTile(index + 1, item),
+                url: characterId === null || item === '' ? null : dependencies.catalog().expressionUrlByName(characterId, item),
+            }
+        })),
+        tileSize,
+        fontSize: computed(() => Math.max(10, Math.floor(tileSize.value / 3))),
+        focused: readonly(focused),
+        moveFocusTo,
+        onTileFocus: number => {
+            focused.value = number
+        },
+        pressKey,
+        onTileClick: number => {
+            if (!touch.swallowsClick()) {
+                dependencies.pick(number)
+            }
+        },
+        onTileButton,
+        onPointerDown: event => touch.onPointerDown(event),
+        onPointerMove: event => touch.onPointerMove(event),
+        onPointerUp: event => touch.onPointerUp(event),
+        onPointerCancel: event => touch.onPointerCancel(event),
+    }
+}
