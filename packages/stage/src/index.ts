@@ -24,6 +24,7 @@ export { createBrowserClock, createBrowserScheduler, currentDate, nextBrowserFra
 export { browserLayoutReader } from './platform/browserKeyboard'
 export { browserPlayerPage, createBrowserAppPage } from './platform/browserPage'
 export { browserPlayerElements } from './platform/browserPlayerElements'
+export { createBrowserMapScreen } from './platform/browserMapScreen'
 export { browserPictureCanvas, browserPictureDecoder, browserPixelReader } from './platform/browserPictures'
 export { createBrowserStagePictures } from './platform/browserStagePictures'
 export { createAnimatedPictures } from './player/animatedPictures'

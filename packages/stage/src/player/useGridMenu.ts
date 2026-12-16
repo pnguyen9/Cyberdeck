@@ -3,7 +3,7 @@ import { computed, onScopeDispose, readonly, ref, type ComputedRef, type Ref } f
 import { marksTile, MOUSE_BUTTON, type Bindings } from '../input/bindings'
 import { createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
 import type { PlayerMessages } from '../i18n/playerMessages'
-import type { KeyUse } from '../map/useMapView'
+import type { KeyUse } from '../input/keyUse'
 import { gridTileSize } from './gridLayout'
 
 export interface GridMenuDependencies {

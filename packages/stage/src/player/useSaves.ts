@@ -21,7 +21,6 @@ import type { Panels } from './usePanels'
 import type { Playback } from '../playback/usePlayback'
 import type { Scheduler } from '../playback/timers'
 import { AUTOSAVE_SLOT, MANUAL_SLOTS, type SaveStore } from '../saveStore'
-import type { SlotSummary } from '../components/SaveLoadPanel.vue'
 import type { PlayerProgress } from './useProgress'
 
 /**
@@ -70,6 +69,13 @@ export interface SavesDependencies {
     lockedNote: () => string | null
     messages: () => SavesMessages
     showNotice: (message: string) => void
+}
+
+/** A slot of the Save or Load panel, with the save it holds, if any. */
+export interface SlotSummary {
+    slot: string
+    label: string
+    save: SaveData | null
 }
 
 export interface Saves {

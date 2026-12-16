@@ -1,5 +1,6 @@
 import { inject, provide, type InjectionKey } from 'vue'
 import type { SeedSource } from '@cyberdeck/core'
+import type { MapScreenElements, MapScreenPort } from '../map/useMapView'
 import type { Clock, Scheduler } from '../playback/timers'
 import type { AudioPort } from './audioPort'
 import type { AuthorStylesPort } from './authorStyles'
@@ -10,8 +11,8 @@ import type { SaveFiles } from './useSaves'
 /**
  * What a game is played with: the timers and clocks of the player and its map, the date its saves
  * are dated with, the sounds and voices, the save files offered for download, the game's own
- * stylesheet and fonts, the seeds its numbers are drawn from, the page's inputs and hiding, and the
- * stage's effects and videos played on the player's elements.
+ * stylesheet and fonts, the seeds its numbers are drawn from, the page's inputs and hiding, the
+ * stage's effects and videos played on the player's elements, and the map's screen over its elements.
  */
 export interface PlayerSurroundings {
     scheduler: Scheduler
@@ -26,6 +27,7 @@ export interface PlayerSurroundings {
     newSeed: SeedSource
     page: PlayerPagePort
     elements: PlayerElementsPort
+    mapScreen: (elements: MapScreenElements) => MapScreenPort
 }
 
 const PLAYER_SURROUNDINGS: InjectionKey<PlayerSurroundings> = Symbol('player surroundings')

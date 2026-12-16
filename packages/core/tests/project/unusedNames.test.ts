@@ -45,4 +45,35 @@ describe('names nothing uses any more', () => {
             cleaned.counters.map(counter => counter.name),
         ]).toEqual([[], ['Jules', 'Ana'], ['Mood'], ['Trust']])
     })
+
+    it('leave out what pages, stage nodes and grids name, inside conditions too, and every picture of a grid\'s character', () => {
+        const story = storyFromText([
+            '[decision: Answer = Yes | No]',
+            '[background: Park]',
+            'Hello [music: calm] there.',
+            '[enter: Marie smile]',
+            '[sound: bell]',
+            '[if: Answer is Yes]',
+            '[enter: Jules grin]',
+            '[end]',
+            '[list: Shown = 2 × back]',
+            '[choice: Cell grid 2 × 1 from Shown with tile]',
+            'End.',
+            '[illustration: map]',
+        ])
+        const project = {
+            ...story.project,
+            characters: story.project.characters.map(character => character.name === 'tile'
+                ? { ...character, expressions: [...character.expressions, { id: 'open', name: 'open', assetId: null }] }
+                : character),
+            backgrounds: [...story.project.backgrounds, { id: 'beach', name: 'Beach', assetId: null }],
+        }
+        const listed = (names: ReturnType<typeof unusedNames>) => names.map(name => `${name.kind} ${name.name}`)
+
+        expect(listed(unusedNames(project, story.chapters))).toEqual(['background Beach'])
+        // Without its grid, the tile, its pictures and the counter it fills are used by nothing.
+        const withoutGrid = story.chapters.map(chapter => ({ ...chapter, nodes: chapter.nodes.filter(node => node.type !== 'grid') }))
+
+        expect(listed(unusedNames(project, withoutGrid))).toEqual(['background Beach', 'character tile', 'counter Cell'])
+    })
 })

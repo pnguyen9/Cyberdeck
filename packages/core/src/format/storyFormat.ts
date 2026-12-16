@@ -7,6 +7,7 @@ import {
     type Asset,
     type Background,
     type Character,
+    type Expression,
     type FontEntry,
     type Frames,
     type Framing,
@@ -633,6 +634,20 @@ export interface InnerList {
 /** The stage commands a node gives: a page's, before its text and inside it, or a stage node's. */
 export function commandsOf(node: StoredNode): readonly StageCommand[] {
     return node.type === 'page' ? [...node.commandsBefore, ...node.inlineCommands] : node.type === 'stage' ? node.commands : []
+}
+
+/**
+ * The pictures a grid's tiles may show, each with its character: every picture of the grid's
+ * character, since the list it shows may name any of them. None for other nodes, a grid without a
+ * character, or one whose character is not in `characters`.
+ */
+export function gridPicturesOf(node: StoredNode, characters: readonly Character[]): { character: Character; expression: Expression }[] {
+    if (node.type !== 'grid' || node.characterId === null) {
+        return []
+    }
+    const character = characters.find(candidate => candidate.id === node.characterId)
+
+    return character?.expressions.map(expression => ({ character, expression })) ?? []
 }
 
 /** The lists a block holds: a condition's branches or a loop's body. None for other nodes. */

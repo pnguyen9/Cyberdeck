@@ -1,6 +1,7 @@
 import { layOutProgressMap, type MapNode, type PlayableStory, type ProgressData, type ProgressMap, type SaveData } from '@cyberdeck/core'
 import { computed, nextTick, readonly, ref, watch, type ComputedRef, type Ref } from 'vue'
 import type { InputBinding } from '../input/bindings'
+import type { KeyUse } from '../input/keyUse'
 import type { Clock } from '../playback/timers'
 import {
     cardTowards,
@@ -51,6 +52,13 @@ export interface MapScreenPort {
     isFocusFree: () => boolean
 }
 
+/** The elements a map is drawn in, once the view has drawn them. */
+export interface MapScreenElements {
+    screen: () => HTMLElement | null
+    scroller: () => HTMLElement | null
+    card: (key: string) => HTMLElement | undefined
+}
+
 /** A key pressed on a card (`isOnCard`) or on one of its buttons. */
 export interface CardKeyPress {
     code: string
@@ -69,12 +77,6 @@ export interface ScreenKeyPress {
     /** A card already took it. */
     isTaken: boolean
 }
-
-/**
- * What a key did: nothing (`unused`); something, its default cancelled (`used`); or something the
- * page around must not also do, its default cancelled and its spreading stopped (`kept`).
- */
-export type KeyUse = 'unused' | 'used' | 'kept'
 
 /** Where a line branches, the option it follows. */
 export interface MapCurveLabel {

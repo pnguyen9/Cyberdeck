@@ -2,7 +2,9 @@ import { decisionChoosingPicture, entriesNamedByValue } from '../format/valueTag
 import { placeholdersOfStoredNode } from '../format/textValues'
 import { normalizeName } from '../format/names'
 import {
+    commandsOf,
     flattenStoredNodes,
+    gridPicturesOf,
     withShown,
     type ChapterDocument,
     type ProjectDocument,
@@ -100,16 +102,14 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
         }
     }
     const useNode = (node: StoredNode) => {
+        commandsOf(node).forEach(useCommand)
+        gridPicturesOf(node, project.characters).forEach(({ expression }) => used.add(expression.id))
+
         switch (node.type) {
             case 'page':
                 if (node.speakerId !== null) {
                     used.add(node.speakerId)
                 }
-                node.commandsBefore.forEach(useCommand)
-                node.inlineCommands.forEach(useCommand)
-                break
-            case 'stage':
-                node.commands.forEach(useCommand)
                 break
             case 'choice':
                 used.add(node.decisionId)
@@ -140,7 +140,6 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
                 }
                 break
             case 'grid':
-                // A grid's tiles may show any of its character's pictures.
                 used.add(node.counterId)
 
                 if (node.markCounterId !== undefined) {
@@ -149,9 +148,6 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
 
                 if (node.characterId !== null) {
                     used.add(node.characterId)
-                    project.characters
-                        .find(character => character.id === node.characterId)
-                        ?.expressions.forEach(expression => used.add(expression.id))
                 }
                 break
             case 'copy':

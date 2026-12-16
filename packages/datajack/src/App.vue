@@ -10,6 +10,7 @@ import {
     createBrowserAppPage,
     createBrowserAudio,
     createBrowserClock,
+    createBrowserMapScreen,
     createBrowserSaveFiles,
     createBrowserScheduler,
     createBrowserStagePictures,
@@ -82,6 +83,7 @@ providePlayerSurroundings({
     newSeed: randomSeed,
     page: browserPlayerPage,
     elements: browserPlayerElements,
+    mapScreen: createBrowserMapScreen,
 })
 const loadSample = createSampleLoader(document, scheduler)
 const profileStore: ProfileStore = desktop === undefined

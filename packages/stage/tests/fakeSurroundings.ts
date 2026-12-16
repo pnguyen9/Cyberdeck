@@ -4,7 +4,7 @@ import type { FakeTimers } from './fakeTimers'
 
 /**
  * Surroundings with nothing of the browser: the fake timers, a fixed date, silent audio, no files, no
- * styles, one seed, a page and elements never touched.
+ * styles, one seed, a page and elements never touched, and a map never drawn.
  */
 export function fakePlayerSurroundings(timers: Pick<FakeTimers, 'scheduler' | 'clock'>): PlayerSurroundings {
     return {
@@ -17,6 +17,7 @@ export function fakePlayerSurroundings(timers: Pick<FakeTimers, 'scheduler' | 'c
         newSeed: () => 0,
         page: { listenToInputs: () => () => {}, onHidden: () => () => {}, takeNextInput: () => () => {}, isOnControl: () => false },
         elements: { animate: () => Promise.resolve(), playVideo: () => Promise.resolve(), playMusic: () => {} },
+        mapScreen: () => ({ scroll: () => null, scrollTo: () => {}, focusCard: () => {}, revealCard: () => {}, isFocusFree: () => true }),
     }
 }
 

@@ -14,7 +14,6 @@ import { useScrollEdges } from '../app/useScrollEdges'
 import { CARD_WIDTH, cardHeight, type MapSide } from '../map/mapLayout'
 import { useMapLabels } from '../map/useMapLabels'
 import { useMapView } from '../map/useMapView'
-import { createBrowserMapScreen } from '../platform/browserMapScreen'
 import MapCurves from './MapCurves.vue'
 import MapHeader from './MapHeader.vue'
 import MapPointCard from './MapPointCard.vue'
@@ -52,6 +51,7 @@ const { scrollbarRight, scrollbarBottom, measure: measureScroll } = edges
 const moreAt: Record<MapSide, { value: boolean }> = { left: edges.moreLeft, right: edges.moreRight, up: edges.moreUp, down: edges.moreDown }
 
 const systemLessMotion = useSystemLessMotion(useMediaQueries())
+const surroundings = usePlayerSurroundings()
 const mapView = useMapView({
     story: () => props.story,
     progress: () => props.progress,
@@ -60,8 +60,8 @@ const mapView = useMapView({
     closeInputs: () => props.closeInputs ?? [],
     hasMoreAt: side => moreAt[side].value,
     lessMotion: () => systemLessMotion.value,
-    clock: usePlayerSurroundings().clock,
-    screen: createBrowserMapScreen({ screen: () => screen.value, scroller: () => scroller.value, card: cardElement }),
+    clock: surroundings.clock,
+    screen: surroundings.mapScreen({ screen: () => screen.value, scroller: () => scroller.value, card: cardElement }),
     play: save => emit('play', save),
     close: () => emit('close'),
 })

@@ -1,11 +1,4 @@
-import type { MapScreenPort } from '../map/useMapView'
-
-/** The elements a map is drawn in, once the view has drawn them. */
-export interface MapScreenElements {
-    screen: () => HTMLElement | null
-    scroller: () => HTMLElement | null
-    card: (key: string) => HTMLElement | undefined
-}
+import type { MapScreenElements, MapScreenPort } from '../map/useMapView'
 
 /** The map as the browser draws it, over the view's elements. */
 export function createBrowserMapScreen(elements: MapScreenElements): MapScreenPort {

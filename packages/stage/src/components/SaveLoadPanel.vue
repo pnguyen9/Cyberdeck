@@ -1,16 +1,10 @@
 <script setup lang="ts">
-import type { SaveData } from '@cyberdeck/core'
 import { computed, useTemplateRef } from 'vue'
 import { useKeyName } from '../input/useKeyName'
 import { useLocale, useMessages } from '../i18n/locale'
 import { saveLoadMessages } from '../i18n/saveLoadMessages'
 import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
-
-export interface SlotSummary {
-    slot: string
-    label: string
-    save: SaveData | null
-}
+import type { SlotSummary } from '../player/useSaves'
 
 /**
  * - `file`: the playthrough as a file to download, when saving.

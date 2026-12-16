@@ -1,5 +1,13 @@
 import { entriesNamedByValue } from '../format/valueTags'
-import { expressionAssetId, flattenStoredNodes, type ChapterDocument, type ProjectDocument, type StageCommand } from '../format/storyFormat'
+import {
+    commandsOf,
+    expressionAssetId,
+    flattenStoredNodes,
+    gridPicturesOf,
+    type ChapterDocument,
+    type ProjectDocument,
+    type StageCommand,
+} from '../format/storyFormat'
 
 /** Assets shown or played by the chapters: what an archive of these chapters must carry. */
 export function assetsUsedBy(project: ProjectDocument, chapters: readonly ChapterDocument[]): Set<string> {
@@ -61,17 +69,9 @@ export function assetsUsedBy(project: ProjectDocument, chapters: readonly Chapte
     }
 
     for (const node of chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes))) {
-        if (node.type === 'page') {
-            node.commandsBefore.forEach(visit)
-            node.inlineCommands.forEach(visit)
-        } else if (node.type === 'stage') {
-            node.commands.forEach(visit)
-        } else if (node.type === 'grid' && node.characterId !== null) {
-            // A grid's tiles may show any of its character's pictures, as its list holds their names.
-            const character = project.characters.find(candidate => candidate.id === node.characterId)
-
-            character?.expressions.forEach(expression => add(expressionAssetId(project.characters, character, expression)))
-        }
+        commandsOf(node).forEach(visit)
+        gridPicturesOf(node, project.characters).forEach(({ character, expression }) =>
+            add(expressionAssetId(project.characters, character, expression)))
     }
     return used
 }

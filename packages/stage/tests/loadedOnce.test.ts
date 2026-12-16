@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { loadedOnce } from '../src/components/loadedOnce'
+import { loadedOnce } from '../src/app/loadedOnce'
 
 describe('loadedOnce', () => {
     it('loads each address the first time it is asked for, and gives the same for every later ask', async () => {

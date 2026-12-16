@@ -2065,3 +2065,19 @@ One line per task, added in the task's own commit.
   minigame-minesweeper, minigame-pairs, names-timed-accessibility, no-going-back, panel-focus, partial-game,
   player-settings, preview-map, scrollbars, shortcuts, touch. No desktop code or message changed; desktop checks
   it reaches (a game played), not judged on this PC: cyberdeck-desktop, library-desktop. Next: G3.
+- G3 done (this commit): the stage's and core's wiring. `MapView.vue` builds its screen through a `mapScreen` factory
+  of `PlayerSurroundings` (`createBrowserMapScreen` in both `App.vue`, a map never drawn in `tests/fakeSurroundings.ts`);
+  `MapScreenElements` is declared beside `MapScreenPort` in `map/useMapView.ts`. `SlotSummary` is declared in
+  `useSaves`, which SaveLoadPanel imports; `KeyUse` moved to `input/keyUse.ts`, shared by `useMapView` and
+  `useGridMenu`; `loadedOnce` moved from `components/` to `app/`. In core, `assetsUsedBy` and `unusedNames` walk a
+  node's commands with `commandsOf`, and the rule that a grid uses every picture of its character is one
+  `gridPicturesOf` beside it in `format/storyFormat.ts` (tested); new tests of both walkers (pages, inline commands,
+  stage nodes inside a condition, a grid's unnamed and borrowed pictures, the grid left out) pass on the walkers
+  before and after. No change of behaviour. Tests: 1861 (4 new: the grid's pictures, the assets a game carries, the
+  names a story leaves out). Typecheck passes; `npx eslint .` 0 errors, 0 warnings. Web checks pass (25 run, port
+  offset 201): animated-picture, chips, editor-web, every-path-options, grid-inputs-motion, illustrations,
+  library-web, looks-auto-saves, map, map-going-back, map-keyboard, map-lines, map-pages, minigame-battle,
+  minigame-blackjack, minigame-minesweeper, minigame-pairs, minigame-virtual-pet, pictures-ready, preview-map,
+  project-from-game, sample-knee-deep, sample-zip, samples-shelf, saves. No desktop code or message changed; desktop
+  checks it reaches (a game played, the map, a game exported), not judged on this PC: cyberdeck-desktop,
+  library-desktop. Next: G4.
