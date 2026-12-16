@@ -3,6 +3,8 @@ import { MARKER_SYMBOLS } from './markerSymbols'
 import { branchEntryId, endEntryId, type StoredCondition, type StoredNode, type StoryboardEntry } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
 import { storyboardMessages } from '../i18n/storyboardMessages'
+import { optionsLine as optionsLineOf, stagingCount } from './storyboard/cardText'
+import { computed } from 'vue'
 
 /**
  * A chapter read top to bottom, each condition opening one column per branch that join again at
@@ -38,16 +40,9 @@ const numberOf = (entryId: string) => {
 
     return entry?.type === 'card' ? entry.number : ''
 }
-/** A choice's options on one line, each with its condition, the one taken when time runs out marked. */
-const optionsLine = (options: Extract<StoredNode, { type: 'choice' }>['options']) => options
-    .map(option => {
-        const shown = option.condition === null
-            ? option.text
-            : `${option.text} (if ${props.conditionText(option.condition)})`
-
-        return `${option.timeout === true ? '⏱ ' : ''}${shown}`
-    })
-    .join(' / ')
+const optionsLine = (options: Extract<StoredNode, { type: 'choice' }>['options']) => optionsLineOf(options, props.conditionText, text.value)
+/** The nodes listed, each with the id of the entry closing it, which only a block's or a loop's has. */
+const items = computed(() => props.nodes.map(node => ({ node, endId: endEntryId(node.id) })))
 /** A condition's branches, each with the id of the entry opening it. */
 const branchesOf = (node: Extract<StoredNode, { type: 'condition' }>) => node.branches
     .map((branch, branchIndex) => ({ branch, branchIndex, entryId: branchEntryId(node.id, branchIndex, branch.id) }))
@@ -62,7 +57,7 @@ const stateClasses = (entryId: string) => ({
 <template>
     <ol class="sequence">
         <li
-            v-for="node in nodes"
+            v-for="{ node, endId } in items"
             :key="node.id"
         >
             <div
@@ -96,11 +91,11 @@ const stateClasses = (entryId: string) => ({
                     >{{ text.nothing }}</p>
                 </section>
                 <div
-                    :id="`entry-${endEntryId(node.id)}`"
-                    :ref="element => register(endEntryId(node.id), element)"
+                    :id="`entry-${endId}`"
+                    :ref="element => register(endId, element)"
                     class="join"
-                    :class="stateClasses(endEntryId(node.id))"
-                    @click="emit('pick', endEntryId(node.id), $event)"
+                    :class="stateClasses(endId)"
+                    @click="emit('pick', endId, $event)"
                 >
                     {{ text.backToStart }}
                 </div>
@@ -141,11 +136,11 @@ const stateClasses = (entryId: string) => ({
                     </section>
                 </div>
                 <div
-                    :id="`entry-${endEntryId(node.id)}`"
-                    :ref="element => register(endEntryId(node.id), element)"
+                    :id="`entry-${endId}`"
+                    :ref="element => register(endId, element)"
                     class="join"
-                    :class="stateClasses(endEntryId(node.id))"
-                    @click="emit('pick', endEntryId(node.id), $event)"
+                    :class="stateClasses(endId)"
+                    @click="emit('pick', endId, $event)"
                 >
                     ◆ end
                 </div>
@@ -171,9 +166,9 @@ const stateClasses = (entryId: string) => ({
                         >{{ speakerName(node.speakerId) }}</strong>{{ node.text }}
                     </span>
                     <span
-                        v-if="node.commandsBefore.length + node.inlineCommands.length > 0"
+                        v-if="stagingCount(node) > 0"
                         class="staging"
-                    >◧ {{ node.commandsBefore.length + node.inlineCommands.length }}</span>
+                    >◧ {{ stagingCount(node) }}</span>
                 </template>
                 <template v-else-if="node.type === 'choice'">
                     <span class="number">{{ numberOf(node.id) }}</span>

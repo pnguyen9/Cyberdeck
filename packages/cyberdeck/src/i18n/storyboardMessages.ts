@@ -149,6 +149,8 @@ const en = {
     neverReached: (count: number) => `⚠ ${String(count)} never reached`,
     choiceOf: (decision: string) => `Choice: ${decision}`,
     optionOfferedOnlyIf: (condition: string) => `Offered only if ${condition}`,
+    /** An option's condition, short, after its text on a card or a line of the tree. */
+    optionIf: (condition: string) => `if ${condition}`,
     moreOptions: (count: number) => `+${String(count)} more ${count === 1 ? 'option' : 'options'}`,
     collapsedLoop: '↻ Loop',
     collapsedBranches: '◆ Branches',
@@ -296,6 +298,7 @@ const fr: StoryboardMessages = {
     neverReached: count => `⚠ ${String(count)} ${count <= 1 ? 'page jamais atteinte' : 'pages jamais atteintes'}`,
     choiceOf: decision => `Choix\u00a0: ${decision}`,
     optionOfferedOnlyIf: condition => `Proposée seulement si ${condition}`,
+    optionIf: condition => `si ${condition}`,
     moreOptions: count => `+${String(count)} ${count <= 1 ? 'autre option' : 'autres options'}`,
     collapsedLoop: '↻ Boucle',
     collapsedBranches: '◆ Branches',

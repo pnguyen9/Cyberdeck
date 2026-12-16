@@ -103,9 +103,13 @@ const {
     hint,
     shownSelection,
     selectedIds,
-    focusedItem,
     focusedEntry,
     focusedBlock,
+    activeDescendantId,
+    isFocusUnreached,
+    isEmptySlot,
+    addPlace,
+    chapterTitle,
 } = storyboard
 const {
     editing,
@@ -254,7 +258,7 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(browserStoryboard
                     role="listbox"
                     :aria-label="text.storyboard"
                     aria-multiselectable="true"
-                    :aria-activedescendant="focusedId === null ? undefined : `${view === 'grid' ? 'element' : 'entry'}-${focusedId}`"
+                    :aria-activedescendant="activeDescendantId"
                     @keydown="onKeydown"
                     @dragover.prevent="dragOverBoard"
                     @drop.prevent="drop"
@@ -277,7 +281,7 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(browserStoryboard
                     <StoryboardGrid
                         v-else-if="level !== null"
                         :level="level"
-                        :chapter-title="isScene ? common.sceneLabel(chapter.title ?? '') : chapter.title ?? common.untitledChapter"
+                        :chapter-title="chapterTitle"
                         :focused-id="focusedId"
                         :selected-ids="selectedIds"
                         :editing-id="editingId"
@@ -317,12 +321,12 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(browserStoryboard
                     :is-editing="editing !== null"
                     :focused-entry="focusedEntry"
                     :focused-block="focusedBlock"
-                    :is-empty-slot="focusedItem?.element === null"
-                    :is-focus-unreached="focusedId !== null && unreachableIds.has(focusedId)"
+                    :is-empty-slot="isEmptySlot"
+                    :is-focus-unreached="isFocusUnreached"
                     :selected-count="shownSelection.ids.length"
                     :hint="hint"
                     :names-in-view="namesInView"
-                    :is-chapter-empty="chapter.nodes.length === 0"
+                    :add-place="addPlace"
                     :labels="labels"
                     :keys-of="keysOf"
                     @move-to-definitions="moveToDefinitions"

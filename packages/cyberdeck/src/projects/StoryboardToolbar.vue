@@ -5,6 +5,7 @@ import { ref, watch } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import type { ShortcutId } from '../shortcuts/shortcuts'
+import { documentTitle } from './storyboard/documentTitle'
 import type { StoryboardView } from './storyboard/useStoryboardBoard'
 
 /**
@@ -65,7 +66,7 @@ watch(pickedId, (chosenId) => {
                         v-for="candidate in chapters"
                         :key="candidate.id"
                         :value="candidate.id"
-                    >{{ candidate.title ?? common.untitledChapter }}</option>
+                    >{{ documentTitle(candidate, false, common) }}</option>
                 </optgroup>
                 <optgroup
                     v-if="scenes.length > 0"

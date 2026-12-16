@@ -6,8 +6,8 @@ import { commonMessages } from '../i18n/commonMessages'
 import { indexMessages } from '../i18n/indexMessages'
 import { markerKindOf, storyboardMessages } from '../i18n/storyboardMessages'
 import type { ShortcutId } from '../shortcuts/shortcuts'
-import { branchPageCount } from './storyboard/storyboardInspector'
-import type { BlockElement, EditableEntry } from './storyboard/useStoryboardBoard'
+import { addPageLabel, branchPageCount } from './storyboard/storyboardInspector'
+import type { AddPlace, BlockElement, EditableEntry } from './storyboard/useStoryboardBoard'
 import type { NameInView, StoryboardLabels } from './storyboard/useStoryboardLabels'
 
 /**
@@ -25,7 +25,8 @@ defineProps<{
     selectedCount: number
     hint: string | null
     namesInView: readonly NameInView[]
-    isChapterEmpty: boolean
+    /** Where the page the add button writes goes. */
+    addPlace: AddPlace
     labels: Pick<StoryboardLabels, 'speakerName' | 'decisionName' | 'valueName' | 'conditionText' | 'stagingOf'>
     keysOf: (actionId: ShortcutId) => string
 }>()
@@ -223,9 +224,7 @@ const isInViewOpen = ref(true)
             <button
                 class="button small"
                 @click="emit('add')"
-            >{{ isChapterEmpty
-                ? text.writeFirstPage
-                : isEmptySlot ? text.writePageHere : text.addPageAfter }} <kbd>{{ keysOf('addPage') }}</kbd></button>
+            >{{ addPageLabel(addPlace, text) }} <kbd>{{ keysOf('addPage') }}</kbd></button>
             <button
                 class="button small"
                 :title="text.newBlockHelp"

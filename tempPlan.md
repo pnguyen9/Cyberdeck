@@ -2267,3 +2267,21 @@ One line per task, added in the task's own commit.
   storyboard-editing, project-from-game, illustrations, upper-body, full-screen-text, split-web, text-view, page-edit,
   map, depth, turnover. For the next audit: `InnerList` stays in storyFormat (a type of the documents); the
   projectEdits module comment speaks for all the edit files beside it. Next: H4.
+- H4 done (this commit): editor storyboard views. `projects/storyboard/cardText.ts` words a card and the tree's lines,
+  pure and tested: `endingMark`, `unreachableMark`, `stagingCount`, `cardOptions` (three lines of options, else two
+  and "more options", each condition short and its hint) and `optionsLine`; StoryboardCard keeps a `choiceOptions`
+  computed, StoryTree calls them. An option's short condition is the new message `optionIf` (`if …`, « si … »): the
+  tree's and the card's hard-coded English "if" now read « si » in French (the block's `◆ if` and `◆ end` stay, the
+  script's own words). `storyboard/documentTitle.ts`'s `documentTitle` titles a chapter or scene for
+  useStoryboardBoard's `playedFrom` and new `chapterTitle`, storyGraph's boxes and the toolbar's picker. The board
+  presenter gives `activeDescendantId`, `isFocusUnreached`, `isEmptySlot` and `addPlace` (first page, empty branch,
+  after the focus), worded by storyboardInspector's `addPageLabel`; the tree lists its nodes with their end entry's id
+  as one `items` computed. The test harness accepts import warnings (pages never reached), not errors. No other change
+  of behaviour. StoryboardCard 278 → 258 lines, StoryTree 337 → 332. Tests: 1962 (9 new in
+  `tests/projects/storyboardCardText.test.ts`). Typecheck passes; `npm run lint` 0 warnings. Web checks pass (21 run,
+  port offset 7): chapter-conditions, editor-erase, editor-web, french, languages, many-options, option-conditions,
+  page-edit, samples-shelf, scenes, storyboard, storyboard-choice-card, storyboard-editing, storyboard-endings,
+  storyboard-grid, storyboard-loops, storyboard-scenes, story-level-graph-blocks, text-view, tree, tree-nested. For
+  the next audit: `useStoryCards`' `titleOf` and `useStoryLevelInspector`'s `focusedTitle` still word a chapter's
+  title themselves (chapters only, and the scene's bare title for renaming); StoryboardTab grew by its five new
+  destructured names (454 → 458). Next: H5.

@@ -17,10 +17,12 @@ import type { EditorNavigation } from '../editorNavigation'
 import type { ProjectModel } from '../projectModel'
 import { emptyLaneId, NO_SELECTION, type GridSelection, type PlacedElement } from '../gridSelection'
 import type { StoryboardScreen } from './storyboardScreen'
+import { documentTitle } from './documentTitle'
 
 export type EditableEntry = Extract<StoryboardEntry, { type: 'card' | 'marker' }>
 export type BlockElement = Extract<LevelElement, { kind: 'block' }>
 export type StoryboardView = 'grid' | 'tree' | 'graph' | 'text'
+export type AddPlace = 'firstPage' | 'emptySlot' | 'afterFocus'
 
 /** A stop of the keyboard in the grid: an element, or the stand-in of an empty branch. */
 export interface GridItem extends PlacedElement {
@@ -60,9 +62,7 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
         return playNodesOf(documents.value, scene.id).map(({ chapter: document, nodeId }) => ({
             documentId: document.id,
             nodeId,
-            title: project.value.sceneOrder.includes(document.id)
-                ? messages().sceneLabel(document.title ?? '')
-                : (document.title ?? messages().untitledChapter),
+            title: documentTitle(document, project.value.sceneOrder.includes(document.id), messages()),
         }))
     })
     const sceneNames = computed(() => new Map(scenes.value.map(scene => [scene.id, scene.title ?? ''])))
@@ -148,6 +148,20 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
         return element?.kind === 'entry' ? element.entry : null
     })
     const focusedBlock = computed((): BlockElement | null => focusedItem.value?.element?.kind === 'block' ? focusedItem.value.element : null)
+    /** The focused element as the board's markup names it, for screen readers: the grid's elements and the tree's entries apart. */
+    const activeDescendantId = computed(() =>
+        focusedId.value === null ? undefined : `${view.value === 'grid' ? 'element' : 'entry'}-${focusedId.value}`)
+    const isFocusUnreached = computed(() => focusedId.value !== null && unreachableIds.value.has(focusedId.value))
+    /** The focus is on an empty slot of the grid: a branch with nothing in it yet. */
+    const isEmptySlot = computed(() => focusedItem.value?.element === null)
+    /** Where a page added from the panel goes: the chapter's first, into the empty branch focused, or after the focus. */
+    const addPlace = computed((): AddPlace => {
+        if (chapter.value?.nodes.length === 0) {
+            return 'firstPage'
+        }
+        return isEmptySlot.value ? 'emptySlot' : 'afterFocus'
+    })
+    const chapterTitle = computed(() => chapter.value === null ? '' : documentTitle(chapter.value, isScene.value, messages()))
 
     watch(() => chapter.value?.id, () => {
         blockId.value = null
@@ -247,6 +261,11 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
         focusedItem,
         focusedEntry,
         focusedBlock,
+        activeDescendantId,
+        isFocusUnreached,
+        isEmptySlot,
+        addPlace,
+        chapterTitle,
         scrollToFocus,
         reveal,
         follow,

@@ -1,0 +1,80 @@
+import type { LevelElement, StoredChoiceOption, StoredCondition, StoredPage } from '@cyberdeck/core'
+import type { storyboardMessages } from '../../i18n/storyboardMessages'
+
+/** The storyboard's messages that word a card, a block's marks and the tree's lines. */
+export type CardWords = Pick<
+    typeof storyboardMessages.en,
+    'everyRouteEnds' | 'routesEnd' | 'neverReached' | 'optionIf' | 'optionOfferedOnlyIf' | 'moreOptions'
+>
+
+type BlockElement = Extract<LevelElement, { kind: 'block' }>
+type ConditionText = (condition: StoredCondition) => string
+
+/** How many routes of a block end inside it, as its mark says. Null when none does. */
+export function endingMark(block: BlockElement, words: CardWords): string | null {
+    if (block.allRoutesEnd) {
+        return words.everyRouteEnds
+    }
+    return block.endingRouteCount === 0 ? null : words.routesEnd(block.endingRouteCount)
+}
+
+/** Pages inside a block that no path reaches. A block that is itself unreached is already shown faded, so has no mark. */
+export function unreachableMark(block: BlockElement, words: CardWords): string | null {
+    return block.isUnreachable || block.unreachablePageCount === 0 ? null : words.neverReached(block.unreachablePageCount)
+}
+
+/** How many stage commands a page holds, before its text and inside it. */
+export function stagingCount(page: StoredPage): number {
+    return page.commandsBefore.length + page.inlineCommands.length
+}
+
+/**
+ * A card has room for this many lines of options. Past them, it shows the first ones and how many
+ * more there are.
+ */
+const OPTION_LINES = 3
+
+/** An option as a card shows it: its condition worded short, and the hint saying when it is offered. */
+export interface CardOption {
+    id: string
+    text: string
+    timeout: boolean
+    condition: string | null
+    hint: string | undefined
+}
+
+/** The options a card has room for, and the line saying how many more there are, null when all fit. */
+export function cardOptions(
+    options: readonly StoredChoiceOption[],
+    conditionText: ConditionText,
+    words: CardWords,
+): { shown: CardOption[], more: string | null } {
+    const fits = options.length <= OPTION_LINES
+    const shown = fits ? options : options.slice(0, OPTION_LINES - 1)
+
+    return {
+        shown: shown.map(option => {
+            const condition = option.condition === null ? null : conditionText(option.condition)
+
+            return {
+                id: option.id,
+                text: option.text,
+                timeout: option.timeout === true,
+                condition: condition === null ? null : words.optionIf(condition),
+                hint: condition === null ? undefined : words.optionOfferedOnlyIf(condition),
+            }
+        }),
+        more: fits ? null : words.moreOptions(options.length - shown.length),
+    }
+}
+
+/** A choice's options on one line, each with its condition, the one taken when time runs out marked. */
+export function optionsLine(options: readonly StoredChoiceOption[], conditionText: ConditionText, words: CardWords): string {
+    return options
+        .map(option => {
+            const shown = option.condition === null ? option.text : `${option.text} (${words.optionIf(conditionText(option.condition))})`
+
+            return `${option.timeout === true ? '⏱ ' : ''}${shown}`
+        })
+        .join(' / ')
+}

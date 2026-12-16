@@ -37,7 +37,8 @@ function fakeScreen() {
 
 /**
  * The storyboard's presenters over a project held in memory, made from the text given, with the
- * editor's shared state as ProjectEditor keeps it and the first chapter shown.
+ * editor's shared state as ProjectEditor keeps it and the first chapter shown. Warnings, such as
+ * pages never reached, are allowed; errors are not.
  */
 export async function storyboardOver(storyText: string) {
     let nextId = 1
@@ -47,7 +48,7 @@ export async function storyboardOver(storyText: string) {
     const open = await OpenProject.open(memory.store, created.id, environment)
     const preview = previewImport(storyText, open.project, layout)
 
-    expect(preview.problems).toEqual([])
+    expect(preview.problems.filter(problem => problem.severity === 'error')).toEqual([])
     await open.importText(preview, { type: 'newChapters' }, 'letter.txt')
 
     const project = shallowRef(open.project)

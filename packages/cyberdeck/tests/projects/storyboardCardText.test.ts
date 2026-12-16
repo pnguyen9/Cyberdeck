@@ -1,0 +1,139 @@
+import { afterEach, describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
+import { required, type StoredChoiceOption, type StoredCondition } from '@cyberdeck/core'
+import { stopScopes } from '@cyberdeck/stage/testing'
+import { storyboardMessages } from '../../src/i18n/storyboardMessages'
+import { cardOptions, endingMark, optionsLine, stagingCount, unreachableMark } from '../../src/projects/storyboard/cardText'
+import { documentTitle } from '../../src/projects/storyboard/documentTitle'
+import { addPageLabel } from '../../src/projects/storyboard/storyboardInspector'
+import { storyboardOver } from './storyboardHarness'
+
+afterEach(stopScopes)
+
+const words = storyboardMessages.en
+const french = storyboardMessages.fr
+
+/** A block of the grid, from its chapter's text. */
+async function blockOf(storyText: string) {
+    const { board } = await storyboardOver(storyText)
+    const element = (board.level.value?.lanes ?? []).flatMap(lane => lane.elements).find(candidate => candidate.kind === 'block')
+
+    if (element?.kind !== 'block') {
+        throw new Error('No block')
+    }
+    return element
+}
+
+const DOOR = '# One\nA.\n[choice: Door]\n> Open = Open\n> Leave = Leave\n'
+const condition: StoredCondition = { type: 'is', decisionId: 'key', valueId: 'held', negated: false }
+const conditionText = () => 'Key is remembered'
+
+function options(count: number): StoredChoiceOption[] {
+    return Array.from({ length: count }, (_unused, optionIndex): StoredChoiceOption => ({
+        id: `option-${String(optionIndex)}`,
+        text: `Option ${String(optionIndex)}`,
+        valueId: `value-${String(optionIndex)}`,
+        condition: optionIndex === 0 ? condition : null,
+        ...optionIndex === 1 ? { timeout: true } : {},
+    }))
+}
+
+describe('storyboard card text', () => {
+    it('marks a block by the routes ending inside it, and by its pages never reached', async () => {
+        const everyRoute = await blockOf(`${DOOR}[if: Door is Open]\nIn.\n[ending: In]\n[else]\nOut.\n[ending: Out]\n[end]`)
+        const oneRoute = await blockOf(`${DOOR}[if: Door is Open]\nIn.\n[ending: In]\nLost.\n[else]\nOut.\n[end]\nAfter.`)
+        const noRoute = await blockOf(`${DOOR}[if: Door is Open]\nIn.\n[else]\nOut.\n[end]\nAfter.`)
+
+        expect(endingMark(everyRoute, words)).toBe('★ every path ends')
+        expect(endingMark(oneRoute, words)).toBe('★ 1 path ends')
+        expect(endingMark(noRoute, words)).toBeNull()
+        expect(unreachableMark(oneRoute, words)).toBe('⚠ 1 never reached')
+        expect(unreachableMark(noRoute, words)).toBeNull()
+        expect(unreachableMark({ ...oneRoute, isUnreachable: true }, words)).toBeNull()
+    })
+
+    it('counts a page\'s staging, before its text and inside it', async () => {
+        const { nodes } = await storyboardOver('# One\n[bg: rooftop]\nHello [shake] there.')
+        const page = required(nodes().find(node => node.type === 'page'))
+
+        expect(stagingCount(page)).toBe(2)
+    })
+
+    it('shows up to three options on a card, else two and how many more', () => {
+        const three = cardOptions(options(3), conditionText, words)
+        const five = cardOptions(options(5), conditionText, words)
+
+        expect(three.shown.map(option => option.text)).toEqual(['Option 0', 'Option 1', 'Option 2'])
+        expect(three.more).toBeNull()
+        expect(five.shown.map(option => option.text)).toEqual(['Option 0', 'Option 1'])
+        expect(five.more).toBe('+3 more options')
+        expect(five.shown[0]).toEqual({
+            id: 'option-0',
+            text: 'Option 0',
+            timeout: false,
+            condition: 'if Key is remembered',
+            hint: 'Offered only if Key is remembered',
+        })
+        expect(five.shown[1]).toMatchObject({ timeout: true, condition: null, hint: undefined })
+    })
+
+    it('writes a choice\'s options on one line, their conditions in the editor\'s language', () => {
+        expect(optionsLine(options(3), conditionText, words)).toBe('Option 0 (if Key is remembered) / ⏱ Option 1 / Option 2')
+        expect(optionsLine(options(1), conditionText, french)).toBe('Option 0 (si Key is remembered)')
+        expect(cardOptions(options(1), conditionText, french).shown[0]?.condition).toBe('si Key is remembered')
+    })
+
+    it('titles a chapter, an untitled one and a scene', () => {
+        const titleWords = { sceneLabel: (title: string) => `Scene: ${title}`, untitledChapter: 'Untitled chapter' }
+
+        expect(documentTitle({ title: 'One' }, false, titleWords)).toBe('One')
+        expect(documentTitle({ title: null }, false, titleWords)).toBe('Untitled chapter')
+        expect(documentTitle({ title: 'Caught' }, true, titleWords)).toBe('Scene: Caught')
+    })
+
+    it('words the panel\'s add button for where the page goes', () => {
+        expect(addPageLabel('firstPage', words)).toBe(words.writeFirstPage)
+        expect(addPageLabel('emptySlot', words)).toBe(words.writePageHere)
+        expect(addPageLabel('afterFocus', words)).toBe(words.addPageAfter)
+    })
+})
+
+describe('storyboard board', () => {
+    it('names the focused element for screen readers as the view shown marks it, and tells when it is never reached', async () => {
+        const { board, idOf } = await storyboardOver('# One\nFirst.\n[ending: Home]\nLost.')
+
+        expect(board.activeDescendantId.value).toBeUndefined()
+        board.focusedId.value = idOf('Lost.')
+        expect(board.activeDescendantId.value).toBe(`element-${idOf('Lost.')}`)
+        expect(board.isFocusUnreached.value).toBe(true)
+        board.view.value = 'tree'
+        expect(board.activeDescendantId.value).toBe(`entry-${idOf('Lost.')}`)
+        board.focusedId.value = idOf('First.')
+        expect(board.isFocusUnreached.value).toBe(false)
+    })
+
+    it('places a page added from the panel after the focus, into the empty branch focused, or first in an empty chapter', async () => {
+        const { board, context } = await storyboardOver(`${DOOR}[if: Door is Open]\n[else]\nOut.\n[end]`)
+        const block = required((board.level.value?.lanes ?? []).flatMap(lane => lane.elements).find(element => element.kind === 'block'))
+
+        expect(board.addPlace.value).toBe('afterFocus')
+        board.blockId.value = block.id
+        await nextTick()
+        const emptySlot = required(board.gridItems.value.find(item => item.element === null))
+
+        board.focusedId.value = emptySlot.id
+        expect(board.isEmptySlot.value).toBe(true)
+        expect(board.addPlace.value).toBe('emptySlot')
+        context.chapters.value = context.chapters.value.map(chapter => ({ ...chapter, nodes: [] }))
+        expect(board.addPlace.value).toBe('firstPage')
+    })
+
+    it('titles the chapter shown, and a scene as one', async () => {
+        const { board, context } = await storyboardOver('# One\n[play: Caught]\nAfter.\n# Scene: Caught\nStop.')
+
+        expect(board.chapterTitle.value).toBe('One')
+        context.storyboardChapterId.value = required(context.scenes.value[0]).id
+        await nextTick()
+        expect(board.chapterTitle.value).toBe('Scene: Caught')
+    })
+})

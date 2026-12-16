@@ -1,5 +1,6 @@
 import { describeStageCommand, flattenStoredNodes, indexNames, type ChapterDocument, type ProjectDocument } from '@cyberdeck/core'
-import type { BlockElement, EditableEntry } from './useStoryboardBoard'
+import type { storyboardMessages } from '../../i18n/storyboardMessages'
+import type { AddPlace, BlockElement, EditableEntry } from './useStoryboardBoard'
 
 /** The staging of a page, as the panel lists it: its commands before, then those inside its text with the words they follow. */
 export function stagingOf(
@@ -38,4 +39,15 @@ export function branchPageCount(lane: BlockElement['branches'][number], block: B
     const branch = block.node.type === 'condition' ? block.node.branches.find(candidate => candidate.id === lane.containerId) : block.node
 
     return branch === undefined ? 0 : flattenStoredNodes(branch.nodes).filter(node => node.type === 'page' || node.type === 'choice').length
+}
+
+/** The panel's button adding a page, worded for where the page goes. */
+export function addPageLabel(place: AddPlace, words: Pick<typeof storyboardMessages.en, 'writeFirstPage' | 'writePageHere' | 'addPageAfter'>): string {
+    const labels: Record<AddPlace, string> = {
+        firstPage: words.writeFirstPage,
+        emptySlot: words.writePageHere,
+        afterFocus: words.addPageAfter,
+    }
+
+    return labels[place]
 }

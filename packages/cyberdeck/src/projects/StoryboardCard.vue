@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { MARKER_SYMBOLS } from './markerSymbols'
-import type { LevelElement, StoredChoiceOption, StoredCondition, StoredPage } from '@cyberdeck/core'
+import type { LevelElement, StoredCondition } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
+import { computed } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import StoryboardMark from './StoryboardMark.vue'
+import { cardOptions, endingMark, stagingCount, unreachableMark } from './storyboard/cardText'
 
 /**
  * What an element of the grid shows inside its frame: a page, a choice, a marker, or a block, as one
@@ -20,39 +22,15 @@ const props = defineProps<{
 
 const text = useMessages(storyboardMessages)
 const common = useMessages(commonMessages)
-/** How many routes of a block end inside it, as its mark says. */
-const endingMark = (element: Extract<LevelElement, { kind: 'block' }>) => element.allRoutesEnd
-    ? text.value.everyRouteEnds
-    : element.endingRouteCount === 0 ? null : text.value.routesEnd(element.endingRouteCount)
-/** Pages inside a block that no path reaches. A block that is itself unreached is already shown faded. */
-const unreachableMark = (element: Extract<LevelElement, { kind: 'block' }>) => element.isUnreachable || element.unreachablePageCount === 0
-    ? null
-    : text.value.neverReached(element.unreachablePageCount)
-const stagingCount = (page: StoredPage) => page.commandsBefore.length + page.inlineCommands.length
 const routeCount = (element: Extract<LevelElement, { kind: 'block' }>) => element.branches.length
+/** A choice card's options, as many as it has room for. */
+const choiceOptions = computed(() => {
+    const { element } = props
 
-/**
- * A card has room for this many lines of options. Past them, it shows the first ones and how many
- * more there are.
- */
-const OPTION_LINES = 3
-
-/** The options a card has room for, each with its condition worded, and the hint saying when it is offered. */
-function shownOptions(options: readonly StoredChoiceOption[]) {
-    const shown = options.length <= OPTION_LINES ? options : options.slice(0, OPTION_LINES - 1)
-
-    return shown.map(option => {
-        const condition = option.condition === null ? null : props.conditionText(option.condition)
-
-        return {
-            id: option.id,
-            text: option.text,
-            timeout: option.timeout === true,
-            condition,
-            hint: condition === null ? undefined : text.value.optionOfferedOnlyIf(condition),
-        }
-    })
-}
+    return element.kind === 'entry' && element.entry.type === 'card' && element.entry.node.type === 'choice'
+        ? cardOptions(element.entry.node.options, props.conditionText, text.value)
+        : null
+})
 </script>
 
 <template>
@@ -73,19 +51,21 @@ function shownOptions(options: readonly StoredChoiceOption[]) {
         <span class="speaker">{{ text.choiceOf(decisionName(element.entry.node.decisionId)) }}<template
             v-if="element.entry.node.timeLimitMs !== undefined"
         > · ⏱</template></span>
-        <span
-            v-for="option in shownOptions(element.entry.node.options)"
-            :key="option.id"
-            class="option"
-            :title="option.hint"
-        >{{ option.timeout ? '⏱' : '›' }} {{ option.text }}<span
-            v-if="option.condition !== null"
-            class="option-condition"
-        > · if {{ option.condition }}</span></span>
-        <span
-            v-if="element.entry.node.options.length > OPTION_LINES"
-            class="option more-options"
-        >{{ text.moreOptions(element.entry.node.options.length - (OPTION_LINES - 1)) }}</span>
+        <template v-if="choiceOptions !== null">
+            <span
+                v-for="option in choiceOptions.shown"
+                :key="option.id"
+                class="option"
+                :title="option.hint"
+            >{{ option.timeout ? '⏱' : '›' }} {{ option.text }}<span
+                v-if="option.condition !== null"
+                class="option-condition"
+            > · {{ option.condition }}</span></span>
+            <span
+                v-if="choiceOptions.more !== null"
+                class="option more-options"
+            >{{ choiceOptions.more }}</span>
+        </template>
     </template>
     <template v-else-if="element.kind === 'entry'">
         <span class="marker-kind">{{ MARKER_SYMBOLS[element.entry.node.type] }}</span>
@@ -105,13 +85,13 @@ function shownOptions(options: readonly StoredChoiceOption[]) {
                 kind="unreachable"
             >{{ text.neverStops }}</StoryboardMark>
             <StoryboardMark
-                v-if="endingMark(element) !== null"
+                v-if="endingMark(element, text) !== null"
                 kind="ending"
-            >{{ endingMark(element) }}</StoryboardMark>
+            >{{ endingMark(element, text) }}</StoryboardMark>
             <StoryboardMark
-                v-if="unreachableMark(element) !== null"
+                v-if="unreachableMark(element, text) !== null"
                 kind="unreachable"
-            >{{ unreachableMark(element) }}</StoryboardMark>
+            >{{ unreachableMark(element, text) }}</StoryboardMark>
         </span>
     </template>
     <template v-else>
@@ -123,13 +103,13 @@ function shownOptions(options: readonly StoredChoiceOption[]) {
                 kind="unreachable"
             >{{ text.neverStops }}</StoryboardMark>
             <StoryboardMark
-                v-if="endingMark(element) !== null"
+                v-if="endingMark(element, text) !== null"
                 kind="ending"
-            >{{ endingMark(element) }}</StoryboardMark>
+            >{{ endingMark(element, text) }}</StoryboardMark>
             <StoryboardMark
-                v-if="unreachableMark(element) !== null"
+                v-if="unreachableMark(element, text) !== null"
                 kind="unreachable"
-            >{{ unreachableMark(element) }}</StoryboardMark>
+            >{{ unreachableMark(element, text) }}</StoryboardMark>
         </span>
         <span
             v-for="branch in element.branches"
