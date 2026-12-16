@@ -1,6 +1,6 @@
+import { readArchiveDocument, type ArchiveEntries, type DocumentFault } from '../archive/archiveDocument'
 import { readZip, writeZip } from '../archive/zip'
 import { checkChapterDocument, checkProjectDocument, isPlainIdentifier } from '../format/checkDocuments'
-import { DocumentError } from '../format/documentChecks'
 import type { Asset, ChapterDocument, ProjectDocument } from '../format/storyFormat'
 
 /**
@@ -36,64 +36,94 @@ export async function createProjectBackup(
     ], now)
 }
 
-/** Reads and checks a backup. Throws an error worded for the author when it cannot be restored. */
+/**
+ * Why a backup is refused, for authors to understand in their own language: Cyberdeck words each
+ * code, its parameters filled in.
+ */
+export type BackupProblem =
+  /** The archive holds no project folder: it is something else. */
+  | { code: 'notBackup' }
+  | { code: 'missingChapter'; path: string }
+  | { code: 'missingFile'; fileName: string }
+  | { code: 'invalidJson'; path: string }
+  /** `detail` names the faulty field and what it should be. */
+  | { code: 'invalidDocument'; path: string; detail: string }
+  | { code: 'otherFolder' }
+  | { code: 'invalidIdentifier'; identifier: string }
+  | { code: 'otherChapter'; path: string }
+  | { code: 'damagedFile'; fileName: string }
+
+/** A backup refused. Its message names the code, for code and tests; Cyberdeck words the problem. */
+export class BackupError extends Error {
+    constructor(readonly problem: BackupProblem) {
+        super(`Backup refused: ${problem.code}`)
+        this.name = 'BackupError'
+    }
+}
+
+/** A document of a backup refused, a missing one being a missing chapter: the project file is found before it is read. */
+function backupFault(path: string): (fault: DocumentFault) => BackupError {
+    return fault => {
+        switch (fault.code) {
+            case 'missing':
+                return new BackupError({ code: 'missingChapter', path })
+            case 'invalidJson':
+                return new BackupError({ code: 'invalidJson', path })
+            case 'invalidDocument':
+                return new BackupError({ code: 'invalidDocument', path, detail: fault.error.message })
+        }
+    }
+}
+
+/** Refuses a chapter's or a file's identifier that could not name a file of the backup's folder. */
+function checkIdentifier(identifier: string) {
+    if (!isPlainIdentifier(identifier)) {
+        throw new BackupError({ code: 'invalidIdentifier', identifier })
+    }
+}
+
+/**
+ * Reads and checks a backup. Throws a `BackupError` when it cannot be restored, or the `ArchiveError`
+ * of a file that cannot be unzipped.
+ */
 export async function readProjectBackup(bytes: Uint8Array<ArrayBuffer>): Promise<ProjectBackup> {
-    const entries = new Map(readZip(bytes).map(entry => [entry.path, entry]))
+    const entries: ArchiveEntries = new Map(readZip(bytes).map(entry => [entry.path, entry]))
     const projectPath = [...entries.keys()].find(path => /^[^/]+\/project\.json$/.test(path))
 
     if (projectPath === undefined) {
-        throw new Error('This archive has no project.json: it is not a Cyberdeck backup')
+        throw new BackupError({ code: 'notBackup' })
     }
     const folder = projectPath.slice(0, -'/project.json'.length)
-    const read = async (path: string, description: string) => {
-        const entry = entries.get(path)
-
-        if (entry === undefined) {
-            throw new Error(`The backup has no ${description} (${path})`)
-        }
-        return entry.read()
-    }
-    const readJson = async (path: string, description: string, check: (value: unknown) => unknown) => {
-        const text = new TextDecoder().decode(await read(path, description))
-
-        try {
-            return check(JSON.parse(text))
-        } catch (error) {
-            const detail = error instanceof DocumentError || error instanceof SyntaxError ? error.message : String(error)
-
-            throw new Error(`${path} is invalid: ${detail}`)
-        }
-    }
-
-    const project = await readJson(projectPath, 'project', value => checkProjectDocument(value, 'project')) as ProjectDocument
+    const project = await readArchiveDocument(entries, projectPath, value => checkProjectDocument(value, 'project'), backupFault(projectPath))
 
     if (!isPlainIdentifier(project.id) || project.id !== folder) {
-        throw new Error('The backup folder is not named after its project')
+        throw new BackupError({ code: 'otherFolder' })
     }
     const chapters: ChapterDocument[] = []
 
     for (const chapterId of [...project.chapterOrder, ...project.sceneOrder]) {
-        if (!isPlainIdentifier(chapterId)) {
-            throw new Error(`Invalid chapter identifier ${JSON.stringify(chapterId)}`)
-        }
-        const chapter = (await readJson(`${folder}/chapters/${chapterId}.json`, 'chapter', value =>
-            checkChapterDocument(value, 'chapter'))) as ChapterDocument
+        checkIdentifier(chapterId)
+        const path = `${folder}/chapters/${chapterId}.json`
+        const chapter = await readArchiveDocument(entries, path, value => checkChapterDocument(value, 'chapter'), backupFault(path))
 
         if (chapter.id !== chapterId) {
-            throw new Error(`${folder}/chapters/${chapterId}.json holds another chapter`)
+            throw new BackupError({ code: 'otherChapter', path })
         }
         chapters.push(chapter)
     }
     const assetFiles = new Map<string, Uint8Array<ArrayBuffer>>()
 
     for (const asset of project.assets) {
-        if (!isPlainIdentifier(asset.id)) {
-            throw new Error(`Invalid asset identifier ${JSON.stringify(asset.id)}`)
+        checkIdentifier(asset.id)
+        const entry = entries.get(`${folder}/assets/${asset.id}`)
+
+        if (entry === undefined) {
+            throw new BackupError({ code: 'missingFile', fileName: asset.fileName })
         }
-        const content = await read(`${folder}/assets/${asset.id}`, `file of ${asset.fileName}`)
+        const content = await entry.read()
 
         if (content.length !== asset.byteSize) {
-            throw new Error(`${asset.fileName} is damaged in the backup`)
+            throw new BackupError({ code: 'damagedFile', fileName: asset.fileName })
         }
         assetFiles.set(asset.id, content)
     }

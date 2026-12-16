@@ -132,6 +132,8 @@ watchEffect(() => {
  */
 provideApp({
     name: 'Datajack',
+    version: __APP_VERSION__,
+    isDevelopmentServer: import.meta.env.DEV,
     page,
     scheduler,
     aboutLinks: 'downloads',

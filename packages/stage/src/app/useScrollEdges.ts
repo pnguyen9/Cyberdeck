@@ -1,14 +1,19 @@
 import { ref, watch, type Ref } from 'vue'
-import { useObservedSize } from './observedSize'
+import { followSize, useObserveSize, type ObserveSize } from './observedSize'
 
 /**
  * Where a scrolling element has more beyond each of its edges, and how much room its scrollbars
  * take, for a list or a map to show it. The edges are measured as it scrolls. The scrollbars are
  * measured when the element or its `content` changes size, such as with a larger text, a smaller
  * window or another map. Each value is a primitive, set again to the same value when nothing
- * changed, so that scrolling redraws nothing until an edge is reached or left.
+ * changed, so that scrolling redraws nothing until an edge is reached or left. Sizes are followed
+ * through `observe`.
  */
-export function useScrollEdges(element: Readonly<Ref<HTMLElement | null>>, content?: Readonly<Ref<HTMLElement | null>>) {
+export function followScrollEdges(
+    observe: ObserveSize,
+    element: Readonly<Ref<HTMLElement | null>>,
+    content?: Readonly<Ref<HTMLElement | null>>,
+) {
     const moreLeft = ref(false)
     const moreRight = ref(false)
     const moreUp = ref(false)
@@ -28,8 +33,8 @@ export function useScrollEdges(element: Readonly<Ref<HTMLElement | null>>, conte
         moreDown.value = scroller.scrollTop + scroller.clientHeight < scroller.scrollHeight - 1
     }
 
-    const elementSize = useObservedSize(element)
-    const contentSize = useObservedSize(() => content?.value ?? null)
+    const elementSize = followSize(observe, element)
+    const contentSize = followSize(observe, () => content?.value ?? null)
 
     watch([elementSize, contentSize], () => {
         const scroller = element.value
@@ -42,4 +47,9 @@ export function useScrollEdges(element: Readonly<Ref<HTMLElement | null>>, conte
     })
 
     return { moreLeft, moreRight, moreUp, moreDown, scrollbarRight, scrollbarBottom, measure }
+}
+
+/** The scroll edges of `followScrollEdges`, their sizes followed through the observer the application's root provides. */
+export function useScrollEdges(element: Readonly<Ref<HTMLElement | null>>, content?: Readonly<Ref<HTMLElement | null>>) {
+    return followScrollEdges(useObserveSize(), element, content)
 }

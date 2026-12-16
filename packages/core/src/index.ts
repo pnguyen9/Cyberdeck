@@ -149,7 +149,7 @@ export { checkAuthorCss, styleClassName, type CheckedCss, type LeftOut, type Lef
 export { RESERVED_STYLE_NAMES } from './format/textStyles'
 export { givenName, MAXIMUM_ASKED_NAME_LENGTH, possibleValues, type PossibleValues } from './format/textValues'
 export { playerFormatVersion } from './archive/playerFormatVersion'
-export { createProjectBackup, readProjectBackup, type ProjectBackup } from './project/projectBackup'
+export { BackupError, createProjectBackup, readProjectBackup, type BackupProblem, type ProjectBackup } from './project/projectBackup'
 export { describeAssignment, describeCount, describeDefinition, describeUnset } from './storyboard/describeNodes'
 export { describeCondition } from './storyboard/describeCondition'
 export { describeStageCommand } from './storyboard/stageCommandText'

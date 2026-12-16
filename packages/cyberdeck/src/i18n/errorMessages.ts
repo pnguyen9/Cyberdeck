@@ -7,6 +7,15 @@ const en = {
     storageRefused: 'The browser refused to store projects',
     saveFailed: 'The browser could not save the project',
     fileMissing: (assetId: string) => `The file ${assetId} is missing`,
+    notBackup: 'This file is not a Cyberdeck backup: it holds no project.json',
+    backupMissingChapter: (path: string) => `The backup is missing ${path}`,
+    backupMissingFile: (fileName: string) => `The backup is missing the file ${fileName}`,
+    backupInvalidJson: (path: string) => `The backup is damaged: ${path} is not valid JSON`,
+    backupInvalidDocument: (path: string, detail: string) => `The backup is damaged: ${path} is invalid (${detail})`,
+    backupOtherFolder: 'The backup is damaged: its folder is not named after its project',
+    backupInvalidIdentifier: (identifier: string) => `The backup is damaged: ${JSON.stringify(identifier)} is not a valid identifier`,
+    backupOtherChapter: (path: string) => `The backup is damaged: ${path} holds another chapter`,
+    backupDamagedFile: (fileName: string) => `${fileName} is damaged in the backup`,
 }
 
 export type ErrorMessages = typeof en
@@ -19,6 +28,15 @@ const fr: ErrorMessages = {
     storageRefused: 'Le navigateur a refusé d’enregistrer les projets',
     saveFailed: 'Le navigateur n’a pas pu enregistrer le projet',
     fileMissing: assetId => `Le fichier ${assetId} est introuvable`,
+    notBackup: 'Ce fichier n’est pas une copie de secours Cyberdeck\u00a0: il ne contient pas de project.json',
+    backupMissingChapter: path => `Il manque ${path} dans la copie de secours`,
+    backupMissingFile: fileName => `Il manque le fichier ${fileName} dans la copie de secours`,
+    backupInvalidJson: path => `La copie de secours est endommagée\u00a0: ${path} n’est pas un JSON valide`,
+    backupInvalidDocument: (path, detail) => `La copie de secours est endommagée\u00a0: ${path} n’est pas valide (${detail})`,
+    backupOtherFolder: 'La copie de secours est endommagée\u00a0: son dossier ne porte pas le nom de son projet',
+    backupInvalidIdentifier: identifier => `La copie de secours est endommagée\u00a0: «\u00a0${identifier}\u00a0» n’est pas un identifiant valide`,
+    backupOtherChapter: path => `La copie de secours est endommagée\u00a0: ${path} contient un autre chapitre`,
+    backupDamagedFile: fileName => `${fileName} est endommagé dans la copie de secours`,
 }
 
 export const errorMessages = { en, fr }

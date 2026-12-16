@@ -136,6 +136,8 @@ const text = computed(() => appMessages[locale.value])
  */
 provideApp({
     name: 'Cyberdeck',
+    version: __APP_VERSION__,
+    isDevelopmentServer: import.meta.env.DEV,
     page,
     scheduler,
     aboutLinks: 'project',

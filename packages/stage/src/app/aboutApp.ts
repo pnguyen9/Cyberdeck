@@ -58,6 +58,10 @@ export interface AppPage {
 export interface AppOptions {
     /** `Cyberdeck` or `Datajack`. */
     name: string
+    /** The application's version, `__APP_VERSION__`. */
+    version: string
+    /** Whether the page comes from the development server, whose files change as they are edited: Vite's `import.meta.env.DEV`. */
+    isDevelopmentServer: boolean
     page: AppPage
     scheduler: Scheduler
     /**
@@ -115,7 +119,7 @@ const ABOUT_APP: InjectionKey<AboutApp> = Symbol('about-app')
 
 /**
  * Given once at the application's root. It provides:
- * - the application's version (`__APP_VERSION__`) and how the page runs, for its first screen and the
+ * - the application's version and how the page runs, for its first screen and the
  *   setting of its look;
  * - the application's own look, kept under `<name>:look` or `lookKeys`;
  * - the page's media queries, the system's facts and the full screen;
@@ -129,7 +133,7 @@ export function provideApp(options: AppOptions): AboutApp {
     const newVersion = ref<(() => void) | null>(null)
     let checkNewVersion = () => {}
 
-    if (!import.meta.env.DEV && isHosted(how) && page.serviceWorkers !== undefined) {
+    if (!options.isDevelopmentServer && isHosted(how) && page.serviceWorkers !== undefined) {
         keepOffline(
             page.serviceWorkers,
             `./${SERVICE_WORKER}`,
@@ -147,7 +151,7 @@ export function provideApp(options: AppOptions): AboutApp {
     }
     const about: AboutApp = {
         name: options.name,
-        version: __APP_VERSION__,
+        version: options.version,
         howItRuns: how,
         aboutLinks: aboutLinksOf(options.aboutLinks, how),
         keepSafe: options.keepSafe,

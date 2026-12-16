@@ -1,12 +1,10 @@
 import { checkChapterDocument } from '../format/checkDocuments'
 import type { ChapterDocument } from '../format/storyFormat'
+import { readArchiveDocument, type ArchiveEntries, type DocumentFault } from './archiveDocument'
 import { ArchiveError } from './archiveError'
-import { checkGameManifest, withDocumentPath } from './checkGameManifest'
+import { checkGameManifest, documentArchiveError } from './checkGameManifest'
 import { chapterPath, MANIFEST_PATH, scenePath, sha256, type GameArchive, type GameManifest } from './gameArchive'
-import { readZip, type ZipEntry } from './zip'
-
-/** An archive's files, by path. */
-type ArchiveEntries = ReadonlyMap<string, ZipEntry>
+import { readZip } from './zip'
 
 /**
  * Reads and checks a downloaded archive. Throws an error worded for the player when it cannot be
@@ -14,7 +12,7 @@ type ArchiveEntries = ReadonlyMap<string, ZipEntry>
  */
 export async function readGameArchive(bytes: Uint8Array<ArrayBuffer>): Promise<GameArchive> {
     const entries: ArchiveEntries = new Map(readZip(bytes).map(entry => [entry.path, entry]))
-    const manifest = checkGameManifest(await readJson(entries, MANIFEST_PATH))
+    const manifest = await readArchiveDocument(entries, MANIFEST_PATH, checkGameManifest, gameFault(MANIFEST_PATH))
     const chapters = await readDocuments(entries, manifest.chapters.filter(chapter => chapter.included).map(chapter => chapter.id), 'chapter')
     const scenes = await readDocuments(entries, manifest.project.sceneOrder, 'scene')
 
@@ -27,8 +25,7 @@ async function readDocuments(entries: ArchiveEntries, documentIds: readonly stri
 
     for (const documentId of documentIds) {
         const path = kind === 'chapter' ? chapterPath(documentId) : scenePath(documentId)
-        const value = await readJson(entries, path)
-        const document = withDocumentPath(path, () => checkChapterDocument(value, kind))
+        const document = await readArchiveDocument(entries, path, value => checkChapterDocument(value, kind), gameFault(path))
 
         if (document.id !== documentId) {
             throw new ArchiveError({ code: kind === 'chapter' ? 'otherChapter' : 'otherScene', path })
@@ -61,17 +58,16 @@ async function readAssetFiles(entries: ArchiveEntries, manifest: GameManifest): 
     return assetFiles
 }
 
-/** A file of the archive read as JSON: missing, the archive is no game. */
-async function readJson(entries: ArchiveEntries, path: string): Promise<unknown> {
-    const entry = entries.get(path)
-
-    if (entry === undefined) {
-        throw new ArchiveError({ code: 'notAGame', path })
-    }
-
-    try {
-        return JSON.parse(new TextDecoder().decode(await entry.read())) as unknown
-    } catch (error) {
-        throw error instanceof SyntaxError ? new ArchiveError({ code: 'invalidJson', path }) : error
+/** A document of a game refused: missing, the archive is no game. */
+function gameFault(path: string): (fault: DocumentFault) => ArchiveError {
+    return fault => {
+        switch (fault.code) {
+            case 'missing':
+                return new ArchiveError({ code: 'notAGame', path })
+            case 'invalidJson':
+                return new ArchiveError({ code: 'invalidJson', path })
+            case 'invalidDocument':
+                return documentArchiveError(path, fault.error)
+        }
     }
 }

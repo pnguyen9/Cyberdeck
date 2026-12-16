@@ -2446,3 +2446,23 @@ One line per task, added in the task's own commit.
   menu-buttons, minigame-minesweeper, names-timed-accessibility, panel-focus, player-settings, profiles-web, saves,
   scrollbars, state-edit, text, timed-choice-pause, touch. No desktop code changed. For the next audit: `usePlayer`'s
   return stays a long list of names the view takes one by one. Next: I4.
+- I4 done (this commit): stage untested logic and core archives. Tests for `useCoveredStage` (fake timers: the old
+  stage kept until the fade out covers the screen, the latest stage then, a fade in or a cover without a fade at once,
+  the timer cancelled with the scope), `useBackdropClose` (press and click both outside the box, on the dialog
+  itself, forgotten after the click) and the scroll edges (`followScrollEdges` over an `ObserveSize`, which
+  `useScrollEdges` takes from the new `useObserveSize`). The settings scope comes from `usePlayerControls`, tested.
+  One `archive/readArchiveDocument(entries, path, check, refuse)` (entry, JSON, check) for game archives and backups,
+  each wording a `DocumentFault` its own way (`gameFault`, `documentArchiveError`; `backupFault`). Backups fail with a
+  `BackupError` of typed codes (`notBackup`, `missingChapter`, `missingFile`, `invalidJson`, `invalidDocument`,
+  `otherFolder`, `invalidIdentifier`, `otherChapter`, `damagedFile`), worded in English and French by Cyberdeck's
+  `errorMessages` through `errorText`, tested. `provideApp` takes `version` and `isDevelopmentServer` in `AppOptions`,
+  given by each App.vue; `appVersion.d.ts` only declares `__APP_VERSION__`. No change of behaviour beyond backup
+  errors worded in the author's language. Tests: 2044 (17 new). Typecheck passes; `npm run lint` 0 warnings. Web
+  checks pass (19 run, port offset 7): app-look, editor-web, game-settings, library-web, many-options, map,
+  menu-buttons, online, partial-game, player-settings, profile-pin, profiles-web, project-from-game, sample-zip,
+  samples-shelf, screen-effects, scrollbars, shortcuts, stage-layers; app-look failed 4 of its contrast and custom-look
+  steps once in the full run (timing, 100 ms pauses) and passed alone twice. Desktop checks the change reaches, not
+  run here: cyberdeck-desktop, library-desktop (the App roots' options). For the next audit: ZIP-level `ArchiveError`s
+  (not a ZIP, damaged, locked) and game-archive errors still reach Cyberdeck in English, while Datajack words them in
+  French in its own `errorMessages.ts`; one shared wording of `ArchiveProblem` (in stage, the app's name as a
+  parameter) would serve both. Next: I5.

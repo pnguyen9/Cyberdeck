@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
     applyImport,
+    BackupError,
     assignAsset,
     createProject,
     createProjectBackup,
@@ -52,18 +53,36 @@ describe('project backups', () => {
         expect(backup.assetFiles.get('asset-street')).toEqual(new Uint8Array([1, 2, 3]))
     })
 
-    it('refuse what is not a backup, and damaged files', async () => {
+    it('refuse what is not a backup, and damaged files, with the problem for the author', async () => {
         const { project, chapters } = buildProject()
 
         await expect(readProjectBackup(await writeZip([{ path: 'game.json', bytes: new Uint8Array(), compress: false }], NOW)))
-            .rejects.toThrow('not a Cyberdeck backup')
+            .rejects.toEqual(new BackupError({ code: 'notBackup' }))
 
         const backup = await createProjectBackup(project, chapters, readAsset, NOW)
         const files = new Map(await Promise.all(readZip(backup).map(async entry => [entry.path, await entry.read()] as const)))
+        const chapterPath = `${project.id}/chapters/${required(chapters[0]).id}.json`
+        /** The backup with `changed` files replaced, and those named in `removed` taken out. */
+        const altered = (changed: ReadonlyMap<string, Uint8Array<ArrayBuffer>>, removed: readonly string[] = []) => writeZip(
+            [...new Map([...files, ...changed])].filter(([path]) => !removed.includes(path))
+                .map(([path, content]) => ({ path, bytes: content, compress: false })),
+            NOW,
+        )
+        const problemOf = async (bytes: Promise<Uint8Array<ArrayBuffer>>) => {
+            const error: unknown = await readProjectBackup(await bytes).catch((refused: unknown) => refused)
 
-        files.set(`${project.id}/assets/asset-street`, new Uint8Array([1]))
-        const damaged = await writeZip([...files].map(([path, content]) => ({ path, bytes: content, compress: false })), NOW)
+            return error instanceof BackupError ? error.problem : error
+        }
+        const text = (content: string) => new TextEncoder().encode(content)
 
-        await expect(readProjectBackup(damaged)).rejects.toThrow('street.png is damaged in the backup')
+        expect(await problemOf(altered(new Map([[`${project.id}/assets/asset-street`, new Uint8Array([1])]]))))
+            .toEqual({ code: 'damagedFile', fileName: 'street.png' })
+        expect(await problemOf(altered(new Map(), [`${project.id}/assets/asset-street`]))).toEqual({ code: 'missingFile', fileName: 'street.png' })
+        expect(await problemOf(altered(new Map(), [chapterPath]))).toEqual({ code: 'missingChapter', path: chapterPath })
+        expect(await problemOf(altered(new Map([[chapterPath, text('{')]])))).toEqual({ code: 'invalidJson', path: chapterPath })
+        expect(await problemOf(altered(new Map([[chapterPath, text('[]')]]))))
+            .toEqual({ code: 'invalidDocument', path: chapterPath, detail: 'chapter: expected an object' })
+        expect(await problemOf(altered(new Map([[chapterPath, required(files.get(`${project.id}/chapters/${required(chapters[1]).id}.json`))]]))))
+            .toEqual({ code: 'otherChapter', path: chapterPath })
     })
 })

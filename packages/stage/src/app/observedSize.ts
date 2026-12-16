@@ -53,7 +53,10 @@ export function followSize(observe: ObserveSize, element: WatchSource<HTMLElemen
  * the application's root provides, failing loudly when used outside it.
  */
 export function useObservedSize(element: WatchSource<HTMLElement | null | undefined>): Readonly<Ref<ElementSize | null>> {
-    const observe = injectProvided(OBSERVE_SIZE, 'size observer', INSIDE_APP)
+    return followSize(useObserveSize(), element)
+}
 
-    return followSize(observe, element)
+/** The observer the application's root provides, failing loudly when used outside it. */
+export function useObserveSize(): ObserveSize {
+    return injectProvided(OBSERVE_SIZE, 'size observer', INSIDE_APP)
 }

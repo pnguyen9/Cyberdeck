@@ -165,3 +165,14 @@ describe('what the game tells the player', () => {
         expect(withoutEndings.endingsLine.value).toBeNull()
     })
 })
+
+describe('the settings scope', () => {
+    it('is offered with the game\'s name when the application says whose the settings are', async () => {
+        expect((await playerOver(STORY, { settingsOf: 'game' })).controls.settingsScope.value).toEqual({ gameName: 'Test', isOwn: true })
+        expect((await playerOver(STORY, { settingsOf: 'profile' })).controls.settingsScope.value).toEqual({ gameName: 'Test', isOwn: false })
+    })
+
+    it('is not offered where the application does not say', async () => {
+        expect((await playerOver(STORY)).controls.settingsScope.value).toBeNull()
+    })
+})

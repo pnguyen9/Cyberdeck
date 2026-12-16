@@ -71,7 +71,6 @@ function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlay
 
 /** The player, which starts the game or resumes the save once its screen is drawn. */
 export function usePlayer(options: PlayerOptions) {
-    const { props } = options
     const surroundings = usePlayerSurroundings()
     const lessMotion = usePlayerLessMotion(options.settings)
     const game = usePlayerGame(options, surroundings, usePictureSurroundings(), () => controls.input, () => lessMotion.value)
@@ -107,8 +106,7 @@ export function usePlayer(options: PlayerOptions) {
         isFullscreen: fullscreen.isFullscreen, toggleFullscreen: fullscreen.toggleFullscreen, backlogLines: controls.backlogLines,
         openMap: controls.openMap, leave: controls.leave, openLog: controls.openLog, goBackTo: controls.goBackTo,
         pickCell: controls.pickCell, markCell: controls.markCell, gestures, touchSurroundings: gestures.touchSurroundings,
-        /** The Settings panel offers to keep the settings for this game alone, when the application says whether they are. */
-        settingsScope: computed(() => props.settingsOf === undefined ? null : { gameName: props.story.project.name, isOwn: props.settingsOf === 'game' }),
+        settingsScope: controls.settingsScope,
         lessMotion, scale, ...layout, ...shown,
     }
 }

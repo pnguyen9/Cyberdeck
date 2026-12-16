@@ -141,11 +141,13 @@ export function withDocumentPath<Result>(fileName: string, check: () => Result):
     try {
         return check()
     } catch (error) {
-        if (!(error instanceof DocumentError)) {
-            throw error
-        }
-        const code = error.path.endsWith('.formatVersion') ? 'newerFormat' : 'invalidDocument'
-
-        throw new ArchiveError({ code, path: fileName, detail: error.message })
+        throw error instanceof DocumentError ? documentArchiveError(fileName, error) : error
     }
+}
+
+/** A document of a game refused for a faulty field: a format version this player does not read means a newer game. */
+export function documentArchiveError(fileName: string, error: DocumentError): ArchiveError {
+    const code = error.path.endsWith('.formatVersion') ? 'newerFormat' : 'invalidDocument'
+
+    return new ArchiveError({ code, path: fileName, detail: error.message })
 }

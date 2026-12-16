@@ -41,6 +41,8 @@ export function usePlayerControls(
     const isMapOffered = computed(() => props.canOpenMap && (playerProgress.progress.value.points.length > 0 || props.canInspect))
     /** The journal is offered once the story shows the player anything. */
     const isJournalOffered = computed(() => hasJournal(props.story.project, session.remembered.value.endingIds))
+    /** The Settings panel offers to keep the settings for this game alone, when the application says whether they are. */
+    const settingsScope = computed(() => props.settingsOf === undefined ? null : { gameName: props.story.project.name, isOwn: props.settingsOf === 'game' })
     const menuFolding = useMenuFolding({
         settings,
         step: () => snapshot.value.step,
@@ -123,7 +125,7 @@ export function usePlayerControls(
     })
 
     return {
-        bindings, newGameQuestion, isMapOffered, isJournalOffered, menuFolding, backlogLines,
+        bindings, newGameQuestion, isMapOffered, isJournalOffered, settingsScope, menuFolding, backlogLines,
         openMap, leave, openLog, goBackTo, input, gestures,
         /** A tile of the grid picked: its counter takes its number. */
         pickCell: (number: number) => decide(() => runtime.pickCell(number)),
