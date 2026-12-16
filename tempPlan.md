@@ -581,6 +581,75 @@ Watch, not blocking: `openProject.ts` (670 lines) could lose its undo history (`
 languages, wrapLines, splitText, progress) hold no visible state; `usePlayback` size; SettingsGeneral's mix;
 `renderedElements` has no unit test (no DOM in tests), covered by web checks.
 
+### Closing phase A, gate audit #5 (2026-12-16, after H6): refactor tasks
+
+Two fresh reviewers (core and stage; cyberdeck, datajack and desktop) after H6: 0 import cycles over 734 files (type
+imports included), no upward or cross-app imports, browser globals only in `platform/` and the roots, no module state,
+presenters tested without mounting, 0 lint warnings. The gate does not pass: logic and wording left in some views,
+small untested rules, duplicated adapter and archive code. One task per fresh agent, in this order, then audit again.
+The "◆ if" / "◆ end" block labels in StoryTree stay English (script words, decided in H4).
+
+- I1 (M). Stage save picture: `platform/browserStagePictures.ts` repeats `SPRITE_MAXIMUM` (StageView.vue CSS),
+  `DEPTH_SCALES`/`DEPTH_ORDER` (`useStageView.ts` `DEPTH_STYLES`) and the cover colour (`StageLayers.vue`), and its
+  layout maths (sprite fit, feet line, facing mirror, depth sort) is untested: a pure tested
+  `player/stagePictureLayout(...)` returning draw steps, one shared depth/sprite table and `coverColour()` used by
+  `useStageView`, StageLayers and the adapter, which only replays the steps.
+- I2 (M). Stage views' commands and keys:
+  - `StatePanel.vue` emits name/memory/ending `HeldChange` objects in its template: `changeName`, `toggleMemory`,
+    `toggleEnding` on `useStatePanel`, tested. Its key rules (Escape closes, fields keep their keys, scroll keys stay)
+    and `SettingsScreen.vue`'s Escape: a presenter `pressKey` returning a `KeyUse` plus close, through `applyKeyUse`.
+  - `StageLayers.vue:39-52` picks shake or flash and the layer: chosen in `useCues`/`usePlayerGame`, StageLayers only
+    `animate(layer, animation)`, tested in `playerCues.test.ts`.
+- I3 (M). Stage templates:
+  - `PlayerView.vue` rules (grid start from the raw snapshot with `?? 1`, full-screen visible length, menu mounted,
+    quick menu style, end shown, `&& isHudShown` on six branches): computeds from `usePlayer`/`usePlayerScreen`, tested.
+  - `look/AppLookButton.vue`: `'cyberpunk'` hard-coded (also `appLook.ts:391`) → `DEFAULT_LOOK_PRESET`; swatches,
+    `isDefaultPreset`, `resetToDefault` and the worded contrast lines from `useAppLook`, tested.
+  - Cosmetic: AboutApp and AppLookButton repeat the open-dialog sequence (one `useModalDialog`); SaveLoadPanel's
+    save/load title ternary twice.
+- I4 (M). Stage untested logic and core archives:
+  - Tests for `playback/useCoveredStage.ts` (fake timers), `app/backdropClose.ts`, `app/useScrollEdges.ts`; the
+    `settingsScope` rule of `usePlayer.ts:82` into a tested presenter (`usePlayerControls`).
+  - `core/project/projectBackup.ts:48-65` repeats `archive/readGameArchive.ts`'s entry→JSON→check with English
+    `Error` sentences that reach the editor through `openProject.ts:106-112`: one shared archive JSON reader, backups
+    failing with typed codes worded by Cyberdeck's messages (French reread; run samples-shelf).
+  - Cosmetic: `app/aboutApp.ts` reads `import.meta.env.DEV` and `__APP_VERSION__` itself: pass them in `AppOptions`.
+- I5 (M). Editor storyboard views:
+  - `StoryboardInspector.vue:66-160` 8-way `v-else-if` chain building sentences (markers twice, `blockHow` twice,
+    `timeLimitMs / 1000`, `stagingOf` twice): a tested `inspectorContent(...)` in `storyboardInspector.ts` returning a
+    worded tagged union; the template switches on its kind.
+  - `StoryboardCard.vue` copies its three marks blocks and calls each mark twice; the block title rule is repeated in
+    `StoryboardGrid.vue:86`: `blockTitle` and `blockMarks` in `cardText.ts`, one `v-for`.
+  - `StoryTree.vue:32-54,154` view model (`textOf`, `numberOf`, `items`, `branchesOf`, `stateClasses`, card/marker
+    class): a pure tested `treeRows(...)`. `StoryboardGrid.vue:54-58` drop rule (last path entry, index shift) into
+    `useStoryboardMoves.dropOnPath`, tested. Cosmetic: StoryTree's double blank line.
+- I6 (M). Editor other views:
+  - `ShortcutsPanel.vue` groups and the conflict sentence: `groups`, `pendingText` in `useShortcutsPanel`, tested.
+  - `ProjectEditor.vue:202-228` the add/rename language choice three times and the backup help size;
+    `ExportTab.vue:146` size text: `languageForm`, `backupHelp` from `useProjectEditor`, size text from `useExportTab`.
+  - `languageName(code, locale) ?? code` seven times (useImportTab, useExportTab, useProjectEditor,
+    useProjectsScreen, useStoryCards ×2, StoryboardTab template; datajack libraryCards the same shape): one
+    `languageNameOrCode`, StoryboardTab's hollow-chapter note worded by `useStoryboardBoard`.
+  - `projects/unsavedChanges.ts:14-21` leave guard untested: a pure tested `leaveGuardOf(hasChanges, ask)`.
+  - Cosmetic: `TagTextEditor.vue:97` filters templates by group (export `TAG_TEMPLATES_BY_GROUP`); CastTab's
+    missing/present class seven times (`isMissing` from `useCastTab` or a `FileStatus` component); single-choice label
+    ternaries in StoryLevel, StoryboardToolbar, StoryboardEditorPanel as presenter labels.
+- I7 (M). Datajack and shared adapters:
+  - The two IndexedDB adapters (`cyberdeck platform/indexedDbProjectStore.ts`, `datajack platform/indexedDbLibraryStorage.ts`)
+    repeat the transaction runner, the prefix key range and the object-URL cache: `transactionRunner`,
+    `keysStartingWith`, `createObjectUrlCache` in stage `platform/`, used by both.
+  - `profiles/profileFile.ts` (531 lines) holds the file format and the `createProfileTransfer` service: split into
+    `profileFile.ts` and `profileTransfer.ts`, tests split to match.
+  - `App.vue:139` look keys rule: a tested `lookKeysOf(profileId)` in `profiles/profileKeys.ts`.
+  - Cosmetic: LandscapeOffer's `ask === 'turn'` three times (`isTurnRequest`, `offerText` from `useLandscapeOffer`);
+    GalleryView's `escapeKey` from `useGallery`; desktop-bridge adapters (`desktopProjectStore`, `desktopProfileStore`,
+    `desktopLibraryStorage`) into `platform/`.
+
+Judged acceptable by the reviewers: views building small adapters over their own template refs and passing them to the
+presenter; core's archive using `crypto.subtle.digest` and the compression streams (deterministic, in browsers and Node
+alike). Missing lint guards are phase B's (already listed above). A cycle-check script was written for this audit
+(type imports and package `exports` followed); B's guard replaces it.
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
