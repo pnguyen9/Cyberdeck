@@ -1,6 +1,8 @@
 import { journalOf, type Journal, type PlayableStory, type PlayerSnapshot } from '@cyberdeck/core'
 import { computed, type ComputedRef } from 'vue'
+import { scrollingKeyUse } from '../app/useDialogFocus'
 import type { PlayerMessages } from '../i18n/playerMessages'
+import type { KeyUse } from '../input/keyUse'
 
 export interface JournalPanelDependencies {
     story: () => PlayableStory
@@ -15,6 +17,8 @@ export interface JournalPanel {
     isEmpty: ComputedRef<boolean>
     /** The endings' heading, with how many were reached of all of them. Null while the endings are not shown. */
     endingsHeading: ComputedRef<string | null>
+    /** The keys scrolling the entries stay the journal's: none of them reaches the story behind. */
+    pressKey: (code: string) => KeyUse
 }
 
 /**
@@ -32,5 +36,6 @@ export function useJournalPanel(dependencies: JournalPanelDependencies): Journal
 
             return endings === null ? null : dependencies.messages().endingsReached(endings.reached.length, endings.total)
         }),
+        pressKey: scrollingKeyUse,
     }
 }

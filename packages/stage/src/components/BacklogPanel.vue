@@ -4,7 +4,8 @@ import { useKeyName } from '../input/useKeyName'
 import { backlogMessages } from '../i18n/backlogMessages'
 import { useMessages } from '../i18n/locale'
 import { useFocusedElement } from '../app/focusedElement'
-import { focusAndReveal, keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
+import { focusAndReveal, useDialogFocus } from '../app/useDialogFocus'
+import { applyKeyUse } from '../input/keyUse'
 import { useBacklogPanel, type BacklogLine } from '../player/useBacklogPanel'
 
 /**
@@ -35,9 +36,8 @@ onMounted(() => {
  */
 useDialogFocus(() => list.value)
 
-/** The keys that move through the log stay the log's: none of them reaches the story behind. */
 function onKeydown(event: KeyboardEvent) {
-    keepScrollingKeys(event)
+    applyKeyUse(event, backlog.pressKey(event.code))
     const buttons = lineButtons.value ?? []
     const shownList = list.value
 

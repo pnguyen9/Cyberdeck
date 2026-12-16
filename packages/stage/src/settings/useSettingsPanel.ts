@@ -1,4 +1,5 @@
 import { computed, inject, provide, readonly, ref, type InjectionKey, type Ref } from 'vue'
+import { scrollingKeyUse } from '../app/useDialogFocus'
 import { PLAYER_ACTIONS, type InputBinding, type PlayerAction } from '../input/bindings'
 import type { KeyboardLayout } from '../input/keyboardLayout'
 import type { settingsMessages } from '../i18n/settingsMessages'
@@ -182,6 +183,8 @@ export function useSettingsPanel(dependencies: SettingsPanelDependencies) {
         resetKeys: rebinding.resetKeys,
         resetSpeedAndVolumes: () => { update(defaultsOf(GENERAL_SETTINGS)) },
         resetAccessibility: () => { update(defaultsOf(ACCESSIBILITY_SETTINGS)) },
+        /** The keys scrolling a category stay the panel's: none of them reaches the story behind. */
+        pressKey: scrollingKeyUse,
     }
 }
 

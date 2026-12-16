@@ -1,5 +1,6 @@
 import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
-import { SCROLLING_KEYS, steppedIndex } from '../app/useDialogFocus'
+import { SCROLLING_KEYS, scrollingKeyUse, steppedIndex } from '../app/useDialogFocus'
+import type { KeyUse } from '../input/keyUse'
 import { textRuns, type StyledPart } from '../textRuns'
 
 /** A line of the log: a page read, or an option picked (`isChoice`), and the stop it goes back to. */
@@ -41,6 +42,8 @@ export interface BacklogPanel {
     onLineFocus: (index: number) => void
     /** The line a key moves the keyboard to. Null for a key the log leaves to the list. */
     lineToFocus: (code: string, lines: BacklogLinesOnScreen) => number | null
+    /** The keys that move through the log stay the log's: none of them reaches the story behind. */
+    pressKey: (code: string) => KeyUse
 }
 
 /**
@@ -91,6 +94,7 @@ export function useBacklogPanel(dependencies: BacklogPanelDependencies): Backlog
             tabLineIndex.value = index
         },
         lineToFocus,
+        pressKey: scrollingKeyUse,
     }
 }
 

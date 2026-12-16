@@ -1,4 +1,5 @@
 import { nextTick, onBeforeUnmount, onMounted } from 'vue'
+import type { KeyUse } from '../input/keyUse'
 import { useFocusedElement } from './focusedElement'
 
 /**
@@ -39,13 +40,11 @@ export function useDialogFocus(initialTarget: () => HTMLElement | null | undefin
 export const SCROLLING_KEYS: ReadonlySet<string> = new Set(['ArrowUp', 'ArrowDown', 'PageUp', 'PageDown', 'Home', 'End'])
 
 /**
- * Keeps the scrolling keys pressed in a panel for the panel: a player who gave one of them to an
- * action (the log, going back) does not also have it done to the story behind.
+ * Keeps the scrolling keys pressed in a panel for the panel, scrolling it: a player who gave one of
+ * them to an action (the log, going back) does not also have it done to the story behind.
  */
-export function keepScrollingKeys(event: KeyboardEvent): void {
-    if (SCROLLING_KEYS.has(event.code)) {
-        event.stopPropagation()
-    }
+export function scrollingKeyUse(code: string): KeyUse {
+    return SCROLLING_KEYS.has(code) ? 'contained' : 'unused'
 }
 
 /** Focuses an element of a list and scrolls the list just enough to show it. */

@@ -1,45 +1,27 @@
 <script setup lang="ts">
-import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { useTemplateRef } from 'vue'
 import { useAboutApp } from '../app/aboutApp'
-import { useBackdropClose } from '../app/backdropClose'
+import { useModalDialog } from '../app/modalDialog'
 import { useLocale, useMessages } from '../i18n/locale'
 import { lookMessages } from '../i18n/lookMessages'
-import {
-    BORDER_KINDS,
-    FONT_CHOICES,
-    FONT_STACKS,
-    LOOK_PRESETS,
-    lookVariables,
-    PRESET_LOOKS,
-    type AppLook,
-    type LookPreset,
-} from './appLook'
+import { BORDER_KINDS, FONT_CHOICES, FONT_STACKS, LOOK_PRESETS, type AppLook } from './appLook'
 import { useAppLook } from './appLookState'
+import { useLookSetting } from './useLookSetting'
 import ColourField from './ColourField.vue'
 
 defineOptions({ inheritAttrs: false })
 /** The button opening the setting of the application's own look, and the setting, over the screen. */
-const { look, custom, preset, contrasts, change, changeCorner, pickPreset, refreshContrasts } = useAppLook()
+const appLook = useAppLook()
+const { look, custom, preset, change, changeCorner, pickPreset, refreshContrasts } = appLook
 const appName = useAboutApp()?.name ?? ''
 const locale = useLocale()
 const text = useMessages(lookMessages)
-const dialog = useTemplateRef<HTMLDialogElement>('dialog')
-const backdrop = useBackdropClose(dialog)
-const isOpen = ref(false)
-
-/** Each preset's button wears it, as the page behind the screens would. */
-const PRESET_SWATCHES = Object.fromEntries(LOOK_PRESETS.map(name => [name, lookVariables(PRESET_LOOKS[name])])) as
-    Record<LookPreset, Record<string, string>>
-const customSwatch = computed(() => custom.value === null ? null : lookVariables(custom.value))
-
-const number = computed(() => new Intl.NumberFormat(locale.value, { maximumFractionDigits: 1 }))
-
-async function open() {
-    refreshContrasts()
-    isOpen.value = true
-    await nextTick()
-    dialog.value?.showModal()
-}
+const { presetSwatches, customSwatch, isDefault, isDefaultPreset, resetToDefault, contrastLines } = useLookSetting({
+    look: appLook,
+    messages: () => text.value,
+    locale: () => locale.value,
+})
+const { isOpen, backdrop, open, close, onClose } = useModalDialog(useTemplateRef<HTMLDialogElement>('dialog'), { beforeOpen: refreshContrasts })
 
 function onDialogClick(event: MouseEvent) {
     backdrop.onClick(event)
@@ -59,7 +41,7 @@ function onDialogClick(event: MouseEvent) {
         ref="dialog"
         class="app-look"
         aria-labelledby="app-look-title"
-        @close="isOpen = false"
+        @close="onClose"
         @pointerdown="backdrop.onPointerDown"
         @click="onDialogClick"
         @change="refreshContrasts"
@@ -70,7 +52,7 @@ function onDialogClick(event: MouseEvent) {
             <button
                 type="button"
                 class="button"
-                @click="dialog?.close()"
+                @click="close"
             >{{ text.close }}</button>
         </header>
         <p class="look-muted">{{ text.onlyApp(appName) }}</p>
@@ -92,10 +74,10 @@ function onDialogClick(event: MouseEvent) {
             >
                 <span
                     class="swatch look-swatch"
-                    :style="PRESET_SWATCHES[name]"
+                    :style="presetSwatches[name]"
                     aria-hidden="true"
                 ><span>Aa</span></span>
-                <span>{{ text.presetNames[name] }}<template v-if="name === 'cyberpunk'"> ({{ text.byDefault }})</template></span>
+                <span>{{ text.presetNames[name] }}<template v-if="isDefault(name)"> ({{ text.byDefault }})</template></span>
             </button>
             <button
                 v-if="custom !== null && customSwatch !== null"
@@ -216,26 +198,26 @@ function onDialogClick(event: MouseEvent) {
 
         <p
             class="contrast"
-            :class="{ low: contrasts.isTextLow || contrasts.isBorderLow }"
+            :class="{ low: contrastLines.isLow }"
             role="status"
         >
-            {{ text.contrast(number.format(contrasts.text), number.format(contrasts.accent)) }}
-            <template v-if="contrasts.border !== null">{{ text.borderContrast(number.format(contrasts.border)) }}</template>
-            <template v-if="contrasts.isTextLow"><br>{{ text.lowContrast }}</template>
-            <template v-if="contrasts.isBorderLow"><br>{{ text.lowBorders }}</template>
+            <template
+                v-for="(line, index) in contrastLines.lines"
+                :key="index"
+            ><br v-if="index > 0">{{ line }}</template>
         </p>
 
         <footer class="look-footer">
             <button
                 type="button"
                 class="button"
-                :disabled="preset === 'cyberpunk'"
-                @click="pickPreset('cyberpunk')"
+                :disabled="isDefaultPreset"
+                @click="resetToDefault"
             >{{ text.backToDefault }}</button>
             <button
                 type="button"
                 class="button primary"
-                @click="dialog?.close()"
+                @click="close"
             >{{ text.close }}</button>
         </footer>
     </dialog>

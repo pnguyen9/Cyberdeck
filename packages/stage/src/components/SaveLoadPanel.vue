@@ -3,14 +3,16 @@ import { useTemplateRef } from 'vue'
 import { useKeyName } from '../input/useKeyName'
 import { useMessages } from '../i18n/locale'
 import { saveLoadMessages } from '../i18n/saveLoadMessages'
-import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
+import { useDialogFocus } from '../app/useDialogFocus'
+import { applyKeyUse } from '../input/keyUse'
 import type { SlotSummary } from '../player/useSaves'
+import { useSaveLoadPanel } from '../player/useSaveLoadPanel'
 
 /**
  * - `file`: the playthrough as a file to download, when saving.
  * - `showsKeys`: the close button shows its key, as the player's settings ask.
  */
-defineProps<{
+const props = defineProps<{
     mode: 'save' | 'load'
     slots: SlotSummary[]
     file?: { url: string; name: string } | null
@@ -20,6 +22,7 @@ const emit = defineEmits<{ close: []; pick: [slot: string] }>()
 
 const text = useMessages(saveLoadMessages)
 const escapeKey = useKeyName('Escape')
+const { title, pressKey } = useSaveLoadPanel({ mode: () => props.mode, messages: () => text.value })
 /** The panel opens on the first slot that can be picked. With none, it opens on its Close button. */
 const slotButtons = useTemplateRef<HTMLButtonElement[]>('slotButtons')
 const closeButton = useTemplateRef<HTMLButtonElement>('closeButton')
@@ -31,13 +34,13 @@ useDialogFocus(() => slotButtons.value?.find(button => !button.disabled) ?? clos
     <div
         class="overlay"
         role="dialog"
-        :aria-label="mode === 'save' ? text.save : text.load"
+        :aria-label="title"
         @click.stop
         @wheel.stop
-        @keydown="keepScrollingKeys"
+        @keydown="event => applyKeyUse(event, pressKey(event.code))"
     >
         <header class="overlay-header">
-            <h2>{{ mode === 'save' ? text.save : text.load }}</h2>
+            <h2>{{ title }}</h2>
             <button
                 ref="closeButton"
                 class="close-button"

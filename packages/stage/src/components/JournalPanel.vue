@@ -4,7 +4,8 @@ import { useTemplateRef } from 'vue'
 import { useKeyName } from '../input/useKeyName'
 import { useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
-import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
+import { useDialogFocus } from '../app/useDialogFocus'
+import { applyKeyUse } from '../input/keyUse'
 import { useJournalPanel } from '../player/useJournalPanel'
 
 /**
@@ -17,7 +18,7 @@ const props = defineProps<{ story: PlayableStory; snapshot: PlayerSnapshot; endi
 const emit = defineEmits<{ close: [] }>()
 const text = useMessages(playerMessages)
 const escapeKey = useKeyName('Escape')
-const { journal, isEmpty, endingsHeading } = useJournalPanel({
+const { journal, isEmpty, endingsHeading, pressKey } = useJournalPanel({
     story: () => props.story,
     snapshot: () => props.snapshot,
     endingIds: () => props.endingIds,
@@ -36,7 +37,7 @@ useDialogFocus(() => entries.value)
         :aria-label="text.journal"
         @click.stop
         @wheel.stop
-        @keydown="keepScrollingKeys"
+        @keydown="event => applyKeyUse(event, pressKey(event.code))"
     >
         <header class="overlay-header">
             <h2 id="journal-title">{{ text.journal }}</h2>

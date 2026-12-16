@@ -59,15 +59,16 @@ const endScreen = useTemplateRef<InstanceType<typeof EndScreen>>('endScreen')
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
 const quickMenu = useTemplateRef<{ $el: HTMLElement }>('quickMenu')
 const {
-    text, scheduler, catalog, remembered, changeHeld, panels, openPanel, isStateShown, snapshot, drawnStage, page, choice, choose, visibleLength,
+    text, scheduler, catalog, remembered, changeHeld, panels, openPanel, isStateShown, snapshot, drawnStage, choose, visibleLength,
     isTypingComplete, isAuto, isSkipping, titleCard, choiceTime, errorMessage, isGameLocked, canGoBackNow, isHudShown, goBack, toggleSkipping,
-    playingVideo, endVideo, musicVolume, lockedNote, announcement, endingName, endWords, speakerName, speakerX, pageStyles, fullScreenPages,
-    boxClasses, boxFrame, plateFrame, pagePlate, chapterTitleClasses, endingClasses, gauges, notice, grid, endingsLine, slotSummaries, saveFile,
-    openSlots, pickSlot, asked, typedName, answer, askedNumber, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken, answerNumber,
+    playingVideo, endVideo, musicVolume, lockedNote, announcement, endingName, endWords, speakerName, speakerX, pageStyles,
+    boxClasses, boxFrame, plateFrame, pagePlate, chapterTitleClasses, endingClasses, notice, endingsLine, slotSummaries, saveFile,
+    openSlots, pickSlot, typedName, answer, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken, answerNumber,
     isConfirmingNewGame, isToBeContinued, startNewGame, cancelNewGame, isMenuFolded, running, fromMenu, autoFromMenu, toggleMenu, escapeKey,
     bindings, isMapOffered, isJournalOffered, isFullscreen, toggleFullscreen, backlogLines, openMap, leave, openLog, goBackTo, pickCell, markCell,
-    gestures, touchSurroundings, settingsScope, lessMotion, scale, interfaceScale, interfaceStage, boxWidth, menuRight, textScale, quickMenuBottom,
-    quickMenuTop, quickMenuTopLeft, gridArea, measureGauges,
+    gestures, touchSurroundings, settingsScope, lessMotion, scale, interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom,
+    quickMenuTop, quickMenuTopLeft, gridArea, measureGauges, gauges, fullScreenText, page, gridCaption, choice, grid, asked, askedNumber,
+    isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
 } = usePlayer({
     props,
     settings,
@@ -123,7 +124,7 @@ const {
                 :music-volume="musicVolume"
             >
                 <GaugePanel
-                    v-if="gauges.length > 0 && isHudShown"
+                    v-if="gauges.length > 0"
                     :gauges="gauges"
                     :less-motion="lessMotion"
                     @sizes="measureGauges"
@@ -139,14 +140,14 @@ const {
             />
             <!-- Kept while hidden under a panel: shown again, it leaves the focus where closing the panel put it. -->
             <FullScreenText
-                v-if="fullScreenPages !== null && fullScreenPages.length > 0"
+                v-if="fullScreenText !== null"
                 v-show="isHudShown"
-                :pages="fullScreenPages"
-                :visible-length="page === null ? Number.POSITIVE_INFINITY : visibleLength"
+                :pages="fullScreenText.pages"
+                :visible-length="fullScreenText.visibleLength"
                 :is-complete="isTypingComplete"
             />
             <TextBox
-                v-else-if="page !== null && isHudShown"
+                v-else-if="page !== null"
                 ref="textBox"
                 :speaker="speakerName"
                 :text="page.text"
@@ -166,11 +167,11 @@ const {
             />
             <!-- A grid's caption, its values filled in: the text box keeps it in view while the grid waits, without the mark to go on. -->
             <TextBox
-                v-else-if="grid?.grid.caption !== undefined && isHudShown"
+                v-else-if="gridCaption !== null"
                 ref="textBox"
                 :speaker="null"
-                :text="grid.grid.caption"
-                :visible-length="grid.grid.caption.length"
+                :text="gridCaption"
+                :visible-length="gridCaption.length"
                 :is-complete="false"
                 :stage-width="interfaceStage.width"
                 :box-width="boxWidth"
@@ -180,7 +181,7 @@ const {
                 :box-frame="boxFrame"
             />
             <ChoiceMenu
-                v-if="choice !== null && isHudShown"
+                v-if="choice !== null"
                 :key="choice.id"
                 :choice="choice"
                 :time="choiceTime"
@@ -188,12 +189,12 @@ const {
                 @choose="choose"
             />
             <GridMenu
-                v-if="grid !== null && isHudShown"
+                v-if="grid !== null"
                 :key="grid.grid.id"
                 :grid="grid.grid"
                 :items="grid.items"
                 :catalog="catalog"
-                :start="snapshot.counters[grid.grid.counterId] ?? 1"
+                :start="grid.start"
                 :bindings="bindings"
                 :area="gridArea"
                 :touch-surroundings="touchSurroundings"
@@ -201,7 +202,7 @@ const {
                 @mark="markCell"
             />
             <AskForm
-                v-if="asked !== null && isHudShown"
+                v-if="asked !== null"
                 v-model="typedName"
                 field-id="asked-name"
                 :label="asked.name"
@@ -211,7 +212,7 @@ const {
                 @answer="answer"
             />
             <AskForm
-                v-if="askedNumber !== null && isHudShown"
+                v-if="askedNumber !== null"
                 v-model="typedNumber"
                 field-id="asked-number"
                 :label="askedNumber.counter.name"
@@ -226,11 +227,11 @@ const {
             />
             <!-- Kept while a panel is open, hidden, so that closing the panel gives the focus back to the button that opened it. -->
             <QuickMenu
-                v-if="isHudShown || openPanel !== 'none'"
+                v-if="isQuickMenuMounted"
                 v-show="isHudShown"
                 ref="quickMenu"
-                :class="{ low: fullScreenPages !== null }"
-                :style="{ '--menu-right': `${menuRight}px`, ...fullScreenPages === null ? { bottom: `${quickMenuBottom}px` } : {} }"
+                :class="{ low: isQuickMenuLow }"
+                :style="quickMenuStyle"
                 :bindings="bindings"
                 :shows-keys="settings.showKeys"
                 :menu-buttons="settings.menuButtons"
@@ -309,7 +310,7 @@ const {
                 :title-classes="chapterTitleClasses"
             />
             <EndScreen
-                v-if="snapshot.step.type === 'end' || errorMessage !== null"
+                v-if="isEndShown"
                 ref="endScreen"
                 :error-message="errorMessage"
                 :ending-name="endingName"

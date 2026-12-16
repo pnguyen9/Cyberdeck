@@ -124,7 +124,9 @@ export const PRESET_LOOKS: Readonly<Record<LookPreset, AppLook>> = {
     },
 }
 
-export const DEFAULT_APP_LOOK: AppLook = PRESET_LOOKS.cyberpunk
+/** The preset the apps wear until another look is chosen. */
+export const DEFAULT_LOOK_PRESET: LookPreset = 'cyberpunk'
+export const DEFAULT_APP_LOOK: AppLook = PRESET_LOOKS[DEFAULT_LOOK_PRESET]
 
 /** The preset a look is, unchanged. Null once anything was changed in depth. */
 export function presetOf(look: AppLook): LookPreset | null {
@@ -388,7 +390,7 @@ export function lookVariables(look: AppLook, preset: LookPreset | null = presetO
     for (const [name, colour] of Object.entries(SIGNAL_COLOURS)) {
         variables[`--look-${name}`] = readableOver(colour, ground)
     }
-    return preset === 'cyberpunk' ? { ...variables, ...CYBERPUNK_SHADES } : variables
+    return preset === DEFAULT_LOOK_PRESET ? { ...variables, ...CYBERPUNK_SHADES } : variables
 }
 
 /** What a page shows of a look: its custom properties, its name, and the colour of the browser's bar. */

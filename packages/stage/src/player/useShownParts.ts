@@ -1,0 +1,98 @@
+import { computed, type ComputedRef } from 'vue'
+import type { AskedName, PlayerSnapshot, PlayerStep, ShownGauge, StoredPage } from '@cyberdeck/core'
+import type { AskedNumber } from './useAskedNumber'
+import type { PlayerPanel } from './usePanels'
+import type { FullScreenPage } from './usePlayerScreen'
+
+type ShownChoice = Extract<PlayerStep, { type: 'choice' }>['choice']
+type GridStep = Extract<PlayerStep, { type: 'grid' }>
+
+export interface ShownPartsDependencies {
+    snapshot: () => PlayerSnapshot
+    /** Whether the text, the choices and the menu show: see `Playback.isHudShown`. */
+    isHudShown: () => boolean
+    openPanel: () => PlayerPanel
+    page: () => StoredPage | null
+    visibleLength: () => number
+    errorMessage: () => string | null
+    fullScreenPages: () => FullScreenPage[] | null
+    choice: () => ShownChoice | null
+    grid: () => GridStep | null
+    asked: () => AskedName | null
+    askedNumber: () => AskedNumber | null
+    gauges: () => ShownGauge[]
+    /** How far from the stage's right edge the quick menu stands, and from its bottom under a text box. */
+    menuRight: () => number
+    quickMenuBottom: () => number
+}
+
+/** Full-screen text, with how much of its last page is typed. */
+export interface ShownFullScreenText {
+    pages: FullScreenPage[]
+    visibleLength: number
+}
+
+/** A grid, with the number its counter starts it at. */
+export interface ShownGrid extends GridStep {
+    start: number
+}
+
+export interface ShownParts {
+    /** The gauges over the stage: none while the HUD is hidden. */
+    gauges: ComputedRef<ShownGauge[]>
+    /**
+     * Full-screen text, null in a text box. Its pages show whole between pages, once the story moved on
+     * to a choice or a question. Kept while the HUD is hidden: the view only hides it.
+     */
+    fullScreenText: ComputedRef<ShownFullScreenText | null>
+    /** The page in the text box, null while the HUD is hidden. */
+    page: ComputedRef<StoredPage | null>
+    /** A grid's caption, kept in the text box while the grid waits. */
+    gridCaption: ComputedRef<string | null>
+    choice: ComputedRef<ShownChoice | null>
+    grid: ComputedRef<ShownGrid | null>
+    asked: ComputedRef<AskedName | null>
+    askedNumber: ComputedRef<AskedNumber | null>
+    /** The quick menu stays mounted under an open panel, hidden, so that closing the panel can give the focus back to its button. */
+    isQuickMenuMounted: ComputedRef<boolean>
+    /** Over full-screen text the menu sits low, in its corner; under a text box, above it. */
+    isQuickMenuLow: ComputedRef<boolean>
+    quickMenuStyle: ComputedRef<Record<string, string>>
+    /** The end screen: at the story's end, or when the story failed. */
+    isEndShown: ComputedRef<boolean>
+}
+
+/** Which of the player's parts show over the stage, and what each shows, as the HUD and the panels allow. */
+export function useShownParts(dependencies: ShownPartsDependencies): ShownParts {
+    const { isHudShown } = dependencies
+    /** A part of the HUD: null while the HUD is hidden. */
+    const inHud = <Part>(part: () => Part | null) => computed(() => isHudShown() ? part() : null)
+    const grid = inHud(dependencies.grid)
+    const isFullScreen = computed(() => dependencies.fullScreenPages() !== null)
+
+    return {
+        gauges: computed(() => isHudShown() ? dependencies.gauges() : []),
+        fullScreenText: computed(() => {
+            const pages = dependencies.fullScreenPages()
+
+            return pages === null || pages.length === 0
+                ? null
+                : { pages, visibleLength: dependencies.page() === null ? Number.POSITIVE_INFINITY : dependencies.visibleLength() }
+        }),
+        page: inHud(dependencies.page),
+        gridCaption: computed(() => grid.value?.grid.caption ?? null),
+        choice: inHud(dependencies.choice),
+        grid: computed(() => grid.value === null
+            ? null
+            : { ...grid.value, start: dependencies.snapshot().counters[grid.value.grid.counterId] ?? 1 }),
+        asked: inHud(dependencies.asked),
+        askedNumber: inHud(dependencies.askedNumber),
+        isQuickMenuMounted: computed(() => isHudShown() || dependencies.openPanel() !== 'none'),
+        isQuickMenuLow: isFullScreen,
+        quickMenuStyle: computed(() => ({
+            '--menu-right': `${String(dependencies.menuRight())}px`,
+            ...isFullScreen.value ? {} : { bottom: `${String(dependencies.quickMenuBottom())}px` },
+        })),
+        isEndShown: computed(() => dependencies.snapshot().step.type === 'end' || dependencies.errorMessage() !== null),
+    }
+}

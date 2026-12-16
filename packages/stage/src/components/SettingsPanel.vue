@@ -7,7 +7,8 @@ import { settingsMessages } from '../i18n/settingsMessages'
 import type { PlayerSettings } from '../settings/playerSettings'
 import { provideSettingsPanel, SETTINGS_CATEGORIES, useSettingsPanel } from '../settings/useSettingsPanel'
 import { useKeyName } from '../input/useKeyName'
-import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
+import { useDialogFocus } from '../app/useDialogFocus'
+import { applyKeyUse } from '../input/keyUse'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import SettingsAccessibility from './SettingsAccessibility.vue'
 import SettingsControls from './SettingsControls.vue'
@@ -32,7 +33,7 @@ const keyboardLayout = useKeyboardLayout()
 const text = useMessages(settingsMessages)
 const escapeKey = useKeyName('Escape')
 const surroundings = usePlayerSurroundings()
-const { category, chooseCategory, categoryLabel, notice } = provideSettingsPanel(useSettingsPanel({
+const { category, chooseCategory, categoryLabel, notice, pressKey } = provideSettingsPanel(useSettingsPanel({
     settings,
     text: () => text.value,
     layout: () => keyboardLayout.value,
@@ -58,7 +59,7 @@ useDialogFocus(() => categoryArea.value)
         @click.stop
         @wheel.stop
         @contextmenu.stop.prevent
-        @keydown="keepScrollingKeys"
+        @keydown="event => applyKeyUse(event, pressKey(event.code))"
     >
         <header class="overlay-header">
             <h2>{{ text.settings }}</h2>

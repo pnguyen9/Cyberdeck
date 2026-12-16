@@ -185,4 +185,11 @@ describe('the journal', () => {
         expect(journal.journal.value.entries).toEqual([{ id: 'clues', name: 'Clues', kind: 'decision', items: ['Map'] }])
         expect(journal.endingsHeading.value).toBe('Endings reached: 1 of 2')
     })
+
+    it('keeps the scrolling keys for its entries, scrolling them, and leaves the others to the story', () => {
+        const journal = journalOver(STORY, snapshotOf({}))
+
+        expect(journal.pressKey('ArrowDown')).toBe('contained')
+        expect(journal.pressKey('Escape')).toBe('unused')
+    })
 })

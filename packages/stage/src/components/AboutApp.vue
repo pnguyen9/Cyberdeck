@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { nextTick, ref, useTemplateRef } from 'vue'
+import { useTemplateRef } from 'vue'
 import { DOWNLOADS_ADDRESS, GUIDE_ADDRESS, LICENSE_ADDRESS, REPOSITORY_ADDRESS, useAboutApp } from '../app/aboutApp'
-import { useBackdropClose } from '../app/backdropClose'
+import { useModalDialog } from '../app/modalDialog'
 import { isHosted } from '../app/howItRuns'
 import { aboutMessages } from '../i18n/aboutMessages'
 import { useLocale, useMessages } from '../i18n/locale'
@@ -13,21 +13,8 @@ import { useLocale, useMessages } from '../i18n/locale'
 const about = useAboutApp()
 const text = useMessages(aboutMessages)
 const locale = useLocale()
-const isOpen = ref(false)
-const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const opener = useTemplateRef<HTMLButtonElement>('opener')
-const backdrop = useBackdropClose(dialog)
-
-async function open() {
-    isOpen.value = true
-    await nextTick()
-    dialog.value?.showModal()
-}
-
-function onClose() {
-    isOpen.value = false
-    opener.value?.focus()
-}
+const { isOpen, backdrop, open, close, onClose } = useModalDialog(useTemplateRef<HTMLDialogElement>('dialog'), { afterClose: () => opener.value?.focus() })
 </script>
 
 <template>
@@ -112,7 +99,7 @@ function onClose() {
             <button
                 class="button close"
                 type="button"
-                @click="dialog?.close()"
+                @click="close"
             >{{ text.close }}</button>
         </dialog>
     </footer>

@@ -9,7 +9,7 @@ import {
     type PlayerSnapshot,
 } from '@cyberdeck/core'
 import { computed, ref, type ComputedRef } from 'vue'
-import { SCROLLING_KEYS } from '../app/useDialogFocus'
+import { scrollingKeyUse } from '../app/useDialogFocus'
 import type { PlayerMessages } from '../i18n/playerMessages'
 import type { KeyUse } from '../input/keyUse'
 
@@ -137,7 +137,7 @@ export function useStatePanel(dependencies: StatePanelDependencies): StatePanel 
             dependencies.close()
             return 'kept'
         }
-        return press.isInField || SCROLLING_KEYS.has(press.code) ? 'contained' : 'unused'
+        return press.isInField ? 'contained' : scrollingKeyUse(press.code)
     }
 
     return {

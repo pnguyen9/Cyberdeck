@@ -48,6 +48,14 @@ describe('the log\'s lines', () => {
 })
 
 describe('the keys of the log', () => {
+    it('keep the scrolling keys for the log, scrolling it, and leave the others to the story', () => {
+        const { backlog } = backlogOver(linesOf(3))
+
+        expect(backlog.pressKey('PageUp')).toBe('contained')
+        expect(backlog.pressKey('End')).toBe('contained')
+        expect(backlog.pressKey('Space')).toBe('unused')
+    })
+
     it('enter the lines on the most recent one, or on the first for Home', () => {
         const { backlog } = backlogOver(linesOf(6))
 

@@ -2429,3 +2429,20 @@ One line per task, added in the task's own commit.
   panel-focus, player-settings, profile-export, screen-effects, shortcuts, stage-layers, state-edit,
   story-level-graph-blocks. No desktop code changed. For the next audit: BacklogPanel, JournalPanel, SaveLoadPanel and
   SettingsPanel still call `keepScrollingKeys` on the event; they could return `contained` the same way. Next: I3.
+- I3 done (this commit): stage templates. What shows over the stage comes from a tested `player/useShownParts`
+  (spread by `usePlayer`): the HUD's page, grid caption, choice, grid, names and numbers asked and gauges, null or empty
+  while the HUD is hidden; the grid with its `start` (its counter's number, 1 before it holds one); full-screen text
+  with its visible length (whole once the story moved on); the quick menu mounted under an open panel, low over
+  full-screen text, and its style; the end screen shown. PlayerView only binds them. `DEFAULT_LOOK_PRESET` in
+  `appLook.ts` (the default look and its shades); AppLookButton's swatches, `isDefault`, `isDefaultPreset`,
+  `resetToDefault` and the contrast lines (worded, line by line, with `isLow`) from a tested `look/useLookSetting` over
+  the app look state. AboutApp and AppLookButton open and close their dialog through one tested `app/useModalDialog`
+  (`beforeOpen`, `afterClose`). SaveLoadPanel's title and keys from a tested `player/useSaveLoadPanel`. The backlog,
+  journal, save/load and settings panels' presenters give `pressKey` (`scrollingKeyUse` in `useDialogFocus`, which
+  replaces `keepScrollingKeys`: `contained` for a scrolling key, else `unused`), applied through `applyKeyUse`;
+  useStatePanel uses it too. No change of behaviour. Tests: 2027 (16 new). Typecheck passes; `npm run lint` 0
+  warnings. Web checks pass (24 run, port offset 7): app-look, ask-number, end-new-game, full-screen-text, game-mode,
+  game-settings, going-back, grid-inputs-motion, interface-size, journal-lasting-forget, library-grid, library-web,
+  menu-buttons, minigame-minesweeper, names-timed-accessibility, panel-focus, player-settings, profiles-web, saves,
+  scrollbars, state-edit, text, timed-choice-pause, touch. No desktop code changed. For the next audit: `usePlayer`'s
+  return stays a long list of names the view takes one by one. Next: I4.

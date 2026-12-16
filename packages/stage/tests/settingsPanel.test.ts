@@ -59,6 +59,13 @@ function panelOver(settings: PlayerSettings, options: { locale?: 'en' | 'fr'; is
 }
 
 describe('the settings panel', () => {
+    it('keeps the scrolling keys for the category shown, scrolling it, and leaves the others to the story', () => {
+        const { panel } = panelOver(CHANGED)
+
+        expect(panel.pressKey('PageDown')).toBe('contained')
+        expect(panel.pressKey('KeyA')).toBe('unused')
+    })
+
     it('shows each volume as a whole percent, in the player\'s language', () => {
         const { panel } = panelOver(CHANGED, { locale: 'fr' })
 
