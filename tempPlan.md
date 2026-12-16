@@ -723,6 +723,15 @@ to be easy to follow, so the simplest way to write them wins (keep it simple): t
 clean-architecture audits, and no refactor splits or abstracts them for structure's sake. Fixes to them
 (like Knee-Deep's above) keep the same plain style.
 
+### Final architecture audit (decided 2026-12-16, after everything else)
+
+Once every feature above, the Knee-Deep fixes and the samples review are in, and before the version's release
+steps (CLAUDE.md "Finishing a version"), a fresh reviewer audits again with the brief of closing phase A, scoped
+to the packages the features touched: views only render and forward events, presenters own state and are tested
+without mounting, domain code is pure, dependencies injected, no singletons, cycles, god files, duplicated logic or
+sentences built in templates. Findings become tasks, one per fresh agent, then audit again; it passes when only
+cosmetic findings remain. Samples stay out of it (see above).
+
 ## Progress
 
 One line per task, added in the task's own commit.
