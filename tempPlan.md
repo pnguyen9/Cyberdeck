@@ -127,8 +127,8 @@ first. Work through the items one task at a time, each committed and checked bef
    message files exempt, size and complexity warnings, no `Date` or `setTimeout` in `core`. (Small)
 7. Pass `now()` and the desktop bridge in, instead of reading globals in leaf modules. (Small)
 8. Rewrite the densest comments as plain sentences. (Small, ongoing)
-9. **Messages as JSON, one file per language.** Not scheduled; it can come after the closing
-   phase, which then documents it.
+9. **Messages as JSON, one file per language.** Scheduled after the gate audit: see "Every word in
+   JSON files" under the features below, which adds the guide and the lint guard to it.
    - Today: TypeScript tables `{ en, fr }` per area in `packages/{stage,cyberdeck,datajack}/src/i18n/*.ts`,
      `fr` typed as `typeof en`, plurals as hand-written `count <= 1` functions, the locale from
      `stage/src/i18n/locale.ts` (`LOCALES`, `useMessages`).
@@ -595,6 +595,52 @@ decision with its options' values (`importer/checkReferences.ts`, the note on ch
   written only so that a picture tag would accept the decision: simplify those the maintainer agrees to, each
   sample's check still passing and its built-in archive rebuilt.
 - For the next CHANGELOG (with the Datajack version it needs, if the game format changes).
+
+### Every word in JSON files (asked 2026-12-16)
+
+The aim: a translator receives `.json` files and nothing else, for every word a user reads (apps, guide,
+import problems). Item 9 above is the base (target layout, compiler, order datajack → stage → cyberdeck,
+`Intl` sorting and numbers, CLAUDE.md updates); this section adds what it left out. Runs right after the
+gate audit (G1–G5), before the other features, so they are written straight into JSON.
+
+Copy FOV Atlas's migration, which already went through this (its commits `90e225f` to `8da740f`):
+
+- First task, the compiler alone: `src/i18n/compile/` (`messageFile`, `messageSyntax`, `compileMessages`,
+  `emitMessages`) and `scripts/compile-messages.ts`, generalised to one `messages/` folder per package,
+  each compiled into its package's `src/i18n/generated/` (the `Messages` interface with the `"@key"`
+  descriptions as doc comments, one module per language). `npm run messages` compiles every package; a
+  unit test fails while the committed output is stale, as `tests/unit/messages.test.ts` does there.
+- Then one task per package, its views moved in batches of a few areas each, then one review-fix commit
+  per batch, as there. A message with values takes one object of named parameters; `satisfies
+  Record<Code, string>` tables become groups of keys whose typed union the generated interface keeps.
+- Words picked by code through one `wordsFor(record, key)` (`src/i18n/messages.ts` there); sentences
+  combined in code through whole messages in a `sentences.ts`; a link or bold value inside a sentence cut
+  with `aroundValue(s)` and rendered by a `LinkInMessage` / `ValuesInBold` component, each cut message
+  listed in a `cutMessages` test.
+- `vue/no-bare-strings-in-template` over every package's `.vue` files, with FOV Atlas's
+  `bareStringAllowlist` (symbols, plus the product names Cyberdeck, Stage, Datajack) and
+  `bareStringAttributes` (accessible names, placeholders, `alt`, the props that become visible text).
+  Added per package as its migration lands, with no exempt file at the end.
+- `problemMessages.ts` (import problems) moves with cyberdeck; `languageNames.ts` keeps each language's
+  own name in its own JSON (`fr.json` says « Français », and so does `en.json`).
+
+The guide (`docs/guide/index.html`, ~1070 lines, English only) is the last task:
+
+- Its prose goes into `docs/guide/messages/en.json`, one whole paragraph, list item or table cell per
+  key under its section (`importing.storyOverChapters`), inline code and links as ICU tags or cut
+  messages, the same compiler as the apps. Code examples (`<pre>`, `docs/guide/examples`) stay as they
+  are: story syntax is not translated.
+- The page becomes a template filled per language at build time (`guide/index.html`, `guide/fr/…` when a
+  French file exists), and `scripts/guideMarkdown.mjs` writes one `guide.md` per language.
+- `fr.json` for the guide is written only when the maintainer asks; until then the French apps link to
+  the English guide.
+
+FOV Atlas, same aim, one task (no plan file of its own, so it sits here): its How it works page
+(`src/pages/HowItWorksPage.vue`, the only page with words outside `messages/en.json`) moves into
+`en.json` as `howItWorks.*`, one whole paragraph or list item per key, links and bold words cut with
+`aroundValue(s)`; the shared measure labels stay where they are. Then the `ignores` entry for it in
+`eslint.config.js` and the "but `HowItWorksPage.vue`" clause in its CLAUDE.md go. Independent of
+Cyberdeck's tasks; any time.
 
 ### Samples review for authors (asked 2026-12-16)
 
