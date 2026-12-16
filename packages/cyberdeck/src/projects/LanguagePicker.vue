@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useLocale } from '@cyberdeck/stage'
-import { computed, onMounted, ref, useId, useTemplateRef, watch } from 'vue'
-import { languageChoices, languageLabel, languageOfPicked } from '../i18n/languageNames'
+import { onMounted, useId, useTemplateRef } from 'vue'
+import { useLanguagePicker } from './useLanguagePicker'
 
 /**
  * A field to pick a language. It opens the whole list, which narrows as the author types a name or a
@@ -14,32 +14,17 @@ const emit = defineEmits<{ 'update:modelValue': [code: string] }>()
 const locale = useLocale()
 const listId = useId()
 const field = useTemplateRef<HTMLInputElement>('field')
-const choices = computed(() => languageChoices(locale.value))
-const typed = ref(languageLabel(props.modelValue, locale.value))
-
-watch([() => props.modelValue, locale], ([code]) => {
-    if (languageOfPicked(typed.value) !== code) {
-        typed.value = languageLabel(code, locale.value)
-    }
+const { choices, typed, takeTyped, settle } = useLanguagePicker({
+    code: () => props.modelValue,
+    locale: () => locale.value,
+    pick: code => emit('update:modelValue', code),
 })
+
 onMounted(() => {
     if (props.isFocused) {
         field.value?.focus()
     }
 })
-
-function onInput() {
-    const code = languageOfPicked(typed.value)
-
-    if (code !== null && code !== props.modelValue) {
-        emit('update:modelValue', code)
-    }
-}
-
-/** Leaving the field shows the language taken in full. Text naming no language goes back to it. */
-function settle() {
-    typed.value = languageLabel(props.modelValue, locale.value)
-}
 </script>
 
 <template>
@@ -53,8 +38,8 @@ function settle() {
             autocomplete="off"
             spellcheck="false"
             @focus="($event.target as HTMLInputElement).select()"
-            @input="onInput"
-            @change="onInput(); settle()"
+            @input="takeTyped"
+            @change="takeTyped(); settle()"
         >
         <datalist :id="listId">
             <option

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { Environment, PlayableStory, SaveData } from '@cyberdeck/core'
 import { useLocale, useMessages } from '@cyberdeck/stage'
-import { computed, onMounted, shallowRef } from 'vue'
 import { errorText } from './authorError'
 import { projectsMessages } from '../i18n/projectsMessages'
 import { OpenProject } from './openProject'
 import type { EditorSurroundings } from './editorSurroundings'
 import ProjectEditor from './ProjectEditor.vue'
 import type { ProjectStore } from './projectStore'
+import { useOpenedProject } from './useOpenedProject'
 
 const props = defineProps<{
     store: ProjectStore
@@ -18,18 +18,11 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: []; preview: [story: PlayableStory, resumeFrom: SaveData | null] }>()
 
-const open = shallowRef<OpenProject | null>(null)
-const failure = shallowRef<{ error: unknown } | null>(null)
 const locale = useLocale()
 const text = useMessages(projectsMessages)
-const errorMessage = computed(() => failure.value === null ? null : text.value.cannotOpen(errorText(failure.value.error, locale.value)))
-
-onMounted(async () => {
-    try {
-        open.value = await OpenProject.open(props.store, props.projectId, props.environment)
-    } catch (error) {
-        failure.value = { error }
-    }
+const { open, errorMessage } = useOpenedProject({
+    open: () => OpenProject.open(props.store, props.projectId, props.environment),
+    failureMessage: error => text.value.cannotOpen(errorText(error, locale.value)),
 })
 </script>
 

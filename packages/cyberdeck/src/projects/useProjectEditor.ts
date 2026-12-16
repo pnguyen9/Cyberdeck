@@ -3,25 +3,35 @@ import type { Locale } from '@cyberdeck/stage'
 import { computed, ref } from 'vue'
 import type { editorMessages } from '../i18n/editorMessages'
 import type { DownloadLinks, EditorClock } from './editorSurroundings'
-import type { EditorNavigation } from './editorNavigation'
+import type { EditorNavigation, EditorTab } from './editorNavigation'
 import { safeFileName, usePreparedDownload } from './preparedDownload'
 import type { ProjectModel } from './projectModel'
+import type { ShortcutStore } from '../shortcuts/shortcutStore'
+import { actionFor, type KeyPress, type ListenToKeys } from '../shortcuts/shortcuts'
 
 /** Why a language is being picked: to add to the story, or to set right the one a story of one language is in. */
 export type LanguagePurpose = 'add' | 'change'
 
 export interface ProjectEditorDependencies
-    extends Pick<ProjectModel, 'open' | 'project' | 'language' | 'everyText' | 'act'>, Pick<EditorNavigation, 'whenFree'> {
+    extends Pick<ProjectModel, 'open' | 'project' | 'language' | 'everyText' | 'act'>, Pick<EditorNavigation, 'whenFree' | 'followShortcut'> {
     /** The date a backup is made on. */
     now: EditorClock
     downloadLinks: DownloadLinks
     locale: () => Locale
     messages: () => Pick<typeof editorMessages.en, 'backupFileName'>
+    shortcuts: Pick<ShortcutStore, 'shortcuts' | 'isPanelOpen'>
+    /** Hears the keys pressed anywhere on the page. */
+    listenToKeys: ListenToKeys
+}
+
+/** The tab a project opens on: the import while it has no chapter, else the storyboard. */
+export function startingTab(chapterCount: number): EditorTab {
+    return chapterCount === 0 ? 'import' : 'storyboard'
 }
 
 /**
  * The editor's header: the story's languages, shown, added, changed or taken out, the project's
- * name, and its backup, offered as a download.
+ * name, its backup, offered as a download, and the shortcuts of the whole project.
  */
 export function useProjectEditor(dependencies: ProjectEditorDependencies) {
     const { open, project, language, everyText, act, whenFree, locale, messages } = dependencies
@@ -102,6 +112,21 @@ export function useProjectEditor(dependencies: ProjectEditorDependencies) {
                 await open.backup(dependencies.now()),
             ))
     }
+
+    /** Shortcuts of the whole project, which work while typing too: they all take Alt by default. */
+    function pressKey(event: KeyPress) {
+        const { shortcuts, isPanelOpen } = dependencies.shortcuts
+
+        if (isPanelOpen.value || !event.altKey && !event.ctrlKey && !event.metaKey) {
+            return
+        }
+
+        if (dependencies.followShortcut(actionFor(shortcuts.value, event, 'Everywhere'))) {
+            event.preventDefault()
+        }
+    }
+
+    dependencies.listenToKeys(pressKey)
 
     return {
         pickingLanguage,

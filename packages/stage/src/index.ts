@@ -61,7 +61,7 @@ export { createSampleLoader, sampleGameId, type SampleIndexEntry, type SampleLoa
 export { default as SampleCard } from './components/SampleCard.vue'
 export { isHosted, type HowItRuns } from './app/howItRuns'
 export { TOUCH_SCREEN_QUERY, useMediaQueries, useMediaQuery } from './app/mediaQuery'
-export { useFullscreenPort } from './app/fullscreen'
+export { useFullscreenPort, type FullscreenPort } from './app/fullscreen'
 export { useSystemFacts, type OperatingSystem } from './app/system'
 export { removeSplash } from './app/splash'
 export { createStorageSettingsStore, defaultPlayerSettings, type PlayerSettings } from './settings/playerSettings'

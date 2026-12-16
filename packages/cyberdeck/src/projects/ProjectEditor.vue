@@ -22,9 +22,8 @@ import StoryboardTab from './StoryboardTab.vue'
 import type { OpenProject } from './openProject'
 import { createProjectModel, provideProjectModel } from './projectModel'
 import { useShortcuts } from '../shortcuts/shortcutStore'
-import { actionFor } from '../shortcuts/shortcuts'
 import { formatSize } from './preparedDownload'
-import { useProjectEditor } from './useProjectEditor'
+import { startingTab, useProjectEditor } from './useProjectEditor'
 
 const props = defineProps<{ open: OpenProject; surroundings: EditorSurroundings }>()
 const emit = defineEmits<{ close: []; preview: [story: PlayableStory, resumeFrom: SaveData | null] }>()
@@ -37,7 +36,7 @@ const projectsText = useMessages(projectsMessages)
 const model = createProjectModel(props.open, error => errorText(error, locale.value))
 const { project, chapters, message, errorMessage } = model
 const navigation = createEditorNavigation({
-    initialTab: chapters.value.length === 0 ? 'import' : 'storyboard',
+    initialTab: startingTab(chapters.value.length),
     clearMessages: model.clearMessages,
 })
 const { tab, whenFree, switchTab, showTab } = navigation
@@ -68,6 +67,8 @@ function provideEditorParts() {
     return editorPreview
 }
 
+const shortcutStore = useShortcuts()
+const { openPanel } = shortcutStore
 const {
     pickingLanguage,
     languagePicked,
@@ -88,25 +89,16 @@ const {
 } = useProjectEditor({
     ...model,
     whenFree,
+    followShortcut: navigation.followShortcut,
     now: props.surroundings.now,
     downloadLinks: props.surroundings.downloadLinks,
     locale: () => locale.value,
     messages: () => text.value,
+    shortcuts: shortcutStore,
+    listenToKeys: press => {
+        usePageKeys(press)
+    },
 })
-const { shortcuts, isPanelOpen, openPanel } = useShortcuts()
-
-/** Shortcuts of the whole project, which work while typing too: they all take Alt by default. */
-function onKeydown(event: KeyboardEvent) {
-    if (isPanelOpen.value || !event.altKey && !event.ctrlKey && !event.metaKey) {
-        return
-    }
-
-    if (navigation.followShortcut(actionFor(shortcuts.value, event, 'Everywhere'))) {
-        event.preventDefault()
-    }
-}
-
-usePageKeys(onKeydown)
 </script>
 
 <template>

@@ -20,6 +20,12 @@ export interface KeyChord {
     shift: boolean
 }
 
+/** A key pressed on the page, and what keeps it from going further. */
+export type KeyPress = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'preventDefault' | 'stopPropagation'>
+
+/** Hands each key pressed on the page to `press` while the screen lives. */
+export type ListenToKeys = (press: (event: KeyPress) => void) => void
+
 export interface ShortcutAction {
     id: ShortcutId
     screen: ShortcutScreen

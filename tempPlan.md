@@ -2285,3 +2285,18 @@ One line per task, added in the task's own commit.
   the next audit: `useStoryCards`' `titleOf` and `useStoryLevelInspector`'s `focusedTitle` still word a chapter's
   title themselves (chapters only, and the scene's bare title for renaming); StoryboardTab grew by its five new
   destructured names (454 → 458). Next: H5.
+- H5a done (this commit): app view logic outside datajack's library and profiles. `shortcuts/useShortcutsPanel.ts`
+  captures a shortcut's new keys over a `ListenToKeys` port (modifiers alone wait, Escape gives up, keys of other
+  actions pending until `confirm` or `keepAsItWas`, Escape closing the panel otherwise); `KeyPress` and `ListenToKeys`
+  live in `shortcuts.ts`, the views passing `usePageKeys`. `projects/useLanguagePicker.ts` keeps the typed text with
+  the code taken (`takeTyped`, `settle`, following the code and the editor's language); `languageNames.ts` has its own
+  test. Datajack's `play/useLandscapeOffer.ts` follows full screen over the `FullscreenPort` (now exported as a type
+  by stage) and enters then locks; LandscapeOffer keeps the media queries and the focus. `projects/useOpenedProject.ts`
+  opens the project and words its failure. `useProjectEditor` gives `startingTab` and follows the project's shortcuts
+  over the same key port. No change of behaviour. Tests: 1983 (21 new: shortcutsPanel, languageNames, languagePicker,
+  landscapeOffer, openedProject, two in projectEditor). Typecheck passes; `npm run lint` 0 warnings. Web checks pass
+  (12 run, port offset 7): shortcuts, panel-focus, languages, french, touch, online, editor-web, storyboard-editing,
+  story-level-graph-blocks, storyboard, samples-new-project, project-from-game. For the next audit:
+  `useShortcutsPanelKey`'s `ShortcutPress` could take `KeyPress`; the panel's `groups` (words per screen) stay in the
+  view. Next: H5b, datajack's `LibraryGamePanel.vue`, `LibraryView.vue` and `ProfilesView.vue` rules into their
+  presenters, tested.

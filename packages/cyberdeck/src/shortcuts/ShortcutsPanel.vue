@@ -1,21 +1,25 @@
 <script setup lang="ts">
 import { useBackdropClose, useDialogFocus, useLocale, useMessages, usePageKeys } from '@cyberdeck/stage'
-import { computed, onMounted, ref, useTemplateRef } from 'vue'
+import { computed, onMounted, useTemplateRef } from 'vue'
 import { shortcutMessages } from '../i18n/shortcutMessages'
 import { useShortcuts } from './shortcutStore'
-import { chordDescriber, chordOf, conflictsOf, SHORTCUT_ACTIONS, type KeyChord, type ShortcutId, type ShortcutScreen } from './shortcuts'
+import { chordDescriber, SHORTCUT_ACTIONS, type ShortcutId, type ShortcutScreen } from './shortcuts'
+import { useShortcutsPanel } from './useShortcutsPanel'
 
-const { shortcuts, closePanel, change, reset, resetAll } = useShortcuts()
+const store = useShortcuts()
+const { shortcuts, closePanel, reset, resetAll } = store
+const { capturing, pending, capture, confirm, keepAsItWas } = useShortcutsPanel({
+    store,
+    listenToKeys: press => {
+        usePageKeys(press, { beforePage: true })
+    },
+})
 
 const SCREENS: ShortcutScreen[] = ['Storyboard', 'Editing a page', 'Everywhere']
 const locale = useLocale()
 const text = useMessages(shortcutMessages)
 const describeChord = computed(() => chordDescriber(locale.value))
-const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock'])
 
-/** The action waiting for its new keys, then, when they belong to others, waiting for confirmation. */
-const capturing = ref<ShortcutId | null>(null)
-const pending = ref<{ actionId: ShortcutId; chord: KeyChord; conflicts: ShortcutId[] } | null>(null)
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const backdrop = useBackdropClose(dialog)
 
@@ -32,46 +36,6 @@ const groups = computed(() =>
     })))
 const labelOf = (actionId: ShortcutId) => text.value.actions[actionId]
 
-/** While capturing, the next keys pressed are the new shortcut. Escape gives up. */
-function onKeydown(event: KeyboardEvent) {
-    if (capturing.value === null) {
-        if (event.key === 'Escape' && pending.value === null) {
-            event.preventDefault()
-            closePanel()
-        }
-        return
-    }
-
-    if (MODIFIER_KEYS.has(event.key)) {
-        return
-    }
-    event.preventDefault()
-    event.stopPropagation()
-    const actionId = capturing.value
-
-    capturing.value = null
-
-    if (event.key === 'Escape') {
-        return
-    }
-    const chord = chordOf(event)
-    const conflicts = conflictsOf(shortcuts.value, actionId, chord)
-
-    if (conflicts.length === 0) {
-        change(actionId, chord)
-    } else {
-        pending.value = { actionId, chord, conflicts }
-    }
-}
-
-function confirm() {
-    if (pending.value !== null) {
-        change(pending.value.actionId, pending.value.chord)
-        pending.value = null
-    }
-}
-
-usePageKeys(onKeydown, { beforePage: true })
 onMounted(() => dialog.value?.showModal())
 </script>
 
@@ -108,7 +72,7 @@ onMounted(() => dialog.value?.showModal())
             >{{ text.useFor(labelOf(pending.actionId)) }}</button>
             <button
                 class="button small"
-                @click="pending = null"
+                @click="keepAsItWas"
             >{{ text.keepAsItWas }}</button>
         </p>
 
@@ -128,7 +92,7 @@ onMounted(() => dialog.value?.showModal())
                     <button
                         class="keys-button"
                         :class="{ capturing: capturing === action.id }"
-                        @click="capturing = action.id"
+                        @click="capture(action.id)"
                     >
                         <template v-if="capturing === action.id">{{ text.pressNewKeys }}</template>
                         <template v-else-if="action.keys.length === 0">{{ text.noKeys }}</template>

@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { LESS_MOTION, TOUCH_SCREEN_QUERY, useFullscreenPort, useMediaQueries, useMediaQuery, useMessages } from '@cyberdeck/stage'
-import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from 'vue'
+import { inject, nextTick, ref, useTemplateRef, watch } from 'vue'
 import { landscapeMessages } from '../i18n/landscapeMessages'
-import { landscapeAsk } from './landscape'
+import { useLandscapeOffer } from './useLandscapeOffer'
 
 /**
  * Over a game played on a phone or a tablet: asks to turn the device sideways and offers full
@@ -22,26 +22,12 @@ const lessMotion = inject(LESS_MOTION, ref(false))
 const mediaQueries = useMediaQueries()
 const isTouchScreen = useMediaQuery(mediaQueries, TOUCH_SCREEN_QUERY)
 const isPortrait = useMediaQuery(mediaQueries, '(orientation: portrait)')
-const fullscreen = useFullscreenPort()
-const isFullscreen = ref(fullscreen.isActive())
-const canFullscreen = fullscreen.isEnabled
-
-let stopFollowingFullscreen = () => {}
-
-onMounted(() => {
-    stopFollowingFullscreen = fullscreen.onChange(() => {
-        isFullscreen.value = fullscreen.isActive()
-    })
+const { ask, isFullscreen, canFullscreen, playFullscreen } = useLandscapeOffer({
+    fullscreen: useFullscreenPort(),
+    isTouchScreen: () => isTouchScreen.value,
+    isPortrait: () => isPortrait.value,
+    isDismissed: () => props.isDismissed,
 })
-onBeforeUnmount(() => stopFollowingFullscreen())
-
-const ask = computed(() => landscapeAsk({
-    isTouchScreen: isTouchScreen.value,
-    isPortrait: isPortrait.value,
-    isFullscreen: isFullscreen.value,
-    canFullscreen,
-    isDismissed: props.isDismissed,
-}))
 
 /** The first button, full screen where there is one, takes the focus each time the offer appears or changes. */
 const fullscreenButton = useTemplateRef<HTMLButtonElement>('fullscreenButton')
@@ -55,24 +41,6 @@ watch(ask, async current => {
         firstButton?.focus()
     }
 }, { immediate: true })
-
-/**
- * Full screen, then the orientation locked sideways where the browser allows. Elsewhere the player
- * turns the device.
- */
-async function playFullscreen() {
-    try {
-        await fullscreen.enter()
-    } catch {
-        return
-    }
-
-    try {
-        await fullscreen.lockLandscape()
-    } catch {
-    // Locking is refused: the message asks to turn the device while it is held upright.
-    }
-}
 </script>
 
 <template>

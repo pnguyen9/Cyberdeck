@@ -1,10 +1,12 @@
 import { previewImport, readProjectBackup } from '@cyberdeck/core'
-import { inScope, stopScopes } from '@cyberdeck/stage/testing'
+import { inScope, memoryStorage, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { editorMessages } from '../../src/i18n/editorMessages'
 import { createNewProject, OpenProject } from '../../src/projects/openProject'
 import { createProjectModel } from '../../src/projects/projectModel'
-import { useProjectEditor } from '../../src/projects/useProjectEditor'
+import { startingTab, useProjectEditor } from '../../src/projects/useProjectEditor'
+import { createShortcutStore } from '../../src/shortcuts/shortcutStore'
+import type { KeyPress, ShortcutId } from '../../src/shortcuts/shortcuts'
 import { memoryLinks } from './memoryLinks'
 import { memoryProjectStore } from './memoryProjectStore'
 
@@ -15,7 +17,8 @@ const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Arra
 
 /**
  * The editor's header over a project of the text given, held in memory. What waits for unsaved work
- * is held until `release` lets it go.
+ * is held until `release` lets it go. The shortcuts followed are recorded; the fake navigation
+ * takes every action but the storyboard panel's.
  */
 async function projectEditorOver(text: string) {
     let nextId = 1
@@ -28,14 +31,44 @@ async function projectEditorOver(text: string) {
     const model = createProjectModel(open, error => String(error))
     const { links, files } = memoryLinks()
     const waiting: (() => void)[] = []
+    const storage = memoryStorage()
+    const shortcuts = createShortcutStore(() => storage)
+    const followed: (ShortcutId | null)[] = []
+    let hear: ((event: KeyPress) => void) | null = null
     const editor = inScope(() => useProjectEditor({
         ...model,
         whenFree: proceed => waiting.push(proceed),
+        followShortcut: action => {
+            followed.push(action)
+            return action !== null && action !== 'togglePanel'
+        },
         now: () => new Date(NOW),
         downloadLinks: links,
         locale: () => 'en',
         messages: () => editorMessages.en,
+        shortcuts,
+        listenToKeys: press => {
+            hear = press
+        },
     }))
+
+    /** Presses a key with the modifiers given, telling whether its default was cancelled. */
+    function press(key: string, modifiers: { alt?: boolean; ctrl?: boolean } = {}) {
+        let isPrevented = false
+
+        hear?.({
+            key,
+            ctrlKey: modifiers.ctrl === true,
+            metaKey: false,
+            altKey: modifiers.alt === true,
+            shiftKey: false,
+            preventDefault: () => {
+                isPrevented = true
+            },
+            stopPropagation: () => undefined,
+        })
+        return isPrevented
+    }
 
     function release() {
         waiting.splice(0).forEach(proceed => {
@@ -43,7 +76,7 @@ async function projectEditorOver(text: string) {
         })
     }
 
-    return { editor, model, files, waiting, release }
+    return { editor, model, files, waiting, release, shortcuts, followed, press }
 }
 
 describe('project editor', () => {
@@ -117,5 +150,25 @@ describe('project editor', () => {
         const backup = await readProjectBackup([...files.values()][0] as Uint8Array<ArrayBuffer>)
 
         expect(backup.project.name).toBe('The Letter')
+    })
+
+    it('opens on the import while the project has no chapter, else on the storyboard', () => {
+        expect(startingTab(0)).toBe('import')
+        expect(startingTab(2)).toBe('storyboard')
+    })
+
+    it('follows the project\'s shortcuts, held with a modifier, while the shortcuts\' panel is closed', async () => {
+        const { shortcuts, followed, press } = await projectEditorOver('# One\nHello.')
+
+        expect(press('g')).toBe(false)
+        expect(followed).toEqual([])
+        expect(press('g', { alt: true })).toBe(true)
+        expect(press('q', { ctrl: true })).toBe(false)
+        expect(press('p', { alt: true })).toBe(false)
+        expect(followed).toEqual(['goToBoard', null, 'togglePanel'])
+
+        shortcuts.openPanel()
+        expect(press('g', { alt: true })).toBe(false)
+        expect(followed).toHaveLength(3)
     })
 })
