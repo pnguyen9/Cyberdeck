@@ -390,7 +390,7 @@ export function lookVariables(look: AppLook, preset: LookPreset | null = presetO
     for (const [name, colour] of Object.entries(SIGNAL_COLOURS)) {
         variables[`--look-${name}`] = readableOver(colour, ground)
     }
-    return preset === DEFAULT_LOOK_PRESET ? { ...variables, ...CYBERPUNK_SHADES } : variables
+    return preset === 'cyberpunk' ? { ...variables, ...CYBERPUNK_SHADES } : variables
 }
 
 /** What a page shows of a look: its custom properties, its name, and the colour of the browser's bar. */
