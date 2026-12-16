@@ -5,6 +5,7 @@ import StagePicture from './StagePicture.vue'
 import { usePictureSurroundings } from '../player/pictureSurroundings'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import type { StageAnimation } from '../player/stageEffects'
+import { SPRITE_MAXIMUM } from '../player/stageDrawing'
 import { useStageView } from '../player/useStageView'
 
 const props = defineProps<{ stage: StageState; catalog: StageCatalog; scheduler: Scheduler }>()
@@ -33,6 +34,9 @@ function onEnter(element: Element, done: () => void) {
 function onLeave(element: Element, done: () => void) {
     play(element, exitOf((element as HTMLElement).dataset.characterId ?? ''), done)
 }
+
+const spriteMaximumWidth = `${String(SPRITE_MAXIMUM.width)}px`
+const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
 </script>
 
 <template>
@@ -182,8 +186,8 @@ function onLeave(element: Element, done: () => void) {
 /* Sprites stand on the bottom edge, behind the textbox, as in most visual novels. */
 .sprite {
   display: block;
-  max-height: 960px;
-  max-width: 800px;
+  max-height: v-bind(spriteMaximumHeight);
+  max-width: v-bind(spriteMaximumWidth);
 }
 
 .mirrored {

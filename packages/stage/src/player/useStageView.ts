@@ -8,6 +8,7 @@ import { computed, onScopeDispose, ref, watch, type ComputedRef } from 'vue'
 import { effectiveFacing, withoutEntry, type StageCatalog, type StageState } from '@cyberdeck/core'
 import type { ScheduledTask, Scheduler } from '../playback/timers'
 import { feetOrigin, type SpriteFeet } from './spriteFeet'
+import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR } from './stageDrawing'
 import { entranceAnimation, exitAnimation, type StageAnimation } from './stageEffects'
 
 export interface StageViewDependencies {
@@ -72,12 +73,12 @@ export function hueOf(name: string): number {
     return hash
 }
 
-/** Nearer is larger and in front, farther smaller, behind and a little dimmer. */
-const DEPTH_STYLES = {
-    near: { scale: '1.25', zIndex: 3, filter: 'none' },
-    middle: { scale: '1', zIndex: 2, filter: 'none' },
-    far: { scale: '0.75', zIndex: 1, filter: 'brightness(0.85)' },
-} as const
+/** A character's size, place among the others and dimming at its depth. */
+function depthStyle(depth: StageState['characters'][number]['depth']) {
+    const { scale, order, filter } = DEPTHS[depth]
+
+    return { scale: String(scale), zIndex: order, filter }
+}
 
 /**
  * An upper-body picture is drawn this tall, its file's size aside, and this far past the bottom of
@@ -177,7 +178,7 @@ function backgroundOf(stage: StageState, catalog: StageCatalog): StagePictureSho
     const backgroundId = stage.backgroundId
 
     if (backgroundId === null) {
-        return { key: 'none', style: { background: '#0b0d12' }, url: null, placeholderName: null }
+        return { key: 'none', style: { background: EMPTY_STAGE_COLOUR }, url: null, placeholderName: null }
     }
     const url = catalog.backgroundUrl(backgroundId)
 
@@ -221,7 +222,7 @@ function transitionOf(stage: StageState): TransitionShown {
     return {
         name,
         mode: name === 'black' || name === 'white' ? 'out-in' : 'default',
-        style: { '--transition-ms': `${String(announced?.durationMs ?? 0)}ms`, background: name === 'white' ? '#fff' : '#000' },
+        style: { '--transition-ms': `${String(announced?.durationMs ?? 0)}ms`, background: coverColour(name) },
     }
 }
 
@@ -230,7 +231,7 @@ function placementOf(onStage: StageState['characters'][number], isUpperBody: boo
     return {
         left: `${String(onStage.x)}%`,
         transitionDuration: `${String(onStage.moveDurationMs)}ms`,
-        ...DEPTH_STYLES[onStage.depth],
+        ...depthStyle(onStage.depth),
         ...(isUpperBody
             ? {
                 bottom: `-${String(UPPER_BODY_BELOW)}px`,

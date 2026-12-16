@@ -2401,3 +2401,15 @@ One line per task, added in the task's own commit.
   library-per-profile-desktop, profile-export-desktop, profiles-desktop, video-desktop. For the next audit: ProfilesView
   still reads `exported.profileId` to place the panel; `useProfilesScreen` sits at the function size limit. H1–H6
   complete. Next: gate audit #5.
+- I1 done (this commit): the save picture laid out by a pure, tested `player/stagePictureLayout` (draw steps in stage
+  pixels: the empty stage colour, the background covering, sprites fitted, at their depth around their feet, mirrored
+  around their centre, farthest first, the illustration, the cover) and `stagePictureUrls` (the images to load);
+  `platform/browserStagePictures.ts` only loads those images and replays the steps. One table in
+  `player/stageDrawing.ts`: `EMPTY_STAGE_COLOUR`, `SPRITE_MAXIMUM` (StageView's sprite CSS through `v-bind`), `DEPTHS`
+  (scale, order, filter; `useStageView` writes its depth styles from it) and `coverColour()` (StageLayers' cover,
+  the transition's colour, the picture's cover). No change of behaviour: the same arithmetic in the same order.
+  Tests: 2004 (11 new). Typecheck passes; `npm run lint` 0 warnings. Web checks pass (15 run, port offset 7):
+  animated-picture, animations, author-css, depth, editor-web, illustrations, library-web, looks-auto-saves,
+  pictures-ready, saves, scenes, screen-effects, stage-layers, turnover, upper-body. No desktop code changed. For the
+  next audit: the save picture still draws an upper-body sprite as a full-body one and a far character without its
+  dimming, as before; a behaviour change for the maintainer to decide. Next: I2.

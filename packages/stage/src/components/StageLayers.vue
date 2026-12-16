@@ -4,6 +4,7 @@ import type { StageCatalog, StageState } from '@cyberdeck/core'
 import type { Scheduler } from '../playback/timers'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
+import { coverColour } from '../player/stageDrawing'
 import { flashAnimation, shakeAnimation, type StageAnimation, type StageEffectCue } from '../player/stageEffects'
 import StageView from './StageView.vue'
 import MusicPlayer from './MusicPlayer.vue'
@@ -68,7 +69,7 @@ defineExpose({
     <div
         class="cover"
         :style="{
-            background: stage.cover === 'white' ? '#fff' : '#000',
+            background: coverColour(stage.cover),
             opacity: stage.cover === null ? 0 : 1,
             transitionDuration: `${stage.coverFadeMs}ms`,
         }"
