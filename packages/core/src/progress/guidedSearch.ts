@@ -1,6 +1,8 @@
-import { flattenStoredNodes, type ChapterDocument, type StoredCondition, type StoredNode } from '../format/storyFormat'
+import type { ChapterDocument, StoredCondition, StoredNode } from '../format/storyFormat'
+import { flattenStoredNodes } from '../format/storyNodes'
 import type { PlayableStory } from '../runtime/playableStory'
-import type { RuntimeState, StoryRuntime } from '../runtime/storyRuntime'
+import type { StoryRuntime } from '../runtime/storyRuntime'
+import type { RuntimeState } from '../runtime/runtimeState'
 import { branchFrom, playToNextStop, startedRuntime, stateKeyOf, type ExploringMemory, type StopBudget } from './playing'
 import { required } from '../required'
 

@@ -1,5 +1,6 @@
 import { chapterIn, languagesOf, type ChapterView } from '../format/languages'
-import { flattenStoredNodes, mapInnerLists, type Asset, type ChapterDocument, type ProjectDocument, type StoredNode } from '../format/storyFormat'
+import type { Asset, ChapterDocument, ProjectDocument, StoredNode } from '../format/storyFormat'
+import { flattenStoredNodes, mapInnerLists } from '../format/storyNodes'
 import { required } from '../required'
 import { omit } from '../omit'
 import { assetArchivePath } from './assetPaths'

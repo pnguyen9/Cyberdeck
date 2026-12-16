@@ -1,5 +1,6 @@
 import type { ProjectDocument, StoredPage } from '../format/storyFormat'
-import { characterName, directiveText } from './directiveText'
+import { characterName } from '../storyboard/stageCommandText'
+import { directiveText } from './directiveText'
 
 /**
  * The page's text as written, after who speaks. Its inline directives are put back where the
@@ -11,7 +12,7 @@ export function pageText(page: StoredPage, project: ProjectDocument): string {
     // in older projects, come back as an unknown voice.
     const opening = page.kind === 'narration'
         ? ''
-        : `— ${page.speakerId === null ? '???' : characterName(project, page.speakerId)}: `
+        : `— ${page.speakerId === null ? '???' : characterName(page.speakerId, project)}: `
     // At one offset, a style ends before the next one begins, and both come before the commands there.
     const insertions = [
         ...(page.styles ?? []).flatMap(span => [

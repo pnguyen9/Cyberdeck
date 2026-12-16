@@ -1,13 +1,6 @@
 import { alwaysStops } from '../format/readingFlow'
-import {
-    flattenStoredNodes,
-    innerListsOf,
-    type ChapterDocument,
-    type ProjectDocument,
-    type StoredConditionNode,
-    type StoredLoop,
-    type StoredNode,
-} from '../format/storyFormat'
+import type { ChapterDocument, ProjectDocument, StoredConditionNode, StoredLoop, StoredNode } from '../format/storyFormat'
+import { flattenStoredNodes, innerListsOf } from '../format/storyNodes'
 import { moveNodes, storyboardEntries, type DropSlot, type StoryboardEntry, type StoryboardOptions } from './storyboard'
 import { required } from '../required'
 

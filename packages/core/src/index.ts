@@ -8,6 +8,7 @@ export type { TextRange } from './pagination/textRange'
 export { chunkRanges, wrapLines, type MeasureText } from './pagination/wrapLines'
 export { storeImport, type StoredImport } from './storing/storeImport'
 export * from './format/storyFormat'
+export * from './format/storyNodes'
 export { countingEnvironment } from './format/countingEnvironment'
 export {
     chapterIn,
@@ -83,9 +84,8 @@ export {
     StoryRuntime,
     type Cue,
     type HeldChange,
-    type RestoreOutcome,
-    type RuntimeState,
 } from './runtime/storyRuntime'
+export type { RestoreOutcome, RuntimeState } from './runtime/runtimeState'
 export type { ShownGauge } from './runtime/shownGauges'
 export type { BacklogEntry } from './runtime/runtimeHistory'
 export type { LastingValues } from './runtime/profileValues'
@@ -104,35 +104,28 @@ export { hasJournal, journalOf, type Journal, type JournalEntry } from './runtim
 export { stateFromSave, toSave, withLasting, type SaveData } from './saves/saveData'
 export { parseSave } from './saves/parseSave'
 export {
-    addEmptyDocument,
     applyImport,
-    knownNamesFor,
-    moveChapter,
-    refersOnlyToKnownDefinitions,
-    styleWidthScales,
     previewImport,
-    previewChapterCondition,
-    withChapterCondition,
-    playNodesOf,
-    playsOf,
-    removeChapter,
-    renameChapter,
-    renameProject,
-    setDrawnFacing,
-    setNameColor,
-    setFraming,
-    setShown,
-    setShownEndings,
-    shownWhen,
-    unusedAssetIds,
-    updateDetails,
-    withoutAssets,
+    styleWidthScales,
     type AppliedImport,
     type ImportPreview,
     type ImportTarget,
-    type NamePlaces,
-    type ReplacedPart,
-} from './project/projectEdits'
+} from './project/importEdits'
+export { knownNamesFor, type NamePlaces, type ReplacedPart } from './project/importNames'
+export {
+    addEmptyDocument,
+    moveChapter,
+    playNodesOf,
+    playsOf,
+    previewChapterCondition,
+    removeChapter,
+    renameChapter,
+    withChapterCondition,
+} from './project/chapterEdits'
+export { refersOnlyToKnownDefinitions } from './project/knownDefinitions'
+export { renameProject, setShown, setShownEndings, shownWhen, updateDetails } from './project/projectEdits'
+export { setDrawnFacing, setFraming, setNameColor } from './project/characterEdits'
+export { unusedAssetIds, withoutAssets } from './project/assetEdits'
 export {
     documentLabel,
     homeOf,

@@ -1,6 +1,7 @@
-import { testedIdsOf } from '../format/storyFormat'
+import { testedIdsOf } from '../format/storyNodes'
 import type { PlayableStory } from './playableStory'
-import { StoryRuntime, type RuntimeState } from './storyRuntime'
+import { StoryRuntime } from './storyRuntime'
+import type { RuntimeState } from './runtimeState'
 import { nodeIdOf } from './playerSnapshot'
 import { required } from '../required'
 

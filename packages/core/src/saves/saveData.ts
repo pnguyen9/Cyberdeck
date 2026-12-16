@@ -3,15 +3,8 @@ import { listsOf } from '../format/lists'
 import { normalizeName } from '../format/names'
 import { givenName, withValues } from '../format/textValues'
 import { valuesReader } from '../runtime/storyValues'
-import {
-    flattenStoredNodes,
-    type Facing,
-    type FadeColor,
-    type GaugeColor,
-    type GaugePlace,
-    type StoredAskBound,
-    type TintName,
-} from '../format/storyFormat'
+import type { Facing, FadeColor, GaugeColor, GaugePlace, StoredAskBound, TintName } from '../format/storyFormat'
+import { flattenStoredNodes } from '../format/storyNodes'
 import type { PlayableStory } from '../runtime/playableStory'
 import { drawsNumbers, type SeedSource } from '../runtime/chance'
 import { chaptersInOrder } from '../runtime/playableStory'
@@ -21,7 +14,7 @@ import {
     type GaugeOnStage,
     type StageLock,
 } from '../runtime/stageState'
-import type { RuntimeState } from '../runtime/storyRuntime'
+import type { RuntimeState } from '../runtime/runtimeState'
 import type { LastingValues } from '../runtime/profileValues'
 import type { CounterState, DecisionState, NameState } from '../runtime/playerSnapshot'
 import { required } from '../required'

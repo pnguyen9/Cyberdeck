@@ -2236,3 +2236,34 @@ One line per task, added in the task's own commit.
   names-timed-accessibility, panel-focus, player-settings, saves, stage-layers, touch. For the next audit: GridMenu's
   `onTileButton` still cancels and stops its event by hand (a pointer, not a key); TextBox's props repeat
   `PlatePlacement`'s docs. Next: H3.
+- H3 done (this commit): core. `export/directiveText.ts` writes every command through the storyboard's
+  `describeStageCommand` in brackets, but the entrance (`enterWords`: a depth that changes nothing and only the
+  picture named `normal` left out, so it imports back); `stageCommandText.ts` exports `placementWords`,
+  `animationWords`, `characterName`, `expressionName`, `joined` and `CommandOf` for it (pageText takes `characterName`
+  from there), its floating doc comment now on `describeStageCommand`. directiveText 119 → 35 lines. `projectEdits.ts`
+  split: `importEdits.ts` (previews, applying, `styleWidthScales`), `importNames.ts` (`knownNamesFor`, `NamePlaces`,
+  `ReplacedPart`), `chapterEdits.ts` (adding, removing, moving, renaming, plays, chapter conditions),
+  `knownDefinitions.ts` (`refersOnlyToKnownDefinitions` as a `KNOWN_NODES` table over a `KnownDefinitions` reader,
+  complexity 29 gone), `characterEdits.ts`, `assetEdits.ts`; projectEdits keeps the project-wide edits (name, details,
+  shown); index.ts exports the same names. The storyFormat ↔ lists cycle was real (storyFormat imported `idsReadBy`,
+  lists its types): the node walkers (`commandsOf`, `gridPicturesOf`, `innerListsOf`, `mapInnerLists`,
+  `flattenStoredNodes`) and `testedIdsIn`/`testedIdsOf` moved to `format/storyNodes.ts` (index.ts re-exports it),
+  so storyFormat imports nothing from lists; a script over core's imports (types included) finds no cycle.
+  storyFormat 749 → 676 lines. `runtime/runtimeState.ts` holds `RuntimeState`, `RestoreOutcome` and resuming as pure
+  functions (`runtimeStateOf`, `resumePointOf`, `resumedSnapshot`); StoryRuntime's `exportState` and `restoreState`
+  call them; storyRuntime 497 → 424 code lines (going back stays: it is a few lines over RuntimeHistory). No change of
+  behaviour. Tests: 1953 (30 new: `project/knownDefinitions.test.ts`, a case per node type and the conditions;
+  `runtime/runtimeState.test.ts`, each outcome). Typecheck passes; `npm run lint` 0 warnings. Identity: a throwaway
+  vitest file compared a HEAD copy of core (`git archive`) with the new one, under `systemd-run --user --scope -p
+  MemoryMax=6G` and `--max-old-space-size=4096`, peak 260 MB, 3 s: over the samples, `tests/import/*.txt` and the tag
+  literals of every package's tests (1273 texts), imported with and without the error gate: applyImport 2546,
+  exportText 3184, directiveText and describeStageCommand 2212 each plus 1773 each made up (every placement, facing,
+  depth, animation, a character and a picture named `normal`, unknown ids), refersOnlyToKnownDefinitions 12411 (seven
+  projects with definitions removed), knownNamesFor and unusedAssetIds 1592, playing (start 1592, exportState 3101,
+  restoreState 9303 into the story, the story without its first chapter and without the stop's node: 1762 exact,
+  1420 chapterStart, 6119 storyStart): 0 mismatches. Web checks pass (29 run, port offset 7):
+  editor-web, docx, plain-prose, text, scenes, definitions, languages, french, samples-shelf, samples-new-project,
+  sample-zip, chapter-conditions, option-conditions, saves, progress-file, going-back, stage-layers, storyboard,
+  storyboard-editing, project-from-game, illustrations, upper-body, full-screen-text, split-web, text-view, page-edit,
+  map, depth, turnover. For the next audit: `InnerList` stays in storyFormat (a type of the documents); the
+  projectEdits module comment speaks for all the edit files beside it. Next: H4.

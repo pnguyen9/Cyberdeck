@@ -1,19 +1,13 @@
-import {
-    flattenStoredNodes,
-    innerListsOf,
-    mapInnerLists,
-    type ChapterDocument,
-    type Environment,
-    type ProjectDocument,
-    type StoredNode,
-} from '../format/storyFormat'
+import type { ChapterDocument, Environment, ProjectDocument, StoredNode } from '../format/storyFormat'
+import { flattenStoredNodes, innerListsOf, mapInnerLists } from '../format/storyNodes'
 import { storeImport } from '../storing/storeImport'
 import type { ImportProblem } from '../importer/importTypes'
 import type { PageLayout } from '../pagination/paginate'
 import { insertNodes, replaceNode, type DropSlot } from '../storyboard/storyboard'
 import type { KnownNames } from '../importer/knownNames'
 import type { StoryWords } from '../storyboard/storyWords'
-import { knownNamesFor, previewImport, type ImportPreview } from './projectEdits'
+import { previewImport, type ImportPreview } from './importEdits'
+import { knownNamesFor } from './importNames'
 
 /**
  * Editing in the storyboard: a page (or a marker) is edited as the text that imports into it, and

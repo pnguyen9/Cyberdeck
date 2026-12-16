@@ -1,6 +1,7 @@
 import { writtenAmount } from '../format/counterNumbers'
 import { listsOf } from '../format/lists'
-import { ENDINGS_REACHED, flattenStoredNodes, shownWhileNotZero } from '../format/storyFormat'
+import { ENDINGS_REACHED, shownWhileNotZero } from '../format/storyFormat'
+import { flattenStoredNodes } from '../format/storyNodes'
 import type { ChapterDocument, DefinitionKind, ProjectDocument } from '../format/storyFormat'
 import { isPropertyAlone } from '../format/textStyles'
 import { required } from '../required'

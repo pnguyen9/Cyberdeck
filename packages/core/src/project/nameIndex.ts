@@ -1,11 +1,6 @@
 import { alwaysStops, readingFlow } from '../format/readingFlow'
-import {
-    commandsOf,
-    flattenStoredNodes,
-    type ChapterDocument,
-    type ProjectDocument,
-    type StoredNode,
-} from '../format/storyFormat'
+import type { ChapterDocument, ProjectDocument, StoredNode } from '../format/storyFormat'
+import { commandsOf, flattenStoredNodes } from '../format/storyNodes'
 import { decisionChoosingPicture } from '../format/valueTags'
 import { isPropertyAlone } from '../format/textStyles'
 import { storyboardEntries } from '../storyboard/storyboard'

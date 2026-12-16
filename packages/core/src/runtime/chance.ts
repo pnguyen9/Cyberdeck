@@ -1,4 +1,5 @@
-import { flattenStoredNodes, type ChapterDocument } from '../format/storyFormat'
+import type { ChapterDocument } from '../format/storyFormat'
+import { flattenStoredNodes } from '../format/storyNodes'
 
 /** Whether the story draws numbers, `[set: X = random 1 6]`: only then do its saves keep the seed. */
 export function drawsNumbers(documents: readonly ChapterDocument[]): boolean {

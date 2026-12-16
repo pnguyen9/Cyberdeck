@@ -1,13 +1,8 @@
 import { globalDefinitionLines } from '../export/definitionLines'
 import { shownWith } from '../storing/shownWith'
 import { storeImport } from '../storing/storeImport'
-import {
-    flattenStoredNodes,
-    NOTHING_SHOWN,
-    type ChapterDocument,
-    type Environment,
-    type ProjectDocument,
-} from '../format/storyFormat'
+import { NOTHING_SHOWN, type ChapterDocument, type Environment, type ProjectDocument } from '../format/storyFormat'
+import { flattenStoredNodes } from '../format/storyNodes'
 import type { ImportProblem } from '../importer/importTypes'
 import { normalizeName } from '../format/names'
 import { flattenNodes } from '../importer/storyNodes'
@@ -15,7 +10,8 @@ import { declarationKind } from '../importer/readControl'
 import type { PageLayout } from '../pagination/paginate'
 import type { KnownNames } from '../importer/knownNames'
 import { homeOf, indexNames, type IndexedName } from './nameIndex'
-import { previewImport, type ImportPreview, type NamePlaces } from './projectEdits'
+import { previewImport, type ImportPreview } from './importEdits'
+import type { NamePlaces } from './importNames'
 import { required } from '../required'
 
 /**

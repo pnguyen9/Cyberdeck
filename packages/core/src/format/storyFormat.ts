@@ -1,5 +1,4 @@
 import type { StyleProperty } from './textStyles'
-import { idsReadBy } from './lists'
 import { omit } from '../omit'
 import {
     DEFAULT_POSITION_PRESETS,
@@ -7,7 +6,6 @@ import {
     type Asset,
     type Background,
     type Character,
-    type Expression,
     type FontEntry,
     type Frames,
     type Framing,
@@ -629,77 +627,6 @@ export type StoredNode =
 export interface InnerList {
     id: string
     nodes: StoredNode[]
-}
-
-/** The stage commands a node gives: a page's, before its text and inside it, or a stage node's. */
-export function commandsOf(node: StoredNode): readonly StageCommand[] {
-    return node.type === 'page' ? [...node.commandsBefore, ...node.inlineCommands] : node.type === 'stage' ? node.commands : []
-}
-
-/**
- * The pictures a grid's tiles may show, each with its character: every picture of the grid's
- * character, since the list it shows may name any of them. None for other nodes, a grid without a
- * character, or one whose character is not in `characters`.
- */
-export function gridPicturesOf(node: StoredNode, characters: readonly Character[]): { character: Character; expression: Expression }[] {
-    if (node.type !== 'grid' || node.characterId === null) {
-        return []
-    }
-    const character = characters.find(candidate => candidate.id === node.characterId)
-
-    return character?.expressions.map(expression => ({ character, expression })) ?? []
-}
-
-/** The lists a block holds: a condition's branches or a loop's body. None for other nodes. */
-export function innerListsOf(node: StoredNode): readonly InnerList[] {
-    return node.type === 'condition' ? node.branches : node.type === 'loop' ? [node] : []
-}
-
-/** The block with each of its lists transformed. Other nodes are returned as they are. */
-export function mapInnerLists<Node extends StoredNode>(node: Node, transform: (list: InnerList) => StoredNode[]): Node {
-    if (node.type === 'condition') {
-        return { ...node, branches: node.branches.map(branch => ({ ...branch, nodes: transform(branch) })) }
-    }
-
-    if (node.type === 'loop') {
-        return { ...node, nodes: transform(node) }
-    }
-    return node
-}
-
-/** Every node, those inside branches and loops included, in reading order. */
-export function flattenStoredNodes(nodes: readonly StoredNode[]): StoredNode[] {
-    return nodes.flatMap(node => [node, ...innerListsOf(node).flatMap(list => flattenStoredNodes(list.nodes))])
-}
-
-/** The decisions and counters a condition tests, by identifier. */
-export function testedIdsIn(condition: StoredCondition): string[] {
-    switch (condition.type) {
-        case 'is':
-            return [condition.decisionId]
-        case 'counter':
-            return condition.otherCounterId === undefined ? [condition.counterId] : [condition.counterId, condition.otherCounterId]
-        case 'listItem':
-            return [condition.listId, ...idsReadBy(condition.place, condition.value)]
-        case 'listSize':
-            return condition.otherCounterId === undefined ? [condition.listId] : [condition.listId, condition.otherCounterId]
-        case 'remembered':
-        case 'endingSeen':
-            return []
-        case 'and':
-        case 'or':
-            return condition.conditions.flatMap(testedIdsIn)
-    }
-}
-
-/** Every decision and counter some condition of the documents tests, by identifier: the others change nothing of where the story goes. */
-export function testedIdsOf(documents: readonly ChapterDocument[]): Set<string> {
-    return new Set(documents.flatMap(document => [
-        ...(document.condition === undefined ? [] : testedIdsIn(document.condition)),
-        ...flattenStoredNodes(document.nodes).flatMap(node => node.type === 'condition'
-            ? node.branches.flatMap(branch => branch.condition === null ? [] : testedIdsIn(branch.condition))
-            : node.type === 'choice' ? node.options.flatMap(option => option.condition === null ? [] : testedIdsIn(option.condition)) : []),
-    ]))
 }
 
 /**

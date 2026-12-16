@@ -1,17 +1,8 @@
 import { decisionChoosingPicture, entriesNamedByValue } from '../format/valueTags'
 import { placeholdersOfStoredNode } from '../format/textValues'
 import { normalizeName } from '../format/names'
-import {
-    commandsOf,
-    flattenStoredNodes,
-    gridPicturesOf,
-    withShown,
-    type ChapterDocument,
-    type ProjectDocument,
-    type StageCommand,
-    type StoredCondition,
-    type StoredNode,
-} from '../format/storyFormat'
+import { withShown, type ChapterDocument, type ProjectDocument, type StageCommand, type StoredCondition, type StoredNode } from '../format/storyFormat'
+import { commandsOf, flattenStoredNodes, gridPicturesOf } from '../format/storyNodes'
 import { required } from '../required'
 
 /**

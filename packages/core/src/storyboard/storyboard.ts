@@ -1,15 +1,5 @@
-import {
-    flattenStoredNodes,
-    innerListsOf,
-    mapInnerLists,
-    type ChapterDocument,
-    type ProjectDocument,
-    type StoredChoice,
-    type StoredConditionNode,
-    type StoredLoop,
-    type StoredNode,
-    type StoredPage,
-} from '../format/storyFormat'
+import type { ChapterDocument, ProjectDocument, StoredChoice, StoredConditionNode, StoredLoop, StoredNode, StoredPage } from '../format/storyFormat'
+import { flattenStoredNodes, innerListsOf, mapInnerLists } from '../format/storyNodes'
 import { describeCondition } from './describeCondition'
 import { markerText, type MarkerNode } from './markerText'
 import type { StoryWords } from './storyWords'

@@ -1,0 +1,110 @@
+import type { ImportProblem } from '../importer/importTypes'
+import type { PageLayout } from '../pagination/paginate'
+import { FORMAT_VERSION, type ChapterDocument, type Environment, type ProjectDocument, type StoredCondition } from '../format/storyFormat'
+import { flattenStoredNodes } from '../format/storyNodes'
+import { storeImport } from '../storing/storeImport'
+import { omit } from '../omit'
+import { previewImport } from './importEdits'
+import type { NamePlaces } from './importNames'
+
+/**
+ * A chapter or a scene with no page yet, for a story begun in Cyberdeck and not imported, its pages
+ * written in the storyboard. A chapter goes at the end of the story. A scene's name must be its own.
+ */
+export function addEmptyDocument(
+    project: ProjectDocument,
+    kind: 'chapter' | 'scene',
+    title: string,
+    environment: Environment,
+): { project: ProjectDocument; document: ChapterDocument } {
+    const now = environment.now()
+    const document: ChapterDocument = {
+        formatVersion: FORMAT_VERSION,
+        id: environment.createId(),
+        title: title.trim() === '' ? null : title.trim(),
+        nodes: [],
+        createdAt: now,
+        updatedAt: now,
+    }
+
+    return {
+        project: kind === 'chapter'
+            ? { ...project, chapterOrder: [...project.chapterOrder, document.id], updatedAt: now }
+            : { ...project, sceneOrder: [...project.sceneOrder, document.id], updatedAt: now },
+        document,
+    }
+}
+
+/** Removes a chapter, or a scene. */
+export function removeChapter(project: ProjectDocument, chapterId: string, now: string): ProjectDocument {
+    return {
+        ...project,
+        chapterOrder: project.chapterOrder.filter(candidate => candidate !== chapterId),
+        sceneOrder: project.sceneOrder.filter(candidate => candidate !== chapterId),
+        updatedAt: now,
+    }
+}
+
+/** Every `[play]` of a scene, in the chapters and scenes given, the scene itself included: where it is played from. */
+export function playNodesOf(chapters: readonly ChapterDocument[], sceneId: string): { chapter: ChapterDocument; nodeId: string }[] {
+    return chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)
+        .filter(node => node.type === 'play' && node.sceneId === sceneId)
+        .map(node => ({ chapter, nodeId: node.id })))
+}
+
+/** Chapters and scenes playing a scene: they would play nothing if it were removed. */
+export function playsOf(chapters: readonly ChapterDocument[], sceneId: string): ChapterDocument[] {
+    const playing = new Set(playNodesOf(chapters, sceneId).map(play => play.chapter))
+
+    return chapters.filter(chapter => chapter.id !== sceneId && playing.has(chapter))
+}
+
+export function moveChapter(project: ProjectDocument, chapterId: string, toIndex: number, now: string): ProjectDocument {
+    const others = project.chapterOrder.filter(candidate => candidate !== chapterId)
+
+    if (others.length === project.chapterOrder.length) {
+        return project
+    }
+    const index = Math.max(0, Math.min(toIndex, others.length))
+
+    return { ...project, chapterOrder: [...others.slice(0, index), chapterId, ...others.slice(index)], updatedAt: now }
+}
+
+export function renameChapter(chapter: ChapterDocument, title: string, now: string): ChapterDocument {
+    const trimmedTitle = title.trim()
+
+    return { ...chapter, title: trimmedTitle === '' ? null : trimmedTitle, updatedAt: now }
+}
+
+/**
+ * The condition a chapter is played under, read from what `[only if: …]` would say and checked as an
+ * import checks it. `undefined` for an empty text, which means a chapter always played.
+ */
+export function previewChapterCondition(
+    text: string,
+    project: ProjectDocument,
+    layout: PageLayout,
+    places: Omit<NamePlaces, 'replacing'>,
+    environment: Environment,
+): { condition: StoredCondition | undefined; problems: ImportProblem[] } {
+    if (text.trim() === '') {
+        return { condition: undefined, problems: [] }
+    }
+    // Written alone on a line, a bracket would end the tag: the condition is read as it would be there.
+    const preview = previewImport(`#\n[only if: ${text.replace(/[[\]\n]/g, ' ')}]`, project, layout, { scenes: places.documents, places })
+    const problems = preview.problems.filter(problem => problem.severity === 'error')
+
+    if (problems.length > 0) {
+        return { condition: undefined, problems }
+    }
+    const stored = storeImport(preview.result, project, { fileName: null }, environment, preview.knownScenes)
+
+    return { condition: stored.chapters[0]?.condition, problems: [] }
+}
+
+/** The chapter played only under this condition, or always for `undefined`. */
+export function withChapterCondition(chapter: ChapterDocument, condition: StoredCondition | undefined, now: string): ChapterDocument {
+    const rest = omit(chapter, 'condition')
+
+    return condition === undefined ? { ...rest, updatedAt: now } : { ...rest, condition, updatedAt: now }
+}

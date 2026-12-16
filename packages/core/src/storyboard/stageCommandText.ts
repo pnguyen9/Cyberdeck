@@ -2,8 +2,6 @@ import { valueWritten } from '../format/valueTags'
 import { pictureTurnWords } from '../importer/pictureTurn'
 import type { AnimationSpec, Placement, ProjectDocument, StageCommand } from '../format/storyFormat'
 
-/** Stage commands as the storyboard shows them, in the words of their tags: `bg: Rooftop`, `enter: Marie left happy`. */
-
 /** A lock as its tag is written, brackets aside: `game mode`, `no going back: until an ending`, `game mode: off`. */
 export function lockText(command: Extract<StageCommand, { type: 'gameMode' | 'noGoingBack' }>): string {
     const name = command.type === 'gameMode' ? 'game mode' : 'no going back'
@@ -37,7 +35,8 @@ export function effectText(command: Extract<StageCommand, { type: 'transition' |
     }
 }
 
-function placementWords(placement: Placement, project: ProjectDocument): string {
+/** Where a character stands as written: a position's name, a percentage, or nothing for the automatic place. */
+export function placementWords(placement: Placement, project: ProjectDocument): string {
     switch (placement.type) {
         case 'auto':
             return ''
@@ -48,31 +47,33 @@ function placementWords(placement: Placement, project: ProjectDocument): string 
     }
 }
 
-function animationWords(animation: AnimationSpec): string {
-    return [
+/** The words given, empty ones left out, joined by spaces. */
+export function joined(...parts: string[]): string {
+    return parts.filter(word => word !== '').join(' ')
+}
+
+/** An entrance, exit or move's animation as written: its kind, its duration and `wait`, those given. */
+export function animationWords(animation: AnimationSpec): string {
+    return joined(
         animation.kind ?? '',
         animation.durationMs === null ? '' : `${String(animation.durationMs / 1000)}s`,
         animation.wait ? 'wait' : '',
-    ]
-        .filter(word => word !== '')
-        .join(' ')
+    )
 }
 
-function characterName(characterId: string, project: ProjectDocument): string {
+/** A character's name, `?` for one not in the project. */
+export function characterName(characterId: string, project: ProjectDocument): string {
     return project.characters.find(character => character.id === characterId)?.name ?? '?'
 }
 
-function expressionName(characterId: string, expressionId: string, project: ProjectDocument): string {
+/** The name of one of a character's pictures, `?` for one not in the project. */
+export function expressionName(characterId: string, expressionId: string, project: ProjectDocument): string {
     const character = project.characters.find(candidate => candidate.id === characterId)
 
     return character?.expressions.find(expression => expression.id === expressionId)?.name ?? '?'
 }
 
-function joined(...parts: string[]): string {
-    return parts.filter(word => word !== '').join(' ')
-}
-
-type CommandOf<Type extends StageCommand['type']> = Extract<StageCommand, { type: Type }>
+export type CommandOf<Type extends StageCommand['type']> = Extract<StageCommand, { type: Type }>
 
 type CommandText<Type extends StageCommand['type']> = (command: CommandOf<Type>, project: ProjectDocument) => string
 
@@ -145,6 +146,7 @@ const COMMAND_TEXTS: { [Type in StageCommand['type']]: CommandText<Type> } = {
     wait: command => `wait: ${String(command.seconds)}`,
 }
 
+/** A stage command as the storyboard shows it, in the words of its tag: `bg: Rooftop`, `enter: Marie left happy`. */
 export function describeStageCommand(command: StageCommand, project: ProjectDocument): string {
     const describe = COMMAND_TEXTS[command.type] as CommandText<StageCommand['type']>
 

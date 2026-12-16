@@ -1,15 +1,8 @@
 import { decisionChoosingPicture } from '../format/valueTags'
 import { listsOf } from '../format/lists'
 import { languagesOf } from '../format/languages'
-import {
-    commandsOf,
-    flattenStoredNodes,
-    shownWhileNotZero,
-    type ChapterDocument,
-    type ProjectDocument,
-    type StoredCondition,
-    type StoredNode,
-} from '../format/storyFormat'
+import { shownWhileNotZero, type ChapterDocument, type ProjectDocument, type StoredCondition, type StoredNode } from '../format/storyFormat'
+import { commandsOf, flattenStoredNodes } from '../format/storyNodes'
 import { STYLE_PROPERTIES_OF_1_1 } from '../format/textStyles'
 import { isAskableName, placeholdersAsWritten } from '../format/textValues'
 import { drawsNumbers } from '../runtime/chance'

@@ -1,31 +1,16 @@
-import {
-    flattenStoredNodes,
-    type ChapterDocument,
-    type ProjectDocument,
-    type StageCommand,
-    type StoredCondition,
-    type StoredNode,
-    type StoredPage,
-} from '../format/storyFormat'
+import type { ChapterDocument, ProjectDocument, StageCommand, StoredCondition, StoredNode, StoredPage } from '../format/storyFormat'
+import { flattenStoredNodes } from '../format/storyNodes'
 import { pageWithValues, withValues, type ValueOf } from '../format/textValues'
 import { withValueChosen } from '../format/valueTags'
 import { scaleOf } from '../format/counterNumbers'
 import { valuesReader, type HeldValues } from './storyValues'
 import { chaptersInOrder, scenesOf, type PlayableStory } from './playableStory'
-import { applyStageCommand, createStageContext, EMPTY_STAGE, showPage, withGauge, type StageContext, type StageState } from './stageState'
+import { applyStageCommand, createStageContext, EMPTY_STAGE, showPage, withGauge, type StageContext } from './stageState'
 import { withoutEntry } from '../omit'
-import { framesAlong, type Frame } from './frames'
+import type { Frame } from './frames'
+import { resumedSnapshot, resumePointOf, runtimeStateOf, type RestoreOutcome, type RuntimeState } from './runtimeState'
 import { RuntimeHistory, type BacklogEntry } from './runtimeHistory'
-import {
-    nodeIdOf,
-    type ChoiceRecord,
-    type CounterState,
-    type DecisionState,
-    type ListState,
-    type NameState,
-    type PlayerSnapshot,
-    type PlayerStep,
-} from './playerSnapshot'
+import type { PlayerSnapshot, PlayerStep } from './playerSnapshot'
 import { ProfileValues, type LastingValues, type ProfileChange } from './profileValues'
 import { ClockCounters, type PlayerClock } from './clockCounters'
 import { PlaythroughValues, withNameGiven } from './playthroughValues'
@@ -45,27 +30,6 @@ export type HeldChange =
 export type Cue = Extract<StageCommand, { type: 'sound' | 'voice' | 'video' | 'shake' | 'flash' }>
 
 const CUE_TYPES: ReadonlySet<StageCommand['type']> = new Set(['sound', 'voice', 'video', 'shake', 'flash'])
-
-/** Where a playthrough stands, enough to resume it: what saves are made of. */
-export interface RuntimeState {
-    /**
-     * The page or choice shown. Null at the end of the story. Inside a scene, `playedFrom` holds the
-     * plays it was reached through, outermost first. The first one is in the chapter, and tells where
-     * to go back to.
-     */
-    page: { chapterId: string; nodeId: string; playedFrom?: string[] } | null
-    decisions: DecisionState
-    counters: CounterState
-    names: NameState
-    /** Where the draws of `random` stand, so that a save resumed draws what it would have drawn. */
-    seed: number
-    stage: StageState
-    choices: readonly ChoiceRecord[]
-    lists?: ListState
-}
-
-/** How closely a restored state matches what was saved, when the story changed in between. */
-export type RestoreOutcome = 'exact' | 'chapterStart' | 'storyStart'
 
 const START_SNAPSHOT: PlayerSnapshot = {
     step: { type: 'end', endingId: null },
@@ -234,24 +198,7 @@ export class StoryRuntime {
     }
 
     exportState(): RuntimeState {
-        const step = this.currentSnapshot.step
-        const chapter = this.chapters[this.chapterIndex]
-        const nodeId = nodeIdOf(step)
-        const playedFrom = this.frames.flatMap(frame => frame.playId === undefined ? [] : [frame.playId])
-
-        return {
-            page:
-        chapter === undefined || nodeId === null
-            ? null
-            : { chapterId: chapter.id, nodeId, ...(playedFrom.length === 0 ? {} : { playedFrom }) },
-            decisions: this.currentSnapshot.decisions,
-            counters: this.currentSnapshot.counters,
-            names: this.currentSnapshot.names,
-            seed: this.currentSnapshot.seed,
-            ...(this.currentSnapshot.lists === undefined ? {} : { lists: this.currentSnapshot.lists }),
-            stage: this.currentSnapshot.stage,
-            choices: this.currentSnapshot.choices,
-        }
+        return runtimeStateOf(this.currentSnapshot, this.chapters[this.chapterIndex], this.frames)
     }
 
     /**
@@ -263,50 +210,13 @@ export class StoryRuntime {
         this.isReplaying = true
         this.queuedCues = []
         this.history.clear()
-        this.chapterIndex = -1
-        this.frames = []
-        let outcome: RestoreOutcome = 'storyStart'
+        const point = resumePointOf(state.page, this.chapters, this.scenes)
 
-        const page = state.page
-
-        if (page !== null) {
-            for (const [chapterIndex, chapter] of this.chapters.entries()) {
-                const frames = framesAlong(chapter.nodes, [...(page.playedFrom ?? []), page.nodeId], this.scenes)
-
-                if (frames !== null) {
-                    this.chapterIndex = chapterIndex
-                    this.frames = frames
-                    outcome = 'exact'
-                    break
-                }
-            }
-            const chapterIndex = this.chapters.findIndex(chapter => chapter.id === page.chapterId)
-
-            if (outcome !== 'exact' && chapterIndex !== -1) {
-                this.chapterIndex = chapterIndex
-                this.frames = [{ nodes: this.chapters[chapterIndex]?.nodes ?? [], index: 0 }]
-                outcome = 'chapterStart'
-            }
-        }
-
-        // A page of full-screen text joins its screen as it is shown: played again here, it must not be there twice.
-        const resumed = this.frames.at(-1)?.nodes[this.frames.at(-1)?.index ?? 0]
-        const stage = outcome === 'storyStart' ? EMPTY_STAGE : state.stage
-
-        this.currentSnapshot = {
-            step: { type: 'end', endingId: null },
-            stage: outcome === 'exact' && resumed?.type === 'page' && stage.screenfulPageIds.at(-1) === resumed.id
-                ? { ...stage, screenfulPageIds: stage.screenfulPageIds.slice(0, -1) }
-                : stage,
-            decisions: state.decisions,
-            counters: state.counters,
-            names: state.names,
-            seed: state.seed,
-            choices: state.choices,
-            ...(state.lists === undefined ? {} : { lists: state.lists }),
-        }
+        this.chapterIndex = point.chapterIndex
+        this.frames = point.frames
+        this.currentSnapshot = resumedSnapshot(state, point)
         this.playUntilStop()
-        return outcome
+        return point.outcome
     }
 
     /**

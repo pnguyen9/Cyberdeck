@@ -1,5 +1,6 @@
 import type { PlayableStory } from '../runtime/playableStory'
-import { StoryRuntime, type RuntimeState } from '../runtime/storyRuntime'
+import { StoryRuntime } from '../runtime/storyRuntime'
+import type { RuntimeState } from '../runtime/runtimeState'
 import { savedValues } from '../saves/saveData'
 import { decisionsTestedFrom, pointKeyOf } from './progress'
 

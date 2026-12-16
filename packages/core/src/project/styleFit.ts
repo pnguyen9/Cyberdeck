@@ -1,11 +1,12 @@
 import { firstLanguageOf } from '../format/languages'
 import { styleClassName } from '../format/authorCss'
-import { flattenStoredNodes, type ChapterDocument, type ProjectDocument } from '../format/storyFormat'
+import type { ChapterDocument, ProjectDocument } from '../format/storyFormat'
+import { flattenStoredNodes } from '../format/storyNodes'
 import type { PageLayout } from '../pagination/paginate'
 import { wrapLines } from '../pagination/wrapLines'
 import { possibleValues } from '../format/textValues'
 import { measuringValues } from '../pagination/measuringValues'
-import { styleWidthScales } from './projectEdits'
+import { styleWidthScales } from './importEdits'
 
 /**
  * Pages cut before their styles drew text larger, or before a value they show grew longer, which no

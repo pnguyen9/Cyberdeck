@@ -1,13 +1,6 @@
 import { entriesNamedByValue } from '../format/valueTags'
-import {
-    commandsOf,
-    expressionAssetId,
-    flattenStoredNodes,
-    gridPicturesOf,
-    type ChapterDocument,
-    type ProjectDocument,
-    type StageCommand,
-} from '../format/storyFormat'
+import { expressionAssetId, type ChapterDocument, type ProjectDocument, type StageCommand } from '../format/storyFormat'
+import { commandsOf, flattenStoredNodes, gridPicturesOf } from '../format/storyNodes'
 
 /** Assets shown or played by the chapters: what an archive of these chapters must carry. */
 export function assetsUsedBy(project: ProjectDocument, chapters: readonly ChapterDocument[]): Set<string> {
