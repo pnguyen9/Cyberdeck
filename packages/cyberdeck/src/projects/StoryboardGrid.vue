@@ -49,6 +49,13 @@ const stateClasses = (elementId: string) => ({
     'drop-after': props.dropTarget?.elementId === elementId && props.dropTarget.side === 'after',
 })
 const text = useMessages(storyboardMessages)
+
+/** Something dropped on the path's entry at `index` goes out to that level; the last entry is the level shown. */
+function dropOnPathEntry(index: number) {
+    if (index < props.level.path.length - 1) {
+        emit('dropOnPath', index + 1)
+    }
+}
 </script>
 
 <template>
@@ -74,7 +81,7 @@ const text = useMessages(storyboardMessages)
                     :class="{ current: index === level.path.length - 1 }"
                     @click="emit('goTo', entry.id)"
                     @dragover.prevent.stop
-                    @drop.prevent.stop="index < level.path.length - 1 && emit('dropOnPath', index + 1)"
+                    @drop.prevent.stop="dropOnPathEntry(index)"
                 >
                     {{ entry.kind === 'loop' ? text.loop : text.block(entry.text) }}
                 </button>

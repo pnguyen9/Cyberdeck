@@ -162,7 +162,9 @@ export { describeCondition } from './storyboard/describeCondition'
 export { describeStageCommand } from './storyboard/stageCommandText'
 export type { StoryWords } from './storyboard/storyWords'
 export {
+    branchEntryId,
     CHAPTER_START,
+    endEntryId,
     insertNodes,
     moveBranch,
     moveNodes,

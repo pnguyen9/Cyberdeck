@@ -1,46 +1,19 @@
 <script setup lang="ts">
 import { useMessages } from '@cyberdeck/stage'
-import { ref, shallowRef, watch } from 'vue'
 import { detailsMessages } from '../i18n/detailsMessages'
-import { coverShape, type CoverSize } from './coverShape'
-import { readGivenFiles } from './givenFiles'
 import { useProjectModel } from './projectModel'
+import { useDetailsTab } from './useDetailsTab'
 
-const { open, project, act } = useProjectModel()
 const text = useMessages(detailsMessages)
-const description = ref(project.value.details.description)
-const credits = ref(project.value.details.credits)
-const coverUrl = shallowRef<string | null>(null)
-
-watch(() => project.value.details.coverAssetId, async coverAssetId => {
-    coverUrl.value = coverAssetId === null ? null : await open.assetUrl(coverAssetId)
-}, { immediate: true })
-
-/** Saved when the field is left, so that typing is not interrupted. */
-function save(field: 'description' | 'credits', value: string) {
-    if (value !== project.value.details[field]) {
-        void act(() => open.updateDetails({ [field]: value }), text.value.saved)
-    }
-}
-
-async function chooseCover(fileList: FileList | null) {
-    const [file] = await readGivenFiles(fileList ?? [])
-
-    if (file !== undefined) {
-        await act(() => open.setCover(file), text.value.coverChanged)
-    }
-}
-
-/** The cover's size when the library would cut it, measured once it is drawn. Null for none. */
-const cutCover = ref<CoverSize | null>(null)
-
-watch(coverUrl, () => {
-    cutCover.value = null
+const { description, credits, coverUrl, cutCover, save, chooseCover, removeCover, measureCover } = useDetailsTab({
+    ...useProjectModel(),
+    messages: () => text.value,
 })
-function measureCover(event: Event) {
-    const { naturalWidth: width, naturalHeight: height } = event.target as HTMLImageElement
 
-    cutCover.value = coverShape(width, height)
+function onCoverLoad(event: Event) {
+    const { naturalWidth, naturalHeight } = event.target as HTMLImageElement
+
+    measureCover(naturalWidth, naturalHeight)
 }
 </script>
 
@@ -53,7 +26,7 @@ function measureCover(event: Event) {
                 v-model="description"
                 class="text-input"
                 rows="4"
-                @change="save('description', description)"
+                @change="save('description')"
             />
         </label>
         <label class="field">
@@ -62,7 +35,7 @@ function measureCover(event: Event) {
                 v-model="credits"
                 class="text-input"
                 rows="6"
-                @change="save('credits', credits)"
+                @change="save('credits')"
             />
         </label>
 
@@ -77,7 +50,7 @@ function measureCover(event: Event) {
                         v-if="coverUrl !== null"
                         :src="coverUrl"
                         :alt="text.coverAlt"
-                        @load="measureCover"
+                        @load="onCoverLoad"
                     >
                     <span
                         v-else
@@ -96,7 +69,7 @@ function measureCover(event: Event) {
                     <button
                         v-if="coverUrl !== null"
                         class="link-button"
-                        @click="act(() => open.setCover(null), text.coverRemoved)"
+                        @click="removeCover"
                     >{{ text.removeCover }}</button>
                     <span class="muted">{{ text.coverRatio }}</span>
                     <span

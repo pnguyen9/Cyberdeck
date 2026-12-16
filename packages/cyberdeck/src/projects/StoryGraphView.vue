@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { useLocale, useMessages, useObservedSize } from '@cyberdeck/stage'
-import { computed, nextTick, ref, useTemplateRef } from 'vue'
+import { renderedElements, useLocale, useMessages, useObservedSize } from '@cyberdeck/stage'
+import { useTemplateRef } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import { storyWords } from '../i18n/storyWords'
+import { browserStoryGraphPointer, createBrowserStoryGraphScreen } from '../platform/browserStoryGraphScreen'
 import { useProjectModel } from './projectModel'
-import { layOutStoryGraph, type GraphBox } from './storyGraph'
-import { useMapViewport } from './useMapViewport'
+import { useStoryGraph } from './useStoryGraph'
 
 /**
  * The whole story as a map: drag it to move around, the wheel to zoom, a click on a box to select it.
@@ -19,86 +19,37 @@ const emit = defineEmits<{
     addOption: [documentId: string, choiceId: string]
     moveBranch: [documentId: string, conditionId: string, branchId: string, step: -1 | 1]
 }>()
-const { project, chapters, scenes } = useProjectModel()
 const text = useMessages(storyboardMessages)
 const common = useMessages(commonMessages)
 const locale = useLocale()
-
-const graph = computed(() => layOutStoryGraph(project.value, chapters.value, scenes.value, {
-    ...storyWords[locale.value],
-    pages: count => common.value.pageCount(count),
-    onlyIf: condition => text.value.graphOnlyIf(condition),
-    // The script's own words, `[if: …]`, `[else if: …]` and `[else]`, the same in every language.
-    otherwise: 'else',
-    elseIf: condition => `else if ${condition}`,
-    ifCondition: condition => `if ${condition}`,
-    choice: decision => text.value.graphChoice(decision),
-}))
-
 const viewportElement = useTemplateRef<HTMLElement>('viewport')
-const mapViewport = useMapViewport(useObservedSize(viewportElement), () => graph.value.width)
-const { zoom, pan } = mapViewport
-const selectedId = ref<string | null>(null)
-const selected = computed(() => graph.value.boxes.find(box => box.id === selectedId.value) ?? null)
-
-/** Where a pointer event happened, in the viewport's own pixels. */
-function viewportPoint(event: MouseEvent) {
-    const rect = viewportElement.value?.getBoundingClientRect()
-
-    return { x: event.clientX - (rect?.left ?? 0), y: event.clientY - (rect?.top ?? 0) }
-}
-
-/**
- * A press on a box selects it once released without moving. A press anywhere then dragged moves the
- * map. The pointer is captured, so the release lands on the viewport wherever it ends.
- */
-function onPointerDown(event: PointerEvent) {
-    const boxId = (event.target as Element).closest('[data-box]')?.getAttribute('data-box') ?? null
-
-    mapViewport.pressAt({ x: event.clientX, y: event.clientY }, boxId)
-    ;(event.currentTarget as Element).setPointerCapture(event.pointerId)
-}
-function onPointerMove(event: PointerEvent) {
-    mapViewport.dragTo({ x: event.clientX, y: event.clientY })
-}
-function onPointerUp() {
-    const clicked = mapViewport.release()
-
-    if (clicked !== undefined) {
-        selectedId.value = clicked
-    }
-}
-
-function onWheel(event: WheelEvent) {
-    if (viewportElement.value !== null) {
-        mapViewport.wheelAt(viewportPoint(event), event.deltaY)
-    }
-}
-
-/**
- * Enter on a box selects it and moves to its panel. The panel's buttons are then a Tab away, and not
- * past every box after it. Esc in the panel comes back to the box.
- */
 const openButton = useTemplateRef<HTMLButtonElement>('openButton')
-let boxLeft: SVGElement | null = null
+const boxes = renderedElements(SVGElement)
 
-function selectFromKeyboard(box: GraphBox, event: KeyboardEvent) {
-    selectedId.value = box.id
-    boxLeft = event.currentTarget as SVGElement
-    void nextTick(() => openButton.value?.focus())
-}
-function backToBox() {
-    boxLeft?.focus()
+const storyGraph = useStoryGraph({
+    ...useProjectModel(),
+    words: () => storyWords[locale.value],
+    messages: () => text.value,
+    common: () => common.value,
+    size: useObservedSize(viewportElement),
+    screen: createBrowserStoryGraphScreen({
+        viewport: () => viewportElement.value,
+        panelButton: () => openButton.value,
+        box: boxId => boxes.get(boxId),
+    }),
+})
+const { graph, edgePaths, zoom, pan, selectedId, selected, movableBranch } = storyGraph
+
+function onPointerDown(event: PointerEvent) {
+    storyGraph.pressAt(browserStoryGraphPointer.pagePoint(event), browserStoryGraphPointer.boxUnder(event))
+    browserStoryGraphPointer.capture(event)
 }
 
 function onKeydown(event: KeyboardEvent) {
-    if (mapViewport.pressKey(event.key)) {
+    if (storyGraph.pressKey(event.key)) {
         event.preventDefault()
     }
 }
-
-const pathOf = (points: readonly { x: number; y: number }[]) =>
-    points.map((point, index) => `${index === 0 ? 'M' : 'L'}${String(point.x)},${String(point.y)}`).join(' ')
 </script>
 
 <template>
@@ -109,9 +60,9 @@ const pathOf = (points: readonly { x: number; y: number }[]) =>
             tabindex="0"
             @keydown="onKeydown"
             @pointerdown="onPointerDown"
-            @pointermove="onPointerMove"
-            @pointerup="onPointerUp"
-            @wheel.prevent="onWheel"
+            @pointermove="storyGraph.dragTo(browserStoryGraphPointer.pagePoint($event))"
+            @pointerup="storyGraph.release()"
+            @wheel.prevent="storyGraph.wheelAt(browserStoryGraphPointer.pagePoint($event), $event.deltaY)"
         >
             <svg
                 class="graph"
@@ -135,9 +86,9 @@ const pathOf = (points: readonly { x: number; y: number }[]) =>
                 </defs>
                 <g :transform="`translate(${pan.x} ${pan.y}) scale(${zoom})`">
                     <path
-                        v-for="(edge, edgeIndex) in graph.edges"
+                        v-for="(edge, edgeIndex) in edgePaths"
                         :key="edgeIndex"
-                        :d="pathOf(edge.points)"
+                        :d="edge.path"
                         class="edge"
                         :class="edge.kind"
                         marker-end="url(#graph-arrow)"
@@ -145,6 +96,7 @@ const pathOf = (points: readonly { x: number; y: number }[]) =>
                     <g
                         v-for="box in graph.boxes"
                         :key="box.id"
+                        :ref="element => boxes.keep(box.id, element)"
                         :data-box="box.id"
                         class="box"
                         :class="[box.kind, { selected: box.id === selectedId }]"
@@ -152,9 +104,9 @@ const pathOf = (points: readonly { x: number; y: number }[]) =>
                         role="button"
                         :aria-label="text.graphBoxName(box.label, box.lines)"
                         :aria-pressed="box.id === selectedId"
-                        @focus="mapViewport.bringIntoView(box)"
-                        @keydown.enter.stop.prevent="selectFromKeyboard(box, $event)"
-                        @keydown.space.stop.prevent="selectFromKeyboard(box, $event)"
+                        @focus="storyGraph.bringIntoView(box)"
+                        @keydown.enter.stop.prevent="storyGraph.selectFromKeyboard(box)"
+                        @keydown.space.stop.prevent="storyGraph.selectFromKeyboard(box)"
                     >
                         <rect
                             :x="box.x"
@@ -183,7 +135,7 @@ const pathOf = (points: readonly { x: number; y: number }[]) =>
         <aside
             v-if="selected !== null"
             class="graph-panel"
-            @keydown.esc.stop="backToBox"
+            @keydown.esc.stop="storyGraph.backToBox()"
         >
             <h3>{{ selected.label }}</h3>
             <p
@@ -207,17 +159,14 @@ const pathOf = (points: readonly { x: number; y: number }[]) =>
                     class="button small"
                     @click="emit('addOption', selected.documentId, selected.nodeId ?? '')"
                 >{{ text.graphAddOption }}</button>
-                <template
-                    v-if="selected.kind === 'branch' && selected.conditionId !== undefined && selected.branchId !== undefined
-                        && selected.isElse !== true"
-                >
+                <template v-if="movableBranch !== null">
                     <button
                         class="button small"
-                        @click="emit('moveBranch', selected.documentId, selected.conditionId, selected.branchId, -1)"
+                        @click="emit('moveBranch', selected.documentId, movableBranch.conditionId, movableBranch.branchId, -1)"
                     >{{ text.graphBranchLeft }}</button>
                     <button
                         class="button small"
-                        @click="emit('moveBranch', selected.documentId, selected.conditionId, selected.branchId, 1)"
+                        @click="emit('moveBranch', selected.documentId, movableBranch.conditionId, movableBranch.branchId, 1)"
                     >{{ text.graphBranchRight }}</button>
                 </template>
             </div>

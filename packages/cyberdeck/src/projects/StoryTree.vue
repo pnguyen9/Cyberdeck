@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { MARKER_SYMBOLS } from './markerSymbols'
-import type { StoredCondition, StoredNode, StoryboardEntry } from '@cyberdeck/core'
+import { branchEntryId, endEntryId, type StoredCondition, type StoredNode, type StoryboardEntry } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 
@@ -48,7 +48,9 @@ const optionsLine = (options: Extract<StoredNode, { type: 'choice' }>['options']
         return `${option.timeout === true ? '⏱ ' : ''}${shown}`
     })
     .join(' / ')
-const branchEntryId = (nodeId: string, branchIndex: number, branchId: string) => branchIndex === 0 ? nodeId : `${nodeId}/${branchId}`
+/** A condition's branches, each with the id of the entry opening it. */
+const branchesOf = (node: Extract<StoredNode, { type: 'condition' }>) => node.branches
+    .map((branch, branchIndex) => ({ branch, branchIndex, entryId: branchEntryId(node.id, branchIndex, branch.id) }))
 const stateClasses = (entryId: string) => ({
     focused: entryId === props.focusedId,
     selected: props.selectedIds.has(entryId),
@@ -94,11 +96,11 @@ const stateClasses = (entryId: string) => ({
                     >{{ text.nothing }}</p>
                 </section>
                 <div
-                    :id="`entry-${node.id}/end`"
-                    :ref="element => register(`${node.id}/end`, element)"
+                    :id="`entry-${endEntryId(node.id)}`"
+                    :ref="element => register(endEntryId(node.id), element)"
                     class="join"
-                    :class="stateClasses(`${node.id}/end`)"
-                    @click="emit('pick', `${node.id}/end`, $event)"
+                    :class="stateClasses(endEntryId(node.id))"
+                    @click="emit('pick', endEntryId(node.id), $event)"
                 >
                     {{ text.backToStart }}
                 </div>
@@ -109,22 +111,22 @@ const stateClasses = (entryId: string) => ({
             >
                 <div class="branches">
                     <section
-                        v-for="(branch, branchIndex) in node.branches"
+                        v-for="{ branch, branchIndex, entryId } in branchesOf(node)"
                         :key="branch.id"
                         class="branch"
-                        :style="{ '--branch-color': branchColor(entryOf(branchEntryId(node.id, branchIndex, branch.id))?.branch ?? '') }"
+                        :style="{ '--branch-color': branchColor(entryOf(entryId)?.branch ?? '') }"
                     >
                         <header
-                            :id="`entry-${branchEntryId(node.id, branchIndex, branch.id)}`"
-                            :ref="element => register(branchEntryId(node.id, branchIndex, branch.id), element)"
+                            :id="`entry-${entryId}`"
+                            :ref="element => register(entryId, element)"
                             class="test"
-                            :class="stateClasses(branchEntryId(node.id, branchIndex, branch.id))"
+                            :class="stateClasses(entryId)"
                             role="option"
-                            :aria-selected="selectedIds.has(branchEntryId(node.id, branchIndex, branch.id))"
-                            @click="emit('pick', branchEntryId(node.id, branchIndex, branch.id), $event)"
+                            :aria-selected="selectedIds.has(entryId)"
+                            @click="emit('pick', entryId, $event)"
                         >
                             <template v-if="branchIndex === 0">◆ if {{ textOf(node.id) }}</template>
-                            <template v-else>{{ textOf(branchEntryId(node.id, branchIndex, branch.id)) }}</template>
+                            <template v-else>{{ textOf(entryId) }}</template>
                         </header>
                         <StoryTree
                             v-if="branch.nodes.length > 0"
@@ -139,11 +141,11 @@ const stateClasses = (entryId: string) => ({
                     </section>
                 </div>
                 <div
-                    :id="`entry-${node.id}/end`"
-                    :ref="element => register(`${node.id}/end`, element)"
+                    :id="`entry-${endEntryId(node.id)}`"
+                    :ref="element => register(endEntryId(node.id), element)"
                     class="join"
-                    :class="stateClasses(`${node.id}/end`)"
-                    @click="emit('pick', `${node.id}/end`, $event)"
+                    :class="stateClasses(endEntryId(node.id))"
+                    @click="emit('pick', endEntryId(node.id), $event)"
                 >
                     ◆ end
                 </div>

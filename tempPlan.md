@@ -2090,3 +2090,24 @@ One line per task, added in the task's own commit.
   project-from-game, sample-knee-deep, sample-zip, samples-shelf, saves. No desktop code or message changed; desktop
   checks it reaches (a game played, the map, a game exported), not judged on this PC: cyberdeck-desktop,
   library-desktop. Next: G4.
+- G4 done (this commit): the editor's views through presenters. `StoryGraphView.vue`'s rules (the graph's words, the
+  script's own `if`, `else if` and `else` in every language, the lines' paths, the box selected by a click or from the
+  keyboard, the panel focused and Esc back to the box, the branch the panel may move, the wheel zooming around the
+  viewport's point) as a tested `projects/useStoryGraph.ts` over a `StoryGraphScreen` port;
+  `platform/browserStoryGraphScreen.ts` gives the viewport's point, the panel's and the boxes' focus, and
+  `browserStoryGraphPointer` reads the box under a pointer, its page point and captures it. The boxes are kept by
+  template ref: `renderedElements` takes the kind of element kept (`renderedElements(SVGElement)`), HTML elements
+  unless told. `DetailsTab.vue`'s fields, the cover's URL watched from `open.assetUrl`, `save`, `chooseCover`,
+  `removeCover` and `measureCover` (given the natural size the view reads) as a tested `projects/useDetailsTab.ts`.
+  Templates: `StoryboardCard.vue`'s `shownOptions` words each option's condition and hint once; `StoryboardGrid.vue`'s
+  drop on a path entry is `dropOnPathEntry`; the entry ids of a branch and of a block's or loop's end are core's
+  `branchEntryId` and `endEntryId` beside `storyboardEntries`, which makes them (tested), and `StoryTree.vue` lists a
+  block's branches with their ids through `branchesOf`. No change of behaviour. StoryGraphView 371 → 320 lines,
+  DetailsTab 157 → 130. Tests: 1872 (11 new: the graph's words, paths, clicks, keyboard selection, movable branch,
+  wheel and keys; the details' fields, cover and cut cover; the storyboard's entry ids). Typecheck passes;
+  `npx eslint .` 0 errors, 0 warnings. Web checks pass (24 run, port offset 205): chapter-conditions, editor-erase,
+  editor-web, library-erase, library-grid, library-header, library-web, many-options, option-conditions, page-edit,
+  profile-pin, samples-new-project, scenes, story-level-graph-blocks, storyboard, storyboard-choice-card,
+  storyboard-editing, storyboard-endings, storyboard-grid, storyboard-loops, storyboard-scenes, text-view, tree,
+  tree-nested. No desktop code or message changed; desktop checks it reaches (the editor, the library's
+  `renderedElements`), not judged on this PC: cyberdeck-desktop, library-desktop. Next: G5.

@@ -44,6 +44,16 @@ export interface DropSlot {
 
 export const CHAPTER_START: DropSlot = { containerId: null, index: 0 }
 
+/** The id of the entry opening a condition's branch: the condition's own for its first branch. */
+export function branchEntryId(conditionId: string, branchIndex: number, branchId: string): string {
+    return branchIndex === 0 ? conditionId : `${conditionId}/${branchId}`
+}
+
+/** The id of the entry closing a condition or a loop. */
+export function endEntryId(nodeId: string): string {
+    return `${nodeId}/end`
+}
+
 export interface StoryboardOptions {
     /** Names of the project's scenes by identifier, for the plays. */
     sceneNames?: ReadonlyMap<string, string>
@@ -71,11 +81,19 @@ export function storyboardEntries(chapter: ChapterDocument, project: ProjectDocu
             } else {
                 const text = condition === null ? 'else' : `else if ${describeCondition(condition, project)}`
 
-                entries.push({ type: 'branchStart', id: `${node.id}/${conditionBranch.id}`, node, branchIndex, text, branch: letters, slot: branchSlot })
+                entries.push({
+                    type: 'branchStart',
+                    id: branchEntryId(node.id, branchIndex, conditionBranch.id),
+                    node,
+                    branchIndex,
+                    text,
+                    branch: letters,
+                    slot: branchSlot,
+                })
             }
             longest = Math.max(longest, layOut(conditionBranch.nodes, conditionBranch.id, letters, previousNumber))
         }
-        entries.push({ type: 'conditionEnd', id: `${node.id}/end`, node, branch, slot })
+        entries.push({ type: 'conditionEnd', id: endEntryId(node.id), node, branch, slot })
         return longest
     }
 
@@ -95,7 +113,7 @@ export function storyboardEntries(chapter: ChapterDocument, project: ProjectDocu
                 case 'loop':
                     entries.push({ type: 'loopStart', id: node.id, node, branch, slot: { containerId: node.id, index: 0 } })
                     number = layOut(node.nodes, node.id, branch, number)
-                    entries.push({ type: 'loopEnd', id: `${node.id}/end`, node, branch, slot })
+                    entries.push({ type: 'loopEnd', id: endEntryId(node.id), node, branch, slot })
                     break
                 case 'condition':
                     number = layOutCondition(node, branch, number, slot)

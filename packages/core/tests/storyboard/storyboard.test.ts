@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest'
 import {
     applyImport,
+    branchEntryId,
     CHAPTER_START,
     createProject,
+    endEntryId,
     flattenStoredNodes,
     moveNodes,
     previewImport,
@@ -130,6 +132,22 @@ describe('storyboardEntries', () => {
             'end loop',
             '3 After.',
         ])
+    })
+
+    it('names the entries opening each branch and closing a block or loop by their nodes', () => {
+        const { project, chapter } = chapterOf(BRANCHING)
+        const entries = storyboardEntries(chapter, project, { words: englishStoryWords })
+        const block = required(entries.find(entry => entry.type === 'conditionStart')).node
+        const [first, second] = block.branches
+
+        expect(entries.filter(entry => entry.node === block).map(entry => entry.id)).toEqual([
+            branchEntryId(block.id, 0, required(first).id),
+            branchEntryId(block.id, 1, required(second).id),
+            endEntryId(block.id),
+        ])
+        expect(branchEntryId('block', 0, 'branch')).toBe('block')
+        expect(branchEntryId('block', 1, 'branch')).toBe('block/branch')
+        expect(endEntryId('block')).toBe('block/end')
     })
 
 })

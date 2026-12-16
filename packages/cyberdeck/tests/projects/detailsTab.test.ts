@@ -1,0 +1,88 @@
+import { inScope, stopScopes } from '@cyberdeck/stage/testing'
+import { afterEach, describe, expect, it } from 'vitest'
+import { nextTick } from 'vue'
+import { detailsMessages } from '../../src/i18n/detailsMessages'
+import { createNewProject, OpenProject } from '../../src/projects/openProject'
+import { createProjectModel } from '../../src/projects/projectModel'
+import { useDetailsTab } from '../../src/projects/useDetailsTab'
+import { memoryProjectStore } from './memoryProjectStore'
+
+afterEach(stopScopes)
+
+const NOW = '2026-12-16T12:00:00.000Z'
+
+/** A file as the page hands it over, holding one byte. */
+const picked = (name: string, type: string) => ({ name, type, arrayBuffer: () => Promise.resolve(new Uint8Array([1]).buffer) })
+
+/** The details tab over a new project held in memory. */
+async function detailsTabOver() {
+    let nextId = 1
+    const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
+    const memory = memoryProjectStore()
+    const created = await createNewProject(memory.store, 'The Letter', 'en', environment)
+    const open = await OpenProject.open(memory.store, created.id, environment)
+    const model = createProjectModel(open, error => String(error))
+    const detailsTab = inScope(() => useDetailsTab({ ...model, messages: () => detailsMessages.en }))
+
+    return { detailsTab, model }
+}
+
+/** Lets the project's writes and the next tick go by. */
+async function settle() {
+    for (let round = 0; round < 5; round++) {
+        await nextTick()
+        await Promise.resolve()
+    }
+}
+
+describe('details tab', () => {
+    it('saves a field once it is left, and only when it changed', async () => {
+        const { detailsTab, model } = await detailsTabOver()
+
+        detailsTab.save('description')
+        await settle()
+        expect(model.message.value).toBeNull()
+        detailsTab.description.value = 'A letter arrives.'
+        detailsTab.credits.value = 'Written by Marie.'
+        detailsTab.save('description')
+        await settle()
+        expect(model.project.value.details.description).toBe('A letter arrives.')
+        expect(model.project.value.details.credits).toBe('')
+        expect(model.message.value).toBe('Saved.')
+        detailsTab.save('credits')
+        await settle()
+        expect(model.project.value.details.credits).toBe('Written by Marie.')
+    })
+
+    it('shows the cover chosen, and none once removed', async () => {
+        const { detailsTab, model } = await detailsTabOver()
+
+        expect(detailsTab.coverUrl.value).toBeNull()
+        await detailsTab.chooseCover([])
+        expect(model.project.value.details.coverAssetId).toBeNull()
+        await detailsTab.chooseCover([picked('cover.png', 'image/png'), picked('other.png', 'image/png')])
+        await settle()
+        const coverAssetId = model.project.value.details.coverAssetId
+
+        expect(coverAssetId).not.toBeNull()
+        expect(detailsTab.coverUrl.value).toBe(`memory:${model.open.project.id}/${String(coverAssetId)}`)
+        expect(model.message.value).toBe('The cover was changed.')
+        await detailsTab.removeCover()
+        await settle()
+        expect(model.project.value.details.coverAssetId).toBeNull()
+        expect(detailsTab.coverUrl.value).toBeNull()
+        expect(model.message.value).toBe('The cover was removed.')
+    })
+
+    it('tells when the library would cut the cover drawn, until another cover is shown', async () => {
+        const { detailsTab } = await detailsTabOver()
+
+        detailsTab.measureCover(1600, 900)
+        expect(detailsTab.cutCover.value).toBeNull()
+        detailsTab.measureCover(800, 800)
+        expect(detailsTab.cutCover.value).toEqual({ width: 800, height: 800 })
+        await detailsTab.chooseCover([picked('cover.png', 'image/png')])
+        await settle()
+        expect(detailsTab.cutCover.value).toBeNull()
+    })
+})

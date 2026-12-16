@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { MARKER_SYMBOLS } from './markerSymbols'
-import type { LevelElement, StoredCondition, StoredPage } from '@cyberdeck/core'
+import type { LevelElement, StoredChoiceOption, StoredCondition, StoredPage } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
 import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
@@ -10,7 +10,7 @@ import StoryboardMark from './StoryboardMark.vue'
  * What an element of the grid shows inside its frame: a page, a choice, a marker, or a block, as one
  * stacked card or open on its branches. Its parts are the frame's own, so that the frame lays them out.
  */
-defineProps<{
+const props = defineProps<{
     element: LevelElement
     branchColor: (branch: string) => string | undefined
     speakerName: (speakerId: string | null) => string | null
@@ -37,8 +37,21 @@ const routeCount = (element: Extract<LevelElement, { kind: 'block' }>) => elemen
  */
 const OPTION_LINES = 3
 
-function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
-    return options.length <= OPTION_LINES ? options : options.slice(0, OPTION_LINES - 1)
+/** The options a card has room for, each with its condition worded, and the hint saying when it is offered. */
+function shownOptions(options: readonly StoredChoiceOption[]) {
+    const shown = options.length <= OPTION_LINES ? options : options.slice(0, OPTION_LINES - 1)
+
+    return shown.map(option => {
+        const condition = option.condition === null ? null : props.conditionText(option.condition)
+
+        return {
+            id: option.id,
+            text: option.text,
+            timeout: option.timeout === true,
+            condition,
+            hint: condition === null ? undefined : text.value.optionOfferedOnlyIf(condition),
+        }
+    })
 }
 </script>
 
@@ -64,11 +77,11 @@ function shownOptions<Option>(options: readonly Option[]): readonly Option[] {
             v-for="option in shownOptions(element.entry.node.options)"
             :key="option.id"
             class="option"
-            :title="option.condition === null ? undefined : text.optionOfferedOnlyIf(conditionText(option.condition))"
-        >{{ option.timeout === true ? '⏱' : '›' }} {{ option.text }}<span
+            :title="option.hint"
+        >{{ option.timeout ? '⏱' : '›' }} {{ option.text }}<span
             v-if="option.condition !== null"
             class="option-condition"
-        > · if {{ conditionText(option.condition) }}</span></span>
+        > · if {{ option.condition }}</span></span>
         <span
             v-if="element.entry.node.options.length > OPTION_LINES"
             class="option more-options"
