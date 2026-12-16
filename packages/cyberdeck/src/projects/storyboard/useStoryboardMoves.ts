@@ -275,10 +275,19 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
         await moveTo(shownSelection.value.ids, { containerId: item.containerId, index })
     }
 
-    /** Dropped on a level of the path: the nodes go there, right after the block they came out of. */
-    async function dropOnPath(pathIndex: number) {
+    /**
+     * Dropped on an entry of the path, null for the chapter's: the nodes go out to that level, right after the block
+     * they came out of. The last entry is the level shown, where nothing moves.
+     */
+    async function dropOnPath(entryIndex: number | null) {
+        const path = level.value?.path ?? []
+        const passedIndex = entryIndex === null ? 0 : entryIndex + 1
+
+        if (passedIndex >= path.length) {
+            return
+        }
         endDrag()
-        const passedBlock = level.value?.path[pathIndex]
+        const passedBlock = path[passedIndex]
         const place = passedBlock === undefined || chapter.value === null ? null : locateNode(chapter.value, passedBlock.id)
 
         if (place !== null) {
@@ -290,7 +299,6 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
         isDragging.value = false
         dropTarget.value = null
     }
-
 
     return {
         cutIds: readonly(cutIds),

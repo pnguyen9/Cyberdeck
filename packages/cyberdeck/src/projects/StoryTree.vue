@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { MARKER_SYMBOLS } from './markerSymbols'
-import { branchEntryId, endEntryId, type StoredCondition, type StoredNode, type StoryboardEntry } from '@cyberdeck/core'
+import type { StoredCondition, StoredNode, StoryboardEntry } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
-import { storyboardMessages } from '../i18n/storyboardMessages'
-import { optionsLine as optionsLineOf, stagingCount } from './storyboard/cardText'
 import { computed } from 'vue'
+import { storyboardMessages } from '../i18n/storyboardMessages'
+import { treeRows } from './storyboard/storyTree'
 
 /**
  * A chapter read top to bottom, each condition opening one column per branch that join again at
@@ -27,62 +26,38 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ pick: [entryId: string, event: MouseEvent] }>()
 const text = useMessages(storyboardMessages)
-
-
-const entryOf = (entryId: string) => props.entriesById.get(entryId)
-const textOf = (entryId: string) => {
-    const entry = entryOf(entryId)
-
-    return entry !== undefined && 'text' in entry ? entry.text : ''
-}
-const numberOf = (entryId: string) => {
-    const entry = entryOf(entryId)
-
-    return entry?.type === 'card' ? entry.number : ''
-}
-const optionsLine = (options: Extract<StoredNode, { type: 'choice' }>['options']) => optionsLineOf(options, props.conditionText, text.value)
-/** The nodes listed, each with the id of the entry closing it, which only a block's or a loop's has. */
-const items = computed(() => props.nodes.map(node => ({ node, endId: endEntryId(node.id) })))
-/** A condition's branches, each with the id of the entry opening it. */
-const branchesOf = (node: Extract<StoredNode, { type: 'condition' }>) => node.branches
-    .map((branch, branchIndex) => ({ branch, branchIndex, entryId: branchEntryId(node.id, branchIndex, branch.id) }))
-const stateClasses = (entryId: string) => ({
-    focused: entryId === props.focusedId,
-    selected: props.selectedIds.has(entryId),
-    editing: entryId === props.editingId,
-    unreachable: props.unreachableIds.has(entryId),
-})
+const rows = computed(() => treeRows(props.nodes, { entriesById: props.entriesById, state: props, labels: props, words: text.value }))
 </script>
 
 <template>
     <ol class="sequence">
         <li
-            v-for="{ node, endId } in items"
-            :key="node.id"
+            v-for="row in rows"
+            :key="row.id"
         >
             <div
-                v-if="node.type === 'loop'"
+                v-if="row.kind === 'loop'"
                 class="condition"
             >
                 <section
                     class="branch loop"
-                    :style="{ '--branch-color': branchColor(entryOf(node.id)?.branch ?? '') }"
+                    :style="{ '--branch-color': row.colour }"
                 >
                     <header
-                        :id="`entry-${node.id}`"
-                        :ref="element => register(node.id, element)"
+                        :id="`entry-${row.id}`"
+                        :ref="element => register(row.id, element)"
                         class="test"
-                        :class="stateClasses(node.id)"
+                        :class="row.classes"
                         role="option"
-                        :aria-selected="selectedIds.has(node.id)"
-                        @click="emit('pick', node.id, $event)"
+                        :aria-selected="row.classes.selected"
+                        @click="emit('pick', row.id, $event)"
                     >
                         {{ text.loopUntilBreak }}
                     </header>
                     <StoryTree
-                        v-if="node.nodes.length > 0"
+                        v-if="row.nodes.length > 0"
                         v-bind="props"
-                        :nodes="node.nodes"
+                        :nodes="row.nodes"
                         @pick="(entryId, event) => emit('pick', entryId, event)"
                     />
                     <p
@@ -91,37 +66,36 @@ const stateClasses = (entryId: string) => ({
                     >{{ text.nothing }}</p>
                 </section>
                 <div
-                    :id="`entry-${endId}`"
-                    :ref="element => register(endId, element)"
+                    :id="`entry-${row.endId}`"
+                    :ref="element => register(row.endId, element)"
                     class="join"
-                    :class="stateClasses(endId)"
-                    @click="emit('pick', endId, $event)"
+                    :class="row.endClasses"
+                    @click="emit('pick', row.endId, $event)"
                 >
                     {{ text.backToStart }}
                 </div>
             </div>
             <div
-                v-else-if="node.type === 'condition'"
+                v-else-if="row.kind === 'condition'"
                 class="condition"
             >
                 <div class="branches">
                     <section
-                        v-for="{ branch, branchIndex, entryId } in branchesOf(node)"
-                        :key="branch.id"
+                        v-for="branch in row.branches"
+                        :key="branch.key"
                         class="branch"
-                        :style="{ '--branch-color': branchColor(entryOf(entryId)?.branch ?? '') }"
+                        :style="{ '--branch-color': branch.colour }"
                     >
                         <header
-                            :id="`entry-${entryId}`"
-                            :ref="element => register(entryId, element)"
+                            :id="`entry-${branch.id}`"
+                            :ref="element => register(branch.id, element)"
                             class="test"
-                            :class="stateClasses(entryId)"
+                            :class="branch.classes"
                             role="option"
-                            :aria-selected="selectedIds.has(entryId)"
-                            @click="emit('pick', entryId, $event)"
+                            :aria-selected="branch.classes.selected"
+                            @click="emit('pick', branch.id, $event)"
                         >
-                            <template v-if="branchIndex === 0">◆ if {{ textOf(node.id) }}</template>
-                            <template v-else>{{ textOf(entryId) }}</template>
+                            {{ branch.header }}
                         </header>
                         <StoryTree
                             v-if="branch.nodes.length > 0"
@@ -136,49 +110,48 @@ const stateClasses = (entryId: string) => ({
                     </section>
                 </div>
                 <div
-                    :id="`entry-${endId}`"
-                    :ref="element => register(endId, element)"
+                    :id="`entry-${row.endId}`"
+                    :ref="element => register(row.endId, element)"
                     class="join"
-                    :class="stateClasses(endId)"
-                    @click="emit('pick', endId, $event)"
+                    :class="row.endClasses"
+                    @click="emit('pick', row.endId, $event)"
                 >
                     ◆ end
                 </div>
             </div>
-
             <div
                 v-else
-                :id="`entry-${node.id}`"
-                :ref="element => register(node.id, element)"
+                :id="`entry-${row.id}`"
+                :ref="element => register(row.id, element)"
                 class="item"
-                :class="[node.type === 'page' || node.type === 'choice' ? 'card' : 'marker', stateClasses(node.id)]"
-                :style="{ '--branch-color': branchColor(entryOf(node.id)?.branch ?? '') }"
+                :class="[row.kind === 'marker' ? 'marker' : 'card', row.classes]"
+                :style="{ '--branch-color': row.colour }"
                 role="option"
-                :aria-selected="selectedIds.has(node.id)"
-                @click="emit('pick', node.id, $event)"
+                :aria-selected="row.classes.selected"
+                @click="emit('pick', row.id, $event)"
             >
-                <template v-if="node.type === 'page'">
-                    <span class="number">{{ numberOf(node.id) }}</span>
+                <template v-if="row.kind === 'page'">
+                    <span class="number">{{ row.number }}</span>
                     <span class="line">
                         <strong
-                            v-if="speakerName(node.speakerId) !== null"
+                            v-if="row.speaker !== null"
                             class="speaker"
-                        >{{ speakerName(node.speakerId) }}</strong>{{ node.text }}
+                        >{{ row.speaker }}</strong>{{ row.text }}
                     </span>
                     <span
-                        v-if="stagingCount(node) > 0"
+                        v-if="row.staging > 0"
                         class="staging"
-                    >◧ {{ stagingCount(node) }}</span>
+                    >◧ {{ row.staging }}</span>
                 </template>
-                <template v-else-if="node.type === 'choice'">
-                    <span class="number">{{ numberOf(node.id) }}</span>
+                <template v-else-if="row.kind === 'choice'">
+                    <span class="number">{{ row.number }}</span>
                     <span
                         class="line"
-                    ><strong class="speaker">{{ text.choiceOf(decisionName(node.decisionId)) }}</strong>{{ optionsLine(node.options) }}</span>
+                    ><strong class="speaker">{{ row.speaker }}</strong>{{ row.line }}</span>
                 </template>
                 <template v-else>
-                    <span class="symbol">{{ MARKER_SYMBOLS[node.type] }}</span>
-                    <span class="line">{{ textOf(node.id) }}</span>
+                    <span class="symbol">{{ row.symbol }}</span>
+                    <span class="line">{{ row.text }}</span>
                 </template>
             </div>
         </li>

@@ -4,7 +4,7 @@ import type { storyboardMessages } from '../../i18n/storyboardMessages'
 /** The storyboard's messages that word a card, a block's marks and the tree's lines. */
 export type CardWords = Pick<
     typeof storyboardMessages.en,
-    'everyRouteEnds' | 'routesEnd' | 'neverReached' | 'optionIf' | 'optionOfferedOnlyIf' | 'moreOptions'
+    'everyRouteEnds' | 'routesEnd' | 'neverReached' | 'neverStops' | 'loop' | 'block' | 'optionIf' | 'optionOfferedOnlyIf' | 'moreOptions'
 >
 
 type BlockElement = Extract<LevelElement, { kind: 'block' }>
@@ -21,6 +21,29 @@ export function endingMark(block: BlockElement, words: CardWords): string | null
 /** Pages inside a block that no path reaches. A block that is itself unreached is already shown faded, so has no mark. */
 export function unreachableMark(block: BlockElement, words: CardWords): string | null {
     return block.isUnreachable || block.unreachablePageCount === 0 ? null : words.neverReached(block.unreachablePageCount)
+}
+
+/** A block's title, on its card and in the path above the grid: a loop's word, or a condition's first branch. */
+export function blockTitle(kind: 'condition' | 'loop', firstBranchText: string, words: CardWords): string {
+    return kind === 'loop' ? words.loop : words.block(firstBranchText)
+}
+
+/** A note after a block's title, styled by its kind. */
+export interface BlockMark {
+    kind: 'ending' | 'unreachable'
+    text: string
+}
+
+/** The notes after a block's title, in order: a loop that never stops, the routes ending inside, the pages never reached. */
+export function blockMarks(block: BlockElement, words: CardWords): BlockMark[] {
+    const ending = endingMark(block, words)
+    const unreachable = unreachableMark(block, words)
+
+    return [
+        ...block.isEndless ? [{ kind: 'unreachable' as const, text: words.neverStops }] : [],
+        ...ending === null ? [] : [{ kind: 'ending' as const, text: ending }],
+        ...unreachable === null ? [] : [{ kind: 'unreachable' as const, text: unreachable }],
+    ]
 }
 
 /** How many stage commands a page holds, before its text and inside it. */

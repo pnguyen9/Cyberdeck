@@ -234,4 +234,32 @@ describe('storyboard moves', () => {
         moves.endDrag()
         expect(moves.dropTarget.value).toBeNull()
     })
+
+    it('drops on an entry of the path out to that level, after the block it came from, and not on the level shown', async () => {
+        const storyboard = await storyboardOver('# One\n[choice: Door]\n> Left = Left\n> Right = Right\n'
+            + '[if: Door is Left]\nOuter.\n[if: Door is Right]\nInner.\n[end]\n[end]\nAfter.')
+        const { moves, board, nodes } = storyboard
+        const [outer, inner] = nodes().filter(node => node.type === 'condition')
+        const innerPage = storyboard.idOf('Inner.')
+        const pagesOf = (containerId: string | undefined) => {
+            const found = nodes().find(node => node.id === containerId)
+
+            return found?.type === 'condition' ? found.branches[0]?.nodes.map(node => node.type === 'page' ? node.text : node.type) : []
+        }
+
+        board.blockId.value = inner?.id ?? null
+        await nextTick()
+        expect(board.level.value?.path.map(entry => entry.id)).toEqual([outer?.id, inner?.id])
+        moves.startDrag(innerPage)
+        await moves.dropOnPath(1)
+        await settle()
+        expect(pagesOf(inner?.id)).toEqual(['Inner.'])
+        await moves.dropOnPath(0)
+        await settle()
+        expect(pagesOf(outer?.id)).toEqual(['Outer.', 'condition', 'Inner.'])
+        moves.startDrag(innerPage)
+        await moves.dropOnPath(null)
+        await settle()
+        expect(board.chapter.value?.nodes.map(node => node.type === 'page' ? node.text : node.type)).toEqual(['choice', 'condition', 'Inner.', 'After.'])
+    })
 })

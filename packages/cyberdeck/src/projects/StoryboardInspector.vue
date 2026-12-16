@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { NameKind } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
-import { ref } from 'vue'
+import { computed, ref } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { indexMessages } from '../i18n/indexMessages'
-import { markerKindOf, storyboardMessages } from '../i18n/storyboardMessages'
+import { storyboardMessages } from '../i18n/storyboardMessages'
 import type { ShortcutId } from '../shortcuts/shortcuts'
-import { addPageLabel, branchPageCount } from './storyboard/storyboardInspector'
+import { addPageLabel, inspectorContent } from './storyboard/storyboardInspector'
 import type { AddPlace, BlockElement, EditableEntry } from './storyboard/useStoryboardBoard'
 import type { NameInView, StoryboardLabels } from './storyboard/useStoryboardLabels'
 
@@ -14,7 +14,7 @@ import type { NameInView, StoryboardLabels } from './storyboard/useStoryboardLab
  * The panel beside the board: the question about changes not saved, the edit open or what the focus is
  * on, the selection's size, the hint, the names in view, and what can be done from there.
  */
-defineProps<{
+const props = defineProps<{
     shown: boolean
     isEditing: boolean
     focusedEntry: EditableEntry | null
@@ -51,7 +51,12 @@ defineSlots<{
 const text = useMessages(storyboardMessages)
 const common = useMessages(commonMessages)
 const indexText = useMessages(indexMessages)
-const pagesWord = (count: number) => common.value.pageCount(count)
+const content = computed(() => inspectorContent(props, {
+    words: text.value,
+    pageCount: count => common.value.pageCount(count),
+    labels: props.labels,
+    keysOf: props.keysOf,
+}))
 const isInViewOpen = ref(true)
 </script>
 
@@ -63,104 +68,87 @@ const isInViewOpen = ref(true)
     >
         <slot name="question" />
         <slot v-if="isEditing" />
-        <template v-else-if="focusedEntry?.type === 'card' && focusedEntry.node.type === 'page'">
-            <h3>{{ text.pageHeading(focusedEntry.number, focusedEntry.node.kind) }}</h3>
+        <template v-else-if="content.kind === 'page'">
+            <h3>{{ content.heading }}</h3>
             <p
-                v-if="labels.speakerName(focusedEntry.node.speakerId) !== null"
+                v-if="content.speaker !== null"
                 class="speaker"
-            >{{ labels.speakerName(focusedEntry.node.speakerId) }}</p>
-            <p class="full-text">{{ focusedEntry.node.text }}</p>
-            <template v-if="labels.stagingOf(focusedEntry).length > 0">
+            >{{ content.speaker }}</p>
+            <p class="full-text">{{ content.text }}</p>
+            <template v-if="content.staging.length > 0">
                 <h4>{{ text.staging }}</h4>
                 <ul>
                     <li
-                        v-for="line in labels.stagingOf(focusedEntry)"
+                        v-for="line in content.staging"
                         :key="line"
                     >{{ line }}</li>
                 </ul>
             </template>
         </template>
-        <template v-else-if="focusedEntry?.type === 'card' && focusedEntry.node.type === 'choice'">
-            <h3>{{ text.choiceHeading(focusedEntry.number, labels.decisionName(focusedEntry.node.decisionId)) }}</h3>
+        <template v-else-if="content.kind === 'choice'">
+            <h3>{{ content.heading }}</h3>
             <p
-                v-if="focusedEntry.node.timeLimitMs !== undefined"
+                v-if="content.timeToPick !== null"
                 class="muted"
-            >{{ text.timeToPick(focusedEntry.node.timeLimitMs / 1000) }}</p>
+            >{{ content.timeToPick }}</p>
             <ul>
                 <li
-                    v-for="option in focusedEntry.node.options"
+                    v-for="option in content.options"
                     :key="option.id"
                 >
-                    {{ option.text }} → {{ labels.valueName(focusedEntry.node.decisionId, option.valueId) }}<span
+                    {{ option.line }}<span
                         v-if="option.condition !== null"
                         class="muted"
-                    >{{ text.offeredOnlyIf(labels.conditionText(option.condition)) }}</span><span
-                        v-if="option.timeout === true"
+                    >{{ option.condition }}</span><span
+                        v-if="option.timeout !== null"
                         class="muted"
-                    >{{ text.whenTimeRunsOut }}</span>
+                    >{{ option.timeout }}</span>
                 </li>
             </ul>
         </template>
-        <template v-else-if="focusedEntry?.type === 'marker' && focusedEntry.node.type === 'definition'">
+        <template v-else-if="content.kind === 'definition'">
             <h3>{{ text.declaredHere }}</h3>
-            <p class="full-text">{{ focusedEntry.text }}</p>
+            <p class="full-text">{{ content.text }}</p>
             <p class="muted">{{ text.definitionHelp }}</p>
             <button
                 class="button small"
-                @click="emit('moveToDefinitions', focusedEntry.node.id)"
+                @click="emit('moveToDefinitions', content.nodeId)"
             >{{ text.moveToDefinitions }}</button>
         </template>
-        <template v-else-if="focusedEntry?.type === 'marker' && focusedEntry.node.type === 'play'">
-            <p class="muted">{{ text.marker(text.markerKinds[markerKindOf(focusedEntry.node)], focusedEntry.text) }}</p>
+        <template v-else-if="content.kind === 'play'">
+            <p class="muted">{{ content.line }}</p>
             <button
                 class="button small"
-                @click="emit('openScene', focusedEntry.node.sceneId)"
+                @click="emit('openScene', content.sceneId)"
             >{{ text.openScene }}</button>
         </template>
-        <!-- An unset says what it takes away, `Clues: no more Key`: its kind would only say it twice. -->
-        <p
-            v-else-if="focusedEntry?.type === 'marker' && focusedEntry.node.type === 'unset'"
-            class="muted"
-        >{{ focusedEntry.text }}</p>
-        <p
-            v-else-if="focusedEntry?.type === 'marker'"
-            class="muted"
-        >{{ text.marker(text.markerKinds[markerKindOf(focusedEntry.node)], focusedEntry.text) }}</p>
-        <template v-else-if="focusedBlock?.node.type === 'loop'">
-            <h3>{{ text.loopHeading(focusedBlock.numbers, pagesWord(focusedBlock.pageCount)) }}</h3>
+        <template v-else-if="content.kind === 'loop'">
+            <h3>{{ content.heading }}</h3>
             <p class="muted">{{ text.loopHelp }}</p>
             <p
-                v-if="focusedBlock.isEndless"
+                v-if="content.isEndless"
                 class="warning"
             >{{ text.endlessLoop }}</p>
-            <p class="muted">{{ text.blockHow(keysOf('edit'), keysOf('editBlock'), keysOf('moveSelectionForward'), keysOf('remove')) }}</p>
+            <p class="muted">{{ content.how }}</p>
         </template>
-        <template v-else-if="focusedBlock !== null && focusedBlock.node.type === 'condition'">
-            <h3>{{ text.blockHeading(focusedBlock.numbers, pagesWord(focusedBlock.pageCount)) }}</h3>
+        <template v-else-if="content.kind === 'condition'">
+            <h3>{{ content.heading }}</h3>
             <ul>
                 <li
-                    v-for="lane in focusedBlock.branches"
-                    :key="lane.containerId ?? ''"
-                >{{ text.branchPages(lane.text ?? '', pagesWord(branchPageCount(lane, focusedBlock))) }}</li>
+                    v-for="branch in content.branches"
+                    :key="branch.key"
+                >{{ branch.line }}</li>
             </ul>
             <p
-                v-if="focusedBlock.allRoutesEnd"
+                v-if="content.endingNote !== null"
                 class="muted"
-            >{{ text.everyRouteEndsInside }}</p>
-            <p
-                v-else-if="focusedBlock.endingRouteCount > 0"
-                class="muted"
-            >{{ text.someRoutesEndInside(focusedBlock.endingRouteCount, focusedBlock.branches.length) }}</p>
-            <p class="muted">{{ text.blockHow(keysOf('edit'), keysOf('editBlock'), keysOf('moveSelectionForward'), keysOf('remove')) }}</p>
+            >{{ content.endingNote }}</p>
+            <p class="muted">{{ content.how }}</p>
         </template>
-        <p
-            v-else-if="isEmptySlot"
-            class="muted"
-        >{{ text.emptyBranch }}</p>
         <p
             v-else
             class="muted"
-        >{{ text.selectACard }}</p>
+        >{{ content.line }}</p>
         <p
             v-if="!isEditing && isFocusUnreached"
             class="warning"

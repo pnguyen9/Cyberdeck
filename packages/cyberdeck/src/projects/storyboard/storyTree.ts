@@ -1,0 +1,136 @@
+import { branchEntryId, endEntryId, type StoredCondition, type StoredNode, type StoryboardEntry } from '@cyberdeck/core'
+import type { storyboardMessages } from '../../i18n/storyboardMessages'
+import { MARKER_SYMBOLS } from '../markerSymbols'
+import { optionsLine, stagingCount, type CardWords } from './cardText'
+
+/** How an entry of the tree is marked: focused, selected, open in the panel, never reached. */
+export interface TreeStateClasses {
+    focused: boolean
+    selected: boolean
+    editing: boolean
+    unreachable: boolean
+}
+
+/** Where the focus, the selection and the edit are, and the entries no path reaches. */
+export interface TreeState {
+    focusedId: string | null
+    selectedIds: ReadonlySet<string>
+    editingId: string | null
+    unreachableIds: ReadonlySet<string>
+}
+
+/** The names, conditions and colours the tree writes in place of identifiers. */
+export interface TreeLabels {
+    speakerName: (speakerId: string | null) => string | null
+    decisionName: (decisionId: string) => string
+    conditionText: (condition: StoredCondition) => string
+    branchColor: (branch: string) => string | undefined
+}
+
+export type TreeWords = CardWords & Pick<typeof storyboardMessages.en, 'choiceOf'>
+
+/** An entry a reader can pick: its id, its colour and how it is marked. */
+interface TreeEntry {
+    id: string
+    colour: string | undefined
+    classes: TreeStateClasses
+}
+
+/** A branch of a condition: the entry opening it, worded, and the nodes it holds. */
+export interface TreeBranch extends TreeEntry {
+    key: string
+    header: string
+    nodes: readonly StoredNode[]
+}
+
+/** A node of the tree as it is drawn. Blocks and loops hold nodes the tree lists one level deeper, and close on their end entry. */
+export type TreeRow =
+    | TreeEntry & { kind: 'loop', endId: string, endClasses: TreeStateClasses, nodes: readonly StoredNode[] }
+    | { kind: 'condition', id: string, endId: string, endClasses: TreeStateClasses, branches: TreeBranch[] }
+    | TreeEntry & { kind: 'page', number: string, speaker: string | null, text: string, staging: number }
+    | TreeEntry & { kind: 'choice', number: string, speaker: string, line: string }
+    | TreeEntry & { kind: 'marker', symbol: string | undefined, text: string }
+
+export interface TreeSources {
+    entriesById: ReadonlyMap<string, StoryboardEntry>
+    state: TreeState
+    labels: TreeLabels
+    words: TreeWords
+}
+
+function stateClasses(entryId: string, state: TreeState): TreeStateClasses {
+    return {
+        focused: entryId === state.focusedId,
+        selected: state.selectedIds.has(entryId),
+        editing: entryId === state.editingId,
+        unreachable: state.unreachableIds.has(entryId),
+    }
+}
+
+/** The rows of one level of the tree, each worded from the storyboard's entries, so numbers and texts match the grid's. */
+export function treeRows(nodes: readonly StoredNode[], sources: TreeSources): TreeRow[] {
+    const { entriesById, state, labels, words } = sources
+    const textOf = (entryId: string) => {
+        const entry = entriesById.get(entryId)
+
+        return entry !== undefined && 'text' in entry ? entry.text : ''
+    }
+    const numberOf = (entryId: string) => {
+        const entry = entriesById.get(entryId)
+
+        return entry?.type === 'card' ? entry.number : ''
+    }
+    const entryOf = (entryId: string): TreeEntry => ({
+        id: entryId,
+        colour: labels.branchColor(entriesById.get(entryId)?.branch ?? ''),
+        classes: stateClasses(entryId, state),
+    })
+
+    const endOf = (nodeId: string) => {
+        const endId = endEntryId(nodeId)
+
+        return { endId, endClasses: stateClasses(endId, state) }
+    }
+
+    return nodes.map((node): TreeRow => {
+        switch (node.type) {
+            case 'loop':
+                return { kind: 'loop', ...entryOf(node.id), ...endOf(node.id), nodes: node.nodes }
+            case 'condition':
+                return {
+                    kind: 'condition',
+                    id: node.id,
+                    ...endOf(node.id),
+                    branches: node.branches.map((branch, branchIndex) => {
+                        const entryId = branchEntryId(node.id, branchIndex, branch.id)
+
+                        return {
+                            ...entryOf(entryId),
+                            key: branch.id,
+                            header: branchIndex === 0 ? `◆ if ${textOf(node.id)}` : textOf(entryId),
+                            nodes: branch.nodes,
+                        }
+                    }),
+                }
+            case 'page':
+                return {
+                    kind: 'page',
+                    ...entryOf(node.id),
+                    number: numberOf(node.id),
+                    speaker: labels.speakerName(node.speakerId),
+                    text: node.text,
+                    staging: stagingCount(node),
+                }
+            case 'choice':
+                return {
+                    kind: 'choice',
+                    ...entryOf(node.id),
+                    number: numberOf(node.id),
+                    speaker: words.choiceOf(labels.decisionName(node.decisionId)),
+                    line: optionsLine(node.options, labels.conditionText, words),
+                }
+            default:
+                return { kind: 'marker', ...entryOf(node.id), symbol: MARKER_SYMBOLS[node.type], text: textOf(node.id) }
+        }
+    })
+}

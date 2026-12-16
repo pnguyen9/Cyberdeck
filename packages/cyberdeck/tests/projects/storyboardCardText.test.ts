@@ -3,7 +3,7 @@ import { nextTick } from 'vue'
 import { required, type StoredChoiceOption, type StoredCondition } from '@cyberdeck/core'
 import { stopScopes } from '@cyberdeck/stage/testing'
 import { storyboardMessages } from '../../src/i18n/storyboardMessages'
-import { cardOptions, endingMark, optionsLine, stagingCount, unreachableMark } from '../../src/projects/storyboard/cardText'
+import { blockMarks, blockTitle, cardOptions, endingMark, optionsLine, stagingCount, unreachableMark } from '../../src/projects/storyboard/cardText'
 import { documentTitle } from '../../src/projects/storyboard/documentTitle'
 import { addPageLabel } from '../../src/projects/storyboard/storyboardInspector'
 import { storyboardOver } from './storyboardHarness'
@@ -50,6 +50,19 @@ describe('storyboard card text', () => {
         expect(unreachableMark(oneRoute, words)).toBe('⚠ 1 never reached')
         expect(unreachableMark(noRoute, words)).toBeNull()
         expect(unreachableMark({ ...oneRoute, isUnreachable: true }, words)).toBeNull()
+    })
+
+    it('lists a block\'s marks in order, a loop never stopping first, and titles a block or a loop', async () => {
+        const oneRoute = await blockOf(`${DOOR}[if: Door is Open]\nIn.\n[ending: In]\nLost.\n[else]\nOut.\n[end]\nAfter.`)
+
+        expect(blockMarks(oneRoute, words)).toEqual([
+            { kind: 'ending', text: '★ 1 path ends' },
+            { kind: 'unreachable', text: '⚠ 1 never reached' },
+        ])
+        expect(blockMarks({ ...oneRoute, isEndless: true, endingRouteCount: 0, unreachablePageCount: 0 }, words))
+            .toEqual([{ kind: 'unreachable', text: words.neverStops }])
+        expect(blockTitle('condition', 'if Door is Open', words)).toBe(words.block('if Door is Open'))
+        expect(blockTitle('loop', 'repeats until a break', words)).toBe(words.loop)
     })
 
     it('counts a page\'s staging, before its text and inside it', async () => {

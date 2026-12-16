@@ -3,6 +3,7 @@ import type { StoredCondition, StoryboardLevel } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import { emptyLaneId } from './gridSelection'
+import { blockTitle } from './storyboard/cardText'
 import StoryboardCard from './StoryboardCard.vue'
 import StoryboardMark from './StoryboardMark.vue'
 
@@ -36,8 +37,8 @@ const emit = defineEmits<{
     dragEnd: []
     /** Shows the level of a block of the path, or the chapter's for null. */
     goTo: [blockId: string | null]
-    /** Something dragged was dropped on an entry of the path: it goes out to that level. */
-    dropOnPath: [pathIndex: number]
+    /** Something dragged was dropped on an entry of the path, null for the chapter's. */
+    dropOnPath: [entryIndex: number | null]
 }>()
 
 const stateClasses = (elementId: string) => ({
@@ -49,13 +50,6 @@ const stateClasses = (elementId: string) => ({
     'drop-after': props.dropTarget?.elementId === elementId && props.dropTarget.side === 'after',
 })
 const text = useMessages(storyboardMessages)
-
-/** Something dropped on the path's entry at `index` goes out to that level; the last entry is the level shown. */
-function dropOnPathEntry(index: number) {
-    if (index < props.level.path.length - 1) {
-        emit('dropOnPath', index + 1)
-    }
-}
 </script>
 
 <template>
@@ -69,7 +63,7 @@ function dropOnPathEntry(index: number) {
                 class="path-entry"
                 @click="emit('goTo', null)"
                 @dragover.prevent.stop
-                @drop.prevent.stop="emit('dropOnPath', 0)"
+                @drop.prevent.stop="emit('dropOnPath', null)"
             >{{ chapterTitle }}</button>
             <template
                 v-for="(entry, index) in level.path"
@@ -81,9 +75,9 @@ function dropOnPathEntry(index: number) {
                     :class="{ current: index === level.path.length - 1 }"
                     @click="emit('goTo', entry.id)"
                     @dragover.prevent.stop
-                    @drop.prevent.stop="dropOnPathEntry(index)"
+                    @drop.prevent.stop="emit('dropOnPath', index)"
                 >
-                    {{ entry.kind === 'loop' ? text.loop : text.block(entry.text) }}
+                    {{ blockTitle(entry.kind, entry.text, text) }}
                 </button>
             </template>
         </nav>

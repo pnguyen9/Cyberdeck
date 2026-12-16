@@ -2484,3 +2484,17 @@ One line per task, added in the task's own commit.
   profiles-web, project-from-game, sample-zip, samples-shelf; app-look passed four runs (twice in the batch, twice
   alone). Desktop checks the change reaches, not run here: cyberdeck-desktop, library-desktop, profile-export-desktop.
   Next: I5.
+- I5 done (this commit): editor storyboard views. The panel's content comes from a tested
+  `inspectorContent(focus, wording)` in `storyboardInspector.ts`, a worded tagged union (`page`, `choice`, `definition`,
+  `play`, `loop`, `condition`, `note`: headings, speaker, staging, time to pick, option lines, branch pages, the ending
+  note, the block keys sentence once); StoryboardInspector's template switches on its kind. `blockTitle` and
+  `blockMarks` in `cardText.ts` (a loop never stopping, the routes ending, the pages never reached, in that order):
+  StoryboardCard draws its marks in one `v-for` from one computed, and StoryboardGrid's path titles its blocks through
+  `blockTitle`. StoryTree draws the rows of a pure tested `treeRows(nodes, sources)` in `storyboard/storyTree.ts`
+  (numbers and texts from the storyboard's entries, the branch headers, state classes, colours, staging counts, option
+  lines); the "◆ if" / "◆ end" labels stay English. The path's drop rule is `useStoryboardMoves.dropOnPath(entryIndex)`,
+  null for the chapter's entry, nothing moving on the level shown, tested; the grid only forwards the entry. No change
+  of behaviour. Tests: 2058 (10 new). Typecheck passes; `npm run lint` 0 warnings. Web checks pass (18 run, port
+  offset 7): definitions, docx, editor-web, option-conditions, preview-from, scenes, story-level-graph-blocks,
+  storyboard, storyboard-choice-card, storyboard-editing, storyboard-endings, storyboard-grid, storyboard-loops,
+  storyboard-scenes, text, tree, tree-nested, without-text. No desktop code changed. Next: I6.

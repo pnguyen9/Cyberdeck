@@ -6,7 +6,7 @@ import { computed } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import StoryboardMark from './StoryboardMark.vue'
-import { cardOptions, endingMark, stagingCount, unreachableMark } from './storyboard/cardText'
+import { blockMarks, blockTitle, cardOptions, stagingCount } from './storyboard/cardText'
 
 /**
  * What an element of the grid shows inside its frame: a page, a choice, a marker, or a block, as one
@@ -31,6 +31,8 @@ const choiceOptions = computed(() => {
         ? cardOptions(element.entry.node.options, props.conditionText, text.value)
         : null
 })
+/** The notes after a block's title. */
+const marks = computed(() => props.element.kind === 'block' ? blockMarks(props.element, text.value) : [])
 </script>
 
 <template>
@@ -81,35 +83,21 @@ const choiceOptions = computed(() => {
                 v-if="element.node.type === 'condition'"
             >{{ text.routes(routeCount(element)) }} · </template>{{ common.pageCount(element.pageCount) }}
             <StoryboardMark
-                v-if="element.isEndless"
-                kind="unreachable"
-            >{{ text.neverStops }}</StoryboardMark>
-            <StoryboardMark
-                v-if="endingMark(element, text) !== null"
-                kind="ending"
-            >{{ endingMark(element, text) }}</StoryboardMark>
-            <StoryboardMark
-                v-if="unreachableMark(element, text) !== null"
-                kind="unreachable"
-            >{{ unreachableMark(element, text) }}</StoryboardMark>
+                v-for="mark in marks"
+                :key="mark.text"
+                :kind="mark.kind"
+            >{{ mark.text }}</StoryboardMark>
         </span>
     </template>
     <template v-else>
         <span class="block-title">
-            {{ element.node.type === 'loop' ? text.loop : text.block(element.branches[0]?.text ?? '') }}
+            {{ blockTitle(element.node.type, element.branches[0]?.text ?? '', text) }}
             <span class="block-numbers">{{ element.numbers }}</span>
             <StoryboardMark
-                v-if="element.isEndless"
-                kind="unreachable"
-            >{{ text.neverStops }}</StoryboardMark>
-            <StoryboardMark
-                v-if="endingMark(element, text) !== null"
-                kind="ending"
-            >{{ endingMark(element, text) }}</StoryboardMark>
-            <StoryboardMark
-                v-if="unreachableMark(element, text) !== null"
-                kind="unreachable"
-            >{{ unreachableMark(element, text) }}</StoryboardMark>
+                v-for="mark in marks"
+                :key="mark.text"
+                :kind="mark.kind"
+            >{{ mark.text }}</StoryboardMark>
         </span>
         <span
             v-for="branch in element.branches"
