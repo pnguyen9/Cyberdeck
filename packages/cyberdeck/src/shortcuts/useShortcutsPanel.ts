@@ -1,6 +1,18 @@
-import { readonly, ref } from 'vue'
+import type { Locale } from '@cyberdeck/stage'
+import { computed, readonly, ref } from 'vue'
+import type { shortcutMessages } from '../i18n/shortcutMessages'
 import type { ShortcutStore } from './shortcutStore'
-import { chordOf, conflictsOf, type KeyChord, type KeyPress, type ListenToKeys, type ShortcutId } from './shortcuts'
+import {
+    chordDescriber,
+    chordOf,
+    conflictsOf,
+    SHORTCUT_ACTIONS,
+    type KeyChord,
+    type KeyPress,
+    type ListenToKeys,
+    type ShortcutId,
+    type ShortcutScreen,
+} from './shortcuts'
 
 /** New keys that belong to other actions, waiting for the author to confirm them. */
 export interface PendingChange {
@@ -13,7 +25,12 @@ export interface ShortcutsPanelDependencies {
     store: Pick<ShortcutStore, 'shortcuts' | 'closePanel' | 'change'>
     /** Hears the keys before anything on the page sees them. */
     listenToKeys: ListenToKeys
+    locale: () => Locale
+    messages: () => Pick<typeof shortcutMessages.en, 'actions' | 'fixedKeys' | 'alreadyUsed' | 'useFor'>
 }
+
+/** The screens the panel lists, in its order. */
+const SCREENS: readonly ShortcutScreen[] = ['Storyboard', 'Editing a page', 'Everywhere']
 
 const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'CapsLock'])
 
@@ -23,7 +40,7 @@ const MODIFIER_KEYS = new Set(['Shift', 'Control', 'Alt', 'Meta', 'AltGraph', 'C
  * actions wait for confirmation. Escape closes the panel when nothing is being captured or confirmed.
  */
 export function useShortcutsPanel(dependencies: ShortcutsPanelDependencies) {
-    const { store } = dependencies
+    const { store, locale, messages } = dependencies
     /** The action waiting for its new keys. */
     const capturing = ref<ShortcutId | null>(null)
     const pending = ref<PendingChange | null>(null)
@@ -74,7 +91,38 @@ export function useShortcutsPanel(dependencies: ShortcutsPanelDependencies) {
         pending.value = null
     }
 
+    /** Each screen's actions, named and with their keys as written, then the keys it gives that cannot change. */
+    const groups = computed(() => {
+        const text = messages()
+        const describeChord = chordDescriber(locale())
+
+        return SCREENS.map(screen => ({
+            screen,
+            actions: SHORTCUT_ACTIONS.filter(action => action.screen === screen).map(action => ({
+                id: action.id,
+                label: text.actions[action.id],
+                keys: store.shortcuts.value[action.id].map(describeChord),
+            })),
+            fixed: text.fixedKeys[screen],
+        }))
+    })
+    /** The question about keys other actions have, and its answer to take them: null while none waits. */
+    const pendingText = computed(() => {
+        const change = pending.value
+
+        if (change === null) {
+            return null
+        }
+        const text = messages()
+        const keys = chordDescriber(locale())(change.chord)
+
+        return {
+            question: text.alreadyUsed(keys, change.conflicts.map(actionId => text.actions[actionId])),
+            useFor: text.useFor(text.actions[change.actionId]),
+        }
+    })
+
     dependencies.listenToKeys(pressKey)
 
-    return { capturing: readonly(capturing), pending: readonly(pending), capture, confirm, keepAsItWas }
+    return { capturing: readonly(capturing), pending: readonly(pending), groups, pendingText, capture, confirm, keepAsItWas }
 }

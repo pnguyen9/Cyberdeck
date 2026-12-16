@@ -11,8 +11,8 @@ import PageProblems from './PageProblems.vue'
 
 /** In the panel, a card or block open as text, or new pages being written, with its problems and how many pages it makes. */
 defineProps<{
-    /** New pages being written at a slot: the heading says so. */
-    isInsert: boolean
+    /** New pages being written at a slot, or an edit. */
+    heading: string
     isChanged: boolean
     vocabulary: TagVocabulary
     layout: PageLayout
@@ -32,7 +32,7 @@ defineExpose({ focus: () => editor.value?.focus() })
 
 <template>
     <div class="edit">
-        <h3>{{ isInsert ? text.newPages : text.edit }}<span
+        <h3>{{ heading }}<span
             v-if="isChanged"
             class="changed"
             :title="text.notSavedYet"

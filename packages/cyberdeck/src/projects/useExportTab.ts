@@ -1,11 +1,11 @@
-import { languageName, languagesOf, type LeftOutChapters, type PageLayout } from '@cyberdeck/core'
+import { languageNameOrCode, languagesOf, type LeftOutChapters, type PageLayout } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { computed, ref } from 'vue'
 import type { commonMessages } from '../i18n/commonMessages'
 import type { detailsMessages } from '../i18n/detailsMessages'
 import { languageLabel } from '../i18n/languageNames'
 import type { DownloadLinks, EditorClock } from './editorSurroundings'
-import { safeFileName, usePreparedDownload } from './preparedDownload'
+import { formatSize, safeFileName, usePreparedDownload } from './preparedDownload'
 import type { ProjectModel } from './projectModel'
 
 /** What players may see of the chapters left out: their titles, how many there are, or nothing. */
@@ -83,7 +83,13 @@ export function useExportTab(dependencies: ExportTabDependencies) {
         }
     }))
     const canExport = computed(() => included.value.length > 0 && release.value.trim() !== '' && firstLanguageMissing.value.length === 0)
-    const storyTextLabel = computed(() => messages().exportStoryText(languageName(language.value, locale()) ?? language.value))
+    const storyTextLabel = computed(() => messages().exportStoryText(languageNameOrCode(language.value, locale())))
+    /** The size of the game offered for download: null while none is. */
+    const downloadSize = computed(() => {
+        const prepared = download.prepared.value
+
+        return prepared === null ? null : formatSize(prepared.byteSize, locale())
+    })
 
     function editRelease(value: string) {
         release.value = value
@@ -146,6 +152,7 @@ export function useExportTab(dependencies: ExportTabDependencies) {
         canExport,
         storyTextLabel,
         download,
+        downloadSize,
         textDownload,
         editRelease,
         setIncluded,

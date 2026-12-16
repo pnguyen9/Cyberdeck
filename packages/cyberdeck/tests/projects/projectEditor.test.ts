@@ -128,6 +128,22 @@ describe('project editor', () => {
         expect([editor.pickingLanguage.value, editor.languagePicked.value]).toEqual(['change', ''])
     })
 
+    it('words the language being picked by why it is picked', async () => {
+        const { editor } = await projectEditorOver('# One\nHello.')
+        const text = editorMessages.en
+        const shown = editor.languageForm.value
+
+        editor.startPicking('add')
+        const adding = editor.languageForm.value
+
+        editor.startPicking('change')
+        expect([shown, adding, editor.languageForm.value]).toEqual([
+            null,
+            { label: text.languageToAdd, confirm: text.addThisLanguage, help: text.addLanguageHelp },
+            { label: text.languageOfStory, confirm: text.changeToThisLanguage, help: text.changeLanguageHelp },
+        ])
+    })
+
     it('renames the project from its name, or leaves it as it is when cancelled', async () => {
         const { editor, model } = await projectEditorOver('# One\nHello.')
 
@@ -147,6 +163,7 @@ describe('project editor', () => {
 
         await editor.backUp()
         expect(editor.backupDownload.prepared.value?.fileName).toBe('The Letter backup.zip')
+        expect(editor.backupHelp.value).toMatch(/^\(\d+ KB\): the project folder/)
         const backup = await readProjectBackup([...files.values()][0] as Uint8Array<ArrayBuffer>)
 
         expect(backup.project.name).toBe('The Letter')

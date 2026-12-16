@@ -6,7 +6,6 @@ import { detailsMessages } from '../i18n/detailsMessages'
 import { useEditorSettings } from '../settings/editorSettings'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './projectModel'
-import { formatSize } from './preparedDownload'
 import { LEFT_OUT_CHOICES, useExportTab } from './useExportTab'
 
 const model = useProjectModel()
@@ -26,6 +25,7 @@ const {
     canExport,
     storyTextLabel,
     download,
+    downloadSize,
     textDownload,
     editRelease,
     setIncluded,
@@ -143,7 +143,7 @@ const releaseField = computed({ get: () => release.value, set: editRelease })
                 :download="download.prepared.value.fileName"
             >
                 {{ common.download(download.prepared.value.fileName) }}
-                <span class="muted">({{ formatSize(download.prepared.value.byteSize, locale) }})</span>
+                <span class="muted">({{ downloadSize }})</span>
             </a>
         </div>
 

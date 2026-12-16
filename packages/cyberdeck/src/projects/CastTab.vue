@@ -178,7 +178,7 @@ const {
                         class="thumbnail empty"
                     />
                     <span>{{ expression.name }}</span>
-                    <span :class="expression.fileName === null ? 'missing' : 'present'">{{ expression.fileText }}</span>
+                    <span :class="expression.fileStatus">{{ expression.fileText }}</span>
                 </div>
             </div>
         </FoldedSection>
@@ -208,7 +208,7 @@ const {
                     class="thumbnail wide empty"
                 />
                 <span>{{ background.name }}</span>
-                <span :class="background.fileName === null ? 'missing' : 'present'">{{ background.fileText }}</span>
+                <span :class="background.fileStatus">{{ background.fileText }}</span>
             </div>
         </FoldedSection>
 
@@ -237,7 +237,7 @@ const {
                     class="thumbnail wide empty"
                 />
                 <span>{{ illustration.name }}</span>
-                <span :class="illustration.fileName === null ? 'missing' : 'present'">{{ illustration.fileText }}</span>
+                <span :class="illustration.fileStatus">{{ illustration.fileText }}</span>
             </div>
         </FoldedSection>
 
@@ -256,7 +256,7 @@ const {
                 class="entry"
             >
                 <span>{{ track.name }}</span>
-                <span :class="track.fileName === null ? 'missing' : 'present'">{{ track.fileText }}</span>
+                <span :class="track.fileStatus">{{ track.fileText }}</span>
             </div>
         </FoldedSection>
 
@@ -275,7 +275,7 @@ const {
                 class="entry"
             >
                 <span>{{ sound.name }}</span>
-                <span :class="sound.fileName === null ? 'missing' : 'present'">{{ sound.fileText }}</span>
+                <span :class="sound.fileStatus">{{ sound.fileText }}</span>
             </div>
         </FoldedSection>
 
@@ -294,7 +294,7 @@ const {
                 class="entry"
             >
                 <span>{{ video.name }}</span>
-                <span :class="video.fileName === null ? 'missing' : 'present'">{{ video.fileText }}</span>
+                <span :class="video.fileStatus">{{ video.fileText }}</span>
                 <span class="muted">{{ video.captionsText }}</span>
             </div>
         </FoldedSection>
@@ -364,7 +364,7 @@ const {
                 class="entry"
             >
                 <code>font-family: "{{ font.name }}"</code>
-                <span :class="font.fileName === null ? 'missing' : 'present'">{{ font.fileText }} ·
+                <span :class="font.fileStatus">{{ font.fileText }} ·
                     {{ font.widthText }}</span>
             </div>
         </FoldedSection>

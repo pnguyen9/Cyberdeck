@@ -45,4 +45,10 @@ export const TAG_TEMPLATES: { id: keyof TagTextMessages['templates']; text: stri
     { id: 'ending', text: '[ending: ', group: 'story' },
     { id: 'toBeContinued', text: '[to be continued: ', group: 'story' },
 ]
-export const TEMPLATE_GROUPS = ['stage', 'screen', 'characters', 'story'] as const
+const TEMPLATE_GROUPS = ['stage', 'screen', 'characters', 'story'] as const
+
+/** The templates under their group, the groups in the order the menu shows them. */
+export const TAG_TEMPLATES_BY_GROUP = TEMPLATE_GROUPS.map(group => ({
+    group,
+    templates: TAG_TEMPLATES.filter(template => template.group === group),
+}))

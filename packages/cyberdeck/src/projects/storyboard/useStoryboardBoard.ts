@@ -1,6 +1,7 @@
 import {
     blockOfContainer,
     flattenStoredNodes,
+    languageNameOrCode,
     locateNode,
     playNodesOf,
     storyboardEntries,
@@ -13,6 +14,7 @@ import {
 } from '@cyberdeck/core'
 import { computed, nextTick, ref, watch } from 'vue'
 import type { commonMessages } from '../../i18n/commonMessages'
+import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import type { EditorNavigation } from '../editorNavigation'
 import type { ProjectModel } from '../projectModel'
 import { emptyLaneId, NO_SELECTION, type GridSelection, type PlacedElement } from '../gridSelection'
@@ -31,11 +33,13 @@ export interface GridItem extends PlacedElement {
 }
 
 export interface StoryboardBoardDependencies
-    extends Pick<ProjectModel, 'project' | 'chapters' | 'scenes' | 'documents'>,
+    extends Pick<ProjectModel, 'project' | 'chapters' | 'scenes' | 'documents' | 'language'>,
     Pick<EditorNavigation, 'storyboardChapterId' | 'storyboardRequest'> {
     words: () => StoryWords
     blockPageLimit: () => number
-    messages: () => Pick<typeof commonMessages.en, 'sceneLabel' | 'untitledChapter'>
+    /** The editor's language, which languages are named in. */
+    locale: () => string
+    messages: () => Pick<typeof commonMessages.en, 'sceneLabel' | 'untitledChapter'> & Pick<typeof storyboardMessages.en, 'hollowChapter'>
     screen: Pick<StoryboardScreen, 'scrollToElement'>
 }
 
@@ -46,7 +50,7 @@ export type StoryboardBoard = ReturnType<typeof useStoryboardBoard>
  * of the grid, the focus, the selection and the hint, with the moves that every command shares.
  */
 export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
-    const { project, chapters, scenes, documents, storyboardChapterId, storyboardRequest, words, messages, screen } = dependencies
+    const { project, chapters, scenes, documents, language, storyboardChapterId, storyboardRequest, words, locale, messages, screen } = dependencies
 
     /** Chapters then scenes: the storyboard shows either. */
     const chapter = computed(() =>
@@ -162,6 +166,9 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
         return isEmptySlot.value ? 'emptySlot' : 'afterFocus'
     })
     const chapterTitle = computed(() => chapter.value === null ? '' : documentTitle(chapter.value, isScene.value, messages()))
+    /** What a chapter with no text yet in the language shown says it becomes: null for one written in it. */
+    const hollowNote = computed(() =>
+        chapter.value?.hollow === true ? messages().hollowChapter(languageNameOrCode(language.value, locale())) : null)
 
     watch(() => chapter.value?.id, () => {
         blockId.value = null
@@ -266,6 +273,7 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
         isEmptySlot,
         addPlace,
         chapterTitle,
+        hollowNote,
         scrollToFocus,
         reveal,
         follow,

@@ -1,4 +1,4 @@
-import { languageCode, languageName } from '@cyberdeck/core'
+import { languageCode, languageNameOrCode } from '@cyberdeck/core'
 
 /** The two-letter codes of ISO 639-1: the languages offered when picking the one a story is written in. */
 const LANGUAGE_CODES = ('aa ab ae af ak am an ar as av ay az ba be bg bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu '
@@ -14,8 +14,8 @@ export function languageLabel(code: string, editorLocale: string): string {
     if (code === '') {
         return ''
     }
-    const inEditor = languageName(code, editorLocale) ?? code
-    const inItself = languageName(code, code) ?? code
+    const inEditor = languageNameOrCode(code, editorLocale)
+    const inItself = languageNameOrCode(code, code)
 
     return inItself.toLowerCase() === inEditor.toLowerCase() ? `${inItself} (${code})` : `${inEditor} — ${inItself} (${code})`
 }

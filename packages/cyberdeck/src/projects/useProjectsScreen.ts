@@ -1,4 +1,4 @@
-import { languageName, languagesOf, type Environment, type ProjectDocument } from '@cyberdeck/core'
+import { languageNameOrCode, languagesOf, type Environment, type ProjectDocument } from '@cyberdeck/core'
 import {
     isHosted,
     type ErasedData,
@@ -74,7 +74,7 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
 
     const formatDate = (date: string) => new Date(date).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
     const rows = computed(() => projects.value.map((project): ProjectRow => {
-        const languages = languagesOf(project).map(code => languageName(code, locale()) ?? code)
+        const languages = languagesOf(project).map(code => languageNameOrCode(code, locale()))
         const details = [
             common().chapterCount(project.chapterOrder.length),
             messages().languages(languages),

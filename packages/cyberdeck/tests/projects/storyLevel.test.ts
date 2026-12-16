@@ -174,7 +174,7 @@ describe('story level', () => {
 
         expect(storyLevel.sceneCards.value.map(card => card.note)).toEqual(['played by One'])
         storyLevel.pick(scene?.id ?? '')
-        expect(storyLevel.isScene.value).toBe(true)
+        expect([storyLevel.isScene.value, storyLevel.renameLabel.value]).toEqual([true, 'Scene name'])
         storyLevel.startRenaming()
 
         if (storyLevel.renaming.value !== null) {

@@ -24,9 +24,10 @@ async function editingPage(pageText: string) {
 
 describe('storyboard editing', () => {
     it('opens a page as text in the panel and puts the keyboard in the editor', async () => {
-        const { editing, board, calls } = await editingPage('Hello.')
+        const { editing, board, calls, text } = await editingPage('Hello.')
 
         expect(editing.editing.value?.text).toBe('Hello.')
+        expect(editing.editingHeading.value).toBe(text.edit)
         expect(editing.isEditChanged.value).toBe(false)
         expect(board.isPanelShown.value).toBe(true)
         expect(calls).toContain('editor')
@@ -51,10 +52,11 @@ describe('storyboard editing', () => {
     })
 
     it('refuses to save new pages with no text', async () => {
-        const { editing } = await storyboardOver(STORY)
+        const { editing, text } = await storyboardOver(STORY)
 
         editing.startAdding()
         expect(editing.editing.value?.target.type).toBe('insert')
+        expect(editing.editingHeading.value).toBe(text.newPages)
         expect(editing.canSaveEdit.value).toBe(false)
         expect(await editing.saveEdit()).toBe(false)
     })

@@ -22,7 +22,7 @@ import type { BlockElement, EditableEntry, StoryboardBoard, StoryboardView } fro
 /** The storyboard's messages that word editing: what is saved, and what is asked before changes are left. */
 export type StoryboardEditingMessages = Pick<
   typeof storyboardMessages.en,
-  'pagesAdded' | 'pageSaved' | 'cardGone' | 'closeWithoutSaving' | 'unsavedText' | 'unsavedPage'
+  'pagesAdded' | 'pageSaved' | 'cardGone' | 'closeWithoutSaving' | 'unsavedText' | 'unsavedPage' | 'newPages' | 'edit'
 >
 
 export interface StoryboardEditingDependencies
@@ -55,6 +55,8 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
      */
     const editing = ref<{ chapterId: string; target: NodeEditTarget; text: string; original: string } | null>(null)
     const isEditChanged = computed(() => editing.value !== null && editing.value.text !== editing.value.original)
+    /** The panel's heading over the text open: new pages being written at a slot, or an edit. */
+    const editingHeading = computed(() => editing.value?.target.type === 'insert' ? messages().newPages : messages().edit)
     const editingId = computed(() => editing.value?.target.type === 'replace' ? editing.value.target.nodeId : null)
     /** What waits for the author to save or drop the changes of the edit open. */
     const pending = ref<{ question: string; run: () => void } | null>(null)
@@ -312,6 +314,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
     return {
         editing,
         isEditChanged,
+        editingHeading,
         editingId,
         pending,
         vocabulary,

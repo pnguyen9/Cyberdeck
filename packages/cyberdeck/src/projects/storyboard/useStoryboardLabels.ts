@@ -24,11 +24,14 @@ export function branchColor(branch: string): string | undefined {
 }
 
 /** The storyboard's messages that word the panel's staging and the names in view. */
-export type StoryboardLabelsMessages = Pick<typeof storyboardMessages.en, 'inlineStaging' | 'memoryPrefix' | 'counterPrefix'>
+export type StoryboardLabelsMessages = Pick<
+    typeof storyboardMessages.en,
+    'inlineStaging' | 'memoryPrefix' | 'counterPrefix' | 'scene' | 'chapter' | 'textViewChapter' | 'textViewBlock'
+>
 
 export interface StoryboardLabelsDependencies {
     project: Readonly<Ref<ProjectDocument>>
-    board: Pick<StoryboardBoard, 'chapter' | 'view' | 'blockId'>
+    board: Pick<StoryboardBoard, 'chapter' | 'isScene' | 'view' | 'blockId'>
     locale: () => Locale
     messages: () => StoryboardLabelsMessages
 }
@@ -48,7 +51,7 @@ export type StoryboardLabels = ReturnType<typeof useStoryboardLabels>
 /** What the storyboard's cards and panel write in place of identifiers: names, conditions, colours and the names in view. */
 export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) {
     const { project, board, locale, messages } = dependencies
-    const { chapter, view, blockId } = board
+    const { chapter, isScene, view, blockId } = board
 
     /** Names by identifier, looked up for every card the grid draws. */
     const characterNames = computed(() => new Map(project.value.characters.map(character => [character.id, character.name])))
@@ -82,5 +85,11 @@ export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) 
         }))
     })
 
-    return { branchColor, speakerName, conditionText, decisionName, valueName, stagingOf, namesInView }
+    /** The toolbar's words: what is shown, a chapter or a scene, and what the text view holds, the chapter or the block opened. */
+    const toolbarLabels = computed(() => ({
+        documentKind: isScene.value ? messages().scene : messages().chapter,
+        textViewNote: blockId.value === null ? messages().textViewChapter : messages().textViewBlock,
+    }))
+
+    return { branchColor, speakerName, conditionText, decisionName, valueName, stagingOf, namesInView, toolbarLabels }
 }

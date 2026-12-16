@@ -2498,3 +2498,20 @@ One line per task, added in the task's own commit.
   offset 7): definitions, docx, editor-web, option-conditions, preview-from, scenes, story-level-graph-blocks,
   storyboard, storyboard-choice-card, storyboard-editing, storyboard-endings, storyboard-grid, storyboard-loops,
   storyboard-scenes, text, tree, tree-nested, without-text. No desktop code changed. Next: I6.
+- I6 done (this commit): editor other views. The shortcuts' panel lists `groups` (each screen's actions named, with
+  their keys as written, then its fixed keys) and words the conflict through `pendingText` (question, "use it for"),
+  both from `useShortcutsPanel`, tested. `useProjectEditor` gives `languageForm` (label, button and help of the
+  language being picked, by why it is picked) and `backupHelp` (with the backup's size); `useExportTab` gives
+  `downloadSize`. One `languageNameOrCode(code, inLanguage)` in core replaces `languageName(…) ?? code` in useImportTab,
+  useExportTab, useProjectEditor, useProjectsScreen, useStoryCards, languageNames and Datajack's libraryCards; the
+  storyboard's hollow-chapter note is `useStoryboardBoard.hollowNote`, tested. The leave guard is a pure tested
+  `leaveGuardOf(hasChanges, ask)` in `projects/unsavedChanges.ts`. Cosmetic: `TAG_TEMPLATES_BY_GROUP` for the tag
+  menu; `CastEntry.fileStatus` (`present`, `missing`) as the cast rows' class; presenter labels for the single-choice
+  ternaries: `useStoryLevel.renameLabel`, `useStoryboardLabels.toolbarLabels` (the picker's chapter or scene, the text
+  view's note; the toolbar takes them as props in place of `blockId`), `useStoryboardEditing.editingHeading` (the
+  panel takes `heading` in place of `isInsert`). No change of behaviour. Tests: 2066 (8 new). Typecheck passes;
+  `npm run lint` 0 warnings. Web checks pass (24 run, port offset 7): chips, counters-voice-video, definitions, docx,
+  editor-erase, editor-web, fonts, french, illustrations, languages, library-header, library-web, page-edit,
+  project-from-game, samples-new-project, samples-shelf, scenes, shortcuts, story-level-graph-blocks, storyboard,
+  storyboard-editing, storyboard-scenes, text-view, tree. Desktop checks the change reaches, not run here:
+  cyberdeck-desktop, library-desktop (the editor views, Datajack's library cards). Next: I7.

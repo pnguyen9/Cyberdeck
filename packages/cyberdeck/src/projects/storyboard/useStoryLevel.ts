@@ -45,6 +45,8 @@ export function useStoryLevel(dependencies: StoryLevelDependencies) {
     const focusedId = ref<string | null>(stops.value[0] ?? null)
     const focused = computed(() => documents.value.find(document => document.id === focusedId.value) ?? null)
     const isScene = computed(() => focused.value !== null && scenes.value.some(scene => scene.id === focused.value?.id))
+    /** What the name being typed for the card in focus is: a scene's name or a chapter's title. */
+    const renameLabel = computed(() => isScene.value ? dependencies.messages().sceneName : dependencies.messages().chapterTitle)
     const focusedIndex = computed(() => chapters.value.findIndex(chapter => chapter.id === focusedId.value))
     const activeDescendant = computed(() => focusedId.value === null ? undefined : storyCardId(focusedId.value))
     const cutId = ref<string | null>(null)
@@ -185,6 +187,7 @@ export function useStoryLevel(dependencies: StoryLevelDependencies) {
         focusedId,
         focused,
         isScene,
+        renameLabel,
         activeDescendant,
         cutId,
         addChapterAfterFocus,

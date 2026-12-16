@@ -1,4 +1,4 @@
-import { describeCondition, flattenStoredNodes, languageName, languagesOf, playsOf, type ChapterDocument } from '@cyberdeck/core'
+import { describeCondition, flattenStoredNodes, languageNameOrCode, languagesOf, playsOf, type ChapterDocument } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { computed } from 'vue'
 import type { commonMessages } from '../../i18n/commonMessages'
@@ -41,11 +41,11 @@ export function useStoryCards(dependencies: StoryCardsDependencies) {
     const { project, chapters, scenes, documents, language, locale, messages, common } = dependencies
 
     /** The language shown, by its name in the editor's language. */
-    const languageShown = computed(() => languageName(language.value, locale()) ?? language.value)
+    const languageShown = computed(() => languageNameOrCode(language.value, locale()))
     /** Every language of the story, named, when there are several: removing a chapter removes it in all of them. */
     const everyLanguage = computed(() =>
         languagesOf(project.value).length > 1
-            ? languagesOf(project.value).map(code => languageName(code, locale()) ?? code)
+            ? languagesOf(project.value).map(code => languageNameOrCode(code, locale()))
             : null)
     const titleOf = (document: ChapterDocument) => document.title ?? common().untitledChapter
 

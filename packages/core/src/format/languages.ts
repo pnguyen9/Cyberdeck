@@ -23,6 +23,11 @@ export function languageName(code: string, inLanguage: string): string | null {
     return namer.of(code) ?? null
 }
 
+/** A language's name in another language, or its code when the browser has no name for it. */
+export function languageNameOrCode(code: string, inLanguage: string): string {
+    return languageName(code, inLanguage) ?? code
+}
+
 /** A language as a standard code, written as the standard writes it (`pt-BR`), or null when it names none. */
 export function languageCode(text: string): string | null {
     let locale: Intl.Locale

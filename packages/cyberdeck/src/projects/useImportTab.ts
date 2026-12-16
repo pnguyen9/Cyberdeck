@@ -2,7 +2,7 @@ import {
     docxToText,
     flattenNodes,
     languageCode,
-    languageName,
+    languageNameOrCode,
     languagesOf,
     normalizeName,
     previewImport,
@@ -97,7 +97,7 @@ export function useImportTab(dependencies: ImportTabDependencies) {
     })
     const chaptersInLanguage = computed(() => inLanguage.value.filter(document => project.value.chapterOrder.includes(document.id)))
     const scenesInLanguage = computed(() => inLanguage.value.filter(document => project.value.sceneOrder.includes(document.id)))
-    const nameOfLanguage = (code: string) => languageName(code, locale()) ?? code
+    const nameOfLanguage = (code: string) => languageNameOrCode(code, locale())
     const chapterOptions = computed(() => chaptersInLanguage.value.map(chapter => ({
         id: chapter.id,
         title: chapter.title ?? common().untitledChapter,

@@ -1,6 +1,17 @@
 import { onMounted, onUnmounted } from 'vue'
-import { useEditorNavigation } from './editorNavigation'
+import { useEditorNavigation, type LeaveGuard } from './editorNavigation'
 import { useEditorSurroundings } from './editorSurroundings'
+
+/** Lets the author leave at once when nothing is unsaved, else hands `ask` the way to leave and holds them. */
+export function leaveGuardOf(hasChanges: () => boolean, ask: (proceed: () => void) => void): LeaveGuard {
+    return proceed => {
+        if (!hasChanges()) {
+            return true
+        }
+        ask(proceed)
+        return false
+    }
+}
 
 /**
  * Keeps what a tab has not saved: another tab or leaving the project waits for `ask` to have the
@@ -12,13 +23,7 @@ export function useUnsavedChanges(hasChanges: () => boolean, ask: (proceed: () =
     let stopWarning = () => {}
 
     onMounted(() => {
-        setLeaveGuard(proceed => {
-            if (!hasChanges()) {
-                return true
-            }
-            ask(proceed)
-            return false
-        })
+        setLeaveGuard(leaveGuardOf(hasChanges, ask))
         stopWarning = warnBeforeClosing(hasChanges)
     })
     onUnmounted(() => {

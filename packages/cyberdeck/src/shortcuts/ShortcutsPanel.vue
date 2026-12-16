@@ -1,40 +1,27 @@
 <script setup lang="ts">
 import { useBackdropClose, useDialogFocus, useLocale, useMessages, usePageKeys } from '@cyberdeck/stage'
-import { computed, onMounted, useTemplateRef } from 'vue'
+import { onMounted, useTemplateRef } from 'vue'
 import { shortcutMessages } from '../i18n/shortcutMessages'
 import { useShortcuts } from './shortcutStore'
-import { chordDescriber, SHORTCUT_ACTIONS, type ShortcutId, type ShortcutScreen } from './shortcuts'
 import { useShortcutsPanel } from './useShortcutsPanel'
 
 const store = useShortcuts()
-const { shortcuts, closePanel, reset, resetAll } = store
-const { capturing, pending, capture, confirm, keepAsItWas } = useShortcutsPanel({
+const { closePanel, reset, resetAll } = store
+const locale = useLocale()
+const text = useMessages(shortcutMessages)
+const { capturing, groups, pendingText, capture, confirm, keepAsItWas } = useShortcutsPanel({
     store,
     listenToKeys: press => {
         usePageKeys(press, { beforePage: true })
     },
+    locale: () => locale.value,
+    messages: () => text.value,
 })
-
-const SCREENS: ShortcutScreen[] = ['Storyboard', 'Editing a page', 'Everywhere']
-const locale = useLocale()
-const text = useMessages(shortcutMessages)
-const describeChord = computed(() => chordDescriber(locale.value))
 
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const backdrop = useBackdropClose(dialog)
 
 useDialogFocus(() => dialog.value)
-
-const groups = computed(() =>
-    SCREENS.map(screen => ({
-        screen,
-        actions: SHORTCUT_ACTIONS.filter(action => action.screen === screen).map(action => ({
-            ...action,
-            keys: shortcuts.value[action.id].map(describeChord.value),
-        })),
-        fixed: text.value.fixedKeys[screen],
-    })))
-const labelOf = (actionId: ShortcutId) => text.value.actions[actionId]
 
 onMounted(() => dialog.value?.showModal())
 </script>
@@ -61,15 +48,15 @@ onMounted(() => dialog.value?.showModal())
         <p class="muted">{{ text.changeHelp }}</p>
 
         <p
-            v-if="pending !== null"
+            v-if="pendingText !== null"
             class="pending"
             role="alert"
         >
-            {{ text.alreadyUsed(describeChord(pending.chord), pending.conflicts.map(labelOf)) }}
+            {{ pendingText.question }}
             <button
                 class="button small primary"
                 @click="confirm"
-            >{{ text.useFor(labelOf(pending.actionId)) }}</button>
+            >{{ pendingText.useFor }}</button>
             <button
                 class="button small"
                 @click="keepAsItWas"
@@ -87,7 +74,7 @@ onMounted(() => dialog.value?.showModal())
                 :key="action.id"
                 class="row"
             >
-                <span>{{ labelOf(action.id) }}</span>
+                <span>{{ action.label }}</span>
                 <span class="keys">
                     <button
                         class="keys-button"

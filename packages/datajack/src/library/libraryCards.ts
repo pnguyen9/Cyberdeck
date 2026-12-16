@@ -1,4 +1,4 @@
-import { languageName, parseProgress, parseSave, type ProgressData, type SaveData } from '@cyberdeck/core'
+import { languageNameOrCode, parseProgress, parseSave, type ProgressData, type SaveData } from '@cyberdeck/core'
 import type { LibraryEntry } from './gameLibrary'
 
 /** What a file read from the player's computer holds: a save, a game's progress, or neither (null). */
@@ -79,7 +79,7 @@ export function libraryCard(entry: LibraryEntry, autosave: SaveData | null, prog
         hasMap: (progress?.points.length ?? 0) > 0,
         endingsReached: progress?.endingIds.length ?? 0,
         language: gameLanguage(entry, progress?.language, locale),
-        languageNames: entry.languages.map(language => ({ code: language, name: languageName(language, language) ?? language })),
+        languageNames: entry.languages.map(language => ({ code: language, name: languageNameOrCode(language, language) })),
         illustrationsSeen: progress?.illustrationIds.length ?? 0,
     }
 }

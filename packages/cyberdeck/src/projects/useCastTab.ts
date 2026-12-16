@@ -43,6 +43,8 @@ export interface CastEntry {
     fileName: string | null
     /** The file's name, or that it has none. */
     fileText: string
+    /** Whether it has its file yet, which the tab shows by colour. */
+    fileStatus: 'present' | 'missing'
     /** The address of its picture, for a thumbnail. */
     imageUrl: string | null
 }
@@ -76,7 +78,14 @@ export function useCastTab(dependencies: CastTabDependencies) {
     const entry = (id: string, name: string, assetId: string | null): CastEntry => {
         const fileName = fileNameOf(assetId)
 
-        return { id, name, fileName, fileText: fileName ?? messages().noFile, imageUrl: imageUrlOf(assetId) }
+        return {
+            id,
+            name,
+            fileName,
+            fileText: fileName ?? messages().noFile,
+            fileStatus: fileName === null ? 'missing' : 'present',
+            imageUrl: imageUrlOf(assetId),
+        }
     }
 
     const projectFraming = computed(() => project.value.characterFraming ?? 'fullBody')

@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { languageName as languageName_ } from '@cyberdeck/core'
 import { renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
 import StoryLevel from './StoryLevel.vue'
 import StoryGraphView from './StoryGraphView.vue'
@@ -31,7 +30,7 @@ import { useStoryboardSelection } from './storyboard/useStoryboardSelection'
 
 const model = useProjectModel()
 const navigation = useEditorNavigation()
-const { project, chapters, scenes, language } = model
+const { project, chapters, scenes } = model
 const { openIndex, openStoryboard } = navigation
 const { previewFrom } = useEditorPreview()
 const { shortcuts, openPanel } = useShortcuts()
@@ -62,7 +61,8 @@ const storyboard = useStoryboardBoard({
     ...navigation,
     words,
     blockPageLimit: () => settings.value.blockPageLimit,
-    messages: () => common.value,
+    locale: () => locale.value,
+    messages: () => ({ ...common.value, hollowChapter: text.value.hollowChapter }),
     screen,
 })
 const edits = useStoryboardEditing({ ...model, ...navigation, board: storyboard, words, layout, messages: () => text.value, screen })
@@ -94,7 +94,6 @@ const {
     view,
     isPanelShown,
     isStoryLevel,
-    blockId,
     unreachableIds,
     chapterUnreachableCount,
     level,
@@ -110,10 +109,12 @@ const {
     isEmptySlot,
     addPlace,
     chapterTitle,
+    hollowNote,
 } = storyboard
 const {
     editing,
     isEditChanged,
+    editingHeading,
     editingId,
     pending,
     vocabulary,
@@ -139,7 +140,7 @@ const {
 } = edits
 const { openElement, goTo, previewFocused } = selecting
 const { cutIdSet, dropTarget, moveToDefinitions, moveBranchFromGraph, drop, dropOnPath, endDrag } = moves
-const { branchColor, speakerName, decisionName, conditionText, namesInView } = labels
+const { branchColor, speakerName, decisionName, conditionText, namesInView, toolbarLabels } = labels
 
 useUnsavedChanges(() => isEditChanged.value, proceed => edits.settleEdit(edits.unsavedQuestion(), proceed))
 onMounted(() => board.value?.focus())
@@ -187,7 +188,8 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(browserStoryboard
                 :scenes="scenes"
                 :played-from="playedFrom"
                 :view="view"
-                :block-id="blockId"
+                :document-kind="toolbarLabels.documentKind"
+                :text-view-note="toolbarLabels.textViewNote"
                 :keys-of="keysOf"
                 @up-to-story="goUpToStory"
                 @pick-chapter="edits.pickChapter"
@@ -197,10 +199,10 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(browserStoryboard
             />
 
             <p
-                v-if="chapter.hollow === true"
+                v-if="hollowNote !== null"
                 class="muted hollow-note"
                 role="note"
-            >{{ text.hollowChapter(languageName_(language, locale) ?? language) }}</p>
+            >{{ hollowNote }}</p>
             <p
                 v-if="chapter.condition !== undefined"
                 class="only-if"
@@ -354,7 +356,7 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(browserStoryboard
                         v-if="editing !== null"
                         ref="editor"
                         v-model:draft="editing.text"
-                        :is-insert="editing.target.type === 'insert'"
+                        :heading="editingHeading"
                         :is-changed="isEditChanged"
                         :vocabulary="vocabulary"
                         :layout="layout"

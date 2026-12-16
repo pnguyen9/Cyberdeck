@@ -99,7 +99,14 @@ export async function storyboardOver(storyText: string) {
     const common = commonMessages.en
     const words = () => storyWords.en
     const presenters = inScope(() => {
-        const board = useStoryboardBoard({ ...context, words, blockPageLimit: () => 99, messages: () => common, screen })
+        const board = useStoryboardBoard({
+            ...context,
+            words,
+            blockPageLimit: () => 99,
+            locale: () => 'en',
+            messages: () => ({ ...common, hollowChapter: text.hollowChapter }),
+            screen,
+        })
         const editing = useStoryboardEditing({ ...context, board, words, layout, messages: () => text, screen })
         const moves = useStoryboardMoves({
             ...context,

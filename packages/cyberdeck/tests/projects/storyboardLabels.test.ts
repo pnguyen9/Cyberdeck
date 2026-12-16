@@ -77,4 +77,16 @@ describe('storyboard labels', () => {
         board.view.value = 'tree'
         expect(labels.namesInView.value.map(entry => entry.name)).toEqual(['Door', 'Key'])
     })
+
+    it('words the toolbar: a chapter shown, and the text view holding the chapter or the block opened', async () => {
+        const { labels, board, nodes, text } = await labelsOver(STORY)
+        const chapterLabels = labels.toolbarLabels.value
+
+        board.blockId.value = required(nodes().find(node => node.type === 'condition')).id
+        await nextTick()
+        expect([chapterLabels, labels.toolbarLabels.value]).toEqual([
+            { documentKind: text.chapter, textViewNote: text.textViewChapter },
+            { documentKind: text.chapter, textViewNote: text.textViewBlock },
+        ])
+    })
 })

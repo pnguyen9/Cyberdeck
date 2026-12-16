@@ -5,7 +5,7 @@ import { nextTick, ref, useTemplateRef } from 'vue'
 import { tagTextMessages } from '../i18n/tagTextMessages'
 import { createBrowserTextField } from '../platform/browserTextField'
 import { useShortcuts } from '../shortcuts/shortcutStore'
-import { TAG_TEMPLATES, TEMPLATE_GROUPS } from './tagTemplates'
+import { TAG_TEMPLATES_BY_GROUP } from './tagTemplates'
 import type { TagVocabulary } from './tagText'
 import { useTagTextEditor } from './useTagTextEditor'
 
@@ -89,12 +89,12 @@ defineExpose({ focus: () => field.value?.focus() })
                     role="menu"
                 >
                     <template
-                        v-for="group in TEMPLATE_GROUPS"
+                        v-for="{ group, templates } in TAG_TEMPLATES_BY_GROUP"
                         :key="group"
                     >
                         <p class="menu-group">{{ messages.templateGroups[group] }}</p>
                         <button
-                            v-for="template in TAG_TEMPLATES.filter(candidate => candidate.group === group)"
+                            v-for="template in templates"
                             :key="template.id"
                             class="menu-item"
                             type="button"

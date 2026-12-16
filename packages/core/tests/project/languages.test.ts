@@ -7,6 +7,7 @@ import {
     createGameArchive,
     createProject,
     languageCode,
+    languageNameOrCode,
     languagesOf,
     previewImport,
     projectIn,
@@ -139,6 +140,10 @@ describe('a story in several languages', () => {
     it('knows a language by its standard code, language, script and region only, and no made-up one', () => {
         expect(['fr', 'pt-br', 'zh-Hant', 'en-US-POSIX', 'zh-Hant-TW-x-foo', 'fr-XX', 'zxx', 'xx', 'french', ''].map(languageCode))
             .toEqual(['fr', 'pt-BR', 'zh-Hant', 'en-US', 'zh-Hant-TW', null, null, null, null, null])
+    })
+
+    it('names a language in another language, or by its code when it has no name', () => {
+        expect([languageNameOrCode('fr', 'en'), languageNameOrCode('fr', 'fr'), languageNameOrCode('xx', 'en')]).toEqual(['French', 'français', 'xx'])
     })
 
     it('lays a whole story in another language over the story by place, translated chapters included', () => {

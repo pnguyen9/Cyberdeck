@@ -1,5 +1,6 @@
 import { inScope, memoryStorage, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
+import { shortcutMessages } from '../../src/i18n/shortcutMessages'
 import { createShortcutStore } from '../../src/shortcuts/shortcutStore'
 import type { KeyPress } from '../../src/shortcuts/shortcuts'
 import { useShortcutsPanel } from '../../src/shortcuts/useShortcutsPanel'
@@ -24,6 +25,8 @@ function panelOver() {
         listenToKeys: press => {
             hear = press
         },
+        locale: () => 'en',
+        messages: () => shortcutMessages.en,
     }))
 
     function press(key: string, modifiers: { ctrl?: boolean; alt?: boolean; shift?: boolean } = {}): Pressed {
@@ -88,6 +91,10 @@ describe('the shortcuts\' panel', () => {
         press('b')
         expect(panel.pending.value).toEqual({ actionId: 'addPage', chord: { key: 'b', ctrl: false, alt: false, shift: false }, conflicts: ['addBlock'] })
         expect(store.shortcuts.value.addPage[0]?.key).toBe('n')
+        expect(panel.pendingText.value).toEqual({
+            question: 'B already does “Add a block after”.',
+            useFor: 'Use it for “Add a page after, or a chapter on the story\'s level”',
+        })
 
         press('Escape')
         expect(store.isPanelOpen.value).toBe(true)
@@ -106,5 +113,17 @@ describe('the shortcuts\' panel', () => {
         expect(panel.pending.value).toBeNull()
         expect(store.shortcuts.value.addPage).toEqual([{ key: 'b', ctrl: false, alt: false, shift: false }])
         expect(store.shortcuts.value.addBlock).toEqual([])
+    })
+
+    it('lists each screen\'s actions, named, with their keys as written, then the keys that cannot change', () => {
+        const { store, panel } = panelOver()
+        const storyboard = panel.groups.value[0]
+
+        store.change('addPage', { key: 'p', ctrl: true, alt: false, shift: false })
+        expect(panel.groups.value.map(group => group.screen)).toEqual(['Storyboard', 'Editing a page', 'Everywhere'])
+        expect(storyboard?.actions[0]).toEqual({ id: 'focusPrevious', label: 'Previous card', keys: ['←'] })
+        expect(storyboard?.fixed).toEqual(shortcutMessages.en.fixedKeys.Storyboard)
+        expect(panel.groups.value[0]?.actions.find(action => action.id === 'addPage')?.keys).toEqual(['Ctrl+P'])
+        expect(panel.pendingText.value).toBeNull()
     })
 })

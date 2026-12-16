@@ -1,10 +1,10 @@
-import { languageName, languagesOf } from '@cyberdeck/core'
+import { languageNameOrCode, languagesOf } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { computed, ref } from 'vue'
 import type { editorMessages } from '../i18n/editorMessages'
 import type { DownloadLinks, EditorClock } from './editorSurroundings'
 import type { EditorNavigation, EditorTab } from './editorNavigation'
-import { safeFileName, usePreparedDownload } from './preparedDownload'
+import { formatSize, safeFileName, usePreparedDownload } from './preparedDownload'
 import type { ProjectModel } from './projectModel'
 import type { ShortcutStore } from '../shortcuts/shortcutStore'
 import { actionFor, type KeyPress, type ListenToKeys } from '../shortcuts/shortcuts'
@@ -18,7 +18,17 @@ export interface ProjectEditorDependencies
     now: EditorClock
     downloadLinks: DownloadLinks
     locale: () => Locale
-    messages: () => Pick<typeof editorMessages.en, 'backupFileName'>
+    messages: () => Pick<
+        typeof editorMessages.en,
+        | 'backupFileName'
+        | 'backupHelp'
+        | 'languageToAdd'
+        | 'languageOfStory'
+        | 'addThisLanguage'
+        | 'changeToThisLanguage'
+        | 'addLanguageHelp'
+        | 'changeLanguageHelp'
+    >
     shortcuts: Pick<ShortcutStore, 'shortcuts' | 'isPanelOpen'>
     /** Hears the keys pressed anywhere on the page. */
     listenToKeys: ListenToKeys
@@ -44,7 +54,7 @@ export function useProjectEditor(dependencies: ProjectEditorDependencies) {
 
     const storyLanguages = computed(() => languagesOf(project.value).map(code => ({
         code,
-        label: languageName(code, locale()) ?? code,
+        label: languageNameOrCode(code, locale()),
         isShown: code === language.value,
     })))
     /** A story of one language may say it is in another. */
@@ -52,6 +62,26 @@ export function useProjectEditor(dependencies: ProjectEditorDependencies) {
     /** A language added by mistake, with no text yet, can be taken out again. */
     const isShownLanguageEmpty = computed(() => language.value !== languagesOf(project.value)[0]
         && !everyText.value.some(text => text.language === language.value && text.hollow !== true))
+
+    /** The words of the language being picked, which differ by why it is picked: null while none is. */
+    const languageForm = computed(() => {
+        const text = messages()
+
+        switch (pickingLanguage.value) {
+            case null:
+                return null
+            case 'add':
+                return { label: text.languageToAdd, confirm: text.addThisLanguage, help: text.addLanguageHelp }
+            case 'change':
+                return { label: text.languageOfStory, confirm: text.changeToThisLanguage, help: text.changeLanguageHelp }
+        }
+    })
+    /** What the backup offered holds, with its size: null while none is. */
+    const backupHelp = computed(() => {
+        const prepared = backupDownload.prepared.value
+
+        return prepared === null ? null : messages().backupHelp(formatSize(prepared.byteSize, locale()))
+    })
 
     /** Shows the story in another of its languages, or in a new one. Nothing unsaved is lost on the way. */
     function showLanguage(code: string) {
@@ -135,7 +165,9 @@ export function useProjectEditor(dependencies: ProjectEditorDependencies) {
         storyLanguages,
         canChangeLanguage,
         isShownLanguageEmpty,
+        languageForm,
         backupDownload,
+        backupHelp,
         showLanguage,
         startPicking,
         cancelPicking,

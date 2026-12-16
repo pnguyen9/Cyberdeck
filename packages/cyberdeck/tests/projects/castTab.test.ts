@@ -41,7 +41,7 @@ describe('cast tab', () => {
 
         expect(castTab.hasNoEntries.value).toBe(false)
         expect(castTab.missingText.value).toBe('3 entries have no file yet: players will see a placeholder.')
-        expect(castTab.backgrounds.value.map(entry => [entry.name, entry.fileText])).toEqual([['street', 'no file']])
+        expect(castTab.backgrounds.value.map(entry => [entry.name, entry.fileText, entry.fileStatus])).toEqual([['street', 'no file', 'missing']])
         expect(castTab.sections.value.characters).toEqual({ count: 1, missingText: '1 without a file' })
         expect(castTab.kindsPresent.value).toEqual(['characters', 'backgrounds', 'music'])
         expect(castTab.filterKinds.value.map(kind => kind.label)).toEqual(['Characters', 'Backgrounds', 'Music'])
@@ -63,7 +63,8 @@ describe('cast tab', () => {
         await Promise.resolve()
         const [street] = castTab.backgrounds.value
 
-        expect([street?.fileName, street?.fileText, street?.imageUrl?.startsWith('memory:')]).toEqual(['street.png', 'street.png', true])
+        expect([street?.fileName, street?.fileText, street?.fileStatus, street?.imageUrl?.startsWith('memory:')])
+            .toEqual(['street.png', 'street.png', 'present', true])
     })
 
     it('measures a font given, saying how wide it draws', async () => {

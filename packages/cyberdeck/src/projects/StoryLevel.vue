@@ -60,6 +60,7 @@ const {
     focusedId,
     focused,
     isScene,
+    renameLabel,
     applyToRouteLabel,
     activeDescendant,
     cutId,
@@ -197,7 +198,7 @@ function onKeydown(event: KeyboardEvent) {
                 <input
                     v-model="renaming.title"
                     class="text-input"
-                    :aria-label="isScene ? text.sceneName : text.chapterTitle"
+                    :aria-label="renameLabel"
                     autocomplete="off"
                 >
                 <button

@@ -19,8 +19,10 @@ defineProps<{
     scenes: readonly ChapterDocument[]
     playedFrom: readonly { documentId: string; nodeId: string; title: string }[]
     view: StoryboardView
-    /** The block whose branches the grid shows. Null for the chapter's own level. */
-    blockId: string | null
+    /** A chapter or a scene, as the picker's label says. */
+    documentKind: string
+    /** What the text view holds: the chapter, or the block opened. */
+    textViewNote: string
     keysOf: (actionId: ShortcutId) => string
 }>()
 const emit = defineEmits<{
@@ -55,7 +57,7 @@ watch(pickedId, (chosenId) => {
             @click="emit('upToStory')"
         >↑ {{ text.story }}</button>
         <label class="field chapter-picker">
-            <span>{{ isScene ? text.scene : text.chapter }}</span>
+            <span>{{ documentKind }}</span>
             <select
                 class="text-input"
                 :value="pickedId ?? chapterId"
@@ -152,7 +154,7 @@ watch(pickedId, (chosenId) => {
         <p
             v-else-if="view === 'text'"
             class="muted keys"
-        >{{ blockId === null ? text.textViewChapter : text.textViewBlock }}</p>
+        >{{ textViewNote }}</p>
         <p
             v-else
             class="muted keys"

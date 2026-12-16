@@ -62,6 +62,7 @@ describe('export tab', () => {
         await exportTab.exportGame()
         expect(model.errorMessage.value).toBeNull()
         expect(exportTab.download.prepared.value?.fileName).toBe('The Letter 1.0.zip')
+        expect(exportTab.downloadSize.value).toMatch(/^\d+ KB$/)
         const game = await readGameArchive([...files.values()][0] as Uint8Array<ArrayBuffer>)
 
         expect([game.chapters.length, game.manifest.release]).toEqual([2, '1.0'])

@@ -22,7 +22,6 @@ import StoryboardTab from './StoryboardTab.vue'
 import type { OpenProject } from './openProject'
 import { createProjectModel, provideProjectModel } from './projectModel'
 import { useShortcuts } from '../shortcuts/shortcutStore'
-import { formatSize } from './preparedDownload'
 import { startingTab, useProjectEditor } from './useProjectEditor'
 
 const props = defineProps<{ open: OpenProject; surroundings: EditorSurroundings }>()
@@ -70,13 +69,14 @@ function provideEditorParts() {
 const shortcutStore = useShortcuts()
 const { openPanel } = shortcutStore
 const {
-    pickingLanguage,
     languagePicked,
     renaming,
     storyLanguages,
     canChangeLanguage,
     isShownLanguageEmpty,
+    languageForm,
     backupDownload,
+    backupHelp,
     showLanguage,
     startPicking,
     cancelPicking,
@@ -193,26 +193,26 @@ const {
                 >{{ text.storyLanguageHelp }}</span>
             </div>
             <form
-                v-if="pickingLanguage !== null"
+                v-if="languageForm !== null"
                 class="add-language"
                 @submit.prevent="confirmLanguage"
             >
                 <LanguagePicker
                     v-model="languagePicked"
-                    :label="pickingLanguage === 'add' ? text.languageToAdd : text.languageOfStory"
+                    :label="languageForm.label"
                     :is-focused="true"
                 />
                 <button
                     class="button primary small"
                     type="submit"
                     :disabled="languagePicked === ''"
-                >{{ pickingLanguage === 'add' ? text.addThisLanguage : text.changeToThisLanguage }}</button>
+                >{{ languageForm.confirm }}</button>
                 <button
                     class="button small"
                     type="button"
                     @click="cancelPicking"
                 >{{ common.cancel }}</button>
-                <span class="muted">{{ pickingLanguage === 'add' ? text.addLanguageHelp : text.changeLanguageHelp }}</span>
+                <span class="muted">{{ languageForm.help }}</span>
             </form>
             <p
                 v-if="backupDownload.prepared.value !== null"
@@ -225,7 +225,7 @@ const {
                 >
                     {{ common.download(backupDownload.prepared.value.fileName) }}
                 </a>
-                <span class="muted"> {{ text.backupHelp(formatSize(backupDownload.prepared.value.byteSize, locale)) }}</span>
+                <span class="muted"> {{ backupHelp }}</span>
             </p>
         </header>
 

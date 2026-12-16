@@ -185,3 +185,16 @@ describe('story tree rows', () => {
         expect(condition?.kind === 'condition' && condition.branches.map(branch => branch.colour)).toEqual(['colour a', 'colour b'])
     })
 })
+
+describe('storyboard chapter notes', () => {
+    it('says a chapter with no text yet in the language shown becomes its text there, by the language\'s name', async () => {
+        const { board, context } = await storyboardOver('# One\nA.\n')
+        const written = board.hollowNote.value
+
+        context.chapters.value = context.chapters.value.map(chapter => ({ ...chapter, hollow: true }))
+        context.language.value = 'fr'
+        await nextTick()
+
+        expect([written, board.hollowNote.value]).toEqual([null, words.hollowChapter('French')])
+    })
+})

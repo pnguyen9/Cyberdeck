@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from 'vitest'
 import { ref } from 'vue'
 import type { TagVocabulary } from '../../src/editing/tagText'
+import { TAG_TEMPLATES, TAG_TEMPLATES_BY_GROUP } from '../../src/editing/tagTemplates'
 import type { TextField } from '../../src/editing/textField'
 import { textPieces, useTagTextEditor, type PressedKeys } from '../../src/editing/useTagTextEditor'
 import { tagTextMessages } from '../../src/i18n/tagTextMessages'
@@ -222,5 +223,13 @@ describe('textPieces', () => {
             { type: 'text', text: '' },
             { type: 'text', text: '​' },
         ])
+    })
+})
+
+describe('tag templates', () => {
+    it('lists every template once, under its group, the groups in the menu\'s order', () => {
+        expect(TAG_TEMPLATES_BY_GROUP.map(({ group }) => group)).toEqual(['stage', 'screen', 'characters', 'story'])
+        expect(TAG_TEMPLATES_BY_GROUP.every(({ group, templates }) => templates.every(template => template.group === group))).toBe(true)
+        expect(TAG_TEMPLATES_BY_GROUP.flatMap(({ templates }) => templates)).toEqual(TAG_TEMPLATES)
     })
 })

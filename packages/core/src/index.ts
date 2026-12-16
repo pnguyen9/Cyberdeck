@@ -15,6 +15,7 @@ export {
     firstLanguageOf,
     languageCode,
     languageName,
+    languageNameOrCode,
     languagesOf,
     projectIn,
     withTextOf,
