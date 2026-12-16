@@ -1,4 +1,4 @@
-import type { QuestionAction } from './useLibraryGames'
+import type { QuestionAction } from './questionAction'
 
 /** What the library's presenters ask of the page: moving the focus, and how many columns the grid lays out. */
 export interface LibraryScreen {

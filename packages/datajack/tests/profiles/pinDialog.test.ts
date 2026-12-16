@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, watchEffect } from 'vue'
 import { pinMessages } from '../../src/i18n/pinMessages'
 import type { PinPurpose } from '../../src/profiles/pinAsk'
+import { browserPinHasher } from '../../src/platform/browserPinHasher'
 import { createProfileLocks, TRIES_BEFORE_WAIT, type ProfileLocks } from '../../src/profiles/profileLocks'
 import { usePinDialog } from '../../src/profiles/usePinDialog'
 import { memoryStorage } from '../memoryStorage'
@@ -15,7 +16,7 @@ const SAM = { id: 'sam', name: 'Sam' }
 function lockedSam(pin: string | null) {
     const timers = createFakeTimers()
     const storage = memoryStorage()
-    const locks = createProfileLocks(() => storage, { now: () => timers.clock.now(), iterations: 1000 })
+    const locks = createProfileLocks(() => storage, { now: () => timers.clock.now(), hasher: browserPinHasher, iterations: 1000 })
 
     return { timers, locks, ready: pin === null ? Promise.resolve() : locks.set(SAM.id, pin) }
 }
@@ -162,7 +163,7 @@ describe('the PIN dialog', () => {
     it('stays open while the PIN is kept, and says so when it cannot be', async () => {
         const { timers } = lockedSam(null)
         const failing: ProfileLocks = {
-            ...createProfileLocks(() => memoryStorage(), { now: () => 0, iterations: 1000 }),
+            ...createProfileLocks(() => memoryStorage(), { now: () => 0, hasher: browserPinHasher, iterations: 1000 }),
             set: () => Promise.reject(new Error('full')),
         }
         const { dialog, asked } = dialogFor(failing, timers, 'manage', true)

@@ -51,7 +51,20 @@ const profiles = useProfilesScreen({
     nextFrame: usePageTime().nextFrame,
 })
 const { pinAsked, pinDone, pinClosed, isLoaded, rows, hasProfiles, newProfile, newProfileTitle, newProfileHint, canCreate } = profiles
-const { renaming, removingId, exported, exportReady, importing, isImporting, imported, importQuestion, canImport, errorMessage, message } = profiles
+const {
+    renaming,
+    removingId,
+    exported,
+    fileToSave,
+    exportReady,
+    importing,
+    imported,
+    importQuestion,
+    canImport,
+    canCancelImport,
+    errorMessage,
+    message,
+} = profiles
 const { choose, create, startRename, cancelRename, confirmRename, changeFolder, exportProfile, closeExport } = profiles
 const { importFile, cancelImport, confirmImport, askRemove, cancelRemove, confirmRemove } = profiles
 const { name: newName, folder: newFolder, defaultFolder: newDefaultFolder } = newProfile
@@ -159,7 +172,7 @@ onMounted(profiles.load)
                             class="export-panel"
                         >
                             <p
-                                v-if="exported.url === null"
+                                v-if="fileToSave === null"
                                 role="status"
                             >{{ text.exporting }}</p>
                             <template v-else>
@@ -169,8 +182,8 @@ onMounted(profiles.load)
                                     <a
                                         ref="saveLink"
                                         class="button primary download"
-                                        :href="exported.url"
-                                        :download="exported.fileName"
+                                        :href="fileToSave.url"
+                                        :download="fileToSave.fileName"
                                     >{{ text.saveProfileFile }}</a>
                                     <button
                                         class="button"
@@ -253,7 +266,7 @@ onMounted(profiles.load)
                     <button
                         class="button"
                         type="button"
-                        :disabled="isImporting"
+                        :disabled="!canCancelImport"
                         @click="cancelImport"
                     >{{ text.cancel }}</button>
                 </div>

@@ -12,15 +12,13 @@ import { isProfileFile } from '../profiles/profileFile'
 import type { GameLibrary, LibraryEntry } from './gameLibrary'
 import { droppedSave, gameLanguage, libraryCard, readSaveOrProgress, resumeLanguage } from './libraryCards'
 import type { LibraryProblem, LibraryStatus } from './libraryReports'
+import type { QuestionAction } from './questionAction'
 
 /** The progress file's address is freed a while after its link is followed, once the download has surely started. */
 export const PROGRESS_FILE_KEPT_MILLISECONDS = 60_000
 
 /** A file the player picked or dropped, as the page reads it. */
 export type LibraryFile = Pick<File, 'name' | 'text' | 'arrayBuffer'>
-
-/** A question asked on a game's panel before what cannot be undone. */
-export type QuestionAction = 'remove' | 'restart' | 'erase'
 
 export interface LibraryGamesDependencies {
     library: () => Pick<GameLibrary, 'list' | 'install' | 'open' | 'remove' | 'removeAll'>

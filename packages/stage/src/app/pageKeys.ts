@@ -1,4 +1,5 @@
-import { inject, onScopeDispose, provide, type InjectionKey } from 'vue'
+import { onScopeDispose, provide, type InjectionKey } from 'vue'
+import { injectProvided, INSIDE_APP } from './provided'
 
 /** When a listener hears a key: `beforePage` hears it before anything on the page sees it, and may keep it from them. */
 export interface PageKeyOptions {
@@ -28,10 +29,7 @@ export function listenToPageKeys(keys: PageKeys, press: (event: KeyboardEvent) =
  * the application's root provides, failing loudly when used outside it.
  */
 export function usePageKeys(press: (event: KeyboardEvent) => void, options?: PageKeyOptions): void {
-    const keys = inject(PAGE_KEYS)
+    const keys = injectProvided(PAGE_KEYS, 'page keys', INSIDE_APP)
 
-    if (keys === undefined) {
-        throw new Error('No page keys provided: a screen must be inside the application')
-    }
     listenToPageKeys(keys, press, options)
 }

@@ -218,8 +218,8 @@ const stateClasses = (entryId: string) => ({
 }
 
 /*
- * At least 200 pixels wide, given by what the column holds rather than by `min-width`: a column then
- * shrinks with the board, never below what it holds, so that a block inside it never runs into the next.
+ * The column's first item, empty and 200 pixels wide: the column shrinks with the board but never below
+ * its widest item, so a block inside it never runs into the next.
  */
 .branch::before {
   content: '';

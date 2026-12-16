@@ -64,6 +64,7 @@ export { TOUCH_SCREEN_QUERY, useMediaQueries, useMediaQuery } from './app/mediaQ
 export { useFullscreenPort, type FullscreenPort } from './app/fullscreen'
 export { useSystemFacts, type OperatingSystem } from './app/system'
 export { removeSplash } from './app/splash'
+export { injectProvided, INSIDE_APP } from './app/provided'
 export { createStorageSettingsStore, defaultPlayerSettings, type PlayerSettings } from './settings/playerSettings'
 export { default as AppLookButton } from './look/AppLookButton.vue'
 export { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from './settings/lessMotion'

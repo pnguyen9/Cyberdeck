@@ -1,7 +1,8 @@
 /** Beginning a chapter or a scene with no page yet, under the first free title, and opening it to write it. */
 
+import { injectProvided } from '@cyberdeck/stage'
 import { provide, type InjectionKey } from 'vue'
-import { injectProvided, INSIDE_PROJECT } from '../provided'
+import { INSIDE_PROJECT } from '../provided'
 import type { EditorNavigation } from './editorNavigation'
 import type { OpenProject } from './openProject'
 import type { ProjectModel } from './projectModel'

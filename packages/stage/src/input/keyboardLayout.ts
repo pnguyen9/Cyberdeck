@@ -1,4 +1,5 @@
-import { inject, shallowRef, type App, type InjectionKey, type Ref } from 'vue'
+import { shallowRef, type App, type InjectionKey, type Ref } from 'vue'
+import { injectProvided, INSIDE_APP } from '../app/provided'
 import type { Scheduler } from '../playback/timers'
 
 /** What a key prints, by `KeyboardEvent.code`, on the player's keyboard. */
@@ -55,12 +56,7 @@ export function keyboardLayoutPlugin(layout: KnownLayout) {
 
 /** The layout the application was given, failing loudly outside it. */
 export function useKeyboardLayout(): KnownLayout {
-    const layout = inject(KEYBOARD_LAYOUT)
-
-    if (layout === undefined) {
-        throw new Error('No keyboard layout provided: a screen must be inside the application')
-    }
-    return layout
+    return injectProvided(KEYBOARD_LAYOUT, 'keyboard layout', INSIDE_APP)
 }
 
 /** What the key at `code` prints on the player's keyboard, when known. */

@@ -1,10 +1,10 @@
 import { onScopeDispose } from 'vue'
-import { actionFor } from './shortcuts'
+import { actionFor, type KeyPress } from './shortcuts'
 import type { ShortcutStore } from './shortcutStore'
 
 /** A key pressed, and whether it went to a field being typed in. */
 export interface ShortcutPress {
-    keys: Parameters<typeof actionFor>[1]
+    keys: KeyPress
     isTyping: boolean
 }
 
@@ -29,9 +29,9 @@ export function useShortcutsPanelKey(dependencies: ShortcutsPanelKeyDependencies
     const { keys, store, hasOwnKeys } = dependencies
     const stop = keys.listen(press => {
         const opens = !press.isTyping
-      && !hasOwnKeys()
-      && !store.isPanelOpen.value
-      && actionFor(store.shortcuts.value, press.keys, 'Everywhere') === 'showShortcuts'
+            && !hasOwnKeys()
+            && !store.isPanelOpen.value
+            && actionFor(store.shortcuts.value, press.keys, 'Everywhere') === 'showShortcuts'
 
         if (opens) {
             store.openPanel()

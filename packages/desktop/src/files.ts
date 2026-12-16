@@ -32,8 +32,22 @@ export function isJsonObject(text: string, maximumLength: number): boolean {
     }
 }
 
+/** Throws `message` unless the text is a JSON object of at most `maximumLength` characters. */
+export function checkJsonObject(text: string, maximumLength: number, message = 'Expected a JSON object') {
+    if (!isJsonObject(text, maximumLength)) {
+        throw new Error(message)
+    }
+}
+
 export function isFileError(error: unknown, code: string): boolean {
     return error instanceof Error && 'code' in error && error.code === code
+}
+
+/** For a removal's `.catch`: a file already gone is what was wanted; any other error is thrown again. */
+export function ignoreMissing(error: unknown) {
+    if (!isFileError(error, 'ENOENT')) {
+        throw error
+    }
 }
 
 /** The identifier, checked to be a safe folder or file name; `kind` names it in the error. */

@@ -3,9 +3,10 @@
  * and the message saying how the last change went. ProjectEditor creates one per project opened.
  */
 
+import { injectProvided } from '@cyberdeck/stage'
 import type { ChapterDocument, ChapterView, ProjectDocument } from '@cyberdeck/core'
 import { computed, provide, ref, shallowRef, type InjectionKey, type Ref, type ShallowRef } from 'vue'
-import { injectProvided, INSIDE_PROJECT } from '../provided'
+import { INSIDE_PROJECT } from '../provided'
 import type { OpenProject } from './openProject'
 
 export interface ProjectModel {

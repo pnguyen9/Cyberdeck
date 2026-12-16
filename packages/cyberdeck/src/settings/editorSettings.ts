@@ -1,6 +1,5 @@
-import { readStoredJson, writeStoredJson } from '@cyberdeck/stage'
+import { injectProvided, INSIDE_APP, readStoredJson, writeStoredJson } from '@cyberdeck/stage'
 import { provide, ref, watch, type InjectionKey, type Ref } from 'vue'
-import { injectProvided, INSIDE_APP } from '../provided'
 
 /** Choices of the author about the editor itself. */
 export interface EditorSettings {

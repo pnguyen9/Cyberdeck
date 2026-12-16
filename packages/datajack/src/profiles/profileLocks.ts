@@ -74,19 +74,33 @@ export function isPinShaped(pin: string): boolean {
 }
 
 
+/** What hashing a PIN takes from the platform. */
+export interface PinHasher {
+    /** So many random bytes, to salt a new PIN with. */
+    randomBytes: (length: number) => Uint8Array<ArrayBuffer>
+    /** The PBKDF2-SHA-256 of `secret`, `length` bytes long. */
+    derive: (secret: string, salt: Uint8Array<ArrayBuffer>, iterations: number, length: number) => Promise<Uint8Array>
+}
+
 interface LockOptions {
     /** The system's time in milliseconds, which a wait after wrong PINs is kept in across reloads. */
     now: () => number
+    hasher: PinHasher
     iterations?: number
 }
 
 /** Locks kept in a `Storage` (`localStorage`, the desktop page's too), one key per locked profile. */
-export function createProfileLocks(getStorage: () => Storage, { now, iterations = ITERATIONS }: LockOptions): ProfileLocks {
+export function createProfileLocks(getStorage: () => Storage, { now, hasher, iterations = ITERATIONS }: LockOptions): ProfileLocks {
     const read = (profileId: string): StoredLock | null => {
         const value = readStoredJson(getStorage, pinKey(profileId))
 
         return isStoredLock(value) ? value : null
     }
+    /**
+     * The PBKDF2-SHA-256 of the PIN, in Base64, salted with the Base64 `salt`. Rejects a salt that is not
+     * Base64.
+     */
+    const hashOf = async (pin: string, salt: string, rounds: number) => toBase64(await hasher.derive(pin, fromBase64(salt), rounds, HASH_LENGTH))
     const write = (profileId: string, lock: StoredLock) => getStorage().setItem(pinKey(profileId), JSON.stringify(lock))
     /**
      * When tries are allowed again, null when they are. A wait further ahead than the one its wrong PINs
@@ -113,7 +127,7 @@ export function createProfileLocks(getStorage: () => Storage, { now, iterations 
             if (!isPinShaped(pin)) {
                 throw new Error(`A PIN is ${String(PIN_LENGTH)} digits.`)
             }
-            const salt = toBase64(crypto.getRandomValues(new Uint8Array(SALT_LENGTH)))
+            const salt = toBase64(hasher.randomBytes(SALT_LENGTH))
 
             write(profileId, { salt, hash: await hashOf(pin, salt, iterations), iterations, failures: 0, waitUntil: 0 })
         },
@@ -176,18 +190,6 @@ export function createProfileLocks(getStorage: () => Storage, { now, iterations 
 /** The wait earned by so many wrong PINs in a row: none below five, then longer with each, up to the last. */
 export function waitSecondsAfter(failures: number): number {
     return failures < TRIES_BEFORE_WAIT ? 0 : WAIT_SECONDS[Math.min(failures - TRIES_BEFORE_WAIT, WAIT_SECONDS.length - 1)] ?? WAIT_SECONDS[0]
-}
-
-/**
- * The PBKDF2-SHA-256 of the PIN, in Base64, salted with the Base64 `salt`. Rejects a salt that is not
- * Base64.
- */
-async function hashOf(pin: string, salt: string, iterations: number): Promise<string> {
-    const saltBytes = fromBase64(salt)
-    const key = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits'])
-    const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', hash: 'SHA-256', salt: saltBytes, iterations }, key, HASH_LENGTH * 8)
-
-    return toBase64(new Uint8Array(bits))
 }
 
 function toBase64(bytes: Uint8Array): string {

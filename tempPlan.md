@@ -2312,3 +2312,23 @@ One line per task, added in the task's own commit.
   partial-game, profile-export, profile-pin, profiles-web, progress-file, samples-shelf, saves, split-web, time-away.
   Desktop checks reached, not run here: library-desktop, library-per-profile-desktop, profile-export-desktop,
   profiles-desktop. Next: H6.
+- H6 done (this commit): injection and leftovers. Datajack's PINs hash through a `PinHasher` port (`randomBytes`,
+  `derive`: PBKDF2-SHA-256) given to `createProfileLocks` by App.vue, the browser's Web Crypto version in
+  `platform/browserPinHasher.ts`; hashes unchanged (a known vector, PIN 2580 over salt bytes 0 to 15 at 1000 rounds as
+  Python's `hashlib` derives it, unlocks before and after, and `set` with those salt bytes writes that hash). One
+  `injectProvided` (with `INSIDE_APP`) in `stage/src/app/provided.ts`, exported, used by stage's own ten injections,
+  datajack's `usePageTime` and cyberdeck's (whose `provided.ts` keeps `INSIDE_PROJECT`); error messages unchanged.
+  `@cyberdeck/desktop/files` gives `ignoreMissing` and `checkJsonObject` (projectFolders, libraryFiles, profileFiles'
+  saves and erasing). secureApp's unsaved-changes dialog picks its words through `inDialogLanguage`. StoryTree's
+  column comment says only why. H5 leftovers: `ShortcutPress.keys` is a `KeyPress`; `useProfilesScreen` gives
+  `fileToSave` (null while exporting) and `canCancelImport`, its remove question a pure `removeQuestionOf` to stay
+  under the function size; `gamePanelText`'s `eraseChoices` words LibraryGamePanel's erase buttons; `QuestionAction`
+  in `library/questionAction.ts`. No change of behaviour. Tests: 1993 (5 new: the PIN vector and salt, `ignoreMissing`,
+  `checkJsonObject`, `eraseChoices`; `fileToSave` and `canCancelImport` in the profiles screen's test). Typecheck
+  passes; `npm run lint` 0 warnings. Web checks pass (18 run, port offset 7): app-look, editor-web, interface-size,
+  languages, library-erase, library-web, map, online, panel-focus, player-settings, profile-export, profile-pin,
+  profiles-web, shortcuts, storyboard, touch, tree, tree-nested. Desktop code changed (files, secureApp, the three
+  file stores); desktop checks it reaches, not run here: cyberdeck-desktop, library-desktop,
+  library-per-profile-desktop, profile-export-desktop, profiles-desktop, video-desktop. For the next audit: ProfilesView
+  still reads `exported.profileId` to place the panel; `useProfilesScreen` sits at the function size limit. H1–H6
+  complete. Next: gate audit #5.

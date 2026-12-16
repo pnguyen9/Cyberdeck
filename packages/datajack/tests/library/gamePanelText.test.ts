@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { libraryMessages } from '../../src/i18n/libraryMessages'
-import { chaptersLine, questionText, startLabel } from '../../src/library/gamePanelText'
+import { chaptersLine, eraseChoices, questionText, startLabel } from '../../src/library/gamePanelText'
 import { libraryCard } from '../../src/library/libraryCards'
 import { someGame } from './libraryHarness'
 
@@ -38,5 +38,13 @@ describe('a game\'s panel, worded', () => {
     it('plays a game without an autosave, and starts a new game over one', () => {
         expect(startLabel({ autosave: null }, words)).toBe(words.play)
         expect(startLabel({ autosave: letter.save() }, words)).toBe(words.newGame)
+    })
+
+    it('offers to erase the progress, the saves, or both', () => {
+        expect(eraseChoices(words)).toEqual([
+            { label: words.eraseProgress, erased: { saves: false, progress: true } },
+            { label: words.eraseSaves, erased: { saves: true, progress: false } },
+            { label: words.eraseBoth, erased: { saves: true, progress: true } },
+        ])
     })
 })

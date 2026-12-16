@@ -1,4 +1,5 @@
-import { computed, inject, provide, readonly, shallowRef, watch, type ComputedRef, type InjectionKey, type Ref } from 'vue'
+import { computed, provide, readonly, shallowRef, watch, type ComputedRef, type InjectionKey, type Ref } from 'vue'
+import { injectProvided, INSIDE_APP } from '../app/provided'
 import './appLook.css'
 import type { ScheduledTask, Scheduler } from '../playback/timers'
 import { lookContrasts, presetOf, PRESET_LOOKS, shownLook, type AppLook, type Corners, type LookContrasts, type LookPreset, type ShownLook } from './appLook'
@@ -138,10 +139,5 @@ export function provideAppLook(surroundings: AppLookSurroundings, keys: string |
 
 /** The application's look as its root provided it, failing loudly when used outside it. */
 export function useAppLook(): AppLookState {
-    const state = inject(APP_LOOK)
-
-    if (state === undefined) {
-        throw new Error('No application look provided: a screen must be inside the application')
-    }
-    return state
+    return injectProvided(APP_LOOK, 'application look', INSIDE_APP)
 }

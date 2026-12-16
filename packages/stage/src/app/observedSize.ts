@@ -1,4 +1,5 @@
-import { inject, onScopeDispose, provide, shallowRef, watch, type InjectionKey, type Ref, type WatchSource } from 'vue'
+import { onScopeDispose, provide, shallowRef, watch, type InjectionKey, type Ref, type WatchSource } from 'vue'
+import { injectProvided, INSIDE_APP } from './provided'
 
 /** An element's size in CSS pixels: its border box, as `offsetWidth` and `offsetHeight` give it, and its content box. */
 export interface ElementSize {
@@ -52,10 +53,7 @@ export function followSize(observe: ObserveSize, element: WatchSource<HTMLElemen
  * the application's root provides, failing loudly when used outside it.
  */
 export function useObservedSize(element: WatchSource<HTMLElement | null | undefined>): Readonly<Ref<ElementSize | null>> {
-    const observe = inject(OBSERVE_SIZE)
+    const observe = injectProvided(OBSERVE_SIZE, 'size observer', INSIDE_APP)
 
-    if (observe === undefined) {
-        throw new Error('No size observer provided: a screen must be inside the application')
-    }
     return followSize(observe, element)
 }

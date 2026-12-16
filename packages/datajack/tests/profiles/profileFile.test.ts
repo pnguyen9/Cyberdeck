@@ -27,6 +27,7 @@ import {
     writeProfileFile,
 } from '../../src/profiles/profileFile'
 import { ASIDE_SUFFIX, gameSettingsKey, lookKey, profileLanguageKey, settingsKey } from '../../src/profiles/profileKeys'
+import { browserPinHasher } from '../../src/platform/browserPinHasher'
 import { createProfileLocks } from '../../src/profiles/profileLocks'
 import { createBrowserProfileStore } from '../../src/profiles/profileStore'
 import { memoryLibraryStorage } from '../library/memoryLibraryStorage'
@@ -77,7 +78,7 @@ function device(idPrefix = 'home') {
     const store = createBrowserProfileStore(() => storage, () => `${idPrefix}-${String(nextId++)}`, () => '2026-10-26T10:00:00.000Z')
     const libraryStorage = memoryLibraryStorage()
     const library = new GameLibrary(libraryStorage.storage)
-    const locks = createProfileLocks(() => storage, { now: () => 0, iterations: 1000 })
+    const locks = createProfileLocks(() => storage, { now: () => 0, hasher: browserPinHasher, iterations: 1000 })
     const transfer = createProfileTransfer({ store, library, locks, storage: () => storage, now: () => new Date('2026-11-20T09:00:00Z') })
 
     return { storage, store, library, libraryStorage, locks, transfer }
@@ -410,7 +411,7 @@ describe('profile files', () => {
         })
 
         it('a PIN asking more rounds than any Datajack would, which would keep the page busy', () => {
-            const locks = createProfileLocks(() => memoryStorage(), { now: () => 0, iterations: 1000 })
+            const locks = createProfileLocks(() => memoryStorage(), { now: () => 0, hasher: browserPinHasher, iterations: 1000 })
 
             expect(locks.restore('p', { salt: 'AAAA', hash: 'AAAA', iterations: 1e12 })).toBe(false)
             expect(locks.restore('p', { salt: 'AAAA', hash: 'AAAA' })).toBe(false)
@@ -419,11 +420,11 @@ describe('profile files', () => {
 
         it('a PIN whose salt or hash no PIN could match, which would lock the profile for ever', async () => {
             const storage = memoryStorage()
-            const home = createProfileLocks(() => storage, { now: () => 0, iterations: 1000 })
+            const home = createProfileLocks(() => storage, { now: () => 0, hasher: browserPinHasher, iterations: 1000 })
 
             await home.set('p', '1234')
             const carried = required(home.carried('p'), 'carried PIN')
-            const locks = createProfileLocks(() => memoryStorage(), { now: () => 0, iterations: 1000 })
+            const locks = createProfileLocks(() => memoryStorage(), { now: () => 0, hasher: browserPinHasher, iterations: 1000 })
 
             expect([
                 locks.restore('q', { ...carried, salt: 'AAAA' }),

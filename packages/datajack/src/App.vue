@@ -43,6 +43,7 @@ import { createIndexedDbLibraryStorage } from './platform/indexedDbLibraryStorag
 import { createSampleRecord } from './library/sampleShelf'
 import { providePageTime } from './pageTime'
 import { DESKTOP_BRIDGE_NAME, type DesktopBridge } from '../shared/bridge'
+import { browserPinHasher } from './platform/browserPinHasher'
 import { browserProfileFileLinks } from './platform/browserProfileFileLinks'
 import GalleryView from './library/GalleryView.vue'
 import LibraryView from './library/LibraryView.vue'
@@ -90,7 +91,7 @@ const profileStore: ProfileStore = desktop === undefined
     ? createBrowserProfileStore(() => window.localStorage, () => crypto.randomUUID(), () => currentDate().toISOString())
     : createDesktopProfileStore(desktop)
 /** The PINs of profiles, kept in the browser (Electron's page too) beside their settings. */
-const locks = createProfileLocks(() => window.localStorage, { now })
+const locks = createProfileLocks(() => window.localStorage, { now, hasher: browserPinHasher })
 /** What the samples' shelf installed in each profile's library. */
 const sampleRecord = createSampleRecord(() => window.localStorage)
 /** The game unfolded in each profile's library, kept while Datajack runs. */

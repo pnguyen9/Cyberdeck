@@ -1,4 +1,5 @@
-import { inject, provide, type InjectionKey } from 'vue'
+import { provide, type InjectionKey } from 'vue'
+import { injectProvided, INSIDE_APP } from './provided'
 
 /** The element that has the keyboard focus on the page. Null while none has. */
 export type FocusedElement = () => HTMLElement | null
@@ -12,10 +13,5 @@ export function provideFocusedElement(focusedElement: FocusedElement) {
 
 /** The focused element as the application's root reads it, failing loudly when used outside it. */
 export function useFocusedElement(): FocusedElement {
-    const focusedElement = inject(FOCUSED_ELEMENT)
-
-    if (focusedElement === undefined) {
-        throw new Error('No focused element provided: a screen must be inside the application')
-    }
-    return focusedElement
+    return injectProvided(FOCUSED_ELEMENT, 'focused element', INSIDE_APP)
 }

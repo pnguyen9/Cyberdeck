@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, rm, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
-import { checkedSegment, createTurnQueue, isFileError, isJsonObject, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import { checkedSegment, checkJsonObject, createTurnQueue, isFileError, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
 
 /** The files games may carry, by extension; the same list as the archive format's. */
 export const MEDIA_TYPES_BY_EXTENSION: Readonly<Record<string, string>> = {
@@ -73,7 +73,7 @@ export class LibraryFiles {
         return this.inTurn(async () => {
             const path = join(this.gameFolder(profileId, gameId), 'game.json')
 
-            checkJson(text, MAXIMUM_MANIFEST_LENGTH)
+            checkJsonObject(text, MAXIMUM_MANIFEST_LENGTH)
             await mkdir(join(path, '..'), { recursive: true })
             await writeAtomically(path, text)
         })
@@ -91,7 +91,7 @@ export class LibraryFiles {
         return this.inTurn(async () => {
             const path = chapterPath(this.gameFolder(profileId, gameId), chapterId)
 
-            checkJson(text, MAXIMUM_CHAPTER_LENGTH)
+            checkJsonObject(text, MAXIMUM_CHAPTER_LENGTH)
             await mkdir(join(path, '..'), { recursive: true })
             await writeAtomically(path, text)
         })
@@ -207,10 +207,4 @@ async function readManifestsIn(gamesFolder: string): Promise<string[]> {
 
 function chapterPath(gameFolder: string, chapterId: string) {
     return join(gameFolder, 'chapters', `${checkedSegment(chapterId, 'chapter')}.json`)
-}
-
-function checkJson(text: string, maximumLength: number) {
-    if (!isJsonObject(text, maximumLength)) {
-        throw new Error('Expected a JSON object')
-    }
 }

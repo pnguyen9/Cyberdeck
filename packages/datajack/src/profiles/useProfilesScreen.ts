@@ -67,6 +67,20 @@ export type Importing =
   | { step: 'reading' }
   | { step: 'name'; contents: ProfileContents; fileName: string; taken: { name: string; freeName: string } | null }
 
+/** What removing the profile asks: where its saves go, and to export it first. */
+function removeQuestionOf(profile: Profile, words: typeof profileMessages.en): string {
+    return [
+        words.confirmRemove(profile.name),
+        profile.saveFolder === null ? words.savesDeleted : words.savesStayIn(profile.saveFolder),
+        words.exportFirst,
+    ].join(' ')
+}
+
+/** The profile file to save, once it is made: null while the export panel says it is being made. */
+function fileReadyToSave(exported: ExportedFile | null): { url: string; fileName: string } | null {
+    return exported?.url == null ? null : { url: exported.url, fileName: exported.fileName }
+}
+
 /**
  * The profiles of the device and what is done with them: choosing one to play as, creating,
  * renaming, moving its saves, exporting, importing and removing, each guarded by the profile's PIN
@@ -94,27 +108,25 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
         profile,
         isLastUsed: profile.id === list.value.lastUsedId,
         isLocked: locks.isLocked(profile.id),
-        removeQuestion: [
-            messages().confirmRemove(profile.name),
-            profile.saveFolder === null ? messages().savesDeleted : messages().savesStayIn(profile.saveFolder),
-            messages().exportFirst,
-        ].join(' '),
+        removeQuestion: removeQuestionOf(profile, messages()),
     })))
     const hasProfiles = computed(() => list.value.profiles.length > 0)
     /** A profile is created once it has a name. */
     const canCreate = computed(() => newProfile.name.value.trim() !== '')
     /** A profile file is imported once its profile has a name, and not again while it imports. */
     const canImport = computed(() => imported.name.value.trim() !== '' && !isImporting.value)
+    /** An import is cancelled before it starts, not while it runs. */
+    const canCancelImport = computed(() => !isImporting.value)
     const newProfileTitle = computed(() => hasProfiles.value ? messages().newProfile : messages().createYourProfile)
     /** What a profile is, said before the first one is created. */
     const newProfileHint = computed(() => hasProfiles.value ? null
         : `${messages().profileKeepsSaves}${store.choosesSaveFolder ? messages().inFolderOfYourChoice : ''}. ${messages().opensDirectly}`)
+    const fileToSave = computed(() => fileReadyToSave(exported.value))
     /** What the profile file made holds, once it is made. */
     const exportReady = computed(() => {
-        const shown = exported.value
-        const profile = list.value.profiles.find(candidate => candidate.id === shown?.profileId)
+        const profile = list.value.profiles.find(candidate => candidate.id === exported.value?.profileId)
 
-        return shown?.url == null || profile === undefined ? null : messages().exportReady(profile.name, locks.isLocked(profile.id))
+        return fileToSave.value === null || profile === undefined ? null : messages().exportReady(profile.name, locks.isLocked(profile.id))
     })
     /** What the file read holds, and the name it is imported under. */
     const importQuestion = computed(() => {
@@ -352,12 +364,14 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
         renaming,
         removingId,
         exported,
+        fileToSave,
         exportReady,
         importing,
         isImporting,
         imported,
         importQuestion,
         canImport,
+        canCancelImport,
         errorMessage,
         message,
         load,

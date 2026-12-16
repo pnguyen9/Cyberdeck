@@ -2,7 +2,7 @@ import { constants } from 'node:fs'
 import { copyFile, mkdir, readdir, rename, rmdir, unlink } from 'node:fs/promises'
 import { isAbsolute, join, resolve } from 'node:path'
 import type { ProfileList, ProfileRecord, SaveFolderChange } from '../shared/bridge.js'
-import { createTurnQueue, isFileError, isJsonObject, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import { checkJsonObject, createTurnQueue, ignoreMissing, isFileError, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
 import { checkedProfileName } from '../shared/profileNames.js'
 
 export interface ProfileFilesOptions {
@@ -148,9 +148,7 @@ export class ProfileFiles {
         return this.inTurn(async () => {
             const path = saveFilePath(findProfile(await this.readSettings(), profileId), gameId, slot)
 
-            if (!isJsonObject(text, MAXIMUM_SAVE_LENGTH)) {
-                throw new Error('A save must be a JSON object')
-            }
+            checkJsonObject(text, MAXIMUM_SAVE_LENGTH, 'A save must be a JSON object')
             await mkdir(join(path, '..'), { recursive: true })
             await writeAtomically(path, text)
         })
@@ -166,11 +164,7 @@ export class ProfileFiles {
 
             for (const [gameId, slots] of await savesIn(profile.saveFolder)) {
                 for (const slot of slots) {
-                    await unlink(saveFilePath(profile, gameId, slot)).catch((error: unknown) => {
-                        if (!isFileError(error, 'ENOENT')) {
-                            throw error
-                        }
-                    })
+                    await unlink(saveFilePath(profile, gameId, slot)).catch(ignoreMissing)
                 }
                 await rmdir(join(profile.saveFolder, gameId)).catch(() => undefined)
             }
@@ -183,11 +177,7 @@ export class ProfileFiles {
             const profile = findProfile(await this.readSettings(), profileId)
 
             for (const slot of slots) {
-                await unlink(saveFilePath(profile, gameId, slot)).catch((error: unknown) => {
-                    if (!isFileError(error, 'ENOENT')) {
-                        throw error
-                    }
-                })
+                await unlink(saveFilePath(profile, gameId, slot)).catch(ignoreMissing)
             }
             await rmdir(join(profile.saveFolder, gameId)).catch(() => undefined)
         })

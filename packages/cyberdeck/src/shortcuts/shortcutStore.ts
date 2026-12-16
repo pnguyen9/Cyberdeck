@@ -1,5 +1,5 @@
+import { injectProvided, INSIDE_APP } from '@cyberdeck/stage'
 import { provide, readonly, ref, shallowRef, type InjectionKey, type Ref, type ShallowRef } from 'vue'
-import { injectProvided, INSIDE_APP } from '../provided'
 import {
     assignChord,
     DEFAULT_SHORTCUTS,

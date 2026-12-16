@@ -5,11 +5,11 @@ import { useTemplateRef } from 'vue'
 import { libraryMessages } from '../i18n/libraryMessages'
 import ActionRow from '../components/ActionRow.vue'
 import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
-import { chaptersLine, questionText, startLabel } from './gamePanelText'
+import { chaptersLine, eraseChoices, questionText, startLabel } from './gamePanelText'
 import GameCover from './GameCover.vue'
 import GameName from './GameName.vue'
 import type { LibraryCard } from './libraryCards'
-import type { QuestionAction } from './useLibraryGames'
+import type { QuestionAction } from './questionAction'
 
 /**
  * A game's card unfolded: its description, language, chapters and what has been reached, and what can
@@ -94,17 +94,11 @@ defineExpose({
             >{{ text.remove }}</button>
             <template v-else-if="question === 'erase'">
                 <button
+                    v-for="choice in eraseChoices(text)"
+                    :key="choice.label"
                     class="button danger"
-                    @click="emit('erase', { saves: false, progress: true })"
-                >{{ text.eraseProgress }}</button>
-                <button
-                    class="button danger"
-                    @click="emit('erase', { saves: true, progress: false })"
-                >{{ text.eraseSaves }}</button>
-                <button
-                    class="button danger"
-                    @click="emit('erase', { saves: true, progress: true })"
-                >{{ text.eraseBoth }}</button>
+                    @click="emit('erase', choice.erased)"
+                >{{ choice.label }}</button>
             </template>
             <button
                 v-else

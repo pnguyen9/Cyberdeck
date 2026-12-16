@@ -1,11 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { pinMessages } from '../../src/i18n/pinMessages'
+import { browserPinHasher } from '../../src/platform/browserPinHasher'
 import { createProfileLocks, isPinShaped, waitSecondsAfter } from '../../src/profiles/profileLocks'
 import { memoryStorage } from '../memoryStorage'
 
 /** Few rounds, for speed: the hash is the same function. */
 function createLocks(storage = memoryStorage(), clock = { now: 1_000_000 }) {
-    return createProfileLocks(() => storage, { now: () => clock.now, iterations: 1000 })
+    return createProfileLocks(() => storage, { now: () => clock.now, hasher: browserPinHasher, iterations: 1000 })
 }
 
 describe('createProfileLocks', () => {
@@ -32,6 +33,29 @@ describe('createProfileLocks', () => {
         expect(JSON.parse(first).hash).not.toBe(JSON.parse(second).hash)
         expect(locks.isLocked('profile-1')).toBe(true)
         expect(createLocks(storage).isLocked('profile-1')).toBe(true)
+    })
+
+    it('opens a lock hashed elsewhere with its PIN: PBKDF2-SHA-256 over the Base64 salt, written as Base64', async () => {
+        const locks = createLocks()
+        // PIN 2580, salt bytes 0 to 15, 1000 rounds, as Python's hashlib.pbkdf2_hmac derives them.
+        const carried = { salt: 'AAECAwQFBgcICQoLDA0ODw==', hash: 'hdqJm5mLWbCO0Uw/jpVW0QJQAgZLbTYOjkTs67KHQ20=', iterations: 1000 }
+
+        expect(locks.restore('profile-1', carried)).toBe(true)
+        expect(await locks.check('profile-1', '2580')).toEqual({ outcome: 'right' })
+        expect(await locks.check('profile-1', '2581')).toMatchObject({ outcome: 'wrong' })
+    })
+
+    it('salts a new PIN with the hasher\'s random bytes', async () => {
+        const storage = memoryStorage()
+        const hasher = { ...browserPinHasher, randomBytes: (length: number) => Uint8Array.from({ length }, (_unused, index) => index) }
+        const locks = createProfileLocks(() => storage, { now: () => 0, hasher, iterations: 1000 })
+
+        await locks.set('profile-1', '2580')
+        expect(locks.carried('profile-1')).toEqual({
+            salt: 'AAECAwQFBgcICQoLDA0ODw==',
+            hash: 'hdqJm5mLWbCO0Uw/jpVW0QJQAgZLbTYOjkTs67KHQ20=',
+            iterations: 1000,
+        })
     })
 
     it('opens with the right PIN only, and changes or removes it', async () => {

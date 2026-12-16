@@ -1,6 +1,5 @@
-import { readLanguageChoice, writeLanguageChoice, type LanguageChoice } from '@cyberdeck/stage'
+import { injectProvided, INSIDE_APP, readLanguageChoice, writeLanguageChoice, type LanguageChoice } from '@cyberdeck/stage'
 import { provide, ref, watch, type InjectionKey, type Ref } from 'vue'
-import { injectProvided, INSIDE_APP } from '../provided'
 
 const STORAGE_KEY = 'cyberdeck:language'
 

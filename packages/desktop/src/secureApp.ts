@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { resolveAppRequest } from './appRequest.js'
 import { checkCall, createPickedFolders } from './channelCalls.js'
+import { inDialogLanguage } from './dialogLanguage.js'
 import type { ChannelList } from './invoke.js'
 import { addressToOpen } from './projectLinks.js'
 
@@ -121,7 +122,8 @@ export function startSecureApp(options: SecureAppOptions) {
         // The page has changes not saved: the window closes only if the user says so.
         contents.on('will-prevent-unload', event => {
             const window = BrowserWindow.fromWebContents(contents)
-            const words = UNSAVED_CHANGES_DIALOG[app.getLocale().toLowerCase().startsWith('fr') ? 'fr' : 'en']
+            const systemLanguage = app.getLocale().toLowerCase().slice(0, 2)
+            const words = inDialogLanguage(UNSAVED_CHANGES_DIALOG, systemLanguage)
             const options: Electron.MessageBoxSyncOptions = {
                 type: 'question',
                 buttons: [words.keepEditing, words.close],

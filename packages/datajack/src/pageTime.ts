@@ -1,5 +1,5 @@
-import type { NextFrame, Scheduler } from '@cyberdeck/stage'
-import { inject, provide, type InjectionKey } from 'vue'
+import { injectProvided, INSIDE_APP, type NextFrame, type Scheduler } from '@cyberdeck/stage'
+import { provide, type InjectionKey } from 'vue'
 
 /** The time the screens of Datajack count with, chosen by the application's root. */
 export interface PageTime {
@@ -17,10 +17,5 @@ export function providePageTime(time: PageTime) {
 
 /** The time the application's root provides, failing loudly when a screen runs outside it. */
 export function usePageTime(): PageTime {
-    const time = inject(PAGE_TIME)
-
-    if (time === undefined) {
-        throw new Error('No page time provided: a screen must be inside the application')
-    }
-    return time
+    return injectProvided(PAGE_TIME, 'page time', INSIDE_APP)
 }

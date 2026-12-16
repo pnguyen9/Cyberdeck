@@ -1,10 +1,16 @@
 import { inScope, memoryStorage, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { ref } from 'vue'
+import type { KeyPress } from '../../src/shortcuts/shortcuts'
 import { createShortcutStore } from '../../src/shortcuts/shortcutStore'
 import { useShortcutsPanelKey, type ShortcutPress } from '../../src/shortcuts/useShortcutsPanelKey'
 
 afterEach(stopScopes)
+
+/** A key pressed without modifiers. */
+function pressOf(key: string): KeyPress {
+    return { key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, preventDefault: () => undefined, stopPropagation: () => undefined }
+}
 
 /** The panel's key over a page whose presses the test hands in, with or without the preview shown. */
 function panelKeyOver() {
@@ -30,8 +36,7 @@ function panelKeyOver() {
         })
         return true
     })
-    const press = (key: string, isTyping = false) =>
-        take?.({ keys: { key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false }, isTyping }) ?? false
+    const press = (key: string, isTyping = false) => take?.({ keys: pressOf(key), isTyping }) ?? false
 
     return { store, isPreviewing, press, isListening: () => isListening }
 }

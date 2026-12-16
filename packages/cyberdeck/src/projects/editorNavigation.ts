@@ -4,9 +4,10 @@
  * waits for the tab's leave guard, which may ask the author first.
  */
 
+import { injectProvided } from '@cyberdeck/stage'
 import type { NameKind } from '@cyberdeck/core'
 import { provide, readonly, ref, type InjectionKey, type Ref } from 'vue'
-import { injectProvided, INSIDE_PROJECT } from '../provided'
+import { INSIDE_PROJECT } from '../provided'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 
 export const EDITOR_TABS = ['storyboard', 'import', 'cast', 'definitions', 'index', 'details', 'export'] as const

@@ -1,5 +1,5 @@
 import type { LibraryScreen } from '../library/libraryScreen'
-import type { QuestionAction } from '../library/useLibraryGames'
+import type { QuestionAction } from '../library/questionAction'
 
 /** The elements of the library the focus goes to or the grid is measured on, once the view has drawn them. */
 export interface LibraryScreenElements {

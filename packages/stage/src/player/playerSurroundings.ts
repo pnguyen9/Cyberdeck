@@ -1,4 +1,5 @@
-import { inject, provide, type InjectionKey } from 'vue'
+import { provide, type InjectionKey } from 'vue'
+import { injectProvided } from '../app/provided'
 import type { SeedSource } from '@cyberdeck/core'
 import type { MapScreenElements, MapScreenPort } from '../map/useMapView'
 import type { Clock, Scheduler } from '../playback/timers'
@@ -39,10 +40,5 @@ export function providePlayerSurroundings(surroundings: PlayerSurroundings) {
 
 /** The surroundings the application's root provides, failing loudly when a game is played outside it. */
 export function usePlayerSurroundings(): PlayerSurroundings {
-    const surroundings = inject(PLAYER_SURROUNDINGS)
-
-    if (surroundings === undefined) {
-        throw new Error('No player surroundings provided: a game must be inside the application')
-    }
-    return surroundings
+    return injectProvided(PLAYER_SURROUNDINGS, 'player surroundings', 'a game must be inside the application')
 }

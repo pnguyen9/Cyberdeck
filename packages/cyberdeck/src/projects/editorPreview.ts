@@ -1,8 +1,9 @@
 /** Playing the story being written, from a chapter or from a page or choice, as a player would. */
 
+import { injectProvided } from '@cyberdeck/stage'
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import { provide, type InjectionKey } from 'vue'
-import { injectProvided, INSIDE_PROJECT } from '../provided'
+import { INSIDE_PROJECT } from '../provided'
 import type { OpenProject } from './openProject'
 import type { PreviewNote } from './projectExport'
 import type { ProjectModel } from './projectModel'

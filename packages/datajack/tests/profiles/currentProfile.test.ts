@@ -1,6 +1,7 @@
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { GameLibrary } from '../../src/library/gameLibrary'
+import { browserPinHasher } from '../../src/platform/browserPinHasher'
 import { createProfileLocks } from '../../src/profiles/profileLocks'
 import { createBrowserProfileStore } from '../../src/profiles/profileStore'
 import { useCurrentProfile } from '../../src/profiles/useCurrentProfile'
@@ -15,7 +16,7 @@ function deviceWithProfiles() {
     let nextId = 1
     const store = createBrowserProfileStore(() => storage, () => `profile-${String(nextId++)}`, () => '2026-12-10T10:00:00.000Z')
     const library = new GameLibrary(memoryLibraryStorage().storage)
-    const locks = createProfileLocks(() => storage, { now: () => 0, iterations: 1000 })
+    const locks = createProfileLocks(() => storage, { now: () => 0, hasher: browserPinHasher, iterations: 1000 })
     const current = inScope(() => useCurrentProfile({ store, library, locks }))
 
     return { store, locks, current }

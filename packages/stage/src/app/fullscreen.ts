@@ -1,4 +1,5 @@
-import { inject, provide, type InjectionKey } from 'vue'
+import { provide, type InjectionKey } from 'vue'
+import { injectProvided, INSIDE_APP } from './provided'
 
 /** The page's full screen: whether it fills the screen, and switching it. */
 export interface FullscreenPort {
@@ -26,10 +27,5 @@ export function provideFullscreen(fullscreen: FullscreenPort) {
 
 /** The full screen the application's root provides, failing loudly when used outside it. */
 export function useFullscreenPort(): FullscreenPort {
-    const fullscreen = inject(FULLSCREEN)
-
-    if (fullscreen === undefined) {
-        throw new Error('No full screen provided: a screen must be inside the application')
-    }
-    return fullscreen
+    return injectProvided(FULLSCREEN, 'full screen', INSIDE_APP)
 }

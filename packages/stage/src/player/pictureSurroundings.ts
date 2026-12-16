@@ -1,5 +1,6 @@
 import type { StageCatalog, StageState } from '@cyberdeck/core'
-import { inject, provide, type InjectionKey } from 'vue'
+import { provide, type InjectionKey } from 'vue'
+import { injectProvided } from '../app/provided'
 import type { Scheduler } from '../playback/timers'
 import type { AnimatedPictures, DecodedAnimation } from './animatedPictures'
 import type { SpriteFeet } from './spriteFeet'
@@ -38,10 +39,5 @@ export function providePictureSurroundings(surroundings: PictureSurroundings) {
 
 /** The surroundings the application's root provides, failing loudly when a picture is drawn outside it. */
 export function usePictureSurroundings(): PictureSurroundings {
-    const surroundings = inject(PICTURE_SURROUNDINGS)
-
-    if (surroundings === undefined) {
-        throw new Error('No picture surroundings provided: a picture must be inside the application')
-    }
-    return surroundings
+    return injectProvided(PICTURE_SURROUNDINGS, 'picture surroundings', 'a picture must be inside the application')
 }

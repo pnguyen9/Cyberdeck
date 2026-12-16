@@ -1,4 +1,4 @@
-import { checkedSegment, createTurnQueue, isFileError, isJsonObject, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import { checkedSegment, createTurnQueue, ignoreMissing, isJsonObject, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
 import { mkdir, readdir, readFile, unlink } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 
@@ -179,12 +179,6 @@ export class ProjectFolders {
 function checkDocument(text: string, id: string) {
     if (!isJsonObject(text, MAXIMUM_DOCUMENT_LENGTH) || (JSON.parse(text) as { id?: unknown }).id !== id) {
         throw new Error(`Expected the document of ${id}`)
-    }
-}
-
-function ignoreMissing(error: unknown) {
-    if (!isFileError(error, 'ENOENT')) {
-        throw error
     }
 }
 

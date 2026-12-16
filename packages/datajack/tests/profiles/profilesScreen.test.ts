@@ -4,6 +4,7 @@ import { describeError } from '../../src/i18n/errorMessages'
 import { profileMessages } from '../../src/i18n/profileMessages'
 import { GameLibrary } from '../../src/library/gameLibrary'
 import { createProfileTransfer } from '../../src/profiles/profileFile'
+import { browserPinHasher } from '../../src/platform/browserPinHasher'
 import { createProfileLocks } from '../../src/profiles/profileLocks'
 import { createBrowserProfileStore, type Profile } from '../../src/profiles/profileStore'
 import { useProfilesScreen } from '../../src/profiles/useProfilesScreen'
@@ -20,7 +21,7 @@ function device() {
     let nextId = 1
     const store = createBrowserProfileStore(() => storage, () => `profile-${String(nextId++)}`, () => '2026-12-10T10:00:00.000Z')
     const library = new GameLibrary(memoryLibraryStorage().storage)
-    const locks = createProfileLocks(() => storage, { now: () => 0, iterations: 1000 })
+    const locks = createProfileLocks(() => storage, { now: () => 0, hasher: browserPinHasher, iterations: 1000 })
     const transfer = createProfileTransfer({ store, library, locks, storage: () => storage, now: () => new Date('2026-12-10T10:00:00Z') })
 
     return { store, locks, transfer }
@@ -134,7 +135,9 @@ describe('the profiles screen', () => {
         await screen.load()
         screen.exportProfile(sam)
         expect(screen.exported.value).toMatchObject({ profileId: sam.id, fileName: expect.stringContaining('Sam') as string, url: null })
+        expect(screen.fileToSave.value).toBeNull()
         await vi.waitFor(() => expect(screen.exportReady.value).toBe(text.exportReady('Sam', false)))
+        expect(screen.fileToSave.value).toEqual({ url: expect.stringContaining('blob:') as string, fileName: screen.exported.value?.fileName })
         expect(asked).toEqual(['link of true', 'focus save link'])
         const bytes = await here.transfer.exportFile(sam)
 
@@ -151,10 +154,13 @@ describe('the profiles screen', () => {
         screen.imported.name.value = ' '
         expect(screen.canImport.value).toBe(false)
         screen.imported.name.value = 'Sam 2'
+        expect(screen.canCancelImport.value).toBe(true)
         const importingFile = screen.confirmImport()
 
         expect(screen.canImport.value).toBe(false)
+        expect(screen.canCancelImport.value).toBe(false)
         await importingFile
+        expect(screen.canCancelImport.value).toBe(true)
         expect(screen.importing.value).toBeNull()
         expect(screen.rows.value.map(row => row.profile.name)).toEqual(['Sam', 'Sam 2'])
         expect(screen.message.value).toBe(text.imported('Sam 2', 0, 0))

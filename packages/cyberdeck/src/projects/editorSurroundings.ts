@@ -1,7 +1,8 @@
+import { injectProvided } from '@cyberdeck/stage'
 import type { PageLayout } from '@cyberdeck/core'
 import type { Scheduler } from '@cyberdeck/stage'
 import { provide, type InjectionKey } from 'vue'
-import { injectProvided, INSIDE_PROJECT } from '../provided'
+import { INSIDE_PROJECT } from '../provided'
 
 /** The date the work on the open project is dated with: its edits, backups and exports. */
 export type EditorClock = () => Date

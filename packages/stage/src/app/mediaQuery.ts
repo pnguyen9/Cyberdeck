@@ -1,4 +1,5 @@
-import { inject, onScopeDispose, provide, ref, type InjectionKey, type Ref } from 'vue'
+import { onScopeDispose, provide, ref, type InjectionKey, type Ref } from 'vue'
+import { injectProvided, INSIDE_APP } from './provided'
 
 /**
  * A screen without a mouse, a finger its pointer. `(hover: none)` alone would also hold where there
@@ -21,12 +22,7 @@ export function provideMediaQueries(queries: MediaQueries) {
 
 /** The media queries the application's root provides, failing loudly when a screen runs outside it. */
 export function useMediaQueries(): MediaQueries {
-    const queries = inject(MEDIA_QUERIES)
-
-    if (queries === undefined) {
-        throw new Error('No media queries provided: a screen must be inside the application')
-    }
-    return queries
+    return injectProvided(MEDIA_QUERIES, 'media queries', INSIDE_APP)
 }
 
 /**

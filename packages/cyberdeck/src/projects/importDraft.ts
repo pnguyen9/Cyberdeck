@@ -1,7 +1,8 @@
 /** The text being prepared for import, kept while the author visits other tabs of the project. */
 
+import { injectProvided } from '@cyberdeck/stage'
 import { provide, ref, type InjectionKey, type Ref } from 'vue'
-import { injectProvided, INSIDE_PROJECT } from '../provided'
+import { INSIDE_PROJECT } from '../provided'
 
 export interface ImportDraft {
     text: string

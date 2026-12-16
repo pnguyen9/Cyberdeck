@@ -1,4 +1,5 @@
-import { inject, provide, type InjectionKey } from 'vue'
+import { provide, type InjectionKey } from 'vue'
+import { injectProvided, INSIDE_APP } from './provided'
 
 /** The kind of system the application runs on, as far as the screens tell it: the Ctrl key's name, where files are kept. */
 export type OperatingSystem = 'mac' | 'windows' | 'other'
@@ -24,10 +25,5 @@ export function provideSystemFacts(facts: SystemFacts) {
 
 /** The facts the application's root provides, failing loudly when read outside it. */
 export function useSystemFacts(): SystemFacts {
-    const facts = inject(SYSTEM_FACTS)
-
-    if (facts === undefined) {
-        throw new Error('No system facts provided: a screen must be inside the application')
-    }
-    return facts
+    return injectProvided(SYSTEM_FACTS, 'system facts', INSIDE_APP)
 }
