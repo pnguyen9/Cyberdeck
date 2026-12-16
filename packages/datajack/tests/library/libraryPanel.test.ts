@@ -168,10 +168,11 @@ describe('the shelf of samples', () => {
             return Promise.resolve(outcome)
         })
 
-        expect(shelf.shelf.value.map(shelved => shelved.state)).toEqual(['add'])
+        expect(shelf.shelf.value.map(shelved => [shelved.state, shelved.buttonLabel])).toEqual([['add', libraryMessages.en.addToLibrary]])
         const adding = shelf.add(sample)
 
         expect(shelf.loadingSampleId.value).toBe(sample.id)
+        expect(shelf.shelf.value.map(shelved => shelved.buttonLabel)).toEqual([libraryMessages.en.installing])
         await adding
         expect(shelf.loadingSampleId.value).toBeNull()
         expect(record.read(ME)).toEqual({ [sample.id]: sample.hash })
@@ -186,6 +187,14 @@ describe('the shelf of samples', () => {
 
         await shelf.add(sample)
         expect(record.read(ME)).toEqual({})
+        expect(shelf.shelf.value.map(shelved => shelved.buttonLabel)).toEqual([libraryMessages.en.addToLibrary])
+    })
+
+    it('words its button as an update for a sample in the library without the content built in', () => {
+        const { shelf, entries } = shelfOver(() => Promise.resolve(outcome))
+
+        entries.value = [{ ...someGame('Knee Deep').entry, id: sampleGameId(sample.id) }]
+        expect(shelf.shelf.value.map(shelved => [shelved.state, shelved.buttonLabel])).toEqual([['update', libraryMessages.en.updateSample]])
     })
 
     it('asks the host for a new version when a sample cannot be loaded from it', async () => {

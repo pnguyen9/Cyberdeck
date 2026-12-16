@@ -9,7 +9,7 @@ import { describeSampleReport, type LibraryMessages } from '../i18n/libraryMessa
 import type { GameLibrary, LibraryEntry } from './gameLibrary'
 import type { SampleReport } from './libraryReports'
 import type { LibraryScreen } from './libraryScreen'
-import { installSample, SampleNotLoaded, sampleState, type SampleRecord } from './sampleShelf'
+import { installSample, SampleNotLoaded, sampleState, type SampleRecord, type SampleState } from './sampleShelf'
 
 export interface SampleShelfDependencies {
     samples: readonly SampleIndexEntry[]
@@ -47,10 +47,23 @@ export function useSampleShelf(dependencies: SampleShelfDependencies) {
     const loadingSampleId = ref<string | null>(null)
     /** What the shelf says of the last installation, by the sample's card, where the player is looking. */
     const report = shallowRef<SampleReport | null>(null)
+
+    /** The words of a sample's button, which wait while the sample installs. */
+    function sampleButtonLabel(state: SampleState, isLoading: boolean): string {
+        if (isLoading) {
+            return messages().installing
+        }
+        return state === 'add' ? messages().addToLibrary : messages().updateSample
+    }
+
     const shelf = computed(() => {
         const libraryIds = new Set(entries.value.map(entry => entry.id))
 
-        return samples.map(sample => ({ sample, state: sampleState(sample, libraryIds, installed.value) }))
+        return samples.map(sample => {
+            const state = sampleState(sample, libraryIds, installed.value)
+
+            return { sample, state, buttonLabel: sampleButtonLabel(state, loadingSampleId.value === sample.id) }
+        })
     })
     const shownReport = computed((): ShownSampleReport | null => {
         const last = report.value

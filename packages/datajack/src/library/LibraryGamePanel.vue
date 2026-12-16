@@ -5,6 +5,7 @@ import { useTemplateRef } from 'vue'
 import { libraryMessages } from '../i18n/libraryMessages'
 import ActionRow from '../components/ActionRow.vue'
 import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
+import { chaptersLine, questionText, startLabel } from './gamePanelText'
 import GameCover from './GameCover.vue'
 import GameName from './GameName.vue'
 import type { LibraryCard } from './libraryCards'
@@ -77,23 +78,12 @@ defineExpose({
                 >{{ language.name }}</option>
             </select>
         </label>
-        <p class="chapters">
-            <template v-if="card.installedCount === card.listedCount">{{ text.chapterCount(card.installedCount) }}</template>
-            <template v-else>{{ text.someChapters(card.installedCount, card.listedCount, card.missing) }}</template>
-            <template
-                v-if="card.entry.endingCount > 0"
-            > · {{ text.endingsReached(card.endingsReached, card.entry.endingCount) }}</template>
-            <template
-                v-if="card.entry.illustrationCount > 0"
-            > · {{ text.illustrationsSeen(card.illustrationsSeen, card.entry.illustrationCount) }}</template>
-        </p>
+        <p class="chapters">{{ chaptersLine(card, text) }}</p>
 
         <ConfirmationQuestion
             v-if="question !== null"
             ref="questionAsked"
-            :question="question === 'remove'
-                ? text.confirmRemove(card.entry.name)
-                : question === 'erase' ? text.confirmEraseGame(card.entry.name) : text.confirmStartOver"
+            :question="questionText(question, card.entry.name, text)"
             :cancel-label="text.cancel"
             @cancel="emit('cancel')"
         >
@@ -134,7 +124,7 @@ defineExpose({
                 :class="{ primary: card.autosave === null }"
                 @click="emit('startOver', card.autosave !== null)"
             >
-                {{ card.autosave === null ? text.play : text.newGame }}
+                {{ startLabel(card, text) }}
             </button>
             <button
                 v-if="card.hasMap"

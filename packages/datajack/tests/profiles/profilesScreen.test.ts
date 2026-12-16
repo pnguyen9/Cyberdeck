@@ -62,7 +62,11 @@ describe('the profiles screen', () => {
         expect(asked).toEqual(['focus new name'])
         expect(screen.newProfileTitle.value).toBe(text.createYourProfile)
         expect(screen.newProfileHint.value).toBe(`${text.profileKeepsSaves}. ${text.opensDirectly}`)
+        expect(screen.canCreate.value).toBe(false)
+        screen.newProfile.name.value = '  '
+        expect(screen.canCreate.value).toBe(false)
         screen.newProfile.name.value = 'Sam'
+        expect(screen.canCreate.value).toBe(true)
         await screen.create()
         expect(chosen.map(profile => profile.name)).toEqual(['Sam'])
     })
@@ -143,7 +147,14 @@ describe('the profiles screen', () => {
             takenNote: text.nameTakenUse('Sam', 'Sam 2'),
             confirmLabel: text.importNamed('Sam 2'),
         })
-        await screen.confirmImport()
+        expect(screen.canImport.value).toBe(true)
+        screen.imported.name.value = ' '
+        expect(screen.canImport.value).toBe(false)
+        screen.imported.name.value = 'Sam 2'
+        const importingFile = screen.confirmImport()
+
+        expect(screen.canImport.value).toBe(false)
+        await importingFile
         expect(screen.importing.value).toBeNull()
         expect(screen.rows.value.map(row => row.profile.name)).toEqual(['Sam', 'Sam 2'])
         expect(screen.message.value).toBe(text.imported('Sam 2', 0, 0))

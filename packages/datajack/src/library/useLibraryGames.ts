@@ -63,6 +63,8 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     const statusText = computed(() => status.value === null ? null : describeLibraryStatus(status.value, messages()))
     /** What went wrong, worded for the player. */
     const problemText = computed(() => problem.value === null ? null : describeLibraryProblem(problem.value, messages(), describeError))
+    /** The add button's words: they wait while games install. */
+    const addGameLabel = computed(() => isInstalling.value ? messages().installing : messages().addGame)
     const cards = computed(() => entries.value.map(entry =>
         libraryCard(entry, autosaves.value.get(entry.id) ?? null, progressByGame.value.get(entry.id) ?? null, locale())))
 
@@ -208,6 +210,11 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         void play(entry, null)
     }
 
+    /** The question a game's panel asks, null when it asks none. */
+    function questionFor(gameId: string): QuestionAction | null {
+        return confirming.value?.gameId === gameId ? confirming.value.action : null
+    }
+
     function ask(gameId: string, action: QuestionAction) {
         confirming.value = { gameId, action }
     }
@@ -291,6 +298,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         cards,
         isLoaded: shallowReadonly(isLoaded),
         isInstalling: shallowReadonly(isInstalling),
+        addGameLabel,
         isDraggingOver: shallowReadonly(isDraggingOver),
         status: shallowReadonly(status),
         problem: shallowReadonly(problem),
@@ -307,6 +315,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         play,
         show,
         startOver,
+        questionFor,
         ask,
         cancelQuestion,
         eraseGameData,

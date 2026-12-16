@@ -1,0 +1,42 @@
+import { describe, expect, it } from 'vitest'
+import { libraryMessages } from '../../src/i18n/libraryMessages'
+import { chaptersLine, questionText, startLabel } from '../../src/library/gamePanelText'
+import { libraryCard } from '../../src/library/libraryCards'
+import { someGame } from './libraryHarness'
+
+const words = libraryMessages.en
+const letter = someGame('The Letter')
+
+describe('a game\'s panel, worded', () => {
+    it('counts the chapters alone, all installed, for a game without endings or illustrations', () => {
+        expect(chaptersLine(libraryCard(letter.entry, null, null, 'en'), words)).toBe(words.chapterCount(1))
+    })
+
+    it('says how many chapters are installed, then the endings reached and the illustrations seen', () => {
+        const entry = {
+            ...letter.entry,
+            endingCount: 3,
+            illustrationCount: 4,
+            chapters: [{ id: 'one', title: 'One', included: true }, { id: 'two', title: 'Two', included: false }],
+        }
+        const progress = { ...letter.emptyProgress(), endingIds: ['end'], illustrationIds: ['first', 'second'] }
+
+        expect(chaptersLine(libraryCard(entry, null, progress, 'en'), words)).toBe(
+            `${words.someChapters(1, 2, ['Two'])} · ${words.endingsReached(1, 3)} · ${words.illustrationsSeen(2, 4)}`,
+        )
+        expect(chaptersLine(libraryCard({ ...entry, endingCount: 0 }, null, progress, 'en'), words)).toBe(
+            `${words.someChapters(1, 2, ['Two'])} · ${words.illustrationsSeen(2, 4)}`,
+        )
+    })
+
+    it('asks the question of the action that waits for it', () => {
+        expect(questionText('remove', 'The Letter', words)).toBe(words.confirmRemove('The Letter'))
+        expect(questionText('erase', 'The Letter', words)).toBe(words.confirmEraseGame('The Letter'))
+        expect(questionText('restart', 'The Letter', words)).toBe(words.confirmStartOver)
+    })
+
+    it('plays a game without an autosave, and starts a new game over one', () => {
+        expect(startLabel({ autosave: null }, words)).toBe(words.play)
+        expect(startLabel({ autosave: letter.save() }, words)).toBe(words.newGame)
+    })
+})

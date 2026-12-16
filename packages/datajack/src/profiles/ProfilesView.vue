@@ -50,8 +50,8 @@ const profiles = useProfilesScreen({
     fileLinks: props.fileLinks,
     nextFrame: usePageTime().nextFrame,
 })
-const { pinAsked, pinDone, pinClosed, isLoaded, rows, hasProfiles, newProfile, newProfileTitle, newProfileHint } = profiles
-const { renaming, removingId, exported, exportReady, importing, isImporting, imported, importQuestion, errorMessage, message } = profiles
+const { pinAsked, pinDone, pinClosed, isLoaded, rows, hasProfiles, newProfile, newProfileTitle, newProfileHint, canCreate } = profiles
+const { renaming, removingId, exported, exportReady, importing, isImporting, imported, importQuestion, canImport, errorMessage, message } = profiles
 const { choose, create, startRename, cancelRename, confirmRename, changeFolder, exportProfile, closeExport } = profiles
 const { importFile, cancelImport, confirmImport, askRemove, cancelRemove, confirmRemove } = profiles
 const { name: newName, folder: newFolder, defaultFolder: newDefaultFolder } = newProfile
@@ -204,7 +204,7 @@ onMounted(profiles.load)
             <button
                 class="button primary"
                 type="submit"
-                :disabled="newName.trim() === ''"
+                :disabled="!canCreate"
             >{{ text.createAndPlay }}</button>
         </form>
 
@@ -248,7 +248,7 @@ onMounted(profiles.load)
                     <button
                         class="button primary"
                         type="submit"
-                        :disabled="importName.trim() === '' || isImporting"
+                        :disabled="!canImport"
                     >{{ importQuestion.confirmLabel }}</button>
                     <button
                         class="button"

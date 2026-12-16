@@ -95,8 +95,10 @@ describe('the library\'s games', () => {
         const installing = library.games.install([archiveOf(letter), archiveOf(new Error('broken'), 'bad.zip'), archiveOf(harbour)])
 
         expect(library.games.isInstalling.value).toBe(true)
+        expect(library.games.addGameLabel.value).toBe(libraryMessages.en.installing)
         await installing
         expect(library.games.isInstalling.value).toBe(false)
+        expect(library.games.addGameLabel.value).toBe(libraryMessages.en.addGame)
         expect(library.games.statusText.value).toBe('The Letter 1.0 installed. Harbour 1.0 installed.')
         expect(library.games.problem.value).toMatchObject({ kind: 'fileFailed', fileName: 'bad.zip', isProfileFile: false })
         expect(library.games.problemText.value).toBe('bad.zip: broken')
@@ -216,6 +218,7 @@ describe('the library\'s games', () => {
 
         library.games.startOver(letter.entry, true)
         expect(library.games.confirming.value).toEqual({ gameId: letter.entry.id, action: 'restart' })
+        expect([library.games.questionFor(letter.entry.id), library.games.questionFor('another game')]).toEqual(['restart', null])
         library.games.startOver(letter.entry, true)
         await settle()
         expect(library.played).toEqual([{ story: letter.story, resumeFrom: null }])

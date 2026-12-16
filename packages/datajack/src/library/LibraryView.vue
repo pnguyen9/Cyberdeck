@@ -97,13 +97,13 @@ const games = useLibraryGames({
     files: usePlayerSurroundings().saveFiles,
     scheduler: usePageTime().scheduler,
 })
-const { progressByGame, cards, isLoaded, isInstalling, isDraggingOver, confirming, isConfirmingErase, statusText, problemText } = games
+const { progressByGame, cards, isLoaded, isInstalling, addGameLabel, isDraggingOver, isConfirmingErase, statusText, problemText } = games
 const { hasPin, choosePin } = useLibraryPin({
     isLocked: () => props.locks.isLocked(props.profile.id),
     managePin: then => managePin(props.profile, then),
     tell: games.tell,
 })
-const { pickLanguage, play, show, startOver, ask, eraseGameData, askEraseAll, eraseAll, dragOver, drop } = games
+const { pickLanguage, play, show, startOver, questionFor, ask, eraseGameData, askEraseAll, eraseAll, dragOver, drop } = games
 const panel = useLibraryPanel({ games, profileId: () => props.profile.id, openGames: props.openGames, screen })
 const { openIndex, selectedIndex, shownCredits } = panel
 const { select, toggleGame, moveBetweenCards, cancelQuestion, foldPanel, remove, toggleCredits } = panel
@@ -169,7 +169,7 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
                     :disabled="isInstalling"
                     @change="installChosen"
                 >
-                {{ isInstalling ? text.installing : text.addGame }}
+                {{ addGameLabel }}
             </label>
             <label class="load-button">
                 <input
@@ -217,7 +217,7 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
                 <LibraryGamePanel
                     ref="gamePanel"
                     :card="card"
-                    :question="confirming?.gameId === card.entry.id ? confirming.action : null"
+                    :question="questionFor(card.entry.id)"
                     :has-progress="progressByGame.has(card.entry.id)"
                     :credits-shown="shownCredits === card.entry.id"
                     @pick-language="code => pickLanguage(card.entry, code)"
@@ -243,7 +243,7 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
             <p class="hint">{{ text.samplesIntro }}</p>
             <ul class="samples">
                 <SampleCard
-                    v-for="{ sample, state } in shelf"
+                    v-for="{ sample, state, buttonLabel } in shelf"
                     :key="sample.id"
                     :sample="sample"
                 >
@@ -258,7 +258,7 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
                         :disabled="loadingSampleId !== null"
                         @click="addSample(sample)"
                     >
-                        {{ loadingSampleId === sample.id ? text.installing : state === 'add' ? text.addToLibrary : text.updateSample }}
+                        {{ buttonLabel }}
                     </button>
                     <span
                         v-else

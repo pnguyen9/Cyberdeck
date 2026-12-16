@@ -2300,3 +2300,15 @@ One line per task, added in the task's own commit.
   `useShortcutsPanelKey`'s `ShortcutPress` could take `KeyPress`; the panel's `groups` (words per screen) stay in the
   view. Next: H5b, datajack's `LibraryGamePanel.vue`, `LibraryView.vue` and `ProfilesView.vue` rules into their
   presenters, tested.
+- H5b done (this commit): datajack's library and profiles views without their rules. `library/gamePanelText.ts` words
+  a game's panel: `chaptersLine` (chapters, then endings reached and illustrations seen, joined by « · »),
+  `questionText` (remove, erase, start over) and `startLabel` (play or new game). `useLibraryGames` gives
+  `questionFor` (the question a card's panel asks) and `addGameLabel`; `useSampleShelf`'s shelf gives each sample's
+  `buttonLabel` (installing, add or update). `useProfilesScreen` gives `canCreate` and `canImport`. No change of
+  behaviour. Tests: 1988 (5 new: four in `tests/library/gamePanelText.test.ts`, the shelf's update label; labels,
+  `questionFor`, `canCreate` and `canImport` checked in existing tests). Typecheck passes; `npm run lint` 0 warnings.
+  Web checks pass (21 run, port offset 7): app-look, end-new-game, game-settings, illustrations, languages,
+  library-erase, library-grid, library-header, library-per-profile, library-settings, library-web, online,
+  partial-game, profile-export, profile-pin, profiles-web, progress-file, samples-shelf, saves, split-web, time-away.
+  Desktop checks reached, not run here: library-desktop, library-per-profile-desktop, profile-export-desktop,
+  profiles-desktop. Next: H6.

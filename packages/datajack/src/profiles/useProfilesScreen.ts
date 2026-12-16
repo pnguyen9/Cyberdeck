@@ -101,6 +101,10 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
         ].join(' '),
     })))
     const hasProfiles = computed(() => list.value.profiles.length > 0)
+    /** A profile is created once it has a name. */
+    const canCreate = computed(() => newProfile.name.value.trim() !== '')
+    /** A profile file is imported once its profile has a name, and not again while it imports. */
+    const canImport = computed(() => imported.name.value.trim() !== '' && !isImporting.value)
     const newProfileTitle = computed(() => hasProfiles.value ? messages().newProfile : messages().createYourProfile)
     /** What a profile is, said before the first one is created. */
     const newProfileHint = computed(() => hasProfiles.value ? null
@@ -344,6 +348,7 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
         newProfile,
         newProfileTitle,
         newProfileHint,
+        canCreate,
         renaming,
         removingId,
         exported,
@@ -352,6 +357,7 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
         isImporting,
         imported,
         importQuestion,
+        canImport,
         errorMessage,
         message,
         load,
