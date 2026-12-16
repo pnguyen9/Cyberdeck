@@ -508,6 +508,79 @@ skipping and title-card parts; `format/storyFormat.ts` (734 lines, 70 exports) m
 operations (`createProject`, `withShown`, node walkers), which could live in `format/storyNodes.ts`;
 SettingsGeneral mixes the inject, an `isFullscreen` prop and a `languageChoice` model.
 
+### Closing phase A, gate audit #4 (2026-12-16, after G5): refactor tasks
+
+Two fresh reviewers (core and stage; cyberdeck, datajack and desktop) after G5 found no import cycles, nothing
+importing upward or across the apps, no module state, thin Electron mains with pure tested rules, presenters tested
+without mounting, 0 lint warnings. The gate does not pass: logic left in some views, small duplications, one god
+file in core, two browser APIs outside `platform/`. One task per fresh agent, in this order, then audit again.
+The reviewers' lint-guard findings (no browser-global bans outside `platform/`, no layer import bans, size rules
+still `warn`) are phase B, which comes next: B takes their lists (stage globals `window`, `document`,
+`navigator`, `localStorage`, `sessionStorage`, `indexedDB`, `matchMedia`, the timers, `requestAnimationFrame`,
+`ResizeObserver`, plus `crypto` and `location` in the apps; core never importing `vue` or `@cyberdeck/*`; nothing
+outside `platform/`, `index.ts`, App.vue or `main.ts` importing `platform/` except `import type`; cyberdeck and
+datajack never importing each other; `.ts` never importing `.vue`; clock and `Math.random` banned in the apps'
+pure modules; size rules as errors just above the largest values, with `eslint.config.mjs:134`'s comment reworded
+as a standing reason).
+
+- H1 (M). Stage presenters left in views:
+  - `stage/src/components/ChoiceMenu.vue:20-104`: the 400 ms arming timer, compact from 5 options, `columnsBelow`,
+    `waitedOptionId`, arrow stepping, and an input subscription kept in module-level `let`s (`armingTimer`,
+    `stopListening`): a tested `player/useChoiceMenu.ts` over the scheduler and `page.listenToInputs`; the view keeps
+    refs and `onWheel`.
+  - `StatePanel.vue:32-96` and template 164, 210, 248-250: the decision, counter, name, memory and ending rows, typed
+    counters (`readTypedNumber`, `refusedCounters`), toggled value lists, words picked in the template: a tested
+    `player/useStatePanel.ts` giving ready rows and `changeCounter`, `chooseValue`, `toggleValue`. `JournalPanel.vue:18-19`
+    (`journalOf`, `isEmpty`) the same way.
+- H2 (M). Stage small view logic:
+  - Pure tested helpers: `TextBox.vue:40-73` `frameStyle`/`plateStyle`; `GaugePanel.vue:28-56` colour thresholds and
+    `sharesSide` corners, template 107-109 percentage; `FullScreenText.vue:26` only the last page typing.
+  - `SaveLoadPanel.vue:24-35` date and `isEnabled` as `SlotSummary` fields from `useSaves`; `look/ColourField.vue:20-35`
+    hex normalising as a tested `typedColour()` in `appLook.ts`; `QuickMenu.vue:48` `menuKey`; `usePlayer.ts:65` music
+    silent during a video into `useCues`, tested.
+  - `GridMenu.vue:62-71` and `MapView.vue:102-117` both map a `KeyUse` to `preventDefault`/`stopPropagation`: one
+    `applyKeyUse(event, use)`.
+  - `app/splash.ts:5` defaults a parameter to `document`: required, passed from the composition root.
+  - Cosmetic: `MapView.vue:22-27` two doc blocks back to back before `defineProps`.
+- H3 (M). Core:
+  - `export/directiveText.ts:10-40` repeats `stageCommandText.ts:40-75` (`characterName`, `expressionName`,
+    placement, animation words, joining): one copy. Cosmetic: `stageCommandText.ts:5` floating doc comment.
+  - `project/projectEdits.ts` (497 code lines, 28 exports, complexity 29 at :106): split into import, chapter,
+    character and asset edits, `index.ts` exports unchanged.
+  - The apps reviewer saw a `format/storyFormat.ts` ↔ `lists.ts` cycle the core reviewer's graph did not (type-only?):
+    check and remove it. `storyRuntime.ts` is 497/500 code lines: split navigation/resume out now so B's size errors
+    leave room. With storyFormat at 750 lines, its node walkers (`commandsOf`, `gridPicturesOf`, `innerListsOf`,
+    `mapInnerLists`, `flattenStoredNodes`) into `format/storyNodes.ts` (G cosmetic note).
+- H4 (M). Editor storyboard views:
+  - `StoryboardCard.vue:24-52` `endingMark`, `unreachableMark`, `shownOptions` (`OPTION_LINES`, "more options"),
+    `stagingCount`; `StoryTree.vue:46,128` build option lines with a hard-coded English "if" (a translation bug: the card
+    uses `text.optionOfferedOnlyIf`): one pure tested card-text module through messages.
+  - A document's title (scene label, else title, else "untitled") written in `useStoryboardBoard.ts:63-65`,
+    `storyGraph.ts:391`, `StoryboardTab.vue:280`, `StoryboardToolbar.vue:68`: one `documentTitle`.
+  - `StoryboardTab.vue:257` `aria-activedescendant` prefix choice, `:321` `isFocusUnreached`; `StoryboardInspector.vue:225-228`
+    nested-ternary label: into the presenters, tested. Tree template's four `endEntryId(node.id)` per block as a computed.
+- H5 (M, may split a/b). Other app view logic:
+  - `cyberdeck ShortcutsPanel.vue:36-72` key capture (modifiers ignored, Escape gives up, conflicts, pending
+    confirmation), untested: a tested `useShortcutsPanel` over a key port.
+  - `LanguagePicker.vue:20-42` (typed text kept with the code): `useLanguagePicker`, and a test for `languageNames.ts`;
+    `LandscapeOffer.vue:29-75` fullscreen follow and enter-then-lock sequence: `useLandscapeOffer`; `ProjectView.vue:27-33`
+    opening and failure state: `useOpenedProject`. Each tested.
+  - Nested ternaries and rules in views: `LibraryGamePanel.vue:94-96`, `LibraryView.vue:261`, `ProjectEditor.vue:40`
+    starting tab and `onKeydown`'s global shortcuts, `ProfilesView.vue:251` import allowed: into their presenters, tested.
+- H6 (S). Injection and leftovers:
+  - `datajack profileLocks.ts:116,186-188` calls `crypto.getRandomValues` and `crypto.subtle` outside `platform/`: a
+    `pinHasher` port (random bytes, key derivation) given from App.vue, browser version in `platform/`.
+  - `datajack/src/pageTime.ts:18-25` repeats cyberdeck's `injectProvided`: one in stage for both apps.
+  - `projectFolders.ts:185` `ignoreMissing` and `libraryFiles.ts:212` `checkJson` repeat what `profileFiles.ts:170,187`
+    writes inline: into `@cyberdeck/desktop/files`.
+  - `secureApp.ts:119` picks the unsaved-changes dialog language with its own `startsWith('fr')`: `inDialogLanguage`.
+  - `StoryTree.vue:226` CSS comment arguing against `min-width`: say only why.
+
+Watch, not blocking: `openProject.ts` (670 lines) could lose its undo history (`undoSteps`, `pushUndoStep`,
+`undoableChapters`, `undo`) as `undoHistory` if it grows; module-level WeakMap memo caches in core (counterNumbers,
+languages, wrapLines, splitText, progress) hold no visible state; `usePlayback` size; SettingsGeneral's mix;
+`renderedElements` has no unit test (no DOM in tests), covered by web checks.
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
