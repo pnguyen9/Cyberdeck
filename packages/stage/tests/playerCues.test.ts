@@ -3,7 +3,7 @@ import { ref, shallowRef } from 'vue'
 import { StoryRuntime, type Cue, type PlayerStep, type StoredPage } from '@cyberdeck/core'
 import { defaultPlayerSettings } from '../src/settings/playerSettings'
 import type { AudioEvents, AudioPort } from '../src/player/audioPort'
-import { flashAnimation, shakeAnimation, type StageEffectCue } from '../src/player/stageEffects'
+import { flashAnimation, shakeAnimation, type StageEffect } from '../src/player/stageEffects'
 import { spokenText, useCues } from '../src/player/useCues'
 import { LOOKING_AHEAD_MILLISECONDS, usePicturesAhead } from '../src/player/usePicturesAhead'
 import { inScope, stopScopes } from './effectScopes'
@@ -47,14 +47,14 @@ function pageStep(text: string): PlayerStep {
     return { type: 'page', page: { id: 'page', text } } as PlayerStep
 }
 
-function cuesOver(options: { readAloud?: boolean } = {}) {
+function cuesOver(options: { readAloud?: boolean; lessMotion?: boolean } = {}) {
     const { audio, played, spoken, held } = recordingAudio()
     const settings = { ...defaultPlayerSettings(null), musicVolume: 0.6, soundVolume: 0.5, voiceVolume: 0.8, readAloud: options.readAloud ?? false }
     const step = shallowRef<PlayerStep>(pageStep('Hello.'))
     const page = shallowRef<StoredPage | null>(null)
     const isSkipping = ref(false)
     const given: string[] = []
-    const effects: StageEffectCue[] = []
+    const effects: StageEffect[] = []
     const cues = inScope(() => useCues({
         audio,
         catalog: {
@@ -70,7 +70,8 @@ function cuesOver(options: { readAloud?: boolean } = {}) {
         isSkipping: () => isSkipping.value,
         pauseTyping: () => given.push('pauseTyping'),
         resumeTyping: () => given.push('resumeTyping'),
-        playEffect: cue => effects.push(cue),
+        lessMotion: () => options.lessMotion ?? false,
+        animate: (layer, animation) => effects.push({ layer, animation }),
     }))
 
     return { cues, played, spoken, held, step, page, isSkipping, given, effects }
@@ -143,12 +144,25 @@ describe('cues', () => {
         expect(cues.musicVolume.value).toBe(0.6)
     })
 
-    it('hands shakes and flashes to the view', () => {
+    it('shakes the scene and flashes over it, on the layer each moves', () => {
         const { cues, effects } = cuesOver()
         const shake = { type: 'shake', strength: 'light', durationMs: null } as const satisfies Cue
+        const flash = { type: 'flash', color: 'white', durationMs: null } as const satisfies Cue
 
-        cues.playCues([shake])
-        expect(effects).toEqual([shake])
+        cues.playCues([shake, flash])
+        expect(effects).toEqual([
+            { layer: 'scene', animation: shakeAnimation(shake, false) },
+            { layer: 'flash', animation: flashAnimation(flash, false) },
+        ])
+    })
+
+    it('leaves the shake out and softens the flash with less motion', () => {
+        const { cues, effects } = cuesOver({ lessMotion: true })
+        const shake = { type: 'shake', strength: 'strong', durationMs: null } as const satisfies Cue
+        const flash = { type: 'flash', color: 'red', durationMs: null } as const satisfies Cue
+
+        cues.playCues([shake, flash])
+        expect(effects).toEqual([{ layer: 'flash', animation: flashAnimation(flash, true) }])
     })
 
     it('stops the line and the video of the step before', () => {

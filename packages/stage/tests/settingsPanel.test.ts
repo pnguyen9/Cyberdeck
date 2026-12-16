@@ -2,9 +2,10 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 import { settingsMessages } from '../src/i18n/settingsMessages'
 import { DEFAULT_BINDINGS, describeInput } from '../src/input/bindings'
-import type { PressedInput } from '../src/player/playerPage'
+import type { PageInputs, PressedInput } from '../src/player/playerPage'
 import { DEFAULT_CHOICES, TEXT_SPEED_RANGE, type PlayerSettings } from '../src/settings/playerSettings'
 import { useSettingsPanel } from '../src/settings/useSettingsPanel'
+import { useSettingsScreen } from '../src/settings/useSettingsScreen'
 import { inScope, stopScopes } from './effectScopes'
 
 afterEach(stopScopes)
@@ -186,5 +187,43 @@ describe('the settings panel', () => {
             removeLabel: settingsMessages.en.removeInput('L'),
         }])
         expect(panel.notice.value).toBe(settingsMessages.en.inputNowDoes('L', settingsMessages.en.actions.log))
+    })
+})
+
+describe('the settings screen', () => {
+    function screenListening() {
+        const listening: PageInputs[] = []
+        const closed: string[] = []
+
+        inScope(() => useSettingsScreen({
+            page: {
+                listenToInputs: inputs => {
+                    listening.push(inputs)
+                    return () => listening.splice(listening.indexOf(inputs), 1)
+                },
+            },
+            close: () => closed.push('close'),
+        }))
+        return { listening, closed }
+    }
+
+    function keyPress(code: string) {
+        return { code, timeStamp: 0, isRepeat: false, isPlain: true, focus: 'other' as const }
+    }
+
+    it('closes on Escape without taking the key, and leaves the other keys alone', () => {
+        const { listening, closed } = screenListening()
+
+        expect(listening[0]?.pressKey(keyPress('KeyA'))).toBe(false)
+        expect(closed).toEqual([])
+        expect(listening[0]?.pressKey(keyPress('Escape'))).toBe(false)
+        expect(closed).toEqual(['close'])
+    })
+
+    it('stops listening to the page with its scope', () => {
+        const { listening } = screenListening()
+
+        stopScopes()
+        expect(listening).toEqual([])
     })
 })

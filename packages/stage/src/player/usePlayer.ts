@@ -16,15 +16,21 @@ import { usePlayerControls, type PlayerControls } from './usePlayerControls'
 import { usePlayerGame, type PlayerGame } from './usePlayerGame'
 import { usePlayerLayout } from './usePlayerLayout'
 
+/** Less motion, as the settings or the system ask for it, given to every picture below. */
+function usePlayerLessMotion(settings: PlayerOptions['settings']) {
+    const systemLessMotion = useSystemLessMotion(useMediaQueries())
+    const lessMotion = computed(() => wantsLessMotion(settings.value.motion, systemLessMotion.value))
+
+    provide(LESS_MOTION, lessMotion)
+    return lessMotion
+}
+
 /**
  * Where the player's parts stand on the stage, from the settings, what shows and the measured sizes
- * of the text box and the menu, and how much the stage is scaled. Less motion is given to every
- * picture below.
+ * of the text box and the menu, and how much the stage is scaled.
  */
 function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: PlayerControls) {
     const { settings, parts } = options
-    const systemLessMotion = useSystemLessMotion(useMediaQueries())
-    const lessMotion = computed(() => wantsLessMotion(settings.value.motion, systemLessMotion.value))
     const layout = usePlayerLayout({
         settings: () => settings.value,
         isChoiceBelow: () => game.playback.choice.value?.below === true,
@@ -35,20 +41,20 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
     const textBoxSize = useObservedSize(parts.textBox)
     const quickMenuSize = useObservedSize(parts.quickMenu)
 
-    provide(LESS_MOTION, lessMotion)
     watch(textBoxSize, size => layout.measureTextBox(size?.height ?? null))
     watch(quickMenuSize, size => layout.measureQuickMenu(size?.height ?? null))
-    return { lessMotion, layout, scale: useStageScale(parts.viewport) }
+    return { layout, scale: useStageScale(parts.viewport) }
 }
 
 /** The player, which starts the game or resumes the save once its screen is drawn. */
 export function usePlayer(options: PlayerOptions) {
     const { props } = options
     const surroundings = usePlayerSurroundings()
-    const game = usePlayerGame(options, surroundings, usePictureSurroundings(), () => controls.input)
+    const lessMotion = usePlayerLessMotion(options.settings)
+    const game = usePlayerGame(options, surroundings, usePictureSurroundings(), () => controls.input, () => lessMotion.value)
     const fullscreen = useFullscreen(() => game.showNotice(game.text.value.fullscreenUnavailable))
     const controls = usePlayerControls(options, surroundings, game, fullscreen)
-    const { lessMotion, layout, scale } = usePlayerFrame(options, game, controls)
+    const { layout, scale } = usePlayerFrame(options, game, controls)
     const { session, panels, playback, cues, screen, saves } = game
     const { newGameQuestion, menuFolding, gestures } = controls
 

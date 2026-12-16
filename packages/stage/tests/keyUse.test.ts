@@ -14,4 +14,8 @@ describe('a key\'s use', () => {
         expect(eventAfter('used')).toEqual(['preventDefault'])
         expect(eventAfter('kept')).toEqual(['preventDefault', 'stopPropagation'])
     })
+
+    it('keeps a contained key from spreading, its default left to happen', () => {
+        expect(eventAfter('contained')).toEqual(['stopPropagation'])
+    })
 })

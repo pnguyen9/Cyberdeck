@@ -1,14 +1,14 @@
 /**
  * The cues the story plays once as it reaches them (sounds, voices, videos, shakes and flashes), and
  * the page read aloud. Sounds and speech go through the injected audio port. Shakes and flashes are
- * handed to the view, which owns the elements they move.
+ * chosen here, with less motion, and handed to the view to play on the layer that owns the element they move.
  */
 
 import { computed, onScopeDispose, readonly, ref, type Ref } from 'vue'
 import type { Cue, PlayerStep, StageCatalog, StoredPage } from '@cyberdeck/core'
 import type { PlayerSettings } from '../settings/playerSettings'
 import type { AudioPort, PlayingAudio } from './audioPort'
-import type { StageEffectCue } from './stageEffects'
+import { stageEffectOf, type StageAnimation, type StageEffect, type StageEffectLayer } from './stageEffects'
 
 /** A video over the whole screen, and its captions. */
 export interface PlayingVideo {
@@ -36,7 +36,10 @@ export interface CuesDependencies {
     /** A video holds the text until it ends. */
     pauseTyping: () => void
     resumeTyping: () => void
-    playEffect: (cue: StageEffectCue) => void
+    /** Shakes are left out and flashes softened with less motion. */
+    lessMotion: () => boolean
+    /** Plays an effect's animation on the stage's layer. */
+    animate: (layer: StageEffectLayer, animation: StageAnimation) => void
 }
 
 export interface Cues {
@@ -108,9 +111,15 @@ export function useCues(dependencies: CuesDependencies): Cues {
                     break
                 case 'shake':
                 case 'flash':
-                    dependencies.playEffect(cue)
+                    playEffect(stageEffectOf(cue, dependencies.lessMotion()))
                     break
             }
+        }
+    }
+
+    function playEffect(effect: StageEffect | null) {
+        if (effect !== null) {
+            dependencies.animate(effect.layer, effect.animation)
         }
     }
 

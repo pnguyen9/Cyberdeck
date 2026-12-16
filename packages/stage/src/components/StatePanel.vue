@@ -3,7 +3,8 @@ import type { HeldChange, PlayableStory, PlayerSnapshot } from '@cyberdeck/core'
 import { useTemplateRef } from 'vue'
 import { useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
-import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
+import { useDialogFocus } from '../app/useDialogFocus'
+import { applyKeyUse } from '../input/keyUse'
 import { useStatePanel } from '../player/useStatePanel'
 
 /**
@@ -31,12 +32,17 @@ const {
     changeCounter,
     chooseValue,
     toggleValue,
+    changeName,
+    toggleMemory,
+    toggleEnding,
+    pressKey,
 } = useStatePanel({
     story: () => props.story,
     snapshot: () => props.snapshot,
     memoryIds: () => props.memoryIds,
     endingIds: () => props.endingIds,
     change: change => emit('change', change),
+    close: () => emit('close'),
     messages: () => text.value,
 })
 
@@ -44,20 +50,10 @@ const panel = useTemplateRef<HTMLElement>('panel')
 
 useDialogFocus(() => panel.value)
 
-/**
- * The story goes on beside the panel, and its keys work while the panel has the focus. Escape closes
- * the panel. The keys that scroll it or change one of its fields stay the panel's.
- */
 function onKeydown(event: KeyboardEvent) {
-    if (event.code === 'Escape') {
-        event.stopPropagation()
-        event.preventDefault()
-        emit('close')
-    } else if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement) {
-        event.stopPropagation()
-    } else {
-        keepScrollingKeys(event)
-    }
+    const isInField = event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement
+
+    applyKeyUse(event, pressKey({ code: event.code, isInField }))
 }
 </script>
 
@@ -166,7 +162,7 @@ function onKeydown(event: KeyboardEvent) {
                             :value="row.given"
                             :placeholder="row.asked.defaultName"
                             :aria-label="row.asked.name"
-                            @change="emit('change', { type: 'name', askedNameId: row.asked.id, name: ($event.target as HTMLInputElement).value })"
+                            @change="changeName(row.asked, ($event.target as HTMLInputElement).value)"
                         >
                     </dd>
                     <dd
@@ -187,7 +183,7 @@ function onKeydown(event: KeyboardEvent) {
                     <input
                         type="checkbox"
                         :checked="entry.isHeld"
-                        @change="emit('change', { type: 'memory', memoryId: entry.id, isHeld: ($event.target as HTMLInputElement).checked })"
+                        @change="toggleMemory(entry.id, ($event.target as HTMLInputElement).checked)"
                     >
                     {{ entry.name }}
                 </label>
@@ -202,7 +198,7 @@ function onKeydown(event: KeyboardEvent) {
                     <input
                         type="checkbox"
                         :checked="entry.isHeld"
-                        @change="emit('change', { type: 'ending', endingId: entry.id, isHeld: ($event.target as HTMLInputElement).checked })"
+                        @change="toggleEnding(entry.id, ($event.target as HTMLInputElement).checked)"
                     >
                     {{ entry.name }}
                 </label>

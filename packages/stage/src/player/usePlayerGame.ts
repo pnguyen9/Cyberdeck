@@ -24,13 +24,14 @@ import { useSaves } from './useSaves'
  * profile's progress, the cues, the playback and what the screen shows of it, the saves, the pictures
  * readied ahead, and the names and numbers asked. `pictureSurroundings` ready the pictures and draw
  * the stage kept with saves. `input` is read once the session starts, since the controls are built
- * over this game.
+ * over this game. `lessMotion` softens the stage's effects.
  */
 export function usePlayerGame(
     options: PlayerOptions,
     surroundings: PlayerSurroundings,
     pictureSurroundings: Pick<PictureSurroundings, 'pictures' | 'feet' | 'stagePictures'>,
     input: () => SessionParts['input'],
+    lessMotion: () => boolean,
 ) {
     const { props, settings, parts } = options
     const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed, page: playerPage } = surroundings
@@ -76,7 +77,8 @@ export function usePlayerGame(
         isSkipping: () => playback.isSkipping.value,
         pauseTyping: () => playback.pauseTyping(),
         resumeTyping: () => playback.resumeTyping(),
-        playEffect: cue => parts.stageLayers()?.playEffect(cue),
+        lessMotion,
+        animate: (layer, animation) => parts.stageLayers()?.animate(layer, animation),
     })
     const { playingVideo, replayVoice } = cues
     const playback = usePlayback({

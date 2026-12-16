@@ -2413,3 +2413,19 @@ One line per task, added in the task's own commit.
   pictures-ready, saves, scenes, screen-effects, stage-layers, turnover, upper-body. No desktop code changed. For the
   next audit: the save picture still draws an upper-body sprite as a full-body one and a far character without its
   dimming, as before; a behaviour change for the maintainer to decide. Next: I2.
+- I2 done (this commit): stage views' commands and keys. `useStatePanel` gives `changeName`, `toggleMemory`,
+  `toggleEnding` (the `HeldChange` objects built there, not in the template) and `pressKey({ code, isInField })`
+  returning a `KeyUse` (Escape closes through a `close` dependency and is kept; a field's keys and the scrolling keys
+  are `contained`; the rest unused), which StatePanel applies through `applyKeyUse`. `KeyUse` gains `contained`
+  (spreading stopped, default left), so a field still types and the panel still scrolls. SettingsScreen's Escape goes
+  through a tested `settings/useSettingsScreen` over the page port; that port's `pressKey` returns whether the key was
+  taken (a boolean, not a `KeyUse`), so the screen keeps that contract. Shakes and flashes are chosen by a pure
+  `stageEffectOf(cue, lessMotion)` in `stageEffects.ts`, called by `useCues` (given `lessMotion` and `animate`);
+  StageLayers only exposes `animate(layer, animation)` and lost its `lessMotion` prop; `usePlayer` computes less
+  motion before the game (`usePlayerLessMotion`) and hands it to `usePlayerGame`. No change of behaviour. Tests: 2011
+  (7 new: the name, memory and ending changes, the panel's keys ×2, the contained key use, the settings screen ×2,
+  the effects' layers and less motion in `playerCues.test.ts`). Typecheck passes; `npm run lint` 0 warnings. Web
+  checks pass (13 run, port offset 7): app-look, game-settings, grid-inputs-motion, interface-size, library-settings,
+  panel-focus, player-settings, profile-export, screen-effects, shortcuts, stage-layers, state-edit,
+  story-level-graph-blocks. No desktop code changed. For the next audit: BacklogPanel, JournalPanel, SaveLoadPanel and
+  SettingsPanel still call `keepScrollingKeys` on the event; they could return `contained` the same way. Next: I3.

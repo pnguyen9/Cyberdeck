@@ -32,16 +32,18 @@ function snapshotOf(fields: Partial<PlayerSnapshot> = {}): PlayerSnapshot {
 
 function panelOver(snapshot: PlayerSnapshot, memoryIds: readonly string[] = [], endingIds: readonly string[] = []) {
     const changes: HeldChange[] = []
+    const closed: string[] = []
     const panel = inScope(() => useStatePanel({
         story: () => STORY,
         snapshot: () => snapshot,
         memoryIds: () => memoryIds,
         endingIds: () => endingIds,
         change: change => changes.push(change),
+        close: () => closed.push('close'),
         messages: () => playerMessages.en,
     }))
 
-    return { panel, changes }
+    return { panel, changes, closed }
 }
 
 describe('the state panel\'s rows', () => {
@@ -120,6 +122,41 @@ describe('changes made in the state panel', () => {
             { type: 'decision', decisionId: 'clues', valueIds: ['key', 'map'] },
             { type: 'decision', decisionId: 'clues', valueIds: [] },
         ])
+    })
+
+    it('give a name, hold a memory and mark an ending as seen, or let them go', () => {
+        const { panel, changes } = panelOver(snapshotOf())
+        const hero = STORY.project.askedNames[0]
+
+        if (hero === undefined) {
+            throw new Error('No name asked')
+        }
+        panel.changeName(hero, 'Kim')
+        panel.toggleMemory('met', true)
+        panel.toggleEnding('sea', false)
+        expect(changes).toEqual([
+            { type: 'name', askedNameId: 'hero', name: 'Kim' },
+            { type: 'memory', memoryId: 'met', isHeld: true },
+            { type: 'ending', endingId: 'sea', isHeld: false },
+        ])
+    })
+})
+
+describe('keys pressed in the state panel', () => {
+    it('close the panel on Escape, kept from the story', () => {
+        const { panel, closed } = panelOver(snapshotOf())
+
+        expect(panel.pressKey({ code: 'Escape', isInField: true })).toBe('kept')
+        expect(closed).toEqual(['close'])
+    })
+
+    it('keep the keys of a field and the scrolling keys for the panel, and leave the others to the story', () => {
+        const { panel, closed } = panelOver(snapshotOf())
+
+        expect(panel.pressKey({ code: 'Space', isInField: true })).toBe('contained')
+        expect(panel.pressKey({ code: 'PageDown', isInField: false })).toBe('contained')
+        expect(panel.pressKey({ code: 'Space', isInField: false })).toBe('unused')
+        expect(closed).toEqual([])
     })
 })
 

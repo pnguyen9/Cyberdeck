@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onScopeDispose, useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import type { LanguageChoice } from '../i18n/locale'
 import type { PlayerSettings } from '../settings/playerSettings'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
+import { useSettingsScreen } from '../settings/useSettingsScreen'
 import SettingsPanel from './SettingsPanel.vue'
 import { useFilledStage, useFullscreen } from '../player/stageWindow'
 
@@ -20,19 +21,7 @@ const { isFullscreen, toggleFullscreen } = useFullscreen()
 /** Drawn at the interface's size, as in a game: a stage that much smaller, drawn that much larger. */
 const interfaceScale = computed(() => settings.value.interfaceScale)
 
-/** Escape closes, as in a game. While the panel waits for a key to give, it takes Escape first. */
-const stopListening = usePlayerSurroundings().page.listenToInputs({
-    pressKey: press => {
-        if (press.code === 'Escape') {
-            emit('close')
-        }
-        return false
-    },
-    pressButton: () => false,
-    releaseButton: () => false,
-})
-
-onScopeDispose(stopListening)
+useSettingsScreen({ page: usePlayerSurroundings().page, close: () => emit('close') })
 </script>
 
 <template>

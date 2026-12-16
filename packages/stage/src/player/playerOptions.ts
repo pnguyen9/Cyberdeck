@@ -2,7 +2,7 @@ import type { Ref } from 'vue'
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import type { SaveStore } from '../saveStore'
 import type { PlayerSettings } from '../settings/playerSettings'
-import type { StageEffectCue } from './stageEffects'
+import type { StageAnimation, StageEffectLayer } from './stageEffects'
 
 /** What the application asks of a player, as `PlayerView`'s properties say it: a flag left out is false. */
 /** Whose settings a game follows: its own, or the profile's shared by every game. */
@@ -34,7 +34,7 @@ export interface PlayerScreenParts {
     viewport: Readonly<Ref<HTMLElement | null>>
     textBox: () => HTMLElement | undefined
     quickMenu: () => HTMLElement | undefined
-    stageLayers: () => { playEffect: (cue: StageEffectCue) => void } | null
+    stageLayers: () => { animate: (layer: StageEffectLayer, animation: StageAnimation) => void } | null
     endScreen: () => { focusQuestion: () => void; focusAsker: () => void } | null
 }
 

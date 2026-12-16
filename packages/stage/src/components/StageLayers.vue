@@ -5,7 +5,7 @@ import type { Scheduler } from '../playback/timers'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { coverColour } from '../player/stageDrawing'
-import { flashAnimation, shakeAnimation, type StageAnimation, type StageEffectCue } from '../player/stageEffects'
+import type { StageAnimation, StageEffectLayer } from '../player/stageEffects'
 import StageView from './StageView.vue'
 import MusicPlayer from './MusicPlayer.vue'
 
@@ -22,7 +22,6 @@ const props = defineProps<{
     scheduler: Scheduler
     /** The interface's scale, which the scene undoes to keep the stage at its size. */
     interfaceScale: number
-    lessMotion: boolean
     musicVolume: number
 }>()
 
@@ -31,23 +30,15 @@ const sceneElement = useTemplateRef<HTMLElement>('scene')
 const flashElement = useTemplateRef<HTMLElement>('flash')
 const musicUrl = computed(() => props.stage.musicId === null ? null : props.catalog.musicUrl(props.stage.musicId))
 
-function animateElement(element: HTMLElement | null, animation: StageAnimation) {
-    if (element !== null) {
-        void elements.animate(element, animation)
-    }
-}
+const layerElements = { scene: sceneElement, flash: flashElement }
 
 defineExpose({
-    /** Shakes the scene or flashes over it, as the story's cue asks. */
-    playEffect(cue: StageEffectCue) {
-        if (cue.type === 'shake') {
-            const animation = shakeAnimation(cue, props.lessMotion)
+    /** Plays an effect's animation on a layer: the scene shaken, the flash over it. */
+    animate(layer: StageEffectLayer, animation: StageAnimation) {
+        const element = layerElements[layer].value
 
-            if (animation !== null) {
-                animateElement(sceneElement.value, animation)
-            }
-        } else {
-            animateElement(flashElement.value, flashAnimation(cue, props.lessMotion))
+        if (element !== null) {
+            void elements.animate(element, animation)
         }
     },
 })

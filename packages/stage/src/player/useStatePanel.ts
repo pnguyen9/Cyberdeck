@@ -9,7 +9,9 @@ import {
     type PlayerSnapshot,
 } from '@cyberdeck/core'
 import { computed, ref, type ComputedRef } from 'vue'
+import { SCROLLING_KEYS } from '../app/useDialogFocus'
 import type { PlayerMessages } from '../i18n/playerMessages'
+import type { KeyUse } from '../input/keyUse'
 
 export interface StatePanelDependencies {
     story: () => PlayableStory
@@ -17,6 +19,7 @@ export interface StatePanelDependencies {
     memoryIds: () => readonly string[]
     endingIds: () => readonly string[]
     change: (change: HeldChange) => void
+    close: () => void
     messages: () => Pick<PlayerMessages, 'stateNone' | 'stateNotGiven' | 'stateList'>
 }
 
@@ -47,6 +50,12 @@ export interface NameRow extends ShownValue {
     given: string
 }
 
+/** A key pressed in the panel: `isInField` while one of its fields has the focus. */
+export interface StatePanelKeyPress {
+    code: string
+    isInField: boolean
+}
+
 /** A memory or an ending, with whether the profile holds it. */
 export interface HeldEntry {
     id: string
@@ -70,6 +79,17 @@ export interface StatePanel {
     chooseValue: (decision: Decision, valueId: string) => void
     /** A value of a decision holding several, held or let go of. */
     toggleValue: (row: DecisionRow, valueId: string, isHeld: boolean) => void
+    /** A name typed for a name asked. */
+    changeName: (asked: AskedName, name: string) => void
+    /** A memory held or let go of. */
+    toggleMemory: (memoryId: string, isHeld: boolean) => void
+    /** An ending marked as seen or not. */
+    toggleEnding: (endingId: string, isHeld: boolean) => void
+    /**
+     * The story goes on beside the panel, and its keys work while the panel has the focus. Escape
+     * closes the panel. The keys that scroll it or change one of its fields stay the panel's.
+     */
+    pressKey: (press: StatePanelKeyPress) => KeyUse
 }
 
 /**
@@ -112,6 +132,14 @@ export function useStatePanel(dependencies: StatePanelDependencies): StatePanel 
         refusedCounters.value = refused
     }
 
+    function pressKey(press: StatePanelKeyPress): KeyUse {
+        if (press.code === 'Escape') {
+            dependencies.close()
+            return 'kept'
+        }
+        return press.isInField || SCROLLING_KEYS.has(press.code) ? 'contained' : 'unused'
+    }
+
     return {
         decisionRows: computed(() => story().project.decisions.map(decision => {
             const shown = valueOf.value(decision.name) ?? ''
@@ -147,5 +175,15 @@ export function useStatePanel(dependencies: StatePanelDependencies): StatePanel 
                 valueIds: isHeld ? [...row.valueIds, valueId] : row.valueIds.filter(heldId => heldId !== valueId),
             })
         },
+        changeName: (asked, name) => {
+            dependencies.change({ type: 'name', askedNameId: asked.id, name })
+        },
+        toggleMemory: (memoryId, isHeld) => {
+            dependencies.change({ type: 'memory', memoryId, isHeld })
+        },
+        toggleEnding: (endingId, isHeld) => {
+            dependencies.change({ type: 'ending', endingId, isHeld })
+        },
+        pressKey,
     }
 }

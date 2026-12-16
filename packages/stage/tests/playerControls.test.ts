@@ -42,7 +42,7 @@ async function playerOver(lines: string[], props: Partial<PlayerProps> = {}) {
     const surroundings = fakePlayerSurroundings(timers)
     // Run in an application's context, as a component's setup is, its language English.
     const { game, controls } = createApp({}).runWithContext(() => inScope(() => {
-        const created = usePlayerGame(options, surroundings, fakePictureSurroundings(), () => createdControls.input)
+        const created = usePlayerGame(options, surroundings, fakePictureSurroundings(), () => createdControls.input, () => false)
         const createdControls = usePlayerControls(options, surroundings, created, { toggleFullscreen: () => told.push('full screen') })
 
         return { game: created, controls: createdControls }

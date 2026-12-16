@@ -120,7 +120,6 @@ const {
                 :catalog="catalog"
                 :scheduler="scheduler"
                 :interface-scale="interfaceScale"
-                :less-motion="lessMotion"
                 :music-volume="musicVolume"
             >
                 <GaugePanel

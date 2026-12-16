@@ -52,6 +52,25 @@ export function flashAnimation(cue: Extract<Cue, { type: 'flash' }>, lessMotion:
     }
 }
 
+/** The layers of the stage an effect moves: the scene shaken, the flash drawn over it. */
+export type StageEffectLayer = 'scene' | 'flash'
+
+/** An effect as the stage plays it: the layer it moves and how. */
+export interface StageEffect {
+    layer: StageEffectLayer
+    animation: StageAnimation
+}
+
+/** What a shake or flash cue plays, and on which layer. Null for a shake with less motion. */
+export function stageEffectOf(cue: StageEffectCue, lessMotion: boolean): StageEffect | null {
+    if (cue.type === 'flash') {
+        return { layer: 'flash', animation: flashAnimation(cue, lessMotion) }
+    }
+    const animation = shakeAnimation(cue, lessMotion)
+
+    return animation === null ? null : { layer: 'scene', animation }
+}
+
 /** Far enough for a character to start or end outside the stage, wherever it stands. */
 const SLIDE_DISTANCE = '1920px'
 const AT_PLACE = 'translateX(-50%)'
