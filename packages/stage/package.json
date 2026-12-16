@@ -9,6 +9,7 @@
     ".": "./src/index.ts",
     "./splash": "./src/app/splash.ts",
     "./listText": "./src/i18n/listText.ts",
+    "./archiveMessages": "./src/i18n/archiveMessages.ts",
     "./testing": "./tests/testing.ts"
   },
   "scripts": {

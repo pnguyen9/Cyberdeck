@@ -1,4 +1,4 @@
-import { BackupError } from '@cyberdeck/core'
+import { ArchiveError, BackupError } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import { AuthorError, errorText } from '../../src/projects/authorError'
 
@@ -12,6 +12,13 @@ describe('an error said to the author', () => {
         expect(errorText(notBackup, 'fr')).toBe('Ce fichier n’est pas une copie de secours Cyberdeck\u00a0: il ne contient pas de project.json')
         expect(errorText(new BackupError({ code: 'invalidIdentifier', identifier: '../x' }), 'fr'))
             .toBe('La copie de secours est endommagée\u00a0: «\u00a0../x\u00a0» n’est pas un identifiant valide')
+    })
+
+    it('words a refused archive in the author\'s language, naming Cyberdeck', () => {
+        expect(errorText(new ArchiveError({ code: 'notZip' }), 'fr')).toBe('Ce fichier n’est pas une archive ZIP')
+        expect(errorText(new ArchiveError({ code: 'newerPlayer' }), 'en')).toBe('This game was made for a newer Cyberdeck: download the latest one')
+        expect(errorText(new ArchiveError({ code: 'newerPlayer' }), 'fr'))
+            .toBe('Ce jeu a été conçu pour une version plus récente de Cyberdeck\u00a0: téléchargez la dernière version')
     })
 
     it('words an author error in the author\'s language, and any other error by its message', () => {

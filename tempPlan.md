@@ -614,6 +614,11 @@ The "◆ if" / "◆ end" block labels in StoryTree stay English (script words, d
     `Error` sentences that reach the editor through `openProject.ts:106-112`: one shared archive JSON reader, backups
     failing with typed codes worded by Cyberdeck's messages (French reread; run samples-shelf).
   - Cosmetic: `app/aboutApp.ts` reads `import.meta.env.DEV` and `__APP_VERSION__` itself: pass them in `AppOptions`.
+- I4b (S). Archive errors in the author's language: ZIP-level `ArchiveError`s (not a ZIP, damaged, locked) and
+  game-archive errors reach Cyberdeck's restore and import in English, while Datajack words them in its own
+  `datajack/src/i18n/errorMessages.ts`: one shared wording of `ArchiveProblem` in stage, the app's name as a parameter,
+  used by both, Datajack's wording kept word for word. The `app-look` check's steps that waited a fixed 100 ms (one
+  failed run in a full batch) wait for the state they check, through `checkSoon`.
 - I5 (M). Editor storyboard views:
   - `StoryboardInspector.vue:66-160` 8-way `v-else-if` chain building sentences (markers twice, `blockHow` twice,
     `timeLimitMs / 1000`, `stagingOf` twice): a tested `inspectorContent(...)` in `storyboardInspector.ts` returning a
@@ -2466,3 +2471,16 @@ One line per task, added in the task's own commit.
   (not a ZIP, damaged, locked) and game-archive errors still reach Cyberdeck in English, while Datajack words them in
   French in its own `errorMessages.ts`; one shared wording of `ArchiveProblem` (in stage, the app's name as a
   parameter) would serve both. Next: I5.
+- I4b done (this commit): archive errors in the author's language. Stage's `i18n/archiveMessages.ts` words every
+  `ArchiveProblem` code in English and French through `archiveProblemText(problem, locale, app)`, exported as
+  `@cyberdeck/stage/archiveMessages` (the stage index would pull Vue and CSS into the sample build, which runs
+  Cyberdeck's `authorError` in Node), the app's name in the locked zip, unknown compression, not-a-game, newer-format
+  and newer-player messages; Datajack's `describeError` and Cyberdeck's `errorText` both use it (`'Datajack'`,
+  `'Cyberdeck'`), and Datajack's own French wording is gone. Datajack's sentences are word for word what they were;
+  Cyberdeck now shows ZIP and game-archive errors in French too, and a locked zip says how to unlock it instead of "… is
+  encrypted". The `app-look` check's contrast, custom-look and borders steps wait for their state through `checkSoon`,
+  and the stored look is awaited before the reload. Tests: 2048 (4 new). Typecheck passes; `npm run lint` 0 warnings.
+  Web checks pass (10 run, port offset 7): app-look, editor-web, french, library-web, partial-game, profile-export,
+  profiles-web, project-from-game, sample-zip, samples-shelf; app-look passed four runs (twice in the batch, twice
+  alone). Desktop checks the change reaches, not run here: cyberdeck-desktop, library-desktop, profile-export-desktop.
+  Next: I5.

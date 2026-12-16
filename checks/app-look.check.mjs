@@ -85,19 +85,17 @@ export default async function check(page, { url, serve }) {
     .querySelector('.hex')`
 
     await page.evaluate(typeHex(textField, 'ffffff'))
-    await pause(100)
-    page.check(
+    await page.checkSoon(
         'white text on a bright gradient is warned about',
-        await page.evaluate(`document.querySelector('.contrast').classList.contains('low')`),
+        () => page.evaluate(`document.querySelector('.contrast')?.classList.contains('low')`),
         true,
     )
     await page.evaluate(`document.querySelector('.app-look input[type=checkbox]').click()`)
-    await pause(100)
     // The box mends the white text; the titles keep this look's dark accent, which no box dark enough
     // for white text can make readable, so the warning stays.
-    page.check(
+    await page.checkSoon(
         'the box under the text, dark under white text, mends the text',
-        await page.evaluate(`Number(document.querySelector('.contrast').textContent.match(/text ([\\d.]+):1/)[1]) >= 4.5`),
+        () => page.evaluate(`Number(document.querySelector('.contrast')?.textContent.match(/text ([\\d.]+):1/)?.[1]) >= 4.5`),
         true,
     )
     page.check(
@@ -106,10 +104,9 @@ export default async function check(page, { url, serve }) {
         true,
     )
     await page.evaluate(typeHex(textField, '#2a1a10'))
-    await pause(100)
-    page.check(
+    await page.checkSoon(
         'dark text on the light box reads',
-        await page.evaluate(`document.querySelector('.contrast').textContent.includes('hard to read for many people')`),
+        () => page.evaluate(`document.querySelector('.contrast')?.textContent.includes('hard to read for many people')`),
         false,
     )
     await page.evaluate(`(() => {
@@ -119,10 +116,9 @@ export default async function check(page, { url, serve }) {
     select[1].value = 'double'
     select[1].dispatchEvent(new Event('change'))
   })()`)
-    await pause(200)
-    page.check(
+    await page.checkSoon(
         "a look of one's own is no preset",
-        await page.evaluate(`[
+        () => page.evaluate(`[
       document.documentElement.dataset.look,
       [...document.querySelectorAll('.preset[aria-pressed=true]')].map(preset => preset.dataset.preset)
     ]`),
@@ -131,10 +127,9 @@ export default async function check(page, { url, serve }) {
     page.check('on a bright background, the box is light', await page.evaluate(`${rootVariable('--look-scheme')}`), 'light')
     await page.screenshot('cyberdeck-gradient-setting')
     await page.evaluate(`document.querySelector('.look-footer .primary').click()`)
-    await pause(200)
-    page.check(
+    await page.checkSoon(
         'the page lies in the box, its borders double',
-        await page.evaluate(`[
+        () => page.evaluate(`[
       ${colourOf('.editor-page', 'backgroundColor')} !== 'rgba(0, 0, 0, 0)',
       ${colourOf('.button', 'borderTopStyle')},
       ${colourOf('.editor-page', 'fontFamily')}.startsWith('ui-monospace')
@@ -142,7 +137,8 @@ export default async function check(page, { url, serve }) {
         [true, 'double', true],
     )
     await page.screenshot('cyberdeck-gradient')
-
+    // The look is written down once it rests (400 ms).
+    await page.waitUntil(`JSON.parse(localStorage.getItem('cyberdeck:look') ?? 'null')?.borderKind === 'double'`)
     await page.reload()
     await page.waitFor('.page-header')
     page.check(
