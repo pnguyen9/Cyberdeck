@@ -1,3 +1,4 @@
+import type { DialogLanguage } from '@cyberdeck/desktop/dialogLanguage'
 import type { ChannelBridge } from '@cyberdeck/desktop/invoke'
 
 /**
@@ -6,8 +7,11 @@ import type { ChannelBridge } from '@cyberdeck/desktop/invoke'
  */
 export interface DesktopChannels {
     'projects:folder': () => string
-    /** Opens the system folder picker and keeps projects there from then on; null when cancelled. */
-    'projects:chooseFolder': () => string | null
+    /**
+     * Opens the system folder picker, titled in the page's language, and keeps projects there from then
+     * on; null when cancelled.
+     */
+    'projects:chooseFolder': (language: DialogLanguage) => string | null
     'projects:list': () => string[]
     'projects:readProject': (projectId: string) => string | null
     'projects:writeProject': (projectId: string, text: string) => void

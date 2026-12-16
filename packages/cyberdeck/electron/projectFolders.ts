@@ -1,4 +1,4 @@
-import { checkedSegment, isFileError, isJsonObject, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import { checkedSegment, createTurnQueue, isFileError, isJsonObject, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
 import { mkdir, readdir, readFile, unlink } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 
@@ -20,7 +20,7 @@ const MAXIMUM_DOCUMENT_LENGTH = 20_000_000
  * operations run one after another; a deleted project goes to the trash.
  */
 export class ProjectFolders {
-    private queue: Promise<unknown> = Promise.resolve()
+    private readonly inTurn = createTurnQueue()
 
     constructor(private readonly options: ProjectFoldersOptions) {}
 
@@ -172,13 +172,6 @@ export class ProjectFolders {
 
     private async assetPathNow(projectId: string, assetId: string): Promise<string> {
         return join(await this.projectFolder(projectId), 'assets', checkedSegment(assetId, 'asset'))
-    }
-
-    private inTurn<Result>(operation: () => Promise<Result>): Promise<Result> {
-        const result = this.queue.then(operation)
-
-        this.queue = result.catch(() => undefined)
-        return result
     }
 }
 

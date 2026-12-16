@@ -1,4 +1,4 @@
-import { createStorageSettingsStore, defaultPlayerSettings, type KeyboardLayout, type PlayerSettings } from '@cyberdeck/stage'
+import { createStorageSettingsStore, defaultPlayerSettings, type KeyboardLayout, type PlayerSettings, type SettingsOwner } from '@cyberdeck/stage'
 import { computed, shallowRef, watch } from 'vue'
 import { ASIDE_SUFFIX, gameSettingsKey, settingsKey } from '../profiles/profileKeys'
 
@@ -55,6 +55,14 @@ export function useGameSettings(dependencies: GameSettingsDependencies) {
     }
     /** What the game plays with: its own settings, or the profile's. */
     const gameSettings = computed(() => gameSettingsOf.value?.own ?? settings.value)
+    /** Whose settings the game plays with. */
+    const settingsOwner = computed<SettingsOwner>(() => gameSettingsOf.value?.own != null ? 'game' : 'profile')
+    /** The game whose settings are open, as the settings screen names it; null for none. */
+    const settingsScope = computed(() => {
+        const shown = gameSettingsOf.value
+
+        return shown === null ? null : { gameName: shown.gameName, isOwn: shown.own !== null }
+    })
 
     function changeSettings(value: PlayerSettings) {
         settings.value = value
@@ -104,6 +112,8 @@ export function useGameSettings(dependencies: GameSettingsDependencies) {
         settings: computed(() => settings.value),
         gameSettingsOf: computed(() => gameSettingsOf.value),
         gameSettings,
+        settingsOwner,
+        settingsScope,
         loadGameSettings,
         changeSettings,
         changeGameSettings,

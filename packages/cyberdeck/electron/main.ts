@@ -1,15 +1,9 @@
-import { startSecureApp, type ChannelContext } from '@cyberdeck/desktop/app'
-import { app, shell, type IpcMainInvokeEvent } from 'electron'
+import { startSecureApp, type ChannelContext, type ChannelHandlers } from '@cyberdeck/desktop/app'
+import { inDialogLanguage } from '@cyberdeck/desktop/dialogLanguage'
+import { app, shell } from 'electron'
 import { fileURLToPath } from 'node:url'
-import { PROJECT_ASSETS_PATH, type DesktopChannel, type DesktopChannels } from '../shared/bridge.js'
+import { PROJECT_ASSETS_PATH, type DesktopChannels } from '../shared/bridge.js'
 import { ProjectFolders } from './projectFolders.js'
-
-type Handlers = {
-    [Channel in DesktopChannel]: (
-        event: IpcMainInvokeEvent,
-        ...parameters: Parameters<DesktopChannels[Channel]>
-    ) => Promise<ReturnType<DesktopChannels[Channel]>>
-}
 
 startSecureApp({
     name: 'Cyberdeck',
@@ -39,12 +33,17 @@ startSecureApp({
     },
 })
 
+const FOLDER_DIALOG_TITLES = {
+    en: 'Where to keep the projects',
+    fr: 'Où conserver les projets',
+}
+
 /** The editor's channels: project folders, and the folder holding them, only as picked by the author. */
-function channelsOf(projectFolders: ProjectFolders, { chooseFolder, pickedFolder }: ChannelContext): Handlers {
+function channelsOf(projectFolders: ProjectFolders, { chooseFolder, pickedFolder }: ChannelContext): ChannelHandlers<DesktopChannels> {
     return {
         'projects:folder': async () => projectFolders.folder(),
-        'projects:chooseFolder': async event => {
-            const folder = await chooseFolder(event, 'Where to keep the projects')
+        'projects:chooseFolder': async (event, language) => {
+            const folder = await chooseFolder(event, inDialogLanguage(FOLDER_DIALOG_TITLES, language))
 
             if (folder !== null) {
                 await projectFolders.changeFolder(pickedFolder(folder))

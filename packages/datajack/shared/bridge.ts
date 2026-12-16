@@ -1,3 +1,4 @@
+import type { DialogLanguage } from '@cyberdeck/desktop/dialogLanguage'
 import type { ChannelBridge } from '@cyberdeck/desktop/invoke'
 
 /**
@@ -18,9 +19,6 @@ export interface ProfileList {
     /** The profile played last, opened directly at the next start; null once the player switched profile. */
     lastUsedId: string | null
 }
-
-/** The languages of the player page, which the dialogs the shell opens for it speak too. */
-export type DialogLanguage = 'en' | 'fr'
 
 export interface SaveFolderChange {
     moved: number

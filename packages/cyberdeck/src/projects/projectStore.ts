@@ -1,4 +1,5 @@
 import type { ChapterDocument, ProjectDocument } from '@cyberdeck/core'
+import type { Locale } from '@cyberdeck/stage'
 
 /**
  * Where projects are kept, laid out as project folders: the project document, its chapters, and
@@ -21,7 +22,7 @@ export interface ProjectStore {
     /** The folder holding the projects, on the desktop, where the author may choose it. */
     folder?: {
         current: () => Promise<string>
-        /** Opens the system folder picker. Null when cancelled. */
-        choose: () => Promise<string | null>
+        /** Opens the system folder picker, titled in the editor's language. Null when cancelled. */
+        choose: (locale: Locale) => Promise<string | null>
     }
 }

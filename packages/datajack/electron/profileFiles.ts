@@ -1,8 +1,8 @@
 import { constants } from 'node:fs'
-import { copyFile, mkdir, readdir, readFile, rename, rmdir, unlink } from 'node:fs/promises'
+import { copyFile, mkdir, readdir, rename, rmdir, unlink } from 'node:fs/promises'
 import { isAbsolute, join, resolve } from 'node:path'
 import type { ProfileList, ProfileRecord, SaveFolderChange } from '../shared/bridge.js'
-import { isFileError, isJsonObject, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import { createTurnQueue, isFileError, isJsonObject, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
 import { checkedProfileName } from '../shared/profileNames.js'
 
 export interface ProfileFilesOptions {
@@ -34,7 +34,7 @@ const FALLBACK_FOLDER_NAME = 'Profile'
  * Operations run one after another, so that a burst of autosaves lands in order.
  */
 export class ProfileFiles {
-    private queue: Promise<unknown> = Promise.resolve()
+    private readonly inTurn = createTurnQueue()
 
     constructor(private readonly options: ProfileFilesOptions) {}
 
@@ -140,16 +140,7 @@ export class ProfileFiles {
 
     readSave(profileId: string, gameId: string, slot: string): Promise<string | null> {
         return this.inTurn(async () => {
-            const path = saveFilePath(findProfile(await this.readSettings(), profileId), gameId, slot)
-
-            try {
-                return await readFile(path, 'utf8')
-            } catch (error) {
-                if (isFileError(error, 'ENOENT')) {
-                    return null
-                }
-                throw error
-            }
+            return readOptional(saveFilePath(findProfile(await this.readSettings(), profileId), gameId, slot))
         })
     }
 
@@ -211,33 +202,21 @@ export class ProfileFiles {
         })
     }
 
-    private inTurn<Result>(operation: () => Promise<Result>): Promise<Result> {
-        const result = this.queue.then(operation)
-
-        this.queue = result.catch(() => undefined)
-        return result
-    }
-
     private get settingsPath() {
         return join(this.options.settingsFolder, 'profiles.json')
     }
 
     /** A file that cannot be read is set aside, never overwritten: the saves themselves stay in their folders. */
     private async readSettings(): Promise<SettingsFile> {
-        let text: string
+        const text = await readOptional(this.settingsPath)
 
-        try {
-            text = await readFile(this.settingsPath, 'utf8')
-        } catch (error) {
-            if (isFileError(error, 'ENOENT')) {
-                return { version: 1, profiles: [], lastUsedId: null }
-            }
-            throw error
+        if (text === null) {
+            return { version: 1, profiles: [], lastUsedId: null }
         }
         const settings = parseSettings(text)
 
         if (settings === null) {
-            await rename(this.settingsPath, `${this.settingsPath}.unreadable-${String(Date.now())}`)
+            await rename(this.settingsPath, `${this.settingsPath}.unreadable-${String(Date.parse(this.options.now()))}`)
             return { version: 1, profiles: [], lastUsedId: null }
         }
         return settings

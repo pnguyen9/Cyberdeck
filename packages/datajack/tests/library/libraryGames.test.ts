@@ -167,13 +167,26 @@ describe('the library\'s games', () => {
         const harbour = someGame('Harbour')
         const library = await libraryOver([letter, harbour], { installed: [letter] })
 
+        library.games.dragOver(true)
+        expect(library.games.isDraggingOver.value).toBe(true)
         library.games.drop([archiveOf(harbour), textFile('save.json', JSON.stringify(letter.save()))])
+        expect(library.games.isDraggingOver.value).toBe(false)
         await settle()
         expect(library.played).toHaveLength(1)
         expect(library.installed).toEqual([letter])
         library.games.drop([archiveOf(harbour)])
         await settle()
         expect(library.installed).toEqual([letter, harbour])
+    })
+
+    it('shows files dragged over it until they leave', async () => {
+        const library = await libraryOver([])
+
+        expect(library.games.isDraggingOver.value).toBe(false)
+        library.games.dragOver(true)
+        expect(library.games.isDraggingOver.value).toBe(true)
+        library.games.dragOver(false)
+        expect(library.games.isDraggingOver.value).toBe(false)
     })
 
     it('keeps the language picked for a game in its progress', async () => {

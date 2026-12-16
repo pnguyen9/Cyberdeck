@@ -126,7 +126,7 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
 
     function chooseFolder() {
         return attempt(async () => {
-            const folder = await store.folder?.choose()
+            const folder = await store.folder?.choose(locale())
 
             if (folder != null) {
                 await refresh()

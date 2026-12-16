@@ -49,6 +49,8 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     const progressByGame = shallowRef<ReadonlyMap<string, ProgressData>>(new Map())
     const isLoaded = ref(false)
     const isInstalling = ref(false)
+    /** Files are dragged over the library, which shows where they may be dropped. */
+    const isDraggingOver = ref(false)
     const status = shallowRef<LibraryStatus | null>(null)
     const problem = shallowRef<LibraryProblem | null>(null)
     /** The game whose removal, restart over an autosave, or erasing waits for confirmation. */
@@ -154,8 +156,14 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     }
 
     /** Saves dropped are opened, anything else is installed as a game. */
+    function dragOver(isOver: boolean) {
+        isDraggingOver.value = isOver
+    }
+
     function drop(dropped: readonly LibraryFile[]) {
         const save = droppedSave(dropped)
+
+        isDraggingOver.value = false
 
         if (save !== undefined) {
             void loadSave(save)
@@ -283,6 +291,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         cards,
         isLoaded: shallowReadonly(isLoaded),
         isInstalling: shallowReadonly(isInstalling),
+        isDraggingOver: shallowReadonly(isDraggingOver),
         status: shallowReadonly(status),
         problem: shallowReadonly(problem),
         statusText,
@@ -292,6 +301,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         refresh,
         install,
         loadSave,
+        dragOver,
         drop,
         pickLanguage,
         play,

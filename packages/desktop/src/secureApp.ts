@@ -3,7 +3,8 @@ import { existsSync } from 'node:fs'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { resolveAppRequest } from './appRequest.js'
-import { areChannelArguments } from './channelArguments.js'
+import { checkCall, createPickedFolders } from './channelCalls.js'
+import type { ChannelList } from './invoke.js'
 import { addressToOpen } from './projectLinks.js'
 
 /**
@@ -21,6 +22,14 @@ export interface FileRoute {
 }
 
 export type ChannelHandler = (event: IpcMainInvokeEvent, ...parameters: never[]) => Promise<unknown>
+
+/** A handler for each of the application's channels, taking what the page sends and answering what it awaits. */
+export type ChannelHandlers<Channels extends ChannelList<Channels>> = {
+    [Channel in keyof Channels]: (
+        event: IpcMainInvokeEvent,
+        ...parameters: Parameters<Channels[Channel]>
+    ) => Promise<ReturnType<Channels[Channel]>>
+}
 
 export interface ChannelContext {
     /**
@@ -132,7 +141,7 @@ export function startSecureApp(options: SecureAppOptions) {
     void app.whenReady().then(() => {
         session.defaultSession.setPermissionRequestHandler((_contents, _permission, callback) => callback(false))
         session.defaultSession.setPermissionCheckHandler(() => false)
-        const pickedFolders = new Set<string>()
+        const pickedFolders = createPickedFolders()
         const { channels, routes = [] } = options.start({
             chooseFolder: async (event, title) => {
                 const window = BrowserWindow.fromWebContents(event.sender)
@@ -146,12 +155,7 @@ export function startSecureApp(options: SecureAppOptions) {
                 pickedFolders.add(folder)
                 return folder
             },
-            pickedFolder: folder => {
-                if (!pickedFolders.has(folder)) {
-                    throw new Error('This folder was not picked in the system dialog')
-                }
-                return folder
-            },
+            pickedFolder: pickedFolders.checked,
         })
 
         protocol.handle(options.scheme, request => serveFile(request, options.pageFolder, routes))
@@ -223,13 +227,7 @@ function notFound() {
 function registerChannels(channels: Record<string, ChannelHandler>, pageOrigin: string) {
     for (const [channel, handler] of Object.entries(channels)) {
         ipcMain.handle(channel, (event, ...parameters: unknown[]) => {
-            if (event.senderFrame?.origin !== pageOrigin) {
-                throw new Error('Only the application page may call the desktop')
-            }
-
-            if (!areChannelArguments(parameters, handler.length)) {
-                throw new Error(`Invalid arguments for ${channel}`)
-            }
+            checkCall({ channel, origin: event.senderFrame?.origin, parameters, arity: handler.length }, pageOrigin)
             return (handler as (event: IpcMainInvokeEvent, ...rest: unknown[]) => Promise<unknown>)(event, ...parameters)
         })
     }

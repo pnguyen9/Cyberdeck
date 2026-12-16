@@ -2111,3 +2111,26 @@ One line per task, added in the task's own commit.
   storyboard-editing, storyboard-endings, storyboard-grid, storyboard-loops, storyboard-scenes, text-view, tree,
   tree-nested. No desktop code or message changed; desktop checks it reaches (the editor, the library's
   `renderedElements`), not judged on this PC: cyberdeck-desktop, library-desktop. Next: G5.
+- G5 done (this commit): the library and the desktop. `GalleryView.vue`'s tiles (seen or locked, the picture's URL),
+  `seenCount`, the illustration shown and Escape (closing it, or else the gallery) as a tested
+  `library/useGallery.ts`; the view keeps the focus moves. `LibraryView.vue`'s `hasPin` and the `choosePin` flow as a
+  tested `library/useLibraryPin.ts`, and the files dragged over the library as `isDraggingOver` and `dragOver` in
+  `useLibraryGames`, which a drop resets. `App.vue`'s settings scope and whose settings a game plays with are
+  `settingsScope` and `settingsOwner` computeds of `useGameSettings` (`SettingsOwner` exported by the stage). In
+  desktop, the write queue the three file stores copied is one tested `createTurnQueue()` in `files.ts`; the folders
+  picked in the system dialog and the check of a call (the page's origin first, then the arguments its handler takes,
+  with the same errors) are a pure, tested `channelCalls.ts` (`createPickedFolders`, `checkCall`), which
+  `secureApp.ts` wires; both `main.ts` type their handlers with one `ChannelHandlers<Channels>` from
+  `@cyberdeck/desktop/app`. `profileFiles.ts` reads the profile list and saves through `readOptional` and names an
+  unreadable list after the injected `now`. Cyberdeck's folder picker is titled in the editor's language as
+  Datajack's is (« Où conserver les projets »): the page sends its locale with `projects:chooseFolder`, and both
+  shells pick the title through `inDialogLanguage` (`@cyberdeck/desktop/dialogLanguage`, which also gives the
+  bridges `DialogLanguage`). No other change of behaviour. GalleryView 206 → 193 lines, LibraryView 424 → 415,
+  profileFiles 353 → 332, secureApp 236 → 234. Tests: 1891 (19 new: the turn queue, picked folders, calls checked,
+  dialog language; the gallery's tiles, count and keys; the PIN button; dragging over the library; the settings'
+  scope and owner). Typecheck passes; `npx eslint .` 0 errors, 0 warnings. Web checks pass (12 run, port
+  offset 209): editor-web, game-settings, illustrations, library-erase, library-grid, library-header,
+  library-per-profile, library-settings, library-web, player-settings, profile-pin, samples-shelf. Desktop code
+  changed (the shell's channel checks, the file stores, the folder picker); desktop checks it reaches, not judged on
+  this PC: cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop, profiles-desktop,
+  video-desktop. Next: the gate audit again.

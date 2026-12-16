@@ -9,7 +9,8 @@
     "./files": "./src/files.ts",
     "./app": "./src/secureApp.ts",
     "./preload": "./src/preloadBridge.ts",
-    "./invoke": "./src/invoke.ts"
+    "./invoke": "./src/invoke.ts",
+    "./dialogLanguage": "./src/dialogLanguage.ts"
   },
   "dependencies": {
     "@cyberdeck/core": "*"

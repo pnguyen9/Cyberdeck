@@ -1,19 +1,12 @@
-import { startSecureApp, type ChannelContext } from '@cyberdeck/desktop/app'
-import type { IpcMainInvokeEvent } from 'electron'
+import { startSecureApp, type ChannelContext, type ChannelHandlers } from '@cyberdeck/desktop/app'
+import { inDialogLanguage } from '@cyberdeck/desktop/dialogLanguage'
 import { app } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { INSTALLED_ASSETS_PATH, type DesktopChannel, type DesktopChannels, type DialogLanguage } from '../shared/bridge.js'
+import { INSTALLED_ASSETS_PATH, type DesktopChannels } from '../shared/bridge.js'
 import { LibraryFiles, mediaTypeOfAsset } from './libraryFiles.js'
 import { ProfileFiles } from './profileFiles.js'
-
-type Handlers = {
-    [Channel in DesktopChannel]: (
-        event: IpcMainInvokeEvent,
-        ...parameters: Parameters<DesktopChannels[Channel]>
-    ) => Promise<ReturnType<DesktopChannels[Channel]>>
-}
 
 startSecureApp({
     name: 'Datajack',
@@ -45,24 +38,17 @@ startSecureApp({
     },
 })
 
-const FOLDER_DIALOG_TITLES: Readonly<Record<DialogLanguage, string>> = {
+const FOLDER_DIALOG_TITLES = {
     en: 'Where to keep the saves',
     fr: 'Où conserver les sauvegardes',
 }
 
-/** The title of the folder picker in the page's language; English for a language the shell does not know. */
-function folderDialogTitle(language: unknown): string {
-    return typeof language === 'string' && Object.hasOwn(FOLDER_DIALOG_TITLES, language)
-        ? FOLDER_DIALOG_TITLES[language as DialogLanguage]
-        : FOLDER_DIALOG_TITLES.en
-}
-
 /** The player's channels: profiles and their saves, and the library of installed games; save folders only as picked. */
-function channelsOf(profileFiles: ProfileFiles, libraryFiles: LibraryFiles, { chooseFolder, pickedFolder }: ChannelContext): Handlers {
+function channelsOf(profileFiles: ProfileFiles, libraryFiles: LibraryFiles, { chooseFolder, pickedFolder }: ChannelContext): ChannelHandlers<DesktopChannels> {
     return {
         'profiles:list': async () => profileFiles.list(),
         'profiles:defaultSaveFolder': async (_event, name) => profileFiles.defaultSaveFolder(name),
-        'profiles:chooseFolder': async (event, language) => chooseFolder(event, folderDialogTitle(language)),
+        'profiles:chooseFolder': async (event, language) => chooseFolder(event, inDialogLanguage(FOLDER_DIALOG_TITLES, language)),
         'profiles:create': async (_event, name, saveFolder) =>
             profileFiles.create(name, saveFolder === null ? null : pickedFolder(saveFolder)),
         'profiles:rename': async (_event, profileId, name) => profileFiles.rename(profileId, name),

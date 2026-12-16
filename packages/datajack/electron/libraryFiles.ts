@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, rm, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
-import { checkedSegment, isFileError, isJsonObject, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import { checkedSegment, createTurnQueue, isFileError, isJsonObject, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
 
 /** The files games may carry, by extension; the same list as the archive format's. */
 export const MEDIA_TYPES_BY_EXTENSION: Readonly<Record<string, string>> = {
@@ -39,7 +39,7 @@ const MAXIMUM_CHAPTER_LENGTH = 20_000_000
  * The page checks archives before installing them; this checks again what reaches the disk.
  */
 export class LibraryFiles {
-    private queue: Promise<unknown> = Promise.resolve()
+    private readonly inTurn = createTurnQueue()
 
     constructor(private readonly folder: string) {}
 
@@ -183,13 +183,6 @@ export class LibraryFiles {
 
     private earlierGameFolder(gameId: string) {
         return join(this.earlierFolder, checkedSegment(gameId, 'game'))
-    }
-
-    private inTurn<Result>(operation: () => Promise<Result>): Promise<Result> {
-        const result = this.queue.then(operation)
-
-        this.queue = result.catch(() => undefined)
-        return result
     }
 }
 

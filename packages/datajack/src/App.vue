@@ -143,7 +143,7 @@ const profileSettings = useGameSettings({
     profileId: () => profile.value?.id ?? null,
     keyboardLayout: () => keyboardLayout.value,
 })
-const { settings, gameSettingsOf, gameSettings, changeSettings, changeGameSettings, chooseOwnSettings } = profileSettings
+const { settings, gameSettings, settingsOwner, settingsScope, changeSettings, changeGameSettings, chooseOwnSettings } = profileSettings
 const {
     playing,
     mapShown,
@@ -225,10 +225,10 @@ onMounted(async () => {
             @close="closeSettings"
         />
         <SettingsScreen
-            v-else-if="gameSettingsShown && gameSettingsOf !== null"
+            v-else-if="gameSettingsShown && settingsScope !== null"
             v-model:language-choice="languageChoice"
             :model-value="gameSettings"
-            :scope="{ gameName: gameSettingsOf.gameName, isOwn: gameSettingsOf.own !== null }"
+            :scope="settingsScope"
             @update:model-value="changeGameSettings"
             @scope="chooseOwnSettings"
             @close="closeGameSettings"
@@ -250,7 +250,7 @@ onMounted(async () => {
             :settings="gameSettings"
             :resume-from="playing.resumeFrom"
             :resumes-from-map="playing.fromMap === true"
-            :settings-of="gameSettingsOf?.own != null ? 'game' : 'profile'"
+            :settings-of="settingsOwner"
             :leave-label="leaveLabel"
             can-open-map
             @update:settings="changeGameSettings"

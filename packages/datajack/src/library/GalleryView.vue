@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { PlayableStory, ProgressData } from '@cyberdeck/core'
 import { describeInput, StagePicture, useFocusedElement, useKeyboardLayout, useLocale, useMessages, usePageKeys } from '@cyberdeck/stage'
-import { computed, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { computed, nextTick, useTemplateRef, watch } from 'vue'
 import { galleryMessages } from '../i18n/galleryMessages'
+import { useGallery } from './useGallery'
 
 /** The illustrations of a game this profile has seen, in any playthrough. The others stay locked. */
 /** `showsKeys`: the back button shows its key, as the player's settings ask. */
@@ -13,15 +14,11 @@ const keyboardLayout = useKeyboardLayout()
 const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
 const text = useMessages(galleryMessages)
 
-const tiles = computed(() => props.story.project.illustrations.map(illustration => ({
-    id: illustration.id,
-    name: illustration.name,
-    isSeen: props.progress.illustrationIds.includes(illustration.id),
-    url: illustration.assetId === null ? null : props.story.assetUrls.get(illustration.assetId) ?? null,
-})))
-const seenCount = computed(() => tiles.value.filter(tile => tile.isSeen).length)
-/** The illustration shown on the whole screen. Escape or a click goes back to the gallery. */
-const shown = ref<(typeof tiles.value)[number] | null>(null)
+const { tiles, seenCount, shown, show, hide, pressKey } = useGallery({
+    story: () => props.story,
+    progress: () => props.progress,
+    close: () => emit('close'),
+})
 
 /** The illustration shown takes the focus, and gives it back to its tile when it goes. */
 const shownDialog = useTemplateRef<HTMLElement>('shownDialog')
@@ -39,17 +36,7 @@ watch(() => shown.value !== null, async isShown => {
     }
 })
 
-function onKeydown(event: KeyboardEvent) {
-    if (event.code === 'Escape') {
-        if (shown.value === null) {
-            emit('close')
-        } else {
-            shown.value = null
-        }
-    }
-}
-
-usePageKeys(onKeydown)
+usePageKeys(event => pressKey(event.code))
 </script>
 
 <template>
@@ -71,7 +58,7 @@ usePageKeys(onKeydown)
                     v-if="tile.isSeen"
                     class="tile"
                     :aria-label="tile.name"
-                    @click="shown = tile"
+                    @click="show(tile)"
                 >
                     <img
                         v-if="tile.url !== null"
@@ -98,7 +85,7 @@ usePageKeys(onKeydown)
             role="dialog"
             :aria-label="shown.name"
             tabindex="-1"
-            @click="shown = null"
+            @click="hide"
         >
             <StagePicture
                 v-if="shown.url !== null"

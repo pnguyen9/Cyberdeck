@@ -77,6 +77,21 @@ describe('the profile\'s and the games\' settings', () => {
         expect(storage.getItem(`${gameSettingsKey('ada', 'letter')}:aside`)).toBeNull()
     })
 
+    it('names whose settings the game plays with, and the game whose settings are open', () => {
+        const { settings } = settingsOver()
+
+        expect(settings.settingsScope.value).toBeNull()
+        expect(settings.settingsOwner.value).toBe('profile')
+
+        settings.loadGameSettings('letter', 'The Letter')
+        expect(settings.settingsScope.value).toEqual({ gameName: 'The Letter', isOwn: false })
+        expect(settings.settingsOwner.value).toBe('profile')
+
+        settings.chooseOwnSettings(true)
+        expect(settings.settingsScope.value).toEqual({ gameName: 'The Letter', isOwn: true })
+        expect(settings.settingsOwner.value).toBe('game')
+    })
+
     it('keeps nothing without a profile', () => {
         const { settings, storage } = settingsOver(null)
 

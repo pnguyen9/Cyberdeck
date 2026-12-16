@@ -23,7 +23,7 @@ export function createDesktopProjectStore(bridge: DesktopBridge, origin: string)
         deleteProject: projectId => invoke('projects:deleteProject', projectId),
         folder: {
             current: () => invoke('projects:folder'),
-            choose: () => invoke('projects:chooseFolder'),
+            choose: locale => invoke('projects:chooseFolder', locale),
         },
     }
 }

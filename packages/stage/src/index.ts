@@ -20,6 +20,7 @@ export {
 } from './saveStore'
 export type { Clock, NextFrame, ScheduledTask, Scheduler } from './playback/timers'
 export type { SaveFiles } from './player/useSaves'
+export type { SettingsOwner } from './player/playerOptions'
 export { createBrowserClock, createBrowserScheduler, currentDate, nextBrowserFrame } from './platform/browserTimers'
 export { browserLayoutReader } from './platform/browserKeyboard'
 export { browserPlayerPage, createBrowserAppPage } from './platform/browserPage'

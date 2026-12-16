@@ -14,7 +14,7 @@ import {
     type SampleLoader,
     type SaveStore,
 } from '@cyberdeck/stage'
-import { onMounted, ref, useTemplateRef } from 'vue'
+import { onMounted, useTemplateRef } from 'vue'
 import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
 import { describeError } from '../i18n/errorMessages'
 import { libraryMessages } from '../i18n/libraryMessages'
@@ -32,6 +32,7 @@ import LibraryHeader from './LibraryHeader.vue'
 import SectionTitle from './SectionTitle.vue'
 import { useLibraryGames } from './useLibraryGames'
 import { useLibraryPanel } from './useLibraryPanel'
+import { useLibraryPin } from './useLibraryPin'
 import type { SampleRecord } from './sampleShelf'
 import { useSampleShelf } from './useSampleShelf'
 
@@ -59,13 +60,10 @@ const emit = defineEmits<{
     switchProfile: []
 }>()
 
-const isDraggingOver = ref(false)
 const locale = useLocale()
 const text = useMessages(libraryMessages)
 /** A profile with a PIN asks for it again before its saves or progress are erased, and before its PIN is changed. */
 const { asked: pinAsked, withPin, managePin, pinDone, pinClosed } = usePinAsk(props.locks)
-/** Whether this profile has a PIN, for the header's button: read again whenever the dialog sets, changes or removes it. */
-const hasPin = ref(props.locks.isLocked(props.profile.id))
 const errorText = (error: unknown) => describeError(error, locale.value)
 
 const gameGrid = useTemplateRef<InstanceType<typeof LibraryGameGrid>>('gameGrid')
@@ -99,8 +97,13 @@ const games = useLibraryGames({
     files: usePlayerSurroundings().saveFiles,
     scheduler: usePageTime().scheduler,
 })
-const { progressByGame, cards, isLoaded, isInstalling, confirming, isConfirmingErase, statusText, problemText } = games
-const { pickLanguage, play, show, startOver, ask, eraseGameData, askEraseAll, eraseAll } = games
+const { progressByGame, cards, isLoaded, isInstalling, isDraggingOver, confirming, isConfirmingErase, statusText, problemText } = games
+const { hasPin, choosePin } = useLibraryPin({
+    isLocked: () => props.locks.isLocked(props.profile.id),
+    managePin: then => managePin(props.profile, then),
+    tell: games.tell,
+})
+const { pickLanguage, play, show, startOver, ask, eraseGameData, askEraseAll, eraseAll, dragOver, drop } = games
 const panel = useLibraryPanel({ games, profileId: () => props.profile.id, openGames: props.openGames, screen })
 const { openIndex, selectedIndex, shownCredits } = panel
 const { select, toggleGame, moveBetweenCards, cancelQuestion, foldPanel, remove, toggleCredits } = panel
@@ -121,24 +124,12 @@ const { shelf, loadingSampleId, shownReport: sampleReport, add: addSample } = sa
 
 onMounted(panel.start)
 
-function choosePin() {
-    managePin(props.profile, said => {
-        hasPin.value = props.locks.isLocked(props.profile.id)
-        games.tell(said)
-    })
-}
-
 function installChosen(event: Event) {
     void games.install(takePickedFiles(event))
 }
 
 function loadChosenSave(event: Event) {
     void games.loadSave(takePickedFiles(event)[0])
-}
-
-function onDrop(event: DragEvent) {
-    isDraggingOver.value = false
-    games.drop(droppedFiles(event))
 }
 
 /** The progress of a game as a file, made as the link is followed: the link then downloads it. */
@@ -151,9 +142,9 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
     <main
         class="app-screen library"
         :class="{ dragging: isDraggingOver }"
-        @dragover.prevent="isDraggingOver = true"
-        @dragleave.self="isDraggingOver = false"
-        @drop.prevent="onDrop"
+        @dragover.prevent="dragOver(true)"
+        @dragleave.self="dragOver(false)"
+        @drop.prevent="event => drop(droppedFiles(event))"
     >
         <NewVersionBar />
         <LibraryHeader
