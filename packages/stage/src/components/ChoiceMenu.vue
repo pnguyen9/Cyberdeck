@@ -1,51 +1,23 @@
 <script setup lang="ts">
 import type { StoredChoice } from '@cyberdeck/core'
-import { computed, onMounted, onUnmounted, ref, useTemplateRef } from 'vue'
+import { onMounted, useTemplateRef } from 'vue'
 import { useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
-import type { ScheduledTask, Scheduler } from '../playback/timers'
+import type { Scheduler } from '../playback/timers'
 import { useFocusedElement } from '../app/focusedElement'
 import { stepFocus } from '../app/useDialogFocus'
 import { useScrollEdges } from '../app/useScrollEdges'
-import type { KeyPress } from '../input/usePlayerInput'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
+import { useChoiceMenu, type ChoiceTime } from '../player/useChoiceMenu'
 
 const props = defineProps<{
     choice: StoredChoice
     /** For a timed choice: the time left and the whole time, which the bar shows running out. */
-    time?: { leftMs: number; limitMs: number } | null
+    time?: ChoiceTime | null
     scheduler: Scheduler
 }>()
 const text = useMessages(playerMessages)
-const timeBarStyle = computed(() => props.time == null ? undefined : {
-    '--time-left': String(props.time.leftMs / props.time.limitMs),
-    animationDuration: `${String(props.time.leftMs)}ms`,
-})
 const emit = defineEmits<{ choose: [optionId: string] }>()
-/** The option taken when the time runs out, while it runs: it carries the bar and a clock, so that waiting says what it picks. */
-const waitedOptionId = computed(() =>
-    timeBarStyle.value === undefined ? null : (props.choice.options.find(option => option.timeout === true)?.id ?? null))
-
-/**
- * Players press keys and click quickly to get through text. Options start unfocused and ignore
- * clicks for a moment, so that a press meant for the previous page never picks an option.
- */
-const ARMING_DELAY_MILLISECONDS = 400
-
-/** From five options on, they are drawn smaller and closer, so that more fit above the text box. */
-const COMPACT_FROM = 5
-const isCompact = computed(() => props.choice.options.length >= COMPACT_FROM)
-
-/**
- * `[choice: Action below]`: the options side by side where the text box stands, leaving the middle
- * of the stage to the pictures. They make a row of up to three, two by two for four, then three or
- * four columns.
- */
-const columnsBelow = computed(() => {
-    const count = props.choice.options.length
-
-    return count <= 3 ? count : count === 4 ? 2 : count <= 6 ? 3 : 4
-})
 
 /**
  * A list still longer than its place scrolls, its edges fading where more options lie beyond. The
@@ -63,45 +35,17 @@ function onWheel(event: WheelEvent) {
 const optionButtons = useTemplateRef<HTMLButtonElement[]>('optionButtons')
 const focusedElement = useFocusedElement()
 const { page } = usePlayerSurroundings()
-const isArmed = ref(false)
-let armingTimer: ScheduledTask | undefined
-
-function choose(optionId: string) {
-    if (isArmed.value) {
-        emit('choose', optionId)
-    }
-}
-
-/**
- * Up and down arrows focus the options, and the first press enters the menu. Enter or Space then
- * picks, as on any button. Left and right stay free for going back and forward. Whether the key was
- * taken: its default is then cancelled.
- */
-function pressKey(press: KeyPress): boolean {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[press.code]
-    const buttons = optionButtons.value ?? []
-
-    if (step === undefined || buttons.length === 0) {
-        return false
-    }
-    stepFocus(buttons, focusedElement(), { step, enteringIndex: step > 0 ? 0 : buttons.length - 1, wraps: true })
-    return true
-}
-
-/** The menu listens to keys only: the player's view has the mouse buttons. */
-let stopListening = () => {}
-
-onMounted(() => {
-    armingTimer = props.scheduler.start(() => {
-        isArmed.value = true
-    }, ARMING_DELAY_MILLISECONDS)
-    stopListening = page.listenToInputs({ pressKey, pressButton: () => false, releaseButton: () => false })
+const choiceMenu = useChoiceMenu({
+    choice: () => props.choice,
+    time: () => props.time,
+    scheduler: props.scheduler,
+    page,
+    stepOptionFocus: move => stepFocus(optionButtons.value ?? [], focusedElement(), move),
+    choose: optionId => emit('choose', optionId),
 })
+const { isArmed, isCompact, columnsBelow, timeBarStyle, waitedOptionId, choose } = choiceMenu
 
-onUnmounted(() => {
-    armingTimer?.cancel()
-    stopListening()
-})
+onMounted(choiceMenu.start)
 </script>
 
 <template>

@@ -1,0 +1,36 @@
+import { journalOf, type Journal, type PlayableStory, type PlayerSnapshot } from '@cyberdeck/core'
+import { computed, type ComputedRef } from 'vue'
+import type { PlayerMessages } from '../i18n/playerMessages'
+
+export interface JournalPanelDependencies {
+    story: () => PlayableStory
+    snapshot: () => PlayerSnapshot
+    endingIds: () => readonly string[]
+    messages: () => Pick<PlayerMessages, 'endingsReached'>
+}
+
+export interface JournalPanel {
+    journal: ComputedRef<Journal>
+    /** Nothing shown yet: no entry, and no endings to count. */
+    isEmpty: ComputedRef<boolean>
+    /** The endings' heading, with how many were reached of all of them. Null while the endings are not shown. */
+    endingsHeading: ComputedRef<string | null>
+}
+
+/**
+ * What the player holds, as far as the author shows it: the items of a bag, a counter's number, the
+ * endings reached.
+ */
+export function useJournalPanel(dependencies: JournalPanelDependencies): JournalPanel {
+    const journal = computed(() => journalOf(dependencies.story().project, dependencies.snapshot(), dependencies.endingIds()))
+
+    return {
+        journal,
+        isEmpty: computed(() => journal.value.entries.length === 0 && journal.value.endings === null),
+        endingsHeading: computed(() => {
+            const endings = journal.value.endings
+
+            return endings === null ? null : dependencies.messages().endingsReached(endings.reached.length, endings.total)
+        }),
+    }
+}

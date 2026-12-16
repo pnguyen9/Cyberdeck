@@ -1,17 +1,10 @@
 <script setup lang="ts">
-import {
-    readTypedNumber,
-    valuesReader,
-    type Counter,
-    type Decision,
-    type HeldChange,
-    type PlayableStory,
-    type PlayerSnapshot,
-} from '@cyberdeck/core'
-import { computed, ref, useTemplateRef } from 'vue'
+import type { HeldChange, PlayableStory, PlayerSnapshot } from '@cyberdeck/core'
+import { useTemplateRef } from 'vue'
 import { useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
 import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
+import { useStatePanel } from '../player/useStatePanel'
 
 /**
  * What the story holds on the page shown, for an author testing it: each decision's values, each
@@ -27,40 +20,25 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: []; change: [change: HeldChange] }>()
 const text = useMessages(playerMessages)
-
-/** Decisions and counters as `{…}` shows them in the text. Names only once the player gave them. */
-const readValues = computed(() => valuesReader(props.story.project))
-const valueOf = computed(() => readValues.value(props.snapshot))
-/** Each value as shown, with what changing it by hand needs: the identifiers, the values held. */
-const decisionRows = computed(() => props.story.project.decisions.map(decision => ({
-    decision,
-    shown: valueOf.value(decision.name) ?? '',
-    valueIds: Object.hasOwn(props.snapshot.decisions, decision.id) ? props.snapshot.decisions[decision.id] ?? [] : [],
-})))
-const counterRows = computed(() => props.story.project.counters.map(counter => ({ counter, shown: valueOf.value(counter.name) ?? '' })))
-const nameRows = computed(() => props.story.project.askedNames.map(asked => ({
-    asked,
-    given: Object.hasOwn(props.snapshot.names, asked.id) ? props.snapshot.names[asked.id] ?? '' : '',
-})))
-const allMemories = computed(() => props.story.project.memories.map(memory => ({ memory, isHeld: props.memoryIds.includes(memory.id) })))
-const allEndings = computed(() => props.story.project.endings.map(ending => ({ ending, isHeld: props.endingIds.includes(ending.id) })))
-const memories = computed(() => allMemories.value.filter(entry => entry.isHeld).map(entry => entry.memory.name))
-const endings = computed(() => allEndings.value.filter(entry => entry.isHeld).map(entry => entry.ending.name))
-/** Counters whose number typed could not be read, until it can. */
-const refusedCounters = ref<ReadonlySet<string>>(new Set())
-
-function changeCounter(counter: Counter, typed: string) {
-    const read = readTypedNumber(typed, counter, null, null)
-    const refused = new Set(refusedCounters.value)
-
-    if ('units' in read) {
-        refused.delete(counter.id)
-        emit('change', { type: 'counter', counterId: counter.id, units: read.units })
-    } else {
-        refused.add(counter.id)
-    }
-    refusedCounters.value = refused
-}
+const {
+    decisionRows,
+    counterRows,
+    nameRows,
+    memoryEntries,
+    endingEntries,
+    memoriesHeld,
+    endingsSeen,
+    changeCounter,
+    chooseValue,
+    toggleValue,
+} = useStatePanel({
+    story: () => props.story,
+    snapshot: () => props.snapshot,
+    memoryIds: () => props.memoryIds,
+    endingIds: () => props.endingIds,
+    change: change => emit('change', change),
+    messages: () => text.value,
+})
 
 const panel = useTemplateRef<HTMLElement>('panel')
 
@@ -80,19 +58,6 @@ function onKeydown(event: KeyboardEvent) {
     } else {
         keepScrollingKeys(event)
     }
-}
-
-/** A decision holding one value at most, set from its list: the empty entry holds nothing. */
-function chooseValue(decision: Decision, valueId: string) {
-    emit('change', { type: 'decision', decisionId: decision.id, valueIds: valueId === '' ? [] : [valueId] })
-}
-
-function toggleValue(decision: Decision, valueIds: readonly string[], valueId: string, isHeld: boolean) {
-    emit('change', {
-        type: 'decision',
-        decisionId: decision.id,
-        valueIds: isHeld ? [...valueIds, valueId] : valueIds.filter(held => held !== valueId),
-    })
 }
 </script>
 
@@ -138,7 +103,7 @@ function toggleValue(decision: Decision, valueIds: readonly string[], valueId: s
                                 <input
                                     type="checkbox"
                                     :checked="row.valueIds.includes(value.id)"
-                                    @change="toggleValue(row.decision, row.valueIds, value.id, ($event.target as HTMLInputElement).checked)"
+                                    @change="toggleValue(row, value.id, ($event.target as HTMLInputElement).checked)"
                                 >
                                 {{ value.name }}
                             </label>
@@ -147,7 +112,7 @@ function toggleValue(decision: Decision, valueIds: readonly string[], valueId: s
                             v-else
                             class="field"
                             :aria-label="row.decision.name"
-                            :value="row.valueIds[0] ?? ''"
+                            :value="row.chosenValueId"
                             @change="chooseValue(row.decision, ($event.target as HTMLSelectElement).value)"
                         >
                             <option value="">{{ text.stateNone }}</option>
@@ -160,8 +125,8 @@ function toggleValue(decision: Decision, valueIds: readonly string[], valueId: s
                     </dd>
                     <dd
                         v-else
-                        :class="{ none: row.shown === '' }"
-                    >{{ row.shown === '' ? text.stateNone : row.shown }}</dd>
+                        :class="{ none: row.isNone }"
+                    >{{ row.shown }}</dd>
                 </template>
             </dl>
         </section>
@@ -173,10 +138,10 @@ function toggleValue(decision: Decision, valueIds: readonly string[], valueId: s
                     :key="row.counter.id"
                 >
                     <dt>{{ row.counter.name }}</dt>
-                    <dd v-if="editable && row.counter.clock === undefined">
+                    <dd v-if="editable && row.isTyped">
                         <input
                             class="field"
-                            :class="{ refused: refusedCounters.has(row.counter.id) }"
+                            :class="{ refused: row.isRefused }"
                             :value="row.shown"
                             :aria-label="row.counter.name"
                             inputmode="decimal"
@@ -206,48 +171,48 @@ function toggleValue(decision: Decision, valueIds: readonly string[], valueId: s
                     </dd>
                     <dd
                         v-else
-                        :class="{ none: row.given === '' }"
-                    >{{ row.given === '' ? text.stateNotGiven(row.asked.defaultName) : row.given }}</dd>
+                        :class="{ none: row.isNone }"
+                    >{{ row.shown }}</dd>
                 </template>
             </dl>
         </section>
         <section v-if="editable">
-            <template v-if="allMemories.length > 0">
+            <template v-if="memoryEntries.length > 0">
                 <h3>{{ text.stateRemembered }}</h3>
                 <label
-                    v-for="entry in allMemories"
-                    :key="entry.memory.id"
+                    v-for="entry in memoryEntries"
+                    :key="entry.id"
                     class="check"
                 >
                     <input
                         type="checkbox"
                         :checked="entry.isHeld"
-                        @change="emit('change', { type: 'memory', memoryId: entry.memory.id, isHeld: ($event.target as HTMLInputElement).checked })"
+                        @change="emit('change', { type: 'memory', memoryId: entry.id, isHeld: ($event.target as HTMLInputElement).checked })"
                     >
-                    {{ entry.memory.name }}
+                    {{ entry.name }}
                 </label>
             </template>
-            <template v-if="allEndings.length > 0">
+            <template v-if="endingEntries.length > 0">
                 <h3>{{ text.stateEndingsSeen }}</h3>
                 <label
-                    v-for="entry in allEndings"
-                    :key="entry.ending.id"
+                    v-for="entry in endingEntries"
+                    :key="entry.id"
                     class="check"
                 >
                     <input
                         type="checkbox"
                         :checked="entry.isHeld"
-                        @change="emit('change', { type: 'ending', endingId: entry.ending.id, isHeld: ($event.target as HTMLInputElement).checked })"
+                        @change="emit('change', { type: 'ending', endingId: entry.id, isHeld: ($event.target as HTMLInputElement).checked })"
                     >
-                    {{ entry.ending.name }}
+                    {{ entry.name }}
                 </label>
             </template>
         </section>
         <section v-else>
             <h3>{{ text.stateRemembered }}</h3>
-            <p :class="{ none: memories.length === 0 }">{{ memories.length === 0 ? text.stateNone : text.stateList(memories) }}</p>
+            <p :class="{ none: memoriesHeld.isNone }">{{ memoriesHeld.shown }}</p>
             <h3>{{ text.stateEndingsSeen }}</h3>
-            <p :class="{ none: endings.length === 0 }">{{ endings.length === 0 ? text.stateNone : text.stateList(endings) }}</p>
+            <p :class="{ none: endingsSeen.isNone }">{{ endingsSeen.shown }}</p>
         </section>
     </aside>
 </template>

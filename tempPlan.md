@@ -2207,3 +2207,18 @@ One line per task, added in the task's own commit.
   changed (the shell's channel checks, the file stores, the folder picker); desktop checks it reaches, not judged on
   this PC: cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop, profiles-desktop,
   video-desktop. Next: the gate audit again.
+- H1 done (this commit): stage presenters left in views. `ChoiceMenu.vue`'s arming delay, compact layout,
+  `columnsBelow`, the time bar's style, `waitedOptionId`, picking once armed, the arrow keys and the page's key
+  listening as a tested `player/useChoiceMenu.ts` over the scheduler and `page.listenToInputs`, started by the view's
+  `onMounted` and stopped with the scope (no module `let`s left); the view keeps its refs, `onWheel` and the focus
+  move (`stepOptionFocus` through `stepFocus`). `StatePanel.vue`'s rows as a tested `player/useStatePanel.ts`: decision,
+  counter, name, memory and ending rows with their words ready (`shown`, `isNone`, `chosenValueId`, `isTyped`,
+  `isRefused`), the memories held and endings seen as one list each, and `changeCounter`, `chooseValue`, `toggleValue`
+  (given the row). `JournalPanel.vue`'s `journalOf`, `isEmpty` and the endings' heading as a tested
+  `player/useJournalPanel.ts`. No change of behaviour. ChoiceMenu 277 → 221 lines, StatePanel 357 → 322. Tests: 1908
+  (17 new: the choice menu's arming, layout, timed option, keys and listening; the state panel's rows and changes;
+  the journal). Typecheck passes; `npm run lint` 0 warnings. Web checks pass (14 run, port offset 7): auto-choice,
+  chapter-conditions, counters-voice-video, every-path-options, going-back, journal-lasting-forget, many-options,
+  names-timed-accessibility, no-going-back, option-conditions, panel-focus, state-edit, timed-choice-pause, touch.
+  For the next audit: StatePanel's name, memory and ending inputs still build their `HeldChange` in the template
+  (plain forwarding); `JournalPanel.vue` keeps two doc blocks back to back before `defineProps`. Next: H2.

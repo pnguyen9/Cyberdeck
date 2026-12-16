@@ -1,0 +1,151 @@
+import {
+    readTypedNumber,
+    valuesReader,
+    type AskedName,
+    type Counter,
+    type Decision,
+    type HeldChange,
+    type PlayableStory,
+    type PlayerSnapshot,
+} from '@cyberdeck/core'
+import { computed, ref, type ComputedRef } from 'vue'
+import type { PlayerMessages } from '../i18n/playerMessages'
+
+export interface StatePanelDependencies {
+    story: () => PlayableStory
+    snapshot: () => PlayerSnapshot
+    memoryIds: () => readonly string[]
+    endingIds: () => readonly string[]
+    change: (change: HeldChange) => void
+    messages: () => Pick<PlayerMessages, 'stateNone' | 'stateNotGiven' | 'stateList'>
+}
+
+/** A value as the panel writes it: `isNone` while nothing is held, which the words then say. */
+export interface ShownValue {
+    shown: string
+    isNone: boolean
+}
+
+/** A decision's values as shown, with what changing them by hand needs: the values held, the one a list shows. */
+export interface DecisionRow extends ShownValue {
+    decision: Decision
+    valueIds: readonly string[]
+    chosenValueId: string
+}
+
+export interface CounterRow {
+    counter: Counter
+    shown: string
+    /** A counter typed into by hand: a clock's counter only shows. */
+    isTyped: boolean
+    /** Its number typed could not be read, until it can. */
+    isRefused: boolean
+}
+
+export interface NameRow extends ShownValue {
+    asked: AskedName
+    given: string
+}
+
+/** A memory or an ending, with whether the profile holds it. */
+export interface HeldEntry {
+    id: string
+    name: string
+    isHeld: boolean
+}
+
+export interface StatePanel {
+    decisionRows: ComputedRef<DecisionRow[]>
+    counterRows: ComputedRef<CounterRow[]>
+    nameRows: ComputedRef<NameRow[]>
+    memoryEntries: ComputedRef<HeldEntry[]>
+    endingEntries: ComputedRef<HeldEntry[]>
+    /** The memories held, as one list. */
+    memoriesHeld: ComputedRef<ShownValue>
+    /** The endings seen, as one list. */
+    endingsSeen: ComputedRef<ShownValue>
+    /** A number typed for a counter, changed once it reads as one. */
+    changeCounter: (counter: Counter, typed: string) => void
+    /** A decision holding one value at most, set from its list: the empty entry holds nothing. */
+    chooseValue: (decision: Decision, valueId: string) => void
+    /** A value of a decision holding several, held or let go of. */
+    toggleValue: (row: DecisionRow, valueId: string, isHeld: boolean) => void
+}
+
+/**
+ * What the story holds on the page shown, for an author testing it: each decision's values, each
+ * counter's number, the names given, what the profile remembers and the endings it has seen, as the
+ * panel writes them, and the changes made there by hand.
+ */
+export function useStatePanel(dependencies: StatePanelDependencies): StatePanel {
+    const { story, snapshot, messages } = dependencies
+
+    /** Decisions and counters as `{…}` shows them in the text. Names only once the player gave them. */
+    const readValues = computed(() => valuesReader(story().project))
+    const valueOf = computed(() => readValues.value(snapshot()))
+    /** Counters whose number typed could not be read, until it can. */
+    const refusedCounters = ref<ReadonlySet<string>>(new Set())
+
+    function heldEntries(entries: readonly { id: string; name: string }[], heldIds: readonly string[]): HeldEntry[] {
+        return entries.map(entry => ({ id: entry.id, name: entry.name, isHeld: heldIds.includes(entry.id) }))
+    }
+
+    function listOfHeld(entries: readonly HeldEntry[]): ShownValue {
+        const names = entries.filter(entry => entry.isHeld).map(entry => entry.name)
+
+        return { shown: names.length === 0 ? messages().stateNone : messages().stateList(names), isNone: names.length === 0 }
+    }
+
+    const memoryEntries = computed(() => heldEntries(story().project.memories, dependencies.memoryIds()))
+    const endingEntries = computed(() => heldEntries(story().project.endings, dependencies.endingIds()))
+
+    function changeCounter(counter: Counter, typed: string) {
+        const read = readTypedNumber(typed, counter, null, null)
+        const refused = new Set(refusedCounters.value)
+
+        if ('units' in read) {
+            refused.delete(counter.id)
+            dependencies.change({ type: 'counter', counterId: counter.id, units: read.units })
+        } else {
+            refused.add(counter.id)
+        }
+        refusedCounters.value = refused
+    }
+
+    return {
+        decisionRows: computed(() => story().project.decisions.map(decision => {
+            const shown = valueOf.value(decision.name) ?? ''
+            const held = snapshot().decisions
+            const valueIds = Object.hasOwn(held, decision.id) ? held[decision.id] ?? [] : []
+
+            return { decision, shown: shown === '' ? messages().stateNone : shown, isNone: shown === '', valueIds, chosenValueId: valueIds[0] ?? '' }
+        })),
+        counterRows: computed(() => story().project.counters.map(counter => ({
+            counter,
+            shown: valueOf.value(counter.name) ?? '',
+            isTyped: counter.clock === undefined,
+            isRefused: refusedCounters.value.has(counter.id),
+        }))),
+        nameRows: computed(() => story().project.askedNames.map(asked => {
+            const names = snapshot().names
+            const given = Object.hasOwn(names, asked.id) ? names[asked.id] ?? '' : ''
+
+            return { asked, given, shown: given === '' ? messages().stateNotGiven(asked.defaultName) : given, isNone: given === '' }
+        })),
+        memoryEntries,
+        endingEntries,
+        memoriesHeld: computed(() => listOfHeld(memoryEntries.value)),
+        endingsSeen: computed(() => listOfHeld(endingEntries.value)),
+        changeCounter,
+        chooseValue: (decision, valueId) => {
+            dependencies.change({ type: 'decision', decisionId: decision.id, valueIds: valueId === '' ? [] : [valueId] })
+        },
+        toggleValue: (row, valueId, isHeld) => {
+            dependencies.change({
+                type: 'decision',
+                decisionId: row.decision.id,
+                valueIds: isHeld ? [...row.valueIds, valueId] : row.valueIds.filter(heldId => heldId !== valueId),
+            })
+        },
+    }
+}

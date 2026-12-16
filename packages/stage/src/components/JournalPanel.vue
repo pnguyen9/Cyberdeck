@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { journalOf, type PlayableStory, type PlayerSnapshot } from '@cyberdeck/core'
-import { computed, useTemplateRef } from 'vue'
+import type { PlayableStory, PlayerSnapshot } from '@cyberdeck/core'
+import { useTemplateRef } from 'vue'
 import { useKeyName } from '../input/useKeyName'
 import { useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
 import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
+import { useJournalPanel } from '../player/useJournalPanel'
 
 /**
  * What the player holds, as far as the author shows it: the items of a bag, a counter's number, the
@@ -15,8 +16,12 @@ const props = defineProps<{ story: PlayableStory; snapshot: PlayerSnapshot; endi
 const emit = defineEmits<{ close: [] }>()
 const text = useMessages(playerMessages)
 const escapeKey = useKeyName('Escape')
-const journal = computed(() => journalOf(props.story.project, props.snapshot, props.endingIds))
-const isEmpty = computed(() => journal.value.entries.length === 0 && journal.value.endings === null)
+const { journal, isEmpty, endingsHeading } = useJournalPanel({
+    story: () => props.story,
+    snapshot: () => props.snapshot,
+    endingIds: () => props.endingIds,
+    messages: () => text.value,
+})
 /** Nothing in the journal is a control: the keyboard scrolls the entries themselves. */
 const entries = useTemplateRef<HTMLElement>('entries')
 
@@ -73,7 +78,7 @@ useDialogFocus(() => entries.value)
                 v-if="journal.endings !== null"
                 class="entry"
             >
-                <h3>{{ text.endingsReached(journal.endings.reached.length, journal.endings.total) }}</h3>
+                <h3>{{ endingsHeading }}</h3>
                 <ul class="items">
                     <li
                         v-for="ending in journal.endings.reached"
