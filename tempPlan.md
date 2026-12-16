@@ -630,10 +630,34 @@ The guide (`docs/guide/index.html`, ~1070 lines, English only) is the last task:
   key under its section (`importing.storyOverChapters`), inline code and links as ICU tags or cut
   messages, the same compiler as the apps. Code examples (`<pre>`, `docs/guide/examples`) stay as they
   are: story syntax is not translated.
-- The page becomes a template filled per language at build time (`guide/index.html`, `guide/fr/…` when a
-  French file exists), and `scripts/guideMarkdown.mjs` writes one `guide.md` per language.
+- One source, every other form built from it. The guide began as Markdown and became HTML with
+  `guide.md` converted back from it (`scripts/guideMarkdown.mjs`); after this task the JSON files are the
+  only place its words are written. The structure (sections, order, screenshots, code examples, which
+  key goes where) lives in one template, `docs/guide/guide.template.html`. A build script fills it per
+  language into `docs/guide/index.html` (and `docs/guide/fr/index.html` once a French file exists), then
+  `guideMarkdown.mjs` converts each built page into that language's `guide.md`, unchanged in how it
+  converts. Both built forms are generated files: CLAUDE.md's "Generated files" says so, and a test fails
+  while either is stale. `npm run guide:images` runs the build before the screenshots.
+- The move itself changes no word: the built `index.html` is compared with the current one and must
+  match, apart from whitespace, before the old page is replaced.
 - `fr.json` for the guide is written only when the maintainer asks; until then the French apps link to
   the English guide.
+
+Wording, once the words are in JSON (one task per package and one for the guide, after its move):
+
+- The aim is FOV Atlas's tone: words that sound spoken, as a person would explain it beside you. Short
+  sentences, everyday words, "you" for the reader, the verb doing the work ("Couldn't open the file"
+  rather than "File opening failure"), no interface jargon where a plain word exists.
+- French is written as a French speaker would say it, never mapped from the English: no calques
+  ("Veuillez…", nominal phrases like « Échec de l'ouverture »), the sentence rebuilt as French builds it,
+  with the "French text" rules (non-breaking spaces, plurals) kept.
+- English and French are each reread whole, every key with its `"@key"` description and the screen it
+  appears on in mind, not line by line against the other language.
+- The move commits change no wording; the rewording is its own commit per package, with a before/after
+  list for the maintainer to accept or reject before it is committed. The README's Vocabulary words
+  stay as they are unless the maintainer agrees to change one there too.
+- CLAUDE.md gains the rule under "French text" (renamed "Wording"): spoken tone in both languages,
+  French written natively.
 
 FOV Atlas, same aim, one task (no plan file of its own, so it sits here): its How it works page
 (`src/pages/HowItWorksPage.vue`, the only page with words outside `messages/en.json`) moves into
