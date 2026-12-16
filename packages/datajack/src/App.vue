@@ -189,7 +189,7 @@ onMounted(async () => {
     } finally {
         // The splash screen stays until the first screen is drawn under it.
         await nextTick()
-        removeSplash()
+        removeSplash(document)
     }
 })
 </script>

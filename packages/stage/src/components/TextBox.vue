@@ -8,6 +8,7 @@ import {
     TEXTBOX_MAX_LINES,
     TEXTBOX_PADDING,
 } from '../textboxLayout'
+import { boxStyle as boxStyleOf, plateStyle as plateStyleOf } from '../player/textBoxStyles'
 
 const props = defineProps<{
     speaker: string | null
@@ -36,41 +37,8 @@ const props = defineProps<{
     plateColor?: string | null
 }>()
 
-/** A picture stretched by its edges, its corners whole: a frame of any size from one image. */
-const frameStyle = (url: string | null | undefined, width: number) => url == null ? {} : {
-    borderImage: `url("${url}") 30% fill / ${String(width)}px stretch`,
-    background: 'none',
-    borderColor: 'transparent',
-    boxShadow: 'none',
-}
-const boxStyle = computed(() => frameStyle(props.boxFrame, 48))
-
-/** Keeps the plate over the box, whatever the length of the name. */
-const PLATE_MARGIN = 160
-
-const plateStyle = computed(() => {
-    const fixedPlace = props.plateMotion === 'fixed' ? props.platePlace ?? 'left' : null
-    const centre = fixedPlace === 'middle'
-        ? props.boxWidth / 2
-        : fixedPlace !== null || props.speakerX == null
-            ? null
-            : Math.min(
-                Math.max(props.speakerX / 100 * props.stageWidth - (props.stageWidth - props.boxWidth) / 2, PLATE_MARGIN),
-                props.boxWidth - PLATE_MARGIN,
-            )
-
-    return {
-        // At the right, the plate keeps the margin it has at the left.
-        ...(fixedPlace === 'right'
-            ? { left: 'auto', right: '56px' }
-            : centre === null
-                ? {}
-                : { left: `${String(centre)}px`, transform: 'translateX(-50%)' }),
-        ...(props.plateMotion === 'slide' || props.plateMotion === undefined ? {} : { transition: 'none' }),
-        ...frameStyle(props.plateFrame, 20),
-        ...(props.plateColor == null ? {} : { color: props.plateColor }),
-    }
-})
+const boxStyle = computed(() => boxStyleOf(props.boxFrame))
+const plateStyle = computed(() => plateStyleOf(props))
 
 const runs = computed(() => textRuns(props.text, props.visibleLength, props.styles ?? []))
 

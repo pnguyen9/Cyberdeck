@@ -15,6 +15,7 @@ import {
     readableBoxColour,
     readableOver,
     shownLook,
+    typedColour,
     worstContrast,
     type AppLook,
 } from '../src/look/appLook'
@@ -191,6 +192,17 @@ describe('the apps’ own look', () => {
     it('keeps a focus colour that shows over the surfaces that stay dark', () => {
         expect(lookVariables(PRESET_LOOKS.graphite)['--look-focus-on-dark']).toBe(PRESET_LOOKS.graphite.accentColour)
         expect(lookVariables(PRESET_LOOKS.paper)['--look-focus-on-dark']).toBe(DEFAULT_APP_LOOK.accentColour)
+    })
+})
+
+describe('a colour typed', () => {
+    it('takes six hexadecimal digits, with or without its #, in lower case', () => {
+        expect(typedColour(' #AbCdEf ')).toBe('#abcdef')
+        expect(typedColour('12ab34')).toBe('#12ab34')
+    })
+
+    it('is no colour while it is anything else', () => {
+        expect(['', '#', '#abc', '#abcdeg', '##abcdef', 'abcdef0'].map(typedColour)).toEqual([null, null, null, null, null, null])
     })
 })
 

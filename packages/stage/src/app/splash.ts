@@ -2,7 +2,7 @@
 export const SPLASH_ID = 'splash'
 
 /** Takes the splash screen away, once the application shows its first screen. */
-export function removeSplash(doc: Pick<Document, 'getElementById'> = document): void {
+export function removeSplash(doc: Pick<Document, 'getElementById'>): void {
     // eslint-disable-next-line no-restricted-properties -- the build writes the splash into the page, outside any template
     doc.getElementById(SPLASH_ID)?.remove()
 }

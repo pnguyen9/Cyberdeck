@@ -4,6 +4,7 @@ import { nextTick, onMounted, useTemplateRef } from 'vue'
 import StagePicture from './StagePicture.vue'
 import { GRID_GAP } from '../player/gridLayout'
 import type { Bindings } from '../input/bindings'
+import { applyKeyUse } from '../input/keyUse'
 import type { TouchSurroundings } from '../input/touchTracker'
 import { useGridMenu } from '../player/useGridMenu'
 import { useMessages } from '../i18n/locale'
@@ -60,15 +61,7 @@ const { tiles, tileSize, fontSize, focused } = menu
 onMounted(() => menu.moveFocusTo(props.start))
 
 function onKeydown(event: KeyboardEvent) {
-    const use = menu.pressKey({ key: event.key, code: event.code })
-
-    if (use !== 'unused') {
-        event.preventDefault()
-    }
-
-    if (use === 'kept') {
-        event.stopPropagation()
-    }
+    applyKeyUse(event, menu.pressKey({ key: event.key, code: event.code }))
 }
 
 function onTileButton(event: MouseEvent, number: number | null) {

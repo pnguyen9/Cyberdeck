@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
+import { useTemplateRef } from 'vue'
 import { useKeyName } from '../input/useKeyName'
-import { useLocale, useMessages } from '../i18n/locale'
+import { useMessages } from '../i18n/locale'
 import { saveLoadMessages } from '../i18n/saveLoadMessages'
 import { keepScrollingKeys, useDialogFocus } from '../app/useDialogFocus'
 import type { SlotSummary } from '../player/useSaves'
@@ -10,7 +10,7 @@ import type { SlotSummary } from '../player/useSaves'
  * - `file`: the playthrough as a file to download, when saving.
  * - `showsKeys`: the close button shows its key, as the player's settings ask.
  */
-const props = defineProps<{
+defineProps<{
     mode: 'save' | 'load'
     slots: SlotSummary[]
     file?: { url: string; name: string } | null
@@ -18,22 +18,8 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: []; pick: [slot: string] }>()
 
-const locale = useLocale()
 const text = useMessages(saveLoadMessages)
 const escapeKey = useKeyName('Escape')
-const dateFormat = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short' }))
-/** Each slot with the date of its save, if any, as the player's language writes it. */
-const shownSlots = computed(() =>
-    props.slots.map(summary => ({
-        ...summary,
-        savedOn: summary.save === null ? null : dateFormat.value.format(new Date(summary.save.savedAt)),
-    })))
-
-/** Saving goes into any manual slot. Loading needs a save, and never writes the autosave. */
-function isEnabled(summary: SlotSummary): boolean {
-    return props.mode === 'save' ? summary.slot !== 'auto' : summary.save !== null
-}
-
 /** The panel opens on the first slot that can be picked. With none, it opens on its Close button. */
 const slotButtons = useTemplateRef<HTMLButtonElement[]>('slotButtons')
 const closeButton = useTemplateRef<HTMLButtonElement>('closeButton')
@@ -60,11 +46,11 @@ useDialogFocus(() => slotButtons.value?.find(button => !button.disabled) ?? clos
         </header>
         <div class="slots">
             <button
-                v-for="summary in shownSlots"
+                v-for="summary in slots"
                 ref="slotButtons"
                 :key="summary.slot"
                 class="slot"
-                :disabled="!isEnabled(summary)"
+                :disabled="!summary.isEnabled"
                 @click="emit('pick', summary.slot)"
             >
                 <img

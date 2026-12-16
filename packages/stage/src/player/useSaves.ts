@@ -3,7 +3,7 @@
  * from, the playthrough as a file to download, and resuming a save.
  */
 
-import { onScopeDispose, ref, shallowRef, watch, type Ref } from 'vue'
+import { computed, onScopeDispose, shallowRef, watch, type Ref } from 'vue'
 import {
     safeFileName,
     stateFromSave,
@@ -68,14 +68,24 @@ export interface SavesDependencies {
     /** Why saving and loading are locked, as the player is told. */
     lockedNote: () => string | null
     messages: () => SavesMessages
+    /** The language of the screens, which writes the dates of the saves. */
+    locale: () => string
     showNotice: (message: string) => void
 }
 
-/** A slot of the Save or Load panel, with the save it holds, if any. */
-export interface SlotSummary {
+/** A slot as read, with the save it holds, if any. */
+interface ReadSlot {
     slot: string
     label: string
     save: SaveData | null
+}
+
+/** A slot of the Save or Load panel, with the save it holds, if any. */
+export interface SlotSummary extends ReadSlot {
+    /** The date of its save, as the language of the screens writes it. Null without a save. */
+    savedOn: string | null
+    /** Saving goes into any manual slot. Loading needs a save, and never writes the autosave. */
+    isEnabled: boolean
 }
 
 export interface Saves {
@@ -107,7 +117,17 @@ export function saveFileName(gameName: string, date: Date): string {
 export function useSaves(dependencies: SavesDependencies): Saves {
     const { runtime, story, saveStore, progress, playback, panels, messages, showNotice } = dependencies
     const { openPanel } = panels
-    const slotSummaries = ref<SlotSummary[]>([])
+    const readSlots = shallowRef<{ mode: 'save' | 'load'; slots: ReadSlot[] }>({ mode: 'save', slots: [] })
+    const slotSummaries = computed<SlotSummary[]>(() => {
+        const { mode, slots } = readSlots.value
+        const dateFormat = new Intl.DateTimeFormat(dependencies.locale(), { dateStyle: 'medium', timeStyle: 'short' })
+
+        return slots.map(read => ({
+            ...read,
+            savedOn: read.save === null ? null : dateFormat.format(new Date(read.save.savedAt)),
+            isEnabled: mode === 'save' ? read.slot !== AUTOSAVE_SLOT : read.save !== null,
+        }))
+    })
     const saveFile = shallowRef<SaveFile | null>(null)
     /** Autosaves are chained: a picture slow to draw never lets an older autosave land over a newer one. */
     let autosaving: Promise<void> = Promise.resolve()
@@ -160,13 +180,13 @@ export function useSaves(dependencies: SavesDependencies): Saves {
         isOpeningSlots = true
 
         try {
-            await readSlots(mode)
+            await readSlotsFor(mode)
         } finally {
             isOpeningSlots = false
         }
     }
 
-    async function readSlots(mode: 'save' | 'load') {
+    async function readSlotsFor(mode: 'save' | 'load') {
         const gameId = story().project.id
 
         if (mode === 'save') {
@@ -183,9 +203,10 @@ export function useSaves(dependencies: SavesDependencies): Saves {
             ...MANUAL_SLOTS.map(slot => ({ slot, label: messages().slot(slot) })),
         ]
 
-        slotSummaries.value = await Promise.all(
-            slots.map(async summary => ({ ...summary, save: await saveStore().read(gameId, summary.slot) })),
-        )
+        readSlots.value = {
+            mode,
+            slots: await Promise.all(slots.map(async read => ({ ...read, save: await saveStore().read(gameId, read.slot) }))),
+        }
         panels.open(mode)
     }
 

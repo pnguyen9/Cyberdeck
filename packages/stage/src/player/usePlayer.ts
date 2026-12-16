@@ -43,7 +43,7 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
 
 /** The player, which starts the game or resumes the save once its screen is drawn. */
 export function usePlayer(options: PlayerOptions) {
-    const { props, settings } = options
+    const { props } = options
     const surroundings = usePlayerSurroundings()
     const game = usePlayerGame(options, surroundings, usePictureSurroundings(), () => controls.input)
     const fullscreen = useFullscreen(() => game.showNotice(game.text.value.fullscreenUnavailable))
@@ -60,9 +60,7 @@ export function usePlayer(options: PlayerOptions) {
         visibleLength: playback.visibleLength, isTypingComplete: playback.isTypingComplete, isAuto: playback.isAuto, isSkipping: playback.isSkipping,
         titleCard: playback.titleCard, choiceTime: playback.choiceTime, errorMessage: playback.errorMessage, isGameLocked: playback.isGameLocked,
         canGoBackNow: playback.canGoBackNow, isHudShown: playback.isHudShown, goBack: playback.goBack, toggleSkipping: playback.toggleSkipping,
-        playingVideo: cues.playingVideo, endVideo: cues.endVideo,
-        /** The stage's music, silent while a video plays its own sound. */
-        musicVolume: computed(() => cues.playingVideo.value === null ? settings.value.musicVolume : 0),
+        playingVideo: cues.playingVideo, endVideo: cues.endVideo, musicVolume: cues.musicVolume,
         lockedNote: screen.lockedNote, announcement: screen.announcement, endingName: screen.endingName, endWords: screen.endWords,
         speakerName: screen.speakerName, speakerX: screen.speakerX, pageStyles: screen.pageStyles, fullScreenPages: screen.fullScreenPages,
         boxClasses: screen.boxClasses, boxFrame: screen.boxFrame, plateFrame: screen.plateFrame, pagePlate: screen.pagePlate,

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, useTemplateRef, watch } from 'vue'
-import { describeInput, firstKeyOf, type Bindings, type PlayerAction } from '../input/bindings'
+import { describeInput, menuKeys, type Bindings } from '../input/bindings'
 import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
@@ -44,12 +44,8 @@ const locale = useLocale()
 const keyboardLayout = useKeyboardLayout()
 const text = useMessages(playerMessages)
 
-/** The key a button shows beside its name, when the player asks for keys. Empty for none. */
-function menuKey(action: PlayerAction): string {
-    const key = props.showsKeys ? firstKeyOf(props.bindings, action) : undefined
-
-    return key === undefined ? '' : describeInput(key, locale.value, keyboardLayout.value)
-}
+/** The key each button shows beside its name, when the player asks for keys. Empty for none. */
+const menuKey = computed(() => menuKeys(props.bindings, props.showsKeys, input => describeInput(input, locale.value, keyboardLayout.value)))
 
 /**
  * What ☰ tells screen readers: whether auto mode or skipping moves the story. Its glow shows the same
@@ -87,45 +83,45 @@ watch(() => props.isFolded, isFolded => {
                 :disabled="!canGoBack"
                 @click.stop="emit('back')"
             >{{ text.back }}<kbd
-                v-if="menuKey('back')"
+                v-if="menuKey.back"
                 class="stage-key"
                 aria-hidden="true"
-            >{{ menuKey('back') }}</kbd></button>
+            >{{ menuKey.back }}</kbd></button>
             <button
                 class="quick-button"
                 @click.stop="emit('log')"
             >{{ text.log }}<kbd
-                v-if="menuKey('log')"
+                v-if="menuKey.log"
                 class="stage-key"
                 aria-hidden="true"
-            >{{ menuKey('log') }}</kbd></button>
+            >{{ menuKey.log }}</kbd></button>
             <button
                 v-if="isJournalOffered"
                 class="quick-button"
                 @click.stop="emit('journal')"
             >{{ text.journal }}<kbd
-                v-if="menuKey('journal')"
+                v-if="menuKey.journal"
                 class="stage-key"
                 aria-hidden="true"
-            >{{ menuKey('journal') }}</kbd></button>
+            >{{ menuKey.journal }}</kbd></button>
             <button
                 class="quick-button"
                 :disabled="isGameLocked"
                 @click.stop="emit('save')"
             >{{ text.save }}<kbd
-                v-if="menuKey('save')"
+                v-if="menuKey.save"
                 class="stage-key"
                 aria-hidden="true"
-            >{{ menuKey('save') }}</kbd></button>
+            >{{ menuKey.save }}</kbd></button>
             <button
                 class="quick-button"
                 :disabled="isGameLocked"
                 @click.stop="emit('load')"
             >{{ text.load }}<kbd
-                v-if="menuKey('load')"
+                v-if="menuKey.load"
                 class="stage-key"
                 aria-hidden="true"
-            >{{ menuKey('load') }}</kbd></button>
+            >{{ menuKey.load }}</kbd></button>
             <button
                 v-if="canInspect"
                 class="quick-button"
@@ -139,37 +135,37 @@ watch(() => props.isFolded, isFolded => {
                 :aria-pressed="isAuto"
                 @click.stop="emit('auto')"
             >{{ text.auto }}<kbd
-                v-if="menuKey('auto')"
+                v-if="menuKey.auto"
                 class="stage-key"
                 aria-hidden="true"
-            >{{ menuKey('auto') }}</kbd></button>
+            >{{ menuKey.auto }}</kbd></button>
             <button
                 class="quick-button"
                 :class="{ active: isSkipping }"
                 :aria-pressed="isSkipping"
                 @click.stop="emit('skip')"
             >{{ text.skip }}<kbd
-                v-if="menuKey('skip')"
+                v-if="menuKey.skip"
                 class="stage-key"
                 aria-hidden="true"
-            >{{ menuKey('skip') }}</kbd></button>
+            >{{ menuKey.skip }}</kbd></button>
             <button
                 v-if="isMapOffered"
                 class="quick-button"
                 @click.stop="emit('map')"
             >{{ text.map }}<kbd
-                v-if="menuKey('map')"
+                v-if="menuKey.map"
                 class="stage-key"
                 aria-hidden="true"
-            >{{ menuKey('map') }}</kbd></button>
+            >{{ menuKey.map }}</kbd></button>
             <button
                 class="quick-button"
                 @click.stop="emit('settings')"
             >{{ text.settings }}<kbd
-                v-if="menuKey('settings')"
+                v-if="menuKey.settings"
                 class="stage-key"
                 aria-hidden="true"
-            >{{ menuKey('settings') }}</kbd></button>
+            >{{ menuKey.settings }}</kbd></button>
         </div>
         <button
             v-if="menuButtons !== 'always'"
@@ -181,10 +177,10 @@ watch(() => props.isFolded, isFolded => {
             @click.stop="emit('fold')"
         >
             <span aria-hidden="true">☰</span><kbd
-                v-if="menuKey('foldMenu')"
+                v-if="menuKey.foldMenu"
                 class="stage-key"
                 aria-hidden="true"
-            >{{ menuKey('foldMenu') }}</kbd>
+            >{{ menuKey.foldMenu }}</kbd>
         </button>
     </div>
 </template>

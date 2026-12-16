@@ -2222,3 +2222,17 @@ One line per task, added in the task's own commit.
   names-timed-accessibility, no-going-back, option-conditions, panel-focus, state-edit, timed-choice-pause, touch.
   For the next audit: StatePanel's name, memory and ending inputs still build their `HeldChange` in the template
   (plain forwarding); `JournalPanel.vue` keeps two doc blocks back to back before `defineProps`. Next: H2.
+- H2 done (this commit): stage small view logic. Pure tested helpers: `player/textBoxStyles.ts` (`boxStyle`,
+  `plateStyle` over a `PlatePlacement`), `gaugeLayout.ts`'s `gaugeColor`, `gaugePercent` and `gaugeCorners` (with
+  `sharesSide`), `player/fullScreenParagraphs.ts` (only the last page typed), `appLook.ts`'s `typedColour` (ColourField),
+  bindings' `menuKeys` (QuickMenu's keys as one computed), `input/keyUse.ts`'s `applyKeyUse` (GridMenu and MapView).
+  `SlotSummary` carries `savedOn` and `isEnabled` from `useSaves` (a computed over the slots read, dated in the screens'
+  language given as `locale`); the music silent during a video is `useCues`' `musicVolume`. `removeSplash` takes the
+  document from the composition roots (cyberdeck `main.ts`, datajack `App.vue`). MapView's and JournalPanel's doc
+  blocks merged. No change of behaviour. TextBox 189 → 157 lines, GaugePanel 237 → 210, FullScreenText 138 → 125,
+  SaveLoadPanel 241 → 227. Tests: 1923 (15 new). Typecheck passes; `npm run lint` 0 warnings. Web checks pass (19 run,
+  port offset 7): app-look, counters-voice-video, editor-web, full-screen-text, grid-inputs-motion, interface-size,
+  library-web, looks-auto-saves, map, map-keyboard, menu-buttons, minigame-battle, minigame-minesweeper,
+  names-timed-accessibility, panel-focus, player-settings, saves, stage-layers, touch. For the next audit: GridMenu's
+  `onTileButton` still cancels and stops its event by hand (a pointer, not a key); TextBox's props repeat
+  `PlatePlacement`'s docs. Next: H3.

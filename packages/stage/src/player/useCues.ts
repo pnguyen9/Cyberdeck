@@ -4,7 +4,7 @@
  * handed to the view, which owns the elements they move.
  */
 
-import { onScopeDispose, readonly, ref, type Ref } from 'vue'
+import { computed, onScopeDispose, readonly, ref, type Ref } from 'vue'
 import type { Cue, PlayerStep, StageCatalog, StoredPage } from '@cyberdeck/core'
 import type { PlayerSettings } from '../settings/playerSettings'
 import type { AudioPort, PlayingAudio } from './audioPort'
@@ -19,7 +19,7 @@ export interface PlayingVideo {
 export interface CuesDependencies {
     audio: AudioPort
     catalog: Pick<StageCatalog, 'soundUrl' | 'videoUrl' | 'captionsUrl'>
-    settings: () => Pick<PlayerSettings, 'soundVolume' | 'voiceVolume' | 'readAloud'>
+    settings: () => Pick<PlayerSettings, 'musicVolume' | 'soundVolume' | 'voiceVolume' | 'readAloud'>
     /** The story's language, which reads it aloud. */
     language: () => string
     step: () => PlayerStep
@@ -42,6 +42,8 @@ export interface CuesDependencies {
 export interface Cues {
     /** The video over the whole screen: the text waits until it ends, or the player passes it. */
     readonly playingVideo: Readonly<Ref<PlayingVideo | null>>
+    /** The stage's music, silent while a video plays its own sound. */
+    readonly musicVolume: Readonly<Ref<number>>
     /** Whether the line of the page, or the page read aloud, is being heard: auto mode waits for it. */
     readonly isVoicePlaying: Readonly<Ref<boolean>>
     /** Whether it was heard to its end. */
@@ -234,6 +236,7 @@ export function useCues(dependencies: CuesDependencies): Cues {
 
     return {
         playingVideo: readonly(playingVideo),
+        musicVolume: computed(() => playingVideo.value === null ? settings().musicVolume : 0),
         isVoicePlaying: readonly(isVoicePlaying),
         wasVoiceHeard: readonly(wasVoiceHeard),
         playCues,

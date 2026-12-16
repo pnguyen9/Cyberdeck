@@ -5,6 +5,7 @@ import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages } from '../i18n/locale'
 import { mapMessages } from '../i18n/mapMessages'
 import { describeInput, isPlainKeyPress, type InputBinding } from '../input/bindings'
+import { applyKeyUse } from '../input/keyUse'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { useSystemLessMotion } from '../settings/lessMotion'
 import { useMediaQueries } from '../app/mediaQuery'
@@ -23,8 +24,8 @@ import MapPointCard from './MapPointCard.vue'
  * - `everyPath`: the map explored from the story for its author, whole or in part, in place of the
  *   paths played. Its points tell all their values.
  * - `switchLabel`: a button to show the other map.
+ * - `closeInputs`: the player's inputs for the map, which close it as they open it.
  */
-/** `closeInputs`: the player's inputs for the map, which close it as they open it. */
 const props = defineProps<{
     story: PlayableStory
     progress: ProgressData
@@ -107,13 +108,7 @@ function onCardKeydown(event: KeyboardEvent, node: MapNode) {
         isOnCard: event.target === event.currentTarget,
     })
 
-    if (use !== 'unused') {
-        event.preventDefault()
-    }
-
-    if (use === 'kept') {
-        event.stopPropagation()
-    }
+    applyKeyUse(event, use)
 }
 
 function onScreenKeydown(event: KeyboardEvent) {

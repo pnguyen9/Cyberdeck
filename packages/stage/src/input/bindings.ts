@@ -125,6 +125,20 @@ export function firstKeyOf(bindings: Bindings, action: PlayerAction): InputBindi
     return bindings[action].find(binding => binding.type === 'key')
 }
 
+/**
+ * The key each action's menu button shows beside its name: its first key, named by `nameOf`. Empty
+ * for an action without one, and for all of them while the player does not ask for keys.
+ */
+export function menuKeys(bindings: Bindings, showsKeys: boolean, nameOf: (input: InputBinding) => string): Record<PlayerAction, string> {
+    const keyOf = (action: PlayerAction) => {
+        const key = showsKeys ? firstKeyOf(bindings, action) : undefined
+
+        return key === undefined ? '' : nameOf(key)
+    }
+
+    return Object.fromEntries(PLAYER_ACTIONS.map(action => [action, keyOf(action)])) as Record<PlayerAction, string>
+}
+
 /** The everyday action an input does, or with `onGrid`, the grid's action. */
 function findAction(bindings: Bindings, matches: (binding: InputBinding) => boolean, onGrid = false): PlayerAction | null {
     const actions = (Object.keys(bindings) as PlayerAction[]).filter(action => isGridAction(action) === onGrid)

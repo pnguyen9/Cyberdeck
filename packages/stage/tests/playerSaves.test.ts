@@ -180,6 +180,7 @@ function savesOver(options: { store?: SaveStore; isLocked?: boolean } = {}) {
         panels,
         lockedNote: () => 'Locked.',
         messages: () => playerMessages.en,
+        locale: () => 'en',
         showNotice: message => notices.push(message),
     }))
 
@@ -226,7 +227,20 @@ describe('saves', () => {
 
         await saves.openSlots('load')
         expect(openPanel.value).toBe('load')
-        expect(saves.slotSummaries.value[0]).toEqual({ slot: AUTOSAVE_SLOT, label: 'Autosave', save: null })
+        expect(saves.slotSummaries.value[0]).toEqual({ slot: AUTOSAVE_SLOT, label: 'Autosave', save: null, savedOn: null, isEnabled: false })
+    })
+
+    it('lists every manual slot as open to saving, and only slots holding a save as open to loading, dated', async () => {
+        const { saves } = savesOver()
+
+        await saves.openSlots('save')
+        expect(saves.slotSummaries.value.map(summary => summary.isEnabled)).toEqual([true, true, true, true, true, true])
+        await saves.pickSlot('2')
+        await saves.openSlots('load')
+        expect(saves.slotSummaries.value.map(summary => summary.isEnabled)).toEqual([false, false, true, false, false, false, false])
+        expect(saves.slotSummaries.value[2]?.savedOn).toBe(
+            new Intl.DateTimeFormat('en', { dateStyle: 'medium', timeStyle: 'short' }).format(NOW),
+        )
     })
 
     it('opens no panel while a lock holds the game', async () => {

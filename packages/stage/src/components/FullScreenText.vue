@@ -2,7 +2,7 @@
 import { computed, useTemplateRef } from 'vue'
 import { useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
-import { textRuns, type StyledPart } from '../textRuns'
+import { fullScreenParagraphs, type FullScreenTextPage } from '../player/fullScreenParagraphs'
 import { useDialogFocus } from '../app/useDialogFocus'
 
 /**
@@ -10,26 +10,13 @@ import { useDialogFocus } from '../app/useDialogFocus'
  * one typed as the text box would.
  */
 const props = defineProps<{
-    pages: readonly {
-        id: string
-        speaker: string | null
-        speakerClasses?: readonly string[]
-        speakerColor?: string | null
-        text: string
-        styles: readonly StyledPart[]
-    }[]
+    pages: readonly FullScreenTextPage[]
     /** Characters shown of the last page. Earlier pages are complete. */
     visibleLength: number
     isComplete: boolean
 }>()
 
-const paragraphs = computed(() => props.pages.map((page, index) => ({
-    id: page.id,
-    speaker: page.speaker,
-    speakerClasses: page.speakerClasses ?? [],
-    speakerStyle: page.speakerColor == null ? undefined : { color: page.speakerColor },
-    runs: textRuns(page.text, index === props.pages.length - 1 ? props.visibleLength : page.text.length, page.styles),
-})))
+const paragraphs = computed(() => fullScreenParagraphs(props.pages, props.visibleLength))
 
 /** Text the player chose larger may run past the screen: with the focus, the arrow keys scroll it. */
 const fullText = useTemplateRef<HTMLElement>('fullText')

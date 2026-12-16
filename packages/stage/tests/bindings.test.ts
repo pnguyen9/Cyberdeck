@@ -9,8 +9,10 @@ import {
     describeInput,
     firstKeyOf,
     marksTile,
+    menuKeys,
     MOUSE_BUTTON,
     rebind,
+    type InputBinding,
 } from '../src/input/bindings'
 
 describe('bindings', () => {
@@ -100,6 +102,14 @@ describe('bindings', () => {
         ]).toEqual(['save', 'load', 'map'])
         expect(firstKeyOf(DEFAULT_BINDINGS, 'back')).toEqual({ type: 'key', code: 'ArrowLeft' })
         expect(firstKeyOf(DEFAULT_BINDINGS, 'advance')).toEqual({ type: 'key', code: 'Space' })
+    })
+
+    it('names the first key of each action for the menu, and none while keys are not shown', () => {
+        const nameOf = (input: InputBinding) => input.type === 'key' ? input.code : 'not a key'
+        const shown = menuKeys({ ...DEFAULT_BINDINGS, log: [{ type: 'wheel', direction: 'up' }] }, true, nameOf)
+
+        expect([shown.back, shown.save, shown.log]).toEqual(['ArrowLeft', 'KeyK', ''])
+        expect(Object.values(menuKeys(DEFAULT_BINDINGS, false, nameOf)).every(key => key === '')).toBe(true)
     })
 
     it('follows the letters printed on the player\'s keyboard, where the browser tells them', () => {

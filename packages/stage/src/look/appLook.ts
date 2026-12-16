@@ -176,6 +176,14 @@ export function isHexColour(value: unknown): value is string {
     return typeof value === 'string' && /^#[0-9a-f]{6}$/i.test(value)
 }
 
+/** A colour typed as `#rrggbb`, its `#` added when left out, in lower case. Null when it is no such colour. */
+export function typedColour(typed: string): string | null {
+    const trimmed = typed.trim()
+    const candidate = trimmed.startsWith('#') ? trimmed : `#${trimmed}`
+
+    return isHexColour(candidate) ? candidate.toLowerCase() : null
+}
+
 type Rgb = readonly [number, number, number]
 
 function rgbOf(hex: string): Rgb {

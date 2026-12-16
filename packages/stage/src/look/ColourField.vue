@@ -2,7 +2,7 @@
 import { computed, ref, useId, watch } from 'vue'
 import { useMessages } from '../i18n/locale'
 import { lookMessages } from '../i18n/lookMessages'
-import { isHexColour } from './appLook'
+import { typedColour } from './appLook'
 
 /** A colour picked from the system's picker, or typed as `#rrggbb` for those who would rather use the keyboard. */
 const colour = defineModel<string>({ required: true })
@@ -16,19 +16,15 @@ const typed = ref(colour.value)
 watch(colour, value => {
     typed.value = value
 })
-/** What is typed, with its `#` added when left out. */
-const candidate = computed(() => {
-    const trimmed = typed.value.trim()
-
-    return trimmed.startsWith('#') ? trimmed : `#${trimmed}`
-})
-const isValid = computed(() => isHexColour(candidate.value))
+/** The colour typed, null while what is typed is none. */
+const colourTyped = computed(() => typedColour(typed.value))
+const isValid = computed(() => colourTyped.value !== null)
 
 function onTyped(value: string) {
     typed.value = value
 
-    if (isValid.value) {
-        colour.value = candidate.value.toLowerCase()
+    if (colourTyped.value !== null) {
+        colour.value = colourTyped.value
     }
 }
 </script>

@@ -14,5 +14,5 @@ import './editor.css'
 // Pages are cut in the text box's font, so the editor opens once the browser has it.
 void Promise.all([readKeyboardLayout(browserLayoutReader(), createBrowserScheduler()), loadTextboxFont()]).then(([layout]) => {
     createApp(App).use(keyboardLayoutPlugin(layout)).mount('#app')
-    removeSplash()
+    removeSplash(document)
 })

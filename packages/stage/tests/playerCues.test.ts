@@ -49,7 +49,7 @@ function pageStep(text: string): PlayerStep {
 
 function cuesOver(options: { readAloud?: boolean } = {}) {
     const { audio, played, spoken, held } = recordingAudio()
-    const settings = { ...defaultPlayerSettings(null), soundVolume: 0.5, voiceVolume: 0.8, readAloud: options.readAloud ?? false }
+    const settings = { ...defaultPlayerSettings(null), musicVolume: 0.6, soundVolume: 0.5, voiceVolume: 0.8, readAloud: options.readAloud ?? false }
     const step = shallowRef<PlayerStep>(pageStep('Hello.'))
     const page = shallowRef<StoredPage | null>(null)
     const isSkipping = ref(false)
@@ -131,6 +131,16 @@ describe('cues', () => {
         expect(given).toEqual(['pauseTyping', 'resumeTyping'])
         cues.endVideo()
         expect(given).toEqual(['pauseTyping', 'resumeTyping'])
+    })
+
+    it('silences the music while a video plays its own sound', () => {
+        const { cues } = cuesOver()
+
+        expect(cues.musicVolume.value).toBe(0.6)
+        cues.playCues([VIDEO])
+        expect(cues.musicVolume.value).toBe(0)
+        cues.endVideo()
+        expect(cues.musicVolume.value).toBe(0.6)
     })
 
     it('hands shakes and flashes to the view', () => {

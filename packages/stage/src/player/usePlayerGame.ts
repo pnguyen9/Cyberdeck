@@ -1,6 +1,6 @@
 import { computed, ref } from 'vue'
 import { isMissingChapters } from '@cyberdeck/core'
-import { useMessages } from '../i18n/locale'
+import { useLocale, useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
 import { storyLocale, storyMessages } from '../i18n/storyMessages'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
@@ -34,6 +34,7 @@ export function usePlayerGame(
 ) {
     const { props, settings, parts } = options
     const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed, page: playerPage } = surroundings
+    const locale = useLocale()
     const text = useMessages(playerMessages)
     /** The end screen speaks the game's language, whoever plays it. */
     const storyText = computed(() => storyMessages[storyLocale(props.story.project)])
@@ -135,6 +136,7 @@ export function usePlayerGame(
         panels,
         lockedNote: () => screen.lockedNote.value,
         messages: () => text.value,
+        locale: () => locale.value,
         showNotice,
     })
     const { autosave, resume } = saves

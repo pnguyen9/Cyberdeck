@@ -10,8 +10,9 @@ import { useJournalPanel } from '../player/useJournalPanel'
 /**
  * What the player holds, as far as the author shows it: the items of a bag, a counter's number, the
  * endings reached. Nothing the author did not choose to show.
+ *
+ * `showsKeys`: the close button shows its key, as the player's settings ask.
  */
-/** `showsKeys`: the close button shows its key, as the player's settings ask. */
 const props = defineProps<{ story: PlayableStory; snapshot: PlayerSnapshot; endingIds: readonly string[]; showsKeys?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const text = useMessages(playerMessages)

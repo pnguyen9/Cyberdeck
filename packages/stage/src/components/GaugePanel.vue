@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed, shallowRef, watch } from 'vue'
-import { GAUGE_PLACES, type GaugeColor, type GaugePlace, type ShownGauge } from '@cyberdeck/core'
+import { GAUGE_PLACES, type GaugePlace, type ShownGauge } from '@cyberdeck/core'
 import { useObservedSize } from '../app/observedSize'
 import { useMessages } from '../i18n/locale'
-import { GAUGE_INSET, type GaugeStackSizes } from '../player/gaugeLayout'
+import { GAUGE_INSET, gaugeColor, gaugeCorners, gaugePercent, type GaugeStackSizes } from '../player/gaugeLayout'
 import { playerMessages } from '../i18n/playerMessages'
 
 /**
@@ -25,35 +25,8 @@ const insetStyle = {
     '--gauge-above-menu': `${String(GAUGE_INSET.aboveMenu)}px`,
 }
 
-const COLORS: Readonly<Record<GaugeColor, string>> = {
-    green: '#5fd97a',
-    blue: '#6cb8ff',
-    red: '#ff6b6b',
-    gold: '#f2c94c',
-    purple: '#b48cff',
-    pink: '#ff8cc6',
-}
-
-function colorOf(gauge: ShownGauge): string {
-    if (gauge.color !== null) {
-        return COLORS[gauge.color]
-    }
-    return gauge.share > 0.5 ? COLORS.green : gauge.share > 0.2 ? COLORS.gold : COLORS.red
-}
-
 const text = useMessages(playerMessages)
-
-const corners = computed(() => {
-    const shown = GAUGE_PLACES
-        .map(place => ({ place, gauges: props.gauges.filter(gauge => gauge.place === place) }))
-        .filter(corner => corner.gauges.length > 0)
-    const sideOf = (place: string) => place.split(' ')[1]
-
-    return shown.map(corner => ({
-        ...corner,
-        sharesSide: shown.some(other => other !== corner && sideOf(other.place) === sideOf(corner.place)),
-    }))
-})
+const corners = computed(() => gaugeCorners(props.gauges))
 
 /** The stack drawn in each corner, null while its corner shows none, measured as it grows or shrinks. */
 const stacks = GAUGE_PLACES.map(place => {
@@ -104,9 +77,9 @@ function keepCorner(place: GaugePlace, element: unknown) {
                 :aria-label="gauge.label"
                 aria-valuemin="0"
                 aria-valuemax="100"
-                :aria-valuenow="Math.round(gauge.share * 100)"
+                :aria-valuenow="gaugePercent(gauge)"
                 :aria-valuetext="gauge.numbers === null
-                    ? text.gaugePercent(Math.round(gauge.share * 100))
+                    ? text.gaugePercent(gaugePercent(gauge))
                     : text.gaugeNumbers(gauge.numbers.held, gauge.numbers.maximum)"
             >
                 <div class="heading">
@@ -119,7 +92,7 @@ function keepCorner(place: GaugePlace, element: unknown) {
                 <div class="track">
                     <div
                         class="fill"
-                        :style="{ transform: `scaleX(${gauge.share})`, background: colorOf(gauge) }"
+                        :style="{ transform: `scaleX(${gauge.share})`, background: gaugeColor(gauge) }"
                     />
                 </div>
             </div>
