@@ -1,4 +1,9 @@
-import { EFFECT_DEFAULTS, type Cue } from '@cyberdeck/core'
+/**
+ * The stage's own movements as the page plays them: a shake of the scene, a flash over it, and the
+ * characters entering and leaving.
+ */
+
+import { EFFECT_DEFAULTS, type Cue, type ResolvedAnimation } from '@cyberdeck/core'
 
 /** The cues that move the stage itself: a shake of the scene, a flash over it. */
 export type StageEffectCue = Extract<Cue, { type: 'shake' | 'flash' }>
@@ -45,4 +50,48 @@ export function flashAnimation(cue: Extract<Cue, { type: 'flash' }>, lessMotion:
         ],
         options: { duration: lessMotion ? Math.max(durationMs, SOFT_FLASH.minimumMs) : durationMs, easing: 'ease-out' },
     }
+}
+
+/** Far enough for a character to start or end outside the stage, wherever it stands. */
+const SLIDE_DISTANCE = '1920px'
+const AT_PLACE = 'translateX(-50%)'
+const FROM_LEFT = `translateX(calc(-50% - ${SLIDE_DISTANCE}))`
+const FROM_RIGHT = `translateX(calc(-50% + ${SLIDE_DISTANCE}))`
+
+/** Keyframes of an animation as it plays on entrance. Exits play them backwards. */
+function keyframesOf(animation: ResolvedAnimation): Keyframe[] | null {
+    switch (animation.kind) {
+        case 'instant':
+            return null
+        case 'fade':
+            return [{ opacity: 0 }, { opacity: 1 }]
+        case 'slide-from-left':
+        case 'slide-to-left':
+            return [{ transform: FROM_LEFT }, { transform: AT_PLACE }]
+        case 'slide-from-right':
+        case 'slide-to-right':
+            return [{ transform: FROM_RIGHT }, { transform: AT_PLACE }]
+    }
+}
+
+function characterAnimation(animation: ResolvedAnimation | undefined, direction: 'normal' | 'reverse'): StageAnimation | null {
+    const keyframes = animation === undefined ? null : keyframesOf(animation)
+
+    if (animation === undefined || keyframes === null || animation.durationMs === 0) {
+        return null
+    }
+    return {
+        keyframes,
+        options: { duration: animation.durationMs, easing: direction === 'normal' ? 'ease-out' : 'ease-in', direction },
+    }
+}
+
+/** A character coming onto the stage, easing to its place. Null when it appears at once. */
+export function entranceAnimation(animation: ResolvedAnimation | undefined): StageAnimation | null {
+    return characterAnimation(animation, 'normal')
+}
+
+/** A character leaving the stage: its way in played backwards, gathering speed. Null when it goes at once. */
+export function exitAnimation(animation: ResolvedAnimation | undefined): StageAnimation | null {
+    return characterAnimation(animation, 'reverse')
 }

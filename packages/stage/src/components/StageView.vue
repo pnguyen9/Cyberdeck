@@ -1,70 +1,37 @@
 <script setup lang="ts">
-import type { ResolvedAnimation, StageCatalog, StageState } from '@cyberdeck/core'
+import type { StageCatalog, StageState } from '@cyberdeck/core'
 import type { Scheduler } from '../playback/timers'
 import StagePicture from './StagePicture.vue'
 import { usePictureSurroundings } from '../player/pictureSurroundings'
+import { usePlayerSurroundings } from '../player/playerSurroundings'
+import type { StageAnimation } from '../player/stageEffects'
 import { useStageView } from '../player/useStageView'
 
 const props = defineProps<{ stage: StageState; catalog: StageCatalog; scheduler: Scheduler }>()
 const { feet } = usePictureSurroundings()
-const { background, characters, transition, illustration, silentMusicName } = useStageView({
+const { elements } = usePlayerSurroundings()
+const { background, characters, transition, illustration, silentMusicName, entranceOf, exitOf } = useStageView({
     stage: () => props.stage,
     catalog: () => props.catalog,
     scheduler: props.scheduler,
     feet,
 })
 
-/** Far enough for a character to start or end outside the stage, wherever it stands. */
-const SLIDE_DISTANCE = '1920px'
-
-const AT_PLACE = 'translateX(-50%)'
-const FROM_LEFT = `translateX(calc(-50% - ${SLIDE_DISTANCE}))`
-const FROM_RIGHT = `translateX(calc(-50% + ${SLIDE_DISTANCE}))`
-
-/** Keyframes of an animation as it plays on entrance. Exits play them backwards. */
-function keyframesOf(animation: ResolvedAnimation): Keyframe[] | null {
-    switch (animation.kind) {
-        case 'instant':
-            return null
-        case 'fade':
-            return [{ opacity: 0 }, { opacity: 1 }]
-        case 'slide-from-left':
-        case 'slide-to-left':
-            return [{ transform: FROM_LEFT }, { transform: AT_PLACE }]
-        case 'slide-from-right':
-        case 'slide-to-right':
-            return [{ transform: FROM_RIGHT }, { transform: AT_PLACE }]
-    }
-}
-
-function play(element: Element, animation: ResolvedAnimation | undefined, direction: 'normal' | 'reverse', done: () => void) {
-    const keyframes = animation === undefined ? null : keyframesOf(animation)
-
-    if (animation === undefined || keyframes === null || animation.durationMs === 0) {
+function play(element: Element, animation: StageAnimation | null, done: () => void) {
+    if (animation === null) {
         done()
-        return
+    } else {
+        void elements.animate(element, animation).then(done)
     }
-    const running = element.animate(keyframes, {
-        duration: animation.durationMs,
-        easing: direction === 'normal' ? 'ease-out' : 'ease-in',
-        direction,
-    })
-
-    running.onfinish = done
-    running.oncancel = done
 }
 
-/** Characters enter and leave as the text says. The stage state keeps how. */
+/** Characters enter and leave as the text says. Each element carries the character it draws. */
 function onEnter(element: Element, done: () => void) {
-    const characterId = (element as HTMLElement).dataset.characterId
-
-    play(element, props.stage.characters.find(onStage => onStage.characterId === characterId)?.entrance, 'normal', done)
+    play(element, entranceOf((element as HTMLElement).dataset.characterId ?? ''), done)
 }
 
 function onLeave(element: Element, done: () => void) {
-    const characterId = (element as HTMLElement).dataset.characterId ?? ''
-
-    play(element, props.stage.departures[characterId], 'reverse', done)
+    play(element, exitOf((element as HTMLElement).dataset.characterId ?? ''), done)
 }
 </script>
 

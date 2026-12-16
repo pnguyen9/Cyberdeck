@@ -1,5 +1,6 @@
 import { required } from '@cyberdeck/core'
 import type { DecodedAnimation, PictureDecoder } from '../player/animatedPictures'
+import type { PictureCanvasPort } from '../player/pictureSurroundings'
 import type { PixelReader } from '../player/spriteFeet'
 
 /** A frame said to last no time at all, as many GIFs are, lasts what browsers give it. */
@@ -121,4 +122,17 @@ export const browserPixelReader: PixelReader = async (url, maxHeight) => {
     }
     context.drawImage(image, 0, 0, width, height)
     return { pixels: context.getImageData(0, 0, width, height).data, width, height }
+}
+
+/** Frames drawn on the canvas's own 2D context. */
+export const browserPictureCanvas: PictureCanvasPort = {
+    drawFrame: (canvas, animation, frameIndex) => {
+        const context = canvas?.getContext('2d')
+
+        if (context == null) {
+            return
+        }
+        context.clearRect(0, 0, animation.width, animation.height)
+        context.drawImage(required(animation.frames[frameIndex], 'frame').bitmap, 0, 0)
+    },
 }

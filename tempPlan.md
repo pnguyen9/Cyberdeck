@@ -2027,3 +2027,20 @@ One line per task, added in the task's own commit.
   partial-game, player-settings, preview-map, profile-export, samples-shelf, saves, scrollbars, sounds, styles,
   timed-choice-pause, touch. Desktop checks it reaches (settings in a game, the map), not judged on this PC:
   library-desktop, profiles-desktop. Next: audit again, the phase A gate.
+- G1 done (this commit): the stage's media played through presenters and ports. `StagePicture.vue`'s playback (the
+  frames on the scheduler, the rounds, the last frame held, less motion, the picture before kept until the next is
+  ready, a stale load let go, the release as it goes) as a tested `player/useStagePicture.ts`, drawing through a
+  `PictureCanvasPort` (`drawFrame`) given in the picture surroundings (`browserPictureCanvas` in both `App.vue`); the
+  view keeps the canvas ref and renders. `keyframesOf` into `player/stageEffects.ts` as `entranceAnimation` and
+  `exitAnimation` (pure, tested), looked up per character by `useStageView`'s `entranceOf`/`exitOf`;
+  `PlayerElementsPort.animate` resolves once the animation finishes or is called off, so StageView's entrances and
+  exits and StageLayers' shake and flash go through it alone. `MusicPlayer.vue` plays through `playMusic` on the port
+  (track kept when it is already set, null pauses, a refused play left for the next track); its volume is bound in
+  the template. No change of behaviour. StagePicture 132 → 51 lines, StageView 356 → 323, MusicPlayer 40 → 30.
+  Tests: 1834 (16 new: picture playback, less motion, stale and replaced pictures, release, the canvas; entrances and
+  exits; the port's finished animation and music). Typecheck passes; `npx eslint .` 0 errors, 0 warnings. Web checks
+  pass (25 run, port offset 193): animated-picture, animations, app-look, chips, counters-voice-video, depth,
+  full-screen-text, game-mode, grid-inputs-motion, illustrations, library-erase, library-web, looks-auto-saves,
+  minigame-battle, panel-focus, pictures-ready, player-settings, preview-from, sample-knee-deep, samples-shelf,
+  screen-effects, sounds, stage-layers, turnover, upper-body. Desktop checks it reaches (a game played, the gallery),
+  not judged on this PC: cyberdeck-desktop, library-desktop, video-desktop. Next: G2.

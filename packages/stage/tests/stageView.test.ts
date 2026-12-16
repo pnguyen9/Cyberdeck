@@ -256,3 +256,20 @@ describe('a picture turning over', () => {
         expect(timers.waitingCount()).toBe(0)
     })
 })
+
+describe('a character entering and leaving', () => {
+    it('comes in as the text says, and at once without an animation', () => {
+        const sliding = character({ entrance: { kind: 'slide-from-left', durationMs: 500, wait: false } })
+        const { view } = stageViewOver({ ...EMPTY_STAGE, characters: [sliding, character({ characterId: 'bo' })] })
+
+        expect(view.entranceOf('ada')?.options).toEqual({ duration: 500, easing: 'ease-out', direction: 'normal' })
+        expect([view.entranceOf('bo'), view.entranceOf('nobody')]).toEqual([null, null])
+    })
+
+    it('goes out as the text says it left', () => {
+        const { view } = stageViewOver({ ...EMPTY_STAGE, departures: { ada: { kind: 'fade', durationMs: 300, wait: false } } })
+
+        expect(view.exitOf('ada')?.options).toEqual({ duration: 300, easing: 'ease-in', direction: 'reverse' })
+        expect(view.exitOf('bo')).toBeNull()
+    })
+})

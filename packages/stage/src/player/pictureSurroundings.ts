@@ -1,7 +1,7 @@
 import type { StageCatalog, StageState } from '@cyberdeck/core'
 import { inject, provide, type InjectionKey } from 'vue'
 import type { Scheduler } from '../playback/timers'
-import type { AnimatedPictures } from './animatedPictures'
+import type { AnimatedPictures, DecodedAnimation } from './animatedPictures'
 import type { SpriteFeet } from './spriteFeet'
 
 /**
@@ -10,12 +10,20 @@ import type { SpriteFeet } from './spriteFeet'
  */
 export type StagePictures = (stage: StageState, catalog: StageCatalog, knownFeet: SpriteFeet['known']) => Promise<string | null>
 
+/** Where an animated picture's frames are drawn: the browser's canvas in the applications. */
+export interface PictureCanvasPort {
+    /** Draws one frame of the picture over the canvas, clearing what was there. Nothing while there is no canvas. */
+    drawFrame: (canvas: HTMLCanvasElement | null, animation: DecodedAnimation, frameIndex: number) => void
+}
+
 /**
- * What every picture of an application draws with: the pictures decoded so far, the timers that play
- * their frames, where the sprites' feet are, and the pictures of the stage kept with saves.
+ * What every picture of an application draws with: the pictures decoded so far, the canvas their
+ * frames are drawn on, the timers that play them, where the sprites' feet are, and the pictures of the
+ * stage kept with saves.
  */
 export interface PictureSurroundings {
     pictures: AnimatedPictures
+    canvas: PictureCanvasPort
     feet: SpriteFeet
     scheduler: Scheduler
     stagePictures: StagePictures

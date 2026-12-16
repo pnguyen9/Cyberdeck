@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import {
     browserAuthorStyles,
+    browserPictureCanvas,
     browserPictureDecoder,
     browserPixelReader,
     createAnimatedPictures,
@@ -66,6 +67,7 @@ const scheduler = createBrowserScheduler()
 providePageTime({ now, scheduler, nextFrame: nextBrowserFrame })
 providePictureSurroundings({
     pictures: createAnimatedPictures(scheduler, browserPictureDecoder),
+    canvas: browserPictureCanvas,
     feet: createSpriteFeet(browserPixelReader),
     scheduler,
     stagePictures: createBrowserStagePictures(),

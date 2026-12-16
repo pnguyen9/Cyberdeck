@@ -20,7 +20,7 @@ function fakeSurroundings(): PlayerSurroundings {
         authorStyles: () => ({ setCss: () => {}, loadFonts: () => Promise.resolve(), remove: () => {} }),
         newSeed: () => 0,
         page: { listenToInputs: () => () => {}, onHidden: () => () => {}, takeNextInput: () => () => {}, isOnControl: () => false },
-        elements: { animate: () => {}, playVideo: () => Promise.resolve() },
+        elements: { animate: () => Promise.resolve(), playVideo: () => Promise.resolve(), playMusic: () => {} },
     }
 }
 

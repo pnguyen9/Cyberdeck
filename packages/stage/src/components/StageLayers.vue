@@ -32,7 +32,7 @@ const musicUrl = computed(() => props.stage.musicId === null ? null : props.cata
 
 function animateElement(element: HTMLElement | null, animation: StageAnimation) {
     if (element !== null) {
-        elements.animate(element, animation)
+        void elements.animate(element, animation)
     }
 }
 

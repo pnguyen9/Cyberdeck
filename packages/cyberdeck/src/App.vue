@@ -2,6 +2,7 @@
 import type { Environment } from '@cyberdeck/core'
 import {
     browserAuthorStyles,
+    browserPictureCanvas,
     browserPictureDecoder,
     browserPixelReader,
     createAnimatedPictures,
@@ -58,6 +59,7 @@ const clock = createBrowserClock()
 
 providePictureSurroundings({
     pictures: createAnimatedPictures(scheduler, browserPictureDecoder),
+    canvas: browserPictureCanvas,
     feet: createSpriteFeet(browserPixelReader),
     scheduler,
     stagePictures: createBrowserStagePictures(),

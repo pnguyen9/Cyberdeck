@@ -1,14 +1,14 @@
 /**
  * What the stage draws of its state: the background or its placeholder, the characters placed at
  * their depth, the pictures turning over, the transition between backgrounds, the illustration and
- * the music without a file. The keyframes of entrances and exits stay with the view, which owns the
- * elements they move.
+ * the music without a file, and how each character enters and leaves.
  */
 
 import { computed, onScopeDispose, ref, watch, type ComputedRef } from 'vue'
 import { effectiveFacing, withoutEntry, type StageCatalog, type StageState } from '@cyberdeck/core'
 import type { ScheduledTask, Scheduler } from '../playback/timers'
 import { feetOrigin, type SpriteFeet } from './spriteFeet'
+import { entranceAnimation, exitAnimation, type StageAnimation } from './stageEffects'
 
 export interface StageViewDependencies {
     stage: () => StageState
@@ -56,6 +56,10 @@ export interface StageView {
     illustration: ComputedRef<StagePictureShown | null>
     /** The music's name while it has no file to be heard. */
     silentMusicName: ComputedRef<string | null>
+    /** How the character on the stage comes in, as the text says. Null when it appears at once. */
+    entranceOf: (characterId: string) => StageAnimation | null
+    /** How the character that left goes out, as the text says. Null when it goes at once. */
+    exitOf: (characterId: string) => StageAnimation | null
 }
 
 /** Until a file is given, each background name gets its own colours. */
@@ -277,5 +281,7 @@ export function useStageView(dependencies: StageViewDependencies): StageView {
 
             return musicId === null || catalog().musicUrl(musicId) !== null ? null : catalog().musicName(musicId)
         }),
+        entranceOf: characterId => entranceAnimation(stage().characters.find(onStage => onStage.characterId === characterId)?.entrance),
+        exitOf: characterId => exitAnimation(stage().departures[characterId]),
     }
 }
