@@ -1,6 +1,6 @@
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
-import { createDocumentStarter, type DocumentKind } from '../../src/projects/documentStarter'
+import { createDocumentStarter } from '../../src/projects/documentStarter'
 import { createEditorPreview } from '../../src/projects/editorPreview'
 import { createNewProject, OpenProject } from '../../src/projects/openProject'
 import type { PreviewNote } from '../../src/projects/projectExport'
@@ -20,7 +20,12 @@ async function modelOfNewProject() {
     return createProjectModel(open, error => `Failed: ${error instanceof Error ? error.message : String(error)}`)
 }
 
-const titleOf = (kind: DocumentKind, number: number) => `${kind === 'chapter' ? 'Chapter' : 'Scene'} ${String(number)}`
+/** The starter's titles, and its message saying a document is ready. */
+const starterMessages = {
+    newChapterTitle: (number: number) => `Chapter ${String(number)}`,
+    newSceneTitle: (number: number) => `Scene ${String(number)}`,
+    documentStarted: (title: string) => `${title} is ready`,
+}
 
 describe('project model', () => {
     it('shows the project as stored after a change, with the message it succeeded with', async () => {
@@ -66,8 +71,7 @@ describe('document starter', () => {
             model,
             open: model.open,
             navigation: { openStoryboard: chapterId => opened.push(chapterId) },
-            titleOf,
-            startedMessage: title => `${title} is ready`,
+            messages: () => starterMessages,
         })
 
         return { model, opened, starter }
@@ -100,8 +104,7 @@ describe('document starter', () => {
             model,
             open: { addEmptyDocument: () => Promise.reject(new Error('read only')) },
             navigation: { openStoryboard: chapterId => opened.push(chapterId) },
-            titleOf,
-            startedMessage: title => `${title} is ready`,
+            messages: () => starterMessages,
         })
 
         await starter.startEmptyDocument('chapter')

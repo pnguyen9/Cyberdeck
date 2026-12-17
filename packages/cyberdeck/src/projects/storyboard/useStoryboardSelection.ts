@@ -79,21 +79,26 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
      * Runs an action of the storyboard's keys. `extend` means Shift is held, which extends the selection
      * as the focus moves.
      */
-    function runAction(action: ShortcutId, extend: boolean) {
+    /**
+     * Answers an action of the board's keys, `extend` when Shift is held. False for no action and for
+     * opening the shortcuts, which the page answers.
+     */
+    function handleAction(action: ShortcutId | null, extend: boolean): boolean {
+        if (action === null || action === 'showShortcuts') {
+            return false
+        }
+
         if (isFocusStep(action)) {
             stepFocus(action, extend)
-            return
+            return true
         }
         hint.value = null
 
-        if (runEditAction(action)) {
-            return
-        }
-
         // The tree is for reading: what selects and moves belongs to the grid.
-        if (view.value === 'grid') {
+        if (!runEditAction(action) && view.value === 'grid') {
             runGridAction(action)
         }
+        return true
     }
 
     /** The actions of the grid and the tree alike. False for any other. */
@@ -296,13 +301,18 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
             if (request.kind === 'goToBoard') {
                 goToBoard()
             } else if (request.kind === 'togglePanel') {
-                board.isPanelShown.value = !board.isPanelShown.value
+                togglePanel()
             } else if (request.nodeId !== undefined) {
                 screen.focusBoard()
                 board.reveal(request.nodeId)
             }
         })
     }, { immediate: true })
+
+    /** Shows the panel beside the board, or hides it. */
+    function togglePanel() {
+        board.isPanelShown.value = !board.isPanelShown.value
+    }
 
     /** Pages and choices can be played from. The preview finds a way there. */
     function previewFocused() {
@@ -334,7 +344,8 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
     }
 
     return {
-        runAction,
+        handleAction,
+        togglePanel,
         openElement,
         goTo,
         goToBoard,

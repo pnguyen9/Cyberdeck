@@ -97,10 +97,6 @@ const previewSettings = shallowRef<PlayerSettings>(previewSettingsStore.read())
 
 watch(previewSettings, value => previewSettingsStore.write(value))
 const openProjectId = ref<string | null>(null)
-const shortcutStore = createShortcutStore(() => window.localStorage)
-
-provideShortcuts(shortcutStore)
-const { isPanelOpen } = shortcutStore
 
 provideEditorSettings(createEditorSettings(() => window.localStorage))
 
@@ -111,6 +107,11 @@ provideLanguageChoice(languageChoice)
 const locale = computed(() => localeOfChoice(languageChoice.value, page.system.languages))
 
 provideLocale(locale)
+const shortcutStore = createShortcutStore(() => window.localStorage, () => locale.value)
+
+provideShortcuts(shortcutStore)
+const { isPanelOpen } = shortcutStore
+
 watchEffect(() => {
     page.showLanguage(locale.value)
 })

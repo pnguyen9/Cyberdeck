@@ -16,7 +16,7 @@ interface Pressed {
 /** The panel, open, over a shortcut store held in memory, the keys being handed in by the test. */
 function panelOver() {
     const storage = memoryStorage()
-    const store = createShortcutStore(() => storage)
+    const store = createShortcutStore(() => storage, () => 'en')
     let hear: ((event: KeyPress) => void) | null = null
 
     store.openPanel()

@@ -11,7 +11,7 @@ import { LEFT_OUT_CHOICES, useExportTab } from './useExportTab'
 const model = useProjectModel()
 const { chapters } = model
 const { now, textboxLayout, downloadLinks } = useEditorSurroundings()
-const settings = useEditorSettings()
+const { settings, change: changeSettings } = useEditorSettings()
 const locale = useLocale()
 const text = useMessages(detailsMessages)
 const common = useMessages(commonMessages)
@@ -31,6 +31,7 @@ const {
     setIncluded,
     chooseLeftOut,
     setLanguageShipped,
+    chooseParagraphsAsWritten,
     exportStoryText,
     exportGame,
 } = useExportTab({
@@ -39,6 +40,7 @@ const {
     layout: textboxLayout,
     downloadLinks,
     paragraphsAsWritten: () => settings.value.paragraphsAsWritten,
+    changeParagraphsAsWritten: asWritten => changeSettings({ paragraphsAsWritten: asWritten }),
     locale: () => locale.value,
     messages: () => text.value,
     common: () => common.value,
@@ -151,20 +153,19 @@ const releaseField = computed({ get: () => release.value, set: editRelease })
         <p class="muted">
             {{ text.asTextIntro }}
         </p>
-        <fieldset
-            class="paragraphs"
-            @change="textDownload.forget()"
-        >
+        <fieldset class="paragraphs">
             <legend>{{ text.paragraphs }}</legend>
             <label><input
-                v-model="settings.paragraphsAsWritten"
                 type="radio"
-                :value="false"
+                name="paragraphs"
+                :checked="!settings.paragraphsAsWritten"
+                @change="chooseParagraphsAsWritten(false)"
             > {{ text.onePagePerParagraph }}</label>
             <label><input
-                v-model="settings.paragraphsAsWritten"
                 type="radio"
-                :value="true"
+                name="paragraphs"
+                :checked="settings.paragraphsAsWritten"
+                @change="chooseParagraphsAsWritten(true)"
             > {{ text.paragraphsAsWritten }}</label>
         </fieldset>
         <div class="actions">

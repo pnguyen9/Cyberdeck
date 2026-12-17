@@ -21,10 +21,11 @@ import type { ScreenRect, StoryboardScreen } from './storyboardScreen'
 import type { StoryboardBoard } from './useStoryboardBoard'
 import type { StoryboardEditing } from './useStoryboardEditing'
 
-/** The storyboard's messages that word what moving, cutting, removing and undoing did. */
+/** The storyboard's messages that word what is dragged, and what moving, cutting, removing and undoing did. */
 export type StoryboardMovesMessages = Pick<
   typeof storyboardMessages.en,
-  'cut' | 'nothingMoved' | 'removed' | 'movedToDefinitions' | 'unsavedBeforeMoving' | 'unsavedBeforeRemoving' | 'unsavedBeforeUndoing'
+  'cut' | 'draggedEntries' | 'nothingMoved' | 'removed' | 'movedToDefinitions' | 'unsavedBeforeMoving' | 'unsavedBeforeRemoving'
+  | 'unsavedBeforeUndoing'
 > & Pick<typeof commonMessages.en, 'undone' | 'undoneLast'>
 
 export interface StoryboardMovesDependencies
@@ -216,10 +217,10 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
     }
 
     /**
-     * Starts dragging the selection, or the element alone when it is not selected. Returns the count
-     * dragged, or null when nothing is.
+     * Starts dragging the selection, or the element alone when it is not selected. Returns the label
+     * of what is dragged, or null when nothing is.
      */
-    function startDrag(elementId: string): number | null {
+    function startDrag(elementId: string): string | null {
         const item = itemsById.value.get(elementId)
 
         if (item === undefined || item.element === null) {
@@ -232,7 +233,7 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
         }
         focusedId.value = elementId
         isDragging.value = true
-        return shownSelection.value.ids.length
+        return messages().draggedEntries(shownSelection.value.ids.length)
     }
 
     /** Over an element: the nodes would go on the side of it the pointer is on. */

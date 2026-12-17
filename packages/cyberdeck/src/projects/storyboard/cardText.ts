@@ -1,11 +1,22 @@
 import type { StoredChoiceOption, StoredCondition, StoredPage } from '@cyberdeck/core'
 import type { storyboardMessages } from '../../i18n/storyboardMessages'
-import type { BlockElement } from './storyboardTypes'
+import type { BlockElement, EditableEntry } from './storyboardTypes'
 
 /** The storyboard's messages that word a card, a block's marks and the tree's lines. */
 export type CardWords = Pick<
     typeof storyboardMessages.en,
-    'everyRouteEnds' | 'routesEnd' | 'neverReached' | 'neverStops' | 'loop' | 'block' | 'optionIf' | 'optionOfferedOnlyIf' | 'moreOptions'
+    | 'everyRouteEnds'
+    | 'routesEnd'
+    | 'neverReached'
+    | 'neverStops'
+    | 'loop'
+    | 'block'
+    | 'collapsedLoop'
+    | 'collapsedBranches'
+    | 'choice'
+    | 'optionIf'
+    | 'optionOfferedOnlyIf'
+    | 'moreOptions'
 >
 
 type ConditionText = (condition: StoredCondition) => string
@@ -26,6 +37,19 @@ export function unreachableMark(block: BlockElement, words: CardWords): string |
 /** A block's title, on its card and in the path above the grid: a loop's word, or a condition's first branch. */
 export function blockTitle(kind: 'condition' | 'loop', firstBranchText: string, words: CardWords): string {
     return kind === 'loop' ? words.loop : words.block(firstBranchText)
+}
+
+/** A block shown as one stacked card names its kind: a loop, or branches. */
+export function collapsedTitle(kind: 'condition' | 'loop', words: CardWords): string {
+    return kind === 'loop' ? words.collapsedLoop : words.collapsedBranches
+}
+
+/** An entry in one short line, as a block open on its branches lists it: a page's text, a choice's word, a marker's text. */
+export function entryLine(entry: EditableEntry, words: CardWords): string {
+    if (entry.type === 'marker') {
+        return entry.text
+    }
+    return entry.node.type === 'page' ? entry.node.text : words.choice
 }
 
 /** A note after a block's title, styled by its kind. */
@@ -57,11 +81,14 @@ export function stagingCount(page: StoredPage): number {
  */
 const OPTION_LINES = 3
 
-/** An option as a card shows it: its condition worded short, and the hint saying when it is offered. */
+/**
+ * An option as a card shows it: its symbol (a clock for the one taken when time runs out), its
+ * condition worded short, and the hint saying when it is offered.
+ */
 export interface CardOption {
     id: string
+    symbol: '⏱' | '›'
     text: string
-    timeout: boolean
     condition: string | null
     hint: string | undefined
 }
@@ -81,8 +108,8 @@ export function cardOptions(
 
             return {
                 id: option.id,
+                symbol: option.timeout === true ? '⏱' as const : '›' as const,
                 text: option.text,
-                timeout: option.timeout === true,
                 condition: condition === null ? null : words.optionIf(condition),
                 hint: condition === null ? undefined : words.optionOfferedOnlyIf(condition),
             }

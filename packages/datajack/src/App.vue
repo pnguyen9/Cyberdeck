@@ -40,6 +40,7 @@ import { createLanguageChoice } from './i18n/languageChoice'
 import { createDesktopLibraryStorage } from './platform/desktopLibraryStorage'
 import { GameLibrary } from './library/gameLibrary'
 import { createIndexedDbLibraryStorage } from './platform/indexedDbLibraryStorage'
+import { createOpenGameMemory } from './library/openGameMemory'
 import { createSampleRecord } from './library/sampleShelf'
 import { providePageTime } from './pageTime'
 import { DESKTOP_BRIDGE_NAME, type DesktopBridge } from '../shared/bridge'
@@ -94,8 +95,7 @@ const profileStore: ProfileStore = desktop === undefined
 const locks = createProfileLocks(() => window.localStorage, { now, hasher: browserPinHasher })
 /** What the samples' shelf installed in each profile's library. */
 const sampleRecord = createSampleRecord(() => window.localStorage)
-/** The game unfolded in each profile's library, kept while Datajack runs. */
-const openGameByProfile = new Map<string, string>()
+const openGames = createOpenGameMemory()
 const libraryStorage = desktop === undefined ? createIndexedDbLibraryStorage() : createDesktopLibraryStorage(desktop, location.origin)
 /**
  * Each profile has its own library. The profiles listed receive the games installed before profiles
@@ -269,7 +269,7 @@ onMounted(async () => {
             :save-store="saveStore"
             :profile="profile"
             :locks="locks"
-            :open-games="openGameByProfile"
+            :open-games="openGames"
             :sample-record="sampleRecord"
             :load-sample="loadSample"
             :style="zoomed(settings.interfaceScale)"

@@ -3,7 +3,17 @@ import { nextTick } from 'vue'
 import { required, type StoredChoiceOption, type StoredCondition } from '@cyberdeck/core'
 import { stopScopes } from '@cyberdeck/stage/testing'
 import { storyboardMessages } from '../../src/i18n/storyboardMessages'
-import { blockMarks, blockTitle, cardOptions, endingMark, optionsLine, stagingCount, unreachableMark } from '../../src/projects/storyboard/cardText'
+import {
+    blockMarks,
+    blockTitle,
+    cardOptions,
+    collapsedTitle,
+    endingMark,
+    entryLine,
+    optionsLine,
+    stagingCount,
+    unreachableMark,
+} from '../../src/projects/storyboard/cardText'
 import { documentTitle } from '../../src/projects/storyboard/documentTitle'
 import { addPageLabel } from '../../src/projects/storyboard/storyboardInspector'
 import { storyboardOver } from './storyboardHarness'
@@ -72,6 +82,17 @@ describe('storyboard card text', () => {
         expect(stagingCount(page)).toBe(2)
     })
 
+    it('names a stacked block by its kind, and lists a page, a choice and a marker of an open one in one line each', async () => {
+        const block = await blockOf(`${DOOR}[if: Door is Open]\nIn.\n[ending: In]\n[else]\n[choice: Door]\n> Open = Open\n> Leave = Leave\n[end]`)
+        const entries = block.branches.flatMap(branch => branch.elements).flatMap(inner => inner.kind === 'entry' ? [inner.entry] : [])
+        const marker = required(entries.find(entry => entry.type === 'marker'))
+
+        expect(collapsedTitle('loop', words)).toBe(words.collapsedLoop)
+        expect(collapsedTitle('condition', french)).toBe(french.collapsedBranches)
+        expect(entries.map(entry => entryLine(entry, words))).toEqual(['In.', marker.text, 'choice'])
+        expect(marker.text).not.toBe('')
+    })
+
     it('shows up to three options on a card, else two and how many more', () => {
         const three = cardOptions(options(3), conditionText, words)
         const five = cardOptions(options(5), conditionText, words)
@@ -82,12 +103,12 @@ describe('storyboard card text', () => {
         expect(five.more).toBe('+3 more options')
         expect(five.shown[0]).toEqual({
             id: 'option-0',
+            symbol: '›',
             text: 'Option 0',
-            timeout: false,
             condition: 'if Key is remembered',
             hint: 'Offered only if Key is remembered',
         })
-        expect(five.shown[1]).toMatchObject({ timeout: true, condition: null, hint: undefined })
+        expect(five.shown[1]).toMatchObject({ symbol: '⏱', condition: null, hint: undefined })
     })
 
     it('writes a choice\'s options on one line, their conditions in the editor\'s language', () => {

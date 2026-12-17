@@ -63,6 +63,27 @@ const GAP = 26
 const COLUMN_GAP = 34
 const PADDING = 16
 const MAXIMUM_OPTIONS_SHOWN = 4
+/** From a box's left side to its text, and from its top to its label's baseline. */
+const TEXT_INSET = 12
+const LABEL_BASELINE = 22
+
+/** A text of a box, placed by the start of its baseline. */
+export interface PlacedText {
+    text: string
+    x: number
+    y: number
+}
+
+/** Where a box writes its label, then its lines one under the other. */
+export function boxTexts(box: Pick<GraphBox, 'x' | 'y' | 'label' | 'lines'>): { label: PlacedText; lines: PlacedText[] } {
+    const left = box.x + TEXT_INSET
+    const labelY = box.y + LABEL_BASELINE
+
+    return {
+        label: { text: box.label, x: left, y: labelY },
+        lines: box.lines.map((text, lineIndex) => ({ text, x: left, y: labelY + LINE_HEIGHT * (lineIndex + 1) })),
+    }
+}
 
 /** A part of the map laid out at its own origin: where flows come in at its top and leave at its bottom. */
 interface Block {

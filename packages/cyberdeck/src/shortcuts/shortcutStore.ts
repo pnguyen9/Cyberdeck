@@ -1,8 +1,9 @@
-import { injectProvided, INSIDE_APP } from '@cyberdeck/stage'
+import { injectProvided, INSIDE_APP, type Locale } from '@cyberdeck/stage'
 import { provide, readonly, ref, shallowRef, type InjectionKey, type Ref, type ShallowRef } from 'vue'
 import {
     assignChord,
     DEFAULT_SHORTCUTS,
+    firstKeysOf,
     loadShortcuts,
     saveShortcuts,
     SHORTCUT_ACTIONS,
@@ -15,6 +16,8 @@ import {
 export interface ShortcutStore {
     shortcuts: Readonly<ShallowRef<ShortcutMap>>
     isPanelOpen: Readonly<Ref<boolean>>
+    /** The first keys of an action, as buttons and hints show them. Empty when the author removed them all. */
+    keysOf: (actionId: ShortcutId) => string
     openPanel: () => void
     closePanel: () => void
     change: (actionId: ShortcutId, chord: KeyChord) => void
@@ -22,8 +25,8 @@ export interface ShortcutStore {
     resetAll: () => void
 }
 
-/** Shortcuts kept in a `Storage` (`localStorage`). */
-export function createShortcutStore(getStorage: () => Storage): ShortcutStore {
+/** Shortcuts kept in a `Storage` (`localStorage`), their keys named in the language given. */
+export function createShortcutStore(getStorage: () => Storage, locale: () => Locale): ShortcutStore {
     const shortcuts = shallowRef<ShortcutMap>(loadShortcuts(getStorage))
     const store = (map: ShortcutMap) => {
         shortcuts.value = map
@@ -34,6 +37,7 @@ export function createShortcutStore(getStorage: () => Storage): ShortcutStore {
     return {
         shortcuts,
         isPanelOpen: readonly(isPanelOpen),
+        keysOf: actionId => firstKeysOf(shortcuts.value, actionId, locale()),
         openPanel: () => {
             isPanelOpen.value = true
         },

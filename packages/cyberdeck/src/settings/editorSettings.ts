@@ -1,5 +1,5 @@
 import { injectProvided, INSIDE_APP, readStoredJson, writeStoredJson } from '@cyberdeck/stage'
-import { provide, ref, watch, type InjectionKey, type Ref } from 'vue'
+import { provide, shallowRef, type InjectionKey, type ShallowRef } from 'vue'
 
 /** Choices of the author about the editor itself. */
 export interface EditorSettings {
@@ -12,37 +12,55 @@ export interface EditorSettings {
     paragraphsAsWritten: boolean
 }
 
+/** The editor's settings, which change through `change` alone. */
+export interface EditorSettingsStore {
+    settings: Readonly<ShallowRef<Readonly<EditorSettings>>>
+    /** Takes the fields given that are valid, a block page limit only as a whole number from 1; the others keep their value. */
+    change: (fields: Partial<EditorSettings>) => void
+}
+
 const STORAGE_KEY = 'cyberdeck:settings'
 const DEFAULT_SETTINGS: EditorSettings = { blockPageLimit: 5, paragraphsAsWritten: false }
 
-function load(getStorage: () => Storage): EditorSettings {
-    const saved = readStoredJson(getStorage, STORAGE_KEY)
-    const fields = typeof saved === 'object' && saved !== null ? saved as Partial<Record<keyof EditorSettings, unknown>> : {}
+/** The settings `fields` make of `current`: each field valid replaces its value, any other is left out. */
+function withValidFields(current: EditorSettings, fields: Partial<Record<keyof EditorSettings, unknown>>): EditorSettings {
     const limit = fields.blockPageLimit
+    const asWritten = fields.paragraphsAsWritten
 
     return {
-        blockPageLimit: typeof limit === 'number' && Number.isInteger(limit) && limit >= 1 ? limit : DEFAULT_SETTINGS.blockPageLimit,
-        paragraphsAsWritten: fields.paragraphsAsWritten === true,
+        blockPageLimit: typeof limit === 'number' && Number.isInteger(limit) && limit >= 1 ? limit : current.blockPageLimit,
+        paragraphsAsWritten: typeof asWritten === 'boolean' ? asWritten : current.paragraphsAsWritten,
     }
+}
+
+function load(getStorage: () => Storage): EditorSettings {
+    const saved = readStoredJson(getStorage, STORAGE_KEY)
+
+    return typeof saved === 'object' && saved !== null ? withValidFields(DEFAULT_SETTINGS, saved) : DEFAULT_SETTINGS
 }
 
 /**
  * The editor's settings, kept in a `Storage` (`localStorage`) as they change. When storage refuses,
  * a setting lasts until the page is closed.
  */
-export function createEditorSettings(getStorage: () => Storage): Ref<EditorSettings> {
-    const settings = ref<EditorSettings>(load(getStorage))
+export function createEditorSettings(getStorage: () => Storage): EditorSettingsStore {
+    const settings = shallowRef<EditorSettings>(load(getStorage))
 
-    watch(settings, value => writeStoredJson(getStorage, STORAGE_KEY, value), { deep: true })
-    return settings
+    return {
+        settings,
+        change: (fields) => {
+            settings.value = withValidFields(settings.value, fields)
+            writeStoredJson(getStorage, STORAGE_KEY, settings.value)
+        },
+    }
 }
 
-const EDITOR_SETTINGS: InjectionKey<Ref<EditorSettings>> = Symbol('editor settings')
+const EDITOR_SETTINGS: InjectionKey<EditorSettingsStore> = Symbol('editor settings')
 
-export function provideEditorSettings(settings: Ref<EditorSettings>): void {
-    provide(EDITOR_SETTINGS, settings)
+export function provideEditorSettings(store: EditorSettingsStore): void {
+    provide(EDITOR_SETTINGS, store)
 }
 
-export function useEditorSettings(): Ref<EditorSettings> {
+export function useEditorSettings(): EditorSettingsStore {
     return injectProvided(EDITOR_SETTINGS, 'editor settings', INSIDE_APP)
 }

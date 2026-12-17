@@ -32,7 +32,7 @@ async function projectEditorOver(text: string) {
     const { links, files } = memoryLinks()
     const waiting: (() => void)[] = []
     const storage = memoryStorage()
-    const shortcuts = createShortcutStore(() => storage)
+    const shortcuts = createShortcutStore(() => storage, () => 'en')
     const followed: (ShortcutId | null)[] = []
     let hear: ((event: KeyPress) => void) | null = null
     const editor = inScope(() => useProjectEditor({

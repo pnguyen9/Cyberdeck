@@ -15,6 +15,7 @@ import { createFakeTimers, inScope } from '@cyberdeck/stage/testing'
 import { libraryMessages } from '../../src/i18n/libraryMessages'
 import type { GameLibrary, InstallOutcome, LibraryEntry } from '../../src/library/gameLibrary'
 import type { LibraryScreen } from '../../src/library/libraryScreen'
+import { createOpenGameMemory } from '../../src/library/openGameMemory'
 import { useLibraryGames, type LibraryFile } from '../../src/library/useLibraryGames'
 import { useLibraryPanel } from '../../src/library/useLibraryPanel'
 import { memoryStorage } from '../memoryStorage'
@@ -177,7 +178,7 @@ export async function libraryOver(known: readonly SomeGame[], options: { install
         scheduler: timers.scheduler,
     }))
     const { screen, focused } = fakeScreen()
-    const openGames = new Map<string, string>()
+    const openGames = createOpenGameMemory()
     const panel = inScope(() => useLibraryPanel({ games, profileId: () => ME, openGames, screen }))
 
     await games.refresh()

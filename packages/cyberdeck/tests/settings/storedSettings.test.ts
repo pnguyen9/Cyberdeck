@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { isReadonly, nextTick } from 'vue'
+import { isReadonly, nextTick, ref } from 'vue'
 import { inScope, memoryStorage, stopScopes } from '@cyberdeck/stage/testing'
 import { createEditorSettings } from '../../src/settings/editorSettings'
 import { createLanguageChoice } from '../../src/settings/languageChoice'
@@ -14,25 +14,40 @@ const blocked = (): Storage => {
 }
 
 describe('the editor\'s settings', () => {
-    it('are read from the storage given, and kept there as they change', async () => {
+    it('are read from the storage given, and kept there as they change', () => {
         const storage = memoryStorage()
 
         storage.setItem('cyberdeck:settings', JSON.stringify({ blockPageLimit: 8 }))
-        const settings = inScope(() => createEditorSettings(() => storage))
+        const store = createEditorSettings(() => storage)
 
-        expect(settings.value).toEqual({ blockPageLimit: 8, paragraphsAsWritten: false })
-        settings.value.paragraphsAsWritten = true
-        await nextTick()
+        expect(store.settings.value).toEqual({ blockPageLimit: 8, paragraphsAsWritten: false })
+        store.change({ paragraphsAsWritten: true })
         expect(JSON.parse(storage.getItem('cyberdeck:settings') ?? '{}')).toEqual({ blockPageLimit: 8, paragraphsAsWritten: true })
     })
 
-    it('keep their defaults, and last until the page is closed, without a storage', async () => {
-        const settings = inScope(() => createEditorSettings(blocked))
+    it('keep their defaults, and last until the page is closed, without a storage', () => {
+        const store = createEditorSettings(blocked)
 
-        expect(settings.value.blockPageLimit).toBe(5)
-        settings.value.blockPageLimit = 3
-        await nextTick()
-        expect(settings.value.blockPageLimit).toBe(3)
+        expect(store.settings.value.blockPageLimit).toBe(5)
+        store.change({ blockPageLimit: 3 })
+        expect(store.settings.value.blockPageLimit).toBe(3)
+    })
+
+    it('take a block page limit only as a whole number from 1, from the storage and from a change alike', () => {
+        const storage = memoryStorage()
+
+        storage.setItem('cyberdeck:settings', JSON.stringify({ blockPageLimit: 0, paragraphsAsWritten: 'yes' }))
+        const store = createEditorSettings(() => storage)
+
+        expect(store.settings.value).toEqual({ blockPageLimit: 5, paragraphsAsWritten: false })
+        store.change({ blockPageLimit: 7 })
+
+        // An emptied number field reads as NaN.
+        for (const refused of [0, -2, 2.5, Number.NaN]) {
+            store.change({ blockPageLimit: refused, paragraphsAsWritten: true })
+        }
+        expect(store.settings.value).toEqual({ blockPageLimit: 7, paragraphsAsWritten: true })
+        expect(JSON.parse(storage.getItem('cyberdeck:settings') ?? '{}')).toEqual({ blockPageLimit: 7, paragraphsAsWritten: true })
     })
 })
 
@@ -50,17 +65,17 @@ describe('the language chosen for Cyberdeck', () => {
 describe('the shortcuts', () => {
     it('are saved as they change, and each store reads them from its own storage', () => {
         const storage = memoryStorage()
-        const store = createShortcutStore(() => storage)
+        const store = createShortcutStore(() => storage, () => 'en')
 
         store.change('showShortcuts', { key: 'F1', ctrl: false, alt: false, shift: false })
-        expect(createShortcutStore(() => storage).shortcuts.value).toEqual(store.shortcuts.value)
-        expect(createShortcutStore(() => memoryStorage()).shortcuts.value).toEqual(DEFAULT_SHORTCUTS)
+        expect(createShortcutStore(() => storage, () => 'en').shortcuts.value).toEqual(store.shortcuts.value)
+        expect(createShortcutStore(() => memoryStorage(), () => 'en').shortcuts.value).toEqual(DEFAULT_SHORTCUTS)
         store.resetAll()
-        expect(createShortcutStore(() => storage).shortcuts.value).toEqual(DEFAULT_SHORTCUTS)
+        expect(createShortcutStore(() => storage, () => 'en').shortcuts.value).toEqual(DEFAULT_SHORTCUTS)
     })
 
     it('open and close their panel through the store, whose open state is read-only to others', () => {
-        const store = createShortcutStore(() => memoryStorage())
+        const store = createShortcutStore(() => memoryStorage(), () => 'en')
 
         expect(store.isPanelOpen.value).toBe(false)
         store.openPanel()
@@ -68,5 +83,15 @@ describe('the shortcuts', () => {
         store.closePanel()
         expect(store.isPanelOpen.value).toBe(false)
         expect(isReadonly(store.isPanelOpen)).toBe(true)
+    })
+
+    it('name an action\'s first keys in the language shown', () => {
+        const locale = ref<'en' | 'fr'>('en')
+        const store = createShortcutStore(() => memoryStorage(), () => locale.value)
+
+        store.change('togglePanel', { key: 'p', ctrl: false, alt: false, shift: true })
+        expect(store.keysOf('togglePanel')).toBe('Shift+P')
+        locale.value = 'fr'
+        expect(store.keysOf('togglePanel')).toBe('Maj+P')
     })
 })

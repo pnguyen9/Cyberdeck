@@ -15,7 +15,7 @@ function pressOf(key: string): KeyPress {
 /** The panel's key over a page whose presses the test hands in, with or without the preview shown. */
 function panelKeyOver() {
     const storage = memoryStorage()
-    const store = createShortcutStore(() => storage)
+    const store = createShortcutStore(() => storage, () => 'en')
     const isPreviewing = ref(false)
     let take: ((press: ShortcutPress) => boolean) | null = null
     let isListening = false

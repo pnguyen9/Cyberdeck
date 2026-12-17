@@ -6,7 +6,7 @@ import { commonMessages } from '../i18n/commonMessages'
 import { storyWords } from '../i18n/storyWords'
 import { problemMessage } from '../importing/problemMessages'
 import { createBrowserStoryLevelScreen } from '../platform/browserStoryLevelScreen'
-import { actionFor, firstKeysOf, type ShortcutId } from '../shortcuts/shortcuts'
+import { actionFor } from '../shortcuts/shortcuts'
 import { useShortcuts } from '../shortcuts/shortcutStore'
 import { useEditorSettings } from '../settings/editorSettings'
 import { useDocumentStarter } from './documentStarter'
@@ -29,10 +29,9 @@ const emit = defineEmits<{ open: [documentId: string]; import: [] }>()
 const locale = useLocale()
 const text = useMessages(storyLevelMessages)
 const common = useMessages(commonMessages)
-const { shortcuts } = useShortcuts()
+const { shortcuts, keysOf } = useShortcuts()
 const { textboxLayout, downloadLinks } = useEditorSurroundings()
-const settings = useEditorSettings()
-const keysOf = (actionId: ShortcutId) => firstKeysOf(shortcuts.value, actionId, locale.value)
+const { settings } = useEditorSettings()
 
 const board = useTemplateRef<HTMLElement>('board')
 const cards = renderedElements()

@@ -38,7 +38,7 @@ const storyGraph = useStoryGraph({
         box: boxId => boxes.get(boxId),
     }),
 })
-const { graph, edgePaths, zoom, pan, selectedId, selected, movableBranch } = storyGraph
+const { drawnBoxes, edgePaths, zoom, pan, selectedId, selected, movableBranch } = storyGraph
 
 function onPointerDown(event: PointerEvent) {
     storyGraph.pressAt(browserStoryGraphPointer.pagePoint(event), browserStoryGraphPointer.boxUnder(event))
@@ -94,7 +94,7 @@ function onKeydown(event: KeyboardEvent) {
                         marker-end="url(#graph-arrow)"
                     />
                     <g
-                        v-for="box in graph.boxes"
+                        v-for="box in drawnBoxes"
                         :key="box.id"
                         :ref="element => boxes.keep(box.id, element)"
                         :data-box="box.id"
@@ -116,17 +116,17 @@ function onKeydown(event: KeyboardEvent) {
                             rx="8"
                         />
                         <text
-                            :x="box.x + 12"
-                            :y="box.y + 22"
+                            :x="box.texts.label.x"
+                            :y="box.texts.label.y"
                             class="label"
-                        >{{ box.label }}</text>
+                        >{{ box.texts.label.text }}</text>
                         <text
-                            v-for="(line, lineIndex) in box.lines"
+                            v-for="(line, lineIndex) in box.texts.lines"
                             :key="lineIndex"
-                            :x="box.x + 12"
-                            :y="box.y + 40 + lineIndex * 18"
+                            :x="line.x"
+                            :y="line.y"
                             class="line"
-                        >{{ line }}</text>
+                        >{{ line.text }}</text>
                     </g>
                 </g>
             </svg>

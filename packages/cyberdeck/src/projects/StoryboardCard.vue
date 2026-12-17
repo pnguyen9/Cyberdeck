@@ -6,7 +6,7 @@ import { computed } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import StoryboardMark from './StoryboardMark.vue'
-import { blockMarks, blockTitle, cardOptions, stagingCount } from './storyboard/cardText'
+import { blockMarks, blockTitle, cardOptions, collapsedTitle, entryLine, stagingCount } from './storyboard/cardText'
 
 /**
  * What an element of the grid shows inside its frame: a page, a choice, a marker, or a block, as one
@@ -59,7 +59,7 @@ const marks = computed(() => props.element.kind === 'block' ? blockMarks(props.e
                 :key="option.id"
                 class="option"
                 :title="option.hint"
-            >{{ option.timeout ? '⏱' : '›' }} {{ option.text }}<span
+            >{{ option.symbol }} {{ option.text }}<span
                 v-if="option.condition !== null"
                 class="option-condition"
             > · {{ option.condition }}</span></span>
@@ -71,12 +71,12 @@ const marks = computed(() => props.element.kind === 'block' ? blockMarks(props.e
     </template>
     <template v-else-if="element.kind === 'entry'">
         <span class="marker-kind">{{ MARKER_SYMBOLS[element.entry.node.type] }}</span>
-        {{ element.entry.type === 'marker' ? element.entry.text : '' }}
+        {{ entryLine(element.entry, text) }}
     </template>
 
     <template v-else-if="element.isCollapsed">
         <span class="number">{{ element.numbers }}</span>
-        <span class="speaker">{{ element.node.type === 'loop' ? text.collapsedLoop : text.collapsedBranches }}</span>
+        <span class="speaker">{{ collapsedTitle(element.node.type, text) }}</span>
         <span class="text">{{ element.branches[0]?.text }}</span>
         <span class="summary">
             <template
@@ -121,7 +121,7 @@ const marks = computed(() => props.element.kind === 'block' ? blockMarks(props.e
             >
                 <template v-if="inner.kind === 'block'">◆ {{ inner.pageCount }}</template>
                 <template v-else-if="inner.entry.type === 'card'"><strong>{{ inner.entry.number }}</strong>
-                    {{ inner.entry.node.type === 'page' ? inner.entry.node.text : text.choice }}</template>
+                    {{ entryLine(inner.entry, text) }}</template>
                 <template v-else>{{ MARKER_SYMBOLS[inner.entry.node.type] }} {{ inner.entry.text }}</template>
             </span>
         </span>

@@ -60,8 +60,7 @@ function provideEditorParts() {
         model,
         open: props.open,
         navigation,
-        titleOf: (kind, number) => kind === 'chapter' ? text.value.newChapterTitle(number) : text.value.newSceneTitle(number),
-        startedMessage: title => text.value.documentStarted(title),
+        messages: () => text.value,
     }))
     return editorPreview
 }

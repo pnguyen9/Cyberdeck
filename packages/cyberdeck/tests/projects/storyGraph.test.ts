@@ -1,6 +1,6 @@
 import { countingEnvironment, applyImport, createProject, previewImport, required } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
-import { layOutStoryGraph, type GraphWords } from '../../src/projects/storyGraph'
+import { boxTexts, layOutStoryGraph, type GraphWords } from '../../src/projects/storyGraph'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const WORDS: GraphWords = {
@@ -65,5 +65,12 @@ describe('the graph of the story', () => {
         expect(play.label).toBe('▷ Scene: Caught')
         expect(scene.x).toBeGreaterThan(play.x + play.width)
         expect(graph.edges.filter(edge => edge.kind === 'play')).toHaveLength(1)
+    })
+
+    it('writes a box\'s label inside its top left corner, and its lines one under the other below it', () => {
+        expect(boxTexts({ x: 100, y: 50, label: 'One', lines: ['A', 'B'] })).toEqual({
+            label: { text: 'One', x: 112, y: 72 },
+            lines: [{ text: 'A', x: 112, y: 90 }, { text: 'B', x: 112, y: 108 }],
+        })
     })
 })

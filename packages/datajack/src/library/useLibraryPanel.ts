@@ -9,13 +9,13 @@ import { computed, nextTick, ref, shallowReadonly, watch } from 'vue'
 import { movedCardIndex } from './gameGrid'
 import type { LibraryEntry } from './gameLibrary'
 import type { LibraryScreen } from './libraryScreen'
+import type { OpenGameMemory } from './openGameMemory'
 import type { LibraryGames } from './useLibraryGames'
 
 export interface LibraryPanelDependencies {
     games: Pick<LibraryGames, 'entries' | 'cards' | 'confirming' | 'cancelQuestion' | 'remove' | 'refresh'>
     profileId: () => string
-    /** The game unfolded in each profile's library, kept while Datajack runs, by profile. */
-    openGames: Map<string, string>
+    openGames: OpenGameMemory
     screen: Pick<LibraryScreen, 'focusCard' | 'focusCancel' | 'focusAsking' | 'columnCount'>
 }
 
@@ -29,7 +29,7 @@ export function useLibraryPanel(dependencies: LibraryPanelDependencies) {
     const { cards, confirming } = games
 
     /** The game whose card is unfolded, its full card in a panel below the card's row. */
-    const openGameId = ref<string | null>(openGames.get(profileId()) ?? null)
+    const openGameId = ref<string | null>(openGames.get(profileId()))
     /** The card Tab stops at in the grid, and the arrows move from: the last one focused or clicked. */
     const selectedGameId = ref<string | null>(openGameId.value)
     const openIndex = computed(() => cards.value.findIndex(card => card.entry.id === openGameId.value))
@@ -39,9 +39,9 @@ export function useLibraryPanel(dependencies: LibraryPanelDependencies) {
 
     watch(openGameId, gameId => {
         if (gameId === null) {
-            openGames.delete(profileId())
+            openGames.forget(profileId())
         } else {
-            openGames.set(profileId(), gameId)
+            openGames.remember(profileId(), gameId)
         }
     })
 

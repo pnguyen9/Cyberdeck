@@ -33,6 +33,7 @@ import SectionTitle from './SectionTitle.vue'
 import { useLibraryGames } from './useLibraryGames'
 import { useLibraryPanel } from './useLibraryPanel'
 import { useLibraryPin } from './useLibraryPin'
+import type { OpenGameMemory } from './openGameMemory'
 import type { SampleRecord } from './sampleShelf'
 import { useSampleShelf } from './useSampleShelf'
 
@@ -46,7 +47,7 @@ const props = defineProps<{
     saveStore: SaveStore
     profile: Pick<Profile, 'id' | 'name'>
     locks: ProfileLocks
-    openGames: Map<string, string>
+    openGames: OpenGameMemory
     sampleRecord: SampleRecord
     loadSample: SampleLoader
 }>()

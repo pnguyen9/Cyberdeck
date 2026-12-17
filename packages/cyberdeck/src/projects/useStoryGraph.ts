@@ -4,7 +4,7 @@ import { computed, nextTick, readonly, ref, type Ref } from 'vue'
 import type { commonMessages } from '../i18n/commonMessages'
 import type { storyboardMessages } from '../i18n/storyboardMessages'
 import type { ProjectModel } from './projectModel'
-import { layOutStoryGraph, type GraphBox, type GraphWords } from './storyGraph'
+import { boxTexts, layOutStoryGraph, type GraphBox, type GraphWords } from './storyGraph'
 import { useMapViewport, type ViewportPoint } from './useMapViewport'
 
 /** The story's map as drawn: its viewport, its boxes and the panel of the box selected. */
@@ -63,6 +63,8 @@ export function pathThrough(points: readonly ViewportPoint[]): string {
 export function useStoryGraph(dependencies: StoryGraphDependencies) {
     const { project, chapters, scenes, words, messages, common, size, screen } = dependencies
     const graph = computed(() => layOutStoryGraph(project.value, chapters.value, scenes.value, graphWordsOf(words(), messages(), common())))
+    /** The boxes with their texts placed, as drawn. */
+    const drawnBoxes = computed(() => graph.value.boxes.map(box => ({ ...box, texts: boxTexts(box) })))
     const edgePaths = computed(() => graph.value.edges.map(edge => ({ kind: edge.kind, path: pathThrough(edge.points) })))
     const mapViewport = useMapViewport(size, () => graph.value.width)
     const selectedId = ref<string | null>(null)
@@ -118,6 +120,7 @@ export function useStoryGraph(dependencies: StoryGraphDependencies) {
 
     return {
         graph,
+        drawnBoxes,
         edgePaths,
         zoom: mapViewport.zoom,
         pan: mapViewport.pan,

@@ -2696,3 +2696,22 @@ One line per task, added in the task's own commit.
   2087. Typecheck passes; `npm run lint` 0 warnings. Web checks pass (9 run, port offset 7): storyboard,
   storyboard-choice-card, storyboard-editing, storyboard-endings, storyboard-grid, storyboard-loops, storyboard-scenes,
   story-level-graph-blocks, panel-focus. Next: J2.
+- J2 done (this commit): views change state through commands only. The storyboard panel's handle calls
+  `togglePanel()` of `useStoryboardSelection`, which the request from another tab uses too; the board's keys go through
+  `selecting.handleAction(action, shift): boolean` (false for no action and for the shortcuts panel's key). The editor
+  settings are a store (`settings`, `change(fields)`) whose `change` validates as loading does, so the block page limit
+  is taken only as a whole number from 1: `StoryboardToolbar` takes the limit as a prop and emits what is typed, and an
+  emptied field (NaN) or 0 no longer reaches the live settings and storage. `useExportTab` forgets the prepared text
+  itself when `paragraphsAsWritten` changes, and the radios call `chooseParagraphsAsWritten`. Datajack's open game per
+  profile is an `OpenGameMemory` port (`get`/`remember`/`forget`, `library/openGameMemory.ts`) built in `App.vue`.
+  Cosmetic: `keysOf` from the shortcut store (which takes the locale), the drag label from `moves.startDrag`,
+  `documentStarter` words its titles from `editorMessages`, the graph's text places from `boxTexts` in `storyGraph.ts`
+  (`drawnBoxes` in `useStoryGraph`), and `StoryboardCard`'s symbol and text choices from `cardText.ts` (`symbol`,
+  `collapsedTitle`, `entryLine`). For the next CHANGELOG: emptying the storyboard's block page limit, or setting it
+  to 0, no longer breaks the grid's blocks or the stored settings. Tests: 2094 (7 new: settings validation incl. empty
+  and 0, shortcut keys per locale, togglePanel and handleAction, the text download forgotten, cardText, boxTexts,
+  OpenGameMemory). Typecheck passes; `npm run lint` 0 warnings. Web checks pass (20 run, port offset 7): editor-web
+  (stopped once at the Details tab under load, passed alone), library-erase, library-grid, library-header,
+  library-per-profile, library-web, panel-focus, scenes, shortcuts, story-level-graph-blocks, storyboard,
+  storyboard-choice-card, storyboard-editing, storyboard-endings, storyboard-grid, storyboard-loops, storyboard-scenes,
+  text-view, tree, tree-nested; desktop checks library-desktop and library-per-profile-desktop pass. Next: J3.

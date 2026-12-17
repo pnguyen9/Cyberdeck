@@ -8,7 +8,7 @@ import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import { useEditorSettings } from '../settings/editorSettings'
 import { useShortcuts } from '../shortcuts/shortcutStore'
-import { actionFor, firstKeysOf, type ShortcutId } from '../shortcuts/shortcuts'
+import { actionFor } from '../shortcuts/shortcuts'
 import { browserStoryboardDrag, createBrowserStoryboardScreen } from '../platform/browserStoryboardScreen'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useEditorNavigation } from './editorNavigation'
@@ -33,13 +33,11 @@ const navigation = useEditorNavigation()
 const { project, chapters, scenes } = model
 const { openIndex, openStoryboard } = navigation
 const { previewFrom } = useEditorPreview()
-const { shortcuts, openPanel } = useShortcuts()
-const settings = useEditorSettings()
+const { shortcuts, openPanel, keysOf } = useShortcuts()
+const { settings, change: changeSettings } = useEditorSettings()
 const locale = useLocale()
 const text = useMessages(storyboardMessages)
 const common = useMessages(commonMessages)
-/** The first keys of an action, as shown on buttons. Empty when the author removed them all. */
-const keysOf = (actionId: ShortcutId) => firstKeysOf(shortcuts.value, actionId, locale.value)
 
 const board = ref<HTMLElement | null>(null)
 const storyLevel = ref<{ focus: () => void } | null>(null)
@@ -138,7 +136,7 @@ const {
     addBranchFromGraph,
     addOptionFromGraph,
 } = edits
-const { openElement, goTo, previewFocused } = selecting
+const { openElement, goTo, previewFocused, togglePanel } = selecting
 const { cutIdSet, dropTarget, moveToDefinitions, moveBranchFromGraph, drop, dropOnPath, endDrag } = moves
 const { branchColor, speakerName, decisionName, conditionText, namesInView, toolbarLabels } = labels
 
@@ -146,13 +144,9 @@ useUnsavedChanges(() => isEditChanged.value, proceed => edits.settleEdit(edits.u
 onMounted(() => board.value?.focus())
 
 function onKeydown(event: KeyboardEvent) {
-    const action = actionFor(shortcuts.value, event, 'Storyboard')
-
-    if (action === null || action === 'showShortcuts') {
-        return
+    if (selecting.handleAction(actionFor(shortcuts.value, event, 'Storyboard'), event.shiftKey)) {
+        event.preventDefault()
     }
-    event.preventDefault()
-    selecting.runAction(action, event.shiftKey)
 }
 
 function onPick(elementId: string, event: MouseEvent) {
@@ -160,10 +154,10 @@ function onPick(elementId: string, event: MouseEvent) {
 }
 
 function startDrag(elementId: string, event: DragEvent) {
-    const count = moves.startDrag(elementId)
+    const label = moves.startDrag(elementId)
 
-    if (count !== null) {
-        browserStoryboardDrag.carry(event, text.value.draggedEntries(count))
+    if (label !== null) {
+        browserStoryboardDrag.carry(event, label)
     }
 }
 
@@ -181,7 +175,7 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(browserStoryboard
         />
         <template v-else>
             <StoryboardToolbar
-                v-model:block-page-limit="settings.blockPageLimit"
+                :block-page-limit="settings.blockPageLimit"
                 :chapter-id="chapter.id"
                 :is-scene="isScene"
                 :chapters="chapters"
@@ -196,6 +190,7 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(browserStoryboard
                 @open-played-from="openStoryboard"
                 @show-view="showView"
                 @show-shortcuts="openPanel"
+                @change-block-page-limit="limit => changeSettings({ blockPageLimit: limit })"
             />
 
             <p
@@ -310,7 +305,7 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(browserStoryboard
                     :class="{ shown: isPanelShown }"
                     :aria-expanded="isPanelShown"
                     :title="text.togglePanel(isPanelShown, keysOf('togglePanel'))"
-                    @click="isPanelShown = !isPanelShown"
+                    @click="togglePanel"
                 >
                     {{ isPanelShown ? '▸' : '◂' }}<span
                         v-if="editing !== null"

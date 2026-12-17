@@ -24,6 +24,8 @@ defineProps<{
     /** What the text view holds: the chapter, or the block opened. */
     textViewNote: string
     keysOf: (actionId: ShortcutId) => string
+    /** Blocks holding more pages show as one card. */
+    blockPageLimit: number
 }>()
 const emit = defineEmits<{
     upToStory: []
@@ -31,8 +33,9 @@ const emit = defineEmits<{
     openPlayedFrom: [documentId: string, nodeId: string]
     showView: [view: StoryboardView]
     showShortcuts: []
+    /** The limit as typed: not a number when the field is empty. */
+    changeBlockPageLimit: [limit: number]
 }>()
-const blockPageLimit = defineModel<number>('blockPageLimit', { required: true })
 const text = useMessages(storyboardMessages)
 const common = useMessages(commonMessages)
 
@@ -138,13 +141,14 @@ watch(pickedId, (chosenId) => {
         >
             <span>{{ text.blockLimit }}</span>
             <input
-                v-model.number="blockPageLimit"
+                :value="blockPageLimit"
                 class="text-input"
                 type="number"
                 min="1"
                 max="99"
                 step="1"
                 :aria-label="text.blockLimitLabel"
+                @input="emit('changeBlockPageLimit', ($event.target as HTMLInputElement).valueAsNumber)"
             >
         </label>
         <p

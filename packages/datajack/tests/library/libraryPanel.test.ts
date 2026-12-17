@@ -41,13 +41,13 @@ describe('the library\'s panel', () => {
         panel.toggleGame(ids[1] ?? '')
         expect(panel.openIndex.value).toBe(-1)
         await settle()
-        expect(openGames.has(ME)).toBe(false)
+        expect(openGames.get(ME)).toBeNull()
     })
 
     it('opens back on the card left unfolded, and focuses it', async () => {
         const { games, ids, openGames } = await fourGames()
 
-        openGames.set(ME, ids[2] ?? '')
+        openGames.remember(ME, ids[2] ?? '')
         const { screen, focused } = fakeScreen()
         const panel = inScope(() => useLibraryPanel({ games, profileId: () => ME, openGames, screen }))
 

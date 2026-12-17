@@ -1,6 +1,7 @@
 import { previewImport, readGameArchive } from '@cyberdeck/core'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
+import { nextTick, reactive } from 'vue'
 import { commonMessages } from '../../src/i18n/commonMessages'
 import { detailsMessages } from '../../src/i18n/detailsMessages'
 import { storyWords } from '../../src/i18n/storyWords'
@@ -26,13 +27,16 @@ async function exportTabOver(text: string) {
     await open.importText(previewImport(text, open.project, layout), { type: 'newChapters' }, null)
     const model = createProjectModel(open, error => String(error))
     const { links, files } = memoryLinks()
-    const settings = { paragraphsAsWritten: false }
+    const settings = reactive({ paragraphsAsWritten: false })
     const exportTab = inScope(() => useExportTab({
         ...model,
         now: () => new Date(NOW),
         layout,
         downloadLinks: links,
         paragraphsAsWritten: () => settings.paragraphsAsWritten,
+        changeParagraphsAsWritten: (asWritten: boolean) => {
+            settings.paragraphsAsWritten = asWritten
+        },
         locale: () => 'en',
         messages: () => detailsMessages.en,
         common: () => commonMessages.en,
@@ -135,9 +139,20 @@ describe('export tab', () => {
     it('offers the story as text in the language shown, its paragraphs as the author chose', async () => {
         const { exportTab, files, settings } = await exportTabOver('# One\nHello.')
 
-        settings.paragraphsAsWritten = true
+        exportTab.chooseParagraphsAsWritten(true)
+        expect(settings.paragraphsAsWritten).toBe(true)
         exportTab.exportStoryText()
         expect(exportTab.textDownload.prepared.value?.fileName).toBe('The Letter.txt')
         expect([...files.values()][0]).toContain('# One')
+    })
+
+    it('forgets the text prepared once the way of writing paragraphs changes', async () => {
+        const { exportTab, settings } = await exportTabOver('# One\nHello.')
+
+        exportTab.exportStoryText()
+        expect(exportTab.textDownload.prepared.value).not.toBeNull()
+        settings.paragraphsAsWritten = true
+        await nextTick()
+        expect(exportTab.textDownload.prepared.value).toBeNull()
     })
 })

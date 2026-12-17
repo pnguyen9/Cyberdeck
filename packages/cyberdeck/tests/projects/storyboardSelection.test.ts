@@ -14,14 +14,14 @@ describe('storyboard selection', () => {
         const storyboard = await storyboardOver(PAGES)
         const { selection, board, calls } = storyboard
 
-        selection.runAction('focusNext', false)
+        selection.handleAction('focusNext', false)
         expect(board.focusedId.value).toBe(storyboard.idOf('One.'))
-        selection.runAction('focusNext', true)
-        selection.runAction('focusNext', true)
+        selection.handleAction('focusNext', true)
+        selection.handleAction('focusNext', true)
         expect(board.shownSelection.value.ids).toEqual(['One.', 'Two.', 'Three.'].map(storyboard.idOf))
         await nextTick()
         expect(calls.at(-1)).toBe(`scroll:${storyboard.idOf('Three.')}`)
-        selection.runAction('leave', false)
+        selection.handleAction('leave', false)
         expect(board.shownSelection.value.ids).toEqual([])
     })
 
@@ -29,12 +29,12 @@ describe('storyboard selection', () => {
         const storyboard = await storyboardOver(PAGES)
         const { selection, board, editing } = storyboard
 
-        selection.runAction('focusLast', false)
-        selection.runAction('toggleSelected', false)
+        selection.handleAction('focusLast', false)
+        selection.handleAction('toggleSelected', false)
         expect(board.shownSelection.value.ids).toEqual([storyboard.idOf('Three.')])
-        selection.runAction('selectAll', false)
+        selection.handleAction('selectAll', false)
         expect(board.shownSelection.value.ids).toHaveLength(3)
-        selection.runAction('edit', false)
+        selection.handleAction('edit', false)
         expect(board.hint.value).toBe(storyboard.text.severalSelected(3))
         expect(editing.editing.value).toBeNull()
     })
@@ -75,7 +75,7 @@ describe('storyboard selection', () => {
         expect(board.blockId.value).toBe(block?.id)
         expect(board.focusedId.value).toBe(storyboard.idOf('Inside.'))
         expect(calls).toContain('board')
-        selection.runAction('leave', false)
+        selection.handleAction('leave', false)
         expect(board.blockId.value).toBeNull()
         expect(board.focusedId.value).toBe(block?.id)
     })
@@ -96,6 +96,18 @@ describe('storyboard selection', () => {
         expect(calls).toEqual(['editor'])
     })
 
+    it('toggles the panel, and leaves no action and the shortcuts panel\'s key to the page', async () => {
+        const { selection, board } = await storyboardOver(PAGES)
+
+        selection.togglePanel()
+        expect(board.isPanelShown.value).toBe(true)
+        selection.togglePanel()
+        expect(board.isPanelShown.value).toBe(false)
+        expect(selection.handleAction(null, false)).toBe(false)
+        expect(selection.handleAction('showShortcuts', false)).toBe(false)
+        expect(selection.handleAction('focusNext', false)).toBe(true)
+    })
+
     it('answers a request from another tab once', async () => {
         const storyboard = await storyboardOver(PAGES)
         const { board, context } = storyboard
@@ -113,8 +125,8 @@ describe('storyboard selection', () => {
     it('previews from the focused card', async () => {
         const storyboard = await storyboardOver(PAGES)
 
-        storyboard.selection.runAction('focusFirst', false)
-        storyboard.selection.runAction('previewFromHere', false)
+        storyboard.selection.handleAction('focusFirst', false)
+        storyboard.selection.handleAction('previewFromHere', false)
         expect(storyboard.previews).toEqual([`${storyboard.context.chapters.value[0]?.id ?? ''}:${storyboard.idOf('One.')}`])
     })
 })
@@ -125,7 +137,7 @@ describe('storyboard moves', () => {
         const { selection, board } = storyboard
 
         selection.pick(storyboard.idOf('One.'), { extend: false, toggle: false })
-        selection.runAction('moveSelectionForward', false)
+        selection.handleAction('moveSelectionForward', false)
         await settle()
         expect(storyboard.pageTexts()).toEqual(['Two.', 'One.', 'Three.'])
         expect(board.shownSelection.value.ids).toEqual([storyboard.idOf('One.')])
@@ -136,10 +148,10 @@ describe('storyboard moves', () => {
         const { selection, board, moves } = storyboard
 
         selection.pick(storyboard.idOf('One.'), { extend: false, toggle: false })
-        selection.runAction('cut', false)
+        selection.handleAction('cut', false)
         expect(moves.cutIds.value).toEqual([storyboard.idOf('One.')])
         expect(board.hint.value).toBe(storyboard.text.cut(1, 'Ctrl+V'))
-        selection.runAction('focusLast', false)
+        selection.handleAction('focusLast', false)
         await moves.paste()
         expect(storyboard.pageTexts()).toEqual(['Two.', 'Three.', 'One.'])
         expect(moves.cutIds.value).toEqual([])
@@ -151,7 +163,7 @@ describe('storyboard moves', () => {
         const block = board.gridItems.value.find(item => item.element?.kind === 'block')
 
         selection.pick(block?.id ?? '', { extend: false, toggle: false })
-        selection.runAction('cut', false)
+        selection.handleAction('cut', false)
         selection.openElement(block?.id)
         await moves.paste()
         expect(board.hint.value).toBe(storyboard.text.nothingMoved)
@@ -163,11 +175,11 @@ describe('storyboard moves', () => {
         const { selection, board, moves } = storyboard
 
         selection.pick(storyboard.idOf('Two.'), { extend: false, toggle: false })
-        selection.runAction('cut', false)
-        selection.runAction('leave', false)
+        selection.handleAction('cut', false)
+        selection.handleAction('leave', false)
         expect(moves.cutIds.value).toEqual([])
         expect(board.isStoryLevel.value).toBe(false)
-        selection.runAction('leave', false)
+        selection.handleAction('leave', false)
         expect(board.isStoryLevel.value).toBe(true)
     })
 
@@ -177,11 +189,11 @@ describe('storyboard moves', () => {
         const threeId = storyboard.idOf('Three.')
 
         selection.pick(storyboard.idOf('Two.'), { extend: false, toggle: false })
-        selection.runAction('remove', false)
+        selection.handleAction('remove', false)
         await settle()
         expect(storyboard.pageTexts()).toEqual(['One.', 'Three.'])
         expect(board.focusedId.value).toBe(threeId)
-        selection.runAction('undo', false)
+        selection.handleAction('undo', false)
         await settle()
         expect(storyboard.pageTexts()).toEqual(['One.', 'Two.', 'Three.'])
         expect(successes.at(-1)).toBe(storyboard.open.canUndo ? common.undone : common.undoneLast)
@@ -198,7 +210,7 @@ describe('storyboard moves', () => {
         }
         editing.editing.value.text = 'New.'
         selection.pick(storyboard.idOf('One.'), { extend: false, toggle: false })
-        selection.runAction('moveSelectionForward', false)
+        selection.handleAction('moveSelectionForward', false)
         await settle()
         expect(editing.pending.value?.question).toBe(storyboard.text.unsavedBeforeMoving)
         expect(storyboard.pageTexts()).toEqual(['One.', 'Two.', 'Three.'])
@@ -213,7 +225,7 @@ describe('storyboard moves', () => {
         const [one, two, three] = ['One.', 'Two.', 'Three.'].map(storyboard.idOf)
 
         board.selection.value = { containerId: null, ids: [two ?? ''] }
-        expect(moves.startDrag(one ?? '')).toBe(1)
+        expect(moves.startDrag(one ?? '')).toBe('1 storyboard entry')
         expect(board.shownSelection.value.ids).toEqual([one])
         moves.dragOver(three ?? '', 70, { left: 0, width: 100 })
         expect(moves.dropTarget.value).toEqual({ elementId: three, side: 'after' })

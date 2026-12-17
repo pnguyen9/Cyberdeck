@@ -1,6 +1,6 @@
 import { languageNameOrCode, languagesOf, type LeftOutChapters, type PageLayout } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import type { commonMessages } from '../i18n/commonMessages'
 import type { detailsMessages } from '../i18n/detailsMessages'
 import { languageLabel } from '../i18n/languageNames'
@@ -19,6 +19,8 @@ export interface ExportTabDependencies extends Pick<ProjectModel, 'open' | 'proj
     downloadLinks: DownloadLinks
     /** Whether the story's text is exported with a paragraph's pages joined again. */
     paragraphsAsWritten: () => boolean
+    /** Changes that setting, which the editor keeps. */
+    changeParagraphsAsWritten: (asWritten: boolean) => void
     locale: () => Locale
     messages: () => typeof detailsMessages.en
     common: () => Pick<typeof commonMessages.en, 'untitled' | 'untitledChapter'>
@@ -26,7 +28,8 @@ export interface ExportTabDependencies extends Pick<ProjectModel, 'open' | 'proj
 
 /**
  * The export of the story: as a game, of the chapters and languages ticked under a release, or as
- * text in the language shown. A file prepared is offered until what it was made of changes.
+ * text in the language shown. A file prepared is offered until what it was made of changes, the
+ * text's way of writing paragraphs included.
  */
 export function useExportTab(dependencies: ExportTabDependencies) {
     const { open, project, chapters, scenes, everyText, language, act, locale, messages, common } = dependencies
@@ -46,6 +49,10 @@ export function useExportTab(dependencies: ExportTabDependencies) {
     })))
     const isLeavingOut = computed(() => included.value.length < chapters.value.length)
     const scenesText = computed(() => scenes.value.length === 0 ? null : messages().scenesToo(scenes.value.map(scene => scene.title ?? '')))
+
+    watch(dependencies.paragraphsAsWritten, () => {
+        textDownload.forget()
+    })
 
     /**
      * The story's languages, each with the chapters shipped and scenes it has no text for yet: a
@@ -115,6 +122,10 @@ export function useExportTab(dependencies: ExportTabDependencies) {
         download.forget()
     }
 
+    function chooseParagraphsAsWritten(asWritten: boolean) {
+        dependencies.changeParagraphsAsWritten(asWritten)
+    }
+
     function exportStoryText() {
         textDownload.offer(
             `${safeFileName(project.value.name, locale())}.txt`,
@@ -158,6 +169,7 @@ export function useExportTab(dependencies: ExportTabDependencies) {
         setIncluded,
         chooseLeftOut,
         setLanguageShipped,
+        chooseParagraphsAsWritten,
         exportStoryText,
         exportGame,
     }
