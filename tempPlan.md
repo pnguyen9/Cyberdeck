@@ -821,6 +821,91 @@ audit again; the cosmetic findings ride along with the task touching the file.
   `app/howItRuns`). Move the ports to a neutral module (`stage/src/ports/timers.ts`) and break the three folder loops.
   Optional: `look/appLook.ts` colour maths (`rgbOf`…`readableOver`, 194-305) → `look/colours.ts`.
 
+### Closing phase A, gate audit #9 (2026-12-17, after L5): refactor tasks
+
+Two fresh reviewers (core and stage; cyberdeck, datajack and desktop). Baseline holds: lint 0 warnings, 0 file-level
+import cycles in all five packages, core pure (only allowed Web globals, its only module state memo `WeakMap`s),
+browser globals only in `platform/` and the roots, every presenter tested, both Electron mains composition roots,
+preload channels allow-listed, IPC paths through `checkedSegment`. L1–L5 verified. Desktop has 0 folder loops and
+needs no task; core has 0 with each root file its own node (`index.ts` is the entry nothing imports, the other root
+files the bottom layer). Not clean: folder loops remain in stage, cyberdeck and datajack, and two texts are wrong in
+French. One task per fresh agent, in this order, then audit again; cosmetic findings ride with the task touching the
+file.
+
+The rule the tasks set up, for phase B's folder guards (`no-restricted-imports` per folder, type-only imports
+counted): message files sit at the bottom. `i18n/` imports nothing from the folders that use it, only core and stage
+and, in an app, a leaf `model/` folder of plain types, constants and error classes that features and `i18n/` both
+point down at. Code imports messages, never the reverse: a missing message still fails the typecheck where the code
+reads it. `platform/` is imported only by the composition roots (`App.vue`, `main.ts`), which inject screen and port
+factories, as stage's `PlayerSurroundings.mapScreen` already does; feature folders never import `platform/`; root
+files are composition only. Each task ends by rerunning the folder-loop script (kept in the task's scratch folder,
+type-only imports included, each root file its own node) with 0 loops for its package.
+
+- M1 (S, stage). Folder loop across app, i18n, input, look, map, playback, player, settings:
+  `i18n/settingsMessages.ts:1-2` (types from `input/bindings`, `settings/playerSettings`), `i18n/lookMessages.ts:1`
+  (`look/appLook`), `i18n/aboutMessages.ts:1` (`howItRuns`) drop their imports, `satisfies` and `as Record<…>` casts
+  (the casts at `settingsMessages.ts:30,50,69,74` let a missing English action compile). `input/usePlayerInput.ts:2`
+  declares the interface it needs (`PanelsOverStage`: `openPanel`, `open`, `close`) instead of importing `Panels`
+  from `player/usePanels`. Expected stage layers: root leaf files and `ports/` (vue, core); `i18n` (core);
+  `input`, `look` (i18n, ports, root); `app` (+ input, look); `settings` (app, input, i18n); `map` (input, i18n,
+  ports); `playback` (settings, ports); `player` (all of these); `components` (all but platform); `platform` (all but
+  components); `*.d.ts` skipped. Cosmetic with it: `settings/useSettingsPanel.ts:202-209` repeats `injectProvided`;
+  core `format/lists.ts:35-37` `splitListPlace` is dead (remove, reword the doc comment at 39); the hand-written
+  object check (`typeof x === 'object' && x !== null ? x as Record<string, unknown> : {}`) in
+  `core/progress/progress.ts` and `archive/checkGameManifest.ts` → `fieldsOf(value)` beside `isRecord` in
+  `jsonValues.ts`; contrast tests from `appLook.test.ts` to `colours.test.ts`, with `mixColours`/`averageColour`
+  cases. Checks: player-settings, app-look, panel-focus, samples-shelf.
+- M2 (S, stage). `map/mapPoints.ts:18,19,26` builds `` `${name}: ${values.join(', ')}` `` in English typography for
+  every language (French needs « Humeur : … » with its no-break space) and the sentence lives in a presenter, tested
+  only in English. `pointValues` returns `{ name, items }[]`, `mapMessages` gets `valueLine(name, items)` in English
+  and French, `useMapLabels` words them; a French test. Same pattern: `player/usePlayerScreen.ts:184`
+  `` `${speakerName}: ${text}` `` → a `playerMessages` function. Cosmetic with it: `components/AppLookButton.vue:80`
+  builds « Name (default) » in the template → `presetLabel(name)` from `useLookSetting` or a message function.
+  Checks: map, map-pages, preview-map, app-look, player-settings.
+- M3 (M, cyberdeck). Views build their own platform adapters: `StoryLevel.vue:8,54`, `StoryGraphView.vue:7,35`,
+  `ProjectsView.vue:21,47`, `IndexTab.vue:6,38`, `StoryboardTab.vue:11,44` (and `browserStoryboardDrag` 135-145),
+  `editing/TagTextEditor.vue:6,32`. Screen factories join `EditorSurroundings` (`projects/editorSurroundings.ts`):
+  `storyLevelScreen`, `storyGraphScreen` and `storyGraphPointer`, `indexScreen`, `storyboardScreen` and
+  `storyboardDrag`, filled by `App.vue`; each `*Elements` interface moves from its `platform/browser*Screen.ts` next
+  to its port (`useStoryLevel.ts`, `useStoryGraph.ts`, `useIndexTab.ts`, `storyboard/storyboardScreen.ts`,
+  `useProjectsScreen.ts`); `editing/textField.ts` gets its own `provideTextFields`/`useTextFields`, provided by
+  `App.vue` (`editing` cannot import `projects`); `ProjectsView` lives outside a project: its factory as a prop from
+  `App.vue` or root-provided. Message files off feature folders: `shortcuts/shortcutTypes.ts` → `src/model/`
+  (`shortcuts.ts` keeps re-exporting), `PreviewNote` (`projects/projectExport.ts:20`) → `src/model/previewNote.ts`.
+  Expected order: `model` → `i18n` → `shortcuts`, `settings` → `editing` → `projects` → `platform` → roots.
+  Cosmetic with it: `StoryboardToolbar.vue:42-45` keeps `pickedId ?? chapterId` (no cleaner data-driven way: nothing
+  changes while the unsaved question waits, and a changing `:key` loses focus), its comment saying plainly that
+  reading `pickedId` in the binding is what redraws the picker; `INSIDE_PROJECT` from `src/provided.ts` into
+  `projects/` (only `projects/` uses it); `importing/problemMessages.ts` → `i18n/` (with the eslint i18n files glob,
+  `eslint.config.mjs` ~110, and CLAUDE.md's French-reread command). Checks: storyboard, storyboard-editing,
+  story-level-graph-blocks, editor-web, import, scenes, text and any index check; desktop cyberdeck-desktop.
+- M4 (S, cyberdeck). The import tab's sample story (`importing/sampleStory.ts:2`, offered by `useImportTab.ts:251-253`)
+  is English whatever the language: the French « Utiliser l’histoire d’exemple » loads English prose. One sample per
+  `Locale`, the French one written as a French author would write it (tags keep their syntax, the "French text"
+  rules kept), chosen by the presenter's locale; a test that French gets the French sample. Checks: import, editor-web.
+- M5 (M, datajack). Views build adapters (`LibraryView.vue:22,68` with `takePickedFiles`, `droppedFiles`,
+  `followLinkTo`; `GalleryView.vue:6`; `PinDialog.vue:7`; `ProfilesView.vue:11`), and `i18n`, `library`, `profiles`
+  depend on each other (`i18n/libraryMessages.ts:2-3`, `errorMessages.ts:4-6` error classes, `pinMessages.ts:2`
+  `PIN_LENGTH`/`WAIT_SECONDS`; `profiles` → `library` type imports in `useCurrentProfile.ts:2`, `profileFile.ts:19`,
+  `profileTransfer.ts:3-4`). A `src/model/` holds the pure files (`gameLibrary`, `libraryReports`, `sampleShelf`,
+  `profileFile`, `profileLocks`, `profileKeys`, `profileStore`'s types and error); `createBrowserProfileStore` →
+  `platform/storageProfileStore.ts` beside `desktopProfileStore`; `i18n/languageChoice.ts` (no messages in it) →
+  `profiles/profileLanguage.ts`; screen and port factories provided by `App.vue` per folder (`profiles/`: PIN and
+  profiles screens; `library/`: library and gallery screens, a picked/dropped files and link port), `*Elements`
+  interfaces next to their ports. About 47 files' imports change, tests included. Expected order: `model` → `i18n` →
+  `components` → `profiles` → `library`, `play` → `platform` → roots. Cosmetic with it: `useLibraryScreen` returns
+  `pinAsked` as `useProfilesScreen` does; `profiles/pinAsk.ts` returns `shallowReadonly(asked)`;
+  `src/pageTime.ts` → `src/ports/pageTime.ts`. Checks: library-web, library-per-profile, library-erase, profile-pin,
+  profiles-web, profile-export, illustrations; desktop library-desktop, library-per-profile-desktop, profiles-desktop.
+
+For phase B's first lint commit (cosmetic, mechanical): about 130 lines in about 27 files break the 4-space rule
+where `@stylistic/indent` does not reach (union members at 2 and 6 spaces, `||` continuations at 6): add
+`@stylistic/indent-binary-ops: ['error', 4]`, `--fix`, reindent the unions by hand. Core's layer order for the
+guard: root utilities (nothing) → format → runtime, pagination, assets → saves, archive (format, runtime) → importer
+(format, archive, pagination) → storyboard, storing (format, importer) → export (format, pagination, storyboard) →
+progress (format, runtime, saves) → project (format, archive, export, importer, pagination, storing, storyboard).
+Watch item, unchanged: `importer/importText.ts` at 489 of 500 code lines.
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
@@ -2977,3 +3062,6 @@ One line per task, added in the task's own commit.
   left for the audit to decide the direction. Tests: 2157; typecheck passes; `npm run lint` 0 warnings; Cyberdeck and
   Datajack web builds pass. Web checks pass (port offset 7): samples-shelf, app-look, player-settings, map,
   panel-focus, online. L1–L5 complete. Next: gate audit #9.
+- Gate audit #9 done (this commit): not clean, tasks M1–M5 recorded above (folder loops in stage, cyberdeck and datajack:
+  message files importing feature types and views building their platform adapters; map values and speaker lines
+  worded in English typography; the import tab's sample story English only). Next: M1.
