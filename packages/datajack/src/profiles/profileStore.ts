@@ -43,6 +43,13 @@ export interface ProfileStore {
     savedGames: (profileId: string) => Promise<string[]>
 }
 
+/** Storage refused to keep the list of profiles: full or blocked. Worded for the player by `describeError`. */
+export class ProfilesNotKeptError extends Error {
+    constructor() {
+        super('The profiles could not be kept: storage refused it.')
+        this.name = 'ProfilesNotKeptError'
+    }
+}
 
 /** Profiles kept in a `Storage` (`localStorage`), with their saves next to them. */
 export function createBrowserProfileStore(getStorage: () => Storage, createId: () => string, now: () => string): ProfileStore {
@@ -53,7 +60,7 @@ export function createBrowserProfileStore(getStorage: () => Storage, createId: (
     }
     const write = (list: ProfileList) => {
         if (!writeStoredJson(getStorage, PROFILES_KEY, list)) {
-            throw new Error('The profiles could not be kept: storage refused it.')
+            throw new ProfilesNotKeptError()
         }
     }
     const saveStoreOf = (profileId: string) => createStorageSaveStore(getStorage, savesKeyPrefix(profileId))

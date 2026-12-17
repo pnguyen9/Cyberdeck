@@ -2943,8 +2943,8 @@ One line per task, added in the task's own commit.
 - L3 done (this commit): Datajack `useLibraryScreen` takes the profile and its locks and builds `usePinAsk` itself,
   returning `asked`/`pinDone`/`pinClosed` for the PIN dialog; `LibraryView` no longer wires `withPin`, `isLocked` or
   `managePin`, and the library harness gives a stand-in lock (`isLocked` over a set of locked ids). Browser
-  `profileStore` writes the profile list through `writeStoredJson`, throwing "The profiles could not be kept: storage
-  refused it." when refused (the eslint comment's continuation indented). `PinDialog.vue` lets `usePinDialog.close()`
+  `profileStore` writes the profile list through `writeStoredJson`, throwing `ProfilesNotKeptError` when refused, which
+  `describeError` words in English and French (`profilesNotWritten`; the eslint comment's continuation indented). `PinDialog.vue` lets `usePinDialog.close()`
   decide on Escape and backdrop clicks (stage `useBackdropClose` takes an optional `close`); the gallery's focus moves
   through a `GalleryScreen` port (`platform/browserGalleryScreen.ts`). Tests: 2153 (6 new: a locked erase and erase-all
   asking for the PIN, closing the dialog erasing nothing, no PIN erasing at once, the PIN read again after the dialog,

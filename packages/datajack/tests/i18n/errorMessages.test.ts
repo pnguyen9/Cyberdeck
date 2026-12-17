@@ -1,6 +1,7 @@
 import { ArchiveError, readGameArchive } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import { describeError } from '../../src/i18n/errorMessages'
+import { ProfilesNotKeptError } from '../../src/profiles/profileStore'
 
 describe('errors shown to players', () => {
     it('say why an archive is refused in English as core words it, and in French', async () => {
@@ -30,6 +31,12 @@ describe('errors shown to players', () => {
             'Cette archive ne contient pas game.json : ce n’est pas un jeu Datajack',
         ])
         expect(french.every(message => !/ [:;?!]/.test(message))).toBe(true)
+    })
+
+    it('say the profiles could not be kept in the player\'s language', () => {
+        expect(describeError(new ProfilesNotKeptError(), 'en')).toBe('The profiles could not be written: the browser’s storage may be full or blocked.')
+        expect(describeError(new ProfilesNotKeptError(), 'fr'))
+            .toBe('Les profils n’ont pas pu être enregistrés\u00a0: le stockage du navigateur est peut-être plein ou bloqué.')
     })
 
     it('show other errors by their message', () => {

@@ -3,6 +3,7 @@ import type { Locale } from '@cyberdeck/stage'
 import { archiveProblemText } from '@cyberdeck/stage/archiveMessages'
 import { LibraryBlockedError } from '../library/gameLibrary'
 import { ProfileFileError, type ProfileFileProblem } from '../profiles/profileFile'
+import { ProfilesNotKeptError } from '../profiles/profileStore'
 import { libraryMessages } from './libraryMessages'
 import { profileMessages } from './profileMessages'
 
@@ -52,6 +53,10 @@ export function describeError(error: unknown, locale: Locale): string {
 
     if (error instanceof LibraryBlockedError) {
         return libraryBlockedMessages[locale]
+    }
+
+    if (error instanceof ProfilesNotKeptError) {
+        return profileMessages[locale].profilesNotWritten
     }
     return error instanceof Error ? error.message : String(error)
 }

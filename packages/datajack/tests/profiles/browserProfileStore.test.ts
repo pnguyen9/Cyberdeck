@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createBrowserProfileStore } from '../../src/profiles/profileStore'
+import { createBrowserProfileStore, ProfilesNotKeptError } from '../../src/profiles/profileStore'
 import { memoryStorage } from '../memoryStorage'
 import { someSave } from '../someSave'
 
@@ -59,8 +59,8 @@ describe('createBrowserProfileStore', () => {
         storage.setItem = () => {
             throw new Error('QuotaExceededError')
         }
-        await expect(store.create('Alex', null)).rejects.toThrow('The profiles could not be kept: storage refused it.')
-        await expect(store.rename(pascal.id, 'Pascale')).rejects.toThrow('The profiles could not be kept: storage refused it.')
+        await expect(store.create('Alex', null)).rejects.toThrow(ProfilesNotKeptError)
+        await expect(store.rename(pascal.id, 'Pascale')).rejects.toThrow(ProfilesNotKeptError)
         expect((await store.list()).profiles.map(profile => profile.name)).toEqual(['Pascal'])
     })
 
