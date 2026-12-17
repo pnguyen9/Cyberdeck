@@ -1010,6 +1010,68 @@ messages, renaming needs a stored-data check first.
   English and French and mapped in `describeError`. Test: `tests/i18n/errorMessages.test.ts` both codes in French.
   CHANGELOG: those errors in French. Checks: library-web, samples-shelf.
 
+
+### Closing phase A, gate audit #12 (2026-12-17, after O4): refactor tasks
+
+Two fresh reviewers (core and stage; cyberdeck, datajack and desktop). Baseline holds: lint 0 warnings, typecheck
+passes, 0 file-level cycles in all five packages (counting type imports), only the roots import `platform/`, core
+pure (only allowed Web globals, memo caches only), no module singletons, no sentences built in templates, every
+top-level presenter tested, desktop mains composition roots with allow-listed, origin- and argument-checked
+channels. Not clean: two English message paths (core's archive messages duplicated and drifted; desktop adapters
+passing the main process's errors through), browser work in stage `app/`, a model type from the desktop bridge,
+two untested pieces, and one folder-level cycle in cyberdeck. One task per fresh agent, in this order, then audit
+again. Line numbers are from fe749c1: recheck them.
+
+For phase B (lint guards), from this audit: stage `no-restricted-globals` (`window`, `document`, `navigator`,
+`localStorage`, `indexedDB`, `fetch`, `setTimeout`, `requestAnimationFrame`, `performance`, `atob`) outside
+`platform/**` and `index.ts`, and `no-restricted-imports` of `**/platform/**` except from `index.ts`; the same pair
+for `packages/{cyberdeck,datajack}/src/**` outside `platform/**`, `App.vue` and `main.ts` (with `crypto` and the
+timers); `vue` banned in `datajack/src/model/**`.
+
+Cosmetic, for phase B or the task touching the file: `stage/src/input/bindings.ts:214` type continuation indented 2
+spaces (with the known `useAutoMode`/`useCues`/`useProgress`/`isHudShown` ones); `endingsReached` written three
+times (`storyMessages`, `playerMessages`, `mapMessages`); `useCues.ts:73-75` speaks « speaker. text » with a fixed
+`'. '` beside the worded `spokenLine` of `usePlayerScreen.ts:183`; `PlayerView.vue:257-266` wraps menu actions in
+`menuFolding.fromMenu` in the template; `ChoiceMenu.vue:68` ternary `aria-label`; cyberdeck `ExportTab.vue:63`
+`maxlength="40"` beside `MAXIMUM_RELEASE_LENGTH`; both `App.vue` repeat the picture/player and language wiring;
+messages split around `<code>` (`CastTab.vue:69-72`, `DefinitionsTab.vue:136,210-213`, `LibraryView.vue:164,181`,
+`StoryLevel.vue:154`); thin untested commands `useStoryboardMoves.ts:180-194`, `useStylesCss` `undoCssChanges` and
+`isCssTooLong`; two files named `profileLocks.ts` in datajack (`model/`, `profiles/`).
+
+- P1 (S–M, core + apps' tests). `core/src/archive/archiveError.ts:33-86` `englishMessage` repeats in English the
+  sentences of `stage/src/i18n/archiveMessages.ts:5-29`, and they drifted (`encryptedFile`, `newerFormat`,
+  `unknownCompression` hard-coding « Datajack »); both apps word archive errors through `archiveProblemText`, so
+  core's copy only serves `.message`. Code-only message like `DocxError`/`RuntimeError`: `Archive refused: <code>`;
+  `core/tests/zip.test.ts:63,77,94,104,135-137` and `gameArchive.test.ts:311` assert the code
+  (`rejects.toMatchObject({ code })`); grep the other packages' tests for the old sentences. Checks: library-web,
+  editor-web.
+- P2 (S, stage). `stage/src/app/samples.ts:61-115` `createSampleLoader` (script element, window callback, `atob` at
+  :41, `new URL` at :109) is browser work in `app/`: move it and `bytesOfBase64` to `platform/browserSampleLoader.ts`,
+  keep `SampleIndexEntry`, `sampleGameId`, `sampleScriptPath`, `sampleScriptOf` in `app/samples.ts`; `index.ts`
+  re-exports; `tests/samples.test.ts` imports from the new file. Checks: samples-shelf.
+- P3 (S, stage, tests only). Untested: `player/stageWindow.ts:10-27` `useFullscreen` (enter or exit from
+  `isActive()`, refusal to `onRefused`, `onChange` followed from mount to unmount) — test in an effect scope with a
+  fake `FullscreenPort`, as `tests/mediaQuery.test.ts`; `app/aboutApp.ts:144-187` `provideApp` (offline kept only
+  off the development server, hosted, with service workers; `recheckNewVersion` → `onShown`; default look key
+  `<name>:look`) — test with a fake `AppPage` and a spy `serviceWorkers`. No web check.
+- P4 (S, datajack + cyberdeck). The desktop storage adapters let the main process's English errors (« ENOENT … »)
+  reach users, where their browser twins throw coded errors: `datajack/src/platform/desktopLibraryStorage.ts:9-37`
+  (→ `LibraryNotStoredError('notStored')`), `cyberdeck/src/platform/desktopProjectStore.ts:9-30` (→ `AuthorError`
+  `saveFailed` for writes and deletes, `fileMissing(assetId)` for `readAsset`), `datajack/src/platform/
+  desktopProfileStore.ts:11-20` (→ `ProfilesNotKeptError`). Guards these would hide are checked first in the UI.
+  One test per adapter with a rejecting bridge. CHANGELOG (next release): desktop storage failures said in French.
+  Checks: the desktop checks touching them (library-desktop, projects/profiles desktop), with CHROME set.
+- P5 (S, datajack). `model/profileStore.ts:1` imports `SaveFolderChange` from `../../shared/bridge` (the desktop
+  channel definitions): move the type to a neutral `shared/` file beside `shared/profileNames.ts`, imported by
+  `bridge.ts` and the model. Fix the comment at `profileStore.ts:27`: `create` throws the English guard of
+  `shared/profileNames.ts:27-29`, names being checked by the screen first. Checks: profiles-desktop.
+- P6 (M, cyberdeck, imports only). Folder cycle: `projects/` imports `storyboard/` and `definitions/`, which import
+  ten `projects/` modules (`projectModel`, `editorNavigation`, `editorPreview`, `gridSelection`, `openProject`,
+  `documentStarter`, `markerSymbols`, `nameUses`, `preparedDownload`, `problemLines`). Move those and what
+  `openProject` pulls in (`authorError`, `projectAssets`, `projectExport`, `projectLanguages`, `projectStore`,
+  `provided`) into `projects/session/`, which imports nothing above it; tests mirror the move. Folder-cycle script
+  (scratchpad `cycles_pkg.py` of session baed4a64, adapted to folders): 0. Checks: editor-web, storyboard checks.
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
@@ -3369,3 +3431,7 @@ One line per task, added in the task's own commit.
   failing to store games is now said in French. For audit #12: `desktopLibraryStorage.ts` throws nothing of its own,
   so a failed file write on the desktop reaches `describeError` as the IPC's error message, in English. O1–O4
   complete. Next: gate audit #12.
+- Gate audit #12 done (this commit): not clean, tasks P1–P6 recorded above (core's archive messages duplicating
+  stage's and drifted; desktop storage adapters passing English errors through; browser work in stage `app/`; a
+  datajack model type from the desktop bridge; `useFullscreen` and `provideApp` untested; a folder cycle between
+  cyberdeck `projects/` and its subfolders); lint-guard findings added to phase B. Next: P1.
