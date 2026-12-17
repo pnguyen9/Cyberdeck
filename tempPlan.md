@@ -770,6 +770,57 @@ per fresh agent, in this order, then audit again; the cosmetic findings ride alo
   `useProfilesScreen.ts:235-252` `changeFolder` (PIN gate, clash check, the moved and kept counts message);
   `useProjectsScreen.ts:127` `chooseFolder`.
 
+### Closing phase A, gate audit #8 (2026-12-17, after K4): refactor tasks
+
+Two fresh reviewers (core and stage; cyberdeck, datajack and desktop) after K4 and the hollow-chapter fix: lint 0
+warnings, 0 file-level import cycles in all five packages, browser globals only in `platform/` and the roots, core
+pure (only allowed Web globals, dates passed in), no module state but memo caches and constant sets, views bind state
+only, v-model on drafts, `defineModel` or root state, every `use*` presenter tested, both Electron mains composition
+roots, preload channels allow-listed. Structural findings left below. One task per fresh agent, in this order, then
+audit again; the cosmetic findings ride along with the task touching the file.
+
+- L1 (S, a real bug). Datajack desktop `electron/profileFiles.ts:175` `eraseGameSlots(profileId, gameId, slots)`
+  checks `gameId` only inside `saveFilePath` per slot: with `slots = []` an unchecked `gameId` such as `'..'` reaches
+  `rmdir(join(profile.saveFolder, gameId))` (an empty folder above the save folder can go), and a string `slots`
+  is looped over by character. Check `gameId` with `checkedSegment(gameId, 'game')` at the top and require
+  `Array.isArray(slots)` of strings, as `libraryFiles.removeAssetsExcept` does; `saveFilePath` (266-273) through
+  `checkedSegment` too (it tests `SAFE_SEGMENT` without checking for a string). Tests: `eraseGameSlots(id, '..', [])`
+  refused, a string `slots` refused. Checks: desktop profiles-desktop, profile-export-desktop,
+  library-per-profile-desktop.
+- L2 (S). Core `progress/progress.ts` holds two concerns: the progress record (record, keys, merge, parse) and a story
+  dataflow analysis (`testedDecisionsByStory`, `ValueRead`, `valueReadsByStory`, `valueReads` 310-410,
+  `decisionsTestedFrom`, `choicesOf` 416-479) that reads only `PlayableStory`. Move 282-479 to
+  `progress/testedValues.ts`; imports in `playing.ts`, `progressMap.ts`, `index.ts`. Untested with it: illustrations
+  seen, `recordIllustrationSeen` (99), `illustrationIds` in `mergeProgress` (507) and `parseProgress` (559), and its
+  call in stage `player/useProgress.ts:129`, which Datajack's gallery relies on: core tests (recorded once, null
+  ignored, same object when unchanged, union on merge, non-strings dropped on parse) and a `playerSaves.test.ts` case
+  (a page with an illustration ends in the kept progress). Cosmetic, a watch item: `importer/importText.ts` is at
+  489 of 500 code lines; the next change there moves option reading (`readOption`, `closeChoice`) out like
+  `control*.ts`.
+- L3 (S). Datajack library and profile wiring. `library/LibraryView.vue:64,86,96-97` builds `usePinAsk(props.locks)`
+  and passes `withPin`, `isLocked`, `managePin` into `useLibraryScreen`; `tests/library/libraryHarness.ts:174-189`
+  fakes them, so the library's PIN guarding is untested. `useLibraryScreen` takes the locks and the profile and
+  builds `usePinAsk` itself (as `useProfilesScreen.ts:93` does), returning `asked`/`pinDone`/`pinClosed`; the harness
+  gives a stand-in `ProfileLocks`; tests of a locked action asking for the PIN. With it, `profiles/profileStore.ts:54`
+  `write` calls raw `setItem`: through `writeStoredJson`, throwing when refused (keeps the behaviour the eslint
+  comment at 69 relies on; that comment's continuation line indented right). Cosmetic with it: `PinDialog.vue:45-55`
+  repeats `isChecking` that `usePinDialog.close()` owns (let the presenter decide); `GalleryView.vue:25-38` remembers
+  and restores focus itself, through a `screen` port like `createBrowserLibraryScreen`. Checks: library-web,
+  library-per-profile, library-erase, profile-pin, profiles-web, gallery checks if any; desktop library-desktop,
+  library-per-profile-desktop.
+- L4 (S). Cyberdeck `projects/StoryboardTab.vue:121` combines two presenter commands
+  (`proceed => edits.settleEdit(edits.unsavedQuestion(), proceed)`), untested. `useStoryboardEditing` exposes
+  `askBeforeLeaving(proceed)`, tested in `storyboardEditing.test.ts`, passed straight to `useUnsavedChanges` as
+  `DefinitionsTab.vue:74` does. Cosmetic with it: `StoryboardToolbar.vue:44-52` `pickedId` ref with a self-resetting
+  watch → a `@change` handler emitting, select bound to `chapterId`; `App.vue:97-99` preview-settings watch writing
+  the store → a small presenter like Datajack's `useGameSettings` (optional). Checks: storyboard, storyboard-editing,
+  editor-web, player-settings.
+- L5 (S, cosmetic but needed by phase B's folder guards). Stage timer ports `Clock`, `Scheduler`, `ScheduledTask`
+  live in `playback/timers.ts` and are imported by `app/`, `input/`, `look/`, `map/`; with type-only imports this
+  makes folder loops `app`↔`input`, `app`↔`look`, `app`↔`i18n` (`i18n/aboutMessages.ts:1` imports
+  `app/howItRuns`). Move the ports to a neutral module (`stage/src/ports/timers.ts`) and break the three folder loops.
+  Optional: `look/appLook.ts` colour maths (`rgbOf`…`readableOver`, 194-305) → `look/colours.ts`.
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
@@ -2870,3 +2921,7 @@ One line per task, added in the task's own commit.
   added). Tests: 2143 (1 new in core `languages.test.ts`); typecheck passes; `npm run lint` 0 warnings. Web checks
   pass (port offset 7): editor-web, story-level-graph-blocks, split-web, languages, looks-auto-saves, state-edit.
   Next: gate audit #8.
+- Gate audit #8 done (this commit): not clean, tasks L1–L5 recorded above (desktop `eraseGameSlots` leaves its game id
+  unchecked when no slot is given, progress record and story analysis in one file with illustrations seen untested,
+  library PIN wiring in the view and a raw profile-list write, a view combining two storyboard commands, stage
+  timer ports causing folder loops). Next: L1.
