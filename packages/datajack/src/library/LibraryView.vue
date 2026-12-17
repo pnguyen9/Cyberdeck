@@ -20,7 +20,6 @@ import { describeError } from '../i18n/errorMessages'
 import { libraryMessages } from '../i18n/libraryMessages'
 import { usePageTime } from '../pageTime'
 import { createBrowserLibraryScreen, droppedFiles, followLinkTo, takePickedFiles } from '../platform/browserLibraryScreen'
-import { usePinAsk } from '../profiles/pinAsk'
 import PinDialog from '../profiles/PinDialog.vue'
 import type { ProfileLocks } from '../profiles/profileLocks'
 import type { Profile } from '../profiles/profileStore'
@@ -60,8 +59,6 @@ const emit = defineEmits<{
 
 const locale = useLocale()
 const text = useMessages(libraryMessages)
-/** A profile with a PIN asks for it again before its saves or progress are erased, and before its PIN is changed. */
-const { asked: pinAsked, withPin, managePin, pinDone, pinClosed } = usePinAsk(props.locks)
 const errorText = (error: unknown) => describeError(error, locale.value)
 
 const gameGrid = useTemplateRef<InstanceType<typeof LibraryGameGrid>>('gameGrid')
@@ -76,21 +73,19 @@ const screen = createBrowserLibraryScreen({
     sampleReport: sampleId => reportElements.get(sampleId),
 })
 
-const { games, pin, panel, sampleShelf } = useLibraryScreen({
+const { games, pin, panel, sampleShelf, asked: pinAsked, pinDone, pinClosed } = useLibraryScreen({
     library: () => props.library,
     saveStore: () => props.saveStore,
-    profileId: () => props.profile.id,
+    profile: () => props.profile,
+    locks: props.locks,
     locale: () => locale.value,
     messages: () => text.value,
     describeError: errorText,
-    withPin: action => withPin(props.profile, 'confirm', action),
     play: (story, resumeFrom) => emit('play', story, resumeFrom),
     showMap: story => emit('map', story),
     showGallery: story => emit('gallery', story),
     files: usePlayerSurroundings().saveFiles,
     scheduler: usePageTime().scheduler,
-    isLocked: () => props.locks.isLocked(props.profile.id),
-    managePin: then => managePin(props.profile, then),
     openGames: props.openGames,
     samples: builtInSamples,
     sampleRecord: props.sampleRecord,

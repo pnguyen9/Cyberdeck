@@ -147,7 +147,10 @@ export function fakeScreen(columns = 3) {
     return { screen, focused }
 }
 
-/** The library screen's presenters over a fake library, with the games given installed: its games and its panel. */
+/**
+ * The library screen's presenters over a fake library, with the games given installed: its games, its
+ * panel, and the PIN dialog it asks for while `locked`.
+ */
 export async function libraryOver(known: readonly SomeGame[], options: { installed?: readonly SomeGame[]; locked?: boolean } = {}) {
     const fake = fakeLibrary(known)
 
@@ -156,22 +159,20 @@ export async function libraryOver(known: readonly SomeGame[], options: { install
     const timers = createFakeTimers()
     const played: { story: PlayableStory; resumeFrom: SaveData | null }[] = []
     const shown: { story: PlayableStory; view: 'map' | 'gallery' }[] = []
-    /** Actions waiting for the profile's PIN, while it is locked. */
-    const waitingForPin: (() => unknown)[] = []
+    /** The profiles locked with a PIN, standing for the profiles' locks. */
+    const lockedIds = new Set(options.locked === true ? [ME] : [])
     const urls = { made: [] as string[], freed: [] as string[] }
-    /** The PIN dialogs opened, each answered with what it tells the player. */
-    const pinDialogs: ((said: string | null) => void)[] = []
     const { screen, focused } = fakeScreen()
     const openGames = createOpenGameMemory()
     const sampleStorage = memoryStorage()
-    const { games, panel, pin } = inScope(() => useLibraryScreen({
+    const { games, panel, pin, asked, pinDone, pinClosed } = inScope(() => useLibraryScreen({
         library: () => fake.library,
         saveStore: () => saveStore.value,
-        profileId: () => ME,
+        profile: () => ({ id: ME, name: 'Sam' }),
+        locks: { isLocked: profileId => lockedIds.has(profileId) },
         locale: () => 'en',
         messages: () => libraryMessages.en,
         describeError: errorText,
-        withPin: action => options.locked === true ? waitingForPin.push(action) : void action(),
         play: (story, resumeFrom) => played.push({ story, resumeFrom }),
         showMap: story => shown.push({ story, view: 'map' }),
         showGallery: story => shown.push({ story, view: 'gallery' }),
@@ -183,8 +184,6 @@ export async function libraryOver(known: readonly SomeGame[], options: { install
             free: url => urls.freed.push(url),
         },
         scheduler: timers.scheduler,
-        isLocked: () => options.locked === true,
-        managePin: then => pinDialogs.push(then),
         openGames,
         samples: [],
         sampleRecord: createSampleRecord(() => sampleStorage),
@@ -194,7 +193,7 @@ export async function libraryOver(known: readonly SomeGame[], options: { install
     }))
 
     await games.refresh()
-    return { ...fake, games, panel, pin, pinDialogs, saveStore, timers, played, shown, waitingForPin, urls, focused, openGames }
+    return { ...fake, games, panel, pin, asked, pinDone, pinClosed, lockedIds, saveStore, timers, played, shown, urls, focused, openGames }
 }
 
 /** Lets the promises started and the watchers they trigger run, as the page would between two events. */

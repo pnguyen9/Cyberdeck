@@ -1,7 +1,7 @@
 import { required } from '@cyberdeck/core'
 import type { SaveFolderChange } from '../../shared/bridge'
 import { checkedProfileName } from '../../shared/profileNames'
-import { createStorageSaveStore, readStoredJson, storageKeysStartingWith, type Locale, type SaveStore } from '@cyberdeck/stage'
+import { createStorageSaveStore, readStoredJson, storageKeysStartingWith, writeStoredJson, type Locale, type SaveStore } from '@cyberdeck/stage'
 import { PROFILES_KEY, savesKeyPrefix } from './profileKeys'
 
 /** Who is playing, and where their saves go. */
@@ -51,7 +51,11 @@ export function createBrowserProfileStore(getStorage: () => Storage, createId: (
 
         return isProfileList(value) ? value : { profiles: [], lastUsedId: null }
     }
-    const write = (list: ProfileList) => getStorage().setItem(PROFILES_KEY, JSON.stringify(list))
+    const write = (list: ProfileList) => {
+        if (!writeStoredJson(getStorage, PROFILES_KEY, list)) {
+            throw new Error('The profiles could not be kept: storage refused it.')
+        }
+    }
     const saveStoreOf = (profileId: string) => createStorageSaveStore(getStorage, savesKeyPrefix(profileId))
     const find = (list: ProfileList, profileId: string) => {
         const profile = list.profiles.find(candidate => candidate.id === profileId)
@@ -68,7 +72,7 @@ export function createBrowserProfileStore(getStorage: () => Storage, createId: (
         defaultSaveFolder: () => Promise.resolve(null),
         chooseFolder: () => Promise.resolve(null),
         /* eslint-disable @typescript-eslint/require-await --
-       a refused name or storage throws, and async hands that to callers as a rejection */
+           a refused name or storage throws, and async hands that to callers as a rejection */
         create: async name => {
             const list = read()
             const profile: Profile = {

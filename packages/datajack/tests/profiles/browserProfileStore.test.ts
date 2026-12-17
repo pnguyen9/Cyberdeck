@@ -51,6 +51,19 @@ describe('createBrowserProfileStore', () => {
         expect((await store.list()).profiles[1]?.name).toBe('Alexandre')
     })
 
+    it('rejects a change storage refuses to keep, keeping the list as it was', async () => {
+        const storage = memoryStorage()
+        const store = createStore(storage)
+        const pascal = await store.create('Pascal', null)
+
+        storage.setItem = () => {
+            throw new Error('QuotaExceededError')
+        }
+        await expect(store.create('Alex', null)).rejects.toThrow('The profiles could not be kept: storage refused it.')
+        await expect(store.rename(pascal.id, 'Pascale')).rejects.toThrow('The profiles could not be kept: storage refused it.')
+        expect((await store.list()).profiles.map(profile => profile.name)).toEqual(['Pascal'])
+    })
+
     it('keeps the saves of each profile apart', async () => {
         const store = createStore()
         const pascal = await store.create('Pascal', null)

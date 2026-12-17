@@ -12,7 +12,7 @@ export interface PinAsked {
 }
 
 /** The PIN asked of a view, before what it guards: shown while `asked` is not null. */
-export function usePinAsk(locks: ProfileLocks) {
+export function usePinAsk(locks: Pick<ProfileLocks, 'isLocked'>) {
     const asked = shallowRef<PinAsked | null>(null)
 
     return {

@@ -2,7 +2,7 @@ import type { PlayableStory, ProgressData } from '@cyberdeck/core'
 import { emptyProgress } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { describe, expect, it } from 'vitest'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import { useGallery } from '../../src/library/useGallery'
 import { someStory } from '../someSave'
 
@@ -27,6 +27,8 @@ function galleryOf(illustrationIds: string[]) {
     const story = illustratedStory()
     const progress = ref<ProgressData>({ ...emptyProgress(story), illustrationIds })
     const closes: string[] = []
+    /** What the gallery asked of the page's focus. */
+    const focus: string[] = []
     const locale = ref<Locale>('en')
     const gallery = useGallery({
         story: () => story,
@@ -34,9 +36,10 @@ function galleryOf(illustrationIds: string[]) {
         close: () => closes.push('closed'),
         locale: () => locale.value,
         keyboardLayout: () => null,
+        screen: { focusShown: () => focus.push('shown'), restoreFocus: () => focus.push('restored') },
     })
 
-    return { gallery, progress, closes, locale }
+    return { gallery, progress, closes, focus, locale }
 }
 
 describe('the gallery', () => {
@@ -72,6 +75,17 @@ describe('the gallery', () => {
         gallery.show(harbour)
         gallery.hide()
         expect(gallery.shown.value).toBeNull()
+    })
+
+    it('gives the focus to the illustration once drawn, and back when it goes', async () => {
+        const { gallery, focus } = galleryOf(['harbour'])
+
+        gallery.show({ id: 'harbour', name: 'The harbour', isSeen: true, url: 'blob:harbour' })
+        expect(focus).toEqual([])
+        await nextTick()
+        expect(focus).toEqual(['shown'])
+        gallery.pressKey('Escape')
+        expect(focus).toEqual(['shown', 'restored'])
     })
 
     it('closes on Escape when no illustration is shown, and ignores other keys', () => {

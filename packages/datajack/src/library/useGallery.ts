@@ -1,6 +1,6 @@
 import type { PlayableStory, ProgressData } from '@cyberdeck/core'
 import { describeInput, type KeyboardLayout, type Locale } from '@cyberdeck/stage'
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 
 /** An illustration of the game, open to the player once seen in any playthrough. */
 export interface GalleryTile {
@@ -11,6 +11,14 @@ export interface GalleryTile {
     url: string | null
 }
 
+/** What the gallery asks of the page: the illustration shown taking the focus, then giving it back. */
+export interface GalleryScreen {
+    /** Gives the focus to the illustration shown, remembering what had it. */
+    focusShown: () => void
+    /** Gives the focus back to what had it before the illustration was shown. */
+    restoreFocus: () => void
+}
+
 export interface GallerySource {
     story: () => PlayableStory
     progress: () => ProgressData
@@ -19,6 +27,7 @@ export interface GallerySource {
     /** The screens' language and the player's keyboard, to name the key that closes the gallery. */
     locale: () => Locale
     keyboardLayout: () => KeyboardLayout | null
+    screen: GalleryScreen
 }
 
 /** The illustrations of a game this profile has seen, one of them shown on the whole screen. The others stay locked. */
@@ -35,12 +44,15 @@ export function useGallery(source: GallerySource) {
     /** The illustration shown on the whole screen. Escape or a click goes back to the gallery. */
     const shown = ref<GalleryTile | null>(null)
 
+    /** The illustration shown takes the focus once drawn, and gives it back to its tile when it goes. */
     function show(tile: GalleryTile) {
         shown.value = tile
+        void nextTick(source.screen.focusShown)
     }
 
     function hide() {
         shown.value = null
+        source.screen.restoreFocus()
     }
 
     /** Escape closes the illustration shown, or else the gallery. */

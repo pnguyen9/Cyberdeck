@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { stopScopes } from '@cyberdeck/stage/testing'
-import { libraryOver, someGame } from './libraryHarness'
+import { libraryOver, ME, settle, someGame } from './libraryHarness'
 
 afterEach(stopScopes)
 
@@ -14,12 +14,57 @@ describe('library screen', () => {
         expect(library.shown).toEqual([{ story: letter.story, view: 'map' }, { story: letter.story, view: 'gallery' }])
     })
 
-    it('tells what the PIN dialog said in the games\' status line', async () => {
+    it('tells what the PIN dialog said in the games\' status line, and reads the PIN again', async () => {
         const library = await libraryOver([someGame('The Letter')], { locked: true })
 
         expect(library.pin.hasPin.value).toBe(true)
         library.pin.choosePin()
-        library.pinDialogs[0]?.('PIN removed.')
+        expect(library.asked.value).toMatchObject({ profile: { id: ME, name: 'Sam' }, purpose: 'manage' })
+        library.lockedIds.delete(ME)
+        library.pinDone('PIN removed.')
+        expect(library.asked.value).toBeNull()
+        expect(library.pin.hasPin.value).toBe(false)
         expect(library.games.statusText.value).toBe('PIN removed.')
+    })
+
+    it('asks a locked profile for its PIN before erasing a game\'s data, and erases nothing when the dialog is closed', async () => {
+        const letter = someGame('The Letter')
+        const library = await libraryOver([letter], { locked: true })
+
+        await library.saveStore.value.writeProgress(letter.entry.id, letter.emptyProgress())
+        library.games.ask(letter.entry.id, 'erase')
+        library.games.eraseGameData(letter.entry, { saves: false, progress: true })
+        expect(library.asked.value).toMatchObject({ profile: { id: ME, name: 'Sam' }, purpose: 'confirm' })
+        library.pinClosed()
+        await settle()
+        expect(library.asked.value).toBeNull()
+        expect(await library.saveStore.value.readProgress(letter.entry.id)).not.toBeNull()
+    })
+
+    it('asks a locked profile for its PIN before erasing the saves of every game', async () => {
+        const letter = someGame('The Letter')
+        const library = await libraryOver([letter], { locked: true })
+
+        await library.saveStore.value.write(letter.entry.id, 'auto', letter.save())
+        library.games.askEraseAll(true)
+        library.games.eraseAll(true)
+        expect(library.asked.value).toMatchObject({ purpose: 'confirm' })
+        expect(await library.saveStore.value.read(letter.entry.id, 'auto')).not.toBeNull()
+        library.pinDone(null)
+        await settle()
+        expect(library.asked.value).toBeNull()
+        expect(await library.saveStore.value.read(letter.entry.id, 'auto')).toBeNull()
+    })
+
+    it('erases at once, without asking, for a profile without a PIN', async () => {
+        const letter = someGame('The Letter')
+        const library = await libraryOver([letter])
+
+        await library.saveStore.value.writeProgress(letter.entry.id, letter.emptyProgress())
+        library.games.ask(letter.entry.id, 'erase')
+        library.games.eraseGameData(letter.entry, { saves: false, progress: true })
+        await settle()
+        expect(library.asked.value).toBeNull()
+        expect(await library.saveStore.value.readProgress(letter.entry.id)).toBeNull()
     })
 })

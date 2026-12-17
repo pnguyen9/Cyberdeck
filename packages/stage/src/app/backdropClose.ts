@@ -10,9 +10,10 @@ function isOutside(dialog: HTMLDialogElement, event: MouseEvent): boolean {
 /**
  * A modal `<dialog>` closing on a click on its backdrop, as Escape closes it: only when the press
  * both started and ended outside its box, so that selecting text, or dragging out of a field, never
- * closes it. Bind `onPointerDown` and `onClick` on the dialog.
+ * closes it. Bind `onPointerDown` and `onClick` on the dialog. `close` is what closing does, when a
+ * presenter decides whether the dialog may close now.
  */
-export function useBackdropClose(dialog: Readonly<Ref<HTMLDialogElement | null>>) {
+export function useBackdropClose(dialog: Readonly<Ref<HTMLDialogElement | null>>, close: () => void = () => dialog.value?.close()) {
     let pressedOutside = false
 
     return {
@@ -25,7 +26,7 @@ export function useBackdropClose(dialog: Readonly<Ref<HTMLDialogElement | null>>
             pressedOutside = false
 
             if (wasOutside && dialog.value !== null && event.target === dialog.value && isOutside(dialog.value, event)) {
-                dialog.value.close()
+                close()
             }
         },
     }

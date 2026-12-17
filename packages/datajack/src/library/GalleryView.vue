@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { PlayableStory, ProgressData } from '@cyberdeck/core'
 import { StagePicture, useFocusedElement, useKeyboardLayout, useLocale, useMessages, usePageKeys } from '@cyberdeck/stage'
-import { nextTick, useTemplateRef, watch } from 'vue'
+import { useTemplateRef } from 'vue'
 import { galleryMessages } from '../i18n/galleryMessages'
+import { createBrowserGalleryScreen } from '../platform/browserGalleryScreen'
 import { useGallery } from './useGallery'
 
 /** The illustrations of a game this profile has seen, in any playthrough. The others stay locked. */
@@ -12,6 +13,7 @@ const emit = defineEmits<{ close: [] }>()
 const locale = useLocale()
 const keyboardLayout = useKeyboardLayout()
 const text = useMessages(galleryMessages)
+const shownDialog = useTemplateRef<HTMLElement>('shownDialog')
 
 const { tiles, seenCount, escapeKey, shown, show, hide, pressKey } = useGallery({
     story: () => props.story,
@@ -19,22 +21,7 @@ const { tiles, seenCount, escapeKey, shown, show, hide, pressKey } = useGallery(
     close: () => emit('close'),
     locale: () => locale.value,
     keyboardLayout: () => keyboardLayout.value,
-})
-
-/** The illustration shown takes the focus, and gives it back to its tile when it goes. */
-const shownDialog = useTemplateRef<HTMLElement>('shownDialog')
-const focusedElement = useFocusedElement()
-let focusBeforeShown: HTMLElement | null = null
-
-watch(() => shown.value !== null, async isShown => {
-    if (isShown) {
-        focusBeforeShown = focusedElement()
-        await nextTick()
-        shownDialog.value?.focus()
-    } else {
-        focusBeforeShown?.focus()
-        focusBeforeShown = null
-    }
+    screen: createBrowserGalleryScreen({ shown: () => shownDialog.value, focusedElement: useFocusedElement() }),
 })
 
 usePageKeys(event => pressKey(event.code))

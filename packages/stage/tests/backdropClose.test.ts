@@ -62,4 +62,15 @@ describe('a click on a dialog\'s backdrop', () => {
         backdrop.onClick(outside as unknown as MouseEvent)
         expect(dialog.isClosed).toBe(false)
     })
+
+    it('closes through the function given, which may keep the dialog open', () => {
+        const dialog = fakeDialog()
+        const closings: string[] = []
+        const backdrop = useBackdropClose(shallowRef(dialog as unknown as HTMLDialogElement), () => closings.push('asked'))
+
+        backdrop.onPointerDown({ target: dialog, clientX: 50, clientY: 50 } as unknown as PointerEvent)
+        backdrop.onClick({ target: dialog, clientX: 50, clientY: 50 } as unknown as MouseEvent)
+        expect(closings).toEqual(['asked'])
+        expect(dialog.isClosed).toBe(false)
+    })
 })

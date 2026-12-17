@@ -19,7 +19,6 @@ const emit = defineEmits<{ done: [message: string | null]; close: [] }>()
 const text = useMessages(pinMessages)
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const input = useTemplateRef<HTMLInputElement>('input')
-const backdrop = useBackdropClose(dialog)
 const { now, scheduler } = usePageTime()
 
 const DIGITS = ['1', '2', '3', '4', '5', '6', '7', '8', '9']
@@ -39,19 +38,14 @@ const pin = usePinDialog({
 const { step, entry, field, errorMessage, isChecking, isBlocked, canSubmit, waitEnds, countdown } = pin
 const { title, hint, fieldLabel, waitMessage, forgotText, inputMode } = pin
 const { begin, press, eraseDigit, close, submit } = pin
+const backdrop = useBackdropClose(dialog, close)
 
 onMounted(pin.open)
 
+/** Escape asks the presenter to close, which waits while the PIN is checked. */
 function onCancel(event: Event) {
-    if (isChecking.value) {
-        event.preventDefault()
-    }
-}
-
-function onBackdropClick(event: MouseEvent) {
-    if (!isChecking.value) {
-        backdrop.onClick(event)
-    }
+    event.preventDefault()
+    close()
 }
 </script>
 
@@ -64,7 +58,7 @@ function onBackdropClick(event: MouseEvent) {
         @close="emit('close')"
         @cancel="onCancel"
         @pointerdown="backdrop.onPointerDown"
-        @click="onBackdropClick"
+        @click="backdrop.onClick"
         @keydown.stop
     >
         <h2 id="pin-title">{{ title }}</h2>
