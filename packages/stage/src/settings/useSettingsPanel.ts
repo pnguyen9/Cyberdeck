@@ -1,5 +1,6 @@
-import { computed, inject, provide, readonly, ref, type InjectionKey, type Ref } from 'vue'
+import { computed, provide, readonly, ref, type InjectionKey, type Ref } from 'vue'
 import { scrollingKeyUse } from '../app/useDialogFocus'
+import { injectProvided } from '../provided'
 import { PLAYER_ACTIONS, type InputBinding, type PlayerAction } from '../input/bindings'
 import type { KeyboardLayout } from '../input/keyboardLayout'
 import type { settingsMessages } from '../i18n/settingsMessages'
@@ -200,10 +201,5 @@ export function provideSettingsPanel(panel: SettingsPanel): SettingsPanel {
 
 /** The presenter of the settings panel a part is drawn in. */
 export function useProvidedSettingsPanel(): SettingsPanel {
-    const panel = inject(SETTINGS_PANEL)
-
-    if (panel === undefined) {
-        throw new Error('A part of the settings panel is drawn outside the panel')
-    }
-    return panel
+    return injectProvided(SETTINGS_PANEL, 'settings panel', 'a part of the settings panel is drawn outside the panel')
 }

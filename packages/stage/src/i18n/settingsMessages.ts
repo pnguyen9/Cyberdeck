@@ -1,6 +1,3 @@
-import type { PlayerAction } from '../input/bindings'
-import type { MenuButtons } from '../settings/playerSettings'
-
 /** The settings panel, the actions players bind inputs to included. */
 const en = {
     settings: 'Settings',
@@ -24,10 +21,10 @@ const en = {
     showKeys: 'Show the keys on the buttons',
     namePlate: 'The name over the text box',
     namePlatePlace: 'Where the name stays',
-    namePlateMotions: { slide: 'Slides to who speaks', jump: 'Jumps to who speaks', fixed: 'Stays put' } as Record<'slide' | 'jump' | 'fixed', string>,
-    namePlatePlaces: { left: 'Left', middle: 'Middle', right: 'Right' } as Record<'left' | 'middle' | 'right', string>,
+    namePlateMotions: { slide: 'Slides to who speaks', jump: 'Jumps to who speaks', fixed: 'Stays put' },
+    namePlatePlaces: { left: 'Left', middle: 'Middle', right: 'Right' },
     motion: 'Motion',
-    motions: { system: 'As the system asks', less: 'Less motion', full: 'All motion' } as Record<'system' | 'less' | 'full', string>,
+    motions: { system: 'As the system asks', less: 'Less motion', full: 'All motion' },
     motionHelp: 'Less motion: animated pictures stand still, pictures change without turning, the screen does not shake and flashes are soft.',
     markTileHelp: '“Mark a tile” is for game boards whose tiles can be marked, like flags in Minesweeper. On such a board, its inputs mark the tile; everywhere else, they keep their usual action.',
     accessibilityHelp: 'Larger text makes the text box taller.',
@@ -47,7 +44,7 @@ const en = {
         fullscreen: 'Full screen',
         leave: 'Leave the game',
         markTile: 'Mark a tile of a game board',
-    } as Readonly<Record<PlayerAction, string>>,
+    },
     pressInputFor: (action: string, cancelKey: string) => `Press a key or a mouse button for “${action}”. ${cancelKey} cancels.`,
     inputNowDoes: (input: string, action: string) => `${input} now does “${action}”.`,
     inputMovedFrom: (input: string, action: string, previous: string) => `${input} now does “${action}”, no longer “${previous}”.`,
@@ -66,12 +63,12 @@ const en = {
     autoSpeed: 'Auto mode',
     autoSpeedLabel: 'Reading speed of auto mode',
     menuButtons: 'Menu buttons',
-    menuButtonsChoices: { always: 'Always shown', byHand: 'Shown or folded by hand', whenNeeded: 'Shown when needed' } as Record<MenuButtons, string>,
+    menuButtonsChoices: { always: 'Always shown', byHand: 'Shown or folded by hand', whenNeeded: 'Shown when needed' },
     menuButtonsHelp: {
         always: 'The buttons stay over the text box.',
         byHand: '☰ folds and unfolds them, and they stay as they are left. Their keys work even when they are folded.',
         whenNeeded: '☰ shows them, and they fold again once one is used or you move the story on. Their keys work even when they are folded.',
-    } as Record<MenuButtons, string>,
+    },
     autoSpeedHelp: 'On a page with a voice, auto mode waits for the voice to finish instead.',
     voicesVolume: 'Voices volume',
     percent: (value: number) => `${String(value)}%`,

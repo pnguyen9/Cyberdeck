@@ -1,5 +1,3 @@
-import type { BorderKind, FontChoice, LookPreset } from '../look/appLook'
-
 /** The setting of the apps' own look. */
 const en = {
     look: 'Appearance',
@@ -15,7 +13,7 @@ const en = {
         forest: 'Forest',
         ocean: 'Ocean',
         contrast: 'High contrast',
-    } satisfies Record<LookPreset, string>,
+    },
     byDefault: 'default',
     custom: 'Your own appearance',
     inDepth: 'In depth',
@@ -32,7 +30,7 @@ const en = {
         readable: 'Wide and readable',
         serif: 'Serif',
         mono: 'Monospace',
-    } satisfies Record<FontChoice, string>,
+    },
     textColour: 'Text colour',
     accentColour: 'Colour of titles and selected buttons',
     border: 'Borders',
@@ -44,7 +42,7 @@ const en = {
         dotted: 'Dotted',
         double: 'Double',
         none: 'None',
-    } satisfies Record<BorderKind, string>,
+    },
     hexadecimal: (what: string) => `${what}, as #rrggbb`,
     asHex: 'As #rrggbb',
     notHex: 'Six digits or letters from a to f, after #.',

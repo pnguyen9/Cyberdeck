@@ -13,7 +13,7 @@ import {
     worstContrast,
     type AppLook,
 } from '../src/look/appLook'
-import { contrastRatio, isBright, readableOver, READABLE_CONTRAST, VISIBLE_CONTRAST } from '../src/look/colours'
+import { contrastRatio, isBright, READABLE_CONTRAST, VISIBLE_CONTRAST } from '../src/look/colours'
 
 describe('the apps’ own look', () => {
     it('is cyberpunk by default, to the shade it always had', () => {
@@ -106,10 +106,6 @@ describe('the apps’ own look', () => {
     })
 
     it('darkens or lightens the colours it works out until they read', () => {
-        expect(readableOver('#f28b82', '#0b0d12')).toBe('#f28b82')
-        const onPaper = readableOver('#fbbf24', '#ffffff')
-
-        expect(contrastRatio(onPaper, '#ffffff')).toBeGreaterThanOrEqual(READABLE_CONTRAST)
         const paper = lookVariables(PRESET_LOOKS.paper)
         const ground = required(paper['--look-ground'], 'ground')
         const colourNames = [

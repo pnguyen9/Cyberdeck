@@ -31,12 +31,10 @@ export function readListItems(text: string): string[] | null {
     return items.some(item => item === '') ? null : items
 }
 
-/** A name written with a place, `Board Cell`, `Board 3`, `Board size`, split by the lists known: the list, and what follows. */
-export function splitListPlace(written: string, listNames: readonly string[]): { list: string; place: string } | null {
-    return listPlaceSplitter(listNames)(written)
-}
-
-/** `splitListPlace` for the same lists again and again: the names are sorted and normalised once. */
+/**
+ * Splits a name written with a place, `Board Cell`, `Board 3`, `Board size`, by the lists known: the list, and what follows.
+ * The names are sorted and normalised once, for a splitter used again and again.
+ */
 export function listPlaceSplitter(listNames: readonly string[]): (written: string) => { list: string; place: string } | null {
     // The longest list name first: `Board` must not take what `Board game` would.
     const keys = [...listNames].sort((first, second) => second.length - first.length).map(name => ({ name, key: normalizeName(name) }))

@@ -3065,3 +3065,15 @@ One line per task, added in the task's own commit.
 - Gate audit #9 done (this commit): not clean, tasks M1–M5 recorded above (folder loops in stage, cyberdeck and datajack:
   message files importing feature types and views building their platform adapters; map values and speaker lines
   worded in English typography; the import tab's sample story English only). Next: M1.
+- M1 done (this commit): stage message files import nothing from the folders that use them: `settingsMessages`,
+  `lookMessages` and `aboutMessages` drop their type imports, `satisfies` and `as Record<…>` casts, so a missing
+  English action or choice fails the typecheck where the code reads it (checked by removing one). `usePlayerInput`
+  declares `PanelsOverStage` (`openPanel`, `open`, `close`) beside its other ports, without importing `player/`.
+  Stage has 0 folder loops; the layers are as expected (root leaf files and `ports/`; `i18n`; `input`, `look`; `app`;
+  `settings`; `map`; `playback`; `player`; `components`, `platform`). Cosmetic: `useProvidedSettingsPanel` through
+  `injectProvided`; core's dead `splitListPlace` removed, `listPlaceSplitter` documented on its own; core
+  `jsonValues.ts` gains `fieldsOf(value)` beside `isRecord`, used for every hand-written object check in
+  `progress/progress.ts` and `archive/checkGameManifest.ts` (a list where an object belongs is now refused as one);
+  `readableOver`'s cases moved from `appLook.test.ts` to `colours.test.ts`, with new cases for `mixColours`,
+  `averageColour`, `luminance`, `contrastRatio` and `isBright`. Tests: 2162 (5 new); typecheck passes; `npm run lint`
+  0 warnings. Web checks pass (port offset 7): player-settings, app-look, panel-focus, samples-shelf. Next: M2.

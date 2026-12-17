@@ -1,5 +1,4 @@
 import type { Ref } from 'vue'
-import type { Panels } from '../player/usePanels'
 import { actionForKey, actionForMouseButton, actionForWheel, MOUSE_BUTTON, type Bindings, type PlayerAction } from './bindings'
 import { actionForSwipe, type TouchGesture } from './touchGestures'
 import type { Clock } from '../ports/timers'
@@ -62,11 +61,19 @@ export interface PlayerInputCommands {
     cancelNewGame: () => void
 }
 
+/** The panels over the stage, as the player's inputs open, close and yield to them. */
+export interface PanelsOverStage {
+    /** The name of the panel open over the stage, `none` for the stage itself. */
+    readonly openPanel: Readonly<Ref<string>>
+    open: (panel: 'journal' | 'settings') => void
+    close: () => void
+}
+
 export interface PlayerInputDependencies {
     clock: Clock
     bindings: () => Bindings
     /** The panel open takes the keyboard and the mouse. */
-    panels: Pick<Panels, 'openPanel' | 'open' | 'close'>
+    panels: PanelsOverStage
     /** The text box and the menu hidden, to look at the picture. Any input shows them again. */
     isTextHidden: Ref<boolean>
     state: PlayerInputState

@@ -1,5 +1,3 @@
-import type { HowItRuns } from '../howItRuns'
-
 /** The application's version, its About panel, and what the web build says of the browser's storage. */
 const en = {
     about: 'About',
@@ -10,13 +8,13 @@ const en = {
         files: 'Opened from files, in the browser.',
         web: 'Web page.',
         installed: 'Installed from the browser.',
-    } satisfies Record<HowItRuns, string>,
+    },
     data: {
         desktop: 'Your data is kept in folders on this computer.',
         files: 'Your data stays in this browser, on this computer.',
         web: 'Your data stays in this browser, on this device.',
         installed: 'Your data stays in this browser, on this device.',
-    } satisfies Record<HowItRuns, string>,
+    },
     install: {
         intro: 'You can install it as an app, with a window of its own:',
         steps: [

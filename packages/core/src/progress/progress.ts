@@ -4,7 +4,7 @@ import type { LastingValues } from '../runtime/profileValues'
 import { toSave, type SaveData } from '../saves/saveData'
 import { parseSave } from '../saves/parseSave'
 import { required } from '../required'
-import { isRecord } from '../jsonValues'
+import { fieldsOf, isRecord } from '../jsonValues'
 import { decisionsTestedFrom } from './testedValues'
 
 /**
@@ -318,18 +318,18 @@ export function mergeProgress(own: ProgressData, brought: ProgressData): Progres
 
 /** Checks progress read back from a file. Unreadable parts are dropped, so that the game does not fail. */
 export function parseProgress(value: unknown): ProgressData | null {
-    if (typeof value !== 'object' || value === null) {
+    if (!isRecord(value)) {
         return null
     }
-    const fields = value as Record<string, unknown>
-    const game = fields.game as Record<string, unknown> | undefined
+    const fields = value
+    const game = fieldsOf(fields.game)
 
-    if (fields.progressFormat !== 1 || typeof game?.id !== 'string' || typeof game.name !== 'string') {
+    if (fields.progressFormat !== 1 || typeof game.id !== 'string' || typeof game.name !== 'string') {
         return null
     }
     const strings = (list: unknown) => Array.isArray(list) ? list.filter((item): item is string => typeof item === 'string') : []
     const points = (Array.isArray(fields.points) ? fields.points : []).flatMap((point: unknown): ProgressPoint[] => {
-        const pointFields = typeof point === 'object' && point !== null ? point as Record<string, unknown> : {}
+        const pointFields = fieldsOf(point)
         const save = parseSave(pointFields.save)
         const { key, chapterId, choiceId, reachedAt } = pointFields
 
@@ -343,7 +343,7 @@ export function parseProgress(value: unknown): ProgressData | null {
             return []
         }
         const taken = (Array.isArray(pointFields.taken) ? pointFields.taken : []).flatMap((option: unknown) => {
-            const optionFields = typeof option === 'object' && option !== null ? option as Record<string, unknown> : {}
+            const optionFields = fieldsOf(option)
 
             return typeof optionFields.optionId === 'string' ? [{ optionId: optionFields.optionId, next: parseTarget(optionFields.next) }] : []
         })
@@ -372,10 +372,10 @@ export function parseProgress(value: unknown): ProgressData | null {
 
 /** Lasting values as a progress file holds them, every field checked. Anything else is left out. */
 function parseLasting(value: unknown): LastingValues | null {
-    if (typeof value !== 'object' || value === null) {
+    if (!isRecord(value)) {
         return null
     }
-    const fields = value as Record<string, unknown>
+    const fields = value
     const entries = (record: unknown) => isRecord(record) ? Object.entries(record) : []
 
     return {
@@ -389,7 +389,7 @@ function parseLasting(value: unknown): LastingValues | null {
 }
 
 function parseTarget(value: unknown): ProgressTarget | null {
-    const fields = typeof value === 'object' && value !== null ? value as Record<string, unknown> : {}
+    const fields = fieldsOf(value)
 
     if (fields.type === 'point' && typeof fields.key === 'string') {
         return { type: 'point', key: fields.key }

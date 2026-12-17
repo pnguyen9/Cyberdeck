@@ -12,16 +12,17 @@ import {
 } from './gameArchive'
 import { ASSET_FILE_PATH } from './mediaTypes'
 import { isSafeArchivePath } from './zip'
+import { fieldsOf, isRecord } from '../jsonValues'
 
 const SHA_256 = /^[0-9a-f]{64}$/
 
 /** Checks a manifest read from an archive, or from where a player stored it. */
 export function checkGameManifest(value: unknown): GameManifest {
     return withDocumentPath(MANIFEST_PATH, () => {
-        if (typeof value !== 'object' || value === null) {
+        if (!isRecord(value)) {
             throw new DocumentError('game', 'an object')
         }
-        const fields = value as Record<string, unknown>
+        const fields = value
 
         if (fields.archiveFormat !== ARCHIVE_FORMAT) {
             throw new ArchiveError({ code: 'newerPlayer' })
@@ -65,7 +66,7 @@ function checkArchivedChapters(value: unknown, project: ProjectDocument): Archiv
 }
 
 function checkArchivedChapter(chapter: unknown, path: string): ArchivedChapter {
-    const chapterFields = typeof chapter === 'object' && chapter !== null ? chapter as Record<string, unknown> : {}
+    const chapterFields = fieldsOf(chapter)
 
     if (typeof chapterFields.id !== 'string' || !isPlainIdentifier(chapterFields.id)) {
         throw new DocumentError(`${path}.id`, 'a plain identifier')
@@ -107,16 +108,14 @@ function checkSceneOrder(project: ProjectDocument): void {
 
 /** The file of each asset: a path Datajack plays, of one SHA-256 wherever it is named, for an asset of the project. */
 function checkAssetFiles(value: unknown, project: ProjectDocument): Record<string, ArchivedAssetFile> {
-    const assetFileFields = typeof value === 'object' && value !== null ? (value as Record<string, unknown>) : null
-
-    if (assetFileFields === null) {
+    if (!isRecord(value)) {
         throw new DocumentError('game.assetFiles', 'an object')
     }
     const assetFiles: Record<string, ArchivedAssetFile> = {}
     const hashesByPath = new Map<string, string>()
 
-    for (const [assetId, file] of Object.entries(assetFileFields)) {
-        const fileFields = typeof file === 'object' && file !== null ? file as Record<string, unknown> : {}
+    for (const [assetId, file] of Object.entries(value)) {
+        const fileFields = fieldsOf(file)
         const { path, sha256: hash } = fileFields
 
         if (typeof path !== 'string' || !ASSET_FILE_PATH.test(path) || !isSafeArchivePath(path)) {
