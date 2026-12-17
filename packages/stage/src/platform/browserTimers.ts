@@ -1,4 +1,4 @@
-import type { Clock, NextFrame, Scheduler } from '../playback/timers'
+import type { Clock, NextFrame, Scheduler } from '../ports/timers'
 
 /** The browser's timers behind the player's scheduler. */
 export function createBrowserScheduler(): Scheduler {

@@ -1,6 +1,6 @@
 import { onScopeDispose } from 'vue'
 import type { KeyPress } from '../input/usePlayerInput'
-import type { PlayerPagePort } from '../player/playerPage'
+import type { PlayerPagePort } from '../input/playerPage'
 
 export interface SettingsScreenDependencies {
     page: Pick<PlayerPagePort, 'listenToInputs'>

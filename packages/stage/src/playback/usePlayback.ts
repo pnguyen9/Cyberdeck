@@ -16,7 +16,7 @@ import {
     type StoryRuntime,
 } from '@cyberdeck/core'
 import type { PlayerSettings } from '../settings/playerSettings'
-import type { Clock, ScheduledTask, Scheduler } from './timers'
+import type { Clock, ScheduledTask, Scheduler } from '../ports/timers'
 import { useAutoMode } from './useAutoMode'
 import { useChoiceTimer, type ChoiceTime } from './useChoiceTimer'
 import { useCoveredStage } from './useCoveredStage'

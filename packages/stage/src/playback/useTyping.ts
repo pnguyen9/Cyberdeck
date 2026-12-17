@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, ref, type ComputedRef, type Ref } from 'vue'
 import { splitAtFirstWait, waitMillisecondsOf, type StageCommand, type StoredPage, type StoryRuntime } from '@cyberdeck/core'
-import type { ScheduledTask, Scheduler } from './timers'
+import type { ScheduledTask, Scheduler } from '../ports/timers'
 
 export interface TypingDependencies {
     runtime: StoryRuntime

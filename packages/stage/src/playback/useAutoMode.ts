@@ -1,6 +1,6 @@
 import { onScopeDispose, ref, watch, type Ref } from 'vue'
 import type { PlayerStep } from '@cyberdeck/core'
-import type { ScheduledTask, Scheduler } from './timers'
+import type { ScheduledTask, Scheduler } from '../ports/timers'
 
 /** In auto mode, the pause after a voice heard to its end. */
 export const AUTO_PAUSE_AFTER_VOICE_MILLISECONDS = 700

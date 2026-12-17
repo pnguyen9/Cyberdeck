@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { shallowRef } from 'vue'
 import { emptyProgress, StoryRuntime, toSave, type HeldChange, type ProgressData, type SaveData } from '@cyberdeck/core'
-import type { PageInputs } from '../src/player/playerPage'
+import type { PageInputs } from '../src/input/playerPage'
 import { usePlayerSession, type PlayerSession } from '../src/player/usePlayerSession'
 import { inScope, stopScopes } from './effectScopes'
 import { storyFromText } from './storyFromText'

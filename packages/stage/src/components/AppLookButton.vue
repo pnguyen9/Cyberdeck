@@ -4,9 +4,9 @@ import { useAboutApp } from '../app/aboutApp'
 import { useModalDialog } from '../app/modalDialog'
 import { useLocale, useMessages } from '../i18n/locale'
 import { lookMessages } from '../i18n/lookMessages'
-import { BORDER_KINDS, FONT_CHOICES, FONT_STACKS, LOOK_PRESETS, type AppLook } from './appLook'
-import { useAppLook } from './appLookState'
-import { useLookSetting } from './useLookSetting'
+import { BORDER_KINDS, FONT_CHOICES, FONT_STACKS, LOOK_PRESETS, type AppLook } from '../look/appLook'
+import { useAppLook } from '../look/appLookState'
+import { useLookSetting } from '../look/useLookSetting'
 import ColourField from './ColourField.vue'
 
 defineOptions({ inheritAttrs: false })

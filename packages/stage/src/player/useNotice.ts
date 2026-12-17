@@ -1,5 +1,5 @@
 import { onScopeDispose, readonly, ref, type Ref } from 'vue'
-import type { ScheduledTask, Scheduler } from '../playback/timers'
+import type { ScheduledTask, Scheduler } from '../ports/timers'
 
 /** How long a notice stays over the stage. */
 export const NOTICE_MILLISECONDS = 3500

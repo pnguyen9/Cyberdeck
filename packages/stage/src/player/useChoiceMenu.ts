@@ -2,8 +2,8 @@ import type { StoredChoice } from '@cyberdeck/core'
 import { computed, onScopeDispose, readonly, ref, type ComputedRef, type Ref } from 'vue'
 import type { FocusStep } from '../app/useDialogFocus'
 import type { KeyPress } from '../input/usePlayerInput'
-import type { ScheduledTask, Scheduler } from '../playback/timers'
-import type { PlayerPagePort } from './playerPage'
+import type { ScheduledTask, Scheduler } from '../ports/timers'
+import type { PlayerPagePort } from '../input/playerPage'
 
 /**
  * Players press keys and click quickly to get through text. Options start unfocused and ignore

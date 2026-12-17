@@ -19,7 +19,7 @@ import {
 import type { playerMessages } from '../i18n/playerMessages'
 import type { Panels } from './usePanels'
 import type { Playback } from '../playback/usePlayback'
-import type { Scheduler } from '../playback/timers'
+import type { Scheduler } from '../ports/timers'
 import { AUTOSAVE_SLOT, MANUAL_SLOTS, type SaveStore } from '../saveStore'
 import type { PlayerProgress } from './useProgress'
 

@@ -1,5 +1,5 @@
 import { provide, type InjectionKey } from 'vue'
-import { injectProvided, INSIDE_APP } from './provided'
+import { injectProvided, INSIDE_APP } from '../provided'
 
 /** The page's full screen: whether it fills the screen, and switching it. */
 export interface FullscreenPort {

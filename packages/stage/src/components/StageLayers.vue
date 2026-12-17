@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
 import type { StageCatalog, StageState } from '@cyberdeck/core'
-import type { Scheduler } from '../playback/timers'
+import type { Scheduler } from '../ports/timers'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { coverStyle, musicUrlOf } from '../player/stageLayers'

@@ -1,6 +1,6 @@
 import { onScopeDispose, shallowRef, watch, type Ref } from 'vue'
 import type { PlayerStep } from '@cyberdeck/core'
-import type { Clock, ScheduledTask, Scheduler } from './timers'
+import type { Clock, ScheduledTask, Scheduler } from '../ports/timers'
 
 /** The time left to pick in the timed choice shown, and the whole time it gives. */
 export interface ChoiceTime {

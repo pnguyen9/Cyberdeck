@@ -1,12 +1,12 @@
 import { provide, type InjectionKey } from 'vue'
-import { injectProvided } from '../app/provided'
+import { injectProvided } from '../provided'
 import type { SeedSource } from '@cyberdeck/core'
 import type { MapScreenElements, MapScreenPort } from '../map/useMapView'
-import type { Clock, Scheduler } from '../playback/timers'
+import type { Clock, Scheduler } from '../ports/timers'
 import type { AudioPort } from './audioPort'
 import type { AuthorStylesPort } from './authorStyles'
 import type { PlayerElementsPort } from './playerElements'
-import type { PlayerPagePort } from './playerPage'
+import type { PlayerPagePort } from '../input/playerPage'
 import type { SaveFiles } from './useSaves'
 
 /**

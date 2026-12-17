@@ -7,7 +7,7 @@
  * build share.
  */
 
-import type { Scheduler } from '../playback/timers'
+import type { Scheduler } from '../ports/timers'
 
 /** What the index says of each sample: all the shelves show before one is picked. */
 export interface SampleIndexEntry {

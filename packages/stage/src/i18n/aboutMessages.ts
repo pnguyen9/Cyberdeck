@@ -1,4 +1,4 @@
-import type { HowItRuns } from '../app/howItRuns'
+import type { HowItRuns } from '../howItRuns'
 
 /** The application's version, its About panel, and what the web build says of the browser's storage. */
 const en = {

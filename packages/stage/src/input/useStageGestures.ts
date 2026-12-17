@@ -1,6 +1,6 @@
 import { onScopeDispose } from 'vue'
-import type { Clock, Scheduler } from '../playback/timers'
-import type { PlayerPagePort } from '../player/playerPage'
+import type { Clock, Scheduler } from '../ports/timers'
+import type { PlayerPagePort } from './playerPage'
 import { createSwallowedClicks, createTouchTracker, type TouchSurroundings } from './touchTracker'
 import type { PlayerInput } from './usePlayerInput'
 

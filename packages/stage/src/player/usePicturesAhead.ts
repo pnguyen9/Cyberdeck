@@ -1,6 +1,6 @@
 import { onScopeDispose } from 'vue'
 import { stagesAhead, type PlayableStory, type StageCatalog, type StageState, type StoryRuntime } from '@cyberdeck/core'
-import type { Clock, ScheduledTask, Scheduler } from '../playback/timers'
+import type { Clock, ScheduledTask, Scheduler } from '../ports/timers'
 import { isUpperBody } from './stageDrawing'
 
 /** How many stops ahead the pictures are readied at first. */

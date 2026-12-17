@@ -2963,3 +2963,17 @@ One line per task, added in the task's own commit.
   0 warnings. Web checks pass (port offset 7): storyboard, storyboard-editing, editor-web, player-settings, scenes,
   storyboard-scenes, chapter-conditions, preview-map.
   Next: L5.
+- L5 done (this commit): stage timer ports `Clock`, `Scheduler`, `ScheduledTask`, `NextFrame` moved from
+  `playback/timers.ts` to `ports/timers.ts`; `app/provided.ts` and `app/howItRuns.ts` to the source root
+  (`provided.ts`, `howItRuns.ts`, beside `saveStore.ts`), so `input/`, `look/` and `i18n/aboutMessages.ts` no longer
+  import `app/`; `AppLookButton.vue` and `ColourField.vue` from `look/` to `components/` with the other views;
+  `player/playerPage.ts` (the page port, typed by input alone) to `input/`. The folder loops `app`↔`input`,
+  `app`↔`look`, `app`↔`i18n` and `settings`↔`player` are gone. Colour maths (`isHexColour`, `typedColour`,
+  `mixColours`, `averageColour`, `luminance`, `contrastRatio`, the WCAG ratios, `isBright`, `readableOver`) moved from
+  `look/appLook.ts` to `look/colours.ts`, its typed-colour tests to `colours.test.ts`. A folder-level import check
+  (type-only imports included) still finds one loop in stage, through `i18n`↔`input` (`settingsMessages` → `bindings`,
+  `bindings` → `inputMessages`), `i18n`↔`look` (`lookMessages` → `appLook`), `i18n`↔`settings` (`settingsMessages` →
+  `playerSettings`) and `input`↔`player` (`usePlayerInput` → `player/usePanels`): message files typed by domain keys,
+  left for the audit to decide the direction. Tests: 2157; typecheck passes; `npm run lint` 0 warnings; Cyberdeck and
+  Datajack web builds pass. Web checks pass (port offset 7): samples-shelf, app-look, player-settings, map,
+  panel-focus, online. L1–L5 complete. Next: gate audit #9.

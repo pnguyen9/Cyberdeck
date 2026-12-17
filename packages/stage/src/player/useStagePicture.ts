@@ -14,7 +14,7 @@
 import { nextTick, onScopeDispose, shallowRef, watch, type Ref, type ShallowRef } from 'vue'
 import { required } from '@cyberdeck/core'
 import type { MediaQueries } from '../app/mediaQuery'
-import type { ScheduledTask, Scheduler } from '../playback/timers'
+import type { ScheduledTask, Scheduler } from '../ports/timers'
 import { systemAsksLessMotion } from '../settings/lessMotion'
 import type { AnimatedPictures, DecodedAnimation } from './animatedPictures'
 

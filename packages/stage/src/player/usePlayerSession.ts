@@ -17,7 +17,7 @@ import {
 } from '@cyberdeck/core'
 import type { PlayerInput } from '../input/usePlayerInput'
 import type { Playback } from '../playback/usePlayback'
-import type { PlayerPagePort } from './playerPage'
+import type { PlayerPagePort } from '../input/playerPage'
 import type { Cues } from './useCues'
 import type { PlayerProgress } from './useProgress'
 

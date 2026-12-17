@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 import { DEFAULT_BINDINGS, describeInput, type Bindings } from '../src/input/bindings'
 import { settingsMessages } from '../src/i18n/settingsMessages'
-import type { PressedInput } from '../src/player/playerPage'
+import type { PressedInput } from '../src/input/playerPage'
 import { useRebinding } from '../src/settings/useRebinding'
 import { inScope, stopScopes } from './effectScopes'
 

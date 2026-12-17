@@ -4,7 +4,7 @@
  * for a while after, for an expression shown again soon.
  */
 
-import type { ScheduledTask, Scheduler } from '../playback/timers'
+import type { ScheduledTask, Scheduler } from '../ports/timers'
 
 export interface DecodedAnimation {
     frames: readonly { bitmap: ImageBitmap; durationMs: number }[]

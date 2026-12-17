@@ -2,7 +2,7 @@ import type { Ref } from 'vue'
 import type { Panels } from '../player/usePanels'
 import { actionForKey, actionForMouseButton, actionForWheel, MOUSE_BUTTON, type Bindings, type PlayerAction } from './bindings'
 import { actionForSwipe, type TouchGesture } from './touchGestures'
-import type { Clock } from '../playback/timers'
+import type { Clock } from '../ports/timers'
 
 /** A worn mouse sends two clicks a few milliseconds apart. A deliberate second click takes longer. */
 export const MINIMUM_CLICK_INTERVAL_MILLISECONDS = 150

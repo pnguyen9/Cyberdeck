@@ -1,4 +1,4 @@
-import type { Clock, ScheduledTask, Scheduler } from '../playback/timers'
+import type { Clock, ScheduledTask, Scheduler } from '../ports/timers'
 import { classifyTouch, LONG_PRESS_MILLISECONDS, staysInPlace, type TouchGesture } from './touchGestures'
 
 /** How long after a long press or a swipe the browser's click may come. */

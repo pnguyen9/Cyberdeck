@@ -2,7 +2,7 @@ import { onScopeDispose, readonly, ref, type Ref } from 'vue'
 import { actionOf, defaultBindings, rebind, unbind, type Bindings, type InputBinding, type PlayerAction } from '../input/bindings'
 import type { KeyboardLayout } from '../input/keyboardLayout'
 import type { settingsMessages } from '../i18n/settingsMessages'
-import type { PlayerPagePort, PressedInput } from '../player/playerPage'
+import type { PlayerPagePort, PressedInput } from '../input/playerPage'
 
 type SettingsText = (typeof settingsMessages)['en']
 

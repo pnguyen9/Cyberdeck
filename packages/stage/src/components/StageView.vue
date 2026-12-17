@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { StageCatalog, StageState } from '@cyberdeck/core'
-import type { Scheduler } from '../playback/timers'
+import type { Scheduler } from '../ports/timers'
 import StagePicture from './StagePicture.vue'
 import { usePictureSurroundings } from '../player/pictureSurroundings'
 import { usePlayerSurroundings } from '../player/playerSurroundings'

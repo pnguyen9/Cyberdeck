@@ -2,7 +2,7 @@ import { layOutProgressMap, type MapNode, type PlayableStory, type ProgressData,
 import { computed, nextTick, readonly, ref, watch, type ComputedRef, type Ref } from 'vue'
 import type { InputBinding } from '../input/bindings'
 import type { KeyUse } from '../input/keyUse'
-import type { Clock } from '../playback/timers'
+import type { Clock } from '../ports/timers'
 import {
     cardTowards,
     firstCard,

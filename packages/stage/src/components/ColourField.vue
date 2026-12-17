@@ -2,7 +2,7 @@
 import { useId } from 'vue'
 import { useMessages } from '../i18n/locale'
 import { lookMessages } from '../i18n/lookMessages'
-import { useColourField } from './useColourField'
+import { useColourField } from '../look/useColourField'
 
 /** A colour picked from the system's picker, or typed as `#rrggbb` for those who would rather use the keyboard. */
 const colour = defineModel<string>({ required: true })

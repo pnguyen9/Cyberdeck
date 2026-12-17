@@ -1,7 +1,7 @@
 import type { StageCatalog, StageState } from '@cyberdeck/core'
 import { provide, type InjectionKey } from 'vue'
-import { injectProvided } from '../app/provided'
-import type { Scheduler } from '../playback/timers'
+import { injectProvided } from '../provided'
+import type { Scheduler } from '../ports/timers'
 import type { AnimatedPictures, DecodedAnimation } from './animatedPictures'
 import type { SpriteFeet } from './spriteFeet'
 

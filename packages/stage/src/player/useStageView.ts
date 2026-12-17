@@ -6,7 +6,7 @@
 
 import { computed, onScopeDispose, ref, watch, type ComputedRef } from 'vue'
 import { effectiveFacing, withoutEntry, type Depth, type StageCatalog, type StageState } from '@cyberdeck/core'
-import type { ScheduledTask, Scheduler } from '../playback/timers'
+import type { ScheduledTask, Scheduler } from '../ports/timers'
 import type { SpriteFeet } from './spriteFeet'
 import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR, growthHeight, growthOrigin, isDrawnMirrored, isUpperBody, tintFilter, UPPER_BODY } from './stageDrawing'
 import { musicUrlOf } from './stageLayers'

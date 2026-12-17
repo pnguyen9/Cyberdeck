@@ -1,5 +1,5 @@
 import { nextTick } from 'vue'
-import type { Clock, Scheduler } from '../src/playback/timers'
+import type { Clock, Scheduler } from '../src/ports/timers'
 
 interface Waiting {
     callback: () => void

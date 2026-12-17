@@ -3,7 +3,7 @@ import { scrollingKeyUse } from '../app/useDialogFocus'
 import { PLAYER_ACTIONS, type InputBinding, type PlayerAction } from '../input/bindings'
 import type { KeyboardLayout } from '../input/keyboardLayout'
 import type { settingsMessages } from '../i18n/settingsMessages'
-import type { PlayerPagePort } from '../player/playerPage'
+import type { PlayerPagePort } from '../input/playerPage'
 import {
     DEFAULT_CHOICES,
     drawnTextScale,

@@ -1,5 +1,5 @@
-import type { InputBinding } from '../input/bindings'
-import type { KeyPress } from '../input/usePlayerInput'
+import type { InputBinding } from './bindings'
+import type { KeyPress } from './usePlayerInput'
 
 /** What the player does with the keys and mouse buttons pressed anywhere on the page. */
 export interface PageInputs {

@@ -1,5 +1,5 @@
 import { onScopeDispose, provide, ref, type InjectionKey, type Ref } from 'vue'
-import { injectProvided, INSIDE_APP } from './provided'
+import { injectProvided, INSIDE_APP } from '../provided'
 
 /**
  * A screen without a mouse, a finger its pointer. `(hover: none)` alone would also hold where there

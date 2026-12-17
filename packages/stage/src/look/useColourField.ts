@@ -1,5 +1,5 @@
 import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
-import { typedColour } from './appLook'
+import { typedColour } from './colours'
 
 export interface ColourField {
     /** What the typed field shows: the colour, or what is being typed. */

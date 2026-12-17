@@ -1,6 +1,6 @@
 import { computed, onScopeDispose, shallowRef, watch, type ComputedRef, type Ref } from 'vue'
 import type { PlayerSnapshot, StageState } from '@cyberdeck/core'
-import type { ScheduledTask, Scheduler } from './timers'
+import type { ScheduledTask, Scheduler } from '../ports/timers'
 
 /**
  * The stage as drawn. While a fade out darkens the screen, it is the stage as it was before, so that
