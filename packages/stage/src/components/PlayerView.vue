@@ -58,18 +58,7 @@ const stageLayers = useTemplateRef<InstanceType<typeof StageLayers>>('stageLayer
 const endScreen = useTemplateRef<InstanceType<typeof EndScreen>>('endScreen')
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
 const quickMenu = useTemplateRef<{ $el: HTMLElement }>('quickMenu')
-const {
-    text, scheduler, catalog, remembered, changeHeld, panels, openPanel, isStateShown, snapshot, drawnStage, choose, visibleLength,
-    isTypingComplete, isAuto, isSkipping, titleCard, choiceTime, errorMessage, isGameLocked, canGoBackNow, isHudShown, goBack, toggleSkipping,
-    playingVideo, endVideo, musicVolume, lockedNote, announcement, endingName, endWords, speakerName, speakerX, pageStyles,
-    boxClasses, boxFrame, plateFrame, pagePlate, chapterTitleClasses, endingClasses, notice, endingsLine, slotSummaries, saveFile,
-    openSlots, pickSlot, typedName, answer, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken, answerNumber,
-    isConfirmingNewGame, isToBeContinued, startNewGame, cancelNewGame, isMenuFolded, running, fromMenu, autoFromMenu, toggleMenu, escapeKey,
-    bindings, isMapOffered, isJournalOffered, isFullscreen, toggleFullscreen, backlogLines, openMap, leave, openLog, goBackTo, pickCell, markCell,
-    gestures, touchSurroundings, settingsScope, lessMotion, scale, interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom,
-    quickMenuTop, quickMenuTopLeft, gridArea, measureGauges, gauges, fullScreenText, page, gridCaption, choice, grid, asked, askedNumber,
-    isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
-} = usePlayer({
+const { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler, escapeKey } = usePlayer({
     props,
     settings,
     outputs: { leave: () => emit('leave'), map: () => emit('map'), newGame: () => emit('newGame') },
@@ -81,6 +70,26 @@ const {
         endScreen: () => endScreen.value,
     },
 })
+// A template unwraps refs only at the top level: each group's refs are taken out of it, and its commands are called through it.
+const { text, panels, notice, endingsLine, typedName, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken } = game
+const { catalog, remembered } = game.session
+const { openPanel, isStateShown } = panels
+const {
+    snapshot, drawnStage, visibleLength, isTypingComplete, isAuto, isSkipping, titleCard, choiceTime, errorMessage, isGameLocked, canGoBackNow, isHudShown,
+} = game.playback
+const { playingVideo, musicVolume } = game.cues
+const {
+    lockedNote, announcement, endingName, endWords, speakerName, speakerX, pageStyles, boxClasses, boxFrame, plateFrame, pagePlate,
+    chapterTitleClasses, endingClasses,
+} = game.screen
+const { slotSummaries, saveFile } = game.saves
+const { isConfirmingNewGame, isToBeContinued } = controls.newGameQuestion
+const { menuFolding } = controls
+const { isMenuFolded, running } = menuFolding
+const { bindings, isMapOffered, isJournalOffered, backlogLines, gestures, settingsScope } = controls
+const { isFullscreen } = fullscreen
+const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea } = layout
+const { gauges, fullScreenText, page, gridCaption, choice, grid, asked, askedNumber, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown } = shown
 </script>
 
 <template>
@@ -127,7 +136,7 @@ const {
                     v-if="gauges.length > 0"
                     :gauges="gauges"
                     :less-motion="lessMotion"
-                    @sizes="measureGauges"
+                    @sizes="layout.measureGauges"
                 />
             </StageLayers>
             <VideoScreen
@@ -136,7 +145,7 @@ const {
                 :shows-captions="settings.captions"
                 :language="story.project.locale"
                 :volume="settings.musicVolume"
-                @end="endVideo"
+                @end="game.cues.endVideo"
             />
             <!-- Kept while hidden under a panel: shown again, it leaves the focus where closing the panel put it. -->
             <FullScreenText
@@ -186,7 +195,7 @@ const {
                 :choice="choice"
                 :time="choiceTime"
                 :scheduler="scheduler"
-                @choose="choose"
+                @choose="game.playback.choose"
             />
             <GridMenu
                 v-if="grid !== null"
@@ -197,9 +206,9 @@ const {
                 :start="grid.start"
                 :bindings="bindings"
                 :area="gridArea"
-                :touch-surroundings="touchSurroundings"
-                @pick="pickCell"
-                @mark="markCell"
+                :touch-surroundings="gestures.touchSurroundings"
+                @pick="controls.pickCell"
+                @mark="controls.markCell"
             />
             <AskForm
                 v-if="asked !== null"
@@ -209,7 +218,7 @@ const {
                 :placeholder="asked.defaultName"
                 :maxlength="MAXIMUM_ASKED_NAME_LENGTH"
                 :confirm-label="text.confirmName"
-                @answer="answer"
+                @answer="game.answer"
             />
             <AskForm
                 v-if="askedNumber !== null"
@@ -223,7 +232,7 @@ const {
                 :note="typedNumberNote"
                 :is-taken="isTypedNumberTaken"
                 :confirm-label="text.confirmName"
-                @answer="answerNumber"
+                @answer="game.answerNumber"
             />
             <!-- Kept while a panel is open, hidden, so that closing the panel gives the focus back to the button that opened it. -->
             <QuickMenu
@@ -245,17 +254,17 @@ const {
                 :is-state-shown="isStateShown"
                 :is-auto="isAuto"
                 :is-skipping="isSkipping"
-                @back="fromMenu(goBack)"
-                @log="fromMenu(openLog)"
-                @journal="fromMenu(() => panels.open('journal'))"
-                @save="fromMenu(() => openSlots('save'))"
-                @load="fromMenu(() => openSlots('load'))"
-                @state="fromMenu(panels.toggleState)"
-                @auto="autoFromMenu"
-                @skip="fromMenu(toggleSkipping)"
-                @map="fromMenu(openMap)"
-                @settings="fromMenu(() => panels.open('settings'))"
-                @fold="toggleMenu"
+                @back="menuFolding.fromMenu(game.playback.goBack)"
+                @log="menuFolding.fromMenu(controls.openLog)"
+                @journal="menuFolding.fromMenu(() => panels.open('journal'))"
+                @save="menuFolding.fromMenu(() => game.saves.openSlots('save'))"
+                @load="menuFolding.fromMenu(() => game.saves.openSlots('load'))"
+                @state="menuFolding.fromMenu(panels.toggleState)"
+                @auto="menuFolding.autoFromMenu"
+                @skip="menuFolding.fromMenu(game.playback.toggleSkipping)"
+                @map="menuFolding.fromMenu(controls.openMap)"
+                @settings="menuFolding.fromMenu(() => panels.open('settings'))"
+                @fold="menuFolding.toggleMenu"
             />
             <!-- Kept under the other panels: it takes the focus when the State button opens it, never as one of them closes. -->
             <StatePanel
@@ -266,7 +275,7 @@ const {
                 :memory-ids="remembered.memoryIds"
                 :ending-ids="remembered.endingIds"
                 editable
-                @change="changeHeld"
+                @change="game.session.changeHeld"
                 @close="panels.hideState"
             />
             <JournalPanel
@@ -283,7 +292,7 @@ const {
                 :locked-note="lockedNote"
                 :shows-keys="settings.showKeys"
                 @close="panels.close"
-                @go-back="goBackTo"
+                @go-back="controls.goBackTo"
             />
             <SettingsPanel
                 v-if="openPanel === 'settings'"
@@ -293,7 +302,7 @@ const {
                 :scope="settingsScope"
                 @scope="isOwn => emit('ownSettings', isOwn)"
                 @close="panels.close"
-                @toggle-fullscreen="toggleFullscreen"
+                @toggle-fullscreen="fullscreen.toggleFullscreen"
             />
             <SaveLoadPanel
                 v-if="openPanel === 'save' || openPanel === 'load'"
@@ -302,7 +311,7 @@ const {
                 :file="saveFile"
                 :shows-keys="settings.showKeys"
                 @close="panels.close"
-                @pick="pickSlot"
+                @pick="game.saves.pickSlot"
             />
             <StageNotice :message="notice" />
             <TitleCard
@@ -322,17 +331,17 @@ const {
                 :can-go-back="canGoBackNow"
                 :is-map-offered="isMapOffered"
                 :leave-label="leaveLabel"
-                @new-game="startNewGame"
-                @cancel-new-game="cancelNewGame"
-                @back="goBack"
-                @map="openMap"
-                @leave="leave"
+                @new-game="controls.newGameQuestion.startNewGame"
+                @cancel-new-game="controls.newGameQuestion.cancelNewGame"
+                @back="game.playback.goBack"
+                @map="controls.openMap"
+                @leave="controls.leave"
             />
         </div>
         <button
             class="leave-button stage-button"
             :aria-label="leaveLabel"
-            @click="leave"
+            @click="controls.leave"
         >← <span class="leave-label">{{ leaveLabel }} <kbd
             v-if="settings.showKeys"
             class="stage-key"

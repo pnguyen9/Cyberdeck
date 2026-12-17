@@ -1,4 +1,4 @@
-import type { MapScreenElements, MapScreenPort } from '../map/useMapView'
+import type { MapScreenElements, MapScreenPort } from '../map/mapScreen'
 
 /** The map as the browser draws it, over the view's elements. */
 export function createBrowserMapScreen(elements: MapScreenElements): MapScreenPort {

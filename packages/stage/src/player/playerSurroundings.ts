@@ -1,7 +1,7 @@
 import { provide, type InjectionKey } from 'vue'
 import { injectProvided } from '../provided'
 import type { SeedSource } from '@cyberdeck/core'
-import type { MapScreenElements, MapScreenPort } from '../map/useMapView'
+import type { MapScreenElements, MapScreenPort } from '../map/mapScreen'
 import type { Clock, Scheduler } from '../ports/timers'
 import type { AudioPort } from './audioPort'
 import type { AuthorStylesPort } from './authorStyles'

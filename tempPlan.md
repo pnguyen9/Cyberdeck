@@ -3229,3 +3229,18 @@ One line per task, added in the task's own commit.
   naming `dcox`; docx passes; desktop cyberdeck-desktop passes. For audit #11: the non-Error test types its string
   as `Error` (`as unknown as Error`) to satisfy `prefer-promise-reject-errors`, as the other desktop fakes cast
   their bridge. Next: N4.
+- N4 done (this commit): `usePlayer` returns groups, no name twice: `game` (`PlayerGame` as is), `controls`
+  (`PlayerControls`), `layout`, `shown`, `fullscreen`, `lessMotion`, `scale`, plus the `scheduler` and the
+  `escapeKey` name. `PlayerView.vue` takes each group's refs out of it at the top of its script (a template unwraps
+  refs only at the top level) and calls the commands through their group (`game.playback.choose`,
+  `menuFolding.fromMenu(…)`, `controls.leave`); its children's props are unchanged. `tests/player.test.ts` mounts
+  the presenter through a page-less `createRenderer` in an application providing fake surroundings: the session
+  starts once mounted, a measured text box raises the menu (both fail with the mount hook or the size watch
+  removed). `MapScroll`, `MapScreenPort` and `MapScreenElements` → `map/mapScreen.ts` (`MapScroll` with them, the
+  port needs it), importers updated. Tests: 2177; typecheck passes; `npm run lint` 0 warnings; 0 folder loops in
+  stage. Web checks pass (port offset 7): panel-focus, player-settings, app-look, map, animations, samples-shelf,
+  saves, ask-number, names-timed-accessibility, end-new-game, going-back, state-edit, menu-buttons,
+  grid-inputs-motion, interface-size, touch, full-screen-text, counters-voice-video. For audit #11: the view still
+  names about 70 refs in its destructuring, grouped by source; children taking a group as one prop would shorten it.
+  The test's inner component is a plain object, as `vue/one-component-per-file` allows one `defineComponent`.
+  N1–N4 complete. Next: gate audit #11.

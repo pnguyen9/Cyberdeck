@@ -69,7 +69,11 @@ function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlay
     })
 }
 
-/** The player, which starts the game or resumes the save once its screen is drawn. */
+/**
+ * The player, which starts the game or resumes the save once its screen is drawn, in groups: the
+ * game and the controls over it, where the parts stand and which show, the full screen, less motion,
+ * the stage's scale, the timers its pictures play on and the name of the key that leaves.
+ */
 export function usePlayer(options: PlayerOptions) {
     const surroundings = usePlayerSurroundings()
     const lessMotion = usePlayerLessMotion(options.settings)
@@ -78,35 +82,7 @@ export function usePlayer(options: PlayerOptions) {
     const controls = usePlayerControls(options, surroundings, game, fullscreen)
     const { layout, scale } = usePlayerFrame(options, game, controls)
     const shown = usePlayerShownParts(game, layout)
-    const { session, panels, playback, cues, screen, saves } = game
-    const { newGameQuestion, menuFolding, gestures } = controls
 
-    onMounted(session.start)
-    return {
-        text: game.text, scheduler: surroundings.scheduler, catalog: session.catalog, remembered: session.remembered, changeHeld: session.changeHeld,
-        panels, openPanel: panels.openPanel, isStateShown: panels.isStateShown,
-        snapshot: playback.snapshot, drawnStage: playback.drawnStage, choose: playback.choose,
-        visibleLength: playback.visibleLength, isTypingComplete: playback.isTypingComplete, isAuto: playback.isAuto, isSkipping: playback.isSkipping,
-        titleCard: playback.titleCard, choiceTime: playback.choiceTime, errorMessage: playback.errorMessage, isGameLocked: playback.isGameLocked,
-        canGoBackNow: playback.canGoBackNow, isHudShown: playback.isHudShown, goBack: playback.goBack, toggleSkipping: playback.toggleSkipping,
-        playingVideo: cues.playingVideo, endVideo: cues.endVideo, musicVolume: cues.musicVolume,
-        lockedNote: screen.lockedNote, announcement: screen.announcement, endingName: screen.endingName, endWords: screen.endWords,
-        speakerName: screen.speakerName, speakerX: screen.speakerX, pageStyles: screen.pageStyles,
-        boxClasses: screen.boxClasses, boxFrame: screen.boxFrame, plateFrame: screen.plateFrame, pagePlate: screen.pagePlate,
-        chapterTitleClasses: screen.chapterTitleClasses, endingClasses: screen.endingClasses,
-        notice: game.notice, endingsLine: game.endingsLine,
-        slotSummaries: saves.slotSummaries, saveFile: saves.saveFile, openSlots: saves.openSlots, pickSlot: saves.pickSlot,
-        typedName: game.typedName, answer: game.answer, typedNumber: game.typedNumber, boundsNote: game.boundsNote, typedNumberNote: game.typedNumberNote,
-        isTypedNumberTaken: game.isTypedNumberTaken, answerNumber: game.answerNumber,
-        isConfirmingNewGame: newGameQuestion.isConfirmingNewGame, isToBeContinued: newGameQuestion.isToBeContinued,
-        startNewGame: newGameQuestion.startNewGame, cancelNewGame: newGameQuestion.cancelNewGame,
-        isMenuFolded: menuFolding.isMenuFolded, running: menuFolding.running, fromMenu: menuFolding.fromMenu,
-        autoFromMenu: menuFolding.autoFromMenu, toggleMenu: menuFolding.toggleMenu,
-        escapeKey: useKeyName('Escape'), bindings: controls.bindings, isMapOffered: controls.isMapOffered, isJournalOffered: controls.isJournalOffered,
-        isFullscreen: fullscreen.isFullscreen, toggleFullscreen: fullscreen.toggleFullscreen, backlogLines: controls.backlogLines,
-        openMap: controls.openMap, leave: controls.leave, openLog: controls.openLog, goBackTo: controls.goBackTo,
-        pickCell: controls.pickCell, markCell: controls.markCell, gestures, touchSurroundings: gestures.touchSurroundings,
-        settingsScope: controls.settingsScope,
-        lessMotion, scale, ...layout, ...shown,
-    }
+    onMounted(game.session.start)
+    return { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler: surroundings.scheduler, escapeKey: useKeyName('Escape') }
 }
