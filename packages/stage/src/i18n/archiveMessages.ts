@@ -1,9 +1,6 @@
 import type { ArchiveProblem } from '@cyberdeck/core'
 import type { Locale } from './locale'
 
-/** A document in a newer format: the French names the application to update, the English gives the detail alone. */
-const englishNewerFormat: (path: string, detail: string, app: string) => string = (path, detail) => `${path} is invalid: ${detail}`
-
 /** Why an archive is refused. `app` is the application reading it: Cyberdeck or Datajack. */
 const en = {
     notZip: 'This file is not a ZIP archive',
@@ -19,11 +16,12 @@ const en = {
     fileTooLarge: (path: string) => `${path} is too large`,
     pathNotUtf8: 'Invalid path in archive: not UTF-8',
     invalidPath: (path: string) => `Invalid path in archive: ${JSON.stringify(path)}`,
-    notAGame: (path: string, app: string) => `This archive has no ${path}: it is not a ${app} game`,
+    /** Games are what Datajack plays, so this names Datajack whichever application read the archive. */
+    notAGame: (path: string) => `This archive has no ${path}: it is not a Datajack game`,
     missingFile: (path: string) => `This archive has no ${path}`,
     invalidJson: (path: string) => `${path} is not valid JSON`,
     invalidDocument: (path: string, detail: string) => `${path} is invalid: ${detail}`,
-    newerFormat: englishNewerFormat,
+    newerFormat: (path: string, detail: string, app: string) => `This game needs a newer ${app}: download the latest one (${path}: ${detail})`,
     otherChapter: (path: string) => `${path} holds another chapter`,
     otherScene: (path: string) => `${path} holds another scene`,
     alteredFile: (path: string) => `${path} is not the file the game was exported with: the archive was altered or damaged`,
@@ -45,7 +43,7 @@ const fr: ArchiveMessages = {
     fileTooLarge: path => `${path} est trop volumineux`,
     pathNotUtf8: 'Chemin invalide dans l’archive\u00a0: il n’est pas encodé en UTF-8',
     invalidPath: path => `Chemin invalide dans l’archive\u00a0: ${JSON.stringify(path)}`,
-    notAGame: (path, app) => `Cette archive ne contient pas ${path}\u00a0: ce n’est pas un jeu ${app}`,
+    notAGame: path => `Cette archive ne contient pas ${path}\u00a0: ce n’est pas un jeu Datajack`,
     missingFile: path => `Cette archive ne contient pas ${path}`,
     invalidJson: path => `${path} n’est pas un JSON valide`,
     invalidDocument: (path, detail) => `${path} n’est pas valide (${detail})`,
@@ -85,7 +83,7 @@ export function archiveProblemText(problem: ArchiveProblem, locale: Locale, app:
         case 'invalidPath':
             return problem.path === null ? text.pathNotUtf8 : text.invalidPath(problem.path)
         case 'notAGame':
-            return text.notAGame(problem.path, app)
+            return text.notAGame(problem.path)
         case 'missingFile':
             return text.missingFile(problem.path)
         case 'invalidJson':

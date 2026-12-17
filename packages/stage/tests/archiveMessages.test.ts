@@ -8,13 +8,17 @@ describe('why an archive is refused', () => {
 
         expect(archiveProblemText(damaged.problem, 'en', 'Cyberdeck')).toBe(damaged.message)
         expect(archiveProblemText({ code: 'newerPlayer' }, 'en', 'Cyberdeck')).toBe('This game was made for a newer Cyberdeck: download the latest one')
+        expect(archiveProblemText({ code: 'newerFormat', path: 'game.json', detail: 'format 9' }, 'en', 'Cyberdeck'))
+            .toBe('This game needs a newer Cyberdeck: download the latest one (game.json: format 9)')
+        expect(archiveProblemText({ code: 'notAGame', path: 'game.json' }, 'en', 'Cyberdeck'))
+            .toBe('This archive has no game.json: it is not a Datajack game')
         expect(archiveProblemText({ code: 'unknownCompression', path: 'a.png' }, 'en', 'Datajack'))
             .toBe(new ArchiveError({ code: 'unknownCompression', path: 'a.png' }).message)
     })
 
     it('is worded in French, with a non-breaking space before a colon', () => {
         expect(archiveProblemText({ code: 'notAGame', path: 'game.json' }, 'fr', 'Cyberdeck'))
-            .toBe('Cette archive ne contient pas game.json\u00a0: ce n’est pas un jeu Cyberdeck')
+            .toBe('Cette archive ne contient pas game.json\u00a0: ce n’est pas un jeu Datajack')
         expect(archiveProblemText({ code: 'newerFormat', path: 'game.json', detail: 'format 9' }, 'fr', 'Datajack'))
             .toBe('Ce jeu nécessite une version plus récente de Datajack\u00a0: téléchargez la dernière version (game.json\u00a0: format 9)')
         expect(archiveProblemText({ code: 'invalidPath', path: null }, 'fr', 'Datajack'))
