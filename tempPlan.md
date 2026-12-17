@@ -3450,3 +3450,11 @@ One line per task, added in the task's own commit.
   importer: the apps take it from `@cyberdeck/stage`, `sampleBuild.ts` and `scripts/samples` only the kept names.
   Tests: 2185; typecheck passes; `npm run lint` 0 warnings; cyberdeck and datajack web builds pass. Web check passes:
   samples-shelf. CHANGELOG: nothing user-visible. Next: P3.
+- P3 done (this commit): `tests/fullscreen.test.ts` covers `useFullscreen` (entering or leaving from `isActive()`,
+  a refusal told to `onRefused` and the state kept, the browser's changes followed from mount to unmount) over a fake
+  `FullscreenPort`; `tests/provideApp.test.ts` covers `provideApp` with a fake `AppPage` and spy service workers (the
+  worker registered only off the development server, on a web host, with service workers; `recheckNewVersion` and the
+  page shown again asking for an update; the About links for how the page runs; the look under `datajack:look` or
+  `lookKeys`). Both mount a component: `inject` and `onMounted` need one, so an effect scope alone cannot run them.
+  The fake renderer `player.test.ts` mounted with moved to `tests/mountWithoutPage.ts`, shared by the three. No
+  source change. Tests: 2193; typecheck passes; `npm run lint` 0 warnings. Next: P4.

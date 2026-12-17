@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { createRenderer, defineComponent, h, nextTick, ref, type App, type Component } from 'vue'
+import { defineComponent, h, nextTick, ref, type Component } from 'vue'
 import type { ElementSize, ObserveSize } from '../src/app/observedSize'
 import { provideObserveSize } from '../src/app/observedSize'
 import { provideFullscreen } from '../src/app/fullscreen'
@@ -14,39 +14,10 @@ import { defaultPlayerSettings } from '../src/settings/playerSettings'
 import { createFakeTimers } from './fakeTimers'
 import { fakePictureSurroundings, fakePlayerSurroundings } from './fakeSurroundings'
 import { memoryStorage } from './memoryStorage'
+import { mountWithoutPage, unmountAll } from './mountWithoutPage'
 import { storyFromText } from './storyFromText'
 
-/** A node of the renderer below: nothing is drawn, the tree is only kept. */
-interface FakeNode {
-    children: FakeNode[]
-    parent: FakeNode | null
-}
-
-/** Mounts components without a page: the player's presenter runs as in a component, its lifecycle hooks included. */
-const { createApp } = createRenderer<FakeNode, FakeNode>({
-    createElement: () => ({ children: [], parent: null }),
-    createText: () => ({ children: [], parent: null }),
-    createComment: () => ({ children: [], parent: null }),
-    setText: () => {},
-    setElementText: () => {},
-    patchProp: () => {},
-    insert: (child, parent) => {
-        child.parent = parent
-        parent.children.push(child)
-    },
-    remove: (child) => {
-        child.parent?.children.splice(child.parent.children.indexOf(child), 1)
-        child.parent = null
-    },
-    parentNode: (node) => node.parent,
-    nextSibling: () => null,
-})
-
-const mounted: App[] = []
-
-afterEach(() => {
-    mounted.splice(0).forEach(app => app.unmount())
-})
+afterEach(unmountAll)
 
 /**
  * The player mounted over the fake timers and a story, in an application giving it fake surroundings.
@@ -99,10 +70,8 @@ function mountPlayer(lines: string[]) {
             return () => h(Player)
         },
     })
-    const app = createApp(Root).use(keyboardLayoutPlugin(ref(null)))
 
-    app.mount({ children: [], parent: null })
-    mounted.push(app)
+    mountWithoutPage(Root, keyboardLayoutPlugin(ref(null)))
 
     if (player === undefined) {
         throw new Error('The player was not set up')
