@@ -12,6 +12,11 @@ describe('the arguments a channel accepts', () => {
         expect(areChannelArguments(['one'], 3)).toBe(false)
     })
 
+    it('are none for a handler that leaves out the event', () => {
+        expect(areChannelArguments([], 0)).toBe(true)
+        expect(areChannelArguments(['one'], 0)).toBe(false)
+    })
+
     it('are nothing else', () => {
         expect(areChannelArguments([1], 2)).toBe(false)
         expect(areChannelArguments([undefined], 2)).toBe(false)

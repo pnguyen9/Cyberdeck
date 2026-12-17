@@ -2559,3 +2559,13 @@ One line per task, added in the task's own commit.
   character on its `x` (`scale` applies after `transform: translateX(-50%)`), which the picture now copies; centring
   both (`translate: -50%`, the slide animations' keyframes to match) is the maintainer's call. Placeholders (a
   background, character or illustration without a file) are still left out of the picture. Next: gate audit #6.
+- Desktop checks fixed: every channel whose handler takes no parameter (Cyberdeck's `projects:folder` and
+  `projects:list`, Datajack's `profiles:list`, `library:listAllManifests`, `library:listEarlierManifests`) was refused
+  with "Invalid arguments": the shell's argument check counts the handler's `length` as the event plus its parameters,
+  and the ESLint passes acb9dd6 (Cyberdeck) and 373778b (Datajack) dropped the unused `_event` from those handlers, so
+  their length 0 asked for -1 arguments. Since then the projects screen had no folder and no projects, Datajack no
+  profiles or library after a restart. `areChannelArguments` now takes a length of 0 or 1 as no arguments, tested;
+  the cyberdeck-desktop check reads the projects folder and the restarted project's name with `checkSoon`. Desktop
+  checks run on this PC after all (`DISPLAY=:0`, `CHROME` set to the portable Chromium for those building a game
+  first): cyberdeck-desktop, library-desktop, library-per-profile-desktop, profiles-desktop, profile-export-desktop
+  and video-desktop pass, so the "other computer" requirement for desktop checks is lifted. 1049 tests.

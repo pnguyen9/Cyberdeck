@@ -8,9 +8,9 @@ export const app = 'cyberdeck-desktop'
 export default async function check(page, { home, assets }) {
     const projectsFolder = `${home}/Documents/Cyberdeck`
 
-    page.check(
+    await page.checkSoon(
         'the projects screen says where projects are',
-        await page.evaluate(`document.querySelector('.folder code')?.textContent`),
+        () => page.evaluate(`document.querySelector('.folder code')?.textContent`),
         projectsFolder,
     )
     page.check(
@@ -78,7 +78,7 @@ export default async function check(page, { home, assets }) {
     await page.screenshot('desktop-preview')
 
     await page.restart()
-    page.check('the project is there after a restart', await page.evaluate(`document.querySelector('.project-name')?.textContent`), 'On disk')
+    await page.checkSoon('the project is there after a restart', () => page.evaluate(`document.querySelector('.project-name')?.textContent`), 'On disk')
     await page.clickButton('Delete', '.link-button')
     await pause(200)
     page.check(
