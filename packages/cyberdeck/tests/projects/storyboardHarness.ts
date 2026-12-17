@@ -8,10 +8,8 @@ import type { StoryboardRequest } from '../../src/projects/editorNavigation'
 import { createNewProject, OpenProject } from '../../src/projects/openProject'
 import type { ProjectModel } from '../../src/projects/projectModel'
 import type { ScreenRect, StoryboardScreen, FocusPlace } from '../../src/projects/storyboard/storyboardScreen'
-import { useStoryboardBoard } from '../../src/projects/storyboard/useStoryboardBoard'
-import { useStoryboardEditing } from '../../src/projects/storyboard/useStoryboardEditing'
-import { useStoryboardMoves } from '../../src/projects/storyboard/useStoryboardMoves'
-import { useStoryboardSelection } from '../../src/projects/storyboard/useStoryboardSelection'
+import { useStoryboardTab } from '../../src/projects/storyboard/useStoryboardTab'
+import { DEFAULT_SHORTCUTS } from '../../src/shortcuts/shortcuts'
 import { inScope } from '@cyberdeck/stage/testing'
 import { memoryProjectStore } from './memoryProjectStore'
 
@@ -89,6 +87,7 @@ export async function storyboardOver(storyText: string) {
             storyboardChapterId.value = chapterId
         },
         storyboardRequest,
+        answeredStoryboardRequests: new WeakSet<object>(),
         previewFrom: (chapterId: string, nodeId: string) => {
             previews.push(`${chapterId}:${nodeId}`)
             return Promise.resolve()
@@ -97,31 +96,19 @@ export async function storyboardOver(storyText: string) {
     const { screen, calls, rects, place } = fakeScreen()
     const text = storyboardMessages.en
     const common = commonMessages.en
-    const words = () => storyWords.en
-    const presenters = inScope(() => {
-        const board = useStoryboardBoard({
-            ...context,
-            words,
-            blockPageLimit: () => 99,
-            locale: () => 'en',
-            messages: () => ({ ...common, hollowChapter: text.hollowChapter }),
-            screen,
-        })
-        const editing = useStoryboardEditing({ ...context, board, words, layout, messages: () => text, screen })
-        const moves = useStoryboardMoves({
-            ...context,
-            board,
-            editing,
-            now: () => new Date(NOW),
-            messages: () => ({ ...text, undone: common.undone, undoneLast: common.undoneLast }),
-            keysOf: () => 'Ctrl+V',
-            screen,
-        })
-        const answeredRequests = new WeakSet<object>()
-        const selection = useStoryboardSelection({ ...context, board, editing, moves, answeredRequests, messages: () => text, screen })
-
-        return { board, editing, moves, selection }
-    })
+    const presenters = inScope(() => useStoryboardTab({
+        ...context,
+        words: () => storyWords.en,
+        blockPageLimit: () => 99,
+        locale: () => 'en',
+        layout,
+        now: () => new Date(NOW),
+        shortcuts: () => DEFAULT_SHORTCUTS,
+        keysOf: () => 'Ctrl+V',
+        messages: () => text,
+        commonMessages: () => common,
+        screen,
+    }))
 
     storyboardChapterId.value = chapters.value[0]?.id ?? null
     await nextTick()

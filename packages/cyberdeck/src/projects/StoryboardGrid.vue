@@ -96,7 +96,7 @@ const text = useMessages(storyboardMessages)
             >{{ lane.text }}<StoryboardMark
                 v-if="lane.stops"
                 kind="ending"
-            >{{ ` ${text.laneEnds}` }}</StoryboardMark></h3>
+            >{{ text.laneEnds }}</StoryboardMark></h3>
             <div class="elements">
                 <div
                     v-if="lane.elements.length === 0"

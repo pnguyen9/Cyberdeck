@@ -30,12 +30,9 @@ import LibraryGameGrid from './LibraryGameGrid.vue'
 import LibraryGamePanel from './LibraryGamePanel.vue'
 import LibraryHeader from './LibraryHeader.vue'
 import SectionTitle from './SectionTitle.vue'
-import { useLibraryGames } from './useLibraryGames'
-import { useLibraryPanel } from './useLibraryPanel'
-import { useLibraryPin } from './useLibraryPin'
+import { useLibraryScreen } from './useLibraryScreen'
 import type { OpenGameMemory } from './openGameMemory'
 import type { SampleRecord } from './sampleShelf'
-import { useSampleShelf } from './useSampleShelf'
 
 /**
  * `openGames`: the game unfolded in each profile's library, kept while Datajack runs, so that coming
@@ -79,7 +76,7 @@ const screen = createBrowserLibraryScreen({
     sampleReport: sampleId => reportElements.get(sampleId),
 })
 
-const games = useLibraryGames({
+const { games, pin, panel, sampleShelf } = useLibraryScreen({
     library: () => props.library,
     saveStore: () => props.saveStore,
     profileId: () => props.profile.id,
@@ -88,39 +85,24 @@ const games = useLibraryGames({
     describeError: errorText,
     withPin: action => withPin(props.profile, 'confirm', action),
     play: (story, resumeFrom) => emit('play', story, resumeFrom),
-    show: (story, view) => {
-        if (view === 'map') {
-            emit('map', story)
-        } else {
-            emit('gallery', story)
-        }
-    },
+    showMap: story => emit('map', story),
+    showGallery: story => emit('gallery', story),
     files: usePlayerSurroundings().saveFiles,
     scheduler: usePageTime().scheduler,
-})
-const { progressByGame, cards, isLoaded, isInstalling, addGameLabel, isDraggingOver, isConfirmingErase, statusText, problemText } = games
-const { hasPin, choosePin } = useLibraryPin({
     isLocked: () => props.locks.isLocked(props.profile.id),
     managePin: then => managePin(props.profile, then),
-    tell: games.tell,
-})
-const { pickLanguage, play, show, startOver, questionFor, ask, eraseGameData, askEraseAll, eraseAll, dragOver, drop } = games
-const panel = useLibraryPanel({ games, profileId: () => props.profile.id, openGames: props.openGames, screen })
-const { openIndex, selectedIndex, shownCredits } = panel
-const { select, toggleGame, moveBetweenCards, cancelQuestion, foldPanel, remove, toggleCredits } = panel
-const sampleShelf = useSampleShelf({
+    openGames: props.openGames,
     samples: builtInSamples,
-    entries: games.entries,
-    library: () => props.library,
-    record: props.sampleRecord,
+    sampleRecord: props.sampleRecord,
     loadSample: props.loadSample,
-    profileId: () => props.profile.id,
     about: useAboutApp(),
-    messages: () => text.value,
-    describeError: errorText,
-    refresh: games.refresh,
     screen,
 })
+const { progressByGame, cards, isLoaded, isInstalling, addGameLabel, isDraggingOver, isConfirmingErase, statusText, problemText } = games
+const { hasPin, choosePin } = pin
+const { pickLanguage, play, show, startOver, questionFor, ask, eraseGameData, askEraseAll, eraseAll, dragOver, drop } = games
+const { openIndex, selectedIndex, shownCredits } = panel
+const { select, toggleGame, moveBetweenCards, cancelQuestion, foldPanel, remove, toggleCredits } = panel
 const { shelf, loadingSampleId, shownReport: sampleReport, add: addSample } = sampleShelf
 
 onMounted(panel.start)

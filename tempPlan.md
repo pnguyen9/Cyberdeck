@@ -2833,3 +2833,19 @@ One line per task, added in the task's own commit.
   for the CHANGELOG). Tests: 2129 (3 new: the PIN dialog with a refusing storage, `restore` refused, import with the
   PIN refused); typecheck passes; lint 0 warnings; web checks profile-export, profile-pin, profiles-web, samples-shelf
   and desktop checks profiles-desktop, profile-export-desktop pass. Next: K3.
+- K3 done (this commit): the storyboard and library screens compose their presenters outside the view.
+  `projects/storyboard/useStoryboardTab.ts` builds the board, editing, moves, selection and labels from one set of
+  dependencies (the model, the navigation, `previewFrom`, the screen, the shortcuts, the storyboard and common
+  messages), merges their message objects, and turns the keys pressed on the board into their action (`pressKey`,
+  from `actionFor`); `StoryboardTab.vue` and `tests/projects/storyboardHarness.ts` both call it (the harness now gives
+  the labels too, so `storyboardLabels.test.ts` drops its own wiring). Datajack's `library/useLibraryScreen.ts`
+  builds the games, the PIN button, the panel and the sample shelf, with the map-or-gallery branch going to
+  `showMap`/`showGallery`, which `LibraryView.vue` turns into its `map` and `gallery` emits; `libraryHarness.ts` calls
+  it. Cosmetic: the space before the lane's ending mark is in the `laneEnds` message (`' · ★ ends'`) in place of a
+  template literal in `StoryboardGrid.vue` (the plan named `StoryLevel.vue`; the template is the grid's). Behaviour
+  unchanged. Tests: 2133 (4 new: the storyboard tab's keys, run and left to the page; the library screen's map and
+  gallery, and the PIN dialog telling in the status line). Typecheck passes; `npm run lint` 0 warnings. Web checks pass
+  (16 run, port offset 7): editor-web (one flaky run, passed alone), library-erase, library-grid, library-header,
+  library-per-profile, library-settings, library-web, samples-shelf, story-level-graph-blocks, storyboard,
+  storyboard-choice-card, storyboard-editing, storyboard-endings, storyboard-grid, storyboard-loops, storyboard-scenes;
+  desktop checks pass: cyberdeck-desktop, library-desktop. Next: K4.

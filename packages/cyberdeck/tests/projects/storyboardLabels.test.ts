@@ -1,8 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { required } from '@cyberdeck/core'
-import { BRANCH_COLORS, branchColor, useStoryboardLabels } from '../../src/projects/storyboard/useStoryboardLabels'
-import { inScope, stopScopes } from '@cyberdeck/stage/testing'
+import { BRANCH_COLORS, branchColor } from '../../src/projects/storyboard/useStoryboardLabels'
+import { stopScopes } from '@cyberdeck/stage/testing'
 import { storyboardOver } from './storyboardHarness'
 
 afterEach(stopScopes)
@@ -20,18 +20,6 @@ const STORY = [
     'After.',
 ].join('\n')
 
-async function labelsOver(storyText: string) {
-    const storyboard = await storyboardOver(storyText)
-    const labels = inScope(() => useStoryboardLabels({
-        project: storyboard.context.project,
-        board: storyboard.board,
-        locale: () => 'en',
-        messages: () => storyboard.text,
-    }))
-
-    return { ...storyboard, labels }
-}
-
 describe('storyboard labels', () => {
     it('colours a branch by its last letter, in turn, and leaves the chapter\'s own list uncoloured', () => {
         expect(branchColor('')).toBeUndefined()
@@ -41,7 +29,7 @@ describe('storyboard labels', () => {
     })
 
     it('names speakers, decisions and their values, with a question mark for those unknown', async () => {
-        const { labels, context, nodes } = await labelsOver(STORY)
+        const { labels, context, nodes } = await storyboardOver(STORY)
         const page = required(nodes().find(node => node.type === 'page' && node.text === 'Hello.'))
         const choice = required(nodes().find(node => node.type === 'choice'))
         const decision = required(context.project.value.decisions[0])
@@ -56,14 +44,14 @@ describe('storyboard labels', () => {
     })
 
     it('words a block\'s condition as the story writes it', async () => {
-        const { labels, nodes } = await labelsOver(STORY)
+        const { labels, nodes } = await storyboardOver(STORY)
         const block = required(nodes().find(node => node.type === 'condition'))
 
         expect(labels.conditionText(required(block.branches[0]?.condition))).toBe('Door is Left')
     })
 
     it('lists the names the chapter uses, only those inside the block opened in the grid, the chapter\'s again in the tree', async () => {
-        const { labels, board, nodes } = await labelsOver(STORY)
+        const { labels, board, nodes } = await storyboardOver(STORY)
 
         expect(labels.namesInView.value.map(entry => [entry.kind, entry.name, entry.usesText])).toEqual([
             ['decision', 'Door', 'given Left, Right · tested Left'],
@@ -79,7 +67,7 @@ describe('storyboard labels', () => {
     })
 
     it('words the toolbar: a chapter shown, and the text view holding the chapter or the block opened', async () => {
-        const { labels, board, nodes, text } = await labelsOver(STORY)
+        const { labels, board, nodes, text } = await storyboardOver(STORY)
         const chapterLabels = labels.toolbarLabels.value
 
         board.blockId.value = required(nodes().find(node => node.type === 'condition')).id

@@ -16,8 +16,9 @@ import { libraryMessages } from '../../src/i18n/libraryMessages'
 import type { GameLibrary, InstallOutcome, LibraryEntry } from '../../src/library/gameLibrary'
 import type { LibraryScreen } from '../../src/library/libraryScreen'
 import { createOpenGameMemory } from '../../src/library/openGameMemory'
-import { useLibraryGames, type LibraryFile } from '../../src/library/useLibraryGames'
-import { useLibraryPanel } from '../../src/library/useLibraryPanel'
+import { createSampleRecord } from '../../src/library/sampleShelf'
+import type { LibraryFile } from '../../src/library/useLibraryGames'
+import { useLibraryScreen } from '../../src/library/useLibraryScreen'
 import { memoryStorage } from '../memoryStorage'
 
 const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
@@ -146,7 +147,7 @@ export function fakeScreen(columns = 3) {
     return { screen, focused }
 }
 
-/** The library's games and its panel over a fake library, with the games given installed. */
+/** The library screen's presenters over a fake library, with the games given installed: its games and its panel. */
 export async function libraryOver(known: readonly SomeGame[], options: { installed?: readonly SomeGame[]; locked?: boolean } = {}) {
     const fake = fakeLibrary(known)
 
@@ -158,7 +159,12 @@ export async function libraryOver(known: readonly SomeGame[], options: { install
     /** Actions waiting for the profile's PIN, while it is locked. */
     const waitingForPin: (() => unknown)[] = []
     const urls = { made: [] as string[], freed: [] as string[] }
-    const games = inScope(() => useLibraryGames({
+    /** The PIN dialogs opened, each answered with what it tells the player. */
+    const pinDialogs: ((said: string | null) => void)[] = []
+    const { screen, focused } = fakeScreen()
+    const openGames = createOpenGameMemory()
+    const sampleStorage = memoryStorage()
+    const { games, panel, pin } = inScope(() => useLibraryScreen({
         library: () => fake.library,
         saveStore: () => saveStore.value,
         profileId: () => ME,
@@ -167,7 +173,8 @@ export async function libraryOver(known: readonly SomeGame[], options: { install
         describeError: errorText,
         withPin: action => options.locked === true ? waitingForPin.push(action) : void action(),
         play: (story, resumeFrom) => played.push({ story, resumeFrom }),
-        show: (story, view) => shown.push({ story, view }),
+        showMap: story => shown.push({ story, view: 'map' }),
+        showGallery: story => shown.push({ story, view: 'gallery' }),
         files: {
             urlOf: json => {
                 urls.made.push(json)
@@ -176,13 +183,18 @@ export async function libraryOver(known: readonly SomeGame[], options: { install
             free: url => urls.freed.push(url),
         },
         scheduler: timers.scheduler,
+        isLocked: () => options.locked === true,
+        managePin: then => pinDialogs.push(then),
+        openGames,
+        samples: [],
+        sampleRecord: createSampleRecord(() => sampleStorage),
+        loadSample: () => Promise.reject(new Error('no samples')),
+        about: null,
+        screen,
     }))
-    const { screen, focused } = fakeScreen()
-    const openGames = createOpenGameMemory()
-    const panel = inScope(() => useLibraryPanel({ games, profileId: () => ME, openGames, screen }))
 
     await games.refresh()
-    return { ...fake, games, panel, saveStore, timers, played, shown, waitingForPin, urls, focused, openGames }
+    return { ...fake, games, panel, pin, pinDialogs, saveStore, timers, played, shown, waitingForPin, urls, focused, openGames }
 }
 
 /** Lets the promises started and the watchers they trigger run, as the page would between two events. */

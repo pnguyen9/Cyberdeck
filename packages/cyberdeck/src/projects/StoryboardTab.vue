@@ -8,7 +8,6 @@ import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import { useEditorSettings } from '../settings/editorSettings'
 import { useShortcuts } from '../shortcuts/shortcutStore'
-import { actionFor } from '../shortcuts/shortcuts'
 import { browserStoryboardDrag, createBrowserStoryboardScreen } from '../platform/browserStoryboardScreen'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useEditorNavigation } from './editorNavigation'
@@ -22,15 +21,11 @@ import StoryboardToolbar from './StoryboardToolbar.vue'
 import UnsavedQuestion from './UnsavedQuestion.vue'
 import { useUnsavedChanges } from './unsavedChanges'
 import StoryTree from './StoryTree.vue'
-import { useStoryboardBoard } from './storyboard/useStoryboardBoard'
-import { useStoryboardEditing } from './storyboard/useStoryboardEditing'
-import { useStoryboardLabels } from './storyboard/useStoryboardLabels'
-import { useStoryboardMoves } from './storyboard/useStoryboardMoves'
-import { useStoryboardSelection } from './storyboard/useStoryboardSelection'
+import { useStoryboardTab } from './storyboard/useStoryboardTab'
 
 const model = useProjectModel()
 const navigation = useEditorNavigation()
-const { project, chapters, scenes } = model
+const { chapters, scenes } = model
 const { openIndex, openStoryboard } = navigation
 const { previewFrom } = useEditorPreview()
 const { shortcuts, openPanel, keysOf } = useShortcuts()
@@ -53,38 +48,21 @@ const screen = createBrowserStoryboardScreen({
     element: elementId => elements.get(elementId),
 })
 
-const words = () => storyWords[locale.value]
-const storyboard = useStoryboardBoard({
+const { board: storyboard, editing: edits, moves, selection: selecting, labels, pressKey } = useStoryboardTab({
     ...model,
-    ...navigation,
-    words,
-    blockPageLimit: () => settings.value.blockPageLimit,
-    locale: () => locale.value,
-    messages: () => ({ ...common.value, hollowChapter: text.value.hollowChapter }),
-    screen,
-})
-const edits = useStoryboardEditing({ ...model, ...navigation, board: storyboard, words, layout, messages: () => text.value, screen })
-const moves = useStoryboardMoves({
-    ...model,
-    ...navigation,
-    board: storyboard,
-    editing: edits,
-    now,
-    messages: () => ({ ...text.value, undone: common.value.undone, undoneLast: common.value.undoneLast }),
-    keysOf,
-    screen,
-})
-const selecting = useStoryboardSelection({
     ...navigation,
     previewFrom,
-    board: storyboard,
-    editing: edits,
-    moves,
-    answeredRequests: navigation.answeredStoryboardRequests,
+    words: () => storyWords[locale.value],
+    blockPageLimit: () => settings.value.blockPageLimit,
+    locale: () => locale.value,
+    layout,
+    now,
+    shortcuts: () => shortcuts.value,
+    keysOf,
     messages: () => text.value,
+    commonMessages: () => common.value,
     screen,
 })
-const labels = useStoryboardLabels({ project, board: storyboard, locale: () => locale.value, messages: () => text.value })
 const {
     chapter,
     isScene,
@@ -144,7 +122,7 @@ useUnsavedChanges(() => isEditChanged.value, proceed => edits.settleEdit(edits.u
 onMounted(() => board.value?.focus())
 
 function onKeydown(event: KeyboardEvent) {
-    if (selecting.handleAction(actionFor(shortcuts.value, event, 'Storyboard'), event.shiftKey)) {
+    if (pressKey(event)) {
         event.preventDefault()
     }
 }
