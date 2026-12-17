@@ -18,13 +18,20 @@ export interface ChannelBridge<Channels extends ChannelList<Channels>> {
  */
 const REMOTE_ERROR_PREFIX = /^Error invoking remote method '[^']*': (?:Error: )?/
 
-/** Calls the main process, rethrowing its errors with their message alone. */
-export function createInvoke<Channels extends ChannelList<Channels>>(bridge: ChannelBridge<Channels>): ChannelBridge<Channels>['invoke'] {
+/**
+ * Calls the main process, rethrowing its errors with their message alone, or, given `failure`, the
+ * error it makes: the main process words its errors in English, while the page's own errors are
+ * worded in the person's language.
+ */
+export function createInvoke<Channels extends ChannelList<Channels>>(
+    bridge: ChannelBridge<Channels>,
+    failure?: () => Error,
+): ChannelBridge<Channels>['invoke'] {
     return async (channel, ...parameters) => {
         try {
             return await bridge.invoke(channel, ...parameters)
         } catch (error) {
-            throw new Error(error instanceof Error ? error.message.replace(REMOTE_ERROR_PREFIX, '') : String(error))
+            throw failure?.() ?? new Error(error instanceof Error ? error.message.replace(REMOTE_ERROR_PREFIX, '') : String(error))
         }
     }
 }

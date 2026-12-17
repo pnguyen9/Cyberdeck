@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DesktopBridge } from '../../shared/bridge'
+import { AuthorError, errorText } from '../../src/projects/authorError'
 import { createDesktopProjectStore } from '../../src/platform/desktopProjectStore'
 
 /** A bridge no call reaches: reading an asset's address asks nothing of the main process. */
@@ -10,5 +11,18 @@ describe('createDesktopProjectStore', () => {
         const store = createDesktopProjectStore(silentBridge, 'app://cyberdeck')
 
         expect(await store.assetUrl('project-1', 'asset-2')).toBe('app://cyberdeck/project-assets/project-1/asset-2')
+    })
+
+    it('says a write or an asset read the main process fails as the browser does, in the author\'s language', async () => {
+        const rejectingBridge = { invoke: () => Promise.reject(new Error('ENOENT: no such file or directory')) } as unknown as DesktopBridge
+        const store = createDesktopProjectStore(rejectingBridge, 'app://cyberdeck')
+        const failureOf = (call: Promise<unknown>) => call.catch((error: unknown) => error)
+        const saveFailure = await failureOf(store.deleteChapter('project-1', 'chapter-1'))
+        const readFailure = await failureOf(store.readAsset('project-1', 'asset-2'))
+
+        expect(saveFailure).toBeInstanceOf(AuthorError)
+        expect(errorText(saveFailure, 'fr')).toBe('Le projet n’a pas pu être enregistré')
+        expect(readFailure).toBeInstanceOf(AuthorError)
+        expect(errorText(readFailure, 'en')).toBe('The file asset-2 is missing')
     })
 })

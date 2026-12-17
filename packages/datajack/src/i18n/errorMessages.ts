@@ -13,15 +13,15 @@ const libraryBlockedMessages: Readonly<Record<Locale, string>> = {
     fr: 'Datajack est ouvert dans un autre onglet ou une autre fenêtre, ce qui empêche d’ouvrir la bibliothèque. Fermez les autres onglets ou fenêtres de Datajack, puis rechargez cette page.',
 }
 
-/** The browser's storage refused the library, or a change to it. */
+/** The browser's storage refused the library, or the browser or the disk refused a change to it. */
 const libraryNotStoredMessages: Readonly<Record<Locale, Readonly<Record<LibraryNotStoredCode, string>>>> = {
     en: {
         refused: 'The browser refused to store games',
-        notStored: 'The browser could not store the game',
+        notStored: 'The game could not be stored',
     },
     fr: {
         refused: 'Le navigateur a refusé d’enregistrer les jeux',
-        notStored: 'Le navigateur n’a pas pu enregistrer le jeu',
+        notStored: 'Le jeu n’a pas pu être enregistré',
     },
 }
 

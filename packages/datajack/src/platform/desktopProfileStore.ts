@@ -2,23 +2,28 @@ import { parseProgress, parseSave } from '@cyberdeck/core'
 import { createInvoke, parseDocument } from '@cyberdeck/desktop/invoke'
 import { PROGRESS_SLOT, slotsErased, type SaveStore } from '@cyberdeck/stage'
 import type { DesktopBridge } from '../../shared/bridge'
-import type { ProfileStore } from '../model/profileStore'
+import { ProfilesNotKeptError, type ProfileStore } from '../model/profileStore'
 
-/** Profiles and saves of the desktop player: files on the disk, reached through the preload bridge. */
+/**
+ * Profiles and saves of the desktop player: files on the disk, reached through the preload bridge.
+ * A change to the profiles the main process fails is a `ProfilesNotKeptError`, as in the browser:
+ * the names and folders it would refuse, the profiles screen refuses first.
+ */
 export function createDesktopProfileStore(bridge: DesktopBridge): ProfileStore {
     const invoke = createInvoke(bridge)
+    const keep = createInvoke(bridge, () => new ProfilesNotKeptError())
 
     return {
         choosesSaveFolder: true,
         list: () => invoke('profiles:list'),
         defaultSaveFolder: name => invoke('profiles:defaultSaveFolder', name),
         chooseFolder: locale => invoke('profiles:chooseFolder', locale),
-        create: (name, saveFolder) => invoke('profiles:create', name, saveFolder),
-        rename: (profileId, name) => invoke('profiles:rename', profileId, name),
-        remove: profileId => invoke('profiles:remove', profileId),
-        use: profileId => invoke('profiles:use', profileId),
+        create: (name, saveFolder) => keep('profiles:create', name, saveFolder),
+        rename: (profileId, name) => keep('profiles:rename', profileId, name),
+        remove: profileId => keep('profiles:remove', profileId),
+        use: profileId => keep('profiles:use', profileId),
         savedGames: profileId => invoke('saves:games', profileId),
-        changeSaveFolder: (profileId, saveFolder) => invoke('profiles:changeSaveFolder', profileId, saveFolder),
+        changeSaveFolder: (profileId, saveFolder) => keep('profiles:changeSaveFolder', profileId, saveFolder),
         saveStore: (profileId): SaveStore => {
             const readJson = async (gameId: string, slot: string): Promise<unknown> => {
                 try {

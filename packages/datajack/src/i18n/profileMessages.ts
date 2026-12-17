@@ -58,7 +58,7 @@ const en = {
     progressNotWritten: (gameName: string) => `The progress of ${gameName} could not be written.`,
     settingsNotWritten: 'The profile’s settings could not be written.',
     pinNotWritten: 'The profile’s PIN could not be written.',
-    profilesNotWritten: 'The profiles could not be written: the browser’s storage may be full or blocked.',
+    profilesNotWritten: 'The profiles could not be written: the storage may be full or blocked.',
 }
 
 /** How many games and saves came, in English. */
@@ -127,7 +127,7 @@ const fr: ProfileMessages = {
     progressNotWritten: gameName => `La progression de ${gameName} n’a pas pu être enregistrée.`,
     settingsNotWritten: 'Les réglages du profil n’ont pas pu être enregistrés.',
     pinNotWritten: 'Le code secret du profil n’a pas pu être enregistré.',
-    profilesNotWritten: 'Les profils n’ont pas pu être enregistrés\u00a0: le stockage du navigateur est peut-être plein ou bloqué.',
+    profilesNotWritten: 'Les profils n’ont pas pu être enregistrés\u00a0: le stockage est peut-être plein ou bloqué.',
 }
 
 /** How many games and saves came, in French: singular up to one. */

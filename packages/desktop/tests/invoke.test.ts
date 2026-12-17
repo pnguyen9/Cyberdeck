@@ -34,6 +34,13 @@ describe('calling the main process', () => {
         await expect(invoke('readText', 'story.json')).rejects.toThrow(/^disk full$/)
     })
 
+    it('throws the error made by the failure it is given in place of the main process\'s', async () => {
+        class DiskError extends Error {}
+        const invoke = createInvoke(bridgeThat(() => Promise.reject(new Error('ENOSPC: no space left on device'))), () => new DiskError('refused'))
+
+        await expect(invoke('readText', 'story.json')).rejects.toThrow(DiskError)
+    })
+
     it('rethrows something other than an error as its text', async () => {
         // Typed as an error for the lint rule only: what is thrown is a plain string.
         const notAnError = 'disk full' as unknown as Error

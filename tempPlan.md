@@ -3458,3 +3458,16 @@ One line per task, added in the task's own commit.
   `lookKeys`). Both mount a component: `inject` and `onMounted` need one, so an effect scope alone cannot run them.
   The fake renderer `player.test.ts` mounted with moved to `tests/mountWithoutPage.ts`, shared by the three. No
   source change. Tests: 2193; typecheck passes; `npm run lint` 0 warnings. Next: P4.
+- P4 done (this commit): `createInvoke` takes an optional `failure`, the error thrown in place of the main process's
+  English message. `desktopLibraryStorage` fails every call with `LibraryNotStoredError('notStored')`;
+  `desktopProjectStore` its writes and deletions with `AuthorError` `saveFailed`, `readAsset` with `fileMissing(assetId)`,
+  its reads and folder calls passing through; `desktopProfileStore` `create`, `rename`, `remove`, `use` and
+  `changeSaveFolder` with `ProfilesNotKeptError`, its reads, folder dialog and saves as they were. Guards checked: the
+  main process's name and save-folder refusals are refused first by `checkNameAndFolder` in `useProfilesScreen` (create,
+  rename, change of folder, import); the projects' and library's other refusals are identifier and document checks no
+  screen relies on. The three messages lost « the browser » (`saveFailed`, `notStored`, `profilesNotWritten`), the
+  desktop showing them too. Tests: 2196 (`invoke`, library, project store; the profile store's English-guard test
+  became a rejecting-bridge one); typecheck passes; `npm run lint` 0 warnings. Desktop checks pass: library-desktop,
+  library-per-profile-desktop, profiles-desktop, profile-export-desktop, cyberdeck-desktop. CHANGELOG (no unreleased
+  section yet), next release: « Desktop storage failures are said in the player's or author's language. » /
+  « Les échecs d'enregistrement sur le disque sont dits dans la langue choisie. » Next: P5.

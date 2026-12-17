@@ -1,13 +1,14 @@
 import { createInvoke, parseDocument } from '@cyberdeck/desktop/invoke'
 import { INSTALLED_ASSETS_PATH, type DesktopBridge } from '../../shared/bridge'
-import type { LibraryStorage } from '../model/gameLibrary'
+import { LibraryNotStoredError, type LibraryStorage } from '../model/gameLibrary'
 
 /**
  * Installed games as files in the desktop player's data folder, reached through the preload bridge.
- * Their assets are served under `origin`, the page's own.
+ * Their assets are served under `origin`, the page's own. A call the main process fails is a
+ * `LibraryNotStoredError`, as in the browser.
  */
 export function createDesktopLibraryStorage(bridge: DesktopBridge, origin: string): LibraryStorage {
-    const invoke = createInvoke(bridge)
+    const invoke = createInvoke(bridge, () => new LibraryNotStoredError('notStored'))
 
     return {
         listManifests: async profileId => (await invoke('library:listManifests', profileId)).map(parseDocument),

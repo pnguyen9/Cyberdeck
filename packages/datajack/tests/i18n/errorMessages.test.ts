@@ -35,16 +35,16 @@ describe('errors shown to players', () => {
     })
 
     it('say the profiles could not be kept in the player\'s language', () => {
-        expect(describeError(new ProfilesNotKeptError(), 'en')).toBe('The profiles could not be written: the browser’s storage may be full or blocked.')
+        expect(describeError(new ProfilesNotKeptError(), 'en')).toBe('The profiles could not be written: the storage may be full or blocked.')
         expect(describeError(new ProfilesNotKeptError(), 'fr'))
-            .toBe('Les profils n’ont pas pu être enregistrés\u00a0: le stockage du navigateur est peut-être plein ou bloqué.')
+            .toBe('Les profils n’ont pas pu être enregistrés\u00a0: le stockage est peut-être plein ou bloqué.')
     })
 
-    it('say the browser would not store the library in the player\'s language', () => {
+    it('say the library could not be stored in the player\'s language', () => {
         expect(describeError(new LibraryNotStoredError('refused'), 'en')).toBe('The browser refused to store games')
-        expect(describeError(new LibraryNotStoredError('notStored'), 'en')).toBe('The browser could not store the game')
+        expect(describeError(new LibraryNotStoredError('notStored'), 'en')).toBe('The game could not be stored')
         expect(describeError(new LibraryNotStoredError('refused'), 'fr')).toBe('Le navigateur a refusé d’enregistrer les jeux')
-        expect(describeError(new LibraryNotStoredError('notStored'), 'fr')).toBe('Le navigateur n’a pas pu enregistrer le jeu')
+        expect(describeError(new LibraryNotStoredError('notStored'), 'fr')).toBe('Le jeu n’a pas pu être enregistré')
     })
 
     it('show other errors by their message', () => {

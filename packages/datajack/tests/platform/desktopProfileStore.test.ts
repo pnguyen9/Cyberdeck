@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DesktopBridge } from '../../shared/bridge'
+import { ProfilesNotKeptError } from '../../src/model/profileStore'
 import { createDesktopProfileStore } from '../../src/platform/desktopProfileStore'
 import { someSave } from '../someSave'
 
@@ -33,12 +34,12 @@ describe('createDesktopProfileStore', () => {
         ])
     })
 
-    it('shows the player the message of an error, without the channel Electron prefixes', async () => {
+    it('turns a change the main process fails into the profiles not kept, as in the browser', async () => {
         const { bridge } = fakeBridge(() => {
-            throw new Error("Error invoking remote method 'profiles:create': Error: Another profile is already named Pascal.")
+            throw new Error("Error invoking remote method 'profiles:rename': Error: ENOENT: no such file or directory")
         })
 
-        await expect(createDesktopProfileStore(bridge).create('Pascal', null)).rejects.toThrow(/^Another profile is already named Pascal\.$/)
+        await expect(createDesktopProfileStore(bridge).rename('profile-1', 'Pascale')).rejects.toThrow(ProfilesNotKeptError)
     })
 
     it('writes saves as readable JSON and validates what it reads', async () => {
