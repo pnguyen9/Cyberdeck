@@ -17,7 +17,8 @@ import type { ProjectModel } from '../projectModel'
 import type { OpenProject } from '../openProject'
 import type { StoryboardScreen } from './storyboardScreen'
 import { useStoryboardTextView } from './useStoryboardTextView'
-import type { BlockElement, EditableEntry, StoryboardBoard, StoryboardView } from './useStoryboardBoard'
+import type { BlockElement, EditableEntry, StoryboardView } from './storyboardTypes'
+import type { StoryboardBoard } from './useStoryboardBoard'
 
 /** The storyboard's messages that word editing: what is saved, and what is asked before changes are left. */
 export type StoryboardEditingMessages = Pick<

@@ -9,7 +9,6 @@ import {
     storyFlow,
     type DropSlot,
     type LevelElement,
-    type StoryboardEntry,
     type StoryWords,
 } from '@cyberdeck/core'
 import { computed, nextTick, ref, watch } from 'vue'
@@ -20,11 +19,8 @@ import type { ProjectModel } from '../projectModel'
 import { emptyLaneId, NO_SELECTION, type GridSelection, type PlacedElement } from '../gridSelection'
 import type { StoryboardScreen } from './storyboardScreen'
 import { documentTitle } from './documentTitle'
+import type { AddPlace, BlockElement, EditableEntry, StoryboardView } from './storyboardTypes'
 
-export type EditableEntry = Extract<StoryboardEntry, { type: 'card' | 'marker' }>
-export type BlockElement = Extract<LevelElement, { kind: 'block' }>
-export type StoryboardView = 'grid' | 'tree' | 'graph' | 'text'
-export type AddPlace = 'firstPage' | 'emptySlot' | 'afterFocus'
 
 /** A stop of the keyboard in the grid: an element, or the stand-in of an empty branch. */
 export interface GridItem extends PlacedElement {

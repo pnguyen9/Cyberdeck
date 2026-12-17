@@ -2687,3 +2687,12 @@ One line per task, added in the task's own commit.
 - Gate audit #6 done (this commit): not clean, tasks J1–J6 recorded above (one storyboard import cycle, views
   changing state outside commands incl. the block page limit bug, two untested presenters, a copied media-type table,
   stage drawing rules and storage adapters). Next: J1.
+- J1 done (this commit): the storyboard's shared types (`EditableEntry`, `BlockElement`, `StoryboardView`, `AddPlace`)
+  moved from the presenter `useStoryboardBoard.ts` into the model file `storyboard/storyboardTypes.ts`, which
+  `cardText.ts` now uses too in place of its own copy of `BlockElement`; `storyboardInspector.ts` declares its own
+  `InspectorLabels`, which `useStoryboardLabels` satisfies, so the inspector imports no presenter and the
+  cycle is gone (a script over `packages/cyberdeck/src` finds 0 import cycles); `StoryboardInspector.vue`,
+  `StoryboardToolbar.vue`, `useStoryboardEditing.ts` and `useStoryboardLabels.ts` import from the new homes. Tests:
+  2087. Typecheck passes; `npm run lint` 0 warnings. Web checks pass (9 run, port offset 7): storyboard,
+  storyboard-choice-card, storyboard-editing, storyboard-endings, storyboard-grid, storyboard-loops, storyboard-scenes,
+  story-level-graph-blocks, panel-focus. Next: J2.

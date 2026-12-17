@@ -6,9 +6,9 @@ import { commonMessages } from '../i18n/commonMessages'
 import { indexMessages } from '../i18n/indexMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import type { ShortcutId } from '../shortcuts/shortcuts'
-import { addPageLabel, inspectorContent } from './storyboard/storyboardInspector'
-import type { AddPlace, BlockElement, EditableEntry } from './storyboard/useStoryboardBoard'
-import type { NameInView, StoryboardLabels } from './storyboard/useStoryboardLabels'
+import { addPageLabel, inspectorContent, type InspectorLabels } from './storyboard/storyboardInspector'
+import type { AddPlace, BlockElement, EditableEntry } from './storyboard/storyboardTypes'
+import type { NameInView } from './storyboard/useStoryboardLabels'
 
 /**
  * The panel beside the board: the question about changes not saved, the edit open or what the focus is
@@ -27,7 +27,7 @@ const props = defineProps<{
     namesInView: readonly NameInView[]
     /** Where the page the add button writes goes. */
     addPlace: AddPlace
-    labels: Pick<StoryboardLabels, 'speakerName' | 'decisionName' | 'valueName' | 'conditionText' | 'stagingOf'>
+    labels: InspectorLabels
     keysOf: (actionId: ShortcutId) => string
 }>()
 const emit = defineEmits<{

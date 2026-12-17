@@ -1,5 +1,6 @@
-import type { LevelElement, StoredChoiceOption, StoredCondition, StoredPage } from '@cyberdeck/core'
+import type { StoredChoiceOption, StoredCondition, StoredPage } from '@cyberdeck/core'
 import type { storyboardMessages } from '../../i18n/storyboardMessages'
+import type { BlockElement } from './storyboardTypes'
 
 /** The storyboard's messages that word a card, a block's marks and the tree's lines. */
 export type CardWords = Pick<
@@ -7,7 +8,6 @@ export type CardWords = Pick<
     'everyRouteEnds' | 'routesEnd' | 'neverReached' | 'neverStops' | 'loop' | 'block' | 'optionIf' | 'optionOfferedOnlyIf' | 'moreOptions'
 >
 
-type BlockElement = Extract<LevelElement, { kind: 'block' }>
 type ConditionText = (condition: StoredCondition) => string
 
 /** How many routes of a block end inside it, as its mark says. Null when none does. */

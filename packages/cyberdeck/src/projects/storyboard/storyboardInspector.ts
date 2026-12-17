@@ -1,8 +1,7 @@
-import { describeStageCommand, flattenStoredNodes, indexNames, type ChapterDocument, type ProjectDocument } from '@cyberdeck/core'
+import { describeStageCommand, flattenStoredNodes, indexNames, type ChapterDocument, type ProjectDocument, type StoredCondition } from '@cyberdeck/core'
 import { markerKindOf, type storyboardMessages } from '../../i18n/storyboardMessages'
 import type { ShortcutId } from '../../shortcuts/shortcuts'
-import type { AddPlace, BlockElement, EditableEntry } from './useStoryboardBoard'
-import type { StoryboardLabels } from './useStoryboardLabels'
+import type { AddPlace, BlockElement, EditableEntry } from './storyboardTypes'
 
 /** The staging of a page, as the panel lists it: its commands before, then those inside its text with the words they follow. */
 export function stagingOf(
@@ -79,6 +78,15 @@ export interface InspectorFocus {
     isEmptySlot: boolean
 }
 
+/** What the panel writes in place of identifiers: speakers, decisions, values, conditions and a page's staging. */
+export interface InspectorLabels {
+    speakerName: (speakerId: string | null) => string | null
+    decisionName: (decisionId: string) => string
+    valueName: (decisionId: string, valueId: string) => string
+    conditionText: (condition: StoredCondition) => string
+    stagingOf: (entry: EditableEntry) => string[]
+}
+
 /** The words, names and keys the panel's content is written with. */
 export interface InspectorWording {
     words: Pick<
@@ -88,7 +96,7 @@ export interface InspectorWording {
         | 'emptyBranch' | 'selectACard'
     >
     pageCount: (count: number) => string
-    labels: Pick<StoryboardLabels, 'speakerName' | 'decisionName' | 'valueName' | 'conditionText' | 'stagingOf'>
+    labels: InspectorLabels
     keysOf: (actionId: ShortcutId) => string
 }
 

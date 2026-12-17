@@ -6,7 +6,7 @@ import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 import { documentTitle } from './storyboard/documentTitle'
-import type { StoryboardView } from './storyboard/useStoryboardBoard'
+import type { StoryboardView } from './storyboard/storyboardTypes'
 
 /**
  * Above the board: the way up to the story, the chapter or scene shown and the plays calling a scene,

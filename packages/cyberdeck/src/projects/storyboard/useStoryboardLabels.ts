@@ -4,7 +4,8 @@ import { computed, type Ref } from 'vue'
 import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import { summariseUses } from '../nameUses'
 import { namesInView as namesInViewOf, stagingOf as stagingOfEntry } from './storyboardInspector'
-import type { EditableEntry, StoryboardBoard } from './useStoryboardBoard'
+import type { EditableEntry } from './storyboardTypes'
+import type { StoryboardBoard } from './useStoryboardBoard'
 
 /** The look's colours, readable on its background, one for each branch letter in turn. */
 export const BRANCH_COLORS: readonly string[] = [
