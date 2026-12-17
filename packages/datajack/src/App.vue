@@ -37,7 +37,7 @@ import {
 import { computed, nextTick, onMounted, provide, watchEffect } from 'vue'
 import { appMessages } from './i18n/appMessages'
 import { createLanguageChoice } from './i18n/languageChoice'
-import { createDesktopLibraryStorage } from './library/desktopLibraryStorage'
+import { createDesktopLibraryStorage } from './platform/desktopLibraryStorage'
 import { GameLibrary } from './library/gameLibrary'
 import { createIndexedDbLibraryStorage } from './platform/indexedDbLibraryStorage'
 import { createSampleRecord } from './library/sampleShelf'
@@ -47,9 +47,9 @@ import { browserPinHasher } from './platform/browserPinHasher'
 import { browserProfileFileLinks } from './platform/browserProfileFileLinks'
 import GalleryView from './library/GalleryView.vue'
 import LibraryView from './library/LibraryView.vue'
-import { createDesktopProfileStore } from './profiles/desktopProfileStore'
-import { createProfileTransfer } from './profiles/profileFile'
-import { DEVICE_LOOK_KEY, lookKey } from './profiles/profileKeys'
+import { createDesktopProfileStore } from './platform/desktopProfileStore'
+import { createProfileTransfer } from './profiles/profileTransfer'
+import { lookKeysOf } from './profiles/profileKeys'
 import { createProfileLocks } from './profiles/profileLocks'
 import { createBrowserProfileStore, type ProfileStore } from './profiles/profileStore'
 import ProfilesView from './profiles/ProfilesView.vue'
@@ -138,7 +138,7 @@ provideApp({
     scheduler,
     aboutLinks: 'downloads',
     keepSafe: { en: appMessages.en.keepSafe, fr: appMessages.fr.keepSafe },
-    lookKeys: () => profile.value === null ? [DEVICE_LOOK_KEY] : [lookKey(profile.value.id), DEVICE_LOOK_KEY],
+    lookKeys: () => lookKeysOf(profile.value?.id ?? null),
 })
 /** Each profile has its own settings, kept in the browser (Electron's page too). */
 const profileSettings = useGameSettings({

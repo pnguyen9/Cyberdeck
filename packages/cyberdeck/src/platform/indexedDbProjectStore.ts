@@ -1,4 +1,4 @@
-import { databaseOpener, runTransaction } from '@cyberdeck/stage'
+import { createObjectUrlCache, databaseOpener, keysStartingWith, transactionRunner } from '@cyberdeck/stage'
 import { AuthorError } from '../projects/authorError'
 import type { ProjectStore } from '../projects/projectStore'
 
@@ -23,21 +23,9 @@ export function createIndexedDbProjectStore(): ProjectStore {
         { name: DATABASE_NAME, version: DATABASE_VERSION, stores: [PROJECTS, CHAPTERS, ASSETS] },
         { refused, blocked: refused },
     )
-    const run = async <Result>(
-        stores: string[],
-        mode: IDBTransactionMode,
-        makeRequest: (transaction: IDBTransaction) => IDBRequest<Result> | undefined,
-    ) => runTransaction(await open(), stores, mode, makeRequest, () => new AuthorError(text => text.saveFailed))
-    const rangeOf = (projectId: string) => IDBKeyRange.bound(`${projectId}/`, `${projectId}/￿`)
-    const urls = new Map<string, string>()
-    const forgetUrl = (key: string) => {
-        const url = urls.get(key)
-
-        if (url !== undefined) {
-            URL.revokeObjectURL(url)
-            urls.delete(key)
-        }
-    }
+    const run = transactionRunner(open, () => new AuthorError(text => text.saveFailed))
+    const rangeOf = (projectId: string) => keysStartingWith(`${projectId}/`)
+    const urls = createObjectUrlCache()
     const readBlob = async (projectId: string, assetId: string): Promise<Blob> => {
         const blob: unknown = await run([ASSETS], 'readonly', transaction => transaction.objectStore(ASSETS).get(`${projectId}/${assetId}`))
 
@@ -63,29 +51,18 @@ export function createIndexedDbProjectStore(): ProjectStore {
             await run([CHAPTERS], 'readwrite', transaction => transaction.objectStore(CHAPTERS).delete(`${projectId}/${chapterId}`))
         },
         writeAsset: async (projectId, assetId, bytes, mediaType) => {
-            forgetUrl(`${projectId}/${assetId}`)
+            urls.forget(`${projectId}/${assetId}`)
             await run([ASSETS], 'readwrite', transaction =>
                 transaction.objectStore(ASSETS).put(new Blob([bytes], { type: mediaType }), `${projectId}/${assetId}`))
         },
         readAsset: async (projectId, assetId) => new Uint8Array(await (await readBlob(projectId, assetId)).arrayBuffer()),
-        assetUrl: async (projectId, assetId) => {
-            const key = `${projectId}/${assetId}`
-            const known = urls.get(key)
-
-            if (known !== undefined) {
-                return known
-            }
-            const url = URL.createObjectURL(await readBlob(projectId, assetId))
-
-            urls.set(key, url)
-            return url
-        },
+        assetUrl: async (projectId, assetId) => urls.urlOf(`${projectId}/${assetId}`, () => readBlob(projectId, assetId)),
         deleteAsset: async (projectId, assetId) => {
-            forgetUrl(`${projectId}/${assetId}`)
+            urls.forget(`${projectId}/${assetId}`)
             await run([ASSETS], 'readwrite', transaction => transaction.objectStore(ASSETS).delete(`${projectId}/${assetId}`))
         },
         deleteProject: async projectId => {
-            [...urls.keys()].filter(key => key.startsWith(`${projectId}/`)).forEach(forgetUrl)
+            urls.forgetStartingWith(`${projectId}/`)
             await run([PROJECTS, CHAPTERS, ASSETS], 'readwrite', transaction => {
                 transaction.objectStore(PROJECTS).delete(projectId)
                 transaction.objectStore(CHAPTERS).delete(rangeOf(projectId))

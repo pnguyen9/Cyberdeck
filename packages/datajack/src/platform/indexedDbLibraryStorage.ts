@@ -1,5 +1,5 @@
 import { MEDIA_TYPES_BY_EXTENSION } from '@cyberdeck/core'
-import { databaseOpener, runTransaction } from '@cyberdeck/stage'
+import { createObjectUrlCache, databaseOpener, keysStartingWith, transactionRunner } from '@cyberdeck/stage'
 import { LibraryBlockedError, type LibraryStorage } from '../library/gameLibrary'
 
 const DATABASE_NAME = 'datajack-library'
@@ -15,9 +15,6 @@ const PROFILE_GAMES = 'profileGames'
 /** Keyed `<profile>/<game>/<chapter>`. */
 const PROFILE_CHAPTERS = 'profileChapters'
 
-/** The keys starting with that prefix. */
-const startingWith = (prefix: string) => IDBKeyRange.bound(prefix, `${prefix}\uffff`)
-
 /**
  * Installed games in the browser's IndexedDB: unlike `localStorage`, it holds images and music,
  * and as much as the browser grants the site.
@@ -28,18 +25,14 @@ export function createIndexedDbLibraryStorage(): LibraryStorage {
         { name: DATABASE_NAME, version: DATABASE_VERSION, stores: [GAMES, CHAPTERS, ASSETS, PROFILE_GAMES, PROFILE_CHAPTERS] },
         { refused: () => new Error('The browser refused to store games'), blocked: () => new LibraryBlockedError() },
     )
-    const run = async <Result>(
-        stores: string[],
-        mode: IDBTransactionMode,
-        makeRequest: (transaction: IDBTransaction) => IDBRequest<Result> | undefined,
-    ) => runTransaction(await open(), stores, mode, makeRequest, () => new Error('The browser could not store the game'))
-    const urls = new Map<string, string>()
+    const run = transactionRunner(open, () => new Error('The browser could not store the game'))
+    const urls = createObjectUrlCache()
 
     const gameKey = (profileId: string, gameId: string) => `${profileId}/${gameId}`
 
     return {
         listManifests: async profileId => await run([PROFILE_GAMES], 'readonly', transaction =>
-            transaction.objectStore(PROFILE_GAMES).getAll(startingWith(`${profileId}/`))) ?? [],
+            transaction.objectStore(PROFILE_GAMES).getAll(keysStartingWith(`${profileId}/`))) ?? [],
         readManifest: async (profileId, gameId) => await run([PROFILE_GAMES], 'readonly', transaction =>
             transaction.objectStore(PROFILE_GAMES).get(gameKey(profileId, gameId))) ?? null,
         writeManifest: async (profileId, gameId, manifest) => {
@@ -64,28 +57,21 @@ export function createIndexedDbLibraryStorage(): LibraryStorage {
 
             return blob instanceof Blob ? new Uint8Array(await blob.arrayBuffer()) : null
         },
-        assetUrl: async fileName => {
-            const known = urls.get(fileName)
-
-            if (known !== undefined) {
-                return known
-            }
+        assetUrl: async fileName => urls.urlOf(fileName, async () => {
             const blob: unknown = await run([ASSETS], 'readonly', transaction => transaction.objectStore(ASSETS).get(fileName))
-            const url = blob instanceof Blob ? URL.createObjectURL(blob) : ''
 
-            urls.set(fileName, url)
-            return url
-        },
+            return blob instanceof Blob ? blob : null
+        }),
         removeGame: async (profileId, gameId) => {
             await run([PROFILE_GAMES, PROFILE_CHAPTERS], 'readwrite', transaction => {
                 transaction.objectStore(PROFILE_GAMES).delete(gameKey(profileId, gameId))
-                transaction.objectStore(PROFILE_CHAPTERS).delete(startingWith(`${gameKey(profileId, gameId)}/`))
+                transaction.objectStore(PROFILE_CHAPTERS).delete(keysStartingWith(`${gameKey(profileId, gameId)}/`))
             })
         },
         removeLibrary: async profileId => {
             await run([PROFILE_GAMES, PROFILE_CHAPTERS], 'readwrite', transaction => {
-                transaction.objectStore(PROFILE_GAMES).delete(startingWith(`${profileId}/`))
-                transaction.objectStore(PROFILE_CHAPTERS).delete(startingWith(`${profileId}/`))
+                transaction.objectStore(PROFILE_GAMES).delete(keysStartingWith(`${profileId}/`))
+                transaction.objectStore(PROFILE_CHAPTERS).delete(keysStartingWith(`${profileId}/`))
             })
         },
         listAllManifests: async () => {
@@ -104,15 +90,7 @@ export function createIndexedDbLibraryStorage(): LibraryStorage {
             await run([ASSETS], 'readwrite', transaction => {
                 removed.forEach(fileName => transaction.objectStore(ASSETS).delete(fileName))
             })
-
-            for (const fileName of removed) {
-                const url = urls.get(fileName)
-
-                if (url !== undefined) {
-                    URL.revokeObjectURL(url)
-                    urls.delete(fileName)
-                }
-            }
+            removed.forEach(urls.forget)
         },
         earlier: {
             listManifests: async () => await run([GAMES], 'readonly', transaction => transaction.objectStore(GAMES).getAll()) ?? [],
@@ -121,7 +99,7 @@ export function createIndexedDbLibraryStorage(): LibraryStorage {
             removeGame: async gameId => {
                 await run([GAMES, CHAPTERS], 'readwrite', transaction => {
                     transaction.objectStore(GAMES).delete(gameId)
-                    transaction.objectStore(CHAPTERS).delete(startingWith(`${gameId}/`))
+                    transaction.objectStore(CHAPTERS).delete(keysStartingWith(`${gameId}/`))
                 })
             },
         },

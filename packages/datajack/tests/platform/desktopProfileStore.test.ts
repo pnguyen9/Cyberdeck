@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DesktopBridge } from '../../shared/bridge'
-import { createDesktopProfileStore } from '../../src/profiles/desktopProfileStore'
+import { createDesktopProfileStore } from '../../src/platform/desktopProfileStore'
 import { someSave } from '../someSave'
 
 /** Answers like the main process would, recording the calls. */

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PlayableStory, ProgressData } from '@cyberdeck/core'
-import { describeInput, StagePicture, useFocusedElement, useKeyboardLayout, useLocale, useMessages, usePageKeys } from '@cyberdeck/stage'
-import { computed, nextTick, useTemplateRef, watch } from 'vue'
+import { StagePicture, useFocusedElement, useKeyboardLayout, useLocale, useMessages, usePageKeys } from '@cyberdeck/stage'
+import { nextTick, useTemplateRef, watch } from 'vue'
 import { galleryMessages } from '../i18n/galleryMessages'
 import { useGallery } from './useGallery'
 
@@ -11,13 +11,14 @@ const props = defineProps<{ story: PlayableStory; progress: ProgressData; showsK
 const emit = defineEmits<{ close: [] }>()
 const locale = useLocale()
 const keyboardLayout = useKeyboardLayout()
-const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, locale.value, keyboardLayout.value))
 const text = useMessages(galleryMessages)
 
-const { tiles, seenCount, shown, show, hide, pressKey } = useGallery({
+const { tiles, seenCount, escapeKey, shown, show, hide, pressKey } = useGallery({
     story: () => props.story,
     progress: () => props.progress,
     close: () => emit('close'),
+    locale: () => locale.value,
+    keyboardLayout: () => keyboardLayout.value,
 })
 
 /** The illustration shown takes the focus, and gives it back to its tile when it goes. */

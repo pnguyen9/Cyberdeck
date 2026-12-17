@@ -1,4 +1,5 @@
 import type { PlayableStory, ProgressData } from '@cyberdeck/core'
+import { describeInput, type KeyboardLayout, type Locale } from '@cyberdeck/stage'
 import { computed, ref } from 'vue'
 
 /** An illustration of the game, open to the player once seen in any playthrough. */
@@ -15,6 +16,9 @@ export interface GallerySource {
     progress: () => ProgressData
     /** Leaves the gallery for the library. */
     close: () => void
+    /** The screens' language and the player's keyboard, to name the key that closes the gallery. */
+    locale: () => Locale
+    keyboardLayout: () => KeyboardLayout | null
 }
 
 /** The illustrations of a game this profile has seen, one of them shown on the whole screen. The others stay locked. */
@@ -26,6 +30,8 @@ export function useGallery(source: GallerySource) {
         url: illustration.assetId === null ? null : source.story().assetUrls.get(illustration.assetId) ?? null,
     })))
     const seenCount = computed(() => tiles.value.filter(tile => tile.isSeen).length)
+    /** The key that closes the gallery, as the back button shows it. */
+    const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, source.locale(), source.keyboardLayout()))
     /** The illustration shown on the whole screen. Escape or a click goes back to the gallery. */
     const shown = ref<GalleryTile | null>(null)
 
@@ -50,5 +56,5 @@ export function useGallery(source: GallerySource) {
         }
     }
 
-    return { tiles, seenCount, shown, show, hide, pressKey }
+    return { tiles, seenCount, escapeKey, shown, show, hide, pressKey }
 }

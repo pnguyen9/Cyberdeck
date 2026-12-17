@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DesktopBridge } from '../../shared/bridge'
-import { createDesktopProjectStore } from '../../src/projects/desktopProjectStore'
+import { createDesktopProjectStore } from '../../src/platform/desktopProjectStore'
 
 /** A bridge no call reaches: reading an asset's address asks nothing of the main process. */
 const silentBridge = { invoke: () => Promise.reject(new Error('Not expected')) } as unknown as DesktopBridge

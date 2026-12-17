@@ -21,6 +21,12 @@ export const DEVICE_LOOK_KEY = 'datajack:look'
 export const lookKey = (profileId: string) => `${DEVICE_LOOK_KEY}:${profileId}`
 
 /**
+ * Where Datajack's look is read, first found first: the profile's own, then the device's. With no
+ * profile chosen, only the device's.
+ */
+export const lookKeysOf = (profileId: string | null): string[] => profileId === null ? [DEVICE_LOOK_KEY] : [lookKey(profileId), DEVICE_LOOK_KEY]
+
+/**
  * The device's language, used by the profiles screen before anyone is chosen. It is the last
  * language a profile chose.
  */

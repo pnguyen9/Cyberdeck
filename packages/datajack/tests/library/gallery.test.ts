@@ -1,5 +1,6 @@
 import type { PlayableStory, ProgressData } from '@cyberdeck/core'
 import { emptyProgress } from '@cyberdeck/core'
+import type { Locale } from '@cyberdeck/stage'
 import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 import { useGallery } from '../../src/library/useGallery'
@@ -26,9 +27,16 @@ function galleryOf(illustrationIds: string[]) {
     const story = illustratedStory()
     const progress = ref<ProgressData>({ ...emptyProgress(story), illustrationIds })
     const closes: string[] = []
-    const gallery = useGallery({ story: () => story, progress: () => progress.value, close: () => closes.push('closed') })
+    const locale = ref<Locale>('en')
+    const gallery = useGallery({
+        story: () => story,
+        progress: () => progress.value,
+        close: () => closes.push('closed'),
+        locale: () => locale.value,
+        keyboardLayout: () => null,
+    })
 
-    return { gallery, progress, closes }
+    return { gallery, progress, closes, locale }
 }
 
 describe('the gallery', () => {
@@ -73,5 +81,13 @@ describe('the gallery', () => {
         expect(closes).toEqual([])
         gallery.pressKey('Escape')
         expect(closes).toEqual(['closed'])
+    })
+
+    it('names the key that closes it in the screens’ language', () => {
+        const { gallery, locale } = galleryOf([])
+
+        expect(gallery.escapeKey.value).toBe('Esc')
+        locale.value = 'fr'
+        expect(gallery.escapeKey.value).toBe('Échap')
     })
 })

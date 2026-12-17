@@ -9,6 +9,14 @@ export interface LandscapeOfferDependencies {
     isPortrait: () => boolean
     /** Whether the player said *Not now*, for this game. */
     isDismissed: () => boolean
+    /** The offer's sentences, in the player's language. */
+    wording: () => LandscapeWording
+}
+
+/** What the offer says: upright, asking to turn the device; sideways, offering full screen. */
+export interface LandscapeWording {
+    turn: string
+    fullscreenOffer: string
 }
 
 /**
@@ -31,6 +39,9 @@ export function useLandscapeOffer(dependencies: LandscapeOfferDependencies) {
         canFullscreen,
         isDismissed: dependencies.isDismissed(),
     }))
+    /** Upright, the request covers the game, as a dialog. */
+    const isTurnRequest = computed(() => ask.value === 'turn')
+    const offerText = computed(() => isTurnRequest.value ? dependencies.wording().turn : dependencies.wording().fullscreenOffer)
 
     /**
      * Full screen, then the orientation locked sideways where the browser allows. Elsewhere the player
@@ -50,5 +61,5 @@ export function useLandscapeOffer(dependencies: LandscapeOfferDependencies) {
         }
     }
 
-    return { ask, isFullscreen, canFullscreen, playFullscreen }
+    return { ask, isTurnRequest, offerText, isFullscreen, canFullscreen, playFullscreen }
 }

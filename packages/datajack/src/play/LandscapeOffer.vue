@@ -22,11 +22,12 @@ const lessMotion = inject(LESS_MOTION, ref(false))
 const mediaQueries = useMediaQueries()
 const isTouchScreen = useMediaQuery(mediaQueries, TOUCH_SCREEN_QUERY)
 const isPortrait = useMediaQuery(mediaQueries, '(orientation: portrait)')
-const { ask, isFullscreen, canFullscreen, playFullscreen } = useLandscapeOffer({
+const { ask, isTurnRequest, offerText, isFullscreen, canFullscreen, playFullscreen } = useLandscapeOffer({
     fullscreen: useFullscreenPort(),
     isTouchScreen: () => isTouchScreen.value,
     isPortrait: () => isPortrait.value,
     isDismissed: () => props.isDismissed,
+    wording: () => text.value,
 })
 
 /** The first button, full screen where there is one, takes the focus each time the offer appears or changes. */
@@ -48,18 +49,18 @@ watch(ask, async current => {
         v-if="ask !== 'none'"
         class="landscape-offer"
         :class="[ask, { 'less-motion': lessMotion }]"
-        :role="ask === 'turn' ? 'dialog' : 'region'"
-        :aria-modal="ask === 'turn' ? 'true' : undefined"
+        :role="isTurnRequest ? 'dialog' : 'region'"
+        :aria-modal="isTurnRequest ? 'true' : undefined"
         aria-labelledby="landscape-offer-text"
         @keydown.esc.stop.prevent="emit('dismiss')"
     >
         <div class="box">
             <div
-                v-if="ask === 'turn'"
+                v-if="isTurnRequest"
                 class="device"
                 aria-hidden="true"
             />
-            <p id="landscape-offer-text">{{ ask === 'turn' ? text.turn : text.fullscreenOffer }}</p>
+            <p id="landscape-offer-text">{{ offerText }}</p>
             <div class="buttons">
                 <button
                     v-if="canFullscreen && !isFullscreen"

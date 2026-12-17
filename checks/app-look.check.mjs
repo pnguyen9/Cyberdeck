@@ -53,15 +53,14 @@ export default async function check(page, { url, serve }) {
     )
     await page.evaluate(`document.querySelector('.preset[data-preset=paper]').focus()`)
     await page.press(' ')
-    await pause(200)
-    page.check(
+    await page.checkSoon(
         'a preset changes the look at once',
-        await page.evaluate(`[document.documentElement.dataset.look, ${colourOf('h1')}, ${colourOf('html', 'backgroundColor')}]`),
+        () => page.evaluate(`[document.documentElement.dataset.look, ${colourOf('h1')}, ${colourOf('html', 'backgroundColor')}]`),
         ['paper', 'rgb(26, 82, 150)', 'rgb(247, 244, 236)'],
     )
-    page.check(
+    await page.checkSoon(
         'its contrast is told',
-        await page.evaluate(`document.querySelector('.contrast').textContent.trim()`),
+        () => page.evaluate(`document.querySelector('.contrast')?.textContent.trim()`),
         'Contrast: text 14.4:1, titles 7.1:1. Borders 2:1.',
     )
     await page.screenshot('cyberdeck-paper-setting')

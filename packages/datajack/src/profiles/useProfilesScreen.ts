@@ -4,7 +4,8 @@ import { freeProfileName, MAXIMUM_PROFILE_NAME_LENGTH, profileNameProblem } from
 import type { profileMessages } from '../i18n/profileMessages'
 import { useNameAndFolder } from './nameAndFolder'
 import { usePinAsk } from './pinAsk'
-import { profileFileName, readProfileFile, type ProfileContents, type ProfileTransfer } from './profileFile'
+import { profileFileName, readProfileFile, type ProfileContents } from './profileFile'
+import type { ProfileTransfer } from './profileTransfer'
 import type { ProfileLocks } from './profileLocks'
 import type { Profile, ProfileList, ProfileStore } from './profileStore'
 

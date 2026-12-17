@@ -57,6 +57,7 @@ function offerOver(script: FullscreenScript = {}) {
         isTouchScreen: () => isTouchScreen.value,
         isPortrait: () => isPortrait.value,
         isDismissed: () => isDismissed.value,
+        wording: () => ({ turn: 'Turn it', fullscreenOffer: 'Full screen?' }),
     }))
 
     return { offer, ...fake, isTouchScreen, isPortrait, isDismissed }
@@ -74,6 +75,14 @@ describe('the landscape offer', () => {
         isDismissed.value = false
         isTouchScreen.value = false
         expect(offer.ask.value).toBe('none')
+    })
+
+    it('words the request to turn the device upright, as a dialog, and the full screen offer sideways', () => {
+        const { offer, isPortrait } = offerOver()
+
+        expect([offer.isTurnRequest.value, offer.offerText.value]).toEqual([false, 'Full screen?'])
+        isPortrait.value = true
+        expect([offer.isTurnRequest.value, offer.offerText.value]).toEqual([true, 'Turn it'])
     })
 
     it('follows the page in and out of full screen until its scope ends', () => {

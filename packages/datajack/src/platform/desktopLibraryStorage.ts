@@ -1,6 +1,6 @@
 import { createInvoke, parseDocument } from '@cyberdeck/desktop/invoke'
 import { INSTALLED_ASSETS_PATH, type DesktopBridge } from '../../shared/bridge'
-import type { LibraryStorage } from './gameLibrary'
+import type { LibraryStorage } from '../library/gameLibrary'
 
 /**
  * Installed games as files in the desktop player's data folder, reached through the preload bridge.

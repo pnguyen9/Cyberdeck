@@ -2515,3 +2515,20 @@ One line per task, added in the task's own commit.
   project-from-game, samples-new-project, samples-shelf, scenes, shortcuts, story-level-graph-blocks, storyboard,
   storyboard-editing, storyboard-scenes, text-view, tree. Desktop checks the change reaches, not run here:
   cyberdeck-desktop, library-desktop (the editor views, Datajack's library cards). Next: I7.
+- I7 done (this commit): Datajack and shared adapters. Stage's `platform/` gives `transactionRunner(open, failure)` (a
+  `TransactionRun` over the opened database), `keysStartingWith(prefix)` and `createObjectUrlCache` (`urlOf`,
+  `forget`, `forgetStartingWith`; a file not stored gets `` as before), used by `indexedDbProjectStore` and
+  `indexedDbLibraryStorage`; same database names, versions, stores and keys. `profiles/profileFile.ts` keeps the file
+  format (374 lines, `SAVE_SLOTS` exported) and `profiles/profileTransfer.ts` holds `createProfileTransfer`; tests split
+  to match (`profileTransfer.test.ts`, shared `profileFixtures.ts`). Datajack's look keys come from a tested
+  `lookKeysOf(profileId)` in `profileKeys.ts`. `useLandscapeOffer` gives `isTurnRequest` and `offerText` (given the
+  wording), `useGallery` gives `escapeKey` (given the locale and the keyboard layout). The desktop-bridge adapters
+  (`desktopProjectStore`, `desktopProfileStore`, `desktopLibraryStorage`) and their tests moved to `platform/`. The
+  `app-look` check's preset and contrast steps wait for their state through `checkSoon` (failed once in the batch,
+  passed alone twice). No change of behaviour. Tests: 2075 (9 new: the object URL cache ×4, the transaction runner ×2,
+  `lookKeysOf`, the offer's wording, the gallery's key name). Typecheck passes; `npm run lint` 0 warnings. Web checks
+  pass (20 run, port offset 7): app-look, editor-erase, editor-web, illustrations, library-erase, library-grid,
+  library-per-profile, library-web, online, partial-game, pictures-ready, profile-export, profile-pin, profiles-web,
+  project-from-game, sample-zip, samples-new-project, samples-shelf, saves, touch. Desktop code moved; desktop checks
+  it reaches, not run here: cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop,
+  profiles-desktop, video-desktop. I1–I7 complete. Next: gate audit #6.
