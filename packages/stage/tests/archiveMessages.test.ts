@@ -1,19 +1,16 @@
-import { ArchiveError } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import { archiveProblemText } from '../src/i18n/archiveMessages'
 
 describe('why an archive is refused', () => {
-    it('is worded in English as core words it, naming the application that read it', () => {
-        const damaged = new ArchiveError({ code: 'damagedFile', path: 'game.json' })
-
-        expect(archiveProblemText(damaged.problem, 'en', 'Cyberdeck')).toBe(damaged.message)
+    it('is worded in English, naming the application that read it', () => {
+        expect(archiveProblemText({ code: 'damagedFile', path: 'game.json' }, 'en', 'Cyberdeck')).toBe('The archive is damaged at game.json')
         expect(archiveProblemText({ code: 'newerPlayer' }, 'en', 'Cyberdeck')).toBe('This game was made for a newer Cyberdeck: download the latest one')
         expect(archiveProblemText({ code: 'newerFormat', path: 'game.json', detail: 'format 9' }, 'en', 'Cyberdeck'))
             .toBe('This game needs a newer Cyberdeck: download the latest one (game.json: format 9)')
         expect(archiveProblemText({ code: 'notAGame', path: 'game.json' }, 'en', 'Cyberdeck'))
             .toBe('This archive has no game.json: it is not a Datajack game')
         expect(archiveProblemText({ code: 'unknownCompression', path: 'a.png' }, 'en', 'Datajack'))
-            .toBe(new ArchiveError({ code: 'unknownCompression', path: 'a.png' }).message)
+            .toBe('a.png uses a compression method Datajack does not read')
     })
 
     it('is worded in French, with a non-breaking space before a colon', () => {

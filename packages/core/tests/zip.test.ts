@@ -13,6 +13,16 @@ async function readAll(bytes: Uint8Array<ArrayBuffer>, limits?: Parameters<typeo
     return Object.fromEntries(await Promise.all(entries.map(async entry => [entry.path, decoder.decode(await entry.read())] as const)))
 }
 
+/** The problem of the archive error `read` throws, or « accepted ». */
+function refusalOf(read: () => unknown): unknown {
+    try {
+        read()
+        return 'accepted'
+    } catch (error) {
+        return error instanceof ArchiveError ? error.problem : error
+    }
+}
+
 /** Replaces every occurrence of a byte sequence, as a tampered archive would. */
 function patch(bytes: Uint8Array<ArrayBuffer>, from: string, to: string): Uint8Array<ArrayBuffer> {
     const patched = bytes.slice()
@@ -60,7 +70,7 @@ describe('ZIP archives', () => {
     })
 
     it('refuses what is not a ZIP archive', () => {
-        expect(() => readZip(encoder.encode('just some text'))).toThrow('not a ZIP archive')
+        expect(refusalOf(() => readZip(encoder.encode('just some text')))).toEqual({ code: 'notZip' })
     })
 
     it('refuses paths that would climb out of their folder or be absolute', async () => {
@@ -74,14 +84,14 @@ describe('ZIP archives', () => {
         for (const [written, tampered] of tamperings) {
             const bytes = await writeZip([{ path: required(written), bytes: encoder.encode('{}'), compress: false }], MODIFIED_AT)
 
-            expect(() => readZip(patch(bytes, required(written), required(tampered))), tampered).toThrow('Invalid path')
+            expect(refusalOf(() => readZip(patch(bytes, required(written), required(tampered)))), tampered).toEqual({ code: 'invalidPath', path: tampered })
         }
     })
 
     it('refuses to write unsafe paths', async () => {
-        await expect(writeZip([{ path: '../evil.json', bytes: new Uint8Array(), compress: false }], MODIFIED_AT)).rejects.toThrow(
-            'Invalid path',
-        )
+        await expect(writeZip([{ path: '../evil.json', bytes: new Uint8Array(), compress: false }], MODIFIED_AT)).rejects.toMatchObject({
+            code: 'invalidPath',
+        })
     })
 
     it('detects a damaged entry', async () => {
@@ -91,7 +101,7 @@ describe('ZIP archives', () => {
             '"value":2',
         )
 
-        await expect(readAll(bytes)).rejects.toThrow('damaged')
+        await expect(readAll(bytes)).rejects.toMatchObject({ code: 'damagedFile', problem: { path: 'a.json' } })
     })
 
     it('stops inflating an entry that grows past the size it declares', async () => {
@@ -101,7 +111,7 @@ describe('ZIP archives', () => {
         const centralDirectoryOffset = view.getUint32(lying.length - 6, true)
 
         view.setUint32(centralDirectoryOffset + 24, 1000, true)
-        await expect(readAll(lying)).rejects.toThrow('larger than it declares')
+        await expect(readAll(lying)).rejects.toMatchObject({ code: 'largerThanDeclared', problem: { path: 'bomb.json' } })
     })
 
     it('refuses an entry locked with a password, marked so in the file list or in its own header', async () => {
@@ -113,16 +123,7 @@ describe('ZIP archives', () => {
             const locked = bytes.slice()
 
             new DataView(locked.buffer).setUint16(flagsOffset, view.getUint16(flagsOffset, true) | 1, true)
-            const error = (() => {
-                try {
-                    readZip(locked)
-                } catch (caught) {
-                    return caught
-                }
-            })()
-
-            expect(error).toBeInstanceOf(ArchiveError)
-            expect((error as ArchiveError).problem).toEqual({ code: 'encryptedFile', path: 'save.json' })
+            expect(refusalOf(() => readZip(locked))).toEqual({ code: 'encryptedFile', path: 'save.json' })
         }
     })
 
@@ -132,8 +133,11 @@ describe('ZIP archives', () => {
             { path: 'b.json', bytes: new Uint8Array(5000), compress: true },
         ], MODIFIED_AT)
 
-        expect(() => readZip(bytes, { maximumEntries: 1, maximumEntrySize: 10_000, maximumTotalSize: 100_000 })).toThrow('too many files')
-        expect(() => readZip(bytes, { maximumEntries: 10, maximumEntrySize: 1000, maximumTotalSize: 100_000 })).toThrow('too large')
-        expect(() => readZip(bytes, { maximumEntries: 10, maximumEntrySize: 10_000, maximumTotalSize: 8000 })).toThrow('too large')
+        expect(refusalOf(() => readZip(bytes, { maximumEntries: 1, maximumEntrySize: 10_000, maximumTotalSize: 100_000 })))
+            .toMatchObject({ code: 'tooManyFiles' })
+        expect(refusalOf(() => readZip(bytes, { maximumEntries: 10, maximumEntrySize: 1000, maximumTotalSize: 100_000 })))
+            .toMatchObject({ code: 'fileTooLarge' })
+        expect(refusalOf(() => readZip(bytes, { maximumEntries: 10, maximumEntrySize: 10_000, maximumTotalSize: 8000 })))
+            .toMatchObject({ code: 'fileTooLarge' })
     })
 })

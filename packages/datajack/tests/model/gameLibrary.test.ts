@@ -237,7 +237,7 @@ describe('GameLibrary', () => {
         const memory = memoryLibraryStorage()
         const library = new GameLibrary(memory.storage)
 
-        await expect(library.install(new TextEncoder().encode('not an archive'), ME)).rejects.toThrow('This file is not a ZIP archive')
+        await expect(library.install(new TextEncoder().encode('not an archive'), ME)).rejects.toMatchObject({ code: 'notZip' })
         expect(await library.list(ME)).toEqual([])
     })
 })

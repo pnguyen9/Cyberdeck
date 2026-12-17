@@ -308,7 +308,10 @@ describe('game archives', () => {
         expect(archive.chapters.map(chapter => chapter.title)).toEqual(['Two'])
         expect(archive.scenes.map(scene => scene.title)).toEqual(['Farewell'])
         expect(Object.keys(archive.manifest.assetFiles)).toEqual(['asset-rooftop'])
-        await expect(readGameArchive(await alter(bytes, files => files.delete(`scenes/${sceneId}/scene.json`)))).rejects.toThrow('scene.json')
+        await expect(readGameArchive(await alter(bytes, files => files.delete(`scenes/${sceneId}/scene.json`)))).rejects.toMatchObject({
+            code: 'notAGame',
+            problem: { path: `scenes/${sceneId}/scene.json` },
+        })
     })
 
     it('refuses to export a chapter the project does not have', async () => {
@@ -343,20 +346,20 @@ describe('game archives', () => {
             const game = buildGame()
             const bytes = await alter(await game.archive(), files => change(files, game))
 
-            return readGameArchive(bytes).then(() => 'accepted', (error: unknown) => error instanceof Error ? error.message : String(error))
+            return readGameArchive(bytes).then(() => 'accepted', (error: unknown) => error instanceof ArchiveError ? error.problem : error)
         }
 
         it('an archive that is not a game', async () => {
-            expect(await refusal(files => files.delete(MANIFEST_PATH))).toBe('This archive has no game.json: it is not a Datajack game')
+            expect(await refusal(files => files.delete(MANIFEST_PATH))).toEqual({ code: 'notAGame', path: 'game.json' })
         })
 
         it('a game made for a newer Datajack', async () => {
             expect(await refusal(files => changeJson(files, MANIFEST_PATH, manifest => {
                 manifest.archiveFormat = 2
-            }))).toBe('This game was made for a newer Datajack: download the latest one')
+            }))).toEqual({ code: 'newerPlayer' })
             expect(await refusal((files, game) => changeJson(files, chapterPath(game.one.id), chapter => {
                 chapter.formatVersion = '3.8'
-            }))).toMatch(/chapter\.json is invalid: chapter\.formatVersion: expected a format version this player reads$/)
+            }))).toMatchObject({ code: 'newerFormat', detail: 'chapter.formatVersion: expected a format version this player reads' })
         })
 
         it('an asset file altered after export', async () => {
@@ -364,23 +367,23 @@ describe('game archives', () => {
                 const path = required([...files.keys()].find(candidate => candidate.endsWith('.webp')))
 
                 files.set(path, new Uint8Array([31]))
-            })).toBe('assets/backgrounds/rooftop.webp is not the file the game was exported with: the archive was altered or damaged')
+            })).toEqual({ code: 'alteredFile', path: 'assets/backgrounds/rooftop.webp' })
         })
 
         it('a missing chapter file', async () => {
-            expect(await refusal((files, game) => files.delete(chapterPath(game.two.id)))).toMatch(/^This archive has no chapters\//)
+            expect(await refusal((files, game) => files.delete(chapterPath(game.two.id)))).toEqual({ code: 'notAGame', path: chapterPath(buildGame().two.id) })
         })
 
         it('a malformed node, naming the faulty field', async () => {
             expect(await refusal((files, game) => changeJson(files, chapterPath(game.one.id), chapter => {
                 chapter.nodes.find((node: StoredNode) => node.type === 'page').text = 42
-            }))).toMatch(/chapter\.json is invalid: chapter\.nodes\[\d+\]\.text: expected a string$/)
+            }))).toMatchObject({ code: 'invalidDocument', detail: expect.stringMatching(/^chapter\.nodes\[\d+\]\.text: expected a string$/) as unknown })
         })
 
         it('a game identifier that could leave its folder once installed', async () => {
             expect(await refusal(files => changeJson(files, MANIFEST_PATH, manifest => {
                 manifest.project.id = '../escape'
-            }))).toBe('game.json is invalid: game.project.id: expected a plain identifier')
+            }))).toEqual({ code: 'invalidDocument', path: 'game.json', detail: 'game.project.id: expected a plain identifier' })
         })
 
         it('with a code and its parameters, for players to read it in their language', async () => {
@@ -418,19 +421,19 @@ describe('game archives', () => {
             })).toEqual({ code: 'alteredFile', path: 'assets/backgrounds/rooftop.webp' })
         })
 
-        it('a file that is not a ZIP archive, keeping the English sentence as message', async () => {
+        it('a file that is not a ZIP archive, naming the code in its message', async () => {
             const error = await readGameArchive(new TextEncoder().encode('just some text')).catch((caught: unknown) => caught)
 
             expect(error).toBeInstanceOf(ArchiveError)
             expect((error as ArchiveError).code).toBe('notZip')
-            expect((error as ArchiveError).message).toBe('This file is not a ZIP archive')
+            expect((error as ArchiveError).message).toBe('Archive refused: notZip')
         })
 
         it('a chapter file holding another chapter, an asset file missing, a scene file holding another scene', async () => {
             expect(await refusal((files, game) => files.set(chapterPath(game.one.id), required(files.get(chapterPath(game.two.id))))))
-                .toBe(`${chapterPath(buildGame().one.id)} holds another chapter`)
+                .toEqual({ code: 'otherChapter', path: chapterPath(buildGame().one.id) })
             expect(await refusal(files => files.delete(required([...files.keys()].find(candidate => candidate.endsWith('.webp'))))))
-                .toBe('This archive has no assets/backgrounds/rooftop.webp')
+                .toEqual({ code: 'missingFile', path: 'assets/backgrounds/rooftop.webp' })
             expect(await refusal(files => changeJson(files, MANIFEST_PATH, manifest => {
                 manifest.archiveFormat = 1
             }))).toBe('accepted')
@@ -440,27 +443,27 @@ describe('game archives', () => {
                 scene.id = 'other'
             }))
 
-            await expect(readGameArchive(otherScene)).rejects.toThrow(`scenes/${sceneId}/scene.json holds another scene`)
+            await expect(readGameArchive(otherScene)).rejects.toMatchObject({ code: 'otherScene', problem: { path: `scenes/${sceneId}/scene.json` } })
         })
 
         it('a chapter file that is not JSON, or a scene file that is no scene', async () => {
             expect(await refusal((files, game) => files.set(chapterPath(game.one.id), new TextEncoder().encode('{'))))
-                .toBe(`${chapterPath(buildGame().one.id)} is not valid JSON`)
+                .toEqual({ code: 'invalidJson', path: chapterPath(buildGame().one.id) })
             const { bytes, sceneId } = await gameWithScene()
             const notScene = await alter(bytes, files => changeJson(files, `scenes/${sceneId}/scene.json`, scene => {
                 scene.nodes = 'none'
             }))
 
-            await expect(readGameArchive(notScene)).rejects.toThrow(`scenes/${sceneId}/scene.json is invalid`)
+            await expect(readGameArchive(notScene)).rejects.toMatchObject({ code: 'invalidDocument', problem: { path: `scenes/${sceneId}/scene.json` } })
         })
 
         it('an asset file of a kind Datajack does not play', async () => {
             expect(await refusal(files => changeJson(files, MANIFEST_PATH, manifest => {
                 manifest.assetFiles['asset-street.png'].path = 'assets/backgrounds/script.js'
-            }))).toBe('game.json is invalid: game.assetFiles.asset-street.png.path: expected an asset file Datajack plays')
+            }))).toEqual({ code: 'invalidDocument', path: 'game.json', detail: 'game.assetFiles.asset-street.png.path: expected an asset file Datajack plays' })
             expect(await refusal(files => changeJson(files, MANIFEST_PATH, manifest => {
                 manifest.assetFiles['asset-street.png'].path = 'assets/../game.png'
-            }))).toBe('game.json is invalid: game.assetFiles.asset-street.png.path: expected an asset file Datajack plays')
+            }))).toEqual({ code: 'invalidDocument', path: 'game.json', detail: 'game.assetFiles.asset-street.png.path: expected an asset file Datajack plays' })
         })
     })
 })
@@ -469,16 +472,20 @@ describe('checkGameManifest', () => {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any -- the tests write values the manifest type forbids
     type ManifestChange = (manifest: any) => void
 
-    async function manifestMessage(change: ManifestChange): Promise<string> {
+    async function manifestRefusal(change: ManifestChange): Promise<unknown> {
         const manifest = JSON.parse(JSON.stringify((await readGameArchive(await buildGame().archive(undefined, '1.0', 'hidden'))).manifest)) as unknown
 
         change(manifest)
+        return refusalOf(() => checkGameManifest(manifest))
+    }
 
+    /** The problem of the archive error `check` throws, or « accepted ». */
+    function refusalOf(check: () => void): unknown {
         try {
-            checkGameManifest(manifest)
+            check()
             return 'accepted'
         } catch (error) {
-            return error instanceof Error ? error.message : String(error)
+            return error instanceof ArchiveError ? error.problem : error
         }
     }
 
@@ -492,12 +499,17 @@ describe('checkGameManifest', () => {
         }],
         ['no asset files', (manifest) => { manifest.assetFiles = {} }],
     ])('accepts %s', async (_description, change) => {
-        expect(await manifestMessage(change)).toBe('accepted')
+        expect(await manifestRefusal(change)).toBe('accepted')
+    })
+
+    it.each<[string, ManifestChange]>([
+        ['no format', (manifest) => { manifest.archiveFormat = undefined }],
+        ['another format', (manifest) => { manifest.archiveFormat = '1' }],
+    ])('refuses %s as made for a newer player', async (_description, change) => {
+        expect(await manifestRefusal(change)).toEqual({ code: 'newerPlayer' })
     })
 
     it.each<[string, ManifestChange, string]>([
-        ['no format', (manifest) => { manifest.archiveFormat = undefined }, 'This game was made for a newer Datajack: download the latest one'],
-        ['another format', (manifest) => { manifest.archiveFormat = '1' }, 'This game was made for a newer Datajack: download the latest one'],
         ['a release that is no text', (manifest) => { manifest.release = 1 }, 'game.release: expected 1 to 40 characters'],
         ['a blank release', (manifest) => { manifest.release = '  ' }, 'game.release: expected 1 to 40 characters'],
         ['a release too long', (manifest) => { manifest.release = 'r'.repeat(41) }, 'game.release: expected 1 to 40 characters'],
@@ -542,14 +554,14 @@ describe('checkGameManifest', () => {
             manifest.assetFiles.unknown = { ...manifest.assetFiles['asset-street.png'] }
         }, 'game.assetFiles.unknown: expected an asset of the project'],
     ])('refuses %s', async (_description, change, detail) => {
-        const message = await manifestMessage(change)
-
-        expect(message.startsWith('This game') ? message : message.replace(/^game\.json is invalid: /, '')).toBe(detail)
+        expect(await manifestRefusal(change)).toEqual({ code: 'invalidDocument', path: 'game.json', detail })
     })
 
     it('refuses what is no object', () => {
-        expect(() => checkGameManifest(null)).toThrow('game.json is invalid: game: expected an object')
-        expect(() => checkGameManifest('game')).toThrow('game.json is invalid: game: expected an object')
+        const refusal = { code: 'invalidDocument', path: 'game.json', detail: 'game: expected an object' }
+
+        expect(refusalOf(() => checkGameManifest(null))).toEqual(refusal)
+        expect(refusalOf(() => checkGameManifest('game'))).toEqual(refusal)
     })
 })
 

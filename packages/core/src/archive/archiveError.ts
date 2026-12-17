@@ -30,56 +30,14 @@ export type ArchiveProblem =
 
 export type ArchiveProblemCode = ArchiveProblem['code']
 
-/** An archive refused. Its message is the English sentence. */
+/** An archive refused. Its message names the code, for code and tests; the applications word the problem. */
 export class ArchiveError extends Error {
     constructor(readonly problem: ArchiveProblem) {
-        super(englishMessage(problem))
+        super(`Archive refused: ${problem.code}`)
         this.name = 'ArchiveError'
     }
 
     get code(): ArchiveProblemCode {
         return this.problem.code
-    }
-}
-
-function englishMessage(problem: ArchiveProblem): string {
-    switch (problem.code) {
-        case 'notZip':
-            return 'This file is not a ZIP archive'
-        case 'tooManyFiles':
-            return `The archive holds too many files (${String(problem.fileCount)})`
-        case 'fileListCutShort':
-            return 'The archive is damaged: its file list is cut short'
-        case 'damagedFile':
-            return `The archive is damaged at ${problem.path}`
-        case 'largerThanDeclared':
-            return `${problem.path} is larger than it declares`
-        case 'duplicateFile':
-            return `The archive holds ${problem.path} twice`
-        case 'encryptedFile':
-            return `${problem.path} is encrypted`
-        case 'unknownCompression':
-            return `${problem.path} uses a compression method Datajack does not read`
-        case 'fileTooLarge':
-            return `${problem.path} is too large`
-        case 'invalidPath':
-            return problem.path === null ? 'Invalid path in archive: not UTF-8' : `Invalid path in archive: ${JSON.stringify(problem.path)}`
-        case 'notAGame':
-            return `This archive has no ${problem.path}: it is not a Datajack game`
-        case 'missingFile':
-            return `This archive has no ${problem.path}`
-        case 'invalidJson':
-            return `${problem.path} is not valid JSON`
-        case 'invalidDocument':
-        case 'newerFormat':
-            return `${problem.path} is invalid: ${problem.detail}`
-        case 'otherChapter':
-            return `${problem.path} holds another chapter`
-        case 'otherScene':
-            return `${problem.path} holds another scene`
-        case 'alteredFile':
-            return `${problem.path} is not the file the game was exported with: the archive was altered or damaged`
-        case 'newerPlayer':
-            return 'This game was made for a newer Datajack: download the latest one'
     }
 }

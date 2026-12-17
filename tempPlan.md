@@ -3435,3 +3435,11 @@ One line per task, added in the task's own commit.
   stage's and drifted; desktop storage adapters passing English errors through; browser work in stage `app/`; a
   datajack model type from the desktop bridge; `useFullscreen` and `provideApp` untested; a folder cycle between
   cyberdeck `projects/` and its subfolders); lint-guard findings added to phase B. Next: P1.
+- P1 done (this commit): `ArchiveError`'s message names the code (`Archive refused: <code>`), as `DocxError` and
+  `RuntimeError`; core's English copy of stage's `archiveMessages` is gone. `zip.test.ts` and `gameArchive.test.ts`
+  assert the problem (`refusalOf` helpers returning `error.problem`, `rejects.toMatchObject({ code })`), datajack's
+  `gameLibrary.test.ts` the code, stage's `archiveMessages.test.ts` its own English sentences. No source displayed
+  an `ArchiveError`'s `.message`: both apps word it through `archiveProblemText`. Tests: 2185; typecheck passes;
+  `npm run lint` 0 warnings. Web checks pass: library-web, editor-web. CHANGELOG: nothing user-visible. For audit
+  #13: a game archive missing a chapter or scene file is refused as `notAGame` (« it is not a Datajack game »), as
+  for a missing `game.json`, by `gameFault` in `readGameArchive.ts`; only missing assets say `missingFile`. Next: P2.
