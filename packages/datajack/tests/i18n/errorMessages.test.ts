@@ -1,7 +1,7 @@
 import { ArchiveError, readGameArchive } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import { describeError } from '../../src/i18n/errorMessages'
-import { ProfilesNotKeptError } from '../../src/profiles/profileStore'
+import { ProfilesNotKeptError } from '../../src/model/profileStore'
 
 describe('errors shown to players', () => {
     it('say why an archive is refused in English as core words it, and in French', async () => {

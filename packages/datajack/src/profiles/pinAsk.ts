@@ -1,5 +1,5 @@
-import { shallowRef } from 'vue'
-import type { ProfileLocks } from './profileLocks'
+import { shallowReadonly, shallowRef } from 'vue'
+import type { ProfileLocks } from '../model/profileLocks'
 
 /** What the PIN dialog is opened for: entering the profile, letting an action on its data go on, or setting the PIN. */
 export type PinPurpose = 'enter' | 'confirm' | 'manage'
@@ -16,7 +16,7 @@ export function usePinAsk(locks: Pick<ProfileLocks, 'isLocked'>) {
     const asked = shallowRef<PinAsked | null>(null)
 
     return {
-        asked,
+        asked: shallowReadonly(asked),
         /** Runs the action directly for a profile without a PIN. Otherwise asks for the PIN first. */
         withPin: (profile: PinAsked['profile'], purpose: 'enter' | 'confirm', action: () => unknown) => {
             if (locks.isLocked(profile.id)) {

@@ -13,10 +13,10 @@ import { createStorageSaveStore, type SaveStore } from '@cyberdeck/stage'
 import { nextTick, shallowRef } from 'vue'
 import { createFakeTimers, inScope } from '@cyberdeck/stage/testing'
 import { libraryMessages } from '../../src/i18n/libraryMessages'
-import type { GameLibrary, InstallOutcome, LibraryEntry } from '../../src/library/gameLibrary'
+import type { GameLibrary, InstallOutcome, LibraryEntry } from '../../src/model/gameLibrary'
 import type { LibraryScreen } from '../../src/library/libraryScreen'
 import { createOpenGameMemory } from '../../src/library/openGameMemory'
-import { createSampleRecord } from '../../src/library/sampleShelf'
+import { createSampleRecord } from '../../src/model/sampleShelf'
 import type { LibraryFile } from '../../src/library/useLibraryGames'
 import { useLibraryScreen } from '../../src/library/useLibraryScreen'
 import { memoryStorage } from '../memoryStorage'
@@ -165,7 +165,7 @@ export async function libraryOver(known: readonly SomeGame[], options: { install
     const { screen, focused } = fakeScreen()
     const openGames = createOpenGameMemory()
     const sampleStorage = memoryStorage()
-    const { games, panel, pin, asked, pinDone, pinClosed } = inScope(() => useLibraryScreen({
+    const { games, panel, pin, pinAsked, pinDone, pinClosed } = inScope(() => useLibraryScreen({
         library: () => fake.library,
         saveStore: () => saveStore.value,
         profile: () => ({ id: ME, name: 'Sam' }),
@@ -193,7 +193,7 @@ export async function libraryOver(known: readonly SomeGame[], options: { install
     }))
 
     await games.refresh()
-    return { ...fake, games, panel, pin, asked, pinDone, pinClosed, lockedIds, saveStore, timers, played, shown, urls, focused, openGames }
+    return { ...fake, games, panel, pin, pinAsked, pinDone, pinClosed, lockedIds, saveStore, timers, played, shown, urls, focused, openGames }
 }
 
 /** Lets the promises started and the watchers they trigger run, as the page would between two events. */

@@ -1,5 +1,5 @@
 import type { OperatingSystem } from '@cyberdeck/stage'
-import { PIN_LENGTH, WAIT_SECONDS } from '../profiles/profileLocks'
+import { PIN_LENGTH, WAIT_SECONDS } from '../model/profileLocks'
 
 /** A no-break space, between a number and its unit. */
 const NBSP = '\u00a0'

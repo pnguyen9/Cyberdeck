@@ -1,9 +1,9 @@
 import { ArchiveError } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { archiveProblemText } from '@cyberdeck/stage/archiveMessages'
-import { LibraryBlockedError } from '../library/gameLibrary'
-import { ProfileFileError, type ProfileFileProblem } from '../profiles/profileFile'
-import { ProfilesNotKeptError } from '../profiles/profileStore'
+import { LibraryBlockedError } from '../model/gameLibrary'
+import { ProfileFileError, type ProfileFileProblem } from '../model/profileFile'
+import { ProfilesNotKeptError } from '../model/profileStore'
 import { libraryMessages } from './libraryMessages'
 import { profileMessages } from './profileMessages'
 

@@ -16,7 +16,7 @@ import {
     type ZipLimits,
 } from '@cyberdeck/core'
 import { AUTOSAVE_SLOT, MANUAL_SLOTS, PROGRESS_SLOT, type Locale } from '@cyberdeck/stage'
-import type { InstalledSamples } from '../library/sampleShelf'
+import type { InstalledSamples } from './sampleShelf'
 import type { CarriedLock } from './profileLocks'
 import { ASIDE_SUFFIX } from './profileKeys'
 

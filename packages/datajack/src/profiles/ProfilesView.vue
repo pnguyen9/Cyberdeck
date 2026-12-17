@@ -7,14 +7,14 @@ import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
 import { describeError } from '../i18n/errorMessages'
 import { pinMessages } from '../i18n/pinMessages'
 import { profileMessages } from '../i18n/profileMessages'
-import { usePageTime } from '../pageTime'
-import { createBrowserProfilesScreen } from '../platform/browserProfilesScreen'
+import { usePageTime } from '../ports/pageTime'
 import LockIcon from './LockIcon.vue'
 import NameAndFolderFields from './NameAndFolderFields.vue'
 import PinDialog from './PinDialog.vue'
+import { useProfileSurroundings } from './profileSurroundings'
 import type { ProfileTransfer } from './profileTransfer'
-import type { ProfileLocks } from './profileLocks'
-import type { Profile, ProfileStore } from './profileStore'
+import type { ProfileLocks } from '../model/profileLocks'
+import type { Profile, ProfileStore } from '../model/profileStore'
 import { useProfilesScreen, type ProfileFileLinks } from './useProfilesScreen'
 
 /**
@@ -46,7 +46,7 @@ const profiles = useProfilesScreen({
     messages: () => text.value,
     describeError: error => describeError(error, locale.value),
     chosen: profile => emit('chosen', profile),
-    screen: createBrowserProfilesScreen({ newName: () => newFields.value, saveLink: () => saveLinks.value?.[0] }),
+    screen: useProfileSurroundings().profilesScreen({ newName: () => newFields.value, saveLink: () => saveLinks.value?.[0] }),
     fileLinks: props.fileLinks,
     nextFrame: usePageTime().nextFrame,
 })

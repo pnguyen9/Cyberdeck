@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { InstallOutcome } from '../../src/library/gameLibrary'
+import type { InstallOutcome } from '../../src/model/gameLibrary'
 import {
     describeInstall,
     describeLibraryProblem,

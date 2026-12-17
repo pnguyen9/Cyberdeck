@@ -1,6 +1,6 @@
 import type { Locale } from '@cyberdeck/stage'
 import { ref, watch } from 'vue'
-import type { ProfileStore } from './profileStore'
+import type { ProfileStore } from '../model/profileStore'
 
 /**
  * A profile's name and save folder, as the player types and picks them: a new profile's, or an

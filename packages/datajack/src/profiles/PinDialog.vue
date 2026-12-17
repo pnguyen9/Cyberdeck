@@ -3,10 +3,10 @@ import { useAboutApp, useBackdropClose, useMediaQueries, useMessages, useSystemF
 import { onMounted, useTemplateRef } from 'vue'
 import ActionRow from '../components/ActionRow.vue'
 import { pinMessages } from '../i18n/pinMessages'
-import { usePageTime } from '../pageTime'
-import { createBrowserPinScreen } from '../platform/browserPinScreen'
+import { usePageTime } from '../ports/pageTime'
 import type { PinPurpose } from './pinAsk'
-import { PIN_LENGTH, type ProfileLocks } from './profileLocks'
+import { useProfileSurroundings } from './profileSurroundings'
+import { PIN_LENGTH, type ProfileLocks } from '../model/profileLocks'
 import { usePinDialog } from './usePinDialog'
 
 /**
@@ -32,7 +32,7 @@ const pin = usePinDialog({
     isDesktop: useAboutApp()?.howItRuns === 'desktop',
     operatingSystem: useSystemFacts().operatingSystem,
     hasCoarsePointer: useMediaQueries()('(pointer: coarse)')?.matches === true,
-    screen: createBrowserPinScreen({ dialog: () => dialog.value, field: () => input.value }),
+    screen: useProfileSurroundings().pinScreen({ dialog: () => dialog.value, field: () => input.value }),
     done: message => emit('done', message),
 })
 const { step, entry, field, errorMessage, isChecking, isBlocked, canSubmit, waitEnds, countdown } = pin

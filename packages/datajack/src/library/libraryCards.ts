@@ -1,5 +1,5 @@
 import { languageNameOrCode, parseProgress, parseSave, type ProgressData, type SaveData } from '@cyberdeck/core'
-import type { LibraryEntry } from './gameLibrary'
+import type { LibraryEntry } from '../model/gameLibrary'
 
 /** What a file read from the player's computer holds: a save, a game's progress, or neither (null). */
 export type SaveOrProgress = { save: SaveData } | { progress: ProgressData } | null

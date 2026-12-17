@@ -2,7 +2,7 @@ import { defaultPlayerSettings } from '@cyberdeck/stage'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, ref } from 'vue'
-import { gameSettingsKey, settingsKey } from '../../src/profiles/profileKeys'
+import { gameSettingsKey, settingsKey } from '../../src/model/profileKeys'
 import { useGameSettings } from '../../src/play/useGameSettings'
 import { memoryStorage } from '../memoryStorage'
 

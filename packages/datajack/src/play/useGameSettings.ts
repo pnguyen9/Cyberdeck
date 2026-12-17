@@ -1,6 +1,6 @@
 import { createStorageSettingsStore, defaultPlayerSettings, type KeyboardLayout, type PlayerSettings, type SettingsOwner } from '@cyberdeck/stage'
 import { computed, shallowRef, watch } from 'vue'
-import { ASIDE_SUFFIX, gameSettingsKey, settingsKey } from '../profiles/profileKeys'
+import { ASIDE_SUFFIX, gameSettingsKey, settingsKey } from '../model/profileKeys'
 
 export interface GameSettingsDependencies {
     /** Where the settings are kept: the page's storage (`localStorage`, Electron's page too). */

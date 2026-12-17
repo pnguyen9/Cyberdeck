@@ -3,7 +3,7 @@ import type { PlayableStory, ProgressData } from '@cyberdeck/core'
 import { StagePicture, useFocusedElement, useKeyboardLayout, useLocale, useMessages, usePageKeys } from '@cyberdeck/stage'
 import { useTemplateRef } from 'vue'
 import { galleryMessages } from '../i18n/galleryMessages'
-import { createBrowserGalleryScreen } from '../platform/browserGalleryScreen'
+import { useLibrarySurroundings } from './librarySurroundings'
 import { useGallery } from './useGallery'
 
 /** The illustrations of a game this profile has seen, in any playthrough. The others stay locked. */
@@ -21,7 +21,7 @@ const { tiles, seenCount, escapeKey, shown, show, hide, pressKey } = useGallery(
     close: () => emit('close'),
     locale: () => locale.value,
     keyboardLayout: () => keyboardLayout.value,
-    screen: createBrowserGalleryScreen({ shown: () => shownDialog.value, focusedElement: useFocusedElement() }),
+    screen: useLibrarySurroundings().galleryScreen({ shown: () => shownDialog.value, focusedElement: useFocusedElement() }),
 })
 
 usePageKeys(event => pressKey(event.code))

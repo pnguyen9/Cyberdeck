@@ -4,10 +4,10 @@ import { freeProfileName, MAXIMUM_PROFILE_NAME_LENGTH, profileNameProblem } from
 import type { profileMessages } from '../i18n/profileMessages'
 import { useNameAndFolder } from './nameAndFolder'
 import { usePinAsk } from './pinAsk'
-import { profileFileName, readProfileFile, type ProfileContents } from './profileFile'
+import { profileFileName, readProfileFile, type ProfileContents } from '../model/profileFile'
 import type { ProfileTransfer } from './profileTransfer'
-import type { ProfileLocks } from './profileLocks'
-import type { Profile, ProfileList, ProfileStore } from './profileStore'
+import type { ProfileLocks } from '../model/profileLocks'
+import type { Profile, ProfileList, ProfileStore } from '../model/profileStore'
 
 /** The profiles screen as drawn: what the keyboard's focus goes to. */
 export interface ProfilesScreen {
@@ -16,6 +16,15 @@ export interface ProfilesScreen {
     /** The link saving the profile file just made. */
     focusSaveLink: () => void
 }
+
+/** What the profiles screen gives the keyboard's focus to, once the view has drawn it. */
+export interface ProfilesScreenElements {
+    newName: () => { focus: () => void } | null
+    saveLink: () => HTMLElement | undefined
+}
+
+/** Makes the profiles screen over the view's elements. */
+export type ProfilesScreenFactory = (elements: ProfilesScreenElements) => ProfilesScreen
 
 /** Addresses the page offers a profile file at, for the player to save it. */
 export interface ProfileFileLinks {

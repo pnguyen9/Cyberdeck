@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { lookKeysOf } from '../../src/profiles/profileKeys'
+import { lookKeysOf } from '../../src/model/profileKeys'
 
 describe('the look keys', () => {
     it('read the profile’s own look first, then the device’s, and only the device’s with no profile chosen', () => {

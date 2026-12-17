@@ -1,10 +1,4 @@
-import type { GalleryScreen } from '../library/useGallery'
-
-/** The gallery's illustration shown, once the view has drawn it, and the element focused on the page. */
-export interface GalleryScreenElements {
-    shown: () => HTMLElement | null
-    focusedElement: () => HTMLElement | null
-}
+import type { GalleryScreen, GalleryScreenElements } from '../library/useGallery'
 
 /** The gallery as the browser draws it: the focus moved to the illustration shown, then back to what had it. */
 export function createBrowserGalleryScreen(elements: GalleryScreenElements): GalleryScreen {

@@ -1,8 +1,8 @@
 import type { PlayableStory } from '@cyberdeck/core'
 import type { SampleIndexEntry } from '@cyberdeck/stage'
 import { usePinAsk } from '../profiles/pinAsk'
-import type { ProfileLocks } from '../profiles/profileLocks'
-import type { Profile } from '../profiles/profileStore'
+import type { ProfileLocks } from '../model/profileLocks'
+import type { Profile } from '../model/profileStore'
 import type { LibraryScreen } from './libraryScreen'
 import type { OpenGameMemory } from './openGameMemory'
 import { useLibraryGames, type LibraryGamesDependencies } from './useLibraryGames'
@@ -32,7 +32,7 @@ export interface LibraryScreenDependencies
 /**
  * The library screen's presenters, each given the others it works with: the games, the PIN button
  * telling in the games' status line, the panel over the games' cards, and the shelf of samples
- * refreshing the games it adds. The PIN dialog is shown while `asked` is not null.
+ * refreshing the games it adds. The PIN dialog is shown while `pinAsked` is not null.
  */
 export function useLibraryScreen(dependencies: LibraryScreenDependencies) {
     const { showMap, showGallery, profile, locks, openGames, sampleRecord, screen } = dependencies
@@ -59,5 +59,5 @@ export function useLibraryScreen(dependencies: LibraryScreenDependencies) {
     const panel = useLibraryPanel({ games, profileId, openGames, screen })
     const sampleShelf = useSampleShelf({ ...dependencies, profileId, entries: games.entries, record: sampleRecord, refresh: games.refresh })
 
-    return { games, pin, panel, sampleShelf, asked, pinDone, pinClosed }
+    return { games, pin, panel, sampleShelf, pinAsked: asked, pinDone, pinClosed }
 }

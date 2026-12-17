@@ -6,10 +6,10 @@
 import { isHosted, type HowItRuns, type SampleIndexEntry, type SampleLoader } from '@cyberdeck/stage'
 import { computed, nextTick, ref, shallowReadonly, shallowRef, type Ref } from 'vue'
 import { describeSampleReport, type LibraryMessages } from '../i18n/libraryMessages'
-import type { GameLibrary, LibraryEntry } from './gameLibrary'
-import type { SampleReport } from './libraryReports'
+import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
+import type { SampleReport } from '../model/libraryReports'
 import type { LibraryScreen } from './libraryScreen'
-import { installSample, SampleNotLoaded, sampleState, type SampleRecord, type SampleState } from './sampleShelf'
+import { installSample, SampleNotLoaded, sampleState, type SampleRecord, type SampleState } from '../model/sampleShelf'
 
 export interface SampleShelfDependencies {
     samples: readonly SampleIndexEntry[]

@@ -1,11 +1,11 @@
 import { isPlainIdentifier, type ProgressData } from '@cyberdeck/core'
 import { readStoredText, removeStored, removeStoredStartingWith, storageKeysStartingWith, writeStoredText } from '@cyberdeck/stage'
-import type { GameLibrary } from '../library/gameLibrary'
-import type { SampleRecord } from '../library/sampleShelf'
-import { PinNotKeptError, type ProfileLocks } from './profileLocks'
-import { ProfileFileError, SAVE_SLOTS, writeProfileFile, type ProfileContents, type ProfileToWrite } from './profileFile'
-import { gameSettingsKey, lookKey, profileLanguageKey, settingsKey } from './profileKeys'
-import type { Profile, ProfileStore } from './profileStore'
+import type { GameLibrary } from '../model/gameLibrary'
+import type { SampleRecord } from '../model/sampleShelf'
+import { PinNotKeptError, type ProfileLocks } from '../model/profileLocks'
+import { ProfileFileError, SAVE_SLOTS, writeProfileFile, type ProfileContents, type ProfileToWrite } from '../model/profileFile'
+import { gameSettingsKey, lookKey, profileLanguageKey, settingsKey } from '../model/profileKeys'
+import type { Profile, ProfileStore } from '../model/profileStore'
 
 interface ProfileTransferOptions {
     store: ProfileStore

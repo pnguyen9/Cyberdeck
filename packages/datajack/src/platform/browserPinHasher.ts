@@ -1,4 +1,4 @@
-import type { PinHasher } from '../profiles/profileLocks'
+import type { PinHasher } from '../model/profileLocks'
 
 /** Hashing a PIN with the page's Web Crypto. */
 export const browserPinHasher: PinHasher = {

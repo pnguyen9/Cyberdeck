@@ -1,10 +1,4 @@
-import type { PinScreen } from '../profiles/usePinDialog'
-
-/** The elements of the PIN dialog, once the view has drawn them. */
-export interface PinScreenElements {
-    dialog: () => HTMLDialogElement | null
-    field: () => HTMLInputElement | null
-}
+import type { PinScreen, PinScreenElements } from '../profiles/usePinDialog'
 
 /** The PIN dialog as the browser draws it: a modal `<dialog>` over the screen. */
 export function createBrowserPinScreen(elements: PinScreenElements): PinScreen {

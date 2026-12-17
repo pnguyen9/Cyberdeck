@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createSampleRecord, sampleState } from '../../src/library/sampleShelf'
+import { createSampleRecord, sampleState } from '../../src/model/sampleShelf'
 import { memoryStorage } from '../memoryStorage'
 
 const sample = { id: 'knee-deep', hash: 'abc' }

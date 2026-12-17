@@ -2,7 +2,7 @@ import { parseProgress, parseSave } from '@cyberdeck/core'
 import { createInvoke, parseDocument } from '@cyberdeck/desktop/invoke'
 import { PROGRESS_SLOT, slotsErased, type SaveStore } from '@cyberdeck/stage'
 import type { DesktopBridge } from '../../shared/bridge'
-import type { ProfileStore } from '../profiles/profileStore'
+import type { ProfileStore } from '../model/profileStore'
 
 /** Profiles and saves of the desktop player: files on the disk, reached through the preload bridge. */
 export function createDesktopProfileStore(bridge: DesktopBridge): ProfileStore {

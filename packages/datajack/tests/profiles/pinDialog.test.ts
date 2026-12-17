@@ -4,7 +4,7 @@ import { nextTick, watchEffect } from 'vue'
 import { pinMessages } from '../../src/i18n/pinMessages'
 import type { PinPurpose } from '../../src/profiles/pinAsk'
 import { browserPinHasher } from '../../src/platform/browserPinHasher'
-import { createProfileLocks, TRIES_BEFORE_WAIT, type ProfileLocks } from '../../src/profiles/profileLocks'
+import { createProfileLocks, TRIES_BEFORE_WAIT, type ProfileLocks } from '../../src/model/profileLocks'
 import { usePinDialog } from '../../src/profiles/usePinDialog'
 import { memoryStorage } from '../memoryStorage'
 

@@ -1,6 +1,6 @@
 import type { LanguageChoice, LanguageChoiceStore } from '@cyberdeck/stage'
 import { ref, watch, type Ref } from 'vue'
-import { LANGUAGE_KEY, profileLanguageKey } from '../profiles/profileKeys'
+import { LANGUAGE_KEY, profileLanguageKey } from '../model/profileKeys'
 
 /**
  * The player's language, read from `store` and written back on each change. Each profile has its

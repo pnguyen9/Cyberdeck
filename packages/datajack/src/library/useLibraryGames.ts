@@ -8,10 +8,10 @@ import { emptyProgressOf, mergeProgress, type PlayableStory, type ProgressData, 
 import { AUTOSAVE_SLOT, type ErasedData, type SaveFiles, type SaveStore, type Scheduler } from '@cyberdeck/stage'
 import { computed, ref, shallowReadonly, shallowRef, watch } from 'vue'
 import { describeLibraryProblem, describeLibraryStatus, type LibraryMessages } from '../i18n/libraryMessages'
-import { isProfileFile } from '../profiles/profileFile'
-import type { GameLibrary, LibraryEntry } from './gameLibrary'
+import { isProfileFile } from '../model/profileFile'
+import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
 import { droppedSave, gameLanguage, libraryCard, readSaveOrProgress, resumeLanguage } from './libraryCards'
-import type { LibraryProblem, LibraryStatus } from './libraryReports'
+import type { LibraryProblem, LibraryStatus } from '../model/libraryReports'
 import type { QuestionAction } from './questionAction'
 
 /** The progress file's address is freed a while after its link is followed, once the download has surely started. */

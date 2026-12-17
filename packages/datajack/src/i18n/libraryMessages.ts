@@ -1,6 +1,6 @@
 import { listText } from '@cyberdeck/stage/listText'
-import type { InstallOutcome } from '../library/gameLibrary'
-import type { LibraryProblem, LibraryStatus, SampleReport } from '../library/libraryReports'
+import type { InstallOutcome } from '../model/gameLibrary'
+import type { LibraryProblem, LibraryStatus, SampleReport } from '../model/libraryReports'
 
 /** The library of installed games. */
 const en = {

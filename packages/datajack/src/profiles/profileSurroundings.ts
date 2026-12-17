@@ -1,0 +1,20 @@
+import { injectProvided, INSIDE_APP } from '@cyberdeck/stage'
+import { provide, type InjectionKey } from 'vue'
+import type { PinScreenFactory } from './usePinDialog'
+import type { ProfilesScreenFactory } from './useProfilesScreen'
+
+/** What the profiles' views draw on, given by the application's root. */
+export interface ProfileSurroundings {
+    pinScreen: PinScreenFactory
+    profilesScreen: ProfilesScreenFactory
+}
+
+const PROFILE_SURROUNDINGS: InjectionKey<ProfileSurroundings> = Symbol('profile surroundings')
+
+export function provideProfileSurroundings(surroundings: ProfileSurroundings): void {
+    provide(PROFILE_SURROUNDINGS, surroundings)
+}
+
+export function useProfileSurroundings(): ProfileSurroundings {
+    return injectProvided(PROFILE_SURROUNDINGS, 'profile surroundings', INSIDE_APP)
+}

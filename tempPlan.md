@@ -3118,3 +3118,20 @@ One line per task, added in the task's own commit.
   checks pass (port offset 7): docx (the Import tab), editor-web; samples-shelf not run (no message file changed).
   For audit #10: the web checks only load the English sample; the French one is covered by the unit test alone.
   Next: M5.
+- M5 done (this commit): Datajack's views get their platform adapters from the root: `profiles/profileSurroundings.ts`
+  (`pinScreen`, `profilesScreen`) and `library/librarySurroundings.ts` (`libraryScreen`, `galleryScreen`, and
+  `pageFiles`: the `LibraryPageFiles` port with `picked`, `dropped`, `followLink`), provided by `App.vue` with the
+  `platform/` factories and `browserLibraryPageFiles`. The `*Elements` interfaces and factory types sit beside their
+  ports (`library/libraryScreen.ts`, `library/useGallery.ts`, `profiles/usePinDialog.ts`,
+  `profiles/useProfilesScreen.ts`). A new leaf `src/model/` holds `gameLibrary`, `libraryReports`, `sampleShelf`,
+  `profileFile`, `profileLocks`, `profileKeys` and `profileStore` (its types and `ProfilesNotKeptError`);
+  `createBrowserProfileStore` moved to `platform/storageProfileStore.ts`; `i18n/languageChoice.ts` →
+  `profiles/profileLanguage.ts`; `src/pageTime.ts` → `src/ports/pageTime.ts`. Tests moved with their files
+  (`tests/model/`, `tests/platform/storageProfileStore.test.ts`, `tests/profiles/profileLanguage.test.ts`). Only
+  `App.vue` imports `platform/`. Cosmetic: `useLibraryScreen` returns `pinAsked`; `usePinAsk` returns
+  `shallowReadonly(asked)`. No CHANGELOG note (nothing user-visible). Datajack has 0 folder loops, layers as expected:
+  `model` → `i18n` → `components`, `ports` → `profiles` → `library`, `play` → `platform` → roots. Tests: 2166;
+  typecheck passes; `npm run lint` 0 warnings. Web checks pass (port offset 7): library-web, library-per-profile,
+  library-erase, profile-pin, profiles-web, profile-export, illustrations, samples-shelf; desktop library-desktop,
+  library-per-profile-desktop, profiles-desktop pass. For audit #10: `browserProfileFileLinks` stays a
+  `ProfilesView` prop from `App.vue`, beside the injected screens. M1–M5 complete. Next: gate audit #10.

@@ -9,12 +9,12 @@ import {
     storeImport,
     type ProjectDocument,
 } from '@cyberdeck/core'
-import { GameLibrary } from '../../src/library/gameLibrary'
-import { createSampleRecord } from '../../src/library/sampleShelf'
+import { GameLibrary } from '../../src/model/gameLibrary'
+import { createSampleRecord } from '../../src/model/sampleShelf'
 import { browserPinHasher } from '../../src/platform/browserPinHasher'
-import { gameSettingsKey, lookKey, profileLanguageKey, settingsKey } from '../../src/profiles/profileKeys'
-import { createProfileLocks } from '../../src/profiles/profileLocks'
-import { createBrowserProfileStore } from '../../src/profiles/profileStore'
+import { gameSettingsKey, lookKey, profileLanguageKey, settingsKey } from '../../src/model/profileKeys'
+import { createProfileLocks } from '../../src/model/profileLocks'
+import { createBrowserProfileStore } from '../../src/platform/storageProfileStore'
 import { createProfileTransfer } from '../../src/profiles/profileTransfer'
 import { memoryLibraryStorage } from '../library/memoryLibraryStorage'
 import { memoryStorage } from '../memoryStorage'

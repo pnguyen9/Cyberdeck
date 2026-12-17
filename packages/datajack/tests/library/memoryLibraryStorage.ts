@@ -1,5 +1,5 @@
 import { required, type ChapterDocument, type GameManifest } from '@cyberdeck/core'
-import { GameLibrary, type LibraryStorage } from '../../src/library/gameLibrary'
+import { GameLibrary, type LibraryStorage } from '../../src/model/gameLibrary'
 
 /** The scratch library the earlier games are installed in, before they are moved where an earlier Datajack kept them. */
 const EARLIER_SCRATCH = 'earlier-scratch'

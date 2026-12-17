@@ -1,8 +1,8 @@
 import { createStorageLanguageChoices } from '@cyberdeck/stage'
 import { nextTick, ref } from 'vue'
 import { describe, expect, it } from 'vitest'
-import { createLanguageChoice } from '../../src/i18n/languageChoice'
-import { LANGUAGE_KEY, profileLanguageKey } from '../../src/profiles/profileKeys'
+import { createLanguageChoice } from '../../src/profiles/profileLanguage'
+import { LANGUAGE_KEY, profileLanguageKey } from '../../src/model/profileKeys'
 import { memoryStorage } from '../memoryStorage'
 
 describe("the player's language", () => {

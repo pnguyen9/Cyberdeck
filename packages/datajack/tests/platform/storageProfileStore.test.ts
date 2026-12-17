@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { createBrowserProfileStore, ProfilesNotKeptError } from '../../src/profiles/profileStore'
+import { ProfilesNotKeptError } from '../../src/model/profileStore'
+import { createBrowserProfileStore } from '../../src/platform/storageProfileStore'
 import { memoryStorage } from '../memoryStorage'
 import { someSave } from '../someSave'
 

@@ -2,7 +2,7 @@ import type { OperatingSystem, Scheduler } from '@cyberdeck/stage'
 import { computed, customRef, nextTick, ref } from 'vue'
 import type { pinMessages } from '../i18n/pinMessages'
 import type { PinPurpose } from './pinAsk'
-import { PIN_LENGTH, type ProfileLocks } from './profileLocks'
+import { PIN_LENGTH, type ProfileLocks } from '../model/profileLocks'
 import { usePinWait } from './pinWait'
 
 /** The PIN dialog as drawn: shown over the screen, closed, and its field given the keyboard's focus. */
@@ -11,6 +11,15 @@ export interface PinScreen {
     close: () => void
     focusField: () => void
 }
+
+/** The elements of the PIN dialog, once the view has drawn them. */
+export interface PinScreenElements {
+    dialog: () => HTMLDialogElement | null
+    field: () => HTMLInputElement | null
+}
+
+/** Makes the PIN dialog's screen over the view's elements. */
+export type PinScreenFactory = (elements: PinScreenElements) => PinScreen
 
 export interface PinDialogDependencies {
     locks: ProfileLocks

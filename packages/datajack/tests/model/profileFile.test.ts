@@ -1,7 +1,7 @@
 import { ArchiveError, emptyProgressOf, readZip, required, writeZip } from '@cyberdeck/core'
 import { describe, expect, it, vi } from 'vitest'
 import { describeError } from '../../src/i18n/errorMessages'
-import { GameLibrary } from '../../src/library/gameLibrary'
+import { GameLibrary } from '../../src/model/gameLibrary'
 import { browserPinHasher } from '../../src/platform/browserPinHasher'
 import {
     isProfileFile,
@@ -11,12 +11,12 @@ import {
     profileFileName,
     readProfileFile,
     writeProfileFile,
-} from '../../src/profiles/profileFile'
-import { ASIDE_SUFFIX } from '../../src/profiles/profileKeys'
-import { createProfileLocks } from '../../src/profiles/profileLocks'
+} from '../../src/model/profileFile'
+import { ASIDE_SUFFIX } from '../../src/model/profileKeys'
+import { createProfileLocks } from '../../src/model/profileLocks'
 import { memoryLibraryStorage } from '../library/memoryLibraryStorage'
 import { memoryStorage } from '../memoryStorage'
-import { device, gameArchive, pascalOn, saveOf } from './profileFixtures'
+import { device, gameArchive, pascalOn, saveOf } from '../profiles/profileFixtures'
 
 const encoder = new TextEncoder()
 

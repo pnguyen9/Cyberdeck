@@ -37,23 +37,30 @@ import {
 } from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, provide, watchEffect } from 'vue'
 import { appMessages } from './i18n/appMessages'
-import { createLanguageChoice } from './i18n/languageChoice'
+import { createLanguageChoice } from './profiles/profileLanguage'
 import { createDesktopLibraryStorage } from './platform/desktopLibraryStorage'
-import { GameLibrary } from './library/gameLibrary'
+import { provideLibrarySurroundings } from './library/librarySurroundings'
+import { GameLibrary } from './model/gameLibrary'
 import { createIndexedDbLibraryStorage } from './platform/indexedDbLibraryStorage'
 import { createOpenGameMemory } from './library/openGameMemory'
-import { createSampleRecord } from './library/sampleShelf'
-import { providePageTime } from './pageTime'
+import { createSampleRecord } from './model/sampleShelf'
+import { providePageTime } from './ports/pageTime'
 import { DESKTOP_BRIDGE_NAME, type DesktopBridge } from '../shared/bridge'
+import { createBrowserGalleryScreen } from './platform/browserGalleryScreen'
+import { browserLibraryPageFiles, createBrowserLibraryScreen } from './platform/browserLibraryScreen'
 import { browserPinHasher } from './platform/browserPinHasher'
+import { createBrowserPinScreen } from './platform/browserPinScreen'
+import { createBrowserProfilesScreen } from './platform/browserProfilesScreen'
 import { browserProfileFileLinks } from './platform/browserProfileFileLinks'
 import GalleryView from './library/GalleryView.vue'
 import LibraryView from './library/LibraryView.vue'
 import { createDesktopProfileStore } from './platform/desktopProfileStore'
+import { provideProfileSurroundings } from './profiles/profileSurroundings'
 import { createProfileTransfer } from './profiles/profileTransfer'
-import { lookKeysOf } from './profiles/profileKeys'
-import { createProfileLocks } from './profiles/profileLocks'
-import { createBrowserProfileStore, type ProfileStore } from './profiles/profileStore'
+import { lookKeysOf } from './model/profileKeys'
+import { createProfileLocks } from './model/profileLocks'
+import type { ProfileStore } from './model/profileStore'
+import { createBrowserProfileStore } from './platform/storageProfileStore'
 import ProfilesView from './profiles/ProfilesView.vue'
 import { useCurrentProfile } from './profiles/useCurrentProfile'
 import LandscapeOffer from './play/LandscapeOffer.vue'
@@ -87,6 +94,12 @@ providePlayerSurroundings({
     page: browserPlayerPage,
     elements: browserPlayerElements,
     mapScreen: createBrowserMapScreen,
+})
+provideProfileSurroundings({ pinScreen: createBrowserPinScreen, profilesScreen: createBrowserProfilesScreen })
+provideLibrarySurroundings({
+    libraryScreen: createBrowserLibraryScreen,
+    galleryScreen: createBrowserGalleryScreen,
+    pageFiles: browserLibraryPageFiles,
 })
 const loadSample = createSampleLoader(document, scheduler)
 const profileStore: ProfileStore = desktop === undefined

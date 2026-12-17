@@ -10,8 +10,8 @@ import {
     type ProjectDocument,
 } from '@cyberdeck/core'
 import { describe, expect, it, vi } from 'vitest'
-import { GameLibrary } from '../../src/library/gameLibrary'
-import { memoryLibraryStorage } from './memoryLibraryStorage'
+import { GameLibrary } from '../../src/model/gameLibrary'
+import { memoryLibraryStorage } from '../library/memoryLibraryStorage'
 
 const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 

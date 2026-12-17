@@ -1,7 +1,7 @@
 import { computed, ref, shallowRef } from 'vue'
-import type { GameLibrary } from '../library/gameLibrary'
-import type { ProfileLocks } from './profileLocks'
-import type { Profile, ProfileStore } from './profileStore'
+import type { GameLibrary } from '../model/gameLibrary'
+import type { ProfileLocks } from '../model/profileLocks'
+import type { Profile, ProfileStore } from '../model/profileStore'
 
 export interface CurrentProfileDependencies {
     store: Pick<ProfileStore, 'list' | 'use' | 'saveStore'>

@@ -18,20 +18,20 @@ import { onMounted, useTemplateRef } from 'vue'
 import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
 import { describeError } from '../i18n/errorMessages'
 import { libraryMessages } from '../i18n/libraryMessages'
-import { usePageTime } from '../pageTime'
-import { createBrowserLibraryScreen, droppedFiles, followLinkTo, takePickedFiles } from '../platform/browserLibraryScreen'
+import { usePageTime } from '../ports/pageTime'
 import PinDialog from '../profiles/PinDialog.vue'
-import type { ProfileLocks } from '../profiles/profileLocks'
-import type { Profile } from '../profiles/profileStore'
+import type { ProfileLocks } from '../model/profileLocks'
+import type { Profile } from '../model/profileStore'
 import { builtInSamples } from './builtInSamples'
-import type { GameLibrary, LibraryEntry } from './gameLibrary'
+import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
 import LibraryGameGrid from './LibraryGameGrid.vue'
 import LibraryGamePanel from './LibraryGamePanel.vue'
 import LibraryHeader from './LibraryHeader.vue'
+import { useLibrarySurroundings } from './librarySurroundings'
 import SectionTitle from './SectionTitle.vue'
 import { useLibraryScreen } from './useLibraryScreen'
 import type { OpenGameMemory } from './openGameMemory'
-import type { SampleRecord } from './sampleShelf'
+import type { SampleRecord } from '../model/sampleShelf'
 
 /**
  * `openGames`: the game unfolded in each profile's library, kept while Datajack runs, so that coming
@@ -65,7 +65,8 @@ const gameGrid = useTemplateRef<InstanceType<typeof LibraryGameGrid>>('gameGrid'
 /** One panel at most is open. */
 const gamePanel = useTemplateRef<InstanceType<typeof LibraryGamePanel>>('gamePanel')
 const reportElements = renderedElements(HTMLElement)
-const screen = createBrowserLibraryScreen({
+const { libraryScreen, pageFiles } = useLibrarySurroundings()
+const screen = libraryScreen({
     gameList: () => gameGrid.value?.list() ?? null,
     card: gameId => gameGrid.value?.cardButton(gameId),
     cancel: () => gamePanel.value?.cancelButton(),
@@ -73,7 +74,7 @@ const screen = createBrowserLibraryScreen({
     sampleReport: sampleId => reportElements.get(sampleId),
 })
 
-const { games, pin, panel, sampleShelf, asked: pinAsked, pinDone, pinClosed } = useLibraryScreen({
+const { games, pin, panel, sampleShelf, pinAsked, pinDone, pinClosed } = useLibraryScreen({
     library: () => props.library,
     saveStore: () => props.saveStore,
     profile: () => props.profile,
@@ -103,16 +104,16 @@ const { shelf, loadingSampleId, shownReport: sampleReport, add: addSample } = sa
 onMounted(panel.start)
 
 function installChosen(event: Event) {
-    void games.install(takePickedFiles(event))
+    void games.install(pageFiles.picked(event))
 }
 
 function loadChosenSave(event: Event) {
-    void games.loadSave(takePickedFiles(event)[0])
+    void games.loadSave(pageFiles.picked(event)[0])
 }
 
 /** The progress of a game as a file, made as the link is followed: the link then downloads it. */
 function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
-    followLinkTo(event, games.progressFileUrl(entry.id))
+    pageFiles.followLink(event, games.progressFileUrl(entry.id))
 }
 </script>
 
@@ -122,7 +123,7 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
         :class="{ dragging: isDraggingOver }"
         @dragover.prevent="dragOver(true)"
         @dragleave.self="dragOver(false)"
-        @drop.prevent="event => drop(droppedFiles(event))"
+        @drop.prevent="event => drop(pageFiles.dropped(event))"
     >
         <NewVersionBar />
         <LibraryHeader

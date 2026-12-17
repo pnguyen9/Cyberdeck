@@ -7,7 +7,7 @@
 
 import { computed, nextTick, ref, shallowReadonly, watch } from 'vue'
 import { movedCardIndex } from './gameGrid'
-import type { LibraryEntry } from './gameLibrary'
+import type { LibraryEntry } from '../model/gameLibrary'
 import type { LibraryScreen } from './libraryScreen'
 import type { OpenGameMemory } from './openGameMemory'
 import type { LibraryGames } from './useLibraryGames'

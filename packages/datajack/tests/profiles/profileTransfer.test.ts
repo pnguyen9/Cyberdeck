@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from 'vitest'
 import { describeError } from '../../src/i18n/errorMessages'
-import { createSampleRecord } from '../../src/library/sampleShelf'
-import { readProfileFile } from '../../src/profiles/profileFile'
-import { gameSettingsKey, lookKey, pinKey, profileLanguageKey, settingsKey } from '../../src/profiles/profileKeys'
+import { createSampleRecord } from '../../src/model/sampleShelf'
+import { readProfileFile } from '../../src/model/profileFile'
+import { gameSettingsKey, lookKey, pinKey, profileLanguageKey, settingsKey } from '../../src/model/profileKeys'
 import { device, gameArchive, pascalOn } from './profileFixtures'
 
 describe('profile transfers', () => {

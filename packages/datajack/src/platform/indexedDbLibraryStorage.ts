@@ -1,6 +1,6 @@
 import { MEDIA_TYPES_BY_EXTENSION } from '@cyberdeck/core'
 import { createObjectUrlCache, databaseOpener, keysStartingWith, transactionRunner } from '@cyberdeck/stage'
-import { LibraryBlockedError, type LibraryStorage } from '../library/gameLibrary'
+import { LibraryBlockedError, type LibraryStorage } from '../model/gameLibrary'
 
 const DATABASE_NAME = 'datajack-library'
 /** 2 gave each profile its own library. */

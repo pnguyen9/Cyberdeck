@@ -19,6 +19,15 @@ export interface GalleryScreen {
     restoreFocus: () => void
 }
 
+/** The gallery's illustration shown, once the view has drawn it, and the element focused on the page. */
+export interface GalleryScreenElements {
+    shown: () => HTMLElement | null
+    focusedElement: () => HTMLElement | null
+}
+
+/** Makes the gallery's screen over the view's elements. */
+export type GalleryScreenFactory = (elements: GalleryScreenElements) => GalleryScreen
+
 export interface GallerySource {
     story: () => PlayableStory
     progress: () => ProgressData
