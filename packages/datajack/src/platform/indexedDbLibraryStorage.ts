@@ -1,6 +1,6 @@
 import { MEDIA_TYPES_BY_EXTENSION } from '@cyberdeck/core'
 import { createObjectUrlCache, databaseOpener, keysStartingWith, transactionRunner } from '@cyberdeck/stage'
-import { LibraryBlockedError, type LibraryStorage } from '../model/gameLibrary'
+import { LibraryBlockedError, LibraryNotStoredError, type LibraryStorage } from '../model/gameLibrary'
 
 const DATABASE_NAME = 'datajack-library'
 /** 2 gave each profile its own library. */
@@ -23,9 +23,9 @@ export function createIndexedDbLibraryStorage(): LibraryStorage {
     const open = databaseOpener(
         indexedDB,
         { name: DATABASE_NAME, version: DATABASE_VERSION, stores: [GAMES, CHAPTERS, ASSETS, PROFILE_GAMES, PROFILE_CHAPTERS] },
-        { refused: () => new Error('The browser refused to store games'), blocked: () => new LibraryBlockedError() },
+        { refused: () => new LibraryNotStoredError('refused'), blocked: () => new LibraryBlockedError() },
     )
-    const run = transactionRunner(open, () => new Error('The browser could not store the game'))
+    const run = transactionRunner(open, () => new LibraryNotStoredError('notStored'))
     const urls = createObjectUrlCache()
 
     const gameKey = (profileId: string, gameId: string) => `${profileId}/${gameId}`

@@ -1,7 +1,7 @@
 import { ArchiveError } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { archiveProblemText } from '@cyberdeck/stage/archiveMessages'
-import { LibraryBlockedError } from '../model/gameLibrary'
+import { LibraryBlockedError, LibraryNotStoredError, type LibraryNotStoredCode } from '../model/gameLibrary'
 import { ProfileFileError, type ProfileFileProblem } from '../model/profileFile'
 import { ProfilesNotKeptError } from '../model/profileStore'
 import { libraryMessages } from './libraryMessages'
@@ -11,6 +11,18 @@ import { profileMessages } from './profileMessages'
 const libraryBlockedMessages: Readonly<Record<Locale, string>> = {
     en: 'Datajack is open in another tab or window, which keeps the library from opening. Close the other Datajack tabs or windows, then reload this page.',
     fr: 'Datajack est ouvert dans un autre onglet ou une autre fenêtre, ce qui empêche d’ouvrir la bibliothèque. Fermez les autres onglets ou fenêtres de Datajack, puis rechargez cette page.',
+}
+
+/** The browser's storage refused the library, or a change to it. */
+const libraryNotStoredMessages: Readonly<Record<Locale, Readonly<Record<LibraryNotStoredCode, string>>>> = {
+    en: {
+        refused: 'The browser refused to store games',
+        notStored: 'The browser could not store the game',
+    },
+    fr: {
+        refused: 'Le navigateur a refusé d’enregistrer les jeux',
+        notStored: 'Le navigateur n’a pas pu enregistrer le jeu',
+    },
 }
 
 /** Why a profile file is refused, or cannot be made or imported. */
@@ -53,6 +65,10 @@ export function describeError(error: unknown, locale: Locale): string {
 
     if (error instanceof LibraryBlockedError) {
         return libraryBlockedMessages[locale]
+    }
+
+    if (error instanceof LibraryNotStoredError) {
+        return libraryNotStoredMessages[locale][error.code]
     }
 
     if (error instanceof ProfilesNotKeptError) {

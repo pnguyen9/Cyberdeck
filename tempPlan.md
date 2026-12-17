@@ -3359,3 +3359,13 @@ One line per task, added in the task's own commit.
   are refused before it). Tests: 2184; typecheck passes; `npm run lint` 0 warnings. Web check passes (port offset
   7): editor-web. For audit #12: `useProjectEditor.ts` also imported `DownloadLinks` from `editorSurroundings.ts`
   (not in the task's list) and was moved with the others. Next: O4.
+- O4 done (this commit): datajack's library storage errors coded, as `LibraryBlockedError` is: `LibraryNotStoredError`
+  with code `refused` (the database could not be opened) or `notStored` (a transaction failed), in
+  `model/gameLibrary.ts`; `platform/indexedDbLibraryStorage.ts` throws it. `i18n/errorMessages.ts` words both codes
+  in English (the earlier sentences) and French, beside the blocked library's message, and `describeError` maps it.
+  `errorMessages.test.ts` covers both codes in English and French; the uncoded-error case now uses another message.
+  Tests: 2185; typecheck passes; `npm run lint` 0 warnings. Web checks pass (port offset 7): library-web,
+  samples-shelf. CHANGELOG: no unreleased section yet, as for O1; for the next release, the browser refusing or
+  failing to store games is now said in French. For audit #12: `desktopLibraryStorage.ts` throws nothing of its own,
+  so a failed file write on the desktop reaches `describeError` as the IPC's error message, in English. O1–O4
+  complete. Next: gate audit #12.

@@ -29,6 +29,17 @@ export class LibraryBlockedError extends Error {
     }
 }
 
+/** What the browser would not do: open the library's storage at all, or keep a change to it. */
+export type LibraryNotStoredCode = 'refused' | 'notStored'
+
+/** The browser's storage would not hold the library or a change to it. Worded for the player by `describeError`. */
+export class LibraryNotStoredError extends Error {
+    constructor(readonly code: LibraryNotStoredCode) {
+        super(`The library could not be stored (${code})`)
+        this.name = 'LibraryNotStoredError'
+    }
+}
+
 /**
  * Where installed games are kept: files on the desktop, IndexedDB in the browser. Each profile keeps
  * its own copy of each game in its library: the manifest (`game.json` as merged from the archives it

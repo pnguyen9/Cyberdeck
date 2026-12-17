@@ -1,6 +1,7 @@
 import { ArchiveError, readGameArchive } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import { describeError } from '../../src/i18n/errorMessages'
+import { LibraryNotStoredError } from '../../src/model/gameLibrary'
 import { ProfilesNotKeptError } from '../../src/model/profileStore'
 
 describe('errors shown to players', () => {
@@ -39,8 +40,15 @@ describe('errors shown to players', () => {
             .toBe('Les profils n’ont pas pu être enregistrés\u00a0: le stockage du navigateur est peut-être plein ou bloqué.')
     })
 
+    it('say the browser would not store the library in the player\'s language', () => {
+        expect(describeError(new LibraryNotStoredError('refused'), 'en')).toBe('The browser refused to store games')
+        expect(describeError(new LibraryNotStoredError('notStored'), 'en')).toBe('The browser could not store the game')
+        expect(describeError(new LibraryNotStoredError('refused'), 'fr')).toBe('Le navigateur a refusé d’enregistrer les jeux')
+        expect(describeError(new LibraryNotStoredError('notStored'), 'fr')).toBe('Le navigateur n’a pas pu enregistrer le jeu')
+    })
+
     it('show other errors by their message', () => {
-        expect(describeError(new Error('The browser could not store the game'), 'fr')).toBe('The browser could not store the game')
+        expect(describeError(new Error('The disk is on fire'), 'fr')).toBe('The disk is on fire')
         expect(describeError('refused', 'en')).toBe('refused')
     })
 })
