@@ -963,6 +963,53 @@ types; presenters typed with `MouseEvent`/`PointerEvent` (type only, plain field
   `MapScreenPort`/`MapScreenElements` → `map/mapScreen.ts` beside the presenter (keeps `HTMLElement` out of it).
   Checks: panel-focus, player-settings, app-look, map, animations, samples-shelf.
 
+### Closing phase A, gate audit #11 (2026-12-17, after N4): refactor tasks
+
+Two fresh reviewers (core and stage; cyberdeck, datajack and desktop). Baseline holds: lint 0 warnings, typecheck
+passes, 0 folder loops in all five packages, folder edges match the expected layers, only the roots import
+`platform/`, core pure (only allowed Web globals, memo caches only), no sentences built in templates, every
+top-level presenter tested, desktop mains composition roots with allow-listed, origin- and argument-checked
+channels. Not clean, but close: one file-level cycle (type imports only, since M3; audit #10's count missed it), two
+English errors that reach French players, one untested helper. One task per fresh agent, in this order, then audit
+again.
+
+Judged acceptable by the reviewers: the desktop mains' English guards (`profileFiles.ts`, `libraryFiles.ts`) behind
+UI checks; `useChoiceTimer`/`useTyping` tested through `usePlayback`; the three object-URL adapters (two lines
+each); `PlayerView`'s ~70 destructured refs; `openProject.ts`, `tagText.ts`, `importText.ts` (watch item) sizes.
+Cosmetic, for phase B or the task touching the file: about 130 exports used only in their own file (core
+`effectText`, `lockText`, `framesLeadingTo`, `withDocumentPath`; stage `focusColourOf`, `groundOf`, `placeOrder`,
+`runTransaction`, `browserMediaQueries`; cyberdeck/datajack e.g. `nameKeyOf`, `describeFileTarget`,
+`storedAssetFileName`, `mergeManifests`, `branchPageCount`, `DEVICE_LOOK_KEY`, `describeSampleInstall`); shortcut
+screen ids in `cyberdeck/src/model/shortcutTypes.ts:4` read like UI text (`'Editing a page'`), worded through
+messages, renaming needs a stored-data check first.
+
+- O1 (S, core + stage). `core/src/runtime/storyRuntime.ts:454` throws « The story loops without showing any page or
+  choice », which `stage/src/playback/usePlayback.ts:190` shows as is on `EndScreen.vue:44`; such a loop can ship
+  (the import only warns). Coded `RuntimeError` (code `storyLoops`) in core beside `DocxError`/`NodeEditError`;
+  stage `i18n/playerMessages` words it in English and French, plus a generic `storyStopped` for any other thrown
+  error (programmer guards like :427); `usePlayback.act` maps the code. Tests: `core/tests/runtime/storyRuntime.test.ts:430`
+  asserts the code; `stage/tests/playback.test.ts:332-334` a coded error worded (French too), an uncoded one
+  generic. Cosmetic with it: `stage/src/playback/useChoiceTimer.ts:41-43` `||` continuation lines misindented.
+  CHANGELOG: that error in French. Checks: storyboard-loops, french, end-new-game.
+- O2 (S, core, tests only). `core/src/archive/assetPaths.ts` `safeFileName` (regexes at 4–5; names character folders
+  at :59 and, through cyberdeck `preparedDownload.ts:44`, every download) has no test and never sees unsafe input:
+  `core/tests/archive/assetPaths.test.ts` with unsafe characters removed, trailing dots and spaces trimmed, `con`
+  and `LPT1` suffixed `_`, empty or all-unsafe name giving the fallback, a character `Ana/Bo` giving
+  `assets/characters/AnaBo/…` through `assetArchivePath`. No web check.
+- O3 (S, cyberdeck + checks). File cycle, type imports only: `projects/preparedDownload.ts:5` →
+  `editorSurroundings.ts:7` → `storyboard/useStoryLevel.ts:8` → `storyboard/useStoryLevelInspector.ts:16` →
+  `preparedDownload.ts`. Move `interface DownloadLinks` (`editorSurroundings.ts:27-32`) into
+  `projects/preparedDownload.ts` beside its consumer; `editorSurroundings.ts`, `useExportTab.ts:7`,
+  `platform/browserDownloadLinks.ts:1`, `tests/projects/memoryLinks.ts:1` import it from there. Rerun the cycle
+  script (counting type imports): 0. Cosmetic with it: `checks/run.mjs:59-62` empty-run branch says « No check
+  named » with an empty list: « No checks to run ». Checks: editor-web.
+- O4 (S, datajack). `platform/indexedDbLibraryStorage.ts:26,28` throw English `Error`s (« The browser refused to
+  store games », « The browser could not store the game ») that `i18n/errorMessages.ts:61` `describeError` shows as
+  is; cyberdeck's `indexedDbProjectStore.ts:20,26` already words its own. Coded `LibraryNotStoredError` (code
+  `refused` | `notStored`) in `model/gameLibrary.ts` beside `LibraryBlockedError`; the adapter throws it; worded in
+  English and French and mapped in `describeError`. Test: `tests/i18n/errorMessages.test.ts` both codes in French.
+  CHANGELOG: those errors in French. Checks: library-web, samples-shelf.
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
@@ -3244,3 +3291,6 @@ One line per task, added in the task's own commit.
   names about 70 refs in its destructuring, grouped by source; children taking a group as one prop would shorten it.
   The test's inner component is a plain object, as `vue/one-component-per-file` allows one `defineComponent`.
   N1–N4 complete. Next: gate audit #11.
+- Gate audit #11 done (this commit): not clean, tasks O1–O4 recorded above (a type-only file cycle in cyberdeck since
+  M3; core's story-loop error and datajack's library storage errors reach players in English; `safeFileName`
+  untested). Next: O1.
