@@ -906,6 +906,63 @@ guard: root utilities (nothing) → format → runtime, pagination, assets → s
 progress (format, runtime, saves) → project (format, archive, export, importer, pagination, storing, storyboard).
 Watch item, unchanged: `importer/importText.ts` at 489 of 500 code lines.
 
+### Closing phase A, gate audit #10 (2026-12-17, after M5): refactor tasks
+
+Two fresh reviewers (core and stage; cyberdeck, datajack and desktop). Baseline holds: lint 0 warnings, typecheck
+passes, 0 file-level cycles and 0 folder loops in all five packages, folder edges match the expected layers (stage,
+core, cyberdeck, datajack), only the roots import `platform/`, core pure, no module state but memo `WeakMap`s, no
+sentences built in templates, every top-level presenter tested, desktop mains composition roots with allow-listed,
+origin- and argument-checked channels. Not clean, but close: core words two author errors in English, datajack's
+`model/` holds two Storage adapters, desktop's `invoke.ts` is untested, the checks runner hides a misspelled name.
+One task per fresh agent, in this order, then audit again.
+
+Judged acceptable by the reviewers: `fieldsOf` refusing a list as "an object" (a broken file, not a newer one);
+`GameLibrary` stays in datajack `model/` (only the injected `LibraryStorage` port, moving it would point `profiles/`
+upward); `useLibraryGames`' flat list (under limits); the French sample story covered by its presenter test;
+`v-model` into presenter-owned drafts (`renaming.title`, `renaming.name`); IndexedDB adapters covered by the web
+checks; `openProject.ts` under `max-lines`; `importText.ts` (489 code lines, watch item: `checkReadingFlow`,
+`checkStageDirectives` and the style declarations split out if it grows); `storyFormat.ts` 410 code lines, mostly
+types; presenters typed with `MouseEvent`/`PointerEvent` (type only, plain fields read).
+
+- N1 (S, core + cyberdeck). Core throws English sentences an author sees: `importer/readDocx.ts:23,28` « This file is
+  not a Word document (.docx) » and `project/nodeEdits.ts:129` « The card edited is no longer in its chapter… »;
+  cyberdeck `projects/authorError.ts:50` falls back to `error.message`, so French authors read English. Coded errors
+  as `ArchiveError`/`BackupError` do (e.g. `DocxError` code `notDocx`, `NodeEditError` code `editedNodeGone`), worded
+  in cyberdeck `errorMessages` in English and French, mapped in `authorError.ts`; `readDocx.test.ts:101-104` asserts
+  the code. The other `throw new Error` in core (`storing/*`, `importEdits.ts`, `nodeEdits.ts:112,117`) are
+  programmer guards behind UI checks and stay. Cosmetic with it: `importer/importText.ts:98` stray doc comment
+  stacked on the real one, delete; `format/storyNodes.ts:41` `flattenStoredNodes` and `importer/storyNodes.ts:5`
+  `flattenNodes` are one walk over two tree types: one generic walk in format used by both. CHANGELOG: those two
+  errors in French. Checks: docx, editor-web, samples-shelf (message files change).
+- N2 (M, datajack). `model/profileLocks.ts:105` `createProfileLocks(getStorage: () => Storage, …)` and
+  `model/sampleShelf.ts:46` `createSampleRecord(storage)` are Storage adapters in the leaf model folder (DOM
+  `Storage` type, stage storage helpers), which a "model is plain types, constants, errors and pure logic" guard
+  refuses. Model keeps `ProfileLocks`, `PinHasher`, `CarriedLock`, `PIN_LENGTH`, `TRIES_BEFORE_WAIT`,
+  `WAIT_SECONDS`, `PinNotKeptError`, `isPinShaped`, `waitSecondsAfter`, and `SampleState`, `InstalledSamples`,
+  `SampleNotLoaded`, `sampleState`, plus an explicit `SampleRecord` interface (today `ReturnType<typeof
+  createSampleRecord>`); `createProfileLocks` with its base64 and `isStoredLock` helpers → `profiles/profileLocks.ts`;
+  `createSampleRecord` and `installSample` → `library/sampleRecord.ts` (`profiles/profileTransfer.ts` needs only
+  the type). With it: `browserProfileFileLinks` stops being a `ProfilesView` prop (`App.vue:229`,
+  `ProfilesView.vue:28,50`): `fileLinks: ProfileFileLinks` joins `ProfileSurroundings`, provided by `App.vue`, as
+  library's `pageFiles` is. Tests move with their files; 0 folder loops. Checks: profile-pin, profiles-web,
+  profile-export, library-web, library-per-profile, samples-shelf; desktop profiles-desktop, profile-export-desktop.
+- N3 (S, desktop + checks). `packages/desktop/src/invoke.ts:19-43` (`createInvoke` strips Electron's « Error invoking
+  remote method '…': Error: » prefix; `parseDocument` returns null for non-JSON) has no test though both desktop
+  stores rely on it: `tests/invoke.test.ts` with a fake bridge (prefix with and without « Error: », a non-Error
+  rethrown as `String(error)`, `parseDocument` null for null and bad JSON, the value otherwise). Bug with it:
+  `checks/run.mjs:40` picks checks by `asked.includes(name)` and fails at `:49` only when nothing matched, so
+  `npm run checks -- docx dcox` runs docx alone and passes: names matching no check are listed (« No check named
+  … ») and exit 1. Checks: the runner with a misspelled name (exit 1) and a correct one; desktop
+  cyberdeck-desktop.
+- N4 (M, stage). `player/usePlayer.ts:84-111` returns about 95 names flat (spreads `...layout`, `...shown`, repeats
+  `openPanel: panels.openPanel` beside `panels`), and is the one presenter without a test (`onMounted(session.start)`,
+  the size watches into `usePlayerFrame` at 44-45, `provide(LESS_MOTION)`). Return groups (`game`, `controls`,
+  `layout`, `shown`, `fullscreen`, `lessMotion`, `scale`), `PlayerView.vue:60-70` passes each group to its children;
+  a test in the style of `playerControls.test.ts` (`createApp().runWithContext`, fake surroundings): a measured text
+  box reaches the layout, the session starts on mount. Cosmetic with it: `map/useMapView.ts:43-61`
+  `MapScreenPort`/`MapScreenElements` → `map/mapScreen.ts` beside the presenter (keeps `HTMLElement` out of it).
+  Checks: panel-focus, player-settings, app-look, map, animations, samples-shelf.
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
@@ -3135,3 +3192,6 @@ One line per task, added in the task's own commit.
   library-erase, profile-pin, profiles-web, profile-export, illustrations, samples-shelf; desktop library-desktop,
   library-per-profile-desktop, profiles-desktop pass. For audit #10: `browserProfileFileLinks` stays a
   `ProfilesView` prop from `App.vue`, beside the injected screens. M1–M5 complete. Next: gate audit #10.
+- Gate audit #10 done (this commit): not clean, tasks N1–N4 recorded above (core words two author errors in English;
+  datajack `model/` holds two Storage adapters; desktop `invoke.ts` untested and the checks runner hides a misspelled
+  name; `usePlayer` flat and untested). Next: N1.
