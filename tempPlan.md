@@ -2952,3 +2952,14 @@ One line per task, added in the task's own commit.
   0 warnings. Web checks pass (port offset 7): library-web, library-per-profile, library-erase, profile-pin,
   profiles-web, illustrations, library-header, profile-export; desktop: library-desktop, library-per-profile-desktop.
   Next: L4.
+- L4 done (this commit): Cyberdeck `useStoryboardEditing` exposes `askBeforeLeaving(proceed)` (the unsaved question
+  of the page or the Text view, through `settleEdit`), passed straight to `useUnsavedChanges` by `StoryboardTab.vue`.
+  `StoryboardToolbar.vue` picks a chapter through a `@change` handler, without the self-resetting watch: the handler
+  sets and clears `pickedId` around the emit so the picker re-renders on the board's chapter while the question waits
+  (a select bound to `chapterId` alone kept showing the pick, failing the scenes check). `App.vue`'s preview settings
+  come from `settings/previewSettings.ts` `usePreviewSettings` (read once, written on change), bound to `PlayerView`
+  by `:settings` and `@update:settings`. Tests: 2157 (3 new: leaving asks about the page or the Text view and leaves
+  at once unchanged; preview settings read, kept, and lasting without storage); typecheck passes; `npm run lint`
+  0 warnings. Web checks pass (port offset 7): storyboard, storyboard-editing, editor-web, player-settings, scenes,
+  storyboard-scenes, chapter-conditions, preview-map.
+  Next: L5.

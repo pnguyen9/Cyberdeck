@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ChapterDocument } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
-import { ref, watch } from 'vue'
+import { ref } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import type { ShortcutId } from '../shortcuts/shortcuts'
@@ -39,17 +39,17 @@ const emit = defineEmits<{
 const text = useMessages(storyboardMessages)
 const common = useMessages(commonMessages)
 
-/** The chapter just picked, until it is passed on. Null the rest of the time, when the picker shows the board's chapter. */
+/**
+ * The chapter picked, for the moment it is passed on. Changing it re-renders the picker on the board's chapter,
+ * which shows the pick only once the board has switched to it: after the author's answer when an edit is unsaved.
+ */
 const pickedId = ref<string | null>(null)
 
-// The picker returns to the board's chapter at once. It shows the pick once the board has switched to it,
-// which waits for the author's answer when an edit is unsaved.
-watch(pickedId, (chosenId) => {
-    if (chosenId !== null) {
-        pickedId.value = null
-        emit('pickChapter', chosenId)
-    }
-})
+function pickChapter(event: Event) {
+    pickedId.value = (event.target as HTMLSelectElement).value
+    emit('pickChapter', pickedId.value)
+    pickedId.value = null
+}
 </script>
 
 <template>
@@ -64,7 +64,7 @@ watch(pickedId, (chosenId) => {
             <select
                 class="text-input"
                 :value="pickedId ?? chapterId"
-                @change="pickedId = ($event.target as HTMLSelectElement).value"
+                @change="pickChapter"
             >
                 <optgroup :label="text.chapters">
                     <option

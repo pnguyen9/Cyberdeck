@@ -113,6 +113,11 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
         return editing.value?.target.type === 'whole' || view.value === 'text' ? messages().unsavedText : messages().unsavedPage
     }
 
+    /** Another tab or leaving the project: asked about the changes open, as moving to another card is. */
+    function askBeforeLeaving(proceed: () => void) {
+        settleEdit(unsavedQuestion(), proceed)
+    }
+
     function openEdit(target: NodeEditTarget, text: string) {
         const current = chapter.value
 
@@ -324,6 +329,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
         canSaveEdit,
         settleEdit,
         unsavedQuestion,
+        askBeforeLeaving,
         startEditing,
         startEditingBlock,
         startAdding,

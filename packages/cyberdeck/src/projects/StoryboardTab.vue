@@ -106,6 +106,7 @@ const {
     answerSave,
     answerDiscard,
     answerKeepEditing,
+    askBeforeLeaving,
     showView,
     revertText,
     goUpToStory,
@@ -118,7 +119,7 @@ const { openElement, goTo, previewFocused, togglePanel } = selecting
 const { cutIdSet, dropTarget, moveToDefinitions, moveBranchFromGraph, drop, dropOnPath, endDrag } = moves
 const { branchColor, speakerName, decisionName, conditionText, namesInView, toolbarLabels } = labels
 
-useUnsavedChanges(() => isEditChanged.value, proceed => edits.settleEdit(edits.unsavedQuestion(), proceed))
+useUnsavedChanges(() => isEditChanged.value, askBeforeLeaving)
 onMounted(() => board.value?.focus())
 
 function onKeydown(event: KeyboardEvent) {

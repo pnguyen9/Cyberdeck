@@ -3,6 +3,7 @@ import { isReadonly, nextTick, ref } from 'vue'
 import type { LanguageChoice, LanguageChoiceStore } from '@cyberdeck/stage'
 import { inScope, memoryStorage, stopScopes } from '@cyberdeck/stage/testing'
 import { createEditorSettings } from '../../src/settings/editorSettings'
+import { usePreviewSettings } from '../../src/settings/previewSettings'
 import { createLanguageChoice } from '../../src/settings/languageChoice'
 import { createShortcutStore } from '../../src/shortcuts/shortcutStore'
 import { DEFAULT_SHORTCUTS } from '../../src/shortcuts/shortcuts'
@@ -107,5 +108,27 @@ describe('the shortcuts', () => {
         expect(store.keysOf('togglePanel')).toBe('Shift+P')
         locale.value = 'fr'
         expect(store.keysOf('togglePanel')).toBe('Maj+P')
+    })
+})
+
+describe('the preview\'s player settings', () => {
+    it('are read from the storage given, and kept there as they change', () => {
+        const storage = memoryStorage()
+
+        storage.setItem('cyberdeck:preview-settings', JSON.stringify({ textSpeed: 0 }))
+        const preview = usePreviewSettings({ storage: () => storage, keyboardLayout: () => null })
+
+        expect(preview.settings.value.textSpeed).toBe(0)
+        preview.changeSettings({ ...preview.settings.value, musicVolume: 0.2 })
+        expect(preview.settings.value.musicVolume).toBe(0.2)
+        expect(JSON.parse(storage.getItem('cyberdeck:preview-settings') ?? '{}')).toMatchObject({ textSpeed: 0, musicVolume: 0.2 })
+    })
+
+    it('keep their defaults, and last until the page is closed, without a storage', () => {
+        const preview = usePreviewSettings({ storage: blocked, keyboardLayout: () => null })
+
+        expect(preview.settings.value.textSpeed).toBe(45)
+        preview.changeSettings({ ...preview.settings.value, textSpeed: 0 })
+        expect(preview.settings.value.textSpeed).toBe(0)
     })
 })

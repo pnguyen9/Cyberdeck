@@ -20,7 +20,6 @@ import {
     createSpriteFeet,
     createStorageLanguageChoices,
     createStorageSaveStore,
-    createStorageSettingsStore,
     currentDate,
     desktopBridgeAt,
     localeOfChoice,
@@ -32,9 +31,8 @@ import {
     randomSeed,
     provideLocale,
     useKeyboardLayout,
-    type PlayerSettings,
 } from '@cyberdeck/stage'
-import { computed, ref, shallowRef, watch, watchEffect } from 'vue'
+import { computed, ref, watchEffect } from 'vue'
 import { appMessages } from './i18n/appMessages'
 import { browserCloseWarning } from './platform/browserCloseWarning'
 import { browserDownloadLinks } from './platform/browserDownloadLinks'
@@ -49,6 +47,7 @@ import ProjectView from './projects/ProjectView.vue'
 import { usePreviewMap } from './projects/usePreviewMap'
 import { createEditorSettings, provideEditorSettings } from './settings/editorSettings'
 import { createLanguageChoice, provideLanguageChoice } from './settings/languageChoice'
+import { usePreviewSettings } from './settings/previewSettings'
 import { createShortcutStore, provideShortcuts } from './shortcuts/shortcutStore'
 import ShortcutsPanel from './shortcuts/ShortcutsPanel.vue'
 import { useShortcutsPanelKey } from './shortcuts/useShortcutsPanelKey'
@@ -92,11 +91,10 @@ const editorSurroundings: EditorSurroundings = {
 const store = desktop === undefined ? createIndexedDbProjectStore() : createDesktopProjectStore(desktop, location.origin)
 /** Previews save in the browser, apart from the profiles of Datajack. */
 const previewSaves = createStorageSaveStore(() => window.localStorage, 'cyberdeck:preview:')
-/** The author's player settings for previews: text speed, volumes, keys. */
-const previewSettingsStore = createStorageSettingsStore(() => window.localStorage, 'cyberdeck:preview-settings', () => keyboardLayout.value)
-const previewSettings = shallowRef<PlayerSettings>(previewSettingsStore.read())
-
-watch(previewSettings, value => previewSettingsStore.write(value))
+const { settings: previewSettings, changeSettings: changePreviewSettings } = usePreviewSettings({
+    storage: () => window.localStorage,
+    keyboardLayout: () => keyboardLayout.value,
+})
 const openProjectId = ref<string | null>(null)
 
 provideEditorSettings(createEditorSettings(() => window.localStorage))
@@ -164,7 +162,7 @@ useShortcutsPanelKey({ keys: browserShortcutKeys, store: shortcutStore, hasOwnKe
         <PlayerView
             v-if="previewing !== null"
             :key="previewing.newGame ?? 0"
-            v-model:settings="previewSettings"
+            :settings="previewSettings"
             :story="previewing.story"
             :save-store="previewSaves"
             :resume-from="previewing.resumeFrom"
@@ -174,6 +172,7 @@ useShortcutsPanelKey({ keys: browserShortcutKeys, store: shortcutStore, hasOwnKe
             can-open-map
             ignores-locks
             skips-unread
+            @update:settings="changePreviewSettings"
             @leave="leavePreview"
             @new-game="startNewGame"
             @map="showPreviewMap(previewing.story)"

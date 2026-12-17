@@ -222,6 +222,39 @@ describe('storyboard editing', () => {
         expect(board.isStoryLevel.value).toBe(false)
     })
 
+    it('leaves at once with nothing changed, and asks about the page or the Text view before leaving changes', async () => {
+        const storyboard = await editingPage('Hello.')
+        const { editing, board } = storyboard
+        const left: string[] = []
+
+        if (editing.editing.value === null) {
+            throw new Error('Not editing')
+        }
+        editing.askBeforeLeaving(() => left.push('unchanged'))
+        expect(left).toEqual(['unchanged'])
+        editing.editing.value.text = 'Hi.'
+        board.view.value = 'graph'
+        editing.askBeforeLeaving(() => left.push('page'))
+        expect(left).toEqual(['unchanged'])
+        expect(editing.pending.value?.question).toBe(storyboard.text.unsavedPage)
+        expect(board.view.value).toBe('grid')
+        editing.answerDiscard()
+        expect(left).toEqual(['unchanged', 'page'])
+
+        const textView = await storyboardOver(STORY)
+
+        textView.editing.showView('text')
+        await settle()
+
+        if (textView.editing.editing.value === null) {
+            throw new Error('Not editing')
+        }
+        textView.editing.editing.value.text = 'Rewritten.'
+        textView.editing.askBeforeLeaving(() => left.push('text'))
+        expect(textView.editing.pending.value?.question).toBe(textView.text.unsavedText)
+        expect(left).toEqual(['unchanged', 'page'])
+    })
+
     it('edits a choice from the graph with a new option, in the grid', async () => {
         const storyboard = await storyboardOver('# One\n[choice: Door]\n> Left\n> Right')
         const { editing, board, context } = storyboard
