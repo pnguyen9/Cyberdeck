@@ -3443,3 +3443,10 @@ One line per task, added in the task's own commit.
   `npm run lint` 0 warnings. Web checks pass: library-web, editor-web. CHANGELOG: nothing user-visible. For audit
   #13: a game archive missing a chapter or scene file is refused as `notAGame` (« it is not a Datajack game »), as
   for a missing `game.json`, by `gameFault` in `readGameArchive.ts`; only missing assets say `missingFile`. Next: P2.
+- P2 done (this commit): `createSampleLoader`, `bytesOfBase64` and `SAMPLE_LOAD_TIMEOUT_MILLISECONDS` moved to
+  `stage/src/platform/browserSampleLoader.ts`; `app/samples.ts` keeps `SampleIndexEntry`, `SAMPLE_CALLBACK`,
+  `sampleGameId`, `sampleScriptPath`, `sampleScriptOf` and the `SampleLoader` type the loader implements, and imports
+  nothing. `index.ts` re-exports the loader from platform; `tests/samples.test.ts` imports it from there. No other
+  importer: the apps take it from `@cyberdeck/stage`, `sampleBuild.ts` and `scripts/samples` only the kept names.
+  Tests: 2185; typecheck passes; `npm run lint` 0 warnings; cyberdeck and datajack web builds pass. Web check passes:
+  samples-shelf. CHANGELOG: nothing user-visible. Next: P3.

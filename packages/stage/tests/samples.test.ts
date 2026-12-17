@@ -1,6 +1,7 @@
 import { required } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
-import { createSampleLoader, sampleScriptOf, sampleScriptPath } from '../src/app/samples'
+import { sampleScriptOf, sampleScriptPath } from '../src/app/samples'
+import { createSampleLoader } from '../src/platform/browserSampleLoader'
 import { createFakeTimers } from './fakeTimers'
 
 /** A page that does what a browser does with a script: runs it, or fails it, when it is inserted. */
