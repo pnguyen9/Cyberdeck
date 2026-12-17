@@ -70,6 +70,11 @@ const en = {
     fullscreenUnavailable: 'Full screen is not available here.',
     gameModeLocked: 'This part is played as a game: no going back, saving or loading until it ends.',
     storyLocked: (untilEnding: boolean) => `Here the story only goes forward: no going back, saving or loading${untilEnding ? ' until you have reached an ending' : ''}.`,
+    /** Shown on the end screen when the story cannot be played on: a loop showing nothing, or any other error. */
+    stopped: {
+        storyLoops: 'The story stopped: it loops without showing any page or choice.',
+        storyStopped: 'The story stopped on an unexpected error.',
+    },
 }
 
 export type PlayerMessages = typeof en
@@ -131,6 +136,10 @@ const fr: PlayerMessages = {
     fullscreenUnavailable: 'Le plein écran n’est pas disponible ici.',
     gameModeLocked: 'Ce passage se joue comme un jeu\u00a0: ni retour en arrière, ni sauvegarde, ni chargement avant sa fin.',
     storyLocked: untilEnding => `Ici, l’histoire ne fait qu’avancer\u00a0: ni retour en arrière, ni sauvegarde, ni chargement${untilEnding ? ' avant d’avoir atteint une fin' : ''}.`,
+    stopped: {
+        storyLoops: 'L’histoire s’est arrêtée\u00a0: elle tourne en boucle sans montrer de page ni de choix.',
+        storyStopped: 'L’histoire s’est arrêtée sur une erreur inattendue.',
+    },
 }
 
 export const playerMessages = { en, fr }

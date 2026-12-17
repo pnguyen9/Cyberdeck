@@ -3332,3 +3332,15 @@ One line per task, added in the task's own commit.
 - Gate audit #11 done (this commit): not clean, tasks O1–O4 recorded above (a type-only file cycle in cyberdeck since
   M3; core's story-loop error and datajack's library storage errors reach players in English; `safeFileName`
   untested). Next: O1.
+- O1 done (this commit): core's story-loop error coded, as `DocxError`/`NodeEditError` are: `RuntimeError` code
+  `storyLoops` (`runtime/storyRuntime.ts`), its message naming the code, exported from core. Stage
+  `i18n/playerMessages` words it under `stopped` in English and French, with a generic `storyStopped` for any other
+  thrown error; `usePlayback` keeps what stopped the story (`StoryStop`) and `errorMessage` words it through a new
+  `stopMessages` dependency (`usePlayerGame` gives the player's messages), so the end screen follows the language.
+  `storyRuntime.test.ts` asserts the code; `playback.test.ts` a coded error worded in English and in French, an
+  uncoded one generic. Cosmetic: the `||` and `&&` continuation lines in `useChoiceTimer.ts` and `usePlayback.ts`
+  reindented. Tests: 2179; typecheck passes; `npm run lint` 0 warnings; 0 folder loops in core and stage. Web
+  checks pass (port offset 7): storyboard-loops, french, end-new-game. CHANGELOG: a story that loops without
+  showing anything is now said in French. For audit #12: the generic `storyStopped` hides the thrown message (no
+  logging in stage); the same misindented continuations remain in `useAutoMode.ts:70`, `useCues.ts:172`,
+  `useProgress.ts:150` and `usePlayback`'s `isHudShown`. Next: O2.

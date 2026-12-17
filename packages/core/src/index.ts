@@ -81,6 +81,7 @@ export {
     type StageState,
 } from './runtime/stageState'
 export {
+    RuntimeError,
     splitAtFirstWait,
     StoryRuntime,
     type Cue,

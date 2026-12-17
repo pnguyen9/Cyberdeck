@@ -50,6 +50,17 @@ const START_SNAPSHOT: PlayerSnapshot = {
 const MAXIMUM_SILENT_NODES = 200_000
 
 /**
+ * A story that cannot be played on: `storyLoops` when it loops without showing any page or choice. Its
+ * message names the code, for code and tests; the player words the problem.
+ */
+export class RuntimeError extends Error {
+    constructor(readonly code: 'storyLoops') {
+        super(`Story stopped: ${code}`)
+        this.name = 'RuntimeError'
+    }
+}
+
+/**
  * Plays a story: walks its nodes, evaluates conditions, records decisions and keeps the stage
  * state, stopping at each page and choice for the interface.
  *
@@ -451,7 +462,7 @@ export class StoryRuntime {
                 return
             }
         }
-        throw new Error('The story loops without showing any page or choice')
+        throw new RuntimeError('storyLoops')
     }
 
     /**

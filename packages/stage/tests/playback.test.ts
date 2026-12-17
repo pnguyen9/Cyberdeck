@@ -1,8 +1,10 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { effectScope, ref, type EffectScope } from 'vue'
-import { StoryRuntime } from '@cyberdeck/core'
+import { RuntimeError, StoryRuntime } from '@cyberdeck/core'
 import { SKIP_INTERVAL_MILLISECONDS, TITLE_CARD_MILLISECONDS, usePlayback, type PlaybackRefusal } from '../src/playback/usePlayback'
 import { AUTO_PAUSE_AFTER_VOICE_MILLISECONDS, AUTO_PAUSE_MILLISECONDS } from '../src/playback/useAutoMode'
+import { playerMessages } from '../src/i18n/playerMessages'
+import type { Locale } from '../src/i18n/locale'
 import { createFakeTimers } from './fakeTimers'
 import { storyFromText } from './storyFromText'
 
@@ -16,6 +18,7 @@ interface PlayOptions {
     showsTitleCards?: boolean
     ignoresLocks?: boolean
     wasPageRead?: boolean
+    locale?: Locale
 }
 
 const scopes: EffectScope[] = []
@@ -55,6 +58,7 @@ function play(lines: string[], options: PlayOptions = {}) {
         wasVoiceHeard: () => held.wasVoiceHeard.value,
         isPanelOpen: () => held.isPanelOpen.value,
         isTextHidden: () => held.isTextHidden.value,
+        stopMessages: () => playerMessages[options.locale ?? 'en'].stopped,
         hooks: {
             onActed: () => undefined,
             onDecision: () => undefined,
@@ -329,11 +333,29 @@ describe('errors', () => {
         const { playback } = play(['Hello.'])
 
         playback.act(() => {
-            throw new Error('The story loops')
+            throw new RuntimeError('storyLoops')
         })
-        expect(playback.errorMessage.value).toBe('The story loops')
+        expect(playback.errorMessage.value).toBe('The story stopped: it loops without showing any page or choice.')
         expect(playback.isHudShown.value).toBe(false)
         playback.clearError()
         expect(playback.isHudShown.value).toBe(true)
+    })
+
+    it('words a story that loops in French', () => {
+        const { playback } = play(['Hello.'], { locale: 'fr' })
+
+        playback.act(() => {
+            throw new RuntimeError('storyLoops')
+        })
+        expect(playback.errorMessage.value).toBe('L’histoire s’est arrêtée\u00a0: elle tourne en boucle sans montrer de page ni de choix.')
+    })
+
+    it('words any other error as the story stopped, without its English message', () => {
+        const { playback } = play(['Hello.'], { locale: 'fr' })
+
+        playback.act(() => {
+            throw new Error('No option 7 in the current choice')
+        })
+        expect(playback.errorMessage.value).toBe('L’histoire s’est arrêtée sur une erreur inattendue.')
     })
 })

@@ -38,9 +38,9 @@ export function useChoiceTimer(dependencies: ChoiceTimerDependencies): Readonly<
         // Time runs only towards an option offered: one whose condition does not hold leaves the choice untimed.
         if (
             step.type !== 'choice'
-      || step.choice.timeLimitMs === undefined
-      || untimed
-      || !step.choice.options.some(option => option.timeout === true)
+            || step.choice.timeLimitMs === undefined
+            || untimed
+            || !step.choice.options.some(option => option.timeout === true)
         ) {
             choiceTime.value = null
             return

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { PlayableStory } from '../../src/runtime/playableStory'
-import { StoryRuntime, type Cue } from '../../src/runtime/storyRuntime'
+import { RuntimeError, StoryRuntime, type Cue } from '../../src/runtime/storyRuntime'
 import { storyFromText } from './storyFromText'
 import { required } from '../../src/required'
 
@@ -427,7 +427,7 @@ describe('StoryRuntime', () => {
     it('stops a story that loops without showing anything', () => {
         const runtime = new StoryRuntime(storyFromText(['[loop]', '[remember: Nothing]', '[end]']))
 
-        expect(() => runtime.start(0)).toThrow('loops')
+        expect(() => runtime.start(0)).toThrow(new RuntimeError('storyLoops'))
     })
 
     it('sets the stage before showing a page, including directives with no page of their own', () => {

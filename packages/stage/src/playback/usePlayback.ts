@@ -7,6 +7,7 @@
 
 import { computed, onScopeDispose, ref, shallowRef, type ComputedRef, type Ref } from 'vue'
 import {
+    RuntimeError,
     stageLockOf,
     type HeldChange,
     type PlayerSnapshot,
@@ -15,6 +16,7 @@ import {
     type StoredPage,
     type StoryRuntime,
 } from '@cyberdeck/core'
+import type { PlayerMessages } from '../i18n/playerMessages'
 import type { PlayerSettings } from '../settings/playerSettings'
 import type { Clock, ScheduledTask, Scheduler } from '../ports/timers'
 import { useAutoMode } from './useAutoMode'
@@ -29,6 +31,9 @@ export const TITLE_CARD_MILLISECONDS = 2800
 
 /** Why a command did nothing, for the player to word: a lock, or skipping asked on text never read. */
 export type PlaybackRefusal = 'locked' | 'readTextOnly'
+
+/** What stopped the story: a loop showing nothing, or any other error thrown while it played. */
+export type StoryStop = keyof PlayerMessages['stopped']
 
 /** The title of a chapter just started, shown over the stage before its text. */
 export interface TitleCard {
@@ -75,6 +80,8 @@ export interface PlaybackDependencies {
     wasVoiceHeard: () => boolean
     isPanelOpen: () => boolean
     isTextHidden: () => boolean
+    /** The words of what stopped the story, in the player's language. */
+    stopMessages: () => PlayerMessages['stopped']
     hooks: PlaybackHooks
 }
 
@@ -90,7 +97,7 @@ export interface Playback extends Typing {
     readonly isSkipping: Readonly<Ref<boolean>>
     readonly titleCard: Readonly<Ref<TitleCard | null>>
     readonly choiceTime: Readonly<Ref<ChoiceTime | null>>
-    /** A story that loops, or any runtime error, as a message in place of a frozen page. */
+    /** A story that loops, or any runtime error, worded in the player's language in place of a frozen page. */
     readonly errorMessage: Readonly<Ref<string | null>>
     /** The lock holding at this point, `[game mode]` or `[no going back]`. Null while the player is free. */
     readonly lock: ComputedRef<'gameMode' | 'noGoingBack' | null>
@@ -123,7 +130,8 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
     const snapshot = shallowRef<PlayerSnapshot>(runtime.snapshot)
     const screenful = shallowRef<StoredPage[]>([])
     const canGoBack = ref(false)
-    const errorMessage = ref<string | null>(null)
+    const stoppedBy = ref<StoryStop | null>(null)
+    const errorMessage = computed(() => stoppedBy.value === null ? null : dependencies.stopMessages()[stoppedBy.value])
     const isSkipping = ref(false)
     const titleCard = ref<TitleCard | null>(null)
     let skipping: ScheduledTask | undefined
@@ -141,7 +149,7 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
         !dependencies.isTextHidden()
       && !dependencies.isPanelOpen()
       && snapshot.value.step.type !== 'end'
-      && errorMessage.value === null
+      && stoppedBy.value === null
       && titleCard.value === null
       && !dependencies.isVideoPlaying())
     const typing = useTyping({
@@ -178,8 +186,8 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
     })
 
     /**
-     * Runs a runtime action and shows its new state. A story that loops becomes an error message, not a
-     * frozen page.
+     * Runs a runtime action and shows its new state. A story that loops, or any other error, becomes a
+     * message in the player's language, not a frozen page.
      */
     function act(action: () => void) {
         const stepBefore = runtime.snapshot.step
@@ -187,7 +195,7 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
         try {
             action()
         } catch (error) {
-            errorMessage.value = error instanceof Error ? error.message : String(error)
+            stoppedBy.value = error instanceof RuntimeError ? error.code : 'storyStopped'
         }
         snapshot.value = runtime.snapshot
         screenful.value = runtime.screenfulPages()
@@ -207,10 +215,10 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
 
         if (
             dependencies.showsTitleCards()
-      && chapter !== null
-      && chapter !== chapterBefore
-      && chapter.title !== null
-      && !isSkipping.value
+            && chapter !== null
+            && chapter !== chapterBefore
+            && chapter.title !== null
+            && !isSkipping.value
         ) {
             titleCard.value = { chapterId: chapter.id, title: chapter.title }
             titleCardShowing?.cancel()
@@ -314,7 +322,7 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
     /** Steps back through the runtime: the page comes back complete, as it was already read, and its voice is heard again. */
     function returnBy(stepBack: () => void) {
         isAuto.value = false
-        errorMessage.value = null
+        stoppedBy.value = null
         forgetTitleCard()
         act(() => {
             stepBack()
@@ -401,7 +409,7 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
         takeOverFromAuto,
         toggleSkipping,
         stopSkipping,
-        clearError: () => { errorMessage.value = null },
+        clearError: () => { stoppedBy.value = null },
         isReachedByItself: step => step === stepReachedByItself,
     }
 }

@@ -96,6 +96,7 @@ export function usePlayerGame(
         wasVoiceHeard: () => cues.wasVoiceHeard.value,
         isPanelOpen: () => panels.openPanel.value !== 'none',
         isTextHidden: () => isTextHidden.value,
+        stopMessages: () => text.value.stopped,
         hooks: {
             onActed,
             onDecision: notePlayedNow,
