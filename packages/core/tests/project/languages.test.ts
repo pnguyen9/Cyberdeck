@@ -113,6 +113,14 @@ describe('a story in several languages', () => {
         expect([chapterIn(added, 'fr', more.project).title, chapterIn(added, 'en', more.project).hollow]).toEqual(['Le Retour', true])
     })
 
+    it('takes an empty chapter begun in the first language as written in it, hollow in the others', () => {
+        const { both } = storyInTwoLanguages()
+        const roof = required(both.chapters[0])
+        const added = withTextOf(undefined, { ...roof, id: 'new', title: 'The Cellar', nodes: [], language: 'en' }, both.project)
+
+        expect([chapterIn(added, 'en', both.project).hollow, chapterIn(added, 'fr', both.project).hollow]).toEqual([undefined, true])
+    })
+
     it('ships only languages with a text for every chapter shipped and every scene, the first always', async () => {
         const { both } = storyInTwoLanguages()
         const archive = (includedChapterIds: readonly string[], languages?: readonly string[]) =>

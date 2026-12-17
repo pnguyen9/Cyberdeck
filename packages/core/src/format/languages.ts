@@ -119,7 +119,7 @@ export function withTextOf(
         ...(view.condition === undefined ? {} : { condition: view.condition }),
         createdAt: view.createdAt,
         updatedAt: view.updatedAt,
-        hollow: true,
+        ...(language === first ? {} : { hollow: true }),
     }
     const { hollow, importedFrom, translations, ...rest } = omit(base, 'condition')
     const shared = { ...rest, ...(view.condition === undefined ? {} : { condition: view.condition }), updatedAt: view.updatedAt }

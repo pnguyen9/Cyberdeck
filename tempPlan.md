@@ -2863,3 +2863,10 @@ One line per task, added in the task's own commit.
   language is stored hollow (`withTextOf` with nothing stored, no pages), so the story level calls it "Not written in
   English yet" until its first page. Tests: 2142 (9 new); typecheck passes; `npm run lint` 0 warnings; no web checks
   (tests only). K1–K4 complete. Next: gate audit #8.
+- Hollow-chapter fix after K4 (this commit): a chapter added empty in the project's first language is no longer
+  stored hollow; `withTextOf` marks a chapter new to the story hollow only when it is begun in another language, as
+  its doc comment and `OpenProject.addEmptyDocument` say. Behaviour change, for the next CHANGELOG: such a chapter no
+  longer shows "Not written in English yet" before its first page (projects saved before keep the mark until a page is
+  added). Tests: 2143 (1 new in core `languages.test.ts`); typecheck passes; `npm run lint` 0 warnings. Web checks
+  pass (port offset 7): editor-web, story-level-graph-blocks, split-web, languages, looks-auto-saves, state-edit.
+  Next: gate audit #8.
