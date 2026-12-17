@@ -3344,3 +3344,10 @@ One line per task, added in the task's own commit.
   showing anything is now said in French. For audit #12: the generic `storyStopped` hides the thrown message (no
   logging in stage); the same misindented continuations remain in `useAutoMode.ts:70`, `useCues.ts:172`,
   `useProgress.ts:150` and `usePlayback`'s `isHudShown`. Next: O2.
+- O2 done (this commit): `core/tests/archive/assetPaths.test.ts` tests `safeFileName`: Windows-refused and control
+  characters dropped, ending dots and spaces trimmed (`v1.2...` keeps its inner dot), `con` and `LPT1` suffixed `_`
+  (`console` untouched), an empty, all-unsafe or dots-and-spaces name giving the fallback (default `file` or the one
+  given); and, through `assetArchivePath`, a character `Ana/Bo` putting its expression at
+  `assets/characters/AnaBo/smile.png`. No source change: every case passed as written. Tests: 2184 (core 1060);
+  typecheck passes; `npm run lint` 0 warnings. For audit #12: `assetArchivePath` is not exported from core, so the
+  test imports it from `src/archive/assetPaths`. Next: O3.
