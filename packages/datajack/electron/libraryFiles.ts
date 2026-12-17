@@ -1,30 +1,8 @@
 import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, rm, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
+import { MEDIA_TYPES_BY_EXTENSION } from '@cyberdeck/core/mediaTypes'
 import { checkedSegment, checkJsonObject, createTurnQueue, isFileError, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
-
-/** The files games may carry, by extension; the same list as the archive format's. */
-export const MEDIA_TYPES_BY_EXTENSION: Readonly<Record<string, string>> = {
-    png: 'image/png',
-    jpg: 'image/jpeg',
-    webp: 'image/webp',
-    avif: 'image/avif',
-    gif: 'image/gif',
-    svg: 'image/svg+xml',
-    ogg: 'audio/ogg',
-    mp3: 'audio/mpeg',
-    wav: 'audio/wav',
-    flac: 'audio/flac',
-    m4a: 'audio/mp4',
-    weba: 'audio/webm',
-    webm: 'video/webm',
-    mp4: 'video/mp4',
-    vtt: 'text/vtt',
-    woff2: 'font/woff2',
-    woff: 'font/woff',
-    ttf: 'font/ttf',
-    otf: 'font/otf',
-}
 
 /** `<sha-256>.<extension>`: installed assets are named by their content, shared by every game. */
 const ASSET_FILE_NAME = new RegExp(`^([0-9a-f]{64})\\.(${Object.keys(MEDIA_TYPES_BY_EXTENSION).join('|')})$`)

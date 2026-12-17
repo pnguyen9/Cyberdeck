@@ -2722,3 +2722,8 @@ One line per task, added in the task's own commit.
   (datajack): the default folder follows the name typed (the empty name looked up first), an answer for an older name
   is dropped, the pick asks in the player's language and keeps the folder picked, and a cancelled pick keeps the
   folder. Tests: 2102 (8 new). Typecheck passes; `npm run lint` 0 warnings. Next: J4.
+- J4 done (this commit): core exports `@cyberdeck/core/mediaTypes` (`src/archive/mediaTypes.ts`), as it exports
+  `addresses`; `datajack/electron/libraryFiles.ts` imports `MEDIA_TYPES_BY_EXTENSION` from it instead of carrying a
+  copy, and `libraryFiles.test.ts` drops the check that kept the two equal. Tests: 2102. Typecheck passes;
+  `npm run lint` 0 warnings; desktop checks library-desktop and library-per-profile-desktop pass (Electron build
+  included). Next: J5.

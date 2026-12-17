@@ -1,11 +1,10 @@
-import { MEDIA_TYPES_BY_EXTENSION as ARCHIVE_MEDIA_TYPES } from '@cyberdeck/core'
 import { createHash } from 'node:crypto'
 import { existsSync } from 'node:fs'
 import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { LibraryFiles, MEDIA_TYPES_BY_EXTENSION, mediaTypeOfAsset } from '../../electron/libraryFiles.js'
+import { LibraryFiles, mediaTypeOfAsset } from '../../electron/libraryFiles.js'
 
 let folder: string
 
@@ -101,8 +100,7 @@ describe('LibraryFiles', () => {
         expect(await library.hasAsset(otherName)).toBe(true)
     })
 
-    it('serves assets with the media type of their extension, the same list as the archive format', () => {
-        expect(MEDIA_TYPES_BY_EXTENSION).toEqual(ARCHIVE_MEDIA_TYPES)
+    it('serves assets with the media type of their extension', () => {
         expect(mediaTypeOfAsset(ASSET_NAME)).toBe('image/png')
         expect(mediaTypeOfAsset('index.html')).toBeNull()
     })
