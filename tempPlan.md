@@ -2925,3 +2925,9 @@ One line per task, added in the task's own commit.
   unchecked when no slot is given, progress record and story analysis in one file with illustrations seen untested,
   library PIN wiring in the view and a raw profile-list write, a view combining two storyboard commands, stage
   timer ports causing folder loops). Next: L1.
+- L1 done (this commit): desktop `ProfileFiles.eraseGameSlots` checks its game id with `checkedSegment` before
+  anything else and refuses slots that are not a list of strings, so an empty slot list no longer lets `'..'` reach
+  `rmdir`; `saveFilePath` checks game and slot through `checkedSegment` (a non-string refused too). Tests: 2144 (1 new
+  in `profileFiles.test.ts`, plus `eraseGameSlots(id, '..', [])` refused); typecheck passes; `npm run lint` 0 warnings.
+  Desktop checks pass (port offset 7): profiles-desktop, profile-export-desktop, library-per-profile-desktop.
+  Next: L2.

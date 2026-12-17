@@ -2,7 +2,16 @@ import { constants } from 'node:fs'
 import { copyFile, mkdir, readdir, rename, rmdir, unlink } from 'node:fs/promises'
 import { isAbsolute, join, resolve } from 'node:path'
 import type { ProfileList, ProfileRecord, SaveFolderChange } from '../shared/bridge.js'
-import { checkJsonObject, createTurnQueue, ignoreMissing, isFileError, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import {
+    checkedSegment,
+    checkJsonObject,
+    createTurnQueue,
+    ignoreMissing,
+    isFileError,
+    readOptional,
+    SAFE_SEGMENT,
+    writeAtomically,
+} from '@cyberdeck/desktop/files'
 import { checkedProfileName } from '../shared/profileNames.js'
 
 export interface ProfileFilesOptions {
@@ -174,6 +183,11 @@ export class ProfileFiles {
     /** Erases some slots of one game, the folder too once empty; slots not there are already erased. */
     eraseGameSlots(profileId: string, gameId: string, slots: readonly string[]): Promise<void> {
         return this.inTurn(async () => {
+            checkedSegment(gameId, 'game')
+
+            if (!Array.isArray(slots) || !slots.every(slot => typeof slot === 'string')) {
+                throw new Error('Expected a list of slots')
+            }
             const profile = findProfile(await this.readSettings(), profileId)
 
             for (const slot of slots) {
@@ -264,14 +278,7 @@ function replaceProfile(settings: SettingsFile, profile: ProfileRecord): Setting
 }
 
 function saveFilePath(profile: ProfileRecord, gameId: string, slot: string): string {
-    if (!SAFE_SEGMENT.test(gameId)) {
-        throw new Error(`Invalid game identifier ${JSON.stringify(gameId)}`)
-    }
-
-    if (!SAFE_SEGMENT.test(slot)) {
-        throw new Error(`Invalid slot ${JSON.stringify(slot)}`)
-    }
-    return join(profile.saveFolder, gameId, slot + SAVE_EXTENSION)
+    return join(profile.saveFolder, checkedSegment(gameId, 'game'), checkedSegment(slot, 'slot') + SAVE_EXTENSION)
 }
 
 /** The slots saved in a folder, by game; files and folders that are not saves are left out. */

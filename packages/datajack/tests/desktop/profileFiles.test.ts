@@ -191,6 +191,20 @@ describe('saves', () => {
         await expect(profileFiles.writeSave(profile.id, '..', 'auto', SAVE_TEXT)).rejects.toThrow('game')
         await expect(profileFiles.writeSave(profile.id, 'game-1', '../auto', SAVE_TEXT)).rejects.toThrow('slot')
         await expect(profileFiles.readSave(profile.id, 'a/b', 'auto')).rejects.toThrow('game')
+        await expect(profileFiles.eraseGameSlots(profile.id, '..', [])).rejects.toThrow('game')
+    })
+
+    it('erases some slots of one game, and refuses slots that are not a list of names', async () => {
+        const profileFiles = createProfileFiles()
+        const profile = await profileFiles.create('Pascal', null)
+
+        await profileFiles.writeSave(profile.id, 'game-1', 'auto', SAVE_TEXT)
+        await profileFiles.writeSave(profile.id, 'game-1', '1', SAVE_TEXT)
+        await expect(profileFiles.eraseGameSlots(profile.id, 'game-1', 'auto' as unknown as string[])).rejects.toThrow('slots')
+
+        await profileFiles.eraseGameSlots(profile.id, 'game-1', ['auto'])
+
+        expect(await readdir(join(profile.saveFolder, 'game-1'))).toEqual(['1.json'])
     })
 
     it('refuses to write anything but a JSON object', async () => {
