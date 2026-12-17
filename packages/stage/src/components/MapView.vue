@@ -69,7 +69,6 @@ const mapView = useMapView({
 const {
     map,
     layout,
-    values,
     valuesShownOf,
     highlightedCurves,
     curveLabels,
@@ -183,7 +182,7 @@ function onScreenKeydown(event: KeyboardEvent) {
                         role="group"
                         :tabindex="tabIndexOf(card.node)"
                         :aria-label="card.label"
-                        :title="values.get(card.node.key)"
+                        :title="card.values"
                         :style="{
                             left: `${layout.positions.get(card.node.key)?.x}px`,
                             top: `${layout.positions.get(card.node.key)?.y}px`,
@@ -199,7 +198,6 @@ function onScreenKeydown(event: KeyboardEvent) {
                             v-if="card.type === 'point'"
                             :card="card"
                             :tab-index="tabIndexOf(card.node)"
-                            :values="values.get(card.node.key)"
                             :is-values-shown="valuesShownOf === card.node.key"
                             @play="emit('play', $event)"
                             @toggle-values="toggleValues(card.node.key)"

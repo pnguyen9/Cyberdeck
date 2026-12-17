@@ -105,10 +105,10 @@ describe('the map view', () => {
         const played = mapViewOver()
         const door = pointNamed(played.view.map.value.nodes, 'Door')
 
-        expect(played.view.values.value.get(door.key)).toBeUndefined()
+        expect(played.view.values.value.get(door.key)).toEqual([])
         const everyPath = mapViewOver({ isEveryPath: true })
 
-        expect(everyPath.view.values.value.get(door.key)).toMatch(/^Mood: /)
+        expect(everyPath.view.values.value.get(door.key)?.[0]?.name).toBe('Mood')
         everyPath.view.toggleValues(door.key)
         expect(everyPath.view.valuesShownOf.value).toBe(door.key)
         everyPath.view.toggleValues(door.key)

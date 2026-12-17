@@ -3,12 +3,15 @@ import type { lookMessages } from '../i18n/lookMessages'
 import { DEFAULT_LOOK_PRESET, LOOK_PRESETS, lookVariables, PRESET_LOOKS, type LookPreset } from './appLook'
 import type { AppLookState } from './appLookState'
 
-/** The messages that word the look's contrasts. */
-export type ContrastMessages = Pick<typeof lookMessages.en, 'contrast' | 'borderContrast' | 'lowContrast' | 'lowBorders'>
+/** The messages that word the presets' names and the look's contrasts. */
+export type LookSettingMessages = Pick<
+    typeof lookMessages.en,
+    'presetNames' | 'presetLabel' | 'contrast' | 'borderContrast' | 'lowContrast' | 'lowBorders'
+>
 
 export interface LookSettingDependencies {
     look: Pick<AppLookState, 'custom' | 'preset' | 'contrasts' | 'pickPreset'>
-    messages: () => ContrastMessages
+    messages: () => LookSettingMessages
     locale: () => string
 }
 
@@ -23,7 +26,8 @@ export interface LookSetting {
     presetSwatches: Readonly<Record<LookPreset, Record<string, string>>>
     /** The look of one's own as its button wears it. Null before there is one. */
     customSwatch: ComputedRef<Record<string, string> | null>
-    isDefault: (preset: LookPreset) => boolean
+    /** A preset's name on its button, the default one marked as such. */
+    presetLabel: (preset: LookPreset) => string
     /** The look is the default one already: nothing to go back to. */
     isDefaultPreset: ComputedRef<boolean>
     resetToDefault: () => void
@@ -41,7 +45,7 @@ export function useLookSetting(dependencies: LookSettingDependencies): LookSetti
     return {
         presetSwatches: PRESET_SWATCHES,
         customSwatch: computed(() => look.custom.value === null ? null : lookVariables(look.custom.value)),
-        isDefault: preset => preset === DEFAULT_LOOK_PRESET,
+        presetLabel: preset => messages().presetLabel(messages().presetNames[preset], preset === DEFAULT_LOOK_PRESET),
         isDefaultPreset: computed(() => look.preset.value === DEFAULT_LOOK_PRESET),
         resetToDefault: () => { look.pickPreset(DEFAULT_LOOK_PRESET) },
         contrastLines: computed(() => {

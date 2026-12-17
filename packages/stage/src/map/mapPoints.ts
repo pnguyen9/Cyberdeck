@@ -8,22 +8,26 @@ import {
     type SaveData,
 } from '@cyberdeck/core'
 
+/** A value a point held, by its name: a decision's values, or a counter's number alone. */
+export interface MapPointValue {
+    name: string
+    items: readonly string[]
+}
+
 /**
- * What a point held, as it was then, one line per value; undefined when it held none. Players see
- * what the journal shows them. On the map of every path (`isEveryPath`), the author sees every value.
+ * What a point held, as it was then, one entry per value; none when it held none. Players see what
+ * the journal shows them. On the map of every path (`isEveryPath`), the author sees every value.
  */
-export function pointValues(save: SaveData, story: PlayableStory, progress: ProgressData, isEveryPath: boolean): string | undefined {
+export function pointValues(save: SaveData, story: PlayableStory, progress: ProgressData, isEveryPath: boolean): readonly MapPointValue[] {
     if (isEveryPath) {
-        const lines = [
-            ...Object.entries(save.decisions).map(([name, values]) => `${name}: ${values.join(', ')}`),
-            ...Object.entries(save.counters ?? {}).map(([name, count]) => `${name}: ${String(count)}`),
+        return [
+            ...Object.entries(save.decisions).map(([name, values]) => ({ name, items: values })),
+            ...Object.entries(save.counters ?? {}).map(([name, count]) => ({ name, items: [String(count)] })),
         ]
-
-        return lines.length === 0 ? undefined : lines.join('\n')
     }
-    const entries = journalOf(story.project, stateFromSave(story, save, seedForReading), progress.endingIds).entries
 
-    return entries.length === 0 ? undefined : entries.map(entry => `${entry.name}: ${entry.items.join(', ')}`).join('\n')
+    return journalOf(story.project, stateFromSave(story, save, seedForReading), progress.endingIds).entries
+        .map(entry => ({ name: entry.name, items: entry.items }))
 }
 
 /**

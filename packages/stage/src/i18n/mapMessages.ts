@@ -13,6 +13,8 @@ const en = {
     /** The card of an ending the story names. */
     namedEnding: (ending: string) => `★ ${ending}`,
     showValues: 'What the journal showed here',
+    /** A value a point held: a decision's values, or a counter's number. */
+    valueLine: (name: string, items: readonly string[]) => `${name}: ${items.join(', ')}`,
     fromCardToCard: 'move from card to card',
     turnPage: 'turn a page',
     startOrLastColumn: 'go to the start or the last column',
@@ -40,6 +42,7 @@ const fr: MapMessages = {
     theEnd: 'Fin',
     namedEnding: ending => `★ ${ending}`,
     showValues: 'Contenu du journal à cet endroit',
+    valueLine: (name, items) => `${name}\u00a0: ${items.join(', ')}`,
     fromCardToCard: 'passer d’une carte à l’autre',
     turnPage: 'tourner une page',
     startOrLastColumn: 'aller au début ou à la dernière colonne',

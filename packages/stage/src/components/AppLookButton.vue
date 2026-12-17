@@ -16,7 +16,7 @@ const { look, custom, preset, change, changeCorner, pickPreset, refreshContrasts
 const appName = useAboutApp()?.name ?? ''
 const locale = useLocale()
 const text = useMessages(lookMessages)
-const { presetSwatches, customSwatch, isDefault, isDefaultPreset, resetToDefault, contrastLines } = useLookSetting({
+const { presetSwatches, customSwatch, presetLabel, isDefaultPreset, resetToDefault, contrastLines } = useLookSetting({
     look: appLook,
     messages: () => text.value,
     locale: () => locale.value,
@@ -77,7 +77,7 @@ function onDialogClick(event: MouseEvent) {
                     :style="presetSwatches[name]"
                     aria-hidden="true"
                 ><span>Aa</span></span>
-                <span>{{ text.presetNames[name] }}<template v-if="isDefault(name)"> ({{ text.byDefault }})</template></span>
+                <span>{{ presetLabel(name) }}</span>
             </button>
             <button
                 v-if="custom !== null && customSwatch !== null"

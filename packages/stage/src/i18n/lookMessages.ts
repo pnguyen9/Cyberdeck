@@ -14,7 +14,8 @@ const en = {
         ocean: 'Ocean',
         contrast: 'High contrast',
     },
-    byDefault: 'default',
+    /** A preset's button, marked when it is the default one. */
+    presetLabel: (name: string, isDefault: boolean) => isDefault ? `${name} (default)` : name,
     custom: 'Your own appearance',
     inDepth: 'In depth',
     background: 'Background',
@@ -71,7 +72,7 @@ const fr: LookMessages = {
         ocean: 'Océan',
         contrast: 'Contraste élevé',
     },
-    byDefault: 'par défaut',
+    presetLabel: (name, isDefault) => isDefault ? `${name} (par défaut)` : name,
     custom: 'Apparence personnalisée',
     inDepth: 'Réglages détaillés',
     background: 'Fond',

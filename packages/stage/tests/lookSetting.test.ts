@@ -34,8 +34,9 @@ describe('the setting of the application\'s look', () => {
     it('goes back to the default preset, which it marks, and which it cannot go back to again', () => {
         const { look, setting } = settingOver()
 
-        expect(setting.isDefault(DEFAULT_LOOK_PRESET)).toBe(true)
-        expect(setting.isDefault('paper')).toBe(false)
+        expect(setting.presetLabel(DEFAULT_LOOK_PRESET)).toBe(`${lookMessages.en.presetNames[DEFAULT_LOOK_PRESET]} (default)`)
+        expect(setting.presetLabel('paper')).toBe('Paper')
+        expect(settingOver('fr').setting.presetLabel(DEFAULT_LOOK_PRESET)).toBe(`${lookMessages.fr.presetNames[DEFAULT_LOOK_PRESET]} (par défaut)`)
         expect(setting.isDefaultPreset.value).toBe(false)
         setting.resetToDefault()
         expect(look.value).toEqual(PRESET_LOOKS[DEFAULT_LOOK_PRESET])

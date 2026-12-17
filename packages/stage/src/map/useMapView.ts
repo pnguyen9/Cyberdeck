@@ -19,7 +19,7 @@ import {
     type PageDirection,
     type ScrollPosition,
 } from './mapLayout'
-import { canPlayFrom, pointValues } from './mapPoints'
+import { canPlayFrom, pointValues, type MapPointValue } from './mapPoints'
 
 /** How long a page turn scrolls smoothly, during which another turn goes on from where it was going. */
 const TURN_MILLISECONDS = 700
@@ -109,7 +109,7 @@ export interface MapView {
     readonly map: ComputedRef<ProgressMap>
     readonly layout: ComputedRef<MapLayout>
     /** Each point's values, by its key, worked out once for the map. */
-    readonly values: ComputedRef<ReadonlyMap<string, string | undefined>>
+    readonly values: ComputedRef<ReadonlyMap<string, readonly MapPointValue[]>>
     /** The key of the point whose values are shown over its card, until its button is pressed again. */
     readonly valuesShownOf: Readonly<Ref<string | null>>
     /** The lines of the option pointed at, or of the card focused, drawn again over the others. */

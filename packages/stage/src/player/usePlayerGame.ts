@@ -116,7 +116,7 @@ export function usePlayerGame(
         askedNumberName: () => askedNumber.value?.counter.name ?? null,
         isMissingChapters: () => missingChapters.value,
         endingIdsReached: () => progress.value.endingIds,
-        lockMessages: () => text.value,
+        screenMessages: () => text.value,
         endMessages: () => storyText.value,
     })
     /** Counters shown as bars, as they stand. The snapshot changes whenever one of them may. */

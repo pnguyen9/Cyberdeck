@@ -3,6 +3,7 @@ import { computed, ref } from 'vue'
 import { exploreStory, layOutProgressMap, type MapNode, type ProgressMap } from '@cyberdeck/core'
 import { mapMessages } from '../src/i18n/mapMessages'
 import type { MapSide } from '../src/map/mapLayout'
+import type { MapPointValue } from '../src/map/mapPoints'
 import { useMapLabels } from '../src/map/useMapLabels'
 import { inScope, stopScopes } from './effectScopes'
 import { storyFromText } from './storyFromText'
@@ -22,24 +23,26 @@ type PointNode = Extract<MapNode, { type: 'point' }>
 const doorOf = (map: ProgressMap) => map.nodes.find(node => node.type === 'point') as PointNode
 
 /** The labels over a map given as it is, whose points can all be played from while `isPlayable`. */
-function labelsOver(options: { map?: ProgressMap; isMac?: boolean } = {}) {
+function labelsOver(options: { map?: ProgressMap; isMac?: boolean; messages?: typeof text } = {}) {
     const map = ref(options.map ?? EXPLORED)
+    const values = ref(new Map<string, readonly MapPointValue[]>())
     const pageSides = ref<MapSide[]>([])
     const isEveryPath = ref(false)
     const isPlayable = ref(true)
     const labels = inScope(() => useMapLabels({
         view: {
             map: computed(() => map.value),
+            values: computed(() => values.value),
             pageSides: computed(() => pageSides.value),
             canPlayFrom: () => isPlayable.value,
         },
-        text: () => text,
+        text: () => options.messages ?? text,
         keyName: code => `<${code}>`,
         isEveryPath: () => isEveryPath.value,
         isMac: options.isMac ?? false,
     }))
 
-    return { labels, map, pageSides, isEveryPath, isPlayable }
+    return { labels, map, values, pageSides, isEveryPath, isPlayable }
 }
 
 describe('the map\'s labels', () => {
@@ -101,5 +104,19 @@ describe('the map\'s labels', () => {
         const card = labels.cards.value[0]
 
         expect(card?.type === 'point' && card.options.map(option => [option.mark, option.playFrom])).toEqual([['›', null], ['?', elsewhere]])
+    })
+
+    it('words the values a point held one line each, in the player\'s language, and none on a point that held none', () => {
+        const door = doorOf(EXPLORED)
+        const held: readonly MapPointValue[] = [{ name: 'Mood', items: ['Happy', 'Calm'] }, { name: 'Coins', items: ['3'] }]
+        const english = labelsOver()
+        const french = labelsOver({ messages: mapMessages.fr })
+        const valuesOf = (labels: typeof english.labels) => labels.cards.value.find(card => card.node.key === door.key)?.values
+
+        expect(valuesOf(english.labels)).toBeUndefined()
+        english.values.value = new Map([[door.key, held]])
+        french.values.value = new Map([[door.key, held]])
+        expect(valuesOf(english.labels)).toBe('Mood: Happy, Calm\nCoins: 3')
+        expect(valuesOf(french.labels)).toBe('Mood\u00a0: Happy, Calm\nCoins\u00a0: 3')
     })
 })

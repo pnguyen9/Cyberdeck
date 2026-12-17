@@ -3077,3 +3077,15 @@ One line per task, added in the task's own commit.
   `readableOver`'s cases moved from `appLook.test.ts` to `colours.test.ts`, with new cases for `mixColours`,
   `averageColour`, `luminance`, `contrastRatio` and `isBright`. Tests: 2162 (5 new); typecheck passes; `npm run lint`
   0 warnings. Web checks pass (port offset 7): player-settings, app-look, panel-focus, samples-shelf. Next: M2.
+- M2 done (this commit): stage map values worded per language: `pointValues` returns `MapPointValue[]`
+  (`{ name, items }`, a counter's number its one item), `useMapView.values` holds them by point, and `useMapLabels`
+  words each card's `values` through `mapMessages.valueLine(name, items)` (French « Humeur : … »);
+  `MapView.vue` and `MapPointCard.vue` read `card.values`. The page announced to a screen reader goes through
+  `playerMessages.spokenLine(speaker, text)` (French « Marie : … »); `usePlayerScreen`'s `lockMessages`
+  dependency is now `screenMessages` (`ScreenMessages`: the locks and `spokenLine`). Cosmetic: the default preset's
+  « Name (default) » comes from `useLookSetting.presetLabel(preset)` through `lookMessages.presetLabel(name,
+  isDefault)`, which replaces `byDefault` and the setting's `isDefault`. CHANGELOG: in French, the map's values and a
+  spoken page's announcement put a no-break space before the colon. Tests: 2164 (2 new: map values in English and
+  French, a French speaker line; the look setting's test checks the French default label); typecheck passes;
+  `npm run lint` 0 warnings; stage 0 folder loops. Web checks pass: map, map-pages, preview-map, app-look,
+  player-settings, samples-shelf. Next: M3.

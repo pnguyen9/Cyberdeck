@@ -20,7 +20,7 @@ const STORY = [
 ]
 
 /** The screen over a story, with what the playback shows following the runtime as each move is made. */
-function screenOver(lines: string[] = STORY, options: { isMissingChapters?: boolean } = {}) {
+function screenOver(lines: string[] = STORY, options: { isMissingChapters?: boolean; isFrench?: boolean } = {}) {
     const story: PlayableStory = storyFromText(lines)
     const runtime = new StoryRuntime(story)
     const snapshot = shallowRef(runtime.snapshot)
@@ -45,7 +45,7 @@ function screenOver(lines: string[] = STORY, options: { isMissingChapters?: bool
         askedNumberName: () => null,
         isMissingChapters: () => options.isMissingChapters ?? false,
         endingIdsReached: () => endingIdsReached.value,
-        lockMessages: () => playerMessages.en,
+        screenMessages: () => options.isFrench === true ? playerMessages.fr : playerMessages.en,
         endMessages: () => storyMessages.en,
     }))
 
@@ -72,6 +72,10 @@ describe('the player\'s screen', () => {
         expect(screen.announcement.value).toBe('Quiet.')
         move(() => runtime.next())
         expect(screen.announcement.value).toBe('Left / Right')
+    })
+
+    it('announces a speaker as French writes it, a no-break space before the colon', () => {
+        expect(screenOver(STORY, { isFrench: true }).screen.announcement.value).toBe('Marie\u00a0: Hello.')
     })
 
     it('names the ending reached, and counts the endings this profile has seen', () => {

@@ -13,7 +13,7 @@ const ARROW_KEYS: Readonly<Record<MapSide, string>> = { left: 'ArrowLeft', right
 const SIDES: readonly MapSide[] = ['left', 'right', 'up', 'down']
 
 export interface MapLabelsDependencies {
-    view: Pick<MapView, 'map' | 'pageSides' | 'canPlayFrom'>
+    view: Pick<MapView, 'map' | 'values' | 'pageSides' | 'canPlayFrom'>
     text: () => MapText
     /** The name of the key at a `KeyboardEvent.code`, in the player's language and as their keyboard prints it. */
     keyName: (code: string) => string
@@ -50,10 +50,21 @@ export interface MapOptionShown {
     playFrom: SaveData | null
 }
 
-/** A card as shown, with its name for a screen reader (`label`). */
+/**
+ * A card as shown, with its name for a screen reader (`label`) and the values its point held, one
+ * line each (`values`, undefined when it held none, and on an ending).
+ */
 export type MapCard =
-    | { type: 'point'; node: MapPointNode; label: string; chapter: string; playFrom: SaveData | null; options: readonly MapOptionShown[] }
-    | { type: 'end'; node: MapEndNode; label: string; ending: string }
+    | {
+        type: 'point'
+        node: MapPointNode
+        label: string
+        values: string | undefined
+        chapter: string
+        playFrom: SaveData | null
+        options: readonly MapOptionShown[]
+    }
+    | { type: 'end'; node: MapEndNode; label: string; values: undefined; ending: string }
 
 /** The map's words: its name, its keys, its strips, and what each card says and plays from. */
 export function useMapLabels(dependencies: MapLabelsDependencies) {
@@ -78,6 +89,12 @@ export function useMapLabels(dependencies: MapLabelsDependencies) {
         }))
     })
 
+    function valuesOf(node: MapPointNode): string | undefined {
+        const values = view.values.value.get(node.key) ?? []
+
+        return values.length === 0 ? undefined : values.map(value => text().valueLine(value.name, value.items)).join('\n')
+    }
+
     function pointCard(node: MapPointNode): MapCard {
         const chapter = node.chapterTitle ?? text().untitledChapter
         const playFrom = playable(node.point.save)
@@ -87,6 +104,7 @@ export function useMapLabels(dependencies: MapLabelsDependencies) {
             node,
             // Whether Enter plays from it, which the card's button tells only to the eye.
             label: text().pointCard(chapter, node.decisionName, playFrom === null ? null : keyName('Enter')),
+            values: valuesOf(node),
             chapter,
             playFrom,
             options: node.options.map(option => ({
@@ -105,6 +123,7 @@ export function useMapLabels(dependencies: MapLabelsDependencies) {
             type: 'end',
             node,
             label: node.endingName ?? text().theEnd,
+            values: undefined,
             ending: node.endingName === null ? text().theEnd : text().namedEnding(node.endingName),
         }))
 

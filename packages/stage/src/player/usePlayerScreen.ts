@@ -15,8 +15,8 @@ import type { Playback } from '../playback/usePlayback'
 import type { StyledPart } from '../textRuns'
 import type { BacklogLine } from './useBacklogPanel'
 
-/** The player's messages that word a lock. */
-export type LockMessages = Pick<typeof playerMessages.en, 'gameModeLocked' | 'storyLocked'>
+/** The player's messages the screen words: a lock, and a page spoken by a character. */
+export type ScreenMessages = Pick<typeof playerMessages.en, 'gameModeLocked' | 'storyLocked' | 'spokenLine'>
 /** The words of the game's end, in the game's language. */
 export type EndMessages = Pick<typeof storyMessages.en, 'theEnd' | 'toBeContinued'>
 
@@ -33,7 +33,7 @@ export interface PlayerScreenDependencies {
     isMissingChapters: () => boolean
     /** The endings this profile has reached over every playthrough. */
     endingIdsReached: () => readonly string[]
-    lockMessages: () => LockMessages
+    screenMessages: () => ScreenMessages
     endMessages: () => EndMessages
 }
 
@@ -143,8 +143,8 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
         const lock = playback.lock.value
 
         return lock === null ? null
-            : lock === 'gameMode' ? dependencies.lockMessages().gameModeLocked
-                : dependencies.lockMessages().storyLocked(snapshot.value.stage.noGoingBack === 'untilEnding')
+            : lock === 'gameMode' ? dependencies.screenMessages().gameModeLocked
+                : dependencies.screenMessages().storyLocked(snapshot.value.stage.noGoingBack === 'untilEnding')
     })
 
     const speakerName = computed(() => page.value?.speakerId == null ? null : characterName(page.value.speakerId))
@@ -181,7 +181,7 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
 
         switch (step.type) {
             case 'page':
-                return speakerName.value === null ? step.page.text : `${speakerName.value}: ${step.page.text}`
+                return speakerName.value === null ? step.page.text : dependencies.screenMessages().spokenLine(speakerName.value, step.page.text)
             case 'choice':
                 return step.choice.options.map(option => option.text).join(' / ')
             case 'ask':

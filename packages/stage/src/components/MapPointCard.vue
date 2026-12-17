@@ -8,13 +8,12 @@ import type { MapCard } from '../map/useMapLabels'
 
 /**
  * What a point's card holds: its chapter and decision, its options, the values the journal showed
- * there (`values`, over the card while `isValuesShown`) and the way to play from it. Its buttons take
+ * there (`card.values`, over the card while `isValuesShown`) and the way to play from it. Its buttons take
  * the card's `tabIndex`.
  */
 const props = defineProps<{
     card: Extract<MapCard, { type: 'point' }>
     tabIndex: 0 | -1
-    values: string | undefined
     isValuesShown: boolean
 }>()
 const emit = defineEmits<{
@@ -42,7 +41,7 @@ const valuesId = computed(() => `map-values-${props.card.node.key}`)
         class="values"
         :style="{ top: `${HEADER_HEIGHT}px` }"
         @click="emit('hideValues')"
-    >{{ values }}</p>
+    >{{ card.values }}</p>
     <ul class="options">
         <li
             v-for="option in card.options"
@@ -68,7 +67,7 @@ const valuesId = computed(() => `map-values-${props.card.node.key}`)
     </ul>
     <!-- After the options, in the order Tab goes through a card's buttons; drawn in its corner all the same. -->
     <button
-        v-if="values !== undefined"
+        v-if="card.values !== undefined"
         class="values-button"
         :tabindex="tabIndex"
         :aria-label="text.showValues"

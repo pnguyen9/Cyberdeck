@@ -15,6 +15,8 @@ const en = {
     journalEmpty: 'Nothing yet.',
     /** The name of full-screen text, for a screen reader reaching it with the focus. */
     storyText: 'Story text',
+    /** A page as a screen reader announces it: who speaks, then what they say. */
+    spokenLine: (speaker: string, text: string) => `${speaker}: ${text}`,
     endingsReached: (reached: number, total: number) => `Endings reached: ${String(reached)} of ${String(total)}`,
     stateDecisions: 'Decisions',
     stateCounters: 'Counters',
@@ -83,6 +85,7 @@ const fr: PlayerMessages = {
     menuButton: running => running === 'auto' ? 'Menu, lecture automatique en cours' : running === 'skip' ? 'Menu, passage du texte lu en cours' : 'Menu',
     journal: 'Journal',
     storyText: 'Texte de l’histoire',
+    spokenLine: (speaker, text) => `${speaker}\u00a0: ${text}`,
     journalEmpty: 'Rien pour l’instant.',
     endingsReached: (reached, total) => `Fins atteintes\u00a0: ${String(reached)} sur ${String(total)}`,
     stateDecisions: 'Décisions',
