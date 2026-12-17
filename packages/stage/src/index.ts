@@ -4,6 +4,8 @@ import './textStyles.css'
 import './stageLook.css'
 // The fonts of the story's text, bundled: the text box's and the plainer one a player may choose.
 import './fonts/textFonts.css'
+// The apps' own look behind their screens, and a look's swatch.
+import './look/appLook.css'
 
 export { default as PlayerView } from './components/PlayerView.vue'
 export { describeInput } from './input/bindings'
@@ -75,15 +77,15 @@ export { removeSplash } from './app/splash'
 export { injectProvided, INSIDE_APP } from './app/provided'
 export { defaultPlayerSettings, type PlayerSettings } from './settings/playerSettings'
 export { createStorageSettingsStore } from './platform/storageSettingsStore'
+export { createStorageLanguageChoices } from './platform/storageLanguageChoices'
 export { default as AppLookButton } from './look/AppLookButton.vue'
 export { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from './settings/lessMotion'
 export {
     localeOfChoice,
     provideLocale,
-    readLanguageChoice,
     useLocale,
     useMessages,
-    writeLanguageChoice,
     type LanguageChoice,
+    type LanguageChoiceStore,
     type Locale,
 } from './i18n/locale'

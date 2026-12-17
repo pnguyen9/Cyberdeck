@@ -1,13 +1,13 @@
-import { injectProvided, INSIDE_APP, readLanguageChoice, writeLanguageChoice, type LanguageChoice } from '@cyberdeck/stage'
+import { injectProvided, INSIDE_APP, type LanguageChoice, type LanguageChoiceStore } from '@cyberdeck/stage'
 import { provide, ref, watch, type InjectionKey, type Ref } from 'vue'
 
 const STORAGE_KEY = 'cyberdeck:language'
 
-/** The language the author chose for Cyberdeck, or the system's. Kept in a `Storage` (`localStorage`). */
-export function createLanguageChoice(getStorage: () => Storage): Ref<LanguageChoice> {
-    const choice = ref<LanguageChoice>(readLanguageChoice(getStorage, STORAGE_KEY))
+/** The language the author chose for Cyberdeck, or the system's, kept in `store`. */
+export function createLanguageChoice(store: LanguageChoiceStore): Ref<LanguageChoice> {
+    const choice = ref<LanguageChoice>(store.read(STORAGE_KEY))
 
-    watch(choice, value => writeLanguageChoice(getStorage, STORAGE_KEY, value))
+    watch(choice, value => store.write(STORAGE_KEY, value))
     return choice
 }
 

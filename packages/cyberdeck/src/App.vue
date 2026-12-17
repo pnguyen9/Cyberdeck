@@ -18,6 +18,7 @@ import {
     createBrowserTextboxLayout,
     createSampleLoader,
     createSpriteFeet,
+    createStorageLanguageChoices,
     createStorageSaveStore,
     createStorageSettingsStore,
     currentDate,
@@ -101,7 +102,7 @@ const openProjectId = ref<string | null>(null)
 provideEditorSettings(createEditorSettings(() => window.localStorage))
 
 /** Every screen below speaks it, the preview's player included. */
-const languageChoice = createLanguageChoice(() => window.localStorage)
+const languageChoice = createLanguageChoice(createStorageLanguageChoices(() => window.localStorage))
 
 provideLanguageChoice(languageChoice)
 const locale = computed(() => localeOfChoice(languageChoice.value, page.system.languages))

@@ -166,6 +166,6 @@ export function placeDescriber(
 }
 
 /** `Chapter 2 — Rooftop`, `Scene: Caught`, `Untitled chapter`. */
-export function documentLabel(document: ChapterDocument, project: ProjectDocument, words: StoryWords): string {
+function documentLabel(document: ChapterDocument, project: ProjectDocument, words: StoryWords): string {
     return project.sceneOrder.includes(document.id) ? words.scene(document.title ?? '') : document.title ?? words.untitledChapter
 }

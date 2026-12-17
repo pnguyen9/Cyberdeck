@@ -2797,3 +2797,17 @@ One line per task, added in the task's own commit.
 - Gate audit #7 done (this commit): not clean, tasks K1–K4 recorded above (stage presenters importing platform
   stores, Datajack profile storage without the refused-storage helpers, storyboard and library presenter wiring in
   the view and copied by the test harnesses, untested presenter logic). Next: K1.
+- K1 done (this commit): the stage's inner layers import nothing from `platform/`; its stores stay there
+  and are given. `look/appLookState.ts` holds the `KeptLook` record and an `AppLookStore` port, and its
+  `AppLookSurroundings` take a `lookStore(key)`; `AppPage` carries it (`createBrowserAppPage` builds it from
+  `createAppLookStore` and `localStorage`) and `provideApp` passes it on. `i18n/locale.ts` holds a `LanguageChoiceStore`
+  port (`isKept`, `read`, `write`) in place of `readLanguageChoice`/`writeLanguageChoice`; its browser adapter is
+  `platform/storageLanguageChoices.ts` `createStorageLanguageChoices(getStorage)`, exported from the index and given by
+  the Cyberdeck and Datajack roots (`App.vue`) to their `createLanguageChoice(store, …)`; Datajack's profile check uses
+  `store.isKept` (desktop has no caller). Cosmetic: `look/appLook.css` is imported in `stage/src/index.ts` beside the
+  other stylesheets; core's `documentLabel` is private to `project/nameIndex.ts`. Behaviour unchanged. Tests: 2121 (3
+  new: the storage language choices read back, unspoken and refusing; Cyberdeck's language choice tested with a
+  stand-in store). Typecheck passes; `npm run lint` 0 warnings. Web checks pass (14 run, port offset 7): app-look,
+  editor-web, french, game-settings, interface-size, languages, library-header, library-per-profile, library-settings,
+  looks-auto-saves, menu-buttons, player-settings, profiles-web, samples-shelf; desktop checks pass: cyberdeck-desktop,
+  library-per-profile-desktop, profiles-desktop. Next: K2.

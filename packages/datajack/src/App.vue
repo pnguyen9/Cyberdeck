@@ -16,6 +16,7 @@ import {
     createBrowserStagePictures,
     createSampleLoader,
     createSpriteFeet,
+    createStorageLanguageChoices,
     currentDate,
     desktopBridgeAt,
     LESS_MOTION,
@@ -116,7 +117,7 @@ const { profile, entering, isLoading, saveStore, openLast, choose, switchProfile
  * Every screen below speaks the profile's language, the game's settings included. The profiles
  * screen speaks the last language chosen.
  */
-const languageChoice = createLanguageChoice(() => window.localStorage, () => profile.value?.id ?? null)
+const languageChoice = createLanguageChoice(createStorageLanguageChoices(() => window.localStorage), () => profile.value?.id ?? null)
 const locale = computed(() => localeOfChoice(languageChoice.value, page.system.languages))
 
 provideLocale(locale)

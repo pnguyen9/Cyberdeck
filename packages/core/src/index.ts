@@ -128,7 +128,6 @@ export { renameProject, setShown, setShownEndings, shownWhen, updateDetails } fr
 export { setDrawnFacing, setFraming, setNameColor } from './project/characterEdits'
 export { unusedAssetIds, withoutAssets } from './project/assetEdits'
 export {
-    documentLabel,
     homeOf,
     indexNames,
     placeDescriber,

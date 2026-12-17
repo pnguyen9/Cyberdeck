@@ -1,12 +1,25 @@
 import { computed, provide, readonly, shallowRef, watch, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 import { injectProvided, INSIDE_APP } from '../app/provided'
-import './appLook.css'
 import type { ScheduledTask, Scheduler } from '../playback/timers'
 import { lookContrasts, presetOf, PRESET_LOOKS, shownLook, type AppLook, type Corners, type LookContrasts, type LookPreset, type ShownLook } from './appLook'
-import { createAppLookStore, type KeptLook } from '../platform/appLookStore'
 
 /** Shows a look on the page: `createBrowserShowLook` in the browser. */
 export type ShowLook = (shown: ShownLook) => void
+
+/** The look chosen, and the last look the person made their own, to come back to after trying a preset. */
+export interface KeptLook {
+    look: AppLook
+    custom: AppLook | null
+}
+
+/** A look kept under one key: `createAppLookStore` in the browser. A look that cannot be read reads as the default. */
+export interface AppLookStore {
+    /** Whether a look is kept under its key, readable or not. */
+    isKept: () => boolean
+    read: () => KeptLook
+    /** Whether the look could be written. */
+    write: (kept: KeptLook) => boolean
+}
 
 /** The look chosen, the last look made one's own (null before any), which a sixth choice brings back, and the commands changing them. */
 export interface AppLookState {
@@ -32,7 +45,8 @@ const WRITE_DELAY_MILLISECONDS = 400
 
 /** Where the look is kept and shown, and the page's events its writing follows. */
 export interface AppLookSurroundings {
-    storage: () => Storage
+    /** Where the look is kept under each of its keys. */
+    lookStore: (key: string) => AppLookStore
     showLook: ShowLook
     scheduler: Scheduler
     /** Calls back when the page is being closed. */
@@ -40,9 +54,9 @@ export interface AppLookSurroundings {
 }
 
 /** The look kept under the first of `keys` holding one, and the look of one's own: the look itself when it is no preset. */
-function readFirstKept(storage: () => Storage, keys: readonly string[]): KeptLook {
-    const key = keys.find(candidate => createAppLookStore(storage, candidate).isKept())
-    const kept = createAppLookStore(storage, key ?? keys[0] ?? '').read()
+function readFirstKept(lookStore: (key: string) => AppLookStore, keys: readonly string[]): KeptLook {
+    const key = keys.find(candidate => lookStore(candidate).isKept())
+    const kept = lookStore(key ?? keys[0] ?? '').read()
 
     return { look: kept.look, custom: kept.custom ?? (presetOf(kept.look) === null ? kept.look : null) }
 }
@@ -54,12 +68,12 @@ function readFirstKept(storage: () => Storage, keys: readonly string[]): KeptLoo
  * switches profile, the look is read again from the new ones and written under all of them.
  */
 export function createAppLookState(
-    { storage, showLook, scheduler, onPageHide }: AppLookSurroundings,
+    { lookStore, showLook, scheduler, onPageHide }: AppLookSurroundings,
     keys: string | (() => readonly string[]),
 ): AppLookState {
     const keysNow = typeof keys === 'string' ? () => [keys] : keys
     let writtenTo = keysNow()
-    const kept = readFirstKept(storage, writtenTo)
+    const kept = readFirstKept(lookStore, writtenTo)
     const look = shallowRef<AppLook>(kept.look)
     const custom = shallowRef<AppLook | null>(kept.custom)
     const contrasts = shallowRef(lookContrasts(kept.look))
@@ -67,7 +81,7 @@ export function createAppLookState(
     const write = () => {
         writeTimer?.cancel()
         writeTimer = undefined
-        writtenTo.forEach(key => createAppLookStore(storage, key).write({ look: look.value, custom: custom.value }))
+        writtenTo.forEach(key => lookStore(key).write({ look: look.value, custom: custom.value }))
     }
     const writeIfWaiting = () => {
         if (writeTimer !== undefined) {
@@ -94,7 +108,7 @@ export function createAppLookState(
     watch(() => keysNow().join('\n'), () => {
         writeIfWaiting()
         writtenTo = keysNow()
-        const next = readFirstKept(storage, writtenTo)
+        const next = readFirstKept(lookStore, writtenTo)
 
         custom.value = next.custom
         look.value = next.look

@@ -1,6 +1,6 @@
 import { inject, provide, readonly, ref, type InjectionKey, type Ref } from 'vue'
 import type { Locale } from '../i18n/locale'
-import { provideAppLook, type ShowLook } from '../look/appLookState'
+import { provideAppLook, type AppLookStore, type ShowLook } from '../look/appLookState'
 import type { Scheduler } from '../playback/timers'
 import { provideFocusedElement, type FocusedElement } from './focusedElement'
 import { provideFullscreen, type FullscreenPort } from './fullscreen'
@@ -32,8 +32,8 @@ export function aboutLinksOf(links: AboutLinks, how: HowItRuns): AboutLinks {
 /** What the application's root reads of the page it runs in: `createBrowserAppPage` in the browser. */
 export interface AppPage {
     howItRuns: HowItRuns
-    /** Where the application's look is kept. */
-    storage: () => Storage
+    /** Where the application's look is kept, under each of its keys. */
+    lookStore: (key: string) => AppLookStore
     /** Gives the page the language its screens speak. */
     showLanguage: (locale: Locale) => void
     /** How the application's look is shown on the page. */
@@ -167,7 +167,7 @@ export function provideApp(options: AppOptions): AboutApp {
     provideFocusedElement(page.focusedElement)
     provideObserveSize(page.observeSize)
     provideAppLook(
-        { storage: page.storage, showLook: page.showLook, scheduler: options.scheduler, onPageHide: page.onPageHide },
+        { lookStore: page.lookStore, showLook: page.showLook, scheduler: options.scheduler, onPageHide: page.onPageHide },
         options.lookKeys ?? `${options.name.toLowerCase()}:look`,
     )
     return about

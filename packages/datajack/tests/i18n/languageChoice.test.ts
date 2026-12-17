@@ -1,3 +1,4 @@
+import { createStorageLanguageChoices } from '@cyberdeck/stage'
 import { nextTick, ref } from 'vue'
 import { describe, expect, it } from 'vitest'
 import { createLanguageChoice } from '../../src/i18n/languageChoice'
@@ -6,29 +7,29 @@ import { memoryStorage } from '../memoryStorage'
 
 describe("the player's language", () => {
     it("is the system's until the player picks one", () => {
-        expect(createLanguageChoice(memoryStorage).value).toBe('system')
+        expect(createLanguageChoice(createStorageLanguageChoices(memoryStorage)).value).toBe('system')
     })
 
     it('is kept under the device\'s key without a profile, and read back at the next start', async () => {
         const storage = memoryStorage()
-        const choice = createLanguageChoice(() => storage)
+        const choice = createLanguageChoice(createStorageLanguageChoices(() => storage))
 
         choice.value = 'fr'
         await nextTick()
 
         expect(storage.getItem(LANGUAGE_KEY)).toBe('fr')
         expect(LANGUAGE_KEY).toBe('datajack:language')
-        expect(createLanguageChoice(() => storage).value).toBe('fr')
+        expect(createLanguageChoice(createStorageLanguageChoices(() => storage)).value).toBe('fr')
     })
 
     it("falls back to the system's when what is stored is no language we speak, or cannot be read", () => {
         const storage = memoryStorage()
 
         storage.setItem(LANGUAGE_KEY, 'de')
-        expect(createLanguageChoice(() => storage).value).toBe('system')
-        expect(createLanguageChoice(() => {
+        expect(createLanguageChoice(createStorageLanguageChoices(() => storage)).value).toBe('system')
+        expect(createLanguageChoice(createStorageLanguageChoices(() => {
             throw new Error('Blocked')
-        }).value).toBe('system')
+        })).value).toBe('system')
     })
 
     it("is each profile's own, one that never chose taking the device's, the profiles screen speaking the last profile's", async () => {
@@ -36,7 +37,7 @@ describe("the player's language", () => {
 
         storage.setItem(LANGUAGE_KEY, 'fr')
         const profileId = ref<string | null>(null)
-        const choice = createLanguageChoice(() => storage, () => profileId.value)
+        const choice = createLanguageChoice(createStorageLanguageChoices(() => storage), () => profileId.value)
 
         expect(choice.value).toBe('fr')
 

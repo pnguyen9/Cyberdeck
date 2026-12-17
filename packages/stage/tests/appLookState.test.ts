@@ -15,7 +15,7 @@ function fakePage() {
     const pageHidden: Array<() => void> = []
     const shown: ShownLook[] = []
     const surroundings: AppLookSurroundings = {
-        storage: () => storage,
+        lookStore: key => createAppLookStore(() => storage, key),
         showLook: look => shown.push(look),
         scheduler: timers.scheduler,
         onPageHide: callback => pageHidden.push(callback),

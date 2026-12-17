@@ -5,6 +5,7 @@ import { operatingSystemOf } from '../app/system'
 import { isPlainKeyPress } from '../input/bindings'
 import type { KeyPress } from '../input/usePlayerInput'
 import type { PlayerPagePort, PressedInput } from '../player/playerPage'
+import { createAppLookStore } from './appLookStore'
 import { createBrowserFullscreen } from './browserFullscreen'
 import { createBrowserShowLook } from './browserLook'
 import { browserFocusedElement, browserObserveSize, browserPageKeys } from './browserScreen'
@@ -28,7 +29,7 @@ function howThisPageRuns(hasDesktopBridge: boolean): HowItRuns {
 export function createBrowserAppPage(hasDesktopBridge: boolean): AppPage {
     return {
         howItRuns: howThisPageRuns(hasDesktopBridge),
-        storage: () => window.localStorage,
+        lookStore: key => createAppLookStore(() => window.localStorage, key),
         showLanguage: locale => {
             document.documentElement.lang = locale
         },
