@@ -3220,3 +3220,12 @@ One line per task, added in the task's own commit.
   Web checks pass (port offset 7): profile-pin, profiles-web, profile-export, library-web, library-per-profile,
   samples-shelf; desktop profiles-desktop, profile-export-desktop pass. For audit #11: `SAMPLES_KEY` stays in model
   `sampleShelf.ts` beside the record's type, though only `library/sampleRecord.ts` reads it. Next: N3.
+- N3 done (this commit): `packages/desktop/tests/invoke.test.ts` covers `createInvoke` with a fake bridge (the call
+  passed through with its answer, Electron's channel prefix dropped with and without « Error: », a non-Error
+  rethrown as `String(error)`) and `parseDocument` (null for null and for bad JSON, the value otherwise).
+  `checks/run.mjs` checks the asked names against the check files before importing or running any: names matching
+  none are listed (« No check named … ») and the run exits 1; an empty request keeps its behaviour. Tests: 2175;
+  typecheck passes; `npm run lint` 0 warnings. Checks (port offset 7): `npm run checks -- docx dcox` exits 1 at once
+  naming `dcox`; docx passes; desktop cyberdeck-desktop passes. For audit #11: the non-Error test types its string
+  as `Error` (`as unknown as Error`) to satisfy `prefer-promise-reject-errors`, as the other desktop fakes cast
+  their bridge. Next: N4.

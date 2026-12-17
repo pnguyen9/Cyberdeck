@@ -29,11 +29,20 @@ const DESKTOP_APPS = {
 
 const isDesktopRun = process.argv.includes('--desktop')
 const asked = process.argv.slice(2).filter(argument => argument !== '--desktop')
+const checkNames = readdirSync(checksFolder)
+    .filter(candidate => candidate.endsWith('.check.mjs'))
+    .map(fileName => fileName.slice(0, -'.check.mjs'.length))
+    .sort()
+const unknownNames = asked.filter(name => !checkNames.includes(name))
+
+if (unknownNames.length > 0) {
+    console.error(`No check named ${unknownNames.join(', ')}`)
+    process.exit(1)
+}
 const checks = []
 
-for (const fileName of readdirSync(checksFolder).filter(candidate => candidate.endsWith('.check.mjs')).sort()) {
-    const name = fileName.slice(0, -'.check.mjs'.length)
-    const module = await import(pathToFileURL(join(checksFolder, fileName)).href)
+for (const name of checkNames) {
+    const module = await import(pathToFileURL(join(checksFolder, `${name}.check.mjs`)).href)
     const app = module.app ?? 'cyberdeck'
     const isDesktop = app in DESKTOP_APPS
 
