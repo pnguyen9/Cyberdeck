@@ -1,8 +1,9 @@
 // Depth in the preview: a character near is larger and in front, one far smaller and behind; a move
 // may change the depth alone. Full body, sizes change around the feet, the lowest drawn row of the
-// picture: two sprites with room under their feet, one near and one far, stand on the same line.
+// picture: two sprites with room under their feet, one near and one far, stand on the same line, each
+// centred on its place.
 import { mkdirSync, writeFileSync } from 'node:fs'
-import { createProjectWithStory } from './harness.mjs'
+import { createProjectWithStory, offCentre } from './harness.mjs'
 
 const STORY = `[enter: marie left near] [enter: jules right far]
 Both of them.
@@ -72,6 +73,7 @@ export default async function check(page, { url, output }) {
         },
         [line, line],
     )
+    await page.checkSoon('near and far, each sprite centred on its place', () => offCentre(page), { marie: 0, jules: 0 })
     await page.screenshot('depth')
     await page.press(' ')
     await page.press(' ')

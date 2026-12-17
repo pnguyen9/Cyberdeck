@@ -87,14 +87,14 @@ describe('the picture of the stage', () => {
         expect(inTheMiddle).toMatchObject({ mirroredAround: null })
     })
 
-    it('stands a nearer sprite a little left of its place and a farther one a little right, as the stage does', () => {
+    it('centres a nearer or farther sprite on its place, as the stage does', () => {
         const sizes = { 'calm.png': { width: 400, height: 600 } }
         const [, near] = layoutOf({ characters: [character({ depth: 'near', facing: 'right' })] }, sizes)
         const [, far] = layoutOf({ characters: [character({ depth: 'far' })] }, sizes)
 
-        // Moved back by half its 400 pixels from 480, then grown around the middle of that box.
-        expect(near).toMatchObject({ x: 180, width: 500, mirroredAround: 430 })
-        expect(far).toMatchObject({ x: 380, width: 300 })
+        // Its middle at 480, a quarter of the stage's 1920 pixels, whatever its width at its depth.
+        expect(near).toMatchObject({ x: 230, width: 500, mirroredAround: 480 })
+        expect(far).toMatchObject({ x: 330, width: 300 })
     })
 
     it('dims a far sprite as the stage does', () => {

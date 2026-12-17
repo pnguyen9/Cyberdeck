@@ -170,7 +170,8 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
   isolation: isolate;
 }
 
-/* `left` is the character's centre. Moves glide over the duration the stage state gives. */
+/* `left` is the character's centre at every depth: `translate` centres the box before `scale` grows it around
+   its middle, and the slides move `transform` alone. Moves glide over the duration the stage state gives. */
 .character {
   position: absolute;
   bottom: 0;
@@ -178,7 +179,7 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  transform: translateX(-50%);
+  translate: -50% 0;
   transform-origin: 50% 100%;
   transition-property: left, scale, filter;
   transition-timing-function: ease-in-out;

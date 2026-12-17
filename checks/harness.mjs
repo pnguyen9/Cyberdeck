@@ -518,6 +518,19 @@ export async function openElectron(outputDirectory, port, { electron, appFolder,
     return page
 }
 
+/** How far each sprite's middle stands from its character's place, in stage pixels, within a pixel as 0. */
+export function offCentre(page) {
+    return page.evaluate(`(() => {
+    const stage = document.querySelector('.viewport .stage').getBoundingClientRect()
+    return Object.fromEntries([...document.querySelectorAll('.viewport .character')].map(character => {
+      const sprite = character.querySelector('.sprite')
+      const box = sprite.getBoundingClientRect()
+      const offset = (box.left + box.width / 2 - stage.left) / stage.width * 1920 - parseFloat(character.style.left) / 100 * 1920
+      return [sprite.getAttribute('alt').split(',')[0], Math.abs(offset) <= 1 ? 0 : Math.round(offset)]
+    }))
+  })()`)
+}
+
 /** Creates a project from the projects page, leaving its Import tab open. */
 export async function createProject(page, url, name) {
     await page.navigate(url)

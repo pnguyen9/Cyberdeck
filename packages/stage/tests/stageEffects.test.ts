@@ -18,8 +18,8 @@ describe('a character\'s entrance and exit', () => {
         const fromLeft = entranceAnimation(animation('slide-from-left'))?.keyframes
         const fromRight = entranceAnimation(animation('slide-from-right'))?.keyframes
 
-        expect(fromLeft).toEqual([{ transform: 'translateX(calc(-50% - 1920px))' }, { transform: 'translateX(-50%)' }])
-        expect(fromRight).toEqual([{ transform: 'translateX(calc(-50% + 1920px))' }, { transform: 'translateX(-50%)' }])
+        expect(fromLeft).toEqual([{ transform: 'translateX(-1920px)' }, { transform: 'none' }])
+        expect(fromRight).toEqual([{ transform: 'translateX(1920px)' }, { transform: 'none' }])
     })
 
     it('leaves by playing the way in backwards, gathering speed', () => {

@@ -81,11 +81,9 @@ function filtersOf(...filters: string[]): string {
 }
 
 /**
- * A sprite at its depth, dimmed when far and tinted with the stage. The stage moves the character's
- * box back by half its width (its `transform`) and then grows or shrinks it (its `scale`) around a
- * point of the box as first placed, its middle at its growth height: a character nearer or farther
- * than the middle depth stands a little off its place, as on the stage. The tint covers all the
- * characters at once there and each one here, the same wherever they do not overlap.
+ * A sprite at its depth, centred on its place, grown or shrunk around its growth height, dimmed when
+ * far and tinted with the stage. The tint covers all the characters at once there and each one here,
+ * the same wherever they do not overlap.
  */
 function spriteStep(
     onStage: StageState['characters'][number],
@@ -101,7 +99,7 @@ function spriteStep(
     const { scale, filter } = DEPTHS[onStage.depth]
     const left = onStage.x / 100 * STAGE_WIDTH
     const width = box.width * scale
-    const drawnLeft = left + box.width / 2 - width
+    const drawnLeft = left - width / 2
     const facing = effectiveFacing(onStage)
     const drawnFacing = catalog.drawnFacing(onStage.characterId)
     const isMirrored = drawnFacing !== null && facing !== null && facing !== drawnFacing
@@ -113,7 +111,7 @@ function spriteStep(
         y: box.top + box.height * growth * (1 - scale),
         width,
         height: box.height * scale,
-        mirroredAround: isMirrored ? drawnLeft + width / 2 : null,
+        mirroredAround: isMirrored ? left : null,
         filter: filtersOf(filter, tint),
     }
 }

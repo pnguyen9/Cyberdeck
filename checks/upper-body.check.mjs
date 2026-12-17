@@ -1,7 +1,7 @@
 // Upper-body characters, chosen in Cast & files: drawn at their set height, taller than the stage and
 // past its bottom; `near` zooms on the face, the head staying where it was, and `far` shrinks from the
-// stage's bottom edge, nothing floating above it; a character drawn full body as before.
-import { createProjectWithStory, pause } from './harness.mjs'
+// stage's bottom edge, nothing floating above it; a character drawn full body as before; both centred on their place.
+import { createProjectWithStory, offCentre, pause } from './harness.mjs'
 
 const STORY = `[enter: marie left]
 [enter: jules right]
@@ -63,5 +63,6 @@ export default async function check(page, { url, assets }) {
         Math.abs((second.marie?.top ?? 0) - (first.marie?.top ?? 0)) < 60 && (second.marie?.height ?? 0) > 1600,
         true,
     )
+    await page.checkSoon('near and far, each sprite centred on its place', () => offCentre(page), { marie: 0, jules: 0 })
     await page.screenshot('upper-body')
 }

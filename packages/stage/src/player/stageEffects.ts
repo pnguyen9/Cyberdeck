@@ -71,11 +71,14 @@ export function stageEffectOf(cue: StageEffectCue, lessMotion: boolean): StageEf
     return animation === null ? null : { layer: 'scene', animation }
 }
 
-/** Far enough for a character to start or end outside the stage, wherever it stands. */
+/**
+ * Far enough for a character to start or end outside the stage, wherever it stands. A slide moves the
+ * character's `transform` alone: its centring (`translate`) and its depth (`scale`) stay as they are.
+ */
 const SLIDE_DISTANCE = '1920px'
-const AT_PLACE = 'translateX(-50%)'
-const FROM_LEFT = `translateX(calc(-50% - ${SLIDE_DISTANCE}))`
-const FROM_RIGHT = `translateX(calc(-50% + ${SLIDE_DISTANCE}))`
+const AT_PLACE = 'none'
+const FROM_LEFT = `translateX(-${SLIDE_DISTANCE})`
+const FROM_RIGHT = `translateX(${SLIDE_DISTANCE})`
 
 /** Keyframes of an animation as it plays on entrance. Exits play them backwards. */
 function keyframesOf(animation: ResolvedAnimation): Keyframe[] | null {

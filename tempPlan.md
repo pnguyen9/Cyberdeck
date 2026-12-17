@@ -654,6 +654,16 @@ The "◆ if" / "◆ end" block labels in StoryTree stay English (script words, d
   dimmed as on the stage (`DEPTHS` filter), and any other difference between the live stage and the picture
   (background fit, illustration, cover, mirroring, sprite feet) fixed in the pure tested layout; the adapter only
   replays the steps, a filter part of a step; values from the shared tables only.
+- I9 (S, decided by the maintainer on 2026-12-17). Sprites sit centred on the x the author gave them, at every depth:
+  on the live stage, `scale` applied after `transform: translateX(-50%)` put a near sprite about an eighth of its
+  width left of its x and a far one as much right, by accident, and I8's save picture copied it. The stage centres
+  through the CSS `translate` property, the slides move `transform` alone, and the picture layout drops the copied
+  offset; measured in Chromium at rest, while sliding in and out and while turning over.
+- I10 (S). Name plate fixed by default, asked by the maintainer 2026-12-17 (the plate sliding after each speaker is
+  tiring to follow): `namePlateMotion` defaults to `'fixed'` in `stage/src/settings/playerSettings.ts` (place stays
+  `'left'`). Check how stored player settings and a game's own defaults are read: a player who never chose keeps no
+  stored value and gets the new default; one who chose slide keeps it. Update checks and guide wording that assume
+  sliding; CHANGELOG line.
 
 Judged acceptable by the reviewers: views building small adapters over their own template refs and passing them to the
 presenter; core's archive using `crypto.subtle.digest` and the compression streams (deterministic, in browsers and Node
@@ -2569,3 +2579,22 @@ One line per task, added in the task's own commit.
   checks run on this PC after all (`DISPLAY=:0`, `CHROME` set to the portable Chromium for those building a game
   first): cyberdeck-desktop, library-desktop, library-per-profile-desktop, profiles-desktop, profile-export-desktop
   and video-desktop pass, so the "other computer" requirement for desktop checks is lifted. 1049 tests.
+- I9 done (this commit): sprites stand centred on the x the author gave them at every depth, on the live stage and in
+  the save picture. A change of behaviour for the next CHANGELOG: near and far characters in existing games move by
+  about an eighth of their width, to the position the author gave. In `StageView.vue`, `.character` centres through
+  `translate: -50% 0`, so `scale` grows the centred box around its middle; the slides in `player/stageEffects`
+  move `transform` alone (`translateX(±1920px)` to `none`), the depth still scaling them; mirroring (`scaleX(-1)` on
+  the picture) and turning (`scaleX` on the turning wrapper) stay inside the centred box; the growth origin from
+  `growthOrigin` keeps its horizontal 50%. `player/stagePictureLayout` drops the offset I8 copied (a sprite's left is
+  its x less half its drawn width, mirrored around its x). Measured in Chromium (sprites 500 to 800 pixels wide, near
+  1.25, far 0.75, full body and upper body, mirrored or not): before, a near sprite's middle stood 62.5 (full body,
+  500 wide) and 121.9 (upper body) pixels left of its x, a far one 87.5 and 162.5 right; after, 0 at rest, after the
+  slide-in, halfway through a turn and at the start of the slide-out, and halfway through a slide exactly the slide's
+  own `transform` times the depth's scale. The depth and upper-body checks now assert each sprite centred on its
+  place (`offCentre` in the harness); none asserted the old offset. Tests: 2083 (stageEffects' slide keyframes and the
+  picture's depths updated, none new). Typecheck passes; `npm run lint` 0 warnings. Web checks pass (18 run, port
+  offset 7): animated-picture, animations, author-css, depth, full-screen-text, illustrations, looks-auto-saves,
+  minigame-battle, minigame-blackjack, pictures-ready, preview-from, saves, scenes, screen-effects, stage-layers,
+  touch, turnover, upper-body; desktop checks cyberdeck-desktop and video-desktop pass. Left as it was: a slide's
+  1920 pixels are scaled by the depth, so a far character at the stage's far edge starts or ends its slide partly on
+  the stage. Next: I10, then gate audit #6.
