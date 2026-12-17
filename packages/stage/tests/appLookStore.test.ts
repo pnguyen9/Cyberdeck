@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_APP_LOOK, PRESET_LOOKS, type AppLook } from '../src/look/appLook'
-import { createAppLookStore } from '../src/look/appLookStore'
+import { createAppLookStore } from '../src/platform/appLookStore'
 import { memoryStorage } from './memoryStorage'
 
 describe('the look kept in a storage', () => {

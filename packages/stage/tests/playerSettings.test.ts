@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_BINDINGS } from '../src/input/bindings'
-import { createStorageSettingsStore, defaultPlayerSettings, drawnTextScale, parsePlayerSettings } from '../src/settings/playerSettings'
+import { createStorageSettingsStore } from '../src/platform/storageSettingsStore'
+import { defaultPlayerSettings, drawnTextScale, parsePlayerSettings } from '../src/settings/playerSettings'
 import { memoryStorage } from './memoryStorage'
 
 const defaults = defaultPlayerSettings(null)

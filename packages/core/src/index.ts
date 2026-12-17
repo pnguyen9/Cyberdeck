@@ -211,5 +211,6 @@ export {
 export { readTypedNumber, shownAmount, writtenAmount, type TypedNumberProblem } from './format/counterNumbers'
 export { projectFromGame } from './project/projectFromGame'
 export { required } from './required'
+export { isOneOf } from './isOneOf'
 export { isRecord } from './jsonValues'
 export { omit, withoutEntry } from './omit'

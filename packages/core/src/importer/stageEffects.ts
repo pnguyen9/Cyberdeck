@@ -1,6 +1,7 @@
 import type { FadeColor, FlashColor, ShakeStrength, TintName } from '../format/storyFormat'
 import type { StageHandler } from './stageInstruction'
 import { readEffectWords } from './stageWords'
+import { isOneOf } from '../isOneOf'
 
 const SHAKE_STRENGTHS: readonly ShakeStrength[] = ['light', 'strong']
 const FLASH_COLORS: readonly FlashColor[] = ['white', 'red', 'black']
@@ -50,7 +51,7 @@ const readTint: StageHandler = ({ text }) => {
     if (tint === 'none') {
         return { type: 'tint', tint: null }
     }
-    return (TINTS as readonly string[]).includes(tint) ? { type: 'tint', tint: tint as TintName } : null
+    return isOneOf(TINTS, tint) ? { type: 'tint', tint } : null
 }
 
 const readWait: StageHandler = ({ text }) => {

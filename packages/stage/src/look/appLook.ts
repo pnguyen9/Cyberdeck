@@ -1,3 +1,6 @@
+// Core's `isOneOf` entry alone: the web build's config loads this file in Node, which cannot read core's whole index.
+import { isOneOf } from '@cyberdeck/core/isOneOf'
+
 /**
  * The look of Cyberdeck's and Datajack's own screens: their colours, borders, background and font.
  * Never a game's: the stage a game plays on keeps its own colours and its author's CSS.
@@ -156,8 +159,8 @@ function normalised(look: AppLook): AppLook {
 export function parseAppLook(value: unknown): AppLook {
     const fields = typeof value === 'object' && value !== null && !Array.isArray(value) ? value as Record<string, unknown> : {}
     const colour = (field: unknown, fallback: string) => isHexColour(field) ? field.toLowerCase() : fallback
-    const oneOf = <T extends string>(choices: readonly T[], field: unknown, fallback: T): T =>
-        (choices as readonly unknown[]).includes(field) ? (field as T) : fallback
+    const oneOf = <Choice extends string>(choices: readonly Choice[], field: unknown, fallback: Choice): Choice =>
+        isOneOf(choices, field) ? field : fallback
     const savedCorners = Array.isArray(fields.corners) && fields.corners.length === 4 ? fields.corners : []
     const fallback = DEFAULT_APP_LOOK
 

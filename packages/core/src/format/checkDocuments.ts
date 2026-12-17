@@ -1,6 +1,7 @@
 import { isSupportedFormatVersion, type ChapterDocument, type Character, type ProjectDocument, type VideoClip } from './storyFormat'
 import { STYLE_PROPERTIES } from './textStyles'
 import { isRecord } from '../jsonValues'
+import { isOneOf } from '../isOneOf'
 import {
     array,
     boolean,
@@ -34,8 +35,7 @@ export function isPlainIdentifier(identifier: string): boolean {
  * without them.
  */
 const styleProperties: Check<(typeof STYLE_PROPERTIES)[number][]> = (value, path) =>
-    array(string)(value, path).filter((property): property is (typeof STYLE_PROPERTIES)[number] =>
-        (STYLE_PROPERTIES as readonly string[]).includes(property))
+    array(string)(value, path).filter(property => isOneOf(STYLE_PROPERTIES, property))
 
 const formatVersion: Check<string> = (value, path) =>
     isSupportedFormatVersion(string(value, path)) ? (value as string) : fail(path, 'a format version this player reads')

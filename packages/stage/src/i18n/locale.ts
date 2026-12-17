@@ -1,5 +1,6 @@
 import { computed, inject, provide, ref, type ComputedRef, type InjectionKey, type Ref } from 'vue'
-import { readStoredText, writeStoredText } from '../storedValues'
+import { isOneOf } from '@cyberdeck/core'
+import { readStoredText, writeStoredText } from '../platform/storedValues'
 
 /** The languages Cyberdeck and Datajack are written in. Another is one more table of messages per package. */
 export const LOCALES = ['en', 'fr'] as const
@@ -12,7 +13,7 @@ export const LOCALE_NAMES: Readonly<Record<Locale, string>> = { en: 'English', f
 export type LanguageChoice = Locale | 'system'
 
 export function isLocale(value: unknown): value is Locale {
-    return typeof value === 'string' && (LOCALES as readonly string[]).includes(value)
+    return isOneOf(LOCALES, value)
 }
 
 /** One of ours for a language tag, such as `fr` for `fr-CA`. Null for one we do not speak. */

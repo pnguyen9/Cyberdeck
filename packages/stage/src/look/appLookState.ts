@@ -3,7 +3,7 @@ import { injectProvided, INSIDE_APP } from '../app/provided'
 import './appLook.css'
 import type { ScheduledTask, Scheduler } from '../playback/timers'
 import { lookContrasts, presetOf, PRESET_LOOKS, shownLook, type AppLook, type Corners, type LookContrasts, type LookPreset, type ShownLook } from './appLook'
-import { createAppLookStore, type KeptLook } from './appLookStore'
+import { createAppLookStore, type KeptLook } from '../platform/appLookStore'
 
 /** Shows a look on the page: `createBrowserShowLook` in the browser. */
 export type ShowLook = (shown: ShownLook) => void

@@ -10,14 +10,13 @@ export { describeInput } from './input/bindings'
 export { keyboardLayoutPlugin, readKeyboardLayout, useKeyboardLayout, type KeyboardLayout } from './input/keyboardLayout'
 export {
     AUTOSAVE_SLOT,
-    createStorageSaveStore,
     MANUAL_SLOTS,
     PROGRESS_SLOT,
     slotsErased,
-    storageKeysStartingWith,
     type ErasedData,
     type SaveStore,
 } from './saveStore'
+export { createStorageSaveStore } from './platform/storageSaveStore'
 export type { Clock, NextFrame, ScheduledTask, Scheduler } from './playback/timers'
 export type { SaveFiles } from './player/useSaves'
 export type { SettingsOwner } from './player/playerOptions'
@@ -43,7 +42,15 @@ export { keysStartingWith, transactionRunner, type TransactionRun } from './plat
 export { createObjectUrlCache, type ObjectUrlCache, type ObjectUrls } from './platform/objectUrlCache'
 export { databaseOpener, type DatabaseShape, type OpeningFailures } from './platform/indexedDbOpening'
 export { desktopBridgeAt } from './platform/desktopBridge'
-export { readStoredJson, readStoredText, writeStoredJson, writeStoredText } from './storedValues'
+export {
+    readStoredJson,
+    readStoredText,
+    removeStored,
+    removeStoredStartingWith,
+    storageKeysStartingWith,
+    writeStoredJson,
+    writeStoredText,
+} from './platform/storedValues'
 export { default as MapView } from './components/MapView.vue'
 export { default as StagePicture } from './components/StagePicture.vue'
 export { default as SettingsScreen } from './components/SettingsScreen.vue'
@@ -66,7 +73,8 @@ export { useFullscreenPort, type FullscreenPort } from './app/fullscreen'
 export { useSystemFacts, type OperatingSystem } from './app/system'
 export { removeSplash } from './app/splash'
 export { injectProvided, INSIDE_APP } from './app/provided'
-export { createStorageSettingsStore, defaultPlayerSettings, type PlayerSettings } from './settings/playerSettings'
+export { defaultPlayerSettings, type PlayerSettings } from './settings/playerSettings'
+export { createStorageSettingsStore } from './platform/storageSettingsStore'
 export { default as AppLookButton } from './look/AppLookButton.vue'
 export { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from './settings/lessMotion'
 export {

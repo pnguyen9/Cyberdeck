@@ -1,5 +1,6 @@
 import type { AnimationKind, Depth, Facing } from '../format/storyFormat'
 import { normalizeName } from '../format/names'
+import { isOneOf } from '../isOneOf'
 import type { AnimationWords, PositionWord, StageVocabulary } from './stageInstruction'
 
 /**
@@ -17,8 +18,8 @@ export function readEffectWords<Name extends string>(
 
         if (duration !== null && read.durationMs === null) {
             read.durationMs = Number(duration[1]) * (duration[2] === 'ms' ? 1 : 1000)
-        } else if ((names as readonly string[]).includes(word) && read.name === null) {
-            read.name = word as Name
+        } else if (isOneOf(names, word) && read.name === null) {
+            read.name = word
         } else {
             return null
         }

@@ -1,4 +1,4 @@
-import { isRecord } from '@cyberdeck/core'
+import { isOneOf, isRecord } from '@cyberdeck/core'
 import {
     actionOf,
     DEFAULT_BINDINGS,
@@ -10,7 +10,6 @@ import {
     type PlayerAction,
 } from '../input/bindings'
 import type { KeyboardLayout } from '../input/keyboardLayout'
-import { readStoredJson, readStoredText, writeStoredJson } from '../storedValues'
 
 /** What a player chooses about how every game plays. */
 export interface PlayerSettings {
@@ -151,24 +150,18 @@ export function parsePlayerSettings(value: unknown, layout: KeyboardLayout | nul
         autoSpeed: isNumber(fields.autoSpeed) && fields.autoSpeed >= AUTO_SPEED_RANGE.slowest && fields.autoSpeed <= AUTO_SPEED_RANGE.fastest
             ? fields.autoSpeed
             : defaults.autoSpeed,
-        interfaceScale: (INTERFACE_SCALES as readonly unknown[]).includes(fields.interfaceScale)
-            ? (fields.interfaceScale as InterfaceScale)
-            : defaults.interfaceScale,
-        textScale: (TEXT_SCALES as readonly unknown[]).includes(fields.textScale) ? (fields.textScale as TextScale) : defaults.textScale,
+        interfaceScale: isOneOf(INTERFACE_SCALES, fields.interfaceScale) ? fields.interfaceScale : defaults.interfaceScale,
+        textScale: isOneOf(TEXT_SCALES, fields.textScale) ? fields.textScale : defaults.textScale,
         readableFont: fields.readableFont === true,
         strongContrast: fields.strongContrast === true,
         readAloud: fields.readAloud === true,
         untimedChoices: fields.untimedChoices === true,
         captions: fields.captions === true,
         namePlateMotion: namePlateMotionOf(fields, defaults.namePlateMotion),
-        namePlatePlace: (NAME_PLATE_PLACES as readonly unknown[]).includes(fields.namePlatePlace)
-            ? (fields.namePlatePlace as NamePlatePlace)
-            : defaults.namePlatePlace,
-        motion: (MOTION_CHOICES as readonly unknown[]).includes(fields.motion) ? (fields.motion as MotionChoice) : defaults.motion,
+        namePlatePlace: isOneOf(NAME_PLATE_PLACES, fields.namePlatePlace) ? fields.namePlatePlace : defaults.namePlatePlace,
+        motion: isOneOf(MOTION_CHOICES, fields.motion) ? fields.motion : defaults.motion,
         showKeys: fields.showKeys === true,
-        menuButtons: (MENU_BUTTONS as readonly unknown[]).includes(fields.menuButtons)
-            ? (fields.menuButtons as MenuButtons)
-            : defaults.menuButtons,
+        menuButtons: isOneOf(MENU_BUTTONS, fields.menuButtons) ? fields.menuButtons : defaults.menuButtons,
         menuFolded: fields.menuFolded === true,
         keysOnLayout: true,
         namePlateStaysByDefault: true,
@@ -179,10 +172,9 @@ export function parsePlayerSettings(value: unknown, layout: KeyboardLayout | nul
 /** The plate's motion as chosen, the default for one never chosen: a `slide` written while it was the default included. */
 function namePlateMotionOf(fields: Record<string, unknown>, fallback: NamePlateMotion): NamePlateMotion {
     const stored = fields.namePlateMotion
-    const isKnown = (NAME_PLATE_MOTIONS as readonly unknown[]).includes(stored)
     const isFormerDefault = stored === 'slide' && fields.namePlateStaysByDefault !== true
 
-    return isKnown && !isFormerDefault ? (stored as NamePlateMotion) : fallback
+    return isOneOf(NAME_PLATE_MOTIONS, stored) && !isFormerDefault ? stored : fallback
 }
 
 function parseBindings(saved: Record<string, unknown>, isOnUsKeys: boolean, defaults: Bindings): Bindings {
@@ -202,32 +194,6 @@ function parseBindings(saved: Record<string, unknown>, isOnUsKeys: boolean, defa
         action,
         chosen.get(action) ?? defaults[action].filter(input => actionOf(chosenBindings, input, action) === null),
     ])) as Record<PlayerAction, InputBinding[]>
-}
-
-/**
- * Settings kept in a `Storage` (`localStorage`) under one key. Unreadable or unwritable storage keeps
- * the defaults. The default inputs suit the player's keyboard, as `layout` tells it when read.
- */
-export function createStorageSettingsStore(storage: () => Storage, key: string, layout: () => KeyboardLayout | null) {
-    return {
-        read(): PlayerSettings {
-            return parsePlayerSettings(readStoredJson(storage, key), layout())
-        },
-        write(settings: PlayerSettings): boolean {
-            return writeStoredJson(storage, key, settings)
-        },
-        /** Whether settings were written here: a game without its own uses the profile's. */
-        has(): boolean {
-            return readStoredText(storage, key) !== null
-        },
-        remove() {
-            try {
-                storage().removeItem(key)
-            } catch {
-                // Storage refused: nothing was kept there to remove.
-            }
-        },
-    }
 }
 
 function isNumber(value: unknown): value is number {

@@ -1,6 +1,7 @@
 import { GAUGE_COLORS, GAUGE_PLACES } from '../format/storyFormat'
 import { isStageLock, PAGES_PER_SCREENFUL } from '../runtime/stageState'
 import { isRecord, isString } from '../jsonValues'
+import { isOneOf } from '../isOneOf'
 import type { SaveData } from './saveData'
 
 /** Far beyond the small picture a player draws. A save that would carry anything bigger is refused. */
@@ -90,8 +91,8 @@ function isSavedCharacter(character: unknown): boolean {
 function isSavedGauge(gauge: unknown): boolean {
     return isRecord(gauge) && isString(gauge.counter)
     && ((typeof gauge.of === 'number' && Number.isFinite(gauge.of)) || (isRecord(gauge.of) && isString(gauge.of.counter)))
-    && (GAUGE_PLACES as readonly unknown[]).includes(gauge.place)
-    && isAbsentOr(gauge.color, color => (GAUGE_COLORS as readonly unknown[]).includes(color))
+    && isOneOf(GAUGE_PLACES, gauge.place)
+    && isAbsentOr(gauge.color, color => isOneOf(GAUGE_COLORS, color))
     && isAbsentOr(gauge.numbers, numbers => numbers === true)
     && isAbsentOr(gauge.label, isString)
 }

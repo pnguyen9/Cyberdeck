@@ -1,3 +1,5 @@
+import { isOneOf } from '../isOneOf'
+
 /**
  * Properties a named style is made of, which the player draws itself. Anything else a style looks
  * like comes from the project's CSS, which the player checks first.
@@ -33,5 +35,5 @@ export function isPropertyAlone(style: { name: string; properties: readonly stri
 export function readStyleProperty(word: string): StyleProperty | null {
     const lowerCaseWord = word.toLowerCase() === 'gray' ? 'grey' : word.toLowerCase()
 
-    return (STYLE_PROPERTIES as readonly string[]).includes(lowerCaseWord) ? lowerCaseWord as StyleProperty : null
+    return isOneOf(STYLE_PROPERTIES, lowerCaseWord) ? lowerCaseWord : null
 }

@@ -1,5 +1,4 @@
-import { parseProgress, parseSave, type ProgressData, type SaveData } from '@cyberdeck/core'
-import { readStoredJson, writeStoredJson } from './storedValues'
+import type { ProgressData, SaveData } from '@cyberdeck/core'
 
 /** `auto` is written at every page and choice. The others only when the player asks. */
 export const AUTOSAVE_SLOT = 'auto'
@@ -30,50 +29,4 @@ export interface ErasedData {
 /** The slots erasing a game's saves or its progress empties. */
 export function slotsErased(erased: ErasedData): string[] {
     return [...(erased.saves ? [AUTOSAVE_SLOT, ...MANUAL_SLOTS] : []), ...(erased.progress ? [PROGRESS_SLOT] : [])]
-}
-
-/** The keys of a `Storage` starting with the prefix. */
-export function storageKeysStartingWith(storage: Pick<Storage, 'key' | 'length'>, prefix: string): string[] {
-    return Array.from({ length: storage.length }, (_, index) => storage.key(index))
-        .filter((key): key is string => key?.startsWith(prefix) ?? false)
-}
-
-/**
- * Keeps saves in a `Storage` (`localStorage` in the browser), under keys starting with `keyPrefix`.
- * Each write replaces one key as a whole, so an interrupted write never leaves half a save. Storage
- * can be missing or refuse access: reads then find nothing and writes report failure, without
- * breaking the game.
- */
-export function createStorageSaveStore(
-    getStorage: () => Pick<Storage, 'getItem' | 'setItem' | 'removeItem' | 'key' | 'length'>,
-    keyPrefix: string,
-): SaveStore {
-    const keyOf = (gameId: string, slot: string) => `${keyPrefix}${gameId}:${slot}`
-    const readJson = (gameId: string, slot: string) => readStoredJson(getStorage, keyOf(gameId, slot))
-    const writeJson = (gameId: string, slot: string, value: unknown) => writeStoredJson(getStorage, keyOf(gameId, slot), value)
-
-    return {
-        read: (gameId, slot) => Promise.resolve(parseSave(readJson(gameId, slot))),
-        write: (gameId, slot, save) => Promise.resolve(writeJson(gameId, slot, save)),
-        readProgress: gameId => Promise.resolve(parseProgress(readJson(gameId, PROGRESS_SLOT))),
-        writeProgress: (gameId, progress) => Promise.resolve(writeJson(gameId, PROGRESS_SLOT, progress)),
-        eraseGame: (gameId, erased) => {
-            try {
-                slotsErased(erased).forEach(slot => getStorage().removeItem(keyOf(gameId, slot)))
-            } catch {
-                // Storage refused: there is nothing it lets us erase.
-            }
-            return Promise.resolve()
-        },
-        eraseAll: () => {
-            try {
-                const storage = getStorage()
-
-                storageKeysStartingWith(storage, keyPrefix).forEach(key => storage.removeItem(key))
-            } catch {
-                // Storage refused: there is nothing it lets us erase.
-            }
-            return Promise.resolve()
-        },
-    }
 }

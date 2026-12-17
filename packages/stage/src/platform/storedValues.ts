@@ -41,3 +41,29 @@ export function readStoredJson(getStorage: () => Pick<Storage, 'getItem'>, key: 
 export function writeStoredJson(getStorage: () => Pick<Storage, 'setItem'>, key: string, value: unknown): boolean {
     return writeStoredText(getStorage, key, JSON.stringify(value))
 }
+
+/** Removes what is kept under the key. Storage refusing has nothing it lets us remove. */
+export function removeStored(getStorage: () => Pick<Storage, 'removeItem'>, key: string) {
+    try {
+        getStorage().removeItem(key)
+    } catch {
+        // Storage refused: nothing was kept there to remove.
+    }
+}
+
+/** The keys of a `Storage` starting with the prefix. */
+export function storageKeysStartingWith(storage: Pick<Storage, 'key' | 'length'>, prefix: string): string[] {
+    return Array.from({ length: storage.length }, (_, index) => storage.key(index))
+        .filter((key): key is string => key?.startsWith(prefix) ?? false)
+}
+
+/** Removes everything kept under keys starting with the prefix. Storage refusing has nothing it lets us remove. */
+export function removeStoredStartingWith(getStorage: () => Pick<Storage, 'removeItem' | 'key' | 'length'>, prefix: string) {
+    try {
+        const storage = getStorage()
+
+        storageKeysStartingWith(storage, prefix).forEach(key => storage.removeItem(key))
+    } catch {
+        // Storage refused: nothing was kept there to remove.
+    }
+}

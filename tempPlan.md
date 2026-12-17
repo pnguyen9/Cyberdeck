@@ -2742,3 +2742,17 @@ One line per task, added in the task's own commit.
   app-look, chips, depth, editor-web, illustrations, library-grid, library-header, library-web, looks-auto-saves,
   panel-focus, pictures-ready, player-settings, saves, screen-effects, slides-off-stage, sounds, stage-layers,
   story-level-graph-blocks, storyboard, storyboard-grid, turnover, upper-body. Next: J6.
+- J6 done (this commit): the stage's storage adapters sit in `platform/`: `storedValues.ts`, `appLookStore.ts`, and
+  `createStorageSaveStore` and `createStorageSettingsStore` in `storageSaveStore.ts` and `storageSettingsStore.ts`;
+  `saveStore.ts` keeps the `SaveStore` port, the slots and `slotsErased`, `playerSettings.ts` the parsing. Refused
+  storage around removals is caught once, in `removeStored` and `removeStoredStartingWith` (beside
+  `storageKeysStartingWith`, moved there from `saveStore.ts`), which both stores use; `index.ts`, `i18n/locale.ts`,
+  `look/appLookState.ts` and the tests import from the new homes (other packages through `@cyberdeck/stage`,
+  unchanged). Cosmetic: core's `isOneOf(list, value): value is T` (`src/isOneOf.ts`, exported from the index and as
+  `@cyberdeck/core/isOneOf`, which `look/appLook.ts` uses since the web build's config loads that file in Node) takes
+  the place of the 16 `(LIST as readonly unknown[]).includes(value)` casts in core and stage, and of the casts after
+  them. Behaviour unchanged. Tests: 2118 (4 new: isOneOf ×2, removeStored and its prefix form ×2). Typecheck passes;
+  `npm run lint` 0 warnings. Web checks pass (18 run, port offset 7): app-look, author-css, counters-voice-video,
+  game-settings, interface-size, languages, library-erase, library-settings, looks-auto-saves, menu-buttons,
+  player-settings, profile-export, profile-pin, profiles-web, progress-file, samples-shelf, saves, screen-effects.
+  J1–J6 complete. Next: gate audit #7.

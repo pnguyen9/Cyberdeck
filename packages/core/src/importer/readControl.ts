@@ -2,6 +2,7 @@ import type { AskBound, Condition, CounterValue, Directive, GaugeNode } from './
 import { DEFAULT_GAUGE_PLACE, GAUGE_COLORS, type GaugeColor, type GaugePlace, type ShownWhen } from '../format/storyFormat'
 import { MAXIMUM_COUNTER_DECIMALS } from '../format/counterNumbers'
 import { required } from '../required'
+import { isOneOf } from '../isOneOf'
 
 /**
  * The `[shown…]` directives, each with when what it names is shown: `[shown: Bag]` always,
@@ -286,8 +287,8 @@ function readGaugeLooks(written: string): { place: GaugePlace; color: GaugeColor
             vertical = lowerCaseWord
         } else if ((lowerCaseWord === 'left' || lowerCaseWord === 'right') && horizontal === null) {
             horizontal = lowerCaseWord
-        } else if ((GAUGE_COLORS as readonly string[]).includes(lowerCaseWord) && color === null) {
-            color = lowerCaseWord as GaugeColor
+        } else if (isOneOf(GAUGE_COLORS, lowerCaseWord) && color === null) {
+            color = lowerCaseWord
         } else if (lowerCaseWord === 'numbers' && !numbers) {
             numbers = true
         } else {

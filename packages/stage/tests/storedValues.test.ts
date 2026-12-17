@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest'
-import { readStoredJson, readStoredText, writeStoredJson, writeStoredText } from '../src/storedValues'
+import {
+    readStoredJson,
+    readStoredText,
+    removeStored,
+    removeStoredStartingWith,
+    writeStoredJson,
+    writeStoredText,
+} from '../src/platform/storedValues'
 import { memoryStorage } from './memoryStorage'
 
 const refusingStorage = (): Storage => {
@@ -46,5 +53,27 @@ describe('stored values', () => {
         writeStoredText(() => storage, 'language', 'fr')
 
         expect([readStoredText(() => storage, 'language'), storage.getItem('language')]).toEqual(['fr', 'fr'])
+    })
+
+    it('removes one key, or every key starting with a prefix, and nothing else', () => {
+        const storage = memoryStorage()
+
+        storage.setItem('saves:game:1', 'one')
+        storage.setItem('saves:game:2', 'two')
+        storage.setItem('settings', 'mine')
+        removeStored(() => storage, 'saves:game:1')
+
+        expect(storage.getItem('saves:game:1')).toBeNull()
+        expect(storage.getItem('saves:game:2')).toBe('two')
+        removeStoredStartingWith(() => storage, 'saves:')
+
+        expect([storage.length, storage.getItem('settings')]).toEqual([1, 'mine'])
+    })
+
+    it('removes nothing, without failing, when storage refuses', () => {
+        expect(() => {
+            removeStored(refusingStorage, 'key')
+            removeStoredStartingWith(refusingStorage, 'prefix:')
+        }).not.toThrow()
     })
 })

@@ -29,6 +29,7 @@ import type { ControlContext, OpenBlock } from './controlContext'
 import { readControlDirective } from './controlDirectives'
 import { OPTION_WITH_VALUE, valuesDeclaredIn } from './declaredValues'
 import { required } from '../required'
+import { isOneOf } from '../isOneOf'
 
 export interface ImportOptions {
     layout: PageLayout
@@ -597,7 +598,7 @@ class TextImporter {
 }
 
 function isImportKind(value: string): value is ImportKind {
-    return (IMPORT_KINDS as readonly string[]).includes(value)
+    return isOneOf(IMPORT_KINDS, value)
 }
 
 function buildPage(

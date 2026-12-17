@@ -1,5 +1,5 @@
-import { readStoredJson, readStoredText, writeStoredJson } from '../storedValues'
-import { parseAppLook, type AppLook } from './appLook'
+import { readStoredJson, readStoredText, writeStoredJson } from './storedValues'
+import { parseAppLook, type AppLook } from '../look/appLook'
 
 /** The look chosen, and the last look the person made their own, to come back to after trying a preset. */
 export interface KeptLook {
