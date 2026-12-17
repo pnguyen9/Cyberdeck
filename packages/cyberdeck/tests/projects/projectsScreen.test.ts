@@ -167,4 +167,36 @@ describe('projects screen', () => {
         expect(screen.sampleError.value).toEqual({ sampleId: 'letter', text: projectsMessages.en.sampleNotLoaded('The Letter', true) })
         expect(asked).toEqual(['recheck'])
     })
+
+    it('keeps the projects in the folder chosen, listing what it holds; does nothing when cancelled or with no folder to choose', async () => {
+        const { screen, memory } = projectsScreenOver()
+        const answers: (string | null)[] = [null, '/projects']
+
+        await screen.chooseFolder()
+        expect([screen.message.value, screen.errorMessage.value]).toEqual([null, null])
+        memory.store.folder = {
+            current: () => Promise.resolve('/old'),
+            choose: async () => {
+                const folder = answers.shift() ?? null
+
+                if (folder !== null) {
+                    await createNewProject(memory.store, 'Rain', 'en', { createId: () => 'rain', now: () => NOW })
+                }
+                return folder
+            },
+        }
+        await screen.chooseFolder()
+        expect([screen.message.value, screen.rows.value]).toEqual([null, []])
+        await screen.chooseFolder()
+        expect(screen.message.value).toBe('Projects are now kept in /projects.')
+        expect(screen.rows.value.map(row => row.project.name)).toEqual(['Rain'])
+    })
+
+    it('says why the folder could not be chosen', async () => {
+        const { screen, memory } = projectsScreenOver()
+
+        memory.store.folder = { current: () => Promise.resolve('/old'), choose: () => Promise.reject(new Error('No access')) }
+        await screen.chooseFolder()
+        expect([screen.message.value, screen.errorMessage.value]).toEqual([null, 'No access'])
+    })
 })

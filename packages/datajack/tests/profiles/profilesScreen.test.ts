@@ -7,8 +7,9 @@ import { createSampleRecord } from '../../src/library/sampleShelf'
 import { createProfileTransfer } from '../../src/profiles/profileTransfer'
 import { browserPinHasher } from '../../src/platform/browserPinHasher'
 import { createProfileLocks } from '../../src/profiles/profileLocks'
-import { createBrowserProfileStore, type Profile } from '../../src/profiles/profileStore'
+import { createBrowserProfileStore, type Profile, type ProfileStore } from '../../src/profiles/profileStore'
 import { useProfilesScreen } from '../../src/profiles/useProfilesScreen'
+import type { SaveFolderChange } from '../../shared/bridge'
 import { memoryLibraryStorage } from '../library/memoryLibraryStorage'
 import { memoryStorage } from '../memoryStorage'
 
@@ -61,6 +62,30 @@ function profilesScreenOn(here: ReturnType<typeof device>, entering: string | nu
     }))
 
     return { screen, asked, chosen }
+}
+
+/**
+ * The device's store as the desktop's, choosing folders: each folder asked for is the next one
+ * given, null when none is left, and moving the saves answers with the counts given.
+ */
+function choosingFolders(here: ReturnType<typeof device>, chosenFolders: (string | null)[], change: SaveFolderChange) {
+    const folders = new Map<string, string>()
+    const store: ProfileStore = {
+        ...here.store,
+        choosesSaveFolder: true,
+        list: async () => {
+            const listed = await here.store.list()
+
+            return { ...listed, profiles: listed.profiles.map(profile => ({ ...profile, saveFolder: folders.get(profile.id) ?? null })) }
+        },
+        chooseFolder: () => Promise.resolve(chosenFolders.shift() ?? null),
+        changeSaveFolder: (profileId, saveFolder) => {
+            folders.set(profileId, saveFolder)
+            return Promise.resolve(change)
+        },
+    }
+
+    return { ...here, store }
 }
 
 describe('the profiles screen', () => {
@@ -200,5 +225,44 @@ describe('the profiles screen', () => {
         await screen.importFile({ name: 'notes.txt', arrayBuffer: () => Promise.resolve(new TextEncoder().encode('notes').buffer) })
         expect(screen.importing.value).toBeNull()
         expect(screen.errorMessage.value).toMatch(/^notes\.txt: /)
+    })
+
+    it('moves a profile\'s saves to the folder chosen, after its PIN, saying how many moved and how many were kept', async () => {
+        const plain = device()
+        const sam = await plain.store.create('Sam', null)
+
+        await plain.locks.set(sam.id, '1234')
+        const folderAnswers = [null, '/saves/sam']
+        const here = choosingFolders(plain, folderAnswers, { moved: 2, keptInNewFolder: 1 })
+        const { screen } = profilesScreenOn(here)
+
+        await screen.load()
+        screen.changeFolder(sam)
+        expect(screen.pinAsked.value).toMatchObject({ profile: { id: sam.id }, purpose: 'confirm' })
+        await Promise.resolve()
+        expect(folderAnswers).toHaveLength(2)
+        screen.pinDone(null)
+        await vi.waitFor(() => expect(folderAnswers).toHaveLength(1))
+        expect(screen.message.value).toBeNull()
+        screen.changeFolder(sam)
+        screen.pinDone(null)
+        await vi.waitFor(() => expect(screen.message.value).toBe(`${text.nowSavesIn('Sam', '/saves/sam')} ${text.savesMoved(2)} ${text.savesKept(1)}`))
+        expect(screen.rows.value[0]?.profile.saveFolder).toBe('/saves/sam')
+    })
+
+    it('says only where the saves go when none moved or were kept, and refuses a folder another profile saves in', async () => {
+        const plain = device()
+        const sam = await plain.store.create('Sam', null)
+        const alex = await plain.store.create('Alex', null)
+        const here = choosingFolders(plain, ['/saves/sam', '/saves/sam'], { moved: 0, keptInNewFolder: 0 })
+        const { screen } = profilesScreenOn(here)
+
+        await screen.load()
+        screen.changeFolder(sam)
+        await vi.waitFor(() => expect(screen.message.value).toBe(text.nowSavesIn('Sam', '/saves/sam')))
+        screen.changeFolder(alex)
+        await vi.waitFor(() => expect(screen.errorMessage.value).toBe(text.folderTaken))
+        expect(screen.message.value).toBeNull()
+        expect(screen.rows.value.map(row => row.profile.saveFolder)).toEqual(['/saves/sam', null])
     })
 })

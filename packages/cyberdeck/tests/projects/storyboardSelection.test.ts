@@ -274,4 +274,61 @@ describe('storyboard moves', () => {
         await settle()
         expect(board.chapter.value?.nodes.map(node => node.type === 'page' ? node.text : node.type)).toEqual(['choice', 'condition', 'Inner.', 'After.'])
     })
+
+    it('moves the selection to the place of the element below or above: after it in the same list, before it in another', async () => {
+        const storyboard = await storyboardOver('# One\nOne.\n\nTwo.\n\nThree.\n\nFour.')
+        const { selection, rects } = storyboard
+        const [one, two, three, four] = ['One.', 'Two.', 'Three.', 'Four.'].map(storyboard.idOf)
+
+        rects.set(one ?? '', { top: 0, bottom: 10, left: 0, width: 10 })
+        rects.set(two ?? '', { top: 0, bottom: 10, left: 100, width: 10 })
+        rects.set(three ?? '', { top: 20, bottom: 30, left: 0, width: 10 })
+        rects.set(four ?? '', { top: 20, bottom: 30, left: 100, width: 10 })
+        selection.pick(one ?? '', { extend: false, toggle: false })
+        selection.handleAction('moveSelectionDown', false)
+        await settle()
+        expect(storyboard.pageTexts()).toEqual(['Two.', 'Three.', 'One.', 'Four.'])
+        selection.pick(four ?? '', { extend: false, toggle: false })
+        selection.handleAction('moveSelectionUp', false)
+        await settle()
+        expect(storyboard.pageTexts()).toEqual(['Four.', 'Two.', 'Three.', 'One.'])
+    })
+
+    it('moves the selection down into another branch, before its element or into it when empty; nowhere below, nothing moves', async () => {
+        const storyboard = await storyboardOver('# One\n[choice: Door]\n> Left = Left\n> Right = Right\n'
+            + '[if: Door is Left]\nIn one.\nIn two.\n[else if: Door is Right]\n[else]\nOut.\n[end]\nAfter.')
+        const { selection, board, rects, moves, nodes } = storyboard
+        const block = board.gridItems.value.find(item => item.element?.kind === 'block')
+
+        selection.openElement(block?.id)
+        await nextTick()
+        const [inOne, inTwo, out] = ['In one.', 'In two.', 'Out.'].map(storyboard.idOf)
+        const emptyLane = board.gridItems.value.find(item => item.element === null)
+        const branchTexts = () => {
+            const found = nodes().find(node => node.id === block?.id)
+
+            return found?.type === 'condition'
+                ? found.branches.map(branch => branch.nodes.map(node => node.type === 'page' ? node.text : node.type))
+                : []
+        }
+
+        rects.set(inOne ?? '', { top: 0, bottom: 10, left: 0, width: 10 })
+        rects.set(inTwo ?? '', { top: 0, bottom: 10, left: 100, width: 10 })
+        rects.set(emptyLane?.id ?? '', { top: 20, bottom: 30, left: 0, width: 10 })
+        rects.set(out ?? '', { top: 40, bottom: 50, left: 100, width: 10 })
+        selection.pick(inOne ?? '', { extend: false, toggle: false })
+        selection.handleAction('moveSelectionDown', false)
+        await settle()
+        expect(branchTexts()).toEqual([['In two.'], ['In one.'], ['Out.']])
+        rects.set(inOne ?? '', { top: 20, bottom: 30, left: 0, width: 10 })
+        rects.set(out ?? '', { top: 20, bottom: 30, left: 100, width: 10 })
+        selection.pick(inTwo ?? '', { extend: false, toggle: false })
+        selection.handleAction('moveSelectionDown', false)
+        await settle()
+        expect(branchTexts()).toEqual([[], ['In one.'], ['In two.', 'Out.']])
+        selection.pick(out ?? '', { extend: false, toggle: false })
+        await moves.moveSelectionVertically(1)
+        await settle()
+        expect(branchTexts()).toEqual([[], ['In one.'], ['In two.', 'Out.']])
+    })
 })

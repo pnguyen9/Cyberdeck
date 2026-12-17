@@ -1,4 +1,4 @@
-import { previewImport } from '@cyberdeck/core'
+import { previewImport, previewNodeEdit } from '@cyberdeck/core'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
@@ -216,5 +216,50 @@ describe('story level', () => {
         expect([...files.values()][0]).toContain('# Prologue')
         storyLevel.pick(idOf('Epilogue'))
         expect(storyLevel.focusedText.value).toBeNull()
+    })
+
+    it('sums up the card focused: its pages and where its text comes from, or why it is hollow in the language shown', async () => {
+        const { storyLevel, model, idOf } = await storyLevelOver(ROUTES)
+
+        storyLevel.pick(idOf('Epilogue'))
+        expect(storyLevel.focusedSummary.value).toBe('1 page · Imported from letter.txt on Dec 9, 2026')
+        const newId = await model.open.addEmptyDocument('chapter', 'New')
+        const target = { type: 'insert' as const, slot: { containerId: null, index: 0 } }
+        const { open } = model
+
+        await model.act(() => open.editNodes(newId, previewNodeEdit('Written.', open.project, open.documents, newId, target, layout, storyWords.en), target))
+        storyLevel.pick(newId)
+        expect(storyLevel.focusedSummary.value).toBe('1 page · Written in Cyberdeck')
+        await model.act(() => model.open.showLanguage('fr'))
+        storyLevel.pick(idOf('Prologue'))
+        expect(storyLevel.focusedSummary.value).toBe(storyLevelMessages.en.hollowHelp('French'))
+    })
+
+    it('warns that removing a scene leaves the chapters playing it with nothing to play, and only then', async () => {
+        const { storyLevel, model, idOf } = await storyLevelOver('# One\n[play: Dream]\n# Scene: Dream\nA dream.')
+
+        expect(storyLevel.playersWarning.value).toBeNull()
+        storyLevel.pick(idOf('Dream'))
+        expect(storyLevel.playersWarning.value).toBe('One plays it: without it, those [play] tags would play nothing.')
+        await model.act(() => model.open.removeChapter(idOf('One')))
+        expect(storyLevel.playersWarning.value).toBeNull()
+    })
+
+    it('applies the condition typed to the focused chapter alone, or plays it always when none is; with a problem, applies nothing', async () => {
+        const { storyLevel, model, idOf } = await storyLevelOver(ROUTES)
+        const conditions = () => storyLevel.routes.value.map(route => route.condition)
+
+        storyLevel.pick(idOf("Marie's evening"))
+        storyLevel.conditionDraft.value = 'Mood is high'
+        await storyLevel.applyToChapter()
+        expect(model.message.value).toBeNull()
+        storyLevel.conditionDraft.value = 'Route is Jules'
+        await storyLevel.applyToChapter()
+        expect(model.message.value).toBe('The chapter is played under this condition.')
+        expect(conditions()).toEqual([null, 'Route is Marie', 'Route is Jules', null])
+        storyLevel.conditionDraft.value = ''
+        await storyLevel.applyToChapter()
+        expect(model.message.value).toBe('The chapter is always played.')
+        expect(conditions()).toEqual([null, 'Route is Marie', null, null])
     })
 })

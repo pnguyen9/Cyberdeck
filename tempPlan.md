@@ -2849,3 +2849,17 @@ One line per task, added in the task's own commit.
   library-per-profile, library-settings, library-web, samples-shelf, story-level-graph-blocks, storyboard,
   storyboard-choice-card, storyboard-editing, storyboard-endings, storyboard-grid, storyboard-loops, storyboard-scenes;
   desktop checks pass: cyberdeck-desktop, library-desktop. Next: K4.
+- K4 done (this commit): tests for the presenter logic left untested. `storyboardSelection.test.ts`: the selection
+  moved down or up goes to the place of the element in the row below or above, after it in the same list and before it
+  in another branch, into an empty branch at its start, and nowhere when no row is below. `storyLevel.test.ts`: the
+  focused card's summary (its pages with the file and day it was imported from, written in Cyberdeck, hollow in the
+  language shown), the warning before removing a scene that chapters play, and only then, and a condition applied to
+  the focused chapter alone (refused with a problem, played always when blank). Datajack `profilesScreen.test.ts`:
+  changing a profile's save folder asks for its PIN first, does nothing when cancelled, says the folder with the saves
+  moved and kept when there are any, and refuses a folder another profile saves in; `projectsScreen.test.ts`: the
+  projects' folder chosen lists what it holds and says so, cancelled or with no folder to choose does nothing, and an
+  error is told. Cosmetic: the orphaned duplicate doc comment above `useStoryboardSelection.handleAction` removed. No
+  bug found in the presenters. Noticed, left open for the maintainer: a chapter added empty in the project's first
+  language is stored hollow (`withTextOf` with nothing stored, no pages), so the story level calls it "Not written in
+  English yet" until its first page. Tests: 2142 (9 new); typecheck passes; `npm run lint` 0 warnings; no web checks
+  (tests only). K1–K4 complete. Next: gate audit #8.

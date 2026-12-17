@@ -76,10 +76,6 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
     }
 
     /**
-     * Runs an action of the storyboard's keys. `extend` means Shift is held, which extends the selection
-     * as the focus moves.
-     */
-    /**
      * Answers an action of the board's keys, `extend` when Shift is held. False for no action and for
      * opening the shortcuts, which the page answers.
      */
