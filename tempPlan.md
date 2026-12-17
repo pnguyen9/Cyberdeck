@@ -732,6 +732,44 @@ again; the cosmetic findings ride along with the task touching the file.
 Noted, no task: stage folder-level type cycles input ↔ player and app ↔ input/look (no file-level cycle; phase B's
 layer guard decides); `openProject.ts` 670 lines, a facade within the limits.
 
+### Closing phase A, gate audit #7 (2026-12-17, after J6): refactor tasks
+
+Two fresh reviewers (core and stage; cyberdeck, datajack and desktop) after J6: lint 0 warnings, 0 file-level import
+cycles over all five packages, no browser globals outside `platform/` and the roots, both Electron mains composition
+roots, no module state but pure memo caches, v-model only on presenter drafts or writable computeds, the
+`@cyberdeck/core/isOneOf` subpath acceptable (same pattern as `./addresses`). Four structural findings left. One task
+per fresh agent, in this order, then audit again; the cosmetic findings ride along with the task touching the file.
+
+- K1 (S). Stage inner layers import `platform/`: `look/appLookState.ts:6` imports `createAppLookStore` and builds the
+  store itself in `readFirstKept` and `write`; `i18n/locale.ts:3` imports `readStoredText`/`writeStoredText` for
+  `readLanguageChoice`/`writeLanguageChoice`. The stores stay in `platform/` (J6); they are injected instead: a
+  `lookStore(key)` through `AppLookSurroundings` (built in `app/aboutApp.ts`), and the language-choice read/write as a
+  platform adapter given at the roots. Cosmetic with it: `look/appLookState.ts:3` imports `./appLook.css` as a side
+  effect → beside the other stylesheets in `stage/src/index.ts`; `core/src/index.ts:131` exports `documentLabel`, used
+  only in `project/nameIndex.ts` → module-private.
+- K2 (S). Datajack profile storage without the refused-storage helpers: `profiles/profileTransfer.ts` `writeKept`
+  (33-39), reads in `gather` (73-78), the game-settings write (103) and `forgetKept` (116-120), and
+  `profileLocks.ts:168` `remove`, call raw `Storage`. A refused storage after `store.remove` leaves `removingId` set in
+  `useProfilesScreen.attempt` and the list stale though the profile is gone; on import a refused `setItem` rolls back
+  with a raw `DOMException` text. Reads through `readStoredText`; `writeKept` through `writeStoredText`/`removeStored`,
+  a refused write throwing a `ProfileFileError` with a new code (worded in both languages); `forgetKept` through
+  `removeStored` and `removeStoredStartingWith(storage, gameSettingsKey(id, ''))`; `locks.remove` through
+  `removeStored`; tests with a refusing storage. Cosmetic with it: inject App's `sampleRecord` in place of the second
+  one built at `profileTransfer.ts:32`. Checks: profiles-web, profile-export, profile-pin; desktop profiles-desktop and
+  profile-export-desktop.
+- K3 (M). Presenter wiring in the view, copied by the test harness: `StoryboardTab.vue:55-111` composes
+  `useStoryboardBoard`, Editing, Moves, Selection and Labels (and merges their message objects), and
+  `tests/projects/storyboardHarness.ts:101-124` repeats it by hand. `storyboard/useStoryboardTab(dependencies)` composes
+  them and takes the `actionFor` mapping from `onKeydown`; the view and the harness both call it. Same, smaller, in
+  `datajack LibraryView.vue:80-128` against `tests/library/libraryHarness.ts:161-182`, with the view's `show` branch
+  to an emit (about 98-104): a `useLibraryScreen`. Cosmetic with it: `StoryLevel.vue` template
+  `{{ \` ${text.laneEnds}\` }}` builds a leading space: into the message or the markup.
+- K4 (S). Untested presenter logic, tests only: `useStoryboardMoves.ts:112` `moveSelectionVertically` (the target
+  container's index rule, line 125); `useStoryLevelInspector.ts` `focusedSummary` (60-67: hollow chapter, page count,
+  origin with the import date), `playersWarning` (121-125), `applyToChapter` (228-232); datajack
+  `useProfilesScreen.ts:235-252` `changeFolder` (PIN gate, clash check, the moved and kept counts message);
+  `useProjectsScreen.ts:127` `chooseFolder`.
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
@@ -2756,3 +2794,6 @@ One line per task, added in the task's own commit.
   game-settings, interface-size, languages, library-erase, library-settings, looks-auto-saves, menu-buttons,
   player-settings, profile-export, profile-pin, profiles-web, progress-file, samples-shelf, saves, screen-effects.
   J1–J6 complete. Next: gate audit #7.
+- Gate audit #7 done (this commit): not clean, tasks K1–K4 recorded above (stage presenters importing platform
+  stores, Datajack profile storage without the refused-storage helpers, storyboard and library presenter wiring in
+  the view and copied by the test harnesses, untested presenter logic). Next: K1.
