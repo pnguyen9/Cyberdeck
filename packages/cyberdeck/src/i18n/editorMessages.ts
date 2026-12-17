@@ -1,4 +1,4 @@
-import type { PreviewNote } from '../projects/projectExport'
+import type { PreviewNote } from '../model/previewNote'
 
 /** The frame of an open project: its header and tabs, and the question about changes not saved. */
 const en = {

@@ -24,3 +24,25 @@ export interface StoryboardScreen {
     rectOf: (elementId: string) => ScreenRect | undefined
     focusPlace: () => FocusPlace
 }
+
+/** The elements of the storyboard the focus goes to or scrolling reaches, once the view has drawn them. */
+export interface StoryboardElements {
+    board: () => HTMLElement | null
+    /** The text editor of the edit open. */
+    editor: () => { focus: () => void } | null
+    storyLevel: () => { focus: () => void } | null
+    element: (elementId: string) => HTMLElement | undefined
+}
+
+/** Makes the storyboard's screen over the view's elements. */
+export type StoryboardScreenFactory = (elements: StoryboardElements) => StoryboardScreen
+
+/** A drag over the board as the storyboard reads it: the lane, the element and the text carried, from the view's events. */
+export interface StoryboardDrag {
+    /** The list the pointer is over, from the lane it is in. Null outside every lane. */
+    laneUnder: (event: DragEvent) => number | null
+    /** Where the element the event is on stands, for the side of it the pointer is on. */
+    rectUnder: (event: DragEvent) => ScreenRect
+    /** What the drag carries for other applications, a move. */
+    carry: (event: DragEvent, text: string) => void
+}

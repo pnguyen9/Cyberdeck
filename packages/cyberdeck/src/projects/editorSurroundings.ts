@@ -2,7 +2,11 @@ import { injectProvided } from '@cyberdeck/stage'
 import type { PageLayout } from '@cyberdeck/core'
 import type { Scheduler } from '@cyberdeck/stage'
 import { provide, type InjectionKey } from 'vue'
-import { INSIDE_PROJECT } from '../provided'
+import { INSIDE_PROJECT } from './provided'
+import type { StoryboardDrag, StoryboardScreenFactory } from './storyboard/storyboardScreen'
+import type { StoryLevelScreenFactory } from './storyboard/useStoryLevel'
+import type { IndexScreenFactory } from './useIndexTab'
+import type { StoryGraphPointer, StoryGraphScreenFactory } from './useStoryGraph'
 
 /** The date the work on the open project is dated with: its edits, backups and exports. */
 export type EditorClock = () => Date
@@ -37,6 +41,12 @@ export interface EditorSurroundings {
     measureFontWidth: FontWidthMeasurer
     warnBeforeClosing: CloseWarning
     downloadLinks: DownloadLinks
+    storyLevelScreen: StoryLevelScreenFactory
+    storyGraphScreen: StoryGraphScreenFactory
+    storyGraphPointer: StoryGraphPointer
+    indexScreen: IndexScreenFactory
+    storyboardScreen: StoryboardScreenFactory
+    storyboardDrag: StoryboardDrag
 }
 
 const EDITOR_SURROUNDINGS: InjectionKey<EditorSurroundings> = Symbol('editor surroundings')

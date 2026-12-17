@@ -16,6 +16,27 @@ export interface StoryGraphScreen {
     focusBox: (boxId: string) => void
 }
 
+/** The elements of the story's map the focus goes to, once the view has drawn them. */
+export interface StoryGraphElements {
+    viewport: () => HTMLElement | null
+    /** The first button of the selected box's panel. */
+    panelButton: () => HTMLElement | null
+    box: (boxId: string) => SVGElement | undefined
+}
+
+/** Makes the story's map's screen over the view's elements. */
+export type StoryGraphScreenFactory = (elements: StoryGraphElements) => StoryGraphScreen
+
+/** A pointer on the story's map as the map reads it, from the view's events. */
+export interface StoryGraphPointer {
+    /** Where the pointer is, in the page's pixels. */
+    pagePoint: (event: MouseEvent) => ViewportPoint
+    /** The id of the box the pointer is on, null on the map's ground. */
+    boxUnder: (event: PointerEvent) => string | null
+    /** Keeps the pointer's events on the element listening, so the release lands there wherever it ends. */
+    capture: (event: PointerEvent) => void
+}
+
 export interface StoryGraphDependencies extends Pick<ProjectModel, 'project' | 'chapters' | 'scenes'> {
     words: () => StoryWords
     messages: () => Pick<typeof storyboardMessages.en, 'graphOnlyIf' | 'graphChoice'>

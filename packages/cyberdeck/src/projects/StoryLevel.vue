@@ -4,8 +4,7 @@ import { onMounted, useTemplateRef } from 'vue'
 import { storyLevelMessages } from '../i18n/storyLevelMessages'
 import { commonMessages } from '../i18n/commonMessages'
 import { storyWords } from '../i18n/storyWords'
-import { problemMessage } from '../importing/problemMessages'
-import { createBrowserStoryLevelScreen } from '../platform/browserStoryLevelScreen'
+import { problemMessage } from '../i18n/problemMessages'
 import { actionFor } from '../shortcuts/shortcuts'
 import { useShortcuts } from '../shortcuts/shortcutStore'
 import { useEditorSettings } from '../settings/editorSettings'
@@ -30,7 +29,7 @@ const locale = useLocale()
 const text = useMessages(storyLevelMessages)
 const common = useMessages(commonMessages)
 const { shortcuts, keysOf } = useShortcuts()
-const { textboxLayout, downloadLinks } = useEditorSurroundings()
+const { textboxLayout, downloadLinks, storyLevelScreen } = useEditorSurroundings()
 const { settings } = useEditorSettings()
 
 const board = useTemplateRef<HTMLElement>('board')
@@ -51,7 +50,7 @@ const storyLevel = useStoryLevel({
     paragraphsAsWritten: () => settings.value.paragraphsAsWritten,
     textDownload: usePreparedDownload(downloadLinks),
     openDocument: documentId => emit('open', documentId),
-    screen: createBrowserStoryLevelScreen({ board: () => board.value, card: documentId => cards.get(documentId) }),
+    screen: storyLevelScreen({ board: () => board.value, card: documentId => cards.get(documentId) }),
 })
 const {
     routes,

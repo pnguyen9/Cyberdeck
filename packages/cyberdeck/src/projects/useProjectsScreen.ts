@@ -22,6 +22,15 @@ export interface ProjectsScreen {
     focusSampleStart: (sampleId: string) => void
 }
 
+/** The buttons of the projects screen the focus goes back to, once the view has drawn them. */
+export interface ProjectsScreenElements {
+    openMine: () => HTMLElement | undefined
+    sampleStart: (sampleId: string) => HTMLElement | undefined
+}
+
+/** Makes the projects screen over the view's elements. */
+export type ProjectsScreenFactory = (elements: ProjectsScreenElements) => ProjectsScreen
+
 export interface ProjectsScreenDependencies {
     store: ProjectStore
     environment: Environment

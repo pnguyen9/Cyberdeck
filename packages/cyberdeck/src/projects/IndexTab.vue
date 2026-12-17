@@ -3,8 +3,8 @@ import { renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
 import { onMounted } from 'vue'
 import { indexMessages } from '../i18n/indexMessages'
 import { storyWords } from '../i18n/storyWords'
-import { createBrowserIndexScreen } from '../platform/browserIndexScreen'
 import { useEditorNavigation } from './editorNavigation'
+import { useEditorSurroundings } from './editorSurroundings'
 import FoldedSection from './FoldedSection.vue'
 import KindFilter from './KindFilter.vue'
 import { useProjectModel } from './projectModel'
@@ -13,6 +13,7 @@ import { useIndexTab } from './useIndexTab'
 const locale = useLocale()
 const text = useMessages(indexMessages)
 const nameEntries = renderedElements(HTMLElement)
+const { indexScreen } = useEditorSurroundings()
 const {
     warnings,
     filter,
@@ -35,7 +36,7 @@ const {
     locale: () => locale.value,
     messages: () => text.value,
     words: () => storyWords[locale.value],
-    screen: createBrowserIndexScreen(nameEntries.get),
+    screen: indexScreen(nameEntries.get),
 })
 
 onMounted(showAskedName)

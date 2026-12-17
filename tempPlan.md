@@ -3089,3 +3089,21 @@ One line per task, added in the task's own commit.
   French, a French speaker line; the look setting's test checks the French default label); typecheck passes;
   `npm run lint` 0 warnings; stage 0 folder loops. Web checks pass: map, map-pages, preview-map, app-look,
   player-settings, samples-shelf. Next: M3.
+- M3 done (this commit): Cyberdeck's views get their platform adapters from the root: `EditorSurroundings` gains
+  `storyLevelScreen`, `storyGraphScreen`, `storyGraphPointer`, `indexScreen`, `storyboardScreen` and `storyboardDrag`,
+  filled by `App.vue`; `ProjectsView` takes its `screen` factory as a prop from `App.vue`; `editing/textField.ts`
+  has `provideTextFields`/`useTextFields` (inside the app), provided by `App.vue` with `createBrowserTextField`. The
+  `*Elements` interfaces and factory types sit beside their ports (`useStoryLevel.ts`, `useStoryGraph.ts` with
+  `StoryGraphPointer`, `useIndexTab.ts`, `storyboard/storyboardScreen.ts` with `StoryboardDrag`,
+  `useProjectsScreen.ts`); the `platform/` objects are typed by them. Only `App.vue` imports `platform/`. A new leaf
+  `src/model/` holds `shortcutTypes.ts` (re-exported by `shortcuts.ts`) and `previewNote.ts` (`PreviewNote` off
+  `projectExport.ts`), so `i18n/` imports only `model/`. Cosmetic: `StoryboardToolbar`'s `pickedId` comment says the
+  binding's reading is what redraws the picker; `INSIDE_PROJECT` moved to `projects/provided.ts`;
+  `importing/problemMessages.ts` → `i18n/problemMessages.ts` (the eslint i18n glob alone covers it, CLAUDE.md's
+  French-reread command is `git diff <tag> -- packages/*/src/i18n`). No CHANGELOG note (nothing user-visible).
+  Cyberdeck has 0 folder loops, layers as expected: `model` → `i18n` → `shortcuts`, `settings` → `editing` →
+  `projects` (+ `importing`, holding the sample story) → `platform` → roots. Tests: 2164; typecheck passes;
+  `npm run lint` 0 warnings. Web checks pass (port offset 7): storyboard, storyboard-editing,
+  story-level-graph-blocks, editor-web, scenes, text, definitions, counters-voice-video (the Index), samples-shelf,
+  docx (the Import tab; no check is named `import`), samples-new-project, page-edit; desktop cyberdeck-desktop
+  passes. Next: M4.

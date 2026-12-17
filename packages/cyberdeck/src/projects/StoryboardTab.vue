@@ -8,7 +8,6 @@ import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import { useEditorSettings } from '../settings/editorSettings'
 import { useShortcuts } from '../shortcuts/shortcutStore'
-import { browserStoryboardDrag, createBrowserStoryboardScreen } from '../platform/browserStoryboardScreen'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useEditorNavigation } from './editorNavigation'
 import { useEditorPreview } from './editorPreview'
@@ -39,9 +38,9 @@ const storyLevel = ref<{ focus: () => void } | null>(null)
 const editor = ref<{ focus: () => void } | null>(null)
 const emit = defineEmits<{ import: [] }>()
 const elements = renderedElements(HTMLElement)
-const { now, textboxLayout: layout } = useEditorSurroundings()
+const { now, textboxLayout: layout, storyboardScreen, storyboardDrag } = useEditorSurroundings()
 
-const screen = createBrowserStoryboardScreen({
+const screen = storyboardScreen({
     board: () => board.value,
     editor: () => editor.value,
     storyLevel: () => storyLevel.value,
@@ -136,12 +135,12 @@ function startDrag(elementId: string, event: DragEvent) {
     const label = moves.startDrag(elementId)
 
     if (label !== null) {
-        browserStoryboardDrag.carry(event, label)
+        storyboardDrag.carry(event, label)
     }
 }
 
-const dragOver = (elementId: string, event: DragEvent) => moves.dragOver(elementId, event.clientX, browserStoryboardDrag.rectUnder(event))
-const dragOverBoard = (event: DragEvent) => moves.dragOverLane(browserStoryboardDrag.laneUnder(event))
+const dragOver = (elementId: string, event: DragEvent) => moves.dragOver(elementId, event.clientX, storyboardDrag.rectUnder(event))
+const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.laneUnder(event))
 </script>
 
 <template>

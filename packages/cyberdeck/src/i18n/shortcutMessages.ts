@@ -1,5 +1,5 @@
 import { listText } from '@cyberdeck/stage/listText'
-import type { ShortcutId, ShortcutScreen } from '../shortcuts/shortcutTypes'
+import type { ShortcutId, ShortcutScreen } from '../model/shortcutTypes'
 
 const en = {
     screens: {

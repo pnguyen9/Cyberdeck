@@ -1,10 +1,4 @@
-import type { ProjectsScreen } from '../projects/useProjectsScreen'
-
-/** The buttons of the projects screen the focus goes back to, once the view has drawn them. */
-export interface ProjectsScreenElements {
-    openMine: () => HTMLElement | undefined
-    sampleStart: (sampleId: string) => HTMLElement | undefined
-}
+import type { ProjectsScreen, ProjectsScreenElements } from '../projects/useProjectsScreen'
 
 /** The projects screen as the browser draws it, over the view's elements. */
 export function createBrowserProjectsScreen(elements: ProjectsScreenElements): ProjectsScreen {

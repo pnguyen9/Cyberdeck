@@ -40,8 +40,9 @@ const text = useMessages(storyboardMessages)
 const common = useMessages(commonMessages)
 
 /**
- * The chapter picked, for the moment it is passed on. Changing it re-renders the picker on the board's chapter,
- * which shows the pick only once the board has switched to it: after the author's answer when an edit is unsaved.
+ * The chapter picked, held only while it is passed on. The select's binding reads it, and that reading is what
+ * redraws the picker once a pick is made: it then shows the board's chapter, which becomes the pick only once the
+ * board has switched to it, after the author's answer when an edit is unsaved.
  */
 const pickedId = ref<string | null>(null)
 

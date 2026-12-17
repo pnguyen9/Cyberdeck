@@ -2,7 +2,7 @@
 
 import { injectProvided } from '@cyberdeck/stage'
 import { provide, ref, type InjectionKey, type Ref } from 'vue'
-import { INSIDE_PROJECT } from '../provided'
+import { INSIDE_PROJECT } from './provided'
 
 export interface ImportDraft {
     text: string

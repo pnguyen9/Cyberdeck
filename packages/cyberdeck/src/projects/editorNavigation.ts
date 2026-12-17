@@ -7,7 +7,7 @@
 import { injectProvided } from '@cyberdeck/stage'
 import type { NameKind } from '@cyberdeck/core'
 import { provide, readonly, ref, type InjectionKey, type Ref } from 'vue'
-import { INSIDE_PROJECT } from '../provided'
+import { INSIDE_PROJECT } from './provided'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 
 export const EDITOR_TABS = ['storyboard', 'import', 'cast', 'definitions', 'index', 'details', 'export'] as const

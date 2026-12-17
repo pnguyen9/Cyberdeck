@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { createDocumentStarter } from '../../src/projects/documentStarter'
 import { createEditorPreview } from '../../src/projects/editorPreview'
 import { createNewProject, OpenProject } from '../../src/projects/openProject'
-import type { PreviewNote } from '../../src/projects/projectExport'
+import type { PreviewNote } from '../../src/model/previewNote'
 import { createProjectModel } from '../../src/projects/projectModel'
 import { memoryProjectStore } from './memoryProjectStore'
 

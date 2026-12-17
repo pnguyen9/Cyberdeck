@@ -18,12 +18,18 @@ import { samples } from 'virtual:samples'
 import { commonMessages } from '../i18n/commonMessages'
 import { errorText } from './authorError'
 import { projectsMessages } from '../i18n/projectsMessages'
-import { createBrowserProjectsScreen } from '../platform/browserProjectsScreen'
 import LanguageSelect from '../settings/LanguageSelect.vue'
 import type { ProjectStore } from './projectStore'
-import { useProjectsScreen } from './useProjectsScreen'
+import { useProjectsScreen, type ProjectsScreenFactory } from './useProjectsScreen'
 
-const props = defineProps<{ store: ProjectStore; environment: Environment; previewSaves: SaveStore; loadSample: SampleLoader }>()
+const props = defineProps<{
+    store: ProjectStore
+    environment: Environment
+    previewSaves: SaveStore
+    loadSample: SampleLoader
+    /** Makes the screen the focus moves on, over the view's buttons. */
+    screen: ProjectsScreenFactory
+}>()
 const emit = defineEmits<{ open: [projectId: string] }>()
 
 const locale = useLocale()
@@ -44,7 +50,7 @@ const projectsScreen = useProjectsScreen({
     common: () => common.value,
     describeError: error => errorText(error, locale.value),
     openProject: projectId => emit('open', projectId),
-    screen: createBrowserProjectsScreen({
+    screen: props.screen({
         openMine: () => buttons.get(OPEN_MINE),
         sampleStart: sampleId => buttons.get(sampleStartKey(sampleId)),
     }),

@@ -37,11 +37,18 @@ import { appMessages } from './i18n/appMessages'
 import { browserCloseWarning } from './platform/browserCloseWarning'
 import { browserDownloadLinks } from './platform/browserDownloadLinks'
 import { browserFontWidth } from './platform/browserFontWidth'
+import { createBrowserIndexScreen } from './platform/browserIndexScreen'
+import { createBrowserProjectsScreen } from './platform/browserProjectsScreen'
 import { browserShortcutKeys } from './platform/browserShortcutKeys'
+import { browserStoryboardDrag, createBrowserStoryboardScreen } from './platform/browserStoryboardScreen'
+import { browserStoryGraphPointer, createBrowserStoryGraphScreen } from './platform/browserStoryGraphScreen'
+import { createBrowserStoryLevelScreen } from './platform/browserStoryLevelScreen'
+import { createBrowserTextField } from './platform/browserTextField'
 import { createDesktopProjectStore } from './platform/desktopProjectStore'
 import type { EditorSurroundings } from './projects/editorSurroundings'
 import { createIndexedDbProjectStore } from './platform/indexedDbProjectStore'
 import { DESKTOP_BRIDGE_NAME, type DesktopBridge } from '../shared/bridge'
+import { provideTextFields } from './editing/textField'
 import ProjectsView from './projects/ProjectsView.vue'
 import ProjectView from './projects/ProjectView.vue'
 import { usePreviewMap } from './projects/usePreviewMap'
@@ -87,6 +94,12 @@ const editorSurroundings: EditorSurroundings = {
     measureFontWidth: browserFontWidth,
     warnBeforeClosing: browserCloseWarning,
     downloadLinks: browserDownloadLinks,
+    storyLevelScreen: createBrowserStoryLevelScreen,
+    storyGraphScreen: createBrowserStoryGraphScreen,
+    storyGraphPointer: browserStoryGraphPointer,
+    indexScreen: createBrowserIndexScreen,
+    storyboardScreen: createBrowserStoryboardScreen,
+    storyboardDrag: browserStoryboardDrag,
 }
 const store = desktop === undefined ? createIndexedDbProjectStore() : createDesktopProjectStore(desktop, location.origin)
 /** Previews save in the browser, apart from the profiles of Datajack. */
@@ -98,6 +111,7 @@ const { settings: previewSettings, changeSettings: changePreviewSettings } = use
 const openProjectId = ref<string | null>(null)
 
 provideEditorSettings(createEditorSettings(() => window.localStorage))
+provideTextFields(createBrowserTextField)
 
 /** Every screen below speaks it, the preview's player included. */
 const languageChoice = createLanguageChoice(createStorageLanguageChoices(() => window.localStorage))
@@ -198,6 +212,7 @@ useShortcutsPanelKey({ keys: browserShortcutKeys, store: shortcutStore, hasOwnKe
         :environment="environment"
         :preview-saves="previewSaves"
         :load-sample="loadSample"
+        :screen="createBrowserProjectsScreen"
         @open="projectId => openProjectId = projectId"
     />
     <ShortcutsPanel v-if="isPanelOpen" />

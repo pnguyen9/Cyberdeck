@@ -107,7 +107,7 @@ export default defineConfigWithVueTs(
     },
     {
         // Message files hold whole sentences, one per line, however long.
-        files: ['packages/*/src/i18n/**', 'packages/cyberdeck/src/importing/problemMessages.ts'],
+        files: ['packages/*/src/i18n/**'],
         rules: { 'max-len': 'off' },
     },
     {

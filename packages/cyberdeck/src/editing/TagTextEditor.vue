@@ -3,10 +3,10 @@ import type { PageLayout } from '@cyberdeck/core'
 import { useLocale, useMessages } from '@cyberdeck/stage'
 import { nextTick, ref, useTemplateRef } from 'vue'
 import { tagTextMessages } from '../i18n/tagTextMessages'
-import { createBrowserTextField } from '../platform/browserTextField'
 import { useShortcuts } from '../shortcuts/shortcutStore'
 import { TAG_TEMPLATES_BY_GROUP } from './tagTemplates'
 import type { TagVocabulary } from './tagText'
+import { useTextFields } from './textField'
 import { useTagTextEditor } from './useTagTextEditor'
 
 /**
@@ -21,6 +21,7 @@ const emit = defineEmits<{ submit: []; cancel: [] }>()
 const { shortcuts } = useShortcuts()
 const locale = useLocale()
 const messages = useMessages(tagTextMessages)
+const createTextField = useTextFields()
 
 const field = useTemplateRef<HTMLTextAreaElement>('field')
 const mirror = useTemplateRef<HTMLDivElement>('mirror')
@@ -29,7 +30,7 @@ const completionPosition = ref({ left: 0, top: 0 })
 
 const editor = useTagTextEditor({
     text,
-    field: createBrowserTextField(() => field.value),
+    field: createTextField(() => field.value),
     vocabulary: () => props.vocabulary,
     layout: () => props.layout,
     locale: () => locale.value,

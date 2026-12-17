@@ -14,10 +14,8 @@ import {
     type ProjectDocument,
     type SaveData,
 } from '@cyberdeck/core'
+import type { PreviewNote } from '../model/previewNote'
 import type { ProjectStore } from './projectStore'
-
-/** Why a preview does not start where asked as a player would reach it, if it does not. */
-export type PreviewNote = 'reachedWithEarlierPlaythroughs' | 'unreached'
 
 /** What an open project's game, text, backup and previews are made from. */
 export interface ProjectExportDependencies {

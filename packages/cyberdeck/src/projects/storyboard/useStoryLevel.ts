@@ -14,6 +14,15 @@ export interface StoryLevelScreen {
     revealCard: (documentId: string) => void
 }
 
+/** The elements the story's level is drawn in, once the view has drawn them. */
+export interface StoryLevelElements {
+    board: () => HTMLElement | null
+    card: (documentId: string) => HTMLElement | undefined
+}
+
+/** Makes the story's level's screen over the view's elements. */
+export type StoryLevelScreenFactory = (elements: StoryLevelElements) => StoryLevelScreen
+
 export interface StoryLevelDependencies
     extends StoryCardsDependencies,
     StoryLevelInspectorDependencies,

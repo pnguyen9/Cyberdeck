@@ -54,7 +54,8 @@ import {
 } from '@cyberdeck/core'
 import { AuthorError } from './authorError'
 import { ProjectAssets, type FileMatch, type GivenFile, type MeasureFont } from './projectAssets'
-import { ProjectExport, type PreviewNote } from './projectExport'
+import type { PreviewNote } from '../model/previewNote'
+import { ProjectExport } from './projectExport'
 import { ProjectLanguages } from './projectLanguages'
 import type { ProjectStore } from './projectStore'
 

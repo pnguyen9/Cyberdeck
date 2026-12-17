@@ -4,7 +4,7 @@ import { useTemplateRef } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import { storyWords } from '../i18n/storyWords'
-import { browserStoryGraphPointer, createBrowserStoryGraphScreen } from '../platform/browserStoryGraphScreen'
+import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './projectModel'
 import { useStoryGraph } from './useStoryGraph'
 
@@ -25,6 +25,7 @@ const locale = useLocale()
 const viewportElement = useTemplateRef<HTMLElement>('viewport')
 const openButton = useTemplateRef<HTMLButtonElement>('openButton')
 const boxes = renderedElements(SVGElement)
+const { storyGraphScreen, storyGraphPointer: pointer } = useEditorSurroundings()
 
 const storyGraph = useStoryGraph({
     ...useProjectModel(),
@@ -32,7 +33,7 @@ const storyGraph = useStoryGraph({
     messages: () => text.value,
     common: () => common.value,
     size: useObservedSize(viewportElement),
-    screen: createBrowserStoryGraphScreen({
+    screen: storyGraphScreen({
         viewport: () => viewportElement.value,
         panelButton: () => openButton.value,
         box: boxId => boxes.get(boxId),
@@ -41,8 +42,8 @@ const storyGraph = useStoryGraph({
 const { drawnBoxes, edgePaths, zoom, pan, selectedId, selected, movableBranch } = storyGraph
 
 function onPointerDown(event: PointerEvent) {
-    storyGraph.pressAt(browserStoryGraphPointer.pagePoint(event), browserStoryGraphPointer.boxUnder(event))
-    browserStoryGraphPointer.capture(event)
+    storyGraph.pressAt(pointer.pagePoint(event), pointer.boxUnder(event))
+    pointer.capture(event)
 }
 
 function onKeydown(event: KeyboardEvent) {
@@ -60,9 +61,9 @@ function onKeydown(event: KeyboardEvent) {
             tabindex="0"
             @keydown="onKeydown"
             @pointerdown="onPointerDown"
-            @pointermove="storyGraph.dragTo(browserStoryGraphPointer.pagePoint($event))"
+            @pointermove="storyGraph.dragTo(pointer.pagePoint($event))"
             @pointerup="storyGraph.release()"
-            @wheel.prevent="storyGraph.wheelAt(browserStoryGraphPointer.pagePoint($event), $event.deltaY)"
+            @wheel.prevent="storyGraph.wheelAt(pointer.pagePoint($event), $event.deltaY)"
         >
             <svg
                 class="graph"

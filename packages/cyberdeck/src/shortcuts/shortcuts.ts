@@ -1,8 +1,8 @@
 import { readStoredJson, writeStoredJson, type Locale } from '@cyberdeck/stage'
 import { shortcutMessages } from '../i18n/shortcutMessages'
-import type { ShortcutId, ShortcutScreen } from './shortcutTypes'
+import type { ShortcutId, ShortcutScreen } from '../model/shortcutTypes'
 
-export type { ShortcutId, ShortcutScreen } from './shortcutTypes'
+export type { ShortcutId, ShortcutScreen } from '../model/shortcutTypes'
 
 /**
  * The editor's keyboard shortcuts: what each action is, where it applies, and its keys. Authors may

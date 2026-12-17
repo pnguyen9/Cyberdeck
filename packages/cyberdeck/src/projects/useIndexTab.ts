@@ -24,6 +24,9 @@ export interface IndexScreen {
     revealName: (key: string) => void
 }
 
+/** Makes the Index's screen over the entries of its names, known by their keys. */
+export type IndexScreenFactory = (nameEntry: (key: string) => HTMLElement | undefined) => IndexScreen
+
 export interface IndexTabDependencies
     extends Pick<ProjectModel, 'open' | 'project' | 'chapters' | 'scenes' | 'documents' | 'act'>,
     Pick<EditorNavigation, 'openStoryboard' | 'takeIndexFocus'> {
