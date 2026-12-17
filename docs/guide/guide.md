@@ -152,7 +152,7 @@ Capitals, spaces, hyphens and underscores don't matter. Dropping a new file repl
 
 ![The preview: Marie standing in the classroom, her name on a plate above the text box, “You came after all.”, and the menu: Back, Log, Save, Load, Skip, Settings.](images/preview.png)
 
-*The name plate stands above whoever is speaking.*
+*The name plate says who is speaking.*
 
 | To | Press |
 |---|---|
@@ -165,7 +165,7 @@ Capitals, spaces, hyphens and underscores don't matter. Dropping a new file repl
 | See the map of the paths taken | <kbd>M</kbd> |
 | Settings: text speed, volumes, keys | <kbd>O</kbd> |
 
-In **Accessibility**, *Motion* follows the system's wish for less motion unless the player chooses: with less, animated pictures stand still, pictures change without turning, the name plate jumps, `[shake]` does nothing and `[flash]` is a soft glow.
+In **Accessibility**, *Motion* follows the system's wish for less motion unless the player chooses: with less, animated pictures stand still, pictures change without turning, a sliding name plate jumps, `[shake]` does nothing and `[flash]` is a soft glow.
 
 ## 6. Your story as cards
 
@@ -573,7 +573,7 @@ From the keyboard, <kbd>Tab</kbd> goes from box to box, bringing each into view,
 
 ## 23. What your players see
 
-Players have their own **Settings**, in three categories. **General**: text speed, volumes (music and videos, sounds, voices), the speed of auto mode, the menu buttons, full screen. The menu buttons are *always shown*, *shown or folded by hand* (the default: ☰ at the end of the menu folds and unfolds them, and they stay as the player left them) or *shown when needed* (folded until ☰ unfolds them for one use), so that more of your pictures shows; their keys work all the same, and ☰ glows while auto mode or skipping runs. **Accessibility**: a larger interface (buttons, panels and text, the pictures unchanged), larger text alone, a plainer font, a stronger contrast, pages read aloud, choices that wait for them, captions on videos, a name over the text box that slides to who speaks, jumps there, or stays put, and the keys written on the buttons. Keys follow the letters printed on the player's keyboard, AZERTY included. Players with a screen reader hear each page whole as it appears. **Controls**: their own keys. They open them in a game, or from their library, before playing; a game can have its own, from its card, a slower text for one, a louder music for another. You have nothing to do for any of it: it works in every game. Datajack's own screens, the profiles, the library and the gallery, wear the look the player chooses with **Appearance**, as in Cyberdeck; your game keeps yours. Each profile has its own Appearance and language, so a child can have Playground and a parent another; the profiles screen shows those of the profile played last.
+Players have their own **Settings**, in three categories. **General**: text speed, volumes (music and videos, sounds, voices), the speed of auto mode, the menu buttons, full screen. The menu buttons are *always shown*, *shown or folded by hand* (the default: ☰ at the end of the menu folds and unfolds them, and they stay as the player left them) or *shown when needed* (folded until ☰ unfolds them for one use), so that more of your pictures shows; their keys work all the same, and ☰ glows while auto mode or skipping runs. **Accessibility**: a larger interface (buttons, panels and text, the pictures unchanged), larger text alone, a plainer font, a stronger contrast, pages read aloud, choices that wait for them, captions on videos, a name over the text box that stays put (at the left unless they choose the middle or the right), slides to who speaks or jumps there, and the keys written on the buttons. Keys follow the letters printed on the player's keyboard, AZERTY included. Players with a screen reader hear each page whole as it appears. **Controls**: their own keys. They open them in a game, or from their library, before playing; a game can have its own, from its card, a slower text for one, a louder music for another. You have nothing to do for any of it: it works in every game. Datajack's own screens, the profiles, the library and the gallery, wear the look the player chooses with **Appearance**, as in Cyberdeck; your game keeps yours. Each profile has its own Appearance and language, so a child can have Playground and a parent another; the profiles screen shows those of the profile played last.
 
 ![The Settings screen, General: text speed, the volumes of music, sounds and voices, full screen.](images/settings.png)
 

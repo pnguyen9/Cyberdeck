@@ -75,44 +75,40 @@ export default async function check(page, { url }) {
         [true, 'Back in the box.'],
     )
     await pause(400)
-    page.check('the name plate sits above the speaker, on the right', await page.evaluate(`(() => {
-    const plate = document.querySelector('.viewport .textbox .speaker').getBoundingClientRect()
-    const marie = document.querySelector('.viewport .character').getBoundingClientRect()
-    return Math.abs((plate.left + plate.right) / 2 - (marie.left + marie.right) / 2) < 30
-  })()`), true)
-    await page.screenshot('plate')
 
-    // A player may keep the name plate in one place: at the left of the box, or at its right.
+    // The name plate stays at the left of the box unless the player chooses: sliding to who speaks,
+    // or staying at its right.
     const plateSide = () => page.evaluate(`(() => {
     const plate = document.querySelector('.viewport .textbox .speaker').getBoundingClientRect()
     const box = document.querySelector('.viewport .textbox').getBoundingClientRect()
     return [Math.round(plate.left - box.left) < box.width / 4, Math.round(box.right - plate.right) < box.width / 4]
   })()`)
-    const pickSetting = async label => {
-        await page.evaluate(`[...document.querySelectorAll('.overlay .choice-button')]
-      .find(button => button.textContent.trim() === ${JSON.stringify(label)})
-      .click()`)
+    const pickSettings = async (...labels) => {
+        await page.press('o')
+        await pause(200)
+        await page.evaluate(
+            `[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`,
+        )
         await pause(100)
+
+        for (const label of labels) {
+            await page.evaluate(`[...document.querySelectorAll('.overlay .choice-button')]
+        .find(button => button.textContent.trim() === ${JSON.stringify(label)})
+        .click()`)
+            await pause(100)
+        }
+        await page.press('Escape')
+        await pause(300)
     }
 
-    await page.press('o')
-    await pause(200)
-    await page.evaluate(
-        `[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`,
-    )
-    await pause(100)
-    await pickSetting('Stays put')
-    await page.press('Escape')
-    await pause(300)
-    page.check('staying put, the plate stays at the left of the box', await plateSide(), [true, false])
-    await page.press('o')
-    await pause(200)
-    await page.evaluate(
-        `[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`,
-    )
-    await pause(100)
-    await pickSetting('Right')
-    await page.press('Escape')
-    await pause(300)
-    page.check('or at its right, as the player chooses', await plateSide(), [false, true])
+    page.check('by default, the plate stays at the left of the box', await plateSide(), [true, false])
+    await pickSettings('Slides to who speaks')
+    await page.checkSoon('sliding, the name plate sits above the speaker, on the right', () => page.evaluate(`(() => {
+    const plate = document.querySelector('.viewport .textbox .speaker').getBoundingClientRect()
+    const marie = document.querySelector('.viewport .character').getBoundingClientRect()
+    return Math.abs((plate.left + plate.right) / 2 - (marie.left + marie.right) / 2) < 30
+  })()`), true)
+    await page.screenshot('plate')
+    await pickSettings('Stays put', 'Right')
+    page.check('or staying put at its right, as the player chooses', await plateSide(), [false, true])
 }

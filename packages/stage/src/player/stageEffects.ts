@@ -3,7 +3,9 @@
  * characters entering and leaving.
  */
 
-import { EFFECT_DEFAULTS, type Cue, type ResolvedAnimation } from '@cyberdeck/core'
+import { EFFECT_DEFAULTS, type Cue, type Depth, type ResolvedAnimation } from '@cyberdeck/core'
+import { STAGE_WIDTH } from '../textboxLayout'
+import { DEPTHS } from './stageDrawing'
 
 /** The cues that move the stage itself: a shake of the scene, a flash over it. */
 export type StageEffectCue = Extract<Cue, { type: 'shake' | 'flash' }>
@@ -71,17 +73,26 @@ export function stageEffectOf(cue: StageEffectCue, lessMotion: boolean): StageEf
     return animation === null ? null : { layer: 'scene', animation }
 }
 
-/**
- * Far enough for a character to start or end outside the stage, wherever it stands. A slide moves the
- * character's `transform` alone: its centring (`translate`) and its depth (`scale`) stay as they are.
- */
-const SLIDE_DISTANCE = '1920px'
-const AT_PLACE = 'none'
-const FROM_LEFT = `translateX(-${SLIDE_DISTANCE})`
-const FROM_RIGHT = `translateX(${SLIDE_DISTANCE})`
+/** Where a slide starts on entrance and ends on exit: beyond the stage's left side, or its right. */
+type SlideSide = 'left' | 'right'
 
-/** Keyframes of an animation as it plays on entrance. Exits play them backwards. */
-function keyframesOf(animation: ResolvedAnimation): Keyframe[] | null {
+/**
+ * Beyond the stage's side, wherever the character stands and whatever its depth. A slide moves the
+ * character's `transform` alone: its centring (`translate`) and its depth (`scale`) stay as they are,
+ * and the depth scales the distance too. So the slide goes the stage's width, divided by that scale,
+ * and half the character's own width, which its box gives as 50 %: drawn, its far side clears the
+ * stage's edge even from the opposite edge.
+ */
+function offStage(side: SlideSide, depth: Depth): string {
+    const distance = `${String(STAGE_WIDTH / DEPTHS[depth].scale)}px + 50%`
+
+    return side === 'left' ? `translateX(calc(-1 * (${distance})))` : `translateX(calc(${distance}))`
+}
+
+const AT_PLACE = 'none'
+
+/** Keyframes of an animation as it plays on entrance, for a character at `depth`. Exits play them backwards. */
+function keyframesOf(animation: ResolvedAnimation, depth: Depth): Keyframe[] | null {
     switch (animation.kind) {
         case 'instant':
             return null
@@ -89,15 +100,15 @@ function keyframesOf(animation: ResolvedAnimation): Keyframe[] | null {
             return [{ opacity: 0 }, { opacity: 1 }]
         case 'slide-from-left':
         case 'slide-to-left':
-            return [{ transform: FROM_LEFT }, { transform: AT_PLACE }]
+            return [{ transform: offStage('left', depth) }, { transform: AT_PLACE }]
         case 'slide-from-right':
         case 'slide-to-right':
-            return [{ transform: FROM_RIGHT }, { transform: AT_PLACE }]
+            return [{ transform: offStage('right', depth) }, { transform: AT_PLACE }]
     }
 }
 
-function characterAnimation(animation: ResolvedAnimation | undefined, direction: 'normal' | 'reverse'): StageAnimation | null {
-    const keyframes = animation === undefined ? null : keyframesOf(animation)
+function characterAnimation(animation: ResolvedAnimation | undefined, depth: Depth, direction: 'normal' | 'reverse'): StageAnimation | null {
+    const keyframes = animation === undefined ? null : keyframesOf(animation, depth)
 
     if (animation === undefined || keyframes === null || animation.durationMs === 0) {
         return null
@@ -109,11 +120,11 @@ function characterAnimation(animation: ResolvedAnimation | undefined, direction:
 }
 
 /** A character coming onto the stage, easing to its place. Null when it appears at once. */
-export function entranceAnimation(animation: ResolvedAnimation | undefined): StageAnimation | null {
-    return characterAnimation(animation, 'normal')
+export function entranceAnimation(animation: ResolvedAnimation | undefined, depth: Depth): StageAnimation | null {
+    return characterAnimation(animation, depth, 'normal')
 }
 
 /** A character leaving the stage: its way in played backwards, gathering speed. Null when it goes at once. */
-export function exitAnimation(animation: ResolvedAnimation | undefined): StageAnimation | null {
-    return characterAnimation(animation, 'reverse')
+export function exitAnimation(animation: ResolvedAnimation | undefined, depth: Depth): StageAnimation | null {
+    return characterAnimation(animation, depth, 'reverse')
 }

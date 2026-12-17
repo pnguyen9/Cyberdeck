@@ -51,12 +51,12 @@ export default async function check(page, { url, serve }) {
     await pause(200)
     await accessibility(page)
     await pause(100)
-    await pick(page, 'Stays put')
+    await pick(page, 'Slides to who speaks')
     await pause(200)
     page.check(
         'given its own, it changes for that game',
         [await scope(page), await motion(page)],
-        [['Settings for Own settings:', 'its own'], 'Stays put'],
+        [['Settings for Own settings:', 'its own'], 'Slides to who speaks'],
     )
     await page.press('Escape')
     await pause(300)
@@ -65,7 +65,7 @@ export default async function check(page, { url, serve }) {
     await page.waitFor('.settings-screen .overlay')
     await accessibility(page)
     await pause(100)
-    page.check('the profile keeps its own, with no game named', [await scope(page), await motion(page)], [null, 'Slides to who speaks'])
+    page.check('the profile keeps its own, with no game named', [await scope(page), await motion(page)], [null, 'Stays put'])
     await page.press('Escape')
     await pause(300)
 
@@ -81,7 +81,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'in the game, its own settings',
         [await scope(page), await motion(page)],
-        [['Settings for Own settings:', 'its own'], 'Stays put'],
+        [['Settings for Own settings:', 'its own'], 'Slides to who speaks'],
     )
     await page.evaluate(`[...document.querySelectorAll('.scope label')]
     .find(label => label.textContent.trim() === 'the profile’s, for every game')
@@ -91,7 +91,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'back to the profile settings, its own set aside',
         [await scope(page), await motion(page)],
-        [['Settings for Own settings:', 'the profile’s, for every game'], 'Slides to who speaks'],
+        [['Settings for Own settings:', 'the profile’s, for every game'], 'Stays put'],
     )
     await page.evaluate(
         `[...document.querySelectorAll('.scope label')].find(label => label.textContent.trim() === 'its own').querySelector('input').click()`,
@@ -100,7 +100,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'its own again, as they were',
         [await scope(page), await motion(page)],
-        [['Settings for Own settings:', 'its own'], 'Stays put'],
+        [['Settings for Own settings:', 'its own'], 'Slides to who speaks'],
     )
 
     await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Interface size"] .choice-button')]

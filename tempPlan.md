@@ -664,6 +664,10 @@ The "◆ if" / "◆ end" block labels in StoryTree stay English (script words, d
   `'left'`). Check how stored player settings and a game's own defaults are read: a player who never chose keeps no
   stored value and gets the new default; one who chose slide keeps it. Update checks and guide wording that assume
   sliding; CHANGELOG line.
+  With it, the far-sprite slide I9 left: a slide's `translateX(±1920px)` is scaled by the depth, so a far character
+  (0.75) near the stage's edge starts or ends its slide partly on the stage. Every slide starts and ends fully off the
+  stage whatever the depth and place: the stage's width divided by the depth's scale (`DEPTHS`), plus half the
+  sprite's own width; pure and tested in `stageEffects`, measured in Chromium at 10 % and 90 % at every depth.
 
 Judged acceptable by the reviewers: views building small adapters over their own template refs and passing them to the
 presenter; core's archive using `crypto.subtle.digest` and the compression streams (deterministic, in browsers and Node
@@ -2598,3 +2602,27 @@ One line per task, added in the task's own commit.
   touch, turnover, upper-body; desktop checks cyberdeck-desktop and video-desktop pass. Left as it was: a slide's
   1920 pixels are scaled by the depth, so a far character at the stage's far edge starts or ends its slide partly on
   the stage. Next: I10, then gate audit #6.
+- I10 done (this commit): the name plate stays put at the left by default (`namePlateMotion` defaults to `'fixed'` in
+  `stage/src/settings/playerSettings`, place `'left'`). Stored settings write every field, the profile's, a game's
+  own (copied from the profile's when first chosen) and the preview's alike, so a player who changed any setting kept
+  `"namePlateMotion":"slide"` without choosing it. Settings now carry `namePlateStaysByDefault: true`; read without
+  it, a stored `slide` is the old default and the plate stays put, while `jump` and `fixed` (and their place) are
+  kept; a `slide` chosen from now on is kept. The one choice lost: a player who had picked "Slides to who speaks"
+  back after another choice, indistinguishable from the default. With it, the far-sprite slide I9 left: a slide moves
+  `transform` by the stage's width divided by the depth's scale (`DEPTHS`) plus 50 % of the sprite's own width
+  (`translateX(calc(±(1920px / scale + 50%)))`), so drawn, every slide crosses the stage's width plus half the
+  sprite's drawn width; `useStageView` keeps each character's depth after it leaves, for its way out. Measured in
+  Chromium (new check `slides-off-stage`: 800-pixel sprites near, middle and far at 10 % and 90 %, each sliding from
+  and out to the farther side): at the start of the slide in and the end of the slide out, every sprite's nearer edge
+  is 192 pixels beyond the stage's side at every depth (before, a far one at 90 % sliding left stopped with its right
+  edge at 588, on the stage). Checks that picked "Stays put" now pick "Slides to who speaks" or "Jumps to who speaks"
+  (game-settings, library-settings, profile-export); full-screen-text checks the plate at the left by default, then
+  above the speaker when sliding. Guide and README wording follow (guide.md regenerated with `guide:markdown`; the
+  preview screenshot still shows the sliding plate above Marie until `npm run guide:images` is run at the version's
+  end). For the next CHANGELOG: the name plate stays put by default; far characters slide in from, and out to, fully
+  off the stage. Tests: 2087 (4 new: the plate's default, a former default `slide`, the slide per depth, the depth
+  kept for the way out). Typecheck passes; `npm run lint` 0 warnings. Web checks pass (17 run, port offset 7):
+  animations, depth, full-screen-text, game-settings, interface-size, library-settings, looks-auto-saves,
+  menu-buttons, names-timed-accessibility, player-settings, profile-export, screen-effects, slides-off-stage,
+  stage-layers, touch, turnover, upper-body; desktop checks library-per-profile-desktop and cyberdeck-desktop pass.
+  I1–I10 complete. Next: gate audit #6.

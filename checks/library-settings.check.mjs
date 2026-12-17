@@ -23,7 +23,7 @@ export default async function check(page, { serve }) {
     .click()`)
     await pause(100)
     await page.evaluate(
-        `[...document.querySelectorAll('.settings-screen .choice-button')].find(button => button.textContent.trim() === 'Stays put').click()`,
+        `[...document.querySelectorAll('.settings-screen .choice-button')].find(button => button.textContent.trim() === 'Jumps to who speaks').click()`,
     )
     await pause(100)
     await page.screenshot('settings')
@@ -56,7 +56,7 @@ export default async function check(page, { serve }) {
     page.check(
         'what was chosen is kept for the profile',
         await page.evaluate(
-            `Object.entries(localStorage).find(([key]) => key.startsWith('datajack:settings:'))?.[1].includes('"namePlateMotion":"fixed"')`,
+            `Object.entries(localStorage).find(([key]) => key.startsWith('datajack:settings:'))?.[1].includes('"namePlateMotion":"jump"')`,
         ),
         true,
     )

@@ -5,7 +5,7 @@
  */
 
 import { computed, onScopeDispose, ref, watch, type ComputedRef } from 'vue'
-import { effectiveFacing, withoutEntry, type StageCatalog, type StageState } from '@cyberdeck/core'
+import { effectiveFacing, withoutEntry, type Depth, type StageCatalog, type StageState } from '@cyberdeck/core'
 import type { ScheduledTask, Scheduler } from '../playback/timers'
 import type { SpriteFeet } from './spriteFeet'
 import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR, growthHeight, growthOrigin, tintFilter, UPPER_BODY } from './stageDrawing'
@@ -132,6 +132,23 @@ function useTurnovers({ stage, scheduler }: Pick<StageViewDependencies, 'stage' 
 }
 
 /**
+ * Each character's depth, kept after it leaves the stage, so that its way out is played at the depth
+ * it stood: the stage state holds only the characters on the stage.
+ */
+function useDepthsLeft({ stage }: Pick<StageViewDependencies, 'stage'>) {
+    const depths = new Map<string, Depth>()
+
+    watch(() => stage().characters, characters => {
+        for (const onStage of characters) {
+            depths.set(onStage.characterId, onStage.depth)
+        }
+    }, { immediate: true })
+
+    /** Unknown, the farthest: its slide is the longest, and clears the stage at any depth. */
+    return (characterId: string): Depth => depths.get(characterId) ?? 'far'
+}
+
+/**
  * In full body, sizes change around the feet, the lowest drawn row of the picture. That way, a
  * sprite with room under its feet stands on the same line, near or far. The feet are worked out once
  * per picture, and the bottom edge stands in until then. The value changes as each picture's feet
@@ -230,6 +247,7 @@ export function useStageView(dependencies: StageViewDependencies): StageView {
     const { stage, catalog } = dependencies
     const turnovers = useTurnovers(dependencies)
     const feetOf = useFeetKnown(dependencies)
+    const depthOf = useDepthsLeft(dependencies)
 
     const characters = computed(() => stage().characters.map(onStage => {
         const facing = effectiveFacing(onStage)
@@ -267,7 +285,11 @@ export function useStageView(dependencies: StageViewDependencies): StageView {
 
             return musicId === null || catalog().musicUrl(musicId) !== null ? null : catalog().musicName(musicId)
         }),
-        entranceOf: characterId => entranceAnimation(stage().characters.find(onStage => onStage.characterId === characterId)?.entrance),
-        exitOf: characterId => exitAnimation(stage().departures[characterId]),
+        entranceOf: characterId => {
+            const onStage = stage().characters.find(character => character.characterId === characterId)
+
+            return entranceAnimation(onStage?.entrance, onStage?.depth ?? depthOf(characterId))
+        },
+        exitOf: characterId => exitAnimation(stage().departures[characterId], depthOf(characterId)),
     }
 }

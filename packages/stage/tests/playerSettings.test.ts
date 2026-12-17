@@ -62,6 +62,24 @@ describe('player settings', () => {
         expect(parsePlayerSettings({ motion: 'wobbly' }, null).motion).toBe('system')
     })
 
+    it('keeps the name plate put at the left unless the player chose how it moves', () => {
+        expect(parsePlayerSettings({}, null)).toMatchObject({ namePlateMotion: 'fixed', namePlatePlace: 'left' })
+        expect(parsePlayerSettings({ namePlateMotion: 'jump' }, null).namePlateMotion).toBe('jump')
+        expect(parsePlayerSettings({ namePlateMotion: 'fixed', namePlatePlace: 'right' }, null))
+            .toMatchObject({ namePlateMotion: 'fixed', namePlatePlace: 'right' })
+        expect(parsePlayerSettings({ namePlateMotion: 'swirl' }, null).namePlateMotion).toBe('fixed')
+    })
+
+    it('reads a sliding plate written while sliding was the default as that default, and one chosen since as a choice', () => {
+        expect(parsePlayerSettings({ namePlateMotion: 'slide', namePlatePlace: 'left' }, null).namePlateMotion).toBe('fixed')
+        expect(parsePlayerSettings({ namePlateMotion: 'slide', namePlateStaysByDefault: true }, null).namePlateMotion).toBe('slide')
+        const storage = memoryStorage()
+        const store = createStorageSettingsStore(() => storage, 'settings', () => null)
+
+        store.write({ ...defaults, namePlateMotion: 'slide' })
+        expect(store.read().namePlateMotion).toBe('slide')
+    })
+
     it('keeps how the menu buttons show, folded by hand and unfolded for settings written before it', () => {
         expect(parsePlayerSettings({}, null)).toMatchObject({ menuButtons: 'byHand', menuFolded: false })
         expect(parsePlayerSettings({ menuButtons: 'always' }, null).menuButtons).toBe('always')

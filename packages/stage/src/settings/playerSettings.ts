@@ -67,6 +67,12 @@ export interface PlayerSettings {
      * it: their actions on the US defaults are moved to the keys printing the same letters.
      */
     keysOnLayout: true
+    /**
+     * The name plate stays put unless the player chose otherwise. Settings written before it lack it:
+     * the plate slid by default then, and every field was written, so their `slide` is read as that
+     * default and the plate stays put; a plate chosen to jump or stay put keeps that choice.
+     */
+    namePlateStaysByDefault: true
     bindings: Bindings
 }
 
@@ -115,13 +121,14 @@ export const DEFAULT_CHOICES: Readonly<Omit<PlayerSettings, 'bindings'>> = {
     readAloud: false,
     untimedChoices: false,
     captions: false,
-    namePlateMotion: 'slide',
+    namePlateMotion: 'fixed',
     namePlatePlace: 'left',
     motion: 'system',
     showKeys: false,
     menuButtons: 'byHand',
     menuFolded: false,
     keysOnLayout: true,
+    namePlateStaysByDefault: true,
 }
 
 /**
@@ -153,9 +160,7 @@ export function parsePlayerSettings(value: unknown, layout: KeyboardLayout | nul
         readAloud: fields.readAloud === true,
         untimedChoices: fields.untimedChoices === true,
         captions: fields.captions === true,
-        namePlateMotion: (NAME_PLATE_MOTIONS as readonly unknown[]).includes(fields.namePlateMotion)
-            ? (fields.namePlateMotion as NamePlateMotion)
-            : defaults.namePlateMotion,
+        namePlateMotion: namePlateMotionOf(fields, defaults.namePlateMotion),
         namePlatePlace: (NAME_PLATE_PLACES as readonly unknown[]).includes(fields.namePlatePlace)
             ? (fields.namePlatePlace as NamePlatePlace)
             : defaults.namePlatePlace,
@@ -166,8 +171,18 @@ export function parsePlayerSettings(value: unknown, layout: KeyboardLayout | nul
             : defaults.menuButtons,
         menuFolded: fields.menuFolded === true,
         keysOnLayout: true,
+        namePlateStaysByDefault: true,
         bindings: parseBindings(isRecord(fields.bindings) ? fields.bindings : {}, fields.keysOnLayout !== true, defaults.bindings),
     }
+}
+
+/** The plate's motion as chosen, the default for one never chosen: a `slide` written while it was the default included. */
+function namePlateMotionOf(fields: Record<string, unknown>, fallback: NamePlateMotion): NamePlateMotion {
+    const stored = fields.namePlateMotion
+    const isKnown = (NAME_PLATE_MOTIONS as readonly unknown[]).includes(stored)
+    const isFormerDefault = stored === 'slide' && fields.namePlateStaysByDefault !== true
+
+    return isKnown && !isFormerDefault ? (stored as NamePlateMotion) : fallback
 }
 
 function parseBindings(saved: Record<string, unknown>, isOnUsKeys: boolean, defaults: Bindings): Bindings {

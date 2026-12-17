@@ -1141,8 +1141,8 @@ text box growing to hold it; the text is drawn at the larger of the two sizes, s
 grows past 150 %, where a page cut for two lines still fits on the stage with the gauges), a plainer font (Atkinson Hyperlegible, made for legibility), a stronger contrast behind the text, pages and options read aloud by
 the voice of the browser or the system (a page with a voice of its own is heard instead), timed
 choices that wait for the player, the captions of videos that have them, and the name over the text
-box: sliding to the character speaking (the default), jumping there, or staying put at the left,
-middle or right, for players whom the moving name distracts, and *Motion*: as the system asks (the
+box: staying put at the left (the default), middle or right, sliding to the character speaking, or
+jumping there, and *Motion*: as the system asks (the
 default), less or all of it; with less, animated pictures stand still, pictures change without
 turning, the stage does not shake and flashes are soft; and the keys written on the menu's buttons,
 for players who play from the keyboard. Screen readers (NVDA,

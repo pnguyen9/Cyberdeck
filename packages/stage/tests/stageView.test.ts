@@ -1,7 +1,8 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, shallowRef } from 'vue'
-import { EMPTY_STAGE, type CharacterOnStage, type Framing, type StageCatalog, type StageState } from '@cyberdeck/core'
+import { EMPTY_STAGE, type CharacterOnStage, type Framing, type ResolvedAnimation, type StageCatalog, type StageState } from '@cyberdeck/core'
 import type { SpriteFeet } from '../src/player/spriteFeet'
+import { exitAnimation } from '../src/player/stageEffects'
 import { hueOf, useStageView } from '../src/player/useStageView'
 import { inScope, stopScopes } from './effectScopes'
 import { createFakeTimers } from './fakeTimers'
@@ -276,5 +277,15 @@ describe('a character entering and leaving', () => {
 
         expect(view.exitOf('ada')?.options).toEqual({ duration: 300, easing: 'ease-in', direction: 'reverse' })
         expect(view.exitOf('bo')).toBeNull()
+    })
+
+    it('slides out at the depth it stood, once the stage holds it no more', async () => {
+        const slideOut: ResolvedAnimation = { kind: 'slide-to-right', durationMs: 300, wait: false }
+        const { view, shown } = stageViewOver({ ...EMPTY_STAGE, characters: [character({ depth: 'near' })] })
+
+        shown.value = { ...EMPTY_STAGE, departures: { ada: slideOut } }
+        await nextTick()
+        expect(view.exitOf('ada')?.keyframes).toEqual(exitAnimation(slideOut, 'near')?.keyframes)
+        expect(view.exitOf('ada')?.keyframes).not.toEqual(exitAnimation(slideOut, 'middle')?.keyframes)
     })
 })

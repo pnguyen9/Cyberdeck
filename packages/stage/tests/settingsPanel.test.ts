@@ -25,7 +25,7 @@ const CHANGED: PlayerSettings = {
     readAloud: true,
     untimedChoices: true,
     captions: true,
-    namePlateMotion: 'fixed',
+    namePlateMotion: 'jump',
     namePlatePlace: 'right',
     motion: 'less',
     showKeys: true,

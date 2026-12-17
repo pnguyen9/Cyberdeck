@@ -41,7 +41,7 @@ export default async function check(page, { url, output, assets, serve }) {
     const keys = Object.keys(localStorage)
     return {
       progress: keys.some(key => key.startsWith('datajack:profile:${id}:save:') && key.endsWith(':progress')),
-      setting: (localStorage.getItem('datajack:settings:${id}') ?? '').includes('"namePlateMotion":"fixed"'),
+      setting: (localStorage.getItem('datajack:settings:${id}') ?? '').includes('"namePlateMotion":"jump"'),
       pin: localStorage.getItem('datajack:pin:${id}') !== null,
     }
   })()`)
@@ -68,7 +68,7 @@ export default async function check(page, { url, output, assets, serve }) {
     .click()`)
     await pause(200)
     await page.evaluate(
-        `[...document.querySelectorAll('.settings-screen .choice-button')].find(button => button.textContent.trim() === 'Stays put').click()`,
+        `[...document.querySelectorAll('.settings-screen .choice-button')].find(button => button.textContent.trim() === 'Jumps to who speaks').click()`,
     )
     await pause(200)
     await page.press('Escape')
