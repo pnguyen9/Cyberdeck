@@ -674,6 +674,64 @@ presenter; core's archive using `crypto.subtle.digest` and the compression strea
 alike). Missing lint guards are phase B's (already listed above). A cycle-check script was written for this audit
 (type imports and package `exports` followed); B's guard replaces it.
 
+### Closing phase A, gate audit #6 (2026-12-17, after I10): refactor tasks
+
+Two fresh reviewers (core and stage; cyberdeck, datajack and desktop) after I10: lint 0 warnings, no browser globals
+outside `platform/` and the roots, no cross-app imports, no module state but pure memo caches (progress WeakMaps,
+`counterNumbers` number formats: acceptable), the save picture, slides and name plate rule pure and tested. One import
+cycle (storyboard) and a few small structural findings, all S. One task per fresh agent, in this order, then audit
+again; the cosmetic findings ride along with the task touching the file.
+
+- J1 (S). Storyboard cycle and upward import: `projects/storyboard/storyboardInspector.ts:5` imports type
+  `StoryboardLabels` from `useStoryboardLabels.ts`, which imports `namesInView`/`stagingOf` back; and the model file
+  imports `EditableEntry`, `BlockElement`, `AddPlace` from the presenter `useStoryboardBoard.ts:24-27`. Those types (and
+  `StoryboardView`) into a model file `storyboard/storyboardTypes.ts`; the inspector declares its own `InspectorLabels`
+  (speakerName, decisionName, valueName, conditionText, stagingOf) that `StoryboardLabels` satisfies;
+  `StoryboardInspector.vue:10-11` imports from the new homes.
+- J2 (S). Views changing state outside commands:
+  - `StoryboardTab.vue:313` flips `isPanelShown` in the template, also toggled in `useStoryboardSelection.ts:299`: one
+    `togglePanel()` command.
+  - `ExportTab.vue:153,160,165` writes `settings.paragraphsAsWritten` by v-model and calls `textDownload.forget()`:
+    `useExportTab` forgets the prepared download itself when that setting changes; the radios call a command.
+  - `StoryboardTab.vue:184` and `StoryboardToolbar.vue:141` write `settings.blockPageLimit` by v-model; the integer ≥ 1
+    rule lives only in `settings/editorSettings.ts:18-26` load, so an emptied field or 0 reaches the live settings and
+    storage (a bug): a settings `change(partial)` command validating as `load` does, both views through it, tested.
+  - `datajack/src/App.vue:98` builds a `Map` passed as prop `openGames` (`LibraryView.vue:49`) and mutated by
+    `useLibraryPanel.ts:42-44`: an `OpenGameMemory` port (`get`/`remember`/`forget`) built at the root.
+  - Cosmetic with it: `keysOf` defined twice (StoryboardTab:42, StoryLevel:35) → from the shortcut store; drag label
+    from `moves.startDrag`; StoryboardTab `onKeydown` → `selecting.handleAction(action, shift): boolean`;
+    ProjectEditor `titleOf` → `documentStarter`; StoryGraphView:119-127 line offsets → `storyGraph.ts` layout;
+    StoryboardCard:62,74,79,124 symbol/text ternaries → `cardText.ts`.
+- J3 (S). Untested presenters: `cyberdeck projects/foldedSections.ts` (a filtered kind that disappears falls back to
+  `'all'`, `showKind` opens its section) and `datajack profiles/nameAndFolder.ts` (stale-answer guard, a cancelled pick
+  keeps the folder): one test file each.
+- J4 (S). `datajack/electron/libraryFiles.ts:7-27` copies `MEDIA_TYPES_BY_EXTENSION` from
+  `core/src/archive/mediaTypes.ts`, kept equal only by a test: core export `"./mediaTypes"` (as
+  `@cyberdeck/core/addresses`), imported there, copy and equality test dropped; desktop checks library-desktop and
+  library-per-profile-desktop.
+- J5 (S). Stage sprite and layer rules:
+  - Mirroring (`useStageView.ts:253-254,271`, `stagePictureLayout.ts:103-105`) and upper-body test
+    (`useStageView.ts:162,257`, `stagePictureLayout.ts:96`, `usePicturesAhead.ts:62`) written apart: `isDrawnMirrored`
+    and `isUpperBody` in `player/stageDrawing.ts`, used at every site, tested.
+  - `StageView.vue:99` initial, `:98` label `name · expression` beside the presenter's `pictureName` (two formats),
+    `:45` `tint-…` class (the screen-effects check reads it): `initial`, `placeholderLabel`, `tintClass` from
+    `useStageView`. `StageLayers.vue:31` music lookup and `:61-66` cover style: pure `coverStyle(stage)` and
+    `musicUrlOf(stage, catalog)`, tested.
+  - Cosmetic with it: `look/ColourField.vue` buffer → `useColourField`; `renderedElements.ts:16` `HTMLElement` default
+    and no test; `browserStagePictures.ts:59-65` loads images one by one and `loadedOnce` keeps every image for the
+    app's life (load with `Promise.all`, cache per game); `browserPictures.ts:98-99` repeats `loadBrowserImage`.
+- J6 (S). Stage storage adapters: `storedValues.ts`, `saveStore.ts` (`createStorageSaveStore`),
+  `settings/playerSettings.ts:211-231` (`createStorageSettingsStore`), `look/appLookStore.ts` sit outside `platform/`,
+  and the refused-storage try/catch around `removeItem` is written three times (`playerSettings.ts:224-228`,
+  `saveStore.ts:60-64,68-74`): `removeStored` (and a prefix form) in `storedValues`, the stores into `platform/`, parsers
+  and slot constants stay; `index.ts` and `i18n/locale.ts:2` imports follow. Cosmetic with it:
+  `(LIST as readonly unknown[]).includes(value)` cast 16 times (core saves/parseSave ×2, importText, readControl,
+  stageWords, stageEffects, textStyles, checkDocuments; stage playerSettings ×6, appLook, locale) → core
+  `isOneOf(list, value): value is T` beside `required.ts`; run samples-shelf.
+
+Noted, no task: stage folder-level type cycles input ↔ player and app ↔ input/look (no file-level cycle; phase B's
+layer guard decides); `openProject.ts` 670 lines, a facade within the limits.
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
@@ -2626,3 +2684,6 @@ One line per task, added in the task's own commit.
   menu-buttons, names-timed-accessibility, player-settings, profile-export, screen-effects, slides-off-stage,
   stage-layers, touch, turnover, upper-body; desktop checks library-per-profile-desktop and cyberdeck-desktop pass.
   I1–I10 complete. Next: gate audit #6.
+- Gate audit #6 done (this commit): not clean, tasks J1–J6 recorded above (one storyboard import cycle, views
+  changing state outside commands incl. the block page limit bug, two untested presenters, a copied media-type table,
+  stage drawing rules and storage adapters). Next: J1.
