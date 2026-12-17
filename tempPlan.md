@@ -3351,3 +3351,11 @@ One line per task, added in the task's own commit.
   `assets/characters/AnaBo/smile.png`. No source change: every case passed as written. Tests: 2184 (core 1060);
   typecheck passes; `npm run lint` 0 warnings. For audit #12: `assetArchivePath` is not exported from core, so the
   test imports it from `src/archive/assetPaths`. Next: O3.
+- O3 done (this commit): `interface DownloadLinks` moved from `editorSurroundings.ts` into `projects/preparedDownload.ts`
+  beside its consumer; `editorSurroundings.ts`, `useExportTab.ts`, `useProjectEditor.ts`,
+  `platform/browserDownloadLinks.ts` and `tests/projects/memoryLinks.ts` import it from there. A cycle script over
+  relative imports under `packages/cyberdeck/src`, `import type` included, finds the four-file cycle at the previous
+  commit and 0 now. Cosmetic: `checks/run.mjs` says « No checks to run » when nothing is left to run (unknown names
+  are refused before it). Tests: 2184; typecheck passes; `npm run lint` 0 warnings. Web check passes (port offset
+  7): editor-web. For audit #12: `useProjectEditor.ts` also imported `DownloadLinks` from `editorSurroundings.ts`
+  (not in the task's list) and was moved with the others. Next: O4.

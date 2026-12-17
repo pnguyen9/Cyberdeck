@@ -2,6 +2,7 @@ import { injectProvided } from '@cyberdeck/stage'
 import type { PageLayout } from '@cyberdeck/core'
 import type { Scheduler } from '@cyberdeck/stage'
 import { provide, type InjectionKey } from 'vue'
+import type { DownloadLinks } from './preparedDownload'
 import { INSIDE_PROJECT } from './provided'
 import type { StoryboardDrag, StoryboardScreenFactory } from './storyboard/storyboardScreen'
 import type { StoryLevelScreenFactory } from './storyboard/useStoryLevel'
@@ -22,14 +23,6 @@ export type FontWidthMeasurer = (bytes: Uint8Array<ArrayBuffer>) => Promise<numb
  * Returns what stops asking.
  */
 export type CloseWarning = (hasChanges: () => boolean) => () => void
-
-/** Links to files made in the page, which the author downloads by following them. */
-export interface DownloadLinks {
-    /** A link to a file holding `content`, of the media type given, with the file's size in bytes. */
-    create: (content: Uint8Array<ArrayBuffer> | string, mediaType: string) => { url: string; byteSize: number }
-    /** Lets go of the file a link held. */
-    revoke: (url: string) => void
-}
 
 /** What the tabs of an open project work with, given by the application's root. */
 export interface EditorSurroundings {

@@ -2,7 +2,14 @@ import { safeFileName as fileNameFor } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { onScopeDispose, shallowRef } from 'vue'
 import { commonMessages } from '../i18n/commonMessages'
-import type { DownloadLinks } from './editorSurroundings'
+
+/** Links to files made in the page, which the author downloads by following them. */
+export interface DownloadLinks {
+    /** A link to a file holding `content`, of the media type given, with the file's size in bytes. */
+    create: (content: Uint8Array<ArrayBuffer> | string, mediaType: string) => { url: string; byteSize: number }
+    /** Lets go of the file a link held. */
+    revoke: (url: string) => void
+}
 
 /** Word and Notepad recognise UTF-8 text by this mark. The import ignores it. */
 const BYTE_ORDER_MARK = '\uFEFF'

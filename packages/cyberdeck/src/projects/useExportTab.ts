@@ -4,8 +4,8 @@ import { computed, ref, watch } from 'vue'
 import type { commonMessages } from '../i18n/commonMessages'
 import type { detailsMessages } from '../i18n/detailsMessages'
 import { languageLabel } from '../i18n/languageNames'
-import type { DownloadLinks, EditorClock } from './editorSurroundings'
-import { formatSize, safeFileName, usePreparedDownload } from './preparedDownload'
+import type { EditorClock } from './editorSurroundings'
+import { formatSize, safeFileName, usePreparedDownload, type DownloadLinks } from './preparedDownload'
 import type { ProjectModel } from './projectModel'
 
 /** What players may see of the chapters left out: their titles, how many there are, or nothing. */

@@ -1,4 +1,4 @@
-import type { DownloadLinks } from '../../src/projects/editorSurroundings'
+import type { DownloadLinks } from '../../src/projects/preparedDownload'
 
 /** Links handed out as numbered addresses, with the files they hold while not let go of. */
 export function memoryLinks() {

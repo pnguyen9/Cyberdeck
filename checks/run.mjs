@@ -56,7 +56,7 @@ for (const name of checkNames) {
 }
 
 if (checks.length === 0) {
-    console.error(`No check named ${asked.join(', ')}`)
+    console.error('No checks to run')
     process.exit(1)
 }
 
