@@ -77,4 +77,60 @@ describe('profile transfers', () => {
         expect(await home.library.list('home-2')).toEqual([])
         expect((await home.library.list(pascal.id)).map(entry => entry.name)).toEqual(['The Letter'])
     })
+    it('import nothing when the page\'s storage refuses the settings, saying so in the player\'s language', async () => {
+        const home = device()
+        const pascal = await pascalOn(home)
+        const file = await readProfileFile(await home.transfer.exportFile(pascal))
+        const setItem = home.storage.setItem.bind(home.storage)
+
+        home.storage.setItem = (key, value) => {
+            if (key.startsWith(settingsKey('home-2'))) {
+                throw new DOMException('Full', 'QuotaExceededError')
+            }
+            setItem(key, value)
+        }
+
+        const error = await home.transfer.importFile(file, 'Pascal 2', null).catch((caught: unknown) => caught)
+
+        expect(describeError(error, 'en')).toBe('The profile’s settings could not be written.')
+        expect(describeError(error, 'fr')).toBe('Les réglages du profil n’ont pas pu être enregistrés.')
+        expect((await home.store.list()).profiles.map(profile => profile.name)).toEqual(['Pascal'])
+        expect(await home.library.list('home-2')).toEqual([])
+    })
+
+    it('export what the page keeps as nothing when the storage refuses to read it', async () => {
+        const home = device()
+        const pascal = await pascalOn(home)
+        const getItem = home.storage.getItem.bind(home.storage)
+
+        home.storage.getItem = key => {
+            if (key.startsWith(settingsKey(pascal.id)) || key === lookKey(pascal.id)) {
+                throw new DOMException('Refused', 'SecurityError')
+            }
+            return getItem(key)
+        }
+
+        const contents = await readProfileFile(await home.transfer.exportFile(pascal))
+
+        expect([contents.settings, contents.gameSettings, contents.look, contents.language]).toEqual([null, { letter: '' }, null, 'fr'])
+    })
+
+    it('remove a profile with what the page keeps for it, even when the storage refuses to remove part of it', async () => {
+        const home = device()
+        const pascal = await pascalOn(home)
+        const removeItem = home.storage.removeItem.bind(home.storage)
+
+        home.storage.removeItem = key => {
+            if (key === lookKey(pascal.id)) {
+                throw new DOMException('Refused', 'SecurityError')
+            }
+            removeItem(key)
+        }
+        await home.transfer.remove(pascal)
+
+        expect((await home.store.list()).profiles).toEqual([])
+        expect(home.locks.isLocked(pascal.id)).toBe(false)
+        expect([settingsKey(pascal.id), gameSettingsKey(pascal.id, 'letter'), profileLanguageKey(pascal.id)].map(key => home.storage.getItem(key)))
+            .toEqual([null, null, null])
+    })
 })

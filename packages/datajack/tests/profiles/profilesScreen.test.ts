@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { describeError } from '../../src/i18n/errorMessages'
 import { profileMessages } from '../../src/i18n/profileMessages'
 import { GameLibrary } from '../../src/library/gameLibrary'
+import { createSampleRecord } from '../../src/library/sampleShelf'
 import { createProfileTransfer } from '../../src/profiles/profileTransfer'
 import { browserPinHasher } from '../../src/platform/browserPinHasher'
 import { createProfileLocks } from '../../src/profiles/profileLocks'
@@ -22,9 +23,16 @@ function device() {
     const store = createBrowserProfileStore(() => storage, () => `profile-${String(nextId++)}`, () => '2026-12-10T10:00:00.000Z')
     const library = new GameLibrary(memoryLibraryStorage().storage)
     const locks = createProfileLocks(() => storage, { now: () => 0, hasher: browserPinHasher, iterations: 1000 })
-    const transfer = createProfileTransfer({ store, library, locks, storage: () => storage, now: () => new Date('2026-12-10T10:00:00Z') })
+    const transfer = createProfileTransfer({
+        store,
+        library,
+        locks,
+        samples: createSampleRecord(() => storage),
+        storage: () => storage,
+        now: () => new Date('2026-12-10T10:00:00Z'),
+    })
 
-    return { store, locks, transfer }
+    return { storage, store, locks, transfer }
 }
 
 /** The profiles screen over a device, with what it asked of the screen and the links, and the profiles chosen. */
@@ -125,6 +133,25 @@ describe('the profiles screen', () => {
         await screen.confirmRemove(row?.profile ?? sam)
         expect(screen.rows.value).toEqual([])
         expect(screen.message.value).toBe(text.removed('Alex'))
+    })
+
+    it('removes a profile and lists the others when the storage refuses to remove what it keeps beside the profile', async () => {
+        const here = device()
+        const sam = await here.store.create('Sam', null)
+
+        await here.store.create('Alex', null)
+        here.storage.removeItem = () => {
+            throw new DOMException('Refused', 'SecurityError')
+        }
+        const { screen } = profilesScreenOn(here)
+
+        await screen.load()
+        screen.askRemove(sam)
+        await screen.confirmRemove(sam)
+        expect(screen.errorMessage.value).toBeNull()
+        expect(screen.removingId.value).toBeNull()
+        expect(screen.rows.value.map(row => row.profile.name)).toEqual(['Alex'])
+        expect(screen.message.value).toBe(text.removed('Sam'))
     })
 
     it('exports a profile to a file offered to save, then imports it under a free name', async () => {

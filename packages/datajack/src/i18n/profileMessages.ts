@@ -56,6 +56,7 @@ const en = {
     tooLarge: (gigabytes: number) => `This profile is too large for one file: a profile file holds at most ${String(gigabytes)} GB. Remove a few games from its library, then export it again.`,
     saveNotWritten: (gameName: string, slot: string) => `${slot === AUTOSAVE_SLOT ? 'The autosave' : `The save in slot ${slot}`} of ${gameName} could not be written.`,
     progressNotWritten: (gameName: string) => `The progress of ${gameName} could not be written.`,
+    settingsNotWritten: 'The profile’s settings could not be written.',
 }
 
 /** How many games and saves came, in English. */
@@ -122,6 +123,7 @@ const fr: ProfileMessages = {
     tooLarge: gigabytes => `Ce profil est trop volumineux pour un seul fichier\u00a0: un fichier de profil contient au plus ${String(gigabytes)}\u00a0Go. Retirez quelques jeux de sa bibliothèque, puis exportez-le de nouveau.`,
     saveNotWritten: (gameName, slot) => `${slot === AUTOSAVE_SLOT ? 'La sauvegarde automatique' : `La sauvegarde de l’emplacement ${slot}`} de ${gameName} n’a pas pu être enregistrée.`,
     progressNotWritten: gameName => `La progression de ${gameName} n’a pas pu être enregistrée.`,
+    settingsNotWritten: 'Les réglages du profil n’ont pas pu être enregistrés.',
 }
 
 /** How many games and saves came, in French: singular up to one. */

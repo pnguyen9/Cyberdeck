@@ -107,7 +107,14 @@ const library = new GameLibrary(libraryStorage, {
     adopted: profileIds => sampleRecord.adoptEarlier(profileIds),
 })
 /** Profiles to files and back, with their games, saves and what the page keeps for them. */
-const transfer = createProfileTransfer({ store: profileStore, library, locks, storage: () => window.localStorage, now: currentDate })
+const transfer = createProfileTransfer({
+    store: profileStore,
+    library,
+    locks,
+    samples: sampleRecord,
+    storage: () => window.localStorage,
+    now: currentDate,
+})
 const { profile, entering, isLoading, saveStore, openLast, choose, switchProfile } = useCurrentProfile({
     store: profileStore,
     library,

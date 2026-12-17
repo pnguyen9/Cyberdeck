@@ -64,7 +64,14 @@ export function device(idPrefix = 'home') {
     const libraryStorage = memoryLibraryStorage()
     const library = new GameLibrary(libraryStorage.storage)
     const locks = createProfileLocks(() => storage, { now: () => 0, hasher: browserPinHasher, iterations: 1000 })
-    const transfer = createProfileTransfer({ store, library, locks, storage: () => storage, now: () => new Date('2026-11-20T09:00:00Z') })
+    const transfer = createProfileTransfer({
+        store,
+        library,
+        locks,
+        samples: createSampleRecord(() => storage),
+        storage: () => storage,
+        now: () => new Date('2026-11-20T09:00:00Z'),
+    })
 
     return { storage, store, library, libraryStorage, locks, transfer }
 }

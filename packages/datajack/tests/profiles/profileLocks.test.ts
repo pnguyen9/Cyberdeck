@@ -157,6 +157,17 @@ describe('createProfileLocks', () => {
         await expect(locks.check('profile-1', '0000')).rejects.toThrow('Full')
     })
 
+    it('removes a lock without throwing when the storage refuses', async () => {
+        const storage = memoryStorage()
+        const locks = createLocks(storage)
+
+        await locks.set('profile-1', '1234')
+        storage.removeItem = () => {
+            throw new DOMException('Refused', 'SecurityError')
+        }
+        expect(() => locks.remove('profile-1')).not.toThrow()
+    })
+
     it('takes an unreadable lock for none', () => {
         const storage = memoryStorage()
 

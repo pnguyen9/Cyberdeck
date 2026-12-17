@@ -2811,3 +2811,17 @@ One line per task, added in the task's own commit.
   editor-web, french, game-settings, interface-size, languages, library-header, library-per-profile, library-settings,
   looks-auto-saves, menu-buttons, player-settings, profiles-web, samples-shelf; desktop checks pass: cyberdeck-desktop,
   library-per-profile-desktop, profiles-desktop. Next: K2.
+- K2 done (this commit): Datajack's profile storage goes through the stage's refused-storage helpers.
+  `profiles/profileTransfer.ts` reads the settings, game settings, look and language through `readStoredText`;
+  `writeKept` writes through `writeStoredText` (the game settings too) and removes through `removeStored`, a refused
+  write throwing `ProfileFileError` `settingsNotWritten`; `forgetKept` removes through `removeStored` and
+  `removeStoredStartingWith(storage, gameSettingsKey(id, ''))`; `profileLocks.ts` `remove` through `removeStored`.
+  A storage refusing removals lets a profile's removal finish, so the profiles screen closes the
+  question and lists the profiles left. Cosmetic: the transfer takes App's `sampleRecord` (`samples` option) in place
+  of building its own. User-visible (for the CHANGELOG): an import whose settings the page's storage refuses is rolled
+  back with "The profile’s settings could not be written." / « Les réglages du profil n’ont pas pu être
+  enregistrés. » in place of the browser's raw error text. Tests: 2126 (5 new: import refused settings, export with
+  refused reads, removal with refused removals, the lock's removal refused, the profiles screen's removal refused).
+  Typecheck passes; `npm run lint` 0 warnings. Web checks pass (7 run, port offset 7): game-settings, languages,
+  library-per-profile, profile-export, profile-pin, profiles-web, samples-shelf; desktop checks pass:
+  profile-export-desktop, profiles-desktop. Next: K3.

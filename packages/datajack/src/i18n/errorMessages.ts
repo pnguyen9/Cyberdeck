@@ -33,6 +33,8 @@ function profileFileMessage(problem: ProfileFileProblem, locale: Locale): string
             return text.saveNotWritten(problem.gameName, problem.slot)
         case 'progressNotWritten':
             return text.progressNotWritten(problem.gameName)
+        case 'settingsNotWritten':
+            return text.settingsNotWritten
     }
 }
 

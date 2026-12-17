@@ -1,7 +1,7 @@
 import { isPlainIdentifier, type ProgressData } from '@cyberdeck/core'
-import { storageKeysStartingWith } from '@cyberdeck/stage'
+import { readStoredText, removeStored, removeStoredStartingWith, storageKeysStartingWith, writeStoredText } from '@cyberdeck/stage'
 import type { GameLibrary } from '../library/gameLibrary'
-import { createSampleRecord } from '../library/sampleShelf'
+import type { SampleRecord } from '../library/sampleShelf'
 import type { ProfileLocks } from './profileLocks'
 import { ProfileFileError, SAVE_SLOTS, writeProfileFile, type ProfileContents, type ProfileToWrite } from './profileFile'
 import { gameSettingsKey, lookKey, profileLanguageKey, settingsKey } from './profileKeys'
@@ -11,6 +11,7 @@ interface ProfileTransferOptions {
     store: ProfileStore
     library: GameLibrary
     locks: ProfileLocks
+    samples: SampleRecord
     /** The page's storage (`localStorage`), which keeps the profile's settings, look, language and PIN. */
     storage: () => Storage
     /** The date a profile file says it was exported on. */
@@ -28,13 +29,12 @@ interface ImportOutcome {
  * Exports profiles to profile files, and imports them, always as new profiles. Also removes
  * profiles, with everything Datajack keeps for them.
  */
-export function createProfileTransfer({ store, library, locks, storage, now }: ProfileTransferOptions) {
-    const samples = createSampleRecord(storage)
+export function createProfileTransfer({ store, library, locks, samples, storage, now }: ProfileTransferOptions) {
     const writeKept = (key: string, value: string | null) => {
         if (value === null) {
-            storage().removeItem(key)
-        } else {
-            storage().setItem(key, value)
+            removeStored(storage, key)
+        } else if (!writeStoredText(storage, key, value)) {
+            throw new ProfileFileError({ code: 'settingsNotWritten' })
         }
     }
     const gameSettingsKeys = (profileId: string) => storageKeysStartingWith(storage(), gameSettingsKey(profileId, ''))
@@ -70,12 +70,12 @@ export function createProfileTransfer({ store, library, locks, storage, now }: P
             archiveOf: gameId => library.archive(gameId, profile.id),
             saves,
             progress,
-            settings: storage().getItem(settingsKey(profile.id)),
+            settings: readStoredText(storage, settingsKey(profile.id)),
             gameSettings: Object.fromEntries(
-                gameSettingsKeys(profile.id).map(key => [key.slice(gameSettingsPrefix.length), storage().getItem(key) ?? '']),
+                gameSettingsKeys(profile.id).map(key => [key.slice(gameSettingsPrefix.length), readStoredText(storage, key) ?? '']),
             ),
-            look: storage().getItem(lookKey(profile.id)),
-            language: storage().getItem(profileLanguageKey(profile.id)),
+            look: readStoredText(storage, lookKey(profile.id)),
+            language: readStoredText(storage, profileLanguageKey(profile.id)),
             samples: samples.read(profile.id),
             pin: locks.carried(profile.id),
         }
@@ -100,7 +100,7 @@ export function createProfileTransfer({ store, library, locks, storage, now }: P
             }
         }
         writeKept(settingsKey(profileId), contents.settings)
-        Object.entries(contents.gameSettings).forEach(([gameId, value]) => storage().setItem(gameSettingsKey(profileId, gameId), value))
+        Object.entries(contents.gameSettings).forEach(([gameId, value]) => writeKept(gameSettingsKey(profileId, gameId), value))
         writeKept(lookKey(profileId), contents.look)
         writeKept(profileLanguageKey(profileId), contents.language)
         samples.replace(profileId, contents.samples)
@@ -114,9 +114,8 @@ export function createProfileTransfer({ store, library, locks, storage, now }: P
 
     /** What the page keeps for the profile, besides its saves and its PIN. */
     function forgetKept(profileId: string) {
-        const keys = [settingsKey(profileId), lookKey(profileId), profileLanguageKey(profileId), ...gameSettingsKeys(profileId)]
-
-        keys.forEach(key => storage().removeItem(key))
+        [settingsKey(profileId), lookKey(profileId), profileLanguageKey(profileId)].forEach(key => removeStored(storage, key))
+        removeStoredStartingWith(storage, gameSettingsKey(profileId, ''))
     }
 
     /**

@@ -1,4 +1,4 @@
-import { readStoredJson } from '@cyberdeck/stage'
+import { readStoredJson, removeStored } from '@cyberdeck/stage'
 import { pinKey } from './profileKeys'
 
 /**
@@ -165,7 +165,7 @@ export function createProfileLocks(getStorage: () => Storage, { now, hasher, ite
 
             return lock === null ? null : waitUntil(profileId, lock)
         },
-        remove: profileId => getStorage().removeItem(pinKey(profileId)),
+        remove: profileId => removeStored(getStorage, pinKey(profileId)),
         carried: profileId => {
             const lock = read(profileId)
 
