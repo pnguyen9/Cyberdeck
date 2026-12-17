@@ -11,7 +11,7 @@ import { useStageView } from '../player/useStageView'
 const props = defineProps<{ stage: StageState; catalog: StageCatalog; scheduler: Scheduler }>()
 const { feet } = usePictureSurroundings()
 const { elements } = usePlayerSurroundings()
-const { background, characters, transition, illustration, silentMusicName, entranceOf, exitOf } = useStageView({
+const { background, characters, transition, illustration, tintStyle, silentMusicName, entranceOf, exitOf } = useStageView({
     stage: () => props.stage,
     catalog: () => props.catalog,
     scheduler: props.scheduler,
@@ -54,7 +54,7 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
             <div
                 :key="background.key"
                 class="background"
-                :style="background.style"
+                :style="[background.style, tintStyle]"
             >
                 <StagePicture
                     v-if="background.url !== null"
@@ -68,6 +68,7 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
         <TransitionGroup
             tag="div"
             class="characters"
+            :style="tintStyle"
             :css="false"
             @enter="onEnter"
             @leave="onLeave"
@@ -271,8 +272,8 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
   transform: translateX(-50%);
 }
 
-/* Tints colour everything on stage, backgrounds and characters, until changed. Before the transitions
-   below, which take over while a background changes. */
+/* Tints colour everything on stage, backgrounds and characters, until changed (`tintStyle`). Before the
+   transitions below, which take over while a background changes. */
 .background,
 .characters {
   transition: filter 0.8s ease;
@@ -308,20 +309,5 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
 .white-enter-from,
 .white-leave-to {
   opacity: 0;
-}
-
-.tint-sepia .background,
-.tint-sepia .characters {
-  filter: sepia(0.85) contrast(1.05) brightness(0.95);
-}
-
-.tint-night .background,
-.tint-night .characters {
-  filter: brightness(0.5) saturate(0.6) sepia(0.3) hue-rotate(180deg);
-}
-
-.tint-grey .background,
-.tint-grey .characters {
-  filter: grayscale(1);
 }
 </style>

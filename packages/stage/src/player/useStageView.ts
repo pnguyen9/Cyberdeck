@@ -7,8 +7,8 @@
 import { computed, onScopeDispose, ref, watch, type ComputedRef } from 'vue'
 import { effectiveFacing, withoutEntry, type StageCatalog, type StageState } from '@cyberdeck/core'
 import type { ScheduledTask, Scheduler } from '../playback/timers'
-import { feetOrigin, type SpriteFeet } from './spriteFeet'
-import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR } from './stageDrawing'
+import type { SpriteFeet } from './spriteFeet'
+import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR, growthHeight, growthOrigin, tintFilter, UPPER_BODY } from './stageDrawing'
 import { entranceAnimation, exitAnimation, type StageAnimation } from './stageEffects'
 
 export interface StageViewDependencies {
@@ -55,6 +55,8 @@ export interface StageView {
     characters: ComputedRef<CharacterShown[]>
     transition: ComputedRef<TransitionShown>
     illustration: ComputedRef<StagePictureShown | null>
+    /** The tint's filter over the background and the characters. */
+    tintStyle: ComputedRef<{ filter: string }>
     /** The music's name while it has no file to be heard. */
     silentMusicName: ComputedRef<string | null>
     /** How the character on the stage comes in, as the text says. Null when it appears at once. */
@@ -79,19 +81,6 @@ function depthStyle(depth: StageState['characters'][number]['depth']) {
 
     return { scale: String(scale), zIndex: order, filter }
 }
-
-/**
- * An upper-body picture is drawn this tall, its file's size aside, and this far past the bottom of
- * the stage: the head near the top, the rest hidden below, as the text box would.
- */
-const UPPER_BODY_HEIGHT = 1300
-const UPPER_BODY_BELOW = 280
-/**
- * In upper body, `near` zooms around the face. Otherwise sizes change from the stage's bottom edge,
- * so that nothing floats.
- */
-const FACE_ORIGIN = '50% 15%'
-const STAGE_EDGE_ORIGIN = `50% ${((UPPER_BODY_HEIGHT - UPPER_BODY_BELOW) / UPPER_BODY_HEIGHT * 100).toFixed(2)}%`
 
 /**
  * Transitions the stage plays. Any other name is a cut. Through a colour, the old background fades
@@ -232,13 +221,8 @@ function placementOf(onStage: StageState['characters'][number], isUpperBody: boo
         left: `${String(onStage.x)}%`,
         transitionDuration: `${String(onStage.moveDurationMs)}ms`,
         ...depthStyle(onStage.depth),
-        ...(isUpperBody
-            ? {
-                bottom: `-${String(UPPER_BODY_BELOW)}px`,
-                '--upper-body-height': `${String(UPPER_BODY_HEIGHT)}px`,
-                transformOrigin: onStage.depth === 'near' ? FACE_ORIGIN : STAGE_EDGE_ORIGIN,
-            }
-            : { transformOrigin: feetOrigin(feet) }),
+        transformOrigin: growthOrigin(growthHeight(isUpperBody, onStage.depth, feet)),
+        ...(isUpperBody ? { bottom: `-${String(UPPER_BODY.below)}px`, '--upper-body-height': `${String(UPPER_BODY.height)}px` } : {}),
     }
 }
 
@@ -277,6 +261,7 @@ export function useStageView(dependencies: StageViewDependencies): StageView {
         characters,
         transition: computed(() => transitionOf(stage())),
         illustration: computed(() => illustrationOf(stage(), catalog())),
+        tintStyle: computed(() => ({ filter: tintFilter(stage().tint) })),
         silentMusicName: computed(() => {
             const musicId = stage().musicId
 

@@ -13,24 +13,28 @@ const PICTURE_HEIGHT = 180
 /** An image of the game, or null when it cannot be drawn. */
 type ImageAt = (url: string) => Promise<HTMLImageElement | null>
 
-function drawStep(context: CanvasRenderingContext2D, step: StageDrawStep, images: ReadonlyMap<string, HTMLImageElement>) {
-    if (step.kind === 'fill') {
-        context.fillStyle = step.colour
-        context.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
-        return
-    }
-    const image = images.get(step.url)
-
+function drawImage(context: CanvasRenderingContext2D, step: Extract<StageDrawStep, { kind: 'image' }>, image: HTMLImageElement | undefined) {
     if (image === undefined) {
         return
     }
-    context.save()
 
     if (step.mirroredAround !== null) {
         context.translate(step.mirroredAround * 2, 0)
         context.scale(-1, 1)
     }
     context.drawImage(image, step.x, step.y, step.width, step.height)
+}
+
+function drawStep(context: CanvasRenderingContext2D, step: StageDrawStep, images: ReadonlyMap<string, HTMLImageElement>) {
+    context.save()
+    context.filter = step.filter
+
+    if (step.kind === 'fill') {
+        context.fillStyle = step.colour
+        context.fillRect(0, 0, STAGE_WIDTH, STAGE_HEIGHT)
+    } else {
+        drawImage(context, step, images.get(step.url))
+    }
     context.restore()
 }
 

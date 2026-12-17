@@ -649,6 +649,11 @@ The "◆ if" / "◆ end" block labels in StoryTree stay English (script words, d
   - Cosmetic: LandscapeOffer's `ask === 'turn'` three times (`isTurnRequest`, `offerText` from `useLandscapeOffer`);
     GalleryView's `escapeKey` from `useGallery`; desktop-bridge adapters (`desktopProjectStore`, `desktopProfileStore`,
     `desktopLibraryStorage`) into `platform/`.
+- I8 (M, decided by the maintainer on 2026-12-17). The save picture shows the game as it was, and as it will look when
+  the save is reloaded: an upper-body sprite drawn as the stage draws it (not as a full-body one), a far character
+  dimmed as on the stage (`DEPTHS` filter), and any other difference between the live stage and the picture
+  (background fit, illustration, cover, mirroring, sprite feet) fixed in the pure tested layout; the adapter only
+  replays the steps, a filter part of a step; values from the shared tables only.
 
 Judged acceptable by the reviewers: views building small adapters over their own template refs and passing them to the
 presenter; core's archive using `crypto.subtle.digest` and the compression streams (deterministic, in browsers and Node
@@ -2532,3 +2537,25 @@ One line per task, added in the task's own commit.
   project-from-game, sample-zip, samples-new-project, samples-shelf, saves, touch. Desktop code moved; desktop checks
   it reaches, not run here: cyberdeck-desktop, library-desktop, library-per-profile-desktop, profile-export-desktop,
   profiles-desktop, video-desktop. I1–I7 complete. Next: gate audit #6.
+- I8 done (this commit): the save picture draws the stage as the stage draws it, so it shows the game as it will look
+  when the save is reloaded (a change of behaviour, for the next CHANGELOG). In `player/stagePictureLayout`: an
+  upper-body sprite at its set height, its width following, past the bottom edge, growing around its face when near
+  and around the stage's bottom edge otherwise (it was drawn as a full-body one); a far character dimmed (each image
+  step carries a CSS `filter` the adapter sets on the canvas); the stage's tint over the empty stage, the background
+  and the characters, not the illustration or the cover (it was left out); a nearer or farther character placed as
+  the stage's CSS places it, its box moved back by half its width and then scaled around its middle, so a near one
+  stands a little left of its `x` and a far one a little right (the picture centred it), and mirrored around its
+  drawn middle. Background fit (cover), illustration (cover), cover colour and full-body feet already matched. One
+  table in `player/stageDrawing.ts` gains `UPPER_BODY` (height, below), `growthHeight` and `growthOrigin` (from
+  spriteFeet's `feetOrigin`; `useStageView` writes every sprite's `transformOrigin` from them) and `tintFilter`
+  (StageView binds the tint as `tintStyle` from `useStageView`; its CSS tint rules are gone, the `tint-*` class stays
+  on the stage). Maintainer's wording decisions committed in fab7c31: an archive that is no game reads "not a Datajack
+  game" whichever app opens it; a game in a newer format says in English, as in French, that it needs a newer
+  version. Tests: 2082 (8 new, one moved: the upper body ×2, far dimming, the off-centre depths, the tint over the
+  picture, `growthHeight`/`growthOrigin`, `tintFilter`, `tintStyle`). Typecheck passes; `npm run lint` 0 warnings. Web
+  checks pass (13 run, port offset 7): animated-picture, animations, author-css, depth, illustrations,
+  looks-auto-saves, pictures-ready, saves, scenes, screen-effects, stage-layers, turnover, upper-body; none asserted
+  the old picture. No desktop code changed. For the next audit: the live stage itself does not centre a near or far
+  character on its `x` (`scale` applies after `transform: translateX(-50%)`), which the picture now copies; centring
+  both (`translate: -50%`, the slide animations' keyframes to match) is the maintainer's call. Placeholders (a
+  background, character or illustration without a file) are still left out of the picture. Next: gate audit #6.

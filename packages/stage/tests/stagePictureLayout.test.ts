@@ -1,14 +1,15 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_STAGE, type CharacterOnStage, type StageCatalog, type StageState } from '@cyberdeck/core'
-import { coverColour } from '../src/player/stageDrawing'
+import { coverColour, growthHeight, growthOrigin, tintFilter } from '../src/player/stageDrawing'
 import { stagePictureLayout, stagePictureUrls, type ImageSize } from '../src/player/stagePictureLayout'
 
-/** Every asset has a file, `<id>.png`, but `missing`; characters are drawn facing left. */
+/** Every asset has a file, `<id>.png`, but `missing`; characters are drawn facing left, `una` in upper body. */
 const catalog = {
     backgroundUrl: backgroundId => backgroundId === 'missing' ? null : `${backgroundId}.png`,
     expressionUrl: (_characterId, expressionId) => expressionId === 'missing' ? null : `${expressionId}.png`,
     illustrationUrl: illustrationId => illustrationId === 'missing' ? null : `${illustrationId}.png`,
     drawnFacing: () => 'left',
+    framing: characterId => characterId === 'una' ? 'upperBody' : 'fullBody',
 } as Partial<StageCatalog> as StageCatalog
 
 function character(overrides: Partial<CharacterOnStage> = {}): CharacterOnStage {
@@ -28,7 +29,7 @@ function layoutOf(stage: Partial<StageState>, sizes: Record<string, ImageSize>, 
     return stagePictureLayout({ ...EMPTY_STAGE, ...stage }, catalog, url => sizes[url] ?? null, url => feet[url])
 }
 
-const EMPTY_FILL = { kind: 'fill', colour: '#0b0d12' }
+const EMPTY_FILL = { kind: 'fill', colour: '#0b0d12', filter: 'none' }
 
 describe('the picture of the stage', () => {
     it('is the empty stage colour alone on an empty stage', () => {
@@ -38,7 +39,7 @@ describe('the picture of the stage', () => {
     it('covers the stage with the background, cut to its shape', () => {
         expect(layoutOf({ backgroundId: 'street' }, { 'street.png': { width: 1000, height: 500 } })).toEqual([
             EMPTY_FILL,
-            { kind: 'image', url: 'street.png', x: -120, y: 0, width: 2160, height: 1080, mirroredAround: null },
+            { kind: 'image', url: 'street.png', x: -120, y: 0, width: 2160, height: 1080, mirroredAround: null, filter: 'none' },
         ])
     })
 
@@ -54,7 +55,7 @@ describe('the picture of the stage', () => {
     it('shrinks a large sprite to fit and stands it on the bottom edge', () => {
         const [, sprite] = layoutOf({ characters: [character()] }, { 'calm.png': { width: 1600, height: 960 } })
 
-        expect(sprite).toEqual({ kind: 'image', url: 'calm.png', x: 80, y: 600, width: 800, height: 480, mirroredAround: null })
+        expect(sprite).toEqual({ kind: 'image', url: 'calm.png', x: 80, y: 600, width: 800, height: 480, mirroredAround: null, filter: 'none' })
     })
 
     it('never grows a small sprite past its size', () => {
@@ -86,6 +87,56 @@ describe('the picture of the stage', () => {
         expect(inTheMiddle).toMatchObject({ mirroredAround: null })
     })
 
+    it('stands a nearer sprite a little left of its place and a farther one a little right, as the stage does', () => {
+        const sizes = { 'calm.png': { width: 400, height: 600 } }
+        const [, near] = layoutOf({ characters: [character({ depth: 'near', facing: 'right' })] }, sizes)
+        const [, far] = layoutOf({ characters: [character({ depth: 'far' })] }, sizes)
+
+        // Moved back by half its 400 pixels from 480, then grown around the middle of that box.
+        expect(near).toMatchObject({ x: 180, width: 500, mirroredAround: 430 })
+        expect(far).toMatchObject({ x: 380, width: 300 })
+    })
+
+    it('dims a far sprite as the stage does', () => {
+        const sizes = { 'calm.png': { width: 400, height: 600 } }
+        const [, far] = layoutOf({ characters: [character({ depth: 'far' })] }, sizes)
+        const [, near] = layoutOf({ characters: [character({ depth: 'near' })] }, sizes)
+
+        expect(far).toMatchObject({ filter: 'brightness(0.85)' })
+        expect(near).toMatchObject({ filter: 'none' })
+    })
+
+    it('draws an upper-body sprite at its set height, past the bottom edge, its width following', () => {
+        const [, sprite] = layoutOf({ characters: [character({ characterId: 'una' })] }, { 'calm.png': { width: 500, height: 1000 } })
+
+        expect(sprite).toEqual({ kind: 'image', url: 'calm.png', x: 155, y: 60, width: 650, height: 1300, mirroredAround: null, filter: 'none' })
+    })
+
+    it('zooms an upper-body sprite on its face when near, and shrinks it from the bottom edge when far', () => {
+        const sizes = { 'calm.png': { width: 500, height: 1000 } }
+        const [, near] = layoutOf({ characters: [character({ characterId: 'una', depth: 'near' })] }, sizes)
+        const [, far] = layoutOf({ characters: [character({ characterId: 'una', depth: 'far' })] }, sizes)
+        const heightAt = (step: typeof near, share: number) => step?.kind === 'image' ? step.y + step.height * share : null
+
+        expect(near).toMatchObject({ width: 812.5, height: 1625 })
+        // The face, 15% down the picture, stays 255 pixels from the top, where the middle depth draws it.
+        expect(heightAt(near, 0.15)).toBeCloseTo(255)
+        // The stage's bottom edge, 1020 of the picture's 1300 pixels down, stays the bottom edge.
+        expect(heightAt(far, 1020 / 1300)).toBeCloseTo(1080)
+        expect(far).toMatchObject({ height: 975, filter: 'brightness(0.85)' })
+    })
+
+    it('tints the empty stage, the background and the characters, but not the illustration or the cover', () => {
+        const size = { width: 1920, height: 1080 }
+        const steps = layoutOf(
+            { backgroundId: 'street', illustrationId: 'scene', cover: 'black', tint: 'night', characters: [character({ depth: 'far' })] },
+            { 'street.png': size, 'calm.png': size, 'scene.png': size },
+        )
+        const night = tintFilter('night')
+
+        expect(steps.map(step => step.filter)).toEqual([night, night, `brightness(0.85) ${night}`, 'none', 'none'])
+    })
+
     it('draws the farthest characters first and the nearest last', () => {
         const characters = [
             character({ characterId: 'ada', expressionId: 'near', depth: 'near' }),
@@ -113,6 +164,21 @@ describe('the picture of the stage', () => {
         const stage = { ...EMPTY_STAGE, backgroundId: 'street', illustrationId: 'missing', characters: [character(), character({ expressionId: 'missing' })] }
 
         expect(stagePictureUrls(stage, catalog)).toEqual(['street.png', 'calm.png'])
+    })
+})
+
+describe('the stage\'s drawing', () => {
+    it('grows a sprite around its feet in full body, its face or the bottom edge in upper body', () => {
+        expect(growthHeight(false, 'near', 0.9)).toBe(0.9)
+        expect(growthHeight(true, 'near', 0.9)).toBe(0.15)
+        expect(growthHeight(true, 'far', 0.9)).toBeCloseTo(1020 / 1300)
+        expect(growthOrigin(1)).toBe('50% 100%')
+        expect(growthOrigin(470 / 810)).toBe('50% 58.02%')
+    })
+
+    it('tints with each tint\'s filter, none without one', () => {
+        expect(tintFilter(null)).toBe('none')
+        expect(tintFilter('grey')).toBe('grayscale(1)')
     })
 })
 

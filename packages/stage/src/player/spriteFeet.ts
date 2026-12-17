@@ -34,11 +34,6 @@ export function feetOfPixels(pixels: ArrayLike<number>, width: number, height: n
     return 1
 }
 
-/** The point a sprite grows and shrinks around, in its own box: its middle, at its feet. */
-export function feetOrigin(feet: number): string {
-    return `50% ${String(Number((feet * 100).toFixed(2)))}%`
-}
-
 /** A picture's pixels, read from a copy at most `maxHeight` tall: RGBA, row after row. */
 export interface ReadPixels {
     pixels: ArrayLike<number>

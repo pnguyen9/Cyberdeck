@@ -117,7 +117,7 @@ describe('the transition', () => {
     })
 })
 
-describe('the illustration and the music', () => {
+describe('the illustration, the tint and the music', () => {
     it('show the illustration\'s file, or its name on a plain picture', () => {
         const withFile = stageViewOver({ ...EMPTY_STAGE, illustrationId: 'map' }, { catalog: catalogOf({ urls: ['map'] }) })
         const withoutFile = stageViewOver({ ...EMPTY_STAGE, illustrationId: 'map' })
@@ -125,6 +125,11 @@ describe('the illustration and the music', () => {
         expect(stageViewOver(EMPTY_STAGE).view.illustration.value).toBeNull()
         expect(withFile.view.illustration.value).toEqual({ key: 'map', style: {}, url: 'pictures/map.png', placeholderName: null })
         expect(withoutFile.view.illustration.value?.placeholderName).toBe('Scene map')
+    })
+
+    it('colour the background and the characters with the stage\'s tint', () => {
+        expect(stageViewOver(EMPTY_STAGE).view.tintStyle.value).toEqual({ filter: 'none' })
+        expect(stageViewOver({ ...EMPTY_STAGE, tint: 'grey' }).view.tintStyle.value).toEqual({ filter: 'grayscale(1)' })
     })
 
     it('names the music only while it has no file', () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createSpriteFeet, feetOfPixels, feetOrigin, type PixelReader } from '../src/player/spriteFeet'
+import { createSpriteFeet, feetOfPixels, type PixelReader } from '../src/player/spriteFeet'
 
 /** A picture as RGBA pixels, transparent but for the rows and columns given, drawn fully opaque. */
 function picture(width: number, height: number, drawn: (column: number, row: number) => boolean): Uint8ClampedArray {
@@ -39,11 +39,6 @@ describe('a sprite\'s feet', () => {
 
     it('are the bottom edge of a picture with nothing drawn', () => {
         expect(feetOfPixels(picture(10, 10, () => false), 10, 10)).toBe(1)
-    })
-
-    it('are where a sprite grows and shrinks around, in its own box', () => {
-        expect(feetOrigin(1)).toBe('50% 100%')
-        expect(feetOrigin(470 / 810)).toBe('50% 58.02%')
     })
 })
 
