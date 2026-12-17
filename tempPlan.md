@@ -2715,3 +2715,10 @@ One line per task, added in the task's own commit.
   library-per-profile, library-web, panel-focus, scenes, shortcuts, story-level-graph-blocks, storyboard,
   storyboard-choice-card, storyboard-editing, storyboard-endings, storyboard-grid, storyboard-loops, storyboard-scenes,
   text-view, tree, tree-nested; desktop checks library-desktop and library-per-profile-desktop pass. Next: J3.
+- J3 done (this commit): tests for the two untested presenters, no production change. `foldedSections.test.ts`
+  (cyberdeck): every kind shown and folded at first, `showKind` shows one kind alone and opens its section, `'all'`
+  brings the others back with their sections as they were, `toggleSection` opens and folds one section alone, and a
+  kind shown that disappears falls back to `'all'` and comes back once present again. `nameAndFolder.test.ts`
+  (datajack): the default folder follows the name typed (the empty name looked up first), an answer for an older name
+  is dropped, the pick asks in the player's language and keeps the folder picked, and a cancelled pick keeps the
+  folder. Tests: 2102 (8 new). Typecheck passes; `npm run lint` 0 warnings. Next: J4.
