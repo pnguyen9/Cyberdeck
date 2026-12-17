@@ -1,11 +1,10 @@
+import { flattenTree } from '../format/storyNodes'
 import { placeholdersIn } from '../format/textValues'
 import type { StoryNode } from './importTypes'
 
 /** Every node, including those inside condition branches and loops, in reading order. */
-export function flattenNodes(nodes: StoryNode[]): StoryNode[] {
-    return nodes.flatMap(node => node.type === 'condition'
-        ? [node, ...node.branches.flatMap(branch => flattenNodes(branch.nodes))]
-        : node.type === 'loop' ? [node, ...flattenNodes(node.nodes)] : [node])
+export function flattenNodes(nodes: readonly StoryNode[]): StoryNode[] {
+    return flattenTree(nodes, node => node.type === 'condition' ? node.branches : node.type === 'loop' ? [node] : [])
 }
 
 /** The names an imported node shows with `{…}`: in a page and its speaker, an option, a grid's caption. */

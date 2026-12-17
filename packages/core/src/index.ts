@@ -192,10 +192,10 @@ export { choicesOf, decisionsTestedFrom } from './progress/testedValues'
 export { layOutProgressMap, LINE_LABEL_LENGTH, optionLabel, type MapEdge, type MapNode, type ProgressMap } from './progress/progressMap'
 export { exportText, nodesText, type TextExportOptions } from './export/exportText'
 export { definitionLine, globalDefinitionLines } from './export/definitionLines'
-export { applyNodeEdit, previewNodeEdit, type NodeEditTarget } from './project/nodeEdits'
+export { applyNodeEdit, NodeEditError, previewNodeEdit, type NodeEditTarget } from './project/nodeEdits'
 export { exploreStory } from './progress/explore'
 export { findPathTo, type FoundPath } from './runtime/findPath'
-export { docxToText } from './importer/readDocx'
+export { DocxError, docxToText } from './importer/readDocx'
 export {
     blockOfContainer,
     locateNode,

@@ -4,6 +4,7 @@ import {
     applyNodeEdit,
     createProject,
     flattenStoredNodes,
+    NodeEditError,
     nodesText,
     previewImport,
     previewNodeEdit,
@@ -54,6 +55,18 @@ describe('editing a page as text', () => {
         const page = required(flattenStoredNodes(required(chapters[0]).nodes)[0])
 
         expect(nodesText(project, [page])).toBe('[bg: street]\n— Marie: I read it. [Marie: surprised]Then I saw.')
+    })
+
+    it('refuses to replace a page that left its chapter while it was edited', () => {
+        const state = projectFrom(['First.', 'Hello.'])
+        const chapter = required(state.chapters[0])
+        const page = pageOf(chapter, 'Hello.')
+        const target: NodeEditTarget = { type: 'replace', nodeId: page.id }
+        const preview = previewNodeEdit('Hello again.', state.project, state.chapters, chapter.id, target, monospaceLayout, englishStoryWords)
+        const withoutPage = { ...chapter, nodes: chapter.nodes.filter(node => node.id !== page.id) }
+
+        expect(() => applyNodeEdit(preview, state.project, [withoutPage], chapter.id, target, state.environment))
+            .toThrow(new NodeEditError('editedNodeGone'))
     })
 
     it('replaces the page, keeping its identifier for saves', () => {

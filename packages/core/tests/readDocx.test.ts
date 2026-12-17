@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { docxToText, importText, writeZip } from '../src/index'
+import { DocxError, docxToText, importText, writeZip } from '../src/index'
 import { monospaceLayout } from './monospaceLayout'
 import { required } from '../src/required'
 
@@ -98,9 +98,9 @@ describe('docxToText', () => {
     })
 
     it('refuses what is not a Word document', async () => {
-        await expect(docxToText(encoder.encode('plain text'))).rejects.toThrow('not a Word document')
+        await expect(docxToText(encoder.encode('plain text'))).rejects.toThrow(new DocxError('notDocx'))
         await expect(
             docxToText(await writeZip([{ path: 'game.json', bytes: encoder.encode('{}'), compress: false }], new Date())),
-        ).rejects.toThrow('not a Word document')
+        ).rejects.toThrow(new DocxError('notDocx'))
     })
 })

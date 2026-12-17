@@ -16,6 +16,8 @@ const en = {
     backupInvalidIdentifier: (identifier: string) => `The backup is damaged: ${JSON.stringify(identifier)} is not a valid identifier`,
     backupOtherChapter: (path: string) => `The backup is damaged: ${path} holds another chapter`,
     backupDamagedFile: (fileName: string) => `${fileName} is damaged in the backup`,
+    notDocx: 'This file is not a Word document (.docx)',
+    editedNodeGone: 'The card edited is no longer in its chapter: copy your text, then write it as a new page.',
 }
 
 export type ErrorMessages = typeof en
@@ -37,6 +39,8 @@ const fr: ErrorMessages = {
     backupInvalidIdentifier: identifier => `La copie de secours est endommagée\u00a0: «\u00a0${identifier}\u00a0» n’est pas un identifiant valide`,
     backupOtherChapter: path => `La copie de secours est endommagée\u00a0: ${path} contient un autre chapitre`,
     backupDamagedFile: fileName => `${fileName} est endommagé dans la copie de secours`,
+    notDocx: 'Ce fichier n’est pas un document Word (.docx)',
+    editedNodeGone: 'La carte modifiée n’est plus dans son chapitre\u00a0: copiez votre texte, puis écrivez-le comme une nouvelle page.',
 }
 
 export const errorMessages = { en, fr }

@@ -1,6 +1,14 @@
 import { readZip } from '../archive/zip'
 import { addDocxContent, DOCX_ELEMENTS, startDocxReading } from './docxReading'
 
+/** A file refused as a Word document. Its message names the code, for code and tests; Cyberdeck words the problem. */
+export class DocxError extends Error {
+    constructor(readonly code: 'notDocx') {
+        super(`Word document refused: ${code}`)
+        this.name = 'DocxError'
+    }
+}
+
 /**
  * The text of a Word document (`.docx`), one line per paragraph, ready for `importText`: what the
  * writer typed, as they see it in Word.
@@ -20,12 +28,12 @@ export async function docxToText(bytes: Uint8Array<ArrayBuffer>): Promise<string
     try {
         entries = new Map(readZip(bytes).map(entry => [entry.path, entry]))
     } catch {
-        throw new Error('This file is not a Word document (.docx)')
+        throw new DocxError('notDocx')
     }
     const documentEntry = entries.get('word/document.xml')
 
     if (documentEntry === undefined) {
-        throw new Error('This file is not a Word document (.docx)')
+        throw new DocxError('notDocx')
     }
     const decoder = new TextDecoder()
     const stylesEntry = entries.get('word/styles.xml')

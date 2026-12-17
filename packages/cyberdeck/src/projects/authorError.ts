@@ -1,4 +1,4 @@
-import { ArchiveError, BackupError, type BackupProblem } from '@cyberdeck/core'
+import { ArchiveError, BackupError, DocxError, NodeEditError, type BackupProblem } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { archiveProblemText } from '@cyberdeck/stage/archiveMessages'
 import { errorMessages, type ErrorMessages } from '../i18n/errorMessages'
@@ -42,6 +42,10 @@ export function errorText(error: unknown, locale: Locale): string {
 
     if (error instanceof BackupError) {
         return backupText(error.problem, errorMessages[locale])
+    }
+
+    if (error instanceof DocxError || error instanceof NodeEditError) {
+        return errorMessages[locale][error.code]
     }
 
     if (error instanceof ArchiveError) {

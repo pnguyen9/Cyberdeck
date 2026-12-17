@@ -37,9 +37,17 @@ export function mapInnerLists<Node extends StoredNode>(node: Node, transform: (l
     return node
 }
 
-/** Every node, those inside branches and loops included, in reading order. */
+/**
+ * Every node of a story tree, stored or imported, those inside its lists included, in reading order.
+ * `listsOf` gives the lists a node holds: a condition's branches, a loop's body.
+ */
+export function flattenTree<Node>(nodes: readonly Node[], listsOf: (node: Node) => readonly { readonly nodes: readonly Node[] }[]): Node[] {
+    return nodes.flatMap(node => [node, ...listsOf(node).flatMap(list => flattenTree(list.nodes, listsOf))])
+}
+
+/** Every stored node, those inside branches and loops included, in reading order. */
 export function flattenStoredNodes(nodes: readonly StoredNode[]): StoredNode[] {
-    return nodes.flatMap(node => [node, ...innerListsOf(node).flatMap(list => flattenStoredNodes(list.nodes))])
+    return flattenTree(nodes, innerListsOf)
 }
 
 /** The decisions and counters a condition tests, by identifier. */

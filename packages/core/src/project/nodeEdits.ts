@@ -17,6 +17,17 @@ import { knownNamesFor } from './importNames'
 /** A page or block replaced, pages inserted at a slot, or the whole chapter written anew, its Text view. */
 export type NodeEditTarget = { type: 'replace'; nodeId: string } | { type: 'insert'; slot: DropSlot } | { type: 'whole' }
 
+/**
+ * An edit refused: `editedNodeGone` when the node replaced left its chapter while it was edited. Its
+ * message names the code, for code and tests; Cyberdeck words the problem.
+ */
+export class NodeEditError extends Error {
+    constructor(readonly code: 'editedNodeGone') {
+        super(`Edit refused: ${code}`)
+        this.name = 'NodeEditError'
+    }
+}
+
 /** Whether the place edited lies inside a loop, where `[break]` belongs. */
 function editsInsideLoop(chapter: ChapterDocument, target: NodeEditTarget): boolean {
     const search = (nodes: readonly StoredNode[], isInLoop: boolean): boolean | null => {
@@ -126,7 +137,7 @@ export function applyNodeEdit(
         const replaced = flattenStoredNodes(chapter.nodes).find(node => node.id === target.nodeId)
 
         if (replaced === undefined) {
-            throw new Error('The card edited is no longer in its chapter: copy your text, then write it as a new page.')
+            throw new NodeEditError('editedNodeGone')
         }
         const [first, ...others] = nodes
 

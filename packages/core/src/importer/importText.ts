@@ -95,7 +95,6 @@ class TextImporter {
     private readonly largeStyles = new Set<string>()
     /** The chapter opened by content before any heading, rather than by one. */
     private untitledChapter: ImportedChapter | null = null
-    /** Innermost last: nodes go into the last branch of the innermost open condition. */
     /** Conditions and loops not closed yet, the innermost last: `[end]` closes it. */
     private readonly openBlocks: OpenBlock[] = []
     private openChoice: ChoiceNode | null = null

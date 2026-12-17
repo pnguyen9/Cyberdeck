@@ -3195,3 +3195,14 @@ One line per task, added in the task's own commit.
 - Gate audit #10 done (this commit): not clean, tasks N1–N4 recorded above (core words two author errors in English;
   datajack `model/` holds two Storage adapters; desktop `invoke.ts` untested and the checks runner hides a misspelled
   name; `usePlayer` flat and untested). Next: N1.
+- N1 done (this commit): core's two author errors coded, as `ArchiveError`/`BackupError` are: `DocxError` code
+  `notDocx` (`importer/readDocx.ts`) and `NodeEditError` code `editedNodeGone` (`project/nodeEdits.ts`), their
+  messages naming the code; worded in cyberdeck `errorMessages` in English and French and mapped in
+  `projects/authorError.ts`, so French authors no longer read English. `readDocx.test.ts` asserts `notDocx`, a new
+  `nodeEdits` test the edited card gone, `authorError.test.ts` both in French. Cosmetic: the stray doc comment in
+  `importText.ts` deleted; `flattenTree(nodes, listsOf)` in `format/storyNodes.ts` is the one walk,
+  `flattenStoredNodes` and the importer's `flattenNodes` give it their lists. Tests: 2168; typecheck passes;
+  `npm run lint` 0 warnings; 0 folder loops in core and cyberdeck. Web checks pass (port offset 7): docx,
+  editor-web, samples-shelf. CHANGELOG: a file that is not a Word document, and a card edited that left its
+  chapter, are now said in French. For audit #11: `flattenStoredNodes` and `flattenNodes` stay as named wrappers
+  over `flattenTree` (about 150 call sites keep their name). Next: N2.
