@@ -3107,3 +3107,14 @@ One line per task, added in the task's own commit.
   story-level-graph-blocks, editor-web, scenes, text, definitions, counters-voice-video (the Index), samples-shelf,
   docx (the Import tab; no check is named `import`), samples-new-project, page-edit; desktop cyberdeck-desktop
   passes. Next: M4.
+- M4 done (this commit): the import tab's sample story follows the author's language: `importing/sampleStory.ts`
+  exports `SAMPLE_STORIES` (`Record<Locale, string>`), and `useImportTab.takeSampleStory` takes the one of its
+  `locale()`. The French sample is the same scene written in French (« Chapitre 1 — La lettre », Marie, Théo, Jules;
+  decision `Réponse` with values `Vérité`/`Esquive`; scenery and expressions named in French: `salle_de_classe_soir`,
+  `calme`, `toit`, `surprise`, `inquiete`, `sourire`, `agacee`), tag keywords unchanged, no-break spaces before `:`
+  and `?`, typographic apostrophes; it previews with no problem. CHANGELOG: in French, « Utiliser l’histoire
+  d’exemple » loads a French sample story. Tests: 2166 (2 new: the sample in English and in French, each previewed
+  without errors and ready to import); typecheck passes; `npm run lint` 0 warnings; cyberdeck 0 folder loops. Web
+  checks pass (port offset 7): docx (the Import tab), editor-web; samples-shelf not run (no message file changed).
+  For audit #10: the web checks only load the English sample; the French one is covered by the unit test alone.
+  Next: M5.

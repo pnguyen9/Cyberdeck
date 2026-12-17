@@ -1,5 +1,6 @@
-/** Offered to new projects to try the import: a short scene with dialogue, staging, a choice and its branches. */
-export const SAMPLE_STORY = [
+import type { Locale } from '@cyberdeck/stage'
+
+const ENGLISH_SAMPLE = [
     '[import: chapter]',
     '# Chapter 1 — The Letter',
     '[bg: classroom_evening] [music: calm]',
@@ -32,3 +33,44 @@ export const SAMPLE_STORY = [
     'To be continued.',
     '',
 ].join('\n')
+
+/** The same scene as a French author would write it: the names chosen in French, the tags' keywords as in every language. */
+const FRENCH_SAMPLE = [
+    '[import: chapter]',
+    '# Chapitre 1 — La lettre',
+    '[bg: salle_de_classe_soir] [music: calme]',
+    'La salle de classe était vide. Les derniers rayons du soleil glissaient sur les tables, et la poussière flottait dans la lumière comme si elle avait tout son temps. Quelque part dans le bâtiment, une porte se referma.',
+    '[enter: marie]',
+    '— Marie\u00a0: Tu es venu, finalement.',
+    '— Théo\u00a0: J’avais dit que je viendrais.',
+    '— Marie\u00a0: J’ai relu ta lettre hier soir. [marie: surprise] Et puis j’ai trouvé la deuxième, cachée sous la première. [wait: 0.6] [marie: inquiete] Pourquoi tu ne m’as rien dit\u00a0?',
+    '[choice: Réponse]',
+    '> Lui dire la vérité. = Vérité',
+    '> Changer de sujet. = Esquive',
+    '[if: Réponse is Vérité]',
+    '— Théo\u00a0: Parce que j’avais peur que tu te moques de moi.',
+    '[marie: sourire]',
+    '— Marie\u00a0: Je ne me moquerais jamais de toi.',
+    '[else]',
+    '— Théo\u00a0: Tu as vu le coucher de soleil\u00a0? Il est magnifique, ce soir.',
+    '[marie: agacee]',
+    '— Marie\u00a0: Arrête. Ne fais pas ça.',
+    '[end]',
+    '[transition: fade] [bg: toit]',
+    'Sur le toit, le vent était froid, et en contrebas la ville commençait à s’allumer, une fenêtre après l’autre.',
+    '[enter: jules slide-from-right 0.8s wait]',
+    '— Jules\u00a0: Alors c’est ici que vous vous cachiez, tous les deux.',
+    '[marie: surprise]',
+    '— Marie\u00a0: Jules\u00a0?!',
+    '[exit: jules slide-to-right] [move: marie center]',
+    '— Marie\u00a0: Il n’a jamais supporté le froid.',
+    '[exit: marie fade 1.5s] [music: stop]',
+    'À suivre…',
+    '',
+].join('\n')
+
+/**
+ * Offered to new projects to try the import, in the author's language: a short scene with dialogue, staging, a choice
+ * and its branches.
+ */
+export const SAMPLE_STORIES: Readonly<Record<Locale, string>> = { en: ENGLISH_SAMPLE, fr: FRENCH_SAMPLE }

@@ -16,7 +16,7 @@ import { computed, onScopeDispose, ref, watch, type Ref } from 'vue'
 import type { commonMessages } from '../i18n/commonMessages'
 import type { importMessages } from '../i18n/importMessages'
 import { languageLabel } from '../i18n/languageNames'
-import { SAMPLE_STORY } from '../importing/sampleStory'
+import { SAMPLE_STORIES } from '../importing/sampleStory'
 import type { PickedFile } from './givenFiles'
 import type { ImportDraft } from './importDraft'
 import { problemLines } from './problemLines'
@@ -249,7 +249,7 @@ export function useImportTab(dependencies: ImportTabDependencies) {
     }
 
     function takeSampleStory() {
-        draft.value = { text: SAMPLE_STORY, fileName: null }
+        draft.value = { text: SAMPLE_STORIES[locale()], fileName: null }
     }
 
     function editText(text: string) {

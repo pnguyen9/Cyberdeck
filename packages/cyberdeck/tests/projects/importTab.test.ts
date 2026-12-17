@@ -1,3 +1,4 @@
+import type { Locale } from '@cyberdeck/stage'
 import { createFakeTimers, inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
@@ -17,7 +18,7 @@ const NOW = '2026-12-10T12:00:00.000Z'
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 
 /** The import tab over an empty project held in memory, with how many times it said a text was imported. */
-async function importTabOver() {
+async function importTabOver(locale: Locale = 'en') {
     let nextId = 1
     const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
     const memory = memoryProjectStore()
@@ -32,11 +33,11 @@ async function importTabOver() {
         draft,
         scheduler: timers.scheduler,
         layout,
-        locale: () => 'en',
-        messages: () => importMessages.en,
-        common: () => commonMessages.en,
-        words: () => storyWords.en,
-        describeProblem: problem => problemMessage(problem, 'en'),
+        locale: () => locale,
+        messages: () => importMessages[locale],
+        common: () => commonMessages[locale],
+        words: () => storyWords[locale],
+        describeProblem: problem => problemMessage(problem, locale),
         onImported: () => {
             imported.count++
         },
@@ -53,6 +54,20 @@ async function importTabOver() {
 }
 
 describe('import tab', () => {
+    it.each([
+        { locale: 'en', opening: '# Chapter 1 — The Letter' },
+        { locale: 'fr', opening: '# Chapitre 1 — La lettre' },
+    ] as const)('offers the sample story in the author\'s language ($locale), ready to import', async ({ locale, opening }) => {
+        const { importTab, draft, timers } = await importTabOver(locale)
+
+        importTab.takeSampleStory()
+        await nextTick()
+        await timers.pass(PREVIEW_DELAY_MILLISECONDS)
+        expect(draft.value.text.split('\n')[1]).toBe(opening)
+        expect(importTab.errorsText.value).toBeNull()
+        expect(importTab.canImport.value).toBe(true)
+    })
+
     it('previews the text once typing pauses, then imports it as new chapters and says so', async () => {
         const { importTab, model, draft, timers, imported } = await importTabOver()
 
