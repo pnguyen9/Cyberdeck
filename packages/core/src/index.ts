@@ -169,8 +169,6 @@ export {
     type StoryboardOptions,
 } from './storyboard/storyboard'
 export {
-    choicesOf,
-    decisionsTestedFrom,
     emptyProgress,
     emptyProgressOf,
     mergeProgress,
@@ -190,6 +188,7 @@ export {
     type ProgressPoint,
     type ProgressTarget,
 } from './progress/progress'
+export { choicesOf, decisionsTestedFrom } from './progress/testedValues'
 export { layOutProgressMap, LINE_LABEL_LENGTH, optionLabel, type MapEdge, type MapNode, type ProgressMap } from './progress/progressMap'
 export { exportText, nodesText, type TextExportOptions } from './export/exportText'
 export { definitionLine, globalDefinitionLines } from './export/definitionLines'

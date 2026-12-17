@@ -2931,3 +2931,12 @@ One line per task, added in the task's own commit.
   in `profileFiles.test.ts`, plus `eraseGameSlots(id, '..', [])` refused); typecheck passes; `npm run lint` 0 warnings.
   Desktop checks pass (port offset 7): profiles-desktop, profile-export-desktop, library-per-profile-desktop.
   Next: L2.
+- L2 done (this commit): core `progress/progress.ts` keeps the progress record (record, keys, merge, parse); the story
+  dataflow analysis (`ValueRead`, `valueReads`, `decisionsTestedFrom`, `choicesOf` and their caches) moves to
+  `progress/testedValues.ts`, imported by `progress.ts`, `playing.ts`, `progressMap.ts` and `index.ts` (exports
+  unchanged). Illustrations seen are tested: `recordIllustrationSeen` (recorded once, null ignored, same object when
+  unchanged), `mergeProgress` joining `illustrationIds`, `parseProgress` dropping non-strings, and in stage
+  `playerSaves.test.ts` a page with an illustration ending in the kept progress. Tests: 2147 (3 new); typecheck
+  passes; `npm run lint` 0 warnings. Web checks pass (port offset 7): illustrations, map, map-lines, map-pages, progress-file,
+  preview-map, saves, samples-shelf, library-erase.
+  Next: L3.

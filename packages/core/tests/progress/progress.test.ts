@@ -13,6 +13,7 @@ import {
     toSave,
     recordEndReached,
     recordPageRead,
+    recordIllustrationSeen,
     recordLasting,
     withLasting,
     stateFromSave,
@@ -237,6 +238,22 @@ describe('progress', () => {
         )
 
         expect([joined.progress.points.length, joined.pointKey]).toEqual([1, keyBefore])
+    })
+
+    it('records each illustration seen once, ignoring a page without one', () => {
+        const story = storyFromText(STORY)
+        const seen = recordIllustrationSeen(recordIllustrationSeen(emptyProgress(story), 'sunset'), 'harbour')
+
+        expect(seen.illustrationIds).toEqual(['sunset', 'harbour'])
+        expect(recordIllustrationSeen(seen, 'sunset')).toBe(seen)
+        expect(recordIllustrationSeen(seen, null)).toBe(seen)
+    })
+
+    it('reads back the illustrations seen, dropping what is not a name', () => {
+        const story = storyFromText(STORY)
+        const written = { ...JSON.parse(JSON.stringify(emptyProgress(story))), illustrationIds: ['sunset', 7, null, 'harbour'] }
+
+        expect(parseProgress(written)?.illustrationIds).toEqual(['sunset', 'harbour'])
     })
 
     it('reads back what it wrote, dropping what is broken', () => {
@@ -488,6 +505,7 @@ describe('progress brought from elsewhere', () => {
             ],
             endingIds: ['out'],
             readPageIds: ['p1'],
+            illustrationIds: ['sunset'],
             lasting: { decisions: {}, counters: { Coins: 1 } },
         }
         const brought: ProgressData = {
@@ -508,6 +526,7 @@ describe('progress brought from elsewhere', () => {
             ],
             endingIds: ['in'],
             readPageIds: ['p1', 'p2'],
+            illustrationIds: ['harbour', 'sunset'],
             lasting: { decisions: {}, counters: { Coins: 7 } },
         }
         const merged = mergeProgress(own, brought)
@@ -517,9 +536,10 @@ describe('progress brought from elsewhere', () => {
             { optionId: 'open', next: { type: 'end', endingId: 'out' } },
             { optionId: 'knock', next: { type: 'point', key: 'hall' } },
         ])
-        expect([merged.endingIds, merged.readPageIds, merged.lasting]).toEqual([
+        expect([merged.endingIds, merged.readPageIds, merged.illustrationIds, merged.lasting]).toEqual([
             ['out', 'in'],
             ['p1', 'p2'],
+            ['sunset', 'harbour'],
             { decisions: {}, counters: { Coins: 7 } },
         ])
     })

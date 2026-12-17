@@ -4,7 +4,8 @@ import { withValues } from '../format/textValues'
 import { seedForReading } from '../runtime/chance'
 import { stateFromSave, type SaveData } from '../saves/saveData'
 import { valuesReader } from '../runtime/storyValues'
-import { choicesOf, type ProgressData, type ProgressPoint, type ProgressTarget } from './progress'
+import type { ProgressData, ProgressPoint, ProgressTarget } from './progress'
+import { choicesOf } from './testedValues'
 import { required } from '../required'
 
 /**

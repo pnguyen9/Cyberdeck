@@ -96,6 +96,17 @@ describe('progress', () => {
         expect(again.progress.wasPageRead()).toBe(true)
     })
 
+    it('keeps the illustration a page shows, for the gallery', async () => {
+        const { runtime, progress, store, story, move } = progressOver(storyFromText(['[illustration: Sunrise]', 'Dawn.']))
+
+        move(() => runtime.start(0))
+        const illustrationId = runtime.snapshot.stage.illustrationId
+
+        expect(illustrationId).not.toBeNull()
+        await progress.writing()
+        expect((await store.readProgress(story.project.id))?.illustrationIds).toEqual([illustrationId])
+    })
+
     it('links the option picked to the next choice it leads to, and writes each change', async () => {
         const { runtime, progress, store, story, move, pick } = progressOver()
 

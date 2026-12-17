@@ -2,7 +2,8 @@ import type { PlayableStory } from '../runtime/playableStory'
 import { StoryRuntime } from '../runtime/storyRuntime'
 import type { RuntimeState } from '../runtime/runtimeState'
 import { savedValues } from '../saves/saveData'
-import { decisionsTestedFrom, pointKeyOf } from './progress'
+import { pointKeyOf } from './progress'
+import { decisionsTestedFrom } from './testedValues'
 
 /** What a story is played with when it is explored: what the profile remembers and the endings it has seen. */
 export interface ExploringMemory {
