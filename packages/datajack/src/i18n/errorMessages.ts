@@ -35,6 +35,8 @@ function profileFileMessage(problem: ProfileFileProblem, locale: Locale): string
             return text.progressNotWritten(problem.gameName)
         case 'settingsNotWritten':
             return text.settingsNotWritten
+        case 'pinNotWritten':
+            return text.pinNotWritten
     }
 }
 

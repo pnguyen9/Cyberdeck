@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { pinMessages } from '../../src/i18n/pinMessages'
 import { browserPinHasher } from '../../src/platform/browserPinHasher'
-import { createProfileLocks, isPinShaped, waitSecondsAfter } from '../../src/profiles/profileLocks'
+import { createProfileLocks, isPinShaped, PinNotKeptError, waitSecondsAfter } from '../../src/profiles/profileLocks'
 import { memoryStorage } from '../memoryStorage'
 
 /** Few rounds, for speed: the hash is the same function. */
@@ -153,8 +153,24 @@ describe('createProfileLocks', () => {
         storage.setItem = () => {
             throw new DOMException('Full', 'QuotaExceededError')
         }
-        await expect(locks.set('profile-1', '4321')).rejects.toThrow('Full')
-        await expect(locks.check('profile-1', '0000')).rejects.toThrow('Full')
+        await expect(locks.set('profile-1', '4321')).rejects.toThrow(PinNotKeptError)
+        await expect(locks.check('profile-1', '0000')).rejects.toThrow(PinNotKeptError)
+        await expect(locks.check('profile-1', '1234')).rejects.toThrow(PinNotKeptError)
+    })
+
+    it('restores no carried PIN when the storage refuses it, and says so', async () => {
+        const home = createLocks()
+
+        await home.set('profile-1', '1234')
+        const carried = home.carried('profile-1')
+        const storage = memoryStorage()
+        const away = createLocks(storage)
+
+        storage.setItem = () => {
+            throw new DOMException('Full', 'QuotaExceededError')
+        }
+        expect(() => away.restore('profile-2', carried)).toThrow(PinNotKeptError)
+        expect(away.isLocked('profile-2')).toBe(false)
     })
 
     it('removes a lock without throwing when the storage refuses', async () => {

@@ -1,4 +1,4 @@
-import { readStoredJson, removeStored } from '@cyberdeck/stage'
+import { readStoredJson, removeStored, writeStoredJson } from '@cyberdeck/stage'
 import { pinKey } from './profileKeys'
 
 /**
@@ -52,8 +52,9 @@ export type PinCheck =
 
 export interface ProfileLocks {
     isLocked: (profileId: string) => boolean
-    /** Locks the profile with a PIN, or changes its PIN. */
+    /** Locks the profile with a PIN, or changes its PIN. Throws `PinNotKeptError` when storage refuses it. */
     set: (profileId: string, pin: string) => Promise<void>
+    /** Throws `PinNotKeptError` when storage refuses to keep the count of wrong PINs. */
     check: (profileId: string, pin: string) => Promise<PinCheck>
     /** When tries are allowed again. Null when they are allowed. */
     waitUntil: (profileId: string) => number | null
@@ -63,9 +64,20 @@ export interface ProfileLocks {
     carried: (profileId: string) => CarriedLock | null
     /**
      * Locks the profile with a PIN carried in a profile file. False, with nothing kept, when the PIN
-     * cannot be read.
+     * cannot be read. Throws `PinNotKeptError` when storage refuses it.
      */
     restore: (profileId: string, lock: unknown) => boolean
+}
+
+/**
+ * Storage refused to keep the lock: full or blocked. The PIN is not set, the count of wrong PINs not
+ * kept, or a carried PIN not restored.
+ */
+export class PinNotKeptError extends Error {
+    constructor() {
+        super('The PIN could not be kept: storage refused it.')
+        this.name = 'PinNotKeptError'
+    }
 }
 
 /** Four digits, nothing else. */
@@ -101,7 +113,13 @@ export function createProfileLocks(getStorage: () => Storage, { now, hasher, ite
      * Base64.
      */
     const hashOf = async (pin: string, salt: string, rounds: number) => toBase64(await hasher.derive(pin, fromBase64(salt), rounds, HASH_LENGTH))
-    const write = (profileId: string, lock: StoredLock) => getStorage().setItem(pinKey(profileId), JSON.stringify(lock))
+    /** Keeps the lock. False when storage refuses it. */
+    const keep = (profileId: string, lock: StoredLock) => writeStoredJson(getStorage, pinKey(profileId), lock)
+    const write = (profileId: string, lock: StoredLock) => {
+        if (!keep(profileId, lock)) {
+            throw new PinNotKeptError()
+        }
+    }
     /**
      * When tries are allowed again, null when they are. A wait further ahead than the one its wrong PINs
      * earned (the clock was put back) is shortened to that, and kept so.
@@ -111,12 +129,8 @@ export function createProfileLocks(getStorage: () => Storage, { now, hasher, ite
 
         if (lock.waitUntil > latest) {
             lock.waitUntil = latest
-
-            try {
-                write(profileId, lock)
-            } catch {
-                // Kept shortened for this page at least.
-            }
+            // Refused, the wait is kept shortened for this page at least.
+            keep(profileId, lock)
         }
         return lock.waitUntil > now() ? lock.waitUntil : null
     }

@@ -2824,4 +2824,12 @@ One line per task, added in the task's own commit.
   refused reads, removal with refused removals, the lock's removal refused, the profiles screen's removal refused).
   Typecheck passes; `npm run lint` 0 warnings. Web checks pass (7 run, port offset 7): game-settings, languages,
   library-per-profile, profile-export, profile-pin, profiles-web, samples-shelf; desktop checks pass:
-  profile-export-desktop, profiles-desktop. Next: K3.
+  profile-export-desktop, profiles-desktop. Follow-up (second commit): the lock's own write goes through
+  `writeStoredJson` too; a refused write throws `PinNotKeptError` from `set`, `check` and `restore`. The PIN dialog
+  shows its worded `failed` message for `set` and `check`, as before; `check` keeps failing loudly, right PIN
+  included, since a wrong PIN left uncounted would skip the wait, and the profile-pin check asks for that message. On
+  import a refused `restore` rolls back with `ProfileFileError` `pinNotWritten`, never an unlocked profile:
+  "The profile’s PIN could not be written." / « Le code secret du profil n’a pas pu être enregistré. » (user-visible,
+  for the CHANGELOG). Tests: 2129 (3 new: the PIN dialog with a refusing storage, `restore` refused, import with the
+  PIN refused); typecheck passes; lint 0 warnings; web checks profile-export, profile-pin, profiles-web, samples-shelf
+  and desktop checks profiles-desktop, profile-export-desktop pass. Next: K3.

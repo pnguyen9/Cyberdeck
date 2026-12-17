@@ -57,6 +57,7 @@ const en = {
     saveNotWritten: (gameName: string, slot: string) => `${slot === AUTOSAVE_SLOT ? 'The autosave' : `The save in slot ${slot}`} of ${gameName} could not be written.`,
     progressNotWritten: (gameName: string) => `The progress of ${gameName} could not be written.`,
     settingsNotWritten: 'The profile’s settings could not be written.',
+    pinNotWritten: 'The profile’s PIN could not be written.',
 }
 
 /** How many games and saves came, in English. */
@@ -124,6 +125,7 @@ const fr: ProfileMessages = {
     saveNotWritten: (gameName, slot) => `${slot === AUTOSAVE_SLOT ? 'La sauvegarde automatique' : `La sauvegarde de l’emplacement ${slot}`} de ${gameName} n’a pas pu être enregistrée.`,
     progressNotWritten: gameName => `La progression de ${gameName} n’a pas pu être enregistrée.`,
     settingsNotWritten: 'Les réglages du profil n’ont pas pu être enregistrés.',
+    pinNotWritten: 'Le code secret du profil n’a pas pu être enregistré.',
 }
 
 /** How many games and saves came, in French: singular up to one. */

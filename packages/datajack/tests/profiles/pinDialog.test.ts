@@ -18,7 +18,7 @@ function lockedSam(pin: string | null) {
     const storage = memoryStorage()
     const locks = createProfileLocks(() => storage, { now: () => timers.clock.now(), hasher: browserPinHasher, iterations: 1000 })
 
-    return { timers, locks, ready: pin === null ? Promise.resolve() : locks.set(SAM.id, pin) }
+    return { timers, storage, locks, ready: pin === null ? Promise.resolve() : locks.set(SAM.id, pin) }
 }
 
 /** The dialog for Sam, with what it asked of the screen and what it gave back. */
@@ -158,6 +158,27 @@ describe('the PIN dialog', () => {
         await typed(removing.dialog, '5678')
         expect(removing.given).toEqual([pinMessages.en.removed('Sam')])
         expect(locks.isLocked(SAM.id)).toBe(false)
+    })
+
+    it('says the tries cannot be counted when storage refuses, and opens the profile once it keeps them again', async () => {
+        const { timers, storage, locks, ready } = lockedSam('1234')
+
+        await ready
+        const setItem = storage.setItem.bind(storage)
+
+        storage.setItem = () => {
+            throw new DOMException('Full', 'QuotaExceededError')
+        }
+        const { dialog, given } = dialogFor(locks, timers, 'enter')
+
+        await typed(dialog, '0000')
+        expect(dialog.errorMessage.value).toBe(pinMessages.en.failed)
+        await typed(dialog, '1234')
+        expect(dialog.errorMessage.value).toBe(pinMessages.en.failed)
+        expect(given).toEqual([])
+        storage.setItem = setItem
+        await typed(dialog, '1234')
+        expect(given).toEqual([null])
     })
 
     it('stays open while the PIN is kept, and says so when it cannot be', async () => {

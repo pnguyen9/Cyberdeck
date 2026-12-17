@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { describeError } from '../../src/i18n/errorMessages'
 import { createSampleRecord } from '../../src/library/sampleShelf'
 import { readProfileFile } from '../../src/profiles/profileFile'
-import { gameSettingsKey, lookKey, profileLanguageKey, settingsKey } from '../../src/profiles/profileKeys'
+import { gameSettingsKey, lookKey, pinKey, profileLanguageKey, settingsKey } from '../../src/profiles/profileKeys'
 import { device, gameArchive, pascalOn } from './profileFixtures'
 
 describe('profile transfers', () => {
@@ -96,6 +96,27 @@ describe('profile transfers', () => {
         expect(describeError(error, 'fr')).toBe('Les réglages du profil n’ont pas pu être enregistrés.')
         expect((await home.store.list()).profiles.map(profile => profile.name)).toEqual(['Pascal'])
         expect(await home.library.list('home-2')).toEqual([])
+    })
+
+    it('import nothing when the page\'s storage refuses the PIN: the profile never comes unlocked', async () => {
+        const home = device()
+        const pascal = await pascalOn(home)
+        const file = await readProfileFile(await home.transfer.exportFile(pascal))
+        const setItem = home.storage.setItem.bind(home.storage)
+
+        home.storage.setItem = (key, value) => {
+            if (key === pinKey('home-2')) {
+                throw new DOMException('Full', 'QuotaExceededError')
+            }
+            setItem(key, value)
+        }
+
+        const error = await home.transfer.importFile(file, 'Pascal 2', null).catch((caught: unknown) => caught)
+
+        expect(describeError(error, 'en')).toBe('The profile’s PIN could not be written.')
+        expect(describeError(error, 'fr')).toBe('Le code secret du profil n’a pas pu être enregistré.')
+        expect((await home.store.list()).profiles.map(profile => profile.name)).toEqual(['Pascal'])
+        expect(home.storage.getItem(settingsKey('home-2'))).toBe(null)
     })
 
     it('export what the page keeps as nothing when the storage refuses to read it', async () => {

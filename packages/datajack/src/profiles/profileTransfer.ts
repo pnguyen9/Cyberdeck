@@ -2,7 +2,7 @@ import { isPlainIdentifier, type ProgressData } from '@cyberdeck/core'
 import { readStoredText, removeStored, removeStoredStartingWith, storageKeysStartingWith, writeStoredText } from '@cyberdeck/stage'
 import type { GameLibrary } from '../library/gameLibrary'
 import type { SampleRecord } from '../library/sampleShelf'
-import type { ProfileLocks } from './profileLocks'
+import { PinNotKeptError, type ProfileLocks } from './profileLocks'
 import { ProfileFileError, SAVE_SLOTS, writeProfileFile, type ProfileContents, type ProfileToWrite } from './profileFile'
 import { gameSettingsKey, lookKey, profileLanguageKey, settingsKey } from './profileKeys'
 import type { Profile, ProfileStore } from './profileStore'
@@ -107,7 +107,11 @@ export function createProfileTransfer({ store, library, locks, samples, storage,
 
         // A PIN that cannot be read is left out: the profile comes unlocked rather than locked for ever.
         if (contents.pin !== null) {
-            locks.restore(profileId, contents.pin)
+            try {
+                locks.restore(profileId, contents.pin)
+            } catch (error) {
+                throw error instanceof PinNotKeptError ? new ProfileFileError({ code: 'pinNotWritten' }) : error
+            }
         }
         return { games: contents.games.length, saves: contents.saves.length }
     }

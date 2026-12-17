@@ -107,6 +107,8 @@ export type ProfileFileProblem =
   | { code: 'progressNotWritten'; gameName: string }
   /** While importing, the profile's settings, look or language could not be kept in the page's storage. */
   | { code: 'settingsNotWritten' }
+  /** While importing, the profile's PIN could not be kept in the page's storage. */
+  | { code: 'pinNotWritten' }
 
 export class ProfileFileError extends Error {
     constructor(readonly problem: ProfileFileProblem) {
