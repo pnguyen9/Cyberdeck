@@ -1234,6 +1234,44 @@ without mounting, domain code is pure, dependencies injected, no singletons, cyc
 sentences built in templates. Findings become tasks, one per fresh agent, then audit again; it passes when only
 cosmetic findings remain. Samples stay out of it (see above).
 
+### First-person dungeon crawling (asked 2026-12-17, after everything else, the final audit included)
+
+An idea for after this version, not scheduled yet: the engine is close to carrying a step-by-step first-person
+crawler in the vein of DOS-era and SNES-era ones (Waxworks, Arcana), written as an original game. What such a
+game needs is mostly what the engine already has:
+
+- **Movement** by buttons: forward, back, turn left, turn right. Each step or turn shows a still view of what is
+  ahead; the animation is limited to a short slide or turn between views.
+- **Towns** as a row of buildings the player turns past, choosing one to visit: a choice with a turning view.
+- **Enemies** as a picture in a frame with a looped idle animation, a few effects for attacks, a shake or flash on
+  a character's portrait when it takes damage.
+- **Fights** turn by turn, character by character, the order decided by a speed stat: another kind of turn-based
+  scene, built from values the story already keeps.
+- **The map** is the grid component: squares visited, empty, walls, the party's position and facing. Centred on the
+  party and cropped to the grid's size, so a dungeon larger than any grid still fits.
+
+The hard part, to design first with the maintainer before any code:
+
+- How a dungeon is written in the story syntax: a layout of squares (corridors, and rooms wider than one square,
+  such as 3 × 3), walls and doors between squares, what each square holds (an event, a fight, a chapter to enter).
+- Which picture is shown for a square seen from each of the four facings, and how the view shows the squares
+  around and ahead (a room's sides, a corridor's next squares), since sight is not limited to the party's own
+  square. Whether views are drawn by the author per square and facing, composed from wall pieces by distance and
+  side, or both; how much of that the author has to supply for a playable dungeon.
+- How a step plays: what the player sees, hears and keeps; how the log and saves record position and facing.
+
+Two smaller features, useful on their own, could come first:
+
+- **Buttons that stay** (an author option): while moving, the movement buttons stay on screen between one view and
+  the next, so the player can keep pressing forward without them vanishing in between. Dialogue or a fight replaces
+  them as soon as it starts, as choices behave today (Knee-Deep).
+- **Remember the selected button** (a player setting, off by default): when buttons appear again, the one at the
+  same position as last time is selected, as some RPGs do, so pressing Enter repeats the last action (the third
+  button stays selected).
+
+Each gets its own task (presenter and test, then the view), a README and guide entry, a sample that shows it, and a
+CHANGELOG line with the Datajack version it needs, if the game format changes.
+
 ## Progress
 
 One line per task, added in the task's own commit.
