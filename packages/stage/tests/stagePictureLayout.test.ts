@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_STAGE, type CharacterOnStage, type StageCatalog, type StageState } from '@cyberdeck/core'
-import { coverColour, growthHeight, growthOrigin, tintFilter } from '../src/player/stageDrawing'
+import { coverColour, growthHeight, growthOrigin, isDrawnMirrored, isUpperBody, tintFilter } from '../src/player/stageDrawing'
+import { coverStyle, musicUrlOf } from '../src/player/stageLayers'
 import { stagePictureLayout, stagePictureUrls, type ImageSize } from '../src/player/stagePictureLayout'
 
 /** Every asset has a file, `<id>.png`, but `missing`; characters are drawn facing left, `una` in upper body. */
@@ -176,6 +177,23 @@ describe('the stage\'s drawing', () => {
         expect(growthOrigin(470 / 810)).toBe('50% 58.02%')
     })
 
+    it('draws a character in upper body as its framing says', () => {
+        expect(isUpperBody(catalog, 'una')).toBe(true)
+        expect(isUpperBody(catalog, 'ada')).toBe(false)
+    })
+
+    it('mirrors a sprite facing the other way from its pictures, as it stands or as its place turns it', () => {
+        expect(isDrawnMirrored(character({ facing: 'left' }), catalog)).toBe(false)
+        expect(isDrawnMirrored(character({ facing: 'right' }), catalog)).toBe(true)
+        expect(isDrawnMirrored(character({ facing: null, x: 25 }), catalog)).toBe(true)
+        expect(isDrawnMirrored(character({ facing: null, x: 75 }), catalog)).toBe(false)
+    })
+
+    it('draws as they are a character facing neither way, and pictures drawn facing neither way', () => {
+        expect(isDrawnMirrored(character({ facing: null, x: 50 }), catalog)).toBe(false)
+        expect(isDrawnMirrored(character({ facing: 'right' }), { drawnFacing: () => null })).toBe(false)
+    })
+
     it('tints with each tint\'s filter, none without one', () => {
         expect(tintFilter(null)).toBe('none')
         expect(tintFilter('grey')).toBe('grayscale(1)')
@@ -187,5 +205,21 @@ describe('the cover colour', () => {
         expect(coverColour('white')).toBe('#fff')
         expect(coverColour('black')).toBe('#000')
         expect(coverColour(null)).toBe('#000')
+    })
+})
+
+describe('the layers around the scene', () => {
+    it('hide the cover without one, and fade it in its colour over the fade\'s time', () => {
+        expect(coverStyle(EMPTY_STAGE)).toEqual({ background: '#000', opacity: 0, transitionDuration: '0ms' })
+        expect(coverStyle({ ...EMPTY_STAGE, cover: 'white', coverFadeMs: 600 }))
+            .toEqual({ background: '#fff', opacity: 1, transitionDuration: '600ms' })
+    })
+
+    it('play the music\'s file, none without music or without a file', () => {
+        const music = { musicUrl: (musicId: string) => musicId === 'rain' ? 'rain.ogg' : null }
+
+        expect(musicUrlOf(EMPTY_STAGE, music)).toBeNull()
+        expect(musicUrlOf({ ...EMPTY_STAGE, musicId: 'rain' }, music)).toBe('rain.ogg')
+        expect(musicUrlOf({ ...EMPTY_STAGE, musicId: 'wind' }, music)).toBeNull()
     })
 })

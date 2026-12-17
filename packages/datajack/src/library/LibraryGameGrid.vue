@@ -28,7 +28,7 @@ defineSlots<{ panel: (props: { card: LibraryCard }) => unknown }>()
 
 const text = useMessages(libraryMessages)
 const list = useTemplateRef<HTMLElement>('list')
-const cardButtons = renderedElements()
+const cardButtons = renderedElements(HTMLElement)
 
 defineExpose({
     list: () => list.value,

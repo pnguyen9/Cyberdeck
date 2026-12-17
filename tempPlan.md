@@ -2727,3 +2727,18 @@ One line per task, added in the task's own commit.
   copy, and `libraryFiles.test.ts` drops the check that kept the two equal. Tests: 2102. Typecheck passes;
   `npm run lint` 0 warnings; desktop checks library-desktop and library-per-profile-desktop pass (Electron build
   included). Next: J5.
+- J5 done (this commit): `isUpperBody(catalog, characterId)` and `isDrawnMirrored(onStage, catalog)` in
+  `player/stageDrawing.ts`, used by `useStageView`, `stagePictureLayout` and `usePicturesAhead`. `useStageView` gives
+  each character's `placeholderLabel` (`name · expression`) and `initial` beside its `pictureName`, and the stage's
+  `tintClass`, which `StageView.vue` shows as they are. `StageLayers.vue` takes `coverStyle(stage)` and
+  `musicUrlOf(stage, catalog)` from `player/stageLayers.ts` (the silent music name uses it too). Cosmetic:
+  `ColourField.vue` keeps what is typed through `look/useColourField` (`pick`, `type`, `leave`); `renderedElements`
+  takes the kind of element kept, `HTMLElement` passed by its seven callers, and is tested with stand-in classes; the
+  save picture loads its images with `Promise.all`, and `createBrowserStagePictures` keeps one game's images, let go
+  when another game's catalog comes; `browserPictures` makes its images in one `browserImage`. Behaviour unchanged
+  apart from the image cache's lifetime. Tests: 2114 (12 new: isUpperBody, isDrawnMirrored ×2, coverStyle,
+  musicUrlOf, tintClass, useColourField ×4, renderedElements ×2). Typecheck passes; `npm run lint` 0 warnings. Web
+  checks pass (23 run, port offset 7): animations (stopped once at `.viewport .text` under load, passed alone),
+  app-look, chips, depth, editor-web, illustrations, library-grid, library-header, library-web, looks-auto-saves,
+  panel-focus, pictures-ready, player-settings, saves, screen-effects, slides-off-stage, sounds, stage-layers,
+  story-level-graph-blocks, storyboard, storyboard-grid, turnover, upper-body. Next: J6.

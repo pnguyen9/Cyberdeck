@@ -5,10 +5,10 @@
  * faded out. Names without a file, or whose image could not be loaded, are left out.
  */
 
-import { effectiveFacing, type StageCatalog, type StageState } from '@cyberdeck/core'
+import type { StageCatalog, StageState } from '@cyberdeck/core'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
 import type { SpriteFeet } from './spriteFeet'
-import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR, growthHeight, SPRITE_MAXIMUM, tintFilter, UPPER_BODY } from './stageDrawing'
+import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR, growthHeight, isDrawnMirrored, isUpperBody, SPRITE_MAXIMUM, tintFilter, UPPER_BODY } from './stageDrawing'
 
 /** An image's own size, in pixels. */
 export interface ImageSize {
@@ -93,16 +93,13 @@ function spriteStep(
     knownFeet: SpriteFeet['known'],
     tint: string,
 ): StageDrawStep {
-    const isUpperBody = catalog.framing(onStage.characterId) === 'upperBody'
-    const box = isUpperBody ? upperBodyBox(size) : fullBodyBox(size)
-    const growth = growthHeight(isUpperBody, onStage.depth, knownFeet(url) ?? 1)
+    const isInUpperBody = isUpperBody(catalog, onStage.characterId)
+    const box = isInUpperBody ? upperBodyBox(size) : fullBodyBox(size)
+    const growth = growthHeight(isInUpperBody, onStage.depth, knownFeet(url) ?? 1)
     const { scale, filter } = DEPTHS[onStage.depth]
     const left = onStage.x / 100 * STAGE_WIDTH
     const width = box.width * scale
     const drawnLeft = left - width / 2
-    const facing = effectiveFacing(onStage)
-    const drawnFacing = catalog.drawnFacing(onStage.characterId)
-    const isMirrored = drawnFacing !== null && facing !== null && facing !== drawnFacing
 
     return {
         kind: 'image',
@@ -111,7 +108,7 @@ function spriteStep(
         y: box.top + box.height * growth * (1 - scale),
         width,
         height: box.height * scale,
-        mirroredAround: isMirrored ? left : null,
+        mirroredAround: isDrawnMirrored(onStage, catalog) ? left : null,
         filter: filtersOf(filter, tint),
     }
 }

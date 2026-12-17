@@ -7,13 +7,11 @@ export interface RenderedElements<Kept extends Element> {
 
 /**
  * The elements a list renders, by key, to focus, measure or scroll to one. Each item's function ref
- * passes its element to `keep`. `kind` is the kind of element kept, HTML elements unless told: an
- * SVG drawing keeps SVG elements.
+ * passes its element to `keep`. `kind` is the kind of element kept, `HTMLElement` for most lists, an
+ * SVG drawing's `SVGElement`: anything else Vue passes is let go.
  */
-export function renderedElements(): RenderedElements<HTMLElement>
-export function renderedElements<Kept extends Element>(kind: abstract new () => Kept): RenderedElements<Kept>
-export function renderedElements(kind: abstract new () => Element = HTMLElement): RenderedElements<Element> {
-    const elements = new Map<string, Element>()
+export function renderedElements<Kept extends Element>(kind: abstract new () => Kept): RenderedElements<Kept> {
+    const elements = new Map<string, Kept>()
 
     return {
         get: key => elements.get(key),

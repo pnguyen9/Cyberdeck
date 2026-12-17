@@ -30,7 +30,7 @@ const locale = useLocale()
 const text = useMessages(projectsMessages)
 const common = useMessages(commonMessages)
 /** The buttons the focus goes back to: the clashing sample's *Open mine*, and each sample's start. */
-const buttons = renderedElements()
+const buttons = renderedElements(HTMLElement)
 const OPEN_MINE = 'open-mine'
 const sampleStartKey = (sampleId: string) => `start-${sampleId}`
 const projectsScreen = useProjectsScreen({

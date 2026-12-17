@@ -54,15 +54,13 @@ async function stagePicture(
     if (context === null) {
         return null
     }
-    const images = new Map<string, HTMLImageElement>()
+    const urls = stagePictureUrls(stage, catalog)
+    const loaded = await Promise.all(urls.map(imageAt))
+    const images = new Map(urls.flatMap((url, urlIndex) => {
+        const image = loaded[urlIndex] ?? null
 
-    for (const url of stagePictureUrls(stage, catalog)) {
-        const image = await imageAt(url)
-
-        if (image !== null) {
-            images.set(url, image)
-        }
-    }
+        return image === null ? [] : [[url, image] as const]
+    }))
     const sizeOf = (url: string) => {
         const image = images.get(url)
 
@@ -83,9 +81,17 @@ async function stagePicture(
     }
 }
 
-/** Pictures of the stage drawn on a canvas of the browser, each image of the game loaded once for every picture. */
+/**
+ * Pictures of the stage drawn on a canvas of the browser, each image of the game loaded once for
+ * every picture. Each game comes with its own catalog: another game's images are let go.
+ */
 export function createBrowserStagePictures(): StagePictures {
-    const imageAt: ImageAt = loadedOnce(loadBrowserImage)
+    let game: { catalog: StageCatalog; imageAt: ImageAt } | null = null
 
-    return (stage, catalog, knownFeet) => stagePicture(imageAt, stage, catalog, knownFeet)
+    return (stage, catalog, knownFeet) => {
+        if (game?.catalog !== catalog) {
+            game = { catalog, imageAt: loadedOnce(loadBrowserImage) }
+        }
+        return stagePicture(game.imageAt, stage, catalog, knownFeet)
+    }
 }

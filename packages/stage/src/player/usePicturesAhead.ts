@@ -1,6 +1,7 @@
 import { onScopeDispose } from 'vue'
 import { stagesAhead, type PlayableStory, type StageCatalog, type StageState, type StoryRuntime } from '@cyberdeck/core'
 import type { Clock, ScheduledTask, Scheduler } from '../playback/timers'
+import { isUpperBody } from './stageDrawing'
 
 /** How many stops ahead the pictures are readied at first. */
 export const STOPS_AHEAD = 12
@@ -59,7 +60,7 @@ export function usePicturesAhead(dependencies: PicturesAheadDependencies): { pre
         })
 
         for (const onStage of stages.flatMap(stage => stage.characters)) {
-            const url = catalog.framing(onStage.characterId) === 'upperBody'
+            const url = isUpperBody(catalog, onStage.characterId)
                 ? null
                 : catalog.expressionUrl(onStage.characterId, onStage.expressionId)
 

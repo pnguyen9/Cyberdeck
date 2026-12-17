@@ -1,10 +1,10 @@
 /**
  * What the stage and the picture of it kept with a save draw alike: the colour of an empty stage,
- * the sprites' sizes, each depth's size, place among the characters and dimming, the point a sprite
- * grows and shrinks around, the tints and the cover's colour.
+ * the sprites' sizes, framing and mirroring, each depth's size, place among the characters and
+ * dimming, the point a sprite grows and shrinks around, the tints and the cover's colour.
  */
 
-import type { Depth, TintName } from '@cyberdeck/core'
+import { effectiveFacing, type CharacterOnStage, type Depth, type StageCatalog, type TintName } from '@cyberdeck/core'
 
 /** The stage behind everything, before a background is shown. */
 export const EMPTY_STAGE_COLOUR = '#0b0d12'
@@ -17,6 +17,22 @@ export const SPRITE_MAXIMUM = { width: 800, height: 960 } as const
  * the stage: the head near the top, the rest hidden below, as the text box would.
  */
 export const UPPER_BODY = { height: 1300, below: 280 } as const
+
+/** Whether the character's sprites are drawn in upper body, as its framing says. */
+export function isUpperBody(catalog: Pick<StageCatalog, 'framing'>, characterId: string): boolean {
+    return catalog.framing(characterId) === 'upperBody'
+}
+
+/**
+ * Whether the character's sprite is drawn mirrored: it faces the other way from the way its pictures
+ * are drawn. Pictures without a drawn facing, and a character facing neither way, are drawn as they are.
+ */
+export function isDrawnMirrored(onStage: CharacterOnStage, catalog: Pick<StageCatalog, 'drawnFacing'>): boolean {
+    const facing = effectiveFacing(onStage)
+    const drawnFacing = catalog.drawnFacing(onStage.characterId)
+
+    return drawnFacing !== null && facing !== null && facing !== drawnFacing
+}
 
 /** Where an upper-body sprite's face is, from the top of its picture, as a share of its height. */
 const UPPER_BODY_FACE = 0.15
@@ -41,8 +57,8 @@ export const DEPTHS: Readonly<Record<Depth, DepthDrawing>> = {
  * height. Full body, its feet: nearer or farther, it stands on the same line. In upper body, `near`
  * zooms around the face, and other depths around the stage's bottom edge, so that nothing floats.
  */
-export function growthHeight(isUpperBody: boolean, depth: Depth, feet: number): number {
-    if (!isUpperBody) {
+export function growthHeight(isInUpperBody: boolean, depth: Depth, feet: number): number {
+    if (!isInUpperBody) {
         return feet
     }
     return depth === 'near' ? UPPER_BODY_FACE : (UPPER_BODY.height - UPPER_BODY.below) / UPPER_BODY.height

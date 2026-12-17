@@ -34,7 +34,7 @@ const { textboxLayout, downloadLinks } = useEditorSurroundings()
 const { settings } = useEditorSettings()
 
 const board = useTemplateRef<HTMLElement>('board')
-const cards = renderedElements()
+const cards = renderedElements(HTMLElement)
 const model = useProjectModel()
 const { chapters } = model
 const storyLevel = useStoryLevel({

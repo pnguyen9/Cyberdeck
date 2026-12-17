@@ -37,7 +37,7 @@ const emit = defineEmits<{
 
 const text = useMessages(libraryMessages)
 /** The buttons that ask a question, by the question. */
-const askingButtons = renderedElements()
+const askingButtons = renderedElements(HTMLElement)
 const questionAsked = useTemplateRef<InstanceType<typeof ConfirmationQuestion>>('questionAsked')
 
 defineExpose({

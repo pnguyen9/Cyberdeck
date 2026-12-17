@@ -8,7 +8,8 @@ import { computed, onScopeDispose, ref, watch, type ComputedRef } from 'vue'
 import { effectiveFacing, withoutEntry, type Depth, type StageCatalog, type StageState } from '@cyberdeck/core'
 import type { ScheduledTask, Scheduler } from '../playback/timers'
 import type { SpriteFeet } from './spriteFeet'
-import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR, growthHeight, growthOrigin, tintFilter, UPPER_BODY } from './stageDrawing'
+import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR, growthHeight, growthOrigin, isDrawnMirrored, isUpperBody, tintFilter, UPPER_BODY } from './stageDrawing'
+import { musicUrlOf } from './stageLayers'
 import { entranceAnimation, exitAnimation, type StageAnimation } from './stageEffects'
 
 export interface StageViewDependencies {
@@ -30,9 +31,12 @@ export interface StagePictureShown {
 
 export interface CharacterShown {
     characterId: string
-    name: string
-    expression: string
+    /** The sprite's description, `name, expression`, for those who do not see it. */
     pictureName: string
+    /** Over the plain picture standing in for a sprite without a file: `name · expression`. */
+    placeholderLabel: string
+    /** The name's first letter, large on that plain picture. */
+    initial: string
     imageUrl: string | null
     /** `turning-out` or `turning-in` while the picture turns over. */
     turnClass: string | null
@@ -57,6 +61,8 @@ export interface StageView {
     illustration: ComputedRef<StagePictureShown | null>
     /** The tint's filter over the background and the characters. */
     tintStyle: ComputedRef<{ filter: string }>
+    /** The stage's class for its tint, `tint-sepia` for one: null without a tint. */
+    tintClass: ComputedRef<string | null>
     /** The music's name while it has no file to be heard. */
     silentMusicName: ComputedRef<string | null>
     /** How the character on the stage comes in, as the text says. Null when it appears at once. */
@@ -159,7 +165,7 @@ function useFeetKnown({ stage, catalog, feet }: Pick<StageViewDependencies, 'sta
 
     watch(() => stage().characters.flatMap(onStage => {
         const url =
-            catalog().framing(onStage.characterId) === 'upperBody'
+            isUpperBody(catalog(), onStage.characterId)
                 ? null
                 : catalog().expressionUrl(onStage.characterId, onStage.expressionId)
 
@@ -233,13 +239,13 @@ function transitionOf(stage: StageState): TransitionShown {
 }
 
 /** Where a character stands and how large: its depth, and the point it grows and shrinks around. */
-function placementOf(onStage: StageState['characters'][number], isUpperBody: boolean, feet: number) {
+function placementOf(onStage: StageState['characters'][number], isInUpperBody: boolean, feet: number) {
     return {
         left: `${String(onStage.x)}%`,
         transitionDuration: `${String(onStage.moveDurationMs)}ms`,
         ...depthStyle(onStage.depth),
-        transformOrigin: growthOrigin(growthHeight(isUpperBody, onStage.depth, feet)),
-        ...(isUpperBody ? { bottom: `-${String(UPPER_BODY.below)}px`, '--upper-body-height': `${String(UPPER_BODY.height)}px` } : {}),
+        transformOrigin: growthOrigin(growthHeight(isInUpperBody, onStage.depth, feet)),
+        ...(isInUpperBody ? { bottom: `-${String(UPPER_BODY.below)}px`, '--upper-body-height': `${String(UPPER_BODY.height)}px` } : {}),
     }
 }
 
@@ -251,26 +257,25 @@ export function useStageView(dependencies: StageViewDependencies): StageView {
 
     const characters = computed(() => stage().characters.map(onStage => {
         const facing = effectiveFacing(onStage)
-        const drawnFacing = catalog().drawnFacing(onStage.characterId)
         const turnover = turnovers.value[onStage.characterId]
         const expressionId = turnover?.expressionId ?? onStage.expressionId
-        const isUpperBody = catalog().framing(onStage.characterId) === 'upperBody'
+        const isInUpperBody = isUpperBody(catalog(), onStage.characterId)
         const imageUrl = catalog().expressionUrl(onStage.characterId, expressionId)
         const name = catalog().characterName(onStage.characterId)
         const expression = catalog().expressionName(onStage.characterId, expressionId)
 
         return {
             characterId: onStage.characterId,
-            name,
-            expression,
             pictureName: `${name}, ${expression}`,
+            placeholderLabel: `${name} · ${expression}`,
+            initial: name.charAt(0).toUpperCase(),
             imageUrl,
             turnClass: turnover === undefined ? null : `turning-${turnover.half}`,
             turnStyle: turnover === undefined ? {} : { '--turn-ms': `${String(turnover.halfMs)}ms` },
             facingArrow: facing === 'left' ? '←' : facing === 'right' ? '→' : '',
-            isMirrored: drawnFacing !== null && facing !== null && facing !== drawnFacing,
-            isUpperBody,
-            style: placementOf(onStage, isUpperBody, isUpperBody ? 1 : feetOf(imageUrl)),
+            isMirrored: isDrawnMirrored(onStage, catalog()),
+            isUpperBody: isInUpperBody,
+            style: placementOf(onStage, isInUpperBody, isInUpperBody ? 1 : feetOf(imageUrl)),
         }
     }))
 
@@ -280,10 +285,15 @@ export function useStageView(dependencies: StageViewDependencies): StageView {
         transition: computed(() => transitionOf(stage())),
         illustration: computed(() => illustrationOf(stage(), catalog())),
         tintStyle: computed(() => ({ filter: tintFilter(stage().tint) })),
+        tintClass: computed(() => {
+            const tint = stage().tint
+
+            return tint === null ? null : `tint-${tint}`
+        }),
         silentMusicName: computed(() => {
             const musicId = stage().musicId
 
-            return musicId === null || catalog().musicUrl(musicId) !== null ? null : catalog().musicName(musicId)
+            return musicId === null || musicUrlOf(stage(), catalog()) !== null ? null : catalog().musicName(musicId)
         }),
         entranceOf: characterId => {
             const onStage = stage().characters.find(character => character.characterId === characterId)

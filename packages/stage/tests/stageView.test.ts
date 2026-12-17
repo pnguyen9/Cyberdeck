@@ -133,6 +133,11 @@ describe('the illustration, the tint and the music', () => {
         expect(stageViewOver({ ...EMPTY_STAGE, tint: 'grey' }).view.tintStyle.value).toEqual({ filter: 'grayscale(1)' })
     })
 
+    it('give the stage a class for its tint, none without one', () => {
+        expect(stageViewOver(EMPTY_STAGE).view.tintClass.value).toBeNull()
+        expect(stageViewOver({ ...EMPTY_STAGE, tint: 'sepia' }).view.tintClass.value).toBe('tint-sepia')
+    })
+
     it('names the music only while it has no file', () => {
         expect(stageViewOver(EMPTY_STAGE).view.silentMusicName.value).toBeNull()
         expect(stageViewOver({ ...EMPTY_STAGE, musicId: 'rain' }).view.silentMusicName.value).toBe('Tune rain')
@@ -149,6 +154,8 @@ describe('a character', () => {
         expect(shown).toMatchObject({
             characterId: 'ada',
             pictureName: 'Name ada, Face calm',
+            placeholderLabel: 'Name ada · Face calm',
+            initial: 'N',
             imageUrl: null,
             turnClass: null,
             facingArrow: '→',
@@ -220,13 +227,13 @@ describe('a picture turning over', () => {
 
         shown.value = { ...EMPTY_STAGE, characters: [character({ expressionId: 'smile', turnMs: 400 })] }
         await nextTick()
-        expect(view.characters.value[0]).toMatchObject({ expression: 'Face calm', turnClass: 'turning-out', turnStyle: { '--turn-ms': '200ms' } })
+        expect(view.characters.value[0]).toMatchObject({ pictureName: 'Name ada, Face calm', turnClass: 'turning-out', turnStyle: { '--turn-ms': '200ms' } })
 
         await timers.pass(200)
-        expect(view.characters.value[0]).toMatchObject({ expression: 'Face smile', turnClass: 'turning-in' })
+        expect(view.characters.value[0]).toMatchObject({ pictureName: 'Name ada, Face smile', turnClass: 'turning-in' })
 
         await timers.pass(200)
-        expect(view.characters.value[0]).toMatchObject({ expression: 'Face smile', turnClass: null, turnStyle: {} })
+        expect(view.characters.value[0]).toMatchObject({ pictureName: 'Name ada, Face smile', turnClass: null, turnStyle: {} })
         expect(timers.waitingCount()).toBe(0)
     })
 
@@ -249,7 +256,7 @@ describe('a picture turning over', () => {
         await nextTick()
         shown.value = { ...EMPTY_STAGE, characters: [character({ expressionId: 'frown', turnMs: 400 })] }
         await nextTick()
-        expect(view.characters.value[0]).toMatchObject({ expression: 'Face smile', turnClass: 'turning-out' })
+        expect(view.characters.value[0]).toMatchObject({ pictureName: 'Name ada, Face smile', turnClass: 'turning-out' })
         expect(timers.waitingCount()).toBe(1)
     })
 

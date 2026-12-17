@@ -43,7 +43,7 @@ const board = ref<HTMLElement | null>(null)
 const storyLevel = ref<{ focus: () => void } | null>(null)
 const editor = ref<{ focus: () => void } | null>(null)
 const emit = defineEmits<{ import: [] }>()
-const elements = renderedElements()
+const elements = renderedElements(HTMLElement)
 const { now, textboxLayout: layout } = useEditorSurroundings()
 
 const screen = createBrowserStoryboardScreen({

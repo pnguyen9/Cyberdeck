@@ -12,7 +12,7 @@ import { useIndexTab } from './useIndexTab'
 
 const locale = useLocale()
 const text = useMessages(indexMessages)
-const nameEntries = renderedElements()
+const nameEntries = renderedElements(HTMLElement)
 const {
     warnings,
     filter,

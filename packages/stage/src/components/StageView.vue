@@ -11,7 +11,7 @@ import { useStageView } from '../player/useStageView'
 const props = defineProps<{ stage: StageState; catalog: StageCatalog; scheduler: Scheduler }>()
 const { feet } = usePictureSurroundings()
 const { elements } = usePlayerSurroundings()
-const { background, characters, transition, illustration, tintStyle, silentMusicName, entranceOf, exitOf } = useStageView({
+const { background, characters, transition, illustration, tintStyle, tintClass, silentMusicName, entranceOf, exitOf } = useStageView({
     stage: () => props.stage,
     catalog: () => props.catalog,
     scheduler: props.scheduler,
@@ -42,7 +42,7 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
 <template>
     <div
         class="stage"
-        :class="stage.tint === null ? null : `tint-${stage.tint}`"
+        :class="tintClass"
         :style="transition.style"
     >
         <!-- A cut leaves at once: left to CSS, it would wait out the tint's transition with the old background still drawn. -->
@@ -95,8 +95,8 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
                     />
                     <template v-else>
                         <div class="silhouette">
-                            <span class="placeholder-label character-label">{{ character.name }} · {{ character.expression }}</span>
-                            {{ character.name.charAt(0).toUpperCase() }}<span class="facing">{{ character.facingArrow }}</span>
+                            <span class="placeholder-label character-label">{{ character.placeholderLabel }}</span>
+                            {{ character.initial }}<span class="facing">{{ character.facingArrow }}</span>
                         </div>
                     </template>
                 </div>

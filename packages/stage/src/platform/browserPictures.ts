@@ -82,11 +82,18 @@ async function decodeFrames(url: string): Promise<DecodedAnimation | null> {
     }
 }
 
-/** An image of the page, ready to draw once decoded. Rejects when it cannot be. */
-export async function loadBrowserImage(url: string): Promise<HTMLImageElement> {
+/** An image of the page, loading from the address as soon as made. */
+function browserImage(url: string): HTMLImageElement {
     const image = new Image()
 
     image.src = url
+    return image
+}
+
+/** An image of the page, ready to draw once decoded. Rejects when it cannot be. */
+export async function loadBrowserImage(url: string): Promise<HTMLImageElement> {
+    const image = browserImage(url)
+
     await image.decode()
     return image
 }
@@ -95,9 +102,8 @@ export async function loadBrowserImage(url: string): Promise<HTMLImageElement> {
 export const browserPictureDecoder: PictureDecoder = {
     frames: decodeFrames,
     still(url) {
-        const image = new Image()
+        const image = browserImage(url)
 
-        image.src = url
         return { decode: () => image.decode() }
     },
 }

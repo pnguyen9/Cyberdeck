@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { computed, ref, useId, watch } from 'vue'
+import { useId } from 'vue'
 import { useMessages } from '../i18n/locale'
 import { lookMessages } from '../i18n/lookMessages'
-import { typedColour } from './appLook'
+import { useColourField } from './useColourField'
 
 /** A colour picked from the system's picker, or typed as `#rrggbb` for those who would rather use the keyboard. */
 const colour = defineModel<string>({ required: true })
@@ -10,23 +10,7 @@ const colour = defineModel<string>({ required: true })
 defineProps<{ label: string }>()
 const text = useMessages(lookMessages)
 const helpId = useId()
-
-const typed = ref(colour.value)
-
-watch(colour, value => {
-    typed.value = value
-})
-/** The colour typed, null while what is typed is none. */
-const colourTyped = computed(() => typedColour(typed.value))
-const isValid = computed(() => colourTyped.value !== null)
-
-function onTyped(value: string) {
-    typed.value = value
-
-    if (colourTyped.value !== null) {
-        colour.value = colourTyped.value
-    }
-}
+const { typed, isValid, pick, type, leave } = useColourField(colour)
 </script>
 
 <template>
@@ -35,7 +19,7 @@ function onTyped(value: string) {
             <input
                 type="color"
                 :value="colour"
-                @input="colour = ($event.target as HTMLInputElement).value"
+                @input="pick(($event.target as HTMLInputElement).value)"
             >
             <span>{{ label }}</span>
         </label>
@@ -50,8 +34,8 @@ function onTyped(value: string) {
                 maxlength="7"
                 spellcheck="false"
                 autocomplete="off"
-                @input="onTyped(($event.target as HTMLInputElement).value)"
-                @blur="typed = colour"
+                @input="type(($event.target as HTMLInputElement).value)"
+                @blur="leave"
             >
         </label>
         <span

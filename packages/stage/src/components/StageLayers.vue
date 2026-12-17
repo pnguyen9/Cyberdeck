@@ -4,7 +4,7 @@ import type { StageCatalog, StageState } from '@cyberdeck/core'
 import type { Scheduler } from '../playback/timers'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
-import { coverColour } from '../player/stageDrawing'
+import { coverStyle, musicUrlOf } from '../player/stageLayers'
 import type { StageAnimation, StageEffectLayer } from '../player/stageEffects'
 import StageView from './StageView.vue'
 import MusicPlayer from './MusicPlayer.vue'
@@ -28,7 +28,8 @@ const props = defineProps<{
 const { elements } = usePlayerSurroundings()
 const sceneElement = useTemplateRef<HTMLElement>('scene')
 const flashElement = useTemplateRef<HTMLElement>('flash')
-const musicUrl = computed(() => props.stage.musicId === null ? null : props.catalog.musicUrl(props.stage.musicId))
+const musicUrl = computed(() => musicUrlOf(props.stage, props.catalog))
+const cover = computed(() => coverStyle(props.stage))
 
 const layerElements = { scene: sceneElement, flash: flashElement }
 
@@ -59,11 +60,7 @@ defineExpose({
     <slot />
     <div
         class="cover"
-        :style="{
-            background: coverColour(stage.cover),
-            opacity: stage.cover === null ? 0 : 1,
-            transitionDuration: `${stage.coverFadeMs}ms`,
-        }"
+        :style="cover"
     />
     <div
         ref="flash"

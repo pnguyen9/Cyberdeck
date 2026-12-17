@@ -70,7 +70,7 @@ const errorText = (error: unknown) => describeError(error, locale.value)
 const gameGrid = useTemplateRef<InstanceType<typeof LibraryGameGrid>>('gameGrid')
 /** One panel at most is open. */
 const gamePanel = useTemplateRef<InstanceType<typeof LibraryGamePanel>>('gamePanel')
-const reportElements = renderedElements()
+const reportElements = renderedElements(HTMLElement)
 const screen = createBrowserLibraryScreen({
     gameList: () => gameGrid.value?.list() ?? null,
     card: gameId => gameGrid.value?.cardButton(gameId),
