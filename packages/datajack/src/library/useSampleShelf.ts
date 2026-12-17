@@ -9,7 +9,8 @@ import { describeSampleReport, type LibraryMessages } from '../i18n/libraryMessa
 import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
 import type { SampleReport } from '../model/libraryReports'
 import type { LibraryScreen } from './libraryScreen'
-import { installSample, SampleNotLoaded, sampleState, type SampleRecord, type SampleState } from '../model/sampleShelf'
+import { SampleNotLoaded, sampleState, type SampleRecord, type SampleState } from '../model/sampleShelf'
+import { installSample } from './sampleRecord'
 
 export interface SampleShelfDependencies {
     samples: readonly SampleIndexEntry[]

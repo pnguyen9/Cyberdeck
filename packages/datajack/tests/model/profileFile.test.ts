@@ -13,7 +13,7 @@ import {
     writeProfileFile,
 } from '../../src/model/profileFile'
 import { ASIDE_SUFFIX } from '../../src/model/profileKeys'
-import { createProfileLocks } from '../../src/model/profileLocks'
+import { createProfileLocks } from '../../src/profiles/profileLocks'
 import { memoryLibraryStorage } from '../library/memoryLibraryStorage'
 import { memoryStorage } from '../memoryStorage'
 import { device, gameArchive, pascalOn, saveOf } from '../profiles/profileFixtures'

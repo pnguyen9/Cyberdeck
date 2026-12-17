@@ -43,7 +43,7 @@ import { provideLibrarySurroundings } from './library/librarySurroundings'
 import { GameLibrary } from './model/gameLibrary'
 import { createIndexedDbLibraryStorage } from './platform/indexedDbLibraryStorage'
 import { createOpenGameMemory } from './library/openGameMemory'
-import { createSampleRecord } from './model/sampleShelf'
+import { createSampleRecord } from './library/sampleRecord'
 import { providePageTime } from './ports/pageTime'
 import { DESKTOP_BRIDGE_NAME, type DesktopBridge } from '../shared/bridge'
 import { createBrowserGalleryScreen } from './platform/browserGalleryScreen'
@@ -58,7 +58,7 @@ import { createDesktopProfileStore } from './platform/desktopProfileStore'
 import { provideProfileSurroundings } from './profiles/profileSurroundings'
 import { createProfileTransfer } from './profiles/profileTransfer'
 import { lookKeysOf } from './model/profileKeys'
-import { createProfileLocks } from './model/profileLocks'
+import { createProfileLocks } from './profiles/profileLocks'
 import type { ProfileStore } from './model/profileStore'
 import { createBrowserProfileStore } from './platform/storageProfileStore'
 import ProfilesView from './profiles/ProfilesView.vue'
@@ -95,7 +95,7 @@ providePlayerSurroundings({
     elements: browserPlayerElements,
     mapScreen: createBrowserMapScreen,
 })
-provideProfileSurroundings({ pinScreen: createBrowserPinScreen, profilesScreen: createBrowserProfilesScreen })
+provideProfileSurroundings({ pinScreen: createBrowserPinScreen, profilesScreen: createBrowserProfilesScreen, fileLinks: browserProfileFileLinks })
 provideLibrarySurroundings({
     libraryScreen: createBrowserLibraryScreen,
     galleryScreen: createBrowserGalleryScreen,
@@ -226,7 +226,6 @@ onMounted(async () => {
             :store="profileStore"
             :locks="locks"
             :transfer="transfer"
-            :file-links="browserProfileFileLinks"
             :entering="entering"
             @chosen="choose"
         />

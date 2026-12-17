@@ -3206,3 +3206,17 @@ One line per task, added in the task's own commit.
   editor-web, samples-shelf. CHANGELOG: a file that is not a Word document, and a card edited that left its
   chapter, are now said in French. For audit #11: `flattenStoredNodes` and `flattenNodes` stay as named wrappers
   over `flattenTree` (about 150 call sites keep their name). Next: N2.
+- N2 done (this commit): datajack's `model/` holds no Storage adapter. `createProfileLocks` with its Base64 and
+  `isStoredLock` helpers (and its rounds, salt and hash lengths, `StoredLock`) → `profiles/profileLocks.ts`;
+  `createSampleRecord` and `installSample` → `library/sampleRecord.ts`. Model keeps `ProfileLocks`, `PinCheck`,
+  `PinHasher`, `CarriedLock`, `PIN_LENGTH`, `TRIES_BEFORE_WAIT`, `WAIT_SECONDS`, `PinNotKeptError`, `isPinShaped`,
+  `waitSecondsAfter`, and `SampleState`, `InstalledSamples`, `SampleNotLoaded`, `sampleState`, `SAMPLES_KEY` and an
+  explicit `SampleRecord` interface (its doc moved there; `createSampleRecord` returns it, with arrow members).
+  `fileLinks: ProfileFileLinks` joins `ProfileSurroundings`, provided by `App.vue` beside the screens, so
+  `ProfilesView` lost its `fileLinks` prop. Tests moved with their files: `tests/profiles/profileLocks.test.ts`,
+  `tests/library/sampleRecord.test.ts`; `sampleState`'s tests stay in `tests/model/sampleShelf.test.ts`. No
+  CHANGELOG note (nothing user-visible). Datajack has 0 folder loops; `model/` imports only core, stage types and
+  helpers, `shared/` types and itself (no Storage, no DOM). Tests: 2168; typecheck passes; `npm run lint` 0 warnings.
+  Web checks pass (port offset 7): profile-pin, profiles-web, profile-export, library-web, library-per-profile,
+  samples-shelf; desktop profiles-desktop, profile-export-desktop pass. For audit #11: `SAMPLES_KEY` stays in model
+  `sampleShelf.ts` beside the record's type, though only `library/sampleRecord.ts` reads it. Next: N3.

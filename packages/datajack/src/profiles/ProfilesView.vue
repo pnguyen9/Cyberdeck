@@ -15,17 +15,13 @@ import { useProfileSurroundings } from './profileSurroundings'
 import type { ProfileTransfer } from './profileTransfer'
 import type { ProfileLocks } from '../model/profileLocks'
 import type { Profile, ProfileStore } from '../model/profileStore'
-import { useProfilesScreen, type ProfileFileLinks } from './useProfilesScreen'
+import { useProfilesScreen } from './useProfilesScreen'
 
-/**
- * `entering`: the profile Datajack opened last, which asks for its PIN before opening again.
- * `fileLinks`: the addresses an exported profile file is saved from.
- */
+/** `entering`: the profile Datajack opened last, which asks for its PIN before opening again. */
 const props = defineProps<{
     store: ProfileStore
     locks: ProfileLocks
     transfer: ProfileTransfer
-    fileLinks: ProfileFileLinks
     entering?: string | null
 }>()
 const emit = defineEmits<{ chosen: [profile: Profile] }>()
@@ -33,6 +29,7 @@ const languageChoice = defineModel<LanguageChoice>('languageChoice', { required:
 const locale = useLocale()
 const text = useMessages(profileMessages)
 const pinText = useMessages(pinMessages)
+const surroundings = useProfileSurroundings()
 const newFields = useTemplateRef('newFields')
 /** The link saving the file, in the list's loop: one file at most is offered. */
 const saveLinks = useTemplateRef<HTMLElement[]>('saveLink')
@@ -46,8 +43,8 @@ const profiles = useProfilesScreen({
     messages: () => text.value,
     describeError: error => describeError(error, locale.value),
     chosen: profile => emit('chosen', profile),
-    screen: useProfileSurroundings().profilesScreen({ newName: () => newFields.value, saveLink: () => saveLinks.value?.[0] }),
-    fileLinks: props.fileLinks,
+    screen: surroundings.profilesScreen({ newName: () => newFields.value, saveLink: () => saveLinks.value?.[0] }),
+    fileLinks: surroundings.fileLinks,
     nextFrame: usePageTime().nextFrame,
 })
 const { pinAsked, pinDone, pinClosed, isLoaded, rows, hasProfiles, newProfile, newProfileTitle, newProfileHint, canCreate } = profiles

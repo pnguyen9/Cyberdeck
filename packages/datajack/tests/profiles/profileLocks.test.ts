@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { pinMessages } from '../../src/i18n/pinMessages'
 import { browserPinHasher } from '../../src/platform/browserPinHasher'
-import { createProfileLocks, isPinShaped, PinNotKeptError, waitSecondsAfter } from '../../src/model/profileLocks'
+import { isPinShaped, PinNotKeptError, waitSecondsAfter } from '../../src/model/profileLocks'
+import { createProfileLocks } from '../../src/profiles/profileLocks'
 import { memoryStorage } from '../memoryStorage'
 
 /** Few rounds, for speed: the hash is the same function. */

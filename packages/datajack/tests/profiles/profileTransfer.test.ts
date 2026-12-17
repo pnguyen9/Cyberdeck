@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { describeError } from '../../src/i18n/errorMessages'
-import { createSampleRecord } from '../../src/model/sampleShelf'
+import { createSampleRecord } from '../../src/library/sampleRecord'
 import { readProfileFile } from '../../src/model/profileFile'
 import { gameSettingsKey, lookKey, pinKey, profileLanguageKey, settingsKey } from '../../src/model/profileKeys'
 import { device, gameArchive, pascalOn } from './profileFixtures'

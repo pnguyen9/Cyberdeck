@@ -10,10 +10,10 @@ import {
     type ProjectDocument,
 } from '@cyberdeck/core'
 import { GameLibrary } from '../../src/model/gameLibrary'
-import { createSampleRecord } from '../../src/model/sampleShelf'
+import { createSampleRecord } from '../../src/library/sampleRecord'
 import { browserPinHasher } from '../../src/platform/browserPinHasher'
 import { gameSettingsKey, lookKey, profileLanguageKey, settingsKey } from '../../src/model/profileKeys'
-import { createProfileLocks } from '../../src/model/profileLocks'
+import { createProfileLocks } from '../../src/profiles/profileLocks'
 import { createBrowserProfileStore } from '../../src/platform/storageProfileStore'
 import { createProfileTransfer } from '../../src/profiles/profileTransfer'
 import { memoryLibraryStorage } from '../library/memoryLibraryStorage'
