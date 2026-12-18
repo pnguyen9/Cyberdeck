@@ -12,6 +12,94 @@ Conventions for anyone (or any assistant) working in this repository. The README
   copy of the repository, may be using the ports at the same time. A port clash looks like a failing
   check: rerun with an offset before suspecting the code.
 
+## Architecture
+
+Clean architecture, with Vue composables as presenters. `npm run lint` enforces most of what follows; where a rule
+and this text disagree, the rule in `eslint/` is the reference.
+
+### Packages
+
+- `core`: the story format, its runtime and everything about projects and archives, in plain TypeScript (no Vue). It
+  runs in browsers and Node alike, so it is pure: no page, no file system, no clock.
+- `stage`: the player and the screens both applications share (Vue), over core.
+- `desktop`: the Electron shell (main process, preload bridge, channels), over core.
+- `cyberdeck` (the editor) and `datajack` (the library): the two applications, over core, stage and desktop. Each has
+  `src/` for the page, `electron/` for its desktop main and `shared/` for the bridge contracts both sides read.
+
+A package imports only the workspace packages its `package.json` depends on, by their `@cyberdeck/` name; the two
+applications never import each other. Inside a package, imports are relative.
+
+### Layers inside a package
+
+Each package's folders under `src/` sit in a layer order (`LAYERS` in `eslint/layers.mjs`). A folder imports only
+folders of lower layers: never one beside it, above it, or the loose files of `src/`. From the bottom:
+
+- `model/` (applications): plain types, constants, errors and pure functions; no Vue, only types from the stage
+  barrel. Core's own order runs `shared` → `format` → `runtime`, `pagination`, `assets` → … → `project`.
+- `i18n/`: the message files, one per subject, each an `en` object and a `fr` object of the same type. Every word a
+  user sees comes from here.
+- `ports/`: interfaces the features are handed for what lies outside (stage's timers, datajack's page time). A port
+  used by one feature can sit beside it instead (`useProjectsScreen.ts`'s `ProjectsScreen`, `editorSurroundings.ts`).
+- Feature folders (stage `input`, `player`…; cyberdeck `projects`, `editing`…; datajack `profiles`, `library`…): the
+  presenters (`useSomething.ts`) that own a screen's state and commands, the views (`.vue`) that render it, and the
+  pure helpers they share.
+- `platform/`: the adapters implementing ports over browser, IndexedDB or desktop-bridge APIs
+  (`browserProjectsScreen.ts`, `indexedDbProjectStore.ts`). Only the composition roots import it.
+- Composition roots, the loose files of `src/`: `App.vue` and `main.ts` in an application, `index.ts` (the package
+  entry) in stage. They build the adapters and provide them to the features.
+
+A new folder holding code must be added to its package's order in `eslint/layers.mjs`: the config refuses to load
+while a folder is unplaced. Pick the lowest layer above everything the folder imports.
+
+### Adding a feature
+
+1. The presenter: a composable in the feature's folder that owns the state and the commands, taking every outside
+   dependency (store, clock, scheduler, screen focus) as a parameter or through an injected port. Its test, in the
+   package's `tests/`, drives it without mounting a component.
+2. The view: a `<script setup lang="ts">` component that renders the presenter's state and forwards events to its
+   commands. No logic beyond binding, no sentences built in the template.
+3. The words: new keys in the subject's message file under `i18n/`, in English and French (see French text below).
+   Pass counts and values to a message function; never join translated fragments.
+4. Any browser or Node API (storage, timers, `Date.now`, focus, downloads, audio): declare a port, implement it in
+   `platform/`, and provide it from the composition root. Tests hand the presenter a fake.
+5. Domain rules that do not depend on Vue go in core (or the application's `model/`) and are tested there.
+
+### Anti-patterns
+
+- Module singletons and service locators: state lives in a presenter or a store the composition root creates and
+  provides; nothing is reached through a global registry.
+- God files and components: one responsibility per file; a presenter that grows several concerns is split.
+- Logic, sentences or bare words in templates: the words come from the message files.
+- Reading or changing the DOM to render (`querySelector`, `innerHTML`): update reactive state and let the template
+  re-render. Template refs only for focus, measuring and scrolling, through a screen port.
+- The clock, timers or `Math.random` in pure code: take the time, the scheduler or the seed as a parameter.
+- Import cycles, between files or between folders, and imports reaching upward or sideways in the layer order.
+- Duplicated logic: shared behaviour moves down to the lowest layer or package both users can import.
+
+### What the lint enforces
+
+`eslint.config.mjs` composes one module per guard from `eslint/`; a later block overrides an earlier one for the files
+both match.
+
+- `base.mjs`: the strict presets (`vueTsConfigs.strictTypeChecked`, `flat/recommended-error`), `id-length` 2, the DOM
+  bans of `domRestrictions.mjs` for every source file.
+- `stylistic.mjs`: layout (4 spaces, `max-len` 160, one argument per line when broken, blank lines around blocks).
+- `vue.mjs`: no bare strings in templates, script setup only, `lang="ts"`, type-based props and emits.
+- `scripts.mjs`: build scripts and browser checks run untyped and may read the DOM they test.
+- `corePurity.mjs`: core reaches no host global but its runtime (`crypto`, `Blob`, the compression streams,
+  `Response`, `TextEncoder`/`TextDecoder`), and no clock, timer or `Math.random`.
+- `globals.mjs`: stage and the applications reach browser globals and the clock only in `platform/` and the
+  composition roots; desktop code and Electron mains reach no page-only global; `shared/` reaches no host global.
+  The lists come from `hostGlobals.mjs` (the `globals` package), checked by the `local/no-host-globals` rule of
+  `noHostGlobals.mjs`; `clock.mjs` holds the clock and chance bans pure code shares.
+- `layers.mjs`: package imports, layer order per folder, no `.vue` imports from `.ts` (but `index.ts`, `main.ts`), no
+  Vue in core or `model/`, test helpers only in tests; it also refuses an unplaced folder.
+- `sizes.mjs`: `max-lines` 500, `max-lines-per-function` 250, `complexity` 30; tests and browser checks 650, 160
+  and 25. A file or function that hits a limit is split; the limit is never raised.
+- `typedProjects.mjs`: the tsconfig projects the type-aware rules read.
+- `scripts/importCycles.mjs`, run by `npm run lint` after ESLint: fails on any file or folder import cycle, dynamic
+  imports included (`scripts/repositoryLayout.mjs` gives it and the config the package layout).
+
 ## Words and syntax
 
 - README **## Vocabulary** is the shared language: use its words in code, docs and discussion. A

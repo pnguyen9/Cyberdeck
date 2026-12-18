@@ -3829,3 +3829,10 @@ One line per task, added in the task's own commit.
   so dynamic imports are checked too and config load drops another ~0.4 s (a redesign; for the final architecture
   audit); `archive/mediaTypes.ts` keeps its own font entries (node16 subpath). Lint 0/0 + cycles, typecheck, 2217 +
   7 tests, 23 browser checks pass. Next: C.
+- C done (2026-12-18): CLAUDE.md **## Architecture** (packages and their imports, layers bottom first with where a new
+  folder goes, adding a feature, anti-patterns, one line per `eslint/` module and the cycle script, the size limits
+  and the split-never-raise rule). **Closing phase B and C are complete; the closing phase is done.** Next: the
+  features under "## Features after the refactor", in order (codes, grids without gaps, picture tags on choice
+  decisions, every word in JSON, samples review, Knee-Deep fixes), then the final architecture audit, first-person
+  dungeon crawling, and the held pushes and tags last. Still open from before: Cyberdeck's MIT License (`LICENSE`
+  still holds the Unlicense; any version).
