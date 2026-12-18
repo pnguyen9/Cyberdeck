@@ -1441,6 +1441,55 @@ they did, proved by replay, as the core refactors proved their outputs identical
   means to change. The list goes to the maintainer before the commit.
 - Knee-Deep is then played once by the maintainer before its archive is rebuilt.
 
+### Samples review: accepted findings (2026-12-18)
+
+The review ran read-only; the maintainer accepted every recommendation below. Each sample's [pure] changes go in
+their own commits, replayed with 0 differences; [visible] ones in separate commits, their replay differences
+listed for the maintainer first. The replay harness is outside the repository (see Progress).
+
+- Knee-Deep: K1 the cat portrait is the sample's bug: Take back (~421-438) marks only 6 of 13 keepsakes as on the
+  shelf, and the same item has three names (Bargain/Offered `Portrait`, Bag/Keepsake `Cat portrait`, BargainName);
+  rename Bargain/Offered values to the Bag names, Take back sets `Offered = {Keepsake}` for every keepsake, Bargain
+  bought's 15 `[set: Bag = …]` become `[set: Bag = {Bargain}]`; Tiny statue also once a cheese was returned (~494)
+  [visible]. K2 every roll states its target, as Stuck knight (~2964) `You roll {Roll}, {Total} against 8`: Talk win
+  (~2393-2425), Wishing well (~2678-2689), Sleeping troll (~2839), Cave-in (~2994), Signpost (~3052), Rude mirror
+  (~3108) [visible]. K3 every health or gold change plays its kind's sound (Onions 832, Mushroom ring 2889/2893,
+  Campfire 3017/3028, Union card 2866, Dice loss 3147, Treasure gem 2565, Well repeat 2675, potions found 2557/2962/
+  3076 the same sound, town spending plays coin: Rest 893, Kitchen 954-978, Anvil Ale 1000, Bard 2810, Saint Gravel
+  2930/2936) [visible]. K4 an unaffordable purchase is hidden with `[if: Gold >= N]` everywhere (Shop Pay, Rest, Anvil
+  Ale) [visible]. K5 `Paid` decision for the `Price = 0` trick [pure]. K6 `Pick` for every flavour draw, `Roll`/
+  `Damage` only for what they say, a `Gained` counter for XP and rewards [pure]. K7 one `Hints` list for the four hint
+  decisions (90-93) [pure]. K8 drop `= A/B/C` on Odd options [pure]. K9 Overdue's loop that never loops becomes an
+  `[if]` [pure]. K10 a `Rank` decision for the boss and goblin lists [pure]. K11 plain spaced names (`Atk`, `Pct`,
+  `Off`, `FoeAC`, `FoeDmg`, `I`, CamelCase) [pure]. K12 header declarations grouped, if saves are unaffected [pure].
+  K13 Roll's hidden contracts (`ShelfTrip = -1`, `Bonus` set by every caller) plainer, with the restock fix. K14
+  (Treasure as one list) rejected.
+- Knee-Deep blessings (accepted 2026-12-18) [visible]: every Inspired source raises, never lowers (`[if: Inspired <
+  N] [set: Inspired = N]`, as Auntie Ember ~1426); the bard paid 5 gold gives 4 rolls (was 5); Saint Gravel again, 20
+  gold, gives 6 (was 3); the bookshelf gives 3 (was 4); the bard's verses (2), Anvil Ale (10 gold, 3), mushroom ring,
+  mirror and Ember (3) stay; each scene's words follow its number.
+- Sakura Week: S1 "a moment not yet seen" in Battle's short form, 4 times (748-1002) [replay differs: draws change,
+  same behaviour; list the differences]. S2 Wish's unreachable `[else]` (456-457) [pure]. S3 stray `[set: Raining =
+  No]` (404) [pure]. S4 the chapter-start `[fade out: 1s]` stays; the 1 s dead wait is core's: see "Fades that change
+  nothing" below. S5 Mochi's meow in each moment (1004-1011) [visible].
+- Minigames: B1 Battle's next foe (182-188) readable [pure]. J1 Blackjack `[if: Cards size < {Cut}]` for `InShoe`
+  (check the needed Datajack) [pure]; J2 `D`, `J`, `IsAce` renamed [pure]; J3 a 3-card 21 loses to a dealer
+  blackjack (192-194) [visible]. M1 Minesweeper `Tiles` → `Tile pictures` [pure]; M2 `K N R C I` renamed [pure]; M3
+  `> Pick any cell to go on` under the closing grid after a win (123) [visible]. P1 Pairs drops `Wrong` [pure]. R1
+  Rock-paper-scissors `[set: Computer = random]` [pure]; R2 (rename Player to Hero) rejected. Q1 Riddles accepts
+  `bath towel` (59) [visible]. V1 Virtual pet's six redundant `[play: Bounds]` [pure]; V2 `[music: stop]` (17) goes
+  [pure]; V3 Nap shows `[pip: normal]` before "wide awake" (98-103) [visible].
+- Across samples: X1 `[add: X]` for `[add: X 1]`; X2 `Pick` for every random draw; X3 Battle's draw-without-repeats
+  where it fits (with S1); X4 a blank line after `# Scene:` everywhere [all pure]. X5 optional declarations stay.
+
+### Fades that change nothing (found 2026-12-18 by the samples review)
+
+`waitMillisecondsOf` (core `runtime/stageState.ts`) holds the text for every `[fade]`, even a fade out to the colour
+already covering the screen, or a fade in with nothing covering it: Sakura Week's chapter-start `[fade out: 1s]`
+after the previous chapter's fade gives a second of nothing. Such a fade changes nothing on screen and holds no
+text; a test in core, README's fade row says so, CHANGELOG line. Run with the samples work (it changes their replay
+timing only, not what is shown).
+
 ### Knee-Deep fixes (reported 2026-12-16 while playing)
 
 - The cat's portrait could be bought while already in the inventory, perhaps kept from a previous
