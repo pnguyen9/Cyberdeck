@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { describeError } from '../../src/i18n/errorMessages'
+import { describeError } from '../../src/i18n/errorSentences'
 import { createSampleRecord } from '../../src/library/sampleRecord'
 import { readProfileFile } from '../../src/model/profileFile'
 import { gameSettingsKey, lookKey, pinKey, profileLanguageKey, settingsKey } from '../../src/model/profileKeys'

@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { useMessages } from '@cyberdeck/stage'
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { MAXIMUM_PROFILE_NAME_LENGTH } from '../../shared/profileNames'
-import { profileMessages } from '../i18n/profileMessages'
+import { useDatajackMessages } from '../i18n/messages'
 
 /**
  * The name of a profile and, on the desktop, the folder its saves go to: styled by the profiles
@@ -13,7 +12,8 @@ const emit = defineEmits<{ pickFolder: [] }>()
 const name = defineModel<string>('name', { required: true })
 /** Null while the default folder is used. */
 const folder = defineModel<string | null>('folder', { required: true })
-const text = useMessages(profileMessages)
+const messages = useDatajackMessages()
+const text = computed(() => messages.value.profile)
 const nameInput = useTemplateRef('nameInput')
 
 defineExpose({ focus: () => nameInput.value?.focus() })

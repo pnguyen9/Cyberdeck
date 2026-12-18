@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import { AppLookButton, LanguageSelect, useMessages, type LanguageChoice } from '@cyberdeck/stage'
+import { AppLookButton, LanguageSelect, type LanguageChoice } from '@cyberdeck/stage'
 import { computed } from 'vue'
 import { useDatajackMessages } from '../i18n/messages'
-import { pinMessages } from '../i18n/pinMessages'
 import LockIcon from '../profiles/LockIcon.vue'
 
 /** The library's title, with Datajack's language, settings, look and the profile's PIN, and the profile to switch from. */
@@ -12,7 +11,7 @@ const emit = defineEmits<{ settings: []; pin: []; switchProfile: [] }>()
 
 const messages = useDatajackMessages()
 const text = computed(() => messages.value.library)
-const pinText = useMessages(pinMessages)
+const pinText = computed(() => messages.value.pin)
 </script>
 
 <template>

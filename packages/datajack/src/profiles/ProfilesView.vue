@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { AboutApp, NewVersionBar, LanguageSelect, useLocale, useMessages, type LanguageChoice } from '@cyberdeck/stage'
-import { onMounted, useTemplateRef } from 'vue'
+import { AboutApp, NewVersionBar, LanguageSelect, useLocale, type LanguageChoice } from '@cyberdeck/stage'
+import { computed, onMounted, useTemplateRef } from 'vue'
 import { MAXIMUM_PROFILE_NAME_LENGTH } from '../../shared/profileNames'
 import ActionRow from '../components/ActionRow.vue'
 import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
-import { describeError } from '../i18n/errorMessages'
-import { pinMessages } from '../i18n/pinMessages'
-import { profileMessages } from '../i18n/profileMessages'
+import { describeError } from '../i18n/errorSentences'
+import { useDatajackMessages } from '../i18n/messages'
 import { usePageTime } from '../ports/pageTime'
 import LockIcon from './LockIcon.vue'
 import NameAndFolderFields from './NameAndFolderFields.vue'
@@ -27,8 +26,9 @@ const props = defineProps<{
 const emit = defineEmits<{ chosen: [profile: Profile] }>()
 const languageChoice = defineModel<LanguageChoice>('languageChoice', { required: true })
 const locale = useLocale()
-const text = useMessages(profileMessages)
-const pinText = useMessages(pinMessages)
+const messages = useDatajackMessages()
+const text = computed(() => messages.value.profile)
+const pinText = computed(() => messages.value.pin)
 const surroundings = useProfileSurroundings()
 const newFields = useTemplateRef('newFields')
 /** The link saving the file, in the list's loop: one file at most is offered. */

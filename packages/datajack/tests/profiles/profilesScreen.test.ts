@@ -1,7 +1,7 @@
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { describeError } from '../../src/i18n/errorMessages'
-import { profileMessages } from '../../src/i18n/profileMessages'
+import { describeError } from '../../src/i18n/errorSentences'
+import { messagesIn } from '../../src/i18n/messages'
 import { GameLibrary } from '../../src/model/gameLibrary'
 import { createSampleRecord } from '../../src/library/sampleRecord'
 import { createProfileTransfer } from '../../src/profiles/profileTransfer'
@@ -16,7 +16,7 @@ import { memoryStorage } from '../memoryStorage'
 
 afterEach(stopScopes)
 
-const text = profileMessages.en
+const text = messagesIn('en').profile
 
 /** A device's profiles, library and page storage, all in memory, with few rounds hashing PINs. */
 function device() {
@@ -116,7 +116,7 @@ describe('the profiles screen', () => {
         expect(screen.newProfileHint.value).toBeNull()
         screen.newProfile.name.value = ' Sam '
         await screen.create()
-        expect(screen.errorMessage.value).toBe(text.nameTaken('Sam'))
+        expect(screen.errorMessage.value).toBe(text.nameTaken({ name: 'Sam' }))
         expect(chosen).toEqual([])
     })
 
@@ -187,12 +187,12 @@ describe('the profiles screen, renaming and removing', () => {
 
         const row = screen.rows.value[0]
 
-        expect(row?.removeQuestion).toBe(`${text.confirmRemove('Alex')} ${text.savesDeleted} ${text.exportFirst}`)
+        expect(row?.removeQuestion).toBe(`${text.confirmRemove({ profileName: 'Alex' })} ${text.savesDeleted} ${text.exportFirst}`)
         screen.askRemove(row?.profile ?? sam)
         expect(screen.removingId.value).toBe(sam.id)
         await screen.confirmRemove(row?.profile ?? sam)
         expect(screen.rows.value).toEqual([])
-        expect(screen.message.value).toBe(text.removed('Alex'))
+        expect(screen.message.value).toBe(text.removed({ profileName: 'Alex' }))
     })
 
     it('removes a profile and lists the others when the storage refuses to remove what it keeps beside the profile', async () => {
@@ -211,7 +211,7 @@ describe('the profiles screen, renaming and removing', () => {
         expect(screen.errorMessage.value).toBeNull()
         expect(screen.removingId.value).toBeNull()
         expect(screen.rows.value.map(row => row.profile.name)).toEqual(['Alex'])
-        expect(screen.message.value).toBe(text.removed('Sam'))
+        expect(screen.message.value).toBe(text.removed({ profileName: 'Sam' }))
     })
 })
 
@@ -225,7 +225,7 @@ describe('the profiles screen, exporting and importing', () => {
         screen.exportProfile(sam)
         expect(screen.exported.value).toMatchObject({ profileId: sam.id, fileName: expect.stringContaining('Sam') as string, url: null })
         expect(screen.fileToSave.value).toBeNull()
-        await vi.waitFor(() => expect(screen.exportReady.value).toBe(text.exportReady('Sam', false)))
+        await vi.waitFor(() => expect(screen.exportReady.value).toBe(text.exportReady({ profileName: 'Sam' })))
         expect(screen.fileToSave.value).toEqual({ url: expect.stringContaining('blob:') as string, fileName: screen.exported.value?.fileName })
         expect(asked).toEqual(['link of true', 'focus save link'])
         const bytes = await here.transfer.exportFile(sam)
@@ -236,8 +236,8 @@ describe('the profiles screen, exporting and importing', () => {
         expect(screen.importing.value).toEqual({ step: 'reading' })
         await reading
         expect(screen.importQuestion.value).toMatchObject({
-            takenNote: text.nameTakenUse('Sam', 'Sam 2'),
-            confirmLabel: text.importNamed('Sam 2'),
+            takenNote: text.nameTakenUse({ takenName: 'Sam', freeName: 'Sam 2' }),
+            confirmLabel: text.importNamed({ profileName: 'Sam 2' }),
         })
         expect(screen.canImport.value).toBe(true)
         screen.imported.name.value = ' '
@@ -252,7 +252,7 @@ describe('the profiles screen, exporting and importing', () => {
         expect(screen.canCancelImport.value).toBe(true)
         expect(screen.importing.value).toBeNull()
         expect(screen.rows.value.map(row => row.profile.name)).toEqual(['Sam', 'Sam 2'])
-        expect(screen.message.value).toBe(text.imported('Sam 2', 0, 0))
+        expect(screen.message.value).toBe(text.imported({ profileName: 'Sam 2', games: 0, saves: 0 }))
     })
 })
 
@@ -283,7 +283,9 @@ describe('the profiles screen, save folders', () => {
         expect(screen.message.value).toBeNull()
         screen.changeFolder(sam)
         screen.pinDone(null)
-        await vi.waitFor(() => expect(screen.message.value).toBe(`${text.nowSavesIn('Sam', '/saves/sam')} ${text.savesMoved(2)} ${text.savesKept(1)}`))
+        const moved = [text.nowSavesIn({ profileName: 'Sam', folder: '/saves/sam' }), text.savesMoved({ count: 2 }), text.savesKept({ count: 1 })]
+
+        await vi.waitFor(() => expect(screen.message.value).toBe(moved.join(' ')))
         expect(screen.rows.value[0]?.profile.saveFolder).toBe('/saves/sam')
     })
 
@@ -296,7 +298,7 @@ describe('the profiles screen, save folders', () => {
 
         await screen.load()
         screen.changeFolder(sam)
-        await vi.waitFor(() => expect(screen.message.value).toBe(text.nowSavesIn('Sam', '/saves/sam')))
+        await vi.waitFor(() => expect(screen.message.value).toBe(text.nowSavesIn({ profileName: 'Sam', folder: '/saves/sam' })))
         screen.changeFolder(alex)
         await vi.waitFor(() => expect(screen.errorMessage.value).toBe(text.folderTaken))
         expect(screen.message.value).toBeNull()

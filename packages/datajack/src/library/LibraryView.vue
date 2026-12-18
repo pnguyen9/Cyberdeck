@@ -18,7 +18,7 @@ import {
 } from '@cyberdeck/stage'
 import { computed, onMounted, useTemplateRef } from 'vue'
 import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
-import { describeError } from '../i18n/errorMessages'
+import { describeError } from '../i18n/errorSentences'
 import { useDatajackMessages } from '../i18n/messages'
 import { usePageTime } from '../ports/pageTime'
 import PinDialog from '../profiles/PinDialog.vue'

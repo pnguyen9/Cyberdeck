@@ -1,8 +1,9 @@
 import type { OperatingSystem, Scheduler } from '@cyberdeck/stage'
 import { computed, customRef, nextTick, ref } from 'vue'
-import type { pinMessages } from '../i18n/pinMessages'
+import type { Messages } from '../i18n/messages'
+import { forgotPinOnDesktop, pinWaitSentence } from '../i18n/profileSentences'
 import type { PinPurpose } from './pinAsk'
-import { PIN_LENGTH, type ProfileLocks } from '../model/profileLocks'
+import { PIN_LENGTH, WAIT_SECONDS, type ProfileLocks } from '../model/profileLocks'
 import { usePinWait } from './pinWait'
 
 /** The PIN dialog as drawn: shown over the screen, closed, and its field given the keyboard's focus. */
@@ -25,7 +26,7 @@ export interface PinDialogDependencies {
     locks: ProfileLocks
     profile: { id: string; name: string }
     purpose: PinPurpose
-    messages: () => typeof pinMessages.en
+    messages: () => Messages['pin']
     /** The system's time in milliseconds, the clock the locks keep their waits in. */
     now: () => number
     scheduler: Scheduler
@@ -72,18 +73,18 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
     const isBlocked = computed(() => isChecking.value || waitEnds.value !== null)
     const canSubmit = computed(() => !isBlocked.value && entry.value.length === PIN_LENGTH)
 
-    const title = computed(() => messages().pinOf(profile.name))
+    const title = computed(() => messages().pinOf({ profileName: profile.name }))
     const hint = computed(() => {
         switch (step.value) {
             case 'choice':
-                return messages().manageHint(profile.name)
+                return messages().manageHint({ profileName: profile.name })
             case 'new':
-                return messages().choose(profile.name)
+                return messages().choose({ digits: PIN_LENGTH, profileName: profile.name })
             case 'repeat':
-                return messages().repeat
+                return messages().repeat({ digits: PIN_LENGTH })
             case 'current':
-                return purpose === 'enter' ? messages().toPlay(profile.name)
-                    : purpose === 'confirm' ? messages().toConfirm(profile.name)
+                return purpose === 'enter' ? messages().toPlay({ profileName: profile.name })
+                    : purpose === 'confirm' ? messages().toConfirm({ profileName: profile.name })
                         : intent.value === 'change' ? messages().toChange : messages().toRemove
         }
     })
@@ -91,10 +92,10 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
         : step.value === 'repeat' ? messages().repeatPin
             : purpose === 'manage' ? messages().currentPin : messages().pin)
     /** The whole wait, said once to screen readers. The ticking countdown is only seen. */
-    const waitMessage = computed(() => messages().wait(messages().duration(wait.waitSeconds.value)))
+    const waitMessage = computed(() => pinWaitSentence(messages(), wait.waitSeconds.value))
     /** What to do about a forgotten PIN. Null while managing it: whoever manages it knows it. */
     const forgotText = computed(() => purpose === 'manage' ? null
-        : dependencies.isDesktop ? messages().forgotDesktop(dependencies.operatingSystem) : messages().forgotWeb)
+        : dependencies.isDesktop ? forgotPinOnDesktop(messages(), dependencies.operatingSystem) : messages().forgotWeb)
     /** On a touch screen the field opens no system keyboard: the dialog's digits are typed instead. */
     const inputMode = dependencies.hasCoarsePointer ? 'none' as const : 'numeric' as const
 
@@ -177,7 +178,7 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
         const result = await locks.check(profile.id, pin)
 
         if (result.outcome === 'wrong') {
-            errorMessage.value = messages().wrong(result.triesLeft)
+            errorMessage.value = messages().wrong({ triesLeft: result.triesLeft, waitSeconds: WAIT_SECONDS[0] })
             return
         }
 
@@ -190,7 +191,7 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
             done(null)
         } else if (intent.value === 'remove') {
             locks.remove(profile.id)
-            done(messages().removed(profile.name))
+            done(messages().removed({ profileName: profile.name }))
         } else {
             step.value = 'new'
         }
@@ -220,7 +221,7 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
                 }
                 return guarded(async () => {
                     await locks.set(profile.id, pin)
-                    done(wasLocked ? messages().changed(profile.name) : messages().isSet(profile.name))
+                    done(wasLocked ? messages().changed({ profileName: profile.name }) : messages().isSet({ profileName: profile.name }))
                 })
             case 'choice':
                 return

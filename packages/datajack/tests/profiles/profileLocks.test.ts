@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { pinMessages } from '../../src/i18n/pinMessages'
+import { messagesIn } from '../../src/i18n/messages'
+import { pinWaitSentence } from '../../src/i18n/profileSentences'
 import { browserPinHasher } from '../../src/platform/browserPinHasher'
 import { isPinShaped, PinNotKeptError, waitSecondsAfter } from '../../src/model/profileLocks'
 import { createProfileLocks } from '../../src/profiles/profileLocks'
@@ -208,23 +209,29 @@ describe('createProfileLocks, storage refusing or unreadable', () => {
     })
 })
 
-describe('pinMessages', () => {
+describe('the PIN messages', () => {
+    const english = messagesIn('en').pin
+    const french = messagesIn('fr').pin
+
     it('count the tries and the wait as each language does, one or none in the singular in French', () => {
-        expect(pinMessages.en.wrong(1)).toBe('Wrong PIN. 1 more try before a 30-second wait.')
-        expect(pinMessages.en.wrong(4)).toBe('Wrong PIN. 4 more tries before a 30-second wait.')
-        expect(pinMessages.fr.wrong(1)).toBe('Code secret incorrect. Il vous reste 1 essai avant de devoir attendre 30\u00a0secondes.')
-        expect(pinMessages.fr.wrong(4)).toBe('Code secret incorrect. Il vous reste 4 essais avant de devoir attendre 30\u00a0secondes.')
-        expect(pinMessages.en.wait(pinMessages.en.duration(1))).toBe('Too many wrong PINs: try again in 1\u00a0second.')
-        expect(pinMessages.en.wait(pinMessages.en.duration(30))).toBe('Too many wrong PINs: try again in 30\u00a0seconds.')
-        expect(pinMessages.fr.wait(pinMessages.fr.duration(1))).toBe('Trop d’essais incorrects\u00a0: réessayez dans 1\u00a0seconde.')
-        expect(pinMessages.fr.wait(pinMessages.fr.duration(30))).toBe('Trop d’essais incorrects\u00a0: réessayez dans 30\u00a0secondes.')
+        expect(english.wrong({ triesLeft: 1, waitSeconds: 30 })).toBe('Wrong PIN. 1 more try before a 30-second wait.')
+        expect(english.wrong({ triesLeft: 4, waitSeconds: 30 })).toBe('Wrong PIN. 4 more tries before a 30-second wait.')
+        expect(french.wrong({ triesLeft: 1, waitSeconds: 30 })).toBe('Code secret incorrect. Il vous reste 1 essai avant de devoir attendre 30\u00a0secondes.')
+        expect(french.wrong({ triesLeft: 4, waitSeconds: 30 })).toBe('Code secret incorrect. Il vous reste 4 essais avant de devoir attendre 30\u00a0secondes.')
+        expect(pinWaitSentence(english, 1)).toBe('Too many wrong PINs: try again in 1\u00a0second.')
+        expect(pinWaitSentence(english, 30)).toBe('Too many wrong PINs: try again in 30\u00a0seconds.')
+        expect(pinWaitSentence(french, 1)).toBe('Trop d’essais incorrects\u00a0: réessayez dans 1\u00a0seconde.')
+        expect(pinWaitSentence(french, 30)).toBe('Trop d’essais incorrects\u00a0: réessayez dans 30\u00a0secondes.')
         // From a minute, in minutes, rounded up.
-        expect([60, 300, 900, 250].map(pinMessages.en.duration)).toEqual([
-            '1\u00a0minute',
-            '5\u00a0minutes',
-            '15\u00a0minutes',
-            '5\u00a0minutes',
+        expect([60, 300, 900, 250].map(seconds => pinWaitSentence(english, seconds))).toEqual([
+            'Too many wrong PINs: try again in 1\u00a0minute.',
+            'Too many wrong PINs: try again in 5\u00a0minutes.',
+            'Too many wrong PINs: try again in 15\u00a0minutes.',
+            'Too many wrong PINs: try again in 5\u00a0minutes.',
         ])
-        expect([60, 300].map(pinMessages.fr.duration)).toEqual(['1\u00a0minute', '5\u00a0minutes'])
+        expect([60, 300].map(seconds => pinWaitSentence(french, seconds))).toEqual([
+            'Trop d’essais incorrects\u00a0: réessayez dans 1\u00a0minute.',
+            'Trop d’essais incorrects\u00a0: réessayez dans 5\u00a0minutes.',
+        ])
     })
 })

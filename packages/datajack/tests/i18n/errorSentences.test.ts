@@ -1,6 +1,6 @@
 import { ArchiveError, readGameArchive } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
-import { describeError } from '../../src/i18n/errorMessages'
+import { describeError } from '../../src/i18n/errorSentences'
 import { LibraryNotStoredError } from '../../src/model/gameLibrary'
 import { ProfileFilesError, ProfilesNotKeptError } from '../../src/model/profileStore'
 

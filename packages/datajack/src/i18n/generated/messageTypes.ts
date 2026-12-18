@@ -181,6 +181,215 @@ export interface Messages {
         /** A sample added again, the library already holding its release. */
         readonly sampleUpToDate: (parameters: { readonly name: string | number }) => string
     }
+    /** The PIN of a profile: setting it, changing or removing it, and entering it. French calls it « code secret ». */
+    readonly pin: {
+        /** The PIN button in the library's header, and the field's label when the PIN is entered. */
+        readonly pin: string
+        /** The PIN button in the library's header, for a profile without one. */
+        readonly addPin: string
+        /** The PIN dialog's title. */
+        readonly pinOf: (parameters: { readonly profileName: string | number }) => string
+        /** Beside a profile protected by a PIN, on the profiles screen. */
+        readonly lockedBadge: string
+        /** The dialog's hint before a profile opens. */
+        readonly toPlay: (parameters: { readonly profileName: string | number }) => string
+        /** The dialog's hint before an action on the profile's data goes on. */
+        readonly toConfirm: (parameters: { readonly profileName: string | number }) => string
+        /** The dialog's hint before the PIN is changed. */
+        readonly toChange: string
+        /** The dialog's hint before the PIN is removed. */
+        readonly toRemove: string
+        /** The dialog's hint when a new PIN is chosen; {digits} is how many digits a PIN has. */
+        readonly choose: (parameters: { readonly digits: number; readonly profileName: string | number }) => string
+        /** The dialog's hint when the new PIN is entered again; {digits} as in choose. */
+        readonly repeat: (parameters: { readonly digits: number }) => string
+        /** The dialog's hint before the choice between changing and removing the PIN. */
+        readonly manageHint: (parameters: { readonly profileName: string | number }) => string
+        /** The field's label when a new PIN is chosen. */
+        readonly newPin: string
+        /** The field's label when the new PIN is entered again. */
+        readonly repeatPin: string
+        /** The field's label when the current PIN is entered to change or remove it. */
+        readonly currentPin: string
+        /** The accessible name of the dialog's keypad of digits. */
+        readonly digits: string
+        /** The keypad's key erasing the last digit typed. */
+        readonly eraseDigit: string
+        /** The button submitting the PIN. */
+        readonly confirm: string
+        /** The button closing the dialog without doing anything. */
+        readonly cancel: string
+        /** The choice changing the PIN. */
+        readonly change: string
+        /** The choice removing the PIN. */
+        readonly remove: string
+        /** A wrong PIN, while tries are left before a wait of {waitSeconds} seconds. */
+        readonly wrong: (parameters: { readonly triesLeft: number; readonly waitSeconds: number }) => string
+        /** After too many wrong PINs, for a wait under a minute. */
+        readonly waitSeconds: (parameters: { readonly seconds: number }) => string
+        /** After too many wrong PINs, for a wait of a minute or more, rounded up. */
+        readonly waitMinutes: (parameters: { readonly minutes: number }) => string
+        /** When the PIN entered again is not the one chosen. */
+        readonly differ: string
+        /** When the browser's storage refused to read or keep the PIN. */
+        readonly failed: string
+        /** The summary of the box saying what to do about a forgotten PIN. */
+        readonly forgot: string
+        /** What to do about a forgotten PIN in the web build. */
+        readonly forgotWeb: string
+        /** What to do about a forgotten PIN on the desktop; {folder} is where Datajack keeps its data on the player's system. */
+        readonly forgotDesktop: (parameters: { readonly folder: string | number }) => string
+        /** Once a PIN is set. */
+        readonly isSet: (parameters: { readonly profileName: string | number }) => string
+        /** Once the PIN is changed. */
+        readonly changed: (parameters: { readonly profileName: string | number }) => string
+        /** Once the PIN is removed. */
+        readonly removed: (parameters: { readonly profileName: string | number }) => string
+    }
+    /** The profiles screen, where the player says who is playing, and the profile files that carry a profile elsewhere. */
+    readonly profile: {
+        /** The label of the interface language menu on the profiles screen. */
+        readonly language: string
+        /** The profiles screen's heading. */
+        readonly whoIsPlaying: string
+        /** The label of the field renaming a profile. */
+        readonly newName: string
+        /** The button renaming a profile. */
+        readonly rename: string
+        /** The answer leaving a question or a form without doing anything. */
+        readonly cancel: string
+        /** The button removing a profile, and the answer confirming it. */
+        readonly remove: string
+        /** Asked before a profile is removed; what happens to its saves follows. */
+        readonly confirmRemove: (parameters: { readonly profileName: string | number }) => string
+        /** After confirmRemove, for a profile saving in a folder of its own. */
+        readonly savesStayIn: (parameters: { readonly folder: string | number }) => string
+        /** After confirmRemove, for a profile saving where Datajack keeps its data. */
+        readonly savesDeleted: string
+        /** After confirmRemove: how to keep a copy. */
+        readonly exportFirst: string
+        /** The button choosing another folder for a profile's saves. */
+        readonly changeSaveFolder: string
+        /** The heading of the form creating the first profile. */
+        readonly createYourProfile: string
+        /** The heading of the form creating another profile. */
+        readonly newProfile: string
+        /** What a profile is, said before the first one is created, where the device keeps saves in Datajack's own data. */
+        readonly newProfileHint: string
+        /** What a profile is, said before the first one is created, where the player chooses the save folder. */
+        readonly newProfileHintWithFolder: string
+        /** The label of a new profile's name field. */
+        readonly name: string
+        /** The label before a new profile's save folder. */
+        readonly savesGoTo: string
+        /** The button choosing a new profile's save folder. */
+        readonly change: string
+        /** The button going back to the default save folder. */
+        readonly useDefault: string
+        /** The button creating a profile and opening its library. */
+        readonly createAndPlay: string
+        /** Once a profile's save folder changed; savesMoved and savesKept may follow. */
+        readonly nowSavesIn: (parameters: { readonly profileName: string | number; readonly folder: string | number }) => string
+        /** After nowSavesIn: how many saves moved to the new folder. */
+        readonly savesMoved: (parameters: { readonly count: number }) => string
+        /** After nowSavesIn: how many saves the new folder already held, kept in place of the profile's. */
+        readonly savesKept: (parameters: { readonly count: number }) => string
+        /** Once a profile is removed. */
+        readonly removed: (parameters: { readonly profileName: string | number }) => string
+        /** A profile name too short or too long. */
+        readonly nameLength: (parameters: { readonly maximumLength: number }) => string
+        /** A profile name another profile has. */
+        readonly nameTaken: (parameters: { readonly name: string | number }) => string
+        /** A save folder another profile saves in. */
+        readonly folderTaken: string
+        /** The button exporting a profile to a file. */
+        readonly export: string
+        /** While the profile file is made. */
+        readonly exporting: string
+        /** Once the profile file is made, for a profile without a PIN. */
+        readonly exportReady: (parameters: { readonly profileName: string | number }) => string
+        /** Once the profile file is made, for a profile with a PIN. */
+        readonly exportReadyWithPin: (parameters: { readonly profileName: string | number }) => string
+        /** The link downloading the profile file. */
+        readonly saveProfileFile: string
+        /** Beside the profile file's link. */
+        readonly notEncrypted: string
+        /** The button closing the exported file's box. */
+        readonly close: string
+        /** A profile that could not be exported; {error} says why. */
+        readonly exportFailed: (parameters: { readonly profileName: string | number; readonly error: string | number }) => string
+        /** The heading of the part importing a profile file. */
+        readonly importProfile: string
+        /** Under importProfile. */
+        readonly importHint: string
+        /** The button choosing a profile file to import. */
+        readonly chooseProfileFile: string
+        /** While a profile file is read. */
+        readonly reading: string
+        /** Which profile a file holds, for a file without its export date. */
+        readonly fileHolds: (parameters: { readonly profileName: string | number }) => string
+        /** Which profile a file holds; {date} is the day it was exported, written in full. */
+        readonly fileHoldsExported: (parameters: { readonly profileName: string | number; readonly date: string | number }) => string
+        /** When the imported profile's name is taken: the free name it will have. */
+        readonly nameTakenUse: (parameters: { readonly takenName: string | number; readonly freeName: string | number }) => string
+        /** The button importing the profile file under the name in the field. */
+        readonly importNamed: (parameters: { readonly profileName: string | number }) => string
+        /** Once a profile is imported, with how many games and saves came with it. */
+        readonly imported: (parameters: { readonly profileName: string | number; readonly games: number; readonly saves: number }) => string
+        /** A profile file that could not be read or imported; {error} says why. */
+        readonly fileError: (parameters: { readonly fileName: string | number; readonly error: string | number }) => string
+        /** Why a file is refused as a profile file. */
+        readonly notProfileFile: string
+        /** Why a game is refused as a profile file; {addGame} is the library's button to add a game. */
+        readonly gameNotProfile: (parameters: { readonly addGame: string | number }) => string
+        /** Why a profile file from a newer Datajack is refused. */
+        readonly newerProfileFile: string
+        /** Why a damaged profile file is refused. */
+        readonly damagedProfileFile: string
+        /** A game of a profile file that could not be installed; {error} says why. */
+        readonly gameInFile: (parameters: { readonly gameName: string | number; readonly error: string | number }) => string
+        /** A profile too large to export; {gigabytes} is the largest a profile file may be. */
+        readonly tooLarge: (parameters: { readonly gigabytes: number }) => string
+        /** A game's autosave that could not be written while a profile was imported. */
+        readonly autosaveNotWritten: (parameters: { readonly gameName: string | number }) => string
+        /** A game's save that could not be written while a profile was imported; {slot} names its slot. */
+        readonly saveNotWritten: (parameters: { readonly slot: string | number; readonly gameName: string | number }) => string
+        /** A game's progress that could not be written while a profile was imported. */
+        readonly progressNotWritten: (parameters: { readonly gameName: string | number }) => string
+        /** The profile's settings that could not be written while it was imported. */
+        readonly settingsNotWritten: string
+        /** The profile's PIN that could not be written while it was imported. */
+        readonly pinNotWritten: string
+        /** When the list of profiles could not be kept. */
+        readonly profilesNotWritten: string
+    }
+    /** Why the library or the profiles could not be read or kept. */
+    readonly error: {
+        /** Another Datajack tab, from before the library changed shape, keeps it from opening. */
+        readonly libraryBlocked: string
+        /** The browser's storage refused the library, or the browser or the disk refused a change to it or a read of it. */
+        readonly libraryNotStored: {
+            /** The browser's storage refused to keep the library at all. */
+            readonly refused: string
+            /** The browser or the disk refused a game being stored. */
+            readonly notStored: string
+            /** The browser or the disk refused a read of the library. */
+            readonly notRead: string
+        }
+        /** The desktop could not read the profiles or saves, choose a folder, or write or erase saves. */
+        readonly profileFiles: {
+            /** The desktop could not read the list of profiles. */
+            readonly profilesNotRead: string
+            /** The desktop could not open the folder chooser, or use the folder chosen. */
+            readonly folderNotChosen: string
+            /** The desktop could not read a profile's saves. */
+            readonly savesNotRead: string
+            /** The desktop could not write a save. */
+            readonly savesNotWritten: string
+            /** The desktop could not erase saves. */
+            readonly savesNotErased: string
+        }
+    }
 }
 
 /** The sections loaded on demand, each from a module of its own, as messagePackages.ts lists them. */

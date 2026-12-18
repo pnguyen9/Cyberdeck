@@ -1,10 +1,11 @@
 import { createFakeTimers, inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, watchEffect } from 'vue'
-import { pinMessages } from '../../src/i18n/pinMessages'
+import { messagesIn } from '../../src/i18n/messages'
+import { pinWaitSentence } from '../../src/i18n/profileSentences'
 import type { PinPurpose } from '../../src/profiles/pinAsk'
 import { browserPinHasher } from '../../src/platform/browserPinHasher'
-import { TRIES_BEFORE_WAIT, type ProfileLocks } from '../../src/model/profileLocks'
+import { PIN_LENGTH, TRIES_BEFORE_WAIT, WAIT_SECONDS, type ProfileLocks } from '../../src/model/profileLocks'
 import { createProfileLocks } from '../../src/profiles/profileLocks'
 import { usePinDialog } from '../../src/profiles/usePinDialog'
 import { memoryStorage } from '../memoryStorage'
@@ -12,6 +13,7 @@ import { memoryStorage } from '../memoryStorage'
 afterEach(stopScopes)
 
 const SAM = { id: 'sam', name: 'Sam' }
+const text = messagesIn('en').pin
 
 /** Sam's lock, with the PIN given if any, on the system's time the fake timers move. Few rounds, for speed. */
 function lockedSam(pin: string | null) {
@@ -30,7 +32,7 @@ function dialogFor(locks: ProfileLocks, timers: ReturnType<typeof createFakeTime
         locks,
         profile: SAM,
         purpose,
-        messages: () => pinMessages.en,
+        messages: () => text,
         now: () => timers.clock.now(),
         scheduler: timers.scheduler,
         isDesktop,
@@ -61,11 +63,11 @@ describe('the PIN dialog', () => {
 
         dialog.open()
         expect(asked[0]).toBe('open')
-        expect(dialog.hint.value).toBe(pinMessages.en.toPlay('Sam'))
-        expect(dialog.fieldLabel.value).toBe(pinMessages.en.pin)
-        expect(dialog.forgotText.value).toBe(pinMessages.en.forgotWeb)
+        expect(dialog.hint.value).toBe(text.toPlay({ profileName: 'Sam' }))
+        expect(dialog.fieldLabel.value).toBe(text.pin)
+        expect(dialog.forgotText.value).toBe(text.forgotWeb)
         await typed(dialog, '9999')
-        expect(dialog.errorMessage.value).toBe(pinMessages.en.wrong(TRIES_BEFORE_WAIT - 1))
+        expect(dialog.errorMessage.value).toBe(text.wrong({ triesLeft: TRIES_BEFORE_WAIT - 1, waitSeconds: WAIT_SECONDS[0] }))
         expect(given).toEqual([])
         await typed(dialog, '1234')
         expect(given).toEqual([null])
@@ -111,7 +113,7 @@ describe('the PIN dialog', () => {
         for (let tryIndex = 0; tryIndex < TRIES_BEFORE_WAIT; tryIndex++) {
             await typed(dialog, '0000')
         }
-        expect(dialog.waitMessage.value).toBe(pinMessages.en.wait(pinMessages.en.duration(30)))
+        expect(dialog.waitMessage.value).toBe(pinWaitSentence(text, 30))
         expect(dialog.countdown.value).toBe('0:30')
         expect(dialog.isBlocked.value).toBe(true)
         dialog.press('1')
@@ -125,16 +127,16 @@ describe('the PIN dialog', () => {
         const { timers, locks } = lockedSam(null)
         const { dialog, given } = dialogFor(locks, timers, 'manage')
 
-        expect(dialog.hint.value).toBe(pinMessages.en.choose('Sam'))
+        expect(dialog.hint.value).toBe(text.choose({ digits: PIN_LENGTH, profileName: 'Sam' }))
         expect(dialog.forgotText.value).toBeNull()
         await typed(dialog, '1234')
         expect(dialog.step.value).toBe('repeat')
         await typed(dialog, '4321')
-        expect(dialog.errorMessage.value).toBe(pinMessages.en.differ)
+        expect(dialog.errorMessage.value).toBe(text.differ)
         expect(dialog.step.value).toBe('new')
         await typed(dialog, '1234')
         await typed(dialog, '1234')
-        expect(given).toEqual([pinMessages.en.isSet('Sam')])
+        expect(given).toEqual([text.isSet({ profileName: 'Sam' })])
         expect(await locks.check(SAM.id, '1234')).toEqual({ outcome: 'right' })
     })
 
@@ -146,18 +148,18 @@ describe('the PIN dialog', () => {
 
         expect(changing.dialog.step.value).toBe('choice')
         changing.dialog.begin('change')
-        expect(changing.dialog.hint.value).toBe(pinMessages.en.toChange)
-        expect(changing.dialog.fieldLabel.value).toBe(pinMessages.en.currentPin)
+        expect(changing.dialog.hint.value).toBe(text.toChange)
+        expect(changing.dialog.fieldLabel.value).toBe(text.currentPin)
         await typed(changing.dialog, '1234')
         await typed(changing.dialog, '5678')
         await typed(changing.dialog, '5678')
-        expect(changing.given).toEqual([pinMessages.en.changed('Sam')])
+        expect(changing.given).toEqual([text.changed({ profileName: 'Sam' })])
 
         const removing = dialogFor(locks, timers, 'manage')
 
         removing.dialog.begin('remove')
         await typed(removing.dialog, '5678')
-        expect(removing.given).toEqual([pinMessages.en.removed('Sam')])
+        expect(removing.given).toEqual([text.removed({ profileName: 'Sam' })])
         expect(locks.isLocked(SAM.id)).toBe(false)
     })
 
@@ -173,9 +175,9 @@ describe('the PIN dialog', () => {
         const { dialog, given } = dialogFor(locks, timers, 'enter')
 
         await typed(dialog, '0000')
-        expect(dialog.errorMessage.value).toBe(pinMessages.en.failed)
+        expect(dialog.errorMessage.value).toBe(text.failed)
         await typed(dialog, '1234')
-        expect(dialog.errorMessage.value).toBe(pinMessages.en.failed)
+        expect(dialog.errorMessage.value).toBe(text.failed)
         expect(given).toEqual([])
         storage.setItem = setItem
         await typed(dialog, '1234')
@@ -198,7 +200,7 @@ describe('the PIN dialog', () => {
         dialog.close()
         expect(asked).not.toContain('close')
         await keeping
-        expect(dialog.errorMessage.value).toBe(pinMessages.en.failed)
+        expect(dialog.errorMessage.value).toBe(text.failed)
         dialog.close()
         expect(asked).toContain('close')
     })

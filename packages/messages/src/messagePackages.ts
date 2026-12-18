@@ -18,6 +18,7 @@ export interface MessagePackage extends Emission {
 const stageMessageFormat = '@cyberdeck/stage/messageFormat'
 
 export const messagePackages: readonly MessagePackage[] = [
+    // Datajack's screens all read their words as the page opens: see its src/i18n/messages.ts.
     { folder: 'packages/datajack', sections: [], messageFormatModule: stageMessageFormat },
     // Stage holds the runtime itself, three folders above a language's modules.
     { folder: 'packages/stage', sections: [], messageFormatModule: '../../../shared/messageFormat' },

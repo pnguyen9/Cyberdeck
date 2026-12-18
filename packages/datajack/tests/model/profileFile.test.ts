@@ -1,6 +1,6 @@
 import { ArchiveError, emptyProgressOf, readZip, required, writeZip } from '@cyberdeck/core'
 import { describe, expect, it, vi } from 'vitest'
-import { describeError } from '../../src/i18n/errorMessages'
+import { describeError } from '../../src/i18n/errorSentences'
 import { GameLibrary } from '../../src/model/gameLibrary'
 import { browserPinHasher } from '../../src/platform/browserPinHasher'
 import {
