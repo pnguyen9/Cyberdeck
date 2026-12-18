@@ -48,7 +48,7 @@ export interface MapEdge {
  * The longest option text a line carries. For a longer text, the line carries the option's value, cut
  * to this length if need be.
  */
-export const LINE_LABEL_LENGTH = 14
+const LINE_LABEL_LENGTH = 14
 
 /** What a line says of the option it follows: its text, or its value when the text is long. */
 export function optionLabel(text: string, value: string): string {

@@ -18,7 +18,7 @@ export function copyFrames(frames: readonly Frame[]): Frame[] {
 }
 
 /** The frames from `nodes` down to the node, each pointing at the node that leads further down. */
-export function framesLeadingTo(nodes: StoredNode[], nodeId: string): Frame[] | null {
+function framesLeadingTo(nodes: StoredNode[], nodeId: string): Frame[] | null {
     for (const [index, node] of nodes.entries()) {
         if (node.id === nodeId) {
             return [{ nodes, index }]

@@ -136,7 +136,7 @@ function checkAssetFiles(value: unknown, project: ProjectDocument): Record<strin
 }
 
 /** Prefixes document errors with the file they are in. */
-export function withDocumentPath<Result>(fileName: string, check: () => Result): Result {
+function withDocumentPath<Result>(fileName: string, check: () => Result): Result {
     try {
         return check()
     } catch (error) {

@@ -4,7 +4,7 @@ import { pictureTurnWords } from '../format/pictureTurnWords'
 import type { AnimationSpec, Placement, ProjectDocument, StageCommand } from '../format/storyFormat'
 
 /** A lock as its tag is written, brackets aside: `game mode`, `no going back: until an ending`, `game mode: off`. */
-export function lockText(command: Extract<StageCommand, { type: 'gameMode' | 'noGoingBack' }>): string {
+function lockText(command: Extract<StageCommand, { type: 'gameMode' | 'noGoingBack' }>): string {
     const name = command.type === 'gameMode' ? 'game mode' : 'no going back'
 
     if (!command.on) {
@@ -14,7 +14,7 @@ export function lockText(command: Extract<StageCommand, { type: 'gameMode' | 'no
 }
 
 /** A transition or screen effect as written, defaults left out: `shake: strong 0.4s`, `fade out: white`, `tint: none`. */
-export function effectText(command: Extract<StageCommand, { type: 'transition' | 'shake' | 'flash' | 'fade' | 'tint' }>): string {
+function effectText(command: Extract<StageCommand, { type: 'transition' | 'shake' | 'flash' | 'fade' | 'tint' }>): string {
     const seconds = (durationMs: number | null) => durationMs === null ? '' : `${String(durationMs / 1000)}s`
     const written = (name: string, words: string[]) => {
         const argumentText = words.filter(word => word !== '').join(' ')

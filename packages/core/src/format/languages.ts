@@ -13,7 +13,7 @@ import { omit } from '../shared/omit'
 const namers = new Map<string, Intl.DisplayNames>()
 
 /** A language's name in another language (`fr` in `en`: French), or null when the browser has none for it. */
-export function languageName(code: string, inLanguage: string): string | null {
+function languageName(code: string, inLanguage: string): string | null {
     let namer = namers.get(inLanguage)
 
     if (namer === undefined) {

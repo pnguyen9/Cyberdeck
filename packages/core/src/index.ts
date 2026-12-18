@@ -41,7 +41,6 @@ export {
     type ZipLimits,
 } from './archive/zip'
 export {
-    ARCHIVE_FORMAT,
     chapterPath,
     MANIFEST_PATH,
     uncountedEndingIds,
@@ -52,7 +51,7 @@ export {
     type GameArchive,
     type GameManifest,
 } from './archive/gameArchive'
-export { ASSET_FILE_PATH, isSupportedAssetMediaType, MEDIA_TYPES_BY_EXTENSION, mediaTypeOfFile } from './archive/mediaTypes'
+export { isSupportedAssetMediaType, MEDIA_TYPES_BY_EXTENSION, mediaTypeOfFile } from './archive/mediaTypes'
 export { assetsUsedBy } from './archive/assetsUsedBy'
 export { safeFileName } from './archive/assetPaths'
 export { checkGameManifest } from './archive/checkGameManifest'
@@ -185,7 +184,7 @@ export {
     type ProgressTarget,
 } from './progress/progress'
 export { decisionsTestedFrom } from './progress/testedValues'
-export { layOutProgressMap, LINE_LABEL_LENGTH, optionLabel, type MapEdge, type MapNode, type ProgressMap } from './progress/progressMap'
+export { layOutProgressMap, optionLabel, type MapEdge, type MapNode, type ProgressMap } from './progress/progressMap'
 export { exportText, nodesText, type TextExportOptions } from './export/exportText'
 export { definitionLine, globalDefinitionLines } from './export/definitionLines'
 export { applyNodeEdit, NodeEditError, previewNodeEdit, type NodeEditTarget } from './project/nodeEdits'
