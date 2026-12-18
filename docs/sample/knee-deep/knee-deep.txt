@@ -818,6 +818,7 @@ You eat it on the spot. It is a very good sandwich. {HP} of {Max HP} HP.
 [add: Armour class]
 — Grizelda: A proper helmet, with a cup holder. Hands free for fighting, tea always within reach. [style: Good]One more to your armour.[style: none]
 [else if: Bargain is Onions]
+[sound: heal]
 [add: HP 3]
 [if: HP > {Max HP}]
 [set: HP = {Max HP}]
@@ -878,6 +879,7 @@ Pride of place goes to a library card the size of a door, stamped [style: Sign]R
 You sleep twelve hours in a chair and wake up as good as new. {HP} HP.
 [dwarf: normal]
 [else if: Gold >= 5]
+[sound: coin]
 [add: Gold -5]
 [set: HP = {Max HP}]
 [sound: heal]
@@ -939,6 +941,7 @@ You eat a stew with more gravy than stew, sleep twelve hours in a chair, and wak
 > The Champion's Feast, 100 gold: three levels at once, once a game = Feast [if: remembered Feast unlocked and Feasts is 0 and Gold >= 100 and Bag is not Humble hat]
 > Nothing for now = Back
 [if: Menu is Quickstout]
+[sound: coin]
 [add: Gold -40]
 [set: Meal = Quickstout]
 [sound: drink]
@@ -947,6 +950,7 @@ You eat a stew with more gravy than stew, sleep twelve hours in a chair, and wak
 You drink it in one go. Your left foot starts tapping on its own. Then your right one. They seem to be in a hurry.
 [dwarf: normal]
 [else if: Menu is Pie]
+[sound: coin]
 [add: Gold -15]
 [set: Meal = Pie]
 [sound: drink]
@@ -955,6 +959,7 @@ You drink it in one go. Your left foot starts tapping on its own. Then your righ
 You feel heavy, solid, and very, very sure of your swing.
 [dwarf: normal]
 [else if: Menu is Rock cake]
+[sound: coin]
 [add: Gold -20]
 [set: Meal = Rock cake]
 [sound: drink]
@@ -963,6 +968,7 @@ You feel heavy, solid, and very, very sure of your swing.
 You chew it for some time. Your jaw, your belly and somehow your whole skin feel a little harder.
 [dwarf: normal]
 [else if: Menu is Feast]
+[sound: coin]
 [add: Gold -100]
 [add: Feasts]
 [sound: drink]
@@ -985,6 +991,7 @@ You eat until you can no longer see your boots, then a little more, out of polit
 [else if: Inspired >= 3]
 — Barnaby: Another? You're already fizzing like a kettle. Anvil Ale won't make you any braver than that; save your gold.
 [else]
+[sound: coin]
 [add: Gold -10]
 [set: Ale = 1]
 [set: Inspired = 3]
@@ -2562,6 +2569,7 @@ A healing potion, still fizzy. You have {Potions} now.
 [dwarf: happy]
 A bomb! You put it away very, very carefully. You have {Bombs} now.
 [else if: Prizes Chest is gem]
+[sound: coin]
 [add: Gems]
 [dwarf: happy]
 A gem the size of your nose. Grizelda will pay 25 gold for it. You have {Gems} now.
@@ -2672,6 +2680,7 @@ A wishing well, in a dungeon. Someone has painted on it: [style: Sign]WISHES 10 
 [if: Total >= 12 and remembered Well wish]
 [set: HP = {Max HP}]
 [add: Gold 15]
+[sound: coin]
 [sound: magic]
 [dwarf: happy]
 You roll [style: Roll]{Roll}[style: none], {Total} against 12. You wish to be taller. The well sighs: "You again. One wish per customer." It gives you your coins back with interest, and a splash of cold water to the face. [style: Good]15 gold and all your HP back.[style: none]
@@ -2805,6 +2814,7 @@ A bard sits on a rock, tuning a lute that has seen better days, and better bards
 > Ask about the sandwich poem
 > Sneak past before she starts
 [if: Odd choice is A]
+[sound: coin]
 [add: Gold -5]
 [sound: magic]
 [set: Inspired = 5]
@@ -2860,6 +2870,7 @@ A goblin with a clipboard stands under a banner: [style: Sign]GOBLIN WORKERS' UN
 > Ask about the tea breaks
 > Say you're management
 [if: Odd choice is A]
+[sound: coin]
 [add: Gold -2]
 [set: Bag = Union card]
 [dwarf: happy]
@@ -2883,10 +2894,12 @@ A ring of spotty mushrooms grows in a perfect circle. Some of them are humming.
 [if: Odd choice is A]
 [set: Pick = random 1 3]
 [if: Pick is 1 and remembered Mushroom feast]
+[sound: heal]
 [set: HP = {Max HP}]
 [dwarf: happy]
 You feel enormous again! The mushroom has nothing left to teach you, but it is very filling. [style: Good]All your HP back.[style: none]
 [else if: Pick is 1]
+[sound: heal]
 [add: Max HP 3]
 [add: HP 3]
 [remember: Mushroom feast]
@@ -2924,12 +2937,14 @@ A little shrine to Saint Gravel, patron of dwarves, lost buttons and things that
 [dwarf: happy]
 A warm glow, a faint smell of biscuits. [style: Good]Back to {Max HP} HP[style: none].
 [else if: Odd choice is B and remembered Gravel wink]
+[sound: coin]
 [add: Gold -20]
 [set: Inspired = 3]
 [sound: magic]
 [dwarf: happy]
 The statue winks again. Saints only wink for good once, but he means well: [style: Good]two more on your next three rolls[style: none].
 [else if: Odd choice is B]
+[sound: coin]
 [add: Gold -20]
 [add: To hit]
 [remember: Gravel wink]
@@ -2955,7 +2970,7 @@ A very tall knight is stuck in a very low tunnel, bent double, his helmet wedged
 [play: Roll]
 [if: Total >= 8]
 [add: Potions]
-[sound: heal]
+[sound: chest]
 [dwarf: happy]
 You roll [style: Roll]{Roll}[style: none], {Total} against 8, and pull, push, and finally kick. He pops free with a sound like a cork. He gives you a [style: Good]potion[style: none] and goes back up, saying quests are better on the surface.
 [else]
@@ -3009,6 +3024,7 @@ A campfire, still warm. Someone left in a hurry: there's a kettle on, and half a
 [if: Pick is 1]
 [dwarf: scared]
 You wake up to find a goblin trying on your helmet. It runs off with [style: Hurt]10 gold[style: none] and no helmet, which you consider a draw.
+[sound: coin]
 [add: Gold -10]
 [if: Gold < 0]
 [set: Gold = 0]
@@ -3020,6 +3036,7 @@ You wake up to find a goblin trying on your helmet. It runs off with [style: Hur
 You sleep like a log next to a log. [style: Good]Back to {Max HP} HP[style: none].
 [end]
 [else]
+[sound: heal]
 [add: HP 5]
 [if: HP > {Max HP}]
 [set: HP = {Max HP}]
@@ -3136,6 +3153,7 @@ You roll {Total}, Boney rolls {Boney's roll}. [style: Good]You win {Bet} gold![s
 [else if: Total is {Boney's roll}]
 You both roll {Total}. Boney says that never happens, then says it again, slower.
 [else]
+[sound: coin]
 [add: Gold -{Bet}]
 [dwarf: hurt]
 You roll {Total}, Boney rolls {Boney's roll}. [style: Hurt]You lose {Bet} gold.[style: none] Bones always have the luck. It's in the name: lucky bones.
