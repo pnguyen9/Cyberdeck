@@ -1,5 +1,5 @@
 import type { Locale } from '@cyberdeck/stage'
-import { computed, shallowReadonly, shallowRef } from 'vue'
+import { computed, shallowReadonly, shallowRef, watch } from 'vue'
 import { freeProfileName } from '../../shared/profileNames'
 import type { Messages } from '../i18n/messages'
 import { fileHoldsSentence } from '../i18n/profileSentences'
@@ -34,7 +34,7 @@ export interface ProfileImportDependencies {
     refresh: () => Promise<void>
     /** Closes the profile file offered to save, as the player turns to importing one. */
     closeExport: () => void
-    status: Pick<ProfilesStatus, 'clearMessages' | 'fail' | 'tell' | 'report' | 'attempt' | 'refusesName'>
+    status: Pick<ProfilesStatus, 'clearMessages' | 'fail' | 'tell' | 'report' | 'attempt' | 'refusesName' | 'nameEdited'>
 }
 
 /** A profile file picked, read, named and imported as a new profile, one at a time. */
@@ -43,6 +43,8 @@ export function useProfileImport(dependencies: ProfileImportDependencies) {
     const importing = shallowRef<Importing | null>(null)
     const isImporting = shallowRef(false)
     const imported = useNameAndFolder({ store, locale, report: status.report })
+
+    watch(imported.name, status.nameEdited, { flush: 'sync' })
     const profileNames = () => profiles().map(profile => profile.name)
 
     /** A profile file is imported once its profile has a name, and not again while it imports. */

@@ -128,6 +128,20 @@ describe('the profiles screen', () => {
         expect(screen.errorMessage.value).toBe(messagesIn('fr').profile.nameTaken({ name: 'Sam' }))
     })
 
+    it('names the profile holding a name refused, and takes the refusal back once the name is typed again', async () => {
+        const here = device()
+
+        await here.store.create('Sam', null)
+        const { screen } = profilesScreenOn(here)
+
+        await screen.load()
+        screen.newProfile.name.value = 'sam'
+        await screen.create()
+        expect(screen.errorMessage.value).toBe(text.nameTaken({ name: 'Sam' }))
+        screen.newProfile.name.value = ''
+        expect(screen.errorMessage.value).toBeNull()
+    })
+
     it('asks for the PIN of a locked profile before opening it, and opens the profile played last once it is entered', async () => {
         const here = device()
         const sam = await here.store.create('Sam', null)

@@ -82,6 +82,8 @@ describe('importing a profile file', () => {
         expect(status.errorMessage.value).toBe(text.nameTaken({ name: 'Sam' }))
         expect(profileImport.importing.value?.step).toBe('name')
         expect(listed.value).toHaveLength(1)
+        profileImport.imported.name.value = 'Samuel'
+        expect(status.errorMessage.value).toBeNull()
         profileImport.cancelImport()
         expect(profileImport.importing.value).toBeNull()
     })

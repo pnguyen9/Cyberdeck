@@ -1,5 +1,5 @@
 import { computed, shallowRef } from 'vue'
-import { profileNameProblem } from '../../shared/profileNames'
+import { nameHolder, profileNameProblem } from '../../shared/profileNames'
 import type { Messages } from '../i18n/messages'
 import { describeProfilesProblem, describeProfilesReport } from '../i18n/profileSentences'
 import type { ProfilesProblem, ProfilesReport } from '../model/profileReports'
@@ -44,19 +44,27 @@ export function useProfilesStatus(dependencies: ProfilesStatusDependencies) {
     }
 
     /**
-     * Refuses by its code a name the store would refuse in English: blank, too long or taken. True
-     * when refused. The folder is the store's to refuse, as only the desktop compares folders.
+     * Refuses by its code a name the store would refuse in English: blank, too long or taken, a taken
+     * name told as the profile holding it writes it. True when refused. The folder is the store's to
+     * refuse, as only the desktop compares folders.
      */
     function refusesName(name: string, otherNames: readonly string[]): boolean {
         const refusal = profileNameProblem(name, otherNames)
 
         if (refusal !== null) {
-            fail({ kind: 'nameRefused', problem: refusal, name: name.trim() })
+            fail({ kind: 'nameRefused', problem: refusal, name: nameHolder(name, otherNames) ?? name.trim() })
         }
         return refusal !== null
     }
 
-    return { errorMessage, message, fail, tell, report, clearMessages, attempt, refusesName }
+    /** A name refused is out of date once the player types again: its refusal goes, any other problem stays. */
+    function nameEdited() {
+        if (problem.value?.kind === 'nameRefused') {
+            problem.value = null
+        }
+    }
+
+    return { errorMessage, message, fail, tell, report, clearMessages, attempt, refusesName, nameEdited }
 }
 
 /** What the profiles screen's flows report through. */

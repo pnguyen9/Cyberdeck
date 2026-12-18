@@ -12,10 +12,17 @@ export function profileNameProblem(name: string, otherNames: readonly string[]):
         return 'length'
     }
 
-    if (otherNames.some(otherName => otherName.toLocaleLowerCase() === trimmedName.toLocaleLowerCase())) {
+    if (nameHolder(trimmedName, otherNames) !== undefined) {
         return 'taken'
     }
     return null
+}
+
+/** The name among `otherNames` that is `name` once trimmed, whatever the case: the profile that holds it. */
+export function nameHolder(name: string, otherNames: readonly string[]): string | undefined {
+    const trimmedName = name.trim().toLocaleLowerCase()
+
+    return otherNames.find(otherName => otherName.toLocaleLowerCase() === trimmedName)
 }
 
 /** The name trimmed; throws when it is blank, too long, or already taken whatever the case. */

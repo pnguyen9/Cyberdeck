@@ -1,5 +1,5 @@
 import type { Locale, NextFrame } from '@cyberdeck/stage'
-import { computed, ref, shallowReadonly, shallowRef } from 'vue'
+import { computed, ref, shallowReadonly, shallowRef, watch } from 'vue'
 import type { Messages } from '../i18n/messages'
 import { newProfileHint as newProfileHintOf, removeQuestionSentence } from '../i18n/profileSentences'
 import { useNameAndFolder } from './nameAndFolder'
@@ -73,6 +73,8 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
     /** The name typed for the profile being renamed. */
     const renamingName = ref('')
     const removingId = shallowRef<string | null>(null)
+
+    watch([newProfile.name, renamingName], status.nameEdited, { flush: 'sync' })
 
     async function refresh() {
         list.value = await store.list()
