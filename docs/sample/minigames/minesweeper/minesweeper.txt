@@ -37,7 +37,7 @@
 [list: ColOf]
 [list: Bag]
 [list: Queue]
-[list: Tiles = hidden | flag | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | mine | boom]
+[list: Tile pictures = hidden | flag | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | mine | boom]
 
 [shown: Left, Cleared, Best beginner, Best intermediate, Best expert]
 
