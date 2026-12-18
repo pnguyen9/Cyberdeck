@@ -1,4 +1,4 @@
-<!-- Made from index.html by scripts/guideMarkdown.mjs: edit the HTML, then run `npm run guide:markdown`. -->
+<!-- Built by `npm run guide` from guide.template.html and messages/<language>.json: edit those, then run it again. -->
 
 # Making a visual novel with Cyberdeck
 

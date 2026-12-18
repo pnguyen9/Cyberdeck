@@ -113,7 +113,7 @@ function addBlocks(blocks, tag, attributes, content, anchors) {
     }
 }
 
-const notice = '<!-- Made from index.html by scripts/guideMarkdown.mjs: edit the HTML, then run `npm run guide:markdown`. -->'
+const notice = '<!-- Built by `npm run guide` from guide.template.html and messages/<language>.json: edit those, then run it again. -->'
 
 /** The guide's page `html` as Markdown, each heading's anchor turned into the one GitHub gives it. */
 export function guideMarkdown(html) {

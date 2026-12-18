@@ -11,6 +11,9 @@ import { guideMarkdown } from './guideMarkdown.mjs'
 import { guidePage, oneFolderDown } from './guidePage.mjs'
 import { repositoryRoot } from './repositoryLayout.mjs'
 
+/** Said at the top of each built page, under its doctype. */
+const builtNotice = '<!-- Built by `npm run guide` from guide.template.html and messages/<language>.json: edit those, then run it again. -->'
+
 /** The languages the guide's messages are compiled in, each a folder of the compiled modules. */
 function compiledLanguages(compiledFolder) {
     return readdirSync(compiledFolder, { withFileTypes: true })
@@ -27,7 +30,8 @@ export async function builtGuideFiles(root = repositoryRoot) {
     const built = await Promise.all(languages.map(async (language) => {
         const { messages } = await import(pathToFileURL(join(compiledFolder, language, 'messages.ts')).href)
         const folder = language === sourceLanguage ? guideFolder : `${guideFolder}/${language}`
-        const page = guidePage(language === sourceLanguage ? template : oneFolderDown(template), messages, language)
+        const filled = guidePage(language === sourceLanguage ? template : oneFolderDown(template), messages, language)
+        const page = filled.replace(/^<!doctype html>\n/u, `$&${builtNotice}\n`)
 
         return [
             { path: `${folder}/index.html`, content: page },
