@@ -45,6 +45,7 @@
   page's announcement put a no-break space before the colon.
 
 ### Cyberdeck
+- An import problem about a counter or a decision whose name holds a colon names it whole.
 - Tag completion offers every directive, `ask code`, `list`, `shuffle`, `take` and
   `decision multi lasting` among them, and picks up new ones by itself.
 - The editor speaks plainly: import problems say how to fix them, everyday words replace jargon,

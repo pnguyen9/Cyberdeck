@@ -4018,3 +4018,7 @@ One line per task, added in the task's own commit.
   article comes from the data. 2399 tests, typecheck, lint 0, checks profiles-web, profile-pin, profile-export,
   library-web, library-header, library-per-profile, library-erase, library-settings, languages, french pass
   (profiles-web on a rerun: a stale dev server held its port). CHANGELOG line added.
+- W9 done (2026-12-18, 17c2aed): `i18n/problemSentences.ts` reads `ImportProblem.nameAndValue` for
+  `counterNeedsNumber`, `counterTooPrecise` and `decisionValueStillUsed` (a name holding `: ` said whole);
+  `tests/i18n/problemSentences.test.ts` (32 tests) covers every worded branch in en and fr. Tests, typecheck, lint 0,
+  checks definitions, editor-web, french pass. CHANGELOG line added. Cyberdeck lane W8–W10 complete.
