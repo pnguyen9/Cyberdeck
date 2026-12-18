@@ -79,7 +79,6 @@ export {
     localeOfChoice,
     provideLocale,
     useLocale,
-    useMessages,
     type LanguageChoice,
     type LanguageChoiceStore,
     type Locale,

@@ -1,4 +1,4 @@
-import { computed, inject, provide, ref, type ComputedRef, type InjectionKey, type Ref } from 'vue'
+import { inject, provide, ref, type InjectionKey, type Ref } from 'vue'
 import { isOneOf } from '@cyberdeck/core'
 
 /** The languages Cyberdeck and Datajack are written in. Another is one more message file, `messages/<language>.json`, per package. */
@@ -61,14 +61,4 @@ export function provideLocale(locale: Readonly<Ref<Locale>>) {
 /** The language the root provides. English outside an application. */
 export function useLocale(): Readonly<Ref<Locale>> {
     return inject(LOCALE, () => ref<Locale>('en'), true)
-}
-
-/**
- * The messages of a component, in the language of the screens: each table is an object of the same
- * shape, texts and functions of what they say, which TypeScript holds every language to.
- */
-export function useMessages<Messages>(tables: Readonly<Record<Locale, Messages>>): ComputedRef<Messages> {
-    const locale = useLocale()
-
-    return computed(() => tables[locale.value])
 }
