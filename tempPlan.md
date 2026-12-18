@@ -4080,3 +4080,10 @@ One line per task, added in the task's own commit.
   profiles-desktop, profile-export-desktop pass. Nothing user-visible. **W1–W14 complete.** Next: audit #2 (same four
   scopes, fresh reviewers); leftovers to judge: ternaries in `SettingsControls.vue:39`, `SettingsGeneral.vue:101`,
   root `sampleBuild.ts` importing `./packages/stage/src/app/samples`.
+- X2 done (2026-12-18, 353ae02): the root build files import stage through its entries (`/samples`, `/splash`,
+  new `/offline`, new `/presetLooks`: `look/presetLooks.ts` imports nothing, since Vite 8 hands a config's bare
+  imports to Node; `appLook.ts` re-exports it); core's unused `./isOneOf` entry removed; `eslint/layers.mjs`
+  `buildFileBlock` bans relative imports of `packages/*/src/` from root `.ts` and `scripts/` (the message compiler
+  allowed); `sampleBuild.ts` cache and unused exports, `repositoryRoot` in pagesSite/packageRelease, cover layout
+  done (the `ChapterDocument[]` cast kept: the store port returns `unknown[]`). Both web builds byte-identical
+  (64 files); 2470 tests, typecheck, lint 0, checks samples-shelf, online pass.
