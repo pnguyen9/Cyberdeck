@@ -1,11 +1,13 @@
-import { countingEnvironment, checkReferences, createProject, importText, storeImport } from '../../src/index'
+import { countingEnvironment, checkReferences, createProject, importText, storeImport, type PageLayout } from '../../src/index'
 import type { PlayableStory } from '../../src/runtime/playableStory'
+import { monospaceLayout } from '../monospaceLayout'
 
-const monospaceLayout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
-
-/** Builds a story the way Cyberdeck will: import, check, store. Fails on any error, so tests start from valid stories. */
-export function storyFromText(lines: string[]): PlayableStory {
-    const imported = importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
+/**
+ * Builds a story the way Cyberdeck will: import, check, store. Fails on any error, so tests start from valid stories.
+ * Pages are cut to `layout`, two lines of 40 characters unless another is given.
+ */
+export function storyFromText(lines: string[], layout: PageLayout = monospaceLayout): PlayableStory {
+    const imported = importText(lines.join('\n'), { layout, locale: 'en' })
     const problems = [...imported.problems, ...checkReferences(imported)].filter(problem => problem.severity === 'error')
 
     if (problems.length > 0) {

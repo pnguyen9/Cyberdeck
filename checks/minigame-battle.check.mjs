@@ -2,7 +2,7 @@
 // sounds, given as the zip they come in, each find their entry; played, the three creatures line up
 // and the one picked steps forward, the others back, until the player sees the others again or
 // teams up with it; a duel shows both creatures with their gauges, each turn saying who moves first
-// (Pyrrup, the quickest, here), a strike empties some of the foe's,
+// (Pyrrup, the quickest, here), a strike empties some of the foe's, on the very page telling of it,
 // and the duel ends in a win or a loss, counted in the journal; another battle lines the three up
 // again on a clear stage; each new duel's foe is one not fought yet; leaving the arena ends on the
 // record.
@@ -142,7 +142,16 @@ export default async function check(page, { url }) {
     await page.screenshot('battle-turn')
 
     await pick(page, 'Strike')
-    await pause(1500)
+    await pause(300)
+    const [held, maximum] = (before[1]?.numbers ?? '').split(' / ').map(Number)
+    const damage = Number(/loses (\d+) HP\.$/.exec(await shownStep(page))?.[1])
+
+    page.check(
+        'the page telling of the strike already shows the foe\'s gauge less the damage',
+        (await gauges(page))[1]?.numbers,
+        `${String(held - damage)} / ${String(maximum)}`,
+    )
+    await pause(1200)
     const struck = await gauges(page)
 
     page.check('a strike takes some of the foe\'s gauge', struck[1]?.share < 100, true)
