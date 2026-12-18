@@ -142,6 +142,6 @@ export function describeSampleReport(report: SampleReport, words: LibraryWords, 
 }
 
 /** The name of a game's downloaded progress file, without the characters file systems refuse in names. */
-export function progressFileName(gameName: string, text: Messages['library']): string {
+export function progressFileName(gameName: string, text: Pick<Messages['library'], 'progressFileName'>): string {
     return text.progressFileName({ gameName: gameName.replace(/[\\/:*?"<>|]/g, ''), extension: SAVE_FILE_EXTENSION })
 }

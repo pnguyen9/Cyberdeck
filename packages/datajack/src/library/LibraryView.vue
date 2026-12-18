@@ -105,7 +105,7 @@ const { games, pin, panel, sampleShelf, pinAsked, pinDone, pinClosed } = useLibr
 const { progressByGame, cards, isLoaded, isInstalling, addGameLabel, isDraggingOver, isConfirmingErase, statusText, problemText } = games
 const { hasPin, choosePin } = pin
 const { pickLanguage, play, show, startOver, questionFor, ask, eraseGameData, askEraseAll, eraseAll, dragOver, drop } = games
-const { openIndex, selectedIndex, shownCredits } = panel
+const { openIndex, selectedIndex, shownCredits, panelText } = panel
 const { select, toggleGame, moveBetweenCards, cancelQuestion, foldPanel, remove, toggleCredits } = panel
 const { shelf, loadingSampleId, shownReport: sampleReport, add: addSample } = sampleShelf
 
@@ -203,8 +203,10 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
         >
             <template #panel="{ card }">
                 <LibraryGamePanel
+                    v-if="panelText !== null"
                     ref="gamePanel"
                     :card="card"
+                    :panel-text="panelText"
                     :question="questionFor(card.entry.id)"
                     :has-progress="progressByGame.has(card.entry.id)"
                     :credits-shown="shownCredits === card.entry.id"

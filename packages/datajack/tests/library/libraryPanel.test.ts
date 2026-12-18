@@ -4,6 +4,7 @@ import { shallowRef } from 'vue'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { sampleGameId, type HowItRuns, type SampleIndexEntry, type SampleLoader } from '@cyberdeck/stage'
 import { messagesIn } from '../../src/i18n/messages'
+import { SAVE_FILE_EXTENSION } from '../../shared/saveFiles'
 import type { InstallOutcome, LibraryEntry } from '../../src/model/gameLibrary'
 import { createSampleRecord } from '../../src/library/sampleRecord'
 import { useLibraryPanel, type CardKey } from '../../src/library/useLibraryPanel'
@@ -49,7 +50,14 @@ describe('the library\'s panel', () => {
 
         openGames.remember(ME, ids[2] ?? '')
         const { screen, focused } = fakeScreen()
-        const panel = inScope(() => useLibraryPanel({ games, profileId: () => ME, openGames, screen }))
+        const panel = inScope(() => useLibraryPanel({
+            games,
+            profileId: () => ME,
+            openGames,
+            screen,
+            locale: () => 'en',
+            messages: () => messagesIn('en').library,
+        }))
 
         await panel.start()
         expect(panel.openIndex.value).toBe(2)
@@ -112,6 +120,29 @@ describe('the library\'s panel', () => {
         await panel.remove(required(gameList[3], 'fourth game').entry)
         expect(focused.at(-1)).toBe(`card:${ids[2] ?? ''}`)
         expect(panel.selectedIndex.value).toBe(1)
+    })
+
+    it('words the open panel, with the question its game waits for', async () => {
+        const { games, panel, ids } = await fourGames()
+        const words = messagesIn('en').library
+
+        expect(panel.panelText.value).toBeNull()
+        panel.toggleGame(ids[1] ?? '')
+        expect(panel.panelText.value).toEqual({
+            chapters: words.chapterCount({ count: 1 }),
+            question: null,
+            eraseChoices: [
+                { label: words.eraseProgress, erased: { saves: false, progress: true } },
+                { label: words.eraseSaves, erased: { saves: true, progress: false } },
+                { label: words.eraseBoth, erased: { saves: true, progress: true } },
+            ],
+            startLabel: words.play,
+            progressFileName: words.progressFileName({ gameName: 'Bravo', extension: SAVE_FILE_EXTENSION }),
+        })
+        games.ask(ids[0] ?? '', 'remove')
+        expect(panel.panelText.value?.question).toBeNull()
+        games.ask(ids[1] ?? '', 'erase')
+        expect(panel.panelText.value?.question).toBe(words.confirmEraseGame({ gameName: 'Bravo' }))
     })
 
     it('shows a game\'s credits, and hides them', async () => {

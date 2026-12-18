@@ -5,8 +5,10 @@
  * - where the focus goes as questions are asked and games removed.
  */
 
+import type { Locale } from '@cyberdeck/stage'
 import { computed, nextTick, ref, shallowReadonly, watch } from 'vue'
 import { movedCardIndex } from './gameGrid'
+import { panelText as wordedPanel, type PanelWords } from './gamePanelText'
 import type { LibraryEntry } from '../model/gameLibrary'
 import type { LibraryScreen } from './libraryScreen'
 import type { OpenGameMemory } from './openGameMemory'
@@ -17,6 +19,8 @@ export interface LibraryPanelDependencies {
     profileId: () => string
     openGames: OpenGameMemory
     screen: Pick<LibraryScreen, 'focusCard' | 'focusCancel' | 'focusAsking' | 'columnCount'>
+    locale: () => Locale
+    messages: () => PanelWords
 }
 
 /** The keys that move between cards, with the modifiers that leave them to the browser. */
@@ -25,7 +29,7 @@ export type CardKey = Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKe
 export type LibraryPanel = ReturnType<typeof useLibraryPanel>
 
 export function useLibraryPanel(dependencies: LibraryPanelDependencies) {
-    const { games, profileId, openGames, screen } = dependencies
+    const { games, profileId, openGames, screen, locale, messages } = dependencies
     const { cards, confirming } = games
 
     /** The game whose card is unfolded, its full card in a panel below the card's row. */
@@ -36,6 +40,17 @@ export function useLibraryPanel(dependencies: LibraryPanelDependencies) {
     const selectedIndex = computed(() => Math.max(cards.value.findIndex(card => card.entry.id === selectedGameId.value), 0))
     /** The game whose credits are shown under its panel. */
     const shownCredits = ref<string | null>(null)
+    /** The open panel's sentences, with the question its game waits for; null while every card is folded. */
+    const panelText = computed(() => {
+        const card = cards.value[openIndex.value]
+
+        if (card === undefined) {
+            return null
+        }
+        const asked = confirming.value?.gameId === card.entry.id ? confirming.value.action : null
+
+        return wordedPanel(card, asked, messages(), locale())
+    })
 
     watch(openGameId, gameId => {
         if (gameId === null) {
@@ -151,6 +166,7 @@ export function useLibraryPanel(dependencies: LibraryPanelDependencies) {
         openIndex,
         selectedIndex,
         shownCredits,
+        panelText,
         start,
         select,
         toggleGame,

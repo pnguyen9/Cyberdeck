@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import type { SaveData } from '@cyberdeck/core'
-import { renderedElements, useLocale, type ErasedData } from '@cyberdeck/stage'
+import { renderedElements, type ErasedData } from '@cyberdeck/stage'
 import { computed, useTemplateRef } from 'vue'
-import { progressFileName } from '../i18n/librarySentences'
 import { useDatajackMessages } from '../i18n/messages'
 import ActionRow from '../components/ActionRow.vue'
 import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
-import { chaptersLine, eraseChoices, questionText, startLabel } from './gamePanelText'
+import type { PanelText } from './gamePanelText'
 import GameCover from './GameCover.vue'
 import GameName from './GameName.vue'
 import type { LibraryCard } from './libraryCards'
@@ -15,9 +14,11 @@ import type { QuestionAction } from './questionAction'
 /**
  * A game's card unfolded: its description, language, chapters and what has been reached, and what can
  * be done with it. `question`: what it asks before what cannot be undone, in place of its buttons.
+ * `panelText`: its sentences, worded by the library's panel.
  */
 defineProps<{
     card: LibraryCard
+    panelText: PanelText
     question: QuestionAction | null
     hasProgress: boolean
     creditsShown: boolean
@@ -36,7 +37,6 @@ const emit = defineEmits<{
     settings: []
 }>()
 
-const locale = useLocale()
 const messages = useDatajackMessages()
 const text = computed(() => messages.value.library)
 /** The buttons that ask a question, by the question. */
@@ -81,12 +81,12 @@ defineExpose({
                 >{{ language.name }}</option>
             </select>
         </label>
-        <p class="chapters">{{ chaptersLine(card, text, locale) }}</p>
+        <p class="chapters">{{ panelText.chapters }}</p>
 
         <ConfirmationQuestion
-            v-if="question !== null"
+            v-if="panelText.question !== null"
             ref="questionAsked"
-            :question="questionText(question, card.entry.name, text)"
+            :question="panelText.question"
             :cancel-label="text.cancel"
             @cancel="emit('cancel')"
         >
@@ -97,7 +97,7 @@ defineExpose({
             >{{ text.remove }}</button>
             <template v-else-if="question === 'erase'">
                 <button
-                    v-for="choice in eraseChoices(text)"
+                    v-for="choice in panelText.eraseChoices"
                     :key="choice.label"
                     class="button danger"
                     @click="emit('erase', choice.erased)"
@@ -121,7 +121,7 @@ defineExpose({
                 :class="{ primary: card.autosave === null }"
                 @click="emit('startOver', card.autosave !== null)"
             >
-                {{ startLabel(card, text) }}
+                {{ panelText.startLabel }}
             </button>
             <button
                 v-if="card.hasMap"
@@ -142,7 +142,7 @@ defineExpose({
                 v-if="hasProgress"
                 class="link-button"
                 href="#"
-                :download="progressFileName(card.entry.name, text)"
+                :download="panelText.progressFileName"
                 @click="emit('progressFile', $event)"
             >{{ text.progressToFile }}</a>
             <button

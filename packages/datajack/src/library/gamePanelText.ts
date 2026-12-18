@@ -1,5 +1,6 @@
 import type { ErasedData, Locale } from '@cyberdeck/stage'
 import { listText } from '@cyberdeck/stage/listText'
+import { progressFileName } from '../i18n/librarySentences'
 import type { Messages } from '../i18n/messages'
 import type { LibraryCard } from './libraryCards'
 import type { QuestionAction } from './questionAction'
@@ -20,7 +21,30 @@ export type PanelWords = Pick<
     | 'eraseBoth'
     | 'play'
     | 'newGame'
+    | 'progressFileName'
 >
+
+/** The sentences of an open game's panel, ready to show. `question`: null while it asks none. */
+export interface PanelText {
+    chapters: string
+    question: string | null
+    eraseChoices: { label: string; erased: ErasedData }[]
+    startLabel: string
+    progressFileName: string
+}
+
+/** Words a game's panel, asking the question given, if any. */
+export function panelText(card: LibraryCard, question: QuestionAction | null, words: PanelWords, locale: Locale): PanelText {
+    const gameName = card.entry.name
+
+    return {
+        chapters: chaptersLine(card, words, locale),
+        question: question === null ? null : questionText(question, gameName, words),
+        eraseChoices: eraseChoices(words),
+        startLabel: startLabel(card, words),
+        progressFileName: progressFileName(gameName, words),
+    }
+}
 
 /**
  * The line under a game's description: its chapters (their count when all are installed, else how many

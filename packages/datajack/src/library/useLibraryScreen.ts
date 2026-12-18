@@ -35,7 +35,7 @@ export interface LibraryScreenDependencies
  * refreshing the games it adds. The PIN dialog is shown while `pinAsked` is not null.
  */
 export function useLibraryScreen(dependencies: LibraryScreenDependencies) {
-    const { showMap, showGallery, profile, locks, openGames, sampleRecord, screen } = dependencies
+    const { showMap, showGallery, profile, locks, openGames, sampleRecord, screen, locale, messages } = dependencies
     const profileId = () => profile().id
     /** A profile with a PIN asks for it again before its saves or progress are erased, and before its PIN is changed. */
     const { asked, withPin, managePin, pinDone, pinClosed } = usePinAsk(locks)
@@ -56,7 +56,7 @@ export function useLibraryScreen(dependencies: LibraryScreenDependencies) {
         managePin: then => managePin(profile(), then),
         tell: games.tell,
     })
-    const panel = useLibraryPanel({ games, profileId, openGames, screen })
+    const panel = useLibraryPanel({ games, profileId, openGames, screen, locale, messages })
     const sampleShelf = useSampleShelf({ ...dependencies, profileId, entries: games.entries, record: sampleRecord, refresh: games.refresh })
 
     return { games, pin, panel, sampleShelf, pinAsked: asked, pinDone, pinClosed }
