@@ -4087,3 +4087,10 @@ One line per task, added in the task's own commit.
   allowed); `sampleBuild.ts` cache and unused exports, `repositoryRoot` in pagesSite/packageRelease, cover layout
   done (the `ChapterDocument[]` cast kept: the store port returns `unknown[]`). Both web builds byte-identical
   (64 files); 2470 tests, typecheck, lint 0, checks samples-shelf, online pass.
+- X1 done (2026-12-18, 8c4d3e9): `useLibraryGames` (368 → about 190 lines) split: `useLibraryScreen` composes
+  `useLibraryStatus` (status line as codes: `tell`, `fail`, `clear`, `tellPin`), `useLibraryQuestions` (`confirming`,
+  `ask`, `questionFor`, `askEraseAll`), `useLibraryFiles` (install, drop, drag, `loadSave`, `progressFileUrl`) and
+  `useLibraryGames` (list, cards, language, play, show, start over, remove, erases); state out read-only; each tested
+  without mounting. C8/C9: `PanelText.asked` holds the question, `useLibraryPanel` asks `questionFor`. Tests,
+  typecheck, lint 0, checks library-web, library-header, library-erase, library-settings, library-per-profile,
+  profile-pin, progress-file, french, library-per-profile-desktop pass. Nothing user-visible.
