@@ -47,6 +47,13 @@
   page's announcement put a no-break space before the colon.
 
 ### Cyberdeck
+- Rename puts the focus in the name field, its text selected; Escape cancels, and the focus
+  returns to Rename.
+- The storyboard's block size field says "pages", and shows the limit in force again once it is
+  left empty.
+- A file named like a Word document that is not one is reported under its name, saying what the
+  import takes (.docx or .txt).
+- Screen readers announce the tag suggestions and the one chosen with the arrows.
 - The notices of the projects screen and of an open project, the storyboard's hints and its
   question about unsaved changes follow a change of language at once.
 - An import problem about a counter or a decision whose name holds a colon names it whole.

@@ -4191,3 +4191,9 @@ One line per task, added in the task's own commit.
   changed). Tests, typecheck, lint 0, checks progress-file, profiles-web, profile-pin, samples-shelf, french,
   library-per-profile-desktop, profiles-desktop pass. Stage's side (player and in-game map on a rejected read) sent
   to Z1. CHANGELOG lines added.
+- Z2 done (2026-12-18, four commits up to 6fa2801): Rename focus and Escape through a header screen port
+  (`projects/projectHeaderScreen.ts`, `platform/browserProjectHeaderScreen.ts`), tested with a fake; block limit
+  with its unit and its value restored; a wrong Word file named (`error.notDocx` takes `fileName`); tag completion
+  tied to its field (`aria-controls`, `aria-activedescendant`, labelled list). Tests, typecheck, lint 0, checks
+  chips, docx, french, storyboard, storyboard-editing, storyboard-grid, editor-web pass (editor-web, storyboard-grid,
+  chips extended). CHANGELOG lines added.
