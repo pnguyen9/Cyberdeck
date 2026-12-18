@@ -36,6 +36,7 @@
 [decision multi: Arrived = Cellars | Grotto | Crypt | Forge | Hoard | Bedrock]
 [decision: Sure = Yes | No]
 [decision: Paid = Yes | No]
+[decision: Restock = Due | Done]
 
 [counter: HP = 30]
 [counter: Max HP = 30]
@@ -57,7 +58,6 @@
 [counter: Purse = 25]
 [counter: Bargain price = 0]
 [counter: Bargains drawn = 0]
-[counter: Shelf trip = -1]
 [counter: Bargain sold = 0]
 [counter: Chatty = 0]
 [counter: Extra armour = 0]
@@ -170,12 +170,14 @@
 [end]
 [play: Old glories]
 [set: Run = Playing]
+[set: Restock = Due]
 [loop]
 [play: Town]
 [if: Where is Bakery]
 [break]
 [end]
 [add: Trips]
+[set: Restock = Due]
 [play: Delve]
 [if: Outcome is Dead]
 [play: Rescue]
@@ -492,19 +494,9 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 [if: Discount > 0]
 — Grizelda: And for the hero who brought the cheese home, [style: Good]{Discount}% off everything[style: none]. Don't tell the cat. The cat pays full price.
 [end]
-[if: Shelf trip is not {Trips}]
-[set: Shelf trip = {Trips}]
-[set: Bargain sold = 1]
-[if: Cheeses returned is 0 and Offered is not Tiny statue]
-[set: Offered = Tiny statue]
-[add: Bargains drawn]
-[end]
-[if: Bargains drawn < 19]
-[set: Bargain = random not in Offered]
-[set: Offered = {Bargain}]
-[add: Bargains drawn]
-[set: Bargain sold = 0]
-[play: Bargain label]
+[if: Restock is Due]
+[play: Restock]
+[if: Bargain sold is 0]
 — Grizelda: There's something new on the curiosity shelf, by the way. There always is, after you've been down there. Don't ask me who delivers it.
 [end]
 [end]
@@ -709,6 +701,22 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 [else if: Curio is Unhat]
 [unset: Bag = Humble hat]
 — Grizelda: Had enough of being humble? Most people last a lot less long. I'll put it on the cat. The cat has never learned anything either.
+[end]
+
+# Scene: Restock
+
+[set: Restock = Done]
+[set: Bargain sold = 1]
+[if: Cheeses returned is 0 and Offered is not Tiny statue]
+[set: Offered = Tiny statue]
+[add: Bargains drawn]
+[end]
+[if: Bargains drawn < 19]
+[set: Bargain = random not in Offered]
+[set: Offered = {Bargain}]
+[add: Bargains drawn]
+[set: Bargain sold = 0]
+[play: Bargain label]
 [end]
 
 # Scene: Bargain label
@@ -2051,7 +2059,6 @@ You hide behind your beard. It is a very thick beard. Whatever comes next will h
 You light the fuse and throw. In that order. BOOM! [style: Hurt]{Damage} damage[style: none], and a lot of smoke.
 [else if: Action is Talk]
 [set: Talked = 1]
-[set: Bonus = 0]
 [if: Bag is Union card and Rank is Goblin]
 [set: Bonus = 5]
 [end]
@@ -2068,7 +2075,6 @@ You light the fuse and throw. In that order. BOOM! [style: Hurt]{Damage} damage[
 [end]
 [play: Talk fail]
 [else]
-[set: Bonus = 0]
 [play: Roll]
 [if: Total >= 10]
 [dwarf: scared]
@@ -2115,6 +2121,7 @@ Your feet remember the Quickstout. {Foe name} is still working out what happened
 [add: Total 2]
 [add: Inspired -1]
 [end]
+[set: Bonus = 0]
 
 # Scene: Fumble
 
@@ -2668,7 +2675,6 @@ A wishing well, in a dungeon. Someone has painted on it: [style: Sign]WISHES 10 
 [if: Odd choice is A]
 [add: Gold -10]
 [sound: coin]
-[set: Bonus = 0]
 [play: Roll]
 [if: Total >= 12 and remembered Well wish]
 [set: HP = {Max HP}]
@@ -2760,7 +2766,6 @@ Inside the box: a smaller box. Inside that: an even smaller box. Inside that: a 
 
 [dwarf: scared]
 Click. You look down. You are standing on a stone plate that has definitely just gone down a little.
-[set: Bonus = 0]
 [play: Roll]
 [if: Total >= 11]
 [sound: miss]
@@ -2829,7 +2834,6 @@ A troll is asleep across the passage, snoring like a landslide. Beside him, a sa
 > Tiptoe around him
 > Wake him up and ask nicely
 [if: Odd choice is A]
-[set: Bonus = 0]
 [play: Roll]
 [if: Total >= 13]
 [sound: coin]
@@ -2955,7 +2959,6 @@ A very tall knight is stuck in a very low tunnel, bent double, his helmet wedged
 > Ask why he's after your cheese
 > Leave him there
 [if: Odd choice is A]
-[set: Bonus = 0]
 [play: Roll]
 [if: Total >= 8]
 [add: Potions]
@@ -2985,7 +2988,6 @@ A cave-in blocks half the passage. Something glitters between the stones.
 > Dig, like a proper dwarf
 > Squeeze past
 [if: Odd choice is A]
-[set: Bonus = 0]
 [play: Roll]
 [if: Total >= 9]
 [add: Gems]
@@ -3042,7 +3044,6 @@ A sign on a stick says, very firmly: [style: Sign]THERE IS DEFINITELY NO TREASUR
 > Look behind the sign
 > Trust the sign
 [if: Odd choice is A]
-[set: Bonus = 0]
 [play: Roll]
 [if: Total >= 8]
 [set: Gained = random 10 25]
@@ -3099,7 +3100,6 @@ Confetti. Just confetti. Lots and lots of it. You'll be finding it for weeks.
 > Agree, it's a magnificent beard
 > Turn it to face the wall
 [if: Odd choice is A]
-[set: Bonus = 0]
 [play: Roll]
 [if: Total >= 12]
 [add: Gems]
@@ -3133,7 +3133,6 @@ A skeleton sits at a little table with two dice and a candle.
 [if: Odd choice is B]
 [set: Bet = 20]
 [end]
-[set: Bonus = 0]
 [play: Roll]
 [set: Boney's roll = random 1 20]
 [if: Total > {Boney's roll}]
