@@ -139,6 +139,11 @@ watch(field, input => input?.focus())
   border-color: #9eeaff;
 }
 
+/* A ring around the button, as bright as the field's border, tells it holds the focus. */
+.ask-button:focus-visible {
+  box-shadow: 0 0 0 3px #9eeaff;
+}
+
 .ask-button:disabled {
   opacity: 0.5;
   cursor: default;

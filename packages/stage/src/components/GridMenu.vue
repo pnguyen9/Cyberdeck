@@ -157,11 +157,17 @@ function onAreaButton(event: MouseEvent) {
   border-radius: 0;
 }
 
+/*
+ * Over tiles edge to edge, the tile pointed at or holding the focus rises above its neighbours in a cyan ring
+ * edged in black, which shows on light pictures and dark ones alike.
+ */
 .edge-to-edge .tile:hover,
 .edge-to-edge .tile:focus-visible {
-  outline: 2px solid #9eeaff;
-  outline-offset: -2px;
-  box-shadow: none;
+  position: relative;
+  z-index: 1;
+  outline: 3px solid #9eeaff;
+  outline-offset: 0;
+  box-shadow: 0 0 0 6px #05070c;
 }
 
 .picture {
