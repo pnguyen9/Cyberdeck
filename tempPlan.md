@@ -1202,6 +1202,42 @@ for writes though it carries reads; the IndexedDB mode ternary tested by library
 changed; `storageProfileStore.ts:24` English `No profile` when another tab removed it, `:72` `changeSaveFolder`
 English (never offered); core tests importing internal helpers through `index.ts` (about 18 exports kept for them).
 
+### Closing phase B, lint guards (planned 2026-12-18): tasks
+
+Each guard lives in its own module under `eslint/` that `eslint.config.mjs` imports, so the tasks after B0 own
+separate files and run in parallel, each in its own git worktree, merged into `main` one at a time. Each task lands
+its rule with its fixes, `npm run lint` at 0 warnings, the typecheck and the tests passing, plus the browser checks
+for the screens it touched. The guard lists come from audits #4, #9, #10, #12 and #13 above.
+
+- B0 (M, first, alone). Split `eslint.config.mjs` into `eslint/` modules (base, stylistic, vue, core purity, sizes,
+  test-helper ban), behaviour unchanged. Then the mechanical layout pass: `@stylistic/indent-binary-ops` 4, `--fix`,
+  the union members and type continuations at 2 or 6 spaces by hand (audit #9's ~130 lines, `bindings.ts:214`), the
+  JSDoc lines left at 3 spaces aligned to their `/**` (R13).
+- B1 (S, `eslint/sizes.mjs`). Size rules as errors just above the current largest values per rule, with a standing
+  comment (split a file that hits a guard, never raise the limit); watch `importer/importText.ts`.
+- B2 (M, `eslint/globals.mjs`). Browser globals only in adapters. Core: any global outside its allowed runtime
+  (`crypto.subtle`, `Blob`, `CompressionStream`, `DecompressionStream`, `Response`, `TextEncoder`, `TextDecoder`,
+  `Intl`) is an error. Stage: `window`, `document`, `navigator`, `localStorage`, `sessionStorage`, `indexedDB`,
+  `matchMedia`, `fetch`, the timers, `requestAnimationFrame`, `ResizeObserver`, `performance`, `atob` outside
+  `platform/**` and `index.ts`. Cyberdeck and datajack: the same plus `crypto` and `location` outside `platform/**`,
+  `App.vue`, `main.ts`; clock (`Date.now`, `new Date()`) and `Math.random` banned in their pure modules (`model/`,
+  presenters take a clock). Desktop and Electron mains: Node APIs stay in their main/adapter files.
+- B3 (M, `eslint/layers.mjs`). Import boundaries with `no-restricted-imports`, type-only imports counted: core never
+  imports `vue` or `@cyberdeck/*`, core's layer order (audit #10); `platform/` imported only by the composition roots
+  (`index.ts`, `App.vue`, `main.ts`), type-only elsewhere if at all; cyberdeck and datajack never import each other;
+  `.ts` never imports `.vue`; `i18n/` at the bottom (imports only core, stage and the app's `model/`); `vue` banned
+  in `datajack/src/model/**`; datajack `model/` imports the stage barrel type-only. Folder cycles: a guard
+  (`import-x/no-cycle` for files plus a folder-cycle script in `npm run lint`, or per-folder bans) replacing the
+  audits' ad-hoc script; decide stage `ports/` placement.
+- B4 (M, `eslint/vue.mjs`). Vue rules: `vue/no-bare-strings-in-template` (words come from messages), script setup
+  only (`vue/component-api-style`), explicit emits (`vue/require-explicit-emits`, `vue/define-emits-declaration`),
+  no mutated props (`vue/no-mutating-props`), `vue/block-lang` ts; fix what they find.
+- B5 (S, after B1–B4 merge). Cosmetic leftovers listed under audits #11–#15 that the new guards did not already
+  fix (exports used only in their own file, `endingsReached` written three times, desktop mains' punctuation…),
+  only those that stay cheap; then `/simplify` over phase B.
+- C (S, last). The Architecture section in CLAUDE.md: the layers and what belongs in each, how to add a feature,
+  the anti-patterns, which rules `eslint/` enforces and where.
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
