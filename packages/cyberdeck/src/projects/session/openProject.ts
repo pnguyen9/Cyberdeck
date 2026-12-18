@@ -72,18 +72,23 @@ export async function listProjects(store: ProjectStore): Promise<ProjectDocument
         .sort((first, second) => second.updatedAt.localeCompare(first.updatedAt))
 }
 
+/** The name an author gave a project, trimmed; one left empty is refused in the author's language. */
+function givenProjectName(name: string): string {
+    const trimmedName = name.trim()
+
+    if (trimmedName === '') {
+        throw new AuthorError(text => text.projectWithoutName)
+    }
+    return trimmedName
+}
+
 export async function createNewProject(
     store: ProjectStore,
     name: string,
     locale: string,
     environment: Environment,
 ): Promise<ProjectDocument> {
-    const trimmedName = name.trim()
-
-    if (trimmedName === '') {
-        throw new AuthorError(text => text.projectWithoutName)
-    }
-    const project = createProject({ name: trimmedName, locale }, environment)
+    const project = createProject({ name: givenProjectName(name), locale }, environment)
 
     await store.writeProject(project)
     return project
@@ -483,8 +488,8 @@ export class OpenProject {
         }
     }
 
-    rename(name: string) {
-        return this.saveProject(renameProject(this.currentProject, name, this.now()))
+    async rename(name: string) {
+        await this.saveProject(renameProject(this.currentProject, givenProjectName(name), this.now()))
     }
 
     updateDetails(details: Partial<Omit<GameDetails, 'coverAssetId'>>) {

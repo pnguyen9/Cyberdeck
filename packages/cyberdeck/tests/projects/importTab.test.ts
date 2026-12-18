@@ -142,4 +142,16 @@ describe('import tab', () => {
         expect(importTab.targetChapterId.value).toBe(first?.id)
         expect(importTab.summaryText.value).toBe('1 page, in place of the chapter chosen.')
     })
+
+    it('holds a replacement whose text has no chapter, only a scene', async () => {
+        const { importTab, type } = await importTabOver()
+
+        await type('# One\nFirst.')
+        await importTab.runImport()
+        await type('# Scene: Caught\nThe guard sees her.')
+        importTab.chooseDestination('replaceChapter')
+        expect(importTab.canImport.value).toBe(false)
+        importTab.chooseDestination('newChapters')
+        expect(importTab.canImport.value).toBe(true)
+    })
 })

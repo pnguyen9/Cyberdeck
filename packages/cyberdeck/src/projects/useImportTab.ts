@@ -233,8 +233,10 @@ export function useImportTab(dependencies: ImportTabDependencies) {
 
         return errorCount === 0 ? null : messages().errorsToFix(errorCount)
     })
-    const canImport = computed(() =>
-        preview.value !== null && !preview.value.hasErrors && target.value !== null && (summary.value?.pageCount ?? 0) > 0)
+    /** A chapter is replaced by a chapter: a text of scenes alone has none to put in its place. */
+    const replacesWithNoChapter = computed(() => destination.value === 'replaceChapter' && (summary.value?.titles.length ?? 0) === 0)
+    const canImport = computed(() => preview.value !== null && !preview.value.hasErrors && target.value !== null
+        && (summary.value?.pageCount ?? 0) > 0 && !replacesWithNoChapter.value)
 
     function chooseDestination(chosen: ImportDestination) {
         chosenDestination.value = chosen

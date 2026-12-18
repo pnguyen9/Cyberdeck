@@ -22,6 +22,7 @@ import {
     OpenProject,
     restoreBackup,
 } from '../../../src/projects/session/openProject'
+import { errorText } from '../../../src/projects/session/authorError'
 import { memoryProjectStore } from '../memoryProjectStore'
 import { storyWords } from '../../../src/i18n/storyWords'
 
@@ -126,6 +127,18 @@ describe('projects', () => {
         expect(open.project.details.coverAssetId).toBeNull()
         expect(assets.size).toBe(0)
         await expect(open.setCover(file('cover.mp3', 'audio/mpeg', 1))).rejects.toThrow('a cover must be')
+    })
+
+    it('take a new name trimmed, and refuse an empty one in the author\'s language', async () => {
+        const { open } = await projectWith('Hello.')
+
+        await open.rename('  The Answer  ')
+        expect(open.project.name).toBe('The Answer')
+
+        const refusal: unknown = await open.rename('   ').catch((error: unknown) => error)
+
+        expect(errorText(refusal, 'fr')).toBe('Un projet a besoin d’un nom')
+        expect(open.project.name).toBe('The Answer')
     })
 
     it('rename, move and remove chapters, deleting the documents of removed ones', async () => {

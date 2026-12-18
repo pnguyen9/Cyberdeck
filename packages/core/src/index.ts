@@ -5,7 +5,7 @@ export * from './importer/importTypes'
 export { paginate, type PageLayout } from './pagination/paginate'
 export { splitClauses, splitSentences } from './pagination/splitText'
 export type { TextRange } from './pagination/textRange'
-export { chunkRanges, wrapLines, type MeasureText } from './pagination/wrapLines'
+export { wrapLines, type MeasureText } from './pagination/wrapLines'
 export { storeImport, type StoredImport } from './storing/storeImport'
 export * from './format/storyFormat'
 export * from './format/storyNodes'
@@ -14,14 +14,13 @@ export {
     chapterIn,
     firstLanguageOf,
     languageCode,
-    languageName,
     languageNameOrCode,
     languagesOf,
     projectIn,
     withTextOf,
     type ChapterView,
 } from './format/languages'
-export { alwaysStops, readingFlow, unreachableNodes, type FlowNode, type ReadingFlow } from './format/readingFlow'
+export { readingFlow, unreachableNodes, type FlowNode, type ReadingFlow } from './format/readingFlow'
 export { addFontFile, assignAsset, captionsMediaTypeOf, fontMediaTypeOf, matchAssetFile, type AssetTarget } from './assets/matchAssets'
 export type { RegistryCreations } from './storing/stageRegistry'
 export { CONTROL_DIRECTIVE_NAMES, SHOWN_DIRECTIVES } from './importer/readControl'
@@ -35,7 +34,6 @@ export { DocumentError } from './format/documentChecks'
 export { ArchiveError, type ArchiveProblem, type ArchiveProblemCode } from './archive/archiveError'
 export {
     DEFAULT_ZIP_LIMITS,
-    isSafeArchivePath,
     readZip,
     writeZip,
     type ZipEntry,
@@ -60,7 +58,7 @@ export { safeFileName } from './archive/assetPaths'
 export { checkGameManifest } from './archive/checkGameManifest'
 export { readGameArchive } from './archive/readGameArchive'
 export { createGameArchive, writeInstalledGameArchive, type GameArchiveSource } from './archive/writeGameArchive'
-export { chaptersInOrder, isMissingChapters, scenesOf, type PlayableStory } from './runtime/playableStory'
+export { isMissingChapters, type PlayableStory } from './runtime/playableStory'
 export { createStageCatalog, type StageCatalog } from './runtime/stageCatalog'
 export {
     applyStageCommand,
@@ -108,7 +106,6 @@ export { parseSave } from './saves/parseSave'
 export {
     applyImport,
     previewImport,
-    styleWidthScales,
     type AppliedImport,
     type ImportPreview,
     type ImportTarget,
@@ -148,10 +145,10 @@ export { pagesTooLong } from './project/styleFit'
 export { unusedNames, withoutNames, type UnusedName } from './project/unusedNames'
 export { checkAuthorCss, styleClassName, type CheckedCss, type LeftOut, type LeftOutReason } from './format/authorCss'
 export { RESERVED_STYLE_NAMES } from './format/textStyles'
-export { givenName, MAXIMUM_ASKED_NAME_LENGTH, possibleValues, type PossibleValues } from './format/textValues'
+export { MAXIMUM_ASKED_NAME_LENGTH, possibleValues, type PossibleValues } from './format/textValues'
 export { playerFormatVersion } from './archive/playerFormatVersion'
 export { BackupError, createProjectBackup, readProjectBackup, type BackupProblem, type ProjectBackup } from './project/projectBackup'
-export { describeAssignment, describeCount, describeDefinition, describeUnset } from './storyboard/describeNodes'
+export { describeDefinition } from './storyboard/describeNodes'
 export { describeCondition } from './storyboard/describeCondition'
 export { describeStageCommand } from './storyboard/stageCommandText'
 export type { StoryWords } from './storyboard/storyWords'
@@ -159,11 +156,9 @@ export {
     branchEntryId,
     CHAPTER_START,
     endEntryId,
-    insertNodes,
     moveBranch,
     moveNodes,
     removeNodes,
-    replaceNode,
     storyboardEntries,
     type DropSlot,
     type StoryboardEntry,
@@ -189,7 +184,7 @@ export {
     type ProgressPoint,
     type ProgressTarget,
 } from './progress/progress'
-export { choicesOf, decisionsTestedFrom } from './progress/testedValues'
+export { decisionsTestedFrom } from './progress/testedValues'
 export { layOutProgressMap, LINE_LABEL_LENGTH, optionLabel, type MapEdge, type MapNode, type ProgressMap } from './progress/progressMap'
 export { exportText, nodesText, type TextExportOptions } from './export/exportText'
 export { definitionLine, globalDefinitionLines } from './export/definitionLines'
