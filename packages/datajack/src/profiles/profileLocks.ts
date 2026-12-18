@@ -1,4 +1,5 @@
 import { readStoredJson, removeStored, writeStoredJson } from '@cyberdeck/stage'
+import { fromBase64, toBase64 } from '../model/base64'
 import { pinKey } from '../model/profileKeys'
 import {
     isPinShaped,
@@ -137,14 +138,6 @@ export function createProfileLocks(getStorage: () => Storage, { now, hasher, ite
             return true
         },
     }
-}
-
-function toBase64(bytes: Uint8Array): string {
-    return btoa(String.fromCharCode(...bytes))
-}
-
-function fromBase64(text: string): Uint8Array<ArrayBuffer> {
-    return Uint8Array.from(atob(text), character => character.charCodeAt(0))
 }
 
 /** Base64, as `toBase64` writes it, of so many bytes. */

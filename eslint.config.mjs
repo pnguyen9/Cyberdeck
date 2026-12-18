@@ -4,6 +4,7 @@ import stylistic from './eslint/stylistic.mjs'
 import vue from './eslint/vue.mjs'
 import scripts from './eslint/scripts.mjs'
 import corePurity from './eslint/corePurity.mjs'
+import browserGlobals from './eslint/globals.mjs'
 import testHelpers from './eslint/testHelpers.mjs'
 import sizes from './eslint/sizes.mjs'
 import typedProjects from './eslint/typedProjects.mjs'
@@ -21,6 +22,7 @@ export default defineConfigWithVueTs(
     vue,
     scripts,
     corePurity,
+    browserGlobals,
     testHelpers,
     sizes,
     typedProjects,
