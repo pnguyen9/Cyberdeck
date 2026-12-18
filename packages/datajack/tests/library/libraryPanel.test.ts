@@ -46,12 +46,13 @@ describe('the library\'s panel', () => {
     })
 
     it('opens back on the card left unfolded, and focuses it', async () => {
-        const { games, ids, openGames } = await fourGames()
+        const { games, questions, ids, openGames } = await fourGames()
 
         openGames.remember(ME, ids[2] ?? '')
         const { screen, focused } = fakeScreen()
         const panel = inScope(() => useLibraryPanel({
             games,
+            questions,
             profileId: () => ME,
             openGames,
             screen,
@@ -83,27 +84,27 @@ describe('the library\'s panel', () => {
     })
 
     it('focuses a question\'s Cancel, and the button that asked it once cancelled', async () => {
-        const { games, panel, ids, focused } = await fourGames()
+        const { questions, panel, ids, focused } = await fourGames()
 
         panel.toggleGame(ids[0] ?? '')
-        games.ask(ids[0] ?? '', 'remove')
+        questions.ask(ids[0] ?? '', 'remove')
         await settle()
         expect(focused).toEqual(['cancel'])
         await panel.cancelQuestion()
-        expect(games.confirming.value).toBeNull()
+        expect(questions.confirming.value).toBeNull()
         expect(focused).toEqual(['cancel', 'asking:remove'])
     })
 
     it('cancels the question with Escape, else folds the panel and focuses its card', async () => {
-        const { games, panel, ids, focused } = await fourGames()
+        const { questions, panel, ids, focused } = await fourGames()
 
         panel.foldPanel()
         expect(focused).toEqual([])
         panel.toggleGame(ids[0] ?? '')
-        games.ask(ids[0] ?? '', 'erase')
+        questions.ask(ids[0] ?? '', 'erase')
         panel.foldPanel()
         await settle()
-        expect(games.confirming.value).toBeNull()
+        expect(questions.confirming.value).toBeNull()
         expect(panel.openIndex.value).toBe(0)
         panel.foldPanel()
         expect(panel.openIndex.value).toBe(-1)
@@ -123,14 +124,14 @@ describe('the library\'s panel', () => {
     })
 
     it('words the open panel, with the question its game waits for', async () => {
-        const { games, panel, ids } = await fourGames()
+        const { questions, panel, ids } = await fourGames()
         const words = messagesIn('en').library
 
         expect(panel.panelText.value).toBeNull()
         panel.toggleGame(ids[1] ?? '')
         expect(panel.panelText.value).toEqual({
             chapters: words.chapterCount({ count: 1 }),
-            question: null,
+            asked: null,
             eraseChoices: [
                 { label: words.eraseProgress, erased: { saves: false, progress: true } },
                 { label: words.eraseSaves, erased: { saves: true, progress: false } },
@@ -139,10 +140,10 @@ describe('the library\'s panel', () => {
             startLabel: words.play,
             progressFileName: words.progressFileName({ gameName: 'Bravo', extension: SAVE_FILE_EXTENSION }),
         })
-        games.ask(ids[0] ?? '', 'remove')
-        expect(panel.panelText.value?.question).toBeNull()
-        games.ask(ids[1] ?? '', 'erase')
-        expect(panel.panelText.value?.question).toBe(words.confirmEraseGame({ gameName: 'Bravo' }))
+        questions.ask(ids[0] ?? '', 'remove')
+        expect(panel.panelText.value?.asked).toBeNull()
+        questions.ask(ids[1] ?? '', 'erase')
+        expect(panel.panelText.value?.asked).toEqual({ action: 'erase', text: words.confirmEraseGame({ gameName: 'Bravo' }) })
     })
 
     it('shows a game\'s credits, and hides them', async () => {

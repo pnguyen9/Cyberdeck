@@ -81,7 +81,7 @@ const screen = libraryScreen({
     sampleReport: sampleId => reportElements.get(sampleId),
 })
 
-const { games, pin, panel, sampleShelf, pinAsked, pinDone, pinClosed } = useLibraryScreen({
+const { status, questions, games, files, pin, panel, sampleShelf, pinAsked, pinDone, pinClosed } = useLibraryScreen({
     library: () => props.library,
     saveStore: () => props.saveStore,
     profile: () => props.profile,
@@ -102,9 +102,11 @@ const { games, pin, panel, sampleShelf, pinAsked, pinDone, pinClosed } = useLibr
     about: useAboutApp(),
     screen,
 })
-const { progressByGame, cards, isLoaded, isInstalling, addGameLabel, isDraggingOver, isConfirmingErase, statusText, problemText } = games
+const { statusText, problemText } = status
+const { isConfirmingErase, ask, askEraseAll } = questions
+const { progressByGame, cards, isLoaded, pickLanguage, play, show, startOver, eraseGameData, eraseAll } = games
+const { isInstalling, addGameLabel, isDraggingOver, dragOver, drop } = files
 const { hasPin, choosePin } = pin
-const { pickLanguage, play, show, startOver, questionFor, ask, eraseGameData, askEraseAll, eraseAll, dragOver, drop } = games
 const { openIndex, selectedIndex, shownCredits, panelText } = panel
 const { select, toggleGame, moveBetweenCards, cancelQuestion, foldPanel, remove, toggleCredits } = panel
 const { shelf, loadingSampleId, shownReport: sampleReport, add: addSample } = sampleShelf
@@ -112,16 +114,16 @@ const { shelf, loadingSampleId, shownReport: sampleReport, add: addSample } = sa
 onMounted(panel.start)
 
 function installChosen(event: Event) {
-    void games.install(pageFiles.picked(event))
+    void files.install(pageFiles.picked(event))
 }
 
 function loadChosenSave(event: Event) {
-    void games.loadSave(pageFiles.picked(event)[0])
+    void files.loadSave(pageFiles.picked(event)[0])
 }
 
 /** The progress of a game as a file, made as the link is followed: the link then downloads it. */
 function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
-    pageFiles.followLink(event, games.progressFileUrl(entry.id))
+    pageFiles.followLink(event, files.progressFileUrl(entry.id))
 }
 </script>
 
@@ -207,7 +209,6 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
                     ref="gamePanel"
                     :card="card"
                     :panel-text="panelText"
-                    :question="questionFor(card.entry.id)"
                     :has-progress="progressByGame.has(card.entry.id)"
                     :credits-shown="shownCredits === card.entry.id"
                     @pick-language="code => pickLanguage(card.entry, code)"

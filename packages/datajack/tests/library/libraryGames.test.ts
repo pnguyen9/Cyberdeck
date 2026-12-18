@@ -1,15 +1,62 @@
+import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import { afterEach, describe, expect, it } from 'vitest'
-import { nextTick } from 'vue'
-import { stopScopes } from '@cyberdeck/stage/testing'
+import { nextTick, shallowRef } from 'vue'
+import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { describeLibraryStatus } from '../../src/i18n/librarySentences'
 import { messagesIn } from '../../src/i18n/messages'
 import { droppedSave, gameLanguage, libraryCard, readSaveOrProgress, resumeLanguage } from '../../src/library/libraryCards'
-import { PROGRESS_FILE_KEPT_MILLISECONDS } from '../../src/library/useLibraryGames'
-import { archiveOf, libraryOver, memorySaveStore, settle, someGame, textFile } from './libraryHarness'
+import { useLibraryGames } from '../../src/library/useLibraryGames'
+import { useLibraryQuestions } from '../../src/library/useLibraryQuestions'
+import { useLibraryStatus } from '../../src/library/useLibraryStatus'
+import { errorText, fakeLibrary, ME, memorySaveStore, settle, someGame, type SomeGame } from './libraryHarness'
 
 const text = messagesIn('en').library
 
 afterEach(stopScopes)
+
+/**
+ * The library's games over a fake library, with the games given installed, reporting in their own
+ * status line and asking their own questions. While `locked`, what waits for the PIN runs once
+ * `enterPin` is called.
+ */
+async function gamesOver(known: readonly SomeGame[], options: { installed?: readonly SomeGame[]; locked?: boolean } = {}) {
+    const fake = fakeLibrary(known)
+
+    fake.installed.push(...options.installed ?? known)
+    const saveStore = shallowRef(memorySaveStore())
+    const played: { story: PlayableStory; resumeFrom: SaveData | null }[] = []
+    const shown: { story: PlayableStory; view: 'map' | 'gallery' }[] = []
+    const waitingForPin: (() => unknown)[] = []
+    const status = useLibraryStatus({ messages: () => text, pinMessages: () => messagesIn('en').pin, locale: () => 'en', describeError: errorText })
+    const questions = useLibraryQuestions()
+    const games = inScope(() => useLibraryGames({
+        library: () => fake.library,
+        saveStore: () => saveStore.value,
+        profileId: () => ME,
+        locale: () => 'en',
+        withPin: action => {
+            if (options.locked === true) {
+                waitingForPin.push(action)
+            } else {
+                action()
+            }
+        },
+        play: (story, resumeFrom) => played.push({ story, resumeFrom }),
+        show: (story, view) => shown.push({ story, view }),
+        status,
+        questions,
+    }))
+
+    /** The profile's PIN entered: what waited for it runs. */
+    function enterPin() {
+        for (const action of waitingForPin.splice(0)) {
+            action()
+        }
+    }
+
+    await games.refresh()
+    return { ...fake, games, status, questions, saveStore, played, shown, enterPin }
+}
 
 describe('saves and progress read from files', () => {
     it('tells a save from a game\'s progress, and from anything else', () => {
@@ -68,7 +115,7 @@ describe('the library\'s games', () => {
     it('reads the games installed, their autosaves and their progress', async () => {
         const letter = someGame('The Letter')
         const harbour = someGame('Harbour')
-        const library = await libraryOver([letter, harbour])
+        const library = await gamesOver([letter, harbour])
 
         expect(library.games.cards.value.map(card => card.autosave)).toEqual([null, null])
         await library.saveStore.value.write(letter.entry.id, 'auto', letter.save())
@@ -81,7 +128,7 @@ describe('the library\'s games', () => {
     })
 
     it('lists the games by name, as Datajack\'s language sorts words', async () => {
-        const library = await libraryOver(['Zone', 'écho', 'Echo', 'abri'].map(name => someGame(name)))
+        const library = await gamesOver(['Zone', 'écho', 'Echo', 'abri'].map(name => someGame(name)))
 
         // Not by code units, which would put capitals first and accented letters last.
         expect(library.games.cards.value.map(card => card.entry.name)).toEqual(['abri', 'Echo', 'écho', 'Zone'])
@@ -89,7 +136,7 @@ describe('the library\'s games', () => {
 
     it('reads the library again when another profile\'s saves come in', async () => {
         const letter = someGame('The Letter')
-        const library = await libraryOver([letter])
+        const library = await gamesOver([letter])
         const other = memorySaveStore()
 
         await other.write(letter.entry.id, 'auto', letter.save())
@@ -99,153 +146,42 @@ describe('the library\'s games', () => {
         expect(library.games.cards.value[0]?.autosave).not.toBeNull()
     })
 
-    it('installs each archive, telling what each did, and names the one that failed', async () => {
-        const letter = someGame('The Letter')
-        const harbour = someGame('Harbour')
-        const library = await libraryOver([letter, harbour], { installed: [] })
-        const installing = library.games.install([archiveOf(letter), archiveOf(new Error('broken'), 'bad.zip'), archiveOf(harbour)])
-
-        expect(library.games.isInstalling.value).toBe(true)
-        expect(library.games.addGameLabel.value).toBe(text.installing)
-        await installing
-        expect(library.games.isInstalling.value).toBe(false)
-        expect(library.games.addGameLabel.value).toBe(text.addGame)
-        expect(library.games.statusText.value).toBe('The Letter 1.0 installed. Harbour 1.0 installed.')
-        expect(library.games.problem.value).toMatchObject({ kind: 'fileFailed', fileName: 'bad.zip', isProfileFile: false })
-        expect(library.games.problemText.value).toBe('bad.zip: broken')
-        expect(library.games.entries.value.map(entry => entry.name)).toEqual(['Harbour', 'The Letter'])
-    })
-
-    it('tells nothing installed when every archive failed, and installs nothing when none is given', async () => {
-        const library = await libraryOver([], { installed: [] })
-
-        await library.games.install([])
-        expect(library.games.isInstalling.value).toBe(false)
-        await library.games.install([archiveOf(new Error('broken'))])
-        expect(library.games.status.value).toBeNull()
-        expect(library.games.problem.value?.kind).toBe('fileFailed')
-    })
-
-    it('shows files dragged over it until they leave', async () => {
-        const library = await libraryOver([])
-
-        expect(library.games.isDraggingOver.value).toBe(false)
-        library.games.dragOver(true)
-        expect(library.games.isDraggingOver.value).toBe(true)
-        library.games.dragOver(false)
-        expect(library.games.isDraggingOver.value).toBe(false)
-    })
-
     it('tells a game that cannot be opened', async () => {
         const letter = someGame('The Letter')
-        const library = await libraryOver([letter])
+        const library = await gamesOver([letter])
 
         library.installed.splice(0)
         await library.games.play(letter.entry, null)
-        expect(library.games.problemText.value).toBe('Couldn’t open The Letter: not installed')
+        expect(library.status.problemText.value).toBe('Couldn’t open The Letter: not installed')
     })
 
-    it('asks before starting over an autosave, and starts over once asked', async () => {
+    it('plays a save in the language it was played in', async () => {
         const letter = someGame('The Letter')
-        const library = await libraryOver([letter])
-
-        library.games.startOver(letter.entry, true)
-        expect(library.games.confirming.value).toEqual({ gameId: letter.entry.id, action: 'restart' })
-        expect([library.games.questionFor(letter.entry.id), library.games.questionFor('another game')]).toEqual(['restart', null])
-        library.games.startOver(letter.entry, true)
-        await settle()
-        expect(library.played).toEqual([{ story: letter.story, resumeFrom: null }])
-        expect(library.games.confirming.value).toBeNull()
-    })
-})
-
-describe('the library\'s saves and progress files', () => {
-    it('plays a save loaded from a file, in the language it was played in', async () => {
-        const letter = someGame('The Letter')
-        const library = await libraryOver([letter])
+        const library = await gamesOver([letter])
         const save = letter.save('fr')
 
-        await library.games.loadSave(textFile('save.json', JSON.stringify(save)))
+        await library.games.play(letter.entry, save)
         expect(library.played).toEqual([{ story: letter.story, resumeFrom: save }])
         expect(library.opened.at(-1)?.language).toBe('fr')
     })
 
-    it('refuses a file that holds no save, and a save of a game not installed', async () => {
+    it('asks before starting over an autosave, and starts over once asked', async () => {
         const letter = someGame('The Letter')
-        const library = await libraryOver([letter], { installed: [] })
+        const library = await gamesOver([letter])
 
-        await library.games.loadSave(textFile('notes.json', '[]'))
-        expect(library.games.problem.value).toEqual({ kind: 'notASave', fileName: 'notes.json' })
-        await library.games.loadSave(textFile('save.json', JSON.stringify(letter.save())))
-        expect(library.games.problem.value).toEqual({ kind: 'saveOfGameNotInstalled', fileName: 'save.json', gameName: 'The Letter' })
-        await library.games.loadSave(undefined)
-        expect(library.played).toEqual([])
-    })
-
-    it('merges a game\'s progress loaded from a file with the profile\'s own', async () => {
-        const letter = someGame('The Letter')
-        const library = await libraryOver([letter])
-
-        await library.saveStore.value.writeProgress(letter.entry.id, { ...letter.emptyProgress(), endingIds: ['first'] })
-        const carried = { ...letter.emptyProgress(), endingIds: ['second'] }
-
-        await library.games.loadSave(textFile('progress.json', JSON.stringify(carried)))
-        expect(library.games.status.value).toEqual({ kind: 'progressLoaded', gameName: 'The Letter' })
-        expect((await library.saveStore.value.readProgress(letter.entry.id))?.endingIds).toEqual(['first', 'second'])
-        expect(library.games.cards.value[0]?.endingsReached).toBe(2)
-    })
-
-    it('refuses the progress of a game not installed, and tells when it cannot be written', async () => {
-        const letter = someGame('The Letter')
-        const library = await libraryOver([letter], { installed: [] })
-        const progressFile = textFile('progress.json', JSON.stringify(letter.emptyProgress()))
-
-        await library.games.loadSave(progressFile)
-        expect(library.games.problem.value).toEqual({ kind: 'progressOfGameNotInstalled', fileName: 'progress.json', gameName: 'The Letter' })
-        library.installed.push(letter)
-        await library.games.refresh()
-        library.saveStore.value = { ...memorySaveStore(), writeProgress: () => Promise.resolve(false) }
-        await library.games.loadSave(progressFile)
-        expect(library.games.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
-    })
-
-    it('opens a save dropped with games, and installs the games dropped alone', async () => {
-        const letter = someGame('The Letter')
-        const harbour = someGame('Harbour')
-        const library = await libraryOver([letter, harbour], { installed: [letter] })
-
-        library.games.dragOver(true)
-        expect(library.games.isDraggingOver.value).toBe(true)
-        library.games.drop([archiveOf(harbour), textFile('save.json', JSON.stringify(letter.save()))])
-        expect(library.games.isDraggingOver.value).toBe(false)
+        library.games.startOver(letter.entry, true)
+        expect(library.questions.confirming.value).toEqual({ gameId: letter.entry.id, action: 'restart' })
+        library.games.startOver(letter.entry, true)
         await settle()
-        expect(library.played).toHaveLength(1)
-        expect(library.installed).toEqual([letter])
-        library.games.drop([archiveOf(harbour)])
-        await settle()
-        expect(library.installed).toEqual([letter, harbour])
-    })
-
-    it('makes the progress a file for a while, and none for a game without progress', async () => {
-        const letter = someGame('The Letter')
-        const library = await libraryOver([letter])
-
-        expect(library.games.progressFileUrl(letter.entry.id)).toBeNull()
-        await library.games.pickLanguage(letter.entry, 'fr')
-        const url = library.games.progressFileUrl(letter.entry.id)
-
-        expect(JSON.parse(library.urls.made[0] ?? '')).toMatchObject({ language: 'fr' })
-        await library.timers.pass(PROGRESS_FILE_KEPT_MILLISECONDS - 1)
-        expect(library.urls.freed).toEqual([])
-        await library.timers.pass(1)
-        expect(library.urls.freed).toEqual([url])
+        expect(library.played).toEqual([{ story: letter.story, resumeFrom: null }])
+        expect(library.questions.confirming.value).toBeNull()
     })
 })
 
 describe('the language picked for a game', () => {
     it('keeps the language picked for a game in its progress', async () => {
         const letter = someGame('The Letter')
-        const library = await libraryOver([letter])
+        const library = await gamesOver([letter])
 
         await library.games.pickLanguage(letter.entry, 'fr')
         expect(library.games.cards.value[0]?.language).toBe('fr')
@@ -257,99 +193,88 @@ describe('the language picked for a game', () => {
 
     it('puts back the language before, and tells, when the progress cannot keep the one picked', async () => {
         const letter = someGame('The Letter')
-        const library = await libraryOver([letter])
+        const library = await gamesOver([letter])
 
         await library.games.pickLanguage(letter.entry, 'fr')
         library.saveStore.value = { ...library.saveStore.value, writeProgress: () => Promise.resolve(false) }
         await settle()
         await library.games.pickLanguage(letter.entry, 'en')
         expect(library.games.cards.value[0]?.language).toBe('fr')
-        expect(library.games.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
+        expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
     })
 
     it('forgets the language picked for a game without progress when its writing is refused', async () => {
         const letter = someGame('The Letter')
-        const library = await libraryOver([letter])
+        const library = await gamesOver([letter])
 
         library.saveStore.value = { ...library.saveStore.value, writeProgress: () => Promise.reject(new Error('storage blocked')) }
         await settle()
         await library.games.pickLanguage(letter.entry, 'fr')
         expect(library.games.progressByGame.value.has(letter.entry.id)).toBe(false)
         expect(library.games.cards.value[0]?.language).toBe('en')
-        expect(library.games.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
+        expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
     })
 })
 
 describe('erasing and removing the library\'s games', () => {
     it('erases a game\'s data once the profile\'s PIN is entered', async () => {
         const letter = someGame('The Letter')
-        const library = await libraryOver([letter], { locked: true })
+        const library = await gamesOver([letter], { locked: true })
 
         await library.saveStore.value.writeProgress(letter.entry.id, letter.emptyProgress())
-        library.games.ask(letter.entry.id, 'erase')
+        library.questions.ask(letter.entry.id, 'erase')
         library.games.eraseGameData(letter.entry, { saves: false, progress: true })
         expect(await library.saveStore.value.readProgress(letter.entry.id)).not.toBeNull()
-        library.pinDone(null)
+        library.enterPin()
         await settle()
         expect(await library.saveStore.value.readProgress(letter.entry.id)).toBeNull()
-        expect(library.games.status.value).toEqual({ kind: 'erasedGameData', gameName: 'The Letter', erased: { saves: false, progress: true } })
-        expect(library.games.confirming.value).toBeNull()
+        expect(library.status.status.value).toEqual({ kind: 'erasedGameData', gameName: 'The Letter', erased: { saves: false, progress: true } })
+        expect(library.questions.confirming.value).toBeNull()
     })
 
     it('tells why a game\'s data could not be erased', async () => {
         const letter = someGame('The Letter')
-        const library = await libraryOver([letter])
+        const library = await gamesOver([letter])
 
         library.saveStore.value = { ...library.saveStore.value, eraseGame: () => Promise.reject(new Error('storage blocked')) }
         await settle()
-        library.games.ask(letter.entry.id, 'erase')
+        library.questions.ask(letter.entry.id, 'erase')
         library.games.eraseGameData(letter.entry, { saves: true, progress: true })
         await settle()
-        expect(library.games.problemText.value).toBe('storage blocked')
-        expect(library.games.status.value).toBeNull()
-        expect(library.games.confirming.value).toBeNull()
+        expect(library.status.problemText.value).toBe('storage blocked')
+        expect(library.status.status.value).toBeNull()
+        expect(library.questions.confirming.value).toBeNull()
     })
 
     it('tells why a game could not be removed, and keeps it listed', async () => {
         const letter = someGame('The Letter')
-        const library = await libraryOver([letter])
+        const library = await gamesOver([letter])
 
         library.library.remove = () => Promise.reject(new Error('folder locked'))
-        library.games.ask(letter.entry.id, 'remove')
+        library.questions.ask(letter.entry.id, 'remove')
         await library.games.remove(letter.entry)
-        expect(library.games.problemText.value).toBe('folder locked')
-        expect(library.games.status.value).toBeNull()
+        expect(library.status.problemText.value).toBe('folder locked')
+        expect(library.status.status.value).toBeNull()
+        expect(library.questions.confirming.value).toBeNull()
         expect(library.games.entries.value).toEqual([letter.entry])
     })
 
     it('empties the library, and erases the saves only with the PIN', async () => {
         const letter = someGame('The Letter')
-        const library = await libraryOver([letter], { locked: true })
+        const library = await gamesOver([letter], { locked: true })
 
         await library.saveStore.value.write(letter.entry.id, 'auto', letter.save())
-        library.games.askEraseAll(true)
+        library.questions.askEraseAll(true)
         library.games.eraseAll(false)
         await settle()
         expect(library.games.entries.value).toEqual([])
-        expect(library.games.isConfirmingErase.value).toBe(false)
-        expect(library.games.status.value).toEqual({ kind: 'erasedAll', withSaves: false })
+        expect(library.questions.isConfirmingErase.value).toBe(false)
+        expect(library.status.status.value).toEqual({ kind: 'erasedAll', withSaves: false })
         library.games.eraseAll(true)
         expect(await library.saveStore.value.read(letter.entry.id, 'auto')).not.toBeNull()
-        library.pinDone(null)
+        library.enterPin()
         await settle()
         expect(await library.saveStore.value.read(letter.entry.id, 'auto')).toBeNull()
         expect(describeLibraryStatus({ kind: 'erasedAll', withSaves: true }, { text, pin: messagesIn('en').pin, locale: 'en' })).toBe(text.erasedWithSaves)
-    })
-
-    it('tells what the PIN dialog did, clearing what went wrong', async () => {
-        const library = await libraryOver([], { installed: [] })
-        const outcome = { kind: 'pinSet', profileName: 'Sam' } as const
-
-        await library.games.loadSave(textFile('notes.json', '[]'))
-        library.games.tell(outcome)
-        expect(library.games.status.value).toEqual({ kind: 'pin', outcome })
-        expect(library.games.problem.value).toBeNull()
-        library.games.tell(null)
-        expect(library.games.status.value).toBeNull()
     })
 })

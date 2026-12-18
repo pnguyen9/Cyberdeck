@@ -13,9 +13,11 @@ import type { LibraryEntry } from '../model/gameLibrary'
 import type { LibraryScreen } from './libraryScreen'
 import type { OpenGameMemory } from './openGameMemory'
 import type { LibraryGames } from './useLibraryGames'
+import type { LibraryQuestions } from './useLibraryQuestions'
 
 export interface LibraryPanelDependencies {
-    games: Pick<LibraryGames, 'entries' | 'cards' | 'confirming' | 'cancelQuestion' | 'remove' | 'refresh'>
+    games: Pick<LibraryGames, 'entries' | 'cards' | 'remove' | 'refresh'>
+    questions: Pick<LibraryQuestions, 'confirming' | 'questionFor' | 'cancelQuestion'>
     profileId: () => string
     openGames: OpenGameMemory
     screen: Pick<LibraryScreen, 'focusCard' | 'focusCancel' | 'focusAsking' | 'columnCount'>
@@ -29,8 +31,9 @@ export type CardKey = Pick<KeyboardEvent, 'key' | 'altKey' | 'ctrlKey' | 'metaKe
 export type LibraryPanel = ReturnType<typeof useLibraryPanel>
 
 export function useLibraryPanel(dependencies: LibraryPanelDependencies) {
-    const { games, profileId, openGames, screen, locale, messages } = dependencies
-    const { cards, confirming } = games
+    const { games, questions, profileId, openGames, screen, locale, messages } = dependencies
+    const { cards } = games
+    const { confirming } = questions
 
     /** The game whose card is unfolded, its full card in a panel below the card's row. */
     const openGameId = ref<string | null>(openGames.get(profileId()))
@@ -47,9 +50,7 @@ export function useLibraryPanel(dependencies: LibraryPanelDependencies) {
         if (card === undefined) {
             return null
         }
-        const asked = confirming.value?.gameId === card.entry.id ? confirming.value.action : null
-
-        return wordedPanel(card, asked, messages(), locale())
+        return wordedPanel(card, questions.questionFor(card.entry.id), messages(), locale())
     })
 
     watch(openGameId, gameId => {
@@ -93,7 +94,7 @@ export function useLibraryPanel(dependencies: LibraryPanelDependencies) {
 
     function toggleGame(gameId: string) {
         selectedGameId.value = gameId
-        games.cancelQuestion()
+        questions.cancelQuestion()
         openGameId.value = openGameId.value === gameId ? null : gameId
     }
 
@@ -119,7 +120,7 @@ export function useLibraryPanel(dependencies: LibraryPanelDependencies) {
     async function cancelQuestion() {
         const action = confirming.value?.action
 
-        games.cancelQuestion()
+        questions.cancelQuestion()
         await nextTick()
 
         if (action !== undefined) {

@@ -13,13 +13,12 @@ import type { QuestionAction } from './questionAction'
 
 /**
  * A game's card unfolded: its description, language, chapters and what has been reached, and what can
- * be done with it. `question`: what it asks before what cannot be undone, in place of its buttons.
- * `panelText`: its sentences, worded by the library's panel.
+ * be done with it. `panelText`: its sentences, worded by the library's panel, with what it asks before
+ * what cannot be undone, in place of its buttons.
  */
 defineProps<{
     card: LibraryCard
     panelText: PanelText
-    question: QuestionAction | null
     hasProgress: boolean
     creditsShown: boolean
 }>()
@@ -84,18 +83,18 @@ defineExpose({
         <p class="chapters">{{ panelText.chapters }}</p>
 
         <ConfirmationQuestion
-            v-if="panelText.question !== null"
+            v-if="panelText.asked !== null"
             ref="questionAsked"
-            :question="panelText.question"
+            :question="panelText.asked.text"
             :cancel-label="text.cancel"
             @cancel="emit('cancel')"
         >
             <button
-                v-if="question === 'remove'"
+                v-if="panelText.asked.action === 'remove'"
                 class="button danger"
                 @click="emit('remove')"
             >{{ text.remove }}</button>
-            <template v-else-if="question === 'erase'">
+            <template v-else-if="panelText.asked.action === 'erase'">
                 <button
                     v-for="choice in panelText.eraseChoices"
                     :key="choice.label"

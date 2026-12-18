@@ -24,10 +24,10 @@ export type PanelWords = Pick<
     | 'progressFileName'
 >
 
-/** The sentences of an open game's panel, ready to show. `question`: null while it asks none. */
+/** The sentences of an open game's panel, ready to show. `asked`: the question it asks, null while it asks none. */
 export interface PanelText {
     chapters: string
-    question: string | null
+    asked: { action: QuestionAction; text: string } | null
     eraseChoices: { label: string; erased: ErasedData }[]
     startLabel: string
     progressFileName: string
@@ -39,7 +39,7 @@ export function panelText(card: LibraryCard, question: QuestionAction | null, wo
 
     return {
         chapters: chaptersLine(card, words, locale),
-        question: question === null ? null : questionText(question, gameName, words),
+        asked: question === null ? null : { action: question, text: questionText(question, gameName, words) },
         eraseChoices: eraseChoices(words),
         startLabel: startLabel(card, words),
         progressFileName: progressFileName(gameName, words),
