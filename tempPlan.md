@@ -4204,3 +4204,8 @@ One line per task, added in the task's own commit.
   (`notZip` kept, shared by backups and profile files); Minesweeper long press; an unreadable progress stops the game
   before it starts (`Playback.stopBy`) and writes nothing, Datajack's map and gallery stay shut with a note
   (`ScreenProblem.vue`). 2,490 tests, typecheck, lint 0, 15 checks pass. CHANGELOG lines added. Z1–Z3 complete.
+- Release 3.13.0, steps 2–6 (2026-12-19): all web checks (1,255 steps) and all desktop checks pass after Z1–Z3
+  (a first run's sample-knee-deep stuck-detector failure passed twice alone: load from parallel agents). French
+  reread (d9f6bdf): 24 strings (no « de » before a name, tense, calques, ICU `one`, « sésame »); left for the
+  maintainer: « ajout de Aube » in the install report, PgUp names between apps, two "Move to Definitions"
+  wordings, « {gameName} progression » file name.
