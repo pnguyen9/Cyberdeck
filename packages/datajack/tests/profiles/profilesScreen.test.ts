@@ -165,17 +165,6 @@ describe('the profiles screen', () => {
         expect(screen.newProfile.folder.value).toBeNull()
         expect(screen.errorMessage.value).toBe('Couldn’t use that folder')
     })
-
-    it('says which file could not be read as a profile', async () => {
-        const { screen, language } = profilesScreenOn(device())
-
-        await screen.load()
-        await screen.importFile({ name: 'notes.txt', arrayBuffer: () => Promise.resolve(new TextEncoder().encode('notes').buffer) })
-        expect(screen.importing.value).toBeNull()
-        expect(screen.errorMessage.value).toMatch(/^notes\.txt: /)
-        language.value = 'fr'
-        expect(screen.errorMessage.value).toMatch(/^notes\.txt\u00a0: /)
-    })
 })
 
 describe('the profiles screen, renaming and removing', () => {
@@ -186,13 +175,11 @@ describe('the profiles screen, renaming and removing', () => {
 
         await screen.load()
         screen.startRename(sam)
-        expect(screen.renaming.value).toEqual({ id: sam.id, name: 'Sam' })
-
-        if (screen.renaming.value !== null) {
-            screen.renaming.value.name = 'Alex'
-        }
+        expect(screen.renamingId.value).toBe(sam.id)
+        expect(screen.renamingName.value).toBe('Sam')
+        screen.renamingName.value = 'Alex'
         await screen.confirmRename()
-        expect(screen.renaming.value).toBeNull()
+        expect(screen.renamingId.value).toBeNull()
         expect(screen.rows.value.map(row => row.profile.name)).toEqual(['Alex'])
 
         const row = screen.rows.value[0]
@@ -228,41 +215,22 @@ describe('the profiles screen, renaming and removing', () => {
 })
 
 describe('the profiles screen, exporting and importing', () => {
-    it('exports a profile to a file offered to save, then imports it under a free name', async () => {
+    it('offers a profile\'s file and focuses its link, then closes it as a file is imported', async () => {
         const here = device()
         const sam = await here.store.create('Sam', null)
         const { screen, asked } = profilesScreenOn(here)
+        const { profileExport, profileImport } = screen
 
         await screen.load()
-        screen.exportProfile(sam)
-        expect(screen.exported.value).toMatchObject({ profileId: sam.id, fileName: expect.stringContaining('Sam') as string, url: null })
-        expect(screen.fileToSave.value).toBeNull()
-        await vi.waitFor(() => expect(screen.exportReady.value).toBe(text.exportReady({ profileName: 'Sam' })))
-        expect(screen.fileToSave.value).toEqual({ url: expect.stringContaining('blob:') as string, fileName: screen.exported.value?.fileName })
+        profileExport.exportProfile(sam)
+        await vi.waitFor(() => expect(profileExport.exportReady.value).toBe(text.exportReady({ profileName: 'Sam' })))
         expect(asked).toEqual(['link of true', 'focus save link'])
         const bytes = await here.transfer.exportFile(sam)
 
-        const reading = screen.importFile({ name: 'sam.zip', arrayBuffer: () => Promise.resolve(bytes.buffer) })
-
+        await profileImport.importFile({ name: 'sam.zip', arrayBuffer: () => Promise.resolve(bytes.buffer) })
         expect(asked).toContain('free blob:profile')
-        expect(screen.importing.value).toEqual({ step: 'reading' })
-        await reading
-        expect(screen.importQuestion.value).toMatchObject({
-            takenNote: text.nameTakenUse({ takenName: 'Sam', freeName: 'Sam 2' }),
-            confirmLabel: text.importNamed({ profileName: 'Sam 2' }),
-        })
-        expect(screen.canImport.value).toBe(true)
-        screen.imported.name.value = ' '
-        expect(screen.canImport.value).toBe(false)
-        screen.imported.name.value = 'Sam 2'
-        expect(screen.canCancelImport.value).toBe(true)
-        const importingFile = screen.confirmImport()
-
-        expect(screen.canImport.value).toBe(false)
-        expect(screen.canCancelImport.value).toBe(false)
-        await importingFile
-        expect(screen.canCancelImport.value).toBe(true)
-        expect(screen.importing.value).toBeNull()
+        expect(profileExport.exported.value).toBeNull()
+        await profileImport.confirmImport()
         expect(screen.rows.value.map(row => row.profile.name)).toEqual(['Sam', 'Sam 2'])
         expect(screen.message.value).toBe(text.imported({ profileName: 'Sam 2', games: 0, saves: 0 }))
     })

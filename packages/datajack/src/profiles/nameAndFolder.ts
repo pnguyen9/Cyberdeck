@@ -1,5 +1,5 @@
 import type { Locale } from '@cyberdeck/stage'
-import { ref, watch } from 'vue'
+import { ref, shallowReadonly, watch } from 'vue'
 import type { ProfileStore } from '../model/profileStore'
 
 export interface NameAndFolderDependencies {
@@ -49,5 +49,5 @@ export function useNameAndFolder(dependencies: NameAndFolderDependencies) {
         }
     }
 
-    return { name, folder, defaultFolder, pickFolder }
+    return { name, folder, defaultFolder: shallowReadonly(defaultFolder), pickFolder }
 }

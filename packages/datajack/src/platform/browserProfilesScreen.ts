@@ -1,4 +1,5 @@
-import type { PickedProfileFile, ProfilesScreen, ProfilesScreenElements } from '../profiles/useProfilesScreen'
+import type { PickedProfileFile } from '../profiles/useProfileImport'
+import type { ProfilesScreen, ProfilesScreenElements } from '../profiles/useProfilesScreen'
 import { browserLibraryPageFiles } from './browserLibraryScreen'
 
 /** The profiles screen as the browser draws it, over the view's elements. */

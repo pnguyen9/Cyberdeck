@@ -1,22 +1,15 @@
 import type { Locale, NextFrame } from '@cyberdeck/stage'
-import { computed, nextTick, onScopeDispose, ref, shallowRef } from 'vue'
-import { freeProfileName, profileNameProblem } from '../../shared/profileNames'
+import { computed, ref, shallowReadonly, shallowRef } from 'vue'
 import type { Messages } from '../i18n/messages'
-import {
-    describeProfilesProblem,
-    describeProfilesReport,
-    exportReadySentence,
-    fileHoldsSentence,
-    newProfileHint as newProfileHintOf,
-    removeQuestionSentence,
-} from '../i18n/profileSentences'
+import { newProfileHint as newProfileHintOf, removeQuestionSentence } from '../i18n/profileSentences'
 import { useNameAndFolder } from './nameAndFolder'
 import { usePinAsk } from './pinAsk'
-import { profileFileName, readProfileFile, type ProfileContents } from '../model/profileFile'
 import type { ProfileTransfer } from './profileTransfer'
+import { useProfileExport, type ProfileFileLinks } from './useProfileExport'
+import { useProfileImport } from './useProfileImport'
+import { useProfilesStatus } from './useProfilesStatus'
 import type { ProfileLocks } from '../model/profileLocks'
-import type { ProfilesProblem, ProfilesReport } from '../model/profileReports'
-import { SaveFolderTakenError, type Profile, type ProfileList, type ProfileStore } from '../model/profileStore'
+import type { Profile, ProfileList, ProfileStore } from '../model/profileStore'
 
 /** The profiles screen as drawn: what the keyboard's focus goes to. */
 export interface ProfilesScreen {
@@ -34,18 +27,6 @@ export interface ProfilesScreenElements {
 
 /** Makes the profiles screen over the view's elements. */
 export type ProfilesScreenFactory = (elements: ProfilesScreenElements) => ProfilesScreen
-
-/** Addresses the page offers a profile file at, for the player to save it. */
-export interface ProfileFileLinks {
-    urlOf: (bytes: Uint8Array<ArrayBuffer>) => string
-    free: (url: string) => void
-}
-
-/** A profile file the player picked, as the page reads it. */
-export interface PickedProfileFile {
-    name: string
-    arrayBuffer: () => Promise<ArrayBuffer>
-}
 
 export interface ProfilesScreenDependencies {
     store: ProfileStore
@@ -71,52 +52,44 @@ export interface ProfileRow {
     removeQuestion: string
 }
 
-/** The profile file being made, then offered to save, with the profile it belongs to. `url` is set once it is made. */
-export interface ExportedFile {
-    profileId: string
-    fileName: string
-    url: string | null
-}
-
-/**
- * A profile file read, checked whole before anything changes, then imported as a new profile under
- * the name the player confirms: the file's, or a free one when another profile has it.
- */
-export type Importing =
-    | { step: 'reading' }
-    | { step: 'name'; contents: ProfileContents; fileName: string; taken: { name: string; freeName: string } | null }
-
-/** The profile file to save, once it is made: null while the export panel says it is being made. */
-function fileReadyToSave(exported: ExportedFile | null): { url: string; fileName: string } | null {
-    return exported?.url == null ? null : { url: exported.url, fileName: exported.fileName }
-}
-
 /**
  * The profiles of the device and what is done with them: choosing one to play as, creating,
  * renaming, moving its saves, exporting, importing and removing, each guarded by the profile's PIN
  * when it has one, and the message saying how the last of these went.
  */
 export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
-    const { store, locks, transfer, locale, messages, describeError, screen, fileLinks } = dependencies
+    const { store, locks, transfer, locale, messages, screen } = dependencies
     /** A profile with a PIN asks for it before opening, and before being renamed, moved, exported or removed. */
     const pinAsk = usePinAsk(locks)
     const { withPin } = pinAsk
+    const status = useProfilesStatus(dependencies)
+    const { attempt, refusesName, report, tell } = status
 
     const list = ref<ProfileList>({ profiles: [], lastUsedId: null })
-    const isLoaded = ref(false)
-    const problem = shallowRef<ProfilesProblem | null>(null)
-    const lastReport = shallowRef<ProfilesReport | null>(null)
-    const errorMessage = computed(() => problem.value === null ? null : describeProfilesProblem(messages(), problem.value, describeError))
-    const message = computed(() => lastReport.value === null ? null : describeProfilesReport(messages(), lastReport.value))
-    /** Says what went wrong: a folder the desktop refused by its code, any other error by `describeError`. */
-    const report = (error: unknown) => void (problem.value = error instanceof SaveFolderTakenError ? { kind: 'folderTaken' } : { kind: 'failed', error })
+    const profiles = () => list.value.profiles
+    const isLoaded = shallowRef(false)
     const newProfile = useNameAndFolder({ store, locale, report })
-    const renaming = ref<{ id: string; name: string } | null>(null)
-    const removingId = ref<string | null>(null)
-    const exported = shallowRef<ExportedFile | null>(null)
-    const importing = shallowRef<Importing | null>(null)
-    const isImporting = ref(false)
-    const imported = useNameAndFolder({ store, locale, report })
+    const renamingId = shallowRef<string | null>(null)
+    /** The name typed for the profile being renamed. */
+    const renamingName = ref('')
+    const removingId = shallowRef<string | null>(null)
+
+    async function refresh() {
+        list.value = await store.list()
+    }
+
+    const profileExport = useProfileExport({
+        ...dependencies,
+        profiles,
+        withPin: (profile, action) => {
+            withPin(profile, 'confirm', action)
+        },
+        status,
+        focusSaveLink: () => {
+            screen.focusSaveLink()
+        },
+    })
+    const profileImport = useProfileImport({ ...dependencies, profiles, refresh, closeExport: profileExport.closeExport, status })
 
     const rows = computed(() => list.value.profiles.map((profile): ProfileRow => ({
         profile,
@@ -127,63 +100,12 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
     const hasProfiles = computed(() => list.value.profiles.length > 0)
     /** A profile is created once it has a name. */
     const canCreate = computed(() => newProfile.name.value.trim() !== '')
-    /** A profile file is imported once its profile has a name, and not again while it imports. */
-    const canImport = computed(() => imported.name.value.trim() !== '' && !isImporting.value)
-    /** An import is cancelled before it starts, not while it runs. */
-    const canCancelImport = computed(() => !isImporting.value)
     const newProfileTitle = computed(() => hasProfiles.value ? messages().newProfile : messages().createYourProfile)
     /** What a profile is, said before the first one is created. */
     const newProfileHint = computed(() => hasProfiles.value ? null : newProfileHintOf(messages(), store.choosesSaveFolder))
-    const fileToSave = computed(() => fileReadyToSave(exported.value))
-    /** What the profile file made holds, once it is made. */
-    const exportReady = computed(() => {
-        const profile = list.value.profiles.find(candidate => candidate.id === exported.value?.profileId)
 
-        return fileToSave.value === null || profile === undefined ? null : exportReadySentence(messages(), profile.name, locks.isLocked(profile.id))
-    })
-    /** What the file read holds, and the name it is imported under. */
-    const importQuestion = computed(() => {
-        const shown = importing.value
-
-        return shown?.step !== 'name' ? null : {
-            holds: fileHoldsSentence(messages(), shown.fileName, shown.contents.exportedAt, locale()),
-            takenNote: shown.taken === null ? null : messages().nameTakenUse({ takenName: shown.taken.name, freeName: shown.taken.freeName }),
-            confirmLabel: messages().importNamed({ profileName: imported.name.value.trim() || shown.fileName }),
-        }
-    })
-
-    async function refresh() {
-        list.value = await store.list()
-    }
-
-    function clearMessages() {
-        problem.value = null
-        lastReport.value = null
-    }
-
-    /** Runs a change, showing the player its error. */
-    async function attempt(change: () => Promise<void>) {
-        clearMessages()
-
-        try {
-            await change()
-        } catch (error) {
-            report(error)
-        }
-    }
-
-    /**
-     * Refuses by its code a name the store would refuse in English: blank, too long or taken. True
-     * when refused. The folder is the store's to refuse, as only the desktop compares folders.
-     */
-    function refusesName(name: string, otherProfiles: readonly Profile[]): boolean {
-        const refusal = profileNameProblem(name, otherProfiles.map(other => other.name))
-
-        if (refusal !== null) {
-            problem.value = { kind: 'nameRefused', problem: refusal, name: name.trim() }
-        }
-        return refusal !== null
-    }
+    /** The names of the profiles listed but the one given. */
+    const namesBut = (profileId: string | null) => profiles().filter(other => other.id !== profileId).map(other => other.name)
 
     function choose(profile: Profile) {
         withPin(profile, 'enter', () => attempt(async () => {
@@ -212,7 +134,7 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
 
     function create() {
         return attempt(async () => {
-            if (refusesName(newProfile.name.value, list.value.profiles)) {
+            if (refusesName(newProfile.name.value, namesBut(null))) {
                 return
             }
             const profile = await store.create(newProfile.name.value, newProfile.folder.value)
@@ -223,24 +145,27 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
 
     function startRename(profile: Profile) {
         withPin(profile, 'confirm', () => {
-            renaming.value = { id: profile.id, name: profile.name }
+            renamingName.value = profile.name
+            renamingId.value = profile.id
         })
     }
 
-    const cancelRename = () => void (renaming.value = null)
+    const cancelRename = () => void (renamingId.value = null)
 
     function confirmRename() {
-        const target = renaming.value
+        const id = renamingId.value
 
-        if (target === null) {
+        if (id === null) {
             return
         }
+        const name = renamingName.value
+
         return attempt(async () => {
-            if (refusesName(target.name, list.value.profiles.filter(other => other.id !== target.id))) {
+            if (refusesName(name, namesBut(id))) {
                 return
             }
-            await store.rename(target.id, target.name)
-            renaming.value = null
+            await store.rename(id, name)
+            renamingId.value = null
             await refresh()
         })
     }
@@ -255,93 +180,8 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
             const change = await store.changeSaveFolder(profile.id, folder)
 
             await refresh()
-            lastReport.value = { kind: 'folderChanged', profileName: profile.name, folder, moved: change.moved, keptInNewFolder: change.keptInNewFolder }
+            tell({ kind: 'folderChanged', profileName: profile.name, folder, moved: change.moved, keptInNewFolder: change.keptInNewFolder })
         }))
-    }
-
-    function closeExport() {
-        if (exported.value?.url != null) {
-            fileLinks.free(exported.value.url)
-        }
-        exported.value = null
-    }
-    onScopeDispose(closeExport)
-
-    /** A profile with a PIN asks for it before its file is made: the file holds its saves, readable by anyone. */
-    function exportProfile(profile: Profile) {
-        withPin(profile, 'confirm', async () => {
-            closeExport()
-            clearMessages()
-            const shown: ExportedFile = { profileId: profile.id, fileName: profileFileName(profile.name, locale()), url: null }
-
-            exported.value = shown
-
-            try {
-                const url = fileLinks.urlOf(await transfer.exportFile(profile))
-
-                if (exported.value === shown) {
-                    exported.value = { ...shown, url }
-                    await nextTick()
-                    screen.focusSaveLink()
-                } else {
-                    fileLinks.free(url)
-                }
-            } catch (error) {
-                exported.value = null
-                problem.value = { kind: 'exportFailed', profileName: profile.name, error }
-            }
-        })
-    }
-
-    /** The file picked, read and checked before the player names the profile it brings. */
-    async function importFile(file: PickedProfileFile | undefined) {
-        if (file === undefined) {
-            return
-        }
-        closeExport()
-        clearMessages()
-        importing.value = { step: 'reading' }
-
-        try {
-            const contents = await readProfileFile(new Uint8Array(await file.arrayBuffer()))
-
-            await refresh()
-            const fileName = contents.profile.name.trim()
-            const freeName = freeProfileName(fileName, list.value.profiles.map(profile => profile.name))
-
-            imported.name.value = freeName
-            imported.folder.value = null
-            importing.value = { step: 'name', contents, fileName, taken: freeName === fileName ? null : { name: fileName, freeName } }
-        } catch (error) {
-            importing.value = null
-            problem.value = { kind: 'fileError', fileName: file.name, error }
-        }
-    }
-
-    const cancelImport = () => void (importing.value = null)
-
-    function confirmImport() {
-        const shown = importing.value
-
-        if (shown?.step !== 'name') {
-            return
-        }
-        return attempt(async () => {
-            isImporting.value = true
-
-            try {
-                if (refusesName(imported.name.value, list.value.profiles)) {
-                    return
-                }
-                const outcome = await transfer.importFile(shown.contents, imported.name.value, imported.folder.value)
-
-                importing.value = null
-                await refresh()
-                lastReport.value = { kind: 'imported', profileName: outcome.profile.name, games: outcome.games, saves: outcome.saves }
-            } finally {
-                isImporting.value = false
-            }
-        })
     }
 
     function askRemove(profile: Profile) {
@@ -357,7 +197,7 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
             await transfer.remove(profile)
             removingId.value = null
             await refresh()
-            lastReport.value = { kind: 'removed', profileName: profile.name }
+            tell({ kind: 'removed', profileName: profile.name })
         })
     }
 
@@ -365,26 +205,20 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
         pinAsked: pinAsk.asked,
         pinDone: pinAsk.pinDone,
         pinClosed: pinAsk.pinClosed,
-        isLoaded,
+        isLoaded: shallowReadonly(isLoaded),
         rows,
         hasProfiles,
         newProfile,
         newProfileTitle,
         newProfileHint,
         canCreate,
-        renaming,
-        removingId,
-        exported,
-        fileToSave,
-        exportReady,
-        importing,
-        isImporting,
-        imported,
-        importQuestion,
-        canImport,
-        canCancelImport,
-        errorMessage,
-        message,
+        renamingId: shallowReadonly(renamingId),
+        renamingName,
+        removingId: shallowReadonly(removingId),
+        profileExport,
+        profileImport,
+        errorMessage: status.errorMessage,
+        message: status.message,
         load,
         choose,
         create,
@@ -392,11 +226,6 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
         cancelRename,
         confirmRename,
         changeFolder,
-        exportProfile,
-        closeExport,
-        importFile,
-        cancelImport,
-        confirmImport,
         askRemove,
         cancelRemove,
         confirmRemove,

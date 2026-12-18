@@ -48,22 +48,10 @@ const profiles = useProfilesScreen({
     nextFrame: usePageTime().nextFrame,
 })
 const { pinAsked, pinDone, pinClosed, isLoaded, rows, hasProfiles, newProfile, newProfileTitle, newProfileHint, canCreate } = profiles
-const {
-    renaming,
-    removingId,
-    exported,
-    fileToSave,
-    exportReady,
-    importing,
-    imported,
-    importQuestion,
-    canImport,
-    canCancelImport,
-    errorMessage,
-    message,
-} = profiles
-const { choose, create, startRename, cancelRename, confirmRename, changeFolder, exportProfile, closeExport } = profiles
-const { importFile, cancelImport, confirmImport, askRemove, cancelRemove, confirmRemove } = profiles
+const { renamingId, renamingName, removingId, errorMessage, message } = profiles
+const { choose, create, startRename, cancelRename, confirmRename, changeFolder, askRemove, cancelRemove, confirmRemove } = profiles
+const { exported, fileToSave, exportReady, exportProfile, closeExport } = profiles.profileExport
+const { importing, imported, importQuestion, canImport, canCancelImport, importFile, cancelImport, confirmImport } = profiles.profileImport
 const { name: newName, folder: newFolder, defaultFolder: newDefaultFolder } = newProfile
 const { name: importName, folder: importFolder, defaultFolder: importDefaultFolder } = imported
 
@@ -100,12 +88,12 @@ function importChosen(event: Event) {
                     :class="{ 'last-used': isLastUsed }"
                 >
                     <form
-                        v-if="renaming?.id === profile.id"
+                        v-if="renamingId === profile.id"
                         class="inline-form"
                         @submit.prevent="confirmRename"
                     >
                         <input
-                            v-model="renaming.name"
+                            v-model="renamingName"
                             class="text-input"
                             :maxlength="MAXIMUM_PROFILE_NAME_LENGTH"
                             :aria-label="text.newName"

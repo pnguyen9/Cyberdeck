@@ -1,7 +1,9 @@
 import { injectProvided, INSIDE_APP } from '@cyberdeck/stage'
 import { provide, type InjectionKey } from 'vue'
 import type { PinScreenFactory } from './usePinDialog'
-import type { PickedProfileFile, ProfileFileLinks, ProfilesScreenFactory } from './useProfilesScreen'
+import type { ProfileFileLinks } from './useProfileExport'
+import type { PickedProfileFile } from './useProfileImport'
+import type { ProfilesScreenFactory } from './useProfilesScreen'
 
 /** What the profiles' views draw on, given by the application's root. */
 export interface ProfileSurroundings {
