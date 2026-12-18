@@ -121,6 +121,7 @@ All clear! Every safe cell opened, in {Took} seconds.
 [end]
 [end]
 [choice: Cell grid {Columns} × {Rows} from Shown with tile, edge to edge]
+> Pick any cell to go on
 [choice: Again]
 > Another board = Yes
 > Stop here = No
