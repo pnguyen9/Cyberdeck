@@ -34,7 +34,7 @@ describe('folderNodeOf', () => {
 })
 
 describe('folderGraphOf', () => {
-    const folderOf = (file) => folderNodeOf(file, ['src'])
+    const sourceRoots = ['src']
 
     it('joins the files of a folder and leaves out imports inside it', () => {
         const fileGraph = graphOf({
@@ -44,7 +44,7 @@ describe('folderGraphOf', () => {
             'src/upper/fourth.ts': [],
         })
 
-        assert.deepEqual(folderGraphOf(fileGraph, folderOf), graphOf({ 'src/lower': [], 'src/upper': ['src/lower'] }))
+        assert.deepEqual(folderGraphOf(fileGraph, sourceRoots), graphOf({ 'src/lower': [], 'src/upper': ['src/lower'] }))
     })
 
     it('finds a folder loop that no file loop shows', () => {
@@ -56,6 +56,6 @@ describe('folderGraphOf', () => {
         })
 
         assert.deepEqual(cyclesIn(fileGraph), [])
-        assert.deepEqual(cyclesIn(folderGraphOf(fileGraph, folderOf)), [['src/lower', 'src/upper']])
+        assert.deepEqual(cyclesIn(folderGraphOf(fileGraph, sourceRoots)), [['src/lower', 'src/upper']])
     })
 })

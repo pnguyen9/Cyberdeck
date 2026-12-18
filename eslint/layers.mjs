@@ -1,6 +1,6 @@
 import fs from 'node:fs'
 import path from 'node:path'
-import { repositoryRoot } from './repositoryRoot.mjs'
+import { isCodeFile, PACKAGE_SCOPE, packagesIn, repositoryRoot, SOURCE_FOLDERS } from '../scripts/repositoryLayout.mjs'
 
 /**
  * Import boundaries, type-only imports counted unless an entry says otherwise. ESLint keeps one set of
@@ -10,13 +10,22 @@ import { repositoryRoot } from './repositoryRoot.mjs'
  * import cycle, dynamic imports included.
  */
 
-/** Each package and the packages it may import; the two applications never import each other. */
-const PACKAGE_IMPORTS = {
-    core: [],
-    stage: ['core'],
-    desktop: ['core'],
-    cyberdeck: ['core', 'stage', 'desktop'],
-    datajack: ['core', 'stage', 'desktop'],
+const APPLICATIONS = ['cyberdeck', 'datajack']
+
+/** Each package and the packages it may import: the workspace packages its manifest depends on. */
+const PACKAGE_IMPORTS = Object.fromEntries(packagesIn(repositoryRoot).map(({ folderName, manifest }) => {
+    const dependencies = Object.keys({ ...manifest.dependencies, ...manifest.devDependencies })
+
+    return [folderName, dependencies.filter((name) => name.startsWith(PACKAGE_SCOPE)).map((name) => name.slice(PACKAGE_SCOPE.length))]
+}))
+
+/** The two applications never import each other. */
+function checkApplicationsApart() {
+    for (const application of APPLICATIONS) {
+        const others = PACKAGE_IMPORTS[application].filter((imported) => APPLICATIONS.includes(imported))
+
+        if (others.length > 0) throw new Error(`eslint/layers.mjs: ${application} depends on ${others.join(', ')}; the applications never import each other.`)
+    }
 }
 
 /**
@@ -54,8 +63,6 @@ const LAYERS = {
 
 /** The loose files of `src/` that may import Vue components: the entry that exports them and the one that mounts the app. */
 const ROOTS_IMPORTING_VUE = ['index.ts', 'main.ts']
-
-const SOURCE_FOLDERS = ['src', 'electron', 'shared']
 
 const testHelpers = { name: '@cyberdeck/stage/testing', message: 'Test helpers are for tests only.' }
 
@@ -137,7 +144,7 @@ function blocksFor(filesOf, patterns, paths) {
 function checkEveryFolderPlaced(packageName) {
     const sourceRoot = path.join(repositoryRoot, 'packages', packageName, 'src')
     const placed = new Set(LAYERS[packageName].flat())
-    const holdsCode = (folder) => fs.readdirSync(path.join(sourceRoot, folder)).some((name) => /\.(?:ts|vue)$/.test(name))
+    const holdsCode = (folder) => fs.readdirSync(path.join(sourceRoot, folder)).some(isCodeFile)
     const folders = fs.readdirSync(sourceRoot, { recursive: true, withFileTypes: true })
         .filter((entry) => entry.isDirectory())
         .map((entry) => path.relative(sourceRoot, path.join(entry.parentPath, entry.name)).split(path.sep).join('/'))
@@ -165,5 +172,7 @@ function packageBlocks(packageName) {
         ...folderBlocks,
     ]
 }
+
+checkApplicationsApart()
 
 export default Object.keys(PACKAGE_IMPORTS).flatMap(packageBlocks)

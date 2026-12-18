@@ -1,4 +1,4 @@
-import { repositoryRoot } from './repositoryRoot.mjs'
+import { repositoryRoot } from '../scripts/repositoryLayout.mjs'
 
 // Every TypeScript project in the repository: the type-aware rules read each file through the one that includes it.
 const typeScriptProjects = [

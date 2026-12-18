@@ -15,9 +15,13 @@ export function folderNodeOf(file, sourceRoots) {
     return sourceRoots.includes(folder) ? file : folder
 }
 
-/** The folder graph of a file graph: an edge between two folders when a file of one imports a file of the other. */
-export function folderGraphOf(fileGraph, folderOf) {
+/**
+ * The folder graph of a file graph: an edge between two folders when a file of one imports a file of the other, the
+ * loose files of the source roots counting as nodes of their own.
+ */
+export function folderGraphOf(fileGraph, sourceRoots) {
     const folderGraph = new Map()
+    const folderOf = (file) => folderNodeOf(file, sourceRoots)
 
     for (const [file, imported] of fileGraph) {
         const from = folderOf(file)
@@ -71,7 +75,7 @@ export function cyclesIn(graph) {
             group.push(member)
         } while (member !== node)
 
-        const importsItself = [...(graph.get(node) ?? [])].includes(node)
+        const importsItself = graph.get(node)?.has(node) === true
 
         if (group.length > 1 || importsItself) cycles.push(group.sort())
     }

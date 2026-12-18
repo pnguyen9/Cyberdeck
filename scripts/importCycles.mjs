@@ -1,12 +1,10 @@
-import path from 'node:path'
-import { cyclesIn, folderGraphOf, folderNodeOf } from './importGraph.mjs'
+import { cyclesIn, folderGraphOf } from './importGraph.mjs'
+import { repositoryRoot } from './repositoryLayout.mjs'
 import { readImportGraph, sourceRootsOf } from './sourceImports.mjs'
 
 // Part of `npm run lint`: fails when files, or the folders holding them, import each other in a loop.
-const repositoryRoot = path.resolve(import.meta.dirname, '..')
 const fileGraph = readImportGraph(repositoryRoot)
-const sourceRoots = sourceRootsOf(repositoryRoot)
-const folderGraph = folderGraphOf(fileGraph, (file) => folderNodeOf(file, sourceRoots))
+const folderGraph = folderGraphOf(fileGraph, sourceRootsOf(repositoryRoot))
 const report = (kind, cycles) => cycles.map((group) => `${kind} import cycle: ${group.join(', ')}`)
 const problems = [...report('File', cyclesIn(fileGraph)), ...report('Folder', cyclesIn(folderGraph))]
 

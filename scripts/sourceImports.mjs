@@ -1,6 +1,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import ts from 'typescript'
+import { isCodeFile, PACKAGE_SCOPE, packagesIn, SOURCE_FOLDERS } from './repositoryLayout.mjs'
 
 /**
  * Reads the import graph of the packages' source files from disk: every `import`, `import type`, `export … from` and
@@ -8,11 +9,7 @@ import ts from 'typescript'
  * packages' `exports`. Imports of outside packages are left out.
  */
 
-/** The folders of a package that hold code the applications run; tests and build configuration stay out. */
-export const SOURCE_FOLDERS = ['src', 'electron', 'shared']
-
 const SCRIPT_BLOCK = /<script\b[^>]*>([\s\S]*?)<\/script>/g
-const PACKAGE_SCOPE = '@cyberdeck/'
 
 function sourceFilesIn(folder) {
     if (!fs.existsSync(folder)) return []
@@ -20,7 +17,7 @@ function sourceFilesIn(folder) {
         const entryPath = path.join(folder, entry.name)
 
         if (entry.isDirectory()) return sourceFilesIn(entryPath)
-        return /\.(?:ts|vue)$/.test(entry.name) ? [entryPath] : []
+        return isCodeFile(entry.name) ? [entryPath] : []
     })
 }
 
@@ -30,29 +27,23 @@ function scriptOf(file) {
     return file.endsWith('.vue') ? [...text.matchAll(SCRIPT_BLOCK)].map(([, script]) => script).join('\n') : text
 }
 
-function existingFile(candidate) {
+/** The source file a relative specifier names, written with or without its extension, or as its folder's `index.ts`. */
+function sourceFileOf(candidate, sourceFiles) {
     const withoutJs = candidate.replace(/\.js$/, '')
-    const candidates = [candidate, `${withoutJs}.ts`, `${candidate}.ts`, `${candidate}.vue`, path.join(candidate, 'index.ts')]
+    const candidates = [candidate, `${withoutJs}.ts`, `${candidate}.vue`, path.join(candidate, 'index.ts')]
 
-    return candidates.find((option) => fs.statSync(option, { throwIfNoEntry: false })?.isFile() === true)
+    return candidates.find((option) => sourceFiles.has(option))
 }
 
 /** The entry files each `@cyberdeck/…` specifier names, from the packages' `exports`. */
-function packageEntries(repositoryRoot) {
+function packageEntries(packages) {
     const entries = new Map()
-    const packagesFolder = path.join(repositoryRoot, 'packages')
 
-    for (const packageName of fs.readdirSync(packagesFolder)) {
-        const manifestPath = path.join(packagesFolder, packageName, 'package.json')
-
-        if (!fs.existsSync(manifestPath)) continue
-
-        const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'))
-
+    for (const { folder, manifest } of packages) {
         for (const [subpath, target] of Object.entries(manifest.exports ?? {})) {
             const specifier = subpath === '.' ? manifest.name : `${manifest.name}/${subpath.slice(2)}`
 
-            entries.set(specifier, path.join(packagesFolder, packageName, target))
+            entries.set(specifier, path.join(folder, target))
         }
     }
 
@@ -61,15 +52,15 @@ function packageEntries(repositoryRoot) {
 
 /** The graph of every package's source files, keyed by paths relative to the repository root with `/` separators. */
 export function readImportGraph(repositoryRoot) {
-    const entries = packageEntries(repositoryRoot)
-    const packagesFolder = path.join(repositoryRoot, 'packages')
+    const packages = packagesIn(repositoryRoot)
+    const entries = packageEntries(packages)
+    const files = sourceRootsIn(packages).flatMap((sourceRoot) => sourceFilesIn(path.join(repositoryRoot, sourceRoot)))
+    const sourceFiles = new Set(files)
     const relative = (file) => path.relative(repositoryRoot, file).split(path.sep).join('/')
     const resolve = (specifier, importer) => {
-        if (specifier.startsWith('.')) return existingFile(path.resolve(path.dirname(importer), specifier))
+        if (specifier.startsWith('.')) return sourceFileOf(path.resolve(path.dirname(importer), specifier), sourceFiles)
         return specifier.startsWith(PACKAGE_SCOPE) ? entries.get(specifier) : undefined
     }
-    const files = fs.readdirSync(packagesFolder)
-        .flatMap((packageName) => SOURCE_FOLDERS.flatMap((folder) => sourceFilesIn(path.join(packagesFolder, packageName, folder))))
     const graph = new Map()
 
     for (const file of files) {
@@ -84,5 +75,9 @@ export function readImportGraph(repositoryRoot) {
 
 /** The folders whose loose files are each a node of their own in the folder graph: every package's source folders. */
 export function sourceRootsOf(repositoryRoot) {
-    return fs.readdirSync(path.join(repositoryRoot, 'packages')).flatMap((packageName) => SOURCE_FOLDERS.map((folder) => `packages/${packageName}/${folder}`))
+    return sourceRootsIn(packagesIn(repositoryRoot))
+}
+
+function sourceRootsIn(packages) {
+    return packages.flatMap(({ folderName }) => SOURCE_FOLDERS.map((folder) => `packages/${folderName}/${folder}`))
 }
