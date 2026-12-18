@@ -3,6 +3,15 @@
 ## 3.13.0 — unreleased
 
 ### Both applications
+- While the player types a code, the page that asks for it (a riddle, a door's clue) stays in the
+  text box with its speaker. The field asks for "your answer", and the Log says "right answer"
+  or "wrong answer".
+- A focused or pointed tile on an edge-to-edge grid shows a ring that stands out on any picture,
+  and the OK button of a name, number or code field shows a ring when focused.
+- Loading a save that leads into a loop shows that the story stopped, not a plain end.
+- An archive that is not a game says so in plain words, and which file to choose.
+- A game whose progress cannot be read stops before it starts and says why, and its progress is
+  never written over; in Datajack its map and gallery stay shut, with a note saying why.
 - The splash screen's hint to reload the page, shown if the application never starts, is written
   in English and in French, one line each.
 - A story comparing a list's size with a counter (`[if: Cards size < {Cut}]`) asks for Datajack
@@ -106,6 +115,7 @@
   sentence saying so, never leaving an unlocked profile.
 
 ### Samples
+- Minesweeper's introduction names the long press that flags a cell on a touch screen.
 - **Riddles**, a new minigame: a sphinx's two riddles, answered in your own words and retried in a
   loop, and a pass code that opens the gate once in a later game.
 - Minesweeper's cells touch, and the board it closes on says to pick any cell to go on.

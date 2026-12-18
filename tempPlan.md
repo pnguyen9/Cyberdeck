@@ -4197,3 +4197,10 @@ One line per task, added in the task's own commit.
   tied to its field (`aria-controls`, `aria-activedescendant`, labelled list). Tests, typecheck, lint 0, checks
   chips, docx, french, storyboard, storyboard-editing, storyboard-grid, editor-web pass (editor-web, storyboard-grid,
   chips extended). CHANGELOG lines added.
+- Z1 done (2026-12-19, eight commits up to 91d8795): resume clears the stop before restoring; CRC indexed read;
+  importEdits comment; splash from compiled messages (`@cyberdeck/stage/messages` through Vite's `runnerImport`);
+  focus rings on edge-to-edge tiles (4 px cyan, 8 px black) and the asked field's OK; a code asked keeps its page in
+  the text box (`PlayerScreen.codePage`), "answer" wording en+fr; `archive.notAGame` says what to choose
+  (`notZip` kept, shared by backups and profile files); Minesweeper long press; an unreadable progress stops the game
+  before it starts (`Playback.stopBy`) and writes nothing, Datajack's map and gallery stay shut with a note
+  (`ScreenProblem.vue`). 2,490 tests, typecheck, lint 0, 15 checks pass. CHANGELOG lines added. Z1–Z3 complete.
