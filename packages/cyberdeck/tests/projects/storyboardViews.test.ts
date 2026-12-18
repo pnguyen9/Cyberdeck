@@ -170,12 +170,27 @@ describe('story tree rows', () => {
             kind: 'condition',
             id: condition.id,
             endId: `${condition.id}/end`,
+            endText: '◆ end',
             branches: [
-                { id: condition.id, header: '◆ if Door is Open', nodes: [{ text: 'In.' }] },
-                { header: 'else', nodes: [{ text: 'Out.' }] },
+                { id: condition.id, header: '◆ if Door is Open', rows: [{ kind: 'page', text: 'In.' }], empty: null },
+                { header: 'else', rows: [{ kind: 'page', text: 'Out.' }], empty: null },
             ],
         })
-        expect(rows[3]).toMatchObject({ kind: 'loop', id: loop.id, endId: `${loop.id}/end`, nodes: [{ text: 'Again.' }, { type: 'break' }] })
+        expect(rows[3]).toMatchObject({
+            kind: 'loop',
+            id: loop.id,
+            header: words.loopUntilBreak,
+            endId: `${loop.id}/end`,
+            endText: words.backToStart,
+            rows: [{ kind: 'page', text: 'Again.' }, { kind: 'marker', symbol: '⤴' }],
+            empty: null,
+        })
+    })
+
+    it('says nothing is in a branch left empty', async () => {
+        const { rows } = await rowsOver(`${DOOR}[if: Door is Open]\n[else]\nOut.\n[end]`)
+
+        expect(rows[2]).toMatchObject({ kind: 'condition', branches: [{ rows: [], empty: words.nothing }, { empty: null }] })
     })
 
     it('marks entries focused, selected, open in the panel or never reached, and colours them by their branch', async () => {

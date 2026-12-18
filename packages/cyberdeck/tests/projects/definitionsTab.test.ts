@@ -44,7 +44,7 @@ async function definitionsTabOver(storyText: string, css = '') {
         describeProblem: problem => problemMessage(problem, 'en'),
         lineLabel: line => `Line ${String(line)}`,
         describeCssReason: why => cssReasonText(why, 'en'),
-        usedNowhere: kind => messagesIn('en').index.usedNowhere({ kind }),
+        usedNowhere: kind => messagesIn('en').common.usedNowhere({ kind }),
     }))
 
     return { definitions, model }

@@ -174,8 +174,6 @@ export function chordDescriber(locale: Locale): (chord: KeyChord) => string {
     }
 }
 
-export const describeChord = chordDescriber('en')
-
 /** The first keys of an action, as a hint beside it. Empty when it has none. */
 export function firstKeysOf(map: ShortcutMap, actionId: ShortcutId, locale: Locale): string {
     const first = map[actionId][0]

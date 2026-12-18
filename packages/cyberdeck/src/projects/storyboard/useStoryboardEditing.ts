@@ -15,6 +15,7 @@ import { vocabularyOf, withNewBranch } from '../../editing/tagText'
 import type { EditorNavigation } from '../session/editorNavigation'
 import type { ProjectModel } from '../session/projectModel'
 import type { OpenProject } from '../session/openProject'
+import type { ProblemLine } from '../session/problemLines'
 import type { StoryboardScreen } from './storyboardScreen'
 import { useStoryboardTextView } from './useStoryboardTextView'
 import type { BlockElement, EditableEntry, StoryboardView } from './storyboardTypes'
@@ -36,12 +37,6 @@ export interface StoryboardEditingDependencies
     messages: () => StoryboardEditingMessages
     describeProblem: (problem: ImportProblem) => string
     screen: Pick<StoryboardScreen, 'focusBoard' | 'focusEditor'>
-}
-
-/** A problem of the text open, as listed under it: what is wrong, worded, styled by its severity. */
-export interface WordedProblem {
-    severity: ImportProblem['severity']
-    text: string
 }
 
 /** A new block after the focus, as text to complete: an `[if]` and its `[else]`, ready for the condition. */
@@ -90,7 +85,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
                 editKnownNames.value
             ))
     /** The problems of the text open, worded, each with its severity. */
-    const editProblems = computed((): WordedProblem[] =>
+    const editProblems = computed((): Pick<ProblemLine, 'severity' | 'text'>[] =>
         (editPreview.value?.problems ?? []).map(problem => ({ severity: problem.severity, text: dependencies.describeProblem(problem) })))
     const editPageCount = computed(() =>
         editPreview.value?.result.chapters.flatMap(written => flattenNodes(written.nodes)).filter(node => node.type === 'page').length ?? 0)

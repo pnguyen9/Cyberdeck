@@ -55,17 +55,17 @@ export interface ProjectRow {
     deleteQuestion: string
 }
 
-/**
- * The list of projects and what starts one: created empty, from a sample or from a backup; the
- * questions before deleting a project or erasing what Cyberdeck keeps; and the message saying how
- * the last of these went.
- */
-
 /** Which of a game's preview data was erased, as the message saying so names it. */
 function erasedPart(erased: ErasedData): 'both' | 'saves' | 'progress' {
     if (erased.saves && erased.progress) return 'both'
     return erased.saves ? 'saves' : 'progress'
 }
+
+/**
+ * The list of projects and what starts one: created empty, from a sample or from a backup; the
+ * questions before deleting a project or erasing what Cyberdeck keeps; and the message saying how
+ * the last of these went.
+ */
 export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
     const { store, environment, previewSaves, loadSample, about, locale, messages, common, describeError, screen } = dependencies
 

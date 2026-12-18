@@ -7,9 +7,15 @@
  */
 
 import { messagesOf } from '@cyberdeck/stage/compiledMessages'
+import { LOCALES, type Locale } from '@cyberdeck/stage/locales'
 import { languages } from './generated/languages'
 import type { Messages } from './generated/messageTypes'
 
 export type { Messages }
 
 export const { languages: cyberdeckLanguages, messagesIn, useMessages } = messagesOf<Messages>(languages)
+
+/** A value made for each language of the editor, by its code. */
+export function inEveryLanguage<Value>(make: (locale: Locale) => Value): Readonly<Record<Locale, Value>> {
+    return Object.fromEntries(LOCALES.map(locale => [locale, make(locale)])) as Record<Locale, Value>
+}

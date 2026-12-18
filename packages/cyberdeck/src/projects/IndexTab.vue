@@ -12,6 +12,7 @@ import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 const locale = useLocale()
 const text = useCyberdeckMessages('index')
+const common = useCyberdeckMessages('common')
 const nameEntries = renderedElements(HTMLElement)
 const { indexScreen } = useEditorSurroundings()
 const {
@@ -35,6 +36,7 @@ const {
     ...useEditorNavigation(),
     locale: () => locale.value,
     messages: () => text.value,
+    common: () => common.value,
     words: () => storyWords[locale.value],
     screen: indexScreen(nameEntries.get),
 })

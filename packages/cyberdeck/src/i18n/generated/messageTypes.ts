@@ -51,6 +51,10 @@ export interface Messages {
         readonly kilobytes: (parameters: { readonly count: number }) => string
         /** The size of a file of a megabyte or more; {amount} is already written with one decimal, as the language writes it. */
         readonly megabytes: (parameters: { readonly amount: string | number }) => string
+        /** On a name nothing uses. {kind} is the kind of name, which words may agree with. */
+        readonly usedNowhere: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+        /** Before a problem: its line in the text. */
+        readonly line: (parameters: { readonly line: string | number }) => string
     }
     /** The frame of an open project: its header and tabs, and the question about changes not saved. */
     readonly editor: {
@@ -1579,8 +1583,6 @@ export interface Messages {
         readonly several: string
         /** How many places use a name. */
         readonly placeCount: (parameters: { readonly count: number }) => string
-        /** On a name nothing uses. {kind} is the kind of name, which words may agree with. */
-        readonly usedNowhere: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
         /** Where a name is declared; {place} names the chapter. {kind} is the kind of name, which words may agree with. */
         readonly declaredIn: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene"; readonly place: string | number }) => string
         /** A name declared in Definitions. {kind} is the kind of name, which words may agree with. */
@@ -1666,8 +1668,6 @@ export interface Messages {
         readonly endOfChapterSummaryWithoutHeadings: (parameters: { readonly pageCount: number }) => string
         /** What the import will make of scenes, listed. */
         readonly scenesSummary: (parameters: { readonly count: number; readonly names: string | number }) => string
-        /** Before a problem: its line in the text. */
-        readonly line: (parameters: { readonly line: string | number }) => string
         /** The button importing. */
         readonly import: string
         /** Under the problems that keep the text from being imported. */

@@ -1,31 +1,16 @@
 <script setup lang="ts">
-import type { StoredCondition, StoredNode, StoryboardEntry } from '@cyberdeck/core'
-import { computed } from 'vue'
-import { treeRows } from './storyboard/storyTree'
-import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
+import type { TreeRow } from './storyboard/storyTree'
 
 /**
  * A chapter read top to bottom, each condition opening one column per branch that join again at
  * its end: to check at a glance which scenes play on which path. Entries are those of the
  * storyboard, so that numbers, texts, focus and selection are the same in both views.
  */
-const props = defineProps<{
-    nodes: readonly StoredNode[]
-    entriesById: ReadonlyMap<string, StoryboardEntry>
-    focusedId: string | null
-    selectedIds: ReadonlySet<string>
-    /** The card whose text is open in the panel. */
-    editingId: string | null
-    unreachableIds: ReadonlySet<string>
+defineProps<{
+    rows: readonly TreeRow[]
     register: (entryId: string, element: unknown) => void
-    speakerName: (speakerId: string | null) => string | null
-    decisionName: (decisionId: string) => string
-    conditionText: (condition: StoredCondition) => string
-    branchColor: (branch: string) => string | undefined
 }>()
 const emit = defineEmits<{ pick: [entryId: string, event: MouseEvent] }>()
-const text = useCyberdeckMessages('storyboard')
-const rows = computed(() => treeRows(props.nodes, { entriesById: props.entriesById, state: props, labels: props, words: text.value }))
 </script>
 
 <template>
@@ -51,18 +36,18 @@ const rows = computed(() => treeRows(props.nodes, { entriesById: props.entriesBy
                         :aria-selected="row.classes.selected"
                         @click="emit('pick', row.id, $event)"
                     >
-                        {{ text.loopUntilBreak }}
+                        {{ row.header }}
                     </header>
                     <StoryTree
-                        v-if="row.nodes.length > 0"
-                        v-bind="props"
-                        :nodes="row.nodes"
+                        v-if="row.empty === null"
+                        :rows="row.rows"
+                        :register="register"
                         @pick="(entryId, event) => emit('pick', entryId, event)"
                     />
                     <p
                         v-else
                         class="nothing"
-                    >{{ text.nothing }}</p>
+                    >{{ row.empty }}</p>
                 </section>
                 <div
                     :id="`entry-${row.endId}`"
@@ -71,7 +56,7 @@ const rows = computed(() => treeRows(props.nodes, { entriesById: props.entriesBy
                     :class="row.endClasses"
                     @click="emit('pick', row.endId, $event)"
                 >
-                    {{ text.backToStart }}
+                    {{ row.endText }}
                 </div>
             </div>
             <div
@@ -97,15 +82,15 @@ const rows = computed(() => treeRows(props.nodes, { entriesById: props.entriesBy
                             {{ branch.header }}
                         </header>
                         <StoryTree
-                            v-if="branch.nodes.length > 0"
-                            v-bind="props"
-                            :nodes="branch.nodes"
+                            v-if="branch.empty === null"
+                            :rows="branch.rows"
+                            :register="register"
                             @pick="(entryId, event) => emit('pick', entryId, event)"
                         />
                         <p
                             v-else
                             class="nothing"
-                        >{{ text.nothing }}</p>
+                        >{{ branch.empty }}</p>
                     </section>
                 </div>
                 <div

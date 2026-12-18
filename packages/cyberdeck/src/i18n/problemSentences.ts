@@ -53,7 +53,7 @@ type ShapedMessage = (text: ProblemTexts, words: NamedProblemWords) => string
 
 /** The problems worded from something other than their subject and suggestion alone. */
 const SHAPED = {
-    emptyDialogue: (text, { subject }) => subject === '' ? text.emptyDialogue.blank : text.emptyDialogue.written({ subject }),
+    emptyDialogue: (text, words) => blankOrWritten(text.emptyDialogue, words),
     duplicateStyle: (text, words) => twiceOrElsewhere(text.duplicateStyle, words),
     duplicateDecision: (text, words) => twiceOrElsewhere(text.duplicateDecision, words),
     duplicateCounter: (text, words) => twiceOrElsewhere(text.duplicateCounter, words),
@@ -88,4 +88,9 @@ export function problemMessage(problem: ImportProblem, locale: Locale): string {
     const message: PlainMessage = text[problem.code as PlainCode]
 
     return typeof message === 'string' ? message : message(words)
+}
+
+/** Words each problem in the language `locale` gives at the time it is asked. */
+export function problemWording(locale: () => Locale): (problem: ImportProblem) => string {
+    return problem => problemMessage(problem, locale())
 }

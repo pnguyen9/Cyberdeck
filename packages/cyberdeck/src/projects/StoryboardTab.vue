@@ -19,8 +19,7 @@ import UnsavedQuestion from './UnsavedQuestion.vue'
 import { useUnsavedChanges } from './unsavedChanges'
 import StoryTree from './StoryTree.vue'
 import { useStoryboardTab } from './storyboard/useStoryboardTab'
-import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
-import { problemMessage } from '../i18n/problemSentences'
+import { useCyberdeckMessages, useProblemWording } from '../i18n/useCyberdeckMessages'
 
 const model = useProjectModel()
 const navigation = useEditorNavigation()
@@ -31,6 +30,7 @@ const { settings, change: changeSettings } = useEditorSettings()
 const locale = useLocale()
 const text = useCyberdeckMessages('storyboard')
 const common = useCyberdeckMessages('common')
+const indexText = useCyberdeckMessages('index')
 
 const board = ref<HTMLElement | null>(null)
 const storyLevel = ref<{ focus: () => void } | null>(null)
@@ -58,8 +58,9 @@ const { board: storyboard, editing: edits, moves, selection: selecting, labels, 
     shortcuts: () => shortcuts.value,
     keysOf,
     messages: () => text.value,
-    commonMessages: () => common.value,
-    describeProblem: problem => problemMessage(problem, locale.value),
+    common: () => common.value,
+    indexKinds: () => indexText.value.kindLabels,
+    describeProblem: useProblemWording(),
     screen,
 })
 const {
@@ -69,10 +70,8 @@ const {
     view,
     isPanelShown,
     isStoryLevel,
-    unreachableIds,
     chapterUnreachableCount,
     level,
-    entriesById,
     focusedId,
     hint,
     shownSelection,
@@ -81,7 +80,6 @@ const {
     focusedBlock,
     activeDescendantId,
     isFocusUnreached,
-    isEmptySlot,
     chapterTitle,
     hollowNote,
 } = storyboard
@@ -115,7 +113,7 @@ const {
 } = edits
 const { openElement, goTo, previewFocused, togglePanel } = selecting
 const { cutIdSet, dropTarget, moveToDefinitions, moveBranchFromGraph, drop, dropOnPath, endDrag } = moves
-const { branchColor, speakerName, decisionName, conditionText, namesInView, toolbarLabels, cardFaceOf, pathTitleOf, addPageText } = labels
+const { branchColor, conditionText, namesInView, toolbarLabels, cardFaceOf, pathTitleOf, addPageText, panelContent, chapterTree } = labels
 
 useUnsavedChanges(() => isEditChanged.value, askBeforeLeaving)
 onMounted(() => board.value?.focus())
@@ -239,17 +237,8 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
                 >
                     <StoryTree
                         v-if="view === 'tree'"
-                        :nodes="chapter.nodes"
-                        :entries-by-id="entriesById"
-                        :focused-id="focusedId"
-                        :selected-ids="selectedIds"
-                        :editing-id="editingId"
-                        :unreachable-ids="unreachableIds"
+                        :rows="chapterTree"
                         :register="elements.keep"
-                        :speaker-name="speakerName"
-                        :decision-name="decisionName"
-                        :condition-text="conditionText"
-                        :branch-color="branchColor"
                         @pick="onPick"
                     />
                     <StoryboardGrid
@@ -294,13 +283,12 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
                     :is-editing="editing !== null"
                     :focused-entry="focusedEntry"
                     :focused-block="focusedBlock"
-                    :is-empty-slot="isEmptySlot"
+                    :content="panelContent"
                     :is-focus-unreached="isFocusUnreached"
                     :selected-count="shownSelection.ids.length"
                     :hint="hint"
                     :names-in-view="namesInView"
                     :add-label="addPageText"
-                    :labels="labels"
                     :keys-of="keysOf"
                     @move-to-definitions="moveToDefinitions"
                     @open-scene="openStoryboard"

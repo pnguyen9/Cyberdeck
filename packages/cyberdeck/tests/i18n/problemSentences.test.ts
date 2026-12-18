@@ -2,7 +2,7 @@ import { GAUGE_COLORS, type ImportProblem, type ImportProblemCode } from '@cyber
 import type { Locale } from '@cyberdeck/stage'
 import { describe, expect, it } from 'vitest'
 import { cyberdeckLanguages, messagesIn } from '../../src/i18n/messages'
-import { problemMessage } from '../../src/i18n/problemSentences'
+import { problemMessage, problemWording } from '../../src/i18n/problemSentences'
 
 const locales = Object.keys(cyberdeckLanguages) as Locale[]
 const colors = GAUGE_COLORS.join(', ')
@@ -89,5 +89,18 @@ describe('problem messages naming a value given to a decision or a counter', () 
         expect(problemMessage(problem('counterNeedsNumber', { nameAndValue: { name: 'Peur', value: 'beaucoup' } }), 'fr')).toBe(
             'Peur est un compteur\u00a0: il contient des nombres, pas «\u00a0beaucoup\u00a0». [set] peut aussi tirer un nombre au hasard\u00a0: [set: Peur = random 1 6].',
         )
+    })
+})
+
+describe('problem wording', () => {
+    it('words each problem in the language it is asked in', () => {
+        let locale: Locale = 'en'
+        const describeProblem = problemWording(() => locale)
+        const unknown = problem('unclosedBracket')
+        const english = describeProblem(unknown)
+
+        locale = 'fr'
+        expect([english, describeProblem(unknown)]).toEqual([problemMessage(unknown, 'en'), problemMessage(unknown, 'fr')])
+        expect(english).not.toBe(problemMessage(unknown, 'fr'))
     })
 })

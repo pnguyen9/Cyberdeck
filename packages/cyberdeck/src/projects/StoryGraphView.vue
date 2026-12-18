@@ -4,7 +4,6 @@ import { useTemplateRef } from 'vue'
 import { storyWords } from '../i18n/storyWords'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './session/projectModel'
-import { boxName } from './storyGraph'
 import { useStoryGraph } from './useStoryGraph'
 import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
@@ -103,7 +102,7 @@ function onKeydown(event: KeyboardEvent) {
                         :class="[box.kind, { selected: box.id === selectedId }]"
                         tabindex="0"
                         role="button"
-                        :aria-label="boxName(box)"
+                        :aria-label="box.name"
                         :aria-pressed="box.id === selectedId"
                         @focus="storyGraph.bringIntoView(box)"
                         @keydown.enter.stop.prevent="storyGraph.selectFromKeyboard(box)"

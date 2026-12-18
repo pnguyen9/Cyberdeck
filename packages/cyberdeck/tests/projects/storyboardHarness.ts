@@ -109,7 +109,8 @@ export async function storyboardOver(storyText: string) {
         shortcuts: () => DEFAULT_SHORTCUTS,
         keysOf: () => 'Ctrl+V',
         messages: () => messagesIn(shownLocale.value).storyboard,
-        commonMessages: () => messagesIn(shownLocale.value).common,
+        common: () => messagesIn(shownLocale.value).common,
+        indexKinds: () => messagesIn(shownLocale.value).index.kindLabels,
         describeProblem: problem => problemMessage(problem, 'en'),
         screen,
     }))

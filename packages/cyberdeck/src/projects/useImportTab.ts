@@ -15,6 +15,7 @@ import type { Locale, ScheduledTask, Scheduler } from '@cyberdeck/stage'
 import { listText } from '@cyberdeck/stage/listText'
 import { computed, onScopeDispose, ref, watch, type Ref } from 'vue'
 import { languageLabel } from '../i18n/languageNames'
+import { joinSentences } from '../i18n/joinSentences'
 import { SAMPLE_STORIES } from '../importing/sampleStory'
 import type { PickedFile } from './givenFiles'
 import type { ImportDraft } from './importDraft'
@@ -59,7 +60,7 @@ export interface ImportTabDependencies extends Pick<ProjectModel, 'open' | 'proj
     layout: PageLayout
     locale: () => Locale
     messages: () => Messages['import']
-    common: () => Pick<Messages['common'], 'untitledChapter'>
+    common: () => Pick<Messages['common'], 'untitledChapter' | 'line'>
     words: () => StoryWords
     describeProblem: (problem: ImportProblem) => string
     /** Called once a text is imported, to show the story it went into. */
@@ -243,7 +244,7 @@ export function useImportTab(dependencies: ImportTabDependencies) {
 
         return sceneNames.length === 0 ? null : messages().scenesSummary({ names: listText(sceneNames, locale()), count: sceneNames.length })
     })
-    const problems = computed(() => problemLines(preview.value?.problems ?? [], dependencies.describeProblem, line => messages().line({ line })))
+    const problems = computed(() => problemLines(preview.value?.problems ?? [], dependencies.describeProblem, line => common().line({ line })))
     const errorsText = computed(() => {
         const errorCount = preview.value?.problems.filter(problem => problem.severity === 'error').length ?? 0
 
@@ -309,10 +310,9 @@ export function useImportTab(dependencies: ImportTabDependencies) {
         const { targetType, titles, chapterTitle, sceneNames, pageCount, importedLanguage, isShownNow } = imported
         const scenesPart = sceneNames.length === 0 ? '' : messages().scenesPart({ names: listText(sceneNames, locale()), count: sceneNames.length })
         const shownNow = isShownNow ? messages().nowShownIn({ language: nameOfLanguage(importedLanguage) }) : ''
-        const sentences = (...told: string[]) => told.filter(sentence => sentence !== '').join(' ')
 
         if (targetType === 'newChapters' && titles.length === 0) {
-            return sentences(messages().importedScenes({ names: listText(sceneNames, locale()), count: sceneNames.length }), shownNow)
+            return joinSentences([messages().importedScenes({ names: listText(sceneNames, locale()), count: sceneNames.length }), shownNow])
         }
         const done = {
             newChapters: () => messages().importedChapters({ titles: listText(titles, locale()), count: titles.length }),
@@ -324,7 +324,7 @@ export function useImportTab(dependencies: ImportTabDependencies) {
                 : messages().replacedChapter({ chapterTitle, pageCount }),
         }[targetType]()
 
-        return sentences(done, scenesPart, shownNow)
+        return joinSentences([done, scenesPart, shownNow])
     }
 
     /** Imports the draft as it is, previewing it now if typing has not paused yet, and only once it can be imported. */

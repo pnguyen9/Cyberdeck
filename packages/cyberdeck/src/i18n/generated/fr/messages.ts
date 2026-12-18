@@ -32,6 +32,8 @@ export const messages: Messages = {
         undoneLast: "Annulé. Plus rien à annuler.",
         kilobytes: (parameters) => numbers.format(parameters.count) + " Ko",
         megabytes: (parameters) => String(parameters.amount) + " Mo",
+        usedNowhere: (parameters) => select(parameters.kind, [["decision", "utilisée"], ["ending", "utilisée"], ["scene", "utilisée"]], "utilisé") + " nulle part",
+        line: (parameters) => "Ligne " + String(parameters.line),
     },
     editor: {
         tabs: {
@@ -816,7 +818,6 @@ export const messages: Messages = {
         noneOfThatName: (parameters) => select(parameters.kind, [["decision", "Aucune"], ["ending", "Aucune"], ["scene", "Aucune"]], "Aucun") + " de ce nom.",
         several: "(plusieurs)",
         placeCount: (parameters) => plural(cardinal, parameters.count, [["one", numbers.format(parameters.count) + " endroit"]], numbers.format(parameters.count) + " endroits"),
-        usedNowhere: (parameters) => select(parameters.kind, [["decision", "utilisée"], ["ending", "utilisée"], ["scene", "utilisée"]], "utilisé") + " nulle part",
         declaredIn: (parameters) => select(parameters.kind, [["decision", "déclarée"], ["ending", "déclarée"], ["scene", "déclarée"]], "déclaré") + " dans " + String(parameters.place),
         declaredInDefinitions: (parameters) => select(parameters.kind, [["decision", "déclarée"], ["ending", "déclarée"], ["scene", "déclarée"]], "déclaré") + " dans Définitions",
         madeByChoices: "créée par ses choix",
@@ -860,7 +861,6 @@ export const messages: Messages = {
         endOfChapterSummary: (parameters) => plural(cardinal, parameters.pageCount, [["one", numbers.format(parameters.pageCount) + " page"]], numbers.format(parameters.pageCount) + " pages") + ".",
         endOfChapterSummaryWithoutHeadings: (parameters) => plural(cardinal, parameters.pageCount, [["one", numbers.format(parameters.pageCount) + " page"]], numbers.format(parameters.pageCount) + " pages") + " ; les titres de chapitre sont ignorés.",
         scenesSummary: (parameters) => plural(cardinal, parameters.count, [["one", "Scène"]], "Scènes") + " : " + String(parameters.names) + ". Une scène qui porte le nom d’une scène du projet la remplace.",
-        line: (parameters) => "Ligne " + String(parameters.line),
         import: "Importer",
         errorsToFix: (parameters) => plural(cardinal, parameters.count, [["one", numbers.format(parameters.count) + " erreur"]], numbers.format(parameters.count) + " erreurs") + " à corriger avant l’import.",
         startWithoutText: "Commencer sans texte",

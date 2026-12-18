@@ -10,6 +10,7 @@ import { usePreparedDownload } from '../../src/projects/session/preparedDownload
 import { createProjectModel } from '../../src/projects/session/projectModel'
 import type { StoryRoute } from '../../src/projects/storyboard/useStoryCards'
 import { useStoryLevel } from '../../src/projects/storyboard/useStoryLevel'
+import { DEFAULT_SHORTCUTS } from '../../src/shortcuts/shortcuts'
 import { memoryLinks } from './memoryLinks'
 import { memoryProjectStore } from '../../src/platform/memoryProjectStore'
 import { messagesIn } from '../../src/i18n/messages'
@@ -63,6 +64,7 @@ async function storyLevelOver(storyText: string) {
         words: () => storyWords.en,
         describeProblem: problem => problemMessage(problem, 'en'),
         keysOf: actionId => actionId === 'undo' ? 'Ctrl+Z' : 'Key',
+        shortcuts: () => DEFAULT_SHORTCUTS,
         layout,
         paragraphsAsWritten: () => false,
         textDownload: usePreparedDownload(links),
@@ -121,6 +123,16 @@ describe('story level', () => {
         expect(asked.at(-1)).toBe(`reveal:${idOf('Epilogue')}`)
         expect(storyLevel.runAction('edit')).toBe(true)
         expect(asked.at(-1)).toBe(`open:${idOf('Epilogue')}`)
+    })
+
+    it('runs the action of a key pressed, and leaves to the page a key that names none', async () => {
+        const { storyLevel, idOf } = await storyLevelOver(ROUTES)
+        const press = (key: string) => ({ key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false })
+
+        expect(storyLevel.pressKey(press('ArrowRight'))).toBe(true)
+        expect(storyLevel.focusedId.value).toBe(idOf("Marie's route"))
+        expect(storyLevel.pressKey(press('q'))).toBe(false)
+        expect(storyLevel.focusedId.value).toBe(idOf("Marie's route"))
     })
 
     it('moves the focused chapter by keys, and a cut one to after the focus', async () => {

@@ -32,6 +32,7 @@ export interface IndexTabDependencies
     Pick<EditorNavigation, 'openStoryboard' | 'takeIndexFocus'> {
     locale: () => Locale
     messages: () => Messages['index']
+    common: () => Pick<Messages['common'], 'usedNowhere'>
     words: () => StoryWords
     screen: IndexScreen
 }
@@ -65,7 +66,7 @@ const leadsSomewhere = (name: IndexedName) => isListed(name.kind) || name.kind =
  * forgotten across the whole story: a condition that never holds, an ending nobody reaches.
  */
 export function useIndexTab(dependencies: IndexTabDependencies) {
-    const { open, project, chapters, scenes, documents, act, openStoryboard, takeIndexFocus, locale, messages, words, screen } = dependencies
+    const { open, project, chapters, scenes, documents, act, openStoryboard, takeIndexFocus, locale, messages, common, words, screen } = dependencies
 
     const index = computed(() => indexNames(project.value, documents.value))
     const placeOf = computed(() => placeDescriber(documents.value, project.value, words()))
@@ -147,7 +148,7 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
             matchedText: matchedValue === null ? null : ` · ${messages().byValue({ value: matchedValue })}`,
             severalText: isMultiple(name) ? ` ${messages().several}` : null,
             homeText: isDeclarable(name.kind) ? homeText(name) : messages().placeCount({ count: name.uses.length }),
-            summaryText: summariseUses(name, name.uses, project.value, locale()) || messages().usedNowhere({ kind: name.kind }),
+            summaryText: summariseUses(name, name.uses, project.value, locale()) || common().usedNowhere({ kind: name.kind }),
             isOpen: isNameOpen,
             details: isNameOpen ? detailsOf(name) : null,
         }

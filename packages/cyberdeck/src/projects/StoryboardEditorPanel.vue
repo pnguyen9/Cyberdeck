@@ -5,7 +5,7 @@ import TagTextEditor from '../editing/TagTextEditor.vue'
 import type { TagVocabulary } from '../editing/tagText'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 import PageProblems from './PageProblems.vue'
-import type { WordedProblem } from './storyboard/useStoryboardEditing'
+import type { ProblemLine } from './session/problemLines'
 import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 /** In the panel, a card or block open as text, or new pages being written, with its problems and how many pages it makes. */
@@ -15,7 +15,7 @@ defineProps<{
     isChanged: boolean
     vocabulary: TagVocabulary
     layout: PageLayout
-    problems: readonly WordedProblem[]
+    problems: readonly Pick<ProblemLine, 'severity' | 'text'>[]
     pageCount: number
     canSave: boolean
     keysOf: (actionId: ShortcutId) => string

@@ -2,6 +2,7 @@ import type { ProjectDocument } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { listText } from '@cyberdeck/stage/listText'
 import type { FileMatch, FileTarget } from './session/projectAssets'
+import { joinSentences } from '../i18n/joinSentences'
 import type { Messages } from '../i18n/messages'
 
 type CastMessages = Messages['cast']
@@ -47,9 +48,9 @@ export function addedFilesReport(matches: readonly FileMatch[], project: Project
     const noEntry = unused('noEntry')
     const unknownKind = unused('unknownKind')
 
-    return [
+    return joinSentences([
         used.length === 0 ? '' : messages.filesAdded({ count: used.length, files: listText(used, locale) }),
         noEntry.length === 0 ? '' : messages.filesUnused({ count: noEntry.length, files: listText(noEntry, locale) }),
         unknownKind.length === 0 ? '' : messages.filesNotPlayed({ count: unknownKind.length, files: listText(unknownKind, locale) }),
-    ].filter(sentence => sentence !== '').join(' ')
+    ])
 }

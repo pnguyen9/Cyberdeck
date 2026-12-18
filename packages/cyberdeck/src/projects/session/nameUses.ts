@@ -44,7 +44,7 @@ export function usesByGroup(name: IndexedName): { group: UseGroup; uses: NameUse
 }
 
 /** The uses grouped by what they do, each with the values concerned, in a fixed order. */
-export function summariseUses(name: IndexedName, uses: readonly NameUse[], project: ProjectDocument, locale: Locale = 'en'): string {
+export function summariseUses(name: IndexedName, uses: readonly NameUse[], project: ProjectDocument, locale: Locale): string {
     const text = messagesIn(locale).index
     const values = name.kind === 'decision' ? project.decisions.find(decision => decision.id === name.id)?.values ?? [] : []
     const groups = new Map<UseGroup, Set<string>>()
@@ -73,7 +73,7 @@ export function summariseUses(name: IndexedName, uses: readonly NameUse[], proje
 }
 
 /** What a use is, in the Index's list of places: `given Accept by a choice`, `tested Key`. */
-export function describeUse(entry: NameUse, project: ProjectDocument, name: IndexedName, locale: Locale = 'en'): string {
+export function describeUse(entry: NameUse, project: ProjectDocument, name: IndexedName, locale: Locale): string {
     const text = messagesIn(locale).index
     const decisionId = name.kind === 'decision' ? name.id : null
     const value = entry.valueId === undefined || decisionId === null
@@ -97,7 +97,7 @@ export function describeUse(entry: NameUse, project: ProjectDocument, name: Inde
 }
 
 /** What looks forgotten about a name, why it matters and what to do, in the author's language. */
-export function warningMessage(warning: NameWarning, locale: Locale = 'en'): string {
+export function warningMessage(warning: NameWarning, locale: Locale): string {
     const text = messagesIn(locale).index.warning
     const kind = warning.name.kind
 

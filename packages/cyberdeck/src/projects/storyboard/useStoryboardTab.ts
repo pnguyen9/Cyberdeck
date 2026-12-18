@@ -26,7 +26,9 @@ export interface StoryboardTabDependencies
     /** The first keys of an action, as the hints show them. */
     keysOf: (actionId: ShortcutId) => string
     messages: () => Messages['storyboard']
-    commonMessages: () => Messages['common']
+    common: () => Messages['common']
+    /** The kinds of names as the Index heads them. */
+    indexKinds: () => Messages['index']['kindLabels']
     /** A problem of the text open in the panel or the Text view, in the editor's language. */
     describeProblem: (problem: ImportProblem) => string
     screen: StoryboardScreen
@@ -40,7 +42,7 @@ export type BoardKey = Pick<KeyboardEvent, 'key' | 'ctrlKey' | 'metaKey' | 'altK
  * moves, the selection and the labels, with the keys pressed on the board turned into their actions.
  */
 export function useStoryboardTab(dependencies: StoryboardTabDependencies) {
-    const { shortcuts, messages, commonMessages: common } = dependencies
+    const { shortcuts, messages, common } = dependencies
     const board = useStoryboardBoard({
         ...dependencies,
         messages: () => ({ ...common(), hollowChapter: messages().hollowChapter }),
@@ -53,7 +55,7 @@ export function useStoryboardTab(dependencies: StoryboardTabDependencies) {
         messages: () => ({ ...messages(), undone: common().undone, undoneLast: common().undoneLast }),
     })
     const selection = useStoryboardSelection({ ...dependencies, board, editing, moves, answeredRequests: dependencies.answeredStoryboardRequests })
-    const labels = useStoryboardLabels({ ...dependencies, board, commonMessages: common })
+    const labels = useStoryboardLabels({ ...dependencies, board, editing })
 
     /** Runs the board's action of the keys pressed. False, leaving the key to the page, when they name none or the shortcuts. */
     function pressKey(key: BoardKey): boolean {

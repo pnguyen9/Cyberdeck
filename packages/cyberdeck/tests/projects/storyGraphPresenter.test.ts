@@ -57,6 +57,13 @@ describe('useStoryGraph', () => {
         expect(two.lines).toEqual(['seulement si Door is A'])
     })
 
+    it('names each box drawn for screen readers: its label, then each of its lines', async () => {
+        const { storyGraph } = await storyGraphOver(`${BLOCK}\n# Two\n[only if: Door is A]\nB.`)
+        const two = required(storyGraph.drawnBoxes.value.find(box => box.label === 'Two'))
+
+        expect(two.name).toBe('Two, only if Door is A')
+    })
+
     it('draws each line through its points', async () => {
         const { storyGraph } = await storyGraphOver(BLOCK)
 

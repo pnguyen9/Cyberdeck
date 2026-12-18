@@ -32,6 +32,8 @@ export const messages: Messages = {
         undoneLast: "Undone. Nothing more to undo.",
         kilobytes: (parameters) => numbers.format(parameters.count) + " KB",
         megabytes: (parameters) => String(parameters.amount) + " MB",
+        usedNowhere: (parameters) => select(parameters.kind, [["decision", "used nowhere"], ["counter", "used nowhere"], ["memory", "used nowhere"], ["ending", "used nowhere"], ["style", "used nowhere"], ["scene", "used nowhere"]], ""),
+        line: (parameters) => "Line " + String(parameters.line),
     },
     editor: {
         tabs: {
@@ -816,7 +818,6 @@ export const messages: Messages = {
         noneOfThatName: (parameters) => select(parameters.kind, [["decision", "None of that name."], ["counter", "None of that name."], ["memory", "None of that name."], ["ending", "None of that name."], ["style", "None of that name."], ["scene", "None of that name."]], ""),
         several: "(several)",
         placeCount: (parameters) => plural(cardinal, parameters.count, [["one", numbers.format(parameters.count) + " place"]], numbers.format(parameters.count) + " places"),
-        usedNowhere: (parameters) => select(parameters.kind, [["decision", "used nowhere"], ["counter", "used nowhere"], ["memory", "used nowhere"], ["ending", "used nowhere"], ["style", "used nowhere"], ["scene", "used nowhere"]], ""),
         declaredIn: (parameters) => select(parameters.kind, [["decision", "declared"], ["counter", "declared"], ["memory", "declared"], ["ending", "declared"], ["style", "declared"], ["scene", "declared"]], "") + " in " + String(parameters.place),
         declaredInDefinitions: (parameters) => select(parameters.kind, [["decision", "declared"], ["counter", "declared"], ["memory", "declared"], ["ending", "declared"], ["style", "declared"], ["scene", "declared"]], "") + " in Definitions",
         madeByChoices: "made by its choices",
@@ -860,7 +861,6 @@ export const messages: Messages = {
         endOfChapterSummary: (parameters) => plural(cardinal, parameters.pageCount, [["one", numbers.format(parameters.pageCount) + " page"]], numbers.format(parameters.pageCount) + " pages") + ".",
         endOfChapterSummaryWithoutHeadings: (parameters) => plural(cardinal, parameters.pageCount, [["one", numbers.format(parameters.pageCount) + " page"]], numbers.format(parameters.pageCount) + " pages") + "; chapter headings are dropped.",
         scenesSummary: (parameters) => plural(cardinal, parameters.count, [["one", "Scene"]], "Scenes") + ": " + String(parameters.names) + ". A scene named like one of the project replaces it.",
-        line: (parameters) => "Line " + String(parameters.line),
         import: "Import",
         errorsToFix: (parameters) => plural(cardinal, parameters.count, [["one", numbers.format(parameters.count) + " error"]], numbers.format(parameters.count) + " errors") + " to fix first.",
         startWithoutText: "Start without a text",

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import type { WordedProblem } from './storyboard/useStoryboardEditing'
+import type { ProblemLine } from './session/problemLines'
 
 /** The problems found in text being written as pages, each styled by its severity. */
 defineProps<{
-    problems: readonly WordedProblem[]
+    problems: readonly Pick<ProblemLine, 'severity' | 'text'>[]
     /** Small beside the Text view's long editor, normal under the panel's editor. */
     size: 'normal' | 'small'
 }>()

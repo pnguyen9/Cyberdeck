@@ -5,7 +5,7 @@ import TagTextEditor from '../editing/TagTextEditor.vue'
 import type { TagVocabulary } from '../editing/tagText'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 import PageProblems from './PageProblems.vue'
-import type { WordedProblem } from './storyboard/useStoryboardEditing'
+import type { ProblemLine } from './session/problemLines'
 import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 /** The Text view's editor: the chapter, or the block opened, written like a document, saved or reverted whole. */
@@ -13,7 +13,7 @@ defineProps<{
     isChanged: boolean
     vocabulary: TagVocabulary
     layout: PageLayout
-    problems: readonly WordedProblem[]
+    problems: readonly Pick<ProblemLine, 'severity' | 'text'>[]
     canSave: boolean
     keysOf: (actionId: ShortcutId) => string
 }>()

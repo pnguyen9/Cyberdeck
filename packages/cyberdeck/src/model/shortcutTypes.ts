@@ -1,6 +1,6 @@
 /** The names of the editor's shortcuts and of where they apply, shared by the shortcuts and their messages. */
 
-/** Where shortcuts apply, named in English: `shortcutMessages` says them in each language. */
+/** Where shortcuts apply, named in English: `screenName` says them in each language, from the `shortcut` messages. */
 export type ShortcutScreen = 'Storyboard' | 'Editing a page' | 'Everywhere'
 
 /** An action that has keyboard shortcuts. */

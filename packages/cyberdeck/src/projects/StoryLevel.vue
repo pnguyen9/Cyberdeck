@@ -2,8 +2,6 @@
 import { StyledMessage, code, renderedElements, styledMessage, useLocale } from '@cyberdeck/stage'
 import { computed, onMounted, useTemplateRef } from 'vue'
 import { storyWords } from '../i18n/storyWords'
-import { problemMessage } from '../i18n/problemSentences'
-import { actionFor } from '../shortcuts/shortcuts'
 import { useShortcuts } from '../shortcuts/shortcutStore'
 import { useEditorSettings } from '../settings/editorSettings'
 import { useDocumentStarter } from './session/documentStarter'
@@ -12,7 +10,7 @@ import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './session/projectModel'
 import { usePreparedDownload } from './session/preparedDownload'
 import { PLAY_TAG, storyCardId, useStoryLevel } from './storyboard/useStoryLevel'
-import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
+import { useCyberdeckMessages, useProblemWording } from '../i18n/useCyberdeckMessages'
 
 /**
  * The story as the storyboard's first level:
@@ -53,8 +51,9 @@ const storyLevel = useStoryLevel({
     messages: () => text.value,
     common: () => common.value,
     words: () => storyWords[locale.value],
-    describeProblem: problem => problemMessage(problem, locale.value),
+    describeProblem: useProblemWording(),
     keysOf,
+    shortcuts: () => shortcuts.value,
     layout: textboxLayout,
     paragraphsAsWritten: () => settings.value.paragraphsAsWritten,
     textDownload: usePreparedDownload(downloadLinks),
@@ -91,9 +90,8 @@ function onKeydown(event: KeyboardEvent) {
     if (event.target !== board.value) {
         return
     }
-    const action = actionFor(shortcuts.value, event, 'Storyboard')
 
-    if (action !== null && storyLevel.runAction(action)) {
+    if (storyLevel.pressKey(event)) {
         event.preventDefault()
     }
 }

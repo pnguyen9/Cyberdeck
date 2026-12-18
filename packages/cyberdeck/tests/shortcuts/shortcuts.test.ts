@@ -6,13 +6,14 @@ import {
     chordDescriber,
     conflictsOf,
     DEFAULT_SHORTCUTS,
-    describeChord,
     loadShortcuts,
     saveShortcuts,
 } from '../../src/shortcuts/shortcuts'
 
 const keyEvent = (key: string, modifiers: { ctrlKey?: boolean; metaKey?: boolean; altKey?: boolean; shiftKey?: boolean } = {}) =>
     ({ key, ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, ...modifiers })
+
+const describeChord = chordDescriber('en')
 
 function memoryStorage() {
     const values = new Map<string, string>()

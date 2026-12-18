@@ -34,7 +34,7 @@ const VOCABULARY: TagVocabulary = {
 /** Suggestions with the caret where `|` is. */
 function suggest(textWithCaret: string) {
     const caret = textWithCaret.indexOf('|')
-    const completion = completionAt(textWithCaret.replace('|', ''), caret, VOCABULARY)
+    const completion = completionAt(textWithCaret.replace('|', ''), caret, VOCABULARY, 'en')
 
     return completion === null ? null : { from: completion.from, labels: completion.items.map(item => item.label) }
 }
@@ -74,17 +74,17 @@ describe('tags in the text', () => {
     })
 
     it('say what is wrong with them, as the import would', () => {
-        expect(tagProblem('enter: Marie left', VOCABULARY, layout)).toBeNull()
-        expect(tagProblem('enter: Marie left right', VOCABULARY, layout)).not.toBeNull()
-        expect(tagProblem('ener: Marie', VOCABULARY, layout)).toContain('enter')
-        expect(['style: Whisper', 'style: italic', 'style: none'].map(content => tagProblem(content, VOCABULARY, layout))).toEqual([
+        expect(tagProblem('enter: Marie left', VOCABULARY, layout, 'en')).toBeNull()
+        expect(tagProblem('enter: Marie left right', VOCABULARY, layout, 'en')).not.toBeNull()
+        expect(tagProblem('ener: Marie', VOCABULARY, layout, 'en')).toContain('enter')
+        expect(['style: Whisper', 'style: italic', 'style: none'].map(content => tagProblem(content, VOCABULARY, layout, 'en'))).toEqual([
             null,
             null,
             null,
         ])
-        expect(tagProblem('tint: purple', VOCABULARY, layout)).toContain('sepia, night, grey or none')
+        expect(tagProblem('tint: purple', VOCABULARY, layout, 'en')).toContain('sepia, night, grey or none')
         expect(['style: italic', 'shake', 'text: full'].map(tagKind)).toEqual(['stage', 'stage', 'stage'])
-        expect(tagProblem('if: Nothing is checked here', VOCABULARY, layout)).toBeNull()
+        expect(tagProblem('if: Nothing is checked here', VOCABULARY, layout, 'en')).toBeNull()
         expect(tagProblem('tint: purple', VOCABULARY, layout, 'fr')).toBe(
             '[tint: …] n’est pas compris\u00a0: il attend sepia, night, grey ou none.',
         )
@@ -124,8 +124,8 @@ describe('suggestions', () => {
         expect(suggest('[if: |')?.labels).toEqual(['Answer', 'Trust', 'remembered', 'seen ending', 'not'])
         expect(suggest('[if: Answer is Truth and Trust |')?.labels).toEqual(['>=', '<=', '>', '<', 'is'])
         // A word in the middle of a tag brings the space that follows; one that ends the tag closes it.
-        expect(completionAt('[if: Ans', 8, VOCABULARY)?.items[0]?.insert).toBe('Answer ')
-        expect(completionAt('[play: Ca', 9, VOCABULARY)?.items[0]?.insert).toBe('Caught]')
+        expect(completionAt('[if: Ans', 8, VOCABULARY, 'en')?.items[0]?.insert).toBe('Answer ')
+        expect(completionAt('[play: Ca', 9, VOCABULARY, 'en')?.items[0]?.insert).toBe('Caught]')
         expect(suggest('[add: T|')?.labels).toEqual(['Trust'])
         expect(suggest('[set: |')?.labels).toEqual(['Answer', 'Trust'])
         expect(suggest('[unset: |')?.labels).toEqual(['Answer'])
@@ -172,7 +172,7 @@ describe('suggestions', () => {
 /** What is inserted, and from where, with the caret where `|` is. */
 function inserts(textWithCaret: string) {
     const caret = textWithCaret.indexOf('|')
-    const completion = completionAt(textWithCaret.replace('|', ''), caret, VOCABULARY)
+    const completion = completionAt(textWithCaret.replace('|', ''), caret, VOCABULARY, 'en')
 
     return completion === null ? null : { from: completion.from, inserts: completion.items.map(item => item.insert) }
 }

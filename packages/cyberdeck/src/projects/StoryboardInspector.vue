@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { NameKind } from '@cyberdeck/core'
-import { computed, ref } from 'vue'
+import { ref } from 'vue'
 import type { ShortcutId } from '../shortcuts/shortcuts'
-import { inspectorContent, type InspectorLabels } from './storyboard/storyboardInspector'
+import type { InspectorContent } from './storyboard/storyboardInspector'
 import type { BlockElement, EditableEntry } from './storyboard/storyboardTypes'
 import type { NameInView } from './storyboard/useStoryboardLabels'
 import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
@@ -11,20 +11,19 @@ import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
  * The panel beside the board: the question about changes not saved, the edit open or what the focus is
  * on, the selection's size, the hint, the names in view, and what can be done from there.
  */
-const props = defineProps<{
+defineProps<{
     shown: boolean
     isEditing: boolean
     focusedEntry: EditableEntry | null
     focusedBlock: BlockElement | null
-    /** The focus is on an empty slot of the grid: a branch with nothing in it yet. */
-    isEmptySlot: boolean
+    /** What the panel shows of the focus, worded. */
+    content: InspectorContent
     isFocusUnreached: boolean
     selectedCount: number
     hint: string | null
     namesInView: readonly NameInView[]
     /** The add button, worded for where the page goes. */
     addLabel: string
-    labels: InspectorLabels
     keysOf: (actionId: ShortcutId) => string
 }>()
 const emit = defineEmits<{
@@ -46,14 +45,6 @@ defineSlots<{
     default: () => unknown
 }>()
 const text = useCyberdeckMessages('storyboard')
-const common = useCyberdeckMessages('common')
-const indexText = useCyberdeckMessages('index')
-const content = computed(() => inspectorContent(props, {
-    words: text.value,
-    pageCount: count => common.value.pageCount({ count }),
-    labels: props.labels,
-    keysOf: props.keysOf,
-}))
 const isInViewOpen = ref(true)
 </script>
 
@@ -175,7 +166,7 @@ const isInViewOpen = ref(true)
                 >
                     <button
                         class="link-button name-link"
-                        :title="text.everyPlaceInIndex({ kind: indexText.kindLabels[entry.kind] })"
+                        :title="entry.indexTitle"
                         @click="emit('openName', entry.kind, entry.id)"
                     >{{ entry.name }}</button>
                     <span class="muted uses-text">{{ entry.usesText }}</span>

@@ -12,9 +12,19 @@ import { computed, type Ref } from 'vue'
 import { summariseUses } from '../session/nameUses'
 import { blockTitle, cardFace, type CardFace, type CardFaceWords } from './cardText'
 import { documentTitle, type DocumentTitleWords } from './documentTitle'
-import { addPageLabel, namesInView as namesInViewOf, stagingOf as stagingOfEntry } from './storyboardInspector'
+import type { ShortcutId } from '../../shortcuts/shortcuts'
+import {
+    addPageLabel,
+    inspectorContent,
+    namesInView as namesInViewOf,
+    stagingOf as stagingOfEntry,
+    type InspectorContent,
+    type InspectorWording,
+} from './storyboardInspector'
+import { treeRows, type TreeRow, type TreeWords } from './storyTree'
 import type { EditableEntry } from './storyboardTypes'
 import type { StoryboardBoard } from './useStoryboardBoard'
+import type { StoryboardEditing } from './useStoryboardEditing'
 import type { Messages } from '../../i18n/messages'
 
 /** The look's colours, readable on its background, one for each branch letter in turn. */
@@ -34,12 +44,13 @@ export function branchColor(branch: string): string | undefined {
     return letter === undefined ? undefined : BRANCH_COLORS[(letter.charCodeAt(0) - 97) % BRANCH_COLORS.length]
 }
 
-/** The storyboard's messages that word the grid's cards, the toolbar, the panel's staging and add button, and the names in view. */
-export type StoryboardLabelsMessages = CardFaceWords & Pick<
+/** The storyboard's messages that word the grid's cards, the tree, the toolbar, the panel's content, staging and add button, and the names in view. */
+export type StoryboardLabelsMessages = CardFaceWords & TreeWords & InspectorWording['words'] & Pick<
     Messages['storyboard'],
     | 'inlineStaging'
     | 'memoryUses'
     | 'counterUses'
+    | 'everyPlaceInIndex'
     | 'scene'
     | 'chapter'
     | 'textViewChapter'
@@ -53,10 +64,28 @@ export interface StoryboardLabelsDependencies {
     project: Readonly<Ref<ProjectDocument>>
     chapters: Readonly<Ref<readonly ChapterDocument[]>>
     scenes: Readonly<Ref<readonly ChapterDocument[]>>
-    board: Pick<StoryboardBoard, 'chapter' | 'isScene' | 'view' | 'blockId' | 'addPlace'>
+    board: Pick<
+        StoryboardBoard,
+        | 'chapter'
+        | 'isScene'
+        | 'view'
+        | 'blockId'
+        | 'addPlace'
+        | 'entriesById'
+        | 'focusedId'
+        | 'selectedIds'
+        | 'unreachableIds'
+        | 'focusedEntry'
+        | 'focusedBlock'
+        | 'isEmptySlot'
+    >
+    editing: Pick<StoryboardEditing, 'editingId'>
     locale: () => Locale
+    keysOf: (actionId: ShortcutId) => string
     messages: () => StoryboardLabelsMessages
-    commonMessages: () => DocumentTitleWords & Pick<Messages['common'], 'pageCount'>
+    common: () => DocumentTitleWords & Pick<Messages['common'], 'pageCount'>
+    /** The kinds of names as the Index heads them, which a name's tooltip in the panel says. */
+    indexKinds: () => Messages['index']['kindLabels']
 }
 
 /** A chapter or a scene the toolbar's picker offers, by its title. */
@@ -76,13 +105,15 @@ export interface NameInView {
     name: string
     /** Its uses in view, after its kind for a memory or a counter: `memory · set · tested`. */
     usesText: string
+    /** The tooltip of its link to the Index. */
+    indexTitle: string
 }
 
 export type StoryboardLabels = ReturnType<typeof useStoryboardLabels>
 
 /** What the storyboard's cards and panel write in place of identifiers: names, conditions, colours and the names in view. */
 export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) {
-    const { project, chapters, scenes, board, locale, messages, commonMessages } = dependencies
+    const { project, chapters, scenes, board, editing, locale, keysOf, messages, common, indexKinds } = dependencies
     const { chapter, isScene, view, blockId, addPlace } = board
 
     /** Names by identifier, looked up for every card the grid draws. */
@@ -115,6 +146,7 @@ export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) 
             id: name.id,
             name: name.name,
             usesText: usesTextOf(name.kind, summariseUses(name, uses, project.value, locale())),
+            indexTitle: messages().everyPlaceInIndex({ kind: indexKinds()[name.kind] }),
         }))
     })
 
@@ -125,14 +157,14 @@ export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) 
     const toolbarLabels = computed(() => ({
         documentKind: isScene.value ? messages().scene : messages().chapter,
         textViewNote: blockId.value === null ? messages().textViewChapter : messages().textViewBlock,
-        chapters: chapters.value.map((candidate): DocumentChoice => ({ id: candidate.id, title: documentTitle(candidate, false, commonMessages()) })),
+        chapters: chapters.value.map((candidate): DocumentChoice => ({ id: candidate.id, title: documentTitle(candidate, false, common()) })),
         scenes: scenes.value.map((candidate): DocumentChoice => ({ id: candidate.id, title: candidate.title ?? '' })),
     }))
 
     /** What a card of the grid shows, every word ready. */
     const cardFaceOf = (element: LevelElement): CardFace => cardFace(element, {
         words: messages(),
-        pageCount: count => commonMessages().pageCount({ count }),
+        pageCount: count => common().pageCount({ count }),
         speakerName,
         decisionName,
         conditionText,
@@ -142,6 +174,28 @@ export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) 
     const pathTitleOf = (entry: PathEntry) => blockTitle(entry.kind, entry.text, messages())
     /** The panel's add button, worded for where the page goes. */
     const addPageText = computed(() => addPageLabel(addPlace.value, messages()))
+    /** What the panel shows of the focus, worded. */
+    const panelContent = computed((): InspectorContent => inspectorContent(
+        { focusedEntry: board.focusedEntry.value, focusedBlock: board.focusedBlock.value, isEmptySlot: board.isEmptySlot.value },
+        {
+            words: messages(),
+            pageCount: count => common().pageCount({ count }),
+            labels: { speakerName, decisionName, valueName, conditionText, stagingOf },
+            keysOf,
+        },
+    ))
+    /** The chapter shown as the tree draws it, empty without a chapter. */
+    const chapterTree = computed((): TreeRow[] => chapter.value === null ? [] : treeRows(chapter.value.nodes, {
+        entriesById: board.entriesById.value,
+        state: {
+            focusedId: board.focusedId.value,
+            selectedIds: board.selectedIds.value,
+            editingId: editing.editingId.value,
+            unreachableIds: board.unreachableIds.value,
+        },
+        labels: { speakerName, decisionName, conditionText, branchColor },
+        words: messages(),
+    }))
 
     return {
         branchColor,
@@ -155,5 +209,7 @@ export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) 
         cardFaceOf,
         pathTitleOf,
         addPageText,
+        panelContent,
+        chapterTree,
     }
 }

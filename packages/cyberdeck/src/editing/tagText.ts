@@ -145,7 +145,7 @@ export function tagKind(content: string): TagKind {
  * What the import would say about the tag alone, worded for the writer. Null when it reads well.
  * Control tags are judged with their lines around them, in the list of problems.
  */
-export function tagProblem(content: string, vocabulary: TagVocabulary, layout: PageLayout, locale: Locale = 'en'): string | null {
+export function tagProblem(content: string, vocabulary: TagVocabulary, layout: PageLayout, locale: Locale): string | null {
     if (tagKind(content) === 'control') {
         return null
     }
@@ -163,7 +163,7 @@ export function tagProblem(content: string, vocabulary: TagVocabulary, layout: P
 }
 
 /** Suggestions for what is being typed inside an open tag, the caret being at `caret`, described in `locale`. */
-export function completionAt(text: string, caret: number, vocabulary: TagVocabulary, locale: Locale = 'en'): Completion | null {
+export function completionAt(text: string, caret: number, vocabulary: TagVocabulary, locale: Locale): Completion | null {
     const messages = messagesIn(locale).tagText
     const lineStart = text.lastIndexOf('\n', caret - 1) + 1
     const open = text.lastIndexOf('[', caret - 1)

@@ -1,10 +1,11 @@
 import { TAG_KEYWORDS, tagText } from '@cyberdeck/core'
 import { computed, nextTick, ref, watch } from 'vue'
-import type { ShortcutId } from '../../shortcuts/shortcuts'
+import { actionFor, type ShortcutId, type ShortcutMap } from '../../shortcuts/shortcuts'
 import type { DocumentStarter } from '../session/documentStarter'
 import type { EditorPreview } from '../session/editorPreview'
 import { useStoryCards, type StoryCardsDependencies } from './useStoryCards'
 import { useStoryLevelInspector, type StoryLevelInspectorDependencies } from './useStoryLevelInspector'
+import type { BoardKey } from './useStoryboardTab'
 import type { Messages } from '../../i18n/messages'
 
 /** The story's level as drawn: its board and its cards, each by the id of its chapter or scene. */
@@ -30,6 +31,8 @@ export interface StoryLevelDependencies
     Pick<DocumentStarter, 'startEmptyDocument'> {
     messages: () => Messages['storyLevel']
     common: () => Pick<Messages['common'], 'untitledChapter' | 'pageCount' | 'download' | 'undone' | 'undoneLast'>
+    /** The keys of every action, as the author set them. */
+    shortcuts: () => ShortcutMap
     /** Opens a chapter or scene in the storyboard. */
     openDocument: (documentId: string) => void
     screen: StoryLevelScreen
@@ -49,7 +52,7 @@ const FOCUS_STEPS: Partial<Record<ShortcutId, number>> = { focusPrevious: -1, fo
  * shows of it, and the board's keys, which move the focus, open, move and add chapters.
  */
 export function useStoryLevel(dependencies: StoryLevelDependencies) {
-    const { open, chapters, scenes, documents, act, preview, startEmptyDocument, common, openDocument, screen } = dependencies
+    const { open, chapters, scenes, documents, act, preview, startEmptyDocument, common, shortcuts, openDocument, screen } = dependencies
     const cards = useStoryCards(dependencies)
 
     /** Every card in reading order: the chapters, then the scenes. */
@@ -197,6 +200,13 @@ export function useStoryLevel(dependencies: StoryLevelDependencies) {
         }
     }
 
+    /** Runs the board's action of the keys pressed. False, leaving the key to the page, when they name none or the action leaves it. */
+    function pressKey(key: BoardKey): boolean {
+        const action = actionFor(shortcuts(), key, 'Storyboard')
+
+        return action !== null && runAction(action)
+    }
+
     return {
         ...inspector,
         routes: cards.routes,
@@ -213,5 +223,6 @@ export function useStoryLevel(dependencies: StoryLevelDependencies) {
         previewFocused,
         openFocused,
         runAction,
+        pressKey,
     }
 }

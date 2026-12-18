@@ -57,7 +57,7 @@ import { usePreviewSettings } from './settings/previewSettings'
 import { createShortcutStore, provideShortcuts } from './shortcuts/shortcutStore'
 import ShortcutsPanel from './shortcuts/ShortcutsPanel.vue'
 import { useShortcutsPanelKey } from './shortcuts/useShortcutsPanelKey'
-import { messagesIn } from './i18n/messages'
+import { inEveryLanguage, messagesIn } from './i18n/messages'
 
 const desktop = desktopBridgeAt<DesktopBridge>(DESKTOP_BRIDGE_NAME)
 const page = createBrowserAppPage(desktop !== undefined)
@@ -155,7 +155,7 @@ provideApp({
     page,
     scheduler,
     aboutLinks: 'project',
-    keepSafe: { en: messagesIn('en').app.keepSafe, fr: messagesIn('fr').app.keepSafe },
+    keepSafe: inEveryLanguage(locale => messagesIn(locale).app.keepSafe),
 })
 
 useShortcutsPanelKey({ keys: browserShortcutKeys, store: shortcutStore, hasOwnKeys: () => previewing.value !== null })

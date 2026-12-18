@@ -4,6 +4,7 @@ import { required } from '@cyberdeck/core'
 import { BRANCH_COLORS, branchColor } from '../../src/projects/storyboard/useStoryboardLabels'
 import { stopScopes } from '@cyberdeck/stage/testing'
 import { storyboardOver } from './storyboardHarness'
+import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
@@ -98,5 +99,41 @@ describe('storyboard labels', () => {
         board.blockId.value = required(nodes().find(node => node.type === 'condition')).id
         await nextTick()
         expect(board.level.value?.path.map(labels.pathTitleOf)).toEqual([text.block({ condition: 'if Door is Left' })])
+    })
+
+    it('titles each name in view with its way to the Index, in the language shown', async () => {
+        const { labels, shownLocale } = await storyboardOver(STORY)
+        const titlesIn = (locale: 'en' | 'fr') => {
+            const { storyboard, index } = messagesIn(locale)
+
+            return [index.kindLabels.decision, index.kindLabels.memory].map(kind => storyboard.everyPlaceInIndex({ kind }))
+        }
+        const english = labels.namesInView.value.map(entry => entry.indexTitle)
+
+        shownLocale.value = 'fr'
+        expect([english, labels.namesInView.value.map(entry => entry.indexTitle)]).toEqual([titlesIn('en'), titlesIn('fr')])
+    })
+
+    it('words the panel for the card in focus, and invites to select one when none is', async () => {
+        const { labels, board, idOf, text } = await storyboardOver(STORY)
+
+        board.focusedId.value = idOf('Hello.')
+        expect(labels.panelContent.value).toMatchObject({ kind: 'page', heading: text.pageHeading({ number: '1', kind: 'dialogue' }), speaker: 'Ann' })
+        board.focusedId.value = null
+        expect(labels.panelContent.value).toEqual({ kind: 'note', line: text.selectACard })
+    })
+
+    it('draws the chapter as the tree, marking the card in focus and the one open in the panel', async () => {
+        const { labels, board, editing, idOf } = await storyboardOver(STORY)
+
+        board.view.value = 'tree'
+        board.focusedId.value = idOf('After.')
+        editing.startEditing(required(board.focusedEntry.value))
+        await nextTick()
+        const rows = labels.chapterTree.value
+
+        expect(rows.map(row => row.kind)).toEqual(['page', 'choice', 'condition', 'marker', 'page'])
+        expect(rows.at(-1)).toMatchObject({ kind: 'page', text: 'After.', classes: { focused: true, editing: true } })
+        expect(rows[2]?.kind === 'condition' && rows[2].branches[0]?.rows).toMatchObject([{ kind: 'page', text: 'Inside.' }])
     })
 })

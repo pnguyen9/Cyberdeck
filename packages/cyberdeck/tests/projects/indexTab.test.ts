@@ -52,6 +52,7 @@ async function indexTabOver() {
         },
         locale: () => 'en',
         messages: () => messagesIn('en').index,
+        common: () => messagesIn('en').common,
         words: () => storyWords.en,
         screen: { revealName: key => revealed.push(key) },
     }))

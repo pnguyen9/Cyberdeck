@@ -1,6 +1,6 @@
 import type { StoryWords } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
-import { messagesIn } from './messages'
+import { inEveryLanguage, messagesIn } from './messages'
 
 /** The words core puts around names and story syntax in places and markers, in a language of the editor. */
 function storyWordsIn(locale: Locale): StoryWords {
@@ -27,4 +27,4 @@ function storyWordsIn(locale: Locale): StoryWords {
 }
 
 /** The story words in each language of the editor. */
-export const storyWords: Readonly<Record<Locale, StoryWords>> = { en: storyWordsIn('en'), fr: storyWordsIn('fr') }
+export const storyWords: Readonly<Record<Locale, StoryWords>> = inEveryLanguage(storyWordsIn)
