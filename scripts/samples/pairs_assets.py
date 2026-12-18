@@ -15,16 +15,16 @@ INK = '#2b2118'
 
 
 def tile(face, background):
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{s}" height="{s}" viewBox="0 0 220 220">'
-            '<rect x="4" y="4" width="212" height="212" rx="26" fill="{b}" stroke="#ffffff" stroke-width="6"/>{f}</svg>').format(s=SIZE, b=background, f=face)
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}" viewBox="0 0 220 220">'
+            '<rect x="4" y="4" width="212" height="212" rx="26" fill="{background}" stroke="#ffffff" stroke-width="6"/>{face}</svg>').format(size=SIZE, background=background, face=face)
 
 
-def eyes(y=112, spread=26, size=9):
-    return '<circle cx="{0}" cy="{y}" r="{s}" fill="{i}"/><circle cx="{1}" cy="{y}" r="{s}" fill="{i}"/>'.format(110 - spread, 110 + spread, y=y, s=size, i=INK)
+def eyes(cy=112, spread=26, size=9):
+    return '<circle cx="{0}" cy="{cy}" r="{size}" fill="{ink}"/><circle cx="{1}" cy="{cy}" r="{size}" fill="{ink}"/>'.format(110 - spread, 110 + spread, cy=cy, size=size, ink=INK)
 
 
-def smile(y=140):
-    return '<path d="M96 {0} q14 14 28 0" stroke="{1}" stroke-width="5" fill="none" stroke-linecap="round"/>'.format(y, INK)
+def smile(top=140):
+    return '<path d="M96 {0} q14 14 28 0" stroke="{1}" stroke-width="5" fill="none" stroke-linecap="round"/>'.format(top, INK)
 
 
 ANIMALS = {
@@ -62,27 +62,27 @@ ANIMALS = {
 
 
 def back():
-    dots = ''.join('<circle cx="{0}" cy="{1}" r="7" fill="#ffffff" opacity="0.35"/>'.format(x, y) for x in range(40, 200, 36) for y in range(40, 200, 36))
+    dots = ''.join('<circle cx="{0}" cy="{1}" r="7" fill="#ffffff" opacity="0.35"/>'.format(cx, cy) for cx in range(40, 200, 36) for cy in range(40, 200, 36))
     return tile('<rect x="20" y="20" width="180" height="180" rx="18" fill="#7e57c2"/>' + dots
                 + '<path d="M110 72 L122 98 L150 100 L128 118 L136 146 L110 130 L84 146 L92 118 L70 100 L98 98 Z" fill="#ffd54f"/>', '#5e35b1')
 
 
 def meadow(width=1920, height=1080):
-    flowers = ''.join('<g transform="translate({0} {1})"><circle r="9" fill="{2}"/><circle r="4" fill="#fff59d"/></g>'.format(x, y, color)
-                      for x, y, color in ((120, 900, '#f48fb1'), (300, 980, '#ffffff'), (1620, 940, '#f48fb1'), (1800, 1000, '#ce93d8'), (1500, 1020, '#ffffff'), (220, 1040, '#ce93d8')))
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 1920 1080">'
+    flowers = ''.join('<g transform="translate({0} {1})"><circle r="9" fill="{2}"/><circle r="4" fill="#fff59d"/></g>'.format(across, down, color)
+                      for across, down, color in ((120, 900, '#f48fb1'), (300, 980, '#ffffff'), (1620, 940, '#f48fb1'), (1800, 1000, '#ce93d8'), (1500, 1020, '#ffffff'), (220, 1040, '#ce93d8')))
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 1920 1080">'
             '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#81d4fa"/><stop offset="1" stop-color="#e1f5fe"/></linearGradient></defs>'
             '<rect width="1920" height="1080" fill="url(#sky)"/>'
             '<path d="M0 700 Q480 600 960 700 T1920 680 V1080 H0 Z" fill="#9ccc65"/>'
             '<path d="M0 820 Q600 740 1200 820 T1920 800 V1080 H0 Z" fill="#7cb342"/>'
             '<circle cx="1700" cy="160" r="70" fill="#fff59d"/>'
             '<ellipse cx="300" cy="180" rx="110" ry="40" fill="#ffffff" opacity="0.9"/><ellipse cx="1150" cy="120" rx="90" ry="32" fill="#ffffff" opacity="0.9"/>'
-            '{flowers}</svg>').format(w=width, h=height, flowers=flowers)
+            '{flowers}</svg>').format(width=width, height=height, flowers=flowers)
 
 
 def cover():
-    tiles = ''.join('<g transform="translate({0} {1}) scale(0.9)">{2}</g>'.format(x, y, tile(face, color)[tile(face, color).index('>') + 1:-len('</svg>')])
-                    for (x, y), (face_name, (color, face)) in zip(((560, 360), (780, 360), (1000, 360)), [(name, ANIMALS[name]) for name in ('cat', 'panda', 'fox')]))
+    tiles = ''.join('<g transform="translate({0} {1}) scale(0.9)">{2}</g>'.format(left, top, tile(face, color)[tile(face, color).index('>') + 1:-len('</svg>')])
+                    for (left, top), (face_name, (color, face)) in zip(((560, 360), (780, 360), (1000, 360)), [(name, ANIMALS[name]) for name in ('cat', 'panda', 'fox')]))
     title = '<text x="960" y="250" text-anchor="middle" font-family="Georgia, serif" font-size="160" font-weight="bold" fill="#5e35b1">Pairs</text>'
     return meadow(1600, 900).replace('</svg>', title + tiles + '</svg>')
 

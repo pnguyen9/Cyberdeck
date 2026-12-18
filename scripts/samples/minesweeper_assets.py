@@ -60,12 +60,12 @@ def mine(background):
 
 
 def background(width=1920, height=1080):
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 1920 1080">'
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 1920 1080">'
             '<defs><linearGradient id="field" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#26313f"/><stop offset="1" stop-color="#11161e"/></linearGradient></defs>'
             '<rect width="1920" height="1080" fill="url(#field)"/>'
-            + ''.join('<path d="M{0} 0 V1080" stroke="#ffffff" stroke-opacity="0.03" stroke-width="2"/>'.format(x) for x in range(0, 1920, 64))
-            + ''.join('<path d="M0 {0} H1920" stroke="#ffffff" stroke-opacity="0.03" stroke-width="2"/>'.format(y) for y in range(0, 1080, 64))
-            + '</svg>').format(w=width, h=height)
+            + ''.join('<path d="M{0} 0 V1080" stroke="#ffffff" stroke-opacity="0.03" stroke-width="2"/>'.format(left) for left in range(0, 1920, 64))
+            + ''.join('<path d="M0 {0} H1920" stroke="#ffffff" stroke-opacity="0.03" stroke-width="2"/>'.format(top) for top in range(0, 1080, 64))
+            + '</svg>').format(width=width, height=height)
 
 
 def cover():

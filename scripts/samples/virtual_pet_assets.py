@@ -58,8 +58,8 @@ def extras(kind):
     if kind == 'sleepy':
         return '<text x="440" y="180" font-family="Georgia, serif" font-size="56" fill="#9eb7ff">z</text>'
     if kind == 'eating':
-        return ''.join('<ellipse cx="{0}" cy="{1}" rx="9" ry="6" fill="#c08a3e"/>'.format(x, y)
-                       for x, y in ((250, 410), (300, 420), (352, 406), (282, 440), (330, 444)))
+        return ''.join('<ellipse cx="{0}" cy="{1}" rx="9" ry="6" fill="#c08a3e"/>'.format(cx, cy)
+                       for cx, cy in ((250, 410), (300, 420), (352, 406), (282, 440), (330, 444)))
     if kind == 'playing':
         return ('<circle cx="500" cy="560" r="46" fill="#ff6b6b" stroke="#c94848" stroke-width="5"/>'
                 '<path d="M462 540 q38 28 76 0" stroke="#fff" stroke-width="6" fill="none"/>')
@@ -94,7 +94,7 @@ def pip(kind):
 def room(width=1920, height=1080, with_pip=False):
     """A cosy room: a window on the sky, a shelf, a basket in the middle of the floor."""
     return (
-        '<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 1920 1080">'
+        '<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 1920 1080">'
         '<defs><linearGradient id="wall" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbe3d0"/><stop offset="1" stop-color="#f4cfb5"/></linearGradient>'
         '<linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd3ff"/><stop offset="1" stop-color="#d9f1ff"/></linearGradient></defs>'
         '<rect width="1920" height="1080" fill="url(#wall)"/>'
@@ -112,7 +112,7 @@ def room(width=1920, height=1080, with_pip=False):
         '<path d="M650 900 q310 120 620 0" stroke="#c99a52" stroke-width="10" fill="none"/>'
         '{pip}'
         '</svg>'
-    ).format(w=width, h=height, pip='<g transform="translate(660 330)">{0}</g>'.format(pip('happy')[pip('happy').index('>') + 1:-len('</svg>')]) if with_pip else '')
+    ).format(width=width, height=height, pip='<g transform="translate(660 330)">{0}</g>'.format(pip('happy')[pip('happy').index('>') + 1:-len('</svg>')]) if with_pip else '')
 
 
 def cover():

@@ -45,18 +45,18 @@ SUIT_PATHS = {
 }
 
 
-def glyph(rank, x, y, size, color):
-    """A rank's mark, `size` pixels high, its top left at x, y."""
+def glyph(rank, left, top, size, color):
+    """A rank's mark, `size` pixels high, its top left corner at (left, top)."""
     scale = size / 14
     strokes = ''.join('<path d="{0}"/>'.format(stroke) for stroke in GLYPHS[rank])
-    return ('<g transform="translate({x} {y}) scale({s})" fill="none" stroke="{c}" stroke-width="{w}" '
-            'stroke-linecap="round" stroke-linejoin="round">{strokes}</g>').format(x=x, y=y, s=scale, c=color, w=1.6, strokes=strokes)
+    return ('<g transform="translate({left} {top}) scale({scale})" fill="none" stroke="{color}" stroke-width="{width}" '
+            'stroke-linecap="round" stroke-linejoin="round">{strokes}</g>').format(left=left, top=top, scale=scale, color=color, width=1.6, strokes=strokes)
 
 
-def suit(name, x, y, size, color, flip=False):
+def suit(name, left, top, size, color, flip=False):
     scale = size / 100
     turn = ' rotate(180 50 50)' if flip else ''
-    return '<path transform="translate({x} {y}) scale({s}){t}" d="{d}" fill="{c}"/>'.format(x=x, y=y, s=scale, t=turn, d=SUIT_PATHS[name], c=color)
+    return '<path transform="translate({left} {top}) scale({scale}){turn}" d="{path}" fill="{color}"/>'.format(left=left, top=top, scale=scale, turn=turn, path=SUIT_PATHS[name], color=color)
 
 
 def face(rank, suit_name):
@@ -65,25 +65,25 @@ def face(rank, suit_name):
     corner = glyph(rank, 12, 12, 26, color) + suit(suit_name, 13, 44, 20, color)
     corner_turned = '<g transform="rotate(180 {0} {1})">{2}</g>'.format(CARD_WIDTH / 2, CARD_HEIGHT / 2, corner)
     if rank in ('jack', 'queen', 'king'):
-        middle = ('<rect x="38" y="52" width="104" height="148" rx="10" fill="none" stroke="{c}" stroke-width="3"/>'.format(c=color)
+        middle = ('<rect x="38" y="52" width="104" height="148" rx="10" fill="none" stroke="{color}" stroke-width="3"/>'.format(color=color)
                   + glyph(rank, 66, 80, 64, color) + suit(suit_name, 72, 150, 36, color))
     elif rank == 'ace':
         middle = suit(suit_name, 45, 81, 90, color)
     else:
         middle = suit(suit_name, 55, 91, 70, color)
-    return ('<rect x="1.5" y="1.5" width="{w}" height="{h}" rx="14" fill="#fffdf7" stroke="#bdb6a8" stroke-width="3"/>'
-            '{corner}{turned}{middle}').format(w=CARD_WIDTH - 3, h=CARD_HEIGHT - 3, corner=corner, turned=corner_turned, middle=middle)
+    return ('<rect x="1.5" y="1.5" width="{width}" height="{height}" rx="14" fill="#fffdf7" stroke="#bdb6a8" stroke-width="3"/>'
+            '{corner}{turned}{middle}').format(width=CARD_WIDTH - 3, height=CARD_HEIGHT - 3, corner=corner, turned=corner_turned, middle=middle)
 
 
 def back():
-    return ('<rect x="1.5" y="1.5" width="{w}" height="{h}" rx="14" fill="#fffdf7" stroke="#bdb6a8" stroke-width="3"/>'
+    return ('<rect x="1.5" y="1.5" width="{width}" height="{height}" rx="14" fill="#fffdf7" stroke="#bdb6a8" stroke-width="3"/>'
             '<rect x="12" y="12" width="{iw}" height="{ih}" rx="8" fill="#1d4f91"/>'
             '<path d="M12 12 L{x2} {y2} M{x2} 12 L12 {y2}" stroke="#2e6bc0" stroke-width="2"/>'
             '<g stroke="#5b8fd6" stroke-width="2" fill="none">'
             + ''.join('<path d="M{0} 12 L{1} {2}"/>'.format(12 + step, 12 + step + 228, 240) for step in range(-228, 156, 18))
             + '</g><circle cx="90" cy="126" r="30" fill="#1d4f91" stroke="#f2c94c" stroke-width="5"/>'
             '<path d="M90 106 L102 126 L90 146 L78 126 Z" fill="#f2c94c"/>').format(
-        w=CARD_WIDTH - 3, h=CARD_HEIGHT - 3, iw=CARD_WIDTH - 24, ih=CARD_HEIGHT - 24, x2=CARD_WIDTH - 12, y2=CARD_HEIGHT - 12)
+        width=CARD_WIDTH - 3, height=CARD_HEIGHT - 3, iw=CARD_WIDTH - 24, ih=CARD_HEIGHT - 24, x2=CARD_WIDTH - 12, y2=CARD_HEIGHT - 12)
 
 
 # The player's row stands with its cards' tops at y 410 of the stage, clear of the menu, the dealer's at y 90.
@@ -92,9 +92,9 @@ DEALER_PICTURE_HEIGHT = 1080 - 90
 
 
 def tall(card, height):
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">'
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" viewBox="0 0 {width} {height}">'
             '<rect x="6" y="8" width="{cw}" height="{ch}" rx="14" fill="#000" opacity="0.25"/>{card}</svg>').format(
-        w=CARD_WIDTH + 8, h=height, cw=CARD_WIDTH, ch=CARD_HEIGHT, card=card)
+        width=CARD_WIDTH + 8, height=height, cw=CARD_WIDTH, ch=CARD_HEIGHT, card=card)
 
 
 def table():
@@ -109,7 +109,7 @@ def table():
         '<path d="M300 382 Q960 422 1620 382" stroke="#f2c94c" stroke-width="2" fill="none" opacity="0.6"/>'
         '<g fill="none" stroke="#f2c94c" stroke-width="3" opacity="0.55">'
         # Five places, 200 pixels apart, where the story deals the player's cards: 29.2 %, 39.6 %, 50 %, 60.4 %, 70.8 %.
-        + ''.join('<rect x="{0}" y="406" width="196" height="264" rx="16"/>'.format(x) for x in (462, 662, 862, 1062, 1262))
+        + ''.join('<rect x="{0}" y="406" width="196" height="264" rx="16"/>'.format(left) for left in (462, 662, 862, 1062, 1262))
         + '</g>'
         '<circle cx="1720" cy="250" r="70" fill="#c8102e" stroke="#fff" stroke-width="10" stroke-dasharray="22 14"/>'
         '<circle cx="1720" cy="250" r="44" fill="none" stroke="#fff" stroke-width="3"/>'
@@ -120,8 +120,8 @@ def table():
 
 def cover():
     cards = ''.join(
-        '<g transform="translate({x} {y}) rotate({r} 90 126)">{card}</g>'.format(x=x, y=y, r=r, card=face(rank, suit_name))
-        for x, y, r, rank, suit_name in ((560, 300, -12, 'ace', 'spades'), (760, 280, 10, 'king', 'hearts')))
+        '<g transform="translate({left} {top}) rotate({angle} 90 126)">{card}</g>'.format(left=left, top=top, angle=angle, card=face(rank, suit_name))
+        for left, top, angle, rank, suit_name in ((560, 300, -12, 'ace', 'spades'), (760, 280, 10, 'king', 'hearts')))
     svg = table().replace('width="1920" height="1080"', 'width="1600" height="900"')
     return svg.replace('</svg>', cards + '</svg>')
 

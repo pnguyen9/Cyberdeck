@@ -26,48 +26,46 @@ SPRITE_BOX = '50 40 300 500'
 
 def eye(cx, cy, mirror, kind, iris, scale=1.0, look=0):
     """One eye at (cx, cy); mirror is -1 for the right eye. iris = (dark, mid, light)."""
-    m = mirror
-    s = scale
 
-    def x(dx):
-        return cx + dx * m * s
+    def across(dx):
+        return cx + dx * mirror * scale
 
-    def y(dy):
-        return cy + dy * s
+    def down(dy):
+        return cy + dy * scale
     lash = f'stroke="#3a2430" stroke-linecap="round" fill="none"'
     if kind == 'happy':
-        return (f'<path d="M{x(-24)},{y(8)} Q{x(0)},{y(-20)} {x(24)},{y(6)}" {lash} stroke-width="{5 * s}"/>'
-                f'<path d="M{x(-25)},{y(8)} L{x(-31)},{y(5)}" {lash} stroke-width="{4 * s}"/>')
+        return (f'<path d="M{across(-24)},{down(8)} Q{across(0)},{down(-20)} {across(24)},{down(6)}" {lash} stroke-width="{5 * scale}"/>'
+                f'<path d="M{across(-25)},{down(8)} L{across(-31)},{down(5)}" {lash} stroke-width="{4 * scale}"/>')
     if kind == 'closed':
-        return (f'<path d="M{x(-22)},{y(4)} Q{x(0)},{y(18)} {x(22)},{y(4)}" {lash} stroke-width="{4.5 * s}"/>'
-                f'<path d="M{x(-22)},{y(4)} L{x(-28)},{y(0)}" {lash} stroke-width="{3.5 * s}"/>')
+        return (f'<path d="M{across(-22)},{down(4)} Q{across(0)},{down(18)} {across(22)},{down(4)}" {lash} stroke-width="{4.5 * scale}"/>'
+                f'<path d="M{across(-22)},{down(4)} L{across(-28)},{down(0)}" {lash} stroke-width="{3.5 * scale}"/>')
     rx, ry, pr = (20, 27, 1.0)
-    shift = look * m
+    shift = look * mirror
     if kind == 'surprised':
         rx, ry, pr = (15, 20, 0.6)
-    white = f'<path d="M{x(-28)},{y(-19)} Q{x(-6)},{y(-35)} {x(22)},{y(-27)} L{x(24)},{y(21)} Q{x(-2)},{y(31)} {x(-26)},{y(21)} Z" fill="#fff"/>'
+    white = f'<path d="M{across(-28)},{down(-19)} Q{across(-6)},{down(-35)} {across(22)},{down(-27)} L{across(24)},{down(21)} Q{across(-2)},{down(31)} {across(-26)},{down(21)} Z" fill="#fff"/>'
     if kind == 'surprised':
-        white = f'<ellipse cx="{cx}" cy="{y(-2)}" rx="{27 * s}" ry="{32 * s}" fill="#fff"/>'
+        white = f'<ellipse cx="{cx}" cy="{down(-2)}" rx="{27 * scale}" ry="{32 * scale}" fill="#fff"/>'
     gid = f'iris{abs(hash((cx, cy, iris))) % 100000}'
     grad = (f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1">'
             f'<stop offset="0" stop-color="{iris[0]}"/><stop offset="0.42" stop-color="{iris[0]}"/>'
             f'<stop offset="0.42" stop-color="{iris[1]}"/><stop offset="0.8" stop-color="{iris[1]}"/>'
             f'<stop offset="0.8" stop-color="{iris[2]}"/><stop offset="1" stop-color="{iris[2]}"/></linearGradient></defs>')
-    ix = cx + shift * s
+    ix = cx + shift * scale
     out = grad + white
-    out += f'<ellipse cx="{ix}" cy="{cy}" rx="{rx * s}" ry="{ry * s}" fill="url(#{gid})"/>'
-    out += f'<ellipse cx="{ix}" cy="{y(-3)}" rx="{9 * pr * s}" ry="{13 * pr * s}" fill="#1a0f30"/>'
-    out += f'<ellipse cx="{ix - 9 * s}" cy="{y(-13)}" rx="{8 * pr * s}" ry="{10 * pr * s}" fill="#fff"/>'
-    out += f'<circle cx="{ix + 9 * s}" cy="{y(15)}" r="{4 * s}" fill="#fff"/>'
+    out += f'<ellipse cx="{ix}" cy="{cy}" rx="{rx * scale}" ry="{ry * scale}" fill="url(#{gid})"/>'
+    out += f'<ellipse cx="{ix}" cy="{down(-3)}" rx="{9 * pr * scale}" ry="{13 * pr * scale}" fill="#1a0f30"/>'
+    out += f'<ellipse cx="{ix - 9 * scale}" cy="{down(-13)}" rx="{8 * pr * scale}" ry="{10 * pr * scale}" fill="#fff"/>'
+    out += f'<circle cx="{ix + 9 * scale}" cy="{down(15)}" r="{4 * scale}" fill="#fff"/>'
     top = -27 if kind != 'surprised' else -36
     if kind == 'shy':
         # a lid lowered over the top of the eye
-        out += f'<path d="M{x(-32)},{y(-40)} L{x(28)},{y(-40)} L{x(28)},{y(-14)} Q{x(-2)},{y(-22)} {x(-32)},{y(-12)} Z" fill="{SKIN}"/>'
-        out += f'<path d="M{x(-30)},{y(-12)} Q{x(-2)},{y(-22)} {x(28)},{y(-14)}" {lash} stroke-width="{4.5 * s}"/>'
+        out += f'<path d="M{across(-32)},{down(-40)} L{across(28)},{down(-40)} L{across(28)},{down(-14)} Q{across(-2)},{down(-22)} {across(-32)},{down(-12)} Z" fill="{SKIN}"/>'
+        out += f'<path d="M{across(-30)},{down(-12)} Q{across(-2)},{down(-22)} {across(28)},{down(-14)}" {lash} stroke-width="{4.5 * scale}"/>'
     else:
-        out += f'<path d="M{x(-30)},{y(top + 12)} Q{x(-6)},{y(top - 8)} {x(26)},{y(top)}" {lash} stroke-width="{4.5 * s}"/>'
-    out += f'<path d="M{x(-29)},{y(top + 13 if kind != "shy" else -12)} L{x(-36)},{y(top + 10 if kind != "shy" else -15)}" {lash} stroke-width="{4 * s}"/>'
-    out += f'<path d="M{x(-18)},{y(27)} Q{x(0)},{y(33)} {x(16)},{y(25)}" {lash} stroke-width="{2 * s}"/>'
+        out += f'<path d="M{across(-30)},{down(top + 12)} Q{across(-6)},{down(top - 8)} {across(26)},{down(top)}" {lash} stroke-width="{4.5 * scale}"/>'
+    out += f'<path d="M{across(-29)},{down(top + 13 if kind != "shy" else -12)} L{across(-36)},{down(top + 10 if kind != "shy" else -15)}" {lash} stroke-width="{4 * scale}"/>'
+    out += f'<path d="M{across(-18)},{down(27)} Q{across(0)},{down(33)} {across(16)},{down(25)}" {lash} stroke-width="{2 * scale}"/>'
     return out
 
 
@@ -80,10 +78,10 @@ def brows(kind, color, lift=0):
         'shy': ((-18, -10), (0, -6), (18, 2)),
     }[kind]
     out = ''
-    for cx, m in ((156, 1), (244, -1)):
+    for cx, side in ((156, 1), (244, -1)):
         # shape runs from the outer end of the brow to its inner end
         (ax, ay), (bx, by), (dx, dy) = shape
-        out += (f'<path d="M{cx + ax * m},{196 + ay - lift} Q{cx + bx * m},{192 + by - lift} {cx + dx * m},{196 + dy - lift}" '
+        out += (f'<path d="M{cx + ax * side},{196 + ay - lift} Q{cx + bx * side},{192 + by - lift} {cx + dx * side},{196 + dy - lift}" '
                 f'stroke="{color}" stroke-width="3.5" fill="none" stroke-linecap="round"/>')
     return out
 
@@ -343,20 +341,20 @@ def scene(content):
 def linear(stops, x2=0, y2=1):
     """A gradient and the fill that uses it: returns (defs, 'url(#id)')."""
     gid = uid('g')
-    parts = ''.join(f'<stop offset="{o}" stop-color="{c}"/>' for o, c in stops)
+    parts = ''.join(f'<stop offset="{offset}" stop-color="{color}"/>' for offset, color in stops)
     return f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="{x2}" y2="{y2}">{parts}</linearGradient></defs>', f'url(#{gid})'
 
 
-def glow(cx, cy, r, color, opacity=0.6):
+def glow(cx, cy, radius, color, opacity=0.6):
     gid = uid('r')
     return (f'<defs><radialGradient id="{gid}"><stop offset="0" stop-color="{color}" stop-opacity="{opacity}"/>'
             f'<stop offset="1" stop-color="{color}" stop-opacity="0"/></radialGradient></defs>'
-            f'<circle cx="{cx}" cy="{cy}" r="{r}" fill="url(#{gid})"/>')
+            f'<circle cx="{cx}" cy="{cy}" r="{radius}" fill="url(#{gid})"/>')
 
 
-def rect(x, y, w, h, fill, line=LINE, width=3, extra=''):
+def rect(left, top, box_width, box_height, fill, line=LINE, width=3, extra=''):
     stroke = f' stroke="{line}" stroke-width="{width}"' if line else ''
-    return f'<rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fill}"{stroke} stroke-linejoin="round" {extra}/>'
+    return f'<rect x="{left}" y="{top}" width="{box_width}" height="{box_height}" fill="{fill}"{stroke} stroke-linejoin="round" {extra}/>'
 
 
 def sky(top, bottom, height=900):
@@ -367,21 +365,21 @@ def sky(top, bottom, height=900):
 def blobs(circles, base, line, shade=None, light=None, width=4):
     """Round shapes merged into one outlined mass: blossoms, clouds, bushes. With a shade, the base
     colour sits up and inside it, so the shade shows as a band along the bottom."""
-    out = ''.join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r + width:.0f}" fill="{line}"/>' for x, y, r in circles)
+    out = ''.join(f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="{radius + width:.0f}" fill="{line}"/>' for cx, cy, radius in circles)
     if shade:
-        out += ''.join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.0f}" fill="{shade}"/>' for x, y, r in circles)
-        out += ''.join(f'<circle cx="{x:.0f}" cy="{y - r * 0.2:.0f}" r="{r * 0.78:.0f}" fill="{base}"/>' for x, y, r in circles)
+        out += ''.join(f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="{radius:.0f}" fill="{shade}"/>' for cx, cy, radius in circles)
+        out += ''.join(f'<circle cx="{cx:.0f}" cy="{cy - radius * 0.2:.0f}" r="{radius * 0.78:.0f}" fill="{base}"/>' for cx, cy, radius in circles)
     else:
-        out += ''.join(f'<circle cx="{x:.0f}" cy="{y:.0f}" r="{r:.0f}" fill="{base}"/>' for x, y, r in circles)
+        out += ''.join(f'<circle cx="{cx:.0f}" cy="{cy:.0f}" r="{radius:.0f}" fill="{base}"/>' for cx, cy, radius in circles)
     if light:
-        out += ''.join(f'<circle cx="{x - r * 0.25:.0f}" cy="{y - r * 0.4:.0f}" r="{r * 0.32:.0f}" fill="{light}"/>'
-                       for x, y, r in circles[::3])
+        out += ''.join(f'<circle cx="{cx - radius * 0.25:.0f}" cy="{cy - radius * 0.4:.0f}" r="{radius * 0.32:.0f}" fill="{light}"/>'
+                       for cx, cy, radius in circles[::3])
     return out
 
 
-def cloud(x, y, w, rng, color='#ffffff', line='#a8c4e0', shade='#dceaf8'):
-    circles = [(x + rng.uniform(-w / 2, w / 2), y + rng.uniform(-w * 0.08, w * 0.08), rng.uniform(w * 0.12, w * 0.22)) for _ in range(7)]
-    circles.sort(key=lambda c: c[1])
+def cloud(cx, cy, size, rng, color='#ffffff', line='#a8c4e0', shade='#dceaf8'):
+    circles = [(cx + rng.uniform(-size / 2, size / 2), cy + rng.uniform(-size * 0.08, size * 0.08), rng.uniform(size * 0.12, size * 0.22)) for _ in range(7)]
+    circles.sort(key=lambda circle: circle[1])
     return blobs(circles, color, line, shade, width=3)
 
 
@@ -391,43 +389,43 @@ BLOSSOM = {'day': ('#f8bfd0', '#c86a8a', '#eea0b8', '#fde0ea'),
            'rain': ('#e2b0c0', '#8a6070', '#c896a8', '#f0d0da')}
 
 
-def canopy(cx, cy, w, h, rng, palette='day', count=None):
+def canopy(cx, cy, box_width, box_height, rng, palette='day', count=None):
     base, line, shade, light = BLOSSOM[palette]
-    count = count or int(10 + w * h / 9000)
+    count = count or int(10 + box_width * box_height / 9000)
     circles = []
     for _ in range(count):
-        a = rng.uniform(0, 2 * math.pi)
-        d = math.sqrt(rng.random())
-        circles.append((cx + math.cos(a) * d * w / 2, cy + math.sin(a) * d * h / 2, rng.uniform(0.16, 0.26) * min(w, h * 1.4)))
-    circles.sort(key=lambda c: c[1])
-    return blobs(circles, base, line, shade, light, width=max(2, int(w / 120)))
+        angle = rng.uniform(0, 2 * math.pi)
+        distance = math.sqrt(rng.random())
+        circles.append((cx + math.cos(angle) * distance * box_width / 2, cy + math.sin(angle) * distance * box_height / 2, rng.uniform(0.16, 0.26) * min(box_width, box_height * 1.4)))
+    circles.sort(key=lambda circle: circle[1])
+    return blobs(circles, base, line, shade, light, width=max(2, int(box_width / 120)))
 
 
-def tree(x, ground, size, rng, palette='day'):
-    """A cherry tree size pixels tall, its trunk standing on (x, ground)."""
-    s = size / 400
+def tree(trunk_x, ground, size, rng, palette='day'):
+    """A cherry tree size pixels tall, its trunk standing on (trunk_x, ground)."""
+    scale = size / 400
     bark = '#6a4038' if palette != 'night' else '#2e1e2c'
     bark_shade = '#4e2e2a' if palette != 'night' else '#22141f'
     line = LINE if palette != 'night' else '#140a14'
-    trunk = (f'M{x - 18 * s},{ground} Q{x - 10 * s},{ground - 120 * s} {x - 16 * s},{ground - 210 * s} '
-             f'L{x - 90 * s},{ground - 300 * s} L{x - 78 * s},{ground - 310 * s} L{x - 4 * s},{ground - 236 * s} '
-             f'L{x + 6 * s},{ground - 330 * s} L{x + 20 * s},{ground - 330 * s} L{x + 16 * s},{ground - 230 * s} '
-             f'L{x + 96 * s},{ground - 290 * s} L{x + 104 * s},{ground - 280 * s} L{x + 20 * s},{ground - 196 * s} '
-             f'Q{x + 12 * s},{ground - 110 * s} {x + 22 * s},{ground} Z')
-    out = f'<path d="{trunk}" fill="{bark}" stroke="{line}" stroke-width="{max(2, 3 * s):.1f}" stroke-linejoin="round"/>'
-    out += f'<path d="M{x + 6 * s},{ground} Q{x + 2 * s},{ground - 110 * s} {x + 8 * s},{ground - 200 * s} L{x + 16 * s},{ground - 196 * s} Q{x + 12 * s},{ground - 110 * s} {x + 20 * s},{ground} Z" fill="{bark_shade}"/>'
-    out += canopy(x, ground - 300 * s, 360 * s, 190 * s, rng, palette)
+    trunk = (f'M{trunk_x - 18 * scale},{ground} Q{trunk_x - 10 * scale},{ground - 120 * scale} {trunk_x - 16 * scale},{ground - 210 * scale} '
+             f'L{trunk_x - 90 * scale},{ground - 300 * scale} L{trunk_x - 78 * scale},{ground - 310 * scale} L{trunk_x - 4 * scale},{ground - 236 * scale} '
+             f'L{trunk_x + 6 * scale},{ground - 330 * scale} L{trunk_x + 20 * scale},{ground - 330 * scale} L{trunk_x + 16 * scale},{ground - 230 * scale} '
+             f'L{trunk_x + 96 * scale},{ground - 290 * scale} L{trunk_x + 104 * scale},{ground - 280 * scale} L{trunk_x + 20 * scale},{ground - 196 * scale} '
+             f'Q{trunk_x + 12 * scale},{ground - 110 * scale} {trunk_x + 22 * scale},{ground} Z')
+    out = f'<path d="{trunk}" fill="{bark}" stroke="{line}" stroke-width="{max(2, 3 * scale):.1f}" stroke-linejoin="round"/>'
+    out += f'<path d="M{trunk_x + 6 * scale},{ground} Q{trunk_x + 2 * scale},{ground - 110 * scale} {trunk_x + 8 * scale},{ground - 200 * scale} L{trunk_x + 16 * scale},{ground - 196 * scale} Q{trunk_x + 12 * scale},{ground - 110 * scale} {trunk_x + 20 * scale},{ground} Z" fill="{bark_shade}"/>'
+    out += canopy(trunk_x, ground - 300 * scale, 360 * scale, 190 * scale, rng, palette)
     return out
 
 
-def petal_drift(n, rng, box=(0, 0, 1600, 900), size=(5, 10), color='#f9c6d4', line='#d07090'):
+def petal_drift(count, rng, box=(0, 0, 1600, 900), size=(5, 10), color='#f9c6d4', line='#d07090'):
     """Petals in the air, each turned its own way."""
     x0, y0, x1, y1 = box
     out = ''
-    for _ in range(n):
-        r = rng.uniform(*size)
-        x, y = rng.uniform(x0, x1), rng.uniform(y0, y1)
-        out += (f'<ellipse cx="{x:.0f}" cy="{y:.0f}" rx="{r:.1f}" ry="{r * 0.55:.1f}" transform="rotate({rng.uniform(0, 180):.0f} {x:.0f} {y:.0f})" '
+    for _ in range(count):
+        radius = rng.uniform(*size)
+        cx, cy = rng.uniform(x0, x1), rng.uniform(y0, y1)
+        out += (f'<ellipse cx="{cx:.0f}" cy="{cy:.0f}" rx="{radius:.1f}" ry="{radius * 0.55:.1f}" transform="rotate({rng.uniform(0, 180):.0f} {cx:.0f} {cy:.0f})" '
                 f'fill="{color}" stroke="{line}" stroke-width="1.2"/>')
     return out
 
@@ -435,122 +433,122 @@ def petal_drift(n, rng, box=(0, 0, 1600, 900), size=(5, 10), color='#f9c6d4', li
 def planks(top, color, line, count=14, vanish=800):
     """A wooden floor from y = top to the bottom, its boards running toward the viewer."""
     out = rect(0, top, 1600, 900 - top, color, None)
-    for i in range(count + 1):
-        far = vanish - 900 + i * 1800 / count
-        near = -1200 + i * 4000 / count
+    for index in range(count + 1):
+        far = vanish - 900 + index * 1800 / count
+        near = -1200 + index * 4000 / count
         out += f'<path d="M{far:.0f},{top} L{near:.0f},900" stroke="{line}" stroke-width="2"/>'
     out += f'<path d="M0,{top} L1600,{top}" stroke="{LINE}" stroke-width="3"/>'
     return out
 
 
-def window(x, y, w, h, rng, palette='day', panes=2, outside=None, curtains=None):
+def window(left, top, width, height, rng, palette='day', panes=2, outside=None, curtains=None):
     """A window onto blue sky and cherry trees, with a wooden frame."""
     cid = uid('c')
     if outside is None:
         sky_top, sky_bottom = {'day': ('#7cb6ec', '#d6ecfc'), 'dusk': ('#e88a6a', '#ffd8a8'), 'night': ('#14163a', '#3a2c5a')}[palette]
-        outside = sky(sky_top, sky_bottom).replace('width="1600" height="900"', f'x="{x}" y="{y}" width="{w}" height="{h}"')
-        outside += canopy(x + w * 0.3, y + h * 0.75, w * 0.8, h * 0.45, rng, palette)
-        outside += canopy(x + w * 0.9, y + h * 0.65, w * 0.5, h * 0.4, rng, palette)
-    out = f'<defs><clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}"/></clipPath></defs>'
+        outside = sky(sky_top, sky_bottom).replace('width="1600" height="900"', f'x="{left}" y="{top}" width="{width}" height="{height}"')
+        outside += canopy(left + width * 0.3, top + height * 0.75, width * 0.8, height * 0.45, rng, palette)
+        outside += canopy(left + width * 0.9, top + height * 0.65, width * 0.5, height * 0.4, rng, palette)
+    out = f'<defs><clipPath id="{cid}"><rect x="{left}" y="{top}" width="{width}" height="{height}"/></clipPath></defs>'
     out += f'<g clip-path="url(#{cid})">{outside}</g>'
     frame = '#e8e0d0'
-    out += rect(x - 14, y - 14, w + 28, 14, frame) + rect(x - 14, y + h, w + 28, 18, frame)
-    out += rect(x - 14, y, 14, h, frame) + rect(x + w, y, 14, h, frame)
-    for i in range(1, panes):
-        out += rect(x + w * i / panes - 6, y, 12, h, frame)
-    out += f'<path d="M{x + 20},{y + 20} l60,-0 M{x + 20},{y + 36} l30,0" stroke="#ffffff" stroke-width="5" opacity="0.6" stroke-linecap="round"/>'
+    out += rect(left - 14, top - 14, width + 28, 14, frame) + rect(left - 14, top + height, width + 28, 18, frame)
+    out += rect(left - 14, top, 14, height, frame) + rect(left + width, top, 14, height, frame)
+    for index in range(1, panes):
+        out += rect(left + width * index / panes - 6, top, 12, height, frame)
+    out += f'<path d="M{left + 20},{top + 20} l60,-0 M{left + 20},{top + 36} l30,0" stroke="#ffffff" stroke-width="5" opacity="0.6" stroke-linecap="round"/>'
     if curtains:
-        out += (f'<path d="M{x - 40},{y - 30} L{x + w * 0.22},{y - 30} Q{x + w * 0.12},{y + h * 0.5} {x + w * 0.04},{y + h + 30} L{x - 40},{y + h + 30} Z" fill="{curtains}" stroke="{LINE}" stroke-width="3"/>'
-                f'<path d="M{x + w + 40},{y - 30} L{x + w * 0.78},{y - 30} Q{x + w * 0.88},{y + h * 0.5} {x + w * 0.96},{y + h + 30} L{x + w + 40},{y + h + 30} Z" fill="{curtains}" stroke="{LINE}" stroke-width="3"/>')
+        out += (f'<path d="M{left - 40},{top - 30} L{left + width * 0.22},{top - 30} Q{left + width * 0.12},{top + height * 0.5} {left + width * 0.04},{top + height + 30} L{left - 40},{top + height + 30} Z" fill="{curtains}" stroke="{LINE}" stroke-width="3"/>'
+                f'<path d="M{left + width + 40},{top - 30} L{left + width * 0.78},{top - 30} Q{left + width * 0.88},{top + height * 0.5} {left + width * 0.96},{top + height + 30} L{left + width + 40},{top + height + 30} Z" fill="{curtains}" stroke="{LINE}" stroke-width="3"/>')
     return out
 
 
-def books(x, y, w, h, rng, colors=('#c04a4a', '#3a6aa8', '#e0b040', '#4a8a5a', '#8a5aa0', '#e07a40', '#f0e6d0', '#2e4a6a')):
-    """A row of books on a shelf whose top is y, filling w pixels."""
+def books(left, top, width, height, rng, colors=('#c04a4a', '#3a6aa8', '#e0b040', '#4a8a5a', '#8a5aa0', '#e07a40', '#f0e6d0', '#2e4a6a')):
+    """A row of books on a shelf whose top is `top`, filling `width` pixels."""
     out = ''
-    cx = x
-    while cx < x + w - 10:
+    cx = left
+    while cx < left + width - 10:
         bw = rng.uniform(12, 24)
-        bh = h * rng.uniform(0.7, 0.98)
-        lean = cx + bw > x + w
+        bh = height * rng.uniform(0.7, 0.98)
+        lean = cx + bw > left + width
         if lean:
             break
-        c = rng.choice(colors)
-        out += rect(round(cx), round(y + h - bh), round(bw), round(bh), c, LINE, 1.5)
-        out += f'<path d="M{cx + 3:.0f},{y + h - bh + 8:.0f} l{bw - 6:.0f},0" stroke="#ffffff" stroke-width="2" opacity="0.5"/>'
+        color = rng.choice(colors)
+        out += rect(round(cx), round(top + height - bh), round(bw), round(bh), color, LINE, 1.5)
+        out += f'<path d="M{cx + 3:.0f},{top + height - bh + 8:.0f} l{bw - 6:.0f},0" stroke="#ffffff" stroke-width="2" opacity="0.5"/>'
         cx += bw + rng.uniform(0, 2)
     return out
 
 
-def bookcase(x, y, w, h, rng, shelves=5, wood='#8a5a3a'):
-    out = rect(x, y, w, h, wood)
-    step = h / shelves
-    for i in range(shelves):
-        top = y + 14 + i * step
-        out += rect(x + 14, top, w - 28, step - 22, '#4a2e22', None)
-        out += books(x + 18, top + 6, w - 36, step - 28, rng)
-        out += rect(x + 8, top + step - 22, w - 16, 10, '#a8724a', LINE, 2)
+def bookcase(left, top, width, height, rng, shelves=5, wood='#8a5a3a'):
+    out = rect(left, top, width, height, wood)
+    step = height / shelves
+    for index in range(shelves):
+        shelf_top = top + 14 + index * step
+        out += rect(left + 14, shelf_top, width - 28, step - 22, '#4a2e22', None)
+        out += books(left + 18, shelf_top + 6, width - 36, step - 28, rng)
+        out += rect(left + 8, shelf_top + step - 22, width - 16, 10, '#a8724a', LINE, 2)
     return out
 
 
-def text(x, y, words, size, fill, anchor='middle', weight='bold', extra='', family=FONT):
-    return (f'<text x="{x}" y="{y}" font-family="{family}" font-size="{size}" font-weight="{weight}" fill="{fill}" '
+def text(across, down, words, size, fill, anchor='middle', weight='bold', extra='', family=FONT):
+    return (f'<text x="{across}" y="{down}" font-family="{family}" font-size="{size}" font-weight="{weight}" fill="{fill}" '
             f'text-anchor="{anchor}" {extra}>{words}</text>')
 
 
-def place(sprite_svg, x, y, height):
-    """A sprite drawn with its box top-left at (x, y), height pixels tall."""
-    return f'<svg x="{x}" y="{y}" width="{height * 0.6:.0f}" height="{height}" viewBox="{SPRITE_BOX}">{inner(sprite_svg)}</svg>'
+def place(sprite_svg, left, top, height):
+    """A sprite drawn with its box top-left at (left, top), height pixels tall."""
+    return f'<svg x="{left}" y="{top}" width="{height * 0.6:.0f}" height="{height}" viewBox="{SPRITE_BOX}">{inner(sprite_svg)}</svg>'
 
 
-def stars(n, rng, height=500):
+def stars(count, rng, height=500):
     return ''.join(f'<circle cx="{rng.uniform(0, 1600):.0f}" cy="{rng.uniform(0, height):.0f}" r="{rng.choice((1, 1.5, 2, 2.5))}" '
-                   f'fill="#fff8e0" opacity="{rng.uniform(0.5, 1):.2f}"/>' for _ in range(n))
+                   f'fill="#fff8e0" opacity="{rng.uniform(0.5, 1):.2f}"/>' for _ in range(count))
 
 
-def lantern(x, y, r, color, lit=False):
-    out = glow(x, y, r * 3.2, '#ffcc66', 0.55) if lit else ''
-    out += f'<ellipse cx="{x}" cy="{y}" rx="{r}" ry="{r * 1.2}" fill="{color}" stroke="{LINE}" stroke-width="2"/>'
-    out += f'<path d="M{x - r * 0.95},{y - r * 0.4} Q{x},{y - r * 0.55} {x + r * 0.95},{y - r * 0.4} M{x - r},{y + r * 0.1} Q{x},{y} {x + r},{y + r * 0.1} M{x - r * 0.9},{y + r * 0.55} Q{x},{y + r * 0.45} {x + r * 0.9},{y + r * 0.55}" stroke="{LINE}" stroke-width="1.2" fill="none" opacity="0.6"/>'
-    out += rect(x - r * 0.45, y - r * 1.35, r * 0.9, r * 0.25, '#2e2228', None) + rect(x - r * 0.45, y + r * 1.12, r * 0.9, r * 0.25, '#2e2228', None)
+def lantern(cx, cy, radius, color, lit=False):
+    out = glow(cx, cy, radius * 3.2, '#ffcc66', 0.55) if lit else ''
+    out += f'<ellipse cx="{cx}" cy="{cy}" rx="{radius}" ry="{radius * 1.2}" fill="{color}" stroke="{LINE}" stroke-width="2"/>'
+    out += f'<path d="M{cx - radius * 0.95},{cy - radius * 0.4} Q{cx},{cy - radius * 0.55} {cx + radius * 0.95},{cy - radius * 0.4} M{cx - radius},{cy + radius * 0.1} Q{cx},{cy} {cx + radius},{cy + radius * 0.1} M{cx - radius * 0.9},{cy + radius * 0.55} Q{cx},{cy + radius * 0.45} {cx + radius * 0.9},{cy + radius * 0.55}" stroke="{LINE}" stroke-width="1.2" fill="none" opacity="0.6"/>'
+    out += rect(cx - radius * 0.45, cy - radius * 1.35, radius * 0.9, radius * 0.25, '#2e2228', None) + rect(cx - radius * 0.45, cy + radius * 1.12, radius * 0.9, radius * 0.25, '#2e2228', None)
     if lit:
-        out += f'<ellipse cx="{x - r * 0.3}" cy="{y - r * 0.3}" rx="{r * 0.35}" ry="{r * 0.5}" fill="#fff4c0" opacity="0.7"/>'
+        out += f'<ellipse cx="{cx - radius * 0.3}" cy="{cy - radius * 0.3}" rx="{radius * 0.35}" ry="{radius * 0.5}" fill="#fff4c0" opacity="0.7"/>'
     return out
 
 
-def string_of(x0, x1, y, sag, n, draw):
+def string_of(x0, x1, level, sag, count, draw):
     """Things hung along a sagging line from x0 to x1."""
-    out = f'<path d="M{x0},{y} Q{(x0 + x1) / 2},{y + sag * 2} {x1},{y}" stroke="#3a2a2a" stroke-width="2" fill="none"/>'
-    for i in range(n):
-        t = (i + 0.5) / n
-        px = x0 + (x1 - x0) * t
-        py = y + sag * 4 * t * (1 - t)
-        out += draw(px, py, i)
+    out = f'<path d="M{x0},{level} Q{(x0 + x1) / 2},{level + sag * 2} {x1},{level}" stroke="#3a2a2a" stroke-width="2" fill="none"/>'
+    for index in range(count):
+        fraction = (index + 0.5) / count
+        px = x0 + (x1 - x0) * fraction
+        py = level + sag * 4 * fraction * (1 - fraction)
+        out += draw(px, py, index)
     return out
 
 
-def bunting(x0, x1, y, sag, n, colors=('#e0405a', '#f2c94c', '#4a90d0', '#6ab04c', '#ffffff', '#f08a3a')):
-    def flag(px, py, i):
-        return f'<path d="M{px - 16:.0f},{py:.0f} L{px + 16:.0f},{py:.0f} L{px:.0f},{py + 34:.0f} Z" fill="{colors[i % len(colors)]}" stroke="{LINE}" stroke-width="2" stroke-linejoin="round"/>'
-    return string_of(x0, x1, y, sag, n, flag)
+def bunting(x0, x1, level, sag, count, colors=('#e0405a', '#f2c94c', '#4a90d0', '#6ab04c', '#ffffff', '#f08a3a')):
+    def flag(px, py, index):
+        return f'<path d="M{px - 16:.0f},{py:.0f} L{px + 16:.0f},{py:.0f} L{px:.0f},{py + 34:.0f} Z" fill="{colors[index % len(colors)]}" stroke="{LINE}" stroke-width="2" stroke-linejoin="round"/>'
+    return string_of(x0, x1, level, sag, count, flag)
 
 
-def stall(x, y, w, h, stripe, lit=False):
+def stall(left, top, width, height, stripe, lit=False):
     """A festival stall: striped awning, counter, goods."""
     body = '#a8724a' if not lit else '#4a2e26'
-    out = rect(x, y, w, h, body)
+    out = rect(left, top, width, height, body)
     inside = '#ffe6a8' if lit else '#f6e8cc'
-    out += rect(x + 12, y + 40, w - 24, h * 0.45, inside, LINE, 2)
+    out += rect(left + 12, top + 40, width - 24, height * 0.45, inside, LINE, 2)
     if lit:
-        out += glow(x + w / 2, y + 40 + h * 0.22, w * 0.6, '#ffc060', 0.5)
-    out += rect(x - 6, y + h * 0.62, w + 12, 18, '#d8a070' if not lit else '#6a4030')
-    n = 6
-    for i in range(n):
-        fill = stripe if i % 2 == 0 else '#ffffff'
-        if lit and i % 2:
+        out += glow(left + width / 2, top + 40 + height * 0.22, width * 0.6, '#ffc060', 0.5)
+    out += rect(left - 6, top + height * 0.62, width + 12, 18, '#d8a070' if not lit else '#6a4030')
+    count = 6
+    for index in range(count):
+        fill = stripe if index % 2 == 0 else '#ffffff'
+        if lit and index % 2:
             fill = '#f0e0c8'
-        sx = x - 14 + i * (w + 28) / n
-        out += f'<path d="M{sx:.0f},{y - 30} L{sx + (w + 28) / n:.0f},{y - 30} L{sx + (w + 28) / n:.0f},{y + 20} Q{sx + (w + 28) / n / 2:.0f},{y + 34} {sx:.0f},{y + 20} Z" fill="{fill}" stroke="{LINE}" stroke-width="2" stroke-linejoin="round"/>'
+        sx = left - 14 + index * (width + 28) / count
+        out += f'<path d="M{sx:.0f},{top - 30} L{sx + (width + 28) / count:.0f},{top - 30} L{sx + (width + 28) / count:.0f},{top + 20} Q{sx + (width + 28) / count / 2:.0f},{top + 34} {sx:.0f},{top + 20} Z" fill="{fill}" stroke="{LINE}" stroke-width="2" stroke-linejoin="round"/>'
     return out
 
 
@@ -563,10 +561,10 @@ def street(weather='day'):
     if not rain:
         out += cloud(260, 120, 360, rng) + cloud(1180, 90, 420, rng) + cloud(760, 200, 240, rng)
     # houses at the end of the road
-    for i, hx in enumerate(range(380, 1260, 110)):
-        hh = 60 + (i * 37) % 50
+    for index, hx in enumerate(range(380, 1260, 110)):
+        hh = 60 + (index * 37) % 50
         wall = '#efe4d4' if not rain else '#c8c4c0'
-        roof = ('#5a6a8a', '#8a4a4a', '#4a6a5a')[i % 3]
+        roof = ('#5a6a8a', '#8a4a4a', '#4a6a5a')[index % 3]
         out += rect(hx, 470 - hh, 100, hh, wall, LINE, 2)
         out += f'<path d="M{hx - 10},{470 - hh} L{hx + 50},{440 - hh} L{hx + 110},{470 - hh} Z" fill="{roof}" stroke="{LINE}" stroke-width="2" stroke-linejoin="round"/>'
         out += rect(hx + 20, 480 - hh, 22, 18, '#9ac4e0', LINE, 1.5) + rect(hx + 60, 480 - hh, 22, 18, '#9ac4e0', LINE, 1.5)
@@ -575,25 +573,25 @@ def street(weather='day'):
     out += f'<path d="M0,470 L1600,470 L1600,900 L0,900 Z" fill="{"#b8b0a4" if not rain else "#8e8a88"}"/>'
     out += f'<path d="M740,470 L860,470 L1460,900 L140,900 Z" fill="{road}" stroke="{LINE}" stroke-width="3"/>'
     out += '<path d="M800,480 L800,520 M800,560 L800,620 M800,670 L800,760 M800,810 L800,900" stroke="#f4f0e4" stroke-width="8" opacity="0.8"/>'
-    for t in (0.25, 0.5, 0.75):
-        out += f'<path d="M{740 - 740 * t:.0f},{470 + 430 * t:.0f} L{0},{470 + 430 * t:.0f}" stroke="#9a9286" stroke-width="2"/>'
-        out += f'<path d="M{860 + 740 * t:.0f},{470 + 430 * t:.0f} L1600,{470 + 430 * t:.0f}" stroke="#9a9286" stroke-width="2"/>'
+    for depth in (0.25, 0.5, 0.75):
+        out += f'<path d="M{740 - 740 * depth:.0f},{470 + 430 * depth:.0f} L{0},{470 + 430 * depth:.0f}" stroke="#9a9286" stroke-width="2"/>'
+        out += f'<path d="M{860 + 740 * depth:.0f},{470 + 430 * depth:.0f} L1600,{470 + 430 * depth:.0f}" stroke="#9a9286" stroke-width="2"/>'
     if rain:
         for px, py, pw in ((520, 760, 220), (1010, 640, 160), (780, 560, 110), (300, 850, 180)):
             out += f'<ellipse cx="{px}" cy="{py}" rx="{pw}" ry="{pw * 0.14}" fill="#a8b8cc" stroke="#7a8aa0" stroke-width="2" opacity="0.85"/>'
             out += f'<path d="M{px - pw * 0.5},{py} l{pw * 0.4},0" stroke="#fff" stroke-width="3" opacity="0.6"/>'
     # telegraph poles and their wires
     for side in (-1, 1):
-        for t in (0.15, 0.55):
-            px = 800 + side * (90 + 650 * t)
-            out += rect(px - 4 - 6 * t, 260 - 160 * t, 8 + 12 * t, 220 + 340 * t, '#7a7064', LINE, 2)
-            out += rect(px - 26 - 20 * t, 280 - 160 * t, 52 + 40 * t, 6 + 4 * t, '#7a7064', LINE, 2)
+        for depth in (0.15, 0.55):
+            px = 800 + side * (90 + 650 * depth)
+            out += rect(px - 4 - 6 * depth, 260 - 160 * depth, 8 + 12 * depth, 220 + 340 * depth, '#7a7064', LINE, 2)
+            out += rect(px - 26 - 20 * depth, 280 - 160 * depth, 52 + 40 * depth, 6 + 4 * depth, '#7a7064', LINE, 2)
     out += '<path d="M0,170 Q400,240 820,214 Q1200,236 1600,160 M0,196 Q420,262 790,236 Q1180,262 1600,186" stroke="#3a3440" stroke-width="2" fill="none"/>'
     # cherry trees along both sides, far ones first
     palette = 'rain' if rain else 'day'
-    for t in (0.1, 0.3, 0.55, 0.85):
+    for depth in (0.1, 0.3, 0.55, 0.85):
         for side in (-1, 1):
-            out += tree(800 + side * (110 + 760 * t), 470 + 380 * t, 180 + 520 * t, rng, palette)
+            out += tree(800 + side * (110 + 760 * depth), 470 + 380 * depth, 180 + 520 * depth, rng, palette)
     if rain:
         out += '<rect width="1600" height="900" fill="#506080" opacity="0.18"/>'
         out += ''.join(f'<path d="M{rng.uniform(0, 1700):.0f},{rng.uniform(-50, 900):.0f} l-14,46" stroke="#e8f0ff" stroke-width="2" opacity="0.6"/>' for _ in range(260))
@@ -612,7 +610,7 @@ def classroom():
     out += text(530, 300, 'Welcome back!', 76, '#f4f4ec', family="'Comic Sans MS', cursive")
     out += '<path d="M380,330 Q530,350 690,326" stroke="#f4f4ec" stroke-width="4" fill="none" stroke-linecap="round"/>'
     for fx, fy in ((780, 380), (820, 400), (260, 390)):
-        out += ''.join(f'<ellipse cx="{fx + 14 * math.cos(a):.0f}" cy="{fy + 14 * math.sin(a):.0f}" rx="9" ry="6" transform="rotate({math.degrees(a):.0f} {fx + 14 * math.cos(a):.0f} {fy + 14 * math.sin(a):.0f})" fill="none" stroke="#f8b8c8" stroke-width="3"/>' for a in [i * 2 * math.pi / 5 for i in range(5)])
+        out += ''.join(f'<ellipse cx="{fx + 14 * math.cos(angle):.0f}" cy="{fy + 14 * math.sin(angle):.0f}" rx="9" ry="6" transform="rotate({math.degrees(angle):.0f} {fx + 14 * math.cos(angle):.0f} {fy + 14 * math.sin(angle):.0f})" fill="none" stroke="#f8b8c8" stroke-width="3"/>' for angle in [index * 2 * math.pi / 5 for index in range(5)])
     out += rect(140, 460, 780, 14, '#a8724a') + rect(300, 452, 40, 10, '#ffffff', LINE, 1.5) + rect(360, 452, 28, 10, '#f8b8c8', LINE, 1.5)
     # clock
     out += '<circle cx="1000" cy="130" r="40" fill="#ffffff" stroke="#5a3438" stroke-width="5"/><path d="M1000,130 L1000,104 M1000,130 L1018,140" stroke="#3a2a2a" stroke-width="4" stroke-linecap="round"/>'
@@ -621,14 +619,14 @@ def classroom():
     out += rect(1060, 520, 480, 30, '#e8e0d0')
     # floor, desks
     out += planks(620, '#c8925e', '#a87444', count=16)
-    for row, (y, s) in enumerate(((560, 0.6), (640, 0.8), (750, 1.05))):
+    for row, (top, scale) in enumerate(((560, 0.6), (640, 0.8), (750, 1.05))):
         for col in range(4 + row // 2):
-            n = 4 + row // 2
-            x = 800 + (col - (n - 1) / 2) * 330 * s
-            w, h = 220 * s, 26 * s
-            out += rect(x - w / 2 + 20 * s, y + h, 10 * s, 90 * s, '#7a7a84', LINE, 2) + rect(x + w / 2 - 30 * s, y + h, 10 * s, 90 * s, '#7a7a84', LINE, 2)
-            out += rect(x - w / 2, y + h, w, 40 * s, '#b07a4a', LINE, 2)
-            out += rect(x - w / 2, y, w, h, '#d8a46a', LINE, 2.5)
+            desks = 4 + row // 2
+            cx = 800 + (col - (desks - 1) / 2) * 330 * scale
+            width, height = 220 * scale, 26 * scale
+            out += rect(cx - width / 2 + 20 * scale, top + height, 10 * scale, 90 * scale, '#7a7a84', LINE, 2) + rect(cx + width / 2 - 30 * scale, top + height, 10 * scale, 90 * scale, '#7a7a84', LINE, 2)
+            out += rect(cx - width / 2, top + height, width, 40 * scale, '#b07a4a', LINE, 2)
+            out += rect(cx - width / 2, top, width, height, '#d8a46a', LINE, 2.5)
     out += petal_drift(12, rng, (1080, 130, 1520, 510))
     return scene(out)
 
@@ -669,8 +667,8 @@ def kitchen():
     out += rect(150, 350, 420, 12, '#e8e0d0')
     # shelf with jars
     out += rect(880, 250, 520, 14, '#a8724a')
-    for i, c in enumerate(('#e0405a', '#f2c94c', '#6ab04c', '#4a90d0', '#f08a3a', '#c8a0e0')):
-        out += rect(900 + i * 84, 180, 56, 70, c, LINE, 2.5) + rect(904 + i * 84, 170, 48, 14, '#8a5a3a', LINE, 2)
+    for index, color in enumerate(('#e0405a', '#f2c94c', '#6ab04c', '#4a90d0', '#f08a3a', '#c8a0e0')):
+        out += rect(900 + index * 84, 180, 56, 70, color, LINE, 2.5) + rect(904 + index * 84, 170, 48, 14, '#8a5a3a', LINE, 2)
     # pendant lamp
     out += '<path d="M700,0 L700,150" stroke="#3a2a2a" stroke-width="3"/><path d="M640,200 Q700,130 760,200 Z" fill="#f2c94c" stroke="#5a3438" stroke-width="3"/>' + glow(700, 220, 140, '#ffe8a0', 0.5)
     # floor
@@ -680,8 +678,8 @@ def kitchen():
     out += '<path d="M0,640 L1600,640" stroke="#5a3438" stroke-width="3"/>'
     # counter and stove
     out += rect(1000, 470, 600, 30, '#d8d0c4') + rect(1000, 500, 600, 300, '#f0e6d4')
-    for i in range(3):
-        out += rect(1020 + i * 196, 520, 176, 260, '#e8dcc6', LINE, 2) + rect(1020 + i * 196 + 140, 620, 10, 40, '#8a7a6a', LINE, 1.5)
+    for index in range(3):
+        out += rect(1020 + index * 196, 520, 176, 260, '#e8dcc6', LINE, 2) + rect(1020 + index * 196 + 140, 620, 10, 40, '#8a7a6a', LINE, 1.5)
     out += rect(1180, 440, 200, 30, '#3a3a44') + '<circle cx="1230" cy="440" r="14" fill="#222"/><circle cx="1330" cy="440" r="14" fill="#222"/>'
     out += '<path d="M1290,436 Q1290,390 1330,390 Q1370,390 1370,436 Z" fill="#e0405a" stroke="#5a3438" stroke-width="3"/><path d="M1370,410 L1400,396" stroke="#5a3438" stroke-width="6"/>'
     # table with breakfast
@@ -714,8 +712,8 @@ def clubroom(with_banner=False):
         out += '<path d="M200,700 L1400,700 L1480,800 L120,800 Z" fill="#c89060" stroke="#5a3438" stroke-width="3"/>'
         out += '<path d="M300,690 L1300,690 L1340,770 L260,770 Z" fill="#fffaf4" stroke="#5a3438" stroke-width="3"/>'
         out += text(800, 750, 'SAKURA', 64, '#f4a0b4', extra='letter-spacing="20" opacity="0.9"')
-        for px, c in ((1320, '#e0405a'), (1380, '#4a90d0'), (1440, '#f2c94c')):
-            out += rect(px, 730, 44, 50, c, LINE, 2.5) + rect(px + 4, 722, 36, 12, '#ffffff', LINE, 2)
+        for px, color in ((1320, '#e0405a'), (1380, '#4a90d0'), (1440, '#f2c94c')):
+            out += rect(px, 730, 44, 50, color, LINE, 2.5) + rect(px + 4, 722, 36, 12, '#ffffff', LINE, 2)
     return scene(out)
 
 
@@ -741,20 +739,20 @@ def shop():
     rng = random.Random(19)
     out = sky('#ecd8b4', '#dcc296')
     # back shelves of sweets and jars
-    for row, y in enumerate((150, 290, 430)):
-        out += rect(60, y + 110, 1270, 16, '#8a5a3a')
-        for i in range(12):
-            x = 90 + i * 104
-            c = rng.choice(('#f8bfd0', '#c8e8a8', '#fff0b0', '#a8d0f0', '#f4c098', '#e0c0f0'))
-            if (i + row) % 3 == 0:
-                out += rect(x, y + 40, 76, 70, c, LINE, 2.5) + rect(x + 6, y + 30, 64, 14, '#e0405a' if i % 2 else '#4a6aa8', LINE, 2)
+    for row, top in enumerate((150, 290, 430)):
+        out += rect(60, top + 110, 1270, 16, '#8a5a3a')
+        for index in range(12):
+            left = 90 + index * 104
+            color = rng.choice(('#f8bfd0', '#c8e8a8', '#fff0b0', '#a8d0f0', '#f4c098', '#e0c0f0'))
+            if (index + row) % 3 == 0:
+                out += rect(left, top + 40, 76, 70, color, LINE, 2.5) + rect(left + 6, top + 30, 64, 14, '#e0405a' if index % 2 else '#4a6aa8', LINE, 2)
             else:
-                out += f'<path d="M{x},{y + 110} L{x},{y + 50} Q{x},{y + 34} {x + 16},{y + 34} L{x + 60},{y + 34} Q{x + 76},{y + 34} {x + 76},{y + 50} L{x + 76},{y + 110} Z" fill="#e8f4fc" stroke="{LINE}" stroke-width="2.5" opacity="0.95"/>'
-                out += ''.join(f'<circle cx="{x + 18 + (k % 3) * 20}" cy="{y + 96 - (k // 3) * 18}" r="9" fill="{c}" stroke="{LINE}" stroke-width="1.5"/>' for k in range(6))
+                out += f'<path d="M{left},{top + 110} L{left},{top + 50} Q{left},{top + 34} {left + 16},{top + 34} L{left + 60},{top + 34} Q{left + 76},{top + 34} {left + 76},{top + 50} L{left + 76},{top + 110} Z" fill="#e8f4fc" stroke="{LINE}" stroke-width="2.5" opacity="0.95"/>'
+                out += ''.join(f'<circle cx="{left + 18 + (sweet % 3) * 20}" cy="{top + 96 - (sweet // 3) * 18}" r="9" fill="{color}" stroke="{LINE}" stroke-width="1.5"/>' for sweet in range(6))
     # the noren curtain over the door
     out += rect(0, 0, 1600, 70, '#2e3a6a', None)
-    for i in range(8):
-        out += f'<path d="M{i * 200 + 4},40 L{i * 200 + 196},40 L{i * 200 + 196},120 Q{i * 200 + 100},130 {i * 200 + 4},120 Z" fill="#2e3a6a" stroke="{LINE}" stroke-width="2"/>'
+    for index in range(8):
+        out += f'<path d="M{index * 200 + 4},40 L{index * 200 + 196},40 L{index * 200 + 196},120 Q{index * 200 + 100},130 {index * 200 + 4},120 Z" fill="#2e3a6a" stroke="{LINE}" stroke-width="2"/>'
     out += '<circle cx="800" cy="70" r="40" fill="#fffaf0"/>' + text(800, 88, '菓', 48, '#2e3a6a', family="'Noto Sans CJK JP', sans-serif")
     # lamps
     for lx in (420, 1180):
@@ -763,15 +761,15 @@ def shop():
     # the counter with its glass case
     out += rect(0, 620, 1600, 280, '#8a5a3a') + rect(0, 600, 1600, 30, '#b07a4a')
     out += rect(300, 520, 900, 100, '#e8f4fc', LINE, 3, 'fill-opacity="0.6"')
-    for i in range(5):
-        x = 360 + i * 170
-        out += f'<path d="M{x - 10},{596} L{x + 110},{576}" stroke="#8a6a4a" stroke-width="4"/>'
-        for k, c in enumerate(('#f8bfd0', '#fffaf0', '#a8d890')):
-            out += f'<circle cx="{x + 20 + k * 30}" cy="{590 - k * 5}" r="15" fill="{c}" stroke="{LINE}" stroke-width="2"/>'
+    for index in range(5):
+        left = 360 + index * 170
+        out += f'<path d="M{left - 10},{596} L{left + 110},{576}" stroke="#8a6a4a" stroke-width="4"/>'
+        for sweet, color in enumerate(('#f8bfd0', '#fffaf0', '#a8d890')):
+            out += f'<circle cx="{left + 20 + sweet * 30}" cy="{590 - sweet * 5}" r="15" fill="{color}" stroke="{LINE}" stroke-width="2"/>'
     out += '<path d="M310,530 l60,0" stroke="#ffffff" stroke-width="5" opacity="0.7"/>'
     out += rect(1280, 540, 160, 70, '#3a3a44') + rect(1300, 520, 120, 30, '#c8c8d0', LINE, 2)
-    for i in range(5):
-        out += f'<path d="M{80 + i * 340},680 L{280 + i * 340},680" stroke="#6a4028" stroke-width="3"/>'
+    for index in range(5):
+        out += f'<path d="M{80 + index * 340},680 L{280 + index * 340},680" stroke="#6a4028" stroke-width="3"/>'
     return scene(out)
 
 
@@ -780,9 +778,9 @@ def riverbank():
     out = sky('#78b4ec', '#e0f0fa')
     out += cloud(300, 130, 380, rng) + cloud(1200, 100, 320, rng)
     out += '<path d="M0,430 Q400,400 800,420 Q1200,400 1600,430 L1600,480 L0,480 Z" fill="#8ab890" stroke="#5a3438" stroke-width="2"/>'
-    for i in range(12):
-        bx = 60 + i * 130
-        out += rect(bx, 400 - (i % 3) * 20, 80, 40 + (i % 3) * 20, '#e8e2d8', LINE, 2)
+    for index in range(12):
+        bx = 60 + index * 130
+        out += rect(bx, 400 - (index % 3) * 20, 80, 40 + (index % 3) * 20, '#e8e2d8', LINE, 2)
     # the bridge far off
     out += '<path d="M980,440 Q1150,380 1320,440" stroke="#c84a4a" stroke-width="10" fill="none"/><path d="M1020,428 L1020,470 M1100,404 L1100,470 M1200,404 L1200,470 M1280,428 L1280,470" stroke="#c84a4a" stroke-width="6"/>'
     # river
@@ -791,11 +789,11 @@ def riverbank():
     out += ''.join(f'<path d="M{rng.uniform(0, 1600):.0f},{rng.uniform(490, 650):.0f} l{rng.uniform(30, 90):.0f},0" stroke="#e8f6ff" stroke-width="3" stroke-linecap="round" opacity="0.8"/>' for _ in range(40))
     out += petal_drift(40, rng, (0, 480, 1600, 650), (4, 7))
     # near bank: stone edge, path, grass
-    out += rect(0, 650, 1600, 34, '#b8b0a4') + ''.join(f'<path d="M{x},650 l0,34" stroke="#8a8278" stroke-width="2"/>' for x in range(0, 1600, 80))
+    out += rect(0, 650, 1600, 34, '#b8b0a4') + ''.join(f'<path d="M{across},650 l0,34" stroke="#8a8278" stroke-width="2"/>' for across in range(0, 1600, 80))
     out += rect(0, 684, 1600, 120, '#d8c8a8') + rect(0, 804, 1600, 96, '#7ab868')
-    out += ''.join(f'<path d="M{x},{900 - rng.uniform(0, 80):.0f} l6,-18 l6,18" stroke="#4a8a4a" stroke-width="2.5" fill="none"/>' for x in range(0, 1600, 37))
-    for x, g, s in ((180, 760, 600), (1460, 770, 640), (820, 700, 300)):
-        out += tree(x, g, s, rng)
+    out += ''.join(f'<path d="M{across},{900 - rng.uniform(0, 80):.0f} l6,-18 l6,18" stroke="#4a8a4a" stroke-width="2.5" fill="none"/>' for across in range(0, 1600, 37))
+    for across, ground, size in ((180, 760, 600), (1460, 770, 640), (820, 700, 300)):
+        out += tree(across, ground, size, rng)
     out += petal_drift(50, rng)
     return scene(out)
 
@@ -804,21 +802,21 @@ def rooftop():
     rng = random.Random(29)
     out = sky('#5aa0e8', '#d4ecfc')
     out += cloud(400, 160, 520, rng) + cloud(1250, 110, 440, rng) + cloud(900, 280, 260, rng)
-    for i in range(22):
-        bx = i * 76 - 20
+    for index in range(22):
+        bx = index * 76 - 20
         bh = 60 + rng.uniform(0, 140)
         out += rect(bx, 600 - bh, 70, bh + 40, rng.choice(('#a8b8cc', '#bcc8d8', '#98a8bc')), '#6a7890', 2)
-        out += ''.join(rect(bx + 10 + c * 20, 610 - bh + r * 26, 12, 14, '#e8f2fc', None) for c in range(3) for r in range(int(bh / 26)))
+        out += ''.join(rect(bx + 10 + column * 20, 610 - bh + row * 26, 12, 14, '#e8f2fc', None) for column in range(3) for row in range(int(bh / 26)))
     out += canopy(200, 590, 300, 70, rng) + canopy(1350, 600, 360, 80, rng)
     # concrete floor
-    out += rect(0, 660, 1600, 240, '#c4c0b8') + ''.join(f'<path d="M{x},660 L{(x - 800) * 2 + 800},900" stroke="#a8a49c" stroke-width="2"/>' for x in range(-400, 2000, 160))
+    out += rect(0, 660, 1600, 240, '#c4c0b8') + ''.join(f'<path d="M{across},660 L{(across - 800) * 2 + 800},900" stroke="#a8a49c" stroke-width="2"/>' for across in range(-400, 2000, 160))
     out += '<path d="M0,740 L1600,740 M0,830 L1600,830" stroke="#a8a49c" stroke-width="2"/>'
     # the fence
     out += rect(0, 360, 1600, 10, '#6a8a6a', LINE, 2) + rect(0, 650, 1600, 12, '#6a8a6a', LINE, 2)
-    for x in range(-300, 1900, 40):
-        out += f'<path d="M{x},370 L{x + 280},650 M{x + 280},370 L{x},650" stroke="#4a6a5a" stroke-width="1.6" opacity="0.7"/>'
-    for x in range(40, 1600, 220):
-        out += rect(x, 340, 14, 330, '#6a8a6a', LINE, 2)
+    for across in range(-300, 1900, 40):
+        out += f'<path d="M{across},370 L{across + 280},650 M{across + 280},370 L{across},650" stroke="#4a6a5a" stroke-width="1.6" opacity="0.7"/>'
+    for across in range(40, 1600, 220):
+        out += rect(across, 340, 14, 330, '#6a8a6a', LINE, 2)
     # stair house and water tank
     out += rect(1180, 380, 420, 420, '#e4e0d8') + rect(1250, 520, 130, 280, '#8a9aa8') + '<circle cx="1360" cy="660" r="7" fill="#e0c050" stroke="#5a3438" stroke-width="2"/>'
     out += rect(1440, 280, 140, 100, '#e8e8f0') + rect(1460, 380, 10, 0, '#888')
@@ -833,7 +831,7 @@ def hilltop():
     out += '<path d="M0,600 Q400,560 800,590 Q1200,560 1600,600 L1600,760 L0,760 Z" fill="#1e1a36"/>'
     out += ''.join(f'<circle cx="{rng.uniform(0, 1600):.0f}" cy="{rng.uniform(610, 740):.0f}" r="{rng.choice((1.5, 2, 3))}" fill="{rng.choice(("#ffd880", "#ffb060", "#fff4c0"))}"/>' for _ in range(260))
     out += '<path d="M0,760 Q500,690 900,720 Q1300,750 1600,700 L1600,900 L0,900 Z" fill="#14122a" stroke="#000" stroke-width="3"/>'
-    out += ''.join(f'<path d="M{x},{900 - rng.uniform(40, 150):.0f} l5,-16 l5,16" stroke="#2a2a4a" stroke-width="2" fill="none"/>' for x in range(0, 1600, 29))
+    out += ''.join(f'<path d="M{across},{900 - rng.uniform(40, 150):.0f} l5,-16 l5,16" stroke="#2a2a4a" stroke-width="2" fill="none"/>' for across in range(0, 1600, 29))
     out += tree(260, 760, 620, rng, 'night')
     out += petal_drift(30, rng, (0, 200, 900, 800), color='#d49ac0', line='#6a3a60')
     return scene(out)
@@ -849,10 +847,10 @@ def festival_grounds(night=False):
     # the school behind
     wall = '#e8e4f0' if not night else '#3a3450'
     out += rect(260, 180, 1080, 300, wall)
-    for r in range(3):
-        for c in range(12):
-            lit = night and (r * 12 + c) % 5 == 0
-            out += rect(300 + c * 86, 210 + r * 86, 56, 50, '#ffe0a0' if lit else ('#9ac4e0' if not night else '#22223a'), LINE, 2)
+    for row in range(3):
+        for column in range(12):
+            lit = night and (row * 12 + column) % 5 == 0
+            out += rect(300 + column * 86, 210 + row * 86, 56, 50, '#ffe0a0' if lit else ('#9ac4e0' if not night else '#22223a'), LINE, 2)
     out += rect(740, 130, 120, 70, wall) + '<circle cx="800" cy="164" r="24" fill="#fffaf0" stroke="#5a3438" stroke-width="3"/>'
     palette = 'night' if night else 'day'
     out += tree(140, 520, 520, rng, palette) + tree(1470, 520, 540, rng, palette)
@@ -860,16 +858,16 @@ def festival_grounds(night=False):
     out += rect(0, 480, 1600, 420, ground, None)
     out += '<path d="M0,480 L1600,480" stroke="#5a3438" stroke-width="3"/>'
     # the stalls
-    for i, c in enumerate(('#e0405a', '#4a90d0', '#f2c94c', '#6ab04c', '#e0405a')):
-        out += stall(130 + i * 280, 520, 230, 200, c, lit=night)
+    for index, color in enumerate(('#e0405a', '#4a90d0', '#f2c94c', '#6ab04c', '#e0405a')):
+        out += stall(130 + index * 280, 520, 230, 200, color, lit=night)
     if night:
-        def lit_lantern(px, py, i):
-            return f'<path d="M{px:.0f},{py:.0f} l0,14" stroke="#3a2a2a" stroke-width="2"/>' + lantern(px, py + 34, 16, ('#e0405a', '#f2c94c', '#fff4e0')[i % 3], True)
+        def lit_lantern(px, py, index):
+            return f'<path d="M{px:.0f},{py:.0f} l0,14" stroke="#3a2a2a" stroke-width="2"/>' + lantern(px, py + 34, 16, ('#e0405a', '#f2c94c', '#fff4e0')[index % 3], True)
         out += string_of(-40, 820, 80, 60, 9, lit_lantern) + string_of(780, 1640, 70, 70, 9, lit_lantern)
         # people walking between the stalls, dark against the light
-        for i in range(14):
-            px, py, s = 60 + i * 115 + rng.uniform(-20, 20), 880 + rng.uniform(-20, 20), rng.uniform(0.6, 0.75)
-            out += f'<circle cx="{px:.0f}" cy="{py - 120 * s:.0f}" r="{30 * s:.0f}" fill="#120e1e"/><path d="M{px - 40 * s:.0f},{py + 40} Q{px - 40 * s:.0f},{py - 90 * s:.0f} {px:.0f},{py - 90 * s:.0f} Q{px + 40 * s:.0f},{py - 90 * s:.0f} {px + 40 * s:.0f},{py + 40} Z" fill="#120e1e"/>'
+        for index in range(14):
+            px, py, scale = 60 + index * 115 + rng.uniform(-20, 20), 880 + rng.uniform(-20, 20), rng.uniform(0.6, 0.75)
+            out += f'<circle cx="{px:.0f}" cy="{py - 120 * scale:.0f}" r="{30 * scale:.0f}" fill="#120e1e"/><path d="M{px - 40 * scale:.0f},{py + 40} Q{px - 40 * scale:.0f},{py - 90 * scale:.0f} {px:.0f},{py - 90 * scale:.0f} Q{px + 40 * scale:.0f},{py - 90 * scale:.0f} {px + 40 * scale:.0f},{py + 40} Z" fill="#120e1e"/>'
     else:
         out += bunting(-20, 820, 60, 50, 14) + bunting(780, 1620, 50, 60, 14)
         out += rect(470, 380, 660, 90, '#fffaf4', LINE, 4) + text(800, 442, 'SAKURA FESTIVAL', 54, '#e0405a', extra='letter-spacing="4"')
@@ -886,14 +884,14 @@ def blossoms_cg():
     rng = random.Random(41)
     out = sky('#8ac4f4', '#fff4f6')
     out += glow(1100, 140, 520, '#ffffff', 0.9)
-    out += '<g opacity="0.35" fill="#ffffff">' + ''.join(f'<polygon points="1100,140 {1100 + 1400 * math.cos(a):.0f},{140 + 1400 * math.sin(a):.0f} {1100 + 1400 * math.cos(a + 0.06):.0f},{140 + 1400 * math.sin(a + 0.06):.0f}"/>' for a in [0.4 + i * 0.28 for i in range(9)]) + '</g>'
+    out += '<g opacity="0.35" fill="#ffffff">' + ''.join(f'<polygon points="1100,140 {1100 + 1400 * math.cos(angle):.0f},{140 + 1400 * math.sin(angle):.0f} {1100 + 1400 * math.cos(angle + 0.06):.0f},{140 + 1400 * math.sin(angle + 0.06):.0f}"/>' for angle in [0.4 + index * 0.28 for index in range(9)]) + '</g>'
     bark = 'fill="#5a3430" stroke="#2e1a1a" stroke-width="5" stroke-linejoin="round"'
     out += f'<path d="M-60,900 Q60,640 140,420 Q200,260 380,120 L410,150 Q250,300 220,470 Q180,640 140,900 Z" {bark}/>'
     out += f'<path d="M150,520 Q300,440 520,430 L520,462 Q320,470 170,560 Z" {bark}/>'
     out += f'<path d="M1700,900 Q1520,660 1460,480 Q1420,340 1260,220 L1240,250 Q1380,360 1400,500 Q1430,680 1560,900 Z" {bark}/>'
     out += f'<path d="M1440,580 Q1300,560 1120,600 L1124,630 Q1300,596 1450,620 Z" {bark}/>'
-    for cx, cy, w, h in ((260, 120, 760, 340), (380, 420, 520, 220), (1360, 160, 720, 360), (1140, 560, 400, 200), (800, 0, 900, 200), (100, 700, 360, 300), (1520, 760, 300, 260)):
-        out += canopy(cx, cy, w, h, rng, count=int(14 + w * h / 12000))
+    for cx, cy, width, height in ((260, 120, 760, 340), (380, 420, 520, 220), (1360, 160, 720, 360), (1140, 560, 400, 200), (800, 0, 900, 200), (100, 700, 360, 300), (1520, 760, 300, 260)):
+        out += canopy(cx, cy, width, height, rng, count=int(14 + width * height / 12000))
     out += petal_drift(90, rng, size=(6, 14))
     out += petal_drift(14, rng, size=(18, 26))
     return scene(out)
@@ -910,19 +908,19 @@ def banner_cg():
     out += '<path d="M260,540 Q800,610 1640,520 L1640,700 Q800,790 260,720 Z" fill="#fffaf4" stroke="#5a3438" stroke-width="4" stroke-linejoin="round"/>'
     out += '<path d="M260,560 Q800,630 1640,540 M260,700 Q800,770 1640,680" stroke="#f4a0b4" stroke-width="6" fill="none"/>'
     out += text(940, 690, 'SAKURA FESTIVAL', 92, '#e0405a', extra='letter-spacing="6" transform="rotate(-2 940 690)"')
-    out += ''.join(f'<circle cx="{x}" cy="{y}" r="9" fill="#f8bfd0" stroke="#c86a8a" stroke-width="2"/>' for x, y in ((380, 610), (520, 640), (1460, 600), (1560, 610), (700, 740)))
+    out += ''.join(f'<circle cx="{cx}" cy="{cy}" r="9" fill="#f8bfd0" stroke="#c86a8a" stroke-width="2"/>' for cx, cy in ((380, 610), (520, 640), (1460, 600), (1560, 610), (700, 740)))
     out += f'<circle cx="262" cy="590" r="20" fill="{SKIN}" stroke="{LINE}" stroke-width="3"/><circle cx="262" cy="680" r="20" fill="{SKIN}" stroke="{LINE}" stroke-width="3"/>'
     out += f'<path d="M1600,520 L1530,540 Q1510,580 1540,600 L1600,590 Z" fill="#1e2440" stroke="{LINE}" stroke-width="3"/><circle cx="1530" cy="570" r="22" fill="{SKIN}" stroke="{LINE}" stroke-width="3"/>'
     out += petal_drift(20, rng, (0, 0, 1600, 500))
     return scene(out)
 
 
-def crane(x, y, size, color, rng):
+def crane(across, down, size, color, rng):
     """A folded paper crane, wings up, seen from the side."""
-    s = size / 40
+    scale = size / 40
     turn = rng.uniform(-14, 14)
     shade = {'#e0405a': '#a82a40', '#f2c94c': '#c09a28', '#6ab04c': '#4a8a34', '#fffaf0': '#d8d0c0'}[color]
-    return (f'<g transform="translate({x:.0f} {y:.0f}) rotate({turn:.0f}) scale({s:.2f})" stroke="{LINE}" stroke-width="1.5" stroke-linejoin="round">'
+    return (f'<g transform="translate({across:.0f} {down:.0f}) rotate({turn:.0f}) scale({scale:.2f})" stroke="{LINE}" stroke-width="1.5" stroke-linejoin="round">'
             f'<path d="M-30,4 L0,10 L30,4 L4,18 Z" fill="{shade}"/>'
             f'<path d="M-4,8 L-22,-26 L6,6 Z" fill="{color}"/><path d="M4,8 L18,-22 L-2,6 Z" fill="{shade}"/>'
             f'<path d="M-30,4 L-38,-12 L-26,6 Z M30,4 L40,-10 L44,-8 L32,6 Z" fill="{color}"/></g>')
@@ -934,12 +932,12 @@ def cranes_cg():
     out = library(cranes=True)
     out += glow(800, 340, 520, '#fff6d0', 0.55)
     colors = ('#e0405a', '#f2c94c', '#6ab04c', '#fffaf0')
-    for i, x in enumerate(range(180, 1480, 74)):
+    for index, across in enumerate(range(180, 1480, 74)):
         top = 20
         length = rng.uniform(560, 820)
-        out += f'<path d="M{x},{top} L{x},{top + length:.0f}" stroke="#f4ead8" stroke-width="1.5" opacity="0.9"/>'
-        for k in range(int(length / 70)):
-            out += crane(x, top + 50 + k * 70, rng.uniform(32, 40), colors[(i + k) % 4], rng)
+        out += f'<path d="M{across},{top} L{across},{top + length:.0f}" stroke="#f4ead8" stroke-width="1.5" opacity="0.9"/>'
+        for position in range(int(length / 70)):
+            out += crane(across, top + 50 + position * 70, rng.uniform(32, 40), colors[(index + position) % 4], rng)
     out += rect(0, 0, 1600, 22, '#5a3a28')
     return scene(out)
 
@@ -950,21 +948,21 @@ def lanterns_cg():
     out = sky('#1a1a46', '#c86a6a')
     out += stars(80, rng, 300)
     colors = ('#e0405a', '#f2c94c', '#fff4e0')
-    for row, (y, r, sag, n) in enumerate(((110, 22, 40, 16), (230, 30, 50, 12), (380, 40, 60, 9), (560, 54, 70, 7))):
-        def hang(px, py, i, r=r):
-            return f'<path d="M{px:.0f},{py:.0f} l0,{r * 0.5:.0f}" stroke="#2a1a1a" stroke-width="2"/>' + lantern(px, py + r * 1.8, r, colors[(i + row) % 3], True)
-        out += string_of(-60, 1660, y, sag, n, hang)
+    for row, (level, radius, sag, count) in enumerate(((110, 22, 40, 16), (230, 30, 50, 12), (380, 40, 60, 9), (560, 54, 70, 7))):
+        def hang(px, py, index, radius=radius):
+            return f'<path d="M{px:.0f},{py:.0f} l0,{radius * 0.5:.0f}" stroke="#2a1a1a" stroke-width="2"/>' + lantern(px, py + radius * 1.8, radius, colors[(index + row) % 3], True)
+        out += string_of(-60, 1660, level, sag, count, hang)
     out += canopy(250, 900, 700, 260, rng, 'night') + canopy(1350, 900, 760, 280, rng, 'night')
     out += petal_drift(30, rng, (0, 600, 1600, 900), color='#d49ac0', line='#6a3a60')
     return scene(out)
 
 
-def firework(cx, cy, r, color, rng):
-    out = glow(cx, cy, r * 1.3, color, 0.35)
-    for i in range(28):
-        a = i * 2 * math.pi / 28 + rng.uniform(-0.05, 0.05)
-        x1, y1 = cx + math.cos(a) * r * 0.25, cy + math.sin(a) * r * 0.25
-        x2, y2 = cx + math.cos(a) * r, cy + math.sin(a) * r + r * 0.08
+def firework(cx, cy, radius, color, rng):
+    out = glow(cx, cy, radius * 1.3, color, 0.35)
+    for index in range(28):
+        angle = index * 2 * math.pi / 28 + rng.uniform(-0.05, 0.05)
+        x1, y1 = cx + math.cos(angle) * radius * 0.25, cy + math.sin(angle) * radius * 0.25
+        x2, y2 = cx + math.cos(angle) * radius, cy + math.sin(angle) * radius + radius * 0.08
         out += f'<path d="M{x1:.0f},{y1:.0f} L{x2:.0f},{y2:.0f}" stroke="{color}" stroke-width="3" stroke-linecap="round" opacity="0.85"/>'
         out += f'<circle cx="{x2:.0f}" cy="{y2:.0f}" r="5" fill="#fffaf0"/>'
     return out + f'<circle cx="{cx}" cy="{cy}" r="10" fill="#fffaf0"/>'
@@ -975,8 +973,8 @@ def fireworks_cg():
     rng = random.Random(59)
     out = sky('#0c0c2a', '#3a2450')
     out += stars(140, rng, 600)
-    for cx, cy, r, c in ((360, 220, 170, '#f2c94c'), (820, 150, 210, '#ff6a8a'), (1250, 250, 180, '#6ad0a0'), (1020, 420, 110, '#8ab0ff'), (560, 430, 100, '#ffffff')):
-        out += firework(cx, cy, r, c, rng)
+    for cx, cy, radius, color in ((360, 220, 170, '#f2c94c'), (820, 150, 210, '#ff6a8a'), (1250, 250, 180, '#6ad0a0'), (1020, 420, 110, '#8ab0ff'), (560, 430, 100, '#ffffff')):
+        out += firework(cx, cy, radius, color, rng)
     out += '<path d="M0,640 Q400,600 800,630 Q1200,600 1600,640 L1600,780 L0,780 Z" fill="#1e1a36"/>'
     out += ''.join(f'<circle cx="{rng.uniform(0, 1600):.0f}" cy="{rng.uniform(650, 770):.0f}" r="{rng.choice((1.5, 2, 3))}" fill="{rng.choice(("#ffd880", "#ffb060"))}"/>' for _ in range(200))
     out += '<path d="M0,800 Q600,720 1000,750 Q1300,770 1600,740 L1600,900 L0,900 Z" fill="#0e0c1c" stroke="#000" stroke-width="3"/>'
@@ -995,18 +993,18 @@ def porch_cg():
     out = sky('#3a2a5a', '#f0a07a')
     out += stars(40, rng, 200)
     out += firework(1100, 180, 120, '#f2c94c', rng) + firework(500, 140, 90, '#ff8aa8', rng)
-    for i in range(9):
-        rx = i * 190 - 40
-        rh = 380 + (i % 3) * 30
+    for index in range(9):
+        rx = index * 190 - 40
+        rh = 380 + (index % 3) * 30
         out += f'<path d="M{rx},{rh} L{rx + 100},{rh - 60} L{rx + 200},{rh} L{rx + 200},560 L{rx},560 Z" fill="#3a2c48" stroke="#1a1424" stroke-width="3" stroke-linejoin="round"/>'
-        if i % 2:
+        if index % 2:
             out += rect(rx + 70, rh + 40, 40, 30, '#ffd880', None)
     out += canopy(1400, 470, 400, 200, rng, 'dusk') + canopy(150, 500, 300, 160, rng, 'dusk')
     # porch rail with its lantern, and the boards
-    out += rect(0, 540, 1600, 18, '#8a5a3a') + ''.join(rect(x, 540, 16, 120, '#7a4a30', LINE, 2) for x in range(40, 1600, 160))
+    out += rect(0, 540, 1600, 18, '#8a5a3a') + ''.join(rect(across, 540, 16, 120, '#7a4a30', LINE, 2) for across in range(40, 1600, 160))
     out += rect(0, 640, 1600, 16, '#8a5a3a')
     out += f'<path d="M1240,540 L1240,470" stroke="#3a2a2a" stroke-width="4"/>' + lantern(1240, 500, 28, '#e0405a', True)
-    out += rect(0, 656, 1600, 244, '#b07a4a', None) + ''.join(f'<path d="M0,{y} L1600,{y}" stroke="#8a5a3a" stroke-width="3"/>' for y in (700, 760, 830))
+    out += rect(0, 656, 1600, 244, '#b07a4a', None) + ''.join(f'<path d="M0,{down} L1600,{down}" stroke="#8a5a3a" stroke-width="3"/>' for down in (700, 760, 830))
     # tray: two cups, the kettle, a plate of dango
     out += '<ellipse cx="800" cy="780" rx="420" ry="70" fill="#7a4a30" stroke="#5a3438" stroke-width="3"/>'
     for cx in (560, 1040):
@@ -1014,10 +1012,10 @@ def porch_cg():
         out += f'<path d="M{cx - 10},700 q-10,-20 0,-40 q10,-20 0,-40" stroke="#ffffff" stroke-width="4" fill="none" opacity="0.5"/>'
     out += '<path d="M700,770 Q700,680 790,680 Q880,680 880,770 Z" fill="#2e2a2e" stroke="#000" stroke-width="3"/><path d="M880,720 L930,690" stroke="#2e2a2e" stroke-width="10"/><path d="M730,690 Q790,620 850,690" stroke="#2e2a2e" stroke-width="6" fill="none"/>'
     out += '<ellipse cx="800" cy="850" rx="160" ry="34" fill="#fffaf0" stroke="#5a3438" stroke-width="3"/>'
-    for k, dx in enumerate((-60, 40)):
+    for skewer, dx in enumerate((-60, 40)):
         out += f'<path d="M{760 + dx},{870} L{880 + dx},{820}" stroke="#a87a4a" stroke-width="5"/>'
-        for j, c in enumerate(('#f8bfd0', '#fffaf0', '#a8d890')):
-            out += f'<circle cx="{775 + dx + j * 30}" cy="{858 - j * 13}" r="16" fill="{c}" stroke="{LINE}" stroke-width="2.5"/>'
+        for ball, color in enumerate(('#f8bfd0', '#fffaf0', '#a8d890')):
+            out += f'<circle cx="{775 + dx + ball * 30}" cy="{858 - ball * 13}" r="16" fill="{color}" stroke="{LINE}" stroke-width="2.5"/>'
     return scene(out)
 
 
@@ -1026,7 +1024,7 @@ def catnap_cg():
     rng = random.Random(67)
     out = sky('#a8d4f4', '#fbe4ea')
     out += canopy(300, 120, 800, 300, rng) + canopy(1350, 100, 700, 280, rng)
-    out += rect(0, 520, 1600, 380, '#b07a4a', None) + ''.join(f'<path d="M0,{y} L1600,{y}" stroke="#8a5a3a" stroke-width="3"/>' for y in (520, 600, 700, 820))
+    out += rect(0, 520, 1600, 380, '#b07a4a', None) + ''.join(f'<path d="M0,{down} L1600,{down}" stroke="#8a5a3a" stroke-width="3"/>' for down in (520, 600, 700, 820))
     out += '<path d="M220,640 Q200,520 360,500 L1240,500 Q1400,520 1380,640 Q1400,800 1200,820 L400,820 Q200,800 220,640 Z" fill="#3a5a9a" stroke="#5a3438" stroke-width="4"/>'
     out += '<path d="M260,700 Q300,790 420,800 L1180,800 Q1330,790 1350,700 Q1330,770 1200,780 L400,780 Q280,770 260,700 Z" fill="#2c4680"/>'
     out += '<circle cx="800" cy="660" r="14" fill="#e0405a" stroke="#5a3438" stroke-width="2"/>'
@@ -1044,8 +1042,8 @@ def catnap_cg():
         '<path d="M580,748 l0,-9 M592,748 l0,-9 M656,748 l0,-9 M668,748 l0,-9" fill="none" stroke-width="1.8"/>')
     out += loaf + f'<g transform="translate(400 330)">{mochi_head("sleepy")}</g>'
     out += petal_drift(60, rng, size=(6, 12))
-    for x, y in ((760, 520), (900, 600), (1000, 560), (640, 520)):
-        out += f'<ellipse cx="{x}" cy="{y}" rx="9" ry="5" transform="rotate(30 {x} {y})" fill="#f9c6d4" stroke="#d07090" stroke-width="1.2"/>'
+    for across, down in ((760, 520), (900, 600), (1000, 560), (640, 520)):
+        out += f'<ellipse cx="{across}" cy="{down}" rx="9" ry="5" transform="rotate(30 {across} {down})" fill="#f9c6d4" stroke="#d07090" stroke-width="1.2"/>'
     return scene(out)
 
 
