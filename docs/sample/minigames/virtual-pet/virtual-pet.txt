@@ -33,7 +33,7 @@ Pip spots you and bounces in circles, cheeping at the top of its voice. You were
 [sound: chirp]
 Pip hops to the edge of the basket to greet you.
 [add: Hunger 2]
-[add: Mood 1]
+[add: Mood]
 [else]
 Pip tilts its head, as if you had never left.
 [end]
@@ -71,7 +71,7 @@ Pip looks around the room, curious about everything.
 [pip: eating]
 [sound: munch]
 [add: Hunger -4]
-[add: Mood 1]
+[add: Mood]
 [play: Bounds]
 Pip gobbles the seeds, crumbs everywhere.
 [else if: Care is Play and Energy <= 2]
@@ -82,7 +82,7 @@ Pip is too sleepy to play. It yawns at the ball.
 [sound: giggle]
 [add: Mood 3]
 [add: Energy -2]
-[add: Hunger 1]
+[add: Hunger]
 [play: Bounds]
 You roll a little ball. Pip chases it, trips over it, and rolls after it.
 [else if: Care is Pet]
@@ -95,7 +95,7 @@ Pip leans into your finger and closes its eyes.
 [pip: asleep]
 [sound: yawn]
 [add: Energy 4]
-[add: Hunger 1]
+[add: Hunger]
 [play: Bounds]
 Pip tucks its head under a wing. A short nap later, it is wide awake again.
 [else]
@@ -105,19 +105,19 @@ Pip tucks its head under a wing. A short nap later, it is wide awake again.
 [play: Bounds]
 Pip chases a speck of dust across the floor, very seriously.
 [else if: Pick is 2]
-[add: Mood 1]
+[add: Mood]
 [play: Bounds]
 Pip pecks at its reflection in the window, and startles itself.
 [else if: Pick is 3]
-[add: Energy 1]
+[add: Energy]
 [play: Bounds]
 Pip falls asleep mid-step, and wakes up confused.
 [else]
-[add: Mood 1]
+[add: Mood]
 [play: Bounds]
 Pip sings a little song nobody taught it.
 [end]
-[add: Hunger 1]
+[add: Hunger]
 [play: Bounds]
 [if: Hunger >= 7]
 [add: Mood -1]

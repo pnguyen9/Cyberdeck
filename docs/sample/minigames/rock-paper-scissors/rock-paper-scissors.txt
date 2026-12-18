@@ -31,18 +31,18 @@ Press J at any time to open the journal: this game's score, and the score of eve
 {Player} chose {Hand}. The computer chose {Computer}.
 [if: Hand is Rock and Computer is Scissors or Hand is Paper and Computer is Rock or Hand is Scissors and Computer is Paper]
 [sound: win]
-[add: Wins 1]
-[add: Total wins 1]
+[add: Wins]
+[add: Total wins]
 Round to {Player}!
 [else if: Hand is Rock and Computer is Rock or Hand is Paper and Computer is Paper or Hand is Scissors and Computer is Scissors]
 [sound: draw]
-[add: Draws 1]
-[add: Total draws 1]
+[add: Draws]
+[add: Total draws]
 A draw.
 [else]
 [sound: lose]
-[add: Losses 1]
-[add: Total losses 1]
+[add: Losses]
+[add: Total losses]
 Round to the computer.
 [end]
 Rounds so far — {Player} {Wins}, the computer {Losses}, draws {Draws}.

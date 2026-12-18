@@ -246,7 +246,7 @@ You cash out with {Money} dollars.
 
 # Scene: Player card
 [play: Draw]
-[add: PlayerCards 1]
+[add: PlayerCards]
 [add: Player {Points}]
 [add: PlayerAces {Ace}]
 [if: Player > 21 and PlayerAces > 0]
@@ -268,7 +268,7 @@ You cash out with {Money} dollars.
 
 # Scene: Dealer card
 [play: Draw]
-[add: DealerCards 1]
+[add: DealerCards]
 [if: DealerCards is 1]
 [set: DealerShows = {Points}]
 [end]
@@ -302,7 +302,7 @@ You cash out with {Money} dollars.
 # Scene: Dealer hole
 [play: Draw]
 [set: Hole = {Card}]
-[add: DealerCards 1]
+[add: DealerCards]
 [add: Dealer {Points}]
 [add: DealerAces {Ace}]
 [if: Dealer > 21 and DealerAces > 0]
@@ -330,9 +330,9 @@ The dealer turns over the hidden card: {Dealer}.
 [break]
 [end]
 [add: Cards = {Deck Place}]
-[add: Place 1]
+[add: Place]
 [end]
-[add: Filled 1]
+[add: Filled]
 [end]
 [shuffle: Cards]
 [sound: shuffle]
