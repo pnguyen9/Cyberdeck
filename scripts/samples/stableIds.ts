@@ -19,6 +19,9 @@ import { required, type ChapterDocument, type ProjectDocument } from '@cyberdeck
 /**
  * The names entries had before they were renamed, by where they are listed (`counters`, `decisions`…):
  * `{ counters: { 'To hit': 'ToHit' } }` keeps `counters-tohit` for the counter now named `To hit`.
+ * An entry listed inside another, a decision's value, goes under the identifier of the one holding it:
+ * `{ 'decisions-bargain': { 'Cat portrait': 'Portrait' } }` keeps `decisions-bargain-portrait` for that
+ * decision's value alone, where a value of the same name in another decision keeps its own.
  */
 export type PreviousNames = Readonly<Record<string, Readonly<Record<string, string>>>>
 
@@ -91,7 +94,7 @@ function namedChanges(project: ProjectDocument, chapters: readonly ChapterDocume
         for (const { key, item } of identified(parent)) {
             const { id, ...content } = item
             const current = [item.name, item.fileName, item.title].find((value): value is string => typeof value === 'string')
-            const label = current === undefined ? undefined : previousNames[key]?.[current] ?? current
+            const label = current === undefined ? undefined : (previousNames[parentIdentifier ?? key] ?? previousNames[key])?.[current] ?? current
             const own = claim(id, `${parentIdentifier ?? key}-${slugOf(label ?? '', content)}`)
 
             visit(item, own)

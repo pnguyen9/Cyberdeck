@@ -126,16 +126,46 @@ Nothing changes here.
         )
     })
 
-    it('of Knee-Deep stay those its saves of 3.6 point at, To hit and Armour class those of ToHit and AC', async () => {
+    it('of a value stay those of its previous name in its own decision only, when listed under that decision', async () => {
+        const empty = await writeZip([], new Date('2026-01-01T00:00:00Z'))
+        const text = '[import: story en]\n[decision: Bag = Cat portrait | Kazoo]\n[decision: Bargain = Cat portrait | Kazoo]\n\n# First\nA line.\n'
+        const source = {
+            id: 'tiny',
+            folder: '',
+            name: 'Tiny',
+            description: 'A tiny story.',
+            previousNames: { 'decisions-bargain': { 'Cat portrait': 'Portrait' } },
+        }
+        const kept = await readGameArchive((await buildSampleFrom(source, text, empty, new Date('2026-11-17T10:00:00Z'))).archive)
+
+        expect(kept.manifest.project.decisions.map(decision => decision.values.map(value => value.id))).toEqual([
+            ['decisions-bag-cat-portrait', 'decisions-bag-kazoo'],
+            ['decisions-bargain-portrait', 'decisions-bargain-kazoo'],
+        ])
+    })
+
+    it('of Knee-Deep stay those its older saves point at, whatever was renamed since', async () => {
         const built = await buildSample(
             required(SAMPLES.find(sample => sample.id === 'knee-deep')),
             samplesFolder,
             new Date('2026-11-17T10:00:00Z'),
         )
-        const counters = (await readGameArchive(built.archive)).manifest.project.counters
+        const { counters, decisions } = (await readGameArchive(built.archive)).manifest.project
+        const counterId = (name: string) => counters.find(counter => counter.name === name)?.id
+        const decision = (name: string) => decisions.find(candidate => candidate.name === name)
+        const valueId = (decisionName: string, valueName: string) => decision(decisionName)?.values.find(value => value.name === valueName)?.id
 
-        expect(counters.find(counter => counter.name === 'To hit')?.id).toBe('counters-tohit')
-        expect(counters.find(counter => counter.name === 'Armour class')?.id).toBe('counters-ac')
+        expect(counterId('To hit')).toBe('counters-tohit')
+        expect(counterId('Armour class')).toBe('counters-ac')
+        expect(counterId('Max HP')).toBe('counters-maxhp')
+        expect(counterId('Foe HP')).toBe('counters-foehp')
+        expect(counterId('Lid')).toBe('counters-i')
+        expect(counterId('Chest')).toBe('counters-pick')
+        expect(decision('Foe name')?.id).toBe('decisions-foename')
+        expect(decision('Left hint')?.id).toBe('decisions-lefthint')
+        expect(valueId('Bargain', 'Cat portrait')).toBe('decisions-bargain-portrait')
+        expect(valueId('Offered', 'Cat portrait')).toBe('decisions-offered-portrait')
+        expect(valueId('Bag', 'Cat portrait')).toBe('decisions-bag-cat-portrait')
     }, 60_000)
 
     it('give the same hash for the same content, whatever the date of export, and another for other content', async () => {

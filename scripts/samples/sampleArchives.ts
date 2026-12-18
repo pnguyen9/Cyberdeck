@@ -28,6 +28,21 @@ export interface SampleSource {
     previousNames?: PreviousNames
 }
 
+/** Knee-Deep's shelf bargains by the names they had before they took the bag's. */
+const BARGAINS_BEFORE_BAG_NAMES = {
+    'Rubber duck': 'Duck',
+    'Candle hat': 'Hat',
+    'Cat portrait': 'Portrait',
+    'Knitting kit': 'Knitting',
+    'Small talk book': 'Book',
+    'Snow globe': 'Globe',
+    'Hungry chest': 'Chest',
+    'Spare beard': 'Beard',
+    'Tiny statue': 'Statue',
+    'Gnome whistle': 'Whistle',
+    'Cup holder helmet': 'Helmet',
+}
+
 export const SAMPLES: readonly SampleSource[] = [
     {
         id: 'sakura-week',
@@ -42,8 +57,63 @@ export const SAMPLES: readonly SampleSource[] = [
         name: 'Knee-Deep',
         description:
       'A humorous dungeon crawl with a very small hero, a very large debt to a tavern keeper, and a Delve that keeps changing its mind. Fights, shops, bargains, bosses and endings that the next game remembers.',
-        // Renamed in 3.7.0: counters-tohit and counters-ac stay, so that 3.6 saves keep them.
-        previousNames: { counters: { 'To hit': 'ToHit', 'Armour class': 'AC' } },
+        // Renamed in 3.7.0: counters-tohit and counters-ac stay, so that 3.6 saves keep them. The names the samples
+        // review made plain, the chests' grid counter (Pick before it was Chest) and the shelf's bargains, named as the
+        // bag names them, keep their identifiers too, so that a game saved before keeps their values.
+        previousNames: {
+            counters: {
+                'To hit': 'ToHit',
+                'Armour class': 'AC',
+                'Max HP': 'MaxHP',
+                'Next level XP': 'NextXP',
+                'Weapon damage': 'Atk',
+                'Extra armour': 'ExtraAC',
+                'Max stamps': 'MaxStamps',
+                'Bargain price': 'BargainPrice',
+                'Bargains drawn': 'BargainsDrawn',
+                'Bargain sold': 'BargainSold',
+                'Weapon price': 'WeaponPrice',
+                'Armour price': 'ArmourPrice',
+                'Potion price': 'PotionPrice',
+                'Bomb price': 'BombPrice',
+                'Rope price': 'RopePrice',
+                'Socks price': 'SocksPrice',
+                'Crackers price': 'CrackersPrice',
+                Discount: 'Off',
+                Percent: 'Pct',
+                'Talked to Ember': 'TalkedEmber',
+                'Foe HP': 'FoeHP',
+                'Foe max HP': 'FoeMax',
+                'Foe armour': 'FoeAC',
+                'Foe to hit': 'FoeHit',
+                'Foe damage': 'FoeDmg',
+                'Foe XP': 'FoeXP',
+                'Foe gold': 'FoeGold',
+                'Foe talk': 'FoeTalk',
+                'Odds seen': 'OddsSeen',
+                Lid: 'I',
+                Chest: 'Pick',
+            },
+            decisions: {
+                'Next weapon': 'NextWeapon',
+                'Next armour': 'NextArmour',
+                'Bargain name': 'BargainName',
+                'Rest price': 'RestPrice',
+                'Foe name': 'FoeName',
+                'Foe move': 'FoeMove',
+                'Left kind': 'LeftKind',
+                'Ahead kind': 'AheadKind',
+                'Right kind': 'RightKind',
+                'Fight hint': 'FightHint',
+                'Treasure hint': 'TreasureHint',
+                'Odd hint': 'OddHint',
+                'Left hint': 'LeftHint',
+                'Ahead hint': 'AheadHint',
+                'Right hint': 'RightHint',
+            },
+            'decisions-bargain': BARGAINS_BEFORE_BAG_NAMES,
+            'decisions-offered': BARGAINS_BEFORE_BAG_NAMES,
+        },
     },
     {
         id: 'battle',
