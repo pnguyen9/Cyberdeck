@@ -1617,6 +1617,25 @@ PC. W1–W14 hold and added nothing new. Stage passes (0 structural, 3 cosmetic)
 
 Cosmetic findings stay open (a sweep may take them before the release). Then audit #3 on the touched scopes.
 
+### Final architecture audit #3 (2026-12-18, at 8e307bd) and the cleanup sweep: tasks Y1–Y4
+
+Reports in `~/Desktop/vscode-workspace/cyberdeck-review/audit3/`. X1–X5 hold. Cyberdeck and datajack pass (0
+structural); the build files have one structural finding, the splash fallback sentence in English only
+(`webBuild.ts:72`); with it fixed the gate passes (stage and core passed at audit #2). Before the release, one sweep
+of the open cosmetic findings, one task per area, behaviour unchanged unless named:
+
+- **Y1** (datajack, desktop) audit #3 D1–D3 (D2 is a bug: `useLibraryFiles.loadProgress` lets a store failure
+  escape with a silent status line: catch it and say it) and audit #2 `datajack-desktop.md` C1–C7.
+- **Y2** (cyberdeck) audit #3 1–4 (one `ProblemLine`, one `describeProblem` adapter, `boxName` tested out of the
+  template, inspector and tree contents from the presenter) and audit #2 `cyberdeck.md` cosmetics.
+- **Y3** (build files, scripts) the splash fallback in both languages from the message files, one line each, stacked
+  (the page cannot pick a language before its script runs; inline scripts are blocked); audit #3 `scripts.md`
+  C1–C6 (C7, the long Knee-Deep generator, stays); Sakura's iris gradient ids fixed (no `hash()`), its zip rebuilt;
+  Knee-Deep's zip vs generator (`dwarf-hurt.svg`, `dwarf-ko.svg`, `policy.svg`): find which is right, align.
+- **Y4** (stage, core, messages) audit #2 `stage.md` and `core.md` cosmetics.
+
+Then the release steps (CLAUDE.md "Finishing a version").
+
 ### First-person dungeon crawling (asked 2026-12-17, after everything else, the final audit included)
 
 An idea for after this version, not scheduled yet: the engine is close to carrying a step-by-step first-person
