@@ -6,7 +6,6 @@
 [decision: Computer = Rock | Paper | Scissors]
 [decision: Again = Yes | No]
 
-[counter: Draw = 0]
 [counter: Wins = 0]
 [counter: Losses = 0]
 [counter: Draws = 0]
@@ -27,14 +26,7 @@ Press J at any time to open the journal: this game's score, and the score of eve
 > Paper = Paper
 > Scissors = Scissors
 [sound: pick]
-[set: Draw = random 1 3]
-[if: Draw is 1]
-[set: Computer = Rock]
-[else if: Draw is 2]
-[set: Computer = Paper]
-[else]
-[set: Computer = Scissors]
-[end]
+[set: Computer = random]
 [sound: reveal]
 {Player} chose {Hand}. The computer chose {Computer}.
 [if: Hand is Rock and Computer is Scissors or Hand is Paper and Computer is Rock or Hand is Scissors and Computer is Paper]
