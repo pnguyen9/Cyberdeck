@@ -3987,3 +3987,8 @@ One line per task, added in the task's own commit.
   `CONTROL_DIRECTIVE_NAMES` minus `HIDDEN_DIRECTIVES`; key mapping in `i18n/directiveMessages.ts`; descriptions for
   ask code, list, shuffle, take, decision multi lasting (en, fr); a test that every offered directive is described in
   each language. 2383 tests, typecheck, lint 0 warnings, chips check pass. CHANGELOG line added.
+- W1 done (2026-12-18, 009bd1b): `playerFormatVersion` is an ordered table of format rules (`FORMAT_RULES`, one
+  comment each); a list's size compared with a counter needs 3.3 at any depth of and/or and in chapter conditions
+  (two counters compared in a chapter condition now need 2.1, missed before); format comments fixed; Blackjack's
+  archive says 3.3. 2385 tests, typecheck, lint 0, checks samples-shelf, minigame-blackjack, chapter-conditions,
+  option-conditions pass. CHANGELOG line added.
