@@ -112,6 +112,25 @@ describe('typing', () => {
         expect(playback.visibleLength.value).toBe(lengthAtWait + 1)
     })
 
+    it('holds the text for a fade, not for one that leaves the screen as it is', async () => {
+        const { playback, timers, pageText } = play(['[fade out: 1s]', 'Dark.', '[fade out: 1s]', 'Still.', '[fade in: 1s]', 'Light.'])
+
+        await timers.pass(999)
+        expect(playback.visibleLength.value).toBe(0)
+        await timers.pass(101)
+        expect(playback.visibleLength.value).toBe(1)
+        playback.advance()
+        playback.advance()
+        expect(pageText()).toBe('Still.')
+        await timers.pass(100)
+        expect(playback.visibleLength.value).toBe(1)
+        playback.advance()
+        playback.advance()
+        expect(pageText()).toBe('Light.')
+        await timers.pass(100)
+        expect(playback.visibleLength.value).toBe(0)
+    })
+
     it('shows the whole page on the first press, and moves on with the next', async () => {
         const { playback, timers, pageText } = play(['Hello.', 'Next.'])
 

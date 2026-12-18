@@ -76,6 +76,7 @@ export {
     isStageLocked,
     stageLockOf,
     makesMapPoints,
+    totalWaitMillisecondsOf,
     waitMillisecondsOf,
     type BackgroundTransition,
     type CharacterOnStage,
