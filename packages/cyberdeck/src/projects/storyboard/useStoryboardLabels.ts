@@ -27,7 +27,7 @@ export function branchColor(branch: string): string | undefined {
 /** The storyboard's messages that word the panel's staging and the names in view. */
 export type StoryboardLabelsMessages = Pick<
     Messages['storyboard'],
-    'inlineStaging' | 'memoryPrefix' | 'counterPrefix' | 'scene' | 'chapter' | 'textViewChapter' | 'textViewBlock'
+    'inlineStaging' | 'memoryUses' | 'counterUses' | 'scene' | 'chapter' | 'textViewChapter' | 'textViewBlock'
 >
 
 export interface StoryboardLabelsDependencies {
@@ -43,7 +43,7 @@ export interface NameInView {
     kind: NameKind
     id: string
     name: string
-    /** Its uses in view, after the kind's prefix: `Memory: set · tested`. */
+    /** Its uses in view, after its kind for a memory or a counter: `memory · set · tested`. */
     usesText: string
 }
 
@@ -65,11 +65,12 @@ export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) 
         decisionsById.value.get(decisionId)?.values.find(value => value.id === valueId)?.name ?? '?'
     const stagingOf = (entry: EditableEntry) => stagingOfEntry(entry, project.value, (command, textBefore) => messages().inlineStaging({ command, textBefore }))
 
-    function prefixOf(kind: NameKind): string {
+    /** A name's uses, after its kind for a memory or a counter. */
+    function usesTextOf(kind: NameKind, uses: string): string {
         if (kind === 'memory') {
-            return messages().memoryPrefix
+            return messages().memoryUses({ uses })
         }
-        return kind === 'counter' ? messages().counterPrefix : ''
+        return kind === 'counter' ? messages().counterUses({ uses }) : uses
     }
 
     /** In the grid, the names used inside the block opened. Otherwise, the whole chapter's. */
@@ -82,7 +83,7 @@ export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) 
             kind: name.kind,
             id: name.id,
             name: name.name,
-            usesText: prefixOf(name.kind) + summariseUses(name, uses, project.value, locale()),
+            usesText: usesTextOf(name.kind, summariseUses(name, uses, project.value, locale())),
         }))
     })
 

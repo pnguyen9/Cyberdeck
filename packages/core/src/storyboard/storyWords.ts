@@ -10,10 +10,10 @@ export interface StoryWords {
     atTheStart: string
     untitledChapter: string
     scene: (title: string) => string
-    /** Between a name and what it holds: `: `, or in French a non-breaking space before it. */
-    colon: string
-    /** After the name of a decision several values of which can hold at once. */
-    several: string
+    /** A name and what it holds: `Trust: starts at 2`, in French with a non-breaking space before the colon. */
+    holding: (name: string, held: string) => string
+    /** The name of a decision several values of which can hold at once: `Clues (several)`. */
+    several: (name: string) => string
     /** A name asked for, and what stands in until the player gives one. */
     askedName: (name: string, defaultName: string) => string
     /** What a counter holds before anything changes it. */

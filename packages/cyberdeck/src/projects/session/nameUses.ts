@@ -1,5 +1,6 @@
 import { required, type IndexedName, type NameUse, type NameWarning, type ProjectDocument, type UseRole } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
+import { shortListText } from '@cyberdeck/stage/listText'
 import { messagesIn, type Messages } from '../../i18n/messages'
 
 /** What a place does with a name, grouped as the Index lists them. */
@@ -67,7 +68,7 @@ export function summariseUses(name: IndexedName, uses: readonly NameUse[], proje
         const word = text.useWord[group]({ kind: name.kind })
         const groupValues = [...valuesOfGroup]
 
-        return [groupValues.length === 0 ? word : `${word} ${groupValues.join(', ')}`]
+        return [groupValues.length === 0 ? word : text.useWithValues({ use: word, values: shortListText(groupValues, locale) })]
     }).join(' · ')
 }
 
@@ -79,7 +80,7 @@ export function describeUse(entry: NameUse, project: ProjectDocument, name: Inde
         ? null
         : project.decisions.find(decision => decision.id === decisionId)?.values.find(candidate => candidate.id === entry.valueId)?.name ?? null
     const word = text.useWord[USE_GROUPS[entry.role]]({ kind: name.kind })
-    const withValue = value === null ? word : `${word} ${value}`
+    const withValue = value === null ? word : text.useWithValues({ use: word, values: value })
 
     switch (entry.role) {
         case 'chosen':

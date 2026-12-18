@@ -134,9 +134,9 @@ onMounted(showAskedName)
                     @click="toggle(entry.name)"
                 >
                     <span class="name-title">{{ entry.name.name }}<span
-                        v-if="entry.isMultiple"
+                        v-if="entry.severalText !== null"
                         class="muted"
-                    >{{ text.several }}</span><span
+                    >{{ entry.severalText }}</span><span
                         v-if="entry.matchedText !== null"
                         class="matched"
                     >{{ entry.matchedText }}</span></span>

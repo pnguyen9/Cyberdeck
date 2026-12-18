@@ -69,7 +69,10 @@ while a folder is unplaced. Pick the lowest layer above everything the folder im
    commands. No logic beyond binding, no sentences built in the template.
 3. The words: new keys in the package's `messages/en.json` and `fr.json`, each with its `"@key"` description, then
    `npm run messages`. English and French both (see French text below). Pass counts and values to a message as named parameters; a sentence the code
-   chooses is a whole message, never translated fragments joined. A value shown in its own element (code, a link) is
+   chooses is a whole message, never translated fragments joined, and a phrase around a value is one message with
+   the value as a parameter, so each language orders its words. Lists go through stage's `listText` (or `shortListText`
+   after a label). No message starts or ends with white space (the compiler refuses it): the code adds the space
+   between whole sentences or between a name and a separate note. A value shown in its own element (code, a link) is
    cut out of its message with stage's `styledMessage` and rendered by `StyledMessage` (or with `aroundValue`, for a
    value the view draws itself, such as a link), and the package's `cutMessages` test lists the message.
 4. Any browser or Node API (storage, timers, `Date.now`, focus, downloads, audio): declare a port, implement it in

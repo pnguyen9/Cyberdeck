@@ -85,6 +85,7 @@ const {
 const { mapName, endingsLine, keys, strips, cards } = useMapLabels({
     view: mapView,
     text: () => messages.value.map,
+    locale: () => locale.value,
     endingsText: () => messages.value.story,
     keyName: code => describeInput({ type: 'key', code }, locale.value, keyboardLayout.value),
     isEveryPath: () => props.everyPath != null,

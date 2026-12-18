@@ -183,7 +183,7 @@ export const messages: SharedMessages = {
         asHex: "As #rrggbb",
         notHex: "Six digits or letters from a to f, after #.",
         contrast: (parameters) => "Contrast: text " + String(parameters.text) + ":1, titles " + String(parameters.accent) + ":1.",
-        borderContrast: (parameters) => "Borders " + String(parameters.border) + ":1.",
+        contrastWithBorders: (parameters) => "Contrast: text " + String(parameters.text) + ":1, titles " + String(parameters.accent) + ":1. Borders " + String(parameters.border) + ":1.",
         lowContrast: "Below 4.5:1, text is hard to read for many people: choose other colours, or add the box under the text.",
         lowBorders: "Borders below 3:1 hide where buttons are: choose another border colour.",
         backToDefault: "Back to the default appearance",

@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { computed, ref } from 'vue'
 import { exploreStory, layOutProgressMap, type MapNode, type ProgressMap } from '@cyberdeck/core'
+import type { Locale } from '../src/i18n/locale'
 import { messagesIn } from '../src/i18n/messages'
 import type { MapSide } from '../src/map/mapLayout'
 import type { MapPointValue } from '../src/map/mapPoints'
@@ -23,7 +24,7 @@ type PointNode = Extract<MapNode, { type: 'point' }>
 const doorOf = (map: ProgressMap) => map.nodes.find(node => node.type === 'point') as PointNode
 
 /** The labels over a map given as it is, whose points can all be played from while `isPlayable`. */
-function labelsOver(options: { map?: ProgressMap; isMac?: boolean; messages?: typeof text } = {}) {
+function labelsOver(options: { map?: ProgressMap; isMac?: boolean; locale?: Locale } = {}) {
     const map = ref(options.map ?? EXPLORED)
     const values = ref(new Map<string, readonly MapPointValue[]>())
     const pageSides = ref<MapSide[]>([])
@@ -36,7 +37,8 @@ function labelsOver(options: { map?: ProgressMap; isMac?: boolean; messages?: ty
             pageSides: computed(() => pageSides.value),
             canPlayFrom: () => isPlayable.value,
         },
-        text: () => options.messages ?? text,
+        text: () => options.locale === undefined ? text : messagesIn(options.locale).map,
+        locale: () => options.locale ?? 'en',
         endingsText: () => messagesIn('en').story,
         keyName: code => `<${code}>`,
         isEveryPath: () => isEveryPath.value,
@@ -111,7 +113,7 @@ describe('the map\'s labels', () => {
         const door = doorOf(EXPLORED)
         const held: readonly MapPointValue[] = [{ name: 'Mood', items: ['Happy', 'Calm'] }, { name: 'Coins', items: ['3'] }]
         const english = labelsOver()
-        const french = labelsOver({ messages: messagesIn('fr').map })
+        const french = labelsOver({ locale: 'fr' })
         const valuesOf = (labels: typeof english.labels) => labels.cards.value.find(card => card.node.key === door.key)?.values
 
         expect(valuesOf(english.labels)).toBeUndefined()

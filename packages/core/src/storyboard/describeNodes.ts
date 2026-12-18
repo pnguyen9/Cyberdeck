@@ -164,19 +164,19 @@ export function describeDefinition(
         if (decision === undefined) {
             return '?'
         }
-        const several = decision.multiple ? ` (${words.several})` : ''
+        const name = decision.multiple ? words.several(decision.name) : decision.name
 
-        return `${decision.name}${several}${words.colon}${decision.values.map(value => value.name).join(' | ')}`
+        return words.holding(name, decision.values.map(value => value.name).join(' | '))
     }
 
     if (kind === 'counter') {
         const counter = project.counters.find(candidate => candidate.id === definedId)
 
-        return counter === undefined ? '?' : `${counter.name}${words.colon}${words.startsAt(writtenAmount(counter.initial, counter))}`
+        return counter === undefined ? '?' : words.holding(counter.name, words.startsAt(writtenAmount(counter.initial, counter)))
     }
     const style = project.styles.find(candidate => candidate.id === definedId)
 
-    return style === undefined ? '?' : `${style.name}${words.colon}${style.properties.join(', ') || words.fromTheCss}`
+    return style === undefined ? '?' : words.holding(style.name, style.properties.join(', ') || words.fromTheCss)
 }
 
 /** `Clues: no more Key`, or `Clues: none` when every value is taken away. */
@@ -189,6 +189,6 @@ export function describeUnset(
     const decision = project.decisions.find(candidate => candidate.id === decisionId)
 
     return valueId === null
-        ? `${decision?.name ?? '?'}${words.colon}${words.none}`
-        : `${decision?.name ?? '?'}${words.colon}${words.noMore(nameOf(decision?.values, valueId))}`
+        ? words.holding(decision?.name ?? '?', words.none)
+        : words.holding(decision?.name ?? '?', words.noMore(nameOf(decision?.values, valueId)))
 }

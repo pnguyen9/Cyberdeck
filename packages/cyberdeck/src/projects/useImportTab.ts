@@ -286,9 +286,10 @@ export function useImportTab(dependencies: ImportTabDependencies) {
         const scenesPart = sceneNames.length === 0 ? '' : messages().scenesPart({ names: listText(sceneNames, locale()), count: sceneNames.length })
         const pageCount = summary.value?.pageCount ?? 0
         const shownNow = importedLanguage === language.value ? '' : messages().nowShownIn({ language: nameOfLanguage(importedLanguage) })
+        const sentences = (...told: string[]) => told.filter(sentence => sentence !== '').join(' ')
 
         if (currentTarget.type === 'newChapters' && titles.length === 0) {
-            return `${messages().importedScenes({ names: listText(sceneNames, locale()), count: sceneNames.length })}${shownNow}`
+            return sentences(messages().importedScenes({ names: listText(sceneNames, locale()), count: sceneNames.length }), shownNow)
         }
         const done = {
             newChapters: () => messages().importedChapters({ titles: listText(titles, locale()), count: titles.length }),
@@ -300,7 +301,7 @@ export function useImportTab(dependencies: ImportTabDependencies) {
                 : messages().replacedChapter({ chapterTitle, pageCount }),
         }[currentTarget.type]()
 
-        return `${done}${scenesPart}${shownNow}`
+        return sentences(done, scenesPart, shownNow)
     }
 
     /** Imports the draft as it is, previewing it now if typing has not paused yet, and only once it can be imported. */

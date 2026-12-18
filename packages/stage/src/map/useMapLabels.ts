@@ -1,5 +1,7 @@
 import type { MapNode, SaveData } from '@cyberdeck/core'
 import { computed } from 'vue'
+import { shortListText } from '../i18n/listText'
+import type { Locale } from '../i18n/locale'
 import type { Messages } from '../i18n/messages'
 import type { MapSide } from './mapLayout'
 import type { MapView } from './useMapView'
@@ -15,6 +17,8 @@ const SIDES: readonly MapSide[] = ['left', 'right', 'up', 'down']
 export interface MapLabelsDependencies {
     view: Pick<MapView, 'map' | 'values' | 'pageSides' | 'canPlayFrom'>
     text: () => MapText
+    /** The language of `text`, which lists a point's values its own way. */
+    locale: () => Locale
     /** The endings reached, counted in the words of the end screen. */
     endingsText: () => Pick<Messages['story'], 'endingsReached'>
     /** The name of the key at a `KeyboardEvent.code`, in the player's language and as their keyboard prints it. */
@@ -70,7 +74,7 @@ export type MapCard =
 
 /** The map's words: its name, its keys, its strips, and what each card says and plays from. */
 export function useMapLabels(dependencies: MapLabelsDependencies) {
-    const { view, text, keyName } = dependencies
+    const { view, text, locale, keyName } = dependencies
     const playable = (save: SaveData | null) => save !== null && view.canPlayFrom(save) ? save : null
 
     const keys = computed<MapKeys>(() => ({
@@ -94,7 +98,9 @@ export function useMapLabels(dependencies: MapLabelsDependencies) {
     function valuesOf(node: MapPointNode): string | undefined {
         const values = view.values.value.get(node.key) ?? []
 
-        return values.length === 0 ? undefined : values.map(value => text().valueLine({ name: value.name, items: value.items.join(', ') })).join('\n')
+        return values.length === 0
+            ? undefined
+            : values.map(value => text().valueLine({ name: value.name, items: shortListText(value.items, locale()) })).join('\n')
     }
 
     function pointCard(node: MapPointNode): MapCard {

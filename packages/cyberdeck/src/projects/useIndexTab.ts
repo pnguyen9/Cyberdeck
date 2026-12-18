@@ -132,6 +132,9 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
         })),
     })
 
+    const isMultiple = (name: IndexedName) =>
+        name.kind === 'decision' && project.value.decisions.find(decision => decision.id === name.id)?.multiple === true
+
     /** A name as its entry shows it, with the value it was found by, and its details while it is open. */
     function entryOf(name: IndexedName, matchedValue: string | null) {
         const key = nameKeyOf(name)
@@ -140,8 +143,9 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
         return {
             name,
             key,
-            matchedText: matchedValue === null ? null : messages().byValue({ value: matchedValue }),
-            isMultiple: name.kind === 'decision' && project.value.decisions.find(decision => decision.id === name.id)?.multiple === true,
+            // Each note follows the name on its line, after a space.
+            matchedText: matchedValue === null ? null : ` · ${messages().byValue({ value: matchedValue })}`,
+            severalText: isMultiple(name) ? ` ${messages().several}` : null,
             homeText: isDeclarable(name.kind) ? homeText(name) : messages().placeCount({ count: name.uses.length }),
             summaryText: summariseUses(name, name.uses, project.value, locale()) || messages().usedNowhere({ kind: name.kind }),
             isOpen: isNameOpen,

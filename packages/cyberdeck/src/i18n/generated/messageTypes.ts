@@ -290,10 +290,10 @@ export interface Messages {
         readonly untitledChapter: string
         /** A scene named by its title. */
         readonly scene: (parameters: { readonly title: string | number }) => string
-        /** Between a name and what it holds, spaces included. */
-        readonly colon: string
-        /** After the name of a decision several values of which can hold at once. */
-        readonly several: string
+        /** A name and what it holds: a decision's values, a counter's start, a style's properties. */
+        readonly holding: (parameters: { readonly name: string | number; readonly held: string | number }) => string
+        /** The name of a decision several values of which can hold at once. */
+        readonly several: (parameters: { readonly name: string | number }) => string
         /** What a counter holds before anything changes it. */
         readonly startsAt: (parameters: { readonly amount: string | number }) => string
         /** A name asked for, then what stands in until the player gives one. */
@@ -573,10 +573,10 @@ export interface Messages {
         readonly inThisView: (parameters: { readonly count: number }) => string
         /** The tooltip of a name, which opens it in the Index; {kind} is its kind. */
         readonly everyPlaceInIndex: (parameters: { readonly kind: string | number }) => string
-        /** Before a memory's name on a card. */
-        readonly memoryPrefix: string
-        /** Before a counter's name on a card. */
-        readonly counterPrefix: string
+        /** A memory's uses in view, beside its name in the panel; {uses} says what its places do, such as "set · tested". */
+        readonly memoryUses: (parameters: { readonly uses: string | number }) => string
+        /** A counter's uses in view, beside its name in the panel; {uses} says what its places do. */
+        readonly counterUses: (parameters: { readonly uses: string | number }) => string
         /** The button editing the card. */
         readonly editCard: string
         /** The button opening the block. */
@@ -609,6 +609,8 @@ export interface Messages {
         readonly optionOfferedOnlyIf: (parameters: { readonly condition: string | number }) => string
         /** An option's condition, short, after its text on a card or a line of the tree. */
         readonly optionIf: (parameters: { readonly condition: string | number }) => string
+        /** An option with its condition, short, on a line of the tree listing a choice's options. */
+        readonly optionWithCondition: (parameters: { readonly option: string | number; readonly condition: string | number }) => string
         /** On a choice's card, for the options not shown. */
         readonly moreOptions: (parameters: { readonly count: number }) => string
         /** A loop shown as one card. */
@@ -1500,6 +1502,8 @@ export interface Messages {
             /** The places where the name is played. */
             readonly played: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
         }
+        /** A use with the values it concerns: {use} is its word from index.useWord, {values} the values, listed. */
+        readonly useWithValues: (parameters: { readonly use: string | number; readonly values: string | number }) => string
         /** A value given by a choice; {given} is the word for given. */
         readonly byChoice: (parameters: { readonly given: string | number }) => string
         /** A value given by a [set]. */

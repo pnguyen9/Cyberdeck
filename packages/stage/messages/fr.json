@@ -144,7 +144,7 @@
     "look.asHex": "Au format #rrggbb",
     "look.notHex": "Six chiffres ou lettres de a à f, après #.",
     "look.contrast": "Contraste\u00a0: texte {text}:1, titres {accent}:1.",
-    "look.borderContrast": "Bordures {border}:1.",
+    "look.contrastWithBorders": "Contraste\u00a0: texte {text}:1, titres {accent}:1. Bordures {border}:1.",
     "look.lowContrast": "En dessous de 4,5:1, le texte est difficile à lire pour beaucoup de personnes\u00a0: choisissez d’autres couleurs, ou ajoutez l’encadré sous le texte.",
     "look.lowBorders": "En dessous de 3:1, les bordures ne permettent plus de bien voir les boutons\u00a0: choisissez une autre couleur de bordure.",
     "look.backToDefault": "Revenir à l’apparence par défaut",

@@ -6,7 +6,7 @@ import type { AppLookState } from './appLookState'
 /** The messages that word the presets' names and the look's contrasts. */
 export type LookSettingMessages = Pick<
     Messages['look'],
-    'presetNames' | 'defaultPreset' | 'contrast' | 'borderContrast' | 'lowContrast' | 'lowBorders'
+    'presetNames' | 'defaultPreset' | 'contrast' | 'contrastWithBorders' | 'lowContrast' | 'lowBorders'
 >
 
 export interface LookSettingDependencies {
@@ -55,11 +55,13 @@ export function useLookSetting(dependencies: LookSettingDependencies): LookSetti
         contrastLines: computed(() => {
             const contrasts = look.contrasts.value
             const format = (contrast: number) => number.value.format(contrast)
-            const told = messages().contrast({ text: format(contrasts.text), accent: format(contrasts.accent) })
+            const ratios = { text: format(contrasts.text), accent: format(contrasts.accent) }
 
             return {
                 lines: [
-                    contrasts.border === null ? told : `${told} ${messages().borderContrast({ border: format(contrasts.border) })}`,
+                    contrasts.border === null
+                        ? messages().contrast(ratios)
+                        : messages().contrastWithBorders({ ...ratios, border: format(contrasts.border) }),
                     ...contrasts.isTextLow ? [messages().lowContrast] : [],
                     ...contrasts.isBorderLow ? [messages().lowBorders] : [],
                 ],

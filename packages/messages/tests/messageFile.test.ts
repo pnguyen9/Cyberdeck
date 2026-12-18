@@ -62,6 +62,9 @@ describe('readMessageFile', () => {
         ['a description of nothing', path, '{"@area.other": "Words", "area.key": "A"}', '"@area.other" describes no message or group'],
         ['a description closing a comment', path, '{"@area.key": "Ends */ here", "area.key": "A"}', 'must not contain "*/"'],
         ['a description with a bad key', path, '{"@Area": "Words", "area.key": "A"}', 'dotted segments'],
+        ['a message starting with a space', path, '{"area.key": " (several)"}', '"area.key" must not start or end with white space'],
+        ['a message ending with a space', path, '{"area.key": "memory · "}', '"area.key" must not start or end with white space'],
+        ['a message ending with a non-breaking space', path, '{"area.key": "Total\\u00a0"}', '"area.key" must not start or end with white space'],
     ])('rejects %s, naming the file', (_case, filePath, text, problem) => {
         const problems = problemsOf(text, filePath)
 

@@ -337,8 +337,8 @@ export interface Messages {
         readonly notHex: string
         /** The contrast of the chosen colours; {text} and {accent} are ratios such as 4.5. */
         readonly contrast: (parameters: { readonly text: string | number; readonly accent: string | number }) => string
-        /** After look.contrast: the borders' contrast; {border} is a ratio such as 3. */
-        readonly borderContrast: (parameters: { readonly border: string | number }) => string
+        /** The contrast of the chosen colours, borders included; {text}, {accent} and {border} are ratios such as 4.5. */
+        readonly contrastWithBorders: (parameters: { readonly text: string | number; readonly accent: string | number; readonly border: string | number }) => string
         /** When the text's contrast is too low. */
         readonly lowContrast: string
         /** When the borders' contrast is too low. */

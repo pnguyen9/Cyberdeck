@@ -15,6 +15,7 @@ export type CardWords = Pick<
     | 'collapsedBranches'
     | 'choice'
     | 'optionIf'
+    | 'optionWithCondition'
     | 'optionOfferedOnlyIf'
     | 'moreOptions'
 >
@@ -122,7 +123,9 @@ export function cardOptions(
 export function optionsLine(options: readonly StoredChoiceOption[], conditionText: ConditionText, words: CardWords): string {
     return options
         .map(option => {
-            const shown = option.condition === null ? option.text : `${option.text} (${words.optionIf({ condition: conditionText(option.condition) })})`
+            const shown = option.condition === null
+                ? option.text
+                : words.optionWithCondition({ option: option.text, condition: conditionText(option.condition) })
 
             return `${option.timeout === true ? '⏱ ' : ''}${shown}`
         })

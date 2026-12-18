@@ -117,7 +117,9 @@ export function readMessageFile(path: string, text: string): Checked<MessageFile
                     ? `is longer than ${String(maximumMessageLength)} characters`
                     : described !== null && value.includes('*/')
                         ? 'must not contain "*/"'
-                        : keyProblem(described ?? key, described === null ? 2 : 1)
+                        : described === null && value.trim() !== value
+                            ? 'must not start or end with white space: a sentence or a part is a message of its own, and the code adds the space between'
+                            : keyProblem(described ?? key, described === null ? 2 : 1)
 
         if (problem !== null) problems.push(`"${key}" ${problem}`)
         else if (described !== null) descriptions.set(described, String(value))
