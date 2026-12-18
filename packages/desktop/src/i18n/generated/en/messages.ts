@@ -9,8 +9,8 @@ export const messages: SharedMessages = {
     unsavedChanges: {
         keepEditing: "Keep editing",
         close: "Close without saving",
-        message: "Changes are not saved",
-        detail: "Closing now loses them.",
+        message: "Your changes aren’t saved",
+        detail: "If you close now, they’ll be lost.",
     },
     folderDialog: {
         projects: "Where to keep the projects",

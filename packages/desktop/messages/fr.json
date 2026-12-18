@@ -1,7 +1,7 @@
 {
     "unsavedChanges.keepEditing": "Continuer à modifier",
     "unsavedChanges.close": "Fermer sans enregistrer",
-    "unsavedChanges.message": "Certaines modifications ne sont pas enregistrées",
+    "unsavedChanges.message": "Vos modifications ne sont pas enregistrées",
     "unsavedChanges.detail": "Si vous fermez maintenant, elles seront perdues.",
     "folderDialog.projects": "Où conserver les projets",
     "folderDialog.saves": "Où conserver les sauvegardes"

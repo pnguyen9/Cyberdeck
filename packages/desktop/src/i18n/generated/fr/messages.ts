@@ -9,7 +9,7 @@ export const messages: SharedMessages = {
     unsavedChanges: {
         keepEditing: "Continuer à modifier",
         close: "Fermer sans enregistrer",
-        message: "Certaines modifications ne sont pas enregistrées",
+        message: "Vos modifications ne sont pas enregistrées",
         detail: "Si vous fermez maintenant, elles seront perdues.",
     },
     folderDialog: {
