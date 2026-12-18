@@ -8,6 +8,7 @@ import type { ChapterDocument, ChapterView, ProjectDocument } from '@cyberdeck/c
 import { computed, provide, ref, shallowRef, type InjectionKey, type Ref, type ShallowRef } from 'vue'
 import { INSIDE_PROJECT } from './provided'
 import type { OpenProject } from './openProject'
+import { createOutcomeMessages } from './outcomeMessages'
 
 export interface ProjectModel {
     open: OpenProject
@@ -27,23 +28,26 @@ export interface ProjectModel {
     errorMessage: Readonly<Ref<string | null>>
     /**
      * Runs a change, then shows the project as stored. An error becomes the message shown. Resolves to
-     * whether it succeeded.
+     * whether it succeeded. `successMessage` words the outcome each time the message is shown, so that it
+     * follows the editor's language; the values it names are the ones taken when the change was made.
      */
-    act: (change: () => Promise<unknown>, successMessage?: string | (() => string)) => Promise<boolean>
-    /** Shows a message of its own, in place of the one the last change left. */
-    tell: (message: string) => void
+    act: (change: () => Promise<unknown>, successMessage?: () => string) => Promise<boolean>
+    /** Shows a message of its own, in place of the one the last change left, worded each time it is shown. */
+    tell: (message: () => string) => void
     clearMessages: () => void
 }
 
-/** The project `open` as the editor shows it. `describeError` words what a failed change threw. */
+/**
+ * The project `open` as the editor shows it. `describeError` words what a failed change threw, in the editor's
+ * current language: the error is kept, and worded again after a language switch.
+ */
 export function createProjectModel(open: OpenProject, describeError: (error: unknown) => string): ProjectModel {
     const project = shallowRef<ProjectDocument>(open.project)
     const chapters = shallowRef<ChapterDocument[]>(open.chapters)
     const scenes = shallowRef<ChapterDocument[]>(open.scenes)
     const language = ref(open.language)
     const everyText = shallowRef<ChapterView[]>(open.everyText)
-    const message = ref<string | null>(null)
-    const errorMessage = ref<string | null>(null)
+    const outcome = createOutcomeMessages(describeError)
 
     function showStored() {
         project.value = open.project
@@ -53,20 +57,18 @@ export function createProjectModel(open: OpenProject, describeError: (error: unk
         language.value = open.language
     }
 
-    function clearMessages() {
-        message.value = null
-        errorMessage.value = null
-    }
-
-    async function act(change: () => Promise<unknown>, successMessage?: string | (() => string)) {
-        clearMessages()
+    async function act(change: () => Promise<unknown>, successMessage?: () => string) {
+        outcome.clear()
 
         try {
             await change()
-            message.value = typeof successMessage === 'function' ? successMessage() : successMessage ?? null
+
+            if (successMessage !== undefined) {
+                outcome.tell(successMessage)
+            }
             return true
         } catch (error) {
-            errorMessage.value = describeError(error)
+            outcome.fail(error)
             return false
         } finally {
             showStored()
@@ -81,13 +83,11 @@ export function createProjectModel(open: OpenProject, describeError: (error: unk
         documents: computed(() => [...chapters.value, ...scenes.value]),
         language,
         everyText,
-        message,
-        errorMessage,
+        message: outcome.message,
+        errorMessage: outcome.errorMessage,
         act,
-        tell: (text: string) => {
-            message.value = text
-        },
-        clearMessages,
+        tell: outcome.tell,
+        clearMessages: outcome.clear,
     }
 }
 

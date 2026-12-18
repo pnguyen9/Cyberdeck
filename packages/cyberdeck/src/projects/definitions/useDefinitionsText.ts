@@ -52,7 +52,7 @@ export function useDefinitionsText(dependencies: DefinitionsDependencies) {
         }
         const saved = preview.value
 
-        if (await act(() => open.saveDefinitions(saved), messages().definitionsSaved)) {
+        if (await act(() => open.saveDefinitions(saved), () => messages().definitionsSaved)) {
             draft.value = storedText.value
             baseText.value = storedText.value
         }

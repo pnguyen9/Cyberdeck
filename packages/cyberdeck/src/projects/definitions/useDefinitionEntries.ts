@@ -85,11 +85,11 @@ export function useDefinitionEntries(
         }))
 
     async function moveHere(entry: LocalDefinition) {
-        await act(() => open.moveToDefinitions(entry.documentId, entry.nodeId), messages().movedHere({ name: entry.name }))
+        await act(() => open.moveToDefinitions(entry.documentId, entry.nodeId), () => messages().movedHere({ name: entry.name }))
     }
 
     async function removeUnused(entry: ImplicitDefinition) {
-        await act(() => open.removeUnusedDefinition(entry.kind, entry.definedId), messages().removedUnused({ name: entry.name }))
+        await act(() => open.removeUnusedDefinition(entry.kind, entry.definedId), () => messages().removedUnused({ name: entry.name }))
     }
 
     return { local, implicit, moveHere, removeUnused }

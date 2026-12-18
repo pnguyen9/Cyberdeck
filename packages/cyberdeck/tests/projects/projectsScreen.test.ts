@@ -1,7 +1,8 @@
-import { previewImport } from '@cyberdeck/core'
-import type { SampleIndexEntry } from '@cyberdeck/stage'
+import { previewImport, required } from '@cyberdeck/core'
+import type { Locale, SampleIndexEntry } from '@cyberdeck/stage'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
+import { ref } from 'vue'
 import { createNewProject, listProjects, OpenProject } from '../../src/projects/session/openProject'
 import { useProjectsScreen } from '../../src/projects/useProjectsScreen'
 import { memoryProjectStore } from '../../src/platform/memoryProjectStore'
@@ -30,6 +31,8 @@ function projectsScreenOver(options: { loadSample?: () => Promise<Uint8Array<Arr
     const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
     const memory = memoryProjectStore()
     const asked: string[] = []
+    /** The editor's language, which the screen's words follow. */
+    const editorLocale = ref<Locale>('en')
     const screen = inScope(() => useProjectsScreen({
         store: memory.store,
         environment,
@@ -45,10 +48,10 @@ function projectsScreenOver(options: { loadSample?: () => Promise<Uint8Array<Arr
         },
         loadSample: options.loadSample ?? (() => Promise.reject(new Error('offline'))),
         about: { howItRuns: options.isHosted === true ? 'web' : 'files', recheckNewVersion: () => asked.push('recheck') },
-        locale: () => 'en',
-        messages: () => messagesIn('en').projects,
-        common: () => messagesIn('en').common,
-        describeError: error => error instanceof Error ? error.message : String(error),
+        locale: () => editorLocale.value,
+        messages: () => messagesIn(editorLocale.value).projects,
+        common: () => messagesIn(editorLocale.value).common,
+        describeError: error => `${editorLocale.value === 'en' ? '' : `(${editorLocale.value}) `}${error instanceof Error ? error.message : String(error)}`,
         openProject: projectId => asked.push(`open:${projectId}`),
         screen: {
             focusOpenMine: () => asked.push('focus open mine'),
@@ -56,7 +59,7 @@ function projectsScreenOver(options: { loadSample?: () => Promise<Uint8Array<Arr
         },
     }))
 
-    return { screen, memory, asked }
+    return { screen, memory, asked, editorLocale }
 }
 
 describe('projects screen', () => {
@@ -95,6 +98,27 @@ describe('projects screen', () => {
         }
         expect(screen.rows.value).toEqual([])
         expect(screen.message.value).toBe('Rain was deleted.')
+    })
+
+    it('words its messages again in the language the editor switches to', async () => {
+        const { screen, memory, editorLocale } = projectsScreenOver({ isHosted: true })
+
+        await createNewProject(memory.store, 'Rain', 'en', { createId: () => 'rain', now: () => NOW })
+        await screen.load()
+        const [rain] = screen.projects.value
+
+        await screen.erasePreviewData(required(rain), { saves: true, progress: false })
+        editorLocale.value = 'fr'
+        expect(screen.message.value).toBe(messagesIn('fr').projects.previewDataErased.saves({ name: 'Rain' }))
+        await screen.startFromSample(SAMPLE)
+        expect(screen.sampleError.value?.text).toBe(messagesIn('fr').projects.sampleNotLoaded.online({ name: 'The Letter' }))
+        editorLocale.value = 'en'
+        expect(screen.sampleError.value?.text).toBe(messagesIn('en').projects.sampleNotLoaded.online({ name: 'The Letter' }))
+        memory.store.folder = { current: () => Promise.resolve('/old'), choose: () => Promise.reject(new Error('No access')) }
+        await screen.chooseFolder()
+        expect(screen.errorMessage.value).toBe('No access')
+        editorLocale.value = 'fr'
+        expect(screen.errorMessage.value).toBe('(fr) No access')
     })
 
     it('erases the previews of a project, or of all, and every project with them when asked', async () => {

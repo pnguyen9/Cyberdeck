@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { verticalNeighbour } from '../../src/projects/storyboard/boardGeometry'
 import { stopScopes } from '@cyberdeck/stage/testing'
+import { messagesIn } from '../../src/i18n/messages'
 import { settle, storyboardOver } from './storyboardHarness'
 
 afterEach(stopScopes)
@@ -151,6 +152,9 @@ describe('storyboard moves', () => {
         selection.handleAction('cut', false)
         expect(moves.cutIds.value).toEqual([storyboard.idOf('One.')])
         expect(board.hint.value).toBe(storyboard.text.cut({ count: 1, pasteKeys: 'Ctrl+V' }))
+        storyboard.shownLocale.value = 'fr'
+        expect(board.hint.value).toBe(messagesIn('fr').storyboard.cut({ count: 1, pasteKeys: 'Ctrl+V' }))
+        storyboard.shownLocale.value = 'en'
         selection.handleAction('focusLast', false)
         await moves.paste()
         expect(storyboard.pageTexts()).toEqual(['Two.', 'Three.', 'One.'])

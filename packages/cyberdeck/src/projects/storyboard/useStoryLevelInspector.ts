@@ -170,7 +170,7 @@ export function useStoryLevelInspector(dependencies: StoryLevelInspectorDependen
             return
         }
         const moved = movedDefinitions(document)
-        const removed = messages().removed({
+        const removed = () => messages().removed({
             title: titleOf(document),
             moved: listText(moved, locale()),
             movedCount: moved.length,
@@ -239,7 +239,9 @@ export function useStoryLevelInspector(dependencies: StoryLevelInspectorDependen
         }
         await act(
             () => open.setChapterConditions(chapterIds, condition),
-            condition === undefined ? messages().alwaysPlayedNow({ count: chapterIds.length }) : messages().conditionApplied({ count: chapterIds.length }),
+            () => condition === undefined
+                ? messages().alwaysPlayedNow({ count: chapterIds.length })
+                : messages().conditionApplied({ count: chapterIds.length }),
         )
     }
 

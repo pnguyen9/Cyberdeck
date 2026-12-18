@@ -8,6 +8,7 @@ import type { ProjectModel } from '../../src/projects/session/projectModel'
 import type { ScreenRect, StoryboardScreen, FocusPlace } from '../../src/projects/storyboard/storyboardScreen'
 import { useStoryboardTab } from '../../src/projects/storyboard/useStoryboardTab'
 import { DEFAULT_SHORTCUTS } from '../../src/shortcuts/shortcuts'
+import type { Locale } from '@cyberdeck/stage'
 import { inScope } from '@cyberdeck/stage/testing'
 import { memoryProjectStore } from '../../src/platform/memoryProjectStore'
 import { messagesIn } from '../../src/i18n/messages'
@@ -65,7 +66,7 @@ export async function storyboardOver(storyText: string) {
     const act: ProjectModel['act'] = async (change, successMessage) => {
         try {
             await change()
-            successes.push(typeof successMessage === 'function' ? successMessage() : successMessage ?? '')
+            successes.push(successMessage?.() ?? '')
             return true
         } catch {
             return false
@@ -96,17 +97,19 @@ export async function storyboardOver(storyText: string) {
     const { screen, calls, rects, place } = fakeScreen()
     const text = messagesIn('en').storyboard
     const common = messagesIn('en').common
+    /** The editor's language, which the words shown follow; the story's words stay English. */
+    const shownLocale = ref<Locale>('en')
     const presenters = inScope(() => useStoryboardTab({
         ...context,
         words: () => storyWords.en,
         blockPageLimit: () => 99,
-        locale: () => 'en',
+        locale: () => shownLocale.value,
         layout,
         now: () => new Date(NOW),
         shortcuts: () => DEFAULT_SHORTCUTS,
         keysOf: () => 'Ctrl+V',
-        messages: () => text,
-        commonMessages: () => common,
+        messages: () => messagesIn(shownLocale.value).storyboard,
+        commonMessages: () => messagesIn(shownLocale.value).common,
         describeProblem: problem => problemMessage(problem, 'en'),
         screen,
     }))
@@ -126,7 +129,7 @@ export async function storyboardOver(storyText: string) {
         return found.id
     }
 
-    return { ...presenters, context, open, screen, calls, rects, place, successes, previews, text, common, pageTexts, idOf, nodes }
+    return { ...presenters, context, open, screen, calls, rects, place, successes, previews, text, common, shownLocale, pageTexts, idOf, nodes }
 }
 
 export type StoryboardHarness = Awaited<ReturnType<typeof storyboardOver>>

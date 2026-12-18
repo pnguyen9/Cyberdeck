@@ -38,6 +38,18 @@ export type ImportDestination = ImportTarget['type']
 /** A file the author opened: its name and media type, and what reads its content. */
 export type OpenedFile = PickedFile & Pick<Blob, 'text'>
 
+/** What an import did, as its message names it once done. */
+interface ImportOutcome {
+    targetType: ImportTarget['type']
+    titles: string[]
+    chapterTitle: string | null
+    sceneNames: string[]
+    pageCount: number
+    importedLanguage: string
+    /** The story is shown in the language imported from now on. */
+    isShownNow: boolean
+}
+
 export interface ImportTabDependencies extends Pick<ProjectModel, 'open' | 'project' | 'chapters' | 'documents' | 'language' | 'act'> {
     /** The text being prepared, kept while the author visits other tabs. */
     draft: Ref<ImportDraft>
@@ -273,22 +285,33 @@ export function useImportTab(dependencies: ImportTabDependencies) {
             const text = isDocx ? await docxToText(new Uint8Array(await file.arrayBuffer())) : await file.text()
 
             draft.value = { text, fileName: file.name }
-        }, isDocx ? messages().shownAsText({ fileName: file.name }) : undefined)
+        }, isDocx ? () => messages().shownAsText({ fileName: file.name }) : undefined)
     }
 
-    /** What importing did, said once it is done. In another language than the one shown, the story is shown in it: the message says so. */
-    function importedMessage(currentTarget: ImportTarget, importedLanguage: string): string {
+    /**
+     * What importing did, said once it is done. In another language than the one shown, the story is shown in it: the message says so.
+     * The facts are taken now, before importing changes the summary and the chapters; the words, each time the message is shown.
+     */
+    function importedMessage(currentTarget: ImportTarget, importedLanguage: string): () => string {
         const titles = summary.value?.titles ?? []
         const chapterTitle = currentTarget.type === 'newChapters'
             ? null
             : chaptersInLanguage.value.find(chapter => chapter.id === currentTarget.chapterId)?.title ?? null
         const sceneNames = summary.value?.sceneNames ?? []
-        const scenesPart = sceneNames.length === 0 ? '' : messages().scenesPart({ names: listText(sceneNames, locale()), count: sceneNames.length })
         const pageCount = summary.value?.pageCount ?? 0
-        const shownNow = importedLanguage === language.value ? '' : messages().nowShownIn({ language: nameOfLanguage(importedLanguage) })
+        const isShownNow = importedLanguage !== language.value
+
+        return () => importedSentences({ targetType: currentTarget.type, titles, chapterTitle, sceneNames, pageCount, importedLanguage, isShownNow })
+    }
+
+    /** The sentences saying what importing did, in the editor's language. */
+    function importedSentences(imported: ImportOutcome): string {
+        const { targetType, titles, chapterTitle, sceneNames, pageCount, importedLanguage, isShownNow } = imported
+        const scenesPart = sceneNames.length === 0 ? '' : messages().scenesPart({ names: listText(sceneNames, locale()), count: sceneNames.length })
+        const shownNow = isShownNow ? messages().nowShownIn({ language: nameOfLanguage(importedLanguage) }) : ''
         const sentences = (...told: string[]) => told.filter(sentence => sentence !== '').join(' ')
 
-        if (currentTarget.type === 'newChapters' && titles.length === 0) {
+        if (targetType === 'newChapters' && titles.length === 0) {
             return sentences(messages().importedScenes({ names: listText(sceneNames, locale()), count: sceneNames.length }), shownNow)
         }
         const done = {
@@ -299,7 +322,7 @@ export function useImportTab(dependencies: ImportTabDependencies) {
             replaceChapter: () => chapterTitle === null
                 ? messages().replacedChapterUntitled({ pageCount })
                 : messages().replacedChapter({ chapterTitle, pageCount }),
-        }[currentTarget.type]()
+        }[targetType]()
 
         return sentences(done, scenesPart, shownNow)
     }

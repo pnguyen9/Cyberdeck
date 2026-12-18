@@ -1,5 +1,6 @@
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
+import { ref } from 'vue'
 import { createDocumentStarter } from '../../../src/projects/session/documentStarter'
 import { createEditorPreview } from '../../../src/projects/session/editorPreview'
 import { createNewProject, OpenProject } from '../../../src/projects/session/openProject'
@@ -10,14 +11,16 @@ import { memoryProjectStore } from '../../../src/platform/memoryProjectStore'
 const NOW = '2026-12-09T12:00:00.000Z'
 
 /** The model of a new project held in memory, with no chapter yet. */
-async function modelOfNewProject() {
+async function modelOfNewProject(
+    describeError = (error: unknown) => `Failed: ${error instanceof Error ? error.message : String(error)}`,
+) {
     let nextId = 1
     const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
     const memory = memoryProjectStore()
     const created = await createNewProject(memory.store, 'The Letter', 'en', environment)
     const open = await OpenProject.open(memory.store, created.id, environment)
 
-    return createProjectModel(open, error => `Failed: ${error instanceof Error ? error.message : String(error)}`)
+    return createProjectModel(open, describeError)
 }
 
 /** The starter's titles, and its message saying a document is ready. */
@@ -44,14 +47,29 @@ describe('project model', () => {
     it('words a failed change as the error shown, clearing the message before', async () => {
         const model = await modelOfNewProject()
 
-        model.tell('Earlier')
-        const succeeded = await model.act(() => Promise.reject(new Error('disk full')), 'Never said')
+        model.tell(() => 'Earlier')
+        const succeeded = await model.act(() => Promise.reject(new Error('disk full')), () => 'Never said')
 
         expect(succeeded).toBe(false)
         expect(model.message.value).toBeNull()
         expect(model.errorMessage.value).toBe('Failed: disk full')
         model.clearMessages()
         expect(model.errorMessage.value).toBeNull()
+    })
+
+    it('words the message and the error again in the language the editor switches to', async () => {
+        const words = { en: { added: 'Added', failed: 'Failed' }, fr: { added: 'Ajouté', failed: 'Échec' } }
+        const editorLanguage = ref<'en' | 'fr'>('en')
+        const model = await modelOfNewProject(error => `${words[editorLanguage.value].failed}: ${String(error)}`)
+
+        await model.act(() => model.open.addEmptyDocument('chapter', 'Opening'), () => words[editorLanguage.value].added)
+        expect(model.message.value).toBe('Added')
+        editorLanguage.value = 'fr'
+        expect(model.message.value).toBe('Ajouté')
+        await model.act(() => Promise.reject(new Error('disk full')))
+        expect(model.errorMessage.value).toBe('Échec: Error: disk full')
+        editorLanguage.value = 'en'
+        expect(model.errorMessage.value).toBe('Failed: Error: disk full')
     })
 
     it('shows the language the stored project is shown in after a change', async () => {

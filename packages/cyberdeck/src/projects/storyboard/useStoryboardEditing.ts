@@ -10,7 +10,7 @@ import {
     type StoredNode,
     type StoryWords,
 } from '@cyberdeck/core'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import { vocabularyOf, withNewBranch } from '../../editing/tagText'
 import type { EditorNavigation } from '../session/editorNavigation'
 import type { ProjectModel } from '../session/projectModel'
@@ -55,7 +55,7 @@ export type StoryboardEditing = ReturnType<typeof useStoryboardEditing>
  */
 export function useStoryboardEditing(dependencies: StoryboardEditingDependencies) {
     const { act, open, project, scenes, documents, language, showStoryboardChapter, board, layout, words, messages, screen } = dependencies
-    const { chapter, view, isPanelShown, isStoryLevel, hint } = board
+    const { chapter, view, isPanelShown, isStoryLevel, hintWording } = board
 
     /**
      * A page or marker being edited as text, or new pages being written at a slot. It stays in the
@@ -67,8 +67,9 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
     /** The panel's heading over the text open: new pages being written at a slot, or an edit. */
     const editingHeading = computed(() => editing.value?.target.type === 'insert' ? messages().newPages : messages().edit)
     const editingId = computed(() => editing.value?.target.type === 'replace' ? editing.value.target.nodeId : null)
-    /** What waits for the author to save or drop the changes of the edit open. */
-    const pending = ref<{ question: string; run: () => void } | null>(null)
+    /** What waits for the author to save or drop the changes of the edit open, its question worded each time it is shown. */
+    const asked = shallowRef<{ question: () => string; run: () => void } | null>(null)
+    const pending = computed(() => asked.value === null ? null : { question: asked.value.question(), run: asked.value.run })
     const vocabulary = computed(() => vocabularyOf(project.value, scenes.value))
     /** The project's names as the edit may use them: worked out once for each edit, not on every key typed. */
     const editKnownNames = computed(() =>
@@ -105,12 +106,12 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
      * Runs at once when the open edit has no changes. Otherwise asks first, and the answer comes from
      * the panel.
      */
-    function settleEdit(question: string, run: () => void) {
+    function settleEdit(question: () => string, run: () => void) {
         if (!isEditChanged.value) {
             run()
             return
         }
-        pending.value = { question, run }
+        asked.value = { question, run }
         isPanelShown.value = true
 
         // The question sits beside the page edited, which only the grid and the tree show.
@@ -119,9 +120,11 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
         }
     }
 
-    /** The question asked before leaving changes: of the page open, or of the Text view's text. */
-    function unsavedQuestion(): string {
-        return editing.value?.target.type === 'whole' || view.value === 'text' ? messages().unsavedText : messages().unsavedPage
+    /** The question asked before leaving changes: of the page open, or of the Text view's text, as they stand now. */
+    function unsavedQuestion(): () => string {
+        const isOfText = editing.value?.target.type === 'whole' || view.value === 'text'
+
+        return () => isOfText ? messages().unsavedText : messages().unsavedPage
     }
 
     /** Another tab or leaving the project: asked about the changes open, as moving to another card is. */
@@ -135,7 +138,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
         if (current === null) {
             return
         }
-        pending.value = null
+        asked.value = null
         editing.value = { chapterId: current.id, target, text, original: text }
         isPanelShown.value = true
         focusEditorSoon()
@@ -170,7 +173,8 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
         }
         const { chapterId } = current
         let nodeIds: string[] = []
-        const message = current.target.type === 'insert' ? messages().pagesAdded({ count: editPageCount.value }) : messages().pageSaved
+        const pageCount = editPageCount.value
+        const message = current.target.type === 'insert' ? () => messages().pagesAdded({ count: pageCount }) : () => messages().pageSaved
 
         if (await act(async () => {
             nodeIds = await open.editNodes(chapterId, preview, current.target)
@@ -185,7 +189,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
     /** Closes the edit, back on the board, on the card that was edited. */
     function closeEdit(editedId = editingId.value) {
         editing.value = null
-        pending.value = null
+        asked.value = null
         isPanelShown.value = false
         screen.focusBoard()
 
@@ -197,11 +201,11 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
     function cancelEdit() {
         const editedId = editingId.value
 
-        settleEdit(messages().closeWithoutSaving, () => closeEdit(editedId))
+        settleEdit(() => messages().closeWithoutSaving, () => closeEdit(editedId))
     }
 
     async function answerSave() {
-        const waiting = pending.value
+        const waiting = asked.value
 
         if (waiting !== null && await saveEdit()) {
             waiting.run()
@@ -209,10 +213,10 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
     }
 
     function answerDiscard() {
-        const waiting = pending.value
+        const waiting = asked.value
 
         editing.value = null
-        pending.value = null
+        asked.value = null
         waiting?.run()
 
         // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- the action run may have started editing
@@ -222,7 +226,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
     }
 
     function answerKeepEditing() {
-        pending.value = null
+        asked.value = null
         focusEditorSoon()
     }
 
@@ -241,7 +245,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
 
         if (document === undefined || !flattenStoredNodes(document.nodes).some(node => node.id === nodeId)) {
             if (isEditChanged.value) {
-                hint.value = messages().cardGone
+                hintWording.value = () => messages().cardGone
                 const slot = board.slotAfterFocus()
 
                 editing.value = { ...edited, chapterId: chapter.value?.id ?? edited.chapterId, target: { type: 'insert', slot } }
@@ -265,7 +269,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
         }
         settleEdit(unsavedQuestion(), () => {
             editing.value = null
-            pending.value = null
+            asked.value = null
             view.value = next
         })
     }

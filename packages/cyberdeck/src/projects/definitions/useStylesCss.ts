@@ -96,8 +96,9 @@ export function useStylesCss(dependencies: DefinitionsDependencies, placeOf: Com
     async function saveCss() {
         if (isCssChanged.value && !isCssTooLong.value) {
             const css = cssDraft.value
+            const isWhole = checkedCss.value.dropped.length === 0
 
-            await act(() => open.saveCss(css), checkedCss.value.dropped.length === 0 ? messages().cssSaved : messages().cssSavedWithoutDropped)
+            await act(() => open.saveCss(css), () => isWhole ? messages().cssSaved : messages().cssSavedWithoutDropped)
         }
     }
 

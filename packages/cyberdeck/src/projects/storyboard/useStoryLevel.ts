@@ -144,7 +144,12 @@ export function useStoryLevel(dependencies: StoryLevelDependencies) {
 
     function undo() {
         if (open.canUndo) {
-            void act(() => open.undo(), () => open.canUndo ? common().undone : common().undoneLast)
+            let canUndoMore = false
+
+            void act(async () => {
+                await open.undo()
+                canUndoMore = open.canUndo
+            }, () => canUndoMore ? common().undone : common().undoneLast)
         }
     }
 

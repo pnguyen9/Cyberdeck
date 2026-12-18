@@ -33,7 +33,7 @@ const isFocusStep = (action: ShortcutId): action is FocusStep => (FOCUS_STEPS as
  */
 export function useStoryboardSelection(dependencies: StoryboardSelectionDependencies) {
     const { storyboardRequest, board, editing, moves, messages, screen } = dependencies
-    const { chapter, view, level, gridItems, itemsById, treeEntries, focusedId, selection, anchorId, hint, shownSelection } = board
+    const { chapter, view, level, gridItems, itemsById, treeEntries, focusedId, selection, anchorId, hintWording, shownSelection } = board
 
     /**
      * Moves the focus. With `extend`, the selection runs to there from its anchor, or from where the
@@ -88,7 +88,7 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
             stepFocus(action, extend)
             return true
         }
-        hint.value = null
+        hintWording.value = null
 
         // The tree is for reading: what selects and moves belongs to the grid.
         if (!runEditAction(action) && view.value === 'grid') {
@@ -180,7 +180,7 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
         const ids = shownSelection.value.ids
 
         if (ids.length > 1) {
-            hint.value = messages().severalSelected({ count: ids.length })
+            hintWording.value = () => messages().severalSelected({ count: ids.length })
             return
         }
         openElement(focusedId.value ?? ids[0])
@@ -323,7 +323,7 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
     function pick(elementId: string, keys: { extend: boolean; toggle: boolean }) {
         screen.focusBoard()
         board.isPanelShown.value = true
-        hint.value = null
+        hintWording.value = null
         focusedId.value = elementId
         const item = itemsById.value.get(elementId)
 

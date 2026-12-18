@@ -44,7 +44,7 @@ export function useDetailsTab(dependencies: DetailsTabDependencies) {
         const value = field === 'description' ? description.value : credits.value
 
         if (value !== project.value.details[field]) {
-            void act(() => open.updateDetails({ [field]: value }), messages().saved)
+            void act(() => open.updateDetails({ [field]: value }), () => messages().saved)
         }
     }
 
@@ -52,12 +52,12 @@ export function useDetailsTab(dependencies: DetailsTabDependencies) {
         const [file] = await readGivenFiles(picked ?? [])
 
         if (file !== undefined) {
-            await act(() => open.setCover(file), messages().coverChanged)
+            await act(() => open.setCover(file), () => messages().coverChanged)
         }
     }
 
     async function removeCover() {
-        await act(() => open.setCover(null), messages().coverRemoved)
+        await act(() => open.setCover(null), () => messages().coverRemoved)
     }
 
     /** The cover drawn at its natural size, `width` by `height`. */

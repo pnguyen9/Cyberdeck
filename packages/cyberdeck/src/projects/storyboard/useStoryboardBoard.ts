@@ -11,7 +11,7 @@ import {
     type LevelElement,
     type StoryWords,
 } from '@cyberdeck/core'
-import { computed, nextTick, ref, watch } from 'vue'
+import { computed, nextTick, ref, shallowRef, watch } from 'vue'
 import type { EditorNavigation } from '../session/editorNavigation'
 import type { ProjectModel } from '../session/projectModel'
 import { emptyLaneId, NO_SELECTION, type GridSelection, type PlacedElement } from '../session/gridSelection'
@@ -122,7 +122,8 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
     const focusedId = ref<string | null>(null)
     const selection = ref<GridSelection>(NO_SELECTION)
     const anchorId = ref<string | null>(null)
-    const hint = ref<string | null>(null)
+    /** The hint the last command left, worded each time it is shown, so that it follows the editor's language. */
+    const hintWording = shallowRef<(() => string) | null>(null)
 
     /** The selection as far as it is on screen: nodes removed, or out of the level shown, drop out of it. */
     const shownSelection = computed<GridSelection>(() => {
@@ -170,7 +171,7 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
         focusedId.value = null
         selection.value = NO_SELECTION
         anchorId.value = null
-        hint.value = null
+        hintWording.value = null
     }, { immediate: true })
 
     /** A block undone or removed while shown: back to the chapter. */
@@ -257,7 +258,8 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
         focusedId,
         selection,
         anchorId,
-        hint,
+        hintWording,
+        hint: computed(() => hintWording.value?.() ?? null),
         shownSelection,
         selectedIds,
         focusedItem,

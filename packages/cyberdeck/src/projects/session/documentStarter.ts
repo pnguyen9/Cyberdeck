@@ -47,7 +47,7 @@ export function createDocumentStarter(dependencies: DocumentStarterDependencies)
         }) && started.documentId !== null) {
             navigation.openStoryboard(started.documentId)
             // Said once there: showing a tab clears the message of the one left.
-            model.tell(messages().documentStarted({ title }))
+            model.tell(() => messages().documentStarted({ title }))
         }
     }
 

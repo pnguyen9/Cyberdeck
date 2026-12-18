@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { removeNodes, required } from '@cyberdeck/core'
+import { messagesIn } from '../../src/i18n/messages'
 import { NEW_BLOCK } from '../../src/projects/storyboard/useStoryboardEditing'
 import { stopScopes } from '@cyberdeck/stage/testing'
 import { settle, storyboardOver, type StoryboardHarness } from './storyboardHarness'
@@ -114,6 +115,8 @@ describe('storyboard editing with changes waiting', () => {
         }
         editing.startEditing(hello)
         expect(editing.pending.value?.question).toBe(storyboard.text.unsavedPage)
+        storyboard.shownLocale.value = 'fr'
+        expect(editing.pending.value?.question).toBe(messagesIn('fr').storyboard.unsavedPage)
         expect(editing.editing.value.text).toBe('Farewell.')
     })
 
@@ -187,7 +190,7 @@ describe('storyboard editing in the Text view', () => {
             throw new Error('Not editing')
         }
         editing.editing.value.text = 'Rewritten.'
-        expect(editing.unsavedQuestion()).toBe(storyboard.text.unsavedText)
+        expect(editing.unsavedQuestion()()).toBe(storyboard.text.unsavedText)
         editing.revertText()
         expect(editing.isEditChanged.value).toBe(false)
         expect(editing.editing.value.target.type).toBe('whole')
@@ -229,6 +232,9 @@ describe('storyboard editing in the Text view', () => {
         expect(editing.editing.value.target.type).toBe('insert')
         expect(editing.editing.value.text).toBe('Changed.')
         expect(board.hint.value).toBe(storyboard.text.cardGone)
+        storyboard.shownLocale.value = 'fr'
+        expect(board.hint.value).toBe(messagesIn('fr').storyboard.cardGone)
+        storyboard.shownLocale.value = 'en'
         const unchanged = await editingPage('Goodbye.')
 
         await removeGoodbye(unchanged)

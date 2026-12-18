@@ -53,7 +53,7 @@ export type StoryboardMoves = ReturnType<typeof useStoryboardMoves>
  */
 export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
     const { act, open, documents, showStoryboardChapter, board, editing, now, messages, screen } = dependencies
-    const { chapter, level, gridItems, itemsById, focusedId, selection, anchorId, hint, shownSelection } = board
+    const { chapter, level, gridItems, itemsById, focusedId, selection, anchorId, hintWording, shownSelection } = board
 
     /** Nodes cut, waiting for Ctrl+V to put them after the focused element, at any level of the chapter. */
     const cutIds = ref<readonly string[]>([])
@@ -72,7 +72,7 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
     async function applyMove(
         nodeIds: readonly string[],
         transform: (current: ChapterDocument, changedAt: string) => ChapterDocument,
-        successMessage?: string,
+        successMessage?: () => string,
     ): Promise<boolean> {
         const current = chapter.value
 
@@ -81,7 +81,7 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
         }
 
         if (editing.isEditChanged.value) {
-            editing.settleEdit(messages().unsavedBeforeMoving, () => void applyMove(nodeIds, transform, successMessage))
+            editing.settleEdit(() => messages().unsavedBeforeMoving, () => void applyMove(nodeIds, transform, successMessage))
             return false
         }
         const moved = transform(current, now().toISOString())
@@ -97,7 +97,7 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
         return true
     }
 
-    const moveTo = (nodeIds: readonly string[], slot: DropSlot, successMessage?: string) =>
+    const moveTo = (nodeIds: readonly string[], slot: DropSlot, successMessage?: () => string) =>
         applyMove(nodeIds, (current, changedAt) => moveNodes(current, nodeIds, slot, changedAt), successMessage)
 
     /** One place back or forth. Past the start or end of a branch, out of the block. */
@@ -134,7 +134,7 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
         }
         cutIds.value = ids
         selection.value = NO_SELECTION
-        hint.value = messages().cut({ count: ids.length, pasteKeys: dependencies.keysOf('paste') })
+        hintWording.value = () => messages().cut({ count: ids.length, pasteKeys: dependencies.keysOf('paste') })
     }
 
     async function paste() {
@@ -147,13 +147,13 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
         if (await moveTo(ids, board.slotAfterFocus())) {
             cutIds.value = []
         } else {
-            hint.value = messages().nothingMoved
+            hintWording.value = () => messages().nothingMoved
         }
     }
 
     async function removeSelected() {
         if (editing.isEditChanged.value) {
-            editing.settleEdit(messages().unsavedBeforeRemoving, () => void removeSelected())
+            editing.settleEdit(() => messages().unsavedBeforeRemoving, () => void removeSelected())
             return
         }
         const { ids } = shownSelection.value
@@ -168,7 +168,7 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
         const selectedNodes = flattenStoredNodes(current.nodes).filter(node => ids.includes(node.id))
         const definitionCount = flattenStoredNodes(selectedNodes).filter(node => node.type === 'definition').length
 
-        await act(() => open.replaceChapter(removeNodes(current, ids, now().toISOString())), messages().removed({ count, definitionCount }))
+        await act(() => open.replaceChapter(removeNodes(current, ids, now().toISOString())), () => messages().removed({ count, definitionCount }))
         selection.value = NO_SELECTION
         const lane = gridItems.value.filter(item => item.containerId === first.containerId)
 
@@ -180,7 +180,7 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
         const current = chapter.value
 
         if (current !== null) {
-            await act(() => open.moveToDefinitions(current.id, nodeId), messages().movedToDefinitions)
+            await act(() => open.moveToDefinitions(current.id, nodeId), () => messages().movedToDefinitions)
         }
     }
 
@@ -194,16 +194,20 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
 
     async function undo() {
         if (editing.isEditChanged.value) {
-            editing.settleEdit(messages().unsavedBeforeUndoing, () => void undo())
+            editing.settleEdit(() => messages().unsavedBeforeUndoing, () => void undo())
             return
         }
+        let canUndoMore = false
+
         await act(async () => {
             const chapterId = await open.undo()
+
+            canUndoMore = open.canUndo
 
             if (chapterId !== null) {
                 showStoryboardChapter(chapterId)
             }
-        }, () => open.canUndo ? messages().undone : messages().undoneLast)
+        }, () => canUndoMore ? messages().undone : messages().undoneLast)
     }
 
     /** Forgets the nodes cut. False when none were. */

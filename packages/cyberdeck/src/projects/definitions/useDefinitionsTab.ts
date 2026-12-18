@@ -71,7 +71,7 @@ export function useDefinitionsTab(dependencies: DefinitionsDependencies) {
     }
 
     async function showTitleCards(isShown: boolean) {
-        await act(() => open.setChapterTitleCards(isShown), isShown ? messages().titleCardsShown : messages().titleCardsHidden)
+        await act(() => open.setChapterTitleCards(isShown), () => isShown ? messages().titleCardsShown : messages().titleCardsHidden)
     }
 
     function declare(entry: ImplicitDefinition) {

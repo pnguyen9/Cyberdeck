@@ -212,13 +212,14 @@ export function useCastTab(dependencies: CastTabDependencies) {
             return
         }
 
-        let report = ''
+        let report = () => ''
 
         await act(async () => {
             const matches = await open.addFiles(files, measureFontWidth)
+            const { project: added } = open
 
-            report = addedFilesReport(matches, open.project, messages(), dependencies.locale())
-        }, () => report)
+            report = () => addedFilesReport(matches, added, messages(), dependencies.locale())
+        }, () => report())
     }
 
     const isDraggingOver = ref(false)
@@ -235,7 +236,7 @@ export function useCastTab(dependencies: CastTabDependencies) {
     }
 
     function removeUnused(name: UnusedName) {
-        return act(() => open.removeUnusedName(name), messages().unusedRemoved({ entry: describeUnused(name) }))
+        return act(() => open.removeUnusedName(name), () => messages().unusedRemoved({ entry: describeUnused(name) }))
     }
 
     function setNameColor(characterId: string, color: string | null) {
