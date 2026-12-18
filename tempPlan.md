@@ -1340,11 +1340,14 @@ gate audit (G1–G5), before the other features, so they are written straight in
 
 Copy FOV Atlas's migration, which already went through this (its commits `90e225f` to `8da740f`):
 
-- Layout (decided 2026-12-18): FOV Atlas is splitting its messages into one JSON file per page. Before this
-  feature starts, read where that landed and follow the same layout here, one file per area and language
-  (for example `packages/cyberdeck/messages/en/cast.json`), the areas being today's `src/i18n/*Messages.ts`
-  files, so both projects give translators the same shape. This replaces the single `messages/{en,fr}.json`
-  per package written in item 9 and below.
+- Layout (decided 2026-12-18, follow FOV Atlas): the words stay in one `messages/{en,fr}.json` per package,
+  keys prefixed by area; what FOV Atlas splits per page is the compiled output (its `f17391d`: `pageSections.ts`
+  lists per page the sections compiled into modules of their own under `src/i18n/generated/<language>/`, loaded
+  with the page that reads them; the language module keeps the rest; a test walks the imports to keep the lists
+  exact; tests read every section through `allMessages`). Copy the compiler with that per-section emission
+  (`5968a2e` has its simplified form). Whether a package loads its sections lazily is decided in its own task:
+  the editor's large screens (storyboard, cast, index, import) are the likely candidates, the player's few
+  screens likely not.
 
 - First task, the compiler alone: `src/i18n/compile/` (`messageFile`, `messageSyntax`, `compileMessages`,
   `emitMessages`) and `scripts/compile-messages.ts`, generalised to one `messages/` folder per package,
