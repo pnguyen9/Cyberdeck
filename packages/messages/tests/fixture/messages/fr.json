@@ -1,0 +1,8 @@
+{
+    "library.title": "Bibliothèque",
+    "library.filesAdded": "{count, plural, =0 {Aucun fichier ajouté} one {# fichier ajouté} other {# fichiers ajoutés}} à {shelf}",
+    "library.rank": "{place, selectordinal, one {#er} other {#e}} jeu",
+    "library.sortNames.last-played": "Joué récemment",
+    "notes.heading": "Notes",
+    "notes.side": "Page {side, select, left {de gauche} other {de droite}}"
+}

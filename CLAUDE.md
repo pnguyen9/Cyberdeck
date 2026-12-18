@@ -25,6 +25,11 @@ and this text disagree, the rule in `eslint/` is the reference.
 - `desktop`: the Electron shell (main process, preload bridge, channels), over core.
 - `cyberdeck` (the editor) and `datajack` (the library): the two applications, over core, stage and desktop. Each has
   `src/` for the page, `electron/` for its desktop main and `shared/` for the bridge contracts both sides read.
+- `messages`: the message compiler, build tooling only. It turns a package's `messages/<language>.json` into typed
+  modules (see Generated files); no package imports it, and the applications ship only what it wrote. Its code is
+  TypeScript that Node runs directly (`npm run messages`, through `scripts/compileMessages.mjs`), so its own imports
+  name their `.ts` files. The functions the compiled messages call, `select` and `plural`, are stage's
+  `shared/messageFormat.ts` (`@cyberdeck/stage/messageFormat`).
 
 A package imports only the workspace packages its `package.json` depends on, by their `@cyberdeck/` name; the two
 applications never import each other. Inside a package, imports are relative.
@@ -37,7 +42,8 @@ folders of lower layers: never one beside it, above it, or the loose files of `s
 - `model/` (applications): plain types, constants, errors and pure functions; no Vue, only types from the stage
   barrel. Core's own order runs `shared` → `format` → `runtime`, `pagination`, `assets` → … → `project`.
 - `i18n/`: the message files, one per subject, each an `en` object and a `fr` object of the same type. Every word a
-  user sees comes from here.
+  user sees comes from here. Under it, the compiled `i18n/generated/` (the `Messages` type, then a folder per
+  language) takes its own layers, placed by `eslint/layers.mjs` itself.
 - `ports/`: interfaces the features are handed for what lies outside (stage's timers, datajack's page time). A port
   used by one feature can sit beside it instead (`useProjectsScreen.ts`'s `ProjectsScreen`, `editorSurroundings.ts`).
 - Feature folders (stage `input`, `player`…; cyberdeck `projects`, `editing`…; datajack `profiles`, `library`…): the
@@ -95,7 +101,8 @@ both match.
 - `layers.mjs`: package imports, layer order per folder, no `.vue` imports from `.ts` (but `index.ts`, `main.ts`), no
   Vue in core or `model/`, test helpers only in tests; it also refuses an unplaced folder.
 - `sizes.mjs`: `max-lines` 500, `max-lines-per-function` 250, `complexity` 30; tests and browser checks 650, 160
-  and 25. A file or function that hits a limit is split; the limit is never raised.
+  and 25. A file or function that hits a limit is split; the limit is never raised. The compiled messages have no
+  file length limit, and no line length limit either, like the message files.
 - `typedProjects.mjs`: the tsconfig projects the type-aware rules read.
 - `scripts/importCycles.mjs`, run by `npm run lint` after ESLint: fails on any file or folder import cycle, dynamic
   imports included (`scripts/repositoryLayout.mjs` gives it and the config the package layout).
@@ -111,6 +118,11 @@ both match.
 
 - `docs/guide/guide.md` is generated from `docs/guide/index.html`: never edit it by hand.
   `npm run guide:images` retakes the guide screenshots and regenerates it.
+- `packages/<package>/src/i18n/generated/` is compiled from `packages/<package>/messages/<language>.json`: never edit
+  it by hand. `npm run messages` compiles every package (`packages/messages/src/messagePackages.ts` lists them, with
+  the sections each loads on demand); a unit test fails while any committed output is stale. English is the source:
+  its file sets the keys, the parameters and the `Messages` type, and its `"@key"` descriptions become doc comments.
+  Messages are ICU MessageFormat with named parameters and CLDR plurals.
 
 ## French text
 

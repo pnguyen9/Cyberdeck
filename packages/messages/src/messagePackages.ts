@@ -1,0 +1,44 @@
+/**
+ * The packages whose words live in message files, each compiled from its `messages/<language>.json` into its own
+ * `src/i18n/generated/`. A package without a `messages/` folder has nothing compiled, and must have no generated
+ * folder either. Each package lists the sections it loads on demand once its migration decides them.
+ */
+
+import { compileMessages } from './compileMessages.ts'
+import type { Emission, GeneratedModule } from './emitMessages.ts'
+import type { Checked } from './messageFile.ts'
+import { hasMessages, readMessageSources, sourceLanguage } from './messageFolders.ts'
+
+export interface MessagePackage extends Emission {
+    /** The package's folder, relative to the repository root. */
+    readonly folder: string
+}
+
+/** Where the applications import `select` and `plural` from. */
+const stageMessageFormat = '@cyberdeck/stage/messageFormat'
+
+export const messagePackages: readonly MessagePackage[] = [
+    { folder: 'packages/datajack', sections: [], messageFormatModule: stageMessageFormat },
+    // Stage holds the runtime itself, three folders above a language's modules.
+    { folder: 'packages/stage', sections: [], messageFormatModule: '../../../shared/messageFormat' },
+    { folder: 'packages/cyberdeck', sections: [], messageFormatModule: stageMessageFormat },
+]
+
+/**
+ * A small package-like folder the compiler's tests read: its committed output is typechecked and run there, and it is
+ * compiled with the packages so that output stays current.
+ */
+export const compilerFixture: MessagePackage = {
+    folder: 'packages/messages/tests/fixture',
+    sections: ['notes'],
+    messageFormatModule: stageMessageFormat,
+}
+
+/** Every folder `npm run messages` compiles. */
+export const compiledFolders: readonly MessagePackage[] = [...messagePackages, compilerFixture]
+
+/** The modules the message files of `messagePackage` compile to, or null while it has none. */
+export function compilePackage(root: string, messagePackage: MessagePackage): Checked<GeneratedModule[]> | null {
+    if (!hasMessages(root, messagePackage.folder)) return null
+    return compileMessages(readMessageSources(root, messagePackage.folder), sourceLanguage, messagePackage)
+}

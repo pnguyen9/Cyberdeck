@@ -11,6 +11,7 @@
     "./listText": "./src/i18n/listText.ts",
     "./archiveMessages": "./src/i18n/archiveMessages.ts",
     "./saveSlots": "./src/shared/saveSlots.ts",
+    "./messageFormat": "./src/shared/messageFormat.ts",
     "./samples": "./src/app/samples.ts",
     "./testing": "./tests/testing.ts"
   },

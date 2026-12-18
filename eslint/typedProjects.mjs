@@ -11,6 +11,7 @@ const typeScriptProjects = [
     'packages/datajack/tsconfig.electron.json',
     'packages/datajack/tsconfig.desktop-tests.json',
     'packages/desktop/tsconfig.json',
+    'packages/messages/tsconfig.json',
 ]
 
 export default [

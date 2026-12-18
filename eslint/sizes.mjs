@@ -21,4 +21,9 @@ export default [
             complexity: ['error', 25],
         },
     },
+    {
+        // The modules `npm run messages` compiles hold a package's every message, one per line, however many.
+        files: ['packages/**/i18n/generated/**'],
+        rules: { 'max-lines': 'off' },
+    },
 ]

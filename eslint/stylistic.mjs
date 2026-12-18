@@ -31,8 +31,8 @@ export default [
         },
     },
     {
-        // Message files hold whole sentences, one per line, however long.
-        files: ['packages/*/src/i18n/**'],
+        // Message files hold whole sentences, one per line, however long, and so do the modules compiled from them.
+        files: ['packages/*/src/i18n/**', 'packages/**/i18n/generated/**'],
         rules: { 'max-len': 'off' },
     },
 ]

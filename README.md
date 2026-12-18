@@ -50,6 +50,7 @@ what players see.
 | `packages/cyberdeck` (`@cyberdeck/cyberdeck`) | The engine: projects, import of text into them, cast and files, details, preview with the shared stage, export as a game, backups. | authors |
 | `packages/datajack` (`@cyberdeck/datajack`) | The player: profiles, library of installed games, gallery of illustrations seen, desktop shell (Electron). | players |
 | `packages/desktop` (`@cyberdeck/desktop`) | What both desktop builds share: the hardened Electron window, checked channels, safe file writing, the bundling settings and the packaging script. | both |
+| `packages/messages` (`@cyberdeck/messages`) | The message compiler, run by `npm run messages`: each package's `messages/<language>.json` into typed modules under its `src/i18n/generated/`. Build tooling only; nothing ships it. | the build |
 
 Datajack's build only takes from `core` what it uses: the importer, pagination and archive writing
 stay out of it.

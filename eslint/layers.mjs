@@ -33,9 +33,10 @@ function checkApplicationsApart() {
  * own, never a folder beside it, above it, or the loose files of `src/` (composition roots and entries). Message
  * folders sit at the bottom, over an application's `model/` of plain types, constants and errors; `platform/` sits
  * at the top, so only the composition roots bind its adapters. Stage's `ports/`, the interfaces of the clock and
- * the scheduler that features are handed, sits at the bottom beside `shared/` and `i18n/`.
+ * the scheduler that features are handed, sits at the bottom beside `shared/`, under `i18n/`. The folders the
+ * message compiler writes take their place below `i18n/` (`withGeneratedMessages`).
  */
-const LAYERS = {
+const WRITTEN_LAYERS = {
     core: [
         ['shared'],
         ['format'],
@@ -47,8 +48,9 @@ const LAYERS = {
         ['progress'],
         ['project'],
     ],
-    stage: [['shared', 'ports', 'i18n'], ['input', 'look'], ['app', 'map'], ['settings'], ['playback'], ['player'], ['components', 'platform']],
+    stage: [['shared', 'ports'], ['i18n'], ['input', 'look'], ['app', 'map'], ['settings'], ['playback'], ['player'], ['components', 'platform']],
     desktop: [],
+    messages: [],
     cyberdeck: [
         ['model'],
         ['i18n'],
@@ -60,6 +62,32 @@ const LAYERS = {
     ],
     datajack: [['model'], ['i18n', 'ports'], ['components'], ['profiles'], ['library', 'play'], ['platform']],
 }
+
+/**
+ * The folders `npm run messages` writes in a package's `src/i18n/generated/`: the `Messages` type at the top, under a
+ * folder per language whose modules import it, both under the `i18n/` that reads them. Stage's language modules also
+ * import `shared/messageFormat.ts`, so `shared/` sits below them.
+ */
+function generatedMessageLayers(packageName) {
+    const generated = path.join(repositoryRoot, 'packages', packageName, 'src', 'i18n', 'generated')
+    const languageFolders = fs.existsSync(generated)
+        ? fs.readdirSync(generated, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => `i18n/generated/${entry.name}`)
+        : []
+
+    return [['i18n/generated'], languageFolders]
+}
+
+/** Each package's layers with the generated message folders placed under the layer holding `i18n/`. */
+function withGeneratedMessages(layersByPackage) {
+    return Object.fromEntries(Object.entries(layersByPackage).map(([packageName, layers]) => {
+        const i18nIndex = layers.findIndex((layer) => layer.includes('i18n'))
+
+        if (i18nIndex === -1) return [packageName, layers]
+        return [packageName, [...layers.slice(0, i18nIndex), ...generatedMessageLayers(packageName), ...layers.slice(i18nIndex)]]
+    }))
+}
+
+const LAYERS = withGeneratedMessages(WRITTEN_LAYERS)
 
 /** The loose files of `src/` that may import Vue components: the entry that exports them and the one that mounts the app. */
 const ROOTS_IMPORTING_VUE = ['index.ts', 'main.ts']
