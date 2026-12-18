@@ -4209,3 +4209,9 @@ One line per task, added in the task's own commit.
   reread (d9f6bdf): 24 strings (no « de » before a name, tense, calques, ICU `one`, « sésame »); left for the
   maintainer: « ajout de Aube » in the install report, PgUp names between apps, two "Move to Definitions"
   wordings, « {gameName} progression » file name.
+- Release 3.13.0, steps 5–9 (2026-12-19): README rows on list sizes (Datajack 3.3) and codes, versions 3.13.0
+  everywhere, CHANGELOG dated (2df4128); guide screenshots retaken (98f65db); `npm run release` built
+  `release/v3.13.0` (Cyberdeck and Datajack for Linux, Windows and the web, the documentation, three sample packs,
+  SHA256SUMS). Committed locally; pushing and tagging are the maintainer's (see "Held pushes and tags"). The
+  maintainer's final review: `~/Desktop/vscode-workspace/cyberdeck-review/FINAL.md` (decisions, open points,
+  Knee-Deep play, push commands).
