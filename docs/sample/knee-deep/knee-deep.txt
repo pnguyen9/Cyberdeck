@@ -51,7 +51,6 @@
 [decision: Sure = Yes | No]
 [counter: Trips = 0]
 [decision: Buy = Potion | Bomb | Rope | Weapon | Armour | Curios | Gems | Leave]
-[decision: Paid = Yes | No]
 [counter: Price = 0]
 [decision: Next weapon = Sturdy pick | Battle axe | Mrs Choppy | Nothing]
 [counter: Weapon price = 40]
@@ -492,11 +491,11 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 [loop]
 [play: Price list]
 [choice: Buy]
-> A healing potion, {Potion price} gold ({Potions} carried) = Potion
-> A bomb, {Bomb price} gold ({Bombs} carried) = Bomb
-> A rope to climb home from anywhere, {Rope price} gold = Rope
-> {Next weapon}, {Weapon price} gold = Weapon [if: Next weapon is not Nothing]
-> {Next armour}, {Armour price} gold = Armour [if: Next armour is not Nothing]
+> A healing potion, {Potion price} gold ({Potions} carried) = Potion [if: Gold >= {Potion price}]
+> A bomb, {Bomb price} gold ({Bombs} carried) = Bomb [if: Gold >= {Bomb price}]
+> A rope to climb home from anywhere, {Rope price} gold = Rope [if: Gold >= {Rope price}]
+> {Next weapon}, {Weapon price} gold = Weapon [if: Next weapon is not Nothing and Gold >= {Weapon price}]
+> {Next armour}, {Armour price} gold = Armour [if: Next armour is not Nothing and Gold >= {Armour price}]
 > The shelf of curiosities = Curios
 > Sell your {Gems} gems, 25 gold each = Gems [if: Gems > 0]
 > Leave the shop ({Gold} gold left) = Leave
@@ -513,42 +512,32 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 [else if: Buy is Potion]
 [set: Price = {Potion price}]
 [play: Pay]
-[if: Paid is Yes]
 [add: Potions]
 — Grizelda: Drink it when you're hurt, not when you're thirsty. I've had complaints.
-[end]
 [else if: Buy is Bomb]
 [set: Price = {Bomb price}]
 [play: Pay]
-[if: Paid is Yes]
 [add: Bombs]
 — Grizelda: Light the fuse, throw it at them. In that order. Not the other order.
-[end]
 [else if: Buy is Rope]
 [set: Price = {Rope price}]
 [play: Pay]
-[if: Paid is Yes]
 [add: Ropes]
 — Grizelda: Throw it up, climb it up, and you're home for supper. It always reaches. Don't ask me how; I bought it from a wizard.
-[end]
 [else if: Buy is Weapon]
 [set: Price = {Weapon price}]
 [play: Pay]
-[if: Paid is Yes]
 [sound: levelup]
 [dwarf: happy]
 [play: New weapon]
 [dwarf: normal]
-[end]
 [else if: Buy is Armour]
 [set: Price = {Armour price}]
 [play: Pay]
-[if: Paid is Yes]
 [sound: levelup]
 [dwarf: happy]
 [play: New armour]
 [dwarf: normal]
-[end]
 [end]
 [end]
 [exit: grizelda]
@@ -593,16 +582,8 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 
 # Scene: Pay
 
-[if: Gold >= {Price}]
 [sound: coin]
 [add: Gold -{Price}]
-[set: Paid = Yes]
-[else]
-[set: Paid = No]
-[grizelda: cross]
-— Grizelda: That costs {Price} gold, dearie, and you have {Gold}. I accept gold, gems, and nothing else. Especially not hugs.
-[grizelda: normal]
-[end]
 
 # Scene: New weapon
 
@@ -641,10 +622,10 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 
 — Grizelda: The curiosities! Every one of them is either magical or a very convincing fake.
 [choice: Curio]
-> Lucky socks, {Socks price} gold: one more on every roll you make = Socks [if: Bag is not Lucky socks]
-> A box of fancy crackers, {Crackers price} gold = Crackers [if: Bag is not Fancy crackers]
-> Today's bargain: {Bargain name}, {Bargain price} gold = Bargain [if: Bargain sold is 0]
-> A humble hat, 5 gold: while you wear it, you learn nothing at all = Humble [if: Bag is not Humble hat]
+> Lucky socks, {Socks price} gold: one more on every roll you make = Socks [if: Bag is not Lucky socks and Gold >= {Socks price}]
+> A box of fancy crackers, {Crackers price} gold = Crackers [if: Bag is not Fancy crackers and Gold >= {Crackers price}]
+> Today's bargain: {Bargain name}, {Bargain price} gold = Bargain [if: Bargain sold is 0 and Gold >= {Bargain price}]
+> A humble hat, 5 gold: while you wear it, you learn nothing at all = Humble [if: Bag is not Humble hat and Gold >= 5]
 > Hand the humble hat back = Unhat [if: Bag is Humble hat]
 > Just looking = Back
 [if: Curio is Bargain]
@@ -653,10 +634,8 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 [else]
 [set: Price = {Bargain price}]
 [play: Pay]
-[if: Paid is Yes]
 [set: Bargain sold = 1]
 [play: Bargain bought]
-[end]
 [end]
 [end]
 [if: Curio is Back and Bargain sold is 1]
@@ -665,28 +644,22 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 [if: Curio is Socks]
 [set: Price = {Socks price}]
 [play: Pay]
-[if: Paid is Yes]
 [set: Bag = Lucky socks]
 [set: Luck = 1]
 — Grizelda: Never washed, never lost a game of dice. Put them on and feel the luck soak in. Through the toes.
-[end]
 [else if: Curio is Crackers]
 [set: Price = {Crackers price}]
 [play: Pay]
-[if: Paid is Yes]
 [set: Bag = Fancy crackers]
 [dwarf: think]
 — {Hero}: Crackers? In a dungeon?
 — Grizelda: Imported, dearie. Very fancy. There's nothing in the world that goes better with a good cheese. Trust an old shopkeeper: someday, someone down there will want these more than gold.
 [dwarf: normal]
-[end]
 [else if: Curio is Humble]
 [set: Price = 5]
 [play: Pay]
-[if: Paid is Yes]
 [set: Bag = Humble hat]
 — Grizelda: The humble hat. Wear it, and nothing down there will teach you a thing: [style: Good]no XP, no levels[style: none], for as long as it's on your head. Some heroes like to prove a point. Bring it back whenever you like. No refunds, but no questions either.
-[end]
 [else if: Curio is Unhat]
 [unset: Bag = Humble hat]
 — Grizelda: Had enough of being humble? Most people last a lot less long. I'll put it on the cat. The cat has never learned anything either.
@@ -860,9 +833,9 @@ Pride of place goes to a library card the size of a door, stamped [style: Sign]R
 [end]
 [loop]
 [choice: Pint]
-> A hot meal and a good sleep, {Rest price} (back to {Max HP} HP) = Rest [if: HP < {Max HP}]
+> A hot meal and a good sleep, {Rest price} (back to {Max HP} HP) = Rest [if: HP < {Max HP} and Cheeses returned >= 1 or HP < {Max HP} and Gold >= 5]
 > What's cooking, Barnaby? One treat at a time, good until the gnomes carry you home = Kitchen
-> A mug of Anvil Ale at the bar, 10 gold: two more on your next three rolls = Ale [if: Ale is 0]
+> A mug of Anvil Ale at the bar, 10 gold: two more on your next three rolls = Ale [if: Ale is 0 and Gold >= 10]
 > Any rumours, Barnaby? = Rumour
 > Fizzwick the gnome waves a loyalty card at you = Stamp [if: Stamps < {Max stamps}]
 > What did the Mayor say again? = Mayor
@@ -878,7 +851,7 @@ Pride of place goes to a library card the size of a door, stamped [style: Sign]R
 — Barnaby: On the house! I promised the cheese hero free drinks for life. Half-pints. The stew is a loophole.
 You sleep twelve hours in a chair and wake up as good as new. {HP} HP.
 [dwarf: normal]
-[else if: Gold >= 5]
+[else]
 [sound: coin]
 [add: Gold -5]
 [set: HP = {Max HP}]
@@ -886,8 +859,6 @@ You sleep twelve hours in a chair and wake up as good as new. {HP} HP.
 [dwarf: happy]
 You eat a stew with more gravy than stew, sleep twelve hours in a chair, and wake up as good as new. {HP} HP.
 [dwarf: normal]
-[else]
-— Barnaby: Five gold, friend. I'd give it on the house, but the house has a mortgage.
 [end]
 [else if: Pint is Kitchen]
 [play: Kitchen]
@@ -986,9 +957,7 @@ You eat until you can no longer see your boots, then a little more, out of polit
 
 # Scene: Anvil Ale
 
-[if: Gold < 10]
-— Barnaby: Ten gold for the Anvil Ale, friend. It's brewed on a real anvil. Anvils aren't cheap.
-[else if: Inspired >= 3]
+[if: Inspired >= 3]
 — Barnaby: Another? You're already fizzing like a kettle. Anvil Ale won't make you any braver than that; save your gold.
 [else]
 [sound: coin]
