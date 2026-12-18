@@ -23,8 +23,9 @@ export * from './stageFormat'
 /**
  * Version of the stored documents, shared by Cyberdeck projects and Datajack chips.
  *
- * A minor version adds optional things that older readers may ignore. A major version changes the
- * structure, and older readers must refuse the document.
+ * A minor version adds things; a reader refuses a document of a newer minor or major version than its
+ * own, so a game's archive names the oldest format that holds the game (`playerFormatVersion`). A major
+ * version changes the structure.
  */
 export const FORMAT_VERSION = '3.13'
 
@@ -416,7 +417,8 @@ export type StoredCondition =
      * `Queue size > 0` tests how many values a list holds. Since 3.0.
      *
      * With `otherCounterId`, the size is compared with what a counter holds, as in
-     * `Cards size < {Cut}`, in place of `amount`. Readers before 3.2.1 compare it with 0.
+     * `Cards size < {Cut}`, in place of `amount`. Since 3.3 (Datajack 3.2.1 reads it, but format 3.2 cannot
+     * tell 3.2.0, which compares the size with 0, from 3.2.1).
      */
     | { type: 'listSize'; listId: string; operator: CounterOperator; amount: number; otherCounterId?: string }
     /**

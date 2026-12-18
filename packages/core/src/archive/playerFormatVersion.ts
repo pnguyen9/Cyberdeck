@@ -8,152 +8,156 @@ import { isAskableName, placeholdersAsWritten } from '../format/textValues'
 import { drawsNumbers } from '../format/drawsNumbers'
 import { normalizeName } from '../format/names'
 
+/** What the rules read: the project, its chapters, and every node and condition in them. */
+interface GameParts {
+    project: ProjectDocument
+    documents: readonly ChapterDocument[]
+    nodes: readonly StoredNode[]
+    /** Every condition, those inside an `and` or an `or` included, of the chapters, branches and options. */
+    conditions: readonly StoredCondition[]
+}
+
+/** A format, and what in a game needs it: something an older Datajack would refuse or play wrongly. */
+interface FormatRule {
+    format: string
+    needs: (game: GameParts) => boolean
+}
+
 /** The conditions a node tests: its branches', or its options'. */
 function conditionsOf(node: StoredNode): StoredCondition[] {
     return node.type === 'condition' ? node.branches.flatMap(branch => branch.condition === null ? [] : [branch.condition])
         : node.type === 'choice' ? node.options.flatMap(option => option.condition === null ? [] : [option.condition]) : []
 }
 
-/** Whether a condition compares two counters, `Money >= {Bet}`, which Datajack 2.0 does not read. */
-function comparesCounters(condition: StoredCondition): boolean {
-    return condition.type === 'counter' ? condition.otherCounterId !== undefined
-        : condition.type === 'and' || condition.type === 'or' ? condition.conditions.some(comparesCounters) : false
-}
-
-/**
- * The oldest format that holds the game, so that players who have not updated Datajack can still
- * play what it draws. The default is 1.1, which Datajack 1.0 reads. A game needs a later format when
- * it uses something an older Datajack would refuse, not merely leave out:
- * - a style property Datajack 1.0 does not know, or a font file: 1.2 (Datajack 1.1);
- * - counters, voices and videos: 1.3 (Datajack 1.2);
- * - names asked for, timed choices and captions: 1.4 (Datajack 1.3);
- * - numbers drawn at random, and values other than names in the text, which an older player would
- *   show as written: 1.5 (Datajack 1.4);
- * - several languages, memories forgotten, lasting values, and timed choices that offer the option
- *   waiting takes: 2.0 (Datajack 2.0).
- *
- * An older player leaves out the rest of what it does not know: the CSS and title cards for 1.0,
- * the journal for 1.4.
- */
-export function playerFormatVersion(project: ProjectDocument, documents: readonly ChapterDocument[] = []): string {
-    // An older Datajack refuses the nodes, conditions, commands and files it does not know: told the
-    // game is newer, its player knows to update.
-    const askedNames = new Set(project.askedNames.map(asked => normalizeName(asked.name)))
-    // Datajack 1.3 shows a name asked for when it is written exactly as `{Hero}`. It shows anything
-    // else in braces as written.
-    const showsNewerValues = (text: string) => text.includes('{{')
-        || placeholdersAsWritten(text).some(name => !isAskableName(name) || !askedNames.has(normalizeName(name)))
-    // An older Datajack would read a forget as a remember, hide the option waiting takes, and carry nothing over.
-    const needsDatajack20 =
-        languagesOf(project).length > 1
-        || project.decisions.some(decision => decision.lasting === true)
-        || project.counters.some(counter => counter.lasting === true)
-        || documents.some(document =>
-            flattenStoredNodes(document.nodes).some(
-                node => (node.type === 'remember' && node.forget === true) || (node.type === 'choice' && node.timeLimitMs !== undefined),
-            ))
-
-    const laterFormat = formatAfter32(project, documents)
-
-    if (laterFormat !== null) {
-        return laterFormat
-    }
-    // Datajack 3.1 does not know a part played as a game or forward only, a grid's caption, nor the
-    // clock's `now`: it would refuse them.
-    const needsDatajack32Node = (node: StoredNode) =>
-        (node.type === 'grid' && (node.caption !== undefined || node.markCounterId !== undefined))
-        || commandsOf(node).some(command => command.type === 'gameMode' || command.type === 'noGoingBack')
-
-    if (
-        project.counters.some(counter => counter.clock === 'now')
-        || project.characterFraming !== undefined
-        || project.characters.some(character => character.framing !== undefined)
-        || documents.some(document => flattenStoredNodes(document.nodes).some(needsDatajack32Node))
-    ) {
-        return '3.2'
-    }
-
-    // Datajack 3.0 does not turn a picture over: it would refuse the tag.
-    if (
-        documents.some(document =>
-            flattenStoredNodes(document.nodes).some(node =>
-                commandsOf(node).some(command => command.type === 'expression' && command.turn !== undefined)))
-    ) {
-        return '3.1'
-    }
-
-    // Datajack 2 does not know lists.
-    if (listsOf(project).length > 0) {
-        return '3.0'
-    }
-    // An older Datajack refuses a node or command it does not know, and would count a counter's
-    // hundredths as whole numbers.
-    const needsDatajack21Node = (node: StoredNode) => node.type === 'askNumber' || node.type === 'draw' || node.type === 'copy'
-        || (node.type === 'count' && node.from !== undefined)
-        || conditionsOf(node).some(comparesCounters)
-        || commandsOf(node).some(command => command.type === 'continued' || decisionChoosingPicture(command) !== null)
-    const needsDatajack21 = project.counters.some(counter => (counter.decimals ?? 0) > 0 || counter.clock !== undefined)
-        || project.characters.some(character => character.picturesFrom !== undefined)
-        || documents.some(document => flattenStoredNodes(document.nodes).some(needsDatajack21Node))
-
-    if (needsDatajack21) {
-        return '2.1'
-    }
-
-    if (needsDatajack20) {
-        return '2.0'
-    }
-    const needsDatajack14 = project.frames.textBox !== null || project.frames.namePlate !== null
-        || project.characters.some(character => character.nameColor !== undefined || showsNewerValues(character.name))
-        || drawsNumbers(documents)
-        || documents.some(document => flattenStoredNodes(document.nodes).some(node => textsShownBy(node).some(showsNewerValues)))
-
-    if (needsDatajack14) {
-        return '1.5'
-    }
-    const needsDatajack13 = project.askedNames.length > 0
-        || project.videos.some(video => video.captionsAssetId !== undefined)
-        || documents.some(document => flattenStoredNodes(document.nodes).some(node => node.type === 'choice' && node.timeLimitMs !== undefined))
-
-    if (needsDatajack13) {
-        return '1.4'
-    }
-    const needsDatajack12 =
-        project.counters.length > 0
-        || project.videos.length > 0
-        || documents.some(document =>
-            flattenStoredNodes(document.nodes).some(node => commandsOf(node).some(command => command.type === 'voice')))
-
-    if (needsDatajack12) {
-        return '1.3'
-    }
-    // Datajack 1.0 takes a font file for a misplaced file.
-    const needsDatajack11 = project.fonts.some(font => font.assetId !== null)
-        || project.styles.some(style => style.properties.some(property => !STYLE_PROPERTIES_OF_1_1.includes(property)))
-
-    return needsDatajack11 ? '1.2' : '1.1'
-}
-
-/** The format of a game that uses what came after Datajack 3.2, which it would play wrongly. Null for a game that does not. */
-function formatAfter32(project: ProjectDocument, documents: readonly ChapterDocument[]): string | null {
-    const usesNode = (test: (node: StoredNode) => boolean) => documents.some(document => flattenStoredNodes(document.nodes).some(test))
-
-    // Datajack 3.12 would leave space between the tiles of a grid meant edge to edge, and does not know a
-    // code asked for: it would refuse the node.
-    if (usesNode(node => (node.type === 'grid' && node.edgeToEdge === true) || node.type === 'askCode')) {
-        return '3.13'
-    }
-
-    // Datajack 3.6 would leave out of the journal the counters shown while not zero, even when they are not.
-    if (shownWhileNotZero(project.shown).length > 0) {
-        return '3.7'
-    }
-
-    // Datajack 3.2 does not know a gauge, and would leave options meant below in the middle.
-    return usesNode(node => node.type === 'gauge' || (node.type === 'choice' && node.below === true)) ? '3.3' : null
+/** The condition and, for an `and` or an `or`, every condition inside it, at any depth. */
+function conditionParts(condition: StoredCondition): StoredCondition[] {
+    return condition.type === 'and' || condition.type === 'or'
+        ? [condition, ...condition.conditions.flatMap(conditionParts)]
+        : [condition]
 }
 
 /** The texts a node shows players, where `{…}` may stand. */
 function textsShownBy(node: StoredNode): string[] {
     return node.type === 'page' ? [node.text] : node.type === 'choice' ? node.options.map(option => option.text) : []
+}
+
+/** Datajack 1.3 shows a name asked for when it is written exactly as `{Hero}`. It shows anything else in braces as written. */
+function showsNewerValues({ project, nodes }: GameParts): boolean {
+    const askedNames = new Set(project.askedNames.map(asked => normalizeName(asked.name)))
+    const isNewer = (text: string) => text.includes('{{')
+        || placeholdersAsWritten(text).some(name => !isAskableName(name) || !askedNames.has(normalizeName(name)))
+
+    return project.characters.some(character => isNewer(character.name)) || nodes.some(node => textsShownBy(node).some(isNewer))
+}
+
+/**
+ * The formats a game may need, newest first. An older Datajack refuses the nodes, conditions, commands
+ * and files it does not know: told the game is newer, its player knows to update.
+ */
+const FORMAT_RULES: readonly FormatRule[] = [
+    // Datajack 3.12 would leave space between the tiles of a grid meant edge to edge, and does not know a
+    // code asked for: it would refuse the node.
+    {
+        format: '3.13',
+        needs: ({ nodes }) => nodes.some(node => (node.type === 'grid' && node.edgeToEdge === true) || node.type === 'askCode'),
+    },
+    // Datajack 3.6 would leave out of the journal the counters shown while not zero, even when they are not.
+    { format: '3.7', needs: ({ project }) => shownWhileNotZero(project.shown).length > 0 },
+    // Datajack 3.2 does not know a gauge, and would leave options meant below in the middle. Datajack 3.2.0
+    // reads format 3.2 but compares a list's size with 0 where the condition names a counter, `Cards size < {Cut}`.
+    {
+        format: '3.3',
+        needs: ({ nodes, conditions }) =>
+            nodes.some(node => node.type === 'gauge' || (node.type === 'choice' && node.below === true))
+            || conditions.some(condition => condition.type === 'listSize' && condition.otherCounterId !== undefined),
+    },
+    // Datajack 3.1 does not know a part played as a game or forward only, a grid's caption, nor the
+    // clock's `now`: it would refuse them.
+    {
+        format: '3.2',
+        needs: ({ project, nodes }) =>
+            project.counters.some(counter => counter.clock === 'now')
+            || project.characterFraming !== undefined
+            || project.characters.some(character => character.framing !== undefined)
+            || nodes.some(node =>
+                (node.type === 'grid' && (node.caption !== undefined || node.markCounterId !== undefined))
+                || commandsOf(node).some(command => command.type === 'gameMode' || command.type === 'noGoingBack')),
+    },
+    // Datajack 3.0 does not turn a picture over: it would refuse the tag.
+    {
+        format: '3.1',
+        needs: ({ nodes }) => nodes.some(node => commandsOf(node).some(command => command.type === 'expression' && command.turn !== undefined)),
+    },
+    // Datajack 2 does not know lists.
+    { format: '3.0', needs: ({ project }) => listsOf(project).length > 0 },
+    // Datajack 2.0 refuses a node or command it does not know, would count a counter's hundredths as whole
+    // numbers, and does not compare two counters, `Money >= {Bet}`.
+    {
+        format: '2.1',
+        needs: ({ project, nodes, conditions }) =>
+            project.counters.some(counter => (counter.decimals ?? 0) > 0 || counter.clock !== undefined)
+            || project.characters.some(character => character.picturesFrom !== undefined)
+            || conditions.some(condition => condition.type === 'counter' && condition.otherCounterId !== undefined)
+            || nodes.some(node =>
+                node.type === 'askNumber' || node.type === 'draw' || node.type === 'copy'
+                || (node.type === 'count' && node.from !== undefined)
+                || commandsOf(node).some(command => command.type === 'continued' || decisionChoosingPicture(command) !== null)),
+    },
+    // Datajack 1.4 would read a forget as a remember, hide the option waiting takes, carry nothing over, and
+    // play one language only.
+    {
+        format: '2.0',
+        needs: ({ project, nodes }) =>
+            languagesOf(project).length > 1
+            || project.decisions.some(decision => decision.lasting === true)
+            || project.counters.some(counter => counter.lasting === true)
+            || nodes.some(node => (node.type === 'remember' && node.forget === true) || (node.type === 'choice' && node.timeLimitMs !== undefined)),
+    },
+    // Datajack 1.4 does not know frames, a name's colour or numbers drawn at random, and shows values
+    // other than names as written.
+    {
+        format: '1.5',
+        needs: game =>
+            game.project.frames.textBox !== null || game.project.frames.namePlate !== null
+            || game.project.characters.some(character => character.nameColor !== undefined)
+            || drawsNumbers(game.documents)
+            || showsNewerValues(game),
+    },
+    // Datajack 1.3 does not know names asked for, timed choices or captions.
+    {
+        format: '1.4',
+        needs: ({ project, nodes }) =>
+            project.askedNames.length > 0
+            || project.videos.some(video => video.captionsAssetId !== undefined)
+            || nodes.some(node => node.type === 'choice' && node.timeLimitMs !== undefined),
+    },
+    // Datajack 1.2 does not know counters, videos or voices.
+    {
+        format: '1.3',
+        needs: ({ project, nodes }) =>
+            project.counters.length > 0 || project.videos.length > 0 || nodes.some(node => commandsOf(node).some(command => command.type === 'voice')),
+    },
+    // Datajack 1.0 does not know the style properties added since, and takes a font file for a misplaced file.
+    {
+        format: '1.2',
+        needs: ({ project }) =>
+            project.fonts.some(font => font.assetId !== null)
+            || project.styles.some(style => style.properties.some(property => !STYLE_PROPERTIES_OF_1_1.includes(property))),
+    },
+]
+
+/**
+ * The oldest format that holds the game, so that players who have not updated Datajack can still
+ * play what it draws: the format of the first rule of `FORMAT_RULES` the game needs, or 1.1, which
+ * Datajack 1.0 reads. A game needs a later format when it uses something an older Datajack would
+ * refuse or play wrongly, not merely leave out: an older player leaves out the CSS and title cards
+ * for 1.0, the journal for 1.4.
+ */
+export function playerFormatVersion(project: ProjectDocument, documents: readonly ChapterDocument[] = []): string {
+    const nodes = documents.flatMap(document => flattenStoredNodes(document.nodes))
+    const conditions = [...documents.flatMap(document => document.condition === undefined ? [] : [document.condition]), ...nodes.flatMap(conditionsOf)]
+        .flatMap(conditionParts)
+    const game: GameParts = { project, documents, nodes, conditions }
+
+    return FORMAT_RULES.find(rule => rule.needs(game))?.format ?? '1.1'
 }
