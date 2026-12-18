@@ -78,7 +78,7 @@ export function previewImport(
         isInsideLoop?: boolean
         scenes?: readonly ChapterDocument[]
         places?: NamePlaces
-        /** Worked out once by `knownNamesFor` for many previews of the same place, rather than on every key typed. */
+        /** Worked out once by `knownNamesFor`, then shared by every preview of the same place. */
         knownNames?: KnownNames
         /**
          * The language the text is imported in, unless the text says its own. By default, the story's
