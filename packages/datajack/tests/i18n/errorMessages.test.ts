@@ -45,6 +45,8 @@ describe('errors shown to players', () => {
         expect(describeError(new LibraryNotStoredError('notStored'), 'en')).toBe('The game could not be stored')
         expect(describeError(new LibraryNotStoredError('refused'), 'fr')).toBe('Le navigateur a refusé d’enregistrer les jeux')
         expect(describeError(new LibraryNotStoredError('notStored'), 'fr')).toBe('Le jeu n’a pas pu être enregistré')
+        expect(describeError(new LibraryNotStoredError('notRead'), 'en')).toBe('The library could not be read')
+        expect(describeError(new LibraryNotStoredError('notRead'), 'fr')).toBe('La bibliothèque n’a pas pu être lue')
     })
 
     it('say what the desktop could not do with the profiles and saves in the player\'s language', () => {

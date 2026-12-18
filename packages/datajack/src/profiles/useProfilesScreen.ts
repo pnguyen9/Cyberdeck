@@ -104,15 +104,16 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
 
     const list = ref<ProfileList>({ profiles: [], lastUsedId: null })
     const isLoaded = ref(false)
-    const newProfile = useNameAndFolder(store, locale)
-    const renaming = ref<{ id: string; name: string } | null>(null)
-    const removingId = ref<string | null>(null)
     const errorMessage = ref<string | null>(null)
     const message = ref<string | null>(null)
+    const report = (error: unknown) => void (errorMessage.value = describeError(error))
+    const newProfile = useNameAndFolder({ store, locale, report })
+    const renaming = ref<{ id: string; name: string } | null>(null)
+    const removingId = ref<string | null>(null)
     const exported = shallowRef<ExportedFile | null>(null)
     const importing = shallowRef<Importing | null>(null)
     const isImporting = ref(false)
-    const imported = useNameAndFolder(store, locale)
+    const imported = useNameAndFolder({ store, locale, report })
 
     const rows = computed(() => list.value.profiles.map((profile): ProfileRow => ({
         profile,
@@ -164,7 +165,7 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
         try {
             await change()
         } catch (error) {
-            errorMessage.value = describeError(error)
+            report(error)
         }
     }
 
@@ -194,9 +195,12 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
         }))
     }
 
-    /** The list read as the screen opens: the first profile asked for, or the profile played last opened. */
+    /**
+     * The list read as the screen opens: the first profile asked for, or the profile played last
+     * opened. A list that cannot be read is said, over a screen that still offers to create a profile.
+     */
     async function load() {
-        await refresh()
+        await refresh().catch(report)
         isLoaded.value = true
 
         if (!hasProfiles.value) {

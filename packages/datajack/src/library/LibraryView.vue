@@ -22,7 +22,6 @@ import { usePageTime } from '../ports/pageTime'
 import PinDialog from '../profiles/PinDialog.vue'
 import type { ProfileLocks } from '../model/profileLocks'
 import type { Profile } from '../model/profileStore'
-import { builtInSamples } from './builtInSamples'
 import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
 import LibraryGameGrid from './LibraryGameGrid.vue'
 import LibraryGamePanel from './LibraryGamePanel.vue'
@@ -65,7 +64,7 @@ const gameGrid = useTemplateRef<InstanceType<typeof LibraryGameGrid>>('gameGrid'
 /** One panel at most is open. */
 const gamePanel = useTemplateRef<InstanceType<typeof LibraryGamePanel>>('gamePanel')
 const reportElements = renderedElements(HTMLElement)
-const { libraryScreen, pageFiles } = useLibrarySurroundings()
+const { libraryScreen, pageFiles, samples } = useLibrarySurroundings()
 const screen = libraryScreen({
     gameList: () => gameGrid.value?.list() ?? null,
     card: gameId => gameGrid.value?.cardButton(gameId),
@@ -88,7 +87,7 @@ const { games, pin, panel, sampleShelf, pinAsked, pinDone, pinClosed } = useLibr
     files: usePlayerSurroundings().saveFiles,
     scheduler: usePageTime().scheduler,
     openGames: props.openGames,
-    samples: builtInSamples,
+    samples,
     sampleRecord: props.sampleRecord,
     loadSample: props.loadSample,
     about: useAboutApp(),

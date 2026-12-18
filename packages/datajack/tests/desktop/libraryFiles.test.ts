@@ -26,11 +26,11 @@ describe('LibraryFiles', () => {
         await library.writeManifest('profile-1', 'game-1', '{"name":"One"}')
         await library.writeManifest('profile-1', 'game-2', '{"name":"Two"}')
         await library.writeManifest('profile-2', 'game-1', '{"name":"One, older"}')
-        await library.writeChapter('profile-1', 'game-1', 'chapter-1', '{"nodes":[]}')
+        await library.writeChapter('profile-1', 'game-1', 'chapter-1', '{"id":"chapter-1","nodes":[]}')
 
         expect((await library.listManifests('profile-1')).sort()).toEqual(['{"name":"One"}', '{"name":"Two"}'])
         expect(await library.listManifests('profile-2')).toEqual(['{"name":"One, older"}'])
-        expect(await library.readChapter('profile-1', 'game-1', 'chapter-1')).toBe('{"nodes":[]}')
+        expect(await library.readChapter('profile-1', 'game-1', 'chapter-1')).toBe('{"id":"chapter-1","nodes":[]}')
         expect(await library.readChapter('profile-2', 'game-1', 'chapter-1')).toBeNull()
         expect(await library.readManifest('profile-1', 'game-3')).toBeNull()
         expect(existsSync(join(folder, 'profiles', 'profile-1', 'games', 'game-1', 'chapters', 'chapter-1.json'))).toBe(true)
@@ -68,13 +68,14 @@ describe('LibraryFiles', () => {
         await expect(library.writeAsset(ASSET_NAME.replace('.png', '.exe'), BYTES)).rejects.toThrow('Invalid asset file name')
     })
 
-    it('refuses identifiers that would leave the library folder, and content that is not JSON', async () => {
+    it('refuses identifiers that would leave the library folder, content that is not JSON, and a chapter under another chapter\'s identifier', async () => {
         const library = new LibraryFiles(folder)
 
         await expect(library.writeManifest('profile-1', '../escape', '{}')).rejects.toThrow('Invalid game identifier')
         await expect(library.writeManifest('../escape', 'game-1', '{}')).rejects.toThrow('Invalid profile identifier')
         await expect(library.writeChapter('profile-1', 'game-1', '../../escape', '{}')).rejects.toThrow('Invalid chapter identifier')
         await expect(library.writeManifest('profile-1', 'game-1', 'not json')).rejects.toThrow('Expected a JSON object')
+        await expect(library.writeChapter('profile-1', 'game-1', 'chapter-1', '{"id":"chapter-2"}')).rejects.toThrow('Expected the document of chapter-1')
         await expect(library.removeLibrary('..')).rejects.toThrow('Invalid profile identifier')
         expect(() => library.assetPath('../profiles.json')).toThrow('Invalid asset file name')
     })

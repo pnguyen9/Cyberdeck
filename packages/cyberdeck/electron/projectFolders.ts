@@ -1,4 +1,4 @@
-import { checkedSegment, ignoreMissing, isJsonObject, readFileOfEachFolder, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import { checkDocument, checkedSegment, ignoreMissing, readFileOfEachFolder, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
 import { createTurnQueue } from '@cyberdeck/desktop/turnQueue'
 import { mkdir, readdir, readFile, unlink } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
@@ -53,7 +53,7 @@ export class ProjectFolders {
         return this.inTurn(async () => {
             const folder = await this.projectFolder(projectId)
 
-            checkDocument(text, projectId)
+            checkDocument(text, projectId, MAXIMUM_DOCUMENT_LENGTH)
             await mkdir(folder, { recursive: true })
             await writeAtomically(join(folder, 'project.json'), text)
         })
@@ -74,7 +74,7 @@ export class ProjectFolders {
         return this.inTurn(async () => {
             const folder = join(await this.projectFolder(projectId), 'chapters')
 
-            checkDocument(text, checkedSegment(chapterId, 'chapter'))
+            checkDocument(text, checkedSegment(chapterId, 'chapter'), MAXIMUM_DOCUMENT_LENGTH)
             await mkdir(folder, { recursive: true })
             await writeAtomically(join(folder, `${chapterId}.json`), text)
         })
@@ -164,9 +164,4 @@ export class ProjectFolders {
 }
 
 /** A JSON object whose `id` is the one its file is named after. */
-function checkDocument(text: string, id: string) {
-    if (!isJsonObject(text, MAXIMUM_DOCUMENT_LENGTH) || (JSON.parse(text) as { id?: unknown }).id !== id) {
-        throw new Error(`Expected the document of ${id}`)
-    }
-}
 

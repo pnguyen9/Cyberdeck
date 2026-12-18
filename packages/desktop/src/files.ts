@@ -40,6 +40,13 @@ export function checkJsonObject(text: string, maximumLength: number, message = '
     }
 }
 
+/** Refuses text that is not the JSON document of `id`: an object whose `id` is that one. */
+export function checkDocument(text: string, id: string, maximumLength: number) {
+    if (!isJsonObject(text, maximumLength) || (JSON.parse(text) as { id?: unknown }).id !== id) {
+        throw new Error(`Expected the document of ${id}`)
+    }
+}
+
 export function isFileError(error: unknown, code: string): boolean {
     return error instanceof Error && 'code' in error && error.code === code
 }

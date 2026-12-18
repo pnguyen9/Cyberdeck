@@ -2,7 +2,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { checkJsonObject, ignoreMissing, readFileOfEachFolder } from '../src/files.js'
+import { checkDocument, checkJsonObject, ignoreMissing, readFileOfEachFolder } from '../src/files.js'
 
 /** A file system error as Node gives it, with its code. */
 function fileError(code: string) {
@@ -21,6 +21,13 @@ describe('checking files', () => {
         expect(() => checkJsonObject('[1]', 20)).toThrow('Expected a JSON object')
         expect(() => checkJsonObject('{"id":"x"}', 5)).toThrow('Expected a JSON object')
         expect(() => checkJsonObject('{', 20, 'A save must be a JSON object')).toThrow('A save must be a JSON object')
+    })
+
+    it('accepts only the document of the identifier given, of at most the length allowed', () => {
+        expect(() => checkDocument('{"id":"x"}', 'x', 20)).not.toThrow()
+        expect(() => checkDocument('{"id":"y"}', 'x', 20)).toThrow('Expected the document of x')
+        expect(() => checkDocument('{"name":"x"}', 'x', 20)).toThrow('Expected the document of x')
+        expect(() => checkDocument('{"id":"x"}', 'x', 5)).toThrow('Expected the document of x')
     })
 })
 

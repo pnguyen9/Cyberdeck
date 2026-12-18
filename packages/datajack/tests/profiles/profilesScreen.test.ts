@@ -7,7 +7,7 @@ import { createSampleRecord } from '../../src/library/sampleRecord'
 import { createProfileTransfer } from '../../src/profiles/profileTransfer'
 import { browserPinHasher } from '../../src/platform/browserPinHasher'
 import { createProfileLocks } from '../../src/profiles/profileLocks'
-import type { Profile, ProfileStore } from '../../src/model/profileStore'
+import { ProfileFilesError, type Profile, type ProfileStore } from '../../src/model/profileStore'
 import { createBrowserProfileStore } from '../../src/platform/storageProfileStore'
 import { useProfilesScreen } from '../../src/profiles/useProfilesScreen'
 import type { SaveFolderChange } from '../../shared/saveFolderChange'
@@ -224,6 +224,29 @@ describe('the profiles screen', () => {
         expect(screen.importing.value).toBeNull()
         expect(screen.rows.value.map(row => row.profile.name)).toEqual(['Sam', 'Sam 2'])
         expect(screen.message.value).toBe(text.imported('Sam 2', 0, 0))
+    })
+
+    it('says why the profiles could not be read, over a screen offering to create one', async () => {
+        const here = device()
+        const { screen, asked } = profilesScreenOn({ ...here, store: { ...here.store, list: () => Promise.reject(new ProfileFilesError('profilesNotRead')) } })
+
+        await screen.load()
+        expect(screen.isLoaded.value).toBe(true)
+        expect(screen.errorMessage.value).toBe('The profiles could not be read')
+        expect(asked).toEqual(['focus new name'])
+    })
+
+    it('says why a folder could not be picked for a new profile', async () => {
+        const here = device()
+        const { screen } = profilesScreenOn({
+            ...here,
+            store: { ...here.store, chooseFolder: () => Promise.reject(new ProfileFilesError('folderNotChosen')) },
+        })
+
+        await screen.load()
+        await screen.newProfile.pickFolder()
+        expect(screen.newProfile.folder.value).toBeNull()
+        expect(screen.errorMessage.value).toBe('The folder could not be chosen')
     })
 
     it('says which file could not be read as a profile', async () => {

@@ -16,6 +16,9 @@ function pending<Value>() {
     return { promise, settle }
 }
 
+/** Lets every promise already settled reach the code awaiting it. */
+const everyAnswer = () => new Promise(resolve => setTimeout(resolve))
+
 /** A store whose default folders and picked folders are answered by the test, in any order. */
 function storeAnsweredByTest() {
     const folderLookups = new Map<string, ReturnType<typeof pending<string | null>>>()
@@ -48,7 +51,7 @@ function storeAnsweredByTest() {
 describe('a profile\'s name and folder', () => {
     it('shows the default folder for the name typed, starting with the empty name', async () => {
         const { store, folderLookups, answerDefault } = storeAnsweredByTest()
-        const fields = inScope(() => useNameAndFolder(store, () => 'en'))
+        const fields = inScope(() => useNameAndFolder({ store, locale: () => 'en', report: () => {} }))
 
         expect([...folderLookups.keys()]).toEqual([''])
         await answerDefault('', null)
@@ -62,7 +65,7 @@ describe('a profile\'s name and folder', () => {
 
     it('drops a default folder answered after the name changed again', async () => {
         const { store, answerDefault } = storeAnsweredByTest()
-        const fields = inScope(() => useNameAndFolder(store, () => 'en'))
+        const fields = inScope(() => useNameAndFolder({ store, locale: () => 'en', report: () => {} }))
 
         fields.name.value = 'Sa'
         await nextTick()
@@ -75,7 +78,7 @@ describe('a profile\'s name and folder', () => {
 
     it('asks for a folder in the player\'s language and keeps the one picked', async () => {
         const { store, picks } = storeAnsweredByTest()
-        const fields = inScope(() => useNameAndFolder(store, () => 'fr'))
+        const fields = inScope(() => useNameAndFolder({ store, locale: () => 'fr', report: () => {} }))
 
         const picking = fields.pickFolder()
 
@@ -87,7 +90,7 @@ describe('a profile\'s name and folder', () => {
 
     it('keeps the folder when the pick is cancelled', async () => {
         const { store, picks } = storeAnsweredByTest()
-        const fields = inScope(() => useNameAndFolder(store, () => 'en'))
+        const fields = inScope(() => useNameAndFolder({ store, locale: () => 'en', report: () => {} }))
 
         fields.folder.value = '/chosen'
         const picking = fields.pickFolder()
@@ -95,5 +98,36 @@ describe('a profile\'s name and folder', () => {
         picks[0]?.answer.settle(null)
         await picking
         expect(fields.folder.value).toBe('/chosen')
+    })
+    it('says why the default folder could not be found, and shows none', async () => {
+        const reported: unknown[] = []
+        const failure = new Error('no home folder')
+        const store = {
+            defaultSaveFolder: (name: string) => name === 'Sam' ? Promise.reject(failure) : Promise.resolve(`/saves/${name}`),
+            chooseFolder: () => Promise.resolve(null),
+        }
+        const fields = inScope(() => useNameAndFolder({ store, locale: () => 'en', report: error => reported.push(error) }))
+
+        await everyAnswer()
+        expect(fields.defaultFolder.value).toBe('/saves/')
+        fields.name.value = 'Sam'
+        await everyAnswer()
+        expect(fields.defaultFolder.value).toBeNull()
+        expect(reported).toEqual([failure])
+    })
+
+    it('says why a folder could not be picked, and keeps the folder', async () => {
+        const reported: unknown[] = []
+        const failure = new Error('no dialog')
+        const store = {
+            defaultSaveFolder: () => Promise.resolve(null),
+            chooseFolder: () => Promise.reject(failure),
+        }
+        const fields = inScope(() => useNameAndFolder({ store, locale: () => 'en', report: error => reported.push(error) }))
+
+        fields.folder.value = '/chosen'
+        await fields.pickFolder()
+        expect(fields.folder.value).toBe('/chosen')
+        expect(reported).toEqual([failure])
     })
 })

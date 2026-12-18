@@ -39,6 +39,7 @@ import { computed, nextTick, onMounted, provide, watchEffect } from 'vue'
 import { appMessages } from './i18n/appMessages'
 import { createLanguageChoice } from './profiles/profileLanguage'
 import { createDesktopLibraryStorage } from './platform/desktopLibraryStorage'
+import { builtInSamples } from './library/builtInSamples'
 import { provideLibrarySurroundings } from './library/librarySurroundings'
 import { GameLibrary } from './model/gameLibrary'
 import { createIndexedDbLibraryStorage } from './platform/indexedDbLibraryStorage'
@@ -100,6 +101,7 @@ provideLibrarySurroundings({
     libraryScreen: createBrowserLibraryScreen,
     galleryScreen: createBrowserGalleryScreen,
     pageFiles: browserLibraryPageFiles,
+    samples: builtInSamples,
 })
 const loadSample = createSampleLoader(document, scheduler)
 const profileStore: ProfileStore = desktop === undefined

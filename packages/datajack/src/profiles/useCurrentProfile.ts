@@ -24,10 +24,17 @@ export function useCurrentProfile(dependencies: CurrentProfileDependencies) {
     const isLoading = ref(true)
     const saveStore = computed(() => profile.value === null ? null : store.saveStore(profile.value.id))
 
-    /** Opens the profile played last, or leaves the choice to the profiles screen. */
+    /**
+     * Opens the profile played last, or leaves the choice to the profiles screen. A list that cannot
+     * be read leaves it too: the profiles screen reads it again and says why it cannot.
+     */
     async function openLast() {
         try {
-            const list = await store.list()
+            const list = await store.list().catch(() => null)
+
+            if (list === null) {
+                return
+            }
 
             // Before any profile can be made, so that a new profile starts with an empty library.
             await library.adoptEarlierGames().catch(() => undefined)

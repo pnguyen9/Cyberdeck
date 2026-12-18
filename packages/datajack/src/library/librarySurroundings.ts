@@ -1,4 +1,4 @@
-import { injectProvided, INSIDE_APP } from '@cyberdeck/stage'
+import { injectProvided, INSIDE_APP, type SampleIndexEntry } from '@cyberdeck/stage'
 import { provide, type InjectionKey } from 'vue'
 import type { LibraryPageFiles, LibraryScreenFactory } from './libraryScreen'
 import type { GalleryScreenFactory } from './useGallery'
@@ -8,6 +8,8 @@ export interface LibrarySurroundings {
     libraryScreen: LibraryScreenFactory
     galleryScreen: GalleryScreenFactory
     pageFiles: LibraryPageFiles
+    /** The samples the shelf offers, in the order it shows them. */
+    samples: readonly SampleIndexEntry[]
 }
 
 const LIBRARY_SURROUNDINGS: InjectionKey<LibrarySurroundings> = Symbol('library surroundings')

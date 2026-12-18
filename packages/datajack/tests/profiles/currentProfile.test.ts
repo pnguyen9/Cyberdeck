@@ -63,11 +63,14 @@ describe('the profile playing', () => {
         expect((await store.list()).lastUsedId).toBeNull()
     })
 
-    it('stops loading when the profiles cannot be read', async () => {
+    it('leaves the choice to the profiles screen when the profiles cannot be read', async () => {
         const { store, current } = deviceWithProfiles()
 
+        await store.create('Ada', null)
         store.list = () => Promise.reject(new Error('unreadable'))
-        await expect(current.openLast()).rejects.toThrow('unreadable')
+        await current.openLast()
         expect(current.isLoading.value).toBe(false)
+        expect(current.profile.value).toBeNull()
+        expect(current.entering.value).toBeNull()
     })
 })

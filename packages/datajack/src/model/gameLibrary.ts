@@ -29,10 +29,13 @@ export class LibraryBlockedError extends Error {
     }
 }
 
-/** What storage would not do: the browser's open the library at all, the browser's or the disk's keep a change to it. */
-export type LibraryNotStoredCode = 'refused' | 'notStored'
+/**
+ * What storage would not do: the browser's open the library at all, the browser's or the disk's
+ * keep a change to it or read it.
+ */
+export type LibraryNotStoredCode = 'refused' | 'notStored' | 'notRead'
 
-/** Storage would not hold the library or a change to it. Worded for the player by `describeError`. */
+/** Storage would not hold the library, keep a change to it or read it. Worded for the player by `describeError`. */
 export class LibraryNotStoredError extends Error {
     constructor(readonly code: LibraryNotStoredCode) {
         super(`The library could not be stored (${code})`)

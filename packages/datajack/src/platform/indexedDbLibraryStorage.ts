@@ -1,5 +1,5 @@
 import { MEDIA_TYPES_BY_EXTENSION } from '@cyberdeck/core'
-import { createObjectUrlCache, databaseOpener, keysStartingWith, transactionRunner } from '@cyberdeck/stage'
+import { createObjectUrlCache, databaseOpener, keysStartingWith, transactionRunner, type TransactionRun } from '@cyberdeck/stage'
 import { LibraryBlockedError, LibraryNotStoredError, type LibraryStorage } from '../model/gameLibrary'
 
 const DATABASE_NAME = 'datajack-library'
@@ -25,7 +25,10 @@ export function createIndexedDbLibraryStorage(): LibraryStorage {
         { name: DATABASE_NAME, version: DATABASE_VERSION, stores: [GAMES, CHAPTERS, ASSETS, PROFILE_GAMES, PROFILE_CHAPTERS] },
         { refused: () => new LibraryNotStoredError('refused'), blocked: () => new LibraryBlockedError() },
     )
-    const run = transactionRunner(open, () => new LibraryNotStoredError('notStored'))
+    const runRead = transactionRunner(open, () => new LibraryNotStoredError('notRead'))
+    const runWrite = transactionRunner(open, () => new LibraryNotStoredError('notStored'))
+    /** A failed transaction is said as a read or as a write, by its mode. */
+    const run: TransactionRun = (stores, mode, makeRequest) => (mode === 'readonly' ? runRead : runWrite)(stores, mode, makeRequest)
     const urls = createObjectUrlCache()
 
     const gameKey = (profileId: string, gameId: string) => `${profileId}/${gameId}`

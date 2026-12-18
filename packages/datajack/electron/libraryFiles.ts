@@ -2,7 +2,16 @@ import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, rm, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { MEDIA_TYPES_BY_EXTENSION } from '@cyberdeck/core/mediaTypes'
-import { checkedSegment, checkJsonObject, isFileError, readFileOfEachFolder, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import {
+    checkDocument,
+    checkedSegment,
+    checkJsonObject,
+    isFileError,
+    readFileOfEachFolder,
+    readOptional,
+    SAFE_SEGMENT,
+    writeAtomically,
+} from '@cyberdeck/desktop/files'
 import { createTurnQueue } from '@cyberdeck/desktop/turnQueue'
 
 /** `<sha-256>.<extension>`: installed assets are named by their content, shared by every game. */
@@ -71,7 +80,7 @@ export class LibraryFiles {
         return this.inTurn(async () => {
             const path = chapterPath(this.gameFolder(profileId, gameId), chapterId)
 
-            checkJsonObject(text, MAXIMUM_CHAPTER_LENGTH)
+            checkDocument(text, chapterId, MAXIMUM_CHAPTER_LENGTH)
             await mkdir(join(path, '..'), { recursive: true })
             await writeAtomically(path, text)
         })
