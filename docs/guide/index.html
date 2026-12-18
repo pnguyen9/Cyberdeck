@@ -231,7 +231,7 @@ turns it into pages, characters and choices. Your players play it in Datajack.</
     <li><a href="#word">Working in Word</a></li>
     <li><a href="#tools">Tree view, shortcuts and backups</a></li>
     <li><a href="#players">What your players see</a></li>
-    <li><a href="#names">The player's name, and timed choices</a></li>
+    <li><a href="#names">The player's name, codes and timed choices</a></li>
     <li><a href="#values">Values in the text, and chance</a></li>
     <li><a href="#translating">Translating your story</a></li>
     <li><a href="#further">Recipes for bigger stories</a></li>
@@ -886,13 +886,44 @@ their colours, borders and shadows, and a class named after a character, <code>.
 give her name a colour in Cast &amp; files. In the preview, <strong>State</strong> shows what the story holds on
 the page shown: each decision, counter and name, what is remembered.</p>
 
-<h2 id="names">24. The player's name, and timed choices</h2>
+<h2 id="names">24. The player's name, codes and timed choices</h2>
 <p>To let players name the hero, ask for it, then write the name between braces wherever it goes:</p>
 <pre>[ask: Hero = Alex]
 — {Hero}: So that's my name.
 Marie looked up. “{Hero}? Is that you?”</pre>
 <p>The story stops on a small box to type the name, at most 12 letters. <code>Alex</code> stands in until
 they give one, or if they leave it empty.</p>
+<p>A riddle, a door's code, a word to guess: <code>[ask code]</code> asks the player for a word they must
+find. Its name becomes a decision that holds <code>right</code> or <code>wrong</code>, tested like any other.
+Wrap it in a <code>[loop]</code> to let them try again, or give up:</p>
+<pre>[loop]
+— Sphinx: What speaks without a mouth?
+[ask code: Riddle = an echo | echo]
+[if: Riddle is right]
+— Sphinx: Pass.
+[break]
+[end]
+[choice: Again]
+> Think again. = Retry
+> Walk away. = Leave
+[if: Again is Leave]
+[break]
+[end]
+[end]</pre>
+<p>The answers come after <code>=</code>, separated by <code>|</code>. Case, accents and spaces do not count:
+<code>An Echo</code> is right too. Players type or paste up to 64 characters. The log says a code was entered,
+and whether it was right, never what was typed.</p>
+<p>A code can come from outside the game: a mini game you made elsewhere, on a website or on paper, gives its
+winners a pass code, which unlocks the reward here. Pass codes such as base64 tell capitals apart: end the tag
+with <code>, exact</code>, and only the code written exactly opens it. Add <code>[remember]</code> to make it
+count once per profile:</p>
+<pre>[ask code: Pass = c2VjcmV0LW91dGZpdA== , exact]
+[if: Pass is right and not remembered Outfit unlocked]
+[remember: Outfit unlocked]
+A new outfit waits in your wardrobe.
+[end]</pre>
+<p>The answers are in the story as you wrote them: a player who opens the game's files can read them. Codes
+are for fun, not for locking anything away.</p>
 <p>A choice can have a time limit. Write it after its name, and end one option with <code>[timeout]</code>:
 it is what happens when time runs out. Players see it among the others, the time running out along it,
 so they know what waiting means, and can pick it without waiting.</p>

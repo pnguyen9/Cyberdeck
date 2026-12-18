@@ -15,8 +15,8 @@ import type { Playback } from '../playback/usePlayback'
 import type { StyledPart } from '../shared/textRuns'
 import type { BacklogLine } from './useBacklogPanel'
 
-/** The player's messages the screen words: a lock, and a page spoken by a character. */
-export type ScreenMessages = Pick<typeof playerMessages.en, 'gameModeLocked' | 'storyLocked' | 'spokenLine'>
+/** The player's messages the screen words: a lock, a page spoken by a character, and a code entered in the log. */
+export type ScreenMessages = Pick<typeof playerMessages.en, 'gameModeLocked' | 'storyLocked' | 'spokenLine' | 'codeEntered'>
 /** The words of the game's end, in the game's language. */
 export type EndMessages = Pick<typeof storyMessages.en, 'theEnd' | 'toBeContinued'>
 
@@ -30,6 +30,8 @@ export interface PlayerScreenDependencies {
     askedName: () => string | null
     /** The name of the counter whose number is asked. Null when no number is asked. */
     askedNumberName: () => string | null
+    /** The name of the code asked. Null when no code is asked. */
+    askedCodeName: () => string | null
     isMissingChapters: () => boolean
     /** The endings this profile has reached over every playthrough. */
     endingIdsReached: () => readonly string[]
@@ -85,7 +87,7 @@ export interface PlayerScreen {
     readonly chapterTitleClasses: ComputedRef<string[]>
     /** The looks of an ending's name: its style `ending` and its class in the game's CSS. */
     readonly endingClasses: ComputedRef<string[]>
-    /** The lines of the log: the pages and the options picked before the stop shown. */
+    /** The lines of the log: the pages, the options picked and the codes entered before the stop shown. */
     logLines: () => BacklogLine[]
 }
 
@@ -188,6 +190,8 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
                 return dependencies.askedName() ?? ''
             case 'askNumber':
                 return dependencies.askedNumberName() ?? ''
+            case 'askCode':
+                return dependencies.askedCodeName() ?? ''
             case 'grid':
                 return ''
             case 'end':
@@ -234,14 +238,26 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
         pagePlate: computed(() => plateLooksOf(page.value?.speakerId ?? null)),
         chapterTitleClasses: computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.chapterTitle)),
         endingClasses: computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.ending)),
-        logLines: () => runtime.backlog().map(entry => entry.type === 'page'
-            ? {
-                stopIndex: entry.stopIndex,
-                speaker: entry.page.speakerId === null ? null : characterName(entry.page.speakerId),
-                text: entry.page.text,
-                styles: stylesOf(entry.page),
-                isChoice: false,
+        logLines: () => runtime.backlog().map(entry => {
+            switch (entry.type) {
+                case 'page':
+                    return {
+                        stopIndex: entry.stopIndex,
+                        speaker: entry.page.speakerId === null ? null : characterName(entry.page.speakerId),
+                        text: entry.page.text,
+                        styles: stylesOf(entry.page),
+                        isChoice: false,
+                    }
+                case 'choice':
+                    return { stopIndex: entry.stopIndex, speaker: null, text: entry.optionText, styles: [], isChoice: true }
+                case 'code': {
+                    const name = story().project.decisions.find(decision => decision.id === entry.ask.decisionId)?.name ?? '?'
+
+                    const text = dependencies.screenMessages().codeEntered(name, entry.isRight)
+
+                    return { stopIndex: entry.stopIndex, speaker: null, text, styles: [], isChoice: true }
+                }
             }
-            : { stopIndex: entry.stopIndex, speaker: null, text: entry.optionText, styles: [], isChoice: true }),
+        }),
     }
 }

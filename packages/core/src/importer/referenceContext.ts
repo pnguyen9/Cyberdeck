@@ -1,5 +1,6 @@
 import { valueNamedIn } from '../format/valueTags'
 import { normalizeName } from '../format/names'
+import { CODE_VALUES } from '../format/codes'
 import type { Condition, ImportProblem } from './importTypes'
 import { decimalsOf, decimalsWritten, readAmount, readCounterValue, readRandom } from './readControl'
 
@@ -43,7 +44,8 @@ export function checkValue(context: ReferenceContext, decision: string, value: s
     const values = context.decisionValues.get(normalizeName(decision))
 
     if (values === undefined) {
-        report(context, 'unknownDecision', line, decision)
+        // `Vault door is right` names no decision: most likely a code whose `[ask code]` is missing or misspelled.
+        report(context, Object.values<string>(CODE_VALUES).includes(normalizeName(value)) ? 'codeNeverAsked' : 'unknownDecision', line, decision)
     } else if (!values.has(normalizeName(value))) {
         report(context, 'unknownDecisionValue', line, `${decision}: ${value}`)
     }

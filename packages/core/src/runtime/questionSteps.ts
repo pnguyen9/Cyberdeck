@@ -1,6 +1,7 @@
 import {
     MAXIMUM_GRID,
     type StoredAsk,
+    type StoredAskCode,
     type StoredAskNumber,
     type StoredChoice,
     type StoredGrid,
@@ -10,10 +11,10 @@ import { withValues, type ValueOf } from '../format/textValues'
 import type { PlayerStep } from './playerSnapshot'
 import type { PlaythroughHeld, PlaythroughValues } from './playthroughValues'
 
-/** A node where the player is asked something: a choice, a name, a number, a place of a grid. */
-export type QuestionNode = StoredChoice | StoredAsk | StoredGrid | StoredAskNumber
+/** A node where the player is asked something: a choice, a name, a number, a code, a place of a grid. */
+export type QuestionNode = StoredChoice | StoredAsk | StoredGrid | StoredAskNumber | StoredAskCode
 
-const QUESTION_NODE_TYPES: ReadonlySet<StoredNode['type']> = new Set(['choice', 'ask', 'grid', 'askNumber'])
+const QUESTION_NODE_TYPES: ReadonlySet<StoredNode['type']> = new Set(['choice', 'ask', 'grid', 'askNumber', 'askCode'])
 
 export function isQuestionNode(node: StoredNode): node is QuestionNode {
     return QUESTION_NODE_TYPES.has(node.type)
@@ -34,6 +35,8 @@ export function questionStep(
             return choiceStep(values, held, valueOf, node)
         case 'ask':
             return { type: 'ask', ask: node }
+        case 'askCode':
+            return { type: 'askCode', ask: node }
         case 'grid':
             return gridStep(values, held, valueOf, node)
         case 'askNumber': {

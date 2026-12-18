@@ -1,4 +1,5 @@
 import { isAskableName, MAXIMUM_ASKED_NAME_LENGTH } from '../format/textValues'
+import { MAXIMUM_CODE_LENGTH } from '../format/codes'
 import { required } from '../shared/required'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
 import { readAddition, readAskNumber, readAssignment, readGauge } from './readControl'
@@ -105,6 +106,33 @@ function readAskedNumber({ directive, text, line }: WrittenControl, context: Con
     })
 }
 
+/**
+ * `[ask code: Vault door = swordfish | sword fish]`, `, exact` at the end: the decision and the
+ * answers taken as right, as written. A code without an answer, or one no player could type, is reported.
+ */
+function readAskedCode({ directive, text, line }: WrittenControl, context: ControlContext) {
+    const written = directive.written ?? text
+    const exactEnd = /,\s*exact\s*$/i.exec(written)
+    const asked = exactEnd === null ? written : written.slice(0, exactEnd.index)
+    const equalsIndex = asked.indexOf('=')
+    const decision = (equalsIndex === -1 ? asked : asked.slice(0, equalsIndex)).trim()
+    const answers = equalsIndex === -1 ? [] : asked.slice(equalsIndex + 1).split('|').map(answer => answer.trim()).filter(answer => answer !== '')
+
+    if (decision === '') {
+        context.addProblem('error', 'invalidAskCode', line, subjectOf(text))
+        return
+    }
+
+    if (answers.length === 0) {
+        context.addProblem('error', 'codeWithoutAnswer', line, decision)
+    }
+
+    for (const answer of answers.filter(candidate => Array.from(candidate).length > MAXIMUM_CODE_LENGTH)) {
+        context.addProblem('error', 'codeTooLong', line, answer)
+    }
+    context.addNodeAfterStage({ type: 'askCode', sourceLine: line, decision, answers, exact: exactEnd !== null })
+}
+
 function readGaugeDirective({ directive, text, line }: WrittenControl, context: ControlContext) {
     const reading = readGauge(directive.written ?? text)
 
@@ -124,5 +152,6 @@ export const VALUE_HANDLERS: Readonly<Record<string, ControlHandler>> = {
     take: readTake,
     ask: readAsk,
     'ask number': readAskedNumber,
+    'ask code': readAskedCode,
     gauge: readGaugeDirective,
 }

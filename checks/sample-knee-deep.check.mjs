@@ -138,6 +138,15 @@ export default async function check(page, { url }) {
             await pause(250)
             continue
         }
+
+        if (await page.evaluate(`!!document.querySelector('.viewport #asked-code')`)) {
+            // The talking door's riddle, a code: answered right or wrong at random.
+            await page.setValue('.viewport #asked-code', random(2) === 0 ? 'Me' : 'A gnome')
+            await pause(100)
+            await page.press('Enter')
+            await pause(250)
+            continue
+        }
         const offered = (await options(page)).filter(option => !/bakery|Take the gold|Bread never/i.test(option))
 
         if (offered.length > 0) {

@@ -32,6 +32,7 @@ const KNOWN_NODES: { [Type in StoredNode['type']]?: KnowsNode<Type> } = {
         && (node.shown?.maximum.type !== 'counter' || known.counter(node.shown.maximum.counterId)),
     askNumber: (node, known) => known.counter(node.counterId)
         && [node.minimum, node.maximum].every(bound => bound?.type !== 'counter' || known.counter(bound.counterId)),
+    askCode: (node, known) => known.value(node.decisionId, node.rightValueId) && known.value(node.decisionId, node.wrongValueId),
     condition: (node, known) => node.branches.every(branch => known.condition(branch.condition)),
     definition: (node, known) => node.kind === 'decision'
         ? known.decision(node.definedId)

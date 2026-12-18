@@ -32,7 +32,7 @@ Write your story as you would in Word, with a few notes in brackets for the stag
 21. [Working in Word](#21-working-in-word)
 22. [Tree view, shortcuts and backups](#22-tree-view-shortcuts-and-backups)
 23. [What your players see](#23-what-your-players-see)
-24. [The player's name, and timed choices](#24-the-players-name-and-timed-choices)
+24. [The player's name, codes and timed choices](#24-the-players-name-codes-and-timed-choices)
 25. [Values in the text, and chance](#25-values-in-the-text-and-chance)
 26. [Translating your story](#26-translating-your-story)
 27. [Recipes for bigger stories](#27-recipes-for-bigger-stories)
@@ -591,7 +591,7 @@ Datajack plays on phones and tablets too, the keyboard and the mouse working as 
 
 The look of the text box and of the names is yours to set, too. Images named `text-box.png` and `name-plate.png`, dropped in Cast & files, frame them, stretched by their edges so that their corners stay whole: a floral border, for instance. In the CSS, `.text-box` and `.name-plate` change their colours, borders and shadows, and a class named after a character, `.marie`, her plate alone; or give her name a colour in Cast & files. In the preview, **State** shows what the story holds on the page shown: each decision, counter and name, what is remembered.
 
-## 24. The player's name, and timed choices
+## 24. The player's name, codes and timed choices
 
 To let players name the hero, ask for it, then write the name between braces wherever it goes:
 
@@ -602,6 +602,39 @@ Marie looked up. “{Hero}? Is that you?”
 ```
 
 The story stops on a small box to type the name, at most 12 letters. `Alex` stands in until they give one, or if they leave it empty.
+
+A riddle, a door's code, a word to guess: `[ask code]` asks the player for a word they must find. Its name becomes a decision that holds `right` or `wrong`, tested like any other. Wrap it in a `[loop]` to let them try again, or give up:
+
+```text
+[loop]
+— Sphinx: What speaks without a mouth?
+[ask code: Riddle = an echo | echo]
+[if: Riddle is right]
+— Sphinx: Pass.
+[break]
+[end]
+[choice: Again]
+> Think again. = Retry
+> Walk away. = Leave
+[if: Again is Leave]
+[break]
+[end]
+[end]
+```
+
+The answers come after `=`, separated by `|`. Case, accents and spaces do not count: `An Echo` is right too. Players type or paste up to 64 characters. The log says a code was entered, and whether it was right, never what was typed.
+
+A code can come from outside the game: a mini game you made elsewhere, on a website or on paper, gives its winners a pass code, which unlocks the reward here. Pass codes such as base64 tell capitals apart: end the tag with `, exact`, and only the code written exactly opens it. Add `[remember]` to make it count once per profile:
+
+```text
+[ask code: Pass = c2VjcmV0LW91dGZpdA== , exact]
+[if: Pass is right and not remembered Outfit unlocked]
+[remember: Outfit unlocked]
+A new outfit waits in your wardrobe.
+[end]
+```
+
+The answers are in the story as you wrote them: a player who opens the game's files can read them. Codes are for fun, not for locking anything away.
 
 A choice can have a time limit. Write it after its name, and end one option with `[timeout]`: it is what happens when time runs out. Players see it among the others, the time running out along it, so they know what waiting means, and can pick it without waiting.
 

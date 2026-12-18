@@ -8,6 +8,7 @@ import { useAuthorStyles } from './authorStyles'
 import type { PlayerOptions } from './playerOptions'
 import type { PictureSurroundings } from './pictureSurroundings'
 import type { PlayerSurroundings } from './playerSurroundings'
+import { useAskedCode } from './useAskedCode'
 import { useAskedName } from './useAskedName'
 import { useAskedNumber } from './useAskedNumber'
 import { useCues } from './useCues'
@@ -22,7 +23,7 @@ import { useSaves } from './useSaves'
 /**
  * The game a player shows, apart from its controls and its layout: the session and its runtime, the
  * profile's progress, the cues, the playback and what the screen shows of it, the saves, the pictures
- * readied ahead, and the names and numbers asked. `pictureSurroundings` ready the pictures and draw
+ * readied ahead, and the names, numbers and codes asked. `pictureSurroundings` ready the pictures and draw
  * the stage kept with saves. `input` is read once the session starts, since the controls are built
  * over this game. `lessMotion` softens the stage's effects.
  */
@@ -73,6 +74,7 @@ export function usePlayerGame(
             speaker: () => screen.speakerName.value,
             asked: () => asked.value?.name ?? null,
             askedNumber: () => askedNumber.value?.counter.name ?? null,
+            askedCode: () => askedCode.value?.name ?? null,
         },
         isSkipping: () => playback.isSkipping.value,
         pauseTyping: () => playback.pauseTyping(),
@@ -115,6 +117,7 @@ export function usePlayerGame(
         isVideoPlaying: () => playingVideo.value !== null,
         askedName: () => asked.value?.name ?? null,
         askedNumberName: () => askedNumber.value?.counter.name ?? null,
+        askedCodeName: () => askedCode.value?.name ?? null,
         isMissingChapters: () => missingChapters.value,
         endingIdsReached: () => progress.value.endingIds,
         screenMessages: () => text.value,
@@ -166,6 +169,11 @@ export function usePlayerGame(
         messages: () => text.value,
         answer: units => decide(() => runtime.answerNumber(units)),
     })
+    const { askedCode, typedCode, isTypedCodeTaken, answerCode } = useAskedCode({
+        step: () => snapshot.value.step,
+        decisions: () => props.story.project.decisions,
+        answer: typed => decide(() => runtime.answerCode(typed)),
+    })
     /** The line of the end screen telling how many endings were reached, for a story that has endings. */
     const endingsLine = computed(() => {
         const { reached, counted } = screen.endingsReached.value
@@ -182,7 +190,7 @@ export function usePlayerGame(
     return {
         text, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice, showNotice,
         saves, grid, asked, typedName, answer, askedNumber, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken, answerNumber,
-        endingsLine,
+        askedCode, typedCode, isTypedCodeTaken, answerCode, endingsLine,
     }
 }
 

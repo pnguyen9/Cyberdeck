@@ -86,6 +86,7 @@ function valueReads(story: PlayableStory): readonly ValueRead[] {
                         giveDecision(node.decisionId, node)
                         break
                     case 'set':
+                    case 'askCode':
                         giveDecision(node.decisionId, node)
                         break
                     case 'choice':

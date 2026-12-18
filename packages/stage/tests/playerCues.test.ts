@@ -66,7 +66,7 @@ function cuesOver(options: { readAloud?: boolean; lessMotion?: boolean } = {}) {
         language: () => 'fr',
         step: () => step.value,
         page: () => page.value,
-        names: { speaker: () => 'Ana', asked: () => null, askedNumber: () => null },
+        names: { speaker: () => 'Ana', asked: () => null, askedNumber: () => null, askedCode: () => null },
         isSkipping: () => isSkipping.value,
         pauseTyping: () => given.push('pauseTyping'),
         resumeTyping: () => given.push('resumeTyping'),
@@ -227,7 +227,7 @@ describe('reading aloud', () => {
     })
 
     it('reads the options of a choice, and the end says nothing', () => {
-        const names = { speaker: () => null, asked: () => 'Hero', askedNumber: () => null }
+        const names = { speaker: () => null, asked: () => 'Hero', askedNumber: () => null, askedCode: () => null }
         const choice = { type: 'choice', choice: { options: [{ text: 'Left' }, { text: 'Right' }] } } as PlayerStep
 
         expect(spokenText(choice, names)).toBe('Left. Right')

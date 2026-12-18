@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useTemplateRef, watch } from 'vue'
 
-/** A name or a number the story asks the player for, over the stage. */
+/** A name, a number or a code the story asks the player for, over the stage. */
 const props = withDefaults(defineProps<{
     /** The field's id, which its label points to. */
     fieldId: string

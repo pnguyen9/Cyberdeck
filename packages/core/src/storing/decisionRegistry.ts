@@ -1,4 +1,5 @@
 import { normalizeName } from '../format/names'
+import { CODE_VALUES } from '../format/codes'
 import type { Decision, DecisionValue, Environment } from '../format/storyFormat'
 import type { DecisionDeclaration, StoryNode } from '../importer/importTypes'
 
@@ -92,7 +93,7 @@ export class DecisionRegistry {
     }
 }
 
-/** The project's decisions with those the import declares, then those its choices offer. */
+/** The project's decisions with those the import declares, then those its choices and codes offer. */
 export function decisionsOfImport(
     existing: Decision[],
     declarations: readonly DecisionDeclaration[],
@@ -108,6 +109,8 @@ export function decisionsOfImport(
     for (const node of nodes) {
         if (node.type === 'choice') {
             decisions.offer(node.decision, node.options.map(option => option.value))
+        } else if (node.type === 'askCode') {
+            decisions.offer(node.decision, Object.values(CODE_VALUES))
         }
     }
     return decisions

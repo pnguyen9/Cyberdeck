@@ -1,3 +1,4 @@
+import { codesLeadingEachWay } from '../format/codes'
 import type { PlayableStory } from '../runtime/playableStory'
 import { StoryRuntime } from '../runtime/storyRuntime'
 import type { RuntimeState } from '../runtime/runtimeState'
@@ -28,7 +29,10 @@ export function startedRuntime(story: PlayableStory, memory: ExploringMemory): S
     return runtime
 }
 
-/** Plays on to the next choice, end or grid: pages read on, names and numbers asked left to what is proposed. */
+/**
+ * Plays on to the next choice, end or grid: pages read on, names and numbers asked left to what is
+ * proposed, codes typed right.
+ */
 export function playToNextStop(runtime: StoryRuntime, budget: StopBudget) {
     for (let step = runtime.snapshot.step; budget.stops > 0; step = runtime.snapshot.step) {
         if (step.type === 'page') {
@@ -37,6 +41,8 @@ export function playToNextStop(runtime: StoryRuntime, budget: StopBudget) {
             runtime.answerNumber(null)
         } else if (step.type === 'ask') {
             runtime.answer('')
+        } else if (step.type === 'askCode') {
+            runtime.answerCode(codesLeadingEachWay(step.ask).right)
         } else {
             return
         }

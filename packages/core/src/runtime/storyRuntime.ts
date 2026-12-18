@@ -3,6 +3,7 @@ import { flattenStoredNodes } from '../format/storyNodes'
 import { pageWithValues, withValues, type ValueOf } from '../format/textValues'
 import { withValueChosen } from '../format/valueTags'
 import { scaleOf } from '../format/counterNumbers'
+import { isRightCode } from '../format/codes'
 import { valuesReader, type HeldValues } from './storyValues'
 import { chaptersInOrder, scenesOf, type PlayableStory } from './playableStory'
 import { applyStageCommand, createStageContext, EMPTY_STAGE, showPage, withGauge, type StageContext } from './stageState'
@@ -384,6 +385,25 @@ export class StoryRuntime {
         const given = within(units ?? step.proposed, step.minimum, step.maximum)
 
         this.currentSnapshot = this.values.withCount(this.currentSnapshot, step.ask.counterId, given)
+        this.playUntilStop()
+    }
+
+    /**
+     * Gives the code typed: its decision holds `right` when it is one of the answers, `wrong`
+     * otherwise, never both. What was typed is kept nowhere.
+     */
+    answerCode(typed: string) {
+        const step = this.currentSnapshot.step
+
+        if (step.type !== 'askCode') {
+            return
+        }
+        this.isReplaying = false
+        const { decisionId, rightValueId, wrongValueId } = step.ask
+        const isRight = isRightCode(typed, step.ask)
+        const cleared = this.values.undecide(this.currentSnapshot, decisionId, isRight ? wrongValueId : rightValueId)
+
+        this.currentSnapshot = this.values.decide(cleared, decisionId, isRight ? rightValueId : wrongValueId)
         this.playUntilStop()
     }
 

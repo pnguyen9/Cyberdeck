@@ -138,8 +138,9 @@ export function playerFormatVersion(project: ProjectDocument, documents: readonl
 function formatAfter32(project: ProjectDocument, documents: readonly ChapterDocument[]): string | null {
     const usesNode = (test: (node: StoredNode) => boolean) => documents.some(document => flattenStoredNodes(document.nodes).some(test))
 
-    // Datajack 3.12 would leave space between the tiles of a grid meant edge to edge.
-    if (usesNode(node => node.type === 'grid' && node.edgeToEdge === true)) {
+    // Datajack 3.12 would leave space between the tiles of a grid meant edge to edge, and does not know a
+    // code asked for: it would refuse the node.
+    if (usesNode(node => (node.type === 'grid' && node.edgeToEdge === true) || node.type === 'askCode')) {
         return '3.13'
     }
 

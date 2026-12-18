@@ -25,11 +25,12 @@ export interface CuesDependencies {
     step: () => PlayerStep
     /** The page shown, whose line is heard again when the player comes back to it. */
     page: () => StoredPage | null
-    /** The names read aloud: the speaker's, the name asked for, the counter whose number is asked. */
+    /** The names read aloud: the speaker's, the name asked for, the counter whose number is asked, the code asked. */
     names: {
         speaker: () => string | null
         asked: () => string | null
         askedNumber: () => string | null
+        askedCode: () => string | null
     }
     /** Skipping passes every cue by, and reads nothing aloud. */
     isSkipping: () => boolean
@@ -66,14 +67,15 @@ export interface Cues {
 }
 
 /**
- * What reading a step aloud says: the speaker and the page, the options, or the name asked for. A full stop between
+ * What reading a step aloud says: the speaker and the page, the options, or the name of what is asked. A full stop between
  * the parts makes the synthesiser pause in any language, so no words of ours are spoken.
  */
 export function spokenText(step: PlayerStep, names: CuesDependencies['names']): string {
     const parts = step.type === 'page' ? [names.speaker() ?? '', step.page.text]
         : step.type === 'choice' ? step.choice.options.map(option => option.text)
             : step.type === 'ask' ? [names.asked() ?? '']
-                : step.type === 'askNumber' ? [names.askedNumber() ?? ''] : []
+                : step.type === 'askNumber' ? [names.askedNumber() ?? '']
+                    : step.type === 'askCode' ? [names.askedCode() ?? ''] : []
 
     return parts.filter(part => part !== '').join('. ')
 }

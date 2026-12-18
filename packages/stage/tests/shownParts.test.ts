@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { ref, shallowRef } from 'vue'
 import type { AskedName, PlayerSnapshot, PlayerStep, ShownGauge, StoredGrid, StoredPage } from '@cyberdeck/core'
+import type { AskedCode } from '../src/player/useAskedCode'
 import type { AskedNumber } from '../src/player/useAskedNumber'
 import type { PlayerPanel } from '../src/player/usePanels'
 import type { FullScreenPage } from '../src/player/usePlayerScreen'
@@ -38,6 +39,7 @@ function partsOver() {
         grid: shallowRef<GridStep | null>(null),
         asked: shallowRef<AskedName | null>(null),
         askedNumber: shallowRef<AskedNumber | null>(null),
+        askedCode: shallowRef<AskedCode | null>(null),
         gauges: shallowRef<ShownGauge[]>([{ id: 'gauge' } as unknown as ShownGauge]),
     }
     const parts = inScope(() => useShownParts({
@@ -52,6 +54,7 @@ function partsOver() {
         grid: () => state.grid.value,
         asked: () => state.asked.value,
         askedNumber: () => state.askedNumber.value,
+        askedCode: () => state.askedCode.value,
         gauges: () => state.gauges.value,
         menuRight: () => 40,
         quickMenuBottom: () => 120,
@@ -66,7 +69,9 @@ describe('the parts of the player shown', () => {
 
         state.choice.value = { id: 'choice', options: [] } as unknown as ShownChoice
         state.asked.value = { id: 'hero', name: 'Hero', defaultName: 'Sam' }
+        state.askedCode.value = { name: 'Vault door' }
         expect(parts.page.value).toBe(PAGE)
+        expect(parts.askedCode.value?.name).toBe('Vault door')
         expect(parts.choice.value?.id).toBe('choice')
         expect(parts.asked.value?.name).toBe('Hero')
         expect(parts.gauges.value).toHaveLength(1)
@@ -75,6 +80,7 @@ describe('the parts of the player shown', () => {
         expect(parts.choice.value).toBeNull()
         expect(parts.asked.value).toBeNull()
         expect(parts.askedNumber.value).toBeNull()
+        expect(parts.askedCode.value).toBeNull()
         expect(parts.gauges.value).toEqual([])
     })
 

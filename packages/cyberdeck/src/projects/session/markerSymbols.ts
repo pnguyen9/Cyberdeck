@@ -5,6 +5,7 @@ export const MARKER_SYMBOLS: Readonly<Record<string, string>> = {
     count: '±',
     ask: '✎',
     askNumber: '#',
+    askCode: '⚿',
     draw: '⚄',
     copy: '=',
     list: '☰',

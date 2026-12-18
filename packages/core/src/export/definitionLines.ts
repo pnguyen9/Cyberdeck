@@ -37,13 +37,13 @@ export function definitionLine(project: ProjectDocument, kind: DefinitionKind, d
 
 /**
  * The declarations of the project's own definitions: those of no chapter that are not made by use
- * alone. Made by use alone are a decision made by its choices, a counter made by its `[add]` and a
+ * alone. Made by use alone are a decision made by its choices or its codes, a counter made by its `[add]` and a
  * style named after a property.
  */
 export function globalDefinitionLines(project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
     const nodes = documents.flatMap(document => flattenStoredNodes(document.nodes))
     const homed = new Set(nodes.flatMap(node => node.type === 'definition' ? [node.definedId] : []))
-    const chosen = new Set(nodes.flatMap(node => node.type === 'choice' ? [node.decisionId] : []))
+    const chosen = new Set(nodes.flatMap(node => node.type === 'choice' || node.type === 'askCode' ? [node.decisionId] : []))
     // Counters that an `[add]` or an `[ask number]` makes come back with it and need no declaration.
     const added = new Set(
         nodes.flatMap(node => ((node.type === 'count' && node.operation === 'add') || node.type === 'askNumber' ? [node.counterId] : [])),

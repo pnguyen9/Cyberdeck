@@ -154,6 +154,7 @@ export { checkAuthorCss, styleClassName, type CheckedCss, type LeftOut, type Lef
 export { RESERVED_STYLE_NAMES } from './format/textStyles'
 export { TAG_KEYWORDS, tagText } from './format/tags'
 export { MAXIMUM_ASKED_NAME_LENGTH, possibleValues, type PossibleValues } from './format/textValues'
+export { CODE_VALUES, isRightCode, MAXIMUM_CODE_LENGTH } from './format/codes'
 export { playerFormatVersion } from './archive/playerFormatVersion'
 export { BackupError, createProjectBackup, readProjectBackup, type BackupProblem, type ProjectBackup } from './project/projectBackup'
 export { describeDefinition } from './storyboard/describeNodes'

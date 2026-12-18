@@ -1,5 +1,6 @@
 import { addPossibleValue, counterTexts, type PossibleValues } from '../format/textValues'
 import { required } from '../shared/required'
+import { CODE_VALUES } from '../format/codes'
 import {
     asInTags,
     declarationKind,
@@ -49,7 +50,7 @@ export function valuesDeclaredIn(input: string, known: PossibleValues = new Map(
     return possible
 }
 
-/** The decision or counter a declaration or a `[set]` names, with what it may then show. Null for any other tag. */
+/** The decision or counter a declaration, a `[set]` or an `[ask code]` names, with what it may then show. Null for any other tag. */
 function valuesOfTag(name: string, text: string): { name: string; shown: string[] } | null {
     const declared = declarationKind(name)
 
@@ -65,6 +66,12 @@ function valuesOfTag(name: string, text: string): { name: string; shown: string[
         const declaration = readCounterDeclaration(text)
 
         return declaration === null ? null : { name: declaration.name, shown: counterTexts(String(declaration.initial), declaration.decimals) }
+    }
+
+    if (name === 'ask code') {
+        const decision = text.split('=')[0]?.trim() ?? ''
+
+        return decision === '' ? null : { name: decision, shown: Object.values(CODE_VALUES) }
     }
     const assignment = name === 'set' ? readAssignment(text) : null
     const draw = assignment === null ? null : readRandom(assignment.value)

@@ -2,7 +2,7 @@
 import { useTemplateRef } from 'vue'
 import type { LanguageChoice } from '../i18n/locale'
 import type { PlayerSettings } from '../settings/playerSettings'
-import { MAXIMUM_ASKED_NAME_LENGTH, type PlayableStory, type SaveData } from '@cyberdeck/core'
+import { MAXIMUM_ASKED_NAME_LENGTH, MAXIMUM_CODE_LENGTH, type PlayableStory, type SaveData } from '@cyberdeck/core'
 import type { SaveStore } from '../shared/saveStore'
 import type { SettingsOwner } from '../player/playerOptions'
 import { usePlayer } from '../player/usePlayer'
@@ -71,7 +71,7 @@ const { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler,
     },
 })
 // A template unwraps refs only at the top level: each group's refs are taken out of it, and its commands are called through it.
-const { text, panels, notice, endingsLine, typedName, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken } = game
+const { text, panels, notice, endingsLine, typedName, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken, typedCode, isTypedCodeTaken } = game
 const { catalog, remembered } = game.session
 const { openPanel, isStateShown } = panels
 const {
@@ -89,7 +89,9 @@ const { isMenuFolded, running } = menuFolding
 const { bindings, isMapOffered, isJournalOffered, backlogLines, gestures, settingsScope } = controls
 const { isFullscreen } = fullscreen
 const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea } = layout
-const { gauges, fullScreenText, page, gridCaption, choice, grid, asked, askedNumber, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown } = shown
+const {
+    gauges, fullScreenText, page, gridCaption, choice, grid, asked, askedNumber, askedCode, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
+} = shown
 </script>
 
 <template>
@@ -233,6 +235,17 @@ const { gauges, fullScreenText, page, gridCaption, choice, grid, asked, askedNum
                 :is-taken="isTypedNumberTaken"
                 :confirm-label="text.confirmName"
                 @answer="game.answerNumber"
+            />
+            <AskForm
+                v-if="askedCode !== null"
+                v-model="typedCode"
+                field-id="asked-code"
+                :label="askedCode.name"
+                :placeholder="text.codePlaceholder"
+                :maxlength="MAXIMUM_CODE_LENGTH"
+                :is-taken="isTypedCodeTaken"
+                :confirm-label="text.confirmName"
+                @answer="game.answerCode"
             />
             <!-- Kept while a panel is open, hidden, so that closing the panel gives the focus back to the button that opened it. -->
             <QuickMenu

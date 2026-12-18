@@ -46,7 +46,7 @@ describe('backlog', () => {
         chooseText(runtime, 'Yes')
         runtime.next()
 
-        expect(runtime.backlog().map(entry => entry.type === 'page' ? entry.page.text : `> ${entry.optionText}`))
+        expect(runtime.backlog().map(entry => entry.type === 'page' ? entry.page.text : entry.type === 'choice' ? `> ${entry.optionText}` : entry.type))
             .toEqual(['First.', '> Yes', 'You said yes.'])
     })
 

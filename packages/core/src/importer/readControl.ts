@@ -26,6 +26,7 @@ export const CONTROL_DIRECTIVE_NAMES: ReadonlySet<string> = new Set([
     'add',
     'ask',
     'ask number',
+    'ask code',
     'gauge',
     'character',
     'list',

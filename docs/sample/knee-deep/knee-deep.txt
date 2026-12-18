@@ -2702,11 +2702,8 @@ You walk on. Some wishes are better left unwished.
 [enter: talkingdoor 70%]
 A door with a face carved in it clears its throat.
 — The Door: Answer my riddle and pass with a gift. Fail, and I shall be very disappointed in you. What has a beard, a helmet, and is shorter than this riddle?
-[choice: Odd choice]
-> A very short wizard = A
-> Me? = B
-> A garden gnome = C
-[if: Odd choice is B]
+[ask code: Door's riddle = me | you | a dwarf | dwarf | myself]
+[if: Door's riddle is right]
 [sound: coin]
 [set: Price = random 10 20]
 [add: Gold {Price}]

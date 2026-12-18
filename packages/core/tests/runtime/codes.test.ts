@@ -1,0 +1,149 @@
+import { describe, expect, it } from 'vitest'
+import {
+    checkReferences,
+    exportText,
+    findPathTo,
+    flattenStoredNodes,
+    importText,
+    isRightCode,
+    playerFormatVersion,
+    stagesAhead,
+    StoryRuntime,
+    toSave,
+} from '../../src/index'
+import type { PlayableStory } from '../../src/runtime/playableStory'
+import { monospaceLayout } from '../monospaceLayout'
+import { storyFromText } from './storyFromText'
+
+const VAULT = [
+    '[loop]',
+    '[ask code: Vault door = swordfish | sword fish]',
+    '[if: Vault door is right]',
+    'The door swings open.',
+    '[break]',
+    '[end]',
+    'Nothing happens.',
+    '[end]',
+    'Gold everywhere.',
+]
+
+const shownText = (runtime: StoryRuntime) => {
+    const step = runtime.snapshot.step
+
+    return step.type === 'page' ? step.page.text : step.type
+}
+
+function started(story: PlayableStory): StoryRuntime {
+    const runtime = new StoryRuntime(story)
+
+    runtime.start(0)
+    return runtime
+}
+
+const pageId = (story: PlayableStory, text: string) =>
+    story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)).find(node => node.type === 'page' && node.text === text)?.id ?? ''
+
+describe('a code typed by the player', () => {
+    const ask = { answers: ['swordfish', 'Épée'] }
+
+    it('matches ignoring case, accents and spaces by default', () => {
+        expect(['swordfish', 'Sword Fish', ' SWORDFISH ', 'epee', 'É P É E'].map(typed => isRightCode(typed, ask))).toEqual([true, true, true, true, true])
+        expect(['sword-fish', 'sword', '', '   '].map(typed => isRightCode(typed, ask))).toEqual([false, false, false, false])
+    })
+
+    it('matches exactly when told, only the spaces around it left out', () => {
+        const exact = { answers: ['aGVsbG8gd29ybGQ='], exact: true as const }
+
+        expect(['aGVsbG8gd29ybGQ=', ' aGVsbG8gd29ybGQ= ', 'agvsbg8gd29ybgq=', 'aGVs bG8gd29ybGQ='].map(typed => isRightCode(typed, exact)))
+            .toEqual([true, true, false, false])
+    })
+})
+
+describe('a code asked for', () => {
+    it('gives its decision right or wrong, which the story tests, retrying in a loop', () => {
+        const story = storyFromText(VAULT)
+        const runtime = started(story)
+
+        expect(runtime.snapshot.step.type).toBe('askCode')
+        runtime.answerCode('salmon')
+        expect(shownText(runtime)).toBe('Nothing happens.')
+        runtime.next()
+        expect(runtime.snapshot.step.type).toBe('askCode')
+        runtime.answerCode('Sword Fish')
+        expect(shownText(runtime)).toBe('The door swings open.')
+        runtime.next()
+        expect(shownText(runtime)).toBe('Gold everywhere.')
+    })
+
+    it('makes a decision of two values, right and wrong, the right one replacing the wrong', () => {
+        const story = storyFromText(VAULT)
+        const decision = story.project.decisions.find(candidate => candidate.name === 'Vault door')
+
+        expect(decision?.values.map(value => value.name)).toEqual(['right', 'wrong'])
+        const runtime = started(story)
+
+        runtime.answerCode('nope')
+        runtime.next()
+        runtime.answerCode('swordfish')
+        expect(toSave(story, runtime.exportState(), '2026-12-18T10:00:00.000Z').decisions).toEqual({ 'Vault door': ['right'] })
+    })
+
+    it('keeps in the log that a code was entered and whether it was right, never what was typed', () => {
+        const runtime = started(storyFromText(VAULT))
+
+        runtime.answerCode('salmon')
+        runtime.next()
+        runtime.answerCode('swordfish')
+        runtime.next()
+        const entries = runtime.backlog()
+
+        expect(entries.map(entry => entry.type === 'code' ? `code ${String(entry.isRight)}` : entry.type))
+            .toEqual(['code false', 'page', 'code true', 'page'])
+        expect(JSON.stringify(entries.filter(entry => entry.type === 'code'))).not.toContain('salmon')
+    })
+
+    it('writes back as written, its answers and exact included, and needs Datajack 3.13', () => {
+        const story = storyFromText(['[ask code: Pass = aGVsbG8= , exact]', '[ask code: Riddle = An echo | echo]', 'Done.'])
+        const written = exportText(story.project, story.chapters, { declareDecisions: true })
+
+        expect(written).toContain('[ask code: Pass = aGVsbG8=, exact]')
+        expect(written).toContain('[ask code: Riddle = An echo | echo]')
+        expect(written).not.toContain('[decision')
+        expect(playerFormatVersion(story.project, story.chapters)).toBe('3.13')
+    })
+
+    it('is followed both ways when looking for a page, and when readying the pictures ahead', () => {
+        const story = storyFromText(VAULT)
+
+        expect(findPathTo(story, pageId(story, 'Gold everywhere.'))).not.toBeNull()
+        expect(findPathTo(story, pageId(story, 'Nothing happens.'))).not.toBeNull()
+        const runtime = started(story)
+
+        expect(stagesAhead(story, runtime.exportState(), { memoryIds: [], endingIds: [] }, 2)).toHaveLength(2)
+    })
+})
+
+describe('the import of a code', () => {
+    const problemsOf = (lines: string[]) => {
+        const imported = importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
+
+        return [...imported.problems, ...checkReferences(imported)].map(problem => `${problem.code} ${String(problem.subject)}`)
+    }
+
+    it('reports a code with no answer, or one too long to type, or no name', () => {
+        expect(problemsOf(['[ask code: Vault door]', 'Hi.'])).toEqual(['codeWithoutAnswer Vault door'])
+        expect(problemsOf(['[ask code: Vault door = | ]', 'Hi.'])).toEqual(['codeWithoutAnswer Vault door'])
+        expect(problemsOf([`[ask code: Pass = ${'x'.repeat(65)}]`, 'Hi.'])).toEqual([`codeTooLong ${'x'.repeat(65)}`])
+        expect(problemsOf(['[ask code: = swordfish]', 'Hi.'])).toEqual(['invalidAskCode = swordfish'])
+    })
+
+    it('reports a code tested but never asked', () => {
+        expect(problemsOf(['[if: Vault dor is right]', 'Open.', '[end]'])).toEqual(['codeNeverAsked Vault dor'])
+        expect(problemsOf(['[ask code: Vault door = swordfish]', '[if: Vault door is wrong]', 'Shut.', '[end]'])).toEqual([])
+    })
+
+    it('reports a declared decision a code cannot give its values to', () => {
+        expect(problemsOf(['[decision: Vault door = open | shut]', '[ask code: Vault door = swordfish]', 'Hi.']))
+            .toEqual(['unknownDecisionValue Vault door: right', 'unknownDecisionValue Vault door: wrong'])
+    })
+})

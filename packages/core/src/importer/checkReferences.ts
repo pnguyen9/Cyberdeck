@@ -1,4 +1,5 @@
 import { ENDINGS_REACHED } from '../format/storyFormat'
+import { CODE_VALUES } from '../format/codes'
 import { listPlaceSplitter } from '../format/lists'
 import { normalizeName } from '../format/names'
 import type { ImportProblem, ImportResult, StoryNode } from './importTypes'
@@ -78,21 +79,25 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
 
 /**
  * The options of choices: on a declared decision, each must be one of its values. A choice on a
- * decision nobody declared gives it the values of its options, added to those of other choices.
+ * decision nobody declared gives it the values of its options, added to those of other choices. A
+ * code offers its decision `right` and `wrong` the same way.
  */
 function checkChoiceValues(allNodes: readonly StoryNode[], decisions: DeclaredDecisions): ImportProblem[] {
     return allNodes.flatMap(node => {
-        if (node.type !== 'choice') {
+        if (node.type !== 'choice' && node.type !== 'askCode') {
             return []
         }
+        const offered = node.type === 'choice'
+            ? node.options.map(option => ({ value: option.value, line: option.sourceLine }))
+            : Object.values(CODE_VALUES).map(value => ({ value, line: node.sourceLine }))
         const decisionName = normalizeName(node.decision)
         const values = decisions.values.get(decisionName) ?? new Set<string>()
 
         if (decisions.declared.has(decisionName)) {
-            return node.options.filter(option => !values.has(normalizeName(option.value)))
-                .map(option => referenceProblem('unknownDecisionValue', option.sourceLine, `${node.decision}: ${option.value}`))
+            return offered.filter(option => !values.has(normalizeName(option.value)))
+                .map(option => referenceProblem('unknownDecisionValue', option.line, `${node.decision}: ${option.value}`))
         }
-        node.options.forEach(option => values.add(normalizeName(option.value)))
+        offered.forEach(option => values.add(normalizeName(option.value)))
         decisions.values.set(decisionName, values)
         return []
     })
@@ -140,7 +145,7 @@ function checkPlaceholders(
         ...result.decisions.map(declaration => ({ name: declaration.name, line: declaration.sourceLine })),
         ...result.counters.map(declaration => ({ name: declaration.name, line: declaration.sourceLine })),
         ...allNodes.flatMap(node => node.type === 'add' ? [{ name: node.counter, line: node.sourceLine }]
-            : node.type === 'choice' || node.type === 'set' ? [{ name: node.decision, line: node.sourceLine }] : []),
+            : node.type === 'choice' || node.type === 'set' || node.type === 'askCode' ? [{ name: node.decision, line: node.sourceLine }] : []),
     ]
     const reported = new Set<string>()
     const clashing = named.filter(entry => {

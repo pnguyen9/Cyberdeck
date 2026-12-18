@@ -63,6 +63,7 @@ function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlay
         grid: () => game.grid.value,
         asked: () => game.asked.value,
         askedNumber: () => game.askedNumber.value,
+        askedCode: () => game.askedCode.value,
         gauges: () => game.gauges.value,
         menuRight: () => layout.menuRight.value,
         quickMenuBottom: () => layout.quickMenuBottom.value,

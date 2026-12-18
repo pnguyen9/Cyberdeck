@@ -1,4 +1,4 @@
-import type { StoredChoice, StoredPage } from '../format/storyFormat'
+import type { StoredAskCode, StoredChoice, StoredPage } from '../format/storyFormat'
 import { copyFrames, type Frame } from './frames'
 import type { PlayerSnapshot } from './playerSnapshot'
 import type { StageState } from './stageState'
@@ -10,10 +10,14 @@ export interface Stop {
     frames: Frame[]
 }
 
-/** A past stop shown in the backlog. `stopIndex` is what `backTo` takes to return there. */
+/**
+ * A past stop shown in the backlog. `stopIndex` is what `backTo` takes to return there. A code says
+ * whether it was right, never what was typed.
+ */
 export type BacklogEntry =
     | { type: 'page'; page: StoredPage; stopIndex: number }
     | { type: 'choice'; choice: StoredChoice; optionText: string; stopIndex: number }
+    | { type: 'code'; ask: StoredAskCode; isRight: boolean; stopIndex: number }
 
 /** Stops kept for going back. Older ones are forgotten. */
 const MAXIMUM_HISTORY_LENGTH = 500
@@ -62,7 +66,7 @@ export class RuntimeHistory {
         return previousStop === undefined ? undefined : { ...previousStop, frames: copyFrames(previousStop.frames) }
     }
 
-    /** Past stops, oldest first, with the option picked at each choice. */
+    /** Past stops, oldest first, with the option picked at each choice and whether each code was right. */
     backlog(): BacklogEntry[] {
         return this.stops.slice(0, -1).flatMap((stop, stopIndex): BacklogEntry[] => {
             const step = stop.snapshot.step
@@ -76,6 +80,12 @@ export class RuntimeHistory {
                 const option = step.choice.options.find(candidate => candidate.id === picked?.optionId)
 
                 return option === undefined ? [] : [{ type: 'choice', choice: step.choice, optionText: option.text, stopIndex }]
+            }
+
+            if (step.type === 'askCode') {
+                const held = this.stops[stopIndex + 1]?.snapshot.decisions[step.ask.decisionId] ?? []
+
+                return [{ type: 'code', ask: step.ask, isRight: held.includes(step.ask.rightValueId), stopIndex }]
             }
             return []
         })

@@ -1,4 +1,4 @@
-import { GAUGE_COLORS, type ImportProblem, type ImportProblemCode } from '@cyberdeck/core'
+import { GAUGE_COLORS, MAXIMUM_CODE_LENGTH, type ImportProblem, type ImportProblemCode } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 
 /** What each stage directive accepts, for a directive written so that it cannot be read. */
@@ -94,6 +94,10 @@ const en: ProblemMessages = {
             ? `${counter} counts in whole numbers: ${value} has decimals. Declare it with the decimals it should keep, [counter: ${counter} = 0.00] for hundredths.`
             : `${counter} keeps ${kept} ${kept === '1' ? 'decimal' : 'decimals'}, as it is declared: ${value} has more.`
     },
+    invalidAskCode: subject => `${subject === '' ? '[ask code: …]' : `"${subject}"`} should look like: Vault door = swordfish | sword fish: a name for the code, then after = the answers taken as right, separated by |. Add , exact at the end when case, accents and spaces must match.`,
+    codeWithoutAnswer: subject => `The code ${subject} has no answer: write the answers taken as right after =, separated by |, as in [ask code: ${subject} = swordfish].`,
+    codeTooLong: subject => `"${subject}" is longer than the ${String(MAXIMUM_CODE_LENGTH)} characters a player can type: no one could enter it.`,
+    codeNeverAsked: subject => `${subject} is tested as a code, right or wrong, but no [ask code: ${subject} = …] asks for it.`,
     invalidAskNumber: subject => `${subject === '' ? '[ask number: …]' : `"${subject}"`} should look like: Bet = 10, from 1 to {Money}: a counter, the number proposed, and if wished the lowest and highest numbers allowed, each a number or a counter in braces.`,
     gaugeMaximum: subject => `After ${subject}, write a slash and the most it can hold: a number above 0, [gauge: ${subject} / 100], or a counter in braces, [gauge: ${subject} / {Max${subject}}].`,
     gaugeWord: subject => `"${subject}" is not a word a gauge knows: after its maximum come a corner (top or bottom, left or right), a colour (${GAUGE_COLORS.join(', ')}) and numbers, each once; its name goes after =.`,
@@ -228,6 +232,10 @@ const fr: ProblemMessages = {
             ? `${counter} ne compte qu’en nombres entiers, or ${value} a des décimales. Déclarez-le avec le nombre de décimales voulu, [counter: ${counter} = 0.00] pour des centièmes.`
             : `${counter} est déclaré avec ${kept} ${kept === '1' ? 'décimale' : 'décimales'}, or ${value} en a davantage.`
     },
+    invalidAskCode: subject => `${subject === '' ? '[ask code: …]' : quoted(subject)} doit s’écrire ainsi\u00a0: Porte du coffre = espadon | espa don, soit le nom du code puis, après =, les réponses justes, séparées par |. Ajoutez , exact à la fin si la casse, les accents et les espaces doivent correspondre.`,
+    codeWithoutAnswer: subject => `Le code ${subject} n’a pas de réponse\u00a0: écrivez après = les réponses justes, séparées par |, comme dans [ask code: ${subject} = espadon].`,
+    codeTooLong: subject => `${quoted(subject)} dépasse les ${String(MAXIMUM_CODE_LENGTH)} caractères qu’un joueur peut saisir\u00a0: personne ne pourrait l’entrer.`,
+    codeNeverAsked: subject => `${subject} est testé comme un code, right ou wrong, mais aucun [ask code: ${subject} = …] ne le demande.`,
     invalidAskNumber: subject => `${subject === '' ? '[ask number: …]' : quoted(subject)} doit s’écrire ainsi\u00a0: Mise = 10, from 1 to {Argent}, soit un compteur, le nombre proposé et, si besoin, le plus petit et le plus grand nombre permis, chacun étant un nombre ou un compteur entre accolades.`,
     gaugeMaximum: subject => `Après ${subject}, écrivez une barre oblique et la valeur maximale\u00a0: un nombre supérieur à 0, [gauge: ${subject} / 100], ou un compteur entre accolades, [gauge: ${subject} / {Max${subject}}].`,
     gaugeWord: subject => `Une jauge ne connaît pas le mot ${quoted(subject)}. Après la valeur maximale viennent un coin (top ou bottom, left ou right), une couleur (${GAUGE_COLORS.join(', ')}) et le mot numbers, chacun une seule fois\u00a0; le nom de la jauge se place après =.`,

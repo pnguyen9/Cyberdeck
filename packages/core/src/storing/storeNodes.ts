@@ -1,6 +1,7 @@
 import { normalizeName } from '../format/names'
+import { CODE_VALUES } from '../format/codes'
 import type { StoredNode } from '../format/storyFormat'
-import type { ChoiceNode, ConditionNode, DefinitionNode, PageNode, PlayNode, StoryNode } from '../importer/importTypes'
+import type { AskCodeNode, ChoiceNode, ConditionNode, DefinitionNode, PageNode, PlayNode, StoryNode } from '../importer/importTypes'
 import type { NodeStoring } from './importRegistries'
 import { stageCommandOf } from './stageOfImport'
 import { storeCondition } from './storeCondition'
@@ -45,6 +46,8 @@ function storeNode(node: StoryNode, storing: NodeStoring): StoredNode {
             return storeTakeNode(node, id, storing)
         case 'askNumber':
             return storeAskNumberNode(node, id, storing)
+        case 'askCode':
+            return storeAskCodeNode(node, id, storing)
         case 'gauge':
             return storeGaugeNode(node, id, storing)
         case 'add':
@@ -99,6 +102,21 @@ function storeChoiceNode(node: ChoiceNode, id: string, storing: NodeStoring): St
         })),
         ...(node.timeLimitMs === undefined ? {} : { timeLimitMs: node.timeLimitMs }),
         ...(node.below === true ? { below: true as const } : {}),
+    }
+}
+
+/** `[ask code: …]`: its decision with the values a code gives, and the answers as written. */
+function storeAskCodeNode(node: AskCodeNode, id: string, { decisions }: NodeStoring): StoredNode {
+    const decision = decisions.find(node.decision)
+
+    return {
+        type: 'askCode',
+        id,
+        decisionId: decision.id,
+        rightValueId: decisions.findValue(decision, CODE_VALUES.right).id,
+        wrongValueId: decisions.findValue(decision, CODE_VALUES.wrong).id,
+        answers: node.answers,
+        ...(node.exact ? { exact: true as const } : {}),
     }
 }
 

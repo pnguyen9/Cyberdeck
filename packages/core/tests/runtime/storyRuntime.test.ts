@@ -43,6 +43,9 @@ function playThrough(lines: string[], optionTexts: string[] = []): string[] {
         } else if (step.type === 'askNumber') {
             shown.push(`? ${step.ask.counterId}`)
             runtime.answerNumber(null)
+        } else if (step.type === 'askCode') {
+            shown.push(`? ${step.ask.decisionId}`)
+            runtime.answerCode(remainingOptions.shift() ?? '')
         } else if (step.type === 'grid') {
             shown.push(`# ${step.grid.counterId}`)
             runtime.pickCell(Number(remainingOptions.shift() ?? 1))

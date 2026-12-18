@@ -538,6 +538,21 @@ export interface StoredAskNumber {
     maximum: StoredAskBound | null
 }
 
+/**
+ * `[ask code: Vault door = swordfish | sword fish]`: the player types a code, and the decision is given
+ * its value `right` when the code is one of the answers, `wrong` otherwise. The answers are kept as
+ * written. Unless `exact`, case, accents and spaces do not count. Since 3.13.
+ */
+export interface StoredAskCode {
+    type: 'askCode'
+    id: string
+    decisionId: string
+    rightValueId: string
+    wrongValueId: string
+    answers: string[]
+    exact?: true
+}
+
 /** The corners of the stage a gauge stands in. Bars in the same corner stack. */
 export const GAUGE_PLACES = ['top left', 'top right', 'bottom left', 'bottom right'] as const
 export type GaugePlace = typeof GAUGE_PLACES[number]
@@ -623,6 +638,7 @@ export type StoredNode =
     | StoredGrid
     | StoredAsk
     | StoredAskNumber
+    | StoredAskCode
     | StoredGauge
     | StoredDefinition
     | StoredEnding

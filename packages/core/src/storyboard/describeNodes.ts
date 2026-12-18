@@ -7,6 +7,7 @@ import {
     type DefinitionKind,
     type ProjectDocument,
     type StoredAskBound,
+    type StoredAskCode,
     type StoredAskNumber,
     type StoredCopy,
     type StoredCount,
@@ -122,6 +123,11 @@ export function describeAskNumber(node: StoredAskNumber, project: ProjectDocumen
     const bounds = [...(minimum === null ? [] : [`from ${minimum}`]), ...(maximum === null ? [] : [`to ${maximum}`])].join(' ')
 
     return `ask number: ${counter?.name ?? '?'} = ${writtenAmount(node.defaultAmount, counter ?? {})}${bounds === '' ? '' : `, ${bounds}`}`
+}
+
+/** `ask code: Vault door = swordfish | sword fish, exact`, as the tag is written. */
+export function describeAskCode(node: StoredAskCode, project: ProjectDocument): string {
+    return `ask code: ${nameOf(project.decisions, node.decisionId)} = ${node.answers.join(' | ')}${node.exact === true ? ', exact' : ''}`
 }
 
 /**

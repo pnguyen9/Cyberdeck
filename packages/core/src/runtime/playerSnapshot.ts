@@ -1,4 +1,4 @@
-import type { StoredAsk, StoredAskNumber, StoredChoice, StoredGrid, StoredPage } from '../format/storyFormat'
+import type { StoredAsk, StoredAskCode, StoredAskNumber, StoredChoice, StoredGrid, StoredPage } from '../format/storyFormat'
 import type { StageState } from './stageState'
 
 export type PlayerStep =
@@ -13,6 +13,8 @@ export type PlayerStep =
      * bound means none. The number proposed is kept within the bounds too.
      */
     | { type: 'askNumber'; ask: StoredAskNumber; minimum: number | null; maximum: number | null; proposed: number }
+    /** The player is asked for a code: the decision is given `right` or `wrong`. */
+    | { type: 'askCode'; ask: StoredAskCode }
     /** A grid of picture buttons, each place with what its list holds there. */
     | { type: 'grid'; grid: StoredGrid; items: readonly string[] }
     /** The end of the story, or of this path when an `[ending: …]` was reached. */
@@ -62,7 +64,7 @@ export function nodeIdOf(step: PlayerStep): string | null {
         ? step.page.id
         : step.type === 'choice'
             ? step.choice.id
-            : step.type === 'ask' || step.type === 'askNumber'
+            : step.type === 'ask' || step.type === 'askNumber' || step.type === 'askCode'
                 ? step.ask.id
                 : step.type === 'grid'
                     ? step.grid.id

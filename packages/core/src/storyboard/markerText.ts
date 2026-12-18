@@ -3,6 +3,7 @@ import type {
     ProjectDocument,
     StoredAsk,
     StoredAskNumber,
+    StoredAskCode,
     StoredBreak,
     StoredCopy,
     StoredCount,
@@ -21,6 +22,7 @@ import type {
 } from '../format/storyFormat'
 import {
     describeAskNumber,
+    describeAskCode,
     describeAssignment,
     describeCopy,
     describeCount,
@@ -46,6 +48,7 @@ export type MarkerNode =
     | StoredGrid
     | StoredAsk
     | StoredAskNumber
+    | StoredAskCode
     | StoredGauge
     | StoredUnset
     | StoredDefinition
@@ -78,6 +81,7 @@ const MARKER_TEXTS: { [Type in MarkerNode['type']]: MarkerText<Type> } = {
     ask: askText,
     count: (node, { project }) => describeCount(node, project),
     askNumber: (node, { project }) => describeAskNumber(node, project),
+    askCode: (node, { project }) => describeAskCode(node, project),
     gauge: (node, { project }) => describeGauge(node, project),
     draw: (node, { project }) => describeDraw(node, project),
     copy: (node, { project }) => describeCopy(node, project),

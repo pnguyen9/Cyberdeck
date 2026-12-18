@@ -43,6 +43,7 @@ function screenOver(lines: string[] = STORY, options: { isMissingChapters?: bool
         isVideoPlaying: () => isVideoPlaying.value,
         askedName: () => null,
         askedNumberName: () => null,
+        askedCodeName: () => null,
         isMissingChapters: () => options.isMissingChapters ?? false,
         endingIdsReached: () => endingIdsReached.value,
         screenMessages: () => options.isFrench === true ? playerMessages.fr : playerMessages.en,
@@ -132,5 +133,22 @@ describe('the player\'s screen', () => {
             { stopIndex: 0, speaker: 'Marie', text: 'Hello.', styles: [], isChoice: false },
             { stopIndex: 1, speaker: null, text: 'Quiet.', styles: [], isChoice: false },
         ])
+    })
+
+    it('logs that a code was entered, right or wrong, without what was typed', () => {
+        const lines = ['[ask code: Vault door = swordfish]', 'Done.', '[ask code: Vault door = swordfish]', 'Again.']
+        const { screen, runtime, move } = screenOver(lines)
+        const french = screenOver(lines, { isFrench: true })
+
+        move(() => runtime.answerCode('Sword Fish'))
+        move(() => runtime.next())
+        move(() => runtime.answerCode('salmon'))
+        expect(screen.logLines().map(line => [line.text, line.isChoice])).toEqual([
+            ['Vault door: code entered, right', true],
+            ['Done.', false],
+            ['Vault door: code entered, wrong', true],
+        ])
+        french.move(() => french.runtime.answerCode('swordfish'))
+        expect(french.screen.logLines()[0]?.text).toBe('Vault door\u00a0: code saisi, juste')
     })
 })

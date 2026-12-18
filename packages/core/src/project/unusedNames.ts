@@ -116,6 +116,11 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
                 used.add(node.decisionId)
                 used.add(node.valueId)
                 break
+            case 'askCode':
+                used.add(node.decisionId)
+                used.add(node.rightValueId)
+                used.add(node.wrongValueId)
+                break
             case 'unset':
                 used.add(node.decisionId)
 

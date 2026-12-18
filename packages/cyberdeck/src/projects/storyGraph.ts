@@ -188,6 +188,7 @@ function layoutNodes(nodes: readonly StoredNode[], documentId: string, layout: L
             case 'count':
             case 'ask':
             case 'askNumber':
+            case 'askCode':
             case 'draw':
             case 'copy':
             case 'list':

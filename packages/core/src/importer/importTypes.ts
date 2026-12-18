@@ -156,6 +156,18 @@ export interface AskNumberNode {
 }
 
 /**
+ * `[ask code: Vault door = swordfish | sword fish]`: the player types a code, and the decision is
+ * given `right` or `wrong`. `, exact` at the end makes case, accents and spaces count.
+ */
+export interface AskCodeNode {
+    type: 'askCode'
+    sourceLine: number
+    decision: string
+    answers: string[]
+    exact: boolean
+}
+
+/**
  * `[gauge: HP / {MaxHP} top right = {Name}]`: a counter shown as a bar on the stage. A null `shown`
  * takes the bar away, and a null `counter` takes every bar away.
  */
@@ -297,6 +309,7 @@ export type StoryNode =
     | GridNode
     | AskNode
     | AskNumberNode
+    | AskCodeNode
     | GaugeNode
     | UnsetNode
     | DefinitionNode
@@ -387,6 +400,10 @@ export type ImportProblemCode =
     | 'counterNeedsNumber'
     | 'counterTooPrecise'
     | 'invalidAskNumber'
+    | 'invalidAskCode'
+    | 'codeWithoutAnswer'
+    | 'codeTooLong'
+    | 'codeNeverAsked'
     | 'invalidGauge'
     | 'gaugeMaximum'
     | 'gaugeWord'

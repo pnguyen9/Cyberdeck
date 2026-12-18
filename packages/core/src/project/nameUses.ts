@@ -248,6 +248,11 @@ const NODE_USES: { [Type in StoredNode['type']]: NodeUses<Type> } = {
     },
     gauge: gaugeUses,
     askNumber: askNumberUses,
+    askCode: (node, recorder) => {
+        for (const valueId of [node.rightValueId, node.wrongValueId]) {
+            recorder.use('decision', node.decisionId, 'set', { valueId })
+        }
+    },
     unset: (node, recorder) => { recorder.use('decision', node.decisionId, 'unset', node.valueId === null ? {} : { valueId: node.valueId }) },
     ending: (node, recorder) => { recorder.use('ending', node.endingId, 'reached') },
     remember: (node, recorder) => { recorder.use('memory', node.memoryId, node.forget === true ? 'forgotten' : 'remembered') },

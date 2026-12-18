@@ -107,7 +107,7 @@ export function checkCounterClashes(
 ): ImportProblem[] {
     return [...counters].flatMap(name => {
         const clash = result.decisions.find(declaration => normalizeName(declaration.name) === name)
-            ?? allNodes.find(node => node.type === 'choice' && normalizeName(node.decision) === name)
+            ?? allNodes.find(node => (node.type === 'choice' || node.type === 'askCode') && normalizeName(node.decision) === name)
 
         if (clash === undefined && !knownDecisions.has(name)) {
             return []
@@ -131,7 +131,7 @@ export function addClockCounters(
     const decisionNames = new Set([
         ...knownNames.decisions.map(decision => normalizeName(decision.name)),
         ...result.decisions.map(declaration => normalizeName(declaration.name)),
-        ...allNodes.flatMap(node => (node.type === 'choice' ? [normalizeName(node.decision)] : [])),
+        ...allNodes.flatMap(node => (node.type === 'choice' || node.type === 'askCode' ? [normalizeName(node.decision)] : [])),
     ])
     const ownCounters = new Set([
         ...result.counters.map(declaration => normalizeName(declaration.name)),
