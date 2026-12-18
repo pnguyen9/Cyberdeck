@@ -890,7 +890,7 @@ export interface Messages {
     }
     /** The suggestions offered while typing a tag, and the menu of tags to insert. */
     readonly tagText: {
-        /** Stage directives, by their word in the story syntax (spaces written as hyphens), in the order suggested, the most used first. */
+        /** Stage directives, by their word in the story syntax (spaces written as hyphens); the suggestions offer them in the order of the import's list. */
         readonly stageDirectives: {
             /** What [bg: …] does, beside it in the suggestions. */
             readonly bg: string
@@ -937,7 +937,7 @@ export interface Messages {
             /** What [clear: …] does, beside it in the suggestions. */
             readonly clear: string
         }
-        /** Directives of the story's logic, by their word in the story syntax (spaces written as hyphens), in the order suggested. */
+        /** Directives of the story's logic, by their word in the story syntax (spaces written as hyphens); the suggestions offer them in the order of the import's list. */
         readonly controlDirectives: {
             /** What [choice] does, beside it in the suggestions. */
             readonly choice: string
@@ -995,6 +995,16 @@ export interface Messages {
             readonly character: string
             /** What [timeout] does, beside it in the suggestions. */
             readonly timeout: string
+            /** What [decision multi lasting] does, beside it in the suggestions. */
+            readonly "decision-multi-lasting": string
+            /** What [ask code] does, beside it in the suggestions. */
+            readonly "ask-code": string
+            /** What [list] does, beside it in the suggestions. */
+            readonly list: string
+            /** What [shuffle] does, beside it in the suggestions. */
+            readonly shuffle: string
+            /** What [take] does, beside it in the suggestions. */
+            readonly take: string
         }
         /** What a word suggested is, beside it in the suggestions. */
         readonly details: {

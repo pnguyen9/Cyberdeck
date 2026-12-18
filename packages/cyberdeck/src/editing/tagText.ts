@@ -10,6 +10,7 @@ import {
     type ProjectDocument,
 } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
+import { directiveMessage } from '../i18n/directiveMessages'
 import { problemMessage } from '../i18n/problemSentences'
 import { type Messages, messagesIn } from '../i18n/messages'
 
@@ -61,6 +62,9 @@ const CHARACTER_DIRECTIVES = new Set(['enter', 'exit', 'move'])
 
 /** Directives that take nothing after them: they close at once. */
 const BARE_DIRECTIVES = new Set(['else', 'end', 'loop', 'break', 'clear', 'timeout'])
+
+/** Directives completion leaves out: other spellings of offered ones, and `label` and `jump`, which the import refuses. */
+const HIDDEN_DIRECTIVES = new Set(['background', 'cg', 'end if', 'label', 'jump'])
 
 export function vocabularyOf(project: ProjectDocument, scenes: readonly ChapterDocument[]): TagVocabulary {
     return {
@@ -179,18 +183,21 @@ export function completionAt(text: string, caret: number, vocabulary: TagVocabul
     return completer(argument)
 }
 
-/** A group of directive descriptions as the directives they describe: their keys are the directives, spaces written as hyphens. */
-const directivesOf = (descriptions: Readonly<Record<string, string>>) =>
-    Object.entries(descriptions).map(([key, detail]) => [key.replaceAll('-', ' '), detail] as const)
+/** The directives completion offers: core's, but for those of `HIDDEN_DIRECTIVES`. */
+export const OFFERED_DIRECTIVES: readonly string[] = [...STAGE_KEYWORDS, ...CONTROL_DIRECTIVE_NAMES].filter(directive => !HIDDEN_DIRECTIVES.has(directive))
+
+/** What `directive` does, from whichever group of messages describes it. */
+function directiveDescription(directive: string, messages: Messages['tagText']): string | undefined {
+    return directiveMessage(messages.stageDirectives, directive) ?? directiveMessage(messages.controlDirectives, directive)
+}
 
 /** The directives and the characters whose names start with `query`, typed just after `[`. */
 function directiveCompletion(query: string, caret: number, vocabulary: TagVocabulary, messages: Messages['tagText']): Completion | null {
     const directives = [
-        ...directivesOf(messages.stageDirectives).map(([name, detail]) => ({ label: name, insert: `${name}: `, detail })),
-        ...directivesOf(messages.controlDirectives).map(([name, detail]) => ({
-            label: name,
-            insert: BARE_DIRECTIVES.has(name) ? `${name}]` : `${name}: `,
-            detail,
+        ...OFFERED_DIRECTIVES.map(directive => ({
+            label: directive,
+            insert: BARE_DIRECTIVES.has(directive) ? `${directive}]` : `${directive}: `,
+            detail: directiveDescription(directive, messages) ?? '',
         })),
         ...vocabulary.characters.map(character => ({
             label: character.name,

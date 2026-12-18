@@ -516,6 +516,11 @@ export const messages: SharedMessages = {
             gauge: "montre un compteur sous forme de jauge sur la scène : PV / {PVMax} top right = {Nom} ; PV none la retire",
             character: "un personnage qui reprend les images d’un autre : carte1 = carte",
             timeout: "sur une option : choisie automatiquement quand le temps du choix est écoulé",
+            "decision-multi-lasting": "une décision à plusieurs valeurs que le profil garde d’une partie à l’autre",
+            "ask-code": "demande au joueur un mot à trouver ; la décision vaut ensuite right ou wrong : Énigme = un écho | écho",
+            list: "déclare une liste, des valeurs à des places numérotées : Plateau = 16 × none",
+            shuffle: "mélange les valeurs d’une liste",
+            take: "retire la première ou la dernière valeur d’une liste, pour un compteur ou une décision : Carte = first of Paquet",
         },
         details: {
             characterExpression: "expression du personnage",

@@ -1,5 +1,6 @@
 import { GAUGE_COLORS, MAXIMUM_CODE_LENGTH, type ImportProblem, type ImportProblemCode } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
+import { directiveMessage } from './directiveMessages'
 import { messagesIn, type Messages } from './messages'
 
 type ProblemTexts = Messages['problem']
@@ -34,16 +35,11 @@ function nameAndValue(subject: string): readonly [string, string] {
     return [name, value]
 }
 
-type StageDirectiveKey = Exclude<keyof ProblemTexts['invalidStageDirective'], 'anyOther'>
-
-/** Message keys spell a directive's spaces as hyphens, so a directive written with hyphens matches none. */
+/** The directive's own message, or the one for any other directive. */
 function invalidStageDirective(text: ProblemTexts, { subject }: ProblemWords): string {
-    const key = subject.replaceAll(' ', '-')
-    const known = !subject.includes('-') && key !== 'anyOther' && Object.hasOwn(text.invalidStageDirective, key)
+    const { anyOther, ...byDirective } = text.invalidStageDirective
 
-    return known
-        ? text.invalidStageDirective[key as StageDirectiveKey]
-        : text.invalidStageDirective.anyOther({ subject })
+    return directiveMessage(byDirective, subject) ?? anyOther({ subject })
 }
 
 function counterTooPrecise(text: ProblemTexts, { subject, suggestion }: ProblemWords): string {

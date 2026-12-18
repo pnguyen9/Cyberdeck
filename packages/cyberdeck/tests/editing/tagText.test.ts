@@ -1,6 +1,9 @@
+import { CONTROL_DIRECTIVE_NAMES, STAGE_KEYWORDS } from '@cyberdeck/core'
+import type { Locale } from '@cyberdeck/stage'
 import { describe, expect, it } from 'vitest'
 import {
     completionAt,
+    OFFERED_DIRECTIVES,
     tagEndingAt,
     tagKind,
     tagProblem,
@@ -9,6 +12,7 @@ import {
     withNewBranch,
     type TagVocabulary,
 } from '../../src/editing/tagText'
+import { cyberdeckLanguages } from '../../src/i18n/messages'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const VOCABULARY: TagVocabulary = {
@@ -140,6 +144,23 @@ describe('suggestions', () => {
             insert: 'enter: ',
             detail: 'un personnage entre en scène',
         })
+    })
+
+    it('offer every directive of core but its other spellings and the ones the import refuses', () => {
+        const coreDirectives = [...STAGE_KEYWORDS, ...CONTROL_DIRECTIVE_NAMES]
+
+        expect(coreDirectives.filter(directive => !OFFERED_DIRECTIVES.includes(directive))).toEqual(['background', 'cg', 'end if', 'label', 'jump'])
+        expect(suggest('[ask c|')?.labels).toEqual(['ask code'])
+    })
+
+    it.each(Object.keys(cyberdeckLanguages) as Locale[])('describe each directive they offer in %s', locale => {
+        const undescribed = OFFERED_DIRECTIVES.filter(directive => {
+            const offered = completionAt(`[${directive}`, directive.length + 1, VOCABULARY, locale)?.items.find(item => item.label === directive)
+
+            return offered === undefined || offered.detail === ''
+        })
+
+        expect(undescribed).toEqual([])
     })
 
     it('stop once the tag is closed, or outside any tag', () => {

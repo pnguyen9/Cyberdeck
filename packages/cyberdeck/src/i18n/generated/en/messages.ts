@@ -516,6 +516,11 @@ export const messages: SharedMessages = {
             gauge: "shows a counter as a bar on the stage: HP / {MaxHP} top right = {Name}; HP none takes it away",
             character: "a character showing another’s pictures: card1 = card",
             timeout: "on an option: taken when the time of the choice runs out",
+            "decision-multi-lasting": "a decision of several values the profile keeps from one playthrough to the next",
+            "ask-code": "asks the player for a word to find; the decision then holds right or wrong: Riddle = an echo | echo",
+            list: "declares a list, values in numbered places: Board = 16 × none",
+            shuffle: "shuffles the values of a list",
+            take: "takes the first or last value out of a list, for a counter or a decision: Card = first of Deck",
         },
         details: {
             characterExpression: "expression of the character",
