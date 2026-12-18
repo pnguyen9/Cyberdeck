@@ -61,6 +61,20 @@ describe('storyboard editing', () => {
         expect(await editing.saveEdit()).toBe(false)
     })
 
+    it('words the problems of the text open, each with its severity', async () => {
+        const { editing } = await editingPage('Hello.')
+
+        expect(editing.editProblems.value).toEqual([])
+
+        if (editing.editing.value === null) {
+            throw new Error('Not editing')
+        }
+        editing.editing.value.text = '[if: Nobody is Here]\nIn.\n[end]'
+        expect(editing.editProblems.value.map(problem => problem.severity)).toContain('error')
+        expect(editing.editProblems.value.every(problem => problem.text !== '')).toBe(true)
+        expect(editing.canSaveEdit.value).toBe(false)
+    })
+
     it('adds a block after the focus as an if and its else, ready for the condition', async () => {
         const { editing } = await storyboardOver(STORY)
 

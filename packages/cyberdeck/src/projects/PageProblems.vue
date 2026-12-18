@@ -1,15 +1,12 @@
 <script setup lang="ts">
-import type { ImportProblem } from '@cyberdeck/core'
-import { useLocale } from '@cyberdeck/stage'
-import { problemMessage } from '../i18n/problemSentences'
+import type { WordedProblem } from './storyboard/useStoryboardEditing'
 
 /** The problems found in text being written as pages, each styled by its severity. */
 defineProps<{
-    problems: readonly ImportProblem[]
+    problems: readonly WordedProblem[]
     /** Small beside the Text view's long editor, normal under the panel's editor. */
     size: 'normal' | 'small'
 }>()
-const locale = useLocale()
 </script>
 
 <template>
@@ -21,7 +18,7 @@ const locale = useLocale()
             v-for="(problem, index) in problems"
             :key="index"
             :class="problem.severity"
-        >{{ problemMessage(problem, locale) }}</li>
+        >{{ problem.text }}</li>
     </ul>
 </template>
 

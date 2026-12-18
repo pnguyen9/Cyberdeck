@@ -20,10 +20,10 @@ import { useUnsavedChanges } from './unsavedChanges'
 import StoryTree from './StoryTree.vue'
 import { useStoryboardTab } from './storyboard/useStoryboardTab'
 import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
+import { problemMessage } from '../i18n/problemSentences'
 
 const model = useProjectModel()
 const navigation = useEditorNavigation()
-const { chapters, scenes } = model
 const { openIndex, openStoryboard } = navigation
 const { previewFrom } = useEditorPreview()
 const { shortcuts, openPanel, keysOf } = useShortcuts()
@@ -59,6 +59,7 @@ const { board: storyboard, editing: edits, moves, selection: selecting, labels, 
     keysOf,
     messages: () => text.value,
     commonMessages: () => common.value,
+    describeProblem: problem => problemMessage(problem, locale.value),
     screen,
 })
 const {
@@ -81,7 +82,6 @@ const {
     activeDescendantId,
     isFocusUnreached,
     isEmptySlot,
-    addPlace,
     chapterTitle,
     hollowNote,
 } = storyboard
@@ -92,7 +92,7 @@ const {
     editingId,
     pending,
     vocabulary,
-    editPreview,
+    editProblems,
     editPageCount,
     canSaveEdit,
     startEditing,
@@ -115,7 +115,7 @@ const {
 } = edits
 const { openElement, goTo, previewFocused, togglePanel } = selecting
 const { cutIdSet, dropTarget, moveToDefinitions, moveBranchFromGraph, drop, dropOnPath, endDrag } = moves
-const { branchColor, speakerName, decisionName, conditionText, namesInView, toolbarLabels } = labels
+const { branchColor, speakerName, decisionName, conditionText, namesInView, toolbarLabels, cardFaceOf, pathTitleOf, addPageText } = labels
 
 useUnsavedChanges(() => isEditChanged.value, askBeforeLeaving)
 onMounted(() => board.value?.focus())
@@ -155,8 +155,8 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
                 :block-page-limit="settings.blockPageLimit"
                 :chapter-id="chapter.id"
                 :is-scene="isScene"
-                :chapters="chapters"
-                :scenes="scenes"
+                :chapters="toolbarLabels.chapters"
+                :scenes="toolbarLabels.scenes"
                 :played-from="playedFrom"
                 :view="view"
                 :document-kind="toolbarLabels.documentKind"
@@ -206,7 +206,7 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
                     :is-changed="isEditChanged"
                     :vocabulary="vocabulary"
                     :layout="layout"
-                    :problems="editPreview?.problems ?? []"
+                    :problems="editProblems"
                     :can-save="canSaveEdit"
                     :keys-of="keysOf"
                     @save="saveEdit"
@@ -263,9 +263,8 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
                         :drop-target="dropTarget"
                         :register="elements.keep"
                         :branch-color="branchColor"
-                        :speaker-name="speakerName"
-                        :decision-name="decisionName"
-                        :condition-text="conditionText"
+                        :card-face-of="cardFaceOf"
+                        :path-title-of="pathTitleOf"
                         @pick="onPick"
                         @open="openElement"
                         @drag-start="startDrag"
@@ -300,7 +299,7 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
                     :selected-count="shownSelection.ids.length"
                     :hint="hint"
                     :names-in-view="namesInView"
-                    :add-place="addPlace"
+                    :add-label="addPageText"
                     :labels="labels"
                     :keys-of="keysOf"
                     @move-to-definitions="moveToDefinitions"
@@ -332,7 +331,7 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
                         :is-changed="isEditChanged"
                         :vocabulary="vocabulary"
                         :layout="layout"
-                        :problems="editPreview?.problems ?? []"
+                        :problems="editProblems"
                         :page-count="editPageCount"
                         :can-save="canSaveEdit"
                         :keys-of="keysOf"

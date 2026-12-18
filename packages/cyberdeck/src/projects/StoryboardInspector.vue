@@ -2,8 +2,8 @@
 import type { NameKind } from '@cyberdeck/core'
 import { computed, ref } from 'vue'
 import type { ShortcutId } from '../shortcuts/shortcuts'
-import { addPageLabel, inspectorContent, type InspectorLabels } from './storyboard/storyboardInspector'
-import type { AddPlace, BlockElement, EditableEntry } from './storyboard/storyboardTypes'
+import { inspectorContent, type InspectorLabels } from './storyboard/storyboardInspector'
+import type { BlockElement, EditableEntry } from './storyboard/storyboardTypes'
 import type { NameInView } from './storyboard/useStoryboardLabels'
 import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
@@ -22,8 +22,8 @@ const props = defineProps<{
     selectedCount: number
     hint: string | null
     namesInView: readonly NameInView[]
-    /** Where the page the add button writes goes. */
-    addPlace: AddPlace
+    /** The add button, worded for where the page goes. */
+    addLabel: string
     labels: InspectorLabels
     keysOf: (actionId: ShortcutId) => string
 }>()
@@ -209,7 +209,7 @@ const isInViewOpen = ref(true)
             <button
                 class="button small"
                 @click="emit('add')"
-            >{{ addPageLabel(addPlace, text) }} <kbd>{{ keysOf('addPage') }}</kbd></button>
+            >{{ addLabel }} <kbd>{{ keysOf('addPage') }}</kbd></button>
             <button
                 class="button small"
                 :title="text.newBlockHelp"

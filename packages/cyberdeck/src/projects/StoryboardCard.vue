@@ -1,89 +1,57 @@
 <script setup lang="ts">
-import { MARKER_SYMBOLS } from './session/markerSymbols'
-import type { LevelElement, StoredCondition } from '@cyberdeck/core'
-import { computed } from 'vue'
 import StoryboardMark from './StoryboardMark.vue'
-import { blockMarks, blockTitle, cardOptions, collapsedTitle, entryLine, stagingCount } from './storyboard/cardText'
-import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
+import type { CardFace } from './storyboard/cardText'
 
 /**
  * What an element of the grid shows inside its frame: a page, a choice, a marker, or a block, as one
  * stacked card or open on its branches. Its parts are the frame's own, so that the frame lays them out.
  */
-const props = defineProps<{
-    element: LevelElement
-    branchColor: (branch: string) => string | undefined
-    speakerName: (speakerId: string | null) => string | null
-    decisionName: (decisionId: string) => string
-    conditionText: (condition: StoredCondition) => string
-}>()
-
-const text = useCyberdeckMessages('storyboard')
-const common = useCyberdeckMessages('common')
-const routeCount = (element: Extract<LevelElement, { kind: 'block' }>) => element.branches.length
-/** The page or choice card the element shows, null for a marker or a block. */
-const card = computed(() => {
-    const { element } = props
-
-    return element.kind === 'entry' && element.entry.type === 'card' ? element.entry : null
-})
-/** A choice card's options, as many as it has room for. */
-const choiceOptions = computed(() => card.value?.node.type === 'choice'
-    ? cardOptions(card.value.node.options, props.conditionText, text.value)
-    : null)
-/** The notes after a block's title. */
-const marks = computed(() => props.element.kind === 'block' ? blockMarks(props.element, text.value) : [])
+defineProps<{ face: CardFace }>()
 </script>
 
 <template>
-    <template v-if="card?.node.type === 'page'">
-        <span class="number">{{ card.number }}</span>
+    <template v-if="face.kind === 'page'">
+        <span class="number">{{ face.number }}</span>
         <span
-            v-if="speakerName(card.node.speakerId) !== null"
+            v-if="face.speaker !== null"
             class="speaker"
-        >{{ speakerName(card.node.speakerId) }}</span>
-        <span class="text">{{ card.node.text }}</span>
+        >{{ face.speaker }}</span>
+        <span class="text">{{ face.text }}</span>
         <span
-            v-if="stagingCount(card.node) > 0"
+            v-if="face.staging !== null"
             class="staging"
-        >◧ {{ stagingCount(card.node) }}</span>
+        >{{ face.staging }}</span>
     </template>
-    <template v-else-if="card?.node.type === 'choice'">
-        <span class="number">{{ card.number }}</span>
-        <span class="speaker">{{ text.choiceOf({ decision: decisionName(card.node.decisionId) }) }}<template
-            v-if="card.node.timeLimitMs !== undefined"
-        > · ⏱</template></span>
-        <template v-if="choiceOptions !== null">
-            <span
-                v-for="option in choiceOptions.shown"
-                :key="option.id"
-                class="option"
-                :title="option.hint"
-            >{{ option.symbol }} {{ option.text }}<span
-                v-if="option.condition !== null"
-                class="option-condition"
-            > · {{ option.condition }}</span></span>
-            <span
-                v-if="choiceOptions.more !== null"
-                class="option more-options"
-            >{{ choiceOptions.more }}</span>
-        </template>
+    <template v-else-if="face.kind === 'choice'">
+        <span class="number">{{ face.number }}</span>
+        <span class="speaker">{{ face.heading }}</span>
+        <span
+            v-for="option in face.options.shown"
+            :key="option.id"
+            class="option"
+            :title="option.hint"
+        >{{ option.symbol }} {{ option.text }}<span
+            v-if="option.condition !== null"
+            class="option-condition"
+        > · {{ option.condition }}</span></span>
+        <span
+            v-if="face.options.more !== null"
+            class="option more-options"
+        >{{ face.options.more }}</span>
     </template>
-    <template v-else-if="element.kind === 'entry'">
-        <span class="marker-kind">{{ MARKER_SYMBOLS[element.entry.node.type] }}</span>
-        {{ entryLine(element.entry, text) }}
+    <template v-else-if="face.kind === 'marker'">
+        <span class="marker-kind">{{ face.symbol }}</span>
+        {{ face.text }}
     </template>
 
-    <template v-else-if="element.isCollapsed">
-        <span class="number">{{ element.numbers }}</span>
-        <span class="speaker">{{ collapsedTitle(element.node.type, text) }}</span>
-        <span class="text">{{ element.branches[0]?.text }}</span>
+    <template v-else-if="face.kind === 'stack'">
+        <span class="number">{{ face.numbers }}</span>
+        <span class="speaker">{{ face.title }}</span>
+        <span class="text">{{ face.text }}</span>
         <span class="summary">
-            <template
-                v-if="element.node.type === 'condition'"
-            >{{ text.routes({ count: routeCount(element) }) }} · </template>{{ common.pageCount({ count: element.pageCount }) }}
+            {{ face.summary }}
             <StoryboardMark
-                v-for="mark in marks"
+                v-for="mark in face.marks"
                 :key="mark.text"
                 :kind="mark.kind"
             >{{ mark.text }}</StoryboardMark>
@@ -91,38 +59,37 @@ const marks = computed(() => props.element.kind === 'block' ? blockMarks(props.e
     </template>
     <template v-else>
         <span class="block-title">
-            {{ blockTitle(element.node.type, element.branches[0]?.text ?? '', text) }}
-            <span class="block-numbers">{{ element.numbers }}</span>
+            {{ face.title }}
+            <span class="block-numbers">{{ face.numbers }}</span>
             <StoryboardMark
-                v-for="mark in marks"
+                v-for="mark in face.marks"
                 :key="mark.text"
                 :kind="mark.kind"
             >{{ mark.text }}</StoryboardMark>
         </span>
         <span
-            v-for="branch in element.branches"
-            :key="branch.containerId ?? ''"
+            v-for="route in face.routes"
+            :key="route.key"
             class="route"
-            :style="{ '--branch-color': branchColor(branch.branch) }"
+            :style="{ '--branch-color': route.colour }"
         >
             <span
-                v-if="element.node.type === 'condition'"
+                v-if="route.name !== null"
                 class="route-name"
-            >{{ branch.text }}<template v-if="branch.stops"> ★</template></span>
+            >{{ route.name }}</span>
             <span
-                v-if="branch.elements.length === 0"
+                v-if="route.empty !== null"
                 class="mini empty"
-            >{{ text.nothing }}</span>
+            >{{ route.empty }}</span>
             <span
-                v-for="inner in branch.elements"
-                :key="inner.id"
+                v-for="mini in route.minis"
+                :key="mini.id"
                 class="mini"
-                :class="[inner.kind === 'block' ? 'nested' : inner.entry.type, { unreachable: inner.isUnreachable }]"
+                :class="[mini.kind, { unreachable: mini.isUnreachable }]"
             >
-                <template v-if="inner.kind === 'block'">◆ {{ inner.pageCount }}</template>
-                <template v-else-if="inner.entry.type === 'card'"><strong>{{ inner.entry.number }}</strong>
-                    {{ entryLine(inner.entry, text) }}</template>
-                <template v-else>{{ MARKER_SYMBOLS[inner.entry.node.type] }} {{ inner.entry.text }}</template>
+                <template v-if="mini.number !== null"><strong>{{ mini.number }}</strong>
+                    {{ mini.text }}</template>
+                <template v-else>{{ mini.text }}</template>
             </span>
         </span>
     </template>

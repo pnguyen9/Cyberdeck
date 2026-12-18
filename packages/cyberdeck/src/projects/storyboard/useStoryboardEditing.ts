@@ -4,6 +4,7 @@ import {
     knownNamesForEdit,
     nodesText,
     previewNodeEdit,
+    type ImportProblem,
     type NodeEditTarget,
     type PageLayout,
     type StoredNode,
@@ -33,7 +34,14 @@ export interface StoryboardEditingDependencies
     words: () => StoryWords
     layout: PageLayout
     messages: () => StoryboardEditingMessages
+    describeProblem: (problem: ImportProblem) => string
     screen: Pick<StoryboardScreen, 'focusBoard' | 'focusEditor'>
+}
+
+/** A problem of the text open, as listed under it: what is wrong, worded, styled by its severity. */
+export interface WordedProblem {
+    severity: ImportProblem['severity']
+    text: string
 }
 
 /** A new block after the focus, as text to complete: an `[if]` and its `[else]`, ready for the condition. */
@@ -80,6 +88,9 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
                 words(), 
                 editKnownNames.value
             ))
+    /** The problems of the text open, worded, each with its severity. */
+    const editProblems = computed((): WordedProblem[] =>
+        (editPreview.value?.problems ?? []).map(problem => ({ severity: problem.severity, text: dependencies.describeProblem(problem) })))
     const editPageCount = computed(() =>
         editPreview.value?.result.chapters.flatMap(written => flattenNodes(written.nodes)).filter(node => node.type === 'page').length ?? 0)
     const canSaveEdit = computed(() =>
@@ -324,7 +335,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
         editingId,
         pending,
         vocabulary,
-        editPreview,
+        editProblems,
         editPageCount,
         canSaveEdit,
         settleEdit,

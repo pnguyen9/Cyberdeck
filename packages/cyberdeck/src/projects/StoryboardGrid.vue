@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import type { StoredCondition, StoryboardLevel } from '@cyberdeck/core'
+import type { LevelElement, StoryboardLevel } from '@cyberdeck/core'
 import { emptyLaneId } from './session/gridSelection'
-import { blockTitle } from './storyboard/cardText'
+import type { CardFace } from './storyboard/cardText'
+import type { PathEntry } from './storyboard/useStoryboardLabels'
 import StoryboardCard from './StoryboardCard.vue'
 import StoryboardMark from './StoryboardMark.vue'
 import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
@@ -23,9 +24,10 @@ const props = defineProps<{
     dropTarget: { elementId: string; side: 'before' | 'after' } | null
     register: (elementId: string, element: unknown) => void
     branchColor: (branch: string) => string | undefined
-    speakerName: (speakerId: string | null) => string | null
-    decisionName: (decisionId: string) => string
-    conditionText: (condition: StoredCondition) => string
+    /** What a card shows, every word ready. */
+    cardFaceOf: (element: LevelElement) => CardFace
+    /** A block of the path above the grid, as the path names it. */
+    pathTitleOf: (entry: PathEntry) => string
 }>()
 const emit = defineEmits<{
     pick: [elementId: string, event: MouseEvent]
@@ -76,7 +78,7 @@ const text = useCyberdeckMessages('storyboard')
                     @dragover.prevent.stop
                     @drop.prevent.stop="emit('dropOnPath', index)"
                 >
-                    {{ blockTitle(entry.kind, entry.text, text) }}
+                    {{ pathTitleOf(entry) }}
                 </button>
             </template>
         </nav>
@@ -133,13 +135,7 @@ const text = useCyberdeckMessages('storyboard')
                     @drop.prevent.stop="emit('drop')"
                     @dragend="emit('dragEnd')"
                 >
-                    <StoryboardCard
-                        :element="element"
-                        :branch-color="branchColor"
-                        :speaker-name="speakerName"
-                        :decision-name="decisionName"
-                        :condition-text="conditionText"
-                    />
+                    <StoryboardCard :face="cardFaceOf(element)" />
                 </div>
             </div>
         </section>

@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import type { ImportProblem, PageLayout } from '@cyberdeck/core'
+import type { PageLayout } from '@cyberdeck/core'
 import { useTemplateRef } from 'vue'
 import TagTextEditor from '../editing/TagTextEditor.vue'
 import type { TagVocabulary } from '../editing/tagText'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 import PageProblems from './PageProblems.vue'
+import type { WordedProblem } from './storyboard/useStoryboardEditing'
 import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 /** In the panel, a card or block open as text, or new pages being written, with its problems and how many pages it makes. */
@@ -14,7 +15,7 @@ defineProps<{
     isChanged: boolean
     vocabulary: TagVocabulary
     layout: PageLayout
-    problems: readonly ImportProblem[]
+    problems: readonly WordedProblem[]
     pageCount: number
     canSave: boolean
     keysOf: (actionId: ShortcutId) => string

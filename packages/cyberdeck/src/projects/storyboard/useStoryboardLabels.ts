@@ -1,8 +1,18 @@
-import { describeCondition, type NameKind, type ProjectDocument, type StoredCondition } from '@cyberdeck/core'
+import {
+    describeCondition,
+    type ChapterDocument,
+    type LevelElement,
+    type NameKind,
+    type ProjectDocument,
+    type StoredCondition,
+    type StoryboardLevel,
+} from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { computed, type Ref } from 'vue'
 import { summariseUses } from '../session/nameUses'
-import { namesInView as namesInViewOf, stagingOf as stagingOfEntry } from './storyboardInspector'
+import { blockTitle, cardFace, type CardFace, type CardFaceWords } from './cardText'
+import { documentTitle, type DocumentTitleWords } from './documentTitle'
+import { addPageLabel, namesInView as namesInViewOf, stagingOf as stagingOfEntry } from './storyboardInspector'
 import type { EditableEntry } from './storyboardTypes'
 import type { StoryboardBoard } from './useStoryboardBoard'
 import type { Messages } from '../../i18n/messages'
@@ -24,18 +34,39 @@ export function branchColor(branch: string): string | undefined {
     return letter === undefined ? undefined : BRANCH_COLORS[(letter.charCodeAt(0) - 97) % BRANCH_COLORS.length]
 }
 
-/** The storyboard's messages that word the panel's staging and the names in view. */
-export type StoryboardLabelsMessages = Pick<
+/** The storyboard's messages that word the grid's cards, the toolbar, the panel's staging and add button, and the names in view. */
+export type StoryboardLabelsMessages = CardFaceWords & Pick<
     Messages['storyboard'],
-    'inlineStaging' | 'memoryUses' | 'counterUses' | 'scene' | 'chapter' | 'textViewChapter' | 'textViewBlock'
+    | 'inlineStaging'
+    | 'memoryUses'
+    | 'counterUses'
+    | 'scene'
+    | 'chapter'
+    | 'textViewChapter'
+    | 'textViewBlock'
+    | 'writeFirstPage'
+    | 'writePageHere'
+    | 'addPageAfter'
 >
 
 export interface StoryboardLabelsDependencies {
     project: Readonly<Ref<ProjectDocument>>
-    board: Pick<StoryboardBoard, 'chapter' | 'isScene' | 'view' | 'blockId'>
+    chapters: Readonly<Ref<readonly ChapterDocument[]>>
+    scenes: Readonly<Ref<readonly ChapterDocument[]>>
+    board: Pick<StoryboardBoard, 'chapter' | 'isScene' | 'view' | 'blockId' | 'addPlace'>
     locale: () => Locale
     messages: () => StoryboardLabelsMessages
+    commonMessages: () => DocumentTitleWords & Pick<Messages['common'], 'pageCount'>
 }
+
+/** A chapter or a scene the toolbar's picker offers, by its title. */
+export interface DocumentChoice {
+    id: string
+    title: string
+}
+
+/** A block of the path above the grid, as the path names it. */
+export type PathEntry = StoryboardLevel['path'][number]
 
 /** A decision, counter or memory the cards in view use, as the panel lists it. */
 export interface NameInView {
@@ -51,8 +82,8 @@ export type StoryboardLabels = ReturnType<typeof useStoryboardLabels>
 
 /** What the storyboard's cards and panel write in place of identifiers: names, conditions, colours and the names in view. */
 export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) {
-    const { project, board, locale, messages } = dependencies
-    const { chapter, isScene, view, blockId } = board
+    const { project, chapters, scenes, board, locale, messages, commonMessages } = dependencies
+    const { chapter, isScene, view, blockId, addPlace } = board
 
     /** Names by identifier, looked up for every card the grid draws. */
     const characterNames = computed(() => new Map(project.value.characters.map(character => [character.id, character.name])))
@@ -87,11 +118,42 @@ export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) 
         }))
     })
 
-    /** The toolbar's words: what is shown, a chapter or a scene, and what the text view holds, the chapter or the block opened. */
+    /**
+     * The toolbar's words: what is shown, a chapter or a scene, what the text view holds, the chapter or the block opened,
+     * and the chapters and scenes its picker offers.
+     */
     const toolbarLabels = computed(() => ({
         documentKind: isScene.value ? messages().scene : messages().chapter,
         textViewNote: blockId.value === null ? messages().textViewChapter : messages().textViewBlock,
+        chapters: chapters.value.map((candidate): DocumentChoice => ({ id: candidate.id, title: documentTitle(candidate, false, commonMessages()) })),
+        scenes: scenes.value.map((candidate): DocumentChoice => ({ id: candidate.id, title: candidate.title ?? '' })),
     }))
 
-    return { branchColor, speakerName, conditionText, decisionName, valueName, stagingOf, namesInView, toolbarLabels }
+    /** What a card of the grid shows, every word ready. */
+    const cardFaceOf = (element: LevelElement): CardFace => cardFace(element, {
+        words: messages(),
+        pageCount: count => commonMessages().pageCount({ count }),
+        speakerName,
+        decisionName,
+        conditionText,
+        branchColor,
+    })
+    /** A block of the path above the grid: a loop's word, or its condition. */
+    const pathTitleOf = (entry: PathEntry) => blockTitle(entry.kind, entry.text, messages())
+    /** The panel's add button, worded for where the page goes. */
+    const addPageText = computed(() => addPageLabel(addPlace.value, messages()))
+
+    return {
+        branchColor,
+        speakerName,
+        conditionText,
+        decisionName,
+        valueName,
+        stagingOf,
+        namesInView,
+        toolbarLabels,
+        cardFaceOf,
+        pathTitleOf,
+        addPageText,
+    }
 }

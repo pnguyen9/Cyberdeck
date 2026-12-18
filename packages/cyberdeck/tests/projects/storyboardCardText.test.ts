@@ -1,10 +1,11 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
-import { required, type StoredChoiceOption, type StoredCondition } from '@cyberdeck/core'
+import { required, type LevelElement, type StoredChoiceOption, type StoredCondition } from '@cyberdeck/core'
 import { stopScopes } from '@cyberdeck/stage/testing'
 import {
     blockMarks,
     blockTitle,
+    cardFace,
     cardOptions,
     collapsedTitle,
     endingMark,
@@ -12,6 +13,7 @@ import {
     optionsLine,
     stagingCount,
     unreachableMark,
+    type CardFaceLabels,
 } from '../../src/projects/storyboard/cardText'
 import { documentTitle } from '../../src/projects/storyboard/documentTitle'
 import { addPageLabel } from '../../src/projects/storyboard/storyboardInspector'
@@ -129,6 +131,81 @@ describe('storyboard card text', () => {
         expect(addPageLabel('firstPage', words)).toBe(words.writeFirstPage)
         expect(addPageLabel('emptySlot', words)).toBe(words.writePageHere)
         expect(addPageLabel('afterFocus', words)).toBe(words.addPageAfter)
+    })
+})
+
+/** The grid's elements of a chapter, at its own level. */
+async function elementsOf(storyText: string) {
+    const { board } = await storyboardOver(storyText)
+
+    return (board.level.value?.lanes ?? []).flatMap(lane => lane.elements)
+}
+
+/** A marker's text as the storyboard words it. */
+function markerText(element: LevelElement): string {
+    if (element.kind !== 'entry' || element.entry.type !== 'marker') {
+        throw new Error('Not a marker')
+    }
+    return element.entry.text
+}
+
+const faceLabels: CardFaceLabels = {
+    words,
+    pageCount: count => messagesIn('en').common.pageCount({ count }),
+    speakerName: speakerId => speakerId === null ? null : 'Ann',
+    decisionName: () => 'Door',
+    conditionText,
+    branchColor: branch => `colour-${branch}`,
+}
+
+describe('storyboard card face', () => {
+    it('shows a page by its number, speaker, text and staging, and a choice by its decision and options', async () => {
+        const elements = await elementsOf('# One\n— Ann: [bg: rooftop]Hello.\nPlain.\n[choice: Door 5s]\n> Open = Open\n> Leave = Leave [timeout]')
+        const [speaking, plain, choice] = elements.map(element => cardFace(element, faceLabels))
+
+        expect(speaking).toEqual({ kind: 'page', number: '1', speaker: 'Ann', text: 'Hello.', staging: '◧ 1' })
+        expect(plain).toMatchObject({ kind: 'page', speaker: null, staging: null })
+        expect(choice).toMatchObject({ kind: 'choice', number: '3', heading: `${words.choiceOf({ decision: 'Door' })} · ⏱` })
+        expect(choice?.kind === 'choice' && choice.options.shown.map(option => option.text)).toEqual(['Open', 'Leave'])
+    })
+
+    it('shows a marker by its symbol and text', async () => {
+        const marker = required((await elementsOf('# One\nA.\n[ending: Home]'))[1])
+
+        expect(cardFace(marker, faceLabels)).toEqual({ kind: 'marker', symbol: '★', text: markerText(marker) })
+    })
+
+    it('opens a block on its branches, each coloured and named, listing what each holds in one line', async () => {
+        const block = await blockOf(`${DOOR}[if: Door is Open]\nIn.\n[ending: In]\n[else]\n[end]\nAfter.`)
+        const face = cardFace(block, faceLabels)
+        const ending = required(block.branches[0]?.elements[1])
+
+        if (face.kind !== 'open') {
+            throw new Error('Not open')
+        }
+        expect(face.title).toBe(words.block({ condition: 'if Door is Open' }))
+        expect(face.marks).toEqual(blockMarks(block, words))
+        expect(face.routes.map(route => [route.colour, route.name, route.empty])).toEqual([
+            ['colour-a', 'if Door is Open ★', null],
+            ['colour-b', 'else', words.nothing],
+        ])
+        expect(face.routes[0]?.minis.map(mini => [mini.kind, mini.number, mini.text])).toEqual([
+            ['card', '3a', 'In.'],
+            ['marker', null, `★ ${markerText(ending)}`],
+        ])
+    })
+
+    it('stacks a block past the limit, its kind, first branch, routes and pages summed up', async () => {
+        const block = await blockOf(`${DOOR}[if: Door is Open]\nIn.\nOn.\n[else]\nOut.\n[end]`)
+
+        expect(cardFace({ ...block, isCollapsed: true }, faceLabels)).toEqual({
+            kind: 'stack',
+            numbers: block.numbers,
+            title: words.collapsedBranches,
+            text: 'if Door is Open',
+            summary: `${words.routes({ count: 2 })} · 3 pages`,
+            marks: [],
+        })
     })
 })
 

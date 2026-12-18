@@ -72,9 +72,31 @@ describe('storyboard labels', () => {
 
         board.blockId.value = required(nodes().find(node => node.type === 'condition')).id
         await nextTick()
-        expect([chapterLabels, labels.toolbarLabels.value]).toEqual([
+        expect([chapterLabels, labels.toolbarLabels.value]).toMatchObject([
             { documentKind: text.chapter, textViewNote: text.textViewChapter },
             { documentKind: text.chapter, textViewNote: text.textViewBlock },
         ])
+    })
+
+    it('titles the chapters and scenes the toolbar\'s picker offers, an untitled chapter named so', async () => {
+        const { labels, context, common } = await storyboardOver('# One\nA.\n[play: Caught]\n# Scene: Caught\nStop.')
+
+        context.chapters.value = [...context.chapters.value, { ...required(context.chapters.value[0]), id: 'untitled', title: null }]
+        expect(labels.toolbarLabels.value.chapters.map(choice => choice.title)).toEqual(['One', common.untitledChapter])
+        expect(labels.toolbarLabels.value.scenes.map(choice => choice.title)).toEqual(['Caught'])
+    })
+
+    it('gives each card of the grid its words, the path its block titles, and the add button its place', async () => {
+        const { labels, board, nodes, text } = await storyboardOver(STORY)
+        const faces = (board.level.value?.lanes ?? []).flatMap(lane => lane.elements).map(labels.cardFaceOf)
+
+        expect(faces.map(face => face.kind)).toEqual(['page', 'choice', 'open', 'marker', 'page'])
+        expect(faces[0]).toMatchObject({ kind: 'page', speaker: 'Ann', text: 'Hello.' })
+        expect(faces[1]).toMatchObject({ kind: 'choice', heading: text.choiceOf({ decision: 'Door' }) })
+        expect(labels.addPageText.value).toBe(text.addPageAfter)
+
+        board.blockId.value = required(nodes().find(node => node.type === 'condition')).id
+        await nextTick()
+        expect(board.level.value?.path.map(labels.pathTitleOf)).toEqual([text.block({ condition: 'if Door is Left' })])
     })
 })

@@ -11,6 +11,7 @@ import { DEFAULT_SHORTCUTS } from '../../src/shortcuts/shortcuts'
 import { inScope } from '@cyberdeck/stage/testing'
 import { memoryProjectStore } from '../../src/platform/memoryProjectStore'
 import { messagesIn } from '../../src/i18n/messages'
+import { problemMessage } from '../../src/i18n/problemSentences'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const NOW = '2026-12-09T12:00:00.000Z'
@@ -106,6 +107,7 @@ export async function storyboardOver(storyText: string) {
         keysOf: () => 'Ctrl+V',
         messages: () => text,
         commonMessages: () => common,
+        describeProblem: problem => problemMessage(problem, 'en'),
         screen,
     }))
 

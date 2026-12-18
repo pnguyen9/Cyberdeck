@@ -1,8 +1,7 @@
 <script setup lang="ts">
-import type { ChapterDocument } from '@cyberdeck/core'
 import { ref } from 'vue'
 import type { ShortcutId } from '../shortcuts/shortcuts'
-import { documentTitle } from './storyboard/documentTitle'
+import type { DocumentChoice } from './storyboard/useStoryboardLabels'
 import type { StoryboardView } from './storyboard/storyboardTypes'
 import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
@@ -13,8 +12,9 @@ import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 defineProps<{
     chapterId: string
     isScene: boolean
-    chapters: readonly ChapterDocument[]
-    scenes: readonly ChapterDocument[]
+    /** The chapters and scenes the picker offers, titled as the editor shows them. */
+    chapters: readonly DocumentChoice[]
+    scenes: readonly DocumentChoice[]
     playedFrom: readonly { documentId: string; nodeId: string; title: string }[]
     view: StoryboardView
     /** A chapter or a scene, as the picker's label says. */
@@ -35,7 +35,6 @@ const emit = defineEmits<{
     changeBlockPageLimit: [limit: number]
 }>()
 const text = useCyberdeckMessages('storyboard')
-const common = useCyberdeckMessages('common')
 
 /**
  * The chapter picked, held only while it is passed on. The select's binding reads it, and that reading is what
@@ -70,7 +69,7 @@ function pickChapter(event: Event) {
                         v-for="candidate in chapters"
                         :key="candidate.id"
                         :value="candidate.id"
-                    >{{ documentTitle(candidate, false, common) }}</option>
+                    >{{ candidate.title }}</option>
                 </optgroup>
                 <optgroup
                     v-if="scenes.length > 0"
