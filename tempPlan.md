@@ -3634,3 +3634,31 @@ One line per task, added in the task's own commit.
 - Gate audit #14 done (this commit, five reviewers in parallel): stage clean; not clean elsewhere, tasks T1–T3
   recorded above (blank first loads in both apps' list screens, silent folder picks, two English core errors, a view
   picking its data source, read failures worded as writes). Next: T1–T3 in parallel, then gate audit #15.
+- T1–T3 done in parallel (2026-12-18); together: 2214 tests, lint 0 warnings, typecheck passes, 0 file and 0 folder
+  cycles in all five packages.
+  - T1 (d61859f, core + cyberdeck): `givenProjectName` refuses a blank name with `projectWithoutName` for new and
+    renamed projects (`rename` async); the scene-only replace-chapter import was reachable, now held by `canImport`;
+    14 core-only exports dropped from `index.ts`. editor-web passes. CHANGELOG (next release): « A project renamed
+    with an empty name is refused in the author's language; replacing a chapter with a text holding only scenes is
+    no longer offered. » / « Renommer un projet sans nom est refusé dans la langue de l'auteur ; remplacer un
+    chapitre par un texte qui ne contient que des scènes n'est plus proposé. »
+  - T2 (9c4c161, cyberdeck): `useProjectsScreen.load()` (`attempt(refresh)`, the folder read before the list);
+    thumbnails caught one by one; an unreadable cover shows none, `hasCover` keeps Remove. editor-web, editor-erase,
+    samples-new-project, project-from-game pass. CHANGELOG (next release): « Projects that cannot be read are said
+    instead of a blank screen; a picture or cover that cannot be read no longer hides the others or shows the
+    previous cover. » / « Les projets illisibles sont signalés au lieu d’un écran vide ; une image ou une couverture
+    illisible ne cache plus les autres et n’affiche plus l’ancienne couverture. »
+  - T3 (e338e58, datajack + desktop): profiles `load()` says a refused list and draws the screen, `openLast` leaves
+    the choice to it; `useNameAndFolder` takes `report`; `samples` in `LibrarySurroundings`; `notRead` for library
+    reads (desktop read invoke, IndexedDB by transaction mode); `checkDocument` moved to `desktop/src/files.ts`, used
+    by both apps' `writeChapter`. profiles-web, library-web, profiles-desktop, library-desktop,
+    library-per-profile-desktop pass. CHANGELOG (next release): « Datajack says why its profiles, a save folder or a
+    folder choice could not be read, instead of a blank or silent screen. When the library cannot be read, it now
+    says so, not that a game could not be stored. » / « Datajack dit pourquoi ses profils, un dossier de sauvegarde
+    ou le choix d’un dossier n’ont pas pu être lus, au lieu d’un écran vide ou muet. Quand la bibliothèque ne peut
+    pas être lue, il le dit, et non plus qu’un jeu n’a pas pu être enregistré. »
+  - For audit #15: a held import's summary gives no reason; `runImport` trusts the disabled button; unreadable
+    pictures and covers are not said (`ProjectModel` has no error channel outside changes); "No cover" for an
+    unreadable cover; the cover watcher has no stale-read guard; `LibraryNotStoredError` now also carries reads;
+    `useProfilesScreen` 248 lines of 250; the IndexedDB read/write split is tested only by library-web. Next: gate
+    audit #15.
