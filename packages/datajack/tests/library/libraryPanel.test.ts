@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { shallowRef } from 'vue'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { sampleGameId, type HowItRuns, type SampleIndexEntry, type SampleLoader } from '@cyberdeck/stage'
-import { libraryMessages } from '../../src/i18n/libraryMessages'
+import { messagesIn } from '../../src/i18n/messages'
 import type { InstallOutcome, LibraryEntry } from '../../src/model/gameLibrary'
 import { createSampleRecord } from '../../src/library/sampleRecord'
 import { useLibraryPanel, type CardKey } from '../../src/library/useLibraryPanel'
@@ -20,9 +20,9 @@ function key(name: string, modifiers: Partial<Pick<CardKey, 'altKey' | 'ctrlKey'
     return { ...pressed, preventDefault: () => { pressed.isTaken = true }, pressed }
 }
 
-/** Four games, in a grid of three columns. */
+/** Four games, in a grid of three columns, named in the order the library sorts them. */
 async function fourGames() {
-    const games = ['One', 'Two', 'Three', 'Four'].map(name => someGame(name))
+    const games = ['Alpha', 'Bravo', 'Charlie', 'Delta'].map(name => someGame(name))
     const library = await libraryOver(games)
     const ids = games.map(game => game.entry.id)
 
@@ -150,7 +150,8 @@ describe('the shelf of samples', () => {
             loadSample: options.loadSample ?? (() => Promise.resolve(new Uint8Array([1]))),
             profileId: () => ME,
             about: howItRuns === null ? null : { howItRuns, recheckNewVersion: () => checks.push('checked') },
-            messages: () => libraryMessages.en,
+            messages: () => messagesIn('en').library,
+            locale: () => 'en',
             describeError: errorText,
             refresh: () => {
                 refreshed.push('refreshed')
@@ -168,11 +169,11 @@ describe('the shelf of samples', () => {
             return Promise.resolve(outcome)
         })
 
-        expect(shelf.shelf.value.map(shelved => [shelved.state, shelved.buttonLabel])).toEqual([['add', libraryMessages.en.addToLibrary]])
+        expect(shelf.shelf.value.map(shelved => [shelved.state, shelved.buttonLabel])).toEqual([['add', messagesIn('en').library.addToLibrary]])
         const adding = shelf.add(sample)
 
         expect(shelf.loadingSampleId.value).toBe(sample.id)
-        expect(shelf.shelf.value.map(shelved => shelved.buttonLabel)).toEqual([libraryMessages.en.installing])
+        expect(shelf.shelf.value.map(shelved => shelved.buttonLabel)).toEqual([messagesIn('en').library.installing])
         await adding
         expect(shelf.loadingSampleId.value).toBeNull()
         expect(record.read(ME)).toEqual({ [sample.id]: sample.hash })
@@ -187,14 +188,14 @@ describe('the shelf of samples', () => {
 
         await shelf.add(sample)
         expect(record.read(ME)).toEqual({})
-        expect(shelf.shelf.value.map(shelved => shelved.buttonLabel)).toEqual([libraryMessages.en.addToLibrary])
+        expect(shelf.shelf.value.map(shelved => shelved.buttonLabel)).toEqual([messagesIn('en').library.addToLibrary])
     })
 
     it('words its button as an update for a sample in the library without the content built in', () => {
         const { shelf, entries } = shelfOver(() => Promise.resolve(outcome))
 
         entries.value = [{ ...someGame('Knee Deep').entry, id: sampleGameId(sample.id) }]
-        expect(shelf.shelf.value.map(shelved => [shelved.state, shelved.buttonLabel])).toEqual([['update', libraryMessages.en.updateSample]])
+        expect(shelf.shelf.value.map(shelved => [shelved.state, shelved.buttonLabel])).toEqual([['update', messagesIn('en').library.updateSample]])
     })
 
     it('asks the host for a new version when a sample cannot be loaded from it', async () => {

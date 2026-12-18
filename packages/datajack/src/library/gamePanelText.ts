@@ -1,13 +1,15 @@
-import type { ErasedData } from '@cyberdeck/stage'
-import type { LibraryMessages } from '../i18n/libraryMessages'
+import type { ErasedData, Locale } from '@cyberdeck/stage'
+import { listText } from '@cyberdeck/stage/listText'
+import type { Messages } from '../i18n/messages'
 import type { LibraryCard } from './libraryCards'
 import type { QuestionAction } from './questionAction'
 
 /** The library's messages that word a game's panel. */
 export type PanelWords = Pick<
-    LibraryMessages,
+    Messages['library'],
     | 'chapterCount'
     | 'someChapters'
+    | 'someChaptersMissing'
     | 'endingsReached'
     | 'illustrationsSeen'
     | 'confirmRemove'
@@ -25,26 +27,33 @@ export type PanelWords = Pick<
  * are, with the titles of those missing), then the endings reached and the illustrations seen, for a game
  * that has some.
  */
-export function chaptersLine(card: LibraryCard, words: PanelWords): string {
-    const chapters = card.installedCount === card.listedCount
-        ? words.chapterCount(card.installedCount)
-        : words.someChapters(card.installedCount, card.listedCount, card.missing)
+export function chaptersLine(card: LibraryCard, words: PanelWords, locale: Locale): string {
     const { endingCount, illustrationCount } = card.entry
 
     return [
-        chapters,
-        ...endingCount > 0 ? [words.endingsReached(card.endingsReached, endingCount)] : [],
-        ...illustrationCount > 0 ? [words.illustrationsSeen(card.illustrationsSeen, illustrationCount)] : [],
+        chaptersOf(card, words, locale),
+        ...endingCount > 0 ? [words.endingsReached({ reached: card.endingsReached, total: endingCount })] : [],
+        ...illustrationCount > 0 ? [words.illustrationsSeen({ seen: card.illustrationsSeen, total: illustrationCount })] : [],
     ].join(' · ')
+}
+
+/** A game's chapters: their count when all are installed, else how many are, with the titles of those missing. */
+function chaptersOf(card: LibraryCard, words: PanelWords, locale: Locale): string {
+    if (card.installedCount === card.listedCount) return words.chapterCount({ count: card.installedCount })
+    const counts = { installed: card.installedCount, total: card.listedCount }
+
+    return card.missing.length === 0
+        ? words.someChapters(counts)
+        : words.someChaptersMissing({ ...counts, missing: listText(card.missing, locale), missingCount: card.missing.length })
 }
 
 /** What a panel asks before what cannot be undone. */
 export function questionText(question: QuestionAction, gameName: string, words: PanelWords): string {
     switch (question) {
         case 'remove':
-            return words.confirmRemove(gameName)
+            return words.confirmRemove({ gameName })
         case 'erase':
-            return words.confirmEraseGame(gameName)
+            return words.confirmEraseGame({ gameName })
         case 'restart':
             return words.confirmStartOver
     }

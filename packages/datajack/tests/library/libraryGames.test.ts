@@ -1,10 +1,13 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { stopScopes } from '@cyberdeck/stage/testing'
-import { describeLibraryStatus, libraryMessages } from '../../src/i18n/libraryMessages'
+import { describeLibraryStatus } from '../../src/i18n/librarySentences'
+import { messagesIn } from '../../src/i18n/messages'
 import { droppedSave, gameLanguage, libraryCard, readSaveOrProgress, resumeLanguage } from '../../src/library/libraryCards'
 import { PROGRESS_FILE_KEPT_MILLISECONDS } from '../../src/library/useLibraryGames'
 import { archiveOf, libraryOver, memorySaveStore, settle, someGame, textFile } from './libraryHarness'
+
+const text = messagesIn('en').library
 
 afterEach(stopScopes)
 
@@ -71,9 +74,17 @@ describe('the library\'s games', () => {
         await library.saveStore.value.write(letter.entry.id, 'auto', letter.save())
         await library.saveStore.value.writeProgress(harbour.entry.id, { ...harbour.emptyProgress(), language: 'fr' })
         await library.games.refresh()
-        expect(library.games.cards.value.map(card => card.autosave?.game.id ?? null)).toEqual([letter.entry.id, null])
-        expect(library.games.cards.value.map(card => card.language)).toEqual(['en', 'fr'])
+        // The cards by name: Harbour, then The Letter.
+        expect(library.games.cards.value.map(card => card.autosave?.game.id ?? null)).toEqual([null, letter.entry.id])
+        expect(library.games.cards.value.map(card => card.language)).toEqual(['fr', 'en'])
         expect(library.games.isLoaded.value).toBe(true)
+    })
+
+    it('lists the games by name, as Datajack\'s language sorts words', async () => {
+        const library = await libraryOver(['Zone', 'écho', 'Echo', 'abri'].map(name => someGame(name)))
+
+        // Not by code units, which would put capitals first and accented letters last.
+        expect(library.games.cards.value.map(card => card.entry.name)).toEqual(['abri', 'Echo', 'écho', 'Zone'])
     })
 
     it('reads the library again when another profile\'s saves come in', async () => {
@@ -95,14 +106,14 @@ describe('the library\'s games', () => {
         const installing = library.games.install([archiveOf(letter), archiveOf(new Error('broken'), 'bad.zip'), archiveOf(harbour)])
 
         expect(library.games.isInstalling.value).toBe(true)
-        expect(library.games.addGameLabel.value).toBe(libraryMessages.en.installing)
+        expect(library.games.addGameLabel.value).toBe(text.installing)
         await installing
         expect(library.games.isInstalling.value).toBe(false)
-        expect(library.games.addGameLabel.value).toBe(libraryMessages.en.addGame)
+        expect(library.games.addGameLabel.value).toBe(text.addGame)
         expect(library.games.statusText.value).toBe('The Letter 1.0 installed. Harbour 1.0 installed.')
         expect(library.games.problem.value).toMatchObject({ kind: 'fileFailed', fileName: 'bad.zip', isProfileFile: false })
         expect(library.games.problemText.value).toBe('bad.zip: broken')
-        expect(library.games.entries.value.map(entry => entry.name)).toEqual(['The Letter', 'Harbour'])
+        expect(library.games.entries.value.map(entry => entry.name)).toEqual(['Harbour', 'The Letter'])
     })
 
     it('tells nothing installed when every archive failed, and installs nothing when none is given', async () => {
@@ -327,7 +338,7 @@ describe('erasing and removing the library\'s games', () => {
         library.pinDone(null)
         await settle()
         expect(await library.saveStore.value.read(letter.entry.id, 'auto')).toBeNull()
-        expect(describeLibraryStatus({ kind: 'erasedAll', withSaves: true }, libraryMessages.en)).toBe(libraryMessages.en.erasedWithSaves)
+        expect(describeLibraryStatus({ kind: 'erasedAll', withSaves: true }, { text, locale: 'en' })).toBe(text.erasedWithSaves)
     })
 
     it('tells what the PIN dialog said, clearing what went wrong', async () => {

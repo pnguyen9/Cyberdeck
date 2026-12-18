@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import type { SaveData } from '@cyberdeck/core'
-import { renderedElements, useMessages, type ErasedData } from '@cyberdeck/stage'
-import { useTemplateRef } from 'vue'
-import { libraryMessages } from '../i18n/libraryMessages'
+import { renderedElements, useLocale, type ErasedData } from '@cyberdeck/stage'
+import { computed, useTemplateRef } from 'vue'
+import { progressFileName } from '../i18n/librarySentences'
+import { useDatajackMessages } from '../i18n/messages'
 import ActionRow from '../components/ActionRow.vue'
 import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
 import { chaptersLine, eraseChoices, questionText, startLabel } from './gamePanelText'
@@ -35,7 +36,9 @@ const emit = defineEmits<{
     settings: []
 }>()
 
-const text = useMessages(libraryMessages)
+const locale = useLocale()
+const messages = useDatajackMessages()
+const text = computed(() => messages.value.library)
 /** The buttons that ask a question, by the question. */
 const askingButtons = renderedElements(HTMLElement)
 const questionAsked = useTemplateRef<InstanceType<typeof ConfirmationQuestion>>('questionAsked')
@@ -78,7 +81,7 @@ defineExpose({
                 >{{ language.name }}</option>
             </select>
         </label>
-        <p class="chapters">{{ chaptersLine(card, text) }}</p>
+        <p class="chapters">{{ chaptersLine(card, text, locale) }}</p>
 
         <ConfirmationQuestion
             v-if="question !== null"
@@ -139,7 +142,7 @@ defineExpose({
                 v-if="hasProgress"
                 class="link-button"
                 href="#"
-                :download="text.progressFileName(card.entry.name)"
+                :download="progressFileName(card.entry.name, text)"
                 @click="emit('progressFile', $event)"
             >{{ text.progressToFile }}</a>
             <button

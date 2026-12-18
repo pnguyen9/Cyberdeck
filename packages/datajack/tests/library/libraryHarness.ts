@@ -12,7 +12,7 @@ import {
 import { createStorageSaveStore, type SaveStore } from '@cyberdeck/stage'
 import { nextTick, shallowRef } from 'vue'
 import { createFakeTimers, inScope } from '@cyberdeck/stage/testing'
-import { libraryMessages } from '../../src/i18n/libraryMessages'
+import { messagesIn } from '../../src/i18n/messages'
 import type { GameLibrary, InstallOutcome, LibraryEntry } from '../../src/model/gameLibrary'
 import type { LibraryScreen } from '../../src/library/libraryScreen'
 import { createOpenGameMemory } from '../../src/library/openGameMemory'
@@ -171,7 +171,7 @@ export async function libraryOver(known: readonly SomeGame[], options: { install
         profile: () => ({ id: ME, name: 'Sam' }),
         locks: { isLocked: profileId => lockedIds.has(profileId) },
         locale: () => 'en',
-        messages: () => libraryMessages.en,
+        messages: () => messagesIn('en').library,
         describeError: errorText,
         play: (story, resumeFrom) => played.push({ story, resumeFrom }),
         showMap: story => shown.push({ story, view: 'map' }),

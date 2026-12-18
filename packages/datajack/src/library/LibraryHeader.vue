@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { AppLookButton, LanguageSelect, useMessages, type LanguageChoice } from '@cyberdeck/stage'
-import { libraryMessages } from '../i18n/libraryMessages'
+import { computed } from 'vue'
+import { useDatajackMessages } from '../i18n/messages'
 import { pinMessages } from '../i18n/pinMessages'
 import LockIcon from '../profiles/LockIcon.vue'
 
@@ -9,7 +10,8 @@ defineProps<{ profileName: string; hasPin: boolean }>()
 const languageChoice = defineModel<LanguageChoice>('languageChoice', { required: true })
 const emit = defineEmits<{ settings: []; pin: []; switchProfile: [] }>()
 
-const text = useMessages(libraryMessages)
+const messages = useDatajackMessages()
+const text = computed(() => messages.value.library)
 const pinText = useMessages(pinMessages)
 </script>
 

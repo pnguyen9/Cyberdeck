@@ -49,7 +49,8 @@ describe('profile transfers', () => {
 
         expect(outcome.profile.id).not.toBe(pascal.id)
         expect((await home.store.list()).profiles.map(profile => profile.name)).toEqual(['Pascal', 'Pascal 2'])
-        expect((await home.library.list(pascal.id)).map(entry => entry.name)).toEqual(['Other', 'The Letter'])
+        expect((await home.library.list(pascal.id)).map(entry => entry.name)).toEqual(expect.arrayContaining(['Other', 'The Letter']))
+        expect(await home.library.list(pascal.id)).toHaveLength(2)
         expect((await home.library.list(outcome.profile.id)).map(entry => entry.name)).toEqual(['The Letter'])
         expect([home.locks.isLocked(pascal.id), home.locks.isLocked(outcome.profile.id)]).toEqual([true, true])
     })

@@ -4,7 +4,7 @@ import { archiveProblemText } from '@cyberdeck/stage/archiveMessages'
 import { LibraryBlockedError, LibraryNotStoredError, type LibraryNotStoredCode } from '../model/gameLibrary'
 import { ProfileFileError, type ProfileFileProblem } from '../model/profileFile'
 import { ProfileFilesError, ProfilesNotKeptError, type ProfileFilesCode } from '../model/profileStore'
-import { libraryMessages } from './libraryMessages'
+import { messagesIn } from './messages'
 import { profileMessages } from './profileMessages'
 
 /** Another Datajack tab, from before the library changed shape, keeps it from opening. */
@@ -53,7 +53,7 @@ function profileFileMessage(problem: ProfileFileProblem, locale: Locale): string
         case 'notProfile':
             return text.notProfileFile
         case 'isGame':
-            return text.gameNotProfile(libraryMessages[locale].addGame)
+            return text.gameNotProfile(messagesIn(locale).library.addGame)
         case 'newerFormat':
             return text.newerProfileFile
         case 'damaged':

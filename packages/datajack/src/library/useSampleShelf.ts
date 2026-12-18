@@ -3,9 +3,10 @@
  * updating one, and what its card says of it after.
  */
 
-import { isHosted, type HowItRuns, type SampleIndexEntry, type SampleLoader } from '@cyberdeck/stage'
+import { isHosted, type HowItRuns, type Locale, type SampleIndexEntry, type SampleLoader } from '@cyberdeck/stage'
 import { computed, nextTick, ref, shallowReadonly, shallowRef, type Ref } from 'vue'
-import { describeSampleReport, type LibraryMessages } from '../i18n/libraryMessages'
+import { describeSampleReport } from '../i18n/librarySentences'
+import type { Messages } from '../i18n/messages'
 import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
 import type { SampleReport } from '../model/libraryReports'
 import type { LibraryScreen } from './libraryScreen'
@@ -25,7 +26,9 @@ export interface SampleShelfDependencies {
      * Null when nothing tells.
      */
     about: { howItRuns: HowItRuns; recheckNewVersion: () => void } | null
-    messages: () => LibraryMessages
+    messages: () => Messages['library']
+    /** Datajack's language, which lists of chapters are joined in. */
+    locale: () => Locale
     describeError: (error: unknown) => string
     refresh: () => Promise<void>
     screen: Pick<LibraryScreen, 'focusSampleReport'>
@@ -71,7 +74,7 @@ export function useSampleShelf(dependencies: SampleShelfDependencies) {
 
         return last === null ? null : {
             sampleId: last.sampleId,
-            text: describeSampleReport(last, messages(), describeError),
+            text: describeSampleReport(last, { text: messages(), locale: dependencies.locale() }, describeError),
             isError: last.kind !== 'installed',
             notLoaded: last.kind === 'notLoaded',
         }

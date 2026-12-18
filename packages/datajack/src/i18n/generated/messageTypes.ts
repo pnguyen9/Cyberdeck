@@ -26,10 +26,160 @@ export interface Messages {
     }
     /** What a phone or a tablet is asked as a game plays. */
     readonly landscape: {
+        /** Covering the game on a device held upright. */
         readonly turn: string
+        /** In a box over the game held sideways, when the browser offers full screen. */
         readonly fullscreenOffer: string
+        /** The button turning full screen on. */
         readonly playFullscreen: string
+        /** The button closing the request or the offer for this game. */
         readonly notNow: string
+    }
+    /** The library of installed games, the first screen once a profile is open. */
+    readonly library: {
+        /** Beside the profile's name in the library's header: back to the profiles screen. */
+        readonly switchProfile: string
+        /** A button opening Datajack's settings, or a game's own. */
+        readonly settings: string
+        /** The label of the interface language menu in the header. */
+        readonly language: string
+        /** On the add button, or a sample's, while games install. */
+        readonly installing: string
+        /** The button choosing a game's file to install; also named in a profile-file problem. */
+        readonly addGame: string
+        /** The button choosing a save or a game's progress file to load. */
+        readonly loadSave: string
+        /** Under the add buttons. {game} and {save} are the file extensions of a game and of a save, shown as code. */
+        readonly dropHint: (parameters: { readonly game: string | number; readonly save: string | number }) => string
+        /** The heading of the grid of installed games. */
+        readonly yourGames: string
+        /** Read out with each game's card: the grid is one stop for Tab. */
+        readonly gameKeys: string
+        /** In place of the grid while no game is installed. {extension} is a game file's extension, shown as code. */
+        readonly noGames: (parameters: { readonly extension: string | number }) => string
+        /** An item of a list of chapters installed or updated, for those without a title; {count} is at least 1. */
+        readonly untitledChapters: (parameters: { readonly count: number }) => string
+        /** On a game's panel, when every chapter is installed. */
+        readonly chapterCount: (parameters: { readonly count: number }) => string
+        /** On a game's panel, when only some of its chapters are installed and none is missing from the archive. */
+        readonly someChapters: (parameters: { readonly installed: number; readonly total: number }) => string
+        /** On a game's panel, when only some of its chapters are installed; {missing} lists the titles of the others, {missingCount} how many there are. */
+        readonly someChaptersMissing: (parameters: { readonly installed: number; readonly total: number; readonly missingCount: number; readonly missing: string | number }) => string
+        /** On a game's panel, after its chapters, for a game with endings. */
+        readonly endingsReached: (parameters: { readonly reached: number; readonly total: number }) => string
+        /** On a game's panel, after its chapters, for a game with illustrations. */
+        readonly illustrationsSeen: (parameters: { readonly seen: number; readonly total: number }) => string
+        /** Asked before a game leaves the library. */
+        readonly confirmRemove: (parameters: { readonly gameName: string | number }) => string
+        /** The button removing a game, and the answer confirming it. */
+        readonly remove: string
+        /** The button asking what to erase of a game's saves and progress. */
+        readonly eraseGameData: string
+        /** Asked before erasing a game's saves or progress; the answers follow. */
+        readonly confirmEraseGame: (parameters: { readonly gameName: string | number }) => string
+        /** An answer to the erase question: the game's progress. */
+        readonly eraseProgress: string
+        /** An answer to the erase question: the game's saves. */
+        readonly eraseSaves: string
+        /** An answer to the erase question: the saves and the progress. */
+        readonly eraseBoth: string
+        /** Once a game's saves and progress are erased. */
+        readonly erasedSavesAndProgress: (parameters: { readonly gameName: string | number }) => string
+        /** Once a game's saves are erased. */
+        readonly erasedSaves: (parameters: { readonly gameName: string | number }) => string
+        /** Once a game's progress is erased. */
+        readonly erasedProgress: (parameters: { readonly gameName: string | number }) => string
+        /** The answer leaving a question without doing anything. */
+        readonly cancel: string
+        /** At the foot of the library: the button asking to erase every game. */
+        readonly eraseAll: string
+        /** Asked before every game of the profile's library is erased; the answers follow. */
+        readonly confirmErase: string
+        /** An answer to erasing the library: the games only. */
+        readonly eraseGames: string
+        /** An answer to erasing the library: the games with their saves and progress. */
+        readonly eraseGamesAndSaves: string
+        /** Once every game is erased, saves and progress kept. */
+        readonly erased: string
+        /** Once every game is erased, with the saves and progress. */
+        readonly erasedWithSaves: string
+        /** Asked before a new game replaces the autosave. */
+        readonly confirmStartOver: string
+        /** The answer starting a new game over the autosave. */
+        readonly startOver: string
+        /** On a game's panel: resumes from the autosave. */
+        readonly continue: string
+        /** On a game's panel: starts a game never played. */
+        readonly play: string
+        /** The label of the menu choosing the language a game is played in. */
+        readonly storyLanguage: string
+        /** On a game's panel: starts again from the beginning. */
+        readonly newGame: string
+        /** On a game's panel: opens the game's map. */
+        readonly map: string
+        /** On a game's panel: opens the game's gallery. */
+        readonly gallery: string
+        /** On a game's panel: shows the game's credits. */
+        readonly credits: string
+        /** Once a game has left the library. */
+        readonly removed: (parameters: { readonly gameName: string | number }) => string
+        /** A file dropped or chosen that could not be installed or loaded; {error} says why. */
+        readonly fileError: (parameters: { readonly fileName: string | number; readonly error: string | number }) => string
+        /** Why a profile file dropped on the library is not installed. */
+        readonly profileNotGame: string
+        /** A game that could not be opened to play; {error} says why. */
+        readonly cannotOpen: (parameters: { readonly gameName: string | number; readonly error: string | number }) => string
+        /** A file loaded as a save that is neither a save nor a progress file. */
+        readonly notASave: (parameters: { readonly fileName: string | number }) => string
+        /** On a game's panel: downloads the game's progress as a file. */
+        readonly progressToFile: string
+        /** The name of the downloaded progress file; {extension} is the save files' extension. */
+        readonly progressFileName: (parameters: { readonly gameName: string | number; readonly extension: string | number }) => string
+        /** Once a progress file is loaded. */
+        readonly progressLoaded: (parameters: { readonly gameName: string | number }) => string
+        /** When a game's progress could not be kept. */
+        readonly progressNotWritten: (parameters: { readonly gameName: string | number }) => string
+        /** A progress file loaded for a game that is not installed. */
+        readonly progressOfGameNotInstalled: (parameters: { readonly fileName: string | number; readonly gameName: string | number }) => string
+        /** A save loaded for a game that is not installed. */
+        readonly gameNotInstalled: (parameters: { readonly fileName: string | number; readonly gameName: string | number }) => string
+        /** What installing an archive did. {name} is the game's name followed by its release. */
+        readonly install: {
+            /** A game new to the library. */
+            readonly installed: (parameters: { readonly name: string | number }) => string
+            /** Chapters added to a game, said inside install.changed or install.olderChanged. {chapters} lists them; {opening} is article when the list starts with the word that opens untitledChapters for one chapter, title otherwise: French writes « d’ » rather than « de » before « un ». */
+            readonly added: (parameters: { readonly opening: "article" | "title"; readonly chapters: string | number }) => string
+            /** Chapters updated, as install.added says. */
+            readonly updated: (parameters: { readonly opening: "article" | "title"; readonly chapters: string | number }) => string
+            /** Chapters added and others updated, as install.added says for each list. */
+            readonly addedAndUpdated: (parameters: { readonly addedOpening: "article" | "title"; readonly added: string | number; readonly updatedOpening: "article" | "title"; readonly updated: string | number }) => string
+            /** An archive holding nothing the library lacks. */
+            readonly nothingNew: (parameters: { readonly name: string | number }) => string
+            /** An archive that added or updated chapters; {changes} is install.added, install.updated or install.addedAndUpdated. */
+            readonly changed: (parameters: { readonly name: string | number; readonly changes: string | number }) => string
+            /** An archive older than the release installed, with nothing to add. */
+            readonly olderNothing: (parameters: { readonly gameName: string | number; readonly release: string | number }) => string
+            /** An archive older than the release installed that still added chapters; {changes} as in install.changed. */
+            readonly olderChanged: (parameters: { readonly gameName: string | number; readonly release: string | number; readonly changes: string | number }) => string
+        }
+        /** The heading of the shelf of samples built into Datajack. */
+        readonly samples: string
+        /** Under the samples' heading. */
+        readonly samplesIntro: string
+        /** A sample's button, while it is not in the library. */
+        readonly addToLibrary: string
+        /** On a sample already in the library. */
+        readonly inYourLibrary: string
+        /** A sample's button, when it changed since it was added. */
+        readonly updateSample: string
+        /** On a sample that changed since it was added. */
+        readonly sampleChanged: string
+        /** A sample whose files could not be loaded, built into the desktop application. */
+        readonly sampleNotLoaded: (parameters: { readonly name: string | number }) => string
+        /** A sample whose files could not be loaded from the web. */
+        readonly sampleNotLoadedOnline: (parameters: { readonly name: string | number }) => string
+        /** A sample added again, the library already holding its release. */
+        readonly sampleUpToDate: (parameters: { readonly name: string | number }) => string
     }
 }
 

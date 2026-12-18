@@ -195,10 +195,11 @@ export class GameLibrary {
         this.options.adopted?.(profileIds)
     }
 
-    /** The games of the profile's library. */
+    /** The games of the profile's library, in no particular order: the library screen sorts them in Datajack's language. */
     async list(profileId: string): Promise<LibraryEntry[]> {
         const manifests = await this.manifestsOf(profileId)
-        const entries = await Promise.all(manifests.map(async ({ project, release, chapters, assetFiles }): Promise<LibraryEntry> => {
+
+        return Promise.all(manifests.map(async ({ project, release, chapters, assetFiles }): Promise<LibraryEntry> => {
             const coverFile = project.details.coverAssetId === null ? undefined : assetFiles[project.details.coverAssetId]
 
             return {
@@ -214,8 +215,6 @@ export class GameLibrary {
                 chapters,
             }
         }))
-
-        return entries.sort((first, second) => first.name.localeCompare(second.name))
     }
 
     /** The identifiers and names of the profile's games, without what showing them needs. */

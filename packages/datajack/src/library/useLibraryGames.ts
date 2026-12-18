@@ -5,9 +5,10 @@
  */
 
 import { emptyProgressOf, mergeProgress, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
-import { AUTOSAVE_SLOT, type ErasedData, type SaveFiles, type SaveStore, type Scheduler } from '@cyberdeck/stage'
+import { AUTOSAVE_SLOT, type ErasedData, type Locale, type SaveFiles, type SaveStore, type Scheduler } from '@cyberdeck/stage'
 import { computed, ref, shallowReadonly, shallowRef, watch } from 'vue'
-import { describeLibraryProblem, describeLibraryStatus, type LibraryMessages } from '../i18n/libraryMessages'
+import { describeLibraryProblem, describeLibraryStatus } from '../i18n/librarySentences'
+import type { Messages } from '../i18n/messages'
 import { isProfileFile } from '../model/profileFile'
 import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
 import { droppedSave, gameLanguage, libraryCard, readSaveOrProgress, resumeLanguage } from './libraryCards'
@@ -24,9 +25,9 @@ export interface LibraryGamesDependencies {
     library: () => Pick<GameLibrary, 'list' | 'install' | 'open' | 'remove' | 'removeAll'>
     saveStore: () => SaveStore
     profileId: () => string
-    /** Datajack's language, which a game plays in when it has it and the profile picked none. */
-    locale: () => string
-    messages: () => LibraryMessages
+    /** Datajack's language, which a game plays in when it has it and the profile picked none, and the games are sorted in. */
+    locale: () => Locale
+    messages: () => Messages['library']
     describeError: (error: unknown) => string
     /** Runs an action on the profile's saves or progress: at once, or once the profile's PIN is entered. */
     withPin: (action: () => unknown) => void
@@ -42,7 +43,14 @@ export type LibraryGames = ReturnType<typeof useLibraryGames>
 
 export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     const { library, saveStore, profileId, locale, messages, describeError, files, scheduler } = dependencies
-    const entries = shallowRef<LibraryEntry[]>([])
+    /** The games as the library lists them. */
+    const listed = shallowRef<LibraryEntry[]>([])
+    /** The games by name, in the order of Datajack's language. */
+    const entries = computed(() => {
+        const collator = new Intl.Collator(locale())
+
+        return [...listed.value].sort((first, second) => collator.compare(first.name, second.name))
+    })
     const autosaves = shallowRef<ReadonlyMap<string, SaveData>>(new Map())
     const progressByGame = shallowRef<ReadonlyMap<string, ProgressData>>(new Map())
     const isLoaded = ref(false)
@@ -58,7 +66,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
 
     const languageOf = (entry: LibraryEntry) => gameLanguage(entry, progressByGame.value.get(entry.id)?.language, locale())
     /** What went well, worded for the player. */
-    const statusText = computed(() => status.value === null ? null : describeLibraryStatus(status.value, messages()))
+    const statusText = computed(() => status.value === null ? null : describeLibraryStatus(status.value, { text: messages(), locale: locale() }))
     /** What went wrong, worded for the player. */
     const problemText = computed(() => problem.value === null ? null : describeLibraryProblem(problem.value, messages(), describeError))
     /** The add button's words: they wait while games install. */
@@ -68,7 +76,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
 
     async function refresh() {
         try {
-            entries.value = await library().list(profileId())
+            listed.value = await library().list(profileId())
             const found = await Promise.all(
                 entries.value.map(async entry => [entry.id, await saveStore().read(entry.id, AUTOSAVE_SLOT)] as const),
             )
@@ -317,7 +325,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     }
 
     return {
-        entries: shallowReadonly(entries),
+        entries,
         progressByGame: shallowReadonly(progressByGame),
         cards,
         isLoaded: shallowReadonly(isLoaded),

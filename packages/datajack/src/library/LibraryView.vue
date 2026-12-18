@@ -5,19 +5,21 @@ import {
     NewVersionBar,
     SampleNotLoadedNote,
     SampleCard,
+    StyledMessage,
+    code,
     renderedElements,
+    styledMessage,
     useAboutApp,
     useLocale,
-    useMessages,
     usePlayerSurroundings,
     type LanguageChoice,
     type SampleLoader,
     type SaveStore,
 } from '@cyberdeck/stage'
-import { onMounted, useTemplateRef } from 'vue'
+import { computed, onMounted, useTemplateRef } from 'vue'
 import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
 import { describeError } from '../i18n/errorMessages'
-import { libraryMessages } from '../i18n/libraryMessages'
+import { useDatajackMessages } from '../i18n/messages'
 import { usePageTime } from '../ports/pageTime'
 import PinDialog from '../profiles/PinDialog.vue'
 import type { ProfileLocks } from '../model/profileLocks'
@@ -59,7 +61,11 @@ const emit = defineEmits<{
 }>()
 
 const locale = useLocale()
-const text = useMessages(libraryMessages)
+const messages = useDatajackMessages()
+const text = computed(() => messages.value.library)
+/** The hint under the add buttons and the empty library's sentence, each file extension shown as code. */
+const dropHint = computed(() => styledMessage(text.value.dropHint, { game: code(GAME_FILE_EXTENSION), save: code(SAVE_FILE_EXTENSION) }))
+const noGames = computed(() => styledMessage(text.value.noGames, { extension: code(GAME_FILE_EXTENSION) }))
 const errorText = (error: unknown) => describeError(error, locale.value)
 
 const gameGrid = useTemplateRef<InstanceType<typeof LibraryGameGrid>>('gameGrid')
@@ -160,10 +166,10 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
                 >
                 {{ text.loadSave }}
             </label>
-            <span
+            <StyledMessage
                 class="hint"
-            >{{ text.dropHint.beforeGame }}<code>{{ GAME_FILE_EXTENSION }}</code>{{
-                text.dropHint.beforeSave }}<code>{{ SAVE_FILE_EXTENSION }}</code>{{ text.dropHint.after }}</span>
+                v-bind="dropHint"
+            />
         </div>
         <p
             v-if="statusText !== null"
@@ -180,7 +186,7 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
             v-if="isLoaded && cards.length === 0"
             class="empty"
         >
-            {{ text.noGames.before }}<code>{{ GAME_FILE_EXTENSION }}</code>{{ text.noGames.after }}
+            <StyledMessage v-bind="noGames" />
         </p>
 
         <LibraryGameGrid
