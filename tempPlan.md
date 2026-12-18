@@ -4042,3 +4042,9 @@ One line per task, added in the task's own commit.
   forms fail). The compiler writes no section types or `sectionLoaders` for a package without sections (fixture
   output unchanged, test added); `MIGRATED_PACKAGES` dropped; CLAUDE.md lint list updated. Tests, typecheck, lint 0,
   `npm run messages` leaves no diff, checks library-web, editor-web, french pass. Nothing user-visible.
+- W4 done (2026-12-18, 73ac799): `memoryProjectStore` in cyberdeck `src/platform/`, entry
+  `@cyberdeck/cyberdeck/sampleBuilding`; `scripts/samples/sampleArchives.ts` imports it and `@cyberdeck/stage/samples`,
+  no relative reach into `src/` or `tests/`; Knee-Deep's earlier names in `docs/sample/knee-deep/previous-names.json`;
+  history comments gone; the 9 archives byte-identical before and after. Tests, typecheck, lint 0, checks
+  samples-shelf, sample-knee-deep pass. Left: root `sampleBuild.ts` imports `./packages/stage/src/app/samples`
+  (for audit #2). Core lane W1–W5 complete.
