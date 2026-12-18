@@ -3813,3 +3813,19 @@ One line per task, added in the task's own commit.
   hand `no-undef` run and fixed). Left long: checkReferences' `it.each` table (157, one subject).
   `eslint/sizes.mjs`: `max-lines-per-function` 160 for tests and checks. Merged with B5: lint 0 warnings + 0 cycles,
   typecheck, 2220 + 7 tests (same count as before); the 10 changed checks pass. Next: `/simplify` over phase B, then C.
+- `/simplify` over phase B done (2026-12-18), four reviewers (reuse, simplification, efficiency, altitude), two fix
+  commits. d2986a3: atob/btoa allowed as pure (the hand-written `model/base64.ts` removed, PIN locks use them again);
+  the screens' global ban derived from the host globals minus an allowlist (URL, AbortController, TextEncoder/Decoder,
+  atob/btoa, Element, HTMLElement, HTMLInputElement, HTMLSelectElement, SVGElement), so Audio, Image, FileReader,
+  Worker, WebSocket… are caught outside `platform/`; the large lists moved out of rule options into
+  `local/no-host-globals` (`eslint/noHostGlobals.mjs`, option = area), config computation 1.5 s → 0.5 s;
+  `scripts/repositoryLayout.mjs` shares the root, source folders and code-file test; package imports derived from the
+  manifests; `pureRules` shared; cycle script resolves against the collected files. 89162cc: core `format/tags.ts`
+  (`TAG_KEYWORDS`, `tagText`) used by core's reader and writers and by the app's syntax examples, which left the
+  message files; drop examples one locale-free constant; `FONT_EXTENSIONS` from core; `CodeList.vue`; datajack
+  `shared/saveFiles.ts` `SAVE_FILE_EXTENSION`; « endings reached » only in `storyMessages`; check steps take their
+  helper bags whole, `pinHint` in the harness. Visible: the title-card example reads `[style: chapter title = …]` in
+  lower case, like the reserved name beside it. Skipped: moving the layer bans from ESLint into the cycle script,
+  so dynamic imports are checked too and config load drops another ~0.4 s (a redesign; for the final architecture
+  audit); `archive/mediaTypes.ts` keeps its own font entries (node16 subpath). Lint 0/0 + cycles, typecheck, 2217 +
+  7 tests, 23 browser checks pass. Next: C.
