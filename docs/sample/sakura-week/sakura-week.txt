@@ -16,6 +16,7 @@
 [decision multi: Visited = Library | Clubroom | Shop | Riverbank]
 [decision: Stall = Takoyaki | Goldfish | Dither]
 [decision: Evening = Mika | Sota | Hayashi | Mochi | Everyone | Alone]
+[decision: Pick = One | Two | Three]
 [decision multi: SotaSeen = One | Two | Three]
 [decision multi: MikaSeen = One | Two | Three]
 [decision multi: HayashiSeen = One | Two | Three]
@@ -24,7 +25,6 @@
 [counter: Day = 0]
 [counter: Slots = 0]
 [counter: Weather = 0]
-[counter: Pick = 0]
 [counter: MikaBond = 0]
 [counter: SotaBond = 0]
 [counter: HayashiBond = 0]
@@ -401,7 +401,6 @@ You close your eyes. Somewhere, very far away, a firework test goes off, a soft 
 [music: festival]
 [bg: bedroom]
 Saturday.
-[set: Raining = No]
 [fade in: 1.5s]
 Not a single cloud. The weather itself seems to have been told about the festival.
 — Mom: {Hero}! Arms up, don't wriggle!
@@ -453,8 +452,6 @@ You write a good week and tie it to a branch. It already feels granted.
 You write better folding and tie it beside a crane that looks suspiciously expert.
 [else if: Wish is Secret]
 You write your secret and tie it to the farthest branch. Nobody will ever read it, but the tree knows.
-[else]
-You write the first wish that comes to mind and tie it on. The cranes sway as if they approve.
 [end]
 [exit: sota]
 [else]
@@ -748,26 +745,15 @@ They hang in the window light like a slow, silent waterfall of colour.
 [if: SotaSeen is One and SotaSeen is Two and SotaSeen is Three]
 [unset: SotaSeen]
 [end]
-[loop]
-[set: Pick = random 1 3]
-[if: Pick is 1 and SotaSeen is not One or Pick is 2 and SotaSeen is not Two or Pick is 3 and SotaSeen is not Three]
-[break]
-[end]
-[end]
-[if: Pick is 1]
-[set: SotaSeen = One]
-[else if: Pick is 2]
-[set: SotaSeen = Two]
-[else]
-[set: SotaSeen = Three]
-[end]
+[set: Pick = random not in SotaSeen]
+[set: SotaSeen = {Pick}]
 [enter: sota center normal]
-[if: Pick is 1]
+[if: Pick is One]
 A first-year bursts in, drops a stack of books, and apologises very loudly. Sota catches the top book in mid-air without looking.
 [sota: smile]
 — Sota: Shh. Thank you. Welcome to the library.
 You hide your laugh in a very large dictionary.
-[else if: Pick is 2]
+[else if: Pick is Two]
 Sota recommends a book with the air of someone handing over a family heirloom.
 — Sota: It's about a man who walks across a mountain with a very old umbrella. It's much better than it sounds.
 You borrow it. He writes your name in the register in careful, tidy letters.
@@ -833,25 +819,14 @@ You roll the banner up together, one on each end, and carry it like a very long 
 [if: MikaSeen is One and MikaSeen is Two and MikaSeen is Three]
 [unset: MikaSeen]
 [end]
-[loop]
-[set: Pick = random 1 3]
-[if: Pick is 1 and MikaSeen is not One or Pick is 2 and MikaSeen is not Two or Pick is 3 and MikaSeen is not Three]
-[break]
-[end]
-[end]
-[if: Pick is 1]
-[set: MikaSeen = One]
-[else if: Pick is 2]
-[set: MikaSeen = Two]
-[else]
-[set: MikaSeen = Three]
-[end]
-[if: Pick is 1]
+[set: Pick = random not in MikaSeen]
+[set: MikaSeen = {Pick}]
+[if: Pick is One]
 [enter: mika center normal]
 Mika flicks a drop of blue paint at you by accident. You flick one back on purpose. A short and extremely dignified paint war follows.
 [mika: smile]
 — Mika: Truce! Truce! We'll both be wearing this home.
-[else if: Pick is 2]
+[else if: Pick is Two]
 [enter: mika center normal]
 Mika sketches your portrait in the corner of a notebook. In it, you have whiskers and a very serious expression.
 — Mika: It's you as a cat. It's your best look.
@@ -912,23 +887,12 @@ She pours two cups. A plate of dango sits between you, and a small lantern glows
 [if: HayashiSeen is One and HayashiSeen is Two and HayashiSeen is Three]
 [unset: HayashiSeen]
 [end]
-[loop]
-[set: Pick = random 1 3]
-[if: Pick is 1 and HayashiSeen is not One or Pick is 2 and HayashiSeen is not Two or Pick is 3 and HayashiSeen is not Three]
-[break]
-[end]
-[end]
-[if: Pick is 1]
-[set: HayashiSeen = One]
-[else if: Pick is 2]
-[set: HayashiSeen = Two]
-[else]
-[set: HayashiSeen = Three]
-[end]
+[set: Pick = random not in HayashiSeen]
+[set: HayashiSeen = {Pick}]
 [enter: hayashi center normal]
-[if: Pick is 1]
+[if: Pick is One]
 Hayashi hands you a paper bag of mixed candy without a word. You open it later and find a note: Eat vegetables too.
-[else if: Pick is 2]
+[else if: Pick is Two]
 A kid tries to sneak a candy into his pocket. Hayashi doesn't even turn around.
 — Hayashi: Put it back, or pay for it, or help me wash dishes. Your choice.
 The kid pays for it, with a very small bow.
@@ -987,27 +951,16 @@ You do not move for twenty minutes. Your leg goes numb. It is worth it.
 [if: MochiSeen is One and MochiSeen is Two and MochiSeen is Three]
 [unset: MochiSeen]
 [end]
-[loop]
-[set: Pick = random 1 3]
-[if: Pick is 1 and MochiSeen is not One or Pick is 2 and MochiSeen is not Two or Pick is 3 and MochiSeen is not Three]
-[break]
-[end]
-[end]
-[if: Pick is 1]
-[set: MochiSeen = One]
-[else if: Pick is 2]
-[set: MochiSeen = Two]
-[else]
-[set: MochiSeen = Three]
-[end]
+[set: Pick = random not in MochiSeen]
+[set: MochiSeen = {Pick}]
 [enter: mochi center happy]
-[if: Pick is 1]
+[sound: meow]
+[if: Pick is One]
 Mochi chases a butterfly along the stone wall, misses it by a wide margin, and pretends she meant to.
-[else if: Pick is 2]
+[else if: Pick is Two]
 She presents you with a single cherry petal, placed carefully on your shoe. You decide it is the best gift you have ever received.
 [else]
 Mochi sits next to you while you do nothing at all, ears twitching at every sound, tail curled over your foot.
-[sound: meow]
 [end]
 [end]
 [exit: mochi]

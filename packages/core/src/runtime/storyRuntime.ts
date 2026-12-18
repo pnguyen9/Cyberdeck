@@ -6,7 +6,7 @@ import { scaleOf } from '../format/counterNumbers'
 import { isRightCode } from '../format/codes'
 import { valuesReader, type HeldValues } from './storyValues'
 import { chaptersInOrder, scenesOf, type PlayableStory } from './playableStory'
-import { applyStageCommand, createStageContext, EMPTY_STAGE, showPage, withGauge, type StageContext } from './stageState'
+import { applyStageCommand, createStageContext, EMPTY_STAGE, showPage, withGauge, type StageContext, type StageState } from './stageState'
 import { withoutEntry } from '../shared/omit'
 import type { Frame } from './frames'
 import { resumedSnapshot, resumePointOf, runtimeStateOf, type RestoreOutcome, type RuntimeState } from './runtimeState'
@@ -86,6 +86,8 @@ export class StoryRuntime {
     private appliedInlineCommandCount = 0
     /** The tags before the page's text written after a `[wait]`: they play once the wait is over. */
     private pendingCommandsBefore: readonly StageCommand[] = []
+    /** The stage as the page found it, before its tags played. */
+    private pageStartStage: StageState = EMPTY_STAGE
     private currentSnapshot: PlayerSnapshot = START_SNAPSHOT
     private readonly history = new RuntimeHistory()
     private readonly profile: ProfileValues
@@ -111,6 +113,14 @@ export class StoryRuntime {
     /** Positions and animation defaults of the story, for the interface to time the text with animations. */
     get context(): StageContext {
         return this.stageContext
+    }
+
+    /**
+     * The stage as the current page found it, before the tags written before its text played: what the typewriter
+     * times them from. Coming back to a page, the stage it showed then: its fades are over and hold nothing.
+     */
+    get stageBeforePage(): StageState {
+        return this.pageStartStage
     }
 
     get snapshot(): PlayerSnapshot {
@@ -267,6 +277,7 @@ export class StoryRuntime {
 
         if (previousStop !== undefined) {
             this.currentSnapshot = previousStop.snapshot
+            this.pageStartStage = previousStop.snapshot.stage
             this.chapterIndex = previousStop.chapterIndex
             this.frames = previousStop.frames
             this.appliedInlineCommandCount = 0
@@ -581,6 +592,7 @@ export class StoryRuntime {
         // A `[wait]` holds back the tags written after it: they play as the text begins.
         const { untilWait, afterWait } = splitAtFirstWait(node.commandsBefore)
 
+        this.pageStartStage = this.currentSnapshot.stage
         untilWait.forEach(command => this.applyToStage(command))
         this.currentSnapshot = { ...this.currentSnapshot, stage: showPage(this.currentSnapshot.stage, node.id) }
         this.appliedInlineCommandCount = 0

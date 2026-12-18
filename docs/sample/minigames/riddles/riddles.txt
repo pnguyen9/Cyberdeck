@@ -22,7 +22,7 @@ Type each answer and press Enter: capitals, accents and spaces do not matter.
 [if: Pass code is right and not remembered Pass code used]
 [remember: Pass code used]
 [sound: reveal]
-[add: Gates opened 1]
+[add: Gates opened]
 The sphinx bows. A pass code opens the gate once, and only once.
 [ending: Waved through]
 [end]
@@ -35,7 +35,7 @@ The sphinx frowns: no such pass code. Riddles, then.
 [end]
 [end]
 [loop]
-[add: Tries 1]
+[add: Tries]
 "What has keys, but opens no lock?"
 [ask code: Keys riddle = a piano | piano | a keyboard | keyboard]
 [if: Keys riddle is right]
@@ -54,9 +54,9 @@ The sphinx frowns: no such pass code. Riddles, then.
 [end]
 [if: Keys riddle is right]
 [loop]
-[add: Tries 1]
+[add: Tries]
 "What gets wetter the more it dries?"
-[ask code: Towel riddle = a towel | towel | a bath towel]
+[ask code: Towel riddle = a towel | towel | a bath towel | bath towel]
 [if: Towel riddle is right]
 [sound: win]
 "Indeed." The sphinx stretches, and steps aside.
@@ -74,7 +74,7 @@ The sphinx frowns: no such pass code. Riddles, then.
 [end]
 [if: Towel riddle is right]
 [sound: reveal]
-[add: Gates opened 1]
+[add: Gates opened]
 The gate grinds open. It took you {Tries} tries.
 "Next time, give me this pass code, written exactly so, and walk straight in: c3BoaW54"
 [ending: Through the gate]

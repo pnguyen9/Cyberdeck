@@ -30,7 +30,7 @@
 [counter lasting: Money = 1000.00]
 [counter: Bet = 10.00]
 [counter: Points = 0]
-[counter: IsAce = 0]
+[counter: Ace = 0]
 [counter: Player = 0]
 [counter: PlayerAces = 0]
 [counter: PlayerCards = 0]
@@ -40,9 +40,8 @@
 [counter: DealerShows = 0]
 [counter: Decks = 1]
 [counter: Cut = 13]
-[counter: InShoe = 52]
-[counter: D = 0]
-[counter: J = 0]
+[counter: Filled = 0]
+[counter: Place = 0]
 
 [shown: Money]
 
@@ -61,7 +60,7 @@ Welcome to the table. You have {Money} dollars to play with; the journal (J) kee
 [if: Rules is Read]
 Get closer to 21 than the dealer, without going over. Number cards count their number; jacks, queens and kings 10; an ace 11, or 1 when 11 would take you over.
 You and the dealer get two cards each; one of the dealer's stays face down. Hit to take a card, stand to keep your hand. Double down on your first two cards: double the bet, take exactly one more card. Five cards without going over 21 win at once: a five-card Charlie.
-The dealer draws until 17 or more. Beat the dealer and you win as much as you bet; an ace and a ten-value card as your first two cards make a blackjack, paid 3 to 2. A tie gives your bet back.
+The dealer draws until 17 or more. Beat the dealer and you win as much as you bet; an ace and a ten-value card as your first two cards make a blackjack, paid 3 to 2, and beats any other 21. A tie gives your bet back.
 [end]
 [choice: Shoe]
 > One deck = One
@@ -105,7 +104,7 @@ The dealer draws until 17 or more. Beat the dealer and you win as much as you be
 [set: DealerAces = 0]
 [set: DealerCards = 0]
 [set: DealerShows = 0]
-[if: InShoe < {Cut}]
+[if: Cards size < {Cut}]
 [play: Fill the shoe]
 [end]
 [choice: BetPick]
@@ -189,6 +188,9 @@ The dealer busts with {Dealer}. You win!
 [sound: win]
 {Player} against {Dealer}: you win!
 [add: Money {Bet} * 2]
+[else if: Player is 21 and Dealer is 21 and DealerCards is 2]
+[sound: lose]
+21 each, but the dealer's is a blackjack, which beats any other 21: the dealer wins.
 [else if: Player is {Dealer}]
 {Player} each: a tie. Your bet comes back.
 [add: Money {Bet}]
@@ -217,15 +219,15 @@ You cash out with {Money} dollars.
 [ending: Cashed out]
 
 # Scene: Draw
+
 [if: Cards size < 1]
 [play: Fill the shoe]
 [end]
 [take: Card = first of Cards]
-[add: InShoe -1]
-[set: IsAce = 0]
+[set: Ace = 0]
 [if: Card is ace-spades or Card is ace-hearts or Card is ace-diamonds or Card is ace-clubs]
 [set: Points = 11]
-[set: IsAce = 1]
+[set: Ace = 1]
 [else if: Card is two-spades or Card is two-hearts or Card is two-diamonds or Card is two-clubs]
 [set: Points = 2]
 [else if: Card is three-spades or Card is three-hearts or Card is three-diamonds or Card is three-clubs]
@@ -247,10 +249,11 @@ You cash out with {Money} dollars.
 [end]
 
 # Scene: Player card
+
 [play: Draw]
-[add: PlayerCards 1]
+[add: PlayerCards]
 [add: Player {Points}]
-[add: PlayerAces {IsAce}]
+[add: PlayerAces {Ace}]
 [if: Player > 21 and PlayerAces > 0]
 [add: Player -10]
 [add: PlayerAces -1]
@@ -269,13 +272,14 @@ You cash out with {Money} dollars.
 [end]
 
 # Scene: Dealer card
+
 [play: Draw]
-[add: DealerCards 1]
+[add: DealerCards]
 [if: DealerCards is 1]
 [set: DealerShows = {Points}]
 [end]
 [add: Dealer {Points}]
-[add: DealerAces {IsAce}]
+[add: DealerAces {Ace}]
 [if: Dealer > 21 and DealerAces > 0]
 [add: Dealer -10]
 [add: DealerAces -1]
@@ -302,11 +306,12 @@ You cash out with {Money} dollars.
 [end]
 
 # Scene: Dealer hole
+
 [play: Draw]
 [set: Hole = {Card}]
-[add: DealerCards 1]
+[add: DealerCards]
 [add: Dealer {Points}]
-[add: DealerAces {IsAce}]
+[add: DealerAces {Ace}]
 [if: Dealer > 21 and DealerAces > 0]
 [add: Dealer -10]
 [add: DealerAces -1]
@@ -315,27 +320,28 @@ You cash out with {Money} dollars.
 [enter: d2 back 39.6% slide-from-right 0.4s]
 
 # Scene: Reveal
+
 [sound: flip]
 [d2: {Hole} flip 0.4s wait]
 The dealer turns over the hidden card: {Dealer}.
 
 # Scene: Fill the shoe
+
 [unset: Cards]
-[set: D = 0]
+[set: Filled = 0]
 [loop]
-[if: D >= {Decks}]
+[if: Filled >= {Decks}]
 [break]
 [end]
-[set: J = 1]
+[set: Place = 1]
 [loop]
-[if: J > 52]
+[if: Place > 52]
 [break]
 [end]
-[add: Cards = {Deck J}]
-[add: J 1]
+[add: Cards = {Deck Place}]
+[add: Place]
 [end]
-[add: D 1]
+[add: Filled]
 [end]
-[set: InShoe = {Decks} * 52]
 [shuffle: Cards]
 [sound: shuffle]

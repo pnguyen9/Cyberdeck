@@ -289,13 +289,19 @@ export function showPage(stage: StageState, pageId: string): StageState {
     }
 }
 
-/** How long the typewriter holds the text for this command: pauses, and animations the text waits for. */
-export function waitMillisecondsOf(command: StageCommand, context: StageContext): number {
+/**
+ * How long the typewriter holds the text for this command, played on `stage`: pauses, and animations the text waits for.
+ * A fade that leaves the screen as it is, out to the colour already covering it or in with nothing covering it, holds nothing.
+ */
+export function waitMillisecondsOf(command: StageCommand, context: StageContext, stage: Pick<StageState, 'cover'>): number {
     switch (command.type) {
         case 'wait':
             return command.seconds * 1000
-        case 'fade':
-            return command.durationMs ?? EFFECT_DEFAULTS.fadeMs
+        case 'fade': {
+            const coverAfter = command.direction === 'out' ? command.color : null
+
+            return coverAfter === stage.cover ? 0 : command.durationMs ?? EFFECT_DEFAULTS.fadeMs
+        }
         case 'enter':
         case 'exit': {
             const animation = resolveAnimation(command.animation, context.defaults[command.type])
@@ -311,6 +317,18 @@ export function waitMillisecondsOf(command: StageCommand, context: StageContext)
         default:
             return 0
     }
+}
+
+/** How long the typewriter holds the text for these commands, played in turn from `stage`. */
+export function totalWaitMillisecondsOf(commands: readonly StageCommand[], stage: StageState, context: StageContext): number {
+    let total = 0
+    let current = stage
+
+    for (const command of commands) {
+        total += waitMillisecondsOf(command, context, current)
+        current = applyStageCommand(current, command, context)
+    }
+    return total
 }
 
 function resolveAnimation(animation: AnimationSpec, defaults: { kind: AnimationKind; durationMs: number }): ResolvedAnimation {

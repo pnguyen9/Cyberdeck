@@ -5,6 +5,7 @@ import {
     createStageContext,
     effectiveFacing,
     EMPTY_STAGE,
+    totalWaitMillisecondsOf,
     waitMillisecondsOf,
     type StageState,
 } from '../../src/runtime/stageState'
@@ -150,12 +151,25 @@ describe('animations', () => {
     })
 
     it('tells the typewriter how long to hold the text', () => {
-        expect(waitMillisecondsOf({ type: 'wait', seconds: 1.5 }, context)).toBe(1500)
-        expect(waitMillisecondsOf(enter('marie', auto, { animation: { kind: null, durationMs: null, wait: true } }), context)).toBe(400)
+        expect(waitMillisecondsOf({ type: 'wait', seconds: 1.5 }, context, EMPTY_STAGE)).toBe(1500)
+        expect(waitMillisecondsOf(enter('marie', auto, { animation: { kind: null, durationMs: null, wait: true } }), context, EMPTY_STAGE)).toBe(400)
         expect(
-            waitMillisecondsOf(enter('marie', auto, { animation: { kind: 'slide-from-left', durationMs: 900, wait: false } }), context),
+            waitMillisecondsOf(enter('marie', auto, { animation: { kind: 'slide-from-left', durationMs: 900, wait: false } }), context, EMPTY_STAGE),
         ).toBe(0)
-        expect(waitMillisecondsOf(enter('marie', auto, { animation: { kind: 'instant', durationMs: null, wait: true } }), context)).toBe(0)
+        expect(waitMillisecondsOf(enter('marie', auto, { animation: { kind: 'instant', durationMs: null, wait: true } }), context, EMPTY_STAGE)).toBe(0)
+    })
+
+    it('holds no text for a fade that leaves the screen as it is', () => {
+        const fadeOut: StageCommand = { type: 'fade', direction: 'out', color: 'black', durationMs: null }
+        const fadeIn: StageCommand = { type: 'fade', direction: 'in', color: 'black', durationMs: 2000 }
+        const covered = apply(EMPTY_STAGE, fadeOut)
+
+        expect(waitMillisecondsOf(fadeOut, context, EMPTY_STAGE)).toBe(1000)
+        expect(waitMillisecondsOf(fadeOut, context, covered)).toBe(0)
+        expect(waitMillisecondsOf({ ...fadeOut, color: 'white' }, context, covered)).toBe(1000)
+        expect(waitMillisecondsOf(fadeIn, context, covered)).toBe(2000)
+        expect(waitMillisecondsOf(fadeIn, context, EMPTY_STAGE)).toBe(0)
+        expect(totalWaitMillisecondsOf([fadeOut, fadeOut, fadeIn, fadeIn], EMPTY_STAGE, context)).toBe(3000)
     })
 })
 

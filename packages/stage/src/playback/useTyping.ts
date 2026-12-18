@@ -1,5 +1,5 @@
 import { computed, onScopeDispose, ref, type ComputedRef, type Ref } from 'vue'
-import { splitAtFirstWait, waitMillisecondsOf, type StageCommand, type StoredPage, type StoryRuntime } from '@cyberdeck/core'
+import { splitAtFirstWait, totalWaitMillisecondsOf, type StageCommand, type StageState, type StoredPage, type StoryRuntime } from '@cyberdeck/core'
 import type { ScheduledTask, Scheduler } from '../ports/timers'
 
 export interface TypingDependencies {
@@ -37,8 +37,8 @@ export function useTyping(dependencies: TypingDependencies): Typing {
     const isTypingComplete = computed(() => page.value !== null && visibleLength.value >= page.value.text.length)
     let typing: ScheduledTask | undefined
 
-    function totalWaitOf(commands: readonly StageCommand[]): number {
-        return commands.reduce((total, command) => total + waitMillisecondsOf(command, runtime.context), 0)
+    function totalWaitOf(commands: readonly StageCommand[], stageBefore: StageState): number {
+        return totalWaitMillisecondsOf(commands, stageBefore, runtime.context)
     }
 
     /** Starts the text once the animations the page waits for are over. */
@@ -49,7 +49,7 @@ export function useTyping(dependencies: TypingDependencies): Typing {
         if (dependencies.isVideoPlaying()) {
             return
         }
-        const delayMilliseconds = totalWaitOf(splitAtFirstWait(page.value?.commandsBefore ?? []).untilWait)
+        const delayMilliseconds = totalWaitOf(splitAtFirstWait(page.value?.commandsBefore ?? []).untilWait, runtime.stageBeforePage)
         const type = dependencies.textSpeed() === 0 ? showWholePage : typeNextCharacter
 
         if (delayMilliseconds > 0) {
@@ -67,11 +67,12 @@ export function useTyping(dependencies: TypingDependencies): Typing {
             return
         }
         let reachedCommands: StageCommand[] = []
+        const stageBefore = runtime.snapshot.stage
 
         act(() => {
             reachedCommands = runtime.reachOffset(0, true)
         })
-        typing = scheduler.start(() => playHeldBackThen(next), totalWaitOf(reachedCommands))
+        typing = scheduler.start(() => playHeldBackThen(next), totalWaitOf(reachedCommands, stageBefore))
     }
 
     /**
@@ -85,6 +86,7 @@ export function useTyping(dependencies: TypingDependencies): Typing {
             return
         }
         let reachedCommands: StageCommand[] = []
+        const stageBefore = runtime.snapshot.stage
 
         act(() => {
             reachedCommands = runtime.reachOffset(visibleLength.value, true)
@@ -94,7 +96,7 @@ export function useTyping(dependencies: TypingDependencies): Typing {
         if (visibleLength.value >= text.length || dependencies.isVideoPlaying()) {
             return
         }
-        const waitMilliseconds = totalWaitOf(reachedCommands)
+        const waitMilliseconds = totalWaitOf(reachedCommands, stageBefore)
 
         // Tags written after a `[wait]` at this point play once it is over, before the text goes on.
         if (runtime.hasCommandsWaiting(visibleLength.value)) {
