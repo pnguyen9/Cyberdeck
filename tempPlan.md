@@ -3471,3 +3471,15 @@ One line per task, added in the task's own commit.
   library-per-profile-desktop, profiles-desktop, profile-export-desktop, cyberdeck-desktop. CHANGELOG (no unreleased
   section yet), next release: « Desktop storage failures are said in the player's or author's language. » /
   « Les échecs d'enregistrement sur le disque sont dits dans la langue choisie. » Next: P5.
+- P5 done (10c1cb6): datajack's `SaveFolderChange` in `shared/saveFolderChange.ts`, imported by `bridge.ts`, the
+  main process's `profileFiles.ts` and the model, which no longer reaches the desktop channel definitions;
+  `ProfileStore.create`'s comment says how each adapter refuses a name the profiles screen refuses first. Tests: 2196;
+  typecheck passes; lint 0 warnings; profiles-desktop passes. For audit #13: `rename`'s comment says nothing of its
+  refusals; the browser's `changeSaveFolder` rejects in English (never called there: `choosesSaveFolder` is false).
+- P6 done (0001759, run beside P5): cyberdeck's `projects/session/` holds the 16 modules `storyboard/` and
+  `definitions/` import and what `openProject` pulls in, importing only itself, `i18n`, `model` and `shortcuts`;
+  8 test files mirror the move. Folder cycles in cyberdeck `src`: 1 → 0, file cycles 0 (type imports included). Tests:
+  2196; lint 0 warnings; typecheck and the web build pass; editor-web, definitions, the storyboard checks and
+  samples-new-project pass. For audit #13: `projects/` still holds about 50 files at its top level; a folder-cycle
+  guard (`import/no-cycle` or a ban on `projects/session/**` importing `../*`) for phase B. P1–P6 complete. Next:
+  gate audit #13, one read-only reviewer per package.
