@@ -4139,3 +4139,10 @@ One line per task, added in the task's own commit.
   from its presenter); C5 left (close dialog in the system language, documented). Tests, typecheck, lint 0, web
   checks (library-web, progress-file, profiles-web, french, library-header, illustrations, touch, library-erase) and
   all 6 desktop checks pass. CHANGELOG line added.
+- Y2 done (2026-12-18, 540a46e): audit #3 1–4 (problems as `Pick<ProblemLine>`, one `problemWording`/`useProblemWording`,
+  graph box names from the presenter, inspector content and tree rows from `useStoryboardLabels`) and audit #2 N2,
+  C1–C7 (`useStoryLevel.pressKey`, `common.line`/`usedNowhere`, `inEveryLanguage` over `LOCALES` builds story words and
+  `keepSafe`, `joinSentences`, no `'en'` defaults, marker symbols keyed by kind); N1 left (directive aliases need core
+  exports). CLAUDE.md's adding-a-language line updated (story words follow `LOCALES`). Tests, typecheck, lint 0,
+  13 checks (storyboard*, tree*, story-level-graph-blocks, definitions, editor-web, french, text-view, shortcuts,
+  page-edit) pass. Nothing user-visible.

@@ -150,7 +150,7 @@ both match.
   package with a `messages/` folder (the guide's `docs/guide/messages/` only once its translation is asked for: it
   builds a page per language it has a file for), then `npm run messages`. The compiler refuses a message file for a code missing
   from `LOCALES`, and the typecheck fails while a package lacks the file of a code listed there, then names each table
-  written per language (list formats, story words), which take the new language too.
+  written per language (list formats), which take the new language too.
 
 ## French text
 
