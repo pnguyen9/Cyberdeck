@@ -43,6 +43,8 @@
   page's announcement put a no-break space before the colon.
 
 ### Cyberdeck
+- Tag completion offers every directive, `ask code`, `list`, `shuffle`, `take` and
+  `decision multi lasting` among them, and picks up new ones by itself.
 - The editor speaks plainly: import problems say how to fix them, everyday words replace jargon,
   and the desktop application's question on closing reads "Your changes aren't saved".
 - The guide reads more plainly: shorter sentences, steps for the longest paragraphs, and the word
