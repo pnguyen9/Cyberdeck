@@ -22,8 +22,9 @@ const NO_KNOWN_NAMES: KnownNames = { decisions: [] }
  * typo.
  *
  * A choice on a decision nobody declared declares it, with the values of its options. Writers only
- * need `[decision: …]` to fix the values in advance. An `[add]` makes a counter the same way,
- * starting at 0. A counter takes numbers where a decision takes values, as in `[set: Trust = 3]` and
+ * need `[decision: …]` to fix the values in advance. A picture tag naming a decision's value,
+ * `[bg: {Place}]`, takes such a decision too. An `[add]` makes a counter the same way, starting at 0.
+ * A counter takes numbers where a decision takes values, as in `[set: Trust = 3]` and
  * `Trust is 3`. No decision bears a counter's name.
  */
 export function checkReferences(result: ImportResult, knownNames: KnownNames = NO_KNOWN_NAMES): ImportProblem[] {
@@ -34,10 +35,11 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
 
     problems.push(...checkCounterClashes(result, allNodes, counters, decisions.known))
     problems.push(...addClockCounters(result, allNodes, knownNames, counters))
-    problems.push(...checkTagValues(allNodes, new Set(decisions.values.keys()), counters))
     problems.push(...checkScenes(result, knownNames.scenes ?? []))
     problems.push(...checkStyles(result, allNodes, knownNames.styles ?? [], knownNames.styleClasses ?? []))
     problems.push(...checkChoiceValues(allNodes, decisions))
+    // After the choices, which declare the decisions nobody else did: a picture tag may name one, before or after its choice.
+    problems.push(...checkTagValues(allNodes, new Set(decisions.values.keys()), counters))
 
     // Lists are the project's and those declared here. A place is written after a list's name, as in
     // `Board Cell`.

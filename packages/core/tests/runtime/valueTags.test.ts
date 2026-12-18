@@ -11,6 +11,7 @@ import {
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from './storyFromText'
 import { required } from '../../src/shared/required'
+import type { PlayableStory } from '../../src/runtime/playableStory'
 
 const STORY = [
     '[decision: Card = ace-spades | queen-hearts]',
@@ -64,6 +65,75 @@ describe('a picture named by a decision’s value', () => {
         expect(
             problems(['[counter: Coins = 0]', '[decision: Mood = calm | angry]', '[bg: {Coins}]', '[music: {Mood}]', '[marie: {Mod}]', 'Hi.']),
         ).toEqual(['tagValueNeedsDecision Coins', 'tagValueNotHere music: {Mood}', 'unknownDecision Mod'])
+    })
+})
+
+describe('a picture named by the value of a decision only a choice made', () => {
+    const backgroundShown = (story: PlayableStory, runtime: StoryRuntime) =>
+        story.project.backgrounds.find(background => background.id === runtime.snapshot.stage.backgroundId)?.name
+
+    function choose(runtime: StoryRuntime, optionText: string) {
+        const step = runtime.snapshot.step
+
+        if (step.type !== 'choice') {
+            throw new Error(`Expected a choice, got ${step.type}`)
+        }
+        runtime.choose(required(step.choice.options.find(option => option.text === optionText)).id)
+    }
+
+    it('takes the values of the choice’s options when the tag comes after the choice', () => {
+        const story = storyFromText([
+            '[choice: Place]',
+            '> Go to the beach = beach',
+            '> Go to the forest = forest',
+            '[bg: {Place}]',
+            '[illustration: {Place}]',
+            '[enter: card1 {Place}]',
+            'Arrived.',
+        ])
+        const card1 = required(story.project.characters.find(character => character.name === 'card1'))
+
+        expect([
+            story.project.backgrounds.map(background => background.name),
+            story.project.illustrations.map(illustration => illustration.name),
+            card1.expressions.map(expression => expression.name),
+        ]).toEqual([['beach', 'forest'], ['beach', 'forest'], ['beach', 'forest']])
+        expect(unusedNames(story.project, story.chapters)).toEqual([])
+        const runtime = new StoryRuntime(story)
+
+        runtime.start(0)
+        choose(runtime, 'Go to the forest')
+        expect(backgroundShown(story, runtime)).toBe('forest')
+        expect(playerFormatVersion(story.project, story.chapters)).toBe('2.1')
+    })
+
+    it('takes the values of every choice on the decision when the tag comes before them, and writes back as written', () => {
+        const lines = [
+            '[bg: {Place}]',
+            'Somewhere.',
+            '[choice: Place]',
+            '> Go to the beach = beach',
+            '> Go to the forest = forest',
+            '[choice: Place]',
+            '> Go to the forest = forest',
+            '> Go down the cave = cave',
+            '[bg: {Place}]',
+            'Arrived.',
+        ]
+        const story = storyFromText(lines)
+
+        expect(story.project.backgrounds.map(background => background.name)).toEqual(['beach', 'forest', 'cave'])
+        const runtime = new StoryRuntime(story)
+
+        runtime.start(0)
+        runtime.next()
+        choose(runtime, 'Go to the beach')
+        choose(runtime, 'Go down the cave')
+        expect(backgroundShown(story, runtime)).toBe('cave')
+        const written = exportText(story.project, story.chapters, { declareDecisions: true })
+
+        expect(written).toContain('[bg: {Place}]')
+        expect(checkReferences(importText(written, { layout: monospaceLayout, locale: 'en' }))).toEqual([])
     })
 })
 

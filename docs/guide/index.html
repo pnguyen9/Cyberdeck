@@ -575,7 +575,8 @@ sleep at night, <code>[if: time away > 1440]</code> greet players back after a d
 time how long a puzzle took them.</p>
 <p>A decision's value can choose a picture: with <code>[decision: Mood = calm | angry]</code>,
 <code>[marie: {Mood}]</code> shows Marie's <em>calm</em> or <em>angry</em> picture, whichever Mood holds, with no
-<code>[if]</code>. Counters can count with each other too: <code>[add: Money -{Bet}]</code>,
+<code>[if]</code>. A decision made by a <code>[choice: Mood]</code> alone works the same way, with the values of its
+options. Counters can count with each other too: <code>[add: Money -{Bet}]</code>,
 <code>[if: Money >= {Bet}]</code>. <code>[set: Mood = random]</code> draws one of its values, and <code>[character: twin = marie]</code>
 lets a second character show Marie's pictures, without giving it files of its own. A card can turn over:
 <code>[card: {Drawn} flip]</code> narrows the old picture to its edge and widens the new one from it.</p>
