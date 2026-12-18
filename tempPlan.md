@@ -3791,3 +3791,12 @@ One line per task, added in the task's own commit.
   drop-area example files, which could get French names later); extensions, title-card styles and the font CSS line
   from code constants. Nothing users see changed. 14 browser checks pass.
   B1–B4 merged together: lint 0 warnings + 0 cycles, typecheck, 2220 tests + 7 script tests pass. Next: B4b and B5.
+- B5 done (5f37d6a, 2026-12-18): "Endings reached" worded once (`stage/i18n/endingsReachedText.ts`) for the end
+  screen, journal and map; cyberdeck `languageChoice` gives a read-only `choice` and a `choose` command;
+  `StoryboardCard` reads its card from one `card` computed; the `StoredCondition` counter doc comments merged; desktop
+  main errors without full stops; `spokenText`'s full stop explained; 13 value exports used only in their own file
+  made local. Skipped: exported types in public signatures, constants inside exported blocks, core helpers reached
+  by tests, the read-aloud wording (story language versus interface language: a decision), presenter splits
+  (`useProfilesScreen` import flow, `secureApp.ts`), and items that change what users see. Lint 0/0 plus cycles,
+  typecheck, 2220 + 7 tests, storyboard, french, map, progress-file, journal-lasting-forget, names-timed-accessibility
+  pass. Next: merge B4b, `/simplify` over phase B, then C.
