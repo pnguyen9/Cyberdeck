@@ -1,12 +1,10 @@
 """Makes the pictures and sounds of the virtual pet sample, from code alone: python3 virtual_pet_assets.py <folder>."""
-import subprocess
 import sys
-import wave
 from pathlib import Path
 
 import numpy
 
-RATE = 44100
+from sample_sounds import RATE, envelope, noise, seconds, sequence, write_sound
 
 BODY = '#ffd84d'
 OUTLINE = '#c9971c'
@@ -124,51 +122,12 @@ def cover():
     return svg.replace('</svg>', title + '</svg>')
 
 
-def seconds(duration):
-    return numpy.arange(int(RATE * duration)) / RATE
-
-
-def envelope(time, attack, decay):
-    return numpy.clip(time / attack, 0, 1) * numpy.exp(-numpy.maximum(time - attack, 0) / decay)
-
-
 def glide(start, end, duration, decay):
     """A tone sliding from one pitch to another: a chirp, a yawn."""
     time = seconds(duration)
     frequency = numpy.linspace(start, end, len(time))
     phase = 2 * numpy.pi * numpy.cumsum(frequency) / RATE
     return (numpy.sin(phase) + 0.25 * numpy.sin(2 * phase)) * envelope(time, 0.01, decay)
-
-
-def sequence(pieces):
-    length = max(int(start * RATE) + len(samples) for start, samples in pieces)
-    out = numpy.zeros(length)
-    for start, samples in pieces:
-        offset = int(start * RATE)
-        out[offset:offset + len(samples)] += samples
-    return out
-
-
-def crunch(duration, generator):
-    time = seconds(duration)
-    spectrum = numpy.fft.rfft(generator.standard_normal(len(time)))
-    frequencies = numpy.fft.rfftfreq(len(time), 1 / RATE)
-    spectrum[(frequencies < 800) | (frequencies > 5000)] = 0
-    return numpy.fft.irfft(spectrum, len(time)) * envelope(time, 0.002, 0.02)
-
-
-def write_sound(folder, name, samples, loudness=0.5):
-    samples = samples / numpy.max(numpy.abs(samples)) * loudness
-    fade = min(len(samples), int(0.01 * RATE))
-    samples[-fade:] *= numpy.linspace(1, 0, fade)
-    path = folder / f'{name}.wav'
-    with wave.open(str(path), 'wb') as file:
-        file.setnchannels(1)
-        file.setsampwidth(2)
-        file.setframerate(RATE)
-        file.writeframes((samples * 32767).astype(numpy.int16).tobytes())
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(path), '-c:a', 'libvorbis', '-q:a', '4', str(folder / f'{name}.ogg')], check=True)
-    path.unlink()
 
 
 def main():
@@ -181,7 +140,7 @@ def main():
         (folder / f'pip-{kind}.svg').write_text(pip(kind))
     generator = numpy.random.default_rng(11)
     write_sound(folder, 'chirp', sequence([(0.0, glide(1800, 2600, 0.09, 0.04)), (0.12, glide(1900, 2900, 0.11, 0.05))]))
-    write_sound(folder, 'munch', sequence([(index * 0.13, crunch(0.08, generator)) for index in range(4)]), loudness=0.4)
+    write_sound(folder, 'munch', sequence([(index * 0.13, noise(0.08, 800, 5000, 0.02, generator, attack=0.002)) for index in range(4)]), loudness=0.4)
     write_sound(folder, 'giggle', sequence([(index * 0.07, glide(1400 + index * 180, 1700 + index * 180, 0.06, 0.03)) for index in range(6)]), loudness=0.45)
     write_sound(folder, 'yawn', glide(900, 380, 0.9, 0.5), loudness=0.4)
 

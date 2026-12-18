@@ -14,10 +14,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import wave
 from pathlib import Path
 
 import numpy
+
+from sample_sounds import RATE, glide, noise, seconds, sequence, tone, write_sound
 
 INK = '#2a2230'
 
@@ -1420,61 +1421,6 @@ ILLUSTRATIONS = {'victory': stairs_cg, 'crackers': crackers_cg, 'tuesdays': tues
 
 
 # ------------------------------------------------------------------------------------- sounds and music
-
-RATE = 44100
-
-
-def seconds(duration):
-    return numpy.arange(int(RATE * duration)) / RATE
-
-
-def envelope(time, attack, decay):
-    return numpy.clip(time / attack, 0, 1) * numpy.exp(-numpy.maximum(time - attack, 0) / decay)
-
-
-def tone(frequency, duration, decay, harmonics=(1, 0.3, 0.12)):
-    time = seconds(duration)
-    wave_ = sum(weight * numpy.sin(2 * numpy.pi * frequency * (index + 1) * time) for index, weight in enumerate(harmonics))
-    return wave_ * envelope(time, 0.005, decay)
-
-
-def glide(start, end, duration, decay):
-    time = seconds(duration)
-    frequency = numpy.linspace(start, end, len(time))
-    phase = 2 * numpy.pi * numpy.cumsum(frequency) / RATE
-    return (numpy.sin(phase) + 0.3 * numpy.sin(2 * phase)) * envelope(time, 0.005, decay)
-
-
-def noise(duration, low, high, decay, generator):
-    time = seconds(duration)
-    spectrum = numpy.fft.rfft(generator.standard_normal(len(time)))
-    frequencies = numpy.fft.rfftfreq(len(time), 1 / RATE)
-    spectrum[(frequencies < low) | (frequencies > high)] = 0
-    return numpy.fft.irfft(spectrum, len(time)) * envelope(time, 0.003, decay)
-
-
-def sequence(pieces, length=None):
-    end = max(int(start * RATE) + len(samples) for start, samples in pieces)
-    out = numpy.zeros(max(end, length or 0))
-    for start, samples in pieces:
-        offset = int(start * RATE)
-        out[offset:offset + len(samples)] += samples
-    return out[:length] if length else out
-
-
-def write_sound(folder, name, samples, loudness=0.5):
-    samples = samples / numpy.max(numpy.abs(samples)) * loudness
-    fade = min(len(samples), int(0.01 * RATE))
-    samples[-fade:] *= numpy.linspace(1, 0, fade)
-    path = folder / f'{name}.wav'
-    with wave.open(str(path), 'wb') as file:
-        file.setnchannels(1)
-        file.setsampwidth(2)
-        file.setframerate(RATE)
-        file.writeframes((samples * 32767).astype(numpy.int16).tobytes())
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(path), '-c:a', 'libvorbis', '-q:a', '4', str(folder / f'{name}.ogg')], check=True)
-    path.unlink()
-
 
 NOTE = {name: 440 * 2 ** ((index - 9) / 12) for index, name in enumerate(('C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B'))}
 

@@ -5,14 +5,13 @@ Two sets of the same cards: `card-*` low on a tall picture, for the player's row
 dealer's. Characters are shown standing on the bottom of the stage: where a card sits on its picture is
 where it sits on the table.
 """
-import subprocess
 import sys
-import wave
 from pathlib import Path
 
 import numpy
 
-RATE = 44100
+from sample_sounds import envelope, noise, seconds, sequence, write_sound
+
 CARD_WIDTH, CARD_HEIGHT = 180, 252
 RANKS = ['ace', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'queen', 'king']
 SUITS = ['spades', 'hearts', 'diamonds', 'clubs']
@@ -129,21 +128,6 @@ def cover():
 
 # Sounds: signals shaped by hand.
 
-def seconds(duration):
-    return numpy.arange(int(RATE * duration)) / RATE
-
-
-def envelope(time, attack, decay):
-    return numpy.clip(time / attack, 0, 1) * numpy.exp(-numpy.maximum(time - attack, 0) / decay)
-
-
-def noise(duration, decay, low, high, generator):
-    time = seconds(duration)
-    spectrum = numpy.fft.rfft(generator.standard_normal(len(time)))
-    frequencies = numpy.fft.rfftfreq(len(time), 1 / RATE)
-    spectrum[(frequencies < low) | (frequencies > high)] = 0
-    return numpy.fft.irfft(spectrum, len(time)) * envelope(time, 0.002, decay)
-
 
 def ring(frequency, duration, decay):
     """A short ringing tone, a clay chip's click."""
@@ -155,37 +139,6 @@ def note(frequency, duration, decay, brightness=0.3):
     time = seconds(duration)
     tone = numpy.sin(2 * numpy.pi * frequency * time) + brightness * numpy.sin(4 * numpy.pi * frequency * time) + brightness * 0.3 * numpy.sin(6 * numpy.pi * frequency * time)
     return tone * envelope(time, 0.005, decay)
-
-
-def mix(pieces, length=None):
-    end = max(int(start * RATE) + len(samples) for start, samples in pieces)
-    out = numpy.zeros(max(end, int((length or 0) * RATE)))
-    for start, samples in pieces:
-        offset = int(start * RATE)
-        out[offset:offset + len(samples)] += samples
-    return out
-
-
-def write_sound(folder, name, samples, loudness=0.5, loop_length=None):
-    if loop_length is not None:
-        # A loop folds what rings past its end back onto its start, so that it joins without a gap.
-        frames = int(loop_length * RATE)
-        folded = samples[:frames].copy()
-        tail = samples[frames:]
-        folded[:len(tail)] += tail[:frames]
-        samples = folded
-    samples = samples / numpy.max(numpy.abs(samples)) * loudness
-    if loop_length is None:
-        fade = min(len(samples), int(0.01 * RATE))
-        samples[-fade:] *= numpy.linspace(1, 0, fade)
-    path = folder / f'{name}.wav'
-    with wave.open(str(path), 'wb') as file:
-        file.setnchannels(1)
-        file.setsampwidth(2)
-        file.setframerate(RATE)
-        file.writeframes((samples * 32767).astype(numpy.int16).tobytes())
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(path), '-c:a', 'libvorbis', '-q:a', '4', str(folder / f'{name}.ogg')], check=True)
-    path.unlink()
 
 
 def lounge(generator):
@@ -203,9 +156,9 @@ def lounge(generator):
         for offbeat in (1.66, 3.66):
             pieces += [(start + offbeat * beat, note(hz(midi), beat * 1.2, 0.5, 0.35) * 0.28) for midi in chord]
         for index in range(4):
-            pieces.append((start + index * beat, noise(0.18, 0.06, 2000, 9000, generator) * 0.25))
-            pieces.append((start + (index + 0.66) * beat, noise(0.1, 0.03, 3000, 9000, generator) * 0.15))
-    return mix(pieces), 8 * 4 * beat
+            pieces.append((start + index * beat, noise(0.18, 2000, 9000, 0.06, generator, attack=0.002) * 0.25))
+            pieces.append((start + (index + 0.66) * beat, noise(0.1, 3000, 9000, 0.03, generator, attack=0.002) * 0.15))
+    return sequence(pieces), 8 * 4 * beat
 
 
 def main():
@@ -221,12 +174,12 @@ def main():
         if lender == 'dcard':
             (folder / f'{lender}-back.svg').write_text(tall(back(), height))
     generator = numpy.random.default_rng(21)
-    write_sound(folder, 'chips', mix([(index * 0.07, ring(2600 + index * 230, 0.12, 0.03)) for index in range(4)]), loudness=0.45)
-    write_sound(folder, 'deal', noise(0.22, 0.07, 1200, 7000, generator), loudness=0.4)
-    write_sound(folder, 'flip', mix([(0.0, noise(0.06, 0.02, 2500, 8000, generator)), (0.07, noise(0.08, 0.03, 1500, 6000, generator))]), loudness=0.4)
-    write_sound(folder, 'shuffle', mix([(index * 0.045, noise(0.06, 0.02, 1500 + index * 40, 7000, generator)) for index in range(22)]), loudness=0.4)
-    write_sound(folder, 'win', mix([(0.0, note(523.25, 0.3, 0.1)), (0.1, note(659.25, 0.3, 0.1)), (0.2, note(783.99, 0.8, 0.3)), (0.2, note(1046.5, 0.8, 0.3) * 0.5)]), loudness=0.5)
-    write_sound(folder, 'lose', mix([(0.0, note(392.0, 0.4, 0.15, 0.2)), (0.25, note(311.13, 0.9, 0.35, 0.15))]), loudness=0.45)
+    write_sound(folder, 'chips', sequence([(index * 0.07, ring(2600 + index * 230, 0.12, 0.03)) for index in range(4)]), loudness=0.45)
+    write_sound(folder, 'deal', noise(0.22, 1200, 7000, 0.07, generator, attack=0.002), loudness=0.4)
+    write_sound(folder, 'flip', sequence([(0.0, noise(0.06, 2500, 8000, 0.02, generator, attack=0.002)), (0.07, noise(0.08, 1500, 6000, 0.03, generator, attack=0.002))]), loudness=0.4)
+    write_sound(folder, 'shuffle', sequence([(index * 0.045, noise(0.06, 1500 + index * 40, 7000, 0.02, generator, attack=0.002)) for index in range(22)]), loudness=0.4)
+    write_sound(folder, 'win', sequence([(0.0, note(523.25, 0.3, 0.1)), (0.1, note(659.25, 0.3, 0.1)), (0.2, note(783.99, 0.8, 0.3)), (0.2, note(1046.5, 0.8, 0.3) * 0.5)]), loudness=0.5)
+    write_sound(folder, 'lose', sequence([(0.0, note(392.0, 0.4, 0.15, 0.2)), (0.25, note(311.13, 0.9, 0.35, 0.15))]), loudness=0.45)
     music, length = lounge(generator)
     write_sound(folder, 'lounge', music, loudness=0.4, loop_length=length)
 

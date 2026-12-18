@@ -4,14 +4,13 @@ Tiles for the grid, `tile-hidden.svg`, `tile-flag.svg` (a hidden cell flagged), 
 `tile-boom.svg` (the mine opened), numbers drawn as strokes so that they look the same everywhere; a
 background, a cover, and three sounds.
 """
-import subprocess
 import sys
-import wave
 from pathlib import Path
 
 import numpy
 
-RATE = 44100
+from sample_sounds import envelope, seconds, write_sound
+
 # The colours numbers have had since the first Minesweeper.
 NUMBER_COLORS = {1: '#1565c0', 2: '#2e7d32', 3: '#c62828', 4: '#283593', 5: '#6d1b1b', 6: '#00838f', 7: '#212121', 8: '#616161'}
 # Each digit as strokes on a 10 × 14 grid.
@@ -75,28 +74,6 @@ def cover():
                      for index, tile in enumerate(tiles))
     title = '<text x="520" y="480" text-anchor="middle" font-family="Georgia, serif" font-size="120" font-weight="bold" fill="#e6e9ef">Minesweeper</text>'
     return background(1600, 900).replace('</svg>', title + placed + '</svg>')
-
-
-def seconds(duration):
-    return numpy.arange(int(RATE * duration)) / RATE
-
-
-def envelope(time, attack, decay):
-    return numpy.clip(time / attack, 0, 1) * numpy.exp(-numpy.maximum(time - attack, 0) / decay)
-
-
-def write_sound(folder, name, samples, loudness=0.5):
-    samples = samples / numpy.max(numpy.abs(samples)) * loudness
-    fade = min(len(samples), int(0.01 * RATE))
-    samples[-fade:] *= numpy.linspace(1, 0, fade)
-    path = folder / f'{name}.wav'
-    with wave.open(str(path), 'wb') as file:
-        file.setnchannels(1)
-        file.setsampwidth(2)
-        file.setframerate(RATE)
-        file.writeframes((samples * 32767).astype(numpy.int16).tobytes())
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(path), '-c:a', 'libvorbis', '-q:a', '4', str(folder / f'{name}.ogg')], check=True)
-    path.unlink()
 
 
 def main():

@@ -3,14 +3,13 @@
 Eight animals drawn with simple shapes on square tiles (`tile-cat.svg`…), a tile's back (`tile-back.svg`),
 a meadow to play on, a cover, and four short sounds.
 """
-import subprocess
 import sys
-import wave
 from pathlib import Path
 
 import numpy
 
-RATE = 44100
+from sample_sounds import envelope, noise, seconds, sequence, write_sound
+
 SIZE = 220
 INK = '#2b2118'
 
@@ -88,47 +87,9 @@ def cover():
     return meadow(1600, 900).replace('</svg>', title + tiles + '</svg>')
 
 
-def seconds(duration):
-    return numpy.arange(int(RATE * duration)) / RATE
-
-
-def envelope(time, attack, decay):
-    return numpy.clip(time / attack, 0, 1) * numpy.exp(-numpy.maximum(time - attack, 0) / decay)
-
-
 def note(frequency, duration, decay):
     time = seconds(duration)
     return (numpy.sin(2 * numpy.pi * frequency * time) + 0.3 * numpy.sin(4 * numpy.pi * frequency * time)) * envelope(time, 0.005, decay)
-
-
-def mix(pieces):
-    end = max(int(start * RATE) + len(samples) for start, samples in pieces)
-    out = numpy.zeros(end)
-    for start, samples in pieces:
-        out[int(start * RATE):int(start * RATE) + len(samples)] += samples
-    return out
-
-
-def swish(generator):
-    time = seconds(0.12)
-    spectrum = numpy.fft.rfft(generator.standard_normal(len(time)))
-    frequencies = numpy.fft.rfftfreq(len(time), 1 / RATE)
-    spectrum[(frequencies < 2000) | (frequencies > 8000)] = 0
-    return numpy.fft.irfft(spectrum, len(time)) * envelope(time, 0.01, 0.04)
-
-
-def write_sound(folder, name, samples, loudness=0.5):
-    samples = samples / numpy.max(numpy.abs(samples)) * loudness
-    fade = min(len(samples), int(0.01 * RATE))
-    samples[-fade:] *= numpy.linspace(1, 0, fade)
-    path = folder / f'{name}.wav'
-    with wave.open(str(path), 'wb') as file:
-        file.setnchannels(1)
-        file.setsampwidth(2)
-        file.setframerate(RATE)
-        file.writeframes((samples * 32767).astype(numpy.int16).tobytes())
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(path), '-c:a', 'libvorbis', '-q:a', '4', str(folder / f'{name}.ogg')], check=True)
-    path.unlink()
 
 
 def main():
@@ -140,10 +101,10 @@ def main():
     for name, (color, face) in ANIMALS.items():
         (folder / f'tile-{name}.svg').write_text(tile(face, color))
     generator = numpy.random.default_rng(5)
-    write_sound(folder, 'turn', swish(generator), loudness=0.4)
-    write_sound(folder, 'match', mix([(0.0, note(880, 0.25, 0.08)), (0.09, note(1318.5, 0.4, 0.15))]), loudness=0.45)
-    write_sound(folder, 'miss', mix([(0.0, note(330, 0.25, 0.08)), (0.12, note(262, 0.35, 0.12))]), loudness=0.4)
-    write_sound(folder, 'cheer', mix([(index * 0.1, note(frequency, 0.5, 0.2)) for index, frequency in enumerate((523.25, 659.25, 783.99, 1046.5))]), loudness=0.5)
+    write_sound(folder, 'turn', noise(0.12, 2000, 8000, 0.04, generator, attack=0.01), loudness=0.4)
+    write_sound(folder, 'match', sequence([(0.0, note(880, 0.25, 0.08)), (0.09, note(1318.5, 0.4, 0.15))]), loudness=0.45)
+    write_sound(folder, 'miss', sequence([(0.0, note(330, 0.25, 0.08)), (0.12, note(262, 0.35, 0.12))]), loudness=0.4)
+    write_sound(folder, 'cheer', sequence([(index * 0.1, note(frequency, 0.5, 0.2)) for index, frequency in enumerate((523.25, 659.25, 783.99, 1046.5))]), loudness=0.5)
 
 
 main()
