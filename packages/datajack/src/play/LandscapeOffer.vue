@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { LESS_MOTION, TOUCH_SCREEN_QUERY, useFullscreenPort, useMediaQueries, useMediaQuery } from '@cyberdeck/stage'
-import { computed, inject, nextTick, ref, useTemplateRef, watch } from 'vue'
-import { useDatajackMessages } from '../i18n/messages'
+import { inject, nextTick, ref, useTemplateRef, watch } from 'vue'
+import { useDatajackSection } from '../i18n/messages'
 import { useLandscapeOffer } from './useLandscapeOffer'
 
 /**
@@ -15,8 +15,7 @@ import { useLandscapeOffer } from './useLandscapeOffer'
  */
 const props = defineProps<{ isDismissed: boolean }>()
 const emit = defineEmits<{ dismiss: [] }>()
-const messages = useDatajackMessages()
-const text = computed(() => messages.value.landscape)
+const text = useDatajackSection('landscape')
 /** The player's Motion setting, as Datajack gives it: the device drawn turning stands still with less motion. */
 const lessMotion = inject(LESS_MOTION, ref(false))
 

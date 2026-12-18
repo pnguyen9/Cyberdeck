@@ -84,7 +84,7 @@ export function useLibraryFiles(dependencies: LibraryFilesDependencies) {
             return
         }
         const save = read.save
-        const entry = entries.value.find(candidate => candidate.id === save.game.id)
+        const entry = installedGame(save.game.id)
 
         if (entry === undefined) {
             status.fail({ kind: 'saveOfGameNotInstalled', fileName: file.name, gameName: save.game.name })
@@ -93,22 +93,36 @@ export function useLibraryFiles(dependencies: LibraryFilesDependencies) {
         await play(entry, save)
     }
 
+    function installedGame(gameId: string): LibraryEntry | undefined {
+        return entries.value.find(candidate => candidate.id === gameId)
+    }
+
     /** A game's progress joined to the profile's: carried from another computer or another build. */
     async function loadProgress(fileName: string, progress: ProgressData) {
-        const entry = entries.value.find(candidate => candidate.id === progress.game.id)
+        const entry = installedGame(progress.game.id)
 
         if (entry === undefined) {
             status.fail({ kind: 'progressOfGameNotInstalled', fileName, gameName: progress.game.name })
             return
         }
-        const own = await saveStore().readProgress(entry.id) ?? emptyProgressOf({ id: entry.id, name: entry.name })
 
-        if (!await saveStore().writeProgress(entry.id, mergeProgress(own, progress))) {
+        if (!await isMerged(entry, progress)) {
             status.fail({ kind: 'progressNotWritten', gameName: entry.name })
             return
         }
         status.tell({ kind: 'progressLoaded', gameName: entry.name })
         await refresh()
+    }
+
+    /** Whether the profile's progress of the game, joined to `progress`, was written: false when the store failed. */
+    async function isMerged(entry: LibraryEntry, progress: ProgressData): Promise<boolean> {
+        try {
+            const own = await saveStore().readProgress(entry.id) ?? emptyProgressOf({ id: entry.id, name: entry.name })
+
+            return await saveStore().writeProgress(entry.id, mergeProgress(own, progress))
+        } catch {
+            return false
+        }
     }
 
     function dragOver(isOver: boolean) {

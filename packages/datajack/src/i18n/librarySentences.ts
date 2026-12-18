@@ -58,19 +58,17 @@ function changesOf(outcome: InstallOutcome, words: LibraryWords): string | null 
 /** What installing an archive did, in a sentence: a new game, chapters added or updated, or nothing. */
 export function describeInstall(outcome: InstallOutcome, words: LibraryWords): string {
     const install = words.text.install
-    const name = `${outcome.gameName} ${outcome.release}`
+    const release = { gameName: outcome.gameName, release: outcome.release }
 
     if (outcome.isNewGame) {
-        return install.installed({ name })
+        return install.installed(release)
     }
     const changes = changesOf(outcome, words)
 
     if (outcome.wasOlder) {
-        const release = { gameName: outcome.gameName, release: outcome.release }
-
         return changes === null ? install.olderNothing(release) : install.olderChanged({ ...release, changes })
     }
-    return changes === null ? install.nothingNew({ name }) : install.changed({ name, changes })
+    return changes === null ? install.nothingNew(release) : install.changed({ ...release, changes })
 }
 
 /**

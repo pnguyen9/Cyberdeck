@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { PlayableStory, ProgressData } from '@cyberdeck/core'
 import { StagePicture, useFocusedElement, useKeyboardLayout, useLocale, usePageKeys } from '@cyberdeck/stage'
-import { computed, useTemplateRef } from 'vue'
-import { useDatajackMessages } from '../i18n/messages'
+import { useTemplateRef } from 'vue'
+import { useDatajackSection } from '../i18n/messages'
 import { useLibrarySurroundings } from './librarySurroundings'
 import { useGallery } from './useGallery'
 
@@ -12,14 +12,14 @@ const props = defineProps<{ story: PlayableStory; progress: ProgressData; showsK
 const emit = defineEmits<{ close: [] }>()
 const locale = useLocale()
 const keyboardLayout = useKeyboardLayout()
-const messages = useDatajackMessages()
-const text = computed(() => messages.value.gallery)
+const text = useDatajackSection('gallery')
 const shownDialog = useTemplateRef<HTMLElement>('shownDialog')
 
-const { tiles, seenCount, escapeKey, shown, show, hide, pressKey } = useGallery({
+const { tiles, seenLine, escapeKey, shown, show, hide, pressKey } = useGallery({
     story: () => props.story,
     progress: () => props.progress,
     close: () => emit('close'),
+    messages: () => text.value,
     locale: () => locale.value,
     keyboardLayout: () => keyboardLayout.value,
     screen: useLibrarySurroundings().galleryScreen({ shown: () => shownDialog.value, focusedElement: useFocusedElement() }),
@@ -32,7 +32,7 @@ usePageKeys(event => pressKey(event.code))
     <section class="app-screen gallery">
         <header class="gallery-header">
             <h1>{{ story.project.name }} · {{ text.gallery }}</h1>
-            <span class="count">{{ text.seenCount({ seen: seenCount, total: tiles.length }) }}</span>
+            <span class="count">{{ seenLine }}</span>
             <button
                 class="button"
                 @click="emit('close')"

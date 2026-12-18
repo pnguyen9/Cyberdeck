@@ -3,6 +3,7 @@ import { emptyProgress } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { describe, expect, it } from 'vitest'
 import { nextTick, ref } from 'vue'
+import { messagesIn } from '../../src/i18n/messages'
 import { useGallery } from '../../src/library/useGallery'
 import { someStory } from '../someSave'
 
@@ -34,6 +35,7 @@ function galleryOf(illustrationIds: string[]) {
         story: () => story,
         progress: () => progress.value,
         close: () => closes.push('closed'),
+        messages: () => messagesIn(locale.value).gallery,
         locale: () => locale.value,
         keyboardLayout: () => null,
         screen: { focusShown: () => focus.push('shown'), restoreFocus: () => focus.push('restored') },
@@ -51,15 +53,17 @@ describe('the gallery', () => {
             { id: 'letter', name: 'The letter', isSeen: true, url: null },
             { id: 'lighthouse', name: 'The lighthouse', isSeen: false, url: 'blob:lighthouse' },
         ])
-        expect(gallery.seenCount.value).toBe(2)
+        expect(gallery.seenLine.value).toBe('2 of 3 seen')
     })
 
-    it('counts again as the progress grows', () => {
-        const { gallery, progress } = galleryOf([])
+    it('counts again as the progress grows, in the screens\' language', () => {
+        const { gallery, progress, locale } = galleryOf([])
 
-        expect(gallery.seenCount.value).toBe(0)
+        expect(gallery.seenLine.value).toBe('0 of 3 seen')
         progress.value = { ...progress.value, illustrationIds: ['lighthouse'] }
-        expect(gallery.seenCount.value).toBe(1)
+        expect(gallery.seenLine.value).toBe('1 of 3 seen')
+        locale.value = 'fr'
+        expect(gallery.seenLine.value).toBe('1 vue sur 3')
     })
 
     it('shows an illustration on the whole screen until Escape or a click', () => {

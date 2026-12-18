@@ -1,12 +1,12 @@
 import type { ProfileNameProblem } from '../../shared/profileNames'
 
-/** What the profiles screen tells the player went well, as codes the view words. */
+/** What the profiles screen tells the player went well, as codes, worded by `i18n/profileSentences.ts`. */
 export type ProfilesReport =
     | { kind: 'folderChanged'; profileName: string; folder: string; moved: number; keptInNewFolder: number }
     | { kind: 'imported'; profileName: string; games: number; saves: number }
     | { kind: 'removed'; profileName: string }
 
-/** What the profiles screen tells the player went wrong, as codes the view words. */
+/** What the profiles screen tells the player went wrong, as codes, worded by `i18n/profileSentences.ts`. */
 export type ProfilesProblem =
     | { kind: 'failed'; error: unknown }
     /** A name refused before the store would refuse it, `name` trimmed. */

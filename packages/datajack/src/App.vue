@@ -166,7 +166,9 @@ provideApp({
     page,
     scheduler,
     aboutLinks: 'downloads',
-    keepSafe: { en: datajackLanguages.en.messages.app.keepSafe, fr: datajackLanguages.fr.messages.app.keepSafe },
+    keepSafe: Object.fromEntries(
+        Object.entries(datajackLanguages).map(([locale, language]) => [locale, language.messages.app.keepSafe]),
+    ) as Record<keyof typeof datajackLanguages, string>,
     lookKeys: () => lookKeysOf(profile.value?.id ?? null),
 })
 /** Each profile has its own settings, kept in the browser (Electron's page too). */

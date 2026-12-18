@@ -8,7 +8,7 @@ import type { Messages } from './i18n/generated/messageTypes.js'
 export type DialogLanguage = keyof typeof languages
 
 /** The words in the page's language; English for a language the shell does not know. */
-export function inDialogLanguage<Words>(words: Readonly<Record<DialogLanguage, Words>>, language: unknown): Words {
+function inDialogLanguage<Words>(words: Readonly<Record<DialogLanguage, Words>>, language: unknown): Words {
     return typeof language === 'string' && Object.hasOwn(words, language)
         ? words[language as DialogLanguage]
         : words.en

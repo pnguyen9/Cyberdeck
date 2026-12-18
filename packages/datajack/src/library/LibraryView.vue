@@ -19,7 +19,7 @@ import {
 import { computed, onMounted, useTemplateRef } from 'vue'
 import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
 import { describeError } from '../i18n/errorSentences'
-import { useDatajackMessages } from '../i18n/messages'
+import { useDatajackSection } from '../i18n/messages'
 import { usePageTime } from '../ports/pageTime'
 import PinDialog from '../profiles/PinDialog.vue'
 import type { ProfileLocks } from '../model/profileLocks'
@@ -61,8 +61,8 @@ const emit = defineEmits<{
 }>()
 
 const locale = useLocale()
-const messages = useDatajackMessages()
-const text = computed(() => messages.value.library)
+const text = useDatajackSection('library')
+const pinText = useDatajackSection('pin')
 /** The hint under the add buttons and the empty library's sentence, each file extension shown as code. */
 const dropHint = computed(() => styledMessage(text.value.dropHint, { game: code(GAME_FILE_EXTENSION), save: code(SAVE_FILE_EXTENSION) }))
 const noGames = computed(() => styledMessage(text.value.noGames, { extension: code(GAME_FILE_EXTENSION) }))
@@ -88,7 +88,7 @@ const { status, questions, games, files, pin, panel, sampleShelf, pinAsked, pinD
     locks: props.locks,
     locale: () => locale.value,
     messages: () => text.value,
-    pinMessages: () => messages.value.pin,
+    pinMessages: () => pinText.value,
     describeError: errorText,
     play: (story, resumeFrom) => emit('play', story, resumeFrom),
     showMap: story => emit('map', story),

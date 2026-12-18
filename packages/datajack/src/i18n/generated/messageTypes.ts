@@ -145,8 +145,8 @@ export interface Messages {
         readonly gameNotInstalled: (parameters: { readonly fileName: string | number; readonly gameName: string | number }) => string
         /** What installing an archive did. {name} is the game's name followed by its release. */
         readonly install: {
-            /** A game new to the library. */
-            readonly installed: (parameters: { readonly name: string | number }) => string
+            /** A game new to the library, named with its release. */
+            readonly installed: (parameters: { readonly gameName: string | number; readonly release: string | number }) => string
             /** Chapters added to a game, said inside install.changed or install.olderChanged. {chapters} lists them; {opening} is article when the list is a single untitled chapter (untitledChapters for one), title otherwise: French elides « de » to « d’ » before « un ». */
             readonly added: (parameters: { readonly opening: "article" | "title"; readonly chapters: string | number }) => string
             /** Chapters updated, as install.added says. */
@@ -154,9 +154,9 @@ export interface Messages {
             /** Chapters added and others updated, as install.added says for each list. */
             readonly addedAndUpdated: (parameters: { readonly addedOpening: "article" | "title"; readonly added: string | number; readonly updatedOpening: "article" | "title"; readonly updated: string | number }) => string
             /** An archive holding nothing the library lacks. */
-            readonly nothingNew: (parameters: { readonly name: string | number }) => string
+            readonly nothingNew: (parameters: { readonly gameName: string | number; readonly release: string | number }) => string
             /** An archive that added or updated chapters; {changes} is install.added, install.updated or install.addedAndUpdated. */
-            readonly changed: (parameters: { readonly name: string | number; readonly changes: string | number }) => string
+            readonly changed: (parameters: { readonly gameName: string | number; readonly release: string | number; readonly changes: string | number }) => string
             /** An archive older than the release installed, with nothing to add. */
             readonly olderNothing: (parameters: { readonly gameName: string | number; readonly release: string | number }) => string
             /** An archive older than the release installed that still added chapters; {changes} as in install.changed. */

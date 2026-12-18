@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { AppLookButton, LanguageSelect, type LanguageChoice } from '@cyberdeck/stage'
-import { computed } from 'vue'
-import { useDatajackMessages } from '../i18n/messages'
+import { useDatajackSection } from '../i18n/messages'
 import LockIcon from '../profiles/LockIcon.vue'
 
 /** The library's title, with Datajack's language, settings, look and the profile's PIN, and the profile to switch from. */
@@ -9,9 +8,8 @@ defineProps<{ profileName: string; hasPin: boolean }>()
 const languageChoice = defineModel<LanguageChoice>('languageChoice', { required: true })
 const emit = defineEmits<{ settings: []; pin: []; switchProfile: [] }>()
 
-const messages = useDatajackMessages()
-const text = computed(() => messages.value.library)
-const pinText = computed(() => messages.value.pin)
+const text = useDatajackSection('library')
+const pinText = useDatajackSection('pin')
 </script>
 
 <template>

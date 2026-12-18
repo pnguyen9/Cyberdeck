@@ -1,6 +1,7 @@
 import type { PlayableStory, ProgressData } from '@cyberdeck/core'
 import { describeInput, type KeyboardLayout, type Locale } from '@cyberdeck/stage'
 import { computed, nextTick, ref } from 'vue'
+import type { Messages } from '../i18n/messages'
 
 /** An illustration of the game, open to the player once seen in any playthrough. */
 export interface GalleryTile {
@@ -33,6 +34,7 @@ export interface GallerySource {
     progress: () => ProgressData
     /** Leaves the gallery for the library. */
     close: () => void
+    messages: () => Messages['gallery']
     /** The screens' language and the player's keyboard, to name the key that closes the gallery. */
     locale: () => Locale
     keyboardLayout: () => KeyboardLayout | null
@@ -47,7 +49,8 @@ export function useGallery(source: GallerySource) {
         isSeen: source.progress().illustrationIds.includes(illustration.id),
         url: illustration.assetId === null ? null : source.story().assetUrls.get(illustration.assetId) ?? null,
     })))
-    const seenCount = computed(() => tiles.value.filter(tile => tile.isSeen).length)
+    /** How many illustrations the player has seen, of all the game's. */
+    const seenLine = computed(() => source.messages().seenCount({ seen: tiles.value.filter(tile => tile.isSeen).length, total: tiles.value.length }))
     /** The key that closes the gallery, as the back button shows it. */
     const escapeKey = computed(() => describeInput({ type: 'key', code: 'Escape' }, source.locale(), source.keyboardLayout()))
     /** The illustration shown on the whole screen. Escape or a click goes back to the gallery. */
@@ -77,5 +80,5 @@ export function useGallery(source: GallerySource) {
         }
     }
 
-    return { tiles, seenCount, escapeKey, shown, show, hide, pressKey }
+    return { tiles, seenLine, escapeKey, shown, show, hide, pressKey }
 }

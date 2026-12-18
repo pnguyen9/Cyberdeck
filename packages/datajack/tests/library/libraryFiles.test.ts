@@ -134,6 +134,22 @@ describe('saves and progress opened from files', () => {
         await library.files.loadSave(progressFile)
         expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
     })
+
+    it('tells the progress not written when the profile\'s progress cannot be read or written', async () => {
+        const letter = someGame('The Letter')
+        const library = filesOver([letter])
+        const progressFile = textFile('progress.json', JSON.stringify(letter.emptyProgress()))
+
+        library.saveStore.value = { ...memorySaveStore(), readProgress: () => Promise.reject(new Error('blocked')) }
+        await library.files.loadSave(progressFile)
+        expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
+        expect(library.status.problemText.value).toBe('The Letter’s progress couldn’t be written.')
+        library.status.clear()
+        library.saveStore.value = { ...memorySaveStore(), writeProgress: () => Promise.reject(new Error('blocked')) }
+        await library.files.loadSave(progressFile)
+        expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
+        expect(library.status.status.value).toBeNull()
+    })
 })
 
 describe('files dragged and dropped', () => {

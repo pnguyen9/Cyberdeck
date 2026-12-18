@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { useAboutApp, useBackdropClose, useMediaQueries, useSystemFacts } from '@cyberdeck/stage'
-import { computed, onMounted, useTemplateRef } from 'vue'
+import { onMounted, useTemplateRef } from 'vue'
 import ActionRow from '../components/ActionRow.vue'
-import { useDatajackMessages } from '../i18n/messages'
+import { useDatajackSection } from '../i18n/messages'
 import { usePageTime } from '../ports/pageTime'
 import type { PinPurpose } from './pinAsk'
 import { useProfileSurroundings } from './profileSurroundings'
@@ -17,8 +17,7 @@ import { usePinDialog } from './usePinDialog'
  */
 const props = defineProps<{ locks: ProfileLocks; profile: { id: string; name: string }; purpose: PinPurpose }>()
 const emit = defineEmits<{ done: [outcome: PinOutcome | null]; close: [] }>()
-const messages = useDatajackMessages()
-const text = computed(() => messages.value.pin)
+const text = useDatajackSection('pin')
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
 const input = useTemplateRef<HTMLInputElement>('input')
 const { now, scheduler } = usePageTime()

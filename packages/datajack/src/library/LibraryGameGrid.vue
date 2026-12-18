@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { renderedElements } from '@cyberdeck/stage'
-import { computed, useTemplateRef } from 'vue'
-import { useDatajackMessages } from '../i18n/messages'
+import { useTemplateRef } from 'vue'
+import { useDatajackSection } from '../i18n/messages'
 import GameCover from './GameCover.vue'
 import GameName from './GameName.vue'
 import type { LibraryCard } from './libraryCards'
@@ -26,8 +26,7 @@ const emit = defineEmits<{
 
 defineSlots<{ panel: (props: { card: LibraryCard }) => unknown }>()
 
-const messages = useDatajackMessages()
-const text = computed(() => messages.value.library)
+const text = useDatajackSection('library')
 const list = useTemplateRef<HTMLElement>('list')
 const cardButtons = renderedElements(HTMLElement)
 

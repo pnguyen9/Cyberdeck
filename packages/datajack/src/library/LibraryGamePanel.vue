@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { SaveData } from '@cyberdeck/core'
 import { renderedElements, type ErasedData } from '@cyberdeck/stage'
-import { computed, useTemplateRef } from 'vue'
-import { useDatajackMessages } from '../i18n/messages'
+import { useTemplateRef } from 'vue'
+import { useDatajackSection } from '../i18n/messages'
 import ActionRow from '../components/ActionRow.vue'
 import ConfirmationQuestion from '../components/ConfirmationQuestion.vue'
 import type { PanelText } from './gamePanelText'
@@ -36,8 +36,7 @@ const emit = defineEmits<{
     settings: []
 }>()
 
-const messages = useDatajackMessages()
-const text = computed(() => messages.value.library)
+const text = useDatajackSection('library')
 /** The buttons that ask a question, by the question. */
 const askingButtons = renderedElements(HTMLElement)
 const questionAsked = useTemplateRef<InstanceType<typeof ConfirmationQuestion>>('questionAsked')

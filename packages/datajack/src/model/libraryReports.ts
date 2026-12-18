@@ -2,7 +2,7 @@ import type { ErasedData } from '@cyberdeck/stage'
 import type { InstallOutcome } from './gameLibrary'
 import type { PinOutcome } from './profileReports'
 
-/** What the library tells the player went well, as codes the view words. */
+/** What the library tells the player went well, as codes, worded by `i18n/librarySentences.ts`. */
 export type LibraryStatus =
     | { kind: 'installed'; outcomes: InstallOutcome[] }
     | { kind: 'progressLoaded'; gameName: string }
@@ -12,7 +12,7 @@ export type LibraryStatus =
     /** What the PIN dialog did to the profile's PIN. */
     | { kind: 'pin'; outcome: PinOutcome }
 
-/** What the library tells the player went wrong, as codes the view words. */
+/** What the library tells the player went wrong, as codes, worded by `i18n/librarySentences.ts`. */
 export type LibraryProblem =
     | { kind: 'failed'; error: unknown }
     /**
