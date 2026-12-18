@@ -4106,3 +4106,11 @@ One line per task, added in the task's own commit.
   `PYTHONHASHSEED=0`). Found, open: Sakura's `eye()` names its iris gradient from `hash(...)`, so ids change per
   run (fix: a fixed id, regenerate the Sakura zip); Knee-Deep's generator gives other `dwarf-hurt.svg`,
   `dwarf-ko.svg`, `policy.svg` than its committed zip (older than X3; decide which is right).
+- X5 done (2026-12-18, bab5ea3): the project model, the projects screen and the storyboard keep outcomes, not
+  sentences: `session/outcomeMessages.ts` (`createOutcomeMessages`) keeps a wording or the caught error, worded in a
+  computed; `act`/`tell` take `() => string`, values captured when the command runs; the storyboard keeps
+  `hintWording` and the unsaved-changes question as wordings; `sampleError` keeps the sample. Tests switch language
+  after each kind of message. 2485 tests, typecheck, lint 0, checks editor-web, french, storyboard,
+  storyboard-editing, samples-new-project, project-from-game, editor-erase, page-edit, docx, definitions,
+  cyberdeck-desktop pass. CHANGELOG line added. **X1–X5 complete.** Next: audit #3 (cyberdeck, datajack, root
+  scripts and eslint).

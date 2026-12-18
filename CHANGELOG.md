@@ -45,6 +45,8 @@
   page's announcement put a no-break space before the colon.
 
 ### Cyberdeck
+- The notices of the projects screen and of an open project, the storyboard's hints and its
+  question about unsaved changes follow a change of language at once.
 - An import problem about a counter or a decision whose name holds a colon names it whole.
 - Tag completion offers every directive, `ask code`, `list`, `shuffle`, `take` and
   `decision multi lasting` among them, and picks up new ones by itself.
