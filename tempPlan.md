@@ -1596,6 +1596,27 @@ Datajack lane (offset 4):
 Then audit again (same four scopes, fresh reviewers); it passes when only cosmetic findings remain. For the final
 user list: the desktop close dialog speaks the system's language while the folder pickers speak the page's.
 
+### Final architecture audit #2 (2026-12-18, at a938e16): tasks X1–X5
+
+Fresh reviewers, same four scopes; reports in `~/Desktop/vscode-workspace/cyberdeck-review/audit2/` on the 7900 XTX
+PC. W1–W14 hold and added nothing new. Stage passes (0 structural, 3 cosmetic). Structural left:
+
+- **X1** (datajack) `useLibraryGames` (about 316 lines, seven flows writing the same `status`, `problem`,
+  `confirming`): split into `useLibraryStatus`, `useLibraryQuestions`, `useLibraryFiles` as W14 did for profiles;
+  with C8/C9 (the open panel's question from one source).
+- **X2** (root scripts) `sampleBuild.ts` and `webBuild.ts` import stage's `src/` by relative path: public entries
+  (`./offline`, a look entry), an import ban in `eslint/layers.mjs` for root `.ts` and `scripts/` (the message
+  compiler by path allowed); with the `sampleBuild.ts`, `repositoryRoot` and `sampleArchives.ts` cosmetics.
+- **X3** (scripts/samples) `seconds`, `envelope`, `write_sound` copied in seven Python generators (Blackjack's
+  drifted): one `sample_sounds.py`, single-letter names renamed, regenerated assets byte-identical.
+- **X4** (cyberdeck) storyboard views assemble card words in templates (`StoryboardCard.vue` and single calls in
+  `StoryboardGrid`, `StoryboardToolbar`, `StoryboardInspector`, `PageProblems`): a pure `cardFace` in `cardText.ts`
+  handed ready by the presenter.
+- **X5** (cyberdeck) `projectModel.ts`, `useProjectsScreen.ts` and the storyboard `hint` store finished sentences
+  (stale after a language switch): store outcomes, word them in a computed, as W11 did in datajack.
+
+Cosmetic findings stay open (a sweep may take them before the release). Then audit #3 on the touched scopes.
+
 ### First-person dungeon crawling (asked 2026-12-17, after everything else, the final audit included)
 
 An idea for after this version, not scheduled yet: the engine is close to carrying a step-by-step first-person
