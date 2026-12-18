@@ -29,7 +29,7 @@ describe('errors shown to players', () => {
         expect(french).toEqual([
             'Ce jeu a été conçu pour une version plus récente de Datajack : téléchargez la dernière version',
             'assets/cover.png ne correspond pas au fichier exporté avec le jeu : l’archive a été modifiée ou endommagée',
-            'Cette archive ne contient pas game.json : ce n’est pas un jeu Datajack',
+            'Ce n’est pas un jeu Datajack. Choisissez le fichier .zip d’un jeu, tel que Cyberdeck l’exporte ou que son auteur l’a partagé.',
         ])
         expect(french.every(message => !/ [:;?!]/.test(message))).toBe(true)
     })

@@ -1,6 +1,6 @@
 // The riddles sample in docs/sample/minigames: its text imports without a problem, its sounds, given as
 // the zip they come in, each find their entry; played, a wrong answer lets the player think again, a right
-// one in other words passes, and the gate gives a pass code. In the next game, the pass code typed exactly
+// one in other words passes, and the gate gives a pass code. While the answer is typed, the riddle stays in view. In the next game, the pass code typed exactly
 // opens the gate at once, and only once.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
@@ -13,12 +13,17 @@ const PASS_CODE = 'c3BoaW54'
 
 const isAsked = page => page.evaluate(`!!document.querySelector('.viewport #asked-code')`)
 
-/** Presses Space until the code field shows, then types the code and gives it. */
-async function answer(page, typed) {
+/** Presses Space until the code field shows. */
+async function untilAsked(page) {
     for (let press = 0; press < 10 && !await isAsked(page); press++) {
         await page.press(' ')
         await pause(400)
     }
+}
+
+/** Presses Space until the code field shows, then types the code and gives it. */
+async function answer(page, typed) {
+    await untilAsked(page)
     await page.evaluate(`document.querySelector('.viewport #asked-code').focus()`)
     await page.typeText(typed)
     await pause(150)
@@ -66,6 +71,12 @@ export default async function check(page, { url }) {
     await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport .text')
     await pause(800)
+    await untilAsked(page)
+    page.check('the riddle stays in the text box while the answer is typed', await page.evaluate(`[
+    document.querySelector('.viewport .text')?.textContent,
+    document.querySelector('.viewport #asked-code')?.placeholder,
+]`), ['"What has keys, but opens no lock?"', 'Type your answer'])
+    await page.screenshot('riddle-asked')
     await answer(page, 'a door')
     page.check('a wrong answer is refused', await shownStep(page), '"No." The sphinx yawns.')
     await playUntilStop(page)

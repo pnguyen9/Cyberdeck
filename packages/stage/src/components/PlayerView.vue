@@ -90,7 +90,7 @@ const { bindings, isMapOffered, isJournalOffered, backlogLines, gestures, settin
 const { isFullscreen } = fullscreen
 const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea } = layout
 const {
-    gauges, fullScreenText, page, gridCaption, choice, grid, askedField, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
+    gauges, fullScreenText, page, codePage, gridCaption, choice, grid, askedField, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
 } = shown
 </script>
 
@@ -164,6 +164,26 @@ const {
                 :text="page.text"
                 :visible-length="visibleLength"
                 :is-complete="isTypingComplete"
+                :styles="pageStyles"
+                :speaker-x="speakerX"
+                :stage-width="interfaceStage.width"
+                :box-width="boxWidth"
+                :plate-motion="settings.namePlateMotion"
+                :plate-place="settings.namePlatePlace"
+                :box-classes="boxClasses"
+                :box-frame="boxFrame"
+                :plate-classes="pagePlate.classes"
+                :plate-frame="plateFrame"
+                :plate-color="pagePlate.color"
+            />
+            <!-- The page before a code asked, whole and without the mark to go on, kept in view while the player types the answer. -->
+            <TextBox
+                v-else-if="codePage !== null"
+                ref="textBox"
+                :speaker="speakerName"
+                :text="codePage.text"
+                :visible-length="codePage.text.length"
+                :is-complete="false"
                 :styles="pageStyles"
                 :speaker-x="speakerX"
                 :stage-width="interfaceStage.width"

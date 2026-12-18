@@ -141,11 +141,33 @@ describe('the player\'s screen', () => {
         move(() => runtime.next())
         move(() => runtime.answerCode('salmon'))
         expect(screen.logLines().map(line => [line.text, line.isChoice])).toEqual([
-            ['Vault door: right code entered', true],
+            ['Vault door: right answer', true],
             ['Done.', false],
-            ['Vault door: wrong code entered', true],
+            ['Vault door: wrong answer', true],
         ])
         french.move(() => french.runtime.answerCode('swordfish'))
-        expect(french.screen.logLines()[0]?.text).toBe('Vault door\u00a0: bon code saisi')
+        expect(french.screen.logLines()[0]?.text).toBe('Vault door\u00a0: bonne réponse')
+    })
+
+    it('keeps the page before a code asked in the text box, with its speaker, while the player types the answer', () => {
+        const lines = ['— Marie: What has keys, but opens no lock?', '[ask code: Keys riddle = piano]', 'Indeed.']
+        const { screen, runtime, move } = screenOver(lines)
+
+        expect(screen.codePage.value).toBeNull()
+        move(() => runtime.next())
+        expect(screen.codePage.value?.text).toBe('What has keys, but opens no lock?')
+        expect(screen.speakerName.value).toBe('Marie')
+        move(() => runtime.answerCode('piano'))
+        expect(screen.codePage.value).toBeNull()
+        expect(screen.speakerName.value).toBeNull()
+    })
+
+    it('keeps no page in the text box for a code asked first, nor in full-screen text, whose pages stay shown', () => {
+        expect(screenOver(['[ask code: Vault door = swordfish]', 'Done.']).screen.codePage.value).toBeNull()
+        const full = screenOver(['[text: full]', 'What has keys?', '[ask code: Keys riddle = piano]'])
+
+        full.move(() => full.runtime.next())
+        expect(full.runtime.snapshot.step.type).toBe('askCode')
+        expect(full.screen.codePage.value).toBeNull()
     })
 })

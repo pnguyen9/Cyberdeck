@@ -56,6 +56,7 @@ function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlay
         isHudShown: () => playback.isHudShown.value,
         openPanel: () => panels.openPanel.value,
         page: () => playback.page.value,
+        codePage: () => screen.codePage.value,
         visibleLength: () => playback.visibleLength.value,
         errorMessage: () => playback.errorMessage.value,
         fullScreenPages: () => screen.fullScreenPages.value,

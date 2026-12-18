@@ -13,6 +13,7 @@ export interface ShownPartsDependencies {
     isHudShown: () => boolean
     openPanel: () => PlayerPanel
     page: () => StoredPage | null
+    codePage: () => StoredPage | null
     visibleLength: () => number
     errorMessage: () => string | null
     fullScreenPages: () => FullScreenPage[] | null
@@ -46,6 +47,8 @@ export interface ShownParts {
     fullScreenText: ComputedRef<ShownFullScreenText | null>
     /** The page in the text box, null while the HUD is hidden. */
     page: ComputedRef<StoredPage | null>
+    /** The page read before a code is asked, kept in the text box while the player types: see `PlayerScreen.codePage`. */
+    codePage: ComputedRef<StoredPage | null>
     /** A grid's caption, kept in the text box while the grid waits. */
     gridCaption: ComputedRef<string | null>
     choice: ComputedRef<ShownChoice | null>
@@ -79,6 +82,7 @@ export function useShownParts(dependencies: ShownPartsDependencies): ShownParts 
                 : { pages, visibleLength: dependencies.page() === null ? Number.POSITIVE_INFINITY : dependencies.visibleLength() }
         }),
         page: inHud(dependencies.page),
+        codePage: inHud(dependencies.codePage),
         gridCaption: computed(() => grid.value?.grid.caption ?? null),
         choice: inHud(dependencies.choice),
         grid: computed(() => grid.value === null

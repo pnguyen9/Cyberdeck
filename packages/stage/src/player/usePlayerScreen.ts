@@ -68,11 +68,16 @@ export interface PlayerScreen {
     readonly endWords: ComputedRef<string>
     /** The endings this profile has reached, out of those the game counts for the player. */
     readonly endingsReached: ComputedRef<{ reached: number; counted: number }>
-    /** The name of the page's speaker, which may be one the player gave. Null for narration. */
+    /**
+     * While a code is asked, the page read just before it, kept in the text box so that what the page asks (a riddle, a
+     * door's clue) stays in view while the player types. Null otherwise, and in full-screen text, whose pages stay shown.
+     */
+    readonly codePage: ComputedRef<StoredPage | null>
+    /** The name of the speaker of the page in the text box, which may be one the player gave. Null for narration. */
     readonly speakerName: ComputedRef<string | null>
     /** Where the speaker stands, for the name plate to sit above. Null when the speaker is not on stage. */
     readonly speakerX: ComputedRef<number | null>
-    /** The styled parts of the page shown. */
+    /** The styled parts of the page in the text box. */
     readonly pageStyles: ComputedRef<StyledPart[]>
     /** In full-screen text, the pages of the screen, up to the one shown. Null in a text box. */
     readonly fullScreenPages: ComputedRef<FullScreenPage[] | null>
@@ -80,7 +85,7 @@ export interface PlayerScreen {
     readonly boxClasses: ComputedRef<string[]>
     readonly boxFrame: ComputedRef<string | null>
     readonly plateFrame: ComputedRef<string | null>
-    /** The name plate of the page's speaker. */
+    /** The name plate of the speaker of the page in the text box. */
     readonly pagePlate: ComputedRef<PlateLooks>
     /** The looks of a chapter's title card: its style `chapter title` and its class in the game's CSS. */
     readonly chapterTitleClasses: ComputedRef<string[]>
@@ -149,7 +154,15 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
                     : dependencies.screenMessages().storyLocked
     })
 
-    const speakerName = computed(() => page.value?.speakerId == null ? null : characterName(page.value.speakerId))
+    const codePage = computed(() => {
+        const { step, stage } = snapshot.value
+        const before = step.type === 'askCode' && stage.textMode !== 'full' ? runtime.backlog().at(-1) : undefined
+
+        return before?.type === 'page' ? before.page : null
+    })
+    /** The page the text box shows: the one reached, or the one a code asked keeps in view. */
+    const boxPage = computed(() => page.value ?? codePage.value)
+    const speakerName = computed(() => boxPage.value?.speakerId == null ? null : characterName(boxPage.value.speakerId))
 
     /**
      * Usually that is the end. In a game missing chapters, it says the story goes on, in the words the
@@ -215,9 +228,10 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
         endingName,
         endWords,
         endingsReached,
+        codePage,
         speakerName,
-        speakerX: computed(() => snapshot.value.stage.characters.find(onStage => onStage.characterId === page.value?.speakerId)?.x ?? null),
-        pageStyles: computed(() => page.value === null ? [] : stylesOf(page.value)),
+        speakerX: computed(() => snapshot.value.stage.characters.find(onStage => onStage.characterId === boxPage.value?.speakerId)?.x ?? null),
+        pageStyles: computed(() => boxPage.value === null ? [] : stylesOf(boxPage.value)),
         fullScreenPages: computed(() => snapshot.value.stage.textMode !== 'full'
             ? null
             : playback.screenful.value.map(shownPage => {
@@ -235,7 +249,7 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
         boxClasses: computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.textBox)),
         boxFrame: computed(() => catalog.frameUrl('textBox')),
         plateFrame: computed(() => catalog.frameUrl('namePlate')),
-        pagePlate: computed(() => plateLooksOf(page.value?.speakerId ?? null)),
+        pagePlate: computed(() => plateLooksOf(boxPage.value?.speakerId ?? null)),
         chapterTitleClasses: computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.chapterTitle)),
         endingClasses: computed(() => reservedStyleClasses(RESERVED_STYLE_NAMES.ending)),
         logLines: () => runtime.backlog().map(entry => {

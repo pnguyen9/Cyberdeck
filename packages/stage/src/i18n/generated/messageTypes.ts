@@ -101,8 +101,8 @@ export interface Messages {
         readonly pathNotUtf8: string
         /** A path in the archive is not allowed; {path} is shown in quotes. */
         readonly invalidPath: (parameters: { readonly path: string | number }) => string
-        /** The archive lacks the file every game has. Games are what Datajack plays, so it names Datajack whichever application read the archive. */
-        readonly notAGame: (parameters: { readonly path: string | number }) => string
+        /** The archive lacks a file every game has: it is a ZIP archive, but not a game. Games are what Datajack plays, so it names Datajack whichever application read the archive. Says what to do, in words a player understands. */
+        readonly notAGame: string
         /** The archive lacks a file it should hold. */
         readonly missingFile: (parameters: { readonly path: string | number }) => string
         /** A file is not readable JSON. */
@@ -482,7 +482,7 @@ export interface Messages {
         readonly skipsReadTextOnly: string
         /** The button confirming a name, a number or a code the player typed. */
         readonly confirmAnswer: string
-        /** The placeholder of the field asking a code. */
+        /** The placeholder of the field asking a code: the answer to a riddle, a door's code, a password. */
         readonly codePlaceholder: string
         /** In the log, once a code is entered and right; {name} is what the code is asked for. */
         readonly codeEnteredRight: (parameters: { readonly name: string | number }) => string

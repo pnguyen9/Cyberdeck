@@ -137,7 +137,7 @@ describe('the code asked', () => {
         expect(questionOn(CODE_STEP).field()).toMatchObject({
             fieldId: 'asked-code',
             label: 'Vault door',
-            placeholder: 'Type the code',
+            placeholder: 'Type your answer',
             maxlength: CODE_FIELD_LENGTH,
             isVerbatim: true,
             note: null,

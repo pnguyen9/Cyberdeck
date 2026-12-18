@@ -31,6 +31,7 @@ function partsOver() {
         isHudShown: ref(true),
         openPanel: ref<PlayerPanel>('none'),
         page: shallowRef<StoredPage | null>(PAGE),
+        codePage: shallowRef<StoredPage | null>(null),
         visibleLength: ref(3),
         errorMessage: ref<string | null>(null),
         fullScreenPages: shallowRef<FullScreenPage[] | null>(null),
@@ -44,6 +45,7 @@ function partsOver() {
         isHudShown: () => state.isHudShown.value,
         openPanel: () => state.openPanel.value,
         page: () => state.page.value,
+        codePage: () => state.codePage.value,
         visibleLength: () => state.visibleLength.value,
         errorMessage: () => state.errorMessage.value,
         fullScreenPages: () => state.fullScreenPages.value,
@@ -64,12 +66,15 @@ describe('the parts of the player shown', () => {
 
         state.choice.value = { id: 'choice', options: [] } as unknown as ShownChoice
         state.askedField.value = { label: 'Vault door' } as unknown as AskedField
+        state.codePage.value = PAGE
         expect(parts.page.value).toBe(PAGE)
+        expect(parts.codePage.value).toBe(PAGE)
         expect(parts.askedField.value?.label).toBe('Vault door')
         expect(parts.choice.value?.id).toBe('choice')
         expect(parts.gauges.value).toHaveLength(1)
         state.isHudShown.value = false
         expect(parts.page.value).toBeNull()
+        expect(parts.codePage.value).toBeNull()
         expect(parts.choice.value).toBeNull()
         expect(parts.askedField.value).toBeNull()
         expect(parts.gauges.value).toEqual([])

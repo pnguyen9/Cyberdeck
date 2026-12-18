@@ -33,7 +33,7 @@ export function archiveProblemText(problem: ArchiveProblem, locale: Locale, app:
         case 'invalidPath':
             return problem.path === null ? text.pathNotUtf8 : text.invalidPath({ path: JSON.stringify(problem.path) })
         case 'notAGame':
-            return text.notAGame({ path: problem.path })
+            return text.notAGame
         case 'missingFile':
             return text.missingFile({ path: problem.path })
         case 'invalidJson':
