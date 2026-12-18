@@ -2,8 +2,7 @@
 import type { MapNode, PlayableStory, ProgressData, SaveData } from '@cyberdeck/core'
 import { useTemplateRef } from 'vue'
 import { useKeyboardLayout } from '../input/keyboardLayout'
-import { useLocale, useMessages } from '../i18n/locale'
-import { mapMessages } from '../i18n/mapMessages'
+import { useLocale } from '../i18n/locale'
 import { describeInput, isPlainKeyPress, type InputBinding } from '../input/bindings'
 import { applyKeyUse } from '../input/keyUse'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
@@ -38,7 +37,6 @@ const props = defineProps<{
     showsKeys?: boolean
 }>()
 const emit = defineEmits<{ play: [save: SaveData]; close: []; switch: [] }>()
-const text = useMessages(mapMessages)
 const messages = useStageMessages()
 const locale = useLocale()
 const keyboardLayout = useKeyboardLayout()
@@ -86,7 +84,7 @@ const {
 } = mapView
 const { mapName, endingsLine, keys, strips, cards } = useMapLabels({
     view: mapView,
-    text: () => text.value,
+    text: () => messages.value.map,
     endingsText: () => messages.value.story,
     keyName: code => describeInput({ type: 'key', code }, locale.value, keyboardLayout.value),
     isEveryPath: () => props.everyPath != null,
@@ -144,12 +142,12 @@ function onScreenKeydown(event: KeyboardEvent) {
         <p
             v-if="everyPath != null && !everyPath.isWhole"
             class="partly"
-        >{{ text.partly }}</p>
+        >{{ messages.map.partly }}</p>
 
         <p
             v-if="map.nodes.length === 0"
             class="empty"
-        >{{ text.nothingExplored }}</p>
+        >{{ messages.map.nothingExplored }}</p>
         <div
             v-else
             class="map-area"

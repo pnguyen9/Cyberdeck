@@ -1,10 +1,9 @@
 <script setup lang="ts">
 import type { SaveData } from '@cyberdeck/core'
 import { computed } from 'vue'
-import { useMessages } from '../i18n/locale'
-import { mapMessages } from '../i18n/mapMessages'
 import { CARD_PADDING_TOP, HEADER_HEIGHT } from '../map/mapLayout'
 import type { MapCard } from '../map/useMapLabels'
+import { useStageMessages } from '../i18n/messages'
 
 /**
  * What a point's card holds: its chapter and decision, its options, the values the journal showed
@@ -23,7 +22,7 @@ const emit = defineEmits<{
     highlight: [optionId: string]
     clearHighlight: []
 }>()
-const text = useMessages(mapMessages)
+const messages = useStageMessages()
 const valuesId = computed(() => `map-values-${props.card.node.key}`)
 </script>
 
@@ -54,8 +53,8 @@ const valuesId = computed(() => `map-values-${props.card.node.key}`)
                 v-if="option.playFrom !== null"
                 class="option-play"
                 :tabindex="tabIndex"
-                :title="text.playOption(option.text)"
-                :aria-label="text.playOption(option.text)"
+                :title="messages.map.playOption({ option: option.text })"
+                :aria-label="messages.map.playOption({ option: option.text })"
                 @focus="emit('highlight', option.id)"
                 @blur="emit('clearHighlight')"
                 @click="emit('play', option.playFrom)"
@@ -70,7 +69,7 @@ const valuesId = computed(() => `map-values-${props.card.node.key}`)
         v-if="card.values !== undefined"
         class="values-button"
         :tabindex="tabIndex"
-        :aria-label="text.showValues"
+        :aria-label="messages.map.showValues"
         :aria-expanded="isValuesShown"
         :aria-controls="valuesId"
         @click="emit('toggleValues')"
@@ -82,11 +81,11 @@ const valuesId = computed(() => `map-values-${props.card.node.key}`)
         class="play-button"
         :tabindex="tabIndex"
         @click="emit('play', card.playFrom)"
-    >{{ text.playFromHere }}</button>
+    >{{ messages.map.playFromHere }}</button>
     <p
         v-else
         class="forward-only"
-    >{{ text.forwardOnly }}</p>
+    >{{ messages.map.forwardOnly }}</p>
 </template>
 
 <style scoped>

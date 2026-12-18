@@ -1,12 +1,12 @@
 <script setup lang="ts">
-import { useMessages, type LanguageChoice } from '../i18n/locale'
-import { settingsMessages } from '../i18n/settingsMessages'
+import { type LanguageChoice } from '../i18n/locale'
 import { AUTO_SPEED_RANGE, TEXT_SPEED_RANGE } from '../settings/playerSettings'
 import { useProvidedSettingsPanel } from '../settings/useSettingsPanel'
 import LanguageSelect from './LanguageSelect.vue'
 import SettingCheck from './SettingCheck.vue'
 import SettingChoices from './SettingChoices.vue'
 import SettingRange from './SettingRange.vue'
+import { useStageMessages } from '../i18n/messages'
 
 /** The general settings: text speed, volumes, the menu's buttons, full screen and language. */
 defineProps<{ isFullscreen: boolean }>()
@@ -14,7 +14,7 @@ defineProps<{ isFullscreen: boolean }>()
 const languageChoice = defineModel<LanguageChoice | undefined>('languageChoice')
 const emit = defineEmits<{ toggleFullscreen: [] }>()
 
-const text = useMessages(settingsMessages)
+const messages = useStageMessages()
 const {
     settings,
     update,
@@ -31,8 +31,8 @@ const {
 
 <template>
     <SettingRange
-        :name="text.textSpeed"
-        :label="text.charactersPerSecond"
+        :name="messages.settings.textSpeed"
+        :label="messages.settings.charactersPerSecond"
         :min="TEXT_SPEED_RANGE.slowest"
         :max="TEXT_SPEED_RANGE.fastest"
         :value="textSpeed.value"
@@ -41,13 +41,13 @@ const {
         @change="update({ textSpeed: $event })"
     />
     <SettingCheck
-        :label="text.showPagesAtOnce"
+        :label="messages.settings.showPagesAtOnce"
         :checked="isInstant"
         @change="setInstant"
     />
     <SettingRange
-        :name="text.music"
-        :label="text.musicVolume"
+        :name="messages.settings.music"
+        :label="messages.settings.musicVolume"
         :min="0"
         :max="100"
         :value="volumes.musicVolume.percent"
@@ -55,8 +55,8 @@ const {
         @change="setVolume('musicVolume', $event)"
     />
     <SettingRange
-        :name="text.soundEffects"
-        :label="text.soundEffectsVolume"
+        :name="messages.settings.soundEffects"
+        :label="messages.settings.soundEffectsVolume"
         :min="0"
         :max="100"
         :value="volumes.soundVolume.percent"
@@ -64,8 +64,8 @@ const {
         @change="setVolume('soundVolume', $event)"
     />
     <SettingRange
-        :name="text.voices"
-        :label="text.voicesVolume"
+        :name="messages.settings.voices"
+        :label="messages.settings.voicesVolume"
         :min="0"
         :max="100"
         :value="volumes.voiceVolume.percent"
@@ -73,8 +73,8 @@ const {
         @change="setVolume('voiceVolume', $event)"
     />
     <SettingRange
-        :name="text.autoSpeed"
-        :label="text.autoSpeedLabel"
+        :name="messages.settings.autoSpeed"
+        :label="messages.settings.autoSpeedLabel"
         :min="AUTO_SPEED_RANGE.slowest"
         :max="AUTO_SPEED_RANGE.fastest"
         :value="settings.autoSpeed"
@@ -84,26 +84,26 @@ const {
     <button
         class="wide-button"
         @click="resetSpeedAndVolumes"
-    >{{ text.defaultSpeedAndVolumes }}</button>
+    >{{ messages.settings.defaultSpeedAndVolumes }}</button>
     <div class="setting">
-        <span class="setting-name">{{ text.menuButtons }}</span>
+        <span class="setting-name">{{ messages.settings.menuButtons }}</span>
         <SettingChoices
-            :label="text.menuButtons"
+            :label="messages.settings.menuButtons"
             :choices="choices.menuButtons"
             :chosen="settings.menuButtons"
             @choose="update({ menuButtons: $event })"
         />
-        <span class="setting-value">{{ text.menuButtonsHelp[settings.menuButtons] }}</span>
+        <span class="setting-value">{{ messages.settings.menuButtonsHelp[settings.menuButtons] }}</span>
     </div>
     <button
         class="wide-button"
         @click="emit('toggleFullscreen')"
-    >{{ isFullscreen ? text.leaveFullscreen : text.fullscreen }}</button>
+    >{{ isFullscreen ? messages.settings.leaveFullscreen : messages.settings.fullscreen }}</button>
     <label
         v-if="languageChoice !== undefined"
         class="setting"
     >
-        <span class="setting-name">{{ text.language }}</span>
+        <span class="setting-name">{{ messages.settings.language }}</span>
         <LanguageSelect
             v-model="languageChoice"
             class="language"

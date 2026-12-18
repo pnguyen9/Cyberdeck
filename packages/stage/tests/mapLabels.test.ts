@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { computed, ref } from 'vue'
 import { exploreStory, layOutProgressMap, type MapNode, type ProgressMap } from '@cyberdeck/core'
-import { mapMessages } from '../src/i18n/mapMessages'
 import { messagesIn } from '../src/i18n/messages'
 import type { MapSide } from '../src/map/mapLayout'
 import type { MapPointValue } from '../src/map/mapPoints'
@@ -17,7 +16,7 @@ const STORY = storyFromText([
     'You leave.',
 ])
 const EXPLORED = layOutProgressMap(exploreStory(STORY, () => 0).progress, STORY)
-const text = mapMessages.en
+const text = messagesIn('en').map
 
 type PointNode = Extract<MapNode, { type: 'point' }>
 
@@ -75,8 +74,8 @@ describe('the map\'s labels', () => {
         expect(labels.strips.value).toEqual([])
         pageSides.value = ['right', 'down']
         expect(labels.strips.value).toEqual([
-            { side: 'right', arrow: '›', label: text.pageRight, title: text.pageStrip(text.pageRight, 'Ctrl', '<ArrowRight>') },
-            { side: 'down', arrow: '˅', label: text.pageDown, title: text.pageStrip(text.pageDown, 'Ctrl', '<ArrowDown>') },
+            { side: 'right', arrow: '›', label: text.pageRight, title: text.pageStrip({ page: text.pageRight, ctrl: 'Ctrl', key: '<ArrowRight>' }) },
+            { side: 'down', arrow: '˅', label: text.pageDown, title: text.pageStrip({ page: text.pageDown, ctrl: 'Ctrl', key: '<ArrowDown>' }) },
         ])
     })
 
@@ -86,13 +85,13 @@ describe('the map\'s labels', () => {
         const doorCard = () => labels.cards.value.find(card => card.node.key === door.key)
 
         expect(doorCard()).toMatchObject({
-            label: text.pointCard(text.untitledChapter, 'Door', '<Enter>'),
+            label: text.pointCard({ chapter: text.untitledChapter, decision: 'Door', playKey: '<Enter>' }),
             chapter: text.untitledChapter,
             playFrom: door.point.save,
         })
         isPlayable.value = false
-        expect(doorCard()).toMatchObject({ label: text.pointCard(text.untitledChapter, 'Door', null), playFrom: null })
-        expect(labels.cards.value.find(card => card.type === 'end')).toMatchObject({ label: 'Inside', ending: text.namedEnding('Inside') })
+        expect(doorCard()).toMatchObject({ label: text.pointCardForwardOnly({ chapter: text.untitledChapter, decision: 'Door' }), playFrom: null })
+        expect(labels.cards.value.find(card => card.type === 'end')).toMatchObject({ label: 'Inside', ending: text.namedEnding({ ending: 'Inside' }) })
     })
 
     it('marks options taken or not, and plays an option from the path that offers it', () => {
@@ -112,7 +111,7 @@ describe('the map\'s labels', () => {
         const door = doorOf(EXPLORED)
         const held: readonly MapPointValue[] = [{ name: 'Mood', items: ['Happy', 'Calm'] }, { name: 'Coins', items: ['3'] }]
         const english = labelsOver()
-        const french = labelsOver({ messages: mapMessages.fr })
+        const french = labelsOver({ messages: messagesIn('fr').map })
         const valuesOf = (labels: typeof english.labels) => labels.cards.value.find(card => card.node.key === door.key)?.values
 
         expect(valuesOf(english.labels)).toBeUndefined()

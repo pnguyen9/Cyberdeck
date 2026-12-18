@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { useId } from 'vue'
-import { useMessages } from '../i18n/locale'
-import { lookMessages } from '../i18n/lookMessages'
 import { useColourField } from '../look/useColourField'
+import { useStageMessages } from '../i18n/messages'
 
 /** A colour picked from the system's picker, or typed as `#rrggbb` for those who would rather use the keyboard. */
 const colour = defineModel<string>({ required: true })
 
 defineProps<{ label: string }>()
-const text = useMessages(lookMessages)
+const messages = useStageMessages()
 const helpId = useId()
 const { typed, isValid, pick, type, leave } = useColourField(colour)
 </script>
@@ -24,11 +23,11 @@ const { typed, isValid, pick, type, leave } = useColourField(colour)
             <span>{{ label }}</span>
         </label>
         <label class="typed">
-            <span class="format">{{ text.asHex }}</span>
+            <span class="format">{{ messages.look.asHex }}</span>
             <input
                 class="hex"
                 :value="typed"
-                :aria-label="text.hexadecimal(label)"
+                :aria-label="messages.look.hexadecimal({ what: label })"
                 :aria-invalid="!isValid"
                 :aria-describedby="isValid ? undefined : helpId"
                 maxlength="7"
@@ -42,7 +41,7 @@ const { typed, isValid, pick, type, leave } = useColourField(colour)
             v-if="!isValid"
             :id="helpId"
             class="invalid"
-        >{{ text.notHex }}</span>
+        >{{ messages.look.notHex }}</span>
     </div>
 </template>
 

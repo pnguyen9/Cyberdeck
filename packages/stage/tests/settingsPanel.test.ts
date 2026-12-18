@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { ref } from 'vue'
-import { settingsMessages } from '../src/i18n/settingsMessages'
+import { messagesIn } from '../src/i18n/messages'
 import { DEFAULT_BINDINGS, describeInput } from '../src/input/bindings'
 import type { PageInputs, PressedInput } from '../src/input/playerPage'
 import { DEFAULT_CHOICES, TEXT_SPEED_RANGE, type PlayerSettings } from '../src/settings/playerSettings'
@@ -40,7 +40,7 @@ function panelOver(settings: PlayerSettings, options: { locale?: 'en' | 'fr'; is
     let take: ((input: PressedInput) => void) | null = null
     const panel = inScope(() => useSettingsPanel({
         settings: shown,
-        text: () => settingsMessages[options.locale ?? 'en'],
+        text: () => messagesIn(options.locale ?? 'en').settings,
         layout: () => layout,
         describeInput: input => describeInput(input, 'en', layout),
         page: {
@@ -87,7 +87,7 @@ describe('the settings panel', () => {
 
         expect(panel.choices.value.interfaceScale.map(choice => choice.label)).toEqual(['100%', '125%', '150%'])
         expect(panel.choices.value.textScale.map(choice => choice.value)).toEqual([1, 1.25, 1.5])
-        expect(panel.textSizeHelp.value).toBe(settingsMessages.en.textSizeHelp('150%'))
+        expect(panel.textSizeHelp.value).toBe(messagesIn('en').settings.textSizeHelp({ size: '150%' }))
     })
 
     it('shows the text at once, and back at the default speed when turned off', () => {
@@ -134,35 +134,35 @@ describe('the settings panel', () => {
         const { panel } = panelOver(CHANGED, { locale: 'fr' })
 
         expect(panel.choices.value.menuButtons).toEqual([
-            { value: 'always', label: settingsMessages.fr.menuButtonsChoices.always },
-            { value: 'byHand', label: settingsMessages.fr.menuButtonsChoices.byHand },
-            { value: 'whenNeeded', label: settingsMessages.fr.menuButtonsChoices.whenNeeded },
+            { value: 'always', label: messagesIn('fr').settings.menuButtonsChoices.always },
+            { value: 'byHand', label: messagesIn('fr').settings.menuButtonsChoices.byHand },
+            { value: 'whenNeeded', label: messagesIn('fr').settings.menuButtonsChoices.whenNeeded },
         ])
-        expect(panel.choices.value.motion.map(choice => choice.label)).toEqual(Object.values(settingsMessages.fr.motions))
+        expect(panel.choices.value.motion.map(choice => choice.label)).toEqual(Object.values(messagesIn('fr').settings.motions))
     })
 
     it('puts the text speed\'s slider at its fastest while the text shows at once', () => {
         const { panel } = panelOver(CHANGED)
 
-        expect(panel.textSpeed.value).toEqual({ value: 90, label: settingsMessages.en.speed(90) })
+        expect(panel.textSpeed.value).toEqual({ value: 90, label: messagesIn('en').settings.speed({ charactersPerSecond: 90 }) })
         panel.setInstant(true)
-        expect(panel.textSpeed.value).toEqual({ value: TEXT_SPEED_RANGE.fastest, label: settingsMessages.en.instant })
-        expect(panel.autoSpeedLabel.value).toBe(`${settingsMessages.en.speed(30)} · ${settingsMessages.en.autoSpeedHelp}`)
+        expect(panel.textSpeed.value).toEqual({ value: TEXT_SPEED_RANGE.fastest, label: messagesIn('en').settings.instant })
+        expect(panel.autoSpeedLabel.value).toBe(`${messagesIn('en').settings.speed({ charactersPerSecond: 30 })} · ${messagesIn('en').settings.autoSpeedHelp}`)
     })
 
     it('tells whether the story can be read aloud here', () => {
-        expect(panelOver(CHANGED).panel.readAloudHelp.value).toBe(settingsMessages.en.readAloudHelp)
-        expect(panelOver(CHANGED, { canReadAloud: false }).panel.readAloudHelp.value).toBe(settingsMessages.en.readAloudUnavailable)
+        expect(panelOver(CHANGED).panel.readAloudHelp.value).toBe(messagesIn('en').settings.readAloudHelp)
+        expect(panelOver(CHANGED, { canReadAloud: false }).panel.readAloudHelp.value).toBe(messagesIn('en').settings.readAloudUnavailable)
     })
 
     it('shows one category at a time, named for a screen reader', () => {
         const { panel } = panelOver(CHANGED)
 
         expect(panel.category.value).toBe('general')
-        expect(panel.categoryLabel.value).toBe(settingsMessages.en.categories.general)
+        expect(panel.categoryLabel.value).toBe(messagesIn('en').settings.categories.general)
         panel.chooseCategory('controls')
         expect(panel.category.value).toBe('controls')
-        expect(panel.categoryLabel.value).toBe(settingsMessages.en.keys)
+        expect(panel.categoryLabel.value).toBe(messagesIn('en').settings.keys)
     })
 
     it('tells that keys are named as on a US keyboard where the layout is unknown, on the controls and under the keys shown', () => {
@@ -174,7 +174,7 @@ describe('the settings panel', () => {
         expect(unknown.panel.notice.value).toBe('')
         unknown.panel.chooseCategory('controls')
         known.panel.chooseCategory('controls')
-        expect(unknown.panel.notice.value).toBe(settingsMessages.en.keyPositions)
+        expect(unknown.panel.notice.value).toBe(messagesIn('en').settings.keyPositions)
         expect(known.panel.notice.value).toBe('')
     })
 
@@ -182,7 +182,7 @@ describe('the settings panel', () => {
         const { shown, panel, press } = panelOver(CHANGED, { isLayoutKnown: true })
         const logRow = () => panel.keyRows.value.find(row => row.action === 'log')
 
-        expect(logRow()).toMatchObject({ label: settingsMessages.en.actions.log, isListening: false, inputs: [] })
+        expect(logRow()).toMatchObject({ label: messagesIn('en').settings.actions.log, isListening: false, inputs: [] })
         panel.listen('log')
         expect(logRow()?.isListening).toBe(true)
         press({ type: 'key', code: 'KeyL' })
@@ -191,9 +191,9 @@ describe('the settings panel', () => {
             id: JSON.stringify({ type: 'key', code: 'KeyL' }),
             input: { type: 'key', code: 'KeyL' },
             name: 'L',
-            removeLabel: settingsMessages.en.removeInput('L'),
+            removeLabel: messagesIn('en').settings.removeInput({ input: 'L' }),
         }])
-        expect(panel.notice.value).toBe(settingsMessages.en.inputNowDoes('L', settingsMessages.en.actions.log))
+        expect(panel.notice.value).toBe(messagesIn('en').settings.inputNowDoes({ input: 'L', action: messagesIn('en').settings.actions.log }))
     })
 })
 

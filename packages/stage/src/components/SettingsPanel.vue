@@ -2,8 +2,7 @@
 import { useTemplateRef } from 'vue'
 import { describeInput as describeInputIn, type InputBinding } from '../input/bindings'
 import { useKeyboardLayout } from '../input/keyboardLayout'
-import { useLocale, useMessages, type LanguageChoice } from '../i18n/locale'
-import { settingsMessages } from '../i18n/settingsMessages'
+import { useLocale, type LanguageChoice } from '../i18n/locale'
 import type { PlayerSettings } from '../settings/playerSettings'
 import { provideSettingsPanel, SETTINGS_CATEGORIES, useSettingsPanel } from '../settings/useSettingsPanel'
 import { useKeyName } from '../input/useKeyName'
@@ -13,6 +12,7 @@ import { usePlayerSurroundings } from '../player/playerSurroundings'
 import SettingsAccessibility from './SettingsAccessibility.vue'
 import SettingsControls from './SettingsControls.vue'
 import SettingsGeneral from './SettingsGeneral.vue'
+import { useStageMessages } from '../i18n/messages'
 
 /**
  * The player's settings, one category at a time:
@@ -30,12 +30,12 @@ const emit = defineEmits<{ close: []; toggleFullscreen: []; scope: [isOwn: boole
 
 const locale = useLocale()
 const keyboardLayout = useKeyboardLayout()
-const text = useMessages(settingsMessages)
+const messages = useStageMessages()
 const escapeKey = useKeyName('Escape')
 const surroundings = usePlayerSurroundings()
 const { category, chooseCategory, categoryLabel, notice, pressKey } = provideSettingsPanel(useSettingsPanel({
     settings,
-    text: () => text.value,
+    text: () => messages.value.settings,
     layout: () => keyboardLayout.value,
     describeInput: (input: InputBinding) => describeInputIn(input, locale.value, keyboardLayout.value),
     page: surroundings.page,
@@ -55,42 +55,42 @@ useDialogFocus(() => categoryArea.value)
     <div
         class="overlay"
         role="dialog"
-        :aria-label="text.settings"
+        :aria-label="messages.settings.settings"
         @click.stop
         @wheel.stop
         @contextmenu.stop.prevent
         @keydown="event => applyKeyUse(event, pressKey(event.code))"
     >
         <header class="overlay-header">
-            <h2>{{ text.settings }}</h2>
+            <h2>{{ messages.settings.settings }}</h2>
             <button
                 class="close-button"
                 @click="emit('close')"
-            >{{ text.close }} <kbd v-if="settings.showKeys">{{ escapeKey }}</kbd></button>
+            >{{ messages.settings.close }} <kbd v-if="settings.showKeys">{{ escapeKey }}</kbd></button>
         </header>
 
         <div
             v-if="scope != null"
             class="scope"
             role="radiogroup"
-            :aria-label="text.scopeOf(scope.gameName)"
+            :aria-label="messages.settings.scopeOf({ gameName: scope.gameName })"
         >
-            <span>{{ text.scopeOf(scope.gameName) }}</span>
+            <span>{{ messages.settings.scopeOf({ gameName: scope.gameName }) }}</span>
             <label><input
                 type="radio"
                 :checked="!scope.isOwn"
                 @change="emit('scope', false)"
-            > {{ text.profileSettings }}</label>
+            > {{ messages.settings.profileSettings }}</label>
             <label><input
                 type="radio"
                 :checked="scope.isOwn"
                 @change="emit('scope', true)"
-            > {{ text.ownSettings }}</label>
+            > {{ messages.settings.ownSettings }}</label>
         </div>
 
         <nav
             class="categories"
-            :aria-label="text.settings"
+            :aria-label="messages.settings.settings"
         >
             <button
                 v-for="name in SETTINGS_CATEGORIES"
@@ -100,7 +100,7 @@ useDialogFocus(() => categoryArea.value)
                 :aria-pressed="category === name"
                 @click="chooseCategory(name)"
             >
-                {{ text.categories[name] }}
+                {{ messages.settings.categories[name] }}
             </button>
         </nav>
 

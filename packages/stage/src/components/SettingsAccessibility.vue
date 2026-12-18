@@ -1,12 +1,11 @@
 <script setup lang="ts">
-import { useMessages } from '../i18n/locale'
-import { settingsMessages } from '../i18n/settingsMessages'
 import { useProvidedSettingsPanel } from '../settings/useSettingsPanel'
 import SettingCheck from './SettingCheck.vue'
 import SettingChoices from './SettingChoices.vue'
+import { useStageMessages } from '../i18n/messages'
 
 /** The accessibility settings: sizes, font, contrast, reading aloud, time, captions, keys, name plates and motion. */
-const text = useMessages(settingsMessages)
+const messages = useStageMessages()
 const {
     settings,
     update,
@@ -21,19 +20,19 @@ const {
 
 <template>
     <div class="setting">
-        <span class="setting-name">{{ text.interfaceSize }}</span>
+        <span class="setting-name">{{ messages.settings.interfaceSize }}</span>
         <SettingChoices
-            :label="text.interfaceSize"
+            :label="messages.settings.interfaceSize"
             :choices="choices.interfaceScale"
             :chosen="settings.interfaceScale"
             @choose="update({ interfaceScale: $event })"
         />
-        <span class="setting-value">{{ text.interfaceSizeHelp }}</span>
+        <span class="setting-value">{{ messages.settings.interfaceSizeHelp }}</span>
     </div>
     <div class="setting">
-        <span class="setting-name">{{ text.textSize }}</span>
+        <span class="setting-name">{{ messages.settings.textSize }}</span>
         <SettingChoices
-            :label="text.textSize"
+            :label="messages.settings.textSize"
             :choices="choices.textScale"
             :chosen="settings.textScale"
             @choose="update({ textScale: $event })"
@@ -41,72 +40,72 @@ const {
         <span class="setting-value">{{ textSizeHelp }}</span>
     </div>
     <SettingCheck
-        :label="text.readableFont"
+        :label="messages.settings.readableFont"
         :checked="settings.readableFont"
         @change="update({ readableFont: $event })"
     />
     <SettingCheck
-        :label="text.strongContrast"
+        :label="messages.settings.strongContrast"
         :checked="settings.strongContrast"
         @change="update({ strongContrast: $event })"
     />
     <SettingCheck
-        :label="text.readAloud"
+        :label="messages.settings.readAloud"
         :checked="settings.readAloud"
         :disabled="!canReadAloud"
         @change="update({ readAloud: $event })"
     />
     <p class="setting-value hint">{{ readAloudHelp }}</p>
     <SettingCheck
-        :label="text.untimedChoices"
+        :label="messages.settings.untimedChoices"
         :checked="settings.untimedChoices"
         @change="update({ untimedChoices: $event })"
     />
     <SettingCheck
-        :label="text.captions"
+        :label="messages.settings.captions"
         :checked="settings.captions"
         @change="update({ captions: $event })"
     />
     <SettingCheck
-        :label="text.showKeys"
+        :label="messages.settings.showKeys"
         :checked="settings.showKeys"
         @change="update({ showKeys: $event })"
     />
     <p
         v-if="showsKeyPositionsHint"
         class="setting-value hint"
-    >{{ text.keyPositions }}</p>
+    >{{ messages.settings.keyPositions }}</p>
     <div class="setting">
-        <span class="setting-name">{{ text.namePlate }}</span>
+        <span class="setting-name">{{ messages.settings.namePlate }}</span>
         <SettingChoices
-            :label="text.namePlate"
+            :label="messages.settings.namePlate"
             :choices="choices.namePlateMotion"
             :chosen="settings.namePlateMotion"
             @choose="update({ namePlateMotion: $event })"
         />
         <SettingChoices
             v-if="settings.namePlateMotion === 'fixed'"
-            :label="text.namePlatePlace"
+            :label="messages.settings.namePlatePlace"
             :choices="choices.namePlatePlace"
             :chosen="settings.namePlatePlace"
             @choose="update({ namePlatePlace: $event })"
         />
     </div>
     <div class="setting">
-        <span class="setting-name">{{ text.motion }}</span>
+        <span class="setting-name">{{ messages.settings.motion }}</span>
         <SettingChoices
-            :label="text.motion"
+            :label="messages.settings.motion"
             :choices="choices.motion"
             :chosen="settings.motion"
             @choose="update({ motion: $event })"
         />
-        <span class="setting-value">{{ text.motionHelp }}</span>
+        <span class="setting-value">{{ messages.settings.motionHelp }}</span>
     </div>
-    <p class="setting-value">{{ text.accessibilityHelp }}</p>
+    <p class="setting-value">{{ messages.settings.accessibilityHelp }}</p>
     <button
         class="wide-button"
         @click="resetAccessibility"
-    >{{ text.defaultAccessibility }}</button>
+    >{{ messages.settings.defaultAccessibility }}</button>
 </template>
 
 <style scoped>

@@ -235,6 +235,166 @@ export interface Messages {
             readonly fr: string
         }
     }
+    /** The setting of the applications' own look, a panel opened from their first screen. */
+    readonly look: {
+        /** The button opening the panel. */
+        readonly look: string
+        /** The panel's heading; {app} is the application. */
+        readonly lookOfApp: (parameters: { readonly app: string | number }) => string
+        /** Under the heading; {app} is the application. */
+        readonly onlyApp: (parameters: { readonly app: string | number }) => string
+        /** The heading of the ready-made looks. */
+        readonly presets: string
+        /** The ready-made looks. */
+        readonly presetNames: {
+            /** The look the applications always had, and the default one. */
+            readonly cyberpunk: string
+            /** A ready-made look, named after its colours or mood. */
+            readonly graphite: string
+            /** A ready-made look, named after its colours or mood. */
+            readonly paper: string
+            /** A ready-made look, named after its colours or mood. */
+            readonly dusk: string
+            /** Bright and sunny, for children. */
+            readonly playground: string
+            /** A ready-made look, named after its colours or mood. */
+            readonly forest: string
+            /** A ready-made look, named after its colours or mood. */
+            readonly ocean: string
+            /** A look of strong contrast. */
+            readonly contrast: string
+        }
+        /** A ready-made look's button when it is the default one; {name} is the look's name. */
+        readonly defaultPreset: (parameters: { readonly name: string | number }) => string
+        /** The button of the look the player made. */
+        readonly custom: string
+        /** The heading of the detailed settings. */
+        readonly inDepth: string
+        /** The heading of the background's settings. */
+        readonly background: string
+        /** A background of one colour. */
+        readonly oneColour: string
+        /** A background fading between a colour at each corner. */
+        readonly gradient: string
+        /** The label of the background's colour. */
+        readonly colour: string
+        /** The label of each corner's colour, in a gradient. */
+        readonly corners: {
+            /** The top left corner. */
+            readonly 0: string
+            /** The top right corner. */
+            readonly 1: string
+            /** The bottom left corner. */
+            readonly 2: string
+            /** The bottom right corner. */
+            readonly 3: string
+        }
+        /** A checkbox: a box under the text. */
+        readonly readableBox: string
+        /** Under the checkbox. */
+        readonly readableBoxHelp: string
+        /** The label of the font menu. */
+        readonly font: string
+        /** The fonts offered. */
+        readonly fontNames: {
+            /** The system's own font. */
+            readonly system: string
+            /** A wide font made for reading. */
+            readonly readable: string
+            /** A font with serifs. */
+            readonly serif: string
+            /** A font whose letters all take the same width. */
+            readonly mono: string
+        }
+        /** The label of the text's colour. */
+        readonly textColour: string
+        /** The label of the accent colour, on titles and selected buttons. */
+        readonly accentColour: string
+        /** The heading of the borders' settings. */
+        readonly border: string
+        /** The label of the borders' colour. */
+        readonly borderColour: string
+        /** The label of the borders' line menu. */
+        readonly borderKind: string
+        /** The lines a border is drawn with. */
+        readonly borderKinds: {
+            /** A solid line. */
+            readonly solid: string
+            /** Dashes. */
+            readonly dashed: string
+            /** Dots. */
+            readonly dotted: string
+            /** Two lines. */
+            readonly double: string
+            /** No border. */
+            readonly none: string
+        }
+        /** The accessible name of a colour's text field; {what} is the colour's label. */
+        readonly hexadecimal: (parameters: { readonly what: string | number }) => string
+        /** The placeholder of a colour's text field. */
+        readonly asHex: string
+        /** Under a colour's text field holding something else than a colour. */
+        readonly notHex: string
+        /** The contrast of the chosen colours; {text} and {accent} are ratios such as 4.5. */
+        readonly contrast: (parameters: { readonly text: string | number; readonly accent: string | number }) => string
+        /** After look.contrast: the borders' contrast; {border} is a ratio such as 3. */
+        readonly borderContrast: (parameters: { readonly border: string | number }) => string
+        /** When the text's contrast is too low. */
+        readonly lowContrast: string
+        /** When the borders' contrast is too low. */
+        readonly lowBorders: string
+        /** The button going back to the default look. */
+        readonly backToDefault: string
+        /** The button closing the panel. */
+        readonly close: string
+    }
+    /** The map of the routes explored, a screen of cards, one for each decision reached. */
+    readonly map: {
+        /** In the map's header, after the story's title: the map shows the routes the player explored. */
+        readonly routesExplored: string
+        /** In the map's header, after the story's title, when the map shows every path the story allows. */
+        readonly everyPath: string
+        /** Under the title, when some of the paths could not be explored. */
+        readonly partly: string
+        /** In place of the map before any choice is reached. */
+        readonly nothingExplored: string
+        /** A chapter without a title, on its cards. */
+        readonly untitledChapter: string
+        /** The button on a card playing the story from that point. */
+        readonly playFromHere: string
+        /** On an option the values held do not allow; {option} is the option's words. */
+        readonly playOption: (parameters: { readonly option: string | number }) => string
+        /** On a card that cannot be played from, past a point of no going back. */
+        readonly forwardOnly: string
+        /** The card of an ending without a name. */
+        readonly theEnd: string
+        /** The card of an ending the story names; {ending} is its name. */
+        readonly namedEnding: (parameters: { readonly ending: string | number }) => string
+        /** The button showing what the journal held at a point. */
+        readonly showValues: string
+        /** A value a point held: {name} is a decision's or a counter's name, {items} its values, separated by commas. */
+        readonly valueLine: (parameters: { readonly name: string | number; readonly items: string | number }) => string
+        /** In the list of keys under the map: what the arrow keys do. */
+        readonly fromCardToCard: string
+        /** In the list of keys: what Ctrl and an arrow do. */
+        readonly turnPage: string
+        /** In the list of keys: what Home and End do. */
+        readonly startOrLastColumn: string
+        /** The strip at the map's left edge, turning to the page on the left. */
+        readonly pageLeft: string
+        /** The strip at the right edge. */
+        readonly pageRight: string
+        /** The strip at the top edge. */
+        readonly pageUp: string
+        /** The strip at the bottom edge. */
+        readonly pageDown: string
+        /** The tooltip of a strip at an edge: {page} is the page it turns to, {ctrl} and {key} the keys doing the same. */
+        readonly pageStrip: (parameters: { readonly page: string | number; readonly ctrl: string | number; readonly key: string | number }) => string
+        /** A card as a screen reader announces it: {chapter} and {decision} name it, {playKey} is the key playing from it. */
+        readonly pointCard: (parameters: { readonly chapter: string | number; readonly decision: string | number; readonly playKey: string | number }) => string
+        /** A card that cannot be played from, as a screen reader announces it. */
+        readonly pointCardForwardOnly: (parameters: { readonly chapter: string | number; readonly decision: string | number }) => string
+    }
     /** The panels saving into a slot and loading from one. */
     readonly saveLoad: {
         /** The save panel's heading. */
@@ -251,6 +411,210 @@ export interface Messages {
         readonly saveToFile: string
         /** After that button, why one would. */
         readonly saveToFileReason: string
+    }
+    /** The settings panel of the player, the inputs players bind to each action included. */
+    readonly settings: {
+        /** The panel's heading. */
+        readonly settings: string
+        /** The button closing the panel. */
+        readonly close: string
+        /** In a game's settings, before the choice of whose settings change; {gameName} is the game's name. */
+        readonly scopeOf: (parameters: { readonly gameName: string | number }) => string
+        /** After settings.scopeOf: the profile's settings, for every game. */
+        readonly profileSettings: string
+        /** After settings.scopeOf: the game's own settings. */
+        readonly ownSettings: string
+        /** The tabs of the panel. */
+        readonly categories: {
+            /** The general settings. */
+            readonly general: string
+            /** The accessibility settings. */
+            readonly accessibility: string
+            /** The keys and mouse buttons of each action. */
+            readonly controls: string
+        }
+        /** The label of the interface's size. */
+        readonly interfaceSize: string
+        /** Under it: what grows. */
+        readonly interfaceSizeHelp: string
+        /** The label of the text's size. */
+        readonly textSize: string
+        /** Under it; {size} is the size the text is drawn at, a percentage, the larger of the interface's and its own. */
+        readonly textSizeHelp: (parameters: { readonly size: string | number }) => string
+        /** A checkbox: a plainer font for the story's text. */
+        readonly readableFont: string
+        /** A checkbox: a darker box behind the text. */
+        readonly strongContrast: string
+        /** A checkbox: the system's voice reads the story. */
+        readonly readAloud: string
+        /** Under it, when there is no voice. */
+        readonly readAloudUnavailable: string
+        /** Under it, when there is a voice. */
+        readonly readAloudHelp: string
+        /** A checkbox: captions on videos. */
+        readonly captions: string
+        /** A checkbox: timed choices wait. */
+        readonly untimedChoices: string
+        /** A checkbox: each menu button shows its key. */
+        readonly showKeys: string
+        /** The label of how the speaker's name moves over the text box. */
+        readonly namePlate: string
+        /** The label of where the speaker's name stays. */
+        readonly namePlatePlace: string
+        /** How the name moves when someone else speaks. */
+        readonly namePlateMotions: {
+            /** It slides over. */
+            readonly slide: string
+            /** It jumps over. */
+            readonly jump: string
+            /** It does not move. */
+            readonly fixed: string
+        }
+        /** Where the name stays when it does not move. */
+        readonly namePlatePlaces: {
+            /** On the left. */
+            readonly left: string
+            /** In the middle. */
+            readonly middle: string
+            /** On the right. */
+            readonly right: string
+        }
+        /** The label of the motion setting. */
+        readonly motion: string
+        /** How much motion the screen shows. */
+        readonly motions: {
+            /** As the system's setting asks. */
+            readonly system: string
+            /** Less. */
+            readonly less: string
+            /** All of it. */
+            readonly full: string
+        }
+        /** Under the motion setting. */
+        readonly motionHelp: string
+        /** On the controls: what the mark-a-tile action does; its name is settings.actions.markTile. */
+        readonly markTileHelp: string
+        /** At the foot of the accessibility settings. */
+        readonly accessibilityHelp: string
+        /** The actions players bind keys and mouse buttons to, each with a row on the controls. */
+        readonly actions: {
+            /** Moving the story on. */
+            readonly advance: string
+            /** Going back a page. */
+            readonly back: string
+            /** Opening the log. */
+            readonly log: string
+            /** Skipping the text already read. */
+            readonly skip: string
+            /** Turning auto mode on or off. */
+            readonly auto: string
+            /** Opening the journal. */
+            readonly journal: string
+            /** Opening the save panel. */
+            readonly save: string
+            /** Opening the load panel. */
+            readonly load: string
+            /** Opening the map. */
+            readonly map: string
+            /** Folding or unfolding the menu's buttons. */
+            readonly foldMenu: string
+            /** Hiding the text box to see the picture. */
+            readonly hideText: string
+            /** Opening the settings. */
+            readonly settings: string
+            /** Turning full screen on or off. */
+            readonly fullscreen: string
+            /** Leaving the game. */
+            readonly leave: string
+            /** Marking a tile of a game board. */
+            readonly markTile: string
+        }
+        /** While the panel waits for an input; {action} is the action's name, {cancelKey} the key cancelling. */
+        readonly pressInputFor: (parameters: { readonly action: string | number; readonly cancelKey: string | number }) => string
+        /** Once an input is bound; {input} is its name, {action} the action's. */
+        readonly inputNowDoes: (parameters: { readonly input: string | number; readonly action: string | number }) => string
+        /** Once an input is taken from another action; {previous} is that action's name. */
+        readonly inputMovedFrom: (parameters: { readonly input: string | number; readonly action: string | number; readonly previous: string | number }) => string
+        /** Once an action's last input is removed; {action} is its name. */
+        readonly nothingDoes: (parameters: { readonly action: string | number }) => string
+        /** Once every action has its default keys again. */
+        readonly defaultKeysBack: string
+        /** The label of the text's speed. */
+        readonly textSpeed: string
+        /** The accessible name of the text speed's slider. */
+        readonly charactersPerSecond: string
+        /** The slider's value when the text shows at once. */
+        readonly instant: string
+        /** The slider's value; {charactersPerSecond} is the speed. */
+        readonly speed: (parameters: { readonly charactersPerSecond: number }) => string
+        /** A checkbox: each page shows at once. */
+        readonly showPagesAtOnce: string
+        /** The label of the music's volume. */
+        readonly music: string
+        /** The accessible name of the music's slider. */
+        readonly musicVolume: string
+        /** The label of the sound effects' volume. */
+        readonly soundEffects: string
+        /** The accessible name of its slider. */
+        readonly soundEffectsVolume: string
+        /** The label of the voices' volume. */
+        readonly voices: string
+        /** The label of auto mode's speed. */
+        readonly autoSpeed: string
+        /** The accessible name of its slider. */
+        readonly autoSpeedLabel: string
+        /** The label of how the menu's buttons show. */
+        readonly menuButtons: string
+        /** How the menu's buttons show. */
+        readonly menuButtonsChoices: {
+            /** Always. */
+            readonly always: string
+            /** Shown or folded with ☰. */
+            readonly byHand: string
+            /** Shown with ☰, folded again once used. */
+            readonly whenNeeded: string
+        }
+        /** Under the choice, what it does. */
+        readonly menuButtonsHelp: {
+            /** For settings.menuButtonsChoices.always. */
+            readonly always: string
+            /** For settings.menuButtonsChoices.byHand. */
+            readonly byHand: string
+            /** For settings.menuButtonsChoices.whenNeeded. */
+            readonly whenNeeded: string
+        }
+        /** After auto mode's speed, on the slider's value. */
+        readonly autoSpeedHelp: string
+        /** The accessible name of the voices' slider. */
+        readonly voicesVolume: string
+        /** A volume or a size; {value} is a percentage. */
+        readonly percent: (parameters: { readonly value: number }) => string
+        /** The button turning full screen on. */
+        readonly fullscreen: string
+        /** The button turning full screen off. */
+        readonly leaveFullscreen: string
+        /** The button putting the speeds and volumes back to their defaults. */
+        readonly defaultSpeedAndVolumes: string
+        /** The button putting the accessibility settings back to their defaults. */
+        readonly defaultAccessibility: string
+        /** The label of the interface's language, when the application offers it here. */
+        readonly language: string
+        /** The accessible name of the controls' tab, for a screen reader entering it. */
+        readonly keys: string
+        /** The accessible name of the button removing an input from an action; {input} is its name. */
+        readonly removeInput: (parameters: { readonly input: string | number }) => string
+        /** In an action's row without any input. */
+        readonly noInput: string
+        /** In an action's row while it waits for an input. */
+        readonly pressInput: string
+        /** The button binding a new input to an action. */
+        readonly addKey: string
+        /** The button giving every action its default keys again. */
+        readonly defaultKeys: string
+        /** On the controls, on a touch screen. */
+        readonly touchHelp: string
+        /** On the controls, when the browser does not tell the keyboard's layout. */
+        readonly keyPositions: string
     }
     /** The words shown as part of a game, at its end, in the game's language whoever plays it. The journal and the map count the endings in the same words, in the player's language. */
     readonly story: {

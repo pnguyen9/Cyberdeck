@@ -1,10 +1,10 @@
 import { onScopeDispose, readonly, ref, type Ref } from 'vue'
 import { actionOf, defaultBindings, rebind, unbind, type Bindings, type InputBinding, type PlayerAction } from '../input/bindings'
 import type { KeyboardLayout } from '../input/keyboardLayout'
-import type { settingsMessages } from '../i18n/settingsMessages'
+import type { Messages } from '../i18n/messages'
 import type { PlayerPagePort, PressedInput } from '../input/playerPage'
 
-type SettingsText = (typeof settingsMessages)['en']
+type SettingsText = Messages['settings']
 
 const ESCAPE: PressedInput = { type: 'key', code: 'Escape' }
 
@@ -42,7 +42,7 @@ export function useRebinding(dependencies: RebindingDependencies) {
     function listen(action: PlayerAction) {
         stopListening()
         listeningFor.value = action
-        notice.value = text().pressInputFor(actionLabel(action), describeInput(ESCAPE))
+        notice.value = text().pressInputFor({ action: actionLabel(action), cancelKey: describeInput(ESCAPE) })
         stopTaking = dependencies.page.takeNextInput(input => {
             stopTaking = null
             take(action, input)
@@ -62,15 +62,15 @@ export function useRebinding(dependencies: RebindingDependencies) {
 
         dependencies.setBindings(rebind(bindings, action, input))
         notice.value = previous !== null && previous !== action
-            ? text().inputMovedFrom(describeInput(input), actionLabel(action), actionLabel(previous))
-            : text().inputNowDoes(describeInput(input), actionLabel(action))
+            ? text().inputMovedFrom({ input: describeInput(input), action: actionLabel(action), previous: actionLabel(previous) })
+            : text().inputNowDoes({ input: describeInput(input), action: actionLabel(action) })
     }
 
     function remove(action: PlayerAction, input: InputBinding) {
         const bindings = unbind(dependencies.bindings(), action, input)
 
         dependencies.setBindings(bindings)
-        notice.value = bindings[action].length === 0 ? text().nothingDoes(actionLabel(action)) : null
+        notice.value = bindings[action].length === 0 ? text().nothingDoes({ action: actionLabel(action) }) : null
     }
 
     function resetKeys() {

@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { useMessages } from '../i18n/locale'
-import { mapMessages } from '../i18n/mapMessages'
 import type { MapKeys } from '../map/useMapLabels'
+import { useStageMessages } from '../i18n/messages'
 
 /**
  * The map's header: the story and which map this is, the endings reached, the way out, the button to
@@ -18,7 +17,7 @@ defineProps<{
     hasCards: boolean
 }>()
 const emit = defineEmits<{ close: []; switch: [] }>()
-const text = useMessages(mapMessages)
+const messages = useStageMessages()
 </script>
 
 <template>
@@ -45,15 +44,15 @@ const text = useMessages(mapMessages)
             <kbd
                 v-for="arrow in keys.arrows"
                 :key="arrow"
-            >{{ arrow }}</kbd> {{ text.fromCardToCard }} ·
+            >{{ arrow }}</kbd> {{ messages.map.fromCardToCard }} ·
             <kbd>{{ keys.ctrl }}</kbd> + <kbd
                 v-for="arrow in keys.arrows"
                 :key="arrow"
-            >{{ arrow }}</kbd> {{ text.turnPage }} ·
+            >{{ arrow }}</kbd> {{ messages.map.turnPage }} ·
             <kbd
                 v-for="end in keys.ends"
                 :key="end"
-            >{{ end }}</kbd> {{ text.startOrLastColumn }}
+            >{{ end }}</kbd> {{ messages.map.startOrLastColumn }}
         </p>
     </header>
 </template>

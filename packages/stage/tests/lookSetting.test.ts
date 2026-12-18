@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { computed, shallowRef } from 'vue'
-import { lookMessages } from '../src/i18n/lookMessages'
+import { messagesIn } from '../src/i18n/messages'
 import { DEFAULT_LOOK_PRESET, lookVariables, PRESET_LOOKS, presetOf, type AppLook, type LookContrasts, type LookPreset } from '../src/look/appLook'
 import { useLookSetting } from '../src/look/useLookSetting'
 import { inScope, stopScopes } from './effectScopes'
@@ -23,7 +23,7 @@ function settingOver(locale: 'en' | 'fr' = 'en') {
                 look.value = preset === 'custom' ? custom.value ?? look.value : PRESET_LOOKS[preset]
             },
         },
-        messages: () => lookMessages[locale],
+        messages: () => messagesIn(locale).look,
         locale: () => locale,
     }))
 
@@ -34,9 +34,9 @@ describe('the setting of the application\'s look', () => {
     it('goes back to the default preset, which it marks, and which it cannot go back to again', () => {
         const { look, setting } = settingOver()
 
-        expect(setting.presetLabel(DEFAULT_LOOK_PRESET)).toBe(`${lookMessages.en.presetNames[DEFAULT_LOOK_PRESET]} (default)`)
+        expect(setting.presetLabel(DEFAULT_LOOK_PRESET)).toBe(`${messagesIn('en').look.presetNames[DEFAULT_LOOK_PRESET]} (default)`)
         expect(setting.presetLabel('paper')).toBe('Paper')
-        expect(settingOver('fr').setting.presetLabel(DEFAULT_LOOK_PRESET)).toBe(`${lookMessages.fr.presetNames[DEFAULT_LOOK_PRESET]} (par défaut)`)
+        expect(settingOver('fr').setting.presetLabel(DEFAULT_LOOK_PRESET)).toBe(`${messagesIn('fr').look.presetNames[DEFAULT_LOOK_PRESET]} (par défaut)`)
         expect(setting.isDefaultPreset.value).toBe(false)
         setting.resetToDefault()
         expect(look.value).toEqual(PRESET_LOOKS[DEFAULT_LOOK_PRESET])
@@ -66,7 +66,7 @@ describe('the setting of the application\'s look', () => {
 
         contrasts.value = { ...READABLE, isTextLow: true, isBorderLow: true }
         expect(setting.contrastLines.value).toEqual({
-            lines: ['Contrast: text 14.4:1, titles 7.1:1. Borders 2:1.', lookMessages.en.lowContrast, lookMessages.en.lowBorders],
+            lines: ['Contrast: text 14.4:1, titles 7.1:1. Borders 2:1.', messagesIn('en').look.lowContrast, messagesIn('en').look.lowBorders],
             isLow: true,
         })
     })

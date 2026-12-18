@@ -1,11 +1,10 @@
 import type { MapNode, SaveData } from '@cyberdeck/core'
 import { computed } from 'vue'
-import type { mapMessages } from '../i18n/mapMessages'
 import type { Messages } from '../i18n/messages'
 import type { MapSide } from './mapLayout'
 import type { MapView } from './useMapView'
 
-type MapText = (typeof mapMessages)['en']
+type MapText = Messages['map']
 type MapPointNode = Extract<MapNode, { type: 'point' }>
 type MapEndNode = Extract<MapNode, { type: 'end' }>
 
@@ -88,14 +87,14 @@ export function useMapLabels(dependencies: MapLabelsDependencies) {
             side,
             arrow: STRIP_ARROWS[side],
             label: labels[side],
-            title: text().pageStrip(labels[side], keys.value.ctrl, keyName(ARROW_KEYS[side])),
+            title: text().pageStrip({ page: labels[side], ctrl: keys.value.ctrl, key: keyName(ARROW_KEYS[side]) }),
         }))
     })
 
     function valuesOf(node: MapPointNode): string | undefined {
         const values = view.values.value.get(node.key) ?? []
 
-        return values.length === 0 ? undefined : values.map(value => text().valueLine(value.name, value.items)).join('\n')
+        return values.length === 0 ? undefined : values.map(value => text().valueLine({ name: value.name, items: value.items.join(', ') })).join('\n')
     }
 
     function pointCard(node: MapPointNode): MapCard {
@@ -106,7 +105,9 @@ export function useMapLabels(dependencies: MapLabelsDependencies) {
             type: 'point',
             node,
             // Whether Enter plays from it, which the card's button tells only to the eye.
-            label: text().pointCard(chapter, node.decisionName, playFrom === null ? null : keyName('Enter')),
+            label: playFrom === null
+                ? text().pointCardForwardOnly({ chapter, decision: node.decisionName })
+                : text().pointCard({ chapter, decision: node.decisionName, playKey: keyName('Enter') }),
             values: valuesOf(node),
             chapter,
             playFrom,
@@ -127,7 +128,7 @@ export function useMapLabels(dependencies: MapLabelsDependencies) {
             node,
             label: node.endingName ?? text().theEnd,
             values: undefined,
-            ending: node.endingName === null ? text().theEnd : text().namedEnding(node.endingName),
+            ending: node.endingName === null ? text().theEnd : text().namedEnding({ ending: node.endingName }),
         }))
 
     return {

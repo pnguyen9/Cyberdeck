@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { useMessages } from '../i18n/locale'
-import { settingsMessages } from '../i18n/settingsMessages'
 import { useProvidedSettingsPanel } from '../settings/useSettingsPanel'
+import { useStageMessages } from '../i18n/messages'
 
 /** The inputs of each action, given and taken away one by one, or all put back to their defaults. */
-const text = useMessages(settingsMessages)
+const messages = useStageMessages()
 const { keyRows, listen, remove, resetKeys } = useProvidedSettingsPanel()
 </script>
 
@@ -32,19 +31,19 @@ const { keyRows, listen, remove, resetKeys } = useProvidedSettingsPanel()
             <span
                 v-if="row.inputs.length === 0"
                 class="none"
-            >{{ text.noInput }}</span>
+            >{{ messages.settings.noInput }}</span>
         </span>
         <button
             class="add"
             @click="listen(row.action)"
-        >{{ row.isListening ? text.pressInput : text.addKey }}</button>
+        >{{ row.isListening ? messages.settings.pressInput : messages.settings.addKey }}</button>
     </div>
-    <p class="setting-value">{{ text.markTileHelp }}</p>
-    <p class="setting-value touch-help">{{ text.touchHelp }}</p>
+    <p class="setting-value">{{ messages.settings.markTileHelp }}</p>
+    <p class="setting-value touch-help">{{ messages.settings.touchHelp }}</p>
     <button
         class="wide-button"
         @click="resetKeys"
-    >{{ text.defaultKeys }}</button>
+    >{{ messages.settings.defaultKeys }}</button>
 </template>
 
 <style scoped>

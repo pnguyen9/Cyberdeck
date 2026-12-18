@@ -1,12 +1,12 @@
 import { computed, type ComputedRef } from 'vue'
-import type { lookMessages } from '../i18n/lookMessages'
+import type { Messages } from '../i18n/messages'
 import { DEFAULT_LOOK_PRESET, LOOK_PRESETS, lookVariables, PRESET_LOOKS, type LookPreset } from './appLook'
 import type { AppLookState } from './appLookState'
 
 /** The messages that word the presets' names and the look's contrasts. */
 export type LookSettingMessages = Pick<
-    typeof lookMessages.en,
-    'presetNames' | 'presetLabel' | 'contrast' | 'borderContrast' | 'lowContrast' | 'lowBorders'
+    Messages['look'],
+    'presetNames' | 'defaultPreset' | 'contrast' | 'borderContrast' | 'lowContrast' | 'lowBorders'
 >
 
 export interface LookSettingDependencies {
@@ -45,17 +45,21 @@ export function useLookSetting(dependencies: LookSettingDependencies): LookSetti
     return {
         presetSwatches: PRESET_SWATCHES,
         customSwatch: computed(() => look.custom.value === null ? null : lookVariables(look.custom.value)),
-        presetLabel: preset => messages().presetLabel(messages().presetNames[preset], preset === DEFAULT_LOOK_PRESET),
+        presetLabel: preset => {
+            const name = messages().presetNames[preset]
+
+            return preset === DEFAULT_LOOK_PRESET ? messages().defaultPreset({ name }) : name
+        },
         isDefaultPreset: computed(() => look.preset.value === DEFAULT_LOOK_PRESET),
         resetToDefault: () => { look.pickPreset(DEFAULT_LOOK_PRESET) },
         contrastLines: computed(() => {
             const contrasts = look.contrasts.value
             const format = (contrast: number) => number.value.format(contrast)
-            const told = messages().contrast(format(contrasts.text), format(contrasts.accent))
+            const told = messages().contrast({ text: format(contrasts.text), accent: format(contrasts.accent) })
 
             return {
                 lines: [
-                    contrasts.border === null ? told : `${told} ${messages().borderContrast(format(contrasts.border))}`,
+                    contrasts.border === null ? told : `${told} ${messages().borderContrast({ border: format(contrasts.border) })}`,
                     ...contrasts.isTextLow ? [messages().lowContrast] : [],
                     ...contrasts.isBorderLow ? [messages().lowBorders] : [],
                 ],

@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
+import { computed, useTemplateRef } from 'vue'
 import { useAboutApp } from '../app/aboutApp'
 import { useModalDialog } from '../app/modalDialog'
-import { useLocale, useMessages } from '../i18n/locale'
-import { lookMessages } from '../i18n/lookMessages'
+import { useLocale } from '../i18n/locale'
 import { BORDER_KINDS, FONT_CHOICES, FONT_STACKS, LOOK_PRESETS, type AppLook } from '../look/appLook'
 import { useAppLook } from '../look/appLookState'
 import { useLookSetting } from '../look/useLookSetting'
 import ColourField from './ColourField.vue'
+import { useStageMessages } from '../i18n/messages'
 
 defineOptions({ inheritAttrs: false })
 /** The button opening the setting of the application's own look, and the setting, over the screen. */
@@ -15,12 +15,14 @@ const appLook = useAppLook()
 const { look, custom, preset, change, changeCorner, pickPreset, refreshContrasts } = appLook
 const appName = useAboutApp()?.name ?? ''
 const locale = useLocale()
-const text = useMessages(lookMessages)
+const messages = useStageMessages()
 const { presetSwatches, customSwatch, presetLabel, isDefaultPreset, resetToDefault, contrastLines } = useLookSetting({
     look: appLook,
-    messages: () => text.value,
+    messages: () => messages.value.look,
     locale: () => locale.value,
 })
+/** Each corner's name, in the order of the look's corners. */
+const cornerLabels = computed<readonly string[]>(() => Object.values(messages.value.look.corners))
 const { isOpen, backdrop, open, close, onClose } = useModalDialog(useTemplateRef<HTMLDialogElement>('dialog'), { beforeOpen: refreshContrasts })
 
 function onDialogClick(event: MouseEvent) {
@@ -35,7 +37,7 @@ function onDialogClick(event: MouseEvent) {
         v-bind="$attrs"
         aria-haspopup="dialog"
         @click="open"
-    >{{ text.look }}</button>
+    >{{ messages.look.look }}</button>
     <dialog
         v-if="isOpen"
         ref="dialog"
@@ -48,16 +50,16 @@ function onDialogClick(event: MouseEvent) {
         @keydown.stop
     >
         <header class="look-header">
-            <h2 id="app-look-title">{{ text.lookOfApp(appName) }}</h2>
+            <h2 id="app-look-title">{{ messages.look.lookOfApp({ app: appName }) }}</h2>
             <button
                 type="button"
                 class="button"
                 @click="close"
-            >{{ text.close }}</button>
+            >{{ messages.look.close }}</button>
         </header>
-        <p class="look-muted">{{ text.onlyApp(appName) }}</p>
+        <p class="look-muted">{{ messages.look.onlyApp({ app: appName }) }}</p>
 
-        <h3 id="app-look-presets">{{ text.presets }}</h3>
+        <h3 id="app-look-presets">{{ messages.look.presets }}</h3>
         <div
             class="presets"
             role="group"
@@ -92,31 +94,31 @@ function onDialogClick(event: MouseEvent) {
                     :style="customSwatch"
                     aria-hidden="true"
                 ><span>Aa</span></span>
-                <span>{{ text.custom }}</span>
+                <span>{{ messages.look.custom }}</span>
             </button>
         </div>
 
-        <h3>{{ text.inDepth }}</h3>
+        <h3>{{ messages.look.inDepth }}</h3>
         <fieldset>
-            <legend>{{ text.background }}</legend>
+            <legend>{{ messages.look.background }}</legend>
             <div class="choices">
                 <label><input
                     type="radio"
                     name="background-kind"
                     :checked="look.backgroundKind === 'colour'"
                     @change="change({ backgroundKind: 'colour' })"
-                > {{ text.oneColour }}</label>
+                > {{ messages.look.oneColour }}</label>
                 <label><input
                     type="radio"
                     name="background-kind"
                     :checked="look.backgroundKind === 'gradient'"
                     @change="change({ backgroundKind: 'gradient' })"
-                > {{ text.gradient }}</label>
+                > {{ messages.look.gradient }}</label>
             </div>
             <ColourField
                 v-if="look.backgroundKind === 'colour'"
                 :model-value="look.backgroundColour"
-                :label="text.colour"
+                :label="messages.look.colour"
                 @update:model-value="colour => change({ backgroundColour: colour })"
             />
             <div
@@ -127,7 +129,7 @@ function onDialogClick(event: MouseEvent) {
                     v-for="(corner, index) in look.corners"
                     :key="index"
                     :model-value="corner"
-                    :label="text.corners[index]!"
+                    :label="cornerLabels[index]!"
                     @update:model-value="colour => changeCorner(index, colour)"
                 />
             </div>
@@ -138,18 +140,18 @@ function onDialogClick(event: MouseEvent) {
                     aria-describedby="app-look-box-help"
                     @change="change({ readableBox: ($event.target as HTMLInputElement).checked })"
                 >
-                {{ text.readableBox }}
+                {{ messages.look.readableBox }}
             </label>
             <p
                 id="app-look-box-help"
                 class="look-muted help"
-            >{{ text.readableBoxHelp }}</p>
+            >{{ messages.look.readableBoxHelp }}</p>
         </fieldset>
 
         <fieldset>
-            <legend>{{ text.font }}</legend>
+            <legend>{{ messages.look.font }}</legend>
             <label class="row">
-                <span>{{ text.font }}</span>
+                <span>{{ messages.look.font }}</span>
                 <select
                     :value="look.font"
                     @change="change({ font: ($event.target as HTMLSelectElement).value as AppLook['font'] })"
@@ -159,30 +161,30 @@ function onDialogClick(event: MouseEvent) {
                         :key="font"
                         :value="font"
                         :style="{ fontFamily: FONT_STACKS[font] }"
-                    >{{ text.fontNames[font] }}</option>
+                    >{{ messages.look.fontNames[font] }}</option>
                 </select>
             </label>
             <ColourField
                 :model-value="look.textColour"
-                :label="text.textColour"
+                :label="messages.look.textColour"
                 @update:model-value="colour => change({ textColour: colour })"
             />
             <ColourField
                 :model-value="look.accentColour"
-                :label="text.accentColour"
+                :label="messages.look.accentColour"
                 @update:model-value="colour => change({ accentColour: colour })"
             />
         </fieldset>
 
         <fieldset>
-            <legend>{{ text.border }}</legend>
+            <legend>{{ messages.look.border }}</legend>
             <ColourField
                 :model-value="look.borderColour"
-                :label="text.borderColour"
+                :label="messages.look.borderColour"
                 @update:model-value="colour => change({ borderColour: colour })"
             />
             <label class="row">
-                <span>{{ text.borderKind }}</span>
+                <span>{{ messages.look.borderKind }}</span>
                 <select
                     :value="look.borderKind"
                     @change="change({ borderKind: ($event.target as HTMLSelectElement).value as AppLook['borderKind'] })"
@@ -191,7 +193,7 @@ function onDialogClick(event: MouseEvent) {
                         v-for="kind in BORDER_KINDS"
                         :key="kind"
                         :value="kind"
-                    >{{ text.borderKinds[kind] }}</option>
+                    >{{ messages.look.borderKinds[kind] }}</option>
                 </select>
             </label>
         </fieldset>
@@ -213,12 +215,12 @@ function onDialogClick(event: MouseEvent) {
                 class="button"
                 :disabled="isDefaultPreset"
                 @click="resetToDefault"
-            >{{ text.backToDefault }}</button>
+            >{{ messages.look.backToDefault }}</button>
             <button
                 type="button"
                 class="button primary"
                 @click="close"
-            >{{ text.close }}</button>
+            >{{ messages.look.close }}</button>
         </footer>
     </dialog>
 </template>

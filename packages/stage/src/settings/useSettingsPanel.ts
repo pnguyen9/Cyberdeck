@@ -3,7 +3,7 @@ import { scrollingKeyUse } from '../app/useDialogFocus'
 import { injectProvided } from '../shared/provided'
 import { PLAYER_ACTIONS, type InputBinding, type PlayerAction } from '../input/bindings'
 import type { KeyboardLayout } from '../input/keyboardLayout'
-import type { settingsMessages } from '../i18n/settingsMessages'
+import type { Messages } from '../i18n/messages'
 import type { PlayerPagePort } from '../input/playerPage'
 import {
     DEFAULT_CHOICES,
@@ -19,7 +19,7 @@ import {
 } from './playerSettings'
 import { useRebinding } from './useRebinding'
 
-type SettingsText = (typeof settingsMessages)['en']
+type SettingsText = Messages['settings']
 
 /** The settings the general category's reset puts back: speeds and volumes, not full screen or language. */
 const GENERAL_SETTINGS = ['textSpeed', 'musicVolume', 'soundVolume', 'voiceVolume', 'autoSpeed'] as const
@@ -112,14 +112,14 @@ export function useSettingsPanel(dependencies: SettingsPanelDependencies) {
     /** Text shown at once puts the slider at its fastest. */
     const textSpeed = computed(() => isInstant.value
         ? { value: TEXT_SPEED_RANGE.fastest, label: text().instant }
-        : { value: settings.value.textSpeed, label: text().speed(settings.value.textSpeed) })
+        : { value: settings.value.textSpeed, label: text().speed({ charactersPerSecond: settings.value.textSpeed }) })
 
     /** Each volume as a whole percent, the slider's value, and as the player's language writes it. */
     const volumes = computed(() =>
         Object.fromEntries(VOLUMES.map(volume => {
             const percent = Math.round(settings.value[volume] * 100)
 
-            return [volume, { percent, label: text().percent(percent) }]
+            return [volume, { percent, label: text().percent({ value: percent }) }]
         })) as Record<Volume, { percent: number; label: string }>)
 
     function setVolume(volume: Volume, percent: number) {
@@ -129,7 +129,7 @@ export function useSettingsPanel(dependencies: SettingsPanelDependencies) {
     const named = <Value extends string>(values: readonly Value[], names: Readonly<Record<Value, string>>) =>
         values.map(value => ({ value, label: names[value] }))
     const asPercents = <Scale extends number>(scales: readonly Scale[]) =>
-        scales.map(scale => ({ value: scale, label: text().percent(scale * 100) }))
+        scales.map(scale => ({ value: scale, label: text().percent({ value: scale * 100 }) }))
 
     /** The choices of each setting offered as buttons. */
     const choices = computed(() => ({
@@ -149,7 +149,7 @@ export function useSettingsPanel(dependencies: SettingsPanelDependencies) {
             id: JSON.stringify(input),
             input,
             name: describeInput(input),
-            removeLabel: text().removeInput(describeInput(input)),
+            removeLabel: text().removeInput({ input: describeInput(input) }),
         })),
     })))
 
@@ -166,12 +166,12 @@ export function useSettingsPanel(dependencies: SettingsPanelDependencies) {
         isInstant,
         setInstant,
         textSpeed,
-        autoSpeedLabel: computed(() => `${text().speed(settings.value.autoSpeed)} · ${text().autoSpeedHelp}`),
+        autoSpeedLabel: computed(() => `${text().speed({ charactersPerSecond: settings.value.autoSpeed })} · ${text().autoSpeedHelp}`),
         volumes,
         setVolume,
         choices,
         /** The size the text is drawn at, the larger of the interface's and its own, as the text size's hint says it. */
-        textSizeHelp: computed(() => text().textSizeHelp(text().percent(Math.round(drawnTextScale(settings.value) * 100)))),
+        textSizeHelp: computed(() => text().textSizeHelp({ size: text().percent({ value: Math.round(drawnTextScale(settings.value) * 100) }) })),
         canReadAloud: dependencies.canReadAloud,
         readAloudHelp: computed(() => dependencies.canReadAloud ? text().readAloudHelp : text().readAloudUnavailable),
         /** Under the setting showing keys, whether to tell that they are named as on a US keyboard. */

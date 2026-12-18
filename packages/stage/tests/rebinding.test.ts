@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 import { DEFAULT_BINDINGS, describeInput, type Bindings } from '../src/input/bindings'
-import { settingsMessages } from '../src/i18n/settingsMessages'
+import { messagesIn } from '../src/i18n/messages'
 import type { PressedInput } from '../src/input/playerPage'
 import { useRebinding } from '../src/settings/useRebinding'
 import { inScope, stopScopes } from './effectScopes'
@@ -26,7 +26,7 @@ function rebindingOver(layout: ReadonlyMap<string, string> | null = null) {
             bindings.value = changed
         },
         layout: () => layout,
-        text: () => settingsMessages.en,
+        text: () => messagesIn('en').settings,
         describeInput: input => describeInput(input, 'en', layout),
         page,
     }))
