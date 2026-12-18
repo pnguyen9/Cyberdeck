@@ -7,11 +7,13 @@
 import { compileMessages } from './compileMessages.ts'
 import type { Emission, GeneratedModule } from './emitMessages.ts'
 import type { Checked } from './messageFile.ts'
-import { hasMessages, readMessageSources, sourceLanguage } from './messageFolders.ts'
+import { hasMessages, packageGeneratedFolder, readMessageSources, sourceLanguage } from './messageFolders.ts'
 
 export interface MessagePackage extends Emission {
-    /** The package's folder, relative to the repository root. */
+    /** The package's folder, relative to the repository root, holding its `messages/`. */
     readonly folder: string
+    /** Where its modules are written, relative to the repository root, when not in its own `src/i18n/generated/`. */
+    readonly generatedFolder?: string
 }
 
 /** Where the applications import `select` and `plural` from. */
@@ -39,6 +41,10 @@ export const compilerFixture: MessagePackage = {
 
 /** Every folder `npm run messages` compiles. */
 export const compiledFolders: readonly MessagePackage[] = [...messagePackages, compilerFixture]
+
+/** Where the modules of `messagePackage` are written, relative to the repository root. */
+export const generatedFolderOf = (messagePackage: MessagePackage): string =>
+    messagePackage.generatedFolder ?? packageGeneratedFolder(messagePackage.folder)
 
 /** The modules the message files of `messagePackage` compile to, or null while it has none. */
 export function compilePackage(root: string, messagePackage: MessagePackage): Checked<GeneratedModule[]> | null {

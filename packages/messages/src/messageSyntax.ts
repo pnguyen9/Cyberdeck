@@ -5,7 +5,8 @@
  * forms are formatted with `Intl.NumberFormat` for the language, while a plain `{name}` argument
  * is `String(value)`, so callers pass figures already formatted wherever the formatting matters,
  * such as degrees. Other formatted arguments (`{when, date}`, `{count, number, ::currency}`) are
- * refused: the code formats those values and passes the words.
+ * refused: the code formats those values and passes the words. Messages are plain text, unless their package renders
+ * inline tags (`<code>…</code>`, without attributes), as the guide does.
  */
 
 import { parse, type Content, type FunctionArg, type Octothorpe, type PlainArg, type PluralCategory, type Select } from '@messageformat/parser'
@@ -50,6 +51,8 @@ const selectKey = /^[a-z0-9][a-zA-Z0-9-]*$/
 const exactKey = /^=(?:0|[1-9][0-9]*)$/
 /** An HTML or XML tag: messages are plain text, and views add any markup in their templates. */
 const markup = /<\/?[A-Za-z]/
+/** An inline tag without attributes, opening or closing, in a message whose package renders them. */
+const inlineTag = /<(\/?)([A-Za-z][A-Za-z0-9]*)>/g
 const controlCharacter = /[\u0000-\u0009\u000b-\u001f\u007f]/
 
 class SyntaxProblem extends Error {}
@@ -77,8 +80,32 @@ export function pluralCategoriesOf(language: string): PluralCategories {
     return { cardinal: categoriesOf('cardinal'), ordinal: categoriesOf('ordinal') }
 }
 
-/** Parses `source`, a message in the language whose `categories` are given, or says why it can't be compiled. */
-export function parseMessage(source: string, categories: PluralCategories): Parsed {
+/** The first tag of `parts` closed without being opened or left open, each case of a choice taken on its own, or null. */
+function unmatchedTag(parts: readonly MessagePart[]): string | null {
+    const open: string[] = []
+
+    for (const part of parts) {
+        if (part.kind === 'text') {
+            for (const [whole, closing, name] of part.text.matchAll(inlineTag)) {
+                if (closing === '') open.push(name ?? '')
+                else if (open.pop() !== name) return whole
+            }
+        } else if (part.kind !== 'argument' && part.kind !== 'number') {
+            const nested = [...part.cases.map((choice) => choice.parts), part.other].map(unmatchedTag).find((tag) => tag !== null)
+
+            if (nested !== undefined) return nested
+        }
+    }
+    const left = open.at(-1)
+
+    return left === undefined ? null : `<${left}>`
+}
+
+/**
+ * Parses `source`, a message in the language whose `categories` are given, or says why it can't be compiled. A
+ * `tagged` message may hold inline tags, each closed within the same text.
+ */
+export function parseMessage(source: string, categories: PluralCategories, tagged = false): Parsed {
     const parameters = new Map<string, ParameterKind>()
     const use = (name: string, kind: ParameterKind): void => {
         if (!parameterName.test(name)) throw new SyntaxProblem(`names a parameter {${name}}: use a word of letters and digits, starting lower-case`)
@@ -90,7 +117,11 @@ export function parseMessage(source: string, categories: PluralCategories): Pars
     const partOf = (token: Token, plural: string | null): MessagePart => {
         switch (token.type) {
             case 'content':
-                if (markup.test(token.value)) throw new SyntaxProblem('holds markup; messages are plain text')
+                if (!tagged && markup.test(token.value)) throw new SyntaxProblem('holds markup; messages are plain text')
+
+                if (tagged && markup.test(token.value.replace(inlineTag, ''))) {
+                    throw new SyntaxProblem('holds markup other than inline tags without attributes, such as <code>…</code>')
+                }
 
                 if (controlCharacter.test(token.value)) throw new SyntaxProblem('holds a control character; only line breaks are allowed')
                 return { kind: 'text', text: token.value }
@@ -150,7 +181,11 @@ export function parseMessage(source: string, categories: PluralCategories): Pars
             ordinal: [...categories.ordinal],
         })
 
-        return { ok: true, message: { parts: partsOf(tokens, null), parameters } }
+        const parts = partsOf(tokens, null)
+        const unmatched = tagged ? unmatchedTag(parts) : null
+
+        if (unmatched !== null) return { ok: false, problem: `leaves ${unmatched} unmatched: each tag closes in the same text it opens` }
+        return { ok: true, message: { parts, parameters } }
     } catch (error) {
         if (error instanceof SyntaxProblem) return { ok: false, problem: error.message }
         // The parser's own errors say what it expected and where.

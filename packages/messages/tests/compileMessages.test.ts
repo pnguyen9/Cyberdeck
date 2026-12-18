@@ -111,6 +111,18 @@ describe('compileMessages', () => {
         expect(plain?.content).not.toContain('PluralRules')
     })
 
+    it('keeps inline tags in the words of a package that renders them, in every language, and refuses them elsewhere', () => {
+        const sources = [
+            source('messages/en.json', { 'area.press': 'Press <kbd>Enter</kbd>' }),
+            source('messages/fr.json', { 'area.press': 'Appuyez sur <kbd>Entrée</kbd>' }),
+        ]
+        const result = compileMessages(sources, 'en', { ...emission(), tagged: true })
+        const modules = result.ok ? result.value : []
+
+        expect(modules.find((module) => module.fileName === 'fr/messages.ts')?.content).toContain('press: "Appuyez sur <kbd>Entrée</kbd>",')
+        expect(problemsOf(sources)).toContain('messages/en.json "area.press" holds markup; messages are plain text')
+    })
+
     it('gives every language a count formatter, declared in the Messages type', () => {
         const [types, englishModule] = compiled([source('messages/en.json', english), source('messages/fr.json', french)])
 

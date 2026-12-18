@@ -30,6 +30,11 @@ export interface Emission {
      * stage's `shared/messageFormat.ts`, relative in stage and by its package name elsewhere.
      */
     readonly messageFormatModule: string
+    /**
+     * Whether the messages may hold inline tags (`<code>…</code>`), for a page that renders them, as the guide's build
+     * does; an application's messages are plain text, and its views add any markup.
+     */
+    readonly tagged?: boolean
 }
 
 export const typeModuleName = 'messageTypes.ts'

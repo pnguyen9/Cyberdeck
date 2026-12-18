@@ -59,12 +59,12 @@ const describeKind = (kind: ParameterKind): string => (kind.kind === 'choice'
     ? `a select of ${kind.cases.join(', ')}`
     : kind.kind === 'number' ? 'a number' : 'an argument')
 
-function parsedMessages(file: MessageFile, problems: string[]): Map<string, ParsedMessage> {
+function parsedMessages(file: MessageFile, problems: string[], tagged: boolean): Map<string, ParsedMessage> {
     const parsed = new Map<string, ParsedMessage>()
     const categories = pluralCategoriesOf(file.language)
 
     for (const [key, source] of file.messages) {
-        const result = parseMessage(source, categories)
+        const result = parseMessage(source, categories, tagged)
 
         if (result.ok) parsed.set(key, result.message)
         else problems.push(`${file.path} "${key}" ${result.problem}`)
@@ -149,7 +149,8 @@ export function compileMessages(sources: readonly MessageSource[], sourceLanguag
         return { ok: false, problems }
     }
 
-    const source = parsedMessages(sourceFile, problems)
+    const tagged = emission.tagged ?? false
+    const source = parsedMessages(sourceFile, problems, tagged)
     const groups = topGroupsOf(source)
 
     for (const section of emission.sections) {
@@ -163,7 +164,7 @@ export function compileMessages(sources: readonly MessageSource[], sourceLanguag
     ]
 
     for (const file of files) {
-        const translated = file === sourceFile ? source : parsedMessages(file, problems)
+        const translated = file === sourceFile ? source : parsedMessages(file, problems, tagged)
 
         if (file !== sourceFile) problems.push(...translationProblems(file, translated, source))
         const ordered = new Map([...source.keys()].flatMap((key) => {

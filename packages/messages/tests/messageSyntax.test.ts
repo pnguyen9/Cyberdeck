@@ -100,3 +100,35 @@ describe('parseMessage', () => {
         expect(parsed('without < or >').parts).toEqual([{ kind: 'text', text: 'without < or >' }])
     })
 })
+
+describe('parseMessage, for a package that renders inline tags', () => {
+    const taggedProblemOf = (source: string): string => {
+        const result = parseMessage(source, pluralCategoriesOf('en'), true)
+
+        return result.ok ? '' : result.problem
+    }
+
+    it('keeps tags without attributes as text, nested or inside a choice\'s case, and braces quoted inside them', () => {
+        const parsedTagged = (source: string): ParsedMessage => {
+            const result = parseMessage(source, pluralCategoriesOf('en'), true)
+
+            if (!result.ok) throw new Error(result.problem)
+            return result.message
+        }
+
+        expect(parsedTagged("Press <strong><kbd>Enter</kbd></strong>, then <code>'{Money}'</code> < 3").parts).toEqual([
+            { kind: 'text', text: 'Press <strong><kbd>Enter</kbd></strong>, then <code>{Money}</code> < 3' },
+        ])
+        expect(parsedTagged('{eye, select, left {<em>L</em>} other {<link>R</link>}}').parameters.get('eye')).toEqual({ kind: 'choice', cases: ['left'] })
+    })
+
+    it.each([
+        ['a tag with attributes', 'See <a href="#top">the top</a>', 'holds markup other than inline tags'],
+        ['a tag left open', 'Press <strong>Start', 'leaves <strong> unmatched'],
+        ['a tag closed without opening', 'Start</em> here', 'leaves </em> unmatched'],
+        ['tags crossing each other', '<em>one <code>two</em> three</code>', 'leaves </em> unmatched'],
+        ['a tag open across a choice\'s cases', '{eye, select, left {<em>L} other {R</em>}}', 'leaves <em> unmatched'],
+    ])('rejects %s', (_case, source, problem) => {
+        expect(taggedProblemOf(source)).toContain(problem)
+    })
+})

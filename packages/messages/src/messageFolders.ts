@@ -14,8 +14,9 @@ export const sourceLanguage = 'en'
 
 /** The folder of a package's message files, below the package's folder. */
 const messagesFolder = 'messages'
-/** The folder the compiler writes, below the package's folder. */
-const generatedFolder = 'src/i18n/generated'
+
+/** The folder the compiler writes for a package, unless it names another. */
+export const packageGeneratedFolder = (packageFolder: string): string => `${packageFolder}/src/i18n/generated`
 
 /** Orders modules by file name, code unit by code unit, the order `readGeneratedModules` returns. */
 export const byFileName = (first: GeneratedModule, second: GeneratedModule): number =>
@@ -46,18 +47,18 @@ const generatedFileNames = (folder: string): string[] =>
             .map((entry) => join(entry.parentPath, entry.name).slice(folder.length + 1).split(sep).join('/'))
         : []
 
-/** The committed modules of the package in `packageFolder`, none when it has no generated folder. */
-export function readGeneratedModules(root: string, packageFolder: string): GeneratedModule[] {
-    const folder = join(root, packageFolder, generatedFolder)
+/** The committed modules in `generatedFolder`, none when there is no such folder. */
+export function readGeneratedModules(root: string, generatedFolder: string): GeneratedModule[] {
+    const folder = join(root, generatedFolder)
 
     return generatedFileNames(folder)
         .map((fileName) => ({ fileName, content: readFileSync(join(folder, fileName), 'utf8') }))
         .sort(byFileName)
 }
 
-/** Writes `modules` as the package's whole generated folder, removing any module no message file makes any more. */
-export function writeGeneratedModules(root: string, packageFolder: string, modules: readonly GeneratedModule[]): void {
-    const folder = join(root, packageFolder, generatedFolder)
+/** Writes `modules` as the whole of `generatedFolder`, removing any module no message file makes any more. */
+export function writeGeneratedModules(root: string, generatedFolder: string, modules: readonly GeneratedModule[]): void {
+    const folder = join(root, generatedFolder)
     const written = new Set(modules.map((module) => module.fileName))
 
     for (const fileName of generatedFileNames(folder)) {
