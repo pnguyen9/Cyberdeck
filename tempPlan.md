@@ -1173,6 +1173,35 @@ Cosmetic, for phase B or the task touching the file: core `format/languages.ts:1
 (acceptable); cyberdeck `ShortcutScreen` ids are English phrases used as keys; help texts split around `<code>`
 (known since #12).
 
+### Closing phase A, gate audit #15 (2026-12-18, after T1–T3): last fixes
+
+Four fresh reviewers (core, cyberdeck, datajack, desktop; stage unchanged since its clean #14). Core, datajack and
+desktop clean; cyberdeck one structural finding. Baseline holds: lint 0 warnings, typecheck passes, 0 file and 0
+folder cycles everywhere, only roots import `platform/`, channels allow-listed and checked, no English reaching users
+on ordinary paths. After U1, a targeted review of its diff closes phase A (the rest is cosmetic).
+
+- U1 (S, cyberdeck). `projects/useImportTab.ts:298-306` `runImport` clicked within the 250 ms preview delay builds a
+  fresh preview without `canImport`, so text with errors or a scene-only replace reaches core's English errors
+  (`importEdits.ts:127`, `:230`) through `errorText`, and `importedMessage` reads the older `summary`: cancel the
+  preview timer, set `previewedText` to the draft, return unless `canImport`, use `preview`; test an import run
+  before the timer fires. With it: `electron/projectFolders.ts:125-135` the asset route sends the stored
+  `mediaType` unchecked (a hand-edited `project.json` could serve `text/html`): refuse unless
+  `isSupportedAssetMediaType`, with a test; the orphan doc comment at `projectFolders.ts:166`. Checks: editor-web,
+  cyberdeck-desktop.
+- U2 (S, core, parallel with U1). Drop `ARCHIVE_FORMAT`, `ASSET_FILE_PATH`, `LINE_LABEL_LENGTH` from `index.ts`
+  (nothing imports them through it); drop `export` from `languageName` (`format/languages.ts:16`),
+  `withDocumentPath` (`archive/checkGameManifest.ts:139`), `framesLeadingTo` (`runtime/frames.ts:21`), `lockText`
+  and `effectText` (`storyboard/stageCommandText.ts:7,17`). Grep every package first.
+
+Cosmetic, for phase B, a feature touching the file, or never: cyberdeck import summary gives no reason for a held
+scene-only replace (`replaceNeedsChapter`); unreadable covers show « No cover » and unreadable thumbnails are dropped
+silently; cover and thumbnail watchers without a stale-read guard; `ProjectFolders.asset` reads `project.json` per
+request (a per-project cache); the close dialog follows the system language; datajack `LibraryNotStoredError` named
+for writes though it carries reads; the IndexedDB mode ternary tested by library-web only; `useProfilesScreen.ts`
+(406 lines): the import flow to its own presenter when next touched; `findDefaultFolder` reports after the name
+changed; `storageProfileStore.ts:24` English `No profile` when another tab removed it, `:72` `changeSaveFolder`
+English (never offered); core tests importing internal helpers through `index.ts` (about 18 exports kept for them).
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
@@ -3662,3 +3691,7 @@ One line per task, added in the task's own commit.
     unreadable cover; the cover watcher has no stale-read guard; `LibraryNotStoredError` now also carries reads;
     `useProfilesScreen` 248 lines of 250; the IndexedDB read/write split is tested only by library-web. Next: gate
     audit #15.
+- Gate audit #15 done (this commit, four reviewers in parallel): core, datajack, desktop clean (stage unchanged
+  since its clean #14); cyberdeck one structural finding (an import clicked inside the preview delay). Tasks U1
+  (with the desktop asset media-type check) and U2 (core exports) recorded above. Next: U1 and U2 in parallel, then
+  a targeted review of U1's diff; then phase A is closed.
