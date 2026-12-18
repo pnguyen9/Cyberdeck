@@ -3741,3 +3741,14 @@ One line per task, added in the task's own commit.
   L'application de bureau ne montre les images et les sons d'un projet que s'ils sont d'un genre qu'elle prend. »
   Targeted review of 0fb4aa5: clean. **Closing phase A is done**: only cosmetic findings remain (listed under audits
   #13–#15). Next: phase B, the detailed lint guards (with the guards recorded under audits #12–#15).
+- B0 done (b9671bd, 2026-12-18): `eslint.config.mjs` composes `eslint/` modules in order (base, stylistic, vue,
+  scripts, corePurity, testHelpers, sizes, typedProjects; shared `domRestrictions.mjs` and `repositoryRoot.mjs`), a
+  new guard being one import and one argument; `--print-config` unchanged for a core, stage, i18n, electron, test
+  and check file but for `@stylistic/indent-binary-ops` 4. Layout pass, whitespace only: unions and type
+  continuations on the 4-space grid, doc comments over union members moved with them, JSDoc stars one column right
+  of their `/**`, two catch-block comments inside their block. 2217 tests, lint 0 warnings, typecheck passes. For
+  the parallel tasks: rules replace per file, so B2 owns `corePurity.mjs` with `globals.mjs` (core's
+  `no-restricted-globals`, and any `no-restricted-properties` block spreads `domRestrictions`); B3 owns
+  `testHelpers.mjs` with `layers.mjs` (one `no-restricted-imports` per file set, the test-helper path included);
+  B1 `sizes.mjs`; B4 `vue.mjs`. Left for B5: an orphan doc comment in `StoredCondition` (storyFormat.ts, « The
+  counter compared with `amount` » over the `listItem` member's own). Next: B1–B4 in parallel worktrees.
