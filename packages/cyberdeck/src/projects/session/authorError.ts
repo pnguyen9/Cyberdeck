@@ -1,7 +1,7 @@
 import { ArchiveError, BackupError, DocxError, NodeEditError, type BackupProblem } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { archiveProblemText } from '@cyberdeck/stage/archiveMessages'
-import { errorMessages, type ErrorMessages } from '../i18n/errorMessages'
+import { errorMessages, type ErrorMessages } from '../../i18n/errorMessages'
 
 /** An error said in the author's language: its English message is what code and tests see. */
 export class AuthorError extends Error {

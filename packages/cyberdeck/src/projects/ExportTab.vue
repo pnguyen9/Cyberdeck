@@ -5,7 +5,7 @@ import { commonMessages } from '../i18n/commonMessages'
 import { detailsMessages } from '../i18n/detailsMessages'
 import { useEditorSettings } from '../settings/editorSettings'
 import { useEditorSurroundings } from './editorSurroundings'
-import { useProjectModel } from './projectModel'
+import { useProjectModel } from './session/projectModel'
 import { LEFT_OUT_CHOICES, useExportTab } from './useExportTab'
 
 const model = useProjectModel()

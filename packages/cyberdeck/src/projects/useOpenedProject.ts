@@ -1,5 +1,5 @@
 import { computed, shallowRef } from 'vue'
-import type { OpenProject } from './openProject'
+import type { OpenProject } from './session/openProject'
 
 export interface OpenedProjectDependencies {
     /** Opens the project, rejecting when it cannot be. */

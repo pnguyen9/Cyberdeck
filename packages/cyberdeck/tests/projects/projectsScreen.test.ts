@@ -4,7 +4,7 @@ import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { commonMessages } from '../../src/i18n/commonMessages'
 import { projectsMessages } from '../../src/i18n/projectsMessages'
-import { createNewProject, listProjects, OpenProject } from '../../src/projects/openProject'
+import { createNewProject, listProjects, OpenProject } from '../../src/projects/session/openProject'
 import { useProjectsScreen } from '../../src/projects/useProjectsScreen'
 import { memoryProjectStore } from './memoryProjectStore'
 

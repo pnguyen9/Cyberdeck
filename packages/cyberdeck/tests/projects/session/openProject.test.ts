@@ -21,9 +21,9 @@ import {
     listProjects,
     OpenProject,
     restoreBackup,
-} from '../../src/projects/openProject'
-import { memoryProjectStore } from './memoryProjectStore'
-import { storyWords } from '../../src/i18n/storyWords'
+} from '../../../src/projects/session/openProject'
+import { memoryProjectStore } from '../memoryProjectStore'
+import { storyWords } from '../../../src/i18n/storyWords'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const NOW = '2026-10-26T12:00:00.000Z'

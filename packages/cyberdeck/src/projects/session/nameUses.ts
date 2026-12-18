@@ -1,6 +1,6 @@
 import type { IndexedName, NameUse, NameWarning, ProjectDocument, UseRole } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
-import { indexMessages, type UseGroup } from '../i18n/indexMessages'
+import { indexMessages, type UseGroup } from '../../i18n/indexMessages'
 
 /** How the uses of a name read in a list: `declared · given Accept, Refuse · tested Accept`. */
 const USE_GROUPS: Readonly<Record<UseRole, UseGroup>> = {

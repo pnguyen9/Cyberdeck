@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MARKER_SYMBOLS } from './markerSymbols'
+import { MARKER_SYMBOLS } from './session/markerSymbols'
 import type { LevelElement, StoredCondition } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
 import { computed } from 'vue'

@@ -2,7 +2,7 @@ import { readonly, ref, shallowRef, watch } from 'vue'
 import type { detailsMessages } from '../i18n/detailsMessages'
 import { coverShape, type CoverSize } from './coverShape'
 import { readGivenFiles, type PickedFile } from './givenFiles'
-import type { ProjectModel } from './projectModel'
+import type { ProjectModel } from './session/projectModel'
 
 export interface DetailsTabDependencies extends Pick<ProjectModel, 'open' | 'project' | 'act'> {
     messages: () => Pick<typeof detailsMessages.en, 'saved' | 'coverChanged' | 'coverRemoved'>

@@ -3,7 +3,7 @@ import type { ElementSize } from '@cyberdeck/stage'
 import { computed, nextTick, readonly, ref, type Ref } from 'vue'
 import type { commonMessages } from '../i18n/commonMessages'
 import type { storyboardMessages } from '../i18n/storyboardMessages'
-import type { ProjectModel } from './projectModel'
+import type { ProjectModel } from './session/projectModel'
 import { boxTexts, layOutStoryGraph, type GraphBox, type GraphWords } from './storyGraph'
 import { useMapViewport, type ViewportPoint } from './useMapViewport'
 

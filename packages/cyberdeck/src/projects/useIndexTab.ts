@@ -14,10 +14,10 @@ import {
 import type { Locale } from '@cyberdeck/stage'
 import { computed, nextTick, readonly, ref } from 'vue'
 import type { indexMessages } from '../i18n/indexMessages'
-import type { EditorNavigation } from './editorNavigation'
-import { describeUse, summariseUses, usesByGroup, warningMessage } from './nameUses'
+import type { EditorNavigation } from './session/editorNavigation'
+import { describeUse, summariseUses, usesByGroup, warningMessage } from './session/nameUses'
 import { useFoldedSections } from './foldedSections'
-import type { ProjectModel } from './projectModel'
+import type { ProjectModel } from './session/projectModel'
 
 /** What the Index asks of the screen: bringing a name's entry into view, once it is drawn. */
 export interface IndexScreen {

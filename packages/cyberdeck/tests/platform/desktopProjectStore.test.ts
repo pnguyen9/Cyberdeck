@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DesktopBridge } from '../../shared/bridge'
-import { AuthorError, errorText } from '../../src/projects/authorError'
+import { AuthorError, errorText } from '../../src/projects/session/authorError'
 import { createDesktopProjectStore } from '../../src/platform/desktopProjectStore'
 
 /** A bridge no call reaches: reading an asset's address asks nothing of the main process. */

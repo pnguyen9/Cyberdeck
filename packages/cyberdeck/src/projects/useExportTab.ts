@@ -5,8 +5,8 @@ import type { commonMessages } from '../i18n/commonMessages'
 import type { detailsMessages } from '../i18n/detailsMessages'
 import { languageLabel } from '../i18n/languageNames'
 import type { EditorClock } from './editorSurroundings'
-import { formatSize, safeFileName, usePreparedDownload, type DownloadLinks } from './preparedDownload'
-import type { ProjectModel } from './projectModel'
+import { formatSize, safeFileName, usePreparedDownload, type DownloadLinks } from './session/preparedDownload'
+import type { ProjectModel } from './session/projectModel'
 
 /** What players may see of the chapters left out: their titles, how many there are, or nothing. */
 export const LEFT_OUT_CHOICES: readonly LeftOutChapters[] = ['named', 'counted', 'hidden']

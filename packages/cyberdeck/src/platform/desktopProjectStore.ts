@@ -1,7 +1,7 @@
 import { createInvoke, parseDocument } from '@cyberdeck/desktop/invoke'
 import { PROJECT_ASSETS_PATH, type DesktopBridge } from '../../shared/bridge'
-import { AuthorError } from '../projects/authorError'
-import type { ProjectStore } from '../projects/projectStore'
+import { AuthorError } from '../projects/session/authorError'
+import type { ProjectStore } from '../projects/session/projectStore'
 
 /**
  * Projects as folders on the disk, reached through the preload bridge. Their assets are served

@@ -1,5 +1,5 @@
 import { onMounted, onUnmounted } from 'vue'
-import { useEditorNavigation, type LeaveGuard } from './editorNavigation'
+import { useEditorNavigation, type LeaveGuard } from './session/editorNavigation'
 import { useEditorSurroundings } from './editorSurroundings'
 
 /** Lets the author leave at once when nothing is unsaved, else hands `ask` the way to leave and holds them. */

@@ -13,8 +13,8 @@ import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
 import type { commonMessages } from '../../i18n/commonMessages'
 import type { storyLevelMessages } from '../../i18n/storyLevelMessages'
 import type { ShortcutId } from '../../shortcuts/shortcuts'
-import { safeFileName, type PreparedDownload } from '../preparedDownload'
-import type { ProjectModel } from '../projectModel'
+import { safeFileName, type PreparedDownload } from '../session/preparedDownload'
+import type { ProjectModel } from '../session/projectModel'
 import type { StoryCards } from './useStoryCards'
 
 export interface StoryLevelInspectorDependencies extends Pick<ProjectModel, 'open' | 'project' | 'scenes' | 'documents' | 'act'> {

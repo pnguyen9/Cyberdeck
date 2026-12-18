@@ -8,8 +8,8 @@ import { indexMessages } from '../../src/i18n/indexMessages'
 import { storyWords } from '../../src/i18n/storyWords'
 import { problemMessage } from '../../src/i18n/problemMessages'
 import { useDefinitionsTab } from '../../src/projects/definitions/useDefinitionsTab'
-import { createNewProject, OpenProject } from '../../src/projects/openProject'
-import { createProjectModel } from '../../src/projects/projectModel'
+import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
+import { createProjectModel } from '../../src/projects/session/projectModel'
 import { memoryProjectStore } from './memoryProjectStore'
 
 afterEach(stopScopes)

@@ -1,4 +1,4 @@
-import type { DownloadLinks } from '../projects/preparedDownload'
+import type { DownloadLinks } from '../projects/session/preparedDownload'
 
 /** Files made in the page as the browser offers them: object URLs over blobs, text written as UTF-8. */
 export const browserDownloadLinks: DownloadLinks = {

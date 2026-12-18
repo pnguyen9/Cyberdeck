@@ -1,4 +1,4 @@
-import type { GivenFile } from './projectAssets'
+import type { GivenFile } from './session/projectAssets'
 
 /** A file the author picked or dropped, as the page hands it over: its name and media type, and what reads its bytes. */
 export type PickedFile = Pick<Blob, 'type' | 'arrayBuffer'> & { name: string }

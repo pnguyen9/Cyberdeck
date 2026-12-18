@@ -1,6 +1,6 @@
 import { required } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
-import { NO_SELECTION, only, rangeTo, toggle } from '../../src/projects/gridSelection'
+import { NO_SELECTION, only, rangeTo, toggle } from '../../../src/projects/session/gridSelection'
 
 const list = (containerId: string | null, ...ids: string[]) => ids.map(id => ({ id, containerId }))
 const chapter = list(null, 'a', 'b', 'c', 'd', 'e')

@@ -2,7 +2,7 @@ import { countingEnvironment, previewImport } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import { castMessages } from '../../src/i18n/castMessages'
 import { addedFilesReport } from '../../src/projects/addedFilesReport'
-import { createNewProject, OpenProject } from '../../src/projects/openProject'
+import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
 import { memoryProjectStore } from './memoryProjectStore'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }

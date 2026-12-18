@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import type { Environment, PlayableStory, SaveData } from '@cyberdeck/core'
 import { useLocale, useMessages } from '@cyberdeck/stage'
-import { errorText } from './authorError'
+import { errorText } from './session/authorError'
 import { projectsMessages } from '../i18n/projectsMessages'
-import { OpenProject } from './openProject'
+import { OpenProject } from './session/openProject'
 import type { EditorSurroundings } from './editorSurroundings'
 import ProjectEditor from './ProjectEditor.vue'
-import type { ProjectStore } from './projectStore'
+import type { ProjectStore } from './session/projectStore'
 import { useOpenedProject } from './useOpenedProject'
 
 const props = defineProps<{

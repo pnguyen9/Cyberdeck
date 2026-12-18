@@ -7,7 +7,7 @@ import {
     type ProjectDocument,
 } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
-import { ProjectLanguages } from '../../src/projects/projectLanguages'
+import { ProjectLanguages } from '../../../src/projects/session/projectLanguages'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 

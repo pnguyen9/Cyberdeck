@@ -11,7 +11,7 @@ import {
     type PageLayout,
 } from '@cyberdeck/core'
 import { sampleGameId } from '../../packages/stage/src/app/samples'
-import { createNewProject, OpenProject } from '../../packages/cyberdeck/src/projects/openProject'
+import { createNewProject, OpenProject } from '../../packages/cyberdeck/src/projects/session/openProject'
 import { memoryProjectStore } from '../../packages/cyberdeck/tests/projects/memoryProjectStore'
 import { withStableIds, type PreviousNames } from './stableIds'
 import { FALLBACK_WIDTH, GEORGIA_WIDTHS } from './textWidths'

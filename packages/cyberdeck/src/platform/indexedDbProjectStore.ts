@@ -1,6 +1,6 @@
 import { createObjectUrlCache, databaseOpener, keysStartingWith, transactionRunner } from '@cyberdeck/stage'
-import { AuthorError } from '../projects/authorError'
-import type { ProjectStore } from '../projects/projectStore'
+import { AuthorError } from '../projects/session/authorError'
+import type { ProjectStore } from '../projects/session/projectStore'
 
 const DATABASE_NAME = 'cyberdeck-projects'
 const DATABASE_VERSION = 1

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useMessages } from '@cyberdeck/stage'
 import { detailsMessages } from '../i18n/detailsMessages'
-import { useProjectModel } from './projectModel'
+import { useProjectModel } from './session/projectModel'
 import { useDetailsTab } from './useDetailsTab'
 
 const text = useMessages(detailsMessages)

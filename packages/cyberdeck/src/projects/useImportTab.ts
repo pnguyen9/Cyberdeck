@@ -19,8 +19,8 @@ import { languageLabel } from '../i18n/languageNames'
 import { SAMPLE_STORIES } from '../importing/sampleStory'
 import type { PickedFile } from './givenFiles'
 import type { ImportDraft } from './importDraft'
-import { problemLines } from './problemLines'
-import type { ProjectModel } from './projectModel'
+import { problemLines } from './session/problemLines'
+import type { ProjectModel } from './session/projectModel'
 
 const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 

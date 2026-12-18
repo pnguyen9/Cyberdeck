@@ -16,10 +16,10 @@ import {
 import { onMounted } from 'vue'
 import { samples } from 'virtual:samples'
 import { commonMessages } from '../i18n/commonMessages'
-import { errorText } from './authorError'
+import { errorText } from './session/authorError'
 import { projectsMessages } from '../i18n/projectsMessages'
 import LanguageSelect from '../settings/LanguageSelect.vue'
-import type { ProjectStore } from './projectStore'
+import type { ProjectStore } from './session/projectStore'
 import { useProjectsScreen, type ProjectsScreenFactory } from './useProjectsScreen'
 
 const props = defineProps<{

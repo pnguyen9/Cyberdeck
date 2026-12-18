@@ -2,7 +2,7 @@
 
 import { injectProvided } from '@cyberdeck/stage'
 import { provide, type InjectionKey } from 'vue'
-import type { editorMessages } from '../i18n/editorMessages'
+import type { editorMessages } from '../../i18n/editorMessages'
 import { INSIDE_PROJECT } from './provided'
 import type { EditorNavigation } from './editorNavigation'
 import type { OpenProject } from './openProject'

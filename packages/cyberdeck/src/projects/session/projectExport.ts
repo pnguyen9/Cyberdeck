@@ -14,7 +14,7 @@ import {
     type ProjectDocument,
     type SaveData,
 } from '@cyberdeck/core'
-import type { PreviewNote } from '../model/previewNote'
+import type { PreviewNote } from '../../model/previewNote'
 import type { ProjectStore } from './projectStore'
 
 /** What an open project's game, text, backup and previews are made from. */

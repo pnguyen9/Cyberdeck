@@ -1,7 +1,7 @@
 import { safeFileName as fileNameFor } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { onScopeDispose, shallowRef } from 'vue'
-import { commonMessages } from '../i18n/commonMessages'
+import { commonMessages } from '../../i18n/commonMessages'
 
 /** Links to files made in the page, which the author downloads by following them. */
 export interface DownloadLinks {

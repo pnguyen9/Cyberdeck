@@ -1,11 +1,11 @@
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
-import { createDocumentStarter } from '../../src/projects/documentStarter'
-import { createEditorPreview } from '../../src/projects/editorPreview'
-import { createNewProject, OpenProject } from '../../src/projects/openProject'
-import type { PreviewNote } from '../../src/model/previewNote'
-import { createProjectModel } from '../../src/projects/projectModel'
-import { memoryProjectStore } from './memoryProjectStore'
+import { createDocumentStarter } from '../../../src/projects/session/documentStarter'
+import { createEditorPreview } from '../../../src/projects/session/editorPreview'
+import { createNewProject, OpenProject } from '../../../src/projects/session/openProject'
+import type { PreviewNote } from '../../../src/model/previewNote'
+import { createProjectModel } from '../../../src/projects/session/projectModel'
+import { memoryProjectStore } from '../memoryProjectStore'
 
 const NOW = '2026-12-09T12:00:00.000Z'
 

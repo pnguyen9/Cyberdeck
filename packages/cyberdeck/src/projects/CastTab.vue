@@ -5,7 +5,7 @@ import { commonMessages } from '../i18n/commonMessages'
 import { useEditorSurroundings } from './editorSurroundings'
 import FoldedSection from './FoldedSection.vue'
 import KindFilter from './KindFilter.vue'
-import { useProjectModel } from './projectModel'
+import { useProjectModel } from './session/projectModel'
 import { ACCEPTED_CAST_FILES, useCastTab } from './useCastTab'
 
 const common = useMessages(commonMessages)

@@ -1,6 +1,6 @@
 import type { ImportProblem, LeftOutReason, NameKind, PageLayout, StoryWords } from '@cyberdeck/core'
 import type { definitionsMessages } from '../../i18n/definitionsMessages'
-import type { ProjectModel } from '../projectModel'
+import type { ProjectModel } from '../session/projectModel'
 
 /** What the Definitions tab works with: the open project, the text box's measures, and its words. */
 export interface DefinitionsDependencies extends Pick<ProjectModel, 'open' | 'project' | 'scenes' | 'documents' | 'act'> {

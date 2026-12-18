@@ -1,7 +1,7 @@
 import { definitionLine, definitionsText, indexNames, knownNamesFor, previewDefinitions, type DefinitionKind } from '@cyberdeck/core'
 import { computed, ref, watch } from 'vue'
 import { vocabularyOf } from '../../editing/tagText'
-import { problemLines } from '../problemLines'
+import { problemLines } from '../session/problemLines'
 import type { DefinitionsDependencies } from './definitionsDependencies'
 
 /**

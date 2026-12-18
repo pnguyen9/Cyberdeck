@@ -2,7 +2,7 @@
 import type { StoredCondition, StoryboardLevel } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
 import { storyboardMessages } from '../i18n/storyboardMessages'
-import { emptyLaneId } from './gridSelection'
+import { emptyLaneId } from './session/gridSelection'
 import { blockTitle } from './storyboard/cardText'
 import StoryboardCard from './StoryboardCard.vue'
 import StoryboardMark from './StoryboardMark.vue'

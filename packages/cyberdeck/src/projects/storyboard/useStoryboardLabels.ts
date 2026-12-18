@@ -2,7 +2,7 @@ import { describeCondition, type NameKind, type ProjectDocument, type StoredCond
 import type { Locale } from '@cyberdeck/stage'
 import { computed, type Ref } from 'vue'
 import type { storyboardMessages } from '../../i18n/storyboardMessages'
-import { summariseUses } from '../nameUses'
+import { summariseUses } from '../session/nameUses'
 import { namesInView as namesInViewOf, stagingOf as stagingOfEntry } from './storyboardInspector'
 import type { EditableEntry } from './storyboardTypes'
 import type { StoryboardBoard } from './useStoryboardBoard'

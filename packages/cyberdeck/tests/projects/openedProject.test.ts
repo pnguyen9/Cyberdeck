@@ -1,7 +1,7 @@
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { ref } from 'vue'
-import { createNewProject, OpenProject } from '../../src/projects/openProject'
+import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
 import { useOpenedProject } from '../../src/projects/useOpenedProject'
 import { memoryProjectStore } from './memoryProjectStore'
 

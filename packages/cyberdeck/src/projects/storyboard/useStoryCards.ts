@@ -3,7 +3,7 @@ import type { Locale } from '@cyberdeck/stage'
 import { computed } from 'vue'
 import type { commonMessages } from '../../i18n/commonMessages'
 import type { storyLevelMessages } from '../../i18n/storyLevelMessages'
-import type { ProjectModel } from '../projectModel'
+import type { ProjectModel } from '../session/projectModel'
 
 export interface StoryCardsDependencies extends Pick<ProjectModel, 'project' | 'chapters' | 'scenes' | 'documents' | 'language'> {
     locale: () => Locale

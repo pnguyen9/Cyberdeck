@@ -5,7 +5,7 @@ import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import { storyWords } from '../i18n/storyWords'
 import { useEditorSurroundings } from './editorSurroundings'
-import { useProjectModel } from './projectModel'
+import { useProjectModel } from './session/projectModel'
 import { useStoryGraph } from './useStoryGraph'
 
 /**

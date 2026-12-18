@@ -11,8 +11,8 @@ import {
 import { computed, nextTick, onScopeDispose, ref, shallowRef } from 'vue'
 import type { commonMessages } from '../i18n/commonMessages'
 import type { projectsMessages } from '../i18n/projectsMessages'
-import { createNewProject, createProjectFromGame, freshCopyName, listProjects, restoreBackup } from './openProject'
-import type { ProjectStore } from './projectStore'
+import { createNewProject, createProjectFromGame, freshCopyName, listProjects, restoreBackup } from './session/openProject'
+import type { ProjectStore } from './session/projectStore'
 
 /** The projects screen as drawn: the buttons the keyboard's focus goes back to. */
 export interface ProjectsScreen {

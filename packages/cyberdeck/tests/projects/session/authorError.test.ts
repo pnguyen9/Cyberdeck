@@ -1,6 +1,6 @@
 import { ArchiveError, BackupError, DocxError, NodeEditError } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
-import { AuthorError, errorText } from '../../src/projects/authorError'
+import { AuthorError, errorText } from '../../../src/projects/session/authorError'
 
 describe('an error said to the author', () => {
     it('words a backup refused in the author\'s language', () => {

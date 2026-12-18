@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createEditorNavigation, type EditorTab, type LeaveGuard } from '../../src/projects/editorNavigation'
+import { createEditorNavigation, type EditorTab, type LeaveGuard } from '../../../src/projects/session/editorNavigation'
 
 /** Navigation starting on `initialTab`, counting the messages it cleared. */
 function navigationOn(initialTab: EditorTab = 'storyboard') {

@@ -1,6 +1,6 @@
 import { branchEntryId, endEntryId, type StoredCondition, type StoredNode, type StoryboardEntry } from '@cyberdeck/core'
 import type { storyboardMessages } from '../../i18n/storyboardMessages'
-import { MARKER_SYMBOLS } from '../markerSymbols'
+import { MARKER_SYMBOLS } from '../session/markerSymbols'
 import { optionsLine, stagingCount, type CardWords } from './cardText'
 
 /** How an entry of the tree is marked: focused, selected, open in the panel, never reached. */

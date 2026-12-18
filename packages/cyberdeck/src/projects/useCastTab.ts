@@ -5,7 +5,7 @@ import { addedFilesReport } from './addedFilesReport'
 import type { FontWidthMeasurer } from './editorSurroundings'
 import { useFoldedSections } from './foldedSections'
 import { readGivenFiles, type PickedFile } from './givenFiles'
-import type { ProjectModel } from './projectModel'
+import type { ProjectModel } from './session/projectModel'
 
 /** The files the drop area offers to choose: pictures, sounds, videos, captions, fonts and ZIP files. */
 export const ACCEPTED_CAST_FILES = [
