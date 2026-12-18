@@ -3763,3 +3763,31 @@ One line per task, added in the task's own commit.
   `describeFileTarget` and `playerFormatVersion` complexity 30. Tests and browser checks: max-lines 650 (largest
   `checks/harness.mjs` 635), complexity 25, function length off (describe blocks and check bodies only group
   scenarios). 2217 tests, lint 0 warnings, typecheck passes.
+- B2 done (c6bb460, 2026-12-18): `eslint/globals.mjs` bans the page's globals (window, document, navigator, storage,
+  indexedDB, matchMedia, fetch, timers, frame/idle callbacks, observers, performance, atob/btoa, dialogs,
+  process/Buffer) in stage outside `platform/**` and `index.ts`, and in cyberdeck and datajack `src/**` outside
+  `platform/**`, `App.vue` and `main.ts`, with `crypto` and `location`; `Date.now`, `new Date()` and
+  `Math.random` banned in those same files. Desktop `src/**` and the `electron/**` mains ban page-only globals; the
+  apps' `shared/**` ban every host global. Core bans every browser and Node global but its runtime, derived from the
+  `globals` package (devDependency 17.15.0) in `eslint/hostGlobals.mjs`; `eslint/clock.mjs` shared. Only finding:
+  datajack PIN locks' atob/btoa → pure tested `model/base64.ts`. Profile-pin, profile-export, library-header pass.
+- Lint ignores `.claude/` (agent worktrees there made `eslint .` run out of memory in the main checkout).
+- B3 done (985d868, 2026-12-18): `eslint/layers.mjs` (replacing `testHelpers.mjs`, whose ban every block keeps) sets
+  `@typescript-eslint/no-restricted-imports` per folder, type-only imports counted. Packages: core imports none (no
+  Vue); stage and desktop import core; cyberdeck and datajack import core, stage, desktop, never each other. Layers:
+  core shared → format → runtime, pagination, assets → saves, archive → importer → storyboard, storing → export →
+  progress → project; stage shared, ports, i18n → input, look → app, map → settings → playback → player →
+  components, platform (`ports/` stays at the bottom); cyberdeck model → i18n → importing, settings, shortcuts →
+  editing, projects/session → projects/definitions, projects/storyboard → projects → platform; datajack model →
+  i18n, ports → components → profiles → library, play → platform. `.ts` never imports `.vue` but in `index.ts` and
+  `main.ts`; both apps' `model/` take no Vue and only types from the stage barrel. A folder missing from its order
+  stops the config loading. `scripts/importCycles.mjs` (TypeScript `preProcessFile`, package `exports`, Tarjan),
+  run by `npm run lint`, fails on any file or folder cycle; graph code tested by `node --test` in `npm test`.
+- B4 done (ccaa9b7, 2026-12-18): `eslint/vue.mjs` adds `vue/no-bare-strings-in-template` (allowlist: punctuation, the
+  icon symbols, and as whole texts the product names, "Aa", the info "i", a keypad digit), `component-api-style`
+  script-setup, `block-lang` ts, type-based props and emits declarations, `no-unused-refs`, `no-useless-v-bind`,
+  `prefer-true-attribute-shorthand` (`no-mutating-props`, `require-explicit-emits` already in the preset). Template
+  words to messages with the same text in EN and FR (tree « ◆ end », `[play: …]`, CSS and title-card examples,
+  drop-area example files, which could get French names later); extensions, title-card styles and the font CSS line
+  from code constants. Nothing users see changed. 14 browser checks pass.
+  B1–B4 merged together: lint 0 warnings + 0 cycles, typecheck, 2220 tests + 7 script tests pass. Next: B4b and B5.
