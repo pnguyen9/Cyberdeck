@@ -4184,3 +4184,10 @@ One line per task, added in the task's own commit.
   (`importer/directiveShapes.ts`: bare names, aliases, refused, character directives, pinned by a test, read by tag
   completion); core C4–C6 and the Python names were done by X2/X3. Tests, typecheck, lint 0, messages no diff, 17
   checks pass. Nothing user-visible. **Cleanup sweep Y1–Y4 complete.** Next: CLAUDE.md "Finishing a version".
+- Z3 done (2026-12-18, three commits up to 10a37b6): the desktop store throws `progressNotRead` on a failed
+  progress read (null only when missing); the merge, language pick, play/map and profile export stop on it; refresh
+  skips the unreadable game and names it (`library/storedProgress.ts`). French « du profil » / « du jeu ». The name
+  refusal clears on input and names the holder (`nameHolder`). The samples have no French descriptions (nothing
+  changed). Tests, typecheck, lint 0, checks progress-file, profiles-web, profile-pin, samples-shelf, french,
+  library-per-profile-desktop, profiles-desktop pass. Stage's side (player and in-game map on a rejected read) sent
+  to Z1. CHANGELOG lines added.

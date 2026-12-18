@@ -74,6 +74,12 @@
   in French.
 
 ### Datajack
+- On the desktop, a game's progress that cannot be read from the disk is left as it is: a
+  progress file is not merged into it, a language picked is not written over it, the game does
+  not open, and the library says which game's progress could not be read.
+- In French, sentences say « du profil Ana » and « du jeu … », not « de » before a name.
+- A refused profile name goes away once another name is typed, and names the profile that has
+  it, as that profile writes it.
 - Loading a game's progress from a file says on the status line when the browser's storage
   cannot read or keep it.
 - On the desktop, a save folder another profile already uses is refused even when written
