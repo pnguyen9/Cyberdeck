@@ -2664,9 +2664,9 @@ A moth flies out of the chest, looks around, and seems as disappointed as you ar
 [enter: well 70%]
 A wishing well, in a dungeon. Someone has painted on it: [style: Sign]WISHES 10 GOLD. NO REFUNDS. NO WISHING FOR MORE WISHES.[style: none]
 [choice: Odd choice]
-> Throw in 10 gold and make a wish = A [if: Gold >= 10]
-> Shout down it to hear the echo = B
-> Walk on = C
+> Throw in 10 gold and make a wish [if: Gold >= 10]
+> Shout down it to hear the echo
+> Walk on
 [if: Odd choice is A]
 [add: Gold -10]
 [sound: coin]
@@ -2705,9 +2705,9 @@ You walk on. Some wishes are better left unwished.
 A door with a face carved in it clears its throat.
 — The Door: Answer my riddle and pass with a gift. Fail, and I shall be very disappointed in you. What has a beard, a helmet, and is shorter than this riddle?
 [choice: Odd choice]
-> A very short wizard = A
-> Me? = B
-> A garden gnome = C
+> A very short wizard
+> Me?
+> A garden gnome
 [if: Odd choice is B]
 [sound: coin]
 [set: Gained = random 10 20]
@@ -2725,9 +2725,9 @@ A door with a face carved in it clears its throat.
 [enter: sneak 70%]
 — Sneak: Psst! Over 'ere. Sneak's Discount Dungeon Supplies. Everything fell off the back of a cart. Every single thing.
 [choice: Odd choice]
-> A potion, cheap: 6 gold = A [if: Gold >= 6]
-> The mystery box: 15 gold = B [if: Gold >= 15]
-> No thank you = C
+> A potion, cheap: 6 gold [if: Gold >= 6]
+> The mystery box: 15 gold [if: Gold >= 15]
+> No thank you
 [if: Odd choice is A]
 [add: Gold -6]
 [add: Potions]
@@ -2780,8 +2780,8 @@ You roll [style: Roll]{Roll}[style: none]. A bucket of cold soup tips over your 
 [enter: fountain 70%]
 A little fountain burbles in an alcove. The water is a pleasant shade of pink. That's normal. Probably.
 [choice: Odd choice]
-> Have a sip = A
-> Fill up your water bottle and go = B
+> Have a sip
+> Fill up your water bottle and go
 [if: Odd choice is A]
 [set: Pick = random 1 3]
 [if: Pick is 1]
@@ -2805,9 +2805,9 @@ You fill the bottle. Later, it turns out to be lemonade. Not useful, but nice.
 A bard sits on a rock, tuning a lute that has seen better days, and better bards.
 — Melody: A song for a coin, little hero? I do ballads, shanties and one very long poem about a sandwich.
 [choice: Odd choice]
-> Give her 5 gold for a song = A [if: Gold >= 5]
-> Ask about the sandwich poem = B
-> Sneak past before she starts = C
+> Give her 5 gold for a song [if: Gold >= 5]
+> Ask about the sandwich poem
+> Sneak past before she starts
 [if: Odd choice is A]
 [add: Gold -5]
 [sound: magic]
@@ -2827,9 +2827,9 @@ You tiptoe past. She starts anyway, and follows you for a bit.
 [enter: troll 70%]
 A troll is asleep across the passage, snoring like a landslide. Beside him, a sack. The sack jingles every time he breathes.
 [choice: Odd choice]
-> Sneak up and pinch the sack = A
-> Tiptoe around him = B
-> Wake him up and ask nicely = C
+> Sneak up and pinch the sack
+> Tiptoe around him
+> Wake him up and ask nicely
 [if: Odd choice is A]
 [set: Bonus = 0]
 [play: Roll]
@@ -2861,9 +2861,9 @@ He gives you five gold and a sticky sweet. You keep the sweet for an emergency.
 A goblin with a clipboard stands under a banner: [style: Sign]GOBLIN WORKERS' UNION. FAIR WAGES. TEA BREAKS. NO HEROES.[style: none]
 — The Rep: Join the union! Two gold a month, and every goblin down here will treat you like family. Mostly. We have some difficult cousins.
 [choice: Odd choice]
-> Join, for 2 gold = A [if: Gold >= 2 and Bag is not Union card]
-> Ask about the tea breaks = B
-> Say you're management = C
+> Join, for 2 gold [if: Gold >= 2 and Bag is not Union card]
+> Ask about the tea breaks
+> Say you're management
 [if: Odd choice is A]
 [add: Gold -2]
 [set: Bag = Union card]
@@ -2882,9 +2882,9 @@ The rep gasps, blows a whistle, and every goblin in earshot boos you for a full 
 [enter: mushrooms 70%]
 A ring of spotty mushrooms grows in a perfect circle. Some of them are humming.
 [choice: Odd choice]
-> Eat one. For science. = A
-> Step into the ring = B
-> Leave them to their humming = C
+> Eat one. For science.
+> Step into the ring
+> Leave them to their humming
 [if: Odd choice is A]
 [set: Pick = random 1 3]
 [if: Pick is 1 and remembered Mushroom feast]
@@ -2920,9 +2920,9 @@ The mushrooms hum a little louder as you leave, as if to say good riddance.
 [enter: shrine 70%]
 A little shrine to Saint Gravel, patron of dwarves, lost buttons and things that fall down the back of the sofa.
 [choice: Odd choice]
-> Pray for healing = A
-> Leave 20 gold for good luck = B [if: Gold >= 20]
-> Polish the statue = C
+> Pray for healing
+> Leave 20 gold for good luck [if: Gold >= 20]
+> Polish the statue
 [if: Odd choice is A]
 [set: HP = {Max HP}]
 [sound: heal]
@@ -2953,9 +2953,9 @@ You give Saint Gravel a good polish. He looks very pleased. Under the base you f
 A very tall knight is stuck in a very low tunnel, bent double, his helmet wedged against the ceiling.
 — Sir Lorimer: Ah! A small person! Splendid. I am Sir Lorimer the Lofty, on a quest for the famous cheese. I appear to be slightly stuck.
 [choice: Odd choice]
-> Help him out = A
-> Ask why he's after your cheese = B
-> Leave him there = C
+> Help him out
+> Ask why he's after your cheese
+> Leave him there
 [if: Odd choice is A]
 [set: Bonus = 0]
 [play: Roll]
@@ -2984,8 +2984,8 @@ You roll [style: Roll]{Roll}[style: none], {Total} against 8, and pull with all 
 [enter: rubble 70%]
 A cave-in blocks half the passage. Something glitters between the stones.
 [choice: Odd choice]
-> Dig, like a proper dwarf = A
-> Squeeze past = B
+> Dig, like a proper dwarf
+> Squeeze past
 [if: Odd choice is A]
 [set: Bonus = 0]
 [play: Roll]
@@ -3009,8 +3009,8 @@ You breathe in, squeeze past, and feel very slim for a moment.
 [enter: campfire 70%]
 A campfire, still warm. Someone left in a hurry: there's a kettle on, and half a sausage.
 [choice: Odd choice]
-> Have a nap by the fire = A
-> Eat the sausage and go = B
+> Have a nap by the fire
+> Eat the sausage and go
 [if: Odd choice is A]
 [set: Pick = random 1 4]
 [if: Pick is 1]
@@ -3041,8 +3041,8 @@ It's a very good sausage. [style: Good]5 HP[style: none] and a warm feeling.
 [enter: sign 70%]
 A sign on a stick says, very firmly: [style: Sign]THERE IS DEFINITELY NO TREASURE BEHIND THIS SIGN.[style: none]
 [choice: Odd choice]
-> Look behind the sign = A
-> Trust the sign = B
+> Look behind the sign
+> Trust the sign
 [if: Odd choice is A]
 [set: Bonus = 0]
 [play: Roll]
@@ -3066,9 +3066,9 @@ You trust the sign. The sign seems touched. Nobody ever trusts the sign.
 [enter: levers 70%]
 Three levers stick out of the wall, labelled [style: Sign]GOOD[style: none], [style: Sign]BAD[style: none] and [style: Sign]???[style: none].
 [choice: Odd choice]
-> Pull GOOD = A
-> Pull BAD = B
-> Pull ??? = C
+> Pull GOOD
+> Pull BAD
+> Pull ???
 [if: Odd choice is A]
 [set: Damage = 3]
 [play: Hurt a little]
@@ -3097,9 +3097,9 @@ Confetti. Just confetti. Lots and lots of it. You'll be finding it for weeks.
 [enter: mirror 70%]
 — The Mirror: Well, well. What have we here? A walking beard with a hat on it?
 [choice: Odd choice]
-> Insult it right back = A
-> Agree, it's a magnificent beard = B
-> Turn it to face the wall = C
+> Insult it right back
+> Agree, it's a magnificent beard
+> Turn it to face the wall
 [if: Odd choice is A]
 [set: Bonus = 0]
 [play: Roll]
@@ -3127,9 +3127,9 @@ You roll [style: Roll]{Roll}[style: none]. Your comeback arrives about three min
 A skeleton sits at a little table with two dice and a candle.
 — Boney: Fancy a game? Highest roll wins. I'll match whatever you bet. I've got nothing but time, and twenty gold.
 [choice: Odd choice]
-> Bet 10 gold = A [if: Gold >= 10]
-> Bet 20 gold = B [if: Gold >= 20]
-> No thanks = C
+> Bet 10 gold [if: Gold >= 10]
+> Bet 20 gold [if: Gold >= 20]
+> No thanks
 [if: Odd choice is A or Odd choice is B]
 [set: Bet = 10]
 [if: Odd choice is B]
@@ -3160,8 +3160,8 @@ You roll {Total}, Boney rolls {Boney's roll}. [style: Hurt]You lose {Bet} gold.[
 [enter: bookshelf 70%]
 A bookshelf, alone in a corridor. Most of the books are called [style: Sign]Fighting Dwarves: A Guide[style: none]. One is called [style: Sign]Being a Dwarf: Advanced[style: none].
 [choice: Odd choice]
-> Read the advanced one = A
-> Read the guide to fighting you = B
+> Read the advanced one
+> Read the guide to fighting you
 [if: Odd choice is A]
 [set: Gained = {Floor} * 4]
 [dwarf: think]
@@ -3204,8 +3204,8 @@ The Delve goes very quiet, the way a valley does before a storm. Then the Lost P
 [end]
 [dwarf: scared]
 [choice: Odd choice]
-> Stand your ground: you are nobody's lost property = A
-> Slip away while it counts its umbrellas = B
+> Stand your ground: you are nobody's lost property
+> Slip away while it counts its umbrellas
 [if: Odd choice is A]
 [exit: foe instant]
 [set: Foe = Heap]
