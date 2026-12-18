@@ -1,8 +1,12 @@
 import {
     ANIMATIONS_BY_DIRECTIVE,
+    BARE_DIRECTIVE_NAMES,
+    CHARACTER_DIRECTIVE_NAMES,
     CONTROL_DIRECTIVE_NAMES,
+    DIRECTIVE_ALIASES,
     GAUGE_COLORS,
     importText,
+    REFUSED_DIRECTIVE_NAMES,
     SHOWN_DIRECTIVES,
     STAGE_KEYWORDS,
     type ChapterDocument,
@@ -57,14 +61,9 @@ export interface Completion {
 
 const TAG_PATTERN = /\[([^[\]\n]*)\]/g
 const MAXIMUM_ITEMS = 8
-/** Stage directives about a character, drawn as character tags. */
-const CHARACTER_DIRECTIVES = new Set(['enter', 'exit', 'move'])
 
-/** Directives that take nothing after them: they close at once. */
-const BARE_DIRECTIVES = new Set(['else', 'end', 'loop', 'break', 'clear', 'timeout'])
-
-/** Directives completion leaves out: other spellings of offered ones, and `label` and `jump`, which the import refuses. */
-const HIDDEN_DIRECTIVES = new Set(['background', 'cg', 'end if', 'label', 'jump'])
+/** Directives completion leaves out: other spellings of offered ones, and those the import refuses. */
+const HIDDEN_DIRECTIVES: ReadonlySet<string> = new Set([...Object.keys(DIRECTIVE_ALIASES), ...REFUSED_DIRECTIVE_NAMES])
 
 export function vocabularyOf(project: ProjectDocument, scenes: readonly ChapterDocument[]): TagVocabulary {
     return {
@@ -138,7 +137,7 @@ export function tagKind(content: string): TagKind {
     if (name === 'wait') {
         return 'pause'
     }
-    return STAGE_KEYWORDS.includes(name) && !CHARACTER_DIRECTIVES.has(name) ? 'stage' : 'character'
+    return STAGE_KEYWORDS.includes(name) && !CHARACTER_DIRECTIVE_NAMES.has(name) ? 'stage' : 'character'
 }
 
 /**
@@ -196,7 +195,7 @@ function directiveCompletion(query: string, caret: number, vocabulary: TagVocabu
     const directives = [
         ...OFFERED_DIRECTIVES.map(directive => ({
             label: directive,
-            insert: BARE_DIRECTIVES.has(directive) ? `${directive}]` : `${directive}: `,
+            insert: BARE_DIRECTIVE_NAMES.has(directive) ? `${directive}]` : `${directive}: `,
             detail: directiveDescription(directive, messages) ?? '',
         })),
         ...vocabulary.characters.map(character => ({

@@ -32,6 +32,7 @@ export {
 } from './assets/matchAssets'
 export type { RegistryCreations } from './storing/stageRegistry'
 export { CONTROL_DIRECTIVE_NAMES, SHOWN_DIRECTIVES } from './importer/readControl'
+export { BARE_DIRECTIVE_NAMES, CHARACTER_DIRECTIVE_NAMES, DIRECTIVE_ALIASES, REFUSED_DIRECTIVE_NAMES } from './importer/directiveShapes'
 export { closestStageKeyword, interpretStageDirective, STAGE_KEYWORDS } from './importer/stageDirectives'
 export { type AnimationWords, type PositionWord, type StageInstruction, type StageVocabulary } from './importer/stageInstruction'
 export { ANIMATIONS_BY_DIRECTIVE } from './importer/stageWords'
