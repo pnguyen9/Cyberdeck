@@ -1,5 +1,102 @@
 # Changelog
 
+## 3.13.0 — unreleased
+
+### Both applications
+- Cyberdeck is now under the MIT License, from this version on. Versions already released stay in
+  the public domain under the Unlicense.
+- **Codes**: `[ask code: Vault door = swordfish | sword fish]` asks the player for a code, up to 64
+  characters, typed or pasted: a riddle's answer, a door's code, or a pass code that a game made
+  elsewhere gives its winners. The decision named holds right or wrong and is tested like any
+  decision. Case, accents, spaces and typography (curly apostrophes, guillemets, œ) do not count,
+  unless the tag ends with `, exact`. The log says a code was entered, right or wrong, never what
+  was typed; saves and the map keep only the result, and the map follows both answers. The import
+  reports a code without an answer, an answer too long to type, and a test of a code never asked.
+- `, edge to edge` in a grid choice, `[choice: Cell grid 9 × 9 from Board with tile, edge to edge,
+  marking Flag]`, sets the tiles against each other with no space between them, each picture
+  drawing its own border if it has one.
+- A story that uses codes or edge-to-edge grids needs Datajack 3.13: the story format is now 3.13.
+  A story that uses neither plays in the Datajack it needed before.
+- On a grid that marks, a right click or a long press between two tiles does nothing: the text no
+  longer hides when a click misses a tile.
+- A picture tag naming a decision's value (`[bg: {Place}]`, `[enter: card1 {Card}]`,
+  `[illustration: {Scene}]`) now also takes a decision that only a choice made, with no
+  `[decision]` line: the tag makes an entry for each value of the choice's options, across every
+  choice on that decision, whether the tag comes before or after them.
+- A fade that changes nothing, a fade out to the colour already covering the screen or a fade in
+  with nothing covering it, no longer holds the text for its duration.
+- The text box draws in fonts that come with the applications, so a story's pages are cut the same
+  on every computer: Gelasio, as wide as Georgia letter for letter, and Atkinson Hyperlegible for
+  *A plainer, more readable font*. The Serif and *Wide and readable* looks draw in them too.
+- Characters near or far stand where the author placed them: in games made before, they move by
+  about an eighth of their width. Far characters slide in from, and out to, fully off the stage.
+- The name over the text box stays put by default. A name set to slide, the former default, stays
+  put too; *Slides to the speaker* chosen from now on is kept.
+- A save's picture shows the game as it will look once loaded: upper-body characters at their
+  height, far characters dimmed, and the stage's tint.
+- The player speaks plainly: keys named as on the keyboard (Left Shift, Keypad +), shorter
+  questions and notices, everyday words in settings and errors.
+- More is said in the player's or author's language, French included: a story that loops without
+  showing anything, archive errors, and storage failures on the desktop. An archive that is not a
+  game is "not a Datajack game" in both applications, and a game in a newer format says, in
+  English as in French, that it needs a newer version. In French, the map's values and a spoken
+  page's announcement put a no-break space before the colon.
+
+### Cyberdeck
+- The editor speaks plainly: import problems say how to fix them, everyday words replace jargon,
+  and the desktop application's question on closing reads "Your changes aren't saved".
+- The guide reads more plainly: shorter sentences, steps for the longest paragraphs, and the word
+  tag introduced where it is first used. A new section covers the player's name, codes and timed
+  choices.
+- Importing a text right after typing it no longer imports a text that still has errors, or
+  reports what was there before.
+- Projects that cannot be read are said, instead of a blank screen; a picture or cover that cannot
+  be read no longer hides the others or shows the previous cover. The desktop application shows a
+  project's pictures and sounds only when they are a kind it takes.
+- A project renamed with an empty name is refused in the author's language; replacing a chapter
+  with a text holding only scenes is no longer offered.
+- A chapter added in the project's first language no longer shows "Not written in English yet"
+  before its first page (projects saved before keep the mark until a page is added).
+- Emptying the storyboard's block page limit, or setting it to 0, no longer breaks the grid's
+  blocks or the stored settings.
+- The preview's settings no longer offer "this game's own settings", which only Datajack has.
+- In French, « Utiliser l’histoire d’exemple » loads a French sample story, and a file that is not
+  a Word document, a card edited that left its chapter, and a backup that cannot be read are said
+  in French.
+
+### Datajack
+- Datajack's messages are clearer and read as spoken English: "Couldn’t open…", the steps when a
+  PIN is forgotten, what erasing keeps.
+- Datajack says why, instead of a blank or silent screen, when its profiles, a save folder or a
+  folder choice cannot be read, when a game cannot be removed or its saves or progress erased, and
+  when the browser refuses or fails to store a game. When the library cannot be read, it says so,
+  not that a game could not be stored. A language picked for a game that could not be kept goes back
+  to the one before, and says so.
+- Importing a profile whose settings or PIN the browser refuses to store is rolled back, with a
+  sentence saying so, never leaving an unlocked profile.
+
+### Samples
+- **Riddles**, a new minigame: a sphinx's two riddles, answered in your own words and retried in a
+  loop, and a pass code that opens the gate once in a later game.
+- Minesweeper's cells touch, and the board it closes on says to pick any cell to go on.
+- Blackjack: a 21 of three cards loses to the dealer's blackjack, as the rules now say.
+- Virtual pet: after a nap, Pip wakes up on screen before saying it is wide awake.
+- Sakura Week: Mochi meows in each of her moments, and a chapter no longer opens on a second of
+  black screen before its text.
+- In Knee-Deep, the foe's gauge drops on the page telling of your hit, and King Fungus's gauge
+  rises on the page where his spores refresh him, not one page later.
+- More in Knee-Deep:
+  - The curiosity shelf never offers a keepsake already in the bag, such as the cat's portrait.
+  - A night on the cot in Grizelda's back room, 10 gold, restocks the curiosity shelf by morning,
+    without a trip down the Delve.
+  - Every roll says the total against what it needed, fleeing, talking a foe round and the wishing
+    well among them, and every change of health or gold plays its sound.
+  - What the hero cannot afford, Grizelda and Barnaby turn down in their own words; anywhere else,
+    it is not offered.
+  - Blessings raise the hero's inspiration, never lower it. The bard paid 5 gold gives 4 rolls,
+    Saint Gravel's second wink, for 20 gold, gives 6, and the bookshelf 3; their words say so.
+  - A game saved before this version keeps all its values.
+
 ## 3.12.0 — 2026-12-01
 
 ### Both applications
