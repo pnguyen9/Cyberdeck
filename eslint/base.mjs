@@ -13,6 +13,8 @@ export default [
             'site/**',
             'coverage/**',
             'checks/output/**',
+            // Git worktrees of agent sessions, each a whole copy of the repository.
+            '.claude/**',
         ],
     },
     pluginVue.configs['flat/recommended-error'],
