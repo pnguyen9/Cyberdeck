@@ -3992,3 +3992,8 @@ One line per task, added in the task's own commit.
   (two counters compared in a chapter condition now need 2.1, missed before); format comments fixed; Blackjack's
   archive says 3.3. 2385 tests, typecheck, lint 0, checks samples-shelf, minigame-blackjack, chapter-conditions,
   option-conditions pass. CHANGELOG line added.
+- W6 done (2026-12-18, 343097e): `player/useAskedQuestion.ts` gives `askedField` and `askedLabel`; usePlayerGame,
+  usePlayerScreen, useCues, useShownParts, usePlayer and PlayerView carry one asked part, rendered by one AskForm;
+  `player.confirmName` renamed `player.confirmAnswer` (same words); ask tests in `askedQuestion.test.ts`. 2380
+  tests, typecheck, lint 0, checks ask-code, ask-number, names-timed-accessibility, minigame-riddles,
+  minigame-rock-paper-scissors pass. Nothing user-visible.
