@@ -19,7 +19,7 @@ export async function writeAtomically(path: string, content: string | Uint8Array
     }
 }
 
-export function isJsonObject(text: string, maximumLength: number): boolean {
+function isJsonObject(text: string, maximumLength: number): boolean {
     if (typeof text !== 'string' || text.length > maximumLength) {
         return false
     }

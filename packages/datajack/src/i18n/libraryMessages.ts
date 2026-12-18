@@ -190,7 +190,7 @@ export function describeInstall(outcome: InstallOutcome, text: LibraryMessages):
  * library, that it is up to date. The chapters rewritten are not listed, since a long sample has
  * dozens.
  */
-export function describeSampleInstall(outcome: InstallOutcome, text: LibraryMessages): string {
+function describeSampleInstall(outcome: InstallOutcome, text: LibraryMessages): string {
     return outcome.isNewGame || outcome.wasOlder ? describeInstall(outcome, text) : text.sampleUpToDate(outcome.gameName)
 }
 

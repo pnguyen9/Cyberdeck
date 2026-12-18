@@ -117,7 +117,7 @@ provideTextFields(createBrowserTextField)
 const languageChoice = createLanguageChoice(createStorageLanguageChoices(() => window.localStorage))
 
 provideLanguageChoice(languageChoice)
-const locale = computed(() => localeOfChoice(languageChoice.value, page.system.languages))
+const locale = computed(() => localeOfChoice(languageChoice.choice.value, page.system.languages))
 
 provideLocale(locale)
 const shortcutStore = createShortcutStore(() => window.localStorage, () => locale.value)

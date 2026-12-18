@@ -11,7 +11,7 @@ import { createBrowserShowLook } from './browserLook'
 import { browserFocusedElement, browserObserveSize, browserPageKeys } from './browserScreen'
 
 /** The browser's media queries. None where there is no window, or no `matchMedia` to evaluate them. */
-export const browserMediaQueries: MediaQueries = query =>
+const browserMediaQueries: MediaQueries = query =>
     typeof window === 'undefined' || typeof window.matchMedia !== 'function' ? undefined : window.matchMedia(query)
 
 function howThisPageRuns(hasDesktopBridge: boolean): HowItRuns {

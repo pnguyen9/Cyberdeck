@@ -205,7 +205,7 @@ export function backgroundOf(look: AppLook): string {
 }
 
 /** What the text lies on: the readable box, or the background. */
-export function groundOf(look: AppLook): string {
+function groundOf(look: AppLook): string {
     return look.readableBox ? readableBoxColour(look) : backgroundOf(look)
 }
 
@@ -259,7 +259,7 @@ function controlBorderOf(look: AppLook, ground: string): string {
 }
 
 /** The focus ring: the accent, or the text's colour when the accent stands out too little. */
-export function focusColourOf(look: AppLook): string {
+function focusColourOf(look: AppLook): string {
     return worstContrast(look.accentColour, look) >= VISIBLE_CONTRAST ? look.accentColour : look.textColour
 }
 

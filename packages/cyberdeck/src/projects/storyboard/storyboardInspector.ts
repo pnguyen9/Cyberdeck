@@ -36,7 +36,7 @@ export function namesInView(chapter: ChapterDocument, project: ProjectDocument, 
 }
 
 /** The pages and choices of a branch of a block, inside its own blocks too. */
-export function branchPageCount(lane: BlockElement['branches'][number], block: BlockElement): number {
+function branchPageCount(lane: BlockElement['branches'][number], block: BlockElement): number {
     const branch = block.node.type === 'condition' ? block.node.branches.find(candidate => candidate.id === lane.containerId) : block.node
 
     return branch === undefined ? 0 : flattenStoredNodes(branch.nodes).filter(node => node.type === 'page' || node.type === 'choice').length

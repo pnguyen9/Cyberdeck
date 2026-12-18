@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
-import { isReadonly, nextTick, ref } from 'vue'
+import { isReadonly, ref } from 'vue'
 import type { LanguageChoice, LanguageChoiceStore } from '@cyberdeck/stage'
-import { inScope, memoryStorage, stopScopes } from '@cyberdeck/stage/testing'
+import { memoryStorage, stopScopes } from '@cyberdeck/stage/testing'
 import { createEditorSettings } from '../../src/settings/editorSettings'
 import { usePreviewSettings } from '../../src/settings/previewSettings'
 import { createLanguageChoice } from '../../src/settings/languageChoice'
@@ -65,15 +65,15 @@ function memoryLanguageChoices(): LanguageChoiceStore {
 }
 
 describe('the language chosen for Cyberdeck', () => {
-    it("is the system's until one is chosen, then kept in the store given under Cyberdeck's key", async () => {
+    it("is the system's until one is chosen, then kept in the store given under Cyberdeck's key", () => {
         const store = memoryLanguageChoices()
-        const choice = inScope(() => createLanguageChoice(store))
+        const setting = createLanguageChoice(store)
 
-        expect(choice.value).toBe('system')
-        choice.value = 'fr'
-        await nextTick()
+        expect(setting.choice.value).toBe('system')
+        setting.choose('fr')
+        expect(setting.choice.value).toBe('fr')
         expect(store.read('cyberdeck:language')).toBe('fr')
-        expect(inScope(() => createLanguageChoice(store)).value).toBe('fr')
+        expect(createLanguageChoice(store).choice.value).toBe('fr')
     })
 })
 

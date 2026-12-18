@@ -17,7 +17,8 @@ export const gameSettingsKey = (profileId: string, gameId: string) => `${setting
 export const ASIDE_SUFFIX = ':aside'
 
 /** Datajack's own look, the device's. Each profile's look is kept under `<this>:<profile>`. */
-export const DEVICE_LOOK_KEY = 'datajack:look'
+const DEVICE_LOOK_KEY = 'datajack:look'
+
 export const lookKey = (profileId: string) => `${DEVICE_LOOK_KEY}:${profileId}`
 
 /**

@@ -1,10 +1,11 @@
+import { ENDINGS_REACHED } from './endingsReachedText'
 import { localeOf, type Locale } from './locale'
 
 /** The words the player shows as part of the game, at its end: in the game's language, whoever plays it. */
 const en = {
     theEnd: 'The end.',
     toBeContinued: 'To be continued…',
-    endingsReached: (reached: number, total: number) => `Endings reached: ${String(reached)} of ${String(total)}`,
+    endingsReached: ENDINGS_REACHED.en,
 }
 
 type StoryMessages = typeof en
@@ -12,7 +13,7 @@ type StoryMessages = typeof en
 const fr: StoryMessages = {
     theEnd: 'Fin.',
     toBeContinued: 'À suivre…',
-    endingsReached: (reached, total) => `Fins atteintes\u00a0: ${String(reached)} sur ${String(total)}`,
+    endingsReached: ENDINGS_REACHED.fr,
 }
 
 export const storyMessages = { en, fr }

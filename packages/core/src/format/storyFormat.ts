@@ -408,7 +408,6 @@ export type CounterOperator = '=' | '!=' | '<' | '<=' | '>' | '>='
 
 export type StoredCondition =
     | { type: 'is'; decisionId: string; valueId: string; negated: boolean }
-    /** The counter compared with `amount`: `Trust >= 3`. Since 1.3. */
     /** `Board Cell is cat`: what a place of a list holds. Since 3.0. */
     | { type: 'listItem'; listId: string; place: ListPlace; value: ListValue; negated: boolean }
     /**
@@ -418,7 +417,11 @@ export type StoredCondition =
      * `Cards size < {Cut}`, in place of `amount`. Readers before 3.2.1 compare it with 0.
      */
     | { type: 'listSize'; listId: string; operator: CounterOperator; amount: number; otherCounterId?: string }
-    /** `otherCounterId`: compared with what another counter holds, `Money >= {Bet}`, in place of `amount`. Since 2.1. */
+    /**
+     * The counter compared with `amount`: `Trust >= 3`. Since 1.3.
+     *
+     * `otherCounterId`: compared with what another counter holds, `Money >= {Bet}`, in place of `amount`. Since 2.1.
+     */
     | { type: 'counter'; counterId: string; operator: CounterOperator; amount: number; otherCounterId?: string }
     | { type: 'remembered'; memoryId: string; negated: boolean }
     | { type: 'endingSeen'; endingId: string; negated: boolean }

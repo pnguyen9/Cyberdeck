@@ -14,7 +14,7 @@ function bytesOfBase64(base64: string): Uint8Array<ArrayBuffer> {
 }
 
 /** Long enough for the biggest sample, about 10 MB, on a slow connection. */
-export const SAMPLE_LOAD_TIMEOUT_MILLISECONDS = 120_000
+const SAMPLE_LOAD_TIMEOUT_MILLISECONDS = 120_000
 
 /** The loader of the samples into `page`, one per application: the page has one function for the scripts to call. */
 export function createSampleLoader(

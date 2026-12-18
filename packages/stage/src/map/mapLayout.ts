@@ -212,7 +212,7 @@ export function nearest<Candidate>(candidates: readonly Candidate[], distance: (
 }
 
 /** A card's place in reading order: column after column (across), or row after row (down). */
-export function placeOrder(map: ProgressMap, node: MapNode, axis: MapAxis = 'across'): number {
+function placeOrder(map: ProgressMap, node: MapNode, axis: MapAxis = 'across'): number {
     return axis === 'across' ? node.column * map.rowCount + node.row : node.row * map.columnCount + node.column
 }
 

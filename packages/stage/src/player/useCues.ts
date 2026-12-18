@@ -65,7 +65,10 @@ export interface Cues {
     endVideo: () => void
 }
 
-/** What reading a step aloud says: the speaker and the page, the options, or the name asked for. */
+/**
+ * What reading a step aloud says: the speaker and the page, the options, or the name asked for. A full stop between
+ * the parts makes the synthesiser pause in any language, so no words of ours are spoken.
+ */
 export function spokenText(step: PlayerStep, names: CuesDependencies['names']): string {
     const parts = step.type === 'page' ? [names.speaker() ?? '', step.page.text]
         : step.type === 'choice' ? step.choice.options.map(option => option.text)

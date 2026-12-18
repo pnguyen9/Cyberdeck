@@ -1,3 +1,4 @@
+import { ENDINGS_REACHED } from './endingsReachedText'
 import { listText } from './listText'
 
 /** The player view: its menu, its notices and the buttons of the end screen. */
@@ -17,7 +18,7 @@ const en = {
     storyText: 'Story text',
     /** A page as a screen reader announces it: who speaks, then what they say. */
     spokenLine: (speaker: string, text: string) => `${speaker}: ${text}`,
-    endingsReached: (reached: number, total: number) => `Endings reached: ${String(reached)} of ${String(total)}`,
+    endingsReached: ENDINGS_REACHED.en,
     stateDecisions: 'Decisions',
     stateCounters: 'Counters',
     stateNames: 'Names given',
@@ -92,7 +93,7 @@ const fr: PlayerMessages = {
     storyText: 'Texte de l’histoire',
     spokenLine: (speaker, text) => `${speaker}\u00a0: ${text}`,
     journalEmpty: 'Rien pour l’instant.',
-    endingsReached: (reached, total) => `Fins atteintes\u00a0: ${String(reached)} sur ${String(total)}`,
+    endingsReached: ENDINGS_REACHED.fr,
     stateDecisions: 'Décisions',
     stateCounters: 'Compteurs',
     stateNames: 'Noms donnés',

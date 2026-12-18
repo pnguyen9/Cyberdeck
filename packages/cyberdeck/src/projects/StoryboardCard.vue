@@ -23,35 +23,37 @@ const props = defineProps<{
 const text = useMessages(storyboardMessages)
 const common = useMessages(commonMessages)
 const routeCount = (element: Extract<LevelElement, { kind: 'block' }>) => element.branches.length
-/** A choice card's options, as many as it has room for. */
-const choiceOptions = computed(() => {
+/** The page or choice card the element shows, null for a marker or a block. */
+const card = computed(() => {
     const { element } = props
 
-    return element.kind === 'entry' && element.entry.type === 'card' && element.entry.node.type === 'choice'
-        ? cardOptions(element.entry.node.options, props.conditionText, text.value)
-        : null
+    return element.kind === 'entry' && element.entry.type === 'card' ? element.entry : null
 })
+/** A choice card's options, as many as it has room for. */
+const choiceOptions = computed(() => card.value?.node.type === 'choice'
+    ? cardOptions(card.value.node.options, props.conditionText, text.value)
+    : null)
 /** The notes after a block's title. */
 const marks = computed(() => props.element.kind === 'block' ? blockMarks(props.element, text.value) : [])
 </script>
 
 <template>
-    <template v-if="element.kind === 'entry' && element.entry.type === 'card' && element.entry.node.type === 'page'">
-        <span class="number">{{ element.entry.number }}</span>
+    <template v-if="card?.node.type === 'page'">
+        <span class="number">{{ card.number }}</span>
         <span
-            v-if="speakerName(element.entry.node.speakerId) !== null"
+            v-if="speakerName(card.node.speakerId) !== null"
             class="speaker"
-        >{{ speakerName(element.entry.node.speakerId) }}</span>
-        <span class="text">{{ element.entry.node.text }}</span>
+        >{{ speakerName(card.node.speakerId) }}</span>
+        <span class="text">{{ card.node.text }}</span>
         <span
-            v-if="stagingCount(element.entry.node) > 0"
+            v-if="stagingCount(card.node) > 0"
             class="staging"
-        >◧ {{ stagingCount(element.entry.node) }}</span>
+        >◧ {{ stagingCount(card.node) }}</span>
     </template>
-    <template v-else-if="element.kind === 'entry' && element.entry.type === 'card' && element.entry.node.type === 'choice'">
-        <span class="number">{{ element.entry.number }}</span>
-        <span class="speaker">{{ text.choiceOf(decisionName(element.entry.node.decisionId)) }}<template
-            v-if="element.entry.node.timeLimitMs !== undefined"
+    <template v-else-if="card?.node.type === 'choice'">
+        <span class="number">{{ card.number }}</span>
+        <span class="speaker">{{ text.choiceOf(decisionName(card.node.decisionId)) }}<template
+            v-if="card.node.timeLimitMs !== undefined"
         > · ⏱</template></span>
         <template v-if="choiceOptions !== null">
             <span

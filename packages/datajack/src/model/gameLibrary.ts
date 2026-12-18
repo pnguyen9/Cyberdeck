@@ -401,7 +401,7 @@ function checkedManifests(values: readonly unknown[]): GameManifest[] {
 }
 
 /** Installed files are named by content, so that games sharing a file store it once. */
-export function storedAssetFileName(file: { path: string; sha256: string }): string {
+function storedAssetFileName(file: { path: string; sha256: string }): string {
     return `${file.sha256}${file.path.slice(file.path.lastIndexOf('.'))}`
 }
 
@@ -409,7 +409,7 @@ export function storedAssetFileName(file: { path: string; sha256: string }): str
  * The newer export, by date, brings the project, the release and the chapter list. Chapters it
  * includes replace the installed ones. An older archive only adds the chapters still missing.
  */
-export function mergeManifests(
+function mergeManifests(
     installed: GameManifest | null,
     archive: GameManifest,
 ): { manifest: GameManifest; chapterIdsToWrite: Set<string> } {

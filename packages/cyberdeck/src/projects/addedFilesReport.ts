@@ -5,7 +5,7 @@ import type { FileMatch, FileTarget } from './session/projectAssets'
 type CastMessages = typeof castMessages.en
 
 /** The entry a file went to as the author knows it, such as `Background street` or `Marie, smile`. */
-export function describeFileTarget(target: FileTarget, project: ProjectDocument, messages: CastMessages): string {
+function describeFileTarget(target: FileTarget, project: ProjectDocument, messages: CastMessages): string {
     switch (target.type) {
         case 'background':
             return messages.backgroundTarget(project.backgrounds.find(background => background.id === target.backgroundId)?.name ?? '')

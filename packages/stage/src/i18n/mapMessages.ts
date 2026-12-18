@@ -1,9 +1,11 @@
+import { ENDINGS_REACHED } from './endingsReachedText'
+
 /** The map of the routes explored. */
 const en = {
     routesExplored: 'routes explored',
     everyPath: 'every path the story allows',
     partly: 'Explored in part: some choices or endings are missing from the map, because they lie past a grid of picture buttons, or need values that no explored path gathers.',
-    endingsReached: (reached: number, total: number) => `Endings reached: ${String(reached)} of ${String(total)}`,
+    endingsReached: ENDINGS_REACHED.en,
     nothingExplored: 'Nothing explored yet: the map fills in as you reach choices.',
     untitledChapter: 'Untitled chapter',
     playFromHere: 'Play from here',
@@ -33,7 +35,7 @@ const fr: MapMessages = {
     routesExplored: 'parcours explorés',
     everyPath: 'tous les parcours que permet l’histoire',
     partly: 'Exploration partielle\u00a0: certains choix ou certaines fins manquent sur la carte, car ils se trouvent après une grille de boutons-images, ou demandent des valeurs qu’aucun parcours exploré ne réunit.',
-    endingsReached: (reached, total) => `Fins atteintes\u00a0: ${String(reached)} sur ${String(total)}`,
+    endingsReached: ENDINGS_REACHED.fr,
     nothingExplored: 'Rien n’a encore été exploré\u00a0: la carte se remplit à mesure que vous atteignez des choix.',
     untitledChapter: 'Chapitre sans titre',
     playFromHere: 'Jouer à partir d’ici',

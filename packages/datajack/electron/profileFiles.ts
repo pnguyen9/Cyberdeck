@@ -251,12 +251,12 @@ export class ProfileFiles {
 
 function checkedFolder(folder: string, otherProfiles: ProfileRecord[]): string {
     if (!isAbsolute(folder)) {
-        throw new Error('A save folder must be an absolute path.')
+        throw new Error('A save folder must be an absolute path')
     }
     const resolvedFolder = resolve(folder)
 
     if (otherProfiles.some(profile => resolve(profile.saveFolder) === resolvedFolder)) {
-        throw new Error('Another profile already saves in this folder.')
+        throw new Error('Another profile already saves in this folder')
     }
     return resolvedFolder
 }

@@ -3,7 +3,7 @@
  * the transaction is done. A failed transaction rejects with the browser's error, or with
  * `failure()` when the browser gives none.
  */
-export function runTransaction<Result>(
+function runTransaction<Result>(
     database: IDBDatabase,
     stores: string[],
     mode: IDBTransactionMode,

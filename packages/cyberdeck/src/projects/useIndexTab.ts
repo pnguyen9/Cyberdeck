@@ -39,7 +39,7 @@ export interface IndexTabDependencies
 type NameRef = Pick<IndexedName, 'kind' | 'id'>
 
 /** The key a name's entry is known by, on the screen and among those open. */
-export const nameKeyOf = (name: NameRef) => `${name.kind}:${name.id}`
+const nameKeyOf = (name: NameRef) => `${name.kind}:${name.id}`
 
 const LISTED: { kind: NameKind; title: 'decisions' | 'counters' | 'memories' }[] = [
     { kind: 'decision', title: 'decisions' },
