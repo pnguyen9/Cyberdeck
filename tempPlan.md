@@ -1340,6 +1340,12 @@ gate audit (G1–G5), before the other features, so they are written straight in
 
 Copy FOV Atlas's migration, which already went through this (its commits `90e225f` to `8da740f`):
 
+- Layout (decided 2026-12-18): FOV Atlas is splitting its messages into one JSON file per page. Before this
+  feature starts, read where that landed and follow the same layout here, one file per area and language
+  (for example `packages/cyberdeck/messages/en/cast.json`), the areas being today's `src/i18n/*Messages.ts`
+  files, so both projects give translators the same shape. This replaces the single `messages/{en,fr}.json`
+  per package written in item 9 and below.
+
 - First task, the compiler alone: `src/i18n/compile/` (`messageFile`, `messageSyntax`, `compileMessages`,
   `emitMessages`) and `scripts/compile-messages.ts`, generalised to one `messages/` folder per package,
   each compiled into its package's `src/i18n/generated/` (the `Messages` interface with the `"@key"`
