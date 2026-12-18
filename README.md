@@ -99,7 +99,7 @@ a new notion gets its word here before it gets code.
 | Word | Meaning | In the code |
 |---|---|---|
 | Story | A project's chapters in order and its scenes, in one or several languages. | |
-| Chapter | Pages played in order, begun by `# Title`; played only when its `[only if]` holds, if it has one. | `ChapterDocument` |
+| Chapter | Pages played in order, begun by `# Title`; played only when its `[only if]` is true, if it has one. | `ChapterDocument` |
 | Route | Chapters following one another under the same `[only if]`. On the map, the paths a profile explored. | |
 | Scene | Pages of no chapter, `# Scene: Name`, played where `[play]` names it, after which the story goes on. | `PlayNode` |
 | Paragraph | One line of the text imported. | |
@@ -112,7 +112,7 @@ a new notion gets its word here before it gets code.
 | Directive | What a tag tells the story or the stage to do, `[enter: marie left]`; alone on its line, or inline, firing when the text reaches it. | `Directive`, `InlineDirective` |
 | Keyword | A directive's first word (`bg`, `choice`, `add`). Any other first word names a character. | |
 | Definition | A declaration of a decision, counter, list or style, in a chapter or in the Definitions tab. Belongs to the whole story wherever written. | `DefinitionNode` |
-| Made by use | A decision or counter that no declaration made: a choice or an `[add]` did. | |
+| Not declared | A decision or counter that no declaration made: a choice or an `[add]` did. | |
 | Block | An `[if]` … `[end]` or a `[loop]` … `[end]`, moved and shown as a whole. | `ConditionNode`, `LoopNode` |
 | Branch | One way through a condition block: its `[if]`, each `[else if]`, its `[else]`. | `ConditionBranch` |
 | Condition | A test, `Trust >= 3 and Key is Found`, on a branch, an option or a chapter. | `Condition` |
@@ -539,7 +539,7 @@ one per language, of the same shape: another language is one more table each.
 | `Marie: Hello.` | Narration, with a warning: dialogue always starts with a dash and a name. |
 | `— Hello.` | Narration, dash kept, with a warning: dialogue always names who speaks. |
 | `# Chapter 1 — The Classroom` | Starts a chapter. |
-| `[only if: Route is Marie]` right under a chapter heading | The chapter is played only when this holds, and skipped otherwise: the chapters of a route. |
+| `[only if: Route is Marie]` right under a chapter heading | The chapter is played only when this is true, and skipped otherwise: the chapters of a route. |
 | `# Scene: Caught`, then `[play: Caught]` anywhere | A scene: pages of no chapter, played where `[play]` names it, after which the story goes on, unless the scene ended it. Scenes may play scenes, never themselves. A scene imported with the name of one of the project replaces it. |
 | `[import: story]` on the first line, `[import: story fr]` | Declares what the text is: `story`, `chapter` or `pages`; then, if wished, the language it is written in, as a standard code (`es`, `pt-BR`), which decides how its pages are cut and where it goes in a story of several languages. An unknown code is reported. |
 | `[bg: rooftop]` alone on a line, or before the text | Applies when the next page appears. |
@@ -568,12 +568,12 @@ one per language, of the same shape: another language is one more table each.
 | `[decision: Confession = Accept \| Refuse]` | Declares a decision and its possible values. Optional: a choice declares its own. A value cannot hold a comma, which tags read as a space: `Yes, please` is `Yes please`, and the import warns. |
 | `[decision multi: Clues = Letter \| Key]` | A decision where several values can hold at once. |
 | `[choice: Confession]` then `> Yes = Accept` lines | Offers a choice; the option picked becomes the decision's value. From five options on, they are drawn closer; a list longer than its place above the text box scrolls, its edges fading where more lie beyond, and past eight the import points it out. Without `= Value`, an option's value is its letter: `A`, `B`, `C`… |
-| `> The library = Library [if: Visited is not Library]` | An option offered only while its condition holds. A choice none of whose options holds is skipped; one with no option always offered is reported. |
+| `> The library = Library [if: Visited is not Library]` | An option offered only while its condition is true. A choice none of whose options is offered is skipped; one with no option always offered is reported. |
 | `[choice: Move below]`, `[choice: Move 10s below]` | The options side by side along the bottom of the stage, where the text box stands, rather than in a column over its middle: a row of up to three, two by two for four, then three or four columns; up and down step through them in order. A decision whose own name ends in `below` keeps it. Needs Datajack 3.3. |
 | `[choice: Answer 10s]` with `> Yes. = Accept [timeout]` or `> … = Silent [timeout]` | A timed choice: the option marked `[timeout]` is the one waiting takes, offered as the others, the time running out along it; any option may be it, so waiting may mean yes, and silence is an option written when there should be one. A timed choice has exactly one. Players may ask choices to wait for them (Settings, Accessibility): every outcome is then a button away. Needs Datajack 2.0. |
 | `[ask: Hero = Alex]`, then `{Hero}` | Asks the player for a name, at most 12 characters, which `{Hero}` then shows in the text, in options and as a speaker, `— {Hero}: Hi.`; `Alex` until they give one, and if they give none. Pages are cut as if each name were as long as the longest allowed, so that they always fit. Saves keep it. Needs Datajack 1.3. |
 | `It is {Hour} o'clock.`, `{Clues}`, `{{` | Shows a value the story keeps: a counter's number, a decision's values (separated by commas, nothing until it holds one), a name asked for. Each `{…}` must name something the story knows, or the import reports it; `{{` writes a brace. One name means one thing: a name asked for cannot also be a counter's or a decision's, in any chapter. Pages are cut as if each value were as wide as it may get (a name given, a counter's longest number, a decision's widest value, those the text itself declares included), and a page never breaks inside a `{…}`. Needs Datajack 1.4, except for names asked for. |
-| `[if: Confession is Accept]` … `[else if: …]` … `[else]` … `[end]` | Plays the first branch whose condition holds. Conditions use `is`, `is not`, `and`, `or`. |
+| `[if: Confession is Accept]` … `[else if: …]` … `[else]` … `[end]` | Plays the first branch whose condition is true. Conditions use `is`, `is not`, `and`, `or`. |
 | `[loop]` … `[break]` … `[end]` | Plays what is inside again and again; `[break]`, usually in a branch, leaves the innermost loop and goes on after its `[end]`. A loop with nothing inside to leave it (no `[break]` or `[ending]`) is reported. |
 | `[set: Clues = Letter]` | Sets a decision without a choice. |
 | `[counter: Trust = 2]`, `[counter: Trust]` | Declares a counter, a whole number the story counts with, and what it starts at (0 when not given). Optional: an `[add]` makes the counter it names. |
@@ -598,7 +598,7 @@ one per language, of the same shape: another language is one more table each.
 | `[add: Money -{Bet}]`, `[add: Money {Bet} * 2.5]`, `[set: Score = {Points}]`, `[if: Money >= {Bet}]` | A counter counting with another: adding, taking or setting what another holds, times a factor if wished, and comparing with it. Counters with different decimals count together exactly, the result rounded to what the counter keeps. Needs Datajack 2.1. |
 | `[set: Weather = random 1 6]` | Gives a counter a whole number drawn between the two, both included, so that the same choices may lead elsewhere. A save keeps the draws, and going back does not draw again: a player cannot draw until it suits them. Needs Datajack 1.4. |
 | `[if: Trust >= 3]`, `Trust < 2`, `Trust is 3`, `Trust is not 0` | Compares a counter with a number: `>`, `>=`, `<`, `<=`, `is`, `is not`; combines with the rest by `and` / `or`. |
-| `[unset: Clues = Key]`, `[unset: Clues]` | Takes a value away from a decision, or every value: tests of it no longer hold, as if it had never been set. |
+| `[unset: Clues = Key]`, `[unset: Clues]` | Takes a value away from a decision, or every value: tests of it are no longer true, as if it had never been set. |
 | `[ending: The Empty Room]`, `[ending: The Empty Room = La Chambre vide]` | Ends the path here: the player has reached this ending (named endings are counted). After `=`, what players read of it in the text's language, the name before it being how the story knows it. |
 | `[no going back]` … `[no going back: off]`, `[no going back: until an ending]` | A part played forward only: as in game mode below, no going back, saving or loading, but its choices are points of the map as usual; the map shows them without *Play from here*, which would take the player back. `until an ending` lifts it once the player has reached an ending of the game: a second playthrough may go back, save, load and play from the map. Needs Datajack 3.2. |
 | `[game mode]` … `[game mode: off]`, `[game mode: until an ending]` | A part played as a game: there, players cannot go back, save or load (Back, the keys, the log's lines and the Save and Load buttons say why), so that a card drawn or a mine opened cannot be undone; the log and the journal can still be read, and the game keeps saving itself, to resume where it was left. Its choices make no points on the map, which goes from the choice before it to the one after. Cyberdeck's preview lets the author go back anyway. The mini games are played so. `until an ending` lifts the lock once the player has reached an ending, the map still leaving the game out. Needs Datajack 3.2. |
@@ -612,10 +612,10 @@ Story directives (`decision`, `counter`, `choice`, `if`, `else`, `end`, `loop`, 
 
 **Decisions.** A decision is what the story remembers of a playthrough: a name and the values it
 may take, `Confession` being `Accept` or `Refuse`. Until a choice or a `[set]` gives it one, a
-decision holds no value: `[if: Confession is Accept]` does not hold and
-`[if: Confession is not Accept]` does. An ordinary decision holds one value at most, each new one
+decision holds no value: `[if: Confession is Accept]` is false and
+`[if: Confession is not Accept]` is true. An ordinary decision holds one value at most, each new one
 replacing the last, which suits an answer or a route. A `[decision multi: …]` gathers values, which
-suits what the player found, met or visited: `Clues is Letter` holds once the letter is found,
+suits what the player found, met or visited: `Clues is Letter` is true once the letter is found,
 whatever else is. `[unset]` takes a value away when the story needs it gone, a key lost or a
 promise broken. Decisions belong to the playthrough: a new game starts without any, a save keeps
 them, and going back undoes them. What must outlast the playthrough is a `[remember]`.
@@ -880,7 +880,7 @@ A **project** holds the whole game. Its screens:
   (`Chapter 2 · page 7a`, `after 5`), grouped by use, a click away. The search finds names and
   values: `Truth` finds the decision `Answer`. First, what looks forgotten across the whole story,
   as an IDE would point it out, each with what to do: a decision or value tested but never given
-  (that condition never holds), a memory tested but never remembered, an ending no path reaches, a
+  (that condition is never true), a memory tested but never remembered, an ending no path reaches, a
   scene never played; and, less pressing, what is declared or given but never used (tested nor shown), a
   value given but never tested. With nothing to look at, it says what it checked. A decision or a
   counter opened says whether players see it **in their journal**: never, always, a counter only
@@ -1154,7 +1154,7 @@ JAWS, VoiceOver, Orca) read the game as they read any page: each page is announc
 appears, never letter by letter as it is typed, and choices, the name asked for and every menu are
 buttons and fields they reach. With one, reading aloud is best left off, or the text is heard
 twice. **Controls** sets the inputs of every action: *Add a key* then
-press a key or a mouse button, which leaves the action that had it; × removes one; *Default keys*
+press a key or a mouse button, which leaves the action that had it; × removes one; *Back to default keys*
 restores them.
 Keys are bound by their place on the keyboard (`KeyboardEvent.code`). The default letters, and the
 names of keys, follow the letters printed on the player's keyboard where the browser tells its
@@ -1269,9 +1269,9 @@ plain words.
 
 The game autosaves at every page and choice; Save and Load offer six slots more, each with a small
 picture of the stage as it was saved. The Save panel also
-offers the playthrough as a file (`<game> <date> <time>.json`), and the library's **Load a save or
-progress…** (or dropping the `.json` on it) opens such a file in the current profile, on the web as
-on the desktop, provided its game is installed. A game's card offers its **progress as a file**
+offers the playthrough as a file (`<game> <date> <time>.json`), and the library's **Load a save or a
+progress file…** (or dropping the `.json` on it) opens such a file in the current profile, on the web as
+on the desktop, provided its game is installed. A game's card offers its progress as a file, **Export the progress**
 (endings, map, gallery, read pages, lasting values), to carry to another computer or another build,
 nothing being online: loaded the same way, it joins what the profile had reached, its lasting values
 and language taken over. Saves are plain
