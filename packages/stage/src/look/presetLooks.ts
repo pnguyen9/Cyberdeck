@@ -48,7 +48,7 @@ export function flat(colour: string): Pick<AppLook, 'backgroundKind' | 'backgrou
 }
 
 export const PRESET_LOOKS: Readonly<Record<LookPreset, AppLook>> = {
-    /** The look the apps always had. */
+    /** The applications' first look, and their default. */
     cyberpunk: {
         borderColour: '#2c3442',
         borderKind: 'solid',

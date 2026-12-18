@@ -4,16 +4,12 @@ from pathlib import Path
 
 import numpy
 
-from sample_sounds import envelope, noise, seconds, sequence, write_sound
+from sample_sounds import noise, sequence, tone, write_sound
 
 
 def note(frequency, duration, decay=0.15, brightness=0.35):
     """A soft mallet-like tone: a sine with a few quieter harmonics."""
-    time = seconds(duration)
-    tone = numpy.sin(2 * numpy.pi * frequency * time)
-    tone += brightness * numpy.sin(2 * numpy.pi * 2 * frequency * time)
-    tone += brightness * 0.4 * numpy.sin(2 * numpy.pi * 3 * frequency * time)
-    return tone * envelope(time, 0.004, decay)
+    return tone(frequency, duration, decay, (1, brightness, 0.4 * brightness), attack=0.004)
 
 
 def main():

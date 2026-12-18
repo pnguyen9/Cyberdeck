@@ -5,34 +5,25 @@
 // The applications are built first, unless --no-build says their dist/ folders are ready.
 //   npm run pages
 // The workflow .github/workflows/pages.yml runs it on each release tag, then publishes site/.
-import { execFileSync } from 'node:child_process'
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { guideFolder, isPublishedGuideFile } from './guideLayout.mjs'
 import { repositoryRoot as root } from './repositoryLayout.mjs'
+import { APPLICATIONS, runWorkspaceScript } from './workspaces.mjs'
 
 const site = join(root, 'site')
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 
 if (!process.argv.includes('--no-build')) {
-    // `npm run pages` says where npm is; run otherwise, the npm of the PATH builds.
-    const npmCli = process.env.npm_execpath
-    const [command, prefix] = npmCli === undefined ? ['npm', []] : [process.execPath, [npmCli]]
-
-    for (const workspace of ['cyberdeck', 'datajack']) {
-        console.log(`· ${workspace}: build`)
-        execFileSync(command, [...prefix, 'run', 'build', '-w', `@cyberdeck/${workspace}`], {
-            cwd: root,
-            stdio: 'inherit',
-            shell: npmCli === undefined && process.platform === 'win32',
-        })
+    for (const { workspace } of APPLICATIONS) {
+        runWorkspaceScript('build', workspace)
     }
 }
 
 rmSync(site, { recursive: true, force: true })
 mkdirSync(site, { recursive: true })
 
-for (const workspace of ['cyberdeck', 'datajack']) {
+for (const { workspace } of APPLICATIONS) {
     cpSync(join(root, 'packages', workspace, 'dist'), join(site, workspace), { recursive: true })
 }
 cpSync(join(root, guideFolder), join(site, 'guide'), { recursive: true, filter: isPublishedGuideFile })

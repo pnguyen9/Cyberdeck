@@ -26,7 +26,10 @@ export const SAMPLE_CALLBACK = 'cyberdeckSample'
 /** The identifier of a sample's game, in Datajack's library and as a Cyberdeck project made from it is named after. */
 export const sampleGameId = (sampleId: string) => `sample-${sampleId}`
 
-export const sampleScriptPath = (sampleId: string, hash: string) => `samples/${sampleId}.${hash.slice(0, 12)}.js`
+/** The folder of the built-in samples' scripts and covers, relative to the page; the service worker reads it too. */
+export const SAMPLES_FOLDER = 'samples/'
+
+export const sampleScriptPath = (sampleId: string, hash: string) => `${SAMPLES_FOLDER}${sampleId}.${hash.slice(0, 12)}.js`
 
 /** The script of a sample: its hash and its archive in base64, given to the page's function. */
 export const sampleScriptOf = (sampleId: string, hash: string, base64: string) =>

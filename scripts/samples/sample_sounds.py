@@ -20,11 +20,11 @@ def envelope(time, attack, decay):
     return numpy.clip(time / attack, 0, 1) * numpy.exp(-numpy.maximum(time - attack, 0) / decay)
 
 
-def tone(frequency, duration, decay, harmonics=(1, 0.3, 0.12)):
+def tone(frequency, duration, decay, harmonics=(1, 0.3, 0.12), attack=0.005):
     """A struck tone: the weights in `harmonics` are those of the frequency and its multiples."""
     time = seconds(duration)
     wave_ = sum(weight * numpy.sin(2 * numpy.pi * frequency * (index + 1) * time) for index, weight in enumerate(harmonics))
-    return wave_ * envelope(time, 0.005, decay)
+    return wave_ * envelope(time, attack, decay)
 
 
 def glide(start, end, duration, decay):

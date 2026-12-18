@@ -395,6 +395,9 @@ export const messages: Messages = {
         touchHelp: "Sur un écran tactile, un appui bref vaut un clic gauche et un appui long un clic droit ; un balayage vers la droite revient en arrière, un balayage vers la gauche fait avancer.",
         keyPositions: "Ce navigateur n’indique pas la disposition du clavier : les touches portent les noms d’un clavier américain (QWERTY). Sur un clavier AZERTY ou une autre disposition, un nom peut différer de la lettre inscrite sur la touche.",
     },
+    splash: {
+        stillLoading: "Chargement en cours… Si rien ne s’affiche, rechargez la page.",
+    },
     story: {
         theEnd: "Fin.",
         toBeContinued: "À suivre…",

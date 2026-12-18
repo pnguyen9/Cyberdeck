@@ -690,6 +690,10 @@
     "@settings.keyPositions": "On the controls, when the browser does not tell the keyboard's layout.",
     "settings.keyPositions": "This browser doesn’t tell the keyboard’s layout: keys are named as on a US keyboard, and on another layout a name may differ from the letter printed on the key.",
 
+    "@splash": "The splash screen the web build writes into the page, showing the application's icon and name while its script loads. Both applications show it.",
+    "@splash.stillLoading": "Fades in under the icon when the script has not started after a while. The page shows it in every language at once, one line each, since it cannot tell the player's language before its script runs.",
+    "splash.stillLoading": "Still loading… If nothing appears, reload the page.",
+
     "@story": "The words shown as part of a game, at its end, in the game's language whoever plays it. The journal and the map count the endings in the same words, in the player's language.",
     "@story.theEnd": "At the story's end, unless the author wrote other words.",
     "story.theEnd": "The end.",

@@ -8,7 +8,7 @@ from pathlib import Path
 
 import numpy
 
-from sample_sounds import envelope, noise, seconds, sequence, write_sound
+from sample_sounds import noise, sequence, tone, write_sound
 
 SIZE = 220
 INK = '#2b2118'
@@ -88,8 +88,7 @@ def cover():
 
 
 def note(frequency, duration, decay):
-    time = seconds(duration)
-    return (numpy.sin(2 * numpy.pi * frequency * time) + 0.3 * numpy.sin(4 * numpy.pi * frequency * time)) * envelope(time, 0.005, decay)
+    return tone(frequency, duration, decay, (1, 0.3))
 
 
 def main():

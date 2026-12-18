@@ -2,7 +2,7 @@ import { resolve, sep } from 'node:path'
 import type { ServerResponse } from 'node:http'
 import { runnerImport, type Connect, type Plugin, type ResolvedConfig } from 'vite'
 import type { BuiltSample } from './scripts/samples/sampleArchives'
-import { sampleScriptOf, sampleScriptPath, type SampleIndexEntry } from '@cyberdeck/stage/samples'
+import { SAMPLES_FOLDER, sampleScriptOf, sampleScriptPath, type SampleIndexEntry } from '@cyberdeck/stage/samples'
 
 /** The module the applications import the index of samples from. */
 const INDEX_MODULE = 'virtual:samples'
@@ -29,7 +29,7 @@ function sampleFiles(sample: BuiltSample): Map<string, Uint8Array | string> {
 
 /** Named after the content, as the script is, so that no cache serves a cover of another release. */
 const coverPath = (sample: BuiltSample, cover: NonNullable<BuiltSample['cover']>) =>
-    `samples/${sample.id}.cover.${sample.hash.slice(0, 12)}.${(cover.fileName.split('.').pop() ?? '').toLowerCase()}`
+    `${SAMPLES_FOLDER}${sample.id}.cover.${sample.hash.slice(0, 12)}.${(cover.fileName.split('.').pop() ?? '').toLowerCase()}`
 
 /** What the index holds of a sample: the small facts, with the cover's address. */
 function indexEntryOf(sample: BuiltSample): SampleIndexEntry {
@@ -43,7 +43,8 @@ function indexEntryOf(sample: BuiltSample): SampleIndexEntry {
     }
 }
 
-const SAMPLES_FOLDER = resolve(import.meta.dirname, 'docs/sample')
+/** The samples' sources, each a folder of story and assets. */
+const SAMPLE_SOURCES = resolve(import.meta.dirname, 'docs/sample')
 
 /** Every sample of docs/sample built, its archive stamped with the time of the build. */
 async function builtSamples(): Promise<BuiltSample[]> {
@@ -54,7 +55,7 @@ async function builtSamples(): Promise<BuiltSample[]> {
         resolve(import.meta.dirname, 'scripts/samples/sampleArchives.ts'),
     )
 
-    return Promise.all(module.SAMPLES.map(sample => module.buildSample(sample, SAMPLES_FOLDER, exportedAt)))
+    return Promise.all(module.SAMPLES.map(sample => module.buildSample(sample, SAMPLE_SOURCES, exportedAt)))
 }
 
 /**
@@ -101,9 +102,9 @@ export function builtInSamples(): Plugin {
             }
         },
         configureServer: server => {
-            server.watcher.add(SAMPLES_FOLDER)
+            server.watcher.add(SAMPLE_SOURCES)
             server.watcher.on('all', (_event, file) => {
-                if (!file.startsWith(SAMPLES_FOLDER + sep)) {
+                if (!file.startsWith(SAMPLE_SOURCES + sep)) {
                     return
                 }
                 current = undefined
@@ -117,7 +118,7 @@ export function builtInSamples(): Plugin {
             const serveSample = async (request: Connect.IncomingMessage, response: ServerResponse, next: Connect.NextFunction) => {
                 const path = new URL(request.url ?? '/', 'http://localhost').pathname.replace(/^\//, '')
 
-                if (!path.startsWith('samples/')) {
+                if (!path.startsWith(SAMPLES_FOLDER)) {
                     next()
                     return
                 }

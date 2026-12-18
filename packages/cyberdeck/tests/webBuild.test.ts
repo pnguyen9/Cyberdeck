@@ -54,7 +54,7 @@ describe('the web build', () => {
         expect(splashAt).toBeLessThan(html.indexOf('<div id="app">'))
         expect(html).toContain('src="./icon.svg"')
         expect(html).toContain('<span>Datajack</span>')
-        expect(html).toContain('reload the page')
+        expect(html).toContain('<small lang="en">Still loading… If nothing appears, reload the page.</small><small lang="fr">Chargement en cours…')
     })
 
     it('has a manifest whose paths stay in the application’s folder', () => {

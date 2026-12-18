@@ -222,6 +222,23 @@ const buildFileBlock = {
     ]),
 }
 
+/**
+ * The stage modules the web build's config loads (`webBuild.ts`, `sampleBuild.ts`): Node reads them while it loads
+ * the Vite config, as they are, and resolves no import without its extension, so they import nothing but types.
+ * A ban on every import replaces the layer bans for them, which it covers.
+ */
+const buildConfigEntryBlock = {
+    files: ['app/offline.ts', 'app/splash.ts', 'app/samples.ts', 'look/presetLooks.ts', 'i18n/locales.ts']
+        .map((file) => `packages/stage/src/${file}`),
+    rules: restrictImports([
+        {
+            regex: '.',
+            allowTypeImports: true,
+            message: 'The web build\'s config loads this file in Node as it is, which resolves no import without its extension: keep it free of imports.',
+        },
+    ]),
+}
+
 checkApplicationsApart()
 
-export default [...Object.keys(PACKAGE_IMPORTS).flatMap(packageBlocks), buildFileBlock]
+export default [...Object.keys(PACKAGE_IMPORTS).flatMap(packageBlocks), buildConfigEntryBlock, buildFileBlock]

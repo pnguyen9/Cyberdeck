@@ -10,7 +10,7 @@ from pathlib import Path
 
 import numpy
 
-from sample_sounds import envelope, noise, seconds, sequence, write_sound
+from sample_sounds import envelope, noise, seconds, sequence, tone, write_sound
 
 CARD_WIDTH, CARD_HEIGHT = 180, 252
 RANKS = ['ace', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'jack', 'queen', 'king']
@@ -136,9 +136,7 @@ def ring(frequency, duration, decay):
 
 
 def note(frequency, duration, decay, brightness=0.3):
-    time = seconds(duration)
-    tone = numpy.sin(2 * numpy.pi * frequency * time) + brightness * numpy.sin(4 * numpy.pi * frequency * time) + brightness * 0.3 * numpy.sin(6 * numpy.pi * frequency * time)
-    return tone * envelope(time, 0.005, decay)
+    return tone(frequency, duration, decay, (1, brightness, 0.3 * brightness))
 
 
 def lounge(generator):

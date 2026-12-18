@@ -11,30 +11,11 @@ import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, write
 import { join } from 'node:path'
 import { guideFolder, isPublishedGuideFile } from './guideLayout.mjs'
 import { repositoryRoot as root } from './repositoryLayout.mjs'
+import { APPLICATIONS, runWorkspaceScript } from './workspaces.mjs'
 
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 const releaseFolder = join(root, 'release', `v${version}`)
 const workFolder = join(releaseFolder, '.work')
-const APPS = [{ product: 'Cyberdeck', workspace: 'cyberdeck' }, { product: 'Datajack', workspace: 'datajack' }]
-
-/** Runs an npm script of a workspace with this Node, whatever the shell's: the build tools need it. */
-function npm(script, workspace) {
-    console.log(`· ${workspace}: ${script}`)
-    const environment = { ...process.env }
-
-    // VS Code's terminal sets it, which would turn Electron into plain Node.
-    delete environment.ELECTRON_RUN_AS_NODE
-    // `npm run release` says where npm is; run otherwise, the npm of the PATH builds.
-    const npmCli = process.env.npm_execpath
-    const [command, prefix] = npmCli === undefined ? ['npm', []] : [process.execPath, [npmCli]]
-
-    execFileSync(command, [...prefix, 'run', script, '-w', `@cyberdeck/${workspace}`], {
-        cwd: root,
-        stdio: 'inherit',
-        env: environment,
-        shell: npmCli === undefined && process.platform === 'win32',
-    })
-}
 
 /** Zips a folder into the release, the folder itself at the root of the archive. */
 function zipFolder(parent, folderName, zipName) {
@@ -50,24 +31,24 @@ mkdirSync(workFolder, { recursive: true })
 
 // Each application folder holds a whole Electron runtime (about 370 MB): only this version's are
 // kept, beside its zips, to try them before publishing.
-for (const { workspace } of APPS) {
+for (const { workspace } of APPLICATIONS) {
     rmSync(join(root, 'packages', workspace, 'release'), { recursive: true, force: true })
 }
 
-for (const { product, workspace } of APPS) {
+for (const { product, workspace } of APPLICATIONS) {
     const packageFolder = join(root, 'packages', workspace)
 
-    npm('build:file', workspace)
+    runWorkspaceScript('build:file', workspace)
     const webName = `${product}-${version}-web`
 
     cpSync(join(packageFolder, 'dist-file'), join(workFolder, webName), { recursive: true })
     zipFolder(workFolder, webName, `${webName}.zip`)
 
-    npm('package:desktop:windows', workspace)
+    runWorkspaceScript('package:desktop:windows', workspace)
     zipFolder(join(packageFolder, 'release'), `${product}-${version}-win32-x64`, `${product}-${version}-windows-x64.zip`)
 
     if (process.platform === 'linux') {
-        npm('package:desktop', workspace)
+        runWorkspaceScript('package:desktop', workspace)
         zipFolder(join(packageFolder, 'release'), `${product}-${version}-linux-x64`, `${product}-${version}-linux-x64.zip`)
     }
 }

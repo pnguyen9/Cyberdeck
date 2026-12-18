@@ -395,6 +395,9 @@ export const messages: Messages = {
         touchHelp: "On a touch screen, a tap is a left click and a long press a right click; swiping right goes back, swiping left moves on.",
         keyPositions: "This browser doesn’t tell the keyboard’s layout: keys are named as on a US keyboard, and on another layout a name may differ from the letter printed on the key.",
     },
+    splash: {
+        stillLoading: "Still loading… If nothing appears, reload the page.",
+    },
     story: {
         theEnd: "The end.",
         toBeContinued: "To be continued…",

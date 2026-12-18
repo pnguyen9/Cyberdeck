@@ -747,6 +747,11 @@ export interface Messages {
         /** On the controls, when the browser does not tell the keyboard's layout. */
         readonly keyPositions: string
     }
+    /** The splash screen the web build writes into the page, showing the application's icon and name while its script loads. Both applications show it. */
+    readonly splash: {
+        /** Fades in under the icon when the script has not started after a while. The page shows it in every language at once, one line each, since it cannot tell the player's language before its script runs. */
+        readonly stillLoading: string
+    }
     /** The words shown as part of a game, at its end, in the game's language whoever plays it. The journal and the map count the endings in the same words, in the player's language. */
     readonly story: {
         /** At the story's end, unless the author wrote other words. */

@@ -6,7 +6,9 @@ import { fileBuild } from './fileBuild'
 import { builtInSamples } from './sampleBuild'
 import { SERVICE_WORKER, TAKE_OVER } from '@cyberdeck/stage/offline'
 import { SPLASH_ID } from '@cyberdeck/stage/splash'
-import { FONT_STACKS, PRESET_LOOKS } from '@cyberdeck/stage/presetLooks'
+import { DEFAULT_APP_LOOK, FONT_STACKS } from '@cyberdeck/stage/presetLooks'
+import { LOCALES } from '@cyberdeck/stage/locales'
+import { SAMPLES_FOLDER } from '@cyberdeck/stage/samples'
 
 /** What a web build says of its application: in the manifest, and to the page. */
 export interface WebApp {
@@ -18,7 +20,7 @@ export interface WebApp {
 }
 
 /** The colour of the applications' background, given to the system for the window and the splash screen. */
-export const THEME_COLOUR = PRESET_LOOKS.cyberpunk.backgroundColour
+export const THEME_COLOUR = DEFAULT_APP_LOOK.backgroundColour
 
 /** The version of the application, as its `package.json` says. */
 export function versionOf(folder: string): string {
@@ -45,6 +47,24 @@ export function webApp(app: WebApp, mode: string): UserConfig {
     return mode === 'file' ? mergeConfig(shared, fileBuild()) : mergeConfig(shared, { plugins: [installableApp(app, version)] })
 }
 
+/** Stage's message files, which hold the splash screen's words. */
+const STAGE_MESSAGES_FOLDER = join(import.meta.dirname, 'packages', 'stage', 'messages')
+
+/** The text of one of stage's messages, without parameters, in a language, escaped for HTML. */
+function stageMessageHtml(locale: string, key: string): string {
+    const messages = JSON.parse(readFileSync(join(STAGE_MESSAGES_FOLDER, `${locale}.json`), 'utf8')) as Record<string, string>
+
+    return messages[key].replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+}
+
+/**
+ * The line asking to reload, in every language, one under the other, each marked with its own: the page
+ * cannot pick the player's language before its script runs, and the security policy blocks inline scripts.
+ */
+const stillLoadingLines = () => LOCALES
+    .map(locale => `<small lang="${locale}">${stageMessageHtml(locale, 'splash.stillLoading')}</small>`)
+    .join('')
+
 /**
  * The splash screen: the application's icon and name in the default look's colours, written into the page
  * itself so that it shows from the first paint, while the script loads (slow on a phone), rather than
@@ -52,7 +72,7 @@ export function webApp(app: WebApp, mode: string): UserConfig {
  * the script never start, a line asking to reload fades in after a while.
  */
 function splashScreen(appName: string): Plugin {
-    const look = PRESET_LOOKS.cyberpunk
+    const look = DEFAULT_APP_LOOK
     const style = `<style>
       #${SPLASH_ID} {
         position: fixed; inset: 0; z-index: 2147483647; display: flex; flex-direction: column; align-items: center;
@@ -69,7 +89,7 @@ function splashScreen(appName: string): Plugin {
       @keyframes splash-late { from { opacity: 0; } to { opacity: 1; } }
     </style>`
     const markup = `<div id="${SPLASH_ID}" aria-hidden="true"><img src="./icon.svg" alt="" /><span>${appName}</span>`
-        + '<small>Still loading… If nothing appears, reload the page.</small></div>'
+        + `${stillLoadingLines()}</div>`
 
     return {
         name: 'splash-screen',
@@ -115,9 +135,6 @@ export function manifestOf(app: Pick<WebApp, 'name' | 'description'>) {
         ],
     }
 }
-
-/** The folder of the built-in samples. */
-export const SAMPLES_FOLDER = 'samples/'
 
 /**
  * The script of a sample: big, and wanted by few, so the service worker keeps one only once it is
