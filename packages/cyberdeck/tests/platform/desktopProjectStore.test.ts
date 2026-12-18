@@ -38,9 +38,9 @@ describe('createDesktopProjectStore', () => {
         ]
         const folderFailure = await failureOf(store.folder?.choose('fr'))
 
-        expect(failures.map(failure => errorText(failure, 'en'))).toEqual(Array(4).fill('The projects could not be read'))
+        expect(failures.map(failure => errorText(failure, 'en'))).toEqual(Array(4).fill('The projects couldn’t be read'))
         expect(errorText(failures[0], 'fr')).toBe('Les projets n’ont pas pu être lus')
-        expect(errorText(folderFailure, 'en')).toBe('The projects folder could not be changed')
+        expect(errorText(folderFailure, 'en')).toBe('The projects folder couldn’t be changed')
         expect(errorText(folderFailure, 'fr')).toBe('Le dossier des projets n’a pas pu être changé')
     })
 })

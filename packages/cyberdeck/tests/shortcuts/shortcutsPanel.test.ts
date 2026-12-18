@@ -93,7 +93,7 @@ describe('the shortcuts\' panel', () => {
         expect(store.shortcuts.value.addPage[0]?.key).toBe('n')
         expect(panel.pendingText.value).toEqual({
             question: 'B already does “Add a block after”.',
-            useFor: 'Use it for “Add a page after, or a chapter on the story\'s level”',
+            useFor: 'Use it for “Add a page after, or a chapter on the story’s level”',
         })
 
         press('Escape')

@@ -67,7 +67,7 @@ async function aChapterRemovedAndPutBack(page) {
     page.check(
         'removing an imported chapter says its text is not touched',
         await page.evaluate(
-            `document.querySelector('.story-level .confirmation p').textContent.includes('The text you imported it from is not touched.')`,
+            `document.querySelector('.story-level .confirmation p').textContent.includes('The text you imported it from isn’t touched.')`,
         ),
         true,
     )

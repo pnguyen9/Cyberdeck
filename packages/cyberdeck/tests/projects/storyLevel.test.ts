@@ -185,7 +185,7 @@ describe('story level, removing chapters and scenes', () => {
 
         expect(storyLevel.runAction('remove')).toBe(true)
         expect(storyLevel.removingId.value).toBe(idOf('Prologue'))
-        expect(storyLevel.removeQuestion.value).toBe('Remove Prologue? The text you imported it from is not touched.')
+        expect(storyLevel.removeQuestion.value).toBe('Remove Prologue? The text you imported it from isn’t touched.')
         expect(storyLevel.movedNote.value).toBeNull()
         expect(storyLevel.runAction('leave')).toBe(false)
         expect(storyLevel.removingId.value).toBeNull()

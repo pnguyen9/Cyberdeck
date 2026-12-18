@@ -54,7 +54,7 @@ export default async function check(page, { url }) {
     await page.press('ArrowRight')
     await page.press('Enter')
     await pause(300)
-    page.check('opening another card asks first', await question(), 'Your changes to the page open are not saved.')
+    page.check('opening another card asks first', await question(), 'Your changes to the page open aren’t saved.')
     page.check('the changes are still there meanwhile', (await fieldValue())?.endsWith('Smiling.'), true)
     await page.screenshot('asking')
     await page.clickButton('Keep editing', '.pending .button')
@@ -71,7 +71,7 @@ export default async function check(page, { url }) {
             await question(),
             await page.evaluate(`[...document.querySelectorAll('.grid .text')].some(text => text.textContent === 'You came after all.')`),
         ],
-        ['Your changes to the page open are not saved: save them, or drop them, before removing cards.', true],
+        ['Your changes to the page open aren’t saved: save them, or drop them, before removing cards.', true],
     )
     await page.clickButton('Keep editing', '.pending .button')
     await pause(200)
@@ -97,7 +97,7 @@ export default async function check(page, { url }) {
     page.check(
         'another tab waits for an answer too',
         [await question(), await page.evaluate(`document.querySelector('.tab.current').textContent.trim()`)],
-        ['Your changes to the page open are not saved.', 'Storyboard'],
+        ['Your changes to the page open aren’t saved.', 'Storyboard'],
     )
     await page.clickButton('Save', '.pending .button')
     await pause(600)

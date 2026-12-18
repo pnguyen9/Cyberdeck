@@ -83,7 +83,7 @@ export default async function check(page, { url }) {
     page.check(
         'pages cut before the class grew are pointed out',
         await page.evaluate(`document.querySelector('.definitions .problems p.warning')?.textContent.replace(/\\s+/g, ' ').trim()`),
-        '1 page was cut before its style grew larger or a value it shows grew longer, and no longer fits the text box. Edit it in the storyboard and save: the page is cut again.',
+        '1 page no longer fits the text box: its style grew larger, or a value it shows grew longer, since it was cut. Open it in the storyboard and save it to cut it again.',
     )
     await page.screenshot('too-long')
 }

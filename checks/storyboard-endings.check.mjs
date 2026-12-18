@@ -41,8 +41,8 @@ export default async function check(page, { url }) {
         'the import warns about the page no path reaches',
         await page.evaluate(`[...document.querySelectorAll('.problems li')].map(item => item.textContent.trim())`),
         [
-            'Line 8 — Never reached: every path stops before this point, at an [ending] or in a block where every branch, [else] included, ends.',
-            'Line 13 — Never reached: every path stops before this point, at an [ending] or in a block where every branch, [else] included, ends.',
+            'Line 8 — Never reached: every path stops before this point, at an [ending] or in a block where every branch, [else] included, ends. Move it earlier, or into a branch.',
+            'Line 13 — Never reached: every path stops before this point, at an [ending] or in a block where every branch, [else] included, ends. Move it earlier, or into a branch.',
         ],
     )
     await page.clickButton('Import', '.import-actions .button')

@@ -188,7 +188,7 @@ async function partialExport(page) {
         () => page.evaluate(`[...document.querySelectorAll('.export .left-out label')]
       .map(label => (label.querySelector('input').checked ? '● ' : '○ ') + label.textContent.trim())`),
         [
-            '○ Their titles, among the chapters they do not have',
+            '○ Their titles, shown as missing chapters',
             '● Only how many there are, nothing of what they hold',
             '○ Nothing: their game seems whole, for a story still being written or kept a mystery',
         ],

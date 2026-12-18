@@ -97,7 +97,7 @@ export default async function check(page, { url }) {
     page.check(
         'picking a scene with a page edited asks first, the picker still on the chapter',
         [await page.evaluate(`document.querySelector('.pending p')?.textContent ?? null`), await pickedChapter()],
-        ['Your changes to the page open are not saved.', 'Chapter 2'],
+        ['Your changes to the page open aren’t saved.', 'Chapter 2'],
     )
     await page.clickButton('Discard', '.pending .button')
     await pause(300)

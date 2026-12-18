@@ -22,10 +22,10 @@ describe('an error said to the author', () => {
     })
 
     it('words a refused Word document and a refused edit in the author\'s language', () => {
-        expect(errorText(new DocxError('notDocx'), 'en')).toBe('This file is not a Word document (.docx)')
+        expect(errorText(new DocxError('notDocx'), 'en')).toBe('This file isn’t a Word document (.docx)')
         expect(errorText(new DocxError('notDocx'), 'fr')).toBe('Ce fichier n’est pas un document Word (.docx)')
         expect(errorText(new NodeEditError('editedNodeGone'), 'fr'))
-            .toBe('La carte modifiée n’est plus dans son chapitre\u00a0: copiez votre texte, puis écrivez-le comme une nouvelle page.')
+            .toBe('La carte que vous modifiiez n’est plus dans son chapitre\u00a0: copiez votre texte, puis ajoutez-le comme nouvelle page.')
     })
 
     it('words an author error in the author\'s language, and any other error by its message', () => {

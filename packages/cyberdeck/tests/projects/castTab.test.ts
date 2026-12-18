@@ -89,7 +89,7 @@ describe('cast tab', () => {
 
         await castTab.addFiles([picked('Quill.woff2', 'font/woff2')])
         expect(castTab.fonts.value.map(font => [font.name, font.fileText, font.widthText])).toEqual([
-            ['Quill', 'Quill.woff2', '125 % as wide as the text box\'s font'],
+            ['Quill', 'Quill.woff2', '125% as wide as the text box’s font'],
         ])
     })
 

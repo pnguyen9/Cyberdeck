@@ -2,7 +2,7 @@
 // storyboard answering to the new keys, kept after a reload, and reset.
 import { createProjectWithSample, openChapterBoard, pause } from './harness.mjs'
 
-const ADD_PAGE = "Add a page after, or a chapter on the story's level"
+const ADD_PAGE = 'Add a page after, or a chapter on the story’s level'
 const EDIT = 'Edit the card, or open the block'
 
 export default async function check(page, { url }) {

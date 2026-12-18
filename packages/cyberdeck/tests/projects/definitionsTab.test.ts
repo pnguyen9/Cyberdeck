@@ -69,7 +69,7 @@ describe('definitions tab', () => {
 
         await definitions.moveHere(confession)
         await nextTick()
-        expect(model.message.value).toBe('Confession now lives in Definitions. Its chapter\'s Ctrl+Z, in the storyboard, puts it back.')
+        expect(model.message.value).toBe('Confession is now in Definitions. To put it back, press Ctrl+Z in its chapter’s storyboard.')
         expect(definitions.local.value).toEqual([])
         expect(definitions.draft.value).toMatch(/\[decision: Confession = Accept \| Refuse\]/)
     })
@@ -126,7 +126,7 @@ describe('definitions tab', () => {
         definitions.editCss('.ghost { color: #8af; font-size: 1.5em }')
         await nextTick()
         expect(definitions.pagesTooLong.value.map(page => page.place)).toEqual(['The Letter · page 1'])
-        expect(definitions.tooLongText.value).toMatch(/^1 page was cut before its style grew larger/)
+        expect(definitions.tooLongText.value).toMatch(/^1 page no longer fits the text box: its style grew larger/)
     })
 
     it('asks before leaving with unsaved changes: dropping them goes on, saving them goes on once saved', async () => {
@@ -137,7 +137,7 @@ describe('definitions tab', () => {
         definitions.editCss('.ghost { color: #8af; }')
         definitions.ask(() => went.push('left'))
         expect(definitions.isAsking.value).toBe(true)
-        expect(definitions.unsavedQuestion.value).toBe('Your changes to the definitions and the CSS are not saved.')
+        expect(definitions.unsavedQuestion.value).toBe('Your changes to the definitions and the CSS aren’t saved.')
 
         definitions.answerDiscard()
         expect(went).toEqual(['left'])

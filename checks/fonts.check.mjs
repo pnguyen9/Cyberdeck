@@ -32,7 +32,7 @@ export default async function check(page, { url, output }) {
             const shown = await page.evaluate(`[...document.querySelectorAll('.cast .entry')]
     .map(entry => entry.textContent.replace(/\\s+/g, ' ').trim())
     .find(text => text.includes('Typewriter'))`)
-            const percent = Number(/(\d+) % as wide/.exec(shown ?? '')?.[1])
+            const percent = Number(/(\d+)% as wide/.exec(shown ?? '')?.[1])
 
             return [shown?.startsWith('font-family: "Typewriter"'), percent > 110]
         },

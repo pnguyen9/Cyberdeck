@@ -57,7 +57,7 @@ export default async function check(page, { url }) {
     await pause(800)
     page.check(
         'replacing is reported',
-        /^Chapter 1 — The Letter was replaced by the text imported: \d+ pages\.$/.test((await page.statusText()) ?? ''),
+        /^Chapter 1 — The Letter was replaced by the imported text: \d+ pages\.$/.test((await page.statusText()) ?? ''),
         true,
     )
     page.check('the chapter keeps its place, alone', await chapterTitles(), 'Chapter 1 — The Letter')

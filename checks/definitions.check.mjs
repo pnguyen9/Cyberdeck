@@ -71,7 +71,7 @@ export default async function check(page, { url }) {
     page.check(
         'a value still used elsewhere cannot go',
         await page.evaluate(`document.querySelector('.inspector .problems li')?.textContent`),
-        '"Key" is still used elsewhere as a value of Clues: keep it in the list, or change those places first (the Index shows them).',
+        '“Key” is still used elsewhere as a value of Clues: keep it in the list, or change those places first (the Index shows them).',
     )
     await page.press('Escape')
     await pause(200)
@@ -105,8 +105,8 @@ export default async function check(page, { url }) {
         'what looks forgotten is listed first',
         await page.evaluate(`[...document.querySelectorAll('.warnings li')].map(item => item.className + ' ' + (${TEXT_OF})(item))`),
         [
-            'warning Decision Route tested, but no choice or [set] gives it a value: those conditions never hold. Give it one, or check how the tests spell it.',
-            'warning Decision Clues Key is tested, but no choice or [set] gives it: those conditions never hold. Add an option with that value, or check its spelling.',
+            'warning Decision Route tested, but no choice or [set] gives it a value: those conditions are never true. Give it one, or check how the tests spell it.',
+            'warning Decision Clues Key is tested, but no choice or [set] gives it: those conditions are never true. Add an option with that value, or check its spelling.',
             'notice Decision Clues Letter is given, but nothing tests it, not even an [else] after a test of this decision, so it changes nothing yet. Test it where it should matter. A value left over from an option since renamed goes away by itself once nothing gives it.',
             'notice Decision Answer No is given, but nothing tests it, not even an [else] after a test of this decision, so it changes nothing yet. Test it where it should matter. A value left over from an option since renamed goes away by itself once nothing gives it.',
             'notice Memory The letter remembered, but never tested: it changes nothing yet. Test it with [if: remembered …] in a later playthrough.',
@@ -130,7 +130,7 @@ export default async function check(page, { url }) {
     page.check(
         'leaving with changes asks first',
         await page.evaluate(`document.querySelector('.pending p')?.textContent`),
-        'Your changes to the definitions are not saved.',
+        'Your changes to the definitions aren’t saved.',
     )
     await page.clickButton('Save', '.pending .button')
     await page.waitFor('.index')

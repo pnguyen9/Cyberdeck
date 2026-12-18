@@ -345,7 +345,7 @@ export interface Messages {
         /** A language named in the editor's language, then in its own, then its code. */
         readonly bothNames: (parameters: { readonly nameInEditor: string | number; readonly ownName: string | number; readonly code: string | number }) => string
     }
-    /** The storyboard: its grid, tree and graph of cards, and the panel beside them. */
+    /** The storyboard: its grid and tree of cards, its graph of boxes, and the panel beside them. */
     readonly storyboard: {
         /** Said when the page open in the panel has changes not saved. */
         readonly unsavedPage: string
@@ -631,7 +631,7 @@ export interface Messages {
         readonly choice: string
         /** A loop in the tree. */
         readonly loopUntilBreak: string
-        /** Where a block's branches join again in the tree: its [end], a word of the story syntax. */
+        /** At the end of a [loop]'s row in the tree, where the loop goes back to its start. */
         readonly backToStart: string
     }
     /** The story's level of the storyboard: its chapters and scenes as cards, and the panel of the one selected. */
@@ -1014,7 +1014,7 @@ export interface Messages {
             readonly shake: string
             /** Beside a suggestion that is a colour. */
             readonly colour: string
-            /** Beside a suggestion that is a illustration. */
+            /** Beside a suggestion that is an illustration. */
             readonly illustration: string
             /** Beside a suggestion that is a text. */
             readonly text: string
@@ -1022,7 +1022,7 @@ export interface Messages {
             readonly style: string
             /** Beside a suggestion that is a tint. */
             readonly tint: string
-            /** Beside a suggestion that is a ending. */
+            /** Beside a suggestion that is an ending. */
             readonly ending: string
             /** Beside a suggestion that is a scene. */
             readonly scene: string
@@ -1046,9 +1046,9 @@ export interface Messages {
             readonly depth: string
             /** Beside a suggestion that is a gauge. */
             readonly gauge: string
-            /** Beside a suggestion that is a expression. */
+            /** Beside a suggestion that is an expression. */
             readonly expression: string
-            /** Beside a suggestion that is a animation. */
+            /** Beside a suggestion that is an animation. */
             readonly animation: string
             /** Beside a suggestion that is a text waits. */
             readonly textWaits: string
@@ -1274,7 +1274,7 @@ export interface Messages {
         readonly unusedEntry: {
             /** A character by its name. */
             readonly character: (parameters: { readonly name: string | number }) => string
-            /** A expression by its name. */
+            /** An expression by its name. */
             readonly expression: (parameters: { readonly name: string | number }) => string
             /** A background by its name. */
             readonly background: (parameters: { readonly name: string | number }) => string
@@ -1282,7 +1282,7 @@ export interface Messages {
             readonly music: (parameters: { readonly name: string | number }) => string
             /** A sound by its name. */
             readonly sound: (parameters: { readonly name: string | number }) => string
-            /** A illustration by its name. */
+            /** An illustration by its name. */
             readonly illustration: (parameters: { readonly name: string | number }) => string
             /** A video by its name. */
             readonly video: (parameters: { readonly name: string | number }) => string
