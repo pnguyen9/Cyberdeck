@@ -3544,3 +3544,33 @@ One line per task, added in the task's own commit.
 - Gate audit #13 done (this commit, five reviewers in parallel): not clean, tasks Q1–Q5 recorded above (folder cycles
   through root leaf files in core and stage, core's upward imports, two datajack bugs, desktop reads in English, two
   joined sentences, an untested branch, a duplicated loop). Next: Q1–Q5 in parallel, then gate audit #14.
+- Q1–Q5 done in parallel (2026-12-18), each committing only its package's paths; together: 2204 tests, lint 0
+  warnings, typecheck passes, 0 folder and 0 file cycles in all five packages.
+  - Q1 (2c344ba, core): `src/shared/` holds `required`, `omit`, `isOneOf`, `jsonValues`, `projectAddresses` (exports
+    `./addresses`, `./isOneOf` repointed); `format/drawsNumbers.ts`, `format/pictureTurnWords.ts`, `format/names.ts`
+    `nameOf` for the 26 lookups; `writeSet` calls `describeAssignment`; `nameIndex.ts` examples fixed (:140 too).
+  - Q2 (0726561, stage + datajack model): stage `src/shared/` holds the six root leaves and a new pure `saveSlots.ts`;
+    `virtualSamples.d.ts` in `app/`; two pure subpaths, `@cyberdeck/stage/saveSlots` and `@cyberdeck/stage/samples`
+    (`sampleGameId` is not a slot); datajack's model imports the barrel for types only. Checks: samples-shelf,
+    library-web. For phase B: datajack `model/` may import the stage barrel type-only.
+  - Q3 (94dc534, cyberdeck): `eraseQuestion(inFolders)` one message; `movedNote` non-null tested.
+  - Q4 (ab72fc0, datajack): `newProfileHint(choosesFolder)` one message; `remove` and `eraseGameData` failures caught
+    into `failed`; `pickLanguage` restores the game's previous progress and says `progressNotWritten`. Checks:
+    library-web, profiles-web, library-erase, library-settings. CHANGELOG (next release): « Datajack: a game that
+    could not be removed, or whose saves or progress could not be erased, now says why. A language picked for a game
+    that could not be kept goes back to the one before, and says so. » / « Datajack : un jeu qui n’a pas pu être
+    supprimé, ou dont les sauvegardes ou la progression n’ont pas pu être effacées, le dit désormais. Une langue
+    choisie pour un jeu, si elle n’a pas pu être enregistrée, revient à la précédente, et le dit. »
+  - Q5 (3e3e3e3, desktop): `createInvoke`'s `failure` required, the main process's error kept as `cause`; cyberdeck
+    `AuthorError` `readFailed` and `folderNotChanged` (the IndexedDB store's reads use `readFailed` too); datajack
+    `ProfileFilesError` (`profilesNotRead`, `folderNotChosen`, `savesNotRead`, `savesNotWritten`, `savesNotErased`);
+    `readFileOfEachFolder` in `desktop/src/files.ts`, `turnQueue.ts` with a `./turnQueue` export; `checkCall`
+    comment. `datajack/electron/main.ts` `find` left as it is (`require-await`, and a sync throw would skip the
+    route's `.catch`). All six desktop checks pass. CHANGELOG (next release): « On the desktop, a project, profile or
+    save that cannot be read, a folder that cannot be chosen, and saves that cannot be erased are now said in the
+    person's language. » / « Sur ordinateur, un projet, un profil ou une sauvegarde illisibles, un dossier qui n’a
+    pas pu être choisi et des sauvegardes qui n’ont pas pu être effacées sont maintenant signalés dans la langue de
+    la personne. »
+  - For audit #14: `desktopLibraryStorage` words read failures as `notStored`; a `defaultSaveFolder` rejection is
+    unhandled in `useProfilesScreen`'s `nameAndFolder` watch; the save-folder change message joins `nowSavesIn`,
+    `savesMoved`, `savesKept` with spaces (whole sentences, judged fine at #13). Next: gate audit #14.
