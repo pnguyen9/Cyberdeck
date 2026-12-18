@@ -10,7 +10,7 @@ import type {
 } from '../format/storyFormat'
 import { normalizeName } from '../format/names'
 import { unitsFromText } from '../format/counterNumbers'
-import { required } from '../required'
+import { required } from '../shared/required'
 import { drawFrom } from './chance'
 import type { PlaythroughHeld, PlaythroughValues } from './playthroughValues'
 

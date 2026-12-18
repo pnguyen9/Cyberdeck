@@ -28,8 +28,8 @@ import { argumentText, asInTags, isControlDirective, readAssignment, readConditi
 import type { ControlContext, OpenBlock } from './controlContext'
 import { readControlDirective } from './controlDirectives'
 import { OPTION_WITH_VALUE, valuesDeclaredIn } from './declaredValues'
-import { required } from '../required'
-import { isOneOf } from '../isOneOf'
+import { required } from '../shared/required'
+import { isOneOf } from '../shared/isOneOf'
 
 export interface ImportOptions {
     layout: PageLayout

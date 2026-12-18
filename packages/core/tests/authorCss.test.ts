@@ -11,7 +11,7 @@ import {
     type ProjectDocument,
 } from '../src/index'
 import { monospaceLayout } from './monospaceLayout'
-import { required } from '../src/required'
+import { required } from '../src/shared/required'
 
 describe('checkAuthorCss', () => {
     it('keeps the looks of text, renames classes and keyframes so they touch nothing else', () => {

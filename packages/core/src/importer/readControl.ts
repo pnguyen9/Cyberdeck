@@ -1,8 +1,8 @@
 import type { AskBound, Condition, CounterValue, Directive, GaugeNode } from './importTypes'
 import { DEFAULT_GAUGE_PLACE, GAUGE_COLORS, type GaugeColor, type GaugePlace, type ShownWhen } from '../format/storyFormat'
 import { MAXIMUM_COUNTER_DECIMALS } from '../format/counterNumbers'
-import { required } from '../required'
-import { isOneOf } from '../isOneOf'
+import { required } from '../shared/required'
+import { isOneOf } from '../shared/isOneOf'
 
 /**
  * The `[shown…]` directives, each with when what it names is shown: `[shown: Bag]` always,

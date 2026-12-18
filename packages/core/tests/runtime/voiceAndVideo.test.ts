@@ -11,7 +11,7 @@ import {
     type ChapterDocument,
 } from '../../src/index'
 import { storyFromText } from './storyFromText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 describe('voices and videos', () => {
     it('are cues: a voice is one of the sounds, a video an entry of its own, both reached once', () => {

@@ -1,4 +1,4 @@
-import { normalizeName } from './names'
+import { nameOf, normalizeName } from './names'
 import type { ProjectDocument, StageCommand } from './storyFormat'
 
 /**
@@ -92,5 +92,5 @@ export function valueWritten(command: StageCommand, project: ProjectDocument): s
     if (!isValueCommand(command)) {
         return null
     }
-    return `{${project.decisions.find(decision => decision.id === command.from)?.name ?? '?'}}`
+    return `{${nameOf(project.decisions, command.from)}}`
 }

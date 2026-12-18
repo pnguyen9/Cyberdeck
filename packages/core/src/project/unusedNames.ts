@@ -3,7 +3,7 @@ import { placeholdersOfStoredNode } from '../format/textValues'
 import { normalizeName } from '../format/names'
 import { withShown, type ChapterDocument, type ProjectDocument, type StageCommand, type StoredCondition, type StoredNode } from '../format/storyFormat'
 import { commandsOf, flattenStoredNodes, gridPicturesOf } from '../format/storyNodes'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 /**
  * Names the text made by naming them, which it names no longer: a track replaced by another, a

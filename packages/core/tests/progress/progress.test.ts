@@ -25,7 +25,7 @@ import {
 import { storyFromText } from '../runtime/storyFromText'
 import { pointKeyOf, stagedPointKeyOf } from '../../src/progress/progress'
 import { findGuidedPath } from '../../src/progress/guidedSearch'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 const NOW = '2026-10-26T12:00:00.000Z'
 

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { importText } from '../src/index'
 import { monospaceLayout } from './monospaceLayout'
-import { required } from '../src/required'
+import { required } from '../src/shared/required'
 
 const importLines = (lines: string[]) => importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
 

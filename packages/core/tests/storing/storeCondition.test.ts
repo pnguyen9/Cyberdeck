@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 import { storeCondition } from '../../src/storing/storeCondition'
 import { firstOfType, storingOf } from './storingFixture'
 

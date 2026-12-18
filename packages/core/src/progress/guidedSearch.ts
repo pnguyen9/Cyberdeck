@@ -4,7 +4,7 @@ import type { PlayableStory } from '../runtime/playableStory'
 import type { StoryRuntime } from '../runtime/storyRuntime'
 import type { RuntimeState } from '../runtime/runtimeState'
 import { branchFrom, playToNextStop, startedRuntime, stateKeyOf, type ExploringMemory, type StopBudget } from './playing'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 /** Stops visited at most by one search, pages and choices together. */
 const MAXIMUM_STOPS = 40_000

@@ -5,7 +5,7 @@ import { definitionLine, globalDefinitionLines } from '../../src/export/definiti
 import { directiveText } from '../../src/export/directiveText'
 import { writeNode } from '../../src/export/nodeLines'
 import { pageText } from '../../src/export/pageText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 const NO_ANIMATION = { kind: null, durationMs: null, wait: false }
 

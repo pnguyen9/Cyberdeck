@@ -1,3 +1,4 @@
+import { nameOf } from '../format/names'
 import type {
     ProjectDocument,
     StoredAsk,
@@ -84,8 +85,8 @@ const MARKER_TEXTS: { [Type in MarkerNode['type']]: MarkerText<Type> } = {
     take: (node, { project }) => describeListNode(node, project),
     grid: (node, { project }) => describeGrid(node, project),
     unset: (node, { project, words }) => describeUnset(node.decisionId, node.valueId, project, words),
-    ending: (node, { project }) => project.endings.find(ending => ending.id === node.endingId)?.name ?? '?',
-    remember: (node, { project }) => project.memories.find(memory => memory.id === node.memoryId)?.name ?? '?',
+    ending: (node, { project }) => nameOf(project.endings, node.endingId),
+    remember: (node, { project }) => nameOf(project.memories, node.memoryId),
     definition: (node, { project, words }) => describeDefinition(node.kind, node.definedId, project, words),
     break: (_node, { words }) => words.outOfTheLoop,
     play: (node, { sceneNames }) => sceneNames?.get(node.sceneId) ?? '?',

@@ -1,18 +1,6 @@
 import type { PictureTurn } from '../format/storyFormat'
-import { required } from '../required'
-
-/** How long a picture takes to turn over when the tag does not say. */
-export const DEFAULT_TURN_MS = 400
-
-/** A turnover as a tag writes it: `flip`, its time unless the usual one, `wait` if the text waits. */
-export function pictureTurnWords(turn: PictureTurn | undefined): string {
-    if (turn === undefined) {
-        return ''
-    }
-    return ['flip', turn.durationMs === DEFAULT_TURN_MS ? '' : `${String(turn.durationMs / 1000)}s`, turn.wait === true ? 'wait' : '']
-        .filter(word => word !== '')
-        .join(' ')
-}
+import { DEFAULT_TURN_MS } from '../format/pictureTurnWords'
+import { required } from '../shared/required'
 
 /**
  * The picture and its turnover in `{Drawn} flip 0.4s wait`. Null when the words do not end in a

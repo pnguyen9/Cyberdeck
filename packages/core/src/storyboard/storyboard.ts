@@ -3,7 +3,7 @@ import { flattenStoredNodes, innerListsOf, mapInnerLists } from '../format/story
 import { describeCondition } from './describeCondition'
 import { markerText, type MarkerNode } from './markerText'
 import type { StoryWords } from './storyWords'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 /**
  * A chapter laid out as the storyboard shows it: one entry after another, read left to right and

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { checkReferences, exportText, importText, recordMemories, StoryRuntime } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from './storyFromText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 describe('forgetting', () => {
     it('takes a memory away, for this game and for the profile, and writes back as imported', () => {

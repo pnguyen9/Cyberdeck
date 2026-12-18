@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { findPathTo, flattenStoredNodes, StoryRuntime, type PlayableStory } from '../../src/index'
 import { storyFromText } from './storyFromText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 const pageId = (story: PlayableStory, text: string) =>
     required(story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)).find(node => node.type === 'page' && node.text === text)).id

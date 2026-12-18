@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { checkProjectDocument, createStageCatalog, playerFormatVersion, setFraming } from '../../src/index'
 import { storyFromText } from '../runtime/storyFromText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 describe('how characters are drawn', () => {
     it('the project’s framing, a character’s own over it, checked, needing Datajack 3.2', () => {

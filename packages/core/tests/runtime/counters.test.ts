@@ -20,7 +20,7 @@ import {
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from './storyFromText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 /** Plays to the end, picking the first option offered at each choice unless told which; returns the pages shown. */
 function pagesShown(lines: string[], optionTexts: string[] = []): string[] {

@@ -18,8 +18,8 @@ import {
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { englishStoryWords } from '../englishStoryWords'
-import { required } from '../../src/required'
-import { omit } from '../../src/omit'
+import { required } from '../../src/shared/required'
+import { omit } from '../../src/shared/omit'
 
 const ENGLISH = `[import: story]
 # The Letter

@@ -1,6 +1,6 @@
 import { readListItems } from '../format/lists'
 import { normalizeName } from '../format/names'
-import { required } from '../required'
+import { required } from '../shared/required'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
 import {
     asInTags,

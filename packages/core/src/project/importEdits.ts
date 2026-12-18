@@ -11,8 +11,8 @@ import { importText } from '../importer/importText'
 import type { ImportProblem, ImportResult } from '../importer/importTypes'
 import type { PageLayout } from '../pagination/paginate'
 import { storeImport, type StoredImport } from '../storing/storeImport'
-import { omit } from '../omit'
-import { required } from '../required'
+import { omit } from '../shared/omit'
+import { required } from '../shared/required'
 import { knownNamesFor, type NamePlaces } from './importNames'
 
 export interface ImportPreview {

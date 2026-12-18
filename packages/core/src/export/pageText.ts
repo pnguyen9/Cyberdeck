@@ -1,3 +1,4 @@
+import { nameOf } from '../format/names'
 import type { ProjectDocument, StoredPage } from '../format/storyFormat'
 import { characterName } from '../storyboard/stageCommandText'
 import { directiveText } from './directiveText'
@@ -17,7 +18,7 @@ export function pageText(page: StoredPage, project: ProjectDocument): string {
     const insertions = [
         ...(page.styles ?? []).flatMap(span => [
             ...(span.end < page.text.length ? [{ offset: span.end, order: 0, text: '[style: none]' }] : []),
-            { offset: span.start, order: 1, text: `[style: ${project.styles.find(style => style.id === span.styleId)?.name ?? '?'}]` },
+            { offset: span.start, order: 1, text: `[style: ${nameOf(project.styles, span.styleId)}]` },
         ]),
         ...page.inlineCommands.map(command => ({ offset: command.offset, order: 2, text: directiveText(command, project) })),
     ].sort((first, second) => first.offset - second.offset || first.order - second.order)

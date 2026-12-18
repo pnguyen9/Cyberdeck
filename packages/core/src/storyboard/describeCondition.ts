@@ -1,5 +1,6 @@
 import { writtenAmount } from '../format/counterNumbers'
 import { listName, listPlaceText, listValueText } from '../format/lists'
+import { nameOf } from '../format/names'
 import type { ProjectDocument, StoredCondition } from '../format/storyFormat'
 
 /** Conditions as their tags read, for the storyboard and the text written back: `Trust > 2`, `remembered Key and Mood is calm`. */
@@ -10,7 +11,7 @@ function operatorWords(operator: string): string {
 }
 
 function counterInBraces(counterId: string | undefined, project: ProjectDocument): string {
-    return `{${project.counters.find(candidate => candidate.id === counterId)?.name ?? '?'}}`
+    return `{${nameOf(project.counters, counterId)}}`
 }
 
 type ConditionOf<Type extends StoredCondition['type']> = Extract<StoredCondition, { type: Type }>

@@ -3,7 +3,7 @@ import { normalizeName } from '../format/names'
 import type { AskBound, ImportProblem, StoryNode } from './importTypes'
 import { decimalsOf, readDraw } from './readControl'
 import { STAGE_KEYWORDS } from './stageDirectives'
-import { required } from '../required'
+import { required } from '../shared/required'
 import {
     checkCondition,
     checkCounter,

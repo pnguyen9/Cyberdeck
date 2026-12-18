@@ -1,9 +1,11 @@
 import { writtenAmount } from '../format/counterNumbers'
 import { listValueText } from '../format/lists'
+import { nameOf } from '../format/names'
 import type { ChapterDocument, ProjectDocument, StoredNode } from '../format/storyFormat'
 import {
     counterValueText,
     describeAskNumber,
+    describeAssignment,
     describeCopy,
     describeDraw,
     describeGauge,
@@ -102,9 +104,7 @@ const writeLoop: NodeLines<'loop'> = (node, { line, nodes }) => {
 }
 
 const writeSet: NodeLines<'set'> = (node, { project, line }) => {
-    const decision = decisionOf(project, node.decisionId)
-
-    line(`[set: ${decision?.name ?? '?'} = ${decision?.values.find(value => value.id === node.valueId)?.name ?? '?'}]`)
+    line(`[set: ${describeAssignment(node.decisionId, node.valueId, project)}]`)
 }
 
 const writeCount: NodeLines<'count'> = (node, { project, line }) => {
@@ -122,7 +122,7 @@ const writeCount: NodeLines<'count'> = (node, { project, line }) => {
 
 const writeUnset: NodeLines<'unset'> = (node, { project, line }) => {
     const decision = decisionOf(project, node.decisionId)
-    const value = node.valueId === null ? '' : ` = ${decision?.values.find(candidate => candidate.id === node.valueId)?.name ?? '?'}`
+    const value = node.valueId === null ? '' : ` = ${nameOf(decision?.values, node.valueId)}`
 
     line(`[unset: ${decision?.name ?? '?'}${value}]`)
 }

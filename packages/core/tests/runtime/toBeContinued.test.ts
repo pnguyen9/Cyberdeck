@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { exportText, playerFormatVersion, stateFromSave, StoryRuntime, toSave } from '../../src/index'
 import { storyFromText } from './storyFromText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 const STORY = [
     '[to be continued: The story goes on in the next update.]',

@@ -3,8 +3,8 @@ import type { RuntimeState } from '../runtime/runtimeState'
 import type { LastingValues } from '../runtime/profileValues'
 import { toSave, type SaveData } from '../saves/saveData'
 import { parseSave } from '../saves/parseSave'
-import { required } from '../required'
-import { fieldsOf, isRecord } from '../jsonValues'
+import { required } from '../shared/required'
+import { fieldsOf, isRecord } from '../shared/jsonValues'
 import { decisionsTestedFrom } from './testedValues'
 
 /**

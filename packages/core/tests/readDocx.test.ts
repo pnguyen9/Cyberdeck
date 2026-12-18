@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { DocxError, docxToText, importText, writeZip } from '../src/index'
 import { monospaceLayout } from './monospaceLayout'
-import { required } from '../src/required'
+import { required } from '../src/shared/required'
 
 const encoder = new TextEncoder()
 const WORD_NAMESPACE = 'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"'

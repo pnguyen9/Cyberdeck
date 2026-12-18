@@ -1,6 +1,6 @@
 import type { ChapterDocument, ChapterTranslation, Ending, ProjectDocument } from './storyFormat'
-import { required } from '../required'
-import { omit } from '../omit'
+import { required } from '../shared/required'
+import { omit } from '../shared/omit'
 
 /**
  * A story in several languages: one structure, made of its chapters in order, its scenes and its

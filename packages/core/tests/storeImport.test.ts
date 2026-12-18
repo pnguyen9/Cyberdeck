@@ -12,7 +12,7 @@ import {
     type StoredNode,
 } from '../src/index'
 import { monospaceLayout } from './monospaceLayout'
-import { required } from '../src/required'
+import { required } from '../src/shared/required'
 
 const NOW = '2026-10-26T10:00:00.000Z'
 

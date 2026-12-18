@@ -3,7 +3,7 @@ import type { PlayableStory } from './playableStory'
 import { StoryRuntime } from './storyRuntime'
 import type { RuntimeState } from './runtimeState'
 import { nodeIdOf } from './playerSnapshot'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 /** Stops visited in all before the search gives up: deep enough for any story, quick enough for a click. */
 const MAXIMUM_STOPS = 50_000

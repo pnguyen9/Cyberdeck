@@ -1,7 +1,7 @@
 import { isSupportedFormatVersion, type ChapterDocument, type Character, type ProjectDocument, type VideoClip } from './storyFormat'
 import { STYLE_PROPERTIES } from './textStyles'
-import { isRecord } from '../jsonValues'
-import { isOneOf } from '../isOneOf'
+import { isRecord } from '../shared/jsonValues'
+import { isOneOf } from '../shared/isOneOf'
 import {
     array,
     boolean,

@@ -12,7 +12,7 @@ import {
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from './storyFromText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 const STORY = [
     '[if: hour >= 22 or hour < 6]',

@@ -2,7 +2,7 @@ import type { PlayableStory } from './playableStory'
 import type { StageState } from './stageState'
 import { StoryRuntime } from './storyRuntime'
 import type { RuntimeState } from './runtimeState'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 /** How far ahead the player looks: stops in all, every option of a choice sharing them. */
 const STOPS_AHEAD = 12

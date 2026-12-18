@@ -5,7 +5,7 @@ import { shownWhileNotZero, type ChapterDocument, type ProjectDocument, type Sto
 import { commandsOf, flattenStoredNodes } from '../format/storyNodes'
 import { STYLE_PROPERTIES_OF_1_1 } from '../format/textStyles'
 import { isAskableName, placeholdersAsWritten } from '../format/textValues'
-import { drawsNumbers } from '../runtime/chance'
+import { drawsNumbers } from '../format/drawsNumbers'
 import { normalizeName } from '../format/names'
 
 /** The conditions a node tests: its branches', or its options'. */

@@ -12,7 +12,7 @@ import type { KnownNames } from '../importer/knownNames'
 import { homeOf, indexNames, type IndexedName } from './nameIndex'
 import { previewImport, type ImportPreview } from './importEdits'
 import type { NamePlaces } from './importNames'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 /**
  * The project's own definitions, those of no chapter, edited as the text that declares them: one

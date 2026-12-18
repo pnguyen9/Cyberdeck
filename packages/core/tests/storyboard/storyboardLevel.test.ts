@@ -16,7 +16,7 @@ import {
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { englishStoryWords as words } from '../englishStoryWords'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 const NOW = '2026-10-27T12:00:00.000Z'
 

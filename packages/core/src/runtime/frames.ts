@@ -1,6 +1,6 @@
 import type { ChapterDocument, StoredNode } from '../format/storyFormat'
 import { innerListsOf } from '../format/storyNodes'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 /** A list of nodes being played, and the index of the next node to play in it. */
 export interface Frame {

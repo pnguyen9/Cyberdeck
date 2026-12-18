@@ -1,5 +1,5 @@
 import { isAskableName, MAXIMUM_ASKED_NAME_LENGTH } from '../format/textValues'
-import { required } from '../required'
+import { required } from '../shared/required'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
 import { readAddition, readAskNumber, readAssignment, readGauge } from './readControl'
 

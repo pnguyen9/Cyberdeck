@@ -12,7 +12,7 @@ import {
 } from './gameArchive'
 import { ASSET_FILE_PATH } from './mediaTypes'
 import { isSafeArchivePath } from './zip'
-import { fieldsOf, isRecord } from '../jsonValues'
+import { fieldsOf, isRecord } from '../shared/jsonValues'
 
 const SHA_256 = /^[0-9a-f]{64}$/
 

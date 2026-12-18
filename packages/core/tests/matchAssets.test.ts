@@ -8,7 +8,7 @@ import {
     matchAssetFile,
     type ProjectDocument,
 } from '../src/index'
-import { required } from '../src/required'
+import { required } from '../src/shared/required'
 
 const project: ProjectDocument = {
     formatVersion: '1.0',

@@ -3,7 +3,7 @@ import type { PageLayout } from '../pagination/paginate'
 import { FORMAT_VERSION, type ChapterDocument, type Environment, type ProjectDocument, type StoredCondition } from '../format/storyFormat'
 import { flattenStoredNodes } from '../format/storyNodes'
 import { storeImport } from '../storing/storeImport'
-import { omit } from '../omit'
+import { omit } from '../shared/omit'
 import { previewImport } from './importEdits'
 import type { NamePlaces } from './importNames'
 

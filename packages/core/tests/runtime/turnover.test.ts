@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { checkProjectDocument, exportText, playerFormatVersion, StoryRuntime, waitMillisecondsOf, type StageCommand } from '../../src/index'
 import { storyFromText } from './storyFromText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 function expressionOf(runtime: StoryRuntime, story: ReturnType<typeof storyFromText>): string | undefined {
     const onStage = runtime.snapshot.stage.characters[0]

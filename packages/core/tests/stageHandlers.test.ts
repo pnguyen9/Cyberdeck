@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_TURN_MS, pictureTurnWords, readPictureTurn } from '../src/importer/pictureTurn'
+import { DEFAULT_TURN_MS, pictureTurnWords } from '../src/format/pictureTurnWords'
+import { readPictureTurn } from '../src/importer/pictureTurn'
 import { readExpressionChange } from '../src/importer/stageCharacters'
 import { interpretStageDirective, STAGE_HANDLERS, STAGE_KEYWORDS } from '../src/importer/stageDirectives'
 import { EFFECT_HANDLERS } from '../src/importer/stageEffects'

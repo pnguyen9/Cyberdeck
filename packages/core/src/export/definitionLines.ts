@@ -4,7 +4,7 @@ import { ENDINGS_REACHED, shownWhileNotZero } from '../format/storyFormat'
 import { flattenStoredNodes } from '../format/storyNodes'
 import type { ChapterDocument, DefinitionKind, ProjectDocument } from '../format/storyFormat'
 import { isPropertyAlone } from '../format/textStyles'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 /**
  * The declaration of a decision, a counter or a style, as written. Null for one the project does not

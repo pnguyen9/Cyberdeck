@@ -12,7 +12,7 @@ import type {
     StoredGauge,
     TintName,
 } from '../format/storyFormat'
-import { omit } from '../omit'
+import { omit } from '../shared/omit'
 
 /** An animation with the project defaults filled in. */
 export interface ResolvedAnimation {

@@ -8,7 +8,7 @@ import {
     waitMillisecondsOf,
     type StageState,
 } from '../../src/runtime/stageState'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 const context = createStageContext({
     positions: [...DEFAULT_POSITION_PRESETS, { id: 'doorway', name: 'doorway', x: 85 }],

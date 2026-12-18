@@ -1,4 +1,4 @@
-import { required } from '../required'
+import { required } from '../shared/required'
 /**
  * The CSS an author writes for the project's styles, checked before any page uses it, since a
  * downloaded game is never trusted. Only rules on class names and `@keyframes` are read. They keep

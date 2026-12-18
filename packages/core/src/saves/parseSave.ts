@@ -1,7 +1,7 @@
 import { GAUGE_COLORS, GAUGE_PLACES } from '../format/storyFormat'
 import { isStageLock, PAGES_PER_SCREENFUL } from '../runtime/stageState'
-import { isRecord, isString } from '../jsonValues'
-import { isOneOf } from '../isOneOf'
+import { isRecord, isString } from '../shared/jsonValues'
+import { isOneOf } from '../shared/isOneOf'
 import type { SaveData } from './saveData'
 
 /** Far beyond the small picture a player draws. A save that would carry anything bigger is refused. */

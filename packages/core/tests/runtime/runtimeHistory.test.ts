@@ -4,7 +4,7 @@ import type { Frame } from '../../src/runtime/frames'
 import type { ChoiceRecord, PlayerStep } from '../../src/runtime/playerSnapshot'
 import { RuntimeHistory, type Stop } from '../../src/runtime/runtimeHistory'
 import { EMPTY_STAGE } from '../../src/runtime/stageState'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 const pageOf = (id: string, text = id): StoredPage => ({
     type: 'page',

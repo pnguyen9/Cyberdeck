@@ -12,7 +12,7 @@ import {
     writeZip,
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 const NOW = new Date('2026-10-26T12:00:00Z')
 

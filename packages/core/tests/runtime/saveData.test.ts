@@ -4,7 +4,7 @@ import { stateFromSave, toSave } from '../../src/saves/saveData'
 import { parseSave } from '../../src/saves/parseSave'
 import { StoryRuntime } from '../../src/runtime/storyRuntime'
 import { storyFromText } from './storyFromText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 const STORY = [
     '# The Letter',

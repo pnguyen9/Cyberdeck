@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { emptyProgress, exportText, parseProgress, recordLasting, StoryRuntime } from '../../src/index'
 import { storyFromText } from './storyFromText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 const STORY = [
     '[counter lasting: Coins = 0]',

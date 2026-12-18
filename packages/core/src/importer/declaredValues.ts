@@ -1,5 +1,5 @@
 import { addPossibleValue, counterTexts, type PossibleValues } from '../format/textValues'
-import { required } from '../required'
+import { required } from '../shared/required'
 import {
     asInTags,
     declarationKind,

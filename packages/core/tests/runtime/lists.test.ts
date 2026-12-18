@@ -14,7 +14,7 @@ import {
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from './storyFromText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 const shownText = (runtime: StoryRuntime) => {
     const step = runtime.snapshot.step

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isOneOf } from '../src/isOneOf'
+import { isOneOf } from '../src/shared/isOneOf'
 
 const COLOURS = ['red', 'green'] as const
 

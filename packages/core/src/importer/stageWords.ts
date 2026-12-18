@@ -1,6 +1,6 @@
 import type { AnimationKind, Depth, Facing } from '../format/storyFormat'
 import { normalizeName } from '../format/names'
-import { isOneOf } from '../isOneOf'
+import { isOneOf } from '../shared/isOneOf'
 import type { AnimationWords, PositionWord, StageVocabulary } from './stageInstruction'
 
 /**

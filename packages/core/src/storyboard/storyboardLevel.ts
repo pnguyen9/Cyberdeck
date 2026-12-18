@@ -2,7 +2,7 @@ import { alwaysStops } from '../format/readingFlow'
 import type { ChapterDocument, ProjectDocument, StoredConditionNode, StoredLoop, StoredNode } from '../format/storyFormat'
 import { flattenStoredNodes, innerListsOf } from '../format/storyNodes'
 import { moveNodes, storyboardEntries, type DropSlot, type StoryboardEntry, type StoryboardOptions } from './storyboard'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 /**
  * The storyboard grid shows a chapter one level at a time: its pages and markers, and each

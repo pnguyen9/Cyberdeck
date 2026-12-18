@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { StoryRuntime } from '../../src/runtime/storyRuntime'
 import { storyFromText } from './storyFromText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 const STORY = [
     '# One',

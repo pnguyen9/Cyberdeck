@@ -1,6 +1,6 @@
-import { normalizeName } from './names'
+import { nameOf, normalizeName } from './names'
 import type { ListPlace, ListValue, ProjectDocument, StoryList } from './storyFormat'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 /**
  * Lists, `[list: Board = 16 × none]`. A place is written after the list's name, as a number or a
@@ -56,7 +56,7 @@ export function listPlaceSplitter(listNames: readonly string[]): (written: strin
 
 /** A place as a tag writes it: `3`, or a counter's name. */
 export function listPlaceText(place: ListPlace, project: ProjectDocument): string {
-    return place.type === 'number' ? String(place.number) : project.counters.find(counter => counter.id === place.counterId)?.name ?? '?'
+    return place.type === 'number' ? String(place.number) : nameOf(project.counters, place.counterId)
 }
 
 /** A value as a tag writes it: `cat`, `{Animal}`, `{Board 3}`. */
@@ -65,16 +65,16 @@ export function listValueText(value: ListValue, project: ProjectDocument): strin
         case 'text':
             return value.text
         case 'decision':
-            return `{${project.decisions.find(decision => decision.id === value.decisionId)?.name ?? '?'}}`
+            return `{${nameOf(project.decisions, value.decisionId)}}`
         case 'counter':
-            return `{${project.counters.find(counter => counter.id === value.counterId)?.name ?? '?'}}`
+            return `{${nameOf(project.counters, value.counterId)}}`
         case 'item':
             return `{${listName(value.listId, project)} ${listPlaceText(value.place, project)}}`
     }
 }
 
 export function listName(listId: string, project: ProjectDocument): string {
-    return listsOf(project).find(list => list.id === listId)?.name ?? '?'
+    return nameOf(listsOf(project), listId)
 }
 
 /** The decisions, counters and lists a place or a value reads. */

@@ -1,6 +1,6 @@
 import { normalizeName } from '../format/names'
 import { MAXIMUM_GRID } from '../format/storyFormat'
-import { required } from '../required'
+import { required } from '../shared/required'
 import type { ControlContext, ControlHandler, WrittenControl } from './controlContext'
 import type { GridNode } from './importTypes'
 import { readChoiceHeading } from './readControl'

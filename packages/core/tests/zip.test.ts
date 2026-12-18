@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { ArchiveError } from '../src/archive/archiveError'
 import { readZip, writeZip } from '../src/archive/zip'
-import { required } from '../src/required'
+import { required } from '../src/shared/required'
 
 const encoder = new TextEncoder()
 const decoder = new TextDecoder()

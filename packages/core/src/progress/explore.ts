@@ -7,7 +7,7 @@ import { toSave } from '../saves/saveData'
 import { findGuidedPath } from './guidedSearch'
 import { branchFrom, EXPLORED_AT, playToNextStop, startedRuntime, stateKeyOf, type ExploringMemory, type StopBudget } from './playing'
 import { emptyProgress, isSameTarget, type PendingOption, type ProgressData, type ProgressPoint, type ProgressTarget } from './progress'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 /** States explored at most, all choices together: past them, the broad exploration stops. */
 const MAXIMUM_STATES = 5000

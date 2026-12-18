@@ -5,7 +5,7 @@
  * stopped, checksums are verified, and paths that could leave their folder are refused.
  */
 import { ArchiveError } from './archiveError'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 export interface ZipEntryToWrite {
     path: string

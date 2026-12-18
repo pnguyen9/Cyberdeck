@@ -1,4 +1,4 @@
-import { isOneOf } from '../isOneOf'
+import { isOneOf } from '../shared/isOneOf'
 
 /**
  * Properties a named style is made of, which the player draws itself. Anything else a style looks

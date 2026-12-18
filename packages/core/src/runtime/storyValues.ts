@@ -4,7 +4,7 @@ import type { ValueOf } from '../format/textValues'
 import { normalizeName } from '../format/names'
 import type { CounterState, DecisionState, ListState, NameState } from './playerSnapshot'
 import { listsOf, listPlaceSplitter } from '../format/lists'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 /** What a playthrough holds: the values of its decisions, its counters and the names given. */
 export interface HeldValues {

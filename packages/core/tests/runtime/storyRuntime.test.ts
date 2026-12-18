@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { PlayableStory } from '../../src/runtime/playableStory'
 import { RuntimeError, StoryRuntime, type Cue } from '../../src/runtime/storyRuntime'
 import { storyFromText } from './storyFromText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 /** What a runtime shows on stage, by name, to compare with the story text. */
 function stageByName(story: PlayableStory, runtime: StoryRuntime) {

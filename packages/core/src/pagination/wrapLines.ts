@@ -1,6 +1,6 @@
 import { placeholderSpans } from '../format/textValues'
 import { textOfRange, wholeTextRange, type TextRange } from './textRange'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 /** Width of a text as displayed, in the same unit as the line width (pixels in the player). */
 export type MeasureText = (text: string) => number

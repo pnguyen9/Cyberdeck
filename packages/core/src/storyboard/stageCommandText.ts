@@ -1,5 +1,6 @@
+import { nameOf } from '../format/names'
 import { valueWritten } from '../format/valueTags'
-import { pictureTurnWords } from '../importer/pictureTurn'
+import { pictureTurnWords } from '../format/pictureTurnWords'
 import type { AnimationSpec, Placement, ProjectDocument, StageCommand } from '../format/storyFormat'
 
 /** A lock as its tag is written, brackets aside: `game mode`, `no going back: until an ending`, `game mode: off`. */
@@ -41,7 +42,7 @@ export function placementWords(placement: Placement, project: ProjectDocument): 
         case 'auto':
             return ''
         case 'preset':
-            return project.positions.find(position => position.id === placement.presetId)?.name ?? '?'
+            return nameOf(project.positions, placement.presetId)
         case 'exact':
             return `${String(placement.x)}%`
     }
@@ -63,14 +64,14 @@ export function animationWords(animation: AnimationSpec): string {
 
 /** A character's name, `?` for one not in the project. */
 export function characterName(characterId: string, project: ProjectDocument): string {
-    return project.characters.find(character => character.id === characterId)?.name ?? '?'
+    return nameOf(project.characters, characterId)
 }
 
 /** The name of one of a character's pictures, `?` for one not in the project. */
 export function expressionName(characterId: string, expressionId: string, project: ProjectDocument): string {
     const character = project.characters.find(candidate => candidate.id === characterId)
 
-    return character?.expressions.find(expression => expression.id === expressionId)?.name ?? '?'
+    return nameOf(character?.expressions, expressionId)
 }
 
 export type CommandOf<Type extends StageCommand['type']> = Extract<StageCommand, { type: Type }>
@@ -117,7 +118,7 @@ const expressionText: CommandText<'expression'> = (command, project) => {
 }
 
 function soundText(command: CommandOf<'sound' | 'voice'>, project: ProjectDocument): string {
-    return `${command.type}: ${project.sounds.find(sound => sound.id === command.soundId)?.name ?? '?'}`
+    return `${command.type}: ${nameOf(project.sounds, command.soundId)}`
 }
 
 const COMMAND_TEXTS: { [Type in StageCommand['type']]: CommandText<Type> } = {
@@ -135,10 +136,10 @@ const COMMAND_TEXTS: { [Type in StageCommand['type']]: CommandText<Type> } = {
     illustration: illustrationText,
     music: (command, project) => command.musicId === null
         ? 'music: stop'
-        : `music: ${project.music.find(track => track.id === command.musicId)?.name ?? '?'}`,
+        : `music: ${nameOf(project.music, command.musicId)}`,
     sound: soundText,
     voice: soundText,
-    video: (command, project) => `video: ${project.videos.find(video => video.id === command.videoId)?.name ?? '?'}`,
+    video: (command, project) => `video: ${nameOf(project.videos, command.videoId)}`,
     enter: enterText,
     exit: (command, project) => `exit: ${joined(characterName(command.characterId, project), animationWords(command.animation))}`,
     move: moveText,

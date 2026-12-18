@@ -10,7 +10,7 @@ import {
 } from '../../src/index'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from './storyFromText'
-import { required } from '../../src/required'
+import { required } from '../../src/shared/required'
 
 const problemsOf = (lines: string[]) => {
     const imported = importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })

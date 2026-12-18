@@ -1,5 +1,5 @@
 import type { Facing, Framing, ProjectDocument } from '../format/storyFormat'
-import { omit } from '../omit'
+import { omit } from '../shared/omit'
 
 export function setDrawnFacing(project: ProjectDocument, characterId: string, drawnFacing: Facing | null, now: string): ProjectDocument {
     return {

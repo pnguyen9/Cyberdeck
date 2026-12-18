@@ -1,5 +1,6 @@
 import { writtenAmount } from '../format/counterNumbers'
 import { listName, listPlaceText, listValueText } from '../format/lists'
+import { nameOf } from '../format/names'
 import {
     DEFAULT_GAUGE_PLACE,
     type Counter,
@@ -22,7 +23,7 @@ import type { StoryWords } from './storyWords'
 export function describeAssignment(decisionId: string, valueId: string, project: ProjectDocument): string {
     const decision = project.decisions.find(candidate => candidate.id === decisionId)
 
-    return `${decision?.name ?? '?'} = ${decision?.values.find(value => value.id === valueId)?.name ?? '?'}`
+    return `${decision?.name ?? '?'} = ${nameOf(decision?.values, valueId)}`
 }
 
 /** `Trust + 2`, `Trust − 1`, `Trust = 3`, `Weather = random 1–6`. */
@@ -47,7 +48,7 @@ export function describeCount(node: StoredCount, project: ProjectDocument): stri
 
 /** Another counter's value as a tag writes it: `{Bet}`, `-{Bet}`, `{Bet} * 2.5`. */
 export function counterValueText(from: { counterId: string; factor: number }, project: ProjectDocument): string {
-    const name = project.counters.find(counter => counter.id === from.counterId)?.name ?? '?'
+    const name = nameOf(project.counters, from.counterId)
     const size = Math.abs(from.factor)
 
     return `${from.factor < 0 ? '-' : ''}{${name}}${size === 1 ? '' : ` * ${String(size)}`}`
@@ -55,10 +56,10 @@ export function counterValueText(from: { counterId: string; factor: number }, pr
 
 /** `choice: Cell grid 4 × 4 from Shown with tile`, as the tag is written. */
 export function describeGrid(node: StoredGrid, project: ProjectDocument): string {
-    const counter = project.counters.find(candidate => candidate.id === node.counterId)?.name ?? '?'
-    const character = node.characterId === null ? null : project.characters.find(candidate => candidate.id === node.characterId)?.name ?? '?'
+    const counter = nameOf(project.counters, node.counterId)
+    const character = node.characterId === null ? null : nameOf(project.characters, node.characterId)
     const size = (counterId: string | undefined, written: number) =>
-        counterId === undefined ? String(written) : `{${project.counters.find(candidate => candidate.id === counterId)?.name ?? '?'}}`
+        counterId === undefined ? String(written) : `{${nameOf(project.counters, counterId)}}`
     const marked = project.counters.find(candidate => candidate.id === node.markCounterId)
     const marking = node.markCounterId === undefined ? '' : `, marking ${marked?.name ?? '?'}`
     const grid = `${size(node.columnsFrom, node.columns)} × ${size(node.rowsFrom, node.rows)}`
@@ -92,14 +93,14 @@ export function describeListNode(node: StoredListChange | StoredTake, project: P
 
 /** `Dealt = {Drawn}`, as the tag is written. */
 export function describeCopy(node: StoredCopy, project: ProjectDocument): string {
-    const name = (decisionId: string) => project.decisions.find(decision => decision.id === decisionId)?.name ?? '?'
+    const name = (decisionId: string) => nameOf(project.decisions, decisionId)
 
     return `${name(node.decisionId)} = {${name(node.fromDecisionId)}}`
 }
 
 /** `Drawn = random`, `Drawn = random not in Dealt`, as the tag is written. */
 export function describeDraw(node: StoredDraw, project: ProjectDocument): string {
-    const name = (decisionId: string | null) => project.decisions.find(decision => decision.id === decisionId)?.name ?? '?'
+    const name = (decisionId: string | null) => nameOf(project.decisions, decisionId)
 
     return `${name(node.decisionId)} = random${node.notInDecisionId === null ? '' : ` not in ${name(node.notInDecisionId)}`}`
 }
@@ -108,7 +109,7 @@ export function describeDraw(node: StoredDraw, project: ProjectDocument): string
 function boundText(bound: StoredAskBound, counter: Counter | undefined, project: ProjectDocument): string {
     return bound.type === 'amount'
         ? writtenAmount(bound.amount, counter ?? {})
-        : `{${project.counters.find(candidate => candidate.id === bound.counterId)?.name ?? '?'}}`
+        : `{${nameOf(project.counters, bound.counterId)}}`
 }
 
 /** `ask number: Bet = 10, from 1 to {Money}`, as the tag is written. */
@@ -182,5 +183,5 @@ export function describeUnset(
 
     return valueId === null
         ? `${decision?.name ?? '?'}${words.colon}${words.none}`
-        : `${decision?.name ?? '?'}${words.colon}${words.noMore(decision?.values.find(value => value.id === valueId)?.name ?? '?')}`
+        : `${decision?.name ?? '?'}${words.colon}${words.noMore(nameOf(decision?.values, valueId))}`
 }

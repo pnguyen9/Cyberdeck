@@ -23,8 +23,8 @@ import {
     uncountedEndingIds,
 } from '../src/index'
 import { monospaceLayout } from './monospaceLayout'
-import { required } from '../src/required'
-import { omit } from '../src/omit'
+import { required } from '../src/shared/required'
+import { omit } from '../src/shared/omit'
 
 const STORY = [
     '# One',

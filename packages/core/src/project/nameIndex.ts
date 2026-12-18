@@ -5,7 +5,7 @@ import { decisionChoosingPicture } from '../format/valueTags'
 import { isPropertyAlone } from '../format/textStyles'
 import { storyboardEntries } from '../storyboard/storyboard'
 import type { StoryWords } from '../storyboard/storyWords'
-import { required } from '../required'
+import { required } from '../shared/required'
 import { nameKey, recordNodeUses, useRecorders, type IndexedName, type NameKind } from './nameUses'
 
 export type { IndexedName, NameKind, NameUse, UseRole } from './nameUses'
@@ -137,7 +137,7 @@ export function placeLabels(
 }
 
 /**
- * Says where a place is, such as `Chapter 2 — Rooftop · page 7a`, or the chapter alone for its
+ * Says where a place is, such as `Rooftop · page 7a`, or the chapter alone for its
  * `[only if]`. The labels of a chapter are made the first time one of its places is asked for.
  */
 export function placeDescriber(
@@ -165,7 +165,7 @@ export function placeDescriber(
     }
 }
 
-/** `Chapter 2 — Rooftop`, `Scene: Caught`, `Untitled chapter`. */
+/** `Rooftop`, `Scene: Caught`, `Untitled chapter`: the chapter's title, a scene's with its label. */
 function documentLabel(document: ChapterDocument, project: ProjectDocument, words: StoryWords): string {
     return project.sceneOrder.includes(document.id) ? words.scene(document.title ?? '') : document.title ?? words.untitledChapter
 }

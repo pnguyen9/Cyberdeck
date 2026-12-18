@@ -7,9 +7,9 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./addresses": "./src/projectAddresses.ts",
+    "./addresses": "./src/shared/projectAddresses.ts",
     "./mediaTypes": "./src/archive/mediaTypes.ts",
-    "./isOneOf": "./src/isOneOf.ts"
+    "./isOneOf": "./src/shared/isOneOf.ts"
   },
   "scripts": {
     "test": "vitest run",

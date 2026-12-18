@@ -1,5 +1,5 @@
 import { MAXIMUM_COUNTER_DECIMALS } from './counterNumbers'
-import { isRecord } from '../jsonValues'
+import { isRecord } from '../shared/jsonValues'
 
 /**
  * Checks documents that come from outside (a downloaded game) before anything uses them: every

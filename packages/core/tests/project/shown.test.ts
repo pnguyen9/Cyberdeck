@@ -16,8 +16,8 @@ import {
 import { monospaceLayout } from '../monospaceLayout'
 import { englishStoryWords } from '../englishStoryWords'
 import { storyFromText } from '../runtime/storyFromText'
-import { required } from '../../src/required'
-import { omit } from '../../src/omit'
+import { required } from '../../src/shared/required'
+import { omit } from '../../src/shared/omit'
 
 const STORY = [
     '[decision multi: Bag = Key | Lamp]',

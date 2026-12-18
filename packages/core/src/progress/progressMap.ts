@@ -6,7 +6,7 @@ import { stateFromSave, type SaveData } from '../saves/saveData'
 import { valuesReader } from '../runtime/storyValues'
 import type { ProgressData, ProgressPoint, ProgressTarget } from './progress'
 import { choicesOf } from './testedValues'
-import { required } from '../required'
+import { required } from '../shared/required'
 
 /**
  * The map of what a profile has explored, laid out left to right: each point one column after the

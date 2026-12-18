@@ -1,5 +1,5 @@
 import type { StyleProperty } from './textStyles'
-import { omit } from '../omit'
+import { omit } from '../shared/omit'
 import {
     DEFAULT_POSITION_PRESETS,
     DEFAULT_STAGE_DEFAULTS,

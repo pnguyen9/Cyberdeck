@@ -12,9 +12,9 @@ import type {
 } from '../format/storyFormat'
 import { normalizeName } from '../format/names'
 import { givenName } from '../format/textValues'
-import { withoutEntry } from '../omit'
+import { withoutEntry } from '../shared/omit'
 import { savedAmount, unitsFromText, wholeAmount, writtenAmount } from '../format/counterNumbers'
-import { required } from '../required'
+import { required } from '../shared/required'
 import { drawFrom } from './chance'
 import type { NameState, PlayerSnapshot } from './playerSnapshot'
 

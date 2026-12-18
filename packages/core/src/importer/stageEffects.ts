@@ -1,7 +1,7 @@
 import type { FadeColor, FlashColor, ShakeStrength, TintName } from '../format/storyFormat'
 import type { StageHandler } from './stageInstruction'
 import { readEffectWords } from './stageWords'
-import { isOneOf } from '../isOneOf'
+import { isOneOf } from '../shared/isOneOf'
 
 const SHAKE_STRENGTHS: readonly ShakeStrength[] = ['light', 'strong']
 const FLASH_COLORS: readonly FlashColor[] = ['white', 'red', 'black']

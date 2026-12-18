@@ -6,7 +6,8 @@ import { valuesReader } from '../runtime/storyValues'
 import type { Facing, FadeColor, GaugeColor, GaugePlace, StoredAskBound, TintName } from '../format/storyFormat'
 import { flattenStoredNodes } from '../format/storyNodes'
 import type { PlayableStory } from '../runtime/playableStory'
-import { drawsNumbers, type SeedSource } from '../runtime/chance'
+import { drawsNumbers } from '../format/drawsNumbers'
+import type { SeedSource } from '../runtime/chance'
 import { chaptersInOrder } from '../runtime/playableStory'
 import {
     EMPTY_STAGE,
@@ -17,8 +18,8 @@ import {
 import type { RuntimeState } from '../runtime/runtimeState'
 import type { LastingValues } from '../runtime/profileValues'
 import type { CounterState, DecisionState, NameState } from '../runtime/playerSnapshot'
-import { required } from '../required'
-import { withoutEntry } from '../omit'
+import { required } from '../shared/required'
+import { withoutEntry } from '../shared/omit'
 
 /**
  * A save file: plain JSON a player can read, with names wherever a person might look. Editing it is
