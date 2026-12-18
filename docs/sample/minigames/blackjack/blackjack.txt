@@ -60,7 +60,7 @@ Welcome to the table. You have {Money} dollars to play with; the journal (J) kee
 [if: Rules is Read]
 Get closer to 21 than the dealer, without going over. Number cards count their number; jacks, queens and kings 10; an ace 11, or 1 when 11 would take you over.
 You and the dealer get two cards each; one of the dealer's stays face down. Hit to take a card, stand to keep your hand. Double down on your first two cards: double the bet, take exactly one more card. Five cards without going over 21 win at once: a five-card Charlie.
-The dealer draws until 17 or more. Beat the dealer and you win as much as you bet; an ace and a ten-value card as your first two cards make a blackjack, paid 3 to 2. A tie gives your bet back.
+The dealer draws until 17 or more. Beat the dealer and you win as much as you bet; an ace and a ten-value card as your first two cards make a blackjack, paid 3 to 2, and beats any other 21. A tie gives your bet back.
 [end]
 [choice: Shoe]
 > One deck = One
@@ -188,6 +188,9 @@ The dealer busts with {Dealer}. You win!
 [sound: win]
 {Player} against {Dealer}: you win!
 [add: Money {Bet} * 2]
+[else if: Player is 21 and Dealer is 21 and DealerCards is 2]
+[sound: lose]
+21 each, but the dealer's is a blackjack, which beats any other 21: the dealer wins.
 [else if: Player is {Dealer}]
 {Player} each: a tie. Your bet comes back.
 [add: Money {Bet}]
