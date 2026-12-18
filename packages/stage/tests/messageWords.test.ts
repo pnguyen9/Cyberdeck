@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
-import { useCompiledMessages } from '../src/i18n/compiledMessages'
+import { messagesOf } from '../src/i18n/compiledMessages'
 import type { Locale } from '../src/i18n/locale'
 import { aroundValue, code, styledMessage, wordsFor } from '../src/i18n/messageWords'
 
@@ -41,13 +41,19 @@ describe('aroundValue', () => {
     })
 })
 
-describe('useCompiledMessages', () => {
+describe('messagesOf', () => {
+    const compiled = messagesOf({ en: { messages: { title: 'Library' } }, fr: { messages: { title: 'Bibliothèque' } } })
+
     it('gives the messages of the language chosen, following it as it changes', () => {
         const locale = ref<Locale>('en')
-        const messages = useCompiledMessages({ en: { messages: { title: 'Library' } }, fr: { messages: { title: 'Bibliothèque' } } }, locale)
+        const messages = compiled.useMessages(locale)
 
         expect(messages.value.title).toBe('Library')
         locale.value = 'fr'
         expect(messages.value.title).toBe('Bibliothèque')
+    })
+
+    it('gives the messages of a language, for code outside a component', () => {
+        expect(compiled.messagesIn('fr').title).toBe('Bibliothèque')
     })
 })

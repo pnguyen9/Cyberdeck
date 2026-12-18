@@ -19,11 +19,4 @@ describe('the guide', () => {
 
         assert.deepEqual(published, ['index.html', 'guide.md', 'images/cast.png'])
     })
-
-    it('describes every English message, for whoever words it in another language', () => {
-        const english = JSON.parse(readFileSync(join(repositoryRoot, guideFolder, 'messages', 'en.json'), 'utf8'))
-        const keys = Object.keys(english)
-
-        assert.deepEqual(keys.filter(key => !key.startsWith('@') && !keys.includes(`@${key}`)), [])
-    })
 })

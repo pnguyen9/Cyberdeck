@@ -6,11 +6,15 @@
 
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join, sep } from 'node:path'
-import type { MessageSource } from './compileMessages.ts'
+import { LOCALES } from '@cyberdeck/stage/locales'
+import type { Languages, MessageSource } from './compileMessages.ts'
 import type { GeneratedModule } from './emitMessages.ts'
 
 /** The language whose file sets the keys, the parameters and the `Messages` type. */
 export const sourceLanguage = 'en'
+
+/** English sets the keys; a file may be in any language the applications speak. */
+export const languageSetting: Languages = { source: sourceLanguage, spoken: LOCALES }
 
 /** The folder of a package's message files, below the package's folder. */
 const messagesFolder = 'messages'

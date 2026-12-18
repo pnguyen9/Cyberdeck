@@ -29,7 +29,6 @@ import {
     randomSeed,
     provideApp,
     provideLocale,
-    useCompiledMessages,
     removeSplash,
     SettingsScreen,
     useKeyboardLayout,
@@ -37,7 +36,7 @@ import {
     wantsLessMotion,
 } from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, provide, watchEffect } from 'vue'
-import { datajackLanguages } from './i18n/messages'
+import { datajackLanguages, useDatajackMessages } from './i18n/messages'
 import { createLanguageChoice } from './profiles/profileLanguage'
 import { createDesktopLibraryStorage } from './platform/desktopLibraryStorage'
 import { builtInSamples } from './library/builtInSamples'
@@ -142,7 +141,7 @@ const { profile, entering, isLoading, saveStore, openLast, choose, switchProfile
  */
 const languageChoice = createLanguageChoice(createStorageLanguageChoices(() => window.localStorage), () => profile.value?.id ?? null)
 const locale = computed(() => localeOfChoice(languageChoice.value, page.system.languages))
-const messages = useCompiledMessages(datajackLanguages, locale)
+const messages = useDatajackMessages(locale)
 
 provideLocale(locale)
 watchEffect(() => {

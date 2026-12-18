@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { compileMessages, type MessageSource } from '../src/compileMessages'
-import { typeModuleName, type Emission, type GeneratedModule } from '../src/emitMessages'
+import { compileMessages, type Languages, type MessageSource } from '../src/compileMessages'
+import { languagesModuleName, typeModuleName, type Emission, type GeneratedModule } from '../src/emitMessages'
 
 const english = {
     '@area': 'An area.',
@@ -22,17 +22,24 @@ const french = {
     'area.eye': 'Œil {eye, select, left {gauche} other {droit}}',
     'area.empty': '{eye, select, left {} other {}}',
 }
-const source = (path: string, messages: object): MessageSource => ({ path, text: JSON.stringify(messages) })
+/** The messages with a description for each message that has none, as the source language must give. */
+const described = (messages: object): object => ({
+    ...messages,
+    ...Object.fromEntries(Object.keys(messages).filter((key) => !key.startsWith('@') && !(`@${key}` in messages)).map((key) => [`@${key}`, 'Words.'])),
+})
+/** A message file, described when it is the source language's. */
+const source = (path: string, messages: object): MessageSource => ({ path, text: JSON.stringify(path.endsWith('/en.json') ? described(messages) : messages) })
 const emission = (sections: readonly string[] = []): Emission => ({ sections, messageFormatModule: '@cyberdeck/stage/messageFormat' })
+const languages: Languages = { source: 'en', spoken: ['en', 'fr'] }
 
 const compiled = (sources: readonly MessageSource[], sections: readonly string[] = []): GeneratedModule[] => {
-    const result = compileMessages(sources, 'en', emission(sections))
+    const result = compileMessages(sources, languages, emission(sections))
 
     if (!result.ok) throw new Error(result.problems.join('\n'))
     return result.value
 }
 const problemsOf = (sources: readonly MessageSource[], sections: readonly string[] = []): readonly string[] => {
-    const result = compileMessages(sources, 'en', emission(sections))
+    const result = compileMessages(sources, languages, emission(sections))
 
     return result.ok ? [] : result.problems
 }
@@ -47,15 +54,21 @@ describe('compileMessages', () => {
             [
                 '    /** An area. */',
                 '    readonly area: {',
+                '        /** Words. */',
                 '        readonly title: string',
                 '        readonly codes: {',
+                '            /** Words. */',
                 '            readonly "up-left": string',
+                '            /** Words. */',
                 '            readonly 0: string',
                 '        }',
+                '        /** Words. */',
                 '        readonly count: (parameters: { readonly count: number; readonly place: string | number }) => string',
+                '        /** Words. */',
                 '        readonly rank: (parameters: { readonly place: number }) => string',
                 '        /** An eye, by code. */',
                 '        readonly eye: (parameters: { readonly eye: "left" | "right" }) => string',
+                '        /** Words. */',
                 '        readonly empty: (parameters: { readonly eye: "left" }) => string',
                 '    }',
             ].join('\n'),
@@ -65,7 +78,7 @@ describe('compileMessages', () => {
     it('writes each language as plain code in a folder of its own, importing the runtime it names', () => {
         const modules = compiled([source('messages/en.json', english), source('messages/fr.json', french)])
 
-        expect(modules.map((module) => module.fileName)).toEqual([typeModuleName, 'en/messages.ts', 'fr/messages.ts'])
+        expect(modules.map((module) => module.fileName)).toEqual([typeModuleName, 'en/messages.ts', 'fr/messages.ts', languagesModuleName])
         const englishModule = modules[1]?.content ?? ''
 
         expect(englishModule).toContain("import { plural, select } from '@cyberdeck/stage/messageFormat'")
@@ -78,7 +91,14 @@ describe('compileMessages', () => {
         const pageSource = { ...english, 'notes.title': 'Notes' }
         const modules = compiled([source('messages/en.json', pageSource), source('messages/fr.json', { ...french, 'notes.title': 'Notes' })], ['area'])
 
-        expect(modules.map((module) => module.fileName)).toEqual([typeModuleName, 'en/messages.ts', 'en/area.ts', 'fr/messages.ts', 'fr/area.ts'])
+        expect(modules.map((module) => module.fileName)).toEqual([
+            typeModuleName,
+            'en/messages.ts',
+            'en/area.ts',
+            'fr/messages.ts',
+            'fr/area.ts',
+            languagesModuleName,
+        ])
         const [types, englishModule, englishArea] = modules
 
         expect(types?.content).toContain("export type MessageSection = 'area'")
@@ -116,7 +136,7 @@ describe('compileMessages', () => {
             source('messages/en.json', { 'area.press': 'Press <kbd>Enter</kbd>' }),
             source('messages/fr.json', { 'area.press': 'Appuyez sur <kbd>Entrée</kbd>' }),
         ]
-        const result = compileMessages(sources, 'en', { ...emission(), tagged: true })
+        const result = compileMessages(sources, languages, { ...emission(), tagged: true })
         const modules = result.ok ? result.value : []
 
         expect(modules.find((module) => module.fileName === 'fr/messages.ts')?.content).toContain('press: "Appuyez sur <kbd>Entrée</kbd>",')
@@ -133,8 +153,6 @@ describe('compileMessages', () => {
 
     it.each([
         ['a missing source language', [source('messages/fr.json', french)], 'There is no message file for the source language, en'],
-        ['two files of one language', [source('messages/en.json', english), source('other/en.json', english)], 'There are two message files for en'],
-        ['an unreadable file', [source('messages/en.json', english), source('messages/fr.json', [])], 'messages/fr.json must hold one JSON object'],
         [
             'a message that does not parse',
             [source('messages/en.json', { 'area.title': '{oops' })],
@@ -200,5 +218,36 @@ describe('compileMessages', () => {
         ],
     ])('rejects %s', (_case, sources, problem) => {
         expect(problemsOf(sources).some((found) => found.includes(problem))).toBe(true)
+    })
+})
+
+describe('compileMessages, across languages', () => {
+    it.each([
+        [
+            'a message the source language leaves undescribed',
+            [{ path: 'messages/en.json', text: JSON.stringify({ '@area.title': 'A title.', 'area.title': 'Files', 'area.named': 'For {name}' }) }],
+            'messages/en.json "area.named" has no "@area.named" description',
+        ],
+        [
+            'a file in a language the applications don\'t speak',
+            [source('messages/en.json', english), source('messages/de.json', french)],
+            'messages/de.json is in de, which the applications don\'t speak',
+        ],
+        ['two files of one language', [source('messages/en.json', english), source('other/en.json', english)], 'There are two message files for en'],
+        ['an unreadable file', [source('messages/en.json', english), source('messages/fr.json', [])], 'messages/fr.json must hold one JSON object'],
+    ])('rejects %s', (_case, sources, problem) => {
+        expect(problemsOf(sources).some((found) => found.includes(problem))).toBe(true)
+    })
+
+    it('gathers every language\'s module by its code, importing with the extension the package resolves', () => {
+        const sources = [source('messages/en.json', english), source('messages/fr.json', french)]
+        const gathered = compiled(sources).at(-1)
+        const withExtension = compileMessages(sources, languages, { ...emission(), importExtension: '.js' })
+        const gatheredWithExtension = withExtension.ok ? withExtension.value.at(-1)?.content : ''
+
+        expect(gathered?.content).toContain("import * as en from '../en/messages'\nimport * as fr from '../fr/messages'")
+        expect(gathered?.content).toContain('export const languages = { en, fr }')
+        expect(gatheredWithExtension).toContain("import * as fr from '../fr/messages.js'")
+        expect(withExtension.ok ? withExtension.value[1]?.content : '').toContain("from '../messageTypes.js'")
     })
 })

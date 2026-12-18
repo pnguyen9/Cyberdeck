@@ -9,7 +9,8 @@
  * which the language's module loads on demand.
  *
  * The type module sits at the top of the generated folder and every language module in the language's folder below
- * it, so the folders import one way only: a language's modules import the types, never the other way round.
+ * it, so the folders import one way only: a language's modules import the types, never the other way round. The
+ * languages module, in a folder of its own above the languages', gathers them by language code.
  */
 
 import { numberSegment } from './messageFile.ts'
@@ -35,6 +36,11 @@ export interface Emission {
      * does; an application's messages are plain text, and its views add any markup.
      */
     readonly tagged?: boolean
+    /**
+     * What the generated modules end their relative imports with: nothing for a bundler, `.js` for a package that
+     * TypeScript resolves as Node does, such as Electron's main process, `.ts` for modules Node imports directly.
+     */
+    readonly importExtension?: '' | '.js' | '.ts'
 }
 
 export const typeModuleName = 'messageTypes.ts'
@@ -211,7 +217,8 @@ const languageSetting: ModuleSetting = { typeNames: ['SectionLoaders', 'SharedMe
 const sectionSetting: ModuleSetting = { typeNames: ['Messages'], formatsCounts: false }
 
 /** The code wording the messages of `group` (keys below `path`) in `language`, for a module set up as `setting` says. */
-function valueCodeOf(group: Group, path: string, language: string, messageFormatModule: string, setting: ModuleSetting): ValueCode {
+function valueCodeOf(group: Group, path: string, language: string, emission: Emission, setting: ModuleSetting): ValueCode {
+    const { messageFormatModule, importExtension = '' } = emission
     const needs: Needs = { numbers: setting.formatsCounts, cardinal: false, ordinal: false, select: false }
     const leaf = (message: ParsedMessage): string =>
         message.parameters.size === 0 ? expressionOf(message.parts, needs) : `(parameters) => ${expressionOf(message.parts, needs)}`
@@ -221,7 +228,7 @@ function valueCodeOf(group: Group, path: string, language: string, messageFormat
     const locale = JSON.stringify(language)
     const imports = [
         ...(runtime.length > 0 ? [`import { ${runtime.join(', ')} } from '${messageFormatModule}'`] : []),
-        `import type { ${setting.typeNames.join(', ')} } from '../${typeModuleName.replace(/\.ts$/, '')}'`,
+        `import type { ${setting.typeNames.join(', ')} } from '../${typeModuleName.replace(/\.ts$/, '')}${importExtension}'`,
     ]
     const formatters = [
         ...(needs.cardinal ? [`const cardinal = new Intl.PluralRules(${locale})`] : []),
@@ -251,8 +258,9 @@ export function languageModules(path: string, language: string, messages: Readon
         else shared.entries.set(segment, entry)
     }
 
-    const { preamble, lines } = valueCodeOf(shared, '', language, emission.messageFormatModule, languageSetting)
-    const loaders = sections.map(([section]) => `${indentOf(1)}${section}: async () => (await import('./${section}')).${section},`)
+    const { preamble, lines } = valueCodeOf(shared, '', language, emission, languageSetting)
+    const extension = emission.importExtension ?? ''
+    const loaders = sections.map(([section]) => `${indentOf(1)}${section}: async () => (await import('./${section}${extension}')).${section},`)
     const formatCount = `${indentOf(1)}formatCount: (count) => numbers.format(count),`
     const content = [
         header(path),
@@ -270,7 +278,7 @@ export function languageModules(path: string, language: string, messages: Readon
 
 /** The module of one section in one language. */
 function sectionModule(path: string, language: string, section: string, group: Group, emission: Emission): GeneratedModule {
-    const { preamble, lines } = valueCodeOf(group, section, language, emission.messageFormatModule, sectionSetting)
+    const { preamble, lines } = valueCodeOf(group, section, language, emission, sectionSetting)
     const content = [
         header(path),
         preamble,
@@ -285,3 +293,21 @@ function sectionModule(path: string, language: string, section: string, group: G
 /** The top-level groups of `messages`, in the order their first key is written. */
 export const topGroupsOf = (messages: ReadonlyMap<string, ParsedMessage>): string[] =>
     [...groupOf(messages).entries].flatMap(([segment, entry]) => (isGroup(entry) ? [segment] : []))
+
+/** The file gathering every language's module, in a folder above the languages' own. */
+export const languagesModuleName = 'languages/index.ts'
+
+/** The module exporting `languages`, each language's module by its code, for every language with a message file. */
+export function languagesModule(sourcePath: string, languages: readonly string[], emission: Emission): GeneratedModule {
+    const imports = languages.map((language) => `import * as ${language} from '../${language}/${languageModuleName}${emission.importExtension ?? ''}'`)
+    const content = [
+        `// Generated by \`npm run messages\` from the message files in ${sourcePath.slice(0, sourcePath.lastIndexOf('/') + 1)}. Add or remove one and run it again.\n`,
+        ...imports,
+        '',
+        '/** Each language\'s messages and section loaders, by the code its message file is named after. */',
+        `export const languages = { ${languages.join(', ')} }`,
+        '',
+    ].join('\n')
+
+    return { fileName: languagesModuleName, content }
+}

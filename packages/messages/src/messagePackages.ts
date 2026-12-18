@@ -7,7 +7,7 @@
 import { compileMessages } from './compileMessages.ts'
 import type { Emission, GeneratedModule } from './emitMessages.ts'
 import type { Checked } from './messageFile.ts'
-import { hasMessages, packageGeneratedFolder, readMessageSources, sourceLanguage } from './messageFolders.ts'
+import { hasMessages, languageSetting, packageGeneratedFolder, readMessageSources } from './messageFolders.ts'
 
 export interface MessagePackage extends Emission {
     /** The package's folder, relative to the repository root, holding its `messages/`. */
@@ -51,6 +51,7 @@ export const guideMessages: MessagePackage = {
     sections: [],
     messageFormatModule: stageMessageFormat,
     tagged: true,
+    importExtension: '.ts',
 }
 
 /** Every folder `npm run messages` compiles. */
@@ -63,5 +64,5 @@ export const generatedFolderOf = (messagePackage: MessagePackage): string =>
 /** The modules the message files of `messagePackage` compile to, or null while it has none. */
 export function compilePackage(root: string, messagePackage: MessagePackage): Checked<GeneratedModule[]> | null {
     if (!hasMessages(root, messagePackage.folder)) return null
-    return compileMessages(readMessageSources(root, messagePackage.folder), sourceLanguage, messagePackage)
+    return compileMessages(readMessageSources(root, messagePackage.folder), languageSetting, messagePackage)
 }

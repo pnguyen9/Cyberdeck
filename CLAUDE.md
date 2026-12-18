@@ -134,8 +134,15 @@ both match.
 - `packages/<package>/src/i18n/generated/` is compiled from `packages/<package>/messages/<language>.json`: never edit
   it by hand. `npm run messages` compiles every package (`packages/messages/src/messagePackages.ts` lists them, with
   the sections each loads on demand); a unit test fails while any committed output is stale. English is the source:
-  its file sets the keys, the parameters and the `Messages` type, and its `"@key"` descriptions become doc comments.
-  Messages are ICU MessageFormat with named parameters and CLDR plurals.
+  its file sets the keys, the parameters and the `Messages` type, and its `"@key"` descriptions, one for every
+  message (the compiler refuses a message without), become doc comments. Messages are ICU MessageFormat with named
+  parameters and CLDR plurals. Beside the language folders, `generated/languages/` gathers every language's module by
+  its code; the package's `src/i18n/messages.ts` reads it through stage's `messagesOf`.
+- Adding a language: its code in `LOCALES` (stage's `src/i18n/locales.ts`), and its `messages/<code>.json` in every
+  package with a `messages/` folder (the guide's `docs/guide/messages/` only once its translation is asked for: it
+  builds a page per language it has a file for), then `npm run messages`. The compiler refuses a message file for a code missing
+  from `LOCALES`, and the typecheck fails while a package lacks the file of a code listed there, then names each table
+  written per language (list formats, story words), which take the new language too.
 
 ## French text
 

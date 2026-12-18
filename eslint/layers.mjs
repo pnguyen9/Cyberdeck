@@ -63,18 +63,22 @@ const WRITTEN_LAYERS = {
     datajack: [['model'], ['i18n', 'ports'], ['components'], ['profiles'], ['library', 'play'], ['platform']],
 }
 
+/** The folder of the generated module gathering every language's, above the languages' own folders. */
+const GATHERED_LANGUAGES = 'languages'
+
 /**
  * The folders `npm run messages` writes in a package's `src/i18n/generated/`: the `Messages` type at the top, under a
- * folder per language whose modules import it, both under the `i18n/` that reads them. Stage's language modules also
- * import `shared/messageFormat.ts`, so `shared/` sits below them.
+ * folder per language whose modules import it, under the `languages/` folder gathering them, all under the `i18n/`
+ * that reads them. Stage's language modules also import `shared/messageFormat.ts`, so `shared/` sits below them.
  */
 function generatedMessageLayers(packageName) {
     const generated = path.join(repositoryRoot, 'packages', packageName, 'src', 'i18n', 'generated')
-    const languageFolders = fs.existsSync(generated)
-        ? fs.readdirSync(generated, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => `i18n/generated/${entry.name}`)
+    const folders = fs.existsSync(generated)
+        ? fs.readdirSync(generated, { withFileTypes: true }).filter((entry) => entry.isDirectory()).map((entry) => entry.name)
         : []
+    const languageFolders = folders.filter((folder) => folder !== GATHERED_LANGUAGES).map((folder) => `i18n/generated/${folder}`)
 
-    return [['i18n/generated'], languageFolders]
+    return [['i18n/generated'], languageFolders, [`i18n/generated/${GATHERED_LANGUAGES}`]]
 }
 
 /** Each package's layers with the generated message folders placed under the layer holding `i18n/`. */

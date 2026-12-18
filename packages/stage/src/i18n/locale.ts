@@ -1,9 +1,8 @@
 import { inject, provide, ref, type InjectionKey, type Ref } from 'vue'
 import { isOneOf } from '@cyberdeck/core'
+import { LOCALES, type Locale } from './locales'
 
-/** The languages Cyberdeck and Datajack are written in. Another is one more message file, `messages/<language>.json`, per package. */
-export const LOCALES = ['en', 'fr'] as const
-export type Locale = typeof LOCALES[number]
+export { LOCALES, type Locale }
 
 /** A language chosen, or the system's. */
 export type LanguageChoice = Locale | 'system'

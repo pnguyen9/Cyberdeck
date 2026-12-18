@@ -12,6 +12,8 @@
     "./archiveMessages": "./src/i18n/archiveSentences.ts",
     "./saveSlots": "./src/shared/saveSlots.ts",
     "./messageFormat": "./src/shared/messageFormat.ts",
+    "./locales": "./src/i18n/locales.ts",
+    "./compiledMessages": "./src/i18n/compiledMessages.ts",
     "./samples": "./src/app/samples.ts",
     "./testing": "./tests/testing.ts"
   },

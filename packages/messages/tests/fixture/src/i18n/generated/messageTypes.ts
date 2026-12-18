@@ -6,17 +6,22 @@ export interface Messages {
     readonly formatCount: (count: number) => string
     /** The shelf of games. */
     readonly library: {
+        /** The shelf's heading. */
         readonly title: string
         /** Shown once files are dropped on the shelf. */
         readonly filesAdded: (parameters: { readonly count: number; readonly shelf: string | number }) => string
+        /** A game's place on the shelf. */
         readonly rank: (parameters: { readonly place: number }) => string
         readonly sortNames: {
+            /** Sorts the games by when they were last played. */
             readonly "last-played": string
         }
     }
     /** A section loaded on demand. */
     readonly notes: {
+        /** The notes' heading. */
         readonly heading: string
+        /** A page of the notes, by its side. */
         readonly side: (parameters: { readonly side: "left" | "right" }) => string
     }
 }

@@ -1,14 +1,16 @@
 /**
  * Compiles a package's message files, one per language, into the TypeScript modules under its `src/i18n/generated/`.
- * The source language decides the keys, the parameters and the `Messages` type; every other language must have
- * exactly its keys, with the same parameters. Used by `npm run messages` and by the test that keeps the committed
- * modules in step with the files; the applications only import the generated modules.
+ * The source language decides the keys, the parameters and the `Messages` type, and describes every message; every
+ * other language must have exactly its keys, with the same parameters, and be one the applications speak. Used by
+ * `npm run messages` and by the test that keeps the committed modules in step with the files; the applications only
+ * import the generated modules.
  */
 
 import {
     identifier,
     languageModuleName,
     languageModules,
+    languagesModule,
     topGroupsOf,
     typeModule,
     typeModuleName,
@@ -114,6 +116,9 @@ function translationProblems(file: MessageFile, translated: ReadonlyMap<string, 
     return problems
 }
 
+/** The keys of the source language's messages that have no `"@key"` description of their own. */
+const undescribedKeys = (file: MessageFile): string[] => [...file.messages.keys()].filter((key) => !file.descriptions.has(key))
+
 /** Why `section` can't be compiled to a module of its own, or null. */
 function sectionProblem(section: string, groups: readonly string[]): string | null {
     if (!groups.includes(section)) return `has no group "${section}" to compile as a section`
@@ -124,19 +129,29 @@ function sectionProblem(section: string, groups: readonly string[]): string | nu
     return null
 }
 
+/** The languages a package's message files may be written in. */
+export interface Languages {
+    /** The language whose file sets the keys, the parameters and the `Messages` type. */
+    readonly source: string
+    /** Every language the applications speak: a message file for another one is refused. */
+    readonly spoken: readonly string[]
+}
+
 /**
- * The generated modules for `sources`, the file of `sourceLanguage` among them, or every problem found. Each of the
- * emission's sections, a top-level group of the source language, compiles to a module of its own per language.
+ * The generated modules for `sources`, the file of the source language among them, or every problem found. Each of
+ * the emission's sections, a top-level group of the source language, compiles to a module of its own per language.
  */
-export function compileMessages(sources: readonly MessageSource[], sourceLanguage: string, emission: Emission): Checked<GeneratedModule[]> {
+export function compileMessages(sources: readonly MessageSource[], languageSetting: Languages, emission: Emission): Checked<GeneratedModule[]> {
     const problems: string[] = []
     const files: MessageFile[] = []
+    const sourceLanguage = languageSetting.source
 
     for (const { path, text } of sources) {
         const read = readMessageFile(path, text)
 
-        if (read.ok) files.push(read.value)
-        else problems.push(...read.problems)
+        if (!read.ok) problems.push(...read.problems)
+        else if (languageSetting.spoken.includes(read.value.language)) files.push(read.value)
+        else problems.push(`${path} is in ${read.value.language}, which the applications don't speak: add it to stage's LOCALES first`)
     }
     const languages = files.map((file) => file.language)
     const repeated = languages.find((language, languageIndex) => languages.indexOf(language) !== languageIndex)
@@ -151,6 +166,10 @@ export function compileMessages(sources: readonly MessageSource[], sourceLanguag
 
     const tagged = emission.tagged ?? false
     const source = parsedMessages(sourceFile, problems, tagged)
+
+    for (const key of undescribedKeys(sourceFile)) {
+        problems.push(`${sourceFile.path} "${key}" has no "@${key}" description for whoever words it in another language`)
+    }
     const groups = topGroupsOf(source)
 
     for (const section of emission.sections) {
@@ -175,5 +194,6 @@ export function compileMessages(sources: readonly MessageSource[], sourceLanguag
 
         modules.push(...languageModules(file.path, file.language, ordered, { ...emission, sections: sectionsInFileOrder }))
     }
+    modules.push(languagesModule(sourceFile.path, files.map((file) => file.language).sort(), emission))
     return problems.length > 0 ? { ok: false, problems } : { ok: true, value: modules }
 }

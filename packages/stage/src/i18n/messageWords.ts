@@ -4,8 +4,9 @@
  */
 
 /**
- * The words `record` holds for `key`, read as its own property so no key can reach the prototype. Script code picks
- * the word for a code through this function; templates index the group directly with a key of its typed union.
+ * The words `record` holds for `key`, read as its own property so no key can reach the prototype: for codes not
+ * narrowed to the key union, such as a string read from a file. Code and templates holding a key of the group's typed
+ * union index the group directly.
  */
 export function wordsFor<Key extends string>(record: Readonly<Record<Key, string>>, key: Key): string {
     return Object.hasOwn(record, key) ? record[key] : key
