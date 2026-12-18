@@ -168,6 +168,20 @@ describe('story level', () => {
         expect(storyLevel.removingId.value).toBeNull()
     })
 
+    it('says the definitions a chapter declares move to Definitions when it is removed', async () => {
+        const { storyLevel, model, idOf } = await storyLevelOver(`# The Letter
+[decision: Confession = Accept | Refuse]
+Marie opens the letter.
+# Epilogue
+The end.`)
+
+        storyLevel.pick(idOf('The Letter'))
+        expect(storyLevel.movedNote.value).toBe('What it declares, Confession, stays declared: it moves to Definitions.')
+        storyLevel.askRemove()
+        await storyLevel.confirmRemove()
+        expect(model.message.value).toBe('The Letter was removed. Confession is now in Definitions. Ctrl+Z puts it back.')
+    })
+
     it('renames a scene only to a name no other scene has', async () => {
         const { storyLevel, model, idOf } = await storyLevelOver('# One\n[play: Dream]\n# Scene: Dream\nA dream.')
         const scene = model.scenes.value[0]

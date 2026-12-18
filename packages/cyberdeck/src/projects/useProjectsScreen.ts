@@ -95,8 +95,7 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
 
         return { project, details, deleteQuestion }
     }))
-    const eraseQuestion = computed(() =>
-        `${messages().confirmErase} ${projectsFolder.value === null ? messages().confirmEraseBrowser : messages().confirmEraseFolders}`)
+    const eraseQuestion = computed(() => messages().eraseQuestion(projectsFolder.value !== null))
     const sampleButtonLabel = (sampleId: string) => loadingSampleId.value === sampleId ? messages().loadingSample : messages().startFromSample
 
     /** Counts what the author started: a sample that finishes loading after another start, or after leaving, opens nothing. */

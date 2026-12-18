@@ -110,7 +110,7 @@ describe('projects screen', () => {
         }
         expect(screen.message.value).toBe('The saves of the previews of Rain were erased.')
         screen.askEraseAll()
-        expect(screen.eraseQuestion.value).toBe(`${projectsMessages.en.confirmErase} ${projectsMessages.en.confirmEraseBrowser}`)
+        expect(screen.eraseQuestion.value).toBe(projectsMessages.en.eraseQuestion(false))
         await screen.eraseAll(true)
         expect(asked).toEqual(['erase:rain:true:false', 'erase all'])
         expect(screen.isConfirmingErase.value).toBe(false)
@@ -190,6 +190,8 @@ describe('projects screen', () => {
         await screen.chooseFolder()
         expect(screen.message.value).toBe('Projects are now kept in /projects.')
         expect(screen.rows.value.map(row => row.project.name)).toEqual(['Rain'])
+        expect(screen.eraseQuestion.value).toBe(projectsMessages.en.eraseQuestion(true))
+        expect(screen.eraseQuestion.value).toContain('Their folders go to the trash')
     })
 
     it('says why the folder could not be chosen', async () => {

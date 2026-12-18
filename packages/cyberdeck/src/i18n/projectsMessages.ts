@@ -41,9 +41,10 @@ const en = {
     openedFromGame: (name: string, chaptersLeftOut: number) => `${name} was rebuilt from the game.${chaptersLeftOut === 0 ? '' : ` The game left out ${chaptersLeftOut === 1 ? 'a chapter' : `${String(chaptersLeftOut)} chapters`}: import ${chaptersLeftOut === 1 ? 'it' : 'them'} to have the whole story.`} Pictures and sounds without a file in the game are waiting for one in Cast & files.`,
     deleted: (name: string) => `${name} was deleted.`,
     eraseAll: 'Erase what Cyberdeck keeps…',
-    confirmErase: 'Erase the saves and progress of the previews, to play the stories from a clean start? Or every project with them?',
-    confirmEraseFolders: 'Their folders go to the trash, from where they can be brought back.',
-    confirmEraseBrowser: 'Download a backup first of any project you may want back.',
+    /** Asks what to erase, and says whether erased projects can be brought back: from the trash for folders, from a backup in the browser. */
+    eraseQuestion: (inFolders: boolean) => `Erase the saves and progress of the previews, to play the stories from a clean start? Or every project with them? ${inFolders
+        ? 'Their folders go to the trash, from where they can be brought back.'
+        : 'Download a backup first of any project you may want back.'}`,
     erasePreviews: 'Erase the preview saves and progress',
     eraseEverything: 'Erase every project too',
     previewsErased: 'The saves and progress of the previews were erased.',
@@ -93,9 +94,9 @@ const fr: ProjectsMessages = {
     openedFromGame: (name, chaptersLeftOut) => `Le projet ${name} a été reconstitué à partir du jeu.${chaptersLeftOut === 0 ? '' : ` Il manquait au jeu ${chaptersLeftOut === 1 ? 'un chapitre' : `${String(chaptersLeftOut)} chapitres`}\u00a0: importez-${chaptersLeftOut === 1 ? 'le' : 'les'} pour avoir toute l’histoire.`} Dans Personnages et fichiers, ajoutez les fichiers des images et des sons que le jeu ne contenait pas.`,
     deleted: name => `${name} a été supprimé.`,
     eraseAll: 'Effacer les données de Cyberdeck…',
-    confirmErase: 'Voulez-vous effacer les sauvegardes et la progression des aperçus, pour rejouer les histoires depuis le début, ou aussi tous les projets\u00a0?',
-    confirmEraseFolders: 'Leurs dossiers seront placés dans la corbeille, d’où vous pourrez les récupérer.',
-    confirmEraseBrowser: 'Téléchargez d’abord une copie de secours des projets dont vous pourriez avoir besoin.',
+    eraseQuestion: inFolders => `Voulez-vous effacer les sauvegardes et la progression des aperçus, pour rejouer les histoires depuis le début, ou aussi tous les projets\u00a0? ${inFolders
+        ? 'Leurs dossiers seront placés dans la corbeille, d’où vous pourrez les récupérer.'
+        : 'Téléchargez d’abord une copie de secours des projets dont vous pourriez avoir besoin.'}`,
     erasePreviews: 'Effacer les sauvegardes et la progression des aperçus',
     eraseEverything: 'Effacer aussi tous les projets',
     previewsErased: 'Les sauvegardes et la progression des aperçus ont été effacées.',
