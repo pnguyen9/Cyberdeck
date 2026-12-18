@@ -132,6 +132,7 @@ Boards cleared, in all: {Cleared}.
 [ending: Done sweeping]
 
 # Scene: Most mines
+
 [set: MostMines = 0]
 [set: Each = 1]
 [loop]
@@ -144,6 +145,7 @@ Boards cleared, in all: {Cleared}.
 [end]
 
 # Scene: New board
+
 [unset: Mine]
 [unset: Shown]
 [unset: RowOf]
@@ -170,6 +172,7 @@ Boards cleared, in all: {Cleared}.
 [add: Safe -{Mines}]
 
 # Scene: Place mines
+
 [unset: Bag]
 [set: Each = 0]
 [loop]
@@ -194,6 +197,7 @@ Boards cleared, in all: {Cleared}.
 [end]
 
 # Scene: Neighbours
+
 [set: Row = {RowOf Here}]
 [set: Column = {ColOf Here}]
 [if: Row > 1 and Column > 1]
@@ -242,6 +246,7 @@ Boards cleared, in all: {Cleared}.
 [end]
 
 # Scene: Visit
+
 [if: Mode is Count and Mine Neighbour is not mine]
 [set: Near = {Mine Neighbour}]
 [add: Near]
@@ -255,6 +260,7 @@ Boards cleared, in all: {Cleared}.
 [end]
 
 # Scene: Open
+
 [set: Shown Here = {Mine Here}]
 [add: Opened]
 [if: Mine Here is 0]
@@ -271,6 +277,7 @@ Boards cleared, in all: {Cleared}.
 [end]
 
 # Scene: Explode
+
 [sound: boom]
 [shake: strong 0.4s]
 [set: Each = 0]
@@ -287,6 +294,7 @@ Boards cleared, in all: {Cleared}.
 Boom! That one was a mine. Look the board over, then pick any cell to choose what comes next.
 
 # Scene: Best time
+
 [if: Level is Beginner]
 [if: Best beginner is 0 or Took < {Best beginner}]
 [set: Best beginner = {Took}]

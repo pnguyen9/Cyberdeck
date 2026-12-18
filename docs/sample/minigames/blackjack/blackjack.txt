@@ -216,6 +216,7 @@ You cash out with {Money} dollars.
 [ending: Cashed out]
 
 # Scene: Draw
+
 [if: Cards size < 1]
 [play: Fill the shoe]
 [end]
@@ -245,6 +246,7 @@ You cash out with {Money} dollars.
 [end]
 
 # Scene: Player card
+
 [play: Draw]
 [add: PlayerCards]
 [add: Player {Points}]
@@ -267,6 +269,7 @@ You cash out with {Money} dollars.
 [end]
 
 # Scene: Dealer card
+
 [play: Draw]
 [add: DealerCards]
 [if: DealerCards is 1]
@@ -300,6 +303,7 @@ You cash out with {Money} dollars.
 [end]
 
 # Scene: Dealer hole
+
 [play: Draw]
 [set: Hole = {Card}]
 [add: DealerCards]
@@ -313,11 +317,13 @@ You cash out with {Money} dollars.
 [enter: d2 back 39.6% slide-from-right 0.4s]
 
 # Scene: Reveal
+
 [sound: flip]
 [d2: {Hole} flip 0.4s wait]
 The dealer turns over the hidden card: {Dealer}.
 
 # Scene: Fill the shoe
+
 [unset: Cards]
 [set: Filled = 0]
 [loop]

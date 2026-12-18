@@ -131,6 +131,7 @@ Pip cheeps goodbye. It will be right here when you come back.
 [ending: See you soon]
 
 # Scene: Bounds
+
 [if: Hunger < 0]
 [set: Hunger = 0]
 [end]
