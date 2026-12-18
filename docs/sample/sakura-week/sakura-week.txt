@@ -954,13 +954,13 @@ You do not move for twenty minutes. Your leg goes numb. It is worth it.
 [set: Pick = random not in MochiSeen]
 [set: MochiSeen = {Pick}]
 [enter: mochi center happy]
+[sound: meow]
 [if: Pick is One]
 Mochi chases a butterfly along the stone wall, misses it by a wide margin, and pretends she meant to.
 [else if: Pick is Two]
 She presents you with a single cherry petal, placed carefully on your shoe. You decide it is the best gift you have ever received.
 [else]
 Mochi sits next to you while you do nothing at all, ears twitching at every sound, tail curled over your foot.
-[sound: meow]
 [end]
 [end]
 [exit: mochi]
