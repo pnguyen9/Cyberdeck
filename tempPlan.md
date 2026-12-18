@@ -4094,3 +4094,9 @@ One line per task, added in the task's own commit.
   without mounting. C8/C9: `PanelText.asked` holds the question, `useLibraryPanel` asks `questionFor`. Tests,
   typecheck, lint 0, checks library-web, library-header, library-erase, library-settings, library-per-profile,
   profile-pin, progress-file, french, library-per-profile-desktop pass. Nothing user-visible.
+- X4 done (2026-12-18, 0471908): a pure `cardFace` in `projects/storyboard/cardText.ts` words each grid card;
+  `useStoryboardLabels` hands out the faces, path titles, the picker's chapter and scene titles and the add-page
+  label; `useStoryboardEditing` words the problems (`editProblems`, `describeProblem` injected through
+  `useStoryboardTab`); StoryboardCard, Grid, Toolbar, Inspector and PageProblems only bind. Tests, typecheck, lint 0,
+  14 storyboard checks (storyboard*, tree, tree-nested, french, text-view, page-edit, panel-focus, scenes) pass.
+  Nothing user-visible.
