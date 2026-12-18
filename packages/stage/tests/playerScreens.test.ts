@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, ref, shallowRef } from 'vue'
 import type { Counter, PlayerStep } from '@cyberdeck/core'
-import { playerMessages } from '../src/i18n/playerMessages'
+import { messagesIn } from '../src/i18n/messages'
 import { defaultPlayerSettings, type PlayerSettings } from '../src/settings/playerSettings'
 import { useAskedName } from '../src/player/useAskedName'
 import { useAskedNumber } from '../src/player/useAskedNumber'
@@ -140,7 +140,7 @@ describe('the number asked', () => {
             step: () => step.value,
             counters: () => [MONEY],
             locale: () => 'en',
-            messages: () => playerMessages.en,
+            messages: () => messagesIn('en').player,
             answer: units => answers.push(units),
         }))
 

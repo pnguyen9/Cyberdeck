@@ -71,7 +71,7 @@ const { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler,
     },
 })
 // A template unwraps refs only at the top level: each group's refs are taken out of it, and its commands are called through it.
-const { text, panels, notice, endingsLine, typedName, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken } = game
+const { messages, panels, notice, endingsLine, typedName, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken } = game
 const { typedCode, typedCodeNote, isTypedCodeTaken } = game
 const { catalog, remembered } = game.session
 const { openPanel, isStateShown } = panels
@@ -220,7 +220,7 @@ const {
                 :label="asked.name"
                 :placeholder="asked.defaultName"
                 :maxlength="MAXIMUM_ASKED_NAME_LENGTH"
-                :confirm-label="text.confirmName"
+                :confirm-label="messages.player.confirmName"
                 @answer="game.answer"
             />
             <AskForm
@@ -234,7 +234,7 @@ const {
                 :bounds="boundsNote"
                 :note="typedNumberNote"
                 :is-taken="isTypedNumberTaken"
-                :confirm-label="text.confirmName"
+                :confirm-label="messages.player.confirmName"
                 @answer="game.answerNumber"
             />
             <AskForm
@@ -242,12 +242,12 @@ const {
                 v-model="typedCode"
                 field-id="asked-code"
                 :label="askedCode.name"
-                :placeholder="text.codePlaceholder"
+                :placeholder="messages.player.codePlaceholder"
                 :maxlength="CODE_FIELD_LENGTH"
                 is-verbatim
                 :note="typedCodeNote"
                 :is-taken="isTypedCodeTaken"
-                :confirm-label="text.confirmName"
+                :confirm-label="messages.player.confirmName"
                 @answer="game.answerCode"
             />
             <!-- Kept while a panel is open, hidden, so that closing the panel gives the focus back to the button that opened it. -->

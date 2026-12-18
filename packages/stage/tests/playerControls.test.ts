@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { createApp, ref } from 'vue'
-import { playerMessages } from '../src/i18n/playerMessages'
+import { messagesIn } from '../src/i18n/messages'
 import type { PlayerOptions, PlayerProps } from '../src/player/playerOptions'
 import { usePlayerControls } from '../src/player/usePlayerControls'
 import { usePlayerGame } from '../src/player/usePlayerGame'
@@ -145,7 +145,7 @@ describe('what the game tells the player', () => {
         const { game } = await playerOver(STORY)
 
         game.playback.toggleSkipping()
-        expect(game.notice.value).toBe(playerMessages.en.skipsReadTextOnly)
+        expect(game.notice.value).toBe(messagesIn('en').player.skipsReadTextOnly)
     })
 
     it('counts the endings reached on the end screen, for a story that has endings', async () => {

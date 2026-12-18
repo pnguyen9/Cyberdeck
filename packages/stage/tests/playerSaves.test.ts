@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { computed } from 'vue'
 import { StoryRuntime, type PlayableStory, type SaveData } from '@cyberdeck/core'
-import { playerMessages } from '../src/i18n/playerMessages'
+import { messagesIn } from '../src/i18n/messages'
 import { AUTOSAVE_SLOT } from '../src/shared/saveSlots'
 import type { SaveStore } from '../src/shared/saveStore'
 import { createStorageSaveStore } from '../src/platform/storageSaveStore'
@@ -192,7 +192,7 @@ function savesOver(options: { store?: SaveStore; isLocked?: boolean } = {}) {
         replayVoice: () => given.push('replayVoice'),
         panels,
         lockedNote: () => 'Locked.',
-        messages: () => playerMessages.en,
+        messages: () => messagesIn('en').player,
         locale: () => 'en',
         showNotice: message => notices.push(message),
     }))
@@ -216,7 +216,7 @@ describe('saves', () => {
 
         refused.saves.autosave()
         await refused.saves.writing()
-        expect(refused.notices).toEqual([playerMessages.en.autosaveFailed])
+        expect(refused.notices).toEqual([messagesIn('en').player.autosaveFailed])
     })
 
     it('opens the Save panel with the manual slots and the playthrough as a file, freed a while after it closes', async () => {
@@ -272,14 +272,14 @@ describe('saves', () => {
         await saves.openSlots('save')
         await saves.pickSlot('2')
         expect(openPanel.value).toBe('none')
-        expect(notices).toEqual([playerMessages.en.savedInSlot('2')])
+        expect(notices).toEqual([messagesIn('en').player.savedInSlot({ slot: '2' })])
         expect((await slotSave(store, story, '2'))?.arrivedBy).toEqual(progress.pendingOption())
         move(() => runtime.next())
         await saves.openSlots('load')
         await saves.pickSlot('2')
         expect(runtime.snapshot.step.type).toBe('page')
         expect(given).toEqual(['stopAuto', 'forgetTitleCard', 'act', 'clearError', 'startTyping', 'replayVoice'])
-        expect(notices.at(-1)).toBe(playerMessages.en.restored.exact)
+        expect(notices.at(-1)).toBe(messagesIn('en').player.restored.exact)
     })
 
     it('names the save file after the game and the time', () => {

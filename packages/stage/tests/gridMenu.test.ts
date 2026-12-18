@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { StageCatalog, StoredGrid } from '@cyberdeck/core'
-import { playerMessages } from '../src/i18n/playerMessages'
+import { messagesIn } from '../src/i18n/messages'
 import { DEFAULT_BINDINGS, MOUSE_BUTTON } from '../src/input/bindings'
 import { LONG_PRESS_MILLISECONDS } from '../src/input/touchGestures'
 import { createSwallowedClicks } from '../src/input/touchTracker'
@@ -37,7 +37,7 @@ function menuOver(grid: StoredGrid, items: readonly string[] = ['', '', '', '', 
         focusTile: number => focusedTiles.push(number),
         pick: number => told.push(`pick ${String(number)}`),
         mark: number => told.push(`mark ${String(number)}`),
-        messages: () => playerMessages.en,
+        messages: () => messagesIn('en'),
     }))
 
     return { timers, menu, focusedTiles, told }

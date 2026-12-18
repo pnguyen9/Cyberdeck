@@ -2,9 +2,8 @@
 import { computed, shallowRef, watch } from 'vue'
 import { GAUGE_PLACES, type GaugePlace, type ShownGauge } from '@cyberdeck/core'
 import { useObservedSize } from '../app/observedSize'
-import { useMessages } from '../i18n/locale'
 import { GAUGE_INSET, gaugeColor, gaugeCorners, gaugePercent, type GaugeStackSizes } from '../player/gaugeLayout'
-import { playerMessages } from '../i18n/playerMessages'
+import { useStageMessages } from '../i18n/messages'
 
 /**
  * Counters shown as bars, `[gauge]`, in the corners of the stage: each bar slides to what its counter
@@ -25,7 +24,7 @@ const insetStyle = {
     '--gauge-above-menu': `${String(GAUGE_INSET.aboveMenu)}px`,
 }
 
-const text = useMessages(playerMessages)
+const messages = useStageMessages()
 const corners = computed(() => gaugeCorners(props.gauges))
 
 /** The stack drawn in each corner, null while its corner shows none, measured as it grows or shrinks. */
@@ -79,8 +78,8 @@ function keepCorner(place: GaugePlace, element: unknown) {
                 aria-valuemax="100"
                 :aria-valuenow="gaugePercent(gauge)"
                 :aria-valuetext="gauge.numbers === null
-                    ? text.gaugePercent(gaugePercent(gauge))
-                    : text.gaugeNumbers(gauge.numbers.held, gauge.numbers.maximum)"
+                    ? messages.player.gaugePercent({ percent: gaugePercent(gauge) })
+                    : messages.player.gaugeNumbers({ held: gauge.numbers.held, maximum: gauge.numbers.maximum })"
             >
                 <div class="heading">
                     <span class="label">{{ gauge.label }}</span>

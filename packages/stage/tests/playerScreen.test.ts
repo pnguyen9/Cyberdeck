@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { computed, ref, shallowRef } from 'vue'
 import { createStageCatalog, StoryRuntime, type PlayableStory } from '@cyberdeck/core'
-import { playerMessages } from '../src/i18n/playerMessages'
 import { messagesIn } from '../src/i18n/messages'
 import { usePlayerScreen } from '../src/player/usePlayerScreen'
 import { inScope, stopScopes } from './effectScopes'
@@ -46,7 +45,7 @@ function screenOver(lines: string[] = STORY, options: { isMissingChapters?: bool
         askedCodeName: () => null,
         isMissingChapters: () => options.isMissingChapters ?? false,
         endingIdsReached: () => endingIdsReached.value,
-        screenMessages: () => options.isFrench === true ? playerMessages.fr : playerMessages.en,
+        screenMessages: () => options.isFrench === true ? messagesIn('fr').player : messagesIn('en').player,
         endMessages: () => messagesIn('en').story,
     }))
 
@@ -106,9 +105,9 @@ describe('the player\'s screen', () => {
 
         expect(screen.lockedNote.value).toBeNull()
         lock.value = 'gameMode'
-        expect(screen.lockedNote.value).toBe(playerMessages.en.gameModeLocked)
+        expect(screen.lockedNote.value).toBe(messagesIn('en').player.gameModeLocked)
         lock.value = 'noGoingBack'
-        expect(screen.lockedNote.value).toBe(playerMessages.en.storyLocked(false))
+        expect(screen.lockedNote.value).toBe(messagesIn('en').player.storyLocked)
     })
 
     it('draws the speaker\'s plate in the style `name plate` and their own class', () => {

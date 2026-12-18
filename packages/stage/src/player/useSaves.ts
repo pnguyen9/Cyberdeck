@@ -16,7 +16,7 @@ import {
     type StageState,
     type StoryRuntime,
 } from '@cyberdeck/core'
-import type { playerMessages } from '../i18n/playerMessages'
+import type { Messages } from '../i18n/messages'
 import type { Panels } from './usePanels'
 import type { Playback } from '../playback/usePlayback'
 import type { Scheduler } from '../ports/timers'
@@ -32,7 +32,7 @@ export const SAVE_FILE_KEPT_MILLISECONDS = 60_000
 
 /** The player's messages that word saving and loading. */
 export type SavesMessages = Pick<
-    typeof playerMessages.en,
+    Messages['player'],
     'autosaveFailed' | 'saveFailed' | 'savedInSlot' | 'restored' | 'autosaveSlot' | 'slot'
 >
 
@@ -201,7 +201,7 @@ export function useSaves(dependencies: SavesDependencies): Saves {
         }
         const slots = [
             ...(mode === 'load' ? [{ slot: AUTOSAVE_SLOT, label: messages().autosaveSlot }] : []),
-            ...MANUAL_SLOTS.map(slot => ({ slot, label: messages().slot(slot) })),
+            ...MANUAL_SLOTS.map(slot => ({ slot, label: messages().slot({ slot }) })),
         ]
 
         readSlots.value = {
@@ -220,7 +220,7 @@ export function useSaves(dependencies: SavesDependencies): Saves {
         if (mode === 'save') {
             const isWritten = await saveStore().write(gameId, slot, await currentSave())
 
-            showNotice(isWritten ? messages().savedInSlot(slot) : messages().saveFailed)
+            showNotice(isWritten ? messages().savedInSlot({ slot }) : messages().saveFailed)
         } else {
             const save = await saveStore().read(gameId, slot)
 

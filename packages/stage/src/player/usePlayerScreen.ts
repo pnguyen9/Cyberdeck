@@ -10,14 +10,16 @@ import {
     type StoredPage,
     type StoryRuntime,
 } from '@cyberdeck/core'
-import type { playerMessages } from '../i18n/playerMessages'
 import type { Messages } from '../i18n/messages'
 import type { Playback } from '../playback/usePlayback'
 import type { StyledPart } from '../shared/textRuns'
 import type { BacklogLine } from './useBacklogPanel'
 
 /** The player's messages the screen words: a lock, a page spoken by a character, and a code entered in the log. */
-export type ScreenMessages = Pick<typeof playerMessages.en, 'gameModeLocked' | 'storyLocked' | 'spokenLine' | 'codeEntered'>
+export type ScreenMessages = Pick<
+    Messages['player'],
+    'gameModeLocked' | 'storyLocked' | 'storyLockedUntilEnding' | 'spokenLine' | 'codeEnteredRight' | 'codeEnteredWrong'
+>
 /** The words of the game's end, in the game's language. */
 export type EndMessages = Pick<Messages['story'], 'theEnd' | 'toBeContinued'>
 
@@ -147,7 +149,8 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
 
         return lock === null ? null
             : lock === 'gameMode' ? dependencies.screenMessages().gameModeLocked
-                : dependencies.screenMessages().storyLocked(snapshot.value.stage.noGoingBack === 'untilEnding')
+                : snapshot.value.stage.noGoingBack === 'untilEnding' ? dependencies.screenMessages().storyLockedUntilEnding
+                    : dependencies.screenMessages().storyLocked
     })
 
     const speakerName = computed(() => page.value?.speakerId == null ? null : characterName(page.value.speakerId))
@@ -184,7 +187,9 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
 
         switch (step.type) {
             case 'page':
-                return speakerName.value === null ? step.page.text : dependencies.screenMessages().spokenLine(speakerName.value, step.page.text)
+                return speakerName.value === null
+                    ? step.page.text
+                    : dependencies.screenMessages().spokenLine({ speaker: speakerName.value, text: step.page.text })
             case 'choice':
                 return step.choice.options.map(option => option.text).join(' / ')
             case 'ask':
@@ -252,7 +257,9 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
                 case 'choice':
                     return { stopIndex: entry.stopIndex, speaker: null, text: entry.optionText, styles: [], isChoice: true }
                 case 'code': {
-                    const text = dependencies.screenMessages().codeEntered(nameOf(story().project.decisions, entry.ask.decisionId), entry.isRight)
+                    const name = nameOf(story().project.decisions, entry.ask.decisionId)
+                    const messages = dependencies.screenMessages()
+                    const text = entry.isRight ? messages.codeEnteredRight({ name }) : messages.codeEnteredWrong({ name })
 
                     return { stopIndex: entry.stopIndex, speaker: null, text, styles: [], isChoice: true }
                 }

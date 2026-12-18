@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { useTemplateRef } from 'vue'
-import { useMessages } from '../i18n/locale'
-import { playerMessages } from '../i18n/playerMessages'
+import { computed, useTemplateRef } from 'vue'
+import { useStageMessages } from '../i18n/messages'
 
 /** The story's end, or the error that stopped it, with what the player can do next. */
-defineProps<{
+const props = defineProps<{
     /** What stopped the story, shown in place of its end. */
     errorMessage: string | null
     endingName: string | null
@@ -22,7 +21,9 @@ defineProps<{
 }>()
 const emit = defineEmits<{ newGame: []; cancelNewGame: []; back: []; map: []; leave: [] }>()
 
-const text = useMessages(playerMessages)
+const messages = useStageMessages()
+/** In a story to be continued, the autosave is where the next chapters take the story on. */
+const newGameQuestion = computed(() => props.isToBeContinued ? messages.value.player.confirmNewGameToBeContinued : messages.value.player.confirmNewGame)
 const newGameButton = useTemplateRef<HTMLButtonElement>('newGameButton')
 const cancelNewGameButton = useTemplateRef<HTMLButtonElement>('cancelNewGameButton')
 
@@ -52,7 +53,7 @@ defineExpose({
             v-if="isConfirmingNewGame"
             id="end-confirm"
             class="end-confirm"
-        >{{ text.confirmNewGame(isToBeContinued) }}</p>
+        >{{ newGameQuestion }}</p>
         <div
             v-if="isConfirmingNewGame"
             class="end-actions"
@@ -60,13 +61,13 @@ defineExpose({
             <button
                 class="end-button stage-button danger"
                 @click="emit('newGame')"
-            >{{ text.newGame }}</button>
+            >{{ messages.player.newGame }}</button>
             <button
                 ref="cancelNewGameButton"
                 class="end-button stage-button"
                 aria-describedby="end-confirm"
                 @click="emit('cancelNewGame')"
-            >{{ text.cancel }}</button>
+            >{{ messages.player.cancel }}</button>
         </div>
         <div
             v-else
@@ -79,17 +80,17 @@ defineExpose({
                 ref="newGameButton"
                 class="end-button stage-button"
                 @click="emit('newGame')"
-            >{{ text.newGame }}</button>
+            >{{ messages.player.newGame }}</button>
             <button
                 v-if="canGoBack"
                 class="end-button stage-button"
                 @click="emit('back')"
-            >{{ text.back }}</button>
+            >{{ messages.player.back }}</button>
             <button
                 v-if="isMapOffered && errorMessage === null"
                 class="end-button stage-button"
                 @click="emit('map')"
-            >{{ text.map }}</button>
+            >{{ messages.player.map }}</button>
             <button
                 class="end-button stage-button"
                 @click="emit('leave')"

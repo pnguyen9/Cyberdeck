@@ -41,11 +41,11 @@ folders of lower layers: never one beside it, above it, or the loose files of `s
 
 - `model/` (applications): plain types, constants, errors and pure functions; no Vue, only types from the stage
   barrel. Core's own order runs `shared` → `format` → `runtime`, `pagination`, `assets` → … → `project`.
-- `i18n/`: every word a user sees comes from here. In datajack, the messages compiled from its
+- `i18n/`: every word a user sees comes from here. In datajack and stage, the messages compiled from the package's
   `messages/<language>.json` into `i18n/generated/` (the `Messages` type, then a folder per language, which take
   their own layers, placed by `eslint/layers.mjs` itself), `messages.ts` reading them in the current language, and the
-  `*Sentences.ts` files picking whole messages by code. In stage and cyberdeck, until their words move to JSON, the
-  message files, one per subject, each an `en` object and a `fr` object of the same type.
+  `*Sentences.ts` files picking whole messages by code. In cyberdeck, until its words move to JSON, the message
+  files, one per subject, each an `en` object and a `fr` object of the same type.
 - `ports/`: interfaces the features are handed for what lies outside (stage's timers, datajack's page time). A port
   used by one feature can sit beside it instead (`useProjectsScreen.ts`'s `ProjectsScreen`, `editorSurroundings.ts`).
 - Feature folders (stage `input`, `player`…; cyberdeck `projects`, `editing`…; datajack `profiles`, `library`…): the
@@ -66,12 +66,12 @@ while a folder is unplaced. Pick the lowest layer above everything the folder im
    package's `tests/`, drives it without mounting a component.
 2. The view: a `<script setup lang="ts">` component that renders the presenter's state and forwards events to its
    commands. No logic beyond binding, no sentences built in the template.
-3. The words: new keys in the package's `messages/en.json` and `fr.json` (datajack), each with its `"@key"`
-   description, then `npm run messages`; in stage and cyberdeck, the subject's message file under `i18n/`. English and
+3. The words: new keys in the package's `messages/en.json` and `fr.json` (datajack, stage), each with its `"@key"`
+   description, then `npm run messages`; in cyberdeck, the subject's message file under `i18n/`. English and
    French both (see French text below). Pass counts and values to a message as named parameters; a sentence the code
    chooses is a whole message, never translated fragments joined. A value shown in its own element (code, a link) is
-   cut out of its message with stage's `styledMessage` and rendered by `StyledMessage`, and the package's
-   `cutMessages` test lists the message.
+   cut out of its message with stage's `styledMessage` and rendered by `StyledMessage` (or with `aroundValue`, for a
+   value the view draws itself, such as a link), and the package's `cutMessages` test lists the message.
 4. Any browser or Node API (storage, timers, `Date.now`, focus, downloads, audio): declare a port, implement it in
    `platform/`, and provide it from the composition root. Tests hand the presenter a fake.
 5. Domain rules that do not depend on Vue go in core (or the application's `model/`) and are tested there.
@@ -133,7 +133,7 @@ both match.
 ## French text
 
 - Natural French, not a translation: non-breaking spaces (written `\u00a0` in the message
-  files, `packages/datajack/messages/fr.json` and the `fr` objects of `packages/{stage,cyberdeck}/src/i18n/`) before
+  files, `packages/{datajack,stage}/messages/fr.json` and the `fr` objects of `packages/cyberdeck/src/i18n/`) before
   `: ; ! ? »` and after `«`; curly apostrophes (’).
 - Plurals agree with the count wherever it is known; 0 and 1 are singular (`count <= 1`, CLDR's `one` in the JSON
   files). Pass the count or the array to a message rather than a joined string. Only when no count can reach the
@@ -168,7 +168,7 @@ Once a version's features are all in (not between them), in this order:
 4. Rerun the tests and checks after the review fixes.
 5. Documentation: README (and its Vocabulary), the guide (`npm run guide:images`), CHANGELOG.
 6. Reread every French string added or changed since the last tag:
-   `git diff <tag> -- packages/datajack/messages/fr.json packages/stage/src/i18n packages/cyberdeck/src/i18n`.
+   `git diff <tag> -- packages/datajack/messages/fr.json packages/stage/messages/fr.json packages/cyberdeck/src/i18n`.
 7. Bump the version in the root `package.json` and every `packages/*/package.json`.
 8. `npm run release`, once the version's content is settled (not once per late fix).
 9. Commit locally, then stop: pushing, tagging and publishing a GitHub release are the

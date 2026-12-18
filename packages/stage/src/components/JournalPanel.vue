@@ -2,8 +2,6 @@
 import type { PlayableStory, PlayerSnapshot } from '@cyberdeck/core'
 import { useTemplateRef } from 'vue'
 import { useKeyName } from '../input/useKeyName'
-import { useMessages } from '../i18n/locale'
-import { playerMessages } from '../i18n/playerMessages'
 import { useDialogFocus } from '../app/useDialogFocus'
 import { applyKeyUse } from '../input/keyUse'
 import { useJournalPanel } from '../player/useJournalPanel'
@@ -17,7 +15,6 @@ import { useStageMessages } from '../i18n/messages'
  */
 const props = defineProps<{ story: PlayableStory; snapshot: PlayerSnapshot; endingIds: readonly string[]; showsKeys?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
-const text = useMessages(playerMessages)
 const messages = useStageMessages()
 const escapeKey = useKeyName('Escape')
 const { journal, isEmpty, endingsHeading, pressKey } = useJournalPanel({
@@ -36,17 +33,17 @@ useDialogFocus(() => entries.value)
     <div
         class="overlay"
         role="dialog"
-        :aria-label="text.journal"
+        :aria-label="messages.player.journal"
         @click.stop
         @wheel.stop
         @keydown="event => applyKeyUse(event, pressKey(event.code))"
     >
         <header class="overlay-header">
-            <h2 id="journal-title">{{ text.journal }}</h2>
+            <h2 id="journal-title">{{ messages.player.journal }}</h2>
             <button
                 class="close-button"
                 @click="emit('close')"
-            >{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
+            >{{ messages.player.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
         </header>
         <div
             ref="entries"
@@ -57,7 +54,7 @@ useDialogFocus(() => entries.value)
             <p
                 v-if="isEmpty"
                 class="empty"
-            >{{ text.journalEmpty }}</p>
+            >{{ messages.player.journalEmpty }}</p>
             <section
                 v-for="entry in journal.entries"
                 :key="entry.id"

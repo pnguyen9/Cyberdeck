@@ -6,8 +6,7 @@ import type { Bindings } from '../input/bindings'
 import { applyKeyUse } from '../input/keyUse'
 import type { TouchSurroundings } from '../input/touchTracker'
 import { useGridMenu } from '../player/useGridMenu'
-import { useMessages } from '../i18n/locale'
-import { playerMessages } from '../i18n/playerMessages'
+import { useStageMessages } from '../i18n/messages'
 
 /**
  * A choice shown as rows of picture buttons. Each place shows the picture its list names, or the
@@ -31,7 +30,7 @@ const props = defineProps<{
     touchSurroundings: TouchSurroundings
 }>()
 const emit = defineEmits<{ pick: [number: number]; mark: [number: number] }>()
-const text = useMessages(playerMessages)
+const messages = useStageMessages()
 const buttons = useTemplateRef<HTMLButtonElement[]>('buttons')
 
 /** The number of the tile an element is in, from its button's `data-number`. */
@@ -53,7 +52,7 @@ const menu = useGridMenu({
     focusTile: number => void nextTick(() => buttons.value?.[number - 1]?.focus()),
     pick: number => emit('pick', number),
     mark: number => emit('mark', number),
-    messages: () => text.value,
+    messages: () => messages.value,
 })
 const { tiles, tileSize, gap, isEdgeToEdge, fontSize, focused } = menu
 

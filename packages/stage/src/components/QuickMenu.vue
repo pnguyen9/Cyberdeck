@@ -2,11 +2,11 @@
 import { computed, useTemplateRef, watch } from 'vue'
 import { describeInput, menuKeys, type Bindings } from '../input/bindings'
 import { useKeyboardLayout } from '../input/keyboardLayout'
-import { useLocale, useMessages } from '../i18n/locale'
-import { playerMessages } from '../i18n/playerMessages'
+import { useLocale } from '../i18n/locale'
 import type { MenuButtons } from '../settings/playerSettings'
 import type { RunningMode } from '../player/useMenuFolding'
 import { useFocusedElement } from '../app/focusedElement'
+import { useStageMessages } from '../i18n/messages'
 
 const props = defineProps<{
     bindings: Bindings
@@ -42,7 +42,7 @@ const emit = defineEmits<{
 
 const locale = useLocale()
 const keyboardLayout = useKeyboardLayout()
-const text = useMessages(playerMessages)
+const messages = useStageMessages()
 
 /** The key each button shows beside its name, when the player asks for keys. Empty for none. */
 const menuKey = computed(() => menuKeys(props.bindings, props.showsKeys, input => describeInput(input, locale.value, keyboardLayout.value)))
@@ -51,7 +51,8 @@ const menuKey = computed(() => menuKeys(props.bindings, props.showsKeys, input =
  * What ☰ tells screen readers: whether auto mode or skipping moves the story. Its glow shows the same
  * on screen, so the story never runs unseen behind a folded menu.
  */
-const foldButtonLabel = computed(() => text.value.menuButton(props.running))
+const foldButtonLabel = computed(() => props.running === 'auto' ? messages.value.player.menuAuto
+    : props.running === 'skip' ? messages.value.player.menuSkipping : messages.value.player.menu)
 const menu = useTemplateRef<HTMLElement>('menu')
 const foldButton = useTemplateRef<HTMLButtonElement>('foldButton')
 const focusedElement = useFocusedElement()
@@ -82,7 +83,7 @@ watch(() => props.isFolded, isFolded => {
                 class="quick-button"
                 :disabled="!canGoBack"
                 @click.stop="emit('back')"
-            >{{ text.back }}<kbd
+            >{{ messages.player.back }}<kbd
                 v-if="menuKey.back"
                 class="stage-key"
                 aria-hidden="true"
@@ -90,7 +91,7 @@ watch(() => props.isFolded, isFolded => {
             <button
                 class="quick-button"
                 @click.stop="emit('log')"
-            >{{ text.log }}<kbd
+            >{{ messages.player.log }}<kbd
                 v-if="menuKey.log"
                 class="stage-key"
                 aria-hidden="true"
@@ -99,7 +100,7 @@ watch(() => props.isFolded, isFolded => {
                 v-if="isJournalOffered"
                 class="quick-button"
                 @click.stop="emit('journal')"
-            >{{ text.journal }}<kbd
+            >{{ messages.player.journal }}<kbd
                 v-if="menuKey.journal"
                 class="stage-key"
                 aria-hidden="true"
@@ -108,7 +109,7 @@ watch(() => props.isFolded, isFolded => {
                 class="quick-button"
                 :disabled="isGameLocked"
                 @click.stop="emit('save')"
-            >{{ text.save }}<kbd
+            >{{ messages.player.save }}<kbd
                 v-if="menuKey.save"
                 class="stage-key"
                 aria-hidden="true"
@@ -117,7 +118,7 @@ watch(() => props.isFolded, isFolded => {
                 class="quick-button"
                 :disabled="isGameLocked"
                 @click.stop="emit('load')"
-            >{{ text.load }}<kbd
+            >{{ messages.player.load }}<kbd
                 v-if="menuKey.load"
                 class="stage-key"
                 aria-hidden="true"
@@ -128,13 +129,13 @@ watch(() => props.isFolded, isFolded => {
                 :class="{ active: isStateShown }"
                 :aria-pressed="isStateShown"
                 @click.stop="emit('state')"
-            >{{ text.state }}</button>
+            >{{ messages.player.state }}</button>
             <button
                 class="quick-button auto-button"
                 :class="{ active: isAuto }"
                 :aria-pressed="isAuto"
                 @click.stop="emit('auto')"
-            >{{ text.auto }}<kbd
+            >{{ messages.player.auto }}<kbd
                 v-if="menuKey.auto"
                 class="stage-key"
                 aria-hidden="true"
@@ -144,7 +145,7 @@ watch(() => props.isFolded, isFolded => {
                 :class="{ active: isSkipping }"
                 :aria-pressed="isSkipping"
                 @click.stop="emit('skip')"
-            >{{ text.skip }}<kbd
+            >{{ messages.player.skip }}<kbd
                 v-if="menuKey.skip"
                 class="stage-key"
                 aria-hidden="true"
@@ -153,7 +154,7 @@ watch(() => props.isFolded, isFolded => {
                 v-if="isMapOffered"
                 class="quick-button"
                 @click.stop="emit('map')"
-            >{{ text.map }}<kbd
+            >{{ messages.player.map }}<kbd
                 v-if="menuKey.map"
                 class="stage-key"
                 aria-hidden="true"
@@ -161,7 +162,7 @@ watch(() => props.isFolded, isFolded => {
             <button
                 class="quick-button"
                 @click.stop="emit('settings')"
-            >{{ text.settings }}<kbd
+            >{{ messages.player.settings }}<kbd
                 v-if="menuKey.settings"
                 class="stage-key"
                 aria-hidden="true"

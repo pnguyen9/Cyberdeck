@@ -1,10 +1,10 @@
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import { readTypedNumber, shownAmount, type Counter, type PlayerStep } from '@cyberdeck/core'
-import type { playerMessages } from '../i18n/playerMessages'
+import type { Messages } from '../i18n/messages'
 
 /** The player's messages that word the number asked. */
 export type AskedNumberMessages = Pick<
-    typeof playerMessages.en,
+    Messages['player'],
     'numberBetween' | 'numberAtLeast' | 'numberAtMost' | 'numberProposed' | 'numberUnderstood' | 'numberDigitsOnly' | 'numberDecimals'
 >
 
@@ -85,8 +85,8 @@ export function useAskedNumber(dependencies: AskedNumberDependencies): AskedNumb
         if (asked === null || (asked.minimum === null && asked.maximum === null)) {
             return ''
         }
-        return asked.minimum !== null && asked.maximum !== null ? text.numberBetween(asked.minimum, asked.maximum)
-            : asked.minimum !== null ? text.numberAtLeast(asked.minimum) : text.numberAtMost(asked.maximum ?? '')
+        return asked.minimum !== null && asked.maximum !== null ? text.numberBetween({ minimum: asked.minimum, maximum: asked.maximum })
+            : asked.minimum !== null ? text.numberAtLeast({ minimum: asked.minimum }) : text.numberAtMost({ maximum: asked.maximum ?? '' })
     })
 
     const typedNumberNote = computed(() => {
@@ -100,20 +100,20 @@ export function useAskedNumber(dependencies: AskedNumberDependencies): AskedNumb
         }
 
         if ('units' in read) {
-            return text.numberUnderstood(current.shown(read.units))
+            return text.numberUnderstood({ shown: current.shown(read.units) })
         }
 
         switch (read.problem) {
             case 'empty':
-                return text.numberProposed(asked.proposed)
+                return text.numberProposed({ proposed: asked.proposed })
             case 'notANumber':
                 return text.numberDigitsOnly
             case 'tooPrecise':
-                return text.numberDecimals(asked.counter.decimals ?? 0)
+                return text.numberDecimals({ decimals: asked.counter.decimals ?? 0 })
             case 'belowMinimum':
-                return text.numberAtLeast(asked.minimum ?? '')
+                return text.numberAtLeast({ minimum: asked.minimum ?? '' })
             case 'aboveMaximum':
-                return text.numberAtMost(asked.maximum ?? '')
+                return text.numberAtMost({ maximum: asked.maximum ?? '' })
         }
     })
 

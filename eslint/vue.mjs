@@ -27,7 +27,7 @@ const BARE_STRING_ATTRIBUTES = {
 }
 
 /** The packages whose every word comes from their message files, held to the full rule. */
-const MIGRATED_PACKAGES = ['datajack']
+const MIGRATED_PACKAGES = ['datajack', 'stage']
 
 export default [
     {

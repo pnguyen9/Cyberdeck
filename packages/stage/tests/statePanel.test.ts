@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { countingEnvironment, createProject, type HeldChange, type PlayableStory, type PlayerSnapshot, type ProjectDocument } from '@cyberdeck/core'
-import { playerMessages } from '../src/i18n/playerMessages'
+import { listText } from '../src/i18n/listText'
 import { messagesIn } from '../src/i18n/messages'
 import { useJournalPanel } from '../src/player/useJournalPanel'
 import { useStatePanel } from '../src/player/useStatePanel'
@@ -41,7 +41,8 @@ function panelOver(snapshot: PlayerSnapshot, memoryIds: readonly string[] = [], 
         endingIds: () => endingIds,
         change: change => changes.push(change),
         close: () => closed.push('close'),
-        messages: () => playerMessages.en,
+        messages: () => messagesIn('en').player,
+        list: names => listText(names, 'en'),
     }))
 
     return { panel, changes, closed }

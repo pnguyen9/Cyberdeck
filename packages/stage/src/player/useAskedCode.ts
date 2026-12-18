@@ -1,9 +1,9 @@
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import { codeLength, MAXIMUM_CODE_LENGTH, nameOf, type Decision, type PlayerStep } from '@cyberdeck/core'
-import type { playerMessages } from '../i18n/playerMessages'
+import type { Messages } from '../i18n/messages'
 
 /** The player's messages that word the code asked. */
-export type AskedCodeMessages = Pick<typeof playerMessages.en, 'codeTooLong'>
+export type AskedCodeMessages = Pick<Messages['player'], 'codeTooLong'>
 
 export interface AskedCodeDependencies {
     step: () => PlayerStep
@@ -43,7 +43,7 @@ export function useAskedCode(dependencies: AskedCodeDependencies): AskedCodeQues
     })
     const typedCode = ref('')
     const isTooLong = computed(() => codeLength(typedCode.value) > MAXIMUM_CODE_LENGTH)
-    const typedCodeNote = computed(() => isTooLong.value ? dependencies.messages().codeTooLong(MAXIMUM_CODE_LENGTH) : null)
+    const typedCodeNote = computed(() => isTooLong.value ? dependencies.messages().codeTooLong({ maximum: MAXIMUM_CODE_LENGTH }) : null)
     const isTypedCodeTaken = computed(() => typedCode.value.trim() !== '' && !isTooLong.value)
 
     function answerCode() {

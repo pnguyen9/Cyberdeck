@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import type { StoredChoice } from '@cyberdeck/core'
 import { onMounted, useTemplateRef } from 'vue'
-import { useMessages } from '../i18n/locale'
-import { playerMessages } from '../i18n/playerMessages'
 import type { Scheduler } from '../ports/timers'
 import { useFocusedElement } from '../app/focusedElement'
 import { stepFocus } from '../app/useDialogFocus'
 import { useScrollEdges } from '../app/useScrollEdges'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { useChoiceMenu, type ChoiceTime } from '../player/useChoiceMenu'
+import { useStageMessages } from '../i18n/messages'
 
 const props = defineProps<{
     choice: StoredChoice
@@ -16,7 +15,7 @@ const props = defineProps<{
     time?: ChoiceTime | null
     scheduler: Scheduler
 }>()
-const text = useMessages(playerMessages)
+const messages = useStageMessages()
 const emit = defineEmits<{ choose: [optionId: string] }>()
 
 /**
@@ -65,7 +64,7 @@ onMounted(choiceMenu.start)
             class="option"
             :class="{ waited: option.id === waitedOptionId }"
             role="menuitem"
-            :aria-label="option.id === waitedOptionId ? text.takenWhenTimeRunsOut(option.text) : undefined"
+            :aria-label="option.id === waitedOptionId ? messages.player.takenWhenTimeRunsOut({ option: option.text }) : undefined"
             @click.stop="choose(option.id)"
         >
             <span

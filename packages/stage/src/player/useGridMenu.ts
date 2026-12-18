@@ -2,7 +2,7 @@ import type { StageCatalog, StoredGrid } from '@cyberdeck/core'
 import { computed, onScopeDispose, readonly, ref, type ComputedRef, type Ref } from 'vue'
 import { marksTile, MOUSE_BUTTON, type Bindings } from '../input/bindings'
 import { createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
-import type { PlayerMessages } from '../i18n/playerMessages'
+import type { Messages } from '../i18n/messages'
 import type { KeyUse } from '../input/keyUse'
 import { gridGap, gridTileSize } from './gridLayout'
 
@@ -21,7 +21,8 @@ export interface GridMenuDependencies {
     focusTile: (number: number) => void
     pick: (number: number) => void
     mark: (number: number) => void
-    messages: () => Pick<PlayerMessages, 'gridTile'>
+    /** The tiles' names: a tile's number, with its picture's name when it has one. */
+    messages: () => Pick<Messages, 'formatCount'> & { readonly player: Pick<Messages['player'], 'gridTile'> }
 }
 
 /** A place of the grid, numbered from 1, with the picture its list names, or none. */
@@ -152,6 +153,12 @@ export function useGridMenu(dependencies: GridMenuDependencies): GridMenu {
 
     const tileSize = computed(() => gridTileSize(dependencies.area(), grid()))
 
+    function tileLabel(number: number, item: string): string {
+        const messages = dependencies.messages()
+
+        return item === '' ? messages.formatCount(number) : messages.player.gridTile({ number, item })
+    }
+
     return {
         tiles: computed(() => items().map((item, index) => {
             const characterId = grid().characterId
@@ -159,7 +166,7 @@ export function useGridMenu(dependencies: GridMenuDependencies): GridMenu {
             return {
                 number: index + 1,
                 item,
-                label: dependencies.messages().gridTile(index + 1, item),
+                label: tileLabel(index + 1, item),
                 url: characterId === null || item === '' ? null : dependencies.catalog().expressionUrlByName(characterId, item),
             }
         })),

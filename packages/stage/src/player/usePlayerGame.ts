@@ -1,8 +1,7 @@
 import { computed, ref } from 'vue'
 import { isMissingChapters } from '@cyberdeck/core'
-import { storyLocale, useLocale, useMessages } from '../i18n/locale'
-import { playerMessages } from '../i18n/playerMessages'
-import { messagesIn } from '../i18n/messages'
+import { storyLocale, useLocale } from '../i18n/locale'
+import { messagesIn, useStageMessages } from '../i18n/messages'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
 import { useAuthorStyles } from './authorStyles'
 import type { PlayerOptions } from './playerOptions'
@@ -37,7 +36,7 @@ export function usePlayerGame(
     const { props, settings, parts } = options
     const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed, page: playerPage } = surroundings
     const locale = useLocale()
-    const text = useMessages(playerMessages)
+    const messages = useStageMessages()
     /** The end screen speaks the game's language, whoever plays it. */
     const storyText = computed(() => messagesIn(storyLocale(props.story.project)).story)
     const session = usePlayerSession({
@@ -98,7 +97,7 @@ export function usePlayerGame(
         wasVoiceHeard: () => cues.wasVoiceHeard.value,
         isPanelOpen: () => panels.openPanel.value !== 'none',
         isTextHidden: () => isTextHidden.value,
-        stopMessages: () => text.value.stopped,
+        stopMessages: () => messages.value.player.stopped,
         hooks: {
             onActed,
             onDecision: notePlayedNow,
@@ -120,7 +119,7 @@ export function usePlayerGame(
         askedCodeName: () => askedCode.value?.name ?? null,
         isMissingChapters: () => missingChapters.value,
         endingIdsReached: () => progress.value.endingIds,
-        screenMessages: () => text.value,
+        screenMessages: () => messages.value.player,
         endMessages: () => storyText.value,
     })
     /** Counters shown as bars, as they stand. The snapshot changes whenever one of them may. */
@@ -141,7 +140,7 @@ export function usePlayerGame(
         replayVoice,
         panels,
         lockedNote: () => screen.lockedNote.value,
-        messages: () => text.value,
+        messages: () => messages.value.player,
         locale: () => locale.value,
         showNotice,
     })
@@ -166,13 +165,13 @@ export function usePlayerGame(
         step: () => snapshot.value.step,
         counters: () => props.story.project.counters,
         locale: () => props.story.project.locale,
-        messages: () => text.value,
+        messages: () => messages.value.player,
         answer: units => decide(() => runtime.answerNumber(units)),
     })
     const { askedCode, typedCode, typedCodeNote, isTypedCodeTaken, answerCode } = useAskedCode({
         step: () => snapshot.value.step,
         decisions: () => props.story.project.decisions,
-        messages: () => text.value,
+        messages: () => messages.value.player,
         answer: typed => decide(() => runtime.answerCode(typed)),
     })
     /** The line of the end screen telling how many endings were reached, for a story that has endings. */
@@ -185,11 +184,11 @@ export function usePlayerGame(
     useAuthorStyles(authorStyles, () => props.story.project.css, catalog.fonts)
 
     function onRefused(refusal: PlaybackRefusal) {
-        showNotice(refusal === 'locked' ? screen.lockedNote.value ?? '' : text.value.skipsReadTextOnly)
+        showNotice(refusal === 'locked' ? screen.lockedNote.value ?? '' : messages.value.player.skipsReadTextOnly)
     }
 
     return {
-        text, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice, showNotice,
+        messages, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice, showNotice,
         saves, grid, asked, typedName, answer, askedNumber, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken, answerNumber,
         askedCode, typedCode, typedCodeNote, isTypedCodeTaken, answerCode, endingsLine,
     }

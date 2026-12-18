@@ -24,7 +24,7 @@ function codeQuestion() {
     const question = inScope(() => useAskedCode({
         step: () => step.value,
         decisions: () => [VAULT_DOOR],
-        messages: () => ({ codeTooLong: (maximum: number) => `at most ${String(maximum)}` }),
+        messages: () => ({ codeTooLong: ({ maximum }: { readonly maximum: number }) => `at most ${String(maximum)}` }),
         answer: typed => answers.push(typed),
     }))
 

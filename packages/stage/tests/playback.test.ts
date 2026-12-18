@@ -3,7 +3,7 @@ import { effectScope, ref, type EffectScope } from 'vue'
 import { RuntimeError, StoryRuntime } from '@cyberdeck/core'
 import { SKIP_INTERVAL_MILLISECONDS, TITLE_CARD_MILLISECONDS, usePlayback, type PlaybackRefusal } from '../src/playback/usePlayback'
 import { AUTO_PAUSE_AFTER_VOICE_MILLISECONDS, AUTO_PAUSE_MILLISECONDS } from '../src/playback/useAutoMode'
-import { playerMessages } from '../src/i18n/playerMessages'
+import { messagesIn } from '../src/i18n/messages'
 import type { Locale } from '../src/i18n/locale'
 import { createFakeTimers } from './fakeTimers'
 import { storyFromText } from './storyFromText'
@@ -58,7 +58,7 @@ function play(lines: string[], options: PlayOptions = {}) {
         wasVoiceHeard: () => held.wasVoiceHeard.value,
         isPanelOpen: () => held.isPanelOpen.value,
         isTextHidden: () => held.isTextHidden.value,
-        stopMessages: () => playerMessages[options.locale ?? 'en'].stopped,
+        stopMessages: () => messagesIn(options.locale ?? 'en').player.stopped,
         hooks: {
             onActed: () => undefined,
             onDecision: () => undefined,

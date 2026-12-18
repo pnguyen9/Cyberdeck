@@ -20,7 +20,8 @@ const stageMessageFormat = '@cyberdeck/stage/messageFormat'
 export const messagePackages: readonly MessagePackage[] = [
     // Datajack's screens all read their words as the page opens: see its src/i18n/messages.ts.
     { folder: 'packages/datajack', sections: [], messageFormatModule: stageMessageFormat },
-    // Stage holds the runtime itself, three folders above a language's modules.
+    // Stage's player, panels and About box read their words from the first screen on: see its src/i18n/messages.ts.
+    // It holds the runtime itself, three folders above a language's modules.
     { folder: 'packages/stage', sections: [], messageFormatModule: '../../../shared/messageFormat' },
     { folder: 'packages/cyberdeck', sections: [], messageFormatModule: stageMessageFormat },
 ]

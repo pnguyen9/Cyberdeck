@@ -16,7 +16,7 @@ import {
     type StoredPage,
     type StoryRuntime,
 } from '@cyberdeck/core'
-import type { PlayerMessages } from '../i18n/playerMessages'
+import type { Messages } from '../i18n/messages'
 import type { PlayerSettings } from '../settings/playerSettings'
 import type { Clock, ScheduledTask, Scheduler } from '../ports/timers'
 import { useAutoMode } from './useAutoMode'
@@ -33,7 +33,7 @@ export const TITLE_CARD_MILLISECONDS = 2800
 export type PlaybackRefusal = 'locked' | 'readTextOnly'
 
 /** What stopped the story: a loop showing nothing, or any other error thrown while it played. */
-export type StoryStop = keyof PlayerMessages['stopped']
+export type StoryStop = keyof Messages['player']['stopped']
 
 /** The title of a chapter just started, shown over the stage before its text. */
 export interface TitleCard {
@@ -81,7 +81,7 @@ export interface PlaybackDependencies {
     isPanelOpen: () => boolean
     isTextHidden: () => boolean
     /** The words of what stopped the story, in the player's language. */
-    stopMessages: () => PlayerMessages['stopped']
+    stopMessages: () => Messages['player']['stopped']
     hooks: PlaybackHooks
 }
 

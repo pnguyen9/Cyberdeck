@@ -133,7 +133,7 @@ export interface Messages {
     }
     /** The names of keys and mouse buttons, as players of the language call them, in the settings and on the buttons that show their keys. */
     readonly input: {
-        /** Keys named otherwise than by what they print, by the code the browser gives them. A word kept as its code (ShiftLeft) is what the English interface shows today. */
+        /** Keys named otherwise than by what they print, by the code the browser gives them. An English word written as the code itself (ShiftLeft) shows the code as it is. */
         readonly keys: {
             /** The space bar. */
             readonly space: string
@@ -394,6 +394,137 @@ export interface Messages {
         readonly pointCard: (parameters: { readonly chapter: string | number; readonly decision: string | number; readonly playKey: string | number }) => string
         /** A card that cannot be played from, as a screen reader announces it. */
         readonly pointCardForwardOnly: (parameters: { readonly chapter: string | number; readonly decision: string | number }) => string
+    }
+    /** The player: its menu, its panels, its notices and the end screen. */
+    readonly player: {
+        /** The menu button going back a page. */
+        readonly back: string
+        /** The menu button opening the log. */
+        readonly log: string
+        /** The menu button opening the save panel. */
+        readonly save: string
+        /** The menu button opening the load panel. */
+        readonly load: string
+        /** The menu button skipping the text already read. */
+        readonly skip: string
+        /** The menu button turning auto mode on. */
+        readonly auto: string
+        /** The menu button opening the state panel, which shows the story's values, and that panel's heading. */
+        readonly state: string
+        /** The accessible name of ☰, which folds and unfolds the menu's buttons. */
+        readonly menu: string
+        /** The accessible name of ☰ while auto mode moves the story on. */
+        readonly menuAuto: string
+        /** The accessible name of ☰ while the read text is skipped. */
+        readonly menuSkipping: string
+        /** The menu button and the heading of the journal. */
+        readonly journal: string
+        /** In the journal before it holds anything. */
+        readonly journalEmpty: string
+        /** The name of the full-screen text, for a screen reader reaching it. */
+        readonly storyText: string
+        /** A page as a screen reader announces it: {speaker} is who speaks, {text} what they say. */
+        readonly spokenLine: (parameters: { readonly speaker: string | number; readonly text: string | number }) => string
+        /** In the state panel, the heading of the decisions. */
+        readonly stateDecisions: string
+        /** In the state panel, the heading of the counters. */
+        readonly stateCounters: string
+        /** In the state panel, the heading of the names the player gave. */
+        readonly stateNames: string
+        /** In the state panel, the heading of what the story remembers. */
+        readonly stateRemembered: string
+        /** In the state panel, the heading of the endings reached. */
+        readonly stateEndingsSeen: string
+        /** In the state panel, for a value without any. */
+        readonly stateNone: string
+        /** The name of a tile in a grid of picture buttons: {number} is its number, {item} the picture on it. */
+        readonly gridTile: (parameters: { readonly number: number; readonly item: string | number }) => string
+        /** Under the state panel's heading. */
+        readonly stateEditable: string
+        /** In the state panel, for a name the player has not given yet. */
+        readonly stateNotGiven: string
+        /** The same, for a name with a default; {defaultName} is the default. */
+        readonly stateNotGivenDefault: (parameters: { readonly defaultName: string | number }) => string
+        /** The button closing a panel. */
+        readonly close: string
+        /** The menu button opening the map. */
+        readonly map: string
+        /** The end screen's button playing the game again from its start. */
+        readonly newGame: string
+        /** Asked before a new game at the story's end. */
+        readonly confirmNewGame: string
+        /** Asked before a new game at the end of a story to be continued: the autosave is where the next chapters take it on. */
+        readonly confirmNewGameToBeContinued: string
+        /** The button answering no to a question. */
+        readonly cancel: string
+        /** The menu button opening the settings. */
+        readonly settings: string
+        /** The name of the autosave, among the slots. */
+        readonly autosaveSlot: string
+        /** A save slot's name; {slot} is its number. */
+        readonly slot: (parameters: { readonly slot: string | number }) => string
+        /** Once the game is saved; {slot} is the slot's number. */
+        readonly savedInSlot: (parameters: { readonly slot: string | number }) => string
+        /** When the save could not be written. */
+        readonly saveFailed: string
+        /** When the autosave could not be written. */
+        readonly autosaveFailed: string
+        /** Once a save is loaded, after a change of the story maybe. */
+        readonly restored: {
+            /** Loaded where it was saved. */
+            readonly exact: string
+            /** The page saved on is gone. */
+            readonly chapterStart: string
+            /** The chapter saved in is gone. */
+            readonly storyStart: string
+        }
+        /** When skipping reaches text not read yet. */
+        readonly skipsReadTextOnly: string
+        /** The button confirming a name the player typed. */
+        readonly confirmName: string
+        /** The placeholder of the field asking a code. */
+        readonly codePlaceholder: string
+        /** In the log, once a code is entered and right; {name} is what the code is asked for. */
+        readonly codeEnteredRight: (parameters: { readonly name: string | number }) => string
+        /** In the log, once a code is entered and wrong; {name} is what the code is asked for. */
+        readonly codeEnteredWrong: (parameters: { readonly name: string | number }) => string
+        /** Under the code field, past the longest code; {maximum} is how many characters a code has at most. */
+        readonly codeTooLong: (parameters: { readonly maximum: number }) => string
+        /** Under a number field: the numbers allowed; {minimum} and {maximum} are already written as the language writes numbers. */
+        readonly numberBetween: (parameters: { readonly minimum: string | number; readonly maximum: string | number }) => string
+        /** Under a number field with a minimum only. */
+        readonly numberAtLeast: (parameters: { readonly minimum: string | number }) => string
+        /** Under a number field with a maximum only. */
+        readonly numberAtMost: (parameters: { readonly maximum: string | number }) => string
+        /** Under a number field with a default; {proposed} is the default. */
+        readonly numberProposed: (parameters: { readonly proposed: string | number }) => string
+        /** Under a number field: the number read from what was typed; {shown} is that number. */
+        readonly numberUnderstood: (parameters: { readonly shown: string | number }) => string
+        /** Under a number field holding something else than a number. */
+        readonly numberDigitsOnly: string
+        /** Under a number field holding too many decimals; {decimals} is how many are allowed. */
+        readonly numberDecimals: (parameters: { readonly decimals: number }) => string
+        /** The accessible name of a timed choice's default option; {option} is its words. */
+        readonly takenWhenTimeRunsOut: (parameters: { readonly option: string | number }) => string
+        /** A gauge's value for a screen reader: {held} of {maximum}, both written as numbers. */
+        readonly gaugeNumbers: (parameters: { readonly held: string | number; readonly maximum: string | number }) => string
+        /** How full a gauge without numbers is, for a screen reader; {percent} is from 0 to 100. */
+        readonly gaugePercent: (parameters: { readonly percent: number }) => string
+        /** When the browser refuses full screen. */
+        readonly fullscreenUnavailable: string
+        /** When the player tries to go back, save or load in a part played as a game. */
+        readonly gameModeLocked: string
+        /** When the player tries to go back, save or load past a point of no going back. */
+        readonly storyLocked: string
+        /** The same, past a point of no going back that lasts until an ending. */
+        readonly storyLockedUntilEnding: string
+        /** On the end screen when the story cannot be played on. */
+        readonly stopped: {
+            /** A loop shows nothing. */
+            readonly storyLoops: string
+            /** Any other error. */
+            readonly storyStopped: string
+        }
     }
     /** The panels saving into a slot and loading from one. */
     readonly saveLoad: {

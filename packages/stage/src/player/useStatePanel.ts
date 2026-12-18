@@ -10,7 +10,7 @@ import {
 } from '@cyberdeck/core'
 import { computed, ref, type ComputedRef } from 'vue'
 import { scrollingKeyUse } from '../app/useDialogFocus'
-import type { PlayerMessages } from '../i18n/playerMessages'
+import type { Messages } from '../i18n/messages'
 import type { KeyUse } from '../input/keyUse'
 
 export interface StatePanelDependencies {
@@ -20,7 +20,9 @@ export interface StatePanelDependencies {
     endingIds: () => readonly string[]
     change: (change: HeldChange) => void
     close: () => void
-    messages: () => Pick<PlayerMessages, 'stateNone' | 'stateNotGiven' | 'stateList'>
+    messages: () => Pick<Messages['player'], 'stateNone' | 'stateNotGiven' | 'stateNotGivenDefault'>
+    /** The memories kept, or the endings seen, listed as the player's language lists names. */
+    list: (names: readonly string[]) => string
 }
 
 /** A value as the panel writes it: `isNone` while nothing is held, which the words then say. */
@@ -113,7 +115,11 @@ export function useStatePanel(dependencies: StatePanelDependencies): StatePanel 
     function listOfHeld(entries: readonly HeldEntry[]): ShownValue {
         const names = entries.filter(entry => entry.isHeld).map(entry => entry.name)
 
-        return { shown: names.length === 0 ? messages().stateNone : messages().stateList(names), isNone: names.length === 0 }
+        return { shown: names.length === 0 ? messages().stateNone : dependencies.list(names), isNone: names.length === 0 }
+    }
+
+    function notGiven(defaultName: string): string {
+        return defaultName === '' ? messages().stateNotGiven : messages().stateNotGivenDefault({ defaultName })
     }
 
     const memoryEntries = computed(() => heldEntries(story().project.memories, dependencies.memoryIds()))
@@ -158,7 +164,7 @@ export function useStatePanel(dependencies: StatePanelDependencies): StatePanel 
             const names = snapshot().names
             const given = Object.hasOwn(names, asked.id) ? names[asked.id] ?? '' : ''
 
-            return { asked, given, shown: given === '' ? messages().stateNotGiven(asked.defaultName) : given, isNone: given === '' }
+            return { asked, given, shown: given === '' ? notGiven(asked.defaultName) : given, isNone: given === '' }
         })),
         memoryEntries,
         endingEntries,

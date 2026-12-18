@@ -1,11 +1,12 @@
 <script setup lang="ts">
 import type { HeldChange, PlayableStory, PlayerSnapshot } from '@cyberdeck/core'
 import { useTemplateRef } from 'vue'
-import { useMessages } from '../i18n/locale'
-import { playerMessages } from '../i18n/playerMessages'
 import { useDialogFocus } from '../app/useDialogFocus'
 import { applyKeyUse } from '../input/keyUse'
 import { useStatePanel } from '../player/useStatePanel'
+import { useLocale } from '../i18n/locale'
+import { listText } from '../i18n/listText'
+import { useStageMessages } from '../i18n/messages'
 
 /**
  * What the story holds on the page shown, for an author testing it: each decision's values, each
@@ -20,7 +21,8 @@ const props = defineProps<{
     editable?: boolean
 }>()
 const emit = defineEmits<{ close: []; change: [change: HeldChange] }>()
-const text = useMessages(playerMessages)
+const messages = useStageMessages()
+const locale = useLocale()
 const {
     decisionRows,
     counterRows,
@@ -43,7 +45,8 @@ const {
     endingIds: () => props.endingIds,
     change: change => emit('change', change),
     close: () => emit('close'),
-    messages: () => text.value,
+    messages: () => messages.value.player,
+    list: names => listText(names, locale.value),
 })
 
 const panel = useTemplateRef<HTMLElement>('panel')
@@ -61,26 +64,26 @@ function onKeydown(event: KeyboardEvent) {
     <aside
         ref="panel"
         class="state-panel panel-focus"
-        :aria-label="text.state"
+        :aria-label="messages.player.state"
         tabindex="-1"
         @click.stop
         @wheel.stop
         @keydown="onKeydown"
     >
         <header class="state-header">
-            <h2>{{ text.state }}</h2>
+            <h2>{{ messages.player.state }}</h2>
             <button
                 class="close"
-                :aria-label="text.close"
+                :aria-label="messages.player.close"
                 @click="emit('close')"
             >×</button>
         </header>
         <p
             v-if="editable"
             class="hint"
-        >{{ text.stateEditable }}</p>
+        >{{ messages.player.stateEditable }}</p>
         <section v-if="decisionRows.length > 0">
-            <h3>{{ text.stateDecisions }}</h3>
+            <h3>{{ messages.player.stateDecisions }}</h3>
             <dl>
                 <template
                     v-for="row in decisionRows"
@@ -111,7 +114,7 @@ function onKeydown(event: KeyboardEvent) {
                             :value="row.chosenValueId"
                             @change="chooseValue(row.decision, ($event.target as HTMLSelectElement).value)"
                         >
-                            <option value="">{{ text.stateNone }}</option>
+                            <option value="">{{ messages.player.stateNone }}</option>
                             <option
                                 v-for="value in row.decision.values"
                                 :key="value.id"
@@ -127,7 +130,7 @@ function onKeydown(event: KeyboardEvent) {
             </dl>
         </section>
         <section v-if="counterRows.length > 0">
-            <h3>{{ text.stateCounters }}</h3>
+            <h3>{{ messages.player.stateCounters }}</h3>
             <dl>
                 <template
                     v-for="row in counterRows"
@@ -149,7 +152,7 @@ function onKeydown(event: KeyboardEvent) {
             </dl>
         </section>
         <section v-if="nameRows.length > 0">
-            <h3>{{ text.stateNames }}</h3>
+            <h3>{{ messages.player.stateNames }}</h3>
             <dl>
                 <template
                     v-for="row in nameRows"
@@ -174,7 +177,7 @@ function onKeydown(event: KeyboardEvent) {
         </section>
         <section v-if="editable">
             <template v-if="memoryEntries.length > 0">
-                <h3>{{ text.stateRemembered }}</h3>
+                <h3>{{ messages.player.stateRemembered }}</h3>
                 <label
                     v-for="entry in memoryEntries"
                     :key="entry.id"
@@ -189,7 +192,7 @@ function onKeydown(event: KeyboardEvent) {
                 </label>
             </template>
             <template v-if="endingEntries.length > 0">
-                <h3>{{ text.stateEndingsSeen }}</h3>
+                <h3>{{ messages.player.stateEndingsSeen }}</h3>
                 <label
                     v-for="entry in endingEntries"
                     :key="entry.id"
@@ -205,9 +208,9 @@ function onKeydown(event: KeyboardEvent) {
             </template>
         </section>
         <section v-else>
-            <h3>{{ text.stateRemembered }}</h3>
+            <h3>{{ messages.player.stateRemembered }}</h3>
             <p :class="{ none: memoriesHeld.isNone }">{{ memoriesHeld.shown }}</p>
-            <h3>{{ text.stateEndingsSeen }}</h3>
+            <h3>{{ messages.player.stateEndingsSeen }}</h3>
             <p :class="{ none: endingsSeen.isNone }">{{ endingsSeen.shown }}</p>
         </section>
     </aside>

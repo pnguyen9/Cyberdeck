@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
-import { useMessages } from '../i18n/locale'
-import { playerMessages } from '../i18n/playerMessages'
 import { fullScreenParagraphs, type FullScreenTextPage } from '../player/fullScreenParagraphs'
 import { useDialogFocus } from '../app/useDialogFocus'
+import { useStageMessages } from '../i18n/messages'
 
 /**
  * Text over the whole screen, as in a book: the pages of the screen one under the other, the last
@@ -20,7 +19,7 @@ const paragraphs = computed(() => fullScreenParagraphs(props.pages, props.visibl
 
 /** Text the player chose larger may run past the screen: with the focus, the arrow keys scroll it. */
 const fullText = useTemplateRef<HTMLElement>('fullText')
-const text = useMessages(playerMessages)
+const messages = useStageMessages()
 
 useDialogFocus(() => fullText.value)
 </script>
@@ -30,7 +29,7 @@ useDialogFocus(() => fullText.value)
         ref="fullText"
         class="full-text"
         role="region"
-        :aria-label="text.storyText"
+        :aria-label="messages.player.storyText"
         tabindex="-1"
     >
         <!-- Typed a letter at a time: screen readers hear each page whole from the player's announcements instead. -->

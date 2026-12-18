@@ -79,7 +79,7 @@ export function usePlayer(options: PlayerOptions) {
     const surroundings = usePlayerSurroundings()
     const lessMotion = usePlayerLessMotion(options.settings)
     const game = usePlayerGame(options, surroundings, usePictureSurroundings(), () => controls.input, () => lessMotion.value)
-    const fullscreen = useFullscreen(() => game.showNotice(game.text.value.fullscreenUnavailable))
+    const fullscreen = useFullscreen(() => game.showNotice(game.messages.value.player.fullscreenUnavailable))
     const controls = usePlayerControls(options, surroundings, game, fullscreen)
     const { layout, scale } = usePlayerFrame(options, game, controls)
     const shown = usePlayerShownParts(game, layout)
