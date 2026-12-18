@@ -61,8 +61,6 @@ export interface Messages {
         readonly gameKeys: string
         /** In place of the grid while no game is installed. {extension} is a game file's extension, shown as code. */
         readonly noGames: (parameters: { readonly extension: string | number }) => string
-        /** An item of a list of chapters installed or updated, for those without a title; {count} is at least 1. */
-        readonly untitledChapters: (parameters: { readonly count: number }) => string
         /** On a game's panel, when every chapter is installed. */
         readonly chapterCount: (parameters: { readonly count: number }) => string
         /** On a game's panel, when only some of its chapters are installed and none is missing from the archive. */
@@ -155,12 +153,16 @@ export interface Messages {
         readonly install: {
             /** A game new to the library, named with its release. */
             readonly installed: (parameters: { readonly gameName: string | number; readonly release: string | number }) => string
-            /** Chapters added to a game, said inside install.changed or install.olderChanged. {chapters} lists them; {opening} is article when the list is a single untitled chapter (untitledChapters for one), title otherwise: French elides « de » to « d’ » before « un ». */
-            readonly added: (parameters: { readonly opening: "article" | "title"; readonly chapters: string | number }) => string
+            /** The chapters with a title among those added or updated, an item of the list install.added or install.updated holds; {titles} lists the titles and {count} counts them, at least 1. French names the noun before the titles, with its « de » joined to the article (« du chapitre Aube », « des chapitres Aube et Le Port »), so no title is ever elided against. */
+            readonly titledChapters: (parameters: { readonly count: number; readonly titles: string | number }) => string
+            /** The chapters without a title among those added or updated, an item of the list install.added or install.updated holds, after the titled ones; {count} is at least 1. French opens it with its « de » (« d’un chapitre sans titre », « de 2 chapitres sans titre »). */
+            readonly untitledChapters: (parameters: { readonly count: number }) => string
+            /** Chapters added to a game, said inside install.changed or install.olderChanged. {chapters} lists install.titledChapters and install.untitledChapters, which carry French's « de ». */
+            readonly added: (parameters: { readonly chapters: string | number }) => string
             /** Chapters updated, as install.added says. */
-            readonly updated: (parameters: { readonly opening: "article" | "title"; readonly chapters: string | number }) => string
+            readonly updated: (parameters: { readonly chapters: string | number }) => string
             /** Chapters added and others updated, as install.added says for each list. */
-            readonly addedAndUpdated: (parameters: { readonly addedOpening: "article" | "title"; readonly added: string | number; readonly updatedOpening: "article" | "title"; readonly updated: string | number }) => string
+            readonly addedAndUpdated: (parameters: { readonly added: string | number; readonly updated: string | number }) => string
             /** An archive holding nothing the library lacks. */
             readonly nothingNew: (parameters: { readonly gameName: string | number; readonly release: string | number }) => string
             /** An archive that added or updated chapters; {changes} is install.added, install.updated or install.addedAndUpdated. */

@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import type { InstallOutcome } from '../../src/model/gameLibrary'
-import { describeInstall, describeLibraryProblem, describeLibraryStatus, describeSampleReport } from '../../src/i18n/librarySentences'
+import { describeInstall, describeLibraryProblem, describeLibraryStatus, describeSampleReport, progressFileName } from '../../src/i18n/librarySentences'
 import { messagesIn } from '../../src/i18n/messages'
+import { SAVE_FILE_EXTENSION } from '../../shared/saveFiles'
 
 const english = { text: messagesIn('en').library, pin: messagesIn('en').pin, locale: 'en' } as const
 const french = { text: messagesIn('fr').library, pin: messagesIn('fr').pin, locale: 'fr' } as const
@@ -25,7 +26,7 @@ describe('install reports', () => {
         const outcome = { ...OUTCOME, addedChapters: ['Three', 'Four'], updatedChapters: ['One'] }
 
         expect(describeInstall(outcome, english)).toBe('The Letter 1.1: added Three and Four; updated One.')
-        expect(describeInstall(outcome, french)).toBe('The Letter 1.1 : ajout de Three et Four ; mise à jour de One.')
+        expect(describeInstall(outcome, french)).toBe('The Letter 1.1 : ajout des chapitres Three et Four ; mise à jour du chapitre One.')
     })
 
     it('count the untitled chapters after those named by their titles', () => {
@@ -36,15 +37,20 @@ describe('install reports', () => {
             'The Letter 1.1: added Three and 2 untitled chapters; updated an untitled chapter.',
         )
         expect(describeInstall({ ...OUTCOME, addedChapters: [null, 'Three'] }, french)).toBe(
-            'The Letter 1.1\u00a0: ajout de Three et un chapitre sans titre.',
+            'The Letter 1.1\u00a0: ajout du chapitre Three et d’un chapitre sans titre.',
         )
         expect(describeInstall({ ...OUTCOME, addedChapters: [null, 'Three', null], updatedChapters: [null] }, french)).toBe(
-            'The Letter 1.1\u00a0: ajout de Three et 2 chapitres sans titre\u00a0; mise à jour d’un chapitre sans titre.',
+            'The Letter 1.1\u00a0: ajout du chapitre Three et de 2 chapitres sans titre\u00a0; mise à jour d’un chapitre sans titre.',
         )
     })
 
-    it('elide « de » before one untitled chapter only, not before a title opening with the same word', () => {
-        expect(describeInstall({ ...OUTCOME, addedChapters: ['Un rêve'] }, french)).toBe('The Letter 1.1\u00a0: ajout de Un rêve.')
+    it('name the chapter before its title in French, so that no title is elided against', () => {
+        expect(describeInstall({ ...OUTCOME, addedChapters: ['Aube'] }, french)).toBe('The Letter 1.1\u00a0: ajout du chapitre Aube.')
+        expect(describeInstall({ ...OUTCOME, updatedChapters: ['Un rêve'] }, french)).toBe('The Letter 1.1\u00a0: mise à jour du chapitre Un rêve.')
+        expect(describeInstall({ ...OUTCOME, addedChapters: ['Aube', 'Le Port'] }, french)).toBe(
+            'The Letter 1.1\u00a0: ajout des chapitres Aube et Le Port.',
+        )
+        expect(describeInstall({ ...OUTCOME, addedChapters: [null] }, french)).toBe('The Letter 1.1\u00a0: ajout d’un chapitre sans titre.')
         expect(describeInstall({ ...OUTCOME, addedChapters: [null, null] }, french)).toBe('The Letter 1.1\u00a0: ajout de 2 chapitres sans titre.')
     })
 
@@ -59,6 +65,11 @@ describe('install reports', () => {
         expect(describeInstall({ ...OUTCOME, wasOlder: true }, french)).toBe(
             'Cette archive du jeu The Letter est plus ancienne que la version 1.1 déjà installée : rien à ajouter.',
         )
+    })
+
+    it('name the progress file after the game, without the characters a file name refuses', () => {
+        expect(progressFileName('The Letter', english.text)).toBe(`The Letter progress${SAVE_FILE_EXTENSION}`)
+        expect(progressFileName('Aube: le retour?', french.text)).toBe(`Progression du jeu Aube le retour${SAVE_FILE_EXTENSION}`)
     })
 
     it('count chapters as French does, one or none in the singular', () => {

@@ -22,19 +22,14 @@ export interface LibraryStatusWords extends LibraryWords {
     readonly pin: Messages['pin']
 }
 
-/** A list of chapters, and whether it is one untitled chapter, whose words open with an article (« un », "an"). */
-interface ChapterList {
-    readonly chapters: string
-    readonly opening: 'article' | 'title'
-}
-
 /** Chapters listed by title, then those without one counted at the end. */
-function chapterList(titles: readonly (string | null)[], { text, locale }: LibraryWords): ChapterList {
+function chapterList(titles: readonly (string | null)[], { text, locale }: LibraryWords): string {
     const titled = titles.filter(title => title !== null)
     const untitledCount = titles.length - titled.length
-    const chapters = listText([...titled, ...untitledCount === 0 ? [] : [text.untitledChapters({ count: untitledCount })]], locale)
+    const titledItem = titled.length === 0 ? [] : [text.install.titledChapters({ titles: listText(titled, locale), count: titled.length })]
+    const untitledItem = untitledCount === 0 ? [] : [text.install.untitledChapters({ count: untitledCount })]
 
-    return { chapters, opening: titled.length === 0 && untitledCount === 1 ? 'article' : 'title' }
+    return listText([...titledItem, ...untitledItem], locale)
 }
 
 /** The chapters an archive added and updated, in a clause, or null when it changed none. */
@@ -43,15 +38,12 @@ function changesOf(outcome: InstallOutcome, words: LibraryWords): string | null 
     const install = words.text.install
 
     if (addedChapters.length > 0 && updatedChapters.length > 0) {
-        const added = chapterList(addedChapters, words)
-        const updated = chapterList(updatedChapters, words)
-
-        return install.addedAndUpdated({ added: added.chapters, addedOpening: added.opening, updated: updated.chapters, updatedOpening: updated.opening })
+        return install.addedAndUpdated({ added: chapterList(addedChapters, words), updated: chapterList(updatedChapters, words) })
     }
 
-    if (addedChapters.length > 0) return install.added(chapterList(addedChapters, words))
+    if (addedChapters.length > 0) return install.added({ chapters: chapterList(addedChapters, words) })
 
-    if (updatedChapters.length > 0) return install.updated(chapterList(updatedChapters, words))
+    if (updatedChapters.length > 0) return install.updated({ chapters: chapterList(updatedChapters, words) })
     return null
 }
 
