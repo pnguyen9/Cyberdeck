@@ -1130,6 +1130,49 @@ ways in the desktop mains; `projectFolders.ts:173` `assetPathNow`; `secureApp.ts
 could move out; core's syntax writers in `storyboard/` used by `export/` (a `writing/` folder). For phase B: a
 folder-cycle guard (`import/no-cycle` or per-folder `no-restricted-imports`), and stage `ports/` placement.
 
+### Closing phase A, gate audit #14 (2026-12-18, after Q1–Q5): refactor tasks
+
+Five fresh reviewers, one per package. Baseline holds everywhere: lint 0 warnings, typecheck passes, 0 file and 0
+folder cycles in all five packages, only roots import `platform/`, desktop mains composition roots with allow-listed,
+origin- and argument-checked channels. Stage clean. Not clean: first loads and pickers whose failures leave a blank
+or silent screen (cyberdeck projects screen, datajack profiles screen), two English paths through plain core
+`Error`s, a view picking its own data source, read failures worded as write failures. Three tasks on disjoint files,
+run in parallel. Line numbers are from 119592f: recheck them.
+
+- T1 (S, core + cyberdeck session/import). `core/src/project/projectEdits.ts:12` `renameProject` throws English
+  `'A project needs a name'`, reachable from `ProjectEditor.vue:111-117` (no `required`) through
+  `useProjectEditor.confirmRename` to `errorText`'s `.message` fallback: cyberdeck's `openProject` rename checks the
+  trimmed name first with `AuthorError(text => text.projectWithoutName)`; test the French message. Lead
+  `core/src/project/importEdits.ts:230` `'The text holds no chapter'`: a replace-chapter import whose only heading is a
+  scene may reach it (`useImportTab.canImport` counts pages, scenes included); prove with a test, and if reachable
+  require `result.chapters.length > 0` for replace in `canImport`. With it: drop from core's `index.ts` the exports
+  only core uses (`alwaysStops`, `chaptersInOrder`, `choicesOf`, `chunkRanges`, `describeAssignment`,
+  `describeCount`, `describeUnset`, `givenName`, `insertNodes`, `isSafeArchivePath`, `languageName`, `replaceNode`,
+  `scenesOf`, `styleWidthScales`; grep every package first). Checks: editor-web.
+- T2 (S, cyberdeck projects screen and tabs). `projects/ProjectsView.vue:76` `onMounted(projectsScreen.refresh)`,
+  `refresh` (`useProjectsScreen.ts:109-113`) outside `attempt`: a refused or failed list leaves a blank screen and
+  `readFailed` unshown; a `load()` command `attempt(refresh)` called on mount, test with a rejecting `listProjects`.
+  `useCastTab.ts:67-74` one unreadable asset rejects the whole thumbnail loop; `useDetailsTab.ts:26-28` an unreadable
+  cover keeps the previous one: catch per asset (skip it, or say it through the tab's error), a test each. CHANGELOG
+  (next release): projects that cannot be read are said instead of a blank screen. Checks: editor-web, projects
+  checks.
+- T3 (S–M, datajack). `profiles/useProfilesScreen.ts:198` `load()` rejects before `isLoaded` (mounted from
+  `ProfilesView.vue:70`; `openLast` in `useCurrentProfile.ts:28` from `App.vue:210` too): a failed profile list
+  leaves a blank window; catch, set `isLoaded`, show `describeError`, test. `profiles/nameAndFolder.ts:23` `pickFolder`
+  (`ProfilesView.vue:212,255`) rejections unshown, and the `:14` watch keeps a stale default folder when
+  `defaultSaveFolder` rejects: a `report(error)` dependency wired by `useProfilesScreen` to its error message, default
+  folder `null` on failure, tests in `tests/profiles/nameAndFolder.test.ts`. `library/LibraryView.vue:25,91` imports
+  `builtInSamples` (`virtual:samples`) itself: `samples` in `LibrarySurroundings`, provided by `App.vue`. Library
+  read failures worded `notStored`: a `notRead` code (« The library could not be read » / « La bibliothèque n’a pas
+  pu être lue »), the desktop adapter with a separate read `createInvoke`, the IndexedDB one by transaction mode.
+  `electron/libraryFiles.ts:242-250` `writeChapter` checks the document's `id` matches the chapter id, as cyberdeck's
+  `checkDocument`. CHANGELOG (next release): profile and folder failures said instead of a blank or silent screen;
+  library reads said as reads. Checks: profiles-web, library-web, profiles-desktop, library-desktop.
+
+Cosmetic, for phase B or the task touching the file: core `format/languages.ts:13` memo `Map` of `Intl.DisplayNames`
+(acceptable); cyberdeck `ShortcutScreen` ids are English phrases used as keys; help texts split around `<code>`
+(known since #12).
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
@@ -3574,3 +3617,6 @@ One line per task, added in the task's own commit.
   - For audit #14: `desktopLibraryStorage` words read failures as `notStored`; a `defaultSaveFolder` rejection is
     unhandled in `useProfilesScreen`'s `nameAndFolder` watch; the save-folder change message joins `nowSavesIn`,
     `savesMoved`, `savesKept` with spaces (whole sentences, judged fine at #13). Next: gate audit #14.
+- Gate audit #14 done (this commit, five reviewers in parallel): stage clean; not clean elsewhere, tasks T1–T3
+  recorded above (blank first loads in both apps' list screens, silent folder picks, two English core errors, a view
+  picking its data source, read failures worded as writes). Next: T1–T3 in parallel, then gate audit #15.
