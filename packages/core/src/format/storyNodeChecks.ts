@@ -299,10 +299,13 @@ const gridNode: NodeCheck<'grid'> = (fields, path) => {
         characterId: nullable(string),
     })
 
-    return withOptional(
-        'markCounterId',
-        string,
-        withOptional('caption', string, withOptional('rowsFrom', string, withOptional('columnsFrom', string, grid))),
+    return withFlag(
+        'edgeToEdge',
+        withOptional(
+            'markCounterId',
+            string,
+            withOptional('caption', string, withOptional('rowsFrom', string, withOptional('columnsFrom', string, grid))),
+        ),
     )(fields, path)
 }
 

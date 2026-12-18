@@ -58,6 +58,7 @@ export function storeGridNode(node: GridNode, id: string, { counters, reading, s
         ...(typeof node.rows === 'string' ? { rowsFrom: counters.find(node.rows).id } : {}),
         ...(node.caption === undefined ? {} : { caption: node.caption }),
         ...(node.marking === undefined ? {} : { markCounterId: counters.find(node.marking).id }),
+        ...(node.edgeToEdge === true ? { edgeToEdge: true as const } : {}),
         listId: reading.lists.find(node.list).id,
         characterId: node.character === null ? null : stage.character(node.character).id,
     }

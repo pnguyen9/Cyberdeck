@@ -10,6 +10,9 @@ const GRID_PATTERN = /^(.+?)\s+grid\s+(\d{1,2}|\{[^{}]+\})\s*[×x*]\s*(\d{1,2}|\
 /** `, marking Flag` at the end of a grid: a second way to pick a tile, which gives its number to another counter. */
 const GRID_MARKING = /(?:,\s*|\s+)marking\s+(\S.*)$/i
 
+/** `, edge to edge` after the tile or the marking counter: the tiles touch, with no space between them. */
+const GRID_EDGE_TO_EDGE = /(?:,\s*|\s+)edge\s+to\s+edge(?=[\s,]|$)/i
+
 /** A grid's columns or rows: a number up to `largest`, or a counter in braces. Null for anything else. */
 function gridSize(written: string | undefined, largest: number): number | string | null {
     if (written === undefined) {
@@ -27,8 +30,10 @@ function gridSize(written: string | undefined, largest: number): number | string
  * Null when the text is no grid at all, `invalid` when it names one wrongly.
  */
 function readGrid(text: string, line: number): GridNode | 'invalid' | null {
-    const marking = GRID_MARKING.exec(text.trim())
-    const gridText = marking === null ? text.trim() : text.trim().slice(0, marking.index).trim()
+    const edgeToEdge = GRID_EDGE_TO_EDGE.exec(text.trim())
+    const written = edgeToEdge === null ? text.trim() : text.trim().replace(GRID_EDGE_TO_EDGE, '')
+    const marking = GRID_MARKING.exec(written)
+    const gridText = marking === null ? written : written.slice(0, marking.index).trim()
     const grid = GRID_PATTERN.exec(gridText)
 
     if (grid === null && !/\sgrid\s/i.test(` ${text} `)) {
@@ -49,6 +54,7 @@ function readGrid(text: string, line: number): GridNode | 'invalid' | null {
         list: required(grid[4]).trim(),
         character: grid[5]?.trim() ?? null,
         ...(marking === null ? {} : { marking: required(marking[1]).trim() }),
+        ...(edgeToEdge === null ? {} : { edgeToEdge: true as const }),
     }
 }
 

@@ -160,6 +160,16 @@ describeFamily('choices', {
         problems: [],
         nodes: [{ type: 'grid', counter: 'Cell', columns: 4, rows: 'Rows', list: 'Board', character: 'tile', marking: 'Flag', caption: 'Pick a cell' }],
     },
+    'a grid edge to edge': {
+        lines: ['[choice: Cell grid 9 × 9 from Board with tile, edge to edge, marking Flag]'],
+        problems: [],
+        nodes: [{ type: 'grid', counter: 'Cell', columns: 9, rows: 9, list: 'Board', character: 'tile', marking: 'Flag', edgeToEdge: true }],
+    },
+    'a grid edge to edge after its marking': {
+        lines: ['[choice: Cell grid 9 × 9 from Board, marking Flag, edge to edge]'],
+        problems: [],
+        nodes: [{ type: 'grid', counter: 'Cell', columns: 9, rows: 9, list: 'Board', character: null, marking: 'Flag', edgeToEdge: true }],
+    },
     'a grid too wide': { lines: ['[choice: Cell grid 99 × 4 from Board]'], problems: ['invalidGrid: Cell grid 99 × 4 from Board'], nodes: [] },
     'a grid of no size': { lines: ['[choice: Cell grid from Board]'], problems: ['invalidGrid: Cell grid from Board'], nodes: [] },
     'a timeout outside an option': { lines: ['[timeout]'], problems: ['timeoutOutsideOption'] },

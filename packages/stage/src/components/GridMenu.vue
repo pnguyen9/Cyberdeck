@@ -2,7 +2,6 @@
 import type { StageCatalog, StoredGrid } from '@cyberdeck/core'
 import { nextTick, onMounted, useTemplateRef } from 'vue'
 import StagePicture from './StagePicture.vue'
-import { GRID_GAP } from '../player/gridLayout'
 import type { Bindings } from '../input/bindings'
 import { applyKeyUse } from '../input/keyUse'
 import type { TouchSurroundings } from '../input/touchTracker'
@@ -56,7 +55,7 @@ const menu = useGridMenu({
     mark: number => emit('mark', number),
     messages: () => text.value,
 })
-const { tiles, tileSize, fontSize, focused } = menu
+const { tiles, tileSize, gap, isEdgeToEdge, fontSize, focused } = menu
 
 onMounted(() => menu.moveFocusTo(props.start))
 
@@ -70,14 +69,25 @@ function onTileButton(event: MouseEvent, number: number | null) {
         event.stopPropagation()
     }
 }
+
+function onAreaButton(event: MouseEvent) {
+    if (menu.onAreaButton(event)) {
+        event.preventDefault()
+        event.stopPropagation()
+    }
+}
 </script>
 
 <template>
     <div
         class="grid-menu"
+        :class="{ 'edge-to-edge': isEdgeToEdge }"
         role="grid"
-        :style="{ top: `${area.top}px`, gridTemplateColumns: `repeat(${grid.columns}, ${tileSize}px)`, gap: `${GRID_GAP}px` }"
+        :style="{ top: `${area.top}px`, gridTemplateColumns: `repeat(${grid.columns}, ${tileSize}px)`, gap: `${gap}px` }"
         @click.stop
+        @mousedown="onAreaButton"
+        @mouseup="onAreaButton"
+        @contextmenu="onAreaButton"
         @keydown="onKeydown"
         @pointerdown="menu.onPointerDown"
         @pointermove="menu.onPointerMove"
@@ -140,6 +150,19 @@ function onTileButton(event: MouseEvent, number: number | null) {
   outline: none;
   border-color: #9eeaff;
   box-shadow: 0 0 18px rgb(0 200 255 / 0.35);
+}
+
+/* Tiles edge to edge: the picture fills the tile and draws its own border, if it has one. */
+.edge-to-edge .tile {
+  border: none;
+  border-radius: 0;
+}
+
+.edge-to-edge .tile:hover,
+.edge-to-edge .tile:focus-visible {
+  outline: 2px solid #9eeaff;
+  outline-offset: -2px;
+  box-shadow: none;
 }
 
 .picture {

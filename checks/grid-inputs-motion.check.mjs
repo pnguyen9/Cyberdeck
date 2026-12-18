@@ -1,7 +1,8 @@
 // A grid's inputs and less motion, in Cyberdeck's preview: on a grid that does not mark, a right click
 // on a tile hides the text as anywhere else; on one that marks, F and a right click mark a tile, and a
-// key given to *Mark a tile* marks too while F stays full screen's elsewhere. With *Less motion*, the
-// stage does not shake and a flash is soft.
+// key given to *Mark a tile* marks too while F stays full screen's elsewhere, and a right click between
+// two of its tiles does nothing, the text staying. With *Less motion*, the stage does not shake and a
+// flash is soft.
 import { createProjectWithStory, pause } from './harness.mjs'
 
 const STORY = `[list: Shown = a | b | c | d]
@@ -25,6 +26,26 @@ const caption = page => page.evaluate(`document.querySelector('.viewport .textbo
 const tile = number => `document.querySelectorAll('.viewport .grid-menu .tile')[${number - 1}]`
 const rightClick = number => `${tile(number)}.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }))`
 const hasGrid = page => page.evaluate(`!!document.querySelector('.viewport .grid-menu')`)
+
+/** A real right click with the mouse at the middle of the space between the first two tiles. */
+async function rightClickBetweenTiles(page) {
+    const point = await page.evaluate(`(() => {
+    const [first, second] = [...document.querySelectorAll('.viewport .grid-menu .tile')].map(tile => tile.getBoundingClientRect())
+    return { x: (first.right + second.left) / 2, y: first.top + first.height / 2 }
+  })()`)
+    const landsOn = await page.evaluate(`document.elementFromPoint(${point.x}, ${point.y})?.className ?? null`)
+
+    for (const type of ['mouseMoved', 'mousePressed', 'mouseReleased']) {
+        await page.send('Input.dispatchMouseEvent', {
+            type,
+            x: point.x,
+            y: point.y,
+            button: type === 'mouseMoved' ? 'none' : 'right',
+            clickCount: type === 'mouseMoved' ? 0 : 1,
+        })
+    }
+    return landsOn
+}
 
 async function openCategory(page, name) {
     await page.press('o')
@@ -93,6 +114,14 @@ export default async function check(page, { url }) {
     await page.evaluate(rightClick(4))
     await pause(400)
     page.check('a right click on a tile marks it, the text staying', [await caption(page), await hasGrid(page)], ['Flag 4', true])
+    const landsOn = await rightClickBetweenTiles(page)
+
+    await pause(400)
+    page.check(
+        'a right click between two tiles does nothing, the text staying',
+        [landsOn, await caption(page), await hasGrid(page)],
+        ['grid-menu', 'Flag 4', true],
+    )
 
     await openCategory(page, 'Accessibility')
     await page.evaluate(

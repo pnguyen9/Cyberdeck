@@ -43,9 +43,9 @@ function menuOver(grid: StoredGrid, items: readonly string[] = ['', '', '', '', 
     return { timers, menu, focusedTiles, told }
 }
 
-/** The fields of a mouse event the grid reads. */
-function mouse(type: string, button: number, timeStamp = 5000): MouseEvent {
-    return { type, button, timeStamp } as unknown as MouseEvent
+/** The fields of a mouse event the grid reads, landing between tiles unless told. */
+function mouse(type: string, button: number, timeStamp = 5000, target: EventTarget = OUTSIDE): MouseEvent {
+    return { type, button, timeStamp, target } as unknown as MouseEvent
 }
 
 function finger(timeStamp: number, target: EventTarget): PointerEvent {
@@ -60,7 +60,13 @@ describe('a grid\'s tiles', () => {
             { number: 1, item: 'Calm', label: '1: Calm', url: 'Cat/Calm.png' },
             { number: 2, item: '', label: '2', url: null },
         ])
-        expect(menu.tileSize.value).toBe(102)
+        expect([menu.tileSize.value, menu.gap.value, menu.isEdgeToEdge.value]).toEqual([102, 6, false])
+    })
+
+    it('touch on a grid edge to edge, as large as the area allows without the gaps', () => {
+        const { menu } = menuOver(gridOf({ edgeToEdge: true }))
+
+        expect([menu.tileSize.value, menu.gap.value, menu.isEdgeToEdge.value]).toEqual([105, 0, true])
     })
 })
 
@@ -119,6 +125,24 @@ describe('the mouse on a grid', () => {
         expect(menu.onTileButton(mouse('contextmenu', MOUSE_BUTTON.secondary), 4)).toBe(true)
         expect(menu.onTileButton(mouse('mouseup', MOUSE_BUTTON.main), 4)).toBe(false)
         expect(told).toEqual(['mark 4'])
+    })
+
+    it('swallows the right button between the tiles of a grid that marks, marking nothing', () => {
+        const { menu, told } = menuOver(gridOf({ markCounterId: 'Flag' }))
+
+        expect(['mousedown', 'mouseup', 'contextmenu'].map(type => menu.onAreaButton(mouse(type, MOUSE_BUTTON.secondary)))).toEqual([true, true, true])
+        expect(menu.onAreaButton(mouse('mouseup', MOUSE_BUTTON.main))).toBe(false)
+        expect(told).toEqual([])
+    })
+
+    it('leaves the tiles to their own handling, and the space between the tiles of a grid that does not mark to the player', () => {
+        const marking = menuOver(gridOf({ markCounterId: 'Flag' }))
+        const picking = menuOver(gridOf())
+
+        expect([
+            marking.menu.onAreaButton(mouse('contextmenu', MOUSE_BUTTON.secondary, 5000, TILE_TWO)),
+            picking.menu.onAreaButton(mouse('contextmenu', MOUSE_BUTTON.secondary)),
+        ]).toEqual([false, false])
     })
 })
 

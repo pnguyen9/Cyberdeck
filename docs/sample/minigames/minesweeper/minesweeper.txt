@@ -86,7 +86,7 @@ Open every cell that hides no mine. A number tells how many mines touch that cel
 [set: Left = {Safe}]
 [set: Flags = 0]
 [loop]
-[choice: Cell grid {Columns} × {Rows} from Shown with tile, marking Flag]
+[choice: Cell grid {Columns} × {Rows} from Shown with tile, edge to edge, marking Flag]
 > {Left} cells left to open · {Mines} mines · {Flags} flagged
 [if: Shown Flag is hidden]
 [set: Shown Flag = flag]
@@ -120,7 +120,7 @@ All clear! Every safe cell opened, in {Took} seconds.
 [end]
 [end]
 [end]
-[choice: Cell grid {Columns} × {Rows} from Shown with tile]
+[choice: Cell grid {Columns} × {Rows} from Shown with tile, edge to edge]
 [choice: Again]
 > Another board = Yes
 > Stop here = No

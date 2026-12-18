@@ -1,5 +1,5 @@
 // The Minesweeper sample in docs/sample/minigames: its text imports without a problem and its files each
-// find their entry; a beginner board of 9 × 9 shown as a grid, the first cell opened never a mine and
+// find their entry; a beginner board of 9 × 9 shown as a grid, its cells touching, the first cell opened never a mine and
 // opening an area around it when nothing is near; an expert board of 30 × 16 too, the whole board worked
 // through between two picks; a board of my own can go back to the levels.
 import { readFileSync } from 'node:fs'
@@ -62,6 +62,14 @@ export default async function check(page, { url }) {
     const caption = () => page.evaluate(`document.querySelector('.viewport .textbox .text')?.textContent.trim() ?? null`)
 
     page.check('the text box says how many cells are left to open', await caption(), '71 cells left to open · 10 mines · 0 flagged')
+    page.check(
+        'the cells touch, edge to edge',
+        await page.evaluate(`(() => {
+    const [first, second] = [...document.querySelectorAll('.viewport .grid-menu .tile')].map(tile => tile.getBoundingClientRect())
+    return Math.abs(second.left - first.right) < 0.5
+  })()`),
+        true,
+    )
     await page.evaluate(`document.querySelectorAll('.viewport .grid-menu .tile')[40].click()`)
     await pause(1500)
     const opened = await tiles(page)

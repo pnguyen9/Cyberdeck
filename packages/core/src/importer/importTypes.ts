@@ -120,6 +120,8 @@ export interface GridNode {
     caption?: string
     /** `, marking Flag`: the counter a tile marked rather than picked gives its number. */
     marking?: string
+    /** `, edge to edge`: the tiles touch, with no space between them. */
+    edgeToEdge?: true
 }
 
 /** `[shuffle: Board]`. */

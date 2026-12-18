@@ -4,7 +4,7 @@ import { marksTile, MOUSE_BUTTON, type Bindings } from '../input/bindings'
 import { createTouchTracker, type TouchSurroundings } from '../input/touchTracker'
 import type { PlayerMessages } from '../i18n/playerMessages'
 import type { KeyUse } from '../input/keyUse'
-import { gridTileSize } from './gridLayout'
+import { gridGap, gridTileSize } from './gridLayout'
 
 export interface GridMenuDependencies {
     grid: () => StoredGrid
@@ -36,6 +36,10 @@ export interface GridMenu {
     tiles: ComputedRef<GridTile[]>
     /** The side of a tile, in stage pixels. */
     tileSize: ComputedRef<number>
+    /** The space between tiles, in stage pixels: none on a grid edge to edge. */
+    gap: ComputedRef<number>
+    /** The tiles touch, each picture drawing its own border if it has one. */
+    isEdgeToEdge: ComputedRef<boolean>
     /** The size of a value written on a tile without a picture. */
     fontSize: ComputedRef<number>
     /** The tile the keyboard is on, which Tab stops at. */
@@ -52,6 +56,12 @@ export interface GridMenu {
      * True when the grid takes it: the player's own use of it waits.
      */
     onTileButton: (event: MouseEvent, number: number | null) => boolean
+    /**
+     * A mouse button pressed, let go of or asking for its menu anywhere on the grid, tiles left to
+     * `onTileButton`. True when the grid swallows it: on a grid that marks, the right button and the
+     * *Mark a tile* buttons landing between tiles do nothing, so that the interface stays.
+     */
+    onAreaButton: (event: MouseEvent) => boolean
     onPointerDown: (event: PointerEvent) => void
     onPointerMove: (event: PointerEvent) => void
     onPointerUp: (event: PointerEvent) => void
@@ -133,7 +143,14 @@ export function useGridMenu(dependencies: GridMenuDependencies): GridMenu {
         return true
     }
 
-    const tileSize = computed(() => gridTileSize(dependencies.area(), grid().columns, grid().rows))
+    function onAreaButton(event: MouseEvent): boolean {
+        if (tileAt(event.target) !== null || !canMark()) {
+            return false
+        }
+        return event.type === 'contextmenu' || marksWithButton(event.button)
+    }
+
+    const tileSize = computed(() => gridTileSize(dependencies.area(), grid()))
 
     return {
         tiles: computed(() => items().map((item, index) => {
@@ -147,6 +164,8 @@ export function useGridMenu(dependencies: GridMenuDependencies): GridMenu {
             }
         })),
         tileSize,
+        gap: computed(() => gridGap(grid())),
+        isEdgeToEdge: computed(() => grid().edgeToEdge === true),
         fontSize: computed(() => Math.max(10, Math.floor(tileSize.value / 3))),
         focused: readonly(focused),
         moveFocusTo,
@@ -160,6 +179,7 @@ export function useGridMenu(dependencies: GridMenuDependencies): GridMenu {
             }
         },
         onTileButton,
+        onAreaButton,
         onPointerDown: event => touch.onPointerDown(event),
         onPointerMove: event => touch.onPointerMove(event),
         onPointerUp: event => touch.onPointerUp(event),

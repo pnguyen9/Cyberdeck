@@ -46,10 +46,10 @@ describe('checkChapterDocument reads every kind of node', () => {
         }],
         ['a grid with every optional field', {
             type: 'grid', id: 'grid', counterId: 'cell', columns: 3, rows: 2, listId: 'tiles', characterId: null,
-            columnsFrom: 'wide', rowsFrom: 'high', caption: 'Pick', markCounterId: 'flag',
+            columnsFrom: 'wide', rowsFrom: 'high', caption: 'Pick', markCounterId: 'flag', edgeToEdge: true,
         }, {
             type: 'grid', id: 'grid', counterId: 'cell', columns: 3, rows: 2, listId: 'tiles', characterId: null,
-            columnsFrom: 'wide', rowsFrom: 'high', caption: 'Pick', markCounterId: 'flag',
+            columnsFrom: 'wide', rowsFrom: 'high', caption: 'Pick', markCounterId: 'flag', edgeToEdge: true,
         }],
         ['a take into a decision', { type: 'take', id: 'take', listId: 'deck', end: 'first', into: { type: 'decision', decisionId: 'card' } }, {
             type: 'take', id: 'take', listId: 'deck', end: 'first', into: { type: 'decision', decisionId: 'card' },

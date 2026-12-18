@@ -53,17 +53,10 @@ export function playerFormatVersion(project: ProjectDocument, documents: readonl
                 node => (node.type === 'remember' && node.forget === true) || (node.type === 'choice' && node.timeLimitMs !== undefined),
             ))
 
-    // Datajack 3.6 would leave out of the journal the counters shown while not zero, even when they are not.
-    if (shownWhileNotZero(project.shown).length > 0) {
-        return '3.7'
-    }
+    const laterFormat = formatAfter32(project, documents)
 
-    // Datajack 3.2 does not know a gauge, and would leave options meant below in the middle.
-    if (
-        documents.some(document =>
-            flattenStoredNodes(document.nodes).some(node => node.type === 'gauge' || (node.type === 'choice' && node.below === true)))
-    ) {
-        return '3.3'
+    if (laterFormat !== null) {
+        return laterFormat
     }
     // Datajack 3.1 does not know a part played as a game or forward only, a grid's caption, nor the
     // clock's `now`: it would refuse them.
@@ -139,6 +132,24 @@ export function playerFormatVersion(project: ProjectDocument, documents: readonl
         || project.styles.some(style => style.properties.some(property => !STYLE_PROPERTIES_OF_1_1.includes(property)))
 
     return needsDatajack11 ? '1.2' : '1.1'
+}
+
+/** The format of a game that uses what came after Datajack 3.2, which it would play wrongly. Null for a game that does not. */
+function formatAfter32(project: ProjectDocument, documents: readonly ChapterDocument[]): string | null {
+    const usesNode = (test: (node: StoredNode) => boolean) => documents.some(document => flattenStoredNodes(document.nodes).some(test))
+
+    // Datajack 3.12 would leave space between the tiles of a grid meant edge to edge.
+    if (usesNode(node => node.type === 'grid' && node.edgeToEdge === true)) {
+        return '3.13'
+    }
+
+    // Datajack 3.6 would leave out of the journal the counters shown while not zero, even when they are not.
+    if (shownWhileNotZero(project.shown).length > 0) {
+        return '3.7'
+    }
+
+    // Datajack 3.2 does not know a gauge, and would leave options meant below in the middle.
+    return usesNode(node => node.type === 'gauge' || (node.type === 'choice' && node.below === true)) ? '3.3' : null
 }
 
 /** The texts a node shows players, where `{…}` may stand. */

@@ -62,9 +62,10 @@ export function describeGrid(node: StoredGrid, project: ProjectDocument): string
         counterId === undefined ? String(written) : `{${nameOf(project.counters, counterId)}}`
     const marked = project.counters.find(candidate => candidate.id === node.markCounterId)
     const marking = node.markCounterId === undefined ? '' : `, marking ${marked?.name ?? '?'}`
+    const edgeToEdge = node.edgeToEdge === true ? ', edge to edge' : ''
     const grid = `${size(node.columnsFrom, node.columns)} × ${size(node.rowsFrom, node.rows)}`
 
-    return `choice: ${counter} grid ${grid} from ${listName(node.listId, project)}${character === null ? '' : ` with ${character}`}${marking}`
+    return `choice: ${counter} grid ${grid} from ${listName(node.listId, project)}${character === null ? '' : ` with ${character}`}${edgeToEdge}${marking}`
 }
 
 /** A list's change or a value taken from it, as the tag is written: `set: Board 3 = cat`, `shuffle: Board`. */

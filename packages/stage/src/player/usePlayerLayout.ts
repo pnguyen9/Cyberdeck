@@ -2,7 +2,7 @@ import { computed, ref, type ComputedRef } from 'vue'
 import { drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
 import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../shared/textboxLayout'
 import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
-import { gridTileSize } from './gridLayout'
+import { gridTileSize, type GridShape } from './gridLayout'
 
 /**
  * The menu stays above the text box, which grows when the player chooses larger text. Without a text
@@ -23,8 +23,8 @@ export interface PlayerLayoutDependencies {
     isChoiceBelow: () => boolean
     isMenuFolded: () => boolean
     hasGauges: () => boolean
-    /** The columns and rows of the grid shown. Null when no grid is. */
-    grid: () => { columns: number; rows: number } | null
+    /** The columns and rows of the grid shown, and whether its tiles touch. Null when no grid is. */
+    grid: () => GridShape | null
 }
 
 /** A rectangle of the interface's stage, from its top edge. */
@@ -129,7 +129,7 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
             height: Math.max(GRID_MINIMUM_HEIGHT, interfaceStage.value.height - top - Math.max(menuGap, reach.bottom + GRID_MARGIN.around)),
         }
 
-        return gridTileSize(between, grid.columns, grid.rows) >= gridTileSize(across, grid.columns, grid.rows) ? between : across
+        return gridTileSize(between, grid) >= gridTileSize(across, grid) ? between : across
     })
 
     return {

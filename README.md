@@ -587,7 +587,7 @@ one per language, of the same shape: another language is one more table each.
 | `[add: Queue = {Cell}]`, `[take: Cell = first of Queue]`, `last of` | A value added at the end; the first or last taken out, into a counter (as a number) or a decision (as the value of that name): a queue, to go through cells one after another without recursion. |
 | `[shuffle: Deck]` | The places mixed, from the game's draws: a save resumed shuffles as the game would have. |
 | `{Board 3}`, `{Board Cell}`, `{Board size}`, `[if: Board Cell is cat]`, `[if: Queue size > 0]`, `[set: Near = {Counts 2}]` | A place shown, tested, or read back into a counter as a number; `size`, how many values the list holds, compared with a number or a counter (`[if: Cards size < {Cut}]`, Datajack 3.2.1). |
-| `[choice: Cell grid 4 × 4 from Shown with tile]` | A choice shown as rows of picture buttons, numbered from 1, left to right then down, up to 30 × 24: each shows the picture of `tile` named like what its place of `Shown` holds (the value itself without one), and picking one gives `Cell` its number. The arrows move, Enter or Space picks. The tile's entries are made for every value the story's lists may hold. A line under it, `> {Left} cells left to open`, is shown in the text box while the grid waits, its values filled in each time (Datajack 3.2). `, marking Flag` at the end gives a second way to pick a tile, a right click or F, which gives its number to `Flag` and 0 to `Cell` (picking does the reverse): to mark a tile rather than open it (Datajack 3.2). Needs Datajack 3.0. |
+| `[choice: Cell grid 4 × 4 from Shown with tile]` | A choice shown as rows of picture buttons, numbered from 1, left to right then down, up to 30 × 24: each shows the picture of `tile` named like what its place of `Shown` holds (the value itself without one), and picking one gives `Cell` its number. The arrows move, Enter or Space picks. The tile's entries are made for every value the story's lists may hold. A line under it, `> {Left} cells left to open`, is shown in the text box while the grid waits, its values filled in each time (Datajack 3.2). `, marking Flag` at the end gives a second way to pick a tile, a right click or F, which gives its number to `Flag` and 0 to `Cell` (picking does the reverse): to mark a tile rather than open it (Datajack 3.2); between its tiles, a right click or a long press does nothing, so the text stays. `, edge to edge` after the tile sets the tiles against each other, with no space between them, each picture drawing its own border if it has one: `with tile, edge to edge, marking Flag` (Datajack 3.13). Needs Datajack 3.0. |
 | `[counter lasting: Coins = 0]`, `[decision multi lasting: Bag = Key \| Lamp]` | A counter or a decision the profile keeps from one playthrough to the next: within one it behaves as any other, going back undoing what was added or taken, and a new playthrough starts with what the last one left. What the player carries, apart from what the game knows (`[remember]`). Needs Datajack 2.0. |
 | `[shown: Bag, Coins]`, `[shown while not zero: Luck]`, `[shown after an ending: Trust, endings reached]` | What players see in their **Journal**: decisions while they hold something (a bag its items, until taken away), counters their number, and with `endings reached` the endings reached; always, or once the profile has reached any ending. `while not zero` shows a counter only while it is not 0; a decision named there shows as with `[shown]`, and the endings reached once there is one. Nothing unless the author says so. Lines among the definitions, names separated by commas; the Index writes them too. `while not zero` needs Datajack 3.7. |
 | `[add: Trust]`, `[add: Trust 2]`, `[add: Trust -1]` | Adds to a counter: 1, or the amount after its name. `[set: Trust = 0]` gives it a value. |
@@ -1097,7 +1097,7 @@ no link either.
 | Settings | O, the Settings button |
 | Full screen | F |
 | Leave a panel, or the game | Esc |
-| Mark a tile of a game board, on a grid that marks (Minesweeper's flags) | F, right click: there only, where they do not go full screen or hide the text |
+| Mark a tile of a game board, on a grid that marks (Minesweeper's flags) | F, right click: there only, where they do not go full screen or hide the text; between its tiles, a right click does nothing |
 
 **On a touch screen**, the keyboard and the mouse keep working as above; a finger is added beside
 them, through pointer events of touch alone (`packages/stage/src/input/touchGestures.ts` decides,
@@ -1106,7 +1106,7 @@ them, through pointer events of touch alone (`packages/stage/src/input/touchGest
 | Gesture | Does |
 |---|---|
 | Tap | What a left click does: shows the whole page, then moves on; presses a button, picks an option or a tile |
-| Long press (half a second, the finger still) | What a right click does: hides the text by default; on a grid that marks, marks the tile. iPhones and iPads send no menu event for it, so Datajack tells it itself, on every device, and the tap it ends with does not also move on |
+| Long press (half a second, the finger still) | What a right click does: hides the text by default; on a grid that marks, marks the tile, and does nothing between its tiles. iPhones and iPads send no menu event for it, so Datajack tells it itself, on every device, and the tap it ends with does not also move on |
 | Swipe right (60 pixels or more, mostly sideways, within a second) | Goes back one step |
 | Swipe left | Moves on |
 
@@ -1375,7 +1375,8 @@ imports each sample the normal way and compares every page's end.
   cell's count kept in a list, and an empty area opened through a queue (`[add]`, `[take]`). The text
   box under the board tells the cells left to open (a grid's caption); a board cleared says how many
   seconds it took (`now`), and the best time of each level is kept, in the journal. A right click or
-  F flags a cell (`marking Flag`), which picking then leaves closed.
+  F flags a cell (`marking Flag`), which picking then leaves closed. The cells touch (`edge to edge`),
+  each drawing its own raised or sunken border.
 - **Battle** (`battle/`): one duel, or three foes in a row with HP carried over and a short rest
   between them. Three creatures, fire beating leaf, leaf water, water fire, picked from a line-up: the
   three side by side, the options along the bottom (`[choice: Mine below]`), the one picked stepping

@@ -26,7 +26,7 @@ export * from './stageFormat'
  * A minor version adds optional things that older readers may ignore. A major version changes the
  * structure, and older readers must refuse the document.
  */
-export const FORMAT_VERSION = '3.7'
+export const FORMAT_VERSION = '3.13'
 
 /**
  * True when this version of the code can read a document written in `version`: any version up to
@@ -133,6 +133,8 @@ export interface StoredGrid {
      * sets the picking counter to 0. A tile picked sets this counter to 0. Since 3.2.
      */
     markCounterId?: string
+    /** The tiles touch, with no space between them, each picture drawing its own border if it has one. Since 3.13. */
+    edgeToEdge?: true
     counterId: string
     columns: number
     rows: number
