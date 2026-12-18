@@ -52,9 +52,13 @@ const STAGE_MESSAGES_FOLDER = join(import.meta.dirname, 'packages', 'stage', 'me
 
 /** The text of one of stage's messages, without parameters, in a language, escaped for HTML. */
 function stageMessageHtml(locale: string, key: string): string {
-    const messages = JSON.parse(readFileSync(join(STAGE_MESSAGES_FOLDER, `${locale}.json`), 'utf8')) as Record<string, string>
+    const messages = JSON.parse(readFileSync(join(STAGE_MESSAGES_FOLDER, `${locale}.json`), 'utf8')) as Partial<Record<string, string>>
+    const text = messages[key]
 
-    return messages[key].replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
+    if (text === undefined) {
+        throw new Error(`Stage's messages/${locale}.json has no ${key}.`)
+    }
+    return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 }
 
 /**
