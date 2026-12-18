@@ -4133,3 +4133,9 @@ One line per task, added in the task's own commit.
   storyboard-editing, samples-new-project, project-from-game, editor-erase, page-edit, docx, definitions,
   cyberdeck-desktop pass. CHANGELOG line added. **X1–X5 complete.** Next: audit #3 (cyberdeck, datajack, root
   scripts and eslint).
+- Y1 done (2026-12-18, 9fe3fe3): audit #3 D1–D3 (D2: a progress file whose store read or write fails is said
+  with `progressNotWritten`, tested), audit #2 C1–C4, C6, C7 (`useDatajackSection` in 9 views, `inDialogLanguage`
+  private, `keepSafe` from `datajackLanguages`, install messages take name and release apart, gallery's seen line
+  from its presenter); C5 left (close dialog in the system language, documented). Tests, typecheck, lint 0, web
+  checks (library-web, progress-file, profiles-web, french, library-header, illustrations, touch, library-erase) and
+  all 6 desktop checks pass. CHANGELOG line added.

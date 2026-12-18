@@ -72,6 +72,8 @@
   in French.
 
 ### Datajack
+- Loading a game's progress from a file says on the status line when the browser's storage
+  cannot read or keep it.
 - On the desktop, a save folder another profile already uses is refused even when written
   differently (a trailing slash, `..`), in the player's language, and a refused profile name
   follows a change of language.
