@@ -4,6 +4,7 @@ import type { FocusStep } from '../app/useDialogFocus'
 import type { KeyPress } from '../input/usePlayerInput'
 import type { ScheduledTask, Scheduler } from '../ports/timers'
 import type { PlayerPagePort } from '../input/playerPage'
+import type { Messages } from '../i18n/messages'
 
 /**
  * Players press keys and click quickly to get through text. Options start unfocused and ignore
@@ -28,6 +29,7 @@ export interface ChoiceMenuDependencies {
     /** Moves the keyboard focus through the option buttons drawn. */
     stepOptionFocus: (move: FocusStep) => void
     choose: (optionId: string) => void
+    text: () => Messages['player']
 }
 
 export interface ChoiceMenu {
@@ -44,6 +46,8 @@ export interface ChoiceMenu {
     timeBarStyle: ComputedRef<Record<string, string> | undefined>
     /** The option taken when the time runs out, while it runs: it carries the bar and a clock, so that waiting says what it picks. */
     waitedOptionId: ComputedRef<string | null>
+    /** The label a screen reader gives an option: the waited option's says it is taken when the time runs out; others have none. */
+    ariaLabelOf: (optionId: string) => string | undefined
     /** Picks an option once armed. */
     choose: (optionId: string) => void
     /**
@@ -68,6 +72,8 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
             animationDuration: `${String(running.leftMs)}ms`,
         }
     })
+    const waitedOptionId = computed(() =>
+        timeBarStyle.value === undefined ? null : (choice().options.find(option => option.timeout === true)?.id ?? null))
     let armingTimer: ScheduledTask | undefined
     let stopListening = () => {}
 
@@ -104,8 +110,12 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
             return count <= 3 ? count : count === 4 ? 2 : count <= 6 ? 3 : 4
         }),
         timeBarStyle,
-        waitedOptionId: computed(() =>
-            timeBarStyle.value === undefined ? null : (choice().options.find(option => option.timeout === true)?.id ?? null)),
+        waitedOptionId,
+        ariaLabelOf: optionId => {
+            const waited = optionId === waitedOptionId.value ? choice().options.find(option => option.id === optionId) : undefined
+
+            return waited === undefined ? undefined : dependencies.text().takenWhenTimeRunsOut({ option: waited.text })
+        },
         choose: optionId => {
             if (isArmed.value) {
                 dependencies.choose(optionId)

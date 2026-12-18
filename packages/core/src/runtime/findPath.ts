@@ -12,8 +12,8 @@ import {
     startedRuntime,
     type StopBudget,
     type StopMove,
-    type WalkMemory,
 } from './storyWalk'
+import type { ProfileMemory } from './profileValues'
 
 /** Stops visited in all before the search gives up: deep enough for any story, quick enough for a click. */
 const MAXIMUM_STOPS = 50_000
@@ -36,7 +36,7 @@ export interface FoundPath {
 export function findPathTo(
     story: PlayableStory,
     nodeId: string,
-    memory: WalkMemory = { memoryIds: [], endingIds: [] },
+    memory: ProfileMemory = { memoryIds: [], endingIds: [] },
 ): FoundPath | null {
     const explored = new Set<string>()
     const budget: StopBudget = { stops: MAXIMUM_STOPS }
@@ -84,8 +84,7 @@ export function findPathTo(
             explored.add(key)
 
             for (const move of movesFrom(step)) {
-                budget.stops--
-                queue.push({ runtime: branchAt(story, memory, gainedMemoryIds, state, move), moves: [...moves, move] })
+                queue.push({ runtime: branchAt(story, memory, gainedMemoryIds, state, move, budget), moves: [...moves, move] })
             }
         }
         return null

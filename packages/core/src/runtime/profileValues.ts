@@ -7,6 +7,12 @@ export interface LastingValues {
     counters: CounterState
 }
 
+/** What a profile remembers and the endings it has seen, which a game or a search of the story starts from. */
+export interface ProfileMemory {
+    memoryIds: readonly string[]
+    endingIds: readonly string[]
+}
+
 /** What the profile remembers or the endings it has seen, changed by hand by an author testing the story. */
 export type ProfileChange =
     | { type: 'memory'; memoryId: string; isHeld: boolean }
@@ -33,7 +39,7 @@ export class ProfileValues {
     }
 
     /** Takes what the profile already remembers and the endings it has reached, from its progress. */
-    useMemory(memory: { memoryIds: readonly string[]; endingIds: readonly string[] }) {
+    useMemory(memory: ProfileMemory) {
         memory.memoryIds.forEach(memoryId => this.rememberedIds.add(memoryId))
         memory.endingIds.forEach(endingId => this.endingsSeenIds.add(endingId))
     }

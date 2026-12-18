@@ -1,6 +1,7 @@
 import { writtenAmount } from './counterNumbers'
 import { normalizeName } from './names'
 import type { ProjectDocument, StoredNode, StoredPage } from './storyFormat'
+import { textsShownBy } from './storyNodes'
 
 /** Names given by players are cut to this many characters, so that pages written with them still fit. */
 export const MAXIMUM_ASKED_NAME_LENGTH = 12
@@ -32,8 +33,7 @@ export function placeholdersIn(text: string): string[] {
 
 /** The `{…}` of a stored node's texts: a page's, its options', a grid's caption, a gauge's name. */
 export function placeholdersOfStoredNode(node: StoredNode): string[] {
-    const texts = node.type === 'page' ? [node.text] : node.type === 'choice' ? node.options.map(option => option.text)
-        : node.type === 'grid' ? [node.caption ?? ''] : node.type === 'gauge' ? [node.shown?.label ?? ''] : []
+    const texts = node.type === 'grid' ? [node.caption ?? ''] : node.type === 'gauge' ? [node.shown?.label ?? ''] : textsShownBy(node)
 
     return texts.flatMap(placeholdersIn)
 }

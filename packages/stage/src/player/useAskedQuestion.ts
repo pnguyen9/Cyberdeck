@@ -33,7 +33,6 @@ export interface AskedQuestionDependencies {
 
 /** The field of the question asked, as its form shows it, whatever the story asks. */
 export interface AskedField {
-    readonly kind: 'name' | 'number' | 'code'
     /** The field's id, which its label points to. */
     readonly fieldId: string
     /** What is asked: the name asked for, the counter whose number is asked, or the decision the code gives. */
@@ -79,7 +78,6 @@ export function useAskedQuestion(dependencies: AskedQuestionDependencies): Asked
         if (askedName !== null) {
             return {
                 ...plainField,
-                kind: 'name',
                 fieldId: 'asked-name',
                 label: askedName.name,
                 placeholder: askedName.defaultName,
@@ -92,7 +90,6 @@ export function useAskedQuestion(dependencies: AskedQuestionDependencies): Asked
         if (askedNumber !== null) {
             return {
                 ...plainField,
-                kind: 'number',
                 fieldId: 'asked-number',
                 label: askedNumber.counter.name,
                 placeholder: askedNumber.proposed,
@@ -107,7 +104,6 @@ export function useAskedQuestion(dependencies: AskedQuestionDependencies): Asked
         }
         return askedCode === null ? null : {
             ...plainField,
-            kind: 'code',
             fieldId: 'asked-code',
             label: askedCode.name,
             placeholder: messages().codePlaceholder,

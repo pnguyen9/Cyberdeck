@@ -41,8 +41,9 @@ const choiceMenu = useChoiceMenu({
     page,
     stepOptionFocus: move => stepFocus(optionButtons.value ?? [], focusedElement(), move),
     choose: optionId => emit('choose', optionId),
+    text: () => messages.value.player,
 })
-const { isArmed, isCompact, columnsBelow, timeBarStyle, waitedOptionId, choose } = choiceMenu
+const { isArmed, isCompact, columnsBelow, timeBarStyle, waitedOptionId, ariaLabelOf, choose } = choiceMenu
 
 onMounted(choiceMenu.start)
 </script>
@@ -64,7 +65,7 @@ onMounted(choiceMenu.start)
             class="option"
             :class="{ waited: option.id === waitedOptionId }"
             role="menuitem"
-            :aria-label="option.id === waitedOptionId ? messages.player.takenWhenTimeRunsOut({ option: option.text }) : undefined"
+            :aria-label="ariaLabelOf(option.id)"
             @click.stop="choose(option.id)"
         >
             <span

@@ -12,8 +12,8 @@ import {
     startedRuntime,
     type StopBudget,
     type StopMove,
-    type WalkMemory,
 } from '../runtime/storyWalk'
+import type { ProfileMemory } from '../runtime/profileValues'
 import { stateKeyOf } from './playing'
 import { required } from '../shared/required'
 
@@ -35,7 +35,7 @@ type Requirement =
 export function findGuidedPath(
     story: PlayableStory,
     targetNodeId: string,
-    memory: WalkMemory = { memoryIds: [], endingIds: [] },
+    memory: ProfileMemory = { memoryIds: [], endingIds: [] },
 ): StopMove[] | null {
     const requirements = requirementsOf(story, targetNodeId)
     const target = story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)).find(node => node.id === targetNodeId)
@@ -83,9 +83,7 @@ export function findGuidedPath(
             explored.add(key)
 
             for (const move of movesFrom(step)) {
-                const branch = branchAt(story, memory, runtime.memoryIds, state, move)
-
-                budget.stops--
+                const branch = branchAt(story, memory, runtime.memoryIds, state, move, budget)
 
                 waiting.push({ runtime: branch, moves: [...moves, move], score: scoreOf(branch.exportState()) })
             }

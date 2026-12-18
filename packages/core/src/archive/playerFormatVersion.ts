@@ -2,7 +2,7 @@ import { decisionChoosingPicture } from '../format/valueTags'
 import { listsOf } from '../format/lists'
 import { languagesOf } from '../format/languages'
 import { shownWhileNotZero, type ChapterDocument, type ProjectDocument, type StoredCondition, type StoredNode } from '../format/storyFormat'
-import { commandsOf, flattenStoredNodes } from '../format/storyNodes'
+import { commandsOf, flattenStoredNodes, textsShownBy } from '../format/storyNodes'
 import { STYLE_PROPERTIES_OF_1_1 } from '../format/textStyles'
 import { isAskableName, placeholdersAsWritten } from '../format/textValues'
 import { drawsNumbers } from '../format/drawsNumbers'
@@ -34,11 +34,6 @@ function conditionParts(condition: StoredCondition): StoredCondition[] {
     return condition.type === 'and' || condition.type === 'or'
         ? [condition, ...condition.conditions.flatMap(conditionParts)]
         : [condition]
-}
-
-/** The texts a node shows players, where `{…}` may stand. */
-function textsShownBy(node: StoredNode): string[] {
-    return node.type === 'page' ? [node.text] : node.type === 'choice' ? node.options.map(option => option.text) : []
 }
 
 /** Datajack 1.3 shows a name asked for when it is written exactly as `{Hero}`. It shows anything else in braces as written. */

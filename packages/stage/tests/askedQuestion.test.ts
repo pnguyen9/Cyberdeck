@@ -66,10 +66,10 @@ describe('the question asked', () => {
         const { question, step } = questionOn(NAME_STEP)
         const labels = [NAME_STEP, numberStep(null, null), CODE_STEP, END].map(asking => {
             step.value = asking
-            return [question.askedField.value?.kind ?? null, question.askedLabel()]
+            return [question.askedField.value?.fieldId ?? null, question.askedLabel()]
         })
 
-        expect(labels).toEqual([['name', 'Hero'], ['number', 'Money'], ['code', 'Vault door'], [null, null]])
+        expect(labels).toEqual([['asked-name', 'Hero'], ['asked-number', 'Money'], ['asked-code', 'Vault door'], [null, null]])
     })
 })
 

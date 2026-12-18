@@ -3,7 +3,8 @@ import type { StageState } from './stageState'
 import type { StoryRuntime } from './storyRuntime'
 import type { RuntimeState } from './runtimeState'
 import { required } from '../shared/required'
-import { branchAt, isBranchingStop, movesFrom, runtimeAt, stepOn, type WalkMemory } from './storyWalk'
+import { branchAt, isBranchingStop, movesFrom, runtimeAt, stepOn } from './storyWalk'
+import type { ProfileMemory } from './profileValues'
 
 /** How far ahead the player looks: stops in all, every option of a choice sharing them. */
 const STOPS_AHEAD = 12
@@ -17,7 +18,7 @@ const STOPS_AHEAD = 12
 export function stagesAhead(
     story: PlayableStory,
     state: RuntimeState,
-    memory: WalkMemory,
+    memory: ProfileMemory,
     stops = STOPS_AHEAD,
 ): StageState[] {
     const stages: StageState[] = []

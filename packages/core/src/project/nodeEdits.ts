@@ -1,5 +1,5 @@
 import type { ChapterDocument, Environment, ProjectDocument, StoredNode } from '../format/storyFormat'
-import { flattenStoredNodes, innerListsOf, mapInnerLists } from '../format/storyNodes'
+import { flattenStoredNodes, innerListsOf, mapInnerLists, textsShownBy } from '../format/storyNodes'
 import { storeImport } from '../storing/storeImport'
 import type { ImportProblem } from '../importer/importTypes'
 import type { PageLayout } from '../pagination/paginate'
@@ -164,7 +164,7 @@ export function applyNodeEdit(
  */
 function withIdentifiersKept(before: readonly StoredNode[], after: StoredNode[]): StoredNode[] {
     const keyOf = (node: StoredNode) => node.type === 'page' ? `page ${node.speakerId ?? ''} ${node.text}`
-        : node.type === 'choice' ? `choice ${node.decisionId} ${node.options.map(option => option.text).join(' / ')}` : null
+        : node.type === 'choice' ? `choice ${node.decisionId} ${textsShownBy(node).join(' / ')}` : null
     const idsByKey = new Map<string, string[]>()
 
     for (const node of flattenStoredNodes(before)) {

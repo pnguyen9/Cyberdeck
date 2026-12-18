@@ -155,6 +155,13 @@ describe('the settings panel', () => {
         expect(panelOver(CHANGED, { canReadAloud: false }).panel.readAloudHelp.value).toBe(messagesIn('en').settings.readAloudUnavailable)
     })
 
+    it('offers to fill the screen, or to leave it while the window fills it', () => {
+        const { panel } = panelOver(CHANGED)
+
+        expect([panel.fullscreenLabel(false), panel.fullscreenLabel(true)])
+            .toEqual([messagesIn('en').settings.fullscreen, messagesIn('en').settings.leaveFullscreen])
+    })
+
     it('shows one category at a time, named for a screen reader', () => {
         const { panel } = panelOver(CHANGED)
 
@@ -182,9 +189,14 @@ describe('the settings panel', () => {
         const { shown, panel, press } = panelOver(CHANGED, { isLayoutKnown: true })
         const logRow = () => panel.keyRows.value.find(row => row.action === 'log')
 
-        expect(logRow()).toMatchObject({ label: messagesIn('en').settings.actions.log, isListening: false, inputs: [] })
+        expect(logRow()).toMatchObject({
+            label: messagesIn('en').settings.actions.log,
+            isListening: false,
+            addLabel: messagesIn('en').settings.addKey,
+            inputs: [],
+        })
         panel.listen('log')
-        expect(logRow()?.isListening).toBe(true)
+        expect(logRow()).toMatchObject({ isListening: true, addLabel: messagesIn('en').settings.pressInput })
         press({ type: 'key', code: 'KeyL' })
         expect(shown.value.bindings.log).toEqual([{ type: 'key', code: 'KeyL' }])
         expect(logRow()?.inputs).toEqual([{

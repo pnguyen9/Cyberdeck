@@ -36,7 +36,7 @@ const { keyRows, listen, remove, resetKeys } = useProvidedSettingsPanel()
         <button
             class="add"
             @click="listen(row.action)"
-        >{{ row.isListening ? messages.settings.pressInput : messages.settings.addKey }}</button>
+        >{{ row.addLabel }}</button>
     </div>
     <p class="setting-value">{{ messages.settings.markTileHelp }}</p>
     <p class="setting-value touch-help">{{ messages.settings.touchHelp }}</p>

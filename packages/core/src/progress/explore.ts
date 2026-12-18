@@ -13,8 +13,8 @@ import {
     takeMove,
     type StopBudget,
     type StopMove,
-    type WalkMemory,
 } from '../runtime/storyWalk'
+import type { ProfileMemory } from '../runtime/profileValues'
 import { toSave } from '../saves/saveData'
 import { findGuidedPath } from './guidedSearch'
 import { EXPLORED_AT, stateKeyOf } from './playing'
@@ -72,7 +72,7 @@ type Repeats = ReadonlyMap<string, { times: number; scope: string }>
 export function exploreStory(
     story: PlayableStory,
     now: () => number,
-    memory: WalkMemory = { memoryIds: [], endingIds: [] },
+    memory: ProfileMemory = { memoryIds: [], endingIds: [] },
 ): { progress: ProgressData; isWhole: boolean } {
     const points = new Map<string, ProgressPoint>()
     const endingIds: string[] = []
@@ -193,8 +193,7 @@ export function exploreStory(
         // A code asked again by a loop, a riddle retried, starts no new round: only choices count them.
         const repeatsOn = step.type === 'choice' ? here.repeats : repeats
         const branch = (move: StopMove, from: PendingOption | null) => {
-            budget.stops--
-            queue.push({ runtime: branchAt(story, memory, runtime.memoryIds, state, move), arrivedBy: from, repeats: repeatsOn })
+            queue.push({ runtime: branchAt(story, memory, runtime.memoryIds, state, move, budget), arrivedBy: from, repeats: repeatsOn })
         }
 
         if (step.type === 'askCode' || !makesMapPoints(runtime.snapshot.stage)) {

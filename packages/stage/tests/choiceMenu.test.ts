@@ -3,6 +3,7 @@ import type { StoredChoice } from '@cyberdeck/core'
 import { ref } from 'vue'
 import type { FocusStep } from '../src/app/useDialogFocus'
 import type { PageInputs } from '../src/input/playerPage'
+import { messagesIn } from '../src/i18n/messages'
 import { ARMING_DELAY_MILLISECONDS, useChoiceMenu, type ChoiceTime } from '../src/player/useChoiceMenu'
 import { inScope, stopScopes } from './effectScopes'
 import { createFakeTimers } from './fakeTimers'
@@ -34,6 +35,7 @@ function menuOver(choice: StoredChoice, time: ChoiceTime | null = null) {
         },
         stepOptionFocus: move => focusSteps.push(move),
         choose: optionId => chosen.push(optionId),
+        text: () => messagesIn('en').player,
     }))
 
     return { timers, menu, shownChoice, listening, focusSteps, chosen }
@@ -81,6 +83,7 @@ describe('a timed choice', () => {
 
         expect(menu.waitedOptionId.value).toBe('wait')
         expect(menu.timeBarStyle.value).toEqual({ '--time-left': '0.5', animationDuration: '1500ms' })
+        expect([menu.ariaLabelOf('stay'), menu.ariaLabelOf('wait')]).toEqual([undefined, messagesIn('en').player.takenWhenTimeRunsOut({ option: 'Wait' })])
     })
 
     it('has no waited option while no time runs', () => {
@@ -89,6 +92,7 @@ describe('a timed choice', () => {
 
         expect(menu.waitedOptionId.value).toBeNull()
         expect(menu.timeBarStyle.value).toBeUndefined()
+        expect(menu.ariaLabelOf('wait')).toBeUndefined()
     })
 })
 

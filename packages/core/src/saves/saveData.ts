@@ -4,7 +4,7 @@ import { normalizeName } from '../format/names'
 import { givenName, withValues } from '../format/textValues'
 import { valuesReader } from '../runtime/storyValues'
 import type { Facing, FadeColor, GaugeColor, GaugePlace, StoredAskBound, TintName } from '../format/storyFormat'
-import { flattenStoredNodes } from '../format/storyNodes'
+import { flattenStoredNodes, textsShownBy } from '../format/storyNodes'
 import type { PlayableStory } from '../runtime/playableStory'
 import { drawsNumbers } from '../format/drawsNumbers'
 import type { SeedSource } from '../runtime/chance'
@@ -356,7 +356,7 @@ export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: See
 /** The text shown where the save was made, its values in place, cut short. */
 function excerptAt(story: PlayableStory, state: RuntimeState): string {
     const node = story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)).find(candidate => candidate.id === state.page?.nodeId)
-    const written = node?.type === 'page' ? node.text : node?.type === 'choice' ? node.options.map(option => option.text).join(' / ') : ''
+    const written = node === undefined ? '' : textsShownBy(node).join(' / ')
     const text = withValues(written, valuesReader(story.project)(state))
 
     return text.length > EXCERPT_LENGTH ? `${text.slice(0, EXCERPT_LENGTH - 1)}…` : text

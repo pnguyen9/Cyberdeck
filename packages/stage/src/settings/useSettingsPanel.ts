@@ -60,6 +60,8 @@ export interface KeyRow {
     label: string
     /** Waiting for the next input pressed, to give it to the action. */
     isListening: boolean
+    /** The add button's words: asking for an input while listening, offering to add one otherwise. */
+    addLabel: string
     inputs: readonly { id: string; input: InputBinding; name: string; removeLabel: string }[]
 }
 
@@ -145,6 +147,7 @@ export function useSettingsPanel(dependencies: SettingsPanelDependencies) {
         action,
         label: rebinding.actionLabel(action),
         isListening: rebinding.listeningFor.value === action,
+        addLabel: rebinding.listeningFor.value === action ? text().pressInput : text().addKey,
         inputs: settings.value.bindings[action].map(input => ({
             id: JSON.stringify(input),
             input,
@@ -182,6 +185,8 @@ export function useSettingsPanel(dependencies: SettingsPanelDependencies) {
         listen: rebinding.listen,
         remove: rebinding.remove,
         resetKeys: rebinding.resetKeys,
+        /** The full screen button's words, offering to leave the full screen while the window fills it. */
+        fullscreenLabel: (isFullscreen: boolean) => isFullscreen ? text().leaveFullscreen : text().fullscreen,
         resetSpeedAndVolumes: () => { update(defaultsOf(GENERAL_SETTINGS)) },
         resetAccessibility: () => { update(defaultsOf(ACCESSIBILITY_SETTINGS)) },
         /** The keys scrolling a category stay the panel's: none of them reaches the story behind. */

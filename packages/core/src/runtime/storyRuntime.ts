@@ -12,7 +12,7 @@ import type { Frame } from './frames'
 import { resumedSnapshot, resumePointOf, runtimeStateOf, type RestoreOutcome, type RuntimeState } from './runtimeState'
 import { RuntimeHistory, type BacklogEntry } from './runtimeHistory'
 import type { PlayerSnapshot, PlayerStep } from './playerSnapshot'
-import { ProfileValues, type LastingValues, type ProfileChange } from './profileValues'
+import { ProfileValues, type LastingValues, type ProfileChange, type ProfileMemory } from './profileValues'
 import { ClockCounters, type PlayerClock } from './clockCounters'
 import { PlaythroughValues, withNameGiven } from './playthroughValues'
 import { isValueNode, playValueNode } from './valueNodes'
@@ -137,7 +137,7 @@ export class StoryRuntime {
     }
 
     /** Gives the runtime what the profile already remembers and the endings it has reached, from its progress. */
-    useMemory(memory: { memoryIds: readonly string[]; endingIds: readonly string[] }) {
+    useMemory(memory: ProfileMemory) {
         this.profile.useMemory(memory)
     }
 

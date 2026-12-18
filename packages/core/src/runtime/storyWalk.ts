@@ -1,17 +1,12 @@
 import { codesLeadingEachWay } from '../format/codes'
 import type { PlayableStory } from './playableStory'
+import type { ProfileMemory } from './profileValues'
 import { nodeIdOf, type PlayerStep } from './playerSnapshot'
 import type { RuntimeState } from './runtimeState'
 import { StoryRuntime } from './storyRuntime'
 
 // Walking a story as a search does: reading on to the next stop that branches, then trying each way on
 // from there. Path finding, the stages ahead and the progress map all walk this way.
-
-/** What a story is walked with: what the profile remembers and the endings it has seen. */
-export interface WalkMemory {
-    memoryIds: readonly string[]
-    endingIds: readonly string[]
-}
 
 /** Stops a walk may still make, read on and branched alike, shared by every path it plays. */
 export interface StopBudget {
@@ -44,7 +39,7 @@ export function questionIdOf(stop: BranchingStop): string {
 }
 
 /** A runtime at the start of the story, the same draws each time so that a walk finds the same paths. */
-export function startedRuntime(story: PlayableStory, memory: WalkMemory): StoryRuntime {
+export function startedRuntime(story: PlayableStory, memory: ProfileMemory): StoryRuntime {
     const runtime = new StoryRuntime(story)
 
     runtime.useMemory(memory)
@@ -53,7 +48,7 @@ export function startedRuntime(story: PlayableStory, memory: WalkMemory): StoryR
 }
 
 /** A runtime at a saved state, with the memory it is walked with. */
-export function runtimeAt(story: PlayableStory, memory: WalkMemory, state: RuntimeState): StoryRuntime {
+export function runtimeAt(story: PlayableStory, memory: ProfileMemory, state: RuntimeState): StoryRuntime {
     const runtime = new StoryRuntime(story)
 
     runtime.useMemory(memory)
@@ -131,15 +126,20 @@ export function takeMove(runtime: StoryRuntime, move: StopMove) {
 
 /**
  * A path going on from a branching stop by one way, from the state saved there: it remembers what the
- * path so far gained, as the playthrough would, so that `[if: remembered …]` ahead follows it.
+ * path so far gained, as the playthrough would, so that `[if: remembered …]` ahead follows it. A search
+ * that counts its stops gives its budget, which the branch takes one stop from.
  */
 export function branchAt(
     story: PlayableStory,
-    memory: WalkMemory,
+    memory: ProfileMemory,
     gainedMemoryIds: readonly string[],
     state: RuntimeState,
     move: StopMove,
+    budget?: StopBudget,
 ): StoryRuntime {
+    if (budget) {
+        budget.stops--
+    }
     const branch = runtimeAt(story, { memoryIds: [...new Set([...memory.memoryIds, ...gainedMemoryIds])], endingIds: memory.endingIds }, state)
 
     takeMove(branch, move)

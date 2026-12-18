@@ -20,6 +20,11 @@ export function gridPicturesOf(node: StoredNode, characters: readonly Character[
     return character?.expressions.map(expression => ({ character, expression })) ?? []
 }
 
+/** The texts a page or a choice shows players: the page's, or each option's. None for another node. */
+export function textsShownBy(node: StoredNode): string[] {
+    return node.type === 'page' ? [node.text] : node.type === 'choice' ? node.options.map(option => option.text) : []
+}
+
 /** The lists a block holds: a condition's branches or a loop's body. None for other nodes. */
 export function innerListsOf(node: StoredNode): readonly InnerList[] {
     return node.type === 'condition' ? node.branches : node.type === 'loop' ? [node] : []

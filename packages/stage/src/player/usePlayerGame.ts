@@ -69,6 +69,7 @@ export function usePlayerGame(
         page: () => playback.page.value,
         names: {
             speaker: () => screen.speakerName.value,
+            // The asked question is built further down, over the playback: its label is read once called.
             asked: () => askedLabel(),
         },
         isSkipping: () => playback.isSkipping.value,
@@ -110,6 +111,7 @@ export function usePlayerGame(
         runtime,
         playback,
         isVideoPlaying: () => playingVideo.value !== null,
+        // Read once called, as the asked question is built further down.
         askedLabel: () => askedLabel(),
         isMissingChapters: () => missingChapters.value,
         endingIdsReached: () => progress.value.endingIds,

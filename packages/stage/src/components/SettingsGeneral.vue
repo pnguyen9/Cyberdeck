@@ -25,6 +25,7 @@ const {
     volumes,
     setVolume,
     choices,
+    fullscreenLabel,
     resetSpeedAndVolumes,
 } = useProvidedSettingsPanel()
 </script>
@@ -98,7 +99,7 @@ const {
     <button
         class="wide-button"
         @click="emit('toggleFullscreen')"
-    >{{ isFullscreen ? messages.settings.leaveFullscreen : messages.settings.fullscreen }}</button>
+    >{{ fullscreenLabel(isFullscreen) }}</button>
     <label
         v-if="languageChoice !== undefined"
         class="setting"
