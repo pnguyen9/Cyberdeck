@@ -3800,3 +3800,12 @@ One line per task, added in the task's own commit.
   (`useProfilesScreen` import flow, `secureApp.ts`), and items that change what users see. Lint 0/0 plus cycles,
   typecheck, 2220 + 7 tests, storyboard, french, map, progress-file, journal-lasting-forget, names-timed-accessibility
   pass. Next: merge B4b, `/simplify` over phase B, then C.
+- B4b done (b4e10e9, 2026-12-18): test groups split by behaviour, so a failure points at one behaviour. 14 test files:
+  storyRuntime, openProject, gameArchive, libraryGames, profileFile, storyboardEditing, storeImport, progress (the
+  map), storyboardSelection, profilesScreen, counters, storyLevel, mapView, profileLocks; nested groups (going back,
+  refuses, registry, profile refusals) became top-level siblings. 10 browser check bodies became named step
+  functions in the same order: profile-pin, online, app-look, editor-web, profile-export, menu-buttons,
+  story-level-graph-blocks, guide-images, library-grid, touch (a missing `version` argument in `online` found by a
+  hand `no-undef` run and fixed). Left long: checkReferences' `it.each` table (157, one subject).
+  `eslint/sizes.mjs`: `max-lines-per-function` 160 for tests and checks. Merged with B5: lint 0 warnings + 0 cycles,
+  typecheck, 2220 + 7 tests (same count as before); the 10 changed checks pass. Next: `/simplify` over phase B, then C.
