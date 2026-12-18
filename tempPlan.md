@@ -4022,3 +4022,11 @@ One line per task, added in the task's own commit.
   `counterNeedsNumber`, `counterTooPrecise` and `decisionValueStillUsed` (a name holding `: ` said whole);
   `tests/i18n/problemSentences.test.ts` (32 tests) covers every worded branch in en and fr. Tests, typecheck, lint 0,
   checks definitions, editor-web, french pass. CHANGELOG line added. Cyberdeck lane W8–W10 complete.
+- W7 done (2026-12-18, 380c2c5): stage's views only bind: ☰ label (`menuButtonLabel`), new-game question
+  (`newGameQuestionText`), gauge rows with percent, bar colour, spoken value and corner class (`gaugeCorners`), look
+  corners (`useLookSetting.cornerFields`), each tested; `describeInput` reads key words through `messageWords`'
+  `wordsForCode`/`optionalWordsFor`; `MAP_SIDES` declared once; subpath `@cyberdeck/stage/archiveSentences`;
+  `stageLanguages` dropped (cyberdeck's and datajack's `languages` are used). Not done, older than the migration:
+  ternaries in `SettingsControls.vue:39`, `SettingsGeneral.vue:101` (for audit #2). 2437 tests, typecheck, lint 0,
+  checks menu-buttons, end-new-game, interface-size, minigame-battle, app-look, map, map-keyboard, map-pages,
+  shortcuts pass. Nothing user-visible. Stage lane W6–W7 complete.
