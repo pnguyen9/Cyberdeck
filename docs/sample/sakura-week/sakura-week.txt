@@ -401,7 +401,6 @@ You close your eyes. Somewhere, very far away, a firework test goes off, a soft 
 [music: festival]
 [bg: bedroom]
 Saturday.
-[set: Raining = No]
 [fade in: 1.5s]
 Not a single cloud. The weather itself seems to have been told about the festival.
 — Mom: {Hero}! Arms up, don't wriggle!
