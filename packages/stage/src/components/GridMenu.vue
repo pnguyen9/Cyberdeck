@@ -165,9 +165,9 @@ function onAreaButton(event: MouseEvent) {
 .edge-to-edge .tile:focus-visible {
   position: relative;
   z-index: 1;
-  outline: 3px solid #9eeaff;
+  outline: 4px solid #9eeaff;
   outline-offset: 0;
-  box-shadow: 0 0 0 6px #05070c;
+  box-shadow: 0 0 0 8px #05070c;
 }
 
 .picture {
