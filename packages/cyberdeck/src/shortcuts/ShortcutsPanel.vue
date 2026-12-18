@@ -3,7 +3,7 @@ import { useBackdropClose, useDialogFocus, useLocale, usePageKeys } from '@cyber
 import { onMounted, useTemplateRef } from 'vue'
 import { useShortcuts } from './shortcutStore'
 import { useShortcutsPanel } from './useShortcutsPanel'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 const store = useShortcuts()
 const { closePanel, reset, resetAll } = store

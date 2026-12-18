@@ -5,7 +5,7 @@ import type { ShortcutId } from '../shortcuts/shortcuts'
 import { addPageLabel, inspectorContent, type InspectorLabels } from './storyboard/storyboardInspector'
 import type { AddPlace, BlockElement, EditableEntry } from './storyboard/storyboardTypes'
 import type { NameInView } from './storyboard/useStoryboardLabels'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 /**
  * The panel beside the board: the question about changes not saved, the edit open or what the focus is

@@ -10,7 +10,7 @@ import {
     type ProjectDocument,
 } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
-import { problemMessage } from '../i18n/problemMessages'
+import { problemMessage } from '../i18n/problemSentences'
 import { type Messages, messagesIn } from '../i18n/messages'
 
 /**

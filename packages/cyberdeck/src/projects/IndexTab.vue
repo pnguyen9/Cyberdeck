@@ -8,7 +8,7 @@ import FoldedSection from './FoldedSection.vue'
 import KindFilter from './KindFilter.vue'
 import { useProjectModel } from './session/projectModel'
 import { useIndexTab } from './useIndexTab'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 const locale = useLocale()
 const text = useCyberdeckMessages('index')

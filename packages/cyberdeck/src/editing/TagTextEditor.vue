@@ -7,7 +7,7 @@ import { TAG_TEMPLATES_BY_GROUP } from './tagTemplates'
 import type { TagVocabulary } from './tagText'
 import { useTextFields } from './textField'
 import { useTagTextEditor } from './useTagTextEditor'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 /**
  * Text where tags are drawn as chips, like names tagged in a post. The text field keeps the text,

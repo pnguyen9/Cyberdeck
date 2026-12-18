@@ -1663,6 +1663,291 @@ export interface Messages {
         /** Its tooltip. */
         readonly startWithoutTextTitle: string
     }
+    /** Problems found in a text the writer imports or edits, shown at its line. Directive and keyword names in brackets are story syntax and stay in English. */
+    readonly problem: {
+        /** [import: …] names a kind that is not one; {subject} is what the writer wrote as the kind. */
+        readonly unknownImportKind: (parameters: { readonly subject: string | number }) => string
+        /** [import: …] names a language that is not a language code; {subject} is what the writer wrote as the code. */
+        readonly unknownLanguage: (parameters: { readonly subject: string | number }) => string
+        /** [import: …] below the first line. */
+        readonly misplacedImportKind: string
+        /** Brackets with nothing inside. */
+        readonly emptyDirective: string
+        /** An opening bracket with no closing one. */
+        readonly unclosedBracket: string
+        /** A line of dialogue with no words. */
+        readonly emptyDialogue: {
+            /** Neither a speaker nor words. */
+            readonly blank: string
+            /** A speaker, {subject}, and no words. */
+            readonly written: (parameters: { readonly subject: string | number }) => string
+        }
+        /** A directive such as [else] sharing its line with text; {subject} is the directive. */
+        readonly controlDirectiveWithText: (parameters: { readonly subject: string | number }) => string
+        /** A [decision: …] that cannot be read; {subject} is what the writer wrote. */
+        readonly invalidDecision: (parameters: { readonly subject: string | number }) => string
+        /** [choice] without the name of a decision. */
+        readonly missingDecisionName: string
+        /** An option line (>) outside a choice. */
+        readonly optionOutsideChoice: string
+        /** An option line with no text. */
+        readonly emptyOption: string
+        /** A choice without options; {subject} is its decision. */
+        readonly emptyChoice: (parameters: { readonly subject: string | number }) => string
+        /** An [if: …] condition that cannot be read; {subject} is what the writer wrote. */
+        readonly invalidCondition: (parameters: { readonly subject: string | number }) => string
+        /** [else] with no [if] before it. */
+        readonly elseWithoutIf: string
+        /** [end] with no block to close. */
+        readonly endWithoutIf: string
+        /** A warning: every option of a choice has a condition. */
+        readonly everyOptionConditional: string
+        /** A [style: …] property that is not one; {subject} is what the writer wrote. */
+        readonly invalidStyle: (parameters: { readonly subject: string | number }) => string
+        /** A style with no words after it on its line. */
+        readonly styleWithoutText: string
+        /** A style used without being declared; {subject} is its name. */
+        readonly unknownStyle: (parameters: { readonly subject: string | number }) => string
+        /** A style declared a second time; {subject} is its name. */
+        readonly duplicateStyle: {
+            /** Both declarations in the same text. */
+            readonly twice: (parameters: { readonly subject: string | number }) => string
+            /** The other declaration elsewhere; {suggestion} is where, a chapter title or Definitions. */
+            readonly elsewhere: (parameters: { readonly subject: string | number; readonly suggestion: string | number }) => string
+        }
+        /** An [else if] after [else]. */
+        readonly branchAfterElse: string
+        /** [only if: …] anywhere but right under a chapter heading. */
+        readonly onlyIfMisplaced: string
+        /** A scene heading without a name. */
+        readonly missingSceneName: string
+        /** [play: …] names no scene; {subject} is the name. */
+        readonly unknownScene: (parameters: { readonly subject: string | number }) => string
+        /** Two scenes of the same name; {subject} is the name. */
+        readonly duplicateScene: (parameters: { readonly subject: string | number }) => string
+        /** A scene that ends up playing itself; {subject} is the scene. */
+        readonly sceneCallsItself: (parameters: { readonly subject: string | number }) => string
+        /** [break] outside a loop. */
+        readonly breakOutsideLoop: string
+        /** [loop] never closed. */
+        readonly unclosedLoop: string
+        /** A loop with no way out. */
+        readonly endlessLoop: string
+        /** [if] never closed. */
+        readonly unclosedIf: string
+        /** A [set: …] that cannot be read; {subject} is what the writer wrote. */
+        readonly invalidSet: (parameters: { readonly subject: string | number }) => string
+        /** An [unset: …] that cannot be read; {subject} is what the writer wrote. */
+        readonly invalidUnset: (parameters: { readonly subject: string | number }) => string
+        /** A jump directive such as [goto], which the story syntax does not have; {subject} is the directive. */
+        readonly noJumps: (parameters: { readonly subject: string | number }) => string
+        /** [ending] without a name. */
+        readonly missingEndingName: string
+        /** A warning: text no path reaches. */
+        readonly unreachable: string
+        /** A line starting with a dash but no speaker. */
+        readonly dashWithoutSpeaker: string
+        /** A warning: a line that looks like dialogue without its dash; {subject} is the speaker. */
+        readonly speakerWithoutDash: (parameters: { readonly subject: string | number }) => string
+        /** A chapter heading typed in a page. */
+        readonly chapterHeadingInEdit: string
+        /** [remember] without a name. */
+        readonly missingMemoryName: string
+        /** A test of an ending that does not exist; {subject} is its name. */
+        readonly unknownEnding: (parameters: { readonly subject: string | number }) => string
+        /** A test of something never remembered; {subject} is its name. */
+        readonly unknownMemory: (parameters: { readonly subject: string | number }) => string
+        /** A decision used without being declared; {subject} is its name. */
+        readonly unknownDecision: (parameters: { readonly subject: string | number }) => string
+        /** A value a decision does not have; {subject} is the value. */
+        readonly unknownDecisionValue: (parameters: { readonly subject: string | number }) => string
+        /** A decision declared a second time; {subject} is its name. */
+        readonly duplicateDecision: {
+            /** Both declarations in the same text. */
+            readonly twice: (parameters: { readonly subject: string | number }) => string
+            /** The other declaration elsewhere; {suggestion} is where, a chapter title or Definitions. */
+            readonly elsewhere: (parameters: { readonly subject: string | number; readonly suggestion: string | number }) => string
+        }
+        /** A [counter: …] that cannot be read; {subject} is what the writer wrote. */
+        readonly invalidCounter: (parameters: { readonly subject: string | number }) => string
+        /** [add: …] that cannot be read. */
+        readonly invalidAdd: {
+            /** Nothing written after add. */
+            readonly blank: string
+            /** {subject} is what the writer wrote. */
+            readonly written: (parameters: { readonly subject: string | number }) => string
+        }
+        /** A counter used without being declared; {subject} is its name. */
+        readonly unknownCounter: (parameters: { readonly subject: string | number }) => string
+        /** A counter set to words; {counter} is the counter, {value} the words. */
+        readonly counterNeedsNumber: (parameters: { readonly counter: string | number; readonly value: string | number }) => string
+        /** A counter given more decimals than it keeps; {counter} is the counter, {value} the number written. */
+        readonly counterTooPrecise: {
+            /** The counter keeps no decimals. */
+            readonly wholeNumbers: (parameters: { readonly counter: string | number; readonly value: string | number }) => string
+            /** The counter keeps {kept} decimals, 1 or more. */
+            readonly decimals: (parameters: { readonly counter: string | number; readonly kept: number; readonly value: string | number }) => string
+        }
+        /** [ask code: …] that cannot be read. */
+        readonly invalidAskCode: {
+            /** Nothing written after ask code. */
+            readonly blank: string
+            /** {subject} is what the writer wrote. */
+            readonly written: (parameters: { readonly subject: string | number }) => string
+        }
+        /** A code asked for with no answer; {subject} is the code. */
+        readonly codeWithoutAnswer: (parameters: { readonly subject: string | number }) => string
+        /** An answer to a code longer than players can type; {subject} is the answer, {maximumLength} the most characters. */
+        readonly codeTooLong: (parameters: { readonly subject: string | number; readonly maximumLength: string | number }) => string
+        /** A warning: a code tested but never asked for; {subject} is the code. */
+        readonly codeNeverAsked: (parameters: { readonly subject: string | number }) => string
+        /** [ask number: …] that cannot be read. */
+        readonly invalidAskNumber: {
+            /** Nothing written after ask number. */
+            readonly blank: string
+            /** {subject} is what the writer wrote. */
+            readonly written: (parameters: { readonly subject: string | number }) => string
+        }
+        /** A gauge without its maximum; {subject} is the counter. */
+        readonly gaugeMaximum: (parameters: { readonly subject: string | number }) => string
+        /** A word a gauge does not know; {subject} is the word, {colors} lists the colours a gauge takes. */
+        readonly gaugeWord: (parameters: { readonly subject: string | number; readonly colors: string | number }) => string
+        /** [gauge: …] that cannot be read; {colors} lists the colours a gauge takes. */
+        readonly invalidGauge: {
+            /** Nothing written after gauge. */
+            readonly blank: (parameters: { readonly colors: string | number }) => string
+            /** {subject} is what the writer wrote. */
+            readonly written: (parameters: { readonly subject: string | number; readonly colors: string | number }) => string
+        }
+        /** A clock value the story tries to change; {subject} is its name. */
+        readonly clockReadOnly: (parameters: { readonly subject: string | number }) => string
+        /** A value in braces in a directive that takes none; {subject} is the directive. */
+        readonly tagValueNotHere: (parameters: { readonly subject: string | number }) => string
+        /** A counter in braces naming a picture; {subject} is the counter. */
+        readonly tagValueNeedsDecision: (parameters: { readonly subject: string | number }) => string
+        /** [character: …] that cannot be read. */
+        readonly invalidSharedPictures: {
+            /** Nothing written after character. */
+            readonly blank: string
+            /** {subject} is what the writer wrote. */
+            readonly written: (parameters: { readonly subject: string | number }) => string
+        }
+        /** [list: …] that cannot be read. */
+        readonly invalidList: {
+            /** Nothing written after list. */
+            readonly blank: string
+            /** {subject} is what the writer wrote. */
+            readonly written: (parameters: { readonly subject: string | number }) => string
+        }
+        /** A list used without being declared; {subject} is its name. */
+        readonly unknownList: (parameters: { readonly subject: string | number }) => string
+        /** [take: …] that cannot be read. */
+        readonly invalidTake: {
+            /** Nothing written after take. */
+            readonly blank: string
+            /** {subject} is what the writer wrote. */
+            readonly written: (parameters: { readonly subject: string | number }) => string
+        }
+        /** A grid that cannot be read; {subject} is what the writer wrote. */
+        readonly invalidGrid: (parameters: { readonly subject: string | number }) => string
+        /** A counter declared a second time; {subject} is its name. */
+        readonly duplicateCounter: {
+            /** Both declarations in the same text. */
+            readonly twice: (parameters: { readonly subject: string | number }) => string
+            /** The other declaration elsewhere; {suggestion} is where, a chapter title or Definitions. */
+            readonly elsewhere: (parameters: { readonly subject: string | number; readonly suggestion: string | number }) => string
+        }
+        /** A counter and a decision of the same name; {subject} is the name. */
+        readonly counterNamedLikeDecision: (parameters: { readonly subject: string | number }) => string
+        /** [unset: …] given a counter; {subject} is the counter. */
+        readonly unsetCounter: (parameters: { readonly subject: string | number }) => string
+        /** [ask: …] that cannot be read. */
+        readonly invalidAsk: {
+            /** Nothing written after ask. */
+            readonly blank: string
+            /** {subject} is what the writer wrote. */
+            readonly written: (parameters: { readonly subject: string | number }) => string
+        }
+        /** A value in braces in the text that names nothing; {subject} is the name. */
+        readonly unknownValue: (parameters: { readonly subject: string | number }) => string
+        /** A name asked for that is also a counter or a decision; {subject} is the name. */
+        readonly askedNameTaken: (parameters: { readonly subject: string | number }) => string
+        /** A counter or decision named like a name asked for; {subject} is the name. */
+        readonly nameIsAsked: (parameters: { readonly subject: string | number }) => string
+        /** [shown: …] naming neither a decision nor a counter; {subject} is the name. */
+        readonly unknownShown: (parameters: { readonly subject: string | number }) => string
+        /** A warning: a choice with more options than the screen holds; {subject} is how many. */
+        readonly manyOptions: (parameters: { readonly subject: string | number }) => string
+        /** A timed choice with no [timeout] option; {subject} is its decision. */
+        readonly timedChoiceWithoutTimeout: (parameters: { readonly subject: string | number }) => string
+        /** [timeout] in a choice with no time; {subject} is its decision. */
+        readonly timeoutWithoutTime: (parameters: { readonly subject: string | number }) => string
+        /** Several [timeout] options in one choice; {subject} is its decision. */
+        readonly severalTimeouts: (parameters: { readonly subject: string | number }) => string
+        /** [timeout] anywhere but on an option. */
+        readonly timeoutOutsideOption: string
+        /** A value removed from a decision in Definitions while the story uses it; {decision} is the decision, {value} the value. */
+        readonly decisionValueStillUsed: (parameters: { readonly value: string | number; readonly decision: string | number }) => string
+        /** A definition removed while the story uses it; {subject} is its name. */
+        readonly definitionStillUsed: (parameters: { readonly subject: string | number }) => string
+        /** Something other than a declaration in Definitions. */
+        readonly notADefinition: string
+        /** A stage directive that cannot be read, worded for each directive; the brackets name the directive as written in the story. */
+        readonly invalidStageDirective: {
+            /** For [bg: …]. */
+            readonly bg: string
+            /** For [background: …]. */
+            readonly background: string
+            /** For [music: …]. */
+            readonly music: string
+            /** For [sound: …]. */
+            readonly sound: string
+            /** For [voice: …]. */
+            readonly voice: string
+            /** For [video: …]. */
+            readonly video: string
+            /** For [transition: …]. */
+            readonly transition: string
+            /** For [enter: …]. */
+            readonly enter: string
+            /** For [exit: …]. */
+            readonly exit: string
+            /** For [move: …]. */
+            readonly move: string
+            /** For [wait: …]. */
+            readonly wait: string
+            /** For [shake: …]. */
+            readonly shake: string
+            /** For [flash: …]. */
+            readonly flash: string
+            /** For [fade out: …]. */
+            readonly "fade-out": string
+            /** For [fade in: …]. */
+            readonly "fade-in": string
+            /** For [tint: …]. */
+            readonly tint: string
+            /** For [to be continued: …]. */
+            readonly "to-be-continued": string
+            /** For [game mode: …]. */
+            readonly "game-mode": string
+            /** For [no going back: …]. */
+            readonly "no-going-back": string
+            /** For [text: …]. */
+            readonly text: string
+            /** For [clear: …]. */
+            readonly clear: string
+            /** For [illustration: …]. */
+            readonly illustration: string
+            /** For [cg: …]. */
+            readonly cg: string
+            /** Any other directive; {subject} is the directive. */
+            readonly anyOther: (parameters: { readonly subject: string | number }) => string
+        }
+        /** A warning: a character tag that looks like a misspelt directive; {subject} is the tag, {suggestion} the directive probably meant. */
+        readonly looksLikeStageKeyword: (parameters: { readonly subject: string | number; readonly suggestion: string | number }) => string
+        /** A warning: a value with a comma; {subject} is the value, {suggestion} the value as read. */
+        readonly commaInValue: (parameters: { readonly subject: string | number; readonly suggestion: string | number }) => string
+    }
 }
 
 /** The sections loaded on demand, each from a module of its own, as messagePackages.ts lists them. */

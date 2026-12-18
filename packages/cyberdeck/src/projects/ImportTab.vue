@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { useLocale } from '@cyberdeck/stage'
 import { storyWords } from '../i18n/storyWords'
-import { problemMessage } from '../i18n/problemMessages'
+import { problemMessage } from '../i18n/problemSentences'
 import { useDocumentStarter } from './session/documentStarter'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useImportDraft } from './importDraft'
 import { useProjectModel } from './session/projectModel'
 import { IMPORTED_FILE_TYPES, useImportTab, type ImportDestination } from './useImportTab'
 import LanguagePicker from './LanguagePicker.vue'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 const emit = defineEmits<{ imported: [] }>()
 const { startEmptyDocument } = useDocumentStarter()

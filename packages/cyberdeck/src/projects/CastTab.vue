@@ -7,7 +7,7 @@ import FoldedSection from './FoldedSection.vue'
 import KindFilter from './KindFilter.vue'
 import { useProjectModel } from './session/projectModel'
 import { ACCEPTED_CAST_FILES, DROP_EXAMPLES, FONT_FILE_EXTENSIONS, useCastTab } from './useCastTab'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 const common = useCyberdeckMessages('common')
 const text = useCyberdeckMessages('cast')

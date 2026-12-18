@@ -5,7 +5,7 @@ import { useEditorSettings } from '../settings/editorSettings'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './session/projectModel'
 import { LEFT_OUT_CHOICES, useExportTab } from './useExportTab'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 const model = useProjectModel()
 const { chapters } = model

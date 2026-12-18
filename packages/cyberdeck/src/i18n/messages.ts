@@ -1,10 +1,12 @@
 /**
  * Cyberdeck's words, compiled from `messages/<language>.json` into `generated/` (`npm run messages`). Every language
  * loads with the page, as every screen of the editor does: see `packages/messages/src/messagePackages.ts`.
+ *
+ * This module imports only types from stage, so that the scripts building the samples in Node can read the words
+ * without loading stage's components and styles; `useCyberdeckMessages.ts` holds the composable.
  */
 
-import { useCompiledMessages, type CompiledLanguages, type Locale } from '@cyberdeck/stage'
-import { computed, type ComputedRef } from 'vue'
+import type { CompiledLanguages, Locale } from '@cyberdeck/stage'
 import * as english from './generated/en/messages'
 import * as french from './generated/fr/messages'
 import type { Messages } from './generated/messageTypes'
@@ -15,10 +17,3 @@ export const cyberdeckLanguages: CompiledLanguages<Messages> = { en: english, fr
 
 /** Cyberdeck's messages in `locale`'s language, for code outside a component. */
 export const messagesIn = (locale: Locale): Messages => cyberdeckLanguages[locale].messages
-
-/** The messages of one area (`storyboard`, `cast`…) in the language the editor provides, following it as it changes. */
-export function useCyberdeckMessages<Area extends keyof Messages>(area: Area): ComputedRef<Messages[Area]> {
-    const messages = useCompiledMessages(cyberdeckLanguages)
-
-    return computed(() => messages.value[area])
-}

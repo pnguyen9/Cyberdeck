@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useProjectModel } from './session/projectModel'
 import { useDetailsTab } from './useDetailsTab'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 const text = useCyberdeckMessages('details')
 const { description, credits, coverUrl, hasCover, cutCover, save, chooseCover, removeCover, measureCover } = useDetailsTab({

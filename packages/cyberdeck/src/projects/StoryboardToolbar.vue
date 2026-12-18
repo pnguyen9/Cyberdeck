@@ -4,7 +4,7 @@ import { ref } from 'vue'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 import { documentTitle } from './storyboard/documentTitle'
 import type { StoryboardView } from './storyboard/storyboardTypes'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 /**
  * Above the board: the way up to the story, the chapter or scene shown and the plays calling a scene,

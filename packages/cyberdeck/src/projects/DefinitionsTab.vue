@@ -2,9 +2,9 @@
 import { StyledMessage, code, styledMessage, useLocale } from '@cyberdeck/stage'
 import { computed } from 'vue'
 import TagTextEditor from '../editing/TagTextEditor.vue'
-import { cssReasonText } from '../i18n/cssReasons'
+import { cssReasonText } from '../i18n/cssReasonSentences'
 import { storyWords } from '../i18n/storyWords'
-import { problemMessage } from '../i18n/problemMessages'
+import { problemMessage } from '../i18n/problemSentences'
 import { CSS_EXAMPLE, CSS_PLACEHOLDER, TITLE_CARD_STYLES } from './definitions/useStylesCss'
 import { useDefinitionsTab } from './definitions/useDefinitionsTab'
 import { useEditorNavigation } from './session/editorNavigation'
@@ -12,7 +12,7 @@ import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './session/projectModel'
 import UnsavedQuestion from './UnsavedQuestion.vue'
 import { useUnsavedChanges } from './unsavedChanges'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 const { project, ...model } = useProjectModel()
 const { openStoryboard, openIndex } = useEditorNavigation()

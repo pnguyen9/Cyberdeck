@@ -21,7 +21,7 @@ import { errorText } from './session/authorError'
 import LanguageSelect from '../settings/LanguageSelect.vue'
 import type { ProjectStore } from './session/projectStore'
 import { useProjectsScreen, type ProjectsScreenFactory } from './useProjectsScreen'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 const props = defineProps<{
     store: ProjectStore

@@ -2,7 +2,7 @@
 import { StyledMessage, code, renderedElements, styledMessage, useLocale } from '@cyberdeck/stage'
 import { computed, onMounted, useTemplateRef } from 'vue'
 import { storyWords } from '../i18n/storyWords'
-import { problemMessage } from '../i18n/problemMessages'
+import { problemMessage } from '../i18n/problemSentences'
 import { actionFor } from '../shortcuts/shortcuts'
 import { useShortcuts } from '../shortcuts/shortcutStore'
 import { useEditorSettings } from '../settings/editorSettings'
@@ -12,7 +12,7 @@ import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './session/projectModel'
 import { usePreparedDownload } from './session/preparedDownload'
 import { PLAY_TAG, storyCardId, useStoryLevel } from './storyboard/useStoryLevel'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 /**
  * The story as the storyboard's first level:

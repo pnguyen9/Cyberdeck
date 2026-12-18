@@ -19,7 +19,7 @@ import UnsavedQuestion from './UnsavedQuestion.vue'
 import { useUnsavedChanges } from './unsavedChanges'
 import StoryTree from './StoryTree.vue'
 import { useStoryboardTab } from './storyboard/useStoryboardTab'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 const model = useProjectModel()
 const navigation = useEditorNavigation()

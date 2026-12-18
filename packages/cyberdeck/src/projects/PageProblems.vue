@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { ImportProblem } from '@cyberdeck/core'
 import { useLocale } from '@cyberdeck/stage'
-import { problemMessage } from '../i18n/problemMessages'
+import { problemMessage } from '../i18n/problemSentences'
 
 /** The problems found in text being written as pages, each styled by its severity. */
 defineProps<{

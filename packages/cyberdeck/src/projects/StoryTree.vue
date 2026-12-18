@@ -2,7 +2,7 @@
 import type { StoredCondition, StoredNode, StoryboardEntry } from '@cyberdeck/core'
 import { computed } from 'vue'
 import { treeRows } from './storyboard/storyTree'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 /**
  * A chapter read top to bottom, each condition opening one column per branch that join again at

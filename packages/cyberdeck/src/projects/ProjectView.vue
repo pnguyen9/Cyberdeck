@@ -7,7 +7,7 @@ import type { EditorSurroundings } from './editorSurroundings'
 import ProjectEditor from './ProjectEditor.vue'
 import type { ProjectStore } from './session/projectStore'
 import { useOpenedProject } from './useOpenedProject'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 const props = defineProps<{
     store: ProjectStore

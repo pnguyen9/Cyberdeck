@@ -20,7 +20,7 @@ import type { OpenProject } from './session/openProject'
 import { createProjectModel, provideProjectModel } from './session/projectModel'
 import { useShortcuts } from '../shortcuts/shortcutStore'
 import { startingTab, useProjectEditor } from './useProjectEditor'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 const props = defineProps<{ open: OpenProject; surroundings: EditorSurroundings }>()
 const emit = defineEmits<{ close: []; preview: [story: PlayableStory, resumeFrom: SaveData | null] }>()

@@ -1,6 +1,6 @@
 import { checkAuthorCss } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
-import { cssReasonText } from '../../src/i18n/cssReasons'
+import { cssReasonText } from '../../src/i18n/cssReasonSentences'
 
 const CHECKED = checkAuthorCss('.a { display: block; font-size: 3em; padding: 2em } .b { letter-spacing: 1rem }')
 

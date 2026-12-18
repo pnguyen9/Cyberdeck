@@ -4,7 +4,7 @@ import type { LevelElement, StoredCondition } from '@cyberdeck/core'
 import { computed } from 'vue'
 import StoryboardMark from './StoryboardMark.vue'
 import { blockMarks, blockTitle, cardOptions, collapsedTitle, entryLine, stagingCount } from './storyboard/cardText'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 /**
  * What an element of the grid shows inside its frame: a page, a choice, a marker, or a block, as one

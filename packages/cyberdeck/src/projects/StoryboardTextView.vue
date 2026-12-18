@@ -5,7 +5,7 @@ import TagTextEditor from '../editing/TagTextEditor.vue'
 import type { TagVocabulary } from '../editing/tagText'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 import PageProblems from './PageProblems.vue'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 /** The Text view's editor: the chapter, or the block opened, written like a document, saved or reverted whole. */
 defineProps<{

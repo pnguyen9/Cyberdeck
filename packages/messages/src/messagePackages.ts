@@ -23,6 +23,7 @@ export const messagePackages: readonly MessagePackage[] = [
     // Stage's player, panels and About box read their words from the first screen on: see its src/i18n/messages.ts.
     // It holds the runtime itself, three folders above a language's modules.
     { folder: 'packages/stage', sections: [], messageFormatModule: '../../../shared/messageFormat' },
+    // The editor's screens all ship in its one script, so their words load with it: see its src/i18n/messages.ts.
     { folder: 'packages/cyberdeck', sections: [], messageFormatModule: stageMessageFormat },
 ]
 

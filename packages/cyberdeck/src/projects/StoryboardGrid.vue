@@ -4,7 +4,7 @@ import { emptyLaneId } from './session/gridSelection'
 import { blockTitle } from './storyboard/cardText'
 import StoryboardCard from './StoryboardCard.vue'
 import StoryboardMark from './StoryboardMark.vue'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 /**
  * One level of the storyboard. It is either the chapter's pages and markers, with each condition as

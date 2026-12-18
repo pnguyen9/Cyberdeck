@@ -6,7 +6,7 @@ import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './session/projectModel'
 import { boxName } from './storyGraph'
 import { useStoryGraph } from './useStoryGraph'
-import { useCyberdeckMessages } from '../i18n/messages'
+import { useCyberdeckMessages } from '../i18n/useCyberdeckMessages'
 
 /**
  * The whole story as a map: drag it to move around, the wheel to zoom, a click on a box to select it.
