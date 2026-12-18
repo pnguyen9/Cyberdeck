@@ -1,11 +1,23 @@
+// Size guards, set just above the largest file and function each covers. A file or function that hits one is split;
+// the limit is never raised.
 export default [
     {
-        // Size guards, warnings until the closing audit splits what exceeds them; then they become errors set just above the largest.
-        files: ['packages/*/src/**/*.ts', 'packages/*/src/**/*.vue', 'packages/*/electron/**/*.ts', 'packages/*/shared/**/*.ts'],
+        // Every application, Electron, shared, build and script file.
+        files: ['**/*.ts', '**/*.vue', '**/*.js', '**/*.mjs'],
         rules: {
-            'max-lines': ['warn', { max: 500, skipBlankLines: true, skipComments: true }],
-            'max-lines-per-function': ['warn', { max: 250, skipBlankLines: true, skipComments: true }],
-            complexity: ['warn', 30],
+            'max-lines': ['error', { max: 500, skipBlankLines: true, skipComments: true }],
+            'max-lines-per-function': ['error', { max: 250, skipBlankLines: true, skipComments: true }],
+            complexity: ['error', 30],
+        },
+    },
+    {
+        // Tests and browser checks read as one scenario after another, so their files run longer; a `describe` or a
+        // check's body only groups those scenarios, so function length is not measured there.
+        files: ['packages/*/tests/**', 'checks/**'],
+        rules: {
+            'max-lines': ['error', { max: 650, skipBlankLines: true, skipComments: true }],
+            'max-lines-per-function': 'off',
+            complexity: ['error', 25],
         },
     },
 ]
