@@ -1,3 +1,5 @@
+import type { ProfileNameProblem } from '../../shared/profileNames'
+
 /** What the profiles screen tells the player went well, as codes the view words. */
 export type ProfilesReport =
     | { kind: 'folderChanged'; profileName: string; folder: string; moved: number; keptInNewFolder: number }
@@ -7,6 +9,10 @@ export type ProfilesReport =
 /** What the profiles screen tells the player went wrong, as codes the view words. */
 export type ProfilesProblem =
     | { kind: 'failed'; error: unknown }
+    /** A name refused before the store would refuse it, `name` trimmed. */
+    | { kind: 'nameRefused'; problem: ProfileNameProblem; name: string }
+    /** A save folder another profile saves in, as the desktop compares folders. */
+    | { kind: 'folderTaken' }
     | { kind: 'exportFailed'; profileName: string; error: unknown }
     /** A profile file that could not be read or imported. */
     | { kind: 'fileError'; fileName: string; error: unknown }

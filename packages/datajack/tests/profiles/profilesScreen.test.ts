@@ -8,7 +8,7 @@ import { createSampleRecord } from '../../src/library/sampleRecord'
 import { createProfileTransfer } from '../../src/profiles/profileTransfer'
 import { browserPinHasher } from '../../src/platform/browserPinHasher'
 import { createProfileLocks } from '../../src/profiles/profileLocks'
-import { ProfileFilesError, type Profile, type ProfileStore } from '../../src/model/profileStore'
+import { ProfileFilesError, SaveFolderTakenError, type Profile, type ProfileStore } from '../../src/model/profileStore'
 import { createBrowserProfileStore } from '../../src/platform/storageProfileStore'
 import { useProfilesScreen } from '../../src/profiles/useProfilesScreen'
 import type { SaveFolderChange } from '../../shared/saveFolderChange'
@@ -69,7 +69,8 @@ function profilesScreenOn(here: ReturnType<typeof device>, entering: string | nu
 
 /**
  * The device's store as the desktop's, choosing folders: each folder asked for is the next one
- * given, null when none is left, and moving the saves answers with the counts given.
+ * given, null when none is left, and moving the saves answers with the counts given, unless another
+ * profile saves in the folder.
  */
 function choosingFolders(here: ReturnType<typeof device>, chosenFolders: (string | null)[], change: SaveFolderChange) {
     const folders = new Map<string, string>()
@@ -83,6 +84,9 @@ function choosingFolders(here: ReturnType<typeof device>, chosenFolders: (string
         },
         chooseFolder: () => Promise.resolve(chosenFolders.shift() ?? null),
         changeSaveFolder: (profileId, saveFolder) => {
+            if ([...folders.values()].includes(saveFolder)) {
+                return Promise.reject(new SaveFolderTakenError())
+            }
             folders.set(profileId, saveFolder)
             return Promise.resolve(change)
         },
@@ -112,7 +116,7 @@ describe('the profiles screen', () => {
         const here = device()
 
         await here.store.create('Sam', null)
-        const { screen, chosen } = profilesScreenOn(here)
+        const { screen, chosen, language } = profilesScreenOn(here)
 
         await screen.load()
         expect(screen.newProfileHint.value).toBeNull()
@@ -120,6 +124,8 @@ describe('the profiles screen', () => {
         await screen.create()
         expect(screen.errorMessage.value).toBe(text.nameTaken({ name: 'Sam' }))
         expect(chosen).toEqual([])
+        language.value = 'fr'
+        expect(screen.errorMessage.value).toBe(messagesIn('fr').profile.nameTaken({ name: 'Sam' }))
     })
 
     it('asks for the PIN of a locked profile before opening it, and opens the profile played last once it is entered', async () => {

@@ -4,6 +4,7 @@
  */
 
 import type { Locale, OperatingSystem } from '@cyberdeck/stage'
+import { MAXIMUM_PROFILE_NAME_LENGTH } from '../../shared/profileNames'
 import { WAIT_SECONDS } from '../model/profileLocks'
 import type { PinOutcome, PinProblem, ProfilesProblem, ProfilesReport } from '../model/profileReports'
 import type { Profile } from '../model/profileStore'
@@ -78,6 +79,10 @@ export function describeProfilesProblem(text: Messages['profile'], problem: Prof
     switch (problem.kind) {
         case 'failed':
             return errorText(problem.error)
+        case 'nameRefused':
+            return problem.problem === 'length' ? text.nameLength({ maximumLength: MAXIMUM_PROFILE_NAME_LENGTH }) : text.nameTaken({ name: problem.name })
+        case 'folderTaken':
+            return text.folderTaken
         case 'exportFailed':
             return text.exportFailed({ profileName: problem.profileName, error: errorText(problem.error) })
         case 'fileError':

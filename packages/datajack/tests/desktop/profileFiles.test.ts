@@ -5,6 +5,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { ProfileFiles } from '../../electron/profileFiles.js'
+import type { ProfileRecord } from '../../shared/bridge.js'
+import { FOLDER_TAKEN, isFolderTaken } from '../../shared/saveFolderChange.js'
 
 let root: string
 let settingsFolder: string
@@ -19,6 +21,16 @@ function createProfileFiles() {
         createId: () => `profile-${String(nextId++)}`,
         now: () => '2026-10-26T10:00:00.000Z',
     })
+}
+
+/** A profile the files create, failing the test when they refuse its folder. */
+async function created(profileFiles: ProfileFiles, name: string, saveFolder: string | null = null): Promise<ProfileRecord> {
+    const answer = await profileFiles.create(name, saveFolder)
+
+    if (isFolderTaken(answer)) {
+        throw new Error(`The folder of ${name} is taken`)
+    }
+    return answer
 }
 
 beforeEach(async () => {
@@ -39,7 +51,7 @@ describe('profiles', () => {
     })
 
     it('creates a profile saving in a folder of the documents by default, and remembers it as the last used', async () => {
-        const profile = await createProfileFiles().create('Pascal', null)
+        const profile = await created(createProfileFiles(), 'Pascal')
 
         expect(profile).toEqual({
             id: 'profile-1',
@@ -53,7 +65,7 @@ describe('profiles', () => {
     it('creates a profile saving in a folder of the player\'s choice', async () => {
         const folder = join(root, 'Dropbox', 'saves')
 
-        expect((await createProfileFiles().create('Pascal', folder)).saveFolder).toBe(folder)
+        expect((await created(createProfileFiles(), 'Pascal', folder)).saveFolder).toBe(folder)
     })
 
     it('makes the default folder safe for every system and distinct from other profiles', async () => {
@@ -63,33 +75,34 @@ describe('profiles', () => {
         expect(await profileFiles.defaultSaveFolder('CON')).toBe(join(documentsFolder, 'Datajack', 'Profile'))
         expect(await profileFiles.defaultSaveFolder('...')).toBe(join(documentsFolder, 'Datajack', 'Profile'))
 
-        await profileFiles.create('Pascal', null)
+        await created(profileFiles, 'Pascal')
         expect(await profileFiles.defaultSaveFolder('pascal?')).toBe(join(documentsFolder, 'Datajack', 'pascal 2'))
     })
 
     it('refuses blank names and names already taken, whatever the case', async () => {
         const profileFiles = createProfileFiles()
 
-        await profileFiles.create('Pascal', null)
-        const other = await profileFiles.create('Alex', null)
+        await created(profileFiles, 'Pascal')
+        const other = await created(profileFiles, 'Alex')
 
         await expect(profileFiles.create('  ', null)).rejects.toThrow('name')
         await expect(profileFiles.create('PASCAL', null)).rejects.toThrow('name')
         await expect(profileFiles.rename(other.id, 'pascal')).rejects.toThrow('name')
     })
 
-    it('refuses a save folder already used by another profile', async () => {
+    it('refuses a save folder already used by another profile, as the resolved paths compare, with a code for the page', async () => {
         const profileFiles = createProfileFiles()
-        const pascal = await profileFiles.create('Pascal', null)
-        const alex = await profileFiles.create('Alex', null)
+        const pascal = await created(profileFiles, 'Pascal')
+        const alex = await created(profileFiles, 'Alex')
 
-        await expect(profileFiles.create('Sam', pascal.saveFolder)).rejects.toThrow('folder')
-        await expect(profileFiles.changeSaveFolder(alex.id, pascal.saveFolder)).rejects.toThrow('folder')
+        expect(await profileFiles.create('Sam', pascal.saveFolder)).toEqual(FOLDER_TAKEN)
+        expect(await profileFiles.changeSaveFolder(alex.id, `${pascal.saveFolder}/../Pascal/`)).toEqual(FOLDER_TAKEN)
+        expect((await profileFiles.list()).profiles.map(profile => profile.name)).toEqual(['Pascal', 'Alex'])
     })
 
     it('renames a profile without moving its saves', async () => {
         const profileFiles = createProfileFiles()
-        const profile = await profileFiles.create('Pascal', null)
+        const profile = await created(profileFiles, 'Pascal')
 
         await profileFiles.rename(profile.id, 'Pascal N.')
 
@@ -98,9 +111,9 @@ describe('profiles', () => {
 
     it('remembers the profile last used', async () => {
         const profileFiles = createProfileFiles()
-        const pascal = await profileFiles.create('Pascal', null)
+        const pascal = await created(profileFiles, 'Pascal')
 
-        await profileFiles.create('Alex', null)
+        await created(profileFiles, 'Alex')
         await profileFiles.use(pascal.id)
 
         expect((await createProfileFiles().list()).lastUsedId).toBe(pascal.id)
@@ -111,7 +124,7 @@ describe('profiles', () => {
 
     it('forgets a removed profile but leaves its saves on the disk', async () => {
         const profileFiles = createProfileFiles()
-        const profile = await profileFiles.create('Pascal', null)
+        const profile = await created(profileFiles, 'Pascal')
 
         await profileFiles.writeSave(profile.id, 'game-1', 'auto', SAVE_TEXT)
         await profileFiles.remove(profile.id)
@@ -126,7 +139,7 @@ describe('profiles', () => {
         const profileFiles = createProfileFiles()
 
         expect(await profileFiles.list()).toEqual({ profiles: [], lastUsedId: null })
-        await profileFiles.create('Pascal', null)
+        await created(profileFiles, 'Pascal')
         const kept = (await readdir(settingsFolder)).filter(fileName => fileName.startsWith('profiles.json.unreadable'))
 
         expect(kept).toHaveLength(1)
@@ -137,7 +150,7 @@ describe('profiles', () => {
 describe('saves', () => {
     it('lists the games the profile has saves of', async () => {
         const profileFiles = createProfileFiles()
-        const profile = await profileFiles.create('Pascal', null)
+        const profile = await created(profileFiles, 'Pascal')
 
         await profileFiles.writeSave(profile.id, 'game-1', '1', SAVE_TEXT)
         await profileFiles.writeSave(profile.id, 'game-2', 'progress', SAVE_TEXT)
@@ -148,7 +161,7 @@ describe('saves', () => {
 
     it('writes each save as a readable file per game and slot, and reads it back', async () => {
         const profileFiles = createProfileFiles()
-        const profile = await profileFiles.create('Pascal', null)
+        const profile = await created(profileFiles, 'Pascal')
 
         expect(await profileFiles.readSave(profile.id, 'game-1', '1')).toBeNull()
         await profileFiles.writeSave(profile.id, 'game-1', '1', SAVE_TEXT)
@@ -159,7 +172,7 @@ describe('saves', () => {
 
     it('erases every save and progress of the profile, leaving what else is in its folder', async () => {
         const profileFiles = createProfileFiles()
-        const profile = await profileFiles.create('Pascal', null)
+        const profile = await created(profileFiles, 'Pascal')
 
         await profileFiles.writeSave(profile.id, 'game-1', '1', SAVE_TEXT)
         await profileFiles.writeSave(profile.id, 'game-1', 'progress', SAVE_TEXT)
@@ -175,7 +188,7 @@ describe('saves', () => {
 
     it('keeps the last of many writes made in a burst', async () => {
         const profileFiles = createProfileFiles()
-        const profile = await profileFiles.create('Pascal', null)
+        const profile = await created(profileFiles, 'Pascal')
         const texts = Array.from({ length: 20 }, (_, index) => JSON.stringify({ saveFormat: 1, index }))
 
         await Promise.all(texts.map(text => profileFiles.writeSave(profile.id, 'game-1', 'auto', text)))
@@ -186,7 +199,7 @@ describe('saves', () => {
 
     it('refuses game names and slots that would leave the save folder', async () => {
         const profileFiles = createProfileFiles()
-        const profile = await profileFiles.create('Pascal', null)
+        const profile = await created(profileFiles, 'Pascal')
 
         await expect(profileFiles.writeSave(profile.id, '..', 'auto', SAVE_TEXT)).rejects.toThrow('game')
         await expect(profileFiles.writeSave(profile.id, 'game-1', '../auto', SAVE_TEXT)).rejects.toThrow('slot')
@@ -196,7 +209,7 @@ describe('saves', () => {
 
     it('erases some slots of one game, and refuses slots that are not a list of names', async () => {
         const profileFiles = createProfileFiles()
-        const profile = await profileFiles.create('Pascal', null)
+        const profile = await created(profileFiles, 'Pascal')
 
         await profileFiles.writeSave(profile.id, 'game-1', 'auto', SAVE_TEXT)
         await profileFiles.writeSave(profile.id, 'game-1', '1', SAVE_TEXT)
@@ -209,7 +222,7 @@ describe('saves', () => {
 
     it('refuses to write anything but a JSON object', async () => {
         const profileFiles = createProfileFiles()
-        const profile = await profileFiles.create('Pascal', null)
+        const profile = await created(profileFiles, 'Pascal')
 
         await expect(profileFiles.writeSave(profile.id, 'game-1', 'auto', 'not json')).rejects.toThrow('save')
         await expect(profileFiles.writeSave(profile.id, 'game-1', 'auto', '[1, 2]')).rejects.toThrow('save')
@@ -217,7 +230,7 @@ describe('saves', () => {
 
     it('moves the saves to a new folder, keeping those already there', async () => {
         const profileFiles = createProfileFiles()
-        const profile = await profileFiles.create('Pascal', null)
+        const profile = await created(profileFiles, 'Pascal')
 
         await profileFiles.writeSave(profile.id, 'game-1', 'auto', SAVE_TEXT)
         await profileFiles.writeSave(profile.id, 'game-1', '1', SAVE_TEXT)

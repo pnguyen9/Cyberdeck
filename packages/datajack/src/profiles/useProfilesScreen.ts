@@ -1,6 +1,6 @@
 import type { Locale, NextFrame } from '@cyberdeck/stage'
 import { computed, nextTick, onScopeDispose, ref, shallowRef } from 'vue'
-import { freeProfileName, MAXIMUM_PROFILE_NAME_LENGTH, profileNameProblem } from '../../shared/profileNames'
+import { freeProfileName, profileNameProblem } from '../../shared/profileNames'
 import type { Messages } from '../i18n/messages'
 import {
     describeProfilesProblem,
@@ -16,7 +16,7 @@ import { profileFileName, readProfileFile, type ProfileContents } from '../model
 import type { ProfileTransfer } from './profileTransfer'
 import type { ProfileLocks } from '../model/profileLocks'
 import type { ProfilesProblem, ProfilesReport } from '../model/profileReports'
-import type { Profile, ProfileList, ProfileStore } from '../model/profileStore'
+import { SaveFolderTakenError, type Profile, type ProfileList, type ProfileStore } from '../model/profileStore'
 
 /** The profiles screen as drawn: what the keyboard's focus goes to. */
 export interface ProfilesScreen {
@@ -108,7 +108,8 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
     const lastReport = shallowRef<ProfilesReport | null>(null)
     const errorMessage = computed(() => problem.value === null ? null : describeProfilesProblem(messages(), problem.value, describeError))
     const message = computed(() => lastReport.value === null ? null : describeProfilesReport(messages(), lastReport.value))
-    const report = (error: unknown) => void (problem.value = { kind: 'failed', error })
+    /** Says what went wrong: a folder the desktop refused by its code, any other error by `describeError`. */
+    const report = (error: unknown) => void (problem.value = error instanceof SaveFolderTakenError ? { kind: 'folderTaken' } : { kind: 'failed', error })
     const newProfile = useNameAndFolder({ store, locale, report })
     const renaming = ref<{ id: string; name: string } | null>(null)
     const removingId = ref<string | null>(null)
@@ -172,23 +173,17 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
     }
 
     /**
-     * Refuses, in the player's language, what the store would refuse in English: a name blank, too
-     * long or taken, a folder another profile saves in.
+     * Refuses by its code a name the store would refuse in English: blank, too long or taken. True
+     * when refused. The folder is the store's to refuse, as only the desktop compares folders.
      */
-    function checkNameAndFolder(name: string, folder: string | null, otherProfiles: readonly Profile[]) {
-        switch (profileNameProblem(name, otherProfiles.map(other => other.name))) {
-            case 'length':
-                throw new Error(messages().nameLength({ maximumLength: MAXIMUM_PROFILE_NAME_LENGTH }))
-            case 'taken':
-                throw new Error(messages().nameTaken({ name: name.trim() }))
-        }
+    function refusesName(name: string, otherProfiles: readonly Profile[]): boolean {
+        const refusal = profileNameProblem(name, otherProfiles.map(other => other.name))
 
-        if (folder !== null && otherProfiles.some(other => other.saveFolder === folder)) {
-            throw new Error(messages().folderTaken)
+        if (refusal !== null) {
+            problem.value = { kind: 'nameRefused', problem: refusal, name: name.trim() }
         }
+        return refusal !== null
     }
-
-    const othersThan = (profile: { id: string }) => list.value.profiles.filter(other => other.id !== profile.id)
 
     function choose(profile: Profile) {
         withPin(profile, 'enter', () => attempt(async () => {
@@ -217,7 +212,9 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
 
     function create() {
         return attempt(async () => {
-            checkNameAndFolder(newProfile.name.value, newProfile.folder.value, list.value.profiles)
+            if (refusesName(newProfile.name.value, list.value.profiles)) {
+                return
+            }
             const profile = await store.create(newProfile.name.value, newProfile.folder.value)
 
             dependencies.chosen(profile)
@@ -239,7 +236,9 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
             return
         }
         return attempt(async () => {
-            checkNameAndFolder(target.name, null, othersThan(target))
+            if (refusesName(target.name, list.value.profiles.filter(other => other.id !== target.id))) {
+                return
+            }
             await store.rename(target.id, target.name)
             renaming.value = null
             await refresh()
@@ -253,7 +252,6 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
             if (folder === null) {
                 return
             }
-            checkNameAndFolder(profile.name, folder, othersThan(profile))
             const change = await store.changeSaveFolder(profile.id, folder)
 
             await refresh()
@@ -332,7 +330,9 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
             isImporting.value = true
 
             try {
-                checkNameAndFolder(imported.name.value, imported.folder.value, list.value.profiles)
+                if (refusesName(imported.name.value, list.value.profiles)) {
+                    return
+                }
                 const outcome = await transfer.importFile(shown.contents, imported.name.value, imported.folder.value)
 
                 importing.value = null

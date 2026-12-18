@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import type { DesktopBridge } from '../../shared/bridge'
-import { ProfileFilesError, ProfilesNotKeptError } from '../../src/model/profileStore'
+import { ProfileFilesError, ProfilesNotKeptError, SaveFolderTakenError } from '../../src/model/profileStore'
+import { FOLDER_TAKEN } from '../../shared/saveFolderChange'
 import { createDesktopProfileStore } from '../../src/platform/desktopProfileStore'
 import { someSave } from '../someSave'
 
@@ -22,7 +23,7 @@ function fakeBridge(answer: (channel: string, parameters: unknown[]) => unknown)
 
 describe('createDesktopProfileStore', () => {
     it('passes each call to the main process', async () => {
-        const { bridge, calls } = fakeBridge(() => undefined)
+        const { bridge, calls } = fakeBridge(() => ({}))
         const store = createDesktopProfileStore(bridge)
 
         await store.create('Pascal', '/home/pascal/Saves')
@@ -32,6 +33,13 @@ describe('createDesktopProfileStore', () => {
             ['profiles:create', ['Pascal', '/home/pascal/Saves']],
             ['profiles:changeSaveFolder', ['profile-1', '/mnt/shared']],
         ])
+    })
+
+    it('throws the folder the main process refuses as taken, for the profiles screen to say by code', async () => {
+        const store = createDesktopProfileStore(fakeBridge(() => FOLDER_TAKEN).bridge)
+
+        await expect(store.create('Pascal', '/home/pascal/Saves')).rejects.toThrow(SaveFolderTakenError)
+        await expect(store.changeSaveFolder('profile-1', '/mnt/shared')).rejects.toThrow(SaveFolderTakenError)
     })
 
     it('turns a change the main process fails into the profiles not kept, as in the browser', async () => {

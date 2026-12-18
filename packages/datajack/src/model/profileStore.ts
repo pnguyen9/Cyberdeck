@@ -27,6 +27,7 @@ export interface ProfileStore {
     /**
      * Rejects a blank, too long or taken name: in the browser with the English error of `checkedProfileName`, on the
      * desktop with `ProfilesNotKeptError`. The profiles screen refuses such names first, so neither reaches the player.
+     * Rejects a folder another profile saves in with `SaveFolderTakenError`.
      */
     create: (name: string, saveFolder: string | null) => Promise<Profile>
     rename: (profileId: string, name: string) => Promise<void>
@@ -37,6 +38,7 @@ export interface ProfileStore {
      * screen shows.
      */
     use: (profileId: string | null) => Promise<void>
+    /** Rejects a folder another profile saves in with `SaveFolderTakenError`. */
     changeSaveFolder: (profileId: string, saveFolder: string) => Promise<SaveFolderChange>
     saveStore: (profileId: string) => SaveStore
     /** The games the profile has saves or progress of, installed or not. */
@@ -48,6 +50,14 @@ export class ProfilesNotKeptError extends Error {
     constructor() {
         super('The profiles could not be kept: storage refused it.')
         this.name = 'ProfilesNotKeptError'
+    }
+}
+
+/** The desktop refused a save folder another profile already saves in. The profiles screen says it by code. */
+export class SaveFolderTakenError extends Error {
+    constructor() {
+        super('Another profile already saves in this folder.')
+        this.name = 'SaveFolderTakenError'
     }
 }
 

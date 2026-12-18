@@ -68,6 +68,10 @@ const { name: newName, folder: newFolder, defaultFolder: newDefaultFolder } = ne
 const { name: importName, folder: importFolder, defaultFolder: importDefaultFolder } = imported
 
 onMounted(profiles.load)
+
+function importChosen(event: Event) {
+    void importFile(surroundings.pickedFile(event))
+}
 </script>
 
 <template>
@@ -228,7 +232,7 @@ onMounted(profiles.load)
                         class="file-input"
                         type="file"
                         accept=".zip,application/zip"
-                        @change="importFile(($event.target as HTMLInputElement).files?.[0])"
+                        @change="importChosen"
                     >
                     {{ text.chooseProfileFile }}
                 </label>

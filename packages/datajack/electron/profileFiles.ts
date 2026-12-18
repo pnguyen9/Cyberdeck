@@ -2,7 +2,7 @@ import { constants } from 'node:fs'
 import { copyFile, mkdir, readdir, rename, rmdir, unlink } from 'node:fs/promises'
 import { isAbsolute, join, resolve } from 'node:path'
 import type { ProfileList, ProfileRecord } from '../shared/bridge.js'
-import type { SaveFolderChange } from '../shared/saveFolderChange.js'
+import { FOLDER_TAKEN, type FolderTaken, type SaveFolderChange } from '../shared/saveFolderChange.js'
 import { SAVE_FILE_EXTENSION } from '../shared/saveFiles.js'
 import {
     checkedSegment,
@@ -60,18 +60,16 @@ export class ProfileFiles {
         return this.inTurn(async () => this.defaultSaveFolderAmong(name, (await this.readSettings()).profiles))
     }
 
-    create(name: string, saveFolder: string | null): Promise<ProfileRecord> {
+    create(name: string, saveFolder: string | null): Promise<ProfileRecord | FolderTaken> {
         return this.inTurn(async () => {
             const settings = await this.readSettings()
             const trimmedName = checkedProfileName(name, settings.profiles.map(profile => profile.name))
-            const profile: ProfileRecord = {
-                id: this.options.createId(),
-                name: trimmedName,
-                saveFolder: saveFolder === null
-                    ? this.defaultSaveFolderAmong(trimmedName, settings.profiles)
-                    : checkedFolder(saveFolder, settings.profiles),
-                createdAt: this.options.now(),
+            const folder = saveFolder === null ? this.defaultSaveFolderAmong(trimmedName, settings.profiles) : freeFolder(saveFolder, settings.profiles)
+
+            if (typeof folder !== 'string') {
+                return folder
             }
+            const profile: ProfileRecord = { id: this.options.createId(), name: trimmedName, saveFolder: folder, createdAt: this.options.now() }
 
             await this.writeSettings({ ...settings, profiles: [...settings.profiles, profile], lastUsedId: profile.id })
             return profile
@@ -117,11 +115,15 @@ export class ProfileFiles {
      * Moves the saves into the new folder. A save already there for the same game and slot, written
      * on another computer sharing the folder for instance, is kept, and the old one left where it was.
      */
-    changeSaveFolder(profileId: string, saveFolder: string): Promise<SaveFolderChange> {
+    changeSaveFolder(profileId: string, saveFolder: string): Promise<SaveFolderChange | FolderTaken> {
         return this.inTurn(async () => {
             const settings = await this.readSettings()
             const profile = findProfile(settings, profileId)
-            const newFolder = checkedFolder(saveFolder, settings.profiles.filter(other => other !== profile))
+            const newFolder = freeFolder(saveFolder, settings.profiles.filter(other => other !== profile))
+
+            if (typeof newFolder !== 'string') {
+                return newFolder
+            }
             const change: SaveFolderChange = { moved: 0, keptInNewFolder: 0 }
 
             if (newFolder !== resolve(profile.saveFolder)) {
@@ -249,16 +251,14 @@ export class ProfileFiles {
     }
 }
 
-function checkedFolder(folder: string, otherProfiles: ProfileRecord[]): string {
+/** The folder resolved, unless another profile saves in it. Throws when it is not an absolute path. */
+function freeFolder(folder: string, otherProfiles: ProfileRecord[]): string | FolderTaken {
     if (!isAbsolute(folder)) {
         throw new Error('A save folder must be an absolute path')
     }
     const resolvedFolder = resolve(folder)
 
-    if (otherProfiles.some(profile => resolve(profile.saveFolder) === resolvedFolder)) {
-        throw new Error('Another profile already saves in this folder')
-    }
-    return resolvedFolder
+    return otherProfiles.some(profile => resolve(profile.saveFolder) === resolvedFolder) ? FOLDER_TAKEN : resolvedFolder
 }
 
 function safeFolderName(name: string): string {

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { messagesIn } from '../../src/i18n/messages'
 import { describeProfilesProblem, folderChangedSentence, pinOutcomeSentence, pinProblemSentence, removeQuestionSentence } from '../../src/i18n/profileSentences'
 import { WAIT_SECONDS } from '../../src/model/profileLocks'
+import { MAXIMUM_PROFILE_NAME_LENGTH } from '../../shared/profileNames'
 
 const text = messagesIn('en').profile
 const pinText = messagesIn('en').pin
@@ -26,6 +27,15 @@ describe('profile sentences', () => {
     it('word an export that failed with the error behind it', () => {
         expect(describeProfilesProblem(text, { kind: 'exportFailed', profileName: 'Sam', error: 'disk full' }, String))
             .toBe(text.exportFailed({ profileName: 'Sam', error: 'disk full' }))
+    })
+
+    it('word a refused name by its problem, and a taken folder, in the player\'s language', () => {
+        const french = messagesIn('fr').profile
+
+        expect(describeProfilesProblem(french, { kind: 'nameRefused', problem: 'length', name: '' }, String))
+            .toBe(french.nameLength({ maximumLength: MAXIMUM_PROFILE_NAME_LENGTH }))
+        expect(describeProfilesProblem(french, { kind: 'nameRefused', problem: 'taken', name: 'Sam' }, String)).toBe(french.nameTaken({ name: 'Sam' }))
+        expect(describeProfilesProblem(french, { kind: 'folderTaken' }, String)).toBe(french.folderTaken)
     })
 
     it('word what the PIN dialog did and what went wrong in it', () => {

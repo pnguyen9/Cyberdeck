@@ -2,13 +2,24 @@ import { parseProgress, parseSave } from '@cyberdeck/core'
 import { createInvoke, parseDocument } from '@cyberdeck/desktop/invoke'
 import { PROGRESS_SLOT, slotsErased, type SaveStore } from '@cyberdeck/stage'
 import type { DesktopBridge } from '../../shared/bridge'
-import { ProfileFilesError, ProfilesNotKeptError, type ProfileFilesCode, type ProfileStore } from '../model/profileStore'
+import { isFolderTaken, type FolderTaken } from '../../shared/saveFolderChange'
+import { ProfileFilesError, ProfilesNotKeptError, SaveFolderTakenError, type ProfileFilesCode, type ProfileStore } from '../model/profileStore'
+
+/** The main process's answer, unless it refused the folder: then a `SaveFolderTakenError`. */
+function unlessFolderTaken<Answer extends object>(answer: Answer | FolderTaken): Answer {
+    if (isFolderTaken(answer)) {
+        throw new SaveFolderTakenError()
+    }
+    return answer
+}
 
 /**
  * Profiles and saves of the desktop player: files on the disk, reached through the preload bridge.
  * A change to the profiles the main process fails is a `ProfilesNotKeptError`, as in the browser:
- * the names and folders it would refuse, the profiles screen refuses first. Any other call it fails
- * is a `ProfileFilesError`; a save it cannot read or write is no save, as in the browser.
+ * the names it would refuse, the profiles screen refuses first. A folder another profile saves in,
+ * which only the main process can tell, it answers with a code, thrown as a `SaveFolderTakenError`.
+ * Any other call it fails is a `ProfileFilesError`; a save it cannot read or write is no save, as
+ * in the browser.
  */
 export function createDesktopProfileStore(bridge: DesktopBridge): ProfileStore {
     const failing = (code: ProfileFilesCode) => createInvoke(bridge, () => new ProfileFilesError(code))
@@ -24,12 +35,12 @@ export function createDesktopProfileStore(bridge: DesktopBridge): ProfileStore {
         list: () => read('profiles:list'),
         defaultSaveFolder: name => read('profiles:defaultSaveFolder', name),
         chooseFolder: locale => choose('profiles:chooseFolder', locale),
-        create: (name, saveFolder) => keep('profiles:create', name, saveFolder),
+        create: async (name, saveFolder) => unlessFolderTaken(await keep('profiles:create', name, saveFolder)),
         rename: (profileId, name) => keep('profiles:rename', profileId, name),
         remove: profileId => keep('profiles:remove', profileId),
         use: profileId => keep('profiles:use', profileId),
         savedGames: profileId => readSaves('saves:games', profileId),
-        changeSaveFolder: (profileId, saveFolder) => keep('profiles:changeSaveFolder', profileId, saveFolder),
+        changeSaveFolder: async (profileId, saveFolder) => unlessFolderTaken(await keep('profiles:changeSaveFolder', profileId, saveFolder)),
         saveStore: (profileId): SaveStore => {
             const readJson = async (gameId: string, slot: string): Promise<unknown> => {
                 try {

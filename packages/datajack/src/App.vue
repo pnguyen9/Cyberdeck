@@ -51,7 +51,7 @@ import { createBrowserGalleryScreen } from './platform/browserGalleryScreen'
 import { browserLibraryPageFiles, createBrowserLibraryScreen } from './platform/browserLibraryScreen'
 import { browserPinHasher } from './platform/browserPinHasher'
 import { createBrowserPinScreen } from './platform/browserPinScreen'
-import { createBrowserProfilesScreen } from './platform/browserProfilesScreen'
+import { browserPickedProfileFile, createBrowserProfilesScreen } from './platform/browserProfilesScreen'
 import { browserProfileFileLinks } from './platform/browserProfileFileLinks'
 import GalleryView from './library/GalleryView.vue'
 import LibraryView from './library/LibraryView.vue'
@@ -96,7 +96,12 @@ providePlayerSurroundings({
     elements: browserPlayerElements,
     mapScreen: createBrowserMapScreen,
 })
-provideProfileSurroundings({ pinScreen: createBrowserPinScreen, profilesScreen: createBrowserProfilesScreen, fileLinks: browserProfileFileLinks })
+provideProfileSurroundings({
+    pinScreen: createBrowserPinScreen,
+    profilesScreen: createBrowserProfilesScreen,
+    fileLinks: browserProfileFileLinks,
+    pickedFile: browserPickedProfileFile,
+})
 provideLibrarySurroundings({
     libraryScreen: createBrowserLibraryScreen,
     galleryScreen: createBrowserGalleryScreen,

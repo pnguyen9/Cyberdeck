@@ -1,6 +1,6 @@
 import type { DialogLanguage } from '@cyberdeck/desktop/dialogLanguage'
 import type { ChannelBridge } from '@cyberdeck/desktop/invoke'
-import type { SaveFolderChange } from './saveFolderChange.js'
+import type { FolderTaken, SaveFolderChange } from './saveFolderChange.js'
 
 /**
  * What the desktop shell offers the player page. The page reaches it through `window[DESKTOP_BRIDGE_NAME]`,
@@ -27,12 +27,12 @@ export interface DesktopChannels {
     /** Opens the system folder picker, titled in the page's language; null when the player cancels. */
     'profiles:chooseFolder': (language: DialogLanguage) => string | null
     /** A null folder means the default one for the name. */
-    'profiles:create': (name: string, saveFolder: string | null) => ProfileRecord
+    'profiles:create': (name: string, saveFolder: string | null) => ProfileRecord | FolderTaken
     'profiles:rename': (profileId: string, name: string) => void
     /** Forgets the profile; its save files stay where they are. */
     'profiles:remove': (profileId: string) => void
     'profiles:use': (profileId: string | null) => void
-    'profiles:changeSaveFolder': (profileId: string, saveFolder: string) => SaveFolderChange
+    'profiles:changeSaveFolder': (profileId: string, saveFolder: string) => SaveFolderChange | FolderTaken
     'saves:read': (profileId: string, gameId: string, slot: string) => string | null
     'saves:write': (profileId: string, gameId: string, slot: string, text: string) => void
     'saves:eraseAll': (profileId: string) => void
