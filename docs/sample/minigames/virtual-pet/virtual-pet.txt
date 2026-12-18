@@ -14,7 +14,6 @@
 # Pip
 [game mode]
 [bg: room]
-[music: stop]
 [add: Visits]
 [if: hour >= 21 or hour < 7]
 [tint: night]
