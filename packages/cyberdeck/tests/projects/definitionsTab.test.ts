@@ -8,7 +8,7 @@ import { problemMessage } from '../../src/i18n/problemSentences'
 import { useDefinitionsTab } from '../../src/projects/definitions/useDefinitionsTab'
 import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
 import { createProjectModel } from '../../src/projects/session/projectModel'
-import { memoryProjectStore } from './memoryProjectStore'
+import { memoryProjectStore } from '../../src/platform/memoryProjectStore'
 import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)

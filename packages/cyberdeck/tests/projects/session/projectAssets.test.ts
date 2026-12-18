@@ -1,7 +1,7 @@
 import { applyImport, countingEnvironment, createProject, previewImport, type ProjectDocument } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import { ProjectAssets } from '../../../src/projects/session/projectAssets'
-import { memoryProjectStore } from '../memoryProjectStore'
+import { memoryProjectStore } from '../../../src/platform/memoryProjectStore'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const file = (name: string, mediaType: string, byte: number) => ({ name, mediaType, bytes: new Uint8Array([byte]) })

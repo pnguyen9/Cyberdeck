@@ -7,7 +7,7 @@ import { createNewProject, OpenProject } from '../../src/projects/session/openPr
 import { createProjectModel } from '../../src/projects/session/projectModel'
 import { useExportTab } from '../../src/projects/useExportTab'
 import { memoryLinks } from './memoryLinks'
-import { memoryProjectStore } from './memoryProjectStore'
+import { memoryProjectStore } from '../../src/platform/memoryProjectStore'
 import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)

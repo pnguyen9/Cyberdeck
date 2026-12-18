@@ -8,7 +8,7 @@ import { createImportDraft } from '../../src/projects/importDraft'
 import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
 import { createProjectModel } from '../../src/projects/session/projectModel'
 import { PREVIEW_DELAY_MILLISECONDS, useImportTab } from '../../src/projects/useImportTab'
-import { memoryProjectStore } from './memoryProjectStore'
+import { memoryProjectStore } from '../../src/platform/memoryProjectStore'
 import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)

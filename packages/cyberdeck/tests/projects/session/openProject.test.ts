@@ -23,7 +23,7 @@ import {
     restoreBackup,
 } from '../../../src/projects/session/openProject'
 import { errorText } from '../../../src/projects/session/authorError'
-import { memoryProjectStore } from '../memoryProjectStore'
+import { memoryProjectStore } from '../../../src/platform/memoryProjectStore'
 import { storyWords } from '../../../src/i18n/storyWords'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }

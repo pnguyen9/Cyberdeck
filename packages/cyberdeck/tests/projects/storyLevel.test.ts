@@ -11,7 +11,7 @@ import { createProjectModel } from '../../src/projects/session/projectModel'
 import type { StoryRoute } from '../../src/projects/storyboard/useStoryCards'
 import { useStoryLevel } from '../../src/projects/storyboard/useStoryLevel'
 import { memoryLinks } from './memoryLinks'
-import { memoryProjectStore } from './memoryProjectStore'
+import { memoryProjectStore } from '../../src/platform/memoryProjectStore'
 import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)

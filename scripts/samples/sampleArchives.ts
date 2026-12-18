@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import {
     createGameArchive,
@@ -10,9 +10,8 @@ import {
     type Environment,
     type PageLayout,
 } from '@cyberdeck/core'
-import { sampleGameId } from '../../packages/stage/src/app/samples'
-import { createNewProject, OpenProject } from '../../packages/cyberdeck/src/projects/session/openProject'
-import { memoryProjectStore } from '../../packages/cyberdeck/tests/projects/memoryProjectStore'
+import { createNewProject, memoryProjectStore, OpenProject } from '@cyberdeck/cyberdeck/sampleBuilding'
+import { sampleGameId } from '@cyberdeck/stage/samples'
 import { withStableIds, type PreviousNames } from './stableIds'
 import { FALLBACK_WIDTH, GEORGIA_WIDTHS } from './textWidths'
 
@@ -20,28 +19,19 @@ import { FALLBACK_WIDTH, GEORGIA_WIDTHS } from './textWidths'
 export interface SampleSource {
     /** What its files, its built script and its project are named after: `knee-deep`. */
     id: string
-    /** The folder of docs/sample holding `<id>.txt` and `<id>-assets.zip`. */
+    /** The folder of docs/sample holding `<id>.txt`, `<id>-assets.zip` and, for a sample with renamed entries, `previous-names.json`. */
     folder: string
     name: string
     description: string
-    /** Entries renamed since a release, which keep the identifier of their previous name: saves made before still find them. */
+    /**
+     * Entries renamed after a release, which keep the identifier of their earlier name, so that saves made before still
+     * find their values. `buildSample` reads them from the sample's `previous-names.json`, when it has one.
+     */
     previousNames?: PreviousNames
 }
 
-/** Knee-Deep's shelf bargains by the names they had before they took the bag's. */
-const BARGAINS_BEFORE_BAG_NAMES = {
-    'Rubber duck': 'Duck',
-    'Candle hat': 'Hat',
-    'Cat portrait': 'Portrait',
-    'Knitting kit': 'Knitting',
-    'Small talk book': 'Book',
-    'Snow globe': 'Globe',
-    'Hungry chest': 'Chest',
-    'Spare beard': 'Beard',
-    'Tiny statue': 'Statue',
-    'Gnome whistle': 'Whistle',
-    'Cup holder helmet': 'Helmet',
-}
+/** The file beside a sample's text listing its entries' earlier names (`PreviousNames`). */
+const PREVIOUS_NAMES_FILE = 'previous-names.json'
 
 export const SAMPLES: readonly SampleSource[] = [
     {
@@ -57,63 +47,6 @@ export const SAMPLES: readonly SampleSource[] = [
         name: 'Knee-Deep',
         description:
       'A humorous dungeon crawl with a very small hero, a very large debt to a tavern keeper, and a Delve that keeps changing its mind. Fights, shops, bargains, bosses and endings that the next game remembers.',
-        // Renamed in 3.7.0: counters-tohit and counters-ac stay, so that 3.6 saves keep them. The names the samples
-        // review made plain, the chests' grid counter (Pick before it was Chest) and the shelf's bargains, named as the
-        // bag names them, keep their identifiers too, so that a game saved before keeps their values.
-        previousNames: {
-            counters: {
-                'To hit': 'ToHit',
-                'Armour class': 'AC',
-                'Max HP': 'MaxHP',
-                'Next level XP': 'NextXP',
-                'Weapon damage': 'Atk',
-                'Extra armour': 'ExtraAC',
-                'Max stamps': 'MaxStamps',
-                'Bargain price': 'BargainPrice',
-                'Bargains drawn': 'BargainsDrawn',
-                'Bargain sold': 'BargainSold',
-                'Weapon price': 'WeaponPrice',
-                'Armour price': 'ArmourPrice',
-                'Potion price': 'PotionPrice',
-                'Bomb price': 'BombPrice',
-                'Rope price': 'RopePrice',
-                'Socks price': 'SocksPrice',
-                'Crackers price': 'CrackersPrice',
-                Discount: 'Off',
-                Percent: 'Pct',
-                'Talked to Ember': 'TalkedEmber',
-                'Foe HP': 'FoeHP',
-                'Foe max HP': 'FoeMax',
-                'Foe armour': 'FoeAC',
-                'Foe to hit': 'FoeHit',
-                'Foe damage': 'FoeDmg',
-                'Foe XP': 'FoeXP',
-                'Foe gold': 'FoeGold',
-                'Foe talk': 'FoeTalk',
-                'Odds seen': 'OddsSeen',
-                Lid: 'I',
-                Chest: 'Pick',
-            },
-            decisions: {
-                'Next weapon': 'NextWeapon',
-                'Next armour': 'NextArmour',
-                'Bargain name': 'BargainName',
-                'Rest price': 'RestPrice',
-                'Foe name': 'FoeName',
-                'Foe move': 'FoeMove',
-                'Left kind': 'LeftKind',
-                'Ahead kind': 'AheadKind',
-                'Right kind': 'RightKind',
-                'Fight hint': 'FightHint',
-                'Treasure hint': 'TreasureHint',
-                'Odd hint': 'OddHint',
-                'Left hint': 'LeftHint',
-                'Ahead hint': 'AheadHint',
-                'Right hint': 'RightHint',
-            },
-            'decisions-bargain': BARGAINS_BEFORE_BAG_NAMES,
-            'decisions-offered': BARGAINS_BEFORE_BAG_NAMES,
-        },
     },
     {
         id: 'battle',
@@ -218,8 +151,12 @@ export async function contentHash(archive: Uint8Array<ArrayBuffer>): Promise<str
 export function buildSample(source: SampleSource, samplesFolder: string, exportedAt: Date): Promise<BuiltSample> {
     const text = readFileSync(join(samplesFolder, source.folder, `${source.id}.txt`), 'utf8')
     const assets = readFileSync(join(samplesFolder, source.folder, `${source.id}-assets.zip`))
+    const previousNamesPath = join(samplesFolder, source.folder, PREVIOUS_NAMES_FILE)
+    const withPreviousNames = existsSync(previousNamesPath)
+        ? { ...source, previousNames: JSON.parse(readFileSync(previousNamesPath, 'utf8')) as PreviousNames }
+        : source
 
-    return buildSampleFrom(source, text, new Uint8Array(assets), exportedAt)
+    return buildSampleFrom(withPreviousNames, text, new Uint8Array(assets), exportedAt)
 }
 
 /** `buildSample` for a text and a zip given: what the samples' own files are read into, and what the tests edit. */

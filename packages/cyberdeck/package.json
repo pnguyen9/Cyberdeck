@@ -6,6 +6,9 @@
   "description": "Cyberdeck, the engine: imports stories, previews them with Datajack's stage, exports them as games",
   "type": "module",
   "main": "dist-electron/main.js",
+  "exports": {
+    "./sampleBuilding": "./src/sampleBuilding.ts"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",

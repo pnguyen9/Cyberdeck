@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
 import { useOpenedProject } from '../../src/projects/useOpenedProject'
-import { memoryProjectStore } from './memoryProjectStore'
+import { memoryProjectStore } from '../../src/platform/memoryProjectStore'
 
 afterEach(stopScopes)
 

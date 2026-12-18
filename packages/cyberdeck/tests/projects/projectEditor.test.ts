@@ -7,7 +7,7 @@ import { startingTab, useProjectEditor } from '../../src/projects/useProjectEdit
 import { createShortcutStore } from '../../src/shortcuts/shortcutStore'
 import type { KeyPress, ShortcutId } from '../../src/shortcuts/shortcuts'
 import { memoryLinks } from './memoryLinks'
-import { memoryProjectStore } from './memoryProjectStore'
+import { memoryProjectStore } from '../../src/platform/memoryProjectStore'
 import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)

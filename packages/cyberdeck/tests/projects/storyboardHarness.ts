@@ -9,7 +9,7 @@ import type { ScreenRect, StoryboardScreen, FocusPlace } from '../../src/project
 import { useStoryboardTab } from '../../src/projects/storyboard/useStoryboardTab'
 import { DEFAULT_SHORTCUTS } from '../../src/shortcuts/shortcuts'
 import { inScope } from '@cyberdeck/stage/testing'
-import { memoryProjectStore } from './memoryProjectStore'
+import { memoryProjectStore } from '../../src/platform/memoryProjectStore'
 import { messagesIn } from '../../src/i18n/messages'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }

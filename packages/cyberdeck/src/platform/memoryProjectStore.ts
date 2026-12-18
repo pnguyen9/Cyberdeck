@@ -1,4 +1,4 @@
-import type { ProjectStore } from '../../src/projects/session/projectStore'
+import type { ProjectStore } from '../projects/session/projectStore'
 
 /** Projects in memory; documents go through JSON as they would to a disk. */
 export function memoryProjectStore() {

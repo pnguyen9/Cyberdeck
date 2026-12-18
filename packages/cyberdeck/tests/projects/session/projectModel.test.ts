@@ -5,7 +5,7 @@ import { createEditorPreview } from '../../../src/projects/session/editorPreview
 import { createNewProject, OpenProject } from '../../../src/projects/session/openProject'
 import type { PreviewNote } from '../../../src/model/previewNote'
 import { createProjectModel } from '../../../src/projects/session/projectModel'
-import { memoryProjectStore } from '../memoryProjectStore'
+import { memoryProjectStore } from '../../../src/platform/memoryProjectStore'
 
 const NOW = '2026-12-09T12:00:00.000Z'
 
