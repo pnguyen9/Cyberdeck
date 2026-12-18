@@ -95,7 +95,10 @@
 [decision: Fight hint = Deep claw marks | Something growling | A trail of bones | A door dented from inside | Muffled bickering | A smell of wet monster]
 [decision: Treasure hint = A glint under the door | The jingle of coins | A painted X | A sign saying NOT TREASURE]
 [decision: Odd hint = Soft music | A smell of soup | A cold draught and a giggle | A doorbell | Cheerful whistling | Total silence]
-[list: Hints]
+[decision: Hint = Deep claw marks | Something growling | A trail of bones | A door dented from inside | Muffled bickering | A smell of wet monster | A glint under the door | The jingle of coins | A painted X | A sign saying NOT TREASURE | Soft music | A smell of soup | A cold draught and a giggle | A doorbell | Cheerful whistling | Total silence]
+[decision: Left hint = Deep claw marks | Something growling | A trail of bones | A door dented from inside | Muffled bickering | A smell of wet monster | A glint under the door | The jingle of coins | A painted X | A sign saying NOT TREASURE | Soft music | A smell of soup | A cold draught and a giggle | A doorbell | Cheerful whistling | Total silence]
+[decision: Ahead hint = Deep claw marks | Something growling | A trail of bones | A door dented from inside | Muffled bickering | A smell of wet monster | A glint under the door | The jingle of coins | A painted X | A sign saying NOT TREASURE | Soft music | A smell of soup | A cold draught and a giggle | A doorbell | Cheerful whistling | Total silence]
+[decision: Right hint = Deep claw marks | Something growling | A trail of bones | A door dented from inside | Muffled bickering | A smell of wet monster | A glint under the door | The jingle of coins | A painted X | A sign saying NOT TREASURE | Soft music | A smell of soup | A cold draught and a giggle | A doorbell | Cheerful whistling | Total silence]
 [list: Prizes]
 [list: Lids = 9 × chest]
 [counter: Lid = 0]
@@ -1281,19 +1284,21 @@ Floor {Floor}, the {Place}, again. It hasn't missed you.
 
 # Scene: Doors
 
-[unset: Hints]
 [play: Draw door]
 [set: Left kind = {Kind}]
+[set: Left hint = {Hint}]
 [play: Draw door]
 [set: Ahead kind = {Kind}]
+[set: Ahead hint = {Hint}]
 [play: Draw door]
 [set: Right kind = {Kind}]
+[set: Right hint = {Hint}]
 [dwarf: think]
 [loop]
 [choice: Door]
-> To the left: {Hints 1} = Left
-> Straight ahead: {Hints 2} = Ahead
-> To the right: {Hints 3} = Right
+> To the left: {Left hint} = Left
+> Straight ahead: {Ahead hint} = Ahead
+> To the right: {Right hint} = Right
 > Drink a potion first ({HP} of {Max HP} HP) = Potion [if: Potions > 0 and HP < {Max HP}]
 > Climb your rope back to town = Rope [if: Ropes > 0]
 [if: Door is Potion]
@@ -1317,15 +1322,15 @@ Floor {Floor}, the {Place}, again. It hasn't missed you.
 [if: Pick <= 5]
 [set: Kind = Fight]
 [set: Fight hint = random]
-[add: Hints = {Fight hint}]
+[set: Hint = {Fight hint}]
 [else if: Pick <= 7]
 [set: Kind = Treasure]
 [set: Treasure hint = random]
-[add: Hints = {Treasure hint}]
+[set: Hint = {Treasure hint}]
 [else]
 [set: Kind = Odd]
 [set: Odd hint = random]
-[add: Hints = {Odd hint}]
+[set: Hint = {Odd hint}]
 [end]
 
 # Scene: Room
