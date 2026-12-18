@@ -1435,6 +1435,20 @@ Two smaller features, useful on their own, could come first:
 Each gets its own task (presenter and test, then the view), a README and guide entry, a sample that shows it, and a
 CHANGELOG line with the Datajack version it needs, if the game format changes.
 
+### Held pushes and tags (decided 2026-12-10, the last step of this plan)
+
+The maintainer holds three repositories' pushes until everything above is done, then pushes them together. When
+this plan is finished, give the maintainer the exact commands, one block per repository, and run none of them:
+
+- **Cyberdeck:** `git push`, then the new version's tag (`git tag v<version>` and `git push origin v<version>`,
+  which publishes the apps and guide, CLAUDE.md "Finishing a version").
+- **FOV Atlas** (clone beside this one, last tag `v1.5.1`): `git push`, and a tag if its commits since `v1.5.1`
+  make a version (the MIT License, the @stylistic layout, the radar fixes, its messages in JSON).
+- **claude-setup** (clone beside this one, no tags): `git push`. Its held commits include the @stylistic rule
+  (3f4d3a5), Sonnet for layout lint fixes (a91f3b0) and the "On Claude Max" shorthand (6580133).
+
+List each repository's commits first (`git log --oneline @{u}..HEAD`) so the maintainer sees what goes out.
+
 ## Progress
 
 One line per task, added in the task's own commit.
