@@ -1703,6 +1703,11 @@ CHANGELOG line with the Datajack version it needs, if the game format changes.
 
 ### Held pushes and tags (decided 2026-12-10, the last step of this plan)
 
+Decided 2026-12-19: the 3.13.0 built locally stays unpublished and may never be tagged on its own; the dungeon
+crawler joins the same version, the CHANGELOG section stays "unreleased" and gets its date at the real release, with
+the release steps (checks, reviews since v3.12.0, French reread, `npm run release`) run again then. The maintainer
+plays Knee-Deep only once all development, the crawler included, is done.
+
 The maintainer holds three repositories' pushes until everything above is done, then pushes them together. When
 this plan is finished, give the maintainer the exact commands, one block per repository, and run none of them:
 
