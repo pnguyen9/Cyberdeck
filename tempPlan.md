@@ -3752,3 +3752,9 @@ One line per task, added in the task's own commit.
   `testHelpers.mjs` with `layers.mjs` (one `no-restricted-imports` per file set, the test-helper path included);
   B1 `sizes.mjs`; B4 `vue.mjs`. Left for B5: an orphan doc comment in `StoredCondition` (storyFormat.ts, « The
   counter compared with `amount` » over the `listItem` member's own). Next: B1–B4 in parallel worktrees.
+- B1 done (9249b9b, 2026-12-18): `eslint/sizes.mjs` size guards are errors with a standing comment (a file or function
+  that hits one is split, the limit is never raised). Application, Electron, shared, build and script files keep 500 /
+  250 / 30; largest now `importer/importText.ts` 489 lines, `useProfilesScreen` and `useStoryboardSelection` 248,
+  `describeFileTarget` and `playerFormatVersion` complexity 30. Tests and browser checks: max-lines 650 (largest
+  `checks/harness.mjs` 635), complexity 25, function length off (describe blocks and check bodies only group
+  scenarios). 2217 tests, lint 0 warnings, typecheck passes.
