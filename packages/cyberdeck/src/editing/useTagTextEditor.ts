@@ -1,10 +1,10 @@
 import type { PageLayout } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { computed, ref, type Ref } from 'vue'
-import type { TagTextMessages } from '../i18n/tagTextMessages'
 import { actionFor, firstKeysOf, type ShortcutMap } from '../shortcuts/shortcuts'
 import { completionAt, tagEndingAt, tagKind, tagProblem, tagsIn, tagStartingAt, type Completion, type TagVocabulary } from './tagText'
 import type { TextField } from './textField'
+import type { Messages } from '../i18n/messages'
 
 export type TextPiece =
     | { type: 'text'; text: string }
@@ -28,7 +28,7 @@ export interface TagTextEditorOptions {
     layout: () => PageLayout
     locale: () => Locale
     shortcuts: () => ShortcutMap
-    messages: () => TagTextMessages
+    messages: () => Messages['tagText']
     submit: () => void
     cancel: () => void
     /** Called once the caret and the suggestions are read again, for the view to place the suggestions by the caret. */
@@ -126,7 +126,7 @@ export function useTagTextEditor(options: TagTextEditorOptions) {
             return null
         }
         const hintFor = (action: 'enterTagBefore' | 'enterTagAfter') =>
-            options.messages().enterTagHint(firstKeysOf(options.shortcuts(), action, options.locale()))
+            options.messages().enterTagHint({ keys: firstKeysOf(options.shortcuts(), action, options.locale()) })
 
         if (tagEndingAt(text.value, caret.value) !== null) {
             return hintFor('enterTagBefore')

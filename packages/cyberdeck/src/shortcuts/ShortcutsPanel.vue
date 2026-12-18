@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { useBackdropClose, useDialogFocus, useLocale, useMessages, usePageKeys } from '@cyberdeck/stage'
+import { useBackdropClose, useDialogFocus, useLocale, usePageKeys } from '@cyberdeck/stage'
 import { onMounted, useTemplateRef } from 'vue'
-import { shortcutMessages } from '../i18n/shortcutMessages'
 import { useShortcuts } from './shortcutStore'
 import { useShortcutsPanel } from './useShortcutsPanel'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 const store = useShortcuts()
 const { closePanel, reset, resetAll } = store
 const locale = useLocale()
-const text = useMessages(shortcutMessages)
+const text = useCyberdeckMessages('shortcut')
 const { capturing, groups, pendingText, capture, confirm, keepAsItWas } = useShortcutsPanel({
     store,
     listenToKeys: press => {
@@ -43,7 +43,7 @@ onMounted(() => dialog.value?.showModal())
             <button
                 class="button small"
                 @click="closePanel"
-            >{{ text.close }} <kbd>{{ text.keyNames.Escape }}</kbd></button>
+            >{{ text.close }} <kbd>{{ text.keyNames.escape }}</kbd></button>
         </header>
         <p class="muted">{{ text.changeHelp }}</p>
 
@@ -68,7 +68,7 @@ onMounted(() => dialog.value?.showModal())
             :key="group.screen"
             class="group"
         >
-            <h3 class="section-title">{{ text.screens[group.screen] }}</h3>
+            <h3 class="section-title">{{ group.title }}</h3>
             <div
                 v-for="action in group.actions"
                 :key="action.id"

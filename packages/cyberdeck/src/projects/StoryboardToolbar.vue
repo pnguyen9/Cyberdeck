@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import type { ChapterDocument } from '@cyberdeck/core'
-import { useMessages } from '@cyberdeck/stage'
 import { ref } from 'vue'
-import { storyboardMessages } from '../i18n/storyboardMessages'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 import { documentTitle } from './storyboard/documentTitle'
 import type { StoryboardView } from './storyboard/storyboardTypes'
@@ -36,7 +34,7 @@ const emit = defineEmits<{
     /** The limit as typed: not a number when the field is empty. */
     changeBlockPageLimit: [limit: number]
 }>()
-const text = useMessages(storyboardMessages)
+const text = useCyberdeckMessages('storyboard')
 const common = useCyberdeckMessages('common')
 
 /**
@@ -175,8 +173,8 @@ function pickChapter(event: Event) {
                     leave: keysOf('leave'),
                 }) }}
             </template>
-            <template v-else>{{ text.treeKeys(keysOf('edit')) }}</template>
-            {{ text.addAndPreviewKeys(keysOf('addPage'), keysOf('previewFromHere')) }}
+            <template v-else>{{ text.treeKeys({ editKeys: keysOf('edit') }) }}</template>
+            {{ text.addAndPreviewKeys({ addKeys: keysOf('addPage'), previewKeys: keysOf('previewFromHere') }) }}
             <button
                 class="link-button"
                 @click="emit('showShortcuts')"

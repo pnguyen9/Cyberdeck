@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { renderedElements, useLocale, useMessages, useObservedSize } from '@cyberdeck/stage'
+import { renderedElements, useLocale, useObservedSize } from '@cyberdeck/stage'
 import { useTemplateRef } from 'vue'
-import { storyboardMessages } from '../i18n/storyboardMessages'
 import { storyWords } from '../i18n/storyWords'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './session/projectModel'
+import { boxName } from './storyGraph'
 import { useStoryGraph } from './useStoryGraph'
 import { useCyberdeckMessages } from '../i18n/messages'
 
@@ -19,7 +19,7 @@ const emit = defineEmits<{
     addOption: [documentId: string, choiceId: string]
     moveBranch: [documentId: string, conditionId: string, branchId: string, step: -1 | 1]
 }>()
-const text = useMessages(storyboardMessages)
+const text = useCyberdeckMessages('storyboard')
 const common = useCyberdeckMessages('common')
 const locale = useLocale()
 const viewportElement = useTemplateRef<HTMLElement>('viewport')
@@ -103,7 +103,7 @@ function onKeydown(event: KeyboardEvent) {
                         :class="[box.kind, { selected: box.id === selectedId }]"
                         tabindex="0"
                         role="button"
-                        :aria-label="text.graphBoxName(box.label, box.lines)"
+                        :aria-label="boxName(box)"
                         :aria-pressed="box.id === selectedId"
                         @focus="storyGraph.bringIntoView(box)"
                         @keydown.enter.stop.prevent="storyGraph.selectFromKeyboard(box)"

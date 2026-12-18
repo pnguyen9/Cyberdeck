@@ -1,6 +1,5 @@
 import type { PageLayout, StoryWords } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
-import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import { actionFor, type ShortcutId, type ShortcutMap } from '../../shortcuts/shortcuts'
 import type { EditorNavigation } from '../session/editorNavigation'
 import type { EditorPreview } from '../session/editorPreview'
@@ -26,7 +25,7 @@ export interface StoryboardTabDependencies
     shortcuts: () => ShortcutMap
     /** The first keys of an action, as the hints show them. */
     keysOf: (actionId: ShortcutId) => string
-    messages: () => typeof storyboardMessages.en
+    messages: () => Messages['storyboard']
     commonMessages: () => Messages['common']
     screen: StoryboardScreen
 }

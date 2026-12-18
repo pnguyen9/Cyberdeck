@@ -1,7 +1,7 @@
-import type { TagTextMessages } from '../i18n/tagTextMessages'
+import type { Messages } from '../i18n/messages'
 
 /** Templates to insert, by group. A `|` marks where the caret goes. Without one, it goes at the end. */
-export const TAG_TEMPLATES: { id: keyof TagTextMessages['templates']; text: string; group: keyof TagTextMessages['templateGroups'] }[] = [
+export const TAG_TEMPLATES: { id: keyof Messages['tagText']['templates']; text: string; group: keyof Messages['tagText']['templateGroups'] }[] = [
     { id: 'background', text: '[bg: ', group: 'stage' },
     { id: 'transition', text: '[transition: fade]', group: 'stage' },
     { id: 'music', text: '[music: ', group: 'stage' },

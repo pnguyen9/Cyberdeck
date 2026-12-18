@@ -1,13 +1,13 @@
 import { describeCondition, flattenStoredNodes, languageNameOrCode, languagesOf, playsOf, type ChapterDocument } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
+import { listText } from '@cyberdeck/stage/listText'
 import { computed } from 'vue'
-import type { storyLevelMessages } from '../../i18n/storyLevelMessages'
 import type { ProjectModel } from '../session/projectModel'
 import type { Messages } from '../../i18n/messages'
 
 export interface StoryCardsDependencies extends Pick<ProjectModel, 'project' | 'chapters' | 'scenes' | 'documents' | 'language'> {
     locale: () => Locale
-    messages: () => Pick<typeof storyLevelMessages.en, 'notWrittenIn' | 'playedNowhere' | 'playedBy'>
+    messages: () => Pick<Messages['storyLevel'], 'notWrittenIn' | 'playedNowhere' | 'playedBy'>
     common: () => Pick<Messages['common'], 'untitledChapter' | 'pageCount'>
 }
 
@@ -62,7 +62,7 @@ export function useStoryCards(dependencies: StoryCardsDependencies) {
 
     function chapterNote(chapter: ChapterDocument): string {
         if (isHollow(chapter)) {
-            return messages().notWrittenIn(languageShown.value)
+            return messages().notWrittenIn({ language: languageShown.value })
         }
         const endings = countsById.value.get(chapter.id)?.endings ?? 0
 
@@ -96,8 +96,8 @@ export function useStoryCards(dependencies: StoryCardsDependencies) {
     const sceneCards = computed((): SceneCard[] => scenes.value.map(scene => {
         const playedBy = playersOf(scene)
         const note = isHollow(scene)
-            ? messages().notWrittenIn(languageShown.value)
-            : playedBy.length === 0 ? messages().playedNowhere : messages().playedBy(playedBy)
+            ? messages().notWrittenIn({ language: languageShown.value })
+            : playedBy.length === 0 ? messages().playedNowhere : messages().playedBy({ titles: listText(playedBy, locale()) })
 
         return { scene, note }
     }))

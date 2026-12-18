@@ -1,9 +1,8 @@
 <script setup lang="ts">
 import type { StoredCondition, StoredNode, StoryboardEntry } from '@cyberdeck/core'
-import { useMessages } from '@cyberdeck/stage'
 import { computed } from 'vue'
-import { storyboardMessages } from '../i18n/storyboardMessages'
 import { treeRows } from './storyboard/storyTree'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 /**
  * A chapter read top to bottom, each condition opening one column per branch that join again at
@@ -25,7 +24,7 @@ const props = defineProps<{
     branchColor: (branch: string) => string | undefined
 }>()
 const emit = defineEmits<{ pick: [entryId: string, event: MouseEvent] }>()
-const text = useMessages(storyboardMessages)
+const text = useCyberdeckMessages('storyboard')
 const rows = computed(() => treeRows(props.nodes, { entriesById: props.entriesById, state: props, labels: props, words: text.value }))
 </script>
 

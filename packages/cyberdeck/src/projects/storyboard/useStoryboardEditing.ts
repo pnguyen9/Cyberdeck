@@ -11,7 +11,6 @@ import {
 } from '@cyberdeck/core'
 import { computed, nextTick, ref, watch } from 'vue'
 import { vocabularyOf, withNewBranch } from '../../editing/tagText'
-import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import type { EditorNavigation } from '../session/editorNavigation'
 import type { ProjectModel } from '../session/projectModel'
 import type { OpenProject } from '../session/openProject'
@@ -19,10 +18,11 @@ import type { StoryboardScreen } from './storyboardScreen'
 import { useStoryboardTextView } from './useStoryboardTextView'
 import type { BlockElement, EditableEntry, StoryboardView } from './storyboardTypes'
 import type { StoryboardBoard } from './useStoryboardBoard'
+import type { Messages } from '../../i18n/messages'
 
 /** The storyboard's messages that word editing: what is saved, and what is asked before changes are left. */
 export type StoryboardEditingMessages = Pick<
-    typeof storyboardMessages.en,
+    Messages['storyboard'],
     'pagesAdded' | 'pageSaved' | 'cardGone' | 'closeWithoutSaving' | 'unsavedText' | 'unsavedPage' | 'newPages' | 'edit'
 >
 
@@ -159,7 +159,7 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
         }
         const { chapterId } = current
         let nodeIds: string[] = []
-        const message = current.target.type === 'insert' ? messages().pagesAdded(editPageCount.value) : messages().pageSaved
+        const message = current.target.type === 'insert' ? messages().pagesAdded({ count: editPageCount.value }) : messages().pageSaved
 
         if (await act(async () => {
             nodeIds = await open.editNodes(chapterId, preview, current.target)

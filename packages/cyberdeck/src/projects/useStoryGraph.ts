@@ -1,7 +1,6 @@
 import type { StoryWords } from '@cyberdeck/core'
 import type { ElementSize } from '@cyberdeck/stage'
 import { computed, nextTick, readonly, ref, type Ref } from 'vue'
-import type { storyboardMessages } from '../i18n/storyboardMessages'
 import type { ProjectModel } from './session/projectModel'
 import { boxTexts, layOutStoryGraph, type GraphBox, type GraphWords } from './storyGraph'
 import { useMapViewport, type ViewportPoint } from './useMapViewport'
@@ -39,7 +38,7 @@ export interface StoryGraphPointer {
 
 export interface StoryGraphDependencies extends Pick<ProjectModel, 'project' | 'chapters' | 'scenes'> {
     words: () => StoryWords
-    messages: () => Pick<typeof storyboardMessages.en, 'graphOnlyIf' | 'graphChoice'>
+    messages: () => Pick<Messages['storyboard'], 'graphOnlyIf' | 'graphChoice'>
     common: () => Pick<Messages['common'], 'pageCount'>
     /** The viewport's size, null until it is measured. */
     size: Readonly<Ref<ElementSize | null>>
@@ -61,12 +60,12 @@ function graphWordsOf(
     return {
         ...words,
         pages: count => common.pageCount({ count }),
-        onlyIf: condition => messages.graphOnlyIf(condition),
+        onlyIf: condition => messages.graphOnlyIf({ condition }),
         // The script's own words, `[if: …]`, `[else if: …]` and `[else]`, the same in every language.
         otherwise: 'else',
         elseIf: condition => `else if ${condition}`,
         ifCondition: condition => `if ${condition}`,
-        choice: decision => messages.graphChoice(decision),
+        choice: decision => messages.graphChoice({ decision }),
     }
 }
 

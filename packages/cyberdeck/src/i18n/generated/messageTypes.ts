@@ -345,6 +345,827 @@ export interface Messages {
         /** A language named in the editor's language, then in its own, then its code. */
         readonly bothNames: (parameters: { readonly nameInEditor: string | number; readonly ownName: string | number; readonly code: string | number }) => string
     }
+    /** The storyboard: its grid, tree and graph of cards, and the panel beside them. */
+    readonly storyboard: {
+        /** Said when the page open in the panel has changes not saved. */
+        readonly unsavedPage: string
+        /** Said when cards are moved while the page open has changes not saved. */
+        readonly unsavedBeforeMoving: string
+        /** Said when cards are removed while the page open has changes not saved. */
+        readonly unsavedBeforeRemoving: string
+        /** Said when Ctrl+Z is pressed while the page open has changes not saved. */
+        readonly unsavedBeforeUndoing: string
+        /** Asked before closing a page with changes not saved. */
+        readonly closeWithoutSaving: string
+        /** Said once pages are added. */
+        readonly pagesAdded: (parameters: { readonly count: number }) => string
+        /** Said once a page is saved. */
+        readonly pageSaved: string
+        /** Said when the card being edited was removed meanwhile. */
+        readonly cardGone: string
+        /** Said when Enter is pressed with several cards selected. */
+        readonly severalSelected: (parameters: { readonly count: number }) => string
+        /** Said once cards are cut; {pasteKeys} are the keys pasting them. */
+        readonly cut: (parameters: { readonly count: number; readonly pasteKeys: string | number }) => string
+        /** Said when a block is moved into itself. */
+        readonly nothingMoved: string
+        /** Said once cards are removed; {definitionCount} counts the definitions they declared, which stay. */
+        readonly removed: (parameters: { readonly count: number; readonly definitionCount: number }) => string
+        /** Said once a declaration is moved to Definitions. */
+        readonly movedToDefinitions: string
+        /** Shown beside the pointer while cards are dragged. */
+        readonly draggedEntries: (parameters: { readonly count: number }) => string
+        /** A tag inside a line of text, after the words just before it. */
+        readonly inlineStaging: (parameters: { readonly command: string | number; readonly textBefore: string | number }) => string
+        /** The label of a scene, in the panel. */
+        readonly scene: string
+        /** Before the places that play a scene. */
+        readonly playedFrom: string
+        /** When nothing plays a scene yet. */
+        readonly playedFromNowhere: string
+        /** The button opening a scene played from a card. */
+        readonly openScene: string
+        /** The label of the menu of chapters. */
+        readonly chapter: string
+        /** The group of chapters in that menu. */
+        readonly chapters: string
+        /** The group of scenes in that menu. */
+        readonly scenes: string
+        /** The label of the choice of view. */
+        readonly view: string
+        /** The grid view, cards in rows. */
+        readonly grid: string
+        /** The tree view, branches side by side. */
+        readonly tree: string
+        /** The graph view, boxes and arrows. */
+        readonly graph: string
+        /** The text view, the story as text. */
+        readonly textView: string
+        /** Read out for the text of the text view. */
+        readonly textViewLabel: string
+        /** Above the text view of a whole chapter. */
+        readonly textViewChapter: string
+        /** Above the text view of a block opened. */
+        readonly textViewBlock: string
+        /** The button dropping the changes to the text view. */
+        readonly revertText: string
+        /** Said when the text view has changes not saved. */
+        readonly unsavedText: string
+        /** Above a chapter not written yet in the language shown. */
+        readonly hollowChapter: (parameters: { readonly language: string | number }) => string
+        /** Under the graph. */
+        readonly graphHelp: string
+        /** The graph's keys, read out with it. */
+        readonly graphKeys: string
+        /** A line of a chapter's box in the graph: its condition. */
+        readonly graphOnlyIf: (parameters: { readonly condition: string | number }) => string
+        /** A choice's box in the graph, by its decision. */
+        readonly graphChoice: (parameters: { readonly decision: string | number }) => string
+        /** The graph panel's button opening the box in the grid. */
+        readonly graphOpen: string
+        /** The graph panel's button adding a branch to a block. */
+        readonly graphAddBranch: string
+        /** The graph panel's button adding an option to a choice. */
+        readonly graphAddOption: string
+        /** The graph panel's button moving a branch left. */
+        readonly graphBranchLeft: string
+        /** The graph panel's button moving a branch right. */
+        readonly graphBranchRight: string
+        /** The tooltip of the block size field. */
+        readonly blockLimitTitle: string
+        /** The label of the block size field, before the number of pages. */
+        readonly blockLimit: string
+        /** Read out for the block size field. */
+        readonly blockLimitLabel: string
+        /** The line of keys under the grid; each value names the keys of an action. */
+        readonly gridKeys: (parameters: { readonly select: string | number; readonly back: string | number; readonly forward: string | number; readonly cut: string | number; readonly paste: string | number; readonly edit: string | number; readonly leave: string | number }) => string
+        /** The line of keys under the tree. */
+        readonly treeKeys: (parameters: { readonly editKeys: string | number }) => string
+        /** After the line of keys: adding a page and previewing. */
+        readonly addAndPreviewKeys: (parameters: { readonly addKeys: string | number; readonly previewKeys: string | number }) => string
+        /** The link opening every shortcut, after the line of keys. */
+        readonly allShortcuts: string
+        /** Above a chapter played under a condition. */
+        readonly playedOnlyIf: (parameters: { readonly condition: string | number }) => string
+        /** Above a chapter some pages of which are never reached. */
+        readonly chapterUnreached: (parameters: { readonly count: number }) => string
+        /** Read out for the storyboard. */
+        readonly storyboard: string
+        /** The tooltip of the button showing or hiding the side panel, with its keys. */
+        readonly togglePanel: {
+            /** While the panel is shown. */
+            readonly hide: (parameters: { readonly keys: string | number }) => string
+            /** While the panel is hidden. */
+            readonly show: (parameters: { readonly keys: string | number }) => string
+        }
+        /** The heading of the panel while a page is edited. */
+        readonly pageBeingEdited: string
+        /** Under the problems of an edit that cannot be saved. */
+        readonly cannotSaveEdit: string
+        /** The heading of the panel while new pages are written. */
+        readonly newPages: string
+        /** The heading of the panel while a card is edited. */
+        readonly edit: string
+        /** Beside the edit while it has changes not saved. */
+        readonly notSavedYet: string
+        /** Read out for the text of a page edited. */
+        readonly pageText: string
+        /** The example in an empty page edited: a line of dialogue, a tag, narration. */
+        readonly pagePlaceholder: string
+        /** Under an edit cut into several pages. */
+        readonly becomesPages: (parameters: { readonly count: number }) => string
+        /** The heading of a page in the panel; {number} places it in its chapter. */
+        readonly pageHeading: (parameters: { readonly number: string | number; readonly kind: "narration" | "dialogue" }) => string
+        /** The heading of a page's tags in the panel. */
+        readonly staging: string
+        /** The heading of a choice in the panel. */
+        readonly choiceHeading: (parameters: { readonly number: string | number; readonly decision: string | number }) => string
+        /** After an option of a choice, in the panel. */
+        readonly offeredOnlyIf: (parameters: { readonly condition: string | number }) => string
+        /** On a timed choice: the seconds players have. */
+        readonly timeToPick: (parameters: { readonly seconds: number }) => string
+        /** After the option taken when time runs out. */
+        readonly whenTimeRunsOut: string
+        /** The heading of a declaration's card in the panel. */
+        readonly declaredHere: string
+        /** Under that heading. */
+        readonly definitionHelp: string
+        /** The button moving the declaration to Definitions. */
+        readonly moveToDefinitions: string
+        /** What a marker card is, before what it says. */
+        readonly markerKinds: {
+            /** Stage directions. */
+            readonly stage: string
+            /** A [set] giving a value. */
+            readonly set: string
+            /** An [add] or [counter]. */
+            readonly count: string
+            /** An [ask] for a name. */
+            readonly ask: string
+            /** An [ask number]. */
+            readonly askNumber: string
+            /** An [ask code]. */
+            readonly askCode: string
+            /** A [gauge]. */
+            readonly gauge: string
+            /** A number drawn at random. */
+            readonly draw: string
+            /** A [set] copying a value. */
+            readonly copy: string
+            /** A [list]. */
+            readonly list: string
+            /** A [take] out of a list. */
+            readonly take: string
+            /** A [grid]. */
+            readonly grid: string
+            /** An [unset]. */
+            readonly unset: string
+            /** A declaration. */
+            readonly definition: string
+            /** An [ending]. */
+            readonly ending: string
+            /** A [remember]. */
+            readonly remember: string
+            /** A [forget]. */
+            readonly forget: string
+            /** A [break]. */
+            readonly break: string
+            /** A [play] of a scene. */
+            readonly play: string
+        }
+        /** A marker in the panel: its kind, then what it says. */
+        readonly marker: (parameters: { readonly kind: string | number; readonly text: string | number }) => string
+        /** The heading of a loop in the panel; {numbers} are the pages it spans, {pages} how many. */
+        readonly loopHeading: (parameters: { readonly numbers: string | number; readonly pages: string | number }) => string
+        /** Under that heading. */
+        readonly loopHelp: string
+        /** Under a loop nothing leaves. */
+        readonly endlessLoop: string
+        /** Under a block's heading; each value names the keys of an action. */
+        readonly blockHow: (parameters: { readonly open: string | number; readonly edit: string | number; readonly move: string | number; readonly remove: string | number }) => string
+        /** The heading of a block in the panel. */
+        readonly blockHeading: (parameters: { readonly numbers: string | number; readonly pages: string | number }) => string
+        /** A branch of a block in the panel, with its pages. */
+        readonly branchPages: (parameters: { readonly branch: string | number; readonly pages: string | number }) => string
+        /** Under a block every path ends in. */
+        readonly everyRouteEndsInside: string
+        /** Under a block some paths end in. */
+        readonly someRoutesEndInside: (parameters: { readonly count: number; readonly total: number }) => string
+        /** The button editing a block's own text. */
+        readonly editBlock: string
+        /** The story's level, above the chapters. */
+        readonly story: string
+        /** The button going up to the story's level. */
+        readonly upToStory: string
+        /** The button adding a block after the card. */
+        readonly addBlockAfter: string
+        /** The tooltip of that button. */
+        readonly newBlockHelp: string
+        /** In a branch with no page. */
+        readonly emptyBranch: string
+        /** In the panel while no card is selected. */
+        readonly selectACard: string
+        /** In the panel, for a card never reached. */
+        readonly cardUnreached: string
+        /** In the panel while several cards are selected. */
+        readonly selectedCount: (parameters: { readonly count: number }) => string
+        /** The heading of the names used in the view. */
+        readonly inThisView: (parameters: { readonly count: number }) => string
+        /** The tooltip of a name, which opens it in the Index; {kind} is its kind. */
+        readonly everyPlaceInIndex: (parameters: { readonly kind: string | number }) => string
+        /** Before a memory's name on a card. */
+        readonly memoryPrefix: string
+        /** Before a counter's name on a card. */
+        readonly counterPrefix: string
+        /** The button editing the card. */
+        readonly editCard: string
+        /** The button opening the block. */
+        readonly openBlock: string
+        /** The button previewing from the card. */
+        readonly previewFromHere: string
+        /** The button writing the first page of an empty chapter. */
+        readonly writeFirstPage: string
+        /** The button writing a page in an empty slot. */
+        readonly writePageHere: string
+        /** The button adding a page after the card. */
+        readonly addPageAfter: string
+        /** Read out for the path of blocks opened. */
+        readonly blocksEntered: string
+        /** After a branch every path of which ends. */
+        readonly laneEnds: string
+        /** In an empty branch of the tree. */
+        readonly nothingHereYet: string
+        /** The tooltip of a card never reached. */
+        readonly unreachedTitle: string
+        /** On a block every path ends in. */
+        readonly everyRouteEnds: string
+        /** On a block some paths end in. */
+        readonly routesEnd: (parameters: { readonly count: number }) => string
+        /** On a block holding pages never reached. */
+        readonly neverReached: (parameters: { readonly count: number }) => string
+        /** A choice's card, by its decision. */
+        readonly choiceOf: (parameters: { readonly decision: string | number }) => string
+        /** The tooltip of an option under a condition. */
+        readonly optionOfferedOnlyIf: (parameters: { readonly condition: string | number }) => string
+        /** An option's condition, short, after its text on a card or a line of the tree. */
+        readonly optionIf: (parameters: { readonly condition: string | number }) => string
+        /** On a choice's card, for the options not shown. */
+        readonly moreOptions: (parameters: { readonly count: number }) => string
+        /** A loop shown as one card. */
+        readonly collapsedLoop: string
+        /** A block shown as one card. */
+        readonly collapsedBranches: string
+        /** On a block's card: how many paths it holds. */
+        readonly routes: (parameters: { readonly count: number }) => string
+        /** On a loop nothing leaves. */
+        readonly neverStops: string
+        /** A loop's card. */
+        readonly loop: string
+        /** A block of the grid by what its first branch tests. */
+        readonly block: (parameters: { readonly condition: string | number }) => string
+        /** An empty branch in the tree. */
+        readonly nothing: string
+        /** A choice in the tree. */
+        readonly choice: string
+        /** A loop in the tree. */
+        readonly loopUntilBreak: string
+        /** Where a block's branches join again in the tree: its [end], a word of the story syntax. */
+        readonly backToStart: string
+    }
+    /** The story's level of the storyboard: its chapters and scenes as cards, and the panel of the one selected. */
+    readonly storyLevel: {
+        /** Where a chapter written in the editor says it was imported from. */
+        readonly writtenHere: string
+        /** On a chapter not written yet in the language shown. */
+        readonly notWrittenIn: (parameters: { readonly language: string | number }) => string
+        /** In the panel of such a chapter. */
+        readonly hollowHelp: (parameters: { readonly language: string | number }) => string
+        /** Asked before removing a chapter of a story in one language. */
+        readonly confirmRemoveChapter: (parameters: { readonly title: string | number }) => string
+        /** Asked before removing a chapter of a story in several languages, listed. */
+        readonly confirmRemoveChapterInLanguages: (parameters: { readonly title: string | number; readonly languages: string | number }) => string
+        /** Asked before removing a scene of a story in one language. */
+        readonly confirmRemoveScene: (parameters: { readonly title: string | number }) => string
+        /** Asked before removing a scene of a story in several languages, listed. */
+        readonly confirmRemoveSceneInLanguages: (parameters: { readonly title: string | number; readonly languages: string | number }) => string
+        /** After the link downloading a chapter's text. */
+        readonly chapterTextHelp: string
+        /** Where a chapter came from: the file and the date. */
+        readonly importedFrom: (parameters: { readonly fileName: string | number; readonly date: string | number }) => string
+        /** When a chapter pasted as text was imported. */
+        readonly importedOn: (parameters: { readonly date: string | number }) => string
+        /** Said when a scene is given an empty name. */
+        readonly sceneNeedsName: string
+        /** Said when a scene is given the name of another. */
+        readonly sceneNameTaken: string
+        /** Said once a chapter or scene is removed; {moved} lists the declarations moved to Definitions, {movedCount} counts them, {undoKey} undoes. */
+        readonly removed: (parameters: { readonly title: string | number; readonly movedCount: number; readonly moved: string | number; readonly undoKey: string | number }) => string
+        /** After the confirmation of removing a chapter. */
+        readonly importedTextKept: string
+        /** In place of the chapters while there are none; {importText} is a button, its words storyLevel.importText. */
+        readonly noChapters: (parameters: { readonly importText: string | number }) => string
+        /** The button in that sentence, opening the Import tab. */
+        readonly importText: string
+        /** The label of a chapter's title in its panel. */
+        readonly chapterTitle: string
+        /** On a chapter played under a condition. */
+        readonly playedOnlyIf: (parameters: { readonly condition: string | number }) => string
+        /** In the confirmation of removing a chapter that declares names, listed. */
+        readonly declarationsMove: (parameters: { readonly names: string | number }) => string
+        /** The heading of the story's level. */
+        readonly story: string
+        /** Under it; each value names the keys of an action. */
+        readonly storyKeys: (parameters: { readonly open: string | number; readonly move: string | number; readonly cut: string | number; readonly paste: string | number; readonly add: string | number }) => string
+        /** The button opening a chapter. */
+        readonly open: string
+        /** The label of a chapter's condition. */
+        readonly conditionLabel: string
+        /** The example in an empty condition. */
+        readonly conditionPlaceholder: string
+        /** Under the condition. */
+        readonly conditionHelp: string
+        /** The button giving the condition to the chapter alone. */
+        readonly applyToChapter: string
+        /** The button giving it to the chapters of its route. */
+        readonly applyToRoute: (parameters: { readonly count: number }) => string
+        /** Said once a condition is given. */
+        readonly conditionApplied: (parameters: { readonly count: number }) => string
+        /** Said once a condition is taken away. */
+        readonly alwaysPlayedNow: (parameters: { readonly count: number }) => string
+        /** The button previewing from the chapter. */
+        readonly previewFromHere: string
+        /** The button exporting the chapter as text. */
+        readonly exportAsText: string
+        /** The heading of the scenes. */
+        readonly scenes: string
+        /** Under it; {tag} is the [play] tag, shown as code. */
+        readonly scenesIntro: (parameters: { readonly tag: string | number }) => string
+        /** The label of a scene's name in its panel. */
+        readonly sceneName: string
+        /** On a scene nothing plays. */
+        readonly playedNowhere: string
+        /** On a scene: the chapters playing it, listed. */
+        readonly playedBy: (parameters: { readonly titles: string | number }) => string
+        /** In the confirmation of removing a scene; {titles} lists the chapters playing it, {count} counts them. */
+        readonly scenePlayedBy: (parameters: { readonly titles: string | number; readonly count: number }) => string
+        /** After the link downloading a scene's text. */
+        readonly sceneTextHelp: string
+        /** Before the buttons creating an empty chapter or scene. */
+        readonly orStartWithout: string
+        /** The button creating an empty chapter. */
+        readonly newChapter: string
+        /** The button creating an empty scene. */
+        readonly newScene: string
+    }
+    /** The panel of keyboard shortcuts, and how keys are named. */
+    readonly shortcut: {
+        /** Where shortcuts apply, as the headings of the panel. */
+        readonly screens: {
+            /** In the storyboard. */
+            readonly storyboard: string
+            /** While a page is edited. */
+            readonly editingPage: string
+            /** Anywhere in a project. */
+            readonly everywhere: string
+        }
+        /** The actions that have shortcuts. */
+        readonly actions: {
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly focusPrevious: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly focusNext: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly focusAbove: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly focusBelow: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly focusFirst: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly focusLast: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly toggleSelected: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly selectAll: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly moveSelectionBack: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly moveSelectionForward: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly moveSelectionUp: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly moveSelectionDown: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly cut: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly paste: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly edit: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly leave: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly addPage: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly addBlock: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly editBlock: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly previewFromHere: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly remove: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly undo: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly save: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly cancel: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly enterTagBefore: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly enterTagAfter: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly showShortcuts: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly goToBoard: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly togglePanel: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly previousTab: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly nextTab: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly tabStoryboard: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly tabImport: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly tabCast: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly tabDetails: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly tabDefinitions: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly tabIndex: string
+            /** An action, named in the panel and in the question about keys already used. */
+            readonly tabExport: string
+        }
+        /** Keys that change how others work, or belong to typing: shown under their screen's shortcuts, not changed. */
+        readonly fixedKeys: {
+            /** In the storyboard. */
+            readonly storyboard: {
+                /** Shift with a move. */
+                readonly extend: string
+                /** Ctrl with a move. */
+                readonly keep: string
+                /** Clicks. */
+                readonly click: string
+            }
+            /** While a page is edited. */
+            readonly editingPage: {
+                /** Typing [. */
+                readonly suggest: string
+                /** The keys of the suggestions. */
+                readonly choose: string
+                /** The keys around tags. */
+                readonly tags: string
+            }
+        }
+        /** Keys as keyboards name them; other keys go by the name the browser gives them. */
+        readonly keyNames: {
+            /** The space bar. */
+            readonly space: string
+            /** The left arrow. */
+            readonly arrowLeft: string
+            /** The right arrow. */
+            readonly arrowRight: string
+            /** The up arrow. */
+            readonly arrowUp: string
+            /** The down arrow. */
+            readonly arrowDown: string
+            /** The Escape key. */
+            readonly escape: string
+            /** The Delete key. */
+            readonly delete: string
+            /** The Backspace key. */
+            readonly backspace: string
+            /** The Enter key. */
+            readonly enter: string
+            /** The Home key. */
+            readonly home: string
+            /** The End key. */
+            readonly end: string
+            /** The Page Up key. */
+            readonly pageUp: string
+            /** The Page Down key. */
+            readonly pageDown: string
+        }
+        /** The Control key, in a shortcut. */
+        readonly ctrl: string
+        /** The Alt key, in a shortcut. */
+        readonly alt: string
+        /** The Shift key, in a shortcut. */
+        readonly shift: string
+        /** The panel's heading. */
+        readonly keyboardShortcuts: string
+        /** The button closing the panel. */
+        readonly close: string
+        /** Under the heading. */
+        readonly changeHelp: string
+        /** An action quoted, in the list of those keys already do. */
+        readonly quotedAction: (parameters: { readonly action: string | number }) => string
+        /** Said when the keys pressed already do other actions, listed and quoted. */
+        readonly alreadyUsed: (parameters: { readonly keys: string | number; readonly actions: string | number }) => string
+        /** The button giving the keys to the action, taking them from the others. */
+        readonly useFor: (parameters: { readonly action: string | number }) => string
+        /** The button keeping the shortcut as it was. */
+        readonly keepAsItWas: string
+        /** While the panel waits for the new keys. */
+        readonly pressNewKeys: string
+        /** An action with no keys. */
+        readonly noKeys: string
+        /** The button putting an action's keys back. */
+        readonly default: string
+        /** The button putting every shortcut back. */
+        readonly resetAll: string
+    }
+    /** The suggestions offered while typing a tag, and the menu of tags to insert. */
+    readonly tagText: {
+        /** Stage directives, by their word in the story syntax (spaces written as hyphens), in the order suggested, the most used first. */
+        readonly stageDirectives: {
+            /** What [bg: …] does, beside it in the suggestions. */
+            readonly bg: string
+            /** What [transition: …] does, beside it in the suggestions. */
+            readonly transition: string
+            /** What [music: …] does, beside it in the suggestions. */
+            readonly music: string
+            /** What [sound: …] does, beside it in the suggestions. */
+            readonly sound: string
+            /** What [voice: …] does, beside it in the suggestions. */
+            readonly voice: string
+            /** What [video: …] does, beside it in the suggestions. */
+            readonly video: string
+            /** What [enter: …] does, beside it in the suggestions. */
+            readonly enter: string
+            /** What [exit: …] does, beside it in the suggestions. */
+            readonly exit: string
+            /** What [move: …] does, beside it in the suggestions. */
+            readonly move: string
+            /** What [wait: …] does, beside it in the suggestions. */
+            readonly wait: string
+            /** What [shake: …] does, beside it in the suggestions. */
+            readonly shake: string
+            /** What [flash: …] does, beside it in the suggestions. */
+            readonly flash: string
+            /** What [fade out: …] does, beside it in the suggestions. */
+            readonly "fade-out": string
+            /** What [fade in: …] does, beside it in the suggestions. */
+            readonly "fade-in": string
+            /** What [tint: …] does, beside it in the suggestions. */
+            readonly tint: string
+            /** What [to be continued: …] does, beside it in the suggestions. */
+            readonly "to-be-continued": string
+            /** What [game mode: …] does, beside it in the suggestions. */
+            readonly "game-mode": string
+            /** What [no going back: …] does, beside it in the suggestions. */
+            readonly "no-going-back": string
+            /** What [style: …] does, beside it in the suggestions. */
+            readonly style: string
+            /** What [text: …] does, beside it in the suggestions. */
+            readonly text: string
+            /** What [illustration: …] does, beside it in the suggestions. */
+            readonly illustration: string
+            /** What [clear: …] does, beside it in the suggestions. */
+            readonly clear: string
+        }
+        /** Directives of the story's logic, by their word in the story syntax (spaces written as hyphens), in the order suggested. */
+        readonly controlDirectives: {
+            /** What [choice] does, beside it in the suggestions. */
+            readonly choice: string
+            /** What [if] does, beside it in the suggestions. */
+            readonly if: string
+            /** What [else if] does, beside it in the suggestions. */
+            readonly "else-if": string
+            /** What [only if] does, beside it in the suggestions. */
+            readonly "only-if": string
+            /** What [else] does, beside it in the suggestions. */
+            readonly else: string
+            /** What [end] does, beside it in the suggestions. */
+            readonly end: string
+            /** What [loop] does, beside it in the suggestions. */
+            readonly loop: string
+            /** What [break] does, beside it in the suggestions. */
+            readonly break: string
+            /** What [play] does, beside it in the suggestions. */
+            readonly play: string
+            /** What [set] does, beside it in the suggestions. */
+            readonly set: string
+            /** What [add] does, beside it in the suggestions. */
+            readonly add: string
+            /** What [unset] does, beside it in the suggestions. */
+            readonly unset: string
+            /** What [ending] does, beside it in the suggestions. */
+            readonly ending: string
+            /** What [remember] does, beside it in the suggestions. */
+            readonly remember: string
+            /** What [forget] does, beside it in the suggestions. */
+            readonly forget: string
+            /** What [decision] does, beside it in the suggestions. */
+            readonly decision: string
+            /** What [decision multi] does, beside it in the suggestions. */
+            readonly "decision-multi": string
+            /** What [shown] does, beside it in the suggestions. */
+            readonly shown: string
+            /** What [shown after an ending] does, beside it in the suggestions. */
+            readonly "shown-after-an-ending": string
+            /** What [shown while not zero] does, beside it in the suggestions. */
+            readonly "shown-while-not-zero": string
+            /** What [counter] does, beside it in the suggestions. */
+            readonly counter: string
+            /** What [counter lasting] does, beside it in the suggestions. */
+            readonly "counter-lasting": string
+            /** What [decision lasting] does, beside it in the suggestions. */
+            readonly "decision-lasting": string
+            /** What [ask] does, beside it in the suggestions. */
+            readonly ask: string
+            /** What [ask number] does, beside it in the suggestions. */
+            readonly "ask-number": string
+            /** What [gauge] does, beside it in the suggestions. */
+            readonly gauge: string
+            /** What [character] does, beside it in the suggestions. */
+            readonly character: string
+            /** What [timeout] does, beside it in the suggestions. */
+            readonly timeout: string
+        }
+        /** What a word suggested is, beside it in the suggestions. */
+        readonly details: {
+            /** Beside a suggestion that is a character expression. */
+            readonly characterExpression: string
+            /** Beside a suggestion that is a background. */
+            readonly background: string
+            /** Beside a suggestion that is a music. */
+            readonly music: string
+            /** Beside a suggestion that is a sound. */
+            readonly sound: string
+            /** Beside a suggestion that is a video. */
+            readonly video: string
+            /** Beside a suggestion that is a transition. */
+            readonly transition: string
+            /** Beside a suggestion that is a shake. */
+            readonly shake: string
+            /** Beside a suggestion that is a colour. */
+            readonly colour: string
+            /** Beside a suggestion that is a illustration. */
+            readonly illustration: string
+            /** Beside a suggestion that is a text. */
+            readonly text: string
+            /** Beside a suggestion that is a style. */
+            readonly style: string
+            /** Beside a suggestion that is a tint. */
+            readonly tint: string
+            /** Beside a suggestion that is a ending. */
+            readonly ending: string
+            /** Beside a suggestion that is a scene. */
+            readonly scene: string
+            /** Beside a suggestion that is a memory. */
+            readonly memory: string
+            /** Beside a suggestion that is a decision. */
+            readonly decision: string
+            /** Beside a suggestion that is a counter. */
+            readonly counter: string
+            /** Beside a suggestion that is a comparison. */
+            readonly comparison: string
+            /** Beside a suggestion that is a value. */
+            readonly value: string
+            /** Beside a suggestion that is a character. */
+            readonly character: string
+            /** Beside a suggestion that is a position. */
+            readonly position: string
+            /** Beside a suggestion that is a facing. */
+            readonly facing: string
+            /** Beside a suggestion that is a depth. */
+            readonly depth: string
+            /** Beside a suggestion that is a gauge. */
+            readonly gauge: string
+            /** Beside a suggestion that is a expression. */
+            readonly expression: string
+            /** Beside a suggestion that is a animation. */
+            readonly animation: string
+            /** Beside a suggestion that is a text waits. */
+            readonly textWaits: string
+            /** Beside a suggestion that is a turn over. */
+            readonly turnOver: string
+            /** Beside a suggestion that is a negation. */
+            readonly negation: string
+            /** Beside a suggestion that is a memory or ending. */
+            readonly memoryOrEnding: string
+        }
+        /** The button opening the menu of tags to insert. */
+        readonly insertTag: string
+        /** Under a page edited, on how a tag is changed; {keys} step into it. */
+        readonly enterTagHint: (parameters: { readonly keys: string | number }) => string
+        /** The same, when no keys step into a tag. */
+        readonly enterTagHintClick: string
+        /** In the menu, before the tag a template writes, which can be typed instead. */
+        readonly orType: string
+        /** The groups of the menu of tags. */
+        readonly templateGroups: {
+            /** The group of tags for the stage. */
+            readonly stage: string
+            /** The group of tags for the screen. */
+            readonly screen: string
+            /** The group of tags for the characters. */
+            readonly characters: string
+            /** The group of tags for the story. */
+            readonly story: string
+        }
+        /** The tags of the menu, each inserting a template. */
+        readonly templates: {
+            /** A tag of the menu: background. */
+            readonly background: string
+            /** A tag of the menu: transition. */
+            readonly transition: string
+            /** A tag of the menu: music. */
+            readonly music: string
+            /** A tag of the menu: sound. */
+            readonly sound: string
+            /** A tag of the menu: voice. */
+            readonly voice: string
+            /** A tag of the menu: video. */
+            readonly video: string
+            /** A tag of the menu: illustration. */
+            readonly illustration: string
+            /** A tag of the menu: shake. */
+            readonly shake: string
+            /** A tag of the menu: flash. */
+            readonly flash: string
+            /** A tag of the menu: fade out. */
+            readonly fadeOut: string
+            /** A tag of the menu: fade in. */
+            readonly fadeIn: string
+            /** A tag of the menu: tint. */
+            readonly tint: string
+            /** A tag of the menu: to be continued. */
+            readonly toBeContinued: string
+            /** A tag of the menu: style. */
+            readonly style: string
+            /** A tag of the menu: full screen text. */
+            readonly fullScreenText: string
+            /** A tag of the menu: box text. */
+            readonly boxText: string
+            /** A tag of the menu: clear. */
+            readonly clear: string
+            /** A tag of the menu: enter. */
+            readonly enter: string
+            /** A tag of the menu: exit. */
+            readonly exit: string
+            /** A tag of the menu: move. */
+            readonly move: string
+            /** A tag of the menu: expression. */
+            readonly expression: string
+            /** A tag of the menu: pause. */
+            readonly pause: string
+            /** A tag of the menu: choice. */
+            readonly choice: string
+            /** A tag of the menu: if end. */
+            readonly ifEnd: string
+            /** A tag of the menu: else if. */
+            readonly elseIf: string
+            /** A tag of the menu: else. */
+            readonly else: string
+            /** A tag of the menu: decision. */
+            readonly decision: string
+            /** A tag of the menu: set. */
+            readonly set: string
+            /** A tag of the menu: unset. */
+            readonly unset: string
+            /** A tag of the menu: counter. */
+            readonly counter: string
+            /** A tag of the menu: add. */
+            readonly add: string
+            /** A tag of the menu: ask. */
+            readonly ask: string
+            /** A tag of the menu: ask number. */
+            readonly askNumber: string
+            /** A tag of the menu: ask code. */
+            readonly askCode: string
+            /** A tag of the menu: gauge. */
+            readonly gauge: string
+            /** A tag of the menu: timed choice. */
+            readonly timedChoice: string
+            /** A tag of the menu: loop end. */
+            readonly loopEnd: string
+            /** A tag of the menu: break. */
+            readonly break: string
+            /** A tag of the menu: play. */
+            readonly play: string
+            /** A tag of the menu: only if. */
+            readonly onlyIf: string
+            /** A tag of the menu: remember. */
+            readonly remember: string
+            /** A tag of the menu: forget. */
+            readonly forget: string
+            /** A tag of the menu: ending. */
+            readonly ending: string
+        }
+    }
 }
 
 /** The sections loaded on demand, each from a module of its own, as messagePackages.ts lists them. */

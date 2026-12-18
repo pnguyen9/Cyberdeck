@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
+import { renderedElements, useLocale } from '@cyberdeck/stage'
 import StoryLevel from './StoryLevel.vue'
 import StoryGraphView from './StoryGraphView.vue'
 import { storyWords } from '../i18n/storyWords'
 import { onMounted, ref } from 'vue'
-import { storyboardMessages } from '../i18n/storyboardMessages'
 import { useEditorSettings } from '../settings/editorSettings'
 import { useShortcuts } from '../shortcuts/shortcutStore'
 import { useEditorSurroundings } from './editorSurroundings'
@@ -30,7 +29,7 @@ const { previewFrom } = useEditorPreview()
 const { shortcuts, openPanel, keysOf } = useShortcuts()
 const { settings, change: changeSettings } = useEditorSettings()
 const locale = useLocale()
-const text = useMessages(storyboardMessages)
+const text = useCyberdeckMessages('storyboard')
 const common = useCyberdeckMessages('common')
 
 const board = ref<HTMLElement | null>(null)
@@ -179,13 +178,13 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
             <p
                 v-if="chapter.condition !== undefined"
                 class="only-if"
-            >{{ text.playedOnlyIf(conditionText(chapter.condition)) }}</p>
+            >{{ text.playedOnlyIf({ condition: conditionText(chapter.condition) }) }}</p>
             <p
                 v-if="chapterUnreachableCount > 0"
                 class="warning"
                 role="note"
             >
-                {{ text.chapterUnreached(chapterUnreachableCount) }}
+                {{ text.chapterUnreached({ count: chapterUnreachableCount }) }}
             </p>
             <section
                 v-if="view === 'text'"
@@ -282,7 +281,7 @@ const dragOverBoard = (event: DragEvent) => moves.dragOverLane(storyboardDrag.la
                     class="panel-handle"
                     :class="{ shown: isPanelShown }"
                     :aria-expanded="isPanelShown"
-                    :title="text.togglePanel(isPanelShown, keysOf('togglePanel'))"
+                    :title="(isPanelShown ? text.togglePanel.hide : text.togglePanel.show)({ keys: keysOf('togglePanel') })"
                     @click="togglePanel"
                 >
                     {{ isPanelShown ? '▸' : '◂' }}<span

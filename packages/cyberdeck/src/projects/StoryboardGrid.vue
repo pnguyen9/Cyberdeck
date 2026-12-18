@@ -1,11 +1,10 @@
 <script setup lang="ts">
 import type { StoredCondition, StoryboardLevel } from '@cyberdeck/core'
-import { useMessages } from '@cyberdeck/stage'
-import { storyboardMessages } from '../i18n/storyboardMessages'
 import { emptyLaneId } from './session/gridSelection'
 import { blockTitle } from './storyboard/cardText'
 import StoryboardCard from './StoryboardCard.vue'
 import StoryboardMark from './StoryboardMark.vue'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 /**
  * One level of the storyboard. It is either the chapter's pages and markers, with each condition as
@@ -49,7 +48,7 @@ const stateClasses = (elementId: string) => ({
     'drop-before': props.dropTarget?.elementId === elementId && props.dropTarget.side === 'before',
     'drop-after': props.dropTarget?.elementId === elementId && props.dropTarget.side === 'after',
 })
-const text = useMessages(storyboardMessages)
+const text = useCyberdeckMessages('storyboard')
 </script>
 
 <template>

@@ -1,6 +1,6 @@
 import { readStoredJson, writeStoredJson, type Locale } from '@cyberdeck/stage'
-import { shortcutMessages } from '../i18n/shortcutMessages'
 import type { ShortcutId, ShortcutScreen } from '../model/shortcutTypes'
+import { messagesIn, type Messages } from '../i18n/messages'
 
 export type { ShortcutId, ShortcutScreen } from '../model/shortcutTypes'
 
@@ -117,12 +117,56 @@ export function actionFor(
     return action?.id ?? null
 }
 
+type ShortcutWords = Messages['shortcut']
+
+/** The keys whose names the messages give, by `KeyboardEvent.key`. Other keys go by that name. */
+const NAMED_KEYS: Readonly<Record<string, keyof ShortcutWords['keyNames']>> = {
+    ' ': 'space',
+    ArrowLeft: 'arrowLeft',
+    ArrowRight: 'arrowRight',
+    ArrowUp: 'arrowUp',
+    ArrowDown: 'arrowDown',
+    Escape: 'escape',
+    Delete: 'delete',
+    Backspace: 'backspace',
+    Enter: 'enter',
+    Home: 'home',
+    End: 'end',
+    PageUp: 'pageUp',
+    PageDown: 'pageDown',
+}
+
+/** A screen's name, as the heading of its shortcuts. */
+export function screenName(screen: ShortcutScreen, text: Pick<ShortcutWords, 'screens'>): string {
+    switch (screen) {
+        case 'Storyboard':
+            return text.screens.storyboard
+        case 'Editing a page':
+            return text.screens.editingPage
+        case 'Everywhere':
+            return text.screens.everywhere
+    }
+}
+
+/** The keys a screen gives that cannot change, each said in a line. */
+export function fixedKeysOf(screen: ShortcutScreen, text: Pick<ShortcutWords, 'fixedKeys'>): string[] {
+    switch (screen) {
+        case 'Storyboard':
+            return Object.values(text.fixedKeys.storyboard)
+        case 'Editing a page':
+            return Object.values(text.fixedKeys.editingPage)
+        case 'Everywhere':
+            return []
+    }
+}
+
 /** Keys described as the keyboards of `locale` name them: `Ctrl+Maj+←` in French. */
 export function chordDescriber(locale: Locale): (chord: KeyChord) => string {
-    const text = shortcutMessages[locale]
+    const text = messagesIn(locale).shortcut
 
     return chord => {
-        const key = text.keyNames[chord.key] ?? (chord.key.length === 1 ? chord.key.toUpperCase() : chord.key)
+        const named = Object.hasOwn(NAMED_KEYS, chord.key) ? NAMED_KEYS[chord.key] : undefined
+        const key = named === undefined ? chord.key.length === 1 ? chord.key.toUpperCase() : chord.key : text.keyNames[named]
 
         return [chord.ctrl ? text.ctrl : '', chord.alt ? text.alt : '', chord.shift ? text.shift : '', key]
             .filter(part => part !== '')

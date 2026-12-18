@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { required, type StoredChoiceOption, type StoredCondition } from '@cyberdeck/core'
 import { stopScopes } from '@cyberdeck/stage/testing'
-import { storyboardMessages } from '../../src/i18n/storyboardMessages'
 import {
     blockMarks,
     blockTitle,
@@ -17,11 +16,12 @@ import {
 import { documentTitle } from '../../src/projects/storyboard/documentTitle'
 import { addPageLabel } from '../../src/projects/storyboard/storyboardInspector'
 import { storyboardOver } from './storyboardHarness'
+import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
-const words = storyboardMessages.en
-const french = storyboardMessages.fr
+const words = messagesIn('en').storyboard
+const french = messagesIn('fr').storyboard
 
 /** A block of the grid, from its chapter's text. */
 async function blockOf(storyText: string) {
@@ -71,7 +71,7 @@ describe('storyboard card text', () => {
         ])
         expect(blockMarks({ ...oneRoute, isEndless: true, endingRouteCount: 0, unreachablePageCount: 0 }, words))
             .toEqual([{ kind: 'unreachable', text: words.neverStops }])
-        expect(blockTitle('condition', 'if Door is Open', words)).toBe(words.block('if Door is Open'))
+        expect(blockTitle('condition', 'if Door is Open', words)).toBe(words.block({ condition: 'if Door is Open' }))
         expect(blockTitle('loop', 'repeats until a break', words)).toBe(words.loop)
     })
 

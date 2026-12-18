@@ -11,7 +11,7 @@ import {
 } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { problemMessage } from '../i18n/problemMessages'
-import { tagTextMessages, type TagTextMessages } from '../i18n/tagTextMessages'
+import { type Messages, messagesIn } from '../i18n/messages'
 
 /**
  * The text of a page as the editor shows it: plain text where tags (`[enter: Marie]`) are drawn as
@@ -160,7 +160,7 @@ export function tagProblem(content: string, vocabulary: TagVocabulary, layout: P
 
 /** Suggestions for what is being typed inside an open tag, the caret being at `caret`, described in `locale`. */
 export function completionAt(text: string, caret: number, vocabulary: TagVocabulary, locale: Locale = 'en'): Completion | null {
-    const messages = tagTextMessages[locale]
+    const messages = messagesIn(locale).tagText
     const lineStart = text.lastIndexOf('\n', caret - 1) + 1
     const open = text.lastIndexOf('[', caret - 1)
 
@@ -179,11 +179,15 @@ export function completionAt(text: string, caret: number, vocabulary: TagVocabul
     return completer(argument)
 }
 
+/** A group of directive descriptions as the directives they describe: their keys are the directives, spaces written as hyphens. */
+const directivesOf = (descriptions: Readonly<Record<string, string>>) =>
+    Object.entries(descriptions).map(([key, detail]) => [key.replaceAll('-', ' '), detail] as const)
+
 /** The directives and the characters whose names start with `query`, typed just after `[`. */
-function directiveCompletion(query: string, caret: number, vocabulary: TagVocabulary, messages: TagTextMessages): Completion | null {
+function directiveCompletion(query: string, caret: number, vocabulary: TagVocabulary, messages: Messages['tagText']): Completion | null {
     const directives = [
-        ...Object.entries(messages.stageDirectives).map(([name, detail]) => ({ label: name, insert: `${name}: `, detail })),
-        ...Object.entries(messages.controlDirectives).map(([name, detail]) => ({
+        ...directivesOf(messages.stageDirectives).map(([name, detail]) => ({ label: name, insert: `${name}: `, detail })),
+        ...directivesOf(messages.controlDirectives).map(([name, detail]) => ({
             label: name,
             insert: BARE_DIRECTIVES.has(name) ? `${name}]` : `${name}: `,
             detail,
@@ -198,7 +202,7 @@ function directiveCompletion(query: string, caret: number, vocabulary: TagVocabu
     return completion(caret - query.length, directives.filter(item => startsWith(item.label, query)))
 }
 
-type TagDetails = TagTextMessages['details']
+type TagDetails = Messages['tagText']['details']
 
 /** What is typed after a directive's colon, up to the caret. */
 interface TagArgument {
@@ -436,7 +440,7 @@ function words(candidates: readonly string[], detail: string): Completion['items
 function conditionWords(
     previousWords: readonly string[],
     vocabulary: TagVocabulary,
-    details: TagTextMessages['details'],
+    details: Messages['tagText']['details'],
 ): Completion['items'] {
     const lowerWords = previousWords.map(word => word.toLowerCase())
     const last = lowerWords.at(-1)

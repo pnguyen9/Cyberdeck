@@ -2,7 +2,6 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { required, type StoredNode } from '@cyberdeck/core'
 import { stopScopes } from '@cyberdeck/stage/testing'
-import { storyboardMessages } from '../../src/i18n/storyboardMessages'
 import { inspectorContent, type InspectorWording } from '../../src/projects/storyboard/storyboardInspector'
 import { treeRows, type TreeLabels, type TreeState } from '../../src/projects/storyboard/storyTree'
 import { storyboardOver } from './storyboardHarness'
@@ -10,7 +9,7 @@ import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
-const words = storyboardMessages.en
+const words = messagesIn('en').storyboard
 const DOOR = '# One\nA.\n[choice: Door]\n> Open = Open\n> Leave = Leave\n'
 const labels = {
     speakerName: (speakerId: string | null) => speakerId === null ? null : 'Ann',
@@ -26,7 +25,7 @@ const wording: InspectorWording = {
     labels,
     keysOf: actionId => `<${actionId}>`,
 }
-const HOW = words.blockHow('<edit>', '<editBlock>', '<moveSelectionForward>', '<remove>')
+const HOW = words.blockHow({ open: '<edit>', edit: '<editBlock>', move: '<moveSelectionForward>', remove: '<remove>' })
 
 /** The panel's content with the focus on the page or node given, from the chapter's text. */
 async function contentOn(storyText: string, find: (node: StoredNode) => boolean) {
@@ -48,7 +47,7 @@ describe('storyboard panel content', () => {
         expect(content).toEqual({
             entryText: null,
             kind: 'page',
-            heading: words.pageHeading('1', 'dialogue'),
+            heading: words.pageHeading({ number: '1', kind: 'dialogue' }),
             speaker: 'Ann',
             text: 'Hello.',
             staging: ['Background: rooftop'],
@@ -79,10 +78,15 @@ describe('storyboard panel content', () => {
 
         expect(inspectorContent({ focusedEntry: timed, focusedBlock: null, isEmptySlot: false }, wording)).toEqual({
             kind: 'choice',
-            heading: words.choiceHeading(entry.number, 'Door'),
-            timeToPick: words.timeToPick(2.5),
+            heading: words.choiceHeading({ number: entry.number, decision: 'Door' }),
+            timeToPick: words.timeToPick({ seconds: 2.5 }),
             options: [
-                { id: entry.node.options[0]?.id, line: `Open → value ${String(open)}`, condition: words.offeredOnlyIf('Key is remembered'), timeout: null },
+                {
+                    id: entry.node.options[0]?.id,
+                    line: `Open → value ${String(open)}`,
+                    condition: words.offeredOnlyIf({ condition: 'Key is remembered' }),
+                    timeout: null,
+                },
                 { id: entry.node.options[1]?.id, line: `Leave → value ${String(leave)}`, condition: null, timeout: words.whenTimeRunsOut },
             ],
         })
@@ -97,9 +101,9 @@ describe('storyboard panel content', () => {
         const play = await contentOn(story, node => node.type === 'play')
 
         expect(definition).toMatchObject({ kind: 'definition', text: definition.entryText })
-        expect(set).toMatchObject({ kind: 'note', line: words.marker(words.markerKinds.set, set.entryText ?? '') })
+        expect(set).toMatchObject({ kind: 'note', line: words.marker({ kind: words.markerKinds.set, text: set.entryText ?? '' }) })
         expect(unset).toMatchObject({ kind: 'note', line: unset.entryText })
-        expect(play).toMatchObject({ kind: 'play', line: words.marker(words.markerKinds.play, play.entryText ?? '') })
+        expect(play).toMatchObject({ kind: 'play', line: words.marker({ kind: words.markerKinds.play, text: play.entryText ?? '' }) })
     })
 
     it('shows a block with its branches\' pages and the paths ending inside, and a loop that never stops', async () => {
@@ -112,8 +116,11 @@ describe('storyboard panel content', () => {
 
         expect(condition).toMatchObject({
             kind: 'condition',
-            branches: [{ line: words.branchPages('if Door is Open', '2 pages') }, { line: words.branchPages('else', '1 page') }],
-            endingNote: words.someRoutesEndInside(1, 2),
+            branches: [
+                { line: words.branchPages({ branch: 'if Door is Open', pages: '2 pages' }) },
+                { line: words.branchPages({ branch: 'else', pages: '1 page' }) },
+            ],
+            endingNote: words.someRoutesEndInside({ count: 1, total: 2 }),
             how: HOW,
         })
         expect(blockOf('loop')).toMatchObject({ kind: 'loop', isEndless: true, how: HOW })
@@ -150,7 +157,7 @@ describe('story tree rows', () => {
 
         expect(hello).toMatchObject({ kind: 'page', number: '1', speaker: 'Ann', staging: 2 })
         expect(page).toMatchObject({ kind: 'page', number: '2', speaker: null, text: 'A.', staging: 0 })
-        expect(choice).toMatchObject({ kind: 'choice', number: '3', speaker: words.choiceOf('Door'), line: 'Open / Leave' })
+        expect(choice).toMatchObject({ kind: 'choice', number: '3', speaker: words.choiceOf({ decision: 'Door' }), line: 'Open / Leave' })
         expect(marker).toMatchObject({ kind: 'marker', symbol: '✦' })
     })
 
@@ -195,6 +202,6 @@ describe('storyboard chapter notes', () => {
         context.language.value = 'fr'
         await nextTick()
 
-        expect([written, board.hollowNote.value]).toEqual([null, words.hollowChapter('French')])
+        expect([written, board.hollowNote.value]).toEqual([null, words.hollowChapter({ language: 'French' })])
     })
 })

@@ -4,8 +4,8 @@ import type { TagVocabulary } from '../../src/editing/tagText'
 import { TAG_TEMPLATES, TAG_TEMPLATES_BY_GROUP } from '../../src/editing/tagTemplates'
 import type { TextField } from '../../src/editing/textField'
 import { textPieces, useTagTextEditor, type PressedKeys } from '../../src/editing/useTagTextEditor'
-import { tagTextMessages } from '../../src/i18n/tagTextMessages'
 import { DEFAULT_SHORTCUTS } from '../../src/shortcuts/shortcuts'
+import { messagesIn } from '../../src/i18n/messages'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const VOCABULARY: TagVocabulary = {
@@ -63,7 +63,7 @@ function editorOver(textWithCaret: string) {
         layout: () => layout,
         locale: () => 'en',
         shortcuts: () => DEFAULT_SHORTCUTS,
-        messages: () => tagTextMessages.en,
+        messages: () => messagesIn('en').tagText,
         submit,
         cancel,
         caretRefreshed,
@@ -190,7 +190,7 @@ describe('useTagTextEditor', () => {
         const right = editorOver('[shake]|')
 
         expect(right.editor.caretProblem.value).toBeNull()
-        expect(right.editor.tagHint.value).toBe(tagTextMessages.en.enterTagHint('Alt+←'))
+        expect(right.editor.tagHint.value).toBe(messagesIn('en').tagText.enterTagHint({ keys: 'Alt+←' }))
         right.editor.blur()
         expect(right.editor.tagHint.value).toBeNull()
         expect(right.editor.pieces.value.some(piece => piece.type === 'caret')).toBe(false)

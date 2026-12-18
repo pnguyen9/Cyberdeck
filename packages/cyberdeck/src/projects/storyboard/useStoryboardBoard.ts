@@ -12,7 +12,6 @@ import {
     type StoryWords,
 } from '@cyberdeck/core'
 import { computed, nextTick, ref, watch } from 'vue'
-import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import type { EditorNavigation } from '../session/editorNavigation'
 import type { ProjectModel } from '../session/projectModel'
 import { emptyLaneId, NO_SELECTION, type GridSelection, type PlacedElement } from '../session/gridSelection'
@@ -35,7 +34,7 @@ export interface StoryboardBoardDependencies
     blockPageLimit: () => number
     /** The editor's language, which languages are named in. */
     locale: () => string
-    messages: () => Pick<Messages['common'], 'sceneLabel' | 'untitledChapter'> & Pick<typeof storyboardMessages.en, 'hollowChapter'>
+    messages: () => Pick<Messages['common'], 'sceneLabel' | 'untitledChapter'> & Pick<Messages['storyboard'], 'hollowChapter'>
     screen: Pick<StoryboardScreen, 'scrollToElement'>
 }
 
@@ -164,7 +163,7 @@ export function useStoryboardBoard(dependencies: StoryboardBoardDependencies) {
     const chapterTitle = computed(() => chapter.value === null ? '' : documentTitle(chapter.value, isScene.value, messages()))
     /** What a chapter with no text yet in the language shown says it becomes: null for one written in it. */
     const hollowNote = computed(() =>
-        chapter.value?.hollow === true ? messages().hollowChapter(languageNameOrCode(language.value, locale())) : null)
+        chapter.value?.hollow === true ? messages().hollowChapter({ language: languageNameOrCode(language.value, locale()) }) : null)
 
     watch(() => chapter.value?.id, () => {
         blockId.value = null

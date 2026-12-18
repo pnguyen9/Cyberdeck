@@ -1,7 +1,8 @@
 import { describeStageCommand, flattenStoredNodes, indexNames, type ChapterDocument, type ProjectDocument, type StoredCondition } from '@cyberdeck/core'
-import { markerKindOf, type storyboardMessages } from '../../i18n/storyboardMessages'
+import { markerKindOf } from './markerKind'
 import type { ShortcutId } from '../../shortcuts/shortcuts'
 import type { AddPlace, BlockElement, EditableEntry } from './storyboardTypes'
+import type { Messages } from '../../i18n/messages'
 
 /** The staging of a page, as the panel lists it: its commands before, then those inside its text with the words they follow. */
 export function stagingOf(
@@ -43,7 +44,7 @@ function branchPageCount(lane: BlockElement['branches'][number], block: BlockEle
 }
 
 /** The panel's button adding a page, worded for where the page goes. */
-export function addPageLabel(place: AddPlace, words: Pick<typeof storyboardMessages.en, 'writeFirstPage' | 'writePageHere' | 'addPageAfter'>): string {
+export function addPageLabel(place: AddPlace, words: Pick<Messages['storyboard'], 'writeFirstPage' | 'writePageHere' | 'addPageAfter'>): string {
     const labels: Record<AddPlace, string> = {
         firstPage: words.writeFirstPage,
         emptySlot: words.writePageHere,
@@ -90,7 +91,7 @@ export interface InspectorLabels {
 /** The words, names and keys the panel's content is written with. */
 export interface InspectorWording {
     words: Pick<
-        typeof storyboardMessages.en,
+        Messages['storyboard'],
         'pageHeading' | 'choiceHeading' | 'timeToPick' | 'offeredOnlyIf' | 'whenTimeRunsOut' | 'marker' | 'markerKinds'
         | 'loopHeading' | 'blockHeading' | 'branchPages' | 'everyRouteEndsInside' | 'someRoutesEndInside' | 'blockHow'
         | 'emptyBranch' | 'selectACard'
@@ -109,7 +110,7 @@ function entryContent(entry: EditableEntry, wording: InspectorWording): Inspecto
         if (node.type === 'page') {
             return {
                 kind: 'page',
-                heading: words.pageHeading(entry.number, node.kind),
+                heading: words.pageHeading({ number: entry.number, kind: node.kind }),
                 speaker: labels.speakerName(node.speakerId),
                 text: node.text,
                 staging: labels.stagingOf(entry),
@@ -117,12 +118,12 @@ function entryContent(entry: EditableEntry, wording: InspectorWording): Inspecto
         }
         return {
             kind: 'choice',
-            heading: words.choiceHeading(entry.number, labels.decisionName(node.decisionId)),
-            timeToPick: node.timeLimitMs === undefined ? null : words.timeToPick(node.timeLimitMs / 1000),
+            heading: words.choiceHeading({ number: entry.number, decision: labels.decisionName(node.decisionId) }),
+            timeToPick: node.timeLimitMs === undefined ? null : words.timeToPick({ seconds: node.timeLimitMs / 1000 }),
             options: node.options.map(option => ({
                 id: option.id,
                 line: `${option.text} → ${labels.valueName(node.decisionId, option.valueId)}`,
-                condition: option.condition === null ? null : words.offeredOnlyIf(labels.conditionText(option.condition)),
+                condition: option.condition === null ? null : words.offeredOnlyIf({ condition: labels.conditionText(option.condition) }),
                 timeout: option.timeout === true ? words.whenTimeRunsOut : null,
             })),
         }
@@ -137,7 +138,7 @@ function entryContent(entry: EditableEntry, wording: InspectorWording): Inspecto
     if (node.type === 'unset') {
         return { kind: 'note', line: entry.text }
     }
-    const line = words.marker(words.markerKinds[markerKindOf(node)], entry.text)
+    const line = words.marker({ kind: words.markerKinds[markerKindOf(node)], text: entry.text })
 
     return node.type === 'play' ? { kind: 'play', line, sceneId: node.sceneId } : { kind: 'note', line }
 }
@@ -145,19 +146,19 @@ function entryContent(entry: EditableEntry, wording: InspectorWording): Inspecto
 function blockContent(block: BlockElement, wording: InspectorWording): InspectorContent {
     const { words, pageCount, keysOf } = wording
     const pages = pageCount(block.pageCount)
-    const how = words.blockHow(keysOf('edit'), keysOf('editBlock'), keysOf('moveSelectionForward'), keysOf('remove'))
+    const how = words.blockHow({ open: keysOf('edit'), edit: keysOf('editBlock'), move: keysOf('moveSelectionForward'), remove: keysOf('remove') })
 
     if (block.node.type === 'loop') {
-        return { kind: 'loop', heading: words.loopHeading(block.numbers, pages), isEndless: block.isEndless, how }
+        return { kind: 'loop', heading: words.loopHeading({ numbers: block.numbers, pages }), isEndless: block.isEndless, how }
     }
-    const someEnd = block.endingRouteCount > 0 ? words.someRoutesEndInside(block.endingRouteCount, block.branches.length) : null
+    const someEnd = block.endingRouteCount > 0 ? words.someRoutesEndInside({ count: block.endingRouteCount, total: block.branches.length }) : null
 
     return {
         kind: 'condition',
-        heading: words.blockHeading(block.numbers, pages),
+        heading: words.blockHeading({ numbers: block.numbers, pages }),
         branches: block.branches.map(lane => ({
             key: lane.containerId ?? '',
-            line: words.branchPages(lane.text ?? '', pageCount(branchPageCount(lane, block))),
+            line: words.branchPages({ branch: lane.text ?? '', pages: pageCount(branchPageCount(lane, block)) }),
         })),
         endingNote: block.allRoutesEnd ? words.everyRouteEndsInside : someEnd,
         how,

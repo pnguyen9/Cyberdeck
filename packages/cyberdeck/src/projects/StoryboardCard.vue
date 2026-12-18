@@ -1,9 +1,7 @@
 <script setup lang="ts">
 import { MARKER_SYMBOLS } from './session/markerSymbols'
 import type { LevelElement, StoredCondition } from '@cyberdeck/core'
-import { useMessages } from '@cyberdeck/stage'
 import { computed } from 'vue'
-import { storyboardMessages } from '../i18n/storyboardMessages'
 import StoryboardMark from './StoryboardMark.vue'
 import { blockMarks, blockTitle, cardOptions, collapsedTitle, entryLine, stagingCount } from './storyboard/cardText'
 import { useCyberdeckMessages } from '../i18n/messages'
@@ -20,7 +18,7 @@ const props = defineProps<{
     conditionText: (condition: StoredCondition) => string
 }>()
 
-const text = useMessages(storyboardMessages)
+const text = useCyberdeckMessages('storyboard')
 const common = useCyberdeckMessages('common')
 const routeCount = (element: Extract<LevelElement, { kind: 'block' }>) => element.branches.length
 /** The page or choice card the element shows, null for a marker or a block. */
@@ -52,7 +50,7 @@ const marks = computed(() => props.element.kind === 'block' ? blockMarks(props.e
     </template>
     <template v-else-if="card?.node.type === 'choice'">
         <span class="number">{{ card.number }}</span>
-        <span class="speaker">{{ text.choiceOf(decisionName(card.node.decisionId)) }}<template
+        <span class="speaker">{{ text.choiceOf({ decision: decisionName(card.node.decisionId) }) }}<template
             v-if="card.node.timeLimitMs !== undefined"
         > · ⏱</template></span>
         <template v-if="choiceOptions !== null">
@@ -83,7 +81,7 @@ const marks = computed(() => props.element.kind === 'block' ? blockMarks(props.e
         <span class="summary">
             <template
                 v-if="element.node.type === 'condition'"
-            >{{ text.routes(routeCount(element)) }} · </template>{{ common.pageCount({ count: element.pageCount }) }}
+            >{{ text.routes({ count: routeCount(element) }) }} · </template>{{ common.pageCount({ count: element.pageCount }) }}
             <StoryboardMark
                 v-for="mark in marks"
                 :key="mark.text"

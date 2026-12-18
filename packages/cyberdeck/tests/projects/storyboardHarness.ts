@@ -1,7 +1,6 @@
 import { flattenStoredNodes, previewImport, type ChapterDocument, type StoredNode } from '@cyberdeck/core'
 import { expect } from 'vitest'
 import { computed, nextTick, ref, shallowRef } from 'vue'
-import { storyboardMessages } from '../../src/i18n/storyboardMessages'
 import { storyWords } from '../../src/i18n/storyWords'
 import type { StoryboardRequest } from '../../src/projects/session/editorNavigation'
 import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
@@ -94,7 +93,7 @@ export async function storyboardOver(storyText: string) {
         },
     }
     const { screen, calls, rects, place } = fakeScreen()
-    const text = storyboardMessages.en
+    const text = messagesIn('en').storyboard
     const common = messagesIn('en').common
     const presenters = inScope(() => useStoryboardTab({
         ...context,

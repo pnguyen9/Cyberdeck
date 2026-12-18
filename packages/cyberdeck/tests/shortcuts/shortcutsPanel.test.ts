@@ -1,9 +1,9 @@
 import { inScope, memoryStorage, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
-import { shortcutMessages } from '../../src/i18n/shortcutMessages'
 import { createShortcutStore } from '../../src/shortcuts/shortcutStore'
 import type { KeyPress } from '../../src/shortcuts/shortcuts'
 import { useShortcutsPanel } from '../../src/shortcuts/useShortcutsPanel'
+import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
@@ -26,7 +26,7 @@ function panelOver() {
             hear = press
         },
         locale: () => 'en',
-        messages: () => shortcutMessages.en,
+        messages: () => messagesIn('en').shortcut,
     }))
 
     function press(key: string, modifiers: { ctrl?: boolean; alt?: boolean; shift?: boolean } = {}): Pressed {
@@ -122,7 +122,7 @@ describe('the shortcuts\' panel', () => {
         store.change('addPage', { key: 'p', ctrl: true, alt: false, shift: false })
         expect(panel.groups.value.map(group => group.screen)).toEqual(['Storyboard', 'Editing a page', 'Everywhere'])
         expect(storyboard?.actions[0]).toEqual({ id: 'focusPrevious', label: 'Previous card', keys: ['←'] })
-        expect(storyboard?.fixed).toEqual(shortcutMessages.en.fixedKeys.Storyboard)
+        expect(storyboard?.fixed).toEqual(Object.values(messagesIn('en').shortcut.fixedKeys.storyboard))
         expect(panel.groups.value[0]?.actions.find(action => action.id === 'addPage')?.keys).toEqual(['Ctrl+P'])
         expect(panel.pendingText.value).toBeNull()
     })

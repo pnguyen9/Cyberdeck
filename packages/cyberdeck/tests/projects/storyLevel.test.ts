@@ -2,7 +2,6 @@ import { previewImport, previewNodeEdit } from '@cyberdeck/core'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
-import { storyLevelMessages } from '../../src/i18n/storyLevelMessages'
 import { storyWords } from '../../src/i18n/storyWords'
 import { problemMessage } from '../../src/i18n/problemMessages'
 import type { DocumentKind } from '../../src/projects/session/documentStarter'
@@ -59,7 +58,7 @@ async function storyLevelOver(storyText: string) {
             return Promise.resolve()
         },
         locale: () => 'en',
-        messages: () => storyLevelMessages.en,
+        messages: () => messagesIn('en').storyLevel,
         common: () => messagesIn('en').common,
         words: () => storyWords.en,
         describeProblem: problem => problemMessage(problem, 'en'),
@@ -176,7 +175,7 @@ describe('story level', () => {
         expect(storyLevel.focusedSummary.value).toBe('1 page · Written in Cyberdeck')
         await model.act(() => model.open.showLanguage('fr'))
         storyLevel.pick(idOf('Prologue'))
-        expect(storyLevel.focusedSummary.value).toBe(storyLevelMessages.en.hollowHelp('French'))
+        expect(storyLevel.focusedSummary.value).toBe(messagesIn('en').storyLevel.hollowHelp({ language: 'French' }))
     })
 })
 

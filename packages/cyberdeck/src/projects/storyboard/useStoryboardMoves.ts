@@ -9,7 +9,6 @@ import {
     type DropSlot,
 } from '@cyberdeck/core'
 import { computed, readonly, ref, watch } from 'vue'
-import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import type { ShortcutId } from '../../shortcuts/shortcuts'
 import type { EditorNavigation } from '../session/editorNavigation'
 import type { ProjectModel } from '../session/projectModel'
@@ -23,7 +22,7 @@ import type { Messages } from '../../i18n/messages'
 
 /** The storyboard's messages that word what is dragged, and what moving, cutting, removing and undoing did. */
 export type StoryboardMovesMessages = Pick<
-    typeof storyboardMessages.en,
+    Messages['storyboard'],
     'cut' | 'draggedEntries' | 'nothingMoved' | 'removed' | 'movedToDefinitions' | 'unsavedBeforeMoving' | 'unsavedBeforeRemoving'
     | 'unsavedBeforeUndoing'
 > & Pick<Messages['common'], 'undone' | 'undoneLast'>
@@ -135,7 +134,7 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
         }
         cutIds.value = ids
         selection.value = NO_SELECTION
-        hint.value = messages().cut(ids.length, dependencies.keysOf('paste'))
+        hint.value = messages().cut({ count: ids.length, pasteKeys: dependencies.keysOf('paste') })
     }
 
     async function paste() {
@@ -169,7 +168,7 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
         const selectedNodes = flattenStoredNodes(current.nodes).filter(node => ids.includes(node.id))
         const definitionCount = flattenStoredNodes(selectedNodes).filter(node => node.type === 'definition').length
 
-        await act(() => open.replaceChapter(removeNodes(current, ids, now().toISOString())), messages().removed(count, definitionCount))
+        await act(() => open.replaceChapter(removeNodes(current, ids, now().toISOString())), messages().removed({ count, definitionCount }))
         selection.value = NO_SELECTION
         const lane = gridItems.value.filter(item => item.containerId === first.containerId)
 
@@ -233,7 +232,7 @@ export function useStoryboardMoves(dependencies: StoryboardMovesDependencies) {
         }
         focusedId.value = elementId
         isDragging.value = true
-        return messages().draggedEntries(shownSelection.value.ids.length)
+        return messages().draggedEntries({ count: shownSelection.value.ids.length })
     }
 
     /** Over an element: the nodes would go on the side of it the pointer is on. */

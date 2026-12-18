@@ -1,10 +1,10 @@
 import type { StoredChoiceOption, StoredCondition, StoredPage } from '@cyberdeck/core'
-import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import type { BlockElement, EditableEntry } from './storyboardTypes'
+import type { Messages } from '../../i18n/messages'
 
 /** The storyboard's messages that word a card, a block's marks and the tree's lines. */
 export type CardWords = Pick<
-    typeof storyboardMessages.en,
+    Messages['storyboard'],
     | 'everyRouteEnds'
     | 'routesEnd'
     | 'neverReached'
@@ -26,17 +26,17 @@ export function endingMark(block: BlockElement, words: CardWords): string | null
     if (block.allRoutesEnd) {
         return words.everyRouteEnds
     }
-    return block.endingRouteCount === 0 ? null : words.routesEnd(block.endingRouteCount)
+    return block.endingRouteCount === 0 ? null : words.routesEnd({ count: block.endingRouteCount })
 }
 
 /** Pages inside a block that no path reaches. A block that is itself unreached is already shown faded, so has no mark. */
 export function unreachableMark(block: BlockElement, words: CardWords): string | null {
-    return block.isUnreachable || block.unreachablePageCount === 0 ? null : words.neverReached(block.unreachablePageCount)
+    return block.isUnreachable || block.unreachablePageCount === 0 ? null : words.neverReached({ count: block.unreachablePageCount })
 }
 
 /** A block's title, on its card and in the path above the grid: a loop's word, or a condition's first branch. */
 export function blockTitle(kind: 'condition' | 'loop', firstBranchText: string, words: CardWords): string {
-    return kind === 'loop' ? words.loop : words.block(firstBranchText)
+    return kind === 'loop' ? words.loop : words.block({ condition: firstBranchText })
 }
 
 /** A block shown as one stacked card names its kind: a loop, or branches. */
@@ -110,11 +110,11 @@ export function cardOptions(
                 id: option.id,
                 symbol: option.timeout === true ? '⏱' as const : '›' as const,
                 text: option.text,
-                condition: condition === null ? null : words.optionIf(condition),
-                hint: condition === null ? undefined : words.optionOfferedOnlyIf(condition),
+                condition: condition === null ? null : words.optionIf({ condition }),
+                hint: condition === null ? undefined : words.optionOfferedOnlyIf({ condition }),
             }
         }),
-        more: fits ? null : words.moreOptions(options.length - shown.length),
+        more: fits ? null : words.moreOptions({ count: options.length - shown.length }),
     }
 }
 
@@ -122,7 +122,7 @@ export function cardOptions(
 export function optionsLine(options: readonly StoredChoiceOption[], conditionText: ConditionText, words: CardWords): string {
     return options
         .map(option => {
-            const shown = option.condition === null ? option.text : `${option.text} (${words.optionIf(conditionText(option.condition))})`
+            const shown = option.condition === null ? option.text : `${option.text} (${words.optionIf({ condition: conditionText(option.condition) })})`
 
             return `${option.timeout === true ? '⏱ ' : ''}${shown}`
         })

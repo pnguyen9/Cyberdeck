@@ -1,11 +1,11 @@
 import { describeCondition, type NameKind, type ProjectDocument, type StoredCondition } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { computed, type Ref } from 'vue'
-import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import { summariseUses } from '../session/nameUses'
 import { namesInView as namesInViewOf, stagingOf as stagingOfEntry } from './storyboardInspector'
 import type { EditableEntry } from './storyboardTypes'
 import type { StoryboardBoard } from './useStoryboardBoard'
+import type { Messages } from '../../i18n/messages'
 
 /** The look's colours, readable on its background, one for each branch letter in turn. */
 export const BRANCH_COLORS: readonly string[] = [
@@ -26,7 +26,7 @@ export function branchColor(branch: string): string | undefined {
 
 /** The storyboard's messages that word the panel's staging and the names in view. */
 export type StoryboardLabelsMessages = Pick<
-    typeof storyboardMessages.en,
+    Messages['storyboard'],
     'inlineStaging' | 'memoryPrefix' | 'counterPrefix' | 'scene' | 'chapter' | 'textViewChapter' | 'textViewBlock'
 >
 
@@ -63,7 +63,7 @@ export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) 
     const decisionName = (decisionId: string) => decisionsById.value.get(decisionId)?.name ?? '?'
     const valueName = (decisionId: string, valueId: string) =>
         decisionsById.value.get(decisionId)?.values.find(value => value.id === valueId)?.name ?? '?'
-    const stagingOf = (entry: EditableEntry) => stagingOfEntry(entry, project.value, messages().inlineStaging)
+    const stagingOf = (entry: EditableEntry) => stagingOfEntry(entry, project.value, (command, textBefore) => messages().inlineStaging({ command, textBefore }))
 
     function prefixOf(kind: NameKind): string {
         if (kind === 'memory') {

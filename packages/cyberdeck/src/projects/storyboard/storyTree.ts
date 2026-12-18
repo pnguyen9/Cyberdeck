@@ -1,7 +1,7 @@
 import { branchEntryId, endEntryId, TAG_KEYWORDS, type StoredCondition, type StoredNode, type StoryboardEntry } from '@cyberdeck/core'
-import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import { MARKER_SYMBOLS } from '../session/markerSymbols'
 import { optionsLine, stagingCount, type CardWords } from './cardText'
+import type { Messages } from '../../i18n/messages'
 
 /** What closes a block or a loop in the tree, as its tag does in the text. */
 const BLOCK_END_TEXT = `◆ ${TAG_KEYWORDS.end}`
@@ -30,7 +30,7 @@ export interface TreeLabels {
     branchColor: (branch: string) => string | undefined
 }
 
-export type TreeWords = CardWords & Pick<typeof storyboardMessages.en, 'choiceOf'>
+export type TreeWords = CardWords & Pick<Messages['storyboard'], 'choiceOf'>
 
 /** An entry a reader can pick: its id, its colour and how it is marked. */
 interface TreeEntry {
@@ -136,7 +136,7 @@ export function treeRows(nodes: readonly StoredNode[], sources: TreeSources): Tr
                     kind: 'choice',
                     ...entryOf(node.id),
                     number: numberOf(node.id),
-                    speaker: words.choiceOf(labels.decisionName(node.decisionId)),
+                    speaker: words.choiceOf({ decision: labels.decisionName(node.decisionId) }),
                     line: optionsLine(node.options, labels.conditionText, words),
                 }
             default:

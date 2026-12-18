@@ -1,5 +1,4 @@
 import { nextTick, watch } from 'vue'
-import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import type { ShortcutId } from '../../shortcuts/shortcuts'
 import type { EditorNavigation } from '../session/editorNavigation'
 import type { EditorPreview } from '../session/editorPreview'
@@ -9,6 +8,7 @@ import type { StoryboardScreen } from './storyboardScreen'
 import type { StoryboardBoard } from './useStoryboardBoard'
 import type { StoryboardEditing } from './useStoryboardEditing'
 import type { StoryboardMoves } from './useStoryboardMoves'
+import type { Messages } from '../../i18n/messages'
 
 export interface StoryboardSelectionDependencies extends Pick<EditorNavigation, 'storyboardRequest'>, Pick<EditorPreview, 'previewFrom'> {
     board: StoryboardBoard
@@ -16,7 +16,7 @@ export interface StoryboardSelectionDependencies extends Pick<EditorNavigation, 
     moves: StoryboardMoves
     /** Storyboard requests already answered, so that each is answered once whichever storyboard sees it. */
     answeredRequests: WeakSet<object>
-    messages: () => Pick<typeof storyboardMessages.en, 'severalSelected'>
+    messages: () => Pick<Messages['storyboard'], 'severalSelected'>
     screen: StoryboardScreen
 }
 
@@ -180,7 +180,7 @@ export function useStoryboardSelection(dependencies: StoryboardSelectionDependen
         const ids = shownSelection.value.ids
 
         if (ids.length > 1) {
-            hint.value = messages().severalSelected(ids.length)
+            hint.value = messages().severalSelected({ count: ids.length })
             return
         }
         openElement(focusedId.value ?? ids[0])

@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
-import { onMounted, useTemplateRef } from 'vue'
-import { storyLevelMessages } from '../i18n/storyLevelMessages'
+import { StyledMessage, code, renderedElements, styledMessage, useLocale } from '@cyberdeck/stage'
+import { computed, onMounted, useTemplateRef } from 'vue'
 import { storyWords } from '../i18n/storyWords'
 import { problemMessage } from '../i18n/problemMessages'
 import { actionFor } from '../shortcuts/shortcuts'
@@ -26,9 +25,19 @@ import { useCyberdeckMessages } from '../i18n/messages'
  */
 const emit = defineEmits<{ open: [documentId: string]; import: [] }>()
 const locale = useLocale()
-const text = useMessages(storyLevelMessages)
+const text = useCyberdeckMessages('storyLevel')
+/** The sentence around the button opening the Import tab: the button's words stand in its value. */
+const noChapters = computed(() => styledMessage(text.value.noChapters, { importText: code(text.value.importText) }))
+const scenesIntro = computed(() => styledMessage(text.value.scenesIntro, { tag: code(PLAY_TAG) }))
 const common = useCyberdeckMessages('common')
 const { shortcuts, keysOf } = useShortcuts()
+const storyKeys = computed(() => text.value.storyKeys({
+    open: keysOf('edit'),
+    move: keysOf('moveSelectionForward'),
+    cut: keysOf('cut'),
+    paste: keysOf('paste'),
+    add: keysOf('addPage'),
+}))
 const { textboxLayout, downloadLinks, storyLevelScreen } = useEditorSurroundings()
 const { settings } = useEditorSettings()
 
@@ -101,17 +110,18 @@ function onKeydown(event: KeyboardEvent) {
             :aria-activedescendant="activeDescendant"
             @keydown="onKeydown"
         >
-            <p class="muted keys">{{
-                text.storyKeys(keysOf('edit'), keysOf('moveSelectionForward'), keysOf('cut'), keysOf('paste'), keysOf('addPage'))
-            }}</p>
+            <p class="muted keys">{{ storyKeys }}</p>
             <p
                 v-if="chapters.length === 0"
                 class="muted"
             >
-                {{ text.noChaptersBefore }} <button
+                <template
+                    v-for="(run, runIndex) in noChapters.runs"
+                    :key="runIndex"
+                >{{ run.before }}<button
                     class="link-button"
                     @click="emit('import')"
-                >{{ text.importText }}</button> {{ text.noChaptersAfter }}
+                >{{ run.value }}</button></template>{{ noChapters.after }}
                 {{ text.orStartWithout }} <button
                     class="link-button"
                     @click="storyLevel.addChapterAfterFocus"
@@ -127,7 +137,7 @@ function onKeydown(event: KeyboardEvent) {
                     <p
                         v-if="route.condition !== null"
                         class="route-heading"
-                    >{{ text.playedOnlyIf(route.condition) }}</p>
+                    >{{ text.playedOnlyIf({ condition: route.condition }) }}</p>
                     <div class="cards">
                         <button
                             v-for="card in route.cards"
@@ -151,7 +161,7 @@ function onKeydown(event: KeyboardEvent) {
             </div>
             <template v-if="sceneCards.length > 0">
                 <h3 class="scenes-heading">{{ text.scenes }}</h3>
-                <p class="muted">{{ text.scenesIntroBefore }} <code>{{ PLAY_TAG }}</code> {{ text.scenesIntroAfter }}</p>
+                <p class="muted"><StyledMessage v-bind="scenesIntro" /></p>
                 <div class="cards">
                     <button
                         v-for="card in sceneCards"

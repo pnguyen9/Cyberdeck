@@ -9,8 +9,8 @@ import {
     type StoryWords,
 } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
+import { listText } from '@cyberdeck/stage/listText'
 import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
-import type { storyLevelMessages } from '../../i18n/storyLevelMessages'
 import type { ShortcutId } from '../../shortcuts/shortcuts'
 import { safeFileName, type PreparedDownload } from '../session/preparedDownload'
 import type { ProjectModel } from '../session/projectModel'
@@ -19,7 +19,7 @@ import type { Messages } from '../../i18n/messages'
 
 export interface StoryLevelInspectorDependencies extends Pick<ProjectModel, 'open' | 'project' | 'scenes' | 'documents' | 'act'> {
     locale: () => Locale
-    messages: () => typeof storyLevelMessages.en
+    messages: () => Messages['storyLevel']
     common: () => Pick<Messages['common'], 'download'>
     words: () => StoryWords
     describeProblem: (problem: ImportProblem) => string
@@ -63,7 +63,7 @@ export function useStoryLevelInspector(dependencies: StoryLevelInspectorDependen
         if (document === null) {
             return ''
         }
-        return document.hollow === true ? messages().hollowHelp(languageShown.value) : `${pageCountOf(document)} · ${originOf(document)}`
+        return document.hollow === true ? messages().hollowHelp({ language: languageShown.value }) : `${pageCountOf(document)} · ${originOf(document)}`
     })
 
     /** Where a chapter's text comes from: written here, or the file it was imported from and the day. */
@@ -73,7 +73,9 @@ export function useStoryLevelInspector(dependencies: StoryLevelInspectorDependen
         }
         const importedOn = new Date(document.importedFrom.importedAt).toLocaleDateString(locale(), { dateStyle: 'medium' })
 
-        return messages().importedFrom(document.importedFrom.fileName, importedOn)
+        const fileName = document.importedFrom.fileName
+
+        return fileName === null ? messages().importedOn({ date: importedOn }) : messages().importedFrom({ fileName, date: importedOn })
     }
 
     /** Scenes are played by name in texts: two of the same name could not be told apart. */
@@ -116,13 +118,25 @@ export function useStoryLevelInspector(dependencies: StoryLevelInspectorDependen
     const movedNote = computed(() => {
         const moved = focused.value === null ? [] : movedDefinitions(focused.value)
 
-        return moved.length === 0 ? null : messages().declarationsMove(moved)
+        return moved.length === 0 ? null : messages().declarationsMove({ names: listText(moved, locale()) })
     })
     const playersWarning = computed(() => {
         const players = isScene.value && focused.value !== null ? playersOf(focused.value) : []
 
-        return players.length === 0 ? null : messages().scenePlayedBy(players)
+        return players.length === 0 ? null : messages().scenePlayedBy({ titles: listText(players, locale()), count: players.length })
     })
+
+    /** Asks whether to remove the chapter or scene titled so, naming the languages it is removed in when there are several. */
+    function removeQuestionOf(title: string): string {
+        const languages = everyLanguage.value
+
+        if (languages === null) {
+            return isScene.value ? messages().confirmRemoveScene({ title }) : messages().confirmRemoveChapter({ title })
+        }
+        const inLanguages = { title, languages: listText(languages, locale()) }
+
+        return isScene.value ? messages().confirmRemoveSceneInLanguages(inLanguages) : messages().confirmRemoveChapterInLanguages(inLanguages)
+    }
     /** Asks whether to remove the focused card, in every language, and says the text imported stays. */
     const removeQuestion = computed(() => {
         const document = focused.value
@@ -130,9 +144,7 @@ export function useStoryLevelInspector(dependencies: StoryLevelInspectorDependen
         if (document === null) {
             return ''
         }
-        const question = isScene.value
-            ? messages().confirmRemoveScene(document.title ?? '', everyLanguage.value)
-            : messages().confirmRemoveChapter(titleOf(document), everyLanguage.value)
+        const question = removeQuestionOf(isScene.value ? document.title ?? '' : titleOf(document))
 
         return document.importedFrom === undefined ? question : `${question} ${messages().importedTextKept}`
     })
@@ -157,7 +169,13 @@ export function useStoryLevelInspector(dependencies: StoryLevelInspectorDependen
         if (document === null) {
             return
         }
-        const removed = messages().removed(titleOf(document), movedDefinitions(document), dependencies.keysOf('undo'))
+        const moved = movedDefinitions(document)
+        const removed = messages().removed({
+            title: titleOf(document),
+            moved: listText(moved, locale()),
+            movedCount: moved.length,
+            undoKey: dependencies.keysOf('undo'),
+        })
 
         if (await act(() => open.removeChapter(document.id), removed)) {
             cancelRemove()
@@ -211,7 +229,7 @@ export function useStoryLevelInspector(dependencies: StoryLevelInspectorDependen
         return route !== undefined && route.cards.length > 1 ? route.cards.map(routeCard => routeCard.chapter.id) : null
     })
     /** The button applying the condition to the whole route, when there is one. */
-    const applyToRouteLabel = computed(() => routeChapterIds.value === null ? null : messages().applyToRoute(routeChapterIds.value.length))
+    const applyToRouteLabel = computed(() => routeChapterIds.value === null ? null : messages().applyToRoute({ count: routeChapterIds.value.length }))
 
     async function applyCondition(chapterIds: readonly string[]) {
         const { condition, problems } = conditionPreview.value
@@ -221,7 +239,7 @@ export function useStoryLevelInspector(dependencies: StoryLevelInspectorDependen
         }
         await act(
             () => open.setChapterConditions(chapterIds, condition),
-            condition === undefined ? messages().alwaysPlayedNow(chapterIds.length) : messages().conditionApplied(chapterIds.length),
+            condition === undefined ? messages().alwaysPlayedNow({ count: chapterIds.length }) : messages().conditionApplied({ count: chapterIds.length }),
         )
     }
 

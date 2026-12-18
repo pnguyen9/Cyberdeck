@@ -35,7 +35,7 @@ describe('storyboard selection', () => {
         selection.handleAction('selectAll', false)
         expect(board.shownSelection.value.ids).toHaveLength(3)
         selection.handleAction('edit', false)
-        expect(board.hint.value).toBe(storyboard.text.severalSelected(3))
+        expect(board.hint.value).toBe(storyboard.text.severalSelected({ count: 3 }))
         expect(editing.editing.value).toBeNull()
     })
 
@@ -150,7 +150,7 @@ describe('storyboard moves', () => {
         selection.pick(storyboard.idOf('One.'), { extend: false, toggle: false })
         selection.handleAction('cut', false)
         expect(moves.cutIds.value).toEqual([storyboard.idOf('One.')])
-        expect(board.hint.value).toBe(storyboard.text.cut(1, 'Ctrl+V'))
+        expect(board.hint.value).toBe(storyboard.text.cut({ count: 1, pasteKeys: 'Ctrl+V' }))
         selection.handleAction('focusLast', false)
         await moves.paste()
         expect(storyboard.pageTexts()).toEqual(['Two.', 'Three.', 'One.'])

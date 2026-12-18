@@ -3,7 +3,6 @@ import type { NameKind } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
 import { computed, ref } from 'vue'
 import { indexMessages } from '../i18n/indexMessages'
-import { storyboardMessages } from '../i18n/storyboardMessages'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 import { addPageLabel, inspectorContent, type InspectorLabels } from './storyboard/storyboardInspector'
 import type { AddPlace, BlockElement, EditableEntry } from './storyboard/storyboardTypes'
@@ -48,7 +47,7 @@ defineSlots<{
     /** The edit open, shown in place of what the focus is on. */
     default: () => unknown
 }>()
-const text = useMessages(storyboardMessages)
+const text = useCyberdeckMessages('storyboard')
 const common = useCyberdeckMessages('common')
 const indexText = useMessages(indexMessages)
 const content = computed(() => inspectorContent(props, {
@@ -158,7 +157,7 @@ const isInViewOpen = ref(true)
         <p
             v-if="selectedCount > 1"
             class="muted"
-        >{{ text.selectedCount(selectedCount) }}</p>
+        >{{ text.selectedCount({ count: selectedCount }) }}</p>
         <p
             v-if="hint !== null"
             class="hint"
@@ -170,7 +169,7 @@ const isInViewOpen = ref(true)
             :open="isInViewOpen"
             @toggle="isInViewOpen = ($event.target as HTMLDetailsElement).open"
         >
-            <summary>{{ text.inThisView(namesInView.length) }}</summary>
+            <summary>{{ text.inThisView({ count: namesInView.length }) }}</summary>
             <ul>
                 <li
                     v-for="entry in namesInView"
@@ -178,7 +177,7 @@ const isInViewOpen = ref(true)
                 >
                     <button
                         class="link-button name-link"
-                        :title="text.everyPlaceInIndex(indexText.kindLabels[entry.kind])"
+                        :title="text.everyPlaceInIndex({ kind: indexText.kindLabels[entry.kind] })"
                         @click="emit('openName', entry.kind, entry.id)"
                     >{{ entry.name }}</button>
                     <span class="muted uses-text">{{ entry.usesText }}</span>

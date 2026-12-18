@@ -1,6 +1,5 @@
 import { TAG_KEYWORDS, tagText } from '@cyberdeck/core'
 import { computed, nextTick, ref, watch } from 'vue'
-import type { storyLevelMessages } from '../../i18n/storyLevelMessages'
 import type { ShortcutId } from '../../shortcuts/shortcuts'
 import type { DocumentStarter } from '../session/documentStarter'
 import type { EditorPreview } from '../session/editorPreview'
@@ -29,7 +28,7 @@ export interface StoryLevelDependencies
     StoryLevelInspectorDependencies,
     Pick<EditorPreview, 'preview'>,
     Pick<DocumentStarter, 'startEmptyDocument'> {
-    messages: () => typeof storyLevelMessages.en
+    messages: () => Messages['storyLevel']
     common: () => Pick<Messages['common'], 'untitledChapter' | 'pageCount' | 'download' | 'undone' | 'undoneLast'>
     /** Opens a chapter or scene in the storyboard. */
     openDocument: (documentId: string) => void

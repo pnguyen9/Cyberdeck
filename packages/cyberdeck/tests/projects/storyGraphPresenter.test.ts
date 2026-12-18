@@ -3,7 +3,6 @@ import type { ElementSize } from '@cyberdeck/stage'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, shallowRef } from 'vue'
-import { storyboardMessages } from '../../src/i18n/storyboardMessages'
 import { storyWords } from '../../src/i18n/storyWords'
 import type { ViewportPoint } from '../../src/projects/useMapViewport'
 import { pathThrough, useStoryGraph } from '../../src/projects/useStoryGraph'
@@ -30,7 +29,7 @@ async function storyGraphOver(text: string, language: 'en' | 'fr' = 'en', viewpo
         chapters: shallowRef(applied.chapters),
         scenes: shallowRef([]),
         words: () => storyWords[language],
-        messages: () => storyboardMessages[language],
+        messages: () => messagesIn(language).storyboard,
         common: () => messagesIn(language).common,
         size,
         screen: {

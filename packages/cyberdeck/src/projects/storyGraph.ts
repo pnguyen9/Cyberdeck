@@ -74,6 +74,11 @@ export interface PlacedText {
     y: number
 }
 
+/** A box as a screen reader names it: its label, then each of its lines. */
+export function boxName(box: Pick<GraphBox, 'label' | 'lines'>): string {
+    return [box.label, ...box.lines].join(', ')
+}
+
 /** Where a box writes its label, then its lines one under the other. */
 export function boxTexts(box: Pick<GraphBox, 'x' | 'y' | 'label' | 'lines'>): { label: PlacedText; lines: PlacedText[] } {
     const left = box.x + TEXT_INSET

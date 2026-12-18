@@ -17,6 +17,8 @@ function cutAround<Name extends string>(message: (text: Messages) => (values: Re
 /** Every message a view cuts with `styledMessage`, by key, around the values it cuts it at. */
 const cutMessages: Readonly<Record<string, (text: Messages) => number[]>> = {
     'projects.folder': cutAround(text => text.projects.folder, ['folder']),
+    'storyLevel.noChapters': cutAround(text => text.storyLevel.noChapters, ['importText']),
+    'storyLevel.scenesIntro': cutAround(text => text.storyLevel.scenesIntro, ['tag']),
 }
 
 describe.each(Object.keys(cyberdeckLanguages) as Locale[])('the messages cut around their values, in %s', (locale) => {

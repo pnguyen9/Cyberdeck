@@ -1,10 +1,13 @@
 import type { Locale } from '@cyberdeck/stage'
+import { listText } from '@cyberdeck/stage/listText'
 import { computed, readonly, ref } from 'vue'
-import type { shortcutMessages } from '../i18n/shortcutMessages'
 import type { ShortcutStore } from './shortcutStore'
+import type { Messages } from '../i18n/messages'
 import {
     chordDescriber,
     chordOf,
+    fixedKeysOf,
+    screenName,
     conflictsOf,
     SHORTCUT_ACTIONS,
     type KeyChord,
@@ -26,7 +29,7 @@ export interface ShortcutsPanelDependencies {
     /** Hears the keys before anything on the page sees them. */
     listenToKeys: ListenToKeys
     locale: () => Locale
-    messages: () => Pick<typeof shortcutMessages.en, 'actions' | 'fixedKeys' | 'alreadyUsed' | 'useFor'>
+    messages: () => Pick<Messages['shortcut'], 'screens' | 'actions' | 'fixedKeys' | 'quotedAction' | 'alreadyUsed' | 'useFor'>
 }
 
 /** The screens the panel lists, in its order. */
@@ -98,12 +101,13 @@ export function useShortcutsPanel(dependencies: ShortcutsPanelDependencies) {
 
         return SCREENS.map(screen => ({
             screen,
+            title: screenName(screen, text),
             actions: SHORTCUT_ACTIONS.filter(action => action.screen === screen).map(action => ({
                 id: action.id,
                 label: text.actions[action.id],
                 keys: store.shortcuts.value[action.id].map(describeChord),
             })),
-            fixed: text.fixedKeys[screen],
+            fixed: fixedKeysOf(screen, text),
         }))
     })
     /** The question about keys other actions have, and its answer to take them: null while none waits. */
@@ -115,10 +119,11 @@ export function useShortcutsPanel(dependencies: ShortcutsPanelDependencies) {
         }
         const text = messages()
         const keys = chordDescriber(locale())(change.chord)
+        const actions = change.conflicts.map(actionId => text.quotedAction({ action: text.actions[actionId] }))
 
         return {
-            question: text.alreadyUsed(keys, change.conflicts.map(actionId => text.actions[actionId])),
-            useFor: text.useFor(text.actions[change.actionId]),
+            question: text.alreadyUsed({ keys, actions: listText(actions, locale()) }),
+            useFor: text.useFor({ action: text.actions[change.actionId] }),
         }
     })
 

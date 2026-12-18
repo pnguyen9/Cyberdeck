@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { PageLayout } from '@cyberdeck/core'
-import { useLocale, useMessages } from '@cyberdeck/stage'
+import { useLocale } from '@cyberdeck/stage'
 import { nextTick, ref, useTemplateRef } from 'vue'
-import { tagTextMessages } from '../i18n/tagTextMessages'
 import { useShortcuts } from '../shortcuts/shortcutStore'
 import { TAG_TEMPLATES_BY_GROUP } from './tagTemplates'
 import type { TagVocabulary } from './tagText'
 import { useTextFields } from './textField'
 import { useTagTextEditor } from './useTagTextEditor'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 /**
  * Text where tags are drawn as chips, like names tagged in a post. The text field keeps the text,
@@ -20,7 +20,7 @@ const text = defineModel<string>({ required: true })
 const emit = defineEmits<{ submit: []; cancel: [] }>()
 const { shortcuts } = useShortcuts()
 const locale = useLocale()
-const messages = useMessages(tagTextMessages)
+const messages = useCyberdeckMessages('tagText')
 const createTextField = useTextFields()
 
 const field = useTemplateRef<HTMLTextAreaElement>('field')

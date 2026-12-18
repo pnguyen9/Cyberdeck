@@ -1,10 +1,8 @@
 <script setup lang="ts">
 import type { ImportProblem, PageLayout } from '@cyberdeck/core'
-import { useMessages } from '@cyberdeck/stage'
 import { useTemplateRef } from 'vue'
 import TagTextEditor from '../editing/TagTextEditor.vue'
 import type { TagVocabulary } from '../editing/tagText'
-import { storyboardMessages } from '../i18n/storyboardMessages'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 import PageProblems from './PageProblems.vue'
 import { useCyberdeckMessages } from '../i18n/messages'
@@ -24,7 +22,7 @@ defineProps<{
 const emit = defineEmits<{ save: []; cancel: [] }>()
 const pageText = defineModel<string>('draft', { required: true })
 const editor = useTemplateRef('editor')
-const text = useMessages(storyboardMessages)
+const text = useCyberdeckMessages('storyboard')
 const common = useCyberdeckMessages('common')
 
 defineExpose({ focus: () => editor.value?.focus() })
@@ -55,7 +53,7 @@ defineExpose({ focus: () => editor.value?.focus() })
         <p
             v-else-if="pageCount > 1"
             class="muted"
-        >{{ text.becomesPages(pageCount) }}</p>
+        >{{ text.becomesPages({ count: pageCount }) }}</p>
         <div class="edit-actions">
             <button
                 class="button primary small"
