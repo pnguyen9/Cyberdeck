@@ -82,11 +82,7 @@ async function preview(page) {
     await pause(800)
 }
 
-export default async function check(page, { url }) {
-    await createProjectWithStory(page, url, 'Folding', STORY)
-    page.check('the story imports without problems', await page.evaluate(`document.querySelectorAll('.import .problems li').length`), 0)
-    await preview(page)
-
+async function theSetting(page) {
     await page.press('o')
     await page.waitFor('.overlay')
     page.check('Menu buttons is a General setting, folded by hand unless chosen', await page.evaluate(`(() => {
@@ -108,7 +104,9 @@ export default async function check(page, { url }) {
     await page.screenshot('setting')
     await page.press('Escape')
     await pause(300)
+}
 
+async function foldedByHand(page) {
     const unfolded = await menu(page)
 
     page.check(
@@ -142,7 +140,9 @@ export default async function check(page, { url }) {
     await page.press('a')
     await pause(200)
     page.check('auto off, ☰ goes dark', (await menu(page)).fold.lit, false)
+}
 
+async function foldedAfterAReload(page) {
     await page.reload()
     await page.waitFor('.open-project')
     await page.evaluate(`document.querySelector('.open-project').click()`)
@@ -152,13 +152,17 @@ export default async function check(page, { url }) {
     await page.press('b')
     await pause(300)
     page.check('B unfolds it', [(await menu(page)).buttons > 5, (await menu(page)).fold.expanded], [true, 'true'])
+}
 
+async function alwaysShown(page) {
     await chooseMenuButtons(page, 'Always shown')
     page.check('always shown, the menu has no ☰', [(await menu(page)).buttons > 5, (await menu(page)).fold], [true, null])
     await page.press('b')
     await pause(300)
     page.check('and B folds nothing', (await menu(page)).buttons > 5, true)
+}
 
+async function shownWhenNeeded(page) {
     await chooseMenuButtons(page, 'Shown when needed')
     page.check('shown when needed, the menu starts folded', [(await menu(page)).buttons, (await menu(page)).fold.expanded], [0, 'false'])
     await clickFold(page)
@@ -184,8 +188,10 @@ export default async function check(page, { url }) {
         ['The first page.', 0, true],
     )
     await page.evaluate(`document.activeElement.blur()`)
+}
 
-    // The keyboard reaches a button through ☰, then presses it: the focus comes back to ☰ once it folds.
+// The keyboard reaches a button through ☰, then presses it: the focus comes back to ☰ once it folds.
+async function keyboardThroughTheFold(page) {
     await page.evaluate(`document.querySelector('.viewport .fold-button').focus()`)
     await page.press('Enter', { text: '\r' })
     await pause(300)
@@ -204,8 +210,10 @@ export default async function check(page, { url }) {
         [true, 0],
     )
     await page.evaluate(`document.activeElement.blur()`)
+}
 
-    // Auto mode moves the story on by itself: the menu unfolded stays so, until one of its buttons is used.
+// Auto mode moves the story on by itself: the menu unfolded stays so, until one of its buttons is used.
+async function autoModeLeavesItUnfolded(page) {
     await clickFold(page)
     await pause(300)
     await page.press('a')
@@ -221,8 +229,10 @@ export default async function check(page, { url }) {
     await page.evaluate(`document.querySelector('.viewport .auto-button').click()`)
     await pause(300)
     page.check('the Auto button stops auto mode and folds the menu', [(await menu(page)).fold.lit, (await menu(page)).buttons], [false, 0])
+}
 
-    // A grid at 150 %, reached by skipping, the menu folded, then unfolded.
+// A grid at 150 %, reached by skipping, the menu folded, then unfolded.
+async function gridAt150(page) {
     await chooseInterfaceSize(page, '150%')
     await page.press('s')
     page.check('skipping, ☰ glows and says so', (await menu(page)).fold, { expanded: 'false', label: 'Menu, skipping read text', lit: true })
@@ -252,9 +262,11 @@ export default async function check(page, { url }) {
     page.check('the menu unfolded, the grid still keeps clear of everything', unfoldedGrid.clear, true)
     page.check('folded, the menu left the grid more room', foldedGrid.height > unfoldedGrid.height, true)
     await page.screenshot('grid-unfolded-150')
+}
 
-    // A single gauge in the bottom left corner, a wide grid above it, the menu folded by hand from the
-    // start, then unfolded by B: the gauge rises without changing size.
+// A single gauge in the bottom left corner, a wide grid above it, the menu folded by hand from the
+// start, then unfolded by B: the gauge rises without changing size.
+async function singleGaugeRises(page, url) {
     await chooseInterfaceSize(page, '100%')
     await chooseMenuButtons(page, 'Shown or folded by hand')
     await page.press('b')
@@ -286,4 +298,19 @@ export default async function check(page, { url }) {
     page.check('B unfolds the menu, the gauge rising with it', risenGauge.gaugeBottom < lowGauge.gaugeBottom - 20, true)
     page.check('the grid keeps clear of the risen gauge', risenGauge.clear, true)
     await page.screenshot('grid-rising-gauge')
+}
+
+export default async function check(page, { url }) {
+    await createProjectWithStory(page, url, 'Folding', STORY)
+    page.check('the story imports without problems', await page.evaluate(`document.querySelectorAll('.import .problems li').length`), 0)
+    await preview(page)
+    await theSetting(page)
+    await foldedByHand(page)
+    await foldedAfterAReload(page)
+    await alwaysShown(page)
+    await shownWhenNeeded(page)
+    await keyboardThroughTheFold(page)
+    await autoModeLeavesItUnfolded(page)
+    await gridAt150(page)
+    await singleGaugeRises(page, url)
 }

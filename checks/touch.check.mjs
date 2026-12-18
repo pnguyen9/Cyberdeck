@@ -66,13 +66,7 @@ const longPress = (page, pageX, pageY) => touch(page, [{ x: pageX, y: pageY }], 
 const swipe = (page, pageX, pageY, dx) =>
     touch(page, Array.from({ length: 6 }, (_, step) => ({ x: pageX + dx * step / 5, y: pageY + step })))
 
-export default async function check(page, { url, assets, output, serve }) {
-    const archive = await exportSampleGame(`${output}/cyberdeck`, await serve('cyberdeck'), assets)
-
-    await createProfile(page, url, 'Pascal')
-    await installGame(page, archive)
-    await openGame(page)
-
+async function thePhoneAndTheLandscapeOffer(page) {
     await emulatePhone(page, 'portrait')
     page.check('the phone is a screen without a mouse', await page.evaluate(`matchMedia('(hover: none)').matches`), true)
     await page.clickButton('Play', '.button')
@@ -115,14 +109,15 @@ export default async function check(page, { url, assets, output, serve }) {
     await emulatePhone(page, 'portrait')
     page.check('and holds for this game', await offer(), null)
     await emulatePhone(page, 'landscape')
+}
 
+async function tapsSwipesAndLongPresses(page, startsWith) {
     page.check(
         'the leave label is shown without a mouse to point at it',
         await page.evaluate(`getComputedStyle(document.querySelector('.leave-label')).display`),
         'inline',
     )
     const stage = await middleOf(page, '.viewport .screen')
-    const startsWith = async prefix => (await shownStep(page)).startsWith(prefix)
 
     await tap(page, stage.x, stage.y - 60)
     await tap(page, stage.x, stage.y - 60)
@@ -145,8 +140,10 @@ export default async function check(page, { url, assets, output, serve }) {
         [await page.evaluate(`document.querySelector('.viewport .textbox') !== null`), await startsWith('Somewhere')],
         [true, true],
     )
+}
 
-    // The buttons are fingers' too: a tap on Settings opens them, and a drag scrolls them, not the stage.
+// The buttons are fingers' too: a tap on Settings opens them, and a drag scrolls them, not the stage.
+async function buttonsForFingers(page, startsWith) {
     const settingsButton = await middleOfElement(
         page,
         `[...document.querySelectorAll('.quick-button')].find(button => button.textContent.trim() === 'Settings')`,
@@ -179,8 +176,10 @@ export default async function check(page, { url, assets, output, serve }) {
     await page.press('Escape')
     await pause(300)
     page.check('and moves nothing on', await startsWith('Somewhere'), true)
+}
 
-    // Minesweeper in the preview: tiles are tapped and long pressed, never swiped.
+// Minesweeper in the preview: tiles are tapped and long pressed, never swiped.
+async function minesweeperByFinger(page, serve) {
     await page.send('Emulation.clearDeviceMetricsOverride')
     await page.send('Emulation.setTouchEmulationEnabled', { enabled: false })
     await page.send('Emulation.setEmulatedMedia', { features: [] })
@@ -237,4 +236,17 @@ export default async function check(page, { url, assets, output, serve }) {
     page.check('a long press on a tile flags it, and does not open it', (await tiles())[hidden], 'flag')
     page.check('nor hides the text', await page.evaluate(`document.querySelector('.viewport .textbox') !== null`), true)
     await page.screenshot('minesweeper-flag-by-finger')
+}
+
+export default async function check(page, { url, assets, output, serve }) {
+    const archive = await exportSampleGame(`${output}/cyberdeck`, await serve('cyberdeck'), assets)
+    const startsWith = async prefix => (await shownStep(page)).startsWith(prefix)
+
+    await createProfile(page, url, 'Pascal')
+    await installGame(page, archive)
+    await openGame(page)
+    await thePhoneAndTheLandscapeOffer(page)
+    await tapsSwipesAndLongPresses(page, startsWith)
+    await buttonsForFingers(page, startsWith)
+    await minesweeperByFinger(page, serve)
 }

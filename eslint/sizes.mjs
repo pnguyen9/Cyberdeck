@@ -11,12 +11,13 @@ export default [
         },
     },
     {
-        // Tests and browser checks read as one scenario after another, so their files run longer; a `describe` or a
-        // check's body only groups those scenarios, so function length is not measured there.
+        // Tests and browser checks read as one scenario after another, so their files run longer. A `describe` covers
+        // one behaviour and a check's body calls its named steps: one that grows past the limit is split into focused
+        // groups or steps. The largest left is a table of cases for one rule.
         files: ['packages/*/tests/**', 'checks/**'],
         rules: {
             'max-lines': ['error', { max: 650, skipBlankLines: true, skipComments: true }],
-            'max-lines-per-function': 'off',
+            'max-lines-per-function': ['error', { max: 160, skipBlankLines: true, skipComments: true }],
             complexity: ['error', 25],
         },
     },

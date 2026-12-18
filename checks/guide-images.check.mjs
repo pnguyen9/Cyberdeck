@@ -36,13 +36,13 @@ The candy floss stuck to her fingers.
 — Marie: [style: whisper]Thank you for tonight.[style: none]
 [ending: A Good Night]`
 
-export default async function check(page, { url, assets, serve }) {
-    /** Scrolls the page so that the element's bottom is at the bottom of the window. */
-    const scrollTo = async selector => {
-        await page.evaluate(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({ block: 'end' })`)
-        await pause(200)
-    }
+/** Scrolls the page so that the element's bottom is at the bottom of the window. */
+async function scrollTo(page, selector) {
+    await page.evaluate(`document.querySelector(${JSON.stringify(selector)})?.scrollIntoView({ block: 'end' })`)
+    await pause(200)
+}
 
+async function projectsAndImport(page, url) {
     await page.navigate(url)
     await page.waitFor('.new-project .text-input')
     await page.evaluate(`document.querySelector('.new-project .text-input').focus()`)
@@ -52,22 +52,26 @@ export default async function check(page, { url, assets, serve }) {
     await createProject(page, url, 'The Letter')
     await page.clickButton('Use the sample story')
     await pause(600)
-    await scrollTo('.import-actions')
+    await scrollTo(page, '.import-actions')
     await page.screenshot('import')
     await page.clickButton('Import', '.import-actions .button')
     await pause(800)
     await page.screenshot('story')
+}
 
+async function castAndFiles(page, assets) {
     await page.clickButton('Cast & files', '.tab')
     await page.waitFor('.drop-zone .file-input')
     await page.setFiles('.drop-zone .file-input', readdirSync(assets).map(fileName => `${assets}/${fileName}`))
     await pause(1000)
     await page.screenshot('cast')
+}
 
+async function storyboardAndEditing(page) {
     await openChapterBoard(page)
     await page.waitFor('.grid')
     await pause(300)
-    await scrollTo('.board')
+    await scrollTo(page, '.board')
     await page.screenshot('storyboard')
     await page.evaluate(`[...document.querySelectorAll('.grid .lane > .elements > .element.card')][2].click()`)
     await pause(200)
@@ -91,7 +95,9 @@ export default async function check(page, { url, assets, serve }) {
     await page.evaluate(`document.querySelector('.grid .element.block')?.dispatchEvent(new MouseEvent('dblclick', { bubbles: true }))`)
     await pause(300)
     await page.screenshot('block')
+}
 
+async function previewAndSettings(page) {
     await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport')
     await pause(500)
@@ -113,20 +119,24 @@ export default async function check(page, { url, assets, serve }) {
     await page.press('Escape')
     await page.press('Escape')
     await pause(400)
+}
 
+async function importProblems(page) {
     await page.clickButton('Import', '.tab')
     await page.waitFor('.import .source')
     await page.evaluate(`document.querySelector('.import .source').focus()`)
     await page.typeText(HUB.replace('[set: Visited = Stand]', '[set: Visted = Stand]'))
     await pause(800)
-    await scrollTo('.import-actions')
+    await scrollTo(page, '.import-actions')
     await page.screenshot('problems')
     await page.setValue('.import .source', HUB)
     await pause(800)
     await page.clickButton('Import', '.import-actions .button')
     await pause(800)
+}
 
-    // The chapter of the fair, its loop holding three branches, in each view.
+// The chapter of the fair, its loop holding three branches, in each view.
+async function theFairInEachView(page) {
     await openChapterBoard(page)
     await page.waitFor('.board')
     await page.evaluate(`(() => {
@@ -135,21 +145,23 @@ export default async function check(page, { url, assets, serve }) {
     picker.dispatchEvent(new Event('change'))
   })()`)
     await pause(400)
-    await scrollTo('.board')
+    await scrollTo(page, '.board')
     await page.screenshot('fair-grid')
     await page.clickButton('Tree', '.view-switch .button')
     await page.waitFor('.board.tree')
     await pause(300)
-    await scrollTo('.board')
+    await scrollTo(page, '.board')
     await page.screenshot('tree')
     await page.clickButton('Graph', '.view-switch .button')
     await page.waitFor('.graph-view')
     await pause(400)
-    await scrollTo('.graph-viewport')
+    await scrollTo(page, '.graph-viewport')
     await page.screenshot('graph')
     await page.clickButton('Grid', '.view-switch .button')
+}
 
-    // Definitions with a style for title cards, which are turned on; the Index; a title card.
+// Definitions with a style for title cards, which are turned on; the Index; a title card.
+async function definitionsIndexAndTitleCard(page) {
     await page.clickButton('Definitions', '.tab')
     await page.waitFor('.definitions .tag-editor .field')
     await page.evaluate(`(() => {
@@ -175,7 +187,10 @@ export default async function check(page, { url, assets, serve }) {
     await page.waitFor('.viewport .title-card')
     await pause(900)
     await page.screenshot('title-card')
-    // Past the first choice, the journal shows the answer given, as the definitions ask.
+}
+
+// Past the first choice, the journal shows the answer given, as the definitions ask.
+async function theJournal(page) {
     await page.press(' ')
     await pause(400)
     await advanceUntil(page, step => step === 'CHOICE')
@@ -189,8 +204,10 @@ export default async function check(page, { url, assets, serve }) {
     await pause(300)
     await page.press('Escape')
     await pause(400)
+}
 
-    // A French translation of the first chapter, the second hollow until translated.
+// A French translation of the first chapter, the second hollow until translated.
+async function aFrenchTranslation(page) {
     await page.clickButton('Import', '.tab')
     await page.waitFor('.import .source')
     await page.setValue('.import .source', '[import: story fr]\n# Chapitre 1 — La Lettre\nLa salle de classe était vide.')
@@ -201,7 +218,9 @@ export default async function check(page, { url, assets, serve }) {
     await page.screenshot('languages')
     await page.clickButton('English', '.story-language .button')
     await pause(600)
+}
 
+async function exportAndLibrary(page, assets, serve) {
     await page.clickButton('Details', '.tab')
     await page.waitFor('.cover-actions input[type=file]')
     await page.setFiles('.cover-actions input[type=file]', [`${assets}/Rooftop.svg`])
@@ -227,4 +246,17 @@ export default async function check(page, { url, assets, serve }) {
     await pause(400)
     await page.screenshot('log')
     page.check('the screenshots of the guide are taken', await shownStep(page) !== null, true)
+}
+
+export default async function check(page, { url, assets, serve }) {
+    await projectsAndImport(page, url)
+    await castAndFiles(page, assets)
+    await storyboardAndEditing(page)
+    await previewAndSettings(page)
+    await importProblems(page)
+    await theFairInEachView(page)
+    await definitionsIndexAndTitleCard(page)
+    await theJournal(page)
+    await aFrenchTranslation(page)
+    await exportAndLibrary(page, assets, serve)
 }

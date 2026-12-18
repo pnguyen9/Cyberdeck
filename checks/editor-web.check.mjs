@@ -3,8 +3,10 @@
 import { readdirSync } from 'node:fs'
 import { createProfile, createProject, focusStoryCard, installGame, openGame, pause, showStory, shownStep } from './harness.mjs'
 
-export default async function check(page, { url, assets, serve }) {
-    const titlesShown = `[...document.querySelectorAll('.story-level .chapter:not(.scene) .title')].map(title => title.textContent).join(' | ')`
+const titlesShown = `[...document.querySelectorAll('.story-level .chapter:not(.scene) .title')].map(title => title.textContent).join(' | ')`
+
+/** Reads the story's chapters and acts on them. */
+function storyChapters(page) {
     const chapterTitles = () => page.evaluate(titlesShown)
     /** Clicks an action of the story's panel for the chapter of that title. */
     const chapterAction = async (title, label) => {
@@ -14,6 +16,10 @@ export default async function check(page, { url, assets, serve }) {
       .click()`)
     }
 
+    return { chapterTitles, chapterAction }
+}
+
+async function startsOnTheProjects(page, url) {
     await page.navigate(url)
     await page.waitFor('.new-project')
     // The list says it is empty once the projects are read, a moment after the screen shows.
@@ -29,7 +35,9 @@ export default async function check(page, { url, assets, serve }) {
         await page.evaluate(`document.querySelector('.tab.current')?.textContent.trim()`),
         'Import',
     )
+}
 
+async function importingChapters(page, { chapterTitles }) {
     await page.clickButton('Use the sample story')
     await page.checkSoon(
         'the import summarises the text',
@@ -67,7 +75,9 @@ export default async function check(page, { url, assets, serve }) {
     page.check('a second chapter knows the names of the first', await page.evaluate(`document.querySelectorAll('.problems li').length`), 0)
     await page.clickButton('Import', '.import-actions .button')
     await page.checkSoon('two chapters now', chapterTitles, 'Chapter 1 — The Letter | Chapter 2 — The Rooftop')
+}
 
+async function importProblems(page) {
     await page.clickButton('Import', '.tab')
     await page.waitFor('.import .source')
     await page.setValue('.source', '[if: Mood is Happy]\nHello.\n[end]')
@@ -84,7 +94,9 @@ export default async function check(page, { url, assets, serve }) {
         true,
     )
     await page.setValue('.source', '')
+}
 
+async function castAndFiles(page, assets) {
     await page.clickButton('Cast & files', '.tab')
     await page.waitFor('.drop-zone .file-input')
     await page.setFiles('.drop-zone .file-input', readdirSync(assets).map(fileName => `${assets}/${fileName}`))
@@ -107,7 +119,9 @@ export default async function check(page, { url, assets, serve }) {
     await page.setValue('.drawn-facing select', 'right', 'change')
     await pause(400)
     await page.screenshot('editor-cast')
+}
 
+async function detailsAndCover(page, assets) {
     await page.clickButton('Details', '.tab')
     await page.waitFor('.details textarea')
     await page.setValue('.details textarea', 'An empty classroom, a letter, and a choice.', 'input')
@@ -121,7 +135,9 @@ export default async function check(page, { url, assets, serve }) {
         ),
         true,
     )
+}
 
+async function movingAndPreviewingChapters(page, { chapterTitles, chapterAction }) {
     await showStory(page)
     await focusStoryCard(page, 'Chapter 2 — The Rooftop')
     await page.press('ArrowLeft', { ctrl: true, shift: true })
@@ -144,7 +160,9 @@ export default async function check(page, { url, assets, serve }) {
         'Storyboard',
     )
     page.check('no content security violation', await page.violations(), '[]')
+}
 
+async function keptAfterAReload(page, { chapterTitles }) {
     await page.reload()
     await page.waitFor('.open-project')
     page.check(
@@ -158,7 +176,10 @@ export default async function check(page, { url, assets, serve }) {
     await page.clickButton('Cast & files', '.tab')
     await page.checkSoon('its files are kept', () => page.evaluate(`document.querySelectorAll('.present').length >= 6`), true)
     page.check('and the way a sprite is drawn', await page.evaluate(`document.querySelector('.drawn-facing select').value`), 'right')
+}
 
+/** Exports the second chapter alone, and returns the saved archive. */
+async function partialExport(page) {
     await page.clickButton('Export', '.tab')
     await page.waitFor('.export .chapters input[type=checkbox]')
     await page.evaluate(`document.querySelector('.export .chapters input[type=checkbox]').click()`)
@@ -179,8 +200,10 @@ export default async function check(page, { url, assets, serve }) {
         await page.evaluate(`document.querySelector('.export .download')?.getAttribute('download')`),
         'The Letter 1.0 - Chapter 2 — The Rooftop.zip',
     )
-    const archive = await page.saveDownload('update.zip', '.export .download')
+    return page.saveDownload('update.zip', '.export .download')
+}
 
+async function backupAndRestore(page, { chapterTitles }) {
     await page.clickButton('Back up')
     await page.waitFor('.backup .download')
     page.check(
@@ -205,7 +228,9 @@ export default async function check(page, { url, assets, serve }) {
     await page.evaluate(`document.querySelector('.open-project').click()`)
     await page.waitFor('.chapter')
     page.check('the restored project has its chapters', await chapterTitles(), 'Chapter 1 — The Letter | Chapter 2 — The Rooftop')
+}
 
+async function partialExportInDatajack(page, serve, archive) {
     await createProfile(page, await serve('datajack'), 'Pascal')
     await installGame(page, archive)
     await openGame(page)
@@ -216,4 +241,20 @@ export default async function check(page, { url, assets, serve }) {
         '1 of 2 chapters',
     )
     await page.screenshot('datajack-partial')
+}
+
+export default async function check(page, { url, assets, serve }) {
+    const chapters = storyChapters(page)
+
+    await startsOnTheProjects(page, url)
+    await importingChapters(page, chapters)
+    await importProblems(page)
+    await castAndFiles(page, assets)
+    await detailsAndCover(page, assets)
+    await movingAndPreviewingChapters(page, chapters)
+    await keptAfterAReload(page, chapters)
+    const archive = await partialExport(page)
+
+    await backupAndRestore(page, chapters)
+    await partialExportInDatajack(page, serve, archive)
 }

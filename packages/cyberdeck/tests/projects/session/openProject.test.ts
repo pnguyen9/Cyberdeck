@@ -57,6 +57,28 @@ describe('projects', () => {
         expect((await listProjects(store)).map(project => project.name)).toEqual(['The Letter'])
     })
 
+    it('take a new name trimmed, and refuse an empty one in the author\'s language', async () => {
+        const { open } = await projectWith('Hello.')
+
+        await open.rename('  The Answer  ')
+        expect(open.project.name).toBe('The Answer')
+
+        const refusal: unknown = await open.rename('   ').catch((error: unknown) => error)
+
+        expect(errorText(refusal, 'fr')).toBe('Un projet a besoin d’un nom')
+        expect(open.project.name).toBe('The Answer')
+    })
+
+    it('preview from a chapter', async () => {
+        const { open } = await projectWith('# One\nHello.\n# Two\nGoodbye.')
+        const runtime = new StoryRuntime(await open.playable(required(open.chapters[1]).id))
+
+        runtime.start(0)
+        expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('Goodbye.')
+    })
+})
+
+describe('projects and their files', () => {
     it('give files to the entries named like them, deleting the files they replace', async () => {
         const { open, assets } = await projectWith('[bg: street] [music: calm]\n[enter: marie]\nHello.')
 
@@ -128,19 +150,9 @@ describe('projects', () => {
         expect(assets.size).toBe(0)
         await expect(open.setCover(file('cover.mp3', 'audio/mpeg', 1))).rejects.toThrow('a cover must be')
     })
+})
 
-    it('take a new name trimmed, and refuse an empty one in the author\'s language', async () => {
-        const { open } = await projectWith('Hello.')
-
-        await open.rename('  The Answer  ')
-        expect(open.project.name).toBe('The Answer')
-
-        const refusal: unknown = await open.rename('   ').catch((error: unknown) => error)
-
-        expect(errorText(refusal, 'fr')).toBe('Un projet a besoin d’un nom')
-        expect(open.project.name).toBe('The Answer')
-    })
-
+describe('projects and their chapters', () => {
     it('rename, move and remove chapters, deleting the documents of removed ones', async () => {
         const { open, chapters } = await projectWith('# One\nHello.\n# Two\nGoodbye.\n# Three\nAgain.')
         const [one, two, three] = open.chapters
@@ -186,6 +198,29 @@ describe('projects', () => {
         expect([assets.size, open.canUndo]).toEqual([0, false])
     })
 
+    it('put a removed chapter back where it stood with undo', async () => {
+        const { open, chapters } = await projectWith('# One\nHello.\n# Two\nGoodbye.\n# Three\nAgain.')
+        const two = required(open.chapters[1])
+
+        await open.removeChapter(two.id)
+        expect(await open.undo()).toBe(two.id)
+
+        expect(open.chapters.map(chapter => chapter.title)).toEqual(['One', 'Two', 'Three'])
+        expect(required(open.chapters[1]).nodes).toEqual(two.nodes)
+        expect(chapters.size).toBe(3)
+        expect(open.canUndo).toBe(false)
+    })
+
+    it('append imported pages to a chapter', async () => {
+        const { open } = await projectWith('# One\nHello.')
+        const preview = previewImport('[import: pages]\nGoodbye.', open.project, layout)
+
+        await open.importText(preview, { type: 'endOfChapter', chapterId: required(open.chapters[0]).id }, null)
+        expect(open.chapters.map(pageTexts)).toEqual([['Hello.', 'Goodbye.']])
+    })
+})
+
+describe('projects in several languages', () => {
     it('show, import and edit the story in another language, leaving the first as it is', async () => {
         const { open } = await projectWith('# One\n[bg: street]\nHello.\n# Two\nGoodbye.')
 
@@ -264,28 +299,9 @@ describe('projects', () => {
         await open.removeLanguage('es')
         expect([open.project.languages, open.language, open.everyText.length]).toEqual([['fr'], 'fr', 1])
     })
+})
 
-    it('put a removed chapter back where it stood with undo', async () => {
-        const { open, chapters } = await projectWith('# One\nHello.\n# Two\nGoodbye.\n# Three\nAgain.')
-        const two = required(open.chapters[1])
-
-        await open.removeChapter(two.id)
-        expect(await open.undo()).toBe(two.id)
-
-        expect(open.chapters.map(chapter => chapter.title)).toEqual(['One', 'Two', 'Three'])
-        expect(required(open.chapters[1]).nodes).toEqual(two.nodes)
-        expect(chapters.size).toBe(3)
-        expect(open.canUndo).toBe(false)
-    })
-
-    it('append imported pages to a chapter', async () => {
-        const { open } = await projectWith('# One\nHello.')
-        const preview = previewImport('[import: pages]\nGoodbye.', open.project, layout)
-
-        await open.importText(preview, { type: 'endOfChapter', chapterId: required(open.chapters[0]).id }, null)
-        expect(open.chapters.map(pageTexts)).toEqual([['Hello.', 'Goodbye.']])
-    })
-
+describe('projects exported and backed up', () => {
     it('export the game players download, with the files it uses', async () => {
         const { open } = await projectWith('# One\n[bg: street]\nHello.\n# Two\nGoodbye.')
 
@@ -331,15 +347,9 @@ describe('projects', () => {
 
         expect(reopened.chapters.map(chapter => chapter.title)).toEqual(['Two'])
     })
+})
 
-    it('preview from a chapter', async () => {
-        const { open } = await projectWith('# One\nHello.\n# Two\nGoodbye.')
-        const runtime = new StoryRuntime(await open.playable(required(open.chapters[1]).id))
-
-        runtime.start(0)
-        expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('Goodbye.')
-    })
-
+describe('projects edited in the storyboard and as text', () => {
     it('store storyboard changes and undo them, latest first', async () => {
         const { store, open, environment } = await projectWith('# One\nA.\nB.\nC.')
         const chapter = () => required(open.chapters[0])

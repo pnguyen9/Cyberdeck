@@ -5,7 +5,8 @@ import { createProfile, pause, playProfile, switchProfile, typePin } from './har
 
 export const app = 'datajack'
 
-export default async function check(page, { url }) {
+/** Reads and drives the PIN dialog, and what shows whether a PIN is set. */
+function pinDialog(page) {
     const isDialogOpen = () => page.evaluate(`!!document.querySelector('.pin-dialog[open]')`)
     const inDialog = selector => page.evaluate(`document.querySelector('.pin-dialog ${selector}')?.textContent.trim() ?? null`)
     const problem = () => inDialog('#pin-problem p')
@@ -45,7 +46,10 @@ export default async function check(page, { url }) {
         await pause(300)
     }
 
-    await createProfile(page, url, 'Pascal')
+    return { isDialogOpen, inDialog, problem, profileButton, libraryMessage, pinRecord, fieldLabel, hint, pinButton, tapPin, setLock, storedLock, clickLink }
+}
+
+async function settingAPin(page, { isDialogOpen, inDialog, problem, libraryMessage, pinRecord, fieldLabel, hint, pinButton, tapPin }) {
     page.check('the library offers to add a PIN', await pinButton(), 'Add a PIN')
     await page.evaluate(`document.querySelector('.pin-button').click()`)
     await pause(400)
@@ -100,8 +104,10 @@ export default async function check(page, { url }) {
     const record = await pinRecord()
 
     page.check('only a salted hash is kept', record.includes('"hash"') && record.includes('"salt"') && !record.includes('1234'), true)
+}
 
-    // Erasing the profile's saves and progress asks for the PIN again; erasing only the games, everyone's, does not.
+// Erasing the profile's saves and progress asks for the PIN again; erasing only the games, everyone's, does not.
+async function erasingAsksForThePin(page, { isDialogOpen, inDialog, libraryMessage, hint, clickLink }) {
     await clickLink('Erase your games and saves…')
     await page.clickButton('Erase the games, the saves and the progress', '.button.danger')
     await pause(400)
@@ -122,8 +128,10 @@ export default async function check(page, { url }) {
     await pause(400)
     await typePin(page, '1234')
     page.check('with the PIN, it is erased', await libraryMessage(), 'Every game in your library was erased, with your saves and progress.')
+}
 
-    // At startup, a profile with a PIN never opens without it.
+// At startup, a profile with a PIN never opens without it.
+async function startupAsksForThePin(page, { hint }) {
     await page.reload()
     await page.waitFor('.pin-dialog[open]')
     page.check('a restart asks for the PIN of the last profile', await hint(), 'Enter it to play as Pascal.')
@@ -144,8 +152,10 @@ export default async function check(page, { url }) {
     })()`),
         ['Protected by a PIN', true],
     )
+}
 
-    // Another profile, without a PIN, opens directly; Pascal's wrong PINs end in waits that grow.
+// Another profile, without a PIN, opens directly; Pascal's wrong PINs end in waits that grow.
+async function wrongPinsWaitLonger(page, { isDialogOpen, problem, profileButton, tapPin, setLock, storedLock }) {
     await page.evaluate(`document.querySelector('.new-profile .text-input').focus()`)
     await page.typeText('Alex')
     await page.evaluate(`document.querySelector('.new-profile button[type=submit]').click()`)
@@ -204,8 +214,10 @@ export default async function check(page, { url }) {
     await tapPin('1234')
     page.check('the right PIN opens the profile', await profileButton(), 'Pascal · Switch profile')
     page.check('and starts the count again', [(await storedLock()).failures, (await storedLock()).waitUntil], [0, 0])
+}
 
-    // Renaming or removing a profile with a PIN asks for it; one without does not.
+// Renaming or removing a profile with a PIN asks for it; one without does not.
+async function profileActionsAskForThePin(page, { isDialogOpen, clickLink }) {
     await switchProfile(page)
     await clickLink('Rename', 0)
     page.check('renaming Pascal asks for the PIN', await isDialogOpen(), true)
@@ -226,8 +238,10 @@ export default async function check(page, { url }) {
     )
     await page.clickButton('Cancel', '.confirmation .button')
     await pause(200)
+}
 
-    // Storage that refuses to keep the PIN says so, and the dialog is not stuck.
+// Storage that refuses to keep the PIN says so, and the dialog is not stuck.
+async function storageRefusingThePin(page, { problem, profileButton }) {
     await playProfile(page, 'Pascal')
     await page.evaluate(`(() => {
     window.realSetItem = Storage.prototype.setItem
@@ -250,8 +264,10 @@ export default async function check(page, { url }) {
     await page.evaluate(`Storage.prototype.setItem = window.realSetItem`)
     await typePin(page, '1234')
     page.check('storage back, the PIN opens the profile', await profileButton(), 'Pascal · Switch profile')
+}
 
-    // Removing the PIN asks for the current one.
+// Removing the PIN asks for the current one.
+async function changingAndRemovingThePin(page, { isDialogOpen, problem, profileButton, libraryMessage, pinRecord, fieldLabel, hint, pinButton }) {
     await page.evaluate(`document.querySelector('.pin-button').click()`)
     await pause(400)
     page.check(
@@ -291,8 +307,10 @@ export default async function check(page, { url }) {
     await switchProfile(page)
     await playProfile(page, 'Pascal')
     page.check('Pascal opens directly again', [await isDialogOpen(), await profileButton()], [false, 'Pascal · Switch profile'])
+}
 
-    // On a phone, the digits fit, are large enough to tap, and the system's keyboard does not cover them.
+// On a phone, the digits fit, are large enough to tap, and the system's keyboard does not cover them.
+async function pinOnAPhone(page) {
     await page.send('Emulation.setDeviceMetricsOverride', { width: 375, height: 700, deviceScaleFactor: 1, mobile: true })
     await page.send('Emulation.setTouchEmulationEnabled', { enabled: true, maxTouchPoints: 5 })
     await page.evaluate(`document.querySelector('.pin-button').click()`)
@@ -313,4 +331,18 @@ export default async function check(page, { url }) {
         [true, 'none'],
     )
     await page.screenshot('pin-phone')
+}
+
+export default async function check(page, { url }) {
+    const dialog = pinDialog(page)
+
+    await createProfile(page, url, 'Pascal')
+    await settingAPin(page, dialog)
+    await erasingAsksForThePin(page, dialog)
+    await startupAsksForThePin(page, dialog)
+    await wrongPinsWaitLonger(page, dialog)
+    await profileActionsAskForThePin(page, dialog)
+    await storageRefusingThePin(page, dialog)
+    await changingAndRemovingThePin(page, dialog)
+    await pinOnAPhone(page)
 }

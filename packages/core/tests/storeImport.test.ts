@@ -167,137 +167,137 @@ describe('storeImport', () => {
         expect(() => storeImport(importLines(['[set: Nowhere = Yes]']), newProject(), { fileName: null }, environment)).toThrow('Nowhere')
         expect(() => storeImport(importLines(['[move: marie]', 'Text.']), newProject(), { fileName: null }, environment)).toThrow('move')
     })
+})
 
-    describe('registry', () => {
-        const story = [
-            '[bg: rooftop] [music: calm]',
-            '[enter: marie left]',
-            '— Marie: Hi. [marie: smile]',
-            '[marie: sad]',
-            '[exit: Marie] [music: stop]',
-            '— Jules: Bye. [wait: 1] [sound: Door]',
-        ]
+describe('storeImport registry', () => {
+    const story = [
+        '[bg: rooftop] [music: calm]',
+        '[enter: marie left]',
+        '— Marie: Hi. [marie: smile]',
+        '[marie: sad]',
+        '[exit: Marie] [music: stop]',
+        '— Jules: Bye. [wait: 1] [sound: Door]',
+    ]
 
-        it('creates the characters, expressions, backgrounds, music and sounds the text uses, and reports them', () => {
-            const stored = storeImport(importLines(story), newProject(), { fileName: null }, countingEnvironment({ date: NOW }))
+    it('creates the characters, expressions, backgrounds, music and sounds the text uses, and reports them', () => {
+        const stored = storeImport(importLines(story), newProject(), { fileName: null }, countingEnvironment({ date: NOW }))
 
-            expect(stored.project.characters.map(character => character.name)).toEqual(['Marie', 'Jules'])
-            expect(named(stored.project.characters, 'Marie').expressions.map(expression => expression.name)).toEqual(['normal', 'smile', 'sad'])
-            expect(named(stored.project.characters, 'Jules').expressions).toEqual([])
-            expect(stored.project.backgrounds.map(background => background.name)).toEqual(['rooftop'])
-            expect(stored.project.music.map(track => track.name)).toEqual(['calm'])
-            expect(stored.project.sounds.map(sound => sound.name)).toEqual(['Door'])
+        expect(stored.project.characters.map(character => character.name)).toEqual(['Marie', 'Jules'])
+        expect(named(stored.project.characters, 'Marie').expressions.map(expression => expression.name)).toEqual(['normal', 'smile', 'sad'])
+        expect(named(stored.project.characters, 'Jules').expressions).toEqual([])
+        expect(stored.project.backgrounds.map(background => background.name)).toEqual(['rooftop'])
+        expect(stored.project.music.map(track => track.name)).toEqual(['calm'])
+        expect(stored.project.sounds.map(sound => sound.name)).toEqual(['Door'])
 
-            expect(stored.created).toEqual({
-                characters: ['Marie', 'Jules'],
-                expressions: [
-                    { character: 'Marie', expression: 'normal' },
-                    { character: 'Marie', expression: 'smile' },
-                    { character: 'Marie', expression: 'sad' },
-                ],
-                backgrounds: ['rooftop'],
-                music: ['calm'],
-                sounds: ['Door'],
-                illustrations: [],
-                videos: [],
-            })
+        expect(stored.created).toEqual({
+            characters: ['Marie', 'Jules'],
+            expressions: [
+                { character: 'Marie', expression: 'normal' },
+                { character: 'Marie', expression: 'smile' },
+                { character: 'Marie', expression: 'sad' },
+            ],
+            backgrounds: ['rooftop'],
+            music: ['calm'],
+            sounds: ['Door'],
+            illustrations: [],
+            videos: [],
         })
+    })
 
-        it('stores speakers and stage directives by identifier', () => {
-            const stored = storeImport(importLines(story), newProject(), { fileName: null }, countingEnvironment({ date: NOW }))
-            const marie = named(stored.project.characters, 'Marie')
-            const jules = named(stored.project.characters, 'Jules')
-            const [normal, smile, sad] = marie.expressions
-            const [hi, bye] = nodesOfType(required(stored.chapters[0]), 'page')
+    it('stores speakers and stage directives by identifier', () => {
+        const stored = storeImport(importLines(story), newProject(), { fileName: null }, countingEnvironment({ date: NOW }))
+        const marie = named(stored.project.characters, 'Marie')
+        const jules = named(stored.project.characters, 'Jules')
+        const [normal, smile, sad] = marie.expressions
+        const [hi, bye] = nodesOfType(required(stored.chapters[0]), 'page')
 
-            expect(hi).toMatchObject({
-                speakerId: marie.id,
-                commandsBefore: [
-                    { type: 'background', backgroundId: named(stored.project.backgrounds, 'rooftop').id },
-                    { type: 'music', musicId: named(stored.project.music, 'calm').id },
-                    {
-                        type: 'enter',
-                        characterId: marie.id,
-                        expressionId: normal?.id,
-                        placement: { type: 'preset', presetId: 'position-left' },
-                        facing: null,
-                        animation: { kind: null, durationMs: null, wait: false },
-                    },
-                ],
-                inlineCommands: [{ offset: 3, type: 'expression', characterId: marie.id, expressionId: smile?.id }],
-            })
-            expect(bye).toMatchObject({
-                speakerId: jules.id,
-                commandsBefore: [
-                    { type: 'expression', characterId: marie.id, expressionId: sad?.id },
-                    { type: 'exit', characterId: marie.id, animation: { kind: null, durationMs: null, wait: false } },
-                    { type: 'music', musicId: null },
-                ],
-                inlineCommands: [
-                    { offset: 4, type: 'wait', seconds: 1 },
-                    { offset: 4, type: 'sound', soundId: named(stored.project.sounds, 'Door').id },
-                ],
-            })
-        })
-
-        it('reuses what the project already has, ignoring case', () => {
-            const environment = countingEnvironment({ date: NOW })
-            const first = storeImport(
-                importLines(story),
-                createProject({ name: 'Rain City', locale: 'en' }, environment),
-                { fileName: null },
-                environment,
-            )
-            const second = storeImport(
-                importLines(['[bg: Rooftop]', '[enter: MARIE smile]', 'marie said nothing.']),
-                first.project,
-                { fileName: null },
-                environment,
-            )
-
-            expect(second.project.characters).toEqual(first.project.characters)
-            expect(second.project.backgrounds).toEqual(first.project.backgrounds)
-            expect(second.created).toEqual({
-                characters: [],
-                expressions: [],
-                backgrounds: [],
-                music: [],
-                sounds: [],
-                illustrations: [],
-                videos: [],
-            })
-        })
-
-        it('stores positions as presets, exact percentages, or automatic placement', () => {
-            const stored = storeImport(
-                importLines(['[enter: marie] [enter: jules 35% facing-left slide-from-right 1s wait]', '[move: marie far-right instant]', 'Text.']),
-                newProject(),
-                { fileName: null },
-                countingEnvironment({ date: NOW }),
-            )
-            const [text] = nodesOfType(required(stored.chapters[0]), 'page')
-
-            expect(text?.commandsBefore).toMatchObject([
-                { type: 'enter', placement: { type: 'auto' }, facing: null },
+        expect(hi).toMatchObject({
+            speakerId: marie.id,
+            commandsBefore: [
+                { type: 'background', backgroundId: named(stored.project.backgrounds, 'rooftop').id },
+                { type: 'music', musicId: named(stored.project.music, 'calm').id },
                 {
                     type: 'enter',
-                    placement: { type: 'exact', x: 35 },
-                    facing: 'left',
-                    animation: { kind: 'slide-from-right', durationMs: 1000, wait: true },
+                    characterId: marie.id,
+                    expressionId: normal?.id,
+                    placement: { type: 'preset', presetId: 'position-left' },
+                    facing: null,
+                    animation: { kind: null, durationMs: null, wait: false },
                 },
-                {
-                    type: 'move',
-                    placement: { type: 'preset', presetId: 'position-far-right' },
-                    animation: { kind: 'instant', durationMs: null, wait: false },
-                },
-            ])
+            ],
+            inlineCommands: [{ offset: 3, type: 'expression', characterId: marie.id, expressionId: smile?.id }],
         })
-
-        it('gives new characters no drawn facing, so that they are never mirrored until the author says which way they look', () => {
-            const stored = storeImport(importLines(['— Marie: Hi.']), newProject(), { fileName: null }, countingEnvironment({ date: NOW }))
-
-            expect(stored.project.characters[0]?.drawnFacing).toBeNull()
+        expect(bye).toMatchObject({
+            speakerId: jules.id,
+            commandsBefore: [
+                { type: 'expression', characterId: marie.id, expressionId: sad?.id },
+                { type: 'exit', characterId: marie.id, animation: { kind: null, durationMs: null, wait: false } },
+                { type: 'music', musicId: null },
+            ],
+            inlineCommands: [
+                { offset: 4, type: 'wait', seconds: 1 },
+                { offset: 4, type: 'sound', soundId: named(stored.project.sounds, 'Door').id },
+            ],
         })
+    })
+
+    it('reuses what the project already has, ignoring case', () => {
+        const environment = countingEnvironment({ date: NOW })
+        const first = storeImport(
+            importLines(story),
+            createProject({ name: 'Rain City', locale: 'en' }, environment),
+            { fileName: null },
+            environment,
+        )
+        const second = storeImport(
+            importLines(['[bg: Rooftop]', '[enter: MARIE smile]', 'marie said nothing.']),
+            first.project,
+            { fileName: null },
+            environment,
+        )
+
+        expect(second.project.characters).toEqual(first.project.characters)
+        expect(second.project.backgrounds).toEqual(first.project.backgrounds)
+        expect(second.created).toEqual({
+            characters: [],
+            expressions: [],
+            backgrounds: [],
+            music: [],
+            sounds: [],
+            illustrations: [],
+            videos: [],
+        })
+    })
+
+    it('stores positions as presets, exact percentages, or automatic placement', () => {
+        const stored = storeImport(
+            importLines(['[enter: marie] [enter: jules 35% facing-left slide-from-right 1s wait]', '[move: marie far-right instant]', 'Text.']),
+            newProject(),
+            { fileName: null },
+            countingEnvironment({ date: NOW }),
+        )
+        const [text] = nodesOfType(required(stored.chapters[0]), 'page')
+
+        expect(text?.commandsBefore).toMatchObject([
+            { type: 'enter', placement: { type: 'auto' }, facing: null },
+            {
+                type: 'enter',
+                placement: { type: 'exact', x: 35 },
+                facing: 'left',
+                animation: { kind: 'slide-from-right', durationMs: 1000, wait: true },
+            },
+            {
+                type: 'move',
+                placement: { type: 'preset', presetId: 'position-far-right' },
+                animation: { kind: 'instant', durationMs: null, wait: false },
+            },
+        ])
+    })
+
+    it('gives new characters no drawn facing, so that they are never mirrored until the author says which way they look', () => {
+        const stored = storeImport(importLines(['— Marie: Hi.']), newProject(), { fileName: null }, countingEnvironment({ date: NOW }))
+
+        expect(stored.project.characters[0]?.drawnFacing).toBeNull()
     })
 })
 

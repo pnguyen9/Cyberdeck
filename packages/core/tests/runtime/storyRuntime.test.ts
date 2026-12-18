@@ -72,6 +72,42 @@ describe('StoryRuntime', () => {
         expect(runtime.snapshot.step).toEqual({ type: 'end', endingId: null })
     })
 
+    it('passes by the chapters whose condition does not hold', () => {
+        const story = [
+            '# Prologue', '[choice: Route]', '> Follow Marie = Marie', '> Follow Jules = Jules',
+            "# Marie's route", '[only if: Route is Marie]', 'The library.',
+            "# Jules's route", '[only if: Route is Jules]', 'The rooftop.',
+            '# Epilogue', 'The end.',
+        ]
+
+        expect(playThrough(story, ['Follow Jules'])).toEqual(['> Follow Jules', 'The rooftop.', 'The end.'])
+        expect(playThrough(story, ['Follow Marie'])).toEqual(['> Follow Marie', 'The library.', 'The end.'])
+    })
+
+    it('plays chapters in order', () => {
+        expect(playThrough(['# One', 'First chapter.', '# Two', 'Second chapter.'])).toEqual(['First chapter.', 'Second chapter.'])
+    })
+
+    it('stops a story that loops without showing anything', () => {
+        const runtime = new StoryRuntime(storyFromText(['[loop]', '[remember: Nothing]', '[end]']))
+
+        expect(() => runtime.start(0)).toThrow(new RuntimeError('storyLoops'))
+    })
+
+    it('replaces the snapshot instead of changing it, so interfaces can compare them', () => {
+        const runtime = new StoryRuntime(storyFromText(['[enter: marie center]', '— Marie: One.', '[marie: sad]', '— Marie: Two.']))
+
+        runtime.start(0)
+        const firstSnapshot = runtime.snapshot
+
+        runtime.next()
+
+        expect(runtime.snapshot).not.toBe(firstSnapshot)
+        expect(firstSnapshot.stage.characters[0]?.expressionId).not.toBe(runtime.snapshot.stage.characters[0]?.expressionId)
+    })
+})
+
+describe('StoryRuntime decisions', () => {
     it('plays the branch of the option picked', () => {
         const story = [
             '[choice: Answer]',
@@ -151,6 +187,21 @@ describe('StoryRuntime', () => {
         expect(playThrough(story)).toEqual(['The letter only.'])
     })
 
+    it('reads decisions from a downloaded game whatever their identifiers', () => {
+        const story = storyFromText(['[choice: Answer]', '> Yes', '> No', '[if: Answer is A]', 'Yes.', '[end]', 'End.'])
+        const decision = required(story.project.decisions[0])
+        const renamed = JSON.parse(JSON.stringify(story).replaceAll(decision.id, 'constructor'))
+        const runtime = new StoryRuntime({ ...renamed, assetUrls: new Map() })
+
+        expect(() => runtime.start(0)).not.toThrow()
+        const step = runtime.snapshot.step
+
+        runtime.choose(step.type === 'choice' ? required(step.choice.options[0]).id : '')
+        expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('Yes.')
+    })
+})
+
+describe('StoryRuntime loops and option conditions', () => {
     const HUB = [
         '[loop]',
         '[choice: Where]',
@@ -265,7 +316,9 @@ describe('StoryRuntime', () => {
 
         expect(next.type === 'choice' && next.choice.options.map(option => option.text)).toEqual(['The library', 'The park', 'Go home'])
     })
+})
 
+describe('StoryRuntime scenes', () => {
     const SCENES = [
         '# Hallway',
         'Footsteps.',
@@ -316,19 +369,9 @@ describe('StoryRuntime', () => {
         }
         expect(texts).toEqual(['A shrug.', 'Anyway.', 'Stop right there.'])
     })
+})
 
-    it('passes by the chapters whose condition does not hold', () => {
-        const story = [
-            '# Prologue', '[choice: Route]', '> Follow Marie = Marie', '> Follow Jules = Jules',
-            "# Marie's route", '[only if: Route is Marie]', 'The library.',
-            "# Jules's route", '[only if: Route is Jules]', 'The rooftop.',
-            '# Epilogue', 'The end.',
-        ]
-
-        expect(playThrough(story, ['Follow Jules'])).toEqual(['> Follow Jules', 'The rooftop.', 'The end.'])
-        expect(playThrough(story, ['Follow Marie'])).toEqual(['> Follow Marie', 'The library.', 'The end.'])
-    })
-
+describe('StoryRuntime cues', () => {
     it('hands the sounds, shakes and flashes reached going forward to the interface, and none when coming back', () => {
         const story = storyFromText(['[sound: Door] [shake]', 'Someone came in.', 'Then [sound: Steps] footsteps. [flash: red]', 'Silence.'])
         const runtime = new StoryRuntime(story)
@@ -350,7 +393,9 @@ describe('StoryRuntime', () => {
         runtime.restoreState(runtime.exportState())
         expect(names(runtime.takeCues())).toEqual([])
     })
+})
 
+describe('StoryRuntime full-screen text', () => {
     it('piles up the pages of full-screen text, until cleared or the screen is full, and back in a box', () => {
         const story = storyFromText([
             '[text: full]',
@@ -406,30 +451,9 @@ describe('StoryRuntime', () => {
         live.next()
         expect(live.screenfulPages().map(page => page.text)).toEqual(['After.'])
     })
+})
 
-    it('reads decisions from a downloaded game whatever their identifiers', () => {
-        const story = storyFromText(['[choice: Answer]', '> Yes', '> No', '[if: Answer is A]', 'Yes.', '[end]', 'End.'])
-        const decision = required(story.project.decisions[0])
-        const renamed = JSON.parse(JSON.stringify(story).replaceAll(decision.id, 'constructor'))
-        const runtime = new StoryRuntime({ ...renamed, assetUrls: new Map() })
-
-        expect(() => runtime.start(0)).not.toThrow()
-        const step = runtime.snapshot.step
-
-        runtime.choose(step.type === 'choice' ? required(step.choice.options[0]).id : '')
-        expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('Yes.')
-    })
-
-    it('plays chapters in order', () => {
-        expect(playThrough(['# One', 'First chapter.', '# Two', 'Second chapter.'])).toEqual(['First chapter.', 'Second chapter.'])
-    })
-
-    it('stops a story that loops without showing anything', () => {
-        const runtime = new StoryRuntime(storyFromText(['[loop]', '[remember: Nothing]', '[end]']))
-
-        expect(() => runtime.start(0)).toThrow(new RuntimeError('storyLoops'))
-    })
-
+describe('StoryRuntime stage', () => {
     it('sets the stage before showing a page, including directives with no page of their own', () => {
         const story = storyFromText(['[bg: classroom]', '[remember: Visit]', '[enter: marie left]', '— Marie: Hi.'])
         const runtime = new StoryRuntime(story)
@@ -462,100 +486,88 @@ describe('StoryRuntime', () => {
         runtime.next()
         expect(expression()).toBe('panicked')
     })
+})
 
-    describe('going back', () => {
-        const currentText = (runtime: StoryRuntime) => {
-            const step = runtime.snapshot.step
+describe('StoryRuntime going back', () => {
+    const currentText = (runtime: StoryRuntime) => {
+        const step = runtime.snapshot.step
 
-            return step.type === 'page' ? step.page.text : step.type
-        }
+        return step.type === 'page' ? step.page.text : step.type
+    }
 
-        it('returns to the previous page, with the stage as it was when that page appeared', () => {
-            const story = storyFromText(['[bg: street]', 'One.', '[bg: rooftop] [enter: marie left]', 'Two.'])
-            const runtime = new StoryRuntime(story)
-
-            runtime.start(0)
-            runtime.next()
-            expect(stageByName(story, runtime).background).toBe('rooftop')
-
-            runtime.back()
-            expect(currentText(runtime)).toBe('One.')
-            expect(stageByName(story, runtime)).toEqual({ background: 'street', characters: [] })
-        })
-
-        it('cannot go back from the first page', () => {
-            const runtime = new StoryRuntime(storyFromText(['One.', 'Two.']))
-
-            runtime.start(0)
-            expect(runtime.canGoBack).toBe(false)
-            runtime.back()
-            expect(currentText(runtime)).toBe('One.')
-
-            runtime.next()
-            expect(runtime.canGoBack).toBe(true)
-        })
-
-        it('goes back from the end to the last page', () => {
-            const runtime = new StoryRuntime(storyFromText(['Only page.']))
-
-            runtime.start(0)
-            runtime.next()
-            expect(runtime.snapshot.step.type).toBe('end')
-            runtime.back()
-            expect(currentText(runtime)).toBe('Only page.')
-        })
-
-        it('undoes a choice, so that another option can be picked', () => {
-            const runtime = new StoryRuntime(
-                storyFromText(['[choice: Answer]', '> Yes', '> No', '[if: Answer is A]', 'Yes branch.', '[else]', 'No branch.', '[end]']),
-            )
-
-            runtime.start(0)
-            const choiceStep = runtime.snapshot.step
-
-            if (choiceStep.type !== 'choice') {
-                throw new Error('Expected a choice')
-            }
-            const [yes, no] = choiceStep.choice.options
-
-            runtime.choose(required(yes).id)
-            expect(currentText(runtime)).toBe('Yes branch.')
-
-            runtime.back()
-            expect(runtime.snapshot.step.type).toBe('choice')
-            expect(runtime.snapshot.decisions).toEqual({})
-
-            runtime.choose(required(no).id)
-            expect(currentText(runtime)).toBe('No branch.')
-        })
-
-        it('replays the same pages when moving forward again, inline directives included', () => {
-            const story = storyFromText(['[enter: marie]', '— Marie: Oh. [marie: sad] No.', 'After.'])
-            const runtime = new StoryRuntime(story)
-            const expression = () => stageByName(story, runtime).characters[0]?.expression
-
-            runtime.start(0)
-            runtime.next()
-            runtime.back()
-            expect(expression()).toBe('normal')
-
-            runtime.reachOffset(Number.POSITIVE_INFINITY)
-            expect(expression()).toBe('sad')
-            runtime.next()
-            expect(currentText(runtime)).toBe('After.')
-        })
-    })
-
-    it('replaces the snapshot instead of changing it, so interfaces can compare them', () => {
-        const runtime = new StoryRuntime(storyFromText(['[enter: marie center]', '— Marie: One.', '[marie: sad]', '— Marie: Two.']))
+    it('returns to the previous page, with the stage as it was when that page appeared', () => {
+        const story = storyFromText(['[bg: street]', 'One.', '[bg: rooftop] [enter: marie left]', 'Two.'])
+        const runtime = new StoryRuntime(story)
 
         runtime.start(0)
-        const firstSnapshot = runtime.snapshot
+        runtime.next()
+        expect(stageByName(story, runtime).background).toBe('rooftop')
+
+        runtime.back()
+        expect(currentText(runtime)).toBe('One.')
+        expect(stageByName(story, runtime)).toEqual({ background: 'street', characters: [] })
+    })
+
+    it('cannot go back from the first page', () => {
+        const runtime = new StoryRuntime(storyFromText(['One.', 'Two.']))
+
+        runtime.start(0)
+        expect(runtime.canGoBack).toBe(false)
+        runtime.back()
+        expect(currentText(runtime)).toBe('One.')
 
         runtime.next()
+        expect(runtime.canGoBack).toBe(true)
+    })
 
-        expect(runtime.snapshot).not.toBe(firstSnapshot)
-        expect(firstSnapshot.stage.characters[0]?.expressionId).not.toBe(runtime.snapshot.stage.characters[0]?.expressionId)
+    it('goes back from the end to the last page', () => {
+        const runtime = new StoryRuntime(storyFromText(['Only page.']))
+
+        runtime.start(0)
+        runtime.next()
+        expect(runtime.snapshot.step.type).toBe('end')
+        runtime.back()
+        expect(currentText(runtime)).toBe('Only page.')
+    })
+
+    it('undoes a choice, so that another option can be picked', () => {
+        const runtime = new StoryRuntime(
+            storyFromText(['[choice: Answer]', '> Yes', '> No', '[if: Answer is A]', 'Yes branch.', '[else]', 'No branch.', '[end]']),
+        )
+
+        runtime.start(0)
+        const choiceStep = runtime.snapshot.step
+
+        if (choiceStep.type !== 'choice') {
+            throw new Error('Expected a choice')
+        }
+        const [yes, no] = choiceStep.choice.options
+
+        runtime.choose(required(yes).id)
+        expect(currentText(runtime)).toBe('Yes branch.')
+
+        runtime.back()
+        expect(runtime.snapshot.step.type).toBe('choice')
+        expect(runtime.snapshot.decisions).toEqual({})
+
+        runtime.choose(required(no).id)
+        expect(currentText(runtime)).toBe('No branch.')
+    })
+
+    it('replays the same pages when moving forward again, inline directives included', () => {
+        const story = storyFromText(['[enter: marie]', '— Marie: Oh. [marie: sad] No.', 'After.'])
+        const runtime = new StoryRuntime(story)
+        const expression = () => stageByName(story, runtime).characters[0]?.expression
+
+        runtime.start(0)
+        runtime.next()
+        runtime.back()
+        expect(expression()).toBe('normal')
+
+        runtime.reachOffset(Number.POSITIVE_INFINITY)
+        expect(expression()).toBe('sad')
+        runtime.next()
+        expect(currentText(runtime)).toBe('After.')
     })
 })
 

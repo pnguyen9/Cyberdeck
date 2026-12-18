@@ -365,6 +365,37 @@ describe('the map', () => {
         expect(map.nodes.filter(node => node.type === 'point').map(node => node.decisionName).sort()).toEqual(['Door', 'Hat', 'Mood'])
     })
 
+    it('lays points out left to right, lanes per option, endings last', () => {
+        const story = storyFromText(STORY)
+        let progress = play(story, emptyProgress(story), ['Smile', 'Red hat', 'Open'])
+
+        progress = play(story, progress, ['Frown', 'Blue hat', 'Leave'])
+        const map = layOutProgressMap(progress, story)
+
+        const shown = map.nodes.map(node => {
+            const place = `@${String(node.column)},${String(node.row)}`
+
+            if (node.type !== 'point') return `end ${node.endingName ?? '(plain)'} ${place}`
+            const options = node.options.map(option => `${option.text}${option.isTaken ? '' : '?'}`)
+
+            return `${node.decisionName} ${place} [${options.join(', ')}]`
+        })
+
+        expect(shown).toEqual([
+            'Mood @0,0 [Smile, Frown]',
+            'Hat @1,0 [Red hat, Blue hat?]',
+            'Door @2,0 [Open, Leave?]',
+            'Hat @1,1 [Red hat?, Blue hat]',
+            'Door @2,1 [Open?, Leave]',
+            'end Party @3,0',
+            'end (plain) @3,1',
+        ])
+        expect(map.edges).toHaveLength(6)
+        expect([map.endingsReached, map.endingsTotal]).toEqual([1, 2])
+    })
+})
+
+describe('the map of what was played', () => {
     it('joins paths that reach a choice with different stages, and keeps points recorded with the stage', () => {
         const lines = [
             '[choice: Way]',
@@ -451,35 +482,6 @@ describe('the map', () => {
         const point = layOutProgressMap(progress, story).nodes.find(node => node.type === 'point')
 
         expect(point?.type === 'point' ? point.options.map(option => option.text) : null).toEqual(['Ten', 'Everything: 1,000.00 dollars'])
-    })
-
-    it('lays points out left to right, lanes per option, endings last', () => {
-        const story = storyFromText(STORY)
-        let progress = play(story, emptyProgress(story), ['Smile', 'Red hat', 'Open'])
-
-        progress = play(story, progress, ['Frown', 'Blue hat', 'Leave'])
-        const map = layOutProgressMap(progress, story)
-
-        const shown = map.nodes.map(node => {
-            const place = `@${String(node.column)},${String(node.row)}`
-
-            if (node.type !== 'point') return `end ${node.endingName ?? '(plain)'} ${place}`
-            const options = node.options.map(option => `${option.text}${option.isTaken ? '' : '?'}`)
-
-            return `${node.decisionName} ${place} [${options.join(', ')}]`
-        })
-
-        expect(shown).toEqual([
-            'Mood @0,0 [Smile, Frown]',
-            'Hat @1,0 [Red hat, Blue hat?]',
-            'Door @2,0 [Open, Leave?]',
-            'Hat @1,1 [Red hat?, Blue hat]',
-            'Door @2,1 [Open?, Leave]',
-            'end Party @3,0',
-            'end (plain) @3,1',
-        ])
-        expect(map.edges).toHaveLength(6)
-        expect([map.endingsReached, map.endingsTotal]).toEqual([1, 2])
     })
 })
 

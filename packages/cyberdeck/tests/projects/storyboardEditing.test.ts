@@ -68,6 +68,20 @@ describe('storyboard editing', () => {
         expect(editing.editing.value?.text).toBe(NEW_BLOCK)
     })
 
+    it('edits a choice from the graph with a new option, in the grid', async () => {
+        const storyboard = await storyboardOver('# One\n[choice: Door]\n> Left\n> Right')
+        const { editing, board, context } = storyboard
+        const choice = storyboard.nodes().find(node => node.type === 'choice')
+
+        board.view.value = 'graph'
+        editing.addOptionFromGraph(context.chapters.value[0]?.id ?? '', choice?.id ?? '')
+        await settle()
+        expect(board.view.value).toBe('grid')
+        expect(editing.editing.value?.text.endsWith('\n> ')).toBe(true)
+    })
+})
+
+describe('storyboard editing with changes waiting', () => {
     it('opens another card at once when nothing changed, and asks first when something did', async () => {
         const storyboard = await editingPage('Hello.')
         const { editing, board } = storyboard
@@ -143,7 +157,9 @@ describe('storyboard editing', () => {
         expect(again.editing.editing.value).toBeNull()
         expect(again.board.focusedId.value).toBe(again.idOf('Hello.'))
     })
+})
 
+describe('storyboard editing in the Text view', () => {
     it('keeps the Text view open on the whole chapter, and reverts its changes in place', async () => {
         const storyboard = await storyboardOver(STORY)
         const { editing } = storyboard
@@ -205,7 +221,9 @@ describe('storyboard editing', () => {
         await settle()
         expect(unchanged.editing.editing.value).toBeNull()
     })
+})
 
+describe('storyboard editing, going up or away', () => {
     it('goes up to the story, asking first when there are changes', async () => {
         const storyboard = await editingPage('Hello.')
         const { editing, board } = storyboard
@@ -253,17 +271,5 @@ describe('storyboard editing', () => {
         textView.editing.askBeforeLeaving(() => left.push('text'))
         expect(textView.editing.pending.value?.question).toBe(textView.text.unsavedText)
         expect(left).toEqual(['unchanged', 'page'])
-    })
-
-    it('edits a choice from the graph with a new option, in the grid', async () => {
-        const storyboard = await storyboardOver('# One\n[choice: Door]\n> Left\n> Right')
-        const { editing, board, context } = storyboard
-        const choice = storyboard.nodes().find(node => node.type === 'choice')
-
-        board.view.value = 'graph'
-        editing.addOptionFromGraph(context.chapters.value[0]?.id ?? '', choice?.id ?? '')
-        await settle()
-        expect(board.view.value).toBe('grid')
-        expect(editing.editing.value?.text.endsWith('\n> ')).toBe(true)
     })
 })

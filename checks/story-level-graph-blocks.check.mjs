@@ -17,7 +17,7 @@ Marie smiles.
 # Epilogue
 The end.`
 
-export default async function check(page, { url }) {
+async function anImportLandsOnTheStory(page, url) {
     await createProjectWithStory(page, url, 'Routes', STORY)
     await page.waitFor('.story-level')
     page.check(
@@ -25,8 +25,10 @@ export default async function check(page, { url }) {
         await page.evaluate(`[...document.querySelectorAll('.story-level .chapter .title')].map(title => title.textContent)`),
         ['Prologue', 'Marie, one', 'Marie, two', 'Epilogue'],
     )
+}
 
-    // A route: two chapters under one condition, written once.
+// A route: two chapters under one condition, written once.
+async function aRouteWrittenOnce(page) {
     await focusStoryCard(page, 'Marie, one')
     await page.setValue('.story-level .condition input', 'Pairing is Marie')
     await pause(300)
@@ -53,8 +55,10 @@ export default async function check(page, { url }) {
         'Played only if Pairing is Jules',
     )
     await page.screenshot('story')
+}
 
-    // A chapter removed from the keyboard, and put back.
+// A chapter removed from the keyboard, and put back.
+async function aChapterRemovedAndPutBack(page) {
     const titles = `[...document.querySelectorAll('.story-level .chapter:not(.scene) .title')].map(title => title.textContent)`
 
     await focusStoryCard(page, 'Epilogue')
@@ -78,8 +82,10 @@ export default async function check(page, { url }) {
     await page.press('z', { ctrl: true })
     await pause(500)
     page.check('and Ctrl+Z on the story puts it back', await page.evaluate(titles), ['Prologue', 'Marie, one', 'Marie, two', 'Epilogue'])
+}
 
-    // Into a chapter, a new block, then its own text edited from the keyboard.
+// Into a chapter, a new block, then its own text edited from the keyboard.
+async function aNewBlockEdited(page) {
     await focusStoryCard(page, 'Epilogue')
     await page.press('Enter')
     await page.waitFor('.grid')
@@ -107,8 +113,10 @@ export default async function check(page, { url }) {
         (await page.evaluate(`document.querySelector('.edit textarea')?.value`))?.startsWith('[if: Trust >= 2]\nTrusted.\n[else]'),
         true,
     )
+}
 
-    // Beside a tag, Alt+← steps into it.
+// Beside a tag, Alt+← steps into it.
+async function steppingIntoATag(page) {
     await page.evaluate(`(() => {
     const field = document.querySelector('.edit textarea')
     field.focus()
@@ -130,8 +138,10 @@ export default async function check(page, { url }) {
     )
     await page.press('Escape')
     await pause(300)
+}
 
-    // The graph of the whole story, and an option added from it.
+// The graph of the whole story, and an option added from it.
+async function theGraph(page) {
     await page.clickButton('Graph', '.view-switch .button')
     await page.waitFor('.graph-view')
     await pause(400)
@@ -176,7 +186,9 @@ export default async function check(page, { url }) {
     )
     await page.press('Escape')
     await pause(300)
+}
 
+async function theIndexByValue(page) {
     await page.clickButton('Index', '.tab')
     await page.waitFor('.index')
     await page.setValue('.index .filter input', 'Jule')
@@ -187,8 +199,10 @@ export default async function check(page, { url }) {
         ['Pairing · value Jules'],
     )
     await page.screenshot('index')
+}
 
-    // The preview's state of the story.
+// The preview's state of the story.
+async function thePreviewState(page) {
     await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport')
     await pause(800)
@@ -207,4 +221,15 @@ export default async function check(page, { url }) {
         ['Pairing=none', 'Trust=0'],
     )
     await page.screenshot('state')
+}
+
+export default async function check(page, { url }) {
+    await anImportLandsOnTheStory(page, url)
+    await aRouteWrittenOnce(page)
+    await aChapterRemovedAndPutBack(page)
+    await aNewBlockEdited(page)
+    await steppingIntoATag(page)
+    await theGraph(page)
+    await theIndexByValue(page)
+    await thePreviewState(page)
 }

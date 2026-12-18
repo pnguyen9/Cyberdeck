@@ -123,7 +123,9 @@ describe('counters', () => {
         runtime.choose(required(required(choice).options[1]).id)
         expect(runtime.snapshot.step.type === 'page' && runtime.snapshot.step.page.text).toBe('She shrugs.')
     })
+})
 
+describe('counters saved and exported', () => {
     it('are saved by name, and read back into the same values', () => {
         const story = storyFromText(['[counter: Trust = 1]', '[add: Trust 4]', 'Saved here.', '[if: Trust is 5]', 'Kept.', '[end]'])
         const runtime = new StoryRuntime(story)
@@ -150,6 +152,40 @@ describe('counters', () => {
         expect(toSave(story, runtime.exportState(), '2026-10-28T10:00:00.000Z')).not.toHaveProperty('counters')
     })
 
+    it('are written back as they are imported', () => {
+        const text = [
+            '[import: story en]',
+            '[counter: Trust = 2]',
+            '#',
+            '[add: Trust 1]',
+            '[add: Fear -2]',
+            '[set: Trust = 7]',
+            '[if: Trust >= 3 and Fear is not 0 or Trust is 2]',
+            'Hm.',
+            '[end]',
+            '',
+        ].join('\n')
+        const environment = countingEnvironment()
+        const project = createProject({ name: 'Game', locale: 'en' }, environment)
+        const preview = previewImport(text, project, monospaceLayout)
+
+        expect(preview.problems).toEqual([])
+        const applied = applyImport(preview, project, [], { type: 'newChapters' }, { fileName: null }, environment)
+
+        expect(applied.project.counters.map(counter => [counter.name, counter.initial, counter.implicit === true])).toEqual([
+            ['Trust', 2, false],
+            ['Fear', 0, true],
+        ])
+        expect(exportText(applied.project, applied.chapters, { declareDecisions: true })).toBe(text)
+    })
+
+    it('make a game for Datajack 1.2 or later, which older players tell to update', () => {
+        expect(playerFormatVersion(storyFromText(['Hello.']).project)).toBe('1.1')
+        expect(playerFormatVersion(storyFromText(['[add: Trust]', 'Hello.']).project)).toBe('1.3')
+    })
+})
+
+describe('counters in the author\'s tools', () => {
     it('are reached through by the path finder, which tells counts apart', () => {
         const story = storyFromText([
             '[loop]',
@@ -195,38 +231,6 @@ describe('counters', () => {
             '10 unsetCounter Fear',
             '11 counterNamedLikeDecision Mood',
         ])
-    })
-
-    it('are written back as they are imported', () => {
-        const text = [
-            '[import: story en]',
-            '[counter: Trust = 2]',
-            '#',
-            '[add: Trust 1]',
-            '[add: Fear -2]',
-            '[set: Trust = 7]',
-            '[if: Trust >= 3 and Fear is not 0 or Trust is 2]',
-            'Hm.',
-            '[end]',
-            '',
-        ].join('\n')
-        const environment = countingEnvironment()
-        const project = createProject({ name: 'Game', locale: 'en' }, environment)
-        const preview = previewImport(text, project, monospaceLayout)
-
-        expect(preview.problems).toEqual([])
-        const applied = applyImport(preview, project, [], { type: 'newChapters' }, { fileName: null }, environment)
-
-        expect(applied.project.counters.map(counter => [counter.name, counter.initial, counter.implicit === true])).toEqual([
-            ['Trust', 2, false],
-            ['Fear', 0, true],
-        ])
-        expect(exportText(applied.project, applied.chapters, { declareDecisions: true })).toBe(text)
-    })
-
-    it('make a game for Datajack 1.2 or later, which older players tell to update', () => {
-        expect(playerFormatVersion(storyFromText(['Hello.']).project)).toBe('1.1')
-        expect(playerFormatVersion(storyFromText(['[add: Trust]', 'Hello.']).project)).toBe('1.3')
     })
 
     it('are listed in the index, with what looks forgotten', () => {

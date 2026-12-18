@@ -9,8 +9,25 @@ export const app = 'datajack'
 
 const SAMPLES = ['Pairs', 'Blackjack', 'Minesweeper', 'Rock, paper, scissors', 'Virtual pet']
 
-export default async function check(page, { url }) {
-    // Three cards to a row: five games make a full row and a short one.
+const cardsInFirstRow = `(() => {
+  const cards = [...document.querySelectorAll('.games .game-card')]
+  return cards.filter(card => card.getBoundingClientRect().top === cards[0].getBoundingClientRect().top).length
+})()`
+const isFolded = `document.getElementById('game-panel') === null`
+
+/** Reads which card holds the grid's Tab stop, which are unfolded, and which has the focus. */
+function gameGrid(page) {
+    const cardState = () =>
+        page.evaluate(
+            `[...document.querySelectorAll('.games .game-card')].map(card => [card.tabIndex, card.getAttribute('aria-expanded')].join())`,
+        )
+    const focusedCard = () => page.evaluate(`[...document.querySelectorAll('.games .game-card')].indexOf(document.activeElement)`)
+
+    return { cardState, focusedCard }
+}
+
+// Three cards to a row: five games make a full row and a short one.
+async function threeCardsToARow(page, url, { cardState }) {
     await page.setViewport(600, 900)
     await createProfile(page, url, 'Pascal')
 
@@ -18,17 +35,6 @@ export default async function check(page, { url }) {
         await addSample(page, name)
     }
     await page.evaluate(`window.scrollTo(0, 0)`)
-
-    const cardState = () =>
-        page.evaluate(
-            `[...document.querySelectorAll('.games .game-card')].map(card => [card.tabIndex, card.getAttribute('aria-expanded')].join())`,
-        )
-    const focusedCard = () => page.evaluate(`[...document.querySelectorAll('.games .game-card')].indexOf(document.activeElement)`)
-    const cardsInFirstRow = `(() => {
-    const cards = [...document.querySelectorAll('.games .game-card')]
-    return cards.filter(card => card.getBoundingClientRect().top === cards[0].getBoundingClientRect().top).length
-  })()`
-    const isFolded = `document.getElementById('game-panel') === null`
 
     page.check('the games are square cards, side by side', await page.evaluate(`(() => {
     const cards = [...document.querySelectorAll('.games .game-card')]
@@ -42,8 +48,10 @@ export default async function check(page, { url }) {
         'The arrow keys move from game to game.',
     )
     await page.screenshot('grid')
+}
 
-    // Tab comes to the grid in one press from the toolbar, and the arrows move the focus.
+// Tab comes to the grid in one press from the toolbar, and the arrows move the focus.
+async function tabAndTheArrows(page, { cardState, focusedCard }) {
     await page.evaluate(`document.querySelector('.load-button .file-input').focus()`)
     await page.press('Tab')
     page.check('Tab from the toolbar comes to the first card', await focusedCard(), 0)
@@ -67,8 +75,10 @@ export default async function check(page, { url }) {
     await page.press('Home')
     page.check('Home to the first', await focusedCard(), 0)
     page.check('the focused card is outlined', await page.evaluate(`getComputedStyle(document.activeElement).outlineStyle`), 'solid')
+}
 
-    // Enter unfolds the card's panel below its row; Tab goes into it, Escape folds it.
+// Enter unfolds the card's panel below its row; Tab goes into it, Escape folds it.
+async function enterUnfoldsThePanel(page, { cardState, focusedCard }) {
     await page.press('ArrowRight')
     await page.press('Enter', { text: '\r' })
     await page.waitFor('#game-panel')
@@ -97,8 +107,10 @@ export default async function check(page, { url }) {
         [await page.evaluate(`document.getElementById('game-panel') === null`), await focusedCard(), (await cardState())[1]],
         [true, 1, '0,false'],
     )
+}
 
-    // Clicking or pressing the open card folds it; another card moves the panel.
+// Clicking or pressing the open card folds it; another card moves the panel.
+async function foldingAndMovingThePanel(page, { cardState }) {
     await page.press('Enter', { text: '\r' })
     await page.press('End')
     await page.press('Enter', { text: '\r' })
@@ -117,8 +129,10 @@ export default async function check(page, { url }) {
   })()`), true)
     await page.evaluate(`document.activeElement.click()`)
     page.check('clicking the open card folds it', await page.waitUntil(isFolded, 2000), true)
+}
 
-    // Tab leaves the grid in one press, to the shelf; Shift+Tab comes back to the card last selected.
+// Tab leaves the grid in one press, to the shelf; Shift+Tab comes back to the card last selected.
+async function tabLeavesTheGrid(page, { focusedCard }) {
     await page.press('Tab')
     page.check(
         'Tab leaves the grid in one press, for the shelf',
@@ -127,8 +141,10 @@ export default async function check(page, { url }) {
     )
     await page.press('Tab', { shift: true })
     page.check('Shift+Tab comes back to the card last selected', await focusedCard(), 4)
+}
 
-    // Escape on a question cancels it alone; a game removed hands the focus to the card in its place.
+// Escape on a question cancels it alone; a game removed hands the focus to the card in its place.
+async function questionsAndRemovedGames(page, { focusedCard }) {
     const panelButton = label =>
         `[...document.querySelectorAll('#game-panel button')].find(button => button.textContent.trim() === '${label}')`
     const focusedLabel = () =>
@@ -154,8 +170,10 @@ export default async function check(page, { url }) {
         [await focusedCard(), await page.evaluate(`document.activeElement.textContent.includes('Pairs')`)],
         [1, true],
     )
+}
 
-    // The arrows act on the cards only: elsewhere, they and Page Down scroll the page.
+// The arrows act on the cards only: elsewhere, they and Page Down scroll the page.
+async function arrowsElsewhereScroll(page) {
     await page.setViewport(600, 500)
     await page.evaluate(`document.activeElement.blur(); window.scrollTo(0, 0)`)
     await page.press('ArrowDown')
@@ -166,8 +184,10 @@ export default async function check(page, { url }) {
         await page.evaluate(`[window.scrollY > 0, document.activeElement === document.body]`),
         [true, true],
     )
+}
 
-    // In a light look, and at a phone's width: two cards to a row, the panel below them.
+// In a light look, and at a phone's width: two cards to a row, the panel below them.
+async function lightLookAndPhoneWidth(page) {
     await page.setViewport(1000, 900)
     await page.clickButton('Appearance', '.header .button')
     await page.waitFor('dialog.app-look[open]')
@@ -187,4 +207,17 @@ export default async function check(page, { url }) {
     )
     await page.screenshot('grid-phone')
     await page.resetViewport()
+}
+
+export default async function check(page, { url }) {
+    const grid = gameGrid(page)
+
+    await threeCardsToARow(page, url, grid)
+    await tabAndTheArrows(page, grid)
+    await enterUnfoldsThePanel(page, grid)
+    await foldingAndMovingThePanel(page, grid)
+    await tabLeavesTheGrid(page, grid)
+    await questionsAndRemovedGames(page, grid)
+    await arrowsElsewhereScroll(page)
+    await lightLookAndPhoneWidth(page)
 }

@@ -152,6 +152,35 @@ describe('story level', () => {
         expect(asked.at(-1)).toBe(`preview:${idOf("Marie's route")}`)
     })
 
+    it('offers the focused chapter as text, the link shown while it stays focused', async () => {
+        const { storyLevel, files, idOf } = await storyLevelOver(ROUTES)
+
+        storyLevel.exportText()
+        expect(storyLevel.focusedText.value).toMatchObject({ fileName: 'Prologue.txt', label: 'Download Prologue.txt' })
+        expect([...files.values()][0]).toContain('# Prologue')
+        storyLevel.pick(idOf('Epilogue'))
+        expect(storyLevel.focusedText.value).toBeNull()
+    })
+
+    it('sums up the card focused: its pages and where its text comes from, or why it is hollow in the language shown', async () => {
+        const { storyLevel, model, idOf } = await storyLevelOver(ROUTES)
+
+        storyLevel.pick(idOf('Epilogue'))
+        expect(storyLevel.focusedSummary.value).toBe('1 page · Imported from letter.txt on Dec 9, 2026')
+        const newId = await model.open.addEmptyDocument('chapter', 'New')
+        const target = { type: 'insert' as const, slot: { containerId: null, index: 0 } }
+        const { open } = model
+
+        await model.act(() => open.editNodes(newId, previewNodeEdit('Written.', open.project, open.documents, newId, target, layout, storyWords.en), target))
+        storyLevel.pick(newId)
+        expect(storyLevel.focusedSummary.value).toBe('1 page · Written in Cyberdeck')
+        await model.act(() => model.open.showLanguage('fr'))
+        storyLevel.pick(idOf('Prologue'))
+        expect(storyLevel.focusedSummary.value).toBe(storyLevelMessages.en.hollowHelp('French'))
+    })
+})
+
+describe('story level, removing chapters and scenes', () => {
     it('asks before removing, saying the text imported stays, and removes the chapter with a way back', async () => {
         const { storyLevel, model, idOf } = await storyLevelOver(ROUTES)
 
@@ -182,6 +211,18 @@ The end.`)
         expect(model.message.value).toBe('The Letter was removed. Confession is now in Definitions. Ctrl+Z puts it back.')
     })
 
+    it('warns that removing a scene leaves the chapters playing it with nothing to play, and only then', async () => {
+        const { storyLevel, model, idOf } = await storyLevelOver('# One\n[play: Dream]\n# Scene: Dream\nA dream.')
+
+        expect(storyLevel.playersWarning.value).toBeNull()
+        storyLevel.pick(idOf('Dream'))
+        expect(storyLevel.playersWarning.value).toBe('One plays it: without it, those [play] tags would play nothing.')
+        await model.act(() => model.open.removeChapter(idOf('One')))
+        expect(storyLevel.playersWarning.value).toBeNull()
+    })
+})
+
+describe('story level, names and conditions', () => {
     it('renames a scene only to a name no other scene has', async () => {
         const { storyLevel, model, idOf } = await storyLevelOver('# One\n[play: Dream]\n# Scene: Dream\nA dream.')
         const scene = model.scenes.value[0]
@@ -220,43 +261,6 @@ The end.`)
         await storyLevel.applyToRoute()
         expect(model.message.value).toBe('The 2 chapters are always played.')
         expect(storyLevel.routes.value.map(route => route.cards.length)).toEqual([1, 1, 1, 1])
-    })
-
-    it('offers the focused chapter as text, the link shown while it stays focused', async () => {
-        const { storyLevel, files, idOf } = await storyLevelOver(ROUTES)
-
-        storyLevel.exportText()
-        expect(storyLevel.focusedText.value).toMatchObject({ fileName: 'Prologue.txt', label: 'Download Prologue.txt' })
-        expect([...files.values()][0]).toContain('# Prologue')
-        storyLevel.pick(idOf('Epilogue'))
-        expect(storyLevel.focusedText.value).toBeNull()
-    })
-
-    it('sums up the card focused: its pages and where its text comes from, or why it is hollow in the language shown', async () => {
-        const { storyLevel, model, idOf } = await storyLevelOver(ROUTES)
-
-        storyLevel.pick(idOf('Epilogue'))
-        expect(storyLevel.focusedSummary.value).toBe('1 page · Imported from letter.txt on Dec 9, 2026')
-        const newId = await model.open.addEmptyDocument('chapter', 'New')
-        const target = { type: 'insert' as const, slot: { containerId: null, index: 0 } }
-        const { open } = model
-
-        await model.act(() => open.editNodes(newId, previewNodeEdit('Written.', open.project, open.documents, newId, target, layout, storyWords.en), target))
-        storyLevel.pick(newId)
-        expect(storyLevel.focusedSummary.value).toBe('1 page · Written in Cyberdeck')
-        await model.act(() => model.open.showLanguage('fr'))
-        storyLevel.pick(idOf('Prologue'))
-        expect(storyLevel.focusedSummary.value).toBe(storyLevelMessages.en.hollowHelp('French'))
-    })
-
-    it('warns that removing a scene leaves the chapters playing it with nothing to play, and only then', async () => {
-        const { storyLevel, model, idOf } = await storyLevelOver('# One\n[play: Dream]\n# Scene: Dream\nA dream.')
-
-        expect(storyLevel.playersWarning.value).toBeNull()
-        storyLevel.pick(idOf('Dream'))
-        expect(storyLevel.playersWarning.value).toBe('One plays it: without it, those [play] tags would play nothing.')
-        await model.act(() => model.open.removeChapter(idOf('One')))
-        expect(storyLevel.playersWarning.value).toBeNull()
     })
 
     it('applies the condition typed to the focused chapter alone, or plays it always when none is; with a problem, applies nothing', async () => {

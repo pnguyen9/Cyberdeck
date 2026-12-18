@@ -146,135 +146,135 @@ describe('profile files', () => {
             'Profile - Datajack profile.zip',
         ])
     })
+})
 
-    describe('refuse, worded for players', () => {
-        const refusal = async (bytes: Uint8Array<ArrayBuffer>) => readProfileFile(bytes).then(() => null, (error: unknown) => error)
-        const profileJson = (value: unknown) =>
-            writeZip([{ path: PROFILE_FILE_PATH, bytes: encoder.encode(JSON.stringify(value)), compress: true }], new Date())
+describe('profile files refuse, worded for players', () => {
+    const refusal = async (bytes: Uint8Array<ArrayBuffer>) => readProfileFile(bytes).then(() => null, (error: unknown) => error)
+    const profileJson = (value: unknown) =>
+        writeZip([{ path: PROFILE_FILE_PATH, bytes: encoder.encode(JSON.stringify(value)), compress: true }], new Date())
 
-        it('a file that is no profile file, a game, a newer format, a damaged one', async () => {
-            const errors = [
-                await refusal(await writeZip([{ path: 'notes.txt', bytes: encoder.encode('hello'), compress: true }], new Date())),
-                await refusal(await gameArchive('The Letter', 'letter')),
-                await refusal(await profileJson({ profileFormat: 2 })),
-                await refusal(await profileJson({ profileFormat: 1, profile: { id: '../up', name: 'Pascal' }, games: [] })),
-                await refusal(
-                    await profileJson({ profileFormat: 1, profile: { id: 'p', name: 'Pascal' }, games: [{ id: 'letter', name: 'The Letter' }] }),
-                ),
-            ]
+    it('a file that is no profile file, a game, a newer format, a damaged one', async () => {
+        const errors = [
+            await refusal(await writeZip([{ path: 'notes.txt', bytes: encoder.encode('hello'), compress: true }], new Date())),
+            await refusal(await gameArchive('The Letter', 'letter')),
+            await refusal(await profileJson({ profileFormat: 2 })),
+            await refusal(await profileJson({ profileFormat: 1, profile: { id: '../up', name: 'Pascal' }, games: [] })),
+            await refusal(
+                await profileJson({ profileFormat: 1, profile: { id: 'p', name: 'Pascal' }, games: [{ id: 'letter', name: 'The Letter' }] }),
+            ),
+        ]
 
-            expect(errors.every(error => error instanceof ProfileFileError)).toBe(true)
-            expect(errors.map(error => describeError(error, 'en'))).toEqual([
-                'This file is not a Datajack profile file.',
-                'This file is a game, not a profile: open a profile, then use Add a game…',
-                'This profile file was made by a newer Datajack: update Datajack, then import the file again.',
-                'This profile file is damaged. If you can, export the profile again from the device it came from.',
-                'This profile file is damaged. If you can, export the profile again from the device it came from.',
-            ])
-            expect(errors.map(error => describeError(error, 'fr'))).toEqual([
-                'Ce fichier n’est pas un fichier de profil Datajack.',
-                'Ce fichier est un jeu, pas un profil : ouvrez un profil, puis utilisez Ajouter un jeu…',
-                'Ce fichier de profil a été créé par une version plus récente de Datajack : mettez Datajack à jour, puis importez de nouveau le fichier.',
-                'Ce fichier de profil est endommagé. Si vous le pouvez, exportez de nouveau le profil depuis l’appareil d’origine.',
-                'Ce fichier de profil est endommagé. Si vous le pouvez, exportez de nouveau le profil depuis l’appareil d’origine.',
-            ])
+        expect(errors.every(error => error instanceof ProfileFileError)).toBe(true)
+        expect(errors.map(error => describeError(error, 'en'))).toEqual([
+            'This file is not a Datajack profile file.',
+            'This file is a game, not a profile: open a profile, then use Add a game…',
+            'This profile file was made by a newer Datajack: update Datajack, then import the file again.',
+            'This profile file is damaged. If you can, export the profile again from the device it came from.',
+            'This profile file is damaged. If you can, export the profile again from the device it came from.',
+        ])
+        expect(errors.map(error => describeError(error, 'fr'))).toEqual([
+            'Ce fichier n’est pas un fichier de profil Datajack.',
+            'Ce fichier est un jeu, pas un profil : ouvrez un profil, puis utilisez Ajouter un jeu…',
+            'Ce fichier de profil a été créé par une version plus récente de Datajack : mettez Datajack à jour, puis importez de nouveau le fichier.',
+            'Ce fichier de profil est endommagé. Si vous le pouvez, exportez de nouveau le profil depuis l’appareil d’origine.',
+            'Ce fichier de profil est endommagé. Si vous le pouvez, exportez de nouveau le profil depuis l’appareil d’origine.',
+        ])
+    })
+
+    it('each way a file can fail to be a readable profile, by the reason given', async () => {
+        const pascal = { id: 'p', name: 'Pascal' }
+        const letter = { path: 'games/letter.zip', bytes: await gameArchive('The Letter', 'letter'), compress: false }
+        const withFiles = (entries: { path: string; bytes: Uint8Array<ArrayBuffer>; compress: boolean }[]) => writeZip(entries, new Date())
+        const described = (value: unknown, path = PROFILE_FILE_PATH) =>
+            ({ path, bytes: encoder.encode(typeof value === 'string' ? value : JSON.stringify(value)), compress: true })
+        const codeOf = async (bytes: Promise<Uint8Array<ArrayBuffer>>) => {
+            const error = await refusal(await bytes)
+
+            return error instanceof ProfileFileError ? error.problem.code : error
+        }
+
+        expect({
+            twoDescriptions: await codeOf(withFiles([described({}, `one/${PROFILE_FILE_PATH}`), described({}, `two/${PROFILE_FILE_PATH}`)])),
+            descriptionTooDeep: await codeOf(withFiles([described({}, `one/two/${PROFILE_FILE_PATH}`)])),
+            gameInAFolder: await codeOf(withFiles([{ path: 'letter/game.json', bytes: encoder.encode('{}'), compress: true }])),
+            noFormat: await codeOf(profileJson({ profile: pascal, games: [] })),
+            notAnObject: await codeOf(profileJson([1])),
+            notJson: await codeOf(withFiles([described('{ profileFormat')])),
+            olderFormat: await codeOf(profileJson({ profileFormat: 0, profile: pascal, games: [] })),
+            noProfile: await codeOf(profileJson({ profileFormat: 1, games: [] })),
+            nameNotText: await codeOf(profileJson({ profileFormat: 1, profile: { id: 'p', name: 3 }, games: [] })),
+            gamesNotAList: await codeOf(profileJson({ profileFormat: 1, profile: pascal, games: {} })),
+            gameNotAnObject: await codeOf(profileJson({ profileFormat: 1, profile: pascal, games: ['letter'] })),
+            gameIdNotPlain: await codeOf(profileJson({ profileFormat: 1, profile: pascal, games: [{ id: '../letter', name: 'The Letter' }] })),
+            gameNameNotText: await codeOf(withFiles([described({ profileFormat: 1, profile: pascal, games: [{ id: 'letter' }] }), letter])),
+            gameOfAnotherId: await codeOf(withFiles([
+                described({ profileFormat: 1, profile: pascal, games: [{ id: 'other', name: 'Other' }] }),
+                { ...letter, path: 'games/other.zip' },
+            ])),
+        }).toEqual({
+            twoDescriptions: 'notProfile',
+            descriptionTooDeep: 'notProfile',
+            gameInAFolder: 'isGame',
+            noFormat: 'notProfile',
+            notAnObject: 'notProfile',
+            notJson: 'damaged',
+            olderFormat: 'damaged',
+            noProfile: 'damaged',
+            nameNotText: 'damaged',
+            gamesNotAList: 'damaged',
+            gameNotAnObject: 'damaged',
+            gameIdNotPlain: 'damaged',
+            gameNameNotText: 'damaged',
+            gameOfAnotherId: 'damaged',
         })
+    })
 
-        it('each way a file can fail to be a readable profile, by the reason given', async () => {
-            const pascal = { id: 'p', name: 'Pascal' }
-            const letter = { path: 'games/letter.zip', bytes: await gameArchive('The Letter', 'letter'), compress: false }
-            const withFiles = (entries: { path: string; bytes: Uint8Array<ArrayBuffer>; compress: boolean }[]) => writeZip(entries, new Date())
-            const described = (value: unknown, path = PROFILE_FILE_PATH) =>
-                ({ path, bytes: encoder.encode(typeof value === 'string' ? value : JSON.stringify(value)), compress: true })
-            const codeOf = async (bytes: Promise<Uint8Array<ArrayBuffer>>) => {
-                const error = await refusal(await bytes)
+    it('a game of the file that cannot be installed, saying which and why', async () => {
+        const contents = {
+            profile: { id: 'p', name: 'Pascal' },
+            games: [{ id: 'letter', name: 'The Letter' }],
+            archiveOf: () => Promise.resolve(encoder.encode('not a zip')),
+            saves: [],
+            progress: [],
+            settings: null,
+            gameSettings: {},
+            look: null,
+            language: null,
+            samples: {},
+            pin: null,
+        }
+        const error = await refusal(await writeProfileFile(contents, new Date()))
 
-                return error instanceof ProfileFileError ? error.problem.code : error
-            }
+        expect(describeError(error, 'en')).toBe('The Letter, in this file, cannot be installed: This file is not a ZIP archive')
+        expect(describeError(error, 'fr')).toBe(
+            'Le jeu The Letter de ce fichier ne peut pas être installé : Ce fichier n’est pas une archive ZIP',
+        )
+    })
 
-            expect({
-                twoDescriptions: await codeOf(withFiles([described({}, `one/${PROFILE_FILE_PATH}`), described({}, `two/${PROFILE_FILE_PATH}`)])),
-                descriptionTooDeep: await codeOf(withFiles([described({}, `one/two/${PROFILE_FILE_PATH}`)])),
-                gameInAFolder: await codeOf(withFiles([{ path: 'letter/game.json', bytes: encoder.encode('{}'), compress: true }])),
-                noFormat: await codeOf(profileJson({ profile: pascal, games: [] })),
-                notAnObject: await codeOf(profileJson([1])),
-                notJson: await codeOf(withFiles([described('{ profileFormat')])),
-                olderFormat: await codeOf(profileJson({ profileFormat: 0, profile: pascal, games: [] })),
-                noProfile: await codeOf(profileJson({ profileFormat: 1, games: [] })),
-                nameNotText: await codeOf(profileJson({ profileFormat: 1, profile: { id: 'p', name: 3 }, games: [] })),
-                gamesNotAList: await codeOf(profileJson({ profileFormat: 1, profile: pascal, games: {} })),
-                gameNotAnObject: await codeOf(profileJson({ profileFormat: 1, profile: pascal, games: ['letter'] })),
-                gameIdNotPlain: await codeOf(profileJson({ profileFormat: 1, profile: pascal, games: [{ id: '../letter', name: 'The Letter' }] })),
-                gameNameNotText: await codeOf(withFiles([described({ profileFormat: 1, profile: pascal, games: [{ id: 'letter' }] }), letter])),
-                gameOfAnotherId: await codeOf(withFiles([
-                    described({ profileFormat: 1, profile: pascal, games: [{ id: 'other', name: 'Other' }] }),
-                    { ...letter, path: 'games/other.zip' },
-                ])),
-            }).toEqual({
-                twoDescriptions: 'notProfile',
-                descriptionTooDeep: 'notProfile',
-                gameInAFolder: 'isGame',
-                noFormat: 'notProfile',
-                notAnObject: 'notProfile',
-                notJson: 'damaged',
-                olderFormat: 'damaged',
-                noProfile: 'damaged',
-                nameNotText: 'damaged',
-                gamesNotAList: 'damaged',
-                gameNotAnObject: 'damaged',
-                gameIdNotPlain: 'damaged',
-                gameNameNotText: 'damaged',
-                gameOfAnotherId: 'damaged',
-            })
-        })
+    it('a PIN asking more rounds than any Datajack would, which would keep the page busy', () => {
+        const locks = createProfileLocks(() => memoryStorage(), { now: () => 0, hasher: browserPinHasher, iterations: 1000 })
 
-        it('a game of the file that cannot be installed, saying which and why', async () => {
-            const contents = {
-                profile: { id: 'p', name: 'Pascal' },
-                games: [{ id: 'letter', name: 'The Letter' }],
-                archiveOf: () => Promise.resolve(encoder.encode('not a zip')),
-                saves: [],
-                progress: [],
-                settings: null,
-                gameSettings: {},
-                look: null,
-                language: null,
-                samples: {},
-                pin: null,
-            }
-            const error = await refusal(await writeProfileFile(contents, new Date()))
+        expect(locks.restore('p', { salt: 'AAAA', hash: 'AAAA', iterations: 1e12 })).toBe(false)
+        expect(locks.restore('p', { salt: 'AAAA', hash: 'AAAA' })).toBe(false)
+        expect(locks.isLocked('p')).toBe(false)
+    })
 
-            expect(describeError(error, 'en')).toBe('The Letter, in this file, cannot be installed: This file is not a ZIP archive')
-            expect(describeError(error, 'fr')).toBe(
-                'Le jeu The Letter de ce fichier ne peut pas être installé : Ce fichier n’est pas une archive ZIP',
-            )
-        })
+    it('a PIN whose salt or hash no PIN could match, which would lock the profile for ever', async () => {
+        const storage = memoryStorage()
+        const home = createProfileLocks(() => storage, { now: () => 0, hasher: browserPinHasher, iterations: 1000 })
 
-        it('a PIN asking more rounds than any Datajack would, which would keep the page busy', () => {
-            const locks = createProfileLocks(() => memoryStorage(), { now: () => 0, hasher: browserPinHasher, iterations: 1000 })
+        await home.set('p', '1234')
+        const carried = required(home.carried('p'), 'carried PIN')
+        const locks = createProfileLocks(() => memoryStorage(), { now: () => 0, hasher: browserPinHasher, iterations: 1000 })
 
-            expect(locks.restore('p', { salt: 'AAAA', hash: 'AAAA', iterations: 1e12 })).toBe(false)
-            expect(locks.restore('p', { salt: 'AAAA', hash: 'AAAA' })).toBe(false)
-            expect(locks.isLocked('p')).toBe(false)
-        })
-
-        it('a PIN whose salt or hash no PIN could match, which would lock the profile for ever', async () => {
-            const storage = memoryStorage()
-            const home = createProfileLocks(() => storage, { now: () => 0, hasher: browserPinHasher, iterations: 1000 })
-
-            await home.set('p', '1234')
-            const carried = required(home.carried('p'), 'carried PIN')
-            const locks = createProfileLocks(() => memoryStorage(), { now: () => 0, hasher: browserPinHasher, iterations: 1000 })
-
-            expect([
-                locks.restore('q', { ...carried, salt: 'AAAA' }),
-                locks.restore('q', { ...carried, hash: 'not base64!' }),
-                locks.restore('q', { ...carried, hash: carried.hash.slice(4) }),
-                locks.isLocked('q'),
-            ]).toEqual([false, false, false, false])
-            expect(locks.restore('q', carried)).toBe(true)
-            expect(await locks.check('q', '1234')).toEqual({ outcome: 'right' })
-        })
+        expect([
+            locks.restore('q', { ...carried, salt: 'AAAA' }),
+            locks.restore('q', { ...carried, hash: 'not base64!' }),
+            locks.restore('q', { ...carried, hash: carried.hash.slice(4) }),
+            locks.isLocked('q'),
+        ]).toEqual([false, false, false, false])
+        expect(locks.restore('q', carried)).toBe(true)
+        expect(await locks.check('q', '1234')).toEqual({ outcome: 'right' })
     })
 })
 

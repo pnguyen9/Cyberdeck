@@ -218,7 +218,9 @@ describe('storyboard moves', () => {
         await settle()
         expect(storyboard.pageTexts()).toEqual(['Two.', 'One.', 'Three.'])
     })
+})
 
+describe('storyboard drag and drop', () => {
     it('drags an element not selected alone, and drops it on the side of the element the pointer is on', async () => {
         const storyboard = await storyboardOver(PAGES)
         const { moves, board } = storyboard
@@ -274,7 +276,9 @@ describe('storyboard moves', () => {
         await settle()
         expect(board.chapter.value?.nodes.map(node => node.type === 'page' ? node.text : node.type)).toEqual(['choice', 'condition', 'Inner.', 'After.'])
     })
+})
 
+describe('storyboard moves to the element below or above', () => {
     it('moves the selection to the place of the element below or above: after it in the same list, before it in another', async () => {
         const storyboard = await storyboardOver('# One\nOne.\n\nTwo.\n\nThree.\n\nFour.')
         const { selection, rects } = storyboard

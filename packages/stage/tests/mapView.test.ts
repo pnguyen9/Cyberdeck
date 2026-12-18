@@ -118,7 +118,9 @@ describe('the map view', () => {
         everyPath.view.hideValues()
         expect(everyPath.view.valuesShownOf.value).toBeNull()
     })
+})
 
+describe('the map view, moving the focus', () => {
     it('moves the focus with the arrows, scrolling smoothly unless motion is reduced', () => {
         const { view, asked, lessMotion } = mapViewOver()
         const nodes = view.map.value.nodes
@@ -179,6 +181,29 @@ describe('the map view', () => {
         expect(asked).toEqual([])
     })
 
+    it('takes the focus once the map is drawn, unless something else has it', async () => {
+        const empty = mapViewOver({ progress: emptyProgress(STORY) })
+
+        empty.progress.value = EXPLORED
+        await nextTick()
+        await nextTick()
+        const tabStop = empty.view.tabStop.value ?? ''
+
+        expect(empty.asked).toEqual([`focus ${tabStop}`, `reveal ${tabStop}`])
+        const busy = mapViewOver({ progress: emptyProgress(STORY) })
+
+        busy.isFocusFree.value = false
+        busy.progress.value = EXPLORED
+        await nextTick()
+        await nextTick()
+        expect(busy.asked).toEqual([`reveal ${tabStop}`])
+        busy.asked.length = 0
+        busy.view.revealTabStop()
+        expect(busy.asked).toEqual([`reveal ${tabStop}`])
+    })
+})
+
+describe('the map view, closing and playing', () => {
     it('closes on Escape from a card, and goes back to the card from its buttons', () => {
         const { view, asked } = mapViewOver()
         const mood = pointNamed(view.map.value.nodes, 'Mood')
@@ -217,26 +242,5 @@ describe('the map view', () => {
         expect(view.pressScreenKey({ ...press, code: 'Escape', isPlain: false })).toBe(true)
         expect(view.pressScreenKey({ ...press, code: 'KeyN' })).toBe(false)
         expect(asked).toEqual(['close', 'close'])
-    })
-
-    it('takes the focus once the map is drawn, unless something else has it', async () => {
-        const empty = mapViewOver({ progress: emptyProgress(STORY) })
-
-        empty.progress.value = EXPLORED
-        await nextTick()
-        await nextTick()
-        const tabStop = empty.view.tabStop.value ?? ''
-
-        expect(empty.asked).toEqual([`focus ${tabStop}`, `reveal ${tabStop}`])
-        const busy = mapViewOver({ progress: emptyProgress(STORY) })
-
-        busy.isFocusFree.value = false
-        busy.progress.value = EXPLORED
-        await nextTick()
-        await nextTick()
-        expect(busy.asked).toEqual([`reveal ${tabStop}`])
-        busy.asked.length = 0
-        busy.view.revealTabStop()
-        expect(busy.asked).toEqual([`reveal ${tabStop}`])
     })
 })

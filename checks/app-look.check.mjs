@@ -13,7 +13,7 @@ const typeHex = (fieldExpression, value) => `(() => {
   field.dispatchEvent(new Event('change', { bubbles: true }))
 })()`
 
-export default async function check(page, { url, serve }) {
+async function cyberpunkByDefault(page, url) {
     await page.navigate(url)
     await page.waitFor('.page-header')
     page.check(
@@ -29,8 +29,10 @@ export default async function check(page, { url, serve }) {
         ['rgb(11, 13, 18)', 'rgb(44, 52, 66)', 'rgb(17, 21, 29)'],
     )
     await page.screenshot('cyberdeck-default')
+}
 
-    // With the keyboard: the button takes the focus, Space opens the setting, which holds the focus.
+// With the keyboard: the button takes the focus, Space opens the setting, which holds the focus.
+async function choosingWithTheKeyboard(page) {
     await page.evaluate(
         `[...document.querySelectorAll('.page-header .button')].find(button => button.textContent.trim() === 'Appearance').focus()`,
     )
@@ -68,8 +70,10 @@ export default async function check(page, { url, serve }) {
     await pause(200)
     page.check('Escape closes it', await page.evaluate(`!!document.querySelector('dialog.app-look')`), false)
     await page.screenshot('cyberdeck-paper')
+}
 
-    // In depth: a gradient, white text on it, the box keeping it readable, double borders, a monospaced font.
+// In depth: a gradient, white text on it, the box keeping it readable, double borders, a monospaced font.
+async function aLookInDepth(page) {
     await page.clickButton('Appearance', '.page-header .button')
     await page.waitFor('dialog.app-look[open]')
     await page.evaluate(`[...document.querySelectorAll('.app-look input[type=radio]')][1].click()`)
@@ -145,7 +149,9 @@ export default async function check(page, { url, serve }) {
         await page.evaluate(`[document.documentElement.dataset.look, JSON.parse(localStorage.getItem('cyberdeck:look')).borderKind]`),
         ['custom', 'double'],
     )
+}
 
+async function thePreviewKeepsTheStageLook(page, url) {
     // The preview plays as Datajack shows it: the stage keeps its own look.
     await createProjectWithSample(page, url, 'Looks')
     await page.screenshot('cyberdeck-editor')
@@ -164,8 +170,10 @@ export default async function check(page, { url, serve }) {
         ['rgb(0, 0, 0)', 'rgb(242, 244, 248)', false],
     )
     await page.screenshot('cyberdeck-preview')
+}
 
-    // Datajack has its own, each profile's: before one is chosen, the last profile's shows.
+// Datajack has its own, each profile's: before one is chosen, the last profile's shows.
+async function datajackHasItsOwn(page, serve) {
     const datajack = await serve('datajack')
 
     await page.navigate(datajack)
@@ -187,8 +195,10 @@ export default async function check(page, { url, serve }) {
     await page.press('Escape')
     await pause(200)
     await page.screenshot('datajack-dusk')
+}
 
-    // The preset for children: a bright gradient, the text on a light box, its borders dashed.
+// The preset for children: a bright gradient, the text on a light box, its borders dashed.
+async function thePresetForChildren(page) {
     await page.clickButton('Appearance', '.header-tools .button')
     await page.waitFor('dialog.app-look[open]')
     await page.evaluate(`document.querySelector('.preset[data-preset=playground]').click()`)
@@ -226,8 +236,10 @@ export default async function check(page, { url, serve }) {
 
     await page.press('Escape')
     await pause(200)
+}
 
-    // Each profile its own look and language; the profiles screen shows the last profile's, without the setting.
+// Each profile its own look and language; the profiles screen shows the last profile's, without the setting.
+async function eachProfileItsOwnLook(page) {
     const lookOf = () => page.evaluate(`[document.documentElement.dataset.look, document.documentElement.lang]`)
 
     await page.evaluate(`document.querySelector('.profile-button').click()`)
@@ -271,4 +283,14 @@ export default async function check(page, { url, serve }) {
     await page.evaluate(`document.querySelector('.profile-button').click()`)
     await page.waitFor('.profiles-header')
     page.check('the profiles screen now shows it', await lookOf(), ['playground', 'en'])
+}
+
+export default async function check(page, { url, serve }) {
+    await cyberpunkByDefault(page, url)
+    await choosingWithTheKeyboard(page)
+    await aLookInDepth(page)
+    await thePreviewKeepsTheStageLook(page, url)
+    await datajackHasItsOwn(page, serve)
+    await thePresetForChildren(page)
+    await eachProfileItsOwnLook(page)
 }

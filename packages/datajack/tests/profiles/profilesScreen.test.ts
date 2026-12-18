@@ -106,13 +106,6 @@ describe('the profiles screen', () => {
         expect(chosen.map(profile => profile.name)).toEqual(['Sam'])
     })
 
-    it('says the first profile keeps its saves in a folder of the player\'s choice, where the device lets them choose one', async () => {
-        const { screen } = profilesScreenOn(choosingFolders(device(), [], { moved: 0, keptInNewFolder: 0 }))
-
-        await screen.load()
-        expect(screen.newProfileHint.value).toBe('Your profile keeps your saves in a folder of your choice. Datajack opens it directly next time.')
-    })
-
     it('refuses a name taken in the player\'s language, before the store does', async () => {
         const here = device()
 
@@ -142,6 +135,40 @@ describe('the profiles screen', () => {
         await vi.waitFor(() => expect(chosen.map(profile => profile.id)).toEqual([sam.id]))
     })
 
+    it('says why the profiles could not be read, over a screen offering to create one', async () => {
+        const here = device()
+        const { screen, asked } = profilesScreenOn({ ...here, store: { ...here.store, list: () => Promise.reject(new ProfileFilesError('profilesNotRead')) } })
+
+        await screen.load()
+        expect(screen.isLoaded.value).toBe(true)
+        expect(screen.errorMessage.value).toBe('The profiles could not be read')
+        expect(asked).toEqual(['focus new name'])
+    })
+
+    it('says why a folder could not be picked for a new profile', async () => {
+        const here = device()
+        const { screen } = profilesScreenOn({
+            ...here,
+            store: { ...here.store, chooseFolder: () => Promise.reject(new ProfileFilesError('folderNotChosen')) },
+        })
+
+        await screen.load()
+        await screen.newProfile.pickFolder()
+        expect(screen.newProfile.folder.value).toBeNull()
+        expect(screen.errorMessage.value).toBe('The folder could not be chosen')
+    })
+
+    it('says which file could not be read as a profile', async () => {
+        const { screen } = profilesScreenOn(device())
+
+        await screen.load()
+        await screen.importFile({ name: 'notes.txt', arrayBuffer: () => Promise.resolve(new TextEncoder().encode('notes').buffer) })
+        expect(screen.importing.value).toBeNull()
+        expect(screen.errorMessage.value).toMatch(/^notes\.txt: /)
+    })
+})
+
+describe('the profiles screen, renaming and removing', () => {
     it('renames a profile, and asks before removing one, saying what goes with it', async () => {
         const here = device()
         const sam = await here.store.create('Sam', null)
@@ -186,7 +213,9 @@ describe('the profiles screen', () => {
         expect(screen.rows.value.map(row => row.profile.name)).toEqual(['Alex'])
         expect(screen.message.value).toBe(text.removed('Sam'))
     })
+})
 
+describe('the profiles screen, exporting and importing', () => {
     it('exports a profile to a file offered to save, then imports it under a free name', async () => {
         const here = device()
         const sam = await here.store.create('Sam', null)
@@ -225,37 +254,14 @@ describe('the profiles screen', () => {
         expect(screen.rows.value.map(row => row.profile.name)).toEqual(['Sam', 'Sam 2'])
         expect(screen.message.value).toBe(text.imported('Sam 2', 0, 0))
     })
+})
 
-    it('says why the profiles could not be read, over a screen offering to create one', async () => {
-        const here = device()
-        const { screen, asked } = profilesScreenOn({ ...here, store: { ...here.store, list: () => Promise.reject(new ProfileFilesError('profilesNotRead')) } })
-
-        await screen.load()
-        expect(screen.isLoaded.value).toBe(true)
-        expect(screen.errorMessage.value).toBe('The profiles could not be read')
-        expect(asked).toEqual(['focus new name'])
-    })
-
-    it('says why a folder could not be picked for a new profile', async () => {
-        const here = device()
-        const { screen } = profilesScreenOn({
-            ...here,
-            store: { ...here.store, chooseFolder: () => Promise.reject(new ProfileFilesError('folderNotChosen')) },
-        })
+describe('the profiles screen, save folders', () => {
+    it('says the first profile keeps its saves in a folder of the player\'s choice, where the device lets them choose one', async () => {
+        const { screen } = profilesScreenOn(choosingFolders(device(), [], { moved: 0, keptInNewFolder: 0 }))
 
         await screen.load()
-        await screen.newProfile.pickFolder()
-        expect(screen.newProfile.folder.value).toBeNull()
-        expect(screen.errorMessage.value).toBe('The folder could not be chosen')
-    })
-
-    it('says which file could not be read as a profile', async () => {
-        const { screen } = profilesScreenOn(device())
-
-        await screen.load()
-        await screen.importFile({ name: 'notes.txt', arrayBuffer: () => Promise.resolve(new TextEncoder().encode('notes').buffer) })
-        expect(screen.importing.value).toBeNull()
-        expect(screen.errorMessage.value).toMatch(/^notes\.txt: /)
+        expect(screen.newProfileHint.value).toBe('Your profile keeps your saves in a folder of your choice. Datajack opens it directly next time.')
     })
 
     it('moves a profile\'s saves to the folder chosen, after its PIN, saying how many moved and how many were kept', async () => {

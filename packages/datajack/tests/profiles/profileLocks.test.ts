@@ -80,7 +80,9 @@ describe('createProfileLocks', () => {
         await expect(locks.set('profile-1', '123')).rejects.toThrow('A PIN is 4 digits.')
         expect(locks.isLocked('profile-1')).toBe(false)
     })
+})
 
+describe('createProfileLocks, waits after wrong PINs', () => {
     it('makes the player wait 30 seconds after five wrong PINs, even across a restart', async () => {
         const storage = memoryStorage()
         const clock = { now: 1_000_000 }
@@ -145,7 +147,9 @@ describe('createProfileLocks', () => {
         storage.setItem('datajack:pin:profile-1', JSON.stringify({ ...lock, failures: 0, waitUntil: clock.now + 5000 }))
         expect(await locks.check('profile-1', '1234')).toEqual({ outcome: 'right' })
     })
+})
 
+describe('createProfileLocks, storage refusing or unreadable', () => {
     it('rejects, rather than hangs, when the storage cannot keep the lock', async () => {
         const storage = memoryStorage()
         const locks = createLocks(storage)
