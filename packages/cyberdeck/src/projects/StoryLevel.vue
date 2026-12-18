@@ -151,7 +151,7 @@ function onKeydown(event: KeyboardEvent) {
             </div>
             <template v-if="sceneCards.length > 0">
                 <h3 class="scenes-heading">{{ text.scenes }}</h3>
-                <p class="muted">{{ text.scenesIntroBefore }} <code>[play: …]</code> {{ text.scenesIntroAfter }}</p>
+                <p class="muted">{{ text.scenesIntroBefore }} <code>{{ text.playTag }}</code> {{ text.scenesIntroAfter }}</p>
                 <div class="cards">
                     <button
                         v-for="card in sceneCards"

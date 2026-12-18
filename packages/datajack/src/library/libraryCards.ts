@@ -21,9 +21,15 @@ export function readSaveOrProgress(text: string): SaveOrProgress {
     }
 }
 
+/** The ending of a game's file name, as Cyberdeck exports it. */
+export const GAME_FILE_EXTENSION = '.zip'
+
+/** The ending of a save's file name, a game's progress included. */
+export const SAVE_FILE_EXTENSION = '.json'
+
 /** A save or a game's progress among files dropped, known by its `.json` name: when there is one, it alone is opened. */
 export function droppedSave<Dropped extends { name: string }>(files: readonly Dropped[]): Dropped | undefined {
-    return files.find(file => file.name.toLowerCase().endsWith('.json'))
+    return files.find(file => file.name.toLowerCase().endsWith(SAVE_FILE_EXTENSION))
 }
 
 /**

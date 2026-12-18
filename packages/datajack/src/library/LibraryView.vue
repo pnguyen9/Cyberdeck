@@ -23,6 +23,7 @@ import PinDialog from '../profiles/PinDialog.vue'
 import type { ProfileLocks } from '../model/profileLocks'
 import type { Profile } from '../model/profileStore'
 import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
+import { GAME_FILE_EXTENSION, SAVE_FILE_EXTENSION } from './libraryCards'
 import LibraryGameGrid from './LibraryGameGrid.vue'
 import LibraryGamePanel from './LibraryGamePanel.vue'
 import LibraryHeader from './LibraryHeader.vue'
@@ -160,7 +161,8 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
             </label>
             <span
                 class="hint"
-            >{{ text.dropHint.beforeGame }}<code>.zip</code>{{ text.dropHint.beforeSave }}<code>.json</code>{{ text.dropHint.after }}</span>
+            >{{ text.dropHint.beforeGame }}<code>{{ GAME_FILE_EXTENSION }}</code>{{
+                text.dropHint.beforeSave }}<code>{{ SAVE_FILE_EXTENSION }}</code>{{ text.dropHint.after }}</span>
         </div>
         <p
             v-if="statusText !== null"
@@ -177,7 +179,7 @@ function prepareProgressFile(event: MouseEvent, entry: LibraryEntry) {
             v-if="isLoaded && cards.length === 0"
             class="empty"
         >
-            {{ text.noGames.before }}<code>.zip</code>{{ text.noGames.after }}
+            {{ text.noGames.before }}<code>{{ GAME_FILE_EXTENSION }}</code>{{ text.noGames.after }}
         </p>
 
         <LibraryGameGrid

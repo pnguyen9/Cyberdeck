@@ -6,7 +6,7 @@ import { useEditorSurroundings } from './editorSurroundings'
 import FoldedSection from './FoldedSection.vue'
 import KindFilter from './KindFilter.vue'
 import { useProjectModel } from './session/projectModel'
-import { ACCEPTED_CAST_FILES, useCastTab } from './useCastTab'
+import { ACCEPTED_CAST_FILES, FONT_FILE_EXTENSIONS, useCastTab } from './useCastTab'
 
 const common = useMessages(commonMessages)
 const text = useMessages(castMessages)
@@ -66,10 +66,16 @@ const {
                 @change="addFiles(($event.target as HTMLInputElement).files ?? [])"
             >
             <strong>{{ text.dropTitle }}</strong>
-            <span class="muted">{{ text.dropHelpStart }} <code>rooftop.jpg</code>, <code>marie-smile.png</code>, <code>calm.ogg</code>,
-                <code>door.ogg</code>, <code>opening.webm</code> {{ text.dropHelpCaptions }}
-                <code>opening.vtt</code>{{ text.dropHelpMiddle }}<code>.woff2</code>, <code>.woff</code>,
-                <code>.ttf</code>, <code>.otf</code>{{ text.dropHelpEnd }}</span>
+            <span class="muted">{{ text.dropHelpStart }}
+                <template
+                    v-for="(fileName, fileIndex) in text.dropExampleFiles"
+                    :key="fileName"
+                ><template v-if="fileIndex > 0">, </template><code>{{ fileName }}</code></template>
+                {{ text.dropHelpCaptions }}
+                <code>{{ text.dropExampleCaptions }}</code>{{ text.dropHelpMiddle }}<template
+                    v-for="(extension, extensionIndex) in FONT_FILE_EXTENSIONS"
+                    :key="extension"
+                ><template v-if="extensionIndex > 0">, </template><code>{{ extension }}</code></template>{{ text.dropHelpEnd }}</span>
         </label>
 
         <p
@@ -363,7 +369,7 @@ const {
                 :key="font.id"
                 class="entry"
             >
-                <code>font-family: "{{ font.name }}"</code>
+                <code>{{ font.familyCss }}</code>
                 <span :class="font.fileStatus">{{ font.fileText }} ·
                     {{ font.widthText }}</span>
             </div>

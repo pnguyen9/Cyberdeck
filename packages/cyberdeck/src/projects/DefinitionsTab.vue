@@ -8,7 +8,7 @@ import { importMessages } from '../i18n/importMessages'
 import { indexMessages } from '../i18n/indexMessages'
 import { storyWords } from '../i18n/storyWords'
 import { problemMessage } from '../i18n/problemMessages'
-import { CSS_PLACEHOLDER } from './definitions/useStylesCss'
+import { CSS_PLACEHOLDER, TITLE_CARD_STYLES } from './definitions/useStylesCss'
 import { useDefinitionsTab } from './definitions/useDefinitionsTab'
 import { useEditorNavigation } from './session/editorNavigation'
 import { useEditorSurroundings } from './editorSurroundings'
@@ -133,7 +133,8 @@ useUnsavedChanges(() => hasChanges.value, ask)
 
         <h2 class="section-title">{{ text.cssOfStyles }}</h2>
         <p class="muted">
-            {{ text.cssHelpStart }} <code>.ghost</code> {{ text.cssHelpDraws }} <code>[style: ghost]</code>{{ text.cssHelpClass }}
+            {{ text.cssHelpStart }} <code>{{ text.cssExampleOwnClass }}</code> {{ text.cssHelpDraws }}
+            <code>{{ text.cssExampleOwnStyle }}</code>{{ text.cssHelpClass }}
             <code>{{ text.cssExampleClass }}</code> {{ text.cssHelpEnd }}
         </p>
         <textarea
@@ -207,10 +208,10 @@ useUnsavedChanges(() => hasChanges.value, ask)
             {{ text.showTitleCards }}
         </label>
         <p class="muted">
-            {{ text.titleCardsHelpStart }} <code>chapter title</code>{{ text.titleCardsHelpAnd }}
-            <code>ending</code> {{ text.titleCardsHelpEnding }}
-            <code>[style: Chapter title = gold, large, fade-in]</code>{{ text.titleCardsHelpClass }}
-            <code>.chapter-title</code>, <code>.ending</code>{{ text.titleCardsHelpEnd }}
+            {{ text.titleCardsHelpStart }} <code>{{ TITLE_CARD_STYLES.chapterTitle.name }}</code>{{ text.titleCardsHelpAnd }}
+            <code>{{ TITLE_CARD_STYLES.ending.name }}</code> {{ text.titleCardsHelpEnding }}
+            <code>{{ text.titleCardsExample }}</code>{{ text.titleCardsHelpClass }}
+            <code>{{ TITLE_CARD_STYLES.chapterTitle.className }}</code>, <code>{{ TITLE_CARD_STYLES.ending.className }}</code>{{ text.titleCardsHelpEnd }}
         </p>
 
         <h2 class="section-title">{{ text.declaredInChapters }}</h2>

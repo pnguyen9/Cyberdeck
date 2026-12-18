@@ -20,6 +20,9 @@ const en = {
     dropHelpStart: 'or click to choose them. Each file goes to the entry it is named after:',
     dropHelpCaptions: 'and its captions',
     dropHelpMiddle: '; a new file replaces the old one. A font file (',
+    /** Files named after the entries of an example story: a background, a sprite, a music, a sound and a video. */
+    dropExampleFiles: ['rooftop.jpg', 'marie-smile.png', 'calm.ogg', 'door.ogg', 'opening.webm'],
+    dropExampleCaptions: 'opening.vtt',
     dropHelpEnd: ') becomes a font of its name, for the CSS. A zip of them all goes in as if unzipped.',
     nothingYet: 'Characters, backgrounds, illustrations, music, sounds and videos appear here once a text naming them is imported.',
     missingFiles: (count: number) => `${String(count)} ${count === 1 ? 'entry has' : 'entries have'} no file yet: players will see a placeholder.`,
@@ -82,6 +85,8 @@ const fr: CastMessages = {
     dropHelpStart: 'ou cliquez pour les choisir. Chaque fichier va à l’entrée qui porte son nom\u00a0:',
     dropHelpCaptions: 'et ses sous-titres',
     dropHelpMiddle: '\u00a0; un nouveau fichier remplace l’ancien. Un fichier de police (',
+    dropExampleFiles: ['rooftop.jpg', 'marie-smile.png', 'calm.ogg', 'door.ogg', 'opening.webm'],
+    dropExampleCaptions: 'opening.vtt',
     dropHelpEnd: ') devient une police du même nom, utilisable dans le CSS. Un fichier zip est traité comme si vous l’aviez décompressé.',
     nothingYet: 'Les personnages, décors, illustrations, musiques, sons et vidéos apparaissent ici dès qu’un texte qui les nomme est importé.',
     missingFiles: count => `${String(count)} ${count <= 1 ? 'entrée n’a' : 'entrées n’ont'} pas encore de fichier\u00a0: les joueurs verront un élément de remplacement.`,

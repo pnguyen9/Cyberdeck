@@ -162,6 +162,8 @@ const en = {
     nothing: 'nothing',
     choice: 'choice',
     loopUntilBreak: '↻ loop, until a break',
+    /** Where a block's branches join again in the tree: its `[end]`, a word of the story syntax. */
+    blockEnd: '◆ end',
     backToStart: '↻ back to the start',
 }
 
@@ -309,6 +311,7 @@ const fr: StoryboardMessages = {
     nothing: 'rien',
     choice: 'choix',
     loopUntilBreak: '↻ boucle, jusqu’à un break',
+    blockEnd: '◆ end',
     backToStart: '↻ retour au début',
 }
 

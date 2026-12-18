@@ -1,6 +1,16 @@
-import { checkAuthorCss, MAXIMUM_CSS_LENGTH, pagesTooLong } from '@cyberdeck/core'
+import { checkAuthorCss, MAXIMUM_CSS_LENGTH, pagesTooLong, RESERVED_STYLE_NAMES, styleClassName } from '@cyberdeck/core'
 import { computed, ref, watch, type ComputedRef } from 'vue'
 import type { DefinitionsDependencies, PlaceOf } from './definitionsDependencies'
+
+/** The styles of the title cards and the classes they are drawn with, which the help on title cards names. */
+export const TITLE_CARD_STYLES = {
+    chapterTitle: titleCardStyle(RESERVED_STYLE_NAMES.chapterTitle),
+    ending: titleCardStyle(RESERVED_STYLE_NAMES.ending),
+}
+
+function titleCardStyle(name: string): { name: string, className: string } {
+    return { name, className: `.${styleClassName(name)}` }
+}
 
 /** An example of the CSS a project may hold, shown while the field is empty. */
 export const CSS_PLACEHOLDER = [

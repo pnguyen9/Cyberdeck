@@ -7,13 +7,16 @@ import { useFoldedSections } from './foldedSections'
 import { readGivenFiles, type PickedFile } from './givenFiles'
 import type { ProjectModel } from './session/projectModel'
 
+/** The font files the drop area takes, each becoming a font named after its file. */
+export const FONT_FILE_EXTENSIONS = ['.woff2', '.woff', '.ttf', '.otf'] as const
+
 /** The files the drop area offers to choose: pictures, sounds, videos, captions, fonts and ZIP files. */
 export const ACCEPTED_CAST_FILES = [
     'image/*,audio/*,video/mp4,video/webm',
     '.png,.jpg,.jpeg,.webp,.avif,.gif,.svg',
     '.ogg,.mp3,.wav,.flac,.m4a,.weba',
     '.webm,.mp4,.vtt',
-    '.woff2,.woff,.ttf,.otf,.zip',
+    [...FONT_FILE_EXTENSIONS, '.zip'].join(','),
 ].join(',')
 
 export interface CastTabDependencies extends Pick<ProjectModel, 'open' | 'project' | 'everyText' | 'act'> {
@@ -130,6 +133,8 @@ export function useCastTab(dependencies: CastTabDependencies) {
     const fonts = computed(() => project.value.fonts.map(font => ({
         ...entry(font.id, font.name, font.assetId),
         widthText: messages().fontWidth(Math.round(font.widthScale * 100)),
+        /** The CSS declaration that draws text in this font. */
+        familyCss: `font-family: "${font.name}"`,
     })))
     /** The frames of the text box and the name plate, when the project has their pictures. */
     const frames = computed(() => (['textBox', 'namePlate'] as const).flatMap(frame => {

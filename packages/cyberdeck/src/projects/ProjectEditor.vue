@@ -199,7 +199,7 @@ const {
                 <LanguagePicker
                     v-model="languagePicked"
                     :label="languageForm.label"
-                    :is-focused="true"
+                    is-focused
                 />
                 <button
                     class="button primary small"

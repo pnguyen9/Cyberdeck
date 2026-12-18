@@ -33,7 +33,7 @@ function onDialogClick(event: MouseEvent) {
     <button
         type="button"
         v-bind="$attrs"
-        :aria-haspopup="'dialog'"
+        aria-haspopup="dialog"
         @click="open"
     >{{ text.look }}</button>
     <dialog
