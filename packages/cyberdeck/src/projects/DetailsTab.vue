@@ -5,7 +5,7 @@ import { useProjectModel } from './session/projectModel'
 import { useDetailsTab } from './useDetailsTab'
 
 const text = useMessages(detailsMessages)
-const { description, credits, coverUrl, cutCover, save, chooseCover, removeCover, measureCover } = useDetailsTab({
+const { description, credits, coverUrl, hasCover, cutCover, save, chooseCover, removeCover, measureCover } = useDetailsTab({
     ...useProjectModel(),
     messages: () => text.value,
 })
@@ -67,7 +67,7 @@ function onCoverLoad(event: Event) {
                         >
                     </label>
                     <button
-                        v-if="coverUrl !== null"
+                        v-if="hasCover"
                         class="link-button"
                         @click="removeCover"
                     >{{ text.removeCover }}</button>

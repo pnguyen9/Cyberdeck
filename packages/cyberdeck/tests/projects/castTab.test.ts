@@ -32,7 +32,7 @@ async function castTabOver(text: string) {
         messages: () => castMessages.en,
     }))
 
-    return { castTab, model }
+    return { castTab, model, memory }
 }
 
 describe('cast tab', () => {
@@ -65,6 +65,22 @@ describe('cast tab', () => {
 
         expect([street?.fileName, street?.fileText, street?.fileStatus, street?.imageUrl?.startsWith('memory:')])
             .toEqual(['street.png', 'street.png', 'present', true])
+    })
+
+    it('shows the thumbnails it can read when a picture cannot be', async () => {
+        const { castTab, model, memory } = await castTabOver('# One\n[bg: street]\n[bg: alley]\nHello.')
+        const fileNameOf = (assetId: string) => model.open.project.assets.find(asset => asset.id === assetId)?.fileName
+        const readable = memory.store.assetUrl
+
+        memory.store.assetUrl = (projectId, assetId) =>
+            fileNameOf(assetId) === 'alley.png' ? Promise.reject(new Error('unreadable')) : readable(projectId, assetId)
+        await castTab.drop([picked('street.png', 'image/png'), picked('alley.png', 'image/png')])
+        await nextTick()
+        await Promise.resolve()
+        await Promise.resolve()
+        const thumbnails = castTab.backgrounds.value.map(entry => [entry.name, entry.imageUrl?.startsWith('memory:') ?? null])
+
+        expect(thumbnails).toEqual([['street', true], ['alley', null]])
     })
 
     it('measures a font given, saying how wide it draws', async () => {

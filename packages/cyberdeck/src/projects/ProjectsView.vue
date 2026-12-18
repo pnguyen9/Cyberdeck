@@ -73,7 +73,7 @@ const {
     sampleButtonLabel,
 } = projectsScreen
 
-onMounted(projectsScreen.refresh)
+onMounted(projectsScreen.load)
 </script>
 
 <template>

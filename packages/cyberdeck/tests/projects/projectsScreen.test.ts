@@ -64,7 +64,7 @@ describe('projects screen', () => {
     it('lists the projects with their chapters, languages and last change, and creates one to open', async () => {
         const { screen, memory, asked } = projectsScreenOver()
 
-        await screen.refresh()
+        await screen.load()
         expect(screen.isLoaded.value).toBe(true)
         expect(screen.rows.value).toEqual([])
         screen.newName.value = 'Rain'
@@ -72,7 +72,7 @@ describe('projects screen', () => {
         const [rain] = await listProjects(memory.store)
 
         expect(asked).toEqual([`open:${rain?.id ?? ''}`])
-        await screen.refresh()
+        await screen.load()
         expect(screen.rows.value.map(row => row.details)).toEqual([`0 chapters · English · changed ${new Date(NOW).toLocaleString('en', {
             dateStyle: 'medium',
             timeStyle: 'short',
@@ -83,7 +83,7 @@ describe('projects screen', () => {
         const { screen, memory } = projectsScreenOver()
 
         await createNewProject(memory.store, 'Rain', 'en', { createId: () => 'rain', now: () => NOW })
-        await screen.refresh()
+        await screen.load()
         const row = screen.rows.value[0]
 
         expect(row?.deleteQuestion).toBe('Delete Rain, its chapters and its files? Download a backup first if you may want it back.')
@@ -102,7 +102,7 @@ describe('projects screen', () => {
         const { screen, memory, asked } = projectsScreenOver()
 
         await createNewProject(memory.store, 'Rain', 'en', { createId: () => 'rain', now: () => NOW })
-        await screen.refresh()
+        await screen.load()
         const project = screen.projects.value[0]
 
         if (project !== undefined) {
@@ -131,11 +131,11 @@ describe('projects screen', () => {
         const { game } = await letterGame()
         const { screen, memory, asked } = projectsScreenOver({ loadSample: () => Promise.resolve(game) })
 
-        await screen.refresh()
+        await screen.load()
         await screen.startFromSample(SAMPLE)
         expect(asked).toHaveLength(1)
         expect(screen.loadingSampleId.value).toBeNull()
-        await screen.refresh()
+        await screen.load()
         await screen.startFromSample(SAMPLE)
         expect(screen.clashing.value?.mine.name).toBe('The Letter')
         expect(asked.at(-1)).toBe('focus open mine')
@@ -149,7 +149,7 @@ describe('projects screen', () => {
         const { screen, memory, asked } = projectsScreenOver({ loadSample: () => Promise.resolve(game) })
 
         await createNewProject(memory.store, 'The Letter', 'en', { createId: () => 'mine', now: () => NOW })
-        await screen.refresh()
+        await screen.load()
         await screen.startFromSample(SAMPLE)
         await screen.cancelClash()
         expect(screen.clashing.value).toBeNull()
@@ -200,5 +200,16 @@ describe('projects screen', () => {
         memory.store.folder = { current: () => Promise.resolve('/old'), choose: () => Promise.reject(new Error('No access')) }
         await screen.chooseFolder()
         expect([screen.message.value, screen.errorMessage.value]).toEqual([null, 'No access'])
+    })
+
+    it('says why the projects could not be listed, still offering to choose another folder', async () => {
+        const { screen, memory } = projectsScreenOver()
+
+        memory.store.listProjects = () => Promise.reject(new Error('The projects could not be read'))
+        memory.store.folder = { current: () => Promise.resolve('/old'), choose: () => Promise.resolve(null) }
+        await screen.load()
+        expect(screen.errorMessage.value).toBe('The projects could not be read')
+        expect(screen.isLoaded.value).toBe(false)
+        expect(screen.projectsFolder.value).toBe('/old')
     })
 })

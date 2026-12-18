@@ -1,4 +1,4 @@
-import { readonly, ref, shallowRef, watch } from 'vue'
+import { computed, readonly, ref, shallowRef, watch } from 'vue'
 import type { detailsMessages } from '../i18n/detailsMessages'
 import { coverShape, type CoverSize } from './coverShape'
 import { readGivenFiles, type PickedFile } from './givenFiles'
@@ -23,8 +23,16 @@ export function useDetailsTab(dependencies: DetailsTabDependencies) {
     /** The cover's size when the library would cut it, measured once it is drawn. Null for none. */
     const cutCover = ref<CoverSize | null>(null)
 
+    /** Whether the game has a cover, which the author may remove even when its file cannot be read. */
+    const hasCover = computed(() => project.value.details.coverAssetId !== null)
+
+    /** A cover whose file cannot be read is drawn as none. */
     watch(() => project.value.details.coverAssetId, async coverAssetId => {
-        coverUrl.value = coverAssetId === null ? null : await open.assetUrl(coverAssetId)
+        try {
+            coverUrl.value = coverAssetId === null ? null : await open.assetUrl(coverAssetId)
+        } catch {
+            coverUrl.value = null
+        }
     }, { immediate: true })
 
     watch(coverUrl, () => {
@@ -61,6 +69,7 @@ export function useDetailsTab(dependencies: DetailsTabDependencies) {
         description,
         credits,
         coverUrl: readonly(coverUrl),
+        hasCover,
         cutCover: readonly(cutCover),
         save,
         chooseCover,

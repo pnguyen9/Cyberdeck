@@ -61,14 +61,18 @@ const facingOf = (value: string): Facing | null => value === 'left' || value ===
 export function useCastTab(dependencies: CastTabDependencies) {
     const { open, project, everyText, act, measureFontWidth, messages } = dependencies
 
-    /** Addresses of the image files, for thumbnails. */
+    /** Addresses of the image files, for thumbnails. A file that cannot be read has none, the others still shown. */
     const imageUrls = shallowRef<ReadonlyMap<string, string>>(new Map())
 
     watch(project, async current => {
         const urls = new Map<string, string>()
 
         for (const asset of current.assets.filter(candidate => candidate.mediaType.startsWith('image/'))) {
-            urls.set(asset.id, await open.assetUrl(asset.id))
+            try {
+                urls.set(asset.id, await open.assetUrl(asset.id))
+            } catch {
+                continue
+            }
         }
         imageUrls.value = urls
     }, { immediate: true })

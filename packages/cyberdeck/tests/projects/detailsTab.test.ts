@@ -24,7 +24,7 @@ async function detailsTabOver() {
     const model = createProjectModel(open, error => String(error))
     const detailsTab = inScope(() => useDetailsTab({ ...model, messages: () => detailsMessages.en }))
 
-    return { detailsTab, model }
+    return { detailsTab, model, memory }
 }
 
 /** Lets the project's writes and the next tick go by. */
@@ -72,6 +72,20 @@ describe('details tab', () => {
         expect(model.project.value.details.coverAssetId).toBeNull()
         expect(detailsTab.coverUrl.value).toBeNull()
         expect(model.message.value).toBe('The cover was removed.')
+    })
+
+    it('draws a cover that cannot be read as none, never the one before, still offering to remove it', async () => {
+        const { detailsTab, model, memory } = await detailsTabOver()
+
+        await detailsTab.chooseCover([picked('cover.png', 'image/png')])
+        await settle()
+        expect(detailsTab.coverUrl.value).not.toBeNull()
+        memory.store.assetUrl = () => Promise.reject(new Error('unreadable'))
+        await detailsTab.chooseCover([picked('other.png', 'image/png')])
+        await settle()
+        expect(model.message.value).toBe('The cover was changed.')
+        expect(detailsTab.coverUrl.value).toBeNull()
+        expect(detailsTab.hasCover.value).toBe(true)
     })
 
     it('tells when the library would cut the cover drawn, until another cover is shown', async () => {

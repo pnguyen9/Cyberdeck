@@ -106,9 +106,10 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
         isGone = true
     })
 
+    /** The folder is read first, so that a list which cannot be read still offers to choose another. */
     async function refresh() {
-        projects.value = await listProjects(store)
         projectsFolder.value = await store.folder?.current() ?? null
+        projects.value = await listProjects(store)
         isLoaded.value = true
     }
 
@@ -125,6 +126,11 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
         } catch (error) {
             errorMessage.value = describeError(error)
         }
+    }
+
+    /** Lists the projects when the screen opens, saying why when they cannot be read. */
+    function load() {
+        return attempt(refresh)
     }
 
     function open(projectId: string) {
@@ -340,7 +346,7 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
         sampleError,
         eraseQuestion,
         sampleButtonLabel,
-        refresh,
+        load,
         open,
         chooseFolder,
         create,
