@@ -4036,3 +4036,9 @@ One line per task, added in the task's own commit.
   `profileSentences.ts`, no translated `Error`s; `ProfilesView` reads the picked file through the injected
   `pickedFile`. Tests, typecheck, lint 0, checks profiles-web, profile-export, profiles-desktop,
   library-per-profile-desktop, profile-export-desktop pass. CHANGELOG line added.
+- W5 done (2026-12-18, 6833319): `eslint/clock.mjs` holds every `no-restricted-syntax` ban: `import()` and
+  `import('…').Type` banned in all package sources except a module in the same folder (crosses no layer), repeated
+  in pure code's blocks before the clock and chance bans; tried by hand on throwaway files (upward and cross-package
+  forms fail). The compiler writes no section types or `sectionLoaders` for a package without sections (fixture
+  output unchanged, test added); `MIGRATED_PACKAGES` dropped; CLAUDE.md lint list updated. Tests, typecheck, lint 0,
+  `npm run messages` leaves no diff, checks library-web, editor-web, french pass. Nothing user-visible.
