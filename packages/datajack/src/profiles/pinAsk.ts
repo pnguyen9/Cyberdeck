@@ -1,5 +1,6 @@
 import { shallowReadonly, shallowRef } from 'vue'
 import type { ProfileLocks } from '../model/profileLocks'
+import type { PinOutcome } from '../model/profileReports'
 
 /** What the PIN dialog is opened for: entering the profile, letting an action on its data go on, or setting the PIN. */
 export type PinPurpose = 'enter' | 'confirm' | 'manage'
@@ -8,7 +9,7 @@ export interface PinAsked {
     profile: { id: string; name: string }
     purpose: PinPurpose
     /** Runs once the right PIN is entered, or the PIN set, changed or removed, with what to tell the player. */
-    then: (message: string | null) => void
+    then: (outcome: PinOutcome | null) => void
 }
 
 /** The PIN asked of a view, before what it guards: shown while `asked` is not null. */
@@ -25,14 +26,14 @@ export function usePinAsk(locks: Pick<ProfileLocks, 'isLocked'>) {
                 void action()
             }
         },
-        managePin: (profile: PinAsked['profile'], then: (message: string | null) => void) => {
+        managePin: (profile: PinAsked['profile'], then: PinAsked['then']) => {
             asked.value = { profile, purpose: 'manage', then }
         },
-        pinDone: (message: string | null) => {
+        pinDone: (outcome: PinOutcome | null) => {
             const shown = asked.value
 
             asked.value = null
-            shown?.then(message)
+            shown?.then(outcome)
         },
         pinClosed: () => {
             asked.value = null

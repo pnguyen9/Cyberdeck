@@ -9,6 +9,7 @@ import type { InstallOutcome } from '../model/gameLibrary'
 import type { LibraryProblem, LibraryStatus, SampleReport } from '../model/libraryReports'
 import { SAVE_FILE_EXTENSION } from '../../shared/saveFiles'
 import type { Messages } from './messages'
+import { pinOutcomeSentence } from './profileSentences'
 
 /** The library's messages and the language they are in, which lists of chapters are joined in. */
 export interface LibraryWords {
@@ -16,7 +17,12 @@ export interface LibraryWords {
     readonly locale: Locale
 }
 
-/** A list of chapters, and whether it opens with the word that opens one untitled chapter (« un », "an"). */
+/** The library's words for its status line, with the PIN dialog's for what it did to the profile's PIN. */
+export interface LibraryStatusWords extends LibraryWords {
+    readonly pin: Messages['pin']
+}
+
+/** A list of chapters, and whether it is one untitled chapter, whose words open with an article (« un », "an"). */
 interface ChapterList {
     readonly chapters: string
     readonly opening: 'article' | 'title'
@@ -27,9 +33,8 @@ function chapterList(titles: readonly (string | null)[], { text, locale }: Libra
     const titled = titles.filter(title => title !== null)
     const untitledCount = titles.length - titled.length
     const chapters = listText([...titled, ...untitledCount === 0 ? [] : [text.untitledChapters({ count: untitledCount })]], locale)
-    const article = text.untitledChapters({ count: 1 }).split(' ')[0] ?? ''
 
-    return { chapters, opening: chapters.startsWith(`${article} `) ? 'article' : 'title' }
+    return { chapters, opening: titled.length === 0 && untitledCount === 1 ? 'article' : 'title' }
 }
 
 /** The chapters an archive added and updated, in a clause, or null when it changed none. */
@@ -84,7 +89,7 @@ function describeErasedGameData(gameName: string, erased: { saves: boolean; prog
 }
 
 /** What went well in the library, in a sentence. Installing several archives tells of each in turn. */
-export function describeLibraryStatus(status: LibraryStatus, words: LibraryWords): string {
+export function describeLibraryStatus(status: LibraryStatus, words: LibraryStatusWords): string {
     const { text } = words
 
     switch (status.kind) {
@@ -98,8 +103,8 @@ export function describeLibraryStatus(status: LibraryStatus, words: LibraryWords
             return text.removed({ gameName: status.gameName })
         case 'erasedAll':
             return status.withSaves ? text.erasedWithSaves : text.erased
-        case 'said':
-            return status.text
+        case 'pin':
+            return pinOutcomeSentence(words.pin, status.outcome)
     }
 }
 

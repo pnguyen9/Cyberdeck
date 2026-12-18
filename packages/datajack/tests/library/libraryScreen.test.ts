@@ -14,17 +14,17 @@ describe('library screen', () => {
         expect(library.shown).toEqual([{ story: letter.story, view: 'map' }, { story: letter.story, view: 'gallery' }])
     })
 
-    it('tells what the PIN dialog said in the games\' status line, and reads the PIN again', async () => {
+    it('tells what the PIN dialog did in the games\' status line, and reads the PIN again', async () => {
         const library = await libraryOver([someGame('The Letter')], { locked: true })
 
         expect(library.pin.hasPin.value).toBe(true)
         library.pin.choosePin()
         expect(library.pinAsked.value).toMatchObject({ profile: { id: ME, name: 'Sam' }, purpose: 'manage' })
         library.lockedIds.delete(ME)
-        library.pinDone('PIN removed.')
+        library.pinDone({ kind: 'pinRemoved', profileName: 'Sam' })
         expect(library.pinAsked.value).toBeNull()
         expect(library.pin.hasPin.value).toBe(false)
-        expect(library.games.statusText.value).toBe('PIN removed.')
+        expect(library.games.statusText.value).toBe('Sam’s PIN was removed.')
     })
 
     it('asks a locked profile for its PIN before erasing a game\'s data, and erases nothing when the dialog is closed', async () => {

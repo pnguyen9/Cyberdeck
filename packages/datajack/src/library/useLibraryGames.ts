@@ -7,12 +7,13 @@
 import { emptyProgressOf, mergeProgress, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import { AUTOSAVE_SLOT, type ErasedData, type Locale, type SaveFiles, type SaveStore, type Scheduler } from '@cyberdeck/stage'
 import { computed, ref, shallowReadonly, shallowRef, watch } from 'vue'
-import { describeLibraryProblem, describeLibraryStatus } from '../i18n/librarySentences'
+import { describeLibraryProblem, describeLibraryStatus, type LibraryStatusWords } from '../i18n/librarySentences'
 import type { Messages } from '../i18n/messages'
 import { isProfileFile } from '../model/profileFile'
 import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
 import { droppedSave, gameLanguage, libraryCard, readSaveOrProgress, resumeLanguage } from './libraryCards'
 import type { LibraryProblem, LibraryStatus } from '../model/libraryReports'
+import type { PinOutcome } from '../model/profileReports'
 import type { QuestionAction } from './questionAction'
 
 /** The progress file's address is freed a while after its link is followed, once the download has surely started. */
@@ -28,6 +29,8 @@ export interface LibraryGamesDependencies {
     /** Datajack's language, which a game plays in when it has it and the profile picked none, and the games are sorted in. */
     locale: () => Locale
     messages: () => Messages['library']
+    /** The PIN dialog's words, which tell what it did to the profile's PIN. */
+    pinMessages: () => Messages['pin']
     describeError: (error: unknown) => string
     /** Runs an action on the profile's saves or progress: at once, or once the profile's PIN is entered. */
     withPin: (action: () => unknown) => void
@@ -40,6 +43,11 @@ export interface LibraryGamesDependencies {
 }
 
 export type LibraryGames = ReturnType<typeof useLibraryGames>
+
+/** The words of the status line: the library's, with the PIN dialog's for what it did to the profile's PIN. */
+function statusWordsOf({ messages, pinMessages, locale }: LibraryGamesDependencies): LibraryStatusWords {
+    return { text: messages(), pin: pinMessages(), locale: locale() }
+}
 
 export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     const { library, saveStore, profileId, locale, messages, describeError, files, scheduler } = dependencies
@@ -66,7 +74,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
 
     const languageOf = (entry: LibraryEntry) => gameLanguage(entry, progressByGame.value.get(entry.id)?.language, locale())
     /** What went well, worded for the player. */
-    const statusText = computed(() => status.value === null ? null : describeLibraryStatus(status.value, { text: messages(), locale: locale() }))
+    const statusText = computed(() => status.value === null ? null : describeLibraryStatus(status.value, statusWordsOf(dependencies)))
     /** What went wrong, worded for the player. */
     const problemText = computed(() => problem.value === null ? null : describeLibraryProblem(problem.value, messages(), describeError))
     /** The add button's words: they wait while games install. */
@@ -305,9 +313,9 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         await refresh()
     }
 
-    /** Words written elsewhere, such as the PIN dialog's, told in place of the library's own. */
-    function tell(said: string | null) {
-        status.value = said === null ? null : { kind: 'said', text: said }
+    /** What the PIN dialog did, told in the library's status line. */
+    function tell(outcome: PinOutcome | null) {
+        status.value = outcome === null ? null : { kind: 'pin', outcome }
         problem.value = null
     }
 

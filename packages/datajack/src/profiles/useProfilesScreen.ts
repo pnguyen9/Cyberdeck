@@ -2,12 +2,20 @@ import type { Locale, NextFrame } from '@cyberdeck/stage'
 import { computed, nextTick, onScopeDispose, ref, shallowRef } from 'vue'
 import { freeProfileName, MAXIMUM_PROFILE_NAME_LENGTH, profileNameProblem } from '../../shared/profileNames'
 import type { Messages } from '../i18n/messages'
-import { exportReadySentence, fileHoldsSentence, newProfileHint as newProfileHintOf } from '../i18n/profileSentences'
+import {
+    describeProfilesProblem,
+    describeProfilesReport,
+    exportReadySentence,
+    fileHoldsSentence,
+    newProfileHint as newProfileHintOf,
+    removeQuestionSentence,
+} from '../i18n/profileSentences'
 import { useNameAndFolder } from './nameAndFolder'
 import { usePinAsk } from './pinAsk'
 import { profileFileName, readProfileFile, type ProfileContents } from '../model/profileFile'
 import type { ProfileTransfer } from './profileTransfer'
 import type { ProfileLocks } from '../model/profileLocks'
+import type { ProfilesProblem, ProfilesReport } from '../model/profileReports'
 import type { Profile, ProfileList, ProfileStore } from '../model/profileStore'
 
 /** The profiles screen as drawn: what the keyboard's focus goes to. */
@@ -78,15 +86,6 @@ export type Importing =
     | { step: 'reading' }
     | { step: 'name'; contents: ProfileContents; fileName: string; taken: { name: string; freeName: string } | null }
 
-/** What removing the profile asks: where its saves go, and to export it first. */
-function removeQuestionOf(profile: Profile, words: Messages['profile']): string {
-    return [
-        words.confirmRemove({ profileName: profile.name }),
-        profile.saveFolder === null ? words.savesDeleted : words.savesStayIn({ folder: profile.saveFolder }),
-        words.exportFirst,
-    ].join(' ')
-}
-
 /** The profile file to save, once it is made: null while the export panel says it is being made. */
 function fileReadyToSave(exported: ExportedFile | null): { url: string; fileName: string } | null {
     return exported?.url == null ? null : { url: exported.url, fileName: exported.fileName }
@@ -105,9 +104,11 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
 
     const list = ref<ProfileList>({ profiles: [], lastUsedId: null })
     const isLoaded = ref(false)
-    const errorMessage = ref<string | null>(null)
-    const message = ref<string | null>(null)
-    const report = (error: unknown) => void (errorMessage.value = describeError(error))
+    const problem = shallowRef<ProfilesProblem | null>(null)
+    const lastReport = shallowRef<ProfilesReport | null>(null)
+    const errorMessage = computed(() => problem.value === null ? null : describeProfilesProblem(messages(), problem.value, describeError))
+    const message = computed(() => lastReport.value === null ? null : describeProfilesReport(messages(), lastReport.value))
+    const report = (error: unknown) => void (problem.value = { kind: 'failed', error })
     const newProfile = useNameAndFolder({ store, locale, report })
     const renaming = ref<{ id: string; name: string } | null>(null)
     const removingId = ref<string | null>(null)
@@ -120,7 +121,7 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
         profile,
         isLastUsed: profile.id === list.value.lastUsedId,
         isLocked: locks.isLocked(profile.id),
-        removeQuestion: removeQuestionOf(profile, messages()),
+        removeQuestion: removeQuestionSentence(messages(), profile),
     })))
     const hasProfiles = computed(() => list.value.profiles.length > 0)
     /** A profile is created once it has a name. */
@@ -155,8 +156,8 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
     }
 
     function clearMessages() {
-        errorMessage.value = null
-        message.value = null
+        problem.value = null
+        lastReport.value = null
     }
 
     /** Runs a change, showing the player its error. */
@@ -256,11 +257,7 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
             const change = await store.changeSaveFolder(profile.id, folder)
 
             await refresh()
-            message.value = [
-                messages().nowSavesIn({ profileName: profile.name, folder }),
-                change.moved === 0 ? '' : messages().savesMoved({ count: change.moved }),
-                change.keptInNewFolder === 0 ? '' : messages().savesKept({ count: change.keptInNewFolder }),
-            ].filter(sentence => sentence !== '').join(' ')
+            lastReport.value = { kind: 'folderChanged', profileName: profile.name, folder, moved: change.moved, keptInNewFolder: change.keptInNewFolder }
         }))
     }
 
@@ -293,7 +290,7 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
                 }
             } catch (error) {
                 exported.value = null
-                errorMessage.value = messages().exportFailed({ profileName: profile.name, error: describeError(error) })
+                problem.value = { kind: 'exportFailed', profileName: profile.name, error }
             }
         })
     }
@@ -319,7 +316,7 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
             importing.value = { step: 'name', contents, fileName, taken: freeName === fileName ? null : { name: fileName, freeName } }
         } catch (error) {
             importing.value = null
-            errorMessage.value = messages().fileError({ fileName: file.name, error: describeError(error) })
+            problem.value = { kind: 'fileError', fileName: file.name, error }
         }
     }
 
@@ -340,7 +337,7 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
 
                 importing.value = null
                 await refresh()
-                message.value = messages().imported({ profileName: outcome.profile.name, games: outcome.games, saves: outcome.saves })
+                lastReport.value = { kind: 'imported', profileName: outcome.profile.name, games: outcome.games, saves: outcome.saves }
             } finally {
                 isImporting.value = false
             }
@@ -360,7 +357,7 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
             await transfer.remove(profile)
             removingId.value = null
             await refresh()
-            message.value = messages().removed({ profileName: profile.name })
+            lastReport.value = { kind: 'removed', profileName: profile.name }
         })
     }
 

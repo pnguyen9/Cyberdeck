@@ -1,9 +1,10 @@
 import type { OperatingSystem, Scheduler } from '@cyberdeck/stage'
 import { computed, customRef, nextTick, ref } from 'vue'
 import type { Messages } from '../i18n/messages'
-import { forgotPinOnDesktop, pinWaitSentence } from '../i18n/profileSentences'
+import { forgotPinOnDesktop, pinProblemSentence, pinWaitSentence } from '../i18n/profileSentences'
 import type { PinPurpose } from './pinAsk'
-import { PIN_LENGTH, WAIT_SECONDS, type ProfileLocks } from '../model/profileLocks'
+import { PIN_LENGTH, type ProfileLocks } from '../model/profileLocks'
+import type { PinOutcome, PinProblem } from '../model/profileReports'
 import { usePinWait } from './pinWait'
 
 /** The PIN dialog as drawn: shown over the screen, closed, and its field given the keyboard's focus. */
@@ -37,7 +38,7 @@ export interface PinDialogDependencies {
     hasCoarsePointer: boolean
     screen: PinScreen
     /** The right PIN entered, or the PIN set, changed or removed, with what to tell the player. */
-    done: (message: string | null) => void
+    done: (outcome: PinOutcome | null) => void
 }
 
 export type PinStep = 'choice' | 'current' | 'new' | 'repeat'
@@ -55,7 +56,7 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
     const intent = ref<'change' | 'remove'>('change')
     const entry = ref('')
     const chosen = ref('')
-    const errorMessage = ref<string | null>(null)
+    const problem = ref<PinProblem | null>(null)
     /** While the PIN is hashed or kept: nothing else is done, not even closing. */
     const isChecking = ref(false)
 
@@ -65,7 +66,7 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
         now: dependencies.now,
         scheduler: dependencies.scheduler,
         ended: () => {
-            errorMessage.value = null
+            problem.value = null
             void focusField()
         },
     })
@@ -73,6 +74,7 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
     const isBlocked = computed(() => isChecking.value || waitEnds.value !== null)
     const canSubmit = computed(() => !isBlocked.value && entry.value.length === PIN_LENGTH)
 
+    const errorMessage = computed(() => problem.value === null ? null : pinProblemSentence(messages(), problem.value))
     const title = computed(() => messages().pinOf({ profileName: profile.name }))
     const hint = computed(() => {
         switch (step.value) {
@@ -167,7 +169,7 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
         try {
             await work()
         } catch {
-            errorMessage.value = messages().failed
+            problem.value = { kind: 'failed' }
         } finally {
             isChecking.value = false
         }
@@ -178,7 +180,7 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
         const result = await locks.check(profile.id, pin)
 
         if (result.outcome === 'wrong') {
-            errorMessage.value = messages().wrong({ triesLeft: result.triesLeft, waitSeconds: WAIT_SECONDS[0] })
+            problem.value = { kind: 'wrong', triesLeft: result.triesLeft }
             return
         }
 
@@ -191,7 +193,7 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
             done(null)
         } else if (intent.value === 'remove') {
             locks.remove(profile.id)
-            done(messages().removed({ profileName: profile.name }))
+            done({ kind: 'pinRemoved', profileName: profile.name })
         } else {
             step.value = 'new'
         }
@@ -204,7 +206,7 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
         const pin = entry.value
 
         entry.value = ''
-        errorMessage.value = null
+        problem.value = null
 
         switch (step.value) {
             case 'current':
@@ -215,13 +217,13 @@ export function usePinDialog(dependencies: PinDialogDependencies) {
                 return focusField()
             case 'repeat':
                 if (pin !== chosen.value) {
-                    errorMessage.value = messages().differ
+                    problem.value = { kind: 'differ' }
                     step.value = 'new'
                     return focusField()
                 }
                 return guarded(async () => {
                     await locks.set(profile.id, pin)
-                    done(wasLocked ? messages().changed({ profileName: profile.name }) : messages().isSet({ profileName: profile.name }))
+                    done({ kind: wasLocked ? 'pinChanged' : 'pinSet', profileName: profile.name })
                 })
             case 'choice':
                 return

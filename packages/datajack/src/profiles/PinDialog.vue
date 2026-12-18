@@ -7,6 +7,7 @@ import { usePageTime } from '../ports/pageTime'
 import type { PinPurpose } from './pinAsk'
 import { useProfileSurroundings } from './profileSurroundings'
 import { PIN_LENGTH, type ProfileLocks } from '../model/profileLocks'
+import type { PinOutcome } from '../model/profileReports'
 import { usePinDialog } from './usePinDialog'
 
 /**
@@ -15,7 +16,7 @@ import { usePinDialog } from './usePinDialog'
  * dialog's digits for a tablet. OK or Enter sends it.
  */
 const props = defineProps<{ locks: ProfileLocks; profile: { id: string; name: string }; purpose: PinPurpose }>()
-const emit = defineEmits<{ done: [message: string | null]; close: [] }>()
+const emit = defineEmits<{ done: [outcome: PinOutcome | null]; close: [] }>()
 const messages = useDatajackMessages()
 const text = computed(() => messages.value.pin)
 const dialog = useTemplateRef<HTMLDialogElement>('dialog')
@@ -34,7 +35,7 @@ const pin = usePinDialog({
     operatingSystem: useSystemFacts().operatingSystem,
     hasCoarsePointer: useMediaQueries()('(pointer: coarse)')?.matches === true,
     screen: useProfileSurroundings().pinScreen({ dialog: () => dialog.value, field: () => input.value }),
-    done: message => emit('done', message),
+    done: outcome => emit('done', outcome),
 })
 const { step, entry, field, errorMessage, isChecking, isBlocked, canSubmit, waitEnds, countdown } = pin
 const { title, hint, fieldLabel, waitMessage, forgotText, inputMode } = pin

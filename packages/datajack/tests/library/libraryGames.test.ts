@@ -338,15 +338,16 @@ describe('erasing and removing the library\'s games', () => {
         library.pinDone(null)
         await settle()
         expect(await library.saveStore.value.read(letter.entry.id, 'auto')).toBeNull()
-        expect(describeLibraryStatus({ kind: 'erasedAll', withSaves: true }, { text, locale: 'en' })).toBe(text.erasedWithSaves)
+        expect(describeLibraryStatus({ kind: 'erasedAll', withSaves: true }, { text, pin: messagesIn('en').pin, locale: 'en' })).toBe(text.erasedWithSaves)
     })
 
-    it('tells what the PIN dialog said, clearing what went wrong', async () => {
+    it('tells what the PIN dialog did, clearing what went wrong', async () => {
         const library = await libraryOver([], { installed: [] })
+        const outcome = { kind: 'pinSet', profileName: 'Sam' } as const
 
         await library.games.loadSave(textFile('notes.json', '[]'))
-        library.games.tell('PIN set.')
-        expect(library.games.status.value).toEqual({ kind: 'said', text: 'PIN set.' })
+        library.games.tell(outcome)
+        expect(library.games.status.value).toEqual({ kind: 'pin', outcome })
         expect(library.games.problem.value).toBeNull()
         library.games.tell(null)
         expect(library.games.status.value).toBeNull()

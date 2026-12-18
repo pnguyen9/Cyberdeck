@@ -1,5 +1,6 @@
 import type { ErasedData } from '@cyberdeck/stage'
 import type { InstallOutcome } from './gameLibrary'
+import type { PinOutcome } from './profileReports'
 
 /** What the library tells the player went well, as codes the view words. */
 export type LibraryStatus =
@@ -8,8 +9,8 @@ export type LibraryStatus =
     | { kind: 'erasedGameData'; gameName: string; erased: ErasedData }
     | { kind: 'removed'; gameName: string }
     | { kind: 'erasedAll'; withSaves: boolean }
-    /** Words already written elsewhere, such as what the PIN dialog says it did. */
-    | { kind: 'said'; text: string }
+    /** What the PIN dialog did to the profile's PIN. */
+    | { kind: 'pin'; outcome: PinOutcome }
 
 /** What the library tells the player went wrong, as codes the view words. */
 export type LibraryProblem =

@@ -147,7 +147,7 @@ export interface Messages {
         readonly install: {
             /** A game new to the library. */
             readonly installed: (parameters: { readonly name: string | number }) => string
-            /** Chapters added to a game, said inside install.changed or install.olderChanged. {chapters} lists them; {opening} is article when the list starts with the word that opens untitledChapters for one chapter, title otherwise: French writes « d’ » rather than « de » before « un ». */
+            /** Chapters added to a game, said inside install.changed or install.olderChanged. {chapters} lists them; {opening} is article when the list is a single untitled chapter (untitledChapters for one), title otherwise: French elides « de » to « d’ » before « un ». */
             readonly added: (parameters: { readonly opening: "article" | "title"; readonly chapters: string | number }) => string
             /** Chapters updated, as install.added says. */
             readonly updated: (parameters: { readonly opening: "article" | "title"; readonly chapters: string | number }) => string

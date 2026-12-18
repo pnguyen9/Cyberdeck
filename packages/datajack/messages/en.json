@@ -137,7 +137,7 @@
     "@library.install": "What installing an archive did. {name} is the game's name followed by its release.",
     "@library.install.installed": "A game new to the library.",
     "library.install.installed": "{name} installed.",
-    "@library.install.added": "Chapters added to a game, said inside install.changed or install.olderChanged. {chapters} lists them; {opening} is article when the list starts with the word that opens untitledChapters for one chapter, title otherwise: French writes « d’ » rather than « de » before « un ».",
+    "@library.install.added": "Chapters added to a game, said inside install.changed or install.olderChanged. {chapters} lists them; {opening} is article when the list is a single untitled chapter (untitledChapters for one), title otherwise: French elides « de » to « d’ » before « un ».",
     "library.install.added": "added {opening, select, article {} title {} other {}}{chapters}",
     "@library.install.updated": "Chapters updated, as install.added says.",
     "library.install.updated": "updated {opening, select, article {} title {} other {}}{chapters}",

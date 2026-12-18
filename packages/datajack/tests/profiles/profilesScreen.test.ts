@@ -1,5 +1,6 @@
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { ref } from 'vue'
 import { describeError } from '../../src/i18n/errorSentences'
 import { messagesIn } from '../../src/i18n/messages'
 import { GameLibrary } from '../../src/model/gameLibrary'
@@ -41,12 +42,13 @@ function device() {
 function profilesScreenOn(here: ReturnType<typeof device>, entering: string | null = null) {
     const asked: string[] = []
     const chosen: Profile[] = []
+    const language = ref<'en' | 'fr'>('en')
     const screen = inScope(() => useProfilesScreen({
         ...here,
         entering,
-        locale: () => 'en',
-        messages: () => text,
-        describeError: error => describeError(error, 'en'),
+        locale: () => language.value,
+        messages: () => messagesIn(language.value).profile,
+        describeError: error => describeError(error, language.value),
         chosen: profile => chosen.push(profile),
         screen: {
             focusNewName: () => asked.push('focus new name'),
@@ -62,7 +64,7 @@ function profilesScreenOn(here: ReturnType<typeof device>, entering: string | nu
         nextFrame: callback => callback(),
     }))
 
-    return { screen, asked, chosen }
+    return { screen, asked, chosen, language }
 }
 
 /**
@@ -159,12 +161,14 @@ describe('the profiles screen', () => {
     })
 
     it('says which file could not be read as a profile', async () => {
-        const { screen } = profilesScreenOn(device())
+        const { screen, language } = profilesScreenOn(device())
 
         await screen.load()
         await screen.importFile({ name: 'notes.txt', arrayBuffer: () => Promise.resolve(new TextEncoder().encode('notes').buffer) })
         expect(screen.importing.value).toBeNull()
         expect(screen.errorMessage.value).toMatch(/^notes\.txt: /)
+        language.value = 'fr'
+        expect(screen.errorMessage.value).toMatch(/^notes\.txt\u00a0: /)
     })
 })
 
@@ -172,7 +176,7 @@ describe('the profiles screen, renaming and removing', () => {
     it('renames a profile, and asks before removing one, saying what goes with it', async () => {
         const here = device()
         const sam = await here.store.create('Sam', null)
-        const { screen } = profilesScreenOn(here)
+        const { screen, language } = profilesScreenOn(here)
 
         await screen.load()
         screen.startRename(sam)
@@ -193,6 +197,8 @@ describe('the profiles screen, renaming and removing', () => {
         await screen.confirmRemove(row?.profile ?? sam)
         expect(screen.rows.value).toEqual([])
         expect(screen.message.value).toBe(text.removed({ profileName: 'Alex' }))
+        language.value = 'fr'
+        expect(screen.message.value).toBe(messagesIn('fr').profile.removed({ profileName: 'Alex' }))
     })
 
     it('removes a profile and lists the others when the storage refuses to remove what it keeps beside the profile', async () => {

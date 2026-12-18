@@ -88,6 +88,7 @@ const { games, pin, panel, sampleShelf, pinAsked, pinDone, pinClosed } = useLibr
     locks: props.locks,
     locale: () => locale.value,
     messages: () => text.value,
+    pinMessages: () => messages.value.pin,
     describeError: errorText,
     play: (story, resumeFrom) => emit('play', story, resumeFrom),
     showMap: story => emit('map', story),

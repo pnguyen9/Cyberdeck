@@ -3,8 +3,8 @@ import type { InstallOutcome } from '../../src/model/gameLibrary'
 import { describeInstall, describeLibraryProblem, describeLibraryStatus, describeSampleReport } from '../../src/i18n/librarySentences'
 import { messagesIn } from '../../src/i18n/messages'
 
-const english = { text: messagesIn('en').library, locale: 'en' } as const
-const french = { text: messagesIn('fr').library, locale: 'fr' } as const
+const english = { text: messagesIn('en').library, pin: messagesIn('en').pin, locale: 'en' } as const
+const french = { text: messagesIn('fr').library, pin: messagesIn('fr').pin, locale: 'fr' } as const
 
 const OUTCOME: InstallOutcome = {
     gameName: 'The Letter',
@@ -41,6 +41,11 @@ describe('install reports', () => {
         expect(describeInstall({ ...OUTCOME, addedChapters: [null, 'Three', null], updatedChapters: [null] }, french)).toBe(
             'The Letter 1.1\u00a0: ajout de Three et 2 chapitres sans titre\u00a0; mise à jour d’un chapitre sans titre.',
         )
+    })
+
+    it('elide « de » before one untitled chapter only, not before a title opening with the same word', () => {
+        expect(describeInstall({ ...OUTCOME, addedChapters: ['Un rêve'] }, french)).toBe('The Letter 1.1\u00a0: ajout de Un rêve.')
+        expect(describeInstall({ ...OUTCOME, addedChapters: [null, null] }, french)).toBe('The Letter 1.1\u00a0: ajout de 2 chapitres sans titre.')
     })
 
     it('say when nothing is new, or the archive is older than the game installed', () => {
@@ -81,9 +86,12 @@ describe('library notices', () => {
             .toBe(text.progressNotWritten({ gameName: 'The Letter' }))
     })
 
-    it('word what went well, the PIN dialog\'s words as they are', () => {
+    it('word what went well, what the PIN dialog did in the language shown', () => {
+        const pinSet = { kind: 'pin', outcome: { kind: 'pinSet', profileName: 'Sam' } } as const
+
         expect(describeLibraryStatus({ kind: 'removed', gameName: 'The Letter' }, english)).toBe(text.removed({ gameName: 'The Letter' }))
-        expect(describeLibraryStatus({ kind: 'said', text: 'PIN set.' }, english)).toBe('PIN set.')
+        expect(describeLibraryStatus(pinSet, english)).toBe(english.pin.isSet({ profileName: 'Sam' }))
+        expect(describeLibraryStatus(pinSet, french)).toBe(french.pin.isSet({ profileName: 'Sam' }))
         const outcomes = [OUTCOME, { ...OUTCOME, isNewGame: true }]
 
         expect(describeLibraryStatus({ kind: 'installed', outcomes }, french))

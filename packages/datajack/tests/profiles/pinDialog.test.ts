@@ -1,11 +1,12 @@
 import { createFakeTimers, inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
-import { nextTick, watchEffect } from 'vue'
+import { nextTick, ref, watchEffect } from 'vue'
 import { messagesIn } from '../../src/i18n/messages'
 import { pinWaitSentence } from '../../src/i18n/profileSentences'
 import type { PinPurpose } from '../../src/profiles/pinAsk'
 import { browserPinHasher } from '../../src/platform/browserPinHasher'
 import { PIN_LENGTH, TRIES_BEFORE_WAIT, WAIT_SECONDS, type ProfileLocks } from '../../src/model/profileLocks'
+import type { PinOutcome } from '../../src/model/profileReports'
 import { createProfileLocks } from '../../src/profiles/profileLocks'
 import { usePinDialog } from '../../src/profiles/usePinDialog'
 import { memoryStorage } from '../memoryStorage'
@@ -27,12 +28,13 @@ function lockedSam(pin: string | null) {
 /** The dialog for Sam, with what it asked of the screen and what it gave back. */
 function dialogFor(locks: ProfileLocks, timers: ReturnType<typeof createFakeTimers>, purpose: PinPurpose, isDesktop = false) {
     const asked: string[] = []
-    const given: (string | null)[] = []
+    const given: (PinOutcome | null)[] = []
+    const language = ref<'en' | 'fr'>('en')
     const dialog = inScope(() => usePinDialog({
         locks,
         profile: SAM,
         purpose,
-        messages: () => text,
+        messages: () => messagesIn(language.value).pin,
         now: () => timers.clock.now(),
         scheduler: timers.scheduler,
         isDesktop,
@@ -43,10 +45,10 @@ function dialogFor(locks: ProfileLocks, timers: ReturnType<typeof createFakeTime
             close: () => asked.push('close'),
             focusField: () => asked.push('focus'),
         },
-        done: message => given.push(message),
+        done: outcome => given.push(outcome),
     }))
 
-    return { dialog, asked, given }
+    return { dialog, asked, given, language }
 }
 
 async function typed(dialog: ReturnType<typeof usePinDialog>, pin: string) {
@@ -125,7 +127,7 @@ describe('the PIN dialog', () => {
 
     it('sets a PIN chosen twice the same, and asks again when the two differ', async () => {
         const { timers, locks } = lockedSam(null)
-        const { dialog, given } = dialogFor(locks, timers, 'manage')
+        const { dialog, given, language } = dialogFor(locks, timers, 'manage')
 
         expect(dialog.hint.value).toBe(text.choose({ digits: PIN_LENGTH, profileName: 'Sam' }))
         expect(dialog.forgotText.value).toBeNull()
@@ -133,10 +135,13 @@ describe('the PIN dialog', () => {
         expect(dialog.step.value).toBe('repeat')
         await typed(dialog, '4321')
         expect(dialog.errorMessage.value).toBe(text.differ)
+        language.value = 'fr'
+        expect(dialog.errorMessage.value).toBe(messagesIn('fr').pin.differ)
+        language.value = 'en'
         expect(dialog.step.value).toBe('new')
         await typed(dialog, '1234')
         await typed(dialog, '1234')
-        expect(given).toEqual([text.isSet({ profileName: 'Sam' })])
+        expect(given).toEqual([{ kind: 'pinSet', profileName: 'Sam' }])
         expect(await locks.check(SAM.id, '1234')).toEqual({ outcome: 'right' })
     })
 
@@ -153,13 +158,13 @@ describe('the PIN dialog', () => {
         await typed(changing.dialog, '1234')
         await typed(changing.dialog, '5678')
         await typed(changing.dialog, '5678')
-        expect(changing.given).toEqual([text.changed({ profileName: 'Sam' })])
+        expect(changing.given).toEqual([{ kind: 'pinChanged', profileName: 'Sam' }])
 
         const removing = dialogFor(locks, timers, 'manage')
 
         removing.dialog.begin('remove')
         await typed(removing.dialog, '5678')
-        expect(removing.given).toEqual([text.removed({ profileName: 'Sam' })])
+        expect(removing.given).toEqual([{ kind: 'pinRemoved', profileName: 'Sam' }])
         expect(locks.isLocked(SAM.id)).toBe(false)
     })
 

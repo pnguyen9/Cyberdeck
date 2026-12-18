@@ -172,6 +172,7 @@ export async function libraryOver(known: readonly SomeGame[], options: { install
         locks: { isLocked: profileId => lockedIds.has(profileId) },
         locale: () => 'en',
         messages: () => messagesIn('en').library,
+        pinMessages: () => messagesIn('en').pin,
         describeError: errorText,
         play: (story, resumeFrom) => played.push({ story, resumeFrom }),
         showMap: story => shown.push({ story, view: 'map' }),
