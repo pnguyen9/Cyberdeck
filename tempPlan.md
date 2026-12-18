@@ -4001,3 +4001,8 @@ One line per task, added in the task's own commit.
   field's scroll (`followScroll`), DOM reads only in `platform/browserTextField.ts`; `useTagTextEditor` owns
   `completionPosition` (4 px gap), tested with a fake field; `TagTextEditor.vue` only binds. 2384 tests, typecheck,
   lint 0, checks chips, page-edit, definitions, storyboard-editing, tree pass. Nothing user-visible.
+- W2 done (2026-12-18, c84be24): one story walk in core, `runtime/storyWalk.ts` (`readOnToStop`, `movesFrom`,
+  `takeMove`, `branchAt`; was `stopMoves.ts`), used by `findPathTo`, `stagesAhead`, `exploreStory` and
+  `findGuidedPath`; `FoundPath.moves` includes code moves; `takeMove` throws on a move that does not fit; path
+  finding's budget counts stops read on only. 2390 tests, typecheck, lint 0, checks storyboard, map,
+  samples-shelf, preview-from, pictures-ready, ask-code, preview-map pass. Nothing user-visible.
