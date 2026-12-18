@@ -162,6 +162,15 @@ export default async function check(page, { url }) {
     )
     await setBlockLimit(page, 5)
     await pause(300)
+    await page.evaluate(`document.querySelector('.block-limit input').focus()`)
+    await setBlockLimit(page, '')
+    await page.evaluate(`document.querySelector('.block-limit input').blur()`)
+    await pause(200)
+    page.check(
+        'the block limit, emptied, shows the limit in force again once left, with its unit',
+        await page.evaluate(`[document.querySelector('.block-limit input').value, document.querySelector('.limit-entry').textContent.trim()]`),
+        ['5', 'pages'],
+    )
 
     await page.drag(await elementWith('The end.'), await elementWith('First page.'), 'before')
     page.check(

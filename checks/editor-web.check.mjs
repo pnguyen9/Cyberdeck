@@ -37,6 +37,36 @@ async function startsOnTheProjects(page, url) {
     )
 }
 
+/** Rename from the keyboard: the focus goes into the name field, Escape cancels, and the focus comes back to Rename. */
+async function renamingFromTheKeyboard(page) {
+    const focused = () => page.evaluate(`(() => {
+    const element = document.activeElement
+    const isRenameField = element?.matches('.rename input') ?? false
+    const selected = isRenameField ? element.value.slice(element.selectionStart, element.selectionEnd) : null
+
+    return isRenameField ? 'name field, selected: ' + selected : element?.textContent.trim() ?? null
+  })()`)
+    const title = () => page.evaluate(`document.querySelector('.title-row h1')?.firstChild.textContent.trim() ?? null`)
+
+    await page.evaluate(`document.querySelector('.title-row h1 .link-button').focus()`)
+    await page.press('Enter', { text: '\r' })
+    await pause(200)
+    page.check('Rename puts the focus in the name field, its text selected', await focused(), 'name field, selected: The Letter')
+    await page.press('Escape')
+    await pause(200)
+    page.check('Escape cancels the renaming, the focus back on Rename', [await title(), await focused()], ['The Letter', 'Rename'])
+    await page.press('Enter', { text: '\r' })
+    await pause(200)
+    await page.typeText('The Night Letter')
+    await page.press('Enter', { text: '\r' })
+    await page.checkSoon('Enter renames, the focus back on Rename', async () => [await title(), await focused()], ['The Night Letter', 'Rename'])
+    await page.press('Enter', { text: '\r' })
+    await pause(200)
+    await page.typeText('The Letter')
+    await page.press('Enter', { text: '\r' })
+    await page.checkSoon('and the project takes its name again', title, 'The Letter')
+}
+
 async function importingChapters(page, { chapterTitles }) {
     await page.clickButton('Use the sample story')
     await page.checkSoon(
@@ -247,6 +277,7 @@ export default async function check(page, { url, assets, serve }) {
     const chapters = storyChapters(page)
 
     await startsOnTheProjects(page, url)
+    await renamingFromTheKeyboard(page)
     await importingChapters(page, chapters)
     await importProblems(page)
     await castAndFiles(page, assets)

@@ -51,6 +51,17 @@ export default async function check(page, { url }) {
         await page.evaluate(`document.querySelectorAll('.completion li')[1]?.classList.contains('chosen')`),
         true,
     )
+    page.check(
+        'the field names the list and the chosen suggestion for screen readers',
+        await page.evaluate(`(() => {
+    const field = document.querySelector('.tag-editor .field')
+    const list = document.getElementById(field.getAttribute('aria-controls'))
+    const chosen = document.getElementById(field.getAttribute('aria-activedescendant'))
+
+    return [field.getAttribute('aria-autocomplete'), list?.getAttribute('role'), chosen === list?.children[1]]
+  })()`),
+        ['list', 'listbox', true],
+    )
     await typeText('Ma')
     await page.press('Enter')
     page.check('choosing a character continues with its expressions', (await suggestions()).includes('normal'), true)
