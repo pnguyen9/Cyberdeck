@@ -1,20 +1,32 @@
-import { checkAuthorCss, MAXIMUM_CSS_LENGTH, pagesTooLong, RESERVED_STYLE_NAMES, styleClassName } from '@cyberdeck/core'
+import { checkAuthorCss, MAXIMUM_CSS_LENGTH, pagesTooLong, RESERVED_STYLE_NAMES, styleClassName, TAG_KEYWORDS, tagText } from '@cyberdeck/core'
 import { computed, ref, watch, type ComputedRef } from 'vue'
 import type { DefinitionsDependencies, PlaceOf } from './definitionsDependencies'
 
-/** The styles of the title cards and the classes they are drawn with, which the help on title cards names. */
+/**
+ * The styles of the title cards and the classes they are drawn with, which the help on title cards names,
+ * with a declaration of the chapter title's style as an example.
+ */
 export const TITLE_CARD_STYLES = {
     chapterTitle: titleCardStyle(RESERVED_STYLE_NAMES.chapterTitle),
     ending: titleCardStyle(RESERVED_STYLE_NAMES.ending),
+    example: tagText(TAG_KEYWORDS.style, `${RESERVED_STYLE_NAMES.chapterTitle} = gold, large, fade-in`),
 }
 
 function titleCardStyle(name: string): { name: string, className: string } {
     return { name, className: `.${styleClassName(name)}` }
 }
 
+const EXAMPLE_STYLE = 'ghost'
+
+/** The style the help on the CSS takes as an example: the class the CSS gives it, and the tag giving it to text. */
+export const CSS_EXAMPLE = {
+    className: `.${styleClassName(EXAMPLE_STYLE)}`,
+    tag: tagText(TAG_KEYWORDS.style, EXAMPLE_STYLE),
+}
+
 /** An example of the CSS a project may hold, shown while the field is empty. */
 export const CSS_PLACEHOLDER = [
-    '.ghost {',
+    `${CSS_EXAMPLE.className} {`,
     '  color: #8af;',
     '  text-shadow: 0 0 6px #8af;',
     '  animation: drift 2s ease-in-out infinite;',

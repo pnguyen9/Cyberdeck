@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { countingEnvironment, createProject, type HeldChange, type PlayableStory, type PlayerSnapshot, type ProjectDocument } from '@cyberdeck/core'
 import { playerMessages } from '../src/i18n/playerMessages'
+import { storyMessages } from '../src/i18n/storyMessages'
 import { useJournalPanel } from '../src/player/useJournalPanel'
 import { useStatePanel } from '../src/player/useStatePanel'
 import { inScope, stopScopes } from './effectScopes'
@@ -166,7 +167,7 @@ describe('the journal', () => {
             story: () => story,
             snapshot: () => snapshot,
             endingIds: () => endingIds,
-            messages: () => playerMessages.en,
+            messages: () => storyMessages.en,
         }))
     }
 

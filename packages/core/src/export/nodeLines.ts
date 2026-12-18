@@ -2,6 +2,7 @@ import { writtenAmount } from '../format/counterNumbers'
 import { listValueText } from '../format/lists'
 import { nameOf } from '../format/names'
 import type { ChapterDocument, ProjectDocument, StoredNode } from '../format/storyFormat'
+import { TAG_KEYWORDS, tagText } from '../format/tags'
 import {
     counterValueText,
     describeAskNumber,
@@ -94,13 +95,13 @@ const writeCondition: NodeLines<'condition'> = (node, { project, line, nodes }) 
         line(branch.condition === null ? '[else]' : `[${index === 0 ? 'if' : 'else if'}: ${conditionText(branch.condition, project)}]`)
         nodes(branch.nodes)
     }
-    line('[end]')
+    line(tagText(TAG_KEYWORDS.end))
 }
 
 const writeLoop: NodeLines<'loop'> = (node, { line, nodes }) => {
     line('[loop]')
     nodes(node.nodes)
-    line('[end]')
+    line(tagText(TAG_KEYWORDS.end))
 }
 
 const writeSet: NodeLines<'set'> = (node, { project, line }) => {
@@ -167,7 +168,7 @@ const NODE_LINES: { [Type in StoredNode['type']]: NodeLines<Type> } = {
     condition: writeCondition,
     loop: writeLoop,
     break: (_node, { line }) => { line('[break]') },
-    play: (node, { scenes, line }) => { line(`[play: ${scenes.find(scene => scene.id === node.sceneId)?.title ?? '?'}]`) },
+    play: (node, { scenes, line }) => { line(tagText(TAG_KEYWORDS.play, scenes.find(scene => scene.id === node.sceneId)?.title ?? '?')) },
     set: writeSet,
     count: writeCount,
     unset: writeUnset,

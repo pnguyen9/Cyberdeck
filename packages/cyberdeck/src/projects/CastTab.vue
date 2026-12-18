@@ -2,11 +2,12 @@
 import { useMessages } from '@cyberdeck/stage'
 import { castMessages } from '../i18n/castMessages'
 import { commonMessages } from '../i18n/commonMessages'
+import CodeList from './CodeList.vue'
 import { useEditorSurroundings } from './editorSurroundings'
 import FoldedSection from './FoldedSection.vue'
 import KindFilter from './KindFilter.vue'
 import { useProjectModel } from './session/projectModel'
-import { ACCEPTED_CAST_FILES, FONT_FILE_EXTENSIONS, useCastTab } from './useCastTab'
+import { ACCEPTED_CAST_FILES, DROP_EXAMPLES, FONT_FILE_EXTENSIONS, useCastTab } from './useCastTab'
 
 const common = useMessages(commonMessages)
 const text = useMessages(castMessages)
@@ -67,15 +68,9 @@ const {
             >
             <strong>{{ text.dropTitle }}</strong>
             <span class="muted">{{ text.dropHelpStart }}
-                <template
-                    v-for="(fileName, fileIndex) in text.dropExampleFiles"
-                    :key="fileName"
-                ><template v-if="fileIndex > 0">, </template><code>{{ fileName }}</code></template>
+                <CodeList :items="DROP_EXAMPLES.files" />
                 {{ text.dropHelpCaptions }}
-                <code>{{ text.dropExampleCaptions }}</code>{{ text.dropHelpMiddle }}<template
-                    v-for="(extension, extensionIndex) in FONT_FILE_EXTENSIONS"
-                    :key="extension"
-                ><template v-if="extensionIndex > 0">, </template><code>{{ extension }}</code></template>{{ text.dropHelpEnd }}</span>
+                <code>{{ DROP_EXAMPLES.captions }}</code>{{ text.dropHelpMiddle }}<CodeList :items="FONT_FILE_EXTENSIONS" />{{ text.dropHelpEnd }}</span>
         </label>
 
         <p

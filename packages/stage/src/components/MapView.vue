@@ -4,6 +4,7 @@ import { useTemplateRef } from 'vue'
 import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages } from '../i18n/locale'
 import { mapMessages } from '../i18n/mapMessages'
+import { storyMessages } from '../i18n/storyMessages'
 import { describeInput, isPlainKeyPress, type InputBinding } from '../input/bindings'
 import { applyKeyUse } from '../input/keyUse'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
@@ -38,6 +39,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ play: [save: SaveData]; close: []; switch: [] }>()
 const text = useMessages(mapMessages)
+const endingsText = useMessages(storyMessages)
 const locale = useLocale()
 const keyboardLayout = useKeyboardLayout()
 
@@ -85,6 +87,7 @@ const {
 const { mapName, endingsLine, keys, strips, cards } = useMapLabels({
     view: mapView,
     text: () => text.value,
+    endingsText: () => endingsText.value,
     keyName: code => describeInput({ type: 'key', code }, locale.value, keyboardLayout.value),
     isEveryPath: () => props.everyPath != null,
     isMac: useSystemFacts().operatingSystem === 'mac',

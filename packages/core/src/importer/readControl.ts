@@ -3,6 +3,7 @@ import { DEFAULT_GAUGE_PLACE, GAUGE_COLORS, type GaugeColor, type GaugePlace, ty
 import { MAXIMUM_COUNTER_DECIMALS } from '../format/counterNumbers'
 import { required } from '../shared/required'
 import { isOneOf } from '../shared/isOneOf'
+import { TAG_KEYWORDS } from '../format/tags'
 
 /**
  * The `[shown…]` directives, each with when what it names is shown: `[shown: Bag]` always,
@@ -35,11 +36,11 @@ export const CONTROL_DIRECTIVE_NAMES: ReadonlySet<string> = new Set([
     'if',
     'else if',
     'else',
-    'end',
+    TAG_KEYWORDS.end,
     'end if',
     'loop',
     'break',
-    'play',
+    TAG_KEYWORDS.play,
     'only if',
     'set',
     'unset',

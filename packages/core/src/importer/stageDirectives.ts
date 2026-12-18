@@ -1,3 +1,4 @@
+import { TAG_KEYWORDS } from '../format/tags'
 import type { Directive } from './importTypes'
 import { CONTROL_DIRECTIVE_NAMES } from './readControl'
 import { CHARACTER_HANDLERS, readExpressionChange } from './stageCharacters'
@@ -27,7 +28,7 @@ export const STAGE_KEYWORDS: readonly string[] = [
     'clear',
     'illustration',
     'cg',
-    'style',
+    TAG_KEYWORDS.style,
     'to be continued',
     'game mode',
     'no going back',

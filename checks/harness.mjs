@@ -686,6 +686,11 @@ export async function switchTo(page, name) {
     }
 }
 
+/** The hint of Datajack's PIN dialog, saying what the PIN is asked for; null while the dialog is closed. */
+export function pinHint(page) {
+    return page.evaluate(`document.querySelector('.pin-dialog #pin-hint')?.textContent.trim() ?? null`)
+}
+
 /** Types a PIN on the keyboard, in the field that has the focus, then sends it with Enter. */
 export async function typePin(page, pin) {
     await page.typeText(pin)

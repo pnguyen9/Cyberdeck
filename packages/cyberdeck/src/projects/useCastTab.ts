@@ -1,4 +1,4 @@
-import { unusedNames, type Facing, type Framing, type UnusedName } from '@cyberdeck/core'
+import { FONT_EXTENSIONS, MEDIA_TYPES_BY_EXTENSION, unusedNames, type Facing, type Framing, type UnusedName } from '@cyberdeck/core'
 import { computed, ref, shallowRef, watch } from 'vue'
 import type { castMessages } from '../i18n/castMessages'
 import { addedFilesReport } from './addedFilesReport'
@@ -8,16 +8,24 @@ import { readGivenFiles, type PickedFile } from './givenFiles'
 import type { ProjectModel } from './session/projectModel'
 
 /** The font files the drop area takes, each becoming a font named after its file. */
-export const FONT_FILE_EXTENSIONS = ['.woff2', '.woff', '.ttf', '.otf'] as const
+export const FONT_FILE_EXTENSIONS: readonly string[] = FONT_EXTENSIONS.map(extension => `.${extension}`)
 
-/** The files the drop area offers to choose: pictures, sounds, videos, captions, fonts and ZIP files. */
+/**
+ * The files the drop area offers to choose: every kind a game carries, `.jpeg` beside `.jpg`, and ZIP
+ * files of them. The media types let a system that names a file oddly still offer it.
+ */
 export const ACCEPTED_CAST_FILES = [
     'image/*,audio/*,video/mp4,video/webm',
-    '.png,.jpg,.jpeg,.webp,.avif,.gif,.svg',
-    '.ogg,.mp3,.wav,.flac,.m4a,.weba',
-    '.webm,.mp4,.vtt',
-    [...FONT_FILE_EXTENSIONS, '.zip'].join(','),
+    ...Object.keys(MEDIA_TYPES_BY_EXTENSION).map(extension => `.${extension}`),
+    '.jpeg',
+    '.zip',
 ].join(',')
+
+/** The files the drop area's help gives as examples, each going to the entry named like it, captions last. */
+export const DROP_EXAMPLES = {
+    files: ['rooftop.jpg', 'marie-smile.png', 'calm.ogg', 'door.ogg', 'opening.webm'],
+    captions: 'opening.vtt',
+} as const
 
 export interface CastTabDependencies extends Pick<ProjectModel, 'open' | 'project' | 'everyText' | 'act'> {
     measureFontWidth: FontWidthMeasurer

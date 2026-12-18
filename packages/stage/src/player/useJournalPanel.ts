@@ -1,14 +1,14 @@
 import { journalOf, type Journal, type PlayableStory, type PlayerSnapshot } from '@cyberdeck/core'
 import { computed, type ComputedRef } from 'vue'
 import { scrollingKeyUse } from '../app/useDialogFocus'
-import type { PlayerMessages } from '../i18n/playerMessages'
+import type { StoryMessages } from '../i18n/storyMessages'
 import type { KeyUse } from '../input/keyUse'
 
 export interface JournalPanelDependencies {
     story: () => PlayableStory
     snapshot: () => PlayerSnapshot
     endingIds: () => readonly string[]
-    messages: () => Pick<PlayerMessages, 'endingsReached'>
+    messages: () => Pick<StoryMessages, 'endingsReached'>
 }
 
 export interface JournalPanel {

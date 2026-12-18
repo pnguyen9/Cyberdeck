@@ -3,6 +3,7 @@ import { copyFile, mkdir, readdir, rename, rmdir, unlink } from 'node:fs/promise
 import { isAbsolute, join, resolve } from 'node:path'
 import type { ProfileList, ProfileRecord } from '../shared/bridge.js'
 import type { SaveFolderChange } from '../shared/saveFolderChange.js'
+import { SAVE_FILE_EXTENSION } from '../shared/saveFiles.js'
 import {
     checkedSegment,
     checkJsonObject,
@@ -30,7 +31,6 @@ interface SettingsFile {
     lastUsedId: string | null
 }
 
-const SAVE_EXTENSION = '.json'
 /** Saves are small; the progress of a long game, holding a state per choice reached, is larger. */
 const MAXIMUM_SAVE_LENGTH = 20_000_000
 /** Characters Windows refuses in file names; control characters are removed too. */
@@ -129,7 +129,7 @@ export class ProfileFiles {
                     await mkdir(join(newFolder, gameId), { recursive: true })
 
                     for (const slot of slots) {
-                        const fileName = slot + SAVE_EXTENSION
+                        const fileName = slot + SAVE_FILE_EXTENSION
 
                         try {
                             await copyFile(join(profile.saveFolder, gameId, fileName), join(newFolder, gameId, fileName), constants.COPYFILE_EXCL)
@@ -281,7 +281,7 @@ function replaceProfile(settings: SettingsFile, profile: ProfileRecord): Setting
 }
 
 function saveFilePath(profile: ProfileRecord, gameId: string, slot: string): string {
-    return join(profile.saveFolder, checkedSegment(gameId, 'game'), checkedSegment(slot, 'slot') + SAVE_EXTENSION)
+    return join(profile.saveFolder, checkedSegment(gameId, 'game'), checkedSegment(slot, 'slot') + SAVE_FILE_EXTENSION)
 }
 
 /** The slots saved in a folder, by game; files and folders that are not saves are left out. */
@@ -295,8 +295,8 @@ async function savesIn(folder: string): Promise<Map<string, string[]>> {
         }
         // A folder that cannot be read holds no save Datajack could read either.
         const slots = (await readdir(join(folder, game.name)).catch(() => []))
-            .filter(fileName => fileName.endsWith(SAVE_EXTENSION))
-            .map(fileName => fileName.slice(0, -SAVE_EXTENSION.length))
+            .filter(fileName => fileName.endsWith(SAVE_FILE_EXTENSION))
+            .map(fileName => fileName.slice(0, -SAVE_FILE_EXTENSION.length))
             .filter(slot => SAFE_SEGMENT.test(slot))
 
         saves.set(game.name, slots)

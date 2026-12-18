@@ -13,7 +13,7 @@ import { useEditorPreview } from './session/editorPreview'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './session/projectModel'
 import { usePreparedDownload } from './session/preparedDownload'
-import { storyCardId, useStoryLevel } from './storyboard/useStoryLevel'
+import { PLAY_TAG, storyCardId, useStoryLevel } from './storyboard/useStoryLevel'
 
 /**
  * The story as the storyboard's first level:
@@ -151,7 +151,7 @@ function onKeydown(event: KeyboardEvent) {
             </div>
             <template v-if="sceneCards.length > 0">
                 <h3 class="scenes-heading">{{ text.scenes }}</h3>
-                <p class="muted">{{ text.scenesIntroBefore }} <code>{{ text.playTag }}</code> {{ text.scenesIntroAfter }}</p>
+                <p class="muted">{{ text.scenesIntroBefore }} <code>{{ PLAY_TAG }}</code> {{ text.scenesIntroAfter }}</p>
                 <div class="cards">
                     <button
                         v-for="card in sceneCards"

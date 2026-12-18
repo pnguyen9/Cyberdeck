@@ -4,6 +4,7 @@ import { useTemplateRef } from 'vue'
 import { useKeyName } from '../input/useKeyName'
 import { useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
+import { storyMessages } from '../i18n/storyMessages'
 import { useDialogFocus } from '../app/useDialogFocus'
 import { applyKeyUse } from '../input/keyUse'
 import { useJournalPanel } from '../player/useJournalPanel'
@@ -17,12 +18,13 @@ import { useJournalPanel } from '../player/useJournalPanel'
 const props = defineProps<{ story: PlayableStory; snapshot: PlayerSnapshot; endingIds: readonly string[]; showsKeys?: boolean }>()
 const emit = defineEmits<{ close: [] }>()
 const text = useMessages(playerMessages)
+const endingsText = useMessages(storyMessages)
 const escapeKey = useKeyName('Escape')
 const { journal, isEmpty, endingsHeading, pressKey } = useJournalPanel({
     story: () => props.story,
     snapshot: () => props.snapshot,
     endingIds: () => props.endingIds,
-    messages: () => text.value,
+    messages: () => endingsText.value,
 })
 /** Nothing in the journal is a control: the keyboard scrolls the entries themselves. */
 const entries = useTemplateRef<HTMLElement>('entries')

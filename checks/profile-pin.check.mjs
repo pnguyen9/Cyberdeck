@@ -1,7 +1,7 @@
 // The PIN of a Datajack profile: setting it with the keyboard and the digits, the startup that never
 // opens a locked profile without it, wrong PINs and the waits that grow, actions on the profile's data
 // asking for it again, storage that refuses it, and changing or removing it.
-import { createProfile, pause, playProfile, switchProfile, typePin } from './harness.mjs'
+import { createProfile, pause, pinHint, playProfile, switchProfile, typePin } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -17,7 +17,7 @@ function pinDialog(page) {
     .map(key => localStorage.getItem(key))
     .join()`)
     const fieldLabel = () => inDialog('.pin-field span')
-    const hint = () => inDialog('#pin-hint')
+    const hint = () => pinHint(page)
     const pinButton = () => page.evaluate(`(() => {
     const button = document.querySelector('.pin-button')
     return button === null ? null : (button.querySelector('svg') === null ? '' : 'padlock ') + button.textContent.trim()
@@ -49,18 +49,18 @@ function pinDialog(page) {
     return { isDialogOpen, inDialog, problem, profileButton, libraryMessage, pinRecord, fieldLabel, hint, pinButton, tapPin, setLock, storedLock, clickLink }
 }
 
-async function settingAPin(page, { isDialogOpen, inDialog, problem, libraryMessage, pinRecord, fieldLabel, hint, pinButton, tapPin }) {
-    page.check('the library offers to add a PIN', await pinButton(), 'Add a PIN')
+async function settingAPin(page, dialog) {
+    page.check('the library offers to add a PIN', await dialog.pinButton(), 'Add a PIN')
     await page.evaluate(`document.querySelector('.pin-button').click()`)
     await pause(400)
-    page.check('the PIN dialog opens', await isDialogOpen(), true)
-    page.check('it names the profile', await inDialog('h2'), 'Pascal’s PIN')
+    page.check('the PIN dialog opens', await dialog.isDialogOpen(), true)
+    page.check('it names the profile', await dialog.inDialog('h2'), 'Pascal’s PIN')
     page.check('the field has the focus', await page.evaluate(`document.activeElement?.classList.contains('pin-input')`), true)
-    page.check('a new PIN is asked for first', await fieldLabel(), 'New PIN')
+    page.check('a new PIN is asked for first', await dialog.fieldLabel(), 'New PIN')
     page.check('the field is labelled', await page.evaluate(`document.querySelector('.pin-input').labels[0]?.textContent.trim()`), 'New PIN')
     page.check(
         'it says what the PIN guards',
-        await hint(),
+        await dialog.hint(),
         'Choose 4 digits. Datajack will ask for them before opening Pascal’s profile, exporting it, or erasing its saves or progress. Remember them: a forgotten PIN cannot be recovered.',
     )
     page.check('with a mouse, the system offers its digits', await page.evaluate(`document.querySelector('.pin-input').inputMode`), 'numeric')
@@ -84,24 +84,24 @@ async function settingAPin(page, { isDialogOpen, inDialog, problem, libraryMessa
     await pause(500)
     page.check(
         'four digits are not sent on their own',
-        [await fieldLabel(), await page.evaluate(`document.querySelector('.pin-dialog .key.confirm').disabled`)],
+        [await dialog.fieldLabel(), await page.evaluate(`document.querySelector('.pin-dialog .key.confirm').disabled`)],
         ['New PIN', false],
     )
     await page.send('Input.dispatchKeyEvent', { type: 'keyDown', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13, text: '\r' })
     await page.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'Enter', code: 'Enter', windowsVirtualKeyCode: 13 })
     await pause(400)
-    page.check('Enter asks for them again', await fieldLabel(), 'Confirm the PIN')
-    page.check('with its own hint', await hint(), 'Enter the same 4 digits again, to be sure.')
+    page.check('Enter asks for them again', await dialog.fieldLabel(), 'Confirm the PIN')
+    page.check('with its own hint', await dialog.hint(), 'Enter the same 4 digits again, to be sure.')
     page.check('OK waits for four digits', await page.evaluate(`document.querySelector('.pin-dialog .key.confirm').disabled`), true)
-    await tapPin('1235')
-    page.check('two PINs that differ are refused', await problem(), 'The two PINs don’t match: try again.')
-    page.check('then a new PIN is asked for again', await fieldLabel(), 'New PIN')
+    await dialog.tapPin('1235')
+    page.check('two PINs that differ are refused', await dialog.problem(), 'The two PINs don’t match: try again.')
+    page.check('then a new PIN is asked for again', await dialog.fieldLabel(), 'New PIN')
     await typePin(page, '1234')
-    await tapPin('1234')
-    page.check('the PIN set closes the dialog', await isDialogOpen(), false)
-    page.check('the library says so', await libraryMessage(), 'Pascal is now protected by a PIN.')
-    page.check('the button shows the PIN is set', await pinButton(), 'padlock PIN')
-    const record = await pinRecord()
+    await dialog.tapPin('1234')
+    page.check('the PIN set closes the dialog', await dialog.isDialogOpen(), false)
+    page.check('the library says so', await dialog.libraryMessage(), 'Pascal is now protected by a PIN.')
+    page.check('the button shows the PIN is set', await dialog.pinButton(), 'padlock PIN')
+    const record = await dialog.pinRecord()
 
     page.check('only a salted hash is kept', record.includes('"hash"') && record.includes('"salt"') && !record.includes('1234'), true)
 }
@@ -267,7 +267,7 @@ async function storageRefusingThePin(page, { problem, profileButton }) {
 }
 
 // Removing the PIN asks for the current one.
-async function changingAndRemovingThePin(page, { isDialogOpen, problem, profileButton, libraryMessage, pinRecord, fieldLabel, hint, pinButton }) {
+async function changingAndRemovingThePin(page, dialog) {
     await page.evaluate(`document.querySelector('.pin-button').click()`)
     await pause(400)
     page.check(
@@ -275,7 +275,7 @@ async function changingAndRemovingThePin(page, { isDialogOpen, problem, profileB
         await page.evaluate(`[...document.querySelectorAll('.pin-dialog .actions .button')].map(button => button.textContent.trim()).join()`),
         'Change the PIN,Remove the PIN,Cancel',
     )
-    page.check('with its own hint', await hint(), 'Pascal is protected by a PIN. Changing or removing it asks for the current one first.')
+    page.check('with its own hint', await dialog.hint(), 'Pascal is protected by a PIN. Changing or removing it asks for the current one first.')
     page.check('the choices are one under the other, full width', await page.evaluate(`(() => {
     const boxes = [...document.querySelectorAll('.pin-dialog .actions .button')].map(button => button.getBoundingClientRect())
     return boxes.every(box => box.width === boxes[0].width && box.left === boxes[0].left) && boxes[1].top > boxes[0].bottom
@@ -284,7 +284,7 @@ async function changingAndRemovingThePin(page, { isDialogOpen, problem, profileB
     await pause(300)
     page.check(
         'changing it asks for the current PIN',
-        [await fieldLabel(), await hint()],
+        [await dialog.fieldLabel(), await dialog.hint()],
         ['Current PIN', 'Enter the current PIN to change it.'],
     )
     await page.press('Escape')
@@ -295,18 +295,18 @@ async function changingAndRemovingThePin(page, { isDialogOpen, problem, profileB
     await pause(300)
     page.check(
         'removing it asks for the current PIN',
-        [await fieldLabel(), await hint()],
+        [await dialog.fieldLabel(), await dialog.hint()],
         ['Current PIN', 'Enter the current PIN to remove it.'],
     )
     await typePin(page, '9999')
-    page.check('a wrong one does not remove it', await problem(), 'Wrong PIN. 4 more tries before a 30-second wait.')
+    page.check('a wrong one does not remove it', await dialog.problem(), 'Wrong PIN. 4 more tries before a 30-second wait.')
     await typePin(page, '1234')
-    page.check('the right one removes it', await libraryMessage(), 'Pascal’s PIN was removed.')
-    page.check('the button offers to add one again', await pinButton(), 'Add a PIN')
-    page.check('nothing is kept of it', await pinRecord(), '')
+    page.check('the right one removes it', await dialog.libraryMessage(), 'Pascal’s PIN was removed.')
+    page.check('the button offers to add one again', await dialog.pinButton(), 'Add a PIN')
+    page.check('nothing is kept of it', await dialog.pinRecord(), '')
     await switchProfile(page)
     await playProfile(page, 'Pascal')
-    page.check('Pascal opens directly again', [await isDialogOpen(), await profileButton()], [false, 'Pascal · Switch profile'])
+    page.check('Pascal opens directly again', [await dialog.isDialogOpen(), await dialog.profileButton()], [false, 'Pascal · Switch profile'])
 }
 
 // On a phone, the digits fit, are large enough to tap, and the system's keyboard does not cover them.

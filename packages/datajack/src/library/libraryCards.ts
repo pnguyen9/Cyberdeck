@@ -1,4 +1,5 @@
 import { languageNameOrCode, parseProgress, parseSave, type ProgressData, type SaveData } from '@cyberdeck/core'
+import { SAVE_FILE_EXTENSION } from '../../shared/saveFiles'
 import type { LibraryEntry } from '../model/gameLibrary'
 
 /** What a file read from the player's computer holds: a save, a game's progress, or neither (null). */
@@ -23,9 +24,6 @@ export function readSaveOrProgress(text: string): SaveOrProgress {
 
 /** The ending of a game's file name, as Cyberdeck exports it. */
 export const GAME_FILE_EXTENSION = '.zip'
-
-/** The ending of a save's file name, a game's progress included. */
-export const SAVE_FILE_EXTENSION = '.json'
 
 /** A save or a game's progress among files dropped, known by its `.json` name: when there is one, it alone is opened. */
 export function droppedSave<Dropped extends { name: string }>(files: readonly Dropped[]): Dropped | undefined {

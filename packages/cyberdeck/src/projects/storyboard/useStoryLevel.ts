@@ -1,3 +1,4 @@
+import { TAG_KEYWORDS, tagText } from '@cyberdeck/core'
 import { computed, nextTick, ref, watch } from 'vue'
 import type { commonMessages } from '../../i18n/commonMessages'
 import type { storyLevelMessages } from '../../i18n/storyLevelMessages'
@@ -37,6 +38,9 @@ export interface StoryLevelDependencies
 
 /** The element id of a card, which the board names as its active descendant. */
 export const storyCardId = (documentId: string) => `story-${documentId}`
+
+/** The tag that plays a scene, as the help on scenes shows it. */
+export const PLAY_TAG = tagText(TAG_KEYWORDS.play, '…')
 
 /** The keys moving the focus between cards, by how many cards they step. */
 const FOCUS_STEPS: Partial<Record<ShortcutId, number>> = { focusPrevious: -1, focusAbove: -1, focusNext: 1, focusBelow: 1 }

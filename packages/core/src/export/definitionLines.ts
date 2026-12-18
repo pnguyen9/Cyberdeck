@@ -3,6 +3,7 @@ import { listsOf } from '../format/lists'
 import { ENDINGS_REACHED, shownWhileNotZero } from '../format/storyFormat'
 import { flattenStoredNodes } from '../format/storyNodes'
 import type { ChapterDocument, DefinitionKind, ProjectDocument } from '../format/storyFormat'
+import { TAG_KEYWORDS, tagText } from '../format/tags'
 import { isPropertyAlone } from '../format/textStyles'
 import { required } from '../shared/required'
 
@@ -31,7 +32,7 @@ export function definitionLine(project: ProjectDocument, kind: DefinitionKind, d
     }
     const style = project.styles.find(candidate => candidate.id === definedId)
 
-    return style === undefined ? null : `[style: ${style.name} = ${style.properties.length === 0 ? 'plain' : style.properties.join(', ')}]`
+    return style === undefined ? null : tagText(TAG_KEYWORDS.style, `${style.name} = ${style.properties.length === 0 ? 'plain' : style.properties.join(', ')}`)
 }
 
 /**

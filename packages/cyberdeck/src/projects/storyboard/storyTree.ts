@@ -1,7 +1,10 @@
-import { branchEntryId, endEntryId, type StoredCondition, type StoredNode, type StoryboardEntry } from '@cyberdeck/core'
+import { branchEntryId, endEntryId, TAG_KEYWORDS, type StoredCondition, type StoredNode, type StoryboardEntry } from '@cyberdeck/core'
 import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import { MARKER_SYMBOLS } from '../session/markerSymbols'
 import { optionsLine, stagingCount, type CardWords } from './cardText'
+
+/** What closes a block or a loop in the tree, as its tag does in the text. */
+const BLOCK_END_TEXT = `◆ ${TAG_KEYWORDS.end}`
 
 /** How an entry of the tree is marked: focused, selected, open in the panel, never reached. */
 export interface TreeStateClasses {
@@ -43,10 +46,17 @@ export interface TreeBranch extends TreeEntry {
     nodes: readonly StoredNode[]
 }
 
+/** The entry closing a block or a loop: its id, how it is marked and what it reads. */
+interface TreeBlockEnd {
+    endId: string
+    endClasses: TreeStateClasses
+    endText: string
+}
+
 /** A node of the tree as it is drawn. Blocks and loops hold nodes the tree lists one level deeper, and close on their end entry. */
 export type TreeRow =
-    | TreeEntry & { kind: 'loop', endId: string, endClasses: TreeStateClasses, nodes: readonly StoredNode[] }
-    | { kind: 'condition', id: string, endId: string, endClasses: TreeStateClasses, branches: TreeBranch[] }
+    | TreeEntry & TreeBlockEnd & { kind: 'loop', nodes: readonly StoredNode[] }
+    | TreeBlockEnd & { kind: 'condition', id: string, branches: TreeBranch[] }
     | TreeEntry & { kind: 'page', number: string, speaker: string | null, text: string, staging: number }
     | TreeEntry & { kind: 'choice', number: string, speaker: string, line: string }
     | TreeEntry & { kind: 'marker', symbol: string | undefined, text: string }
@@ -86,10 +96,10 @@ export function treeRows(nodes: readonly StoredNode[], sources: TreeSources): Tr
         classes: stateClasses(entryId, state),
     })
 
-    const endOf = (nodeId: string) => {
+    const endOf = (nodeId: string): TreeBlockEnd => {
         const endId = endEntryId(nodeId)
 
-        return { endId, endClasses: stateClasses(endId, state) }
+        return { endId, endClasses: stateClasses(endId, state), endText: BLOCK_END_TEXT }
     }
 
     return nodes.map((node): TreeRow => {

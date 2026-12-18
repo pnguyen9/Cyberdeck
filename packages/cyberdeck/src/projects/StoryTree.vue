@@ -116,7 +116,7 @@ const rows = computed(() => treeRows(props.nodes, { entriesById: props.entriesBy
                     :class="row.endClasses"
                     @click="emit('pick', row.endId, $event)"
                 >
-                    {{ text.blockEnd }}
+                    {{ row.endText }}
                 </div>
             </div>
             <div

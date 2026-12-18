@@ -12,6 +12,7 @@ import {
     libraryGames,
     openGame,
     pause,
+    pinHint,
     playProfile,
     profileAction,
     switchProfile,
@@ -25,7 +26,6 @@ function profileScreens(page) {
     const profileNames = () => page.evaluate(`[...document.querySelectorAll('.profile-name')].map(element => element.textContent).join()`)
     const message = () => page.evaluate(`document.querySelector('.profiles .message')?.textContent.trim() ?? null`)
     const error = () => page.evaluate(`document.querySelector('.error')?.textContent.trim() ?? null`)
-    const hint = () => page.evaluate(`document.querySelector('.pin-dialog #pin-hint')?.textContent.trim() ?? null`)
     const importFile = async path => {
         await page.setFiles('.import-button .file-input', [path])
         await pause(2500)
@@ -50,12 +50,11 @@ function profileScreens(page) {
     return cover !== null && cover.complete && cover.naturalWidth > 0
   })()`)
 
-    return { profileNames, message, error, hint, importFile, importSentence, submitLabel, submitImport, hasContinue, profileId, keptFor, coverShown }
+    return { profileNames, message, error, importFile, importSentence, submitLabel, submitImport, hasContinue, profileId, keptFor, coverShown }
 }
 
 // Pascal: a game, an autosave, its progress, a setting and a PIN.
-async function pascalWithEverything(page, url, archive, { hasContinue, profileId, keptFor }) {
-    await createProfile(page, url, 'Pascal')
+async function pascalWithEverything(page, { archive }, { hasContinue, profileId, keptFor }) {
     await installGame(page, archive)
     await openGame(page)
     await page.clickButton('Play', '.button')
@@ -92,10 +91,10 @@ async function pascalWithEverything(page, url, archive, { hasContinue, profileId
 }
 
 // Exporting asks the PIN, then offers the file, saying plainly it is not encrypted.
-async function exportingAsksThePin(page, { hint }) {
+async function exportingAsksThePin(page) {
     await switchProfile(page)
     await profileAction(page, 'Pascal', 'Export to a file')
-    page.check('exporting asks Pascal’s PIN', await hint(), 'Enter Pascal’s PIN to go on.')
+    page.check('exporting asks Pascal’s PIN', await pinHint(page), 'Enter Pascal’s PIN to go on.')
     await typePin(page, '1234')
     await page.waitFor('.export-panel .download')
     page.check(
@@ -127,8 +126,8 @@ async function exportingAsksThePin(page, { hint }) {
 }
 
 // Removed, then imported: everything comes back, the PIN asked to enter.
-async function removedThenImported(page, profileFile, pascalId, screens) {
-    const { profileNames, message, hint, importFile, importSentence, submitLabel, submitImport, hasContinue, profileId, keptFor, coverShown } = screens
+async function removedThenImported(page, { profileFile, pascalId }, screens) {
+    const { profileNames, message, importFile, importSentence, submitLabel, submitImport, hasContinue, profileId, keptFor, coverShown } = screens
 
     await askProfileRemoval(page, 'Pascal')
     await typePin(page, '1234')
@@ -162,7 +161,7 @@ async function removedThenImported(page, profileFile, pascalId, screens) {
 
     page.check('as a new profile, of its own identifier', importedId !== null && importedId !== pascalId, true)
     await playProfile(page, 'Pascal')
-    page.check('entering it asks its PIN', await hint(), 'Enter it to play as Pascal.')
+    page.check('entering it asks its PIN', await pinHint(page), 'Enter it to play as Pascal.')
     await typePin(page, '1234')
     await openGame(page)
     page.check('its game is back, with its pictures', [await libraryGames(page), await coverShown()], ['The Letter 1.0', true])
@@ -253,16 +252,23 @@ async function refusedAsAProfile(page, { profileFile, archive, locked }, { profi
 }
 
 export default async function check(page, { url, output, assets, serve }) {
-    const archive = await exportSampleGame(`${output}/cyberdeck`, await serve('cyberdeck'), assets)
     const screens = profileScreens(page)
-    const locked = `${output}/locked.zip`
-    const pascalId = await pascalWithEverything(page, url, archive, screens)
-    const profileFile = await exportingAsksThePin(page, screens)
-    const importedId = await removedThenImported(page, profileFile, pascalId, screens)
+    /** The files the steps read and write, and the identifiers of the profiles they make, filled in as they go. */
+    const files = {
+        archive: await exportSampleGame(`${output}/cyberdeck`, await serve('cyberdeck'), assets),
+        locked: `${output}/locked.zip`,
+        profileFile: null,
+        pascalId: null,
+        importedId: null,
+    }
 
-    await refusedAsAGame(page, { profileFile, archive, locked }, screens)
-    await importedAgainUnderAFreeName(page, { profileFile, pascalId, importedId }, screens)
-    await refusedAsAProfile(page, { profileFile, archive, locked }, screens)
+    await createProfile(page, url, 'Pascal')
+    files.pascalId = await pascalWithEverything(page, files, screens)
+    files.profileFile = await exportingAsksThePin(page, files, screens)
+    files.importedId = await removedThenImported(page, files, screens)
+    await refusedAsAGame(page, files, screens)
+    await importedAgainUnderAFreeName(page, files, screens)
+    await refusedAsAProfile(page, files, screens)
 }
 
 /** The zip with its first entry marked encrypted in the file list, as zip tools lock it with a password. */

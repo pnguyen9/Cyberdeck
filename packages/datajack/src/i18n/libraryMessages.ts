@@ -1,6 +1,7 @@
 import { listText } from '@cyberdeck/stage/listText'
 import type { InstallOutcome } from '../model/gameLibrary'
 import type { LibraryProblem, LibraryStatus, SampleReport } from '../model/libraryReports'
+import { SAVE_FILE_EXTENSION } from '../../shared/saveFiles'
 
 /** The library of installed games. */
 const en = {
@@ -55,7 +56,7 @@ const en = {
     cannotOpen: (gameName: string, error: string) => `${gameName} cannot be opened: ${error}`,
     notASave: (fileName: string) => `${fileName} is neither a save nor a game's progress.`,
     progressToFile: 'Progress to a file',
-    progressFileName: (gameName: string) => `${gameName.replace(/[\\/:*?"<>|]/g, '')} progress.json`,
+    progressFileName: (gameName: string) => `${gameName.replace(/[\\/:*?"<>|]/g, '')} progress${SAVE_FILE_EXTENSION}`,
     progressLoaded: (gameName: string) => `The progress of ${gameName} was loaded and merged with what you had already reached.`,
     progressNotWritten: (gameName: string) => `The progress of ${gameName} could not be written.`,
     progressOfGameNotInstalled: (fileName: string, gameName: string) => `${fileName} is the progress of ${gameName}, which is not installed: add the game first.`,
@@ -134,7 +135,7 @@ const fr: LibraryMessages = {
     cannotOpen: (gameName, error) => `Impossible d’ouvrir ${gameName}\u00a0: ${error}`,
     notASave: fileName => `${fileName} n’est ni une sauvegarde ni la progression d’un jeu.`,
     progressToFile: 'Exporter la progression',
-    progressFileName: gameName => `${gameName.replace(/[\\/:*?"<>|]/g, '')} progression.json`,
+    progressFileName: gameName => `${gameName.replace(/[\\/:*?"<>|]/g, '')} progression${SAVE_FILE_EXTENSION}`,
     progressLoaded: gameName => `La progression de ${gameName} a été chargée et fusionnée avec celle que vous aviez déjà.`,
     progressNotWritten: gameName => `La progression de ${gameName} n’a pas pu être enregistrée.`,
     progressOfGameNotInstalled: (fileName, gameName) => `${fileName} contient la progression de ${gameName}, mais ce jeu n’est pas installé\u00a0: ajoutez-le d’abord.`,

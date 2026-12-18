@@ -21,7 +21,15 @@ export {
     type ChapterView,
 } from './format/languages'
 export { readingFlow, unreachableNodes, type FlowNode, type ReadingFlow } from './format/readingFlow'
-export { addFontFile, assignAsset, captionsMediaTypeOf, fontMediaTypeOf, matchAssetFile, type AssetTarget } from './assets/matchAssets'
+export {
+    addFontFile,
+    assignAsset,
+    captionsMediaTypeOf,
+    FONT_EXTENSIONS,
+    fontMediaTypeOf,
+    matchAssetFile,
+    type AssetTarget,
+} from './assets/matchAssets'
 export type { RegistryCreations } from './storing/stageRegistry'
 export { CONTROL_DIRECTIVE_NAMES, SHOWN_DIRECTIVES } from './importer/readControl'
 export { closestStageKeyword, interpretStageDirective, STAGE_KEYWORDS } from './importer/stageDirectives'
@@ -144,6 +152,7 @@ export { pagesTooLong } from './project/styleFit'
 export { unusedNames, withoutNames, type UnusedName } from './project/unusedNames'
 export { checkAuthorCss, styleClassName, type CheckedCss, type LeftOut, type LeftOutReason } from './format/authorCss'
 export { RESERVED_STYLE_NAMES } from './format/textStyles'
+export { TAG_KEYWORDS, tagText } from './format/tags'
 export { MAXIMUM_ASKED_NAME_LENGTH, possibleValues, type PossibleValues } from './format/textValues'
 export { playerFormatVersion } from './archive/playerFormatVersion'
 export { BackupError, createProjectBackup, readProjectBackup, type BackupProblem, type ProjectBackup } from './project/projectBackup'

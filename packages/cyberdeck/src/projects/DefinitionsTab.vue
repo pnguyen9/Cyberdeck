@@ -8,7 +8,7 @@ import { importMessages } from '../i18n/importMessages'
 import { indexMessages } from '../i18n/indexMessages'
 import { storyWords } from '../i18n/storyWords'
 import { problemMessage } from '../i18n/problemMessages'
-import { CSS_PLACEHOLDER, TITLE_CARD_STYLES } from './definitions/useStylesCss'
+import { CSS_EXAMPLE, CSS_PLACEHOLDER, TITLE_CARD_STYLES } from './definitions/useStylesCss'
 import { useDefinitionsTab } from './definitions/useDefinitionsTab'
 import { useEditorNavigation } from './session/editorNavigation'
 import { useEditorSurroundings } from './editorSurroundings'
@@ -133,8 +133,8 @@ useUnsavedChanges(() => hasChanges.value, ask)
 
         <h2 class="section-title">{{ text.cssOfStyles }}</h2>
         <p class="muted">
-            {{ text.cssHelpStart }} <code>{{ text.cssExampleOwnClass }}</code> {{ text.cssHelpDraws }}
-            <code>{{ text.cssExampleOwnStyle }}</code>{{ text.cssHelpClass }}
+            {{ text.cssHelpStart }} <code>{{ CSS_EXAMPLE.className }}</code> {{ text.cssHelpDraws }}
+            <code>{{ CSS_EXAMPLE.tag }}</code>{{ text.cssHelpClass }}
             <code>{{ text.cssExampleClass }}</code> {{ text.cssHelpEnd }}
         </p>
         <textarea
@@ -210,7 +210,7 @@ useUnsavedChanges(() => hasChanges.value, ask)
         <p class="muted">
             {{ text.titleCardsHelpStart }} <code>{{ TITLE_CARD_STYLES.chapterTitle.name }}</code>{{ text.titleCardsHelpAnd }}
             <code>{{ TITLE_CARD_STYLES.ending.name }}</code> {{ text.titleCardsHelpEnding }}
-            <code>{{ text.titleCardsExample }}</code>{{ text.titleCardsHelpClass }}
+            <code>{{ TITLE_CARD_STYLES.example }}</code>{{ text.titleCardsHelpClass }}
             <code>{{ TITLE_CARD_STYLES.chapterTitle.className }}</code>, <code>{{ TITLE_CARD_STYLES.ending.className }}</code>{{ text.titleCardsHelpEnd }}
         </p>
 

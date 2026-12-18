@@ -168,7 +168,11 @@ export function assignAsset(project: ProjectDocument, target: AssetTarget, asset
     }
 }
 
+/** The font files a project takes, by extension, with the media type of each. */
 const FONT_MEDIA_TYPES: Readonly<Record<string, string>> = { woff2: 'font/woff2', woff: 'font/woff', ttf: 'font/ttf', otf: 'font/otf' }
+
+/** The extensions of the font files a project takes, without their dot. */
+export const FONT_EXTENSIONS: readonly string[] = Object.keys(FONT_MEDIA_TYPES)
 
 /** The media type of a captions file (`.vtt`). Systems do not always name it. */
 export function captionsMediaTypeOf(fileName: string): string | null {
