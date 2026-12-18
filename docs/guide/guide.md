@@ -246,7 +246,7 @@ Players open Datajack, press **Add a game…** (or drop the file on it), and pla
 
 Cyberdeck checks your text as you type, and lists what is wrong with its line number. An error must be fixed before importing; a warning only points out something that looks odd.
 
-![The Import tab with an error under the text: “Line 13 — No decision is called ](images/problems.png)
+![The Import tab with an error under the text: “Line 13 — No decision is called "Visted".” The Import button is disabled: “1 error to fix first.”](images/problems.png)
 
 *A typo in a name: Cyberdeck knows every decision, ending and scene of the project.*
 
