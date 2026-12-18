@@ -68,12 +68,13 @@ export default async function check(page, { url, serve }) {
     await page.typeText('pascal')
     await submitNewProfile()
     page.check(
-        'a name already taken is refused',
+        'a name already taken is refused, named as its profile writes it',
         await page.evaluate(`document.querySelector('.error')?.textContent`),
-        'Another profile is already named pascal.',
+        'Another profile is already named Pascal.',
     )
     await page.evaluate(`document.querySelector('.new-profile .text-input').select()`)
     await page.typeText('Alex')
+    page.check('the refusal goes once the name is typed again', await page.evaluate(`document.querySelector('.error') === null`), true)
     await submitNewProfile()
     await pause(300)
     page.check('a second profile has no Continue', await hasContinue(), false)
