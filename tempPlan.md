@@ -4030,3 +4030,9 @@ One line per task, added in the task's own commit.
   ternaries in `SettingsControls.vue:39`, `SettingsGeneral.vue:101` (for audit #2). 2437 tests, typecheck, lint 0,
   checks menu-buttons, end-new-game, interface-size, minigame-battle, app-look, map, map-keyboard, map-pages,
   shortcuts pass. Nothing user-visible. Stage lane W6–W7 complete.
+- W12 done (2026-12-18, 0edd3e7): the main process alone checks save folders (resolved paths) and answers a
+  taken one with the code `FOLDER_TAKEN` (`shared/saveFolderChange.ts`), thrown on the page as
+  `SaveFolderTakenError`; the profiles screen reports `folderTaken` and `nameRefused` by code, worded in
+  `profileSentences.ts`, no translated `Error`s; `ProfilesView` reads the picked file through the injected
+  `pickedFile`. Tests, typecheck, lint 0, checks profiles-web, profile-export, profiles-desktop,
+  library-per-profile-desktop, profile-export-desktop pass. CHANGELOG line added.

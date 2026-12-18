@@ -70,6 +70,9 @@
   in French.
 
 ### Datajack
+- On the desktop, a save folder another profile already uses is refused even when written
+  differently (a trailing slash, `..`), in the player's language, and a refused profile name
+  follows a change of language.
 - The profiles screen, the PIN dialog and the PIN notice in the library follow a change of
   language at once, and the French install report says « de Un rêve » for a chapter title starting
   with « Un ».
