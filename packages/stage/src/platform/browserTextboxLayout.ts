@@ -1,5 +1,5 @@
 import type { PageLayout } from '@cyberdeck/core'
-import { createTextboxLayout, TEXTBOX_FONT_FAMILY, TEXTBOX_FONT_SIZE } from '../textboxLayout'
+import { createTextboxLayout, TEXTBOX_FONT_FAMILY, TEXTBOX_FONT_SIZE } from '../shared/textboxLayout'
 
 /** The text box's measures, its text measured on a canvas of the browser in the text box's font. */
 export function createBrowserTextboxLayout(): PageLayout {

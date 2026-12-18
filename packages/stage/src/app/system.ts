@@ -1,5 +1,5 @@
 import { provide, type InjectionKey } from 'vue'
-import { injectProvided, INSIDE_APP } from '../provided'
+import { injectProvided, INSIDE_APP } from '../shared/provided'
 
 /** The kind of system the application runs on, as far as the screens tell it: the Ctrl key's name, where files are kept. */
 export type OperatingSystem = 'mac' | 'windows' | 'other'

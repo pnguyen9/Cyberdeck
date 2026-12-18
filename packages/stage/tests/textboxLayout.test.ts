@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createTextboxLayout, TEXTBOX_MAX_LINES } from '../src/textboxLayout'
+import { createTextboxLayout, TEXTBOX_MAX_LINES } from '../src/shared/textboxLayout'
 
 describe('the text box\'s layout', () => {
     it('measures text with the measurer it is given, on lines of the text box', () => {

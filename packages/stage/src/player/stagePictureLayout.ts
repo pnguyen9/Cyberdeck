@@ -6,7 +6,7 @@
  */
 
 import type { StageCatalog, StageState } from '@cyberdeck/core'
-import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
+import { STAGE_HEIGHT, STAGE_WIDTH } from '../shared/textboxLayout'
 import type { SpriteFeet } from './spriteFeet'
 import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR, growthHeight, isDrawnMirrored, isUpperBody, SPRITE_MAXIMUM, tintFilter, UPPER_BODY } from './stageDrawing'
 

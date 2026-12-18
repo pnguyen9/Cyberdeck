@@ -1,7 +1,7 @@
 import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
 import { SCROLLING_KEYS, scrollingKeyUse, steppedIndex } from '../app/useDialogFocus'
 import type { KeyUse } from '../input/keyUse'
-import { textRuns, type StyledPart } from '../textRuns'
+import { textRuns, type StyledPart } from '../shared/textRuns'
 
 /** A line of the log: a page read, or an option picked (`isChoice`), and the stop it goes back to. */
 export interface BacklogLine {

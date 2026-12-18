@@ -1,7 +1,7 @@
 import { computed, onBeforeUnmount, onMounted, ref, type Ref } from 'vue'
 import { useFullscreenPort } from '../app/fullscreen'
 import { useObservedSize } from '../app/observedSize'
-import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
+import { STAGE_HEIGHT, STAGE_WIDTH } from '../shared/textboxLayout'
 
 /**
  * Whether the window fills the screen, kept up to date, and the way to switch. `onRefused` says what

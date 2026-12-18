@@ -1,5 +1,5 @@
 import { onScopeDispose, provide, type InjectionKey } from 'vue'
-import { injectProvided, INSIDE_APP } from '../provided'
+import { injectProvided, INSIDE_APP } from '../shared/provided'
 
 /** When a listener hears a key: `beforePage` hears it before anything on the page sees it, and may keep it from them. */
 export interface PageKeyOptions {

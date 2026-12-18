@@ -1,10 +1,5 @@
 import type { ProgressData, SaveData } from '@cyberdeck/core'
-
-/** `auto` is written at every page and choice. The others only when the player asks. */
-export const AUTOSAVE_SLOT = 'auto'
-/** Where the progress of a game sits beside its saves: the map, endings and pages read. */
-export const PROGRESS_SLOT = 'progress'
-export const MANUAL_SLOTS = ['1', '2', '3', '4', '5', '6'] as const
+import { AUTOSAVE_SLOT, MANUAL_SLOTS, PROGRESS_SLOT } from './saveSlots'
 
 /** Where the saves of a profile are kept: files on the desktop, the browser's storage on the web. */
 export interface SaveStore {

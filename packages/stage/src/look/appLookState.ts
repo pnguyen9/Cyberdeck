@@ -1,5 +1,5 @@
 import { computed, provide, readonly, shallowRef, watch, type ComputedRef, type InjectionKey, type Ref } from 'vue'
-import { injectProvided, INSIDE_APP } from '../provided'
+import { injectProvided, INSIDE_APP } from '../shared/provided'
 import type { ScheduledTask, Scheduler } from '../ports/timers'
 import { lookContrasts, presetOf, PRESET_LOOKS, shownLook, type AppLook, type Corners, type LookContrasts, type LookPreset, type ShownLook } from './appLook'
 

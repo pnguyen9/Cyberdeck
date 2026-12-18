@@ -2,7 +2,7 @@
 import { computed, useTemplateRef } from 'vue'
 import type { StageCatalog, StageState } from '@cyberdeck/core'
 import type { Scheduler } from '../ports/timers'
-import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
+import { STAGE_HEIGHT, STAGE_WIDTH } from '../shared/textboxLayout'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { coverStyle, musicUrlOf } from '../player/stageLayers'
 import type { StageAnimation, StageEffectLayer } from '../player/stageEffects'

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { textRuns, type StyledPart } from '../textRuns'
+import { textRuns, type StyledPart } from '../shared/textRuns'
 import {
     TEXTBOX_FONT_FAMILY,
     TEXTBOX_FONT_SIZE,
     TEXTBOX_LINE_HEIGHT,
     TEXTBOX_MAX_LINES,
     TEXTBOX_PADDING,
-} from '../textboxLayout'
+} from '../shared/textboxLayout'
 import { boxStyle as boxStyleOf, plateStyle as plateStyleOf } from '../player/textBoxStyles'
 
 const props = defineProps<{

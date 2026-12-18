@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { fullScreenParagraphs } from '../src/player/fullScreenParagraphs'
-import { textRuns } from '../src/textRuns'
+import { textRuns } from '../src/shared/textRuns'
 
 const PAGES = [
     { id: 'first', speaker: 'Ana', speakerClasses: ['author-ana'], speakerColor: '#ff0000', text: 'Hello.', styles: [] },

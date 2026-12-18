@@ -4,7 +4,7 @@ import { provideAppLook, type AppLookStore, type ShowLook } from '../look/appLoo
 import type { Scheduler } from '../ports/timers'
 import { provideFocusedElement, type FocusedElement } from './focusedElement'
 import { provideFullscreen, type FullscreenPort } from './fullscreen'
-import { isHosted, type HowItRuns } from '../howItRuns'
+import { isHosted, type HowItRuns } from '../shared/howItRuns'
 import { provideMediaQueries, type MediaQueries } from './mediaQuery'
 import { provideObserveSize, type ObserveSize } from './observedSize'
 import { keepOffline, SERVICE_WORKER, type WorkersLike } from './offline'

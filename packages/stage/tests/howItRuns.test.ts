@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { howItRuns, isHosted } from '../src/howItRuns'
+import { howItRuns, isHosted } from '../src/shared/howItRuns'
 
 describe('how an application runs', () => {
     it('is the desktop build whenever the desktop shell hands its bridge', () => {

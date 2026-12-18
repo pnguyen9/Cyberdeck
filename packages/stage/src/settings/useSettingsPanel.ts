@@ -1,6 +1,6 @@
 import { computed, provide, readonly, ref, type InjectionKey, type Ref } from 'vue'
 import { scrollingKeyUse } from '../app/useDialogFocus'
-import { injectProvided } from '../provided'
+import { injectProvided } from '../shared/provided'
 import { PLAYER_ACTIONS, type InputBinding, type PlayerAction } from '../input/bindings'
 import type { KeyboardLayout } from '../input/keyboardLayout'
 import type { settingsMessages } from '../i18n/settingsMessages'

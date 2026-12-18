@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, shallowRef } from 'vue'
 import { followSize, type ElementSize, type ObserveSize } from '../src/app/observedSize'
 import { filledStage } from '../src/player/stageWindow'
-import { STAGE_HEIGHT, STAGE_WIDTH } from '../src/textboxLayout'
+import { STAGE_HEIGHT, STAGE_WIDTH } from '../src/shared/textboxLayout'
 import { inScope, stopScopes } from './effectScopes'
 
 /** An observer that measures nothing itself: `resize` hands an element watched its new size. */

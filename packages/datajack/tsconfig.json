@@ -15,7 +15,7 @@
     "shared",
     "tests",
     "../stage/src/appVersion.d.ts",
-    "../stage/src/virtualSamples.d.ts",
+    "../stage/src/app/virtualSamples.d.ts",
     "vite.config.ts",
     "../../fileBuild.ts",
     "../../webBuild.ts",

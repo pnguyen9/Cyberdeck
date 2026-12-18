@@ -1,5 +1,6 @@
 import { parseProgress, parseSave } from '@cyberdeck/core'
-import { PROGRESS_SLOT, slotsErased, type SaveStore } from '../saveStore'
+import { PROGRESS_SLOT } from '../shared/saveSlots'
+import { slotsErased, type SaveStore } from '../shared/saveStore'
 import { readStoredJson, removeStored, removeStoredStartingWith, writeStoredJson } from './storedValues'
 
 /**

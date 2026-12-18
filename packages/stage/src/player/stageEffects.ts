@@ -4,7 +4,7 @@
  */
 
 import { EFFECT_DEFAULTS, type Cue, type Depth, type ResolvedAnimation } from '@cyberdeck/core'
-import { STAGE_WIDTH } from '../textboxLayout'
+import { STAGE_WIDTH } from '../shared/textboxLayout'
 import { DEPTHS } from './stageDrawing'
 
 /** The cues that move the stage itself: a shake of the scene, a flash over it. */

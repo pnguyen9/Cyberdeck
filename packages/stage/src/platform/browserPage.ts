@@ -1,5 +1,5 @@
 import type { AppPage } from '../app/aboutApp'
-import { howItRuns, type HowItRuns } from '../howItRuns'
+import { howItRuns, type HowItRuns } from '../shared/howItRuns'
 import type { MediaQueries } from '../app/mediaQuery'
 import { operatingSystemOf } from '../app/system'
 import { isPlainKeyPress } from '../input/bindings'

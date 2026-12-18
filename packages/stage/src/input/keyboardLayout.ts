@@ -1,5 +1,5 @@
 import { shallowRef, type App, type InjectionKey, type Ref } from 'vue'
-import { injectProvided, INSIDE_APP } from '../provided'
+import { injectProvided, INSIDE_APP } from '../shared/provided'
 import type { Scheduler } from '../ports/timers'
 
 /** What a key prints, by `KeyboardEvent.code`, on the player's keyboard. */

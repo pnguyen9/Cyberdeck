@@ -3,7 +3,7 @@ import { loadedOnce } from '../app/loadedOnce'
 import type { StagePictures } from '../player/pictureSurroundings'
 import type { SpriteFeet } from '../player/spriteFeet'
 import { stagePictureLayout, stagePictureUrls, type StageDrawStep } from '../player/stagePictureLayout'
-import { STAGE_HEIGHT, STAGE_WIDTH } from '../textboxLayout'
+import { STAGE_HEIGHT, STAGE_WIDTH } from '../shared/textboxLayout'
 import { loadBrowserImage } from './browserPictures'
 
 /** A sixth of the stage, the shape of the game's cover: enough to recognise a moment in a list of saves. */

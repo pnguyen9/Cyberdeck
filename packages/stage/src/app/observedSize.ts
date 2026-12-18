@@ -1,5 +1,5 @@
 import { onScopeDispose, provide, shallowRef, watch, type InjectionKey, type Ref, type WatchSource } from 'vue'
-import { injectProvided, INSIDE_APP } from '../provided'
+import { injectProvided, INSIDE_APP } from '../shared/provided'
 
 /** An element's size in CSS pixels: its border box, as `offsetWidth` and `offsetHeight` give it, and its content box. */
 export interface ElementSize {

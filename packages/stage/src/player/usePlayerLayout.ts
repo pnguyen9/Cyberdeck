@@ -1,6 +1,6 @@
 import { computed, ref, type ComputedRef } from 'vue'
 import { drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
-import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../textboxLayout'
+import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../shared/textboxLayout'
 import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
 import { gridTileSize } from './gridLayout'
 

@@ -1,4 +1,4 @@
-import { TEXTBOX_FONT_FAMILY, TEXTBOX_FONT_SIZE } from '../textboxLayout'
+import { TEXTBOX_FONT_FAMILY, TEXTBOX_FONT_SIZE } from '../shared/textboxLayout'
 
 /**
  * Waits until the browser has the text box's bundled font, so that pages are cut in it and never in

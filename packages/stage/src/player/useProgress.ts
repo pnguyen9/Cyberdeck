@@ -22,7 +22,7 @@ import {
     type ProgressData,
     type StoryRuntime,
 } from '@cyberdeck/core'
-import type { SaveStore } from '../saveStore'
+import type { SaveStore } from '../shared/saveStore'
 
 export interface ProgressDependencies {
     runtime: StoryRuntime

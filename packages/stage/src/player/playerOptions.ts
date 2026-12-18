@@ -1,6 +1,6 @@
 import type { Ref } from 'vue'
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
-import type { SaveStore } from '../saveStore'
+import type { SaveStore } from '../shared/saveStore'
 import type { PlayerSettings } from '../settings/playerSettings'
 import type { StageAnimation, StageEffectLayer } from './stageEffects'
 

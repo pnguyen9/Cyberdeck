@@ -1,5 +1,4 @@
-import type { SampleIndexEntry } from '@cyberdeck/stage'
-import { sampleGameId } from '@cyberdeck/stage'
+import { sampleGameId, type SampleIndexEntry } from '@cyberdeck/stage/samples'
 
 /**
  * Where a sample stands on the shelf: not in the library (`add`), in it with the content built into

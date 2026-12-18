@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { Depth, ResolvedAnimation } from '@cyberdeck/core'
 import { DEPTHS } from '../src/player/stageDrawing'
 import { entranceAnimation, exitAnimation } from '../src/player/stageEffects'
-import { STAGE_WIDTH } from '../src/textboxLayout'
+import { STAGE_WIDTH } from '../src/shared/textboxLayout'
 
 function animation(kind: ResolvedAnimation['kind'], durationMs = 400): ResolvedAnimation {
     return { kind, durationMs, wait: false }

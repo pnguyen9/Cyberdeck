@@ -1,4 +1,4 @@
-import { textRuns, type StyledPart } from '../textRuns'
+import { textRuns, type StyledPart } from '../shared/textRuns'
 
 /** A page of full-screen text: its speaker's name and the looks of their plate, its text and its styles. */
 export interface FullScreenTextPage {

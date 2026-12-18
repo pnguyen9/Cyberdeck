@@ -1,5 +1,5 @@
 import { provide, type InjectionKey } from 'vue'
-import { injectProvided, INSIDE_APP } from '../provided'
+import { injectProvided, INSIDE_APP } from '../shared/provided'
 
 /** The element that has the keyboard focus on the page. Null while none has. */
 export type FocusedElement = () => HTMLElement | null

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { renderedElements } from '../src/renderedElements'
+import { renderedElements } from '../src/shared/renderedElements'
 
 /** Stand-ins for the kinds of elements, without a page to make real ones. */
 class FakeElement {

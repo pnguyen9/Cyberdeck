@@ -1,5 +1,5 @@
 import { provide, type InjectionKey } from 'vue'
-import { injectProvided } from '../provided'
+import { injectProvided } from '../shared/provided'
 import type { SeedSource } from '@cyberdeck/core'
 import type { MapScreenElements, MapScreenPort } from '../map/mapScreen'
 import type { Clock, Scheduler } from '../ports/timers'

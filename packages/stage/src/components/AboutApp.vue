@@ -2,7 +2,7 @@
 import { useTemplateRef } from 'vue'
 import { DOWNLOADS_ADDRESS, GUIDE_ADDRESS, LICENSE_ADDRESS, REPOSITORY_ADDRESS, useAboutApp } from '../app/aboutApp'
 import { useModalDialog } from '../app/modalDialog'
-import { isHosted } from '../howItRuns'
+import { isHosted } from '../shared/howItRuns'
 import { aboutMessages } from '../i18n/aboutMessages'
 import { useLocale, useMessages } from '../i18n/locale'
 

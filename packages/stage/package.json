@@ -10,6 +10,8 @@
     "./splash": "./src/app/splash.ts",
     "./listText": "./src/i18n/listText.ts",
     "./archiveMessages": "./src/i18n/archiveMessages.ts",
+    "./saveSlots": "./src/shared/saveSlots.ts",
+    "./samples": "./src/app/samples.ts",
     "./testing": "./tests/testing.ts"
   },
   "scripts": {
