@@ -2786,11 +2786,15 @@ A bard sits on a rock, tuning a lute that has seen better days, and better bards
 [sound: coin]
 [add: Gold -5]
 [sound: magic]
-[set: Inspired = 5]
+[if: Inspired < 4]
+[set: Inspired = 4]
+[end]
 [dwarf: happy]
-She sings The Ballad of {Hero} the Mighty, which she makes up on the spot. You feel [style: Good]inspired[style: none]: two more on your next five rolls.
+She sings The Ballad of {Hero} the Mighty, which she makes up on the spot. You feel [style: Good]inspired[style: none]: two more on your next four rolls.
 [else if: Odd choice is B]
+[if: Inspired < 2]
 [set: Inspired = 2]
+[end]
 She recites all forty verses. By the end, you feel strangely moved, and slightly peckish. [style: Good]Two more on your next two rolls.[style: none]
 [else]
 You tiptoe past. She starts anyway, and follows you for a bit.
@@ -2885,7 +2889,9 @@ Your tummy disagrees, loudly. [style: Hurt]4 damage[style: none].
 [end]
 [else if: Odd choice is B]
 [sound: magic]
+[if: Inspired < 3]
 [set: Inspired = 3]
+[end]
 The humming swells, the mushrooms sway, and you feel [style: Good]lucky[style: none]: two more on your next three rolls.
 [else]
 The mushrooms hum a little louder as you leave, as if to say good riddance.
@@ -2908,10 +2914,12 @@ A warm glow, a faint smell of biscuits. [style: Good]Back to {Max HP} HP[style: 
 [else if: Odd choice is B and remembered Gravel wink]
 [sound: coin]
 [add: Gold -20]
-[set: Inspired = 3]
+[if: Inspired < 6]
+[set: Inspired = 6]
+[end]
 [sound: magic]
 [dwarf: happy]
-The statue winks again. Saints only wink for good once, but he means well: [style: Good]two more on your next three rolls[style: none].
+The statue winks again, twice over. Saints only wink for good once, but twenty gold is twenty gold: [style: Good]two more on your next six rolls[style: none].
 [else if: Odd choice is B]
 [sound: coin]
 [add: Gold -20]
@@ -3090,7 +3098,9 @@ You roll [style: Roll]{Roll}[style: none], {Total} against 12. You tell it that 
 You roll [style: Roll]{Roll}[style: none], {Total} against 12. Your comeback arrives about three minutes late. The mirror is still laughing as you leave.
 [end]
 [else if: Odd choice is B]
+[if: Inspired < 3]
 [set: Inspired = 3]
+[end]
 [dwarf: happy]
 — The Mirror: Ha! Confidence. I respect that. Go get them, beard. [style: Good]Two more on your next three rolls.[style: none]
 [else]
@@ -3150,9 +3160,11 @@ The first chapter is called Stand Up Straight, the second No, Straighter. You le
 [play: Level up]
 [end]
 [else]
-[set: Inspired = 4]
+[if: Inspired < 3]
+[set: Inspired = 3]
+[end]
 [dwarf: think]
-Now you know what they know about you. Rule one: dwarves hit hard. Rule two: dwarves are short, aim low. You'll aim high, then. [style: Good]Two more on your next four rolls.[style: none]
+Now you know what they know about you. Rule one: dwarves hit hard. Rule two: dwarves are short, aim low. You'll aim high, then. [style: Good]Two more on your next three rolls.[style: none]
 [end]
 [exit: bookshelf]
 
