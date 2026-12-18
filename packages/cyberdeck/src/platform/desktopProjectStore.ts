@@ -22,7 +22,7 @@ export function createDesktopProjectStore(bridge: DesktopBridge, origin: string)
         deleteChapter: (projectId, chapterId) => save('projects:deleteChapter', projectId, chapterId),
         writeAsset: (projectId, assetId, bytes) => save('projects:writeAsset', projectId, assetId, bytes),
         readAsset: async (projectId, assetId) => {
-            const readFile = createInvoke(bridge, () => new AuthorError(text => text.fileMissing(assetId)))
+            const readFile = createInvoke(bridge, () => new AuthorError(text => text.fileMissing({ assetId })))
 
             return new Uint8Array(await readFile('projects:readAsset', projectId, assetId))
         },

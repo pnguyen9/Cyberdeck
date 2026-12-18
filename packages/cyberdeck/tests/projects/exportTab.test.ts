@@ -2,7 +2,6 @@ import { previewImport, readGameArchive } from '@cyberdeck/core'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, reactive } from 'vue'
-import { commonMessages } from '../../src/i18n/commonMessages'
 import { detailsMessages } from '../../src/i18n/detailsMessages'
 import { storyWords } from '../../src/i18n/storyWords'
 import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
@@ -10,6 +9,7 @@ import { createProjectModel } from '../../src/projects/session/projectModel'
 import { useExportTab } from '../../src/projects/useExportTab'
 import { memoryLinks } from './memoryLinks'
 import { memoryProjectStore } from './memoryProjectStore'
+import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
@@ -39,7 +39,7 @@ async function exportTabOver(text: string) {
         },
         locale: () => 'en',
         messages: () => detailsMessages.en,
-        common: () => commonMessages.en,
+        common: () => messagesIn('en').common,
     }))
 
     return { exportTab, model, files, settings }

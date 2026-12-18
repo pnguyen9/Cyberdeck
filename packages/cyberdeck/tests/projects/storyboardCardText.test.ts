@@ -118,7 +118,7 @@ describe('storyboard card text', () => {
     })
 
     it('titles a chapter, an untitled one and a scene', () => {
-        const titleWords = { sceneLabel: (title: string) => `Scene: ${title}`, untitledChapter: 'Untitled chapter' }
+        const titleWords = { sceneLabel: ({ title }: { title: string | number }) => `Scene: ${String(title)}`, untitledChapter: 'Untitled chapter' }
 
         expect(documentTitle({ title: 'One' }, false, titleWords)).toBe('One')
         expect(documentTitle({ title: null }, false, titleWords)).toBe('Untitled chapter')

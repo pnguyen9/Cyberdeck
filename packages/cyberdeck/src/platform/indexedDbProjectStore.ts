@@ -31,7 +31,7 @@ export function createIndexedDbProjectStore(): ProjectStore {
         const blob: unknown = await read([ASSETS], 'readonly', transaction => transaction.objectStore(ASSETS).get(`${projectId}/${assetId}`))
 
         if (!(blob instanceof Blob)) {
-            throw new AuthorError(text => text.fileMissing(assetId))
+            throw new AuthorError(text => text.fileMissing({ assetId }))
         }
         return blob
     }

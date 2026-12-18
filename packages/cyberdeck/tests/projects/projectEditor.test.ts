@@ -1,7 +1,6 @@
 import { previewImport, readProjectBackup } from '@cyberdeck/core'
 import { inScope, memoryStorage, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { editorMessages } from '../../src/i18n/editorMessages'
 import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
 import { createProjectModel } from '../../src/projects/session/projectModel'
 import { startingTab, useProjectEditor } from '../../src/projects/useProjectEditor'
@@ -9,6 +8,7 @@ import { createShortcutStore } from '../../src/shortcuts/shortcutStore'
 import type { KeyPress, ShortcutId } from '../../src/shortcuts/shortcuts'
 import { memoryLinks } from './memoryLinks'
 import { memoryProjectStore } from './memoryProjectStore'
+import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
@@ -45,7 +45,7 @@ async function projectEditorOver(text: string) {
         now: () => new Date(NOW),
         downloadLinks: links,
         locale: () => 'en',
-        messages: () => editorMessages.en,
+        messages: () => messagesIn('en').editor,
         shortcuts,
         listenToKeys: press => {
             hear = press
@@ -130,7 +130,7 @@ describe('project editor', () => {
 
     it('words the language being picked by why it is picked', async () => {
         const { editor } = await projectEditorOver('# One\nHello.')
-        const text = editorMessages.en
+        const text = messagesIn('en').editor
         const shown = editor.languageForm.value
 
         editor.startPicking('add')

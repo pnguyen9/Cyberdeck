@@ -22,9 +22,9 @@ async function modelOfNewProject() {
 
 /** The starter's titles, and its message saying a document is ready. */
 const starterMessages = {
-    newChapterTitle: (number: number) => `Chapter ${String(number)}`,
-    newSceneTitle: (number: number) => `Scene ${String(number)}`,
-    documentStarted: (title: string) => `${title} is ready`,
+    newChapterTitle: ({ number }: { number: string | number }) => `Chapter ${String(number)}`,
+    newSceneTitle: ({ number }: { number: string | number }) => `Scene ${String(number)}`,
+    documentStarted: ({ title }: { title: string | number }) => `${String(title)} is ready`,
 }
 
 describe('project model', () => {

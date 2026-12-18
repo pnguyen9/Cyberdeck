@@ -1,13 +1,13 @@
 import { languageNameOrCode, languagesOf } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { computed, ref } from 'vue'
-import type { editorMessages } from '../i18n/editorMessages'
 import type { EditorClock } from './editorSurroundings'
 import type { EditorNavigation, EditorTab } from './session/editorNavigation'
 import { formatSize, safeFileName, usePreparedDownload, type DownloadLinks } from './session/preparedDownload'
 import type { ProjectModel } from './session/projectModel'
 import type { ShortcutStore } from '../shortcuts/shortcutStore'
 import { actionFor, type KeyPress, type ListenToKeys } from '../shortcuts/shortcuts'
+import type { Messages } from '../i18n/messages'
 
 /** Why a language is being picked: to add to the story, or to set right the one a story of one language is in. */
 export type LanguagePurpose = 'add' | 'change'
@@ -19,7 +19,7 @@ export interface ProjectEditorDependencies
     downloadLinks: DownloadLinks
     locale: () => Locale
     messages: () => Pick<
-        typeof editorMessages.en,
+        Messages['editor'],
         | 'backupFileName'
         | 'backupHelp'
         | 'languageToAdd'
@@ -80,7 +80,7 @@ export function useProjectEditor(dependencies: ProjectEditorDependencies) {
     const backupHelp = computed(() => {
         const prepared = backupDownload.prepared.value
 
-        return prepared === null ? null : messages().backupHelp(formatSize(prepared.byteSize, locale()))
+        return prepared === null ? null : messages().backupHelp({ size: formatSize(prepared.byteSize, locale()) })
     })
 
     /** Shows the story in another of its languages, or in a new one. Nothing unsaved is lost on the way. */
@@ -138,7 +138,7 @@ export function useProjectEditor(dependencies: ProjectEditorDependencies) {
     async function backUp() {
         await act(async () =>
             backupDownload.offer(
-                messages().backupFileName(safeFileName(open.project.name, locale())),
+                messages().backupFileName({ projectName: safeFileName(open.project.name, locale()) }),
                 await open.backup(dependencies.now()),
             ))
     }

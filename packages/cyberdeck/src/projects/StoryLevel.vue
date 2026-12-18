@@ -2,7 +2,6 @@
 import { renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
 import { onMounted, useTemplateRef } from 'vue'
 import { storyLevelMessages } from '../i18n/storyLevelMessages'
-import { commonMessages } from '../i18n/commonMessages'
 import { storyWords } from '../i18n/storyWords'
 import { problemMessage } from '../i18n/problemMessages'
 import { actionFor } from '../shortcuts/shortcuts'
@@ -14,6 +13,7 @@ import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './session/projectModel'
 import { usePreparedDownload } from './session/preparedDownload'
 import { PLAY_TAG, storyCardId, useStoryLevel } from './storyboard/useStoryLevel'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 /**
  * The story as the storyboard's first level:
@@ -27,7 +27,7 @@ import { PLAY_TAG, storyCardId, useStoryLevel } from './storyboard/useStoryLevel
 const emit = defineEmits<{ open: [documentId: string]; import: [] }>()
 const locale = useLocale()
 const text = useMessages(storyLevelMessages)
-const common = useMessages(commonMessages)
+const common = useCyberdeckMessages('common')
 const { shortcuts, keysOf } = useShortcuts()
 const { textboxLayout, downloadLinks, storyLevelScreen } = useEditorSurroundings()
 const { settings } = useEditorSettings()

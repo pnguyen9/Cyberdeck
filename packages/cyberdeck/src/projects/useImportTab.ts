@@ -13,7 +13,6 @@ import {
 } from '@cyberdeck/core'
 import type { Locale, ScheduledTask, Scheduler } from '@cyberdeck/stage'
 import { computed, onScopeDispose, ref, watch, type Ref } from 'vue'
-import type { commonMessages } from '../i18n/commonMessages'
 import type { importMessages } from '../i18n/importMessages'
 import { languageLabel } from '../i18n/languageNames'
 import { SAMPLE_STORIES } from '../importing/sampleStory'
@@ -21,6 +20,7 @@ import type { PickedFile } from './givenFiles'
 import type { ImportDraft } from './importDraft'
 import { problemLines } from './session/problemLines'
 import type { ProjectModel } from './session/projectModel'
+import type { Messages } from '../i18n/messages'
 
 const DOCX_TYPE = 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
 
@@ -47,7 +47,7 @@ export interface ImportTabDependencies extends Pick<ProjectModel, 'open' | 'proj
     layout: PageLayout
     locale: () => Locale
     messages: () => typeof importMessages.en
-    common: () => Pick<typeof commonMessages.en, 'untitledChapter'>
+    common: () => Pick<Messages['common'], 'untitledChapter'>
     words: () => StoryWords
     describeProblem: (problem: ImportProblem) => string
     /** Called once a text is imported, to show the story it went into. */

@@ -2,7 +2,6 @@ import type { Locale } from '@cyberdeck/stage'
 import { createFakeTimers, inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
-import { commonMessages } from '../../src/i18n/commonMessages'
 import { importMessages } from '../../src/i18n/importMessages'
 import { storyWords } from '../../src/i18n/storyWords'
 import { problemMessage } from '../../src/i18n/problemMessages'
@@ -11,6 +10,7 @@ import { createNewProject, OpenProject } from '../../src/projects/session/openPr
 import { createProjectModel } from '../../src/projects/session/projectModel'
 import { PREVIEW_DELAY_MILLISECONDS, useImportTab } from '../../src/projects/useImportTab'
 import { memoryProjectStore } from './memoryProjectStore'
+import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
@@ -35,7 +35,7 @@ async function importTabOver(locale: Locale = 'en') {
         layout,
         locale: () => locale,
         messages: () => importMessages[locale],
-        common: () => commonMessages[locale],
+        common: () => messagesIn(locale).common,
         words: () => storyWords[locale],
         describeProblem: problem => problemMessage(problem, locale),
         onImported: () => {

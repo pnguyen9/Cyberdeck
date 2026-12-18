@@ -2,7 +2,6 @@ import { previewImport, previewNodeEdit } from '@cyberdeck/core'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
-import { commonMessages } from '../../src/i18n/commonMessages'
 import { storyLevelMessages } from '../../src/i18n/storyLevelMessages'
 import { storyWords } from '../../src/i18n/storyWords'
 import { problemMessage } from '../../src/i18n/problemMessages'
@@ -14,6 +13,7 @@ import type { StoryRoute } from '../../src/projects/storyboard/useStoryCards'
 import { useStoryLevel } from '../../src/projects/storyboard/useStoryLevel'
 import { memoryLinks } from './memoryLinks'
 import { memoryProjectStore } from './memoryProjectStore'
+import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
@@ -60,7 +60,7 @@ async function storyLevelOver(storyText: string) {
         },
         locale: () => 'en',
         messages: () => storyLevelMessages.en,
-        common: () => commonMessages.en,
+        common: () => messagesIn('en').common,
         words: () => storyWords.en,
         describeProblem: problem => problemMessage(problem, 'en'),
         keysOf: actionId => actionId === 'undo' ? 'Ctrl+Z' : 'Key',

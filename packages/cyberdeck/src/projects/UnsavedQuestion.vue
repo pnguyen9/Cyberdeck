@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { useMessages } from '@cyberdeck/stage'
 import { onMounted, useTemplateRef } from 'vue'
-import { editorMessages } from '../i18n/editorMessages'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 /**
  * Asks what to do with changes not saved, before what would lose them: the first button that can be
@@ -21,7 +20,7 @@ function onKeydown(event: KeyboardEvent) {
         emit('keep')
     }
 }
-const text = useMessages(editorMessages)
+const text = useCyberdeckMessages('editor')
 </script>
 
 <template>

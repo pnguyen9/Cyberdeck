@@ -1,12 +1,12 @@
 import { languageNameOrCode, languagesOf, type LeftOutChapters, type PageLayout } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { computed, ref, watch } from 'vue'
-import type { commonMessages } from '../i18n/commonMessages'
 import type { detailsMessages } from '../i18n/detailsMessages'
 import { languageLabel } from '../i18n/languageNames'
 import type { EditorClock } from './editorSurroundings'
 import { formatSize, safeFileName, usePreparedDownload, type DownloadLinks } from './session/preparedDownload'
 import type { ProjectModel } from './session/projectModel'
+import type { Messages } from '../i18n/messages'
 
 /** What players may see of the chapters left out: their titles, how many there are, or nothing. */
 export const LEFT_OUT_CHOICES: readonly LeftOutChapters[] = ['named', 'counted', 'hidden']
@@ -23,7 +23,7 @@ export interface ExportTabDependencies extends Pick<ProjectModel, 'open' | 'proj
     changeParagraphsAsWritten: (asWritten: boolean) => void
     locale: () => Locale
     messages: () => typeof detailsMessages.en
-    common: () => Pick<typeof commonMessages.en, 'untitled' | 'untitledChapter'>
+    common: () => Pick<Messages['common'], 'untitled' | 'untitledChapter'>
 }
 
 /**

@@ -1,7 +1,7 @@
 import { emptyProgress, exploreStory, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import { AUTOSAVE_SLOT, type SaveStore, type Scheduler } from '@cyberdeck/stage'
 import { computed, ref, shallowRef } from 'vue'
-import type { appMessages } from '../i18n/appMessages'
+import type { Messages } from '../i18n/messages'
 
 export interface PreviewMapDependencies {
     /** Where the previews save, apart from the profiles of Datajack. */
@@ -9,7 +9,7 @@ export interface PreviewMapDependencies {
     scheduler: Scheduler
     /** The time in milliseconds, which bounds how long a story is explored. */
     now: () => number
-    messages: () => Pick<typeof appMessages.en, 'exploring' | 'showEveryPath' | 'showPlayed'>
+    messages: () => Pick<Messages['app'], 'exploring' | 'showEveryPath' | 'showPlayed'>
 }
 
 /** The story previewed. `newGame` counts the new games started from the preview's end screen: each one plays in a fresh player. */

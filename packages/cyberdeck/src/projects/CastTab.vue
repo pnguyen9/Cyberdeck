@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { useMessages } from '@cyberdeck/stage'
 import { castMessages } from '../i18n/castMessages'
-import { commonMessages } from '../i18n/commonMessages'
 import CodeList from './CodeList.vue'
 import { useEditorSurroundings } from './editorSurroundings'
 import FoldedSection from './FoldedSection.vue'
 import KindFilter from './KindFilter.vue'
 import { useProjectModel } from './session/projectModel'
 import { ACCEPTED_CAST_FILES, DROP_EXAMPLES, FONT_FILE_EXTENSIONS, useCastTab } from './useCastTab'
+import { useCyberdeckMessages } from '../i18n/messages'
 
-const common = useMessages(commonMessages)
+const common = useCyberdeckMessages('common')
 const text = useMessages(castMessages)
 const { measureFontWidth } = useEditorSurroundings()
 const {

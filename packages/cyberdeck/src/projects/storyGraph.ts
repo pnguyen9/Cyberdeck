@@ -6,7 +6,7 @@ import {
     type StoredPage,
     type StoryWords,
 } from '@cyberdeck/core'
-import { documentTitle } from './storyboard/documentTitle'
+import { documentTitle, type DocumentTitleWords } from './storyboard/documentTitle'
 
 /**
  * The whole story as a map, laid out by itself: chapters one under the other, each block forking into
@@ -410,8 +410,9 @@ export function layOutStoryGraph(
         endingNames: new Map(project.endings.map(ending => [ending.id, ending.name])),
         words,
     }
+    const titleWords: DocumentTitleWords = { sceneLabel: ({ title: sceneTitle }) => words.scene(String(sceneTitle)), untitledChapter: words.untitledChapter }
     const documentBlock = (document: ChapterDocument, kind: 'chapter' | 'scene') => {
-        const title = documentTitle(document, kind === 'scene', { sceneLabel: words.scene, untitledChapter: words.untitledChapter })
+        const title = documentTitle(document, kind === 'scene', titleWords)
         const lines = document.condition === undefined ? [] : [shortText(words.onlyIf(describeCondition(document.condition, project)), 36)]
         const header = single({ id: document.id, kind, label: shortText(title), lines, documentId: document.id, nodeId: null })
 

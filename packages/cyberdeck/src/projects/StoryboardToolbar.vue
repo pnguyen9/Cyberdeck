@@ -2,11 +2,11 @@
 import type { ChapterDocument } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
 import { ref } from 'vue'
-import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 import { documentTitle } from './storyboard/documentTitle'
 import type { StoryboardView } from './storyboard/storyboardTypes'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 /**
  * Above the board: the way up to the story, the chapter or scene shown and the plays calling a scene,
@@ -37,7 +37,7 @@ const emit = defineEmits<{
     changeBlockPageLimit: [limit: number]
 }>()
 const text = useMessages(storyboardMessages)
-const common = useMessages(commonMessages)
+const common = useCyberdeckMessages('common')
 
 /**
  * The chapter picked, held only while it is passed on. The select's binding reads it, and that reading is what

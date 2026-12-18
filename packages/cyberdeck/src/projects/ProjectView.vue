@@ -1,13 +1,13 @@
 <script setup lang="ts">
 import type { Environment, PlayableStory, SaveData } from '@cyberdeck/core'
-import { useLocale, useMessages } from '@cyberdeck/stage'
+import { useLocale } from '@cyberdeck/stage'
 import { errorText } from './session/authorError'
-import { projectsMessages } from '../i18n/projectsMessages'
 import { OpenProject } from './session/openProject'
 import type { EditorSurroundings } from './editorSurroundings'
 import ProjectEditor from './ProjectEditor.vue'
 import type { ProjectStore } from './session/projectStore'
 import { useOpenedProject } from './useOpenedProject'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 const props = defineProps<{
     store: ProjectStore
@@ -19,10 +19,10 @@ const props = defineProps<{
 const emit = defineEmits<{ close: []; preview: [story: PlayableStory, resumeFrom: SaveData | null] }>()
 
 const locale = useLocale()
-const text = useMessages(projectsMessages)
+const text = useCyberdeckMessages('projects')
 const { open, errorMessage } = useOpenedProject({
     open: () => OpenProject.open(props.store, props.projectId, props.environment),
-    failureMessage: error => text.value.cannotOpen(errorText(error, locale.value)),
+    failureMessage: error => text.value.cannotOpen({ reason: errorText(error, locale.value) }),
 })
 </script>
 

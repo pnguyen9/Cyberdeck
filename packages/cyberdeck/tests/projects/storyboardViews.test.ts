@@ -2,11 +2,11 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { required, type StoredNode } from '@cyberdeck/core'
 import { stopScopes } from '@cyberdeck/stage/testing'
-import { commonMessages } from '../../src/i18n/commonMessages'
 import { storyboardMessages } from '../../src/i18n/storyboardMessages'
 import { inspectorContent, type InspectorWording } from '../../src/projects/storyboard/storyboardInspector'
 import { treeRows, type TreeLabels, type TreeState } from '../../src/projects/storyboard/storyTree'
 import { storyboardOver } from './storyboardHarness'
+import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
@@ -22,7 +22,7 @@ const labels = {
 }
 const wording: InspectorWording = {
     words,
-    pageCount: count => commonMessages.en.pageCount(count),
+    pageCount: count => messagesIn('en').common.pageCount({ count }),
     labels,
     keysOf: actionId => `<${actionId}>`,
 }

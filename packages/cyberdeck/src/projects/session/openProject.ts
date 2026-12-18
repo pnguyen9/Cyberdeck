@@ -458,7 +458,7 @@ export class OpenProject {
     /** Saves the CSS of the project's styles, as written: players check it again before using it. */
     saveCss(css: string) {
         if (css.length > MAXIMUM_CSS_LENGTH) {
-            throw new AuthorError(text => text.cssTooLong(MAXIMUM_CSS_LENGTH))
+            throw new AuthorError(text => text.cssTooLong({ maximumLength: MAXIMUM_CSS_LENGTH }))
         }
         return this.saveProject({ ...this.currentProject, css, updatedAt: this.now() })
     }

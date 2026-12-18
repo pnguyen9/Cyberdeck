@@ -1,6 +1,5 @@
 import type { PageLayout, StoryWords } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
-import type { commonMessages } from '../../i18n/commonMessages'
 import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import { actionFor, type ShortcutId, type ShortcutMap } from '../../shortcuts/shortcuts'
 import type { EditorNavigation } from '../session/editorNavigation'
@@ -12,6 +11,7 @@ import { useStoryboardEditing } from './useStoryboardEditing'
 import { useStoryboardLabels } from './useStoryboardLabels'
 import { useStoryboardMoves } from './useStoryboardMoves'
 import { useStoryboardSelection } from './useStoryboardSelection'
+import type { Messages } from '../../i18n/messages'
 
 export interface StoryboardTabDependencies
     extends Pick<ProjectModel, 'open' | 'act' | 'project' | 'chapters' | 'scenes' | 'documents' | 'language'>,
@@ -27,7 +27,7 @@ export interface StoryboardTabDependencies
     /** The first keys of an action, as the hints show them. */
     keysOf: (actionId: ShortcutId) => string
     messages: () => typeof storyboardMessages.en
-    commonMessages: () => typeof commonMessages.en
+    commonMessages: () => Messages['common']
     screen: StoryboardScreen
 }
 

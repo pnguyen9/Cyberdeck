@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { LanguageSelect, useMessages } from '@cyberdeck/stage'
-import { appMessages } from '../i18n/appMessages'
+import { LanguageSelect } from '@cyberdeck/stage'
 import { useLanguageChoice } from './languageChoice'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 /** Cyberdeck's language, the system's or one the author picks, with its label. */
 const { choice, choose } = useLanguageChoice()
-const text = useMessages(appMessages)
+const text = useCyberdeckMessages('app')
 </script>
 
 <template>

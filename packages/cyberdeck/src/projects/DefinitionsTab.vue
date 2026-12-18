@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useLocale, useMessages } from '@cyberdeck/stage'
 import TagTextEditor from '../editing/TagTextEditor.vue'
-import { commonMessages } from '../i18n/commonMessages'
 import { cssReasonText } from '../i18n/cssReasons'
 import { definitionsMessages } from '../i18n/definitionsMessages'
 import { importMessages } from '../i18n/importMessages'
@@ -15,13 +14,14 @@ import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './session/projectModel'
 import UnsavedQuestion from './UnsavedQuestion.vue'
 import { useUnsavedChanges } from './unsavedChanges'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 const { project, ...model } = useProjectModel()
 const { openStoryboard, openIndex } = useEditorNavigation()
 const { textboxLayout } = useEditorSurroundings()
 const locale = useLocale()
 const text = useMessages(definitionsMessages)
-const common = useMessages(commonMessages)
+const common = useCyberdeckMessages('common')
 const lineLabels = useMessages(importMessages)
 const indexText = useMessages(indexMessages)
 const {

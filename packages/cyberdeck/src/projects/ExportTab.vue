@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useLocale, useMessages } from '@cyberdeck/stage'
-import { commonMessages } from '../i18n/commonMessages'
 import { detailsMessages } from '../i18n/detailsMessages'
 import { useEditorSettings } from '../settings/editorSettings'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './session/projectModel'
 import { LEFT_OUT_CHOICES, useExportTab } from './useExportTab'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 const model = useProjectModel()
 const { chapters } = model
@@ -14,7 +14,7 @@ const { now, textboxLayout, downloadLinks } = useEditorSurroundings()
 const { settings, change: changeSettings } = useEditorSettings()
 const locale = useLocale()
 const text = useMessages(detailsMessages)
-const common = useMessages(commonMessages)
+const common = useCyberdeckMessages('common')
 const {
     release,
     leftOutChapters,
@@ -144,7 +144,7 @@ const releaseField = computed({ get: () => release.value, set: editRelease })
                 :href="download.prepared.value.url"
                 :download="download.prepared.value.fileName"
             >
-                {{ common.download(download.prepared.value.fileName) }}
+                {{ common.download({ fileName: download.prepared.value.fileName }) }}
                 <span class="muted">({{ downloadSize }})</span>
             </a>
         </div>
@@ -180,7 +180,7 @@ const releaseField = computed({ get: () => release.value, set: editRelease })
                 :href="textDownload.prepared.value.url"
                 :download="textDownload.prepared.value.fileName"
             >
-                {{ common.download(textDownload.prepared.value.fileName) }}
+                {{ common.download({ fileName: textDownload.prepared.value.fileName }) }}
             </a>
         </div>
     </section>

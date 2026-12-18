@@ -3,10 +3,10 @@ import { MARKER_SYMBOLS } from './session/markerSymbols'
 import type { LevelElement, StoredCondition } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
 import { computed } from 'vue'
-import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import StoryboardMark from './StoryboardMark.vue'
 import { blockMarks, blockTitle, cardOptions, collapsedTitle, entryLine, stagingCount } from './storyboard/cardText'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 /**
  * What an element of the grid shows inside its frame: a page, a choice, a marker, or a block, as one
@@ -21,7 +21,7 @@ const props = defineProps<{
 }>()
 
 const text = useMessages(storyboardMessages)
-const common = useMessages(commonMessages)
+const common = useCyberdeckMessages('common')
 const routeCount = (element: Extract<LevelElement, { kind: 'block' }>) => element.branches.length
 /** The page or choice card the element shows, null for a marker or a block. */
 const card = computed(() => {
@@ -83,7 +83,7 @@ const marks = computed(() => props.element.kind === 'block' ? blockMarks(props.e
         <span class="summary">
             <template
                 v-if="element.node.type === 'condition'"
-            >{{ text.routes(routeCount(element)) }} · </template>{{ common.pageCount(element.pageCount) }}
+            >{{ text.routes(routeCount(element)) }} · </template>{{ common.pageCount({ count: element.pageCount }) }}
             <StoryboardMark
                 v-for="mark in marks"
                 :key="mark.text"

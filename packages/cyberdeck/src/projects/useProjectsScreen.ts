@@ -8,11 +8,11 @@ import {
     type SaveStore,
     type useAboutApp,
 } from '@cyberdeck/stage'
+import { listText } from '@cyberdeck/stage/listText'
 import { computed, nextTick, onScopeDispose, ref, shallowRef } from 'vue'
-import type { commonMessages } from '../i18n/commonMessages'
-import type { projectsMessages } from '../i18n/projectsMessages'
 import { createNewProject, createProjectFromGame, freshCopyName, listProjects, restoreBackup } from './session/openProject'
 import type { ProjectStore } from './session/projectStore'
+import type { Messages } from '../i18n/messages'
 
 /** The projects screen as drawn: the buttons the keyboard's focus goes back to. */
 export interface ProjectsScreen {
@@ -39,8 +39,8 @@ export interface ProjectsScreenDependencies {
     /** How the application runs, and its new version asked for again. Null without the About panel. */
     about: Pick<NonNullable<ReturnType<typeof useAboutApp>>, 'howItRuns' | 'recheckNewVersion'> | null
     locale: () => Locale
-    messages: () => typeof projectsMessages.en
-    common: () => Pick<typeof commonMessages.en, 'chapterCount'>
+    messages: () => Messages['projects']
+    common: () => Pick<Messages['common'], 'chapterCount'>
     describeError: (error: unknown) => string
     /** Opens the project in the editor. */
     openProject: (projectId: string) => void
@@ -59,6 +59,12 @@ export interface ProjectRow {
  * questions before deleting a project or erasing what Cyberdeck keeps; and the message saying how
  * the last of these went.
  */
+
+/** Which of a game's preview data was erased, as the message saying so names it. */
+function erasedPart(erased: ErasedData): 'both' | 'saves' | 'progress' {
+    if (erased.saves && erased.progress) return 'both'
+    return erased.saves ? 'saves' : 'progress'
+}
 export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
     const { store, environment, previewSaves, loadSample, about, locale, messages, common, describeError, screen } = dependencies
 
@@ -85,17 +91,17 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
     const rows = computed(() => projects.value.map((project): ProjectRow => {
         const languages = languagesOf(project).map(code => languageNameOrCode(code, locale()))
         const details = [
-            common().chapterCount(project.chapterOrder.length),
-            messages().languages(languages),
-            messages().changedOn(formatDate(project.updatedAt)),
+            common().chapterCount({ count: project.chapterOrder.length }),
+            listText(languages, locale()),
+            messages().changedOn({ date: formatDate(project.updatedAt) }),
         ].join(' · ')
         const deleteQuestion = projectsFolder.value === null
-            ? messages().confirmDelete(project.name)
-            : messages().confirmDeleteFolder(project.name)
+            ? messages().confirmDelete({ name: project.name })
+            : messages().confirmDeleteFolder({ name: project.name })
 
         return { project, details, deleteQuestion }
     }))
-    const eraseQuestion = computed(() => messages().eraseQuestion(projectsFolder.value !== null))
+    const eraseQuestion = computed(() => projectsFolder.value === null ? messages().eraseQuestion.inBrowser : messages().eraseQuestion.inFolders)
     const sampleButtonLabel = (sampleId: string) => loadingSampleId.value === sampleId ? messages().loadingSample : messages().startFromSample
 
     /** Counts what the author started: a sample that finishes loading after another start, or after leaving, opens nothing. */
@@ -144,7 +150,7 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
 
             if (folder != null) {
                 await refresh()
-                message.value = messages().folderChanged(folder)
+                message.value = messages().folderChanged({ folder })
             }
         })
     }
@@ -170,7 +176,9 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
     function sayNotLoaded(sample: SampleIndexEntry) {
         const isOnHost = about !== null && isHosted(about.howItRuns)
 
-        sampleError.value = { sampleId: sample.id, text: messages().sampleNotLoaded(sample.name, isOnHost) }
+        const notLoaded = isOnHost ? messages().sampleNotLoaded.online : messages().sampleNotLoaded.offline
+
+        sampleError.value = { sampleId: sample.id, text: notLoaded({ name: sample.name }) }
 
         if (isOnHost) {
             // This page may be an older release, kept on the device, whose sample the host no longer has.
@@ -267,8 +275,8 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
 
             await refresh()
             message.value = restored.fromGame
-                ? messages().openedFromGame(restored.project.name, restored.chaptersLeftOut)
-                : messages().restored(restored.project.name)
+                ? messages().openedFromGame({ name: restored.project.name, chaptersLeftOut: restored.chaptersLeftOut })
+                : messages().restored({ name: restored.project.name })
         })
     }
 
@@ -286,7 +294,7 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
             await store.deleteProject(project.id)
             deletingId.value = null
             await refresh()
-            message.value = messages().deleted(project.name)
+            message.value = messages().deleted({ name: project.name })
         })
     }
 
@@ -303,7 +311,7 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
         erasingId.value = null
         return attempt(async () => {
             await previewSaves.eraseGame(project.id, erased)
-            message.value = messages().previewDataErased(project.name, erased)
+            message.value = messages().previewDataErased[erasedPart(erased)]({ name: project.name })
         })
     }
 

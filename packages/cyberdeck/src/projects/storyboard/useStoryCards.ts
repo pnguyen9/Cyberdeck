@@ -1,14 +1,14 @@
 import { describeCondition, flattenStoredNodes, languageNameOrCode, languagesOf, playsOf, type ChapterDocument } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { computed } from 'vue'
-import type { commonMessages } from '../../i18n/commonMessages'
 import type { storyLevelMessages } from '../../i18n/storyLevelMessages'
 import type { ProjectModel } from '../session/projectModel'
+import type { Messages } from '../../i18n/messages'
 
 export interface StoryCardsDependencies extends Pick<ProjectModel, 'project' | 'chapters' | 'scenes' | 'documents' | 'language'> {
     locale: () => Locale
     messages: () => Pick<typeof storyLevelMessages.en, 'notWrittenIn' | 'playedNowhere' | 'playedBy'>
-    common: () => Pick<typeof commonMessages.en, 'untitledChapter' | 'pageCount'>
+    common: () => Pick<Messages['common'], 'untitledChapter' | 'pageCount'>
 }
 
 /** A chapter's card, in its route. `number` counts from 1, in playing order. */
@@ -58,7 +58,7 @@ export function useStoryCards(dependencies: StoryCardsDependencies) {
             { pages: nodes.filter(node => node.type === 'page').length, endings: nodes.filter(node => node.type === 'ending').length },
         ]
     })))
-    const pageCountOf = (document: ChapterDocument) => common().pageCount(countsById.value.get(document.id)?.pages ?? 0)
+    const pageCountOf = (document: ChapterDocument) => common().pageCount({ count: countsById.value.get(document.id)?.pages ?? 0 })
 
     function chapterNote(chapter: ChapterDocument): string {
         if (isHollow(chapter)) {

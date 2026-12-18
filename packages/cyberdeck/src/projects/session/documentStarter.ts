@@ -2,11 +2,11 @@
 
 import { injectProvided } from '@cyberdeck/stage'
 import { provide, type InjectionKey } from 'vue'
-import type { editorMessages } from '../../i18n/editorMessages'
 import { INSIDE_PROJECT } from './provided'
 import type { EditorNavigation } from './editorNavigation'
 import type { OpenProject } from './openProject'
 import type { ProjectModel } from './projectModel'
+import type { Messages } from '../../i18n/messages'
 
 export type DocumentKind = 'chapter' | 'scene'
 
@@ -20,12 +20,12 @@ export interface DocumentStarterDependencies {
     open: Pick<OpenProject, 'addEmptyDocument'>
     navigation: Pick<EditorNavigation, 'openStoryboard'>
     /** The titles `Chapter N` and `Scene N`, and the message saying the document was started, in the author's language. */
-    messages: () => Pick<typeof editorMessages.en, 'newChapterTitle' | 'newSceneTitle' | 'documentStarted'>
+    messages: () => Pick<Messages['editor'], 'newChapterTitle' | 'newSceneTitle' | 'documentStarted'>
 }
 
 export function createDocumentStarter(dependencies: DocumentStarterDependencies): DocumentStarter {
     const { model, open, navigation, messages } = dependencies
-    const titleOf = (kind: DocumentKind, number: number) => kind === 'chapter' ? messages().newChapterTitle(number) : messages().newSceneTitle(number)
+    const titleOf = (kind: DocumentKind, number: number) => kind === 'chapter' ? messages().newChapterTitle({ number }) : messages().newSceneTitle({ number })
 
     /** The first `Chapter N` or `Scene N` free: renamed at will in Chapters. */
     function freeTitle(kind: DocumentKind): string {
@@ -47,7 +47,7 @@ export function createDocumentStarter(dependencies: DocumentStarterDependencies)
         }) && started.documentId !== null) {
             navigation.openStoryboard(started.documentId)
             // Said once there: showing a tab clears the message of the one left.
-            model.tell(messages().documentStarted(title))
+            model.tell(messages().documentStarted({ title }))
         }
     }
 

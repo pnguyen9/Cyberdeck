@@ -33,7 +33,6 @@ import {
     useKeyboardLayout,
 } from '@cyberdeck/stage'
 import { computed, ref, watchEffect } from 'vue'
-import { appMessages } from './i18n/appMessages'
 import { browserCloseWarning } from './platform/browserCloseWarning'
 import { browserDownloadLinks } from './platform/browserDownloadLinks'
 import { browserFontWidth } from './platform/browserFontWidth'
@@ -58,6 +57,7 @@ import { usePreviewSettings } from './settings/previewSettings'
 import { createShortcutStore, provideShortcuts } from './shortcuts/shortcutStore'
 import ShortcutsPanel from './shortcuts/ShortcutsPanel.vue'
 import { useShortcutsPanelKey } from './shortcuts/useShortcutsPanelKey'
+import { messagesIn } from './i18n/messages'
 
 const desktop = desktopBridgeAt<DesktopBridge>(DESKTOP_BRIDGE_NAME)
 const page = createBrowserAppPage(desktop !== undefined)
@@ -139,8 +139,8 @@ const {
     showPreviewMap,
     closePreviewMap,
     previewFromPoint,
-} = usePreviewMap({ saves: previewSaves, scheduler, now: () => clock.now(), messages: () => appMessages[locale.value] })
-const text = computed(() => appMessages[locale.value])
+} = usePreviewMap({ saves: previewSaves, scheduler, now: () => clock.now(), messages: () => messagesIn(locale.value).app })
+const text = computed(() => messagesIn(locale.value).app)
 
 /**
  * What the application provides to every screen:
@@ -155,7 +155,7 @@ provideApp({
     page,
     scheduler,
     aboutLinks: 'project',
-    keepSafe: { en: appMessages.en.keepSafe, fr: appMessages.fr.keepSafe },
+    keepSafe: { en: messagesIn('en').app.keepSafe, fr: messagesIn('fr').app.keepSafe },
 })
 
 useShortcutsPanelKey({ keys: browserShortcutKeys, store: shortcutStore, hasOwnKeys: () => previewing.value !== null })

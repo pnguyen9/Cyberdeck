@@ -1,7 +1,7 @@
 import { safeFileName as fileNameFor } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { onScopeDispose, shallowRef } from 'vue'
-import { commonMessages } from '../../i18n/commonMessages'
+import { messagesIn } from '../../i18n/messages'
 
 /** Links to files made in the page, which the author downloads by following them. */
 export interface DownloadLinks {
@@ -42,12 +42,15 @@ export function usePreparedDownload(links: DownloadLinks) {
 export type PreparedDownload = ReturnType<typeof usePreparedDownload>
 
 export function formatSize(byteSize: number, locale: Locale): string {
-    const text = commonMessages[locale]
+    const text = messagesIn(locale).common
 
-    return byteSize < 1024 * 1024 ? text.kilobytes(Math.max(1, Math.round(byteSize / 1024))) : text.megabytes(byteSize / 1024 / 1024)
+    if (byteSize < 1024 * 1024) return text.kilobytes({ count: Math.max(1, Math.round(byteSize / 1024)) })
+    const oneDecimal = new Intl.NumberFormat(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 })
+
+    return text.megabytes({ amount: oneDecimal.format(byteSize / 1024 / 1024) })
 }
 
 /** A name every system accepts for a downloaded file. */
 export function safeFileName(name: string, locale: Locale): string {
-    return fileNameFor(name, commonMessages[locale].untitled)
+    return fileNameFor(name, messagesIn(locale).common.untitled)
 }

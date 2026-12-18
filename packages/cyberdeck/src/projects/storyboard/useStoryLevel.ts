@@ -1,12 +1,12 @@
 import { TAG_KEYWORDS, tagText } from '@cyberdeck/core'
 import { computed, nextTick, ref, watch } from 'vue'
-import type { commonMessages } from '../../i18n/commonMessages'
 import type { storyLevelMessages } from '../../i18n/storyLevelMessages'
 import type { ShortcutId } from '../../shortcuts/shortcuts'
 import type { DocumentStarter } from '../session/documentStarter'
 import type { EditorPreview } from '../session/editorPreview'
 import { useStoryCards, type StoryCardsDependencies } from './useStoryCards'
 import { useStoryLevelInspector, type StoryLevelInspectorDependencies } from './useStoryLevelInspector'
+import type { Messages } from '../../i18n/messages'
 
 /** The story's level as drawn: its board and its cards, each by the id of its chapter or scene. */
 export interface StoryLevelScreen {
@@ -30,7 +30,7 @@ export interface StoryLevelDependencies
     Pick<EditorPreview, 'preview'>,
     Pick<DocumentStarter, 'startEmptyDocument'> {
     messages: () => typeof storyLevelMessages.en
-    common: () => Pick<typeof commonMessages.en, 'untitledChapter' | 'pageCount' | 'download' | 'undone' | 'undoneLast'>
+    common: () => Pick<Messages['common'], 'untitledChapter' | 'pageCount' | 'download' | 'undone' | 'undoneLast'>
     /** Opens a chapter or scene in the storyboard. */
     openDocument: (documentId: string) => void
     screen: StoryLevelScreen

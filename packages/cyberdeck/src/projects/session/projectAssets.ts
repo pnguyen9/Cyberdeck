@@ -86,7 +86,7 @@ export class ProjectAssets {
             const mediaType = mediaTypeOfFile(file.name, file.mediaType)
 
             if (!mediaType.startsWith('image/') || !isSupportedAssetMediaType(mediaType)) {
-                throw new AuthorError(text => text.coverNotAnImage(file.name))
+                throw new AuthorError(text => text.coverNotAnImage({ fileName: file.name }))
             }
             project = await this.withCover(project, file, mediaType)
         } else {
@@ -201,7 +201,7 @@ async function withZipsOpened(files: readonly GivenFile[]): Promise<GivenFile[]>
         try {
             entries = readZip(file.bytes)
         } catch {
-            throw new AuthorError(text => text.zipUnreadable(file.name))
+            throw new AuthorError(text => text.zipUnreadable({ fileName: file.name }))
         }
 
         for (const entry of entries) {

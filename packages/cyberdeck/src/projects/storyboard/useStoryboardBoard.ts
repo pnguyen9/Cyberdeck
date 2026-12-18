@@ -12,7 +12,6 @@ import {
     type StoryWords,
 } from '@cyberdeck/core'
 import { computed, nextTick, ref, watch } from 'vue'
-import type { commonMessages } from '../../i18n/commonMessages'
 import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import type { EditorNavigation } from '../session/editorNavigation'
 import type { ProjectModel } from '../session/projectModel'
@@ -20,6 +19,7 @@ import { emptyLaneId, NO_SELECTION, type GridSelection, type PlacedElement } fro
 import type { StoryboardScreen } from './storyboardScreen'
 import { documentTitle } from './documentTitle'
 import type { AddPlace, BlockElement, EditableEntry, StoryboardView } from './storyboardTypes'
+import type { Messages } from '../../i18n/messages'
 
 
 /** A stop of the keyboard in the grid: an element, or the stand-in of an empty branch. */
@@ -35,7 +35,7 @@ export interface StoryboardBoardDependencies
     blockPageLimit: () => number
     /** The editor's language, which languages are named in. */
     locale: () => string
-    messages: () => Pick<typeof commonMessages.en, 'sceneLabel' | 'untitledChapter'> & Pick<typeof storyboardMessages.en, 'hollowChapter'>
+    messages: () => Pick<Messages['common'], 'sceneLabel' | 'untitledChapter'> & Pick<typeof storyboardMessages.en, 'hollowChapter'>
     screen: Pick<StoryboardScreen, 'scrollToElement'>
 }
 

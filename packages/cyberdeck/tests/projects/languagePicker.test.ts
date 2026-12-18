@@ -1,3 +1,4 @@
+import type { Locale } from '@cyberdeck/stage'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, ref } from 'vue'
@@ -6,7 +7,7 @@ import { useLanguagePicker } from '../../src/projects/useLanguagePicker'
 afterEach(stopScopes)
 
 /** A picker holding the code given, in the editor's language given, the codes it picks recorded. */
-function pickerOver(code: string, editorLocale = 'en') {
+function pickerOver(code: string, editorLocale: Locale = 'en') {
     const model = ref(code)
     const locale = ref(editorLocale)
     const picked: string[] = []

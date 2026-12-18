@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { useLocale, useMessages } from '@cyberdeck/stage'
-import { commonMessages } from '../i18n/commonMessages'
 import { importMessages } from '../i18n/importMessages'
 import { storyWords } from '../i18n/storyWords'
 import { problemMessage } from '../i18n/problemMessages'
@@ -10,13 +9,14 @@ import { useImportDraft } from './importDraft'
 import { useProjectModel } from './session/projectModel'
 import { IMPORTED_FILE_TYPES, useImportTab, type ImportDestination } from './useImportTab'
 import LanguagePicker from './LanguagePicker.vue'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 const emit = defineEmits<{ imported: [] }>()
 const { startEmptyDocument } = useDocumentStarter()
 const { scheduler, textboxLayout } = useEditorSurroundings()
 const locale = useLocale()
 const text = useMessages(importMessages)
-const common = useMessages(commonMessages)
+const common = useCyberdeckMessages('common')
 const {
     draftText,
     fileName,

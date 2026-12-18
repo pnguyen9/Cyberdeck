@@ -1,10 +1,7 @@
 <script setup lang="ts">
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
-import { AppLookButton, useLocale, useMessages, usePageKeys } from '@cyberdeck/stage'
-import { commonMessages } from '../i18n/commonMessages'
-import { editorMessages } from '../i18n/editorMessages'
+import { AppLookButton, useLocale, usePageKeys } from '@cyberdeck/stage'
 import { errorText } from './session/authorError'
-import { projectsMessages } from '../i18n/projectsMessages'
 import LanguageSelect from '../settings/LanguageSelect.vue'
 import CastTab from './CastTab.vue'
 import DefinitionsTab from './DefinitionsTab.vue'
@@ -23,14 +20,15 @@ import type { OpenProject } from './session/openProject'
 import { createProjectModel, provideProjectModel } from './session/projectModel'
 import { useShortcuts } from '../shortcuts/shortcutStore'
 import { startingTab, useProjectEditor } from './useProjectEditor'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 const props = defineProps<{ open: OpenProject; surroundings: EditorSurroundings }>()
 const emit = defineEmits<{ close: []; preview: [story: PlayableStory, resumeFrom: SaveData | null] }>()
 
 const locale = useLocale()
-const text = useMessages(editorMessages)
-const common = useMessages(commonMessages)
-const projectsText = useMessages(projectsMessages)
+const text = useCyberdeckMessages('editor')
+const common = useCyberdeckMessages('common')
+const projectsText = useCyberdeckMessages('projects')
 
 const model = createProjectModel(props.open, error => errorText(error, locale.value))
 const { project, chapters, message, errorMessage } = model
@@ -222,7 +220,7 @@ const {
                     :href="backupDownload.prepared.value.url"
                     :download="backupDownload.prepared.value.fileName"
                 >
-                    {{ common.download(backupDownload.prepared.value.fileName) }}
+                    {{ common.download({ fileName: backupDownload.prepared.value.fileName }) }}
                 </a>
                 <span class="muted"> {{ backupHelp }}</span>
             </p>

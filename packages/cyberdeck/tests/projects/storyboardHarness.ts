@@ -1,7 +1,6 @@
 import { flattenStoredNodes, previewImport, type ChapterDocument, type StoredNode } from '@cyberdeck/core'
 import { expect } from 'vitest'
 import { computed, nextTick, ref, shallowRef } from 'vue'
-import { commonMessages } from '../../src/i18n/commonMessages'
 import { storyboardMessages } from '../../src/i18n/storyboardMessages'
 import { storyWords } from '../../src/i18n/storyWords'
 import type { StoryboardRequest } from '../../src/projects/session/editorNavigation'
@@ -12,6 +11,7 @@ import { useStoryboardTab } from '../../src/projects/storyboard/useStoryboardTab
 import { DEFAULT_SHORTCUTS } from '../../src/shortcuts/shortcuts'
 import { inScope } from '@cyberdeck/stage/testing'
 import { memoryProjectStore } from './memoryProjectStore'
+import { messagesIn } from '../../src/i18n/messages'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const NOW = '2026-12-09T12:00:00.000Z'
@@ -95,7 +95,7 @@ export async function storyboardOver(storyText: string) {
     }
     const { screen, calls, rects, place } = fakeScreen()
     const text = storyboardMessages.en
-    const common = commonMessages.en
+    const common = messagesIn('en').common
     const presenters = inScope(() => useStoryboardTab({
         ...context,
         words: () => storyWords.en,

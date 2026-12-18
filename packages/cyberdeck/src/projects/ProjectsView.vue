@@ -6,21 +6,22 @@ import {
     NewVersionBar,
     SampleCard,
     SampleNotLoadedNote,
+    StyledMessage,
+    code,
     renderedElements,
+    styledMessage,
     useAboutApp,
     useLocale,
-    useMessages,
     type SampleLoader,
     type SaveStore,
 } from '@cyberdeck/stage'
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { samples } from 'virtual:samples'
-import { commonMessages } from '../i18n/commonMessages'
 import { errorText } from './session/authorError'
-import { projectsMessages } from '../i18n/projectsMessages'
 import LanguageSelect from '../settings/LanguageSelect.vue'
 import type { ProjectStore } from './session/projectStore'
 import { useProjectsScreen, type ProjectsScreenFactory } from './useProjectsScreen'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 const props = defineProps<{
     store: ProjectStore
@@ -33,8 +34,8 @@ const props = defineProps<{
 const emit = defineEmits<{ open: [projectId: string] }>()
 
 const locale = useLocale()
-const text = useMessages(projectsMessages)
-const common = useMessages(commonMessages)
+const text = useCyberdeckMessages('projects')
+const common = useCyberdeckMessages('common')
 /** The buttons the focus goes back to: the clashing sample's *Open mine*, and each sample's start. */
 const buttons = renderedElements(HTMLElement)
 const OPEN_MINE = 'open-mine'
@@ -72,6 +73,7 @@ const {
     eraseQuestion,
     sampleButtonLabel,
 } = projectsScreen
+const folderMessage = computed(() => styledMessage(text.value.folder, { folder: code(projectsFolder.value ?? '') }))
 
 onMounted(projectsScreen.load)
 </script>
@@ -92,7 +94,7 @@ onMounted(projectsScreen.load)
             v-if="projectsFolder !== null"
             class="muted folder"
         >
-            {{ text.folderBefore }} <code>{{ projectsFolder }}</code>{{ text.folderAfter }}
+            <StyledMessage v-bind="folderMessage" />
             <button
                 class="link-button"
                 @click="projectsScreen.chooseFolder"
@@ -128,7 +130,7 @@ onMounted(projectsScreen.load)
                     v-else-if="erasingId === project.id"
                     class="confirmation"
                 >
-                    <p>{{ text.confirmErasePreview(project.name) }}</p>
+                    <p>{{ text.confirmErasePreview({ name: project.name }) }}</p>
                     <div class="actions">
                         <button
                             class="button danger"
@@ -201,7 +203,7 @@ onMounted(projectsScreen.load)
                     v-if="clashing?.sample.id === sample.id"
                     class="confirmation"
                 >
-                    <p>{{ text.sampleExists(sample.name) }}</p>
+                    <p>{{ text.sampleExists({ name: sample.name }) }}</p>
                     <div class="actions">
                         <button
                             :ref="element => buttons.keep(OPEN_MINE, element)"

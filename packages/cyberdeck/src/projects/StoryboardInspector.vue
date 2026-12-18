@@ -2,13 +2,13 @@
 import type { NameKind } from '@cyberdeck/core'
 import { useMessages } from '@cyberdeck/stage'
 import { computed, ref } from 'vue'
-import { commonMessages } from '../i18n/commonMessages'
 import { indexMessages } from '../i18n/indexMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 import { addPageLabel, inspectorContent, type InspectorLabels } from './storyboard/storyboardInspector'
 import type { AddPlace, BlockElement, EditableEntry } from './storyboard/storyboardTypes'
 import type { NameInView } from './storyboard/useStoryboardLabels'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 /**
  * The panel beside the board: the question about changes not saved, the edit open or what the focus is
@@ -49,11 +49,11 @@ defineSlots<{
     default: () => unknown
 }>()
 const text = useMessages(storyboardMessages)
-const common = useMessages(commonMessages)
+const common = useCyberdeckMessages('common')
 const indexText = useMessages(indexMessages)
 const content = computed(() => inspectorContent(props, {
     words: text.value,
-    pageCount: count => common.value.pageCount(count),
+    pageCount: count => common.value.pageCount({ count }),
     labels: props.labels,
     keysOf: props.keysOf,
 }))

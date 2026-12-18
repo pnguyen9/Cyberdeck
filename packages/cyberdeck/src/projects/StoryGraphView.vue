@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { renderedElements, useLocale, useMessages, useObservedSize } from '@cyberdeck/stage'
 import { useTemplateRef } from 'vue'
-import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import { storyWords } from '../i18n/storyWords'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './session/projectModel'
 import { useStoryGraph } from './useStoryGraph'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 /**
  * The whole story as a map: drag it to move around, the wheel to zoom, a click on a box to select it.
@@ -20,7 +20,7 @@ const emit = defineEmits<{
     moveBranch: [documentId: string, conditionId: string, branchId: string, step: -1 | 1]
 }>()
 const text = useMessages(storyboardMessages)
-const common = useMessages(commonMessages)
+const common = useCyberdeckMessages('common')
 const locale = useLocale()
 const viewportElement = useTemplateRef<HTMLElement>('viewport')
 const openButton = useTemplateRef<HTMLButtonElement>('openButton')

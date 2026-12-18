@@ -10,17 +10,17 @@ import {
 } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
-import type { commonMessages } from '../../i18n/commonMessages'
 import type { storyLevelMessages } from '../../i18n/storyLevelMessages'
 import type { ShortcutId } from '../../shortcuts/shortcuts'
 import { safeFileName, type PreparedDownload } from '../session/preparedDownload'
 import type { ProjectModel } from '../session/projectModel'
 import type { StoryCards } from './useStoryCards'
+import type { Messages } from '../../i18n/messages'
 
 export interface StoryLevelInspectorDependencies extends Pick<ProjectModel, 'open' | 'project' | 'scenes' | 'documents' | 'act'> {
     locale: () => Locale
     messages: () => typeof storyLevelMessages.en
-    common: () => Pick<typeof commonMessages.en, 'download'>
+    common: () => Pick<Messages['common'], 'download'>
     words: () => StoryWords
     describeProblem: (problem: ImportProblem) => string
     /** The first keys of an action, as shown on buttons. */
@@ -186,7 +186,7 @@ export function useStoryLevelInspector(dependencies: StoryLevelInspectorDependen
         }
         const help = isScene.value ? messages().sceneTextHelp : messages().chapterTextHelp
 
-        return { url: prepared.url, fileName: prepared.fileName, label: common().download(prepared.fileName), help }
+        return { url: prepared.url, fileName: prepared.fileName, label: common().download({ fileName: prepared.fileName }), help }
     })
 
     /** The condition written for the focused chapter, or its route, checked as it is typed. */

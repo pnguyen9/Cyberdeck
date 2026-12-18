@@ -1,4 +1,6 @@
 import { languageCode, languageNameOrCode } from '@cyberdeck/core'
+import type { Locale } from '@cyberdeck/stage'
+import { messagesIn } from './messages'
 
 /** The two-letter codes of ISO 639-1: the languages offered when picking the one a story is written in. */
 const LANGUAGE_CODES = ('aa ab ae af ak am an ar as av ay az ba be bg bi bm bn bo br bs ca ce ch co cr cs cu cv cy da de dv dz ee el en eo es et eu '
@@ -10,20 +12,23 @@ const LANGUAGE_CODES = ('aa ab ae af ak am an ar as av ay az ba be bg bi bm bn b
  * A language as the editor names it: in the editor's language, then in its own when that differs,
  * then its code. Nothing for no language.
  */
-export function languageLabel(code: string, editorLocale: string): string {
+export function languageLabel(code: string, editorLocale: Locale): string {
     if (code === '') {
         return ''
     }
-    const inEditor = languageNameOrCode(code, editorLocale)
-    const inItself = languageNameOrCode(code, code)
+    const nameInEditor = languageNameOrCode(code, editorLocale)
+    const ownName = languageNameOrCode(code, code)
+    const words = messagesIn(editorLocale).language
 
-    return inItself.toLowerCase() === inEditor.toLowerCase() ? `${inItself} (${code})` : `${inEditor} — ${inItself} (${code})`
+    return ownName.toLowerCase() === nameInEditor.toLowerCase() ? words.ownName({ name: ownName, code }) : words.bothNames({ nameInEditor, ownName, code })
 }
 
 /** Every language offered, named for the editor, in the alphabetical order of those names. */
-export function languageChoices(editorLocale: string): { code: string; label: string }[] {
+export function languageChoices(editorLocale: Locale): { code: string; label: string }[] {
+    const collator = new Intl.Collator(editorLocale)
+
     return LANGUAGE_CODES.map(code => ({ code, label: languageLabel(code, editorLocale) }))
-        .sort((first, second) => first.label.localeCompare(second.label, editorLocale))
+        .sort((first, second) => collator.compare(first.label, second.label))
 }
 
 /** The language a picker's text names: a label chosen, `(es)` at its end, or a code typed in full. */

@@ -1,3 +1,4 @@
+import type { Locale } from '@cyberdeck/stage'
 import { computed, ref, watch } from 'vue'
 import { languageChoices, languageLabel, languageOfPicked } from '../i18n/languageNames'
 
@@ -5,7 +6,7 @@ export interface LanguagePickerDependencies {
     /** The language taken, as a code; empty for none. */
     code: () => string
     /** The editor's language, which names the languages offered. */
-    locale: () => string
+    locale: () => Locale
     /** Takes the language the text names. */
     pick: (code: string) => void
 }

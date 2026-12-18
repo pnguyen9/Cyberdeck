@@ -4,7 +4,6 @@ import StoryLevel from './StoryLevel.vue'
 import StoryGraphView from './StoryGraphView.vue'
 import { storyWords } from '../i18n/storyWords'
 import { onMounted, ref } from 'vue'
-import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import { useEditorSettings } from '../settings/editorSettings'
 import { useShortcuts } from '../shortcuts/shortcutStore'
@@ -21,6 +20,7 @@ import UnsavedQuestion from './UnsavedQuestion.vue'
 import { useUnsavedChanges } from './unsavedChanges'
 import StoryTree from './StoryTree.vue'
 import { useStoryboardTab } from './storyboard/useStoryboardTab'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 const model = useProjectModel()
 const navigation = useEditorNavigation()
@@ -31,7 +31,7 @@ const { shortcuts, openPanel, keysOf } = useShortcuts()
 const { settings, change: changeSettings } = useEditorSettings()
 const locale = useLocale()
 const text = useMessages(storyboardMessages)
-const common = useMessages(commonMessages)
+const common = useCyberdeckMessages('common')
 
 const board = ref<HTMLElement | null>(null)
 const storyLevel = ref<{ focus: () => void } | null>(null)

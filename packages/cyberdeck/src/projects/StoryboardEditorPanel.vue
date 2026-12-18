@@ -4,10 +4,10 @@ import { useMessages } from '@cyberdeck/stage'
 import { useTemplateRef } from 'vue'
 import TagTextEditor from '../editing/TagTextEditor.vue'
 import type { TagVocabulary } from '../editing/tagText'
-import { commonMessages } from '../i18n/commonMessages'
 import { storyboardMessages } from '../i18n/storyboardMessages'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 import PageProblems from './PageProblems.vue'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 /** In the panel, a card or block open as text, or new pages being written, with its problems and how many pages it makes. */
 defineProps<{
@@ -25,7 +25,7 @@ const emit = defineEmits<{ save: []; cancel: [] }>()
 const pageText = defineModel<string>('draft', { required: true })
 const editor = useTemplateRef('editor')
 const text = useMessages(storyboardMessages)
-const common = useMessages(commonMessages)
+const common = useCyberdeckMessages('common')
 
 defineExpose({ focus: () => editor.value?.focus() })
 </script>

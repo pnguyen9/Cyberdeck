@@ -2,11 +2,10 @@ import { previewImport } from '@cyberdeck/core'
 import type { SampleIndexEntry } from '@cyberdeck/stage'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
-import { commonMessages } from '../../src/i18n/commonMessages'
-import { projectsMessages } from '../../src/i18n/projectsMessages'
 import { createNewProject, listProjects, OpenProject } from '../../src/projects/session/openProject'
 import { useProjectsScreen } from '../../src/projects/useProjectsScreen'
 import { memoryProjectStore } from './memoryProjectStore'
+import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
@@ -47,8 +46,8 @@ function projectsScreenOver(options: { loadSample?: () => Promise<Uint8Array<Arr
         loadSample: options.loadSample ?? (() => Promise.reject(new Error('offline'))),
         about: { howItRuns: options.isHosted === true ? 'web' : 'files', recheckNewVersion: () => asked.push('recheck') },
         locale: () => 'en',
-        messages: () => projectsMessages.en,
-        common: () => commonMessages.en,
+        messages: () => messagesIn('en').projects,
+        common: () => messagesIn('en').common,
         describeError: error => error instanceof Error ? error.message : String(error),
         openProject: projectId => asked.push(`open:${projectId}`),
         screen: {
@@ -110,12 +109,12 @@ describe('projects screen', () => {
         }
         expect(screen.message.value).toBe('The saves of the previews of Rain were erased.')
         screen.askEraseAll()
-        expect(screen.eraseQuestion.value).toBe(projectsMessages.en.eraseQuestion(false))
+        expect(screen.eraseQuestion.value).toBe(messagesIn('en').projects.eraseQuestion.inBrowser)
         await screen.eraseAll(true)
         expect(asked).toEqual(['erase:rain:true:false', 'erase all'])
         expect(screen.isConfirmingErase.value).toBe(false)
         expect(screen.rows.value).toEqual([])
-        expect(screen.message.value).toBe(projectsMessages.en.everythingErased)
+        expect(screen.message.value).toBe(messagesIn('en').projects.everythingErased)
     })
 
     it('restores a backup the author picked', async () => {
@@ -162,9 +161,9 @@ describe('projects screen', () => {
     it('says a sample could not be loaded, and on a host asks whether this page is out of date', async () => {
         const { screen, asked } = projectsScreenOver({ isHosted: true })
 
-        expect(screen.sampleButtonLabel('letter')).toBe(projectsMessages.en.startFromSample)
+        expect(screen.sampleButtonLabel('letter')).toBe(messagesIn('en').projects.startFromSample)
         await screen.startFromSample(SAMPLE)
-        expect(screen.sampleError.value).toEqual({ sampleId: 'letter', text: projectsMessages.en.sampleNotLoaded('The Letter', true) })
+        expect(screen.sampleError.value).toEqual({ sampleId: 'letter', text: messagesIn('en').projects.sampleNotLoaded.online({ name: 'The Letter' }) })
         expect(asked).toEqual(['recheck'])
     })
 
@@ -190,7 +189,7 @@ describe('projects screen', () => {
         await screen.chooseFolder()
         expect(screen.message.value).toBe('Projects are now kept in /projects.')
         expect(screen.rows.value.map(row => row.project.name)).toEqual(['Rain'])
-        expect(screen.eraseQuestion.value).toBe(projectsMessages.en.eraseQuestion(true))
+        expect(screen.eraseQuestion.value).toBe(messagesIn('en').projects.eraseQuestion.inFolders)
         expect(screen.eraseQuestion.value).toContain('Their folders go to the trash')
     })
 

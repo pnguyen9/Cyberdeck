@@ -2,8 +2,8 @@ import { emptyProgress, exploreStory, type ProgressData, type ProgressPoint, typ
 import { AUTOSAVE_SLOT } from '@cyberdeck/stage'
 import { createFakeTimers, inScope, stopScopes, storyFromText } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
-import { appMessages } from '../../src/i18n/appMessages'
 import { usePreviewMap } from '../../src/projects/usePreviewMap'
+import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
@@ -22,7 +22,7 @@ function previewOver(played: ProgressData | null = null) {
         read: (gameId: string, slot: string) => Promise.resolve(gameId === story.project.id && slot === AUTOSAVE_SLOT ? autosave : null),
         readProgress: () => Promise.resolve(played),
     }
-    const preview = inScope(() => usePreviewMap({ saves, scheduler: timers.scheduler, now: () => 0, messages: () => appMessages.en }))
+    const preview = inScope(() => usePreviewMap({ saves, scheduler: timers.scheduler, now: () => 0, messages: () => messagesIn('en').app }))
 
     return { preview, timers, autosave }
 }
@@ -45,20 +45,20 @@ describe('the preview and its map', () => {
         preview.preview(story, null)
         await preview.showPreviewMap(story)
         expect(preview.previewing.value).toBeNull()
-        expect(preview.switchLabel.value).toBe(appMessages.en.exploring)
+        expect(preview.switchLabel.value).toBe(messagesIn('en').app.exploring)
         expect(preview.previewMap.value?.everyPath).toBeNull()
 
         await timers.pass(30)
         expect(preview.previewMap.value?.everyPath).toEqual(everyPath)
         expect(preview.previewMap.value?.drawn).toEqual(everyPath.progress)
-        expect(preview.switchLabel.value).toBe(appMessages.en.showPlayed)
+        expect(preview.switchLabel.value).toBe(messagesIn('en').app.showPlayed)
     })
 
     it('switches between the paths played and every path, exploring the story once', async () => {
         const { preview, timers } = previewOver(played)
 
         await preview.showPreviewMap(story)
-        expect(preview.switchLabel.value).toBe(appMessages.en.showEveryPath)
+        expect(preview.switchLabel.value).toBe(messagesIn('en').app.showEveryPath)
         expect(preview.previewMap.value?.drawn).toEqual(played)
 
         preview.switchPreviewMap()

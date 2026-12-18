@@ -9,7 +9,6 @@ import {
     type DropSlot,
 } from '@cyberdeck/core'
 import { computed, readonly, ref, watch } from 'vue'
-import type { commonMessages } from '../../i18n/commonMessages'
 import type { storyboardMessages } from '../../i18n/storyboardMessages'
 import type { ShortcutId } from '../../shortcuts/shortcuts'
 import type { EditorNavigation } from '../session/editorNavigation'
@@ -20,13 +19,14 @@ import { verticalNeighbour } from './boardGeometry'
 import type { ScreenRect, StoryboardScreen } from './storyboardScreen'
 import type { StoryboardBoard } from './useStoryboardBoard'
 import type { StoryboardEditing } from './useStoryboardEditing'
+import type { Messages } from '../../i18n/messages'
 
 /** The storyboard's messages that word what is dragged, and what moving, cutting, removing and undoing did. */
 export type StoryboardMovesMessages = Pick<
     typeof storyboardMessages.en,
     'cut' | 'draggedEntries' | 'nothingMoved' | 'removed' | 'movedToDefinitions' | 'unsavedBeforeMoving' | 'unsavedBeforeRemoving'
     | 'unsavedBeforeUndoing'
-> & Pick<typeof commonMessages.en, 'undone' | 'undoneLast'>
+> & Pick<Messages['common'], 'undone' | 'undoneLast'>
 
 export interface StoryboardMovesDependencies
     extends Pick<ProjectModel, 'act' | 'documents'>, Pick<EditorNavigation, 'showStoryboardChapter'> {
