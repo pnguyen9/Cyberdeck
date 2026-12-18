@@ -82,46 +82,9 @@ describe('compileMessages', () => {
         const englishModule = modules[1]?.content ?? ''
 
         expect(englishModule).toContain("import { plural, select } from '@cyberdeck/stage/messageFormat'")
-        expect(englishModule).toContain("import type { SectionLoaders, SharedMessages } from '../messageTypes'")
+        expect(englishModule).toContain("import type { Messages } from '../messageTypes'")
         expect(englishModule).toContain("const ordinal = new Intl.PluralRules(\"en\", { type: 'ordinal' })")
         expect(englishModule).not.toMatch(/\beval\b|new Function/)
-    })
-
-    it('compiles each section to a module of its own, which the language module loads on demand', () => {
-        const pageSource = { ...english, 'notes.title': 'Notes' }
-        const modules = compiled([source('messages/en.json', pageSource), source('messages/fr.json', { ...french, 'notes.title': 'Notes' })], ['area'])
-
-        expect(modules.map((module) => module.fileName)).toEqual([
-            typeModuleName,
-            'en/messages.ts',
-            'en/area.ts',
-            'fr/messages.ts',
-            'fr/area.ts',
-            languagesModuleName,
-        ])
-        const [types, englishModule, englishArea] = modules
-
-        expect(types?.content).toContain("export type MessageSection = 'area'")
-        expect(types?.content).toContain('export type SharedMessages = Omit<Messages, MessageSection>')
-        expect(englishModule?.content).toContain("    area: async () => (await import('./area')).area,")
-        expect(englishModule?.content).not.toContain('Files')
-        expect(englishArea?.content).toContain("import type { Messages } from '../messageTypes'")
-        expect(englishArea?.content).toContain("export const area: Messages['area'] = {\n    title: \"Files\",")
-    })
-
-    it('declares no section when none is listed', () => {
-        const [types, englishModule] = compiled([source('messages/en.json', english)])
-
-        expect(types?.content).toContain('export type MessageSection = never')
-        expect(englishModule?.content).toContain('export const sectionLoaders: SectionLoaders = {}')
-    })
-
-    it.each([
-        ['a group the source language lacks', { 'area.title': 'Files' }, 'nothing', 'messages/en.json has no group "nothing" to compile as a section'],
-        ['a section named like the language module', { 'messages.title': 'Files' }, 'messages', 'has a section "messages" that can\'t name a module'],
-        ['a section that is no identifier', { 'my-area.title': 'Files' }, 'my-area', 'has a section "my-area" that can\'t name a module'],
-    ])('refuses %s as a section', (_case, messages, section, problem) => {
-        expect(problemsOf([source('messages/en.json', messages)], [section])).toEqual([expect.stringContaining(problem)])
     })
 
     it('imports only the runtime a language uses', () => {
@@ -218,6 +181,51 @@ describe('compileMessages', () => {
         ],
     ])('rejects %s', (_case, sources, problem) => {
         expect(problemsOf(sources).some((found) => found.includes(problem))).toBe(true)
+    })
+})
+
+describe('compileMessages, sections', () => {
+    it('compiles each section to a module of its own, which the language module loads on demand', () => {
+        const pageSource = { ...english, 'notes.title': 'Notes' }
+        const modules = compiled([source('messages/en.json', pageSource), source('messages/fr.json', { ...french, 'notes.title': 'Notes' })], ['area'])
+
+        expect(modules.map((module) => module.fileName)).toEqual([
+            typeModuleName,
+            'en/messages.ts',
+            'en/area.ts',
+            'fr/messages.ts',
+            'fr/area.ts',
+            languagesModuleName,
+        ])
+        const [types, englishModule, englishArea, , , languagesIndex] = modules
+
+        expect(types?.content).toContain("export type MessageSection = 'area'")
+        expect(types?.content).toContain('export type SharedMessages = Omit<Messages, MessageSection>')
+        expect(englishModule?.content).toContain("import type { SectionLoaders, SharedMessages } from '../messageTypes'")
+        expect(englishModule?.content).toContain('export const messages: SharedMessages = {')
+        expect(englishModule?.content).toContain("    area: async () => (await import('./area')).area,")
+        expect(englishModule?.content).not.toContain('Files')
+        expect(englishArea?.content).toContain("import type { Messages } from '../messageTypes'")
+        expect(englishArea?.content).toContain("export const area: Messages['area'] = {\n    title: \"Files\",")
+        expect(languagesIndex?.content).toContain("/** Each language's messages and section loaders, by")
+    })
+
+    it('writes neither section types nor loaders when no section is listed, every message loading with the language', () => {
+        const [types, englishModule, languagesIndex] = compiled([source('messages/en.json', english)])
+
+        expect(types?.content).not.toMatch(/MessageSection|SharedMessages|SectionLoaders/)
+        expect(types?.content.endsWith('}\n')).toBe(true)
+        expect(englishModule?.content).toContain('export const messages: Messages = {')
+        expect(englishModule?.content).not.toMatch(/sectionLoaders|import\(/)
+        expect(languagesIndex?.content).toContain("/** Each language's messages, by")
+    })
+
+    it.each([
+        ['a group the source language lacks', { 'area.title': 'Files' }, 'nothing', 'messages/en.json has no group "nothing" to compile as a section'],
+        ['a section named like the language module', { 'messages.title': 'Files' }, 'messages', 'has a section "messages" that can\'t name a module'],
+        ['a section that is no identifier', { 'my-area.title': 'Files' }, 'my-area', 'has a section "my-area" that can\'t name a module'],
+    ])('refuses %s as a section', (_case, messages, section, problem) => {
+        expect(problemsOf([source('messages/en.json', messages)], [section])).toEqual([expect.stringContaining(problem)])
     })
 })
 

@@ -3,6 +3,7 @@ import base from './eslint/base.mjs'
 import stylistic from './eslint/stylistic.mjs'
 import vue from './eslint/vue.mjs'
 import scripts from './eslint/scripts.mjs'
+import syntaxBans from './eslint/clock.mjs'
 import corePurity, { coreAreas } from './eslint/corePurity.mjs'
 import browserGlobals, { hostGlobalAreas } from './eslint/globals.mjs'
 import { hostGlobalsPlugin } from './eslint/noHostGlobals.mjs'
@@ -23,6 +24,7 @@ export default defineConfigWithVueTs(
     stylistic,
     vue,
     scripts,
+    syntaxBans,
     corePurity,
     browserGlobals,
     layers,

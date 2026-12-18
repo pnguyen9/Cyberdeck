@@ -1,7 +1,8 @@
 /**
  * The packages whose words live in message files, each compiled from its `messages/<language>.json` into its own
  * `src/i18n/generated/`, and the guide's. A package without a `messages/` folder has nothing compiled, and must
- * have no generated folder either. Each package lists the sections it loads on demand once its migration decides them.
+ * have no generated folder either. A package may list top-level groups as sections that load on demand, each from a
+ module of its own; these packages load all their words with the page, and the compiler's fixture tests sections.
  */
 
 import { compileMessages } from './compileMessages.ts'

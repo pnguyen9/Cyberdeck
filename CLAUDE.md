@@ -109,7 +109,10 @@ both match.
 - `globals.mjs`: stage and the applications reach browser globals and the clock only in `platform/` and the
   composition roots; desktop code and Electron mains reach no page-only global; `shared/` reaches no host global.
   The lists come from `hostGlobals.mjs` (the `globals` package), checked by the `local/no-host-globals` rule of
-  `noHostGlobals.mjs`; `clock.mjs` holds the clock and chance bans pure code shares.
+  `noHostGlobals.mjs`.
+- `clock.mjs`: every `no-restricted-syntax` ban, ESLint keeping one set per file: no `import()` or `import('…').Type`
+  in package code but of a module in the same folder, so the layer bans see every import, and the clock and chance
+  bans pure code shares.
 - `layers.mjs`: package imports, layer order per folder, no `.vue` imports from `.ts` (but `index.ts`, `main.ts`), no
   Vue in core or `model/`, test helpers only in tests; it also refuses an unplaced folder.
 - `sizes.mjs`: `max-lines` 500, `max-lines-per-function` 250, `complexity` 30; tests and browser checks 650, 160

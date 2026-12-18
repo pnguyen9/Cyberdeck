@@ -3,5 +3,5 @@
 import * as en from '../en/messages.js'
 import * as fr from '../fr/messages.js'
 
-/** Each language's messages and section loaders, by the code its message file is named after. */
+/** Each language's messages, by the code its message file is named after. */
 export const languages = { en, fr }

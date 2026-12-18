@@ -6,8 +6,9 @@ import { isCodeFile, PACKAGE_SCOPE, packagesIn, repositoryRoot, SOURCE_FOLDERS }
  * Import boundaries, type-only imports counted unless an entry says otherwise. ESLint keeps one set of
  * `no-restricted-imports` options per file, the last block's, so every block below repeats the bans that reach its
  * files: the test helpers, the package order, `.ts` files never importing `.vue` files, and the layer order of the
- * folder the files sit in. `npm run lint` also runs `scripts/importCycles.mjs`, which fails on any file or folder
- * import cycle, dynamic imports included.
+ * folder the files sit in. These bans read import and export declarations only; `clock.mjs` bans the `import()` and
+ * `import('…').Type` they can't see. `npm run lint` also runs `scripts/importCycles.mjs`, which fails on any file or
+ * folder import cycle, dynamic imports included.
  */
 
 const APPLICATIONS = ['cyberdeck', 'datajack']

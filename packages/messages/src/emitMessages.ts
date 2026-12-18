@@ -127,24 +127,24 @@ const formatCountType = [
     `${indentOf(1)}readonly formatCount: (count: number) => string`,
 ].join('\n')
 
-/** The types of the language modules, beside `Messages`: which sections load on demand, and how. */
+/**
+ * The types of the language modules of a package with sections, beside `Messages`: which sections load on demand,
+ * and how. A package without sections has none: its language modules hold every message.
+ */
 function sectionTypes(sections: readonly string[]): string {
-    const union = sections.length > 0 ? sections.map((section) => `'${section}'`).join(' | ') : 'never'
-
     return [
         '/** The sections loaded on demand, each from a module of its own, as messagePackages.ts lists them. */',
-        `export type MessageSection = ${union}`,
+        `export type MessageSection = ${sections.map((section) => `'${section}'`).join(' | ')}`,
         '',
         '/** The messages that load with the language. */',
         'export type SharedMessages = Omit<Messages, MessageSection>',
         '',
         '/** Loads each section, from the module it compiles to. */',
         'export type SectionLoaders = { readonly [Section in MessageSection]: () => Promise<Messages[Section]> }',
-        '',
     ].join('\n')
 }
 
-/** The module declaring `Messages`, from the source language's messages and descriptions, and the section types. */
+/** The module declaring `Messages`, from the source language's messages and descriptions, and any section types. */
 export function typeModule(
     sourcePath: string,
     messages: ReadonlyMap<string, ParsedMessage>,
@@ -152,9 +152,11 @@ export function typeModule(
     sections: readonly string[],
 ): string {
     const lines = nestedLines(groupOf(messages), '', 1, { declaration: true, leaf: typeLeaf, comment: (key) => descriptions.get(key) })
+    const messagesType = `/** The package's words, in the shape every language's messages share. */\n` +
+        `export interface Messages {\n${formatCountType}\n${lines.join('\n')}\n}`
+    const declarations = sections.length > 0 ? [messagesType, sectionTypes(sections)] : [messagesType]
 
-    return `${header(sourcePath)}\n/** The package's words, in the shape every language's messages share. */\n` +
-        `export interface Messages {\n${formatCountType}\n${lines.join('\n')}\n}\n\n${sectionTypes(sections)}`
+    return `${header(sourcePath)}\n${declarations.join('\n\n')}\n`
 }
 
 /** What the module of a language needs besides its messages. */
@@ -213,7 +215,8 @@ interface ModuleSetting {
     readonly formatsCounts: boolean
 }
 
-const languageSetting: ModuleSetting = { typeNames: ['SectionLoaders', 'SharedMessages'], formatsCounts: true }
+const languageSetting: ModuleSetting = { typeNames: ['Messages'], formatsCounts: true }
+const languageWithSectionsSetting: ModuleSetting = { typeNames: ['SectionLoaders', 'SharedMessages'], formatsCounts: true }
 const sectionSetting: ModuleSetting = { typeNames: ['Messages'], formatsCounts: false }
 
 /** The code wording the messages of `group` (keys below `path`) in `language`, for a module set up as `setting` says. */
@@ -245,9 +248,9 @@ function valueCodeOf(group: Group, path: string, language: string, emission: Emi
 export const sectionModuleName = (language: string, section: string): string => `${language}/${section}.ts`
 
 /**
- * The modules of one language: its own, exporting the `messages` that load with it and a loader for each section,
- * and one per section, exporting the section under its own name, loaded when first needed. `messages` are in the
- * source language's key order.
+ * The modules of one language: its own, exporting the `messages` that load with it, and for a package with sections
+ * a loader for each and one module per section, exporting the section under its own name, loaded when first needed.
+ * `messages` are in the source language's key order.
  */
 export function languageModules(path: string, language: string, messages: ReadonlyMap<string, ParsedMessage>, emission: Emission): GeneratedModule[] {
     const shared: Group = { entries: new Map() }
@@ -258,22 +261,28 @@ export function languageModules(path: string, language: string, messages: Readon
         else shared.entries.set(segment, entry)
     }
 
-    const { preamble, lines } = valueCodeOf(shared, '', language, emission, languageSetting)
-    const extension = emission.importExtension ?? ''
-    const loaders = sections.map(([section]) => `${indentOf(1)}${section}: async () => (await import('./${section}${extension}')).${section},`)
+    const hasSections = emission.sections.length > 0
+    const { preamble, lines } = valueCodeOf(shared, '', language, emission, hasSections ? languageWithSectionsSetting : languageSetting)
     const formatCount = `${indentOf(1)}formatCount: (count) => numbers.format(count),`
     const content = [
         header(path),
         preamble,
         '',
-        `export const messages: SharedMessages = {\n${[formatCount, ...lines].join('\n')}\n}`,
+        `export const messages: ${hasSections ? 'SharedMessages' : 'Messages'} = {\n${[formatCount, ...lines].join('\n')}\n}`,
         '',
-        `export const sectionLoaders: SectionLoaders = {${loaders.length > 0 ? `\n${loaders.join('\n')}\n` : ''}}`,
-        '',
+        ...(hasSections ? [sectionLoadersCode(sections, emission), ''] : []),
     ].join('\n')
     const languageModule = { fileName: sectionModuleName(language, languageModuleName), content }
 
     return [languageModule, ...sections.map(([section, group]) => sectionModule(path, language, section, group, emission))]
+}
+
+/** The `sectionLoaders` of a language's module, importing each section's module when first asked. */
+function sectionLoadersCode(sections: readonly (readonly [string, Group])[], emission: Emission): string {
+    const extension = emission.importExtension ?? ''
+    const loaders = sections.map(([section]) => `${indentOf(1)}${section}: async () => (await import('./${section}${extension}')).${section},`)
+
+    return `export const sectionLoaders: SectionLoaders = {\n${loaders.join('\n')}\n}`
 }
 
 /** The module of one section in one language. */
@@ -304,7 +313,7 @@ export function languagesModule(sourcePath: string, languages: readonly string[]
         `// Generated by \`npm run messages\` from the message files in ${sourcePath.slice(0, sourcePath.lastIndexOf('/') + 1)}. Add or remove one and run it again.\n`,
         ...imports,
         '',
-        '/** Each language\'s messages and section loaders, by the code its message file is named after. */',
+        `/** Each language's ${emission.sections.length > 0 ? 'messages and section loaders' : 'messages'}, by the code its message file is named after. */`,
         `export const languages = { ${languages.join(', ')} }`,
         '',
     ].join('\n')

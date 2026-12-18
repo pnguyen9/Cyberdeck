@@ -26,17 +26,14 @@ const BARE_STRING_ATTRIBUTES = {
     SampleNotLoadedNote: ['otherwise'],
 }
 
-/** The packages whose every word comes from their message files, held to the full rule. */
-const MIGRATED_PACKAGES = ['datajack', 'stage', 'cyberdeck']
-
 export default [
     {
         rules: {
             // Moving an element's content onto its own lines adds spaces around it, which show where white space is kept.
             'vue/singleline-html-element-content-newline': 'off',
             'vue/multiline-html-element-content-newline': 'off',
-            // Every word on screen comes from the message files, in each language.
-            'vue/no-bare-strings-in-template': ['error', { allowlist: BARE_STRING_ALLOWLIST }],
+            // Every word on screen comes from the message files, in each language, attributes included.
+            'vue/no-bare-strings-in-template': ['error', { allowlist: BARE_STRING_ALLOWLIST, attributes: BARE_STRING_ATTRIBUTES }],
             'vue/component-api-style': ['error', ['script-setup']],
             'vue/block-lang': ['error', { script: { lang: 'ts' } }],
             'vue/define-emits-declaration': ['error', 'type-based'],
@@ -45,10 +42,5 @@ export default [
             'vue/no-useless-v-bind': 'error',
             'vue/prefer-true-attribute-shorthand': 'error',
         },
-    },
-    {
-        // Every template's words come from the package's messages/<language>.json, attributes included.
-        files: MIGRATED_PACKAGES.map((packageName) => `packages/${packageName}/src/**/*.vue`),
-        rules: { 'vue/no-bare-strings-in-template': ['error', { allowlist: BARE_STRING_ALLOWLIST, attributes: BARE_STRING_ATTRIBUTES }] },
     },
 ]

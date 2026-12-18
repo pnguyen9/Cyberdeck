@@ -1963,12 +1963,3 @@ export interface Messages {
         readonly commaInValue: (parameters: { readonly subject: string | number; readonly suggestion: string | number }) => string
     }
 }
-
-/** The sections loaded on demand, each from a module of its own, as messagePackages.ts lists them. */
-export type MessageSection = never
-
-/** The messages that load with the language. */
-export type SharedMessages = Omit<Messages, MessageSection>
-
-/** Loads each section, from the module it compiles to. */
-export type SectionLoaders = { readonly [Section in MessageSection]: () => Promise<Messages[Section]> }
