@@ -10,7 +10,7 @@ import { createProfileLocks } from '../../src/profiles/profileLocks'
 import type { Profile, ProfileStore } from '../../src/model/profileStore'
 import { createBrowserProfileStore } from '../../src/platform/storageProfileStore'
 import { useProfilesScreen } from '../../src/profiles/useProfilesScreen'
-import type { SaveFolderChange } from '../../shared/bridge'
+import type { SaveFolderChange } from '../../shared/saveFolderChange'
 import { memoryLibraryStorage } from '../library/memoryLibraryStorage'
 import { memoryStorage } from '../memoryStorage'
 

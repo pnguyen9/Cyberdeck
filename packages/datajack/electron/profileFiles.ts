@@ -1,7 +1,8 @@
 import { constants } from 'node:fs'
 import { copyFile, mkdir, readdir, rename, rmdir, unlink } from 'node:fs/promises'
 import { isAbsolute, join, resolve } from 'node:path'
-import type { ProfileList, ProfileRecord, SaveFolderChange } from '../shared/bridge.js'
+import type { ProfileList, ProfileRecord } from '../shared/bridge.js'
+import type { SaveFolderChange } from '../shared/saveFolderChange.js'
 import {
     checkedSegment,
     checkJsonObject,

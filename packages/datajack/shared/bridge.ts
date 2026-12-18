@@ -1,5 +1,6 @@
 import type { DialogLanguage } from '@cyberdeck/desktop/dialogLanguage'
 import type { ChannelBridge } from '@cyberdeck/desktop/invoke'
+import type { SaveFolderChange } from './saveFolderChange.js'
 
 /**
  * What the desktop shell offers the player page. The page reaches it through `window[DESKTOP_BRIDGE_NAME]`,
@@ -18,12 +19,6 @@ export interface ProfileList {
     profiles: ProfileRecord[]
     /** The profile played last, opened directly at the next start; null once the player switched profile. */
     lastUsedId: string | null
-}
-
-export interface SaveFolderChange {
-    moved: number
-    /** Saves already in the new folder for the same game and slot, kept instead of the moved ones. */
-    keptInNewFolder: number
 }
 
 export interface DesktopChannels {

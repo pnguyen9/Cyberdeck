@@ -1,4 +1,4 @@
-import type { SaveFolderChange } from '../../shared/bridge'
+import type { SaveFolderChange } from '../../shared/saveFolderChange'
 import type { Locale, SaveStore } from '@cyberdeck/stage'
 
 /** Who is playing, and where their saves go. */
@@ -24,7 +24,10 @@ export interface ProfileStore {
     defaultSaveFolder: (name: string) => Promise<string | null>
     /** Asks the player for a folder, in their language. Null when cancelled, and always in the browser. */
     chooseFolder: (locale: Locale) => Promise<string | null>
-    /** Throws an error worded for the player when the name is blank or taken. */
+    /**
+     * Rejects a blank, too long or taken name: in the browser with the English error of `checkedProfileName`, on the
+     * desktop with `ProfilesNotKeptError`. The profiles screen refuses such names first, so neither reaches the player.
+     */
     create: (name: string, saveFolder: string | null) => Promise<Profile>
     rename: (profileId: string, name: string) => Promise<void>
     /** Forgets the profile. Desktop save files stay on the disk. Browser saves are deleted with it. */
