@@ -2,7 +2,8 @@ import { CLOCK_COUNTERS } from '../format/storyFormat'
 import { normalizeName } from '../format/names'
 import type { ImportProblem, ImportResult, StoryNode } from './importTypes'
 import type { KnownDecision, KnownDefinition, KnownNames } from './knownNames'
-import { referenceProblem } from './referenceContext'
+import { offeredDecision } from './offeredDecisions'
+import { nameAndValueProblem, referenceProblem } from './referenceContext'
 
 /** The decisions an import may name before its choices are read. */
 export interface DeclaredDecisions {
@@ -52,7 +53,7 @@ export function checkDecisions(result: ImportResult, knownDecisions: readonly Kn
 
         for (const used of known.get(name)?.usedValues ?? []) {
             if (!kept.has(normalizeName(used))) {
-                problems.push(referenceProblem('decisionValueStillUsed', decision.sourceLine, `${decision.name}: ${used}`))
+                problems.push(nameAndValueProblem('decisionValueStillUsed', decision.sourceLine, { name: decision.name, value: used }))
             }
         }
     }
@@ -107,7 +108,7 @@ export function checkCounterClashes(
 ): ImportProblem[] {
     return [...counters].flatMap(name => {
         const clash = result.decisions.find(declaration => normalizeName(declaration.name) === name)
-            ?? allNodes.find(node => (node.type === 'choice' || node.type === 'askCode') && normalizeName(node.decision) === name)
+            ?? allNodes.find(node => offersDecision(node, name))
 
         if (clash === undefined && !knownDecisions.has(name)) {
             return []
@@ -116,6 +117,13 @@ export function checkCounterClashes(
 
         return [referenceProblem('counterNamedLikeDecision', clash?.sourceLine ?? written?.line ?? 1, written?.name ?? name)]
     })
+}
+
+/** Whether a choice or a code makes the decision named, normalised. */
+function offersDecision(node: StoryNode, name: string): boolean {
+    const offered = offeredDecision(node)
+
+    return offered !== null && normalizeName(offered.decision) === name
 }
 
 /**
@@ -131,7 +139,7 @@ export function addClockCounters(
     const decisionNames = new Set([
         ...knownNames.decisions.map(decision => normalizeName(decision.name)),
         ...result.decisions.map(declaration => normalizeName(declaration.name)),
-        ...allNodes.flatMap(node => (node.type === 'choice' || node.type === 'askCode' ? [normalizeName(node.decision)] : [])),
+        ...allNodes.flatMap(node => offeredDecision(node)?.decision ?? []).map(normalizeName),
     ])
     const ownCounters = new Set([
         ...result.counters.map(declaration => normalizeName(declaration.name)),

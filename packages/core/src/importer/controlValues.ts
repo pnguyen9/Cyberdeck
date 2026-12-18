@@ -2,7 +2,7 @@ import { isAskableName, MAXIMUM_ASKED_NAME_LENGTH } from '../format/textValues'
 import { codeLength, MAXIMUM_CODE_LENGTH } from '../format/codes'
 import { required } from '../shared/required'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
-import { readAddition, readAskNumber, readAssignment, readGauge } from './readControl'
+import { readAddition, readAskCode, readAskNumber, readAssignment, readGauge } from './readControl'
 
 function readSet({ text, line }: WrittenControl, context: ControlContext) {
     const assignment = readAssignment(text)
@@ -111,17 +111,13 @@ function readAskedNumber({ directive, text, line }: WrittenControl, context: Con
  * answers taken as right, as written. A code without an answer, or one no player could type, is reported.
  */
 function readAskedCode({ directive, text, line }: WrittenControl, context: ControlContext) {
-    const written = directive.written ?? text
-    const exactEnd = /,\s*exact\s*$/i.exec(written)
-    const asked = exactEnd === null ? written : written.slice(0, exactEnd.index)
-    const equalsIndex = asked.indexOf('=')
-    const decision = (equalsIndex === -1 ? asked : asked.slice(0, equalsIndex)).trim()
-    const answers = equalsIndex === -1 ? [] : asked.slice(equalsIndex + 1).split('|').map(answer => answer.trim()).filter(answer => answer !== '')
+    const asked = readAskCode(directive.written ?? text)
 
-    if (decision === '') {
+    if (asked === null) {
         context.addProblem('error', 'invalidAskCode', line, subjectOf(text))
         return
     }
+    const { decision, answers, exact } = asked
 
     if (answers.length === 0) {
         context.addProblem('error', 'codeWithoutAnswer', line, decision)
@@ -130,7 +126,7 @@ function readAskedCode({ directive, text, line }: WrittenControl, context: Contr
     for (const answer of answers.filter(candidate => codeLength(candidate) > MAXIMUM_CODE_LENGTH)) {
         context.addProblem('error', 'codeTooLong', line, answer)
     }
-    context.addNodeAfterStage({ type: 'askCode', sourceLine: line, decision, answers, exact: exactEnd !== null })
+    context.addNodeAfterStage({ type: 'askCode', sourceLine: line, decision, answers, exact })
 }
 
 function readGaugeDirective({ directive, text, line }: WrittenControl, context: ControlContext) {

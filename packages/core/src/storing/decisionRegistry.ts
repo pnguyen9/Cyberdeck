@@ -1,7 +1,7 @@
 import { normalizeName } from '../format/names'
-import { CODE_VALUES } from '../format/codes'
 import type { Decision, DecisionValue, Environment } from '../format/storyFormat'
 import type { DecisionDeclaration, StoryNode } from '../importer/importTypes'
+import { offeredDecision } from '../importer/offeredDecisions'
 
 /** The project's decisions plus those the import adds, looked up by name ignoring case. */
 export class DecisionRegistry {
@@ -43,7 +43,7 @@ export class DecisionRegistry {
     }
 
     /** A choice: makes the decision it names when nobody declared it, or adds the values it lacks to one made by choices. */
-    offer(name: string, valueNames: string[]) {
+    offer(name: string, valueNames: readonly string[]) {
         let decision = this.decisions.find(candidate => normalizeName(candidate.name) === normalizeName(name))
 
         if (decision === undefined) {
@@ -107,10 +107,10 @@ export function decisionsOfImport(
     }
 
     for (const node of nodes) {
-        if (node.type === 'choice') {
-            decisions.offer(node.decision, node.options.map(option => option.value))
-        } else if (node.type === 'askCode') {
-            decisions.offer(node.decision, Object.values(CODE_VALUES))
+        const offered = offeredDecision(node)
+
+        if (offered !== null) {
+            decisions.offer(offered.decision, offered.values.map(({ value }) => value))
         }
     }
     return decisions

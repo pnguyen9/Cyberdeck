@@ -447,6 +447,14 @@ export interface ImportProblem {
     line: number
     subject?: string
     suggestion?: string
+    /** For a value given to a decision or a counter (`Trust: many`): the two apart, which the subject joins with `: `. */
+    nameAndValue?: NameAndValue
+}
+
+/** A decision or a counter, and a value written for it. */
+export interface NameAndValue {
+    name: string
+    value: string
 }
 
 export interface ImportResult {

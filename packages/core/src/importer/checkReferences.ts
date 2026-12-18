@@ -1,11 +1,11 @@
 import { ENDINGS_REACHED } from '../format/storyFormat'
-import { CODE_VALUES } from '../format/codes'
 import { listPlaceSplitter } from '../format/lists'
 import { normalizeName } from '../format/names'
 import type { ImportProblem, ImportResult, StoryNode } from './importTypes'
 import type { KnownNames } from './knownNames'
 import { flattenNodes, placeholdersOfNode } from './storyNodes'
-import { checkCondition, referenceProblem, type ReferenceContext } from './referenceContext'
+import { checkCondition, nameAndValueProblem, referenceProblem, type ReferenceContext } from './referenceContext'
+import { offeredDecision } from './offeredDecisions'
 import { addClockCounters, checkCounterClashes, checkCounters, checkDecisions, counterDecimals, type DeclaredDecisions } from './referenceDeclarations'
 import { checkNodeReferences, checkTagValues } from './referenceNodes'
 import { checkScenes, checkStyles } from './sceneAndStyleReferences'
@@ -84,20 +84,19 @@ export function checkReferences(result: ImportResult, knownNames: KnownNames = N
  */
 function checkChoiceValues(allNodes: readonly StoryNode[], decisions: DeclaredDecisions): ImportProblem[] {
     return allNodes.flatMap(node => {
-        if (node.type !== 'choice' && node.type !== 'askCode') {
+        const offered = offeredDecision(node)
+
+        if (offered === null) {
             return []
         }
-        const offered = node.type === 'choice'
-            ? node.options.map(option => ({ value: option.value, line: option.sourceLine }))
-            : Object.values(CODE_VALUES).map(value => ({ value, line: node.sourceLine }))
-        const decisionName = normalizeName(node.decision)
+        const decisionName = normalizeName(offered.decision)
         const values = decisions.values.get(decisionName) ?? new Set<string>()
 
         if (decisions.declared.has(decisionName)) {
-            return offered.filter(option => !values.has(normalizeName(option.value)))
-                .map(option => referenceProblem('unknownDecisionValue', option.line, `${node.decision}: ${option.value}`))
+            return offered.values.filter(option => !values.has(normalizeName(option.value)))
+                .map(option => nameAndValueProblem('unknownDecisionValue', option.line, { name: offered.decision, value: option.value }))
         }
-        offered.forEach(option => values.add(normalizeName(option.value)))
+        offered.values.forEach(option => values.add(normalizeName(option.value)))
         decisions.values.set(decisionName, values)
         return []
     })
@@ -144,8 +143,11 @@ function checkPlaceholders(
     const named = [
         ...result.decisions.map(declaration => ({ name: declaration.name, line: declaration.sourceLine })),
         ...result.counters.map(declaration => ({ name: declaration.name, line: declaration.sourceLine })),
-        ...allNodes.flatMap(node => node.type === 'add' ? [{ name: node.counter, line: node.sourceLine }]
-            : node.type === 'choice' || node.type === 'set' || node.type === 'askCode' ? [{ name: node.decision, line: node.sourceLine }] : []),
+        ...allNodes.flatMap(node => {
+            const name = node.type === 'add' ? node.counter : node.type === 'set' ? node.decision : offeredDecision(node)?.decision
+
+            return name === undefined ? [] : [{ name, line: node.sourceLine }]
+        }),
     ]
     const reported = new Set<string>()
     const clashing = named.filter(entry => {

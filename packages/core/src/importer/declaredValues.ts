@@ -1,6 +1,6 @@
 import { addPossibleValue, counterTexts, type PossibleValues } from '../format/textValues'
 import { required } from '../shared/required'
-import { CODE_VALUES } from '../format/codes'
+import { CODE_VALUE_NAMES } from '../format/codes'
 import {
     asInTags,
     declarationKind,
@@ -8,6 +8,7 @@ import {
     readChoiceHeading,
     readCounterDeclaration,
     readDecisionDeclaration,
+    readAskCode,
     readRandom,
 } from './readControl'
 
@@ -69,9 +70,9 @@ function valuesOfTag(name: string, text: string): { name: string; shown: string[
     }
 
     if (name === 'ask code') {
-        const decision = text.split('=')[0]?.trim() ?? ''
+        const asked = readAskCode(text)
 
-        return decision === '' ? null : { name: decision, shown: Object.values(CODE_VALUES) }
+        return asked === null ? null : { name: asked.decision, shown: [...CODE_VALUE_NAMES] }
     }
     const assignment = name === 'set' ? readAssignment(text) : null
     const draw = assignment === null ? null : readRandom(assignment.value)

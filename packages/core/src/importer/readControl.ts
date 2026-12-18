@@ -336,6 +336,20 @@ export function readChoiceHeading(
     return { decision, timeLimitMs: timed?.timeLimitMs ?? null, below }
 }
 
+/**
+ * `Vault door = swordfish | sword fish`, `, exact` at the end → the decision, the answers taken as right
+ * as written, and whether they must match exactly. Null when no decision is named; the answers may be none.
+ */
+export function readAskCode(written: string): { decision: string; answers: string[]; exact: boolean } | null {
+    const exactEnd = /,\s*exact\s*$/i.exec(written)
+    const asked = exactEnd === null ? written : written.slice(0, exactEnd.index)
+    const equalsIndex = asked.indexOf('=')
+    const decision = (equalsIndex === -1 ? asked : asked.slice(0, equalsIndex)).trim()
+    const answers = equalsIndex === -1 ? [] : asked.slice(equalsIndex + 1).split('|').map(answer => answer.trim()).filter(answer => answer !== '')
+
+    return decision === '' ? null : { decision, answers, exact: exactEnd !== null }
+}
+
 /** `Clues = Letter` → decision and value. Null when either is missing. */
 export function readAssignment(text: string): { name: string; value: string } | null {
     const equalsIndex = text.indexOf('=')

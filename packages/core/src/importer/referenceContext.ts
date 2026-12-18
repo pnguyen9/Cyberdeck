@@ -1,7 +1,7 @@
 import { valueNamedIn } from '../format/valueTags'
 import { normalizeName } from '../format/names'
-import { CODE_VALUES } from '../format/codes'
-import type { Condition, ImportProblem } from './importTypes'
+import { CODE_VALUE_NAMES } from '../format/codes'
+import type { Condition, ImportProblem, NameAndValue } from './importTypes'
 import { decimalsOf, decimalsWritten, readAmount, readCounterValue, readRandom } from './readControl'
 
 /**
@@ -27,6 +27,11 @@ export function referenceProblem(code: ImportProblem['code'], line: number, subj
     return { severity: 'error', code, line, subject, ...(suggestion === undefined ? {} : { suggestion }) }
 }
 
+/** An error about a value given to a decision or a counter: the subject joins the two, and the problem keeps them apart too. */
+export function nameAndValueProblem(code: ImportProblem['code'], line: number, nameAndValue: NameAndValue, suggestion?: string): ImportProblem {
+    return { ...referenceProblem(code, line, `${nameAndValue.name}: ${nameAndValue.value}`, suggestion), nameAndValue }
+}
+
 export function report(context: ReferenceContext, code: ImportProblem['code'], line: number, subject: string, suggestion?: string): void {
     context.problems.push(referenceProblem(code, line, subject, suggestion))
 }
@@ -45,9 +50,9 @@ export function checkValue(context: ReferenceContext, decision: string, value: s
 
     if (values === undefined) {
         // `Vault door is right` names no decision: most likely a code whose `[ask code]` is missing or misspelled.
-        report(context, Object.values<string>(CODE_VALUES).includes(normalizeName(value)) ? 'codeNeverAsked' : 'unknownDecision', line, decision)
+        report(context, CODE_VALUE_NAMES.includes(normalizeName(value)) ? 'codeNeverAsked' : 'unknownDecision', line, decision)
     } else if (!values.has(normalizeName(value))) {
-        report(context, 'unknownDecisionValue', line, `${decision}: ${value}`)
+        context.problems.push(nameAndValueProblem('unknownDecisionValue', line, { name: decision, value }))
     }
 }
 
@@ -94,7 +99,7 @@ export function checkPrecision(context: ReferenceContext, name: string, decimals
     const kept = context.decimalsByCounter.get(normalizeName(name)) ?? 0
 
     if (decimals > kept) {
-        report(context, 'counterTooPrecise', line, `${name}: ${written}`, String(kept))
+        context.problems.push(nameAndValueProblem('counterTooPrecise', line, { name, value: written }, String(kept)))
     }
 }
 
@@ -116,7 +121,7 @@ export function checkCounterValue(context: ReferenceContext, name: string, value
     const draw = mayDraw ? readRandom(value) : null
 
     if (readAmount(value) === null && draw === null) {
-        report(context, 'counterNeedsNumber', line, `${name}: ${value}`)
+        context.problems.push(nameAndValueProblem('counterNeedsNumber', line, { name, value }))
     } else {
         checkPrecision(
             context,

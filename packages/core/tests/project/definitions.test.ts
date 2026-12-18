@@ -147,7 +147,9 @@ describe('where definitions live', () => {
             englishStoryWords,
         )
 
-        expect(dropsKey.problems).toEqual([{ severity: 'error', code: 'decisionValueStillUsed', line: 1, subject: 'Clues: Key' }])
+        expect(dropsKey.problems).toEqual([
+            { severity: 'error', code: 'decisionValueStillUsed', line: 1, subject: 'Clues: Key', nameAndValue: { name: 'Clues', value: 'Key' } },
+        ])
         const addsMap = previewNodeEdit(
             '[decision multi: Clues = Letter | Key | Map]',
             state.project,

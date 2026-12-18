@@ -26,21 +26,21 @@ describe('checkReferences', () => {
         expect(
             problemsOf(['[decision: Confession = Accept | Refuse]', '[unset: Confession]', '[unset: Confession = Maybe]', '[unset: Mood]']),
         ).toEqual([
-            { severity: 'error', code: 'unknownDecisionValue', line: 3, subject: 'Confession: Maybe' },
+            { severity: 'error', code: 'unknownDecisionValue', line: 3, subject: 'Confession: Maybe', nameAndValue: { name: 'Confession', value: 'Maybe' } },
             { severity: 'error', code: 'unknownDecision', line: 4, subject: 'Mood' },
         ])
     })
 
     it('reports an unknown value of a known decision', () => {
         expect(problemsOf(['[decision: Confession = Accept | Refuse]', '[set: Confession = Maybe]'])).toEqual([
-            { severity: 'error', code: 'unknownDecisionValue', line: 2, subject: 'Confession: Maybe' },
+            { severity: 'error', code: 'unknownDecisionValue', line: 2, subject: 'Confession: Maybe', nameAndValue: { name: 'Confession', value: 'Maybe' } },
         ])
     })
 
     it('lets a choice declare its decision, with the option values', () => {
         expect(problemsOf(['[choice: Answer]', '> Yes', '> No = Never', '[if: Answer is A or Answer is Never]', 'Ok.', '[end]'])).toEqual([])
         expect(problemsOf(['[choice: Answer]', '> Yes', '> No', '[if: Answer is C]', 'Ok.', '[end]'])).toEqual([
-            { severity: 'error', code: 'unknownDecisionValue', line: 4, subject: 'Answer: C' },
+            { severity: 'error', code: 'unknownDecisionValue', line: 4, subject: 'Answer: C', nameAndValue: { name: 'Answer', value: 'C' } },
         ])
     })
 
@@ -52,7 +52,13 @@ describe('checkReferences', () => {
 
     it('reports a choice offering a value its declared decision does not have', () => {
         expect(problemsOf(['[decision: Confession = Accept | Refuse]', '[choice: Confession]', '> Maybe = Perhaps'])).toEqual([
-            { severity: 'error', code: 'unknownDecisionValue', line: 3, subject: 'Confession: Perhaps' },
+            {
+                severity: 'error',
+                code: 'unknownDecisionValue',
+                line: 3,
+                subject: 'Confession: Perhaps',
+                nameAndValue: { name: 'Confession', value: 'Perhaps' },
+            },
         ])
     })
 
@@ -123,6 +129,17 @@ describe('checkReferences', () => {
 
     it('leaves invalid conditions to the import, which already reported them', () => {
         expect(problemsOf(['[if: nonsense]', '[end]'])).toEqual([])
+    })
+})
+
+describe('a value given to a decision or a counter', () => {
+    it('keeps the name and the value apart, even when the name holds a colon', () => {
+        expect(problemsOf(['[counter: Act: one]', '[set: Act: one = many]'])).toEqual([
+            { severity: 'error', code: 'counterNeedsNumber', line: 2, subject: 'Act: one: many', nameAndValue: { name: 'Act: one', value: 'many' } },
+        ])
+        expect(problemsOf(['[counter: Coins]', '[add: Coins 0.5]'])).toEqual([
+            { severity: 'error', code: 'counterTooPrecise', line: 2, subject: 'Coins: 0.5', suggestion: '0', nameAndValue: { name: 'Coins', value: '0.5' } },
+        ])
     })
 })
 

@@ -13,6 +13,9 @@ export const CODE_FIELD_LENGTH = MAXIMUM_CODE_LENGTH * 2 + 16
 /** The values a code's decision takes: the code typed was one of the answers, or was not. */
 export const CODE_VALUES = { right: 'right', wrong: 'wrong' } as const
 
+/** The same values as a list: what a code offers its decision. */
+export const CODE_VALUE_NAMES: readonly string[] = Object.values(CODE_VALUES)
+
 /** Letters and marks a keyboard writes several ways, each written the one way the answers are compared in. */
 const TYPOGRAPHY: readonly (readonly [RegExp, string])[] = [
     [/[’‘ʼ‛′`´]/gu, '\''],

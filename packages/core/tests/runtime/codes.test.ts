@@ -11,6 +11,9 @@ import {
     StoryRuntime,
     toSave,
 } from '../../src/index'
+import { valuesDeclaredIn } from '../../src/importer/declaredValues'
+import { offeredDecision } from '../../src/importer/offeredDecisions'
+import { readAskCode } from '../../src/importer/readControl'
 import type { PlayableStory } from '../../src/runtime/playableStory'
 import { readOnToStop, takeMove } from '../../src/runtime/storyWalk'
 import { required } from '../../src/shared/required'
@@ -178,6 +181,29 @@ describe('the import of a code', () => {
     it('reports a code tested but never asked', () => {
         expect(problemsOf(['[if: Vault dor is right]', 'Open.', '[end]'])).toEqual(['codeNeverAsked Vault dor'])
         expect(problemsOf(['[ask code: Vault door = swordfish]', '[if: Vault door is wrong]', 'Shut.', '[end]'])).toEqual([])
+    })
+
+    it('reads the decision, the answers and exact, or nothing without a decision', () => {
+        expect(readAskCode('Vault door = swordfish | sword fish , exact'))
+            .toEqual({ decision: 'Vault door', answers: ['swordfish', 'sword fish'], exact: true })
+        expect(readAskCode('Vault door')).toEqual({ decision: 'Vault door', answers: [], exact: false })
+        expect(readAskCode(' = swordfish')).toBeNull()
+    })
+
+    it('gives the decision of a code the values right and wrong, wherever a page shows them', () => {
+        expect(valuesDeclaredIn('[ask code: Vault door, exact]')).toEqual(new Map([['vault door', ['right', 'wrong']]]))
+    })
+
+    it('offers right and wrong on the line of the code, and a choice its options on theirs', () => {
+        const nodes = importText(['[ask code: Vault door = swordfish]', '[choice: Path]', '> Left', '> Right = East'].join('\n'), {
+            layout: monospaceLayout,
+            locale: 'en',
+        }).chapters.flatMap(chapter => chapter.nodes)
+
+        expect(nodes.map(offeredDecision)).toEqual([
+            { decision: 'Vault door', values: [{ value: 'right', line: 1 }, { value: 'wrong', line: 1 }] },
+            { decision: 'Path', values: [{ value: 'A', line: 3 }, { value: 'East', line: 4 }] },
+        ])
     })
 
     it('reports a declared decision a code cannot give its values to', () => {
