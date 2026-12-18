@@ -1490,6 +1490,14 @@ after the previous chapter's fade gives a second of nothing. Such a fade changes
 text; a test in core, README's fade row says so, CHANGELOG line. Run with the samples work (it changes their replay
 timing only, not what is shown).
 
+### Gauges updated on the page that changes them (reported 2026-12-18 while playing)
+
+In Knee-Deep and Battle, the player's gauge moves on the page that says the damage, but the foe's gauge moves only
+on the next page, although both scripts change the counter just before their "loses N HP" page. Every gauge
+shows its counter's value on the page reached after the change, sliding as it does today (0.6 s, none with
+reduced motion). Found and fixed where the cause is (stage or core), with a test that fails without the fix, and a
+check on Battle's gauge; CHANGELOG line.
+
 ### Knee-Deep fixes (reported 2026-12-16 while playing)
 
 - The cat's portrait could be bought while already in the inventory, perhaps kept from a previous
