@@ -18,10 +18,30 @@ export interface TextField {
     select: (start: number, end: number) => void
     /** Replaces the text from `from` to `to`, the caret left after the replacement. */
     replace: (from: number, to: number, replacement: string) => void
+    /** Where the caret marker of the layer drawn behind the field stands, in pixels; null while either is not drawn. */
+    caretBox: () => CaretBox | null
+    /** Scrolls the layer drawn behind the field as far as the field is scrolled. */
+    followScroll: () => void
 }
 
-/** Makes a text field over the view's text area, null while it is not drawn. */
-export type TextFieldFactory = (element: () => HTMLTextAreaElement | null) => TextField
+/** The caret marker's place in the field's visible area: from its top left corner, the field's scrolling taken off. */
+export interface CaretBox {
+    left: number
+    top: number
+    height: number
+}
+
+/** The view's elements a text field works over, each null while it is not drawn. */
+export interface TextFieldElements {
+    field: () => HTMLTextAreaElement | null
+    /** The layer behind the field, laid out the same way, that draws the text. */
+    layer: () => HTMLElement | null
+    /** The empty mark the layer draws where the caret is. */
+    caretMarker: () => HTMLElement | null
+}
+
+/** Makes a text field over the view's text area and the layer drawn behind it. */
+export type TextFieldFactory = (elements: TextFieldElements) => TextField
 
 const TEXT_FIELDS: InjectionKey<TextFieldFactory> = Symbol('text fields')
 

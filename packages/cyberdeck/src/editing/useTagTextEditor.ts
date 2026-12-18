@@ -1,6 +1,6 @@
 import type { PageLayout } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
-import { computed, ref, type Ref } from 'vue'
+import { computed, nextTick, readonly, ref, type Ref } from 'vue'
 import { actionFor, firstKeysOf, type ShortcutMap } from '../shortcuts/shortcuts'
 import { completionAt, tagEndingAt, tagKind, tagProblem, tagsIn, tagStartingAt, type Completion, type TagVocabulary } from './tagText'
 import type { TextField } from './textField'
@@ -31,9 +31,10 @@ export interface TagTextEditorOptions {
     messages: () => Messages['tagText']
     submit: () => void
     cancel: () => void
-    /** Called once the caret and the suggestions are read again, for the view to place the suggestions by the caret. */
-    caretRefreshed: () => void
 }
+
+/** The room between the line of the caret and the suggestions under it, in pixels. */
+const SUGGESTIONS_GAP = 4
 
 /** The keys that act on the tag beside the caret: removing it whole, or stepping over it. */
 const CHIP_KEYS: Readonly<Record<string, { side: 'before' | 'after'; action: 'remove' | 'stepOver' }>> = {
@@ -91,6 +92,8 @@ export function useTagTextEditor(options: TagTextEditorOptions) {
     const completion = ref<Completion | null>(null)
     const chosenIndex = ref(0)
     const isMenuOpen = ref(false)
+    /** Where the suggestions are drawn in the field, in pixels from its top left corner. */
+    const completionPosition = ref({ left: 0, top: 0 })
     /** Where the selection ended at the last refresh, with `caret` where it started. */
     let selectionEnd = 0
     /**
@@ -145,7 +148,17 @@ export function useTagTextEditor(options: TagTextEditorOptions) {
         selectionEnd = state.end
         completion.value = state.start === state.end ? completionAt(state.value, state.start, options.vocabulary(), options.locale()) : null
         chosenIndex.value = 0
-        options.caretRefreshed()
+        void nextTick(placeCompletion)
+    }
+
+    /** The suggestions go under the caret, once the layer has drawn its marker. */
+    function placeCompletion() {
+        field.followScroll()
+        const box = field.caretBox()
+
+        if (box !== null) {
+            completionPosition.value = { left: box.left, top: box.top + box.height + SUGGESTIONS_GAP }
+        }
     }
 
     /** Keys that only move through the suggestions or close them leave the caret in place: they change nothing. */
@@ -303,6 +316,7 @@ export function useTagTextEditor(options: TagTextEditorOptions) {
         completion,
         chosenIndex,
         isMenuOpen,
+        completionPosition: readonly(completionPosition),
         pieces,
         caretProblem,
         tagHint,
@@ -315,5 +329,6 @@ export function useTagTextEditor(options: TagTextEditorOptions) {
         focus,
         blur,
         toggleMenu,
+        followScroll: field.followScroll,
     }
 }

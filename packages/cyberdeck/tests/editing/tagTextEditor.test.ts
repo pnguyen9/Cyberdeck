@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import type { TagVocabulary } from '../../src/editing/tagText'
 import { TAG_TEMPLATES, TAG_TEMPLATES_BY_GROUP } from '../../src/editing/tagTemplates'
 import type { TextField } from '../../src/editing/textField'
@@ -24,10 +24,13 @@ const VOCABULARY: TagVocabulary = {
     memories: [],
 }
 
-/** A field kept in memory, which reports its changes as the browser's input event does. */
+/** A field kept in memory, which reports its changes as the browser's input event does, its caret marker at a fixed place. */
 function memoryField(initial: string, onInput: (value: string) => void) {
     const state = { value: initial, start: initial.length, end: initial.length }
+    const followScroll = vi.fn()
     const field: TextField = {
+        caretBox: () => ({ left: 30, top: 20, height: 16 }),
+        followScroll,
         read: () => ({ ...state }),
         select: (start, end) => {
             state.start = start
@@ -41,7 +44,7 @@ function memoryField(initial: string, onInput: (value: string) => void) {
         },
     }
 
-    return { state, field }
+    return { state, field, followScroll }
 }
 
 /** An editor over `textWithCaret`, the caret where `|` is, focused. */
@@ -50,10 +53,9 @@ function editorOver(textWithCaret: string) {
     const text = ref(textWithCaret.replace('|', ''))
     const submit = vi.fn()
     const cancel = vi.fn()
-    const caretRefreshed = vi.fn()
     // The field's changes reach the editor as the browser's input events reach the view.
     const relay: { input: (value: string) => void } = { input: () => undefined }
-    const { state, field } = memoryField(text.value, value => relay.input(value))
+    const { state, field, followScroll } = memoryField(text.value, value => relay.input(value))
 
     field.select(caret, caret)
     const editor = useTagTextEditor({
@@ -66,12 +68,11 @@ function editorOver(textWithCaret: string) {
         messages: () => messagesIn('en').tagText,
         submit,
         cancel,
-        caretRefreshed,
     })
 
     relay.input = editor.input
     editor.focus()
-    return { editor, text, state, submit, cancel, caretRefreshed }
+    return { editor, text, state, submit, cancel, followScroll }
 }
 
 const press = (key: string, modifiers: Partial<PressedKeys> = {}): PressedKeys => ({
@@ -85,10 +86,9 @@ const press = (key: string, modifiers: Partial<PressedKeys> = {}): PressedKeys =
 
 describe('useTagTextEditor', () => {
     it('suggests what may follow in the tag being typed, the arrows choosing and Enter taking one', () => {
-        const { editor, text, caretRefreshed } = editorOver('[bg: |')
+        const { editor, text } = editorOver('[bg: |')
 
         expect(editor.completion.value?.items.map(item => item.label)).toEqual(['classroom', 'rooftop'])
-        expect(caretRefreshed).toHaveBeenCalled()
         expect(editor.pressKey(press('ArrowDown'))).toBe('used')
         expect(editor.chosenIndex.value).toBe(1)
         expect(editor.pressKey(press('ArrowDown'))).toBe('used')
@@ -170,16 +170,28 @@ describe('useTagTextEditor', () => {
         expect(editor.isMenuOpen.value).toBe(false)
     })
 
-    it('reads the caret again on a key release only when it moved', () => {
-        const { editor, state, caretRefreshed } = editorOver('Hi.|')
+    it('places the suggestions under the caret once drawn, the layer scrolled with the field', async () => {
+        const { editor, followScroll } = editorOver('[bg: |')
 
-        caretRefreshed.mockClear()
+        expect(editor.completionPosition.value).toEqual({ left: 0, top: 0 })
+        await nextTick()
+        expect(followScroll).toHaveBeenCalled()
+        expect(editor.completionPosition.value).toEqual({ left: 30, top: 40 })
+    })
+
+    it('reads the caret again on a key release only when it moved', async () => {
+        const { editor, state, followScroll } = editorOver('Hi.|')
+
+        await nextTick()
+        followScroll.mockClear()
         editor.keyReleased()
-        expect(caretRefreshed).not.toHaveBeenCalled()
+        await nextTick()
+        expect(followScroll).not.toHaveBeenCalled()
         state.start = 1
         state.end = 1
         editor.keyReleased()
-        expect(caretRefreshed).toHaveBeenCalledOnce()
+        await nextTick()
+        expect(followScroll).toHaveBeenCalledOnce()
     })
 
     it('says the problem of the tag by the caret, or else how to step into it', () => {

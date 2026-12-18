@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PageLayout } from '@cyberdeck/core'
 import { useLocale } from '@cyberdeck/stage'
-import { nextTick, ref, useTemplateRef } from 'vue'
+import { useTemplateRef } from 'vue'
 import { useShortcuts } from '../shortcuts/shortcutStore'
 import { TAG_TEMPLATES_BY_GROUP } from './tagTemplates'
 import type { TagVocabulary } from './tagText'
@@ -26,11 +26,10 @@ const createTextField = useTextFields()
 const field = useTemplateRef<HTMLTextAreaElement>('field')
 const mirror = useTemplateRef<HTMLDivElement>('mirror')
 const caretMarker = useTemplateRef<HTMLSpanElement>('caretMarker')
-const completionPosition = ref({ left: 0, top: 0 })
 
 const editor = useTagTextEditor({
     text,
-    field: createTextField(() => field.value),
+    field: createTextField({ field: () => field.value, layer: () => mirror.value, caretMarker: () => caretMarker.value }),
     vocabulary: () => props.vocabulary,
     layout: () => props.layout,
     locale: () => locale.value,
@@ -38,26 +37,8 @@ const editor = useTagTextEditor({
     messages: () => messages.value,
     submit: () => emit('submit'),
     cancel: () => emit('cancel'),
-    caretRefreshed: () => void nextTick(placeCompletion),
 })
-const { hasFocus, completion, chosenIndex, isMenuOpen, pieces, caretProblem, tagHint } = editor
-
-/** The suggestions go under the caret, once the layer has drawn its marker. */
-function placeCompletion() {
-    syncScroll()
-    const marker = caretMarker.value
-    const element = field.value
-
-    if (marker !== null && element !== null) {
-        completionPosition.value = { left: marker.offsetLeft, top: marker.offsetTop + marker.offsetHeight - element.scrollTop + 4 }
-    }
-}
-
-function syncScroll() {
-    if (mirror.value !== null && field.value !== null) {
-        mirror.value.scrollTop = field.value.scrollTop
-    }
-}
+const { hasFocus, completion, chosenIndex, isMenuOpen, completionPosition, pieces, caretProblem, tagHint } = editor
 
 function onKeydown(event: KeyboardEvent) {
     const use = editor.pressKey(event)
@@ -151,7 +132,7 @@ defineExpose({ focus: () => field.value?.focus() })
                 @click="editor.refreshCaret"
                 @focus="editor.focus"
                 @blur="editor.blur"
-                @scroll="syncScroll"
+                @scroll="editor.followScroll"
             />
             <ul
                 v-if="completion !== null && hasFocus"
