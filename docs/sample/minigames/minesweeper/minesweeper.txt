@@ -44,7 +44,7 @@
 # Minesweeper
 [game mode]
 [bg: field]
-Open every cell that hides no mine. A number tells how many mines touch that cell; the first cell you open never hides one. Right-click a cell, or press F on it, to flag a mine you have found.
+Open every cell that hides no mine. A number tells how many mines touch that cell; the first cell you open never hides one. Right-click a cell, hold your finger on it, or press F on it, to flag a mine you have found.
 [loop]
 [loop]
 [choice: Level]
