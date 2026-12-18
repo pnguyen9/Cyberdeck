@@ -1,6 +1,6 @@
 # Changelog
 
-## 3.13.0 — unreleased
+## 3.13.0 — 2026-12-19
 
 ### Both applications
 - While the player types a code, the page that asks for it (a riddle, a door's clue) stays in the
