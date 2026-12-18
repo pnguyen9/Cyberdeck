@@ -1,0 +1,45 @@
+import { describe, expect, it } from 'vitest'
+import { ref } from 'vue'
+import { useCompiledMessages } from '../src/i18n/compiledMessages'
+import type { Locale } from '../src/i18n/locale'
+import { code, styledMessage, wordsFor } from '../src/i18n/messageWords'
+
+describe('wordsFor', () => {
+    it('gives the words of a code, and the code itself for a key that is no own property', () => {
+        const words: Readonly<Record<string, string>> = { refused: 'Refused' }
+
+        expect(wordsFor(words, 'refused')).toBe('Refused')
+        expect(wordsFor(words, 'toString')).toBe('toString')
+    })
+})
+
+describe('styledMessage', () => {
+    const hint = ({ game, save }: Readonly<Record<'game' | 'save', string>>) => `or drop a game (${game} file) or a save (${save} file)`
+
+    it('cuts a message around its values, each with its look, in the order the language places them', () => {
+        expect(styledMessage(hint, { game: code('.zip'), save: code('.sav') })).toEqual({
+            runs: [
+                { before: 'or drop a game (', value: '.zip', look: 'code' },
+                { before: ' file) or a save (', value: '.sav', look: 'code' },
+            ],
+            after: ' file)',
+        })
+        expect(styledMessage(({ first, second }) => `${second} puis ${first}.`, { first: code('un'), second: code('deux') }).runs.map((run) => run.value))
+            .toEqual(['deux', 'un'])
+    })
+
+    it('keeps the whole message after the values when a language leaves them out', () => {
+        expect(styledMessage(() => 'No value here', { first: code('one') })).toEqual({ runs: [], after: 'No value here' })
+    })
+})
+
+describe('useCompiledMessages', () => {
+    it('gives the messages of the language chosen, following it as it changes', () => {
+        const locale = ref<Locale>('en')
+        const messages = useCompiledMessages({ en: { messages: { title: 'Library' } }, fr: { messages: { title: 'Bibliothèque' } } }, locale)
+
+        expect(messages.value.title).toBe('Library')
+        locale.value = 'fr'
+        expect(messages.value.title).toBe('Bibliothèque')
+    })
+})

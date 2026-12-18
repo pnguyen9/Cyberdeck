@@ -3,7 +3,7 @@ import { AUTOSAVE_SLOT } from '@cyberdeck/stage'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, ref } from 'vue'
-import { appMessages } from '../../src/i18n/appMessages'
+import { messagesIn } from '../../src/i18n/messages'
 import { useGameScreens } from '../../src/play/useGameScreens'
 import { useGameSettings } from '../../src/play/useGameSettings'
 import { memoryStorage } from '../memoryStorage'
@@ -30,7 +30,7 @@ function screensOver(options: { autosave?: SaveData; progress?: ProgressData; ha
             profileId: () => hasProfile.value ? 'ada' : null,
             keyboardLayout: () => null,
         })
-        const screens = useGameScreens({ saveStore: () => hasProfile.value ? saveStore : null, settings, messages: () => appMessages.en })
+        const screens = useGameScreens({ saveStore: () => hasProfile.value ? saveStore : null, settings, messages: () => messagesIn('en').app })
 
         return { settings, screens }
     })

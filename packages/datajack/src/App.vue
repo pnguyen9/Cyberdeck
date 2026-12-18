@@ -29,6 +29,7 @@ import {
     randomSeed,
     provideApp,
     provideLocale,
+    useCompiledMessages,
     removeSplash,
     SettingsScreen,
     useKeyboardLayout,
@@ -36,7 +37,7 @@ import {
     wantsLessMotion,
 } from '@cyberdeck/stage'
 import { computed, nextTick, onMounted, provide, watchEffect } from 'vue'
-import { appMessages } from './i18n/appMessages'
+import { datajackLanguages } from './i18n/messages'
 import { createLanguageChoice } from './profiles/profileLanguage'
 import { createDesktopLibraryStorage } from './platform/desktopLibraryStorage'
 import { builtInSamples } from './library/builtInSamples'
@@ -141,6 +142,7 @@ const { profile, entering, isLoading, saveStore, openLast, choose, switchProfile
  */
 const languageChoice = createLanguageChoice(createStorageLanguageChoices(() => window.localStorage), () => profile.value?.id ?? null)
 const locale = computed(() => localeOfChoice(languageChoice.value, page.system.languages))
+const messages = useCompiledMessages(datajackLanguages, locale)
 
 provideLocale(locale)
 watchEffect(() => {
@@ -160,7 +162,7 @@ provideApp({
     page,
     scheduler,
     aboutLinks: 'downloads',
-    keepSafe: { en: appMessages.en.keepSafe, fr: appMessages.fr.keepSafe },
+    keepSafe: { en: datajackLanguages.en.messages.app.keepSafe, fr: datajackLanguages.fr.messages.app.keepSafe },
     lookKeys: () => lookKeysOf(profile.value?.id ?? null),
 })
 /** Each profile has its own settings, kept in the browser (Electron's page too). */
@@ -197,7 +199,7 @@ const {
 } = useGameScreens({
     saveStore: () => saveStore.value,
     settings: profileSettings,
-    messages: () => appMessages[locale.value],
+    messages: () => messages.value.app,
 })
 const systemLessMotion = useSystemLessMotion(page.mediaQueries)
 

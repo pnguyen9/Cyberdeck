@@ -20,7 +20,7 @@
     "messages": "node scripts/compileMessages.mjs"
   },
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.18.0"
   },
   "devDependencies": {
     "@stylistic/eslint-plugin": "5.10.0",

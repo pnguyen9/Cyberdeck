@@ -1,0 +1,25 @@
+{
+    "@app": "Words of the application's frame, around the screens.",
+    "@app.library": "Where a screen goes back to, named on its button: the library of games.",
+    "app.library": "Library",
+    "@app.game": "Where a screen goes back to, named on its button: the game being played.",
+    "app.game": "Game",
+    "@app.keepSafe": "In the About box of the web build, after the warning that a browser may erase what it keeps.",
+    "app.keepSafe": "Export your profile now and then (Export to a file, on the profiles screen): one file keeps your games, saves and progress.",
+
+    "@gallery": "The gallery of a game's illustrations.",
+    "@gallery.gallery": "The screen's name, after the game's name in its heading.",
+    "gallery.gallery": "gallery",
+    "@gallery.seenCount": "How many of the game's illustrations the player has seen.",
+    "gallery.seenCount": "{seen, number} of {total, number} seen",
+    "@gallery.library": "The button back to the library.",
+    "gallery.library": "Library",
+    "@gallery.notSeenYet": "On the tile of an illustration the player has not seen.",
+    "gallery.notSeenYet": "Not seen yet",
+
+    "@landscape": "What a phone or a tablet is asked as a game plays.",
+    "landscape.turn": "Turn your device sideways: the game is played in landscape.",
+    "landscape.fullscreenOffer": "The game is best played in full screen.",
+    "landscape.playFullscreen": "Play in full screen",
+    "landscape.notNow": "Not now"
+}

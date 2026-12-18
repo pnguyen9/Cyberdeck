@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import type { PlayableStory, ProgressData } from '@cyberdeck/core'
-import { StagePicture, useFocusedElement, useKeyboardLayout, useLocale, useMessages, usePageKeys } from '@cyberdeck/stage'
-import { useTemplateRef } from 'vue'
-import { galleryMessages } from '../i18n/galleryMessages'
+import { StagePicture, useFocusedElement, useKeyboardLayout, useLocale, usePageKeys } from '@cyberdeck/stage'
+import { computed, useTemplateRef } from 'vue'
+import { useDatajackMessages } from '../i18n/messages'
 import { useLibrarySurroundings } from './librarySurroundings'
 import { useGallery } from './useGallery'
 
@@ -12,7 +12,8 @@ const props = defineProps<{ story: PlayableStory; progress: ProgressData; showsK
 const emit = defineEmits<{ close: [] }>()
 const locale = useLocale()
 const keyboardLayout = useKeyboardLayout()
-const text = useMessages(galleryMessages)
+const messages = useDatajackMessages()
+const text = computed(() => messages.value.gallery)
 const shownDialog = useTemplateRef<HTMLElement>('shownDialog')
 
 const { tiles, seenCount, escapeKey, shown, show, hide, pressKey } = useGallery({
@@ -31,7 +32,7 @@ usePageKeys(event => pressKey(event.code))
     <section class="app-screen gallery">
         <header class="gallery-header">
             <h1>{{ story.project.name }} · {{ text.gallery }}</h1>
-            <span class="count">{{ text.seenCount(seenCount, tiles.length) }}</span>
+            <span class="count">{{ text.seenCount({ seen: seenCount, total: tiles.length }) }}</span>
             <button
                 class="button"
                 @click="emit('close')"

@@ -213,7 +213,7 @@ a new notion gets its word here before it gets code.
 
 ## Development
 
-Node 22 (`nvm use`), then:
+Node 22.18 or later (`nvm use`; the message compiler runs TypeScript in Node directly), then:
 
 ```sh
 npm install

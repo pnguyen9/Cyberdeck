@@ -5,7 +5,7 @@ Conventions for anyone (or any assistant) working in this repository. The README
 
 ## Setup
 
-- Use the Node version in `.nvmrc` (`nvm use`). An older default Node (npm without workspaces)
+- Use the Node version in `.nvmrc` (`nvm use`), 22.18 or later: `npm run messages` runs TypeScript in Node directly. An older default Node (npm without workspaces)
   makes `npm test` and `npm run typecheck` exit 0 without running anything.
 - Browser checks: `npm run checks [-- name…]`; desktop builds: `npm run checks:desktop`. Output
   lands in `checks/output/<check>/`. Set `CHECKS_PORT_OFFSET` (e.g. `7`) when another run, or another

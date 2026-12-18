@@ -1,14 +1,14 @@
 import { emptyProgress, type PlayableStory, type ProgressData, type SaveData } from '@cyberdeck/core'
 import { AUTOSAVE_SLOT, type PlayerSettings, type SaveStore } from '@cyberdeck/stage'
 import { computed, ref, shallowRef, watch } from 'vue'
-import type { appMessages } from '../i18n/appMessages'
+import type { Messages } from '../i18n/messages'
 import type { GameSettings } from './useGameSettings'
 
 export interface GameScreensDependencies {
     /** The profile's saves and progress. Null while the player picks or creates a profile. */
     saveStore: () => Pick<SaveStore, 'read' | 'readProgress'> | null
     settings: GameSettings
-    messages: () => Pick<typeof appMessages.en, 'game' | 'library'>
+    messages: () => Pick<Messages['app'], 'game' | 'library'>
 }
 
 /** The game played. `newGame` counts the new games started from an end screen: each one plays in a fresh player, as from the library. */

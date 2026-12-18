@@ -1,0 +1,15 @@
+{
+    "app.library": "Bibliothèque",
+    "app.game": "Jeu",
+    "app.keepSafe": "Exportez votre profil de temps en temps (Exporter dans un fichier, sur l’écran des profils)\u00a0: un seul fichier conserve vos jeux, vos sauvegardes et votre progression.",
+
+    "gallery.gallery": "galerie",
+    "gallery.seenCount": "{seen, plural, one {# vue} other {# vues}} sur {total, number}",
+    "gallery.library": "Bibliothèque",
+    "gallery.notSeenYet": "Pas encore vue",
+
+    "landscape.turn": "Tournez votre appareil\u00a0: le jeu se joue en mode paysage.",
+    "landscape.fullscreenOffer": "Le jeu est plus agréable en plein écran.",
+    "landscape.playFullscreen": "Jouer en plein écran",
+    "landscape.notNow": "Pas maintenant"
+}

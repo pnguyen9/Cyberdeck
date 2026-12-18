@@ -84,3 +84,6 @@ export {
     type LanguageChoiceStore,
     type Locale,
 } from './i18n/locale'
+export { useCompiledMessages, type CompiledLanguage, type CompiledLanguages } from './i18n/compiledMessages'
+export { code, styledMessage, wordsFor, type StyledMessageParts, type StyledValue } from './i18n/messageWords'
+export { default as StyledMessage } from './components/StyledMessage.vue'
