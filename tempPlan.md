@@ -3997,3 +3997,7 @@ One line per task, added in the task's own commit.
   `player.confirmName` renamed `player.confirmAnswer` (same words); ask tests in `askedQuestion.test.ts`. 2380
   tests, typecheck, lint 0, checks ask-code, ask-number, names-timed-accessibility, minigame-riddles,
   minigame-rock-paper-scissors pass. Nothing user-visible.
+- W10 done (2026-12-18, bba6467): the `TextField` port gives the caret marker's box (`caretBox`) and follows the
+  field's scroll (`followScroll`), DOM reads only in `platform/browserTextField.ts`; `useTagTextEditor` owns
+  `completionPosition` (4 px gap), tested with a fake field; `TagTextEditor.vue` only binds. 2384 tests, typecheck,
+  lint 0, checks chips, page-edit, definitions, storyboard-editing, tree pass. Nothing user-visible.
