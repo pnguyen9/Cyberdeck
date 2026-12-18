@@ -46,7 +46,8 @@ def eye(cx, cy, mirror, kind, iris, scale=1.0, look=0):
     white = f'<path d="M{across(-28)},{down(-19)} Q{across(-6)},{down(-35)} {across(22)},{down(-27)} L{across(24)},{down(21)} Q{across(-2)},{down(31)} {across(-26)},{down(21)} Z" fill="#fff"/>'
     if kind == 'surprised':
         white = f'<ellipse cx="{cx}" cy="{down(-2)}" rx="{27 * scale}" ry="{32 * scale}" fill="#fff"/>'
-    gid = f'iris{abs(hash((cx, cy, iris))) % 100000}'
+    # The gradient depends on the colours alone, so eyes of the same colours share its id and its definition.
+    gid = 'iris-' + '-'.join(colour.lstrip('#') for colour in iris)
     grad = (f'<defs><linearGradient id="{gid}" x1="0" y1="0" x2="0" y2="1">'
             f'<stop offset="0" stop-color="{iris[0]}"/><stop offset="0.42" stop-color="{iris[0]}"/>'
             f'<stop offset="0.42" stop-color="{iris[1]}"/><stop offset="0.8" stop-color="{iris[1]}"/>'
