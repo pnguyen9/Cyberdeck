@@ -1636,6 +1636,29 @@ of the open cosmetic findings, one task per area, behaviour unchanged unless nam
 
 Then the release steps (CLAUDE.md "Finishing a version").
 
+### Release 3.13.0 reviews (2026-12-18, at a396d1b): fixes Z1–Z3
+
+`/code-review high` over v3.12.0...a396d1b (partial read of 366 commits, risk areas first) and a usability review;
+findings in `~/Desktop/vscode-workspace/cyberdeck-review/release/{code-review,usability}.md` on the 7900 XTX PC.
+Pooled, fixed by package:
+
+- **Z1** (core, stage, root build): a loaded save leading into a loop shows a plain end (`useSaves.ts:245` clears
+  the stop after `act`); CRC-32 loop without a call per byte (`zip.ts:321`); `importEdits.ts:81` comment; splash line
+  from the compiled messages, not the raw JSON (`webBuild.ts:54`); focus visible on edge-to-edge tiles
+  (`GridMenu.vue`) and on the asked field's OK (`AskForm.vue`); a code asked keeps the page's text in view (a riddle
+  must stay readable while typing; the log line says what was asked); the archive errors say what to do in plain
+  words (en, fr); Minesweeper's intro names the long press.
+- **Z2** (cyberdeck): Rename puts the focus in its field and Escape cancels; the block-limit field shows its unit and
+  its value after emptying; a wrong file named as Datajack does; tag completion announced to screen readers
+  (listbox and active option).
+- **Z3** (datajack, desktop): the desktop store tells a failed read from a missing file, and a progress file is not
+  merged over a profile whose progress could not be read (else the profile's progress is lost); French PIN
+  sentences without « de » before a name; a stale "name taken" refusal cleared on edit; the samples shelf in French
+  shows French descriptions where the samples have them.
+
+For the final user list: Grizelda's cot swaps only today's bargain and is offered while it is unsold (the
+maintainer plays Knee-Deep before deciding); grid cells without row/position labels (older, after this version).
+
 ### First-person dungeon crawling (asked 2026-12-17, after everything else, the final audit included)
 
 An idea for after this version, not scheduled yet: the engine is close to carrying a step-by-step first-person
