@@ -162,6 +162,7 @@ function savesOver(options: { store?: SaveStore; isLocked?: boolean } = {}) {
     const notices: string[] = []
     const given: string[] = []
     const files = { made: [] as string[], freed: [] as string[] }
+    const stop: { reason: string | null } = { reason: null }
     const saves = inScope(() => useSaves({
         runtime,
         story: () => story,
@@ -181,11 +182,19 @@ function savesOver(options: { store?: SaveStore; isLocked?: boolean } = {}) {
         playback: {
             act: action => {
                 given.push('act')
-                action()
+
+                try {
+                    action()
+                } catch {
+                    stop.reason = 'storyStopped'
+                }
             },
             stopAuto: () => given.push('stopAuto'),
             forgetTitleCard: () => given.push('forgetTitleCard'),
-            clearError: () => given.push('clearError'),
+            clearError: () => {
+                given.push('clearError')
+                stop.reason = null
+            },
             startTyping: () => given.push('startTyping'),
             isGameLocked: computed(() => options.isLocked ?? false),
         },
@@ -198,7 +207,7 @@ function savesOver(options: { store?: SaveStore; isLocked?: boolean } = {}) {
     }))
 
     move(() => runtime.start(0))
-    return { saves, story, runtime, progress, store, timers, panels, openPanel, notices, given, files, move, pick }
+    return { saves, story, runtime, progress, store, timers, panels, openPanel, notices, given, files, stop, move, pick }
 }
 
 async function slotSave(store: SaveStore, story: PlayableStory, slot: string): Promise<SaveData | null> {
@@ -278,8 +287,22 @@ describe('saves', () => {
         await saves.openSlots('load')
         await saves.pickSlot('2')
         expect(runtime.snapshot.step.type).toBe('page')
-        expect(given).toEqual(['stopAuto', 'forgetTitleCard', 'act', 'clearError', 'startTyping', 'replayVoice'])
+        expect(given).toEqual(['stopAuto', 'forgetTitleCard', 'clearError', 'act', 'startTyping', 'replayVoice'])
         expect(notices.at(-1)).toBe(messagesIn('en').player.restored.exact)
+    })
+
+    it('keeps the stop a loaded save runs into, such as a story that loops', async () => {
+        const { saves, runtime, stop } = savesOver()
+
+        await saves.openSlots('save')
+        await saves.pickSlot('1')
+        stop.reason = 'storyLoops'
+        runtime.restoreState = () => {
+            throw new Error('The story loops.')
+        }
+        await saves.openSlots('load')
+        await saves.pickSlot('1')
+        expect(stop.reason).toBe('storyStopped')
     })
 
     it('names the save file after the game and the time', () => {

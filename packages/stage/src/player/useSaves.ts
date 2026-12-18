@@ -239,10 +239,10 @@ export function useSaves(dependencies: SavesDependencies): Saves {
         progress.arriveBy(save.arrivedBy ?? null, state.choices.length)
         const lasting = progress.progress.value.lasting ?? { decisions: {}, counters: {} }
 
+        playback.clearError()
         playback.act(() => {
             outcome = runtime.restoreState(fromMapPoint ? withLasting(story(), state, lasting) : state)
         })
-        playback.clearError()
         playback.startTyping()
         dependencies.replayVoice()
         showNotice(messages().restored[outcome])
