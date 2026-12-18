@@ -1515,7 +1515,11 @@ this plan is finished, give the maintainer the exact commands, one block per rep
 - **FOV Atlas** (clone beside this one, last tag `v1.5.1`): `git push`, and a tag if its commits since `v1.5.1`
   make a version (the MIT License, the @stylistic layout, the radar fixes, its messages in JSON).
 - **claude-setup** (clone beside this one, no tags): `git push`. Its held commits include the @stylistic rule
-  (3f4d3a5), Sonnet for layout lint fixes (a91f3b0) and the "On Claude Max" shorthand (6580133).
+  (3f4d3a5), Sonnet for layout lint fixes (a91f3b0), the "On Claude Max" shorthand (6580133) and
+  worktrees started from local HEAD (fd8fd01: `worktree.baseRef: head`, merged by `install.py`). On each
+  other machine, after `git pull` there: run `python3 install.py`, then start Claude Code once in each
+  repository and accept its trust prompt, since worktree agents ask for permission in an untrusted
+  repository even when its parent folder is trusted.
 
 List each repository's commits first (`git log --oneline @{u}..HEAD`) so the maintainer sees what goes out.
 
