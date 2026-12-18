@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { onMounted, useTemplateRef } from 'vue'
 import { useKeyName } from '../input/useKeyName'
-import { backlogMessages } from '../i18n/backlogMessages'
-import { useMessages } from '../i18n/locale'
 import { useFocusedElement } from '../app/focusedElement'
 import { focusAndReveal, useDialogFocus } from '../app/useDialogFocus'
 import { applyKeyUse } from '../input/keyUse'
 import { useBacklogPanel, type BacklogLine } from '../player/useBacklogPanel'
+import { useStageMessages } from '../i18n/messages'
 
 /**
  * `lockedNote`: in a part played as a game, why the lines can only be read, not gone back to.
@@ -16,7 +15,7 @@ const props = defineProps<{ lines: BacklogLine[]; lockedNote?: string | null; sh
 const emit = defineEmits<{ close: []; goBack: [stopIndex: number] }>()
 
 const list = useTemplateRef<HTMLElement>('list')
-const text = useMessages(backlogMessages)
+const messages = useStageMessages()
 const escapeKey = useKeyName('Escape')
 
 const lineButtons = useTemplateRef<HTMLButtonElement[]>('lineButtons')
@@ -63,29 +62,29 @@ function onKeydown(event: KeyboardEvent) {
     <div
         class="overlay"
         role="dialog"
-        :aria-label="text.log"
+        :aria-label="messages.backlog.log"
         @click.stop
         @wheel.stop
         @keydown="onKeydown"
     >
         <header class="overlay-header">
-            <h2>{{ text.log }}</h2>
-            <span class="hint">{{ lockedNote ?? text.hint }}</span>
+            <h2>{{ messages.backlog.log }}</h2>
+            <span class="hint">{{ lockedNote ?? messages.backlog.hint }}</span>
             <button
                 class="close-button"
                 @click="emit('close')"
-            >{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
+            >{{ messages.backlog.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
         </header>
         <ol
             ref="list"
             class="lines panel-focus"
             :tabindex="isLocked || lines.length === 0 ? 0 : -1"
-            :aria-label="text.log"
+            :aria-label="messages.backlog.log"
         >
             <li
                 v-if="lines.length === 0"
                 class="empty"
-            >{{ text.nothingRead }}</li>
+            >{{ messages.backlog.nothingRead }}</li>
             <li
                 v-for="(line, lineIndex) in shownLines"
                 :key="line.stopIndex"

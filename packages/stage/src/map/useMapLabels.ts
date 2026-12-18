@@ -1,7 +1,7 @@
 import type { MapNode, SaveData } from '@cyberdeck/core'
 import { computed } from 'vue'
 import type { mapMessages } from '../i18n/mapMessages'
-import type { StoryMessages } from '../i18n/storyMessages'
+import type { Messages } from '../i18n/messages'
 import type { MapSide } from './mapLayout'
 import type { MapView } from './useMapView'
 
@@ -17,7 +17,7 @@ export interface MapLabelsDependencies {
     view: Pick<MapView, 'map' | 'values' | 'pageSides' | 'canPlayFrom'>
     text: () => MapText
     /** The endings reached, counted in the words of the end screen. */
-    endingsText: () => Pick<StoryMessages, 'endingsReached'>
+    endingsText: () => Pick<Messages['story'], 'endingsReached'>
     /** The name of the key at a `KeyboardEvent.code`, in the player's language and as their keyboard prints it. */
     keyName: (code: string) => string
     isEveryPath: () => boolean
@@ -137,7 +137,7 @@ export function useMapLabels(dependencies: MapLabelsDependencies) {
         endingsLine: computed(() => {
             const { endingsReached, endingsTotal } = view.map.value
 
-            return endingsTotal > 0 ? dependencies.endingsText().endingsReached(endingsReached, endingsTotal) : null
+            return endingsTotal > 0 ? dependencies.endingsText().endingsReached({ reached: endingsReached, total: endingsTotal }) : null
         }),
         keys,
         strips,

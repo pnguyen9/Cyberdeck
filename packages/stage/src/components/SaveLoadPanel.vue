@@ -1,12 +1,11 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
 import { useKeyName } from '../input/useKeyName'
-import { useMessages } from '../i18n/locale'
-import { saveLoadMessages } from '../i18n/saveLoadMessages'
 import { useDialogFocus } from '../app/useDialogFocus'
 import { applyKeyUse } from '../input/keyUse'
 import type { SlotSummary } from '../player/useSaves'
 import { useSaveLoadPanel } from '../player/useSaveLoadPanel'
+import { useStageMessages } from '../i18n/messages'
 
 /**
  * - `file`: the playthrough as a file to download, when saving.
@@ -20,9 +19,9 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ close: []; pick: [slot: string] }>()
 
-const text = useMessages(saveLoadMessages)
+const messages = useStageMessages()
 const escapeKey = useKeyName('Escape')
-const { title, pressKey } = useSaveLoadPanel({ mode: () => props.mode, messages: () => text.value })
+const { title, pressKey } = useSaveLoadPanel({ mode: () => props.mode, messages: () => messages.value.saveLoad })
 /** The panel opens on the first slot that can be picked. With none, it opens on its Close button. */
 const slotButtons = useTemplateRef<HTMLButtonElement[]>('slotButtons')
 const closeButton = useTemplateRef<HTMLButtonElement>('closeButton')
@@ -45,7 +44,7 @@ useDialogFocus(() => slotButtons.value?.find(button => !button.disabled) ?? clos
                 ref="closeButton"
                 class="close-button"
                 @click="emit('close')"
-            >{{ text.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
+            >{{ messages.saveLoad.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
         </header>
         <div class="slots">
             <button
@@ -68,14 +67,14 @@ useDialogFocus(() => slotButtons.value?.find(button => !button.disabled) ?? clos
                 />
                 <span class="slot-label">{{ summary.label }}</span>
                 <template v-if="summary.save !== null">
-                    <span class="slot-chapter">{{ summary.save.chapter ?? text.untitledChapter }}</span>
+                    <span class="slot-chapter">{{ summary.save.chapter ?? messages.saveLoad.untitledChapter }}</span>
                     <span class="slot-excerpt">{{ summary.save.excerpt }}</span>
                     <span class="slot-date">{{ summary.savedOn }}</span>
                 </template>
                 <span
                     v-else
                     class="slot-empty"
-                >{{ text.empty }}</span>
+                >{{ messages.saveLoad.empty }}</span>
             </button>
         </div>
         <p
@@ -87,8 +86,8 @@ useDialogFocus(() => slotButtons.value?.find(button => !button.disabled) ?? clos
                 :href="file.url"
                 :download="file.name"
                 @click="emit('close')"
-            >{{ text.saveToFile }}</a>
-            {{ text.saveToFileReason }}
+            >{{ messages.saveLoad.saveToFile }}</a>
+            {{ messages.saveLoad.saveToFileReason }}
         </p>
     </div>
 </template>

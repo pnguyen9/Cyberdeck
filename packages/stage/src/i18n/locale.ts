@@ -1,12 +1,9 @@
 import { computed, inject, provide, ref, type ComputedRef, type InjectionKey, type Ref } from 'vue'
 import { isOneOf } from '@cyberdeck/core'
 
-/** The languages Cyberdeck and Datajack are written in. Another is one more table of messages per package. */
+/** The languages Cyberdeck and Datajack are written in. Another is one more message file, `messages/<language>.json`, per package. */
 export const LOCALES = ['en', 'fr'] as const
 export type Locale = typeof LOCALES[number]
-
-/** Each language in its own words, as a menu lists them. */
-export const LOCALE_NAMES: Readonly<Record<Locale, string>> = { en: 'English', fr: 'Français' }
 
 /** A language chosen, or the system's. */
 export type LanguageChoice = Locale | 'system'
@@ -20,6 +17,11 @@ export function localeOf(tag: string | null | undefined): Locale | null {
     const language = tag?.toLowerCase().split(/[-_]/)[0]
 
     return isLocale(language) ? language : null
+}
+
+/** The language a game is written in, English when it is one we do not speak. */
+export function storyLocale(project: { locale: string }): Locale {
+    return localeOf(project.locale) ?? 'en'
 }
 
 /** The first of the system's languages (`SystemFacts.languages`) we speak. English otherwise. */

@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { languageMessages } from '../i18n/languageMessages'
-import { LOCALE_NAMES, LOCALES, useMessages, type LanguageChoice } from '../i18n/locale'
+import { LOCALES, type LanguageChoice } from '../i18n/locale'
+import { useStageMessages } from '../i18n/messages'
 
 /** The language of the screens: the system's, or one the player picks. Each language is named in its own words. */
 const choice = defineModel<LanguageChoice>({ required: true })
-const text = useMessages(languageMessages)
+const messages = useStageMessages()
 </script>
 
 <template>
@@ -12,13 +12,13 @@ const text = useMessages(languageMessages)
         v-model="choice"
         class="language-select"
     >
-        <option value="system">{{ text.system }}</option>
+        <option value="system">{{ messages.language.system }}</option>
         <option
             v-for="locale in LOCALES"
             :key="locale"
             :value="locale"
             :lang="locale"
-        >{{ LOCALE_NAMES[locale] }}</option>
+        >{{ messages.language.names[locale] }}</option>
     </select>
 </template>
 

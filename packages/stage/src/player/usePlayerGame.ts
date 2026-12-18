@@ -1,8 +1,8 @@
 import { computed, ref } from 'vue'
 import { isMissingChapters } from '@cyberdeck/core'
-import { useLocale, useMessages } from '../i18n/locale'
+import { storyLocale, useLocale, useMessages } from '../i18n/locale'
 import { playerMessages } from '../i18n/playerMessages'
-import { storyLocale, storyMessages } from '../i18n/storyMessages'
+import { messagesIn } from '../i18n/messages'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
 import { useAuthorStyles } from './authorStyles'
 import type { PlayerOptions } from './playerOptions'
@@ -39,7 +39,7 @@ export function usePlayerGame(
     const locale = useLocale()
     const text = useMessages(playerMessages)
     /** The end screen speaks the game's language, whoever plays it. */
-    const storyText = computed(() => storyMessages[storyLocale(props.story.project)])
+    const storyText = computed(() => messagesIn(storyLocale(props.story.project)).story)
     const session = usePlayerSession({
         story: props.story,
         page: playerPage,
@@ -179,7 +179,7 @@ export function usePlayerGame(
     const endingsLine = computed(() => {
         const { reached, counted } = screen.endingsReached.value
 
-        return props.story.project.endings.length > 0 ? storyText.value.endingsReached(reached, counted) : null
+        return props.story.project.endings.length > 0 ? storyText.value.endingsReached({ reached, total: counted }) : null
     })
 
     useAuthorStyles(authorStyles, () => props.story.project.css, catalog.fonts)

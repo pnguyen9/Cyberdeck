@@ -1,11 +1,11 @@
 import { computed, type ComputedRef } from 'vue'
 import { scrollingKeyUse } from '../app/useDialogFocus'
-import type { saveLoadMessages } from '../i18n/saveLoadMessages'
+import type { Messages } from '../i18n/messages'
 import type { KeyUse } from '../input/keyUse'
 
 export interface SaveLoadPanelDependencies {
     mode: () => 'save' | 'load'
-    messages: () => Pick<typeof saveLoadMessages.en, 'save' | 'load'>
+    messages: () => Pick<Messages['saveLoad'], 'save' | 'load'>
 }
 
 export interface SaveLoadPanel {

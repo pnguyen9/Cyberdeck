@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 import { useCompiledMessages } from '../src/i18n/compiledMessages'
 import type { Locale } from '../src/i18n/locale'
-import { code, styledMessage, wordsFor } from '../src/i18n/messageWords'
+import { aroundValue, code, styledMessage, wordsFor } from '../src/i18n/messageWords'
 
 describe('wordsFor', () => {
     it('gives the words of a code, and the code itself for a key that is no own property', () => {
@@ -30,6 +30,14 @@ describe('styledMessage', () => {
 
     it('keeps the whole message after the values when a language leaves them out', () => {
         expect(styledMessage(() => 'No value here', { first: code('one') })).toEqual({ runs: [], after: 'No value here' })
+    })
+})
+
+describe('aroundValue', () => {
+    it('gives the words before and after the one value, for a view drawing the value itself', () => {
+        expect(aroundValue(({ license }: Readonly<Record<'license', string>>) => `Under the ${license}. Share it.`, 'license'))
+            .toEqual({ before: 'Under the ', after: '. Share it.' })
+        expect(aroundValue(({ license }: Readonly<Record<'license', string>>) => `${license} applies`, 'license')).toEqual({ before: '', after: ' applies' })
     })
 })
 

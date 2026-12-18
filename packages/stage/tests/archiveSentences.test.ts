@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { archiveProblemText } from '../src/i18n/archiveMessages'
+import { archiveProblemText } from '../src/i18n/archiveSentences'
 
 describe('why an archive is refused', () => {
     it('is worded in English, naming the application that read it', () => {

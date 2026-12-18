@@ -61,3 +61,19 @@ export function styledMessage<Name extends string>(
     }
     return { runs, after: cuts.at(-1) ?? '' }
 }
+
+/** The words of a message before and after its one value. */
+export interface AroundValue {
+    readonly before: string
+    readonly after: string
+}
+
+/**
+ * Cuts `message` around its one value `name`, for a view that shows the value in an element `StyledMessage` does not
+ * draw, such as a link. The cut-messages test of each package checks the message holds the value exactly once.
+ */
+export function aroundValue<Name extends string>(message: (values: Readonly<Record<Name, string>>) => string, name: Name): AroundValue {
+    const parts = styledMessage(message, { [name]: code('') } as Record<Name, StyledValue>)
+
+    return { before: parts.runs.at(0)?.before ?? '', after: parts.after }
+}

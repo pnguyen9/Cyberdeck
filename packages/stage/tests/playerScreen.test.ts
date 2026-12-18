@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { computed, ref, shallowRef } from 'vue'
 import { createStageCatalog, StoryRuntime, type PlayableStory } from '@cyberdeck/core'
 import { playerMessages } from '../src/i18n/playerMessages'
-import { storyMessages } from '../src/i18n/storyMessages'
+import { messagesIn } from '../src/i18n/messages'
 import { usePlayerScreen } from '../src/player/usePlayerScreen'
 import { inScope, stopScopes } from './effectScopes'
 import { storyFromText } from './storyFromText'
@@ -47,7 +47,7 @@ function screenOver(lines: string[] = STORY, options: { isMissingChapters?: bool
         isMissingChapters: () => options.isMissingChapters ?? false,
         endingIdsReached: () => endingIdsReached.value,
         screenMessages: () => options.isFrench === true ? playerMessages.fr : playerMessages.en,
-        endMessages: () => storyMessages.en,
+        endMessages: () => messagesIn('en').story,
     }))
 
     /** Runs a runtime action and shows where it leads, as the playback does. */

@@ -4,7 +4,6 @@ import { useTemplateRef } from 'vue'
 import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale, useMessages } from '../i18n/locale'
 import { mapMessages } from '../i18n/mapMessages'
-import { storyMessages } from '../i18n/storyMessages'
 import { describeInput, isPlainKeyPress, type InputBinding } from '../input/bindings'
 import { applyKeyUse } from '../input/keyUse'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
@@ -19,6 +18,7 @@ import { useMapView } from '../map/useMapView'
 import MapCurves from './MapCurves.vue'
 import MapHeader from './MapHeader.vue'
 import MapPointCard from './MapPointCard.vue'
+import { useStageMessages } from '../i18n/messages'
 
 /**
  * - `ignoresLocks`: an author testing the story plays from any point, `[no going back]` or not.
@@ -39,7 +39,7 @@ const props = defineProps<{
 }>()
 const emit = defineEmits<{ play: [save: SaveData]; close: []; switch: [] }>()
 const text = useMessages(mapMessages)
-const endingsText = useMessages(storyMessages)
+const messages = useStageMessages()
 const locale = useLocale()
 const keyboardLayout = useKeyboardLayout()
 
@@ -87,7 +87,7 @@ const {
 const { mapName, endingsLine, keys, strips, cards } = useMapLabels({
     view: mapView,
     text: () => text.value,
-    endingsText: () => endingsText.value,
+    endingsText: () => messages.value.story,
     keyName: code => describeInput({ type: 'key', code }, locale.value, keyboardLayout.value),
     isEveryPath: () => props.everyPath != null,
     isMac: useSystemFacts().operatingSystem === 'mac',

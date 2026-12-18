@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { computed, ref } from 'vue'
 import { exploreStory, layOutProgressMap, type MapNode, type ProgressMap } from '@cyberdeck/core'
 import { mapMessages } from '../src/i18n/mapMessages'
-import { storyMessages } from '../src/i18n/storyMessages'
+import { messagesIn } from '../src/i18n/messages'
 import type { MapSide } from '../src/map/mapLayout'
 import type { MapPointValue } from '../src/map/mapPoints'
 import { useMapLabels } from '../src/map/useMapLabels'
@@ -38,7 +38,7 @@ function labelsOver(options: { map?: ProgressMap; isMac?: boolean; messages?: ty
             canPlayFrom: () => isPlayable.value,
         },
         text: () => options.messages ?? text,
-        endingsText: () => storyMessages.en,
+        endingsText: () => messagesIn('en').story,
         keyName: code => `<${code}>`,
         isEveryPath: () => isEveryPath.value,
         isMac: options.isMac ?? false,
@@ -54,7 +54,7 @@ describe('the map\'s labels', () => {
         expect(labels.mapName.value).toBe(text.routesExplored)
         isEveryPath.value = true
         expect(labels.mapName.value).toBe(text.everyPath)
-        expect(labels.endingsLine.value).toBe(storyMessages.en.endingsReached(EXPLORED.endingsReached, 1))
+        expect(labels.endingsLine.value).toBe(messagesIn('en').story.endingsReached({ reached: EXPLORED.endingsReached, total: 1 }))
         map.value = { ...EXPLORED, endingsTotal: 0 }
         expect(labels.endingsLine.value).toBeNull()
     })

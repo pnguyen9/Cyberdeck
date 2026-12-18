@@ -1,14 +1,13 @@
 <script setup lang="ts">
 import { useAboutApp } from '../app/aboutApp'
-import { aboutMessages } from '../i18n/aboutMessages'
-import { useMessages } from '../i18n/locale'
+import { useStageMessages } from '../i18n/messages'
 
 /**
  * At the top of an application's first screen, in the page's flow (it covers nothing, and comes
  * first to the keyboard): the offer to reload into a new version once one is online.
  */
 const about = useAboutApp()
-const text = useMessages(aboutMessages)
+const messages = useStageMessages()
 </script>
 
 <template>
@@ -17,18 +16,18 @@ const text = useMessages(aboutMessages)
         class="new-version"
         role="status"
     >
-        <span>{{ text.newVersion(about.name) }}</span>
+        <span>{{ messages.about.newVersion({ name: about.name }) }}</span>
         <span class="new-version-buttons">
             <button
                 class="button primary"
                 type="button"
                 @click="about.newVersion.value?.()"
-            >{{ text.reload }}</button>
+            >{{ messages.about.reload }}</button>
             <button
                 class="button"
                 type="button"
                 @click="about.putOffNewVersion"
-            >{{ text.later }}</button>
+            >{{ messages.about.later }}</button>
         </span>
     </div>
 </template>

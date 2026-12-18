@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { storyLocale, storyMessages } from '../src/i18n/storyMessages'
+import { storyLocale } from '../src/i18n/locale'
+import { messagesIn } from '../src/i18n/messages'
 
 describe("the game's own words", () => {
     it('follow the language of the game, whoever plays it', () => {
@@ -14,10 +15,10 @@ describe("the game's own words", () => {
     })
 
     it('end a French game in French, with its typography', () => {
-        const french = storyMessages[storyLocale({ locale: 'fr' })]
+        const french = messagesIn(storyLocale({ locale: 'fr' })).story
 
         expect(french.theEnd).toBe('Fin.')
-        expect(french.endingsReached(1, 3)).toBe('Fins atteintes : 1 sur 3')
-        expect(storyMessages.en.endingsReached(1, 3)).toBe('Endings reached: 1 of 3')
+        expect(french.endingsReached({ reached: 1, total: 3 })).toBe('Fins atteintes\u00a0: 1 sur 3')
+        expect(messagesIn('en').story.endingsReached({ reached: 1, total: 3 })).toBe('Endings reached: 1 of 3')
     })
 })

@@ -11,7 +11,7 @@ import {
     type StoryRuntime,
 } from '@cyberdeck/core'
 import type { playerMessages } from '../i18n/playerMessages'
-import type { storyMessages } from '../i18n/storyMessages'
+import type { Messages } from '../i18n/messages'
 import type { Playback } from '../playback/usePlayback'
 import type { StyledPart } from '../shared/textRuns'
 import type { BacklogLine } from './useBacklogPanel'
@@ -19,7 +19,7 @@ import type { BacklogLine } from './useBacklogPanel'
 /** The player's messages the screen words: a lock, a page spoken by a character, and a code entered in the log. */
 export type ScreenMessages = Pick<typeof playerMessages.en, 'gameModeLocked' | 'storyLocked' | 'spokenLine' | 'codeEntered'>
 /** The words of the game's end, in the game's language. */
-export type EndMessages = Pick<typeof storyMessages.en, 'theEnd' | 'toBeContinued'>
+export type EndMessages = Pick<Messages['story'], 'theEnd' | 'toBeContinued'>
 
 export interface PlayerScreenDependencies {
     story: () => PlayableStory

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { useAboutApp } from '../app/aboutApp'
-import { aboutMessages } from '../i18n/aboutMessages'
-import { useMessages } from '../i18n/locale'
+import { useStageMessages } from '../i18n/messages'
 
 /**
  * Why a sample's files could not be loaded, inside the shelf's report. A page kept by the service
@@ -15,17 +14,17 @@ defineProps<{
     otherwise: string
 }>()
 const about = useAboutApp()
-const text = useMessages(aboutMessages)
+const messages = useStageMessages()
 </script>
 
 <template>
     <template v-if="about !== null && about.newVersion.value !== null">
-        {{ text.sampleWithNewVersion(sample, about.name) }}
+        {{ messages.about.sampleWithNewVersion({ sample, name: about.name }) }}
         <button
             class="button primary sample-reload"
             type="button"
             @click="about.newVersion.value?.()"
-        >{{ text.reload }}</button>
+        >{{ messages.about.reload }}</button>
     </template>
     <template v-else>{{ otherwise }}</template>
 </template>
