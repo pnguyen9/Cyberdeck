@@ -88,10 +88,6 @@
 [decision: Fight hint = Deep claw marks | Something growling | A trail of bones | A door dented from inside | Muffled bickering | A smell of wet monster]
 [decision: Treasure hint = A glint under the door | The jingle of coins | A painted X | A sign saying NOT TREASURE]
 [decision: Odd hint = Soft music | A smell of soup | A cold draught and a giggle | A doorbell | Cheerful whistling | Total silence]
-[decision: Hint = Deep claw marks | Something growling | A trail of bones | A door dented from inside | Muffled bickering | A smell of wet monster | A glint under the door | The jingle of coins | A painted X | A sign saying NOT TREASURE | Soft music | A smell of soup | A cold draught and a giggle | A doorbell | Cheerful whistling | Total silence]
-[decision: LeftHint = Deep claw marks | Something growling | A trail of bones | A door dented from inside | Muffled bickering | A smell of wet monster | A glint under the door | The jingle of coins | A painted X | A sign saying NOT TREASURE | Soft music | A smell of soup | A cold draught and a giggle | A doorbell | Cheerful whistling | Total silence]
-[decision: AheadHint = Deep claw marks | Something growling | A trail of bones | A door dented from inside | Muffled bickering | A smell of wet monster | A glint under the door | The jingle of coins | A painted X | A sign saying NOT TREASURE | Soft music | A smell of soup | A cold draught and a giggle | A doorbell | Cheerful whistling | Total silence]
-[decision: RightHint = Deep claw marks | Something growling | A trail of bones | A door dented from inside | Muffled bickering | A smell of wet monster | A glint under the door | The jingle of coins | A painted X | A sign saying NOT TREASURE | Soft music | A smell of soup | A cold draught and a giggle | A doorbell | Cheerful whistling | Total silence]
 [decision: Stairs = Down | Up | Boss]
 [decision: Lair = Fight | Crackers | Talk | Bribe | Leave]
 [decision: Foe = Gloop | Rat | Intern | Shroom | Bats | Clerk | Boney | Ghost | Mummy | Imp | Golem | Foreman | Mimic | Whelp | Ember | Fungus | Rattlebones | Goldgrin | Heap | Flint]
@@ -131,6 +127,7 @@
 [counter: Boney's roll = 0]
 
 [list: Prizes]
+[list: Hints]
 [list: Lids = 9 × chest]
 
 [counter: Roll = 0]
@@ -1288,21 +1285,19 @@ Floor {Floor}, the {Place}, again. It hasn't missed you.
 
 # Scene: Doors
 
+[unset: Hints]
 [play: Draw door]
 [set: Left kind = {Kind}]
-[set: LeftHint = {Hint}]
 [play: Draw door]
 [set: Ahead kind = {Kind}]
-[set: AheadHint = {Hint}]
 [play: Draw door]
 [set: Right kind = {Kind}]
-[set: RightHint = {Hint}]
 [dwarf: think]
 [loop]
 [choice: Door]
-> To the left: {LeftHint} = Left
-> Straight ahead: {AheadHint} = Ahead
-> To the right: {RightHint} = Right
+> To the left: {Hints 1} = Left
+> Straight ahead: {Hints 2} = Ahead
+> To the right: {Hints 3} = Right
 > Drink a potion first ({HP} of {Max HP} HP) = Potion [if: Potions > 0 and HP < {Max HP}]
 > Climb your rope back to town = Rope [if: Ropes > 0]
 [if: Door is Potion]
@@ -1326,15 +1321,15 @@ Floor {Floor}, the {Place}, again. It hasn't missed you.
 [if: Pick <= 5]
 [set: Kind = Fight]
 [set: Fight hint = random]
-[set: Hint = {Fight hint}]
+[add: Hints = {Fight hint}]
 [else if: Pick <= 7]
 [set: Kind = Treasure]
 [set: Treasure hint = random]
-[set: Hint = {Treasure hint}]
+[add: Hints = {Treasure hint}]
 [else]
 [set: Kind = Odd]
 [set: Odd hint = random]
-[set: Hint = {Odd hint}]
+[add: Hints = {Odd hint}]
 [end]
 
 # Scene: Room
