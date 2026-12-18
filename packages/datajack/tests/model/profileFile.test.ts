@@ -247,7 +247,7 @@ describe('profile files refuse, worded for players', () => {
 
         expect(describeError(error, 'en')).toBe('Couldn’t install The Letter from this file: This file isn’t a ZIP archive')
         expect(describeError(error, 'fr')).toBe(
-            'Impossible d’installer le jeu The Letter de ce fichier : Ce fichier n’est pas une archive ZIP',
+            'Impossible d’installer le jeu The Letter depuis ce fichier : Ce fichier n’est pas une archive ZIP',
         )
     })
 

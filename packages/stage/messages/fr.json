@@ -225,7 +225,7 @@
     "player.numberUnderstood": "Interprété comme {shown}",
     "player.numberDigitsOnly": "Des chiffres seulement, avec une virgule ou un point pour les décimales",
     "player.numberDecimals": "{decimals, plural, =0 {Des nombres entiers seulement} one {Au plus # décimale} other {Au plus # décimales}}",
-    "player.takenWhenTimeRunsOut": "{option}, choisie pour vous si le temps s’écoule",
+    "player.takenWhenTimeRunsOut": "{option}, choisie pour vous quand le temps est écoulé",
     "player.gaugeNumbers": "{held} sur {maximum}",
     "player.gaugePercent": "{percent, number}\u00a0%",
     "player.fullscreenUnavailable": "Le plein écran n’est pas disponible ici.",

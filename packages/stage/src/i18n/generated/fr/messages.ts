@@ -268,7 +268,7 @@ export const messages: Messages = {
         numberUnderstood: (parameters) => "Interprété comme " + String(parameters.shown),
         numberDigitsOnly: "Des chiffres seulement, avec une virgule ou un point pour les décimales",
         numberDecimals: (parameters) => plural(cardinal, parameters.decimals, [["=0", "Des nombres entiers seulement"], ["one", "Au plus " + numbers.format(parameters.decimals) + " décimale"]], "Au plus " + numbers.format(parameters.decimals) + " décimales"),
-        takenWhenTimeRunsOut: (parameters) => String(parameters.option) + ", choisie pour vous si le temps s’écoule",
+        takenWhenTimeRunsOut: (parameters) => String(parameters.option) + ", choisie pour vous quand le temps est écoulé",
         gaugeNumbers: (parameters) => String(parameters.held) + " sur " + String(parameters.maximum),
         gaugePercent: (parameters) => numbers.format(parameters.percent) + " %",
         fullscreenUnavailable: "Le plein écran n’est pas disponible ici.",
