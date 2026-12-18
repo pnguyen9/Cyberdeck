@@ -1,6 +1,7 @@
 import { computed, type ComputedRef } from 'vue'
 import {
     countedEndingCount,
+    nameOf,
     normalizeName,
     RESERVED_STYLE_NAMES,
     styleClassName,
@@ -251,9 +252,7 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
                 case 'choice':
                     return { stopIndex: entry.stopIndex, speaker: null, text: entry.optionText, styles: [], isChoice: true }
                 case 'code': {
-                    const name = story().project.decisions.find(decision => decision.id === entry.ask.decisionId)?.name ?? '?'
-
-                    const text = dependencies.screenMessages().codeEntered(name, entry.isRight)
+                    const text = dependencies.screenMessages().codeEntered(nameOf(story().project.decisions, entry.ask.decisionId), entry.isRight)
 
                     return { stopIndex: entry.stopIndex, speaker: null, text, styles: [], isChoice: true }
                 }

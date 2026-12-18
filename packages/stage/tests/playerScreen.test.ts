@@ -149,6 +149,6 @@ describe('the player\'s screen', () => {
             ['Vault door: code entered, wrong', true],
         ])
         french.move(() => french.runtime.answerCode('swordfish'))
-        expect(french.screen.logLines()[0]?.text).toBe('Vault door\u00a0: code saisi, juste')
+        expect(french.screen.logLines()[0]?.text).toBe('Vault door\u00a0: bon code saisi')
     })
 })

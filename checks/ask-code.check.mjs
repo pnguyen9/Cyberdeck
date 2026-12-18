@@ -1,4 +1,5 @@
-// A code asked of the player: the field takes a code pasted in, up to 64 characters, refuses an empty one,
+// A code asked of the player: the field takes a code pasted in, up to 64 characters with spaces around
+// them, and says when it is longer; it puts no capital first and corrects nothing; it refuses an empty one,
 // a wrong code lets the story's loop ask again, a right one opens the door whatever its case and spaces,
 // and the log says a code was entered and whether it was right, never what was typed.
 import { createProjectWithStory, pause, pickOption, shownStep } from './harness.mjs'
@@ -21,9 +22,18 @@ The end.`
 
 const field = page => page.evaluate(`[
     document.querySelector('.viewport .ask-label')?.textContent.trim(),
-    document.querySelector('.viewport #asked-code')?.maxLength,
     document.querySelector('.viewport .ask-button')?.disabled,
+    ['autocapitalize', 'autocorrect', 'spellcheck'].map(name => document.querySelector('.viewport #asked-code')?.getAttribute(name)),
 ]`)
+const pasted = async (page, code) => {
+    await page.setValue('.viewport #asked-code', code)
+    await pause(150)
+    return page.evaluate(`[
+    document.querySelector('.viewport #asked-code').value.trim().length,
+    document.querySelector('.viewport .ask-button').disabled,
+    document.querySelector('.viewport .ask-note')?.textContent.trim() ?? null,
+]`)
+}
 
 async function enterCode(page, typed) {
     await page.evaluate(`document.querySelector('.viewport #asked-code').focus()`)
@@ -43,12 +53,20 @@ export default async function check(page, { url }) {
     await page.clickButton('Preview ▶', '.button')
     await page.waitFor('.viewport #asked-code')
     await pause(500)
-    page.check('the field bears the code\'s name, takes 64 characters, and nothing typed cannot be given', await field(page), [
+    page.check('the field bears the code\'s name, nothing typed cannot be given, and it changes nothing typed', await field(page), [
         'Vault door',
-        64,
         true,
+        ['off', 'off', 'false'],
     ])
     await page.screenshot('asked')
+    page.check('a code of 64 characters pasted with spaces around it is taken whole', await pasted(page, ` ${'x'.repeat(64)} `), [64, false, null])
+    page.check('a longer one is refused, saying why', await pasted(page, 'x'.repeat(65)), [
+        65,
+        true,
+        'Too long: a code has 64 characters at most',
+    ])
+    await page.setValue('.viewport #asked-code', '')
+    await pause(150)
     await enterCode(page, 'salmon')
     page.check('a wrong code plays the story\'s wrong branch', await shownStep(page), 'Nothing happens.')
     await page.press(' ')

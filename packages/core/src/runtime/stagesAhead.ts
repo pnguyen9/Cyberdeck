@@ -3,7 +3,7 @@ import type { StageState } from './stageState'
 import { StoryRuntime } from './storyRuntime'
 import type { RuntimeState } from './runtimeState'
 import { required } from '../shared/required'
-import { codesLeadingEachWay } from '../format/codes'
+import { movesFrom, takeMove } from './stopMoves'
 
 /** How far ahead the player looks: stops in all, every option of a choice sharing them. */
 const STOPS_AHEAD = 12
@@ -11,7 +11,8 @@ const STOPS_AHEAD = 12
 /**
  * The stages of the next stops after the one `state` is at, nearest first, following every option
  * of a choice. The player prepares their pictures, so that each shows the moment it is needed. Names
- * and numbers asked are taken as proposed; a code is followed typed right and wrong. A path looks no further than a grid or the end.
+ * and numbers asked are taken as proposed; a code is followed typed right and wrong. A path looks no
+ * further than a grid or the end.
  */
 export function stagesAhead(
     story: PlayableStory,
@@ -35,13 +36,13 @@ export function stagesAhead(
         const step = runtime.snapshot.step
         const moved: StoryRuntime[] = []
 
-        if (step.type === 'choice') {
+        if (step.type === 'choice' || step.type === 'askCode') {
             const here = runtime.exportState()
 
-            for (const option of step.choice.options) {
+            for (const move of movesFrom(step)) {
                 const branched = runtimeAt(here, runtime.memoryIds)
 
-                branched.choose(option.id)
+                takeMove(branched, move)
                 moved.push(branched)
             }
         } else if (step.type === 'page') {
@@ -53,15 +54,6 @@ export function stagesAhead(
         } else if (step.type === 'askNumber') {
             runtime.answerNumber(null)
             moved.push(runtime)
-        } else if (step.type === 'askCode') {
-            const here = runtime.exportState()
-
-            for (const typed of Object.values(codesLeadingEachWay(step.ask))) {
-                const answered = runtimeAt(here, runtime.memoryIds)
-
-                answered.answerCode(typed)
-                moved.push(answered)
-            }
         }
         queue.push(...moved)
         stages.push(...moved.map(reached => reached.snapshot.stage))

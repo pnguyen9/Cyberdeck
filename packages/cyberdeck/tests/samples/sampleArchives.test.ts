@@ -30,8 +30,8 @@ describe('the samples built', () => {
 
             expect(archive.manifest.project.name).toBe(sample.name)
             expect(archive.chapters.length).toBeGreaterThan(0)
-            // Rock, paper, scissors is the one sample without a cover.
-            expect(built.cover === null).toBe(sample.id === 'rock-paper-scissors')
+            // Rock, paper, scissors and Riddles are the samples without a cover.
+            expect(built.cover === null).toBe(['rock-paper-scissors', 'riddles'].includes(sample.id))
         }
     }, 120_000)
 })

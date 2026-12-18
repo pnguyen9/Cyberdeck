@@ -51,6 +51,14 @@ describe('a code typed by the player', () => {
         expect(['sword-fish', 'sword', '', '   '].map(typed => isRightCode(typed, ask))).toEqual([false, false, false, false])
     })
 
+    it('matches whatever the typography: apostrophes, quotes, dashes and joined letters', () => {
+        expect(isRightCode('l’écho', { answers: ['l\'echo'] })).toBe(true)
+        expect(isRightCode('Cœur', { answers: ['coeur'] })).toBe(true)
+        expect(isRightCode('« Ex æquo »', { answers: ['"ex aequo"'] })).toBe(true)
+        expect(isRightCode('Straße', { answers: ['strasse'] })).toBe(true)
+        expect(isRightCode('cœur', { answers: ['coeur'], exact: true })).toBe(false)
+    })
+
     it('matches exactly when told, only the spaces around it left out', () => {
         const exact = { answers: ['aGVsbG8gd29ybGQ='], exact: true as const }
 
@@ -102,6 +110,15 @@ describe('a code asked for', () => {
         expect(JSON.stringify(entries.filter(entry => entry.type === 'code'))).not.toContain('salmon')
     })
 
+    it('keeps in the log whether the code was right, whatever the story gives its decision before the next stop', () => {
+        const story = storyFromText(['[ask code: Vault door = swordfish]', '[set: Vault door = wrong]', 'Done.'])
+        const runtime = started(story)
+
+        runtime.answerCode('swordfish')
+        runtime.next()
+        expect(runtime.backlog().map(entry => entry.type === 'code' ? `code ${String(entry.isRight)}` : entry.type)).toEqual(['code true', 'page'])
+    })
+
     it('writes back as written, its answers and exact included, and needs Datajack 3.13', () => {
         const story = storyFromText(['[ask code: Pass = aGVsbG8= , exact]', '[ask code: Riddle = An echo | echo]', 'Done.'])
         const written = exportText(story.project, story.chapters, { declareDecisions: true })
@@ -134,6 +151,7 @@ describe('the import of a code', () => {
         expect(problemsOf(['[ask code: Vault door]', 'Hi.'])).toEqual(['codeWithoutAnswer Vault door'])
         expect(problemsOf(['[ask code: Vault door = | ]', 'Hi.'])).toEqual(['codeWithoutAnswer Vault door'])
         expect(problemsOf([`[ask code: Pass = ${'x'.repeat(65)}]`, 'Hi.'])).toEqual([`codeTooLong ${'x'.repeat(65)}`])
+        expect(problemsOf([`[ask code: Pass = ${'🗝'.repeat(64)}]`, 'Hi.'])).toEqual([])
         expect(problemsOf(['[ask code: = swordfish]', 'Hi.'])).toEqual(['invalidAskCode = swordfish'])
     })
 

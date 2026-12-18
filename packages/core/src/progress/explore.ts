@@ -3,6 +3,7 @@ import type { PlayableStory } from '../runtime/playableStory'
 import { makesMapPoints } from '../runtime/stageState'
 import type { StoryRuntime } from '../runtime/storyRuntime'
 import type { RuntimeState } from '../runtime/runtimeState'
+import { movesFrom, takeMove, type StopMove } from '../runtime/stopMoves'
 import { toSave } from '../saves/saveData'
 import { findGuidedPath } from './guidedSearch'
 import { branchFrom, EXPLORED_AT, playToNextStop, startedRuntime, stateKeyOf, type ExploringMemory, type StopBudget } from './playing'
@@ -47,7 +48,10 @@ type Repeats = ReadonlyMap<string, { times: number; scope: string }>
  * choice at most, combining only the values that matter ahead. Pages are read on, and names and
  * numbers asked for are left to what is proposed. A grid of picture buttons ends a path, since it is
  * a board to play, not a choice to map. A part played as a game, `[game mode]`, makes no points: its
- * options are explored all the same, and the paths out of it are linked to the choice before it.
+ * options are explored all the same, and the paths out of it are linked to the choice before it. A
+ * code makes no point either: it is followed typed right and typed wrong, each state it is asked in
+ * once, so that a riddle retried in a loop ends, and the paths out of it are linked to the choice
+ * before it.
  *
  * A choice or an ending still missing is then searched for, starting from the paths nearest to the
  * values that open it, and its way is drawn. `isWhole` is false when some choice or ending is not on
@@ -157,12 +161,13 @@ export function exploreStory(
             continue
         }
 
-        if (step.type !== 'choice') {
+        if (step.type !== 'choice' && step.type !== 'askCode') {
             continue
         }
+        const questionId = step.type === 'choice' ? step.choice.id : step.ask.id
         const state = runtime.exportState()
-        const here = reached(state, step.choice.id, repeats)
-        const stateKey = `${here.pointKey} ${stateKeyOf(story, state, step.choice.id)}`
+        const here = reached(state, questionId, repeats)
+        const stateKey = `${here.pointKey} ${stateKeyOf(story, state, questionId)}`
         const statesHere = statesByChoice.get(here.pointKey) ?? 0
         const isNewState = !exploredStates.has(stateKey) && statesHere < STATES_PER_CHOICE
 
@@ -174,14 +179,18 @@ export function exploreStory(
         if (exploredStates.size > MAXIMUM_STATES) {
             break
         }
-        const branch = (optionId: string, from: PendingOption | null) =>
-            queue.push({ runtime: branchFrom(story, memory, runtime, state, optionId, budget), arrivedBy: from, repeats: here.repeats })
+        // A code asked again by a loop, a riddle retried, starts no new round: only choices count them.
+        const repeatsOn = step.type === 'choice' ? here.repeats : repeats
+        const branch = (move: StopMove, from: PendingOption | null) =>
+            queue.push({ runtime: branchFrom(story, memory, runtime, state, move, budget), arrivedBy: from, repeats: repeatsOn })
 
-        if (!makesMapPoints(runtime.snapshot.stage)) {
-            gameChoiceIds.add(step.choice.id)
+        if (step.type === 'askCode' || !makesMapPoints(runtime.snapshot.stage)) {
+            if (step.type === 'choice') {
+                gameChoiceIds.add(step.choice.id)
+            }
 
             if (isNewState) {
-                step.choice.options.forEach(option => branch(option.id, arrivedBy))
+                movesFrom(step).forEach(move => branch(move, arrivedBy))
             }
             continue
         }
@@ -191,7 +200,7 @@ export function exploreStory(
         link(arrivedBy, { type: 'point', key: pointKey })
 
         if (isNewState) {
-            step.choice.options.forEach(option => branch(option.id, { pointKey, optionId: option.id }))
+            step.choice.options.forEach(option => branch({ type: 'option', optionId: option.id }, { pointKey, optionId: option.id }))
         }
     }
 
@@ -211,10 +220,10 @@ export function exploreStory(
         if (now() > searchEndsAt) {
             break
         }
-        const optionIds = findGuidedPath(story, target.id, memory)
+        const moves = findGuidedPath(story, target.id, memory)
 
-        if (optionIds !== null) {
-            drawPath(optionIds)
+        if (moves !== null) {
+            drawPath(moves)
         }
     }
     // Whole, for the author, when every choice and every ending of the story is on the map.
@@ -222,14 +231,14 @@ export function exploreStory(
 
     return { progress: { ...emptyProgress(story), points: [...points.values()], endingIds }, isWhole }
 
-    /** A way found, played from the start and drawn as the exploration draws. */
-    function drawPath(optionIds: readonly string[]) {
+    /** A way found, played from the start and drawn as the exploration draws. A code on it, typed right or wrong as the way needs, is no point. */
+    function drawPath(moves: readonly StopMove[]) {
         const runtime = startedRuntime(story, memory)
         const drawing: StopBudget = { stops: STOPS_TO_DRAW_A_PATH }
         let arrivedBy: PendingOption | null = null
         let repeats: Repeats = new Map()
 
-        for (const optionId of [...optionIds, null]) {
+        for (const move of [...moves, null]) {
             playToNextStop(runtime, drawing)
             const step = runtime.snapshot.step
 
@@ -238,11 +247,11 @@ export function exploreStory(
                 return
             }
 
-            if (step.type !== 'choice') {
+            if (step.type !== 'choice' && step.type !== 'askCode') {
                 return
             }
 
-            if (makesMapPoints(runtime.snapshot.stage)) {
+            if (step.type === 'choice' && makesMapPoints(runtime.snapshot.stage)) {
                 const state = runtime.exportState()
                 const here = reached(state, step.choice.id, repeats)
                 const pointKey = here.pointKey
@@ -250,13 +259,13 @@ export function exploreStory(
                 repeats = here.repeats
                 recordPoint(state, step.choice.id, pointKey, step.choice.options)
                 link(arrivedBy, { type: 'point', key: pointKey })
-                arrivedBy = optionId === null ? null : { pointKey, optionId }
+                arrivedBy = move?.type !== 'option' ? null : { pointKey, optionId: move.optionId }
             }
 
-            if (optionId === null) {
+            if (move === null) {
                 return
             }
-            runtime.choose(optionId)
+            takeMove(runtime, move)
         }
     }
 }

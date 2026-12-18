@@ -8,6 +8,8 @@ export interface Stop {
     snapshot: PlayerSnapshot
     chapterIndex: number
     frames: Frame[]
+    /** At a code, once given: whether it was right. What was typed is kept nowhere. */
+    isCodeRight?: boolean
 }
 
 /**
@@ -40,6 +42,15 @@ export class RuntimeHistory {
 
         if (this.stops.length > MAXIMUM_HISTORY_LENGTH) {
             this.stops.shift()
+        }
+    }
+
+    /** Notes whether the code asked at the current stop was typed right, for the backlog to say. */
+    answerCode(isRight: boolean) {
+        const current = this.stops.at(-1)
+
+        if (current !== undefined) {
+            current.isCodeRight = isRight
         }
     }
 
@@ -82,10 +93,8 @@ export class RuntimeHistory {
                 return option === undefined ? [] : [{ type: 'choice', choice: step.choice, optionText: option.text, stopIndex }]
             }
 
-            if (step.type === 'askCode') {
-                const held = this.stops[stopIndex + 1]?.snapshot.decisions[step.ask.decisionId] ?? []
-
-                return [{ type: 'code', ask: step.ask, isRight: held.includes(step.ask.rightValueId), stopIndex }]
+            if (step.type === 'askCode' && stop.isCodeRight !== undefined) {
+                return [{ type: 'code', ask: step.ask, isRight: stop.isCodeRight, stopIndex }]
             }
             return []
         })

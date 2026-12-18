@@ -1,7 +1,7 @@
-import { codesLeadingEachWay } from '../format/codes'
 import type { PlayableStory } from '../runtime/playableStory'
 import { StoryRuntime } from '../runtime/storyRuntime'
 import type { RuntimeState } from '../runtime/runtimeState'
+import { takeMove, type StopMove } from '../runtime/stopMoves'
 import { savedValues } from '../saves/saveData'
 import { pointKeyOf } from './progress'
 import { decisionsTestedFrom } from './testedValues'
@@ -30,8 +30,8 @@ export function startedRuntime(story: PlayableStory, memory: ExploringMemory): S
 }
 
 /**
- * Plays on to the next choice, end or grid: pages read on, names and numbers asked left to what is
- * proposed, codes typed right.
+ * Plays on to the next choice, code, end or grid: pages read on, names and numbers asked left to what
+ * is proposed. A code leads two ways, so the walk branches there as at a choice.
  */
 export function playToNextStop(runtime: StoryRuntime, budget: StopBudget) {
     for (let step = runtime.snapshot.step; budget.stops > 0; step = runtime.snapshot.step) {
@@ -41,8 +41,6 @@ export function playToNextStop(runtime: StoryRuntime, budget: StopBudget) {
             runtime.answerNumber(null)
         } else if (step.type === 'ask') {
             runtime.answer('')
-        } else if (step.type === 'askCode') {
-            runtime.answerCode(codesLeadingEachWay(step.ask).right)
         } else {
             return
         }
@@ -50,25 +48,25 @@ export function playToNextStop(runtime: StoryRuntime, budget: StopBudget) {
     }
 }
 
-/** A path going on from a choice by one of its options, remembering what the path so far gained. */
+/** A path going on from a choice by one of its options, or from a code typed right or wrong, remembering what the path so far gained. */
 export function branchFrom(
     story: PlayableStory,
     memory: ExploringMemory,
     runtime: StoryRuntime,
     state: RuntimeState,
-    optionId: string,
+    move: StopMove,
     budget: StopBudget,
 ): StoryRuntime {
     const branched = new StoryRuntime(story)
 
     branched.useMemory({ memoryIds: [...new Set([...memory.memoryIds, ...runtime.memoryIds])], endingIds: memory.endingIds })
     branched.restoreState(state)
-    branched.choose(optionId)
+    takeMove(branched, move)
     budget.stops--
     return branched
 }
 
-/** The state a choice is reached in, by the values that may still change what follows: each explored once. */
-export function stateKeyOf(story: PlayableStory, state: RuntimeState, choiceId: string): string {
-    return pointKeyOf(choiceId, { ...savedValues(story, state), page: state.page }, decisionsTestedFrom(story, choiceId))
+/** The state a choice or a code is reached in, by the values that may still change what follows: each explored once. */
+export function stateKeyOf(story: PlayableStory, state: RuntimeState, questionId: string): string {
+    return pointKeyOf(questionId, { ...savedValues(story, state), page: state.page }, decisionsTestedFrom(story, questionId))
 }

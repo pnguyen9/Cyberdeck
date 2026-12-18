@@ -401,6 +401,8 @@ export class StoryRuntime {
         this.isReplaying = false
         const { decisionId, rightValueId, wrongValueId } = step.ask
         const isRight = isRightCode(typed, step.ask)
+
+        this.history.answerCode(isRight)
         const cleared = this.values.undecide(this.currentSnapshot, decisionId, isRight ? wrongValueId : rightValueId)
 
         this.currentSnapshot = this.values.decide(cleared, decisionId, isRight ? rightValueId : wrongValueId)

@@ -3,6 +3,7 @@ import { flattenStoredNodes } from '../format/storyNodes'
 import type { PlayableStory } from '../runtime/playableStory'
 import type { StoryRuntime } from '../runtime/storyRuntime'
 import type { RuntimeState } from '../runtime/runtimeState'
+import { movesFrom, type StopMove } from '../runtime/stopMoves'
 import { branchFrom, playToNextStop, startedRuntime, stateKeyOf, type ExploringMemory, type StopBudget } from './playing'
 import { required } from '../shared/required'
 
@@ -25,7 +26,7 @@ export function findGuidedPath(
     story: PlayableStory,
     targetNodeId: string,
     memory: ExploringMemory = { memoryIds: [], endingIds: [] },
-): string[] | null {
+): StopMove[] | null {
     const requirements = requirementsOf(story, targetNodeId)
     const target = story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)).find(node => node.id === targetNodeId)
 
@@ -43,38 +44,38 @@ export function findGuidedPath(
     const scoreOf = (state: RuntimeState) => requirements.reduce((score, requirement) => score + nearness(requirement, state), 0)
 
     const explored = new Set<string>()
-    let waiting: { runtime: StoryRuntime; optionIds: string[]; score: number }[] = [
-        { runtime: startedRuntime(story, memory), optionIds: [], score: 0 },
+    let waiting: { runtime: StoryRuntime; moves: StopMove[]; score: number }[] = [
+        { runtime: startedRuntime(story, memory), moves: [], score: 0 },
     ]
 
     try {
         while (waiting.length > 0 && budget.stops > 0) {
             // The most promising path comes first. Of two alike, the shorter one does.
-            waiting.sort((first, second) => second.score - first.score || first.optionIds.length - second.optionIds.length)
-            const { runtime, optionIds } = required(waiting.shift())
+            waiting.sort((first, second) => second.score - first.score || first.moves.length - second.moves.length)
+            const { runtime, moves } = required(waiting.shift())
 
             playToNextStop(runtime, budget)
 
             if (isTarget(runtime)) {
-                return optionIds
+                return moves
             }
             const step = runtime.snapshot.step
 
-            if (step.type !== 'choice') {
+            if (step.type !== 'choice' && step.type !== 'askCode') {
                 continue
             }
             const state = runtime.exportState()
-            const key = stateKeyOf(story, state, step.choice.id)
+            const key = stateKeyOf(story, state, step.type === 'choice' ? step.choice.id : step.ask.id)
 
             if (explored.has(key)) {
                 continue
             }
             explored.add(key)
 
-            for (const option of step.choice.options) {
-                const branch = branchFrom(story, memory, runtime, state, option.id, budget)
+            for (const move of movesFrom(step)) {
+                const branch = branchFrom(story, memory, runtime, state, move, budget)
 
-                waiting.push({ runtime: branch, optionIds: [...optionIds, option.id], score: scoreOf(branch.exportState()) })
+                waiting.push({ runtime: branch, moves: [...moves, move], score: scoreOf(branch.exportState()) })
             }
 
             // Only the most promising paths are kept waiting: a story of many choices has too many.

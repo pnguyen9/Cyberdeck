@@ -1,9 +1,14 @@
 import { computed, ref, type ComputedRef, type Ref } from 'vue'
-import type { Decision, PlayerStep } from '@cyberdeck/core'
+import { codeLength, MAXIMUM_CODE_LENGTH, nameOf, type Decision, type PlayerStep } from '@cyberdeck/core'
+import type { playerMessages } from '../i18n/playerMessages'
+
+/** The player's messages that word the code asked. */
+export type AskedCodeMessages = Pick<typeof playerMessages.en, 'codeTooLong'>
 
 export interface AskedCodeDependencies {
     step: () => PlayerStep
     decisions: () => readonly Decision[]
+    messages: () => AskedCodeMessages
     /** Gives the story the code typed, which it finds right or wrong. */
     answer: (typed: string) => void
 }
@@ -18,24 +23,28 @@ export interface AskedCodeQuestion {
     readonly askedCode: ComputedRef<AskedCode | null>
     /** The field's text. */
     readonly typedCode: Ref<string>
-    /** Whether something is typed: a code is never given empty. */
+    /** Under the field: why the code typed cannot be given, null while it can or nothing is typed. */
+    readonly typedCodeNote: ComputedRef<string | null>
+    /** Whether a code is typed, not longer than a code may be: a code is never given empty. */
     readonly isTypedCodeTaken: ComputedRef<boolean>
     /** Gives the code typed, once there is one, and empties the field for the next question. */
     answerCode: () => void
 }
 
-/** A code the story asks the player for, `[ask code: …]`, typed or pasted in a field. */
+/**
+ * A code the story asks the player for, `[ask code: …]`, typed or pasted in a field. Its length is
+ * counted as the import counts the answers: in characters, the spaces around it left out.
+ */
 export function useAskedCode(dependencies: AskedCodeDependencies): AskedCodeQuestion {
     const askedCode = computed((): AskedCode | null => {
         const step = dependencies.step()
 
-        if (step.type !== 'askCode') {
-            return null
-        }
-        return { name: dependencies.decisions().find(candidate => candidate.id === step.ask.decisionId)?.name ?? '?' }
+        return step.type === 'askCode' ? { name: nameOf(dependencies.decisions(), step.ask.decisionId) } : null
     })
     const typedCode = ref('')
-    const isTypedCodeTaken = computed(() => typedCode.value.trim() !== '')
+    const isTooLong = computed(() => codeLength(typedCode.value) > MAXIMUM_CODE_LENGTH)
+    const typedCodeNote = computed(() => isTooLong.value ? dependencies.messages().codeTooLong(MAXIMUM_CODE_LENGTH) : null)
+    const isTypedCodeTaken = computed(() => typedCode.value.trim() !== '' && !isTooLong.value)
 
     function answerCode() {
         if (askedCode.value === null || !isTypedCodeTaken.value) {
@@ -47,5 +56,5 @@ export function useAskedCode(dependencies: AskedCodeDependencies): AskedCodeQues
         dependencies.answer(typed)
     }
 
-    return { askedCode, typedCode, isTypedCodeTaken, answerCode }
+    return { askedCode, typedCode, typedCodeNote, isTypedCodeTaken, answerCode }
 }

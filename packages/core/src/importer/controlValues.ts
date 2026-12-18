@@ -1,5 +1,5 @@
 import { isAskableName, MAXIMUM_ASKED_NAME_LENGTH } from '../format/textValues'
-import { MAXIMUM_CODE_LENGTH } from '../format/codes'
+import { codeLength, MAXIMUM_CODE_LENGTH } from '../format/codes'
 import { required } from '../shared/required'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
 import { readAddition, readAskNumber, readAssignment, readGauge } from './readControl'
@@ -127,7 +127,7 @@ function readAskedCode({ directive, text, line }: WrittenControl, context: Contr
         context.addProblem('error', 'codeWithoutAnswer', line, decision)
     }
 
-    for (const answer of answers.filter(candidate => Array.from(candidate).length > MAXIMUM_CODE_LENGTH)) {
+    for (const answer of answers.filter(candidate => codeLength(candidate) > MAXIMUM_CODE_LENGTH)) {
         context.addProblem('error', 'codeTooLong', line, answer)
     }
     context.addNodeAfterStage({ type: 'askCode', sourceLine: line, decision, answers, exact: exactEnd !== null })

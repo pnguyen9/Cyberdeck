@@ -169,9 +169,10 @@ export function usePlayerGame(
         messages: () => text.value,
         answer: units => decide(() => runtime.answerNumber(units)),
     })
-    const { askedCode, typedCode, isTypedCodeTaken, answerCode } = useAskedCode({
+    const { askedCode, typedCode, typedCodeNote, isTypedCodeTaken, answerCode } = useAskedCode({
         step: () => snapshot.value.step,
         decisions: () => props.story.project.decisions,
+        messages: () => text.value,
         answer: typed => decide(() => runtime.answerCode(typed)),
     })
     /** The line of the end screen telling how many endings were reached, for a story that has endings. */
@@ -190,7 +191,7 @@ export function usePlayerGame(
     return {
         text, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice, showNotice,
         saves, grid, asked, typedName, answer, askedNumber, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken, answerNumber,
-        askedCode, typedCode, isTypedCodeTaken, answerCode, endingsLine,
+        askedCode, typedCode, typedCodeNote, isTypedCodeTaken, answerCode, endingsLine,
     }
 }
 

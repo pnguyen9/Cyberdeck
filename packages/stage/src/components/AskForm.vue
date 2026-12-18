@@ -10,6 +10,8 @@ const props = withDefaults(defineProps<{
     maxlength: number
     /** The keyboard a phone shows for the field, when not the letters'. */
     inputmode?: 'decimal' | null
+    /** Whether the field takes a code, kept as typed: no capital put first, no word corrected or underlined. */
+    isVerbatim?: boolean
     /** The bounds of a number, shown under its name. Empty for none. */
     bounds?: string
     /** What the field says of the typed value, read out as it changes. Null for none. */
@@ -17,7 +19,7 @@ const props = withDefaults(defineProps<{
     /** Whether the typed value can be confirmed. */
     isTaken?: boolean
     confirmLabel: string
-}>(), { inputmode: null, bounds: '', note: null, isTaken: true })
+}>(), { inputmode: null, isVerbatim: false, bounds: '', note: null, isTaken: true })
 const emit = defineEmits<{ answer: [] }>()
 const typed = defineModel<string>({ required: true })
 
@@ -51,6 +53,9 @@ watch(field, input => input?.focus())
             type="text"
             :inputmode="inputmode ?? undefined"
             autocomplete="off"
+            :autocapitalize="isVerbatim ? 'off' : undefined"
+            :autocorrect="isVerbatim ? 'off' : undefined"
+            :spellcheck="isVerbatim ? false : undefined"
             :maxlength="maxlength"
             :placeholder="placeholder"
             :aria-describedby="note === null ? undefined : noteId"

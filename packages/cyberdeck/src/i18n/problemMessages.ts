@@ -232,7 +232,7 @@ const fr: ProblemMessages = {
             ? `${counter} ne compte qu’en nombres entiers, or ${value} a des décimales. Déclarez-le avec le nombre de décimales voulu, [counter: ${counter} = 0.00] pour des centièmes.`
             : `${counter} est déclaré avec ${kept} ${kept === '1' ? 'décimale' : 'décimales'}, or ${value} en a davantage.`
     },
-    invalidAskCode: subject => `${subject === '' ? '[ask code: …]' : quoted(subject)} doit s’écrire ainsi\u00a0: Porte du coffre = espadon | espa don, soit le nom du code puis, après =, les réponses justes, séparées par |. Ajoutez , exact à la fin si la casse, les accents et les espaces doivent correspondre.`,
+    invalidAskCode: subject => `${subject === '' ? '[ask code: …]' : quoted(subject)} doit s’écrire ainsi\u00a0: Porte du coffre = sésame | sesame, soit le nom du code puis, après =, les réponses justes, séparées par |. Ajoutez , exact à la fin si la casse, les accents et les espaces doivent correspondre.`,
     codeWithoutAnswer: subject => `Le code ${subject} n’a pas de réponse\u00a0: écrivez après = les réponses justes, séparées par |, comme dans [ask code: ${subject} = espadon].`,
     codeTooLong: subject => `${quoted(subject)} dépasse les ${String(MAXIMUM_CODE_LENGTH)} caractères qu’un joueur peut saisir\u00a0: personne ne pourrait l’entrer.`,
     codeNeverAsked: subject => `${subject} est testé comme un code, right ou wrong, mais aucun [ask code: ${subject} = …] ne le demande.`,

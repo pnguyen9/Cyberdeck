@@ -2,7 +2,7 @@
 import { useTemplateRef } from 'vue'
 import type { LanguageChoice } from '../i18n/locale'
 import type { PlayerSettings } from '../settings/playerSettings'
-import { MAXIMUM_ASKED_NAME_LENGTH, MAXIMUM_CODE_LENGTH, type PlayableStory, type SaveData } from '@cyberdeck/core'
+import { CODE_FIELD_LENGTH, MAXIMUM_ASKED_NAME_LENGTH, type PlayableStory, type SaveData } from '@cyberdeck/core'
 import type { SaveStore } from '../shared/saveStore'
 import type { SettingsOwner } from '../player/playerOptions'
 import { usePlayer } from '../player/usePlayer'
@@ -71,7 +71,8 @@ const { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler,
     },
 })
 // A template unwraps refs only at the top level: each group's refs are taken out of it, and its commands are called through it.
-const { text, panels, notice, endingsLine, typedName, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken, typedCode, isTypedCodeTaken } = game
+const { text, panels, notice, endingsLine, typedName, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken } = game
+const { typedCode, typedCodeNote, isTypedCodeTaken } = game
 const { catalog, remembered } = game.session
 const { openPanel, isStateShown } = panels
 const {
@@ -242,7 +243,9 @@ const {
                 field-id="asked-code"
                 :label="askedCode.name"
                 :placeholder="text.codePlaceholder"
-                :maxlength="MAXIMUM_CODE_LENGTH"
+                :maxlength="CODE_FIELD_LENGTH"
+                is-verbatim
+                :note="typedCodeNote"
                 :is-taken="isTypedCodeTaken"
                 :confirm-label="text.confirmName"
                 @answer="game.answerCode"

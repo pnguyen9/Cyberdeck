@@ -4,7 +4,7 @@ import { StoryRuntime } from './storyRuntime'
 import type { RuntimeState } from './runtimeState'
 import { nodeIdOf } from './playerSnapshot'
 import { required } from '../shared/required'
-import { codesLeadingEachWay } from '../format/codes'
+import { movesFrom, takeMove } from './stopMoves'
 
 /** Stops visited in all before the search gives up: deep enough for any story, quick enough for a click. */
 const MAXIMUM_STOPS = 50_000
@@ -21,8 +21,8 @@ export interface FoundPath {
  * stage then shows what a player would see there. Paths are tried breadth first, each choice reached
  * with given values of the decisions and counters conditions test being explored once, so that loops
  * end, and a loop counting up for ever does not hide the way out. A code is a choice of two: typed
- * right, or wrong. Each option goes on from the state at its choice, so that the
- * story is played once, not again for every option. Null when no path reaches the node.
+ * right, or wrong. Each option goes on from the state at its choice, so that the story is played
+ * once, not again for every option. Null when no path reaches the node.
  */
 export function findPathTo(
     story: PlayableStory,
@@ -95,27 +95,14 @@ export function findPathTo(
             }
             explored.add(key)
 
-            const branchFrom = (move: (branch: StoryRuntime) => void, pickedIds: string[]) => {
+            for (const move of movesFrom(step)) {
                 const branch = new StoryRuntime(story)
 
                 branch.useMemory({ memoryIds: [...new Set([...memory.memoryIds, ...gainedMemoryIds])], endingIds: memory.endingIds })
                 branch.restoreState(state)
-                move(branch)
+                takeMove(branch, move)
                 budget--
-                queue.push({ runtime: branch, optionIds: pickedIds })
-            }
-
-            if (step.type === 'askCode') {
-                // A code leads two ways: typed right, or wrong.
-                const { right, wrong } = codesLeadingEachWay(step.ask)
-
-                branchFrom(branch => { branch.answerCode(right) }, optionIds)
-                branchFrom(branch => { branch.answerCode(wrong) }, optionIds)
-                continue
-            }
-
-            for (const option of step.choice.options) {
-                branchFrom(branch => { branch.choose(option.id) }, [...optionIds, option.id])
+                queue.push({ runtime: branch, optionIds: move.type === 'option' ? [...optionIds, move.optionId] : optionIds })
             }
         }
         return null
