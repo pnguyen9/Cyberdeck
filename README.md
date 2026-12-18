@@ -264,8 +264,9 @@ documents as a word processor writes them; `node checks/make-test-assets.mjs <fo
 try the Cast & files screen with.
 The guide's screenshots come from `checks/guide-images.check.mjs`: after a change to the
 interface, `npm run guide:images` takes them again and copies them into `docs/guide/images/`. The
-guide is written in `docs/guide/index.html` only: `npm run guide:markdown` (also run by
-`guide:images` and `release`) makes `docs/guide/guide.md` from it.
+guide's words are written in `docs/guide/messages/en.json`, its structure (sections, screenshots, story
+examples) in `docs/guide/guide.template.html`: `npm run guide` (also run by `guide:images` and `release`)
+builds `docs/guide/index.html` and `docs/guide/guide.md` from them.
 
 Import behaviour is specified by examples: each `packages/core/tests/import/<name>.txt` is imported
 and compared with `<name>.expected.json`, written by hand **before** the code. To add a behaviour,
@@ -464,7 +465,7 @@ Then, for each release, from `main` with nothing left to commit:
    the CHANGELOG which stories need the new Datajack.
 
 3. **Write the changes**: a `## 3.4.1 — <date>` section at the top of `CHANGELOG.md`, and whatever
-   this README and the guide (`docs/guide/index.html`) must now say.
+   this README and the guide (`docs/guide/messages/en.json` and `guide.template.html`, then `npm run guide`) must now say.
 
 4. **Commit** as `3.4.1: <summary>`.
 

@@ -1,12 +1,5 @@
-// Writes docs/guide/guide.md from docs/guide/index.html: the same guide, readable where HTML is not
-// shown as a page (on GitHub, in an editor). `npm run guide:markdown`, also run by `npm run guide:images`;
-// the guide is written in the HTML only.
-import { readFileSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
-
-const guideFolder = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'guide')
-const html = readFileSync(join(guideFolder, 'index.html'), 'utf8')
+// Converts a built page of the guide into Markdown, its guide.md: the same guide, readable where HTML is not
+// shown as a page (on GitHub, in an editor). scripts/buildGuide.mjs writes both.
 
 const ENTITIES = { amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ', rarr: '→', larr: '←', hellip: '…', mdash: '—' }
 const decode = text => text.replace(/&(#x?[0-9a-f]+|[a-z]+);/giu, (whole, name) => {
@@ -28,17 +21,14 @@ const slugOf = heading =>
         .replace(/[^\p{L}\p{N}\s-]/gu, '')
         .replace(/\s/gu, '-')
 
-const main = html.slice(html.indexOf('<main>') + '<main>'.length, html.indexOf('</main>'))
-const anchors = new Map([...main.matchAll(/<h[23] id="([^"]+)">([\s\S]*?)<\/h[23]>/gu)].map(([, id, heading]) => [id, slugOf(heading)]))
-
 const codeSpan = text => {
     const content = decode(text)
 
     return content.includes('`') ? `\`\` ${content} \`\`` : `\`${content}\``
 }
 
-/** Inline HTML as Markdown: emphasis, code, keys and links; anything else keeps its text. */
-function inline(fragment) {
+/** Inline HTML as Markdown: emphasis, code, keys and links, a link to a heading by its anchor; anything else keeps its text. */
+function inline(fragment, anchors) {
     const codes = []
     const kept = fragment.replace(/<code>([\s\S]*?)<\/code>/gu, (whole, content) => `\u0000${codes.push(codeSpan(content)) - 1}\u0000`)
 
@@ -53,29 +43,29 @@ function inline(fragment) {
         .trim()
 }
 
-const cellsOf = row => [...row.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gu)].map(([, cell]) => inline(cell).replaceAll('|', '\\|'))
+const cellsOf = (row, anchors) => [...row.matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/gu)].map(([, cell]) => inline(cell, anchors).replaceAll('|', '\\|'))
 
 /** A list; an ordered one goes on from its `start`. */
-function listOf(tag, attributes, content) {
+function listOf(tag, attributes, content, anchors) {
     const start = Number(/start="(\d+)"/u.exec(attributes)?.[1] ?? 1)
 
     return [...content.matchAll(/<li>([\s\S]*?)<\/li>/gu)]
-        .map(([, item], index) => `${tag === 'ol' ? `${start + index}.` : '-'} ${inline(item)}`)
+        .map(([, item], index) => `${tag === 'ol' ? `${start + index}.` : '-'} ${inline(item, anchors)}`)
         .join('\n')
 }
 
-const blocks = []
 const BLOCK = /<(h1|h2|h3|p|pre|figure|table|div|ul|ol|nav)(\s[^>]*)?>([\s\S]*?)<\/\1>/gu
 
-for (const [, tag, attributes = '', content] of main.matchAll(BLOCK)) {
+/** Adds to `blocks` the Markdown of one block of the page's main part: none, one, or a figure's picture and caption. */
+function addBlocks(blocks, tag, attributes, content, anchors) {
     switch (tag) {
         case 'h1':
         case 'h2':
         case 'h3':
-            blocks.push(`${'#'.repeat(Number(tag[1]))} ${inline(content)}`)
+            blocks.push(`${'#'.repeat(Number(tag[1]))} ${inline(content, anchors)}`)
             break
         case 'p':
-            blocks.push(attributes.includes('part') ? `---\n\n**${inline(content)}**` : inline(content))
+            blocks.push(attributes.includes('part') ? `---\n\n**${inline(content, anchors)}**` : inline(content, anchors))
             break
         case 'pre':
             blocks.push(`\`\`\`text\n${decode(content.replace(/<[^>]+>/gu, '')).replace(/\n$/u, '')}\n\`\`\``)
@@ -89,12 +79,12 @@ for (const [, tag, attributes = '', content] of main.matchAll(BLOCK)) {
             }
 
             if (caption !== null) {
-                blocks.push(`*${inline(caption[1])}*`)
+                blocks.push(`*${inline(caption[1], anchors)}*`)
             }
             break
         }
         case 'table': {
-            const rows = [...content.matchAll(/<tr>([\s\S]*?)<\/tr>/gu)].map(([, row]) => cellsOf(row))
+            const rows = [...content.matchAll(/<tr>([\s\S]*?)<\/tr>/gu)].map(([, row]) => cellsOf(row, anchors))
             const [head = [], ...body] = rows
 
             blocks.push(
@@ -103,7 +93,7 @@ for (const [, tag, attributes = '', content] of main.matchAll(BLOCK)) {
             break
         }
         case 'div': {
-            const paragraphs = [...content.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gu)].map(([, paragraph]) => `> ${inline(paragraph)}`)
+            const paragraphs = [...content.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/gu)].map(([, paragraph]) => `> ${inline(paragraph, anchors)}`)
 
             blocks.push((attributes.includes('tip') ? ['> **Tip**', '>', ...paragraphs] : paragraphs).join('\n'))
             break
@@ -112,18 +102,27 @@ for (const [, tag, attributes = '', content] of main.matchAll(BLOCK)) {
             blocks.push(
                 [...content.matchAll(/<(p|ol)(\s[^>]*)?>([\s\S]*?)<\/\1>/gu)]
                     .map(([, part, partAttributes = '', partContent]) =>
-                        part === 'p' ? `**${inline(partContent)}**` : listOf('ol', partAttributes, partContent))
+                        part === 'p' ? `**${inline(partContent, anchors)}**` : listOf('ol', partAttributes, partContent, anchors))
                     .join('\n\n'),
             )
             break
         case 'ul':
         case 'ol':
-            blocks.push(listOf(tag, attributes, content))
+            blocks.push(listOf(tag, attributes, content, anchors))
             break
     }
 }
 
 const notice = '<!-- Made from index.html by scripts/guideMarkdown.mjs: edit the HTML, then run `npm run guide:markdown`. -->'
 
-writeFileSync(join(guideFolder, 'guide.md'), `${notice}\n\n${blocks.join('\n\n')}\n`)
-console.log(`docs/guide/guide.md written: ${blocks.length} blocks.`)
+/** The guide's page `html` as Markdown, each heading's anchor turned into the one GitHub gives it. */
+export function guideMarkdown(html) {
+    const main = html.slice(html.indexOf('<main>') + '<main>'.length, html.indexOf('</main>'))
+    const anchors = new Map([...main.matchAll(/<h[23] id="([^"]+)">([\s\S]*?)<\/h[23]>/gu)].map(([, id, heading]) => [id, slugOf(heading)]))
+    const blocks = []
+
+    for (const [, tag, attributes = '', content] of main.matchAll(BLOCK)) {
+        addBlocks(blocks, tag, attributes, content, anchors)
+    }
+    return `${notice}\n\n${blocks.join('\n\n')}\n`
+}

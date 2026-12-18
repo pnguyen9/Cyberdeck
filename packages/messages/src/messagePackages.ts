@@ -1,7 +1,7 @@
 /**
  * The packages whose words live in message files, each compiled from its `messages/<language>.json` into its own
- * `src/i18n/generated/`. A package without a `messages/` folder has nothing compiled, and must have no generated
- * folder either. Each package lists the sections it loads on demand once its migration decides them.
+ * `src/i18n/generated/`, and the guide's. A package without a `messages/` folder has nothing compiled, and must
+ * have no generated folder either. Each package lists the sections it loads on demand once its migration decides them.
  */
 
 import { compileMessages } from './compileMessages.ts'
@@ -39,8 +39,22 @@ export const compilerFixture: MessagePackage = {
     messageFormatModule: stageMessageFormat,
 }
 
+/**
+ * The guide's words (docs/guide/messages/), which its build script (scripts/buildGuide.mjs) puts into the guide's
+ * template. Its modules are read only by that script and its test, in Node, so they sit in this build-time package,
+ * typechecked and linted with it, outside docs/guide/, whose built files are published. Its messages hold inline
+ * tags, which the guide renders as elements and links.
+ */
+export const guideMessages: MessagePackage = {
+    folder: 'docs/guide',
+    generatedFolder: 'packages/messages/guide',
+    sections: [],
+    messageFormatModule: stageMessageFormat,
+    tagged: true,
+}
+
 /** Every folder `npm run messages` compiles. */
-export const compiledFolders: readonly MessagePackage[] = [...messagePackages, compilerFixture]
+export const compiledFolders: readonly MessagePackage[] = [...messagePackages, guideMessages, compilerFixture]
 
 /** Where the modules of `messagePackage` are written, relative to the repository root. */
 export const generatedFolderOf = (messagePackage: MessagePackage): string =>

@@ -23,7 +23,7 @@ export default [
     },
     {
         // The modules `npm run messages` compiles hold a package's every message, one per line, however many.
-        files: ['packages/**/i18n/generated/**'],
+        files: ['packages/**/i18n/generated/**', 'packages/messages/guide/**'],
         rules: { 'max-lines': 'off' },
     },
 ]

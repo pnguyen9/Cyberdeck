@@ -1,0 +1,830 @@
+<!doctype html>
+<html lang="{{ language }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ page.title }}</title>
+<style>
+:root {
+  --background: #fbfaf7;
+  --surface: #f1eee7;
+  --text: #24252b;
+  --muted: #5d6170;
+  --accent: #0b6e8a;
+  --border: #dcd7cc;
+  --code: #ece8de;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #101217;
+    --surface: #181b22;
+    --text: #e6e8ee;
+    --muted: #a0a6b4;
+    --accent: #7fd8f0;
+    --border: #2c313c;
+    --code: #1f232c;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--background);
+  color: var(--text);
+  font: 18px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+main {
+  max-width: 820px;
+  margin: 0 auto;
+  padding: 48px 16px 96px;
+}
+
+h1 {
+  margin: 0 0 8px;
+  font-size: 2.3em;
+  line-height: 1.2;
+}
+
+h2 {
+  margin: 72px 0 8px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+  font-size: 1.6em;
+  line-height: 1.25;
+}
+
+h3 {
+  margin: 40px 0 4px;
+  font-size: 1.2em;
+}
+
+a {
+  color: var(--accent);
+}
+
+.lead {
+  margin-top: 0;
+  font-size: 1.15em;
+  color: var(--muted);
+}
+
+.part {
+  margin: 96px 0 0;
+  font-size: 0.85em;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.part + h2 {
+  margin-top: 4px;
+}
+
+nav {
+  margin: 32px 0;
+  padding: 20px 24px;
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+nav ol {
+  margin: 4px 0 12px;
+  padding-left: 24px;
+}
+
+nav p {
+  margin: 0;
+  font-weight: 600;
+}
+
+code,
+pre,
+kbd {
+  font-family: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  font-size: 0.88em;
+}
+
+code,
+kbd {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--code);
+}
+
+kbd {
+  border: 1px solid var(--border);
+  border-bottom-width: 2px;
+}
+
+pre {
+  overflow-x: auto;
+  padding: 16px 20px;
+  border-radius: 10px;
+  background: var(--code);
+  line-height: 1.55;
+}
+
+figure {
+  margin: 24px 0;
+}
+
+figure img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+figcaption {
+  margin-top: 8px;
+  font-size: 0.9em;
+  color: var(--muted);
+}
+
+table {
+  width: 100%;
+  margin: 16px 0;
+  border-collapse: collapse;
+  font-size: 0.95em;
+}
+
+th,
+td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+th {
+  color: var(--muted);
+  font-weight: 600;
+}
+
+td:first-child {
+  white-space: nowrap;
+}
+
+.tip {
+  margin: 20px 0;
+  padding: 14px 18px;
+  border-left: 4px solid var(--accent);
+  border-radius: 0 10px 10px 0;
+  background: var(--surface);
+}
+
+.tip p {
+  margin: 0;
+}
+
+@media (max-width: 600px) {
+  body {
+    font-size: 16px;
+  }
+
+  td:first-child {
+    white-space: normal;
+  }
+}
+</style>
+</head>
+<body>
+<main>
+
+<h1>{{ page.heading }}</h1>
+<p class="lead">{{ page.lead }}</p>
+
+<nav>
+  <p>{{ parts.basics }}</p>
+  <ol>
+    <li><a href="#project">{{ project.title }}</a></li>
+    <li><a href="#writing">{{ writing.title }}</a></li>
+    <li><a href="#stage">{{ stage.title }}</a></li>
+    <li><a href="#files">{{ files.title }}</a></li>
+    <li><a href="#preview">{{ preview.title }}</a></li>
+    <li><a href="#storyboard">{{ storyboard.title }}</a></li>
+    <li><a href="#choices">{{ choices.title }}</a></li>
+    <li><a href="#sharing">{{ sharing.title }}</a></li>
+  </ol>
+  <p>{{ parts.further }}</p>
+  <ol start="9">
+    <li><a href="#problems">{{ problems.title }}</a></li>
+    <li><a href="#endings">{{ endings.title }}</a></li>
+    <li><a href="#decisions">{{ decisions.title }}</a></li>
+    <li><a href="#tracking">{{ tracking.title }}</a></li>
+    <li><a href="#loops">{{ loops.title }}</a></li>
+    <li><a href="#logic">{{ logic.title }}</a></li>
+    <li><a href="#scenes">{{ scenes.title }}</a></li>
+    <li><a href="#routes">{{ routes.title }}</a></li>
+    <li><a href="#staging">{{ staging.title }}</a></li>
+    <li><a href="#effects">{{ effects.title }}</a></li>
+    <li><a href="#text">{{ text.title }}</a></li>
+    <li><a href="#illustrations">{{ illustrations.title }}</a></li>
+    <li><a href="#word">{{ word.title }}</a></li>
+    <li><a href="#tools">{{ tools.title }}</a></li>
+    <li><a href="#players">{{ players.title }}</a></li>
+    <li><a href="#names">{{ names.title }}</a></li>
+    <li><a href="#values">{{ values.title }}</a></li>
+    <li><a href="#translating">{{ translating.title }}</a></li>
+    <li><a href="#further">{{ further.title }}</a></li>
+  </ol>
+</nav>
+
+<p class="part">{{ parts.basics }}</p>
+
+<h2 id="project">1. {{ project.title }}</h2>
+<p>{{ project.projectHolds }}</p>
+<figure>
+  <a href="images/projects.png"><img src="images/projects.png" alt="{{ project.projectsImage }}" loading="lazy"></a>
+  <figcaption>{{ project.projectsCaption }}</figcaption>
+</figure>
+<p>{{ project.cyberdeckSaves }}</p>
+<div class="tip"><p>{{ project.tipCyberdeck }}</p></div>
+<div class="tip"><p>{{ project.tipNothing
+    cyberdeck=<a href="https://pnguyen9.github.io/Cyberdeck/cyberdeck/">
+}}</p>
+<p>{{ project.tipFoot }}</p></div>
+
+<h2 id="writing">2. {{ writing.title }}</h2>
+<p>{{ writing.opensOnImport }}</p>
+<div class="tip"><p>{{ writing.tipText }}</p></div>
+<div class="tip"><p>{{ writing.tipSamples }}</p></div>
+<p>{{ writing.gamesDownload }}</p>
+<ul>
+  <li>{{ writing.sakuraWeek
+    sakuraWeek=<a href="https://pnguyen9.github.io/Cyberdeck/sample/sakura-week/sakura-week.txt" download>
+    sakuraWeekAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/sakura-week/sakura-week-assets.zip">
+}}</li>
+  <li>{{ writing.kneeDeep
+    kneeDeep=<a href="https://pnguyen9.github.io/Cyberdeck/sample/knee-deep/knee-deep.txt" download>
+    kneeDeepAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/knee-deep/knee-deep-assets.zip">
+}}</li>
+  <li>{{ writing.miniGames
+    rockPaperScissors=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/rock-paper-scissors/rock-paper-scissors.txt" download>
+    rockPaperScissorsAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/rock-paper-scissors/rock-paper-scissors-assets.zip">
+    blackjack=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/blackjack/blackjack.txt" download>
+    blackjackAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/blackjack/blackjack-assets.zip">
+    battle=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/battle/battle.txt" download>
+    battleAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/battle/battle-assets.zip">
+    virtualPet=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/virtual-pet/virtual-pet.txt" download>
+    virtualPetAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/virtual-pet/virtual-pet-assets.zip">
+    pairs=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/pairs/pairs.txt" download>
+    pairsAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/pairs/pairs-assets.zip">
+    minesweeper=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/minesweeper/minesweeper.txt" download>
+    minesweeperAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/minesweeper/minesweeper-assets.zip">
+    riddles=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/riddles/riddles.txt" download>
+    riddlesAssets=<a href="https://pnguyen9.github.io/Cyberdeck/sample/minigames/riddles/riddles-assets.zip">
+}}</li>
+</ul>
+<figure>
+  <a href="images/import.png"><img src="images/import.png" alt="{{ writing.importImage }}" loading="lazy"></a>
+  <figcaption>{{ writing.importCaption }}</figcaption>
+</figure>
+<p>{{ writing.rulesFew }}</p>
+<table>
+  <tr><th>{{ tables.youWrite }}</th><th>{{ tables.itBecomes }}</th></tr>
+  <tr><td>{{ writing.rules.paragraph.written }}</td><td>{{ writing.rules.paragraph.becomes }}</td></tr>
+  <tr><td><code>— Marie: You came after all.</code></td><td>{{ writing.rules.dialogue }}</td></tr>
+  <tr><td><code>— ???: Who's there?</code></td><td>{{ writing.rules.unknownVoice }}</td></tr>
+  <tr><td><code># Chapter 1 — The Letter</code></td><td>{{ writing.rules.chapter }}</td></tr>
+  <tr><td><code>[something in brackets]</code></td><td>{{ writing.rules.note }}</td></tr>
+</table>
+<p>{{ writing.pagesCutThemselves }}</p>
+<p>{{ writing.importAs }}</p>
+<p>{{ writing.pressImport }}</p>
+<figure>
+  <a href="images/story.png"><img src="images/story.png" alt="{{ writing.storyImage }}" loading="lazy"></a>
+</figure>
+
+<h2 id="stage">3. {{ stage.title }}</h2>
+<p>{{ stage.bracketsTell }}</p>
+<pre>[bg: classroom_evening] [music: calm]
+The classroom was empty.
+[enter: marie]
+— Marie: I read your letter. [marie: surprised] Then I found the second one.
+[exit: marie]</pre>
+<table>
+  <tr><th>{{ tables.youWrite }}</th><th>{{ tables.whatHappens }}</th></tr>
+  <tr><td><code>[bg: rooftop]</code></td><td>{{ stage.tags.bg }}</td></tr>
+  <tr><td><code>[music: calm]</code>, <code>[music: stop]</code></td><td>{{ stage.tags.music }}</td></tr>
+  <tr><td><code>[enter: marie]</code></td><td>{{ stage.tags.enter }}</td></tr>
+  <tr><td><code>[marie: smile]</code></td><td>{{ stage.tags.expression }}</td></tr>
+  <tr><td><code>[exit: marie]</code></td><td>{{ stage.tags.exit }}</td></tr>
+  <tr><td><code>[wait: 0.5]</code></td><td>{{ stage.tags.wait }}</td></tr>
+</table>
+<p>{{ stage.neverNeed }}</p>
+
+<h2 id="files">4. {{ files.title }}</h2>
+<p>{{ files.castFiles }}</p>
+<table>
+  <tr><th>{{ tables.file }}</th><th>{{ tables.goesTo }}</th></tr>
+  <tr><td><code>rooftop.jpg</code></td><td>{{ files.fileNames.rooftop }}</td></tr>
+  <tr><td><code>marie.png</code></td><td>{{ files.fileNames.marie }}</td></tr>
+  <tr><td><code>marie-smile.png</code></td><td>{{ files.fileNames.marieSmile }}</td></tr>
+  <tr><td><code>calm.mp3</code></td><td>{{ files.fileNames.calm }}</td></tr>
+  <tr><td><code>opening.webm</code></td><td>{{ files.fileNames.opening }}</td></tr>
+  <tr><td><code>opening.vtt</code></td><td>{{ files.fileNames.openingVtt }}</td></tr>
+</table>
+<p>{{ files.capitalsSpaces }}</p>
+<figure>
+  <a href="images/cast.png"><img src="images/cast.png" alt="{{ files.castImage }}" loading="lazy"></a>
+  <figcaption>{{ files.castCaption }}</figcaption>
+</figure>
+<div class="tip"><p>{{ files.tipAnything }}</p></div>
+
+<h2 id="preview">5. {{ preview.title }}</h2>
+<p>{{ preview.previewButton }}</p>
+<figure>
+  <a href="images/preview.png"><img src="images/preview.png" alt="{{ preview.previewImage }}" loading="lazy"></a>
+  <figcaption>{{ preview.previewCaption }}</figcaption>
+</figure>
+<table>
+  <tr><th>{{ tables.to }}</th><th>{{ tables.press }}</th></tr>
+  <tr><td>{{ preview.keys.goOn.action }}</td><td>{{ preview.keys.goOn.keys }}</td></tr>
+  <tr><td>{{ preview.keys.goBack.action }}</td><td>{{ preview.keys.goBack.keys }}</td></tr>
+  <tr><td>{{ preview.keys.log.action }}</td><td>{{ preview.keys.log.keys }}</td></tr>
+  <tr><td>{{ preview.keys.hideText.action }}</td><td>{{ preview.keys.hideText.keys }}</td></tr>
+  <tr><td>{{ preview.keys.skip.action }}</td><td>{{ preview.keys.skip.keys }}</td></tr>
+  <tr><td>{{ preview.keys.save.action }}</td><td>{{ preview.keys.save.keys }}</td></tr>
+  <tr><td>{{ preview.keys.map.action }}</td><td>{{ preview.keys.map.keys }}</td></tr>
+  <tr><td>{{ preview.keys.settings.action }}</td><td>{{ preview.keys.settings.keys }}</td></tr>
+</table>
+<p>{{ preview.accessibilityMotion }}</p>
+
+<h2 id="storyboard">6. {{ storyboard.title }}</h2>
+<p>{{ storyboard.openChapter }}</p>
+<figure>
+  <a href="images/storyboard.png"><img src="images/storyboard.png" alt="{{ storyboard.storyboardImage }}" loading="lazy"></a>
+</figure>
+<p>{{ storyboard.clickCard }}</p>
+<ul>
+  <li>{{ storyboard.enterEdits }}</li>
+  <li>{{ storyboard.nWrites }}</li>
+  <li>{{ storyboard.pPlays }}</li>
+  <li>{{ storyboard.dragCards }}</li>
+</ul>
+<p>{{ storyboard.everythingWorks }}</p>
+<p>{{ storyboard.blockLoop }}</p>
+<figure>
+  <a href="images/page-edit.png"><img src="images/page-edit.png" alt="{{ storyboard.pageEditImage }}" loading="lazy"></a>
+  <figcaption>{{ storyboard.pageEditCaption }}</figcaption>
+</figure>
+<p>{{ storyboard.noteBrackets }}</p>
+<p>{{ storyboard.editingInsert }}</p>
+<div class="tip"><p>{{ storyboard.tipTyping }}</p></div>
+<p>{{ storyboard.narrowWindow }}</p>
+
+<h2 id="choices">7. {{ choices.title }}</h2>
+<p>{{ choices.choiceGives }}</p>
+<pre>[choice: Answer]
+> Tell her the truth. = Truth
+> Change the subject. = Dodge
+[if: Answer is Truth]
+— Theo: Because I was afraid you would laugh.
+[else]
+— Theo: Did you see the sunset?
+[end]
+The wind on the rooftop was cold.</pre>
+<p>{{ choices.lineOption }}</p>
+<figure>
+  <a href="images/choice.png"><img src="images/choice.png" alt="{{ choices.choiceImage }}" loading="lazy"></a>
+</figure>
+<p>{{ choices.storyboardBlock }}</p>
+<figure>
+  <a href="images/block.png"><img src="images/block.png" alt="{{ choices.blockImage }}" loading="lazy"></a>
+</figure>
+<p>{{ choices.conditionsCombine }}</p>
+
+<h2 id="sharing">8. {{ sharing.title }}</h2>
+<p>{{ sharing.detailsAdd }}</p>
+<figure>
+  <a href="images/export.png"><img src="images/export.png" alt="{{ sharing.exportImage }}" loading="lazy"></a>
+</figure>
+<p>{{ sharing.playersOpen
+    datajack=<a href="https://pnguyen9.github.io/Cyberdeck/datajack/">
+}}</p>
+<figure>
+  <a href="images/library.png"><img src="images/library.png" alt="{{ sharing.libraryImage }}" loading="lazy"></a>
+</figure>
+<div class="tip"><p>{{ sharing.tipWriting }}</p></div>
+
+<p class="part">{{ parts.further }}</p>
+
+<h2 id="problems">9. {{ problems.title }}</h2>
+<p>{{ problems.cyberdeckChecks }}</p>
+<figure>
+  <a href="images/problems.png"><img src="images/problems.png" alt="{{ problems.problemsImage }}" loading="lazy"></a>
+  <figcaption>{{ problems.problemsCaption }}</figcaption>
+</figure>
+<p>{{ problems.tellsPages }}</p>
+
+<h2 id="endings">10. {{ endings.title }}</h2>
+<pre>[ending: Alone]</pre>
+<p>{{ endings.storyEnds }}</p>
+<pre>[remember: The ghost's name]
+…
+[if: remembered The ghost's name]
+— Marie: I know who you are.
+[end]</pre>
+<p>{{ endings.unlikeDecisions }}</p>
+<p>{{ endings.counterDecision }}</p>
+<p>{{ endings.previewsRemember }}</p>
+<p>{{ endings.tryBranch }}</p>
+<p>{{ endings.playersSee }}</p>
+<pre>[shown: Bag, Coins]
+[shown while not zero: Luck]
+[shown after an ending: Trust, endings reached]</pre>
+<p>{{ endings.decisionShows }}</p>
+<figure>
+  <a href="images/journal.png"><img src="images/journal.png" alt="{{ endings.journalImage }}" loading="lazy"></a>
+</figure>
+
+<h2 id="decisions">11. {{ decisions.title }}</h2>
+<p>{{ decisions.noValueYet }}</p>
+<p>{{ decisions.decisionNormally }}</p>
+<pre>[decision multi: Clues = Letter | Key]
+[set: Clues = Letter]
+…
+[unset: Clues = Key]</pre>
+<p>{{ decisions.setGives }}</p>
+<p>{{ decisions.storyCounts }}</p>
+<pre>[add: Affection]
+…
+[add: Affection -1]
+…
+[if: Affection >= 3]
+— Marie: I'm glad you came.
+[end]</pre>
+<p>{{ decisions.counterStarts }}</p>
+<p>{{ decisions.counterCount }}</p>
+<p>{{ decisions.playersGive }}</p>
+<p>{{ decisions.counterShow }}</p>
+<pre>[gauge: HP / {MaxHP} bottom right numbers = {Hero}]</pre>
+<p>{{ decisions.barShows }}</p>
+<p>{{ decisions.countersCome }}</p>
+<p>{{ decisions.valueChoosesPicture }}</p>
+<p>{{ decisions.pictureMove }}</p>
+<pre><code>[kai: falling]
+[wait: 1]
+[kai: lying]
+— Kai: Ow.</code></pre>
+<p>{{ decisions.fallingExample
+    falling=<a href="examples/falling/falling.txt">
+}}</p>
+<p>{{ decisions.gamesList }}</p>
+<p>{{ decisions.gamePlayed }}</p>
+
+<h2 id="tracking">12. {{ tracking.title }}</h2>
+<p>{{ tracking.decisionStyle }}</p>
+<p>{{ tracking.definitionsHolds }}</p>
+<figure>
+  <a href="images/definitions.png"><img src="images/definitions.png" alt="{{ tracking.definitionsImage }}" loading="lazy"></a>
+</figure>
+<p>{{ tracking.indexLists }}</p>
+<figure>
+  <a href="images/index.png"><img src="images/index.png" alt="{{ tracking.indexImage }}" loading="lazy"></a>
+</figure>
+<p>{{ tracking.storyboardView }}</p>
+
+<h2 id="loops">13. {{ loops.title }}</h2>
+<p>{{ loops.hubPlayer }}</p>
+<pre>[decision multi: Visited = Wheel | Stand]
+[loop]
+[choice: Where]
+> The big wheel = Wheel [if: Visited is not Wheel]
+> The candy stand = Stand [if: Visited is not Stand]
+> Go home = Home
+[if: Where is Wheel]
+[set: Visited = Wheel]
+From the top of the wheel, the whole city shone.
+[else if: Where is Stand]
+[set: Visited = Stand]
+The candy floss stuck to her fingers.
+[else]
+[break]
+[end]
+[end]</pre>
+<p>{{ loops.optionFollowed }}</p>
+
+<h2 id="logic">14. {{ logic.title }}</h2>
+<p>{{ logic.conditionsLoops }}</p>
+<h3>{{ logic.decisionMade.heading }}</h3>
+<p>{{ logic.decisionMade.somethingGives }}</p>
+<p>{{ logic.decisionMade.multiDecision }}</p>
+<h3>{{ logic.andOr.heading }}</h3>
+<p>{{ logic.andOr.needsParts }}</p>
+<pre>[if: Mood is Calm and Answer is Truth or remembered The ghost's name]</pre>
+<p>{{ logic.andOr.holdsCalm }}</p>
+<pre>[if: Mood is Calm]
+[if: Answer is Truth or remembered The ghost's name]
+— Marie: I trust you.
+[end]
+[end]</pre>
+<p>{{ logic.andOr.takesAnswer }}</p>
+<h3>{{ logic.countersOrder.heading }}</h3>
+<p>{{ logic.countersOrder.includes }}</p>
+<pre>[if: Affection >= 5]
+— Marie: Stay.
+[else if: Affection >= 3]
+— Marie: See you tomorrow?
+[else]
+— Marie: Bye.
+[end]</pre>
+<p>{{ logic.countersOrder.wayRound }}</p>
+<h3>{{ logic.wayLoop.heading }}</h3>
+<p>{{ logic.wayLoop.loopPlays }}</p>
+<h3>{{ logic.checking.heading }}</h3>
+<p>{{ logic.checking.previewState }}</p>
+
+<h2 id="scenes">15. {{ scenes.title }}</h2>
+<p>{{ scenes.badEnd }}</p>
+<pre># Chapter 2
+[if: Answer is Lie]
+[play: Caught]
+[end]
+The guard lets you pass.
+
+# Scene: Caught
+— Guard: Stop right there.
+[ending: Caught]</pre>
+<p>{{ scenes.storyboardSelect }}</p>
+
+<h2 id="routes">16. {{ routes.title }}</h2>
+<p>{{ routes.chapterBelongs }}</p>
+<pre># Chapter 3 — Marie's route
+[only if: Route is Marie]</pre>
+<p>{{ routes.routesOnStoryLevel }}</p>
+
+<h2 id="staging">17. {{ staging.title }}</h2>
+<table>
+  <tr><th>{{ tables.youWrite }}</th><th>{{ tables.whatHappens }}</th></tr>
+  <tr><td><code>[enter: marie right smile]</code></td><td>{{ staging.tags.position }}</td></tr>
+  <tr><td><code>[move: marie center]</code></td><td>{{ staging.tags.move }}</td></tr>
+  <tr><td><code>[enter: jules slide-from-right 0.8s wait]</code></td><td>{{ staging.tags.slide }}</td></tr>
+  <tr><td><code>[exit: marie fade 1.5s]</code></td><td>{{ staging.tags.fadeOut }}</td></tr>
+  <tr><td><code>[enter: marie near]</code>, <code>far</code></td><td>{{ staging.tags.distance }}</td></tr>
+  <tr><td><code>[enter: marie facing-left]</code></td><td>{{ staging.tags.facing }}</td></tr>
+</table>
+<p>{{ staging.castFiles }}</p>
+
+<h2 id="effects">18. {{ effects.title }}</h2>
+<table>
+  <tr><th>{{ tables.youWrite }}</th><th>{{ tables.whatHappens }}</th></tr>
+  <tr><td><code>[sound: door]</code></td><td>{{ effects.tags.sound }}</td></tr>
+  <tr><td><code>[voice: marie-01]— Marie: Hello.</code></td><td>{{ effects.tags.voice }}</td></tr>
+  <tr><td><code>[video: Opening]</code></td><td>{{ effects.tags.video }}</td></tr>
+  <tr><td><code>[transition: fade]</code></td><td>{{ effects.tags.transition }}</td></tr>
+  <tr><td><code>[shake]</code>, <code>[shake: strong]</code></td><td>{{ effects.tags.shake }}</td></tr>
+  <tr><td><code>[flash: red]</code></td><td>{{ effects.tags.flash }}</td></tr>
+  <tr><td><code>[fade out: 1s]</code> … <code>[fade in: 1s]</code></td><td>{{ effects.tags.fade }}</td></tr>
+  <tr><td><code>[tint: sepia]</code>, <code>night</code>, <code>grey</code>, <code>none</code></td><td>{{ effects.tags.tint }}</td></tr>
+</table>
+<p>{{ effects.insideSentence }}</p>
+
+<h2 id="text">19. {{ text.title }}</h2>
+<p>{{ text.giveStyle }}</p>
+<pre>[style: Whisper = italic, small, grey]
+— Marie: [style: whisper]Don't tell anyone.[style: none] Promise?</pre>
+<p>{{ text.looksPick }}</p>
+<p>{{ text.anythingElse }}</p>
+<pre>.ghost {
+  color: #8af;
+  text-shadow: 0 0 6px #8af;
+}</pre>
+<p>{{ text.styleGhost }}</p>
+<p>{{ text.titleCards }}</p>
+<figure>
+  <a href="images/title-card.png"><img src="images/title-card.png" alt="{{ text.titleCardImage }}" loading="lazy"></a>
+</figure>
+<p>{{ text.longNarration }}</p>
+
+<h2 id="illustrations">20. {{ illustrations.title }}</h2>
+<pre>[illustration: Sunrise]
+…
+[illustration: none]</pre>
+<p>{{ illustrations.fullScreen }}</p>
+
+<h2 id="word">21. {{ word.title }}</h2>
+<p>{{ word.writeWhole }}</p>
+<p>{{ word.editWord }}</p>
+<p>{{ word.exportedPage }}</p>
+
+<h2 id="tools">22. {{ tools.title }}</h2>
+<p>{{ tools.gridKeeps }}</p>
+<figure>
+  <a href="images/fair-grid.png"><img src="images/fair-grid.png" alt="{{ tools.fairGridImage }}" loading="lazy"></a>
+  <figcaption>{{ tools.fairGridCaption }}</figcaption>
+</figure>
+<figure>
+  <a href="images/tree.png"><img src="images/tree.png" alt="{{ tools.treeImage }}" loading="lazy"></a>
+  <figcaption>{{ tools.treeCaption }}</figcaption>
+</figure>
+<p>{{ tools.textView }}</p>
+<p>{{ tools.graphView }}</p>
+<p>{{ tools.keyboardTab }}</p>
+<figure>
+  <a href="images/graph.png"><img src="images/graph.png" alt="{{ tools.graphImage }}" loading="lazy"></a>
+</figure>
+<p>{{ tools.shortcutsLists }}</p>
+<p>{{ tools.appearanceProjects }}</p>
+<p>{{ tools.backDownloads }}</p>
+
+<h2 id="players">23. {{ players.title }}</h2>
+<p>{{ players.playersOwn }}</p>
+<figure>
+  <a href="images/settings.png"><img src="images/settings.png" alt="{{ players.settingsImage }}" loading="lazy"></a>
+</figure>
+<figure>
+  <a href="images/accessibility.png"><img src="images/accessibility.png" alt="{{ players.accessibilityImage }}" loading="lazy"></a>
+</figure>
+<p>{{ players.logShows }}</p>
+<figure>
+  <a href="images/log.png"><img src="images/log.png" alt="{{ players.logImage }}" loading="lazy"></a>
+</figure>
+<p>{{ players.gameSaves }}</p>
+<p>{{ players.datajackPlays }}</p>
+<p>{{ players.autoMoves }}</p>
+<p>{{ players.lookText }}</p>
+
+<h2 id="names">24. {{ names.title }}</h2>
+<p>{{ names.playersName }}</p>
+<pre>[ask: Hero = Alex]
+— {Hero}: So that's my name.
+Marie looked up. “{Hero}? Is that you?”</pre>
+<p>{{ names.storyStops }}</p>
+<p>{{ names.riddleDoor }}</p>
+<pre>[loop]
+— Sphinx: What speaks without a mouth?
+[ask code: Riddle = an echo | echo]
+[if: Riddle is right]
+— Sphinx: Pass.
+[break]
+[end]
+[choice: Again]
+> Think again. = Retry
+> Walk away. = Leave
+[if: Again is Leave]
+[break]
+[end]
+[end]</pre>
+<p>{{ names.answersCome }}</p>
+<p>{{ names.codeCome }}</p>
+<pre>[ask code: Pass = c2VjcmV0LW91dGZpdA== , exact]
+[if: Pass is right and not remembered Outfit unlocked]
+[remember: Outfit unlocked]
+A new outfit waits in your wardrobe.
+[end]</pre>
+<p>{{ names.answersStory }}</p>
+<p>{{ names.choiceTime }}</p>
+<pre>[choice: Answer 10s]
+> Tell her the truth. = Truth
+> Lie. = Lie
+> … = Silent [timeout]</pre>
+<p>{{ names.optionYes }}</p>
+<div class="tip"><p>{{ names.tipPlayers }}</p></div>
+<p>{{ names.optionsUsually }}</p>
+
+<h2 id="values">25. {{ values.title }}</h2>
+<p>{{ values.bracesShow }}</p>
+<pre>[counter: Hour = 8]
+[decision multi: Clues = Letter | Key]
+It is {Hour} o'clock. In your pocket: {Clues}.</pre>
+<p>{{ values.decisionShows }}</p>
+<p>{{ values.counterSet }}</p>
+
+<h2 id="translating">26. {{ translating.title }}</h2>
+<p>{{ translating.translationLives }}</p>
+<pre>[import: story fr]
+# Chapitre 1 — La Lettre
+…</pre>
+<p>{{ translating.pickLanguage }}</p>
+<pre>[ending: The Empty Room = La Chambre vide]</pre>
+<p>{{ translating.storyTop }}</p>
+<figure>
+  <a href="images/languages.png"><img src="images/languages.png" alt="{{ translating.languagesImage }}" loading="lazy"></a>
+</figure>
+
+<h2 id="further">27. {{ further.title }}</h2>
+<p>{{ further.fewWays }}</p>
+
+<h3>{{ further.routesMeet.heading }}</h3>
+<p>{{ further.routesMeet.routeRun }}</p>
+<pre># Chapter 3 — Marie
+[only if: Route is Marie]
+…
+# Chapter 3 — Jules
+[only if: Route is Jules]
+…
+# Epilogue
+[if: Route is Marie]
+— Marie: Same time next year?
+[else]
+— Jules: Don't be a stranger.
+[end]
+[ending: Together]</pre>
+
+<h3>{{ further.affectionDeciding.heading }}</h3>
+<p>{{ further.affectionDeciding.counterPer }}</p>
+<pre>[choice: Gift]
+> Flowers = Flowers [add: Marie]
+> A book = Book [add: Jules]
+…
+[if: Marie >= 3]
+[set: Route = Marie]
+[else]
+[set: Route = Jules]
+[end]</pre>
+
+<h3>{{ further.hubTime.heading }}</h3>
+<p>{{ further.hubTime.loopAround }}</p>
+<pre>[counter: Hour = 18]
+[loop]
+[if: Hour >= 22]
+The fair is closing.
+[break]
+[end]
+[choice: Where]
+> The big wheel = Wheel
+> The candy stand = Stand
+[add: Hour]
+It is now {Hour} o'clock.
+[end]</pre>
+
+<h3>{{ further.choiceRemembers.heading }}</h3>
+<p>{{ further.choiceRemembers.decisionMulti }}</p>
+
+<h3>{{ further.endingSaw.heading }}</h3>
+<p>{{ further.endingSaw.playerSeen }}</p>
+<pre>[if: seen ending Marie's Ending and seen ending Jules's Ending]
+[play: The Truth]
+[end]</pre>
+
+<h3>{{ further.scenesPieces.heading }}</h3>
+<p>{{ further.scenesPieces.scenePlayed }}</p>
+<pre># Scene: Morning
+[bg: kitchen]
+[if: Hour >= 9]
+— Mum: You're late again.
+[else]
+— Mum: Breakfast is ready.
+[end]</pre>
+
+<h3>{{ further.secondPlaythrough.heading }}</h3>
+<p>{{ further.secondPlaythrough.rememberMarks }}</p>
+<pre>[if: remembered The ghost's name]
+— Ghost: You came back, and you know my name.
+[end]</pre>
+
+<h3>{{ further.gameKnows.heading }}</h3>
+<p>{{ further.gameKnows.characterNotice }}</p>
+<pre>[remember: Saw the letter]
+…
+[if: remembered Saw the letter]
+— Marie: You read it, didn't you? Even if you pretend you didn't.
+[end]</pre>
+<p>{{ further.gameKnows.keyFound }}</p>
+<pre>[decision multi lasting: Bag = Key | Lamp]
+[shown: Bag]
+…
+[set: Bag = Key]
+…
+[if: Bag is Key]
+The door opens.
+[unset: Bag = Key]
+[end]</pre>
+<p>{{ further.gameKnows.moneyAdds }}</p>
+
+<h3>{{ further.waitingAnswer.heading }}</h3>
+<p>{{ further.waitingAnswer.silenceMeans }}</p>
+<pre>[choice: Stay 8s]
+> I'll stay. = Yes [timeout]
+> I have to go. = No</pre>
+
+<h3>{{ further.journalOpens.heading }}</h3>
+<p>{{ further.journalOpens.showLittle }}</p>
+<pre>[shown: Bag]
+[shown after an ending: Trust, endings reached]</pre>
+
+<h3>{{ further.twoLanguages.heading }}</h3>
+<p>{{ further.twoLanguages.writeLanguage }}</p>
+
+<h3>{{ further.littleChance.heading }}</h3>
+<p>{{ further.littleChance.randomDraw }}</p>
+<pre>[counter: Weather]
+[set: Weather = random 1 6]
+[if: Weather >= 5]
+[bg: rain]
+It started to pour.
+[end]</pre>
+<p>{{ further.littleChance.graphView }}</p>
+
+</main>
+</body>
+</html>

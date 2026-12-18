@@ -9,7 +9,8 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs'
 import { createRequire } from 'node:module'
-import { dirname, join } from 'node:path'
+import { basename, dirname, join } from 'node:path'
+import { guideFolder, isPublishedGuideFile } from '../../../scripts/guideLayout.mjs'
 
 const withGuide = process.argv.includes('--guide')
 const [productName, executableName, platform = process.platform] = process.argv.slice(2).filter(argument => argument !== '--guide')
@@ -58,9 +59,10 @@ cpSync(join(packageFolder, 'dist-electron'), join(appFolder, 'dist-electron'), {
 
 if (withGuide) {
     // The page and its images; its Markdown copy is for reading on GitHub.
-    const guideFolder = join(packageFolder, '..', '..', 'docs', 'guide')
+    const builtGuide = join(packageFolder, '..', '..', guideFolder)
+    const isPage = source => isPublishedGuideFile(source) && basename(source) !== 'guide.md'
 
-    cpSync(guideFolder, join(appFolder, 'guide'), { recursive: true, filter: source => source !== join(guideFolder, 'guide.md') })
+    cpSync(builtGuide, join(appFolder, 'guide'), { recursive: true, filter: isPage })
 }
 writeFileSync(
     join(appFolder, 'package.json'),

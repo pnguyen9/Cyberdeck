@@ -9,6 +9,7 @@ import { execFileSync } from 'node:child_process'
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { guideFolder, isPublishedGuideFile } from './guideLayout.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const site = join(root, 'site')
@@ -35,7 +36,7 @@ mkdirSync(site, { recursive: true })
 for (const workspace of ['cyberdeck', 'datajack']) {
     cpSync(join(root, 'packages', workspace, 'dist'), join(site, workspace), { recursive: true })
 }
-cpSync(join(root, 'docs', 'guide'), join(site, 'guide'), { recursive: true })
+cpSync(join(root, guideFolder), join(site, 'guide'), { recursive: true, filter: isPublishedGuideFile })
 cpSync(join(root, 'docs', 'sample'), join(site, 'sample'), { recursive: true })
 writeFileSync(join(site, 'index.html'), rootRedirect())
 console.log(`The site of ${version} is in ${site}`)

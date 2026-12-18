@@ -32,7 +32,7 @@ export default [
     },
     {
         // Message files hold whole sentences, one per line, however long, and so do the modules compiled from them.
-        files: ['packages/*/src/i18n/**', 'packages/**/i18n/generated/**'],
+        files: ['packages/*/src/i18n/**', 'packages/**/i18n/generated/**', 'packages/messages/guide/**'],
         rules: { 'max-len': 'off' },
     },
 ]

@@ -26,7 +26,8 @@ and this text disagree, the rule in `eslint/` is the reference.
 - `cyberdeck` (the editor) and `datajack` (the library): the two applications, over core, stage and desktop. Each has
   `src/` for the page, `electron/` for its desktop main and `shared/` for the bridge contracts both sides read.
 - `messages`: the message compiler, build tooling only. It turns a package's `messages/<language>.json` into typed
-  modules (see Generated files); no package imports it, and the applications ship only what it wrote. Its code is
+  modules (see Generated files), and the guide's into `packages/messages/guide/`, which only the guide's build reads;
+  no package imports it, and the applications ship only what it wrote. Its code is
   TypeScript that Node runs directly (`npm run messages`, through `scripts/compileMessages.mjs`), so its own imports
   name their `.ts` files. The functions the compiled messages call, `select` and `plural`, are stage's
   `shared/messageFormat.ts` (`@cyberdeck/stage/messageFormat`).
@@ -121,8 +122,12 @@ both match.
 
 ## Generated files
 
-- `docs/guide/guide.md` is generated from `docs/guide/index.html`: never edit it by hand.
-  `npm run guide:images` retakes the guide screenshots and regenerates it.
+- The guide's `docs/guide/index.html` and `guide.md` (and `docs/guide/<language>/` for each other language with a
+  message file) are built from `docs/guide/guide.template.html`, its structure and story examples, and
+  `docs/guide/messages/<language>.json`, its words: never edit them by hand. `npm run guide` compiles the messages
+  and builds them (`scripts/buildGuide.mjs`); a test fails while either is stale. The guide's messages may hold
+  `<strong>`, `<em>`, `<code>` and `<kbd>` tags, and link tags whose `<a>` the template's placeholder gives
+  (`scripts/guidePage.mjs`). `npm run guide:images` builds it, then retakes the screenshots.
 - `packages/<package>/src/i18n/generated/` is compiled from `packages/<package>/messages/<language>.json`: never edit
   it by hand. `npm run messages` compiles every package (`packages/messages/src/messagePackages.ts` lists them, with
   the sections each loads on demand); a unit test fails while any committed output is stale. English is the source:

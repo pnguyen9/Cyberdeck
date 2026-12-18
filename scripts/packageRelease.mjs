@@ -10,6 +10,7 @@ import { createHash } from 'node:crypto'
 import { cpSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { guideFolder, isPublishedGuideFile } from './guideLayout.mjs'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
@@ -78,8 +79,8 @@ for (const { product, workspace } of APPS) {
 const documentationName = `Cyberdeck-${version}-documentation`
 const documentationFolder = join(workFolder, documentationName)
 
-execFileSync(process.execPath, [join(root, 'scripts', 'guideMarkdown.mjs')], { stdio: 'inherit' })
-cpSync(join(root, 'docs', 'guide'), join(documentationFolder, 'docs', 'guide'), { recursive: true })
+execFileSync(process.execPath, [join(root, 'scripts', 'buildGuide.mjs')], { stdio: 'inherit' })
+cpSync(join(root, guideFolder), join(documentationFolder, guideFolder), { recursive: true, filter: isPublishedGuideFile })
 
 for (const fileName of ['README.md', 'CHANGELOG.md', 'LICENSE']) {
     cpSync(join(root, fileName), join(documentationFolder, fileName))

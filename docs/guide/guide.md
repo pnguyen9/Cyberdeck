@@ -270,8 +270,7 @@ The story ends there, with that name on the end screen. Players see how many of 
 
 Unlike decisions, what a player **remembers** stays across every new playthrough: for a story that knows you have been there before. `[if: seen ending Alone]` works the same way. `[forget: The ghost's name]` takes it away again, for good.
 
-A counter or a decision can last too: `[counter lasting: Coins = 0]`, or `[decision multi
-lasting: Bag = Key | Lamp]`. In a playthrough it behaves as any other, going back included, and the next playthrough starts with what the last one left. Use `[remember]` for what the game knows, whatever the player takes back; a lasting value for what the player carries.
+A counter or a decision can last too: `[counter lasting: Coins = 0]`, or `[decision multi lasting: Bag = Key | Lamp]`. In a playthrough it behaves as any other, going back included, and the next playthrough starts with what the last one left. Use `[remember]` for what the game knows, whatever the player takes back; a lasting value for what the player carries.
 
 Previews remember too, as players do. To try the story again from a clean start, the projects page has **Erase what Cyberdeck keeps…**: erasing the saves and progress of the previews leaves your projects alone.
 
@@ -677,8 +676,7 @@ A translation lives in the same project, beside your story: the same chapters, p
 …
 ```
 
-Or pick it under **Language of the text**, in the Import tab, by its name or its code. A whole story, `[import: story fr]`, lays its chapters over yours, in order: its first chapter is your first chapter in French. Chapters imported on their own fill the first places not translated yet, and the Import tab says which before you import; to put one elsewhere, choose **In place of a chapter**. A chapter not translated yet shows *hollow* on the story's level, your title standing in. Scenes go by their name, which stays as it is, as the tags do: `[bg: rooftop]`, `[enter:
-marie]`, the names of decisions and their values. What players read of an ending can be translated:
+Or pick it under **Language of the text**, in the Import tab, by its name or its code. A whole story, `[import: story fr]`, lays its chapters over yours, in order: its first chapter is your first chapter in French. Chapters imported on their own fill the first places not translated yet, and the Import tab says which before you import; to put one elsewhere, choose **In place of a chapter**. A chapter not translated yet shows *hollow* on the story's level, your title standing in. Scenes go by their name, which stays as it is, as the tags do: `[bg: rooftop]`, `[enter: marie]`, the names of decisions and their values. What players read of an ending can be translated:
 
 ```text
 [ending: The Empty Room = La Chambre vide]
@@ -811,8 +809,7 @@ The door opens.
 [end]
 ```
 
-Money that adds up over playthroughs is a lasting counter, `[counter lasting: Coins = 0]`, and `[add: Coins 10]`. A promise broken for good is a memory forgotten: `[forget: Promised to
-stay]`.
+Money that adds up over playthroughs is a lasting counter, `[counter lasting: Coins = 0]`, and `[add: Coins 10]`. A promise broken for good is a memory forgotten: `[forget: Promised to stay]`.
 
 ### Waiting as an answer
 
