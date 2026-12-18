@@ -482,7 +482,7 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 [if: Discount > 0]
 — Grizelda: And for the hero who brought the cheese home, [style: Good]{Discount}% off everything[style: none]. Don't tell the cat. The cat pays full price.
 [end]
-[if: Restock is Due]
+[if: Restock is not Done]
 [play: Restock]
 [if: Bargain sold is 0]
 — Grizelda: There's something new on the curiosity shelf, by the way. There always is, after you've been down there. Don't ask me who delivers it.
