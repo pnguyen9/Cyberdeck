@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { useMessages } from '@cyberdeck/stage'
-import { detailsMessages } from '../i18n/detailsMessages'
 import { useProjectModel } from './session/projectModel'
 import { useDetailsTab } from './useDetailsTab'
+import { useCyberdeckMessages } from '../i18n/messages'
 
-const text = useMessages(detailsMessages)
+const text = useCyberdeckMessages('details')
 const { description, credits, coverUrl, hasCover, cutCover, save, chooseCover, removeCover, measureCover } = useDetailsTab({
     ...useProjectModel(),
     messages: () => text.value,
@@ -76,7 +75,7 @@ function onCoverLoad(event: Event) {
                         v-if="cutCover !== null"
                         class="warning"
                         role="note"
-                    >{{ text.coverCut(cutCover.width, cutCover.height) }}</span>
+                    >{{ text.coverCut({ width: cutCover.width, height: cutCover.height }) }}</span>
                 </div>
             </div>
         </div>

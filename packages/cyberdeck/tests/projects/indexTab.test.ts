@@ -2,12 +2,12 @@ import { previewImport, required, type NameKind } from '@cyberdeck/core'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
-import { indexMessages } from '../../src/i18n/indexMessages'
 import { storyWords } from '../../src/i18n/storyWords'
 import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
 import { createProjectModel } from '../../src/projects/session/projectModel'
 import { useIndexTab } from '../../src/projects/useIndexTab'
 import { memoryProjectStore } from './memoryProjectStore'
+import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
@@ -51,7 +51,7 @@ async function indexTabOver() {
             return taken
         },
         locale: () => 'en',
-        messages: () => indexMessages.en,
+        messages: () => messagesIn('en').index,
         words: () => storyWords.en,
         screen: { revealName: key => revealed.push(key) },
     }))
@@ -83,12 +83,12 @@ describe('index tab', () => {
 
         expect([score?.name.name, score?.homeText, score?.details]).toEqual(['Score', 'declared in One · at the start', null])
         expect(entriesOf(indexTab, 'memory')).toEqual([])
-        expect(indexTab.sections.value.find(section => section.kind === 'memory')?.emptyText).toBe(indexMessages.en.noneYet('memory'))
+        expect(indexTab.sections.value.find(section => section.kind === 'memory')?.emptyText).toBe(messagesIn('en').index.noneYet({ kind: 'memory' }))
 
         indexTab.find('angr')
         expect(entriesOf(indexTab, 'decision').map(entry => [entry.name.name, entry.matchedText])).toEqual([['Mood', ' · value Angry']])
         expect(indexTab.sections.value.every(section => section.isOpen)).toBe(true)
-        expect(indexTab.sections.value.find(section => section.kind === 'counter')?.emptyText).toBe(indexMessages.en.noneOfThatName('counter'))
+        expect(indexTab.sections.value.find(section => section.kind === 'counter')?.emptyText).toBe(messagesIn('en').index.noneOfThatName({ kind: 'counter' }))
     })
 
     it('opens the name it was asked to show, then brings it into view', async () => {

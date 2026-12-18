@@ -1166,6 +1166,503 @@ export interface Messages {
             readonly ending: string
         }
     }
+    /** The Cast & files tab: the characters, backgrounds, music, sounds, videos and fonts, and the files dropped on it. */
+    readonly cast: {
+        /** Said once files are added; {files} lists each file with the entry it went to. */
+        readonly filesAdded: (parameters: { readonly count: number; readonly files: string | number }) => string
+        /** A file added, then the entry it went to, in that list. */
+        readonly fileToEntry: (parameters: { readonly fileName: string | number; readonly entry: string | number }) => string
+        /** Said for files added that no entry is named after; {files} lists them, {count} counts them. */
+        readonly filesUnused: (parameters: { readonly count: number; readonly files: string | number }) => string
+        /** Said for files added that Datajack cannot play; {files} lists them, {count} counts them. */
+        readonly filesNotPlayed: (parameters: { readonly count: number; readonly files: string | number }) => string
+        /** The drop zone's heading. */
+        readonly dropTitle: string
+        /** Under it. {files} are example file names, {captions} a captions file and {fonts} the font extensions, each shown as code. */
+        readonly dropHelp: (parameters: { readonly files: string | number; readonly captions: string | number; readonly fonts: string | number }) => string
+        /** In place of the entries while there are none. */
+        readonly nothingYet: string
+        /** Above the entries, when some have no file. */
+        readonly missingFiles: (parameters: { readonly count: number }) => string
+        /** The heading of the characters. */
+        readonly characters: string
+        /** The label of the way a character's pictures look. */
+        readonly drawnFacing: string
+        /** A character drawn looking at the viewer. */
+        readonly facingViewer: string
+        /** A character drawn looking left. */
+        readonly facingLeft: string
+        /** A character drawn looking right. */
+        readonly facingRight: string
+        /** On a character that only speaks. */
+        readonly speaksOnly: string
+        /** On a character showing another's pictures; {lender} is the other. */
+        readonly showsPicturesOf: (parameters: { readonly lender: string | number }) => string
+        /** On an entry without a file. */
+        readonly noFile: string
+        /** The heading of the backgrounds. */
+        readonly backgrounds: string
+        /** The heading of the illustrations. */
+        readonly illustrations: string
+        /** The heading of the music. */
+        readonly music: string
+        /** The heading of the sounds. */
+        readonly sounds: string
+        /** The heading of the videos. */
+        readonly videos: string
+        /** The heading of the fonts. */
+        readonly fonts: string
+        /** Under it. */
+        readonly fontsHelp: string
+        /** On a font: how wide it draws text, as a percentage. */
+        readonly fontWidth: (parameters: { readonly percent: number }) => string
+        /** What a file added went to: a background. */
+        readonly backgroundTarget: (parameters: { readonly name: string | number }) => string
+        /** What a file added went to: a music. */
+        readonly musicTarget: (parameters: { readonly name: string | number }) => string
+        /** What a file added went to: a sound. */
+        readonly soundTarget: (parameters: { readonly name: string | number }) => string
+        /** What a file added went to: an illustration. */
+        readonly illustrationTarget: (parameters: { readonly name: string | number }) => string
+        /** What a file added went to: a video. */
+        readonly videoTarget: (parameters: { readonly name: string | number }) => string
+        /** What a file added went to: a video's captions. */
+        readonly captionsTarget: (parameters: { readonly name: string | number }) => string
+        /** The heading of the frames. */
+        readonly frames: string
+        /** Under it. */
+        readonly framesHelp: string
+        /** What a file added went to: a frame. */
+        readonly frameTarget: {
+            /** The text box's frame. */
+            readonly textBox: string
+            /** The name plate's frame. */
+            readonly namePlate: string
+        }
+        /** What a file added went to: the cover. */
+        readonly coverTarget: string
+        /** The label of a character's name colour. */
+        readonly nameColor: string
+        /** The label of how a character is drawn. */
+        readonly framing: string
+        /** The label of how the project's characters are drawn. */
+        readonly projectFraming: string
+        /** How characters are drawn. */
+        readonly framings: {
+            /** Full body. */
+            readonly fullBody: string
+            /** Upper body. */
+            readonly upperBody: string
+        }
+        /** A character drawn as the project says; {framing} is how. */
+        readonly framingAsProject: (parameters: { readonly framing: string | number }) => string
+        /** Under the framing. */
+        readonly framingHelp: string
+        /** The button giving a character's name the plate's colour. */
+        readonly plateColor: string
+        /** The filter showing every kind of entry. */
+        readonly allKinds: string
+        /** The filter showing the entries without a file. */
+        readonly withoutFile: (parameters: { readonly count: number }) => string
+        /** The heading of the entries the story no longer names. */
+        readonly notUsed: string
+        /** Under it. */
+        readonly notUsedHelp: string
+        /** An entry the story no longer names, by its kind. */
+        readonly unusedEntry: {
+            /** A character by its name. */
+            readonly character: (parameters: { readonly name: string | number }) => string
+            /** A expression by its name. */
+            readonly expression: (parameters: { readonly name: string | number }) => string
+            /** A background by its name. */
+            readonly background: (parameters: { readonly name: string | number }) => string
+            /** A music by its name. */
+            readonly music: (parameters: { readonly name: string | number }) => string
+            /** A sound by its name. */
+            readonly sound: (parameters: { readonly name: string | number }) => string
+            /** A illustration by its name. */
+            readonly illustration: (parameters: { readonly name: string | number }) => string
+            /** A video by its name. */
+            readonly video: (parameters: { readonly name: string | number }) => string
+            /** A counter by its name. */
+            readonly counter: (parameters: { readonly name: string | number }) => string
+            /** A decision by its name. */
+            readonly decision: (parameters: { readonly name: string | number }) => string
+            /** A decision value by its name. */
+            readonly decisionValue: (parameters: { readonly name: string | number }) => string
+        }
+        /** An expression no longer named, after its character. */
+        readonly unusedExpression: (parameters: { readonly character: string | number; readonly expression: string | number }) => string
+        /** Said once an unused entry is removed. */
+        readonly unusedRemoved: (parameters: { readonly entry: string | number }) => string
+        /** On a video: its captions file. */
+        readonly captions: (parameters: { readonly fileName: string | number }) => string
+        /** On a video without captions. */
+        readonly noCaptions: string
+        /** What a file added went to: a font. */
+        readonly fontTarget: (parameters: { readonly name: string | number }) => string
+    }
+    /** The Details tab, and the Export tab. */
+    readonly details: {
+        /** Said once the details are saved. */
+        readonly saved: string
+        /** Under the Details tab's heading. */
+        readonly intro: string
+        /** The label of the game's description. */
+        readonly description: string
+        /** The label of the game's credits. */
+        readonly credits: string
+        /** The label of the cover. */
+        readonly cover: string
+        /** Read out for the cover's picture. */
+        readonly coverAlt: string
+        /** In place of the cover while there is none. */
+        readonly noCover: string
+        /** The button choosing a cover. */
+        readonly chooseCover: string
+        /** The button removing the cover. */
+        readonly removeCover: string
+        /** Under the cover. */
+        readonly coverRatio: string
+        /** Under a cover that is not 16:9; {width} and {height} are its size in pixels. */
+        readonly coverCut: (parameters: { readonly width: string | number; readonly height: string | number }) => string
+        /** Said once the cover is changed. */
+        readonly coverChanged: string
+        /** Said once the cover is removed. */
+        readonly coverRemoved: string
+        /** Under the Export tab's heading. */
+        readonly exportIntro: string
+        /** The label of the release. */
+        readonly release: string
+        /** The heading of the chapters to export. */
+        readonly chapters: string
+        /** In place of the chapters while there are none. */
+        readonly noChapters: string
+        /** The heading of what players see of the chapters not exported. */
+        readonly leftOutChapters: string
+        /** What players see of the chapters not exported. */
+        readonly leftOut: {
+            /** Their titles. */
+            readonly named: string
+            /** How many there are. */
+            readonly counted: string
+            /** Nothing. */
+            readonly hidden: string
+        }
+        /** Under the chapters: the scenes every archive carries, listed; {count} counts them. */
+        readonly scenesToo: (parameters: { readonly count: number; readonly titles: string | number }) => string
+        /** The button exporting the game. */
+        readonly export: string
+        /** Beside the story's first language among those to export. */
+        readonly firstLanguage: string
+        /** Beside the first language when chapters ticked lack their text in it; {titles} lists them, {count} counts them. */
+        readonly firstLanguageLacks: (parameters: { readonly titles: string | number; readonly count: number }) => string
+        /** Beside another language when chapters ticked lack their text in it; {titles} lists them, {count} counts them. */
+        readonly notWrittenYet: (parameters: { readonly titles: string | number; readonly count: number }) => string
+        /** The button exporting the story as text in a language. */
+        readonly exportStoryText: (parameters: { readonly language: string | number }) => string
+        /** The label of how paragraphs are exported as text. */
+        readonly paragraphs: string
+        /** Each page a paragraph. */
+        readonly onePagePerParagraph: string
+        /** Paragraphs as written. */
+        readonly paragraphsAsWritten: string
+        /** The heading of the languages to export. */
+        readonly languages: string
+        /** The heading of the export as text. */
+        readonly asText: string
+        /** Under it. */
+        readonly asTextIntro: string
+    }
+    /** The Definitions tab: the decisions, counters and styles of the whole story, and the CSS of the styles. */
+    readonly definitions: {
+        /** Said once the CSS is saved. */
+        readonly cssSaved: string
+        /** Said once the CSS is saved without the parts left out. */
+        readonly cssSavedWithoutDropped: string
+        /** Said once a definition nothing used is removed. */
+        readonly removedUnused: (parameters: { readonly name: string | number }) => string
+        /** Said once the definitions are saved. */
+        readonly definitionsSaved: string
+        /** Said once a declaration is moved here from a chapter. */
+        readonly movedHere: (parameters: { readonly name: string | number }) => string
+        /** Under the tab's heading. */
+        readonly intro: string
+        /** Where a declaration is, when it is here. */
+        readonly inDefinitions: string
+        /** Said when changes are not saved, by what changed. */
+        readonly unsavedChanges: {
+            /** The definitions and the CSS. */
+            readonly both: string
+            /** The definitions only. */
+            readonly definitions: string
+            /** The CSS only. */
+            readonly css: string
+        }
+        /** Under the problems of changes that cannot be saved. */
+        readonly cannotSave: string
+        /** Read out for the definitions' text. */
+        readonly projectDefinitions: string
+        /** The example in empty definitions: names and values may be translated, the words in brackets are story syntax. */
+        readonly placeholder: string
+        /** The button dropping the changes. */
+        readonly undoChanges: string
+        /** Beside changes not saved. */
+        readonly notSavedYet: string
+        /** The heading of the CSS. */
+        readonly cssOfStyles: string
+        /** Under it. {className} is a style's class, {tag} the tag it draws and {exampleClass} the class of a style declared above (definitions.cssExampleClass), each shown as code. */
+        readonly cssHelp: (parameters: { readonly className: string | number; readonly tag: string | number; readonly exampleClass: string | number }) => string
+        /** The class of the style Whisper of the example definitions, in that help. */
+        readonly cssExampleClass: string
+        /** Under the CSS: the styles its classes declare, listed. */
+        readonly stylesFromCss: (parameters: { readonly classes: string | number }) => string
+        /** Before a part of the CSS left out, and why. */
+        readonly leftOut: string
+        /** Said when pages no longer fit their text box once the CSS grew. */
+        readonly pagesTooLong: (parameters: { readonly count: number }) => string
+        /** The button saving the CSS. */
+        readonly saveCss: string
+        /** Under CSS longer than allowed. */
+        readonly cssTooLong: (parameters: { readonly maximumLength: number }) => string
+        /** The heading of the title cards. */
+        readonly titleCards: string
+        /** Said once title cards are shown. */
+        readonly titleCardsShown: string
+        /** Said once title cards are hidden. */
+        readonly titleCardsHidden: string
+        /** The checkbox showing title cards. */
+        readonly showTitleCards: string
+        /** Under it. {chapterTitle} and {ending} are the names of the two styles, {example} a declaration of them, {chapterTitleClass} and {endingClass} their classes, each shown as code. */
+        readonly titleCardsHelp: (parameters: { readonly chapterTitle: string | number; readonly ending: string | number; readonly example: string | number; readonly chapterTitleClass: string | number; readonly endingClass: string | number }) => string
+        /** The heading of the declarations kept in chapters. */
+        readonly declaredInChapters: string
+        /** Under it. */
+        readonly inChaptersHelp: string
+        /** In place of those declarations while there are none. */
+        readonly noneInChapters: string
+        /** The button showing a declaration in its chapter. */
+        readonly show: string
+        /** The button showing a name's uses in the Index. */
+        readonly uses: string
+        /** The button moving a declaration here. */
+        readonly moveToDefinitions: string
+        /** The heading of the names declared nowhere. */
+        readonly madeByUse: string
+        /** In place of those names while there are none. */
+        readonly none: string
+        /** Under that heading. */
+        readonly implicitHelp: string
+        /** Where a name declared nowhere is first used; {place} names the place. */
+        readonly firstIn: (parameters: { readonly place: string | number }) => string
+        /** The button declaring such a name here. */
+        readonly declareHere: string
+    }
+    /** The Index tab, and how the uses of names read wherever they are listed. */
+    readonly index: {
+        /** The kinds of names. */
+        readonly kindLabels: {
+            /** A decision. */
+            readonly decision: string
+            /** A counter. */
+            readonly counter: string
+            /** A memory. */
+            readonly memory: string
+            /** An ending. */
+            readonly ending: string
+            /** A style. */
+            readonly style: string
+            /** A scene. */
+            readonly scene: string
+        }
+        /** What a place does with a name, said of the name, as the Index groups places. {kind} is the kind of name, which words may agree with. */
+        readonly useWord: {
+            /** The places where the name is declared. */
+            readonly declared: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            /** The places where the name is given. */
+            readonly given: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            /** The places where the name is emptied. */
+            readonly emptied: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            /** The places where the name is changed. */
+            readonly changed: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            /** The places where the name is tested. */
+            readonly tested: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            /** The places where the name is shown. */
+            readonly shown: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            /** The places where the name is remembered. */
+            readonly remembered: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            /** The places where the name is forgotten. */
+            readonly forgotten: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            /** The places where the name is reached. */
+            readonly reached: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            /** The places where the name is used. */
+            readonly used: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            /** The places where the name is played. */
+            readonly played: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+        }
+        /** A value given by a choice; {given} is the word for given. */
+        readonly byChoice: (parameters: { readonly given: string | number }) => string
+        /** A value given by a [set]. */
+        readonly bySet: (parameters: { readonly given: string | number }) => string
+        /** A name tested by a chapter's condition; {tested} is the word for tested. */
+        readonly byChapter: (parameters: { readonly tested: string | number }) => string
+        /** A value taken away by an [unset]. */
+        readonly takenAway: (parameters: { readonly value: string | number }) => string
+        /** What looks forgotten about a name, why it matters, and what to do; after the name. {kind} is the kind of name, which words may agree with. */
+        readonly warning: {
+            /** A name declared that nothing gives a value, changes or tests. */
+            readonly declaredNeverUsed: (parameters: { readonly kind: "counter" | "decision" | "memory" | "ending" | "style" | "scene" }) => string
+            /** A name tested that nothing gives a value. */
+            readonly testedNeverGiven: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            /** A value of a decision tested that nothing gives; {valueName} is the value. */
+            readonly valueTestedNeverGiven: (parameters: { readonly valueName: string | number }) => string
+            /** A name given a value that nothing tests or shows. */
+            readonly givenNeverTested: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            /** A value of a decision given that nothing tests; {valueName} is the value. */
+            readonly valueGivenNeverTested: (parameters: { readonly valueName: string | number }) => string
+            /** A counter tested that nothing changes. */
+            readonly counterTestedNeverChanged: string
+            /** A counter changed that nothing tests or shows. */
+            readonly counterChangedNeverTested: string
+            /** A memory tested that nothing remembers. */
+            readonly memoryTestedNeverRemembered: string
+            /** A memory remembered that nothing tests. */
+            readonly memoryNeverTested: string
+            /** An ending no path reaches. */
+            readonly endingNeverReached: string
+            /** A style declared that no page uses. */
+            readonly styleNeverUsed: string
+            /** A scene no path plays. */
+            readonly sceneNeverPlayed: string
+        }
+        /** Under the tab's heading. */
+        readonly intro: string
+        /** The heading of what looks forgotten. */
+        readonly toLookAt: string
+        /** In place of it while nothing does. */
+        readonly nothingToLookAt: string
+        /** The filter showing every kind of name. */
+        readonly allKinds: string
+        /** The label of the filters. */
+        readonly showOnly: string
+        /** The label of the search field. */
+        readonly find: string
+        /** The example in the empty search field. */
+        readonly findPlaceholder: string
+        /** After a place, the value it is about. */
+        readonly byValue: (parameters: { readonly value: string | number }) => string
+        /** The heading of the decisions. */
+        readonly decisions: string
+        /** The heading of the counters. */
+        readonly counters: string
+        /** The heading of the memories. */
+        readonly memories: string
+        /** In place of names of a kind while there are none. {kind} is the kind of name, which words may agree with. */
+        readonly noneYet: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+        /** In place of names of a kind none of which matches the search. {kind} is the kind of name, which words may agree with. */
+        readonly noneOfThatName: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+        /** After a decision several values of which can hold at once. */
+        readonly several: string
+        /** How many places use a name. */
+        readonly placeCount: (parameters: { readonly count: number }) => string
+        /** On a name nothing uses. {kind} is the kind of name, which words may agree with. */
+        readonly usedNowhere: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+        /** Where a name is declared; {place} names the chapter. {kind} is the kind of name, which words may agree with. */
+        readonly declaredIn: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene"; readonly place: string | number }) => string
+        /** A name declared in Definitions. {kind} is the kind of name, which words may agree with. */
+        readonly declaredInDefinitions: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+        /** A decision declared nowhere, made by its choices. */
+        readonly madeByChoices: string
+        /** A counter declared nowhere, made by its [add]. */
+        readonly madeByAdd: string
+        /** What a counter holds at first. */
+        readonly startsAt: (parameters: { readonly amount: string | number }) => string
+        /** The label of when players see a name in their journal. */
+        readonly shownToPlayers: string
+        /** Never. */
+        readonly shownNever: string
+        /** Always. */
+        readonly shownAlways: string
+        /** Once they reached an ending. */
+        readonly shownAfterAnEnding: string
+        /** A counter, while it is not 0. */
+        readonly shownWhileNotZero: string
+        /** Under that label. */
+        readonly shownHelp: string
+        /** The checkbox showing the endings reached in the journal. */
+        readonly endingsInJournal: string
+    }
+    /** The Import tab: a text or document imported as a story, chapters, pages or scenes. */
+    readonly import: {
+        /** Said once a document is opened as text. */
+        readonly shownAsText: (parameters: { readonly fileName: string | number }) => string
+        /** After what an import did: the scenes it imported too, listed; {count} counts them. */
+        readonly scenesPart: (parameters: { readonly count: number; readonly names: string | number }) => string
+        /** Said once scenes alone are imported, listed. */
+        readonly importedScenes: (parameters: { readonly count: number; readonly names: string | number }) => string
+        /** Said once chapters are imported, listed. */
+        readonly importedChapters: (parameters: { readonly count: number; readonly titles: string | number }) => string
+        /** Said once pages are imported at the end of a chapter, named. */
+        readonly importedPages: (parameters: { readonly pageCount: number; readonly chapterTitle: string | number }) => string
+        /** The same, for a chapter without a title. */
+        readonly importedPagesUntitled: (parameters: { readonly pageCount: number }) => string
+        /** Said once a chapter, named, is replaced. */
+        readonly replacedChapter: (parameters: { readonly chapterTitle: string | number; readonly pageCount: number }) => string
+        /** The same, for a chapter without a title. */
+        readonly replacedChapterUntitled: (parameters: { readonly pageCount: number }) => string
+        /** The button opening a document. */
+        readonly openDocument: string
+        /** The button filling in the sample story. */
+        readonly useSample: string
+        /** Read out for the text to import. */
+        readonly textToImport: string
+        /** The example in the empty text to import. */
+        readonly placeholder: string
+        /** The label of what the text is imported as. */
+        readonly importAs: string
+        /** The label of the text's language. */
+        readonly textLanguage: string
+        /** The language the text's first line says. */
+        readonly languageSaid: string
+        /** When a text in a language goes in place of chapters not written in it, listed; {count} counts them. */
+        readonly takesPlacesOf: (parameters: { readonly language: string | number; readonly titles: string | number; readonly count: number }) => string
+        /** When a whole story in a language goes in place of the story's chapters. */
+        readonly laidOverByPlace: (parameters: { readonly language: string | number }) => string
+        /** When chapters in a language the story is written in come after its chapters, counted. */
+        readonly comesAfter: (parameters: { readonly language: string | number; readonly count: number }) => string
+        /** After what an import did, when the story is now shown in another language. */
+        readonly nowShownIn: (parameters: { readonly language: string | number }) => string
+        /** Importing as new chapters. */
+        readonly newChapters: string
+        /** Importing as pages at the end of a chapter. */
+        readonly endOfChapter: string
+        /** Importing in place of a chapter. */
+        readonly replaceChapter: string
+        /** The label of the chapter chosen. */
+        readonly chapter: string
+        /** What importing as new chapters will make: the chapters, listed, and the pages. */
+        readonly newChaptersSummary: (parameters: { readonly chapterCount: number; readonly titles: string | number; readonly pageCount: number }) => string
+        /** The same for a text without chapter headings. */
+        readonly newPagesSummary: (parameters: { readonly pageCount: number }) => string
+        /** What importing in place of a chapter will make. */
+        readonly replaceSummary: (parameters: { readonly pageCount: number }) => string
+        /** What importing at the end of a chapter will make. */
+        readonly endOfChapterSummary: (parameters: { readonly pageCount: number }) => string
+        /** The same, for a text whose chapter headings are dropped. */
+        readonly endOfChapterSummaryWithoutHeadings: (parameters: { readonly pageCount: number }) => string
+        /** What the import will make of scenes, listed. */
+        readonly scenesSummary: (parameters: { readonly count: number; readonly names: string | number }) => string
+        /** Before a problem: its line in the text. */
+        readonly line: (parameters: { readonly line: string | number }) => string
+        /** The button importing. */
+        readonly import: string
+        /** Under the problems that keep the text from being imported. */
+        readonly errorsToFix: (parameters: { readonly count: number }) => string
+        /** The button creating an empty chapter. */
+        readonly startWithoutText: string
+        /** Its tooltip. */
+        readonly startWithoutTextTitle: string
+    }
 }
 
 /** The sections loaded on demand, each from a module of its own, as messagePackages.ts lists them. */

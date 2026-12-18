@@ -1,9 +1,9 @@
 import { countingEnvironment, previewImport } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
-import { castMessages } from '../../src/i18n/castMessages'
 import { addedFilesReport } from '../../src/projects/addedFilesReport'
 import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
 import { memoryProjectStore } from './memoryProjectStore'
+import { messagesIn } from '../../src/i18n/messages'
 
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
 const file = (name: string, mediaType: string) => ({ name, mediaType, bytes: new Uint8Array([1]) })
@@ -39,21 +39,19 @@ describe('added files report', () => {
             ],
         )
 
-        expect(addedFilesReport(matches, project, castMessages.en)).toBe(
+        expect(addedFilesReport(matches, project, messagesIn('en').cast, 'en')).toBe(
             '10 files added: street.png → Background street, calm.ogg → Music calm, door.wav → Sound door, '
             + 'sunrise.png → Illustration Sunrise, Opening.webm → Video Opening, Opening.vtt → Captions of Opening, '
             + 'marie.png → marie, normal, text-box.png → Frame of the text box, cover.png → Cover of the game and '
             + 'Quill.woff2 → Font Quill.',
         )
-        expect(addedFilesReport(matches.slice(0, 1), project, castMessages.fr)).toBe(castMessages.fr.filesAdded([
-            { fileName: 'street.png', entry: 'Décor street' },
-        ]))
+        expect(addedFilesReport(matches.slice(0, 1), project, messagesIn('fr').cast, 'fr')).toBe('1 fichier ajouté\u00a0: street.png → Décor street.')
     })
 
     it('says which files went nowhere, and why', async () => {
         const { matches, project } = await filesAddedTo('# One\nHello.', [file('notes.png', 'image/png'), file('script.js', 'text/javascript')])
 
-        expect(addedFilesReport(matches, project, castMessages.en)).toBe(
+        expect(addedFilesReport(matches, project, messagesIn('en').cast, 'en')).toBe(
             'Not used, no entry of that name: notes.png. Not used, not a kind of file Datajack plays: script.js.',
         )
     })

@@ -1,6 +1,5 @@
 <script setup lang="ts">
-import { useLocale, useMessages } from '@cyberdeck/stage'
-import { importMessages } from '../i18n/importMessages'
+import { useLocale } from '@cyberdeck/stage'
 import { storyWords } from '../i18n/storyWords'
 import { problemMessage } from '../i18n/problemMessages'
 import { useDocumentStarter } from './session/documentStarter'
@@ -15,7 +14,7 @@ const emit = defineEmits<{ imported: [] }>()
 const { startEmptyDocument } = useDocumentStarter()
 const { scheduler, textboxLayout } = useEditorSurroundings()
 const locale = useLocale()
-const text = useMessages(importMessages)
+const text = useCyberdeckMessages('import')
 const common = useCyberdeckMessages('common')
 const {
     draftText,

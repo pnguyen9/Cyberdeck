@@ -12,8 +12,8 @@ import {
     type StoryWords,
 } from '@cyberdeck/core'
 import type { Locale, ScheduledTask, Scheduler } from '@cyberdeck/stage'
+import { listText } from '@cyberdeck/stage/listText'
 import { computed, onScopeDispose, ref, watch, type Ref } from 'vue'
-import type { importMessages } from '../i18n/importMessages'
 import { languageLabel } from '../i18n/languageNames'
 import { SAMPLE_STORIES } from '../importing/sampleStory'
 import type { PickedFile } from './givenFiles'
@@ -46,7 +46,7 @@ export interface ImportTabDependencies extends Pick<ProjectModel, 'open' | 'proj
     /** The text box's measures, which pages are cut by. */
     layout: PageLayout
     locale: () => Locale
-    messages: () => typeof importMessages.en
+    messages: () => Messages['import']
     common: () => Pick<Messages['common'], 'untitledChapter'>
     words: () => StoryWords
     describeProblem: (problem: ImportProblem) => string
@@ -193,16 +193,18 @@ export function useImportTab(dependencies: ImportTabDependencies) {
         const isFirst = importLanguage.value === languagesOf(project.value)[0]
 
         if (declared.value.kind === 'story' && !isFirst && chaptersInLanguage.value.length > 0) {
-            return messages().laidOverByPlace(name)
+            return messages().laidOverByPlace({ language: name })
         }
         const hollow = chaptersInLanguage.value.filter(chapter => chapter.hollow === true).slice(0, titles.length)
 
         if (hollow.length > 0) {
-            return messages().takesPlacesOf(hollow.map(chapter => chapter.title ?? common().untitledChapter), name)
+            const titles = hollow.map(chapter => chapter.title ?? common().untitledChapter)
+
+            return messages().takesPlacesOf({ titles: listText(titles, locale()), count: titles.length, language: name })
         }
         const written = chaptersInLanguage.value.length
 
-        return written > 0 ? messages().comesAfter(written, name) : null
+        return written > 0 ? messages().comesAfter({ count: written, language: name }) : null
     })
     /** What the text will make where it goes, said before importing. */
     const summaryText = computed(() => {
@@ -213,24 +215,27 @@ export function useImportTab(dependencies: ImportTabDependencies) {
         }
 
         if (destination.value === 'newChapters') {
-            const made = messages().newChaptersSummary(current.titles, current.pageCount)
+            const { titles, pageCount } = current
+            const made = titles.length === 0
+                ? messages().newPagesSummary({ pageCount })
+                : messages().newChaptersSummary({ chapterCount: titles.length, titles: listText(titles, locale()), pageCount })
 
             return placesTaken.value === null ? made : `${made} ${placesTaken.value}`
         }
         return destination.value === 'replaceChapter'
-            ? messages().replaceSummary(current.pageCount)
-            : messages().endOfChapterSummary(current.pageCount, current.titles.length > 1)
+            ? messages().replaceSummary({ pageCount: current.pageCount })
+            : (current.titles.length > 1 ? messages().endOfChapterSummaryWithoutHeadings : messages().endOfChapterSummary)({ pageCount: current.pageCount })
     })
     const scenesText = computed(() => {
         const sceneNames = summary.value?.sceneNames ?? []
 
-        return sceneNames.length === 0 ? null : messages().scenesSummary(sceneNames)
+        return sceneNames.length === 0 ? null : messages().scenesSummary({ names: listText(sceneNames, locale()), count: sceneNames.length })
     })
-    const problems = computed(() => problemLines(preview.value?.problems ?? [], dependencies.describeProblem, messages().line))
+    const problems = computed(() => problemLines(preview.value?.problems ?? [], dependencies.describeProblem, line => messages().line({ line })))
     const errorsText = computed(() => {
         const errorCount = preview.value?.problems.filter(problem => problem.severity === 'error').length ?? 0
 
-        return errorCount === 0 ? null : messages().errorsToFix(errorCount)
+        return errorCount === 0 ? null : messages().errorsToFix({ count: errorCount })
     })
     /** A chapter is replaced by a chapter: a text of scenes alone has none to put in its place. */
     const replacesWithNoChapter = computed(() => destination.value === 'replaceChapter' && (summary.value?.titles.length ?? 0) === 0)
@@ -268,7 +273,7 @@ export function useImportTab(dependencies: ImportTabDependencies) {
             const text = isDocx ? await docxToText(new Uint8Array(await file.arrayBuffer())) : await file.text()
 
             draft.value = { text, fileName: file.name }
-        }, isDocx ? messages().shownAsText(file.name) : undefined)
+        }, isDocx ? messages().shownAsText({ fileName: file.name }) : undefined)
     }
 
     /** What importing did, said once it is done. In another language than the one shown, the story is shown in it: the message says so. */
@@ -278,17 +283,21 @@ export function useImportTab(dependencies: ImportTabDependencies) {
             ? null
             : chaptersInLanguage.value.find(chapter => chapter.id === currentTarget.chapterId)?.title ?? null
         const sceneNames = summary.value?.sceneNames ?? []
-        const scenesPart = sceneNames.length === 0 ? '' : messages().scenesPart(sceneNames)
+        const scenesPart = sceneNames.length === 0 ? '' : messages().scenesPart({ names: listText(sceneNames, locale()), count: sceneNames.length })
         const pageCount = summary.value?.pageCount ?? 0
-        const shownNow = importedLanguage === language.value ? '' : messages().nowShownIn(nameOfLanguage(importedLanguage))
+        const shownNow = importedLanguage === language.value ? '' : messages().nowShownIn({ language: nameOfLanguage(importedLanguage) })
 
         if (currentTarget.type === 'newChapters' && titles.length === 0) {
-            return `${messages().importedScenes(sceneNames)}${shownNow}`
+            return `${messages().importedScenes({ names: listText(sceneNames, locale()), count: sceneNames.length })}${shownNow}`
         }
         const done = {
-            newChapters: () => messages().importedChapters(titles),
-            endOfChapter: () => messages().importedPages(pageCount, chapterTitle),
-            replaceChapter: () => messages().replacedChapter(chapterTitle, pageCount),
+            newChapters: () => messages().importedChapters({ titles: listText(titles, locale()), count: titles.length }),
+            endOfChapter: () => chapterTitle === null
+                ? messages().importedPagesUntitled({ pageCount })
+                : messages().importedPages({ pageCount, chapterTitle }),
+            replaceChapter: () => chapterTitle === null
+                ? messages().replacedChapterUntitled({ pageCount })
+                : messages().replacedChapter({ chapterTitle, pageCount }),
         }[currentTarget.type]()
 
         return `${done}${scenesPart}${shownNow}`

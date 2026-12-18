@@ -13,11 +13,11 @@ import {
 } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { computed, nextTick, readonly, ref } from 'vue'
-import type { indexMessages } from '../i18n/indexMessages'
 import type { EditorNavigation } from './session/editorNavigation'
 import { describeUse, summariseUses, usesByGroup, warningMessage } from './session/nameUses'
 import { useFoldedSections } from './foldedSections'
 import type { ProjectModel } from './session/projectModel'
+import type { Messages } from '../i18n/messages'
 
 /** What the Index asks of the screen: bringing a name's entry into view, once it is drawn. */
 export interface IndexScreen {
@@ -31,7 +31,7 @@ export interface IndexTabDependencies
     extends Pick<ProjectModel, 'open' | 'project' | 'chapters' | 'scenes' | 'documents' | 'act'>,
     Pick<EditorNavigation, 'openStoryboard' | 'takeIndexFocus'> {
     locale: () => Locale
-    messages: () => typeof indexMessages.en
+    messages: () => Messages['index']
     words: () => StoryWords
     screen: IndexScreen
 }
@@ -98,9 +98,9 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
 
         switch (home.type) {
             case 'chapter':
-                return messages().declaredIn(placeOf.value(home.documentId, home.nodeId), name.kind)
+                return messages().declaredIn({ place: placeOf.value(home.documentId, home.nodeId), kind: name.kind })
             case 'definitions':
-                return messages().declaredInDefinitions(name.kind)
+                return messages().declaredInDefinitions({ kind: name.kind })
             case 'implicit':
                 return name.kind === 'counter' ? messages().madeByAdd : messages().madeByChoices
         }
@@ -110,7 +110,7 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
         if (name.kind === 'counter') {
             const counter = project.value.counters.find(candidate => candidate.id === name.id)
 
-            return counter === undefined ? [] : [messages().startsAt(writtenAmount(counter.initial, counter))]
+            return counter === undefined ? [] : [messages().startsAt({ amount: writtenAmount(counter.initial, counter) })]
         }
         return name.kind === 'decision' ? (valuesByDecision.value.get(name.id)?.map(value => value.name) ?? []) : []
     }
@@ -122,7 +122,7 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
         shown: shownWhen(project.value, name.id) ?? 'never',
         useGroups: usesByGroup(name).map(group => ({
             group: group.group,
-            heading: `${messages().useWord(group.group, name.kind)} · ${String(group.uses.length)}`,
+            heading: `${messages().useWord[group.group]({ kind: name.kind })} · ${String(group.uses.length)}`,
             uses: group.uses.map(entry => ({
                 documentId: entry.documentId,
                 nodeId: entry.nodeId,
@@ -140,10 +140,10 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
         return {
             name,
             key,
-            matchedText: matchedValue === null ? null : messages().byValue(matchedValue),
+            matchedText: matchedValue === null ? null : messages().byValue({ value: matchedValue }),
             isMultiple: name.kind === 'decision' && project.value.decisions.find(decision => decision.id === name.id)?.multiple === true,
-            homeText: isDeclarable(name.kind) ? homeText(name) : messages().placeCount(name.uses.length),
-            summaryText: summariseUses(name, name.uses, project.value, locale()) || messages().usedNowhere(name.kind),
+            homeText: isDeclarable(name.kind) ? homeText(name) : messages().placeCount({ count: name.uses.length }),
+            summaryText: summariseUses(name, name.uses, project.value, locale()) || messages().usedNowhere({ kind: name.kind }),
             isOpen: isNameOpen,
             details: isNameOpen ? detailsOf(name) : null,
         }
@@ -170,7 +170,7 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
                 isOpen: isSectionOpen(section.kind),
                 names,
                 emptyText: names.length > 0 ? null
-                    : filter.value === '' ? messages().noneYet(section.kind) : messages().noneOfThatName(section.kind),
+                    : filter.value === '' ? messages().noneYet({ kind: section.kind }) : messages().noneOfThatName({ kind: section.kind }),
             }
         })
     })

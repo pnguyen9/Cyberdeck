@@ -3,14 +3,13 @@ import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
 import { cssReasonText } from '../../src/i18n/cssReasons'
-import { definitionsMessages } from '../../src/i18n/definitionsMessages'
-import { indexMessages } from '../../src/i18n/indexMessages'
 import { storyWords } from '../../src/i18n/storyWords'
 import { problemMessage } from '../../src/i18n/problemMessages'
 import { useDefinitionsTab } from '../../src/projects/definitions/useDefinitionsTab'
 import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
 import { createProjectModel } from '../../src/projects/session/projectModel'
 import { memoryProjectStore } from './memoryProjectStore'
+import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
@@ -39,12 +38,13 @@ async function definitionsTabOver(storyText: string, css = '') {
     const definitions = inScope(() => useDefinitionsTab({
         ...model,
         layout,
-        messages: () => definitionsMessages.en,
+        locale: () => 'en',
+        messages: () => messagesIn('en').definitions,
         words: () => storyWords.en,
         describeProblem: problem => problemMessage(problem, 'en'),
         lineLabel: line => `Line ${String(line)}`,
         describeCssReason: why => cssReasonText(why, 'en'),
-        usedNowhere: kind => indexMessages.en.usedNowhere(kind),
+        usedNowhere: kind => messagesIn('en').index.usedNowhere({ kind }),
     }))
 
     return { definitions, model }

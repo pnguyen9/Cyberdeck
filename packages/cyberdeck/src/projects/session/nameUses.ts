@@ -1,6 +1,9 @@
-import type { IndexedName, NameUse, NameWarning, ProjectDocument, UseRole } from '@cyberdeck/core'
+import { required, type IndexedName, type NameUse, type NameWarning, type ProjectDocument, type UseRole } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
-import { indexMessages, type UseGroup } from '../../i18n/indexMessages'
+import { messagesIn, type Messages } from '../../i18n/messages'
+
+/** What a place does with a name, grouped as the Index lists them. */
+export type UseGroup = keyof Messages['index']['useWord']
 
 /** How the uses of a name read in a list: `declared · given Accept, Refuse · tested Accept`. */
 const USE_GROUPS: Readonly<Record<UseRole, UseGroup>> = {
@@ -41,7 +44,7 @@ export function usesByGroup(name: IndexedName): { group: UseGroup; uses: NameUse
 
 /** The uses grouped by what they do, each with the values concerned, in a fixed order. */
 export function summariseUses(name: IndexedName, uses: readonly NameUse[], project: ProjectDocument, locale: Locale = 'en'): string {
-    const text = indexMessages[locale]
+    const text = messagesIn(locale).index
     const values = name.kind === 'decision' ? project.decisions.find(decision => decision.id === name.id)?.values ?? [] : []
     const groups = new Map<UseGroup, Set<string>>()
 
@@ -61,7 +64,7 @@ export function summariseUses(name: IndexedName, uses: readonly NameUse[], proje
         if (valuesOfGroup === undefined) {
             return []
         }
-        const word = text.useWord(group, name.kind)
+        const word = text.useWord[group]({ kind: name.kind })
         const groupValues = [...valuesOfGroup]
 
         return [groupValues.length === 0 ? word : `${word} ${groupValues.join(', ')}`]
@@ -70,28 +73,45 @@ export function summariseUses(name: IndexedName, uses: readonly NameUse[], proje
 
 /** What a use is, in the Index's list of places: `given Accept by a choice`, `tested Key`. */
 export function describeUse(entry: NameUse, project: ProjectDocument, name: IndexedName, locale: Locale = 'en'): string {
-    const text = indexMessages[locale]
+    const text = messagesIn(locale).index
     const decisionId = name.kind === 'decision' ? name.id : null
     const value = entry.valueId === undefined || decisionId === null
         ? null
         : project.decisions.find(decision => decision.id === decisionId)?.values.find(candidate => candidate.id === entry.valueId)?.name ?? null
-    const word = text.useWord(USE_GROUPS[entry.role], name.kind)
+    const word = text.useWord[USE_GROUPS[entry.role]]({ kind: name.kind })
     const withValue = value === null ? word : `${word} ${value}`
 
     switch (entry.role) {
         case 'chosen':
-            return text.byChoice(withValue)
+            return text.byChoice({ given: withValue })
         case 'set':
-            return text.bySet(withValue)
+            return text.bySet({ given: withValue })
         case 'unset':
-            return value === null ? word : text.takenAway(value)
+            return value === null ? word : text.takenAway({ value })
         case 'tested':
-            return entry.nodeId === null ? text.byChapter(withValue) : withValue
+            return entry.nodeId === null ? text.byChapter({ tested: withValue }) : withValue
         default:
             return word
     }
 }
 
+/** What looks forgotten about a name, why it matters and what to do, in the author's language. */
 export function warningMessage(warning: NameWarning, locale: Locale = 'en'): string {
-    return indexMessages[locale].warning(warning)
+    const text = messagesIn(locale).index.warning
+    const kind = warning.name.kind
+
+    switch (warning.code) {
+        case 'declaredNeverUsed':
+            return text.declaredNeverUsed({ kind })
+        case 'testedNeverGiven':
+            return text.testedNeverGiven({ kind })
+        case 'givenNeverTested':
+            return text.givenNeverTested({ kind })
+        case 'valueTestedNeverGiven':
+            return text.valueTestedNeverGiven({ valueName: required(warning.valueName, 'value name') })
+        case 'valueGivenNeverTested':
+            return text.valueGivenNeverTested({ valueName: required(warning.valueName, 'value name') })
+        default:
+            return text[warning.code]
+    }
 }

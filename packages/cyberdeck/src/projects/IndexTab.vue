@@ -1,7 +1,6 @@
 <script setup lang="ts">
-import { renderedElements, useLocale, useMessages } from '@cyberdeck/stage'
+import { renderedElements, useLocale } from '@cyberdeck/stage'
 import { onMounted } from 'vue'
-import { indexMessages } from '../i18n/indexMessages'
 import { storyWords } from '../i18n/storyWords'
 import { useEditorNavigation } from './session/editorNavigation'
 import { useEditorSurroundings } from './editorSurroundings'
@@ -9,9 +8,10 @@ import FoldedSection from './FoldedSection.vue'
 import KindFilter from './KindFilter.vue'
 import { useProjectModel } from './session/projectModel'
 import { useIndexTab } from './useIndexTab'
+import { useCyberdeckMessages } from '../i18n/messages'
 
 const locale = useLocale()
-const text = useMessages(indexMessages)
+const text = useCyberdeckMessages('index')
 const nameEntries = renderedElements(HTMLElement)
 const { indexScreen } = useEditorSurroundings()
 const {

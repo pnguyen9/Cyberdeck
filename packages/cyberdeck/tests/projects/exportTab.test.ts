@@ -2,7 +2,6 @@ import { previewImport, readGameArchive } from '@cyberdeck/core'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, reactive } from 'vue'
-import { detailsMessages } from '../../src/i18n/detailsMessages'
 import { storyWords } from '../../src/i18n/storyWords'
 import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
 import { createProjectModel } from '../../src/projects/session/projectModel'
@@ -38,7 +37,7 @@ async function exportTabOver(text: string) {
             settings.paragraphsAsWritten = asWritten
         },
         locale: () => 'en',
-        messages: () => detailsMessages.en,
+        messages: () => messagesIn('en').details,
         common: () => messagesIn('en').common,
     }))
 

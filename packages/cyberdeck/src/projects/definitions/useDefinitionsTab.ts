@@ -10,6 +10,12 @@ import { useStylesCss } from './useStylesCss'
  * CSS of the styles, the chapters' title cards, and the definitions a chapter declares, or that
  * choices or `[add]` made, listed with where they are. Nothing written is thrown away unasked.
  */
+/** What the unsaved changes are, as the question about them names it. */
+function changedPart(definitionsChanged: boolean, cssChanged: boolean): 'both' | 'definitions' | 'css' {
+    if (definitionsChanged && cssChanged) return 'both'
+    return definitionsChanged ? 'definitions' : 'css'
+}
+
 export function useDefinitionsTab(dependencies: DefinitionsDependencies) {
     const { open, project, documents, act, messages } = dependencies
 
@@ -24,7 +30,7 @@ export function useDefinitionsTab(dependencies: DefinitionsDependencies) {
     /** What waits for the author to save or drop the changes. */
     const pending = ref<{ run: () => void } | null>(null)
     const isAsking = computed(() => pending.value !== null)
-    const unsavedQuestion = computed(() => messages().unsavedChanges(isChanged.value, isCssChanged.value))
+    const unsavedQuestion = computed(() => messages().unsavedChanges[changedPart(isChanged.value, isCssChanged.value)])
     const canSaveAll = computed(() => !hasErrors.value && !isCssTooLong.value)
 
     /** Holds `run` until the author saves or drops the changes. */

@@ -1,12 +1,15 @@
 import type { ImportProblem, LeftOutReason, NameKind, PageLayout, StoryWords } from '@cyberdeck/core'
-import type { definitionsMessages } from '../../i18n/definitionsMessages'
+import type { Locale } from '@cyberdeck/stage'
 import type { ProjectModel } from '../session/projectModel'
+import type { Messages } from '../../i18n/messages'
 
 /** What the Definitions tab works with: the open project, the text box's measures, and its words. */
 export interface DefinitionsDependencies extends Pick<ProjectModel, 'open' | 'project' | 'scenes' | 'documents' | 'act'> {
     /** The text box's measures, which pages are cut by. */
     layout: PageLayout
-    messages: () => typeof definitionsMessages.en
+    /** The editor's language, which lists are joined in. */
+    locale: () => Locale
+    messages: () => Messages['definitions']
     words: () => StoryWords
     describeProblem: (problem: ImportProblem) => string
     /** `Line 4`, before a problem of that line. */

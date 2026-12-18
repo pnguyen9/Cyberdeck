@@ -2,7 +2,6 @@ import type { Locale } from '@cyberdeck/stage'
 import { createFakeTimers, inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
-import { importMessages } from '../../src/i18n/importMessages'
 import { storyWords } from '../../src/i18n/storyWords'
 import { problemMessage } from '../../src/i18n/problemMessages'
 import { createImportDraft } from '../../src/projects/importDraft'
@@ -34,7 +33,7 @@ async function importTabOver(locale: Locale = 'en') {
         scheduler: timers.scheduler,
         layout,
         locale: () => locale,
-        messages: () => importMessages[locale],
+        messages: () => messagesIn(locale).import,
         common: () => messagesIn(locale).common,
         words: () => storyWords[locale],
         describeProblem: problem => problemMessage(problem, locale),

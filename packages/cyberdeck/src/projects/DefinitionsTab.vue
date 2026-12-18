@@ -1,10 +1,8 @@
 <script setup lang="ts">
-import { useLocale, useMessages } from '@cyberdeck/stage'
+import { StyledMessage, code, styledMessage, useLocale } from '@cyberdeck/stage'
+import { computed } from 'vue'
 import TagTextEditor from '../editing/TagTextEditor.vue'
 import { cssReasonText } from '../i18n/cssReasons'
-import { definitionsMessages } from '../i18n/definitionsMessages'
-import { importMessages } from '../i18n/importMessages'
-import { indexMessages } from '../i18n/indexMessages'
 import { storyWords } from '../i18n/storyWords'
 import { problemMessage } from '../i18n/problemMessages'
 import { CSS_EXAMPLE, CSS_PLACEHOLDER, TITLE_CARD_STYLES } from './definitions/useStylesCss'
@@ -20,10 +18,22 @@ const { project, ...model } = useProjectModel()
 const { openStoryboard, openIndex } = useEditorNavigation()
 const { textboxLayout } = useEditorSurroundings()
 const locale = useLocale()
-const text = useMessages(definitionsMessages)
+const text = useCyberdeckMessages('definitions')
 const common = useCyberdeckMessages('common')
-const lineLabels = useMessages(importMessages)
-const indexText = useMessages(indexMessages)
+const lineLabels = useCyberdeckMessages('import')
+const indexText = useCyberdeckMessages('index')
+const cssHelp = computed(() => styledMessage(text.value.cssHelp, {
+    className: code(CSS_EXAMPLE.className),
+    tag: code(CSS_EXAMPLE.tag),
+    exampleClass: code(text.value.cssExampleClass),
+}))
+const titleCardsHelp = computed(() => styledMessage(text.value.titleCardsHelp, {
+    chapterTitle: code(TITLE_CARD_STYLES.chapterTitle.name),
+    ending: code(TITLE_CARD_STYLES.ending.name),
+    example: code(TITLE_CARD_STYLES.example),
+    chapterTitleClass: code(TITLE_CARD_STYLES.chapterTitle.className),
+    endingClass: code(TITLE_CARD_STYLES.ending.className),
+}))
 const {
     draft,
     isChanged,
@@ -63,12 +73,13 @@ const {
     ...model,
     project,
     layout: textboxLayout,
+    locale: () => locale.value,
     messages: () => text.value,
     words: () => storyWords[locale.value],
     describeProblem: problem => problemMessage(problem, locale.value),
-    lineLabel: line => lineLabels.value.line(line),
+    lineLabel: line => lineLabels.value.line({ line }),
     describeCssReason: why => cssReasonText(why, locale.value),
-    usedNowhere: kind => indexText.value.usedNowhere(kind),
+    usedNowhere: kind => indexText.value.usedNowhere({ kind }),
 })
 
 useUnsavedChanges(() => hasChanges.value, ask)
@@ -132,11 +143,7 @@ useUnsavedChanges(() => hasChanges.value, ask)
         </div>
 
         <h2 class="section-title">{{ text.cssOfStyles }}</h2>
-        <p class="muted">
-            {{ text.cssHelpStart }} <code>{{ CSS_EXAMPLE.className }}</code> {{ text.cssHelpDraws }}
-            <code>{{ CSS_EXAMPLE.tag }}</code>{{ text.cssHelpClass }}
-            <code>{{ text.cssExampleClass }}</code> {{ text.cssHelpEnd }}
-        </p>
+        <p class="muted"><StyledMessage v-bind="cssHelp" /></p>
         <textarea
             :value="cssDraft"
             class="text-input css"
@@ -207,12 +214,7 @@ useUnsavedChanges(() => hasChanges.value, ask)
             >
             {{ text.showTitleCards }}
         </label>
-        <p class="muted">
-            {{ text.titleCardsHelpStart }} <code>{{ TITLE_CARD_STYLES.chapterTitle.name }}</code>{{ text.titleCardsHelpAnd }}
-            <code>{{ TITLE_CARD_STYLES.ending.name }}</code> {{ text.titleCardsHelpEnding }}
-            <code>{{ TITLE_CARD_STYLES.example }}</code>{{ text.titleCardsHelpClass }}
-            <code>{{ TITLE_CARD_STYLES.chapterTitle.className }}</code>, <code>{{ TITLE_CARD_STYLES.ending.className }}</code>{{ text.titleCardsHelpEnd }}
-        </p>
+        <p class="muted"><StyledMessage v-bind="titleCardsHelp" /></p>
 
         <h2 class="section-title">{{ text.declaredInChapters }}</h2>
         <p

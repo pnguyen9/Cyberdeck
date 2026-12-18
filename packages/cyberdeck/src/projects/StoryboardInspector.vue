@@ -1,8 +1,6 @@
 <script setup lang="ts">
 import type { NameKind } from '@cyberdeck/core'
-import { useMessages } from '@cyberdeck/stage'
 import { computed, ref } from 'vue'
-import { indexMessages } from '../i18n/indexMessages'
 import type { ShortcutId } from '../shortcuts/shortcuts'
 import { addPageLabel, inspectorContent, type InspectorLabels } from './storyboard/storyboardInspector'
 import type { AddPlace, BlockElement, EditableEntry } from './storyboard/storyboardTypes'
@@ -49,7 +47,7 @@ defineSlots<{
 }>()
 const text = useCyberdeckMessages('storyboard')
 const common = useCyberdeckMessages('common')
-const indexText = useMessages(indexMessages)
+const indexText = useCyberdeckMessages('index')
 const content = computed(() => inspectorContent(props, {
     words: text.value,
     pageCount: count => common.value.pageCount({ count }),

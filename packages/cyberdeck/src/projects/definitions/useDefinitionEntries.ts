@@ -79,17 +79,17 @@ export function useDefinitionEntries(
                 ...entryOf(name, kind),
                 hasUses: kind !== 'style' && firstUse !== null,
                 firstUse,
-                place: firstUse === null ? dependencies.usedNowhere(kind) : messages().firstIn(placeOf.value(firstUse.documentId, firstUse.nodeId)),
+                place: firstUse === null ? dependencies.usedNowhere(kind) : messages().firstIn({ place: placeOf.value(firstUse.documentId, firstUse.nodeId) }),
                 canDeclare: kind !== 'style',
             }
         }))
 
     async function moveHere(entry: LocalDefinition) {
-        await act(() => open.moveToDefinitions(entry.documentId, entry.nodeId), messages().movedHere(entry.name))
+        await act(() => open.moveToDefinitions(entry.documentId, entry.nodeId), messages().movedHere({ name: entry.name }))
     }
 
     async function removeUnused(entry: ImplicitDefinition) {
-        await act(() => open.removeUnusedDefinition(entry.kind, entry.definedId), messages().removedUnused(entry.name))
+        await act(() => open.removeUnusedDefinition(entry.kind, entry.definedId), messages().removedUnused({ name: entry.name }))
     }
 
     return { local, implicit, moveHere, removeUnused }

@@ -1,7 +1,7 @@
 import { languageNameOrCode, languagesOf, type LeftOutChapters, type PageLayout } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
+import { listText } from '@cyberdeck/stage/listText'
 import { computed, ref, watch } from 'vue'
-import type { detailsMessages } from '../i18n/detailsMessages'
 import { languageLabel } from '../i18n/languageNames'
 import type { EditorClock } from './editorSurroundings'
 import { formatSize, safeFileName, usePreparedDownload, type DownloadLinks } from './session/preparedDownload'
@@ -22,7 +22,7 @@ export interface ExportTabDependencies extends Pick<ProjectModel, 'open' | 'proj
     /** Changes that setting, which the editor keeps. */
     changeParagraphsAsWritten: (asWritten: boolean) => void
     locale: () => Locale
-    messages: () => typeof detailsMessages.en
+    messages: () => Messages['details']
     common: () => Pick<Messages['common'], 'untitled' | 'untitledChapter'>
 }
 
@@ -48,7 +48,9 @@ export function useExportTab(dependencies: ExportTabDependencies) {
         isIncluded: !excludedChapterIds.value.includes(chapter.id),
     })))
     const isLeavingOut = computed(() => included.value.length < chapters.value.length)
-    const scenesText = computed(() => scenes.value.length === 0 ? null : messages().scenesToo(scenes.value.map(scene => scene.title ?? '')))
+    const scenesText = computed(() => scenes.value.length === 0
+        ? null
+        : messages().scenesToo({ titles: listText(scenes.value.map(scene => scene.title ?? ''), locale()), count: scenes.value.length }))
 
     watch(dependencies.paragraphsAsWritten, () => {
         textDownload.forget()
@@ -78,7 +80,8 @@ export function useExportTab(dependencies: ExportTabDependencies) {
     /** Each language's tick, which the author may change unless it is the first or lacks text, and what it lacks. */
     const languageChoices = computed(() => languages.value.map(entry => {
         const lacksText = entry.missing.length > 0
-        const lacking = entry.isFirst ? messages().firstLanguageLacks(entry.missing) : messages().notWrittenYet(entry.missing)
+        const missing = { titles: listText(entry.missing, locale()), count: entry.missing.length }
+        const lacking = entry.isFirst ? messages().firstLanguageLacks(missing) : messages().notWrittenYet(missing)
 
         return {
             code: entry.code,
@@ -90,7 +93,7 @@ export function useExportTab(dependencies: ExportTabDependencies) {
         }
     }))
     const canExport = computed(() => included.value.length > 0 && release.value.trim() !== '' && firstLanguageMissing.value.length === 0)
-    const storyTextLabel = computed(() => messages().exportStoryText(languageNameOrCode(language.value, locale())))
+    const storyTextLabel = computed(() => messages().exportStoryText({ language: languageNameOrCode(language.value, locale()) }))
     /** The size of the game offered for download: null while none is. */
     const downloadSize = computed(() => {
         const prepared = download.prepared.value

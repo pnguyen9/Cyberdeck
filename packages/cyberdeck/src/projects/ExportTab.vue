@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useLocale, useMessages } from '@cyberdeck/stage'
-import { detailsMessages } from '../i18n/detailsMessages'
+import { useLocale } from '@cyberdeck/stage'
 import { useEditorSettings } from '../settings/editorSettings'
 import { useEditorSurroundings } from './editorSurroundings'
 import { useProjectModel } from './session/projectModel'
@@ -13,7 +12,7 @@ const { chapters } = model
 const { now, textboxLayout, downloadLinks } = useEditorSurroundings()
 const { settings, change: changeSettings } = useEditorSettings()
 const locale = useLocale()
-const text = useMessages(detailsMessages)
+const text = useCyberdeckMessages('details')
 const common = useCyberdeckMessages('common')
 const {
     release,

@@ -1,11 +1,11 @@
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
-import { detailsMessages } from '../../src/i18n/detailsMessages'
 import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
 import { createProjectModel } from '../../src/projects/session/projectModel'
 import { useDetailsTab } from '../../src/projects/useDetailsTab'
 import { memoryProjectStore } from './memoryProjectStore'
+import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
@@ -22,7 +22,7 @@ async function detailsTabOver() {
     const created = await createNewProject(memory.store, 'The Letter', 'en', environment)
     const open = await OpenProject.open(memory.store, created.id, environment)
     const model = createProjectModel(open, error => String(error))
-    const detailsTab = inScope(() => useDetailsTab({ ...model, messages: () => detailsMessages.en }))
+    const detailsTab = inScope(() => useDetailsTab({ ...model, messages: () => messagesIn('en').details }))
 
     return { detailsTab, model, memory }
 }

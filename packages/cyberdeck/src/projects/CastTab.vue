@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { useMessages } from '@cyberdeck/stage'
-import { castMessages } from '../i18n/castMessages'
+import { code, styledMessage, useLocale } from '@cyberdeck/stage'
+import { computed } from 'vue'
 import CodeList from './CodeList.vue'
 import { useEditorSurroundings } from './editorSurroundings'
 import FoldedSection from './FoldedSection.vue'
@@ -10,7 +10,20 @@ import { ACCEPTED_CAST_FILES, DROP_EXAMPLES, FONT_FILE_EXTENSIONS, useCastTab } 
 import { useCyberdeckMessages } from '../i18n/messages'
 
 const common = useCyberdeckMessages('common')
-const text = useMessages(castMessages)
+const text = useCyberdeckMessages('cast')
+const locale = useLocale()
+/** The lists of names the drop zone's help shows as code, by the value of its message that stands for each. */
+const DROP_HELP_LISTS: Readonly<Record<string, readonly string[]>> = {
+    files: DROP_EXAMPLES.files,
+    captions: [DROP_EXAMPLES.captions],
+    fonts: FONT_FILE_EXTENSIONS,
+}
+/** The drop zone's help, cut around its lists: each value is worded as its own name, then shown as its list. */
+const dropHelp = computed(() => {
+    const cut = styledMessage(text.value.dropHelp, { files: code('files'), captions: code('captions'), fonts: code('fonts') })
+
+    return { runs: cut.runs.map(run => ({ before: run.before, items: DROP_HELP_LISTS[run.value] ?? [] })), after: cut.after }
+})
 const { measureFontWidth } = useEditorSurroundings()
 const {
     projectFraming,
@@ -46,6 +59,7 @@ const {
 } = useCastTab({
     ...useProjectModel(),
     measureFontWidth,
+    locale: () => locale.value,
     messages: () => text.value,
 })
 </script>
@@ -67,10 +81,10 @@ const {
                 @change="addFiles(($event.target as HTMLInputElement).files ?? [])"
             >
             <strong>{{ text.dropTitle }}</strong>
-            <span class="muted">{{ text.dropHelpStart }}
-                <CodeList :items="DROP_EXAMPLES.files" />
-                {{ text.dropHelpCaptions }}
-                <code>{{ DROP_EXAMPLES.captions }}</code>{{ text.dropHelpMiddle }}<CodeList :items="FONT_FILE_EXTENSIONS" />{{ text.dropHelpEnd }}</span>
+            <span class="muted"><template
+                v-for="(run, runIndex) in dropHelp.runs"
+                :key="runIndex"
+            >{{ run.before }}<CodeList :items="run.items" /></template>{{ dropHelp.after }}</span>
         </label>
 
         <p

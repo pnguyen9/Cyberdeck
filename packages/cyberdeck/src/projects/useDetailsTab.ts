@@ -1,11 +1,11 @@
 import { computed, readonly, ref, shallowRef, watch } from 'vue'
-import type { detailsMessages } from '../i18n/detailsMessages'
 import { coverShape, type CoverSize } from './coverShape'
 import { readGivenFiles, type PickedFile } from './givenFiles'
 import type { ProjectModel } from './session/projectModel'
+import type { Messages } from '../i18n/messages'
 
 export interface DetailsTabDependencies extends Pick<ProjectModel, 'open' | 'project' | 'act'> {
-    messages: () => Pick<typeof detailsMessages.en, 'saved' | 'coverChanged' | 'coverRemoved'>
+    messages: () => Pick<Messages['details'], 'saved' | 'coverChanged' | 'coverRemoved'>
 }
 
 /** The fields of the game's details the author writes. */

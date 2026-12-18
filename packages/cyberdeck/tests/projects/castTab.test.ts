@@ -2,11 +2,11 @@ import { previewImport, required } from '@cyberdeck/core'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick } from 'vue'
-import { castMessages } from '../../src/i18n/castMessages'
 import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
 import { createProjectModel } from '../../src/projects/session/projectModel'
 import { useCastTab } from '../../src/projects/useCastTab'
 import { memoryProjectStore } from './memoryProjectStore'
+import { messagesIn } from '../../src/i18n/messages'
 
 afterEach(stopScopes)
 
@@ -29,7 +29,8 @@ async function castTabOver(text: string) {
     const castTab = inScope(() => useCastTab({
         ...model,
         measureFontWidth: () => Promise.resolve(1.25),
-        messages: () => castMessages.en,
+        locale: () => 'en',
+        messages: () => messagesIn('en').cast,
     }))
 
     return { castTab, model, memory }

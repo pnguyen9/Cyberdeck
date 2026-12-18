@@ -1,4 +1,5 @@
 import { checkAuthorCss, MAXIMUM_CSS_LENGTH, pagesTooLong, RESERVED_STYLE_NAMES, styleClassName, TAG_KEYWORDS, tagText } from '@cyberdeck/core'
+import { listText } from '@cyberdeck/stage/listText'
 import { computed, ref, watch, type ComputedRef } from 'vue'
 import type { DefinitionsDependencies, PlaceOf } from './definitionsDependencies'
 
@@ -68,11 +69,11 @@ export function useStylesCss(dependencies: DefinitionsDependencies, placeOf: Com
             place: placeOf.value(page.documentId, page.nodeId),
         })))
     const isCssTooLong = computed(() => cssDraft.value.length > MAXIMUM_CSS_LENGTH)
-    const cssTooLongText = computed(() => isCssTooLong.value ? messages().cssTooLong(MAXIMUM_CSS_LENGTH) : null)
+    const cssTooLongText = computed(() => isCssTooLong.value ? messages().cssTooLong({ maximumLength: MAXIMUM_CSS_LENGTH }) : null)
     const stylesText = computed(() => {
         const classes = checkedCss.value.classes
 
-        return classes.length === 0 ? null : messages().stylesFromCss(classes)
+        return classes.length === 0 ? null : messages().stylesFromCss({ classes: listText(classes, dependencies.locale()) })
     })
     const leftOut = computed(() => checkedCss.value.dropped.map(entry => ({
         text: entry.text,
@@ -81,7 +82,7 @@ export function useStylesCss(dependencies: DefinitionsDependencies, placeOf: Com
     const tooLongText = computed(() => {
         const count = pagesTooLongForCss.value.length
 
-        return count === 0 ? null : messages().pagesTooLong(count)
+        return count === 0 ? null : messages().pagesTooLong({ count })
     })
 
     function editCss(css: string) {

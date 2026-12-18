@@ -1,11 +1,12 @@
 import { FONT_EXTENSIONS, MEDIA_TYPES_BY_EXTENSION, unusedNames, type Facing, type Framing, type UnusedName } from '@cyberdeck/core'
+import type { Locale } from '@cyberdeck/stage'
 import { computed, ref, shallowRef, watch } from 'vue'
-import type { castMessages } from '../i18n/castMessages'
 import { addedFilesReport } from './addedFilesReport'
 import type { FontWidthMeasurer } from './editorSurroundings'
 import { useFoldedSections } from './foldedSections'
 import { readGivenFiles, type PickedFile } from './givenFiles'
 import type { ProjectModel } from './session/projectModel'
+import type { Messages } from '../i18n/messages'
 
 /** The font files the drop area takes, each becoming a font named after its file. */
 export const FONT_FILE_EXTENSIONS: readonly string[] = FONT_EXTENSIONS.map(extension => `.${extension}`)
@@ -29,7 +30,9 @@ export const DROP_EXAMPLES = {
 
 export interface CastTabDependencies extends Pick<ProjectModel, 'open' | 'project' | 'everyText' | 'act'> {
     measureFontWidth: FontWidthMeasurer
-    messages: () => typeof castMessages.en
+    /** The editor's language, which lists are joined in. */
+    locale: () => Locale
+    messages: () => Messages['cast']
 }
 
 /** Each kind of file in a section of its own, titled by its message, folded until opened. A filter shows one kind alone. */
@@ -105,7 +108,7 @@ export function useCastTab(dependencies: CastTabDependencies) {
 
     const projectFraming = computed(() => project.value.characterFraming ?? 'fullBody')
     /** The choice of a character drawn as the project draws them, which says how that is. */
-    const asProjectText = computed(() => messages().framingAsProject(messages().framings[projectFraming.value]))
+    const asProjectText = computed(() => messages().framingAsProject({ framing: messages().framings[projectFraming.value] }))
     const characters = computed(() => project.value.characters.map(character => {
         /** The character whose pictures it shows, `[character: card1 = card]`: its own wait for no file. */
         const lenderName = project.value.characters.find(candidate => candidate.id === character.picturesFrom)?.name ?? null
@@ -121,7 +124,7 @@ export function useCastTab(dependencies: CastTabDependencies) {
             nameColor: character.nameColor ?? null,
             framing: character.framing ?? 'project',
             /** Whose pictures it shows, or that it only speaks. */
-            note: lenderName === null ? (speaksOnly ? messages().speaksOnly : null) : messages().showsPicturesOf(lenderName),
+            note: lenderName === null ? (speaksOnly ? messages().speaksOnly : null) : messages().showsPicturesOf({ lender: lenderName }),
             expressions,
         }
     }))
@@ -135,12 +138,12 @@ export function useCastTab(dependencies: CastTabDependencies) {
 
         return {
             ...entry(video.id, video.name, video.assetId),
-            captionsText: captionsFileName === null ? messages().noCaptions : messages().captions(captionsFileName),
+            captionsText: captionsFileName === null ? messages().noCaptions : messages().captions({ fileName: captionsFileName }),
         }
     }))
     const fonts = computed(() => project.value.fonts.map(font => ({
         ...entry(font.id, font.name, font.assetId),
-        widthText: messages().fontWidth(Math.round(font.widthScale * 100)),
+        widthText: messages().fontWidth({ percent: Math.round(font.widthScale * 100) }),
         /** The CSS declaration that draws text in this font. */
         familyCss: `font-family: "${font.name}"`,
     })))
@@ -149,7 +152,7 @@ export function useCastTab(dependencies: CastTabDependencies) {
         const assetId = project.value.frames[frame]
         const fileName = fileNameOf(assetId)
 
-        return fileName === null ? [] : [{ frame, fileName, targetText: messages().frameTarget(frame), imageUrl: imageUrlOf(assetId) }]
+        return fileName === null ? [] : [{ frame, fileName, targetText: messages().frameTarget[frame], imageUrl: imageUrlOf(assetId) }]
     }))
 
     const expressions = computed(() => characters.value.flatMap(character => character.expressions))
@@ -167,14 +170,14 @@ export function useCastTab(dependencies: CastTabDependencies) {
     const missingText = computed(() => {
         const missing = drawnAndPlayed.value.filter(candidate => candidate.fileName === null).length
 
-        return missing === 0 ? null : messages().missingFiles(missing)
+        return missing === 0 ? null : messages().missingFiles({ count: missing })
     })
 
     const characterNameOf = (characterId: string) => project.value.characters.find(character => character.id === characterId)?.name ?? '?'
     const describeUnused = (name: UnusedName) =>
         name.kind === 'expression'
-            ? messages().unusedExpression(characterNameOf(name.characterId), name.name)
-            : messages().unusedEntry(name.kind, name.name)
+            ? messages().unusedExpression({ character: characterNameOf(name.characterId), expression: name.name })
+            : messages().unusedEntry[name.kind]({ name: name.name })
     /** Entries the story names no longer, which keep a file or a setting: removed only when the author says so. */
     const unusedKept = computed(() =>
         unusedNames(project.value, everyText.value).filter(name => name.isKept).map(name => ({ name, description: describeUnused(name) })))
@@ -183,7 +186,7 @@ export function useCastTab(dependencies: CastTabDependencies) {
     const withoutFileText = (entries: readonly { fileName: string | null }[]) => {
         const missing = entries.filter(candidate => candidate.fileName === null).length
 
-        return missing === 0 ? null : messages().withoutFile(missing)
+        return missing === 0 ? null : messages().withoutFile({ count: missing })
     }
     /** Each section's count, and how many of its entries have no file. */
     const sections = computed((): Record<CastSectionKind, { count: number; missingText: string | null }> => ({
@@ -214,7 +217,7 @@ export function useCastTab(dependencies: CastTabDependencies) {
         await act(async () => {
             const matches = await open.addFiles(files, measureFontWidth)
 
-            report = addedFilesReport(matches, open.project, messages())
+            report = addedFilesReport(matches, open.project, messages(), dependencies.locale())
         }, () => report)
     }
 
@@ -232,7 +235,7 @@ export function useCastTab(dependencies: CastTabDependencies) {
     }
 
     function removeUnused(name: UnusedName) {
-        return act(() => open.removeUnusedName(name), messages().unusedRemoved(describeUnused(name)))
+        return act(() => open.removeUnusedName(name), messages().unusedRemoved({ entry: describeUnused(name) }))
     }
 
     function setNameColor(characterId: string, color: string | null) {
