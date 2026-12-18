@@ -4006,3 +4006,9 @@ One line per task, added in the task's own commit.
   `findGuidedPath`; `FoundPath.moves` includes code moves; `takeMove` throws on a move that does not fit; path
   finding's budget counts stops read on only. 2390 tests, typecheck, lint 0, checks storyboard, map,
   samples-shelf, preview-from, pictures-ready, ask-code, preview-map pass. Nothing user-visible.
+- W3 done (2026-12-18, 21c4472): `importer/offeredDecisions.ts` `offeredDecision(node)` (a choice's or a code's
+  decision and values with lines) used at five sites; `readAskCode` in `importer/readControl.ts` shared by
+  `controlValues` and `declaredValues`; `CODE_VALUE_NAMES`; `ImportProblem.nameAndValue` on the four name-and-value
+  problems (the joined subject kept for `unknownDecisionValue`'s message); a page's predicted values name an
+  `[ask code: X, exact]` decision `X`. 2394 tests, typecheck, lint 0, checks ask-code, ask-number, definitions,
+  counters-voice-video, editor-web, clock pass. Nothing user-visible. W9 can read `nameAndValue`.
