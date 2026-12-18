@@ -646,7 +646,7 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 > Today's bargain: {Bargain name}, {Bargain price} gold = Bargain [if: Bargain sold is 0]
 > A humble hat, 5 gold: while you wear it, you learn nothing at all = Humble [if: Bag is not Humble hat]
 > Hand the humble hat back = Unhat [if: Bag is Humble hat]
-> A night on the cot in the back room, 10 gold: the shelf is restocked by morning = Cot [if: Bargains drawn < 19]
+> A night on the cot in the back room, 10 gold: a new bargain on the shelf by morning = Cot [if: Bargains drawn < 19]
 > Just looking = Back
 [if: Curio is Bargain]
 [if: Bargain is Old stamp and Stamps >= {Max stamps}]
@@ -698,7 +698,7 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 — Grizelda: The back room? Ten gold, and the cot comes with a blanket, a pillow and the cat. Nobody gets a say about the cat.
 You sleep on a cot exactly knee-high, under a blanket that smells of mothballs, with the cat on your face. You wake up no better rested, but the shop looks different.
 [play: Restock]
-— Grizelda: Morning, dearie! The curiosity shelf filled up again in the night. Don't look at me, I was asleep. Mostly.
+— Grizelda: Morning, dearie! There's a new bargain on the shelf. Don't look at me, I was asleep. Mostly.
 [end]
 [end]
 

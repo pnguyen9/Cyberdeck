@@ -127,8 +127,8 @@
   rises on the page where his spores refresh him, not one page later.
 - More in Knee-Deep:
   - The curiosity shelf never offers a keepsake already in the bag, such as the cat's portrait.
-  - A night on the cot in Grizelda's back room, 10 gold, restocks the curiosity shelf by morning,
-    without a trip down the Delve.
+  - A night on the cot in Grizelda's back room, 10 gold, puts a new bargain on the curiosity shelf
+    by morning, without a trip down the Delve.
   - Every roll says the total against what it needed, fleeing, talking a foe round and the wishing
     well among them, and every change of health or gold plays its sound.
   - What the hero cannot afford, Grizelda and Barnaby turn down in their own words; anywhere else,
