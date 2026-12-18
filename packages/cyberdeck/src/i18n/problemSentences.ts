@@ -1,4 +1,4 @@
-import { GAUGE_COLORS, MAXIMUM_CODE_LENGTH, type ImportProblem, type ImportProblemCode } from '@cyberdeck/core'
+import { GAUGE_COLORS, MAXIMUM_CODE_LENGTH, type ImportProblem, type ImportProblemCode, type NameAndValue } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { directiveMessage } from './directiveMessages'
 import { messagesIn, type Messages } from './messages'
@@ -9,6 +9,11 @@ type ProblemTexts = Messages['problem']
 interface ProblemWords {
     readonly subject: string
     readonly suggestion: string
+}
+
+/** A problem's words, with the name and value it was given for, both empty when the importer gives none. */
+interface NamedProblemWords extends ProblemWords {
+    readonly nameAndValue: NameAndValue
 }
 
 /** A message with one wording for a directive written empty and one quoting what was written. */
@@ -28,13 +33,6 @@ const blankOrWritten = (message: BlankOrWritten, { subject }: ProblemWords) => s
 const twiceOrElsewhere = (message: TwiceOrElsewhere, { subject, suggestion }: ProblemWords) =>
     suggestion === '' ? message.twice({ subject }) : message.elsewhere({ subject, suggestion })
 
-/** The importer joins a name and its value with ": " in the subject of these problems. */
-function nameAndValue(subject: string): readonly [string, string] {
-    const [name = '', value = ''] = subject.split(': ')
-
-    return [name, value]
-}
-
 /** The directive's own message, or the one for any other directive. */
 function invalidStageDirective(text: ProblemTexts, { subject }: ProblemWords): string {
     const { anyOther, ...byDirective } = text.invalidStageDirective
@@ -42,17 +40,16 @@ function invalidStageDirective(text: ProblemTexts, { subject }: ProblemWords): s
     return directiveMessage(byDirective, subject) ?? anyOther({ subject })
 }
 
-function counterTooPrecise(text: ProblemTexts, { subject, suggestion }: ProblemWords): string {
-    const [counter, value] = nameAndValue(subject)
-
+function counterTooPrecise(text: ProblemTexts, { nameAndValue: { name: counter, value }, suggestion }: NamedProblemWords): string {
     return suggestion === '0'
         ? text.counterTooPrecise.wholeNumbers({ counter, value })
         : text.counterTooPrecise.decimals({ counter, kept: Number(suggestion), value })
 }
 
 const colors = GAUGE_COLORS.join(', ')
+const NO_NAME_AND_VALUE: NameAndValue = { name: '', value: '' }
 
-type ShapedMessage = (text: ProblemTexts, words: ProblemWords) => string
+type ShapedMessage = (text: ProblemTexts, words: NamedProblemWords) => string
 
 /** The problems worded from something other than their subject and suggestion alone. */
 const SHAPED = {
@@ -70,17 +67,9 @@ const SHAPED = {
     invalidGauge: (text, { subject }) => subject === '' ? text.invalidGauge.blank({ colors }) : text.invalidGauge.written({ subject, colors }),
     gaugeWord: (text, { subject }) => text.gaugeWord({ subject, colors }),
     codeTooLong: (text, { subject }) => text.codeTooLong({ subject, maximumLength: MAXIMUM_CODE_LENGTH }),
-    counterNeedsNumber: (text, { subject }) => {
-        const [counter, value] = nameAndValue(subject)
-
-        return text.counterNeedsNumber({ counter, value })
-    },
+    counterNeedsNumber: (text, { nameAndValue: { name: counter, value } }) => text.counterNeedsNumber({ counter, value }),
     counterTooPrecise,
-    decisionValueStillUsed: (text, { subject }) => {
-        const [decision, value] = nameAndValue(subject)
-
-        return text.decisionValueStillUsed({ decision, value })
-    },
+    decisionValueStillUsed: (text, { nameAndValue: { name: decision, value } }) => text.decisionValueStillUsed({ decision, value }),
     invalidStageDirective,
 } satisfies Partial<Record<ImportProblemCode, ShapedMessage>>
 
@@ -94,7 +83,7 @@ export function problemMessage(problem: ImportProblem, locale: Locale): string {
     const words = { subject: problem.subject ?? '', suggestion: problem.suggestion ?? '' }
     const shaped = (SHAPED as Partial<Record<ImportProblemCode, ShapedMessage>>)[problem.code]
 
-    if (shaped !== undefined) return shaped(text, words)
+    if (shaped !== undefined) return shaped(text, { ...words, nameAndValue: problem.nameAndValue ?? NO_NAME_AND_VALUE })
 
     const message: PlainMessage = text[problem.code as PlainCode]
 
