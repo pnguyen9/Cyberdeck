@@ -256,7 +256,7 @@ export const messages: SharedMessages = {
             storyStart: "This chapter isn’t in the story any more, so you’re back at the start, with your decisions.",
         },
         skipsReadTextOnly: "Only text you’ve already read can be skipped.",
-        confirmName: "OK",
+        confirmAnswer: "OK",
         codePlaceholder: "Type the code",
         codeEnteredRight: (parameters) => String(parameters.name) + ": right code entered",
         codeEnteredWrong: (parameters) => String(parameters.name) + ": wrong code entered",

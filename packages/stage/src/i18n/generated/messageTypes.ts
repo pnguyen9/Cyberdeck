@@ -480,8 +480,8 @@ export interface Messages {
         }
         /** When skipping reaches text not read yet. */
         readonly skipsReadTextOnly: string
-        /** The button confirming a name the player typed. */
-        readonly confirmName: string
+        /** The button confirming a name, a number or a code the player typed. */
+        readonly confirmAnswer: string
         /** The placeholder of the field asking a code. */
         readonly codePlaceholder: string
         /** In the log, once a code is entered and right; {name} is what the code is asked for. */

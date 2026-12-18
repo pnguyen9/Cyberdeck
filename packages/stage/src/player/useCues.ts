@@ -25,12 +25,10 @@ export interface CuesDependencies {
     step: () => PlayerStep
     /** The page shown, whose line is heard again when the player comes back to it. */
     page: () => StoredPage | null
-    /** The names read aloud: the speaker's, the name asked for, the counter whose number is asked, the code asked. */
+    /** The names read aloud: the speaker's, and the name of what is asked: a name, a number or a code. */
     names: {
         speaker: () => string | null
         asked: () => string | null
-        askedNumber: () => string | null
-        askedCode: () => string | null
     }
     /** Skipping passes every cue by, and reads nothing aloud. */
     isSkipping: () => boolean
@@ -73,9 +71,7 @@ export interface Cues {
 export function spokenText(step: PlayerStep, names: CuesDependencies['names']): string {
     const parts = step.type === 'page' ? [names.speaker() ?? '', step.page.text]
         : step.type === 'choice' ? step.choice.options.map(option => option.text)
-            : step.type === 'ask' ? [names.asked() ?? '']
-                : step.type === 'askNumber' ? [names.askedNumber() ?? '']
-                    : step.type === 'askCode' ? [names.askedCode() ?? ''] : []
+            : step.type === 'ask' || step.type === 'askNumber' || step.type === 'askCode' ? [names.asked() ?? ''] : []
 
     return parts.filter(part => part !== '').join('. ')
 }

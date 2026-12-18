@@ -256,7 +256,7 @@ export const messages: SharedMessages = {
             storyStart: "Ce chapitre n’existe plus dans l’histoire : vous reprenez au début, avec vos décisions.",
         },
         skipsReadTextOnly: "Seul le texte déjà lu peut être passé.",
-        confirmName: "Valider",
+        confirmAnswer: "Valider",
         codePlaceholder: "Saisissez le code",
         codeEnteredRight: (parameters) => String(parameters.name) + " : bon code saisi",
         codeEnteredWrong: (parameters) => String(parameters.name) + " : mauvais code saisi",

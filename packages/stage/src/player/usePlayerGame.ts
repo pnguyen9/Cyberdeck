@@ -7,9 +7,7 @@ import { useAuthorStyles } from './authorStyles'
 import type { PlayerOptions } from './playerOptions'
 import type { PictureSurroundings } from './pictureSurroundings'
 import type { PlayerSurroundings } from './playerSurroundings'
-import { useAskedCode } from './useAskedCode'
-import { useAskedName } from './useAskedName'
-import { useAskedNumber } from './useAskedNumber'
+import { useAskedQuestion } from './useAskedQuestion'
 import { useCues } from './useCues'
 import { useNotice } from './useNotice'
 import { usePanels } from './usePanels'
@@ -22,7 +20,7 @@ import { useSaves } from './useSaves'
 /**
  * The game a player shows, apart from its controls and its layout: the session and its runtime, the
  * profile's progress, the cues, the playback and what the screen shows of it, the saves, the pictures
- * readied ahead, and the names, numbers and codes asked. `pictureSurroundings` ready the pictures and draw
+ * readied ahead, and the question asked. `pictureSurroundings` ready the pictures and draw
  * the stage kept with saves. `input` is read once the session starts, since the controls are built
  * over this game. `lessMotion` softens the stage's effects.
  */
@@ -71,9 +69,7 @@ export function usePlayerGame(
         page: () => playback.page.value,
         names: {
             speaker: () => screen.speakerName.value,
-            asked: () => asked.value?.name ?? null,
-            askedNumber: () => askedNumber.value?.counter.name ?? null,
-            askedCode: () => askedCode.value?.name ?? null,
+            asked: () => askedLabel(),
         },
         isSkipping: () => playback.isSkipping.value,
         pauseTyping: () => playback.pauseTyping(),
@@ -114,9 +110,7 @@ export function usePlayerGame(
         runtime,
         playback,
         isVideoPlaying: () => playingVideo.value !== null,
-        askedName: () => asked.value?.name ?? null,
-        askedNumberName: () => askedNumber.value?.counter.name ?? null,
-        askedCodeName: () => askedCode.value?.name ?? null,
+        askedLabel: () => askedLabel(),
         isMissingChapters: () => missingChapters.value,
         endingIdsReached: () => progress.value.endingIds,
         screenMessages: () => messages.value.player,
@@ -156,23 +150,18 @@ export function usePlayerGame(
     })
     /** A grid of picture buttons, with what its list holds at each place. */
     const grid = computed(() => snapshot.value.step.type === 'grid' ? snapshot.value.step : null)
-    const { asked, typedName, answer } = useAskedName({
+    const { askedField, askedLabel } = useAskedQuestion({
         step: () => snapshot.value.step,
         askedNames: () => props.story.project.askedNames,
-        answer: typed => decide(() => runtime.answer(typed)),
-    })
-    const { askedNumber, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken, answerNumber } = useAskedNumber({
-        step: () => snapshot.value.step,
         counters: () => props.story.project.counters,
+        decisions: () => props.story.project.decisions,
         locale: () => props.story.project.locale,
         messages: () => messages.value.player,
-        answer: units => decide(() => runtime.answerNumber(units)),
-    })
-    const { askedCode, typedCode, typedCodeNote, isTypedCodeTaken, answerCode } = useAskedCode({
-        step: () => snapshot.value.step,
-        decisions: () => props.story.project.decisions,
-        messages: () => messages.value.player,
-        answer: typed => decide(() => runtime.answerCode(typed)),
+        answers: {
+            name: typed => decide(() => runtime.answer(typed)),
+            number: units => decide(() => runtime.answerNumber(units)),
+            code: typed => decide(() => runtime.answerCode(typed)),
+        },
     })
     /** The line of the end screen telling how many endings were reached, for a story that has endings. */
     const endingsLine = computed(() => {
@@ -189,8 +178,7 @@ export function usePlayerGame(
 
     return {
         messages, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice, showNotice,
-        saves, grid, asked, typedName, answer, askedNumber, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken, answerNumber,
-        askedCode, typedCode, typedCodeNote, isTypedCodeTaken, answerCode, endingsLine,
+        saves, grid, askedField, endingsLine,
     }
 }
 

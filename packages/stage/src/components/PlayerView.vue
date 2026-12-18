@@ -2,7 +2,7 @@
 import { useTemplateRef } from 'vue'
 import type { LanguageChoice } from '../i18n/locale'
 import type { PlayerSettings } from '../settings/playerSettings'
-import { CODE_FIELD_LENGTH, MAXIMUM_ASKED_NAME_LENGTH, type PlayableStory, type SaveData } from '@cyberdeck/core'
+import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import type { SaveStore } from '../shared/saveStore'
 import type { SettingsOwner } from '../player/playerOptions'
 import { usePlayer } from '../player/usePlayer'
@@ -71,8 +71,7 @@ const { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler,
     },
 })
 // A template unwraps refs only at the top level: each group's refs are taken out of it, and its commands are called through it.
-const { messages, panels, notice, endingsLine, typedName, typedNumber, boundsNote, typedNumberNote, isTypedNumberTaken } = game
-const { typedCode, typedCodeNote, isTypedCodeTaken } = game
+const { messages, panels, notice, endingsLine } = game
 const { catalog, remembered } = game.session
 const { openPanel, isStateShown } = panels
 const {
@@ -91,7 +90,7 @@ const { bindings, isMapOffered, isJournalOffered, backlogLines, gestures, settin
 const { isFullscreen } = fullscreen
 const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea } = layout
 const {
-    gauges, fullScreenText, page, gridCaption, choice, grid, asked, askedNumber, askedCode, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
+    gauges, fullScreenText, page, gridCaption, choice, grid, askedField, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
 } = shown
 </script>
 
@@ -214,41 +213,20 @@ const {
                 @mark="controls.markCell"
             />
             <AskForm
-                v-if="asked !== null"
-                v-model="typedName"
-                field-id="asked-name"
-                :label="asked.name"
-                :placeholder="asked.defaultName"
-                :maxlength="MAXIMUM_ASKED_NAME_LENGTH"
-                :confirm-label="messages.player.confirmName"
-                @answer="game.answer"
-            />
-            <AskForm
-                v-if="askedNumber !== null"
-                v-model="typedNumber"
-                field-id="asked-number"
-                :label="askedNumber.counter.name"
-                :placeholder="askedNumber.proposed"
-                :maxlength="24"
-                inputmode="decimal"
-                :bounds="boundsNote"
-                :note="typedNumberNote"
-                :is-taken="isTypedNumberTaken"
-                :confirm-label="messages.player.confirmName"
-                @answer="game.answerNumber"
-            />
-            <AskForm
-                v-if="askedCode !== null"
-                v-model="typedCode"
-                field-id="asked-code"
-                :label="askedCode.name"
-                :placeholder="messages.player.codePlaceholder"
-                :maxlength="CODE_FIELD_LENGTH"
-                is-verbatim
-                :note="typedCodeNote"
-                :is-taken="isTypedCodeTaken"
-                :confirm-label="messages.player.confirmName"
-                @answer="game.answerCode"
+                v-if="askedField !== null"
+                :key="askedField.fieldId"
+                v-model="askedField.typed.value"
+                :field-id="askedField.fieldId"
+                :label="askedField.label"
+                :placeholder="askedField.placeholder"
+                :maxlength="askedField.maxlength"
+                :inputmode="askedField.inputmode"
+                :is-verbatim="askedField.isVerbatim"
+                :bounds="askedField.bounds"
+                :note="askedField.note"
+                :is-taken="askedField.isTaken"
+                :confirm-label="messages.player.confirmAnswer"
+                @answer="askedField.answer"
             />
             <!-- Kept while a panel is open, hidden, so that closing the panel gives the focus back to the button that opened it. -->
             <QuickMenu

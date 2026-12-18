@@ -29,12 +29,8 @@ export interface PlayerScreenDependencies {
     runtime: Pick<StoryRuntime, 'withValues' | 'backlog'>
     playback: Pick<Playback, 'snapshot' | 'screenful' | 'page' | 'errorMessage' | 'lock'>
     isVideoPlaying: () => boolean
-    /** The name asked for. Null when no name is asked. */
-    askedName: () => string | null
-    /** The name of the counter whose number is asked. Null when no number is asked. */
-    askedNumberName: () => string | null
-    /** The name of the code asked. Null when no code is asked. */
-    askedCodeName: () => string | null
+    /** The name of what is asked: a name, a number or a code. Null when nothing is asked. */
+    askedLabel: () => string | null
     isMissingChapters: () => boolean
     /** The endings this profile has reached over every playthrough. */
     endingIdsReached: () => readonly string[]
@@ -174,7 +170,7 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
      * Nothing is announced while a video plays. Otherwise:
      * - each page whole as it appears, not letter by letter as it is typed;
      * - the options of a choice;
-     * - the name asked for;
+     * - the name of what is asked;
      * - the end.
      * A grid announces nothing here: its tiles carry their own labels.
      */
@@ -193,11 +189,9 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
             case 'choice':
                 return step.choice.options.map(option => option.text).join(' / ')
             case 'ask':
-                return dependencies.askedName() ?? ''
             case 'askNumber':
-                return dependencies.askedNumberName() ?? ''
             case 'askCode':
-                return dependencies.askedCodeName() ?? ''
+                return dependencies.askedLabel() ?? ''
             case 'grid':
                 return ''
             case 'end':

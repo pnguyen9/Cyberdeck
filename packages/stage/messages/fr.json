@@ -213,7 +213,7 @@
     "player.restored.chapterStart": "Cette page n’existe plus dans l’histoire\u00a0: vous reprenez au début de son chapitre.",
     "player.restored.storyStart": "Ce chapitre n’existe plus dans l’histoire\u00a0: vous reprenez au début, avec vos décisions.",
     "player.skipsReadTextOnly": "Seul le texte déjà lu peut être passé.",
-    "player.confirmName": "Valider",
+    "player.confirmAnswer": "Valider",
     "player.codePlaceholder": "Saisissez le code",
     "player.codeEnteredRight": "{name}\u00a0: bon code saisi",
     "player.codeEnteredWrong": "{name}\u00a0: mauvais code saisi",

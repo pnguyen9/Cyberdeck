@@ -1,8 +1,7 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { ref, shallowRef } from 'vue'
-import type { AskedName, PlayerSnapshot, PlayerStep, ShownGauge, StoredGrid, StoredPage } from '@cyberdeck/core'
-import type { AskedCode } from '../src/player/useAskedCode'
-import type { AskedNumber } from '../src/player/useAskedNumber'
+import type { PlayerSnapshot, PlayerStep, ShownGauge, StoredGrid, StoredPage } from '@cyberdeck/core'
+import type { AskedField } from '../src/player/useAskedQuestion'
 import type { PlayerPanel } from '../src/player/usePanels'
 import type { FullScreenPage } from '../src/player/usePlayerScreen'
 import { useShownParts } from '../src/player/useShownParts'
@@ -37,9 +36,7 @@ function partsOver() {
         fullScreenPages: shallowRef<FullScreenPage[] | null>(null),
         choice: shallowRef<ShownChoice | null>(null),
         grid: shallowRef<GridStep | null>(null),
-        asked: shallowRef<AskedName | null>(null),
-        askedNumber: shallowRef<AskedNumber | null>(null),
-        askedCode: shallowRef<AskedCode | null>(null),
+        askedField: shallowRef<AskedField | null>(null),
         gauges: shallowRef<ShownGauge[]>([{ id: 'gauge' } as unknown as ShownGauge]),
     }
     const parts = inScope(() => useShownParts({
@@ -52,9 +49,7 @@ function partsOver() {
         fullScreenPages: () => state.fullScreenPages.value,
         choice: () => state.choice.value,
         grid: () => state.grid.value,
-        asked: () => state.asked.value,
-        askedNumber: () => state.askedNumber.value,
-        askedCode: () => state.askedCode.value,
+        askedField: () => state.askedField.value,
         gauges: () => state.gauges.value,
         menuRight: () => 40,
         quickMenuBottom: () => 120,
@@ -68,19 +63,15 @@ describe('the parts of the player shown', () => {
         const { state, parts } = partsOver()
 
         state.choice.value = { id: 'choice', options: [] } as unknown as ShownChoice
-        state.asked.value = { id: 'hero', name: 'Hero', defaultName: 'Sam' }
-        state.askedCode.value = { name: 'Vault door' }
+        state.askedField.value = { label: 'Vault door' } as unknown as AskedField
         expect(parts.page.value).toBe(PAGE)
-        expect(parts.askedCode.value?.name).toBe('Vault door')
+        expect(parts.askedField.value?.label).toBe('Vault door')
         expect(parts.choice.value?.id).toBe('choice')
-        expect(parts.asked.value?.name).toBe('Hero')
         expect(parts.gauges.value).toHaveLength(1)
         state.isHudShown.value = false
         expect(parts.page.value).toBeNull()
         expect(parts.choice.value).toBeNull()
-        expect(parts.asked.value).toBeNull()
-        expect(parts.askedNumber.value).toBeNull()
-        expect(parts.askedCode.value).toBeNull()
+        expect(parts.askedField.value).toBeNull()
         expect(parts.gauges.value).toEqual([])
     })
 

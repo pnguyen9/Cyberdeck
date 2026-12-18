@@ -1,7 +1,6 @@
 import { computed, type ComputedRef } from 'vue'
-import type { AskedName, PlayerSnapshot, PlayerStep, ShownGauge, StoredPage } from '@cyberdeck/core'
-import type { AskedCode } from './useAskedCode'
-import type { AskedNumber } from './useAskedNumber'
+import type { PlayerSnapshot, PlayerStep, ShownGauge, StoredPage } from '@cyberdeck/core'
+import type { AskedField } from './useAskedQuestion'
 import type { PlayerPanel } from './usePanels'
 import type { FullScreenPage } from './usePlayerScreen'
 
@@ -19,9 +18,7 @@ export interface ShownPartsDependencies {
     fullScreenPages: () => FullScreenPage[] | null
     choice: () => ShownChoice | null
     grid: () => GridStep | null
-    asked: () => AskedName | null
-    askedNumber: () => AskedNumber | null
-    askedCode: () => AskedCode | null
+    askedField: () => AskedField | null
     gauges: () => ShownGauge[]
     /** How far from the stage's right edge the quick menu stands, and from its bottom under a text box. */
     menuRight: () => number
@@ -53,9 +50,8 @@ export interface ShownParts {
     gridCaption: ComputedRef<string | null>
     choice: ComputedRef<ShownChoice | null>
     grid: ComputedRef<ShownGrid | null>
-    asked: ComputedRef<AskedName | null>
-    askedNumber: ComputedRef<AskedNumber | null>
-    askedCode: ComputedRef<AskedCode | null>
+    /** The field of the name, the number or the code asked. */
+    askedField: ComputedRef<AskedField | null>
     /** The quick menu stays mounted under an open panel, hidden, so that closing the panel can give the focus back to its button. */
     isQuickMenuMounted: ComputedRef<boolean>
     /** Over full-screen text the menu sits low, in its corner; under a text box, above it. */
@@ -88,9 +84,7 @@ export function useShownParts(dependencies: ShownPartsDependencies): ShownParts 
         grid: computed(() => grid.value === null
             ? null
             : { ...grid.value, start: dependencies.snapshot().counters[grid.value.grid.counterId] ?? 1 }),
-        asked: inHud(dependencies.asked),
-        askedNumber: inHud(dependencies.askedNumber),
-        askedCode: inHud(dependencies.askedCode),
+        askedField: inHud(dependencies.askedField),
         isQuickMenuMounted: computed(() => isHudShown() || dependencies.openPanel() !== 'none'),
         isQuickMenuLow: isFullScreen,
         quickMenuStyle: computed(() => ({

@@ -66,7 +66,7 @@ function cuesOver(options: { readAloud?: boolean; lessMotion?: boolean } = {}) {
         language: () => 'fr',
         step: () => step.value,
         page: () => page.value,
-        names: { speaker: () => 'Ana', asked: () => null, askedNumber: () => null, askedCode: () => null },
+        names: { speaker: () => 'Ana', asked: () => null },
         isSkipping: () => isSkipping.value,
         pauseTyping: () => given.push('pauseTyping'),
         resumeTyping: () => given.push('resumeTyping'),
@@ -226,12 +226,12 @@ describe('reading aloud', () => {
         expect(voiced.spoken).toEqual([])
     })
 
-    it('reads the options of a choice, and the end says nothing', () => {
-        const names = { speaker: () => null, asked: () => 'Hero', askedNumber: () => null, askedCode: () => null }
+    it('reads the options of a choice, the name of what is asked, and the end says nothing', () => {
+        const names = { speaker: () => null, asked: () => 'Hero' }
         const choice = { type: 'choice', choice: { options: [{ text: 'Left' }, { text: 'Right' }] } } as PlayerStep
 
         expect(spokenText(choice, names)).toBe('Left. Right')
-        expect(spokenText({ type: 'ask' } as PlayerStep, names)).toBe('Hero')
+        expect(['ask', 'askNumber', 'askCode'].map(type => spokenText({ type } as PlayerStep, names))).toEqual(['Hero', 'Hero', 'Hero'])
         expect(spokenText({ type: 'end', endingId: null }, names)).toBe('')
     })
 })
