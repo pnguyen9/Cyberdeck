@@ -3,8 +3,18 @@ import { flattenStoredNodes } from '../format/storyNodes'
 import type { PlayableStory } from '../runtime/playableStory'
 import type { StoryRuntime } from '../runtime/storyRuntime'
 import type { RuntimeState } from '../runtime/runtimeState'
-import { movesFrom, type StopMove } from '../runtime/stopMoves'
-import { branchFrom, playToNextStop, startedRuntime, stateKeyOf, type ExploringMemory, type StopBudget } from './playing'
+import {
+    branchAt,
+    isBranchingStop,
+    movesFrom,
+    questionIdOf,
+    readOnToStop,
+    startedRuntime,
+    type StopBudget,
+    type StopMove,
+    type WalkMemory,
+} from '../runtime/storyWalk'
+import { stateKeyOf } from './playing'
 import { required } from '../shared/required'
 
 /** Stops visited at most by one search, pages and choices together. */
@@ -25,7 +35,7 @@ type Requirement =
 export function findGuidedPath(
     story: PlayableStory,
     targetNodeId: string,
-    memory: ExploringMemory = { memoryIds: [], endingIds: [] },
+    memory: WalkMemory = { memoryIds: [], endingIds: [] },
 ): StopMove[] | null {
     const requirements = requirementsOf(story, targetNodeId)
     const target = story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes)).find(node => node.id === targetNodeId)
@@ -54,18 +64,18 @@ export function findGuidedPath(
             waiting.sort((first, second) => second.score - first.score || first.moves.length - second.moves.length)
             const { runtime, moves } = required(waiting.shift())
 
-            playToNextStop(runtime, budget)
+            readOnToStop(runtime, budget)
 
             if (isTarget(runtime)) {
                 return moves
             }
             const step = runtime.snapshot.step
 
-            if (step.type !== 'choice' && step.type !== 'askCode') {
+            if (!isBranchingStop(step)) {
                 continue
             }
             const state = runtime.exportState()
-            const key = stateKeyOf(story, state, step.type === 'choice' ? step.choice.id : step.ask.id)
+            const key = stateKeyOf(story, state, questionIdOf(step))
 
             if (explored.has(key)) {
                 continue
@@ -73,7 +83,9 @@ export function findGuidedPath(
             explored.add(key)
 
             for (const move of movesFrom(step)) {
-                const branch = branchFrom(story, memory, runtime, state, move, budget)
+                const branch = branchAt(story, memory, runtime.memoryIds, state, move)
+
+                budget.stops--
 
                 waiting.push({ runtime: branch, moves: [...moves, move], score: scoreOf(branch.exportState()) })
             }

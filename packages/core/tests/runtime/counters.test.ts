@@ -204,7 +204,7 @@ describe('counters in the author\'s tools', () => {
         ])
         const strong = required(flattenStoredNodes(required(story.chapters[0]).nodes).find(node => node.type === 'page'))
 
-        expect(findPathTo(story, strong.id)?.optionIds.length).toBe(3)
+        expect(findPathTo(story, strong.id)?.moves.length).toBe(3)
     })
 
     it('are reported when misused', () => {

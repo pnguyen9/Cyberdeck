@@ -114,7 +114,7 @@ describe('names the player gives', () => {
         const story = storyFromText(['[ask: Hero]', 'Hi {Hero}.', 'Later.'])
         const later = required(flattenStoredNodes(required(story.chapters[0]).nodes).filter(node => node.type === 'page')[1])
 
-        expect(findPathTo(story, later.id)?.optionIds).toEqual([])
+        expect(findPathTo(story, later.id)?.moves).toEqual([])
     })
 })
 

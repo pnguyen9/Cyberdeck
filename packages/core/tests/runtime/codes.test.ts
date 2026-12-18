@@ -12,6 +12,8 @@ import {
     toSave,
 } from '../../src/index'
 import type { PlayableStory } from '../../src/runtime/playableStory'
+import { readOnToStop, takeMove } from '../../src/runtime/storyWalk'
+import { required } from '../../src/shared/required'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from './storyFromText'
 
@@ -132,11 +134,29 @@ describe('a code asked for', () => {
     it('is followed both ways when looking for a page, and when readying the pictures ahead', () => {
         const story = storyFromText(VAULT)
 
-        expect(findPathTo(story, pageId(story, 'Gold everywhere.'))).not.toBeNull()
-        expect(findPathTo(story, pageId(story, 'Nothing happens.'))).not.toBeNull()
+        const vaultId = required(flattenStoredNodes(required(story.chapters[0]).nodes).find(node => node.type === 'askCode')).id
+
+        expect(findPathTo(story, pageId(story, 'Gold everywhere.'))?.moves).toEqual([{ type: 'code', codeId: vaultId, isRight: true }])
+        expect(findPathTo(story, pageId(story, 'Nothing happens.'))?.moves).toEqual([{ type: 'code', codeId: vaultId, isRight: false }])
         const runtime = started(story)
 
         expect(stagesAhead(story, runtime.exportState(), { memoryIds: [], endingIds: [] }, 2)).toHaveLength(2)
+    })
+
+    it('replays a path found through it from its moves, and refuses a move that does not fit the stop', () => {
+        const story = storyFromText(VAULT)
+        const found = required(findPathTo(story, pageId(story, 'Gold everywhere.')))
+        const runtime = started(story)
+
+        found.moves.forEach(move => {
+            readOnToStop(runtime, { stops: 100 })
+            takeMove(runtime, move)
+        })
+        readOnToStop(runtime, { stops: 100 }, { pickGrid: false, stopAtNodeId: pageId(story, 'Gold everywhere.') })
+        expect(shownText(runtime)).toBe('Gold everywhere.')
+        expect(() => {
+            takeMove(started(story), { type: 'option', optionId: 'none' })
+        }).toThrow()
     })
 })
 

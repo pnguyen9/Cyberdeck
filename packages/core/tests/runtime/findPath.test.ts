@@ -38,7 +38,7 @@ describe('findPathTo', () => {
         const story = storyFromText(BRANCHING)
         const found = findPathTo(story, pageId(story, 'She smiles.'))
 
-        expect(found?.optionIds.map(optionId => optionText(story, optionId))).toEqual(['Open', 'Wait'])
+        expect(found?.moves.map(move => move.type === 'option' ? optionText(story, move.optionId) : move)).toEqual(['Open', 'Wait'])
         const runtime = new StoryRuntime(story)
 
         runtime.restoreState(required(found).state)
@@ -50,7 +50,7 @@ describe('findPathTo', () => {
     it('reaches a page without any choice on the way at once', () => {
         const story = storyFromText(BRANCHING)
 
-        expect(findPathTo(story, pageId(story, 'Start.'))?.optionIds).toEqual([])
+        expect(findPathTo(story, pageId(story, 'Start.'))?.moves).toEqual([])
     })
 
     it('ends on stories that loop, taking the shortest way out', () => {
@@ -66,7 +66,7 @@ describe('findPathTo', () => {
             'Out.',
         ])
 
-        expect(findPathTo(story, pageId(story, 'Out.'))?.optionIds).toHaveLength(1)
+        expect(findPathTo(story, pageId(story, 'Out.'))?.moves).toHaveLength(1)
         expect(findPathTo(story, 'nowhere')).toBeNull()
     })
 
@@ -93,7 +93,7 @@ describe('findPathTo', () => {
         lines.push('The very end.')
         const story = storyFromText(lines)
 
-        expect(findPathTo(story, pageId(story, 'The very end.'))?.optionIds).toHaveLength(50)
+        expect(findPathTo(story, pageId(story, 'The very end.'))?.moves).toHaveLength(50)
     })
 
     it('finds pages opened by a memory gained on the way', () => {

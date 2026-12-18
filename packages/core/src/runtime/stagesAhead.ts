@@ -1,9 +1,9 @@
 import type { PlayableStory } from './playableStory'
 import type { StageState } from './stageState'
-import { StoryRuntime } from './storyRuntime'
+import type { StoryRuntime } from './storyRuntime'
 import type { RuntimeState } from './runtimeState'
 import { required } from '../shared/required'
-import { movesFrom, takeMove } from './stopMoves'
+import { branchAt, isBranchingStop, movesFrom, runtimeAt, stepOn, type WalkMemory } from './storyWalk'
 
 /** How far ahead the player looks: stops in all, every option of a choice sharing them. */
 const STOPS_AHEAD = 12
@@ -17,42 +17,22 @@ const STOPS_AHEAD = 12
 export function stagesAhead(
     story: PlayableStory,
     state: RuntimeState,
-    memory: { memoryIds: readonly string[]; endingIds: readonly string[] },
+    memory: WalkMemory,
     stops = STOPS_AHEAD,
 ): StageState[] {
-    // A path remembers what it gained on the way, as the playthrough would: `[if: remembered …]` ahead follows it.
-    const runtimeAt = (at: RuntimeState, gained: readonly string[] = []) => {
-        const runtime = new StoryRuntime(story)
-
-        runtime.useMemory({ memoryIds: [...memory.memoryIds, ...gained], endingIds: memory.endingIds })
-        runtime.restoreState(at)
-        return runtime
-    }
     const stages: StageState[] = []
-    const queue = [runtimeAt(state)]
+    const queue = [runtimeAt(story, memory, state)]
 
     for (let next = 0; next < queue.length && stages.length < stops; next++) {
         const runtime = required(queue[next])
         const step = runtime.snapshot.step
         const moved: StoryRuntime[] = []
 
-        if (step.type === 'choice' || step.type === 'askCode') {
+        if (isBranchingStop(step)) {
             const here = runtime.exportState()
 
-            for (const move of movesFrom(step)) {
-                const branched = runtimeAt(here, runtime.memoryIds)
-
-                takeMove(branched, move)
-                moved.push(branched)
-            }
-        } else if (step.type === 'page') {
-            runtime.next()
-            moved.push(runtime)
-        } else if (step.type === 'ask') {
-            runtime.answer('')
-            moved.push(runtime)
-        } else if (step.type === 'askNumber') {
-            runtime.answerNumber(null)
+            moved.push(...movesFrom(step).map(move => branchAt(story, memory, runtime.memoryIds, here, move)))
+        } else if (stepOn(runtime, { pickGrid: false })) {
             moved.push(runtime)
         }
         queue.push(...moved)

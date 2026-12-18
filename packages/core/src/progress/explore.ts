@@ -3,10 +3,21 @@ import type { PlayableStory } from '../runtime/playableStory'
 import { makesMapPoints } from '../runtime/stageState'
 import type { StoryRuntime } from '../runtime/storyRuntime'
 import type { RuntimeState } from '../runtime/runtimeState'
-import { movesFrom, takeMove, type StopMove } from '../runtime/stopMoves'
+import {
+    branchAt,
+    isBranchingStop,
+    movesFrom,
+    questionIdOf,
+    readOnToStop,
+    startedRuntime,
+    takeMove,
+    type StopBudget,
+    type StopMove,
+    type WalkMemory,
+} from '../runtime/storyWalk'
 import { toSave } from '../saves/saveData'
 import { findGuidedPath } from './guidedSearch'
-import { branchFrom, EXPLORED_AT, playToNextStop, startedRuntime, stateKeyOf, type ExploringMemory, type StopBudget } from './playing'
+import { EXPLORED_AT, stateKeyOf } from './playing'
 import { emptyProgress, isSameTarget, type PendingOption, type ProgressData, type ProgressPoint, type ProgressTarget } from './progress'
 import { required } from '../shared/required'
 
@@ -61,7 +72,7 @@ type Repeats = ReadonlyMap<string, { times: number; scope: string }>
 export function exploreStory(
     story: PlayableStory,
     now: () => number,
-    memory: ExploringMemory = { memoryIds: [], endingIds: [] },
+    memory: WalkMemory = { memoryIds: [], endingIds: [] },
 ): { progress: ProgressData; isWhole: boolean } {
     const points = new Map<string, ProgressPoint>()
     const endingIds: string[] = []
@@ -149,7 +160,7 @@ export function exploreStory(
         queue[next] = undefined
 
         try {
-            playToNextStop(runtime, budget)
+            readOnToStop(runtime, budget)
         } catch {
             // A path that loops without showing anything ends here.
             continue
@@ -161,10 +172,10 @@ export function exploreStory(
             continue
         }
 
-        if (step.type !== 'choice' && step.type !== 'askCode') {
+        if (!isBranchingStop(step)) {
             continue
         }
-        const questionId = step.type === 'choice' ? step.choice.id : step.ask.id
+        const questionId = questionIdOf(step)
         const state = runtime.exportState()
         const here = reached(state, questionId, repeats)
         const stateKey = `${here.pointKey} ${stateKeyOf(story, state, questionId)}`
@@ -181,8 +192,10 @@ export function exploreStory(
         }
         // A code asked again by a loop, a riddle retried, starts no new round: only choices count them.
         const repeatsOn = step.type === 'choice' ? here.repeats : repeats
-        const branch = (move: StopMove, from: PendingOption | null) =>
-            queue.push({ runtime: branchFrom(story, memory, runtime, state, move, budget), arrivedBy: from, repeats: repeatsOn })
+        const branch = (move: StopMove, from: PendingOption | null) => {
+            budget.stops--
+            queue.push({ runtime: branchAt(story, memory, runtime.memoryIds, state, move), arrivedBy: from, repeats: repeatsOn })
+        }
 
         if (step.type === 'askCode' || !makesMapPoints(runtime.snapshot.stage)) {
             if (step.type === 'choice') {
@@ -239,7 +252,7 @@ export function exploreStory(
         let repeats: Repeats = new Map()
 
         for (const move of [...moves, null]) {
-            playToNextStop(runtime, drawing)
+            readOnToStop(runtime, drawing)
             const step = runtime.snapshot.step
 
             if (step.type === 'end') {
@@ -247,7 +260,7 @@ export function exploreStory(
                 return
             }
 
-            if (step.type !== 'choice' && step.type !== 'askCode') {
+            if (!isBranchingStop(step)) {
                 return
             }
 

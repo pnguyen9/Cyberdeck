@@ -1,10 +1,19 @@
 import { testedIdsOf } from '../format/storyNodes'
 import type { PlayableStory } from './playableStory'
-import { StoryRuntime } from './storyRuntime'
 import type { RuntimeState } from './runtimeState'
 import { nodeIdOf } from './playerSnapshot'
 import { required } from '../shared/required'
-import { movesFrom, takeMove } from './stopMoves'
+import {
+    branchAt,
+    isBranchingStop,
+    movesFrom,
+    questionIdOf,
+    readOnToStop,
+    startedRuntime,
+    type StopBudget,
+    type StopMove,
+    type WalkMemory,
+} from './storyWalk'
 
 /** Stops visited in all before the search gives up: deep enough for any story, quick enough for a click. */
 const MAXIMUM_STOPS = 50_000
@@ -12,8 +21,8 @@ const MAXIMUM_STOPS = 50_000
 export interface FoundPath {
     /** The state on reaching the node, as a save holds it. */
     state: RuntimeState
-    /** The options picked on the way. */
-    optionIds: string[]
+    /** The moves made from the start, options picked and codes typed: the path can be replayed from them. */
+    moves: StopMove[]
 }
 
 /**
@@ -27,10 +36,10 @@ export interface FoundPath {
 export function findPathTo(
     story: PlayableStory,
     nodeId: string,
-    memory: { memoryIds: readonly string[]; endingIds: readonly string[] } = { memoryIds: [], endingIds: [] },
+    memory: WalkMemory = { memoryIds: [], endingIds: [] },
 ): FoundPath | null {
     const explored = new Set<string>()
-    let budget = MAXIMUM_STOPS
+    const budget: StopBudget = { stops: MAXIMUM_STOPS }
     const testedIds = testedIdsOf(story.chapters)
     const tested = (values: Readonly<Record<string, unknown>>) =>
         JSON.stringify(
@@ -40,55 +49,34 @@ export function findPathTo(
         )
 
     try {
-        const first = new StoryRuntime(story)
-
-        first.useMemory(memory)
         // The same draws at every search, so that a page is found or not the same way each time.
-        first.start(0)
-        const queue = [{ runtime: first, optionIds: [] as string[] }]
+        const queue = [{ runtime: startedRuntime(story, memory), moves: [] as StopMove[] }]
 
         for (let next = 0; next < queue.length; next++) {
-            const { runtime, optionIds } = required(queue[next])
+            const { runtime, moves } = required(queue[next])
 
-            // Pages are read on. Names asked for are left to their defaults.
-            for (
-                let step = runtime.snapshot.step;
-                budget-- > 0
-                && (step.type === 'page' || step.type === 'ask' || step.type === 'askNumber' || step.type === 'grid')
-                && nodeIdOf(step) !== nodeId;
-                step = runtime.snapshot.step
-            ) {
-                if (step.type === 'page') {
-                    runtime.next()
-                } else if (step.type === 'askNumber') {
-                    runtime.answerNumber(null)
-                } else if (step.type === 'grid') {
-                    runtime.pickCell(1)
-                } else {
-                    runtime.answer('')
-                }
-            }
+            // Pages are read on. Names asked for are left to their defaults, a grid is picked at its first place.
+            readOnToStop(runtime, budget, { pickGrid: true, stopAtNodeId: nodeId })
             const step = runtime.snapshot.step
 
             if (nodeIdOf(step) === nodeId) {
-                return { state: runtime.exportState(), optionIds }
+                return { state: runtime.exportState(), moves }
             }
 
-            if (budget <= 0) {
+            if (budget.stops <= 0) {
                 return null
             }
 
-            if (step.type !== 'choice' && step.type !== 'askCode') {
+            if (!isBranchingStop(step)) {
                 continue
             }
-            const questionId = step.type === 'choice' ? step.choice.id : step.ask.id
             // A choice of a scene leads elsewhere from each play of it: where it was played from counts.
             // So do memories gained on the way: they open pages a path without them never reaches.
             const state = runtime.exportState()
             const gainedMemoryIds = runtime.memoryIds
             const memoriesKey = [...gainedMemoryIds].sort().join(',')
             const playedFrom = JSON.stringify(state.page?.playedFrom ?? [])
-            const key = `${questionId}:${playedFrom}:${tested(state.decisions)}:${tested(state.counters)}:${memoriesKey}`
+            const key = `${questionIdOf(step)}:${playedFrom}:${tested(state.decisions)}:${tested(state.counters)}:${memoriesKey}`
 
             if (explored.has(key)) {
                 continue
@@ -96,13 +84,8 @@ export function findPathTo(
             explored.add(key)
 
             for (const move of movesFrom(step)) {
-                const branch = new StoryRuntime(story)
-
-                branch.useMemory({ memoryIds: [...new Set([...memory.memoryIds, ...gainedMemoryIds])], endingIds: memory.endingIds })
-                branch.restoreState(state)
-                takeMove(branch, move)
-                budget--
-                queue.push({ runtime: branch, optionIds: move.type === 'option' ? [...optionIds, move.optionId] : optionIds })
+                budget.stops--
+                queue.push({ runtime: branchAt(story, memory, gainedMemoryIds, state, move), moves: [...moves, move] })
             }
         }
         return null
