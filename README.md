@@ -1393,10 +1393,10 @@ imports each sample the normal way and compares every page's end.
 
 ## License
 
-Released into the public domain under the [Unlicense](LICENSE): anyone may use, change and
-redistribute it, in source or built form, for any purpose, commercial or not, without giving
-credit. The builds include third-party code (Vue, and Electron in the desktop builds), which keeps
-its own licenses; the desktop builds ship Electron's license files with it.
+Released under the [MIT License](LICENSE): anyone may use, change and redistribute it, in source
+or built form, for any purpose, commercial or not, as long as the copyright and license notice
+come with it. The builds include third-party code (Vue, and Electron in the desktop builds), which
+keeps its own licenses; the desktop builds ship Electron's license files with it.
 
 The story's text is drawn in two fonts shipped with both applications, so that pages read and are
 cut the same on every computer: [Gelasio](https://github.com/SorkinType/Gelasio), as wide as Georgia

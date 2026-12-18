@@ -1,7 +1,7 @@
 {
   "name": "@cyberdeck/desktop",
   "version": "3.12.0",
-  "license": "Unlicense",
+  "license": "MIT",
   "private": true,
   "description": "What the desktop builds of Cyberdeck and Datajack share: a hardened Electron window, checked channels, safe file writing, packaging",
   "type": "module",

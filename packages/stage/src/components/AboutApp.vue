@@ -71,7 +71,7 @@ const { isOpen, backdrop, open, close, onClose } = useModalDialog(useTemplateRef
                         :href="LICENSE_ADDRESS"
                         target="_blank"
                         rel="noopener noreferrer"
-                    >{{ text.unlicense }}<span class="new-tab">{{ text.newTab }}</span></a>{{ text.licenseAfter }}
+                    >{{ text.licenseName }}<span class="new-tab">{{ text.newTab }}</span></a>{{ text.licenseAfter }}
                 </p>
                 <ul class="links">
                     <li><a
@@ -87,7 +87,7 @@ const { isOpen, backdrop, open, close, onClose } = useModalDialog(useTemplateRef
                 </ul>
             </template>
             <template v-else>
-                <p>{{ text.license }}{{ text.unlicense }}{{ text.licenseAfter }}</p>
+                <p>{{ text.license }}{{ text.licenseName }}{{ text.licenseAfter }}</p>
                 <p v-if="about.aboutLinks === 'downloads'">
                     <a
                         :href="DOWNLOADS_ADDRESS"

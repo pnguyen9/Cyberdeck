@@ -153,7 +153,7 @@ async function cyberdeckAboutPanel(page, version) {
         'the license and the links, which say they open a new tab',
         await page.evaluate(`[...document.querySelectorAll('.about-panel a')].map(link => link.textContent + ' ' + link.href)`),
         [
-            'Unlicense(new tab) https://github.com/pnguyen9/Cyberdeck/blob/main/LICENSE',
+            'MIT License(new tab) https://github.com/pnguyen9/Cyberdeck/blob/main/LICENSE',
             'Guide(new tab) https://pnguyen9.github.io/Cyberdeck/guide/',
             'Source code and downloads (GitHub)(new tab) https://github.com/pnguyen9/Cyberdeck',
         ],
@@ -236,7 +236,7 @@ async function datajackBesideIt(page, siteUrl, version) {
         await page.evaluate(
             `[document.querySelectorAll('.about-panel a').length, [...document.querySelectorAll('.about-panel p')].at(-1)?.textContent]`,
         ),
-        [0, 'Public domain, under the Unlicense. Anyone can use it, change it and share it, for any purpose.'],
+        [0, 'Under the MIT License. Anyone can use it, change it and share it, for any purpose, keeping its license notice.'],
     )
     await page.press('Escape')
     await pause(200)
