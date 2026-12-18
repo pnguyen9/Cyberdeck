@@ -4052,3 +4052,10 @@ One line per task, added in the task's own commit.
   label, progress file name), worded by the pure `panelText` in `gamePanelText.ts`; `LibraryGamePanel.vue` only binds
   it; tested without mounting. 2462 tests, typecheck, lint 0, checks library-web, library-header, library-erase,
   library-settings, french, progress-file pass. Nothing user-visible.
+- W14 done (2026-12-18, 744d755): `useProfilesScreen` (404 → about 230 lines) composes `useProfileExport`,
+  `useProfileImport` and `useProfilesStatus` (problems and reports as codes; `attempt`, `refusesName`); state out
+  through `shallowReadonly`, only form fields writable (`renamingName` split from `renamingId`); each composable
+  tested without mounting. Tests, typecheck, lint 0, checks profiles-web, profile-pin, profile-export,
+  profiles-desktop, profile-export-desktop pass. Nothing user-visible. **W1–W14 complete.** Next: audit #2 (same four
+  scopes, fresh reviewers); leftovers to judge: ternaries in `SettingsControls.vue:39`, `SettingsGeneral.vue:101`,
+  root `sampleBuild.ts` importing `./packages/stage/src/app/samples`.
