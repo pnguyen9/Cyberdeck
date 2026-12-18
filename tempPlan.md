@@ -3695,3 +3695,13 @@ One line per task, added in the task's own commit.
   since its clean #14); cyberdeck one structural finding (an import clicked inside the preview delay). Tasks U1
   (with the desktop asset media-type check) and U2 (core exports) recorded above. Next: U1 and U2 in parallel, then
   a targeted review of U1's diff; then phase A is closed.
+- U1 (0fb4aa5, cyberdeck) and U2 (e88ae5c, core) done in parallel (2026-12-18): `runImport` cancels the preview
+  timer, previews the draft and imports only when `canImport`, tested before the pause ends; the desktop asset route
+  serves only `isSupportedAssetMediaType` kinds, tested with `text/html`; core's unused exports dropped. 2217 tests,
+  lint 0 warnings, typecheck passes; editor-web and cyberdeck-desktop pass. CHANGELOG (next release): « Importing a
+  text right after typing it no longer imports text that still has errors, or reports what was there before. The
+  desktop app shows a project's pictures and sounds only when they are a kind it takes. » / « Importer un texte
+  juste après l'avoir tapé n'importe plus un texte qui a encore des erreurs, ni n'annonce ce qui était là avant.
+  L'application de bureau ne montre les images et les sons d'un projet que s'ils sont d'un genre qu'elle prend. »
+  Targeted review of 0fb4aa5: clean. **Closing phase A is done**: only cosmetic findings remain (listed under audits
+  #13–#15). Next: phase B, the detailed lint guards (with the guards recorded under audits #12–#15).
