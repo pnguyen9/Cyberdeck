@@ -1232,6 +1232,11 @@ for the screens it touched. The guard lists come from audits #4, #9, #10, #12 an
 - B4 (M, `eslint/vue.mjs`). Vue rules: `vue/no-bare-strings-in-template` (words come from messages), script setup
   only (`vue/component-api-style`), explicit emits (`vue/require-explicit-emits`, `vue/define-emits-declaration`),
   no mutated props (`vue/no-mutating-props`), `vue/block-lang` ts; fix what they find.
+- B4b (M, after B2–B4 merge, asked 2026-12-18). Test groups: where a `describe` block or a browser check's body
+  has grown into several subjects (B1 measured up to 416 and 287 lines), split it into focused groups, each named
+  for what it covers, so a failure points at one behaviour; leave a long block alone when it is one subject. Then set
+  `max-lines-per-function` for tests and checks in `eslint/sizes.mjs` just above the largest group left, and say
+  per file what was split and why.
 - B5 (S, after B1–B4 merge). Cosmetic leftovers listed under audits #11–#15 that the new guards did not already
   fix (exports used only in their own file, `endingsReached` written three times, desktop mains' punctuation…),
   only those that stay cheap; then `/simplify` over phase B.
