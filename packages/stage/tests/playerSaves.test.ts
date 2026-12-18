@@ -84,6 +84,26 @@ describe('progress', () => {
         expect(kept.progress.progress.value.readPageIds).toEqual(['read'])
     })
 
+    it('refuses to load a progress the store cannot read, and writes none over it', async () => {
+        const store = memoryStore()
+        const written: unknown[] = []
+        const failing: SaveStore = {
+            ...store,
+            readProgress: () => Promise.reject(new Error('progress not read')),
+            writeProgress: (_gameId, progress) => {
+                written.push(progress)
+                return Promise.resolve(true)
+            },
+        }
+        const { progress, runtime, move } = progressOver(storyFromText(STORY), failing)
+
+        await expect(progress.load()).rejects.toThrow('progress not read')
+        move(() => runtime.start(0))
+        progress.notePlayedNow()
+        await progress.writing()
+        expect(written).toEqual([])
+    })
+
     it('notes the pages read, and whether the page shown had been', async () => {
         const first = progressOver()
 

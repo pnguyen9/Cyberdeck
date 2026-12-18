@@ -41,7 +41,10 @@ export interface PlayerProgress {
     wasPageRead: () => boolean
     /** The option picked last, until the map learns where it leads. */
     pendingOption: () => PendingOption | null
-    /** Reads what the profile kept. The empty progress stays where nothing can be read. */
+    /**
+     * Reads what the profile kept. The empty progress stays where the profile has none. Rejects when the store fails to
+     * read it, and nothing is written from then on: it would replace what the profile had reached.
+     */
     load: () => Promise<void>
     /** Notes the page read, the choice reached or the end, and where the option picked last led. */
     recordStep: () => void
@@ -82,8 +85,12 @@ export function useProgress(dependencies: ProgressDependencies): PlayerProgress 
      * lasting values read back from there, the ending just reached included.
      */
     let progressWriting: Promise<unknown> = Promise.resolve()
+    let isUnread = false
 
     function writeProgress(recorded: ProgressData) {
+        if (isUnread) {
+            return
+        }
         progressWriting = progressWriting
             .then(() => saveStore().writeProgress(story().project.id, recorded))
             .catch(() => false)
@@ -98,7 +105,13 @@ export function useProgress(dependencies: ProgressDependencies): PlayerProgress 
     }
 
     async function load() {
-        progress.value = await saveStore().readProgress(story().project.id) ?? progress.value
+        try {
+            progress.value = await saveStore().readProgress(story().project.id) ?? progress.value
+            isUnread = false
+        } catch (error) {
+            isUnread = true
+            throw error
+        }
     }
 
     function recordStep() {

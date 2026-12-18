@@ -4,6 +4,10 @@
     "app.library": "Library",
     "@app.game": "Where a screen goes back to, named on its button: the game being played.",
     "app.game": "Game",
+    "@app.progressNotRead": "Over any screen, when a game's map or gallery cannot open because the profile's progress of the game could not be read.",
+    "app.progressNotRead": "{gameName}’s progress couldn’t be read, so its map and gallery can’t open. Try again in a moment.",
+    "@app.closeProblem": "The button closing the sentence app.progressNotRead.",
+    "app.closeProblem": "OK",
     "@app.keepSafe": "In the About box of the web build, after the warning that a browser may erase what it keeps.",
     "app.keepSafe": "Export your profile now and then (Export to a file, on the profiles screen): one file keeps your games, saves and progress.",
 

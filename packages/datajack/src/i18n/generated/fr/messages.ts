@@ -11,6 +11,8 @@ export const messages: Messages = {
     app: {
         library: "Bibliothèque",
         game: "Jeu",
+        progressNotRead: (parameters) => "La progression du jeu " + String(parameters.gameName) + " n’a pas pu être lue : sa carte et sa galerie ne peuvent pas s’ouvrir. Réessayez dans un instant.",
+        closeProblem: "OK",
         keepSafe: "Exportez votre profil de temps en temps (Exporter dans un fichier, sur l’écran des profils) : un seul fichier conserve vos jeux, vos sauvegardes et votre progression.",
     },
     gallery: {

@@ -278,6 +278,7 @@ export const messages: Messages = {
         stopped: {
             storyLoops: "The story stopped: it loops without showing any page or choice.",
             storyStopped: "The story stopped: something unexpected went wrong.",
+            progressNotRead: "The game couldn’t start: its progress couldn’t be read. Leave it, then try again in a moment.",
         },
     },
     saveLoad: {

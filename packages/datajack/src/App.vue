@@ -54,6 +54,7 @@ import { createBrowserPinScreen } from './platform/browserPinScreen'
 import { browserPickedProfileFile, createBrowserProfilesScreen } from './platform/browserProfilesScreen'
 import { browserProfileFileLinks } from './platform/browserProfileFileLinks'
 import GalleryView from './library/GalleryView.vue'
+import ScreenProblem from './components/ScreenProblem.vue'
 import LibraryView from './library/LibraryView.vue'
 import { createDesktopProfileStore } from './platform/desktopProfileStore'
 import { provideProfileSurroundings } from './profiles/profileSurroundings'
@@ -189,6 +190,8 @@ const {
     motion,
     isGameShown,
     isLandscapeDismissed,
+    notOpenedText,
+    closeNotOpened,
     play,
     leaveGame,
     startNewGame,
@@ -309,6 +312,12 @@ onMounted(async () => {
             @settings="showSettings"
             @game-settings="showGameSettings"
             @switch-profile="switchProfile"
+        />
+        <ScreenProblem
+            v-if="notOpenedText !== null"
+            :message="notOpenedText"
+            :close-label="messages.app.closeProblem"
+            @close="closeNotOpened"
         />
         <!-- On a phone or a tablet, asked over the game itself, until the player says *Not now* for that game. -->
         <LandscapeOffer

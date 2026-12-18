@@ -8,7 +8,7 @@ export interface GameScreensDependencies {
     /** The profile's saves and progress. Null while the player picks or creates a profile. */
     saveStore: () => Pick<SaveStore, 'read' | 'readProgress'> | null
     settings: GameSettings
-    messages: () => Pick<Messages['app'], 'game' | 'library'>
+    messages: () => Pick<Messages['app'], 'game' | 'library' | 'progressNotRead'>
 }
 
 /** The game played. `newGame` counts the new games started from an end screen: each one plays in a fresh player, as from the library. */
@@ -49,6 +49,8 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
     const gameSettingsShown = ref(false)
     /** The games whose player said *Not now* to turning the device, until Datajack is closed. */
     const landscapeDismissedFor = shallowRef<ReadonlySet<string>>(new Set())
+    /** The game whose map or gallery did not open, its progress unread: the screen shown stays, under the sentence saying so. */
+    const notOpened = shallowRef<PlayableStory | null>(null)
 
     watch(playing, current => {
         if (current !== null) {
@@ -70,13 +72,32 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
         }
     }
 
-    async function showMap(story: PlayableStory, returnTo: MapShown['returnTo']) {
-        const progress = await saveStore()?.readProgress(story.project.id) ?? null
+    /**
+     * The profile's progress of the game, empty while it has none. Null when the store fails to read it: the map and the
+     * gallery do not open then, since they would show nothing reached.
+     */
+    async function progressOf(story: PlayableStory): Promise<ProgressData | null> {
+        try {
+            const progress = await saveStore()?.readProgress(story.project.id) ?? emptyProgress(story)
 
+            notOpened.value = null
+            return progress
+        } catch {
+            notOpened.value = story
+            return null
+        }
+    }
+
+    async function showMap(story: PlayableStory, returnTo: MapShown['returnTo']) {
+        const progress = await progressOf(story)
+
+        if (progress === null) {
+            return
+        }
         playing.value = null
         // From the library, no game was playing: the map takes this game's settings, as the game would.
         settings.loadGameSettings(story.project.id, story.project.name)
-        mapShown.value = { story, progress: progress ?? emptyProgress(story), returnTo }
+        mapShown.value = { story, progress, returnTo }
     }
 
     /** Back to the game resumes its autosave, where the player left it to look at the map. */
@@ -107,11 +128,10 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
 
     async function showGallery(story: PlayableStory) {
         const gameSettings = settings.settingsOf(story.project.id)
+        const progress = await progressOf(story)
 
-        galleryShown.value = {
-            story,
-            progress: await saveStore()?.readProgress(story.project.id) ?? emptyProgress(story),
-            settings: gameSettings,
+        if (progress !== null) {
+            galleryShown.value = { story, progress, settings: gameSettings }
         }
     }
 
@@ -169,6 +189,8 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
         motion,
         isGameShown,
         isLandscapeDismissed,
+        notOpenedText: computed(() => notOpened.value === null ? null : messages().progressNotRead({ gameName: notOpened.value.project.name })),
+        closeNotOpened: () => { notOpened.value = null },
         play,
         leaveGame,
         startNewGame,

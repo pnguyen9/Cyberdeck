@@ -524,6 +524,8 @@ export interface Messages {
             readonly storyLoops: string
             /** Any other error. */
             readonly storyStopped: string
+            /** The profile's progress of the game could not be read, so the game does not start: playing from nothing would write over what the profile had reached. */
+            readonly progressNotRead: string
         }
     }
     /** The panels saving into a slot and loading from one. */

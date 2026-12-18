@@ -121,6 +121,8 @@ export interface Playback extends Typing {
     toggleSkipping: () => void
     stopSkipping: () => void
     clearError: () => void
+    /** Stops the story before it starts, the end screen saying why. */
+    stopBy: (stop: StoryStop) => void
     /** Whether auto mode or skipping, not the player, moved the story to this step. */
     isReachedByItself: (step: PlayerStep) => boolean
 }
@@ -410,6 +412,7 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
         toggleSkipping,
         stopSkipping,
         clearError: () => { stoppedBy.value = null },
+        stopBy: stop => { stoppedBy.value = stop },
         isReachedByItself: step => step === stepReachedByItself,
     }
 }

@@ -15,13 +15,15 @@ const story = someStory('The Letter')
 const gameId = story.project.id
 
 /** The screens over a profile's library, with an autosave and the progress given, in memory. */
-function screensOver(options: { autosave?: SaveData; progress?: ProgressData; hasProfile?: boolean } = {}) {
+function screensOver(options: { autosave?: SaveData; progress?: ProgressData; hasProfile?: boolean; progressFails?: boolean } = {}) {
     const storage = memoryStorage()
     const hasProfile = ref(options.hasProfile ?? true)
     const saveStore = {
         read: (askedId: string, slot: string) =>
             Promise.resolve(askedId === gameId && slot === AUTOSAVE_SLOT ? options.autosave ?? null : null),
-        readProgress: (askedId: string) => Promise.resolve(askedId === gameId ? options.progress ?? null : null),
+        readProgress: (askedId: string) => options.progressFails === true
+            ? Promise.reject(new Error('progress not read'))
+            : Promise.resolve(askedId === gameId ? options.progress ?? null : null),
     }
 
     return inScope(() => {
@@ -68,6 +70,21 @@ describe('the screens over the library', () => {
         await screens.closeMap()
         expect(screens.mapShown.value).toBeNull()
         expect(screens.playing.value).toEqual({ story, resumeFrom: autosave })
+    })
+
+    it('opens neither the map nor the gallery while the progress cannot be read, and says so over the screen shown', async () => {
+        const { screens } = screensOver({ progressFails: true })
+
+        screens.play(story, null)
+        await screens.showMap(story, 'game')
+        expect(screens.mapShown.value).toBeNull()
+        expect(screens.playing.value).toEqual({ story, resumeFrom: null })
+        expect(screens.notOpenedText.value).toBe('The Letter’s progress couldn’t be read, so its map and gallery can’t open. Try again in a moment.')
+        screens.closeNotOpened()
+        expect(screens.notOpenedText.value).toBeNull()
+        await screens.showGallery(story)
+        expect(screens.galleryShown.value).toBeNull()
+        expect(screens.notOpenedText.value).not.toBeNull()
     })
 
     it('opens the map from the library with the game\'s settings, and plays from one of its points', async () => {

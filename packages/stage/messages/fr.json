@@ -234,6 +234,7 @@
     "player.storyLockedUntilEnding": "Ici, l’histoire ne fait qu’avancer\u00a0: ni retour en arrière, ni sauvegarde, ni chargement avant d’avoir atteint une fin.",
     "player.stopped.storyLoops": "L’histoire s’est arrêtée\u00a0: elle tourne en boucle sans montrer de page ni de choix.",
     "player.stopped.storyStopped": "L’histoire s’est arrêtée\u00a0: une erreur inattendue s’est produite.",
+    "player.stopped.progressNotRead": "Le jeu n’a pas pu démarrer\u00a0: sa progression n’a pas pu être lue. Quittez-le, puis réessayez dans un instant.",
 
     "saveLoad.save": "Sauvegarder",
     "saveLoad.load": "Charger",

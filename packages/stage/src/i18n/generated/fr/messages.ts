@@ -278,6 +278,7 @@ export const messages: Messages = {
         stopped: {
             storyLoops: "L’histoire s’est arrêtée : elle tourne en boucle sans montrer de page ni de choix.",
             storyStopped: "L’histoire s’est arrêtée : une erreur inattendue s’est produite.",
+            progressNotRead: "Le jeu n’a pas pu démarrer : sa progression n’a pas pu être lue. Quittez-le, puis réessayez dans un instant.",
         },
     },
     saveLoad: {

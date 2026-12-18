@@ -26,7 +26,7 @@ export interface SessionParts {
     progress: Pick<PlayerProgress, 'progress' | 'load' | 'recordStep' | 'recordHeldChange' | 'notePlayedNow'>
     cues: Pick<Cues, 'leaveStep' | 'playCues' | 'readAloud'>
     input: Pick<PlayerInput, 'startListening' | 'pressKey' | 'pressButton' | 'releaseButton'>
-    playback: Pick<Playback, 'decide' | 'applyChange'>
+    playback: Pick<Playback, 'decide' | 'applyChange' | 'stopBy'>
     /** Readies the pictures of the steps ahead. */
     prepareAhead: () => void
     autosave: () => void
@@ -63,7 +63,8 @@ export interface PlayerSession {
     onActed: (isNewStep: boolean) => void
     /**
      * Listens to the page's inputs, reads the profile's progress, then starts the game or resumes the
-     * save. Once the progress is read, hiding or closing the page notes the time played.
+     * save. Once the progress is read, hiding or closing the page notes the time played. A progress that
+     * cannot be read stops the game before it starts, the end screen saying why.
      */
     start: () => Promise<void>
     /**
@@ -111,7 +112,15 @@ export function usePlayerSession(dependencies: PlayerSessionDependencies): Playe
 
         input.startListening()
         stopListening.push(page.listenToInputs(input))
-        await progress.load()
+
+        try {
+            await progress.load()
+        } catch {
+            if (!isLeaving) {
+                playback.stopBy('progressNotRead')
+            }
+            return
+        }
 
         // Left while the progress was read: nothing to start, and no listener the leaving could remove.
         if (isLeaving) {

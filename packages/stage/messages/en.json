@@ -484,6 +484,8 @@
     "player.stopped.storyLoops": "The story stopped: it loops without showing any page or choice.",
     "@player.stopped.storyStopped": "Any other error.",
     "player.stopped.storyStopped": "The story stopped: something unexpected went wrong.",
+    "@player.stopped.progressNotRead": "The profile's progress of the game could not be read, so the game does not start: playing from nothing would write over what the profile had reached.",
+    "player.stopped.progressNotRead": "The game couldn’t start: its progress couldn’t be read. Leave it, then try again in a moment.",
 
     "@saveLoad": "The panels saving into a slot and loading from one.",
     "@saveLoad.save": "The save panel's heading.",

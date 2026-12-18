@@ -10,6 +10,10 @@ export interface Messages {
         readonly library: string
         /** Where a screen goes back to, named on its button: the game being played. */
         readonly game: string
+        /** Over any screen, when a game's map or gallery cannot open because the profile's progress of the game could not be read. */
+        readonly progressNotRead: (parameters: { readonly gameName: string | number }) => string
+        /** The button closing the sentence app.progressNotRead. */
+        readonly closeProblem: string
         /** In the About box of the web build, after the warning that a browser may erase what it keeps. */
         readonly keepSafe: string
     }

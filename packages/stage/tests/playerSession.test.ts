@@ -12,14 +12,16 @@ const NOW = new Date(2026, 11, 11, 9, 30)
 const SEED = 7
 const STORY = ['Hello.', '[remember: Secret]', 'After.', '[ending: Gone]', 'Done.']
 
-/** A promise settled from outside, as reading a profile's progress settles later. */
+/** A promise settled or refused from outside, as reading a profile's progress settles later, or fails. */
 function deferred() {
     let settle = () => {}
-    const promise = new Promise<void>(resolve => {
+    let fail = () => {}
+    const promise = new Promise<void>((resolve, reject) => {
         settle = resolve
+        fail = () => reject(new Error('progress not read'))
     })
 
-    return { promise, settle }
+    return { promise, settle, fail }
 }
 
 /**
@@ -109,6 +111,7 @@ function sessionOver(options: { resumeFrom?: SaveData; resumesFromMap?: boolean 
                 applyChange: change => {
                     changes.push(change)
                 },
+                stopBy: stop => calls.push(`stopBy ${stop}`),
             },
             prepareAhead: () => calls.push('prepareAhead'),
             autosave: () => calls.push('autosave'),
@@ -157,6 +160,17 @@ describe('the player\'s session', () => {
         await starting
         expect(resumed).toEqual([{ save, fromMapPoint: true }])
         expect(calls).not.toContain('decide')
+    })
+
+    it('stops the game before it starts when the progress cannot be read, saying why', async () => {
+        const { session, calls, listening, loading } = sessionOver()
+        const starting = session.start()
+
+        loading.fail()
+        await starting
+        expect(calls).toEqual(['startListening', 'load', 'stopBy progressNotRead'])
+        expect(listening.hidden).toBe(0)
+        expect(session.runtime.snapshot.step.type).not.toBe('page')
     })
 
     it('starts nothing when the player left while the progress was read', async () => {
