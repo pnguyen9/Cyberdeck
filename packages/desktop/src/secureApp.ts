@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { resolveAppRequest } from './appRequest.js'
 import { checkCall, createPickedFolders } from './channelCalls.js'
-import { inDialogLanguage } from './dialogLanguage.js'
+import { dialogMessages } from './dialogLanguage.js'
 import type { ChannelList } from './invoke.js'
 import { addressToOpen } from './projectLinks.js'
 
@@ -56,17 +56,6 @@ export interface SecureAppOptions {
     guideFolder?: string
     /** Called once the application is ready, when its paths are known. */
     start: (context: ChannelContext) => { channels: Record<string, ChannelHandler>; routes?: FileRoute[] }
-}
-
-/** The system's own dialog before closing on changes not saved, in the system's language. */
-const UNSAVED_CHANGES_DIALOG = {
-    en: { keepEditing: 'Keep editing', close: 'Close without saving', message: 'Changes are not saved', detail: 'Closing now loses them.' },
-    fr: {
-        keepEditing: 'Continuer à modifier',
-        close: 'Fermer sans enregistrer',
-        message: 'Certaines modifications ne sont pas enregistrées',
-        detail: 'Si vous fermez maintenant, elles seront perdues.',
-    },
 }
 
 /** What the page may load. Images and sounds dropped in the page are `blob:` addresses, read back when exported. */
@@ -122,8 +111,8 @@ export function startSecureApp(options: SecureAppOptions) {
         // The page has changes not saved: the window closes only if the user says so.
         contents.on('will-prevent-unload', event => {
             const window = BrowserWindow.fromWebContents(contents)
-            const systemLanguage = app.getLocale().toLowerCase().slice(0, 2)
-            const words = inDialogLanguage(UNSAVED_CHANGES_DIALOG, systemLanguage)
+            // The system's own dialog, in the system's language.
+            const words = dialogMessages(app.getLocale().toLowerCase().slice(0, 2)).unsavedChanges
             const options: Electron.MessageBoxSyncOptions = {
                 type: 'question',
                 buttons: [words.keepEditing, words.close],

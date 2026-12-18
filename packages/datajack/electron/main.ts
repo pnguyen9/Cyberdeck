@@ -1,5 +1,5 @@
 import { startSecureApp, type ChannelContext, type ChannelHandlers } from '@cyberdeck/desktop/app'
-import { inDialogLanguage } from '@cyberdeck/desktop/dialogLanguage'
+import { dialogMessages } from '@cyberdeck/desktop/dialogLanguage'
 import { app } from 'electron'
 import { randomUUID } from 'node:crypto'
 import { join } from 'node:path'
@@ -38,17 +38,12 @@ startSecureApp({
     },
 })
 
-const FOLDER_DIALOG_TITLES = {
-    en: 'Where to keep the saves',
-    fr: 'Où conserver les sauvegardes',
-}
-
 /** The player's channels: profiles and their saves, and the library of installed games; save folders only as picked. */
 function channelsOf(profileFiles: ProfileFiles, libraryFiles: LibraryFiles, { chooseFolder, pickedFolder }: ChannelContext): ChannelHandlers<DesktopChannels> {
     return {
         'profiles:list': async () => profileFiles.list(),
         'profiles:defaultSaveFolder': async (_event, name) => profileFiles.defaultSaveFolder(name),
-        'profiles:chooseFolder': async (event, language) => chooseFolder(event, inDialogLanguage(FOLDER_DIALOG_TITLES, language)),
+        'profiles:chooseFolder': async (event, language) => chooseFolder(event, dialogMessages(language).folderDialog.saves),
         'profiles:create': async (_event, name, saveFolder) =>
             profileFiles.create(name, saveFolder === null ? null : pickedFolder(saveFolder)),
         'profiles:rename': async (_event, profileId, name) => profileFiles.rename(profileId, name),

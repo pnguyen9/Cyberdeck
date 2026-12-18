@@ -27,6 +27,9 @@ export const messagePackages: readonly MessagePackage[] = [
     { folder: 'packages/stage', sections: [], messageFormatModule: '../../../shared/messageFormat' },
     // The editor's screens all ship in its one script, so their words load with it: see its src/i18n/messages.ts.
     { folder: 'packages/cyberdeck', sections: [], messageFormatModule: stageMessageFormat },
+    // The desktop shell's dialogs, read by the Electron main processes, which resolve imports as Node does. Its
+    // messages are plain text, which imports no runtime: desktop does not depend on stage.
+    { folder: 'packages/desktop', sections: [], messageFormatModule: stageMessageFormat, importExtension: '.js' },
 ]
 
 /**

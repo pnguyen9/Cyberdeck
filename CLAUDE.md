@@ -46,7 +46,10 @@ folders of lower layers: never one beside it, above it, or the loose files of `s
   `messages/<language>.json` into `i18n/generated/` (the `Messages` type, then a folder per language, which take
   their own layers, placed by `eslint/layers.mjs` itself), `messages.ts` reading them in the current language
   (cyberdeck's composable is apart, in `useCyberdeckMessages.ts`, so that Node scripts read the words without stage's
-  components), and the `*Sentences.ts` files picking whole messages by code.
+  components), and the `*Sentences.ts` files picking whole messages by code. Desktop's dialogs (unsaved changes,
+  folder pickers) read desktop's own messages, through `dialogMessages` in `dialogLanguage.ts`. The one exception is
+  story content: the editor's built-in sample story (`cyberdeck/src/importing/sampleStory.ts`) is a story written in
+  each language, not interface words, and stays in code.
 - `ports/`: interfaces the features are handed for what lies outside (stage's timers, datajack's page time). A port
   used by one feature can sit beside it instead (`useProjectsScreen.ts`'s `ProjectsScreen`, `editorSurroundings.ts`).
 - Feature folders (stage `input`, `player`…; cyberdeck `projects`, `editing`…; datajack `profiles`, `library`…): the
@@ -148,7 +151,7 @@ both match.
 ## French text
 
 - Natural French, not a translation: non-breaking spaces (written `\u00a0` in the message
-  files, `packages/{datajack,stage,cyberdeck}/messages/fr.json`) before
+  files, `packages/{datajack,stage,cyberdeck,desktop}/messages/fr.json`) before
   `: ; ! ? »` and after `«`; curly apostrophes (’).
 - Plurals agree with the count wherever it is known; 0 and 1 are singular (`count <= 1`, CLDR's `one` in the JSON
   files). Pass the count or the array to a message rather than a joined string. Only when no count can reach the

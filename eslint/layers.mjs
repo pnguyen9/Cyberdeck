@@ -49,7 +49,7 @@ const WRITTEN_LAYERS = {
         ['project'],
     ],
     stage: [['shared', 'ports'], ['i18n'], ['input', 'look'], ['app', 'map'], ['settings'], ['playback'], ['player'], ['components', 'platform']],
-    desktop: [],
+    desktop: [['i18n']],
     messages: [],
     cyberdeck: [
         ['model'],

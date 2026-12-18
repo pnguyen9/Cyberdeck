@@ -1,5 +1,5 @@
 import { startSecureApp, type ChannelContext, type ChannelHandlers } from '@cyberdeck/desktop/app'
-import { inDialogLanguage } from '@cyberdeck/desktop/dialogLanguage'
+import { dialogMessages } from '@cyberdeck/desktop/dialogLanguage'
 import { app, shell } from 'electron'
 import { fileURLToPath } from 'node:url'
 import { PROJECT_ASSETS_PATH, type DesktopChannels } from '../shared/bridge.js'
@@ -33,17 +33,12 @@ startSecureApp({
     },
 })
 
-const FOLDER_DIALOG_TITLES = {
-    en: 'Where to keep the projects',
-    fr: 'Où conserver les projets',
-}
-
 /** The editor's channels: project folders, and the folder holding them, only as picked by the author. */
 function channelsOf(projectFolders: ProjectFolders, { chooseFolder, pickedFolder }: ChannelContext): ChannelHandlers<DesktopChannels> {
     return {
         'projects:folder': async () => projectFolders.folder(),
         'projects:chooseFolder': async (event, language) => {
-            const folder = await chooseFolder(event, inDialogLanguage(FOLDER_DIALOG_TITLES, language))
+            const folder = await chooseFolder(event, dialogMessages(language).folderDialog.projects)
 
             if (folder !== null) {
                 await projectFolders.changeFolder(pickedFolder(folder))
