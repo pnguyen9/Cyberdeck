@@ -1533,6 +1533,69 @@ without mounting, domain code is pure, dependencies injected, no singletons, cyc
 sentences built in templates. Findings become tasks, one per fresh agent, then audit again; it passes when only
 cosmetic findings remain. Samples stay out of it (see above).
 
+### Final architecture audit #1 (2026-12-18, at f875794): tasks W1–W14
+
+Four reviewers (core with messages, scripts and eslint; stage; cyberdeck; datajack with desktop): 20 structural,
+22 cosmetic findings. Full reports with file:line on the 7900 XTX PC in
+`~/Desktop/vscode-workspace/cyberdeck-review/audit/{core,stage,cyberdeck,datajack-desktop}.md`. Four lanes run in
+parallel worktrees (port offsets 1–4), each lane's tasks in order, one fresh agent per task; cosmetic findings of a
+lane's files go with its tasks when they touch the same lines, the rest stay cosmetic.
+
+Core lane (offset 1):
+- **W1** Format gate: a list's size compared with a counter (`[if: Cards size < {Cut}]`, Blackjack in `[game mode]`)
+  has no rule in `playerFormatVersion`, so Datajack 3.2.0 compares the size with 0 and never refills the shoe. Gate
+  it at 3.3, inside and/or conditions too; the `if` chain becomes an ordered table of rules, each with a test. Fix
+  the `storyFormat.ts` comment (older readers refuse a newer minor) and `playerFormatVersion`'s doc comment.
+- **W2** One story walk: `findPath`, `stagesAhead` and `progress/playing` (`explore`, `guidedSearch`) each read on to
+  the next stop and branch there their own way (codes had to be added to all five); `FoundPath.optionIds` drops
+  code moves. One walk in core, the five use it; tests for code moves.
+- **W3** Importer: "choice or code, and its values" written inline six times; `declaredValues` splits `[ask code]`
+  on `=` itself. One helper, the real reader reused. Also give cyberdeck a structured problem subject (name, value)
+  in place of the `${name}: ${value}` string (for W9).
+- **W4** Sample build: `scripts/samples/sampleArchives.ts` imports `memoryProjectStore` from `cyberdeck/tests/` and
+  reaches into cyberdeck and stage source by relative path: a public entry for what it needs, no test code in the
+  build. Knee-Deep's rename table moves to a data file beside the sample; history comments go.
+- **W5** Lint and messages: one `no-restricted-syntax` ban on `import()` and `import('…').Type` across layers (merged
+  with core's clock block in `eslint/clock.mjs`; the bans stay in ESLint, not the cycle script, for the editor's
+  messages); drop `MIGRATED_PACKAGES`; the compiler emits no `sectionLoaders` or section types for a package that
+  declares no sections (kept for FOV Atlas).
+
+Stage lane (offset 2):
+- **W6** `useAskedQuestion`: the asked name, number and code travel side by side through usePlayerGame,
+  usePlayerScreen, useCues, useShownParts, usePlayer and PlayerView, and two presenters each work out what is asked.
+  One presenter gives `askedField` and `askedLabel`; one AskForm in PlayerView (`player.confirmName` renamed for all
+  three).
+- **W7** Sentence choices out of views: QuickMenu.vue fold label, EndScreen.vue new-game question, GaugePanel.vue
+  spoken value and colour, AppLookButton.vue corner labels move to tested presenter or i18n functions; `wordForCode`
+  (input/bindings.ts) reuses `wordsFor`; `SIDES` declared once (map). Cosmetics: `./archiveMessages` package path,
+  unused `languages`/`stageLanguages`, `sectionLoaders` comment.
+
+Cyberdeck lane (offset 3):
+- **W8** Tag completion and problem names from core: `editing/tagText.ts` and `i18n/problemSentences.ts` take the
+  directive list from the message files; completion misses `ask code`, `list`, `shuffle`, `take`, `decision multi
+  lasting`. Build it from core's `CONTROL_DIRECTIVE_NAMES` and `STAGE_KEYWORDS`, with a test that every core
+  directive has a message.
+- **W9** `problemSentences.ts` branches (blank/written, twice/elsewhere, whole/decimal, known/other) get tests, and
+  read W3's structured subject (a name holding `: ` is cut wrong today). After W3.
+- **W10** `editing/TagTextEditor.vue` measures and scrolls the DOM itself: move it behind the `TextField` port and the
+  presenter.
+
+Datajack lane (offset 4):
+- **W11** Codes, not sentences: the profiles screen, PIN dialog and the PIN outcome in the library store keep
+  finished sentences (`LibraryStatus` 'said' puts words in the model), so they stay in the old language after a
+  switch. Store codes, say them in i18n; `useProfilesScreen`'s remove question and folder-change report go to
+  `i18n/profileSentences.ts`; `librarySentences.ts` stops reading a grammar flag out of a translated message.
+- **W12** Save folder: the presenter compares raw strings, the main process resolves paths first; one check (the
+  main process's), the presenter reports a refusal code, not an `Error` with translated text. `ProfilesView` reads
+  the picked file through an injected adapter like the library's `pageFiles.picked`.
+- **W13** `LibraryGamePanel.vue`'s template calls `chaptersLine`, `questionText`, `eraseChoices`, `startLabel`,
+  `progressFileName`: the presenter gives them ready.
+- **W14** Split `useProfilesScreen` (about 300 lines, seven flows, writable refs out): export and import in their own
+  composables, read-only state out. After W11 and W12.
+
+Then audit again (same four scopes, fresh reviewers); it passes when only cosmetic findings remain. For the final
+user list: the desktop close dialog speaks the system's language while the folder pickers speak the page's.
+
 ### First-person dungeon crawling (asked 2026-12-17, after everything else, the final audit included)
 
 An idea for after this version, not scheduled yet: the engine is close to carrying a step-by-step first-person
