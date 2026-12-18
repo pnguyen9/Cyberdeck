@@ -3325,7 +3325,6 @@ At the very bottom of everything, where the Delve runs out of Delve, a dragon so
 — Great-Uncle Flint: Like I said. That cheese was lent for a fortnight. Late fees are one copper a day, compounded, and by my reckoning your town now owes me your town.
 He stretches, and the whole cave creaks. Three hundred years of collecting late fees have left him enormous, armoured in stone, and very, very cross. Whoever fights him had better bring every potion they own.
 [dwarf: normal]
-[loop]
 [choice: Lair]
 > Draw your {Weapon}: the cheese is going home, fees or no fees = Fight
 > Back away politely and ride the Bucket home = Leave
@@ -3335,21 +3334,20 @@ He stretches, and the whole cave creaks. Three hundred years of collecting late 
 The Bucket can bring you back down to this floor whenever you feel braver.
 [exit: foe]
 [set: Outcome = Home]
-[break]
-[end]
+[else]
 [set: Foe = Flint]
 [play: Foe stats]
 [exit: foe instant]
 [play: Fight]
 [if: Result is Won]
 [play: Long overdue]
-[end]
+[else]
 [set: Outcome = Dead]
 [sound: faint]
 [dwarf: falling]
 Everything goes wobbly, then sideways, then dark.
 [exit: foe fade]
-[break]
+[end]
 [end]
 
 # Scene: Long overdue
