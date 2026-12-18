@@ -1072,6 +1072,64 @@ messages split around `<code>` (`CastTab.vue:69-72`, `DefinitionsTab.vue:136,210
   `provided`) into `projects/session/`, which imports nothing above it; tests mirror the move. Folder-cycle script
   (scratchpad `cycles_pkg.py` of session baed4a64, adapted to folders): 0. Checks: editor-web, storyboard checks.
 
+### Closing phase A, gate audit #13 (2026-12-18, after P6): refactor tasks
+
+Five fresh reviewers, one per package. Baseline holds: lint 0 warnings, typecheck passes, 0 file cycles, only roots
+import `platform/`, no module singletons, no sentences built in templates, desktop mains composition roots with
+allow-listed, origin- and argument-checked channels. Stage and cyberdeck clean but for one item each. Not clean: folder
+cycles through root leaf files (core, stage), two upward imports in core, two datajack bugs (failed removal unshown
+and unhandled, a refused language write lost), the desktop read channels still passing the main process's English,
+two sentences joined from fragments, one untested branch, one loading loop written twice. One task per package; the
+five run in parallel (disjoint packages; each commits only its paths, checks with its own `CHECKS_PORT_OFFSET`).
+Line numbers are from 6036438: recheck them.
+
+- Q1 (M, core). Folder cycle at the root: move the leaf helpers `required.ts`, `omit.ts`, `isOneOf.ts`,
+  `jsonValues.ts`, `projectAddresses.ts` into `src/shared/` (the root keeps only `index.ts`), keeping the
+  `package.json` `exports` subpaths (`./addresses`, `./isOneOf`) working. `drawsNumbers` from `runtime/chance.ts` into
+  `format/` (used by `archive/playerFormatVersion.ts:8`, `saves/saveData.ts:9`). `pictureTurnWords` and
+  `DEFAULT_TURN_MS` from `importer/pictureTurn.ts` into `format/` (used by `storyboard/stageCommandText.ts:2`).
+  With it: one `nameOf(definitions, id)` helper in `format/` for the 26 "name by id, or `?`" lookups; `export/
+  nodeLines.ts:107` `writeSet` calls `describeAssignment`; `project/nameIndex.ts:168` comment example matches the code.
+  Folder cycles in core `src` (scratchpad `cycles.py`): 0. No web check beyond the test suite and typecheck.
+- Q2 (S–M, stage + datajack model). Folder cycle `.` → `app` → `.`: `src/virtualSamples.d.ts` into `src/app/`
+  (cyberdeck and datajack `tsconfig.json` includes follow); root leaves (`provided.ts`, `howItRuns.ts`, `saveStore.ts`,
+  `renderedElements.ts`, `textRuns.ts`, `textboxLayout.ts`) into `src/shared/`, the root keeping `index.ts` and
+  entries. Datajack's model imports the `@cyberdeck/stage` barrel (Vue components) for `AUTOSAVE_SLOT`,
+  `MANUAL_SLOTS`, `PROGRESS_SLOT` (`model/profileFile.ts:18`) and `sampleGameId` (`model/sampleShelf.ts:2`): a pure
+  subpath `@cyberdeck/stage/saveSlots` (my choice over moving them to core: they are the player's notions), as
+  `archiveMessages` has its own entry. Stage and datajack folder cycles: 0. Checks: samples-shelf, library-web.
+- Q3 (S, cyberdeck). `projects/storyboard/useStoryLevelInspector.ts:116` `movedNote` non-null branch untested
+  (`tests/projects/storyLevel.test.ts:161` covers null): focus a chapter declaring definitions, assert the note.
+  `useProjectsScreen.ts:97-98` `eraseQuestion` joins two messages: one message `eraseQuestion(isFolder)` in English and
+  French. No web check unless messages change visibly (then editor-web).
+- Q4 (S, datajack). `profiles/useProfilesScreen.ts:132-133` `newProfileHint` built from fragments and a fixed `'. '`:
+  one message `newProfileHint(choosesFolder)` in English and French. `library/useLibraryGames.ts` `remove` (:234-239)
+  has no catch and `eraseGameData` (:225-232) gives `withPin` an action it does not await: failures unshown and
+  unhandled; catch into `problem = { kind: 'failed', error }` as `eraseAllNow`, a test each. `pickLanguage`
+  (:175-180) ignores `writeProgress`'s `false` and rejections: restore the previous progress and set
+  `progressNotWritten`, as `loadProgress`, with a test. CHANGELOG (next release): a failed removal or erase is now
+  said; a language that could not be kept goes back. Checks: library-web, profiles-web (or their names in the runner).
+- Q5 (S–M, desktop + both apps' desktop adapters). `desktop/src/invoke.ts:26` `failure` optional, and
+  `cyberdeck/src/platform/desktopProjectStore.ts:12`, `datajack/src/platform/desktopProfileStore.ts:13` call
+  `createInvoke(bridge)` for reads: `projects:list`, `readProject`, `readChapters`, `folder`, `chooseFolder`,
+  `changeFolder`; `profiles:list`, `chooseFolder`, `saves:games`, `eraseAll`, `erase` pass English to `errorText`
+  (`projects/session/authorError.ts:54`) and datajack `i18n/errorMessages.ts:77`. Make `failure` required; reads
+  get a coded error worded in both languages (a new `AuthorError` code for unreadable projects; datajack a coded
+  read error), matching their browser twins where they exist. The loop reading one file from each safe subfolder,
+  in `cyberdeck/electron/projectFolders.ts:42-56` and `datajack/electron/libraryFiles.ts:172-184`, becomes
+  `readFileOfEachFolder(root, fileName)` in `desktop/src/files.ts`. With it: the turn queue (`files.ts:73-86`) into
+  `turnQueue.ts`; `datajack/electron/main.ts:31-35` `find` written `async`; `profileFiles.ts:109` braces and `:314`
+  indent; a comment at `checkCall` that it counts `handler.length` (no default or rest parameters in handlers).
+  CHANGELOG (next release): desktop read failures said in the person's language. Checks: all desktop checks.
+
+Cosmetic, for phase B or the task touching the file: cyberdeck `settings/languageChoice.ts` writable shared `Ref`
+written by `LanguageSelect.vue` `v-model` (a `choose` command would match editor settings); `StoryboardCard.vue:38-60`
+repeated kind condition (a computed `cardKind`); stage `ports/` holding only `timers.ts`; datajack
+`useProfilesScreen.ts` (403 lines) could give export and import their own presenters; error messages punctuated two
+ways in the desktop mains; `projectFolders.ts:173` `assetPathNow`; `secureApp.ts` (236 lines) dialog words and CSP
+could move out; core's syntax writers in `storyboard/` used by `export/` (a `writing/` folder). For phase B: a
+folder-cycle guard (`import/no-cycle` or per-folder `no-restricted-imports`), and stage `ports/` placement.
+
 ### MIT License for Cyberdeck and FOV Atlas (asked 2026-12-09)
 
 Replace the Unlicense with the MIT License in both repositories: more established and more proper.
@@ -3483,3 +3541,6 @@ One line per task, added in the task's own commit.
   samples-new-project pass. For audit #13: `projects/` still holds about 50 files at its top level; a folder-cycle
   guard (`import/no-cycle` or a ban on `projects/session/**` importing `../*`) for phase B. P1–P6 complete. Next:
   gate audit #13, one read-only reviewer per package.
+- Gate audit #13 done (this commit, five reviewers in parallel): not clean, tasks Q1–Q5 recorded above (folder cycles
+  through root leaf files in core and stage, core's upward imports, two datajack bugs, desktop reads in English, two
+  joined sentences, an untested branch, a duplicated loop). Next: Q1–Q5 in parallel, then gate audit #14.
