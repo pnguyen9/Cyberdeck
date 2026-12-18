@@ -453,8 +453,6 @@ You write a good week and tie it to a branch. It already feels granted.
 You write better folding and tie it beside a crane that looks suspiciously expert.
 [else if: Wish is Secret]
 You write your secret and tie it to the farthest branch. Nobody will ever read it, but the tree knows.
-[else]
-You write the first wish that comes to mind and tie it on. The cranes sway as if they approve.
 [end]
 [exit: sota]
 [else]
