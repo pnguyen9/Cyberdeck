@@ -57,7 +57,7 @@ describe('install reports', () => {
             'This archive of The Letter is older than 1.1, which you already have: added Two.',
         )
         expect(describeInstall({ ...OUTCOME, wasOlder: true }, french)).toBe(
-            'Cette archive de The Letter est plus ancienne que la version 1.1 déjà installée : rien à ajouter.',
+            'Cette archive du jeu The Letter est plus ancienne que la version 1.1 déjà installée : rien à ajouter.',
         )
     })
 

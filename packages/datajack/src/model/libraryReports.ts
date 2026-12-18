@@ -24,6 +24,10 @@ export type LibraryProblem =
     | { kind: 'saveOfGameNotInstalled'; fileName: string; gameName: string }
     | { kind: 'progressOfGameNotInstalled'; fileName: string; gameName: string }
     | { kind: 'progressNotWritten'; gameName: string }
+    /** The profile's progress of a game could not be read, so nothing was written over it. */
+    | { kind: 'progressNotRead'; gameName: string }
+    /** A progress file not joined to the profile's, which could not be read. */
+    | { kind: 'progressNotMerged'; fileName: string; gameName: string }
     | { kind: 'cannotOpen'; gameName: string; error: unknown }
 
 /** What adding a sample did, told by the sample's card. */

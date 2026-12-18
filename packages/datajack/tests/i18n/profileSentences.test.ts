@@ -42,4 +42,13 @@ describe('profile sentences', () => {
         expect(pinOutcomeSentence(pinText, { kind: 'pinChanged', profileName: 'Sam' })).toBe(pinText.changed({ profileName: 'Sam' }))
         expect(pinProblemSentence(pinText, { kind: 'wrong', triesLeft: 2 })).toBe(pinText.wrong({ triesLeft: 2, waitSeconds: WAIT_SECONDS[0] }))
     })
+
+    it('name the profile in French without « de », which a name opening with a vowel would need elided', () => {
+        const frenchPin = messagesIn('fr').pin
+
+        expect(frenchPin.pinOf({ profileName: 'Ana' })).toBe('Code secret du profil Ana')
+        expect(frenchPin.toConfirm({ profileName: 'Ana' })).toBe('Saisissez le code secret du profil Ana pour continuer.')
+        expect(pinOutcomeSentence(frenchPin, { kind: 'pinChanged', profileName: 'Élodie' })).toBe('Le code secret du profil Élodie a été changé.')
+        expect(pinOutcomeSentence(frenchPin, { kind: 'pinRemoved', profileName: 'Hugo' })).toBe('Le code secret du profil Hugo a été supprimé.')
+    })
 })

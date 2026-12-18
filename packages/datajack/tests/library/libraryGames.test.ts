@@ -101,6 +101,34 @@ describe('the library\'s games', () => {
         expect(library.status.problemText.value).toBe('Couldn’t open The Letter: not installed')
     })
 
+    it('opens no game whose progress cannot be read, so that nothing is played over it', async () => {
+        const letter = someGame('The Letter')
+        const library = await gamesOver([letter])
+
+        library.saveStore.value = { ...library.saveStore.value, readProgress: () => Promise.reject(new Error('progress not read')) }
+        await library.games.play(letter.entry, null)
+        await library.games.show(letter.entry, 'map')
+        expect(library.played).toEqual([])
+        expect(library.shown).toEqual([])
+        expect(library.status.problemText.value).toBe('Couldn’t open The Letter: progress not read')
+    })
+
+    it('shows the other games\' progress, and tells of one that cannot be read', async () => {
+        const letter = someGame('The Letter')
+        const diary = someGame('The Diary')
+        const library = await gamesOver([letter, diary])
+        const store = library.saveStore.value
+
+        await store.writeProgress(diary.entry.id, { ...diary.emptyProgress(), endingIds: ['home'] })
+        library.saveStore.value = {
+            ...store,
+            readProgress: gameId => gameId === letter.entry.id ? Promise.reject(new Error('progress not read')) : store.readProgress(gameId),
+        }
+        await settle()
+        expect([...library.games.progressByGame.value.keys()]).toEqual([diary.entry.id])
+        expect(library.status.problem.value).toEqual({ kind: 'progressNotRead', gameName: 'The Letter' })
+    })
+
     it('plays a save in the language it was played in', async () => {
         const letter = someGame('The Letter')
         const library = await gamesOver([letter])
@@ -159,6 +187,20 @@ describe('the language picked for a game', () => {
         expect(library.games.progressByGame.value.has(letter.entry.id)).toBe(false)
         expect(library.games.cards.value[0]?.language).toBe('en')
         expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
+    })
+
+    it('keeps the progress it could not read as it was when a language is picked', async () => {
+        const letter = someGame('The Letter')
+        const library = await gamesOver([letter])
+        const store = library.saveStore.value
+
+        await store.writeProgress(letter.entry.id, { ...letter.emptyProgress(), endingIds: ['home'] })
+        library.saveStore.value = { ...store, readProgress: () => Promise.reject(new Error('progress not read')) }
+        await settle()
+        await library.games.pickLanguage(letter.entry, 'fr')
+        expect(library.games.progressByGame.value.has(letter.entry.id)).toBe(false)
+        expect(library.status.problem.value).toEqual({ kind: 'progressNotRead', gameName: 'The Letter' })
+        expect(await store.readProgress(letter.entry.id)).toMatchObject({ endingIds: ['home'] })
     })
 })
 

@@ -69,7 +69,7 @@ describe('profile transfers', () => {
         const error = await home.transfer.importFile(file, 'Pascal 2', null).catch((caught: unknown) => caught)
 
         expect(describeError(error, 'en')).toBe('The Letter’s progress couldn’t be written.')
-        expect(describeError(error, 'fr')).toBe('La progression de The Letter n’a pas pu être enregistrée.')
+        expect(describeError(error, 'fr')).toBe('La progression du jeu The Letter n’a pas pu être enregistrée.')
         const { profiles } = await home.store.list()
 
         expect(profiles.map(profile => profile.name)).toEqual(['Pascal'])

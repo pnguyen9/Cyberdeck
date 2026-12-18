@@ -11,6 +11,7 @@ import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
 import { gameLanguage, libraryCard, resumeLanguage } from './libraryCards'
 import type { LibraryQuestions } from './useLibraryQuestions'
 import type { LibraryStatusLine } from './useLibraryStatus'
+import { storedProgress } from './storedProgress'
 
 export interface LibraryGamesDependencies {
     library: () => Pick<GameLibrary, 'list' | 'open' | 'remove' | 'removeAll'>
@@ -56,9 +57,7 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
             )
 
             autosaves.value = new Map(found.filter((pair): pair is readonly [string, SaveData] => pair[1] !== null))
-            const progress = await Promise.all(entries.value.map(async entry => [entry.id, await saveStore().readProgress(entry.id)] as const))
-
-            progressByGame.value = new Map(progress.filter((pair): pair is readonly [string, ProgressData] => pair[1] !== null))
+            await readProgressOfGames()
         } catch (error) {
             status.fail({ kind: 'failed', error })
         } finally {
@@ -67,25 +66,54 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
     }
     watch(saveStore, refresh)
 
+    /** The progress shown on the cards. A game whose progress cannot be read shows none, and the status line says so. */
+    async function readProgressOfGames() {
+        const read = await Promise.all(entries.value.map(async entry => ({ entry, progress: await saveStore().readProgress(entry.id).catch(() => undefined) })))
+        const unread = read.find(game => game.progress === undefined)
+
+        progressByGame.value = new Map(read.flatMap(({ entry, progress }) => progress == null ? [] : [[entry.id, progress] as const]))
+
+        if (unread !== undefined) {
+            status.fail({ kind: 'progressNotRead', gameName: unread.entry.name })
+        }
+    }
+
     /** The language shows on the card at once, and goes back to the one before when the profile's progress cannot keep it. */
     async function pickLanguage(entry: LibraryEntry, language: string) {
         const before = progressByGame.value.get(entry.id)
-        const progress = { ...before ?? emptyProgressOf({ id: entry.id, name: entry.name }), language }
 
-        progressByGame.value = new Map([...progressByGame.value, [entry.id, progress]])
-        const isWritten = await saveStore().writeProgress(entry.id, progress).catch(() => false)
+        showProgress(entry.id, { ...before ?? emptyProgressOf({ id: entry.id, name: entry.name }), language })
+        const kept = await keepLanguage(entry, language)
 
-        if (!isWritten) {
-            const restored = new Map(progressByGame.value)
-
-            if (before === undefined) {
-                restored.delete(entry.id)
-            } else {
-                restored.set(entry.id, before)
-            }
-            progressByGame.value = restored
-            status.fail({ kind: 'progressNotWritten', gameName: entry.name })
+        if (typeof kept === 'string') {
+            showProgress(entry.id, before)
+            status.fail({ kind: kept, gameName: entry.name })
+            return
         }
+        showProgress(entry.id, kept)
+    }
+
+    /** The language written into the game's progress as the store keeps it, or what kept it from being written. */
+    async function keepLanguage(entry: LibraryEntry, language: string): Promise<ProgressData | 'progressNotRead' | 'progressNotWritten'> {
+        const stored = await storedProgress(saveStore(), entry)
+
+        if (stored === null) {
+            return 'progressNotRead'
+        }
+        const progress = { ...stored, language }
+
+        return await saveStore().writeProgress(entry.id, progress).catch(() => false) ? progress : 'progressNotWritten'
+    }
+
+    function showProgress(gameId: string, progress: ProgressData | undefined) {
+        const shown = new Map(progressByGame.value)
+
+        if (progress === undefined) {
+            shown.delete(gameId)
+        } else {
+            shown.set(gameId, progress)
+        }
+        progressByGame.value = shown
     }
 
     async function play(entry: LibraryEntry, resumeFrom: SaveData | null) {
@@ -94,15 +122,24 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         try {
             const language = resumeLanguage(entry, resumeFrom, languageOf(entry))
 
-            dependencies.play(await library().open(entry.id, profileId(), language), resumeFrom)
+            dependencies.play(await open(entry, language), resumeFrom)
         } catch (error) {
             status.fail({ kind: 'cannotOpen', gameName: entry.name, error })
         }
     }
 
+    /**
+     * The game, in `language`, once its progress was read: a progress the store fails to read throws,
+     * so that no game starts from nothing and writes over what the profile had reached.
+     */
+    async function open(entry: LibraryEntry, language: string): Promise<PlayableStory> {
+        await saveStore().readProgress(entry.id)
+        return library().open(entry.id, profileId(), language)
+    }
+
     async function show(entry: LibraryEntry, view: 'map' | 'gallery') {
         try {
-            dependencies.show(await library().open(entry.id, profileId(), languageOf(entry)), view)
+            dependencies.show(await open(entry, languageOf(entry)), view)
         } catch (error) {
             status.fail({ kind: 'cannotOpen', gameName: entry.name, error })
         }

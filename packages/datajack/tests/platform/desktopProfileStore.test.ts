@@ -67,9 +67,10 @@ describe('createDesktopProfileStore', () => {
             await codeOf(store.defaultSaveFolder('Pascal')),
             await codeOf(store.chooseFolder('fr')),
             await codeOf(store.savedGames('profile-1')),
+            await codeOf(saves.readProgress('game')),
             await codeOf(saves.eraseAll()),
             await codeOf(saves.eraseGame('game', { saves: true, progress: false })),
-        ]).toEqual(['profilesNotRead', 'profilesNotRead', 'folderNotChosen', 'savesNotRead', 'savesNotErased', 'savesNotErased'])
+        ]).toEqual(['profilesNotRead', 'profilesNotRead', 'folderNotChosen', 'savesNotRead', 'progressNotRead', 'savesNotErased', 'savesNotErased'])
     })
 
     it('writes saves as readable JSON and validates what it reads', async () => {

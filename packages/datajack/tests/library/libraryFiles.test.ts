@@ -135,15 +135,20 @@ describe('saves and progress opened from files', () => {
         expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
     })
 
-    it('tells the progress not written when the profile\'s progress cannot be read or written', async () => {
+    it('adds no progress file to a profile whose progress cannot be read, and tells when it cannot be written', async () => {
         const letter = someGame('The Letter')
         const library = filesOver([letter])
-        const progressFile = textFile('progress.json', JSON.stringify(letter.emptyProgress()))
+        const progressFile = textFile('progress.json', JSON.stringify({ ...letter.emptyProgress(), endingIds: ['second'] }))
+        const store = memorySaveStore()
 
-        library.saveStore.value = { ...memorySaveStore(), readProgress: () => Promise.reject(new Error('blocked')) }
+        await store.writeProgress(letter.entry.id, { ...letter.emptyProgress(), endingIds: ['first'] })
+        library.saveStore.value = { ...store, readProgress: () => Promise.reject(new Error('blocked')) }
         await library.files.loadSave(progressFile)
-        expect(library.status.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
-        expect(library.status.problemText.value).toBe('The Letter’s progress couldn’t be written.')
+        expect(library.status.problem.value).toEqual({ kind: 'progressNotMerged', fileName: 'progress.json', gameName: 'The Letter' })
+        expect(library.status.problemText.value).toBe(
+            'progress.json wasn’t added: your progress in The Letter couldn’t be read, so it is left as it was. Try again in a moment.',
+        )
+        expect((await store.readProgress(letter.entry.id))?.endingIds).toEqual(['first'])
         library.status.clear()
         library.saveStore.value = { ...memorySaveStore(), writeProgress: () => Promise.reject(new Error('blocked')) }
         await library.files.loadSave(progressFile)

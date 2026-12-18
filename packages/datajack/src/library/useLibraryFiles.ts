@@ -3,13 +3,14 @@
  * opened from files, files dropped on the screen, and a game's progress offered as a file.
  */
 
-import { emptyProgressOf, mergeProgress, type ProgressData, type SaveData } from '@cyberdeck/core'
+import { mergeProgress, type ProgressData, type SaveData } from '@cyberdeck/core'
 import type { SaveFiles, SaveStore, Scheduler } from '@cyberdeck/stage'
 import { computed, ref, shallowReadonly, type Ref } from 'vue'
 import type { Messages } from '../i18n/messages'
 import type { GameLibrary, LibraryEntry } from '../model/gameLibrary'
 import { isProfileFile } from '../model/profileFile'
 import { droppedSave, readSaveOrProgress } from './libraryCards'
+import { storedProgress } from './storedProgress'
 import type { LibraryStatusLine } from './useLibraryStatus'
 
 /** The progress file's address is freed a while after its link is followed, once the download has surely started. */
@@ -106,7 +107,14 @@ export function useLibraryFiles(dependencies: LibraryFilesDependencies) {
             return
         }
 
-        if (!await isMerged(entry, progress)) {
+        const merged = await merge(entry, progress)
+
+        if (merged === 'notRead') {
+            status.fail({ kind: 'progressNotMerged', fileName, gameName: entry.name })
+            return
+        }
+
+        if (merged === 'notWritten') {
             status.fail({ kind: 'progressNotWritten', gameName: entry.name })
             return
         }
@@ -114,15 +122,19 @@ export function useLibraryFiles(dependencies: LibraryFilesDependencies) {
         await refresh()
     }
 
-    /** Whether the profile's progress of the game, joined to `progress`, was written: false when the store failed. */
-    async function isMerged(entry: LibraryEntry, progress: ProgressData): Promise<boolean> {
-        try {
-            const own = await saveStore().readProgress(entry.id) ?? emptyProgressOf({ id: entry.id, name: entry.name })
+    /**
+     * Joins `progress` to the profile's progress of the game and writes the two. A profile whose
+     * progress cannot be read is left alone: writing the file alone would lose what it had reached.
+     */
+    async function merge(entry: LibraryEntry, progress: ProgressData): Promise<'merged' | 'notRead' | 'notWritten'> {
+        const own = await storedProgress(saveStore(), entry)
 
-            return await saveStore().writeProgress(entry.id, mergeProgress(own, progress))
-        } catch {
-            return false
+        if (own === null) {
+            return 'notRead'
         }
+        const isWritten = await saveStore().writeProgress(entry.id, mergeProgress(own, progress)).catch(() => false)
+
+        return isWritten ? 'merged' : 'notWritten'
     }
 
     function dragOver(isOver: boolean) {

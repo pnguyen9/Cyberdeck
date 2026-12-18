@@ -139,6 +139,10 @@ export interface Messages {
         readonly progressLoaded: (parameters: { readonly gameName: string | number }) => string
         /** When a game's progress could not be kept. */
         readonly progressNotWritten: (parameters: { readonly gameName: string | number }) => string
+        /** When the profile's progress of a game could not be read: it is left untouched. */
+        readonly progressNotRead: (parameters: { readonly gameName: string | number }) => string
+        /** A progress file not added, because the profile's own progress of the game could not be read. */
+        readonly progressNotMerged: (parameters: { readonly fileName: string | number; readonly gameName: string | number }) => string
         /** A progress file loaded for a game that is not installed. */
         readonly progressOfGameNotInstalled: (parameters: { readonly fileName: string | number; readonly gameName: string | number }) => string
         /** A save loaded for a game that is not installed. */
@@ -384,6 +388,8 @@ export interface Messages {
             readonly folderNotChosen: string
             /** The desktop could not read a profile's saves. */
             readonly savesNotRead: string
+            /** The desktop could not read a game's progress. */
+            readonly progressNotRead: string
             /** The desktop could not write a save. */
             readonly savesNotWritten: string
             /** The desktop could not erase saves. */

@@ -77,6 +77,8 @@ export const messages: Messages = {
         progressFileName: (parameters) => String(parameters.gameName) + " progress" + String(parameters.extension),
         progressLoaded: (parameters) => String(parameters.gameName) + "’s progress was loaded and added to what you had already reached.",
         progressNotWritten: (parameters) => String(parameters.gameName) + "’s progress couldn’t be written.",
+        progressNotRead: (parameters) => String(parameters.gameName) + "’s progress couldn’t be read: it is left as it was. Try again in a moment.",
+        progressNotMerged: (parameters) => String(parameters.fileName) + " wasn’t added: your progress in " + String(parameters.gameName) + " couldn’t be read, so it is left as it was. Try again in a moment.",
         progressOfGameNotInstalled: (parameters) => String(parameters.fileName) + " holds " + String(parameters.gameName) + "’s progress, but that game isn’t installed: add it first.",
         gameNotInstalled: (parameters) => String(parameters.fileName) + " is a save of " + String(parameters.gameName) + ", but that game isn’t installed: add it first.",
         install: {
@@ -202,6 +204,7 @@ export const messages: Messages = {
             profilesNotRead: "The profiles couldn’t be read",
             folderNotChosen: "Couldn’t use that folder",
             savesNotRead: "The saves couldn’t be read",
+            progressNotRead: "The game’s progress couldn’t be read",
             savesNotWritten: "The save couldn’t be written",
             savesNotErased: "The saves couldn’t be erased",
         },

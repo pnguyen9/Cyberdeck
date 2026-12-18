@@ -19,13 +19,15 @@ function unlessFolderTaken<Answer extends object>(answer: Answer | FolderTaken):
  * the names it would refuse, the profiles screen refuses first. A folder another profile saves in,
  * which only the main process can tell, it answers with a code, thrown as a `SaveFolderTakenError`.
  * Any other call it fails is a `ProfileFilesError`; a save it cannot read or write is no save, as
- * in the browser.
+ * in the browser. A game's progress it cannot read is a `ProfileFilesError` too, told apart from a
+ * game with no progress yet: whatever writes the progress back would otherwise write it over.
  */
 export function createDesktopProfileStore(bridge: DesktopBridge): ProfileStore {
     const failing = (code: ProfileFilesCode) => createInvoke(bridge, () => new ProfileFilesError(code))
     const read = failing('profilesNotRead')
     const choose = failing('folderNotChosen')
     const readSaves = failing('savesNotRead')
+    const readProgress = failing('progressNotRead')
     const writeSave = failing('savesNotWritten')
     const erase = failing('savesNotErased')
     const keep = createInvoke(bridge, () => new ProfilesNotKeptError())
@@ -42,7 +44,7 @@ export function createDesktopProfileStore(bridge: DesktopBridge): ProfileStore {
         savedGames: profileId => readSaves('saves:games', profileId),
         changeSaveFolder: async (profileId, saveFolder) => unlessFolderTaken(await keep('profiles:changeSaveFolder', profileId, saveFolder)),
         saveStore: (profileId): SaveStore => {
-            const readJson = async (gameId: string, slot: string): Promise<unknown> => {
+            const readSaveDocument = async (gameId: string, slot: string): Promise<unknown> => {
                 try {
                     return parseDocument(await readSaves('saves:read', profileId, gameId, slot))
                 } catch {
@@ -59,11 +61,11 @@ export function createDesktopProfileStore(bridge: DesktopBridge): ProfileStore {
             }
 
             return {
-                read: async (gameId, slot) => parseSave(await readJson(gameId, slot)),
+                read: async (gameId, slot) => parseSave(await readSaveDocument(gameId, slot)),
                 write: (gameId, slot, save) => writeJson(gameId, slot, save),
                 eraseAll: () => erase('saves:eraseAll', profileId),
                 eraseGame: (gameId, erased) => erase('saves:erase', profileId, gameId, slotsErased(erased)),
-                readProgress: async gameId => parseProgress(await readJson(gameId, PROGRESS_SLOT)),
+                readProgress: async gameId => parseProgress(parseDocument(await readProgress('saves:read', profileId, gameId, PROGRESS_SLOT))),
                 writeProgress: (gameId, progress) => writeJson(gameId, PROGRESS_SLOT, progress),
             }
         },

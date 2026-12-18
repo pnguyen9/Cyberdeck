@@ -62,7 +62,7 @@ export class SaveFolderTakenError extends Error {
 }
 
 /** What the desktop could not do with the files of profiles and saves outside a change to the profiles. */
-export type ProfileFilesCode = 'profilesNotRead' | 'folderNotChosen' | 'savesNotRead' | 'savesNotWritten' | 'savesNotErased'
+export type ProfileFilesCode = 'profilesNotRead' | 'folderNotChosen' | 'savesNotRead' | 'progressNotRead' | 'savesNotWritten' | 'savesNotErased'
 
 /** The main process failed to read the profiles or saves, to choose a folder, or to write or erase saves. Worded for the player by `describeError`. */
 export class ProfileFilesError extends Error {

@@ -122,6 +122,10 @@ export function describeLibraryProblem(problem: LibraryProblem, text: Messages['
             return text.progressOfGameNotInstalled({ fileName: problem.fileName, gameName: problem.gameName })
         case 'progressNotWritten':
             return text.progressNotWritten({ gameName: problem.gameName })
+        case 'progressNotRead':
+            return text.progressNotRead({ gameName: problem.gameName })
+        case 'progressNotMerged':
+            return text.progressNotMerged({ fileName: problem.fileName, gameName: problem.gameName })
         case 'cannotOpen':
             return text.cannotOpen({ gameName: problem.gameName, error: errorText(problem.error) })
     }
