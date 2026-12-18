@@ -26,7 +26,7 @@ const BARE_STRING_ATTRIBUTES = {
     SampleNotLoadedNote: ['otherwise'],
 }
 
-/** The packages whose words have all moved to their message files, held to the full rule. */
+/** The packages whose every word comes from their message files, held to the full rule. */
 const MIGRATED_PACKAGES = ['datajack']
 
 export default [
