@@ -4100,3 +4100,9 @@ One line per task, added in the task's own commit.
   `useStoryboardTab`); StoryboardCard, Grid, Toolbar, Inspector and PageProblems only bind. Tests, typecheck, lint 0,
   14 storyboard checks (storyboard*, tree, tree-nested, french, text-view, page-edit, panel-focus, scenes) pass.
   Nothing user-visible.
+- X3 done (2026-12-18, f7dfac7 and its parent): `scripts/samples/sample_sounds.py` shared by the seven sound
+  generators (Blackjack's loop as `loop_length`, the noise variants through `attack`); single-letter names renamed
+  in every generator (only `_` left); all 370 regenerated files byte-identical (WAV stand-in for ffmpeg,
+  `PYTHONHASHSEED=0`). Found, open: Sakura's `eye()` names its iris gradient from `hash(...)`, so ids change per
+  run (fix: a fixed id, regenerate the Sakura zip); Knee-Deep's generator gives other `dwarf-hurt.svg`,
+  `dwarf-ko.svg`, `policy.svg` than its committed zip (older than X3; decide which is right).
