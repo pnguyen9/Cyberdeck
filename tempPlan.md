@@ -4048,3 +4048,7 @@ One line per task, added in the task's own commit.
   history comments gone; the 9 archives byte-identical before and after. Tests, typecheck, lint 0, checks
   samples-shelf, sample-knee-deep pass. Left: root `sampleBuild.ts` imports `./packages/stage/src/app/samples`
   (for audit #2). Core lane W1–W5 complete.
+- W13 done (2026-12-18, bd2f110): `useLibraryPanel` gives `panelText` (chapters, question, erase choices, start
+  label, progress file name), worded by the pure `panelText` in `gamePanelText.ts`; `LibraryGamePanel.vue` only binds
+  it; tested without mounting. 2462 tests, typecheck, lint 0, checks library-web, library-header, library-erase,
+  library-settings, french, progress-file pass. Nothing user-visible.
