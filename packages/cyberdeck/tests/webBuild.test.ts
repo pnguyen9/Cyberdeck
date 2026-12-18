@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { cacheNameOf, filesToKeep, manifestOf, serviceWorkerOf, versionOf, webApp } from '../../../webBuild'
 import { SPLASH_ID } from '@cyberdeck/stage/splash'
+import { messagesIn } from '@cyberdeck/stage/messages'
 
 const folder = new URL('..', import.meta.url).pathname
 
@@ -41,12 +42,12 @@ describe('the web build', () => {
         expect(emitted.every(file => new TextDecoder().decode(file.source).includes('SIL OPEN FONT LICENSE Version 1.1'))).toBe(true)
     })
 
-    it('writes a splash screen into the page, shown before any script runs', () => {
+    it('writes a splash screen into the page, shown before any script runs', async () => {
         const plugins = webApp({ name: 'Datajack', description: '', folder }, 'production').plugins ?? []
         const plugin = plugins.find(candidate => (candidate as { name: string }).name === 'splash-screen') as unknown as {
-            transformIndexHtml: (html: string) => string
+            transformIndexHtml: (html: string) => Promise<string>
         }
-        const html = plugin.transformIndexHtml('<head><title>Datajack</title></head><body><div id="app"></div></body>')
+        const html = await plugin.transformIndexHtml('<head><title>Datajack</title></head><body><div id="app"></div></body>')
         const splashAt = html.indexOf(`<div id="${SPLASH_ID}"`)
 
         expect(html.indexOf('<style>')).toBeLessThan(html.indexOf('</head>'))
@@ -55,6 +56,7 @@ describe('the web build', () => {
         expect(html).toContain('src="./icon.svg"')
         expect(html).toContain('<span>Datajack</span>')
         expect(html).toContain('<small lang="en">Still loading… If nothing appears, reload the page.</small><small lang="fr">Chargement en cours…')
+        expect(html).toContain(`<small lang="fr">${messagesIn('fr').splash.stillLoading}</small>`)
     })
 
     it('has a manifest whose paths stay in the application’s folder', () => {

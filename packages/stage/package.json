@@ -16,6 +16,7 @@
     "./messageFormat": "./src/shared/messageFormat.ts",
     "./locales": "./src/i18n/locales.ts",
     "./compiledMessages": "./src/i18n/compiledMessages.ts",
+    "./messages": "./src/i18n/messages.ts",
     "./samples": "./src/app/samples.ts",
     "./testing": "./tests/testing.ts"
   },

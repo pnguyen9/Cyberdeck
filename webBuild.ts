@@ -1,13 +1,14 @@
 import { createHash } from 'node:crypto'
 import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { join, relative, resolve, sep } from 'node:path'
-import { mergeConfig, type Plugin, type UserConfig } from 'vite'
+import { mergeConfig, runnerImport, type Plugin, type UserConfig } from 'vite'
 import { fileBuild } from './fileBuild'
 import { builtInSamples } from './sampleBuild'
 import { SERVICE_WORKER, TAKE_OVER } from '@cyberdeck/stage/offline'
 import { SPLASH_ID } from '@cyberdeck/stage/splash'
 import { DEFAULT_APP_LOOK, FONT_STACKS } from '@cyberdeck/stage/presetLooks'
 import { LOCALES } from '@cyberdeck/stage/locales'
+import type { messagesIn } from '@cyberdeck/stage/messages'
 import { SAMPLES_FOLDER } from '@cyberdeck/stage/samples'
 
 /** What a web build says of its application: in the manifest, and to the page. */
@@ -47,27 +48,22 @@ export function webApp(app: WebApp, mode: string): UserConfig {
     return mode === 'file' ? mergeConfig(shared, fileBuild()) : mergeConfig(shared, { plugins: [installableApp(app, version)] })
 }
 
-/** Stage's message files, which hold the splash screen's words. */
-const STAGE_MESSAGES_FOLDER = join(import.meta.dirname, 'packages', 'stage', 'messages')
-
-/** The text of one of stage's messages, without parameters, in a language, escaped for HTML. */
-function stageMessageHtml(locale: string, key: string): string {
-    const messages = JSON.parse(readFileSync(join(STAGE_MESSAGES_FOLDER, `${locale}.json`), 'utf8')) as Partial<Record<string, string>>
-    const text = messages[key]
-
-    if (text === undefined) {
-        throw new Error(`Stage's messages/${locale}.json has no ${key}.`)
-    }
-    return text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
-}
+/** HTML for text from stage's compiled messages, which may hold `&`, `<` or `>`. */
+const escapedHtml = (text: string) => text.replaceAll('&', '&amp;').replaceAll('<', '&lt;').replaceAll('>', '&gt;')
 
 /**
  * The line asking to reload, in every language, one under the other, each marked with its own: the page
  * cannot pick the player's language before its script runs, and the security policy blocks inline scripts.
+ * Stage's compiled messages give the words. Their modules import one another without file extensions, which
+ * Node alone cannot follow, so Vite's module runner loads them.
  */
-const stillLoadingLines = () => LOCALES
-    .map(locale => `<small lang="${locale}">${stageMessageHtml(locale, 'splash.stillLoading')}</small>`)
-    .join('')
+async function stillLoadingLines(): Promise<string> {
+    const { module } = await runnerImport<{ messagesIn: typeof messagesIn }>('@cyberdeck/stage/messages', { configFile: false })
+
+    return LOCALES
+        .map(locale => `<small lang="${locale}">${escapedHtml(module.messagesIn(locale).splash.stillLoading)}</small>`)
+        .join('')
+}
 
 /**
  * The splash screen: the application's icon and name in the default look's colours, written into the page
@@ -92,14 +88,18 @@ function splashScreen(appName: string): Plugin {
       @keyframes splash-pulse { from { opacity: 0.55; } to { opacity: 1; } }
       @keyframes splash-late { from { opacity: 0; } to { opacity: 1; } }
     </style>`
-    const markup = `<div id="${SPLASH_ID}" aria-hidden="true"><img src="./icon.svg" alt="" /><span>${appName}</span>`
-        + `${stillLoadingLines()}</div>`
+    let markup: Promise<string> | null = null
 
     return {
         name: 'splash-screen',
-        transformIndexHtml: html => html
-            .replace('</head>', `  ${style}\n  </head>`)
-            .replace('<body>', `<body>\n    ${markup}`),
+        transformIndexHtml: async html => {
+            markup ??= stillLoadingLines()
+                .then(lines => `<div id="${SPLASH_ID}" aria-hidden="true"><img src="./icon.svg" alt="" /><span>${appName}</span>${lines}</div>`)
+
+            return html
+                .replace('</head>', `  ${style}\n  </head>`)
+                .replace('<body>', `<body>\n    ${await markup}`)
+        },
     }
 }
 
