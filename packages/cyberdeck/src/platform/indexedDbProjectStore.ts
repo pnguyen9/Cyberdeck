@@ -24,10 +24,11 @@ export function createIndexedDbProjectStore(): ProjectStore {
         { refused, blocked: refused },
     )
     const run = transactionRunner(open, () => new AuthorError(text => text.saveFailed))
+    const read = transactionRunner(open, () => new AuthorError(text => text.readFailed))
     const rangeOf = (projectId: string) => keysStartingWith(`${projectId}/`)
     const urls = createObjectUrlCache()
     const readBlob = async (projectId: string, assetId: string): Promise<Blob> => {
-        const blob: unknown = await run([ASSETS], 'readonly', transaction => transaction.objectStore(ASSETS).get(`${projectId}/${assetId}`))
+        const blob: unknown = await read([ASSETS], 'readonly', transaction => transaction.objectStore(ASSETS).get(`${projectId}/${assetId}`))
 
         if (!(blob instanceof Blob)) {
             throw new AuthorError(text => text.fileMissing(assetId))
@@ -36,11 +37,11 @@ export function createIndexedDbProjectStore(): ProjectStore {
     }
 
     return {
-        listProjects: async () => await run([PROJECTS], 'readonly', transaction => transaction.objectStore(PROJECTS).getAll()) ?? [],
+        listProjects: async () => await read([PROJECTS], 'readonly', transaction => transaction.objectStore(PROJECTS).getAll()) ?? [],
         readProject: async projectId =>
-            await run([PROJECTS], 'readonly', transaction => transaction.objectStore(PROJECTS).get(projectId)) ?? null,
+            await read([PROJECTS], 'readonly', transaction => transaction.objectStore(PROJECTS).get(projectId)) ?? null,
         readChapters: async projectId =>
-            await run([CHAPTERS], 'readonly', transaction => transaction.objectStore(CHAPTERS).getAll(rangeOf(projectId))) ?? [],
+            await read([CHAPTERS], 'readonly', transaction => transaction.objectStore(CHAPTERS).getAll(rangeOf(projectId))) ?? [],
         writeProject: async project => {
             await run([PROJECTS], 'readwrite', transaction => transaction.objectStore(PROJECTS).put(project, project.id))
         },

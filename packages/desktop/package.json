@@ -7,6 +7,7 @@
   "type": "module",
   "exports": {
     "./files": "./src/files.ts",
+    "./turnQueue": "./src/turnQueue.ts",
     "./app": "./src/secureApp.ts",
     "./preload": "./src/preloadBridge.ts",
     "./invoke": "./src/invoke.ts",

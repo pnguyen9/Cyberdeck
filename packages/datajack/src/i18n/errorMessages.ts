@@ -3,7 +3,7 @@ import type { Locale } from '@cyberdeck/stage'
 import { archiveProblemText } from '@cyberdeck/stage/archiveMessages'
 import { LibraryBlockedError, LibraryNotStoredError, type LibraryNotStoredCode } from '../model/gameLibrary'
 import { ProfileFileError, type ProfileFileProblem } from '../model/profileFile'
-import { ProfilesNotKeptError } from '../model/profileStore'
+import { ProfileFilesError, ProfilesNotKeptError, type ProfileFilesCode } from '../model/profileStore'
 import { libraryMessages } from './libraryMessages'
 import { profileMessages } from './profileMessages'
 
@@ -22,6 +22,24 @@ const libraryNotStoredMessages: Readonly<Record<Locale, Readonly<Record<LibraryN
     fr: {
         refused: 'Le navigateur a refusé d’enregistrer les jeux',
         notStored: 'Le jeu n’a pas pu être enregistré',
+    },
+}
+
+/** The desktop could not read the profiles or saves, choose a folder, or write or erase saves. */
+const profileFilesMessages: Readonly<Record<Locale, Readonly<Record<ProfileFilesCode, string>>>> = {
+    en: {
+        profilesNotRead: 'The profiles could not be read',
+        folderNotChosen: 'The folder could not be chosen',
+        savesNotRead: 'The saves could not be read',
+        savesNotWritten: 'The save could not be written',
+        savesNotErased: 'The saves could not be erased',
+    },
+    fr: {
+        profilesNotRead: 'Les profils n’ont pas pu être lus',
+        folderNotChosen: 'Le dossier n’a pas pu être choisi',
+        savesNotRead: 'Les sauvegardes n’ont pas pu être lues',
+        savesNotWritten: 'La sauvegarde n’a pas pu être écrite',
+        savesNotErased: 'Les sauvegardes n’ont pas pu être effacées',
     },
 }
 
@@ -73,6 +91,10 @@ export function describeError(error: unknown, locale: Locale): string {
 
     if (error instanceof ProfilesNotKeptError) {
         return profileMessages[locale].profilesNotWritten
+    }
+
+    if (error instanceof ProfileFilesError) {
+        return profileFilesMessages[locale][error.code]
     }
     return error instanceof Error ? error.message : String(error)
 }

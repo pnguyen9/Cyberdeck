@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { createTurnQueue } from '../src/files.js'
+import { createTurnQueue } from '../src/turnQueue.js'
 
 describe('operations in turn', () => {
     it('run one after another, in the order given', async () => {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { DesktopBridge } from '../../shared/bridge'
-import { ProfilesNotKeptError } from '../../src/model/profileStore'
+import { ProfileFilesError, ProfilesNotKeptError } from '../../src/model/profileStore'
 import { createDesktopProfileStore } from '../../src/platform/desktopProfileStore'
 import { someSave } from '../someSave'
 
@@ -40,6 +40,28 @@ describe('createDesktopProfileStore', () => {
         })
 
         await expect(createDesktopProfileStore(bridge).rename('profile-1', 'Pascale')).rejects.toThrow(ProfilesNotKeptError)
+    })
+
+    it('codes each other call the main process fails, so that the player reads it in their language', async () => {
+        const { bridge } = fakeBridge(() => {
+            throw new Error('EACCES: permission denied')
+        })
+        const store = createDesktopProfileStore(bridge)
+        const saves = store.saveStore('profile-1')
+        const codeOf = async (call: Promise<unknown>) => {
+            const failure = await call.catch((error: unknown) => error)
+
+            return failure instanceof ProfileFilesError ? failure.code : failure
+        }
+
+        expect([
+            await codeOf(store.list()),
+            await codeOf(store.defaultSaveFolder('Pascal')),
+            await codeOf(store.chooseFolder('fr')),
+            await codeOf(store.savedGames('profile-1')),
+            await codeOf(saves.eraseAll()),
+            await codeOf(saves.eraseGame('game', { saves: true, progress: false })),
+        ]).toEqual(['profilesNotRead', 'profilesNotRead', 'folderNotChosen', 'savesNotRead', 'savesNotErased', 'savesNotErased'])
     })
 
     it('writes saves as readable JSON and validates what it reads', async () => {

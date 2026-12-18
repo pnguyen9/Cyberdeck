@@ -1,6 +1,7 @@
-/** Writing files safely and checking names that become paths: what both desktop builds rely on. */
+/** Writing and reading files safely and checking names that become paths: what both desktop builds rely on. */
 import { randomUUID } from 'node:crypto'
-import { readFile, rename, unlink, writeFile } from 'node:fs/promises'
+import { readdir, readFile, rename, unlink, writeFile } from 'node:fs/promises'
+import { join } from 'node:path'
 
 /** Identifiers that become folder and file names: nothing that could climb out of their folder. */
 export const SAFE_SEGMENT = /^[A-Za-z0-9][A-Za-z0-9_-]{0,99}$/
@@ -70,17 +71,20 @@ export async function readOptional(path: string): Promise<string | null> {
     }
 }
 
-/** Runs an operation once every operation given before it has settled, and answers with its own result. */
-export type TurnQueue = <Result>(operation: () => Promise<Result>) => Promise<Result>
+/**
+ * The file named `fileName` in each folder of `root` whose name is a safe segment, for the folders that hold one, in the
+ * order the folders are listed. A root that cannot be listed has none.
+ */
+export async function readFileOfEachFolder(root: string, fileName: string): Promise<string[]> {
+    const entries = await readdir(root, { withFileTypes: true }).catch(() => [])
+    const texts: string[] = []
 
-/** Operations one after another, in the order given; one failing leaves the next ones to run. */
-export function createTurnQueue(): TurnQueue {
-    let queue: Promise<unknown> = Promise.resolve()
+    for (const folder of entries.filter(entry => entry.isDirectory() && SAFE_SEGMENT.test(entry.name))) {
+        const text = await readOptional(join(root, folder.name, fileName))
 
-    return operation => {
-        const result = queue.then(operation)
-
-        queue = result.catch(() => undefined)
-        return result
+        if (text !== null) {
+            texts.push(text)
+        }
     }
+    return texts
 }

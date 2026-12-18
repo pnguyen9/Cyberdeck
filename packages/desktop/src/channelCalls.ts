@@ -38,7 +38,11 @@ export interface ChannelCall {
     arity: number
 }
 
-/** Throws unless the call comes from the page at `pageOrigin` with the arguments its handler takes. */
+/**
+ * Throws unless the call comes from the page at `pageOrigin` with the arguments its handler takes. The
+ * count of arguments comes from the handler's `length`, which leaves out a parameter with a default
+ * and a rest parameter: channel handlers declare neither.
+ */
 export function checkCall(call: ChannelCall, pageOrigin: string): void {
     if (call.origin !== pageOrigin) {
         throw new Error('Only the application page may call the desktop')

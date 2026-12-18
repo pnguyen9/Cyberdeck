@@ -16,39 +16,20 @@ describe('calling the main process', () => {
         const invoke = createInvoke(bridgeThat((...call) => {
             calls.push(call)
             return Promise.resolve('chapter one')
-        }))
+        }), () => new Error('Not expected'))
 
         expect(await invoke('readText', 'story.json')).toBe('chapter one')
         expect(calls).toEqual([['readText', 'story.json']])
     })
 
-    it('drops the channel prefix Electron adds before the error', async () => {
-        const invoke = createInvoke(bridgeThat(() => Promise.reject(new Error("Error invoking remote method 'readText': Error: disk full"))))
-
-        await expect(invoke('readText', 'story.json')).rejects.toThrow(/^disk full$/)
-    })
-
-    it('drops the channel prefix when no error name follows it', async () => {
-        const invoke = createInvoke(bridgeThat(() => Promise.reject(new Error("Error invoking remote method 'readText': disk full"))))
-
-        await expect(invoke('readText', 'story.json')).rejects.toThrow(/^disk full$/)
-    })
-
-    it('throws the error made by the failure it is given in place of the main process\'s', async () => {
+    it('throws the error made by the failure it is given, keeping the main process\'s as its cause', async () => {
         class DiskError extends Error {}
-        const invoke = createInvoke(bridgeThat(() => Promise.reject(new Error('ENOSPC: no space left on device'))), () => new DiskError('refused'))
-
-        await expect(invoke('readText', 'story.json')).rejects.toThrow(DiskError)
-    })
-
-    it('rethrows something other than an error as its text', async () => {
-        // Typed as an error for the lint rule only: what is thrown is a plain string.
-        const notAnError = 'disk full' as unknown as Error
-        const invoke = createInvoke(bridgeThat(() => Promise.reject(notAnError)))
+        const refusal = new Error("Error invoking remote method 'readText': Error: ENOSPC: no space left on device")
+        const invoke = createInvoke(bridgeThat(() => Promise.reject(refusal)), () => new DiskError('refused'))
         const failure: unknown = await invoke('readText', 'story.json').catch((error: unknown) => error)
 
-        expect(failure).toBeInstanceOf(Error)
-        expect((failure as Error).message).toBe('disk full')
+        expect(failure).toBeInstanceOf(DiskError)
+        expect((failure as DiskError).cause).toBe(refusal)
     })
 })
 

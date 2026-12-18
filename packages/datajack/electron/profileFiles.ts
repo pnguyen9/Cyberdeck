@@ -6,13 +6,13 @@ import type { SaveFolderChange } from '../shared/saveFolderChange.js'
 import {
     checkedSegment,
     checkJsonObject,
-    createTurnQueue,
     ignoreMissing,
     isFileError,
     readOptional,
     SAFE_SEGMENT,
     writeAtomically,
 } from '@cyberdeck/desktop/files'
+import { createTurnQueue } from '@cyberdeck/desktop/turnQueue'
 import { checkedProfileName } from '../shared/profileNames.js'
 
 export interface ProfileFilesOptions {
@@ -106,7 +106,9 @@ export class ProfileFiles {
         return this.inTurn(async () => {
             const settings = await this.readSettings()
 
-            if (profileId !== null) findProfile(settings, profileId)
+            if (profileId !== null) {
+                findProfile(settings, profileId)
+            }
             await this.writeSettings({ ...settings, lastUsedId: profileId })
         })
     }
@@ -311,7 +313,7 @@ function parseSettings(text: string): SettingsFile | null {
         }
         const profiles = value.profiles.filter(isProfileRecord)
         const lastUsedId = 'lastUsedId' in value && typeof value.lastUsedId === 'string'
-      && profiles.some(profile => profile.id === value.lastUsedId) ? value.lastUsedId : null
+            && profiles.some(profile => profile.id === value.lastUsedId) ? value.lastUsedId : null
 
         return { version: 1, profiles, lastUsedId }
     } catch {

@@ -2,10 +2,12 @@ import { createHash } from 'node:crypto'
 import { mkdir, readdir, readFile, rm, stat, unlink } from 'node:fs/promises'
 import { join } from 'node:path'
 import { MEDIA_TYPES_BY_EXTENSION } from '@cyberdeck/core/mediaTypes'
-import { checkedSegment, checkJsonObject, createTurnQueue, isFileError, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import { checkedSegment, checkJsonObject, isFileError, readFileOfEachFolder, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import { createTurnQueue } from '@cyberdeck/desktop/turnQueue'
 
 /** `<sha-256>.<extension>`: installed assets are named by their content, shared by every game. */
 const ASSET_FILE_NAME = new RegExp(`^([0-9a-f]{64})\\.(${Object.keys(MEDIA_TYPES_BY_EXTENSION).join('|')})$`)
+const MANIFEST_FILE = 'game.json'
 const MAXIMUM_MANIFEST_LENGTH = 10_000_000
 const MAXIMUM_CHAPTER_LENGTH = 20_000_000
 
@@ -22,34 +24,34 @@ export class LibraryFiles {
     constructor(private readonly folder: string) {}
 
     listManifests(profileId: string): Promise<string[]> {
-        return this.inTurn(() => readManifestsIn(this.gamesFolder(profileId)))
+        return this.inTurn(() => readFileOfEachFolder(this.gamesFolder(profileId), MANIFEST_FILE))
     }
 
     /** The manifests of the games installed before each profile had its own library. */
     listEarlierManifests(): Promise<string[]> {
-        return this.inTurn(() => readManifestsIn(this.earlierFolder))
+        return this.inTurn(() => readFileOfEachFolder(this.earlierFolder, MANIFEST_FILE))
     }
 
     /** Every library's manifests, the earlier games' included: what decides which asset files are kept. */
     listAllManifests(): Promise<string[]> {
         return this.inTurn(async () => {
             const profiles = await readdir(join(this.folder, 'profiles'), { withFileTypes: true }).catch(() => [])
-            const manifests = await readManifestsIn(this.earlierFolder)
+            const manifests = await readFileOfEachFolder(this.earlierFolder, MANIFEST_FILE)
 
             for (const profile of profiles.filter(entry => entry.isDirectory() && SAFE_SEGMENT.test(entry.name))) {
-                manifests.push(...await readManifestsIn(this.gamesFolder(profile.name)))
+                manifests.push(...await readFileOfEachFolder(this.gamesFolder(profile.name), MANIFEST_FILE))
             }
             return manifests
         })
     }
 
     readManifest(profileId: string, gameId: string): Promise<string | null> {
-        return this.inTurn(() => readOptional(join(this.gameFolder(profileId, gameId), 'game.json')))
+        return this.inTurn(() => readOptional(join(this.gameFolder(profileId, gameId), MANIFEST_FILE)))
     }
 
     writeManifest(profileId: string, gameId: string, text: string): Promise<void> {
         return this.inTurn(async () => {
-            const path = join(this.gameFolder(profileId, gameId), 'game.json')
+            const path = join(this.gameFolder(profileId, gameId), MANIFEST_FILE)
 
             checkJsonObject(text, MAXIMUM_MANIFEST_LENGTH)
             await mkdir(join(path, '..'), { recursive: true })
@@ -166,21 +168,6 @@ export class LibraryFiles {
 
 export function mediaTypeOfAsset(fileName: string): string | null {
     return MEDIA_TYPES_BY_EXTENSION[ASSET_FILE_NAME.exec(fileName)?.[2] ?? ''] ?? null
-}
-
-/** The manifest of each game folder in there that has one. */
-async function readManifestsIn(gamesFolder: string): Promise<string[]> {
-    const games = await readdir(gamesFolder, { withFileTypes: true }).catch(() => [])
-    const manifests: string[] = []
-
-    for (const game of games.filter(entry => entry.isDirectory() && SAFE_SEGMENT.test(entry.name))) {
-        const text = await readOptional(join(gamesFolder, game.name, 'game.json'))
-
-        if (text !== null) {
-            manifests.push(text)
-        }
-    }
-    return manifests
 }
 
 function chapterPath(gameFolder: string, chapterId: string) {

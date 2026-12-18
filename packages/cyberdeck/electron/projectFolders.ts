@@ -1,4 +1,5 @@
-import { checkedSegment, createTurnQueue, ignoreMissing, isJsonObject, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import { checkedSegment, ignoreMissing, isJsonObject, readFileOfEachFolder, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
+import { createTurnQueue } from '@cyberdeck/desktop/turnQueue'
 import { mkdir, readdir, readFile, unlink } from 'node:fs/promises'
 import { isAbsolute, join } from 'node:path'
 
@@ -40,20 +41,7 @@ export class ProjectFolders {
 
     /** The `project.json` of every project folder; folders that are not projects are left alone. */
     listProjects(): Promise<string[]> {
-        return this.inTurn(async () => {
-            const root = await this.projectsFolder()
-            const folders = await readdir(root, { withFileTypes: true }).catch(() => [])
-            const projects: string[] = []
-
-            for (const folder of folders.filter(entry => entry.isDirectory() && SAFE_SEGMENT.test(entry.name))) {
-                const text = await readOptional(join(root, folder.name, 'project.json'))
-
-                if (text !== null) {
-                    projects.push(text)
-                }
-            }
-            return projects
-        })
+        return this.inTurn(async () => readFileOfEachFolder(await this.projectsFolder(), 'project.json'))
     }
 
     readProject(projectId: string): Promise<string | null> {

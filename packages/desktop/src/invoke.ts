@@ -13,25 +13,22 @@ export interface ChannelBridge<Channels extends ChannelList<Channels>> {
 }
 
 /**
- * Electron prefixes errors thrown by the main process with the channel name. People only need the
- * message.
- */
-const REMOTE_ERROR_PREFIX = /^Error invoking remote method '[^']*': (?:Error: )?/
-
-/**
- * Calls the main process, rethrowing its errors with their message alone, or, given `failure`, the
- * error it makes: the main process words its errors in English, while the page's own errors are
- * worded in the person's language.
+ * Calls the main process, throwing the error `failure` makes when a call fails: the main process
+ * words its errors in English, while the page's errors are coded and worded in the person's language.
+ * The main process's error stays as the `cause`, for developers.
  */
 export function createInvoke<Channels extends ChannelList<Channels>>(
     bridge: ChannelBridge<Channels>,
-    failure?: () => Error,
+    failure: () => Error,
 ): ChannelBridge<Channels>['invoke'] {
     return async (channel, ...parameters) => {
         try {
             return await bridge.invoke(channel, ...parameters)
         } catch (error) {
-            throw failure?.() ?? new Error(error instanceof Error ? error.message.replace(REMOTE_ERROR_PREFIX, '') : String(error))
+            const coded = failure()
+
+            coded.cause = error
+            throw coded
         }
     }
 }
