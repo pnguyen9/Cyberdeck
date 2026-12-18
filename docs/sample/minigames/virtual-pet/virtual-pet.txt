@@ -29,14 +29,12 @@ Feed Pip, play with Pip, or just watch: if you choose nothing, Pip lives its own
 Pip spots you and bounces in circles, cheeping at the top of its voice. You were away for more than a day!
 [add: Hunger 3]
 [add: Mood 2]
-[play: Bounds]
 [else if: time away > 120]
 [pip: happy]
 [sound: chirp]
 Pip hops to the edge of the basket to greet you.
 [add: Hunger 2]
 [add: Mood 1]
-[play: Bounds]
 [else]
 Pip tilts its head, as if you had never left.
 [end]
