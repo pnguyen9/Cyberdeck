@@ -1,4 +1,5 @@
 import {
+    DocxError,
     docxToText,
     flattenNodes,
     languageCode,
@@ -19,6 +20,7 @@ import { joinSentences } from '../i18n/joinSentences'
 import { SAMPLE_STORIES } from '../importing/sampleStory'
 import type { PickedFile } from './givenFiles'
 import type { ImportDraft } from './importDraft'
+import { AuthorError } from './session/authorError'
 import { problemLines } from './session/problemLines'
 import type { ProjectModel } from './session/projectModel'
 import type { Messages } from '../i18n/messages'
@@ -275,6 +277,18 @@ export function useImportTab(dependencies: ImportTabDependencies) {
         draft.value = { ...draft.value, text }
     }
 
+    /** The text of a Word document, refused under the file's name when it is none. */
+    async function wordDocumentText(file: OpenedFile): Promise<string> {
+        try {
+            return await docxToText(new Uint8Array(await file.arrayBuffer()))
+        } catch (error) {
+            if (error instanceof DocxError) {
+                throw new AuthorError(text => text.notDocx({ fileName: file.name }))
+            }
+            throw error
+        }
+    }
+
     /** A Word document is shown as the text it gives, to be checked before importing. */
     async function openFile(file: OpenedFile | undefined) {
         if (file === undefined) {
@@ -283,7 +297,7 @@ export function useImportTab(dependencies: ImportTabDependencies) {
         const isDocx = file.name.toLowerCase().endsWith('.docx') || file.type === DOCX_TYPE
 
         await act(async () => {
-            const text = isDocx ? await docxToText(new Uint8Array(await file.arrayBuffer())) : await file.text()
+            const text = isDocx ? await wordDocumentText(file) : await file.text()
 
             draft.value = { text, fileName: file.name }
         }, isDocx ? () => messages().shownAsText({ fileName: file.name }) : undefined)

@@ -173,8 +173,8 @@ export interface Messages {
         readonly backupOtherChapter: (parameters: { readonly path: string | number }) => string
         /** A file of a backup does not match what the backup says of it. */
         readonly backupDamagedFile: (parameters: { readonly fileName: string | number }) => string
-        /** A document imported is not a Word document. */
-        readonly notDocx: string
+        /** A document opened to import, {fileName}, is not a Word document though named like one; says what the import takes. */
+        readonly notDocx: (parameters: { readonly fileName: string | number }) => string
         /** Saving a page whose card is no longer in its chapter. */
         readonly editedNodeGone: string
     }
@@ -441,6 +441,8 @@ export interface Messages {
         readonly blockLimit: string
         /** Read out for the block size field. */
         readonly blockLimitLabel: string
+        /** After the block size field: the unit of the limit in force, {count}. */
+        readonly blockLimitUnit: (parameters: { readonly count: number }) => string
         /** The line of keys under the grid; each value names the keys of an action. */
         readonly gridKeys: (parameters: { readonly select: string | number; readonly back: string | number; readonly forward: string | number; readonly cut: string | number; readonly paste: string | number; readonly edit: string | number; readonly leave: string | number }) => string
         /** The line of keys under the tree. */
@@ -1081,6 +1083,8 @@ export interface Messages {
         readonly enterTagHintClick: string
         /** In the menu, before the tag a template writes, which can be typed instead. */
         readonly orType: string
+        /** Read out for the list of suggestions shown under the caret while a tag is typed. */
+        readonly suggestions: string
         /** The groups of the menu of tags. */
         readonly templateGroups: {
             /** The group of tags for the stage. */

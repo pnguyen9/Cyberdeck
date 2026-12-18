@@ -152,6 +152,14 @@ describe('import tab', () => {
         expect(importTab.fileName.value).toBe('night.txt')
     })
 
+    it('refuses a file named as a Word document that is none, naming the file', async () => {
+        const { importTab, model, draft } = await importTabOver()
+
+        await importTab.openFile(new File(['plain words'], 'notes.docx'))
+        expect(model.errorMessage.value).toBe('Error: notes.docx: this file isn’t a Word document. Open a Word document (.docx) or a text file (.txt)')
+        expect(draft.value.fileName).toBeNull()
+    })
+
     it('lets the author choose to replace a chapter, then which one', async () => {
         const { importTab, type } = await importTabOver()
 

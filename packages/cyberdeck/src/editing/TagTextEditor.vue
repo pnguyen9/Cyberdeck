@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { PageLayout } from '@cyberdeck/core'
 import { useLocale } from '@cyberdeck/stage'
-import { useTemplateRef } from 'vue'
+import { computed, useId, useTemplateRef } from 'vue'
 import { useShortcuts } from '../shortcuts/shortcutStore'
 import { TAG_TEMPLATES_BY_GROUP } from './tagTemplates'
 import type { TagVocabulary } from './tagText'
@@ -39,6 +39,11 @@ const editor = useTagTextEditor({
     cancel: () => emit('cancel'),
 })
 const { hasFocus, completion, chosenIndex, isMenuOpen, completionPosition, pieces, caretProblem, tagHint } = editor
+
+/** The suggestions are tied to the field, which names the chosen one, so that a screen reader reads it out. */
+const completionId = useId()
+const optionId = (index: number) => `${completionId}-${String(index)}`
+const isCompletionShown = computed(() => completion.value !== null && hasFocus.value)
 
 function onKeydown(event: KeyboardEvent) {
     const use = editor.pressKey(event)
@@ -126,6 +131,9 @@ defineExpose({ focus: () => field.value?.focus() })
                 spellcheck="true"
                 :aria-label="label"
                 :placeholder="placeholder"
+                aria-autocomplete="list"
+                :aria-controls="isCompletionShown ? completionId : undefined"
+                :aria-activedescendant="isCompletionShown ? optionId(chosenIndex) : undefined"
                 @input="editor.input(($event.target as HTMLTextAreaElement).value)"
                 @keydown="onKeydown"
                 @keyup="editor.keyReleased"
@@ -136,12 +144,15 @@ defineExpose({ focus: () => field.value?.focus() })
             />
             <ul
                 v-if="completion !== null && hasFocus"
+                :id="completionId"
                 class="completion"
                 role="listbox"
+                :aria-label="messages.suggestions"
                 :style="{ left: `${completionPosition.left}px`, top: `${completionPosition.top}px` }"
             >
                 <li
                     v-for="(item, index) in completion.items"
+                    :id="optionId(index)"
                     :key="item.label"
                     role="option"
                     :aria-selected="index === chosenIndex"

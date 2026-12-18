@@ -95,7 +95,7 @@ export const messages: Messages = {
         backupInvalidIdentifier: (parameters) => "La copie de secours est endommagée : « " + String(parameters.identifier) + " » n’est pas un identifiant valide",
         backupOtherChapter: (parameters) => "La copie de secours est endommagée : " + String(parameters.path) + " contient un autre chapitre",
         backupDamagedFile: (parameters) => String(parameters.fileName) + " est endommagé dans la copie de secours",
-        notDocx: "Ce fichier n’est pas un document Word (.docx)",
+        notDocx: (parameters) => String(parameters.fileName) + " : ce fichier n’est pas un document Word. Ouvrez un document Word (.docx) ou un fichier texte (.txt)",
         editedNodeGone: "La carte que vous modifiiez n’est plus dans son chapitre : copiez votre texte, puis ajoutez-le comme nouvelle page.",
     },
     projects: {
@@ -233,6 +233,7 @@ export const messages: Messages = {
         blockLimitTitle: "Au-delà de ce nombre de pages, un bloc s’affiche en une seule carte ; appuyez sur Entrée pour l’ouvrir",
         blockLimit: "Blocs réduits à une carte au-delà de",
         blockLimitLabel: "Nombre de pages au-delà duquel un bloc s’affiche en une seule carte",
+        blockLimitUnit: (parameters) => plural(cardinal, parameters.count, [["one", "page"]], "pages"),
         gridKeys: (parameters) => String(parameters.select) + " sélectionne · glisser-déposer, ou " + String(parameters.back) + " / " + String(parameters.forward) + ", déplace · " + String(parameters.cut) + " / " + String(parameters.paste) + " déplacent d’un niveau à l’autre · " + String(parameters.edit) + " modifie ou ouvre un bloc · " + String(parameters.leave) + " quitte le bloc ·",
         treeKeys: (parameters) => String(parameters.editKeys) + " modifie ·",
         addAndPreviewKeys: (parameters) => String(parameters.addKeys) + " ajoute une page · " + String(parameters.previewKeys) + " lance l’aperçu ·",
@@ -560,6 +561,7 @@ export const messages: Messages = {
         enterTagHint: (parameters) => "Une balise forme un tout : appuyez sur " + String(parameters.keys) + " pour y entrer et la modifier.",
         enterTagHintClick: "Une balise forme un tout : cliquez dedans pour la modifier.",
         orType: "ou tapez",
+        suggestions: "Suggestions",
         templateGroups: {
             stage: "Mise en scène",
             screen: "Écran",

@@ -95,7 +95,7 @@ export const messages: Messages = {
         backupInvalidIdentifier: (parameters) => "The backup is damaged: “" + String(parameters.identifier) + "” isn’t a valid identifier",
         backupOtherChapter: (parameters) => "The backup is damaged: " + String(parameters.path) + " holds another chapter",
         backupDamagedFile: (parameters) => String(parameters.fileName) + " is damaged in the backup",
-        notDocx: "This file isn’t a Word document (.docx)",
+        notDocx: (parameters) => String(parameters.fileName) + ": this file isn’t a Word document. Open a Word document (.docx) or a text file (.txt)",
         editedNodeGone: "The card you were editing is no longer in its chapter: copy your text, then add it as a new page.",
     },
     projects: {
@@ -233,6 +233,7 @@ export const messages: Messages = {
         blockLimitTitle: "Blocks with more pages show as one card; Enter opens them",
         blockLimit: "Blocks shown as one card above",
         blockLimitLabel: "Pages above which a block shows as one card",
+        blockLimitUnit: (parameters) => plural(cardinal, parameters.count, [["one", "page"]], "pages"),
         gridKeys: (parameters) => String(parameters.select) + " selects · drag, or " + String(parameters.back) + " / " + String(parameters.forward) + ", moves · " + String(parameters.cut) + " / " + String(parameters.paste) + " move between levels · " + String(parameters.edit) + " edits or opens a block · " + String(parameters.leave) + " leaves it ·",
         treeKeys: (parameters) => String(parameters.editKeys) + " edits ·",
         addAndPreviewKeys: (parameters) => String(parameters.addKeys) + " adds a page · " + String(parameters.previewKeys) + " previews ·",
@@ -560,6 +561,7 @@ export const messages: Messages = {
         enterTagHint: (parameters) => "A tag is one piece: " + String(parameters.keys) + " steps into it to change what it says.",
         enterTagHintClick: "A tag is one piece: click inside it to change what it says.",
         orType: "or type",
+        suggestions: "Suggestions",
         templateGroups: {
             stage: "Stage",
             screen: "Screen",

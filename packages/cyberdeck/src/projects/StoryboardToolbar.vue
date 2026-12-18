@@ -43,6 +43,19 @@ const text = useCyberdeckMessages('storyboard')
  */
 const pickedId = ref<string | null>(null)
 
+/**
+ * The block limit as typed, held while the field has the focus: a limit refused, such as an empty field, leaves the
+ * board's limit in force, which the field shows again once left.
+ */
+const typedLimit = ref<string | null>(null)
+
+function typeLimit(event: Event) {
+    const field = event.target as HTMLInputElement
+
+    typedLimit.value = field.value
+    emit('changeBlockPageLimit', field.valueAsNumber)
+}
+
 function pickChapter(event: Event) {
     pickedId.value = (event.target as HTMLSelectElement).value
     emit('pickChapter', pickedId.value)
@@ -138,16 +151,20 @@ function pickChapter(event: Event) {
             :title="text.blockLimitTitle"
         >
             <span>{{ text.blockLimit }}</span>
-            <input
-                :value="blockPageLimit"
-                class="text-input"
-                type="number"
-                min="1"
-                max="99"
-                step="1"
-                :aria-label="text.blockLimitLabel"
-                @input="emit('changeBlockPageLimit', ($event.target as HTMLInputElement).valueAsNumber)"
-            >
+            <span class="limit-entry">
+                <input
+                    :value="typedLimit ?? blockPageLimit"
+                    class="text-input"
+                    type="number"
+                    min="1"
+                    max="99"
+                    step="1"
+                    :aria-label="text.blockLimitLabel"
+                    @input="typeLimit"
+                    @blur="typedLimit = null"
+                >
+                {{ text.blockLimitUnit({ count: blockPageLimit }) }}
+            </span>
         </label>
         <p
             v-if="view === 'graph'"
@@ -204,6 +221,12 @@ function pickChapter(event: Event) {
 .view-switch {
   display: flex;
   gap: 4px;
+}
+
+.limit-entry {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .block-limit input {

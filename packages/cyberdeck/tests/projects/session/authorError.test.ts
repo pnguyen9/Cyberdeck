@@ -1,4 +1,4 @@
-import { ArchiveError, BackupError, DocxError, NodeEditError } from '@cyberdeck/core'
+import { ArchiveError, BackupError, NodeEditError } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
 import { AuthorError, errorText } from '../../../src/projects/session/authorError'
 
@@ -21,9 +21,7 @@ describe('an error said to the author', () => {
             .toBe('Ce jeu a été conçu pour une version plus récente de Cyberdeck\u00a0: téléchargez la dernière version')
     })
 
-    it('words a refused Word document and a refused edit in the author\'s language', () => {
-        expect(errorText(new DocxError('notDocx'), 'en')).toBe('This file isn’t a Word document (.docx)')
-        expect(errorText(new DocxError('notDocx'), 'fr')).toBe('Ce fichier n’est pas un document Word (.docx)')
+    it('words a refused edit in the author\'s language', () => {
         expect(errorText(new NodeEditError('editedNodeGone'), 'fr'))
             .toBe('La carte que vous modifiiez n’est plus dans son chapitre\u00a0: copiez votre texte, puis ajoutez-le comme nouvelle page.')
     })
