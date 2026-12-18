@@ -86,6 +86,31 @@ describe('import tab', () => {
         expect(imported.count).toBe(1)
     })
 
+    it('imports the text as it is when the import comes before typing pauses, saying what it imported', async () => {
+        const { importTab, model, type } = await importTabOver()
+
+        await type('# The Letter\nMarie opens the letter.')
+        importTab.editText('# The Night\nThe streets are wet.\n\nShe walks.')
+        await nextTick()
+        await importTab.runImport()
+        expect(model.message.value).toBe('Imported 1 chapter: The Night.')
+        expect(model.chapters.value.map(chapter => chapter.title)).toEqual(['The Night'])
+    })
+
+    it('holds a text with errors imported before typing pauses', async () => {
+        const { importTab, model, draft, imported, type } = await importTabOver()
+
+        await type('# The Letter\nMarie opens the letter.')
+        importTab.editText('# The Letter\nMarie opens the letter.\n[if: Mystery is Yes]\nShe knows.\n[end]')
+        await nextTick()
+        await importTab.runImport()
+        expect(model.errorMessage.value).toBeNull()
+        expect(model.chapters.value).toEqual([])
+        expect(imported.count).toBe(0)
+        expect(draft.value.text).toContain('[if: Mystery is Yes]')
+        expect(importTab.errorsText.value).toBe('1 error to fix first.')
+    })
+
     it('puts pages the text declares at the end of the last chapter, the message agreeing with their count', async () => {
         const { importTab, model, type } = await importTabOver()
 

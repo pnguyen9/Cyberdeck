@@ -1,3 +1,4 @@
+import { isSupportedAssetMediaType } from '@cyberdeck/core/mediaTypes'
 import { checkDocument, checkedSegment, ignoreMissing, readFileOfEachFolder, readOptional, SAFE_SEGMENT, writeAtomically } from '@cyberdeck/desktop/files'
 import { createTurnQueue } from '@cyberdeck/desktop/turnQueue'
 import { mkdir, readdir, readFile, unlink } from 'node:fs/promises'
@@ -122,7 +123,10 @@ export class ProjectFolders {
         })
     }
 
-    /** Where an asset is, and its media type as the project lists it, for the page to show or play it. */
+    /**
+     * Where an asset is, and its media type as the project lists it, for the page to show or play it; null for a
+     * kind of file no asset can be, which a hand-edited project could list.
+     */
     asset(projectId: string, assetId: string): Promise<{ path: string; mediaType: string } | null> {
         return this.inTurn(async () => {
             const project = await readOptional(join(await this.projectFolder(projectId), 'project.json'))
@@ -131,7 +135,9 @@ export class ProjectFolders {
                 ? assets.find(candidate => typeof candidate === 'object' && candidate !== null && candidate.id === assetId)
                 : undefined
 
-            return typeof asset?.mediaType === 'string' ? { path: await this.assetPathNow(projectId, assetId), mediaType: asset.mediaType } : null
+            return typeof asset?.mediaType === 'string' && isSupportedAssetMediaType(asset.mediaType)
+                ? { path: await this.assetPathNow(projectId, assetId), mediaType: asset.mediaType }
+                : null
         })
     }
 
@@ -162,6 +168,4 @@ export class ProjectFolders {
         return join(await this.projectFolder(projectId), 'assets', checkedSegment(assetId, 'asset'))
     }
 }
-
-/** A JSON object whose `id` is the one its file is named after. */
 

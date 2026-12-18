@@ -149,7 +149,7 @@ export function useImportTab(dependencies: ImportTabDependencies) {
      * Against every document, so that definitions are declared once. A chapter replaced may declare its
      * own again.
      */
-    const previewOf = (text: string) => text.trim() === '' ? null : previewImport(text, project.value, layout, {
+    const preview = computed(() => previewedText.value.trim() === '' ? null : previewImport(previewedText.value, project.value, layout, {
         language: importLanguage.value,
         scenes: scenesInLanguage.value,
         places: {
@@ -157,8 +157,7 @@ export function useImportTab(dependencies: ImportTabDependencies) {
             words: dependencies.words(),
             ...(target.value?.type === 'replaceChapter' ? { replacing: { documentId: target.value.chapterId } } : {}),
         },
-    })
-    const preview = computed(() => previewOf(previewedText.value))
+    }))
     /** The language the text says it is in, worded, or null when it says none and the author picks it. */
     const saidLanguage = computed(() => {
         const previewed = preview.value
@@ -295,11 +294,14 @@ export function useImportTab(dependencies: ImportTabDependencies) {
         return `${done}${scenesPart}${shownNow}`
     }
 
+    /** Imports the draft as it is, previewing it now if typing has not paused yet, and only once it can be imported. */
     async function runImport() {
-        const currentPreview = previewedText.value === draft.value.text ? preview.value : previewOf(draft.value.text)
+        previewTimer?.cancel()
+        previewedText.value = draft.value.text
+        const currentPreview = preview.value
         const currentTarget = target.value
 
-        if (currentPreview === null || currentTarget === null) {
+        if (!canImport.value || currentPreview === null || currentTarget === null) {
             return
         }
         const succeeded = await act(

@@ -75,6 +75,14 @@ describe('ProjectFolders', () => {
         expect(await folders.asset('project-1', 'asset-2')).toBeNull()
     })
 
+    it('finds no asset whose project lists a kind of file no asset can be', async () => {
+        const folders = createFolders()
+
+        await folders.writeProject('project-1', project('project-1', { assets: [{ id: 'asset-1', mediaType: 'text/html' }] }))
+        await folders.writeAsset('project-1', 'asset-1', new Uint8Array([1]))
+        expect(await folders.asset('project-1', 'asset-1')).toBeNull()
+    })
+
     it('moves deleted projects to the trash, and deletes chapters and assets', async () => {
         const folders = createFolders()
 
