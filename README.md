@@ -1299,7 +1299,7 @@ the SHA-256 in their name; and only save folders the player picked in the system
 `docs/sample/` holds stories to import, each a text and a zip of its files, dropped together in Cast &
 files: **Sakura Week**, a week of school before a festival, in `sakura-week/` (its pictures and
 sounds were made outside this repository: the zip is their only source), **Knee-Deep**, a dungeon
-crawl in `knee-deep/`, and six mini games in `minigames/`, showing what conditions, loops, scenes,
+crawl in `knee-deep/`, and seven mini games in `minigames/`, showing what conditions, loops, scenes,
 counters and decisions can do beyond a story. The pictures and sounds of the last two are made by
 code, `scripts/samples/`, so that nothing is downloaded and all of it is as free as the rest of the
 repository. Online, each is at `https://pnguyen9.github.io/Cyberdeck/sample/` and the same path
@@ -1329,7 +1329,7 @@ imports each sample the normal way and compares every page's end.
   tavern to rest, eat, drink and hear rumours), five floors of five rooms drawn at random, each room offering
   three doors that hint at what lies behind them: a fight, nine chests of which one may be opened (a
   grid over a shuffled list), or one of nineteen odd encounters, none met twice before all are, one of
-  them a talking door's riddle, the answer typed (`[ask code]`), another a fight with the Lost Property that may be slipped past, and comes back bigger after each win
+  them a fight with the Lost Property that may be slipped past, and comes back bigger after each win
   (health, gold and XP times 1.1 a win, a loop; six names and entrances, one per size). Fights
   roll a twenty-sided die against armour (a natural 20 doubles the damage, a natural 1 fumbles):
   swing, heave, hide behind the beard, drink, throw a bomb, talk the monster round or run; fifteen
@@ -1357,6 +1357,10 @@ imports each sample the normal way and compares every page's end.
 
 - **Rock, paper, scissors** (`rock-paper-scissors/`): three choices against a random pick, text on a
   black screen, the score of this game and of every game played kept in the journal.
+- **Riddles** (`riddles/`): a sphinx asks two riddles, the answers typed (`[ask code]`), several
+  taken as right, capitals, accents and spaces aside; a wrong one lets the player think again or walk
+  away (a `[loop]`). The gate opened gives a pass code, `, exact`, which opens it at once in a later
+  game, and only once (`[remember]`). Its sounds are those of rock, paper, scissors.
 - **A virtual pet** (`virtual-pet/`): Pip, a round chick. A timed choice is its clock: feed, play,
   pet, let it nap, or just watch it live its own little life; lasting hunger, mood and energy, kept
   between 0 and 10. Never dies, only sulks a while; gladder to see players the longer they were

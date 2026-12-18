@@ -72,6 +72,12 @@ export const SAMPLES: readonly SampleSource[] = [
         description: 'A minigame: sixteen tiles face down, eight pairs of animals to find, and a count of the turns it took.',
     },
     {
+        id: 'riddles',
+        folder: 'minigames/riddles',
+        name: 'Riddles',
+        description: 'A minigame: a sphinx, two riddles to answer in your own words, and a pass code for your next visit.',
+    },
+    {
         id: 'rock-paper-scissors',
         folder: 'minigames/rock-paper-scissors',
         name: 'Rock, paper, scissors',

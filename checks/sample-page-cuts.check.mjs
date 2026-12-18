@@ -1,7 +1,7 @@
 // The pages of the built-in samples are cut at build time, in Node, from a table of Georgia's character
 // widths; an author who imports the same text in Cyberdeck has the browser measure it. The two must cut
 // every page in the same place, or a sample made from the built-in game would not read like the text
-// it was made from. For each of the eight samples: "New project from a sample" makes a project from
+// it was made from. For each of the nine samples: "New project from a sample" makes a project from
 // the built-in game, the text in docs/sample is imported the normal way into another, and the pages
 // of every chapter and scene are compared.
 import { readFileSync } from 'node:fs'
@@ -17,6 +17,7 @@ const SAMPLES = [
     ['Blackjack', 'minigames/blackjack', 'blackjack'],
     ['Minesweeper', 'minigames/minesweeper', 'minesweeper'],
     ['Pairs', 'minigames/pairs', 'pairs'],
+    ['Riddles', 'minigames/riddles', 'riddles'],
     ['Rock, paper, scissors', 'minigames/rock-paper-scissors', 'rock-paper-scissors'],
     ['Virtual pet', 'minigames/virtual-pet', 'virtual-pet'],
 ]
