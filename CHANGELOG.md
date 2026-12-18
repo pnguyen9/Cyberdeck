@@ -69,6 +69,9 @@
   in French.
 
 ### Datajack
+- The profiles screen, the PIN dialog and the PIN notice in the library follow a change of
+  language at once, and the French install report says « de Un rêve » for a chapter title starting
+  with « Un ».
 - Datajack's messages are clearer and read as spoken English: "Couldn’t open…", the steps when a
   PIN is forgotten, what erasing keeps.
 - Datajack says why, instead of a blank or silent screen, when its profiles, a save folder or a

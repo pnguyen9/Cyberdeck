@@ -4012,3 +4012,9 @@ One line per task, added in the task's own commit.
   problems (the joined subject kept for `unknownDecisionValue`'s message); a page's predicted values name an
   `[ask code: X, exact]` decision `X`. 2394 tests, typecheck, lint 0, checks ask-code, ask-number, definitions,
   counters-voice-video, editor-web, clock pass. Nothing user-visible. W9 can read `nameAndValue`.
+- W11 done (2026-12-18, 5c6d820): the profiles screen, PIN dialog and library PIN notice keep codes
+  (`model/profileReports.ts`) worded in `i18n/profileSentences.ts` (remove question and folder report moved there);
+  `LibraryStatus` 'said' became `{ kind: 'pin', outcome }` worded through `pinMessages`; the untitled-chapter
+  article comes from the data. 2399 tests, typecheck, lint 0, checks profiles-web, profile-pin, profile-export,
+  library-web, library-header, library-per-profile, library-erase, library-settings, languages, french pass
+  (profiles-web on a rerun: a stale dev server held its port). CHANGELOG line added.
