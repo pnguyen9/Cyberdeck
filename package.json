@@ -8,9 +8,9 @@
     "packages/*"
   ],
   "scripts": {
-    "test": "npm run test --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present && node --test \"scripts/*.test.mjs\"",
     "typecheck": "npm run typecheck --workspaces --if-present",
-    "lint": "eslint . --max-warnings 0",
+    "lint": "eslint . --max-warnings 0 && node scripts/importCycles.mjs",
     "checks": "node checks/run.mjs",
     "checks:desktop": "node checks/run.mjs --desktop",
     "guide:images": "node checks/run.mjs guide-images && node checks/copy-guide-images.mjs && node scripts/guideMarkdown.mjs",
