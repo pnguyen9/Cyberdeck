@@ -61,7 +61,7 @@
 [counter: Rope price = 15]
 [counter: Discount = 0]
 [counter: Percent = 100]
-[decision: Curio = Socks | Crackers | Bargain | Humble | Unhat | Back]
+[decision: Curio = Socks | Crackers | Bargain | Humble | Unhat | Cot | Back]
 [counter: Socks price = 70]
 [counter: Crackers price = 150]
 [decision: Restock = Due | Done]
@@ -627,6 +627,7 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 > Today's bargain: {Bargain name}, {Bargain price} gold = Bargain [if: Bargain sold is 0 and Gold >= {Bargain price}]
 > A humble hat, 5 gold: while you wear it, you learn nothing at all = Humble [if: Bag is not Humble hat and Gold >= 5]
 > Hand the humble hat back = Unhat [if: Bag is Humble hat]
+> A night on the cot in the back room, 10 gold: the shelf is restocked by morning = Cot [if: Gold >= 10 and Bargains drawn < 19]
 > Just looking = Back
 [if: Curio is Bargain]
 [if: Bargain is Old stamp and Stamps >= {Max stamps}]
@@ -639,7 +640,7 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 [end]
 [end]
 [if: Curio is Back and Bargain sold is 1]
-— Grizelda: Today's bargain is gone, but there'll be a new one after your next trip down. There always is.
+— Grizelda: Today's bargain is gone, but there'll be a new one after your next trip down. There always is. Or after a night on the cot in my back room, if you can't wait: ten gold, cat included.
 [end]
 [if: Curio is Socks]
 [set: Price = {Socks price}]
@@ -663,6 +664,13 @@ Saint Gravel still remembers who sent the Lost Property home. [style: Good]One m
 [else if: Curio is Unhat]
 [unset: Bag = Humble hat]
 — Grizelda: Had enough of being humble? Most people last a lot less long. I'll put it on the cat. The cat has never learned anything either.
+[else if: Curio is Cot]
+[set: Price = 10]
+[play: Pay]
+— Grizelda: The back room? Ten gold, and the cot comes with a blanket, a pillow and the cat. Nobody gets a say about the cat.
+You sleep on a cot exactly knee-high, under a blanket that smells of mothballs, with the cat on your face. You wake up no better rested, but the shop looks different.
+[play: Restock]
+— Grizelda: Morning, dearie! The curiosity shelf filled up again in the night. Don't look at me, I was asleep. Mostly.
 [end]
 
 # Scene: Restock
