@@ -18,7 +18,7 @@ const OUTCOME: InstallOutcome = {
 describe('install reports', () => {
     it('name a new game', () => {
         expect(describeInstall({ ...OUTCOME, isNewGame: true }, english)).toBe('The Letter 1.1 installed.')
-        expect(describeInstall({ ...OUTCOME, isNewGame: true }, french)).toBe('Jeu installé : The Letter 1.1.')
+        expect(describeInstall({ ...OUTCOME, isNewGame: true }, french)).toBe('Le jeu The Letter 1.1 est installé.')
     })
 
     it('list the chapters added and updated', () => {
@@ -46,10 +46,10 @@ describe('install reports', () => {
     it('say when nothing is new, or the archive is older than the game installed', () => {
         expect(describeInstall(OUTCOME, english)).toBe('The Letter 1.1: nothing new.')
         expect(describeInstall({ ...OUTCOME, wasOlder: true }, english)).toBe(
-            'This archive of The Letter is older than 1.1, installed already: nothing to add.',
+            'This archive of The Letter is older than 1.1, which you already have: nothing to add.',
         )
         expect(describeInstall({ ...OUTCOME, wasOlder: true, addedChapters: ['Two'] }, english)).toBe(
-            'This archive of The Letter is older than 1.1, installed already: added Two.',
+            'This archive of The Letter is older than 1.1, which you already have: added Two.',
         )
         expect(describeInstall({ ...OUTCOME, wasOlder: true }, french)).toBe(
             'Cette archive de The Letter est plus ancienne que la version 1.1 déjà installée : rien à ajouter.',

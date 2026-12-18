@@ -61,7 +61,7 @@ async function settingAPin(page, dialog) {
     page.check(
         'it says what the PIN guards',
         await dialog.hint(),
-        'Choose 4 digits. Datajack will ask for them before opening Pascal’s profile, exporting it, or erasing its saves or progress. Remember them: a forgotten PIN cannot be recovered.',
+        'Choose 4 digits. Datajack will ask for them before opening Pascal’s profile, exporting it, or erasing its saves or progress. Remember them: a forgotten PIN can’t be recovered.',
     )
     page.check('with a mouse, the system offers its digits', await page.evaluate(`document.querySelector('.pin-input').inputMode`), 'numeric')
     page.check(
@@ -118,7 +118,7 @@ async function erasingAsksForThePin(page, { isDialogOpen, inDialog, libraryMessa
     page.check(
         'in the browser, erasing its data',
         await inDialog('.forgot p'),
-        'Datajack cannot recover it. The only way out is to erase the data the browser keeps for Datajack, in the browser’s settings: every profile, save and game is erased with it.',
+        'Datajack can’t recover it. The only way out is to clear Datajack’s data in your browser’s settings, which erases every profile, save and game.',
     )
     await page.press('Escape')
     await pause(300)
@@ -251,7 +251,7 @@ async function storageRefusingThePin(page, { problem, profileButton }) {
     page.check(
         'a storage that cannot keep it says so',
         await problem(),
-        'Datajack could not read or keep the PIN: the browser’s storage may be full or blocked. Try again.',
+        'Datajack couldn’t read or store the PIN: the browser’s storage may be full or blocked. Try again.',
     )
     page.check(
         'the dialog can still be used',
@@ -275,7 +275,7 @@ async function changingAndRemovingThePin(page, dialog) {
         await page.evaluate(`[...document.querySelectorAll('.pin-dialog .actions .button')].map(button => button.textContent.trim()).join()`),
         'Change the PIN,Remove the PIN,Cancel',
     )
-    page.check('with its own hint', await dialog.hint(), 'Pascal is protected by a PIN. Changing or removing it asks for the current one first.')
+    page.check('with its own hint', await dialog.hint(), 'Pascal is protected by a PIN. You’ll need the current one to change or remove it.')
     page.check('the choices are one under the other, full width', await page.evaluate(`(() => {
     const boxes = [...document.querySelectorAll('.pin-dialog .actions .button')].map(button => button.getBoundingClientRect())
     return boxes.every(box => box.width === boxes[0].width && box.left === boxes[0].left) && boxes[1].top > boxes[0].bottom

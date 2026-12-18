@@ -124,7 +124,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'removing asks about Pascal’s library',
         await confirmation(),
-        'Remove Diary from your library? Your saves are kept, for when you install it again.',
+        'Remove Diary from your library? Your saves stay, in case you install it again.',
     )
     await page.evaluate(`document.querySelector('.game .confirmation .button.danger').click()`)
     await pause(800)
@@ -141,7 +141,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'erasing speaks of Alex’s library',
         await confirmation(),
-        'Erase every game in your library? Your saves and progress are kept, unless you erase them too. Other profiles keep their libraries, saves and progress.',
+        'Erase every game in your library? Your saves and progress stay, unless you erase them too. Other profiles aren’t touched.',
     )
     await page.clickButton('Erase the games', '.button.danger')
     await pause(800)

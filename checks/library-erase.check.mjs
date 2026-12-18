@@ -52,7 +52,7 @@ export default async function check(page, { url, serve }) {
     )
 
     const hasProgress = () =>
-        page.evaluate(`[...document.querySelectorAll('.game .link-button')].some(link => link.textContent.trim() === 'Progress to a file')`)
+        page.evaluate(`[...document.querySelectorAll('.game .link-button')].some(link => link.textContent.trim() === 'Export the progress')`)
     const eraseOne = async label => {
         await page.clickButton('Erase…', '.game .link-button')
         await pause(200)
@@ -72,7 +72,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'erasing the progress of one game keeps its saves',
         [await page.statusText(), (await buttons()).includes('Continue'), await hasProgress()],
-        ['The progress of Erasable was erased: its endings, map, gallery, pages read and memories.', true, false],
+        ['Erasable’s progress was erased: its endings, map, gallery, pages read and memories.', true, false],
     )
     await eraseOne('Its saves')
     page.check(
@@ -82,6 +82,6 @@ export default async function check(page, { url, serve }) {
             (await buttons()).includes('Continue'),
             await page.evaluate(`document.querySelectorAll('.game-card').length`),
         ],
-        ['The saves of Erasable were erased.', false, 1],
+        ['Erasable’s saves were erased.', false, 1],
     )
 }

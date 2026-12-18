@@ -109,6 +109,6 @@ export default async function check(page, { url, serve, output }) {
     page.check(
         'anything else is refused',
         await page.evaluate(`document.querySelector('.error')?.textContent`),
-        "not-a-save.json is neither a save nor a game's progress.",
+        'not-a-save.json is neither a save nor a game’s progress.',
     )
 }

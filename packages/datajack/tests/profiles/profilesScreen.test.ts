@@ -141,7 +141,7 @@ describe('the profiles screen', () => {
 
         await screen.load()
         expect(screen.isLoaded.value).toBe(true)
-        expect(screen.errorMessage.value).toBe('The profiles could not be read')
+        expect(screen.errorMessage.value).toBe('The profiles couldn’t be read')
         expect(asked).toEqual(['focus new name'])
     })
 
@@ -155,7 +155,7 @@ describe('the profiles screen', () => {
         await screen.load()
         await screen.newProfile.pickFolder()
         expect(screen.newProfile.folder.value).toBeNull()
-        expect(screen.errorMessage.value).toBe('The folder could not be chosen')
+        expect(screen.errorMessage.value).toBe('Couldn’t use that folder')
     })
 
     it('says which file could not be read as a profile', async () => {

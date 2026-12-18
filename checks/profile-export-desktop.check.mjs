@@ -70,7 +70,7 @@ export default async function check(page, { home, output, assets, serve }) {
     page.check(
         'the import says what came',
         await message(),
-        'Pascal was imported, with 1 game and 1 save. It is in the list above; open it to play.',
+        'Pascal was imported, with 1 game and 1 save. It’s in the list above: open it to play.',
     )
     page.check(
         'Pascal comes back as a new profile, saving in that folder',
@@ -104,7 +104,7 @@ export default async function check(page, { home, output, assets, serve }) {
         'Pascal 2 is added, Pascal left as it was',
         [await message(), profiles().map(profile => profile.saveFolder).join(), saveFiles()],
         [
-            'Pascal 2 was imported, with 1 game and 1 save. It is in the list above; open it to play.',
+            'Pascal 2 was imported, with 1 game and 1 save. It’s in the list above: open it to play.',
             `${saveFolder},${saveFolder} 2`,
             'auto.json,progress.json',
         ],

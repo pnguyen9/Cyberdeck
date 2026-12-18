@@ -353,7 +353,7 @@ export interface Messages {
         /** A game's autosave that could not be written while a profile was imported. */
         readonly autosaveNotWritten: (parameters: { readonly gameName: string | number }) => string
         /** A game's save that could not be written while a profile was imported; {slot} names its slot. */
-        readonly saveNotWritten: (parameters: { readonly slot: string | number; readonly gameName: string | number }) => string
+        readonly saveNotWritten: (parameters: { readonly gameName: string | number; readonly slot: string | number }) => string
         /** A game's progress that could not be written while a profile was imported. */
         readonly progressNotWritten: (parameters: { readonly gameName: string | number }) => string
         /** The profile's settings that could not be written while it was imported. */

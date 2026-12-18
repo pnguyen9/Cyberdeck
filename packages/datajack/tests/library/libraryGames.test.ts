@@ -142,7 +142,7 @@ describe('the library\'s games', () => {
 
         library.installed.splice(0)
         await library.games.play(letter.entry, null)
-        expect(library.games.problemText.value).toBe('The Letter cannot be opened: not installed')
+        expect(library.games.problemText.value).toBe('Couldn’t open The Letter: not installed')
     })
 
     it('asks before starting over an autosave, and starts over once asked', async () => {

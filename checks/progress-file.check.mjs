@@ -37,7 +37,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'the card offers its progress as a file',
         await page.evaluate(`document.querySelector('${link}')?.textContent.trim()`),
-        'Progress to a file',
+        'Export the progress',
     )
     await page.evaluate(`document.querySelector('${link}').dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }))`)
     await pause(200)
@@ -56,7 +56,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'loading the file says so',
         await page.statusText(),
-        'The progress of Homeward was loaded and merged with what you had already reached.',
+        'Homeward’s progress was loaded and added to what you had already reached.',
     )
     page.check('and the ending reached is back', (await card())?.endsWith('endings reached: 1 of 1'), true)
 }

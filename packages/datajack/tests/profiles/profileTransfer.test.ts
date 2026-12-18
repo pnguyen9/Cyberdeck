@@ -68,7 +68,7 @@ describe('profile transfers', () => {
 
         const error = await home.transfer.importFile(file, 'Pascal 2', null).catch((caught: unknown) => caught)
 
-        expect(describeError(error, 'en')).toBe('The progress of The Letter could not be written.')
+        expect(describeError(error, 'en')).toBe('The Letter’s progress couldn’t be written.')
         expect(describeError(error, 'fr')).toBe('La progression de The Letter n’a pas pu être enregistrée.')
         const { profiles } = await home.store.list()
 
@@ -93,8 +93,8 @@ describe('profile transfers', () => {
 
         const error = await home.transfer.importFile(file, 'Pascal 2', null).catch((caught: unknown) => caught)
 
-        expect(describeError(error, 'en')).toBe('The profile’s settings could not be written.')
-        expect(describeError(error, 'fr')).toBe('Les réglages du profil n’ont pas pu être enregistrés.')
+        expect(describeError(error, 'en')).toBe('The profile’s settings couldn’t be written.')
+        expect(describeError(error, 'fr')).toBe('Les paramètres du profil n’ont pas pu être enregistrés.')
         expect((await home.store.list()).profiles.map(profile => profile.name)).toEqual(['Pascal'])
         expect(await home.library.list('home-2')).toEqual([])
     })
@@ -114,7 +114,7 @@ describe('profile transfers', () => {
 
         const error = await home.transfer.importFile(file, 'Pascal 2', null).catch((caught: unknown) => caught)
 
-        expect(describeError(error, 'en')).toBe('The profile’s PIN could not be written.')
+        expect(describeError(error, 'en')).toBe('The profile’s PIN couldn’t be written.')
         expect(describeError(error, 'fr')).toBe('Le code secret du profil n’a pas pu être enregistré.')
         expect((await home.store.list()).profiles.map(profile => profile.name)).toEqual(['Pascal'])
         expect(home.storage.getItem(settingsKey('home-2'))).toBe(null)

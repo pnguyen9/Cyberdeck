@@ -78,7 +78,7 @@ async function thePhoneAndTheLandscapeOffer(page) {
     page.check(
         'held upright, the device is asked to turn',
         await offer(),
-        'Turn your device sideways: the game is played in landscape. Play in full screen Not now',
+        'Turn your device sideways: the game plays in landscape. Play in full screen Not now',
     )
     page.check(
         'in a dialog over the game, full screen focused',

@@ -166,7 +166,7 @@ describe('profile files refuse, worded for players', () => {
 
         expect(errors.every(error => error instanceof ProfileFileError)).toBe(true)
         expect(errors.map(error => describeError(error, 'en'))).toEqual([
-            'This file is not a Datajack profile file.',
+            'This file isn’t a Datajack profile file.',
             'This file is a game, not a profile: open a profile, then use Add a game…',
             'This profile file was made by a newer Datajack: update Datajack, then import the file again.',
             'This profile file is damaged. If you can, export the profile again from the device it came from.',
@@ -245,9 +245,9 @@ describe('profile files refuse, worded for players', () => {
         }
         const error = await refusal(await writeProfileFile(contents, new Date()))
 
-        expect(describeError(error, 'en')).toBe('The Letter, in this file, cannot be installed: This file isn’t a ZIP archive')
+        expect(describeError(error, 'en')).toBe('Couldn’t install The Letter from this file: This file isn’t a ZIP archive')
         expect(describeError(error, 'fr')).toBe(
-            'Le jeu The Letter de ce fichier ne peut pas être installé : Ce fichier n’est pas une archive ZIP',
+            'Impossible d’installer le jeu The Letter de ce fichier : Ce fichier n’est pas une archive ZIP',
         )
     })
 

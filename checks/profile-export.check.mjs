@@ -105,7 +105,7 @@ async function exportingAsksThePin(page) {
     page.check(
         'it says plainly the file is not encrypted',
         await page.evaluate(`document.querySelector('.export-panel .hint')?.textContent.trim()`),
-        'The file is not encrypted: anyone who has it can read its saves, and the PIN does not protect it. You may put a password on the zip yourself; remove it before importing the file.',
+        'The file isn’t encrypted: anyone who has it can read its saves, and the PIN doesn’t protect it. You can put a password on the zip yourself; take it off before you import the file.',
     )
     page.check(
         'the file is named after the profile',
@@ -150,7 +150,7 @@ async function removedThenImported(page, { profileFile, pascalId }, screens) {
     page.check(
         'the import says what came',
         await message(),
-        'Pascal was imported, with 1 game and 1 save. It is in the list above; open it to play.',
+        'Pascal was imported, with 1 game and 1 save. It’s in the list above: open it to play.',
     )
     page.check(
         'Pascal is back, with its PIN',
@@ -210,7 +210,7 @@ async function importedAgainUnderAFreeName(page, { profileFile, pascalId, import
             await submitLabel(),
             await page.evaluate(`!!document.querySelector('.import-profile .confirmation')`),
         ],
-        ['Pascal is taken: this one will be Pascal 2, or choose another name.', 'Pascal 2', 'Import Pascal 2', false],
+        ['Pascal is already taken: this one will be called Pascal 2, unless you choose another name.', 'Pascal 2', 'Import Pascal 2', false],
     )
     await page.evaluate(`document.querySelector('.import-form .text-input').select()`)
     await page.typeText('Pascal')
@@ -224,7 +224,7 @@ async function importedAgainUnderAFreeName(page, { profileFile, pascalId, import
     page.check(
         'both are kept',
         [await message(), await profileNames()],
-        ['Pascal 2 was imported, with 1 game and 1 save. It is in the list above; open it to play.', 'Pascal,Pascal 2'],
+        ['Pascal 2 was imported, with 1 game and 1 save. It’s in the list above: open it to play.', 'Pascal,Pascal 2'],
     )
     page.check('the copy has an identifier of its own', [importedId, pascalId].includes(await profileId('Pascal 2')), false)
     await playProfile(page, 'Pascal')

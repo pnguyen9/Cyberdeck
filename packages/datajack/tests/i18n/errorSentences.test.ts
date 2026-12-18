@@ -35,27 +35,27 @@ describe('errors shown to players', () => {
     })
 
     it('say the profiles could not be kept in the player\'s language', () => {
-        expect(describeError(new ProfilesNotKeptError(), 'en')).toBe('The profiles could not be written: the storage may be full or blocked.')
+        expect(describeError(new ProfilesNotKeptError(), 'en')).toBe('The profiles couldn’t be written: the storage may be full or blocked.')
         expect(describeError(new ProfilesNotKeptError(), 'fr'))
             .toBe('Les profils n’ont pas pu être enregistrés\u00a0: le stockage est peut-être plein ou bloqué.')
     })
 
     it('say the library could not be stored in the player\'s language', () => {
         expect(describeError(new LibraryNotStoredError('refused'), 'en')).toBe('The browser refused to store games')
-        expect(describeError(new LibraryNotStoredError('notStored'), 'en')).toBe('The game could not be stored')
+        expect(describeError(new LibraryNotStoredError('notStored'), 'en')).toBe('The game couldn’t be stored')
         expect(describeError(new LibraryNotStoredError('refused'), 'fr')).toBe('Le navigateur a refusé d’enregistrer les jeux')
         expect(describeError(new LibraryNotStoredError('notStored'), 'fr')).toBe('Le jeu n’a pas pu être enregistré')
-        expect(describeError(new LibraryNotStoredError('notRead'), 'en')).toBe('The library could not be read')
+        expect(describeError(new LibraryNotStoredError('notRead'), 'en')).toBe('The library couldn’t be read')
         expect(describeError(new LibraryNotStoredError('notRead'), 'fr')).toBe('La bibliothèque n’a pas pu être lue')
     })
 
     it('say what the desktop could not do with the profiles and saves in the player\'s language', () => {
-        expect(describeError(new ProfileFilesError('profilesNotRead'), 'en')).toBe('The profiles could not be read')
+        expect(describeError(new ProfileFilesError('profilesNotRead'), 'en')).toBe('The profiles couldn’t be read')
         expect(describeError(new ProfileFilesError('profilesNotRead'), 'fr')).toBe('Les profils n’ont pas pu être lus')
-        expect(describeError(new ProfileFilesError('folderNotChosen'), 'fr')).toBe('Le dossier n’a pas pu être choisi')
+        expect(describeError(new ProfileFilesError('folderNotChosen'), 'fr')).toBe('Impossible d’utiliser ce dossier')
         expect(describeError(new ProfileFilesError('savesNotRead'), 'fr')).toBe('Les sauvegardes n’ont pas pu être lues')
-        expect(describeError(new ProfileFilesError('savesNotWritten'), 'fr')).toBe('La sauvegarde n’a pas pu être écrite')
-        expect(describeError(new ProfileFilesError('savesNotErased'), 'en')).toBe('The saves could not be erased')
+        expect(describeError(new ProfileFilesError('savesNotWritten'), 'fr')).toBe('La sauvegarde n’a pas pu être enregistrée')
+        expect(describeError(new ProfileFilesError('savesNotErased'), 'en')).toBe('The saves couldn’t be erased')
         expect(describeError(new ProfileFilesError('savesNotErased'), 'fr')).toBe('Les sauvegardes n’ont pas pu être effacées')
     })
 
