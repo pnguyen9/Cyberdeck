@@ -133,7 +133,8 @@ both match.
   (`scripts/guidePage.mjs`). `npm run guide:images` builds it, then retakes the screenshots.
 - `packages/<package>/src/i18n/generated/` is compiled from `packages/<package>/messages/<language>.json`: never edit
   it by hand. `npm run messages` compiles every package (`packages/messages/src/messagePackages.ts` lists them, with
-  the sections each loads on demand); a unit test fails while any committed output is stale. English is the source:
+  the sections each loads on demand, and a test fails while a `messages/` folder is unlisted); a unit test fails while
+  any committed output is stale. English is the source:
   its file sets the keys, the parameters and the `Messages` type, and its `"@key"` descriptions, one for every
   message (the compiler refuses a message without), become doc comments. Messages are ICU MessageFormat with named
   parameters and CLDR plurals. Beside the language folders, `generated/languages/` gathers every language's module by
