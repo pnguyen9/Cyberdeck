@@ -1,5 +1,6 @@
 import type { Locale } from '../i18n/locale'
 import { messagesIn } from '../i18n/messages'
+import { wordsForCode } from '../i18n/messageWords'
 import { codePrinting, printedOn, type KeyboardLayout } from './keyboardLayout'
 
 /** What the player can do with an input. */
@@ -213,13 +214,6 @@ export function actionOf(bindings: Bindings, input: InputBinding, action: Player
 const MOUSE_BUTTON_NAMES = Object.fromEntries(Object.entries(MOUSE_BUTTON).map(([name, button]) => [button, name])) as
     Readonly<Record<number, keyof typeof MOUSE_BUTTON>>
 
-/** The word a group of the input messages, keyed by key codes with their first letter in lower case, holds for `code`. */
-function wordForCode(words: Readonly<Record<string, string>>, code: string): string | undefined {
-    const key = code.charAt(0).toLowerCase() + code.slice(1)
-
-    return Object.hasOwn(words, key) ? words[key] : undefined
-}
-
 /**
  * An input as players call it, in their language. A key is named by what it prints on the player's
  * keyboard where the browser tells it (`layout`), else after the US layout, which `code` follows.
@@ -231,11 +225,11 @@ export function describeInput(input: InputBinding, locale: Locale, layout: Keybo
         case 'key': {
             const keypadKey = /^Numpad(.+)$/.exec(input.code)?.[1]
 
-            return wordForCode(names.keys, input.code)
+            return wordsForCode(names.keys, input.code)
                 ?? printedOn(layout, input.code)?.replace(/^[a-z]$/, letter => letter.toUpperCase())
                 ?? (keypadKey === undefined
                     ? input.code.replace(/^(Key|Digit)/, '')
-                    : names.keypadKey({ name: wordForCode(names.keypadSymbols, keypadKey) ?? keypadKey }))
+                    : names.keypadKey({ name: wordsForCode(names.keypadSymbols, keypadKey) ?? keypadKey }))
         }
         case 'mouseButton': {
             const buttonName = MOUSE_BUTTON_NAMES[input.button]

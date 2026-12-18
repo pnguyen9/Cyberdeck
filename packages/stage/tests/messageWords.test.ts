@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { ref } from 'vue'
 import { messagesOf } from '../src/i18n/compiledMessages'
 import type { Locale } from '../src/i18n/locale'
-import { aroundValue, code, styledMessage, wordsFor } from '../src/i18n/messageWords'
+import { aroundValue, code, optionalWordsFor, styledMessage, wordsFor, wordsForCode } from '../src/i18n/messageWords'
 
 describe('wordsFor', () => {
     it('gives the words of a code, and the code itself for a key that is no own property', () => {
@@ -10,6 +10,24 @@ describe('wordsFor', () => {
 
         expect(wordsFor(words, 'refused')).toBe('Refused')
         expect(wordsFor(words, 'toString')).toBe('toString')
+    })
+
+    it('gives nothing, when asked for words that may be missing, for a key that is no own property', () => {
+        const words: Readonly<Record<string, string>> = { refused: 'Refused' }
+
+        expect(optionalWordsFor(words, 'refused')).toBe('Refused')
+        expect(optionalWordsFor(words, 'toString')).toBeUndefined()
+    })
+})
+
+describe('wordsForCode', () => {
+    it('reads a code under the compiled key, its first letter in lower case, and gives nothing for a code not named', () => {
+        const keys: Readonly<Record<string, string>> = { arrowUp: 'Up arrow', space: 'Space' }
+
+        expect(wordsForCode(keys, 'ArrowUp')).toBe('Up arrow')
+        expect(wordsForCode(keys, 'Space')).toBe('Space')
+        expect(wordsForCode(keys, 'KeyQ')).toBeUndefined()
+        expect(wordsForCode(keys, 'ValueOf')).toBeUndefined()
     })
 })
 

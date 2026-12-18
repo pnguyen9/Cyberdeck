@@ -4,7 +4,7 @@ import { describeInput, menuKeys, type Bindings } from '../input/bindings'
 import { useKeyboardLayout } from '../input/keyboardLayout'
 import { useLocale } from '../i18n/locale'
 import type { MenuButtons } from '../settings/playerSettings'
-import type { RunningMode } from '../player/useMenuFolding'
+import { menuButtonLabel, type RunningMode } from '../player/useMenuFolding'
 import { useFocusedElement } from '../app/focusedElement'
 import { useStageMessages } from '../i18n/messages'
 
@@ -47,12 +47,7 @@ const messages = useStageMessages()
 /** The key each button shows beside its name, when the player asks for keys. Empty for none. */
 const menuKey = computed(() => menuKeys(props.bindings, props.showsKeys, input => describeInput(input, locale.value, keyboardLayout.value)))
 
-/**
- * What ☰ tells screen readers: whether auto mode or skipping moves the story. Its glow shows the same
- * on screen, so the story never runs unseen behind a folded menu.
- */
-const foldButtonLabel = computed(() => props.running === 'auto' ? messages.value.player.menuAuto
-    : props.running === 'skip' ? messages.value.player.menuSkipping : messages.value.player.menu)
+const foldButtonLabel = computed(() => menuButtonLabel(props.running, messages.value.player))
 const menu = useTemplateRef<HTMLElement>('menu')
 const foldButton = useTemplateRef<HTMLButtonElement>('foldButton')
 const focusedElement = useFocusedElement()

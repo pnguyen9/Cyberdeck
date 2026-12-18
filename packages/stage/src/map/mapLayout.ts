@@ -28,8 +28,10 @@ const PAGE_OVERLAP = 64
 export type MapAxis = 'across' | 'down'
 /** Forward (right or down), or backward (left or up). */
 export type PageDirection = 1 | -1
+/** The sides of the map's view, in the order its page strips and arrow keys are listed. */
+export const MAP_SIDES = ['left', 'right', 'up', 'down'] as const
 /** A side of the map's view: where a page turns towards, and where an arrow key leads. */
-export type MapSide = 'left' | 'right' | 'up' | 'down'
+export type MapSide = (typeof MAP_SIDES)[number]
 
 /** A position on the map, from its top left corner, in pixels. */
 export interface MapPoint {

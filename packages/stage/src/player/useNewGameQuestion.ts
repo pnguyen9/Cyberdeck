@@ -1,5 +1,11 @@
 import { computed, nextTick, ref, watch, type ComputedRef, type Ref } from 'vue'
 import type { PlayerStep } from '@cyberdeck/core'
+import type { Messages } from '../i18n/messages'
+
+/** The question asked before a new game. In a story to be continued, the autosave is where the next chapters take the story on. */
+export function newGameQuestionText(isToBeContinued: boolean, messages: Pick<Messages['player'], 'confirmNewGame' | 'confirmNewGameToBeContinued'>): string {
+    return isToBeContinued ? messages.confirmNewGameToBeContinued : messages.confirmNewGame
+}
 
 export interface NewGameQuestionDependencies {
     step: () => PlayerStep

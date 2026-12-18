@@ -6,11 +6,11 @@ import type { AppLookState } from './appLookState'
 /** The messages that word the presets' names and the look's contrasts. */
 export type LookSettingMessages = Pick<
     Messages['look'],
-    'presetNames' | 'defaultPreset' | 'contrast' | 'contrastWithBorders' | 'lowContrast' | 'lowBorders'
+    'presetNames' | 'defaultPreset' | 'contrast' | 'contrastWithBorders' | 'lowContrast' | 'lowBorders' | 'corners'
 >
 
 export interface LookSettingDependencies {
-    look: Pick<AppLookState, 'custom' | 'preset' | 'contrasts' | 'pickPreset'>
+    look: Pick<AppLookState, 'look' | 'custom' | 'preset' | 'contrasts' | 'pickPreset'>
     messages: () => LookSettingMessages
     locale: () => string
 }
@@ -20,6 +20,18 @@ export interface ContrastLines {
     lines: string[]
     isLow: boolean
 }
+
+/** One corner of the gradient as its colour field shows it. */
+export interface CornerField {
+    /** The corner's place in the look's corners, which its colour is changed at. */
+    index: CornerIndex
+    colour: string
+    label: string
+}
+
+const CORNER_INDEXES = [0, 1, 2, 3] as const
+
+type CornerIndex = (typeof CORNER_INDEXES)[number]
 
 export interface LookSetting {
     /** Each preset's button wears it, as the page behind the screens would. */
@@ -32,6 +44,8 @@ export interface LookSetting {
     isDefaultPreset: ComputedRef<boolean>
     resetToDefault: () => void
     contrastLines: ComputedRef<ContrastLines>
+    /** The gradient's corners, each with its colour and its name, in the order of the look's corners. */
+    cornerFields: ComputedRef<CornerField[]>
 }
 
 const PRESET_SWATCHES = Object.fromEntries(LOOK_PRESETS.map(name => [name, lookVariables(PRESET_LOOKS[name])])) as
@@ -68,5 +82,10 @@ export function useLookSetting(dependencies: LookSettingDependencies): LookSetti
                 isLow: contrasts.isTextLow || contrasts.isBorderLow,
             }
         }),
+        cornerFields: computed(() => CORNER_INDEXES.map(index => ({
+            index,
+            colour: look.look.value.corners[index],
+            label: messages().corners[index],
+        }))),
     }
 }

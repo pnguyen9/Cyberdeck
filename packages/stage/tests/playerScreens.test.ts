@@ -2,8 +2,9 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { nextTick, ref, shallowRef } from 'vue'
 import type { PlayerStep } from '@cyberdeck/core'
 import { defaultPlayerSettings, type PlayerSettings } from '../src/settings/playerSettings'
-import { useMenuFolding } from '../src/player/useMenuFolding'
-import { useNewGameQuestion } from '../src/player/useNewGameQuestion'
+import { messagesIn } from '../src/i18n/messages'
+import { menuButtonLabel, useMenuFolding } from '../src/player/useMenuFolding'
+import { newGameQuestionText, useNewGameQuestion } from '../src/player/useNewGameQuestion'
 import { NOTICE_MILLISECONDS, useNotice } from '../src/player/useNotice'
 import { inScope, stopScopes } from './effectScopes'
 import { createFakeTimers } from './fakeTimers'
@@ -97,9 +98,24 @@ describe('menu folding', () => {
         running.isAuto.value = true
         expect(folding.running.value).toBe('auto')
     })
+
+    it('names ☰ for screen readers after what moves the story on by itself', () => {
+        const words = messagesIn('en').player
+
+        expect(menuButtonLabel(null, words)).toBe(words.menu)
+        expect(menuButtonLabel('auto', words)).toBe(words.menuAuto)
+        expect(menuButtonLabel('skip', words)).toBe(words.menuSkipping)
+    })
 })
 
 describe('the new game question', () => {
+    it('words the question for a story to be continued apart, its autosave being where the next chapters go on', () => {
+        const words = messagesIn('en').player
+
+        expect(newGameQuestionText(false, words)).toBe(words.confirmNewGame)
+        expect(newGameQuestionText(true, words)).toBe(words.confirmNewGameToBeContinued)
+    })
+
     function newGame(endingId: string | null, isMissingChapters = false) {
         const step = shallowRef<PlayerStep>({ type: 'end', endingId })
         const given: string[] = []

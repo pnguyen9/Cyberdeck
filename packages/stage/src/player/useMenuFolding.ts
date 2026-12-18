@@ -1,9 +1,25 @@
 import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
 import type { PlayerStep } from '@cyberdeck/core'
+import type { Messages } from '../i18n/messages'
 import type { PlayerSettings } from '../settings/playerSettings'
 
 /** What moves the story on by itself, which the menu's ☰ tells: auto mode, skipping, or nothing. */
 export type RunningMode = 'auto' | 'skip' | null
+
+/**
+ * What ☰ tells screen readers: whether auto mode or skipping moves the story. Its glow shows the same on screen, so
+ * the story never runs unseen behind a folded menu.
+ */
+export function menuButtonLabel(running: RunningMode, messages: Pick<Messages['player'], 'menu' | 'menuAuto' | 'menuSkipping'>): string {
+    switch (running) {
+        case 'auto':
+            return messages.menuAuto
+        case 'skip':
+            return messages.menuSkipping
+        case null:
+            return messages.menu
+    }
+}
 
 export interface MenuFoldingDependencies {
     /** The player's settings: how the menu's buttons show, and whether they are folded by hand. */

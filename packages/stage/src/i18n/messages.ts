@@ -10,4 +10,4 @@ import type { Messages } from './generated/messageTypes'
 
 export type { Messages }
 
-export const { languages: stageLanguages, messagesIn, useMessages: useStageMessages } = messagesOf<Messages>(languages)
+export const { messagesIn, useMessages: useStageMessages } = messagesOf<Messages>(languages)

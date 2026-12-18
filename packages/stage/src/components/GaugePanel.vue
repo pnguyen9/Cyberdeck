@@ -2,7 +2,7 @@
 import { computed, shallowRef, watch } from 'vue'
 import { GAUGE_PLACES, type GaugePlace, type ShownGauge } from '@cyberdeck/core'
 import { useObservedSize } from '../app/observedSize'
-import { GAUGE_INSET, gaugeColor, gaugeCorners, gaugePercent, type GaugeStackSizes } from '../player/gaugeLayout'
+import { GAUGE_INSET, gaugeCorners, type GaugeStackSizes } from '../player/gaugeLayout'
 import { useStageMessages } from '../i18n/messages'
 
 /**
@@ -25,7 +25,7 @@ const insetStyle = {
 }
 
 const messages = useStageMessages()
-const corners = computed(() => gaugeCorners(props.gauges))
+const corners = computed(() => gaugeCorners(props.gauges, messages.value.player))
 
 /** The stack drawn in each corner, null while its corner shows none, measured as it grows or shrinks. */
 const stacks = GAUGE_PLACES.map(place => {
@@ -66,7 +66,7 @@ function keepCorner(place: GaugePlace, element: unknown) {
             :key="corner.place"
             :ref="element => keepCorner(corner.place, element)"
             class="corner"
-            :class="[corner.place.replace(' ', '-'), { 'shares-side': corner.sharesSide }]"
+            :class="[corner.cornerClass, { 'shares-side': corner.sharesSide }]"
         >
             <div
                 v-for="gauge in corner.gauges"
@@ -76,10 +76,8 @@ function keepCorner(place: GaugePlace, element: unknown) {
                 :aria-label="gauge.label"
                 aria-valuemin="0"
                 aria-valuemax="100"
-                :aria-valuenow="gaugePercent(gauge)"
-                :aria-valuetext="gauge.numbers === null
-                    ? messages.player.gaugePercent({ percent: gaugePercent(gauge) })
-                    : messages.player.gaugeNumbers({ held: gauge.numbers.held, maximum: gauge.numbers.maximum })"
+                :aria-valuenow="gauge.percent"
+                :aria-valuetext="gauge.valueText"
             >
                 <div class="heading">
                     <span class="label">{{ gauge.label }}</span>
@@ -91,7 +89,7 @@ function keepCorner(place: GaugePlace, element: unknown) {
                 <div class="track">
                     <div
                         class="fill"
-                        :style="{ transform: `scaleX(${gauge.share})`, background: gaugeColor(gauge) }"
+                        :style="{ transform: `scaleX(${gauge.share})`, background: gauge.barColor }"
                     />
                 </div>
             </div>

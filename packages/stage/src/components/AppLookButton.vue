@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, useTemplateRef } from 'vue'
+import { useTemplateRef } from 'vue'
 import { useAboutApp } from '../app/aboutApp'
 import { useModalDialog } from '../app/modalDialog'
 import { useLocale } from '../i18n/locale'
@@ -16,13 +16,11 @@ const { look, custom, preset, change, changeCorner, pickPreset, refreshContrasts
 const appName = useAboutApp()?.name ?? ''
 const locale = useLocale()
 const messages = useStageMessages()
-const { presetSwatches, customSwatch, presetLabel, isDefaultPreset, resetToDefault, contrastLines } = useLookSetting({
+const { presetSwatches, customSwatch, presetLabel, isDefaultPreset, resetToDefault, contrastLines, cornerFields } = useLookSetting({
     look: appLook,
     messages: () => messages.value.look,
     locale: () => locale.value,
 })
-/** Each corner's name, in the order of the look's corners. */
-const cornerLabels = computed<readonly string[]>(() => Object.values(messages.value.look.corners))
 const { isOpen, backdrop, open, close, onClose } = useModalDialog(useTemplateRef<HTMLDialogElement>('dialog'), { beforeOpen: refreshContrasts })
 
 function onDialogClick(event: MouseEvent) {
@@ -126,11 +124,11 @@ function onDialogClick(event: MouseEvent) {
                 class="corners"
             >
                 <ColourField
-                    v-for="(corner, index) in look.corners"
-                    :key="index"
-                    :model-value="corner"
-                    :label="cornerLabels[index]!"
-                    @update:model-value="colour => changeCorner(index, colour)"
+                    v-for="corner in cornerFields"
+                    :key="corner.index"
+                    :model-value="corner.colour"
+                    :label="corner.label"
+                    @update:model-value="colour => changeCorner(corner.index, colour)"
                 />
             </div>
             <label class="check">

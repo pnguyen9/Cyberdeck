@@ -3,8 +3,7 @@ import { useLocale, type Locale } from './locale'
 
 /**
  * A language's module as `npm run messages` writes it in a package (`src/i18n/generated/<language>/messages.ts`):
- * the messages that load with the language. Its `sectionLoaders`, for the sections a package loads on demand, are
- * read where a screen needs them.
+ * the messages that load with the language.
  */
 export interface CompiledLanguage<Shared> {
     readonly messages: Shared

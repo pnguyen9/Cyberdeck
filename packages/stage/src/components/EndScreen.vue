@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, useTemplateRef } from 'vue'
 import { useStageMessages } from '../i18n/messages'
+import { newGameQuestionText } from '../player/useNewGameQuestion'
 
 /** The story's end, or the error that stopped it, with what the player can do next. */
 const props = defineProps<{
@@ -22,8 +23,7 @@ const props = defineProps<{
 const emit = defineEmits<{ newGame: []; cancelNewGame: []; back: []; map: []; leave: [] }>()
 
 const messages = useStageMessages()
-/** In a story to be continued, the autosave is where the next chapters take the story on. */
-const newGameQuestion = computed(() => props.isToBeContinued ? messages.value.player.confirmNewGameToBeContinued : messages.value.player.confirmNewGame)
+const newGameQuestion = computed(() => newGameQuestionText(props.isToBeContinued, messages.value.player))
 const newGameButton = useTemplateRef<HTMLButtonElement>('newGameButton')
 const cancelNewGameButton = useTemplateRef<HTMLButtonElement>('cancelNewGameButton')
 

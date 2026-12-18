@@ -1,4 +1,5 @@
 import { GAUGE_PLACES, type GaugeColor, type GaugePlace, type ShownGauge } from '@cyberdeck/core'
+import type { Messages } from '../i18n/messages'
 
 /** Where the stacks stand, in the stage's pixels: from its top edge and its sides, and above the menu's top edge. */
 export const GAUGE_INSET = { top: 36, side: 48, aboveMenu: 17 } as const
@@ -28,22 +29,46 @@ export function gaugePercent(gauge: Pick<ShownGauge, 'share'>): number {
     return Math.round(gauge.share * 100)
 }
 
-/** The gauges of a corner, and whether another corner on its side shows some too. */
+/** The messages that word a bar's value for screen readers. */
+export type GaugeMessages = Pick<Messages['player'], 'gaugePercent' | 'gaugeNumbers'>
+
+/** A bar as drawn: how full it is, its colour, and its value as a screen reader tells it. */
+export interface GaugeRow extends ShownGauge {
+    percent: number
+    barColor: string
+    valueText: string
+}
+
+/** The gauges of a corner, the class placing it, and whether another corner on its side shows some too. */
 export interface GaugeCorner {
     place: GaugePlace
-    gauges: ShownGauge[]
+    cornerClass: string
+    gauges: GaugeRow[]
     sharesSide: boolean
 }
 
+/** A bar's value for screen readers: its numbers when it shows them, else how full it is. */
+function gaugeValueText(gauge: ShownGauge, messages: GaugeMessages): string {
+    return gauge.numbers === null
+        ? messages.gaugePercent({ percent: gaugePercent(gauge) })
+        : messages.gaugeNumbers({ held: gauge.numbers.held, maximum: gauge.numbers.maximum })
+}
+
+function gaugeRow(gauge: ShownGauge, messages: GaugeMessages): GaugeRow {
+    return { ...gauge, percent: gaugePercent(gauge), barColor: gaugeColor(gauge), valueText: gaugeValueText(gauge, messages) }
+}
+
 /** The corners that show gauges, in the order of `GAUGE_PLACES`. */
-export function gaugeCorners(gauges: readonly ShownGauge[]): GaugeCorner[] {
+export function gaugeCorners(gauges: readonly ShownGauge[], messages: GaugeMessages): GaugeCorner[] {
     const shown = GAUGE_PLACES
         .map(place => ({ place, gauges: gauges.filter(gauge => gauge.place === place) }))
         .filter(corner => corner.gauges.length > 0)
     const sideOf = (place: string) => place.split(' ')[1]
 
     return shown.map(corner => ({
-        ...corner,
+        place: corner.place,
+        cornerClass: corner.place.replace(' ', '-'),
+        gauges: corner.gauges.map(gauge => gaugeRow(gauge, messages)),
         sharesSide: shown.some(other => other !== corner && sideOf(other.place) === sideOf(corner.place)),
     }))
 }

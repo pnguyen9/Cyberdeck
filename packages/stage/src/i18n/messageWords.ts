@@ -9,7 +9,20 @@
  * union index the group directly.
  */
 export function wordsFor<Key extends string>(record: Readonly<Record<Key, string>>, key: Key): string {
-    return Object.hasOwn(record, key) ? record[key] : key
+    return optionalWordsFor(record, key) ?? key
+}
+
+/** The words `record` holds for `key`, read as its own property as `wordsFor` reads them, or undefined without any. */
+export function optionalWordsFor(record: Readonly<Record<string, string>>, key: string): string | undefined {
+    return Object.hasOwn(record, key) ? record[key] : undefined
+}
+
+/**
+ * The words a group keyed by codes such as `KeyboardEvent.code`'s holds for `code`: the message compiler writes its
+ * keys with their first letter in lower case. Undefined for a code the group does not name.
+ */
+export function wordsForCode(record: Readonly<Record<string, string>>, code: string): string | undefined {
+    return optionalWordsFor(record, code.charAt(0).toLowerCase() + code.slice(1))
 }
 
 /** The element one value of a cut message is shown in. */

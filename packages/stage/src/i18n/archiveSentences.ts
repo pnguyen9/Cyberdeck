@@ -1,6 +1,6 @@
 /**
  * Why an archive is refused, picked among whole messages by the problem's code. The applications import it through
- * `@cyberdeck/stage/archiveMessages`, Cyberdeck for an author's archive and Datajack for a player's.
+ * `@cyberdeck/stage/archiveSentences`, Cyberdeck for an author's archive and Datajack for a player's.
  */
 
 import type { ArchiveProblem } from '@cyberdeck/core'

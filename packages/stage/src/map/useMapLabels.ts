@@ -3,7 +3,7 @@ import { computed } from 'vue'
 import { shortListText } from '../i18n/listText'
 import type { Locale } from '../i18n/locale'
 import type { Messages } from '../i18n/messages'
-import type { MapSide } from './mapLayout'
+import { MAP_SIDES, type MapSide } from './mapLayout'
 import type { MapView } from './useMapView'
 
 type MapText = Messages['map']
@@ -12,7 +12,6 @@ type MapEndNode = Extract<MapNode, { type: 'end' }>
 
 const STRIP_ARROWS: Readonly<Record<MapSide, string>> = { left: '‹', right: '›', up: '˄', down: '˅' }
 const ARROW_KEYS: Readonly<Record<MapSide, string>> = { left: 'ArrowLeft', right: 'ArrowRight', up: 'ArrowUp', down: 'ArrowDown' }
-const SIDES: readonly MapSide[] = ['left', 'right', 'up', 'down']
 
 export interface MapLabelsDependencies {
     view: Pick<MapView, 'map' | 'values' | 'pageSides' | 'canPlayFrom'>
@@ -79,7 +78,7 @@ export function useMapLabels(dependencies: MapLabelsDependencies) {
 
     const keys = computed<MapKeys>(() => ({
         escape: keyName('Escape'),
-        arrows: SIDES.map(side => keyName(ARROW_KEYS[side])),
+        arrows: MAP_SIDES.map(side => keyName(ARROW_KEYS[side])),
         ends: ['Home', 'End'].map(keyName),
         ctrl: dependencies.isMac ? '⌘' : 'Ctrl',
     }))

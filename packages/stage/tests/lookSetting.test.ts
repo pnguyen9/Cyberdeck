@@ -16,6 +16,7 @@ function settingOver(locale: 'en' | 'fr' = 'en') {
     const contrasts = shallowRef<LookContrasts>(READABLE)
     const setting = inScope(() => useLookSetting({
         look: {
+            look,
             custom,
             contrasts,
             preset: computed(() => presetOf(look.value)),
@@ -69,5 +70,17 @@ describe('the setting of the application\'s look', () => {
             lines: ['Contrast: text 14.4:1, titles 7.1:1. Borders 2:1.', messagesIn('en').look.lowContrast, messagesIn('en').look.lowBorders],
             isLow: true,
         })
+    })
+
+    it('names each corner of the gradient beside its colour, in the order of the look\'s corners', () => {
+        const { look, setting } = settingOver('fr')
+
+        look.value = { ...PRESET_LOOKS.paper, corners: ['#000001', '#000002', '#000003', '#000004'] }
+        expect(setting.cornerFields.value).toEqual([
+            { index: 0, colour: '#000001', label: 'En haut à gauche' },
+            { index: 1, colour: '#000002', label: 'En haut à droite' },
+            { index: 2, colour: '#000003', label: 'En bas à gauche' },
+            { index: 3, colour: '#000004', label: 'En bas à droite' },
+        ])
     })
 })

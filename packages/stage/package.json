@@ -9,7 +9,7 @@
     ".": "./src/index.ts",
     "./splash": "./src/app/splash.ts",
     "./listText": "./src/i18n/listText.ts",
-    "./archiveMessages": "./src/i18n/archiveSentences.ts",
+    "./archiveSentences": "./src/i18n/archiveSentences.ts",
     "./saveSlots": "./src/shared/saveSlots.ts",
     "./messageFormat": "./src/shared/messageFormat.ts",
     "./locales": "./src/i18n/locales.ts",

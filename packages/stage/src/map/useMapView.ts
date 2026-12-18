@@ -9,6 +9,7 @@ import {
     firstWholeCard,
     lastColumnCard,
     layOutMap,
+    MAP_SIDES,
     tabStopCard,
     turnedPage,
     type MapAxis,
@@ -24,7 +25,6 @@ import type { MapScreenPort } from './mapScreen'
 /** How long a page turn scrolls smoothly, during which another turn goes on from where it was going. */
 const TURN_MILLISECONDS = 700
 
-const SIDES: readonly MapSide[] = ['left', 'right', 'up', 'down']
 const PAGE_TURNS: Readonly<Record<MapSide, { axis: MapAxis; direction: PageDirection }>> = {
     left: { axis: 'across', direction: -1 },
     right: { axis: 'across', direction: 1 },
@@ -290,7 +290,7 @@ export function useMapView(dependencies: MapViewDependencies): MapView {
             ? []
             : [{ key: curve.key, ...curve.label, isHighlighted: isHighlighted(curve) }])),
         tabStop,
-        pageSides: computed(() => SIDES.filter(side => dependencies.hasMoreAt(side))),
+        pageSides: computed(() => MAP_SIDES.filter(side => dependencies.hasMoreAt(side))),
         canPlayFrom: playableFrom,
         isHighlighted,
         tabIndexOf: node => node.key === tabStop.value ? 0 : -1,

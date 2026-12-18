@@ -1,6 +1,6 @@
 import { ArchiveError } from '@cyberdeck/core'
 import { wordsFor, type Locale } from '@cyberdeck/stage'
-import { archiveProblemText } from '@cyberdeck/stage/archiveMessages'
+import { archiveProblemText } from '@cyberdeck/stage/archiveSentences'
 import { AUTOSAVE_SLOT } from '@cyberdeck/stage/saveSlots'
 import { LibraryBlockedError, LibraryNotStoredError } from '../model/gameLibrary'
 import { ProfileFileError, type ProfileFileProblem } from '../model/profileFile'
