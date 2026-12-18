@@ -129,8 +129,7 @@ export function useProfilesScreen(dependencies: ProfilesScreenDependencies) {
     const canCancelImport = computed(() => !isImporting.value)
     const newProfileTitle = computed(() => hasProfiles.value ? messages().newProfile : messages().createYourProfile)
     /** What a profile is, said before the first one is created. */
-    const newProfileHint = computed(() => hasProfiles.value ? null
-        : `${messages().profileKeepsSaves}${store.choosesSaveFolder ? messages().inFolderOfYourChoice : ''}. ${messages().opensDirectly}`)
+    const newProfileHint = computed(() => hasProfiles.value ? null : messages().newProfileHint(store.choosesSaveFolder))
     const fileToSave = computed(() => fileReadyToSave(exported.value))
     /** What the profile file made holds, once it is made. */
     const exportReady = computed(() => {

@@ -203,6 +203,30 @@ describe('the library\'s games', () => {
         expect(library.opened.at(-1)?.language).toBe('fr')
     })
 
+    it('puts back the language before, and tells, when the progress cannot keep the one picked', async () => {
+        const letter = someGame('The Letter')
+        const library = await libraryOver([letter])
+
+        await library.games.pickLanguage(letter.entry, 'fr')
+        library.saveStore.value = { ...library.saveStore.value, writeProgress: () => Promise.resolve(false) }
+        await settle()
+        await library.games.pickLanguage(letter.entry, 'en')
+        expect(library.games.cards.value[0]?.language).toBe('fr')
+        expect(library.games.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
+    })
+
+    it('forgets the language picked for a game without progress when its writing is refused', async () => {
+        const letter = someGame('The Letter')
+        const library = await libraryOver([letter])
+
+        library.saveStore.value = { ...library.saveStore.value, writeProgress: () => Promise.reject(new Error('storage blocked')) }
+        await settle()
+        await library.games.pickLanguage(letter.entry, 'fr')
+        expect(library.games.progressByGame.value.has(letter.entry.id)).toBe(false)
+        expect(library.games.cards.value[0]?.language).toBe('en')
+        expect(library.games.problem.value).toEqual({ kind: 'progressNotWritten', gameName: 'The Letter' })
+    })
+
     it('tells a game that cannot be opened', async () => {
         const letter = someGame('The Letter')
         const library = await libraryOver([letter])
@@ -238,6 +262,32 @@ describe('the library\'s games', () => {
         expect(await library.saveStore.value.readProgress(letter.entry.id)).toBeNull()
         expect(library.games.status.value).toEqual({ kind: 'erasedGameData', gameName: 'The Letter', erased: { saves: false, progress: true } })
         expect(library.games.confirming.value).toBeNull()
+    })
+
+    it('tells why a game\'s data could not be erased', async () => {
+        const letter = someGame('The Letter')
+        const library = await libraryOver([letter])
+
+        library.saveStore.value = { ...library.saveStore.value, eraseGame: () => Promise.reject(new Error('storage blocked')) }
+        await settle()
+        library.games.ask(letter.entry.id, 'erase')
+        library.games.eraseGameData(letter.entry, { saves: true, progress: true })
+        await settle()
+        expect(library.games.problemText.value).toBe('storage blocked')
+        expect(library.games.status.value).toBeNull()
+        expect(library.games.confirming.value).toBeNull()
+    })
+
+    it('tells why a game could not be removed, and keeps it listed', async () => {
+        const letter = someGame('The Letter')
+        const library = await libraryOver([letter])
+
+        library.library.remove = () => Promise.reject(new Error('folder locked'))
+        library.games.ask(letter.entry.id, 'remove')
+        await library.games.remove(letter.entry)
+        expect(library.games.problemText.value).toBe('folder locked')
+        expect(library.games.status.value).toBeNull()
+        expect(library.games.entries.value).toEqual([letter.entry])
     })
 
     it('empties the library, and erases the saves only with the PIN', async () => {

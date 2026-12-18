@@ -172,11 +172,25 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
         void install(dropped)
     }
 
+    /** The language shows on the card at once, and goes back to the one before when the profile's progress cannot keep it. */
     async function pickLanguage(entry: LibraryEntry, language: string) {
-        const progress = { ...progressByGame.value.get(entry.id) ?? emptyProgressOf({ id: entry.id, name: entry.name }), language }
+        const before = progressByGame.value.get(entry.id)
+        const progress = { ...before ?? emptyProgressOf({ id: entry.id, name: entry.name }), language }
 
         progressByGame.value = new Map([...progressByGame.value, [entry.id, progress]])
-        await saveStore().writeProgress(entry.id, progress)
+        const isWritten = await saveStore().writeProgress(entry.id, progress).catch(() => false)
+
+        if (!isWritten) {
+            const restored = new Map(progressByGame.value)
+
+            if (before === undefined) {
+                restored.delete(entry.id)
+            } else {
+                restored.set(entry.id, before)
+            }
+            progressByGame.value = restored
+            problem.value = { kind: 'progressNotWritten', gameName: entry.name }
+        }
     }
 
     async function play(entry: LibraryEntry, resumeFrom: SaveData | null) {
@@ -223,18 +237,30 @@ export function useLibraryGames(dependencies: LibraryGamesDependencies) {
 
     /** Erases one game's saves, or its progress, or both. The game stays installed. */
     function eraseGameData(entry: LibraryEntry, erased: ErasedData) {
-        dependencies.withPin(async () => {
-            confirming.value = null
+        dependencies.withPin(() => eraseGameDataNow(entry, erased))
+    }
+
+    async function eraseGameDataNow(entry: LibraryEntry, erased: ErasedData) {
+        confirming.value = null
+
+        try {
             await saveStore().eraseGame(entry.id, erased)
             status.value = { kind: 'erasedGameData', gameName: entry.name, erased }
-            await refresh()
-        })
+        } catch (error) {
+            problem.value = { kind: 'failed', error }
+        }
+        await refresh()
     }
 
     async function remove(entry: LibraryEntry) {
         confirming.value = null
-        await library().remove(entry.id, profileId())
-        status.value = { kind: 'removed', gameName: entry.name }
+
+        try {
+            await library().remove(entry.id, profileId())
+            status.value = { kind: 'removed', gameName: entry.name }
+        } catch (error) {
+            problem.value = { kind: 'failed', error }
+        }
         await refresh()
     }
 

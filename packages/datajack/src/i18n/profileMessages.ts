@@ -15,9 +15,9 @@ const en = {
     changeSaveFolder: 'Change save folder',
     createYourProfile: 'Create your profile',
     newProfile: 'New profile',
-    profileKeepsSaves: 'Your profile keeps your saves',
-    inFolderOfYourChoice: ' in a folder of your choice',
-    opensDirectly: 'Datajack opens it directly next time.',
+    /** What a profile is, said before the first one is created; some devices let the player choose the save folder. */
+    newProfileHint: (choosesFolder: boolean) => `Your profile keeps your saves${choosesFolder ? ' in a folder of your choice' : ''}. `
+        + 'Datajack opens it directly next time.',
     name: 'Name',
     savesGoTo: 'Saves go to',
     change: 'Change…',
@@ -82,9 +82,8 @@ const fr: ProfileMessages = {
     changeSaveFolder: 'Changer le dossier de sauvegarde',
     createYourProfile: 'Créez votre profil',
     newProfile: 'Nouveau profil',
-    profileKeepsSaves: 'Votre profil conserve vos sauvegardes',
-    inFolderOfYourChoice: ' dans le dossier de votre choix',
-    opensDirectly: 'La prochaine fois, Datajack s’ouvrira directement sur ce profil.',
+    newProfileHint: choosesFolder => `Votre profil conserve vos sauvegardes${choosesFolder ? ' dans le dossier de votre choix' : ''}. `
+        + 'La prochaine fois, Datajack s’ouvrira directement sur ce profil.',
     name: 'Nom',
     savesGoTo: 'Dossier des sauvegardes',
     change: 'Changer…',

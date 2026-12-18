@@ -96,7 +96,7 @@ describe('the profiles screen', () => {
         await screen.load()
         expect(asked).toEqual(['focus new name'])
         expect(screen.newProfileTitle.value).toBe(text.createYourProfile)
-        expect(screen.newProfileHint.value).toBe(`${text.profileKeepsSaves}. ${text.opensDirectly}`)
+        expect(screen.newProfileHint.value).toBe('Your profile keeps your saves. Datajack opens it directly next time.')
         expect(screen.canCreate.value).toBe(false)
         screen.newProfile.name.value = '  '
         expect(screen.canCreate.value).toBe(false)
@@ -104,6 +104,13 @@ describe('the profiles screen', () => {
         expect(screen.canCreate.value).toBe(true)
         await screen.create()
         expect(chosen.map(profile => profile.name)).toEqual(['Sam'])
+    })
+
+    it('says the first profile keeps its saves in a folder of the player\'s choice, where the device lets them choose one', async () => {
+        const { screen } = profilesScreenOn(choosingFolders(device(), [], { moved: 0, keptInNewFolder: 0 }))
+
+        await screen.load()
+        expect(screen.newProfileHint.value).toBe('Your profile keeps your saves in a folder of your choice. Datajack opens it directly next time.')
     })
 
     it('refuses a name taken in the player\'s language, before the store does', async () => {
