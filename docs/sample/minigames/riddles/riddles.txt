@@ -56,7 +56,7 @@ The sphinx frowns: no such pass code. Riddles, then.
 [loop]
 [add: Tries]
 "What gets wetter the more it dries?"
-[ask code: Towel riddle = a towel | towel | a bath towel]
+[ask code: Towel riddle = a towel | towel | a bath towel | bath towel]
 [if: Towel riddle is right]
 [sound: win]
 "Indeed." The sphinx stretches, and steps aside.
