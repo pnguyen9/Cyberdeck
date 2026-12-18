@@ -4146,3 +4146,11 @@ One line per task, added in the task's own commit.
   exports). CLAUDE.md's adding-a-language line updated (story words follow `LOCALES`). Tests, typecheck, lint 0,
   13 checks (storyboard*, tree*, story-level-graph-blocks, definitions, editor-web, french, text-view, shortcuts,
   page-edit) pass. Nothing user-visible.
+- Y3 done (2026-12-18, four commits up to 2f58831): splash fallback from stage's `splash.stillLoading`, one
+  `<small lang>` per language, English first (screenshot checked); C1–C6 (`tone` attack with sounds unchanged,
+  `SAMPLES_FOLDER` in `@cyberdeck/stage/samples`, `DEFAULT_APP_LOOK`, `scripts/workspaces.mjs`,
+  `buildConfigEntryBlock` bans non-type imports in stage's build-config entries, presetLooks comment); Sakura iris
+  ids from their colours, zip rebuilt (ids only, renders identical); Knee-Deep: the generator is right (af132dd
+  rewrote the transforms, three zip entries dated 11-16), its three SVGs put in the zip (renders identical). Tests,
+  typecheck, lint 0, checks online, samples-shelf, sample-knee-deep, sample-zip pass. CHANGELOG line added. The
+  architecture audit gate passes.

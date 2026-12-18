@@ -3,6 +3,8 @@
 ## 3.13.0 — unreleased
 
 ### Both applications
+- The splash screen's hint to reload the page, shown if the application never starts, is written
+  in English and in French, one line each.
 - A story comparing a list's size with a counter (`[if: Cards size < {Cut}]`) asks for Datajack
   3.3, since Datajack 3.2.0 compared the size with 0. Blackjack asks for it too.
 - Cyberdeck is now under the MIT License, from this version on. Versions already released stay in
