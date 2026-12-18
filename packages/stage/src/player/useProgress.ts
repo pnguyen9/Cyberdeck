@@ -149,7 +149,7 @@ export function useProgress(dependencies: ProgressDependencies): PlayerProgress 
 
         if (
             pendingOption !== null
-      && (choices.length < pendingChoiceCount || choices[pendingChoiceCount - 1]?.optionId !== pendingOption.optionId)
+            && (choices.length < pendingChoiceCount || choices[pendingChoiceCount - 1]?.optionId !== pendingOption.optionId)
         ) {
             pendingOption = null
         }

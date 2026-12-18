@@ -193,7 +193,7 @@ export class PlaythroughValues {
             case 'listItem':
                 return (
                     (normalizeName(this.itemAt(held, condition.listId, condition.place)) === normalizeName(this.textOf(held, condition.value)))
-          !== condition.negated
+                    !== condition.negated
                 )
             case 'listSize':
                 return compare(this.listOf(held, condition.listId).length, condition.operator, condition.otherCounterId === undefined

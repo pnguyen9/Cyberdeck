@@ -32,8 +32,8 @@ export type FileTarget = AssetTarget | { type: 'cover' }
  * having its name or Datajack playing no file of its kind.
  */
 export type FileMatch =
-  | { fileName: string; target: FileTarget }
-  | { fileName: string; target: null; unused: 'noEntry' | 'unknownKind' }
+    | { fileName: string; target: FileTarget }
+    | { fileName: string; target: null; unused: 'noEntry' | 'unknownKind' }
 
 /** Measures a font file: how much wider it draws than the text box's font. */
 export type MeasureFont = (bytes: Uint8Array<ArrayBuffer>) => Promise<number>

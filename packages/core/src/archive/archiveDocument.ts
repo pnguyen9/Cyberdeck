@@ -9,9 +9,9 @@ export type ArchiveEntries = ReadonlyMap<string, ZipEntry>
  * document expected, `error` naming the faulty field.
  */
 export type DocumentFault =
-  | { code: 'missing' }
-  | { code: 'invalidJson' }
-  | { code: 'invalidDocument'; error: DocumentError }
+    | { code: 'missing' }
+    | { code: 'invalidJson' }
+    | { code: 'invalidDocument'; error: DocumentError }
 
 /**
  * The document at `path`, read as JSON and checked by `check`. A fault throws the error `refuse`

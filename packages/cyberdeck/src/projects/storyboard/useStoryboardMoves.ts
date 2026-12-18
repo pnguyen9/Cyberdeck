@@ -23,9 +23,9 @@ import type { StoryboardEditing } from './useStoryboardEditing'
 
 /** The storyboard's messages that word what is dragged, and what moving, cutting, removing and undoing did. */
 export type StoryboardMovesMessages = Pick<
-  typeof storyboardMessages.en,
-  'cut' | 'draggedEntries' | 'nothingMoved' | 'removed' | 'movedToDefinitions' | 'unsavedBeforeMoving' | 'unsavedBeforeRemoving'
-  | 'unsavedBeforeUndoing'
+    typeof storyboardMessages.en,
+    'cut' | 'draggedEntries' | 'nothingMoved' | 'removed' | 'movedToDefinitions' | 'unsavedBeforeMoving' | 'unsavedBeforeRemoving'
+    | 'unsavedBeforeUndoing'
 > & Pick<typeof commonMessages.en, 'undone' | 'undoneLast'>
 
 export interface StoryboardMovesDependencies

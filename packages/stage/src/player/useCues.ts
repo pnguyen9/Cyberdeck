@@ -171,11 +171,11 @@ export function useCues(dependencies: CuesDependencies): Cues {
     function readAloud() {
         if (
             !settings().readAloud
-      || !audio.canSpeak()
-      || dependencies.isSkipping()
-      || voice !== null
-      || voiceAfterVideo !== null
-      || playingVideo.value !== null
+            || !audio.canSpeak()
+            || dependencies.isSkipping()
+            || voice !== null
+            || voiceAfterVideo !== null
+            || playingVideo.value !== null
         ) {
             return
         }

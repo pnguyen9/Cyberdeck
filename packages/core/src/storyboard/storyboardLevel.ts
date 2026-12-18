@@ -11,41 +11,41 @@ import { required } from '../shared/required'
  * Entering a block shows them as lanes, a level of their own.
  */
 export type LevelElement =
-  | {
-      kind: 'entry'
-      id: string
-      entry: Extract<StoryboardEntry, { type: 'card' | 'marker' }>
-      containerId: string | null
-      index: number
-      /** Every path before it ends: playing never gets there. */
-      isUnreachable: boolean
-  }
-  | {
-      kind: 'block'
-      id: string
-      node: StoredConditionNode | StoredLoop
-      containerId: string | null
-      index: number
-      /** Pages and choices in all its branches. */
-      pageCount: number
-      /** Too many pages to show inside the frame: one card stands for the block. */
-      isCollapsed: boolean
-      isUnreachable: boolean
-      /** Branches that stop inside the block, at an ending, never coming out of it. None for a loop. */
-      endingRouteCount: number
-      /** Every branch stops, an `else` among them: nothing after the block is reached from it. */
-      allRoutesEnd: boolean
-      /** A loop that nothing inside can leave: the player would be stuck in it. */
-      isEndless: boolean
-      /** Pages and choices inside that no path reaches, hidden when the block shows as one card. */
-      unreachablePageCount: number
-      /**
-       * The numbers of the main line it spans, branch letters aside, such as `7–9`. Empty when it holds
-       * no page.
-       */
-      numbers: string
-      branches: LevelLane[]
-  }
+    | {
+        kind: 'entry'
+        id: string
+        entry: Extract<StoryboardEntry, { type: 'card' | 'marker' }>
+        containerId: string | null
+        index: number
+        /** Every path before it ends: playing never gets there. */
+        isUnreachable: boolean
+    }
+    | {
+        kind: 'block'
+        id: string
+        node: StoredConditionNode | StoredLoop
+        containerId: string | null
+        index: number
+        /** Pages and choices in all its branches. */
+        pageCount: number
+        /** Too many pages to show inside the frame: one card stands for the block. */
+        isCollapsed: boolean
+        isUnreachable: boolean
+        /** Branches that stop inside the block, at an ending, never coming out of it. None for a loop. */
+        endingRouteCount: number
+        /** Every branch stops, an `else` among them: nothing after the block is reached from it. */
+        allRoutesEnd: boolean
+        /** A loop that nothing inside can leave: the player would be stuck in it. */
+        isEndless: boolean
+        /** Pages and choices inside that no path reaches, hidden when the block shows as one card. */
+        unreachablePageCount: number
+        /**
+         * The numbers of the main line it spans, branch letters aside, such as `7–9`. Empty when it holds
+         * no page.
+         */
+        numbers: string
+        branches: LevelLane[]
+    }
 
 /** A list of nodes shown together: the chapter's own, or one branch of the block entered. */
 export interface LevelLane {

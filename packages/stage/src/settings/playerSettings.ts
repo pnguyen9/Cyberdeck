@@ -141,7 +141,7 @@ export function parsePlayerSettings(value: unknown, layout: KeyboardLayout | nul
 
     return {
         textSpeed: fields.textSpeed === 0
-      || (isNumber(fields.textSpeed) && fields.textSpeed >= TEXT_SPEED_RANGE.slowest && fields.textSpeed <= TEXT_SPEED_RANGE.fastest)
+            || (isNumber(fields.textSpeed) && fields.textSpeed >= TEXT_SPEED_RANGE.slowest && fields.textSpeed <= TEXT_SPEED_RANGE.fastest)
             ? fields.textSpeed
             : defaults.textSpeed,
         musicVolume: isVolume(fields.musicVolume) ? fields.musicVolume : defaults.musicVolume,

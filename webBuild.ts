@@ -69,7 +69,7 @@ function splashScreen(appName: string): Plugin {
       @keyframes splash-late { from { opacity: 0; } to { opacity: 1; } }
     </style>`
     const markup = `<div id="${SPLASH_ID}" aria-hidden="true"><img src="./icon.svg" alt="" /><span>${appName}</span>`
-    + '<small>Still loading… If nothing appears, reload the page.</small></div>'
+        + '<small>Still loading… If nothing appears, reload the page.</small></div>'
 
     return {
         name: 'splash-screen',

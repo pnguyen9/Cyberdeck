@@ -17,7 +17,7 @@ export const browserMediaQueries: MediaQueries = query =>
 function howThisPageRuns(hasDesktopBridge: boolean): HowItRuns {
     const isStandalone = browserMediaQueries('(display-mode: standalone)')?.matches === true
     // Safari on iPhones and iPads says so its own way.
-    || (navigator as Navigator & { standalone?: boolean }).standalone === true
+        || (navigator as Navigator & { standalone?: boolean }).standalone === true
 
     return howItRuns({ hasDesktopBridge, protocol: window.location.protocol, isStandalone })
 }

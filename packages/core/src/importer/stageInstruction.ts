@@ -6,34 +6,34 @@ import type { Directive } from './importTypes'
  * storage resolves the names to registry entries.
  */
 export type StageInstruction =
-  | { type: 'background'; background: string }
-  | { type: 'transition'; name: string; durationMs: number | null }
-  | { type: 'music'; track: string | null }
-  | { type: 'sound'; sound: string }
-  | { type: 'voice'; sound: string }
-  | { type: 'video'; video: string }
-  | {
-      type: 'enter'
-      character: string
-      position: PositionWord | null
-      facing: Facing | null
-      depth: Depth | null
-      expression: string | null
-      animation: AnimationWords
-  }
-  | { type: 'exit'; character: string; animation: AnimationWords }
-  | { type: 'move'; character: string; position: PositionWord | null; depth: Depth | null; animation: AnimationWords }
-  | { type: 'expression'; character: string; expression: string; turn: PictureTurn | null }
-  | { type: 'wait'; seconds: number }
-  | { type: 'shake'; strength: ShakeStrength; durationMs: number | null }
-  | { type: 'flash'; color: FlashColor; durationMs: number | null }
-  | { type: 'fade'; direction: 'out' | 'in'; color: FadeColor; durationMs: number | null }
-  | { type: 'tint'; tint: TintName | null }
-  | { type: 'continued'; text: string | null }
-  | { type: 'gameMode' | 'noGoingBack'; on: boolean; untilEnding?: true }
-  | { type: 'textMode'; mode: 'box' | 'full' }
-  | { type: 'illustration'; illustration: string | null }
-  | { type: 'clear' }
+    | { type: 'background'; background: string }
+    | { type: 'transition'; name: string; durationMs: number | null }
+    | { type: 'music'; track: string | null }
+    | { type: 'sound'; sound: string }
+    | { type: 'voice'; sound: string }
+    | { type: 'video'; video: string }
+    | {
+        type: 'enter'
+        character: string
+        position: PositionWord | null
+        facing: Facing | null
+        depth: Depth | null
+        expression: string | null
+        animation: AnimationWords
+    }
+    | { type: 'exit'; character: string; animation: AnimationWords }
+    | { type: 'move'; character: string; position: PositionWord | null; depth: Depth | null; animation: AnimationWords }
+    | { type: 'expression'; character: string; expression: string; turn: PictureTurn | null }
+    | { type: 'wait'; seconds: number }
+    | { type: 'shake'; strength: ShakeStrength; durationMs: number | null }
+    | { type: 'flash'; color: FlashColor; durationMs: number | null }
+    | { type: 'fade'; direction: 'out' | 'in'; color: FadeColor; durationMs: number | null }
+    | { type: 'tint'; tint: TintName | null }
+    | { type: 'continued'; text: string | null }
+    | { type: 'gameMode' | 'noGoingBack'; on: boolean; untilEnding?: true }
+    | { type: 'textMode'; mode: 'box' | 'full' }
+    | { type: 'illustration'; illustration: string | null }
+    | { type: 'clear' }
 
 /** A preset name (`left`, or one the project added) or an exact percentage of the stage width (`35%`). */
 export type PositionWord = { type: 'preset'; name: string } | { type: 'exact'; x: number }

@@ -32,8 +32,8 @@ export const SAVE_FILE_KEPT_MILLISECONDS = 60_000
 
 /** The player's messages that word saving and loading. */
 export type SavesMessages = Pick<
-  typeof playerMessages.en,
-  'autosaveFailed' | 'saveFailed' | 'savedInSlot' | 'restored' | 'autosaveSlot' | 'slot'
+    typeof playerMessages.en,
+    'autosaveFailed' | 'saveFailed' | 'savedInSlot' | 'restored' | 'autosaveSlot' | 'slot'
 >
 
 /** Addresses the page can download a text from, which take memory until they are freed. */

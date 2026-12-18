@@ -118,19 +118,19 @@ function sameLastingValues(first: LastingValues, second: LastingValues): boolean
         equal: (one: Value, other: Value) => boolean,
     ) =>
         Object.keys(left).length === Object.keys(right).length
-    && Object.entries(left).every(([key, value]) => {
-        const other = right[key]
+        && Object.entries(left).every(([key, value]) => {
+            const other = right[key]
 
-        return Object.hasOwn(right, key) && other !== undefined && equal(value, other)
-    })
+            return Object.hasOwn(right, key) && other !== undefined && equal(value, other)
+        })
 
     return (
         same(first.counters, second.counters, (one, other) => one === other)
-    && same(
-        first.decisions,
-        second.decisions,
-        (one, other) => one.length === other.length && one.every((value, index) => value === other[index]),
-    )
+        && same(
+            first.decisions,
+            second.decisions,
+            (one, other) => one.length === other.length && one.every((value, index) => value === other[index]),
+        )
     )
 }
 
@@ -335,10 +335,10 @@ export function parseProgress(value: unknown): ProgressData | null {
 
         if (
             save === null
-      || typeof key !== 'string'
-      || typeof chapterId !== 'string'
-      || typeof choiceId !== 'string'
-      || typeof reachedAt !== 'string'
+            || typeof key !== 'string'
+            || typeof chapterId !== 'string'
+            || typeof choiceId !== 'string'
+            || typeof reachedAt !== 'string'
         ) {
             return []
         }

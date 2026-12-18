@@ -9,8 +9,8 @@ export interface LastingValues {
 
 /** What the profile remembers or the endings it has seen, changed by hand by an author testing the story. */
 export type ProfileChange =
-  | { type: 'memory'; memoryId: string; isHeld: boolean }
-  | { type: 'ending'; endingId: string; isHeld: boolean }
+    | { type: 'memory'; memoryId: string; isHeld: boolean }
+    | { type: 'ending'; endingId: string; isHeld: boolean }
 
 /**
  * What lasts on the profile across playthroughs: the memories it holds and those a game took away,

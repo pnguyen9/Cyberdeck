@@ -89,9 +89,9 @@ describe('docxToText', () => {
     it('leaves out deleted revisions and field codes, keeps insertions, decodes characters', async () => {
         const text = await docxToText(await docx(paragraph(
             '<w:del><w:r><w:delText>Old words.</w:delText></w:r></w:del>'
-      + '<w:ins>' + run('New &amp; better &lt;words&gt; &#8212; ') + '</w:ins>'
-      + '<w:r><w:instrText> PAGE </w:instrText></w:r>'
-      + '<w:r><w:t>end</w:t><w:tab/><w:t>tab</w:t><w:br/><w:t>line</w:t></w:r>',
+            + '<w:ins>' + run('New &amp; better &lt;words&gt; &#8212; ') + '</w:ins>'
+            + '<w:r><w:instrText> PAGE </w:instrText></w:r>'
+            + '<w:r><w:t>end</w:t><w:tab/><w:t>tab</w:t><w:br/><w:t>line</w:t></w:r>',
         )))
 
         expect(text).toBe('New & better <words> — end\ttab\nline')

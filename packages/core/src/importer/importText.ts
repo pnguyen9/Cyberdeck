@@ -519,7 +519,7 @@ class TextImporter {
         const innermostBlock = this.openBlocks.at(-1)
         const nodes =
             (innermostBlock?.type === 'loop' ? innermostBlock.nodes : innermostBlock?.branches.at(-1)?.nodes)
-      ?? this.ensureChapter(node.sourceLine).nodes
+            ?? this.ensureChapter(node.sourceLine).nodes
 
         nodes.push(node)
     }

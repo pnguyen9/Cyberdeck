@@ -41,9 +41,9 @@ describe('added files report', () => {
 
         expect(addedFilesReport(matches, project, castMessages.en)).toBe(
             '10 files added: street.png → Background street, calm.ogg → Music calm, door.wav → Sound door, '
-      + 'sunrise.png → Illustration Sunrise, Opening.webm → Video Opening, Opening.vtt → Captions of Opening, '
-      + 'marie.png → marie, normal, text-box.png → Frame of the text box, cover.png → Cover of the game and '
-      + 'Quill.woff2 → Font Quill.',
+            + 'sunrise.png → Illustration Sunrise, Opening.webm → Video Opening, Opening.vtt → Captions of Opening, '
+            + 'marie.png → marie, normal, text-box.png → Frame of the text box, cover.png → Cover of the game and '
+            + 'Quill.woff2 → Font Quill.',
         )
         expect(addedFilesReport(matches.slice(0, 1), project, castMessages.fr)).toBe(castMessages.fr.filesAdded([
             { fileName: 'street.png', entry: 'Décor street' },

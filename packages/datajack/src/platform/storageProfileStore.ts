@@ -86,5 +86,5 @@ function isProfileList(value: unknown): value is ProfileList {
         return false
     }
     return value.profiles.every(profile => typeof profile === 'object' && profile !== null
-    && typeof profile.id === 'string' && typeof profile.name === 'string' && typeof profile.createdAt === 'string')
+        && typeof profile.id === 'string' && typeof profile.name === 'string' && typeof profile.createdAt === 'string')
 }

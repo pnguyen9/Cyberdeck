@@ -225,8 +225,8 @@ export function readZip(bytes: Uint8Array<ArrayBuffer>, limits: ZipLimits = DEFA
 /** Relative paths of plain names only: no climbing up, no root, no drive, no backslash. */
 export function isSafeArchivePath(path: string): boolean {
     return path.length > 0 && path.length <= 512
-    && !/[\\:\p{Cc}]/u.test(path)
-    && path.split('/').every(segment => segment !== '' && segment !== '.' && segment !== '..')
+        && !/[\\:\p{Cc}]/u.test(path)
+        && path.split('/').every(segment => segment !== '' && segment !== '.' && segment !== '..')
 }
 
 function checkPath(path: string) {

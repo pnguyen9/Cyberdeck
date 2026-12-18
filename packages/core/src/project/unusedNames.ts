@@ -12,14 +12,14 @@ import { required } from '../shared/required'
  * only the author may throw away.
  */
 export type UnusedName =
-  | {
-      kind: 'character' | 'background' | 'music' | 'sound' | 'illustration' | 'video' | 'counter' | 'decision'
-      id: string
-      name: string
-      isKept: boolean
-  }
-  | { kind: 'expression'; id: string; characterId: string; name: string; isKept: boolean }
-  | { kind: 'decisionValue'; id: string; decisionId: string; name: string; isKept: false }
+    | {
+        kind: 'character' | 'background' | 'music' | 'sound' | 'illustration' | 'video' | 'counter' | 'decision'
+        id: string
+        name: string
+        isKept: boolean
+    }
+    | { kind: 'expression'; id: string; characterId: string; name: string; isKept: boolean }
+    | { kind: 'decisionValue'; id: string; decisionId: string; name: string; isKept: false }
 
 /**
  * Every name of the project that `documents` no longer use: those made by use alone (decisions and

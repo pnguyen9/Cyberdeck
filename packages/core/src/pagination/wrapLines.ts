@@ -51,7 +51,7 @@ export function chunkRanges(text: string, range: TextRange, locale = 'en'): Text
     for (let index = range.start + 1; index < range.end; index++) {
         const startsNewWord = text[index - 1] === ' ' && text[index] !== ' '
         const startsWordWithoutSpace = wordStarts !== null && wordStarts.has(index) && text[index] !== ' ' && text[index - 1] !== ' '
-      && !NEVER_STARTS_A_LINE.test(text.charAt(index)) && !NEVER_ENDS_A_LINE.test(text.charAt(index - 1))
+            && !NEVER_STARTS_A_LINE.test(text.charAt(index)) && !NEVER_ENDS_A_LINE.test(text.charAt(index - 1))
 
         if ((startsNewWord || startsWordWithoutSpace) && !isInsideValue(index) && isBreakAllowedBefore(text, chunkStart, index)) {
             chunks.push({ start: chunkStart, end: index })

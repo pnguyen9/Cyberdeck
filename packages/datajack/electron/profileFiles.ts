@@ -328,5 +328,5 @@ function isProfileRecord(value: unknown): value is ProfileRecord {
     const record = value as Record<string, unknown>
 
     return typeof record.id === 'string' && typeof record.name === 'string'
-    && typeof record.saveFolder === 'string' && isAbsolute(record.saveFolder) && typeof record.createdAt === 'string'
+        && typeof record.saveFolder === 'string' && isAbsolute(record.saveFolder) && typeof record.createdAt === 'string'
 }

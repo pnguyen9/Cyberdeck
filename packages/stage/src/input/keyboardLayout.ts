@@ -35,7 +35,7 @@ export async function readKeyboardLayout(reader: LayoutReader | undefined, sched
 
         await Promise.race([read, new Promise<void>(resolve => scheduler.start(resolve, timeoutMs))])
     } catch {
-    // The keys stay named and placed as on a US keyboard.
+        // The keys stay named and placed as on a US keyboard.
     }
     return layout
 }

@@ -6,18 +6,18 @@ import type { IndexedName, NameKind, UseRole } from './nameUses'
 const RESERVED_NAMES: ReadonlySet<string> = new Set(Object.values(RESERVED_STYLE_NAMES))
 
 export type NameWarningCode =
-  | 'declaredNeverUsed'
-  | 'testedNeverGiven'
-  | 'valueTestedNeverGiven'
-  | 'givenNeverTested'
-  | 'valueGivenNeverTested'
-  | 'counterTestedNeverChanged'
-  | 'counterChangedNeverTested'
-  | 'memoryTestedNeverRemembered'
-  | 'memoryNeverTested'
-  | 'endingNeverReached'
-  | 'styleNeverUsed'
-  | 'sceneNeverPlayed'
+    | 'declaredNeverUsed'
+    | 'testedNeverGiven'
+    | 'valueTestedNeverGiven'
+    | 'givenNeverTested'
+    | 'valueGivenNeverTested'
+    | 'counterTestedNeverChanged'
+    | 'counterChangedNeverTested'
+    | 'memoryTestedNeverRemembered'
+    | 'memoryNeverTested'
+    | 'endingNeverReached'
+    | 'styleNeverUsed'
+    | 'sceneNeverPlayed'
 
 /**
  * What looks forgotten, as an IDE would point it out. A `warning` changes how the story plays, such

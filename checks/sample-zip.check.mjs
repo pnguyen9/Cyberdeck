@@ -45,7 +45,7 @@ export default async function check(page, { url, output }) {
     // A cover far from 16:9 is said to be cut; the sample's own, at 16:9, is not.
     const portrait = join(output, 'portrait.svg')
     const portraitSvg = '<svg xmlns="http://www.w3.org/2000/svg" width="900" height="1200">'
-    + '<rect width="900" height="1200" fill="pink"/></svg>'
+        + '<rect width="900" height="1200" fill="pink"/></svg>'
 
     writeFileSync(portrait, portraitSvg)
     const cover = join(output, 'cover.svg')

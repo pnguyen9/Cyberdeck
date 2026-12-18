@@ -176,7 +176,7 @@ export function decisionsTestedFrom(story: PlayableStory, choiceId: string): Rea
         // Before the choice, a test is only ahead on the loop's next round. The value counts unless the
         // loop gives it again on that round, before the test.
         return loop !== null && read.at >= loop.start && read.at <= loop.end
-      && !(read.lastSetAt !== null && read.lastSetAt > loop.start && read.lastSetAt < read.at)
+            && !(read.lastSetAt !== null && read.lastSetAt > loop.start && read.lastSetAt < read.at)
     }
     const testedIds = new Set(valueReads(story).filter(matters).map(read => read.id))
     // The clock's counters change by themselves, so a point of the map is the same whatever the hour.

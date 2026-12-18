@@ -4,8 +4,8 @@ import type { playerMessages } from '../i18n/playerMessages'
 
 /** The player's messages that word the number asked. */
 export type AskedNumberMessages = Pick<
-  typeof playerMessages.en,
-  'numberBetween' | 'numberAtLeast' | 'numberAtMost' | 'numberProposed' | 'numberUnderstood' | 'numberDigitsOnly' | 'numberDecimals'
+    typeof playerMessages.en,
+    'numberBetween' | 'numberAtLeast' | 'numberAtMost' | 'numberProposed' | 'numberUnderstood' | 'numberDigitsOnly' | 'numberDecimals'
 >
 
 export interface AskedNumberDependencies {

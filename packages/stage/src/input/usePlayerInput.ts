@@ -267,7 +267,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
             return false
         }
         const isActivatingButton = press.focus === 'button'
-      && (press.code === 'Space' || press.code === 'Enter' || press.code === 'NumpadEnter')
+            && (press.code === 'Space' || press.code === 'Enter' || press.code === 'NumpadEnter')
 
         if (isActivatingButton) {
             return false

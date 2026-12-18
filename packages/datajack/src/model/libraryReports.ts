@@ -3,31 +3,31 @@ import type { InstallOutcome } from './gameLibrary'
 
 /** What the library tells the player went well, as codes the view words. */
 export type LibraryStatus =
-  | { kind: 'installed'; outcomes: InstallOutcome[] }
-  | { kind: 'progressLoaded'; gameName: string }
-  | { kind: 'erasedGameData'; gameName: string; erased: ErasedData }
-  | { kind: 'removed'; gameName: string }
-  | { kind: 'erasedAll'; withSaves: boolean }
-  /** Words already written elsewhere, such as what the PIN dialog says it did. */
-  | { kind: 'said'; text: string }
+    | { kind: 'installed'; outcomes: InstallOutcome[] }
+    | { kind: 'progressLoaded'; gameName: string }
+    | { kind: 'erasedGameData'; gameName: string; erased: ErasedData }
+    | { kind: 'removed'; gameName: string }
+    | { kind: 'erasedAll'; withSaves: boolean }
+    /** Words already written elsewhere, such as what the PIN dialog says it did. */
+    | { kind: 'said'; text: string }
 
 /** What the library tells the player went wrong, as codes the view words. */
 export type LibraryProblem =
-  | { kind: 'failed'; error: unknown }
-  /**
-   * A file that could not be installed. A profile's file is named as a profile file, not as a broken
-   * game.
-   */
-  | { kind: 'fileFailed'; fileName: string; isProfileFile: boolean; error: unknown }
-  | { kind: 'notASave'; fileName: string }
-  | { kind: 'saveOfGameNotInstalled'; fileName: string; gameName: string }
-  | { kind: 'progressOfGameNotInstalled'; fileName: string; gameName: string }
-  | { kind: 'progressNotWritten'; gameName: string }
-  | { kind: 'cannotOpen'; gameName: string; error: unknown }
+    | { kind: 'failed'; error: unknown }
+    /**
+     * A file that could not be installed. A profile's file is named as a profile file, not as a broken
+     * game.
+     */
+    | { kind: 'fileFailed'; fileName: string; isProfileFile: boolean; error: unknown }
+    | { kind: 'notASave'; fileName: string }
+    | { kind: 'saveOfGameNotInstalled'; fileName: string; gameName: string }
+    | { kind: 'progressOfGameNotInstalled'; fileName: string; gameName: string }
+    | { kind: 'progressNotWritten'; gameName: string }
+    | { kind: 'cannotOpen'; gameName: string; error: unknown }
 
 /** What adding a sample did, told by the sample's card. */
 export type SampleReport =
-  | { kind: 'installed'; sampleId: string; outcome: InstallOutcome }
-  /** The sample's files could not be had, which a new version of Datajack may explain when it runs from a host. */
-  | { kind: 'notLoaded'; sampleId: string; sampleName: string; isOnHost: boolean }
-  | { kind: 'failed'; sampleId: string; error: unknown }
+    | { kind: 'installed'; sampleId: string; outcome: InstallOutcome }
+    /** The sample's files could not be had, which a new version of Datajack may explain when it runs from a host. */
+    | { kind: 'notLoaded'; sampleId: string; sampleName: string; isOnHost: boolean }
+    | { kind: 'failed'; sampleId: string; error: unknown }

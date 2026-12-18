@@ -7,8 +7,8 @@ mkdirSync(outputDirectory, { recursive: true })
 
 /** A desk on its two legs, its left edge at `left`. */
 const desk = left => `<rect x="${left}" y="700" width="400" height="40" fill="#8a6a52"/>`
-  + `<rect x="${left + 20}" y="740" width="20" height="200" fill="#6b5040"/>`
-  + `<rect x="${left + 360}" y="740" width="20" height="200" fill="#6b5040"/>`
+    + `<rect x="${left + 20}" y="740" width="20" height="200" fill="#6b5040"/>`
+    + `<rect x="${left + 360}" y="740" width="20" height="200" fill="#6b5040"/>`
 
 const classroom = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080">
   <defs>

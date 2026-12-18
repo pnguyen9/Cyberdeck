@@ -11,8 +11,8 @@ const PAGE_HOST = 'app'
  */
 export type AppRequest<Route>
     = { kind: 'route'; route: Route; rest: string }
-    | { kind: 'page'; path: string }
-    | { kind: 'none' }
+        | { kind: 'page'; path: string }
+        | { kind: 'none' }
 
 /** Which route or file of the page's folder an address of the page names. Reads nothing on the disk. */
 export function resolveAppRequest<Route extends { prefix: string }>(url: string, pageFolder: string, routes: readonly Route[]): AppRequest<Route> {

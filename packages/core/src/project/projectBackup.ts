@@ -41,17 +41,17 @@ export async function createProjectBackup(
  * code, its parameters filled in.
  */
 export type BackupProblem =
-  /** The archive holds no project folder: it is something else. */
-  | { code: 'notBackup' }
-  | { code: 'missingChapter'; path: string }
-  | { code: 'missingFile'; fileName: string }
-  | { code: 'invalidJson'; path: string }
-  /** `detail` names the faulty field and what it should be. */
-  | { code: 'invalidDocument'; path: string; detail: string }
-  | { code: 'otherFolder' }
-  | { code: 'invalidIdentifier'; identifier: string }
-  | { code: 'otherChapter'; path: string }
-  | { code: 'damagedFile'; fileName: string }
+    /** The archive holds no project folder: it is something else. */
+    | { code: 'notBackup' }
+    | { code: 'missingChapter'; path: string }
+    | { code: 'missingFile'; fileName: string }
+    | { code: 'invalidJson'; path: string }
+    /** `detail` names the faulty field and what it should be. */
+    | { code: 'invalidDocument'; path: string; detail: string }
+    | { code: 'otherFolder' }
+    | { code: 'invalidIdentifier'; identifier: string }
+    | { code: 'otherChapter'; path: string }
+    | { code: 'damagedFile'; fileName: string }
 
 /** A backup refused. Its message names the code, for code and tests; Cyberdeck words the problem. */
 export class BackupError extends Error {

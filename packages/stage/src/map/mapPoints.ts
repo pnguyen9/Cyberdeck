@@ -37,6 +37,6 @@ export function pointValues(save: SaveData, story: PlayableStory, progress: Prog
 export function canPlayFrom(save: SaveData, progress: ProgressData, ignoresLocks: boolean): boolean {
     return (
         ignoresLocks
-    || !isStageLocked({ gameMode: save.stage.game ?? null, noGoingBack: save.stage.locked ?? null }, progress.endingIds.length > 0)
+        || !isStageLocked({ gameMode: save.stage.game ?? null, noGoingBack: save.stage.locked ?? null }, progress.endingIds.length > 0)
     )
 }

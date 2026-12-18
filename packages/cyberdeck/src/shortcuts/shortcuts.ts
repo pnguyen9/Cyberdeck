@@ -111,8 +111,8 @@ export function actionFor(
 ): ShortcutId | null {
     const pressed = chordOf(event)
     const action = SHORTCUT_ACTIONS.find(candidate => (candidate.screen === screen || candidate.screen === 'Everywhere')
-    && map[candidate.id].some(bound => bound.key === pressed.key && bound.alt === pressed.alt
-      && bound.ctrl === pressed.ctrl && (candidate.isFocusMove === true || bound.shift === pressed.shift)))
+        && map[candidate.id].some(bound => bound.key === pressed.key && bound.alt === pressed.alt
+            && bound.ctrl === pressed.ctrl && (candidate.isFocusMove === true || bound.shift === pressed.shift)))
 
     return action?.id ?? null
 }
@@ -199,8 +199,8 @@ function isChord(value: unknown): value is KeyChord {
 
     return (
         typeof fields.key === 'string'
-    && typeof fields.ctrl === 'boolean'
-    && typeof fields.alt === 'boolean'
-    && typeof fields.shift === 'boolean'
+        && typeof fields.ctrl === 'boolean'
+        && typeof fields.alt === 'boolean'
+        && typeof fields.shift === 'boolean'
     )
 }

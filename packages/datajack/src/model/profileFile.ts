@@ -91,25 +91,25 @@ export interface ProfileToWrite extends ProfileData {
  * language.
  */
 export type ProfileFileProblem =
-  | { code: 'notProfile' }
-  /** A game's archive, chosen as a profile file. */
-  | { code: 'isGame' }
-  | { code: 'newerFormat' }
-  | { code: 'damaged' }
-  /** A game of the file cannot be installed: `error` says why, as installing it would. */
-  | { code: 'game'; gameName: string; error: unknown }
-  /** The profile would make a file larger than importing reads. */
-  | { code: 'tooLarge'; maximumSize: number }
-  /**
-   * While importing, a save or a progress could not be written. The storage may be full or refused,
-   * or the disk may have failed.
-   */
-  | { code: 'saveNotWritten'; gameName: string; slot: string }
-  | { code: 'progressNotWritten'; gameName: string }
-  /** While importing, the profile's settings, look or language could not be kept in the page's storage. */
-  | { code: 'settingsNotWritten' }
-  /** While importing, the profile's PIN could not be kept in the page's storage. */
-  | { code: 'pinNotWritten' }
+    | { code: 'notProfile' }
+    /** A game's archive, chosen as a profile file. */
+    | { code: 'isGame' }
+    | { code: 'newerFormat' }
+    | { code: 'damaged' }
+    /** A game of the file cannot be installed: `error` says why, as installing it would. */
+    | { code: 'game'; gameName: string; error: unknown }
+    /** The profile would make a file larger than importing reads. */
+    | { code: 'tooLarge'; maximumSize: number }
+    /**
+     * While importing, a save or a progress could not be written. The storage may be full or refused,
+     * or the disk may have failed.
+     */
+    | { code: 'saveNotWritten'; gameName: string; slot: string }
+    | { code: 'progressNotWritten'; gameName: string }
+    /** While importing, the profile's settings, look or language could not be kept in the page's storage. */
+    | { code: 'settingsNotWritten' }
+    /** While importing, the profile's PIN could not be kept in the page's storage. */
+    | { code: 'pinNotWritten' }
 
 export class ProfileFileError extends Error {
     constructor(readonly problem: ProfileFileProblem) {
@@ -221,10 +221,10 @@ async function validDescription(entries: readonly ZipEntry[]): Promise<ProfileDe
 
     if (
         fields.profileFormat !== PROFILE_FORMAT
-    || typeof profile?.id !== 'string'
-    || !isPlainIdentifier(profile.id)
-    || typeof profile.name !== 'string'
-    || !Array.isArray(fields.games)
+        || typeof profile?.id !== 'string'
+        || !isPlainIdentifier(profile.id)
+        || typeof profile.name !== 'string'
+        || !Array.isArray(fields.games)
     ) {
         throw new ProfileFileError({ code: 'damaged' })
     }

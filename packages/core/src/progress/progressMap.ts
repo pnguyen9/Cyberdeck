@@ -14,21 +14,21 @@ import { required } from '../shared/required'
  * not taken yet are listed on their point, without saying where they lead.
  */
 export type MapNode =
-  | {
-      type: 'point'
-      key: string
-      column: number
-      row: number
-      point: ProgressPoint
-      chapterTitle: string | null
-      decisionName: string
-      /**
-       * `offeredIn`, on a map explored for the author: the state of a path offering an option the
-       * point's own state does not, to play it from there.
-       */
-      options: { optionId: string; text: string; next: string | null; isTaken: boolean; offeredIn: SaveData | null }[]
-  }
-  | { type: 'end'; key: string; column: number; row: number; endingName: string | null }
+    | {
+        type: 'point'
+        key: string
+        column: number
+        row: number
+        point: ProgressPoint
+        chapterTitle: string | null
+        decisionName: string
+        /**
+         * `offeredIn`, on a map explored for the author: the state of a path offering an option the
+         * point's own state does not, to play it from there.
+         */
+        options: { optionId: string; text: string; next: string | null; isTaken: boolean; offeredIn: SaveData | null }[]
+    }
+    | { type: 'end'; key: string; column: number; row: number; endingName: string | null }
 
 /**
  * A line of the map, from an option taken to where it led.
@@ -185,7 +185,7 @@ export function layOutProgressMap(progress: ProgressData, story: PlayableStory):
                     }
                     const taken =
                         point.taken.find(candidate => candidate.optionId === option.id && candidate.next !== null)
-            ?? point.taken.find(candidate => candidate.optionId === option.id)
+                        ?? point.taken.find(candidate => candidate.optionId === option.id)
                     const offeredIn = point.offeredIn?.[option.id]
 
                     return {

@@ -145,11 +145,11 @@ export function useGameScreens(dependencies: GameScreensDependencies) {
      */
     const isGameShown = computed(() =>
         saveStore() !== null
-      && playing.value !== null
-      && mapShown.value === null
-      && !settingsShown.value
-      && !gameSettingsShown.value
-      && galleryShown.value === null)
+        && playing.value !== null
+        && mapShown.value === null
+        && !settingsShown.value
+        && !gameSettingsShown.value
+        && galleryShown.value === null)
     const isLandscapeDismissed = computed(() => playing.value !== null && landscapeDismissedFor.value.has(playing.value.story.project.id))
 
     function dismissLandscape() {

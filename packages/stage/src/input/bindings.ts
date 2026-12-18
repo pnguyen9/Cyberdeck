@@ -4,21 +4,21 @@ import { codePrinting, printedOn, type KeyboardLayout } from './keyboardLayout'
 
 /** What the player can do with an input. */
 export type PlayerAction =
-  | 'advance'
-  | 'back'
-  | 'log'
-  | 'journal'
-  | 'save'
-  | 'load'
-  | 'skip'
-  | 'auto'
-  | 'map'
-  | 'foldMenu'
-  | 'hideText'
-  | 'settings'
-  | 'fullscreen'
-  | 'leave'
-  | 'markTile'
+    | 'advance'
+    | 'back'
+    | 'log'
+    | 'journal'
+    | 'save'
+    | 'load'
+    | 'skip'
+    | 'auto'
+    | 'map'
+    | 'foldMenu'
+    | 'hideText'
+    | 'settings'
+    | 'fullscreen'
+    | 'leave'
+    | 'markTile'
 
 /**
  * Actions of a grid that marks, `marking Flag`, done on its tiles alone: their inputs may be the
@@ -32,9 +32,9 @@ const isGridAction = (action: PlayerAction) => GRID_ACTIONS.includes(action)
  * so that a binding means the same key on AZERTY and QWERTY keyboards.
  */
 export type InputBinding =
-  | { type: 'key'; code: string }
-  | { type: 'mouseButton'; button: number }
-  | { type: 'wheel'; direction: 'up' | 'down' }
+    | { type: 'key'; code: string }
+    | { type: 'mouseButton'; button: number }
+    | { type: 'wheel'; direction: 'up' | 'down' }
 
 export type Bindings = Readonly<Record<PlayerAction, readonly InputBinding[]>>
 
@@ -211,7 +211,7 @@ export function actionOf(bindings: Bindings, input: InputBinding, action: Player
 }
 
 const MOUSE_BUTTON_NAMES = Object.fromEntries(Object.entries(MOUSE_BUTTON).map(([name, button]) => [button, name])) as
-  Readonly<Record<number, keyof typeof MOUSE_BUTTON>>
+    Readonly<Record<number, keyof typeof MOUSE_BUTTON>>
 
 /**
  * An input as players call it, in their language. A key is named by what it prints on the player's
@@ -225,8 +225,8 @@ export function describeInput(input: InputBinding, locale: Locale, layout: Keybo
             const keypadKey = /^Numpad(.+)$/.exec(input.code)?.[1]
 
             return names.keys[input.code]
-        ?? printedOn(layout, input.code)?.replace(/^[a-z]$/, letter => letter.toUpperCase())
-        ?? (keypadKey === undefined ? input.code.replace(/^(Key|Digit)/, '') : names.keypadKey(names.keypadSymbols[keypadKey] ?? keypadKey))
+                ?? printedOn(layout, input.code)?.replace(/^[a-z]$/, letter => letter.toUpperCase())
+                ?? (keypadKey === undefined ? input.code.replace(/^(Key|Digit)/, '') : names.keypadKey(names.keypadSymbols[keypadKey] ?? keypadKey))
         }
         case 'mouseButton': {
             const buttonName = MOUSE_BUTTON_NAMES[input.button]

@@ -35,8 +35,8 @@ export function classifyTouch({ dx, dy, durationMs }: TouchTrace): TouchGesture 
         return durationMs >= LONG_PRESS_MILLISECONDS ? 'longPress' : 'tap'
     }
     const isSwipe = Math.abs(dx) >= SWIPE_MIN_DISTANCE_PIXELS
-    && Math.abs(dy) <= Math.abs(dx) * SWIPE_MAX_SLOPE
-    && durationMs <= SWIPE_MAX_MILLISECONDS
+        && Math.abs(dy) <= Math.abs(dx) * SWIPE_MAX_SLOPE
+        && durationMs <= SWIPE_MAX_MILLISECONDS
 
     if (!isSwipe) {
         return 'none'

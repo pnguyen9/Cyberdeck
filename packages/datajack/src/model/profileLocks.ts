@@ -22,10 +22,10 @@ export interface CarriedLock {
 }
 
 export type PinCheck =
-  | { outcome: 'right' }
-  | { outcome: 'wrong'; triesLeft: number }
-  /** Too many wrong PINs: none is even read until then. */
-  | { outcome: 'wait'; until: number }
+    | { outcome: 'right' }
+    | { outcome: 'wrong'; triesLeft: number }
+    /** Too many wrong PINs: none is even read until then. */
+    | { outcome: 'wait'; until: number }
 
 export interface ProfileLocks {
     isLocked: (profileId: string) => boolean

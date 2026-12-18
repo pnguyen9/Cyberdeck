@@ -44,14 +44,14 @@ const ALL_ANIMATIONS = new Set<string>([...ANIMATIONS_BY_DIRECTIVE.enter, ...ANI
  * mistakes.
  */
 type ArgumentWord =
-  | { type: 'position'; position: PositionWord }
-  | { type: 'facing'; facing: Facing }
-  | { type: 'depth'; depth: Depth }
-  | { type: 'animation'; kind: AnimationKind }
-  | { type: 'duration'; durationMs: number }
-  | { type: 'wait' }
-  | { type: 'invalid' }
-  | { type: 'other'; word: string }
+    | { type: 'position'; position: PositionWord }
+    | { type: 'facing'; facing: Facing }
+    | { type: 'depth'; depth: Depth }
+    | { type: 'animation'; kind: AnimationKind }
+    | { type: 'duration'; durationMs: number }
+    | { type: 'wait' }
+    | { type: 'invalid' }
+    | { type: 'other'; word: string }
 
 function classifyWord(word: string, vocabulary: StageVocabulary): ArgumentWord {
     const lowerCaseWord = word.toLowerCase()

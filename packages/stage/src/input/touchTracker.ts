@@ -119,8 +119,8 @@ export function createTouchTracker(handlers: {
         onPointerMove(event: PointerEvent) {
             if (
                 touch?.pointerId === event.pointerId
-        && longPressTimer !== undefined
-        && !staysInPlace(event.clientX - touch.x, event.clientY - touch.y)
+                && longPressTimer !== undefined
+                && !staysInPlace(event.clientX - touch.x, event.clientY - touch.y)
             ) {
                 longPressTimer.cancel()
                 longPressTimer = undefined

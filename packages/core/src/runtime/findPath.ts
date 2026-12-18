@@ -52,8 +52,8 @@ export function findPathTo(
             for (
                 let step = runtime.snapshot.step;
                 budget-- > 0
-        && (step.type === 'page' || step.type === 'ask' || step.type === 'askNumber' || step.type === 'grid')
-        && nodeIdOf(step) !== nodeId;
+                && (step.type === 'page' || step.type === 'ask' || step.type === 'askNumber' || step.type === 'grid')
+                && nodeIdOf(step) !== nodeId;
                 step = runtime.snapshot.step
             ) {
                 if (step.type === 'page') {

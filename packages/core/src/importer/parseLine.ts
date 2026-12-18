@@ -34,8 +34,8 @@ const DIALOGUE_DASH = /^[-‐‑‒–—―•]\s+/u
 const SPEAKER_PREFIX = /^(\p{Lu}[\p{L}\p{M}'’.-]*(?: \p{Lu}[\p{L}\p{M}'’.-]*){0,2}|\?{2,}|\{[\p{L}\p{N}_-]+\})[   ]?:(?:[   ]+|$)/u
 
 type Token =
-  | { type: 'text'; value: string }
-  | { type: 'directive'; directive: Directive }
+    | { type: 'text'; value: string }
+    | { type: 'directive'; directive: Directive }
 
 /**
  * Reads one paragraph: who speaks, what is displayed, and which directives apply before the page

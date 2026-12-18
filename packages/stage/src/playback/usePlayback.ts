@@ -147,11 +147,11 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
     const canGoBackNow = computed(() => canGoBack.value && !isGameLocked.value)
     const isHudShown = computed(() =>
         !dependencies.isTextHidden()
-      && !dependencies.isPanelOpen()
-      && snapshot.value.step.type !== 'end'
-      && stoppedBy.value === null
-      && titleCard.value === null
-      && !dependencies.isVideoPlaying())
+        && !dependencies.isPanelOpen()
+        && snapshot.value.step.type !== 'end'
+        && stoppedBy.value === null
+        && titleCard.value === null
+        && !dependencies.isVideoPlaying())
     const typing = useTyping({
         runtime,
         scheduler,

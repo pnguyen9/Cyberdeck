@@ -22,8 +22,8 @@ import type { StoryboardBoard } from './useStoryboardBoard'
 
 /** The storyboard's messages that word editing: what is saved, and what is asked before changes are left. */
 export type StoryboardEditingMessages = Pick<
-  typeof storyboardMessages.en,
-  'pagesAdded' | 'pageSaved' | 'cardGone' | 'closeWithoutSaving' | 'unsavedText' | 'unsavedPage' | 'newPages' | 'edit'
+    typeof storyboardMessages.en,
+    'pagesAdded' | 'pageSaved' | 'cardGone' | 'closeWithoutSaving' | 'unsavedText' | 'unsavedPage' | 'newPages' | 'edit'
 >
 
 export interface StoryboardEditingDependencies
@@ -84,8 +84,8 @@ export function useStoryboardEditing(dependencies: StoryboardEditingDependencies
         editPreview.value?.result.chapters.flatMap(written => flattenNodes(written.nodes)).filter(node => node.type === 'page').length ?? 0)
     const canSaveEdit = computed(() =>
         editPreview.value !== null
-      && !editPreview.value.hasErrors
-      && (editing.value?.target.type === 'replace' || editing.value?.text.trim() !== ''))
+        && !editPreview.value.hasErrors
+        && (editing.value?.target.type === 'replace' || editing.value?.text.trim() !== ''))
 
     const textOf = (nodes: readonly StoredNode[]) => nodesText(project.value, nodes, scenes.value, language.value)
     const focusEditorSoon = () => void nextTick(() => screen.focusEditor())

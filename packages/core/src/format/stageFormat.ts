@@ -89,12 +89,12 @@ export const DEFAULT_POSITION_PRESETS: readonly PositionPreset[] = [
 ]
 
 export type AnimationKind =
-  | 'instant'
-  | 'fade'
-  | 'slide-from-left'
-  | 'slide-from-right'
-  | 'slide-to-left'
-  | 'slide-to-right'
+    | 'instant'
+    | 'fade'
+    | 'slide-from-left'
+    | 'slide-from-right'
+    | 'slide-to-left'
+    | 'slide-to-right'
 
 /** How a character enters, leaves or moves. Null fields take the project default, so that changing a default changes every scene. */
 export interface AnimationSpec {
@@ -118,9 +118,9 @@ export const DEFAULT_STAGE_DEFAULTS: StageDefaults = {
 
 /** Where a character stands: chosen by the player (`auto`), a preset, or an exact percentage of the stage width. */
 export type Placement =
-  | { type: 'auto' }
-  | { type: 'preset'; presetId: string }
-  | { type: 'exact'; x: number }
+    | { type: 'auto' }
+    | { type: 'preset'; presetId: string }
+    | { type: 'exact'; x: number }
 
 export interface Background {
     id: string
@@ -192,74 +192,74 @@ export type TintName = 'sepia' | 'night' | 'grey'
 
 /** What a page or a stage node does to the stage, by identifier. Null durations take the player's defaults. */
 export type StageCommand =
-  /**
-   * `from` is the decision whose value names the background, as in `[bg: {Place}]`. `backgroundId`
-   * is then the background of its first value. Since 2.1.
-   */
-  | { type: 'background'; backgroundId: string; from?: string }
-  /**
-   * Announces how the next background appears: `fade`, through `black` or `white`. Players treat
-   * names they do not know as a cut.
-   */
-  | { type: 'transition'; name: string; durationMs: number | null }
-  /** Null stops the music. */
-  | { type: 'music'; musicId: string | null }
-  /** Played once, over the music. It changes nothing on stage. */
-  | { type: 'sound'; soundId: string }
-  /** A line spoken, one of the project's sounds: played like a sound, but stopped as the player moves on. Since 1.3. */
-  | { type: 'voice'; soundId: string }
-  /** Played over the whole screen. The text waits until it ends or the player skips it. Since 1.3. */
-  | { type: 'video'; videoId: string }
-  /** Played once, like a sound: the stage trembles, or a colour flashes over it. */
-  | { type: 'shake'; strength: ShakeStrength; durationMs: number | null }
-  | { type: 'flash'; color: FlashColor; durationMs: number | null }
-  /**
-   * The screen covered with a colour (`out`) or uncovered (`in`). The text waits for the fade.
-   * Since 1.1.
-   */
-  | { type: 'fade'; direction: 'out' | 'in'; color: FadeColor; durationMs: number | null }
-  /** Holds until changed. Null removes it. Since 1.1. */
-  | { type: 'tint'; tint: TintName | null }
-  /**
-   * What players read when the game runs out of the chapters installed, until another one says
-   * otherwise. Null for the default text.
-   */
-  | { type: 'continued'; text: string | null }
-  /**
-   * A part played as a game, until turned off. The player cannot go back, save or load, and the map
-   * shows no points for it. With `untilEnding`, the lock lifts once the player has reached an ending
-   * of the game. Since 3.2.
-   */
-  | { type: 'gameMode'; on: boolean; untilEnding?: true }
-  /** A part played forward only: no going back, saving or loading, the map recorded as usual. Since 3.2. */
-  | { type: 'noGoingBack'; on: boolean; untilEnding?: true }
-  /** Text in a box at the bottom, or over the whole screen, pages piling up until cleared. Since 1.1. */
-  | { type: 'textMode'; mode: 'box' | 'full' }
-  /** Starts a new screen of full-screen text. Since 1.1. */
-  | { type: 'clear' }
-  /** Shown over the whole stage until another one, or null to take it away. Since 1.1. */
-  | { type: 'illustration'; illustrationId: string | null; from?: string }
-  /**
-   * When `facing` is null, the player turns the character towards the middle of the stage. When
-   * `depth` is null, the character stands at the middle depth.
-   */
-  | {
-      type: 'enter'
-      characterId: string
-      expressionId: string
-      placement: Placement
-      facing: Facing | null
-      depth: Depth | null
-      animation: AnimationSpec
-      from?: string
-  }
-  | { type: 'exit'; characterId: string; animation: AnimationSpec }
-  /** A null placement or depth keeps the current one. At least one of them is given. */
-  | { type: 'move'; characterId: string; placement: Placement | null; depth: Depth | null; animation: AnimationSpec }
-  /** `turn`: the picture turns over to the new one, as a card does, holding the text if `wait`. Since 3.1. */
-  | { type: 'expression'; characterId: string; expressionId: string; from?: string; turn?: PictureTurn }
-  /** Pauses the typewriter, and holds the tags written after it until it is over. */
-  | { type: 'wait'; seconds: number }
+    /**
+     * `from` is the decision whose value names the background, as in `[bg: {Place}]`. `backgroundId`
+     * is then the background of its first value. Since 2.1.
+     */
+    | { type: 'background'; backgroundId: string; from?: string }
+    /**
+     * Announces how the next background appears: `fade`, through `black` or `white`. Players treat
+     * names they do not know as a cut.
+     */
+    | { type: 'transition'; name: string; durationMs: number | null }
+    /** Null stops the music. */
+    | { type: 'music'; musicId: string | null }
+    /** Played once, over the music. It changes nothing on stage. */
+    | { type: 'sound'; soundId: string }
+    /** A line spoken, one of the project's sounds: played like a sound, but stopped as the player moves on. Since 1.3. */
+    | { type: 'voice'; soundId: string }
+    /** Played over the whole screen. The text waits until it ends or the player skips it. Since 1.3. */
+    | { type: 'video'; videoId: string }
+    /** Played once, like a sound: the stage trembles, or a colour flashes over it. */
+    | { type: 'shake'; strength: ShakeStrength; durationMs: number | null }
+    | { type: 'flash'; color: FlashColor; durationMs: number | null }
+    /**
+     * The screen covered with a colour (`out`) or uncovered (`in`). The text waits for the fade.
+     * Since 1.1.
+     */
+    | { type: 'fade'; direction: 'out' | 'in'; color: FadeColor; durationMs: number | null }
+    /** Holds until changed. Null removes it. Since 1.1. */
+    | { type: 'tint'; tint: TintName | null }
+    /**
+     * What players read when the game runs out of the chapters installed, until another one says
+     * otherwise. Null for the default text.
+     */
+    | { type: 'continued'; text: string | null }
+    /**
+     * A part played as a game, until turned off. The player cannot go back, save or load, and the map
+     * shows no points for it. With `untilEnding`, the lock lifts once the player has reached an ending
+     * of the game. Since 3.2.
+     */
+    | { type: 'gameMode'; on: boolean; untilEnding?: true }
+    /** A part played forward only: no going back, saving or loading, the map recorded as usual. Since 3.2. */
+    | { type: 'noGoingBack'; on: boolean; untilEnding?: true }
+    /** Text in a box at the bottom, or over the whole screen, pages piling up until cleared. Since 1.1. */
+    | { type: 'textMode'; mode: 'box' | 'full' }
+    /** Starts a new screen of full-screen text. Since 1.1. */
+    | { type: 'clear' }
+    /** Shown over the whole stage until another one, or null to take it away. Since 1.1. */
+    | { type: 'illustration'; illustrationId: string | null; from?: string }
+    /**
+     * When `facing` is null, the player turns the character towards the middle of the stage. When
+     * `depth` is null, the character stands at the middle depth.
+     */
+    | {
+        type: 'enter'
+        characterId: string
+        expressionId: string
+        placement: Placement
+        facing: Facing | null
+        depth: Depth | null
+        animation: AnimationSpec
+        from?: string
+    }
+    | { type: 'exit'; characterId: string; animation: AnimationSpec }
+    /** A null placement or depth keeps the current one. At least one of them is given. */
+    | { type: 'move'; characterId: string; placement: Placement | null; depth: Depth | null; animation: AnimationSpec }
+    /** `turn`: the picture turns over to the new one, as a card does, holding the text if `wait`. Since 3.1. */
+    | { type: 'expression'; characterId: string; expressionId: string; from?: string; turn?: PictureTurn }
+    /** Pauses the typewriter, and holds the tags written after it until it is over. */
+    | { type: 'wait'; seconds: number }
 
 /** A command written after some text: it runs when the typewriter reaches `offset` in the page text. */
 export type InlineStageCommand = StageCommand & { offset: number }

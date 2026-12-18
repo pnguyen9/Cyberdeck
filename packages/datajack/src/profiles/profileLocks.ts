@@ -130,7 +130,7 @@ export function createProfileLocks(getStorage: () => Storage, { now, hasher, ite
 
             // A salt or hash of another shape would make a profile no PIN opens, nor lets remove.
             if (!isStoredLock(kept) || !Number.isInteger(kept.iterations) || kept.iterations > MAXIMUM_ITERATIONS
-        || !isBase64Of(kept.salt, SALT_LENGTH) || !isBase64Of(kept.hash, HASH_LENGTH)) {
+                || !isBase64Of(kept.salt, SALT_LENGTH) || !isBase64Of(kept.hash, HASH_LENGTH)) {
                 return false
             }
             write(profileId, kept)
@@ -165,5 +165,5 @@ function isStoredLock(value: unknown): value is StoredLock {
     const lock = value as Record<string, unknown>
 
     return typeof lock.salt === 'string' && typeof lock.hash === 'string' && typeof lock.iterations === 'number' && lock.iterations > 0
-    && typeof lock.failures === 'number' && typeof lock.waitUntil === 'number'
+        && typeof lock.failures === 'number' && typeof lock.waitUntil === 'number'
 }

@@ -18,13 +18,13 @@ import { required } from '../shared/required'
  * Each entry tells where nodes dropped right after it go: its `slot`.
  */
 export type StoryboardEntry =
-  | { type: 'card'; id: string; node: StoredPage | StoredChoice; number: string; branch: string; slot: DropSlot }
-  | { type: 'marker'; id: string; node: MarkerNode; text: string; branch: string; slot: DropSlot }
-  | { type: 'conditionStart'; id: string; node: StoredConditionNode; text: string; branch: string; slot: DropSlot }
-  | { type: 'branchStart'; id: string; node: StoredConditionNode; branchIndex: number; text: string; branch: string; slot: DropSlot }
-  | { type: 'conditionEnd'; id: string; node: StoredConditionNode; branch: string; slot: DropSlot }
-  | { type: 'loopStart'; id: string; node: StoredLoop; branch: string; slot: DropSlot }
-  | { type: 'loopEnd'; id: string; node: StoredLoop; branch: string; slot: DropSlot }
+    | { type: 'card'; id: string; node: StoredPage | StoredChoice; number: string; branch: string; slot: DropSlot }
+    | { type: 'marker'; id: string; node: MarkerNode; text: string; branch: string; slot: DropSlot }
+    | { type: 'conditionStart'; id: string; node: StoredConditionNode; text: string; branch: string; slot: DropSlot }
+    | { type: 'branchStart'; id: string; node: StoredConditionNode; branchIndex: number; text: string; branch: string; slot: DropSlot }
+    | { type: 'conditionEnd'; id: string; node: StoredConditionNode; branch: string; slot: DropSlot }
+    | { type: 'loopStart'; id: string; node: StoredLoop; branch: string; slot: DropSlot }
+    | { type: 'loopEnd'; id: string; node: StoredLoop; branch: string; slot: DropSlot }
 
 /** A position in a list of nodes: the chapter's own (`containerId` null) or a branch's. */
 export interface DropSlot {
@@ -188,7 +188,7 @@ export function moveBranch(chapter: ChapterDocument, conditionId: string, branch
     }
     const branches = [...node.branches]
 
-  ;[branches[from], branches[to]] = [required(branches[to]), required(branches[from])]
+    ;[branches[from], branches[to]] = [required(branches[to]), required(branches[from])]
     return replaceNode(chapter, conditionId, [{ ...node, branches }], now)
 }
 

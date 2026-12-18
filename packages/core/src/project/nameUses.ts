@@ -18,7 +18,7 @@ export type NameKind = 'decision' | 'counter' | 'memory' | 'ending' | 'style' | 
  * A decision or a counter may also be shown by a text, `{Mood}`.
  */
 export type UseRole =
-  'declared' | 'chosen' | 'set' | 'unset' | 'changed' | 'tested' | 'shown' | 'remembered' | 'forgotten' | 'reached' | 'used' | 'played'
+    'declared' | 'chosen' | 'set' | 'unset' | 'changed' | 'tested' | 'shown' | 'remembered' | 'forgotten' | 'reached' | 'used' | 'played'
 
 export interface NameUse {
     role: UseRole

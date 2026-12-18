@@ -200,7 +200,7 @@ export function exploreStory(
     const nodes = story.chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes))
     const isMissing = (node: (typeof nodes)[number]) =>
         (node.type === 'ending' && !endingIds.includes(node.endingId))
-    || (node.type === 'choice' && !gameChoiceIds.has(node.id) && ![...points.values()].some(point => point.choiceId === node.id))
+        || (node.type === 'choice' && !gameChoiceIds.has(node.id) && ![...points.values()].some(point => point.choiceId === node.id))
     const searchEndsAt = now() + SEARCH_MILLISECONDS
 
     for (const target of nodes) {

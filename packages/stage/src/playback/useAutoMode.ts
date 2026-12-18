@@ -69,11 +69,11 @@ export function useAutoMode(dependencies: AutoModeDependencies): Ref<boolean> {
 
             if (
                 !dependencies.isTypingComplete()
-        || dependencies.isVoicePlaying()
-        || dependencies.isVideoPlaying()
-        || dependencies.isPanelOpen()
-        || dependencies.isTitleCardShown()
-        || dependencies.isTextHidden()
+                || dependencies.isVoicePlaying()
+                || dependencies.isVideoPlaying()
+                || dependencies.isPanelOpen()
+                || dependencies.isTitleCardShown()
+                || dependencies.isTextHidden()
             ) {
                 return
             }

@@ -49,18 +49,18 @@ export function styleClassName(styleName: string): string {
 }
 
 export type LeftOutReason =
-  | { code: 'keyframesName' }
-  | { code: 'keyframeStep' }
-  | { code: 'classNamesOnly' }
-  | { code: 'notARule' }
-  | { code: 'braceNotClosed' }
-  | { code: 'nameAndValue' }
-  | { code: 'notHowTextLooks' }
-  | { code: 'loadsOrComputes' }
-  | { code: 'inlineOnly' }
-  | { code: 'fontSize'; maximum: number }
-  | { code: 'spacingUnit'; property: string }
-  | { code: 'edgeSize'; edge: 'borders' | 'padding'; maximum: number }
+    | { code: 'keyframesName' }
+    | { code: 'keyframeStep' }
+    | { code: 'classNamesOnly' }
+    | { code: 'notARule' }
+    | { code: 'braceNotClosed' }
+    | { code: 'nameAndValue' }
+    | { code: 'notHowTextLooks' }
+    | { code: 'loadsOrComputes' }
+    | { code: 'inlineOnly' }
+    | { code: 'fontSize'; maximum: number }
+    | { code: 'spacingUnit'; property: string }
+    | { code: 'edgeSize'; edge: 'borders' | 'padding'; maximum: number }
 
 export interface LeftOut {
     text: string
@@ -246,8 +246,8 @@ function reasonToLeaveOut(property: string, value: string): LeftOutReason | null
 
     if (
         FORBIDDEN_IN_VALUES.test(value)
-    || /[{}]|\/\*|src\s*\(/i.test(value)
-    || (quotes > 0 && (property !== 'font-family' || quotes % 2 !== 0))
+        || /[{}]|\/\*|src\s*\(/i.test(value)
+        || (quotes > 0 && (property !== 'font-family' || quotes % 2 !== 0))
     ) {
         return { code: 'loadsOrComputes' }
     }

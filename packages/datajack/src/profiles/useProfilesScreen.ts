@@ -74,8 +74,8 @@ export interface ExportedFile {
  * the name the player confirms: the file's, or a free one when another profile has it.
  */
 export type Importing =
-  | { step: 'reading' }
-  | { step: 'name'; contents: ProfileContents; fileName: string; taken: { name: string; freeName: string } | null }
+    | { step: 'reading' }
+    | { step: 'name'; contents: ProfileContents; fileName: string; taken: { name: string; freeName: string } | null }
 
 /** What removing the profile asks: where its saves go, and to export it first. */
 function removeQuestionOf(profile: Profile, words: typeof profileMessages.en): string {

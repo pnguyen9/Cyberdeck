@@ -260,10 +260,10 @@ export function firstWholeCard(map: ProgressMap, layout: MapLayout, view: MapVie
 
         return (
             position !== undefined
-      && position.x >= view.left
-      && position.x + CARD_WIDTH <= view.left + view.width
-      && position.y >= view.top
-      && position.y + cardHeight(node) <= view.top + view.height
+            && position.x >= view.left
+            && position.x + CARD_WIDTH <= view.left + view.width
+            && position.y >= view.top
+            && position.y + cardHeight(node) <= view.top + view.height
         )
     })
 

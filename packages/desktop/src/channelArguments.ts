@@ -10,5 +10,5 @@ export function areChannelArguments(parameters: readonly unknown[], handlerLengt
 
 function isPlainArgument(value: unknown): boolean {
     return typeof value === 'string' || value === null || value instanceof Uint8Array
-    || (Array.isArray(value) && value.every(item => typeof item === 'string'))
+        || (Array.isArray(value) && value.every(item => typeof item === 'string'))
 }

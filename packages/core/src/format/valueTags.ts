@@ -17,7 +17,7 @@ type ValueCommand = Extract<StageCommand, { type: 'enter' | 'expression' | 'back
 
 function isValueCommand(command: StageCommand): command is ValueCommand & { from: string } {
     return (command.type === 'enter' || command.type === 'expression' || command.type === 'background' || command.type === 'illustration')
-    && command.from !== undefined
+        && command.from !== undefined
 }
 
 /** The decision whose value names the picture a command shows. Null for a picture named as such. */

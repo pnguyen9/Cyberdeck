@@ -76,11 +76,11 @@ export default async function check(page, { url }) {
             ? null
             : [...seen].find(([number, animal]) => number !== open && animal === seen.get(open) && !done.has(number))?.[0]
         const hasUnmatchedPartner = ([number, animal]) => !done.has(number)
-      && [...seen].some(([other, otherAnimal]) => other !== number && otherAnimal === animal && !done.has(other))
+            && [...seen].some(([other, otherAnimal]) => other !== number && otherAnimal === animal && !done.has(other))
         const knownPair = open !== null ? null : [...seen].find(hasUnmatchedPartner)
         const target = partner
-      ?? knownPair?.[0]
-      ?? [...Array(16).keys()].map(index => index + 1).find(number => !seen.has(number) && !done.has(number))
+            ?? knownPair?.[0]
+            ?? [...Array(16).keys()].map(index => index + 1).find(number => !seen.has(number) && !done.has(number))
 
         await pick(page, target)
         const shown = await tiles(page)

@@ -2,21 +2,21 @@ import type { StoredAsk, StoredAskNumber, StoredChoice, StoredGrid, StoredPage }
 import type { StageState } from './stageState'
 
 export type PlayerStep =
-  | { type: 'page'; page: StoredPage }
-  /** The choice as offered: only the options whose condition holds. */
-  | { type: 'choice'; choice: StoredChoice }
-  /** The player is asked for a name. */
-  | { type: 'ask'; ask: StoredAsk }
-  /**
-   * The player is asked for a number for a counter. The bounds are in that counter's units and are
-   * worked out as it is asked: a bound naming another counter is what that counter holds then. A null
-   * bound means none. The number proposed is kept within the bounds too.
-   */
-  | { type: 'askNumber'; ask: StoredAskNumber; minimum: number | null; maximum: number | null; proposed: number }
-  /** A grid of picture buttons, each place with what its list holds there. */
-  | { type: 'grid'; grid: StoredGrid; items: readonly string[] }
-  /** The end of the story, or of this path when an `[ending: …]` was reached. */
-  | { type: 'end'; endingId: string | null }
+    | { type: 'page'; page: StoredPage }
+    /** The choice as offered: only the options whose condition holds. */
+    | { type: 'choice'; choice: StoredChoice }
+    /** The player is asked for a name. */
+    | { type: 'ask'; ask: StoredAsk }
+    /**
+     * The player is asked for a number for a counter. The bounds are in that counter's units and are
+     * worked out as it is asked: a bound naming another counter is what that counter holds then. A null
+     * bound means none. The number proposed is kept within the bounds too.
+     */
+    | { type: 'askNumber'; ask: StoredAskNumber; minimum: number | null; maximum: number | null; proposed: number }
+    /** A grid of picture buttons, each place with what its list holds there. */
+    | { type: 'grid'; grid: StoredGrid; items: readonly string[] }
+    /** The end of the story, or of this path when an `[ending: …]` was reached. */
+    | { type: 'end'; endingId: string | null }
 
 /** Values held by each decision, by identifier. A decision nobody made yet is absent. */
 export type DecisionState = Readonly<Record<string, readonly string[]>>

@@ -36,23 +36,23 @@ import type { StoryWords } from './storyWords'
 
 /** The nodes the storyboard shows as markers between cards, with the text each marker reads. */
 export type MarkerNode =
-  | StoredStage
-  | StoredSet
-  | StoredCount
-  | StoredDraw
-  | StoredCopy
-  | StoredListChange
-  | StoredTake
-  | StoredGrid
-  | StoredAsk
-  | StoredAskNumber
-  | StoredGauge
-  | StoredUnset
-  | StoredDefinition
-  | StoredEnding
-  | StoredRemember
-  | StoredBreak
-  | StoredPlay
+    | StoredStage
+    | StoredSet
+    | StoredCount
+    | StoredDraw
+    | StoredCopy
+    | StoredListChange
+    | StoredTake
+    | StoredGrid
+    | StoredAsk
+    | StoredAskNumber
+    | StoredGauge
+    | StoredUnset
+    | StoredDefinition
+    | StoredEnding
+    | StoredRemember
+    | StoredBreak
+    | StoredPlay
 
 /** What a marker's text reads beside its node. */
 export interface MarkerContext {

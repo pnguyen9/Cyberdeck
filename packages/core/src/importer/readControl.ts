@@ -220,8 +220,8 @@ export function readAskNumber(
 
 /** A gauge as written, or what is wrong with it: the maximum, a word not understood, or anything else. */
 export type GaugeReading =
-  | { gauge: Omit<GaugeNode, 'type' | 'sourceLine'> }
-  | { problem: 'gaugeMaximum' | 'gaugeWord' | 'invalidGauge'; subject: string }
+    | { gauge: Omit<GaugeNode, 'type' | 'sourceLine'> }
+    | { problem: 'gaugeMaximum' | 'gaugeWord' | 'invalidGauge'; subject: string }
 
 /**
  * `HP / {MaxHP} top right red numbers = {Name}`: a counter shown as a bar, out of a number or of what

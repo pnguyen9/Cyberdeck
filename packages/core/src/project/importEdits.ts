@@ -31,9 +31,9 @@ export interface ImportPreview {
  * of a chapter, edited outside Cyberdeck after a text export for instance.
  */
 export type ImportTarget =
-  | { type: 'newChapters' }
-  | { type: 'endOfChapter'; chapterId: string }
-  | { type: 'replaceChapter'; chapterId: string }
+    | { type: 'newChapters' }
+    | { type: 'endOfChapter'; chapterId: string }
+    | { type: 'replaceChapter'; chapterId: string }
 
 export interface AppliedImport {
     project: ProjectDocument

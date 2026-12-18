@@ -17,7 +17,7 @@ export function isProjectLink(address: string): boolean {
     const page = `${url.origin}${url.pathname}`
 
     return url.protocol === 'https:' && url.username === '' && url.password === ''
-    && PROJECT_PAGES.some(project => page === project || page.startsWith(project.endsWith('/') ? project : `${project}/`))
+        && PROJECT_PAGES.some(project => page === project || page.startsWith(project.endsWith('/') ? project : `${project}/`))
 }
 
 /**

@@ -42,7 +42,7 @@ export function splitSentences(text: string, locale: string, range: TextRange = 
 
 function isSameSentence(text: string, previousSentence: TextRange, sentence: TextRange): boolean {
     return ENDS_WITH_ABBREVIATION.test(textOfRange(text, previousSentence).trimEnd())
-    || CONTINUES_PREVIOUS_SENTENCE.test(textOfRange(text, sentence).trimStart())
+        || CONTINUES_PREVIOUS_SENTENCE.test(textOfRange(text, sentence).trimStart())
 }
 
 /**

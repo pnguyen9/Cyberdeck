@@ -12,8 +12,8 @@ export interface Stop {
 
 /** A past stop shown in the backlog. `stopIndex` is what `backTo` takes to return there. */
 export type BacklogEntry =
-  | { type: 'page'; page: StoredPage; stopIndex: number }
-  | { type: 'choice'; choice: StoredChoice; optionText: string; stopIndex: number }
+    | { type: 'page'; page: StoredPage; stopIndex: number }
+    | { type: 'choice'; choice: StoredChoice; optionText: string; stopIndex: number }
 
 /** Stops kept for going back. Older ones are forgotten. */
 const MAXIMUM_HISTORY_LENGTH = 500

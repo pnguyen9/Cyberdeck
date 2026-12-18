@@ -8,15 +8,15 @@ const FRAME_FILES: ReadonlyMap<string, keyof Frames> = new Map([['text-box', 'te
 
 /** The registry entry a file is meant for. */
 export type AssetTarget =
-  | { type: 'background'; backgroundId: string }
-  | { type: 'expression'; characterId: string; expressionId: string }
-  | { type: 'music'; musicId: string }
-  | { type: 'sound'; soundId: string }
-  | { type: 'illustration'; illustrationId: string }
-  | { type: 'video'; videoId: string }
-  | { type: 'captions'; videoId: string }
-  | { type: 'frame'; frame: keyof Frames }
-  | { type: 'font'; fontId: string }
+    | { type: 'background'; backgroundId: string }
+    | { type: 'expression'; characterId: string; expressionId: string }
+    | { type: 'music'; musicId: string }
+    | { type: 'sound'; soundId: string }
+    | { type: 'illustration'; illustrationId: string }
+    | { type: 'video'; videoId: string }
+    | { type: 'captions'; videoId: string }
+    | { type: 'frame'; frame: keyof Frames }
+    | { type: 'font'; fontId: string }
 
 /** The expression a file named after a character alone is meant for, such as `marie.png`. */
 const DEFAULT_EXPRESSION = 'normal'

@@ -111,7 +111,7 @@ function editDistance(first: string, second: string): number {
                 distanceAt(firstIndex - 1, secondIndex - 1) + substitutionCost,
             )
             const isSwap = firstIndex > 1 && secondIndex > 1
-        && first[firstIndex - 1] === second[secondIndex - 2] && first[firstIndex - 2] === second[secondIndex - 1]
+                && first[firstIndex - 1] === second[secondIndex - 2] && first[firstIndex - 2] === second[secondIndex - 1]
 
             if (isSwap) {
                 distance = Math.min(distance, distanceAt(firstIndex - 2, secondIndex - 2) + 1)

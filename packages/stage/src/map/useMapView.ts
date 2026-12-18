@@ -255,7 +255,7 @@ export function useMapView(dependencies: MapViewDependencies): MapView {
      */
     function pressScreenKey(press: ScreenKeyPress): boolean {
         const isMapKey = !press.isRepeat && press.isPlain
-      && dependencies.closeInputs().some(input => input.type === 'key' && input.code === press.code)
+            && dependencies.closeInputs().some(input => input.type === 'key' && input.code === press.code)
 
         if ((press.code === 'Escape' || isMapKey) && !press.isTaken) {
             dependencies.close()

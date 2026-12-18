@@ -42,16 +42,16 @@ export function playerFormatVersion(project: ProjectDocument, documents: readonl
     // Datajack 1.3 shows a name asked for when it is written exactly as `{Hero}`. It shows anything
     // else in braces as written.
     const showsNewerValues = (text: string) => text.includes('{{')
-    || placeholdersAsWritten(text).some(name => !isAskableName(name) || !askedNames.has(normalizeName(name)))
+        || placeholdersAsWritten(text).some(name => !isAskableName(name) || !askedNames.has(normalizeName(name)))
     // An older Datajack would read a forget as a remember, hide the option waiting takes, and carry nothing over.
     const needsDatajack20 =
         languagesOf(project).length > 1
-    || project.decisions.some(decision => decision.lasting === true)
-    || project.counters.some(counter => counter.lasting === true)
-    || documents.some(document =>
-        flattenStoredNodes(document.nodes).some(
-            node => (node.type === 'remember' && node.forget === true) || (node.type === 'choice' && node.timeLimitMs !== undefined),
-        ))
+        || project.decisions.some(decision => decision.lasting === true)
+        || project.counters.some(counter => counter.lasting === true)
+        || documents.some(document =>
+            flattenStoredNodes(document.nodes).some(
+                node => (node.type === 'remember' && node.forget === true) || (node.type === 'choice' && node.timeLimitMs !== undefined),
+            ))
 
     // Datajack 3.6 would leave out of the journal the counters shown while not zero, even when they are not.
     if (shownWhileNotZero(project.shown).length > 0) {
@@ -69,13 +69,13 @@ export function playerFormatVersion(project: ProjectDocument, documents: readonl
     // clock's `now`: it would refuse them.
     const needsDatajack32Node = (node: StoredNode) =>
         (node.type === 'grid' && (node.caption !== undefined || node.markCounterId !== undefined))
-    || commandsOf(node).some(command => command.type === 'gameMode' || command.type === 'noGoingBack')
+        || commandsOf(node).some(command => command.type === 'gameMode' || command.type === 'noGoingBack')
 
     if (
         project.counters.some(counter => counter.clock === 'now')
-    || project.characterFraming !== undefined
-    || project.characters.some(character => character.framing !== undefined)
-    || documents.some(document => flattenStoredNodes(document.nodes).some(needsDatajack32Node))
+        || project.characterFraming !== undefined
+        || project.characters.some(character => character.framing !== undefined)
+        || documents.some(document => flattenStoredNodes(document.nodes).some(needsDatajack32Node))
     ) {
         return '3.2'
     }
@@ -96,12 +96,12 @@ export function playerFormatVersion(project: ProjectDocument, documents: readonl
     // An older Datajack refuses a node or command it does not know, and would count a counter's
     // hundredths as whole numbers.
     const needsDatajack21Node = (node: StoredNode) => node.type === 'askNumber' || node.type === 'draw' || node.type === 'copy'
-    || (node.type === 'count' && node.from !== undefined)
-    || conditionsOf(node).some(comparesCounters)
-    || commandsOf(node).some(command => command.type === 'continued' || decisionChoosingPicture(command) !== null)
+        || (node.type === 'count' && node.from !== undefined)
+        || conditionsOf(node).some(comparesCounters)
+        || commandsOf(node).some(command => command.type === 'continued' || decisionChoosingPicture(command) !== null)
     const needsDatajack21 = project.counters.some(counter => (counter.decimals ?? 0) > 0 || counter.clock !== undefined)
-    || project.characters.some(character => character.picturesFrom !== undefined)
-    || documents.some(document => flattenStoredNodes(document.nodes).some(needsDatajack21Node))
+        || project.characters.some(character => character.picturesFrom !== undefined)
+        || documents.some(document => flattenStoredNodes(document.nodes).some(needsDatajack21Node))
 
     if (needsDatajack21) {
         return '2.1'
@@ -111,32 +111,32 @@ export function playerFormatVersion(project: ProjectDocument, documents: readonl
         return '2.0'
     }
     const needsDatajack14 = project.frames.textBox !== null || project.frames.namePlate !== null
-    || project.characters.some(character => character.nameColor !== undefined || showsNewerValues(character.name))
-    || drawsNumbers(documents)
-    || documents.some(document => flattenStoredNodes(document.nodes).some(node => textsShownBy(node).some(showsNewerValues)))
+        || project.characters.some(character => character.nameColor !== undefined || showsNewerValues(character.name))
+        || drawsNumbers(documents)
+        || documents.some(document => flattenStoredNodes(document.nodes).some(node => textsShownBy(node).some(showsNewerValues)))
 
     if (needsDatajack14) {
         return '1.5'
     }
     const needsDatajack13 = project.askedNames.length > 0
-    || project.videos.some(video => video.captionsAssetId !== undefined)
-    || documents.some(document => flattenStoredNodes(document.nodes).some(node => node.type === 'choice' && node.timeLimitMs !== undefined))
+        || project.videos.some(video => video.captionsAssetId !== undefined)
+        || documents.some(document => flattenStoredNodes(document.nodes).some(node => node.type === 'choice' && node.timeLimitMs !== undefined))
 
     if (needsDatajack13) {
         return '1.4'
     }
     const needsDatajack12 =
         project.counters.length > 0
-    || project.videos.length > 0
-    || documents.some(document =>
-        flattenStoredNodes(document.nodes).some(node => commandsOf(node).some(command => command.type === 'voice')))
+        || project.videos.length > 0
+        || documents.some(document =>
+            flattenStoredNodes(document.nodes).some(node => commandsOf(node).some(command => command.type === 'voice')))
 
     if (needsDatajack12) {
         return '1.3'
     }
     // Datajack 1.0 takes a font file for a misplaced file.
     const needsDatajack11 = project.fonts.some(font => font.assetId !== null)
-    || project.styles.some(style => style.properties.some(property => !STYLE_PROPERTIES_OF_1_1.includes(property)))
+        || project.styles.some(style => style.properties.some(property => !STYLE_PROPERTIES_OF_1_1.includes(property)))
 
     return needsDatajack11 ? '1.2' : '1.1'
 }

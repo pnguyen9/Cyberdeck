@@ -21,10 +21,10 @@ import { gaugesShown, type ShownGauge } from './shownGauges'
 
 /** A value changed by hand, by an author testing the story: what a playthrough holds, or what the profile has. */
 export type HeldChange =
-  | { type: 'decision'; decisionId: string; valueIds: readonly string[] }
-  | { type: 'counter'; counterId: string; units: number }
-  | { type: 'name'; askedNameId: string; name: string }
-  | ProfileChange
+    | { type: 'decision'; decisionId: string; valueIds: readonly string[] }
+    | { type: 'counter'; counterId: string; units: number }
+    | { type: 'name'; askedNameId: string; name: string }
+    | ProfileChange
 
 /** An effect played once as it is reached, leaving nothing on stage. */
 export type Cue = Extract<StageCommand, { type: 'sound' | 'voice' | 'video' | 'shake' | 'flash' }>
@@ -306,8 +306,8 @@ export class StoryRuntime {
 
         return (
             step.type === 'page'
-      && (this.pendingCommandsBefore.length > 0
-        || (step.page.inlineCommands[this.appliedInlineCommandCount]?.offset ?? Number.POSITIVE_INFINITY) <= offset)
+            && (this.pendingCommandsBefore.length > 0
+                || (step.page.inlineCommands[this.appliedInlineCommandCount]?.offset ?? Number.POSITIVE_INFINITY) <= offset)
         )
     }
 
@@ -393,9 +393,9 @@ export class StoryRuntime {
 
         if (
             step.type !== 'grid'
-      || number < 1
-      || number > step.grid.columns * step.grid.rows
-      || (isMark && step.grid.markCounterId === undefined)
+            || number < 1
+            || number > step.grid.columns * step.grid.rows
+            || (isMark && step.grid.markCounterId === undefined)
         ) {
             return
         }

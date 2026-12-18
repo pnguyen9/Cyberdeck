@@ -125,9 +125,9 @@ export function useImportTab(dependencies: ImportTabDependencies) {
         return declared.value.kind === 'chapter' && chapterOfSameTitle.value !== undefined ? 'replaceChapter' : 'newChapters'
     })
     const targetChapterId = computed(() => chosenChapterId.value
-    ?? (destination.value === 'replaceChapter' ? chapterOfSameTitle.value?.id : undefined)
-    ?? chaptersInLanguage.value.at(-1)?.id
-    ?? null)
+        ?? (destination.value === 'replaceChapter' ? chapterOfSameTitle.value?.id : undefined)
+        ?? chaptersInLanguage.value.at(-1)?.id
+        ?? null)
     const target = computed((): ImportTarget | null => {
         if (destination.value === 'newChapters') {
             return { type: 'newChapters' }

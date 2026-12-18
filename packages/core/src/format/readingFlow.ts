@@ -116,7 +116,7 @@ function playThrough(
 /** An ending anywhere inside, or a scene that always ends: the loop may stop the story rather than repeat for ever. */
 function hasWayOut(nodes: readonly FlowNode[], playStops: ((play: FlowNode) => boolean) | undefined): boolean {
     return nodes.some(node => node.type === 'ending'
-    || (node.type === 'play' && playStops?.(node) === true)
-    || (node.branches?.some(branch => hasWayOut(branch.nodes, playStops)) ?? false)
-    || (node.type === 'loop' && hasWayOut(node.nodes ?? [], playStops)))
+        || (node.type === 'play' && playStops?.(node) === true)
+        || (node.branches?.some(branch => hasWayOut(branch.nodes, playStops)) ?? false)
+        || (node.type === 'loop' && hasWayOut(node.nodes ?? [], playStops)))
 }

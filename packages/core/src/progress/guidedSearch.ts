@@ -13,8 +13,8 @@ const MAXIMUM_WAITING = 400
 
 /** What a target needs: counters to reach, decisions to hold a value. */
 type Requirement =
-  | { type: 'counter'; counterId: string; operator: '=' | '!=' | '<' | '<=' | '>' | '>='; amount: number }
-  | { type: 'decision'; decisionId: string; valueId: string }
+    | { type: 'counter'; counterId: string; operator: '=' | '!=' | '<' | '<=' | '>' | '>='; amount: number }
+    | { type: 'decision'; decisionId: string; valueId: string }
 
 /**
  * A way to a choice or an ending that only some values open, `[if: MikaBond >= 2]` before it, or an
@@ -83,7 +83,7 @@ export function findGuidedPath(
             }
         }
     } catch {
-    // A path that loops without showing anything ends the search.
+        // A path that loops without showing anything ends the search.
     }
     return null
 }

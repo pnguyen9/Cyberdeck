@@ -57,7 +57,7 @@ export function knownNamesFor(project: ProjectDocument, places?: NamePlaces): Kn
         : flattenStoredNodes(flattenStoredNodes(replacedDocument.nodes).filter(node => node.id === replacing.nodeId))
     const replacedNodeIds = replacedNodes === null ? null : new Set(replacedNodes.map(node => node.id))
     const isReplaced = (documentId: string, nodeId: string | null) => documentId === replacing?.documentId
-    && (replacedNodeIds === null || (nodeId !== null && replacedNodeIds.has(nodeId)))
+        && (replacedNodeIds === null || (nodeId !== null && replacedNodeIds.has(nodeId)))
     const placeOf = placeDescriber(documents, project, words)
     const index = indexNames(project, documents)
     const namesByKey = new Map(index.map(name => [`${name.kind}:${name.id}`, name]))

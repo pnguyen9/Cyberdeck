@@ -165,19 +165,19 @@ export interface GaugeNode {
 }
 
 export type Condition =
-  | { type: 'is'; decision: string; value: string; negated: boolean }
-  /** `remembered X`: the profile remembers it, from this playthrough or an earlier one. */
-  | { type: 'remembered'; memory: string; negated: boolean }
-  /** `seen ending X`: the profile has reached this ending in some playthrough. */
-  | { type: 'endingSeen'; ending: string; negated: boolean }
-  /**
-   * `Trust >= 3`: a counter compared with a number. `Trust is 3` reads as `is`, a decision's test,
-   * until the name is known to be a counter's.
-   */
-  | { type: 'compare'; counter: string; operator: '<' | '<=' | '>' | '>='; amount: number; other?: string }
-  | { type: 'and' | 'or'; conditions: Condition[] }
-  /** Kept so that the branch still appears in the preview. The import reports it as an error. */
-  | { type: 'invalid'; text: string }
+    | { type: 'is'; decision: string; value: string; negated: boolean }
+    /** `remembered X`: the profile remembers it, from this playthrough or an earlier one. */
+    | { type: 'remembered'; memory: string; negated: boolean }
+    /** `seen ending X`: the profile has reached this ending in some playthrough. */
+    | { type: 'endingSeen'; ending: string; negated: boolean }
+    /**
+     * `Trust >= 3`: a counter compared with a number. `Trust is 3` reads as `is`, a decision's test,
+     * until the name is known to be a counter's.
+     */
+    | { type: 'compare'; counter: string; operator: '<' | '<=' | '>' | '>='; amount: number; other?: string }
+    | { type: 'and' | 'or'; conditions: Condition[] }
+    /** Kept so that the branch still appears in the preview. The import reports it as an error. */
+    | { type: 'invalid'; text: string }
 
 export interface ConditionBranch {
     sourceLine: number
@@ -280,26 +280,26 @@ export interface PlayNode {
 }
 
 export type StoryNode =
-  | PageNode
-  | StageNode
-  | ChoiceNode
-  | ConditionNode
-  | LoopNode
-  | BreakNode
-  | PlayNode
-  | SetNode
-  | AddNode
-  | ListAddNode
-  | ShuffleNode
-  | TakeNode
-  | GridNode
-  | AskNode
-  | AskNumberNode
-  | GaugeNode
-  | UnsetNode
-  | DefinitionNode
-  | EndingNode
-  | RememberNode
+    | PageNode
+    | StageNode
+    | ChoiceNode
+    | ConditionNode
+    | LoopNode
+    | BreakNode
+    | PlayNode
+    | SetNode
+    | AddNode
+    | ListAddNode
+    | ShuffleNode
+    | TakeNode
+    | GridNode
+    | AskNode
+    | AskNumberNode
+    | GaugeNode
+    | UnsetNode
+    | DefinitionNode
+    | EndingNode
+    | RememberNode
 
 /**
  * `[decision: Confession = Accept | Refuse]`, or `[decision multi: …]` when several values can hold at
@@ -336,86 +336,86 @@ export interface ImportedChapter {
 }
 
 export type ImportProblemCode =
-  | 'unknownImportKind'
-  | 'unknownLanguage'
-  | 'misplacedImportKind'
-  | 'emptyDirective'
-  | 'unclosedBracket'
-  | 'emptyDialogue'
-  | 'controlDirectiveWithText'
-  | 'invalidDecision'
-  | 'missingDecisionName'
-  | 'optionOutsideChoice'
-  | 'emptyOption'
-  | 'emptyChoice'
-  | 'invalidCondition'
-  | 'elseWithoutIf'
-  | 'endWithoutIf'
-  | 'unclosedIf'
-  | 'invalidSet'
-  | 'invalidUnset'
-  | 'decisionValueStillUsed'
-  | 'definitionStillUsed'
-  | 'notADefinition'
-  | 'noJumps'
-  | 'everyOptionConditional'
-  | 'missingSceneName'
-  | 'onlyIfMisplaced'
-  | 'branchAfterElse'
-  | 'invalidStyle'
-  | 'styleWithoutText'
-  | 'unknownStyle'
-  | 'duplicateStyle'
-  | 'unknownScene'
-  | 'duplicateScene'
-  | 'sceneCallsItself'
-  | 'missingEndingName'
-  | 'dashWithoutSpeaker'
-  | 'speakerWithoutDash'
-  | 'chapterHeadingInEdit'
-  | 'missingMemoryName'
-  | 'unknownEnding'
-  | 'unknownMemory'
-  | 'unknownDecision'
-  | 'unknownDecisionValue'
-  | 'duplicateDecision'
-  | 'invalidCounter'
-  | 'invalidAdd'
-  | 'unknownCounter'
-  | 'counterNeedsNumber'
-  | 'counterTooPrecise'
-  | 'invalidAskNumber'
-  | 'invalidGauge'
-  | 'gaugeMaximum'
-  | 'gaugeWord'
-  | 'clockReadOnly'
-  | 'tagValueNotHere'
-  | 'invalidSharedPictures'
-  | 'invalidList'
-  | 'unknownList'
-  | 'invalidTake'
-  | 'invalidGrid'
-  | 'tagValueNeedsDecision'
-  | 'duplicateCounter'
-  | 'counterNamedLikeDecision'
-  | 'unsetCounter'
-  | 'invalidAsk'
-  | 'unknownValue'
-  | 'askedNameTaken'
-  | 'nameIsAsked'
-  | 'unknownShown'
-  | 'manyOptions'
-  | 'timedChoiceWithoutTimeout'
-  | 'timeoutWithoutTime'
-  | 'severalTimeouts'
-  | 'timeoutOutsideOption'
-  | 'invalidStageDirective'
-  | 'looksLikeStageKeyword'
-  | 'commaInValue'
-  | 'unreachable'
-  | 'breakOutsideLoop'
-  | 'unclosedLoop'
-  | 'endlessLoop'
+    | 'unknownImportKind'
+    | 'unknownLanguage'
+    | 'misplacedImportKind'
+    | 'emptyDirective'
+    | 'unclosedBracket'
+    | 'emptyDialogue'
+    | 'controlDirectiveWithText'
+    | 'invalidDecision'
+    | 'missingDecisionName'
+    | 'optionOutsideChoice'
+    | 'emptyOption'
+    | 'emptyChoice'
+    | 'invalidCondition'
+    | 'elseWithoutIf'
+    | 'endWithoutIf'
+    | 'unclosedIf'
+    | 'invalidSet'
+    | 'invalidUnset'
+    | 'decisionValueStillUsed'
+    | 'definitionStillUsed'
+    | 'notADefinition'
+    | 'noJumps'
+    | 'everyOptionConditional'
+    | 'missingSceneName'
+    | 'onlyIfMisplaced'
+    | 'branchAfterElse'
+    | 'invalidStyle'
+    | 'styleWithoutText'
+    | 'unknownStyle'
+    | 'duplicateStyle'
+    | 'unknownScene'
+    | 'duplicateScene'
+    | 'sceneCallsItself'
+    | 'missingEndingName'
+    | 'dashWithoutSpeaker'
+    | 'speakerWithoutDash'
+    | 'chapterHeadingInEdit'
+    | 'missingMemoryName'
+    | 'unknownEnding'
+    | 'unknownMemory'
+    | 'unknownDecision'
+    | 'unknownDecisionValue'
+    | 'duplicateDecision'
+    | 'invalidCounter'
+    | 'invalidAdd'
+    | 'unknownCounter'
+    | 'counterNeedsNumber'
+    | 'counterTooPrecise'
+    | 'invalidAskNumber'
+    | 'invalidGauge'
+    | 'gaugeMaximum'
+    | 'gaugeWord'
+    | 'clockReadOnly'
+    | 'tagValueNotHere'
+    | 'invalidSharedPictures'
+    | 'invalidList'
+    | 'unknownList'
+    | 'invalidTake'
+    | 'invalidGrid'
+    | 'tagValueNeedsDecision'
+    | 'duplicateCounter'
+    | 'counterNamedLikeDecision'
+    | 'unsetCounter'
+    | 'invalidAsk'
+    | 'unknownValue'
+    | 'askedNameTaken'
+    | 'nameIsAsked'
+    | 'unknownShown'
+    | 'manyOptions'
+    | 'timedChoiceWithoutTimeout'
+    | 'timeoutWithoutTime'
+    | 'severalTimeouts'
+    | 'timeoutOutsideOption'
+    | 'invalidStageDirective'
+    | 'looksLikeStageKeyword'
+    | 'commaInValue'
+    | 'unreachable'
+    | 'breakOutsideLoop'
+    | 'unclosedLoop'
+    | 'endlessLoop'
 
 /**
  * The message shown to the writer is built by the interface from `code`, so that it can be

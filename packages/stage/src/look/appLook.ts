@@ -191,7 +191,7 @@ export function readableBoxColour(look: AppLook): string {
 
         if (
             contrastRatio(look.textColour, candidate) >= READABLE_CONTRAST
-      && contrastRatio(look.accentColour, candidate) >= READABLE_CONTRAST
+            && contrastRatio(look.accentColour, candidate) >= READABLE_CONTRAST
         ) {
             return candidate
         }

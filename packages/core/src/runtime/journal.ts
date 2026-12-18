@@ -64,8 +64,8 @@ export function hasJournal(project: ProjectDocument, endingIds: readonly string[
 
     return (
         always.length > 0
-    || shownWhileNotZero(project.shown).length > 0
-    || endings === 'always'
-    || (endingIds.length > 0 && (afterAnEnding.length > 0 || endings === 'afterAnEnding'))
+        || shownWhileNotZero(project.shown).length > 0
+        || endings === 'always'
+        || (endingIds.length > 0 && (afterAnEnding.length > 0 || endings === 'afterAnEnding'))
     )
 }

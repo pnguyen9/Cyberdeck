@@ -62,8 +62,8 @@ export class ProjectLanguages {
 
         if (
             language === first
-      || !others.includes(language)
-      || chapters.some(chapter => (chapter.translations?.[language]?.nodes.length ?? 0) > 0)
+            || !others.includes(language)
+            || chapters.some(chapter => (chapter.translations?.[language]?.nodes.length ?? 0) > 0)
         ) {
             return
         }

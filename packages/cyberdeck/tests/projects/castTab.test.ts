@@ -56,7 +56,7 @@ describe('cast tab', () => {
         expect(castTab.isDraggingOver.value).toBe(false)
         expect(model.message.value).toBe(
             '1 file added: street.png → Background street. Not used, no entry of that name: notes.png. '
-      + 'Not used, not a kind of file Datajack plays: script.js.',
+            + 'Not used, not a kind of file Datajack plays: script.js.',
         )
         expect(castTab.missingText.value).toBeNull()
         await nextTick()

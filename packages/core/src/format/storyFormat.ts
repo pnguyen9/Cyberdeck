@@ -88,10 +88,10 @@ export type ListPlace = { type: 'number'; number: number } | { type: 'counter'; 
 
 /** A value given to or tested in a list: written as such, or what a decision, a counter or another place holds. */
 export type ListValue =
-  | { type: 'text'; text: string }
-  | { type: 'decision'; decisionId: string }
-  | { type: 'counter'; counterId: string }
-  | { type: 'item'; listId: string; place: ListPlace }
+    | { type: 'text'; text: string }
+    | { type: 'decision'; decisionId: string }
+    | { type: 'counter'; counterId: string }
+    | { type: 'item'; listId: string; place: ListPlace }
 
 /** `[set: Board 3 = cat]`, `[add: Queue = {Cell}]`, `[shuffle: Board]`, `[unset: Board]`. Since 3.0. */
 export interface StoredListChange {
@@ -99,10 +99,10 @@ export interface StoredListChange {
     id: string
     listId: string
     change:
-    | { type: 'set'; place: ListPlace; value: ListValue }
-    | { type: 'add'; value: ListValue }
-    | { type: 'shuffle' }
-    | { type: 'clear' }
+        | { type: 'set'; place: ListPlace; value: ListValue }
+        | { type: 'add'; value: ListValue }
+        | { type: 'shuffle' }
+        | { type: 'clear' }
 }
 
 /** `[take: Cell = first of Queue]`: the first or last value of a list, taken out of it into a counter or a decision. Since 3.0. */
@@ -407,22 +407,22 @@ export interface StoredChoiceOption {
 export type CounterOperator = '=' | '!=' | '<' | '<=' | '>' | '>='
 
 export type StoredCondition =
-  | { type: 'is'; decisionId: string; valueId: string; negated: boolean }
-  /** The counter compared with `amount`: `Trust >= 3`. Since 1.3. */
-  /** `Board Cell is cat`: what a place of a list holds. Since 3.0. */
-  | { type: 'listItem'; listId: string; place: ListPlace; value: ListValue; negated: boolean }
-  /**
-   * `Queue size > 0` tests how many values a list holds. Since 3.0.
-   *
-   * With `otherCounterId`, the size is compared with what a counter holds, as in
-   * `Cards size < {Cut}`, in place of `amount`. Readers before 3.2.1 compare it with 0.
-   */
-  | { type: 'listSize'; listId: string; operator: CounterOperator; amount: number; otherCounterId?: string }
-  /** `otherCounterId`: compared with what another counter holds, `Money >= {Bet}`, in place of `amount`. Since 2.1. */
-  | { type: 'counter'; counterId: string; operator: CounterOperator; amount: number; otherCounterId?: string }
-  | { type: 'remembered'; memoryId: string; negated: boolean }
-  | { type: 'endingSeen'; endingId: string; negated: boolean }
-  | { type: 'and' | 'or'; conditions: StoredCondition[] }
+    | { type: 'is'; decisionId: string; valueId: string; negated: boolean }
+    /** The counter compared with `amount`: `Trust >= 3`. Since 1.3. */
+    /** `Board Cell is cat`: what a place of a list holds. Since 3.0. */
+    | { type: 'listItem'; listId: string; place: ListPlace; value: ListValue; negated: boolean }
+    /**
+     * `Queue size > 0` tests how many values a list holds. Since 3.0.
+     *
+     * With `otherCounterId`, the size is compared with what a counter holds, as in
+     * `Cards size < {Cut}`, in place of `amount`. Readers before 3.2.1 compare it with 0.
+     */
+    | { type: 'listSize'; listId: string; operator: CounterOperator; amount: number; otherCounterId?: string }
+    /** `otherCounterId`: compared with what another counter holds, `Money >= {Bet}`, in place of `amount`. Since 2.1. */
+    | { type: 'counter'; counterId: string; operator: CounterOperator; amount: number; otherCounterId?: string }
+    | { type: 'remembered'; memoryId: string; negated: boolean }
+    | { type: 'endingSeen'; endingId: string; negated: boolean }
+    | { type: 'and' | 'or'; conditions: StoredCondition[] }
 
 export interface StoredConditionNode {
     type: 'condition'
@@ -601,27 +601,27 @@ export interface StoredBreak {
 }
 
 export type StoredNode =
-  | StoredPage
-  | StoredStage
-  | StoredChoice
-  | StoredConditionNode
-  | StoredLoop
-  | StoredBreak
-  | StoredPlay
-  | StoredSet
-  | StoredUnset
-  | StoredCount
-  | StoredDraw
-  | StoredCopy
-  | StoredListChange
-  | StoredTake
-  | StoredGrid
-  | StoredAsk
-  | StoredAskNumber
-  | StoredGauge
-  | StoredDefinition
-  | StoredEnding
-  | StoredRemember
+    | StoredPage
+    | StoredStage
+    | StoredChoice
+    | StoredConditionNode
+    | StoredLoop
+    | StoredBreak
+    | StoredPlay
+    | StoredSet
+    | StoredUnset
+    | StoredCount
+    | StoredDraw
+    | StoredCopy
+    | StoredListChange
+    | StoredTake
+    | StoredGrid
+    | StoredAsk
+    | StoredAskNumber
+    | StoredGauge
+    | StoredDefinition
+    | StoredEnding
+    | StoredRemember
 
 /** A list of nodes inside a block: a branch of a condition, or the body of a loop, which bears the loop's identifier. */
 export interface InnerList {
