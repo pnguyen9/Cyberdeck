@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import type { PlayableStory, SaveData } from '@cyberdeck/core'
 import { AppLookButton, useLocale, usePageKeys } from '@cyberdeck/stage'
+import { useTemplateRef } from 'vue'
 import { errorText } from './session/authorError'
 import LanguageSelect from '../settings/LanguageSelect.vue'
 import CastTab from './CastTab.vue'
@@ -63,6 +64,8 @@ function provideEditorParts() {
     return editorPreview
 }
 
+const nameField = useTemplateRef<HTMLInputElement>('nameField')
+const renameButton = useTemplateRef<HTMLButtonElement>('renameButton')
 const shortcutStore = useShortcuts()
 const { openPanel } = shortcutStore
 const {
@@ -95,6 +98,7 @@ const {
     listenToKeys: press => {
         usePageKeys(press)
     },
+    screen: props.surroundings.headerScreen({ nameField: () => nameField.value, renameButton: () => renameButton.value }),
 })
 </script>
 
@@ -110,8 +114,10 @@ const {
                     v-if="renaming !== null"
                     class="rename"
                     @submit.prevent="confirmRename"
+                    @keydown.esc.stop="cancelRenaming"
                 >
                     <input
+                        ref="nameField"
                         v-model="renaming"
                         class="text-input"
                         :aria-label="text.projectName"
@@ -130,6 +136,7 @@ const {
                 <h1 v-else>
                     {{ project.name }}
                     <button
+                        ref="renameButton"
                         class="link-button"
                         @click="startRenaming"
                     >{{ common.rename }}</button>

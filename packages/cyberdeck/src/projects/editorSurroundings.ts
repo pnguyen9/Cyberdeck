@@ -7,6 +7,7 @@ import { INSIDE_PROJECT } from './session/provided'
 import type { StoryboardDrag, StoryboardScreenFactory } from './storyboard/storyboardScreen'
 import type { StoryLevelScreenFactory } from './storyboard/useStoryLevel'
 import type { IndexScreenFactory } from './useIndexTab'
+import type { ProjectHeaderScreenFactory } from './useProjectEditor'
 import type { StoryGraphPointer, StoryGraphScreenFactory } from './useStoryGraph'
 
 /** The date the work on the open project is dated with: its edits, backups and exports. */
@@ -34,6 +35,7 @@ export interface EditorSurroundings {
     measureFontWidth: FontWidthMeasurer
     warnBeforeClosing: CloseWarning
     downloadLinks: DownloadLinks
+    headerScreen: ProjectHeaderScreenFactory
     storyLevelScreen: StoryLevelScreenFactory
     storyGraphScreen: StoryGraphScreenFactory
     storyGraphPointer: StoryGraphPointer

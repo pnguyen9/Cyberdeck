@@ -37,6 +37,7 @@ import { browserCloseWarning } from './platform/browserCloseWarning'
 import { browserDownloadLinks } from './platform/browserDownloadLinks'
 import { browserFontWidth } from './platform/browserFontWidth'
 import { createBrowserIndexScreen } from './platform/browserIndexScreen'
+import { createBrowserProjectHeaderScreen } from './platform/browserProjectHeaderScreen'
 import { createBrowserProjectsScreen } from './platform/browserProjectsScreen'
 import { browserShortcutKeys } from './platform/browserShortcutKeys'
 import { browserStoryboardDrag, createBrowserStoryboardScreen } from './platform/browserStoryboardScreen'
@@ -94,6 +95,7 @@ const editorSurroundings: EditorSurroundings = {
     measureFontWidth: browserFontWidth,
     warnBeforeClosing: browserCloseWarning,
     downloadLinks: browserDownloadLinks,
+    headerScreen: createBrowserProjectHeaderScreen,
     storyLevelScreen: createBrowserStoryLevelScreen,
     storyGraphScreen: createBrowserStoryGraphScreen,
     storyGraphPointer: browserStoryGraphPointer,

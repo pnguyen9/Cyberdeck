@@ -1,6 +1,6 @@
 import { languageNameOrCode, languagesOf } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
-import { computed, ref } from 'vue'
+import { computed, nextTick, ref } from 'vue'
 import type { EditorClock } from './editorSurroundings'
 import type { EditorNavigation, EditorTab } from './session/editorNavigation'
 import { formatSize, safeFileName, usePreparedDownload, type DownloadLinks } from './session/preparedDownload'
@@ -8,6 +8,23 @@ import type { ProjectModel } from './session/projectModel'
 import type { ShortcutStore } from '../shortcuts/shortcutStore'
 import { actionFor, type KeyPress, type ListenToKeys } from '../shortcuts/shortcuts'
 import type { Messages } from '../i18n/messages'
+
+/** The editor's header as drawn: where the keyboard's focus goes while the project is renamed. */
+export interface ProjectHeaderScreen {
+    /** Puts the focus in the name field, its text selected, to be typed over. */
+    focusNameField: () => void
+    /** Gives the focus back to the button that starts renaming. */
+    focusRenameButton: () => void
+}
+
+/** The elements of the header the focus moves to, once the view has drawn them. */
+export interface ProjectHeaderElements {
+    nameField: () => HTMLInputElement | null
+    renameButton: () => HTMLElement | null
+}
+
+/** Makes the header's screen over the view's elements. */
+export type ProjectHeaderScreenFactory = (elements: ProjectHeaderElements) => ProjectHeaderScreen
 
 /** Why a language is being picked: to add to the story, or to set right the one a story of one language is in. */
 export type LanguagePurpose = 'add' | 'change'
@@ -32,6 +49,7 @@ export interface ProjectEditorDependencies
     shortcuts: Pick<ShortcutStore, 'shortcuts' | 'isPanelOpen'>
     /** Hears the keys pressed anywhere on the page. */
     listenToKeys: ListenToKeys
+    screen: ProjectHeaderScreen
 }
 
 /** The tab a project opens on: the import while it has no chapter, else the storyboard. */
@@ -44,7 +62,7 @@ export function startingTab(chapterCount: number): EditorTab {
  * name, its backup, offered as a download, and the shortcuts of the whole project.
  */
 export function useProjectEditor(dependencies: ProjectEditorDependencies) {
-    const { open, project, language, everyText, act, whenFree, locale, messages } = dependencies
+    const { open, project, language, everyText, act, whenFree, locale, messages, screen } = dependencies
     const backupDownload = usePreparedDownload(dependencies.downloadLinks)
 
     const pickingLanguage = ref<LanguagePurpose | null>(null)
@@ -119,19 +137,23 @@ export function useProjectEditor(dependencies: ProjectEditorDependencies) {
         whenFree(() => void act(() => open.removeLanguage(code)))
     }
 
+    /** Opens the name field, the focus in it, once it is drawn. */
     function startRenaming() {
         renaming.value = project.value.name
+        void nextTick(screen.focusNameField)
     }
 
-    function cancelRenaming() {
+    /** Closes the name field, the focus back on Rename, once it is drawn again. */
+    function stopRenaming() {
         renaming.value = null
+        void nextTick(screen.focusRenameButton)
     }
 
     async function confirmRename() {
         const name = renaming.value
 
         if (name !== null && await act(() => open.rename(name))) {
-            renaming.value = null
+            stopRenaming()
         }
     }
 
@@ -174,7 +196,7 @@ export function useProjectEditor(dependencies: ProjectEditorDependencies) {
         confirmLanguage,
         removeShownLanguage,
         startRenaming,
-        cancelRenaming,
+        cancelRenaming: stopRenaming,
         confirmRename,
         backUp,
     }

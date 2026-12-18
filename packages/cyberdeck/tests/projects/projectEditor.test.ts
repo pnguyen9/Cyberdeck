@@ -1,6 +1,7 @@
 import { previewImport, readProjectBackup } from '@cyberdeck/core'
 import { inScope, memoryStorage, stopScopes } from '@cyberdeck/stage/testing'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { nextTick } from 'vue'
 import { createNewProject, OpenProject } from '../../src/projects/session/openProject'
 import { createProjectModel } from '../../src/projects/session/projectModel'
 import { startingTab, useProjectEditor } from '../../src/projects/useProjectEditor'
@@ -35,6 +36,7 @@ async function projectEditorOver(text: string) {
     const shortcuts = createShortcutStore(() => storage, () => 'en')
     const followed: (ShortcutId | null)[] = []
     let hear: ((event: KeyPress) => void) | null = null
+    const focused: string[] = []
     const editor = inScope(() => useProjectEditor({
         ...model,
         whenFree: proceed => waiting.push(proceed),
@@ -49,6 +51,10 @@ async function projectEditorOver(text: string) {
         shortcuts,
         listenToKeys: press => {
             hear = press
+        },
+        screen: {
+            focusNameField: () => focused.push('name field'),
+            focusRenameButton: () => focused.push('rename button'),
         },
     }))
 
@@ -76,7 +82,7 @@ async function projectEditorOver(text: string) {
         })
     }
 
-    return { editor, model, files, waiting, release, shortcuts, followed, press }
+    return { editor, model, files, waiting, release, shortcuts, followed, press, focused }
 }
 
 describe('project editor', () => {
@@ -156,6 +162,28 @@ describe('project editor', () => {
         editor.renaming.value = 'The Night Letter'
         await editor.confirmRename()
         expect([model.project.value.name, editor.renaming.value]).toEqual(['The Night Letter', null])
+    })
+
+    it('moves the focus into the name field once drawn, and back to Rename once the field closes', async () => {
+        const { editor, focused } = await projectEditorOver('# One\nHello.')
+
+        editor.startRenaming()
+        expect(focused).toEqual([])
+        await nextTick()
+        expect(focused).toEqual(['name field'])
+        editor.cancelRenaming()
+        await nextTick()
+        expect(focused).toEqual(['name field', 'rename button'])
+
+        editor.startRenaming()
+        editor.renaming.value = ' '
+        await editor.confirmRename()
+        await nextTick()
+        expect([editor.renaming.value, focused.at(-1)]).toEqual([' ', 'name field'])
+        editor.renaming.value = 'The Night Letter'
+        await editor.confirmRename()
+        await nextTick()
+        expect(focused.at(-1)).toBe('rename button')
     })
 
     it('offers a backup of the project, named after it', async () => {
