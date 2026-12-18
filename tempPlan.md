@@ -4154,3 +4154,10 @@ One line per task, added in the task's own commit.
   rewrote the transforms, three zip entries dated 11-16), its three SVGs put in the zip (renders identical). Tests,
   typecheck, lint 0, checks online, samples-shelf, sample-knee-deep, sample-zip pass. CHANGELOG line added. The
   architecture audit gate passes.
+- Y4 done (2026-12-18, two commits up to 6c0791f): stage C1 (key-row add label, full-screen label and the
+  waited option's aria-label from their presenters, tested), C2 (the late-read `askedLabel` lambdas commented: the
+  playback ties them in a cycle), C3 (`AskedField.kind` dropped); core C1 (`branchAt` spends the budget), C2
+  (`ProfileMemory` named once), C3 (`textsShownBy` in `format/storyNodes.ts`), C7 header; cyberdeck N1
+  (`importer/directiveShapes.ts`: bare names, aliases, refused, character directives, pinned by a test, read by tag
+  completion); core C4–C6 and the Python names were done by X2/X3. Tests, typecheck, lint 0, messages no diff, 17
+  checks pass. Nothing user-visible. **Cleanup sweep Y1–Y4 complete.** Next: CLAUDE.md "Finishing a version".
