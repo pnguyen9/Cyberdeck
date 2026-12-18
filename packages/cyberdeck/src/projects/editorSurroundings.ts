@@ -2,12 +2,12 @@ import { injectProvided } from '@cyberdeck/stage'
 import type { PageLayout } from '@cyberdeck/core'
 import type { Scheduler } from '@cyberdeck/stage'
 import { provide, type InjectionKey } from 'vue'
+import type { ProjectHeaderScreenFactory } from './projectHeaderScreen'
 import type { DownloadLinks } from './session/preparedDownload'
 import { INSIDE_PROJECT } from './session/provided'
 import type { StoryboardDrag, StoryboardScreenFactory } from './storyboard/storyboardScreen'
 import type { StoryLevelScreenFactory } from './storyboard/useStoryLevel'
 import type { IndexScreenFactory } from './useIndexTab'
-import type { ProjectHeaderScreenFactory } from './useProjectEditor'
 import type { StoryGraphPointer, StoryGraphScreenFactory } from './useStoryGraph'
 
 /** The date the work on the open project is dated with: its edits, backups and exports. */
