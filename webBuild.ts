@@ -4,9 +4,9 @@ import { join, relative, resolve, sep } from 'node:path'
 import { mergeConfig, type Plugin, type UserConfig } from 'vite'
 import { fileBuild } from './fileBuild'
 import { builtInSamples } from './sampleBuild'
-import { SERVICE_WORKER, TAKE_OVER } from './packages/stage/src/app/offline'
-import { SPLASH_ID } from './packages/stage/src/app/splash'
-import { FONT_STACKS, PRESET_LOOKS } from './packages/stage/src/look/appLook'
+import { SERVICE_WORKER, TAKE_OVER } from '@cyberdeck/stage/offline'
+import { SPLASH_ID } from '@cyberdeck/stage/splash'
+import { FONT_STACKS, PRESET_LOOKS } from '@cyberdeck/stage/presetLooks'
 
 /** What a web build says of its application: in the manifest, and to the page. */
 export interface WebApp {

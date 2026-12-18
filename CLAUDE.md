@@ -114,7 +114,8 @@ both match.
   in package code but of a module in the same folder, so the layer bans see every import, and the clock and chance
   bans pure code shares.
 - `layers.mjs`: package imports, layer order per folder, no `.vue` imports from `.ts` (but `index.ts`, `main.ts`), no
-  Vue in core or `model/`, test helpers only in tests; it also refuses an unplaced folder.
+  Vue in core or `model/`, test helpers only in tests; the root build files and `scripts/` reach a package only through
+  its `package.json` exports, never its `src/` by path (but the message compiler's); it also refuses an unplaced folder.
 - `sizes.mjs`: `max-lines` 500, `max-lines-per-function` 250, `complexity` 30; tests and browser checks 650, 160
   and 25. A file or function that hits a limit is split; the limit is never raised. The compiled messages have no
   file length limit, and no line length limit either, like the message files.

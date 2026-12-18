@@ -7,11 +7,10 @@
 // The workflow .github/workflows/pages.yml runs it on each release tag, then publishes site/.
 import { execFileSync } from 'node:child_process'
 import { cpSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
-import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { join } from 'node:path'
 import { guideFolder, isPublishedGuideFile } from './guideLayout.mjs'
+import { repositoryRoot as root } from './repositoryLayout.mjs'
 
-const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const site = join(root, 'site')
 const { version } = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8'))
 

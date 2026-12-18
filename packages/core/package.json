@@ -8,8 +8,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./addresses": "./src/shared/projectAddresses.ts",
-    "./mediaTypes": "./src/archive/mediaTypes.ts",
-    "./isOneOf": "./src/shared/isOneOf.ts"
+    "./mediaTypes": "./src/archive/mediaTypes.ts"
   },
   "scripts": {
     "test": "vitest run",

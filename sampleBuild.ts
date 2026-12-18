@@ -2,7 +2,7 @@ import { resolve, sep } from 'node:path'
 import type { ServerResponse } from 'node:http'
 import { runnerImport, type Connect, type Plugin, type ResolvedConfig } from 'vite'
 import type { BuiltSample } from './scripts/samples/sampleArchives'
-import { sampleScriptOf, sampleScriptPath, type SampleIndexEntry } from './packages/stage/src/app/samples'
+import { sampleScriptOf, sampleScriptPath, type SampleIndexEntry } from '@cyberdeck/stage/samples'
 
 /** The module the applications import the index of samples from. */
 const INDEX_MODULE = 'virtual:samples'
@@ -16,7 +16,7 @@ const MEDIA_TYPES: Readonly<Record<string, string>> = {
 }
 
 /** A sample's files as the page asks for them: its script, and its cover if it has one. */
-export function sampleFiles(sample: BuiltSample): Map<string, Uint8Array | string> {
+function sampleFiles(sample: BuiltSample): Map<string, Uint8Array | string> {
     const files = new Map<string, Uint8Array | string>([
         [sampleScriptPath(sample.id, sample.hash), sampleScriptOf(sample.id, sample.hash, Buffer.from(sample.archive).toString('base64'))],
     ])
@@ -32,7 +32,7 @@ const coverPath = (sample: BuiltSample, cover: NonNullable<BuiltSample['cover']>
     `samples/${sample.id}.cover.${sample.hash.slice(0, 12)}.${(cover.fileName.split('.').pop() ?? '').toLowerCase()}`
 
 /** What the index holds of a sample: the small facts, with the cover's address. */
-export function indexEntryOf(sample: BuiltSample): SampleIndexEntry {
+function indexEntryOf(sample: BuiltSample): SampleIndexEntry {
     return {
         id: sample.id,
         name: sample.name,
@@ -45,20 +45,16 @@ export function indexEntryOf(sample: BuiltSample): SampleIndexEntry {
 
 const SAMPLES_FOLDER = resolve(import.meta.dirname, 'docs/sample')
 
-/** Every sample built, once for the whole process: both applications' builds, and a development server, ask. */
-let building: Promise<BuiltSample[]> | undefined
-
-export function builtSamples(): Promise<BuiltSample[]> {
+/** Every sample of docs/sample built, its archive stamped with the time of the build. */
+async function builtSamples(): Promise<BuiltSample[]> {
     const exportedAt = new Date()
 
     // The generator runs the editor's own code, which Node cannot load as it is: Vite's module runner does.
-    building ??= runnerImport<typeof import('./scripts/samples/sampleArchives')>(
+    const { module } = await runnerImport<typeof import('./scripts/samples/sampleArchives')>(
         resolve(import.meta.dirname, 'scripts/samples/sampleArchives.ts'),
-    ).then(({ module }) => Promise.all(module.SAMPLES.map(sample => module.buildSample(sample, SAMPLES_FOLDER, exportedAt))))
-    building.catch(() => {
-        building = undefined
-    })
-    return building
+    )
+
+    return Promise.all(module.SAMPLES.map(sample => module.buildSample(sample, SAMPLES_FOLDER, exportedAt)))
 }
 
 /**
@@ -111,7 +107,6 @@ export function builtInSamples(): Plugin {
                     return
                 }
                 current = undefined
-                building = undefined
                 const index = server.moduleGraph.getModuleById(`\0${INDEX_MODULE}`)
 
                 if (index !== undefined) {

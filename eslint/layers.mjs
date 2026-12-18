@@ -206,6 +206,22 @@ function packageBlocks(packageName) {
     ]
 }
 
+/**
+ * The build files at the root and the scripts import a package by its `@cyberdeck/` name, through the entries its
+ * `package.json` exports, never a file of its `src/` by path. The message compiler is the exception: it has no
+ * entries, and Node runs its `.ts` files by path (`npm run messages`).
+ */
+const buildFileBlock = {
+    files: ['*.ts', 'scripts/**/*.{ts,mjs,js}'],
+    rules: restrictImports([
+        {
+            regex: '^(?:\\./|(?:\\.\\./)+)packages/(?!messages/src/)[^/]+/src/',
+            caseSensitive: true,
+            message: 'Build files and scripts import a package by its @cyberdeck/ name, through an entry of its package.json exports.',
+        },
+    ]),
+}
+
 checkApplicationsApart()
 
-export default Object.keys(PACKAGE_IMPORTS).flatMap(packageBlocks)
+export default [...Object.keys(PACKAGE_IMPORTS).flatMap(packageBlocks), buildFileBlock]

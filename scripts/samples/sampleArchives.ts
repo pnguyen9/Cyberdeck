@@ -189,6 +189,9 @@ export async function buildSampleFrom(
         exportedAt,
     })
     const coverAsset = open.project.assets.find(asset => asset.id === open.project.details.coverAssetId)
+    const cover = coverAsset === undefined
+        ? null
+        : { fileName: coverAsset.fileName, bytes: await memory.store.readAsset(open.project.id, coverAsset.id) }
 
     return {
         id: source.id,
@@ -196,9 +199,6 @@ export async function buildSampleFrom(
         description: source.description,
         hash: await contentHash(archive),
         archive,
-        cover:
-      coverAsset === undefined
-          ? null
-          : { fileName: coverAsset.fileName, bytes: await memory.store.readAsset(open.project.id, coverAsset.id) },
+        cover,
     }
 }

@@ -8,6 +8,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./splash": "./src/app/splash.ts",
+    "./offline": "./src/app/offline.ts",
+    "./presetLooks": "./src/look/presetLooks.ts",
     "./listText": "./src/i18n/listText.ts",
     "./archiveSentences": "./src/i18n/archiveSentences.ts",
     "./saveSlots": "./src/shared/saveSlots.ts",
