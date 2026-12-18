@@ -2072,12 +2072,12 @@ You light the fuse and throw. In that order. BOOM! [style: Hurt]{Damage} damage[
 [if: Total >= 10]
 [dwarf: scared]
 [sound: run]
-You roll [style: Roll]{Roll}[style: none] and run, astonishingly fast for someone with legs this short. You end up back where you started, with nothing, but alive.
+You roll [style: Roll]{Roll}[style: none], {Total} against 10, and run, astonishingly fast for someone with legs this short. You end up back where you started, with nothing, but alive.
 [set: Result = Fled]
 [break]
 [end]
 [dwarf: scared]
-You roll [style: Roll]{Roll}[style: none], turn to run, and trip over your own beard.
+You roll [style: Roll]{Roll}[style: none], {Total} against 10, turn to run, and trip over your own beard.
 [end]
 [if: Foe HP is 0 and Foe is Rattlebones and Revived is 0]
 [set: Revived = 1]
@@ -2390,39 +2390,39 @@ Auntie Ember uncurls, and keeps uncurling, until she fills the whole cave. The c
 # Scene: Talk win
 
 [if: Foe is Gloop]
-You roll [style: Roll]{Roll}[style: none]. You tell the Gloop it has a lovely colour. It turns pink, wobbles bashfully and slides away under a door.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You tell the Gloop it has a lovely colour. It turns pink, wobbles bashfully and slides away under a door.
 [else if: Foe is Rat]
-You roll [style: Roll]{Roll}[style: none]. You point out a much bigger loaf in the next room. There is no loaf. The rat leaves anyway, full of hope.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You point out a much bigger loaf in the next room. There is no loaf. The rat leaves anyway, full of hope.
 [else if: Foe is Intern]
-You roll [style: Roll]{Roll}[style: none]. You tell the intern that you are from Head Office. The intern salutes, apologises four times and runs off to make you a cup of tea.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You tell the intern that you are from Head Office. The intern salutes, apologises four times and runs off to make you a cup of tea.
 [else if: Foe is Shroom]
-You roll [style: Roll]{Roll}[style: none]. You compliment its spots. The Shroom turns away, blushing a deep mauve. "Well. They ARE my best feature."
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You compliment its spots. The Shroom turns away, blushing a deep mauve. "Well. They ARE my best feature."
 [else if: Foe is Bats]
-You roll [style: Roll]{Roll}[style: none]. You hum the low part. The bats are so delighted to finally have a bass that they fly off to rehearse.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You hum the low part. The bats are so delighted to finally have a bass that they fly off to rehearse.
 [else if: Foe is Clerk]
-You roll [style: Roll]{Roll}[style: none]. You fill in form 27B in triplicate. The accountant is so moved that it stamps it APPROVED and lets you through.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You fill in form 27B in triplicate. The accountant is so moved that it stamps it APPROVED and lets you through.
 [else if: Foe is Boney]
-You roll [style: Roll]{Roll}[style: none]. You ask Boney what he does for fun. He has not been asked that in three hundred years. He goes off to think about it.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You ask Boney what he does for fun. He has not been asked that in three hundred years. He goes off to think about it.
 [else if: Foe is Ghost]
-You roll [style: Roll]{Roll}[style: none]. You agree that the crypt is very draughty and promise to write a strongly worded letter. The ghost floats off, satisfied.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You agree that the crypt is very draughty and promise to write a strongly worded letter. The ghost floats off, satisfied.
 [else if: Foe is Mummy]
-You roll [style: Roll]{Roll}[style: none]. You give Uncle Wraps a hug. A short one. He sniffs, and shuffles off, rewrapped in happiness.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You give Uncle Wraps a hug. A short one. He sniffs, and shuffles off, rewrapped in happiness.
 [else if: Foe is Imp]
-You roll [style: Roll]{Roll}[style: none]. You challenge the imp to a staring contest, and win, because it blinks every time a spark lands in its eye. It storms off.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You challenge the imp to a staring contest, and win, because it blinks every time a spark lands in its eye. It storms off.
 [else if: Foe is Golem]
-You roll [style: Roll]{Roll}[style: none]. You tell the golem a joke about gravel. It thinks about it for a full minute, then laughs so hard it falls into pieces. It will be fine. Eventually.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You tell the golem a joke about gravel. It thinks about it for a full minute, then laughs so hard it falls into pieces. It will be fine. Eventually.
 [else if: Foe is Foreman]
-You roll [style: Roll]{Roll}[style: none]. You remind the foreman that it is tea time. Every goblin within earshot downs tools at once. Nobody even notices you go.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You remind the foreman that it is tea time. Every goblin within earshot downs tools at once. Nobody even notices you go.
 [else if: Foe is Mimic]
-You roll [style: Roll]{Roll}[style: none]. You tell the mimic it is the most convincing chest you have ever seen. It shuts its lid with pride and pretends you were never here.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You tell the mimic it is the most convincing chest you have ever seen. It shuts its lid with pride and pretends you were never here.
 [else if: Foe is Fungus]
-You roll [style: Roll]{Roll}[style: none]. You kneel and call him Your Majesty. Nobody has ever done that. He is so moved he abdicates on the spot, and leaves for a quiet life in a nice damp corner.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You kneel and call him Your Majesty. Nobody has ever done that. He is so moved he abdicates on the spot, and leaves for a quiet life in a nice damp corner.
 [else if: Foe is Rattlebones]
-You roll [style: Roll]{Roll}[style: none]. You declare the duel a draw, on points. Sir Rattlebones has never had a draw. He is delighted. He shakes your hand, and his arm comes off.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You declare the duel a draw, on points. Sir Rattlebones has never had a draw. He is delighted. He shakes your hand, and his arm comes off.
 [else if: Foe is Goldgrin]
-You roll [style: Roll]{Roll}[style: none]. You propose a merger. He doesn't know what it means either, but he signs. Your first decision as co-owner is a tea break for everyone. He resigns in protest.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You propose a merger. He doesn't know what it means either, but he signs. Your first decision as co-owner is a tea break for everyone. He resigns in protest.
 [else]
-You roll [style: Roll]{Roll}[style: none]. You tell the whelp it's a very good dragon. Yes it is. Yes it IS. It rolls over for a tummy scratch, then wanders off happy.
+You roll [style: Roll]{Roll}[style: none], {Total} against {Foe talk}. You tell the whelp it's a very good dragon. Yes it is. Yes it IS. It rolls over for a tummy scratch, then wanders off happy.
 [end]
 
 # Scene: Talk fail
@@ -2674,7 +2674,7 @@ A wishing well, in a dungeon. Someone has painted on it: [style: Sign]WISHES 10 
 [add: Gold 15]
 [sound: magic]
 [dwarf: happy]
-You roll [style: Roll]{Roll}[style: none]. You wish to be taller. The well sighs: "You again. One wish per customer." It gives you your coins back with interest, and a splash of cold water to the face. [style: Good]15 gold and all your HP back.[style: none]
+You roll [style: Roll]{Roll}[style: none], {Total} against 12. You wish to be taller. The well sighs: "You again. One wish per customer." It gives you your coins back with interest, and a splash of cold water to the face. [style: Good]15 gold and all your HP back.[style: none]
 [else if: Total >= 12]
 [add: Max HP 4]
 [set: HP = {Max HP}]
@@ -2682,10 +2682,10 @@ You roll [style: Roll]{Roll}[style: none]. You wish to be taller. The well sighs
 [set: Blessings = Wishing well: +4 HP]
 [sound: magic]
 [dwarf: happy]
-You roll [style: Roll]{Roll}[style: none]. You wish to be taller. The well thinks about it, and makes you [style: Good]sturdier[style: none] instead: 4 more HP, for good, in every adventure from now on. Close enough.
+You roll [style: Roll]{Roll}[style: none], {Total} against 12. You wish to be taller. The well thinks about it, and makes you [style: Good]sturdier[style: none] instead: 4 more HP, for good, in every adventure from now on. Close enough.
 [else]
 [dwarf: think]
-You roll [style: Roll]{Roll}[style: none]. A frog pops out of the well, looks at you, says "No," and hops back in.
+You roll [style: Roll]{Roll}[style: none], {Total} against 12. A frog pops out of the well, looks at you, says "No," and hops back in.
 [end]
 [else if: Odd choice is B]
 [dwarf: think]
@@ -2762,12 +2762,12 @@ Click. You look down. You are standing on a stone plate that has definitely just
 [play: Roll]
 [if: Total >= 11]
 [sound: miss]
-You roll [style: Roll]{Roll}[style: none] and dive aside as a rubber chicken swings down from the ceiling, right where your head was. Someone down here has a sense of humour.
+You roll [style: Roll]{Roll}[style: none], {Total} against 11, and dive aside as a rubber chicken swings down from the ceiling, right where your head was. Someone down here has a sense of humour.
 [else]
 [set: Damage = random 2 6]
 [add: Damage {Floor}]
 [play: Hurt a little]
-You roll [style: Roll]{Roll}[style: none]. A bucket of cold soup tips over your head, followed by the bucket. [style: Hurt]{Damage} damage[style: none], mostly to your dignity.
+You roll [style: Roll]{Roll}[style: none], {Total} against 11. A bucket of cold soup tips over your head, followed by the bucket. [style: Hurt]{Damage} damage[style: none], mostly to your dignity.
 [end]
 [dwarf: normal]
 
@@ -2833,11 +2833,11 @@ A troll is asleep across the passage, snoring like a landslide. Beside him, a sa
 [set: Gained = random 20 40]
 [add: Gold {Gained}]
 [dwarf: happy]
-You roll [style: Roll]{Roll}[style: none]. You lift the sack as gently as a soufflé. [style: Good]{Gained} gold[style: none]! The troll mumbles "five more minutes" and rolls over.
+You roll [style: Roll]{Roll}[style: none], {Total} against 13. You lift the sack as gently as a soufflé. [style: Good]{Gained} gold[style: none]! The troll mumbles "five more minutes" and rolls over.
 [else]
 [set: Damage = random 4 9]
 [play: Hurt a little]
-You roll [style: Roll]{Roll}[style: none]. The troll opens one eye, flicks you down the corridor, and goes back to sleep. [style: Hurt]{Damage} damage[style: none].
+You roll [style: Roll]{Roll}[style: none], {Total} against 13. The troll opens one eye, flicks you down the corridor, and goes back to sleep. [style: Hurt]{Damage} damage[style: none].
 [end]
 [else if: Odd choice is B]
 You tiptoe past. He smells of old cabbage and dreams.
@@ -2986,11 +2986,11 @@ A cave-in blocks half the passage. Something glitters between the stones.
 [add: Gems]
 [sound: coin]
 [dwarf: happy]
-You roll [style: Roll]{Roll}[style: none]. Dwarf hands know their stones. A [style: Good]gem[style: none]! Your ancestors would be proud. Mildly.
+You roll [style: Roll]{Roll}[style: none], {Total} against 9. Dwarf hands know their stones. A [style: Good]gem[style: none]! Your ancestors would be proud. Mildly.
 [else]
 [set: Damage = 3]
 [play: Hurt a little]
-You roll [style: Roll]{Roll}[style: none]. The glitter was a worm wearing a sequin. A rock falls on your toe. [style: Hurt]3 damage[style: none].
+You roll [style: Roll]{Roll}[style: none], {Total} against 9. The glitter was a worm wearing a sequin. A rock falls on your toe. [style: Hurt]3 damage[style: none].
 [end]
 [else]
 You breathe in, squeeze past, and feel very slim for a moment.
@@ -3043,10 +3043,10 @@ A sign on a stick says, very firmly: [style: Sign]THERE IS DEFINITELY NO TREASUR
 [add: Gold {Gained}]
 [sound: coin]
 [dwarf: happy]
-You roll [style: Roll]{Roll}[style: none]. Behind the sign: [style: Good]{Gained} gold[style: none], and a smaller sign: [style: Sign]OK FINE.[style: none]
+You roll [style: Roll]{Roll}[style: none], {Total} against 8. Behind the sign: [style: Good]{Gained} gold[style: none], and a smaller sign: [style: Sign]OK FINE.[style: none]
 [else]
 [dwarf: think]
-You roll [style: Roll]{Roll}[style: none]. Behind the sign there is another sign: [style: Sign]TOLD YOU.[style: none]
+You roll [style: Roll]{Roll}[style: none], {Total} against 8. Behind the sign there is another sign: [style: Sign]TOLD YOU.[style: none]
 [end]
 [else]
 You trust the sign. The sign seems touched. Nobody ever trusts the sign.
@@ -3098,10 +3098,10 @@ Confetti. Just confetti. Lots and lots of it. You'll be finding it for weeks.
 [add: Gems]
 [sound: coin]
 [dwarf: happy]
-You roll [style: Roll]{Roll}[style: none]. You tell it that it has a face only a mirror could love. The mirror cracks up, laughing, and coughs up a [style: Good]gem[style: none] as a prize.
+You roll [style: Roll]{Roll}[style: none], {Total} against 12. You tell it that it has a face only a mirror could love. The mirror cracks up, laughing, and coughs up a [style: Good]gem[style: none] as a prize.
 [else]
 [dwarf: hurt]
-You roll [style: Roll]{Roll}[style: none]. Your comeback arrives about three minutes late. The mirror is still laughing as you leave.
+You roll [style: Roll]{Roll}[style: none], {Total} against 12. Your comeback arrives about three minutes late. The mirror is still laughing as you leave.
 [end]
 [else if: Odd choice is B]
 [set: Inspired = 3]
