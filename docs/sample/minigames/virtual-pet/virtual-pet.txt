@@ -97,7 +97,9 @@ Pip leans into your finger and closes its eyes.
 [add: Energy 4]
 [add: Hunger]
 [play: Bounds]
-Pip tucks its head under a wing. A short nap later, it is wide awake again.
+Pip tucks its head under a wing.
+[pip: normal]
+A short nap later, it is wide awake again.
 [else]
 [set: Pick = random 1 4]
 [if: Pick is 1]
