@@ -292,7 +292,7 @@ Boards cleared, in all: {Cleared}.
 [end]
 [end]
 [set: Shown Cell = boom]
-Boom! That one was a mine. Look the board over, then pick any cell to choose what comes next.
+Boom! That one was a mine. Look the board over.
 
 # Scene: Best time
 
