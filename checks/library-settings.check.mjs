@@ -23,7 +23,7 @@ export default async function check(page, { serve }) {
     .click()`)
     await pause(100)
     await page.evaluate(
-        `[...document.querySelectorAll('.settings-screen .choice-button')].find(button => button.textContent.trim() === 'Jumps to who speaks').click()`,
+        `[...document.querySelectorAll('.settings-screen .choice-button')].find(button => button.textContent.trim() === 'Jumps to the speaker').click()`,
     )
     await pause(100)
     await page.screenshot('settings')

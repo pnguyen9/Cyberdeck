@@ -86,7 +86,7 @@ describe('bindings', () => {
         ] as const
 
         expect(inputs.map(input => describeInput(input, 'en', null))).toEqual([
-            'Enter', 'Esc', 'Space', 'Backspace', 'Page Up', 'Keypad Enter', 'Keypad 5', 'Keypad Add', 'L', '3',
+            'Enter', 'Esc', 'Space', 'Backspace', 'Page Up', 'Keypad Enter', 'Keypad 5', 'Keypad +', 'L', '3',
             'Right click', 'Mouse back button', 'Mouse button 8', 'Wheel up',
         ])
         expect(inputs.map(input => describeInput(input, 'fr', null))).toEqual([

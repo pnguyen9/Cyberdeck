@@ -356,6 +356,6 @@ describe('errors', () => {
         playback.act(() => {
             throw new Error('No option 7 in the current choice')
         })
-        expect(playback.errorMessage.value).toBe('L’histoire s’est arrêtée sur une erreur inattendue.')
+        expect(playback.errorMessage.value).toBe('L’histoire s’est arrêtée\u00a0: une erreur inattendue s’est produite.')
     })
 })

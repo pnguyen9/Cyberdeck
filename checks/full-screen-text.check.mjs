@@ -102,7 +102,7 @@ export default async function check(page, { url }) {
     }
 
     page.check('by default, the plate stays at the left of the box', await plateSide(), [true, false])
-    await pickSettings('Slides to who speaks')
+    await pickSettings('Slides to the speaker')
     await page.checkSoon('sliding, the name plate sits above the speaker, on the right', () => page.evaluate(`(() => {
     const plate = document.querySelector('.viewport .textbox .speaker').getBoundingClientRect()
     const marie = document.querySelector('.viewport .character').getBoundingClientRect()

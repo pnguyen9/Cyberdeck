@@ -8,7 +8,7 @@ describe('errors shown to players', () => {
     it('say why an archive is refused in English as core words it, and in French', async () => {
         const error = await readGameArchive(new TextEncoder().encode('just some text')).catch((caught: unknown) => caught)
 
-        expect(describeError(error, 'en')).toBe('This file is not a ZIP archive')
+        expect(describeError(error, 'en')).toBe('This file isn’t a ZIP archive')
         expect(describeError(error, 'fr')).toBe('Ce fichier n’est pas une archive ZIP')
     })
 

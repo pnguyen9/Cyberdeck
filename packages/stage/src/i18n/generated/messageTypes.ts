@@ -133,7 +133,7 @@ export interface Messages {
     }
     /** The names of keys and mouse buttons, as players of the language call them, in the settings and on the buttons that show their keys. */
     readonly input: {
-        /** Keys named otherwise than by what they print, by the code the browser gives them. An English word written as the code itself (ShiftLeft) shows the code as it is. */
+        /** Keys named otherwise than by what they print, by the code the browser gives them. */
         readonly keys: {
             /** The space bar. */
             readonly space: string

@@ -97,8 +97,8 @@ async function theSetting(page) {
       return [setting.previousElementSibling.textContent.trim(), setting.querySelector('.setting-value').textContent.trim()]
     })()`),
         [
-            'Default speed and volumes',
-            '☰ folds and unfolds them, and they stay as they are left. Their keys work even when they are folded.',
+            'Back to default speed and volumes',
+            '☰ folds and unfolds them, and they stay as you leave them. Their keys work even when they’re folded.',
         ],
     )
     await page.screenshot('setting')

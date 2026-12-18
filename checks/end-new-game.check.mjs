@@ -68,7 +68,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'New game asks first at an ending',
         await page.evaluate(`document.querySelector('.viewport .end-confirm')?.textContent.trim()`),
-        'Start a new game? Your autosave, here at the end, will be replaced; your saved slots are kept.',
+        'Start a new game? It replaces your autosave, here at the end. Your save slots stay as they are.',
     )
     page.check('with New game and Cancel', await endButtons(page), ['New game', 'Cancel'])
     await page.clickButton('New game', '.end-button')
@@ -167,7 +167,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'New game asks first, saying the story is to be continued',
         await page.evaluate(`document.querySelector('.viewport .end-confirm')?.textContent.trim()`),
-        'Start a new game? Your autosave, where the story goes on once its next chapters are installed, will be replaced; your saved slots are kept.',
+        'Start a new game? It replaces your autosave, where the story goes on once its next chapters are installed. Your save slots stay as they are.',
     )
     page.check('with New game and Cancel', await endButtons(page), ['New game', 'Cancel'])
     await page.screenshot('to-be-continued')

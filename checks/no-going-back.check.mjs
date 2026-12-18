@@ -54,7 +54,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'going back says why, and until when',
         await page.evaluate(`document.querySelector('.viewport .notice')?.textContent.trim() ?? null`),
-        'Here the story only goes forward: no going back, saving or loading until you have reached an ending.',
+        'Here the story only goes forward: no going back, saving or loading until you’ve reached an ending.',
     )
     await page.evaluate(
         `[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim() === 'Map').click()`,

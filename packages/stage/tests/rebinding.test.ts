@@ -94,7 +94,7 @@ describe('the rebinding of the player\'s inputs', () => {
         expect(rebinding.notice.value).toBeNull()
         rebinding.remove('log', { type: 'key', code: 'KeyL' })
         expect(bindings.value.log).toEqual([])
-        expect(rebinding.notice.value).toBe('Nothing does “Log” any more, apart from its button.')
+        expect(rebinding.notice.value).toBe('No key or mouse button does “Log” now, only its button on the screen.')
     })
 
     it('puts the default keys back, on the player\'s keyboard', () => {

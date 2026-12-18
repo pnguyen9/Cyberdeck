@@ -122,7 +122,7 @@ export default async function check(page, { url, assets, serve }) {
     page.check(
         'a file that is not a game is refused clearly',
         await page.evaluate(`document.querySelector('.error')?.textContent`),
-        'calm.wav: This file is not a ZIP archive',
+        'calm.wav: This file isn’t a ZIP archive',
     )
     page.check('no content security violation', await page.violations(), '[]')
 

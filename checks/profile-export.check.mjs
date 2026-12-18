@@ -71,7 +71,7 @@ async function pascalWithEverything(page, { archive }, { hasContinue, profileId,
     .click()`)
     await pause(200)
     await page.evaluate(
-        `[...document.querySelectorAll('.settings-screen .choice-button')].find(button => button.textContent.trim() === 'Jumps to who speaks').click()`,
+        `[...document.querySelectorAll('.settings-screen .choice-button')].find(button => button.textContent.trim() === 'Jumps to the speaker').click()`,
     )
     await pause(200)
     await page.press('Escape')
@@ -187,7 +187,7 @@ async function refusedAsAGame(page, { profileFile, archive, locked }, { error })
     page.check(
         'a game locked with a password says to unzip it first',
         await error(),
-        'locked.zip: This file is locked with a password, which Datajack cannot open. Unzip it with its password, zip what it holds again without one, then use that new file.',
+        'locked.zip: This file is locked with a password, which Datajack can’t open. Unzip it with its password, zip what it holds again without one, then use that new file.',
     )
 }
 
@@ -240,7 +240,7 @@ async function refusedAsAProfile(page, { profileFile, archive, locked }, { profi
     page.check(
         'a profile file locked with a password says to unzip it first',
         await error(),
-        'locked.zip: This file is locked with a password, which Datajack cannot open. Unzip it with its password, zip what it holds again without one, then use that new file.',
+        'locked.zip: This file is locked with a password, which Datajack can’t open. Unzip it with its password, zip what it holds again without one, then use that new file.',
     )
     await importFile(archive)
     page.check(

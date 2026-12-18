@@ -15,7 +15,7 @@ The end.`
 
 const motion = page => page.evaluate(`[...document.querySelectorAll('.choice-button')]
   .find(button => button.getAttribute('aria-checked') === 'true'
-    && ['Slides to who speaks', 'Jumps to who speaks', 'Stays put'].includes(button.textContent.trim()))
+    && ['Slides to the speaker', 'Jumps to the speaker', 'Stays put'].includes(button.textContent.trim()))
   ?.textContent.trim() ?? null`)
 const scope = page => page.evaluate(`(() => {
   const group = document.querySelector('.scope')
@@ -51,12 +51,12 @@ export default async function check(page, { url, serve }) {
     await pause(200)
     await accessibility(page)
     await pause(100)
-    await pick(page, 'Slides to who speaks')
+    await pick(page, 'Slides to the speaker')
     await pause(200)
     page.check(
         'given its own, it changes for that game',
         [await scope(page), await motion(page)],
-        [['Settings for Own settings:', 'its own'], 'Slides to who speaks'],
+        [['Settings for Own settings:', 'its own'], 'Slides to the speaker'],
     )
     await page.press('Escape')
     await pause(300)
@@ -81,7 +81,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'in the game, its own settings',
         [await scope(page), await motion(page)],
-        [['Settings for Own settings:', 'its own'], 'Slides to who speaks'],
+        [['Settings for Own settings:', 'its own'], 'Slides to the speaker'],
     )
     await page.evaluate(`[...document.querySelectorAll('.scope label')]
     .find(label => label.textContent.trim() === 'the profile’s, for every game')
@@ -100,7 +100,7 @@ export default async function check(page, { url, serve }) {
     page.check(
         'its own again, as they were',
         [await scope(page), await motion(page)],
-        [['Settings for Own settings:', 'its own'], 'Slides to who speaks'],
+        [['Settings for Own settings:', 'its own'], 'Slides to the speaker'],
     )
 
     await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Interface size"] .choice-button')]

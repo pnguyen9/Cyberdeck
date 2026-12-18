@@ -83,10 +83,10 @@ export default async function check(page, { url }) {
     const logged = await page.evaluate(`[...document.querySelectorAll('.lines .line')].map(line => line.textContent.trim())`)
 
     page.check('the log says each code entered, right or wrong, never what was typed', logged, [
-        '▸ Vault door: code entered, wrong',
+        '▸ Vault door: wrong code entered',
         'Nothing happens.',
         '▸ Try again',
-        '▸ Vault door: code entered, right',
+        '▸ Vault door: right code entered',
     ])
     await page.screenshot('log')
 }

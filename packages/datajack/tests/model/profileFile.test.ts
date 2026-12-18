@@ -245,7 +245,7 @@ describe('profile files refuse, worded for players', () => {
         }
         const error = await refusal(await writeProfileFile(contents, new Date()))
 
-        expect(describeError(error, 'en')).toBe('The Letter, in this file, cannot be installed: This file is not a ZIP archive')
+        expect(describeError(error, 'en')).toBe('The Letter, in this file, cannot be installed: This file isn’t a ZIP archive')
         expect(describeError(error, 'fr')).toBe(
             'Le jeu The Letter de ce fichier ne peut pas être installé : Ce fichier n’est pas une archive ZIP',
         )
@@ -298,10 +298,10 @@ describe('zips locked with a password', () => {
             for (const error of [asProfile, asGame]) {
                 expect(error).toBeInstanceOf(ArchiveError)
                 expect(describeError(error, 'en')).toBe(
-                    'This file is locked with a password, which Datajack cannot open. Unzip it with its password, zip what it holds again without one, then use that new file.',
+                    'This file is locked with a password, which Datajack can’t open. Unzip it with its password, zip what it holds again without one, then use that new file.',
                 )
                 expect(describeError(error, 'fr')).toBe(
-                    'Ce fichier est protégé par un mot de passe, que Datajack ne sait pas ouvrir. Décompressez-le avec son mot de passe, compressez de nouveau son contenu sans mot de passe, puis utilisez ce nouveau fichier.',
+                    'Ce fichier est protégé par un mot de passe, et Datajack ne sait pas l’ouvrir. Décompressez-le avec son mot de passe, recompressez son contenu sans mot de passe, puis utilisez ce nouveau fichier.',
                 )
             }
         }

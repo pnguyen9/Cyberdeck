@@ -145,7 +145,7 @@ async function cyberdeckAboutPanel(page, version) {
             'Chrome or Edge',
             'Android',
             'iPhone or iPad',
-            'Firefox on a computer cannot install web pages',
+            'Firefox on a computer can’t install web pages',
             'Install it from a normal window, not a private one',
         ],
     )
@@ -236,7 +236,7 @@ async function datajackBesideIt(page, siteUrl, version) {
         await page.evaluate(
             `[document.querySelectorAll('.about-panel a').length, [...document.querySelectorAll('.about-panel p')].at(-1)?.textContent]`,
         ),
-        [0, 'Under the MIT License. Anyone can use it, change it and share it, for any purpose, keeping its license notice.'],
+        [0, 'Under the MIT License. Anyone can use it, change it and share it, for anything, as long as they keep its license notice.'],
     )
     await page.press('Escape')
     await pause(200)

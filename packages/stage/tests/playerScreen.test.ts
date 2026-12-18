@@ -143,9 +143,9 @@ describe('the player\'s screen', () => {
         move(() => runtime.next())
         move(() => runtime.answerCode('salmon'))
         expect(screen.logLines().map(line => [line.text, line.isChoice])).toEqual([
-            ['Vault door: code entered, right', true],
+            ['Vault door: right code entered', true],
             ['Done.', false],
-            ['Vault door: code entered, wrong', true],
+            ['Vault door: wrong code entered', true],
         ])
         french.move(() => french.runtime.answerCode('swordfish'))
         expect(french.screen.logLines()[0]?.text).toBe('Vault door\u00a0: bon code saisi')
