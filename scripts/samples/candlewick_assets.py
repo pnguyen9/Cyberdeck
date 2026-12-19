@@ -1,7 +1,8 @@
 """Makes the pictures and sounds of the Candlewick Undercroft sample, from code alone: python3 candlewick_assets.py <folder>.
 
 Above ground, Candlewick Lane at dusk (`lane.svg`) and its four buildings, one picture of `shopfront` per value of
-the street (`shopfront-chandler.svg`, `shopfront-smithy.svg`, `shopfront-inn.svg`, `shopfront-door.svg`), and the
+the street (`shopfront-chandler.svg`, `shopfront-smithy.svg`, `shopfront-inn.svg`, `shopfront-door.svg`, the last
+also the background of the way down, under its own name, `trapdoor.svg`, since a file serves one name), and the
 three rooms the party walk into, the chandlery (`chandlery.svg`), Maud's smithy (`smithy.svg`, with its shopfront, drawn in
 `candlewick_smithy.py`) and the inn's taproom (`taproom.svg`). Below, two floors, each composed by the engine
 from a wall set drawn here: `brick` for the undercroft (`brick-front-1.svg`, `brick-left-0.svg`…, its backdrop
@@ -353,6 +354,7 @@ def main():
         'shopfront-inn.svg': inn(),
         'shopfront-smithy.svg': smithy_front(street),
         'shopfront-door.svg': undercroft_door(),
+        'trapdoor.svg': undercroft_door(),
         'chandlery.svg': chandlery(),
         'taproom.svg': taproom(),
         'smithy.svg': smithy(),

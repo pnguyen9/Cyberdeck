@@ -38,12 +38,16 @@
   from the moment she picked it. Stairs up right behind the deep vaults' arrival lead back to the
   undercroft, at the top of the stairs down, and a hatch in the deep vaults' far corner climbs out to
   the lane; steps up or down stand in every way out. Looking around at camp keeps the camp open, Go on
-  leaving it.
-- **The Candlewick Undercroft**: a shared level (1 to 5) from the foes' experience, the experience
-  bar filling anew at each level and full at level 5; wax pennies they leave, salve sold by Hesper,
-  Maud's smithy on the lane selling two better weapons and armours per member, put on at camp; a
-  harder Moth Mother, striking twice a round; the victory, inn and fall tunes played once, cut by
-  the next music; the rat's tail drawn whole.
+  leaving it. The undercroft door on the lane shows its picture, where the player drew a stand-in
+  house signed "Door". The salve is kept while no one standing is hurt; the flare says it burns light,
+  Garran's binding that it stops poison.
+- **The Candlewick Undercroft**: a shared level (1 to 5) from the foes' experience, shown on Wren's
+  card, the experience bar filling anew at each level and full at level 5, a level reached telling the
+  new maximum HP and the strike bonus; wax pennies they leave, salve sold by Hesper, Maud's smithy next
+  door selling two better weapons and armours per member, her menus showing the purse and what each
+  member wears; gear put on at camp, the member being fitted framed and each offer naming what it
+  replaces; a harder Moth Mother, striking twice a round; the victory, inn and fall tunes played once,
+  cut by the next music; the rat's tail drawn whole.
 - **Sakura Week**: its French speaks of the player character as a woman throughout.
 
 ## 3.13.0 — 2026-12-19

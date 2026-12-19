@@ -74,6 +74,7 @@
 [counter: Pennies = 0]
 [counter: Loot = 0]
 [counter: Gained = 0]
+[counter: Hurt = 0]
 [counter: Price = 0]
 [counter: Bonus = 0]
 [counter: Wren max = 18]
@@ -151,7 +152,7 @@
 [gauge: Candle / 4 top left gold = Candle]
 For a month now, the wax in Hesper's chandlery has been vanishing overnight: whole blocks of it, gone from a locked shop. And for a week, the lamps of the lane have stayed dark.
 Tonight, Hesper's apprentice, Wren, means to find out where the wax goes. Bryn, the youngest of the lane watch, has come with her sword and shield, and Garran, the retired sergeant who trained her, with his war-axe and an old soldier's field kit.
-Below, the arrows walk the cellars, and E or the Menu button makes camp. In a fight, each of you picks a move, and the quickest acts first.
+Below, the arrows walk the cellars, and E or the Menu button makes camp. In a fight, each of you picks a move, and the quickest acts first. The party shares one level, shown on Wren's card.
 [loop]
 [choice: Visit as a street of shopfront]
 > Hesper's chandlery = Chandler
@@ -168,7 +169,7 @@ Below, the arrows walk the cellars, and E or the Menu button makes camp. In a fi
 The trapdoor behind the chandlery is bolted. Hesper keeps the key.
 [else]
 [set: Floor = Undercroft]
-[bg: shopfront-door]
+[bg: trapdoor]
 [music: undercroft]
 You lift the trapdoor behind the chandlery and go down the old steps, Wren's candle held out in front.
 [walk: Undercroft from S facing south, menu Camp]
@@ -227,7 +228,7 @@ Down the lane, one by one, the lamps come back to life.
 — Hesper: Something comes up from there at night and takes my wax. I want to know what. Take this candle, and come back safe.
 — Hesper: And if you see Corin down there, bring him home. He's our lamplighter: he lights the lane's lamps from below, through those cellars, and he hasn't come up in a week.
 [add: Pennies 12]
-— Hesper: And here: twelve wax pennies, for your trouble. Everyone on the lane takes them. Maud's smithy is three doors down, if you want something sharper than a wick knife.
+— Hesper: And here: twelve wax pennies, for your trouble. Everyone on the lane takes them. Maud's smithy is next door, if you want something sharper than a wick knife.
 [end]
 [set: Candle = 4.00]
 Wren sets a fresh candle in his lantern. It lights four squares ahead, fewer as it burns down.
@@ -266,44 +267,47 @@ Garran tucks it into his kit. Salve jars: {Salve}. Wax pennies left: {Pennies}.
 Wax pennies in the purse: {Pennies}. What you buy is put on at camp: look the party over, then pick who wears it.
 [loop]
 [choice: Fitting]
-> Something for Wren = Wren
-> Something for Bryn = Bryn
-> Something for Garran = Garran
-> Something for Corin = Corin [if: Lamplighter is Freed]
-> Back to the lane = Leave [cancel]
+> Something for Wren (now: {Wren wields}, {Wren wears}) = Wren
+> Something for Bryn (now: {Bryn wields}, {Bryn wears}) = Bryn
+> Something for Garran (now: {Garran wields}, {Garran wears}) = Garran
+> Something for Corin (now: {Corin wields}, {Corin wears}) = Corin [if: Lamplighter is Freed]
+> Back to the lane (purse: {Pennies}) = Leave [cancel]
 [if: Fitting is Leave]
 [break]
 [end]
+[loop]
 [if: Fitting is Wren]
 [choice: Ware]
 > Snuffer hook, strike +2: 12 pennies = Snuffer [if: Gear is not Snuffer and Gear is not Taper]
 > Taper-iron, strike +4: 30 pennies = Taper [if: Gear is not Taper]
 > Waxed leather apron, armour 1: 10 pennies = Waxed [if: Gear is not Waxed and Gear is not Boiled]
 > Boiled-leather jerkin, armour 2: 25 pennies = Boiled [if: Gear is not Boiled]
-> Someone else = Back [cancel]
+> Someone else (purse: {Pennies}) = Back [cancel]
 [else if: Fitting is Bryn]
 [choice: Ware]
 > Night-watch sabre, strike +2: 12 pennies = Sabre [if: Gear is not Sabre and Gear is not Blackened]
 > Blackened arming sword, strike +4: 30 pennies = Blackened [if: Gear is not Blackened]
 > Studded jerkin, armour 1: 10 pennies = Studded [if: Gear is not Studded and Gear is not Mail]
 > Mail shirt, armour 2: 25 pennies = Mail [if: Gear is not Mail]
-> Someone else = Back [cancel]
+> Someone else (purse: {Pennies}) = Back [cancel]
 [else if: Fitting is Garran]
 [choice: Ware]
 > Re-honed war-axe, strike +2: 12 pennies = Honed [if: Gear is not Honed and Gear is not Bearded]
 > Bearded axe, strike +4: 30 pennies = Bearded [if: Gear is not Bearded]
 > Brigandine, armour 1: 10 pennies = Brigandine [if: Gear is not Brigandine and Gear is not Breastplate]
 > Sergeant's breastplate, armour 2: 25 pennies = Breastplate [if: Gear is not Breastplate]
-> Someone else = Back [cancel]
+> Someone else (purse: {Pennies}) = Back [cancel]
 [else]
 [choice: Ware]
 > Iron-shod pole, strike +2: 12 pennies = Shod [if: Gear is not Shod and Gear is not Pike]
 > Lamplighter's pike, strike +4: 30 pennies = Pike [if: Gear is not Pike]
 > Oilskin coat, armour 1: 10 pennies = Oilskin [if: Gear is not Oilskin and Gear is not Leathers]
 > Fireproof leathers, armour 2: 25 pennies = Leathers [if: Gear is not Leathers]
-> Someone else = Back [cancel]
+> Someone else (purse: {Pennies}) = Back [cancel]
 [end]
-[if: Ware is not Back]
+[if: Ware is Back]
+[break]
+[end]
 [play: Buy ware]
 [end]
 [end]
@@ -575,9 +579,9 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [if: Aiming is 0]
 [choice: Action below, buttons stay]
 > {Picking} strikes = Strike
-> Wren flares the candle = Flare [if: Picker is 1 and Candle > 1]
+> Wren flares the candle (burns some light) = Flare [if: Picker is 1 and Candle > 1]
 > Bryn shields the others = Guard [if: Picker is 2]
-> Garran binds a wound = Bind [if: Picker is 3]
+> Garran binds a wound (and stops poison) = Bind [if: Picker is 3]
 > Corin throws lamp oil ({Oil} left) = Oil [if: Picker is 4 and Oil > 0]
 [else if: Aiming is 1]
 [choice: Action on foes]
@@ -997,9 +1001,9 @@ The dust burns in the lungs of the poisoned: 1 damage each. Garran's field kit c
 
 # Scene: Camp
 [if: Lamplighter is Freed]
-You set the lantern down and stop to catch your breath. Level {Level}; wax pennies in the purse: {Pennies}. Wren has {Wren HP} of {Wren max} HP, Bryn {Bryn HP} of {Bryn max}, Garran {Garran HP} of {Garran max}, Corin {Corin HP} of {Corin max}.
+You set the lantern down and stop to catch your breath. Party level {Level}; wax pennies in the purse: {Pennies}. Wren has {Wren HP} of {Wren max} HP, Bryn {Bryn HP} of {Bryn max}, Garran {Garran HP} of {Garran max}, Corin {Corin HP} of {Corin max}.
 [else]
-You set the lantern down and stop to catch your breath. Level {Level}; wax pennies in the purse: {Pennies}. Wren has {Wren HP} of {Wren max} HP, Bryn {Bryn HP} of {Bryn max}, Garran {Garran HP} of {Garran max}.
+You set the lantern down and stop to catch your breath. Party level {Level}; wax pennies in the purse: {Pennies}. Wren has {Wren HP} of {Wren max} HP, Bryn {Bryn HP} of {Bryn max}, Garran {Garran HP} of {Garran max}.
 [end]
 [loop]
 [choice: Camp]
@@ -1010,11 +1014,14 @@ You set the lantern down and stop to catch your breath. Level {Level}; wax penni
 [if: Camp is On]
 [break]
 [end]
+[play: Count hurt]
 [if: Camp is Party]
 [check party]
 [play: Outfitting]
 [else if: Camp is Look]
 [observe: otherwise "Nothing here but dust and old wax."]
+[else if: Hurt is 0]
+No one standing needs it. Garran keeps the jar for later.
 [else]
 [add: Salve -1]
 [set: Damage = 8]
@@ -1026,6 +1033,21 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren HP}, Bryn {Bryn HP}, Garran {Garran HP}.
 [end]
 [end]
+[end]
+
+# Scene: Count hurt
+[set: Hurt = 0]
+[if: Wren HP > 0 and Wren HP < {Wren max}]
+[add: Hurt]
+[end]
+[if: Bryn HP > 0 and Bryn HP < {Bryn max}]
+[add: Hurt]
+[end]
+[if: Garran HP > 0 and Garran HP < {Garran max}]
+[add: Hurt]
+[end]
+[if: Corin HP > 0 and Corin HP < {Corin max}]
+[add: Hurt]
 [end]
 
 # Scene: Heal
@@ -1048,7 +1070,11 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [play: Cap health]
 
 # Scene: Outfitting
-Pick whose gear to change.
+[if: Lamplighter is Freed]
+What each wears: Wren, {Wren wields} (strike +{Wren edge}) and {Wren wears} (armour {Wren ward}); Bryn, {Bryn wields} (strike +{Bryn edge}) and {Bryn wears} (armour {Bryn ward}); Garran, {Garran wields} (strike +{Garran edge}) and {Garran wears} (armour {Garran ward}); Corin, {Corin wields} (strike +{Corin edge}) and {Corin wears} (armour {Corin ward}). Pick whose gear to change.
+[else]
+What each wears: Wren, {Wren wields} (strike +{Wren edge}) and {Wren wears} (armour {Wren ward}); Bryn, {Bryn wields} (strike +{Bryn edge}) and {Bryn wears} (armour {Bryn ward}); Garran, {Garran wields} (strike +{Garran edge}) and {Garran wears} (armour {Garran ward}). Pick whose gear to change.
+[end]
 [loop]
 [choice: Outfit on party]
 > Wren = Wren
@@ -1064,42 +1090,46 @@ Pick whose gear to change.
 
 # Scene: Kit
 [if: Outfit is Wren]
+[frame: chosen on Wren]
 Wren's gear: {Wren wields}, strike +{Wren edge}; {Wren wears}, armour {Wren ward}.
 [else if: Outfit is Bryn]
+[frame: chosen on Bryn]
 Bryn's gear: {Bryn wields}, strike +{Bryn edge}; {Bryn wears}, armour {Bryn ward}.
 [else if: Outfit is Garran]
+[frame: chosen on Garran]
 Garran's gear: {Garran wields}, strike +{Garran edge}; {Garran wears}, armour {Garran ward}.
 [else]
+[frame: chosen on Corin]
 Corin's gear: {Corin wields}, strike +{Corin edge}; {Corin wears}, armour {Corin ward}.
 [end]
 [loop]
 [if: Outfit is Wren]
 [choice: Ware]
-> Take up the snuffer hook (strike +2) = Snuffer [if: Gear is Snuffer and Wren wields is Knife]
-> Take up the taper-iron (strike +4) = Taper [if: Gear is Taper and Wren wields is not Taper]
-> Put on the waxed leather apron (armour 1) = Waxed [if: Gear is Waxed and Wren wears is Apron]
-> Put on the boiled-leather jerkin (armour 2) = Boiled [if: Gear is Boiled and Wren wears is not Boiled]
+> Take up the snuffer hook (strike +2; now {Wren wields}, strike +{Wren edge}) = Snuffer [if: Gear is Snuffer and Wren wields is Knife]
+> Take up the taper-iron (strike +4; now {Wren wields}, strike +{Wren edge}) = Taper [if: Gear is Taper and Wren wields is not Taper]
+> Put on the waxed leather apron (armour 1; now {Wren wears}, armour {Wren ward}) = Waxed [if: Gear is Waxed and Wren wears is Apron]
+> Put on the boiled-leather jerkin (armour 2; now {Wren wears}, armour {Wren ward}) = Boiled [if: Gear is Boiled and Wren wears is not Boiled]
 > Done = Back [cancel]
 [else if: Outfit is Bryn]
 [choice: Ware]
-> Take up the night-watch sabre (strike +2) = Sabre [if: Gear is Sabre and Bryn wields is Sword]
-> Take up the blackened arming sword (strike +4) = Blackened [if: Gear is Blackened and Bryn wields is not Blackened]
-> Put on the studded jerkin (armour 1) = Studded [if: Gear is Studded and Bryn wears is Tabard]
-> Put on the mail shirt (armour 2) = Mail [if: Gear is Mail and Bryn wears is not Mail]
+> Take up the night-watch sabre (strike +2; now {Bryn wields}, strike +{Bryn edge}) = Sabre [if: Gear is Sabre and Bryn wields is Sword]
+> Take up the blackened arming sword (strike +4; now {Bryn wields}, strike +{Bryn edge}) = Blackened [if: Gear is Blackened and Bryn wields is not Blackened]
+> Put on the studded jerkin (armour 1; now {Bryn wears}, armour {Bryn ward}) = Studded [if: Gear is Studded and Bryn wears is Tabard]
+> Put on the mail shirt (armour 2; now {Bryn wears}, armour {Bryn ward}) = Mail [if: Gear is Mail and Bryn wears is not Mail]
 > Done = Back [cancel]
 [else if: Outfit is Garran]
 [choice: Ware]
-> Take up the re-honed war-axe (strike +2) = Honed [if: Gear is Honed and Garran wields is Axe]
-> Take up the bearded axe (strike +4) = Bearded [if: Gear is Bearded and Garran wields is not Bearded]
-> Put on the brigandine (armour 1) = Brigandine [if: Gear is Brigandine and Garran wears is Gambeson]
-> Put on the sergeant's breastplate (armour 2) = Breastplate [if: Gear is Breastplate and Garran wears is not Breastplate]
+> Take up the re-honed war-axe (strike +2; now {Garran wields}, strike +{Garran edge}) = Honed [if: Gear is Honed and Garran wields is Axe]
+> Take up the bearded axe (strike +4; now {Garran wields}, strike +{Garran edge}) = Bearded [if: Gear is Bearded and Garran wields is not Bearded]
+> Put on the brigandine (armour 1; now {Garran wears}, armour {Garran ward}) = Brigandine [if: Gear is Brigandine and Garran wears is Gambeson]
+> Put on the sergeant's breastplate (armour 2; now {Garran wears}, armour {Garran ward}) = Breastplate [if: Gear is Breastplate and Garran wears is not Breastplate]
 > Done = Back [cancel]
 [else]
 [choice: Ware]
-> Take up the iron-shod pole (strike +2) = Shod [if: Gear is Shod and Corin wields is Pole]
-> Take up the lamplighter's pike (strike +4) = Pike [if: Gear is Pike and Corin wields is not Pike]
-> Put on the oilskin coat (armour 1) = Oilskin [if: Gear is Oilskin and Corin wears is Coat]
-> Put on the fireproof leathers (armour 2) = Leathers [if: Gear is Leathers and Corin wears is not Leathers]
+> Take up the iron-shod pole (strike +2; now {Corin wields}, strike +{Corin edge}) = Shod [if: Gear is Shod and Corin wields is Pole]
+> Take up the lamplighter's pike (strike +4; now {Corin wields}, strike +{Corin edge}) = Pike [if: Gear is Pike and Corin wields is not Pike]
+> Put on the oilskin coat (armour 1; now {Corin wears}, armour {Corin ward}) = Oilskin [if: Gear is Oilskin and Corin wears is Coat]
+> Put on the fireproof leathers (armour 2; now {Corin wears}, armour {Corin ward}) = Leathers [if: Gear is Leathers and Corin wears is not Leathers]
 > Done = Back [cancel]
 [end]
 [if: Ware is Back]
@@ -1107,6 +1137,7 @@ Corin's gear: {Corin wields}, strike +{Corin edge}; {Corin wears}, armour {Corin
 [end]
 [play: Equip]
 [end]
+[play: Frames off]
 
 # Scene: Equip
 [play: Ware stats]
@@ -1266,7 +1297,11 @@ Stuck in the wax it leaves behind: {Loot} wax pennies, stamped with the chandler
 [add: Corin HP 3]
 [end]
 [sound: chime]
-Level {Level}! Everyone stands a little taller: more HP, and every blow lands harder.
+[if: Lamplighter is Freed]
+Level {Level}! Max HP: Wren {Wren max} (+3), Bryn {Bryn max} (+5), Garran {Garran max} (+4), Corin {Corin max} (+3); every blow +{Might} damage.
+[else]
+Level {Level}! Max HP: Wren {Wren max} (+3), Bryn {Bryn max} (+5), Garran {Garran max} (+4); every blow +{Might} damage.
+[end]
 [end]
 [if: Level is 5]
 [set: XP = {Next XP}]

@@ -166,7 +166,7 @@ describe('the Candlewick Undercroft sample', () => {
         expect(played.pages.filter(page => page.startsWith('Stuck in the wax') || page.startsWith('Level '))).toEqual([
             'Stuck in the wax it leaves behind: 6 wax pennies, stamped with the chandlers\' mark. 9 experience.',
             'Stuck in the wax it leaves behind: 4 wax pennies, stamped with the chandlers\' mark. 9 experience.',
-            'Level 2! Everyone stands a little taller: more HP, and every blow lands harder.',
+            'Level 2! Max HP: Wren 21 (+3), Bryn 35 (+5), Garran 32 (+4); every blow +1 damage.',
         ])
         // Level 2 adds 1 to every strike: Wren's wick knife, 3 to 6 at level 1, hits for 7 on the Moth Mother.
         expect(played.pages).toContain('Wren darts in with his wick knife: 7 damage.')
@@ -183,11 +183,11 @@ describe('the Candlewick Undercroft sample', () => {
         expect(played.moves).toBeGreaterThan(9)
         // The candle burns with every step, and the party sees less and less far.
         expect([sights[0], sights.at(-1)]).toEqual([4, 2])
-        // The chandlery shows its own room; the way down, the undercroft door's arch, then the stairs to the deep.
+        // The chandlery shows its own room; the way down, the undercroft door's arch under its own name, then the stairs to the deep.
         const backgroundOf = (start: string) => [...played.backgrounds ?? []].find(([text]) => text.startsWith(start))?.[1]
 
         expect([backgroundOf('There\'s a trapdoor behind the shop'), backgroundOf('You lift the trapdoor'), backgroundOf('The stairs wind down')])
-            .toEqual(['chandlery', 'shopfront-door', 'stairs'])
+            .toEqual(['chandlery', 'trapdoor', 'stairs'])
         // A fight won plays the victory once, over the moth's last lines; the floor's own music comes back for the walk.
         const musicOf = (start: string) => [...played.music ?? []].find(([text]) => text.startsWith(start))?.[1]
 
@@ -205,7 +205,7 @@ describe('the Candlewick Undercroft sample', () => {
             buildings: ['Chandler', 'Smithy', 'Door'],
             pages: [],
             moves: 0,
-            answers: { Cocoon: ['Leave', 'Free'], Fitting: ['Bryn'], Ware: ['Sabre', 'Sabre'], Camp: ['Party'], Outfit: ['Bryn'] },
+            answers: { Cocoon: ['Leave', 'Free'], Fitting: ['Bryn'], Ware: ['Sabre', 'Back', 'Sabre'], Camp: ['Party'], Outfit: ['Bryn'] },
         }
         const counter = (name: string) => counterOf(runtime, story, name)
         const firstFloor: WalkCommand[] = [
@@ -235,6 +235,8 @@ describe('the Candlewick Undercroft sample', () => {
         expect(played.answers).toEqual({ Cocoon: [], Fitting: [], Ware: [], Camp: [], Outfit: [] })
         expect(played.pages).toEqual(expect.arrayContaining([
             'The night-watch sabre, then. Wear it in before you trust it.',
+            'What each wears: Wren, wick knife (strike +0) and canvas apron (armour 0); Bryn, watch sword (strike +0) and watch tabard (armour 0); '
+            + 'Garran, old war-axe (strike +0) and old gambeson (armour 0). Pick whose gear to change.',
             'Bryn\'s gear: watch sword, strike +0; watch tabard, armour 0.',
             'Bryn is fitted out: night-watch sabre.',
         ]))
@@ -360,7 +362,9 @@ describe('the Candlewick Undercroft sample’s ways out, levels and guard', () =
             runtime.walk(command)
             playOn(runtime, played)
         }
-        expect(played.pages).toContain('Level 5! Everyone stands a little taller: more HP, and every blow lands harder.')
+        expect(played.pages).toContain(
+            'Level 5! Max HP: Wren 21 (+3), Bryn 35 (+5), Garran 32 (+4); every blow +1 damage.',
+        )
         expect(['Level', 'XP', 'Next XP'].map(name => counterOf(runtime, story, name))).toEqual([5, 30, 30])
     })
 
@@ -408,6 +412,9 @@ describe('the Candlewick Undercroft sample’s shops and inn', () => {
         const runtime = new StoryRuntime(story)
         const pages: string[] = []
         const { offered, pick } = chooser(runtime, story)
+        const optionTexts = () => runtime.snapshot.step.type === 'choice'
+            ? runtime.snapshot.step.choice.options.map(option => runtime.withValues(option.text))
+            : []
         const gear = () => runtime.snapshot.decisions[required(story.project.decisions.find(decision => decision.name === 'Gear')).id]
             ?.map(valueId => story.project.decisions.flatMap(decision => decision.values).find(value => value.id === valueId)?.name)
 
@@ -421,24 +428,31 @@ describe('the Candlewick Undercroft sample’s shops and inn', () => {
             'Wax pennies, same as everyone on the lane. Bring me what those creatures hoard, and I\'ll fit you out.',
             'Wax pennies in the purse: 50. What you buy is put on at camp: look the party over, then pick who wears it.',
         ])
-        // Corin's wares wait until he is freed.
+        // Corin's wares wait until he is freed; each member's menu tells what they wear, the way back the purse.
         expect(offered()).toEqual(['Wren', 'Bryn', 'Garran', 'Leave'])
+        expect(optionTexts()).toEqual([
+            'Something for Wren (now: wick knife, canvas apron)', 'Something for Bryn (now: watch sword, watch tabard)',
+            'Something for Garran (now: old war-axe, old gambeson)', 'Back to the lane (purse: 50)',
+        ])
         pick('Wren')
         expect(offered()).toEqual(['Snuffer', 'Taper', 'Waxed', 'Boiled', 'Back'])
         pick('Snuffer')
         readOn(runtime, pages)
         expect(pages.slice(-2)).toEqual(['The snuffer hook, then. Wear it in before you trust it.', 'Wax pennies left: 38.'])
-        pick('Wren')
-        // The snuffer hook bought is no longer sold; the taper-iron above it still is.
+        // Wren's wares are offered again, the purse beside the way back; the snuffer hook bought is no longer sold, the
+        // taper-iron above it still is.
         expect(offered()).toEqual(['Taper', 'Waxed', 'Boiled', 'Back'])
+        expect(optionTexts().at(-1)).toBe('Someone else (purse: 38)')
         pick('Boiled')
         readOn(runtime, pages)
-        pick('Wren')
         expect(offered()).toEqual(['Taper', 'Back'])
         pick('Taper')
         readOn(runtime, pages)
         expect(pages.slice(-1)).toEqual(['That\'s 30 pennies, and your purse holds 13. Go and see what the cellars owe you.'])
         expect(gear()).toEqual(['Snuffer', 'Boiled'])
+        // A purchase refused stays at the same member's wares.
+        expect(offered()).toEqual(['Taper', 'Back'])
+        pick('Back')
         pick('Leave')
         expect(runtime.snapshot.step.type === 'choice' && runtime.snapshot.step.choice.streetCharacterId !== undefined).toBe(true)
 
@@ -446,7 +460,7 @@ describe('the Candlewick Undercroft sample’s shops and inn', () => {
         expect(runtime.openWalkMenu()).toBe(true)
         readOn(runtime, pages)
         expect(pages.at(-1)).toBe(
-            'You set the lantern down and stop to catch your breath. Level 1; wax pennies in the purse: 25. Wren has 18 of 18 HP, Bryn 30 of 30, Garran 28 of 28.',
+            'You set the lantern down and stop to catch your breath. Party level 1; wax pennies in the purse: 25. Wren has 18 of 18 HP, Bryn 30 of 30, Garran 28 of 28.',
         )
         pick('Party')
         readOn(runtime, pages)
@@ -455,6 +469,9 @@ describe('the Candlewick Undercroft sample’s shops and inn', () => {
         readOn(runtime, pages)
         expect(pages.at(-1)).toBe('Wren\'s gear: wick knife, strike +0; canvas apron, armour 0.')
         expect(offered()).toEqual(['Snuffer', 'Boiled', 'Back'])
+        expect(optionTexts()).toEqual([
+            'Take up the snuffer hook (strike +2; now wick knife, strike +0)', 'Put on the boiled-leather jerkin (armour 2; now canvas apron, armour 0)', 'Done',
+        ])
         pick('Snuffer')
         readOn(runtime, pages)
         expect(pages.at(-1)).toBe('Wren is fitted out: snuffer hook.')
@@ -484,6 +501,28 @@ describe('the Candlewick Undercroft sample’s shops and inn', () => {
             'Six pennies a jar, love, and your purse holds 0. The cellars pay better than I do.',
         ])
         expect(counterOf(runtime, story, 'Salve')).toBe(2)
+    })
+
+    it('keeps a jar of salve at camp while everyone standing is whole, and shares it once someone is hurt', () => {
+        const story = candlewick()
+        const runtime = new StoryRuntime(story)
+        const pages: string[] = []
+        const { pick } = chooser(runtime, story)
+
+        runtime.start(CHECK_SEED)
+        playOn(runtime, { story, buildings: ['Chandler', 'Door'], pages, moves: 0 })
+        setCounter(runtime, story, 'Salve', 1)
+        expect(runtime.openWalkMenu()).toBe(true)
+        readOn(runtime, pages)
+        pick('Salve')
+        readOn(runtime, pages)
+        expect(pages.at(-1)).toBe('No one standing needs it. Garran keeps the jar for later.')
+        expect(counterOf(runtime, story, 'Salve')).toBe(1)
+        setCounter(runtime, story, 'Bryn HP', 20)
+        pick('Salve')
+        readOn(runtime, pages)
+        expect(pages.at(-1)).toBe('The salve stings, then soothes. Every standing member heals 8 HP: Wren has 18, Bryn 28, Garran 28.')
+        expect(counterOf(runtime, story, 'Salve')).toBe(0)
     })
 
     it('plays the inn’s music once for a night at the inn, cut by the lane’s on the way out', () => {
