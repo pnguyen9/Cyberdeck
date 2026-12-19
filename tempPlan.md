@@ -4313,3 +4313,9 @@ One line per task, added in the task's own commit.
   option, game mode, keys and swipes; `invalidStreet`; format 3.13. Shared `useSceneMotion.ts` and `FramedView.vue`
   under `WalkView` and `StreetView`; `gridPicturesOf` became `valuePicturesOf`. The Cellar opens on Candlewick
   Lane. Check `street`.
+- Crawler task 6, the dungeon map, done (2026-12-20, 08778ea): full screen from Map during a walk (squares seen,
+  rock, floor, doors closed, open or locked as known, the party's arrow; centred and cropped to 25×13, stopping at
+  the map's edges), a screen-reader summary; `[dungeon: Cellar, map top right]` for a 7×5 corner map in
+  `FramedView`'s `beside` slot (`invalidMapCorner`); core `mapSquares`, a `party` hand change; the preview's State
+  panel moves the party. Task 5's leftovers fixed: the caption clears after a mark's scene; `walk` check tries Back,
+  Save and Load at a game-mode walk and reloads mid-walk. Locked doors keep their lock on the map until opened.
