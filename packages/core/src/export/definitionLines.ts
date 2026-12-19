@@ -46,7 +46,8 @@ export function definitionLine(
 /**
  * The declarations of the project's own definitions: those of no chapter that are not made by use
  * alone. Made by use alone are a decision made by its choices, its codes or its dungeon, a counter made by its `[add]` and a
- * style named after a property. Place names are written in `language`, the story's first by default.
+ * style named after a property. Place names and the names characters are read by are written in `language`, the
+ * story's first by default.
  */
 export function globalDefinitionLines(
     project: ProjectDocument,
@@ -83,6 +84,11 @@ export function globalDefinitionLines(
             const lender = project.characters.find(candidate => candidate.id === character.picturesFrom)
 
             return lender === undefined ? [] : [`[character: ${character.name} = ${lender.name}]`]
+        }),
+        ...project.characters.flatMap(character => {
+            const words = character.named?.[language]
+
+            return words === undefined ? [] : [`[character: ${character.name} as ${words}]`]
         }),
         ...shownLines(project, language),
     ]

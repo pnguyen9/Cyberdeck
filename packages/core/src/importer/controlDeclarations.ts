@@ -66,9 +66,21 @@ function declareList({ text, line }: WrittenControl, context: ControlContext) {
     context.result.lists = [...context.result.lists ?? [], { sourceLine: line, name: assignment.name, items }]
 }
 
-/** A character showing another's pictures: `[character: card1 = card]`. */
-function declareSharedPictures({ text, line }: WrittenControl, context: ControlContext) {
+/**
+ * A character showing another's pictures, `[character: card1 = card]`, or the name players read for one in the text's
+ * language, `[character: Moth as Teigne]`.
+ */
+function declareCharacter({ directive, text, line }: WrittenControl, context: ControlContext) {
     const assignment = readAssignment(text)
+    const named = assignment === null ? readShownAs((directive.written ?? text).replace(/\s+/g, ' ')) : null
+
+    if (named?.shownAs !== undefined && named.name !== '') {
+        context.result.characterNames = [
+            ...(context.result.characterNames ?? []),
+            { sourceLine: line, name: asInTags(named.name), shownAs: named.shownAs },
+        ]
+        return
+    }
 
     if (assignment === null || normalizeName(assignment.name) === normalizeName(assignment.value)) {
         context.addProblem('error', 'invalidSharedPictures', line, subjectOf(text))
@@ -101,7 +113,7 @@ function declareShown({ directive, text, line }: WrittenControl, context: Contro
     }
 }
 
-/** Directives declaring what the story holds: decisions, counters, lists, characters sharing pictures, what is shown. */
+/** Directives declaring what the story holds: decisions, counters, lists, characters sharing pictures or named in a language, what is shown. */
 export const DECLARATION_HANDLERS: Readonly<Record<string, ControlHandler>> = {
     decision: declareDecision,
     'decision multi': declareDecision,
@@ -110,6 +122,6 @@ export const DECLARATION_HANDLERS: Readonly<Record<string, ControlHandler>> = {
     counter: declareCounter,
     'counter lasting': declareCounter,
     list: declareList,
-    character: declareSharedPictures,
+    character: declareCharacter,
     ...Object.fromEntries(Object.keys(SHOWN_DIRECTIVES).map(name => [name, declareShown])),
 }

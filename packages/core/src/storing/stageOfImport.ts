@@ -18,9 +18,9 @@ export function stageCommandOf(directive: Directive, registry: StageRegistry): S
 
 /**
  * The project's characters, backgrounds, music, sounds, illustrations and videos with those the import
- * names: shared pictures, the tiles of its grids, the buildings of its streets, its speakers, then its stage directives. Speakers
- * come before directives, so that a character takes the name as written for speech (`Marie`) and not
- * as written in directives (`[enter: marie]`).
+ * names: shared pictures, the tiles of its grids, the buildings of its streets, its speakers, the characters it names in
+ * its language, then its stage directives. Speakers come before tags, so that a character takes the name as written
+ * for speech (`Marie`) and not as written in tags (`[enter: marie]`).
  */
 export function stageOfImport(
     project: ProjectDocument,
@@ -43,6 +43,10 @@ export function stageOfImport(
         if (node.type === 'page' && node.speaker !== null) {
             registry.character(node.speaker)
         }
+    }
+
+    for (const named of result.characterNames ?? []) {
+        registry.character(named.name)
     }
 
     for (const node of nodes) {

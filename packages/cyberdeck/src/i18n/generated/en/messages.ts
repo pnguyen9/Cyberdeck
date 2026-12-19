@@ -1018,8 +1018,8 @@ export const messages: Messages = {
         tagValueNotHere: (parameters) => "A value in braces names a picture only in [enter], [bg], [illustration] and a character’s own tag: “" + String(parameters.subject) + "” can’t take one.",
         tagValueNeedsDecision: (parameters) => String(parameters.subject) + " is a counter, but only a decision’s value can name a picture: declare a decision whose values are the pictures’ names, [decision: " + String(parameters.subject) + " = …].",
         invalidSharedPictures: {
-            blank: "[character: …] should look like: card1 = card, a character, then the one whose pictures it shows.",
-            written: (parameters) => "“" + String(parameters.subject) + "” should look like: card1 = card, a character, then the one whose pictures it shows.",
+            blank: "[character: …] should look like: card1 = card, a character, then the one whose pictures it shows; or Moth as Wax moth, a character, then its name in the text's language.",
+            written: (parameters) => "“" + String(parameters.subject) + "” should look like: card1 = card, a character, then the one whose pictures it shows; or Moth as Wax moth, a character, then its name in the text's language.",
         },
         invalidList: {
             blank: "[list: …] should look like: Board = 16 × none, a list and what it holds at first (a number of the same value, or values with |), or the name alone for an empty list.",

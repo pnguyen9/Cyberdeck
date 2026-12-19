@@ -1018,8 +1018,8 @@ export const messages: Messages = {
         tagValueNotHere: (parameters) => "Une valeur entre accolades ne nomme une image que dans [enter], [bg], [illustration] et la balise d’un personnage. « " + String(parameters.subject) + " » ne peut donc pas en avoir.",
         tagValueNeedsDecision: (parameters) => String(parameters.subject) + " est un compteur, or seule la valeur d’une décision peut nommer une image : déclarez une décision dont les valeurs sont les noms des images, [decision: " + String(parameters.subject) + " = …].",
         invalidSharedPictures: {
-            blank: "[character: …] doit s’écrire ainsi : carte1 = carte, soit un personnage, puis celui dont il reprend les images.",
-            written: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : carte1 = carte, soit un personnage, puis celui dont il reprend les images.",
+            blank: "[character: …] doit s’écrire ainsi : carte1 = carte, soit un personnage, puis celui dont il reprend les images ; ou Moth as Teigne, soit un personnage, puis son nom dans la langue du texte.",
+            written: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : carte1 = carte, soit un personnage, puis celui dont il reprend les images ; ou Moth as Teigne, soit un personnage, puis son nom dans la langue du texte.",
         },
         invalidList: {
             blank: "[list: …] doit s’écrire ainsi : Plateau = 16 × none, soit une liste et ce qu’elle contient au départ (un nombre d’une même valeur, ou des valeurs avec |), ou le nom seul pour une liste vide.",

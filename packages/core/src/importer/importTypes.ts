@@ -586,6 +586,8 @@ export interface ImportResult {
     dungeons?: DungeonDeclaration[]
     /** `[character: card1 = card]`: a character showing another's pictures. */
     sharedPictures?: { sourceLine: number; name: string; from: string }[]
+    /** `[character: Moth as Teigne]`: the name players read for a character in the text's language. */
+    characterNames?: { sourceLine: number; name: string; shownAs: string }[]
     problems: ImportProblem[]
 }
 

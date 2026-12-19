@@ -42,6 +42,11 @@ export interface Character {
      * of its own shows that character's of the same name. Look-alikes, cards on a table. Since 2.1.
      */
     picturesFrom?: string
+    /**
+     * The name players read in each language, by language code, `[character: Moth as Teigne]` in the French text:
+     * the speaker's plate and the character's card show it there. Absent where the language gives none. Since 3.13.
+     */
+    named?: Record<string, string>
 }
 
 /** The file an expression shows: its own, or that of the expression of the same name of the character it takes its pictures from. */

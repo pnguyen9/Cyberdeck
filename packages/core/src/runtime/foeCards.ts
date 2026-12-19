@@ -1,5 +1,5 @@
-import { cardName } from '../format/cardNames'
-import { FOE_LETTERS, type CardRef, type CardRow, type Character, type CharacterPicture } from '../format/storyFormat'
+import { shownCardName } from '../format/cardNames'
+import { FOE_LETTERS, type CardRef, type CardRow, type CharacterPicture, type ProjectDocument } from '../format/storyFormat'
 
 /** A foe's card as the stage holds it: its character's picture, and its letter when its character is in the row more than once. */
 export interface FoeOnStage extends CharacterPicture {
@@ -41,7 +41,10 @@ export function withFoePicture(foes: readonly FoeOnStage[], picture: CharacterPi
         : foes
 }
 
-/** The names of the cards a row shows now, `Bryn` or `Rat A`, in order: those of characters missing from the story left out. */
-export function cardNamesOf(stage: { party: readonly CardRef[]; foes: readonly CardRef[] }, row: CardRow, characters: readonly Character[]): string[] {
-    return (row === 'party' ? stage.party : stage.foes).flatMap(card => cardName(characters, card) ?? [])
+/**
+ * The names of the cards a row shows now, `Bryn` or `Rat A`, in order, as players read them in the language the project
+ * is read in: those of characters missing from the story left out.
+ */
+export function cardNamesOf(stage: { party: readonly CardRef[]; foes: readonly CardRef[] }, row: CardRow, project: ProjectDocument): string[] {
+    return (row === 'party' ? stage.party : stage.foes).flatMap(card => shownCardName(project, card) ?? [])
 }

@@ -194,14 +194,16 @@ const checkProjectFields: Check<ProjectDocument> = object({
     characters: array((value, path) => {
         const checkCharacter = object({ id: string, name: string, expressions: array(withAssetId), drawnFacing: nullable(facing) })
         const character: Character = checkCharacter(value, path)
-        const { nameColor: color, picturesFrom, framing } = record(value, path)
+        const { nameColor: color, picturesFrom, framing, named } = record(value, path)
         const isColor = typeof color === 'string' && /^#[0-9a-f]{6}$/i.test(color)
         const colored = color === undefined
             ? character
             : { ...character, nameColor: isColor ? color : fail(`${path}.nameColor`, 'a colour, #rrggbb') }
         const lending = picturesFrom === undefined ? colored : { ...colored, picturesFrom: string(picturesFrom, `${path}.picturesFrom`) }
 
-        return framing === undefined ? lending : { ...lending, framing: oneOf('fullBody', 'upperBody')(framing, `${path}.framing`) }
+        const framed = framing === undefined ? lending : { ...lending, framing: oneOf('fullBody', 'upperBody')(framing, `${path}.framing`) }
+
+        return named === undefined ? framed : { ...framed, named: byLanguage(string)(named, `${path}.named`) }
     }),
     backgrounds: array(withAssetId),
     music: array(withAssetId),

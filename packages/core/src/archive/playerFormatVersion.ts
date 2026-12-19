@@ -53,10 +53,11 @@ function showsNewerValues({ project, nodes }: GameParts): boolean {
     return project.characters.some(character => isNewer(character.name)) || nodes.some(node => textsShownBy(node).some(isNewer))
 }
 
-/** Words players read in each language for a decision's value, a name in the Journal, or the game's name and description: 3.13's. */
+/** Words players read in each language for a decision's value, a name in the Journal, a character, or the game's name and description: 3.13's. */
 function hasWordsByLanguage(project: ProjectDocument): boolean {
     return project.shown.names !== undefined || project.details.inLanguages !== undefined
         || project.decisions.some(decision => decision.values.some(value => value.shownAs !== undefined))
+        || project.characters.some(character => character.named !== undefined)
 }
 
 /** A party, foes, a frame or an overlay on a character, a shake or a flash aimed at one, a party checked or a place named: 3.13's. */
@@ -78,9 +79,9 @@ const FORMAT_RULES: readonly FormatRule[] = [
     // refuse, and would shake or flash the whole stage for an effect aimed at one character, and show a gauge meant
     // for a party card in a corner. It would refuse a scene stopping a walk or moving the party, and foes' cards; it would show
     // a choice on cards as a column of options and its Back option as any other. It would show decisions' values and the
-    // Journal's names as the story names them, and the game's name and description in the story's first language only. It
-    // would show a picture named with words joined to a value, `attack-{Foe}`, as the first value's, whatever the value,
-    // and would refuse a place heading the text box or a party checked full screen.
+    // Journal's and characters' names as the story names them, and the game's name and description in the story's first
+    // language only. It would show a picture named with words joined to a value, `attack-{Foe}`, as the first value's,
+    // whatever the value, and would refuse a place heading the text box or a party checked full screen.
     {
         format: '3.13',
         needs: ({ project, nodes }) => dungeonsOf(project).length > 0 || hasWordsByLanguage(project)

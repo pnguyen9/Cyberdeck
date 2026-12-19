@@ -31,6 +31,12 @@ describe('stageOfImport', () => {
         expect([card?.name, card1?.name]).toEqual(['card', 'card1'])
         expect(card1?.picturesFrom).toBe(card?.id)
     })
+
+    it('makes a character a text names in its language, named as its speech writes it', () => {
+        const { stage } = storingOf(['[character: marie as Mary]', '— Marie: Hi.'])
+
+        expect(stage.characters.map(character => character.name)).toEqual(['Marie'])
+    })
 })
 
 describe('stageCommandOf', () => {

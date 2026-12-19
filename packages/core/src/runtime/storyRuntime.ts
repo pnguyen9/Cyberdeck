@@ -628,7 +628,7 @@ export class StoryRuntime {
         }
 
         if (isQuestionNode(node)) {
-            const cardNames = (row: CardRow) => cardNamesOf(this.currentSnapshot.stage, row, this.project.characters)
+            const cardNames = (row: CardRow) => cardNamesOf(this.currentSnapshot.stage, row, this.project)
             const step = questionStep(this.values, this.currentSnapshot, () => this.valueOf(), node, cardNames)
 
             if (step !== null) {

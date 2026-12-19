@@ -1,6 +1,8 @@
 [import: story fr]
 
 [decision: Foe = Rat as le rat de cire | Moth as la teigne de cire | Mother as la Mère-Teigne]
+[character: Moth as Teigne]
+[character: Mother as Mère-Teigne]
 
 # La ruelle des Mèches
 [game mode]
@@ -240,8 +242,8 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [else if: Aiming is 1]
 [choice: Action on foes]
 > Rat = At foe
-> Moth = At foe
-> Mother = At foe
+> Teigne = At foe
+> Mère-Teigne = At foe
 > Retour = Back [cancel]
 [else]
 [choice: Action on party]

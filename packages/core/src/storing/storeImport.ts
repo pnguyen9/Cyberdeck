@@ -5,6 +5,7 @@ import { FORMAT_VERSION, type ChapterDocument, type Environment, type ProjectDoc
 import type { ImportedChapter, ImportResult, StoryNode } from '../importer/importTypes'
 import { importedNodesOf } from '../importer/storyNodes'
 import { required } from '../shared/required'
+import { withCharacterWords } from './characterWords'
 import { withEndingNames } from './endingNames'
 import type { ImportRegistries, NodeStoring } from './importRegistries'
 import { registriesOfImport } from './registriesOfImport'
@@ -140,7 +141,7 @@ function projectWithRegistries(
         endings: withEndingNames(endings.all(), importedNodes, language),
         memories: memories.all(),
         styles: styles.all(),
-        characters: stage.characters,
+        characters: withCharacterWords(stage.characters, result.characterNames ?? [], language),
         backgrounds: stage.backgrounds,
         music: stage.music,
         sounds: stage.sounds,

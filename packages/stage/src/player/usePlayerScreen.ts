@@ -26,7 +26,7 @@ export type EndMessages = Pick<Messages['story'], 'theEnd' | 'toBeContinued'>
 
 export interface PlayerScreenDependencies {
     story: () => PlayableStory
-    catalog: Pick<StageCatalog, 'characterName' | 'nameColor' | 'frameUrl'>
+    catalog: Pick<StageCatalog, 'characterName' | 'characterWrittenName' | 'nameColor' | 'frameUrl'>
     runtime: Pick<StoryRuntime, 'withValues' | 'backlog'>
     playback: Pick<Playback, 'snapshot' | 'screenful' | 'page' | 'errorMessage' | 'lock'>
     isVideoPlaying: () => boolean
@@ -142,7 +142,7 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
         return characterId === null
             ? { classes: [], color: null }
             : {
-                classes: [...plateClasses.value, ...reservedStyleClasses(catalog.characterName(characterId))],
+                classes: [...plateClasses.value, ...reservedStyleClasses(catalog.characterWrittenName(characterId))],
                 color: catalog.nameColor(characterId),
             }
     }

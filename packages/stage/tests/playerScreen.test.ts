@@ -124,6 +124,13 @@ describe('the player\'s screen', () => {
         expect(screen.pagePlate.value).toEqual({ classes: [], color: null })
     })
 
+    it('names a speaker as the language played reads them, their plate keeping the class of the name the tags write', () => {
+        const { screen } = screenOver(['[character: Marie as Mary]', ...STORY])
+
+        expect(screen.speakerName.value).toBe('Mary')
+        expect(screen.pagePlate.value.classes).toEqual(['style-bold', 'author-name-plate', 'author-marie'])
+    })
+
     it('lists the pages and the options picked before the stop shown, for the log', () => {
         const { screen, runtime, move } = screenOver()
 

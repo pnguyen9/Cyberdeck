@@ -7,8 +7,9 @@
 // picking a move from buttons that stay under it, then its target on the foes' cards, a red rectangle around the
 // moth's picture inside the view, a gold frame around the one picking, the quickest acting first, the struck card
 // shaking. The carved door asks its riddle, answered `candle`, and opens; the stairs lead to the second floor, where
-// the Moth Mother waits in her chamber; beaten, she ends the game.
-import { addSample, createProfile, isEnded, openGame, pause, shownStep } from './harness.mjs'
+// the Moth Mother waits in her chamber; beaten, she ends the game. Played again in French by another profile, the foes'
+// cards, the cards a target is picked on and the fight's lines name the moth in French.
+import { addSample, createProfile, isEnded, newProfile, openGame, pause, shownStep, switchProfile } from './harness.mjs'
 
 export const app = 'datajack'
 
@@ -66,10 +67,13 @@ const targetMarkInsideView = page => page.evaluate(`(() => {
 })()`)
 const sign = page => page.evaluate(`document.querySelector('.viewport .street .walk-scene:first-child .street-sign')?.textContent.trim() ?? null`)
 
+/** The names on the foes' cards. */
+const foeCards = page => page.evaluate(`[...document.querySelectorAll('.viewport .party.foes .card .plate')].map(plate => plate.textContent.trim())`)
+
 /** Clicks Play, the game started from it taking the seed of `Math.random` pinned to 0.5. */
 async function startPinned(page) {
     await page.evaluate(`window.__random = Math.random; Math.random = () => 0.5`)
-    await page.clickButton('Play', '.button')
+    await page.evaluate(`document.querySelector('.game .button.primary').click()`)
     await pause(300)
     await page.evaluate(`Math.random = window.__random`)
 }
@@ -105,7 +109,8 @@ async function playOn(page, seen, isReached = isWalking) {
                 if (seen.picks.length === 2) {
                     seen.foesInside = await foesInsideView(page)
                     seen.markInside = await targetMarkInsideView(page)
-                    await page.screenshot('fight-target')
+                    seen.foeCards = await foeCards(page)
+                    await page.screenshot(`fight-target${seen.shotSuffix ?? ''}`)
                 }
             }
             await page.press('Enter')
@@ -172,7 +177,7 @@ export default async function check(page, { url }) {
     await startPinned(page)
     await page.waitFor('.viewport .text')
     await pause(600)
-    const seen = { pages: [], picks: [], held: null, struck: null, foesInside: null, markInside: null, fightColumnTops: null }
+    const seen = { pages: [], picks: [], held: null, struck: null, foesInside: null, markInside: null, fightColumnTops: null, foeCards: null }
 
     await playOn(page, seen, isOnStreet)
     page.check('Candlewick Lane opens on the chandlery', await sign(page), 'Hesper\'s chandlery')
@@ -255,4 +260,47 @@ export default async function check(page, { url }) {
         await isEnded(page),
     ], [true, true])
     await page.screenshot('ending')
+    await playInFrench(page, url)
+}
+
+/**
+ * The sample played again in French as far as the moth's fight, by a new profile: the foes named in French on their
+ * cards, as targets and in the fight's lines.
+ */
+async function playInFrench(page, url) {
+    await page.navigate(url)
+    await page.waitFor('.profile-button')
+    await switchProfile(page)
+    await page.waitFor('.new-profile .text-input')
+    await newProfile(page, 'Camille')
+    await page.waitFor('.shelf .sample')
+    await page.evaluate(`(() => {
+    const select = document.querySelector('.language-select')
+    select.value = 'fr'
+    select.dispatchEvent(new Event('change'))
+  })()`)
+    await pause(300)
+    await addSample(page, 'Les Caves de la ruelle des Mèches')
+    await openGame(page, 'Les Caves de la ruelle des Mèches')
+    page.check('the sample is offered in French', await page.evaluate(`document.querySelector('.story-language select')?.value`), 'fr')
+    await startPinned(page)
+    await page.waitFor('.viewport .text')
+    await pause(600)
+    const seen = { pages: [], picks: [], held: null, struck: null, foesInside: null, foeCards: null, shotSuffix: '-fr' }
+
+    await playOn(page, seen, isOnStreet)
+    await page.press('ArrowUp')
+    await pause(800)
+    await playOn(page, seen, isOnStreet)
+    await page.press('ArrowLeft')
+    await pause(400)
+    await page.press('ArrowUp')
+    await pause(400)
+    await playOn(page, seen)
+    await walk(page, UNDERCROFT_ROUTE.slice(0, 7), seen)
+    page.check(
+        'in French, the moth\'s card, the card its target is picked on and the fight\'s lines name it in French',
+        [seen.foeCards, seen.picks[1]?.targets, seen.pages.some(text => text.includes('la teigne de cire'))],
+        [['Teigne'], ['Teigne ◻'], true],
+    )
 }

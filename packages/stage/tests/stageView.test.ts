@@ -17,6 +17,7 @@ function catalogOf(options: { urls?: readonly string[]; framing?: Framing } = {}
         backgroundName: backgroundId => `Place ${backgroundId}`,
         backgroundUrl: urlOf,
         characterName: characterId => `Name ${characterId}`,
+        characterWrittenName: characterId => `Name ${characterId}`,
         drawnFacing: () => 'left',
         framing: () => options.framing ?? 'fullBody',
         expressionName: (_characterId, expressionId) => `Face ${expressionId}`,

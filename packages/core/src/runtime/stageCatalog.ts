@@ -1,3 +1,4 @@
+import { shownCharacterName } from '../format/cardNames'
 import { expressionAssetId, type Facing, type Framing, type Frames } from '../format/storyFormat'
 import type { PlayableStory } from './playableStory'
 
@@ -5,7 +6,10 @@ import type { PlayableStory } from './playableStory'
 export interface StageCatalog {
     backgroundName: (backgroundId: string) => string
     backgroundUrl: (backgroundId: string) => string | null
+    /** A character's name as players read it, in the language the game is read in: `[character: Moth as Teigne]`. */
     characterName: (characterId: string) => string
+    /** A character's name as the story's tags write it, which styles and classes go by: `.moth`. */
+    characterWrittenName: (characterId: string) => string
     drawnFacing: (characterId: string) => Facing | null
     /** How the character's pictures are drawn: its own framing, else the project's. */
     framing: (characterId: string) => Framing
@@ -44,7 +48,12 @@ export function createStageCatalog(story: PlayableStory): StageCatalog {
     return {
         backgroundName: backgroundId => backgrounds.get(backgroundId)?.name ?? '',
         backgroundUrl: backgroundId => urlOf(backgrounds.get(backgroundId)?.assetId),
-        characterName: characterId => characters.get(characterId)?.name ?? '',
+        characterName: characterId => {
+            const character = characters.get(characterId)
+
+            return character === undefined ? '' : shownCharacterName(character, project)
+        },
+        characterWrittenName: characterId => characters.get(characterId)?.name ?? '',
         drawnFacing: characterId => characters.get(characterId)?.drawnFacing ?? null,
         framing: characterId => characters.get(characterId)?.framing ?? project.characterFraming ?? 'fullBody',
         expressionName: (characterId, expressionId) => expressionOf(characterId, expressionId)?.name ?? '',

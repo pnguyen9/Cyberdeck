@@ -143,6 +143,7 @@ a new notion gets its word here before it gets code.
 | Lasting | A decision or counter the profile carries from one playthrough to the next. | `LastingValues` |
 | Memory | What a profile remembers for good, `[remember]`, in every later playthrough. | `Memory` |
 | Shown | What the author lets players see in their journal, `[shown]`: always, while a counter is not zero, or once an ending is reached. | `ShownDeclaration` |
+| Character words | The name players read for a character in one language, `[character: Moth as Teigne]`: on its plate and its card, the character itself still named as the story's tags name it. | `Character.named`, `shownCharacterName` |
 | Value words | The words a decision's value shows as in one language, `[decision: Foe = Rat as le rat]`: in `{Foe}` and the Journal, the value itself still what the story reads. | `DecisionValue.shownAs`, `valueShown` |
 
 **The stage**
@@ -643,6 +644,7 @@ one per language, of the same shape: another language is one more table each.
 | `[set: Drawn = random]`, `[set: Drawn = random not in Dealt]` | Gives a decision one of its values drawn at random; `not in` leaves out those another decision holds, by name: a card dealt is not dealt again. Nothing left, nothing changes. Saves keep the draws, as for counters. Needs Datajack 2.1. |
 | `[set: Dealt = {Drawn}]` | Gives a decision its value named like the one another holds: the card drawn joins those dealt. Needs Datajack 2.1. |
 | `[character: card1 = card]` | A character showing another's pictures: where its own expression has no file, the one of the same name of `card` is shown, and its entries are made there, where the files go. Ten places on a card table, one deck of pictures; look-alikes. Needs Datajack 2.1. |
+| `[character: Moth as Teigne]` | The name players read for a character in the language of the text: on its speaker's plate, on its card in the party's or the foes' row, and as the card's name a choice on cards offers (`> Teigne A = First`, in that text). Tags still name the character as the story does, `[foes: Moth]`, `[shake: Moth A]`, and its style is still `.moth`. A translation names it in its own words, which change only its language's; a character without words shows its own name. Needs Datajack 3.13. |
 | `[list: Board = 16 × none]`, `[list: Hand = cat \| dog]`, `[list: Queue]` | A list: values in numbered places, from 1, under one name, declared with what it holds at first (a number of the same value, values with `\|`, or nothing). Lists are every chapter's, written back with the definitions. Saves keep them. Needs Datajack 3.0. |
 | `[set: Board 3 = cat]`, `[set: Board Cell = {Animal}]`, `[set: Board 2 = {Board 1}]`, `[unset: Board]` | A place given a value: written, or in braces what a decision, a counter or another place holds; the place a number or a counter's name. A place past the end makes the list longer. `[unset]` empties it. |
 | `[add: Queue = {Cell}]`, `[take: Cell = first of Queue]`, `last of` | A value added at the end; the first or last taken out, into a counter (as a number) or a decision (as the value of that name): a queue, to go through cells one after another without recursion. |
