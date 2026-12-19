@@ -34,6 +34,8 @@ export interface PlayerScreenDependencies {
     askedLabel: () => string | null
     /** During a walk, the view in words. */
     walkDescription: () => string
+    /** Along a choice shown as a street, the building faced in words. */
+    streetDescription: () => string
     isMissingChapters: () => boolean
     /** The endings this profile has reached over every playthrough. */
     endingIdsReached: () => readonly string[]
@@ -187,7 +189,7 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
      * - each page whole as it appears, not letter by letter as it is typed;
      * - the options of a choice;
      * - the name of what is asked;
-     * - during a walk, the view in words, after each move;
+     * - during a walk, the view in words, after each move; along a street, the building faced;
      * - the end.
      * A grid announces nothing here: its tiles carry their own labels.
      */
@@ -204,7 +206,9 @@ export function usePlayerScreen(dependencies: PlayerScreenDependencies): PlayerS
                     ? step.page.text
                     : dependencies.screenMessages().spokenLine({ speaker: speakerName.value, text: step.page.text })
             case 'choice':
-                return step.choice.options.map(option => option.text).join(' / ')
+                return step.choice.streetCharacterId === undefined
+                    ? step.choice.options.map(option => option.text).join(' / ')
+                    : dependencies.streetDescription()
             case 'ask':
             case 'askNumber':
             case 'askCode':

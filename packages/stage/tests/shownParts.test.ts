@@ -36,6 +36,7 @@ function partsOver() {
         errorMessage: ref<string | null>(null),
         fullScreenPages: shallowRef<FullScreenPage[] | null>(null),
         choice: shallowRef<ShownChoice | null>(null),
+        isStreet: ref(false),
         grid: shallowRef<GridStep | null>(null),
         askedField: shallowRef<AskedField | null>(null),
         gauges: shallowRef<ShownGauge[]>([{ id: 'gauge' } as unknown as ShownGauge]),
@@ -50,6 +51,7 @@ function partsOver() {
         errorMessage: () => state.errorMessage.value,
         fullScreenPages: () => state.fullScreenPages.value,
         choice: () => state.choice.value,
+        isStreet: () => state.isStreet.value,
         grid: () => state.grid.value,
         askedField: () => state.askedField.value,
         gauges: () => state.gauges.value,
@@ -61,6 +63,16 @@ function partsOver() {
 }
 
 describe('the parts of the player shown', () => {
+    it('draw a choice shown as a street apart from the menu of options, with the HUD', () => {
+        const { state, parts } = partsOver()
+
+        state.choice.value = { id: 'choice', options: [] } as unknown as ShownChoice
+        state.isStreet.value = true
+        expect([parts.choice.value, parts.isStreetShown.value]).toEqual([null, true])
+        state.isHudShown.value = false
+        expect(parts.isStreetShown.value).toBe(false)
+    })
+
     it('hide the text box, the questions and the gauges with the HUD', () => {
         const { state, parts } = partsOver()
 

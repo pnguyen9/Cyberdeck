@@ -1,7 +1,9 @@
 """Makes the pictures of the Cellar sample, from code alone: python3 cellar_assets.py <folder>.
 
 Two views drawn for the walk, a cellar corridor lit by a candle (`cellar-corridor.svg`) and the iron door
-in front of the stairs (`iron-door.svg`), and a cover. Every other view is the engine's own sketch.
+in front of the stairs (`iron-door.svg`), and a cover. Every other view is the engine's own sketch. Above the cellar,
+the street's buildings, one picture of `shopfront` per value (`shopfront-chandler.svg`, `shopfront-well.svg`); the
+cellar door has none, so the engine draws its own.
 """
 import sys
 import zipfile
@@ -85,6 +87,36 @@ def iron_door():
             + rivets + keyhole)
 
 
+def street(body):
+    """A building of Candlewick Lane at dusk, on its cobbles."""
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{1}" viewBox="0 0 {0} {1}">'
+            '<rect width="{0}" height="{1}" fill="#1b2340"/><rect y="760" width="{0}" height="140" fill="#3a3632"/>'
+            '{2}</svg>').format(WIDTH, HEIGHT, body)
+
+
+def chandler():
+    """The chandler's shop: a timber front, candles lit in its windows, a door between them."""
+    candles = ''.join('<rect x="{0}" y="500" width="22" height="90" fill="#f3ead2"/><ellipse cx="{1}" cy="488" rx="9" ry="16" fill="{2}"/>'.format(
+        left, left + 11, CANDLE) for left in (480, 540, 600, 1000, 1060, 1120))
+    return street('<polygon points="340,260 800,80 1260,260" fill="#6b2f22"/>'
+                  '<rect x="380" y="260" width="840" height="500" fill="#7a5a3a" stroke="#2e1d10" stroke-width="10"/>'
+                  '<rect x="440" y="440" width="230" height="200" fill="#2a1a0c" stroke="#2e1d10" stroke-width="10"/>'
+                  '<rect x="930" y="440" width="230" height="200" fill="#2a1a0c" stroke="#2e1d10" stroke-width="10"/>'
+                  + candles + '<rect x="710" y="440" width="180" height="320" fill="#4a2c14" stroke="#2e1d10" stroke-width="10"/>'
+                  '<circle cx="860" cy="610" r="10" fill="#c9a46a"/>')
+
+
+def well():
+    """The old well: a ring of stones under a little roof, a bucket on its rope."""
+    stones = ''.join('<rect x="{0}" y="{1}" width="110" height="60" fill="#6f6a63" stroke="#2c2926" stroke-width="6"/>'.format(
+        560 + column * 120 - (row % 2) * 60, 560 + row * 66) for row in range(3) for column in range(5 if row % 2 == 0 else 6))
+    return street('<rect x="560" y="250" width="24" height="320" fill="#4a2c14"/><rect x="1016" y="250" width="24" height="320" fill="#4a2c14"/>'
+                  '<polygon points="500,270 800,130 1100,270" fill="#5a2e24" stroke="#2a120c" stroke-width="8"/>'
+                  '<line x1="572" y1="300" x2="1028" y2="300" stroke="#4a2c14" stroke-width="18"/>'
+                  '<line x1="800" y1="300" x2="800" y2="420" stroke="#c9b58a" stroke-width="5"/>'
+                  '<rect x="770" y="420" width="60" height="60" fill="#7a5a3a" stroke="#2e1d10" stroke-width="6"/>' + stones)
+
+
 def cover():
     title = '<text x="800" y="160" text-anchor="middle" font-family="Georgia, serif" font-size="130" font-weight="bold" fill="{0}">The Cellar</text>'.format(CANDLE)
     return picture(walls(3) + wooden_door(3)).replace('</svg>', title + '</svg>')
@@ -97,6 +129,8 @@ def main():
         'cellar-corridor.svg': picture(walls(3) + wooden_door(3)),
         'iron-door.svg': picture(iron_door()),
         'cover.svg': cover(),
+        'shopfront-chandler.svg': chandler(),
+        'shopfront-well.svg': well(),
     }
     with zipfile.ZipFile(folder / 'cellar-assets.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(zipfile.ZipInfo('cellar-assets/', date_time=(2026, 12, 19, 12, 0, 0)), '')

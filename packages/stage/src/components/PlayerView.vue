@@ -18,6 +18,7 @@ import FullScreenText from './FullScreenText.vue'
 import GaugePanel from './GaugePanel.vue'
 import QuickMenu from './QuickMenu.vue'
 import AskForm from './AskForm.vue'
+import StreetView from './StreetView.vue'
 import WalkView from './WalkView.vue'
 import EndScreen from './EndScreen.vue'
 import VideoScreen from './VideoScreen.vue'
@@ -74,6 +75,7 @@ const { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler,
 // A template unwraps refs only at the top level: each group's refs are taken out of it, and its commands are called through it.
 const { messages, panels, notice, endingsLine } = game
 const { shownScenes: walkScenes, motion: walkMotion, isMoving: isWalkMoving, caption: walkCaption } = game.walk
+const { shownScenes: streetScenes, motion: streetMotion, isMoving: isStreetMoving, caption: streetCaption } = game.street
 const { catalog, remembered } = game.session
 const { openPanel, isStateShown } = panels
 const {
@@ -93,7 +95,8 @@ const { bindings, isMapOffered, isJournalOffered, backlogLines, gestures, settin
 const { isFullscreen } = fullscreen
 const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea } = layout
 const {
-    gauges, fullScreenText, page, codePage, gridCaption, choice, grid, askedField, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
+    gauges, fullScreenText, page, codePage, gridCaption, choice, isStreetShown, grid, askedField, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle,
+    isEndShown,
 } = shown
 </script>
 
@@ -244,6 +247,14 @@ const {
                 :is-moving="isWalkMoving"
                 :caption="walkCaption"
                 @press="game.walk.press"
+            />
+            <StreetView
+                v-if="isStreetShown"
+                :scenes="streetScenes"
+                :motion="streetMotion"
+                :is-held="isStreetMoving || isChoiceHeld"
+                :caption="streetCaption"
+                @press="game.street.press"
             />
             <AskForm
                 v-if="askedField !== null"

@@ -514,6 +514,20 @@ export interface Messages {
             /** The movement button that turns a quarter to the right, for screen readers. */
             readonly turnRight: string
         }
+        /** The label of the group of buttons beside a choice shown as a street, for screen readers. */
+        readonly streetButtons: string
+        readonly streetCommands: {
+            /** The street button that goes into the building faced, which picks its option, for screen readers. */
+            readonly forward: string
+            /** The street button that turns to the building on the left, for screen readers. */
+            readonly turnLeft: string
+            /** The street button that turns to the building on the right, for screen readers. */
+            readonly turnRight: string
+        }
+        /** A choice shown as a street, for screen readers: the building faced; {sign} is its option’s text, {place} its place along the street and {count} how many buildings it has. */
+        readonly streetBuilding: (parameters: { readonly sign: string | number; readonly place: string | number; readonly count: string | number }) => string
+        /** In the message box under a choice shown as a street: how to see the other buildings and go into one. */
+        readonly streetHelp: string
         /** Under the code field, past the longest code; {maximum} is how many characters a code has at most. */
         readonly codeTooLong: (parameters: { readonly maximum: number }) => string
         /** Under a number field: the numbers allowed; {minimum} and {maximum} are already written as the language writes numbers. */

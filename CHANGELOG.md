@@ -13,6 +13,13 @@
   `[view: Cellar 2,2 facing east = cellar-corridor]` shows a picture drawn for a square and facing,
   and every other one is sketched by the player. A new mini game, **Cellar**, shows it. Needs
   Datajack 3.13.
+- **Streets**: `[choice: Visit as a street of shopfront]` shows a choice one building at a time in
+  the walk's frame, each the picture of `shopfront` named like its value (or one the player draws,
+  the value written over its door), its option's text on a sign. Left and right turn past the
+  buildings with the walk's turn; forward or Enter goes in, which picks it. Keys, swipes, screen
+  readers, `, buttons stay` and *Remember the option I picked* work there as on any choice.
+  Cyberdeck suggests it as the tag is typed and reports a street with a time or `below`. The
+  **Cellar** mini game starts on a street above the cellar. Needs Datajack 3.13.
 - A timed choice whose buttons stay waits for the staging after a pick to end before its time runs
   again.
 - **Buttons that stay**: `[choice: Action below, buttons stay]` keeps a choice's buttons on screen

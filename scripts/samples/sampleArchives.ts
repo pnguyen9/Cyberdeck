@@ -59,7 +59,7 @@ export const SAMPLES: readonly SampleSource[] = [
         id: 'cellar',
         folder: 'minigames/cellar',
         name: 'Cellar',
-        description: 'A minigame: a small cellar to walk through square by square, a key to find and an iron door to open on the way out.',
+        description: 'A minigame: a street of three buildings, then a small cellar to walk square by square, a key to find and an iron door to open.',
     },
     {
         id: 'blackjack',

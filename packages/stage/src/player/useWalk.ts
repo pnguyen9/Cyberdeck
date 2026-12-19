@@ -1,4 +1,4 @@
-import { computed, onScopeDispose, readonly, ref, shallowRef, watch, type ComputedRef, type Ref } from 'vue'
+import { computed, ref, type ComputedRef, type Ref } from 'vue'
 import {
     squarePlaceText,
     viewOf,
@@ -9,16 +9,9 @@ import {
     type WalkOutcome,
 } from '@cyberdeck/core'
 import type { Messages } from '../i18n/messages'
-import type { ScheduledTask, Scheduler } from '../ports/timers'
+import type { Scheduler } from '../ports/timers'
+import { useSceneMotion, type SceneMotion, type ShownScene } from './useSceneMotion'
 import { sketchShapes, walkSight, type SketchShape } from './walkSight'
-
-/** How long a step's slide or a turn's quarter turn lasts: about a fifth of a second. */
-export const MOTION_MILLISECONDS = 200
-/** How often a movement key held down moves the party again: a steady pace, whatever the keyboard's own repeat. */
-export const REPEAT_MILLISECONDS = 280
-
-/** What the view plays after a move: the slide of a step, the quarter turn of a turn, or the small shake of a bump. */
-export type WalkMotion = WalkCommand | 'bump'
 
 /** What a move did, as the message box and screen readers say it. */
 export type WalkOutcomeWords = Parameters<Messages['player']['walkOutcome']>[0]['outcome']
@@ -29,13 +22,6 @@ export interface WalkScene {
     key: string
     pictureUrl: string | null
     shapes: SketchShape[]
-}
-
-/** A view drawn, coming in or going out as a move plays. */
-export interface ShownScene {
-    scene: WalkScene
-    /** `into-forward`, `out-forward`… for the view coming in and the one going out; null while nothing moves. */
-    motionClass: string | null
 }
 
 export type WalkMessages = Pick<Messages['player'], 'walkFacing' | 'walkAhead' | 'walkSides' | 'walkOutcome'>
@@ -63,8 +49,8 @@ export interface Walk {
      * The views drawn: the one from where the party stands, then, while the slide or the turn away from it plays,
      * the one it left, each with the part of the move it plays (`into-forward`, `out-turnLeft`…).
      */
-    readonly shownScenes: ComputedRef<readonly ShownScene[]>
-    readonly motion: Readonly<Ref<WalkMotion | null>>
+    readonly shownScenes: ComputedRef<readonly ShownScene<WalkScene>[]>
+    readonly motion: Readonly<Ref<SceneMotion | null>>
     /** While a move's slide, turn or shake plays, the movement buttons stay on screen but take no press. */
     readonly isMoving: ComputedRef<boolean>
     /** What the last move did, for the message box under the view. Empty until the party moves. */
@@ -83,7 +69,7 @@ function outcomeWords(command: WalkCommand, outcome: WalkOutcome): WalkOutcomeWo
     return outcome === 'stepped' || outcome === 'turned' ? command : outcome
 }
 
-function motionOf(command: WalkCommand, outcome: WalkOutcome): WalkMotion | null {
+function motionOf(command: WalkCommand, outcome: WalkOutcome): SceneMotion | null {
     return outcome === 'stepped' || outcome === 'turned' ? command : outcome === 'bumped' || outcome === 'locked' ? 'bump' : null
 }
 
@@ -93,7 +79,6 @@ function motionOf(command: WalkCommand, outcome: WalkOutcome): WalkMotion | null
  * its sound, and the view in words for screen readers.
  */
 export function useWalk(dependencies: WalkDependencies): Walk {
-    const { scheduler } = dependencies
     const walking = computed(() => {
         const snapshot = dependencies.snapshot()
         const step = snapshot.step
@@ -115,14 +100,7 @@ export function useWalk(dependencies: WalkDependencies): Walk {
             shapes: sketchShapes(sight.value),
         }
     })
-    const previousScene = shallowRef<WalkScene | null>(null)
-    const motion = ref<WalkMotion | null>(null)
     const lastOutcome = ref<WalkOutcomeWords | null>(null)
-    let motionEnd: ScheduledTask | undefined
-    let repeat: ScheduledTask | undefined
-    let heldCommand: WalkCommand | null = null
-    let waiting: WalkCommand | null = null
-
     const caption = computed(() => lastOutcome.value === null ? '' : dependencies.messages().walkOutcome({ outcome: lastOutcome.value }))
     const description = computed(() => {
         const party = walking.value?.party
@@ -141,113 +119,24 @@ export function useWalk(dependencies: WalkDependencies): Walk {
             here === undefined ? '' : messages.walkSides({ left: here.left, right: here.right }),
         ].filter(sentence => sentence !== '').join(' ')
     })
+    const moves = useSceneMotion({
+        scheduler: dependencies.scheduler,
+        lessMotion: dependencies.lessMotion,
+        scene: () => scene.value,
+        act: command => {
+            const outcome = dependencies.move(command)
 
-    function endMotion() {
-        motionEnd = undefined
-        motion.value = null
-        previousScene.value = null
-        const next = waiting
-
-        waiting = null
-
-        if (next !== null) {
-            run(next)
-        }
-    }
-
-    function run(command: WalkCommand) {
-        const before = scene.value
-        const outcome = dependencies.move(command)
-
-        if (outcome === null) {
-            return
-        }
-        lastOutcome.value = outcomeWords(command, outcome)
-        dependencies.hear(outcome)
-        const played = motionOf(command, outcome)
-
-        if (played === null || dependencies.lessMotion() || walking.value === null) {
-            return
-        }
-        previousScene.value = played === 'bump' ? null : before
-        motion.value = played
-        motionEnd = scheduler.start(endMotion, MOTION_MILLISECONDS)
-    }
-
-    /** A move asked by a key: played now, or once the move playing is over, the latest ask waiting alone. */
-    function ask(command: WalkCommand) {
-        if (motion.value === null) {
-            run(command)
-        } else {
-            waiting = command
-        }
-    }
-
-    function repeatHeld() {
-        if (heldCommand !== null) {
-            ask(heldCommand)
-            repeat = scheduler.start(repeatHeld, REPEAT_MILLISECONDS)
-        }
-    }
-
-    function stopHolding() {
-        heldCommand = null
-        repeat?.cancel()
-        repeat = undefined
-    }
-
-    /** Leaving the walk (a mark's scene, a way out, going back) stops the moves under way. */
-    watch(() => walking.value === null, isGone => {
-        if (isGone) {
-            stopHolding()
-            motionEnd?.cancel()
-            motionEnd = undefined
-            waiting = null
-            motion.value = null
-            previousScene.value = null
+            if (outcome === null) {
+                return null
+            }
+            lastOutcome.value = outcomeWords(command, outcome)
+            dependencies.hear(outcome)
+            return motionOf(command, outcome)
+        },
+        onGone: () => {
             lastOutcome.value = null
-        }
-    }, { flush: 'sync' })
-
-    onScopeDispose(() => {
-        stopHolding()
-        motionEnd?.cancel()
+        },
     })
 
-    const press = (command: WalkCommand) => {
-        if (motion.value === null && walking.value !== null) {
-            run(command)
-        }
-    }
-
-    return {
-        walking,
-        scene,
-        shownScenes: computed(() => {
-            const current = scene.value
-            const played = motion.value === null || motion.value === 'bump' ? null : motion.value
-            const shown: ShownScene[] = current === null ? [] : [{ scene: current, motionClass: played === null ? null : `into-${played}` }]
-
-            return previousScene.value === null || played === null ? shown : [...shown, { scene: previousScene.value, motionClass: `out-${played}` }]
-        }),
-        motion: readonly(motion),
-        isMoving: computed(() => motion.value !== null),
-        caption,
-        description,
-        press,
-        hold: command => {
-            if (heldCommand === command || walking.value === null) {
-                return
-            }
-            stopHolding()
-            heldCommand = command
-            ask(command)
-            repeat = scheduler.start(repeatHeld, REPEAT_MILLISECONDS)
-        },
-        release: command => {
-            if (heldCommand === command) {
-                stopHolding()
-            }
-        },
-    }
+    return { walking, scene, caption, description, ...moves }
 }

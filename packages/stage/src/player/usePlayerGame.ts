@@ -17,6 +17,8 @@ import { usePlayerScreen } from './usePlayerScreen'
 import { usePlayerSession, type SessionParts } from './usePlayerSession'
 import { useProgress } from './useProgress'
 import { useSaves } from './useSaves'
+import { useRememberedOption } from './useRememberedOption'
+import { useStreet } from './useStreet'
 import { useWalk } from './useWalk'
 
 /** The engine's own sound each move of a walk makes: a footstep, a bump, a door; a turn is silent. */
@@ -25,8 +27,8 @@ const MADE_SOUNDS: Readonly<Record<WalkOutcome, MadeSound | null>> = { stepped: 
 /**
  * The game a player shows, apart from its controls and its layout: the session and its runtime, the
  * profile's progress, the cues, the playback and what the screen shows of it, the saves, the pictures
- * readied ahead, the question asked and the walk through a dungeon. `pictureSurroundings` ready the pictures and draw
- * the stage kept with saves. `input` is read once the session starts, since the controls are built
+ * readied ahead, the question asked, the walk through a dungeon, a choice shown as a street and the option picked last.
+ * `pictureSurroundings` ready the pictures and draw the stage kept with saves. `input` is read once the session starts, since the controls are built
  * over this game. `lessMotion` softens the stage's effects.
  */
 export function usePlayerGame(
@@ -119,6 +121,7 @@ export function usePlayerGame(
         // Read once called, as the asked question and the walk are built further down.
         askedLabel: () => askedLabel(),
         walkDescription: () => walk.description.value,
+        streetDescription: () => street.description.value,
         isMissingChapters: () => missingChapters.value,
         endingIdsReached: () => progress.value.endingIds,
         screenMessages: () => messages.value.player,
@@ -194,6 +197,31 @@ export function usePlayerGame(
         pictureUrl: catalog.backgroundUrl,
         messages: () => messages.value.player,
     })
+    const rememberedOption = useRememberedOption({ isOn: () => settings.value.rememberOption })
+
+    /** An option the player picked, by a click, a tap, a key or going into a building: its place is remembered, and the story goes on. */
+    function chooseOption(optionId: string) {
+        const shownChoice = playback.choice.value
+
+        if (shownChoice !== null) {
+            rememberedOption.remember(shownChoice, optionId)
+        }
+        playback.choose(optionId)
+    }
+
+    const street = useStreet({
+        choice: () => playback.choice.value,
+        isHeld: () => playback.isChoiceHeld.value,
+        startIndex: rememberedOption.selectedIndexOf,
+        scheduler,
+        lessMotion,
+        page: playerPage,
+        valueName: valueId => props.story.project.decisions.flatMap(decision => decision.values).find(value => value.id === valueId)?.name ?? '',
+        pictureUrl: catalog.expressionUrlByName,
+        choose: chooseOption,
+        hearEntering: () => audio.playMade('door', settings.value.soundVolume),
+        messages: () => messages.value.player,
+    })
     /** The line of the end screen telling how many endings were reached, for a story that has endings. */
     const endingsLine = computed(() => {
         const { reached, counted } = screen.endingsReached.value
@@ -209,7 +237,7 @@ export function usePlayerGame(
 
     return {
         messages, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice, showNotice,
-        saves, grid, askedField, endingsLine, walk,
+        saves, grid, askedField, endingsLine, walk, street, rememberedOption, chooseOption,
     }
 }
 

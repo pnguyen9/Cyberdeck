@@ -24,6 +24,20 @@
 
 # The cellar
 [game mode]
+Candlewick Lane is quiet at dusk. The chandler's wax keeps vanishing, and whatever takes it lives under the street.
+[loop]
+[choice: Visit as a street of shopfront]
+> The cellar door = Cellar
+> The chandler's = Chandler
+> The old well = Well
+[if: Visit is Chandler]
+The chandler looks up from her moulds. "Something down there eats my wax. Take a candle, and mind the rats."
+[else if: Visit is Well]
+You lean over the old well. Far below, the water gives your candle back to you.
+[else]
+[break]
+[end]
+[end]
 You go down into the cellar with a candle. The stairs up to the garden are behind an iron door, and the iron door is locked.
 The arrows walk you through it: up steps forward, down steps back, left and right turn. The buttons beside the view do the same.
 [walk: Cellar from S facing east]

@@ -61,6 +61,7 @@ function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlay
         errorMessage: () => playback.errorMessage.value,
         fullScreenPages: () => screen.fullScreenPages.value,
         choice: () => playback.choice.value,
+        isStreet: () => game.street.building.value !== null,
         grid: () => game.grid.value,
         askedField: () => game.askedField.value,
         gauges: () => game.gauges.value,

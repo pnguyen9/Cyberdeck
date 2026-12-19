@@ -18,6 +18,8 @@ export interface ShownPartsDependencies {
     errorMessage: () => string | null
     fullScreenPages: () => FullScreenPage[] | null
     choice: () => ShownChoice | null
+    /** The choice shown is a street, drawn one building at a time. */
+    isStreet: () => boolean
     grid: () => GridStep | null
     askedField: () => AskedField | null
     gauges: () => ShownGauge[]
@@ -51,7 +53,10 @@ export interface ShownParts {
     codePage: ComputedRef<StoredPage | null>
     /** A grid's caption, kept in the text box while the grid waits. */
     gridCaption: ComputedRef<string | null>
+    /** A choice shown as a menu of options: a street is drawn apart. */
     choice: ComputedRef<ShownChoice | null>
+    /** A choice shown as a street, its building faced in view. */
+    isStreetShown: ComputedRef<boolean>
     grid: ComputedRef<ShownGrid | null>
     /** The field of the name, the number or the code asked. */
     askedField: ComputedRef<AskedField | null>
@@ -84,7 +89,8 @@ export function useShownParts(dependencies: ShownPartsDependencies): ShownParts 
         page: inHud(dependencies.page),
         codePage: inHud(dependencies.codePage),
         gridCaption: computed(() => grid.value?.grid.caption ?? null),
-        choice: inHud(dependencies.choice),
+        choice: inHud(() => dependencies.isStreet() ? null : dependencies.choice()),
+        isStreetShown: computed(() => isHudShown() && dependencies.isStreet()),
         grid: computed(() => grid.value === null
             ? null
             : { ...grid.value, start: dependencies.snapshot().counters[grid.value.grid.counterId] ?? 1 }),

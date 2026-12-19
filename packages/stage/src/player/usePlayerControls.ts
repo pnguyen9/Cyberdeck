@@ -7,7 +7,6 @@ import type { PlayerOptions } from './playerOptions'
 import type { PlayerSurroundings } from './playerSurroundings'
 import { useMenuFolding } from './useMenuFolding'
 import { useNewGameQuestion } from './useNewGameQuestion'
-import { useRememberedOption } from './useRememberedOption'
 import type { PlayerGame } from './usePlayerGame'
 
 /**
@@ -53,7 +52,6 @@ export function usePlayerControls(
         toggleAuto,
         takeOverFromAuto,
     })
-    const rememberedOption = useRememberedOption({ isOn: () => settings.value.rememberOption })
     const { toggleFullscreen } = fullscreen
     const backlogLines = ref<BacklogLine[]>([])
 
@@ -76,16 +74,6 @@ export function usePlayerControls(
     function openLog() {
         backlogLines.value = screen.logLines()
         panels.open('log')
-    }
-
-    /** An option the player picked, by a click, a tap or a key: its place is remembered, and the story goes on. */
-    function chooseOption(optionId: string) {
-        const shownChoice = playback.choice.value
-
-        if (shownChoice !== null) {
-            rememberedOption.remember(shownChoice, optionId)
-        }
-        playback.choose(optionId)
     }
 
     /** A stop of the log picked: the story goes back there, and the log closes, unless a lock holds it. */
@@ -127,11 +115,15 @@ export function usePlayerControls(
             leave,
             cancelNewGame: () => void newGameQuestion.cancelNewGame(),
         },
+        // The movement keys and swipes walk a dungeon, or along a street of buildings.
         walk: {
-            isWalking: () => game.walk.walking.value !== null,
-            hold: game.walk.hold,
-            release: game.walk.release,
-            press: game.walk.press,
+            isWalking: () => game.walk.walking.value !== null || game.street.building.value !== null,
+            hold: command => (game.street.building.value === null ? game.walk : game.street).hold(command),
+            release: command => {
+                game.walk.release(command)
+                game.street.release(command)
+            },
+            press: command => (game.street.building.value === null ? game.walk : game.street).press(command),
         },
     })
     const gestures = useStageGestures({
@@ -144,12 +136,12 @@ export function usePlayerControls(
 
     return {
         bindings, newGameQuestion, isMapOffered, isJournalOffered, settingsScope, menuFolding, backlogLines,
-        openMap, leave, openLog, goBackTo, input, gestures, chooseOption,
+        openMap, leave, openLog, goBackTo, input, gestures, chooseOption: game.chooseOption,
         /** The place of the option selected as the choice shown appears, where the player asked for it. */
         selectedOptionIndex: computed(() => {
             const shownChoice = playback.choice.value
 
-            return shownChoice === null ? null : rememberedOption.selectedIndexOf(shownChoice)
+            return shownChoice === null ? null : game.rememberedOption.selectedIndexOf(shownChoice)
         }),
         /** A tile of the grid picked: its counter takes its number. */
         pickCell: (number: number) => decide(() => runtime.pickCell(number)),
