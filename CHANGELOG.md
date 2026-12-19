@@ -244,21 +244,24 @@
   sentence saying so, never leaving an unlocked profile.
 
 ### Samples
-- **The Candlewick Undercroft**, a new sample in English and French: a dungeon crawl in the manner of
-  the old console role-playing games. Three adventurers, Wren, Bryn and Ilse, shown as cards with
-  their health; Candlewick Lane above, a street of three buildings (a chandlery giving the quest and
+- **The Candlewick Undercroft**, a new sample in English and French: a dungeon crawl in the manner
+  of the old console role-playing games. Three adventurers shown as cards with their health: Wren
+  the chandler's apprentice, Bryn the young watchwoman, and Garran, the retired sergeant who trained
+  her (a heavy war-axe, binding wounds); Corin the lamplighter, found wrapped in moth silk down a
+  dead-end corridor, may join as a fourth, with his pole and flasks of lamp oil that set the wax
+  foes burning; Candlewick Lane above, a street of three buildings (a chandlery giving the quest and
   candles, an inn to rest, the door down); two floors below, walls of brick then old stone, each
   with corridors and a room, walked by the light of a candle that burns with every step and lights
   less and less far. Wandering rats and moths on the way, a moth in a room and the Moth Mother in
   her chamber: fights inside the view, in which each member picks a move from buttons that stay,
   then its target on the foes' cards (`[foes]`, `[choice: Action on foes]`, Back to back out), the
-  quickest acting first (`[sort]`), the struck card shaking and flashing, a ward shimmering over the
-  party and moth dust hazing the poisoned. A carved door asks a riddle, a rotten floor drops the
-  party into a chamber, and a party that falls wakes at the inn. The party's cards stand beside the
-  view; Enter or the Menu button makes camp, where jars of salve found on the way are shared, the
-  party is looked over full screen and the square looked around. Its pictures and sounds are made by
-  `scripts/samples/candlewick_assets.py`, its foes breathing and flapping in a loop. Needs Datajack
-  3.13.
+  quickest acting first (`[sort]`), the struck card shaking and flashing, and moth dust hazing the
+  poisoned. A carved door asks a riddle, a rotten floor drops the party into a chamber, and a party
+  that falls wakes at the inn. The party's cards stand beside the view; Enter or the Menu button
+  makes camp, where jars of salve found on the way are shared, the party is looked over full screen
+  and the square looked around. Each floor is named over the message box, in French too. Its
+  pictures and sounds are made by `scripts/samples/candlewick_assets.py`, its foes breathing and
+  flapping in a loop. Needs Datajack 3.13.
 - **The Candlewick's music**, original and in the manner of the 16-bit role-playing games: a cheerful
   town theme for the lane, a curious loop for the undercroft and a tenser one for the deep, a driving
   fight theme, a bigger one for the Moth Mother, and short pieces for a won fight, a night at the inn

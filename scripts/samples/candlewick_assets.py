@@ -11,9 +11,8 @@ The party are four cards: Wren, Bryn, Garran and Corin the lamplighter, each a p
 (`wren-attack.svg`) and knocked down (`wren-down.svg`); Corin is also found wrapped in moth silk (`corin-silk.svg`).
 The foes breathe, flap and hover in a loop, SVG animations a browser plays in any picture (`rat.svg`, `moth.svg`,
 `mother.svg`), and lunge in their `attack` pose. A bronze card frame goes around a foe (`border.svg`), a gold one
-around the member picking a move (`chosen.svg`); a ward shimmers over the party (`ward.svg`) and a haze of moth dust
-over the poisoned (`haze.svg`). The sounds: a strike, the candle's flare, the shield raised and the chime of a
-remedy; the steps are silent. The music, a piece per place and moment, is scored in `candlewick_music.py`.
+around the member picking a move (`chosen.svg`), and a haze of moth dust drifts over the poisoned (`haze.svg`). The
+sounds: a strike, the candle's flare, the shield raised and the chime of a remedy; the steps are silent. The music, a piece per place and moment, is scored in `candlewick_music.py`.
 """
 import sys
 import zipfile
@@ -239,19 +238,6 @@ def frame(colour, light, dark):
                 across, down, light, dark) for across in (40, 260) for down in (40, 260)))
 
 
-def ward():
-    """A pale blue shimmer, its rings swelling and fading in a loop."""
-    rings = ''.join(('<ellipse cx="320" cy="405" rx="260" ry="360" fill="none" stroke="#9fd8ff" stroke-width="10" opacity="0">'
-                     '<animate attributeName="opacity" values="0;0.7;0" dur="2.4s" begin="{0}s" repeatCount="indefinite"/>'
-                     '<animateTransform attributeName="transform" type="scale" values="0.9;1.05" dur="2.4s" begin="{0}s" additive="sum" repeatCount="indefinite"/>'
-                     '</ellipse>').format(delay) for delay in (0, 0.8, 1.6))
-    glints = ''.join(('<circle cx="{0}" cy="{1}" r="8" fill="#e6f6ff"><animate attributeName="opacity" values="0;1;0" dur="1.6s" begin="{2}s" repeatCount="indefinite"/>'
-                      '</circle>').format(across, down, delay) for across, down, delay in ((120, 220, 0), (500, 180, 0.4), (560, 520, 0.8), (90, 600, 1.2), (320, 60, 0.6)))
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="640" height="810" viewBox="0 0 640 810">'
-            '<g transform="translate(320 405) translate(-320 -405)">{0}</g>{1}'
-            '<rect width="640" height="810" rx="60" fill="#9fd8ff" opacity="0.12"/></svg>').format(rings, glints)
-
-
 def haze():
     """A green haze of moth dust drifting over the poisoned, its motes rising and falling in a loop."""
     clouds = ''.join(('<ellipse cx="{0}" cy="{1}" rx="{2}" ry="{3}" fill="#9ccf5a" opacity="0.28">'
@@ -299,7 +285,6 @@ def main():
         **foes(),
         'border.svg': frame('#8a5a2a', '#e0b070', '#3a2410'),
         'chosen.svg': frame('#d8a830', '#fff0a0', '#6a4a10'),
-        'ward.svg': ward(),
         'haze.svg': haze(),
         **sounds(),
         **{'{0}.ogg'.format(name): tune_bytes(name, tune) for name, tune in PIECES.items()},

@@ -4487,3 +4487,9 @@ One line per task, added in the task's own commit.
   cards on one line, each a quarter of the width and shrunk to the height left under the header (the picture gives
   way first, never the name or gauges); two lines of two only in a room too narrow or tall; scrolling only as a last
   resort. `party-row` walks with four members and checks the cards fit at 1280×633, 1920×1080, 800×1000 and 150 %.
+- Candlewick cast done (2026-12-20; art 2577ef3, 6f8d97d; story 82a3079, bb33969; ward picture dropped): Wren a
+  man; Garran (retired watch sergeant, war-axe 5–8 at speed 1, Bind wounds +8 and cure) in Ilse's place, the ward
+  dropped; Bryn the rookie; Corin the lamplighter optional, in a silk cocoon at the first floor's west dead end (mark
+  L), freed after a guarding moth, joins at 12/20 HP with a pole 2–5 and 3 flasks of oil (2–3 and a 2-round burn,
+  refilled at the chandlery); foes 12/18/60, plus 3/4/12 when four fight; floors named (The undercroft / Les caves,
+  The deep vaults / Les voûtes profondes). Check and core test cover three and four.
