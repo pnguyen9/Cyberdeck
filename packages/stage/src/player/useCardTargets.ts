@@ -138,7 +138,12 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
     })
     const highlightedIndex = ref(0)
     const focus = ref<TargetsFocus>('none')
-    const { isArmed, rearm, disarm } = useArming(dependencies.scheduler, focusHighlighted)
+    // A player who Tabs to another button before the cards take picks keeps the focus there.
+    const { isArmed, rearm, disarm } = useArming(dependencies.scheduler, () => {
+        if (focus.value !== 'away') {
+            focusHighlighted()
+        }
+    })
 
     function startingIndex(choice: StoredChoice): number {
         const selected = dependencies.selectedIndex(choice)
@@ -153,7 +158,11 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
             return
         }
         highlightedIndex.value = startingIndex(choice)
-        focus.value = 'none'
+
+        // A card kept from the choice before may still hold the focus, and takes no new focus event to say so.
+        if (focus.value === 'away') {
+            focus.value = 'none'
+        }
         rearm()
     }, { immediate: true })
 

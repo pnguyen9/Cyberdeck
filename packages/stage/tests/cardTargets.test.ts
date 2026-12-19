@@ -159,4 +159,24 @@ describe('the targets of a choice on cards', () => {
         await nextTick()
         expect(shown()).toEqual([false, true, 'bat'])
     })
+    it('keeps the arrows on a card that holds the focus into the next choice on the same row', async () => {
+        const { targets, timers, shownChoice, focused } = targetsOver(targetChoice(['Rat A', 'Bat']))
+
+        await timers.pass(ARMING_DELAY_MILLISECONDS)
+        targets.noteFocus()
+        shownChoice.value = targetChoice(['Rat A', 'Rat B'])
+        await nextTick()
+        expect(targets.hasFocus.value).toBe(true)
+        targets.move('right')
+        expect(focused.at(-1)).toBe('rat/B')
+    })
+
+    it('leaves the focus on another button the player Tabs to before the cards take picks', async () => {
+        const { targets, timers, focused } = targetsOver(targetChoice(['Rat A', 'Bat']))
+
+        targets.noteBlur(true)
+        await timers.pass(ARMING_DELAY_MILLISECONDS)
+        expect(focused).toEqual([])
+        expect(targets.isArmed.value).toBe(true)
+    })
 })
