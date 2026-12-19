@@ -5,10 +5,10 @@ import { pause } from './harness.mjs'
 /** Whether the walk waits for a move: its buttons show, which a scene played from the walk puts away. */
 export const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk .walk-pad')`)
 
-/** Presses Space through the pages until the walk shows. */
+/** Presses Space through the pages until the walk shows, and Enter on a street, going into the building faced. */
 export async function untilWalking(page) {
     for (let press = 0; press < 10 && !await isWalking(page); press++) {
-        await page.press(' ')
+        await page.press(await page.evaluate(`!!document.querySelector('.viewport .street')`) ? 'Enter' : ' ')
         await pause(400)
     }
 }
