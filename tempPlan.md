@@ -1759,6 +1759,16 @@ maintainer's answers:
 - **Arcana's simplicity, not Waxworks'** (decided 2026-12-20): no Search button or acting on the square ahead;
   squares play on arrival, doors on a bump, everything else through menus.
 
+- **After the RPG menus** (decided 2026-12-20, from the reference game's layout):
+  - **Party beside the view:** `[party: …, beside the view]` during walks and streets: two columns of cards left
+    and right of the framed view, up to two per side, empty places shown as card backs; the row under the view stays
+    the default; the author picks.
+  - **Observe, optional:** a mark can play only when observed (`[at C: play Old carving when observed]`), and an
+    `[observe]` sentence (offered by the author's Camp menu) plays the observed scene or line of the party's square,
+    else the author's fallback line. Squares that play on arrival stay the simple way.
+  - **Place name and compass:** a panel under the view showing the dungeon's name (or a name per floor/area) and a
+    compass for the facing, replaced by menus and messages as the panel does.
+
 Order: the design's tasks 1 (buttons that stay), then 3 → 13 one after the other, each committed and checked before
 the next (task 2 done as "Remember the option I picked").
 
