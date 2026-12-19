@@ -957,7 +957,10 @@ A **project** holds the whole game. Its screens:
   files dropped, its folders passed over and what systems add beside them left out. Each kind is a section folded until opened, saying how many entries lack a file,
   with a filter by kind; names the story no longer uses but that keep a file come last, to remove.
   **Dungeons** lists the pictures each dungeon is drawn with, the views drawn for a square and
-  facing (`View from 2,2, facing east`), which are backgrounds too and never count as unused.
+  facing (`View from 2,2, facing east`), which are backgrounds too, the pieces of its wall set
+  (`front left 1`, `Piece of the wall set stone`) and the pictures standing in its squares
+  (`barrel`, `Standing on the squares B`), which are pictures of characters too; none count as
+  unused. A file named after a wall set and a piece (`stone-front-left-1.png`) adds that piece.
   Each character may be given a colour for its name. Characters say which way their sprites were
   drawn looking, and how they are drawn: *full body*, standing on the bottom of the stage, at most
   960 pixels of its 1080, or *upper body*, as most Japanese visual novels draw them, at 1300 pixels
