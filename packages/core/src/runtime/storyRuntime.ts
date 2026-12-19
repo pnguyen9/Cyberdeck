@@ -21,7 +21,7 @@ import { CUE_TYPES, splitAtFirstWait, type Cue } from './cues'
 import { withHeldChange, type HeldChange } from './heldChanges'
 import { StagingRecorder, type StagingPart } from './heldStaging'
 import { required } from '../shared/required'
-import type { Frame } from './frames'
+import { passWalkPlaying, type Frame } from './frames'
 import { resumedSnapshot, resumePointOf, runtimeStateOf, type RestoreOutcome, type RuntimeState } from './runtimeState'
 import { RuntimeHistory, type BacklogEntry, type WalkEvent } from './runtimeHistory'
 import type { PlayerSnapshot, PlayerStep } from './playerSnapshot'
@@ -123,11 +123,11 @@ export class StoryRuntime {
             project: story.project,
             snapshot: () => this.currentSnapshot,
             setSnapshot: snapshot => { this.currentSnapshot = snapshot },
-            holds: condition => this.holds(condition),
-            countOf: counterId => this.values.wholeCountOf(this.currentSnapshot, counterId),
+            values: this.values,
             stopAt: (step, walkEvent) => { this.setStep(step, walkEvent) },
-            decide: (snapshot, decisionId, valueId) => this.values.decide(snapshot, decisionId, valueId),
             playMarkScene: (sceneId, walkId) => { this.playMarkScene(sceneId, walkId) },
+            withValues: text => this.withValues(text),
+            passWalkPlaying: () => passWalkPlaying(this.frames, this.currentSnapshot.dungeons),
             moveOn: () => { this.isReplaying = false },
             playUntilStop: () => { this.playUntilStop() },
         })
@@ -241,7 +241,7 @@ export class StoryRuntime {
         this.queuedCues = []
         this.heldStaging = []
         this.history.clear()
-        const point = resumePointOf(state.page, this.chapters, this.scenes, dungeonsOf(this.project))
+        const point = resumePointOf(state.page, this.chapters, this.scenes, dungeonsOf(this.project), state.dungeons)
 
         this.chapterIndex = point.chapterIndex
         this.frames = point.frames
@@ -610,8 +610,8 @@ export class StoryRuntime {
             return false
         }
 
-        if (node.type === 'walk') {
-            return this.walks.enter(node)
+        if (node.type === 'walk' || node.type === 'stopWalking' || node.type === 'placeParty') {
+            return this.walks.play(node)
         }
 
         if (isQuestionNode(node)) {

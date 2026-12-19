@@ -43,6 +43,11 @@ export function playValueNode<Held extends PlaythroughHeld>(values: PlaythroughV
     }
 }
 
+/** What the playthrough holds once the value nodes among `nodes` have played, in order. */
+export function playValueNodes<Held extends PlaythroughHeld>(values: PlaythroughValues, held: Held, nodes: readonly StoredNode[]): Held {
+    return nodes.filter(isValueNode).reduce((played, node) => playValueNode(values, played, node), held)
+}
+
 /** The first or last value taken out of the list, given to a counter or a decision. Nothing happens to an empty list. */
 function take<Held extends PlaythroughHeld>(values: PlaythroughValues, held: Held, node: StoredTake): Held {
     const items = values.listOf(held, node.listId)

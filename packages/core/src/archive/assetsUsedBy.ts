@@ -1,4 +1,4 @@
-import { dungeonPictures, dungeonsOf } from '../format/dungeons'
+import { dungeonPictures, dungeonSounds, dungeonsOf } from '../format/dungeons'
 import { entriesNamedByValue } from '../format/valueTags'
 import { expressionAssetId, picturesLaidBy, type ChapterDocument, type ProjectDocument, type StageCommand } from '../format/storyFormat'
 import { commandsOf, flattenStoredNodes, valuePicturesOf } from '../format/storyNodes'
@@ -68,7 +68,7 @@ export function assetsUsedBy(project: ProjectDocument, chapters: readonly Chapte
         }
     }
 
-    // A dungeon may be walked from any chapter: the game carries every picture of every dungeon.
+    // A dungeon may be walked from any chapter: the game carries every picture and sound of every dungeon.
     for (const picture of dungeonsOf(project).flatMap(dungeon => dungeonPictures(dungeon, project.characters))) {
         if (picture.kind === 'view') {
             add(project.backgrounds.find(background => background.id === picture.backgroundId)?.assetId)
@@ -77,6 +77,10 @@ export function assetsUsedBy(project: ProjectDocument, chapters: readonly Chapte
 
             add(expressionAssetId(project.characters, character, character?.expressions.find(expression => expression.id === picture.expressionId)))
         }
+    }
+
+    for (const { soundId } of dungeonsOf(project).flatMap(dungeonSounds)) {
+        add(project.sounds.find(sound => sound.id === soundId)?.assetId)
     }
 
     for (const node of chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes))) {

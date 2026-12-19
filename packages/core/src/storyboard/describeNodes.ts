@@ -15,6 +15,8 @@ import {
     type StoredGauge,
     type StoredGrid,
     type StoredListChange,
+    type StoredPlaceParty,
+    type StoredStopWalking,
     type StoredTake,
     type StoredWalk,
 } from '../format/storyFormat'
@@ -46,6 +48,20 @@ export function describeCount(node: StoredCount, project: ProjectDocument): stri
     return node.operation === 'set' ? `${name} = ${amount(node.amount)}`
         : node.operation === 'random' ? `${name} = random ${amount(node.amount)}–${amount(node.maximum ?? node.amount)}`
             : `${name} ${node.amount < 0 ? '−' : '+'} ${amount(Math.abs(node.amount))}`
+}
+
+/** `add: Trust 2`, `set: Trust = 3`, `set: Weather = random 1 6`: a counter's change as the tag is written. */
+export function countTagText(node: StoredCount, project: ProjectDocument): string {
+    const counter = project.counters.find(candidate => candidate.id === node.counterId)
+    const name = counter?.name ?? '?'
+    // A number in the counter's units, as a tag writes it, with the decimals the counter keeps.
+    const amount = (units: number) => writtenAmount(units, counter ?? {})
+    const from = node.fromItem !== undefined ? listValueText({ type: 'item', ...node.fromItem }, project)
+        : node.from === undefined ? null : counterValueText(node.from, project)
+
+    return node.operation === 'add' ? `add: ${name} ${from ?? amount(node.amount)}`
+        : node.operation === 'random' ? `set: ${name} = random ${amount(node.amount)} ${amount(node.maximum ?? node.amount)}`
+            : `set: ${name} = ${from ?? amount(node.amount)}`
 }
 
 /** Another counter's value as a tag writes it: `{Bet}`, `-{Bet}`, `{Bet} * 2.5`. */
@@ -138,6 +154,18 @@ export function describeWalk(node: StoredWalk, project: ProjectDocument): string
     const from = node.from === undefined ? '' : ` from ${node.from.letter} facing ${node.from.facing}`
 
     return `walk: ${nameOf(project.dungeons, node.dungeonId)}${from}`
+}
+
+/** `stop walking: Fled`, as the tag is written. */
+export function describeStopWalking(node: StoredStopWalking): string {
+    return `stop walking: ${node.value}`
+}
+
+/** `place party: Undercroft 6,2 facing west`, as the tag is written. */
+export function describePlaceParty(node: StoredPlaceParty, project: ProjectDocument): string {
+    const facing = node.facing === undefined ? '' : ` facing ${node.facing}`
+
+    return `place party: ${nameOf(project.dungeons, node.dungeonId)} ${node.square}${facing}`
 }
 
 /**

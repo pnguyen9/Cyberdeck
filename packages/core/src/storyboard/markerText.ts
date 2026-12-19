@@ -13,10 +13,12 @@ import type {
     StoredGauge,
     StoredGrid,
     StoredListChange,
+    StoredPlaceParty,
     StoredPlay,
     StoredRemember,
     StoredSet,
     StoredStage,
+    StoredStopWalking,
     StoredTake,
     StoredUnset,
     StoredWalk,
@@ -33,6 +35,8 @@ import {
     describeGauge,
     describeGrid,
     describeListNode,
+    describePlaceParty,
+    describeStopWalking,
     describeUnset,
 } from './describeNodes'
 import { describeStageCommand } from './stageCommandText'
@@ -52,6 +56,8 @@ export type MarkerNode =
     | StoredAskNumber
     | StoredAskCode
     | StoredWalk
+    | StoredStopWalking
+    | StoredPlaceParty
     | StoredGauge
     | StoredUnset
     | StoredDefinition
@@ -86,6 +92,8 @@ const MARKER_TEXTS: { [Type in MarkerNode['type']]: MarkerText<Type> } = {
     askNumber: (node, { project }) => describeAskNumber(node, project),
     askCode: (node, { project }) => describeAskCode(node, project),
     walk: (node, { project }) => describeWalk(node, project),
+    stopWalking: node => describeStopWalking(node),
+    placeParty: (node, { project }) => describePlaceParty(node, project),
     gauge: (node, { project }) => describeGauge(node, project),
     draw: (node, { project }) => describeDraw(node, project),
     copy: (node, { project }) => describeCopy(node, project),

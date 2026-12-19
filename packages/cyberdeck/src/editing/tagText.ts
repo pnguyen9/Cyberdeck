@@ -19,6 +19,25 @@ import type { Locale } from '@cyberdeck/stage'
 import { directiveMessage } from '../i18n/directiveMessages'
 import { problemMessage } from '../i18n/problemSentences'
 import { type Messages, messagesIn } from '../i18n/messages'
+import {
+    closing,
+    completingArgument,
+    completingWord,
+    completion,
+    conditionWords,
+    sameName,
+    startsWith,
+    tagArgument,
+    words,
+    type ArgumentCompleter,
+    type Completion,
+    type TagArgument,
+    type TagDetails,
+    type TagVocabulary,
+} from './completionItems'
+import { DUNGEON_COMPLETERS } from './dungeonCompletion'
+
+export type { Completion, TagVocabulary } from './completionItems'
 
 /**
  * The text of a page as the editor shows it: plain text where tags (`[enter: Marie]`) are drawn as
@@ -35,36 +54,7 @@ export interface TagRange {
 
 export type TagKind = 'stage' | 'character' | 'control' | 'pause'
 
-/** The names a project gives, to suggest them in tags. */
-export interface TagVocabulary {
-    characters: { name: string; expressions: string[] }[]
-    backgrounds: string[]
-    music: string[]
-    sounds: string[]
-    illustrations: string[]
-    videos: string[]
-    positions: string[]
-    decisions: { name: string; values: string[] }[]
-    counters: string[]
-    endings: string[]
-    /** Names of the scenes, for `[play: …]`. */
-    scenes: string[]
-    /** Names of the dungeons, for `[walk: …]`. */
-    dungeons?: string[]
-    /** Names of the declared styles, for `[style: …]`. */
-    styles: string[]
-    memories: string[]
-}
-
-export interface Completion {
-    /** The text from `from` to the caret is replaced by the item chosen. */
-    from: number
-    /** `insert` ends with `]` when the item completes the tag. */
-    items: { label: string; insert: string; detail: string }[]
-}
-
 const TAG_PATTERN = /\[([^[\]\n]*)\]/g
-const MAXIMUM_ITEMS = 8
 
 /** Directives completion leaves out: other spellings of offered ones, and those the import refuses. */
 const HIDDEN_DIRECTIVES: ReadonlySet<string> = new Set([...Object.keys(DIRECTIVE_ALIASES), ...REFUSED_DIRECTIVE_NAMES])
@@ -181,7 +171,7 @@ export function completionAt(text: string, caret: number, vocabulary: TagVocabul
     if (colon === -1) {
         return directiveCompletion(inside.trimStart(), caret, vocabulary, messages)
     }
-    const argument = tagArgument(inside.slice(0, colon).trim().toLowerCase(), inside.slice(colon + 1), caret, vocabulary, messages.details)
+    const argument = tagArgument(directiveName(inside), inside.slice(colon + 1), caret, vocabulary, messages.details)
     const completer = ARGUMENT_COMPLETERS.get(argument.name) ?? expressionCompletion
 
     return completer(argument)
@@ -216,59 +206,6 @@ function directiveCompletion(query: string, caret: number, vocabulary: TagVocabu
     ]
 
     return completion(caret - query.length, directives.filter(item => startsWith(item.label, query)))
-}
-
-type TagDetails = Messages['tagText']['details']
-
-/** What is typed after a directive's colon, up to the caret. */
-interface TagArgument {
-    /** The directive's name, in lower case. */
-    name: string
-    /** Everything after the colon, spaces included. */
-    text: string
-    /** The argument without the spaces before it. */
-    whole: string
-    /** Where `whole` starts in the text. */
-    wholeFrom: number
-    /** The word being typed, empty after a space. */
-    lastWord: string
-    /** Where `lastWord` starts in the text. */
-    wordFrom: number
-    /** The words before the one being typed. */
-    previousWords: string[]
-    caret: number
-    vocabulary: TagVocabulary
-    details: TagDetails
-}
-
-function tagArgument(name: string, text: string, caret: number, vocabulary: TagVocabulary, details: TagDetails): TagArgument {
-    const whole = text.trimStart()
-    const lastWord = /\S*$/.exec(text)?.[0] ?? ''
-
-    return {
-        name,
-        text,
-        whole,
-        wholeFrom: caret - whole.length,
-        lastWord,
-        wordFrom: caret - lastWord.length,
-        previousWords: text.slice(0, text.length - lastWord.length).trim().split(/\s+/).filter(word => word !== ''),
-        caret,
-        vocabulary,
-        details,
-    }
-}
-
-type ArgumentCompleter = (argument: TagArgument) => Completion | null
-
-/** The items the whole argument so far starts, to replace it. */
-function completingArgument(argument: TagArgument, items: Completion['items']): Completion | null {
-    return completion(argument.wholeFrom, items.filter(item => startsWith(item.label, argument.whole)))
-}
-
-/** The items the word being typed starts, to replace that word. */
-function completingWord(argument: TagArgument, items: Completion['items']): Completion | null {
-    return completion(argument.wordFrom, items.filter(item => startsWith(item.label, argument.lastWord)))
 }
 
 /** A directive that takes one name, all it takes: choosing one closes the tag. */
@@ -517,75 +454,11 @@ const ARGUMENT_COMPLETERS = new Map<string, ArgumentCompleter>([
     ['if', conditionCompletion],
     ['else if', conditionCompletion],
     ['only if', conditionCompletion],
+    ...DUNGEON_COMPLETERS,
     ['enter', characterMoveCompletion('enter')],
     ['exit', characterMoveCompletion('exit')],
     ['move', characterMoveCompletion('move')],
 ])
-
-/** Names that are all the directive takes: choosing one closes the tag. */
-function closing(candidates: readonly string[], detail: string): Completion['items'] {
-    return candidates.map(candidate => ({ label: candidate, insert: `${candidate}]`, detail }))
-}
-
-/** Words in the middle of a tag: the space that follows comes with them, to go on typing. */
-function words(candidates: readonly string[], detail: string): Completion['items'] {
-    return candidates.map(candidate => ({ label: candidate, insert: `${candidate} `, detail }))
-}
-
-/**
- * What may follow in a condition:
- * - a decision, then `is`, then one of its values;
- * - a counter, then a comparison;
- * - a memory or an ending.
- */
-function conditionWords(
-    previousWords: readonly string[],
-    vocabulary: TagVocabulary,
-    details: Messages['tagText']['details'],
-): Completion['items'] {
-    const lowerWords = previousWords.map(word => word.toLowerCase())
-    const last = lowerWords.at(-1)
-
-    if (last === 'is' || (last === 'not' && lowerWords.at(-2) === 'is')) {
-        const isIndex = lowerWords.lastIndexOf('is')
-        const connective = Math.max(lowerWords.lastIndexOf('and', isIndex), lowerWords.lastIndexOf('or', isIndex))
-        const decisionName = previousWords.slice(connective + 1, isIndex).join(' ')
-        const decision = vocabulary.decisions.find(candidate => sameName(candidate.name, decisionName))
-
-        return [...(last === 'is' ? words(['not'], details.negation) : []), ...words(decision?.values ?? [], details.value)]
-    }
-
-    if (last === 'remembered') {
-        return words(vocabulary.memories, details.memory)
-    }
-
-    if (last === 'ending') {
-        return words(vocabulary.endings, details.ending)
-    }
-
-    if (last === 'seen') {
-        return words(['ending'], '')
-    }
-
-    if (last === undefined || last === 'and' || last === 'or' || last === 'not') {
-        return [
-            ...words(vocabulary.decisions.map(decision => decision.name), details.decision),
-            ...(last === 'not' ? [] : words(vocabulary.counters, details.counter)),
-            ...words(['remembered', 'seen ending'], details.memoryOrEnding),
-            ...(last === 'not' ? [] : words(['not'], details.negation)),
-        ]
-    }
-    const connective = Math.max(lowerWords.lastIndexOf('and'), lowerWords.lastIndexOf('or'))
-
-    if (vocabulary.counters.some(counter => sameName(counter, previousWords.slice(connective + 1).join(' ')))) {
-        return words(['>=', '<=', '>', '<', 'is'], details.comparison)
-    }
-    return words(['is', 'and', 'or'], '')
-}
-
-function completion(from: number, items: Completion['items']): Completion | null {
-    return items.length === 0 ? null : { from, items: items.slice(0, MAXIMUM_ITEMS) }
-}
 
 /** The directive a tag names, in lower case: `at R` names `at`, the mark coming before the colon. */
 function directiveName(content: string): string {
@@ -595,11 +468,4 @@ function directiveName(content: string): string {
     return markNamed(name) === null ? name.trim().replace(/\s+/g, ' ').toLowerCase() : MARK_DIRECTIVE
 }
 
-function startsWith(candidate: string, query: string): boolean {
-    return candidate.toLowerCase().startsWith(query.toLowerCase())
-}
-
-function sameName(first: string, second: string): boolean {
-    return first.trim().toLowerCase() === second.trim().toLowerCase()
-}
 

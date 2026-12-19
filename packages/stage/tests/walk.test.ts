@@ -5,6 +5,7 @@ import { messagesIn } from '../src/i18n/messages'
 import { MOTION_MILLISECONDS, REPEAT_MILLISECONDS } from '../src/player/useSceneMotion'
 import { useWalk } from '../src/player/useWalk'
 import { walkSight } from '../src/player/walkSight'
+import { walkSound } from '../src/player/walkSounds'
 import { createFakeTimers } from './fakeTimers'
 import { storyFromText } from './storyFromText'
 
@@ -41,8 +42,8 @@ afterEach(() => {
 })
 
 /** The walk presenter over a runtime at the cellar's walk, its timers driven by the test, and the sounds it asked for. */
-function walkTheCellar(options: { lessMotion?: boolean } = {}) {
-    const runtime = new StoryRuntime(storyFromText(CELLAR))
+function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[] } = {}) {
+    const runtime = new StoryRuntime(storyFromText([...options.story ?? CELLAR]))
     const timers = createFakeTimers()
     const snapshot = shallowRef(runtime.snapshot)
     const heard: WalkOutcome[] = []
@@ -228,5 +229,31 @@ describe('what the party sees along its lane', () => {
         expect(walkSight(step.dungeon, { ...party, opened: ['5,2'] }, step.sight).end).toEqual({ distance: 3, kind: 'open' })
         expect(walkSight(step.dungeon, party, 1)).toEqual({ squares: [{ distance: 0, left: 'wall', right: 'wall' }], end: { distance: 1, kind: 'open' } })
         expect(walkSight(step.dungeon, party, 0)).toEqual({ squares: [], end: { distance: 0, kind: 'open' } })
+    })
+
+    it('says a square’s line in the message box in place of what the move did, until the party moves again', async () => {
+        const story = CELLAR.map(line => line.replace('# S . . + #', '# S . W + #'))
+        const { walk, timers } = walkTheCellar({ story: [...story.slice(0, 7), '[at W: "Wax on the floor."]', ...story.slice(7)] })
+
+        walk.press('forward')
+        await timers.pass(MOTION_MILLISECONDS)
+        expect(walk.caption.value).toBe('You step forward.')
+        walk.press('forward')
+        await timers.pass(MOTION_MILLISECONDS)
+        expect(walk.caption.value).toBe('Wax on the floor.')
+        walk.press('turnLeft')
+        await timers.pass(MOTION_MILLISECONDS)
+        expect(walk.caption.value).not.toBe('Wax on the floor.')
+    })
+})
+
+describe('the sounds of a walk', () => {
+    it('plays the dungeon’s own sound for a moment it gives one, the engine’s otherwise, and nothing for a turn', () => {
+        const dungeon = { sounds: { step: 'footstep' } }
+
+        expect(walkSound('stepped', dungeon)).toEqual({ soundId: 'footstep' })
+        expect(walkSound('locked', dungeon)).toEqual({ made: 'bump' })
+        expect(walkSound('opened', {})).toEqual({ made: 'door' })
+        expect(walkSound('turned', dungeon)).toBeNull()
     })
 })

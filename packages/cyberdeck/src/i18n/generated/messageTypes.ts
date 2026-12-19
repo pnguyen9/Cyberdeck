@@ -520,6 +520,10 @@ export interface Messages {
             readonly askCode: string
             /** A [walk] into a dungeon. */
             readonly walk: string
+            /** A [stop walking] ending a walk. */
+            readonly stopWalking: string
+            /** A [place party] moving the party in a dungeon. */
+            readonly placeParty: string
             /** A [gauge]. */
             readonly gauge: string
             /** A number drawn at random. */
@@ -1031,6 +1035,18 @@ export interface Messages {
             readonly walk: string
             /** What [view] does, beside it in the suggestions. */
             readonly view: string
+            /** What [every step] does, beside it in the suggestions. */
+            readonly "every-step": string
+            /** What [step sound] does, beside it in the suggestions. */
+            readonly "step-sound": string
+            /** What [bump sound] does, beside it in the suggestions. */
+            readonly "bump-sound": string
+            /** What [door sound] does, beside it in the suggestions. */
+            readonly "door-sound": string
+            /** What [stop walking] does, beside it in the suggestions. */
+            readonly "stop-walking": string
+            /** What [place party] does, beside it in the suggestions. */
+            readonly "place-party": string
             /** What [shuffle] does, beside it in the suggestions. */
             readonly shuffle: string
             /** What [sort] does, beside it in the suggestions. */
@@ -1114,6 +1130,18 @@ export interface Messages {
             readonly sortPlaces: string
             /** Beside the suggestions highest first and lowest first, in a sort. */
             readonly sortOrder: string
+            /** Beside the first words of a phrase after a dungeon's name. */
+            readonly dungeonPhrase: string
+            /** Beside the first words of a phrase in an [at …] sentence. */
+            readonly markPhrase: string
+            /** Beside the first words of a phrase in an [every step] sentence. */
+            readonly stepPhrase: string
+            /** Beside a suggestion that is a character whose pictures are a dungeon's walls. */
+            readonly wallSet: string
+            /** Beside a suggestion of how far the party sees in a dungeon. */
+            readonly sight: string
+            /** Beside a suggestion that is a corner of the stage, for a dungeon's small map. */
+            readonly corner: string
             /** Beside a suggestion that is a negation. */
             readonly negation: string
             /** Beside a suggestion that is a memory or ending. */
@@ -2117,5 +2145,29 @@ export interface Messages {
         }
         /** A warning: a view drawn for a square the party never stands on; {subject} is its column and row, such as 4,2. */
         readonly viewNotOnFloor: (parameters: { readonly subject: string | number }) => string
+        /** A sentence belonging under a dungeon written with no dungeon above it; {subject} is the tag's name, such as every step. */
+        readonly dungeonSentenceWithoutDungeon: (parameters: { readonly subject: string | number }) => string
+        /** A second sentence of one kind under a dungeon; {subject} is the tag's name, such as every step. */
+        readonly dungeonSentenceTwice: (parameters: { readonly subject: string | number }) => string
+        /** [every step …] that cannot be read. */
+        readonly invalidEveryStep: {
+            /** Nothing written after every step. */
+            readonly blank: string
+            /** {subject} is what the writer wrote. */
+            readonly written: (parameters: { readonly subject: string | number }) => string
+        }
+        /** A dungeon's sound written without one; {subject} is the tag's name, such as step sound. */
+        readonly invalidDungeonSound: (parameters: { readonly subject: string | number }) => string
+        /** [stop walking] written without a value. */
+        readonly invalidStopWalking: string
+        /** [place party …] that cannot be read. */
+        readonly invalidPlaceParty: {
+            /** Nothing written after place party. */
+            readonly blank: string
+            /** {subject} is what the writer wrote. */
+            readonly written: (parameters: { readonly subject: string | number }) => string
+        }
+        /** A party placed on a square it cannot stand on; {subject} is its column and row, such as 6,2. */
+        readonly placePartyNotOnFloor: (parameters: { readonly subject: string | number }) => string
     }
 }

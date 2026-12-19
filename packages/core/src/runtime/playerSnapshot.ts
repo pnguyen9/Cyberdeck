@@ -32,9 +32,10 @@ export type PlayerStep =
      * The party walks a dungeon, where it stands kept in the snapshot's `dungeons`. `marksOffered` are the
      * marks arriving on would do something as the walk was reached: the ways out whose condition holds and
      * the marks whose scene would play, which searches of the story follow as the ways on from the walk. `sight` is
-     * how far the party sees, read as the walk was reached (`dungeonSight`).
+     * how far the party sees, read as the walk was reached (`dungeonSight`). `line` is what the square stepped onto
+     * says, its values filled in, until the party moves again.
      */
-    | { type: 'walk'; walk: StoredWalk; dungeon: StoredDungeon; marksOffered: readonly DungeonMark[]; sight: number }
+    | { type: 'walk'; walk: StoredWalk; dungeon: StoredDungeon; marksOffered: readonly DungeonMark[]; sight: number; line?: string }
     /** The end of the story, or of this path when an `[ending: …]` was reached. */
     | { type: 'end'; endingId: string | null }
 

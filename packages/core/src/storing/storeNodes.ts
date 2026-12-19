@@ -58,6 +58,16 @@ function storeNode(node: StoryNode, storing: NodeStoring): StoredNode {
                 dungeonId: required(storing.dungeonIds.get(normalizeName(node.dungeon)), `dungeon ${node.dungeon}`),
                 ...(node.from === undefined ? {} : { from: node.from }),
             }
+        case 'stopWalking':
+            return { type: 'stopWalking', id, value: node.value }
+        case 'placeParty':
+            return {
+                type: 'placeParty',
+                id,
+                dungeonId: required(storing.dungeonIds.get(normalizeName(node.dungeon)), `dungeon ${node.dungeon}`),
+                square: node.square,
+                ...(node.facing === undefined ? {} : { facing: node.facing }),
+            }
         case 'gauge':
             return storeGaugeNode(node, id, storing)
         case 'add':

@@ -51,6 +51,38 @@ describe('suggestions in a gauge', () => {
     })
 })
 
+describe('suggestions in a dungeon’s sentences', () => {
+    it('offer the phrases after a dungeon’s name, a wall set, sights and corners', () => {
+        expect(suggest('[dungeon: Undercroft|')).toBeNull()
+        expect(suggest('[dungeon: Undercroft, |')?.labels).toEqual(['walls of', 'seeing', 'map'])
+        expect(suggest('[dungeon: Undercroft, walls of M|')?.labels).toEqual(['Marie'])
+        expect(suggest('[dungeon: Undercroft, seeing |')?.labels)
+            .toEqual(['1 square', '2 squares', '3 squares', '4 squares', '5 squares', '{Trust} squares'])
+        expect(suggest('[dungeon: Undercroft, map top|')?.labels).toEqual(['top left', 'top right'])
+    })
+
+    it('offer a mark’s phrases, the scenes, pictures and conditions after them', () => {
+        expect(suggest('[at R: |')?.labels).toEqual(['play', 'once', 'only if', 'door', 'locked until', 'way out =', 'show', 'shown on the map'])
+        expect(suggest('[at R: play C|')?.labels).toEqual(['Caught'])
+        expect(suggest('[at R: play Caught, sh|')?.labels).toEqual(['show', 'shown on the map'])
+        expect(suggest('[at R: show J|')?.labels).toEqual(['Jules'])
+        expect(suggest('[at L: door, locked until Answer is |')?.labels).toEqual(['not', 'Truth', 'Dodge'])
+    })
+
+    it('offer what every step does, the sounds, the values a walk stops with, and where the party is placed', () => {
+        expect(suggest('[every step: |')?.labels).toEqual(['add', 'set', 'play', 'only if'])
+        expect(suggest('[every step: add T|')?.labels).toEqual(['Trust'])
+        expect(suggest('[every step: add Trust, play |')?.labels).toEqual(['Caught'])
+        expect(suggest('[step sound: d|')?.labels).toEqual(['door'])
+        expect(suggest('[place party: U|')?.labels).toEqual(['Undercroft'])
+        expect(suggest('[place party: Undercroft 6,2 |')?.labels).toEqual(['facing'])
+        expect(suggest('[place party: Undercroft 6,2 facing w|')?.labels).toEqual(['west'])
+        const walked = { ...VOCABULARY, decisions: [{ name: 'Undercroft', values: ['Drain'] }] }
+
+        expect(completionAt('[stop walking: ', 15, walked, 'en')?.items.map(item => item.label)).toEqual(['Drain'])
+    })
+})
+
 describe('tags in the text', () => {
     const text = '[bg: rooftop]\n— Marie: Hi. [marie: smile]There.'
 
@@ -105,7 +137,7 @@ describe('a new branch', () => {
 describe('suggestions', () => {
     it('offer directives and characters after an opening bracket', () => {
         expect(suggest('[|')?.labels.slice(0, 3)).toEqual(['bg', 'transition', 'music'])
-        expect(suggest('Text [e|')?.labels).toEqual(['enter', 'exit', 'else if', 'else', 'end', 'ending'])
+        expect(suggest('Text [e|')?.labels).toEqual(['enter', 'exit', 'else if', 'else', 'end', 'ending', 'every step'])
         expect(suggest('[Ma|')).toEqual({ from: 1, labels: ['Marie'] })
     })
 

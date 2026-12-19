@@ -1,6 +1,7 @@
 import type { ChapterDocument, StoredDungeon, StoredNode } from '../format/storyFormat'
 import { innerListsOf } from '../format/storyNodes'
 import { required } from '../shared/required'
+import type { DungeonStates } from './dungeonWalk'
 
 /** A list of nodes being played, and the index of the next node to play in it. */
 export interface Frame {
@@ -46,7 +47,8 @@ function framesLeadingTo(nodes: StoredNode[], nodeId: string): Frame[] | null {
 
 /**
  * The frames down to the last node of the path, through the scenes its plays start: each play is
- * passed, so that the scene comes back after it. A walk is not passed, its mark's scene going back to it.
+ * passed, so that the scene comes back after it. A walk is not passed, its mark's scene going back to it,
+ * unless the party is no longer in it (`isWalkOver`): a scene stopped it.
  * Null when the path no longer leads there.
  */
 export function framesAlong(
@@ -54,6 +56,7 @@ export function framesAlong(
     path: readonly string[],
     scenes: ReadonlyMap<string, ChapterDocument>,
     dungeons: readonly StoredDungeon[] = [],
+    isWalkOver: (walkId: string) => boolean = () => false,
 ): Frame[] | null {
     let frames = framesLeadingTo(chapterNodes, path[0] ?? '')
 
@@ -66,7 +69,7 @@ export function framesAlong(
             return null
         }
 
-        if (play.type === 'play') {
+        if (play.type === 'play' || (play.type === 'walk' && isWalkOver(play.id))) {
             playFrame.index++
         }
         required(sceneFrames[0]).playId = play.id
@@ -75,7 +78,7 @@ export function framesAlong(
     return frames
 }
 
-/** The frames down to a node in the scene a play plays, or in one a walk's marks play. Null when none leads there. */
+/** The frames down to a node in the scene a play plays, or in one a walk's marks or steps play. Null when none leads there. */
 function sceneFramesLeadingTo(
     node: StoredNode,
     nodeId: string,
@@ -85,7 +88,7 @@ function sceneFramesLeadingTo(
     const sceneIds = node.type === 'play'
         ? [node.sceneId]
         : node.type === 'walk'
-            ? (dungeons.find(dungeon => dungeon.id === node.dungeonId)?.marks ?? []).flatMap(mark => mark.sceneId ?? [])
+            ? walkSceneIds(dungeons.find(dungeon => dungeon.id === node.dungeonId))
             : []
 
     for (const sceneId of sceneIds) {
@@ -97,4 +100,25 @@ function sceneFramesLeadingTo(
         }
     }
     return null
+}
+
+/**
+ * `[stop walking]`: the innermost walk whose scene is playing, among the walks the parties are in, is passed, so that once
+ * the scene is over the story goes on after it. Its identifier, or null outside a walk.
+ */
+export function passWalkPlaying(frames: readonly Frame[], parties: DungeonStates = {}): string | null {
+    const walkIds = new Set(Object.values(parties).flatMap(party => party.walkId ?? []))
+    const sceneIndex = frames.findLastIndex(frame => frame.playId !== undefined && walkIds.has(frame.playId))
+    const walkFrame = frames[sceneIndex - 1]
+
+    if (walkFrame === undefined) {
+        return null
+    }
+    walkFrame.index++
+    return frames[sceneIndex]?.playId ?? null
+}
+
+/** The scenes a walk of a dungeon may play: its marks', then its every step's. */
+function walkSceneIds(dungeon: StoredDungeon | undefined): string[] {
+    return [...dungeon?.marks ?? [], ...dungeon?.everyStep === undefined ? [] : [dungeon.everyStep]].flatMap(played => played.sceneId ?? [])
 }

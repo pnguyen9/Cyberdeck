@@ -1,4 +1,4 @@
-import type { GaugeColor, GaugePlace, ShownWhen, SortOrder, WalkFacing } from '../format/storyFormat'
+import type { DungeonSounds, GaugeColor, GaugePlace, ShownWhen, SortOrder, WalkFacing } from '../format/storyFormat'
 
 /**
  * Result of importing a text (pasted or from a Word document) into chapters.
@@ -193,6 +193,23 @@ export interface WalkNode {
     from?: { letter: string; facing: WalkFacing }
 }
 
+/** `[stop walking: Fled]`, in a scene a walk plays: the walk ends once the scene does, its dungeon's decision holding the value. */
+export interface StopWalkingNode {
+    type: 'stopWalking'
+    sourceLine: number
+    value: string
+}
+
+/** `[place party: Undercroft 6,2 facing west]`: the party moved onto a square of a dungeon, facing that way or as it faced. */
+export interface PlacePartyNode {
+    type: 'placeParty'
+    sourceLine: number
+    dungeon: string
+    /** The square as authors write it, `6,2`. */
+    square: string
+    facing?: WalkFacing
+}
+
 /**
  * `[gauge: HP / {MaxHP} top right = {Name}]`: a counter shown as a bar on the stage. A null `shown`
  * takes the bar away, and a null `counter` takes every bar away.
@@ -339,6 +356,8 @@ export type StoryNode =
     | AskNumberNode
     | AskCodeNode
     | WalkNode
+    | StopWalkingNode
+    | PlacePartyNode
     | GaugeNode
     | UnsetNode
     | DefinitionNode
@@ -470,6 +489,13 @@ export type ImportProblemCode =
     | 'invalidDungeon'
     | 'invalidMapCorner'
     | 'invalidDungeonPhrase'
+    | 'dungeonSentenceWithoutDungeon'
+    | 'dungeonSentenceTwice'
+    | 'invalidEveryStep'
+    | 'invalidDungeonSound'
+    | 'invalidStopWalking'
+    | 'invalidPlaceParty'
+    | 'placePartyNotOnFloor'
     | 'unclosedDungeon'
     | 'duplicateDungeon'
     | 'emptyDungeon'
@@ -561,6 +587,23 @@ export interface DungeonDeclaration {
     wallSet?: string
     /** `, seeing 2 squares`: how far the party sees, a number, or a counter's name for `seeing {Candle} squares`. */
     sight?: number | string
+    /** `[every step: …]`, written anywhere after the map. */
+    everyStep?: EveryStepSentence
+    /** `[step sound: footstep]`, `[bump sound: thud]`, `[door sound: creak]`: the sounds' names. */
+    sounds?: DungeonSounds
+}
+
+/** `[every step: add Steps, set Danger = random 1 20, play Wandering foe, only if Danger is 1]`, each part a phrase between commas. */
+export interface EveryStepSentence {
+    sourceLine: number
+    /** `add Steps`, `set Danger = random 1 20`: read as `[add]` and `[set]` are, in the order written. */
+    changes: (AddNode | SetNode)[]
+    /** `play Wandering foe`: a scene's name. */
+    play?: string
+    /** `"The candle gutters."`. */
+    line?: string
+    /** `only if …`. */
+    condition?: Condition
 }
 
 /** `[view: Undercroft 4,2 facing north = cellar-door]`: the picture shown from a square, facing one way. */
@@ -594,4 +637,8 @@ export interface MarkSentence {
     wayOut?: string
     /** `show barrel`: the name of the character whose picture stands in the square. */
     show?: string
+    /** `"Something has been gnawing the candles."`: the line said on arrival, as written between the quotation marks. */
+    line?: string
+    /** `shown on the map`. */
+    onMap?: true
 }

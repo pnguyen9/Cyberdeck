@@ -155,6 +155,32 @@ export interface StoredDungeon {
     sight?: number
     /** `, seeing {Candle} squares`: the counter whose count is how far the party sees, in place of `sight`. */
     sightFrom?: string
+    /** `[every step: add Steps, play Wandering foe, only if Danger is 1]`: what each step forward or back does. Absent when nothing. */
+    everyStep?: DungeonEveryStep
+    /** `[step sound: footstep]`, `[bump sound: thud]`, `[door sound: creak]`: the project's sounds replacing the engine's own. */
+    sounds?: DungeonSounds
+}
+
+/** The moments a dungeon may give a sound of its own: a step, a bump into rock or a locked door, a door opening. */
+export const DUNGEON_SOUND_KINDS = ['step', 'bump', 'door'] as const
+export type DungeonSoundKind = typeof DUNGEON_SOUND_KINDS[number]
+/** The sound a dungeon gives a moment, by the moment: a sound of the project. */
+export type DungeonSounds = Partial<Record<DungeonSoundKind, string>>
+
+/**
+ * `[every step: set Danger = random 1 20, play Wandering foe, only if Danger is 1]`: what each step forward or back
+ * does, a turn or a bump being no step. The changes play first, in the order written, then the scene or the line,
+ * while the condition holds and the square stepped onto plays nothing of its own.
+ */
+export interface DungeonEveryStep {
+    /** `add Steps`, `set Danger = random 1 20`: changes to counters and decisions, as `[add]` and `[set]` make them. */
+    changes: StoredNode[]
+    /** `play Wandering foe`: the scene played after the changes. */
+    sceneId?: string
+    /** `"The candle gutters."`: a line said in the box under the view, in place of a scene. */
+    line?: string
+    /** `only if Danger is 1`: the scene plays, or the line is said, only while this holds; the changes always play. */
+    condition?: StoredCondition
 }
 
 /** A picture drawn by the author for what the party sees from a square, facing one way: a background of the project. */
@@ -184,6 +210,13 @@ export interface DungeonMark {
     wayOutValueId?: string
     /** `show barrel`: the character whose picture stands in the square, seen from afar and smaller with distance. */
     showCharacterId?: string
+    /**
+     * `"Something has been gnawing the candles."`: a line said in the box under the view as the party arrives, where
+     * a scene would play, in place of one.
+     */
+    line?: string
+    /** `shown on the map`: once seen, the square shows its letter on the dungeon map. */
+    onMap?: true
 }
 
 /** The ways the party may face in a dungeon, north being the top of the map, in the order turning right goes. */
@@ -201,6 +234,31 @@ export interface StoredWalk {
     dungeonId: string
     /** `from S facing north`: the letter the party starts on (its first square, reading the map row by row) and the way it faces. */
     from?: { letter: string; facing: WalkFacing }
+}
+
+/**
+ * `[stop walking: Fled]`, in a scene a walk's mark or step plays: the walk is over once the scene ends, the dungeon's
+ * decision holding the value named like this, and the story goes on after the walk. Nothing happens outside a walk.
+ * Since 3.13.
+ */
+export interface StoredStopWalking {
+    type: 'stopWalking'
+    id: string
+    /** The value's name, which every dungeon's decision is given: the dungeon walked is the one stopped. */
+    value: string
+}
+
+/**
+ * `[place party: Undercroft 6,2 facing west]`: the party stands on a floor square of a dungeon, facing that way or as
+ * it faced, nothing playing where it lands: a pit, a teleporting mirror. A walk of that dungeon resumes there. Since 3.13.
+ */
+export interface StoredPlaceParty {
+    type: 'placeParty'
+    id: string
+    dungeonId: string
+    /** The square as authors write it, `6,2`. */
+    square: string
+    facing?: WalkFacing
 }
 
 /** The largest grid: Minesweeper's expert board. */
@@ -748,6 +806,8 @@ export type StoredNode =
     | StoredAskNumber
     | StoredAskCode
     | StoredWalk
+    | StoredStopWalking
+    | StoredPlaceParty
     | StoredGauge
     | StoredDefinition
     | StoredEnding

@@ -1,9 +1,13 @@
 import { dungeonSquare, dungeonsOf, type SquarePlace } from '../format/dungeons'
 import { dungeonSight } from '../format/wallSets'
-import type { ProjectDocument, StoredCondition, StoredDungeon, StoredWalk, WalkFacing } from '../format/storyFormat'
+import { normalizeName } from '../format/names'
+import type { ProjectDocument, StoredCondition, StoredDungeon, StoredPlaceParty, StoredStopWalking, StoredWalk, WalkFacing } from '../format/storyFormat'
+import type { PlaythroughValues } from './playthroughValues'
+import { playValueNodes } from './valueNodes'
 import { omit } from '../shared/omit'
 import {
     arrivalAt,
+    everyStepArrival,
     isLockedDoor,
     markReached,
     marksOffered,
@@ -24,14 +28,16 @@ export interface WalkHost {
     readonly project: ProjectDocument
     snapshot(): PlayerSnapshot
     setSnapshot(snapshot: PlayerSnapshot): void
-    holds(condition: StoredCondition): boolean
-    /** What a counter holds, as a whole number. */
-    countOf(counterId: string): number
+    /** What the playthrough holds, read and changed: conditions, counters, decisions. */
+    readonly values: PlaythroughValues
     /** Stops at a step, recorded with what the log tells of it. */
     stopAt(step: PlayerStep, walkEvent?: WalkEvent): void
-    decide(snapshot: PlayerSnapshot, decisionId: string, valueId: string): PlayerSnapshot
     /** Plays a scene a mark plays, the walk played again once it is over. */
     playMarkScene(sceneId: string, walkId: string): void
+    /** A text with the values it shows, `{Candle}`, as they stand. */
+    withValues(text: string): string
+    /** Passes the innermost walk whose scene is playing, so that the story goes on after it: its identifier, null outside a walk. */
+    passWalkPlaying(): string | null
     /** The player acted: what follows plays its cues. */
     moveOn(): void
     /** Plays on to the next stop. */
@@ -56,7 +62,7 @@ export class WalkPlay {
         const party = previous?.walkId === walk.id ? previous : startingState(dungeon, walk, previous, this.sightIn(dungeon))
 
         this.withParty(dungeon, party)
-        const marks = marksOffered(dungeon, party, condition => this.host.holds(condition))
+        const marks = marksOffered(dungeon, party, condition => this.holds(condition))
 
         const sight = this.sightIn(dungeon)
 
@@ -71,23 +77,90 @@ export class WalkPlay {
         if (walking === null) {
             return null
         }
-        const holds = (condition: StoredCondition) => this.host.holds(condition)
+        const holds = (condition: StoredCondition) => this.holds(condition)
         const moved = moveParty(walking.dungeon, walking.party, command, mark => isLockedDoor(mark, holds), this.sightIn(walking.dungeon))
         const isBump = moved.outcome === 'locked'
+        const isStep = moved.outcome === 'stepped'
 
         this.host.moveOn()
         this.withParty(walking.dungeon, moved.state)
+        this.say(undefined)
 
-        if (moved.outcome === 'stepped' || isBump) {
-            this.arrive(arrivalAt(walking.dungeon, moved.state, moved.target, holds, isBump))
+        if (isStep) {
+            this.host.setSnapshot(playValueNodes(this.host.values, this.host.snapshot(), walking.dungeon.everyStep?.changes ?? []))
+        }
+
+        if (isStep || isBump) {
+            // The square's mark first: the dungeon's every step plays only where the square does nothing of its own.
+            const arrival = arrivalAt(walking.dungeon, moved.state, moved.target, holds, isBump)
+
+            this.arrive(arrival ?? (isStep ? everyStepArrival(walking.dungeon, moved.target, holds) : null))
         }
         return moved.outcome
+    }
+
+    /**
+     * Plays a node of walks: a walk, entered as `enter` does, or what a scene moves the party with, `[stop walking]` and
+     * `[place party]`. Whether the story stops there.
+     */
+    play(node: StoredWalk | StoredStopWalking | StoredPlaceParty): boolean {
+        if (node.type === 'walk') {
+            return this.enter(node)
+        }
+        const walkId = node.type === 'stopWalking' ? this.host.passWalkPlaying() : null
+
+        if (node.type === 'placeParty') {
+            this.placeParty(node)
+        } else if (walkId !== null) {
+            this.stop(walkId, node.value)
+        }
+        return false
+    }
+
+    /** Whether a condition holds, as the playthrough stands. */
+    private holds(condition: StoredCondition): boolean {
+        return this.host.values.holds(this.host.snapshot(), condition)
+    }
+
+    /**
+     * Ends the walk of `walkId`, as `[stop walking: Fled]` asks in a scene it plays: the party is no longer in it, and its
+     * dungeon's decision holds its value named like `value`, when it has one.
+     */
+    private stop(walkId: string, value: string) {
+        const snapshot = this.host.snapshot()
+        const dungeon = dungeonsOf(this.host.project).find(candidate => snapshot.dungeons?.[candidate.id]?.walkId === walkId)
+        const party = dungeon === undefined ? undefined : snapshot.dungeons?.[dungeon.id]
+
+        if (dungeon === undefined || party === undefined) {
+            return
+        }
+        this.withParty(dungeon, omit(party, 'walkId'))
+        const valueId = this.host.project.decisions.find(decision => decision.id === dungeon.decisionId)?.values
+            .find(candidate => normalizeName(candidate.name) === normalizeName(value))?.id
+
+        if (valueId !== undefined) {
+            this.host.setSnapshot(this.host.values.decide(this.host.snapshot(), dungeon.decisionId, valueId))
+        }
+    }
+
+    /**
+     * `[place party: Undercroft 6,2 facing west]`: the party stands on a floor square of the dungeon, facing that way or
+     * as it faced (north in a dungeon it never entered), nothing playing there; a walk of that dungeon resumes there.
+     * Nothing happens on any other square.
+     */
+    private placeParty(node: StoredPlaceParty) {
+        const dungeon = dungeonsOf(this.host.project).find(candidate => candidate.id === node.dungeonId)
+        const [column = 0, row = 0] = node.square.split(',').map(Number)
+
+        if (dungeon !== undefined) {
+            this.placeIn(dungeon, { square: { column, row }, ...(node.facing === undefined ? {} : { facing: node.facing }) })
+        }
     }
 
     /** Sends the party to a mark of the walk shown, as `markReached` finds it. Nothing happens when it does nothing. */
     reachMark(letter: string) {
         const walking = this.walking()
-        const reached = walking === null ? null : markReached(walking.dungeon, walking.party, letter, condition => this.host.holds(condition))
+        const reached = walking === null ? null : markReached(walking.dungeon, walking.party, letter, condition => this.holds(condition))
 
         if (walking === null || reached === null) {
             return
@@ -107,18 +180,37 @@ export class WalkPlay {
      */
     place(placed: { square?: SquarePlace; facing?: WalkFacing }) {
         const walking = this.walking()
-        const square = placed.square ?? walking?.party.square
 
-        if (walking !== null && square !== undefined && dungeonSquare(walking.dungeon, square).kind === 'floor') {
-            const facing = placed.facing ?? walking.party.facing
+        if (walking !== null) {
+            this.placeIn(walking.dungeon, placed)
+        }
+    }
 
-            this.withParty(walking.dungeon, placedParty(walking.dungeon, { ...walking.party, facing }, square, this.sightIn(walking.dungeon)))
+    /** Puts the party on a floor square of a dungeon, facing a way; a square or a facing left out stays as it is. */
+    private placeIn(dungeon: StoredDungeon, placed: { square?: SquarePlace; facing?: WalkFacing }) {
+        const party = this.host.snapshot().dungeons?.[dungeon.id]
+        const square = placed.square ?? party?.square
+
+        if (square !== undefined && dungeonSquare(dungeon, square).kind === 'floor') {
+            const facing = placed.facing ?? party?.facing ?? 'north'
+
+            this.withParty(dungeon, placedParty(dungeon, { ...party, seen: party?.seen ?? '', square, facing }, square, this.sightIn(dungeon)))
+        }
+    }
+
+    /** What the walk shown says in the box under the view, until the party moves again: nothing, when undefined. */
+    private say(line: string | undefined) {
+        const snapshot = this.host.snapshot()
+        const step = snapshot.step
+
+        if (step.type === 'walk' && step.line !== line) {
+            this.host.setSnapshot({ ...snapshot, step: line === undefined ? omit(step, 'line') : { ...step, line } })
         }
     }
 
     /** How far the party sees in a dungeon now, a counter's count read as it stands. */
     private sightIn(dungeon: StoredDungeon): number {
-        return dungeonSight(dungeon, counterId => this.host.countOf(counterId))
+        return dungeonSight(dungeon, counterId => this.host.values.wholeCountOf(this.host.snapshot(), counterId))
     }
 
     /** The walk shown, its dungeon and where the party stands in it. Null at any other stop. */
@@ -139,6 +231,7 @@ export class WalkPlay {
     /**
      * Arriving on a mark is a stop of its own, which the log tells and going back returns to. A scene then plays,
      * the walk played again once it is over; a way out gives the dungeon's decision its value, and the story goes on.
+     * A line is no stop: the walk shown says it.
      */
     private arrive(arrival: Arrival | null) {
         const walking = this.walking()
@@ -146,11 +239,17 @@ export class WalkPlay {
         if (arrival === null || walking === null) {
             return
         }
+
+        if (arrival.type === 'line') {
+            this.withParty(walking.dungeon, arrival.once ? withPlayed(walking.party, arrival.square) : walking.party)
+            this.say(this.host.withValues(arrival.line))
+            return
+        }
         this.host.stopAt(this.host.snapshot().step, arrival.type === 'wayOut' ? 'leave' : 'mark')
 
         if (arrival.type === 'wayOut') {
             this.withParty(walking.dungeon, omit(walking.party, 'walkId'))
-            this.host.setSnapshot(this.host.decide(this.host.snapshot(), walking.dungeon.decisionId, arrival.valueId))
+            this.host.setSnapshot(this.host.values.decide(this.host.snapshot(), walking.dungeon.decisionId, arrival.valueId))
         } else {
             this.withParty(walking.dungeon, arrival.once ? withPlayed(walking.party, arrival.square) : walking.party)
             this.host.playMarkScene(arrival.sceneId, walking.walk.id)

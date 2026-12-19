@@ -1,9 +1,10 @@
 import { normalizeName } from '../format/names'
-import type { DungeonMark, DungeonView, StoredDungeon } from '../format/storyFormat'
-import type { DungeonDeclaration, MarkSentence, ViewSentence } from '../importer/importTypes'
+import { DUNGEON_SOUND_KINDS, type DungeonEveryStep, type DungeonMark, type DungeonSounds, type DungeonView, type StoredDungeon } from '../format/storyFormat'
+import type { DungeonDeclaration, EveryStepSentence, MarkSentence, ViewSentence } from '../importer/importTypes'
 import { required } from '../shared/required'
 import type { NodeStoring } from './importRegistries'
 import { storeCondition } from './storeCondition'
+import { storeNodes } from './storeNodes'
 
 /** The picture of a character shown in a dungeon's square: the one a file named like the character alone goes to. */
 const SHOWN_PICTURE = 'normal'
@@ -33,6 +34,8 @@ export function storeDungeons(
             ...(declaration.wallSet === undefined ? {} : { wallSetId: storing.stage.character(declaration.wallSet).id }),
             ...(typeof declaration.sight === 'number' ? { sight: declaration.sight } : {}),
             ...(typeof declaration.sight === 'string' ? { sightFrom: storing.counters.find(declaration.sight).id } : {}),
+            ...(declaration.everyStep === undefined ? {} : { everyStep: storeEveryStep(declaration.everyStep, storing) }),
+            ...(declaration.sounds === undefined ? {} : { sounds: storeSounds(declaration.sounds, storing) }),
         }
 
         if (index === -1) {
@@ -59,16 +62,41 @@ function shownCharacter(name: string, storing: NodeStoring): string {
     return character.id
 }
 
+/** The scene a sentence plays, by its identifier: `checkReferences` made sure it is known. */
+function sceneIdOf(scene: string, storing: NodeStoring): string {
+    return required(storing.sceneIds.get(normalizeName(scene)), `scene ${scene}`)
+}
+
+function storeEveryStep(sentence: EveryStepSentence, storing: NodeStoring): DungeonEveryStep {
+    return {
+        changes: storeNodes(sentence.changes, storing),
+        ...(sentence.play === undefined ? {} : { sceneId: sceneIdOf(sentence.play, storing) }),
+        ...(sentence.line === undefined ? {} : { line: sentence.line }),
+        ...(sentence.condition === undefined ? {} : { condition: storeCondition(sentence.condition, storing) }),
+    }
+}
+
+/** A dungeon's sounds, each one of the project's, made when the project has none of that name. */
+function storeSounds(sounds: DungeonSounds, storing: NodeStoring): DungeonSounds {
+    return Object.fromEntries(DUNGEON_SOUND_KINDS.flatMap(kind => {
+        const sound = sounds[kind]
+
+        return sound === undefined ? [] : [[kind, storing.stage.soundEffect(sound).id]]
+    }))
+}
+
 function storeMark(mark: MarkSentence, storing: NodeStoring, wayOutValueId: (wayOut: string) => string): DungeonMark {
     const lockedUntil = mark.lockedUntil === undefined ? {} : { lockedUntil: storeCondition(mark.lockedUntil, storing) }
 
     return {
         letter: mark.letter,
-        ...(mark.play === undefined ? {} : { sceneId: required(storing.sceneIds.get(normalizeName(mark.play)), `scene ${mark.play}`) }),
+        ...(mark.play === undefined ? {} : { sceneId: sceneIdOf(mark.play, storing) }),
         ...(mark.once === undefined ? {} : { once: true }),
         ...(mark.condition === undefined ? {} : { condition: storeCondition(mark.condition, storing) }),
         ...(mark.door === undefined ? {} : { door: lockedUntil }),
         ...(mark.wayOut === undefined ? {} : { wayOutValueId: wayOutValueId(mark.wayOut) }),
         ...(mark.show === undefined ? {} : { showCharacterId: shownCharacter(mark.show, storing) }),
+        ...(mark.line === undefined ? {} : { line: mark.line }),
+        ...(mark.onMap === undefined ? {} : { onMap: true }),
     }
 }

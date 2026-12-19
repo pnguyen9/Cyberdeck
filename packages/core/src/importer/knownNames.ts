@@ -39,10 +39,15 @@ export interface KnownNames {
     scenes?: { name: string; plays: string[] }[]
     /** The project's dungeons: the letters each map is drawn with, and those a `[walk … from X]` starts on. */
     dungeons?: KnownDungeon[]
+    /** The values the project's scenes stop walks with, `[stop walking: Fled]`, which every dungeon's decision may take. */
+    stopWalkingValues?: string[]
 }
 
 export interface KnownDungeon {
     name: string
     letters: string[]
     startLetters: string[]
+    /** The map as drawn, and the letters of its doors: where `[place party]` may put the party. */
+    rows: string[]
+    doorLetters: string[]
 }

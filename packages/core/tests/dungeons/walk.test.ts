@@ -359,6 +359,8 @@ describe('writing a walk', () => {
         expect(problemsOf([...dungeon, '[walk: Cellar from S]'])).toEqual([])
         const result = importText(dungeon.join('\n'), { layout: monospaceLayout, locale: 'en' })
 
-        expect(checkReferences(result, { decisions: [], dungeons: [{ name: 'cellar', letters: ['S'], startLetters: ['S'] }] })).toEqual([])
+        const known = { name: 'cellar', letters: ['S'], startLetters: ['S'], rows: [], doorLetters: [] }
+
+        expect(checkReferences(result, { decisions: [], dungeons: [known] })).toEqual([])
     })
 })

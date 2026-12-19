@@ -1,10 +1,8 @@
-import { writtenAmount } from '../format/counterNumbers'
-import { listValueText } from '../format/lists'
 import { nameOf } from '../format/names'
 import type { ChapterDocument, ProjectDocument, StoredNode } from '../format/storyFormat'
 import { TAG_KEYWORDS, tagText } from '../format/tags'
 import {
-    counterValueText,
+    countTagText,
     describeAskNumber,
     describeAskCode,
     describeAssignment,
@@ -13,6 +11,8 @@ import {
     describeGauge,
     describeGrid,
     describeListNode,
+    describePlaceParty,
+    describeStopWalking,
     describeWalk,
 } from '../storyboard/describeNodes'
 import { conditionText } from './conditionText'
@@ -114,16 +114,7 @@ const writeSet: NodeLines<'set'> = (node, { project, line }) => {
 }
 
 const writeCount: NodeLines<'count'> = (node, { project, line }) => {
-    const counter = project.counters.find(candidate => candidate.id === node.counterId)
-    const name = counter?.name ?? '?'
-    // A number in the counter's units, as a tag writes it, with the decimals the counter keeps.
-    const amount = (units: number) => writtenAmount(units, counter ?? {})
-    const from = node.fromItem !== undefined ? listValueText({ type: 'item', ...node.fromItem }, project)
-        : node.from === undefined ? null : counterValueText(node.from, project)
-
-    line(node.operation === 'add' ? `[add: ${name} ${from ?? amount(node.amount)}]`
-        : node.operation === 'random' ? `[set: ${name} = random ${amount(node.amount)} ${amount(node.maximum ?? node.amount)}]`
-            : `[set: ${name} = ${from ?? amount(node.amount)}]`)
+    line(`[${countTagText(node, project)}]`)
 }
 
 const writeUnset: NodeLines<'unset'> = (node, { project, line }) => {
@@ -165,6 +156,8 @@ const NODE_LINES: { [Type in StoredNode['type']]: NodeLines<Type> } = {
     askNumber: (node, { project, line }) => { line(`[${describeAskNumber(node, project)}]`) },
     askCode: (node, { project, line }) => { line(`[${describeAskCode(node, project)}]`) },
     walk: (node, { project, line }) => { line(`[${describeWalk(node, project)}]`) },
+    stopWalking: (node, { line }) => { line(`[${describeStopWalking(node)}]`) },
+    placeParty: (node, { project, line }) => { line(`[${describePlaceParty(node, project)}]`) },
     gauge: (node, { project, line }) => { line(`[${describeGauge(node, project)}]`) },
     draw: (node, { project, line }) => { line(`[set: ${describeDraw(node, project)}]`) },
     copy: (node, { project, line }) => { line(`[set: ${describeCopy(node, project)}]`) },

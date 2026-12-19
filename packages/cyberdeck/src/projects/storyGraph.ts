@@ -272,7 +272,7 @@ function layoutCondition(node: Extract<StoredNode, { type: 'condition' }>, docum
 }
 
 /**
- * A walk: its box, linked to the scenes its dungeon's marks play, forking into its ways out, the story going on
+ * A walk: its box, linked to the scenes its dungeon's marks and every step play, forking into its ways out, the story going on
  * under them once the party leaves by one.
  */
 function layoutWalk(node: StoredWalk, documentId: string, layout: Layout): Block {
@@ -280,7 +280,8 @@ function layoutWalk(node: StoredWalk, documentId: string, layout: Layout): Block
     const dungeon = dungeonsOf(project).find(candidate => candidate.id === node.dungeonId)
     const id = `${documentId}/${node.id}`
     const head = single({ id, kind: 'walk', label: shortText(words.walk(dungeon?.name ?? '?')), lines: [], documentId, nodeId: node.id })
-    const sceneIds = new Set((dungeon?.marks ?? []).flatMap(mark => mark.sceneId ?? []))
+    const played = [...dungeon?.marks ?? [], ...dungeon?.everyStep === undefined ? [] : [dungeon.everyStep]]
+    const sceneIds = new Set(played.flatMap(mark => mark.sceneId ?? []))
     const wayOutIds = new Set((dungeon?.marks ?? []).flatMap(mark => mark.wayOutValueId ?? []))
     const values = project.decisions.find(decision => decision.id === dungeon?.decisionId)?.values ?? []
     const lanes = [...wayOutIds].map(valueId => single({

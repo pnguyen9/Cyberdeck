@@ -15,6 +15,7 @@ function loggingRecorder(): { recorder: UseRecorder; log: string[] } {
         givenAnyValue: decisionId => { log.push(`any ${decisionId}`) },
         tested: (condition, withElse = false) => { log.push(`tested ${condition.type}${withElse ? ' else' : ''}`) },
         walked: dungeonId => { log.push(`walked ${dungeonId}`) },
+        stoppedWalking: value => { log.push(`stopped ${value}`) },
     }
 
     return { recorder, log }

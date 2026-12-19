@@ -68,6 +68,8 @@ const SHAPED = {
     invalidMark: (text, words) => blankOrWritten(text.invalidMark, words),
     invalidWalk: (text, words) => blankOrWritten(text.invalidWalk, words),
     invalidView: (text, words) => blankOrWritten(text.invalidView, words),
+    invalidEveryStep: (text, words) => blankOrWritten(text.invalidEveryStep, words),
+    invalidPlaceParty: (text, words) => blankOrWritten(text.invalidPlaceParty, words),
     invalidGauge: (text, { subject }) => subject === '' ? text.invalidGauge.blank({ colors }) : text.invalidGauge.written({ subject, colors }),
     gaugeWord: (text, { subject }) => text.gaugeWord({ subject, colors }),
     codeTooLong: (text, { subject }) => text.codeTooLong({ subject, maximumLength: MAXIMUM_CODE_LENGTH }),

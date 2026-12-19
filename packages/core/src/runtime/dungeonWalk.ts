@@ -138,15 +138,19 @@ export function isLockedDoor(mark: DungeonMark, holds: (condition: StoredConditi
     return mark.door?.lockedUntil !== undefined && !holds(mark.door.lockedUntil)
 }
 
-/** What arriving on a mark does: play its scene, or leave the dungeon by its way out, the decision taking this value. */
+/**
+ * What arriving on a square does: play a scene, say a line in the box under the view, or leave the dungeon by its way
+ * out, the decision taking this value. `once` marks the square played, so that its mark does it the first time only.
+ */
 export type Arrival =
     | { type: 'scene'; sceneId: string; square: SquarePlace; once: boolean }
+    | { type: 'line'; line: string; square: SquarePlace; once: boolean }
     | { type: 'wayOut'; valueId: string }
 
 /**
- * What arriving on a square does, when its mark's condition holds: a way out is left by; a scene plays,
- * a once mark the first time only. A door's scene plays as the party bumps into it locked (`isBump`),
- * any other's as the party steps onto its square. Null when nothing happens.
+ * What arriving on a square does, when its mark's condition holds: a way out is left by; a scene plays or a line is
+ * said, a once mark's the first time only. A door's plays as the party bumps into it locked (`isBump`), any other's as
+ * the party steps onto its square. Null when nothing happens.
  */
 export function arrivalAt(
     dungeon: StoredDungeon,
@@ -166,14 +170,36 @@ export function arrivalAt(
     }
     const isOver = mark.once === true && hasPlayed(state, square)
 
-    return mark.sceneId !== undefined && (mark.door !== undefined) === isBump && !isOver
-        ? { type: 'scene', sceneId: mark.sceneId, square, once: mark.once === true }
-        : null
+    if ((mark.door !== undefined) !== isBump || isOver) {
+        return null
+    }
+    const once = mark.once === true
+
+    return mark.sceneId !== undefined ? { type: 'scene', sceneId: mark.sceneId, square, once }
+        : mark.line === undefined ? null : { type: 'line', line: mark.line, square, once }
+}
+
+/**
+ * What a step does once the square stepped onto did nothing of its own: the dungeon's every step plays its scene or
+ * says its line, while its condition holds. Null when it does neither.
+ */
+export function everyStepArrival(
+    dungeon: StoredDungeon,
+    square: SquarePlace,
+    holds: (condition: StoredCondition) => boolean,
+): Arrival | null {
+    const everyStep = dungeon.everyStep
+
+    if (everyStep === undefined || (everyStep.condition !== undefined && !holds(everyStep.condition))) {
+        return null
+    }
+    return everyStep.sceneId !== undefined ? { type: 'scene', sceneId: everyStep.sceneId, square, once: false }
+        : everyStep.line === undefined ? null : { type: 'line', line: everyStep.line, square, once: false }
 }
 
 /**
  * Where reaching a mark leads, as a search sends the party there: the first of its squares where arriving
- * does something, bumping into it for a door. Null when none does.
+ * plays a scene or leaves, bumping into it for a door. Null when none does: a line leads nowhere.
  */
 export function markReached(
     dungeon: StoredDungeon,
@@ -186,7 +212,7 @@ export function markReached(
     for (const square of squaresMarked(dungeon, letter)) {
         const arrival = isBump && !isLockedDoor(required(dungeonSquare(dungeon, square).mark), holds) ? null : arrivalAt(dungeon, state, square, holds, isBump)
 
-        if (arrival !== null) {
+        if (arrival !== null && arrival.type !== 'line') {
             return { square, arrival, isBump }
         }
     }

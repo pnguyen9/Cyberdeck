@@ -164,7 +164,7 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
         ...(names.length === 0 ? {} : { names: Object.fromEntries(names) }),
         ...(listEntries.length === 0 ? {} : { lists: Object.fromEntries(listEntries) }),
         ...(state.dungeons === undefined ? {} : { dungeons: savedDungeons(project, state.dungeons) }),
-        ...(drawsNumbers(story.chapters) ? { seed: state.seed } : {}),
+        ...(drawsNumbers(story.chapters, story.project) ? { seed: state.seed } : {}),
         // A game of several languages is played in one, which `projectIn` made the story's locale.
         ...(story.project.languages.length > 1 ? { language: story.project.locale } : {}),
         stage: {

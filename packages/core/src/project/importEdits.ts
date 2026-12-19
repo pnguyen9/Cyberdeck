@@ -1,6 +1,7 @@
 import { checkAuthorCss, styleClassName } from '../format/authorCss'
 import { firstLanguageOf, languagesOf } from '../format/languages'
 import { normalizeName } from '../format/names'
+import { stopWalkingValues } from '../format/dungeons'
 import type { ChapterDocument, Environment, ProjectDocument } from '../format/storyFormat'
 import { flattenStoredNodes } from '../format/storyNodes'
 import { LARGE_WIDTH_SCALE } from '../format/textStyles'
@@ -10,7 +11,7 @@ import type { KnownNames } from '../importer/knownNames'
 import { importText } from '../importer/importText'
 import type { ImportProblem, ImportResult } from '../importer/importTypes'
 import type { PageLayout } from '../pagination/paginate'
-import { storeImport, type StoredImport } from '../storing/storeImport'
+import { storeImport, type KnownScene, type StoredImport } from '../storing/storeImport'
 import { omit } from '../shared/omit'
 import { required } from '../shared/required'
 import { knownNamesFor, type NamePlaces } from './importNames'
@@ -21,7 +22,7 @@ export interface ImportPreview {
     problems: ImportProblem[]
     hasErrors: boolean
     /** The project's scenes, which plays may name and the import's scenes replace. */
-    knownScenes: { name: string; id: string }[]
+    knownScenes: KnownScene[]
     /** The language of the text: what it says on its first line, else the one it was imported in. */
     language: string
 }
@@ -103,6 +104,7 @@ export function previewImport(
             ...(options.knownNames ?? knownNamesFor(project, options.places)),
             styleClasses: checkAuthorCss(project.css).classes,
             scenes: scenes.map(scene => ({ name: scene.title ?? '', plays: playedSceneNames(scene, scenes) })),
+            stopWalkingValues: stopWalkingValues(scenes),
         }),
     ].sort((first, second) => first.line - second.line)
 
@@ -110,7 +112,7 @@ export function previewImport(
         result,
         problems,
         hasErrors: problems.some(problem => problem.severity === 'error'),
-        knownScenes: scenes.map(scene => ({ name: scene.title ?? '', id: scene.id })),
+        knownScenes: scenes.map(scene => ({ name: scene.title ?? '', id: scene.id, stopValues: stopWalkingValues([scene]) })),
         language: result.language ?? options.language ?? firstLanguageOf(project),
     }
 }

@@ -5,7 +5,7 @@ import { isOneOf } from '../shared/isOneOf'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
 import { MAXIMUM_SIGHT } from '../format/wallSets'
 import { valueNamedIn } from '../format/valueTags'
-import type { DungeonDeclaration, ImportProblemCode, MarkSentence } from './importTypes'
+import type { Condition, DungeonDeclaration, ImportProblemCode, MarkSentence } from './importTypes'
 import { asInTags, MARK_DIRECTIVE, readCondition } from './readControl'
 
 /** What a dungeon's sentence says after its name, as its phrases are read one after another. */
@@ -78,39 +78,116 @@ function declareDungeon({ directive, text, line }: WrittenControl, context: Cont
 /** What a mark holds so far, as its phrases are read one after another. */
 type MarkParts = Omit<MarkSentence, 'sourceLine' | 'letter'>
 
-/** A phrase of a mark's sentence: the part it fills in, or null when the phrase does not read. */
-type PhraseReader = (said: string, parts: MarkParts) => MarkParts | null
+/** A phrase of a sentence: the part it fills in, or null when the phrase does not read. */
+type PhraseReader<Parts> = (said: string, parts: Parts) => Parts | null
+
+/** A phrase a sentence may hold, by its first words, each at most once. */
+export interface SentencePhrase<Parts> {
+    pattern: RegExp
+    read: PhraseReader<Parts>
+}
+
+/** The phrases both a mark and `[every step]` may hold: what plays, and when. */
+interface PlayedParts {
+    play?: string
+    line?: string
+    condition?: Condition
+}
+
+/** `"Something has been gnawing the candles."`: a line between straight or curly quotation marks, or guillemets. */
+const LINE_PATTERN = /^(?:"([^"]+)"|“([^”]+)”|«([^»]+)»)$/
+
+/** What plays, and when: a scene, a line in place of one, and the condition both wait for. */
+export function playedPhrases<Parts extends PlayedParts>(): SentencePhrase<Parts>[] {
+    return [
+        { pattern: /^play\s+(\S.*)$/i, read: (scene, parts) => parts.play === undefined ? { ...parts, play: scene } : null },
+        {
+            pattern: /^only\s+if\s+(\S.*)$/i,
+            read: (condition, parts) => parts.condition === undefined ? { ...parts, condition: readCondition(condition) } : null,
+        },
+        {
+            pattern: /^(.*)$/,
+            read: (written, parts) => {
+                const quoted = LINE_PATTERN.exec(written)
+                const line = (quoted?.[1] ?? quoted?.[2] ?? quoted?.[3] ?? '').trim()
+
+                return parts.line === undefined && line !== '' ? { ...parts, line } : null
+            },
+        },
+    ]
+}
 
 /** Each phrase a mark's sentence may hold, by its first words, each at most once. */
-const PHRASES: readonly { pattern: RegExp; read: PhraseReader }[] = [
-    { pattern: /^play\s+(\S.*)$/i, read: (scene, parts) => parts.play === undefined ? { ...parts, play: scene } : null },
+const PHRASES: readonly SentencePhrase<MarkParts>[] = [
     { pattern: /^once$/i, read: (_said, parts) => parts.once === undefined ? { ...parts, once: true } : null },
-    { pattern: /^only\s+if\s+(\S.*)$/i, read: (condition, parts) => parts.condition === undefined ? { ...parts, condition: readCondition(condition) } : null },
     { pattern: /^door$/i, read: (_said, parts) => parts.door === undefined ? { ...parts, door: true } : null },
     {
         pattern: /^locked\s+until\s+(\S.*)$/i,
         read: (condition, parts) => parts.lockedUntil === undefined ? { ...parts, lockedUntil: readCondition(condition) } : null,
     },
     { pattern: /^way\s+out\s*=\s*(\S.*)$/i, read: (value, parts) => parts.wayOut === undefined ? { ...parts, wayOut: asInTags(value) } : null },
-    { pattern: /^show\s+(\S.*)$/i, read: (picture, parts) => parts.show === undefined ? { ...parts, show: picture } : null },
+    { pattern: /^show(?:n\s+on\s+the\s+map$|\s+(\S.*)$)/i, read: (picture, parts) => readShown(picture, parts) },
+    ...playedPhrases<MarkParts>(),
 ]
 
-/** The phrases of a sentence, read in order. Null when one does not read, or when they do not go together. */
-function readMarkParts(sentence: string): MarkParts | null {
-    let parts: MarkParts | null = {}
+/** `show barrel` a picture standing in the square, or, with nothing captured, `shown on the map`. */
+function readShown(picture: string, parts: MarkParts): MarkParts | null {
+    if (picture === '') {
+        return parts.onMap === undefined ? { ...parts, onMap: true } : null
+    }
+    return parts.show === undefined ? { ...parts, show: picture } : null
+}
 
-    for (const phrase of sentence.split(',').map(written => written.trim().replace(/\s+/g, ' '))) {
-        const reader = PHRASES.map(candidate => ({ candidate, match: candidate.pattern.exec(phrase) })).find(({ match }) => match !== null)
+/** The quotation marks a line opens with, each with the one closing it. */
+const CLOSING_QUOTES: ReadonlyMap<string, string> = new Map([['"', '"'], ['“', '”'], ['«', '»']])
+
+/** A sentence's phrases, cut at the commas outside a line's quotation marks. */
+export function sentencePhrases(sentence: string): string[] {
+    const phrases: string[] = []
+    let phrase = ''
+    let closing: string | null = null
+
+    for (const character of sentence) {
+        if (closing === null && character === ',') {
+            phrases.push(phrase)
+            phrase = ''
+            continue
+        }
+        closing = closing === null ? CLOSING_QUOTES.get(character) ?? null : character === closing ? null : closing
+        phrase += character
+    }
+    return [...phrases, phrase].map(written => written.trim().replace(/\s+/g, ' '))
+}
+
+/** The phrases of a sentence, read in order with the readers given. Null when one does not read. */
+export function readPhrases<Parts>(sentence: string, readers: readonly SentencePhrase<Parts>[], start: Parts): Parts | null {
+    let parts: Parts | null = start
+
+    for (const phrase of sentencePhrases(sentence)) {
+        const reader = readers.map(candidate => ({ candidate, match: candidate.pattern.exec(phrase) })).find(({ match }) => match !== null)
 
         parts = reader === undefined || parts === null ? null : reader.candidate.read((reader.match?.[1] ?? '').trim(), parts)
     }
+    return parts
+}
+
+/** Whether what plays goes together: a scene or a line, never both. */
+export function playsTogether(parts: PlayedParts): boolean {
+    return parts.play === undefined || parts.line === undefined
+}
+
+/** The phrases of a sentence, read in order. Null when one does not read, or when they do not go together. */
+function readMarkParts(sentence: string): MarkParts | null {
+    const parts = readPhrases(sentence, PHRASES, {})
 
     if (parts === null) {
         return null
     }
-    const doesSomething = parts.play !== undefined || parts.door === true || parts.wayOut !== undefined || parts.show !== undefined
-    // `once` tells how often a scene plays, and `locked until` when a door opens: neither stands alone.
-    const goesTogether = (parts.once === undefined || parts.play !== undefined) && (parts.lockedUntil === undefined || parts.door === true)
+    const doesSomething = parts.play !== undefined || parts.line !== undefined || parts.door === true || parts.wayOut !== undefined
+        || parts.show !== undefined || parts.onMap === true
+    // `once` tells how often a scene or a line plays, and `locked until` when a door opens: neither stands alone.
+    const isPlayed = parts.play !== undefined || parts.line !== undefined
+    const goesTogether = (parts.once === undefined || isPlayed) && (parts.lockedUntil === undefined || parts.door === true) && playsTogether(parts)
 
     return doesSomething && goesTogether ? parts : null
 }

@@ -1,6 +1,6 @@
 import { decisionChoosingPicture, entriesNamedByValue } from '../format/valueTags'
 import { placeholdersOfStoredNode } from '../format/textValues'
-import { dungeonPictures, dungeonsOf, markConditions } from '../format/dungeons'
+import { dungeonPictures, dungeonSounds, dungeonsOf, markConditions } from '../format/dungeons'
 import { normalizeName } from '../format/names'
 import {
     characterAimedAt,
@@ -206,6 +206,12 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
             case 'definition':
                 used.add(node.definedId)
                 break
+            case 'stopWalking':
+                dungeonValuesNamed(project, node.value).forEach(valueId => used.add(valueId))
+                break
+            case 'placeParty':
+                used.add(node.dungeonId)
+                break
         }
     }
 
@@ -214,8 +220,8 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
         flattenStoredNodes(document.nodes).forEach(useNode)
     }
 
-    // A dungeon belongs to the definitions, which keep it with its decision, what its marks test, its pictures, its
-    // wall set and the counter its sight is read from.
+    // A dungeon belongs to the definitions, which keep it with its decision, what its marks test, what its every step
+    // changes, its pictures and sounds, its wall set and the counter its sight is read from.
     for (const dungeon of dungeonsOf(project)) {
         used.add(dungeon.decisionId)
         dungeon.marks.flatMap(mark => mark.wayOutValueId ?? []).forEach(valueId => used.add(valueId))
@@ -223,7 +229,9 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
         const pictureIds = dungeonPictures(dungeon, project.characters)
             .flatMap(picture => picture.kind === 'view' ? [picture.backgroundId] : [picture.characterId, picture.expressionId])
 
-        for (const id of [...pictureIds, dungeon.wallSetId, dungeon.sightFrom]) {
+        dungeon.everyStep?.changes.forEach(useNode)
+
+        for (const id of [...pictureIds, ...dungeonSounds(dungeon).map(sound => sound.soundId), dungeon.wallSetId, dungeon.sightFrom]) {
             if (id !== undefined) {
                 used.add(id)
             }
@@ -327,4 +335,12 @@ export function withoutNames(project: ProjectDocument, names: readonly UnusedNam
         counters: kept(project.counters),
         shown: [...removed].reduce((shown, id) => withShown(shown, id, null), project.shown),
     }
+}
+
+/** The values of the dungeons' decisions named like the value a `[stop walking]` gives: those it may give. */
+function dungeonValuesNamed(project: ProjectDocument, valueName: string): string[] {
+    const decisionIds = new Set(dungeonsOf(project).map(dungeon => dungeon.decisionId))
+
+    return project.decisions.filter(decision => decisionIds.has(decision.id))
+        .flatMap(decision => decision.values.filter(value => normalizeName(value.name) === normalizeName(valueName)).map(value => value.id))
 }

@@ -30,7 +30,32 @@ export function dungeonDecision(dungeon: DungeonDeclaration): OfferedDecision {
     }
 }
 
-/** Every decision the nodes and the dungeons of an import make. */
-export function offeredDecisions(nodes: readonly StoryNode[], dungeons: readonly DungeonDeclaration[] = []): OfferedDecision[] {
-    return [...nodes.flatMap(node => offeredDecision(node) ?? []), ...dungeons.map(dungeonDecision)]
+/** What the project already holds that offers values: its dungeons' names, and the values its scenes stop walks with. */
+export interface KnownOffers {
+    dungeons: readonly string[]
+    stopValues: readonly string[]
+}
+
+const NO_KNOWN_OFFERS: KnownOffers = { dungeons: [], stopValues: [] }
+
+/**
+ * Every decision the nodes and the dungeons of an import make. A `[stop walking: Fled]` may end the walk of any dungeon:
+ * its value is offered to every dungeon's decision, the import's and the project's, as the project's scenes offer theirs.
+ */
+export function offeredDecisions(
+    nodes: readonly StoryNode[],
+    dungeons: readonly DungeonDeclaration[] = [],
+    known: KnownOffers = NO_KNOWN_OFFERS,
+): OfferedDecision[] {
+    const stops = [
+        ...nodes.flatMap(node => node.type === 'stopWalking' ? [{ value: node.value, line: node.sourceLine }] : []),
+        ...known.stopValues.map(value => ({ value, line: 0 })),
+    ]
+    const dungeonNames = stops.length === 0 ? [] : [...new Set([...dungeons.map(dungeon => dungeon.name), ...known.dungeons])]
+
+    return [
+        ...nodes.flatMap(node => offeredDecision(node) ?? []),
+        ...dungeons.map(dungeonDecision),
+        ...dungeonNames.map(decision => ({ decision, values: stops })),
+    ]
 }

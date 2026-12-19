@@ -1,5 +1,6 @@
 import {
     dungeonSquare,
+    lettersOnMap,
     mapSquares,
     squarePlaceText,
     squareToward,
@@ -30,6 +31,8 @@ export interface MapTile {
     square: Exclude<MapSquare, 'unseen'>
     /** A door not between a square north and one south of it: its leaf drawn upright, across a way running east and west. */
     isUpright: boolean
+    /** The letter of a mark shown on the map, `[at T: …, shown on the map]`. */
+    letter?: string
 }
 
 /** What a map draws: its size in squares, the squares seen inside it, and the party's arrow. */
@@ -58,6 +61,7 @@ function windowStart(partyAt: number, mapSize: number, windowSize: number): numb
  */
 export function dungeonMapDrawing(dungeon: StoredDungeon, party: DungeonWalkState, window: MapWindow): DungeonMapDrawing {
     const squares = mapSquares(dungeon, party)
+    const letters = lettersOnMap(dungeon, party)
     const mapColumns = dungeon.rows[0]?.length ?? 0
     const columns = Math.min(window.columns, mapColumns)
     const rows = Math.min(window.rows, dungeon.rows.length)
@@ -74,7 +78,10 @@ export function dungeonMapDrawing(dungeon: StoredDungeon, party: DungeonWalkStat
                 const isUpright = square.startsWith('door') && (dungeonSquare(dungeon, { column: place.column, row: place.row - 1 }).kind === 'rock'
                     || dungeonSquare(dungeon, { column: place.column, row: place.row + 1 }).kind === 'rock')
 
-                tiles.push({ key: squarePlaceText(place), x: windowColumn, y: windowRow, square, isUpright })
+                const key = squarePlaceText(place)
+                const letter = letters.get(key)
+
+                tiles.push({ key, x: windowColumn, y: windowRow, square, isUpright, ...(letter === undefined ? {} : { letter }) })
             }
         }
     }

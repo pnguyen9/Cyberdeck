@@ -3,7 +3,7 @@ import type { DungeonMapDrawing } from '../player/dungeonMapDrawing'
 
 /**
  * The squares seen of a dungeon from above, one unit each: rock, floor and doors, a door's lock drawn while it holds,
- * and the party's arrow pointing the way it faces. Squares never seen are left dark.
+ * the letters of marks shown on the map, and the party's arrow pointing the way it faces. Squares never seen are left dark.
  */
 defineProps<{ drawing: DungeonMapDrawing }>()
 
@@ -39,6 +39,12 @@ const ARROW_TURNS = { north: 0, east: 90, south: 180, west: 270 } as const
                 height="0.24"
                 :transform="tile.isUpright ? `rotate(90 ${tile.x + 0.5} ${tile.y + 0.5})` : undefined"
             />
+            <text
+                v-if="tile.letter !== undefined"
+                class="letter"
+                :x="tile.x + 0.5"
+                :y="tile.y + 0.52"
+            >{{ tile.letter }}</text>
             <circle
                 v-if="tile.square === 'doorLocked'"
                 class="lock"
@@ -95,6 +101,13 @@ const ARROW_TURNS = { north: 0, east: 90, south: 180, west: 270 } as const
   fill: #f2c14e;
   stroke: #05070b;
   stroke-width: 0.03;
+}
+
+.letter {
+  font: 700 0.62px system-ui, sans-serif;
+  fill: #5a2d0c;
+  text-anchor: middle;
+  dominant-baseline: middle;
 }
 
 .party {

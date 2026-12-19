@@ -24,7 +24,7 @@ const CELLAR = [
     '# # # # # #',
     '[end]',
     '[at L: door, locked until Key is Found]',
-    '[at D: way out = Drain]',
+    '[at D: way out = Drain, shown on the map]',
     '[decision: Key = Lost | Found]',
     '# Down',
     '[walk: Cellar from S facing east]',
@@ -79,6 +79,17 @@ describe('the dungeon map', () => {
         expect(drawing?.tiles.find(tile => tile.key === '5,2')).toMatchObject({ square: 'doorLocked', isUpright: true })
         expect(drawing?.tiles.find(tile => tile.key === '2,2')).toMatchObject({ x: 1, y: 1, square: 'floor', isUpright: false })
         expect(drawing?.tiles.some(tile => tile.key === '3,4')).toBe(false)
+    })
+
+    it('shows the letter of a mark shown on the map once its square is seen', () => {
+        const { map, walk } = mapOfTheCellar()
+        const letterAt = (key: string) => map.full.value?.tiles.find(tile => tile.key === key)?.letter
+
+        expect(letterAt('3,4')).toBeUndefined()
+        walk('forward')
+        walk('turnRight')
+        expect(letterAt('3,4')).toBe('D')
+        expect(map.corner.value?.drawing.tiles.find(tile => tile.key === '3,4')?.letter).toBe('D')
     })
 
     it('says where the party stands, the way it faces and the ways on', () => {

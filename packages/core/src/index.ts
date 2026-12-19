@@ -108,7 +108,7 @@ export {
     type WalkCommand,
     type WalkOutcome,
 } from './runtime/dungeonWalk'
-export { mapSquares, type MapSquare } from './runtime/dungeonMap'
+export { lettersOnMap, mapSquares, type MapSquare } from './runtime/dungeonMap'
 export type { LastingValues } from './runtime/profileValues'
 export type {
     ChoiceRecord,
@@ -172,6 +172,7 @@ export { MAXIMUM_ASKED_NAME_LENGTH, possibleValues, type PossibleValues } from '
 export {
     DUNGEON_CHARACTERS,
     dungeonPictures,
+    dungeonSounds,
     dungeonSquare,
     dungeonsOf,
     isMarkLetter,

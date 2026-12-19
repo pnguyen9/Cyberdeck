@@ -64,20 +64,25 @@ export function runtimeStateOf(snapshot: PlayerSnapshot, chapter: ChapterDocumen
 
 /**
  * Where a saved page is in the story: the page itself, wherever its chapter now stands, else the start
- * of its chapter, else the start of the story. The dungeons tell which scene a walk's mark plays.
+ * of its chapter, else the start of the story. The dungeons tell which scene a walk's mark plays, and the parties in
+ * them whether the walk is still under way.
  */
 export function resumePointOf(
     page: RuntimeState['page'],
     chapters: readonly ChapterDocument[],
     scenes: ReadonlyMap<string, ChapterDocument>,
     dungeons: readonly StoredDungeon[] = [],
+    parties: DungeonStates = {},
 ): ResumePoint {
+    // A walk the party is no longer in was stopped by the scene saved in: the story goes on after it.
+    const isWalkOver = (walkId: string) => !Object.values(parties).some(party => party.walkId === walkId)
+
     if (page === null) {
         return { outcome: 'storyStart', chapterIndex: -1, frames: [] }
     }
 
     for (const [chapterIndex, chapter] of chapters.entries()) {
-        const frames = framesAlong(chapter.nodes, [...(page.playedFrom ?? []), page.nodeId], scenes, dungeons)
+        const frames = framesAlong(chapter.nodes, [...(page.playedFrom ?? []), page.nodeId], scenes, dungeons, isWalkOver)
 
         if (frames !== null) {
             return { outcome: 'exact', chapterIndex, frames }

@@ -3,7 +3,7 @@ import { listPlaceSplitter } from '../format/lists'
 import { normalizeName } from '../format/names'
 import type { ImportProblem, ImportResult, StoryNode } from './importTypes'
 import type { KnownNames } from './knownNames'
-import { flattenNodes, placeholdersOfNode } from './storyNodes'
+import { importedNodesOf, placeholdersOfNode } from './storyNodes'
 import { checkCondition, nameAndValueProblem, referenceProblem, type ReferenceContext } from './referenceContext'
 import { offeredDecision, offeredDecisions, type OfferedDecision } from './offeredDecisions'
 import { checkDungeonReferences, walkProblems } from './referenceDungeons'
@@ -32,14 +32,16 @@ const NO_KNOWN_NAMES: KnownNames = { decisions: [] }
 export function checkReferences(result: ImportResult, knownNames: KnownNames = NO_KNOWN_NAMES): ImportProblem[] {
     const problems: ImportProblem[] = []
     const decisions = checkDecisions(result, knownNames.decisions, problems)
-    const allNodes = [...result.chapters, ...result.scenes].flatMap(chapter => flattenNodes(chapter.nodes))
+    const allNodes = importedNodesOf(result)
     const counters = checkCounters(result, allNodes, knownNames.counters ?? [], problems)
 
     problems.push(...checkCounterClashes(result, allNodes, counters, decisions.known))
     problems.push(...addClockCounters(result, allNodes, knownNames, counters))
     problems.push(...checkScenes(result, knownNames.scenes ?? []))
     problems.push(...checkStyles(result, allNodes, knownNames.styles ?? [], knownNames.styleClasses ?? []))
-    problems.push(...checkChoiceValues(offeredDecisions(allNodes, result.dungeons), decisions))
+    const knownOffers = { dungeons: (knownNames.dungeons ?? []).map(dungeon => dungeon.name), stopValues: knownNames.stopWalkingValues ?? [] }
+
+    problems.push(...checkChoiceValues(offeredDecisions(allNodes, result.dungeons, knownOffers), decisions))
     // After the choices, which declare the decisions nobody else did: a picture tag may name one, before or after its choice.
     problems.push(...checkTagValues(allNodes, new Set(decisions.values.keys()), counters))
 

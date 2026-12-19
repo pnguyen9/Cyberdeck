@@ -1,4 +1,4 @@
-import type { DungeonMark, ListPlace, ListValue, ProjectDocument, StoredCondition, StoredNode } from '../format/storyFormat'
+import type { DungeonEveryStep, DungeonMark, ListPlace, ListValue, ProjectDocument, StoredCondition, StoredNode } from '../format/storyFormat'
 import { dungeonsOf } from '../format/dungeons'
 import { idsReadBy, listPlaceSplitter, listsOf } from '../format/lists'
 import { normalizeName } from '../format/names'
@@ -15,7 +15,7 @@ export type NameKind = 'decision' | 'counter' | 'memory' | 'ending' | 'style' | 
  * - an ending is reached or tested;
  * - a style is declared or used by a page;
  * - a scene is played;
- * - a dungeon is walked.
+ * - a dungeon is walked, or used by placing the party in it.
  *
  * A decision or a counter may also be shown by a text, `{Mood}`.
  */
@@ -58,8 +58,10 @@ export interface UseRecorder {
     /** A decision that may be given any of its values: a random draw, a value taken from a list. */
     readonly givenAnyValue: (decisionId: string) => void
     readonly tested: (condition: StoredCondition, withElse?: boolean) => void
-    /** A walk: the dungeon walked, and what its marks use, each use marked with its letter. */
+    /** A walk: the dungeon walked, what its marks use, each use marked with its letter, and what its every step uses. */
     readonly walked: (dungeonId: string) => void
+    /** `[stop walking: Fled]`: the value named like it, of every dungeon's decision, given. */
+    readonly stoppedWalking: (valueName: string) => void
 }
 
 /** An index's names by kind and identifier, as `nameKey` writes them. */
@@ -123,6 +125,17 @@ export function useRecorders(project: ProjectDocument, names: NamesByKey): (docu
 
                         recordMarkUses(mark, dungeon.decisionId, markRecorder)
                     }
+                    recordEveryStepUses(dungeon.everyStep, recorder)
+                }
+            },
+            stoppedWalking: valueName => {
+                for (const dungeon of dungeonsOf(project)) {
+                    const decision = project.decisions.find(candidate => candidate.id === dungeon.decisionId)
+                    const value = decision?.values.find(candidate => normalizeName(candidate.name) === normalizeName(valueName))
+
+                    if (value !== undefined) {
+                        use('decision', dungeon.decisionId, 'set', { valueId: value.id })
+                    }
                 }
             },
         }
@@ -148,6 +161,19 @@ function recordMarkUses(mark: DungeonMark, decisionId: string, recorder: UseReco
         if (condition !== undefined) {
             recorder.tested(condition)
         }
+    }
+}
+
+/** What a dungeon's every step uses wherever it is walked: the changes it makes, the scene it plays, the condition it holds. */
+function recordEveryStepUses(everyStep: DungeonEveryStep | undefined, recorder: UseRecorder): void {
+    everyStep?.changes.forEach(change => { recordNodeUses(change, recorder) })
+
+    if (everyStep?.sceneId !== undefined) {
+        recorder.use('scene', everyStep.sceneId, 'played')
+    }
+
+    if (everyStep?.condition !== undefined) {
+        recorder.tested(everyStep.condition)
     }
 }
 
@@ -302,6 +328,8 @@ const NODE_USES: { [Type in StoredNode['type']]: NodeUses<Type> } = {
     page: pageUses,
     stage: NOTHING_USED,
     walk: (node, recorder) => { recorder.walked(node.dungeonId) },
+    stopWalking: (node, recorder) => { recorder.stoppedWalking(node.value) },
+    placeParty: (node, recorder) => { recorder.use('dungeon', node.dungeonId, 'used') },
     ask: NOTHING_USED,
     loop: NOTHING_USED,
     break: NOTHING_USED,

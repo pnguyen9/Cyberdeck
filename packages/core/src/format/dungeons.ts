@@ -1,5 +1,15 @@
 import type { Character } from './stageFormat'
-import type { DungeonMark, ProjectDocument, StoredCondition, StoredDungeon, WalkFacing } from './storyFormat'
+import { flattenStoredNodes } from './storyNodes'
+import {
+    DUNGEON_SOUND_KINDS,
+    type ChapterDocument,
+    type DungeonMark,
+    type DungeonSoundKind,
+    type ProjectDocument,
+    type StoredCondition,
+    type StoredDungeon,
+    type WalkFacing,
+} from './storyFormat'
 
 /**
  * Dungeons as drawn, `[dungeon: Undercroft]` … `[end]`: one character per square, spaces between them
@@ -81,6 +91,17 @@ export function dungeonSquare(
     return { kind: squareKind(character, mark), mark }
 }
 
+/**
+ * Whether the party may stand on a square written as authors write it, `6,2`, of a map drawn with these rows, the
+ * letters of `doorLetters` being doors.
+ */
+export function isFloorSquare(rows: readonly string[], doorLetters: readonly string[], square: string): boolean {
+    const [column = 0, row = 0] = square.split(',').map(Number)
+    const character = rows[row - 1]?.[column - 1]
+
+    return character !== undefined && squareKind(character, doorLetters.includes(character) ? { door: true } : null) === 'floor'
+}
+
 /** The dungeon's marks by their letter. */
 export function marksByLetter(dungeon: StoredDungeon): ReadonlyMap<string, DungeonMark> {
     return new Map(dungeon.marks.map(mark => [mark.letter, mark]))
@@ -142,7 +163,24 @@ export function dungeonPictures(dungeon: StoredDungeon, characters: readonly Cha
     ]
 }
 
-/** What a dungeon's marks test: a mark's condition, a door's lock. */
+/** What a dungeon's marks and every step test: a mark's condition, a door's lock, the condition a step plays under. */
 export function markConditions(dungeon: StoredDungeon): StoredCondition[] {
-    return dungeon.marks.flatMap(mark => [mark.condition, mark.door?.lockedUntil].filter(condition => condition !== undefined))
+    return [...dungeon.marks.flatMap(mark => [mark.condition, mark.door?.lockedUntil]), dungeon.everyStep?.condition]
+        .filter(condition => condition !== undefined)
+}
+
+/** The project's sounds a dungeon plays in place of the engine's own, by the moment: `[step sound: footstep]`. */
+export function dungeonSounds(dungeon: StoredDungeon): { kind: DungeonSoundKind; soundId: string }[] {
+    return DUNGEON_SOUND_KINDS.flatMap(kind => {
+        const soundId = dungeon.sounds?.[kind]
+
+        return soundId === undefined ? [] : [{ kind, soundId }]
+    })
+}
+
+/** The values `[stop walking: Fled]` gives in the documents, each once: every dungeon's decision may take them. */
+export function stopWalkingValues(documents: readonly Pick<ChapterDocument, 'nodes'>[]): string[] {
+    const values = documents.flatMap(document => flattenStoredNodes(document.nodes)).flatMap(node => node.type === 'stopWalking' ? [node.value] : [])
+
+    return [...new Set(values)]
 }

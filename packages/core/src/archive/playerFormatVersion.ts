@@ -69,11 +69,11 @@ const FORMAT_RULES: readonly FormatRule[] = [
     // choice meant to stay as pressable at once, the staging after a pick played all together, and show a street's
     // buildings as a column of options. It does not know a sort, a party, a frame or an overlay on a character, which it would
     // refuse, and would shake or flash the whole stage for an effect aimed at one character, and show a gauge meant
-    // for a party card in a corner.
+    // for a party card in a corner. It would refuse a scene stopping a walk or moving the party.
     {
         format: '3.13',
         needs: ({ project, nodes }) => dungeonsOf(project).length > 0 || nodes.some(node => (node.type === 'grid' && node.edgeToEdge === true)
-            || node.type === 'askCode' || node.type === 'walk'
+            || node.type === 'askCode' || node.type === 'walk' || node.type === 'stopWalking' || node.type === 'placeParty'
             || (node.type === 'choice' && (node.buttonsStay === true || node.streetCharacterId !== undefined))
             || (node.type === 'list' && node.change.type === 'places')
             || (node.type === 'gauge' && node.shown?.characterId !== undefined)
@@ -138,7 +138,7 @@ const FORMAT_RULES: readonly FormatRule[] = [
         needs: game =>
             game.project.frames.textBox !== null || game.project.frames.namePlate !== null
             || game.project.characters.some(character => character.nameColor !== undefined)
-            || drawsNumbers(game.documents)
+            || drawsNumbers(game.documents, game.project)
             || showsNewerValues(game),
     },
     // Datajack 1.3 does not know names asked for, timed choices or captions.

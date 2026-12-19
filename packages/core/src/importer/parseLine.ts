@@ -131,6 +131,8 @@ const AS_WRITTEN_DIRECTIVES: ReadonlySet<string> = new Set([
     'view',
     'party',
     MARK_DIRECTIVE,
+    'every step',
+    'place party',
 ])
 
 /** `enter: marie left smile` → name `enter`, arguments `marie`, `left`, `smile`. Null when the name is missing. */

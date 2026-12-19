@@ -1,6 +1,5 @@
 import { computed, ref } from 'vue'
-import { isMissingChapters, type WalkOutcome } from '@cyberdeck/core'
-import type { MadeSound } from './audioPort'
+import { isMissingChapters } from '@cyberdeck/core'
 import { storyLocale, useLocale } from '../i18n/locale'
 import { messagesIn, useStageMessages } from '../i18n/messages'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
@@ -20,11 +19,11 @@ import { useSaves } from './useSaves'
 import { useRememberedOption } from './useRememberedOption'
 import { useStreet } from './useStreet'
 import { useWalk } from './useWalk'
+import { walkSound } from './walkSounds'
 import { useDungeonMap } from './useDungeonMap'
 import { listText } from '../i18n/listText'
 
 /** The engine's own sound each move of a walk makes: a footstep, a bump, a door; a turn is silent. */
-const MADE_SOUNDS: Readonly<Record<WalkOutcome, MadeSound | null>> = { stepped: 'step', turned: null, bumped: 'bump', locked: 'bump', opened: 'door' }
 
 /**
  * The game a player shows, apart from its controls and its layout: the session and its runtime, the
@@ -195,11 +194,13 @@ export function usePlayerGame(
             }
             return outcome
         },
-        hear: outcome => {
-            const sound = MADE_SOUNDS[outcome]
+        hear: (outcome, dungeon) => {
+            const sound = walkSound(outcome, dungeon)
 
-            if (sound !== null) {
-                audio.playMade(sound, settings.value.soundVolume)
+            if (sound !== null && 'soundId' in sound) {
+                cues.playCues([{ type: 'sound', soundId: sound.soundId }])
+            } else if (sound !== null) {
+                audio.playMade(sound.made, settings.value.soundVolume)
             }
         },
         pictures: { background: catalog.backgroundUrl, picture: catalog.expressionUrlByName, characterName: catalog.characterName },

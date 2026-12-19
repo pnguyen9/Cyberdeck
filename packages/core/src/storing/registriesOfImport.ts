@@ -1,6 +1,7 @@
 import { checkAuthorCss } from '../format/authorCss'
 import type { Environment, ProjectDocument } from '../format/storyFormat'
 import type { ImportResult, StoryNode } from '../importer/importTypes'
+import type { KnownOffers } from '../importer/offeredDecisions'
 import { countersOfImport } from './counterRegistry'
 import { decisionsOfImport } from './decisionRegistry'
 import type { ImportRegistries } from './importRegistries'
@@ -20,8 +21,9 @@ export function registriesOfImport(
     project: ProjectDocument,
     importedNodes: readonly StoryNode[],
     environment: Environment,
+    knownOffers?: KnownOffers,
 ): ImportRegistries {
-    const decisions = decisionsOfImport(project.decisions, result.decisions, importedNodes, environment, result.dungeons)
+    const decisions = decisionsOfImport(project.decisions, result.decisions, importedNodes, environment, result.dungeons, knownOffers)
     const counters = countersOfImport(project.counters, result.counters, importedNodes, environment, name => decisions.has(name))
     const lists = listsOfImport(project.lists ?? [], result.lists, environment)
     const reading = listReadingOf(lists, decisions, counters)

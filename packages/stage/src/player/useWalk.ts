@@ -25,8 +25,8 @@ export interface WalkDependencies {
     lessMotion: () => boolean
     /** Plays a command of the walk through the runtime and shows where the story stands: what it did, null when no walk is shown. */
     move: (command: WalkCommand) => WalkOutcome | null
-    /** Plays the sound of what a move did. */
-    hear: (outcome: WalkOutcome) => void
+    /** Plays the sound of what a move did in a dungeon: its own, or the engine's. */
+    hear: (outcome: WalkOutcome, dungeon: StoredDungeon) => void
     /** The files the views are drawn from. */
     pictures: WalkPictures
     messages: () => WalkMessages
@@ -45,7 +45,10 @@ export interface Walk {
     readonly motion: Readonly<Ref<SceneMotion | null>>
     /** While a move's slide, turn or shake plays, the movement buttons stay on screen but take no press. */
     readonly isMoving: ComputedRef<boolean>
-    /** What the last move did, for the message box under the view. Empty until the party moves. */
+    /**
+     * What the message box under the view says: the line the square stepped onto says, else what the last move did.
+     * Empty until the party moves.
+     */
     readonly caption: ComputedRef<string>
     /**
      * The view in words, for screen readers: what the last move did, the way faced, what lies ahead and on either
@@ -117,7 +120,12 @@ export function useWalk(dependencies: WalkDependencies): Walk {
     const scene = computed((): WalkScene | null =>
         walking.value === null ? null : walkScene(walking.value.dungeon, walking.value.party, walking.value.sight, dependencies.pictures))
     const lastOutcome = ref<WalkOutcomeWords | null>(null)
-    const caption = computed(() => lastOutcome.value === null ? '' : dependencies.messages().walkOutcome({ outcome: lastOutcome.value }))
+    const caption = computed(() => {
+        const step = dependencies.snapshot().step
+        const line = step.type === 'walk' ? step.line : undefined
+
+        return line ?? (lastOutcome.value === null ? '' : dependencies.messages().walkOutcome({ outcome: lastOutcome.value }))
+    })
     const description = computed(() => {
         const sentences = walking.value === null ? [] : [caption.value, ...sightWords(walking.value, dependencies.messages(), dependencies.pictures)]
 
@@ -128,12 +136,13 @@ export function useWalk(dependencies: WalkDependencies): Walk {
         lessMotion: dependencies.lessMotion,
         scene: () => scene.value,
         act: command => {
+            const dungeon = walking.value?.dungeon
             const outcome = dependencies.move(command)
 
-            if (outcome === null) {
+            if (outcome === null || dungeon === undefined) {
                 return null
             }
-            dependencies.hear(outcome)
+            dependencies.hear(outcome, dungeon)
 
             // A move onto a mark leaves the walk for its scene: coming back, the message box starts empty.
             if (walking.value === null) {

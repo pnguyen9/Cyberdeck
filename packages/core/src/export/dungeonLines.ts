@@ -1,11 +1,20 @@
 import { dungeonsOf, mapRowText } from '../format/dungeons'
-import type { ChapterDocument, DungeonMark, ProjectDocument, StoredDungeon } from '../format/storyFormat'
+import {
+    DUNGEON_SOUND_KINDS,
+    type ChapterDocument,
+    type DungeonEveryStep,
+    type DungeonMark,
+    type ProjectDocument,
+    type StoredDungeon,
+} from '../format/storyFormat'
 import { TAG_KEYWORDS, tagText } from '../format/tags'
+import { countTagText, describeAssignment, describeCopy, describeDraw } from '../storyboard/describeNodes'
 import { conditionText } from './conditionText'
 
 /**
  * Every dungeon as drawn: `[dungeon: Name]` (`[dungeon: Name, map top right]` with a corner map), its rows with a space between squares, `[end]`, then an
- * `[at X: …]` sentence per mark and a `[view: …]` per picture drawn for a square and facing. `documents` hold the scenes the marks play.
+ * `[at X: …]` sentence per mark, `[every step: …]`, its sounds and a `[view: …]` per picture drawn for a square and facing. `documents` hold the
+ * scenes the marks play.
  */
 export function dungeonLines(project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
     return dungeonsOf(project).flatMap(dungeon => [
@@ -13,6 +22,12 @@ export function dungeonLines(project: ProjectDocument, documents: readonly Chapt
         ...dungeon.rows.map(mapRowText),
         tagText(TAG_KEYWORDS.end),
         ...dungeon.marks.map(mark => `[at ${mark.letter}: ${markPhrases(mark, dungeon, project, documents).join(', ')}]`),
+        ...(dungeon.everyStep === undefined ? [] : [tagText('every step', everyStepPhrases(dungeon.everyStep, project, documents).join(', '))]),
+        ...DUNGEON_SOUND_KINDS.flatMap(kind => {
+            const sound = project.sounds.find(candidate => candidate.id === dungeon.sounds?.[kind])
+
+            return sound === undefined ? [] : [tagText(`${kind} sound`, sound.name)]
+        }),
         ...(dungeon.views ?? []).map(view => {
             const picture = project.backgrounds.find(background => background.id === view.backgroundId)?.name ?? ''
 
@@ -36,7 +51,6 @@ function dungeonPhrases(dungeon: StoredDungeon, project: ProjectDocument): strin
 
 /** A mark's phrases in the order a sentence reads best: what the square is, then what it plays, then when. */
 export function markPhrases(mark: DungeonMark, dungeon: StoredDungeon, project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
-    const scene = documents.find(document => document.id === mark.sceneId)
     const shown = project.characters.find(character => character.id === mark.showCharacterId)
     const wayOut = project.decisions.find(decision => decision.id === dungeon.decisionId)?.values.find(value => value.id === mark.wayOutValueId)
 
@@ -45,8 +59,40 @@ export function markPhrases(mark: DungeonMark, dungeon: StoredDungeon, project: 
         ...(mark.door?.lockedUntil === undefined ? [] : [`locked until ${conditionText(mark.door.lockedUntil, project)}`]),
         ...(wayOut === undefined ? [] : [`way out = ${wayOut.name}`]),
         ...(shown === undefined ? [] : [`show ${shown.name}`]),
-        ...(scene === undefined ? [] : [`play ${scene.title ?? ''}`]),
+        ...(mark.onMap === undefined ? [] : ['shown on the map']),
+        ...playedPhrases(mark, project, documents),
         ...(mark.once === undefined ? [] : ['once']),
         ...(mark.condition === undefined ? [] : [`only if ${conditionText(mark.condition, project)}`]),
+    ]
+}
+
+/** What a mark or a step plays: its scene, or its line between quotation marks. */
+function playedPhrases(played: { sceneId?: string; line?: string }, project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
+    const scene = documents.find(document => document.id === played.sceneId)
+
+    return [...(scene === undefined ? [] : [`play ${scene.title ?? ''}`]), ...(played.line === undefined ? [] : [lineText(played.line)])]
+}
+
+/** A line between quotation marks, curly ones when it holds a straight one. */
+function lineText(line: string): string {
+    return line.includes('"') ? `“${line}”` : `"${line}"`
+}
+
+/** What each step does, in the order it plays: its changes, as the tags making them read, then what it plays, and when. */
+function everyStepPhrases(everyStep: DungeonEveryStep, project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
+    const changes = everyStep.changes.flatMap(change => {
+        const tag = change.type === 'count' ? countTagText(change, project)
+            : change.type === 'set' ? `set: ${describeAssignment(change.decisionId, change.valueId, project)}`
+                : change.type === 'draw' ? `set: ${describeDraw(change, project)}`
+                    : change.type === 'copy' ? `set: ${describeCopy(change, project)}` : null
+
+        // `add: Steps 1` is the phrase `add Steps 1`.
+        return tag === null ? [] : [tag.replace(/^(\w+):/, '$1')]
+    })
+
+    return [
+        ...changes,
+        ...playedPhrases(everyStep, project, documents),
+        ...(everyStep.condition === undefined ? [] : [`only if ${conditionText(everyStep.condition, project)}`]),
     ]
 }

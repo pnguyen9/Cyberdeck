@@ -1,12 +1,12 @@
-import { lettersDrawn } from '../format/dungeons'
+import { isFloorSquare, lettersDrawn } from '../format/dungeons'
 import { normalizeName } from '../format/names'
 import type { ImportProblem, ImportResult, StoryNode, WalkNode } from './importTypes'
 import type { KnownDungeon } from './knownNames'
 import { checkCondition, isCounter, report, type ReferenceContext } from './referenceContext'
 
 /**
- * The names dungeons use: the counter a sight is read from, and for their marks, the scenes they play, among the
- * project's and the import's, and the decisions and counters their conditions test.
+ * The names dungeons use: the counter a sight is read from, and for their marks and every step, the scenes they play,
+ * among the project's and the import's, and the decisions and counters their conditions test.
  */
 export function checkDungeonReferences(result: ImportResult, context: ReferenceContext, knownScenes: readonly { name: string }[]): void {
     const scenes = new Set([...knownScenes.map(scene => scene.name), ...result.scenes.map(scene => scene.title ?? '')].map(normalizeName))
@@ -15,6 +15,13 @@ export function checkDungeonReferences(result: ImportResult, context: ReferenceC
         if (typeof dungeon.sight === 'string' && !isCounter(context, dungeon.sight)) {
             report(context, 'unknownCounter', dungeon.sourceLine, dungeon.sight)
         }
+    }
+
+    for (const everyStep of (result.dungeons ?? []).flatMap(dungeon => dungeon.everyStep ?? [])) {
+        if (everyStep.play !== undefined && !scenes.has(normalizeName(everyStep.play))) {
+            report(context, 'unknownScene', everyStep.sourceLine, everyStep.play)
+        }
+        checkCondition(context, everyStep.condition, everyStep.sourceLine)
     }
 
     for (const mark of (result.dungeons ?? []).flatMap(dungeon => dungeon.marks)) {
@@ -55,5 +62,24 @@ export function walkProblems(result: ImportResult, allNodes: readonly StoryNode[
             .map(({ letter, line }): ImportProblem => ({ severity: 'warning', code: 'markWithoutSentence', line, subject: letter }))
     })
 
-    return [...problems, ...unsaid]
+    return [...problems, ...unsaid, ...placingProblems(result, allNodes, known)]
+}
+
+/** The squares `[place party]` puts the party on: each of a dungeon drawn here or in the project, and floor. */
+function placingProblems(result: ImportResult, allNodes: readonly StoryNode[], known: ReadonlyMap<string, KnownDungeon>): ImportProblem[] {
+    const drawn = new Map((result.dungeons ?? []).map(dungeon => [normalizeName(dungeon.name), {
+        rows: dungeon.rows.map(row => row.squares),
+        doorLetters: dungeon.marks.flatMap(mark => mark.door === undefined ? [] : [mark.letter]),
+    }]))
+
+    return allNodes.flatMap((node): ImportProblem[] => {
+        if (node.type !== 'placeParty') {
+            return []
+        }
+        const map = drawn.get(normalizeName(node.dungeon)) ?? known.get(normalizeName(node.dungeon))
+
+        return map === undefined ? [{ severity: 'error', code: 'unknownDungeon', line: node.sourceLine, subject: node.dungeon }]
+            : isFloorSquare(map.rows, map.doorLetters, node.square) ? []
+                : [{ severity: 'error', code: 'placePartyNotOnFloor', line: node.sourceLine, subject: node.square }]
+    })
 }

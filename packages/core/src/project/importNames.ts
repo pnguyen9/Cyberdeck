@@ -116,5 +116,7 @@ function knownDungeons(project: ProjectDocument, documents: readonly ChapterDocu
         name: dungeon.name,
         letters: lettersDrawn(dungeon.rows),
         startLetters: walks.flatMap(walk => walk.dungeonId === dungeon.id && walk.from !== undefined ? [walk.from.letter] : []),
+        rows: dungeon.rows,
+        doorLetters: dungeon.marks.flatMap(mark => mark.door === undefined ? [] : [mark.letter]),
     }))
 }

@@ -2,7 +2,7 @@ import { firstLanguageOf } from '../format/languages'
 import { normalizeName } from '../format/names'
 import { FORMAT_VERSION, type ChapterDocument, type Environment, type ProjectDocument, type StoredCondition } from '../format/storyFormat'
 import type { ImportedChapter, ImportResult, StoryNode } from '../importer/importTypes'
-import { flattenNodes } from '../importer/storyNodes'
+import { importedNodesOf } from '../importer/storyNodes'
 import { required } from '../shared/required'
 import { withEndingNames } from './endingNames'
 import type { ImportRegistries, NodeStoring } from './importRegistries'
@@ -27,6 +27,13 @@ export interface StoredImport {
     created: RegistryCreations
 }
 
+/** A scene of the project, which plays may name, with the values its `[stop walking]` give every dungeon's decision. */
+export interface KnownScene {
+    name: string
+    id: string
+    stopValues?: readonly string[]
+}
+
 /** Where the import comes from, for `importedFrom`, and the language the import was told its text is in. */
 export interface ImportSource {
     fileName: string | null
@@ -45,11 +52,15 @@ export function storeImport(
     project: ProjectDocument,
     source: ImportSource,
     environment: Environment,
-    knownScenes: readonly { name: string; id: string }[] = [],
+    knownScenes: readonly KnownScene[] = [],
 ): StoredImport {
     const now = environment.now()
-    const importedNodes = [...result.chapters, ...result.scenes].flatMap(chapter => flattenNodes(chapter.nodes))
-    const registries = registriesOfImport(result, project, importedNodes, environment)
+    const importedNodes = importedNodesOf(result)
+    const knownOffers = {
+        dungeons: (project.dungeons ?? []).map(dungeon => dungeon.name),
+        stopValues: [...new Set(knownScenes.flatMap(scene => scene.stopValues ?? []))],
+    }
+    const registries = registriesOfImport(result, project, importedNodes, environment, knownOffers)
     // Plays may name scenes written further down: every scene has its identifier before any node is stored.
     const { sceneIds, importedSceneIds } = sceneIdsOfImport(result.scenes, knownScenes, environment)
     const dungeonStoring: NodeStoring = { ...registries, environment, sceneIds, dungeonIds: new Map() }
