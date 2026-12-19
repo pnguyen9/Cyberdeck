@@ -34,12 +34,12 @@
 [at G: named The cellar under the lane]
 [at H: named The wax hoard, "Someone has scratched a tally into the wall: forty marks, and a candle drawn beside them." when observed]
 [every step: add Steps, set Danger = random 1 10, play Wandering rat, only if Danger is 1]
-[step sound: footstep]
 [view: Cellar 2,2 facing east = cellar-corridor]
 [view: Cellar 4,6 facing north = iron-door]
 
 # The cellar
 [game mode]
+[music: cellar]
 Candlewick Lane is quiet at dusk. The chandler's wax keeps vanishing, and whatever takes it lives under the street.
 [loop]
 [choice: Visit as a street of shopfront]

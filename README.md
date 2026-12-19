@@ -1465,7 +1465,11 @@ imports each sample the normal way and compares every page's end.
   bronze frame (`[frame: border on rat]`), breathe and flap in a loop, SVG animations, and lunge in
   their `attack` pose; all of it drawn by `scripts/samples/candlewick_assets.py` (the party and
   foes in `candlewick_people.py`, the view geometry it shares with the Cellar in
-  `dungeon_views.py`), with its footstep, strike, flare, shield and chime.
+  `dungeon_views.py`), with its footstep, strike, flare, shield and chime. Its music is original, in the
+  manner of the 16-bit role-playing games, scored bar by bar in `candlewick_music.py` and played by
+  `sample_music.py`, a small band of pulse lead, counter-melody, pad, triangle bass and noise drums with an echo
+  and a room: a town theme for the lane, a loop per floor, a fight and a boss theme, and short pieces for a
+  victory, a night at the inn and a fallen party.
 - **Rock, paper, scissors** (`rock-paper-scissors/`): three choices against a random pick, text on a
   black screen, the score of this game and of every game played kept in the journal.
 - **Riddles** (`riddles/`): a sphinx asks two riddles, the answers typed (`[ask code]`), several
@@ -1483,8 +1487,8 @@ imports each sample the normal way and compares every page's end.
   key is found, and the stairs out (a way out), with a corner map (`map top right`). Two views drawn by `scripts/samples/cellar_assets.py`
   (`[view]`), the start and the iron door, with the street's two buildings; every other view is composed from the
   stone wall set it draws too (`walls of stone`), the room's side walls one lane further out among its pieces, a barrel standing in a corridor (`show barrel`). Every step counts
-  (`[every step: add Steps, …]`) and draws a wandering rat one time in ten (`random 1 10`), on a footstep the
-  generator makes (`[step sound: footstep]`); a square's line counts the steps so far, a loose flagstone drops the
+  (`[every step: add Steps, …]`) and draws a wandering rat one time in ten (`random 1 10`), the steps themselves silent
+  under a short loop of music the generator scores too (`[music: cellar]`); a square's line counts the steps so far, a loose flagstone drops the
   party at the far end (`[place party]`), and the stairs out show their letter on the map (`shown on the map`). The
   message box is headed by the cellar's name (`named The cellar under the lane`) and a compass; the room's entrance names it
   The wax hoard (`[at H: named The wax hoard]`), and the corridor's square before it names the cellar again.

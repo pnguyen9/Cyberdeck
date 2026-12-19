@@ -3,7 +3,9 @@
 A generator imports it by name, its own folder being on the module path when it runs as a script.
 """
 import subprocess
+import tempfile
 import wave
+from pathlib import Path
 
 import numpy
 
@@ -54,10 +56,11 @@ def sequence(pieces, length=None):
     return out[:length] if length else out
 
 
-def write_sound(folder, name, samples, loudness=0.5, loop_length=None):
+def write_sound(folder, name, samples, loudness=0.5, loop_length=None, quality=4):
     """
     Writes `name`.ogg in `folder`, the same bytes on every run, its loudest sample at `loudness`. A sound ends on a short fade; a loop of
-    `loop_length` seconds folds what rings past its end back onto its start, so that it joins without a gap.
+    `loop_length` seconds folds what rings past its end back onto its start, so that it joins without a gap. `quality` is
+    the Vorbis encoder's, from 0 to 10: long music takes a lower one, to keep the samples small.
     """
     if loop_length is not None:
         frames = int(loop_length * RATE)
@@ -76,6 +79,13 @@ def write_sound(folder, name, samples, loudness=0.5, loop_length=None):
         file.setframerate(RATE)
         file.writeframes((samples * 32767).astype(numpy.int16).tobytes())
     # Bit-exact output leaves out the random stream serial number and the encoder's version, so each run writes the same bytes.
-    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(path), '-c:a', 'libvorbis', '-q:a', '4',
+    subprocess.run(['ffmpeg', '-loglevel', 'error', '-y', '-i', str(path), '-c:a', 'libvorbis', '-q:a', str(quality),
                     '-fflags', '+bitexact', '-flags:a', '+bitexact', str(folder / f'{name}.ogg')], check=True)
     path.unlink()
+
+
+def ogg_bytes(name, samples, loudness=0.5, loop_length=None, quality=4):
+    """The bytes `write_sound` writes, for a generator that puts its files straight into a zip."""
+    with tempfile.TemporaryDirectory() as work:
+        write_sound(Path(work), name, samples, loudness, loop_length, quality)
+        return (Path(work) / f'{name}.ogg').read_bytes()

@@ -46,7 +46,7 @@
   dungeon map and the corner map once seen, and `[step sound: footstep]`, `[bump sound: thud]` and
   `[door sound: creak]` give a walk its sounds, silent otherwise. Cyberdeck suggests them all, `walls of`,
   `seeing` and `show` included, and reports them. The **Cellar** counts its steps, sends a wandering
-  rat now and then, hides a pit and plays its own footstep. Needs Datajack 3.13.
+  rat now and then and hides a pit. Needs Datajack 3.13.
 - **Place name and compass**: during a walk, the message box is headed by the place's name and a
   compass whose needle swings with each quarter turn (it snaps for players who ask for less
   motion). The name is the dungeon's, or the one written after it, `[dungeon: Cellar, named The
@@ -238,6 +238,13 @@
   party that falls wakes at the inn. Its pictures and sounds are made by
   `scripts/samples/candlewick_assets.py`, its foes breathing and flapping in a loop. Needs Datajack
   3.13.
+- **The Candlewick's music**, original and in the manner of the 16-bit role-playing games: a cheerful
+  town theme for the lane, a curious loop for the undercroft and a tenser one for the deep, a driving
+  fight theme, a bigger one for the Moth Mother, and short pieces for a won fight, a night at the inn
+  and a fallen party. The **Cellar** walks to a short loop of its own, its steps silent. Each tune is
+  written bar by bar as a score (`scripts/samples/candlewick_music.py`) and played by
+  `scripts/samples/sample_music.py`: a pulse lead with a little vibrato, a counter-melody, a pad, a
+  triangle bass and noise drums, with an echo and a small room, its loops joining without a gap.
 - **Sakura Week** in French too: its whole story, the players picking the language on the game's
   card. Its Journal names the bonds in French too (*Complicité avec Mika*…), and the Candlewick's
   foes have French words for `{Foe}`.

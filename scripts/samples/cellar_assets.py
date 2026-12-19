@@ -1,4 +1,4 @@
-"""Makes the pictures and the footstep of the Cellar sample, from code alone: python3 cellar_assets.py <folder>.
+"""Makes the pictures and the music of the Cellar sample, from code alone: python3 cellar_assets.py <folder>.
 
 Two views drawn for the walk, a cellar corridor lit by a candle (`cellar-corridor.svg`) and the iron door
 in front of the stairs (`iron-door.svg`), and a cover. Every other view is composed by the engine from the
@@ -6,18 +6,15 @@ wall set `stone`: a piece per place of a view (`stone-front-1.svg`, `stone-left-
 `stone-far-left-2.svg` for the side walls of the room one lane further out, the right-hand ones mirrored by the engine) and the backdrop (`stone-backdrop.svg`). The barrel standing in a
 square is `barrel.svg`. Above the cellar, the street's buildings, one picture of `shopfront` per value
 (`shopfront-chandler.svg`, `shopfront-well.svg`); the cellar door has none, so the engine draws its own.
-The footstep the walk plays on every step, `footstep.ogg`, is the dungeon's own step sound. The party's one
+Its music, `cellar.ogg`, is a short loop, sneaking and curious, written here as a score for `sample_music`. The party's one
 member, Wren, has her card picture (`wren.svg`), and the rats met in the cellar theirs (`rat.svg`).
 """
 import sys
-import tempfile
 import zipfile
 from pathlib import Path
 
-import numpy
-
 from dungeon_views import HEIGHT, WIDTH, door_inside, full_stage, polygon, section, wall_set
-from sample_sounds import noise, sequence, tone, write_sound
+from sample_music import Tune, tune_bytes
 
 STONE = '#3b3128'
 MORTAR = '#21190f'
@@ -190,13 +187,14 @@ def wren():
             '<path d="M261 262 Q248 285 261 298 Q274 285 261 262 Z" fill="{0}"/></svg>').format(CANDLE)
 
 
-def footstep():
-    """A boot on flagstones: the dull thud of the heel, then the scuff of the sole."""
-    generator = numpy.random.default_rng(19)
-    with tempfile.TemporaryDirectory() as work:
-        heel = sequence([(0, tone(85, 0.12, 0.03, (1, 0.4))), (0, noise(0.08, 100, 900, 0.02, generator))])
-        write_sound(Path(work), 'footstep', sequence([(0, heel), (0.07, 0.5 * noise(0.12, 800, 3500, 0.04, generator))]), 0.45)
-        return (Path(work) / 'footstep.ogg').read_bytes()
+# Tiptoeing under the lane: detached notes over a walking bass, a question answered in eight bars.
+CELLAR_TUNE = Tune(
+    tempo=108, beats=4, bass='walk', legato=0.55, pad=False,
+    drums={'kick': 'X.......X.......', 'hat': '..x...x...x...x.'},
+    chords=['C', 'Am', 'F', 'G', 'C', 'Am', 'Dm G', 'C'],
+    lead=['E5:0.5 G5:0.5 E5:0.5 C5:0.5 G4:1 C5:1', 'A4:0.5 C5:0.5 E5:1 D5:1 C5:1', 'F5:1 A5:0.5 F5:0.5 C5:1 F5:1', 'D5:1.5 B4:0.5 G4:2',
+          'E5:0.5 G5:0.5 C6:1 B5:0.5 A5:0.5 G5:1', 'A5:1 E5:1 C5:1 E5:1', 'D5:1 F5:1 G5:1 B4:1', 'C5:3 r:1'],
+)
 
 
 def main():
@@ -213,7 +211,7 @@ def main():
         'rat.svg': rat(),
         'wren.svg': wren(),
         **wall_set('stone', 3, wall_piece),
-        'footstep.ogg': footstep(),
+        'cellar.ogg': tune_bytes('cellar', CELLAR_TUNE),
     }
     with zipfile.ZipFile(folder / 'cellar-assets.zip', 'w', zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(zipfile.ZipInfo('cellar-assets/', date_time=(2026, 12, 19, 12, 0, 0)), '')

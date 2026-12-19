@@ -12,10 +12,10 @@ knocked down (`wren-down.svg`). The foes breathe, flap and hover in a loop, SVG 
 picture (`rat.svg`, `moth.svg`, `mother.svg`), and lunge in their `attack` pose. A bronze card frame goes around a
 foe (`border.svg`), a gold one around the member picking a move (`chosen.svg`); a ward shimmers over the party
 (`ward.svg`) and a haze of moth dust over the poisoned (`haze.svg`). The sounds: a footstep for every step, a
-strike, the candle's flare, the shield raised and the chime of Ilse's remedies.
+strike, the candle's flare, the shield raised and the chime of Ilse's remedies. The music, a piece per place and
+moment, is scored in `candlewick_music.py`.
 """
 import sys
-import tempfile
 import zipfile
 from pathlib import Path
 
@@ -23,7 +23,9 @@ import numpy
 
 from candlewick_people import foes, party
 from dungeon_views import HEIGHT, WIDTH, along, door_inside, front_corners, full_stage, left_side_corners, polygon, section, wall_set
-from sample_sounds import glide, noise, sequence, tone, write_sound
+from candlewick_music import PIECES
+from sample_music import tune_bytes
+from sample_sounds import glide, noise, ogg_bytes, sequence, tone
 
 CANDLE = '#ffcf7a'
 
@@ -266,23 +268,16 @@ def haze():
     return '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="810" viewBox="0 0 640 810">{0}{1}</svg>'.format(clouds, motes)
 
 
-def sound(name, samples, loudness=0.5):
-    """The bytes of a sound made by `write_sound`."""
-    with tempfile.TemporaryDirectory() as work:
-        write_sound(Path(work), name, samples, loudness)
-        return (Path(work) / '{0}.ogg'.format(name)).read_bytes()
-
-
 def sounds():
     """A boot on old brick, a blade striking home, the candle's flare, a shield raised, and the chime of a remedy."""
     generator = numpy.random.default_rng(23)
     heel = sequence([(0, tone(80, 0.12, 0.03, (1, 0.4))), (0, noise(0.08, 100, 900, 0.02, generator))])
     return {
-        'footstep.ogg': sound('footstep', sequence([(0, heel), (0.07, 0.5 * noise(0.12, 700, 3200, 0.04, generator))]), 0.45),
-        'strike.ogg': sound('strike', sequence([(0, noise(0.18, 1500, 7000, 0.05, generator)), (0.05, tone(160, 0.25, 0.06, (1, 0.5, 0.2)))]), 0.6),
-        'flare.ogg': sound('flare', sequence([(0, noise(0.6, 300, 2500, 0.25, generator, attack=0.08)), (0, 0.4 * glide(300, 900, 0.5, 0.25))]), 0.55),
-        'guard.ogg': sound('guard', sequence([(0, tone(420, 0.6, 0.2, (1, 0.6, 0.4, 0.2))), (0, noise(0.06, 2000, 8000, 0.02, generator))]), 0.5),
-        'chime.ogg': sound('chime', sequence([(0, tone(880, 0.9, 0.35)), (0.12, tone(1320, 0.8, 0.3)), (0.24, tone(1760, 0.7, 0.25))]), 0.45),
+        'footstep.ogg': ogg_bytes('footstep', sequence([(0, heel), (0.07, 0.5 * noise(0.12, 700, 3200, 0.04, generator))]), 0.45),
+        'strike.ogg': ogg_bytes('strike', sequence([(0, noise(0.18, 1500, 7000, 0.05, generator)), (0.05, tone(160, 0.25, 0.06, (1, 0.5, 0.2)))]), 0.6),
+        'flare.ogg': ogg_bytes('flare', sequence([(0, noise(0.6, 300, 2500, 0.25, generator, attack=0.08)), (0, 0.4 * glide(300, 900, 0.5, 0.25))]), 0.55),
+        'guard.ogg': ogg_bytes('guard', sequence([(0, tone(420, 0.6, 0.2, (1, 0.6, 0.4, 0.2))), (0, noise(0.06, 2000, 8000, 0.02, generator))]), 0.5),
+        'chime.ogg': ogg_bytes('chime', sequence([(0, tone(880, 0.9, 0.35)), (0.12, tone(1320, 0.8, 0.3)), (0.24, tone(1760, 0.7, 0.25))]), 0.45),
     }
 
 
@@ -316,6 +311,7 @@ def main():
         'ward.svg': ward(),
         'haze.svg': haze(),
         **sounds(),
+        **{'{0}.ogg'.format(name): tune_bytes(name, tune) for name, tune in PIECES.items()},
     }
     with zipfile.ZipFile(folder / 'candlewick-assets.zip', 'w') as archive:
         archive.writestr(entry('candlewick-assets/', 0o755), '')
