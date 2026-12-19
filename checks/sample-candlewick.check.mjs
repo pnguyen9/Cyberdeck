@@ -360,13 +360,13 @@ export default async function check(page, { url }) {
         [true, walkColumnTops],
     )
     page.check('the buttons stay between one member’s pick and the next', seen.held, true)
-    page.check('the quickest acts first: the moth, then Wren, Bryn and Garran, the struck card shaking', [seen.pages.slice(
+    page.check('a guard goes up before anyone moves, then the quickest acts first: the moth, then Wren and Garran, the struck card shaking', [seen.pages.slice(
         seen.pages.indexOf('Shield up, Bryn. Elbow in. Good.') + 1,
         seen.pages.indexOf('Shield up, Bryn. Elbow in. Good.') + 5,
     ), seen.struck], [[
+        'Before anyone else can move, Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.',
         'The moth batters Bryn with its wings: 4 damage.',
         'Wren darts in with his wick knife: 5 damage.',
-        'Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.',
         'Garran brings his old war-axe down on the wax moth: 6 damage.',
     ], true])
     page.check('the carved door asks its riddle, and `candle` opens it', seen.pages.includes(

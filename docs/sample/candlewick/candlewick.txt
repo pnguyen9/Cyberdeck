@@ -661,6 +661,11 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 
 # Scene: Round
 [set: Speed 4 = {Foe speed}]
+[if: Bryn action is Guard]
+[set: Speed 2 = 99]
+[else]
+[set: Speed 2 = 3]
+[end]
 [sort: Turns = places of Speed, highest first]
 [loop]
 [if: Turns size < 1]
@@ -727,7 +732,7 @@ Wren darts in with his {Wren wields}: {Damage} damage.
 [bryn: attack]
 [if: Bryn action is Guard]
 [sound: guard]
-Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.
+Before anyone else can move, Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.
 [else]
 [set: Damage = random 4 8]
 [add: Damage {Might}]

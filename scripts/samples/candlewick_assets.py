@@ -2,8 +2,8 @@
 
 Above ground, Candlewick Lane at dusk (`lane.svg`) and its four buildings, one picture of `shopfront` per value of
 the street (`shopfront-chandler.svg`, `shopfront-smithy.svg`, `shopfront-inn.svg`, `shopfront-door.svg`), and the
-three rooms the party walk into, the chandlery (`chandlery.svg`), Maud's smithy (`smithy.svg`, with its shopfront and
-the pictures of gear drawn in `candlewick_smithy.py`) and the inn's taproom (`taproom.svg`). Below, two floors, each composed by the engine
+three rooms the party walk into, the chandlery (`chandlery.svg`), Maud's smithy (`smithy.svg`, with its shopfront, drawn in
+`candlewick_smithy.py`) and the inn's taproom (`taproom.svg`). Below, two floors, each composed by the engine
 from a wall set drawn here: `brick` for the undercroft (`brick-front-1.svg`, `brick-left-0.svg`…, its backdrop
 `brick-backdrop.svg`) and `vault` for the older stone of the deep, as far as a fresh candle lights (four squares); the
 carved door that asks the riddle is a view drawn whole (`carved-door.svg`), and so are the stairs between the floors
@@ -23,7 +23,7 @@ from pathlib import Path
 import numpy
 
 from candlewick_people import foes, party
-from candlewick_smithy import gear, smithy, smithy_front
+from candlewick_smithy import smithy, smithy_front
 from dungeon_views import (HEIGHT, WIDTH, along, candle_glow, door_inside, front_corners, full_stage, glow_layer, left_side_corners, polygon, section,
                            shaded, wall_set)
 from candlewick_music import PIECES
@@ -354,7 +354,6 @@ def main():
         'chandlery.svg': chandlery(),
         'taproom.svg': taproom(),
         'smithy.svg': smithy(),
-        **gear(),
         'brick-backdrop.svg': backdrop(BRICK),
         **wall_set('brick', 4, piece_of(BRICK)),
         'vault-backdrop.svg': backdrop(VAULT),

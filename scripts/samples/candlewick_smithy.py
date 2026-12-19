@@ -2,8 +2,7 @@
 
 `smithy_front(street)` is the smithy's building on the street (`shopfront-smithy.svg`), drawn by the lane's own
 `street`, so that it stands under the same dusk sky and on the same cobbles as its neighbours; `smithy()` the forge
-inside (`smithy.svg`), a full-stage background. `gear()` gives a square picture per family of weapon and armour
-(`gear-sword.svg`, `gear-axe.svg`…), for a grid of picture buttons such as `[choice: Buy grid 4 × 2 from Stock with gear]`.
+inside (`smithy.svg`), a full-stage background.
 
     python3 candlewick_smithy.py <folder> writes them all into the folder, to look at them on their own.
 """
@@ -20,7 +19,6 @@ IRON_DARK = '#3a3f46'
 STEEL = '#c8d0dc'
 WOOD = '#6a4020'
 WOOD_DARK = '#2e1d10'
-GEAR_SIZE = 300
 
 
 def forge_glow(identifier, centre_x, centre_y, radius, opacity):
@@ -133,72 +131,6 @@ def smithy():
                       + '<rect x="700" y="555" width="120" height="20" rx="8" fill="{0}"/>'.format(EMBER))
 
 
-def gear_picture(body):
-    """A square picture of a piece of gear on a dark plate, in a thin bronze frame like the foes' card."""
-    return ('<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{0}" viewBox="0 0 {0} {0}">'
-            '<rect x="6" y="6" width="288" height="288" rx="18" fill="#241a14" stroke="#8a5a2a" stroke-width="12"/>'
-            '<rect x="22" y="22" width="256" height="256" rx="10" fill="none" stroke="#3a2410" stroke-width="4"/>'
-            '{1}</svg>').format(GEAR_SIZE, body)
-
-
-def gear_sword():
-    return gear_picture('<g transform="rotate(45 150 150)">' + blade(150, 30, 150) + '</g>')
-
-
-def gear_axe():
-    return gear_picture('<rect x="140" y="50" width="22" height="210" rx="8" fill="#9a6a3a" stroke="{0}" stroke-width="6"/>'
-                        '<path d="M162 66 Q240 50 250 70 Q262 130 250 180 Q240 196 162 150 Z" fill="{1}" stroke="{0}" stroke-width="7"/>'
-                        '<path d="M140 80 Q100 92 96 110 Q100 128 140 134 Z" fill="{2}" stroke="{0}" stroke-width="6"/>'
-                        '<path d="M244 76 Q256 125 244 174" stroke="{3}" stroke-width="5" fill="none"/>'.format(INK, IRON, IRON_DARK, '#eef2f6'))
-
-
-def gear_shield():
-    return gear_picture(round_shield(150, 150, 105, '#7a3b2a'))
-
-
-def gear_mail():
-    """A mail coat: a short-sleeved shirt of iron rings, drawn as rows of small circles."""
-    coat = 'M90 60 L130 50 Q150 68 170 50 L210 60 L262 110 L232 140 L210 120 L210 250 H90 V120 L68 140 L38 110 Z'
-    rings = ''.join('<circle cx="{0}" cy="{1}" r="7" fill="none" stroke="{2}" stroke-width="3"/>'.format(
-        across + (row % 2) * 7, 80 + row * 12, IRON_DARK) for row in range(15) for across in range(48, 260, 14))
-    return gear_picture('<defs><clipPath id="coat"><path d="{0}"/></clipPath></defs><path d="{0}" fill="{1}"/>'
-                        '<g clip-path="url(#coat)">{2}</g><path d="{0}" fill="none" stroke="{3}" stroke-width="7" stroke-linejoin="round"/>'.format(
-                            coat, IRON, rings, INK))
-
-
-def gear_jerkin():
-    """A leather jerkin: sleeveless, laced at the front, stitched along its edges."""
-    return gear_picture('<path d="M96 60 L130 50 Q150 80 170 50 L204 60 L224 120 L212 250 H88 L76 120 Z" fill="#8a5a32" stroke="{0}" stroke-width="7"'
-                        ' stroke-linejoin="round"/><path d="M150 80 V250" stroke="#4a2c14" stroke-width="6"/>'
-                        '<path d="M88 236 H212" stroke="#4a2c14" stroke-width="10"/>'
-                        '{1}'.format(INK, ''.join('<path d="M138 {0} L162 {1} M162 {0} L138 {1}" stroke="#e0c890" stroke-width="4"/>'.format(down, down + 18)
-                                                  for down in (96, 130, 164, 198))))
-
-
-def gear_lantern():
-    return gear_picture(('<circle cx="150" cy="170" r="110" fill="{0}" opacity="0.18"/>'
-                         '<path d="M120 60 Q150 20 180 60" stroke="{1}" stroke-width="8" fill="none"/>'
-                         '<rect x="110" y="60" width="80" height="24" fill="{2}" stroke="{1}" stroke-width="6"/>'
-                         '<polygon points="110,84 190,84 204,220 96,220" fill="{0}" stroke="{1}" stroke-width="8"/>'
-                         '<line x1="150" y1="84" x2="150" y2="220" stroke="{1}" stroke-width="6"/>'
-                         '<rect x="90" y="220" width="120" height="26" fill="{2}" stroke="{1}" stroke-width="6"/>'
-                         '<ellipse cx="150" cy="160" rx="12" ry="22" fill="#fff4d0"/>').format(CANDLE, INK, IRON_DARK))
-
-
-def gear_pole():
-    """A polearm: a long haft with a spear point and a hooked blade."""
-    return gear_picture(('<g transform="rotate(35 150 150)"><rect x="142" y="80" width="16" height="200" rx="6" fill="#9a6a3a" stroke="{0}" stroke-width="6"/>'
-                         '<polygon points="150,20 166,70 158,96 142,96 134,70" fill="{1}" stroke="{0}" stroke-width="6"/>'
-                         '<path d="M158 92 Q210 96 214 140 Q190 120 158 124 Z" fill="{2}" stroke="{0}" stroke-width="6"/>'
-                         '<path d="M142 100 L116 84 L120 112 L142 116 Z" fill="{2}" stroke="{0}" stroke-width="5"/></g>').format(INK, STEEL, IRON))
-
-
-def gear():
-    """A picture per family of gear, named `gear-<family>.svg`, for the grid of the smithy's stock."""
-    return {'gear-{0}.svg'.format(name): draw() for name, draw in (('sword', gear_sword), ('axe', gear_axe), ('shield', gear_shield), ('mail', gear_mail),
-                                                                   ('jerkin', gear_jerkin), ('lantern', gear_lantern), ('pole', gear_pole))}
-
-
 def main():
     folder = Path(sys.argv[1])
     folder.mkdir(parents=True, exist_ok=True)
@@ -208,7 +140,7 @@ def main():
         return full_stage('<rect width="{0}" height="{1}" fill="#3b2f4a"/><rect y="760" width="{0}" height="140" fill="#2e2b28"/>{2}'.format(
             WIDTH, HEIGHT, body))
 
-    for name, content in {'shopfront-smithy.svg': smithy_front(plain_street), 'smithy.svg': smithy(), **gear()}.items():
+    for name, content in {'shopfront-smithy.svg': smithy_front(plain_street), 'smithy.svg': smithy()}.items():
         (folder / name).write_text(content)
 
 

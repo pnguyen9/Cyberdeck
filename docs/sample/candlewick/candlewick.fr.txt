@@ -583,6 +583,11 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 
 # Scene: Round
 [set: Speed 4 = {Foe speed}]
+[if: Bryn action is Guard]
+[set: Speed 2 = 99]
+[else]
+[set: Speed 2 = 3]
+[end]
 [sort: Turns = places of Speed, highest first]
 [loop]
 [if: Turns size < 1]
@@ -649,7 +654,7 @@ Wren se fend, {Wren wields} au poing : {Foe} perd {Damage} PV.
 [bryn: attack]
 [if: Bryn action is Guard]
 [sound: guard]
-Bryn plante son bouclier devant les autres. Les coups qui les visent le rencontreront à leur place, deux fois moins forts.
+Avant que quiconque ait bougé, Bryn plante son bouclier devant les autres. Les coups qui les visent le rencontreront à leur place, deux fois moins forts.
 [else]
 [set: Damage = random 4 8]
 [add: Damage {Might}]
