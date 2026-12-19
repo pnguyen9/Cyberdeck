@@ -1723,6 +1723,11 @@ maintainer's answers:
   e.g. `[every step: set Danger = random 1 20, play Wandering foe, only if Danger is 1]`; a step is a move (forward
   or back), never a turn or a bump; draws are kept by saves as everywhere. The sample uses it.
 
+- **Pictures layered on a character** (asked 2026-12-19), task 11's "frame picture" widened: a frame (stretched by
+  its edges, corners whole, like `text-box.png`) or an overlay (any transparent picture, animated or not, scaled to
+  the character's box, in front of the sprite or behind it: glitter, glow, haze, shield, a target marker), turned on
+  and off by a sentence (wording settled with task 11, e.g. `[overlay: Sparkles on Wisp]`). No particle engine.
+
 Order: the design's tasks 1 (buttons that stay), then 3 → 13 one after the other, each committed and checked before
 the next (task 2 done as "Remember the option I picked").
 
