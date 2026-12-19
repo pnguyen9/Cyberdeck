@@ -8,10 +8,10 @@
 [decision: Garran wields = Axe as vieille hache de guerre | Honed as hache de guerre réaffûtée | Bearded as hache barbue]
 [decision: Garran wears = Gambeson as vieux gambison | Brigandine as brigandine | Breastplate as cuirasse de sergent]
 [decision: Corin wields = Pole as perche d’allumeur | Shod as perche ferrée | Pike as pique d’allumeur]
-[decision: Corin wears = Coat as long manteau | Oilskin as manteau ciré | Leathers as cuirs ignifugés]
-[decision multi: Gear = Snuffer as crochet à moucher | Taper as fer à cierges | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli | Sabre as sabre de ronde | Blackened as épée d’armes noircie | Studded as justaucorps clouté | Mail as chemise de mailles | Honed as hache de guerre réaffûtée | Bearded as hache barbue | Brigandine as brigandine | Breastplate as cuirasse de sergent | Shod as perche ferrée | Pike as pique d’allumeur | Oilskin as manteau ciré | Leathers as cuirs ignifugés]
-[decision: Ware = Snuffer as crochet à moucher | Taper as fer à cierges | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli | Sabre as sabre de ronde | Blackened as épée d’armes noircie | Studded as justaucorps clouté | Mail as chemise de mailles | Honed as hache de guerre réaffûtée | Bearded as hache barbue | Brigandine as brigandine | Breastplate as cuirasse de sergent | Shod as perche ferrée | Pike as pique d’allumeur | Oilskin as manteau ciré | Leathers as cuirs ignifugés | Back]
-[shown: Level as Niveau, XP as Expérience, Pennies as Sous de cire, Salve as Pots d’onguent, Wren wields as Arme de Wren, Wren wears as Protection de Wren, Bryn wields as Arme de Bryn, Bryn wears as Protection de Bryn, Garran wields as Arme de Garran, Garran wears as Protection de Garran, Corin wields as Arme de Corin, Corin wears as Protection de Corin, Gear as Équipement acheté]
+[decision: Corin wears = Coat as long manteau | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu]
+[decision multi: Gear = Snuffer as crochet à moucher | Taper as fer à cierges | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli | Sabre as sabre de ronde | Blackened as épée d’armes noircie | Studded as justaucorps clouté | Mail as chemise de mailles | Honed as hache de guerre réaffûtée | Bearded as hache barbue | Brigandine as brigandine | Breastplate as cuirasse de sergent | Shod as perche ferrée | Pike as pique d’allumeur | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu]
+[decision: Ware = Snuffer as crochet à moucher | Taper as fer à cierges | Waxed as tablier de cuir ciré | Boiled as pourpoint de cuir bouilli | Sabre as sabre de ronde | Blackened as épée d’armes noircie | Studded as justaucorps clouté | Mail as chemise de mailles | Honed as hache de guerre réaffûtée | Bearded as hache barbue | Brigandine as brigandine | Breastplate as cuirasse de sergent | Shod as perche ferrée | Pike as pique d’allumeur | Oilskin as manteau ciré | Leathers as cuirs à l’épreuve du feu | Back]
+[shown: Level as Niveau, XP as Expérience, Pennies as Sous de cire, Salve as Pots d’onguent, Wren wields as Arme de Wren, Wren wears as Armure de Wren, Bryn wields as Arme de Bryn, Bryn wears as Armure de Bryn, Garran wields as Arme de Garran, Garran wears as Armure de Garran, Corin wields as Arme de Corin, Corin wears as Armure de Corin, Gear as Équipement acheté]
 [character: Moth as Teigne]
 [character: Mother as Mère-Teigne]
 
@@ -148,7 +148,7 @@ Le long de la ruelle, un à un, les réverbères se rallument.
 — Hesper : La nuit, quelque chose en remonte et emporte ma cire. Je veux savoir quoi. Prenez cette bougie, et revenez sains et saufs.
 — Hesper : Et si vous croisez Corin là-dessous, ramenez-le. C’est notre allumeur de réverbères : il les allume par en dessous, en passant par ces caves, et il n’est pas remonté depuis une semaine.
 [add: Pennies 12]
-— Hesper : Et tenez : douze sous de cire, pour votre peine. Toute la ruelle les accepte. La forge de Maud est trois portes plus bas, si vous voulez plus tranchant qu’un couteau à mèches.
+— Hesper : Et tenez : douze sous de cire, pour votre peine. Toute la ruelle les accepte. La forge de Maud est à trois portes d’ici, en descendant la ruelle, si vous voulez plus tranchant qu’un couteau à mèches.
 [end]
 [set: Candle = 4.00]
 Wren place une bougie neuve dans sa lanterne. Elle éclaire quatre cases devant, moins à mesure qu’elle se consume.
@@ -167,7 +167,7 @@ Hesper remplit d’huile à lampe les trois flacons de Corin, et sa bouilloire d
 [add: Pennies -6]
 [add: Salve]
 [sound: chime]
-— Hesper : Un pot. Étale-le en couche fine : il va plus loin qu’on ne croit.
+— Hesper : Un pot. Étale-le en couche fine : il fait plus d’usage qu’on ne croit.
 Garran le range dans sa trousse. Pots d’onguent : {Salve}. Sous de cire restants : {Pennies}.
 [else]
 — Hesper : Six sous le pot, mon grand, et ta bourse en contient {Pennies}. Les caves paient mieux que moi.
@@ -182,9 +182,9 @@ Garran le range dans sa trousse. Pots d’onguent : {Salve}. Sous de cire resta
 — Maud : La bande à Hesper, qui descend dans les caves ? Alors il vous faudra mieux que des couteaux de cuisine et de vieux manteaux.
 — Maud : Je prends les sous de cire, comme toute la ruelle. Rapportez-moi ce que ces bestioles amassent, et je vous équipe.
 [else]
-— Maud : Revenus entiers. Voyons ce que les caves vous ont payé.
+— Maud : Vous voilà revenus entiers. Voyons ce que les caves vous ont payé.
 [end]
-Sous de cire en poche : {Pennies}. Ce que vous achetez s’enfile à la halte : passez le groupe en revue, puis choisissez qui le porte.
+Sous de cire en poche : {Pennies}. Ce que vous achetez s’équipe à la halte : passez le groupe en revue, puis choisissez qui le porte.
 [loop]
 [choice: Fitting]
 > Pour Wren = Wren
@@ -221,7 +221,7 @@ Sous de cire en poche : {Pennies}. Ce que vous achetez s’enfile à la halte 
 > Perche ferrée, frappe +2 : 12 sous = Shod [if: Gear is not Shod and Gear is not Pike]
 > Pique d’allumeur, frappe +4 : 30 sous = Pike [if: Gear is not Pike]
 > Manteau ciré, armure 1 : 10 sous = Oilskin [if: Gear is not Oilskin and Gear is not Leathers]
-> Cuirs ignifugés, armure 2 : 25 sous = Leathers [if: Gear is not Leathers]
+> Cuirs à l’épreuve du feu, armure 2 : 25 sous = Leathers [if: Gear is not Leathers]
 > Quelqu’un d’autre = Back [cancel]
 [end]
 [if: Ware is not Back]
@@ -236,7 +236,7 @@ Sous de cire en poche : {Pennies}. Ce que vous achetez s’enfile à la halte 
 [add: Pennies -{Price}]
 [set: Gear = {Ware}]
 [sound: chime]
-— Maud : Marché conclu : {Ware}. Prenez-en l’habitude avant de vous y fier.
+— Maud : Marché conclu : {Ware}. Prenez le temps de vous y faire avant de vous y fier.
 Sous de cire restants : {Pennies}.
 [else]
 — Maud : C’est {Price} sous, et votre bourse en contient {Pennies}. Allez voir ce que les caves vous doivent.
@@ -668,7 +668,7 @@ Wren se fend, {Wren wields} au poing : {Foe} perd {Damage} PV.
 [bryn: attack]
 [if: Bryn action is Guard]
 [sound: guard]
-Avant que quiconque ait bougé, Bryn plante son bouclier devant les autres. Les coups qui les visent le rencontreront à leur place, deux fois moins forts.
+Plus prompte que tous, Bryn plante son bouclier devant les autres. Les coups qui les visent le rencontreront à leur place, deux fois moins forts.
 [else]
 [set: Damage = random 4 8]
 [add: Damage {Might}]
@@ -969,7 +969,7 @@ L’onguent pique, puis apaise. Chacun encore debout regagne 8 PV : Wren en a 
 [play: Cap health]
 
 # Scene: Outfitting
-Choisissez de qui changer l’équipement.
+Choisissez qui change d’équipement.
 [loop]
 [choice: Outfit on party]
 > Wren = Wren
@@ -1020,7 +1020,7 @@ Choisissez de qui changer l’équipement.
 > Prendre la perche ferrée (frappe +2) = Shod [if: Gear is Shod and Corin wields is Pole]
 > Prendre la pique d’allumeur (frappe +4) = Pike [if: Gear is Pike and Corin wields is not Pike]
 > Enfiler le manteau ciré (armure 1) = Oilskin [if: Gear is Oilskin and Corin wears is Coat]
-> Enfiler les cuirs ignifugés (armure 2) = Leathers [if: Gear is Leathers and Corin wears is not Leathers]
+> Enfiler les cuirs à l’épreuve du feu (armure 2) = Leathers [if: Gear is Leathers and Corin wears is not Leathers]
 > C’est bon = Back [cancel]
 [end]
 [if: Ware is Back]
