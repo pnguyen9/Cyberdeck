@@ -54,14 +54,26 @@ function lanesOuterFirst(depth: number): number[] {
     return [...VIEW_LANES].filter(lane => depth >= Math.abs(lane)).sort((first, second) => Math.abs(second) - Math.abs(first))
 }
 
+/** How many squares on the lane beside the party's, -1 or 1, stays open from the first square on, short of `sight`. */
+function openBeside(kindAt: (depth: number, lane: number) => SightKind, lane: number, sight: number): number {
+    let depth = 1
+
+    while (depth < sight && kindAt(depth, lane) === 'open') {
+        depth++
+    }
+    return depth - 1
+}
+
 /**
- * The layers of the view from where the party stands, the farthest first: at each depth, the walls along the
- * party's lane and the pictures standing in that row of squares, then the walls facing the party at the row's near
- * edge. The party sees `sight` squares on, walls facing it as far as that; its own lane stops at the first wall or
- * closed door, which hides what lies behind.
+ * The layers of the view from where the party stands, the farthest first: at each depth, the walls along the lanes
+ * beside the party's (in a room), the walls along the party's lane and the pictures standing in that row of
+ * squares, then the walls facing the party at the row's near edge. The party sees `sight` squares on, walls facing it
+ * as far as that; its own lane stops at the first wall or closed door, which hides what lies behind. A wall along a
+ * lane beside the party's is seen while that lane is open all the way from the party to it.
  */
 export function viewLayers(dungeon: StoredDungeon, party: PartyPlace, sight: number): ViewLayer[] {
     const { kindAt, shownAt } = viewReader(dungeon, party)
+    const openReach = new Map([-1, 1].map(lane => [lane, openBeside(kindAt, lane, sight)]))
     let reach = sight
 
     for (let depth = 1; depth < sight && reach === sight; depth++) {
@@ -71,6 +83,14 @@ export function viewLayers(dungeon: StoredDungeon, party: PartyPlace, sight: num
 
     for (let depth = sight; depth >= 0; depth--) {
         const lanes = lanesOuterFirst(depth).filter(lane => lane !== 0 || depth <= reach)
+
+        for (const lane of [-1, 1].filter(beside => depth >= 1 && depth <= (openReach.get(beside) ?? 0))) {
+            const kind = kindAt(depth, 2 * lane)
+
+            if (kind !== 'open') {
+                layers.push({ type: 'piece', slot: { face: 'side', depth, lane: 2 * lane, isDoor: kind === 'door' } })
+            }
+        }
 
         if (depth < reach) {
             for (const lane of [-1, 1]) {

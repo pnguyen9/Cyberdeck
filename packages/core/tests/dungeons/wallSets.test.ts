@@ -100,14 +100,18 @@ describe('the pieces of a wall set', () => {
         expect(wallPieceName({ face: 'front', depth: 1, lane: -1, isDoor: true })).toBe('door front left 1')
         expect(wallPieceName({ face: 'front', depth: 3, lane: 2, isDoor: false })).toBe('front far right 3')
         expect(wallPieceName({ face: 'side', depth: 0, lane: -1, isDoor: false })).toBe('left 0')
+        expect(wallPieceName({ face: 'side', depth: 1, lane: 2, isDoor: true })).toBe('door far right 1')
         expect(mirroredPieceName('door front far left 2')).toBe('door front far right 2')
+        expect(mirroredPieceName('far left 3')).toBe('far right 3')
         expect(mirroredPieceName('right 1')).toBe('left 1')
         expect(mirroredPieceName('front 1')).toBe('front 1')
     })
 
     it('are those a view may hold, as far as the farthest sight', () => {
-        expect(['backdrop', 'Front-Left_2', 'door left 0', `front ${String(MAXIMUM_SIGHT)}`].map(isWallPieceName)).toEqual([true, true, true, true])
-        expect(['front 0', 'front far left 1', `left ${String(MAXIMUM_SIGHT)}`, 'ceiling'].map(isWallPieceName)).toEqual([false, false, false, false])
+        expect(['backdrop', 'Front-Left_2', 'door left 0', `front ${String(MAXIMUM_SIGHT)}`, 'far-left-1', 'door far right 4'].map(isWallPieceName))
+            .toEqual([true, true, true, true, true, true])
+        expect(['front 0', 'front far left 1', `left ${String(MAXIMUM_SIGHT)}`, 'ceiling', 'far left 0', `far left ${String(MAXIMUM_SIGHT)}`]
+            .map(isWallPieceName)).toEqual([false, false, false, false, false, false])
     })
 
     it('go to the wall set by their file names, a piece the set does not hold yet added to it, and the game carries them', () => {

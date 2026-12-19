@@ -70,6 +70,8 @@ describe('the layers of a composed view', () => {
             'front left 3',
             'front right 3',
             'door front 3',
+            'far left 1',
+            'far right 1',
             'barrel at 1,0',
             'left 0',
             'right 0',
@@ -93,7 +95,7 @@ describe('the layers of a composed view', () => {
         const pieces = layers.flatMap(layer => layer.type === 'piece' ? [layer.slot] : [])
 
         expect(pieces.filter(slot => slot.lane === 0).map(slot => slot.depth)).toEqual([1])
-        expect(pieces.filter(slot => slot.face === 'side').map(slot => slot.depth)).toEqual([0])
+        expect(pieces.filter(slot => slot.face === 'side' && Math.abs(slot.lane) === 1).map(slot => slot.depth)).toEqual([0])
         expect(layers.every(layer => layer.type !== 'object')).toBe(true)
     })
 })
@@ -111,6 +113,7 @@ describe('the pieces drawn', () => {
             'file:front far left 3 mirrored',
             'sketch front left 3, front right 3',
             'file:door front 3',
+            'sketch far left 1, far right 1',
             'barrel null',
             'file:left 0',
             'file:left 0 mirrored',
@@ -130,6 +133,8 @@ describe('the pieces drawn', () => {
             'front right 3',
             'door front 3',
             'door front 3 door',
+            'far left 1',
+            'far right 1',
         ])
     })
 

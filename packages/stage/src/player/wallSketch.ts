@@ -15,7 +15,7 @@ type Point = readonly [number, number]
 export interface SketchShape {
     id: string
     points: string
-    /** `side` a wall along the party's lane, `front` one facing the party; with a door inside it when `isDoor`. */
+    /** `side` a wall along a lane, the party's or one beside it, `front` one facing the party; with a door inside it when `isDoor`. */
     kind: 'side' | 'front'
     isDoor: boolean
     depth: number
@@ -49,15 +49,16 @@ function doorInside(points: readonly Point[]): Point[] {
     return [headLeft, headRight, footRight, footLeft]
 }
 
-/** The outline of the wall a slot holds: a rectangle facing the party, or one along its lane seen aslant. */
+/** The outline of the wall a slot holds: a rectangle facing the party, or one along a lane, its own or one beside it, seen aslant. */
 function wallOutline(slot: ViewSlot): Point[] {
     if (slot.face === 'front') {
         const { left, right, top, bottom } = sectionAt(slot.depth, slot.lane)
 
         return [[left, top], [right, top], [right, bottom], [left, bottom]]
     }
-    const near = sectionAt(slot.depth)
-    const far = sectionAt(slot.depth + 1)
+    const alongLane = slot.lane - Math.sign(slot.lane)
+    const near = sectionAt(slot.depth, alongLane)
+    const far = sectionAt(slot.depth + 1, alongLane)
     const nearEdge = slot.lane < 0 ? near.left : near.right
     const farEdge = slot.lane < 0 ? far.left : far.right
 
