@@ -3,8 +3,8 @@
 // hearing the foes present. `[choice: Target on foes]` is picked on the cards: the arrows move a red rectangle from card
 // to card, around the foe's picture on the stage too, and the right button backs out (`[cancel]`). In the Cellar
 // sample, E during the walk makes camp, Enter and Space only moving on, (`, menu Camp`), whose Party shows the party full screen (`[check party]`)
-// until Escape; Escape closes the camp's menu, back to the walk where it stood; Look around (`[observe]`) has the walk
-// say the wax hoard's line marked `when observed`, or the otherwise line elsewhere; the rats' fight picks Attack, then
+// until Escape; Escape closes the camp's menu, back to the walk where it stood; Look around (`[observe]`) says at once
+// the wax hoard's line marked `when observed`, or the otherwise line elsewhere, then the camp's menu comes back; the rats' fight picks Attack, then
 // a rat on its card: Escape backs out to the actions, Attack selected again, and Enter or a click on a card picks the
 // rat, which leaves the row.
 import { advanceUntil, createProjectWithStory, pause, pickOption, shownStep } from './harness.mjs'
@@ -79,7 +79,10 @@ async function foesInAWalk(page, url) {
     ])
 }
 
-/** Makes camp, looks around, and gives the line the walk says once it resumes. */
+/**
+ * Makes camp and looks around: the line said at once, on a page of the camp, then whether the camp's menu came back
+ * and closing it went back to the walk.
+ */
 async function lookAround(page) {
     await page.press('e')
     await pause(600)
@@ -87,8 +90,15 @@ async function lookAround(page) {
     await pause(900)
     await pickOption(page, 'Look around')
     await pause(900)
+    const said = (await shownStep(page)).trim()
 
-    return page.evaluate(`document.querySelector('.viewport .walk-caption')?.textContent.trim() ?? ''`)
+    await advanceUntil(page, step => step === 'CHOICE')
+    await pause(900)
+    const isMenuBack = await page.evaluate(`[...document.querySelectorAll('.viewport .option')].some(option => option.textContent.trim() === 'Close')`)
+
+    await pickOption(page, 'Close')
+    await pause(900)
+    return [said, isMenuBack, await isWalking(page)]
 }
 
 /** The Cellar sample: camp from the walk, then the rats' fight on their cards. */
@@ -134,9 +144,17 @@ async function cellarCampAndRats(page, url) {
     await pause(900)
     page.check('Escape closes the camp, back to the walk where it stood', [await isWalking(page), await announced(page)], [true, where])
 
-    page.check('nothing to observe at the stairs', await lookAround(page), 'Nothing here but dust and old wax drips.')
+    page.check('nothing to observe at the stairs, said at once, the camp’s menu back, then the walk', await lookAround(page), [
+        'Nothing here but dust and old wax drips.',
+        true,
+        true,
+    ])
     await placeParty(page, '3,8', 'south', { openPanel: true })
-    page.check('the wax hoard observed', await lookAround(page), 'Someone has scratched a tally into the wall: forty marks, and a candle drawn beside them.')
+    page.check('the wax hoard observed, said at once, the camp’s menu back, then the walk', await lookAround(page), [
+        'Someone has scratched a tally into the wall: forty marks, and a candle drawn beside them.',
+        true,
+        true,
+    ])
 
     await placeParty(page, '2,3', 'south', { openPanel: true })
     await page.press('ArrowUp')

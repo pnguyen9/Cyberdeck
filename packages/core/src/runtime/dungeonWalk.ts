@@ -29,7 +29,7 @@ export interface DungeonWalkState {
     walkId?: string
     /** The letter of the last named square the party stepped onto, whose name players read as the place's (`placeNameOf`). */
     area?: string
-    /** A line `[observe]` found, its values filled in, which the walk says in the box under the view as it resumes. */
+    /** The line the last `[observe]` said on its page, which a playthrough saved on that page says again as it resumes. */
     said?: string
 }
 

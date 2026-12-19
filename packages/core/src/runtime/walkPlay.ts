@@ -7,6 +7,7 @@ import type {
     StoredCondition,
     StoredDungeon,
     StoredObserve,
+    StoredPage,
     StoredPlaceParty,
     StoredStopWalking,
     StoredWalk,
@@ -55,6 +56,10 @@ export interface WalkHost {
     walkPlaying(passes: boolean): string | null
     /** Plays a scene `[observe]` found, as `[play]` would, the scene it is in going on once it is over. */
     playObservedScene(sceneId: string, observeId: string): void
+    /** Stops at a page, as the story's own pages are shown, its values filled in. */
+    showPage(page: StoredPage): void
+    /** Whether a saved playthrough is resuming: the stop it was saved at plays again. */
+    resumes(): boolean
     /** The player acted: what follows plays its cues. */
     moveOn(): void
     /** Plays on to the next stop. */
@@ -82,13 +87,8 @@ export class WalkPlay {
 
         this.withParty(dungeon, party)
         const marks = marksOffered(dungeon, party, condition => this.holds(condition))
-        // A line `[observe]` found in the scene the walk comes back from, said in the stop itself, so that going back leaves it.
-        const line = isResumed ? previous.said : undefined
 
-        this.host.stopAt(
-            { type: 'walk', walk, dungeon, marksOffered: marks, sight, ...(line === undefined ? {} : { line }) },
-            isResumed ? undefined : 'enter',
-        )
+        this.host.stopAt({ type: 'walk', walk, dungeon, marksOffered: marks, sight }, isResumed ? undefined : 'enter')
         return true
     }
 
@@ -153,8 +153,7 @@ export class WalkPlay {
         }
 
         if (node.type === 'observe') {
-            this.observe(node)
-            return false
+            return this.observe(node)
         }
         const walkId = node.type === 'stopWalking' ? this.host.walkPlaying(true) : null
 
@@ -168,26 +167,37 @@ export class WalkPlay {
 
     /**
      * `[observe]`, in a scene a walk plays: the party observes its square. A mark there played only when observed plays
-     * its scene now, or has its line said once the walk resumes; elsewhere the walk says the `otherwise` line, when there is
-     * one. Nothing happens outside a walk.
+     * its scene now, or has its line said at once, on a page of the scene; elsewhere that page says the `otherwise` line,
+     * when there is one. Nothing happens outside a walk. Whether the story stops there, at the line's page.
      */
-    private observe(node: StoredObserve) {
+    private observe(node: StoredObserve): boolean {
         const walkId = this.host.walkPlaying(false)
         const walked = walkId === null ? null : this.walkedIn(walkId)
 
         if (walked === null) {
-            return
+            return false
         }
         const { dungeon, party } = walked
+
+        // Resuming on the line's page: a once mark was played as its line was said, so the line kept with the party is said again.
+        if (this.host.resumes() && party.said !== undefined) {
+            this.host.showPage(observedPage(node, party.said))
+            return true
+        }
         const played = observedAt(dungeon, party, condition => this.holds(condition))
-        const kept = played?.once === true ? withPlayed(party, party.square) : party
+        const kept = omit(played?.once === true ? withPlayed(party, party.square) : party, 'said')
         const line = played?.type === 'line' ? wordsIn(played.line, this.host.project) : played === null ? node.otherwise : undefined
 
-        this.withParty(dungeon, line === undefined ? omit(kept, 'said') : { ...kept, said: this.host.withValues(line) })
+        this.withParty(dungeon, line === undefined ? kept : { ...kept, said: line })
 
         if (played?.type === 'scene') {
             this.host.playObservedScene(played.sceneId, node.id)
         }
+
+        if (line !== undefined) {
+            this.host.showPage(observedPage(node, line))
+        }
+        return line !== undefined
     }
 
     /** The dungeon the party is in during the walk of `walkId`, and where it stands there. Null when it is in none. */
@@ -351,4 +361,9 @@ export class WalkPlay {
         }
         this.host.playUntilStop()
     }
+}
+
+/** The page an `[observe]` says its line on: narration, under the observation's own identifier. */
+function observedPage(node: StoredObserve, line: string): StoredPage {
+    return { type: 'page', id: node.id, kind: 'narration', speakerId: null, text: line, commandsBefore: [], inlineCommands: [] }
 }

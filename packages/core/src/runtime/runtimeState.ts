@@ -97,13 +97,14 @@ export function resumePointOf(
 
 /** The snapshot a playthrough resumes from, before playing on to its first stop. */
 export function resumedSnapshot(state: RuntimeState, point: ResumePoint): PlayerSnapshot {
-    // A page of full-screen text joins its screen as it is shown: played again here, it must not be there twice.
+    // A page of full-screen text joins its screen as it is shown: played again here, it must not be there twice. The page
+    // an `[observe]` says its line on has the observation's identifier.
     const resumed = point.frames.at(-1)?.nodes[point.frames.at(-1)?.index ?? 0]
     const stage = point.outcome === 'storyStart' ? EMPTY_STAGE : state.stage
 
     return {
         step: { type: 'end', endingId: null },
-        stage: point.outcome === 'exact' && resumed?.type === 'page' && stage.screenfulPageIds.at(-1) === resumed.id
+        stage: point.outcome === 'exact' && (resumed?.type === 'page' || resumed?.type === 'observe') && stage.screenfulPageIds.at(-1) === resumed.id
             ? { ...stage, screenfulPageIds: stage.screenfulPageIds.slice(0, -1) }
             : stage,
         decisions: state.decisions,

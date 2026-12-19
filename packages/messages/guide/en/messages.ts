@@ -441,7 +441,7 @@ export const messages: Messages = {
         observe: {
             heading: "Something to look at",
             whenObserved: "A mark can wait for the party to look around, for what only a careful eye finds: with <code>when observed</code>, stepping on the square plays nothing until the camp looks around:",
-            partySquare: "<code>[observe]</code>, in a scene the walk plays, looks at the square the party stands on: its scene plays at once, or its line is said once the walk resumes. On a square with nothing to find, the <code>otherwise</code> line is said. A door or a way out is never observed, and squares that play on arrival stay the simple way.",
+            partySquare: "<code>[observe]</code>, in a scene the walk plays, looks at the square the party stands on: its scene plays at once, or its line is said at once, on a page of the scene, which then goes on: a camp in a loop offers its menu again. On a square with nothing to find, the <code>otherwise</code> line is said the same way. A door or a way out is never observed, and squares that play on arrival stay the simple way.",
         },
         lockedDoor: {
             heading: "A door that waits for its key",

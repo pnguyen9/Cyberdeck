@@ -533,7 +533,7 @@ async function buySabre(page, seen) {
     ])
 }
 
-/** The first camp: the party looked over, then Bryn picked on the cards and the sabre she bought put on. */
+/** The first camp: the party looked over, then Bryn picked on the cards and the sabre she bought put on, then a look around. */
 async function putOnSabre(page, seen) {
     await page.press('e')
     await pause(600)
@@ -574,6 +574,11 @@ async function putOnSabre(page, seen) {
     await playOn(page, seen, hasTargets)
     await clickOption(page, 'Back to camp')
     await playOn(page, seen, hasOptions)
+    await clickOption(page, 'Look around')
+    await playOn(page, seen, hasOptions)
+    page.check('looking around says what is found at once, then the camp\'s menu comes back', [seen.pages.at(-1), (await options(page)).at(-1)], [
+        'Nothing here but dust and old wax.', 'Go on',
+    ])
     await clickOption(page, 'Go on')
     await playOn(page, seen)
 }

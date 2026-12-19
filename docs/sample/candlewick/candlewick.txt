@@ -995,7 +995,6 @@ You set the lantern down and stop to catch your breath. Level {Level}; wax penni
 [play: Outfitting]
 [else if: Camp is Look]
 [observe: otherwise "Nothing here but dust and old wax."]
-[break]
 [else]
 [add: Salve -1]
 [set: Damage = 8]

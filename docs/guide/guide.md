@@ -968,7 +968,7 @@ A mark can wait for the party to look around, for what only a careful eye finds:
 [end]
 ```
 
-`[observe]`, in a scene the walk plays, looks at the square the party stands on: its scene plays at once, or its line is said once the walk resumes. On a square with nothing to find, the `otherwise` line is said. A door or a way out is never observed, and squares that play on arrival stay the simple way.
+`[observe]`, in a scene the walk plays, looks at the square the party stands on: its scene plays at once, or its line is said at once, on a page of the scene, which then goes on: a camp in a loop offers its menu again. On a square with nothing to find, the `otherwise` line is said the same way. A door or a way out is never observed, and squares that play on arrival stay the simple way.
 
 ### A door that waits for its key
 

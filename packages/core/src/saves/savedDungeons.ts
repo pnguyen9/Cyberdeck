@@ -19,7 +19,7 @@ export interface SavedDungeon {
     walk?: string
     /** The letter of the named square whose name players read as the place's. */
     area?: string
-    /** A line `[observe]` found, which the walk says as it resumes. */
+    /** The line the last `[observe]` said on its page, said again when the save resumes on that page. */
     said?: string
 }
 

@@ -150,21 +150,28 @@ describe('the Cellar sample', () => {
         expect(shown(runtime, story)).toBe('3,2 east')
     })
 
-    it('looks around from the camp: the tally in the wax hoard, nothing elsewhere', () => {
+    it('looks around from the camp: the tally in the wax hoard, nothing elsewhere, said at once before the camp\'s menu comes back', () => {
         const story = cellar()
         const runtime = walking(story, CHECK_SEED)
+        const pick = (index: number) => {
+            runtime.choose(required(runtime.snapshot.step.type === 'choice' ? runtime.snapshot.step.choice.options[index] : undefined).id)
+        }
         const lookAround = () => {
             runtime.openWalkMenu()
             runtime.next()
-            runtime.choose(required(runtime.snapshot.step.type === 'choice' ? runtime.snapshot.step.choice.options[2] : undefined).id)
-            const step = runtime.snapshot.step
+            pick(2)
+            const said = shown(runtime, story)
 
-            return step.type === 'walk' ? step.line : step.type
+            runtime.next()
+            const after = runtime.snapshot.step.type
+
+            pick(3)
+            return [said, after, shown(runtime, story)]
         }
 
-        expect(lookAround()).toBe('Nothing here but dust and old wax drips.')
+        expect(lookAround()).toEqual(['Nothing here but dust and old wax drips.', 'choice', '2,2 east'])
         runtime.change({ type: 'party', square: { column: 3, row: 8 } })
-        expect(lookAround()).toBe('Someone has scratched a tally into the wall: forty marks, and a candle drawn beside them.')
+        expect(lookAround()).toEqual(['Someone has scratched a tally into the wall: forty marks, and a candle drawn beside them.', 'choice', '3,8 east'])
     })
 })
 

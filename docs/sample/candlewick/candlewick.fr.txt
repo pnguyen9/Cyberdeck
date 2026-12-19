@@ -901,7 +901,6 @@ Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Niveau {Le
 [play: Outfitting]
 [else if: Camp is Look]
 [observe: otherwise « Rien ici que de la poussière et de la vieille cire. »]
-[break]
 [else]
 [add: Salve -1]
 [set: Damage = 8]

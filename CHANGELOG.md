@@ -12,11 +12,15 @@
   rectangle around a targeted foe surrounds the frame whole, where it showed only along its top.
 - Walking a dungeon, the views one move away are readied while the party stands, so that a view
   first met is drawn whole as the step or turn starts.
+- `[observe]` says the line it finds, or its `otherwise` line, at once, on a page of the scene that
+  observes, which then goes on: a camp's Look around shows what is found and offers the camp's menu
+  again, where the line waited for the walk to resume.
 
 ### Samples
 - **The Candlewick Undercroft**: the chandlery and the Lantern inn show their own rooms inside,
   back to the lane on the way out; the opening names Wren as Hesper's apprentice; in a fight, Bryn's
-  moves offer her strike first, like everyone's.
+  moves offer her strike first, like everyone's. Looking around at camp keeps the camp open, Go on
+  leaving it.
 - **The Candlewick Undercroft**: a shared level (1 to 5) from the foes' experience, wax pennies they leave, salve
   sold by Hesper, Maud's smithy on the lane selling two better weapons and armours per member, put on at camp; a
   harder Moth Mother, striking twice a round; the victory, inn and fall tunes played once, cut by the next music;

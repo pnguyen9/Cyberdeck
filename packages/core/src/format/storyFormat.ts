@@ -293,8 +293,8 @@ export interface StoredPlaceParty {
 /**
  * `[observe]`, `[observe: otherwise "Nothing here."]`, in a scene a walk plays (its Menu button's, most often): the party
  * observes its square. A mark there playing only when observed plays its scene now, as `[play]` would, or has its line
- * said in the box under the view once the walk resumes; on any other square the walk says `otherwise`, when written.
- * Nothing happens outside a walk. Since 3.13.
+ * said now, on a page of the scene; on any other square that page says `otherwise`, when written. Nothing happens
+ * outside a walk. Since 3.13.
  */
 export interface StoredObserve {
     type: 'observe'

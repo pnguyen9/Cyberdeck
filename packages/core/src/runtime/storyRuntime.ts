@@ -1,6 +1,5 @@
 import type { CardRow, ChapterDocument, ProjectDocument, StageCommand, StoredCondition, StoredNode, StoredPage } from '../format/storyFormat'
 import { dungeonsOf } from '../format/dungeons'
-import { flattenStoredNodes } from '../format/storyNodes'
 import { pageWithValues, withValues, type ValueOf } from '../format/textValues'
 import { withValueChosen } from '../format/valueTags'
 import { scaleOf } from '../format/counterNumbers'
@@ -34,6 +33,7 @@ import { isQuestionNode, questionStep, within } from './questionSteps'
 import { gaugesShown, type ShownGauge } from './shownGauges'
 import type { WalkCommand, WalkOutcome } from './dungeonWalk'
 import { WalkPlay } from './walkPlay'
+import { pagesById, screenfulPagesOf } from './screenfulPages'
 
 export type { Cue } from './cues'
 export type { HeldChange } from './heldChanges'
@@ -82,7 +82,7 @@ export class StoryRuntime {
     private chapterIndex = -1
     private readonly scenes: ReadonlyMap<string, ChapterDocument>
     /** Every page of the story, for the screens of full-screen text: made when first needed. */
-    private pagesById: ReadonlyMap<string, StoredPage> | undefined
+    private storyPages: ReadonlyMap<string, StoredPage> | undefined
     private frames: Frame[] = []
     /**
      * One-off effects reached since the interface last took them. There are none while coming back to
@@ -129,6 +129,8 @@ export class StoryRuntime {
             withValues: text => this.withValues(text),
             walkPlaying: passes => (passes ? passWalkPlaying : walkPlaying)(this.frames, this.currentSnapshot.dungeons),
             playObservedScene: (sceneId, observeId) => { playObservedScene(this.frames, this.scenes.get(sceneId), observeId) },
+            showPage: page => { this.showPageNode(page) },
+            resumes: () => this.isReplaying,
             moveOn: () => { this.isReplaying = false },
             playUntilStop: () => { this.playUntilStop() },
         })
@@ -372,24 +374,9 @@ export class StoryRuntime {
         if (stage.textMode !== 'full') {
             return []
         }
-        this.pagesById ??= new Map([...this.chapters, ...this.scenes.values()]
-            .flatMap(document => flattenStoredNodes(document.nodes))
-            .flatMap(node => node.type === 'page' ? [[node.id, node] as const] : []))
-        // Each page as it was shown, with its values as they were then. After loading a save, the pages
-        // show the values held at the moment of loading.
-        const shownPages = this.history.shownPages()
-        const valueOf = this.valueOf()
-
-        return stage.screenfulPageIds.flatMap(pageId => {
-            const shown = shownPages.get(pageId)
-
-            if (shown !== undefined) {
-                return [shown]
-            }
-            const page = this.pagesById?.get(pageId)
-
-            return page === undefined ? [] : [pageWithValues(page, valueOf)]
-        })
+        this.storyPages ??= pagesById([...this.chapters, ...this.scenes.values()])
+        // After loading a save, the pages show the values held at the moment of loading.
+        return screenfulPagesOf(stage.screenfulPageIds, this.history.shownPages(), this.storyPages, this.valueOf())
     }
 
     /** A text with the values the story keeps in place of `{…}`: a speaker named `{Hero}`, for instance. */

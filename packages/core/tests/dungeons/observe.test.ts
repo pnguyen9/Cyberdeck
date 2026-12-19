@@ -104,26 +104,30 @@ describe('marks played only when observed', () => {
         expect(shown(runtime)).toBe('walk 3,2')
         expect(camp(runtime)).toEqual(['Old words are carved in the stone.', 'You rest a moment.', 'walk 3,2'])
         // Once: observed again, there is nothing more to see.
-        expect(camp(runtime)).toEqual(['You rest a moment.', 'walk 3,2 "Nothing here."'])
+        expect(camp(runtime)).toEqual(['Nothing here.', 'You rest a moment.', 'walk 3,2'])
         runtime.walk('forward')
         expect(shown(runtime)).toBe('walk 4,2')
-        expect(camp(runtime)).toEqual(['You rest a moment.', 'walk 4,2 "Wax runs down the wall."'])
+        expect(camp(runtime)).toEqual(['Wax runs down the wall.', 'You rest a moment.', 'walk 4,2'])
+        expect(camp(runtime)).toEqual(['Wax runs down the wall.', 'You rest a moment.', 'walk 4,2'])
         runtime.walk('back')
         expect(shown(runtime)).toBe('walk 3,2')
     })
 
-    it('goes back to a line said after the menu as it was, then to the menu\'s page in one press, a value changed by hand at the walk kept until then', () => {
+    it('goes back to the menu\'s pages, the observed line\'s among them, a value changed by hand at the walk kept until then', () => {
         const story = storyFromText(['[counter: Candle = 3]', ...CORRIDOR])
         const runtime = walking(story)
 
         runtime.walk('forward')
         runtime.walk('forward')
-        expect(camp(runtime)).toEqual(['You rest a moment.', 'walk 4,2 "Wax runs down the wall."'])
+        expect(camp(runtime)).toEqual(['Wax runs down the wall.', 'You rest a moment.', 'walk 4,2'])
         runtime.walk('turnLeft')
         runtime.back()
-        expect(shown(runtime)).toBe('walk 4,2 "Wax runs down the wall."')
+        expect(shown(runtime)).toBe('walk 4,2')
         runtime.back()
         expect(shown(runtime)).toBe('You rest a moment.')
+        runtime.back()
+        expect(shown(runtime)).toBe('Wax runs down the wall.')
+        runtime.next()
         runtime.next()
         const candle = required(story.project.counters.find(counter => counter.name === 'Candle'))
 
@@ -133,22 +137,25 @@ describe('marks played only when observed', () => {
         expect(shown(runtime)).toBe('You rest a moment.')
     })
 
-    it('keeps the line to say through a save', () => {
-        const story = storyFromText(CORRIDOR)
+    it('says a once line again when a save made on its page resumes, then nothing more there', () => {
+        const story = storyFromText(CORRIDOR.map(line => line.endsWith('when observed]') ? line.replace(']', ', once]') : line))
         const runtime = walking(story)
 
         runtime.walk('forward')
         runtime.walk('forward')
         runtime.openWalkMenu()
-        expect(shown(runtime)).toBe('You rest a moment.')
+        expect(shown(runtime)).toBe('Wax runs down the wall.')
         const save = required(parseSave(JSON.parse(JSON.stringify(toSave(story, runtime.exportState(), '2026-12-20T10:00:00.000Z')))))
 
         expect(save.dungeons?.Corridor?.said).toBe('Wax runs down the wall.')
         const resumed = new StoryRuntime(story)
 
         resumed.restoreState(stateFromSave(story, save, () => 0))
+        expect(shown(resumed)).toBe('Wax runs down the wall.')
         resumed.next()
-        expect(shown(resumed)).toBe('walk 4,2 "Wax runs down the wall."')
+        expect(shown(resumed)).toBe('You rest a moment.')
+        resumed.next()
+        expect(camp(resumed)).toEqual(['Nothing here.', 'You rest a moment.', 'walk 4,2'])
     })
 
     it('does nothing outside a walk', () => {
