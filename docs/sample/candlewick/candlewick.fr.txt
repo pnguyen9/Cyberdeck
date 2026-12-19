@@ -52,7 +52,7 @@
 [gauge: Garran HP / 28 numbers on Garran = PV]
 [gauge: Candle / 4 top left gold = Bougie]
 Depuis un mois, chez Hesper la chandelière, la cire disparaît chaque nuit : des blocs entiers, envolés d’une boutique fermée à clé. Et depuis une semaine, les réverbères de la ruelle restent éteints.
-Ce soir, Wren, son apprenti, compte bien découvrir où s’en va la cire. Bryn, la plus jeune du guet de la ruelle, l’accompagne avec son épée et son bouclier, et Garran, le sergent à la retraite qui l’a formée, avec sa hache de guerre et sa vieille trousse de soldat.
+Ce soir, Wren, l’apprenti de Hesper, compte bien découvrir où s’en va la cire. Bryn, la plus jeune du guet de la ruelle, l’accompagne avec son épée et son bouclier, et Garran, le sergent à la retraite qui l’a formée, avec sa hache de guerre et sa vieille trousse de soldat.
 En bas, les flèches vous font avancer dans les caves, et la touche E ou le bouton Menu permet de faire halte. Au combat, chacun choisit son action, et le plus rapide agit le premier.
 [loop]
 [choice: Visit as a street of shopfront]
@@ -104,6 +104,7 @@ Le long de la ruelle, un à un, les réverbères se rallument.
 [ending: The wax runs true = La cire retrouvée]
 
 # Scene: At the chandlery
+[bg: chandlery]
 [if: Quest is Given]
 — Hesper : De retour pour une bougie ? Tenez. Elle brûle plus vite qu’on ne le croit.
 [else]
@@ -118,21 +119,25 @@ Wren place une bougie neuve dans sa lanterne. Elle éclaire quatre cases devant,
 [set: Oil = 3]
 Hesper remplit d’huile à lampe les trois flacons de Corin, et sa bouilloire d’un thé qu’il oubliera de boire chaud.
 [end]
+[bg: lane]
 
 # Scene: At the inn
+[bg: taproom]
 [music: stop]
 [sound: inn]
 [play: Rest]
 À la Lanterne, le feu est chaud et le ragoût fumant. Vous dormez quelques heures, et vous vous réveillez prêts.
 [music: lane]
+[bg: lane]
 
 # Scene: Carried home
 [play: Rest]
 [set: Fallen = No]
-[bg: lane]
+[bg: taproom]
 [music: lane]
 Vous vous réveillez à l’auberge de la Lanterne. Hesper vous a trouvés au pied de l’escalier des caves, et l’aubergiste vous a remontés un à un.
 — Garran : On est allés trop loin. On se repose, puis on y retourne, plus lentement. Je suis trop vieux pour qu’on me porte deux fois.
+[bg: lane]
 
 # Scene: Rest
 [set: Wren HP = 18]
@@ -347,8 +352,8 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [loop]
 [if: Aiming is 0]
 [choice: Action below, buttons stay]
-> Bryn protège les autres = Guard [if: Picker is 2]
 > {Picking} frappe = Strike
+> Bryn protège les autres = Guard [if: Picker is 2]
 > Wren ravive la bougie = Flare [if: Picker is 1 and Candle > 1]
 > Garran panse une blessure = Bind [if: Picker is 3]
 > Corin lance de l’huile à lampe (encore {Oil}) = Oil [if: Picker is 4 and Oil > 0]

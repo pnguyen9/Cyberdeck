@@ -1,12 +1,12 @@
 """Makes the pictures and sounds of the Candlewick Undercroft sample, from code alone: python3 candlewick_assets.py <folder>.
 
 Above ground, Candlewick Lane at dusk (`lane.svg`) and its three buildings, one picture of `shopfront` per value of
-the street (`shopfront-chandler.svg`, `shopfront-inn.svg`, `shopfront-door.svg`). Below, two floors, each composed by
-the engine from a wall set drawn here: `brick` for the undercroft (`brick-front-1.svg`, `brick-left-0.svg`…, its
-backdrop `brick-backdrop.svg`) and `vault` for the older stone of the deep, as far as a fresh candle lights (four
-squares); the carved door that asks the riddle is a view drawn whole (`carved-door.svg`), and so are the stairs between
-the floors (`stairs.svg`). A fight plays in the view
-of the floor it happens on.
+the street (`shopfront-chandler.svg`, `shopfront-inn.svg`, `shopfront-door.svg`), and the two rooms the party walk into,
+the chandlery (`chandlery.svg`) and the inn's taproom (`taproom.svg`). Below, two floors, each composed by the engine
+from a wall set drawn here: `brick` for the undercroft (`brick-front-1.svg`, `brick-left-0.svg`…, its backdrop
+`brick-backdrop.svg`) and `vault` for the older stone of the deep, as far as a fresh candle lights (four squares); the
+carved door that asks the riddle is a view drawn whole (`carved-door.svg`), and so are the stairs between the floors
+(`stairs.svg`). A fight plays in the view of the floor it happens on.
 
 The party are four cards: Wren, Bryn, Garran and Corin the lamplighter, each a portrait (`wren.svg`), striking
 (`wren-attack.svg`) and knocked down (`wren-down.svg`); Corin is also found wrapped in moth silk (`corin-silk.svg`).
@@ -220,6 +220,64 @@ def undercroft_door():
                   + '<rect x="1060" y="560" width="40" height="14" fill="#1d1d1d"/>')
 
 
+def candle(left, bottom, height, width=22):
+    """A lit candle standing on `bottom`: a cream stick, its flame and a faint halo."""
+    return ('<rect x="{0}" y="{1}" width="{2}" height="{3}" fill="#f3ead2" stroke="#3a2a1a" stroke-width="3"/>'
+            '<ellipse cx="{4}" cy="{5}" rx="8" ry="14" fill="{6}"/><circle cx="{4}" cy="{5}" r="34" fill="{6}" opacity="0.15"/>').format(
+        left, bottom - height, width, height, left + width / 2, bottom - height - 14, CANDLE)
+
+
+def room(wall, floor, body):
+    """An interior of the lane: a timber-framed wall over a plank floor, warm with its own light."""
+    beams = ''.join('<line x1="{0}" y1="0" x2="{0}" y2="700" stroke="#2e1d10" stroke-width="18"/>'.format(left) for left in (40, 560, 1040, 1560))
+    planks = ''.join('<line x1="0" y1="{0}" x2="{1}" y2="{0}" stroke="#1a100a" stroke-width="4"/>'.format(700 + row * 50, WIDTH) for row in range(1, 4))
+    return full_stage('<rect width="{0}" height="700" fill="{1}"/>{2}<line x1="0" y1="60" x2="{0}" y2="60" stroke="#2e1d10" stroke-width="22"/>'
+                      '<rect y="700" width="{0}" height="200" fill="{3}" stroke="#1a100a" stroke-width="8"/>{4}{5}'.format(WIDTH, wall, beams, floor, planks, body))
+
+
+def chandlery():
+    """Inside Hesper's chandlery: shelves of candles along the wall, blocks of raw wax stacked by a counter, candlelight everywhere."""
+    shelves = ''.join('<rect x="120" y="{0}" width="820" height="18" fill="#4a2c14" stroke="#2e1d10" stroke-width="5"/>'.format(top) for top in (220, 360, 500))
+    stock = ''.join(candle(150 + index * 70, top, (60, 90, 120)[(index + row) % 3]) for row, top in enumerate((220, 360, 500)) for index in range(12))
+    wax = ''.join('<rect x="{0}" y="{1}" width="120" height="70" fill="#e8d8a0" stroke="#8a7440" stroke-width="5"/>'.format(left, top)
+                  for left, top in ((1080, 630), (1210, 630), (1340, 630), (1140, 560), (1270, 560), (1205, 490)))
+    counter = ('<rect x="160" y="620" width="760" height="180" fill="#6a4020" stroke="#2e1d10" stroke-width="10"/>'
+               '<rect x="140" y="600" width="800" height="30" fill="#80502a" stroke="#2e1d10" stroke-width="8"/>'
+               '<rect x="420" y="660" width="240" height="110" fill="none" stroke="#2e1d10" stroke-width="6"/>')
+    dipping = ''.join('<line x1="{0}" y1="60" x2="{0}" y2="{1}" stroke="#f3ead2" stroke-width="10"/>'.format(1100 + index * 40, 150 + (index % 3) * 30)
+                      for index in range(8))
+    rack = '<line x1="1080" y1="60" x2="1420" y2="60" stroke="#2e1d10" stroke-width="14"/>' + dipping
+    on_counter = candle(240, 600, 50, 30) + candle(820, 600, 40, 30)
+    return room('#8a6a48', '#4a3424', shelves + stock + rack + wax + counter + on_counter)
+
+
+def taproom():
+    """Inside the Lantern inn: a stone hearth with its fire and the stew pot hung over it, tables and stools, a lantern on each table."""
+    stones = ''.join('<rect x="{0}" y="{1}" width="110" height="60" fill="#6a6560" stroke="#2a2724" stroke-width="6"/>'.format(
+        880 + column * 116 - (row % 2) * 58, 160 + row * 64) for row in range(9) for column in range(6))
+    hearth = ('<clipPath id="chimney"><rect x="880" y="140" width="640" height="580"/></clipPath>'
+              '<rect x="880" y="140" width="640" height="580" fill="#4a4540"/><g clip-path="url(#chimney)">' + stones + '</g>'
+              + '<path d="M1000 720 L1000 460 Q1200 340 1400 460 L1400 720 Z" fill="#140c08" stroke="#2a2724" stroke-width="14"/>'
+              '<rect x="860" y="120" width="680" height="40" fill="#4a2c14" stroke="#2e1d10" stroke-width="8"/>')
+    fire = ('<path d="M1080 720 Q1120 560 1180 640 Q1200 500 1240 620 Q1290 540 1320 720 Z" fill="#e06a2a"/>'
+            '<path d="M1130 720 Q1170 620 1200 670 Q1230 590 1270 720 Z" fill="{0}"/>'
+            '<circle cx="1200" cy="640" r="180" fill="{0}" opacity="0.1"/>').format(CANDLE)
+    pot = ('<line x1="1200" y1="400" x2="1200" y2="520" stroke="#1d1d1d" stroke-width="8"/>'
+           '<path d="M1110 530 Q1110 640 1200 640 Q1290 640 1290 530 Z" fill="#2a2a2a" stroke="#0e0e0e" stroke-width="8"/>'
+           '<rect x="1100" y="516" width="200" height="22" fill="#3a3a3a" stroke="#0e0e0e" stroke-width="6"/>'
+           + ''.join('<path d="M{0} 500 q-20 -40 0 -80 q20 -40 0 -80" stroke="#d8d0c0" stroke-width="8" fill="none" opacity="0.5"/>'.format(left)
+                     for left in (1160, 1240)))
+    tables = ''.join(('<rect x="{0}" y="640" width="300" height="26" fill="#80502a" stroke="#2e1d10" stroke-width="8"/>'
+                      '<rect x="{1}" y="666" width="22" height="134" fill="#4a2c14"/><rect x="{2}" y="666" width="22" height="134" fill="#4a2c14"/>'
+                      '<rect x="{3}" y="700" width="70" height="16" fill="#6a4020" stroke="#2e1d10" stroke-width="5"/>'
+                      '<rect x="{5}" y="716" width="14" height="84" fill="#4a2c14"/><rect x="{4}" y="700" width="70" height="16" fill="#6a4020" stroke="#2e1d10" stroke-width="5"/>'
+                      '<rect x="{6}" y="716" width="14" height="84" fill="#4a2c14"/>').format(
+        left, left + 30, left + 248, left - 90, left + 320, left - 62, left + 348) + candle(left + 140, 640, 40) for left in (120, 540))
+    bowls = ''.join('<path d="M{0} 616 q30 44 60 0 Z" fill="#c9a46a" stroke="#3a2414" stroke-width="4"/>'.format(left) for left in (180, 340, 600, 740))
+    window_light = window(280, 200, 160, 200) + window(620, 200, 160, 200)
+    return room('#d8c8a8', '#4a3424', window_light + hearth + fire + pot + tables + bowls)
+
+
 def cover():
     """The brick corridor down to a door, by candlelight: no title on it, the library writing the game's name in each language beside it."""
     return full_stage(corridor(BRICK, 3, inner(piece_of(BRICK)(front_corners(3, 0), 3, True))) + candlelight())
@@ -290,6 +348,8 @@ def main():
         'shopfront-chandler.svg': chandler(),
         'shopfront-inn.svg': inn(),
         'shopfront-door.svg': undercroft_door(),
+        'chandlery.svg': chandlery(),
+        'taproom.svg': taproom(),
         'brick-backdrop.svg': backdrop(BRICK),
         **wall_set('brick', 4, piece_of(BRICK)),
         'vault-backdrop.svg': backdrop(VAULT),

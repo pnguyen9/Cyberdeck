@@ -1,5 +1,12 @@
 # Changelog
 
+## Unreleased
+
+### Samples
+- **The Candlewick Undercroft**: the chandlery and the Lantern inn show their own rooms inside,
+  back to the lane on the way out; the opening names Wren as Hesper's apprentice; in a fight, Bryn's
+  moves offer her strike first, like everyone's.
+
 ## 3.13.0 — 2026-12-19
 
 ### Both applications

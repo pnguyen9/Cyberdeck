@@ -115,8 +115,20 @@ async function notePage(page, seen, text) {
 }
 
 /**
+ * Clicks the first move offered, but for Bryn's first pick: she shields the others, a move without a target, so that
+ * the buttons are seen held until the next member's pick.
+ */
+async function pickMove(page, seen, offered) {
+    const shields = seen.held === null && seen.picks.length === 3 && offered.includes('Bryn shields the others')
+
+    await page.evaluate(`[...document.querySelectorAll('.viewport .option:not([aria-disabled=true])')]
+  .find(option => ${shields} ? option.textContent.trim() === 'Bryn shields the others' : true).click()`)
+    await pause(100)
+}
+
+/**
  * Plays every stop until `isReached` holds or the game ends, as the core test does: pages read on, a fight's first
- * option picked (each member strikes), the riddle answered `candle`.
+ * option picked (each member strikes, but for Bryn's first pick), the riddle answered `candle`.
  */
 async function playOn(page, seen, isReached = isWalking) {
     for (let step = 0; step < 400; step++) {
@@ -178,8 +190,7 @@ async function playOn(page, seen, isReached = isWalking) {
                         await page.screenshot('fight')
                     }
                 }
-                await page.evaluate(`document.querySelector('.viewport .option:not([aria-disabled=true])').click()`)
-                await pause(100)
+                await pickMove(page, seen, offered)
 
                 if (seen.held === null && seen.picks.length === 3) {
                     seen.held = await page.evaluate(`document.querySelector('.viewport .choice-menu')?.classList.contains('held') === true
@@ -277,7 +288,7 @@ export default async function check(page, { url }) {
         [
             { options: ['Wren strikes', 'Wren flares the candle'], targets: [], framed: ['Wren'] },
             { options: ['Other move'], targets: ['Moth ◻'], framed: ['Wren'] },
-            { options: ['Bryn shields the others', 'Bryn strikes'], targets: [], framed: ['Bryn'] },
+            { options: ['Bryn strikes', 'Bryn shields the others'], targets: [], framed: ['Bryn'] },
         ],
     )
     page.check('the fight plays inside the view: the moth\'s card stands in the frame', seen.foesInside, true)

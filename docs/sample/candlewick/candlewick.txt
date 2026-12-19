@@ -103,7 +103,7 @@
 [gauge: Garran HP / 28 numbers on Garran = HP]
 [gauge: Candle / 4 top left gold = Candle]
 For a month now, the wax in Hesper's chandlery has been vanishing overnight: whole blocks of it, gone from a locked shop. And for a week, the lamps of the lane have stayed dark.
-Tonight her apprentice Wren means to find out where the wax goes. Bryn, the youngest of the lane watch, has come with her sword and shield, and Garran, the retired sergeant who trained her, with his war-axe and an old soldier's field kit.
+Tonight Hesper's apprentice, Wren, means to find out where the wax goes. Bryn, the youngest of the lane watch, has come with her sword and shield, and Garran, the retired sergeant who trained her, with his war-axe and an old soldier's field kit.
 Below, the arrows walk the cellars, and E or the Menu button makes camp. In a fight, each of you picks a move, and the quickest acts first.
 [loop]
 [choice: Visit as a street of shopfront]
@@ -155,6 +155,7 @@ Down the lane, one by one, the lamps come back to life.
 [ending: The wax runs true]
 
 # Scene: At the chandlery
+[bg: chandlery]
 [if: Quest is Given]
 — Hesper: Back for another candle? Here. Mind it burns down faster than you think.
 [else]
@@ -169,21 +170,25 @@ Wren sets a fresh candle in his lantern. It lights four squares ahead, fewer as 
 [set: Oil = 3]
 Hesper fills Corin's three flasks with lamp oil, and his kettle with tea he will forget to drink while it's hot.
 [end]
+[bg: lane]
 
 # Scene: At the inn
+[bg: taproom]
 [music: stop]
 [sound: inn]
 [play: Rest]
 The Lantern's fire is warm and its stew is hot. You sleep a few hours, and wake ready.
 [music: lane]
+[bg: lane]
 
 # Scene: Carried home
 [play: Rest]
 [set: Fallen = No]
-[bg: lane]
+[bg: taproom]
 [music: lane]
 You wake in the Lantern inn. Hesper found you at the foot of the cellar steps, and the innkeeper carried you up one at a time.
 — Garran: We pushed too far. We rest, and then we go again, slower. I'm too old to be carried twice.
+[bg: lane]
 
 # Scene: Rest
 [set: Wren HP = 18]
@@ -398,8 +403,8 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [loop]
 [if: Aiming is 0]
 [choice: Action below, buttons stay]
-> Bryn shields the others = Guard [if: Picker is 2]
 > {Picking} strikes = Strike
+> Bryn shields the others = Guard [if: Picker is 2]
 > Wren flares the candle = Flare [if: Picker is 1 and Candle > 1]
 > Garran binds a wound = Bind [if: Picker is 3]
 > Corin throws lamp oil ({Oil} left) = Oil [if: Picker is 4 and Oil > 0]

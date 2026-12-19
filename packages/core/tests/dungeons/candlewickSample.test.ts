@@ -128,10 +128,11 @@ describe('the Candlewick Undercroft sample', () => {
         expect(played.moves).toBeGreaterThan(9)
         // The candle burns with every step, and the party sees less and less far.
         expect([sights[0], sights.at(-1)]).toEqual([4, 2])
-        // The way down shows the undercroft door's arch, then the stairs to the deep.
+        // The chandlery shows its own room; the way down, the undercroft door's arch, then the stairs to the deep.
         const backgroundOf = (start: string) => [...played.backgrounds ?? []].find(([text]) => text.startsWith(start))?.[1]
 
-        expect([backgroundOf('You lift the trapdoor'), backgroundOf('The stairs wind down')]).toEqual(['shopfront-door', 'stairs'])
+        expect([backgroundOf('There\'s a trapdoor behind the shop'), backgroundOf('You lift the trapdoor'), backgroundOf('The stairs wind down')])
+            .toEqual(['chandlery', 'shopfront-door', 'stairs'])
     })
 
     it('finds the lamplighter at the dead end, left once, then freed from a guarding moth, and wins with four', () => {
@@ -194,17 +195,17 @@ describe('the Candlewick Undercroft sample', () => {
         expect(offered()).toEqual(['Strike', 'Flare'])
         pick('Strike')
         pick('At foe')
-        expect(offered()).toEqual(['Guard', 'Strike'])
+        expect(offered()).toEqual(['Strike', 'Guard'])
         pick('Guard')
         expect(offered()).toEqual(['Strike', 'Bind'])
         pick('Bind')
         expect(offered()).toEqual(['Wren', 'Bryn', 'Garran', 'Back'])
     })
 
-    it('carries a party that falls back to the inn, healed, and out onto the lane again', () => {
+    it('carries a party that falls back to the inn, healed in its taproom, and out onto the lane again', () => {
         const story = candlewick()
         const runtime = new StoryRuntime(story)
-        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0 }
+        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, backgrounds: new Map() }
 
         runtime.start(CHECK_SEED)
         playOn(runtime, played)
@@ -224,6 +225,7 @@ describe('the Candlewick Undercroft sample', () => {
             'The last of you falls. The lantern rolls across the floor, and its flame gutters out.',
             'You wake in the Lantern inn. Hesper found you at the foot of the cellar steps, and the innkeeper carried you up one at a time.',
         ]))
+        expect([...played.backgrounds ?? []].find(([text]) => text.startsWith('You wake in the Lantern inn'))?.[1]).toBe('taproom')
         expect(runtime.snapshot.step.type === 'choice' && runtime.snapshot.step.choice.streetCharacterId !== undefined).toBe(true)
         expect(runtime.snapshot.counters[required(story.project.counters.find(counter => counter.name === 'Bryn HP')).id]).toBe(30)
     })
