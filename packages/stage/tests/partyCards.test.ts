@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_STAGE, type ShownGauge, type StageState } from '@cyberdeck/core'
-import { partyCards } from '../src/player/partyCards'
+import { partyCards, partyPlace } from '../src/player/partyCards'
 import { characterLayersShown } from '../src/player/characterLayersShown'
 import { gaugeCorners } from '../src/player/gaugeLayout'
 
@@ -56,5 +56,13 @@ describe('the party\'s cards', () => {
         )
 
         expect(layers).toEqual({ frame: { style: { border: '48px solid rgb(255 255 255 / 0.45)' } }, overlay: null })
+    })
+
+    it('stand under a framed view, along the bottom edge, or along the top when told; nowhere without a party', () => {
+        expect(partyPlace(stage, true)).toBe('underView')
+        expect(partyPlace({ ...stage, partyAtTop: true }, true)).toBe('underView')
+        expect(partyPlace(stage, false)).toBe('bottom')
+        expect(partyPlace({ ...stage, partyAtTop: true }, false)).toBe('top')
+        expect(partyPlace(EMPTY_STAGE, false)).toBeNull()
     })
 })

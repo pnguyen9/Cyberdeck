@@ -148,8 +148,11 @@ function layeredText(command: CommandOf<'frame' | 'overlay'>, project: ProjectDo
     return `${command.type}: ${picture} ${where} ${characterName(command.characterId, project)}`
 }
 
-const partyText: CommandText<'party'> = (command, project) =>
-    `party: ${command.members.length === 0 ? 'none' : command.members.map(member => pictureWords(member, project)).join(', ')}`
+const partyText: CommandText<'party'> = (command, project) => {
+    const members = command.members.length === 0 ? 'none' : command.members.map(member => pictureWords(member, project)).join(', ')
+
+    return `party: ${members}${command.atTop === true ? ' at the top' : ''}`
+}
 
 const COMMAND_TEXTS: { [Type in StageCommand['type']]: CommandText<Type> } = {
     background: backgroundText,

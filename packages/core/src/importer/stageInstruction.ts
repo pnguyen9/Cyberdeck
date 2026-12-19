@@ -34,7 +34,7 @@ export type StageInstruction =
     | { type: 'textMode'; mode: 'box' | 'full' }
     | { type: 'illustration'; illustration: string | null }
     | { type: 'clear' }
-    | { type: 'party'; members: PictureWords[] }
+    | { type: 'party'; members: PictureWords[]; atTop: boolean }
     | { type: 'frame'; character: string; picture: PictureWords | null }
     | { type: 'overlay'; character: string; picture: PictureWords | null; behind: boolean }
 

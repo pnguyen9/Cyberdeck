@@ -57,6 +57,7 @@ function partsOver() {
         askedField: () => state.askedField.value,
         gauges: () => state.gauges.value,
         party: () => [{ characterId: 'bryn' } as unknown as PartyCard],
+        partyPlace: () => 'top',
         menuRight: () => 40,
         quickMenuBottom: () => 120,
     }))
@@ -87,6 +88,7 @@ describe('the parts of the player shown', () => {
         expect(parts.choice.value?.id).toBe('choice')
         expect(parts.gauges.value).toHaveLength(1)
         expect(parts.party.value).toHaveLength(1)
+        expect(parts.partyPlace.value).toBe('top')
         state.isHudShown.value = false
         expect(parts.page.value).toBeNull()
         expect(parts.codePage.value).toBeNull()

@@ -266,10 +266,11 @@ export type StageCommand =
     | { type: 'wait'; seconds: number }
     /**
      * `[party: Bryn, Ash hurt, Wren]`: the party's cards along the bottom of the stage, in this order, each
-     * with its character's picture and the gauges shown on it, until another party. `[party: none]` takes the
-     * row away. Since 3.13.
+     * with its character's picture and the gauges shown on it, until another party. `at the top` after the
+     * last member puts the row along the top edge instead; under a walk's or a street's view, it stands under
+     * the view either way. `[party: none]` takes the row away. Since 3.13.
      */
-    | { type: 'party'; members: CharacterPicture[] }
+    | { type: 'party'; members: CharacterPicture[]; atTop?: true }
     /**
      * `[frame: Gilded on Wisp]`: a picture around a character, stretched by its edges with its corners
      * whole, on the stage and on its party card, until taken away (`none`). Since 3.13.

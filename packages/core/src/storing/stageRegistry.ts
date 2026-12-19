@@ -211,7 +211,11 @@ export class StageRegistry {
             case 'flash':
                 return this.aimedCommand({ type: 'flash', color: instruction.color, durationMs: instruction.durationMs }, instruction.character)
             case 'party':
-                return { type: 'party', members: instruction.members.map(member => this.picture(member)) }
+                return {
+                    type: 'party',
+                    members: instruction.members.map(member => this.picture(member)),
+                    ...(instruction.atTop ? { atTop: true as const } : {}),
+                }
             case 'frame':
                 return { type: 'frame', characterId: this.character(instruction.character).id, picture: this.pictureOrNone(instruction.picture) }
             case 'overlay':

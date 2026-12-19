@@ -39,3 +39,21 @@ export function partyCards(
         }
     })
 }
+
+/**
+ * Where the party's row stands: under a walk's or a street's framed view, between the view and the message box;
+ * otherwise along the bottom edge of the stage, under the text box, or along the top edge, `[party: … at the top]`.
+ */
+export type PartyPlace = 'underView' | 'bottom' | 'top'
+
+/** Where the party's row stands, from the stage and whether a framed view shows. Null without a party. */
+export function partyPlace(stage: Pick<StageState, 'party' | 'partyAtTop'>, isViewFramed: boolean): PartyPlace | null {
+    if (stage.party.length === 0) {
+        return null
+    }
+
+    if (isViewFramed) {
+        return 'underView'
+    }
+    return stage.partyAtTop ? 'top' : 'bottom'
+}

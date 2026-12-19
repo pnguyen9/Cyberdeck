@@ -21,7 +21,7 @@ defineProps<{
 <style scoped>
 .notice {
   position: absolute;
-  top: 40px;
+  top: calc(40px + var(--party-above, 0px));
   left: 50%;
   transform: translateX(-50%);
   padding: 16px 32px;

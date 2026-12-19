@@ -83,7 +83,8 @@ const lineHeight = `${String(TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT)}px`
 .textbox {
   position: absolute;
   left: 50%;
-  bottom: 48px;
+  /* Above the party's row when it runs along the bottom edge. */
+  bottom: calc(48px + var(--party-below, 0px));
   transform: translateX(-50%);
   box-sizing: content-box;
   width: v-bind(textWidth);

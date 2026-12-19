@@ -79,12 +79,12 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
 
 /*
  * The view, framed like a window, its picture or the engine's drawing filling it: from the top of the stage down to
- * the row of menu buttons, as wide as its height gives at 16:9.
+ * the party's row, or to the row of menu buttons without a party, as wide as its height gives at 16:9.
  */
 .walk-frame {
   position: absolute;
   top: 32px;
-  bottom: calc(var(--quick-menu-top, 357px) + 16px);
+  bottom: calc(var(--quick-menu-top, 357px) + 16px + var(--party-under-view, 0px));
   left: 50%;
   aspect-ratio: 16 / 9;
   transform: translateX(-50%);

@@ -107,7 +107,7 @@ const STAGE_COMMANDS: { [Type in StageCommand['type']]: Check<Extract<StageComma
         seconds: (value, path) =>
             finiteNumber(value, path) >= 0 && (value as number) <= 600 ? (value as number) : fail(path, 'at most ten minutes, in seconds'),
     }),
-    party: object({ type: oneOf('party'), members: array(characterPicture) }),
+    party: withFlag('atTop', object({ type: oneOf('party'), members: array(characterPicture) })),
     frame: object({ type: oneOf('frame'), characterId: string, picture: nullable(characterPicture) }),
     overlay: withFlag('behind', object({ type: oneOf('overlay'), characterId: string, picture: nullable(characterPicture) })),
 }

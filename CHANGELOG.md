@@ -48,8 +48,10 @@
   `seeing` and `show` included, and reports them. The **Cellar** counts its steps, sends a wandering
   rat now and then, hides a pit and plays its own footstep. Needs Datajack 3.13.
 - **Fight pieces**: `[party: Bryn, Ash hurt, Wren]` shows a party row, a card per character along
-  the bottom of the stage with its picture and the gauges shown `on` it
-  (`[gauge: HP / 30 numbers on Bryn = HP]`), off unless asked for. `[shake: Bryn]` and
+  the bottom edge of the stage, under the text box and the menu, with its picture and the gauges
+  shown `on` it (`[gauge: HP / 30 numbers on Bryn = HP]`), off unless asked for;
+  `[party: Bryn, Ash, Wren at the top]` runs it along the top edge instead, and during a walk or a
+  street it stands under the framed view, above the message box. `[shake: Bryn]` and
   `[flash: red on Bryn]` aim the effect at one character's picture or card, the scene still, with a
   softer flash and no shake for players who ask for less motion. `[frame: Gilded on Wisp]` lays a
   picture around a character as a border and `[overlay: Sparkles on Wisp]` (or `behind Wisp`) one

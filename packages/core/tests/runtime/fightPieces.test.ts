@@ -147,6 +147,38 @@ describe('the party, frames and overlays', () => {
             .not.toBe('3.13')
     })
 
+    it('put the row along the top edge when told, written back as typed, kept by saves until another party', () => {
+        const story = storyFromText([
+            '[party: Bryn, Ash hurt at the top]',
+            'At the top.',
+            '[party: Wren, at the top]',
+            'Wren alone.',
+            '[party: Bryn]',
+            'Along the bottom.',
+        ])
+        const runtime = new StoryRuntime(story)
+        const exported = exportText(story.project, story.chapters, { declareDecisions: true })
+
+        expect(exported).toContain('[party: Bryn, Ash hurt at the top]')
+        expect(exported).toContain('[party: Wren at the top]')
+        expect(story.project.characters.map(character => character.name)).toEqual(['Bryn', 'Ash', 'Wren'])
+        runtime.start(0)
+        playedTo(runtime, 'At the top.')
+        expect(runtime.snapshot.stage.partyAtTop).toBe(true)
+        const save = parseSave(JSON.parse(JSON.stringify(toSave(story, runtime.exportState(), '2026-12-19T00:00:00.000Z'))))
+        const resumed = new StoryRuntime(story)
+
+        expect(save?.stage.partyAtTop).toBe(true)
+        resumed.restoreState(stateFromSave(story, required(save), () => 0))
+        expect(resumed.snapshot.stage.partyAtTop).toBe(true)
+        playedTo(runtime, 'Wren alone.')
+        expect(runtime.snapshot.stage.party).toHaveLength(1)
+        expect(runtime.snapshot.stage.partyAtTop).toBe(true)
+        playedTo(runtime, 'Along the bottom.')
+        expect(runtime.snapshot.stage.partyAtTop).toBe(false)
+        expect(parseSave({ ...JSON.parse(JSON.stringify(required(save))), stage: { ...required(save).stage, partyAtTop: 'yes' } })).toBeNull()
+    })
+
     it('warn when aimed at a character the story never brings on stage nor into the party', () => {
         expect(problemsOf(['[party: Bryn]', '[shake: Bryn]', '[shake: Brynn]', '[overlay: Sparkles on Wisp]', 'Text.'])).toEqual([
             ['warning', 'aimedAtNewCharacter', 'Brynn'],

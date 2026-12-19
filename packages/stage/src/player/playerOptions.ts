@@ -35,8 +35,8 @@ export interface PlayerScreenParts {
     textBox: () => HTMLElement | undefined
     quickMenu: () => HTMLElement | undefined
     stageLayers: () => { animate: (target: StageEffectTarget, animation: StageAnimation) => void } | null
-    /** The party's cards, whose member an effect aimed at its character moves too. */
-    partyRow: () => { animate: (characterId: string, animation: StageAnimation) => void } | null
+    /** The party's cards, whose member an effect aimed at its character moves too, and whose row the layout makes room for. */
+    partyRow: () => { animate: (characterId: string, animation: StageAnimation) => void; element: () => HTMLElement | undefined } | null
     endScreen: () => { focusQuestion: () => void; focusAsker: () => void } | null
 }
 

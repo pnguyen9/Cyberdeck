@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { ref } from 'vue'
+import type { PartyPlace } from '../src/player/partyCards'
 import { usePlayerLayout } from '../src/player/usePlayerLayout'
 import type { PlayerSettings } from '../src/settings/playerSettings'
 import { inScope, stopScopes } from './effectScopes'
@@ -13,13 +14,15 @@ function layoutOver() {
         isMenuFolded: boolean
         hasGauges: boolean
         grid: { columns: number; rows: number } | null
-    }>({ interfaceScale: 1, textScale: 1, isChoiceBelow: false, isMenuFolded: false, hasGauges: false, grid: null })
+        partyPlace: PartyPlace | null
+    }>({ interfaceScale: 1, textScale: 1, isChoiceBelow: false, isMenuFolded: false, hasGauges: false, grid: null, partyPlace: null })
     const layout = inScope(() => usePlayerLayout({
         settings: () => shown.value,
         isChoiceBelow: () => shown.value.isChoiceBelow,
         isMenuFolded: () => shown.value.isMenuFolded,
         hasGauges: () => shown.value.hasGauges,
         grid: () => shown.value.grid,
+        partyPlace: () => shown.value.partyPlace,
     }))
 
     return { layout, shown }
@@ -76,5 +79,25 @@ describe('the player\'s layout', () => {
         expect(layout.gridArea.value).toEqual({ width: 1376, top: 40, height: 706 })
         shown.value = { ...shown.value, grid: { columns: 8, rows: 1 } }
         expect(layout.gridArea.value).toEqual({ width: 1664, top: 160, height: 586 })
+    })
+
+    it('makes room for the party\'s row where it stands: the text box and the menu above it, the gauges and a grid under it', () => {
+        const { layout, shown } = layoutOver()
+
+        layout.measurePartyRow(110)
+        expect(layout.partyRoom.value).toEqual({ above: 0, below: 0, underView: 0 })
+        shown.value = { ...shown.value, partyPlace: 'bottom' }
+        expect(layout.partyRoom.value).toEqual({ above: 0, below: 126, underView: 0 })
+        expect(layout.quickMenuBottom.value).toBe(310 + 126)
+        layout.measureTextBox(300)
+        expect(layout.quickMenuBottom.value).toBe(374 + 126)
+        shown.value = { ...shown.value, partyPlace: 'top' }
+        expect(layout.partyRoom.value).toEqual({ above: 126, below: 0, underView: 0 })
+        expect(layout.quickMenuBottom.value).toBe(374)
+        expect(layout.gridArea.value.top).toBe(126 + 40)
+        shown.value = { ...shown.value, partyPlace: 'underView' }
+        expect(layout.partyRoom.value).toEqual({ above: 0, below: 0, underView: 126 })
+        layout.measurePartyRow(null)
+        expect(layout.partyRoom.value).toEqual({ above: 0, below: 0, underView: 0 })
     })
 })

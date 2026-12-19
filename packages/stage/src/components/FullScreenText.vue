@@ -67,7 +67,7 @@ useDialogFocus(() => fullText.value)
   position: absolute;
   inset: 0;
   box-sizing: border-box;
-  padding: 70px 260px 150px;
+  padding: calc(70px + var(--party-above, 0px)) 260px calc(150px + var(--party-below, 0px));
   background: rgb(5 7 12 / 0.82);
   /* The line height in pixels, inherited as such: a larger style keeps the lines where they are. */
   font: calc(34px * var(--text-scale, 1)) / calc(49px * var(--text-scale, 1)) Gelasio, Georgia, serif;
@@ -108,7 +108,7 @@ useDialogFocus(() => fullText.value)
 .continue-mark {
   position: absolute;
   right: 120px;
-  bottom: 80px;
+  bottom: calc(80px + var(--party-below, 0px));
   font-size: 28px;
   color: rgb(120 220 255 / 0.8);
   animation: blink 1s steps(2, start) infinite;

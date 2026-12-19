@@ -107,13 +107,14 @@ function keepCorner(place: GaugePlace, element: unknown) {
   --menu-top: var(--quick-menu-top, 357px);
 }
 
+/* Under the party's row when it runs along the top edge. */
 .top-left {
-  top: var(--gauge-top);
+  top: calc(var(--gauge-top) + var(--party-above, 0px));
   left: var(--gauge-side);
 }
 
 .top-right {
-  top: var(--gauge-top);
+  top: calc(var(--gauge-top) + var(--party-above, 0px));
   right: var(--gauge-side);
 }
 
@@ -123,7 +124,7 @@ function keepCorner(place: GaugePlace, element: unknown) {
  * shadows show past the cut, which each half leaves room for.
  */
 .shares-side {
-  max-height: calc((100% - var(--gauge-top) - var(--menu-top) - var(--gauge-above-menu) - 14px) / 2 - 24px);
+  max-height: calc((100% - var(--gauge-top) - var(--party-above, 0px) - var(--menu-top) - var(--gauge-above-menu) - 14px) / 2 - 24px);
   overflow: clip;
   overflow-clip-margin: 24px;
 }

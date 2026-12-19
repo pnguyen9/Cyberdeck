@@ -16,7 +16,7 @@ import { usePlayerControls, type PlayerControls } from './usePlayerControls'
 import { usePlayerGame, type PlayerGame } from './usePlayerGame'
 import { usePlayerLayout } from './usePlayerLayout'
 import { useShownParts } from './useShownParts'
-import { partyCards } from './partyCards'
+import { partyCards, partyPlace, type PartyPlace } from './partyCards'
 
 /** Less motion, as the settings or the system ask for it, given to every picture below. */
 function usePlayerLessMotion(settings: PlayerOptions['settings']) {
@@ -31,7 +31,7 @@ function usePlayerLessMotion(settings: PlayerOptions['settings']) {
  * Where the player's parts stand on the stage, from the settings, what shows and the measured sizes
  * of the text box and the menu, and how much the stage is scaled.
  */
-function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: PlayerControls) {
+function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: PlayerControls, shownPartyPlace: () => PartyPlace | null) {
     const { settings, parts } = options
     const layout = usePlayerLayout({
         settings: () => settings.value,
@@ -39,17 +39,20 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
         isMenuFolded: () => controls.menuFolding.isMenuFolded.value,
         hasGauges: () => game.gauges.value.length > 0,
         grid: () => game.grid.value?.grid ?? null,
+        partyPlace: shownPartyPlace,
     })
     const textBoxSize = useObservedSize(parts.textBox)
     const quickMenuSize = useObservedSize(parts.quickMenu)
+    const partyRowSize = useObservedSize(() => parts.partyRow()?.element())
 
     watch(textBoxSize, size => layout.measureTextBox(size?.height ?? null))
     watch(quickMenuSize, size => layout.measureQuickMenu(size?.height ?? null))
+    watch(partyRowSize, size => layout.measurePartyRow(size?.height ?? null))
     return { layout, scale: useStageScale(parts.viewport) }
 }
 
 /** Which of the player's parts show over the stage, from the game, the panels and the layout. */
-function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlayerLayout>) {
+function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlayerLayout>, shownPartyPlace: () => PartyPlace | null) {
     const { playback, panels, screen } = game
 
     return useShownParts({
@@ -67,6 +70,7 @@ function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlay
         askedField: () => game.askedField.value,
         gauges: () => game.gauges.value,
         party: () => partyCards(playback.snapshot.value.stage, game.gauges.value, game.session.catalog, game.messages.value.player),
+        partyPlace: shownPartyPlace,
         menuRight: () => layout.menuRight.value,
         quickMenuBottom: () => layout.quickMenuBottom.value,
     })
@@ -83,8 +87,10 @@ export function usePlayer(options: PlayerOptions) {
     const game = usePlayerGame(options, surroundings, usePictureSurroundings(), () => controls.input, () => lessMotion.value)
     const fullscreen = useFullscreen(() => game.showNotice(game.messages.value.player.fullscreenUnavailable))
     const controls = usePlayerControls(options, surroundings, game, fullscreen)
-    const { layout, scale } = usePlayerFrame(options, game, controls)
-    const shown = usePlayerShownParts(game, layout)
+    const isViewFramed = () => game.walk.shownScenes.value.length > 0 || game.street.building.value !== null
+    const shownPartyPlace = computed(() => game.playback.isHudShown.value ? partyPlace(game.playback.snapshot.value.stage, isViewFramed()) : null)
+    const { layout, scale } = usePlayerFrame(options, game, controls, () => shownPartyPlace.value)
+    const shown = usePlayerShownParts(game, layout, () => shownPartyPlace.value)
 
     onMounted(game.session.start)
     return { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler: surroundings.scheduler, escapeKey: useKeyName('Escape') }

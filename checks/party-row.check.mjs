@@ -1,11 +1,17 @@
-// The fight pieces in the preview: `[party: …]` draws the party's cards in a row along the bottom of the stage, each
-// with its name, its picture or its initial, and the gauges standing on it, `[gauge: … on Bryn]`, while a gauge of
-// its own stays in its corner; a frame drawn around a character on the stage and on a card; `[sort]` orders the turns
-// by speed; a shake and a flash aimed at one member move its card alone, never the scene; a save and a load keep the
-// row; `[party: none]` takes it away.
-import { createProjectWithStory, pause, shownStep } from './harness.mjs'
+// The fight pieces in the preview: `[party: …]` draws the party's cards in a row along the bottom edge of the stage,
+// under the text box and the menu, each with its name, its picture or its initial, and the gauges standing on it,
+// `[gauge: … on Bryn]`, while a gauge of its own stays in its corner; a frame drawn around a character on the stage
+// and on a card; `[sort]` orders the turns by speed; a shake and a flash aimed at one member move its card alone,
+// never the scene; a save and a load keep the row; `[party: none]` takes it away. `at the top` runs the row along the
+// top edge, the gauges under it; in a walk, the row stands under the framed view, above the menu and the message box.
+import { advanceUntil, createProjectWithStory, pause, shownStep } from './harness.mjs'
 
-const STORY = `[list: Names = Bryn | Ash | Wren]
+const STORY = `[dungeon: Hall]
+# # # # # #
+# S . . . #
+# # # # # #
+[end]
+[list: Names = Bryn | Ash | Wren]
 [list: Speed = 4 | 7 | 5]
 [list: Turns]
 [counter: Bryn HP = 24]
@@ -27,7 +33,70 @@ A wisp drifts out of the dark. First to act: {Names First}.
 [shake: strong Bryn] [flash: red on Bryn]
 The wisp strikes Bryn.
 [party: none]
-The party rests.`
+The party rests.
+[party: Bryn, Ash, Wren at the top]
+The party sets off.
+[party: Bryn, Ash, Wren]
+[exit: Wisp]
+Down into the hall.
+[walk: Hall from S facing east]`
+
+/** Where the row stands, against the stage's edges, the text box and the menu. */
+const rowPlace = page => page.evaluate(`(() => {
+    const box = selector => document.querySelector('.viewport ' + selector)?.getBoundingClientRect() ?? null
+    const row = box('.party')
+    const screen = box('.screen')
+    const text = box('.textbox')
+    const menu = box('.quick-menu')
+    const edge = screen.height * 0.05
+    return {
+      alongBottom: screen.bottom - row.bottom < edge,
+      alongTop: row.top - screen.top < edge,
+      underTextBox: text === null || row.top >= text.bottom - 1,
+      underMenu: row.top >= menu.bottom - 1,
+    }
+  })()`)
+
+/** Whether the row keeps within the stage, clear of the text box, the menu, the gauges and a walk's view, box and buttons. */
+const rowIsClear = page => page.evaluate(`(() => {
+    const box = element => element.getBoundingClientRect()
+    const row = box(document.querySelector('.viewport .party'))
+    const screen = box(document.querySelector('.viewport .screen'))
+    const others = [...document.querySelectorAll(
+      '.viewport :is(.textbox, .quick-menu, .gauges .corner, .walk-frame, .walk-message, .walk-pad)'
+    )].map(box)
+    const overlaps = other => row.left < other.right - 1 && other.left < row.right - 1 && row.top < other.bottom - 1 && other.top < row.bottom - 1
+    const within = row.left >= screen.left - 1 && row.right <= screen.right + 1 && row.top >= screen.top - 1 && row.bottom <= screen.bottom + 1
+    return within && others.length > 1 && !others.some(overlaps)
+  })()`)
+
+/** Sets the interface's size in the Settings panel's Accessibility category. */
+async function chooseInterfaceSize(page, size) {
+    await page.press('o')
+    await page.evaluate(
+        `[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`,
+    )
+    await pause(100)
+    await page.evaluate(`[...document.querySelectorAll('.overlay [aria-label="Interface size"] .choice-button')]
+    .find(button => button.textContent.trim() === ${JSON.stringify(size)})
+    .click()`)
+    await pause(150)
+    await page.press('Escape')
+    await pause(400)
+}
+
+/** The row stays clear of the rest with the interface drawn half as large again, and on a phone held upright. */
+async function staysClear(page, where, screenshot) {
+    page.check(`${where}, the row covers nothing`, await rowIsClear(page), true)
+    await chooseInterfaceSize(page, '150%')
+    page.check(`${where}, the row covers nothing with the interface at 150 %`, await rowIsClear(page), true)
+    await page.screenshot(`${screenshot}-150`)
+    await page.setViewport(390, 844, 2)
+    await pause(400)
+    page.check(`${where}, the row covers nothing on a phone held upright`, await rowIsClear(page), true)
+    await page.resetViewport()
+    await chooseInterfaceSize(page, '100%')
+}
 
 const cards = page => page.evaluate(`[...document.querySelectorAll('.viewport .party .card')].map(card => ({
   name: card.querySelector('.plate').textContent.trim(),
@@ -55,13 +124,14 @@ export default async function check(page, { url }) {
     )
     page.check('the character on the stage wears its frame', await page.evaluate(`document.querySelectorAll('.viewport .character .frame').length`), 1)
     page.check('the turns are sorted by speed, the quickest first', await shownStep(page), 'A wisp drifts out of the dark. First to act: Ash.')
-    page.check('the row stands along the bottom of the stage, above the menu', await page.evaluate(`(() => {
-    const row = document.querySelector('.viewport .party').getBoundingClientRect()
-    const menu = document.querySelector('.viewport .quick-menu').getBoundingClientRect()
-    const viewport = document.querySelector('.viewport .screen').getBoundingClientRect()
-    return row.bottom <= menu.top + 1 && row.top > viewport.top + viewport.height * 0.3
-  })()`), true)
+    page.check('the row runs along the bottom edge, under the text box and the menu, covering neither', await rowPlace(page), {
+        alongBottom: true,
+        alongTop: false,
+        underTextBox: true,
+        underMenu: true,
+    })
     await page.screenshot('party-row')
+    await staysClear(page, 'along the bottom', 'party-row')
 
     // Every animation the player starts is noted: the element it moves, and how long it lasts.
     await page.evaluate(`(() => {
@@ -96,4 +166,46 @@ export default async function check(page, { url }) {
     await page.evaluate(`[...document.querySelectorAll('.slot')].find(slot => slot.textContent.includes('Slot 1')).click()`)
     await pause(900)
     page.check('a save keeps the row, as it stood', (await cards(page)).map(card => card.name), ['Bryn', 'Ash', 'Wren'])
+    await atTheTop(page)
+    await underTheView(page)
+}
+
+/** `at the top`: the row runs along the top edge, the gauge of the corner under it, the text box and the menu clear. */
+async function atTheTop(page) {
+    await advanceUntil(page, step => step === 'The party sets off.')
+    await pause(900)
+    page.check('at the top, the row runs along the top edge, the text box and the menu clear', await rowPlace(page), {
+        alongBottom: false,
+        alongTop: true,
+        underTextBox: false,
+        underMenu: false,
+    })
+    page.check('at the top, the gauge of the corner stands under the row', await page.evaluate(`(() => {
+    const row = document.querySelector('.viewport .party').getBoundingClientRect()
+    const gauge = document.querySelector('.viewport .gauges .gauge').getBoundingClientRect()
+    const text = document.querySelector('.viewport .textbox').getBoundingClientRect()
+    return gauge.top >= row.bottom && text.top >= row.bottom
+  })()`), true)
+    await page.screenshot('party-row-top')
+    await staysClear(page, 'at the top', 'party-row-top')
+}
+
+/** In a walk, the row stands between the framed view and the menu over the message box, never over the view. */
+async function underTheView(page) {
+    await advanceUntil(page, step => step === 'Down into the hall.')
+    await advanceUntil(page, step => step !== 'Down into the hall.')
+    await page.waitFor('.viewport .walk-frame')
+    await pause(900)
+    page.check('in a walk, the row stands under the framed view, above the menu and the message box', await page.evaluate(`(() => {
+    const box = selector => document.querySelector('.viewport ' + selector).getBoundingClientRect()
+    const row = box('.party')
+    const frame = box('.walk-frame')
+    const menu = box('.quick-menu')
+    const message = box('.walk-message')
+    const pad = box('.walk-pad')
+    const apart = (one, other) => one.right <= other.left || other.right <= one.left || one.bottom <= other.top || other.bottom <= one.top
+    return [row.top >= frame.bottom, row.bottom <= menu.top + 1, row.bottom <= message.top, apart(row, pad)]
+  })()`), [true, true, true, true])
+    await page.screenshot('party-row-walk')
+    await staysClear(page, 'in a walk', 'party-row-walk')
 }

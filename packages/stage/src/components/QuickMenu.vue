@@ -193,9 +193,9 @@ watch(() => props.isFolded, isFolded => {
   gap: 16px;
 }
 
-/* Under full-screen text, the menu goes to the bottom edge. */
+/* Under full-screen text, the menu goes to the bottom edge, above the party's row when it runs along it. */
 .quick-menu.low {
-  bottom: 48px;
+  bottom: calc(48px + var(--party-below, 0px));
 }
 
 .menu-buttons {

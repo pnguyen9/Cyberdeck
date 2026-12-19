@@ -98,10 +98,10 @@ const { menuFolding } = controls
 const { isMenuFolded, running } = menuFolding
 const { bindings, isMapOffered, isRoutesMapOffered, isJournalOffered, backlogLines, gestures, settingsScope, selectedOptionIndex } = controls
 const { isFullscreen } = fullscreen
-const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea } = layout
+const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea, partyRoom } = layout
 const {
-    gauges, party, fullScreenText, page, codePage, gridCaption, choice, isStreetShown, grid, askedField, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle,
-    isEndShown,
+    gauges, party, partyPlace, fullScreenText, page, codePage, gridCaption, choice, isStreetShown, grid, askedField, isQuickMenuMounted, isQuickMenuLow,
+    quickMenuStyle, isEndShown,
 } = shown
 </script>
 
@@ -122,6 +122,9 @@ const {
                 '--quick-menu-top': `${quickMenuTop}px`,
                 '--quick-menu-top-left': `${quickMenuTopLeft}px`,
                 '--box-width': `${boxWidth}px`,
+                '--party-above': `${partyRoom.above}px`,
+                '--party-below': `${partyRoom.below}px`,
+                '--party-under-view': `${partyRoom.underView}px`,
             }"
             @click="gestures.onClick"
             @contextmenu="gestures.onContextMenu"
@@ -258,6 +261,7 @@ const {
                 v-if="party.length > 0"
                 ref="partyRow"
                 :cards="party"
+                :place="partyPlace"
             />
             <StreetView
                 v-if="isStreetShown"

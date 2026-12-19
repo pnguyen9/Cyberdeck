@@ -19,6 +19,8 @@ export interface SavedLayers {
 /** The party's cards and the pictures laid on characters, as a save writes them. Since 3.13. */
 export interface SavedCharacterLayers {
     party?: SavedPicture[]
+    /** The party's row runs along the top edge, `[party: … at the top]`. */
+    partyAtTop?: true
     /** Character name → its frame and overlay. */
     layers?: Record<string, SavedLayers>
 }
@@ -44,7 +46,7 @@ function savedLayers(project: ProjectDocument, layers: CharacterLayers): SavedLa
 }
 
 /** The party and the layers of a stage, by names, each left out when there is none. Characters missing from the story are left out. */
-export function savedCharacterLayers(project: ProjectDocument, stage: Pick<StageState, 'party' | 'layers'>): SavedCharacterLayers {
+export function savedCharacterLayers(project: ProjectDocument, stage: Pick<StageState, 'party' | 'partyAtTop' | 'layers'>): SavedCharacterLayers {
     const party = stage.party.flatMap(member => pictureNames(project, member) ?? [])
     const layers = Object.entries(stage.layers).flatMap(([characterId, onCharacter]) => {
         const name = project.characters.find(candidate => candidate.id === characterId)?.name
@@ -55,6 +57,7 @@ export function savedCharacterLayers(project: ProjectDocument, stage: Pick<Stage
 
     return {
         ...(party.length === 0 ? {} : { party }),
+        ...(party.length > 0 && stage.partyAtTop ? { partyAtTop: true as const } : {}),
         ...(layers.length === 0 ? {} : { layers: Object.fromEntries(layers) }),
     }
 }
@@ -67,7 +70,10 @@ function pictureFromSave(project: ProjectDocument, saved: SavedPicture): Charact
 }
 
 /** The party and the layers a save holds, through their names: those missing from the story are left out. */
-export function characterLayersFromSave(project: ProjectDocument, saved: SavedCharacterLayers): Pick<StageState, 'party' | 'layers'> {
+export function characterLayersFromSave(
+    project: ProjectDocument,
+    saved: SavedCharacterLayers,
+): Pick<StageState, 'party' | 'partyAtTop' | 'layers'> {
     const layers: Record<string, CharacterLayers> = {}
 
     for (const [name, savedOnCharacter] of Object.entries(saved.layers ?? {})) {
@@ -82,7 +88,11 @@ export function characterLayersFromSave(project: ProjectDocument, saved: SavedCh
             }
         }
     }
-    return { party: (saved.party ?? []).flatMap(member => pictureFromSave(project, member) ?? []), layers: layers satisfies LayersByCharacter }
+    return {
+        party: (saved.party ?? []).flatMap(member => pictureFromSave(project, member) ?? []),
+        partyAtTop: saved.partyAtTop === true,
+        layers: layers satisfies LayersByCharacter,
+    }
 }
 
 function isSavedPicture(picture: unknown): boolean {
@@ -98,9 +108,10 @@ function isSavedLayers(layers: unknown): boolean {
 
 /** Whether a saved stage's party and layers are as a save writes them. */
 export function isSavedCharacterLayers(stage: Record<string, unknown>): boolean {
-    const { party, layers } = stage
+    const { party, partyAtTop, layers } = stage
 
-    return (party === undefined || (Array.isArray(party) && party.length <= MAXIMUM_SAVED_ENTRIES && party.every(isSavedPicture)))
+    return (partyAtTop === undefined || partyAtTop === true)
+        && (party === undefined || (Array.isArray(party) && party.length <= MAXIMUM_SAVED_ENTRIES && party.every(isSavedPicture)))
         && (layers === undefined || (isRecord(layers) && Object.keys(layers).length <= MAXIMUM_SAVED_ENTRIES
             && Object.values(layers).every(isSavedLayers)))
 }

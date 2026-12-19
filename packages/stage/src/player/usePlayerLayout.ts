@@ -3,6 +3,7 @@ import { drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
 import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../shared/textboxLayout'
 import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
 import { gridTileSize, type GridShape } from './gridLayout'
+import type { PartyPlace } from './partyCards'
 
 /**
  * The menu stays above the text box, which grows when the player chooses larger text. Without a text
@@ -16,6 +17,8 @@ const TEXT_BOX_MARGIN = { bottom: 48, aboveMenu: 26 }
 const GRID_MARGIN = { top: 40, around: 24 }
 /** The least height a grid is given, however crowded the stage. */
 const GRID_MINIMUM_HEIGHT = 120
+/** Between the party's row and the stage's edge it runs along, or the framed view it stands under. */
+const PARTY_ROW_MARGIN = 16
 
 export interface PlayerLayoutDependencies {
     settings: () => Pick<PlayerSettings, 'interfaceScale' | 'textScale'>
@@ -25,6 +28,19 @@ export interface PlayerLayoutDependencies {
     hasGauges: () => boolean
     /** The columns and rows of the grid shown, and whether its tiles touch. Null when no grid is. */
     grid: () => GridShape | null
+    /** Where the party's row stands, null while none shows. */
+    partyPlace: () => PartyPlace | null
+}
+
+/**
+ * The room the party's row takes from the other parts, in the interface's pixels: along the top edge, which the
+ * gauges, the notices and the options stand under; along the bottom edge, which the text box, the menu and a choice
+ * drawn below stand above; or under a framed view, which the view and its buttons stand above. 0 where it is not.
+ */
+export interface PartyRoom {
+    above: number
+    below: number
+    underView: number
 }
 
 /** A rectangle of the interface's stage, from its top edge. */
@@ -62,12 +78,22 @@ export interface PlayerLayout {
      * them, whichever draws its tiles larger.
      */
     readonly gridArea: ComputedRef<GridArea>
+    readonly partyRoom: ComputedRef<PartyRoom>
     /** The text box's height as drawn. Null while no text box is shown. */
     measureTextBox: (height: number | null) => void
     /** The menu's height as drawn. Null while it is not shown. */
     measureQuickMenu: (height: number | null) => void
     /** The size of each gauge stack shown, as they measure it. */
     measureGauges: (sizes: GaugeStackSizes) => void
+    /** The party's row's height as drawn. Null while it is not shown. */
+    measurePartyRow: (height: number | null) => void
+}
+
+/** The room the party's row takes where it stands. */
+function partyRoomAt(place: PartyPlace | null, rowHeight: number): PartyRoom {
+    const room = rowHeight === 0 ? 0 : rowHeight + PARTY_ROW_MARGIN
+
+    return { above: place === 'top' ? room : 0, below: place === 'bottom' ? room : 0, underView: place === 'underView' ? room : 0 }
 }
 
 /** Where the player's text box, menu, gauges and grid stand on the stage, from what they measure. */
@@ -75,11 +101,13 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
     const textBoxTop = ref<number | null>(null)
     const quickMenuHeight = ref(0)
     const gaugeStackSizes = ref<GaugeStackSizes>({})
+    const partyRowHeight = ref(0)
+    const partyRoom = computed(() => partyRoomAt(dependencies.partyPlace(), partyRowHeight.value))
 
     const interfaceScale = computed(() => dependencies.settings().interfaceScale)
     const interfaceStage = computed(() => ({ width: STAGE_WIDTH / interfaceScale.value, height: STAGE_HEIGHT / interfaceScale.value }))
     const boxWidth = computed(() => textboxWidth(interfaceStage.value.width))
-    const quickMenuBottom = computed(() => Math.max(
+    const quickMenuBottom = computed(() => partyRoom.value.below + Math.max(
         dependencies.isChoiceBelow() ? QUICK_MENU_BOTTOM : QUICK_MENU_BOTTOM / interfaceScale.value,
         textBoxTop.value ?? 0,
     ))
@@ -87,7 +115,8 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
     const quickMenuTopLeft = computed(() => dependencies.isMenuFolded() ? quickMenuBottom.value : quickMenuTop.value)
 
     /**
-     * How far the gauges' stacks reach into the stage. The top stacks are measured from the top edge.
+     * How far the gauges' stacks reach into the stage. The top stacks are measured from the top edge, under the
+     * party's row when it runs along it.
      * The bottom stacks stand above the menu, folded or not, and are measured from the bottom edge.
      * The widest stack is measured from its side. Where no stack stands, 0.
      */
@@ -98,7 +127,7 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
             reach.side = Math.max(reach.side, GAUGE_INSET.side + size.width)
 
             if (place.startsWith('top')) {
-                reach.top = Math.max(reach.top, GAUGE_INSET.top + size.height)
+                reach.top = Math.max(reach.top, partyRoom.value.above + GAUGE_INSET.top + size.height)
             } else {
                 const menuTop = place.endsWith('left') ? quickMenuTopLeft.value : quickMenuTop.value
 
@@ -112,8 +141,8 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
         const menuGap = quickMenuTop.value + GRID_MARGIN.around
         const full = {
             width: boxWidth.value,
-            top: GRID_MARGIN.top,
-            height: Math.max(GRID_MINIMUM_HEIGHT, interfaceStage.value.height - GRID_MARGIN.top - menuGap),
+            top: partyRoom.value.above + GRID_MARGIN.top,
+            height: Math.max(GRID_MINIMUM_HEIGHT, interfaceStage.value.height - partyRoom.value.above - GRID_MARGIN.top - menuGap),
         }
         const grid = dependencies.grid()
 
@@ -122,7 +151,7 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
         }
         const reach = gaugeReach.value
         const between = { ...full, width: Math.min(full.width, interfaceStage.value.width - 2 * (reach.side + GRID_MARGIN.around)) }
-        const top = Math.max(GRID_MARGIN.top, reach.top + GRID_MARGIN.around)
+        const top = Math.max(full.top, reach.top + GRID_MARGIN.around)
         const across = {
             ...full,
             top,
@@ -142,6 +171,7 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
         quickMenuTop,
         quickMenuTopLeft,
         gridArea,
+        partyRoom,
         measureTextBox: height => {
             textBoxTop.value = height === null ? null : TEXT_BOX_MARGIN.bottom + height + TEXT_BOX_MARGIN.aboveMenu
         },
@@ -150,6 +180,9 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
         },
         measureGauges: sizes => {
             gaugeStackSizes.value = sizes
+        },
+        measurePartyRow: height => {
+            partyRowHeight.value = height ?? 0
         },
     }
 }

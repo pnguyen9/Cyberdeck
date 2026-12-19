@@ -105,7 +105,7 @@ onMounted(choiceMenu.start)
 <style scoped>
 .choice-menu {
   position: absolute;
-  inset: 24px 0 calc(var(--quick-menu-top, 357px) + 3px);
+  inset: calc(24px + var(--party-above, 0px)) 0 calc(var(--quick-menu-top, 357px) + 3px);
   /* The options keep within the stage however large the interface is drawn: `cqw` is the menu's width. */
   container-type: inline-size;
   /* One column as wide as the widest option, so that all of them share its width. */
@@ -163,10 +163,10 @@ onMounted(choiceMenu.start)
  * place scroll from the first, none out of reach.
  */
 .choice-menu.below {
-  inset: auto 0 48px;
+  inset: auto 0 calc(48px + var(--party-below, 0px));
   left: 50%;
   width: var(--box-width);
-  max-height: calc(var(--quick-menu-bottom, 310px) - 64px);
+  max-height: calc(var(--quick-menu-bottom, 310px) - var(--party-below, 0px) - 64px);
   transform: translateX(-50%);
   display: flex;
   flex-wrap: wrap;

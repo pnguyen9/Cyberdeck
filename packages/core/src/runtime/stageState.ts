@@ -117,6 +117,8 @@ export interface StageState {
     gauges: readonly GaugeOnStage[]
     /** The party's cards, `[party]`, in order: each member and the picture its card shows. Since 3.13. */
     party: readonly CharacterPicture[]
+    /** The party's row runs along the top edge of the stage, `[party: … at the top]`, not along the bottom. Since 3.13. */
+    partyAtTop: boolean
     /** Frames and overlays laid on characters, `[frame]` and `[overlay]`, until taken away. Since 3.13. */
     layers: LayersByCharacter
 }
@@ -163,6 +165,7 @@ export const EMPTY_STAGE: StageState = {
     departures: {},
     gauges: [],
     party: [],
+    partyAtTop: false,
     layers: {},
 }
 
@@ -281,7 +284,9 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
         case 'wait':
             return stage
         default:
-            return command.type === 'party' ? { ...stage, party: command.members } : { ...stage, layers: withLayer(stage.layers, command) }
+            return command.type === 'party'
+                ? { ...stage, party: command.members, partyAtTop: command.atTop === true }
+                : { ...stage, layers: withLayer(stage.layers, command) }
     }
 }
 
