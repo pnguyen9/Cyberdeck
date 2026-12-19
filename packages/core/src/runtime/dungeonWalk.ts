@@ -59,20 +59,36 @@ export function turnedFacing(facing: WalkFacing, toRight: boolean): WalkFacing {
     return WALK_FACINGS[(WALK_FACINGS.indexOf(facing) + (toRight ? 1 : count - 1)) % count] ?? facing
 }
 
-/** The first square the party may stand on, reading the map row by row: where a walk with nowhere to resume starts. */
-function firstOpenSquare(dungeon: StoredDungeon): SquarePlace {
+/** The squares the party may stand on, reading the map row by row. */
+function openSquares(dungeon: StoredDungeon): SquarePlace[] {
     const marks = marksByLetter(dungeon)
 
-    for (const [rowIndex, row] of dungeon.rows.entries()) {
-        for (let columnIndex = 0; columnIndex < row.length; columnIndex++) {
-            const place = { column: columnIndex + 1, row: rowIndex + 1 }
+    return dungeon.rows.flatMap((row, rowIndex) => Array.from(row, (_, columnIndex) => ({ column: columnIndex + 1, row: rowIndex + 1 })))
+        .filter(place => dungeonSquare(dungeon, place, marks).kind === 'floor')
+}
 
-            if (dungeonSquare(dungeon, place, marks).kind === 'floor') {
-                return place
-            }
-        }
-    }
-    return { column: 1, row: 1 }
+/** The first square the party may stand on, reading the map row by row: where a walk with nowhere to resume starts. */
+function firstOpenSquare(dungeon: StoredDungeon): SquarePlace {
+    return openSquares(dungeon)[0] ?? { column: 1, row: 1 }
+}
+
+/**
+ * The square nearest a place that the party may stand on, counting steps along rows and columns, the first in reading
+ * order among equals: the place itself when open. A save's square that the map, drawn again since, turned to rock
+ * or pushed off its edge moves there.
+ */
+export function nearestOpenSquare(dungeon: StoredDungeon, place: SquarePlace): SquarePlace {
+    const stepsTo = (square: SquarePlace) => Math.abs(square.column - place.column) + Math.abs(square.row - place.row)
+
+    return openSquares(dungeon).reduce<SquarePlace | null>(
+        (nearest, square) => nearest === null || stepsTo(square) < stepsTo(nearest) ? square : nearest,
+        null,
+    ) ?? place
+}
+
+/** How many squares wide a dungeon's map is, which the seen squares are counted along. */
+export function mapColumns(dungeon: StoredDungeon): number {
+    return dungeon.rows[0]?.length ?? 0
 }
 
 /**
@@ -274,7 +290,7 @@ function withArrival(dungeon: StoredDungeon, state: DungeonWalkState, sight: num
  */
 export function withSightSeen(dungeon: StoredDungeon, state: DungeonWalkState, sight: number): DungeonWalkState {
     const marks = marksByLetter(dungeon)
-    const columns = dungeon.rows[0]?.length ?? 0
+    const columns = mapColumns(dungeon)
     const seen: SquarePlace[] = []
 
     for (let distance = 0; distance <= sight; distance++) {
@@ -319,6 +335,34 @@ export function withSquaresSeen(seen: string, indices: readonly number[]): strin
         digits[at] = (digits[at] ?? 0) | (1 << (index % SQUARES_PER_DIGIT))
     }
     return digits.map(digit => SEEN_DIGITS.charAt(digit)).join('')
+}
+
+/** The indices of the squares a seen text holds, row by row from 0. */
+function seenIndices(seen: string): number[] {
+    return Array.from(seen).flatMap((character, digitIndex) => {
+        const digit = Math.max(0, SEEN_DIGITS.indexOf(character))
+
+        return Array.from({ length: SQUARES_PER_DIGIT }, (_, bit) => bit)
+            .filter(bit => (digit & (1 << bit)) !== 0)
+            .map(bit => digitIndex * SQUARES_PER_DIGIT + bit)
+    })
+}
+
+/**
+ * A seen text counted on a map `fromColumns` wide, holding the same squares, by row and column, on a map `toColumns`
+ * wide: squares past the new edge are left out.
+ */
+export function seenOnWidth(seen: string, fromColumns: number, toColumns: number): string {
+    if (fromColumns === toColumns) {
+        return seen
+    }
+    const indices = seenIndices(seen).flatMap(index => {
+        const column = index % fromColumns
+
+        return column < toColumns ? [Math.floor(index / fromColumns) * toColumns + column] : []
+    })
+
+    return withSquaresSeen('', indices)
 }
 
 /** Whether a text is one `withSquaresSeen` writes, as a save may hold it. */

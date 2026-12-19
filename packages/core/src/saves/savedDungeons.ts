@@ -1,7 +1,7 @@
 import { dungeonsOf, isMarkLetter, squarePlaceText, type SquarePlace } from '../format/dungeons'
 import { normalizeName } from '../format/names'
 import { WALK_FACINGS, type ProjectDocument, type WalkFacing } from '../format/storyFormat'
-import { isSeenText, type DungeonStates, type DungeonWalkState } from '../runtime/dungeonWalk'
+import { isSeenText, mapColumns, nearestOpenSquare, seenOnWidth, type DungeonStates, type DungeonWalkState } from '../runtime/dungeonWalk'
 import { isRecord, isString } from '../shared/jsonValues'
 import { isOneOf } from '../shared/isOneOf'
 
@@ -11,6 +11,8 @@ export interface SavedDungeon {
     facing: WalkFacing
     /** The squares seen, as the walk writes them. */
     seen: string
+    /** How many squares wide the map was, which `seen` is counted along: a map drawn wider or narrower since keeps them in place. */
+    columns?: number
     played?: string[]
     opened?: string[]
     /** The walk the party is in, by identifier, while it is in the dungeon. */
@@ -36,6 +38,7 @@ export function savedDungeons(project: ProjectDocument, states: DungeonStates): 
             square: squarePlaceText(state.square),
             facing: state.facing,
             seen: state.seen,
+            columns: mapColumns(dungeon),
             ...(state.played === undefined ? {} : { played: [...state.played] }),
             ...(state.opened === undefined ? {} : { opened: [...state.opened] }),
             ...(state.walkId === undefined ? {} : { walk: state.walkId }),
@@ -45,14 +48,22 @@ export function savedDungeons(project: ProjectDocument, states: DungeonStates): 
     }))
 }
 
-/** The dungeons of a save, by identifier, read through their names: those the story no longer has are left out. */
+/**
+ * The dungeons of a save, by identifier, read through their names: those the story no longer has are left out. On a
+ * map drawn again since, the party moves to the open square nearest the one saved if that one is open no more, and
+ * the squares seen keep their places if the map's width changed.
+ */
 export function dungeonStatesFromSave(project: ProjectDocument, saved: Readonly<Record<string, SavedDungeon>>): DungeonStates {
     return Object.fromEntries(Object.entries(saved).flatMap(([name, dungeon]) => {
         const stored = dungeonsOf(project).find(candidate => normalizeName(candidate.name) === normalizeName(name))
+
+        if (stored === undefined) {
+            return []
+        }
         const state: DungeonWalkState = {
-            square: squarePlaceOf(dungeon.square),
+            square: nearestOpenSquare(stored, squarePlaceOf(dungeon.square)),
             facing: dungeon.facing,
-            seen: dungeon.seen,
+            seen: dungeon.columns === undefined ? dungeon.seen : seenOnWidth(dungeon.seen, dungeon.columns, mapColumns(stored)),
             ...(dungeon.played === undefined ? {} : { played: dungeon.played }),
             ...(dungeon.opened === undefined ? {} : { opened: dungeon.opened }),
             ...(dungeon.walk === undefined ? {} : { walkId: dungeon.walk }),
@@ -60,8 +71,13 @@ export function dungeonStatesFromSave(project: ProjectDocument, saved: Readonly<
             ...(dungeon.said === undefined ? {} : { said: dungeon.said }),
         }
 
-        return stored === undefined ? [] : [[stored.id, state] as const]
+        return [[stored.id, state] as const]
     }))
+}
+
+/** Whether a value is a map's width as a save writes it. */
+function isColumnCount(value: unknown): boolean {
+    return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= MAXIMUM_SAVED_SQUARES
 }
 
 function squarePlaceOf(text: string): SquarePlace {
@@ -79,6 +95,7 @@ export function isSavedDungeons(value: unknown): boolean {
         && isString(dungeon.square) && SQUARE_TEXT.test(dungeon.square)
         && isOneOf(WALK_FACINGS, dungeon.facing)
         && isString(dungeon.seen) && dungeon.seen.length <= MAXIMUM_SAVED_SQUARES && isSeenText(dungeon.seen)
+        && (dungeon.columns === undefined || isColumnCount(dungeon.columns))
         && isSquares(dungeon.played) && isSquares(dungeon.opened)
         && (dungeon.walk === undefined || isString(dungeon.walk))
         && (dungeon.area === undefined || (isString(dungeon.area) && isMarkLetter(dungeon.area)))
