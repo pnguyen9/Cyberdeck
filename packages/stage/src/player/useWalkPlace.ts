@@ -5,8 +5,10 @@ import type { Messages } from '../i18n/messages'
 export type WalkPlaceMessages = Pick<Messages['player'], 'compassPoints' | 'walkPlace'>
 
 export interface WalkPlaceDependencies {
-    /** The dungeon walked and where the party stands, during a walk. Null at any other stop. */
+    /** The dungeon walked and where the party stands, during a walk and the scenes it plays. Null outside a walk. */
     walking: () => { dungeon: StoredDungeon; party: DungeonWalkState } | null
+    /** Whether the walk waits for a move, as against a scene it plays: back at the walk, the place is told again. */
+    isAtWalk: () => boolean
     /** The project as it is played, in the language played (`projectIn`). */
     project: () => ProjectDocument
     /** With less motion, the needle snaps to the way faced. */
@@ -80,8 +82,8 @@ export function useWalkPlace(dependencies: WalkPlaceDependencies): WalkPlace {
             needleDegrees.value = needleTurn(needleDegrees.value, faced)
         }
     }, { immediate: true, flush: 'sync' })
-    watch(() => dependencies.walking()?.party, () => {
-        const now = name.value
+    watch([() => dependencies.walking()?.party, dependencies.isAtWalk], () => {
+        const now = dependencies.isAtWalk() ? name.value : null
 
         news.value = now !== null && now !== heardName ? dependencies.messages().walkPlace({ place: now }) : ''
         heardName = now

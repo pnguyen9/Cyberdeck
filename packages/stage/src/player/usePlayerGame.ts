@@ -219,6 +219,7 @@ export function usePlayerGame(
     })
     const walkPlace = useWalkPlace({
         walking: () => walk.underWay.value,
+        isAtWalk: () => walk.walking.value !== null,
         project: () => props.story.project,
         lessMotion,
         messages: () => messages.value.player,

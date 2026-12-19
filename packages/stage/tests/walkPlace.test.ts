@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { effectScope, shallowRef, type EffectScope } from 'vue'
-import { projectIn, StoryRuntime } from '@cyberdeck/core'
+import { dungeonsOf, projectIn, StoryRuntime } from '@cyberdeck/core'
 import { messagesIn } from '../src/i18n/messages'
 import { useWalk } from '../src/player/useWalk'
 import { needleTurn, useWalkPlace } from '../src/player/useWalkPlace'
@@ -26,6 +26,20 @@ const CELLAR = [
     '[walk: Cellar from S facing east]',
 ]
 
+/** A cellar whose middle square plays a scene, a page long, as the party steps onto it. */
+const NOTED_CELLAR = [
+    '[dungeon: Cellar, named The old cellar]',
+    '# # # # #',
+    '# S C . #',
+    '# # # # #',
+    '[end]',
+    '[at C: play Note]',
+    '# Down',
+    '[walk: Cellar from S facing east]',
+    '# Scene: Note',
+    'A note pinned to the wall.',
+]
+
 const scopes: EffectScope[] = []
 
 afterEach(() => {
@@ -33,8 +47,8 @@ afterEach(() => {
 })
 
 /** The walk and its place, built as the player builds them, over a runtime at the cellar's walk. */
-function walkTheCellar(options: { lessMotion?: boolean; language?: 'en' | 'fr' } = {}) {
-    const story = storyFromText(CELLAR)
+function walkTheCellar(options: { lessMotion?: boolean; language?: 'en' | 'fr'; lines?: string[] } = {}) {
+    const story = storyFromText(options.lines ?? CELLAR)
     const runtime = new StoryRuntime(story)
     const snapshot = shallowRef(runtime.snapshot)
     const scope = effectScope()
@@ -46,7 +60,7 @@ function walkTheCellar(options: { lessMotion?: boolean; language?: 'en' | 'fr' }
     const built = scope.run(() => {
         const walk = useWalk({
             snapshot: () => snapshot.value,
-            dungeons: () => [],
+            dungeons: () => dungeonsOf(story.project),
             scheduler: createFakeTimers().scheduler,
             lessMotion: () => true,
             move: command => {
@@ -62,13 +76,17 @@ function walkTheCellar(options: { lessMotion?: boolean; language?: 'en' | 'fr' }
             messages: () => messagesIn(language).player,
         })
         const place = useWalkPlace({
-            walking: () => walk.walking.value,
+            walking: () => walk.underWay.value,
+            isAtWalk: () => walk.walking.value !== null,
             project: () => projectIn(story.project, language),
             lessMotion: () => options.lessMotion ?? false,
             messages: () => messagesIn(language).player,
         })
 
-        return { walk, place }
+        return { walk, place, next: () => {
+            runtime.next()
+            snapshot.value = runtime.snapshot
+        } }
     })
 
     if (built === undefined) {
@@ -102,6 +120,15 @@ describe('the place panel of a walk', () => {
         expect(walk.description.value).toMatch(/^You step forward\. Place: The wax store\. Facing east\./)
         walk.press('turnLeft')
         expect(walk.description.value).toMatch(/^You turn left\. Facing north\./)
+    })
+
+    it('keeps the place through a scene the walk plays, and tells it again once the walk comes back', () => {
+        const { walk, place, next } = walkTheCellar({ lines: NOTED_CELLAR })
+
+        walk.press('forward')
+        expect([walk.walking.value, place.shown.value?.name, place.news.value]).toEqual([null, 'The old cellar', ''])
+        next()
+        expect(place.news.value).toBe('Place: The old cellar.')
     })
 
     it('points the needle at the way faced, swinging the short way round, or snapping with less motion', () => {
