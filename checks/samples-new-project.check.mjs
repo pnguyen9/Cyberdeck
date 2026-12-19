@@ -19,7 +19,19 @@ export default async function check(page, { url }) {
     page.check(
         'the section lists the eleven samples with their descriptions',
         await page.evaluate(`[...document.querySelectorAll('.samples .sample')].map(card => card.querySelector('h3').textContent)`),
-        ['Sakura Week', 'Knee-Deep', 'The Candlewick Undercroft', 'Battle', 'Cellar', 'Blackjack', 'Minesweeper', 'Pairs', 'Riddles', 'Rock, paper, scissors', 'Virtual pet'],
+        [
+            'Sakura Week',
+            'Knee-Deep',
+            'The Candlewick Undercroft',
+            'Battle',
+            'Cellar',
+            'Blackjack',
+            'Minesweeper',
+            'Pairs',
+            'Riddles',
+            'Rock, paper, scissors',
+            'Virtual pet',
+        ],
     )
     page.check('and no project exists yet', await projectNames(page), [])
     await page.screenshot('samples')

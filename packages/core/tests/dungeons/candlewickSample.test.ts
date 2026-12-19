@@ -46,6 +46,7 @@ function playOn(runtime: StoryRuntime, played: Played) {
         if (played.pages.length > 400) {
             throw new Error(`The story never reaches a walk or its end: ${played.pages.slice(-10).join(' / ')}`)
         }
+
         if (step.type === 'page') {
             played.pages.push(runtime.withValues(step.page.text))
             runtime.next()
@@ -117,6 +118,7 @@ describe('the Candlewick Undercroft sample', () => {
         while (runtime.snapshot.step.type === 'page') {
             runtime.next()
         }
+
         for (const name of ['Wren HP', 'Bryn HP', 'Ilse HP']) {
             setCounter(runtime, story, name, 1)
         }

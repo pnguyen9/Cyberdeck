@@ -319,6 +319,9 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [frame: chosen on Ilse]
 [end]
 [end]
+[if: Picker > 1 and Standing is 1]
+[wait: 0.3]
+[end]
 
 # Scene: Keep action
 [if: Picker is 1]

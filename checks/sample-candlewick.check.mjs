@@ -1,10 +1,10 @@
 // The Candlewick Undercroft sample played in Datajack, along one route the seed `Math.random` pinned to 0.5 makes the
 // same each run (the sample's core test plays the same route from it). Candlewick Lane is a street of three buildings:
 // the chandlery gives the quest and a candle, the undercroft door leads down. The first floor is walked from the
-// stairs, the candle's gauge burning down with each step; its 3 × 3 room holds a wax moth, a fight in which each
-// member of the party picks a move from buttons that stay, a gold frame around the one picking, the quickest acting
-// first, the struck card shaking. The carved door asks its riddle, answered `candle`, and opens; the stairs lead to
-// the second floor, darker as the candle burns, where the Moth Mother waits in her chamber; beaten, she ends the game.
+// stairs, its views composed of the brick wall set, the party shown as cards with their health; its 3 × 3 room holds
+// a wax moth, a fight in which each member of the party picks a move from buttons that stay, a gold frame around the
+// one picking, the quickest acting first, the struck card shaking. The carved door asks its riddle, answered `candle`,
+// and opens; the stairs lead to the second floor, where the Moth Mother waits in her chamber; beaten, she ends the game.
 import { addSample, createProfile, isEnded, openGame, pause, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
@@ -22,6 +22,18 @@ const isOnStreet = page => page.evaluate(`!!document.querySelector('.viewport .s
 const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk')`)
 const isAsked = page => page.evaluate(`!!document.querySelector('.viewport #asked-code')`)
 const options = page => page.evaluate(`[...document.querySelectorAll('.viewport .option')].map(option => option.textContent.trim())`)
+/** The party's cards: name, HP numbers, whether a frame is laid on it and which overlay, held or not. */
+const cards = page => page.evaluate(`[...document.querySelectorAll('.viewport .party .card')].map(card => [
+  card.querySelector('.plate').textContent.trim(),
+  card.querySelector('.numbers')?.textContent.trim() ?? null,
+  card.querySelector('.frame') !== null,
+])`)
+const arrow = page => page.evaluate(`(() => {
+  const party = document.querySelector('.viewport .corner-map .party')
+  return party === null ? null : party.dataset.square + ' ' + party.dataset.facing
+})()`)
+const composed = page => page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child img.walk-piece').length > 0
+  && document.querySelectorAll('.viewport .walk-scene:first-child .walk-sketch').length === 0`)
 const sign = page => page.evaluate(`document.querySelector('.viewport .street .walk-scene:first-child .street-sign')?.textContent.trim() ?? null`)
 
 /** Clicks Play, the game started from it taking the seed of `Math.random` pinned to 0.5. */
@@ -55,17 +67,36 @@ async function playOn(page, seen, isReached = isWalking) {
 
         if (offered.length > 0) {
             if (await page.evaluate(`!!document.querySelector('.viewport .option:not([aria-disabled=true])')`)) {
-                if (!seen.fight) {
-                    seen.fight = true
-                    await pause(800)
-                    await page.screenshot('fight')
+                if (seen.picks.length < 3) {
+                    await pause(seen.picks.length === 0 ? 800 : 200)
+                    seen.picks.push({ options: offered, framed: (await cards(page)).filter(card => card[2]).map(card => card[0]) })
+
+                    if (seen.picks.length === 1) {
+                        await page.screenshot('fight')
+                    }
                 }
                 await page.evaluate(`document.querySelector('.viewport .option:not([aria-disabled=true])').click()`)
+                await pause(100)
+
+                if (seen.held === null) {
+                    seen.held = await page.evaluate(`document.querySelector('.viewport .choice-menu')?.classList.contains('held') === true
+  && [...document.querySelectorAll('.viewport .option')].every(option => option.getAttribute('aria-disabled') === 'true')`)
+                }
             }
             await pause(250)
             continue
         }
-        seen.pages.push(await shownStep(page))
+        const text = await shownStep(page)
+
+        if (seen.pages.at(-1) !== text) {
+            seen.pages.push(text)
+        }
+
+        if (seen.struck === null && /: \d+ damage\.$/.test(text) && / into | strikes | batters /.test(text)) {
+            await pause(100)
+            seen.struck = await page.evaluate(`[...document.querySelectorAll('.viewport .party .card')]
+  .some(card => card.getAnimations({ subtree: true }).length > 0)`)
+        }
         await page.press(' ')
         await pause(200)
     }
@@ -76,7 +107,6 @@ async function walk(page, route, seen, shots = {}) {
     for (const [index, key] of route.entries()) {
         await page.press(key)
         await pause(300)
-        console.log(key, await page.evaluate(`(() => { const arrow = document.querySelector('.corner-map .party'); return arrow === null ? 'none' : arrow.dataset.square + ' ' + arrow.dataset.facing })()`), await isWalking(page), await shownStep(page))
         await playOn(page, seen)
 
         if (shots[index] !== undefined) {
@@ -93,7 +123,7 @@ export default async function check(page, { url }) {
     await startPinned(page)
     await page.waitFor('.viewport .text')
     await pause(600)
-    const seen = { pages: [], fight: false }
+    const seen = { pages: [], picks: [], held: null, struck: null }
 
     await playOn(page, seen, isOnStreet)
     page.check('Candlewick Lane opens on the chandlery', await sign(page), 'Hesper\'s chandlery')
@@ -101,22 +131,57 @@ export default async function check(page, { url }) {
     await page.press('ArrowUp')
     await pause(800)
     await playOn(page, seen, isOnStreet)
+    page.check('the chandler gives the quest and a candle', seen.pages.includes(
+        'Something comes up from there at night and takes my wax. I want to know what. Take this candle, and come back safe.',
+    ), true)
     await page.press('ArrowLeft')
     await pause(400)
-    page.check('the lane turns to the undercroft door', await sign(page), 'The undercroft door')
+    page.check('the lane turns round to the undercroft door', await sign(page), 'The undercroft door')
     await page.press('ArrowUp')
     await pause(400)
     await playOn(page, seen)
-    await pause(500)
+    page.check(
+        'the first floor is walked from the stairs, its view composed of the brick wall set, the party as cards with their health',
+        [await arrow(page), await composed(page), await cards(page)],
+        ['2,3 south', true, [['Wren', '18 / 18', false], ['Bryn', '30 / 30', false], ['Ilse', '22 / 22', false]]],
+    )
     await page.screenshot('corridor')
-    await walk(page, UNDERCROFT_ROUTE, seen, { 4: 'room' })
+    await walk(page, UNDERCROFT_ROUTE.slice(0, 6), seen)
+    page.check('in the 3 × 3 room, its walls composed too', [await arrow(page), await composed(page)], ['4,5 east', true])
+    await page.screenshot('room')
+    await walk(page, UNDERCROFT_ROUTE.slice(6), seen)
+    page.check(
+        'the moth in the room is a fight: each member picks a move in turn, a gold frame around the one picking',
+        seen.picks,
+        [
+            { options: ['Wren strikes', 'Wren flares the candle'], framed: ['Wren'] },
+            { options: ['Bryn strikes', 'Bryn shields the others'], framed: ['Bryn'] },
+            { options: ['Ilse strikes', 'Ilse casts a ward', 'Ilse mends wounds'], framed: ['Ilse'] },
+        ],
+    )
+    page.check('the buttons stay between one member’s pick and the next', seen.held, true)
+    page.check('the quickest acts first: the moth, then Wren, Ilse and Bryn, the struck card shaking', [seen.pages.slice(
+        seen.pages.indexOf('Stay behind me.') + 1,
+        seen.pages.indexOf('Stay behind me.') + 5,
+    ), seen.struck], [[
+        'The moth batters Bryn with its wings: 4 damage.',
+        'Wren darts in with her knife: 5 damage.',
+        'Ilse cracks her staff across the foe: 3 damage.',
+        'Bryn swings her sword: 7 damage.',
+    ], true])
+    page.check('the carved door asks its riddle, and `candle` opens it', seen.pages.includes(
+        '"Pass, then," says the door, "and keep your light close." Its lock turns with a heavy clunk.',
+    ), true)
+    page.check('the stairs lead down to the second floor', await arrow(page), '2,2 east')
     await walk(page, DEEP_ROUTE, seen, { 5: 'deep-corridor' })
 
     for (let press = 0; press < 10 && !await isEnded(page); press++) {
         await page.press(' ')
         await pause(500)
     }
-    page.check('the Moth Mother beaten, the game ends', await isEnded(page), true)
-    console.log(seen.pages.join('\n'))
+    page.check('the Moth Mother beaten, the party climbs out to the ending', [
+        seen.pages.includes('The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.'),
+        await isEnded(page),
+    ], [true, true])
     await page.screenshot('ending')
 }
