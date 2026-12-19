@@ -85,7 +85,10 @@
   played from the walk, a fight say, plays inside the frame: the characters it brings in and the
   foes' cards stand over the view, its choices under it. `[bg]` waits for the walk or the street to
   end, the view standing on a plain surround. A frame laid on a character hugs what its picture
-  draws, and the compass is larger. The **Cellar**'s camp checks the party. Needs Datajack 3.13.
+  draws, and the compass is larger. The cards start at the same height in both columns and stay
+  there during fights, the corner map keeping its place when hidden; the columns are as wide as a
+  card, so the view takes more of the width. A targeted foe's red rectangle hugs its picture,
+  inside the view. The **Cellar**'s camp checks the party. Needs Datajack 3.13.
 - **Place heading**: `[place: School rooftop]` names where the scene happens over the text box's
   first line, until `[place: none]`; during a walk, the dungeon's place name heads it. Screen
   readers hear it when it changes, saves keep it, and a translation names places in its own words.

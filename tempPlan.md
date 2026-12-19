@@ -4468,3 +4468,9 @@ One line per task, added in the task's own commit.
   gains "The party beside the view" (two columns, card backs, `hidden while walking`, Party button / P), "Foes as
   cards" (`[foes]`, letters, `remove`, `none`) and "Picking a target" (`on foes` / `on party`, `[cancel]` in a loop);
   the party-row paragraph no longer puts the row under the view. Screenshots at release (`guide:images`).
+- Crawler layout fixes done (2026-12-20, aaeb1a3, d35b320): a band of the same height above both party columns
+  (top-corner gauges, corner map with its space kept whenever a dungeon of the story shows one there), so the cards
+  start level on both sides and stay still between walk and fight; columns 280 px with the gauges and the map fitted
+  to them, so the view is wider; empty places drawn as card backs (gilt lattice); a targeted foe's red rectangle hugs
+  its picture and its frame, inside the view (a frame on a character is kept inside its picture's box too). Left:
+  French foe card names (running), Wren male + Corin (running).
