@@ -1362,10 +1362,12 @@ the SHA-256 in their name; and only save folders the player picked in the system
 `docs/sample/` holds stories to import, each a text and a zip of its files, dropped together in Cast &
 files: **Sakura Week**, a week of school before a festival, in `sakura-week/` (its pictures and
 sounds were made outside this repository: the zip is their only source), **Knee-Deep**, a dungeon
-crawl in `knee-deep/`, and eight mini games in `minigames/`, showing what conditions, loops, scenes,
-counters and decisions can do beyond a story. The pictures and sounds of the last two are made by
+crawl in `knee-deep/`, **The Candlewick Undercroft**, a crawler walked square by square, in
+`candlewick/`, and eight mini games in `minigames/`, showing what conditions, loops, scenes,
+counters and decisions can do beyond a story. The pictures and sounds of all but Sakura Week are made by
 code, `scripts/samples/`, so that nothing is downloaded and all of it is as free as the rest of the
-repository. Online, each is at `https://pnguyen9.github.io/Cyberdeck/sample/` and the same path
+repository. A sample written in several languages has a text per language beside its own,
+`candlewick.fr.txt`, imported after it as a translation (`translations` in `sampleArchives.ts`). Online, each is at `https://pnguyen9.github.io/Cyberdeck/sample/` and the same path
 (`sample/knee-deep/knee-deep.txt`, for instance), linked from the guide.
 
 The samples are also built into both applications, nothing to download: Datajack's library has a
@@ -1418,6 +1420,32 @@ imports each sample the normal way and compares every page's end.
   (`[set: LeftHint = {Hint}]`), the pictures in a glossy cartoon style by
   `scripts/samples/knee_deep_assets.py`, the animated ones rendered from SVG frames through Chromium.
 
+- **The Candlewick Undercroft** (`candlewick/`), in English and French: a dungeon crawl in the
+  manner of the old console role-playing games, earnest rather than comic, played as a game
+  (`[game mode]`). Wren the chandler's apprentice, Bryn of the watch and Ilse the herbalist go down
+  under Candlewick Lane to find out where the chandlery's wax goes. The lane is a street of three
+  buildings (`as a street of shopfront`): the chandlery gives the quest and a fresh candle, the
+  inn heals, the door leads down. Two floors, each a dungeon of corridors and a 3 × 3 room with its
+  own wall set (`walls of brick`, `walls of vault`) and a corner map; the candle burns with every
+  step (`[every step: add Candle -0.06, …]`), a counter with decimals, and the party sees as many
+  squares as it holds (`seeing {Candle} squares`), four when fresh. Every step may also draw a
+  wandering rat or moth (`random 1 12`). The first floor's room holds a wax moth, its east passage a
+  carved door asking a riddle (`[at R: door, locked until Riddle is right, play Carved door]`,
+  `[ask code]`, a drawn `[view]`) before the stairs down (a way out); on the second, a rotten floor
+  drops the party into the Moth Mother's chamber (`[place party]`), and beating her ends the walk
+  and the game (`[stop walking: Won]`). The party are cards with their health (`[party]`,
+  `[gauge: … on Wren]`); in a fight, each standing member picks a move from one choice whose
+  buttons stay (`, buttons stay`), a gold frame around the one picking (`[frame: chosen on Wren]`),
+  then all act fastest first (`[sort: Turns = places of Speed, highest first]`, `[take]`), the foe
+  by simple rules: a rat bites, a moth batters or poisons with its dust, the Moth Mother sends a
+  storm of dust every third turn. Bryn shields the others, Wren flares the candle to dazzle the
+  foe at the cost of some wax, Ilse wards (a shimmer over each card, `[overlay: ward on Wren]`) or
+  mends; the struck card shakes and flashes red (`[shake: Bryn]`, `[flash: red on Bryn]`), the
+  poisoned under a green haze. A party that falls is carried back to the inn. The foes, in a
+  bronze frame (`[frame: border on rat]`), breathe and flap in a loop, SVG animations, and lunge in
+  their `attack` pose; all of it drawn by `scripts/samples/candlewick_assets.py` (the party and
+  foes in `candlewick_people.py`, the view geometry it shares with the Cellar in
+  `dungeon_views.py`), with its footstep, strike, flare, shield and chime.
 - **Rock, paper, scissors** (`rock-paper-scissors/`): three choices against a random pick, text on a
   black screen, the score of this game and of every game played kept in the journal.
 - **Riddles** (`riddles/`): a sphinx asks two riddles, the answers typed (`[ask code]`), several

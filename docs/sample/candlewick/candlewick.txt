@@ -1,0 +1,655 @@
+[import: story en]
+
+[style: Ending = gold, large, fade-in]
+
+[decision: Quest = Given]
+[decision: Floor = Undercroft | Deep]
+[decision: Foe = Rat | Moth | Mother]
+[decision: Result = Going | Won | Lost]
+[decision: Fallen = Yes | No]
+[decision: Moth = Beaten]
+[decision: Mother = Beaten]
+[decision: Picking = Wren | Bryn | Ilse]
+[decision: Action = Strike | Flare | Guard | Ward | Mend]
+[decision: Wren action = Strike | Flare]
+[decision: Bryn action = Strike | Guard]
+[decision: Ilse action = Strike | Ward | Mend]
+[decision: Target name = Wren | Bryn | Ilse]
+
+[counter: Candle = 4.00]
+[counter: Wren HP = 18]
+[counter: Bryn HP = 30]
+[counter: Ilse HP = 22]
+[counter: Wren poison = 0]
+[counter: Bryn poison = 0]
+[counter: Ilse poison = 0]
+[counter: Foe HP = 0]
+[counter: Foe max = 0]
+[counter: Foe speed = 0]
+[counter: Damage = 0]
+[counter: Round = 0]
+[counter: Storm = 0]
+[counter: Picker = 0]
+[counter: Who = 0]
+[counter: Target = 0]
+[counter: Standing = 0]
+[counter: Poisoned = 0]
+[counter: Guarding = 0]
+[counter: Warded = 0]
+[counter: Dazzled = 0]
+[counter: Danger = 0]
+
+[list: Speed = 7 | 3 | 5 | 0]
+[list: Turns]
+
+[dungeon: Undercroft, walls of brick, seeing {Candle} squares, map top right]
+# # # # # # # # #
+# U . . C . . . #
+# S # # # # # . #
+# . # . . . # . #
+# . + . M . + . #
+# . # . . . # . #
+# . # # # # # R #
+# . . . . E # D #
+# # # # # # # # #
+[end]
+[at U: way out = Up, shown on the map]
+[at C: play Sealed crate, once]
+[at M: play Wax moth, only if Moth is not Beaten]
+[at E: play Old carving, once]
+[at R: door, locked until Riddle is right, play Carved door, shown on the map]
+[at D: way out = Down, shown on the map]
+[every step: add Candle -0.06, set Danger = random 1 12, play Wandering rat, only if Danger is 1]
+[step sound: footstep]
+[view: Undercroft 8,6 facing south = carved-door]
+
+[dungeon: Deep, walls of vault, seeing {Candle} squares, map top right]
+# # # # # # # # #
+# S . . . . . . #
+# # # . # # # . #
+# P . . # # # . #
+# . # # # # # . #
+# . # . . . # . #
+# . + . Q . + . #
+# # # . . . # U #
+# # # # # # # # #
+[end]
+[at P: play Rotten floor, once]
+[at Q: play The Moth Mother, only if Mother is not Beaten, shown on the map]
+[at U: way out = Up, shown on the map]
+[every step: add Candle -0.06, set Danger = random 1 10, play Wandering foe, only if Danger is 1]
+[step sound: footstep]
+
+# Candlewick Lane
+[game mode]
+[bg: lane]
+[party: Wren, Bryn, Ilse]
+[gauge: Wren HP / 18 numbers on Wren = HP]
+[gauge: Bryn HP / 30 numbers on Bryn = HP]
+[gauge: Ilse HP / 22 numbers on Ilse = HP]
+[gauge: Candle / 4 top left gold = Candle]
+For a month now, the wax in Hesper's chandlery has been vanishing overnight: whole blocks of it, gone from a locked shop.
+Tonight her apprentice Wren means to find out where it goes. Bryn of the lane watch has come with her sword and shield, and Ilse the herbalist with her wards and remedies.
+Below, the arrows walk the cellars. In a fight, each of you picks a move, and the quickest acts first.
+[loop]
+[choice: Visit as a street of shopfront]
+> Hesper's chandlery = Chandler
+> The Lantern inn = Inn
+> The undercroft door = Door
+[if: Visit is Chandler]
+[play: At the chandlery]
+[else if: Visit is Inn]
+[play: At the inn]
+[else if: Quest is not Given]
+The trapdoor behind the chandlery is bolted. Hesper keeps the key.
+[else]
+[set: Floor = Undercroft]
+[bg: undercroft]
+You lift the trapdoor behind the chandlery and go down the old steps, Wren's candle held out in front.
+[walk: Undercroft from S facing south]
+[if: Undercroft is Down]
+[set: Floor = Deep]
+[bg: deep]
+The stairs wind down a long way, into older stone. The air smells of smoke and dust, and somewhere ahead, something rustles.
+[walk: Deep from S facing east]
+[end]
+[if: Fallen is Yes]
+[play: Carried home]
+[else if: Mother is Beaten]
+[break]
+[else]
+[bg: lane]
+You climb back up into Candlewick Lane. The night air is cool after the cellars.
+[end]
+[end]
+[end]
+[bg: lane]
+[play: Rest]
+You climb out into Candlewick Lane as the sky turns pale. Behind you, the undercroft is quiet at last.
+— Hesper: A nest, full of my wax? Then there's enough down there for a year of candles.
+— Hesper: Come in, all three of you. Breakfast is on the house, and so is every candle you will ever need.
+[ending: The wax runs true]
+
+# Scene: At the chandlery
+[if: Quest is Given]
+— Hesper: Back for another candle? Here. Mind it burns down faster than you think.
+[else]
+[set: Quest = Given]
+— Hesper: There's a trapdoor behind the shop. My grandmother's cellars run under the whole lane, and further down than anyone remembers.
+— Hesper: Something comes up from there at night and takes my wax. I want to know what. Take this candle, and come back safe.
+[end]
+[set: Candle = 4.00]
+Wren sets a fresh candle in her lantern. It lights four squares ahead, fewer as it burns down.
+
+# Scene: At the inn
+[play: Rest]
+The Lantern's fire is warm and its stew is hot. You sleep a few hours, and wake ready.
+
+# Scene: Carried home
+[play: Rest]
+[set: Fallen = No]
+[bg: lane]
+You wake in the Lantern inn. The lamplighter found you at the foot of the cellar steps, and carried you up one at a time.
+— Ilse: We pushed too far. We rest, and then we try again, more carefully.
+
+# Scene: Rest
+[set: Wren HP = 18]
+[set: Bryn HP = 30]
+[set: Ilse HP = 22]
+[set: Wren poison = 0]
+[set: Bryn poison = 0]
+[set: Ilse poison = 0]
+[set: Warded = 0]
+[wren: normal]
+[bryn: normal]
+[ilse: normal]
+[play: Party layers]
+
+# Scene: Sealed crate
+A crate sealed with red wax, the chandlers' mark pressed into it. Inside, packed in straw, are jars of salve.
+[set: Damage = 8]
+[play: Heal]
+Ilse shares them out. Every standing member heals 8 HP.
+
+# Scene: Old carving
+Words are carved into the wall in old, square letters: "What we make gives light, and grows shorter for it." The chandlers' mark is cut beneath them.
+
+# Scene: Carved door
+A door of black oak bars the way, with a face carved into it. As the candle comes near, its wooden eyes open.
+"I am tall when I am young, and short when I am old," the door says. "What am I?"
+[ask code: Riddle = candle | a candle | candles | taper | a taper]
+[if: Riddle is right]
+"Pass, then," says the door, "and keep your light close." Its lock turns with a heavy clunk.
+[else]
+"No," says the door, and shuts its eyes.
+[end]
+
+# Scene: Rotten floor
+The floor gives way with a crack. You slide down a chute of old wax, and land in a heap in a wide, dark chamber.
+[place party: Deep 4,6 facing south]
+
+# Scene: Wandering rat
+[set: Foe = Rat]
+A wax rat the size of a terrier comes squealing out of the dark, its fur matted with tallow.
+[play: Fight]
+
+# Scene: Wandering foe
+[set: Danger = random 1 2]
+[if: Danger is 1]
+[set: Foe = Rat]
+A wax rat the size of a terrier comes squealing out of the dark, its fur matted with tallow.
+[else]
+[set: Foe = Moth]
+A wax moth flutters out of the dark, drawn by the candle.
+[end]
+[play: Fight]
+
+# Scene: Wax moth
+Something white beats against the lantern's glass: a moth as big as a dog, its wings thick with wax dust.
+— Bryn: Stay behind me.
+[set: Foe = Moth]
+[play: Fight]
+[if: Result is Won]
+[set: Moth = Beaten]
+[end]
+
+# Scene: The Moth Mother
+The chamber is hung with grey silk and lined with stolen wax, gnawed into combs. In the middle of it, something vast unfolds its wings.
+— Wren: That's where it all went. Hesper's wax, every block of it.
+— Ilse: Then this is the one we came for. Together, now.
+[set: Foe = Mother]
+[play: Fight]
+[if: Result is Won]
+[set: Mother = Beaten]
+[stop walking: Won]
+[end]
+
+# Scene: Fight
+[bg: {Floor}]
+[set: Result = Going]
+[set: Round = 0]
+[set: Storm = 0]
+[set: Guarding = 0]
+[set: Warded = 0]
+[set: Dazzled = 0]
+[play: Foe stats]
+[gauge: Foe HP / {Foe max} top right numbers = Foe]
+[loop]
+[add: Round]
+[play: Pick actions]
+[play: Round]
+[if: Result is Going]
+[play: Poison]
+[end]
+[if: Result is not Going]
+[break]
+[end]
+[end]
+[gauge: Foe HP none]
+[set: Guarding = 0]
+[set: Warded = 0]
+[if: Result is Won]
+[play: Foe beaten]
+[else]
+[play: Party fallen]
+[end]
+
+# Scene: Foe stats
+[if: Foe is Rat]
+[set: Foe HP = 10]
+[set: Foe speed = 4]
+[enter: rat center fade]
+[frame: border on rat]
+[else if: Foe is Moth]
+[set: Foe HP = 14]
+[set: Foe speed = 8]
+[enter: moth center fade]
+[frame: border on moth]
+[else]
+[set: Foe HP = 46]
+[set: Foe speed = 6]
+[enter: mother center fade]
+[frame: border on mother]
+[end]
+[set: Foe max = {Foe HP}]
+
+# Scene: Pick actions
+[set: Picker = 0]
+[loop]
+[add: Picker]
+[if: Picker > 3]
+[break]
+[end]
+[play: Picker look]
+[if: Standing is 1]
+[choice: Action below, buttons stay]
+> {Picking} strikes = Strike
+> Wren flares the candle = Flare [if: Picker is 1 and Candle > 1]
+> Bryn shields the others = Guard [if: Picker is 2]
+> Ilse casts a ward = Ward [if: Picker is 3]
+> Ilse mends wounds = Mend [if: Picker is 3]
+[play: Keep action]
+[end]
+[end]
+[frame: none on Wren]
+[frame: none on Bryn]
+[frame: none on Ilse]
+
+# Scene: Picker look
+[frame: none on Wren]
+[frame: none on Bryn]
+[frame: none on Ilse]
+[set: Standing = 0]
+[if: Picker is 1]
+[set: Picking = Wren]
+[if: Wren HP > 0]
+[set: Standing = 1]
+[frame: chosen on Wren]
+[end]
+[else if: Picker is 2]
+[set: Picking = Bryn]
+[if: Bryn HP > 0]
+[set: Standing = 1]
+[frame: chosen on Bryn]
+[end]
+[else]
+[set: Picking = Ilse]
+[if: Ilse HP > 0]
+[set: Standing = 1]
+[frame: chosen on Ilse]
+[end]
+[end]
+
+# Scene: Keep action
+[if: Picker is 1]
+[set: Wren action = {Action}]
+[else if: Picker is 2]
+[set: Bryn action = {Action}]
+[if: Action is Guard]
+[set: Guarding = 1]
+[else]
+[set: Guarding = 0]
+[end]
+[else]
+[set: Ilse action = {Action}]
+[end]
+
+# Scene: Round
+[set: Speed 4 = {Foe speed}]
+[sort: Turns = places of Speed, highest first]
+[loop]
+[if: Turns size < 1]
+[break]
+[end]
+[take: Who = first of Turns]
+[if: Who is 1 and Wren HP > 0]
+[play: Wren acts]
+[else if: Who is 2 and Bryn HP > 0]
+[play: Bryn acts]
+[else if: Who is 3 and Ilse HP > 0]
+[play: Ilse acts]
+[else if: Who is 4]
+[play: Foe acts]
+[end]
+[play: Check fight]
+[if: Result is not Going]
+[break]
+[end]
+[end]
+
+# Scene: Check fight
+[set: Standing = 0]
+[if: Wren HP > 0]
+[add: Standing]
+[end]
+[if: Bryn HP > 0]
+[add: Standing]
+[end]
+[if: Ilse HP > 0]
+[add: Standing]
+[end]
+[if: Foe HP < 1]
+[set: Result = Won]
+[else if: Standing is 0]
+[set: Result = Lost]
+[end]
+
+# Scene: Wren acts
+[wren: attack]
+[if: Wren action is Flare]
+[add: Candle -0.5]
+[set: Dazzled = 1]
+[sound: flare]
+[flash: white]
+Wren lifts the lantern high and the flame flares white. Dazzled, the foe reels back.
+[else]
+[set: Damage = random 3 6]
+[play: Hit foe]
+Wren darts in with her knife: {Damage} damage.
+[end]
+[wren: normal]
+
+# Scene: Bryn acts
+[bryn: attack]
+[if: Bryn action is Guard]
+[sound: guard]
+Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.
+[else]
+[set: Damage = random 4 8]
+[play: Hit foe]
+Bryn swings her sword: {Damage} damage.
+[end]
+[bryn: normal]
+
+# Scene: Ilse acts
+[set: Warded = 0]
+[ilse: attack]
+[if: Ilse action is Ward]
+[set: Warded = 1]
+[sound: chime]
+[play: Party layers]
+Ilse traces a ward in the air. A pale shimmer settles over the party, and blows will land softer until her next turn.
+[else if: Ilse action is Mend]
+[set: Damage = 6]
+[sound: chime]
+[play: Heal]
+Ilse passes round her salve and a bitter draught. Every standing member heals 6 HP, and the poison is gone.
+[else]
+[set: Damage = random 2 4]
+[play: Party layers]
+[play: Hit foe]
+Ilse cracks her staff across the foe: {Damage} damage.
+[end]
+[ilse: normal]
+
+# Scene: Hit foe
+[add: Foe HP -{Damage}]
+[if: Foe HP < 0]
+[set: Foe HP = 0]
+[end]
+[sound: strike]
+[if: Foe is Rat]
+[shake: rat]
+[flash: red on rat]
+[else if: Foe is Moth]
+[shake: moth]
+[flash: red on moth]
+[else]
+[shake: mother]
+[flash: red on mother]
+[end]
+
+# Scene: Foe acts
+[if: Dazzled is 1]
+[set: Dazzled = 0]
+The foe blinks at the light and stumbles, its turn lost.
+[else if: Foe is Rat]
+[play: Pick target]
+[set: Damage = random 2 4]
+[rat: attack]
+[play: Hurt target]
+The rat sinks its teeth into {Target name}: {Damage} damage.
+[rat: normal]
+[else if: Foe is Moth]
+[play: Pick target]
+[set: Danger = random 1 2]
+[moth: attack]
+[if: Danger is 1]
+[set: Damage = 1]
+[play: Hurt target]
+[play: Poison target]
+The moth beats its wings over {Target name}, and a choking dust falls: {Damage} damage, and poisoned.
+[else]
+[set: Damage = random 2 4]
+[play: Hurt target]
+The moth batters {Target name} with its wings: {Damage} damage.
+[end]
+[moth: normal]
+[else]
+[add: Storm]
+[mother: attack]
+[if: Storm > 2]
+[set: Storm = 0]
+[play: Dust storm]
+The Moth Mother beats her great wings, and a storm of dust fills the chamber. Everyone standing is poisoned.
+[else]
+[play: Pick target]
+[set: Damage = random 4 7]
+[play: Hurt target]
+The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
+[end]
+[mother: normal]
+[end]
+
+# Scene: Pick target
+[set: Target = random 1 3]
+[loop]
+[if: Target is 1 and Wren HP > 0 or Target is 2 and Bryn HP > 0 or Target is 3 and Ilse HP > 0]
+[break]
+[end]
+[add: Target]
+[if: Target > 3]
+[set: Target = 1]
+[end]
+[end]
+
+# Scene: Hurt target
+[if: Target is not 2 and Guarding is 1 and Bryn HP > 0]
+[set: Target = 2]
+[set: Damage = {Damage} * 0.5]
+[end]
+[if: Warded is 1]
+[set: Damage = {Damage} * 0.5]
+[end]
+[if: Target is 1]
+[set: Target name = Wren]
+[add: Wren HP -{Damage}]
+[shake: Wren]
+[flash: red on Wren]
+[else if: Target is 2]
+[set: Target name = Bryn]
+[add: Bryn HP -{Damage}]
+[shake: Bryn]
+[flash: red on Bryn]
+[else]
+[set: Target name = Ilse]
+[add: Ilse HP -{Damage}]
+[shake: Ilse]
+[flash: red on Ilse]
+[end]
+[play: Party layers]
+
+# Scene: Poison target
+[if: Target is 1]
+[set: Wren poison = 1]
+[else if: Target is 2]
+[set: Bryn poison = 1]
+[else]
+[set: Ilse poison = 1]
+[end]
+[play: Party layers]
+
+# Scene: Dust storm
+[if: Wren HP > 0]
+[set: Wren poison = 1]
+[end]
+[if: Bryn HP > 0]
+[set: Bryn poison = 1]
+[end]
+[if: Ilse HP > 0]
+[set: Ilse poison = 1]
+[end]
+[play: Party layers]
+
+# Scene: Poison
+[set: Poisoned = 0]
+[if: Wren poison is 1 and Wren HP > 0]
+[add: Wren HP -1]
+[shake: Wren]
+[add: Poisoned]
+[end]
+[if: Bryn poison is 1 and Bryn HP > 0]
+[add: Bryn HP -1]
+[shake: Bryn]
+[add: Poisoned]
+[end]
+[if: Ilse poison is 1 and Ilse HP > 0]
+[add: Ilse HP -1]
+[shake: Ilse]
+[add: Poisoned]
+[end]
+[if: Poisoned > 0]
+[play: Party layers]
+The dust burns in the lungs of the poisoned: 1 damage each. Ilse's remedies can mend it.
+[play: Check fight]
+[end]
+
+# Scene: Heal
+[if: Wren HP > 0]
+[add: Wren HP {Damage}]
+[set: Wren poison = 0]
+[end]
+[if: Wren HP > 18]
+[set: Wren HP = 18]
+[end]
+[if: Bryn HP > 0]
+[add: Bryn HP {Damage}]
+[set: Bryn poison = 0]
+[end]
+[if: Bryn HP > 30]
+[set: Bryn HP = 30]
+[end]
+[if: Ilse HP > 0]
+[add: Ilse HP {Damage}]
+[set: Ilse poison = 0]
+[end]
+[if: Ilse HP > 22]
+[set: Ilse HP = 22]
+[end]
+[play: Party layers]
+
+# Scene: Party layers
+[if: Wren HP < 1]
+[set: Wren HP = 0]
+[set: Wren poison = 0]
+[wren: down]
+[overlay: none on Wren]
+[else if: Wren poison is 1]
+[overlay: haze on Wren]
+[else if: Warded is 1]
+[overlay: ward on Wren]
+[else]
+[overlay: none on Wren]
+[end]
+[if: Bryn HP < 1]
+[set: Bryn HP = 0]
+[set: Bryn poison = 0]
+[bryn: down]
+[overlay: none on Bryn]
+[else if: Bryn poison is 1]
+[overlay: haze on Bryn]
+[else if: Warded is 1]
+[overlay: ward on Bryn]
+[else]
+[overlay: none on Bryn]
+[end]
+[if: Ilse HP < 1]
+[set: Ilse HP = 0]
+[set: Ilse poison = 0]
+[ilse: down]
+[overlay: none on Ilse]
+[else if: Ilse poison is 1]
+[overlay: haze on Ilse]
+[else if: Warded is 1]
+[overlay: ward on Ilse]
+[else]
+[overlay: none on Ilse]
+[end]
+
+# Scene: Foe beaten
+[set: Wren poison = 0]
+[set: Bryn poison = 0]
+[set: Ilse poison = 0]
+[play: Party layers]
+[if: Foe is Rat]
+[exit: rat fade]
+The rat squeals and bolts into a crack in the wall. The way is clear.
+[else if: Foe is Moth]
+[exit: moth fade]
+The moth drops to the floor, and its wings crumble to dust. Ilse brushes the last of it off your sleeves.
+[else]
+[exit: mother fade]
+The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.
+[end]
+
+# Scene: Party fallen
+[if: Foe is Rat]
+[exit: rat fade]
+[else if: Foe is Moth]
+[exit: moth fade]
+[else]
+[exit: mother fade]
+[end]
+[set: Fallen = Yes]
+The last of you falls. The lantern rolls across the floor, and its flame gutters out.
+[stop walking: Fallen]

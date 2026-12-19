@@ -189,6 +189,18 @@
   sentence saying so, never leaving an unlocked profile.
 
 ### Samples
+- **The Candlewick Undercroft**, a new sample in English and French: a dungeon crawl in the manner of
+  the old console role-playing games. Three adventurers, Wren, Bryn and Ilse, shown as cards with
+  their health; Candlewick Lane above, a street of three buildings (a chandlery giving the quest and
+  candles, an inn to rest, the door down); two floors below, walls of brick then old stone, each
+  with corridors and a room, walked by the light of a candle that burns with every step and lights
+  less and less far. Wandering rats and moths on the way, a moth in a room and the Moth Mother in
+  her chamber: fights in which each member picks a move from buttons that stay, the quickest acting
+  first (`[sort]`), the struck card shaking and flashing, a ward shimmering over the party and moth
+  dust hazing the poisoned. A carved door asks a riddle, a rotten floor drops the party into a
+  chamber, and a party that falls wakes at the inn. Its pictures and sounds are made by
+  `scripts/samples/candlewick_assets.py`, its foes breathing and flapping in a loop. Needs Datajack
+  3.13.
 - Minesweeper's introduction names the long press that flags a cell on a touch screen.
 - **Riddles**, a new minigame: a sphinx's two riddles, answered in your own words and retried in a
   loop, and a pass code that opens the gate once in a later game.

@@ -1,0 +1,575 @@
+[import: story fr]
+
+# La ruelle des Mèches
+[game mode]
+[bg: lane]
+[party: Wren, Bryn, Ilse]
+[gauge: Wren HP / 18 numbers on Wren = PV]
+[gauge: Bryn HP / 30 numbers on Bryn = PV]
+[gauge: Ilse HP / 22 numbers on Ilse = PV]
+[gauge: Candle / 4 top left gold = Bougie]
+Depuis un mois, chez Hesper la chandelière, la cire disparaît chaque nuit : des blocs entiers, envolés d’une boutique fermée à clé.
+Ce soir, Wren, son apprentie, compte bien découvrir où elle s’en va. Bryn, du guet de la ruelle, l’accompagne avec son épée et son bouclier, et Ilse l’herboriste avec ses protections et ses remèdes.
+En bas, les flèches vous font avancer dans les caves. Au combat, chacune choisit son action, et la plus rapide agit la première.
+[loop]
+[choice: Visit as a street of shopfront]
+> Chez Hesper, chandelière = Chandler
+> L’auberge de la Lanterne = Inn
+> La porte des caves = Door
+[if: Visit is Chandler]
+[play: At the chandlery]
+[else if: Visit is Inn]
+[play: At the inn]
+[else if: Quest is not Given]
+La trappe derrière la chandellerie est verrouillée. C’est Hesper qui garde la clé.
+[else]
+[set: Floor = Undercroft]
+[bg: undercroft]
+Vous soulevez la trappe derrière la chandellerie et descendez les vieilles marches. Wren ouvre la marche, sa bougie tendue devant elle.
+[walk: Undercroft from S facing south]
+[if: Undercroft is Down]
+[set: Floor = Deep]
+[bg: deep]
+L’escalier tourne et descend longtemps, jusqu’à une pierre plus ancienne. L’air sent la fumée et la poussière, et quelque part devant, quelque chose bruisse.
+[walk: Deep from S facing east]
+[end]
+[if: Fallen is Yes]
+[play: Carried home]
+[else if: Mother is Beaten]
+[break]
+[else]
+[bg: lane]
+Vous remontez dans la ruelle des Mèches. L’air de la nuit est frais, après les caves.
+[end]
+[end]
+[end]
+[bg: lane]
+[play: Rest]
+Vous ressortez dans la ruelle des Mèches alors que le ciel pâlit. Derrière vous, les caves se taisent enfin.
+— Hesper : Un nid, plein de ma cire ? Alors il y a là-dessous de quoi faire des chandelles pendant un an.
+— Hesper : Entrez, toutes les trois. Le petit déjeuner est pour moi, et toutes les chandelles dont vous aurez besoin aussi.
+[ending: The wax runs true = La cire retrouvée]
+
+# Scene: At the chandlery
+[if: Quest is Given]
+— Hesper : De retour pour une bougie ? Tenez. Elle brûle plus vite qu’on ne le croit.
+[else]
+[set: Quest = Given]
+— Hesper : Il y a une trappe derrière la boutique. Les caves de ma grand-mère courent sous toute la ruelle, et plus bas que personne ne s’en souvient.
+— Hesper : La nuit, quelque chose en remonte et emporte ma cire. Je veux savoir quoi. Prenez cette bougie, et revenez saines et sauves.
+[end]
+[set: Candle = 4.00]
+Wren place une bougie neuve dans sa lanterne. Elle éclaire quatre cases devant, moins à mesure qu’elle se consume.
+
+# Scene: At the inn
+[play: Rest]
+À la Lanterne, le feu est chaud et le ragoût fumant. Vous dormez quelques heures, et vous vous réveillez prêtes.
+
+# Scene: Carried home
+[play: Rest]
+[set: Fallen = No]
+[bg: lane]
+Vous vous réveillez à l’auberge de la Lanterne. L’allumeur de réverbères vous a trouvées au pied de l’escalier des caves, et vous a remontées une à une.
+— Ilse : Nous sommes allées trop loin. On se repose, puis on recommence, plus prudemment.
+
+# Scene: Rest
+[set: Wren HP = 18]
+[set: Bryn HP = 30]
+[set: Ilse HP = 22]
+[set: Wren poison = 0]
+[set: Bryn poison = 0]
+[set: Ilse poison = 0]
+[set: Warded = 0]
+[wren: normal]
+[bryn: normal]
+[ilse: normal]
+[play: Party layers]
+
+# Scene: Sealed crate
+Une caisse scellée à la cire rouge, la marque des chandeliers imprimée dessus. À l’intérieur, dans la paille, des pots d’onguent.
+[set: Damage = 8]
+[play: Heal]
+Ilse les distribue : chacune encore debout regagne 8 PV.
+
+# Scene: Old carving
+Des mots sont gravés dans le mur, en vieilles lettres carrées : « Ce que nous faisons donne la lumière, et raccourcit à la tâche. » La marque des chandeliers est taillée dessous.
+
+# Scene: Carved door
+Une porte de chêne noir barre le passage, un visage sculpté dans son bois. Quand la bougie approche, ses yeux s’ouvrent.
+« Je suis grande quand je suis jeune, et petite quand je suis vieille, dit la porte. Qui suis-je ? »
+[ask code: Riddle = bougie | une bougie | chandelle | une chandelle | cierge | un cierge]
+[if: Riddle is right]
+« Passez, alors, dit la porte, et gardez votre lumière près de vous. » Sa serrure tourne avec un lourd claquement.
+[else]
+« Non », dit la porte, et elle ferme les yeux.
+[end]
+
+# Scene: Rotten floor
+Le sol cède dans un craquement. Vous glissez le long d’un boyau de vieille cire, et atterrissez en tas dans une salle large et sombre.
+[place party: Deep 4,6 facing south]
+
+# Scene: Wandering rat
+[set: Foe = Rat]
+Un rat de cire, gros comme un fox-terrier, surgit de l’ombre en couinant, le pelage collé de suif.
+[play: Fight]
+
+# Scene: Wandering foe
+[set: Danger = random 1 2]
+[if: Danger is 1]
+[set: Foe = Rat]
+Un rat de cire, gros comme un fox-terrier, surgit de l’ombre en couinant, le pelage collé de suif.
+[else]
+[set: Foe = Moth]
+Une teigne de cire sort de l’ombre en voletant, attirée par la bougie.
+[end]
+[play: Fight]
+
+# Scene: Wax moth
+Quelque chose de blanc bat contre la vitre de la lanterne : une teigne grosse comme un chien, les ailes chargées de poussière de cire.
+— Bryn : Restez derrière moi.
+[set: Foe = Moth]
+[play: Fight]
+[if: Result is Won]
+[set: Moth = Beaten]
+[end]
+
+# Scene: The Moth Mother
+La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons. Au milieu, quelque chose d’immense déploie ses ailes.
+— Wren : Voilà où tout est parti. Toute la cire de la boutique, jusqu’au dernier bloc.
+— Ilse : Alors c’est elle que nous sommes venues chercher. Ensemble, maintenant.
+[set: Foe = Mother]
+[play: Fight]
+[if: Result is Won]
+[set: Mother = Beaten]
+[stop walking: Won]
+[end]
+
+# Scene: Fight
+[bg: {Floor}]
+[set: Result = Going]
+[set: Round = 0]
+[set: Storm = 0]
+[set: Guarding = 0]
+[set: Warded = 0]
+[set: Dazzled = 0]
+[play: Foe stats]
+[gauge: Foe HP / {Foe max} top right numbers = Ennemi]
+[loop]
+[add: Round]
+[play: Pick actions]
+[play: Round]
+[if: Result is Going]
+[play: Poison]
+[end]
+[if: Result is not Going]
+[break]
+[end]
+[end]
+[gauge: Foe HP none]
+[set: Guarding = 0]
+[set: Warded = 0]
+[if: Result is Won]
+[play: Foe beaten]
+[else]
+[play: Party fallen]
+[end]
+
+# Scene: Foe stats
+[if: Foe is Rat]
+[set: Foe HP = 10]
+[set: Foe speed = 4]
+[enter: rat center fade]
+[frame: border on rat]
+[else if: Foe is Moth]
+[set: Foe HP = 14]
+[set: Foe speed = 8]
+[enter: moth center fade]
+[frame: border on moth]
+[else]
+[set: Foe HP = 46]
+[set: Foe speed = 6]
+[enter: mother center fade]
+[frame: border on mother]
+[end]
+[set: Foe max = {Foe HP}]
+
+# Scene: Pick actions
+[set: Picker = 0]
+[loop]
+[add: Picker]
+[if: Picker > 3]
+[break]
+[end]
+[play: Picker look]
+[if: Standing is 1]
+[choice: Action below, buttons stay]
+> {Picking} frappe = Strike
+> Wren ravive la bougie = Flare [if: Picker is 1 and Candle > 1]
+> Bryn protège les autres = Guard [if: Picker is 2]
+> Ilse trace une protection = Ward [if: Picker is 3]
+> Ilse soigne les blessures = Mend [if: Picker is 3]
+[play: Keep action]
+[end]
+[end]
+[frame: none on Wren]
+[frame: none on Bryn]
+[frame: none on Ilse]
+
+# Scene: Picker look
+[frame: none on Wren]
+[frame: none on Bryn]
+[frame: none on Ilse]
+[set: Standing = 0]
+[if: Picker is 1]
+[set: Picking = Wren]
+[if: Wren HP > 0]
+[set: Standing = 1]
+[frame: chosen on Wren]
+[end]
+[else if: Picker is 2]
+[set: Picking = Bryn]
+[if: Bryn HP > 0]
+[set: Standing = 1]
+[frame: chosen on Bryn]
+[end]
+[else]
+[set: Picking = Ilse]
+[if: Ilse HP > 0]
+[set: Standing = 1]
+[frame: chosen on Ilse]
+[end]
+[end]
+
+# Scene: Keep action
+[if: Picker is 1]
+[set: Wren action = {Action}]
+[else if: Picker is 2]
+[set: Bryn action = {Action}]
+[if: Action is Guard]
+[set: Guarding = 1]
+[else]
+[set: Guarding = 0]
+[end]
+[else]
+[set: Ilse action = {Action}]
+[end]
+
+# Scene: Round
+[set: Speed 4 = {Foe speed}]
+[sort: Turns = places of Speed, highest first]
+[loop]
+[if: Turns size < 1]
+[break]
+[end]
+[take: Who = first of Turns]
+[if: Who is 1 and Wren HP > 0]
+[play: Wren acts]
+[else if: Who is 2 and Bryn HP > 0]
+[play: Bryn acts]
+[else if: Who is 3 and Ilse HP > 0]
+[play: Ilse acts]
+[else if: Who is 4]
+[play: Foe acts]
+[end]
+[play: Check fight]
+[if: Result is not Going]
+[break]
+[end]
+[end]
+
+# Scene: Check fight
+[set: Standing = 0]
+[if: Wren HP > 0]
+[add: Standing]
+[end]
+[if: Bryn HP > 0]
+[add: Standing]
+[end]
+[if: Ilse HP > 0]
+[add: Standing]
+[end]
+[if: Foe HP < 1]
+[set: Result = Won]
+[else if: Standing is 0]
+[set: Result = Lost]
+[end]
+
+# Scene: Wren acts
+[wren: attack]
+[if: Wren action is Flare]
+[add: Candle -0.5]
+[set: Dazzled = 1]
+[sound: flare]
+[flash: white]
+Wren lève haut la lanterne, et la flamme jaillit, toute blanche. Éblouie, la bête recule.
+[else]
+[set: Damage = random 3 6]
+[play: Hit foe]
+Wren se fend avec son couteau : la bête perd {Damage} PV.
+[end]
+[wren: normal]
+
+# Scene: Bryn acts
+[bryn: attack]
+[if: Bryn action is Guard]
+[sound: guard]
+Bryn plante son bouclier devant les autres. Les coups qui les visent le rencontreront à leur place, deux fois moins forts.
+[else]
+[set: Damage = random 4 8]
+[play: Hit foe]
+Bryn abat son épée : la bête perd {Damage} PV.
+[end]
+[bryn: normal]
+
+# Scene: Ilse acts
+[set: Warded = 0]
+[ilse: attack]
+[if: Ilse action is Ward]
+[set: Warded = 1]
+[sound: chime]
+[play: Party layers]
+Ilse trace une protection dans l’air. Un pâle miroitement se pose sur le groupe, et les coups porteront moins jusqu’à son prochain tour.
+[else if: Ilse action is Mend]
+[set: Damage = 6]
+[sound: chime]
+[play: Heal]
+Ilse fait passer son onguent et une potion amère. Chacune encore debout regagne 6 PV, et le poison s’en va.
+[else]
+[set: Damage = random 2 4]
+[play: Party layers]
+[play: Hit foe]
+Ilse frappe la bête de son bâton : elle perd {Damage} PV.
+[end]
+[ilse: normal]
+
+# Scene: Hit foe
+[add: Foe HP -{Damage}]
+[if: Foe HP < 0]
+[set: Foe HP = 0]
+[end]
+[sound: strike]
+[if: Foe is Rat]
+[shake: rat]
+[flash: red on rat]
+[else if: Foe is Moth]
+[shake: moth]
+[flash: red on moth]
+[else]
+[shake: mother]
+[flash: red on mother]
+[end]
+
+# Scene: Foe acts
+[if: Dazzled is 1]
+[set: Dazzled = 0]
+La bête cligne des yeux dans la lumière et trébuche : elle perd son tour.
+[else if: Foe is Rat]
+[play: Pick target]
+[set: Damage = random 2 4]
+[rat: attack]
+[play: Hurt target]
+Le rat plante ses dents dans {Target name} : {Damage} PV en moins.
+[rat: normal]
+[else if: Foe is Moth]
+[play: Pick target]
+[set: Danger = random 1 2]
+[moth: attack]
+[if: Danger is 1]
+[set: Damage = 1]
+[play: Hurt target]
+[play: Poison target]
+La teigne secoue ses ailes sur {Target name}, et une poussière suffocante retombe : {Damage} PV en moins, et le poison avec.
+[else]
+[set: Damage = random 2 4]
+[play: Hurt target]
+La teigne bat {Target name} de ses ailes : {Damage} PV en moins.
+[end]
+[moth: normal]
+[else]
+[add: Storm]
+[mother: attack]
+[if: Storm > 2]
+[set: Storm = 0]
+[play: Dust storm]
+La Mère-Teigne bat de ses grandes ailes, et une tempête de poussière emplit la salle. Toutes celles qui tiennent debout sont empoisonnées.
+[else]
+[play: Pick target]
+[set: Damage = random 4 7]
+[play: Hurt target]
+La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Damage} PV en moins.
+[end]
+[mother: normal]
+[end]
+
+# Scene: Pick target
+[set: Target = random 1 3]
+[loop]
+[if: Target is 1 and Wren HP > 0 or Target is 2 and Bryn HP > 0 or Target is 3 and Ilse HP > 0]
+[break]
+[end]
+[add: Target]
+[if: Target > 3]
+[set: Target = 1]
+[end]
+[end]
+
+# Scene: Hurt target
+[if: Target is not 2 and Guarding is 1 and Bryn HP > 0]
+[set: Target = 2]
+[set: Damage = {Damage} * 0.5]
+[end]
+[if: Warded is 1]
+[set: Damage = {Damage} * 0.5]
+[end]
+[if: Target is 1]
+[set: Target name = Wren]
+[add: Wren HP -{Damage}]
+[shake: Wren]
+[flash: red on Wren]
+[else if: Target is 2]
+[set: Target name = Bryn]
+[add: Bryn HP -{Damage}]
+[shake: Bryn]
+[flash: red on Bryn]
+[else]
+[set: Target name = Ilse]
+[add: Ilse HP -{Damage}]
+[shake: Ilse]
+[flash: red on Ilse]
+[end]
+[play: Party layers]
+
+# Scene: Poison target
+[if: Target is 1]
+[set: Wren poison = 1]
+[else if: Target is 2]
+[set: Bryn poison = 1]
+[else]
+[set: Ilse poison = 1]
+[end]
+[play: Party layers]
+
+# Scene: Dust storm
+[if: Wren HP > 0]
+[set: Wren poison = 1]
+[end]
+[if: Bryn HP > 0]
+[set: Bryn poison = 1]
+[end]
+[if: Ilse HP > 0]
+[set: Ilse poison = 1]
+[end]
+[play: Party layers]
+
+# Scene: Poison
+[set: Poisoned = 0]
+[if: Wren poison is 1 and Wren HP > 0]
+[add: Wren HP -1]
+[shake: Wren]
+[add: Poisoned]
+[end]
+[if: Bryn poison is 1 and Bryn HP > 0]
+[add: Bryn HP -1]
+[shake: Bryn]
+[add: Poisoned]
+[end]
+[if: Ilse poison is 1 and Ilse HP > 0]
+[add: Ilse HP -1]
+[shake: Ilse]
+[add: Poisoned]
+[end]
+[if: Poisoned > 0]
+[play: Party layers]
+La poussière brûle dans la gorge des empoisonnées : 1 PV en moins chacune. Ilse a de quoi les soigner.
+[play: Check fight]
+[end]
+
+# Scene: Heal
+[if: Wren HP > 0]
+[add: Wren HP {Damage}]
+[set: Wren poison = 0]
+[end]
+[if: Wren HP > 18]
+[set: Wren HP = 18]
+[end]
+[if: Bryn HP > 0]
+[add: Bryn HP {Damage}]
+[set: Bryn poison = 0]
+[end]
+[if: Bryn HP > 30]
+[set: Bryn HP = 30]
+[end]
+[if: Ilse HP > 0]
+[add: Ilse HP {Damage}]
+[set: Ilse poison = 0]
+[end]
+[if: Ilse HP > 22]
+[set: Ilse HP = 22]
+[end]
+[play: Party layers]
+
+# Scene: Party layers
+[if: Wren HP < 1]
+[set: Wren HP = 0]
+[set: Wren poison = 0]
+[wren: down]
+[overlay: none on Wren]
+[else if: Wren poison is 1]
+[overlay: haze on Wren]
+[else if: Warded is 1]
+[overlay: ward on Wren]
+[else]
+[overlay: none on Wren]
+[end]
+[if: Bryn HP < 1]
+[set: Bryn HP = 0]
+[set: Bryn poison = 0]
+[bryn: down]
+[overlay: none on Bryn]
+[else if: Bryn poison is 1]
+[overlay: haze on Bryn]
+[else if: Warded is 1]
+[overlay: ward on Bryn]
+[else]
+[overlay: none on Bryn]
+[end]
+[if: Ilse HP < 1]
+[set: Ilse HP = 0]
+[set: Ilse poison = 0]
+[ilse: down]
+[overlay: none on Ilse]
+[else if: Ilse poison is 1]
+[overlay: haze on Ilse]
+[else if: Warded is 1]
+[overlay: ward on Ilse]
+[else]
+[overlay: none on Ilse]
+[end]
+
+# Scene: Foe beaten
+[set: Wren poison = 0]
+[set: Bryn poison = 0]
+[set: Ilse poison = 0]
+[play: Party layers]
+[if: Foe is Rat]
+[exit: rat fade]
+Le rat couine et file dans une fente du mur. La voie est libre.
+[else if: Foe is Moth]
+[exit: moth fade]
+La teigne tombe au sol, et ses ailes s’effritent en poussière. Ilse en époussette les dernières traces sur vos manches.
+[else]
+[exit: mother fade]
+La Mère-Teigne replie ses ailes et s’affaisse dans la soie. Autour d’elle, la cire volée luit à la lumière de la bougie.
+[end]
+
+# Scene: Party fallen
+[if: Foe is Rat]
+[exit: rat fade]
+[else if: Foe is Moth]
+[exit: moth fade]
+[else]
+[exit: mother fade]
+[end]
+[set: Fallen = Yes]
+La dernière d’entre vous tombe. La lanterne roule sur le sol, et sa flamme s’éteint.
+[stop walking: Fallen]

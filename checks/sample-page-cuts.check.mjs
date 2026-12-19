@@ -1,9 +1,9 @@
 // The pages of the built-in samples are cut at build time, in Node, from a table of Georgia's character
 // widths; an author who imports the same text in Cyberdeck has the browser measure it. The two must cut
 // every page in the same place, or a sample made from the built-in game would not read like the text
-// it was made from. For each of the ten samples: "New project from a sample" makes a project from
-// the built-in game, the text in docs/sample is imported the normal way into another, and the pages
-// of every chapter and scene are compared.
+// it was made from. For each of the eleven samples: "New project from a sample" makes a project from
+// the built-in game, the text in docs/sample is imported the normal way into another (then its
+// translations, each laid over it), and the pages of every chapter and scene, in every language, are compared.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -13,6 +13,7 @@ const samples = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'sam
 const SAMPLES = [
     ['Sakura Week', 'sakura-week', 'sakura-week'],
     ['Knee-Deep', 'knee-deep', 'knee-deep'],
+    ['The Candlewick Undercroft', 'candlewick', 'candlewick', ['fr']],
     ['Battle', 'minigames/battle', 'battle'],
     ['Cellar', 'minigames/cellar', 'cellar'],
     ['Blackjack', 'minigames/blackjack', 'blackjack'],
@@ -59,8 +60,20 @@ const pagesOf = (page, name) => page.evaluate(`(async () => {
     : ids.map(id => pagesIn(documents.find(document => document.id === id).nodes))
 })()`)
 
+/** Imports a text from the Import tab, once its preview lets it. */
+async function importText(page, text) {
+    await page.clickButton('Import', '.tab')
+    await page.waitFor('.import .source')
+    await page.setValue('.import .source', text)
+    await pause(1500)
+    await page.waitUntil(`document.querySelector('.import-actions .button:not([disabled])') !== null`, 60000)
+    await page.clickButton('Import', '.import-actions .button')
+    await page.waitUntil(`(async () => true)()`)
+    await pause(1000)
+}
+
 export default async function check(page, { url }) {
-    for (const [name, folder, id] of SAMPLES) {
+    for (const [name, folder, id, translations = []] of SAMPLES) {
         await page.navigate(url)
         await page.waitFor('.samples .sample')
         await page.evaluate(`[...document.querySelectorAll('.samples .sample')]
@@ -71,11 +84,10 @@ export default async function check(page, { url }) {
         await pause(500)
 
         await createProject(page, url, `Imported ${name}`)
-        await page.setValue('.import .source', readFileSync(join(samples, folder, `${id}.txt`), 'utf8'))
-        await pause(1500)
-        await page.waitUntil(`document.querySelector('.import-actions .button:not([disabled])') !== null`, 60000)
-        await page.clickButton('Import', '.import-actions .button')
-        await page.waitUntil(`(async () => true)()`)
+
+        for (const file of [`${id}.txt`, ...translations.map(language => `${id}.${language}.txt`)]) {
+            await importText(page, readFileSync(join(samples, folder, file), 'utf8'))
+        }
         let imported = null
 
         for (let attempt = 0; attempt < 120 && imported === null; attempt++) {
