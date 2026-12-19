@@ -566,6 +566,7 @@ export const messages: Messages = {
             turnOver: "the picture turns over, as a card",
             below: "the options side by side along the bottom of the stage",
             buttonsStay: "once an option is picked, the buttons stay on screen while the pictures and sounds after it play",
+            street: "the options shown one at a time as the buildings of a street, each the picture of a character named like its value",
             negation: "negation",
             memoryOrEnding: "memory or ending",
         },
@@ -989,6 +990,7 @@ export const messages: Messages = {
             written: (parameters) => "“" + String(parameters.subject) + "” should look like: Cell = first of Queue, which takes a value out of the list Queue into Cell, a counter or a decision.",
         },
         invalidGrid: (parameters) => "“" + String(parameters.subject) + "” should look like: Cell grid 4 × 4 from Shown with tile: a counter, columns × rows (at most 30 × 24), a list naming each tile’s picture, and if wished the character whose pictures they are.",
+        invalidStreet: (parameters) => "“" + String(parameters.subject) + "” should look like: Visit as a street of shopfront: the decision, then the character whose pictures are the buildings, named like the values. A street takes no time limit and no below.",
         duplicateCounter: {
             twice: (parameters) => "The counter “" + String(parameters.subject) + "” is declared twice: keep only one declaration.",
             elsewhere: (parameters) => "The counter “" + String(parameters.subject) + "” is already declared in " + String(parameters.suggestion) + ": change it there, or move it to Definitions first.",

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { gridPicturesOf, type Character, type StoredGrid } from '../src/index'
+import { valuePicturesOf, type Character, type StoredGrid } from '../src/index'
 
 const tile: Character = {
     id: 'tile',
@@ -12,13 +12,13 @@ const gridOf = (characterId: string | null): StoredGrid =>
 
 describe('the pictures a grid may show', () => {
     it('are every picture of its character, each with the character', () => {
-        expect(gridPicturesOf(gridOf('tile'), [tile]).map(({ character, expression }) => `${character.name} ${expression.name}`))
+        expect(valuePicturesOf(gridOf('tile'), [tile]).map(({ character, expression }) => `${character.name} ${expression.name}`))
             .toEqual(['tile back', 'tile open'])
     })
 
     it('are none for a grid without a character, one whose character is gone, or another node', () => {
-        expect(gridPicturesOf(gridOf(null), [tile])).toEqual([])
-        expect(gridPicturesOf(gridOf('gone'), [tile])).toEqual([])
-        expect(gridPicturesOf({ type: 'stage', id: 'stage', commands: [] }, [tile])).toEqual([])
+        expect(valuePicturesOf(gridOf(null), [tile])).toEqual([])
+        expect(valuePicturesOf(gridOf('gone'), [tile])).toEqual([])
+        expect(valuePicturesOf({ type: 'stage', id: 'stage', commands: [] }, [tile])).toEqual([])
     })
 })

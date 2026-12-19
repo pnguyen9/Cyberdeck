@@ -18,7 +18,7 @@ export function stageCommandOf(directive: Directive, registry: StageRegistry): S
 
 /**
  * The project's characters, backgrounds, music, sounds, illustrations and videos with those the import
- * names: shared pictures, the tiles of its grids, its speakers, then its stage directives. Speakers
+ * names: shared pictures, the tiles of its grids, the buildings of its streets, its speakers, then its stage directives. Speakers
  * come before directives, so that a character takes the name as written for speech (`Marie`) and not
  * as written in directives (`[enter: marie]`).
  */
@@ -37,6 +37,7 @@ export function stageOfImport(
         registry.sharePictures(shared.name, shared.from)
     }
     addGridTiles(registry, nodes, decisions, reading)
+    addStreetBuildings(registry, nodes)
 
     for (const node of nodes) {
         if (node.type === 'page' && node.speaker !== null) {
@@ -70,6 +71,17 @@ function addGridTiles(registry: StageRegistry, nodes: readonly StoryNode[], deci
         const character = registry.character(characterName)
 
         tileNames.forEach(name => registry.expression(character, name))
+    }
+}
+
+/** A street's buildings are the pictures of a character named like its options' values: `shopfront Chandler`. */
+function addStreetBuildings(registry: StageRegistry, nodes: readonly StoryNode[]) {
+    for (const node of nodes) {
+        if (node.type === 'choice' && node.street !== undefined) {
+            const character = registry.character(node.street)
+
+            node.options.forEach(option => registry.expression(character, option.value))
+        }
     }
 }
 

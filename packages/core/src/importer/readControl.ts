@@ -328,20 +328,40 @@ function readGaugeLooks(written: string): { place: GaugePlace; color: GaugeColor
 const BUTTONS_STAY = /(?:,\s*|\s+)buttons\s+stay\s*$/i
 
 /**
+ * `as a street of shopfront` after a choice's decision: the options shown one at a time as the buildings of a street,
+ * each the picture of `shopfront` named like its value. The picture's name may be missing, which the import reports.
+ */
+const AS_A_STREET = /\s+as\s+a\s+street(?:\s+of\s+(.*\S))?\s*$/i
+
+/** A choice's heading as written: its decision, time, layout and how its buttons show. */
+export interface ChoiceHeading {
+    decision: string
+    timeLimitMs: number | null
+    below: boolean
+    buttonsStay?: true
+    /** `as a street of shopfront`: the name of the buildings' pictures, empty when the heading gives none. */
+    street?: string
+}
+
+/**
  * `Answer 10s below` → the decision, the time to pick in milliseconds, and whether the options sit
  * side by side along the bottom of the stage. Without `below`, they sit in a column over its middle.
  * The time and `below` may come in either order, and each may be left out. A decision whose own name
- * ends in `below`, as `isDecision` knows it, keeps that word in its name. `, buttons stay` comes last.
+ * ends in `below`, as `isDecision` knows it, keeps that word in its name. `as a street of shopfront` follows
+ * them, and `, buttons stay` comes last.
  */
 export function readChoiceHeading(
     written: string,
     isDecision: (name: string) => boolean = () => false,
-): { decision: string; timeLimitMs: number | null; below: boolean; buttonsStay?: true } {
+): ChoiceHeading {
     const buttonsStay = BUTTONS_STAY.exec(written)
+    const withoutButtons = buttonsStay === null ? written : written.slice(0, buttonsStay.index)
+    const street = AS_A_STREET.exec(withoutButtons)
 
     return {
-        ...readDecisionAndLayout(buttonsStay === null ? written : written.slice(0, buttonsStay.index), isDecision),
+        ...readDecisionAndLayout(street === null ? withoutButtons : withoutButtons.slice(0, street.index), isDecision),
         ...(buttonsStay === null ? {} : { buttonsStay: true as const }),
+        ...(street === null ? {} : { street: street[1]?.trim() ?? '' }),
     }
 }
 

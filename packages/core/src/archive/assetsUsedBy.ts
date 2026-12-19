@@ -1,7 +1,7 @@
 import { dungeonsOf } from '../format/dungeons'
 import { entriesNamedByValue } from '../format/valueTags'
 import { expressionAssetId, type ChapterDocument, type ProjectDocument, type StageCommand } from '../format/storyFormat'
-import { commandsOf, flattenStoredNodes, gridPicturesOf } from '../format/storyNodes'
+import { commandsOf, flattenStoredNodes, valuePicturesOf } from '../format/storyNodes'
 
 /** Assets shown or played by the chapters: what an archive of these chapters must carry. */
 export function assetsUsedBy(project: ProjectDocument, chapters: readonly ChapterDocument[]): Set<string> {
@@ -69,7 +69,7 @@ export function assetsUsedBy(project: ProjectDocument, chapters: readonly Chapte
 
     for (const node of chapters.flatMap(chapter => flattenStoredNodes(chapter.nodes))) {
         commandsOf(node).forEach(visit)
-        gridPicturesOf(node, project.characters).forEach(({ character, expression }) =>
+        valuePicturesOf(node, project.characters).forEach(({ character, expression }) =>
             add(expressionAssetId(project.characters, character, expression)))
     }
     return used

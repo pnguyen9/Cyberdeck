@@ -86,8 +86,11 @@ export interface ChoiceNode {
     /** `[choice: Answer 10s]`: the time the player has to pick. */
     timeLimitMs?: number
     /** `[choice: Answer below]`: the options side by side along the bottom of the stage. */
-    below?: true    /** `[choice: Action below, buttons stay]`: picked, its buttons stay on screen while the staging after the pick plays. */
+    below?: true
+    /** `[choice: Action below, buttons stay]`: picked, its buttons stay on screen while the staging after the pick plays. */
     buttonsStay?: true
+    /** `[choice: Visit as a street of shopfront]`: the options shown one at a time as buildings, each the picture of `shopfront` named like its value. */
+    street?: string
 }
 
 /**
@@ -429,6 +432,7 @@ export type ImportProblemCode =
     | 'unknownList'
     | 'invalidTake'
     | 'invalidGrid'
+    | 'invalidStreet'
     | 'tagValueNeedsDecision'
     | 'duplicateCounter'
     | 'counterNamedLikeDecision'

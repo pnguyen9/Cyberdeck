@@ -92,7 +92,7 @@ function storePageNode(node: PageNode, id: string, { stage, styles }: NodeStorin
     }
 }
 
-/** A choice: its decision, and each option with the value it sets and the condition it shows under. */
+/** A choice: its decision, each option with the value it sets and the condition it shows under, and a street's pictures. */
 function storeChoiceNode(node: ChoiceNode, id: string, storing: NodeStoring): StoredNode {
     const { decisions, environment } = storing
     const decision = decisions.find(node.decision)
@@ -111,6 +111,7 @@ function storeChoiceNode(node: ChoiceNode, id: string, storing: NodeStoring): St
         ...(node.timeLimitMs === undefined ? {} : { timeLimitMs: node.timeLimitMs }),
         ...(node.below === true ? { below: true as const } : {}),
         ...(node.buttonsStay === true ? { buttonsStay: true as const } : {}),
+        ...(node.street === undefined ? {} : { streetCharacterId: storing.stage.character(node.street).id }),
     }
 }
 

@@ -78,6 +78,14 @@ function readChoice({ text, line }: WrittenControl, context: ControlContext) {
     context.flushPendingDirectives()
     const heading = readChoiceHeading(text, name => context.isValueKnown(normalizeName(name)))
 
+    // A street shows its buildings one at a time where the view stands: it has no time to run out, nor a row below.
+    // Its options are still read as a choice's, so that a street written wrongly is reported once.
+    const { street } = heading
+    const isStreet = street !== undefined && street !== '' && !heading.below && heading.timeLimitMs === null
+
+    if (street !== undefined && !isStreet) {
+        context.addProblem('error', 'invalidStreet', line, text)
+    }
     context.openChoice({
         type: 'choice',
         sourceLine: line,
@@ -86,6 +94,7 @@ function readChoice({ text, line }: WrittenControl, context: ControlContext) {
         ...(heading.timeLimitMs === null ? {} : { timeLimitMs: heading.timeLimitMs }),
         ...(heading.below ? { below: true as const } : {}),
         ...(heading.buttonsStay === true ? { buttonsStay: true as const } : {}),
+        ...(isStreet ? { street } : {}),
     })
 }
 

@@ -3,7 +3,7 @@ import { placeholdersOfStoredNode } from '../format/textValues'
 import { dungeonPictures, dungeonsOf, markConditions } from '../format/dungeons'
 import { normalizeName } from '../format/names'
 import { withShown, type ChapterDocument, type ProjectDocument, type StageCommand, type StoredCondition, type StoredNode } from '../format/storyFormat'
-import { commandsOf, flattenStoredNodes, gridPicturesOf } from '../format/storyNodes'
+import { commandsOf, flattenStoredNodes, valuePicturesOf } from '../format/storyNodes'
 import { required } from '../shared/required'
 
 /**
@@ -95,7 +95,7 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
     }
     const useNode = (node: StoredNode) => {
         commandsOf(node).forEach(useCommand)
-        gridPicturesOf(node, project.characters).forEach(({ expression }) => used.add(expression.id))
+        valuePicturesOf(node, project.characters).forEach(({ expression }) => used.add(expression.id))
 
         switch (node.type) {
             case 'page':
@@ -109,6 +109,10 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
                     used.add(option.valueId)
                     useCondition(option.condition)
                 })
+
+                if (node.streetCharacterId !== undefined) {
+                    used.add(node.streetCharacterId)
+                }
                 break
             case 'condition':
                 node.branches.forEach(branch => useCondition(branch.condition))

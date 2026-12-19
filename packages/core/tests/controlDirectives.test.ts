@@ -155,6 +155,20 @@ describeFamily('choices', {
         nodes: [{ type: 'definition' }, { type: 'choice', decision: 'Look below', options: [{ text: 'Yes', value: 'A' }] }],
     },
     'a choice without a decision': { lines: ['[choice:]'], problems: ['missingDecisionName'], nodes: [] },
+    'a choice as a street': {
+        lines: ['[choice: Visit As A Street Of shop front, buttons stay]', '> The well = Well'],
+        problems: [],
+        nodes: [{ type: 'choice', decision: 'Visit', buttonsStay: true, street: 'shop front', options: [{ text: 'The well', value: 'Well' }] }],
+    },
+    'a street without its pictures': {
+        lines: ['[choice: Visit as a street]', '> The well = Well'],
+        problems: ['invalidStreet: Visit as a street'],
+        nodes: [{ type: 'choice', decision: 'Visit', options: [{ text: 'The well', value: 'Well' }] }],
+    },
+    'a street below or timed': {
+        lines: ['[choice: Visit below as a street of shopfront]', '> The well = Well', '[choice: Go 10s as a street of shopfront]', '> In = In [timeout]'],
+        problems: ['invalidStreet: Visit below as a street of shopfront', 'invalidStreet: Go 10s as a street of shopfront'],
+    },
     'a grid': {
         lines: ['[choice: Cell grid 4 × {Rows} from Board with tile, marking Flag]', '> Pick a cell'],
         problems: [],

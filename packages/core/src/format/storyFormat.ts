@@ -463,12 +463,18 @@ export interface StoredChoice {
      */
     timeLimitMs?: number
     /** The options side by side along the bottom of the stage, leaving its middle to the pictures. Since 3.3. */
-    below?: true    /**
+    below?: true
+    /**
      * Once an option is picked, the buttons stay on screen, unpressable, while the staging played on the way back
      * to this same choice plays: its pictures, sounds, fades and waits. A page or another choice replaces them.
      * Since 3.13.
      */
     buttonsStay?: true
+    /**
+     * The options shown one at a time as the buildings of a street, turned past left and right: each the picture of
+     * this character named like the option's value, the option's text as its sign. Since 3.13.
+     */
+    streetCharacterId?: string
 }
 
 export interface StoredChoiceOption {

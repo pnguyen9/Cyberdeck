@@ -566,6 +566,7 @@ export const messages: Messages = {
             turnOver: "l’image se retourne, comme une carte",
             below: "les options côte à côte en bas de l’écran",
             buttonsStay: "après un choix, les boutons restent à l’écran pendant les images et les sons qui suivent",
+            street: "les options montrées une à une comme les bâtiments d’une rue, chacune montrant l’image d’un personnage nommée d’après sa valeur",
             negation: "négation",
             memoryOrEnding: "souvenir ou fin",
         },
@@ -989,6 +990,7 @@ export const messages: Messages = {
             written: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Case = first of File, qui sort une valeur de la liste File vers Case, un compteur ou une décision.",
         },
         invalidGrid: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Case grid 4 × 4 from Montré with tuile, soit un compteur, colonnes × lignes (30 × 24 au plus), une liste qui nomme l’image de chaque case, et si besoin le personnage dont ce sont les images.",
+        invalidStreet: (parameters) => "« " + String(parameters.subject) + " » doit s’écrire ainsi : Visite as a street of devanture, soit la décision, puis le personnage dont les images sont les bâtiments, nommées d’après les valeurs. Une rue ne prend ni temps limite ni below.",
         duplicateCounter: {
             twice: (parameters) => "Le compteur « " + String(parameters.subject) + " » est déclaré deux fois : ne gardez qu’une déclaration.",
             elsewhere: (parameters) => "Le compteur « " + String(parameters.subject) + " » est déjà déclaré dans " + String(parameters.suggestion) + " : modifiez-le à cet endroit, ou commencez par le déplacer dans Définitions.",

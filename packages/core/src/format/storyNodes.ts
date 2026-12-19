@@ -7,15 +7,13 @@ export function commandsOf(node: StoredNode): readonly StageCommand[] {
 }
 
 /**
- * The pictures a grid's tiles may show, each with its character: every picture of the grid's
- * character, since the list it shows may name any of them. None for other nodes, a grid without a
- * character, or one whose character is not in `characters`.
+ * The pictures named by values that a grid's tiles or a street's buildings may show, each with its character: every
+ * picture of the node's character, since the values it shows may name any of them. None for other nodes, a grid
+ * without a character, or one whose character is not in `characters`.
  */
-export function gridPicturesOf(node: StoredNode, characters: readonly Character[]): { character: Character; expression: Expression }[] {
-    if (node.type !== 'grid' || node.characterId === null) {
-        return []
-    }
-    const character = characters.find(candidate => candidate.id === node.characterId)
+export function valuePicturesOf(node: StoredNode, characters: readonly Character[]): { character: Character; expression: Expression }[] {
+    const characterId = node.type === 'grid' ? node.characterId : node.type === 'choice' ? node.streetCharacterId : undefined
+    const character = characterId == null ? undefined : characters.find(candidate => candidate.id === characterId)
 
     return character?.expressions.map(expression => ({ character, expression })) ?? []
 }

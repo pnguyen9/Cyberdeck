@@ -281,13 +281,18 @@ function nextWord(candidates: readonly string[], detail: keyof TagDetails): Argu
     return argument => completingWord(argument, words(candidates, argument.details[detail]))
 }
 
+/** The words that show a choice as a street, offered as one: `[choice: Visit as a street of shopfront]`. */
+const AS_A_STREET = 'as a street of'
+
 /**
- * The decision first, which may close the tag. After it, `below`, and after a comma, `buttons stay`, which closes
- * it: `[choice: Action below, buttons stay]`.
+ * The decision first, which may close the tag. After it, `below` or `as a street of` and a character, whose pictures
+ * are the buildings, which closes it; after a comma, `buttons stay`, which closes it too:
+ * `[choice: Action below, buttons stay]`.
  */
 function choiceCompletion(argument: TagArgument): Completion | null {
     const decisions = closingName(vocabulary => vocabulary.decisions.map(decision => decision.name), 'decision')(argument)
-    const { previousWords, details } = argument
+    const { previousWords, details, vocabulary } = argument
+    const lowerCaseWords = previousWords.map(word => word.toLowerCase())
 
     if (decisions !== null || previousWords.length === 0) {
         return decisions
@@ -296,7 +301,19 @@ function choiceCompletion(argument: TagArgument): Completion | null {
     if (previousWords.at(-1)?.endsWith(',') === true) {
         return completingWord(argument, closing(['buttons stay'], details.buttonsStay))
     }
-    return previousWords.some(word => word.toLowerCase() === 'below') ? null : completingWord(argument, words(['below'], details.below))
+
+    const picture = /\sstreet\s+of\s+([^,]*)$/i.exec(argument.text)?.[1]
+
+    if (picture !== undefined) {
+        const characters = closing(vocabulary.characters.map(character => character.name), details.character)
+
+        return completion(argument.caret - picture.length, characters.filter(item => startsWith(item.label, picture)))
+    }
+
+    if (lowerCaseWords.includes('below') || lowerCaseWords.includes('street') || ['as', 'a'].includes(lowerCaseWords.at(-1) ?? '')) {
+        return null
+    }
+    return completingWord(argument, [...words(['below'], details.below), ...words([AS_A_STREET], details.street)])
 }
 
 /** The counter comes first. After its maximum come where the bar stands and how it looks. There is nothing to suggest in the label. */

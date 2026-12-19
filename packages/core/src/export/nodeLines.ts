@@ -60,8 +60,9 @@ const writeChoice: NodeLines<'choice'> = (node, { project, line }) => {
     const timeLimit = node.timeLimitMs === undefined ? '' : ` ${String(node.timeLimitMs / 1000)}s`
 
     const buttonsStay = node.buttonsStay === true ? ', buttons stay' : ''
+    const street = node.streetCharacterId === undefined ? '' : ` as a street of ${nameOf(project.characters, node.streetCharacterId)}`
 
-    line(`[choice: ${decision?.name ?? '?'}${timeLimit}${node.below === true ? ' below' : ''}${buttonsStay}]`)
+    line(`[choice: ${decision?.name ?? '?'}${timeLimit}${node.below === true ? ' below' : ''}${street}${buttonsStay}]`)
 
     for (const option of node.options) {
         const condition = option.condition === null ? '' : ` [if: ${conditionText(option.condition, project)}]`

@@ -1094,6 +1094,8 @@ export interface Messages {
             readonly below: string
             /** Beside the suggestion buttons stay, in a choice. */
             readonly buttonsStay: string
+            /** Beside the suggestion as a street of, in a choice. */
+            readonly street: string
             /** Beside a suggestion that is a negation. */
             readonly negation: string
             /** Beside a suggestion that is a memory or ending. */
@@ -1912,6 +1914,8 @@ export interface Messages {
         }
         /** A grid that cannot be read; {subject} is what the writer wrote. */
         readonly invalidGrid: (parameters: { readonly subject: string | number }) => string
+        /** A choice shown as a street that cannot be read; {subject} is what the writer wrote. */
+        readonly invalidStreet: (parameters: { readonly subject: string | number }) => string
         /** A counter declared a second time; {subject} is its name. */
         readonly duplicateCounter: {
             /** Both declarations in the same text. */
