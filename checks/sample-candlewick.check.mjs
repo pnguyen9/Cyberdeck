@@ -72,6 +72,8 @@ const targetMarkInsideView = page => page.evaluate(`(() => {
   return mark !== undefined && mark.left >= view.left && mark.right <= view.right && mark.top >= view.top && mark.bottom <= view.bottom
     && mark.height < view.height * 0.75
 })()`)
+/** The place heading over the walk's message box. */
+const placeName = page => page.evaluate(`document.querySelector('.viewport .walk-place .walk-place-name')?.textContent.trim() ?? null`)
 const sign = page => page.evaluate(`document.querySelector('.viewport .street .walk-scene:first-child .street-sign')?.textContent.trim() ?? null`)
 
 /** The names on the foes' cards. */
@@ -206,7 +208,10 @@ export default async function check(page, { url }) {
     await startPinned(page)
     await page.waitFor('.viewport .text')
     await pause(600)
-    const seen = { pages: [], picks: [], held: null, struck: null, foesInside: null, markInside: null, fightColumnTops: null, foeCards: null, cocoon: null, corinOptions: null }
+    const seen = {
+        pages: [], picks: [], held: null, struck: null, foesInside: null, markInside: null, fightColumnTops: null, foeCards: null, cocoon: null,
+        corinOptions: null,
+    }
 
     await playOn(page, seen, isOnStreet)
     page.check('Candlewick Lane opens on the chandlery', await sign(page), 'Hesper\'s chandlery')
@@ -224,9 +229,9 @@ export default async function check(page, { url }) {
     await pause(400)
     await playOn(page, seen)
     page.check(
-        'the first floor is walked from the stairs, its view composed of the brick wall set, the party as cards with their health beside it',
-        [await arrow(page), await composed(page), await cards(page), await partyBesideView(page)],
-        ['2,3 south', true, [['Wren', '18 / 18', false], ['Ilse', '22 / 22', false], ['Bryn', '30 / 30', false]], true],
+        'the first floor is walked from the stairs, its view composed of the brick wall set, the party as cards with their health beside it, the place named',
+        [await arrow(page), await composed(page), await cards(page), await partyBesideView(page), await placeName(page)],
+        ['2,3 south', true, [['Wren', '18 / 18', false], ['Garran', '28 / 28', false], ['Bryn', '30 / 30', false]], true, 'The undercroft'],
     )
     const walkColumnTops = await columnTops(page)
 
@@ -235,7 +240,7 @@ export default async function check(page, { url }) {
     await pause(500)
     page.check('the Party key shows the party full screen, every card with its health', await page.evaluate(`[
   ...document.querySelectorAll('.viewport [role=dialog][aria-label="Party"] .card'),
-].map(card => card.querySelector('.plate').textContent.trim())`), ['Wren', 'Bryn', 'Ilse'])
+].map(card => card.querySelector('.plate').textContent.trim())`), ['Wren', 'Bryn', 'Garran'])
     await page.screenshot('party-check')
     await page.press('Escape')
     await pause(400)
@@ -265,14 +270,14 @@ export default async function check(page, { url }) {
         [true, walkColumnTops],
     )
     page.check('the buttons stay between one member’s pick and the next', seen.held, true)
-    page.check('the quickest acts first: the moth, then Wren, Ilse and Bryn, the struck card shaking', [seen.pages.slice(
-        seen.pages.indexOf('Stay behind me.') + 1,
-        seen.pages.indexOf('Stay behind me.') + 5,
+    page.check('the quickest acts first: the moth, then Wren, Bryn and Garran, the struck card shaking', [seen.pages.slice(
+        seen.pages.indexOf('Shield up, Bryn. Elbow in. Good.') + 1,
+        seen.pages.indexOf('Shield up, Bryn. Elbow in. Good.') + 5,
     ), seen.struck], [[
         'The moth batters Bryn with its wings: 4 damage.',
         'Wren darts in with his knife: 5 damage.',
-        'Ilse cracks her staff across the wax moth: 3 damage.',
         'Bryn plants her shield in front of the others. Blows aimed at them will meet it instead, and only half as hard.',
+        'Garran brings his war-axe down on the wax moth: 6 damage.',
     ], true])
     page.check('the carved door asks its riddle, and `candle` opens it', seen.pages.includes(
         '"Pass, then," says the door, "and keep your light close." Its lock turns with a heavy clunk.',
@@ -327,6 +332,7 @@ async function playInFrench(page, url) {
     await page.press('ArrowUp')
     await pause(400)
     await playOn(page, seen)
+    page.check('in French, the place heading names the first floor in French', await placeName(page), 'Les caves')
     await walk(page, UNDERCROFT_ROUTE.slice(0, 7), seen)
     page.check(
         'in French, the moth\'s card, the card its target is picked on and the fight\'s lines name it in French',
@@ -358,12 +364,18 @@ async function freeCorin(page) {
     await walk(page, COCOON_ROUTE, freeing)
     page.check('at the west corridor\'s dead end, the lamplighter hangs in a cocoon, to free or leave', freeing.cocoon, ['Cut him free', 'Leave him for now'])
     page.check('freed from the moth guarding him, Corin joins as a fourth card, filling the right column, weak from the silk', [
-        freeing.pages.includes('Corin joins the party, weak from his days in the silk: 12 of 20 HP. He carries three flasks of lamp oil; Hesper will fill them again.'),
+        freeing.pages.includes(
+            'Corin joins the party, weak from his days in the silk: 12 of 20 HP. He carries three flasks of lamp oil; Hesper will fill them again.',
+        ),
         (await cards(page)).map(card => card[0]),
         (await cards(page)).at(-1)[1],
         await page.evaluate(`document.querySelectorAll('.viewport .party:not(.foes) .card-back').length`),
-    ], [true, ['Wren', 'Ilse', 'Bryn', 'Corin'], '12 / 20', 0])
+    ], [true, ['Wren', 'Garran', 'Bryn', 'Corin'], '12 / 20', 0])
     await page.screenshot('party-four')
     await walk(page, BACK_TO_ROOM, freeing)
-    page.check('in the room\'s fight, Corin strikes with his pole or throws lamp oil', freeing.corinOptions, ['Corin strikes', 'Corin throws lamp oil (3 left)'])
+    page.check(
+        'in the room\'s fight, Corin strikes with his pole or throws lamp oil',
+        freeing.corinOptions,
+        ['Corin strikes', 'Corin throws lamp oil (3 left)'],
+    )
 }

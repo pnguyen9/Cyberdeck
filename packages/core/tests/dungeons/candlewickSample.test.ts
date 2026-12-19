@@ -114,7 +114,7 @@ describe('the Candlewick Undercroft sample', () => {
         }
         expect(runtime.snapshot.step.type).toBe('end')
         expect(played.pages).toEqual(expect.arrayContaining([
-            'The moth drops to the floor, and its wings crumble to dust. Ilse brushes the last of it off your sleeves.',
+            'The moth drops to the floor, and its wings crumble to dust. Garran brushes the last of it off your sleeves.',
             '"Pass, then," says the door, "and keep your light close." Its lock turns with a heavy clunk.',
             'The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.',
             'Come in, all three of you. Breakfast is on the house, and so is every candle you will ever need.',
@@ -187,9 +187,9 @@ describe('the Candlewick Undercroft sample', () => {
         pick('At foe')
         expect(offered()).toEqual(['Guard', 'Strike'])
         pick('Guard')
-        expect(offered()).toEqual(['Strike', 'Ward', 'Mend'])
-        pick('Mend')
-        expect(offered()).toEqual(['Wren', 'Bryn', 'Ilse', 'Back'])
+        expect(offered()).toEqual(['Strike', 'Bind'])
+        pick('Bind')
+        expect(offered()).toEqual(['Wren', 'Bryn', 'Garran', 'Back'])
     })
 
     it('carries a party that falls back to the inn, healed, and out onto the lane again', () => {
@@ -205,7 +205,7 @@ describe('the Candlewick Undercroft sample', () => {
             runtime.next()
         }
 
-        for (const name of ['Wren HP', 'Bryn HP', 'Ilse HP']) {
+        for (const name of ['Wren HP', 'Bryn HP', 'Garran HP']) {
             setCounter(runtime, story, name, 1)
         }
         setCounter(runtime, story, 'Foe HP', 99)

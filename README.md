@@ -1448,8 +1448,12 @@ imports each sample the normal way and compares every page's end.
 
 - **The Candlewick Undercroft** (`candlewick/`), in English and French: a dungeon crawl in the
   manner of the old console role-playing games, earnest rather than comic, played as a game
-  (`[game mode]`). Wren the chandler's apprentice, Bryn of the watch and Ilse the herbalist go down
-  under Candlewick Lane to find out where the chandlery's wax goes. The lane is a street of three
+  (`[game mode]`). Wren the chandler's apprentice, Bryn, the youngest of the watch, and Garran, the
+  retired sergeant who trained her, go down under Candlewick Lane to find out where the chandlery's
+  wax goes. A fourth may join them (`[party: Wren, Bryn, Garran, Corin]`, the party's four places
+  filled): Corin the lamplighter, hanging in a silk cocoon at the end of a dead-end corridor, freed
+  after a fight with the moth guarding him or left there; three are enough to win, and with four the
+  foes have more health. The lane is a street of three
   buildings (`as a street of shopfront`): the chandlery gives the quest and a fresh candle, the
   inn heals, the door leads down. Two floors, each a dungeon of corridors and a 3 × 3 room with its
   own wall set (`walls of brick`, `walls of vault`) and a corner map; the candle burns with every
@@ -1459,16 +1463,18 @@ imports each sample the normal way and compares every page's end.
   carved door asking a riddle (`[at R: door, locked until Riddle is right, play Carved door]`,
   `[ask code]`, a drawn `[view]`) before the stairs down (a way out); on the second, a rotten floor
   drops the party into the Moth Mother's chamber (`[place party]`), and beating her ends the walk
-  and the game (`[stop walking: Won]`). The party are cards with their health (`[party]`,
+  and the game (`[stop walking: Won]`). Each floor is named over the message box (`named The
+  undercroft`, *Les caves* in French). The party are cards with their health (`[party]`,
   `[gauge: … on Wren]`), standing beside the view. A fight plays inside the view, the foe's card over
   it with its health (`[foes: Moth]`): each standing member picks a move from choices whose buttons
-  stay (`, buttons stay`), then its target on the cards (`[choice: Action on foes]`, Ilse's mending
+  stay (`, buttons stay`), then its target on the cards (`[choice: Action on foes]`, Garran's binding
   `on party`), with *Back* returning to the moves (`[cancel]`), a gold frame around
   the one picking (`[frame: chosen on Wren]`), then all act fastest first (`[sort: Turns = places of Speed, highest first]`, `[take]`), the foe
   by simple rules, named in the lines by its own words (`[decision: Foe = Rat as the wax rat | …]`, `{Foe}`): a rat bites, a moth batters or poisons with its dust, the Moth Mother sends a
   storm of dust every third turn. Bryn shields the others, Wren flares the candle to dazzle the
-  foe at the cost of some wax, Ilse wards (a shimmer over each card, `[overlay: ward on Wren]`) or
-  mends one of them; a crate holds jars of salve, shared at camp, which Enter or the Menu button
+  foe at the cost of some wax, Garran swings a heavy war-axe, last in the turn, or binds one
+  member's wounds, and Corin strikes with his pole or throws lamp oil, a smaller hit that sets the
+  foe burning for two rounds, from three flasks the chandlery fills again; a crate holds jars of salve, shared at camp, which Enter or the Menu button
   makes during the walk (`menu Camp`), the party looked over full screen there (`[check party]`), and the square
   looked around (`[observe]`): in the first floor's room, a trail of wax drips (`when observed`); the struck card shakes and flashes red (`[shake: Bryn]`, `[flash: red on Bryn]`), the
   poisoned under a green haze. A party that falls is carried back to the inn. The foes, in a

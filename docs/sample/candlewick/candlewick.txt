@@ -11,24 +11,24 @@
 [decision: Mother = Beaten]
 [decision: Lamplighter = Freed]
 [decision: Cocoon = Free | Leave]
-[decision: Picking = Wren | Bryn | Ilse | Corin]
-[decision: Action = Strike | Flare | Guard | Ward | Mend | Oil | At foe | Wren | Bryn | Ilse | Corin | Back]
-[decision: Mended = Wren | Bryn | Ilse | Corin]
+[decision: Picking = Wren | Bryn | Garran | Corin]
+[decision: Action = Strike | Flare | Guard | Bind | Oil | At foe | Wren | Bryn | Garran | Corin | Back]
+[decision: Mended = Wren | Bryn | Garran | Corin]
 [decision: Camp = Party | Salve | Look | On]
 [decision: Wren action = Strike | Flare]
 [decision: Bryn action = Strike | Guard]
-[decision: Ilse action = Strike | Ward | Mend]
+[decision: Garran action = Strike | Bind]
 [decision: Corin action = Strike | Oil]
-[decision: Target name = Wren | Bryn | Ilse | Corin]
+[decision: Target name = Wren | Bryn | Garran | Corin]
 
 [counter: Candle = 4.00]
 [counter: Wren HP = 18]
 [counter: Bryn HP = 30]
-[counter: Ilse HP = 22]
+[counter: Garran HP = 28]
 [counter: Corin HP = 0]
 [counter: Wren poison = 0]
 [counter: Bryn poison = 0]
-[counter: Ilse poison = 0]
+[counter: Garran poison = 0]
 [counter: Corin poison = 0]
 [counter: Foe HP = 0]
 [counter: Foe max = 0]
@@ -45,16 +45,15 @@
 [counter: Standing = 0]
 [counter: Poisoned = 0]
 [counter: Guarding = 0]
-[counter: Warded = 0]
 [counter: Dazzled = 0]
 [counter: Danger = 0]
 [counter: Oil = 0]
 [counter: Burning = 0]
 
-[list: Speed = 7 | 3 | 5 | 0 | 2]
+[list: Speed = 7 | 3 | 1 | 0 | 2]
 [list: Turns]
 
-[dungeon: Undercroft, walls of brick, seeing {Candle} squares, map top right]
+[dungeon: Undercroft, walls of brick, seeing {Candle} squares, map top right, named The undercroft]
 # # # # # # # # #
 # U . . C . . . #
 # S # # # # # . #
@@ -76,7 +75,7 @@
 [every step: add Candle -0.06, set Danger = random 1 12, play Wandering rat, only if Danger is 1]
 [view: Undercroft 8,6 facing south = carved-door]
 
-[dungeon: Deep, walls of vault, seeing {Candle} squares, map top right]
+[dungeon: Deep, walls of vault, seeing {Candle} squares, map top right, named The deep vaults]
 # # # # # # # # #
 # S . . . . . . #
 # # # . # # # . #
@@ -96,13 +95,13 @@
 [game mode]
 [bg: lane]
 [music: lane]
-[party: Wren, Bryn, Ilse]
+[party: Wren, Bryn, Garran]
 [gauge: Wren HP / 18 numbers on Wren = HP]
 [gauge: Bryn HP / 30 numbers on Bryn = HP]
-[gauge: Ilse HP / 22 numbers on Ilse = HP]
+[gauge: Garran HP / 28 numbers on Garran = HP]
 [gauge: Candle / 4 top left gold = Candle]
 For a month now, the wax in Hesper's chandlery has been vanishing overnight: whole blocks of it, gone from a locked shop. And for a week, the lamps of the lane have stayed dark.
-Tonight her apprentice Wren means to find out where the wax goes. Bryn of the lane watch has come with her sword and shield, and Ilse the herbalist with her wards and remedies.
+Tonight her apprentice Wren means to find out where the wax goes. Bryn, the youngest of the lane watch, has come with her sword and shield, and Garran, the retired sergeant who trained her, with his war-axe and an old soldier's field kit.
 Below, the arrows walk the cellars, and Enter or the Menu button makes camp. In a fight, each of you picks a move, and the quickest acts first.
 [loop]
 [choice: Visit as a street of shopfront]
@@ -180,19 +179,18 @@ The Lantern's fire is warm and its stew is hot. You sleep a few hours, and wake 
 [bg: lane]
 [music: lane]
 You wake in the Lantern inn. Hesper found you at the foot of the cellar steps, and the innkeeper carried you up one at a time.
-— Ilse: We pushed too far. We rest, and then we try again, more carefully.
+— Garran: We pushed too far. We rest, and then we go again, slower. I'm too old to be carried twice.
 
 # Scene: Rest
 [set: Wren HP = 18]
 [set: Bryn HP = 30]
-[set: Ilse HP = 22]
+[set: Garran HP = 28]
 [set: Wren poison = 0]
 [set: Bryn poison = 0]
-[set: Ilse poison = 0]
-[set: Warded = 0]
+[set: Garran poison = 0]
 [wren: normal]
 [bryn: normal]
-[ilse: normal]
+[garran: normal]
 [if: Lamplighter is Freed]
 [set: Corin HP = 20]
 [set: Corin poison = 0]
@@ -203,7 +201,7 @@ You wake in the Lantern inn. Hesper found you at the foot of the cellar steps, a
 # Scene: Sealed crate
 A crate sealed with red wax, the chandlers' mark pressed into it. Inside, packed in straw, are jars of salve.
 [add: Salve 2]
-Ilse tucks two jars into her satchel, for when you next stop to catch your breath.
+Garran tucks two jars into his kit, for when you next stop to catch your breath.
 
 # Scene: Old carving
 Words are carved into the wall in old, square letters: "What we make gives light, and grows shorter for it." The chandlers' mark is cut beneath them.
@@ -241,13 +239,13 @@ He takes a sip from the kettle, winces at how cold the tea has gone, and falls i
 [set: Corin HP = 12]
 [set: Corin poison = 0]
 [set: Oil = 3]
-[party: Wren, Bryn, Ilse, Corin]
+[party: Wren, Bryn, Garran, Corin]
 [gauge: Corin HP / 20 numbers on Corin = HP]
 [play: Party layers]
 Corin joins the party, weak from his days in the silk: 12 of 20 HP. He carries three flasks of lamp oil; Hesper will fill them again.
 
 # Scene: Wax trail
-Ilse kneels by a trail of wax drips, still soft. They lead out of the room to the east, toward the far passage.
+Garran kneels, knees creaking, by a trail of wax drips, still soft. They lead out of the room to the east, toward the far passage.
 
 # Scene: Carved door
 A door of black oak bars the way, with a face carved into it. As the candle comes near, its wooden eyes open.
@@ -282,10 +280,13 @@ A wax moth flutters out of the dark, drawn by the candle.
 # Scene: Wax moth
 Something white beats against the lantern's glass: a moth as big as a dog, its wings thick with wax dust.
 — Bryn: Stay behind me.
+— Garran: Shield up, Bryn. Elbow in. Good.
 [set: Foe = Moth]
 [play: Fight]
 [if: Result is Won]
 [set: Moth = Beaten]
+— Bryn: Did you see that, Sergeant?
+— Garran: I saw. Your guard dropped on the second swing.
 [end]
 
 # Scene: The Moth Mother
@@ -294,7 +295,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [if: Lamplighter is Freed]
 — Corin: And my silk. I mean, the silk I was— never mind. Let's, um. Let's be brave.
 [end]
-— Ilse: Then this is the one we came for. Together, now.
+— Garran: Then that's the one we came for. Together, now, and nobody plays the hero.
 [set: Foe = Mother]
 [play: Fight]
 [if: Result is Won]
@@ -312,7 +313,6 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [set: Round = 0]
 [set: Storm = 0]
 [set: Guarding = 0]
-[set: Warded = 0]
 [set: Dazzled = 0]
 [set: Burning = 0]
 [play: Foe stats]
@@ -332,7 +332,6 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [end]
 [gauge: Foe HP none]
 [set: Guarding = 0]
-[set: Warded = 0]
 [if: Result is Won]
 [play: Foe beaten]
 [if: Floor is Undercroft]
@@ -346,21 +345,21 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 
 # Scene: Foe stats
 [if: Foe is Rat]
-[set: Foe HP = 10]
+[set: Foe HP = 12]
 [set: Foe speed = 4]
 [foes: Rat]
 [enter: rat center fade]
 [frame: border on rat]
 [gauge: Foe HP / {Foe max} numbers on Rat = HP]
 [else if: Foe is Moth]
-[set: Foe HP = 14]
+[set: Foe HP = 18]
 [set: Foe speed = 8]
 [foes: Moth]
 [enter: moth center fade]
 [frame: border on moth]
 [gauge: Foe HP / {Foe max} numbers on Moth = HP]
 [else]
-[set: Foe HP = 46]
+[set: Foe HP = 60]
 [set: Foe speed = 6]
 [foes: Mother]
 [enter: mother center fade]
@@ -398,8 +397,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 > Bryn shields the others = Guard [if: Picker is 2]
 > {Picking} strikes = Strike
 > Wren flares the candle = Flare [if: Picker is 1 and Candle > 1]
-> Ilse casts a ward = Ward [if: Picker is 3]
-> Ilse mends a wound = Mend [if: Picker is 3]
+> Garran binds a wound = Bind [if: Picker is 3]
 > Corin throws lamp oil ({Oil} left) = Oil [if: Picker is 4 and Oil > 0]
 [else if: Aiming is 1]
 [choice: Action on foes]
@@ -411,7 +409,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [choice: Action on party]
 > Wren = Wren [if: Wren HP > 0]
 > Bryn = Bryn [if: Bryn HP > 0]
-> Ilse = Ilse [if: Ilse HP > 0]
+> Garran = Garran [if: Garran HP > 0]
 > Corin = Corin [if: Corin HP > 0]
 > Back = Back [cancel]
 [end]
@@ -427,7 +425,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 # Scene: Frames off
 [frame: none on Wren]
 [frame: none on Bryn]
-[frame: none on Ilse]
+[frame: none on Garran]
 [if: Lamplighter is Freed]
 [frame: none on Corin]
 [end]
@@ -448,10 +446,10 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [frame: chosen on Bryn]
 [end]
 [else if: Picker is 3]
-[set: Picking = Ilse]
-[if: Ilse HP > 0]
+[set: Picking = Garran]
+[if: Garran HP > 0]
 [set: Standing = 1]
-[frame: chosen on Ilse]
+[frame: chosen on Garran]
 [end]
 [else]
 [set: Picking = Corin]
@@ -475,7 +473,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [else]
 [if: Action is Strike]
 [set: Aiming = 1]
-[else if: Action is Mend]
+[else if: Action is Bind]
 [set: Aiming = 2]
 [else]
 [set: Picked = 1]
@@ -490,7 +488,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [set: Guarding = 0]
 [end]
 [else if: Picker is 3]
-[set: Ilse action = {Action}]
+[set: Garran action = {Action}]
 [else]
 [set: Corin action = {Action}]
 [end]
@@ -508,8 +506,8 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [play: Wren acts]
 [else if: Who is 2 and Bryn HP > 0]
 [play: Bryn acts]
-[else if: Who is 3 and Ilse HP > 0]
-[play: Ilse acts]
+[else if: Who is 3 and Garran HP > 0]
+[play: Garran acts]
 [else if: Who is 4]
 [play: Foe acts]
 [else if: Who is 5 and Corin HP > 0]
@@ -529,7 +527,7 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [if: Bryn HP > 0]
 [add: Standing]
 [end]
-[if: Ilse HP > 0]
+[if: Garran HP > 0]
 [add: Standing]
 [end]
 [if: Corin HP > 0]
@@ -568,26 +566,19 @@ Bryn swings her sword: {Damage} damage.
 [end]
 [bryn: normal]
 
-# Scene: Ilse acts
-[set: Warded = 0]
-[ilse: attack]
-[if: Ilse action is Ward]
-[set: Warded = 1]
-[sound: chime]
-[play: Party layers]
-Ilse traces a ward in the air. A pale shimmer settles over the party, and blows will land softer until her next turn.
-[else if: Ilse action is Mend]
-[set: Damage = 10]
+# Scene: Garran acts
+[garran: attack]
+[if: Garran action is Bind]
+[set: Damage = 8]
 [sound: chime]
 [play: Mend one]
-Ilse tends to {Mended} with salve and a bitter draught: 10 HP back, and no more poison.
+Garran opens his old field kit and binds up {Mended}, quick and tight: 8 HP back, and no more poison.
 [else]
-[set: Damage = random 2 4]
-[play: Party layers]
+[set: Damage = random 5 8]
 [play: Hit foe]
-Ilse cracks her staff across {Foe}: {Damage} damage.
+Garran brings his war-axe down on {Foe}: {Damage} damage.
 [end]
-[ilse: normal]
+[garran: normal]
 
 # Scene: Corin acts
 [corin: attack]
@@ -680,7 +671,7 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [set: Target = random 1 3]
 [end]
 [loop]
-[if: Target is 1 and Wren HP > 0 or Target is 2 and Bryn HP > 0 or Target is 3 and Ilse HP > 0 or Target is 4 and Corin HP > 0]
+[if: Target is 1 and Wren HP > 0 or Target is 2 and Bryn HP > 0 or Target is 3 and Garran HP > 0 or Target is 4 and Corin HP > 0]
 [break]
 [end]
 [add: Target]
@@ -694,9 +685,6 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [set: Target = 2]
 [set: Damage = {Damage} * 0.5]
 [end]
-[if: Warded is 1]
-[set: Damage = {Damage} * 0.5]
-[end]
 [if: Target is 1]
 [set: Target name = Wren]
 [add: Wren HP -{Damage}]
@@ -708,10 +696,10 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [shake: Bryn]
 [flash: red on Bryn]
 [else if: Target is 3]
-[set: Target name = Ilse]
-[add: Ilse HP -{Damage}]
-[shake: Ilse]
-[flash: red on Ilse]
+[set: Target name = Garran]
+[add: Garran HP -{Damage}]
+[shake: Garran]
+[flash: red on Garran]
 [else]
 [set: Target name = Corin]
 [add: Corin HP -{Damage}]
@@ -726,7 +714,7 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [else if: Target is 2]
 [set: Bryn poison = 1]
 [else if: Target is 3]
-[set: Ilse poison = 1]
+[set: Garran poison = 1]
 [else]
 [set: Corin poison = 1]
 [end]
@@ -739,8 +727,8 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [if: Bryn HP > 0]
 [set: Bryn poison = 1]
 [end]
-[if: Ilse HP > 0]
-[set: Ilse poison = 1]
+[if: Garran HP > 0]
+[set: Garran poison = 1]
 [end]
 [if: Corin HP > 0]
 [set: Corin poison = 1]
@@ -759,9 +747,9 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [shake: Bryn]
 [add: Poisoned]
 [end]
-[if: Ilse poison is 1 and Ilse HP > 0]
-[add: Ilse HP -1]
-[shake: Ilse]
+[if: Garran poison is 1 and Garran HP > 0]
+[add: Garran HP -1]
+[shake: Garran]
 [add: Poisoned]
 [end]
 [if: Corin poison is 1 and Corin HP > 0]
@@ -771,7 +759,7 @@ The Moth Mother strikes {Target name} with a wing like a sail: {Damage} damage.
 [end]
 [if: Poisoned > 0]
 [play: Party layers]
-The dust burns in the lungs of the poisoned: 1 damage each. Ilse's remedies can mend it.
+The dust burns in the lungs of the poisoned: 1 damage each. Garran's field kit can stop it.
 [play: Check fight]
 [end]
 
@@ -782,9 +770,9 @@ The dust burns in the lungs of the poisoned: 1 damage each. Ilse's remedies can 
 [else if: Mended is Bryn and Bryn HP > 0]
 [add: Bryn HP {Damage}]
 [set: Bryn poison = 0]
-[else if: Mended is Ilse and Ilse HP > 0]
-[add: Ilse HP {Damage}]
-[set: Ilse poison = 0]
+[else if: Mended is Garran and Garran HP > 0]
+[add: Garran HP {Damage}]
+[set: Garran poison = 0]
 [else if: Mended is Corin and Corin HP > 0]
 [add: Corin HP {Damage}]
 [set: Corin poison = 0]
@@ -793,9 +781,9 @@ The dust burns in the lungs of the poisoned: 1 damage each. Ilse's remedies can 
 
 # Scene: Camp
 [if: Lamplighter is Freed]
-You set the lantern down and stop to catch your breath. Wren has {Wren HP} of 18 HP, Bryn {Bryn HP} of 30, Ilse {Ilse HP} of 22, Corin {Corin HP} of 20.
+You set the lantern down and stop to catch your breath. Wren has {Wren HP} of 18 HP, Bryn {Bryn HP} of 30, Garran {Garran HP} of 28, Corin {Corin HP} of 20.
 [else]
-You set the lantern down and stop to catch your breath. Wren has {Wren HP} of 18 HP, Bryn {Bryn HP} of 30, Ilse {Ilse HP} of 22.
+You set the lantern down and stop to catch your breath. Wren has {Wren HP} of 18 HP, Bryn {Bryn HP} of 30, Garran {Garran HP} of 28.
 [end]
 [loop]
 [choice: Camp]
@@ -817,9 +805,9 @@ You set the lantern down and stop to catch your breath. Wren has {Wren HP} of 18
 [sound: chime]
 [play: Heal]
 [if: Lamplighter is Freed]
-The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren HP}, Bryn {Bryn HP}, Ilse {Ilse HP}, Corin {Corin HP}.
+The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren HP}, Bryn {Bryn HP}, Garran {Garran HP}, Corin {Corin HP}.
 [else]
-The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren HP}, Bryn {Bryn HP}, Ilse {Ilse HP}.
+The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren HP}, Bryn {Bryn HP}, Garran {Garran HP}.
 [end]
 [end]
 [end]
@@ -833,9 +821,9 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [add: Bryn HP {Damage}]
 [set: Bryn poison = 0]
 [end]
-[if: Ilse HP > 0]
-[add: Ilse HP {Damage}]
-[set: Ilse poison = 0]
+[if: Garran HP > 0]
+[add: Garran HP {Damage}]
+[set: Garran poison = 0]
 [end]
 [if: Corin HP > 0]
 [add: Corin HP {Damage}]
@@ -850,8 +838,8 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [if: Bryn HP > 30]
 [set: Bryn HP = 30]
 [end]
-[if: Ilse HP > 22]
-[set: Ilse HP = 22]
+[if: Garran HP > 28]
+[set: Garran HP = 28]
 [end]
 [if: Corin HP > 20]
 [set: Corin HP = 20]
@@ -866,8 +854,6 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [overlay: none on Wren]
 [else if: Wren poison is 1]
 [overlay: haze on Wren]
-[else if: Warded is 1]
-[overlay: ward on Wren]
 [else]
 [overlay: none on Wren]
 [end]
@@ -878,22 +864,18 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [overlay: none on Bryn]
 [else if: Bryn poison is 1]
 [overlay: haze on Bryn]
-[else if: Warded is 1]
-[overlay: ward on Bryn]
 [else]
 [overlay: none on Bryn]
 [end]
-[if: Ilse HP < 1]
-[set: Ilse HP = 0]
-[set: Ilse poison = 0]
-[ilse: down]
-[overlay: none on Ilse]
-[else if: Ilse poison is 1]
-[overlay: haze on Ilse]
-[else if: Warded is 1]
-[overlay: ward on Ilse]
+[if: Garran HP < 1]
+[set: Garran HP = 0]
+[set: Garran poison = 0]
+[garran: down]
+[overlay: none on Garran]
+[else if: Garran poison is 1]
+[overlay: haze on Garran]
 [else]
-[overlay: none on Ilse]
+[overlay: none on Garran]
 [end]
 [if: Lamplighter is Freed]
 [play: Corin layers]
@@ -907,8 +889,6 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [overlay: none on Corin]
 [else if: Corin poison is 1]
 [overlay: haze on Corin]
-[else if: Warded is 1]
-[overlay: ward on Corin]
 [else]
 [overlay: none on Corin]
 [end]
@@ -918,7 +898,7 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [sound: victory]
 [set: Wren poison = 0]
 [set: Bryn poison = 0]
-[set: Ilse poison = 0]
+[set: Garran poison = 0]
 [set: Corin poison = 0]
 [play: Party layers]
 [if: Foe is Rat]
@@ -928,7 +908,7 @@ The rat squeals and bolts into a crack in the wall. The way is clear.
 [else if: Foe is Moth]
 [exit: moth fade]
 [foes: none]
-The moth drops to the floor, and its wings crumble to dust. Ilse brushes the last of it off your sleeves.
+The moth drops to the floor, and its wings crumble to dust. Garran brushes the last of it off your sleeves.
 [else]
 [exit: mother fade]
 [foes: none]
