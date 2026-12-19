@@ -164,6 +164,19 @@ a new notion gets its word here before it gets code.
 | Entry | Something the text names that takes a file: an expression, a background, a track, a sound, an illustration, a video, a frame. Made by being named, gone once nothing names it. | |
 | Asset | The file given to an entry, matched by its file name. | `Asset` |
 
+**Dungeons**
+
+| Word | Meaning | In the code |
+|---|---|---|
+| Dungeon | A map drawn one character per square, `[dungeon: Cellar]` … `[end]`, among the definitions, with the decision named like it holding the way out taken. | `StoredDungeon` |
+| Square | One character of a dungeon's map: rock, floor, a door or a mark; named by column and row from 1 at the top left, `4,2`. | `SquarePlace`, `DungeonSquare` |
+| Mark | What the squares drawn with a capital letter hold, `[at K: play Old key, once]`: a scene, a door, a way out. | `DungeonMark` |
+| Way out | A mark that leaves the dungeon, `[at X: way out = Stairs]`: the walk ends and the story goes on. | `DungeonMark.wayOutValueId` |
+| Walk | Where the story waits while the party walks a dungeon, `[walk: Cellar from S facing east]`: one stop, each move changing it in place. | `StoredWalk`, `useWalk` |
+| Facing | The way the party looks: north, east, south or west. | `WalkFacing` |
+| View | What the party sees from a square, facing one way: the picture the author drew for it, `[view: Cellar 2,2 facing east = cellar-corridor]`, else the engine's sketch, walls drawn in lines up to three squares ahead. | `DungeonView`, `walkSight` |
+| Move | A step forward or back, or a quarter turn, by the arrows, the buttons beside the view or a swipe; what it did (stepped, turned, bumped, opened, locked) is sounded, shown and said. | `WalkCommand`, `WalkOutcome` |
+
 **Editing, in Cyberdeck**
 
 | Word | Meaning |
@@ -573,6 +586,10 @@ one per language, of the same shape: another language is one more table each.
 | `> The library = Library [if: Visited is not Library]` | An option offered only while its condition is true. A choice none of whose options is offered is skipped; one with no option always offered is reported. |
 | `[choice: Move below]`, `[choice: Move 10s below]` | The options side by side along the bottom of the stage, where the text box stands, rather than in a column over its middle: a row of up to three, two by two for four, then three or four columns; up and down step through them in order. A decision whose own name ends in `below` keeps it. Needs Datajack 3.3. |
 | `[choice: Action below, buttons stay]` | Buttons that stay: once an option is picked, when only staging (pictures, sounds, fades, waits, no text) leads back to the same choice, as in a loop, its buttons stay on screen, dimmed and taking no press, while that staging plays, each `[wait]` in turn; the option pressed keeps the focus. A page with text, or another choice, replaces them as any choice's. `, buttons stay` comes last, after the time and `below`. Needs Datajack 3.13. |
+| `[dungeon: Cellar]`, the map's rows, `[end]` | A dungeon, drawn as seen from above, one character per square, spaces between them allowed: `#` rock, `.` floor, `+` a door, a capital letter a square its `[at]` sentence describes (a letter no sentence describes is floor, where a walk may start). Every row as long as the first. Among the definitions, written back with them; the decision named like the dungeon holds the way out taken. The import reports a map never closed or of rows of different lengths, a door not between two floors, a dungeon with no way out or one nobody reaches. Needs Datajack 3.13. |
+| `[at K: play Old key, once]`, `[at C: play Old crate, only if Crate is not Opened]`, `[at L: door, locked until Key is Found, play Talking door]`, `[at X: way out = Stairs]` | What the squares drawn with a letter hold, in the dungeon written last above, in phrases between commas: `play` a scene as the party steps on the square (`once`: the first time only; `only if`: while a condition holds), coming back to the walk once it is over; `door`, opened by a step into it and staying open, `locked until` a condition holds, its scene playing at each bump while locked; `way out = Value`, which ends the walk, the dungeon's decision taking that value. Needs Datajack 3.13. |
+| `[walk: Cellar from S facing east]`, `[walk: Cellar]` | The party walks the dungeon, from the first square drawn with the letter, facing north unless told; alone, it comes back where it left, facing as it was. The story waits there as at a choice: a framed view of what lies ahead above a message box, four buttons beside it (step forward, turn left, turn right, step back) that stay on screen from step to step, the arrows (up forward, down back, left and right turn, rebindable in Settings, Controls; held, they repeat at a steady pace) and swipes (up, down, left, right). A step slides the view, a turn swings it a quarter round, a bump shakes it, with the engine's own footstep, bump and door sounds; players who ask for less motion see each view replace the last. Screen readers hear the way faced, what lies ahead and on either side, and what each move did. A move is no stop: the autosave follows the party, and going back returns to where the walk began or came back from a mark. In `[game mode]`, a walk is no point of the map. Needs Datajack 3.13. |
+| `[view: Cellar 2,2 facing east = cellar-corridor]` | A view the author drew: the picture shown from that square, facing that way, a background waiting for its file in Cast & files; every other square and facing shows the engine's sketch. The square is written by column and row from 1 at the top left; a square the party never stands on (rock, a door) is reported. Needs Datajack 3.13. |
 | `[choice: Answer 10s]` with `> Yes. = Accept [timeout]` or `> … = Silent [timeout]` | A timed choice: the option marked `[timeout]` is the one waiting takes, offered as the others, the time running out along it; any option may be it, so waiting may mean yes, and silence is an option written when there should be one. A timed choice has exactly one. Players may ask choices to wait for them (Settings, Accessibility): every outcome is then a button away. Needs Datajack 2.0. |
 | `[ask: Hero = Alex]`, then `{Hero}` | Asks the player for a name, at most 12 characters, which `{Hero}` then shows in the text, in options and as a speaker, `— {Hero}: Hi.`; `Alex` until they give one, and if they give none. Pages are cut as if each name were as long as the longest allowed, so that they always fit. Saves keep it. Needs Datajack 1.3. |
 | `It is {Hour} o'clock.`, `{Clues}`, `{{` | Shows a value the story keeps: a counter's number, a decision's values (separated by commas, nothing until it holds one), a name asked for. Each `{…}` must name something the story knows, or the import reports it; `{{` writes a brace. One name means one thing: a name asked for cannot also be a counter's or a decision's, in any chapter. Pages are cut as if each value were as wide as it may get (a name given, a counter's longest number, a decision's widest value, those the text itself declares included), and a page never breaks inside a `{…}`. Needs Datajack 1.4, except for names asked for. |
@@ -1105,6 +1122,7 @@ no link either.
 | Full screen | F |
 | Leave a panel, or the game | Esc |
 | Mark a tile of a game board, on a grid that marks (Minesweeper's flags) | F, right click: there only, where they do not go full screen or hide the text; between its tiles, a right click does nothing |
+| Step forward, step back, turn left, turn right, during a walk through a dungeon | ↑, ↓, ←, →: there only, held down to keep moving at a steady pace; the buttons beside the view |
 
 **On a touch screen**, the keyboard and the mouse keep working as above; a finger is added beside
 them, through pointer events of touch alone (`packages/stage/src/input/touchGestures.ts` decides,
@@ -1116,6 +1134,7 @@ them, through pointer events of touch alone (`packages/stage/src/input/touchGest
 | Long press (half a second, the finger still) | What a right click does: hides the text by default; on a grid that marks, marks the tile, and does nothing between its tiles. iPhones and iPads send no menu event for it, so Datajack tells it itself, on every device, and the tap it ends with does not also move on |
 | Swipe right (60 pixels or more, mostly sideways, within a second) | Goes back one step |
 | Swipe left | Moves on |
+| Swipe up, down, left or right, during a walk through a dungeon | Steps forward, steps back, turns left, turns right |
 
 A finger may wander 10 pixels and still tap, so that tapping a tile of a game board is never a swipe;
 touches starting on a button, a field or a tile are theirs, never swipes. Over the stage, the
@@ -1310,7 +1329,7 @@ the SHA-256 in their name; and only save folders the player picked in the system
 `docs/sample/` holds stories to import, each a text and a zip of its files, dropped together in Cast &
 files: **Sakura Week**, a week of school before a festival, in `sakura-week/` (its pictures and
 sounds were made outside this repository: the zip is their only source), **Knee-Deep**, a dungeon
-crawl in `knee-deep/`, and seven mini games in `minigames/`, showing what conditions, loops, scenes,
+crawl in `knee-deep/`, and eight mini games in `minigames/`, showing what conditions, loops, scenes,
 counters and decisions can do beyond a story. The pictures and sounds of the last two are made by
 code, `scripts/samples/`, so that nothing is downloaded and all of it is as free as the rest of the
 repository. Online, each is at `https://pnguyen9.github.io/Cyberdeck/sample/` and the same path
@@ -1376,6 +1395,10 @@ imports each sample the normal way and compares every page's end.
   pet, let it nap, or just watch it live its own little life; lasting hunger, mood and energy, kept
   between 0 and 10. Never dies, only sulks a while; gladder to see players the longer they were
   away (`time away`); its room tinted at night (`hour`).
+- **Cellar** (`cellar/`): a five by five cellar walked square by square (`[walk]`), played as a game;
+  a door to open, an old key on a nail (a mark playing its scene once), an iron door locked until the
+  key is found, and the stairs out (a way out). Two views drawn by `scripts/samples/cellar_assets.py`
+  (`[view]`), the start and the iron door; every other square shows the engine's sketch.
 - **Blackjack** (`blackjack/`): a shoe of 1, 2, 4, 6 or 8 real decks, a list of 52 cards each,
   shuffled, dealt from the front (`[take]`), shuffled again between hands once a quarter is left;
   $1,000.00 to start (a lasting counter with decimals), bets chosen or typed, hit, stand, double

@@ -1,0 +1,40 @@
+[import: story en]
+
+[style: Ending = gold, large, fade-in]
+
+[decision: Key = Lost | Found]
+
+[shown: Key]
+
+[dungeon: Cellar]
+# # # # # # #
+# S . . + . #
+# . # # # K #
+# R # X # . #
+# . # L # . #
+# . . . . . #
+# # # # # # #
+[end]
+[at K: play Old key, once]
+[at R: play Rats, once]
+[at L: door, locked until Key is Found]
+[at X: way out = Stairs]
+[view: Cellar 2,2 facing east = cellar-corridor]
+[view: Cellar 4,6 facing north = iron-door]
+
+# The cellar
+[game mode]
+You go down into the cellar with a candle. The stairs up to the garden are behind an iron door, and the iron door is locked.
+The arrows walk you through it: up steps forward, down steps back, left and right turn. The buttons beside the view do the same.
+[walk: Cellar from S facing east]
+[if: Cellar is Stairs]
+The iron door swings open on the stairs. You climb out into the garden, candle still burning.
+[ending: Out into the garden]
+[end]
+
+# Scene: Old key
+[set: Key = Found]
+An old iron key hangs on a nail, red with rust. You take it.
+
+# Scene: Rats
+Something squeaks. Three rats scatter into the dark, and are gone.

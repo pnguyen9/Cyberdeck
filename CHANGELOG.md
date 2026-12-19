@@ -3,6 +3,18 @@
 ## 3.13.0 — unreleased
 
 ### Both applications
+- **Dungeons to walk**: `[dungeon: Cellar]` draws a map one character per square, `[at K: …]`
+  sentences say what its marked squares hold (a scene, a door, a locked door, a way out), and
+  `[walk: Cellar from S facing east]` sends the party in: a framed view of what lies ahead above a
+  message box, four buttons beside it that stay on screen, the arrows (held, they keep moving at a
+  steady pace, and are rebindable) and swipes. A step slides the view and a turn swings it, with
+  footstep, bump and door sounds made by the player itself, and each view replaces the last for
+  players who ask for less motion; screen readers hear what lies ahead and on either side.
+  `[view: Cellar 2,2 facing east = cellar-corridor]` shows a picture drawn for a square and facing,
+  and every other one is sketched by the player. A new mini game, **Cellar**, shows it. Needs
+  Datajack 3.13.
+- A timed choice whose buttons stay waits for the staging after a pick to end before its time runs
+  again.
 - **Buttons that stay**: `[choice: Action below, buttons stay]` keeps a choice's buttons on screen
   once an option is picked, when only staging (pictures, sounds, fades, waits, no text) leads back
   to the same choice: they show dimmed and take no press while that staging plays, each `[wait]`

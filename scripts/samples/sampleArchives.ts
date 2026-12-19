@@ -56,6 +56,12 @@ export const SAMPLES: readonly SampleSource[] = [
       'A minigame: two creatures in an arena, with fire, leaf and water special moves, guards and potions. A single duel or three in a row.',
     },
     {
+        id: 'cellar',
+        folder: 'minigames/cellar',
+        name: 'Cellar',
+        description: 'A minigame: a small cellar to walk through square by square, a key to find and an iron door to open on the way out.',
+    },
+    {
         id: 'blackjack',
         folder: 'minigames/blackjack',
         name: 'Blackjack',

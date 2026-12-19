@@ -160,7 +160,10 @@ async function buttonsForFingers(page, startsWith) {
         await page.evaluate(
             `[...document.querySelectorAll('.touch-help')].map(help => getComputedStyle(help).display + ' ' + help.textContent)`,
         ),
-        ['block On a touch screen, a tap is a left click and a long press a right click; swiping right goes back, swiping left moves on.'],
+        [
+            'block On a touch screen, a tap is a left click and a long press a right click; swiping right goes back, swiping left moves on.'
+            + ' In a dungeon, swiping up steps forward, down steps back, and left or right turns that way.',
+        ],
     )
     const scroller = `[...document.querySelectorAll('.viewport *')].find(element => element.scrollHeight > element.clientHeight + 20
     && ['auto', 'scroll'].includes(getComputedStyle(element).overflowY))`

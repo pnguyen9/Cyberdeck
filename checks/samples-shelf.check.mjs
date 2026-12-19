@@ -14,10 +14,11 @@ export default async function check(page, { url }) {
     card.querySelector('button')?.textContent.trim() ?? card.querySelector('.in-library')?.textContent.trim(),
   ])`)
 
-    page.check('the shelf lists the nine samples, each to add', await shelf(), [
+    page.check('the shelf lists the ten samples, each to add', await shelf(), [
         ['Sakura Week', 'Add to library'],
         ['Knee-Deep', 'Add to library'],
         ['Battle', 'Add to library'],
+        ['Cellar', 'Add to library'],
         ['Blackjack', 'Add to library'],
         ['Minesweeper', 'Add to library'],
         ['Pairs', 'Add to library'],
@@ -70,7 +71,7 @@ export default async function check(page, { url }) {
         (await shelf()).find(([name]) => name === 'Pairs')[1],
         'In your library',
     )
-    page.check('and the others still offer to be added', (await shelf()).filter(([, state]) => state === 'Add to library').length, 8)
+    page.check('and the others still offer to be added', (await shelf()).filter(([, state]) => state === 'Add to library').length, 9)
     await page.screenshot('shelf-installed')
 
     // Played from its own card, like any game.

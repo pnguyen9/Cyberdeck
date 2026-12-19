@@ -17,9 +17,9 @@ export default async function check(page, { url }) {
     await page.navigate(url)
     await page.waitFor('.samples .sample')
     page.check(
-        'the section lists the nine samples with their descriptions',
+        'the section lists the ten samples with their descriptions',
         await page.evaluate(`[...document.querySelectorAll('.samples .sample')].map(card => card.querySelector('h3').textContent)`),
-        ['Sakura Week', 'Knee-Deep', 'Battle', 'Blackjack', 'Minesweeper', 'Pairs', 'Riddles', 'Rock, paper, scissors', 'Virtual pet'],
+        ['Sakura Week', 'Knee-Deep', 'Battle', 'Cellar', 'Blackjack', 'Minesweeper', 'Pairs', 'Riddles', 'Rock, paper, scissors', 'Virtual pet'],
     )
     page.check('and no project exists yet', await projectNames(page), [])
     await page.screenshot('samples')
