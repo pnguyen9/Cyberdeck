@@ -1,12 +1,12 @@
-import type { StoredDungeon } from '@cyberdeck/core'
-import { viewReader, type PartyPlace, type SightKind } from './wallView'
+import type { SquareSight, StoredDungeon } from '@cyberdeck/core'
+import { viewReader, type PartyPlace } from './wallView'
 
 /** A square the party sees along the corridor ahead, and what stands on its left and right. */
 export interface SightSquare {
     /** 0 for the party's own square. */
     distance: number
-    left: SightKind
-    right: SightKind
+    left: SquareSight
+    right: SquareSight
 }
 
 /**
@@ -15,7 +15,7 @@ export interface SightSquare {
  */
 export interface WalkSight {
     squares: SightSquare[]
-    end: { distance: number; kind: SightKind }
+    end: { distance: number; kind: SquareSight }
 }
 
 /** What the party sees, from the dungeon's map and what it has opened. With no sight at all, nothing. */

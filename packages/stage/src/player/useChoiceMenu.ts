@@ -1,22 +1,15 @@
 import type { StoredChoice, StoredChoiceOption } from '@cyberdeck/core'
-import { computed, onScopeDispose, readonly, ref, watch, type ComputedRef, type Ref } from 'vue'
+import { computed, onScopeDispose, watch, type ComputedRef, type Ref } from 'vue'
 import type { FocusStep } from '../app/useDialogFocus'
+import { BUTTON_KEYS } from '../input/keyUse'
 import type { KeyPress } from '../input/usePlayerInput'
-import type { ScheduledTask, Scheduler } from '../ports/timers'
+import type { Scheduler } from '../ports/timers'
 import type { PlayerPagePort } from '../input/playerPage'
 import type { Messages } from '../i18n/messages'
-
-/**
- * Players press keys and click quickly to get through text. Options start unfocused and ignore
- * clicks for a moment, so that a press meant for the previous page never picks an option.
- */
-export const ARMING_DELAY_MILLISECONDS = 400
+import { useArming } from './useArming'
 
 /** From five options on, they are drawn smaller and closer, so that more fit above the text box. */
 const COMPACT_FROM = 5
-
-/** The keys that press a focused button. */
-const ACTIVATING_KEYS: ReadonlySet<string> = new Set(['Enter', 'NumpadEnter', 'Space'])
 
 /** For a timed choice: the time left and the whole time, which the bar shows running out. */
 export interface ChoiceTime {
@@ -83,7 +76,6 @@ export interface ChoiceMenu {
 export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu {
     const { choice, time } = dependencies
     const listedOptions = computed(() => choice().onCards === undefined ? choice().options.filter(option => option.cancel !== true) : [])
-    const isArmed = ref(false)
     const timeBarStyle = computed(() => {
         const running = time()
 
@@ -94,13 +86,12 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
     })
     const waitedOptionId = computed(() =>
         timeBarStyle.value === undefined ? null : (choice().options.find(option => option.timeout === true)?.id ?? null))
-    let armingTimer: ScheduledTask | undefined
     let stopListening = () => {}
     let hasMovedFocus = false
 
     function pressKey(press: KeyPress): boolean {
         // A key held down from the pages before would otherwise press the selected option as it repeats.
-        if (press.isRepeat && press.focus === 'button' && ACTIVATING_KEYS.has(press.code)) {
+        if (press.isRepeat && press.focus === 'button' && BUTTON_KEYS.has(press.code)) {
             return true
         }
         const step = { ArrowDown: 1, ArrowUp: -1 }[press.code]
@@ -124,10 +115,7 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
         }
     }
 
-    function arm() {
-        isArmed.value = true
-        focusSelected()
-    }
+    const { isArmed, rearm } = useArming(dependencies.scheduler, focusSelected)
 
     // The option picked keeps the focus through a hold. When the choice comes back without it, the selected place takes the focus.
     watch(dependencies.isHeld, isHeld => {
@@ -139,18 +127,15 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
     })
 
     function start() {
-        armingTimer = dependencies.scheduler.start(arm, ARMING_DELAY_MILLISECONDS)
+        rearm()
         // The menu listens to keys only: the player's view has the mouse buttons.
         stopListening = dependencies.page.listenToInputs({ pressKey, pressButton: () => false, releaseButton: () => false })
     }
 
-    onScopeDispose(() => {
-        armingTimer?.cancel()
-        stopListening()
-    })
+    onScopeDispose(() => stopListening())
 
     return {
-        isArmed: readonly(isArmed),
+        isArmed,
         listedOptions,
         cancelOption: computed(() => choice().options.find(option => option.cancel === true) ?? null),
         isCompact: computed(() => listedOptions.value.length >= COMPACT_FROM),

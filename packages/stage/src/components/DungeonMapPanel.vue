@@ -2,11 +2,11 @@
 import { useTemplateRef } from 'vue'
 import { useDialogFocus } from '../app/useDialogFocus'
 import { applyKeyUse } from '../input/keyUse'
-import { useKeyName } from '../input/useKeyName'
 import { useStageMessages } from '../i18n/messages'
 import type { DungeonMapDrawing } from '../player/dungeonMapDrawing'
 import type { KeyUse } from '../input/keyUse'
 import DungeonMapTiles from './DungeonMapTiles.vue'
+import OverlayPanel from './OverlayPanel.vue'
 
 /**
  * The dungeon map, full screen over a walk: the squares seen from above around the party, the same in words below,
@@ -23,22 +23,20 @@ defineProps<{
 }>()
 const emit = defineEmits<{ close: []; routes: [] }>()
 const messages = useStageMessages()
-const escapeKey = useKeyName('Escape')
 const map = useTemplateRef<HTMLElement>('map')
 
 useDialogFocus(() => map.value)
 </script>
 
 <template>
-    <div
-        class="overlay dungeon-map"
-        role="dialog"
-        :aria-label="messages.player.dungeonMap"
-        @click.stop
-        @wheel.stop
-        @keydown="event => applyKeyUse(event, pressKey(event.code))"
+    <OverlayPanel
+        class="dungeon-map"
+        :title="messages.player.dungeonMap"
+        :shows-keys="showsKeys"
+        @close="emit('close')"
+        @keydown="(event: KeyboardEvent) => applyKeyUse(event, pressKey(event.code))"
     >
-        <header class="overlay-header">
+        <template #heading>
             <nav
                 class="map-tabs"
                 :aria-label="messages.player.mapTabs"
@@ -54,11 +52,7 @@ useDialogFocus(() => map.value)
                     @click="emit('routes')"
                 >{{ messages.player.routesMap }}</button>
             </nav>
-            <button
-                class="close-button"
-                @click="emit('close')"
-            >{{ messages.player.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
-        </header>
+        </template>
         <div
             ref="map"
             class="map panel-focus"
@@ -72,26 +66,13 @@ useDialogFocus(() => map.value)
             id="dungeon-map-summary"
             class="summary"
         >{{ summary }}</p>
-    </div>
+    </OverlayPanel>
 </template>
 
 <style scoped>
-.overlay {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  padding: 48px 160px;
-  background: rgb(5 7 12 / 0.95);
-  cursor: default;
-}
-
-.overlay-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 32px;
-  margin-bottom: 24px;
+.dungeon-map {
+  --overlay-padding: 48px 160px;
+  --overlay-background: rgb(5 7 12 / 0.95);
 }
 
 .map-tabs {
@@ -124,22 +105,6 @@ useDialogFocus(() => map.value)
 .routes-tab:hover,
 .routes-tab:focus-visible {
   color: #9eeaff;
-}
-
-.close-button {
-  padding: 10px 24px;
-  border: 1px solid rgb(120 220 255 / 0.5);
-  border-radius: 8px;
-  background: #0e2a36;
-  font: 26px/1.2 system-ui, sans-serif;
-  color: #9eeaff;
-  cursor: pointer;
-}
-
-kbd {
-  margin-left: 8px;
-  font: inherit;
-  opacity: 0.6;
 }
 
 .map {

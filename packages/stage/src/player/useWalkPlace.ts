@@ -1,12 +1,13 @@
 import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
-import { placeNameOf, WALK_FACINGS, type DungeonWalkState, type ProjectDocument, type StoredDungeon, type WalkFacing } from '@cyberdeck/core'
+import { placeNameOf, WALK_FACINGS, type ProjectDocument, type WalkFacing } from '@cyberdeck/core'
 import type { Messages } from '../i18n/messages'
+import type { Walking } from './useWalk'
 
 export type WalkPlaceMessages = Pick<Messages['player'], 'compassPoints' | 'walkPlace'>
 
 export interface WalkPlaceDependencies {
     /** The dungeon walked and where the party stands, during a walk and the scenes it plays. Null outside a walk. */
-    walking: () => { dungeon: StoredDungeon; party: DungeonWalkState } | null
+    walking: () => Pick<Walking, 'dungeon' | 'party'> | null
     /** Whether the walk waits for a move, as against a scene it plays: back at the walk, the place is told again. */
     isAtWalk: () => boolean
     /** The project as it is played, in the language played (`projectIn`). */

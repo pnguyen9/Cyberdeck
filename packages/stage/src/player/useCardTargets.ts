@@ -1,7 +1,8 @@
 import { normalizeName, type CardRow, type StoredChoice } from '@cyberdeck/core'
-import { computed, onScopeDispose, readonly, ref, watch, type ComputedRef, type Ref } from 'vue'
-import type { ScheduledTask, Scheduler } from '../ports/timers'
-import { ARMING_DELAY_MILLISECONDS } from './useChoiceMenu'
+import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
+import type { Scheduler } from '../ports/timers'
+import { wrappedIndex } from '../shared/wrappedIndex'
+import { useArming } from './useArming'
 import type { CardIdentity } from './partyCards'
 
 /** A card a choice on cards offers: the card, and the option naming it. */
@@ -73,8 +74,7 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
         })
     })
     const highlightedIndex = ref(0)
-    const isArmed = ref(false)
-    let armingTimer: ScheduledTask | undefined
+    const { isArmed, rearm, disarm } = useArming(dependencies.scheduler)
 
     function startingIndex(choice: StoredChoice): number {
         const selected = dependencies.selectedIndex(choice)
@@ -84,17 +84,13 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
     }
 
     watch(() => (row.value === null ? null : dependencies.choice()), choice => {
-        armingTimer?.cancel()
-        isArmed.value = false
-
-        if (choice !== null) {
-            highlightedIndex.value = startingIndex(choice)
-            armingTimer = dependencies.scheduler.start(() => {
-                isArmed.value = true
-            }, ARMING_DELAY_MILLISECONDS)
+        if (choice === null) {
+            disarm()
+            return
         }
+        highlightedIndex.value = startingIndex(choice)
+        rearm()
     }, { immediate: true })
-    onScopeDispose(() => armingTimer?.cancel())
 
     const highlighted = computed(() => targets.value[Math.min(highlightedIndex.value, targets.value.length - 1)] ?? null)
 
@@ -116,12 +112,12 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
             return { party: row.value === 'party' ? shown : NO_TARGETS, foes: row.value === 'foes' ? shown : NO_TARGETS }
         }),
         targetedCharacterId: computed(() => row.value === 'foes' ? (highlighted.value?.characterId ?? null) : null),
-        isArmed: readonly(isArmed),
+        isArmed,
         move: step => {
             const count = targets.value.length
 
             if (count > 0) {
-                highlightedIndex.value = (((highlightedIndex.value + step) % count) + count) % count
+                highlightedIndex.value = wrappedIndex(highlightedIndex.value, step, count)
             }
         },
         pick: () => choose(highlighted.value),

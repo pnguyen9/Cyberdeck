@@ -3,7 +3,7 @@ import type { CardRow, StoredChoice } from '@cyberdeck/core'
 import { ref } from 'vue'
 import type { CardIdentity } from '../src/player/partyCards'
 import { useCardTargets } from '../src/player/useCardTargets'
-import { ARMING_DELAY_MILLISECONDS } from '../src/player/useChoiceMenu'
+import { ARMING_DELAY_MILLISECONDS } from '../src/player/useArming'
 import { inScope, stopScopes } from './effectScopes'
 import { createFakeTimers } from './fakeTimers'
 

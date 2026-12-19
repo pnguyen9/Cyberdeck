@@ -105,7 +105,7 @@ describe('the pieces drawn', () => {
     const wallSetId = characterId('stone')
 
     it('takes a piece from the wall set, a right one mirrored from the left, and sketches what the set lacks', () => {
-        const layers = composedLayers(dungeon, party, sight, pictures(wallSetId, ['left 0', 'front far left 3', 'door front 3']))
+        const layers = composedLayers(dungeon, viewLayers(dungeon, party, sight), pictures(wallSetId, ['left 0', 'front far left 3', 'door front 3']))
 
         expect(layers.map(layer => layer.kind === 'piece' ? `${layer.url}${layer.isMirrored ? ' mirrored' : ''}`
             : layer.kind === 'sketch' ? `sketch ${layer.shapes.map(shape => shape.id).join(', ')}` : `${layer.name} ${String(layer.url)}`)).toEqual([
@@ -124,7 +124,7 @@ describe('the pieces drawn', () => {
         const withoutSet: StoredDungeon = { ...dungeon }
 
         delete withoutSet.wallSetId
-        const [sketch] = composedLayers(withoutSet, party, sight, pictures(wallSetId, ['left 0']))
+        const [sketch] = composedLayers(withoutSet, viewLayers(withoutSet, party, sight), pictures(wallSetId, ['left 0']))
 
         expect(sketch?.kind === 'sketch' ? sketch.shapes.map(shape => shape.id) : []).toEqual([
             'front far left 3',
@@ -140,7 +140,8 @@ describe('the pieces drawn', () => {
 
     it('shows the author’s drawn view in place of the composed one, and the composed one while the drawn view has no file', () => {
         const drawn: StoredDungeon = { ...dungeon, views: [{ square: '4,5', facing: 'north', backgroundId: 'hall-view' }] }
-        const atStart = (state: DungeonWalkState, files: readonly string[]) => walkScene(drawn, state, sight, pictures(wallSetId, ['backdrop'], files))
+        const atStart = (state: DungeonWalkState, files: readonly string[]) =>
+            walkScene({ dungeon: drawn, party: state, sight }, viewLayers(drawn, state, sight), pictures(wallSetId, ['backdrop'], files))
 
         expect(atStart(party, ['hall-view'])).toMatchObject({ pictureUrl: 'view:hall-view', backdropUrl: null, layers: [] })
         expect(atStart(party, [])).toMatchObject({ pictureUrl: null, backdropUrl: 'file:backdrop' })

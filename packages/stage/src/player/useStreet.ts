@@ -1,14 +1,13 @@
 import { computed, onScopeDispose, ref, watch, type ComputedRef } from 'vue'
 import type { StoredChoice, WalkCommand } from '@cyberdeck/core'
 import type { PlayerPagePort } from '../input/playerPage'
+import { BUTTON_KEYS } from '../input/keyUse'
 import type { KeyPress } from '../input/usePlayerInput'
 import type { Messages } from '../i18n/messages'
-import type { ScheduledTask, Scheduler } from '../ports/timers'
-import { ARMING_DELAY_MILLISECONDS } from './useChoiceMenu'
+import type { Scheduler } from '../ports/timers'
+import { wrappedIndex } from '../shared/wrappedIndex'
+import { useArming } from './useArming'
 import { useSceneMotion, type SceneMotion, type SceneMotionPlayer } from './useSceneMotion'
-
-/** The keys that go into the building, as they press a focused button. */
-const ENTERING_KEYS: ReadonlySet<string> = new Set(['Enter', 'NumpadEnter', 'Space'])
 
 /** A building of the street: an option of its choice. */
 export interface StreetBuilding {
@@ -68,8 +67,7 @@ export function useStreet(dependencies: StreetDependencies): Street {
         return choice?.streetCharacterId === undefined || choice.options.length === 0 ? null : { choice, characterId: choice.streetCharacterId }
     })
     const index = ref(0)
-    const isArmed = ref(false)
-    let armingTimer: ScheduledTask | undefined
+    const { isArmed, rearm, disarm } = useArming(dependencies.scheduler)
 
     const building = computed((): StreetBuilding | null => {
         const street = streetChoice.value
@@ -86,17 +84,14 @@ export function useStreet(dependencies: StreetDependencies): Street {
     // A new street opens on the building asked for, and takes no going in for a moment. A street whose buttons stay,
     // shown again after its staging, keeps the building faced.
     watch(() => streetChoice.value?.choice.id, (choiceId, previousId) => {
-        armingTimer?.cancel()
         const street = streetChoice.value
 
         if (choiceId === previousId || street === null) {
+            disarm()
             return
         }
         index.value = dependencies.startIndex(street.choice) ?? 0
-        isArmed.value = false
-        armingTimer = dependencies.scheduler.start(() => {
-            isArmed.value = true
-        }, ARMING_DELAY_MILLISECONDS)
+        rearm()
     }, { immediate: true, flush: 'sync' })
 
     function goIn() {
@@ -115,7 +110,7 @@ export function useStreet(dependencies: StreetDependencies): Street {
         if (count <= 1) {
             return 'bump'
         }
-        index.value = (index.value + (command === 'turnLeft' ? -1 : 1) + count) % count
+        index.value = wrappedIndex(index.value, command === 'turnLeft' ? -1 : 1, count)
         return command
     }
 
@@ -137,7 +132,7 @@ export function useStreet(dependencies: StreetDependencies): Street {
     }
 
     function pressKey(press: KeyPress): boolean {
-        if (building.value === null || !ENTERING_KEYS.has(press.code)) {
+        if (building.value === null || !BUTTON_KEYS.has(press.code)) {
             return false
         }
 
@@ -154,7 +149,6 @@ export function useStreet(dependencies: StreetDependencies): Street {
     }
 
     onScopeDispose(dependencies.page.listenToInputs({ pressKey, pressButton: () => false, releaseButton: () => false }))
-    onScopeDispose(() => armingTimer?.cancel())
 
     const moves = useSceneMotion({
         scheduler: dependencies.scheduler,

@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { effectScope, shallowRef, type EffectScope } from 'vue'
-import { StoryRuntime, type DungeonWalkState, type StoredDungeon } from '@cyberdeck/core'
+import { mapSquares, StoryRuntime, type DungeonWalkState, type StoredDungeon } from '@cyberdeck/core'
 import { listText } from '../src/i18n/listText'
 import { messagesIn } from '../src/i18n/messages'
 import { dungeonMapDrawing } from '../src/player/dungeonMapDrawing'
@@ -131,9 +131,9 @@ describe('the dungeon map', () => {
         const party = (column: number): DungeonWalkState => ({ square: { column, row: 2 }, facing: 'east', seen: '' })
         const window = { columns: 7, rows: 5 }
 
-        expect(dungeonMapDrawing(dungeon, party(16), window)).toMatchObject({ columns: 7, rows: 3, party: { x: 3, y: 1 } })
-        expect(dungeonMapDrawing(dungeon, party(2), window).party).toMatchObject({ x: 1, y: 1 })
-        expect(dungeonMapDrawing(dungeon, party(31), window).party).toMatchObject({ x: 5, y: 1 })
-        expect(dungeonMapDrawing(dungeon, party(16), window).tiles).toEqual([])
+        expect(dungeonMapDrawing(dungeon, party(16), mapSquares(dungeon, party(16)), window)).toMatchObject({ columns: 7, rows: 3, party: { x: 3, y: 1 } })
+        expect(dungeonMapDrawing(dungeon, party(2), mapSquares(dungeon, party(2)), window).party).toMatchObject({ x: 1, y: 1 })
+        expect(dungeonMapDrawing(dungeon, party(31), mapSquares(dungeon, party(31)), window).party).toMatchObject({ x: 5, y: 1 })
+        expect(dungeonMapDrawing(dungeon, party(16), mapSquares(dungeon, party(16)), window).tiles).toEqual([])
     })
 })

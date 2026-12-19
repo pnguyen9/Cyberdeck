@@ -1,18 +1,16 @@
 import {
     dungeonSquare,
     marksByLetter,
-    squarePlaceText,
+    squareSight,
     squareToward,
     turnedFacing,
     VIEW_LANES,
     type DungeonWalkState,
     type SquarePlace,
+    type SquareSight,
     type StoredDungeon,
     type ViewSlot,
 } from '@cyberdeck/core'
-
-/** What stands at a place of the view: rock, a closed door, or a way on (an open door is one). */
-export type SightKind = 'wall' | 'door' | 'open'
 
 /**
  * A layer of a composed view, drawn over the ones before it: a piece of wall at its slot, or a picture standing in
@@ -36,11 +34,7 @@ export function viewReader(dungeon: StoredDungeon, party: PartyPlace) {
     const squareAt = (depth: number, lane: number) => dungeonSquare(dungeon, placeAt(depth, lane), marks)
 
     return {
-        kindAt: (depth: number, lane: number): SightKind => {
-            const kind = squareAt(depth, lane).kind
-
-            return kind === 'rock' ? 'wall' : kind === 'door' && !opened.has(squarePlaceText(placeAt(depth, lane))) ? 'door' : 'open'
-        },
+        kindAt: (depth: number, lane: number): SquareSight => squareSight(dungeon, placeAt(depth, lane), opened, marks),
         shownAt: (depth: number, lane: number): string | null => {
             const square = squareAt(depth, lane)
 
@@ -55,7 +49,7 @@ function lanesOuterFirst(depth: number): number[] {
 }
 
 /** How many squares on the lane beside the party's, -1 or 1, stays open from the first square on, short of `sight`. */
-function openBeside(kindAt: (depth: number, lane: number) => SightKind, lane: number, sight: number): number {
+function openBeside(kindAt: (depth: number, lane: number) => SquareSight, lane: number, sight: number): number {
     let depth = 1
 
     while (depth < sight && kindAt(depth, lane) === 'open') {

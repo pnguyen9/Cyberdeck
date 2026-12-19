@@ -4,7 +4,7 @@
  */
 
 import { computed, onMounted, provide, watch } from 'vue'
-import { dungeonsOf } from '@cyberdeck/core'
+import { dungeonsOf, type CardRow } from '@cyberdeck/core'
 import { useMediaQueries } from '../app/mediaQuery'
 import { useObservedSize } from '../app/observedSize'
 import { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from '../settings/lessMotion'
@@ -18,7 +18,7 @@ import { usePlayerGame, type PlayerGame } from './usePlayerGame'
 import { usePlayerLayout } from './usePlayerLayout'
 import { useShownParts } from './useShownParts'
 import { PAD_ROOM } from './framedLayout'
-import { foeCards, foesPlace, partyCards, partyPlace, type FoesPlace, type PartyPlace } from './partyCards'
+import { foesPlace, partyPlace, rowCards, type FoesPlace, type PartyPlace } from './partyCards'
 import { listText } from '../i18n/listText'
 import { useLocale } from '../i18n/locale'
 
@@ -78,8 +78,8 @@ function usePlayerShownParts(options: PlayerOptions, game: PlayerGame, layout: R
 
     const { playback, panels, screen } = game
     const locale = useLocale()
-    const cardsOf = (cards: typeof partyCards | typeof foeCards) =>
-        cards(playback.snapshot.value.stage, game.gauges.value, game.session.catalog, game.messages.value.player)
+    const cardsOf = (row: CardRow) =>
+        rowCards(row, playback.snapshot.value.stage, game.gauges.value, game.session.catalog, game.messages.value.player)
 
     return useShownParts({
         snapshot: () => playback.snapshot.value,
@@ -97,9 +97,9 @@ function usePlayerShownParts(options: PlayerOptions, game: PlayerGame, layout: R
         grid: () => game.grid.value,
         askedField: () => game.askedField.value,
         gauges: () => game.gauges.value,
-        party: () => cardsOf(partyCards),
+        party: () => cardsOf('party'),
         partyPlace: places.party,
-        foes: () => cardsOf(foeCards),
+        foes: () => cardsOf('foes'),
         foesPlace: places.foes,
         foesPresent: names => game.messages.value.player.foesPresent({ foes: listText(names, locale.value) }),
         menuRight: () => isPadShown() ? Math.max(layout.menuRight.value, PAD_ROOM) : layout.menuRight.value,

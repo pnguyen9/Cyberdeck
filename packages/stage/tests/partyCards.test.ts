@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_STAGE, required, type ShownGauge, type StageState } from '@cyberdeck/core'
-import { besideColumns, partyCards, partyPlace } from '../src/player/partyCards'
+import { besideColumns, partyPlace, rowCards } from '../src/player/partyCards'
 import { characterLayersShown } from '../src/player/characterLayersShown'
 import { gaugeCorners } from '../src/player/gaugeLayout'
 
@@ -32,7 +32,7 @@ describe('the party\'s cards', () => {
     const gauges = [gauge('Bryn HP', 'bryn'), gauge('Gold', null), gauge('Ash HP', 'ash')]
 
     it('show each member in order, its picture or its initial, the gauges standing on it and the pictures laid on it', () => {
-        const cards = partyCards(stage, gauges, CATALOG, MESSAGES)
+        const cards = rowCards('party', stage, gauges, CATALOG, MESSAGES)
 
         expect(cards.map(card => [card.name, card.pictureName, card.imageUrl, card.initial])).toEqual([
             ['Bryn', 'Bryn, hurt', 'pictures/bryn-hurt', 'B'],
@@ -69,7 +69,7 @@ describe('the party\'s cards', () => {
     })
 
     it('stand beside a framed view in two columns, the first member on the left, empty places filled with backs', () => {
-        const [bryn, ash] = partyCards(stage, gauges, CATALOG, MESSAGES)
+        const [bryn, ash] = rowCards('party', stage, gauges, CATALOG, MESSAGES)
         const names = (columns: ReturnType<typeof besideColumns>) =>
             [columns.left.map(card => card.name), columns.right.map(card => card.name), columns.backs]
 

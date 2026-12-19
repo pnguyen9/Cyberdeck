@@ -1,6 +1,7 @@
 import type { Ref } from 'vue'
 import type { WalkCommand } from '@cyberdeck/core'
 import { actionForKey, actionForMouseButton, actionForWheel, MOUSE_BUTTON, type Bindings, type PlayerAction } from './bindings'
+import { BUTTON_KEYS } from './keyUse'
 import { actionForSwipe, type SwipeGesture } from './touchGestures'
 import type { Clock } from '../ports/timers'
 
@@ -27,9 +28,6 @@ const SWIPED_COMMANDS: Readonly<Record<SwipeGesture, WalkCommand>> = {
 
 /** At a choice on cards, the arrows move the highlight from card to card: left and up back, right and down on. */
 const TARGET_STEPS: Readonly<Partial<Record<string, number>>> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
-
-/** The keys that pick the card highlighted, as they press a focused button. */
-const PICKING_KEYS: ReadonlySet<string> = new Set(['Enter', 'NumpadEnter', 'Space'])
 
 /** A key pressed. Times are on the injected clock, which is the clock of `Event.timeStamp`. */
 export interface KeyPress {
@@ -173,7 +171,7 @@ export interface PlayerInput {
  */
 function pressesPlacedKey(dependencies: PlayerInputDependencies, press: KeyPress): boolean {
     const { bindings, state, commands, walk, targets } = dependencies
-    const isPressingButton = press.focus === 'button' && PICKING_KEYS.has(press.code)
+    const isPressingButton = press.focus === 'button' && BUTTON_KEYS.has(press.code)
     const step = TARGET_STEPS[press.code]
     const placedAction = (place: 'choice' | 'walk') => actionForKey(bindings(), press.code, place)
     const act = (action: () => void) => {
@@ -192,7 +190,7 @@ function pressesPlacedKey(dependencies: PlayerInputDependencies, press: KeyPress
         return true
     }
 
-    if (targets.isShown() && PICKING_KEYS.has(press.code) && !isPressingButton) {
+    if (targets.isShown() && BUTTON_KEYS.has(press.code) && !isPressingButton) {
         return act(targets.pick)
     }
     return walk.hasMenu() && !isPressingButton && placedAction('walk') === 'walkMenu' && act(walk.openMenu)
@@ -326,9 +324,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
 
     /** The command of a movement key, while the party walks and nothing covers the walk. */
     function walkCommandOf(code: string): WalkCommand | null {
-        const action = walk.isWalking() && state.isHudShown() && openPanel.value === 'none' && !state.isConfirmingNewGame()
-            ? actionForKey(bindings(), code, 'walk')
-            : null
+        const action = walk.isWalking() && isStageFree() ? actionForKey(bindings(), code, 'walk') : null
 
         return action === null ? null : WALK_COMMANDS_BY_ACTION[action] ?? null
     }
