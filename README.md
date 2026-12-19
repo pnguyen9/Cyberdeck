@@ -1509,7 +1509,8 @@ imports each sample the normal way and compares every page's end.
   forward and the others back (`[move: fernling center near]`, `far`) until the player teams up with
   it or sees the others again, who shuffle back into line (`[move: fernling 50% middle]`; a `[loop]`
   left by `[break]`). Each turn strike, use a
-  special move (three a battle), guard against the next hit or drink a potion, the foe choosing at
+  special move (three a battle), guard against the next hit, drink a potion or cheer one's creature
+  on, sparkles staying over it until its next hit lands half as hard again, the foe choosing at
   random, a potion when low; the elements matter to special moves only. The quicker creature moves
   first, Pyrrup before Ripplet before Fernling, the foe's turn a scene played before yours or after
   it; a guard lasts until its creature acts again. A duel's foe is one not fought yet, until all three

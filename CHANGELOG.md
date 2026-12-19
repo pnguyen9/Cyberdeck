@@ -65,7 +65,7 @@
   over or behind it, on the stage and on its card, one each per character. `[sort: Turns = places
   of Speed, highest first]` gives a turn order. Saves keep them all; Cyberdeck suggests and reports
   them. In **Battle**, the creature struck flashes red alone, and cheering one's creature on
-  covers it in sparkles. Needs Datajack 3.13.
+  covers it in sparkles until its next hit, which lands half as hard again. Needs Datajack 3.13.
 - **RPG menus**: `[foes: Rat, Rat, Bat]` shows a row of foes' cards along the top of the stage
   (along the top of the framed view during a walk), the rats lettered `Rat A` and `Rat B` for
   gauges, shakes, flashes, frames and overlays aimed at one; `[foes: remove Rat A]` takes one away,
@@ -84,8 +84,8 @@
   once an option is picked, when only staging (pictures, sounds, fades, waits, no text) leads back
   to the same choice: they show dimmed and take no press while that staging plays, each `[wait]`
   in turn, the option pressed keeping the focus. A page with text, or another choice, replaces
-  them as any choice's. Battle's turn offers to cheer one's creature on, a pose with no text, to
-  show it. Needs Datajack 3.13.
+  them as any choice's. The Candlewick Undercroft's fights use them, between one party member's
+  pick and the next. Needs Datajack 3.13.
 - **Remember the option I picked**, a new setting in Accessibility, off by default: each choice
   opens on the option at the place the player picked last (the last option when there are fewer),
   as some role-playing games do, so that Enter repeats the last action. A held Enter or Space no

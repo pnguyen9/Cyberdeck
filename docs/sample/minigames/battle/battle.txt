@@ -33,6 +33,7 @@
 [counter: FoePotions = 1]
 [counter: Guarding = 0]
 [counter: FoeGuarding = 0]
+[counter: Cheered = 0]
 [counter: Round = 0]
 [counter lasting: Battles won = 0]
 [counter lasting: Battles lost = 0]
@@ -45,7 +46,7 @@
 [bg: arena]
 [music: battle]
 Two creatures, one arena, and a crowd that has paid good money to see somebody fall over.
-Each turn, strike, use your creature's special move, guard against the next hit, or drink a potion. The quicker creature moves first: Pyrrup before anyone, Fernling after everyone.
+Each turn, strike, use your creature's special move, guard against the next hit, drink a potion, or cheer your creature on so its next hit lands harder. The quicker creature moves first: Pyrrup before anyone, Fernling after everyone.
 Special moves follow the elements: fire beats leaf, leaf beats water, water beats fire. They strike hard at what they beat, and barely sting what beats them. Press J for your record.
 [loop]
 [choice: Mode]
@@ -222,6 +223,7 @@ Round {Round} of 3. {Trainer} waits on the far side of the arena.
 [set: FoePotions = 1]
 [set: Guarding = 0]
 [set: FoeGuarding = 0]
+[set: Cheered = 0]
 [set: Pose = normal]
 [set: FoePose = normal]
 [play: My pose]
@@ -242,7 +244,6 @@ Two {Mine}s, just as quick as each other: yours moves first, out of sheer keenne
 [set: Guarding = 0]
 [set: Pose = normal]
 [play: My pose]
-[loop]
 [choice: Action below, buttons stay]
 > Strike = Strike
 > Ember burst ({Specials} left) = Special [if: Mine is Pyrrup and Specials > 0]
@@ -250,20 +251,15 @@ Two {Mine}s, just as quick as each other: yours moves first, out of sheer keenne
 > Tide pulse ({Specials} left) = Special [if: Mine is Ripplet and Specials > 0]
 > Guard = Guard
 > Potion ({Potions} left) = Potion [if: Potions > 0 and HP < {MaxHP}]
-> Cheer {Mine} on = Cheer
-[if: Action is not Cheer]
-[break]
-[end]
+> Cheer {Mine} on = Cheer [if: Cheered is 0]
+[if: Action is Cheer]
+[set: Cheered = 1]
 [set: Pose = attack]
 [play: My pose]
 [play: Sparkles on]
 [sound: guard]
-[wait: 0.8]
-[set: Pose = normal]
-[play: My pose]
-[play: Sparkles off]
-[end]
-[if: Action is Guard]
+You cheer, the crowd joins in, and your {Mine} glows with it: its next hit will land harder.
+[else if: Action is Guard]
 [set: Guarding = 1]
 [set: Pose = guard]
 [play: My pose]
@@ -291,6 +287,9 @@ Your {Mine} drinks a potion, and is back to {HP} HP.
 [play: Special]
 Your {Mine} uses {Move}!
 [end]
+[if: Cheered is 1]
+[set: Damage = {Damage} * 1.5]
+[end]
 [if: FoeGuarding is 1]
 [set: Damage = {Damage} * 0.5]
 [end]
@@ -315,6 +314,11 @@ Your {Mine} strikes. {Trainer}'s {Foe} loses {Damage} HP.
 [shake: light 0.3s]
 {Trainer}'s {Foe} loses {Damage} HP.
 [end]
+[if: Cheered is 1]
+[set: Cheered = 0]
+[play: Sparkles off]
+Fired up by the cheering, that hit landed half as hard again.
+[end]
 [end]
 [if: FoeHP is 0]
 [set: FoePose = fainted]
@@ -332,6 +336,7 @@ Your {Mine} strikes. {Trainer}'s {Foe} loses {Damage} HP.
 [end]
 [end]
 [gauge: FoeHP none]
+[play: Sparkles off]
 [exit: rival pyrrup fade]
 [exit: rival fernling fade]
 [exit: rival ripplet fade]

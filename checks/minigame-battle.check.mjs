@@ -4,10 +4,10 @@
 // teams up with it; a duel shows both creatures with their gauges, each turn saying who moves first
 // (Pyrrup, the quickest, here), a strike empties some of the foe's, on the very page telling of it,
 // and the duel ends in a win or a loss, counted in the journal; another battle lines the three up
-// again on a clear stage; each new duel's foe is one not fought yet; cheering one's creature on plays
-// a pose with no text, the moves staying on screen, held and in focus, until it is over; leaving the
-// arena ends on the record. Cheering lays sparkles over one's creature until the pose is over, and a strike flashes the
-// creature struck alone.
+// again on a clear stage; each new duel's foe is one not fought yet; cheering one's creature on uses
+// the turn, lays sparkles over it and takes Cheer off the moves until its next hit, which says it
+// landed harder and clears the sparkles; leaving the arena ends on the record. A strike flashes the
+// creature struck alone. The held buttons of `buttons stay` are checked on the Candlewick Undercroft.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -51,42 +51,21 @@ const LINED_UP = [['18%', '1'], ['50%', '1'], ['82%', '1']]
 
 const TURN_OPTIONS = ['Strike', 'Ember burst (3 left)', 'Guard', 'Cheer Pyrrup on']
 
-/** The menu as shown: whether it is held, whether every option says it takes no press, and the option holding the focus. */
-const menuState = page => page.evaluate(`(() => {
-  const menu = document.querySelector('.viewport .choice-menu')
-  const buttons = [...menu.querySelectorAll('.option')]
-  return {
-    held: menu.classList.contains('held'),
-    unpressable: buttons.every(button => button.getAttribute('aria-disabled') === 'true'),
-    focused: buttons.includes(document.activeElement) ? document.activeElement.textContent.trim() : null,
-  }
-})()`)
-
 /**
- * `[choice: Action below, buttons stay]`: cheering, pressed by Enter, plays a pose and a sound with no text. The
- * moves stay on screen, dimmed and in focus, until it is over, then take presses again.
+ * Cheering uses the turn: one line, then the foe's turn, and the next turn's moves no longer offer it while the
+ * sparkles stay on the creature cheered on.
  */
 async function cheerOn(page) {
-    await page.evaluate(`[...document.querySelectorAll('.viewport .option')].find(option => option.textContent.trim() === 'Cheer Pyrrup on').focus()`)
-    await page.press('Enter', { text: '\r' })
-    page.check('cheering keeps the moves on screen, held, the focus where it was', await menuState(page), {
-        held: true,
-        unpressable: true,
-        focused: 'Cheer Pyrrup on',
-    })
-    page.check('the same moves stay', await options(page), TURN_OPTIONS)
-    page.check('sparkles are laid over the creature cheered on, in front of it', await overlays(page), ['overlay'])
-    await page.screenshot('battle-cheer-held')
-    await pick(page, 'Strike')
-    await pause(100)
-    page.check('a press during the pose does nothing', await options(page), TURN_OPTIONS)
-    await pause(900)
-    page.check('once the pose is over, the moves take presses again, the focus kept', await menuState(page), {
-        held: false,
-        unpressable: false,
-        focused: 'Cheer Pyrrup on',
-    })
-    page.check('and the sparkles are gone', await overlays(page), [])
+    const passed = await pickThen(page, 'Cheer Pyrrup on')
+
+    page.check(
+        'cheering says the next hit lands harder',
+        passed[0],
+        'You cheer, the crowd joins in, and your Pyrrup glows with it: its next hit will land harder.',
+    )
+    page.check('the sparkles stay on the creature cheered on into the next turn', await overlays(page), ['overlay'])
+    page.check('no second cheer while the first holds', (await options(page)).includes('Cheer Pyrrup on'), false)
+    await page.screenshot('battle-cheered')
 }
 
 /** The overlays laid on the creatures on stage, by their classes. */
@@ -161,7 +140,6 @@ export default async function check(page, { url }) {
         true,
     )
     page.check('a turn offers the moves, no potion at full health', await options(page), TURN_OPTIONS)
-    await cheerOn(page)
     const before = await gauges(page)
     const foes = [await foe(page)]
 
@@ -186,6 +164,7 @@ export default async function check(page, { url }) {
   })()`), true)
     page.check('both creatures are on stage', await page.evaluate(`document.querySelectorAll('.viewport .character').length`), 2)
     await page.screenshot('battle-turn')
+    await cheerOn(page)
 
     // Every animation the player starts is noted: the element it moves, and how long it lasts.
     await page.evaluate(`(() => {
@@ -216,6 +195,10 @@ export default async function check(page, { url }) {
 
     page.check('a strike takes some of the foe\'s gauge', struck[1]?.share < 100, true)
     await page.screenshot('battle-struck')
+    await page.press(' ')
+    await pause(450)
+    page.check('the cheered hit says it landed harder', await shownStep(page), 'Fired up by the cheering, that hit landed half as hard again.')
+    page.check('and the sparkles are gone', await overlays(page), [])
 
     await strikeUntilOver(page)
     page.check('the duel ends, offering another battle', await options(page), ['Another battle', 'Leave the arena'])
