@@ -248,7 +248,6 @@
     "player.streetBuilding": "{sign}\u00a0: bâtiment {place} sur {count}.",
     "player.streetHelp": "Tournez à gauche ou à droite pour voir les autres bâtiments. Avancez ou appuyez sur Entrée pour entrer.",
     "player.foesPresent": "Ennemis\u00a0: {foes}.",
-    "player.noFoesLeft": "Plus aucun ennemi.",
     "player.targetCards": "Choisir une cible",
     "player.dungeonMap": "Carte du donjon",
     "player.mapTabs": "Cartes",

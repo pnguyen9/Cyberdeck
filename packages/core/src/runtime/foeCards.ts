@@ -1,6 +1,5 @@
 import { cardName } from '../format/cardNames'
 import { FOE_LETTERS, type CardRef, type CardRow, type Character, type CharacterPicture } from '../format/storyFormat'
-import type { StageState } from './stageState'
 
 /** A foe's card as the stage holds it: its character's picture, and its letter when its character is in the row more than once. */
 export interface FoeOnStage extends CharacterPicture {
@@ -43,6 +42,6 @@ export function withFoePicture(foes: readonly FoeOnStage[], picture: CharacterPi
 }
 
 /** The names of the cards a row shows now, `Bryn` or `Rat A`, in order: those of characters missing from the story left out. */
-export function cardNamesOf(stage: Pick<StageState, 'party' | 'foes'>, row: CardRow, characters: readonly Character[]): string[] {
+export function cardNamesOf(stage: { party: readonly CardRef[]; foes: readonly CardRef[] }, row: CardRow, characters: readonly Character[]): string[] {
     return (row === 'party' ? stage.party : stage.foes).flatMap(card => cardName(characters, card) ?? [])
 }

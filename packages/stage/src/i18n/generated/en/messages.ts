@@ -297,7 +297,6 @@ export const messages: Messages = {
         streetBuilding: (parameters) => String(parameters.sign) + ": building " + String(parameters.place) + " of " + String(parameters.count) + ".",
         streetHelp: "Turn left or right to see the other buildings. Go forward or press Enter to go in.",
         foesPresent: (parameters) => "Foes: " + String(parameters.foes) + ".",
-        noFoesLeft: "No foes left.",
         targetCards: "Pick a target",
         dungeonMap: "Dungeon map",
         mapTabs: "Maps",

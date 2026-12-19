@@ -113,10 +113,13 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
                 <div
                     :ref="element => keepCharacter(character.characterId, element)"
                     class="turn"
-                    :class="[character.turnClass, { targeted: character.characterId === targetedCharacterId }]"
+                    :class="character.turnClass"
                     :style="character.turnStyle"
                 >
-                    <CharacterLayers :layers="character.layers">
+                    <CharacterLayers
+                        :layers="character.layers"
+                        :class="{ targeted: character.characterId === targetedCharacterId }"
+                    >
                         <StagePicture
                             v-if="character.imageUrl !== null"
                             class="sprite"

@@ -47,6 +47,7 @@ defineExpose({
     <PartyRow
         v-if="foes.length > 0"
         ref="foesRow"
+        class="foes"
         :cards="foes"
         :place="foesPlace"
         :above="partyAbove"

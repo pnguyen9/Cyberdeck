@@ -66,6 +66,18 @@
   of Speed, highest first]` gives a turn order. Saves keep them all; Cyberdeck suggests and reports
   them. In **Battle**, the creature struck flashes red alone, and cheering one's creature on
   covers it in sparkles. Needs Datajack 3.13.
+- **RPG menus**: `[foes: Rat, Rat, Bat]` shows a row of foes' cards along the top of the stage
+  (along the top of the framed view during a walk), the rats lettered `Rat A` and `Rat B` for
+  gauges, shakes, flashes, frames and overlays aimed at one; `[foes: remove Rat A]` takes one away,
+  and screen readers hear the foes present. `[choice: Target on foes]` (or `on party`) is picked on
+  the cards: the arrows move a red rectangle from card to card, around the foe's picture on the
+  stage too, and Enter or a click picks; an option naming a foe gone is not offered. An option
+  marked `[cancel]`, `> Back = Back [cancel]`, shows as a small button that Escape, the right
+  button and a two-finger tap press too, and backing out opens the earlier choice on the option
+  picked there. `[walk: Cellar from S facing east, menu Camp]` adds a Menu button that, with Enter,
+  Space and its own key, plays a camp scene and comes back to the walk. Cyberdeck suggests and
+  reports them. In the **Cellar**, Wren fights the rats on their cards and makes camp. Needs
+  Datajack 3.13.
 - A timed choice whose buttons stay waits for the staging after a pick to end before its time runs
   again.
 - **Buttons that stay**: `[choice: Action below, buttons stay]` keeps a choice's buttons on screen

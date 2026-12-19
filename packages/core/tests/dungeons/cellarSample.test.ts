@@ -101,6 +101,54 @@ describe('the Cellar sample', () => {
         runtime.next()
         expect(shown(runtime, story)).toBe('6,6 west')
     })
+
+    it('fights the rats on their cards, Back returning to the actions, the rats leaving the row one by one', () => {
+        const story = cellar()
+        const runtime = walking(story, CHECK_SEED)
+        const seen: string[] = []
+        const pick = (text: string) => {
+            const { step } = runtime.snapshot
+
+            if (step.type === 'choice') {
+                seen.push(step.choice.options.map(option => option.text).join(' | '))
+                runtime.choose(required(step.choice.options.find(option => option.text === text)).id)
+            }
+
+            while (runtime.snapshot.step.type === 'page') {
+                runtime.next()
+            }
+        }
+
+        runtime.reachMark('R')
+        runtime.next()
+        expect(runtime.snapshot.stage.foes.map(foe => foe.letter)).toEqual(['A', 'B', 'C'])
+        pick('Attack')
+        pick('Back')
+        pick('Attack')
+        pick('Rat B')
+        pick('Attack')
+        expect(runtime.snapshot.stage.foes.map(foe => foe.letter)).toEqual(['A', 'C'])
+        pick('Rat A')
+        pick('Attack')
+        pick('Rat C')
+        expect(seen).toEqual([
+            'Attack | Wave the candle', 'Rat A | Rat B | Rat C | Back', 'Attack | Wave the candle', 'Rat A | Rat B | Rat C | Back',
+            'Attack | Wave the candle', 'Rat A | Rat C | Back', 'Attack | Wave the candle', 'Rat C | Back',
+        ])
+        expect([shown(runtime, story), runtime.snapshot.stage.foes]).toEqual(['2,4 east', []])
+    })
+
+    it('makes camp from the walk\'s menu, and comes back to the walk where the party stood', () => {
+        const story = cellar()
+        const runtime = walking(story, CHECK_SEED)
+
+        runtime.walk('forward')
+        runtime.openWalkMenu()
+        expect(shown(runtime, story)).toBe('You set the candle down on a flagstone and rest a moment.')
+        runtime.next()
+        runtime.choose(required(runtime.snapshot.step.type === 'choice' ? runtime.snapshot.step.choice.options[2] : undefined).id)
+        expect(shown(runtime, story)).toBe('3,2 east')
+    })
 })
 
 function required<Value>(value: Value | null | undefined): Value {

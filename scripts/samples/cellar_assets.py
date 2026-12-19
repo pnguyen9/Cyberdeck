@@ -6,7 +6,8 @@ wall set `stone`: a piece per place of a view (`stone-front-1.svg`, `stone-left-
 `stone-far-left-2.svg` for the side walls of the room one lane further out, the right-hand ones mirrored by the engine) and the backdrop (`stone-backdrop.svg`). The barrel standing in a
 square is `barrel.svg`. Above the cellar, the street's buildings, one picture of `shopfront` per value
 (`shopfront-chandler.svg`, `shopfront-well.svg`); the cellar door has none, so the engine draws its own.
-The footstep the walk plays on every step, `footstep.ogg`, is the dungeon's own step sound.
+The footstep the walk plays on every step, `footstep.ogg`, is the dungeon's own step sound. The party's one
+member, Wren, has her card picture (`wren.svg`), and the rats met in the cellar theirs (`rat.svg`).
 """
 import sys
 import tempfile
@@ -164,6 +165,31 @@ def barrel():
             '{0}</svg>').format(hoops)
 
 
+def rat():
+    """A grey cellar rat on its haunches, long tail curled round, red eyes catching the candle."""
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">'
+            '<path d="M290 330 Q380 320 360 250 Q345 205 300 230" fill="none" stroke="#8d6f63" stroke-width="10" stroke-linecap="round"/>'
+            '<ellipse cx="200" cy="270" rx="110" ry="85" fill="#6d6a68" stroke="#2c2a29" stroke-width="6"/>'
+            '<ellipse cx="160" cy="170" rx="70" ry="60" fill="#7b7876" stroke="#2c2a29" stroke-width="6"/>'
+            '<circle cx="120" cy="112" r="28" fill="#c9a19a" stroke="#2c2a29" stroke-width="6"/>'
+            '<circle cx="195" cy="112" r="28" fill="#c9a19a" stroke="#2c2a29" stroke-width="6"/>'
+            '<path d="M100 185 L60 200 L104 205 Z" fill="#c9a19a" stroke="#2c2a29" stroke-width="5"/>'
+            '<circle cx="132" cy="165" r="9" fill="#d8262a"/><circle cx="178" cy="165" r="9" fill="#d8262a"/>'
+            '<path d="M150 345 L140 372 M250 345 L260 372" stroke="#c9a19a" stroke-width="12" stroke-linecap="round"/></svg>')
+
+
+def wren():
+    """Wren, the candle-bearer: a hooded face lit from below by the candle she holds."""
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">'
+            '<path d="M70 400 Q70 250 200 240 Q330 250 330 400 Z" fill="#3c5a3a" stroke="#1a2618" stroke-width="6"/>'
+            '<path d="M95 230 Q90 70 200 60 Q310 70 305 230 Q260 270 200 270 Q140 270 95 230 Z" fill="#46683f" stroke="#1a2618" stroke-width="6"/>'
+            '<ellipse cx="200" cy="175" rx="70" ry="80" fill="#e8c39e" stroke="#5a3a22" stroke-width="5"/>'
+            '<circle cx="175" cy="165" r="8" fill="#2a1a10"/><circle cx="225" cy="165" r="8" fill="#2a1a10"/>'
+            '<path d="M180 210 Q200 222 220 210" fill="none" stroke="#5a3a22" stroke-width="5" stroke-linecap="round"/>'
+            '<rect x="250" y="300" width="22" height="70" rx="4" fill="#f4ead2" stroke="#5a3a22" stroke-width="4"/>'
+            '<path d="M261 262 Q248 285 261 298 Q274 285 261 262 Z" fill="{0}"/></svg>').format(CANDLE)
+
+
 def footstep():
     """A boot on flagstones: the dull thud of the heel, then the scuff of the sole."""
     generator = numpy.random.default_rng(19)
@@ -184,6 +210,8 @@ def main():
         'shopfront-well.svg': well(),
         'stone-backdrop.svg': backdrop(),
         'barrel.svg': barrel(),
+        'rat.svg': rat(),
+        'wren.svg': wren(),
         **wall_set('stone', 3, wall_piece),
         'footstep.ogg': footstep(),
     }

@@ -556,8 +556,6 @@ export interface Messages {
         readonly streetHelp: string
         /** Told to screen readers when the foes' row changes; {foes} is the list of the foes' names, `Rat A, Rat B and Bat`. */
         readonly foesPresent: (parameters: { readonly foes: string | number }) => string
-        /** Told to screen readers when the last foe leaves the foes' row. */
-        readonly noFoesLeft: string
         /** The label of the row of cards a choice is picked on, for screen readers. */
         readonly targetCards: string
         /** The title of the dungeon map, the squares seen from above, which the Map button opens during a walk. */

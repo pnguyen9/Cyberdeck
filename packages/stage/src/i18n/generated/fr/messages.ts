@@ -297,7 +297,6 @@ export const messages: Messages = {
         streetBuilding: (parameters) => String(parameters.sign) + " : bâtiment " + String(parameters.place) + " sur " + String(parameters.count) + ".",
         streetHelp: "Tournez à gauche ou à droite pour voir les autres bâtiments. Avancez ou appuyez sur Entrée pour entrer.",
         foesPresent: (parameters) => "Ennemis : " + String(parameters.foes) + ".",
-        noFoesLeft: "Plus aucun ennemi.",
         targetCards: "Choisir une cible",
         dungeonMap: "Carte du donjon",
         mapTabs: "Cartes",
