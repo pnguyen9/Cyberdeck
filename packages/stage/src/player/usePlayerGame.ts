@@ -217,9 +217,7 @@ export function usePlayerGame(
         hear: (outcome, dungeon) => {
             const soundId = walkSound(outcome, dungeon)
 
-            if (soundId !== null) {
-                cues.playCues([{ type: 'sound', soundId }])
-            }
+            cues.playCues(soundId === null ? [] : [{ type: 'sound', soundId }])
         },
         pictures: { background: catalog.backgroundUrl, picture: catalog.expressionUrlByName, characterName: catalog.characterName },
         holds: condition => runtime.holds(condition),
