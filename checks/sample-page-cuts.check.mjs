@@ -11,7 +11,7 @@ import { createProject, pause } from './harness.mjs'
 
 const samples = join(dirname(fileURLToPath(import.meta.url)), '..', 'docs', 'sample')
 const SAMPLES = [
-    ['Sakura Week', 'sakura-week', 'sakura-week'],
+    ['Sakura Week', 'sakura-week', 'sakura-week', ['fr']],
     ['Knee-Deep', 'knee-deep', 'knee-deep'],
     ['The Candlewick Undercroft', 'candlewick', 'candlewick', ['fr']],
     ['Battle', 'minigames/battle', 'battle'],

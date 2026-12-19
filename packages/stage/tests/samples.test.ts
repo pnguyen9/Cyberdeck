@@ -1,6 +1,6 @@
 import { required } from '@cyberdeck/core'
 import { describe, expect, it } from 'vitest'
-import { sampleScriptOf, sampleScriptPath } from '../src/app/samples'
+import { sampleInLanguage, sampleScriptOf, sampleScriptPath, type SampleIndexEntry } from '../src/app/samples'
 import { createSampleLoader } from '../src/platform/browserSampleLoader'
 import { createFakeTimers } from './fakeTimers'
 
@@ -109,5 +109,21 @@ describe('loading a sample', () => {
 
         await timers.pass(1000)
         await second
+    })
+})
+
+describe('a sample on a shelf in a language', () => {
+    const english: SampleIndexEntry = { id: 'week', name: 'Sakura Week', description: 'A school week.', hash, script: 'week.js', cover: null }
+
+    it('shows its words in that language, keeping the English name when it has none there', () => {
+        const translated = { ...english, inLanguages: { fr: { description: 'Une semaine de lycée.' } } }
+
+        expect(sampleInLanguage(translated, 'fr')).toMatchObject({ id: 'week', name: 'Sakura Week', description: 'Une semaine de lycée.' })
+        expect(sampleInLanguage({ ...english, inLanguages: { fr: { name: 'La Semaine', description: '…' } } }, 'fr').name).toBe('La Semaine')
+    })
+
+    it('shows the English words in a language it has none in', () => {
+        expect(sampleInLanguage(english, 'fr')).toBe(english)
+        expect(sampleInLanguage({ ...english, inLanguages: { fr: { description: '…' } } }, 'en').description).toBe('A school week.')
     })
 })

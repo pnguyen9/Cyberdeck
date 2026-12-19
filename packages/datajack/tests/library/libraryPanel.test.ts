@@ -2,7 +2,7 @@ import { required } from '@cyberdeck/core'
 import { afterEach, describe, expect, it } from 'vitest'
 import { shallowRef } from 'vue'
 import { inScope, stopScopes } from '@cyberdeck/stage/testing'
-import { sampleGameId, type HowItRuns, type SampleIndexEntry, type SampleLoader } from '@cyberdeck/stage'
+import { sampleGameId, type HowItRuns, type Locale, type SampleIndexEntry, type SampleLoader } from '@cyberdeck/stage'
 import { messagesIn } from '../../src/i18n/messages'
 import { SAVE_FILE_EXTENSION } from '../../shared/saveFiles'
 import type { InstallOutcome, LibraryEntry } from '../../src/model/gameLibrary'
@@ -157,15 +157,23 @@ describe('the library\'s panel', () => {
 })
 
 describe('the shelf of samples', () => {
-    const sample: SampleIndexEntry = { id: 'knee-deep', name: 'Knee Deep', description: '', hash: 'new', script: 'knee-deep.js', cover: null }
+    const sample: SampleIndexEntry = {
+        id: 'knee-deep',
+        name: 'Knee Deep',
+        description: '',
+        inLanguages: { fr: { description: 'En français.' } },
+        hash: 'new',
+        script: 'knee-deep.js',
+        cover: null,
+    }
     const outcome: InstallOutcome = {
         gameName: 'Knee Deep', release: '1.0', isNewGame: true, addedChapters: [], updatedChapters: [], wasOlder: false,
     }
 
-    /** The shelf over a library that installs with `install`, samples loaded by `loadSample`, Datajack running as `howItRuns`. */
+    /** The shelf over a library that installs with `install`, samples loaded by `loadSample`, Datajack running as `howItRuns` in `locale`. */
     function shelfOver(
         install: () => Promise<InstallOutcome>,
-        options: { loadSample?: SampleLoader; howItRuns?: HowItRuns | null } = {},
+        options: { loadSample?: SampleLoader; howItRuns?: HowItRuns | null; locale?: Locale } = {},
     ) {
         const storage = memoryStorage()
         const record = createSampleRecord(() => storage)
@@ -183,7 +191,7 @@ describe('the shelf of samples', () => {
             profileId: () => ME,
             about: howItRuns === null ? null : { howItRuns, recheckNewVersion: () => checks.push('checked') },
             messages: () => messagesIn('en').library,
-            locale: () => 'en',
+            locale: () => options.locale ?? 'en',
             describeError: errorText,
             refresh: () => {
                 refreshed.push('refreshed')
@@ -213,6 +221,14 @@ describe('the shelf of samples', () => {
         expect(shelf.shownReport.value).toEqual({ sampleId: sample.id, text: 'Knee Deep 1.0 installed.', isError: false, notLoaded: false })
         expect(refreshed).toEqual(['refreshed'])
         expect(focused).toEqual([`report:${sample.id}`])
+    })
+
+    it('describes each sample in Datajack\'s language, in English where it has no words in that language', () => {
+        const descriptions = (locale: Locale = 'en') => shelfOver(() => Promise.resolve(outcome), { locale }).shelf.shelf.value
+            .map(shelved => shelved.sample.description)
+
+        expect(descriptions('fr')).toEqual(['En français.'])
+        expect(descriptions()).toEqual([''])
     })
 
     it('offers the update again after an archive older than the library\'s, which only added what was missing', async () => {

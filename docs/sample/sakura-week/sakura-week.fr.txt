@@ -1,0 +1,933 @@
+[import: story fr]
+
+# Chapitre 1 — Lundi
+
+[bg: bedroom]
+[music: calm]
+[text: full]
+La première semaine d’avril.
+Dans cette ville, cela veut dire des cerisiers en fleur, des cahiers neufs, et une date entourée sur tous les calendriers : samedi, le festival des cerisiers.
+[clear]
+[text: box]
+La lumière du matin rampe sur ton plafond, pile à l’heure.
+En bas, une poêle cliquette. Quelqu’un t’appelle.
+[ask: Hero = Haru]
+— Maman : {Hero} ! Le petit déjeuner ! C’est un jour d’école, pas un musée de la couette !
+Tu t’extirpes des draps et te traînes vers l’odeur du pain grillé.
+[transition: fade]
+[bg: kitchen]
+Maman est déjà aux fourneaux, à fredonner avec la radio.
+[choice: Breakfast]
+> Des tartines à la confiture de fraises = Toast
+> Du riz et une soupe miso = Rice
+> Pas le temps, je file = Skip
+[if: Breakfast is Toast]
+Un peu trop de confiture sur la tartine. Aucun regret.
+[else if: Breakfast is Rice]
+Une soupe miso bien chaude et du riz fumant. Le genre de petit déjeuner qui rend toute la journée possible.
+[else]
+— Maman : Ah non, pas question. Prends ça.
+Elle te glisse dans les mains une boulette de riz enveloppée de papier alu. Elle est encore tiède.
+[end]
+— Maman : N’oublie pas, le festival, c’est samedi. Hayashi, la confiseuse, demandait si des élèves pourraient lui donner un coup de main.
+— {Hero} : Je vais y réfléchir.
+— Maman : Réfléchis en chemin. Allez, file !
+[play: Forecast]
+[transition: fade]
+[bg: street]
+Dehors, toute la rue est devenue rose.
+Les pétales tombent comme une neige lente, et l’air sent vaguement le sucre.
+[illustration: Blossoms]
+Tu t’arrêtes une seconde, juste pour regarder. Personne ne s’arrête jamais un lundi matin, et c’est justement pour ça que ça ressemble à un secret.
+[illustration: none]
+— ??? : Te voilà ! Ça fait genre quatre minutes entières que je t’attends !
+[enter: mika center smile]
+— Mika : Salut ! Me regarde pas comme ça. Quatre minutes, c’est long quand on est impatiente.
+— {Hero} : Impatiente de quoi ?
+[mika: surprised]
+— Mika : Du festival ! C’est samedi ! Le club d’arts plastiques a la plus grande banderole de toute l’histoire du lycée, et c’est moi qui dois la peindre !
+[mika: smile]
+— Mika : Bon, d’accord, c’est moi qui dois finir de la peindre. Pour l’instant, elle est surtout blanche.
+— {Hero} : Surtout à quel point ?
+— Mika : … Entièrement.
+Mika éclate de rire, tu ris aussi, et le trajet jusqu’au lycée passe en un clin d’œil.
+[exit: mika]
+[transition: fade]
+[bg: classroom]
+[sound: bell]
+L’appel du matin. Les fenêtres sont ouvertes, et un pétale solitaire s’est posé sur un bureau.
+— Sensei : Silence, tout le monde. La 2-B tiendra un stand de pêche aux poissons rouges samedi, alors il me faut des volontaires pour trois postes.
+— Sensei : La décoration, la caisse, et l’aide générale.
+[choice: Job]
+> La décoration = Decor
+> La caisse = Cash
+> Là où on aura besoin de moi = Helper
+[if: Job is Decor]
+Du papier et de la colle. Tu vois déjà le plafond couvert de couleurs.
+[else if: Job is Cash]
+Des chiffres et des pièces. Il faut bien que quelqu’un fasse tourner l’économie du poisson rouge.
+[else]
+Sensei inscrit ton nom sous « aide générale » avec un hochement de tête satisfait. Ce sont les gens souples qui font tourner le monde.
+[end]
+[sound: bell]
+Sans que tu t’en rendes compte, la dernière sonnerie retentit.
+Fin des cours. Deux heures de libres avant le dîner, et toute une ville où les passer.
+[play: Afternoon]
+[transition: fade]
+[bg: bedroom]
+[tint: night]
+[music: dusk]
+Quand tu rentres, le ciel a pris la couleur des kakis.
+Le dîner, un bain, puis ton lit, qui t’accueille comme un vieil ami.
+Ton téléphone vibre.
+— Mika : Nouvelles de la banderole : toujours blanche. Envoie des renforts. Ou des gâteaux. Ou les deux.
+— {Hero} : Demain. Promis.
+Derrière la fenêtre, un dernier pétale glisse contre la vitre.
+[fade out: 1.5s]
+[to be continued: Mardi arrive avec la prochaine mise à jour.]
+
+# Chapitre 2 — Mardi
+
+[fade out: 1s]
+[tint: none]
+[music: calm]
+[bg: bedroom]
+Mardi.
+[fade in: 1.5s]
+[play: Forecast]
+[transition: fade]
+[if: Raining is Yes]
+[bg: streetrain]
+Sur le pas de la porte, tu regardes tomber la pluie, jusqu’à ce qu’un parapluie jaune vif éclose au bout de la rue.
+[enter: mika center smile]
+— Mika : Viens là-dessous ! Vite ! J’ai exactement un parapluie et exactement une personne avec qui le partager !
+Vous vous serrez dessous. La pluie tambourine sur la toile, et pendant un moment, vous ne dites rien, ni toi ni elle. C’est agréable.
+[add: MikaBond]
+[else]
+[bg: street]
+Encore un ciel dégagé. Les pétales s’entassent dans les caniveaux en douces congères roses.
+[enter: mika center smile]
+— Mika : Tu es à l’heure ! Je suis tellement fière que je pourrais pleurer.
+— {Hero} : S’il te plaît, ne pleure pas avant la première heure de cours.
+[end]
+[mika: shy]
+— Mika : Alors, la banderole. J’en ai fait un bout. Le bout avec les lettres. S’il te plaît, ne regarde pas les lettres.
+— {Hero} : Pourquoi ?
+— Mika : Parce que j’ai écrit « Festvial des cerisiers ».
+[mika: surprised]
+— Mika : Festvial ! Qui écrit festvial ?
+— {Hero} : Quelqu’un de très passionné.
+— Mika : Merci. C’est la chose la plus gentille qu’on m’ait dite de la semaine.
+[exit: mika]
+[transition: fade]
+[if: Raining is Yes]
+[bg: classroom]
+L’heure du déjeuner. Avec la pluie dehors, toute la classe mange à son bureau pendant que les vitres s’embuent doucement.
+[else]
+[bg: rooftop]
+Déjeuner sur le toit. Le grillage cliquette dans le vent tiède, et toute la ville s’étale en contrebas, rose et dorée.
+[end]
+[enter: mika center normal]
+— Mika : Échange de bentos ! Je te donne mon tamagoyaki si tu me donnes n’importe quoi.
+[choice: Swap]
+> Échanger vos déjeuners = Trade
+> Garder le tien = Keep
+> Tout partager = Split
+[if: Swap is Trade]
+[mika: smile]
+Son tamagoyaki est un peu sucré, un peu brûlé, et entièrement fait avec amour. Tu le manges jusqu’à la dernière bouchée.
+[add: MikaBond]
+[else if: Swap is Keep]
+[mika: surprised]
+— Mika : Ouah. Rejetée. Trahie. Et par qui ? Par toi !
+Elle te pique quand même une bouchée, avec une immense dignité.
+[else]
+[mika: smile]
+Vous partagez tout en deux, baguettes en main, avec une précision chirurgicale. Mika déclare que c’est le déjeuner le plus équitable de l’histoire.
+[add: MikaBond]
+[end]
+[exit: mika]
+[sound: bell]
+La sonnerie de l’après-midi retentit, et la journée t’appartient enfin.
+[play: Afternoon]
+[transition: fade]
+[bg: bedroom]
+[tint: night]
+[music: dusk]
+Les devoirs s’étalent sur ton bureau comme une lente inondation.
+[if: SotaBond >= 1]
+Une petite grue en papier est posée à côté de ta trousse. Tu as dû la ramasser sans t’en apercevoir.
+[end]
+[if: HayashiBond >= 1]
+Tes doigts sentent encore un peu la pâte de haricots rouges.
+[end]
+[if: MochiBond >= 1]
+Quelques poils de chat s’accrochent à ta manche. Tu leur souris sans aucune raison.
+[end]
+[if: MikaBond >= 1]
+Ton téléphone vibre : une photo de la banderole, avec désormais exactement un mot bien orthographié.
+[end]
+Tu finis le dernier exercice, éteins la lampe, et laisses la nuit s’installer.
+[fade out: 1.5s]
+[to be continued: Mercredi arrive avec la prochaine mise à jour.]
+
+# Chapitre 3 — Mercredi
+
+[fade out: 1s]
+[tint: none]
+[music: calm]
+[bg: bedroom]
+Mercredi. Le milieu de la semaine, quand tout le monde voudrait en secret qu’on soit déjà samedi.
+[fade in: 1.5s]
+[play: Forecast]
+[transition: fade]
+[if: Raining is Yes]
+[bg: streetrain]
+Aujourd’hui, tu marches sans personne, les bottes dans les flaques, les pétales plaqués sur le trottoir comme une mosaïque rose.
+[else]
+[bg: street]
+Aujourd’hui, tu marches sans personne, sans te presser. Les pétales s’enroulent autour de tes chaussures.
+[end]
+[if: HayashiBond >= 1]
+Derrière la vitrine de la confiserie du coin, une main te fait signe. Tu lui réponds.
+[end]
+[if: MochiBond >= 1 and Raining is not Yes]
+Sur le muret de la rivière, une silhouette en forme de pain de mie te regarde passer. On jurerait qu’elle te salue de la tête.
+[end]
+[if: SotaBond >= 1]
+À une fenêtre de la bibliothèque, une paire de lunettes rondes accroche la lumière. Quelqu’un plie déjà du papier.
+[end]
+[transition: fade]
+[bg: classroom]
+[sound: bell]
+— Sensei : Surprise ! Une interrogation surprise sur la lecture de la semaine dernière. Stylos en main, s’il vous plaît.
+Des grognements parcourent la salle comme le vent dans les roseaux.
+[choice: Quiz]
+> Répondre avec soin = Careful
+> Deviner avec aplomb = Guess
+> Dessiner un chat dans la marge = Cat
+[if: Quiz is Careful]
+Tu lis chaque question deux fois. Lentement, sûrement, les mains un peu moites.
+— Sensei : Belle concentration, {Hero}. Je n’en demande pas plus.
+[else if: Quiz is Guess]
+Tu entoures les réponses avec une assurance totale. L’assurance, c’est la moitié de la note, paraît-il.
+— Sensei : Audacieux. Faux, mais audacieux.
+[else]
+L’interrogation passe dans un brouillard, mais la marge abrite désormais un excellent petit chat.
+[if: MochiBond >= 1]
+— Sensei : C’est un chat tricolore ? … Pourquoi est-ce que je sais ça ? Bon. Cinq points pour les ombres.
+[else]
+— Sensei : … C’est un chat ? Intéressant. Merci de répondre aussi aux questions.
+[end]
+[end]
+[sound: bell]
+Quand la dernière sonnerie retentit, toute la classe pousse un soupir de soulagement.
+L’après-midi est à toi, encore une fois.
+[play: Afternoon]
+[transition: fade]
+[bg: kitchen]
+[tint: night]
+[music: dusk]
+Au dîner, il y a du curry, qui est la bonne réponse à toutes les questions.
+— Maman : Alors, ces préparatifs du festival, ça avance ?
+[if: MikaBond >= 1]
+Tu lui racontes la banderole et ses soucis d’orthographe. Maman rit tellement qu’il lui faut une serviette.
+[end]
+[if: SotaBond >= 1]
+Tu parles de la bibliothèque et de ses grues. Le regard de Maman s’adoucit. Elle dit qu’elle en a plié quelques-unes, elle aussi, il y a longtemps.
+[end]
+[if: HayashiBond >= 1]
+— Maman : Oh, tu aides Hayashi ? Dis-lui bonjour de ma part. Un jour, elle m’a donné un bonbon de plus parce que j’étais polie.
+[end]
+[if: MochiBond >= 1]
+Tu ne parles pas du chat. Certaines amitiés méritent de rester privées.
+[end]
+— Maman : Ton yukata est prêt pour samedi, au fait. Je l’ai repassé. Ne grandis pas d’ici là.
+— {Hero} : Je ferai de mon mieux.
+[fade out: 1.5s]
+[to be continued: Jeudi arrive avec la prochaine mise à jour.]
+
+# Chapitre 4 — Jeudi
+
+[fade out: 1s]
+[tint: none]
+[music: calm]
+[bg: bedroom]
+Jeudi. Plus que deux jours.
+[fade in: 1.5s]
+[play: Forecast]
+[transition: fade]
+[if: Raining is Yes]
+[bg: streetrain]
+La rue n’est plus qu’une rivière de flaques. Tu en enjambes trois et atterris de façon spectaculaire dans la quatrième.
+[else]
+[bg: street]
+La rue est calme et dorée, et chaque fenêtre semble ouverte pour laisser entrer le printemps.
+[end]
+[enter: mika center surprised]
+— Mika : Oh, Dieu merci. Tu es en vie. J’ai besoin de toi.
+— {Hero} : Qu’est-ce qui se passe ?
+— Mika : Rien, pour l’instant. Mais c’est aujourd’hui qu’on prépare la classe, et j’ai un pressentiment au sujet des paillettes.
+[mika: smile]
+— Mika : Allez, viens ! Du courage, on y va ensemble !
+[exit: mika]
+[transition: fade]
+[bg: classroom]
+Les bureaux sont poussés contre les murs. La 2-B est devenue un atelier : des bacs en plastique pour les poissons rouges, des rouleaux de scotch, des fleuves de guirlandes en papier.
+[sound: paper]
+[enter: mika center normal]
+[if: Job is Decor]
+Mika et toi suspendez des lanternes en papier au plafond, debout sur des chaises bancales, en vous criant des directions.
+— Mika : À gauche ! Ton autre gauche ! Plus haut ! Encore un peu plus haut !
+À la fin, la salle brille comme l’intérieur d’une lune en papier.
+[else if: Job is Cash]
+Tu installes la caisse, en empilant des pièces factices en tours bien droites. Mika s’autoproclame inspectrice en chef des poissons.
+— Mika : Ce poisson a l’air louche. Celui-là a l’air innocent. Celui-ci prépare clairement un mauvais coup.
+[else]
+Tu portes des bacs, scotches des guirlandes et répares un pied de table bancal. Tout le monde te remercie deux fois.
+Mika te tend une brique de jus pour ta peine, et ça a tout d’une médaille.
+[end]
+[mika: smile]
+— Mika : Demain, c’est le dernier jour. Quoi que tu fasses après les cours, promets-moi que tu viendras au festival.
+— {Hero} : Promis.
+— Mika : Promesse du petit doigt. Pas de retour en arrière.
+Vous accrochez vos petits doigts, ce qui, dans ce lycée, est une affaire très sérieuse.
+[exit: mika]
+[sound: bell]
+La sonnerie retentit. Les paillettes, hélas, ne te quitteront jamais.
+[play: Afternoon]
+[transition: fade]
+[bg: bedroom]
+[tint: night]
+[music: dusk]
+Il y a des paillettes sur ton oreiller. Il y a des paillettes, tu le soupçonnes, jusque dans ton âme.
+[if: MikaBond >= 2]
+Ton téléphone s’allume. Mika t’envoie une seule photo de la banderole terminée, sans légende, juste trois points d’exclamation.
+[end]
+[if: SotaBond >= 2]
+Sous ta porte, un minuscule mot plié : Six cent quatre-vingt-dix. Merci pour ton aide. Le canard est toujours en lice.
+[end]
+[if: HayashiBond >= 2]
+Sur le bureau, un petit sac en papier. Aucune idée de comment, mais il contient des dango encore tièdes. Maman se contente de sourire.
+[end]
+[if: MochiBond >= 2]
+Tu ouvres la fenêtre pour prendre l’air. Dans le noir, quelque chose de petit et de doux ronronne sur le mur du jardin.
+[end]
+Tu t’allonges et écoutes la nuit. Demain est presque là.
+[fade out: 1.5s]
+[to be continued: Vendredi arrive avec la prochaine mise à jour.]
+
+# Chapitre 5 — Vendredi
+
+[fade out: 1s]
+[tint: none]
+[music: calm]
+[bg: bedroom]
+Vendredi. La veille du festival des cerisiers.
+[fade in: 1.5s]
+[play: Forecast]
+[transition: fade]
+[bg: classroom]
+Tout le lycée bourdonne comme une ruche. Personne n’écoute rien. Personne ne fait même semblant.
+— Sensei : Du calme. Demain, je veux voir des yukatas, des sourires, et personne qui rentre avec un poisson vivant dans la poche.
+— Sensei : Aujourd’hui, profitez du dernier après-midi de paix. Allez. Soyez jeunes.
+Les rires roulent d’un bout à l’autre de la salle.
+[sound: bell]
+La dernière sonnerie de la semaine retentit, claire et joyeuse.
+[play: Afternoon]
+[transition: fade]
+[bg: bedroom]
+[tint: night]
+[music: dusk]
+La dernière soirée avant le festival.
+Tu ouvres la fenêtre et te penches dehors. La nuit sent les pétales et la cuisine des voisins, et au-dessus des toits, quelques lanternes sont déjà allumées.
+[style: Thought]Demain va être une belle journée.[style: none]
+[if: MikaBond >= 2]
+Tu penses à une banderole, à une promesse du petit doigt, et à une amie qui sera à la fois morte de trac et brillante.
+[end]
+[if: SotaBond >= 2]
+Tu penses à des grues, dont une qui ressemble un peu à un canard, qui attendent patiemment sur un arbre.
+[end]
+[if: HayashiBond >= 2]
+Tu penses à un sac en papier tout chaud et à une confiserie qui a une très longue mémoire.
+[end]
+[if: MochiBond >= 2]
+Tu penses à une petite silhouette orange, noire et blanche, roulée en boule, qui attend ton retour.
+[end]
+[if: MikaBond < 2 and SotaBond < 2 and HayashiBond < 2 and MochiBond < 2]
+Tu penses au festival, aux lanternes, et à tout ce qu’il te reste à découvrir de cette ville.
+[end]
+Tu fermes les yeux. Quelque part, très loin, on essaie un feu d’artifice : une douce floraison de bruit.
+[fade out: 1.5s]
+[to be continued: Samedi, et le festival, arrivent avec la prochaine mise à jour.]
+
+# Chapitre 6 — Samedi
+
+[fade out: 1s]
+[tint: none]
+[music: festival]
+[bg: bedroom]
+Samedi.
+[fade in: 1.5s]
+Pas un seul nuage. On dirait que quelqu’un a prévenu la météo pour le festival.
+— Maman : {Hero} ! Les bras en l’air, et on ne gigote pas !
+Maman noue ton obi avec la vitesse de quelqu’un qui l’a fait mille fois.
+— Maman : Voilà. Tu as l’air de quelqu’un qui va passer une journée merveilleuse.
+[transition: fade]
+[bg: festival]
+La cour du lycée est méconnaissable. Des lanternes en papier pendent entre les arbres, des auvents rayés bordent l’allée, et une odeur de tout-ce-qui-se-grille flotte dans la brise.
+[enter: mika center smile]
+[if: MikaBond >= 2]
+— Mika : Te voilà ! Lève les yeux. Allez, lève les yeux !
+Au-dessus du portail principal pend la banderole.
+[if: Border is Pink]
+Sa bordure est une rivière de pétales roses, peinte par deux mains enthousiastes, dont l’une est la tienne.
+[else if: Border is Blue]
+Sa bordure est une ondulation de vagues bleues, comme si les fleurs de cerisier descendaient un ruisseau.
+[else if: Border is Gold]
+Sa bordure scintille de minuscules étoiles dorées, parce que le printemps, visiblement, mérite un peu de paillettes.
+[else]
+Sa bordure est couverte de pétales de toutes les couleurs possibles, parce que personne n’arrivait à se décider.
+[end]
+[mika: shy]
+— Mika : Chaque lettre est bien orthographiée. J’ai vérifié onze fois.
+— {Hero} : Félicitations.
+— Mika : Je vais pleurer. Regarde pas. Bon, regarde un peu.
+[else]
+— Mika : Te voilà ! La banderole est accrochée ! Tous les mots sont bons, enfin presque !
+[mika: shy]
+— Mika : J’aurais aimé que tu sois là pour la peinture. C’était beaucoup plus dramatique.
+[end]
+[exit: mika]
+Le stand de pêche aux poissons rouges de la 2-B est déjà assailli de petites mains et d’épuisettes en papier qui hurlent.
+[if: Job is Decor]
+Au-dessus, les lanternes que tu as accrochées se balancent doucement, et les petits n’arrêtent pas de les montrer du doigt. Tu sens monter une fierté ridicule.
+[else if: Job is Cash]
+Tu tiens la caisse pendant dix glorieuses minutes. Personne n’essaie de te rouler, mais un enfant tente de payer en glands.
+[else]
+Tu passes dix minutes à soulever des bacs et à remettre de l’eau. Personne ne te remarque, et tu comprends que c’est exactement à ça que ressemble un travail bien fait.
+[end]
+[if: SotaBond >= 2]
+À côté de la tente de la bibliothèque se dresse l’Arbre à vœux : un jeune cerisier, habillé de la tête aux pieds de grues en papier de toutes les couleurs.
+[enter: sota center smile]
+— Sota : Mille et une. L’une d’elles est un canard, il me semble.
+— {Hero} : Le canard, c’est ma plus grande fierté.
+Il te tend une bande de papier et un crayon.
+[if: Wish is Week]
+Tu écris « une belle semaine » et l’attaches à une branche. On dirait qu’il est déjà exaucé.
+[else if: Wish is Folding]
+Tu écris « mieux plier » et l’attaches à côté d’une grue qui a l’air étrangement experte.
+[else if: Wish is Secret]
+Tu écris ton secret et l’attaches à la branche la plus éloignée. Personne ne le lira jamais, mais l’arbre, lui, le sait.
+[end]
+[exit: sota]
+[else]
+Au bord de la cour, un jeune cerisier est couvert de grues en papier. Un grand élève de terminale à lunettes y attache les dernières, tranquillement, sans aucun public.
+Il a l’air parfaitement heureux.
+[end]
+[if: HayashiBond >= 2]
+Le stand de dango tenu par Hayashi a une file plus longue que les stands voisins.
+[enter: hayashi center smile]
+— Hayashi : Hé, toi ! Reste pas planté là. Contrôle qualité.
+Tu reçois la première brochette de la journée, encore tiède.
+[if: Dango is Sweet]
+Elle est plus sucrée que les autres. Elle s’en est souvenue.
+[else if: Dango is Light]
+Elle est moins sucrée que les autres, exactement comme tu l’avais dit. Elle s’en est souvenue.
+[else]
+Elle a exactement le goût que tu disais qu’elle devait avoir. Ça aussi, elle s’en est souvenue.
+[end]
+[exit: hayashi]
+[else]
+La confiserie a monté un stand avec une pancarte écrite à la main. Une file d’enfants attend, des pièces serrées dans le poing.
+[end]
+[if: MochiBond >= 2]
+Une petite forme orange, noire et blanche se faufile entre les chevilles de la foule.
+[enter: mochi center happy]
+[sound: meow]
+Mochi trotte droit vers toi, la queue dressée comme un drapeau, sans un regard pour le panneau qui dit clairement « animaux interdits ».
+Le comité du festival tient une réunion très courte et décide que Mochi est un très grand porte-bonheur.
+[exit: mochi]
+[end]
+[enter: mika center surprised]
+— Mika : Te voilà ! Urgence ! Le stand de takoyaki et la pêche aux poissons rouges sont ouverts tous les deux, et je ne peux en faire qu’un en premier !
+— Mika : Vite, vite, vite ! Lequel ?
+[choice: Stall 8s]
+> Les takoyaki ! = Takoyaki
+> La pêche aux poissons rouges ! = Goldfish
+> Euh… = Dither [timeout]
+[if: Stall is Takoyaki]
+[mika: smile]
+— Mika : Oui ! Les takoyaki ! Toi, tu me comprends.
+Vous partagez une barquette de takoyaki brûlants, en soufflant sur chaque bouchée, et vous vous brûlez la langue quand même.
+[else if: Stall is Goldfish]
+[mika: smile]
+— Mika : Les poissons rouges ! Audacieux. Ça me plaît.
+Tu plonges l’épuisette trois fois. Le papier se déchire trois fois. Le tenancier vous donne un minuscule poisson rouge par pitié, et Mika le baptise Gérald sur-le-champ.
+[else]
+[mika: surprised]
+— Mika : Temps écoulé ! Ce qui veut dire… les deux !
+Elle t’attrape par la manche et te traîne à travers la foule pour faire les deux, l’un après l’autre.
+[end]
+[exit: mika]
+[sound: bell]
+Le temps passe comme toujours pendant les festivals : bien trop vite, et délicieusement.
+[transition: fade]
+[bg: festivalnight]
+[music: dusk]
+[illustration: Lanterns]
+Le soleil glisse derrière les collines, et le festival s’illumine.
+Des centaines de lanternes s’allument d’un coup, or, rouge et blanc, et l’espace d’un instant, le monde entier est fait de lumière chaude.
+[illustration: none]
+Une voix grésille dans le haut-parleur : le feu d’artifice commencera dans dix minutes.
+[style: Thought]Avec qui est-ce que j’ai envie de le regarder ?[style: none]
+[if: MochiBond >= 2]
+[remember: Mochi trusts you]
+[end]
+[choice: Evening]
+> Retrouver Mika pour le feu d’artifice = Mika [if: MikaBond >= 2]
+> Monter l’escalier de la bibliothèque avec Sota = Sota [if: SotaBond >= 2]
+> Prendre le thé au stand, avec Hayashi = Hayashi [if: HayashiBond >= 2]
+> Suivre le petit chat = Mochi [if: MochiBond >= 2]
+> Réunir tout le monde = Everyone [if: MikaBond >= 2 and SotaBond >= 2 and HayashiBond >= 2 and MochiBond >= 2]
+> Flâner sans personne = Alone
+[if: Evening is Mika]
+[transition: fade]
+[bg: hilltop]
+[enter: mika center smile]
+Mika a trouvé la meilleure place sur la colline, évidemment, puisqu’elle prépare ça depuis lundi.
+— Mika : Assieds-toi ! Assieds-toi ! Tu vas le rater !
+[sound: firework]
+[illustration: Fireworks]
+La première fusée éclot au-dessus de la ville, or puis vert puis argent, et le ciel tout entier semble soupirer.
+— Mika : J’ai eu tellement peur cette semaine. Pour la banderole, pour le festival, pour tout.
+— Mika : Mais tu étais là. Alors c’était une peur rigolote. Tu vois ce que je veux dire ?
+— {Hero} : Je vois parfaitement.
+— Mika : Même heure l’année prochaine ?
+— {Hero} : Même heure l’année prochaine.
+[illustration: none]
+[ending: Fireworks with Mika = Le feu d’artifice avec Mika]
+[else if: Evening is Sota]
+[transition: fade]
+[bg: library]
+[enter: sota center smile]
+La bibliothèque est vide et lumineuse, et Sota te fait monter un escalier étroit jusqu’à une fenêtre dont tu ignorais l’existence.
+— Sota : La plus belle vue de la ville. Je ne le dis à personne. Les livres feraient des commérages.
+En bas, le festival scintille. En haut, la première fusée s’ouvre, et se reflète dans ses lunettes rondes.
+[sound: firework]
+— Sota : Mille et une. Tu sais à quoi sert celle en plus ?
+— {Hero} : Au canard ?
+— Sota : Celle en plus est pour la personne qui s’est assise en face de moi et qui a essayé.
+[sota: shy]
+— Sota : Merci d’avoir pris cette chaise.
+Vous ne dites plus rien. Le feu d’artifice parle pour vous.
+[ending: A Thousand Cranes = Mille grues]
+[else if: Evening is Hayashi]
+[transition: fade]
+[bg: shop]
+[enter: hayashi center smile]
+Le stand est fermé pour la nuit. Hayashi a sorti deux tabourets et une petite bouilloire en fonte, et la vapeur sent le thé torréfié.
+— Hayashi : Assieds-toi. Tu as bien travaillé. Ne discute pas, j’ai des bonbons.
+[sound: firework]
+[illustration: Porch]
+Derrière la boutique, sur la petite véranda en bois, vous regardez le feu d’artifice au-dessus des toits, une assiette de dango entre vous, le thé bien chaud entre les mains.
+[if: Dango is Light]
+— Hayashi : Cinquante ans que j’en fais. C’est la première fois qu’on me dit qu’ils sont trop sucrés.
+[else if: Dango is Sweet]
+— Hayashi : Cinquante ans que j’en fais. C’est la première fois que quelqu’un d’autre que mon petit-fils les veut plus sucrés.
+[else]
+— Hayashi : Cinquante ans que j’en fais. C’est la première fois qu’on me dit qu’ils sont parfaits et que je le crois.
+[end]
+— {Hero} : C’était mal ?
+— Hayashi : Hmph. C’est ce qu’on m’a dit de plus gentil depuis des années. Bois ton thé.
+[illustration: none]
+[ending: Tea on the Porch = Un thé sur la véranda]
+[else if: Evening is Mochi]
+[transition: fade]
+[bg: riverbank]
+[enter: mochi center happy]
+Mochi t’emmène loin de la foule, la queue bien haute, par le sentier qui descend vers la rivière.
+Ce soir, la rivière est pleine de lumières flottantes, de minuscules lanternes en papier qui dérivent sur l’eau comme des étoiles qui auraient décidé de prendre un jour de congé.
+[sound: meow]
+Mochi s’installe sur tes genoux avec un soupir satisfait.
+[exit: mochi fade]
+Loin derrière toi, le feu d’artifice commence. Il paraît lointain et doux, comme un tambour entendu sous l’eau.
+[style: Thought]C’est peut-être la meilleure place de toute la ville.[style: none]
+Mochi ronronne. La rivière scintille. La nuit dure une éternité, juste un petit peu.
+[ending: The Cat Who Came to the Festival = Le chat qui vint au festival]
+[else if: Evening is Everyone]
+[transition: fade]
+[bg: hilltop]
+[enter: mika left smile]
+[enter: sota right smile]
+[enter: hayashi far-right smile]
+Vous vous retrouvez sur la colline, on ne sait trop comment, tous ensemble, comme si la ville l’avait prévu depuis le début.
+— Mika : Bon, qui a apporté à grignoter ?
+— Hayashi : Moi. Évidemment. Prends-en un et arrête de demander.
+— Sota : La plus belle vue, comme promis. Parlez doucement, s’il vous plaît. Le feu d’artifice est timide.
+[enter: mochi center happy]
+[sound: meow]
+Mochi saute sur ton épaule, sans y être invitée et tout à fait bienvenue.
+[sound: firework]
+[illustration: Fireworks]
+Le ciel explose de lumière, tout le monde se tait, et tout le monde sourit.
+— Mika : C’est la meilleure semaine de tous les temps.
+— {Hero} : C’est vrai.
+[illustration: none]
+[ending: Everyone Together = Tous ensemble]
+[else]
+[transition: fade]
+[bg: festivalnight]
+Tu flânes entre les stands sans personne, et t’achètes un petit sachet de fruits confits et un éventail en papier dont tu n’as pas besoin.
+C’est joli, d’une façon tranquille. Des inconnus te sourient, des enfants passent en courant avec leurs poissons rouges, et les lanternes te suivent où que tu ailles.
+[sound: firework]
+Quand le feu d’artifice commence, tu t’assois sur les marches du lycée pour le regarder éclore au-dessus des toits.
+Ton téléphone vibre, encore et encore : de petits messages de gens qui ont remarqué ton absence et qui voulaient que tu saches qu’ils pensaient à toi.
+[style: Thought]L’année prochaine, je les retrouverai tous.[style: none]
+[ending: A Quiet Festival = Un festival tranquille]
+[end]
+
+# Scene: Forecast
+
+[add: Day]
+[set: Weather = random 1 6]
+[if: Day is 1 or Weather >= 3]
+[set: Raining = No]
+Ciel bleu et lumière douce. Une belle journée, dans l’ensemble.
+[else]
+[set: Raining = Yes]
+La pluie tapote à la fenêtre, douce et régulière. Ce sera une journée tranquille.
+[end]
+
+# Scene: Afternoon
+
+[music: breeze]
+[set: Slots = 0]
+[unset: Visited]
+[if: Day is 1]
+Tu as le temps de faire deux arrêts avant le dîner, alors choisis bien. Ou au hasard. Personne ne juge.
+[else if: Day is 5]
+Le dernier après-midi libre avant le festival. Profites-en.
+[end]
+[loop]
+[if: Slots is 0]
+Où aller d’abord ?
+[else]
+Encore un arrêt avant que le soleil ne descende ?
+[end]
+[choice: Where]
+> La bibliothèque = Library [if: Visited is not Library]
+> La salle du club d’arts plastiques = Clubroom [if: Visited is not Clubroom]
+> La confiserie Hayashi = Shop [if: Visited is not Shop]
+> Le bord de la rivière = Riverbank [if: Raining is not Yes and Visited is not Riverbank]
+> Rentrer directement = Home
+[if: Where is Library]
+[set: Visited = Library]
+[play: Library]
+[else if: Where is Clubroom]
+[set: Visited = Clubroom]
+[play: Clubroom]
+[else if: Where is Shop]
+[set: Visited = Shop]
+[play: Shop]
+[else if: Where is Riverbank]
+[set: Visited = Riverbank]
+[play: Riverbank]
+[else]
+Tu décides que l’après-midi s’arrête là, et tu rentres par le chemin le plus long, sous les cerisiers.
+[break]
+[end]
+[add: Slots]
+[if: Slots >= 2]
+Tu regardes le ciel. Il se dore sur les bords, et ton estomac a des choses à dire au sujet du dîner.
+[break]
+[end]
+[end]
+
+# Scene: Library
+
+[transition: fade]
+[bg: library]
+[sound: door]
+[if: SotaBond is 0]
+La bibliothèque est si calme qu’on entend la poussière se poser.
+Le soleil entre en biais par les hautes fenêtres, et à la longue table près de la fenêtre, un grand élève de terminale aux lunettes rondes plie un minuscule carré de papier avec la concentration d’un chirurgien.
+[enter: sota center normal]
+Il ne lève pas les yeux. Près de son coude est posée une boîte à chaussures, et la boîte est pleine de grues en papier.
+— Sota : Moins fort, s’il te plaît. Les livres dorment.
+— {Hero} : Pardon. Ça fait beaucoup de grues.
+[sota: smile]
+— Sota : Quatre cent douze. J’en vise mille d’ici samedi, pour l’Arbre à vœux du festival.
+— {Hero} : Je peux en faire une ?
+Il fait glisser un carré de papier bleu pâle sur la table.
+— Sota : Coin contre coin. Doucement. Le papier sent quand on est nerveux.
+[sound: paper]
+Tu plies. Tu déplies. Tu replies. Ce qui en sort ressemble moins à une grue qu’à un canard surpris.
+[sota: surprised]
+— Sota : … Elle a du caractère.
+— {Hero} : C’est un canard.
+[sota: smile]
+— Sota : Chaque vœu a besoin d’une monture, même si c’est un canard. Je l’accrocherai tout à la fin.
+[add: SotaBond]
+[else if: SotaBond is 1]
+Sota est déjà à la table près de la fenêtre, en train de plier. D’un signe de tête, il désigne la chaise vide, sans un mot.
+[enter: sota center normal]
+— Sota : Te revoilà. Bien. Assieds-toi. On va améliorer le canard.
+Plier est plus facile avec quelqu’un de patient en face. Il te guide à chaque pli, d’une voix aussi douce qu’une page qu’on tourne.
+[sound: paper]
+— {Hero} : Pourquoi mille grues ?
+[sota: smile]
+— Sota : Ma grand-mère dit qu’une grue porte un vœu pendant mille ans. Je me suis dit que mille grues pourraient porter les vœux de toute la ville.
+— Sota : Chacun écrit le sien sur une bande de papier, et on les attache à l’Arbre à vœux. Tu écrirais quoi, toi ?
+[choice: Wish]
+> Une belle semaine = Week
+> Mieux plier = Folding
+> C’est un secret = Secret
+[if: Wish is Week]
+— {Hero} : Juste une belle semaine. Tout simple.
+— Sota : Ce sont les vœux simples qui volent le plus loin.
+[else if: Wish is Folding]
+— {Hero} : Savoir mieux plier.
+— Sota : Pour celui-là, je peux t’aider. Tiens le papier comme ça.
+[else]
+— {Hero} : C’est un secret.
+[sota: surprised]
+— Sota : Ah. Alors c’est le genre le plus important.
+[end]
+[add: SotaBond]
+[else if: SotaBond is 2]
+La table près de la fenêtre est maintenant couverte de papier : des piles de couleurs, des guirlandes de grues terminées, mille ailes minuscules.
+[enter: sota center smile]
+— Sota : Sept cent onze. Tu as une bonne influence. La semaine dernière, j’en étais à quatre cents.
+— {Hero} : Qu’est-ce que je peux faire ?
+— Sota : Tiens ce fil. Ne respire pas. Merci.
+Tu enfiles les grues sur le long fil, l’une après l’autre, rouges, dorées, vertes et blanches.
+[illustration: Cranes]
+Elles pendent dans la lumière de la fenêtre comme une cascade de couleurs, lente et silencieuse.
+[sota: shy]
+— Sota : Je ne pensais pas que quelqu’un m’aiderait. C’était un projet tranquille. Je préfère comme ça.
+[illustration: none]
+[add: SotaBond]
+[else]
+[if: SotaSeen is One and SotaSeen is Two and SotaSeen is Three]
+[unset: SotaSeen]
+[end]
+[set: Pick = random not in SotaSeen]
+[set: SotaSeen = {Pick}]
+[enter: sota center normal]
+[if: Pick is One]
+Un élève de seconde déboule, fait tomber une pile de livres et s’excuse très bruyamment. Sota rattrape le livre du dessus au vol sans même regarder.
+[sota: smile]
+— Sota : Chut. Merci. Bienvenue à la bibliothèque.
+Tu caches ton fou rire derrière un très gros dictionnaire.
+[else if: Pick is Two]
+Sota te recommande un livre avec l’air de quelqu’un qui confie un bijou de famille.
+— Sota : C’est l’histoire d’un homme qui traverse une montagne avec un très vieux parapluie. C’est beaucoup mieux que ça en a l’air.
+Tu l’empruntes. Il inscrit ton nom dans le registre, en lettres soignées et bien droites.
+[else]
+Sota te lit un très court poème qu’il a écrit sur les grues. Il est affreux. Il est merveilleux.
+[sota: shy]
+— Sota : S’il te plaît, ne le répète jamais à personne.
+— {Hero} : Jamais.
+[end]
+[end]
+[exit: sota]
+
+# Scene: Clubroom
+
+[transition: fade]
+[bg: clubroom]
+[sound: door]
+[if: MikaBond is 0]
+La salle du club d’arts plastiques sent la térébenthine et la gouache. Des chevalets encombrent tous les coins, et au milieu du sol, une banderole de dix mètres de long est étalée comme un dragon endormi.
+[enter: mika center surprised]
+— Mika : Oh ! De la visite ! Ne marche pas dans la…
+Tu marches dans le bac de peinture rouge.
+— Mika : … peinture. Laisse tomber. C’est rien. Ça se lave. En gros.
+[mika: smile]
+Elle te tend un pinceau avant que tu aies le temps de t’excuser.
+— Mika : Puisque tu as déjà contribué avec une empreinte de pied, tu peux contribuer avec un pétale.
+Tu peins des pétales roses le long du bord. Mika peint les lettres. Personne ne relève que l’une d’elles est fausse.
+[add: MikaBond]
+[else if: MikaBond is 1]
+Mika est à plat ventre au milieu de la banderole, un pinceau entre les dents, en pleine réflexion.
+[enter: mika center normal]
+— Mika : Mmf ! Mm-mm ! … Oh, salut. Aide-moi à choisir. De quelle couleur je fais la bordure ?
+Elle agite la main au-dessus de trois petits échantillons de peinture.
+[choice: Border]
+> Des pétales roses = Pink
+> Des vagues bleues = Blue
+> Des étoiles dorées = Gold
+[if: Border is Pink]
+— Mika : Rose ! Un classique. Des fleurs de cerisier pour encadrer des fleurs de cerisier. Un peu too much, mais j’adore.
+[else if: Border is Blue]
+— Mika : Bleu ! Comme un ruisseau qui emporte les pétales. Ooh. C’est vraiment joli, en fait.
+[else]
+— Mika : Des étoiles dorées ?! On a le droit ? Maintenant, on a le droit. C’est moi l’artiste.
+[end]
+Vous peignez ensemble jusqu’à avoir de la peinture sur les manches, sur les genoux et, on ne sait comment, dans l’oreille de Mika.
+[add: MikaBond]
+[else if: MikaBond is 2]
+La banderole est presque finie. Elle traverse toute la salle, éclatante, un peu de travers, et absolument vivante.
+[enter: mika center normal]
+— Mika : C’est fini. Je crois que c’est fini. C’est fini ?
+— {Hero} : C’est fini.
+[mika: shy]
+— Mika : J’ai un peu peur du dévoilement. Et si tout le monde la regarde et que… personne ne dit rien ?
+— {Hero} : Moi, je dirai quelque chose. Je ferai un boucan d’enfer.
+[mika: smile]
+— Mika : Promis ? Plus fort que le haut-parleur ?
+— {Hero} : Plus fort que le haut-parleur.
+[illustration: Banner]
+Vous enroulez la banderole ensemble, chacun à un bout, et vous la portez comme un très long et très précieux dragon endormi.
+[illustration: none]
+[add: MikaBond]
+[else]
+[if: MikaSeen is One and MikaSeen is Two and MikaSeen is Three]
+[unset: MikaSeen]
+[end]
+[set: Pick = random not in MikaSeen]
+[set: MikaSeen = {Pick}]
+[if: Pick is One]
+[enter: mika center normal]
+Mika t’envoie une goutte de peinture bleue par accident. Tu lui en renvoies une exprès. S’ensuit une courte bataille de peinture, d’une extrême dignité.
+[mika: smile]
+— Mika : Trêve ! Trêve ! On va rentrer chez nous dans cet état.
+[else if: Pick is Two]
+[enter: mika center normal]
+Mika esquisse ton portrait dans un coin de son carnet. Dessus, tu as des moustaches et une expression très sérieuse.
+— Mika : C’est toi en chat. C’est là que tu es le mieux.
+[else]
+Tu trouves Mika endormie sur une pile de toiles, le pinceau encore à la main, un peu de peinture bleue sur le nez.
+Tu lui retires doucement le pinceau et poses une veste sur elle. À son réveil, elle raconte à tout le monde qu’elle réfléchissait très profondément.
+[end]
+[end]
+[exit: mika]
+
+# Scene: Shop
+
+[transition: fade]
+[bg: shop]
+[sound: chime]
+[if: HayashiBond is 0]
+La confiserie Hayashi se tient au coin de la rue depuis plus longtemps que tout le monde ne s’en souvient : des étagères en bois, des bocaux de bonbons en verre, et un calendrier d’il y a des années encore accroché près de la caisse.
+[enter: hayashi center normal]
+— Hayashi : Hmph. L’uniforme du lycée. Tu regardes ou tu achètes ?
+— {Hero} : Euh. Je regarde ?
+— Hayashi : Regarder, c’est gratuit. Ne touche pas aux bocaux. … Toi. Tends la main.
+Avant que tu puisses protester, elle te dépose dans la paume une brochette de dango tiède et collante.
+— Hayashi : Dis-moi franchement. C’est assez sucré ?
+[choice: Dango]
+> Plus sucré, s’il vous plaît = Sweet
+> Un peu moins sucré = Light
+> Parfait comme ça = Perfect
+[if: Dango is Sweet]
+— Hayashi : Hah ! Tu aimes le sucré, comme mon petit-fils. C’est noté.
+[else if: Dango is Light]
+— Hayashi : Hm. Un palais délicat. C’est rare. C’est noté.
+[else]
+[hayashi: smile]
+— Hayashi : De la flatterie, et de la part d’un enfant. Je laisse passer. C’est noté.
+[end]
+[add: HayashiBond]
+[else if: HayashiBond is 1]
+La clochette de la porte tinte, et Hayashi lève les yeux d’un plateau de pâte.
+[enter: hayashi center normal]
+— Hayashi : Encore toi. Lave-toi les mains. J’ai besoin de quelqu’un pour embrocher.
+Tu te laves les mains. Tu embroches. Tu découvres que trois dango par brochette, c’est plus difficile qu’il n’y paraît.
+[hayashi: smile]
+— Hayashi : Pas mal. C’est lent, mais pas mal. Mon petit-fils en fait six à la fois et en fait tomber quatre.
+Tu as de la farine du coude jusqu’au nez. Hayashi fait semblant de ne pas voir que tu t’amuses.
+[add: HayashiBond]
+[else if: HayashiBond is 2]
+La boutique est chaude et calme, et Hayashi t’emmène par l’arrière-boutique jusqu’à une petite véranda en bois qui donne sur un minuscule jardin.
+[enter: hayashi center smile]
+— Hayashi : Assieds-toi. J’ai fait trop de thé. Je fais toujours trop de thé.
+[illustration: Porch]
+Elle verse deux tasses. Une assiette de dango est posée entre vous, et une petite lanterne brille sur la rambarde.
+— Hayashi : Il y a cinquante ans, j’ai tenu mon premier stand au festival. Les cerisiers n’étaient que de jeunes plants. Regarde-les maintenant.
+— {Hero} : Ils sont magnifiques.
+— Hayashi : C’est vrai. La ville aussi, si on reste assis assez longtemps pour s’en apercevoir.
+[illustration: none]
+[add: HayashiBond]
+[else]
+[if: HayashiSeen is One and HayashiSeen is Two and HayashiSeen is Three]
+[unset: HayashiSeen]
+[end]
+[set: Pick = random not in HayashiSeen]
+[set: HayashiSeen = {Pick}]
+[enter: hayashi center normal]
+[if: Pick is One]
+Hayashi te tend un sachet de bonbons assortis sans un mot. Plus tard, en l’ouvrant, tu y trouves un mot : Mange aussi des légumes.
+[else if: Pick is Two]
+Un gamin essaie de glisser un bonbon dans sa poche. Hayashi ne se retourne même pas.
+— Hayashi : Repose-le, ou paie-le, ou aide-moi à faire la vaisselle. À toi de voir.
+Le gamin le paie, avec une toute petite courbette.
+[else]
+Hayashi te montre comment bien servir le thé : lentement, à deux mains, avec respect pour les feuilles.
+[hayashi: smile]
+— Hayashi : Voilà. Maintenant, tu seras redoutable dans n’importe quel salon de thé.
+[end]
+[end]
+[exit: hayashi]
+
+# Scene: Riverbank
+
+[transition: fade]
+[bg: riverbank]
+[if: MochiBond is 0]
+La rivière coule, basse et lente, et scintille entre deux rangées de cerisiers.
+Sur le muret de pierre, un chat tout rond, orange, noir et blanc, fait semblant d’être un pain de mie.
+[enter: mochi center normal]
+Une petite médaille à son collier indique MOCHI.
+[if: remembered Mochi trusts you]
+Le chat ouvre un œil. Puis, contre toute attente, il trottine jusqu’à toi comme s’il se souvenait de toi.
+[sound: meow]
+[else]
+Le chat ouvre un œil, te juge de la tête aux pieds, et le referme.
+[end]
+Tu t’assois dans l’herbe, à une distance polie. Aucun de vous deux ne dit rien. C’est la meilleure conversation de ta journée.
+[add: MochiBond]
+[else if: MochiBond is 1]
+Mochi est sur la même pierre, le ventre au soleil, et ne bouge pas quand tu approches.
+[enter: mochi center normal]
+[if: HayashiBond >= 1]
+Tu sors le petit cornet de poisson séché que Hayashi t’a glissé dans la main à ta sortie de la boutique.
+[mochi: happy]
+[sound: meow]
+Tout le corps de Mochi s’anime. Elle s’étire, trottine jusqu’au bord du muret et mange dans ta paume avec une délicatesse stupéfiante.
+[else]
+Tu tends la main, paume ouverte, et tu attends. Au bout d’une très longue minute, une petite truffe froide vient cogner tes doigts.
+[mochi: happy]
+[sound: meow]
+[end]
+La rivière murmure. Les fleurs tombent. Tu passes le premier jour chaud de l’année avec un chat.
+[add: MochiBond]
+[else if: MochiBond is 2]
+Mochi te voit de loin et se met à courir. Vraiment, à courir. Les chats ne sont pas censés courir.
+[enter: mochi center happy]
+[sound: meow]
+[illustration: Catnap]
+Elle grimpe sur tes genoux, pétrit un moment le tissu de ton uniforme, et finit par s’installer avec un grand soupir.
+Le soleil te chauffe les épaules, la rivière scintille, et le poids d’un chat endormi est la chose la plus lourde et la plus merveilleuse du monde.
+[mochi: sleepy]
+Tu ne bouges pas pendant vingt minutes. Ta jambe s’engourdit. Ça en vaut la peine.
+[illustration: none]
+[add: MochiBond]
+[else]
+[if: MochiSeen is One and MochiSeen is Two and MochiSeen is Three]
+[unset: MochiSeen]
+[end]
+[set: Pick = random not in MochiSeen]
+[set: MochiSeen = {Pick}]
+[enter: mochi center happy]
+[sound: meow]
+[if: Pick is One]
+Mochi poursuit un papillon le long du muret, le rate de très loin, et fait comme si c’était voulu.
+[else if: Pick is Two]
+Elle t’offre un unique pétale de cerisier, déposé avec soin sur ta chaussure. Tu décides que c’est le plus beau cadeau qu’on t’ait jamais fait.
+[else]
+Mochi s’assoit à côté de toi pendant que tu ne fais rien du tout, les oreilles frémissant au moindre bruit, la queue enroulée sur ton pied.
+[end]
+[end]
+[exit: mochi]

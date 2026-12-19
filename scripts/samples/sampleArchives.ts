@@ -11,7 +11,7 @@ import {
     type PageLayout,
 } from '@cyberdeck/core'
 import { createNewProject, memoryProjectStore, OpenProject, storyWords } from '@cyberdeck/cyberdeck/sampleBuilding'
-import { sampleGameId } from '@cyberdeck/stage/samples'
+import { sampleGameId, type SampleIndexEntry } from '@cyberdeck/stage/samples'
 import { withStableIds, type PreviousNames } from './stableIds'
 import { FALLBACK_WIDTH, GEORGIA_WIDTHS } from './textWidths'
 
@@ -23,6 +23,8 @@ export interface SampleSource {
     folder: string
     name: string
     description: string
+    /** The name and description the shelves show in other languages than English, by language code. */
+    inLanguages?: SampleIndexEntry['inLanguages']
     /**
      * The languages the sample is translated into, each a text beside its own, `<id>.<language>.txt`, laid over the story
      * as an author imports a translation: `['fr']`.
@@ -43,8 +45,15 @@ export const SAMPLES: readonly SampleSource[] = [
         id: 'sakura-week',
         folder: 'sakura-week',
         name: 'Sakura Week',
+        translations: ['fr'],
         description:
       'A school week in April, five days before the cherry blossom festival: friends to make, a job to choose, and an evening under the lanterns. Many choices, several endings.',
+        inLanguages: {
+            fr: {
+                description:
+          'Une semaine de lycée en avril, cinq jours avant le festival des cerisiers en fleur\u00a0: des amitiés à nouer, un rôle à choisir et une soirée sous les lanternes. Beaucoup de choix, plusieurs fins.',
+            },
+        },
     },
     {
         id: 'knee-deep',
@@ -60,6 +69,13 @@ export const SAMPLES: readonly SampleSource[] = [
         translations: ['fr'],
         description:
       'A dungeon crawl in the old style: three adventurers, a street of shops above, two floors of cellars below walked square by square by the light of a candle that burns down, a riddle door, and fights in which each picks a move and the quickest acts first.',
+        inLanguages: {
+            fr: {
+                name: 'Les Caves de la ruelle des Mèches',
+                description:
+          'Une exploration de donjon à l’ancienne\u00a0: trois aventurières, une ruelle de boutiques en haut, deux étages de caves en bas, parcourus case par case à la lueur d’une bougie qui se consume, une porte à énigme, et des combats où chacune choisit son action et où la plus rapide agit la première.',
+            },
+        },
     },
     {
         id: 'battle',
@@ -118,6 +134,8 @@ export interface BuiltSample {
     id: string
     name: string
     description: string
+    /** The name and description in other languages, by language code: none for a sample described in English only. */
+    inLanguages: NonNullable<SampleIndexEntry['inLanguages']>
     /** SHA-256 of the exported game, without its date of export, in hexadecimal: what "the same content" means. */
     hash: string
     /** The game archive, as Datajack installs it and Cyberdeck makes a project from it. */
@@ -242,6 +260,7 @@ export async function buildSampleFrom(
         id: source.id,
         name: source.name,
         description: source.description,
+        inLanguages: source.inLanguages ?? {},
         hash: await contentHash(archive),
         archive,
         cover,

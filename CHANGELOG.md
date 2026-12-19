@@ -209,6 +209,11 @@
   party that falls wakes at the inn. Its pictures and sounds are made by
   `scripts/samples/candlewick_assets.py`, its foes breathing and flapping in a loop. Needs Datajack
   3.13.
+- **Sakura Week** in French too: its whole story, the players picking the language on the game's
+  card. The counters shown in the state panel (`MikaBond`…) keep their English names.
+- The samples shelf of Datajack and Cyberdeck's samples list describe Sakura Week and The Candlewick
+  Undercroft in French when the application speaks French, the latter as *Les Caves de la ruelle des
+  Mèches*; the other samples keep their English words. A project made from a sample keeps its English name.
 - Minesweeper's introduction names the long press that flags a cell on a touch screen.
 - **Riddles**, a new minigame: a sphinx's two riddles, answered in your own words and retried in a
   loop, and a pass code that opens the gate once in a later game.

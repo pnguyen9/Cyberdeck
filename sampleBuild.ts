@@ -37,6 +37,7 @@ function indexEntryOf(sample: BuiltSample): SampleIndexEntry {
         id: sample.id,
         name: sample.name,
         description: sample.description,
+        inLanguages: sample.inLanguages,
         hash: sample.hash,
         script: sampleScriptPath(sample.id, sample.hash),
         cover: sample.cover === null ? null : coverPath(sample, sample.cover),

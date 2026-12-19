@@ -1,7 +1,7 @@
 // Both applications in French: Cyberdeck once its language is chosen, the editor's own words around
 // the story syntax, which stays as written; then Datajack, its screens in the player's language and
-// the game's own words in the story's.
-import { createProfile, exportGame, installGame, openChapterBoard, openGame, pause, shownStep } from './harness.mjs'
+// the game's own words in the story's; its samples shelf in French, and Sakura Week played in its French text.
+import { addSample, createProfile, exportGame, installGame, openChapterBoard, openGame, pause, shownStep } from './harness.mjs'
 
 const STORY = `# Chapitre 1
 [decision multi: Indices = Lettre | Clé]
@@ -80,7 +80,9 @@ export default async function check(page, { url, serve }) {
     await pause(300)
     const archive = await exportGame(page, 'nuit.zip')
 
-    await createProfile(page, await serve('datajack'), 'Alex')
+    const datajack = await serve('datajack')
+
+    await createProfile(page, datajack, 'Alex')
     await choose('.language-select', 'fr')
     await pause(300)
     await installGame(page, archive)
@@ -118,4 +120,32 @@ export default async function check(page, { url, serve }) {
         'Fins atteintes : 1 sur 1',
     )
     await page.screenshot('ending')
+
+    // Back from the game, the library opens again on the same profile, its shelf below its games.
+    await page.navigate(datajack)
+    await page.waitFor('.shelf .sample')
+    await choose('.language-select', 'fr')
+    await pause(300)
+    const card = name => page.evaluate(`(() => {
+    const found = [...document.querySelectorAll('.shelf .sample')].find(sample => sample.querySelector('h3').textContent === ${JSON.stringify(name)})
+    return found?.querySelector('.sample-description').textContent.slice(0, 20)
+  })()`)
+
+    page.check(
+        'the samples shelf in French describes the samples translated in French, the others in English',
+        [await card('Sakura Week'), await card('Les Caves de la ruelle des Mèches'), await card('Pairs')],
+        ['Une semaine de lycée', 'Une exploration de d', 'A minigame: sixteen '],
+    )
+    await addSample(page, 'Sakura Week')
+    await openGame(page, 'Sakura Week')
+    page.check('Sakura Week is offered in French', await page.evaluate(`document.querySelector('.story-language select')?.value`), 'fr')
+    await page.evaluate(`document.querySelector('.game .button.primary').click()`)
+    await page.waitFor('.viewport')
+    await pause(800)
+    page.check(
+        'and plays its French text, its first page shown full screen',
+        await page.evaluate(`document.querySelector('.viewport').innerText.includes('La première semaine d’avril.')`),
+        true,
+    )
+    await page.screenshot('sakura-week')
 }

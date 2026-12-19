@@ -12,7 +12,15 @@ afterEach(stopScopes)
 
 const NOW = '2026-12-09T12:00:00.000Z'
 const layout = { lineWidth: 40, maxLines: 2, measureText: (text: string) => Array.from(text).length }
-const SAMPLE: SampleIndexEntry = { id: 'letter', name: 'The Letter', description: '', hash: 'abc', script: 'letter.js', cover: null }
+const SAMPLE: SampleIndexEntry = {
+    id: 'letter',
+    name: 'The Letter',
+    description: '',
+    inLanguages: { fr: { name: 'La Lettre', description: 'Une lettre.' } },
+    hash: 'abc',
+    script: 'letter.js',
+    cover: null,
+}
 
 /** A game of one chapter, as a sample's archive holds it. */
 async function letterGame() {
@@ -36,6 +44,7 @@ function projectsScreenOver(options: { loadSample?: () => Promise<Uint8Array<Arr
     const screen = inScope(() => useProjectsScreen({
         store: memory.store,
         environment,
+        samples: [SAMPLE],
         previewSaves: {
             eraseGame: (gameId, erased) => {
                 asked.push(`erase:${gameId}:${String(erased.saves)}:${String(erased.progress)}`)
@@ -111,7 +120,7 @@ describe('projects screen', () => {
         editorLocale.value = 'fr'
         expect(screen.message.value).toBe(messagesIn('fr').projects.previewDataErased.saves({ name: 'Rain' }))
         await screen.startFromSample(SAMPLE)
-        expect(screen.sampleError.value?.text).toBe(messagesIn('fr').projects.sampleNotLoaded.online({ name: 'The Letter' }))
+        expect(screen.sampleError.value?.text).toBe(messagesIn('fr').projects.sampleNotLoaded.online({ name: 'La Lettre' }))
         editorLocale.value = 'en'
         expect(screen.sampleError.value?.text).toBe(messagesIn('en').projects.sampleNotLoaded.online({ name: 'The Letter' }))
         memory.store.folder = { current: () => Promise.resolve('/old'), choose: () => Promise.reject(new Error('No access')) }
@@ -165,6 +174,18 @@ describe('projects screen', () => {
         await screen.makeFreshCopy()
         expect((await listProjects(memory.store)).map(project => project.name).sort()).toEqual(['The Letter', 'The Letter (2)'])
         expect(asked).toHaveLength(3)
+    })
+
+    it('shows the samples in the editor\'s language, and names a project made from one after its English name', async () => {
+        const { game } = await letterGame()
+        const { screen, memory, editorLocale } = projectsScreenOver({ loadSample: () => Promise.resolve(game) })
+
+        expect(screen.shelf.value.map(({ shown }) => [shown.name, shown.description])).toEqual([['The Letter', '']])
+        editorLocale.value = 'fr'
+        expect(screen.shelf.value.map(({ shown }) => [shown.name, shown.description])).toEqual([['La Lettre', 'Une lettre.']])
+        await screen.load()
+        await screen.startFromSample(required(screen.shelf.value[0]).sample)
+        expect((await listProjects(memory.store)).map(project => project.name)).toEqual(['The Letter'])
     })
 
     it('gives the focus back to the sample when the question is put away', async () => {

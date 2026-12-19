@@ -3,7 +3,7 @@
  * updating one, and what its card says of it after.
  */
 
-import { isHosted, type HowItRuns, type Locale, type SampleIndexEntry, type SampleLoader } from '@cyberdeck/stage'
+import { isHosted, sampleInLanguage, type HowItRuns, type Locale, type SampleIndexEntry, type SampleLoader } from '@cyberdeck/stage'
 import { computed, nextTick, ref, shallowReadonly, shallowRef, type Ref } from 'vue'
 import { describeSampleReport } from '../i18n/librarySentences'
 import type { Messages } from '../i18n/messages'
@@ -27,7 +27,7 @@ export interface SampleShelfDependencies {
      */
     about: { howItRuns: HowItRuns; recheckNewVersion: () => void } | null
     messages: () => Messages['library']
-    /** Datajack's language, which lists of chapters are joined in. */
+    /** Datajack's language, which lists of chapters are joined in and the samples are described in. */
     locale: () => Locale
     describeError: (error: unknown) => string
     refresh: () => Promise<void>
@@ -66,7 +66,9 @@ export function useSampleShelf(dependencies: SampleShelfDependencies) {
         return samples.map(sample => {
             const state = sampleState(sample, libraryIds, installed.value)
 
-            return { sample, state, buttonLabel: sampleButtonLabel(state, loadingSampleId.value === sample.id) }
+            const isLoading = loadingSampleId.value === sample.id
+
+            return { sample: sampleInLanguage(sample, dependencies.locale()), state, buttonLabel: sampleButtonLabel(state, isLoading) }
         })
     })
     const shownReport = computed((): ShownSampleReport | null => {

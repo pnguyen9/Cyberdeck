@@ -44,6 +44,7 @@ const projectsScreen = useProjectsScreen({
     store: props.store,
     environment: props.environment,
     previewSaves: props.previewSaves,
+    samples,
     loadSample: props.loadSample,
     about: useAboutApp(),
     locale: () => locale.value,
@@ -72,6 +73,7 @@ const {
     sampleError,
     eraseQuestion,
     sampleButtonLabel,
+    shelf,
 } = projectsScreen
 const folderMessage = computed(() => styledMessage(text.value.folder, { folder: code(projectsFolder.value ?? '') }))
 
@@ -195,9 +197,9 @@ onMounted(projectsScreen.load)
         <p class="muted">{{ text.samplesIntro }}</p>
         <ul class="samples">
             <SampleCard
-                v-for="sample in samples"
+                v-for="{ sample, shown } in shelf"
                 :key="sample.id"
-                :sample="sample"
+                :sample="shown"
             >
                 <div
                     v-if="clashing?.sample.id === sample.id"
@@ -234,7 +236,7 @@ onMounted(projectsScreen.load)
                     class="error"
                     role="alert"
                 ><SampleNotLoadedNote
-                    :sample="sample.name"
+                    :sample="shown.name"
                     :otherwise="sampleError?.text ?? ''"
                 /></p>
             </SampleCard>

@@ -1,6 +1,5 @@
 import { languageNameOrCode, languagesOf, type Environment, type ProjectDocument } from '@cyberdeck/core'
 import {
-    isHosted,
     type ErasedData,
     type Locale,
     type SampleIndexEntry,
@@ -12,6 +11,7 @@ import { listText } from '@cyberdeck/stage/listText'
 import { computed, nextTick, onScopeDispose, ref, shallowRef } from 'vue'
 import { createNewProject, createProjectFromGame, freshCopyName, listProjects, restoreBackup } from './session/openProject'
 import { createOutcomeMessages } from './session/outcomeMessages'
+import { useSampleCards } from './sampleCards'
 import type { ProjectStore } from './session/projectStore'
 import type { Messages } from '../i18n/messages'
 
@@ -36,6 +36,8 @@ export interface ProjectsScreenDependencies {
     store: ProjectStore
     environment: Environment
     previewSaves: Pick<SaveStore, 'eraseGame' | 'eraseAll'>
+    /** The samples offered to start a project from. */
+    samples: readonly SampleIndexEntry[]
     loadSample: SampleLoader
     /** How the application runs, and its new version asked for again. Null without the About panel. */
     about: Pick<NonNullable<ReturnType<typeof useAboutApp>>, 'howItRuns' | 'recheckNewVersion'> | null
@@ -84,18 +86,7 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
     const loadingSampleId = ref<string | null>(null)
     /** The sample whose name a project has already, with its archive loaded, waiting for the author to say what to do. */
     const clashing = ref<{ sample: SampleIndexEntry; archive: Uint8Array<ArrayBuffer>; mine: ProjectDocument } | null>(null)
-    /** The sample that could not be loaded, said by its card; on a host, the page may be out of date. */
-    const sampleNotLoaded = shallowRef<{ sample: SampleIndexEntry; isOnHost: boolean } | null>(null)
-    /** What went wrong with a sample, said by its card. */
-    const sampleError = computed(() => {
-        if (sampleNotLoaded.value === null) {
-            return null
-        }
-        const { sample, isOnHost } = sampleNotLoaded.value
-        const notLoaded = isOnHost ? messages().sampleNotLoaded.online : messages().sampleNotLoaded.offline
-
-        return { sampleId: sample.id, text: notLoaded({ name: sample.name }) }
-    })
+    const { shelf, sampleError, sayNotLoaded, clearNotLoaded } = useSampleCards({ samples: dependencies.samples, about, messages, locale })
 
     const formatDate = (date: string) => new Date(date).toLocaleString(locale(), { dateStyle: 'medium', timeStyle: 'short' })
     const rows = computed(() => projects.value.map((project): ProjectRow => {
@@ -177,24 +168,12 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
         }
     }
 
-    /** Says the sample could not be loaded, and on a host, asks it whether this page is out of date. */
-    function sayNotLoaded(sample: SampleIndexEntry) {
-        const isOnHost = about !== null && isHosted(about.howItRuns)
-
-        sampleNotLoaded.value = { sample, isOnHost }
-
-        if (isOnHost) {
-            // This page may be an older release, kept on the device, whose sample the host no longer has.
-            about.recheckNewVersion()
-        }
-    }
-
     /** Always a new project: if one has the sample's name, the author is asked, never replaced or merged into. */
     async function startFromSample(sample: SampleIndexEntry) {
         const start = ++latestStart
 
         outcome.clear()
-        sampleNotLoaded.value = null
+        clearNotLoaded()
         clashing.value = null
         loadingSampleId.value = sample.id
 
@@ -359,6 +338,7 @@ export function useProjectsScreen(dependencies: ProjectsScreenDependencies) {
         sampleError,
         eraseQuestion,
         sampleButtonLabel,
+        shelf,
         load,
         open,
         chooseFolder,
