@@ -30,7 +30,7 @@ export interface StoryLevelDependencies
     Pick<EditorPreview, 'preview'>,
     Pick<DocumentStarter, 'startEmptyDocument'> {
     messages: () => Messages['storyLevel']
-    common: () => Pick<Messages['common'], 'untitledChapter' | 'pageCount' | 'download' | 'undone' | 'undoneLast'>
+    common: () => Pick<Messages['common'], 'untitledChapter' | 'pageCount' | 'dungeonLabel' | 'download' | 'undone' | 'undoneLast'>
     /** The keys of every action, as the author set them. */
     shortcuts: () => ShortcutMap
     /** Opens a chapter or scene in the storyboard. */

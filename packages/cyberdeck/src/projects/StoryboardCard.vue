@@ -39,6 +39,39 @@ defineProps<{ face: CardFace }>()
             class="option more-options"
         >{{ face.options.more }}</span>
     </template>
+    <template v-else-if="face.kind === 'walk'">
+        <span class="walk-heading"><span class="marker-kind">{{ face.symbol }}</span> {{ face.text }}</span>
+        <svg
+            v-if="face.map !== null"
+            class="walk-map"
+            :viewBox="`0 0 ${face.map.columns} ${face.map.rows}`"
+            role="img"
+            :aria-label="face.mapLabel"
+        >
+            <rect
+                class="rock"
+                :width="face.map.columns"
+                :height="face.map.rows"
+            />
+            <g
+                v-for="square in face.map.squares"
+                :key="square.key"
+                :class="['square', square.kind, { start: square.isStart }]"
+            >
+                <rect
+                    :x="square.column"
+                    :y="square.row"
+                    width="1"
+                    height="1"
+                />
+                <text
+                    v-if="square.letter !== null"
+                    :x="square.column + 0.5"
+                    :y="square.row + 0.75"
+                >{{ square.letter }}</text>
+            </g>
+        </svg>
+    </template>
     <template v-else-if="face.kind === 'marker'">
         <span class="marker-kind">{{ face.symbol }}</span>
         {{ face.text }}
@@ -209,5 +242,55 @@ defineProps<{ face: CardFace }>()
 
 .marker-kind {
   color: var(--look-accent);
+}
+
+.walk-heading {
+  font-size: 13px;
+  color: var(--look-soft);
+}
+
+/* A dungeon from above: rock as the ground, floor light, doors amber, ways out lit, the start square outlined. */
+.walk-map {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
+
+.walk-map .rock {
+  fill: var(--look-ground);
+}
+
+.walk-map .square rect {
+  fill: color-mix(in srgb, var(--look-text) 22%, var(--look-ground));
+  stroke: var(--look-surface);
+  stroke-width: 0.06;
+}
+
+.walk-map .door rect {
+  fill: var(--look-amber);
+}
+
+.walk-map .mark rect {
+  fill: color-mix(in srgb, var(--look-accent) 35%, var(--look-ground));
+}
+
+.walk-map .wayOut rect {
+  fill: var(--look-lime);
+}
+
+.walk-map .start rect {
+  stroke: var(--look-gold);
+  stroke-width: 0.16;
+}
+
+.walk-map text {
+  font: 700 0.7px var(--look-font);
+  fill: var(--look-text);
+  text-anchor: middle;
+}
+
+.walk-map .wayOut text,
+.walk-map .door text {
+  fill: var(--look-ground);
 }
 </style>

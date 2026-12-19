@@ -14,6 +14,8 @@ const WORDS: GraphWords = {
     elseIf: condition => `else if ${condition}`,
     ifCondition: condition => `if ${condition}`,
     choice: decision => `Choice: ${decision}`,
+    walk: dungeon => `Walk: ${dungeon}`,
+    wayOut: value => `way out = ${value}`,
 }
 
 function graphOf(text: string) {
@@ -65,6 +67,42 @@ describe('the graph of the story', () => {
         expect(play.label).toBe('▷ Scene: Caught')
         expect(scene.x).toBeGreaterThan(play.x + play.width)
         expect(graph.edges.filter(edge => edge.kind === 'play')).toHaveLength(1)
+    })
+
+    it('forks a walk into its ways out, always taking one, and links it to the scenes its marks play', () => {
+        const graph = graphOf([
+            '[dungeon: Cellar]',
+            '# # # # #',
+            '# S . R #',
+            '# D # T #',
+            '[end]',
+            '[at R: play Rats, once]',
+            '[at D: way out = Drain]',
+            '[at T: way out = Trapdoor]',
+            '# One',
+            '[walk: Cellar from S facing east]',
+            'After.',
+            '# Scene: Rats',
+            'Rats.',
+        ].join('\n'))
+
+        expect(graph.boxes.map(box => `${box.kind} ${box.label}`)).toEqual([
+            'chapter One',
+            'walk Walk: Cellar',
+            'wayOut way out = Drain',
+            'wayOut way out = Trapdoor',
+            'pages 1 pages',
+            'scene Scene: Rats',
+            'pages 1 pages',
+        ])
+        const walk = required(graph.boxes.find(box => box.kind === 'walk'))
+        const scene = required(graph.boxes.find(box => box.kind === 'scene'))
+
+        // Into each way out, and none round them: a walk is left by one of its ways out.
+        expect(graph.edges.filter(edge => required(edge.points[0]).y === walk.y + walk.height)).toHaveLength(2)
+        expect(graph.edges.filter(edge => edge.kind === 'play')).toEqual([
+            { kind: 'play', points: [{ x: walk.x + walk.width, y: walk.y + walk.height / 2 }, { x: scene.x, y: scene.y + scene.height / 2 }] },
+        ])
     })
 
     it('writes a box\'s label inside its top left corner, and its lines one under the other below it', () => {

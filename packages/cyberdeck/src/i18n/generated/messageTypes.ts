@@ -33,6 +33,8 @@ export interface Messages {
         readonly chapterCount: (parameters: { readonly count: number }) => string
         /** A scene named by its title, where chapters are named by theirs. */
         readonly sceneLabel: (parameters: { readonly title: string | number }) => string
+        /** A dungeon named by its name, where chapters are named by their titles. */
+        readonly dungeonLabel: (parameters: { readonly name: string | number }) => string
         /** A link downloading a file, named by the file. */
         readonly download: (parameters: { readonly fileName: string | number }) => string
         /** A button renaming a project or an entry. */
@@ -52,7 +54,7 @@ export interface Messages {
         /** The size of a file of a megabyte or more; {amount} is already written with one decimal, as the language writes it. */
         readonly megabytes: (parameters: { readonly amount: string | number }) => string
         /** On a name nothing uses. {kind} is the kind of name, which words may agree with. */
-        readonly usedNowhere: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+        readonly usedNowhere: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
         /** Before a problem: its line in the text. */
         readonly line: (parameters: { readonly line: string | number }) => string
     }
@@ -425,6 +427,10 @@ export interface Messages {
         readonly graphOnlyIf: (parameters: { readonly condition: string | number }) => string
         /** A choice's box in the graph, by its decision. */
         readonly graphChoice: (parameters: { readonly decision: string | number }) => string
+        /** A walk’s box in the graph; {dungeon} names the dungeon walked. */
+        readonly graphWalk: (parameters: { readonly dungeon: string | number }) => string
+        /** What a walk’s card in the grid shows, for screen readers; {dungeon} names the dungeon. */
+        readonly walkMap: (parameters: { readonly dungeon: string | number }) => string
         /** The graph panel's button opening the box in the grid. */
         readonly graphOpen: string
         /** The graph panel's button adding a branch to a block. */
@@ -718,6 +724,8 @@ export interface Messages {
         readonly playedBy: (parameters: { readonly titles: string | number }) => string
         /** In the confirmation of removing a scene; {titles} lists the chapters playing it, {count} counts them. */
         readonly scenePlayedBy: (parameters: { readonly titles: string | number; readonly count: number }) => string
+        /** In the confirmation of removing a scene; {dungeons} lists the dungeons whose marks play it, {count} counts them. */
+        readonly sceneMarkedIn: (parameters: { readonly dungeons: string | number; readonly count: number }) => string
         /** After the link downloading a scene's text. */
         readonly sceneTextHelp: string
         /** Before the buttons creating an empty chapter or scene. */
@@ -1266,6 +1274,12 @@ export interface Messages {
         readonly captionsTarget: (parameters: { readonly name: string | number }) => string
         /** The heading of the frames. */
         readonly frames: string
+        /** The section of the pictures dungeons are drawn with. */
+        readonly dungeons: string
+        /** Under the title of the section of dungeons. */
+        readonly dungeonsHelp: string
+        /** A view drawn for a square of a dungeon, the way the party faces; {square} is the square as written, 4,2. */
+        readonly viewPlace: (parameters: { readonly square: string | number; readonly facing: "north" | "east" | "south" | "west" }) => string
         /** Under it. */
         readonly framesHelp: string
         /** What a file added went to: a frame. */
@@ -1510,36 +1524,42 @@ export interface Messages {
             readonly style: string
             /** A scene. */
             readonly scene: string
+            /** A dungeon. */
+            readonly dungeon: string
         }
         /** What a place does with a name, said of the name, as the Index groups places. {kind} is the kind of name, which words may agree with. */
         readonly useWord: {
             /** The places where the name is declared. */
-            readonly declared: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            readonly declared: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
             /** The places where the name is given. */
-            readonly given: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            readonly given: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
             /** The places where the name is emptied. */
-            readonly emptied: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            readonly emptied: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
             /** The places where the name is changed. */
-            readonly changed: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            readonly changed: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
             /** The places where the name is tested. */
-            readonly tested: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            readonly tested: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
             /** The places where the name is shown. */
-            readonly shown: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            readonly shown: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
             /** The places where the name is remembered. */
-            readonly remembered: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            readonly remembered: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
             /** The places where the name is forgotten. */
-            readonly forgotten: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            readonly forgotten: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
             /** The places where the name is reached. */
-            readonly reached: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            readonly reached: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
             /** The places where the name is used. */
-            readonly used: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            readonly used: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
             /** The places where the name is played. */
-            readonly played: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            readonly played: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
+            /** What a place does with a name, said of the name: a dungeon explored by a walk. {kind} is the kind of name, which words may agree with. */
+            readonly walked: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
         }
         /** A use with the values it concerns: {use} is its word from index.useWord, {values} the values, listed. */
         readonly useWithValues: (parameters: { readonly use: string | number; readonly values: string | number }) => string
         /** A value given by a choice; {given} is the word for given. */
         readonly byChoice: (parameters: { readonly given: string | number }) => string
+        /** A use made by a dungeon’s mark wherever the dungeon is walked; {use} is the use, {letter} the mark’s letter. */
+        readonly byMark: (parameters: { readonly use: string | number; readonly letter: string | number }) => string
         /** A value given by a [set]. */
         readonly bySet: (parameters: { readonly given: string | number }) => string
         /** A name tested by a chapter's condition; {tested} is the word for tested. */
@@ -1549,13 +1569,13 @@ export interface Messages {
         /** What looks forgotten about a name, why it matters, and what to do; after the name. {kind} is the kind of name, which words may agree with. */
         readonly warning: {
             /** A name declared that nothing gives a value, changes or tests. */
-            readonly declaredNeverUsed: (parameters: { readonly kind: "counter" | "decision" | "memory" | "ending" | "style" | "scene" }) => string
+            readonly declaredNeverUsed: (parameters: { readonly kind: "counter" | "decision" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
             /** A name tested that nothing gives a value. */
-            readonly testedNeverGiven: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            readonly testedNeverGiven: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
             /** A value of a decision tested that nothing gives; {valueName} is the value. */
             readonly valueTestedNeverGiven: (parameters: { readonly valueName: string | number }) => string
             /** A name given a value that nothing tests or shows. */
-            readonly givenNeverTested: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+            readonly givenNeverTested: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
             /** A value of a decision given that nothing tests; {valueName} is the value. */
             readonly valueGivenNeverTested: (parameters: { readonly valueName: string | number }) => string
             /** A counter tested that nothing changes. */
@@ -1572,6 +1592,8 @@ export interface Messages {
             readonly styleNeverUsed: string
             /** A scene no path plays. */
             readonly sceneNeverPlayed: string
+            /** After a dungeon nothing walks. */
+            readonly dungeonNeverWalked: string
         }
         /** Under the tab's heading. */
         readonly intro: string
@@ -1595,20 +1617,26 @@ export interface Messages {
         readonly counters: string
         /** The heading of the memories. */
         readonly memories: string
+        /** The section of dungeons. */
+        readonly dungeons: string
+        /** Above the marks of a dungeon open in the Index. */
+        readonly marks: string
         /** In place of names of a kind while there are none. {kind} is the kind of name, which words may agree with. */
-        readonly noneYet: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+        readonly noneYet: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
         /** In place of names of a kind none of which matches the search. {kind} is the kind of name, which words may agree with. */
-        readonly noneOfThatName: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+        readonly noneOfThatName: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
         /** After a decision several values of which can hold at once. */
         readonly several: string
         /** How many places use a name. */
         readonly placeCount: (parameters: { readonly count: number }) => string
         /** Where a name is declared; {place} names the chapter. {kind} is the kind of name, which words may agree with. */
-        readonly declaredIn: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene"; readonly place: string | number }) => string
+        readonly declaredIn: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon"; readonly place: string | number }) => string
         /** A name declared in Definitions. {kind} is the kind of name, which words may agree with. */
-        readonly declaredInDefinitions: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" }) => string
+        readonly declaredInDefinitions: (parameters: { readonly kind: "decision" | "counter" | "memory" | "ending" | "style" | "scene" | "dungeon" }) => string
         /** A decision declared nowhere, made by its choices. */
         readonly madeByChoices: string
+        /** On a decision made by a dungeon, holding the way out the party took. */
+        readonly madeByDungeon: string
         /** A counter declared nowhere, made by its [add]. */
         readonly madeByAdd: string
         /** What a counter holds at first. */

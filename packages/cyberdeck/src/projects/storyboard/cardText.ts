@@ -1,6 +1,7 @@
-import type { LevelElement, StoredChoiceOption, StoredCondition, StoredPage } from '@cyberdeck/core'
+import type { LevelElement, StoredChoiceOption, StoredCondition, StoredPage, StoredWalk } from '@cyberdeck/core'
 import { MARKER_SYMBOLS } from '../session/markerSymbols'
 import type { BlockElement, EditableEntry } from './storyboardTypes'
+import type { WalkMap } from './walkMap'
 import type { Messages } from '../../i18n/messages'
 
 /** The storyboard's messages that word a card, a block's marks and the tree's lines. */
@@ -134,7 +135,7 @@ export function optionsLine(options: readonly StoredChoiceOption[], conditionTex
 }
 
 /** The storyboard's messages a card of the grid is worded with. */
-export type CardFaceWords = CardWords & Pick<Messages['storyboard'], 'choiceOf' | 'routes' | 'nothing'>
+export type CardFaceWords = CardWords & Pick<Messages['storyboard'], 'choiceOf' | 'routes' | 'nothing' | 'walkMap'>
 
 /** The words, names and colours a card of the grid is written with. */
 export interface CardFaceLabels {
@@ -144,6 +145,8 @@ export interface CardFaceLabels {
     decisionName: (decisionId: string) => string
     conditionText: ConditionText
     branchColor: (branch: string) => string | undefined
+    /** The dungeon a walk goes into, drawn small, and its name. Null for a dungeon the project no longer has. */
+    walkMapOf: (walk: StoredWalk) => { dungeon: string; map: WalkMap } | null
 }
 
 /** An element inside a block open on its branches, in one short line: a nested block, a card after its number, a marker. */
@@ -167,11 +170,12 @@ export interface CardRoute {
     minis: CardMini[]
 }
 
-/** What an element of the grid shows inside its frame, every word ready. */
+/** What an element of the grid shows inside its frame, every word ready: a walk shows its dungeon as a small map. */
 export type CardFace =
     | { kind: 'page', number: string, speaker: string | null, text: string, staging: string | null }
     | { kind: 'choice', number: string, heading: string, options: { shown: CardOption[], more: string | null } }
     | { kind: 'marker', symbol: string | undefined, text: string }
+    | { kind: 'walk', symbol: string | undefined, text: string, map: WalkMap | null, mapLabel: string }
     | { kind: 'stack', numbers: string, title: string, text: string, summary: string, marks: BlockMark[] }
     | { kind: 'open', title: string, numbers: string, marks: BlockMark[], routes: CardRoute[] }
 
@@ -190,6 +194,18 @@ function miniOf(inner: LevelElement, words: CardWords): CardMini {
 
 function entryFace(entry: EditableEntry, labels: CardFaceLabels): CardFace {
     const { words } = labels
+
+    if (entry.type === 'marker' && entry.node.type === 'walk') {
+        const drawn = labels.walkMapOf(entry.node)
+
+        return {
+            kind: 'walk',
+            symbol: MARKER_SYMBOLS.walk,
+            text: entry.text,
+            map: drawn?.map ?? null,
+            mapLabel: drawn === null ? '' : words.walkMap({ dungeon: drawn.dungeon }),
+        }
+    }
 
     if (entry.type === 'marker') {
         return { kind: 'marker', symbol: MARKER_SYMBOLS[entry.node.type], text: entryLine(entry, words) }

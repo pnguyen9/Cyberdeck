@@ -1,6 +1,14 @@
 import type { ImportProblem } from '../importer/importTypes'
 import type { PageLayout } from '../pagination/paginate'
-import { FORMAT_VERSION, type ChapterDocument, type Environment, type ProjectDocument, type StoredCondition } from '../format/storyFormat'
+import { dungeonsOf } from '../format/dungeons'
+import {
+    FORMAT_VERSION,
+    type ChapterDocument,
+    type Environment,
+    type ProjectDocument,
+    type StoredCondition,
+    type StoredDungeon,
+} from '../format/storyFormat'
 import { flattenStoredNodes } from '../format/storyNodes'
 import { storeImport } from '../storing/storeImport'
 import { omit } from '../shared/omit'
@@ -57,6 +65,11 @@ export function playsOf(chapters: readonly ChapterDocument[], sceneId: string): 
     const playing = new Set(playNodesOf(chapters, sceneId).map(play => play.chapter))
 
     return chapters.filter(chapter => chapter.id !== sceneId && playing.has(chapter))
+}
+
+/** Dungeons whose marks play a scene: those marks would play nothing if it were removed. */
+export function dungeonsPlaying(project: ProjectDocument, sceneId: string): StoredDungeon[] {
+    return dungeonsOf(project).filter(dungeon => dungeon.marks.some(mark => mark.sceneId === sceneId))
 }
 
 export function moveChapter(project: ProjectDocument, chapterId: string, toIndex: number, now: string): ProjectDocument {

@@ -1,3 +1,4 @@
+import { dungeonsOf } from '../format/dungeons'
 import type { ProjectDocument } from '../format/storyFormat'
 import { normalizeName } from '../format/names'
 import { RESERVED_STYLE_NAMES } from '../format/textStyles'
@@ -18,6 +19,7 @@ export type NameWarningCode =
     | 'endingNeverReached'
     | 'styleNeverUsed'
     | 'sceneNeverPlayed'
+    | 'dungeonNeverWalked'
 
 /**
  * What looks forgotten, as an IDE would point it out. A `warning` changes how the story plays, such
@@ -71,6 +73,14 @@ function valueWarnings(name: IndexedName, project: ProjectDocument, isGiven: boo
 }
 
 const decisionWarnings: NameCheck = (name, { project }) => {
+    // Which way out the party took matters only where the story asks: a dungeon's decision may go untested,
+    // and a dungeon nobody walks says so itself.
+    const isDungeonsOwn = dungeonsOf(project).some(dungeon => dungeon.decisionId === name.id)
+
+    if (isDungeonsOwn && !usedBeyondDeclaration(name)) {
+        return []
+    }
+
     if (!usedBeyondDeclaration(name)) {
         return [{ severity: 'notice', code: 'declaredNeverUsed', name }]
     }
@@ -79,7 +89,9 @@ const decisionWarnings: NameCheck = (name, { project }) => {
     if (has(name, 'tested') && !isGiven) {
         return [{ severity: 'warning', code: 'testedNeverGiven', name }]
     }
-    const wholeWarnings: NameWarning[] = isGiven && !has(name, 'tested', 'shown') ? [{ severity: 'notice', code: 'givenNeverTested', name }] : []
+    const wholeWarnings: NameWarning[] = isGiven && !isDungeonsOwn && !has(name, 'tested', 'shown')
+        ? [{ severity: 'notice', code: 'givenNeverTested', name }]
+        : []
 
     return [...wholeWarnings, ...valueWarnings(name, project, isGiven)]
 }
@@ -123,6 +135,12 @@ const sceneWarnings: NameCheck = (name, { unreachableIds }) => {
     return isPlayed ? [] : [{ severity: 'warning', code: 'sceneNeverPlayed', name }]
 }
 
+const dungeonWarnings: NameCheck = (name, { unreachableIds }) => {
+    const isWalked = name.uses.some(entry => entry.role === 'walked' && entry.nodeId !== null && !unreachableIds.has(entry.nodeId))
+
+    return isWalked ? [] : [{ severity: 'notice', code: 'dungeonNeverWalked', name }]
+}
+
 const NAME_CHECKS: Record<NameKind, NameCheck> = {
     decision: decisionWarnings,
     counter: counterWarnings,
@@ -130,6 +148,7 @@ const NAME_CHECKS: Record<NameKind, NameCheck> = {
     ending: endingWarnings,
     style: styleWarnings,
     scene: sceneWarnings,
+    dungeon: dungeonWarnings,
 }
 
 export function nameWarnings(

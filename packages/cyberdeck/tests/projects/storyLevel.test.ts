@@ -231,6 +231,17 @@ The end.`)
         await model.act(() => model.open.removeChapter(idOf('One')))
         expect(storyLevel.playersWarning.value).toBeNull()
     })
+    it('names the dungeons whose marks play a scene, on its card and before removing it', async () => {
+        const { storyLevel, idOf } = await storyLevelOver(
+            '[dungeon: Cellar]\n# # # #\n# R D #\n[end]\n[at R: play Dream]\n[at D: way out = Up]\n# One\n[play: Dream]\n# Scene: Dream\nA dream.',
+        )
+
+        expect(storyLevel.sceneCards.value.map(card => card.note)).toEqual(['played by One and Dungeon: Cellar'])
+        storyLevel.pick(idOf('Dream'))
+        expect(storyLevel.playersWarning.value).toBe(
+            'One plays it: without it, those [play] tags would play nothing. Cellar plays it at a mark: without it, those marks would play nothing.',
+        )
+    })
 })
 
 describe('story level, names and conditions', () => {

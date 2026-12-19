@@ -48,7 +48,7 @@ export interface InspectedCard {
  */
 export function useStoryLevelInspector(dependencies: StoryLevelInspectorDependencies, cards: StoryCards, card: InspectedCard) {
     const { open, project, scenes, documents, act, locale, messages, common, layout, textDownload } = dependencies
-    const { titleOf, pageCountOf, playersOf, everyLanguage, languageShown, routes } = cards
+    const { titleOf, pageCountOf, playersOf, dungeonsPlayingOf, everyLanguage, languageShown, routes } = cards
     const { focusedId, focused, isScene, focusBoard } = card
 
     const renaming = ref<{ id: string; title: string } | null>(null)
@@ -120,10 +120,16 @@ export function useStoryLevelInspector(dependencies: StoryLevelInspectorDependen
 
         return moved.length === 0 ? null : messages().declarationsMove({ names: listText(moved, locale()) })
     })
+    /** What would play nothing without the scene: the `[play]` tags of chapters, the marks of dungeons. */
     const playersWarning = computed(() => {
         const players = isScene.value && focused.value !== null ? playersOf(focused.value) : []
+        const dungeons = isScene.value && focused.value !== null ? dungeonsPlayingOf(focused.value) : []
+        const sentences = [
+            ...players.length === 0 ? [] : [messages().scenePlayedBy({ titles: listText(players, locale()), count: players.length })],
+            ...dungeons.length === 0 ? [] : [messages().sceneMarkedIn({ dungeons: listText(dungeons, locale()), count: dungeons.length })],
+        ]
 
-        return players.length === 0 ? null : messages().scenePlayedBy({ titles: listText(players, locale()), count: players.length })
+        return sentences.length === 0 ? null : sentences.join(' ')
     })
 
     /** Asks whether to remove the chapter or scene titled so, naming the languages it is removed in when there are several. */

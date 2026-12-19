@@ -132,6 +132,7 @@ export {
 export { knownNamesFor, type NamePlaces, type ReplacedPart } from './project/importNames'
 export {
     addEmptyDocument,
+    dungeonsPlaying,
     moveChapter,
     playNodesOf,
     playsOf,
@@ -168,14 +169,17 @@ export { TAG_KEYWORDS, tagText } from './format/tags'
 export { MAXIMUM_ASKED_NAME_LENGTH, possibleValues, type PossibleValues } from './format/textValues'
 export {
     DUNGEON_CHARACTERS,
+    dungeonPictures,
     dungeonSquare,
     dungeonsOf,
     isMarkLetter,
     lettersDrawn,
+    markConditions,
     marksByLetter,
     squarePlaceText,
     squaresMarked,
     viewOf,
+    type DungeonPicture,
     type DungeonSquare,
     type SquareKind,
     type SquarePlace,
@@ -223,6 +227,7 @@ export { decisionsTestedFrom } from './progress/testedValues'
 export { layOutProgressMap, optionLabel, type MapEdge, type MapNode, type ProgressMap } from './progress/progressMap'
 export { exportText, nodesText, type TextExportOptions } from './export/exportText'
 export { definitionLine, globalDefinitionLines } from './export/definitionLines'
+export { markPhrases } from './export/dungeonLines'
 export { applyNodeEdit, NodeEditError, previewNodeEdit, type NodeEditTarget } from './project/nodeEdits'
 export { exploreStory } from './progress/explore'
 export { findPathTo, type FoundPath } from './runtime/findPath'

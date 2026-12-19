@@ -1,5 +1,7 @@
 import {
+    dungeonsOf,
     homeOf,
+    markPhrases,
     indexNames,
     nameWarnings,
     normalizeName,
@@ -42,10 +44,11 @@ type NameRef = Pick<IndexedName, 'kind' | 'id'>
 /** The key a name's entry is known by, on the screen and among those open. */
 const nameKeyOf = (name: NameRef) => `${name.kind}:${name.id}`
 
-const LISTED: { kind: NameKind; title: 'decisions' | 'counters' | 'memories' }[] = [
+const LISTED: { kind: NameKind; title: 'decisions' | 'counters' | 'memories' | 'dungeons' }[] = [
     { kind: 'decision', title: 'decisions' },
     { kind: 'counter', title: 'counters' },
     { kind: 'memory', title: 'memories' },
+    { kind: 'dungeon', title: 'dungeons' },
 ]
 const LISTED_KINDS = LISTED.map(section => section.kind)
 /** The names the Index lists, each with its places: the others lead to the storyboard. */
@@ -62,7 +65,7 @@ const shownChoice = (choice: string) => choice === 'whileNotZero' ? choice : end
 const leadsSomewhere = (name: IndexedName) => isListed(name.kind) || name.kind === 'scene' || name.uses.some(entry => entry.nodeId !== null)
 
 /**
- * Every decision, counter and memory of the project with every place it is used, and above them, what looks
+ * Every decision, counter, memory and dungeon of the project with every place it is used, and above them, what looks
  * forgotten across the whole story: a condition that never holds, an ending nobody reaches.
  */
 export function useIndexTab(dependencies: IndexTabDependencies) {
@@ -103,8 +106,20 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
             case 'definitions':
                 return messages().declaredInDefinitions({ kind: name.kind })
             case 'implicit':
-                return name.kind === 'counter' ? messages().madeByAdd : messages().madeByChoices
+                return name.kind === 'counter' ? messages().madeByAdd : isDungeonsDecision(name) ? messages().madeByDungeon : messages().madeByChoices
         }
+    }
+
+    const isDungeonsDecision = (name: IndexedName) => dungeonsOf(project.value).some(dungeon => dungeon.decisionId === name.id)
+
+    /** A dungeon's marks, each by its letter with what its sentence says: `R`, `play Rats in the wax, once`. */
+    function marksOf(name: IndexedName): { letter: string; text: string }[] {
+        const dungeon = name.kind === 'dungeon' ? dungeonsOf(project.value).find(candidate => candidate.id === name.id) : undefined
+
+        if (dungeon === undefined) {
+            return []
+        }
+        return dungeon.marks.map(mark => ({ letter: mark.letter, text: markPhrases(mark, dungeon, project.value, documents.value).join(', ') }))
     }
 
     function valuesOf(name: IndexedName): string[] {
@@ -116,9 +131,13 @@ export function useIndexTab(dependencies: IndexTabDependencies) {
         return name.kind === 'decision' ? (valuesByDecision.value.get(name.id)?.map(value => value.name) ?? []) : []
     }
 
-    /** What an open name shows: its values, when it is shown to players, and its places grouped by what they do with it. */
+    /**
+     * What an open name shows: its values or a dungeon's marks, when it is shown to players, and its places grouped by what
+     * they do with it.
+     */
     const detailsOf = (name: IndexedName) => ({
         values: valuesOf(name),
+        marks: marksOf(name),
         isDeclarable: isDeclarable(name.kind),
         shown: shownWhen(project.value, name.id) ?? 'never',
         useGroups: usesByGroup(name).map(group => ({

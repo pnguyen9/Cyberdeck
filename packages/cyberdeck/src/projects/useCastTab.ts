@@ -1,4 +1,13 @@
-import { FONT_EXTENSIONS, MEDIA_TYPES_BY_EXTENSION, unusedNames, type Facing, type Framing, type UnusedName } from '@cyberdeck/core'
+import {
+    dungeonPictures,
+    dungeonsOf,
+    FONT_EXTENSIONS,
+    MEDIA_TYPES_BY_EXTENSION,
+    unusedNames,
+    type Facing,
+    type Framing,
+    type UnusedName,
+} from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { computed, ref, shallowRef, watch } from 'vue'
 import { addedFilesReport } from './addedFilesReport'
@@ -43,6 +52,7 @@ const SECTION_TITLES = {
     music: 'music',
     sounds: 'sounds',
     videos: 'videos',
+    dungeons: 'dungeons',
     frames: 'frames',
     unusedKept: 'notUsed',
     fonts: 'fonts',
@@ -68,8 +78,8 @@ const framingOf = (value: string): Framing | null => value === 'fullBody' || val
 const facingOf = (value: string): Facing | null => value === 'left' || value === 'right' ? value : null
 
 /**
- * The cast of a project: its characters, backgrounds, illustrations, music, sounds, videos, frames
- * and fonts, each with the file it has or that it lacks one, the entries kept though the story names
+ * The cast of a project: its characters, backgrounds, illustrations, music, sounds, videos, the pictures
+ * its dungeons are drawn with, frames and fonts, each with the file it has or that it lacks one, the entries kept though the story names
  * them no longer, and the files the author gives, matched to the entries named like them.
  */
 export function useCastTab(dependencies: CastTabDependencies) {
@@ -147,6 +157,20 @@ export function useCastTab(dependencies: CastTabDependencies) {
         /** The CSS declaration that draws text in this font. */
         familyCss: `font-family: "${font.name}"`,
     })))
+    /** Each dungeon with the pictures it is drawn with, each where it is seen from; dungeons drawn with none left out. */
+    const dungeons = computed(() => dungeonsOf(project.value).flatMap(dungeon => {
+        const pictures = dungeonPictures(dungeon).map(picture => {
+            const background = project.value.backgrounds.find(candidate => candidate.id === picture.backgroundId)
+
+            return {
+                ...entry(picture.backgroundId, background?.name ?? '?', background?.assetId ?? null),
+                key: `${picture.square} ${picture.facing}`,
+                placeText: messages().viewPlace({ square: picture.square, facing: picture.facing }),
+            }
+        })
+
+        return pictures.length === 0 ? [] : [{ id: dungeon.id, name: dungeon.name, pictures }]
+    }))
     /** The frames of the text box and the name plate, when the project has their pictures. */
     const frames = computed(() => (['textBox', 'namePlate'] as const).flatMap(frame => {
         const assetId = project.value.frames[frame]
@@ -182,6 +206,7 @@ export function useCastTab(dependencies: CastTabDependencies) {
     const unusedKept = computed(() =>
         unusedNames(project.value, everyText.value).filter(name => name.isKept).map(name => ({ name, description: describeUnused(name) })))
 
+    const dungeonPictureEntries = computed(() => dungeons.value.flatMap(dungeon => dungeon.pictures))
     /** "3 without a file", for the title of a section whose entries lack some. */
     const withoutFileText = (entries: readonly { fileName: string | null }[]) => {
         const missing = entries.filter(candidate => candidate.fileName === null).length
@@ -196,6 +221,7 @@ export function useCastTab(dependencies: CastTabDependencies) {
         music: { count: music.value.length, missingText: withoutFileText(music.value) },
         sounds: { count: sounds.value.length, missingText: withoutFileText(sounds.value) },
         videos: { count: videos.value.length, missingText: withoutFileText(videos.value) },
+        dungeons: { count: dungeonPictureEntries.value.length, missingText: withoutFileText(dungeonPictureEntries.value) },
         frames: { count: frames.value.length, missingText: null },
         unusedKept: { count: unusedKept.value.length, missingText: null },
         fonts: { count: fonts.value.length, missingText: withoutFileText(fonts.value) },
@@ -265,6 +291,7 @@ export function useCastTab(dependencies: CastTabDependencies) {
         music,
         sounds,
         videos,
+        dungeons,
         fonts,
         frames,
         unusedKept,

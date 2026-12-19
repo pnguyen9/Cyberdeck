@@ -1,4 +1,4 @@
-import type { DungeonMark, ProjectDocument, StoredDungeon, WalkFacing } from './storyFormat'
+import type { DungeonMark, ProjectDocument, StoredCondition, StoredDungeon, WalkFacing } from './storyFormat'
 
 /**
  * Dungeons as drawn, `[dungeon: Undercroft]` … `[end]`: one character per square, spaces between them
@@ -106,4 +106,20 @@ export function viewOf(dungeon: StoredDungeon, place: SquarePlace, facing: WalkF
     const square = squarePlaceText(place)
 
     return dungeon.views?.find(view => view.square === square && view.facing === facing)?.backgroundId ?? null
+}
+
+/**
+ * A picture a dungeon is drawn with: a view drawn for a square and facing, a background of the project. Every
+ * kind of picture a dungeon draws with is one of these, so that Cast & files lists it and nothing leaves it unused.
+ */
+export type DungeonPicture = { kind: 'view'; backgroundId: string; square: string; facing: WalkFacing }
+
+/** The pictures a dungeon is drawn with, in the order its sentences give them. */
+export function dungeonPictures(dungeon: StoredDungeon): DungeonPicture[] {
+    return (dungeon.views ?? []).map(view => ({ kind: 'view', backgroundId: view.backgroundId, square: view.square, facing: view.facing }))
+}
+
+/** What a dungeon's marks test: a mark's condition, a door's lock. */
+export function markConditions(dungeon: StoredDungeon): StoredCondition[] {
+    return dungeon.marks.flatMap(mark => [mark.condition, mark.door?.lockedUntil].filter(condition => condition !== undefined))
 }

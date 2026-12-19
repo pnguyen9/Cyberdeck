@@ -1,3 +1,4 @@
+import { dungeonsOf } from '../format/dungeons'
 import { alwaysStops, readingFlow } from '../format/readingFlow'
 import type { ChapterDocument, ProjectDocument, StoredNode } from '../format/storyFormat'
 import { commandsOf, flattenStoredNodes } from '../format/storyNodes'
@@ -52,7 +53,7 @@ export function storyFlow(chapters: readonly ChapterDocument[], scenes: readonly
     }
 }
 
-/** Every decision, counter, memory, ending, style and scene of the project, in the project's order, each with its uses in the documents. */
+/** Every decision, counter, memory, ending, style, scene and dungeon of the project, in the project's order, each with its uses in the documents. */
 export function indexNames(project: ProjectDocument, documents: readonly ChapterDocument[]): IndexedName[] {
     const names = new Map<string, IndexedName>()
     const add = (kind: NameKind, entries: readonly { id: string; name: string }[]) =>
@@ -67,6 +68,7 @@ export function indexNames(project: ProjectDocument, documents: readonly Chapter
         'scene',
         documents.filter(document => project.sceneOrder.includes(document.id)).map(scene => ({ id: scene.id, name: scene.title ?? '' })),
     )
+    add('dungeon', dungeonsOf(project))
     const recorderAt = useRecorders(project, names)
 
     for (const document of documents) {

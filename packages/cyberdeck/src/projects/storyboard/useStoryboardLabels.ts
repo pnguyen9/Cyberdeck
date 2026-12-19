@@ -1,10 +1,12 @@
 import {
     describeCondition,
+    dungeonsOf,
     type ChapterDocument,
     type LevelElement,
     type NameKind,
     type ProjectDocument,
     type StoredCondition,
+    type StoredWalk,
     type StoryboardLevel,
 } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
@@ -22,6 +24,7 @@ import {
     type InspectorWording,
 } from './storyboardInspector'
 import { treeRows, type TreeRow, type TreeWords } from './storyTree'
+import { walkMap, type WalkMap } from './walkMap'
 import type { EditableEntry } from './storyboardTypes'
 import type { StoryboardBoard } from './useStoryboardBoard'
 import type { StoryboardEditing } from './useStoryboardEditing'
@@ -125,6 +128,12 @@ export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) 
     const decisionName = (decisionId: string) => decisionsById.value.get(decisionId)?.name ?? '?'
     const valueName = (decisionId: string, valueId: string) =>
         decisionsById.value.get(decisionId)?.values.find(value => value.id === valueId)?.name ?? '?'
+    const dungeonsById = computed(() => new Map(dungeonsOf(project.value).map(dungeon => [dungeon.id, dungeon])))
+    const walkMapOf = (walk: StoredWalk): { dungeon: string; map: WalkMap } | null => {
+        const dungeon = dungeonsById.value.get(walk.dungeonId)
+
+        return dungeon === undefined ? null : { dungeon: dungeon.name, map: walkMap(dungeon, walk.from?.letter ?? null) }
+    }
     const stagingOf = (entry: EditableEntry) => stagingOfEntry(entry, project.value, (command, textBefore) => messages().inlineStaging({ command, textBefore }))
 
     /** A name's uses, after its kind for a memory or a counter. */
@@ -169,6 +178,7 @@ export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) 
         decisionName,
         conditionText,
         branchColor,
+        walkMapOf,
     })
     /** A block of the path above the grid: a loop's word, or its condition. */
     const pathTitleOf = (entry: PathEntry) => blockTitle(entry.kind, entry.text, messages())
@@ -203,6 +213,7 @@ export function useStoryboardLabels(dependencies: StoryboardLabelsDependencies) 
         conditionText,
         decisionName,
         valueName,
+        walkMapOf,
         stagingOf,
         namesInView,
         toolbarLabels,

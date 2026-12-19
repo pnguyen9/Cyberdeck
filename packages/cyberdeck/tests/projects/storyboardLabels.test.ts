@@ -44,6 +44,36 @@ describe('storyboard labels', () => {
         expect(labels.valueName(decision.id, 'nothing')).toBe('?')
     })
 
+    it('draws a walk’s dungeon small: rock as the ground, floor, a door, marks by letter, its way out and its start', async () => {
+        const { labels, nodes } = await storyboardOver([
+            '[dungeon: Cellar]',
+            '# # # # #',
+            '# S . + #',
+            '# R # D #',
+            '[end]',
+            '[at R: play Rats]',
+            '[at D: way out = Drain]',
+            '# One',
+            '[walk: Cellar from S facing east]',
+            'Out.',
+            '# Scene: Rats',
+            'Rats.',
+        ].join('\n'))
+        const walk = required(nodes().find(node => node.type === 'walk'))
+        const drawn = required(labels.walkMapOf(walk))
+
+        expect(drawn.dungeon).toBe('Cellar')
+        expect([drawn.map.columns, drawn.map.rows]).toEqual([5, 3])
+        expect(drawn.map.squares.map(square => [square.column, square.row, square.kind, square.letter, square.isStart])).toEqual([
+            [1, 1, 'mark', 'S', true],
+            [2, 1, 'floor', null, false],
+            [3, 1, 'door', null, false],
+            [1, 2, 'mark', 'R', false],
+            [3, 2, 'wayOut', 'D', false],
+        ])
+        expect(labels.walkMapOf({ ...walk, dungeonId: 'gone' })).toBeNull()
+    })
+
     it('words a block\'s condition as the story writes it', async () => {
         const { labels, nodes } = await storyboardOver(STORY)
         const block = required(nodes().find(node => node.type === 'condition'))

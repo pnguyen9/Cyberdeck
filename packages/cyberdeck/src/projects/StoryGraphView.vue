@@ -279,6 +279,12 @@ function onKeydown(event: KeyboardEvent) {
   stroke: var(--look-teal);
 }
 
+.box.walk rect,
+.box.wayOut rect {
+  fill: color-mix(in srgb, var(--look-lime) 10%, var(--look-ground));
+  stroke: color-mix(in srgb, var(--look-lime) 60%, transparent);
+}
+
 .box:focus-visible {
   outline: none;
 }

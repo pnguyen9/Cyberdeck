@@ -1,9 +1,10 @@
-import type { ListPlace, ListValue, ProjectDocument, StoredCondition, StoredNode } from '../format/storyFormat'
+import type { DungeonMark, ListPlace, ListValue, ProjectDocument, StoredCondition, StoredNode } from '../format/storyFormat'
+import { dungeonsOf } from '../format/dungeons'
 import { idsReadBy, listPlaceSplitter, listsOf } from '../format/lists'
 import { normalizeName } from '../format/names'
 import { placeholdersIn } from '../format/textValues'
 
-export type NameKind = 'decision' | 'counter' | 'memory' | 'ending' | 'style' | 'scene'
+export type NameKind = 'decision' | 'counter' | 'memory' | 'ending' | 'style' | 'scene' | 'dungeon'
 
 /**
  * How a place uses a name:
@@ -13,12 +14,13 @@ export type NameKind = 'decision' | 'counter' | 'memory' | 'ending' | 'style' | 
  * - a memory is remembered, forgotten or tested;
  * - an ending is reached or tested;
  * - a style is declared or used by a page;
- * - a scene is played.
+ * - a scene is played;
+ * - a dungeon is walked.
  *
  * A decision or a counter may also be shown by a text, `{Mood}`.
  */
 export type UseRole =
-    'declared' | 'chosen' | 'set' | 'unset' | 'changed' | 'tested' | 'shown' | 'remembered' | 'forgotten' | 'reached' | 'used' | 'played'
+    'declared' | 'chosen' | 'set' | 'unset' | 'changed' | 'tested' | 'shown' | 'remembered' | 'forgotten' | 'reached' | 'used' | 'played' | 'walked'
 
 export interface NameUse {
     role: UseRole
@@ -29,6 +31,11 @@ export interface NameUse {
     valueId?: string
     /** A test in a block with an `[else]`: the decision's other values lead there. */
     withElse?: true
+    /**
+     * The letter of the dungeon's mark making the use, at a walk: `[at R: play Rats]` plays its scene wherever
+     * the dungeon is walked.
+     */
+    mark?: string
 }
 
 export interface IndexedName {
@@ -39,7 +46,7 @@ export interface IndexedName {
 }
 
 /** What a use adds to its role and place: the value of a decision concerned, a test with an `[else]`. */
-type UseDetails = Pick<NameUse, 'valueId' | 'withElse'>
+type UseDetails = Pick<NameUse, 'valueId' | 'withElse' | 'mark'>
 
 /** Records the uses of names made at one place: a node, or a chapter's `[only if]`. */
 export interface UseRecorder {
@@ -51,6 +58,8 @@ export interface UseRecorder {
     /** A decision that may be given any of its values: a random draw, a value taken from a list. */
     readonly givenAnyValue: (decisionId: string) => void
     readonly tested: (condition: StoredCondition, withElse?: boolean) => void
+    /** A walk: the dungeon walked, and what its marks use, each use marked with its letter. */
+    readonly walked: (dungeonId: string) => void
 }
 
 /** An index's names by kind and identifier, as `nameKey` writes them. */
@@ -70,10 +79,12 @@ export function useRecorders(project: ProjectDocument, names: NamesByKey): (docu
     ])
     const splitPlace = listPlaceSplitter(listsOf(project).map(list => list.name))
 
-    return (documentId, nodeId) => {
-        const use = (kind: NameKind, id: string, role: UseRole, details: UseDetails = {}) => {
-            names.get(nameKey(kind, id))?.uses.push({ role, documentId, nodeId, ...details })
-        }
+    return (documentId, nodeId) => recorderUsing((kind, id, role, details = {}) => {
+        names.get(nameKey(kind, id))?.uses.push({ role, documentId, nodeId, ...details })
+    })
+
+    /** The recorder adding each use through `use`: a mark's recorder adds its letter to the uses. */
+    function recorderUsing(use: UseRecorder['use']): UseRecorder {
         const recorder: UseRecorder = {
             use,
             shown: texts => {
@@ -103,9 +114,40 @@ export function useRecorders(project: ProjectDocument, names: NamesByKey): (docu
                 }
             },
             tested: (condition, withElse = false) => { recordTest(condition, recorder, withElse) },
+            walked: dungeonId => {
+                use('dungeon', dungeonId, 'walked')
+
+                for (const dungeon of dungeonsOf(project).filter(candidate => candidate.id === dungeonId)) {
+                    for (const mark of dungeon.marks) {
+                        const markRecorder = recorderUsing((kind, id, role, details = {}) => { use(kind, id, role, { ...details, mark: mark.letter }) })
+
+                        recordMarkUses(mark, dungeon.decisionId, markRecorder)
+                    }
+                }
+            },
         }
 
         return recorder
+    }
+}
+
+/**
+ * What a mark uses wherever its dungeon is walked: the scene it plays, the conditions it holds, the value
+ * its way out gives the dungeon's decision.
+ */
+function recordMarkUses(mark: DungeonMark, decisionId: string, recorder: UseRecorder): void {
+    if (mark.sceneId !== undefined) {
+        recorder.use('scene', mark.sceneId, 'played')
+    }
+
+    if (mark.wayOutValueId !== undefined) {
+        recorder.use('decision', decisionId, 'set', { valueId: mark.wayOutValueId })
+    }
+
+    for (const condition of [mark.condition, mark.door?.lockedUntil]) {
+        if (condition !== undefined) {
+            recorder.tested(condition)
+        }
     }
 }
 
@@ -259,7 +301,7 @@ const NODE_USES: { [Type in StoredNode['type']]: NodeUses<Type> } = {
     play: (node, recorder) => { recorder.use('scene', node.sceneId, 'played') },
     page: pageUses,
     stage: NOTHING_USED,
-    walk: NOTHING_USED,
+    walk: (node, recorder) => { recorder.walked(node.dungeonId) },
     ask: NOTHING_USED,
     loop: NOTHING_USED,
     break: NOTHING_USED,

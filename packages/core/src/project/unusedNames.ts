@@ -1,6 +1,6 @@
 import { decisionChoosingPicture, entriesNamedByValue } from '../format/valueTags'
 import { placeholdersOfStoredNode } from '../format/textValues'
-import { dungeonsOf } from '../format/dungeons'
+import { dungeonPictures, dungeonsOf, markConditions } from '../format/dungeons'
 import { normalizeName } from '../format/names'
 import { withShown, type ChapterDocument, type ProjectDocument, type StageCommand, type StoredCondition, type StoredNode } from '../format/storyFormat'
 import { commandsOf, flattenStoredNodes, gridPicturesOf } from '../format/storyNodes'
@@ -186,8 +186,14 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
         useCondition(document.condition)
         flattenStoredNodes(document.nodes).forEach(useNode)
     }
-    // The pictures drawn for a dungeon's views belong to the dungeon, which the definitions keep.
-    dungeonsOf(project).flatMap(dungeon => dungeon.views ?? []).forEach(view => used.add(view.backgroundId))
+
+    // A dungeon belongs to the definitions, which keep it with its decision, what its marks test and its pictures.
+    for (const dungeon of dungeonsOf(project)) {
+        used.add(dungeon.decisionId)
+        dungeon.marks.flatMap(mark => mark.wayOutValueId ?? []).forEach(valueId => used.add(valueId))
+        markConditions(dungeon).forEach(useCondition)
+        dungeonPictures(dungeon).forEach(picture => used.add(picture.backgroundId))
+    }
 
     const unused: UnusedName[] = []
     const entries = (

@@ -156,6 +156,7 @@ const faceLabels: CardFaceLabels = {
     decisionName: () => 'Door',
     conditionText,
     branchColor: branch => `colour-${branch}`,
+    walkMapOf: walk => walk.dungeonId === 'gone' ? null : { dungeon: 'Cellar', map: { columns: 1, rows: 1, squares: [] } },
 }
 
 describe('storyboard card face', () => {
@@ -173,6 +174,30 @@ describe('storyboard card face', () => {
         const marker = required((await elementsOf('# One\nA.\n[ending: Home]'))[1])
 
         expect(cardFace(marker, faceLabels)).toEqual({ kind: 'marker', symbol: '★', text: markerText(marker) })
+    })
+
+    it('shows a walk by its line and its dungeon drawn small, named for screen readers, without a map once the dungeon is gone', () => {
+        const walk = { type: 'walk' as const, id: 'walk', dungeonId: 'cellar' }
+        const entry = { type: 'marker' as const, id: 'walk', node: walk, text: 'walk: Cellar', branch: '', slot: { containerId: null, index: 1 } }
+        const element: LevelElement = {
+            kind: 'entry',
+            id: 'walk',
+            containerId: null,
+            index: 0,
+            isUnreachable: false,
+            entry,
+        }
+
+        expect(cardFace(element, faceLabels)).toEqual({
+            kind: 'walk',
+            symbol: '⚑',
+            text: 'walk: Cellar',
+            map: { columns: 1, rows: 1, squares: [] },
+            mapLabel: words.walkMap({ dungeon: 'Cellar' }),
+        })
+        const gone: LevelElement = { ...element, entry: { ...entry, node: { ...walk, dungeonId: 'gone' } } }
+
+        expect(cardFace(gone, faceLabels)).toMatchObject({ kind: 'walk', map: null, mapLabel: '' })
     })
 
     it('opens a block on its branches, each coloured and named, listing what each holds in one line', async () => {

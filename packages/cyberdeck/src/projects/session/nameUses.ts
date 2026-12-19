@@ -20,6 +20,7 @@ const USE_GROUPS: Readonly<Record<UseRole, UseGroup>> = {
     reached: 'reached',
     used: 'used',
     played: 'played',
+    walked: 'walked',
 }
 /** In the order a story does it: declared, given, changed, emptied, tested, shown. */
 const GROUP_ORDER: readonly UseGroup[] = [
@@ -34,6 +35,7 @@ const GROUP_ORDER: readonly UseGroup[] = [
     'reached',
     'used',
     'played',
+    'walked',
 ]
 
 /** A name's places by what they do, in that order. */
@@ -72,8 +74,17 @@ export function summariseUses(name: IndexedName, uses: readonly NameUse[], proje
     }).join(' · ')
 }
 
-/** What a use is, in the Index's list of places: `given Accept by a choice`, `tested Key`. */
+/**
+ * What a use is, in the Index's list of places: `given Accept by a choice`, `tested Key`, and for a use a
+ * dungeon's mark makes at a walk, `played by mark R`.
+ */
 export function describeUse(entry: NameUse, project: ProjectDocument, name: IndexedName, locale: Locale): string {
+    const described = describePlainUse(entry, project, name, locale)
+
+    return entry.mark === undefined ? described : messagesIn(locale).index.byMark({ use: described, letter: entry.mark })
+}
+
+function describePlainUse(entry: NameUse, project: ProjectDocument, name: IndexedName, locale: Locale): string {
     const text = messagesIn(locale).index
     const decisionId = name.kind === 'decision' ? name.id : null
     const value = entry.valueId === undefined || decisionId === null
@@ -86,7 +97,7 @@ export function describeUse(entry: NameUse, project: ProjectDocument, name: Inde
         case 'chosen':
             return text.byChoice({ given: withValue })
         case 'set':
-            return text.bySet({ given: withValue })
+            return entry.mark === undefined ? text.bySet({ given: withValue }) : withValue
         case 'unset':
             return value === null ? word : text.takenAway({ value })
         case 'tested':

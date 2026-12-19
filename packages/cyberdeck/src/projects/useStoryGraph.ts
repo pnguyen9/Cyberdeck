@@ -38,7 +38,7 @@ export interface StoryGraphPointer {
 
 export interface StoryGraphDependencies extends Pick<ProjectModel, 'project' | 'chapters' | 'scenes'> {
     words: () => StoryWords
-    messages: () => Pick<Messages['storyboard'], 'graphOnlyIf' | 'graphChoice'>
+    messages: () => Pick<Messages['storyboard'], 'graphOnlyIf' | 'graphChoice' | 'graphWalk'>
     common: () => Pick<Messages['common'], 'pageCount'>
     /** The viewport's size, null until it is measured. */
     size: Readonly<Ref<ElementSize | null>>
@@ -66,6 +66,9 @@ function graphWordsOf(
         elseIf: condition => `else if ${condition}`,
         ifCondition: condition => `if ${condition}`,
         choice: decision => messages.graphChoice({ decision }),
+        walk: dungeon => messages.graphWalk({ dungeon }),
+        // The script's own words, `[at D: way out = Drain]`, the same in every language.
+        wayOut: value => `way out = ${value}`,
     }
 }
 

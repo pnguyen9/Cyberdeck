@@ -160,6 +160,21 @@ onMounted(showAskedName)
                         >{{ value }}</span>
                     </p>
                     <div
+                        v-if="entry.details.marks.length > 0"
+                        class="use-group"
+                    >
+                        <h3 class="use-heading">{{ text.marks }}</h3>
+                        <ul class="uses marks">
+                            <li
+                                v-for="mark in entry.details.marks"
+                                :key="mark.letter"
+                            >
+                                <strong class="mark-letter">{{ mark.letter }}</strong>
+                                <span class="muted use-role">{{ mark.text }}</span>
+                            </li>
+                        </ul>
+                    </div>
+                    <div
                         v-if="entry.details.isDeclarable"
                         class="shown"
                     >
@@ -366,6 +381,14 @@ onMounted(showAskedName)
 
 .use-role {
   margin-left: 0.4em;
+}
+
+.mark-letter {
+  font-family: ui-monospace, monospace;
+}
+
+.marks {
+  margin-bottom: 8px;
 }
 
 .uses {

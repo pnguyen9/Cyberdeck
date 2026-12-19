@@ -22,7 +22,7 @@ export function dungeonLines(project: ProjectDocument, documents: readonly Chapt
 }
 
 /** A mark's phrases in the order a sentence reads best: what the square is, then what it plays, then when. */
-function markPhrases(mark: DungeonMark, dungeon: StoredDungeon, project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
+export function markPhrases(mark: DungeonMark, dungeon: StoredDungeon, project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
     const scene = documents.find(document => document.id === mark.sceneId)
     const wayOut = project.decisions.find(decision => decision.id === dungeon.decisionId)?.values.find(value => value.id === mark.wayOutValueId)
 

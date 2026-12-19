@@ -34,6 +34,7 @@ const {
     music,
     sounds,
     videos,
+    dungeons,
     fonts,
     frames,
     unusedKept,
@@ -315,6 +316,43 @@ const {
         </FoldedSection>
 
         <FoldedSection
+            v-if="isShown('dungeons')"
+            class="cast-section"
+            :title="text.dungeons"
+            :count="sections.dungeons.count"
+            :missing-text="sections.dungeons.missingText"
+            :open="isOpen('dungeons')"
+            @toggle="toggleSection('dungeons', $event)"
+        >
+            <p class="muted">{{ text.dungeonsHelp }}</p>
+            <div
+                v-for="dungeon in dungeons"
+                :key="dungeon.id"
+                class="dungeon"
+            >
+                <h3 class="dungeon-name">{{ dungeon.name }}</h3>
+                <div
+                    v-for="picture in dungeon.pictures"
+                    :key="picture.key"
+                    class="entry"
+                >
+                    <img
+                        v-if="picture.imageUrl !== null"
+                        class="thumbnail wide"
+                        :src="picture.imageUrl"
+                        alt=""
+                    >
+                    <span
+                        v-else
+                        class="thumbnail wide empty"
+                    />
+                    <span>{{ picture.name }} <span class="muted">{{ picture.placeText }}</span></span>
+                    <span :class="picture.fileStatus">{{ picture.fileText }}</span>
+                </div>
+            </div>
+        </FoldedSection>
+
+        <FoldedSection
             v-if="isShown('frames')"
             class="cast-section"
             :title="text.frames"
@@ -438,6 +476,12 @@ const {
   background: var(--look-surface);
   font: inherit;
   color: var(--look-text);
+}
+
+.dungeon-name {
+  margin: 8px 0 2px;
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .entry {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import type { StoredCondition, StoredNode } from '../../src/format/storyFormat'
+import type { StoredCondition, StoredDungeon, StoredNode } from '../../src/format/storyFormat'
 import { nameKey, recordNodeUses, useRecorders, type IndexedName, type UseRecorder } from '../../src/project/nameUses'
 import { namedProject } from '../namedProject'
 
@@ -14,6 +14,7 @@ function loggingRecorder(): { recorder: UseRecorder; log: string[] } {
         listRead: (place, value) => { log.push(`listRead ${JSON.stringify(place)} ${JSON.stringify(value)}`) },
         givenAnyValue: decisionId => { log.push(`any ${decisionId}`) },
         tested: (condition, withElse = false) => { log.push(`tested ${condition.type}${withElse ? ' else' : ''}`) },
+        walked: dungeonId => { log.push(`walked ${dungeonId}`) },
     }
 
     return { recorder, log }
@@ -131,6 +132,7 @@ const NODE_CASES: readonly [StoredNode, string[]][] = [
     [{ type: 'ask', id: 'node', askedNameId: 'hero' }, []],
     [{ type: 'loop', id: 'node', nodes: [{ type: 'ending', id: 'inner', endingId: 'empty' }] }, []],
     [{ type: 'break', id: 'node' }, []],
+    [{ type: 'walk', id: 'node', dungeonId: 'cellar' }, ['walked cellar']],
 ]
 
 describe('recordNodeUses', () => {
@@ -142,16 +144,33 @@ describe('recordNodeUses', () => {
     })
 
     it('has a case for every type of node', () => {
-        expect(new Set(NODE_CASES.map(([node]) => node.type)).size).toBe(21)
+        expect(new Set(NODE_CASES.map(([node]) => node.type)).size).toBe(22)
     })
 })
 
+/** A dungeon whose marks play a scene, test a decision and a counter, and give its own decision a value by its way out. */
+const CELLAR: StoredDungeon = {
+    id: 'cellar',
+    name: 'Cellar',
+    decisionId: 'mood',
+    rows: ['#####', '#SRD#', '#####'],
+    marks: [
+        { letter: 'R', sceneId: 'rats', once: true, condition: IS_CALM },
+        { letter: 'D', door: { lockedUntil: { type: 'counter', counterId: 'trust', operator: '>=', amount: 2 } } },
+        { letter: 'E', wayOutValueId: 'angry' },
+    ],
+}
+
 describe('useRecorders', () => {
     function indexed() {
-        const project = namedProject()
+        const project = { ...namedProject(), dungeons: [CELLAR] }
         const names = new Map<string, IndexedName>(
-            [...project.decisions.map(entry => ['decision', entry] as const), ...project.counters.map(entry => ['counter', entry] as const)]
-                .map(([kind, entry]) => [nameKey(kind, entry.id), { kind, id: entry.id, name: entry.name, uses: [] }]),
+            [
+                ...project.decisions.map(entry => ['decision', entry] as const),
+                ...project.counters.map(entry => ['counter', entry] as const),
+                ['scene', { id: 'rats', name: 'Rats' }] as const,
+                ['dungeon', CELLAR] as const,
+            ].map(([kind, entry]) => [nameKey(kind, entry.id), { kind, id: entry.id, name: entry.name, uses: [] }]),
         )
         const recorderAt = useRecorders(project, names)
         const uses = (key: string) => names.get(key)?.uses
@@ -205,5 +224,20 @@ describe('useRecorders', () => {
         expect(uses('decision:mood')).toEqual([{ role: 'tested', documentId: 'chapter', nodeId: 'node', valueId: 'calm', withElse: true }])
         expect([...(uses('counter:trust') ?? []), ...(uses('counter:money') ?? []), ...(uses('counter:cell') ?? [])].map(entry => entry.role))
             .toEqual(['tested', 'tested', 'tested'])
+    })
+
+    it('records a walk as walking its dungeon, and what each mark uses at the walk, with the mark’s letter', () => {
+        const { recorderAt, uses } = indexed()
+
+        recorderAt('chapter', 'walk').walked('cellar')
+        const at = { documentId: 'chapter', nodeId: 'walk' }
+
+        expect(uses('dungeon:cellar')).toEqual([{ role: 'walked', ...at }])
+        expect(uses('scene:rats')).toEqual([{ role: 'played', ...at, mark: 'R' }])
+        expect(uses('decision:mood')).toEqual([
+            { role: 'tested', ...at, valueId: 'calm', mark: 'R' },
+            { role: 'set', ...at, valueId: 'angry', mark: 'E' },
+        ])
+        expect(uses('counter:trust')).toEqual([{ role: 'tested', ...at, mark: 'D' }])
     })
 })

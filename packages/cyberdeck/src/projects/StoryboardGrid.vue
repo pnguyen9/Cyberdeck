@@ -120,6 +120,7 @@ const text = useCyberdeckMessages('storyboard')
                     class="element"
                     :class="[
                         element.kind === 'block' ? ['block', { collapsed: element.isCollapsed }] : element.entry.type,
+                        { walk: element.kind === 'entry' && element.entry.node.type === 'walk' },
                         stateClasses(element.id),
                         { unreachable: element.isUnreachable },
                     ]"
@@ -233,6 +234,17 @@ const text = useCyberdeckMessages('storyboard')
   font-size: 13px;
   color: var(--look-soft);
   overflow-wrap: anywhere;
+}
+
+/* A walk: a card holding its dungeon's small map, its line above. */
+.element.marker.walk {
+  flex-direction: column;
+  align-items: stretch;
+  width: 168px;
+  height: 112px;
+  max-width: none;
+  padding: 6px 10px;
+  border-radius: 6px;
 }
 
 /* A block as one card: a stack, so that it never passes for a page. */

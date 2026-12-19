@@ -2,7 +2,8 @@ import { globalDefinitionLines } from '../export/definitionLines'
 import { shownWith } from '../storing/shownWith'
 import { storeImport } from '../storing/storeImport'
 import { NOTHING_SHOWN, type ChapterDocument, type Environment, type ProjectDocument } from '../format/storyFormat'
-import { flattenStoredNodes } from '../format/storyNodes'
+import { dungeonsOf, markConditions } from '../format/dungeons'
+import { flattenStoredNodes, testedIdsIn } from '../format/storyNodes'
 import type { ImportProblem } from '../importer/importTypes'
 import { normalizeName } from '../format/names'
 import { flattenNodes } from '../importer/storyNodes'
@@ -90,6 +91,8 @@ export function previewDefinitions(
     const declared = { decisions: namesOf(result.decisions), counters: namesOf(result.counters), styles: namesOf(result.styles) }
     const started = declaredNamesIn(options.baseText ?? definitionsText(project, documents))
     const removedIds: DefinitionIds = { decisions: [], counters: [], styles: [] }
+    // A dungeon keeps what its marks test even while no walk goes there, the definitions keeping the dungeon.
+    const testedByDungeons = new Set(dungeonsOf(project).flatMap(markConditions).flatMap(testedIdsIn))
 
     for (const name of index) {
         if (name.kind !== 'decision' && name.kind !== 'counter' && name.kind !== 'style') {
@@ -102,7 +105,7 @@ export function previewDefinitions(
             continue
         }
 
-        if (name.uses.some(entry => entry.role !== 'declared')) {
+        if (name.uses.some(entry => entry.role !== 'declared') || testedByDungeons.has(name.id)) {
             problems.push({ severity: 'error', code: 'definitionStillUsed', line: 0, subject: name.name })
         } else {
             removedIds[kind].push(name.id)

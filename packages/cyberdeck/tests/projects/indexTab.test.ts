@@ -29,14 +29,14 @@ const STORY = [
  * The Index over a project of the story above, held in memory, with the places it opened in the
  * storyboard, the names it brought into view, and what asks it to show a name.
  */
-async function indexTabOver() {
+async function indexTabOver(story = STORY) {
     let nextId = 1
     const environment = { createId: () => `id-${String(nextId++)}`, now: () => NOW }
     const memory = memoryProjectStore()
     const created = await createNewProject(memory.store, 'The Letter', 'en', environment)
     const open = await OpenProject.open(memory.store, created.id, environment)
 
-    await open.importText(previewImport(STORY, open.project, layout), { type: 'newChapters' }, null)
+    await open.importText(previewImport(story, open.project, layout), { type: 'newChapters' }, null)
     const model = createProjectModel(open, error => String(error))
     const opened: string[] = []
     const revealed: string[] = []
@@ -132,5 +132,48 @@ describe('index tab', () => {
         expect(entriesOf(indexTab, 'counter')[0]?.details?.shown).toBe('never')
         await indexTab.setShownEndings('afterAnEnding')
         expect(indexTab.endingsShown.value).toBe('afterAnEnding')
+    })
+
+    it('lists dungeons walked, their marks open, their marks’ uses worded by letter, and one nobody walks', async () => {
+        const { indexTab, opened } = await indexTabOver([
+            '[dungeon: Cellar]',
+            '# # # #',
+            '# S R #',
+            '# # D #',
+            '[end]',
+            '[at R: play Rats, once]',
+            '[at D: way out = Drain]',
+            '[dungeon: Attic]',
+            '# # #',
+            '# U #',
+            '[end]',
+            '[at U: way out = Ladder]',
+            '# One',
+            '[walk: Cellar from S facing east]',
+            'Out.',
+            '# Scene: Rats',
+            'Rats.',
+        ].join('\n'))
+
+        expect(indexTab.warnings.value.map(warning => [warning.kindLabel, warning.name.name, warning.text])).toEqual([
+            ['Dungeon', 'Attic', messagesIn('en').index.warning.dungeonNeverWalked],
+        ])
+        const [cellar, attic] = entriesOf(indexTab, 'dungeon')
+
+        expect([cellar?.name.name, cellar?.homeText, cellar?.summaryText]).toEqual(['Cellar', '1 place', 'walked'])
+        expect(attic?.summaryText).toBe('used nowhere')
+        indexTab.toggle(required(cellar).name)
+        const [opening] = entriesOf(indexTab, 'dungeon')
+
+        expect(opening?.details?.marks).toEqual([{ letter: 'R', text: 'play Rats, once' }, { letter: 'D', text: 'way out = Drain' }])
+        const decision = entriesOf(indexTab, 'decision').find(entry => entry.name.name === 'Cellar')
+
+        expect(decision?.homeText).toBe('made by its dungeon')
+        indexTab.toggle(required(decision).name)
+        const given = entriesOf(indexTab, 'decision').find(entry => entry.name.name === 'Cellar')?.details?.useGroups[0]?.uses[0]
+
+        expect(given?.roleText).toBe('given Drain by mark D')
+        indexTab.openPlace(required(given))
+        expect(opened).toHaveLength(1)
     })
 })

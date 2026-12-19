@@ -1,45 +1,36 @@
 import {
     describeCondition,
+    dungeonsOf,
     type ChapterDocument,
     type ProjectDocument,
     type StoredNode,
     type StoredPage,
+    type StoredWalk,
     type StoryWords,
 } from '@cyberdeck/core'
 import { documentTitle, type DocumentTitleWords } from './storyboard/documentTitle'
+import {
+    COLUMN_GAP,
+    forked,
+    LINE_HEIGHT,
+    PADDING,
+    shifted,
+    shortText,
+    single,
+    stack,
+    type Block,
+    type GraphBox,
+    type GraphEdge,
+} from './graphBlocks'
+
+export type { GraphBox, GraphBoxKind, GraphEdge } from './graphBlocks'
 
 /**
  * The whole story as a map, laid out by itself: chapters one under the other, each block forking into
  * its branches side by side and joining again under them, loops as frames with their way back, endings
- * where routes stop, scenes in a column apart, linked to each play that calls them.
+ * where routes stop, walks forking into their ways out, scenes in a column apart, linked to each play and walk that
+ * plays them.
  */
-
-export type GraphBoxKind = 'chapter' | 'scene' | 'pages' | 'choice' | 'fork' | 'branch' | 'loop' | 'ending' | 'play' | 'break' | 'join'
-
-export interface GraphBox {
-    id: string
-    kind: GraphBoxKind
-    x: number
-    y: number
-    width: number
-    height: number
-    label: string
-    lines: string[]
-    /** What a click opens: the document, and the node in it (null for the document itself). */
-    documentId: string
-    nodeId: string | null
-    /** For a fork's branch: the block and the branch, which may be moved. */
-    conditionId?: string
-    branchId?: string
-    /** For a branch: whether it is the block's [else], which stays last. */
-    isElse?: boolean
-}
-
-export interface GraphEdge {
-    /** Points of a line drawn through them, in order. */
-    points: { x: number; y: number }[]
-    kind: 'flow' | 'back' | 'play'
-}
 
 export interface StoryGraph {
     boxes: GraphBox[]
@@ -55,13 +46,10 @@ export interface GraphWords extends Pick<StoryWords, 'untitledChapter' | 'scene'
     elseIf: (condition: string) => string
     ifCondition: (condition: string) => string
     choice: (decision: string) => string
+    walk: (dungeon: string) => string
+    wayOut: (value: string) => string
 }
 
-const BOX_WIDTH = 240
-const LINE_HEIGHT = 18
-const GAP = 26
-const COLUMN_GAP = 34
-const PADDING = 16
 const MAXIMUM_OPTIONS_SHOWN = 4
 /** From a box's left side to its text, and from its top to its label's baseline. */
 const TEXT_INSET = 12
@@ -89,69 +77,6 @@ export function boxTexts(box: Pick<GraphBox, 'x' | 'y' | 'label' | 'lines'>): { 
         lines: box.lines.map((text, lineIndex) => ({ text, x: left, y: labelY + LINE_HEIGHT * (lineIndex + 1) })),
     }
 }
-
-/** A part of the map laid out at its own origin: where flows come in at its top and leave at its bottom. */
-interface Block {
-    width: number
-    height: number
-    boxes: GraphBox[]
-    edges: GraphEdge[]
-    /** The x of the flow in and out, relative to the block. */
-    centre: number
-    /** Whether every way through ends inside: nothing goes on under it. */
-    stops: boolean
-    /** Plays inside, for the lines to their scenes. */
-    plays: { boxId: string; sceneId: string }[]
-}
-
-function shifted(block: Block, dx: number, dy: number): Block {
-    return {
-        ...block,
-        boxes: block.boxes.map(box => ({ ...box, x: box.x + dx, y: box.y + dy })),
-        edges: block.edges.map(edge => ({ ...edge, points: edge.points.map(point => ({ x: point.x + dx, y: point.y + dy })) })),
-    }
-}
-
-function single(box: Omit<GraphBox, 'x' | 'y' | 'width' | 'height'> & { height?: number }, stops = false): Block {
-    const height = box.height ?? PADDING + LINE_HEIGHT * (1 + box.lines.length)
-
-    return {
-        width: BOX_WIDTH,
-        height,
-        boxes: [{ ...box, x: 0, y: 0, width: BOX_WIDTH, height }],
-        edges: [],
-        centre: BOX_WIDTH / 2,
-        stops,
-        plays: [],
-    }
-}
-
-/** Blocks one under the other, centred, the flow drawn from each to the next unless one stops it. */
-function stack(blocks: readonly Block[]): Block {
-    const width = Math.max(BOX_WIDTH, ...blocks.map(block => block.width))
-    const centre = width / 2
-    const result: Block = { width, height: 0, boxes: [], edges: [], centre, stops: false, plays: [] }
-    let previousBottom: number | null = null
-
-    for (const block of blocks) {
-        const placed = shifted(block, centre - block.centre, result.height)
-
-        if (previousBottom !== null && !result.stops) {
-            result.edges.push({ kind: 'flow', points: [{ x: centre, y: previousBottom }, { x: centre, y: result.height }] })
-        }
-        result.boxes.push(...placed.boxes)
-        result.edges.push(...placed.edges)
-        result.plays.push(...placed.plays)
-        result.height += block.height
-        previousBottom = result.height
-        result.height += GAP
-        result.stops ||= block.stops
-    }
-    result.height = Math.max(0, result.height - GAP)
-    return result
-}
-
-const shortText = (text: string, length = 34) => text.length > length ? `${text.slice(0, length - 1)}…` : text
 
 /** What every part of the layout reads: the project, its names found by identifier, and the words to show. */
 interface Layout {
@@ -302,6 +227,10 @@ function layoutNodes(nodes: readonly StoredNode[], documentId: string, layout: L
                 blocks.push(layoutCondition(node, documentId, layout))
                 break
             }
+            case 'walk':
+                flushRun()
+                blocks.push(layoutWalk(node, documentId, layout))
+                break
         }
     }
     flushRun()
@@ -338,68 +267,33 @@ function layoutCondition(node: Extract<StoredNode, { type: 'condition' }>, docum
 
         return branch.nodes.length === 0 ? title : stack([title, body])
     })
-    const lanesWidth =
-        lanes.reduce((total, lane) => total + lane.width, 0) + COLUMN_GAP * Math.max(0, lanes.length - 1) + (hasElse ? 0 : COLUMN_GAP)
-    const width = Math.max(BOX_WIDTH, lanesWidth)
-    const centre = width / 2
-    const lanesTop = head.height + GAP
-    const lanesHeight = Math.max(0, ...lanes.map(lane => lane.height))
-    const joinY = lanesTop + lanesHeight + GAP
-    const result: Block = { width, height: joinY, boxes: [], edges: [], centre, stops: false, plays: [] }
-    const placedHead = shifted(head, centre - head.centre, 0)
 
-    result.boxes.push(...placedHead.boxes)
-    let laneLeft = (width - lanesWidth) / 2
+    return forked(head, lanes, hasElse)
+}
 
-    for (const lane of lanes) {
-        const placed = shifted(lane, laneLeft, lanesTop)
-        const laneCentre = laneLeft + lane.centre
+/**
+ * A walk: its box, linked to the scenes its dungeon's marks play, forking into its ways out, the story going on
+ * under them once the party leaves by one.
+ */
+function layoutWalk(node: StoredWalk, documentId: string, layout: Layout): Block {
+    const { project, words } = layout
+    const dungeon = dungeonsOf(project).find(candidate => candidate.id === node.dungeonId)
+    const id = `${documentId}/${node.id}`
+    const head = single({ id, kind: 'walk', label: shortText(words.walk(dungeon?.name ?? '?')), lines: [], documentId, nodeId: node.id })
+    const sceneIds = new Set((dungeon?.marks ?? []).flatMap(mark => mark.sceneId ?? []))
+    const wayOutIds = new Set((dungeon?.marks ?? []).flatMap(mark => mark.wayOutValueId ?? []))
+    const values = project.decisions.find(decision => decision.id === dungeon?.decisionId)?.values ?? []
+    const lanes = [...wayOutIds].map(valueId => single({
+        id: `${id}/${valueId}`,
+        kind: 'wayOut',
+        label: shortText(words.wayOut(values.find(value => value.id === valueId)?.name ?? '?'), 36),
+        lines: [],
+        documentId,
+        nodeId: node.id,
+    }))
+    const block = lanes.length === 0 ? head : forked(head, lanes, true)
 
-        result.boxes.push(...placed.boxes)
-        result.edges.push(...placed.edges)
-        result.plays.push(...placed.plays)
-        result.edges.push({
-            kind: 'flow',
-            points: [
-                { x: centre, y: head.height },
-                { x: centre, y: head.height + GAP / 2 },
-                { x: laneCentre, y: head.height + GAP / 2 },
-                { x: laneCentre, y: lanesTop },
-            ],
-        })
-
-        if (!lane.stops) {
-            result.edges.push({
-                kind: 'flow',
-                points: [
-                    { x: laneCentre, y: lanesTop + lane.height },
-                    { x: laneCentre, y: joinY - GAP / 2 },
-                    { x: centre, y: joinY - GAP / 2 },
-                    { x: centre, y: joinY },
-                ],
-            })
-        }
-        laneLeft += lane.width + COLUMN_GAP
-    }
-
-    // Without an [else], the story may pass the block by: a way round it, on its right.
-    if (!hasElse) {
-        const bypass = laneLeft - COLUMN_GAP / 2
-
-        result.edges.push({
-            kind: 'flow',
-            points: [
-                { x: centre, y: head.height },
-                { x: centre, y: head.height + GAP / 2 },
-                { x: bypass, y: head.height + GAP / 2 },
-                { x: bypass, y: joinY - GAP / 2 },
-                { x: centre, y: joinY - GAP / 2 },
-                { x: centre, y: joinY },
-            ],
-        })
-    }
-    result.stops = hasElse && lanes.every(lane => lane.stops)
-    return result
+    return { ...block, plays: [...sceneIds].map(sceneId => ({ boxId: id, sceneId })) }
 }
 
 /** The map of the story: its chapters in playing order on the left, its scenes in a column on the right. */
@@ -437,7 +331,9 @@ export function layOutStoryGraph(
         const to = boxesById.get(play.sceneId)
 
         if (from !== undefined && to !== undefined) {
-            from.label = `▷ ${to.label}`
+            if (from.kind === 'play') {
+                from.label = `▷ ${to.label}`
+            }
             edges.push({ kind: 'play', points: [{ x: from.x + from.width, y: from.y + from.height / 2 }, { x: to.x, y: to.y + to.height / 2 }] })
         }
     }

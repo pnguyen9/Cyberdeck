@@ -1,4 +1,12 @@
-import { describeCondition, flattenStoredNodes, languageNameOrCode, languagesOf, playsOf, type ChapterDocument } from '@cyberdeck/core'
+import {
+    describeCondition,
+    dungeonsPlaying,
+    flattenStoredNodes,
+    languageNameOrCode,
+    languagesOf,
+    playsOf,
+    type ChapterDocument,
+} from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { listText } from '@cyberdeck/stage/listText'
 import { computed } from 'vue'
@@ -8,7 +16,7 @@ import type { Messages } from '../../i18n/messages'
 export interface StoryCardsDependencies extends Pick<ProjectModel, 'project' | 'chapters' | 'scenes' | 'documents' | 'language'> {
     locale: () => Locale
     messages: () => Pick<Messages['storyLevel'], 'notWrittenIn' | 'playedNowhere' | 'playedBy'>
-    common: () => Pick<Messages['common'], 'untitledChapter' | 'pageCount'>
+    common: () => Pick<Messages['common'], 'untitledChapter' | 'pageCount' | 'dungeonLabel'>
 }
 
 /** A chapter's card, in its route. `number` counts from 1, in playing order. */
@@ -93,8 +101,10 @@ export function useStoryCards(dependencies: StoryCardsDependencies) {
 
     /** The titles of the chapters and scenes playing a scene. */
     const playersOf = (scene: ChapterDocument) => playsOf(documents.value, scene.id).map(titleOf)
+    /** The names of the dungeons whose marks play a scene. */
+    const dungeonsPlayingOf = (scene: ChapterDocument) => dungeonsPlaying(project.value, scene.id).map(dungeon => dungeon.name)
     const sceneCards = computed((): SceneCard[] => scenes.value.map(scene => {
-        const playedBy = playersOf(scene)
+        const playedBy = [...playersOf(scene), ...dungeonsPlayingOf(scene).map(name => common().dungeonLabel({ name }))]
         const note = isHollow(scene)
             ? messages().notWrittenIn({ language: languageShown.value })
             : playedBy.length === 0 ? messages().playedNowhere : messages().playedBy({ titles: listText(playedBy, locale()) })
@@ -102,7 +112,7 @@ export function useStoryCards(dependencies: StoryCardsDependencies) {
         return { scene, note }
     }))
 
-    return { languageShown, everyLanguage, titleOf, pageCountOf, routes, playersOf, sceneCards }
+    return { languageShown, everyLanguage, titleOf, pageCountOf, routes, playersOf, dungeonsPlayingOf, sceneCards }
 }
 
 export type StoryCards = ReturnType<typeof useStoryCards>

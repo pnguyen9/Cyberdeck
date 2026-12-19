@@ -133,4 +133,29 @@ describe('cast tab', () => {
         await castTab.setDrawnFacing(marieId, 'viewer')
         expect(castTab.characters.value.map(character => [character.framing, character.drawnFacing])).toEqual([['project', 'viewer']])
     })
+
+    it('lists the views each dungeon is drawn with, where each is seen from, as backgrounds too', async () => {
+        const { castTab } = await castTabOver([
+            '[dungeon: Cellar]',
+            '# # # #',
+            '# S . #',
+            '# # # #',
+            '[end]',
+            '[view: Cellar 2,2 facing east = cellar-corridor]',
+            '[dungeon: Attic]',
+            '# # #',
+            '# S #',
+            '# # #',
+            '[end]',
+            '# One',
+            '[walk: Cellar from S facing east]',
+        ].join('\n'))
+
+        expect(castTab.dungeons.value.map(dungeon => [dungeon.name, dungeon.pictures.map(picture => [picture.name, picture.placeText, picture.fileStatus])]))
+            .toEqual([['Cellar', [['cellar-corridor', 'View from 2,2, facing east', 'missing']]]])
+        expect(castTab.sections.value.dungeons).toEqual({ count: 1, missingText: '1 without a file' })
+        expect(castTab.backgrounds.value.map(entry => entry.name)).toEqual(['cellar-corridor'])
+        expect(castTab.unusedKept.value).toEqual([])
+    })
 })
+
