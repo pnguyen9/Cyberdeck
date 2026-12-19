@@ -4299,3 +4299,11 @@ One line per task, added in the task's own commit.
   each move; a timed choice's clock paused while held. Cellar sample (10 samples, after Battle) in game mode,
   check `walk`. README Vocabulary "Dungeons" and rows, CHANGELOG. Left: the caption may keep the last move's
   outcome after a mark's scene; the check does not try Save/Load at a walk or a page reload.
+- Crawler task 9, Cyberdeck, done (2026-12-20, 4e3387d + 044b9c8): the storyboard shows a walk as a card with a
+  reactive SVG map (marks as letters, ways out lime, doors amber, start outlined); the Graph's "Walk: Cellar" box
+  forks per way out and links the scenes its marks play (`graphBlocks.ts` split out); Cast & files lists drawn views
+  per dungeon (`dungeonPictures` in core `format/dungeons.ts`, the place task 7's wall pieces join); the Index lists
+  dungeons and marks; unused-name clean-up keeps a dungeon's decision (it deleted it before), its ways out, what
+  marks test and its pictures; removing a scene a mark plays is reported; a dungeon nobody walks is noted. Deleting
+  a dungeon's lines does not remove it, as lists. Check `storyboard-dungeon`. Left: the preview's path finder does
+  not count marks' conditions (`findPath`'s `testedIdsOf`).
