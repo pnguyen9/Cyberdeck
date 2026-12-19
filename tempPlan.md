@@ -1742,6 +1742,21 @@ maintainer's answers:
   too (pieces `far left 1–4`, right mirrored, sketch fallback, slot in `wallView.ts`), so a 3 × 3 room shows its
   side walls rather than the backdrop. The Candlewick Undercroft has a room to show it.
 
+- **RPG menus** (asked 2026-12-20, after looking at SNES card crawlers): three additions, built after task 11 and
+  before the sample is final.
+  - **Foes row:** `[foes: Rat, Rat, Bat]` / `[foes: none]`, cards with names like the party row, along the top of the
+    framed view or stage; the same character twice is lettered (Rat A, Rat B); gauges `on Rat A`, aimed effects,
+    frames and overlays work on them; screen readers hear the foes present; a foe taken away leaves the row.
+  - **Targets and cancel:** `[choice: Target on foes]` (and `on party`): the options are the cards themselves,
+    arrows move a highlight across them, Enter or a tap picks; options still filtered by `[if]`. An option marked
+    `[cancel]` (`> Back = Back [cancel]`) is pressed by Escape, right-click or a two-finger tap and shown as a small
+    Back button; it is a choice, so it works in game mode. Action then target is a loop the cancel goes back round.
+  - **Camp menu during a walk:** `[walk: Undercroft from S facing north, menu Camp]`: a Menu button beside the pad
+    (and a key) plays the scene Camp, then the walk resumes where it was; the author's Camp offers Party, Items,
+    Spells as choices (items from a list through `[if]` options or a grid). The Journal already shows counters and
+    bags at any time, read-only.
+  The sample's fights then use all three.
+
 Order: the design's tasks 1 (buttons that stay), then 3 → 13 one after the other, each committed and checked before
 the next (task 2 done as "Remember the option I picked").
 
