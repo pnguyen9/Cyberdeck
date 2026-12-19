@@ -19,9 +19,8 @@
   (a walk's, a street's, the compass, the log's entries for codes and walks) follow the story's
   language, as « Fin. » does, so that switching the interface to another language mid-game changes
   the menus only. The player's drawing of a building with no picture writes its value's words in
-  the story's language. Under the language menu of a game's settings, Datajack says the story stays
-  in its language until a new game (or, outside `[game mode]`, a loaded save, resumed at the start
-  of its chapter), in the language its card sets under **Play in**.
+  the story's language. Under the language menu of a game's settings, Datajack says the menus change
+  at once and the story stays in its language until a new game.
 - In a dungeon too dark to see (`seeing {Candle} squares` with the candle below 1), the map marks
   only the squares the party stands on, as the dark view shows nothing: a turn revealed the square
   ahead on the map. Back from a scene that lights the candle, the map marks at once what the view shows.
@@ -34,14 +33,16 @@
 ### Samples
 - **The Candlewick Undercroft**: the chandlery and the Lantern inn show their own rooms inside,
   back to the lane on the way out; the opening names Wren as Hesper's apprentice; in a fight, Bryn's
-  moves offer her strike first, like everyone's; her guard goes up before anyone moves, where it came after
-  quicker foes; stairs up right behind the deep vaults' arrival, as in the undercroft, and steps up or down
-  standing in every way out; the experience bar starts empty at each level and stays full at level 5.
-  Looking around at camp keeps the camp open, Go on leaving it.
-- **The Candlewick Undercroft**: a shared level (1 to 5) from the foes' experience, wax pennies they leave, salve
-  sold by Hesper, Maud's smithy on the lane selling two better weapons and armours per member, put on at camp; a
-  harder Moth Mother, striking twice a round; the victory, inn and fall tunes played once, cut by the next music;
-  the rat's tail drawn whole.
+  moves offer her strike first, like everyone's; her turn, and with it her guard's line, now comes
+  first in the round, so that the line reads in the order things happen: her guard always protected
+  from the moment she picked it. Stairs up right behind the deep vaults' arrival, as in the
+  undercroft, and steps up or down standing in every way out. Looking around at camp keeps the camp
+  open, Go on leaving it.
+- **The Candlewick Undercroft**: a shared level (1 to 5) from the foes' experience, the experience
+  bar filling anew at each level and full at level 5; wax pennies they leave, salve sold by Hesper,
+  Maud's smithy on the lane selling two better weapons and armours per member, put on at camp; a
+  harder Moth Mother, striking twice a round; the victory, inn and fall tunes played once, cut by
+  the next music; the rat's tail drawn whole.
 
 ## 3.13.0 — 2026-12-19
 
