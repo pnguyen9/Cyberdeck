@@ -442,7 +442,7 @@ Tu passes dix minutes à soulever des bacs et à remettre de l’eau. Personne n
 — {Hero} : Le canard, c’est ma plus grande fierté.
 Il te tend une bande de papier et un crayon.
 [if: Wish is Week]
-Tu écris « une belle semaine » et l’attaches à une branche. On dirait qu’il est déjà exaucé.
+Tu écris « une belle semaine » et l’attaches à une branche. On dirait que ce vœu est déjà exaucé.
 [else if: Wish is Folding]
 Tu écris « mieux plier » et l’attaches à côté d’une grue qui a l’air étrangement experte.
 [else if: Wish is Secret]
@@ -848,7 +848,7 @@ Tu lui retires doucement le pinceau et poses une veste sur elle. À son réveil,
 [place: Confiserie Hayashi]
 [sound: chime]
 [if: HayashiBond is 0]
-La confiserie Hayashi se tient au coin de la rue depuis plus longtemps que tout le monde ne s’en souvient : des étagères en bois, des bocaux de bonbons en verre, et un calendrier d’il y a des années encore accroché près de la caisse.
+La confiserie Hayashi se tient au coin de la rue depuis aussi loin qu’on s’en souvienne : des étagères en bois, des bocaux de bonbons en verre, et un calendrier d’il y a des années encore accroché près de la caisse.
 [enter: hayashi center normal]
 — Hayashi : Hmph. L’uniforme du lycée. Tu regardes ou tu achètes ?
 — {Hero} : Euh. Je regarde ?

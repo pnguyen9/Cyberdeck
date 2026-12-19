@@ -980,7 +980,7 @@
     "@tagText.controlDirectives.gauge": "What [gauge] does, beside it in the suggestions.",
     "tagText.controlDirectives.gauge": "shows a counter as a bar on the stage: HP / '{'MaxHP'}' top right = '{'Name'}'; HP none takes it away",
     "@tagText.controlDirectives.character": "What [character] does, beside it in the suggestions.",
-    "tagText.controlDirectives.character": "a character showing another’s pictures: card1 = card",
+    "tagText.controlDirectives.character": "a character showing another’s pictures: card1 = card; or its name in the text’s language: Moth as Teigne",
     "@tagText.controlDirectives.timeout": "What [timeout] does, beside it in the suggestions.",
     "tagText.controlDirectives.timeout": "on an option: taken when the time of the choice runs out",
     "@tagText.controlDirectives.decision-multi-lasting": "What [decision multi lasting] does, beside it in the suggestions.",

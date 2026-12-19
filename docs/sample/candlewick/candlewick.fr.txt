@@ -155,7 +155,7 @@ Une caisse scellée à la cire rouge, la marque des chandeliers imprimée dessus
 Garran glisse deux pots dans sa trousse, pour la prochaine fois que vous reprendrez votre souffle.
 
 # Scene: Old carving
-Des mots sont gravés dans le mur, en vieilles lettres carrées : « Ce que nous faisons donne la lumière, et raccourcit à la tâche. » La marque des chandeliers est taillée dessous.
+Des mots sont gravés dans le mur, en vieilles lettres carrées : « Ce que nous faisons donne de la lumière, et raccourcit à la tâche. » La marque des chandeliers est taillée dessous.
 
 # Scene: Silk cocoon
 Au bout du passage pend un paquet de soie grise de la taille d’un homme. Une bouilloire cabossée gît dessous, près d’une longue perche d’allumeur de réverbères. Le paquet remue.
@@ -710,7 +710,7 @@ La Mère-Teigne frappe {Target name} d’une aile large comme une voile : {Dama
 [end]
 [if: Poisoned > 0]
 [play: Party layers]
-La poussière brûle dans la gorge des empoisonnés : 1 PV en moins chacun. La trousse de Garran peut l’arrêter.
+La poussière brûle dans la gorge des empoisonnés : 1 PV en moins chacun. La trousse de Garran peut arrêter le poison.
 [play: Check fight]
 [end]
 
@@ -722,7 +722,7 @@ Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Wren a {Wr
 [end]
 [loop]
 [choice: Camp]
-> Passer l’équipe en revue = Party
+> Passer le groupe en revue = Party
 > Partager un pot d’onguent (encore {Salve}) = Salve [if: Salve > 0]
 > Regarder autour de soi = Look
 > Repartir = On [cancel]
@@ -732,7 +732,7 @@ Vous posez la lanterne et vous arrêtez pour reprendre votre souffle. Wren a {Wr
 [if: Camp is Party]
 [check party]
 [else if: Camp is Look]
-[observe: otherwise "Rien ici, que de la poussière et de la vieille cire."]
+[observe: otherwise « Rien ici que de la poussière et de la vieille cire. »]
 [break]
 [else]
 [add: Salve -1]

@@ -531,7 +531,7 @@ export const messages: Messages = {
             ask: "asks the player for a name, which {Name} then shows",
             "ask-number": "asks the player for a number, kept by a counter: Bet = 10, from 1 to {Money}",
             gauge: "shows a counter as a bar on the stage: HP / {MaxHP} top right = {Name}; HP none takes it away",
-            character: "a character showing another’s pictures: card1 = card",
+            character: "a character showing another’s pictures: card1 = card; or its name in the text’s language: Moth as Teigne",
             timeout: "on an option: taken when the time of the choice runs out",
             "decision-multi-lasting": "a decision of several values the profile keeps from one playthrough to the next",
             "ask-code": "asks the player for a word to find; the decision then holds right or wrong: Riddle = an echo | echo",
