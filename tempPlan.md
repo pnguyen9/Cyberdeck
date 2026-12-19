@@ -4347,3 +4347,8 @@ One line per task, added in the task's own commit.
   (right mirrored), drawn only where the lane beside the party's is open up to them, so corridors are unchanged
   (pinned by `roomView.test.ts`); the sketch draws them too. The Cellar has a 3 × 3 room (entered at 3,7); the walk
   check views it from its centre. `sample_sounds.py` encodes bit-exact, so sample sounds are byte-stable.
+- Party row placement done (2026-12-20, 203e83c, the maintainer's call pending, on the decision list): under the
+  framed view in a walk or street (the view shrinks), along the bottom edge in scenes (text box and menus move up),
+  `[party: Bryn, Ash, Wren at the top]` along the top edge (`partyAtTop`, kept by saves); smaller cards (picture
+  beside name and gauges). Check `party-row` at 100 %, 150 % and 390×844. Left: at 150 % in a walk "HP" squeezes to
+  "H"; no completion for `at the top`; in a walk the framed view overlaps the top-right gauge's first letter.
