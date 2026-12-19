@@ -4319,3 +4319,10 @@ One line per task, added in the task's own commit.
   `FramedView`'s `beside` slot (`invalidMapCorner`); core `mapSquares`, a `party` hand change; the preview's State
   panel moves the party. Task 5's leftovers fixed: the caption clears after a mark's scene; `walk` check tries Back,
   Save and Load at a game-mode walk and reloads mid-walk. Locked doors keep their lock on the map until opened.
+- Crawler task 7, composed views, done (2026-12-20, 4b49847, 76275e0, 78b6686, d005728): `[dungeon: Cellar, walls
+  of stone, seeing 2 squares, map top right]` (one phrase reader, `DUNGEON_PHRASES`; sight 1–5 or `seeing {Candle}
+  squares`, 0 too dark); wall sets as a character's pictures `stone-<piece>.png` (`front 1–5`, `front left 1–5`,
+  `front far left 2–5`, `left 0–4`, `door …`, `backdrop`; right mirrored unless drawn; `core/format/wallSets.ts`),
+  missing pieces drawn as brown stone; `[at B: show barrel]` pictures standing in squares, scaled by distance;
+  `[view]` with a file replaces the composition. Bronze frame for walk and street; the game-mode notice below the
+  view. Seen squares follow sight. Cast & files lists pieces. Left: completion for `walls of`, `seeing`, `show`.
