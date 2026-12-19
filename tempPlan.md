@@ -1785,6 +1785,9 @@ maintainer's answers:
     existing value-picture rule;
   - buttons stay across a move choice followed by a target choice;
   - seen squares use the sight after the step's every-step changes; the page-cut width table knows `\u00a0`.
+  - **A place heading for any scene** (asked 2026-12-20): `[place: School rooftop]` / `[place: none]` shows the same
+    heading at the top of the ordinary text box, kept by saves, translated as story text; a dungeon's `named` feeds
+    it during a walk; the compass stays walk-only and a little larger. Sakura Week names its scenes' places.
   The Candlewick then switches to the RPG menus (its agent listed where).
 
 - **French samples** (decided 2026-12-20): Sakura Week gets a French translation (`sakura-week.fr.txt`), and
