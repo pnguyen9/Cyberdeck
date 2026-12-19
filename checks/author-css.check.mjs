@@ -69,7 +69,7 @@ export default async function check(page, { url }) {
     page.check('a style glows', (await run('Nobody.'))?.[3], 'style-glow')
     page.check(
         "the player's own buttons keep their looks",
-        await page.evaluate(`getComputedStyle(document.querySelector('.viewport .quick-button')).color`),
+        await page.evaluate(`getComputedStyle(document.querySelector('.viewport .quick-button:enabled')).color`),
         'rgb(158, 234, 255)',
     )
     await page.screenshot('preview')
