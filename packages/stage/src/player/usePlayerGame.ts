@@ -16,7 +16,7 @@ import { usePlayerScreen } from './usePlayerScreen'
 import { usePlayerSession, type SessionParts } from './usePlayerSession'
 import { useProgress } from './useProgress'
 import { useSaves } from './useSaves'
-import { useRememberedOption } from './useRememberedOption'
+import { useOptionPicking } from './useOptionPicking'
 import { useCardTargets } from './useCardTargets'
 import { usePlaceHeading } from './usePlaceHeading'
 import { cardIdentity, partyPlace } from './partyCards'
@@ -239,27 +239,12 @@ export function usePlayerGame(
         walkPlace: () => walkPlace.shown.value?.name ?? null,
         messages: () => storyMessages.value.player,
     })
-    const rememberedOption = useRememberedOption({ isOn: () => settings.value.rememberOption })
-
-    /** An option the player picked, by a click, a tap, a key or going into a building: its place is remembered, and the story goes on. */
-    function chooseOption(optionId: string) {
-        const shownChoice = playback.choice.value
-
-        if (shownChoice !== null) {
-            rememberedOption.remember(shownChoice, optionId)
-        }
-        playback.choose(optionId)
-    }
-
-    /** Escape, the right button or a two-finger tap at a choice with an option that backs out: that option, unless the choice is held. */
-    function cancelChoice() {
-        const cancelling = playback.choice.value?.options.find(option => option.cancel === true)
-
-        if (cancelling !== undefined && !playback.isChoiceHeld.value) {
-            chooseOption(cancelling.id)
-        }
-    }
-
+    const { rememberedOption, chooseOption, cancelChoice } = useOptionPicking({
+        choice: () => playback.choice.value,
+        isHeld: () => playback.isChoiceHeld.value,
+        choose: playback.choose,
+        isRemembering: () => settings.value.rememberOption,
+    })
     const cardTargets = useCardTargets({
         choice: () => playback.choice.value,
         cards: row => {
