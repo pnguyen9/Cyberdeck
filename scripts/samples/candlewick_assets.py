@@ -11,9 +11,9 @@ The party are three cards: Wren, Bryn and Ilse, each a portrait (`wren.svg`), st
 knocked down (`wren-down.svg`). The foes breathe, flap and hover in a loop, SVG animations a browser plays in any
 picture (`rat.svg`, `moth.svg`, `mother.svg`), and lunge in their `attack` pose. A bronze card frame goes around a
 foe (`border.svg`), a gold one around the member picking a move (`chosen.svg`); a ward shimmers over the party
-(`ward.svg`) and a haze of moth dust over the poisoned (`haze.svg`). The sounds: a footstep for every step, a
-strike, the candle's flare, the shield raised and the chime of Ilse's remedies. The music, a piece per place and
-moment, is scored in `candlewick_music.py`.
+(`ward.svg`) and a haze of moth dust over the poisoned (`haze.svg`). The sounds: a strike, the candle's flare, the
+shield raised and the chime of Ilse's remedies; the steps are silent. The music, a piece per place and moment, is
+scored in `candlewick_music.py`.
 """
 import sys
 import zipfile
@@ -264,11 +264,9 @@ def haze():
 
 
 def sounds():
-    """A boot on old brick, a blade striking home, the candle's flare, a shield raised, and the chime of a remedy."""
+    """A blade striking home, the candle's flare, a shield raised, and the chime of a remedy."""
     generator = numpy.random.default_rng(23)
-    heel = sequence([(0, tone(80, 0.12, 0.03, (1, 0.4))), (0, noise(0.08, 100, 900, 0.02, generator))])
     return {
-        'footstep.ogg': ogg_bytes('footstep', sequence([(0, heel), (0.07, 0.5 * noise(0.12, 700, 3200, 0.04, generator))]), 0.45),
         'strike.ogg': ogg_bytes('strike', sequence([(0, noise(0.18, 1500, 7000, 0.05, generator)), (0.05, tone(160, 0.25, 0.06, (1, 0.5, 0.2)))]), 0.6),
         'flare.ogg': ogg_bytes('flare', sequence([(0, noise(0.6, 300, 2500, 0.25, generator, attack=0.08)), (0, 0.4 * glide(300, 900, 0.5, 0.25))]), 0.55),
         'guard.ogg': ogg_bytes('guard', sequence([(0, tone(420, 0.6, 0.2, (1, 0.6, 0.4, 0.2))), (0, noise(0.06, 2000, 8000, 0.02, generator))]), 0.5),

@@ -255,7 +255,8 @@
 - **The Candlewick's music**, original and in the manner of the 16-bit role-playing games: a cheerful
   town theme for the lane, a curious loop for the undercroft and a tenser one for the deep, a driving
   fight theme, a bigger one for the Moth Mother, and short pieces for a won fight, a night at the inn
-  and a fallen party. The **Cellar** walks to a short loop of its own, its steps silent. Each tune is
+  and a fallen party; its steps are silent. The **Cellar** walks to a short loop of its own, its steps
+  silent too. Each tune is
   written bar by bar as a score (`scripts/samples/candlewick_music.py`) and played by
   `scripts/samples/sample_music.py`: a pulse lead with a little vibrato, a counter-melody, a pad, a
   triangle bass and noise drums, with an echo and a small room, its loops joining without a gap.
