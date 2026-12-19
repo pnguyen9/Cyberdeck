@@ -195,13 +195,15 @@ export class StoryRuntime {
 
     /**
      * Changes a value by hand, as an author testing the story may. The value may be a decision, a
-     * counter or a name given. It may also be what the profile remembers or the endings it has seen,
+     * counter, a name given or where the party of the walk shown stands. It may also be what the profile remembers or the endings it has seen,
      * which no single playthrough could give. The page shown stays as it is, and what follows reads
      * the new value.
      */
     change(change: HeldChange) {
         if (change.type === 'memory' || change.type === 'ending') {
             this.profile.change(change)
+        } else if (change.type === 'party') {
+            this.walks.place(change)
         } else {
             this.currentSnapshot = withHeldChange(this.currentSnapshot, change, this.values, this.clockCounters)
         }

@@ -20,6 +20,7 @@ import QuickMenu from './QuickMenu.vue'
 import AskForm from './AskForm.vue'
 import StreetView from './StreetView.vue'
 import WalkView from './WalkView.vue'
+import DungeonMapPanel from './DungeonMapPanel.vue'
 import EndScreen from './EndScreen.vue'
 import VideoScreen from './VideoScreen.vue'
 import TitleCard from './TitleCard.vue'
@@ -76,6 +77,7 @@ const { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler,
 const { messages, panels, notice, endingsLine } = game
 const { shownScenes: walkScenes, motion: walkMotion, isMoving: isWalkMoving, caption: walkCaption } = game.walk
 const { shownScenes: streetScenes, motion: streetMotion, isMoving: isStreetMoving, caption: streetCaption } = game.street
+const { full: dungeonMap, corner: cornerMap, summary: dungeonMapSummary } = game.dungeonMap
 const { catalog, remembered } = game.session
 const { openPanel, isStateShown } = panels
 const {
@@ -91,7 +93,7 @@ const { slotSummaries, saveFile } = game.saves
 const { isConfirmingNewGame, isToBeContinued } = controls.newGameQuestion
 const { menuFolding } = controls
 const { isMenuFolded, running } = menuFolding
-const { bindings, isMapOffered, isJournalOffered, backlogLines, gestures, settingsScope, selectedOptionIndex } = controls
+const { bindings, isMapOffered, isRoutesMapOffered, isJournalOffered, backlogLines, gestures, settingsScope, selectedOptionIndex } = controls
 const { isFullscreen } = fullscreen
 const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea } = layout
 const {
@@ -246,6 +248,7 @@ const {
                 :motion="walkMotion"
                 :is-moving="isWalkMoving"
                 :caption="walkCaption"
+                :corner-map="cornerMap"
                 @press="game.walk.press"
             />
             <StreetView
@@ -341,6 +344,16 @@ const {
                 @scope="isOwn => emit('ownSettings', isOwn)"
                 @close="panels.close"
                 @toggle-fullscreen="fullscreen.toggleFullscreen"
+            />
+            <DungeonMapPanel
+                v-if="openPanel === 'map' && dungeonMap !== null"
+                :drawing="dungeonMap"
+                :summary="dungeonMapSummary"
+                :is-routes-map-offered="isRoutesMapOffered"
+                :shows-keys="settings.showKeys"
+                :press-key="game.dungeonMap.pressKey"
+                @close="panels.close"
+                @routes="controls.openRoutesMap"
             />
             <SaveLoadPanel
                 v-if="openPanel === 'save' || openPanel === 'load'"

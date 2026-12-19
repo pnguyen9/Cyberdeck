@@ -6,6 +6,7 @@ import {
     findPathTo,
     flattenStoredNodes,
     importText,
+    mapSquares,
     parseSave,
     playerFormatVersion,
     stateFromSave,
@@ -210,6 +211,54 @@ describe('walking a dungeon', () => {
         expect([index(2, 2), index(5, 2), index(2, 1), index(5, 3)].map(square => isSquareSeen(seen, square))).toEqual([true, true, true, true])
         expect([index(7, 2), index(2, 4)].map(square => isSquareSeen(seen, square))).toEqual([false, false])
         expect(isSquareSeen(withSquaresSeen('', [0, 13, 64]), 13)).toBe(true)
+    })
+})
+
+describe('the dungeon map', () => {
+    const mapOf = (runtime: StoryRuntime) => {
+        const step = runtime.snapshot.step
+        const party = step.type === 'walk' ? runtime.snapshot.dungeons?.[step.dungeon.id] : undefined
+
+        return step.type === 'walk' && party !== undefined ? mapSquares(step.dungeon, party) : []
+    }
+    const keyFound = (story: PlayableStory) => {
+        const key = required(story.project.decisions.find(decision => decision.name === 'Key'))
+
+        return { type: 'decision', decisionId: key.id, valueIds: [required(key.values[1]).id] } as const
+    }
+
+    it('draws only the squares seen, the rest left unseen', () => {
+        const [, row2 = [], row3 = [], row4 = []] = mapOf(walking())
+
+        expect(row2).toEqual(['unseen', 'floor', 'floor', 'floor', 'floor', 'unseen', 'unseen'])
+        expect(row3.slice(1, 5)).toEqual(['rock', 'rock', 'rock', 'rock'])
+        expect(row4.every(square => square === 'unseen')).toBe(true)
+    })
+
+    it('draws a door with a lock as locked until the party opens it, then open', () => {
+        const story = storyFromText(CELLAR)
+        const runtime = walking(story)
+
+        runtime.change({ type: 'party', square: { column: 6, row: 2 }, facing: 'south' })
+        expect(shown(runtime)).toBe('6,2 south')
+        expect(mapOf(runtime)[2]?.[5]).toBe('doorLocked')
+        runtime.change(keyFound(story))
+        expect(runtime.walk('forward')).toBe('opened')
+        expect(mapOf(runtime)[2]?.[5]).toBe('doorOpen')
+        expect(mapOf(runtime)[3]?.[5]).toBe('floor')
+    })
+
+    it('lets an author put the party on a floor square only, nothing playing there', () => {
+        const runtime = walking()
+
+        runtime.change({ type: 'party', square: { column: 4, row: 2 }, facing: 'west' })
+        expect(shown(runtime)).toBe('4,2 west')
+        runtime.change({ type: 'party', square: { column: 4, row: 3 }, facing: 'north' })
+        runtime.change({ type: 'party', square: { column: 6, row: 3 }, facing: 'north' })
+        expect(shown(runtime)).toBe('4,2 west')
+        runtime.change({ type: 'party', facing: 'south' })
+        runtime.change({ type: 'party', square: { column: 3, row: 2 } })
+        expect(shown(runtime)).toBe('3,2 south')
     })
 })
 

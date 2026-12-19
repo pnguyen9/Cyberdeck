@@ -72,7 +72,7 @@ function walkTheCellar(options: { lessMotion?: boolean } = {}) {
     const square = () => walk.walking.value?.party.square
     const facing = () => walk.walking.value?.party.facing
 
-    return { runtime, timers, walk, heard, square, facing }
+    return { runtime, snapshot, timers, walk, heard, square, facing }
 }
 
 describe('the walk presenter', () => {
@@ -191,6 +191,21 @@ describe('the walk presenter', () => {
         expect(runtime.snapshot.step.type).toBe('page')
         expect(square()).toBeUndefined()
         expect(timers.waitingCount()).toBe(0)
+    })
+
+    it('comes back from a mark’s scene with the message box empty', async () => {
+        const { walk, timers, runtime, snapshot, square } = walkTheCellar()
+
+        for (const command of ['forward', 'forward', 'forward', 'forward', 'turnRight'] as const) {
+            walk.press(command)
+            await timers.pass(MOTION_MILLISECONDS)
+        }
+        walk.press('forward')
+        expect(runtime.snapshot.step.type).toBe('page')
+        runtime.next()
+        snapshot.value = runtime.snapshot
+        expect(square()).toEqual({ column: 5, row: 3 })
+        expect(walk.caption.value).toBe('')
     })
 })
 

@@ -455,6 +455,7 @@ export type ImportProblemCode =
     | 'unclosedLoop'
     | 'endlessLoop'
     | 'invalidDungeon'
+    | 'invalidMapCorner'
     | 'unclosedDungeon'
     | 'duplicateDungeon'
     | 'emptyDungeon'
@@ -540,6 +541,8 @@ export interface DungeonDeclaration {
     marks: MarkSentence[]
     /** `[view: Undercroft 4,2 facing north = cellar-door]`, written anywhere after the map. */
     views: ViewSentence[]
+    /** `, map top right` after the name: where the corner map shows. */
+    mapCorner?: GaugePlace
 }
 
 /** `[view: Undercroft 4,2 facing north = cellar-door]`: the picture shown from a square, facing one way. */

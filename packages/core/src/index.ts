@@ -107,6 +107,7 @@ export {
     type WalkCommand,
     type WalkOutcome,
 } from './runtime/dungeonWalk'
+export { mapSquares, type MapSquare } from './runtime/dungeonMap'
 export type { LastingValues } from './runtime/profileValues'
 export type {
     ChoiceRecord,

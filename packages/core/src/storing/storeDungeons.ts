@@ -26,6 +26,7 @@ export function storeDungeons(
             rows: declaration.rows.map(row => row.squares),
             marks: declaration.marks.map(mark => storeMark(mark, storing, wayOut => storing.decisions.findValue(decision, wayOut).id)),
             ...(declaration.views.length === 0 ? {} : { views: storeViews(declaration.views, storing) }),
+            ...(declaration.mapCorner === undefined ? {} : { mapCorner: declaration.mapCorner }),
         }
 
         if (index === -1) {

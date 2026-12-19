@@ -91,6 +91,30 @@ describe('the map', () => {
         controls.leave()
         expect(told).toEqual(['map', 'leave'])
     })
+
+    it('during a walk, is the dungeon map, the routes one tab away, even where the application has no map', async () => {
+        const walk = ['[dungeon: Cellar]', '# # # #', '# S D #', '# # # #', '[end]', '[at D: way out = Drain]', '[walk: Cellar from S facing east]', 'Out.']
+        const { game, controls, told } = await playerOver(walk, { canOpenMap: false })
+
+        expect(controls.isMapOffered.value).toBe(true)
+        expect(controls.isRoutesMapOffered.value).toBe(false)
+        controls.openMap()
+        expect(game.panels.openPanel.value).toBe('map')
+        expect(told).toEqual([])
+        controls.openRoutesMap()
+        expect(told).toEqual(['map'])
+    })
+
+    it('closes the dungeon map once the walk is over', async () => {
+        const walk = ['[dungeon: Cellar]', '# # # #', '# S D #', '# # # #', '[end]', '[at D: way out = Drain]', '[walk: Cellar from S facing east]', 'Out.']
+        const { game, controls, timers } = await playerOver(walk)
+
+        controls.openMap()
+        game.walk.press('forward')
+        await timers.pass(0)
+        expect(game.playback.page.value?.text).toBe('Out.')
+        expect(game.panels.openPanel.value).toBe('none')
+    })
 })
 
 describe('the log', () => {

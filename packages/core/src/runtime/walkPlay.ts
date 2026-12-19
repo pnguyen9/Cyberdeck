@@ -1,5 +1,5 @@
-import { dungeonsOf } from '../format/dungeons'
-import type { ProjectDocument, StoredCondition, StoredDungeon, StoredWalk } from '../format/storyFormat'
+import { dungeonSquare, dungeonsOf, type SquarePlace } from '../format/dungeons'
+import type { ProjectDocument, StoredCondition, StoredDungeon, StoredWalk, WalkFacing } from '../format/storyFormat'
 import { omit } from '../shared/omit'
 import {
     arrivalAt,
@@ -93,6 +93,20 @@ export class WalkPlay {
             this.withParty(walking.dungeon, placedParty(walking.dungeon, walking.party, reached.square))
         }
         this.arrive(reached.arrival)
+    }
+
+    /**
+     * Puts the party of the walk shown on a floor square, facing a way, as an author testing the story may: nothing
+     * plays there, and the squares in sight from there are seen. A square or a facing left out stays as it is. Nothing
+     * happens on any other square, or when no walk is shown.
+     */
+    place(placed: { square?: SquarePlace; facing?: WalkFacing }) {
+        const walking = this.walking()
+        const square = placed.square ?? walking?.party.square
+
+        if (walking !== null && square !== undefined && dungeonSquare(walking.dungeon, square).kind === 'floor') {
+            this.withParty(walking.dungeon, placedParty(walking.dungeon, { ...walking.party, facing: placed.facing ?? walking.party.facing }, square))
+        }
     }
 
     /** The walk shown, its dungeon and where the party stands in it. Null at any other stop. */

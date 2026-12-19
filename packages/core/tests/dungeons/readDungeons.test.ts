@@ -84,6 +84,15 @@ describe('reading a dungeon', () => {
         expect(dungeonOf(result)?.rows.map(row => row.squares)).toEqual(['#####', '#S.D#', '#####'])
     })
 
+    it('reads the corner of a small map after the name, and reports a corner that is none', () => {
+        const inTheMiddle = ['[dungeon: Undercroft, map in the middle]', '# S . T #', '[end]', '[at S: play Rats]', '[at T: way out = Trapdoor]']
+
+        expect(dungeonOf(importLines(['[dungeon: Undercroft,  map Bottom  left]', '# S #', '[end]'])))
+            .toMatchObject({ name: 'Undercroft', mapCorner: 'bottom left' })
+        expect(dungeonOf(importLines(UNDERCROFT))?.mapCorner).toBeUndefined()
+        expect(problemsOf(inTheMiddle, ['Rats'])).toEqual(['1 invalidMapCorner in the middle'])
+    })
+
     it('makes the decision named like the dungeon, its ways out the values', () => {
         const result = importLines([...UNDERCROFT, '# Chapter', '[if: Undercroft is Trapdoor]', 'Out.', '[end]'])
 

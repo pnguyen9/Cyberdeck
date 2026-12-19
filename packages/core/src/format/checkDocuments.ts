@@ -8,6 +8,7 @@ import {
     type StoredDungeon,
     type VideoClip,
     WALK_FACINGS,
+    GAUGE_PLACES,
 } from './storyFormat'
 import { STYLE_PROPERTIES } from './textStyles'
 import { isRecord } from '../shared/jsonValues'
@@ -93,11 +94,15 @@ const dungeonMark: Check<DungeonMark> = withOptional(
     ),
 )
 
-/** A dungeon's map as drawn, row by row, its marks and the views drawn for it. */
+/** A dungeon's map as drawn, row by row, its marks, the views drawn for it and the corner of its small map. */
 const dungeon: Check<StoredDungeon> = withOptional(
-    'views',
-    array(object({ square: string, facing: oneOf(...WALK_FACINGS), backgroundId: string })),
-    object({ id: string, name: string, decisionId: string, rows: array(string), marks: array(dungeonMark) }),
+    'mapCorner',
+    oneOf(...GAUGE_PLACES),
+    withOptional(
+        'views',
+        array(object({ square: string, facing: oneOf(...WALK_FACINGS), backgroundId: string })),
+        object({ id: string, name: string, decisionId: string, rows: array(string), marks: array(dungeonMark) }),
+    ),
 )
 
 export const checkProjectDocument: Check<ProjectDocument> = (value, path) => {

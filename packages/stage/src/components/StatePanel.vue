@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import type { HeldChange, PlayableStory, PlayerSnapshot } from '@cyberdeck/core'
+import { WALK_FACINGS, type HeldChange, type PlayableStory, type PlayerSnapshot, type WalkFacing } from '@cyberdeck/core'
 import { useTemplateRef } from 'vue'
 import { useDialogFocus } from '../app/useDialogFocus'
 import { applyKeyUse } from '../input/keyUse'
@@ -29,6 +29,7 @@ const {
     nameRows,
     memoryEntries,
     endingEntries,
+    walkRow,
     memoriesHeld,
     endingsSeen,
     changeCounter,
@@ -37,6 +38,8 @@ const {
     changeName,
     toggleMemory,
     toggleEnding,
+    placeParty,
+    turnParty,
     pressKey,
 } = useStatePanel({
     story: () => props.story,
@@ -173,6 +176,38 @@ function onKeydown(event: KeyboardEvent) {
                         :class="{ none: row.isNone }"
                     >{{ row.shown }}</dd>
                 </template>
+            </dl>
+        </section>
+        <section v-if="walkRow !== null">
+            <h3>{{ messages.player.stateWalk({ dungeon: walkRow.dungeonName }) }}</h3>
+            <dl>
+                <dt>{{ messages.player.stateSquare }}</dt>
+                <dd v-if="editable">
+                    <input
+                        class="field party-square"
+                        :class="{ refused: walkRow.isRefused }"
+                        :value="walkRow.square"
+                        :aria-label="messages.player.stateSquare"
+                        @change="placeParty(($event.target as HTMLInputElement).value)"
+                    >
+                </dd>
+                <dd v-else>{{ walkRow.square }}</dd>
+                <dt>{{ messages.player.stateFacing }}</dt>
+                <dd v-if="editable">
+                    <select
+                        class="field party-facing"
+                        :aria-label="messages.player.stateFacing"
+                        :value="walkRow.facing"
+                        @change="turnParty(($event.target as HTMLSelectElement).value as WalkFacing)"
+                    >
+                        <option
+                            v-for="facing in WALK_FACINGS"
+                            :key="facing"
+                            :value="facing"
+                        >{{ messages.player.stateFacings({ facing }) }}</option>
+                    </select>
+                </dd>
+                <dd v-else>{{ messages.player.stateFacings({ facing: walkRow.facing }) }}</dd>
             </dl>
         </section>
         <section v-if="editable">

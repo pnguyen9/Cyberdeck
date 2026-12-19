@@ -1,5 +1,7 @@
 import {
+    dungeonSquare,
     readTypedNumber,
+    squarePlaceText,
     valuesReader,
     type AskedName,
     type Counter,
@@ -7,6 +9,7 @@ import {
     type HeldChange,
     type PlayableStory,
     type PlayerSnapshot,
+    type WalkFacing,
 } from '@cyberdeck/core'
 import { computed, ref, type ComputedRef } from 'vue'
 import { scrollingKeyUse } from '../app/useDialogFocus'
@@ -52,6 +55,19 @@ export interface NameRow extends ShownValue {
     given: string
 }
 
+/** Where the party stands during a walk, as the panel shows it and the author may change it. */
+export interface WalkRow {
+    dungeonName: string
+    /** The square as authors write it, `4,2`. */
+    square: string
+    facing: WalkFacing
+    /** The square typed is not a floor square of the dungeon, until one is. */
+    isRefused: boolean
+}
+
+/** A square typed as authors write it, `4,2`. */
+const TYPED_SQUARE = /^\s*(\d+)\s*,\s*(\d+)\s*$/
+
 /** A key pressed in the panel: `isInField` while one of its fields has the focus. */
 export interface StatePanelKeyPress {
     code: string
@@ -71,6 +87,8 @@ export interface StatePanel {
     nameRows: ComputedRef<NameRow[]>
     memoryEntries: ComputedRef<HeldEntry[]>
     endingEntries: ComputedRef<HeldEntry[]>
+    /** Where the party stands, during a walk. Null at any other stop. */
+    walkRow: ComputedRef<WalkRow | null>
     /** The memories held, as one list. */
     memoriesHeld: ComputedRef<ShownValue>
     /** The endings seen, as one list. */
@@ -83,6 +101,10 @@ export interface StatePanel {
     toggleValue: (row: DecisionRow, valueId: string, isHeld: boolean) => void
     /** A name typed for a name asked. */
     changeName: (asked: AskedName, name: string) => void
+    /** A square typed for the party, which moves there once it is a floor square of the dungeon. */
+    placeParty: (typed: string) => void
+    /** A way picked for the party to face. */
+    turnParty: (facing: WalkFacing) => void
     /** A memory held or let go of. */
     toggleMemory: (memoryId: string, isHeld: boolean) => void
     /** An ending marked as seen or not. */
@@ -107,6 +129,14 @@ export function useStatePanel(dependencies: StatePanelDependencies): StatePanel 
     const valueOf = computed(() => readValues.value(snapshot()))
     /** Counters whose number typed could not be read, until it can. */
     const refusedCounters = ref<ReadonlySet<string>>(new Set())
+    /** The square typed for the party could not be stood on, until one can. */
+    const isSquareRefused = ref(false)
+    const walking = computed(() => {
+        const { step, dungeons } = snapshot()
+        const party = step.type === 'walk' ? dungeons?.[step.dungeon.id] : undefined
+
+        return step.type === 'walk' && party !== undefined ? { dungeon: step.dungeon, party } : null
+    })
 
     function heldEntries(entries: readonly { id: string; name: string }[], heldIds: readonly string[]): HeldEntry[] {
         return entries.map(entry => ({ id: entry.id, name: entry.name, isHeld: heldIds.includes(entry.id) }))
@@ -136,6 +166,19 @@ export function useStatePanel(dependencies: StatePanelDependencies): StatePanel 
             refused.add(counter.id)
         }
         refusedCounters.value = refused
+    }
+
+    function placeParty(typed: string) {
+        const shown = walking.value
+        const written = TYPED_SQUARE.exec(typed)
+        const square = written === null ? null : { column: Number(written[1]), row: Number(written[2]) }
+        const isFloor = shown !== null && square !== null && dungeonSquare(shown.dungeon, square).kind === 'floor'
+
+        isSquareRefused.value = !isFloor
+
+        if (isFloor) {
+            dependencies.change({ type: 'party', square })
+        }
     }
 
     function pressKey(press: StatePanelKeyPress): KeyUse {
@@ -168,6 +211,13 @@ export function useStatePanel(dependencies: StatePanelDependencies): StatePanel 
         })),
         memoryEntries,
         endingEntries,
+        walkRow: computed(() => {
+            const shown = walking.value
+
+            return shown === null
+                ? null
+                : { dungeonName: shown.dungeon.name, square: squarePlaceText(shown.party.square), facing: shown.party.facing, isRefused: isSquareRefused.value }
+        }),
         memoriesHeld: computed(() => listOfHeld(memoryEntries.value)),
         endingsSeen: computed(() => listOfHeld(endingEntries.value)),
         changeCounter,
@@ -183,6 +233,10 @@ export function useStatePanel(dependencies: StatePanelDependencies): StatePanel 
         },
         changeName: (asked, name) => {
             dependencies.change({ type: 'name', askedNameId: asked.id, name })
+        },
+        placeParty,
+        turnParty: facing => {
+            dependencies.change({ type: 'party', facing })
         },
         toggleMemory: (memoryId, isHeld) => {
             dependencies.change({ type: 'memory', memoryId, isHeld })

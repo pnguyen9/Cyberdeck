@@ -6,7 +6,7 @@
 
 [shown: Key]
 
-[dungeon: Cellar]
+[dungeon: Cellar, map top right]
 # # # # # # #
 # S . . + . #
 # . # # # K #

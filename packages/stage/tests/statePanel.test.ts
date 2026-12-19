@@ -144,6 +144,34 @@ describe('changes made in the state panel', () => {
     })
 })
 
+describe('the walk in the state panel', () => {
+    const dungeon = { id: 'cellar', name: 'Cellar', decisionId: 'cellar', rows: ['#####', '#S.+#', '#####'], marks: [] }
+    const walking = snapshotOf({
+        step: { type: 'walk', walk: { id: 'walk', type: 'walk', dungeonId: 'cellar' }, dungeon, marksOffered: [] },
+        dungeons: { cellar: { square: { column: 2, row: 2 }, facing: 'east', seen: '' } },
+    } as unknown as Partial<PlayerSnapshot>)
+
+    it('shows where the party stands only during a walk', () => {
+        expect(panelOver(walking).panel.walkRow.value).toEqual({ dungeonName: 'Cellar', square: '2,2', facing: 'east', isRefused: false })
+        expect(panelOver(snapshotOf({ step: { type: 'end' } } as unknown as Partial<PlayerSnapshot>)).panel.walkRow.value).toBeNull()
+    })
+
+    it('moves the party to a floor square typed, refusing rock, doors and words, and turns it', () => {
+        const { panel, changes } = panelOver(walking)
+
+        panel.placeParty(' 3, 2 ')
+        panel.placeParty('4,2')
+        expect(panel.walkRow.value?.isRefused).toBe(true)
+        panel.placeParty('north')
+        panel.placeParty('1,1')
+        panel.turnParty('south')
+        expect(changes).toEqual([
+            { type: 'party', square: { column: 3, row: 2 } },
+            { type: 'party', facing: 'south' },
+        ])
+    })
+})
+
 describe('keys pressed in the state panel', () => {
     it('close the panel on Escape, kept from the story', () => {
         const { panel, closed } = panelOver(snapshotOf())

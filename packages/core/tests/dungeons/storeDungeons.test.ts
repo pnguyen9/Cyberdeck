@@ -27,7 +27,7 @@ const STORY = [
     '[import: story en]',
     '[decision: Crate = Closed | Opened]',
     '[decision: Brass key = Lost | Found]',
-    '[dungeon: Undercroft]',
+    '[dungeon: Undercroft, map top right]',
     '# # # # # # #',
     '# S . + . R #',
     '# C # . # L #',
@@ -76,6 +76,7 @@ describe('storing a dungeon', () => {
 
     it('keeps the map as drawn and the decision named like the dungeon, its ways out its values', () => {
         expect(dungeon.rows).toEqual(['#######', '#S.+.R#', '#C#.#L#', '###D#T#'])
+        expect(dungeon.mapCorner).toBe('top right')
         expect(decision).toMatchObject({ name: 'Undercroft', implicit: true, values: [{ name: 'Drain' }, { name: 'Trapdoor' }] })
     })
 
@@ -143,7 +144,7 @@ describe('a dungeon in the definitions', () => {
     it('is written among the definitions, its decision made by the dungeon alone', () => {
         const text = definitionsText(project, documents)
 
-        expect(text).toContain('[dungeon: Undercroft]\n# # # # # # #')
+        expect(text).toContain('[dungeon: Undercroft, map top right]\n# # # # # # #')
         expect(text).not.toContain('[decision: Undercroft')
     })
 

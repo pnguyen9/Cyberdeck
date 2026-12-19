@@ -445,6 +445,14 @@ export interface Messages {
         readonly stateNotGiven: string
         /** The same, for a name with a default; {defaultName} is the default. */
         readonly stateNotGivenDefault: (parameters: { readonly defaultName: string | number }) => string
+        /** In the State panel, the heading over where the party stands during a walk; {dungeon} is the dungeon's name. */
+        readonly stateWalk: (parameters: { readonly dungeon: string | number }) => string
+        /** In the State panel during a walk: the party's square, its column and row such as 4,2, which the author may type to move the party. */
+        readonly stateSquare: string
+        /** In the State panel during a walk: the way the party faces, which the author may change. */
+        readonly stateFacing: string
+        /** In the State panel during a walk: a way the party may face, in its list; {facing} is north, east, south or west. */
+        readonly stateFacings: (parameters: { readonly facing: "north" | "east" | "south" | "west" }) => string
         /** The button closing a panel. */
         readonly close: string
         /** The menu button opening the map. */
@@ -528,6 +536,20 @@ export interface Messages {
         readonly streetBuilding: (parameters: { readonly sign: string | number; readonly place: string | number; readonly count: string | number }) => string
         /** In the message box under a choice shown as a street: how to see the other buildings and go into one. */
         readonly streetHelp: string
+        /** The title of the dungeon map, the squares seen from above, which the Map button opens during a walk. */
+        readonly dungeonMap: string
+        /** The label of the row of tabs over the dungeon map: the dungeon map, then the map of the routes explored. */
+        readonly mapTabs: string
+        /** The tab of the dungeon map that opens the map of the routes explored, the decisions reached. */
+        readonly routesMap: string
+        /** Under the dungeon map, and told to screen readers: where the party stands; {square} is its column and row, such as 4,2, {facing} the way it faces. */
+        readonly dungeonMapWhere: (parameters: { readonly square: string | number; readonly facing: "north" | "east" | "south" | "west" }) => string
+        /** Under the dungeon map, and told to screen readers: the ways on from the party's square; {count} is how many, {ways} their list, such as “north and a door to the east”. */
+        readonly dungeonMapWays: (parameters: { readonly count: number; readonly ways: string | number }) => string
+        /** In the list of ways on under the dungeon map: an open way toward a compass point; {facing} is north, east, south or west. */
+        readonly compassPoint: (parameters: { readonly facing: "north" | "east" | "south" | "west" }) => string
+        /** In the list of ways on under the dungeon map: a door toward a compass point; {facing} is north, east, south or west. */
+        readonly doorToward: (parameters: { readonly facing: "north" | "east" | "south" | "west" }) => string
         /** Under the code field, past the longest code; {maximum} is how many characters a code has at most. */
         readonly codeTooLong: (parameters: { readonly maximum: number }) => string
         /** Under a number field: the numbers allowed; {minimum} and {maximum} are already written as the language writes numbers. */

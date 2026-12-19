@@ -129,8 +129,13 @@ export function useWalk(dependencies: WalkDependencies): Walk {
             if (outcome === null) {
                 return null
             }
-            lastOutcome.value = outcomeWords(command, outcome)
             dependencies.hear(outcome)
+
+            // A move onto a mark leaves the walk for its scene: coming back, the message box starts empty.
+            if (walking.value === null) {
+                return null
+            }
+            lastOutcome.value = outcomeWords(command, outcome)
             return motionOf(command, outcome)
         },
         onGone: () => {

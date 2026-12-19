@@ -20,6 +20,12 @@
   readers, `, buttons stay` and *Remember the option I picked* work there as on any choice.
   Cyberdeck suggests it as the tag is typed and reports a street with a time or `below`. The
   **Cellar** mini game starts on a street above the cellar. Needs Datajack 3.13.
+- **The dungeon map**: during a walk, the Map button opens the squares seen from above, doors and
+  locks as the party knows them and its arrow, centred on the party and cropped so that any dungeon
+  fits, with where it stands and the ways on said in words; the routes explored are one tab away.
+  `[dungeon: Cellar, map top right]` keeps a small one in that corner during the walk. In
+  Cyberdeck's preview, the **State** panel shows the party's square and facing and moves it there.
+  Coming back from a mark's scene, the walk's message box starts empty.
 - A timed choice whose buttons stay waits for the staging after a pick to end before its time runs
   again.
 - **Buttons that stay**: `[choice: Action below, buttons stay]` keeps a choice's buttons on screen

@@ -2015,6 +2015,8 @@ export interface Messages {
         readonly commaInValue: (parameters: { readonly subject: string | number; readonly suggestion: string | number }) => string
         /** [dungeon] written without a name. */
         readonly invalidDungeon: string
+        /** A dungeon's small map placed in a corner that is none; {subject} is what was written after “map”. */
+        readonly invalidMapCorner: (parameters: { readonly subject: string | number }) => string
         /** A dungeon’s map with no [end]; {subject} is the dungeon. */
         readonly unclosedDungeon: (parameters: { readonly subject: string | number }) => string
         /** Two dungeons of one name in one text; {subject} is the name. */

@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import type { WalkCommand } from '@cyberdeck/core'
+import type { GaugePlace, WalkCommand } from '@cyberdeck/core'
 import { computed } from 'vue'
 import FramedView from './FramedView.vue'
+import DungeonCornerMap from './DungeonCornerMap.vue'
+import type { DungeonMapDrawing } from '../player/dungeonMapDrawing'
 import { useStageMessages } from '../i18n/messages'
 import type { SceneMotion, ShownScene } from '../player/useSceneMotion'
 import type { WalkScene } from '../player/useWalk'
@@ -18,6 +20,8 @@ defineProps<{
     isMoving: boolean
     /** What the last move did. */
     caption: string
+    /** The small map in a corner of the stage, when the dungeon asks for one. */
+    cornerMap: { drawing: DungeonMapDrawing; place: GaugePlace } | null
 }>()
 const emit = defineEmits<{ press: [command: WalkCommand] }>()
 const messages = useStageMessages()
@@ -46,6 +50,13 @@ const buttons = computed(() => {
         :pad-label="messages.player.walkButtons"
         @press="emit('press', $event)"
     >
+        <template #beside>
+            <DungeonCornerMap
+                v-if="cornerMap !== null"
+                :drawing="cornerMap.drawing"
+                :place="cornerMap.place"
+            />
+        </template>
         <template #scene="{ scene }">
             <img
                 v-if="scene.pictureUrl !== null"

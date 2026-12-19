@@ -1,20 +1,33 @@
 import { isMarkLetter } from '../format/dungeons'
-import { WALK_FACINGS } from '../format/storyFormat'
+import { GAUGE_PLACES, WALK_FACINGS } from '../format/storyFormat'
 import { normalizeName } from '../format/names'
 import { isOneOf } from '../shared/isOneOf'
 import { subjectOf, type ControlContext, type ControlHandler, type WrittenControl } from './controlContext'
 import type { MarkSentence } from './importTypes'
 import { asInTags, MARK_DIRECTIVE, readCondition } from './readControl'
 
-/** `[dungeon: Undercroft]`: the lines after it, up to `[end]`, are its map. */
-function declareDungeon({ text, line }: WrittenControl, context: ControlContext) {
-    const name = text.trim()
+/** `, map top right` closing a dungeon's line: the words naming its corner. */
+const MAP_CORNER = /^(.*?)\s*,\s*map\s+(\S.*)$/i
+
+/**
+ * `[dungeon: Undercroft]`: the lines after it, up to `[end]`, are its map. `[dungeon: Undercroft, map top right]` shows
+ * a small map in that corner of the stage during a walk.
+ */
+function declareDungeon({ directive, text, line }: WrittenControl, context: ControlContext) {
+    const cornerWritten = MAP_CORNER.exec((directive.written ?? text).trim())
+    const name = asInTags(cornerWritten?.[1] ?? text)
+    const cornerWords = cornerWritten?.[2]?.trim().replace(/\s+/g, ' ').toLowerCase()
+    const mapCorner = GAUGE_PLACES.find(place => place === cornerWords)
 
     if (name === '') {
         context.addProblem('error', 'invalidDungeon', line)
         return
     }
-    const dungeon = { sourceLine: line, name, rows: [], marks: [], views: [] }
+
+    if (cornerWords !== undefined && mapCorner === undefined) {
+        context.addProblem('error', 'invalidMapCorner', line, cornerWritten?.[2]?.trim())
+    }
+    const dungeon = { sourceLine: line, name, rows: [], marks: [], views: [], ...(mapCorner === undefined ? {} : { mapCorner }) }
 
     context.result.dungeons = [...context.result.dungeons ?? [], dungeon]
     context.openDungeon(dungeon)

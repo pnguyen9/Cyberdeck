@@ -136,6 +136,8 @@ export interface StoredDungeon {
     marks: DungeonMark[]
     /** `[view: Undercroft 4,2 facing north = cellar-door]`: the pictures drawn for a square and facing. Absent when none. */
     views?: DungeonView[]
+    /** `[dungeon: Undercroft, map top right]`: the corner of the stage where a small map follows the party during a walk. Absent when none. */
+    mapCorner?: GaugePlace
 }
 
 /** A picture drawn by the author for what the party sees from a square, facing one way: a background of the project. */

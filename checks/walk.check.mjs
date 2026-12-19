@@ -3,13 +3,22 @@
 // opened, a mark's scene played and the walk back after it. The walk is played as a game: no going back,
 // saving or loading there, with the usual reason; leaving and continuing finds the party where it stood, facing
 // the same way, the door it opened still open and the key's mark played. Leaving by the way out ends the game.
-// Cyberdeck's preview, which lets the author go back anyway, goes back to where the walk began.
-import { addSample, createProfile, isEnded, openGame, pause, shownStep } from './harness.mjs'
+// Cyberdeck's preview, which lets the author go back anyway, goes back to where the walk began; its State panel
+// shows the party's square and facing and moves the party.
+// The Map key opens the dungeon map over the walk: the squares seen only, the party's arrow on its square, the same in
+// words; the corner map follows the party. Reloading the page mid-walk and continuing finds the party where it stood.
+import { addSample, createProfile, isEnded, openGame, pause, playProfile, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
 
 const LOCKED = 'This part is played as a game: no going back, saving or loading until it ends.'
 
+const notice = page => page.evaluate(`document.querySelector('.viewport .notice')?.textContent.trim() ?? null`)
+/** The dungeon map's arrow, `6,6 south`, in the full map or the corner one. */
+const arrowOf = (page, selector) => page.evaluate(`(() => {
+  const arrow = document.querySelector(${JSON.stringify(`${selector} .party`)})
+  return arrow === null ? null : arrow.dataset.square + ' ' + arrow.dataset.facing
+})()`)
 const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk')`)
 const announced = page => page.evaluate(`document.querySelector('.viewport .announcement')?.textContent ?? ''`)
 const caption = page => page.evaluate(`document.querySelector('.viewport .walk-message')?.textContent.trim() ?? ''`)
@@ -49,14 +58,18 @@ async function walkToTheKey(page) {
         await quickButton(page, 'Save'),
         await quickButton(page, 'Load'),
     ], ['off', 'off', 'off'])
-    await page.press('Backspace')
-    await pause(300)
-    page.check(
-        'the key going back says why it does nothing',
-        await page.evaluate(`document.querySelector('.viewport .notice')?.textContent.trim() ?? null`),
-        LOCKED,
-    )
+    const refusals = []
+
+    for (const key of ['Backspace', 'k', 'd']) {
+        await page.press(key)
+        await pause(300)
+        refusals.push([await notice(page), await page.evaluate(`!!document.querySelector('.viewport .slots')`)])
+        await pause(1500)
+    }
+    page.check('the keys going back, saving and loading say why they do nothing', refusals, [[LOCKED, false], [LOCKED, false], [LOCKED, false]])
+    await pause(3000)
     await page.screenshot('walk-start')
+    await dungeonMap(page)
     await walk(page, 'ArrowUp', 'ArrowUp')
     page.check('two steps forward: the engine’s sketch, the door just ahead', [await drawnView(page), await announced(page)], [
         false,
@@ -76,6 +89,54 @@ async function walkToTheKey(page) {
     page.check('then the walk comes back, on the key’s square', await isWalking(page), true)
     await walk(page, 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp')
     page.check('a step into the wall bumps', await caption(page), 'You bump into the wall.')
+}
+
+/** The dungeon map from the Map key at the walk's start: the squares seen from the first square only, the arrow, the words. */
+async function dungeonMap(page) {
+    page.check('the corner map shows the party where it starts', await arrowOf(page, '.corner-map'), '2,2 east')
+    await page.press('m')
+    await page.waitFor('.viewport .dungeon-map')
+    await pause(300)
+    const squares = await page.evaluate(`[...document.querySelectorAll('.dungeon-map g[data-square]')].map(tile => tile.dataset.square).sort().join(' ')`)
+
+    page.check(
+        'the Map key opens the dungeon map: the arrow on the party’s square, the squares seen only, and the same in words',
+        [
+            await arrowOf(page, '.dungeon-map'),
+            squares,
+            await page.evaluate(`document.querySelector('.dungeon-map g[data-square="5,2"]').getAttribute('class')`),
+            await page.evaluate(`document.querySelector('#dungeon-map-summary').textContent.trim()`),
+        ],
+        ['2,2 east', '2,1 2,2 2,3 3,1 3,2 3,3 4,1 4,2 4,3 5,1 5,2 5,3', 'doorClosed', 'You stand at 2,2, facing east. Ways on: east and south.'],
+    )
+    await page.screenshot('dungeon-map')
+    await page.press('ArrowUp')
+    await pause(300)
+    page.check('the arrows do not move the party under the map', await arrowOf(page, '.dungeon-map'), '2,2 east')
+    await page.press('m')
+    await pause(300)
+    page.check('the Map key closes it, back to the walk', [await page.evaluate(`!!document.querySelector('.viewport .dungeon-map')`), await isWalking(page)], [
+        false,
+        true,
+    ])
+}
+
+/** Datajack: reloading the page mid-walk and continuing, the party on the same square, facing the same way. */
+async function reloadMidWalk(page) {
+    await page.reload()
+    await page.waitFor('.play-profile, .library')
+
+    if (await page.evaluate(`!!document.querySelector('.play-profile')`)) {
+        await playProfile(page, 'Pascal')
+    }
+    await openGame(page, 'Cellar')
+    await page.clickButton('Continue', '.button')
+    await page.waitFor('.viewport .walk')
+    await pause(600)
+    page.check('reloaded mid-walk, continuing finds the party on the same square, facing the same way', [
+        await arrowOf(page, '.corner-map'),
+        await announced(page),
+    ], ['6,6 south', 'Facing south. A wall just ahead. A wall on the left, a way on the right.'])
 }
 
 /** Datajack: leaving and continuing, the party where it stood, then out by the iron door. */
@@ -119,7 +180,7 @@ async function continueAndLeave(page) {
     page.check('to its ending', await isEnded(page), true)
 }
 
-/** Cyberdeck's preview: going back from the walk returns the party to where the walk began. */
+/** Cyberdeck's preview: going back from the walk returns the party to where the walk began; the State panel moves the party. */
 async function previewGoesBack(page, cyberdeck) {
     await page.navigate(cyberdeck)
     await page.waitFor('.samples .sample')
@@ -141,6 +202,25 @@ async function previewGoesBack(page, cyberdeck) {
         [await isWalking(page), (await announced(page)).endsWith('Facing east. A door 3 squares ahead. A wall on the left, a way on the right.')],
         [true, true],
     )
+    await page.evaluate(`[...document.querySelectorAll('.viewport .quick-button')].find(button => button.textContent.trim().startsWith('State')).click()`)
+    await page.waitFor('.state-panel .party-square')
+    const shownSquare = await page.evaluate(`document.querySelector('.state-panel .party-square').value`)
+
+    await page.evaluate(`(() => {
+  const square = document.querySelector('.state-panel .party-square')
+  square.value = '6,6'
+  square.dispatchEvent(new Event('change'))
+  const facing = document.querySelector('.state-panel .party-facing')
+  facing.value = 'south'
+  facing.dispatchEvent(new Event('change'))
+})()`)
+    await pause(400)
+    page.check(
+        'the State panel shows the party’s square, and moves it to the square and facing the author sets',
+        [shownSquare, await arrowOf(page, '.corner-map'), await page.evaluate(`document.querySelector('.state-panel .party-square').value`)],
+        ['2,2', '6,6 south', '6,6'],
+    )
+    await page.screenshot('preview-state-walk')
 }
 
 export default async function check(page, { url, serve }) {
@@ -151,6 +231,7 @@ export default async function check(page, { url, serve }) {
     await page.waitFor('.viewport .text')
     await pause(600)
     await walkToTheKey(page)
+    await reloadMidWalk(page)
     await continueAndLeave(page)
     await previewGoesBack(page, await serve('cyberdeck'))
 }

@@ -5,7 +5,8 @@ import { MOTION_MILLISECONDS, type PadButton, type SceneMotion, type ShownScene 
 /**
  * A view framed like a window above a message box, as a walk through a dungeon or along a street shows it, with the
  * movement buttons beside it as a cross. The buttons stay on screen from move to move and take no press while a
- * move's slide, turn or shake plays, or while the view is held. Each scene is drawn by the `scene` slot.
+ * move's slide, turn or shake plays, or while the view is held. Each scene is drawn by the `scene` slot; the `beside`
+ * slot holds what else the view shows around the frame, such as a dungeon's corner map.
  */
 defineProps<{
     /** The view shown, and while a move plays, the one it left. */
@@ -21,7 +22,7 @@ defineProps<{
 }>()
 const emit = defineEmits<{ press: [command: WalkCommand] }>()
 
-defineSlots<{ scene: (props: { scene: Scene }) => unknown }>()
+defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknown }>()
 </script>
 
 <template>
@@ -65,6 +66,7 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown }>()
                 @click.stop="emit('press', button.command)"
             >{{ button.glyph }}</button>
         </div>
+        <slot name="beside" />
     </div>
 </template>
 

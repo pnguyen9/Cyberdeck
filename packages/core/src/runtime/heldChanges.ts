@@ -1,3 +1,5 @@
+import type { SquarePlace } from '../format/dungeons'
+import type { WalkFacing } from '../format/storyFormat'
 import { withoutEntry } from '../shared/omit'
 import type { ClockCounters } from './clockCounters'
 import type { PlayerSnapshot } from './playerSnapshot'
@@ -9,6 +11,8 @@ export type HeldChange =
     | { type: 'decision'; decisionId: string; valueIds: readonly string[] }
     | { type: 'counter'; counterId: string; units: number }
     | { type: 'name'; askedNameId: string; name: string }
+    /** The party of the walk shown, put on a floor square, turned to face a way, or both, as `WalkPlay.place` does. */
+    | { type: 'party'; square?: SquarePlace; facing?: WalkFacing }
     | ProfileChange
 
 /**
@@ -17,7 +21,7 @@ export type HeldChange =
  */
 export function withHeldChange(
     snapshot: PlayerSnapshot,
-    change: Exclude<HeldChange, ProfileChange>,
+    change: Exclude<HeldChange, ProfileChange | { type: 'party' }>,
     values: PlaythroughValues,
     clockCounters: ClockCounters,
 ): PlayerSnapshot {

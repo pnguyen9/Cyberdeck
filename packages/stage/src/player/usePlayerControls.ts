@@ -1,4 +1,4 @@
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { hasJournal } from '@cyberdeck/core'
 import type { BacklogLine } from './useBacklogPanel'
 import { usePlayerInput } from '../input/usePlayerInput'
@@ -35,10 +35,20 @@ export function usePlayerControls(
         focusAsker: () => parts.endScreen()?.focusAsker(),
     })
     /**
-     * The map, once a choice was reached. For an author testing the story, the map is there from the
+     * The map of the routes, once a choice was reached. For an author testing the story, the map is there from the
      * start, with every path shown.
      */
-    const isMapOffered = computed(() => props.canOpenMap && (playerProgress.progress.value.points.length > 0 || props.canInspect))
+    const isRoutesMapOffered = computed(() => props.canOpenMap && (playerProgress.progress.value.points.length > 0 || props.canInspect))
+    const isWalking = computed(() => game.walk.walking.value !== null)
+    /** The Map button and its key: the dungeon map during a walk, else the map of the routes. */
+    const isMapOffered = computed(() => isWalking.value || isRoutesMapOffered.value)
+
+    // The dungeon map shows the walk: once the walk is gone, so is its map, giving the stage back its inputs.
+    watch(isWalking, walking => {
+        if (!walking && panels.openPanel.value === 'map') {
+            panels.close()
+        }
+    })
     /** The journal is offered once the story shows the player anything. */
     const isJournalOffered = computed(() => hasJournal(props.story.project, session.remembered.value.endingIds))
     /** The Settings panel offers to keep the settings for this game alone, when the application says whether they are. */
@@ -61,9 +71,18 @@ export function usePlayerControls(
      * far as the browser lets the write finish: phones often close an app hidden in the background
      * without warning.
      */
-    function openMap() {
+    function openRoutesMap() {
         playerProgress.notePlayedNow()
         outputs.map()
+    }
+
+    /** During a walk, the dungeon map, with the routes one tab away; else the map of the routes. */
+    function openMap() {
+        if (isWalking.value) {
+            panels.open('map')
+        } else {
+            openRoutesMap()
+        }
     }
 
     function leave() {
@@ -135,8 +154,8 @@ export function usePlayerControls(
     })
 
     return {
-        bindings, newGameQuestion, isMapOffered, isJournalOffered, settingsScope, menuFolding, backlogLines,
-        openMap, leave, openLog, goBackTo, input, gestures, chooseOption: game.chooseOption,
+        bindings, newGameQuestion, isMapOffered, isRoutesMapOffered, isJournalOffered, settingsScope, menuFolding, backlogLines,
+        openMap, openRoutesMap, leave, openLog, goBackTo, input, gestures, chooseOption: game.chooseOption,
         /** The place of the option selected as the choice shown appears, where the player asked for it. */
         selectedOptionIndex: computed(() => {
             const shownChoice = playback.choice.value

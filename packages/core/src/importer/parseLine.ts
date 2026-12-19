@@ -127,6 +127,7 @@ const AS_WRITTEN_DIRECTIVES: ReadonlySet<string> = new Set([
     'to be continued',
     'ask number',
     'ask code',
+    'dungeon',
     'view',
     MARK_DIRECTIVE,
 ])

@@ -20,6 +20,8 @@ import { useSaves } from './useSaves'
 import { useRememberedOption } from './useRememberedOption'
 import { useStreet } from './useStreet'
 import { useWalk } from './useWalk'
+import { useDungeonMap } from './useDungeonMap'
+import { listText } from '../i18n/listText'
 
 /** The engine's own sound each move of a walk makes: a footstep, a bump, a door; a turn is silent. */
 const MADE_SOUNDS: Readonly<Record<WalkOutcome, MadeSound | null>> = { stepped: 'step', turned: null, bumped: 'bump', locked: 'bump', opened: 'door' }
@@ -27,7 +29,7 @@ const MADE_SOUNDS: Readonly<Record<WalkOutcome, MadeSound | null>> = { stepped: 
 /**
  * The game a player shows, apart from its controls and its layout: the session and its runtime, the
  * profile's progress, the cues, the playback and what the screen shows of it, the saves, the pictures
- * readied ahead, the question asked, the walk through a dungeon, a choice shown as a street and the option picked last.
+ * readied ahead, the question asked, the walk through a dungeon with its map, a choice shown as a street and the option picked last.
  * `pictureSurroundings` ready the pictures and draw the stage kept with saves. `input` is read once the session starts, since the controls are built
  * over this game. `lessMotion` softens the stage's effects.
  */
@@ -222,6 +224,11 @@ export function usePlayerGame(
         hearEntering: () => audio.playMade('door', settings.value.soundVolume),
         messages: () => messages.value.player,
     })
+    const dungeonMap = useDungeonMap({
+        walking: () => walk.walking.value,
+        messages: () => messages.value.player,
+        list: items => listText(items, locale.value),
+    })
     /** The line of the end screen telling how many endings were reached, for a story that has endings. */
     const endingsLine = computed(() => {
         const { reached, counted } = screen.endingsReached.value
@@ -237,7 +244,7 @@ export function usePlayerGame(
 
     return {
         messages, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice, showNotice,
-        saves, grid, askedField, endingsLine, walk, street, rememberedOption, chooseOption,
+        saves, grid, askedField, endingsLine, walk, street, rememberedOption, chooseOption, dungeonMap,
     }
 }
 

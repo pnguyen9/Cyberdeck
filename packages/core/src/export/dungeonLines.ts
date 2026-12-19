@@ -4,12 +4,12 @@ import { TAG_KEYWORDS, tagText } from '../format/tags'
 import { conditionText } from './conditionText'
 
 /**
- * Every dungeon as drawn: `[dungeon: Name]`, its rows with a space between squares, `[end]`, then an
+ * Every dungeon as drawn: `[dungeon: Name]` (`[dungeon: Name, map top right]` with a corner map), its rows with a space between squares, `[end]`, then an
  * `[at X: …]` sentence per mark and a `[view: …]` per picture drawn for a square and facing. `documents` hold the scenes the marks play.
  */
 export function dungeonLines(project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
     return dungeonsOf(project).flatMap(dungeon => [
-        tagText('dungeon', dungeon.name),
+        tagText('dungeon', dungeon.mapCorner === undefined ? dungeon.name : `${dungeon.name}, map ${dungeon.mapCorner}`),
         ...dungeon.rows.map(mapRowText),
         tagText(TAG_KEYWORDS.end),
         ...dungeon.marks.map(mark => `[at ${mark.letter}: ${markPhrases(mark, dungeon, project, documents).join(', ')}]`),
