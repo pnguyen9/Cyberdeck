@@ -44,7 +44,14 @@ function mountPlayer(lines: string[]) {
         },
         settings: ref({ ...defaultPlayerSettings(null), textSpeed: 0 }),
         outputs: { leave: () => {}, map: () => {}, newGame: () => {} },
-        parts: { viewport: ref(null), textBox: () => textBox, quickMenu: () => undefined, stageLayers: () => null, endScreen: () => null },
+        parts: {
+            viewport: ref(null),
+            textBox: () => textBox,
+            quickMenu: () => undefined,
+            stageLayers: () => null,
+            partyRow: () => null,
+            endScreen: () => null,
+        },
     }
     let player: ReturnType<typeof usePlayer> | undefined
     const Player: Component = {

@@ -1,6 +1,6 @@
 /**
- * The stage's own movements as the page plays them: a shake of the scene, a flash over it, and the
- * characters entering and leaving.
+ * The stage's own movements as the page plays them: a shake of the scene or of one character, a flash
+ * over the scene or over one character, and the characters entering and leaving.
  */
 
 import { EFFECT_DEFAULTS, type Cue, type Depth, type ResolvedAnimation } from '@cyberdeck/core'
@@ -22,12 +22,12 @@ const FLASH_COLORS = { white: '#fff', red: '#e11d48', black: '#000' } as const
 const SHAKE_DISTANCES = { light: 12, strong: 32 } as const
 const SHAKE_JOLTS = 8
 
-/** The scene shaken: ever smaller jolts, side to side and a little up and down. None with less motion. */
+/** The scene shaken, or one character: ever smaller jolts, side to side and a little up and down. None with less motion. */
 export function shakeAnimation(cue: Extract<Cue, { type: 'shake' }>, lessMotion: boolean): StageAnimation | null {
     if (lessMotion) {
         return null
     }
-    const distance = SHAKE_DISTANCES[cue.strength]
+    const distance = SHAKE_DISTANCES[cue.strength] * (cue.characterId === undefined ? 1 : AIMED_SHAKE_SCALE)
     const keyframes = Array.from({ length: SHAKE_JOLTS + 1 }, (_, index) => {
         const fading = 1 - index / SHAKE_JOLTS
         const side = index % 2 === 0 ? 1 : -1
@@ -57,20 +57,57 @@ export function flashAnimation(cue: Extract<Cue, { type: 'flash' }>, lessMotion:
 /** The layers of the stage an effect moves: the scene shaken, the flash drawn over it. */
 export type StageEffectLayer = 'scene' | 'flash'
 
-/** An effect as the stage plays it: the layer it moves and how. */
+/** What an effect moves: a layer of the stage, or one character, on the stage and on its party card. */
+export type StageEffectTarget = { layer: StageEffectLayer } | { characterId: string }
+
+/** An effect as the stage plays it: what it moves and how. */
 export interface StageEffect {
-    layer: StageEffectLayer
+    target: StageEffectTarget
     animation: StageAnimation
 }
 
-/** What a shake or flash cue plays, and on which layer. Null for a shake with less motion. */
+/** A shake aimed at one character is smaller than the stage's: it moves one picture, not the whole scene. */
+const AIMED_SHAKE_SCALE = 0.6
+
+/** How far a flash aimed at a character turns its picture to the colour, from 0 to 1: less with less motion. */
+const AIMED_FLASH_STRENGTH = { full: 1, soft: 0.4 } as const
+
+/** A picture's filter turning it towards a colour, `strength` from 0 (none) to 1. */
+function flashFilter(color: Extract<Cue, { type: 'flash' }>['color'], strength: number): string {
+    switch (color) {
+        case 'white':
+            return `brightness(${String(1 + 2 * strength)}) saturate(${String(1 - 0.7 * strength)})`
+        case 'red':
+            return `sepia(${String(strength)}) saturate(${String(1 + 5 * strength)}) hue-rotate(${String(-50 * strength)}deg)`
+        case 'black':
+            return `brightness(${String(1 - strength)})`
+    }
+}
+
+/** A character's picture flashing to a colour and back, shaped like the picture: dimmer and slower with less motion. */
+export function aimedFlashAnimation(cue: Extract<Cue, { type: 'flash' }>, lessMotion: boolean): StageAnimation {
+    const durationMs = cue.durationMs ?? EFFECT_DEFAULTS.flashMs
+    const strength = lessMotion ? AIMED_FLASH_STRENGTH.soft : AIMED_FLASH_STRENGTH.full
+
+    return {
+        keyframes: [{ filter: flashFilter(cue.color, strength) }, { filter: flashFilter(cue.color, 0) }],
+        options: { duration: lessMotion ? Math.max(durationMs, SOFT_FLASH.minimumMs) : durationMs, easing: 'ease-out' },
+    }
+}
+
+/** What a shake or flash cue plays, and on what: a layer of the stage, or the character it is aimed at. Null for a shake with less motion. */
 export function stageEffectOf(cue: StageEffectCue, lessMotion: boolean): StageEffect | null {
     if (cue.type === 'flash') {
-        return { layer: 'flash', animation: flashAnimation(cue, lessMotion) }
+        return cue.characterId === undefined
+            ? { target: { layer: 'flash' }, animation: flashAnimation(cue, lessMotion) }
+            : { target: { characterId: cue.characterId }, animation: aimedFlashAnimation(cue, lessMotion) }
     }
     const animation = shakeAnimation(cue, lessMotion)
 
-    return animation === null ? null : { layer: 'scene', animation }
+    if (animation === null) {
+        return null
+    }
+    return cue.characterId === undefined ? { target: { layer: 'scene' }, animation } : { target: { characterId: cue.characterId }, animation }
 }
 
 /** Where a slide starts on entrance and ends on exit: beyond the stage's left side, or its right. */

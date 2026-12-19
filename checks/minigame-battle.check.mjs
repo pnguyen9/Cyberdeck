@@ -6,7 +6,8 @@
 // and the duel ends in a win or a loss, counted in the journal; another battle lines the three up
 // again on a clear stage; each new duel's foe is one not fought yet; cheering one's creature on plays
 // a pose with no text, the moves staying on screen, held and in focus, until it is over; leaving the
-// arena ends on the record.
+// arena ends on the record. Cheering lays sparkles over one's creature until the pose is over, and a strike flashes the
+// creature struck alone.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -74,6 +75,7 @@ async function cheerOn(page) {
         focused: 'Cheer Pyrrup on',
     })
     page.check('the same moves stay', await options(page), TURN_OPTIONS)
+    page.check('sparkles are laid over the creature cheered on, in front of it', await overlays(page), ['overlay'])
     await page.screenshot('battle-cheer-held')
     await pick(page, 'Strike')
     await pause(100)
@@ -84,7 +86,11 @@ async function cheerOn(page) {
         unpressable: false,
         focused: 'Cheer Pyrrup on',
     })
+    page.check('and the sparkles are gone', await overlays(page), [])
 }
+
+/** The overlays laid on the creatures on stage, by their classes. */
+const overlays = page => page.evaluate(`[...document.querySelectorAll('.viewport .character .overlay')].map(overlay => overlay.className)`)
 
 /** Picks an option, then waits for the next options, returning the lines passed on the way. */
 async function pickThen(page, text) {
@@ -181,8 +187,22 @@ export default async function check(page, { url }) {
     page.check('both creatures are on stage', await page.evaluate(`document.querySelectorAll('.viewport .character').length`), 2)
     await page.screenshot('battle-turn')
 
+    // Every animation the player starts is noted: the element it moves, and how long it lasts.
+    await page.evaluate(`(() => {
+    window.animations = []
+    const animate = Element.prototype.animate
+    Element.prototype.animate = function (keyframes, options) {
+      window.animations.push(this.className + ' ' + (typeof options === 'number' ? options : options?.duration))
+      return animate.call(this, keyframes, options)
+    }
+  })()`)
     await pick(page, 'Strike')
     await pause(300)
+    page.check(
+        'the creature struck flashes red, alone',
+        await page.evaluate(`window.animations.filter(animation => /^(turn|flash) /.test(animation))`),
+        ['turn 300'],
+    )
     const [held, maximum] = (before[1]?.numbers ?? '').split(' / ').map(Number)
     const damage = Number(/loses (\d+) HP\.$/.exec(await shownStep(page))?.[1])
 

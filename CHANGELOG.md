@@ -35,6 +35,16 @@
   the pictures standing in the squares seen; Cast & files lists the pieces and pictures standing
   with the dungeon's views. During a walk, a notice shows under the view. The Cellar draws its
   walls in stone and a barrel. Needs Datajack 3.13.
+- **Fight pieces**: `[party: Bryn, Ash hurt, Wren]` shows a party row, a card per character along
+  the bottom of the stage with its picture and the gauges shown `on` it
+  (`[gauge: HP / 30 numbers on Bryn = HP]`), off unless asked for. `[shake: Bryn]` and
+  `[flash: red on Bryn]` aim the effect at one character's picture or card, the scene still, with a
+  softer flash and no shake for players who ask for less motion. `[frame: Gilded on Wisp]` lays a
+  picture around a character as a border and `[overlay: Sparkles on Wisp]` (or `behind Wisp`) one
+  over or behind it, on the stage and on its card, one each per character. `[sort: Turns = places
+  of Speed, highest first]` gives a turn order. Saves keep them all; Cyberdeck suggests and reports
+  them. In **Battle**, the creature struck flashes red alone, and cheering one's creature on
+  covers it in sparkles. Needs Datajack 3.13.
 - A timed choice whose buttons stay waits for the staging after a pick to end before its time runs
   again.
 - **Buttons that stay**: `[choice: Action below, buttons stay]` keeps a choice's buttons on screen

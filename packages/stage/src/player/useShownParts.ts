@@ -3,6 +3,7 @@ import type { PlayerSnapshot, PlayerStep, ShownGauge, StoredPage } from '@cyberd
 import type { AskedField } from './useAskedQuestion'
 import type { PlayerPanel } from './usePanels'
 import type { FullScreenPage } from './usePlayerScreen'
+import type { PartyCard } from './partyCards'
 
 type ShownChoice = Extract<PlayerStep, { type: 'choice' }>['choice']
 type GridStep = Extract<PlayerStep, { type: 'grid' }>
@@ -23,6 +24,8 @@ export interface ShownPartsDependencies {
     grid: () => GridStep | null
     askedField: () => AskedField | null
     gauges: () => ShownGauge[]
+    /** The party's cards, `[party]`. */
+    party: () => PartyCard[]
     /** How far from the stage's right edge the quick menu stands, and from its bottom under a text box. */
     menuRight: () => number
     quickMenuBottom: () => number
@@ -42,6 +45,8 @@ export interface ShownGrid extends GridStep {
 export interface ShownParts {
     /** The gauges over the stage: none while the HUD is hidden. */
     gauges: ComputedRef<ShownGauge[]>
+    /** The party's cards along the bottom of the stage: none while the HUD is hidden. */
+    party: ComputedRef<PartyCard[]>
     /**
      * Full-screen text, null in a text box. Its pages show whole between pages, once the story moved on
      * to a choice or a question. Kept while the HUD is hidden: the view only hides it.
@@ -79,6 +84,7 @@ export function useShownParts(dependencies: ShownPartsDependencies): ShownParts 
 
     return {
         gauges: computed(() => isHudShown() ? dependencies.gauges() : []),
+        party: computed(() => isHudShown() ? dependencies.party() : []),
         fullScreenText: computed(() => {
             const pages = dependencies.fullScreenPages()
 

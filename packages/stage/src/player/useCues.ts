@@ -8,7 +8,7 @@ import { computed, onScopeDispose, readonly, ref, type Ref } from 'vue'
 import type { Cue, PlayerStep, StageCatalog, StoredPage } from '@cyberdeck/core'
 import type { PlayerSettings } from '../settings/playerSettings'
 import type { AudioPort, PlayingAudio } from './audioPort'
-import { stageEffectOf, type StageAnimation, type StageEffect, type StageEffectLayer } from './stageEffects'
+import { stageEffectOf, type StageAnimation, type StageEffect, type StageEffectTarget } from './stageEffects'
 
 /** A video over the whole screen, and its captions. */
 export interface PlayingVideo {
@@ -37,8 +37,8 @@ export interface CuesDependencies {
     resumeTyping: () => void
     /** Shakes are left out and flashes softened with less motion. */
     lessMotion: () => boolean
-    /** Plays an effect's animation on the stage's layer. */
-    animate: (layer: StageEffectLayer, animation: StageAnimation) => void
+    /** Plays an effect's animation on a layer of the stage, or on the character it is aimed at. */
+    animate: (target: StageEffectTarget, animation: StageAnimation) => void
 }
 
 export interface Cues {
@@ -120,7 +120,7 @@ export function useCues(dependencies: CuesDependencies): Cues {
 
     function playEffect(effect: StageEffect | null) {
         if (effect !== null) {
-            dependencies.animate(effect.layer, effect.animation)
+            dependencies.animate(effect.target, effect.animation)
         }
     }
 

@@ -11,6 +11,7 @@ import type { SpriteFeet } from './spriteFeet'
 import { coverColour, DEPTHS, EMPTY_STAGE_COLOUR, growthHeight, growthOrigin, isDrawnMirrored, isUpperBody, tintFilter, UPPER_BODY } from './stageDrawing'
 import { musicUrlOf } from './stageLayers'
 import { entranceAnimation, exitAnimation, type StageAnimation } from './stageEffects'
+import { characterLayersShown, type CharacterLayersShown } from './characterLayersShown'
 
 export interface StageViewDependencies {
     stage: () => StageState
@@ -45,6 +46,8 @@ export interface CharacterShown {
     isMirrored: boolean
     isUpperBody: boolean
     style: Record<string, string | number>
+    /** The frame and the overlay laid on the character, `[frame]` and `[overlay]`. */
+    layers: CharacterLayersShown
 }
 
 export interface TransitionShown {
@@ -70,6 +73,9 @@ export interface StageView {
     /** How the character that left goes out, as the text says. Null when it goes at once. */
     exitOf: (characterId: string) => StageAnimation | null
 }
+
+/** How wide a frame's edges are drawn around a character on the stage, as wide as the text box's. */
+const STAGE_FRAME_WIDTH = 48
 
 /** Until a file is given, each background name gets its own colours. */
 export function hueOf(name: string): number {
@@ -276,6 +282,7 @@ export function useStageView(dependencies: StageViewDependencies): StageView {
             isMirrored: isDrawnMirrored(onStage, catalog()),
             isUpperBody: isInUpperBody,
             style: placementOf(onStage, isInUpperBody, isInUpperBody ? 1 : feetOf(imageUrl)),
+            layers: characterLayersShown(stage().layers[onStage.characterId], catalog(), STAGE_FRAME_WIDTH),
         }
     }))
 

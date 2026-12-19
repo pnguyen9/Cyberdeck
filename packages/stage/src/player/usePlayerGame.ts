@@ -85,7 +85,13 @@ export function usePlayerGame(
         pauseTyping: () => playback.pauseTyping(),
         resumeTyping: () => playback.resumeTyping(),
         lessMotion,
-        animate: (layer, animation) => parts.stageLayers()?.animate(layer, animation),
+        animate: (target, animation) => {
+            parts.stageLayers()?.animate(target, animation)
+
+            if ('characterId' in target) {
+                parts.partyRow()?.animate(target.characterId, animation)
+            }
+        },
     })
     const { playingVideo, replayVoice } = cues
     const playback = usePlayback({

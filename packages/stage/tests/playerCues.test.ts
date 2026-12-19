@@ -3,7 +3,7 @@ import { ref, shallowRef } from 'vue'
 import { StoryRuntime, type Cue, type PlayerStep, type StoredPage } from '@cyberdeck/core'
 import { defaultPlayerSettings } from '../src/settings/playerSettings'
 import type { AudioEvents, AudioPort } from '../src/player/audioPort'
-import { flashAnimation, shakeAnimation, type StageEffect } from '../src/player/stageEffects'
+import { aimedFlashAnimation, flashAnimation, shakeAnimation, type StageEffect } from '../src/player/stageEffects'
 import { spokenText, useCues } from '../src/player/useCues'
 import { LOOKING_AHEAD_MILLISECONDS, usePicturesAhead } from '../src/player/usePicturesAhead'
 import { inScope, stopScopes } from './effectScopes'
@@ -72,7 +72,7 @@ function cuesOver(options: { readAloud?: boolean; lessMotion?: boolean } = {}) {
         pauseTyping: () => given.push('pauseTyping'),
         resumeTyping: () => given.push('resumeTyping'),
         lessMotion: () => options.lessMotion ?? false,
-        animate: (layer, animation) => effects.push({ layer, animation }),
+        animate: (target, animation) => effects.push({ target, animation }),
     }))
 
     return { cues, played, spoken, held, step, page, isSkipping, given, effects }
@@ -152,9 +152,23 @@ describe('cues', () => {
 
         cues.playCues([shake, flash])
         expect(effects).toEqual([
-            { layer: 'scene', animation: shakeAnimation(shake, false) },
-            { layer: 'flash', animation: flashAnimation(flash, false) },
+            { target: { layer: 'scene' }, animation: shakeAnimation(shake, false) },
+            { target: { layer: 'flash' }, animation: flashAnimation(flash, false) },
         ])
+    })
+
+    it('shakes and flashes one character when aimed at it, a smaller shake and a flash shaped like its picture', () => {
+        const { cues, effects } = cuesOver()
+        const shake = { type: 'shake', strength: 'strong', durationMs: null, characterId: 'bryn' } as const satisfies Cue
+        const flash = { type: 'flash', color: 'red', durationMs: 200, characterId: 'bryn' } as const satisfies Cue
+
+        cues.playCues([shake, flash])
+        expect(effects).toEqual([
+            { target: { characterId: 'bryn' }, animation: shakeAnimation(shake, false) },
+            { target: { characterId: 'bryn' }, animation: aimedFlashAnimation(flash, false) },
+        ])
+        expect(shakeAnimation(shake, false)?.keyframes[0]).toEqual({ transform: 'translate(19.2px, -7.68px)' })
+        expect(aimedFlashAnimation(flash, true).options.duration).toBe(600)
     })
 
     it('leaves the shake out and softens the flash with less motion', () => {
@@ -163,7 +177,7 @@ describe('cues', () => {
         const flash = { type: 'flash', color: 'red', durationMs: null } as const satisfies Cue
 
         cues.playCues([shake, flash])
-        expect(effects).toEqual([{ layer: 'flash', animation: flashAnimation(flash, true) }])
+        expect(effects).toEqual([{ target: { layer: 'flash' }, animation: flashAnimation(flash, true) }])
     })
 
     it('stops the line and the video of the step before', () => {

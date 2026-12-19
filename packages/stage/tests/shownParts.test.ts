@@ -4,6 +4,7 @@ import type { PlayerSnapshot, PlayerStep, ShownGauge, StoredGrid, StoredPage } f
 import type { AskedField } from '../src/player/useAskedQuestion'
 import type { PlayerPanel } from '../src/player/usePanels'
 import type { FullScreenPage } from '../src/player/usePlayerScreen'
+import type { PartyCard } from '../src/player/partyCards'
 import { useShownParts } from '../src/player/useShownParts'
 import { inScope, stopScopes } from './effectScopes'
 
@@ -55,6 +56,7 @@ function partsOver() {
         grid: () => state.grid.value,
         askedField: () => state.askedField.value,
         gauges: () => state.gauges.value,
+        party: () => [{ characterId: 'bryn' } as unknown as PartyCard],
         menuRight: () => 40,
         quickMenuBottom: () => 120,
     }))
@@ -73,7 +75,7 @@ describe('the parts of the player shown', () => {
         expect(parts.isStreetShown.value).toBe(false)
     })
 
-    it('hide the text box, the questions and the gauges with the HUD', () => {
+    it('hide the text box, the questions, the gauges and the party\'s cards with the HUD', () => {
         const { state, parts } = partsOver()
 
         state.choice.value = { id: 'choice', options: [] } as unknown as ShownChoice
@@ -84,12 +86,14 @@ describe('the parts of the player shown', () => {
         expect(parts.askedField.value?.label).toBe('Vault door')
         expect(parts.choice.value?.id).toBe('choice')
         expect(parts.gauges.value).toHaveLength(1)
+        expect(parts.party.value).toHaveLength(1)
         state.isHudShown.value = false
         expect(parts.page.value).toBeNull()
         expect(parts.codePage.value).toBeNull()
         expect(parts.choice.value).toBeNull()
         expect(parts.askedField.value).toBeNull()
         expect(parts.gauges.value).toEqual([])
+        expect(parts.party.value).toEqual([])
     })
 
     it('start a grid at its counter\'s number, at 1 before the counter holds one, its caption in the text box', () => {

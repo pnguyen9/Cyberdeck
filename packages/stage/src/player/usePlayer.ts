@@ -16,6 +16,7 @@ import { usePlayerControls, type PlayerControls } from './usePlayerControls'
 import { usePlayerGame, type PlayerGame } from './usePlayerGame'
 import { usePlayerLayout } from './usePlayerLayout'
 import { useShownParts } from './useShownParts'
+import { partyCards } from './partyCards'
 
 /** Less motion, as the settings or the system ask for it, given to every picture below. */
 function usePlayerLessMotion(settings: PlayerOptions['settings']) {
@@ -65,6 +66,7 @@ function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlay
         grid: () => game.grid.value,
         askedField: () => game.askedField.value,
         gauges: () => game.gauges.value,
+        party: () => partyCards(playback.snapshot.value.stage, game.gauges.value, game.session.catalog, game.messages.value.player),
         menuRight: () => layout.menuRight.value,
         quickMenuBottom: () => layout.quickMenuBottom.value,
     })

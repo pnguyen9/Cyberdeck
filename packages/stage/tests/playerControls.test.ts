@@ -37,7 +37,14 @@ async function playerOver(lines: string[], props: Partial<PlayerProps> = {}) {
         },
         settings: ref({ ...defaultPlayerSettings(null), textSpeed: 0 }),
         outputs: { leave: () => told.push('leave'), map: () => told.push('map'), newGame: () => told.push('new game') },
-        parts: { viewport: ref(null), textBox: () => undefined, quickMenu: () => undefined, stageLayers: () => null, endScreen: () => null },
+        parts: {
+            viewport: ref(null),
+            textBox: () => undefined,
+            quickMenu: () => undefined,
+            stageLayers: () => null,
+            partyRow: () => null,
+            endScreen: () => null,
+        },
     }
     const surroundings = fakePlayerSurroundings(timers)
     // Run in an application's context, as a component's setup is, its language English.

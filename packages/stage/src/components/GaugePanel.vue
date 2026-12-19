@@ -4,6 +4,7 @@ import { GAUGE_PLACES, type GaugePlace, type ShownGauge } from '@cyberdeck/core'
 import { useObservedSize } from '../app/observedSize'
 import { GAUGE_INSET, gaugeCorners, type GaugeStackSizes } from '../player/gaugeLayout'
 import { useStageMessages } from '../i18n/messages'
+import GaugeBar from './GaugeBar.vue'
 
 /**
  * Counters shown as bars, `[gauge]`, in the corners of the stage: each bar slides to what its counter
@@ -68,31 +69,11 @@ function keepCorner(place: GaugePlace, element: unknown) {
             class="corner"
             :class="[corner.cornerClass, { 'shares-side': corner.sharesSide }]"
         >
-            <div
+            <GaugeBar
                 v-for="gauge in corner.gauges"
                 :key="gauge.counterId"
-                class="gauge"
-                role="meter"
-                :aria-label="gauge.label"
-                aria-valuemin="0"
-                aria-valuemax="100"
-                :aria-valuenow="gauge.percent"
-                :aria-valuetext="gauge.valueText"
-            >
-                <div class="heading">
-                    <span class="label">{{ gauge.label }}</span>
-                    <span
-                        v-if="gauge.numbers !== null"
-                        class="numbers"
-                    >{{ gauge.numbers.held }} / {{ gauge.numbers.maximum }}</span>
-                </div>
-                <div class="track">
-                    <div
-                        class="fill"
-                        :style="{ transform: `scaleX(${gauge.share})`, background: gauge.barColor }"
-                    />
-                </div>
-            </div>
+                :gauge="gauge"
+            />
         </div>
     </div>
 </template>
@@ -156,52 +137,5 @@ function keepCorner(place: GaugePlace, element: unknown) {
 .bottom-right {
   bottom: calc(var(--menu-top) + var(--gauge-above-menu));
   right: var(--gauge-side);
-}
-
-.gauge {
-  padding: 14px 20px 18px;
-  border-radius: 16px;
-  background: rgb(10 12 20 / 0.78);
-  box-shadow: 0 6px 24px rgb(0 0 0 / 0.35);
-  color: #f2f4f8;
-  font-family: Gelasio, Georgia, 'Times New Roman', serif;
-}
-
-.heading {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  gap: 16px;
-  margin-bottom: 10px;
-  font-size: calc(30px * var(--text-scale, 1));
-}
-
-.label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.numbers {
-  flex: none;
-  font-variant-numeric: tabular-nums;
-  opacity: 0.85;
-}
-
-.track {
-  height: 14px;
-  border-radius: 7px;
-  overflow: hidden;
-  background: rgb(255 255 255 / 0.14);
-}
-
-.fill {
-  height: 100%;
-  transform-origin: left;
-  transition: transform 0.6s ease-out, background-color 0.6s;
-}
-
-.less-motion .fill {
-  transition: none;
 }
 </style>

@@ -2,6 +2,7 @@
 import type { StageCatalog, StageState } from '@cyberdeck/core'
 import type { Scheduler } from '../ports/timers'
 import StagePicture from './StagePicture.vue'
+import CharacterLayers from './CharacterLayers.vue'
 import { usePictureSurroundings } from '../player/pictureSurroundings'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import type { StageAnimation } from '../player/stageEffects'
@@ -34,6 +35,28 @@ function onEnter(element: Element, done: () => void) {
 function onLeave(element: Element, done: () => void) {
     play(element, exitOf((element as HTMLElement).dataset.characterId ?? ''), done)
 }
+
+/** Each character's picture, by character, for the shakes and flashes aimed at it. */
+const characterElements = new Map<string, Element>()
+
+function keepCharacter(characterId: string, element: unknown) {
+    if (element instanceof Element) {
+        characterElements.set(characterId, element)
+    } else {
+        characterElements.delete(characterId)
+    }
+}
+
+defineExpose({
+    /** Plays a shake or a flash aimed at a character on its picture, when it stands on the stage. */
+    animateCharacter(characterId: string, animation: StageAnimation) {
+        const element = characterElements.get(characterId)
+
+        if (element !== undefined) {
+            void elements.animate(element, animation)
+        }
+    },
+})
 
 const spriteMaximumWidth = `${String(SPRITE_MAXIMUM.width)}px`
 const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
@@ -82,23 +105,26 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
                 :style="character.style"
             >
                 <div
+                    :ref="element => keepCharacter(character.characterId, element)"
                     class="turn"
                     :class="character.turnClass"
                     :style="character.turnStyle"
                 >
-                    <StagePicture
-                        v-if="character.imageUrl !== null"
-                        class="sprite"
-                        :class="{ mirrored: character.isMirrored }"
-                        :url="character.imageUrl"
-                        :alt="character.pictureName"
-                    />
-                    <template v-else>
-                        <div class="silhouette">
-                            <span class="placeholder-label character-label">{{ character.placeholderLabel }}</span>
-                            {{ character.initial }}<span class="facing">{{ character.facingArrow }}</span>
-                        </div>
-                    </template>
+                    <CharacterLayers :layers="character.layers">
+                        <StagePicture
+                            v-if="character.imageUrl !== null"
+                            class="sprite"
+                            :class="{ mirrored: character.isMirrored }"
+                            :url="character.imageUrl"
+                            :alt="character.pictureName"
+                        />
+                        <template v-else>
+                            <div class="silhouette">
+                                <span class="placeholder-label character-label">{{ character.placeholderLabel }}</span>
+                                {{ character.initial }}<span class="facing">{{ character.facingArrow }}</span>
+                            </div>
+                        </template>
+                    </CharacterLayers>
                 </div>
             </div>
         </TransitionGroup>

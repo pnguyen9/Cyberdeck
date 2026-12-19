@@ -5,7 +5,7 @@ import type { Scheduler } from '../ports/timers'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../shared/textboxLayout'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { coverStyle, musicUrlOf } from '../player/stageLayers'
-import type { StageAnimation, StageEffectLayer } from '../player/stageEffects'
+import type { StageAnimation, StageEffectTarget } from '../player/stageEffects'
 import StageView from './StageView.vue'
 import MusicPlayer from './MusicPlayer.vue'
 
@@ -31,12 +31,18 @@ const flashElement = useTemplateRef<HTMLElement>('flash')
 const musicUrl = computed(() => musicUrlOf(props.stage, props.catalog))
 const cover = computed(() => coverStyle(props.stage))
 
+const stageView = useTemplateRef<InstanceType<typeof StageView>>('stageView')
+
 const layerElements = { scene: sceneElement, flash: flashElement }
 
 defineExpose({
-    /** Plays an effect's animation on a layer: the scene shaken, the flash over it. */
-    animate(layer: StageEffectLayer, animation: StageAnimation) {
-        const element = layerElements[layer].value
+    /** Plays an effect's animation on a layer, the scene shaken or the flash over it, or on the character it is aimed at. */
+    animate(target: StageEffectTarget, animation: StageAnimation) {
+        if ('characterId' in target) {
+            stageView.value?.animateCharacter(target.characterId, animation)
+            return
+        }
+        const element = layerElements[target.layer].value
 
         if (element !== null) {
             void elements.animate(element, animation)
@@ -52,6 +58,7 @@ defineExpose({
         :style="{ width: `${STAGE_WIDTH}px`, height: `${STAGE_HEIGHT}px`, scale: 1 / interfaceScale }"
     >
         <StageView
+            ref="stageView"
             :stage="drawn"
             :catalog="catalog"
             :scheduler="scheduler"

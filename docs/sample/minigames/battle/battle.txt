@@ -256,10 +256,12 @@ Two {Mine}s, just as quick as each other: yours moves first, out of sheer keenne
 [end]
 [set: Pose = attack]
 [play: My pose]
+[play: Sparkles on]
 [sound: guard]
 [wait: 0.8]
 [set: Pose = normal]
 [play: My pose]
+[play: Sparkles off]
 [end]
 [if: Action is Guard]
 [set: Guarding = 1]
@@ -298,6 +300,7 @@ Your {Mine} uses {Move}!
 [end]
 [set: FoePose = hurt]
 [play: Foe pose]
+[play: Foe flash]
 [if: Edge is Strong]
 [shake: strong 0.4s]
 It hits hard! {Trainer}'s {Foe} loses {Damage} HP.
@@ -389,6 +392,7 @@ Your {Mine} strikes. {Trainer}'s {Foe} loses {Damage} HP.
 [end]
 [set: Pose = hurt]
 [play: My pose]
+[play: My flash]
 [if: Edge is Strong]
 [shake: strong 0.4s]
 It hits hard! Your {Mine} loses {Damage} HP.
@@ -430,6 +434,46 @@ Your {Mine} faints!
 [rival fernling: {FoePose}]
 [else]
 [rival ripplet: {FoePose}]
+[end]
+
+# Scene: Foe flash
+
+[if: Foe is Pyrrup]
+[flash: red on rival pyrrup]
+[else if: Foe is Fernling]
+[flash: red on rival fernling]
+[else]
+[flash: red on rival ripplet]
+[end]
+
+# Scene: My flash
+
+[if: Mine is Pyrrup]
+[flash: red on pyrrup]
+[else if: Mine is Fernling]
+[flash: red on fernling]
+[else]
+[flash: red on ripplet]
+[end]
+
+# Scene: Sparkles on
+
+[if: Mine is Pyrrup]
+[overlay: sparkles on pyrrup]
+[else if: Mine is Fernling]
+[overlay: sparkles on fernling]
+[else]
+[overlay: sparkles on ripplet]
+[end]
+
+# Scene: Sparkles off
+
+[if: Mine is Pyrrup]
+[overlay: none on pyrrup]
+[else if: Mine is Fernling]
+[overlay: none on fernling]
+[else]
+[overlay: none on ripplet]
 [end]
 
 # Scene: Special

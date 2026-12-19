@@ -54,14 +54,15 @@ function gaugeValueText(gauge: ShownGauge, messages: GaugeMessages): string {
         : messages.gaugeNumbers({ held: gauge.numbers.held, maximum: gauge.numbers.maximum })
 }
 
-function gaugeRow(gauge: ShownGauge, messages: GaugeMessages): GaugeRow {
+/** A bar as drawn, in a corner or on a party card. */
+export function gaugeRow(gauge: ShownGauge, messages: GaugeMessages): GaugeRow {
     return { ...gauge, percent: gaugePercent(gauge), barColor: gaugeColor(gauge), valueText: gaugeValueText(gauge, messages) }
 }
 
-/** The corners that show gauges, in the order of `GAUGE_PLACES`. */
+/** The corners that show gauges, in the order of `GAUGE_PLACES`. Gauges on a party card stand in none. */
 export function gaugeCorners(gauges: readonly ShownGauge[], messages: GaugeMessages): GaugeCorner[] {
     const shown = GAUGE_PLACES
-        .map(place => ({ place, gauges: gauges.filter(gauge => gauge.place === place) }))
+        .map(place => ({ place, gauges: gauges.filter(gauge => gauge.place === place && gauge.characterId === null) }))
         .filter(corner => corner.gauges.length > 0)
     const sideOf = (place: string) => place.split(' ')[1]
 

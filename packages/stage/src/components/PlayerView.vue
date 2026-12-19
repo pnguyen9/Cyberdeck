@@ -19,6 +19,7 @@ import GaugePanel from './GaugePanel.vue'
 import QuickMenu from './QuickMenu.vue'
 import AskForm from './AskForm.vue'
 import StreetView from './StreetView.vue'
+import PartyRow from './PartyRow.vue'
 import WalkView from './WalkView.vue'
 import DungeonMapPanel from './DungeonMapPanel.vue'
 import EndScreen from './EndScreen.vue'
@@ -58,6 +59,7 @@ const settings = defineModel<PlayerSettings>('settings', { required: true })
 const languageChoice = defineModel<LanguageChoice>('languageChoice')
 
 const stageLayers = useTemplateRef<InstanceType<typeof StageLayers>>('stageLayers')
+const partyRow = useTemplateRef<InstanceType<typeof PartyRow>>('partyRow')
 const endScreen = useTemplateRef<InstanceType<typeof EndScreen>>('endScreen')
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
 const quickMenu = useTemplateRef<{ $el: HTMLElement }>('quickMenu')
@@ -70,6 +72,7 @@ const { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler,
         textBox: () => textBox.value?.$el,
         quickMenu: () => quickMenu.value?.$el,
         stageLayers: () => stageLayers.value,
+        partyRow: () => partyRow.value,
         endScreen: () => endScreen.value,
     },
 })
@@ -97,7 +100,7 @@ const { bindings, isMapOffered, isRoutesMapOffered, isJournalOffered, backlogLin
 const { isFullscreen } = fullscreen
 const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea } = layout
 const {
-    gauges, fullScreenText, page, codePage, gridCaption, choice, isStreetShown, grid, askedField, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle,
+    gauges, party, fullScreenText, page, codePage, gridCaption, choice, isStreetShown, grid, askedField, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle,
     isEndShown,
 } = shown
 </script>
@@ -250,6 +253,11 @@ const {
                 :caption="walkCaption"
                 :corner-map="cornerMap"
                 @press="game.walk.press"
+            />
+            <PartyRow
+                v-if="party.length > 0"
+                ref="partyRow"
+                :cards="party"
             />
             <StreetView
                 v-if="isStreetShown"

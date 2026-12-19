@@ -96,6 +96,7 @@ export {
 } from './runtime/storyRuntime'
 export type { RestoreOutcome, RuntimeState } from './runtime/runtimeState'
 export type { ShownGauge } from './runtime/shownGauges'
+export type { CharacterLayers, LayersByCharacter, OverlayOnCharacter } from './runtime/characterLayers'
 export type { BacklogEntry, WalkEvent } from './runtime/runtimeHistory'
 export {
     isSquareSeen,

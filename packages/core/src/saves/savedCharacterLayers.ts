@@ -43,7 +43,7 @@ function savedLayers(project: ProjectDocument, layers: CharacterLayers): SavedLa
     }
 }
 
-/** The party and the layers of a stage, by names, each left out when there is none. Characters the story no longer has are left out. */
+/** The party and the layers of a stage, by names, each left out when there is none. Characters missing from the story are left out. */
 export function savedCharacterLayers(project: ProjectDocument, stage: Pick<StageState, 'party' | 'layers'>): SavedCharacterLayers {
     const party = stage.party.flatMap(member => pictureNames(project, member) ?? [])
     const layers = Object.entries(stage.layers).flatMap(([characterId, onCharacter]) => {
@@ -66,7 +66,7 @@ function pictureFromSave(project: ProjectDocument, saved: SavedPicture): Charact
     return character === undefined || expression === undefined ? undefined : { characterId: character.id, expressionId: expression.id }
 }
 
-/** The party and the layers a save holds, through their names: those the story no longer has are left out. */
+/** The party and the layers a save holds, through their names: those missing from the story are left out. */
 export function characterLayersFromSave(project: ProjectDocument, saved: SavedCharacterLayers): Pick<StageState, 'party' | 'layers'> {
     const layers: Record<string, CharacterLayers> = {}
 

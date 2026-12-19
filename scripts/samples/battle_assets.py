@@ -118,6 +118,19 @@ def creature(draw, pose, space_below, size=1.0):
             f'<g transform="translate(320 {FEET_Y}) scale(0.88) translate(-320 -{FEET_Y})">{posed(draw(pose), pose)}</g></svg>')
 
 
+def sparkles():
+    """Stars and glints around one's own creature, laid over it as it is cheered on: drawn on the same canvas as its
+    pictures, so that, scaled to the creature's box, they gather around the creature itself."""
+    height = FEET_Y + 20 + OWN_SPACE_BELOW
+    stars = [(90, 150, 1.0), (560, 110, 0.8), (600, 330, 0.6), (60, 380, 0.7), (330, 60, 0.9), (470, 420, 0.5), (190, 60, 0.5)]
+    star = ('<path d="M0 -40 L10 -10 L40 0 L10 10 L0 40 L-10 10 L-40 0 L-10 -10 Z" fill="#fff36b" stroke="#ffb703" stroke-width="4"'
+            ' transform="translate({0} {1}) scale({2})"/>')
+    glints = ''.join(f'<circle cx="{across}" cy="{down}" r="7" fill="#ffffff" opacity="0.9"/>'
+                     for across, down in ((150, 250), (520, 220), (400, 30), (250, 440), (610, 230)))
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" viewBox="0 0 {WIDTH} {height}">'
+            + ''.join(star.format(across, down, size) for across, down, size in stars) + glints + '</svg>')
+
+
 def arena():
     """Sky, hills, and the trodden ground of the arena: a near ring and a far one."""
     return (
@@ -173,6 +186,7 @@ def main():
     folder.mkdir(parents=True, exist_ok=True)
     (folder / 'arena.svg').write_text(arena())
     (folder / 'cover.svg').write_text(cover())
+    (folder / 'sparkles.svg').write_text(sparkles())
     for name, draw in (('pyrrup', pyrrup), ('fernling', fernling), ('ripplet', ripplet)):
         for pose in POSES:
             suffix = '' if pose == 'normal' else f'-{pose}'
