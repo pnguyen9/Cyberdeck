@@ -4,8 +4,9 @@
 // teams up with it; a duel shows both creatures with their gauges, each turn saying who moves first
 // (Pyrrup, the quickest, here), a strike empties some of the foe's, on the very page telling of it,
 // and the duel ends in a win or a loss, counted in the journal; another battle lines the three up
-// again on a clear stage; each new duel's foe is one not fought yet; leaving the arena ends on the
-// record.
+// again on a clear stage; each new duel's foe is one not fought yet; cheering one's creature on plays
+// a pose with no text, the moves staying on screen, held and in focus, until it is over; leaving the
+// arena ends on the record.
 import { readFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -46,6 +47,44 @@ const lineUp = page =>
 const LINE_UP_OPTIONS = ['Pyrrup: quick and fierce, but fragile', 'Fernling: slow and sturdy', 'Ripplet: steady in everything']
 /** The three creatures side by side, at the same depth, as `lineUp` reads them. */
 const LINED_UP = [['18%', '1'], ['50%', '1'], ['82%', '1']]
+
+const TURN_OPTIONS = ['Strike', 'Ember burst (3 left)', 'Guard', 'Cheer Pyrrup on']
+
+/** The menu as shown: whether it is held, whether every option says it takes no press, and the option holding the focus. */
+const menuState = page => page.evaluate(`(() => {
+  const menu = document.querySelector('.viewport .choice-menu')
+  const buttons = [...menu.querySelectorAll('.option')]
+  return {
+    held: menu.classList.contains('held'),
+    unpressable: buttons.every(button => button.getAttribute('aria-disabled') === 'true'),
+    focused: buttons.includes(document.activeElement) ? document.activeElement.textContent.trim() : null,
+  }
+})()`)
+
+/**
+ * `[choice: Action below, buttons stay]`: cheering, pressed by Enter, plays a pose and a sound with no text. The
+ * moves stay on screen, dimmed and in focus, until it is over, then take presses again.
+ */
+async function cheerOn(page) {
+    await page.evaluate(`[...document.querySelectorAll('.viewport .option')].find(option => option.textContent.trim() === 'Cheer Pyrrup on').focus()`)
+    await page.press('Enter', { text: '\r' })
+    page.check('cheering keeps the moves on screen, held, the focus where it was', await menuState(page), {
+        held: true,
+        unpressable: true,
+        focused: 'Cheer Pyrrup on',
+    })
+    page.check('the same moves stay', await options(page), TURN_OPTIONS)
+    await page.screenshot('battle-cheer-held')
+    await pick(page, 'Strike')
+    await pause(100)
+    page.check('a press during the pose does nothing', await options(page), TURN_OPTIONS)
+    await pause(900)
+    page.check('once the pose is over, the moves take presses again, the focus kept', await menuState(page), {
+        held: false,
+        unpressable: false,
+        focused: 'Cheer Pyrrup on',
+    })
+}
 
 /** Picks an option, then waits for the next options, returning the lines passed on the way. */
 async function pickThen(page, text) {
@@ -115,7 +154,8 @@ export default async function check(page, { url }) {
         ].includes(firstTurn.at(-1)),
         true,
     )
-    page.check('a turn offers the moves, no potion at full health', await options(page), ['Strike', 'Ember burst (3 left)', 'Guard'])
+    page.check('a turn offers the moves, no potion at full health', await options(page), TURN_OPTIONS)
+    await cheerOn(page)
     const before = await gauges(page)
     const foes = [await foe(page)]
 
@@ -130,13 +170,13 @@ export default async function check(page, { url }) {
         before[0]?.label === 'Your Pyrrup' && /^Rei's (Pyrrup|Fernling|Ripplet)$/.test(before[1]?.label ?? ''),
         true,
     )
-    // The moves sit along the bottom, in one row, leaving the creatures in view.
-    page.check('the moves are laid out in a row along the bottom of the stage', await page.evaluate(`(() => {
+    // The moves sit along the bottom, two by two, leaving the creatures in view.
+    page.check('the moves are laid out two by two along the bottom of the stage', await page.evaluate(`(() => {
     const menu = document.querySelector('.viewport .choice-menu.below')
     const viewport = document.querySelector('.viewport').getBoundingClientRect()
     const optionTops = [...document.querySelectorAll('.viewport .option')].map(option => Math.round(option.getBoundingClientRect().top))
     const tops = [...new Set(optionTops)]
-    return menu !== null && tops.length === 1 && menu.getBoundingClientRect().top > viewport.top + viewport.height * 0.7
+    return menu !== null && tops.length === 2 && menu.getBoundingClientRect().top > viewport.top + viewport.height * 0.7
   })()`), true)
     page.check('both creatures are on stage', await page.evaluate(`document.querySelectorAll('.viewport .character').length`), 2)
     await page.screenshot('battle-turn')

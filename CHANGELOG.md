@@ -3,6 +3,12 @@
 ## 3.13.0 — unreleased
 
 ### Both applications
+- **Buttons that stay**: `[choice: Action below, buttons stay]` keeps a choice's buttons on screen
+  once an option is picked, when only staging (pictures, sounds, fades, waits, no text) leads back
+  to the same choice: they show dimmed and take no press while that staging plays, each `[wait]`
+  in turn, the option pressed keeping the focus. A page with text, or another choice, replaces
+  them as any choice's. Battle's turn offers to cheer one's creature on, a pose with no text, to
+  show it. Needs Datajack 3.13.
 - **Remember the option I picked**, a new setting in Accessibility, off by default: each choice
   opens on the option at the place the player picked last (the last option when there are fewer),
   as some role-playing games do, so that Enter repeats the last action. A held Enter or Space no
@@ -32,8 +38,8 @@
 - `, edge to edge` in a grid choice, `[choice: Cell grid 9 × 9 from Board with tile, edge to edge,
   marking Flag]`, sets the tiles against each other with no space between them, each picture
   drawing its own border if it has one.
-- A story that uses codes or edge-to-edge grids needs Datajack 3.13: the story format is now 3.13.
-  A story that uses neither plays in the Datajack it needed before.
+- A story that uses codes, edge-to-edge grids or buttons that stay needs Datajack 3.13: the story
+  format is now 3.13. A story that uses none of them plays in the Datajack it needed before.
 - On a grid that marks, a right click or a long press between two tiles does nothing: the text no
   longer hides when a click misses a tile.
 - A picture tag naming a decision's value (`[bg: {Place}]`, `[enter: card1 {Card}]`,

@@ -339,6 +339,8 @@ export const messages: Messages = {
         optionYes: "Any option can be the one that waits: with <code>> Yes. = Accept [timeout]</code>, waiting means yes.",
         tipPlayers: "Players who need more time can set choices to wait for them, in their settings: then no option is ever picked for them.",
         optionsUsually: "Options usually stand in a column over the middle of the stage. Write <code>below</code> after the choice's name, <code>[choice: Move below]</code>, and they sit side by side at the bottom, where the text box is, leaving the pictures in view: up to three in a row, four as two by two, and more in three or four columns. This suits short options, like the moves of a fight; long sentences read better in a column. With a time limit, write the time before or after <code>below</code>: <code>[choice: Move 10s below]</code>. A decision whose own name ends in <em>below</em> keeps that word as part of its name.",
+        buttonsStay: "A choice the story comes back to straight away, with only pictures and sounds on the way, such as a fight's menu after a flourish, can keep its buttons on screen in between. End the choice with <code>, buttons stay</code>, after the time and <code>below</code>:",
+        buttonsStayHold: "Picking Cheer shows the pose and plays the sound, then waits, the buttons still there, dimmed and taking no press, the one pressed keeping the focus. Once the wait is over, Pyrrup stands as before and the same buttons take presses again. A page with text, or another choice, replaces them as usual. Without <code>, buttons stay</code>, what leads back to the choice plays all at once, its waits included.",
     },
     values: {
         title: "Values in the text, and chance",

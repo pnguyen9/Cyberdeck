@@ -690,6 +690,20 @@ A new outfit waits in your wardrobe.
 <p>{{ names.optionYes }}</p>
 <div class="tip"><p>{{ names.tipPlayers }}</p></div>
 <p>{{ names.optionsUsually }}</p>
+<p>{{ names.buttonsStay }}</p>
+<pre>[loop]
+[choice: Action below, buttons stay]
+> Strike = Strike
+> Cheer Pyrrup on = Cheer
+[if: Action is not Cheer]
+[break]
+[end]
+[pyrrup: attack]
+[sound: cheer]
+[wait: 0.8]
+[pyrrup: normal]
+[end]</pre>
+<p>{{ names.buttonsStayHold }}</p>
 
 <h2 id="values">25. {{ values.title }}</h2>
 <p>{{ values.bracesShow }}</p>

@@ -615,6 +615,10 @@ export interface Messages {
         readonly tipPlayers: string
         /** Section 24, “The player's name, codes and timed choices”: a paragraph. */
         readonly optionsUsually: string
+        /** Section 24, “The player's name, codes and timed choices”: a paragraph leading into the example of story text below it, which stays in English. */
+        readonly buttonsStay: string
+        /** Section 24, “The player's name, codes and timed choices”: a paragraph following an example of story text, which stays in English. */
+        readonly buttonsStayHold: string
     }
     /** Section 25 of the guide, “Values in the text, and chance”. */
     readonly values: {

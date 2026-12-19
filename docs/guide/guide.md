@@ -652,6 +652,25 @@ Any option can be the one that waits: with `> Yes. = Accept [timeout]`, waiting 
 
 Options usually stand in a column over the middle of the stage. Write `below` after the choice's name, `[choice: Move below]`, and they sit side by side at the bottom, where the text box is, leaving the pictures in view: up to three in a row, four as two by two, and more in three or four columns. This suits short options, like the moves of a fight; long sentences read better in a column. With a time limit, write the time before or after `below`: `[choice: Move 10s below]`. A decision whose own name ends in *below* keeps that word as part of its name.
 
+A choice the story comes back to straight away, with only pictures and sounds on the way, such as a fight's menu after a flourish, can keep its buttons on screen in between. End the choice with `, buttons stay`, after the time and `below`:
+
+```text
+[loop]
+[choice: Action below, buttons stay]
+> Strike = Strike
+> Cheer Pyrrup on = Cheer
+[if: Action is not Cheer]
+[break]
+[end]
+[pyrrup: attack]
+[sound: cheer]
+[wait: 0.8]
+[pyrrup: normal]
+[end]
+```
+
+Picking Cheer shows the pose and plays the sound, then waits, the buttons still there, dimmed and taking no press, the one pressed keeping the focus. Once the wait is over, Pyrrup stands as before and the same buttons take presses again. A page with text, or another choice, replaces them as usual. Without `, buttons stay`, what leads back to the choice plays all at once, its waits included.
+
 ## 25. Values in the text, and chance
 
 Braces show a value the story keeps: a counter, a decision, a name the player gave.
