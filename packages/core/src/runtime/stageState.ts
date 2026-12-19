@@ -1,6 +1,7 @@
 import type {
     AnimationKind,
     AnimationSpec,
+    CharacterPicture,
     Depth,
     Facing,
     FadeColor,
@@ -13,6 +14,7 @@ import type {
     TintName,
 } from '../format/storyFormat'
 import { omit } from '../shared/omit'
+import { withLayer, withMemberPicture, type LayersByCharacter } from './characterLayers'
 
 /** An animation with the project defaults filled in. */
 export interface ResolvedAnimation {
@@ -113,6 +115,10 @@ export interface StageState {
     departures: Readonly<Record<string, ResolvedAnimation>>
     /** Counters shown as bars, in the order they came. The runtime says what each shows. Since 3.3. */
     gauges: readonly GaugeOnStage[]
+    /** The party's cards, `[party]`, in order: each member and the picture its card shows. Since 3.13. */
+    party: readonly CharacterPicture[]
+    /** Frames and overlays laid on characters, `[frame]` and `[overlay]`, until taken away. Since 3.13. */
+    layers: LayersByCharacter
 }
 
 /** A counter shown as a bar, and how. */
@@ -156,6 +162,8 @@ export const EMPTY_STAGE: StageState = {
     characters: [],
     departures: {},
     gauges: [],
+    party: [],
+    layers: {},
 }
 
 /** What applying commands needs from the project. */
@@ -261,7 +269,7 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
             }))
         }
         case 'expression':
-            return updateCharacter(stage, command.characterId, onStage => {
+            return updateCharacter(withPartyPicture(stage, command), command.characterId, onStage => {
                 const changed = omit(onStage, 'turnMs')
 
                 return {
@@ -272,6 +280,8 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
             })
         case 'wait':
             return stage
+        default:
+            return command.type === 'party' ? { ...stage, party: command.members } : { ...stage, layers: withLayer(stage.layers, command) }
     }
 }
 
@@ -348,6 +358,13 @@ function placementX(placement: Placement, others: CharacterOnStage[], context: S
             return freeSlot ?? CENTER_X
         }
     }
+}
+
+/** A party member's card shows the picture its character changes to, on the stage or not. */
+function withPartyPicture(stage: StageState, command: Extract<StageCommand, { type: 'expression' }>): StageState {
+    const party = withMemberPicture(stage.party, { characterId: command.characterId, expressionId: command.expressionId })
+
+    return party === stage.party ? stage : { ...stage, party }
 }
 
 function updateCharacter(stage: StageState, characterId: string, update: (character: CharacterOnStage) => CharacterOnStage): StageState {

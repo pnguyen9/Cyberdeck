@@ -131,7 +131,7 @@ describe('checkChapterDocument refuses a faulty node', () => {
         [
             'a list change of no known type',
             { type: 'list', id: 'list', listId: 'board', change: { type: 'sort' } },
-            'chapter.nodes[0].change.type: expected set, add, shuffle or clear',
+            'chapter.nodes[0].change.type: expected set, add, shuffle, clear or places',
         ],
         ['a list change that is no object', { type: 'list', id: 'list', listId: 'board', change: 'add' }, 'chapter.nodes[0].change: expected an object'],
         ['a list value of no known type', {

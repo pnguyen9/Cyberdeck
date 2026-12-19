@@ -55,6 +55,23 @@ function readShuffle({ text, line }: WrittenControl, context: ControlContext) {
     context.addNodeAfterStage({ type: 'shuffle', sourceLine: line, list: text.trim() })
 }
 
+/** `[sort: Turns = places of Speed, highest first]`, or `lowest first`. */
+function readSort({ directive, text, line }: WrittenControl, context: ControlContext) {
+    const sort = /^(.+?)\s*=\s*places\s+of\s+(.+?)\s*(?:,\s*|\s+)(highest|lowest)\s+first$/i.exec(directive.written ?? text)
+
+    if (sort === null) {
+        context.addProblem('error', 'invalidSort', line, subjectOf(text))
+        return
+    }
+    context.addNodeAfterStage({
+        type: 'sort',
+        sourceLine: line,
+        list: required(sort[1]).trim(),
+        from: required(sort[2]).trim(),
+        order: required(sort[3]).toLowerCase() as 'highest' | 'lowest',
+    })
+}
+
 /** `[take: Card = first of Deck]`. */
 function readTake({ directive, text, line }: WrittenControl, context: ControlContext) {
     const take = /^(.+?)\s*=\s*(first|last)\s+of\s+(.+)$/i.exec(directive.written ?? text)
@@ -145,6 +162,7 @@ export const VALUE_HANDLERS: Readonly<Record<string, ControlHandler>> = {
     unset: readUnset,
     add: readAdd,
     shuffle: readShuffle,
+    sort: readSort,
     take: readTake,
     ask: readAsk,
     'ask number': readAskedNumber,

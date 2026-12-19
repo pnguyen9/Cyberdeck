@@ -210,9 +210,13 @@ export type StageCommand =
     | { type: 'voice'; soundId: string }
     /** Played over the whole screen. The text waits until it ends or the player skips it. Since 1.3. */
     | { type: 'video'; videoId: string }
-    /** Played once, like a sound: the stage trembles, or a colour flashes over it. */
-    | { type: 'shake'; strength: ShakeStrength; durationMs: number | null }
-    | { type: 'flash'; color: FlashColor; durationMs: number | null }
+    /**
+     * Played once, like a sound: the stage trembles, or a colour flashes over it. With `characterId`, only
+     * that character does, on the stage and on its party card: `[shake: Bryn]`, `[flash: red on Bryn]`.
+     * Aimed since 3.13.
+     */
+    | { type: 'shake'; strength: ShakeStrength; durationMs: number | null; characterId?: string }
+    | { type: 'flash'; color: FlashColor; durationMs: number | null; characterId?: string }
     /**
      * The screen covered with a colour (`out`) or uncovered (`in`). The text waits for the fade.
      * Since 1.1.
@@ -260,6 +264,51 @@ export type StageCommand =
     | { type: 'expression'; characterId: string; expressionId: string; from?: string; turn?: PictureTurn }
     /** Pauses the typewriter, and holds the tags written after it until it is over. */
     | { type: 'wait'; seconds: number }
+    /**
+     * `[party: Bryn, Ash hurt, Wren]`: the party's cards along the bottom of the stage, in this order, each
+     * with its character's picture and the gauges shown on it, until another party. `[party: none]` takes the
+     * row away. Since 3.13.
+     */
+    | { type: 'party'; members: CharacterPicture[] }
+    /**
+     * `[frame: Gilded on Wisp]`: a picture around a character, stretched by its edges with its corners
+     * whole, on the stage and on its party card, until taken away (`none`). Since 3.13.
+     */
+    | { type: 'frame'; characterId: string; picture: CharacterPicture | null }
+    /**
+     * `[overlay: Sparkles on Wisp]`, `behind Wisp`: a picture over a character or behind it, scaled to its
+     * box, until taken away (`none`). One per character. Since 3.13.
+     */
+    | { type: 'overlay'; characterId: string; picture: CharacterPicture | null; behind?: true }
+
+/**
+ * A picture laid on a character, a frame or an overlay: the expression of the character whose pictures it
+ * is, `normal` unless named, so that `sparkles.png` is the picture of `Sparkles`. Since 3.13.
+ */
+export interface CharacterPicture {
+    characterId: string
+    expressionId: string
+}
+
+/** The pictures a party's cards, a frame or an overlay show. None for other commands, or for one taking a picture away. */
+export function picturesLaidBy(command: StageCommand): CharacterPicture[] {
+    switch (command.type) {
+        case 'party':
+            return command.members
+        case 'frame':
+        case 'overlay':
+            return command.picture === null ? [] : [command.picture]
+        default:
+            return []
+    }
+}
+
+/** The character a command is aimed at or lays a picture on, beside those it shows: `[shake: Bryn]`, `[overlay: Sparkles on Wisp]`. */
+export function characterAimedAt(command: StageCommand): string | undefined {
+    return command.type === 'shake' || command.type === 'flash' || command.type === 'frame' || command.type === 'overlay'
+        ? command.characterId
+        : undefined
+}
 
 /** A command written after some text: it runs when the typewriter reaches `offset` in the page text. */
 export type InlineStageCommand = StageCommand & { offset: number }

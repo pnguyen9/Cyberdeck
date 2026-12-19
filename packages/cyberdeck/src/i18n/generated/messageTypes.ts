@@ -944,6 +944,12 @@ export interface Messages {
             readonly "game-mode": string
             /** What [no going back: …] does, beside it in the suggestions. */
             readonly "no-going-back": string
+            /** What [party: …] does, beside it in the suggestions. */
+            readonly party: string
+            /** What [frame: …] does, beside it in the suggestions. */
+            readonly frame: string
+            /** What [overlay: …] does, beside it in the suggestions. */
+            readonly overlay: string
             /** What [style: …] does, beside it in the suggestions. */
             readonly style: string
             /** What [text: …] does, beside it in the suggestions. */
@@ -1027,6 +1033,8 @@ export interface Messages {
             readonly view: string
             /** What [shuffle] does, beside it in the suggestions. */
             readonly shuffle: string
+            /** What [sort] does, beside it in the suggestions. */
+            readonly sort: string
             /** What [take] does, beside it in the suggestions. */
             readonly take: string
         }
@@ -1096,6 +1104,16 @@ export interface Messages {
             readonly buttonsStay: string
             /** Beside the suggestion as a street of, in a choice. */
             readonly street: string
+            /** Beside a suggestion that is the picture of a frame or an overlay. */
+            readonly picture: string
+            /** Beside the suggestions on and behind, in a frame or an overlay. */
+            readonly layerPlace: string
+            /** Beside the suggestion on, in a shake or a flash. */
+            readonly aimed: string
+            /** Beside the suggestion places of, in a sort. */
+            readonly sortPlaces: string
+            /** Beside the suggestions highest first and lowest first, in a sort. */
+            readonly sortOrder: string
             /** Beside a suggestion that is a negation. */
             readonly negation: string
             /** Beside a suggestion that is a memory or ending. */
@@ -1164,6 +1182,12 @@ export interface Messages {
             readonly exit: string
             /** A tag of the menu: move. */
             readonly move: string
+            /** A tag of the menu: the party's cards. */
+            readonly party: string
+            /** A tag of the menu: a frame around a character. */
+            readonly frame: string
+            /** A tag of the menu: an overlay on a character. */
+            readonly overlay: string
             /** A tag of the menu: expression. */
             readonly expression: string
             /** A tag of the menu: pause. */
@@ -1194,6 +1218,8 @@ export interface Messages {
             readonly askCode: string
             /** A tag of the menu: gauge. */
             readonly gauge: string
+            /** A tag of the menu: a sort, for an order of turns. */
+            readonly sort: string
             /** A tag of the menu: timed choice. */
             readonly timedChoice: string
             /** A tag of the menu: loop end. */
@@ -1916,6 +1942,13 @@ export interface Messages {
             /** {subject} is what the writer wrote. */
             readonly written: (parameters: { readonly subject: string | number }) => string
         }
+        /** [sort: …] that cannot be read. */
+        readonly invalidSort: {
+            /** Nothing written after sort. */
+            readonly blank: string
+            /** {subject} is what the writer wrote. */
+            readonly written: (parameters: { readonly subject: string | number }) => string
+        }
         /** A grid that cannot be read; {subject} is what the writer wrote. */
         readonly invalidGrid: (parameters: { readonly subject: string | number }) => string
         /** A choice shown as a street that cannot be read; {subject} is what the writer wrote. */
@@ -2002,6 +2035,12 @@ export interface Messages {
             readonly "game-mode": string
             /** For [no going back: …]. */
             readonly "no-going-back": string
+            /** For [party: …]. */
+            readonly party: string
+            /** For [frame: …]. */
+            readonly frame: string
+            /** For [overlay: …]. */
+            readonly overlay: string
             /** For [text: …]. */
             readonly text: string
             /** For [clear: …]. */
@@ -2015,6 +2054,8 @@ export interface Messages {
         }
         /** A warning: a character tag that looks like a misspelt directive; {subject} is the tag, {suggestion} the directive probably meant. */
         readonly looksLikeStageKeyword: (parameters: { readonly subject: string | number; readonly suggestion: string | number }) => string
+        /** A warning: a shake, flash, frame or overlay aimed at a character the story never brings on stage nor into the party; {subject} is the name. */
+        readonly aimedAtNewCharacter: (parameters: { readonly subject: string | number }) => string
         /** A warning: a value with a comma; {subject} is the value, {suggestion} the value as read. */
         readonly commaInValue: (parameters: { readonly subject: string | number; readonly suggestion: string | number }) => string
         /** [dungeon] written without a name. */

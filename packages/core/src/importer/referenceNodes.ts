@@ -128,6 +128,10 @@ const NODE_CHECKS: { [Type in StoryNode['type']]?: NodeCheck<Type> } = {
     shuffle: (context, node) => {
         checkList(context, node.list, node.sourceLine)
     },
+    sort: (context, node) => {
+        checkList(context, node.list, node.sourceLine)
+        checkList(context, node.from, node.sourceLine)
+    },
     take: (context, node) => {
         checkList(context, node.list, node.sourceLine)
 

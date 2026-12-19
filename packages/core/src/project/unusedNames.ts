@@ -2,7 +2,16 @@ import { decisionChoosingPicture, entriesNamedByValue } from '../format/valueTag
 import { placeholdersOfStoredNode } from '../format/textValues'
 import { dungeonPictures, dungeonsOf, markConditions } from '../format/dungeons'
 import { normalizeName } from '../format/names'
-import { withShown, type ChapterDocument, type ProjectDocument, type StageCommand, type StoredCondition, type StoredNode } from '../format/storyFormat'
+import {
+    characterAimedAt,
+    picturesLaidBy,
+    withShown,
+    type ChapterDocument,
+    type ProjectDocument,
+    type StageCommand,
+    type StoredCondition,
+    type StoredNode,
+} from '../format/storyFormat'
 import { commandsOf, flattenStoredNodes, valuePicturesOf } from '../format/storyNodes'
 import { required } from '../shared/required'
 
@@ -68,6 +77,16 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
             case 'move':
                 used.add(command.characterId)
                 break
+        }
+        const aimedAt = characterAimedAt(command)
+
+        if (aimedAt !== undefined) {
+            used.add(aimedAt)
+        }
+
+        for (const picture of picturesLaidBy(command)) {
+            used.add(picture.characterId)
+            used.add(picture.expressionId)
         }
     }
     const useCondition = (condition: StoredCondition | null | undefined): void => {
@@ -169,6 +188,10 @@ export function unusedNames(project: ProjectDocument, documents: readonly Chapte
 
                 if (node.shown?.maximum.type === 'counter') {
                     used.add(node.shown.maximum.counterId)
+                }
+
+                if (node.shown?.characterId !== undefined) {
+                    used.add(node.shown.characterId)
                 }
                 break
             case 'askNumber':

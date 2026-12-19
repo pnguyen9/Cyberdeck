@@ -435,6 +435,51 @@ function expressionCompletion(argument: TagArgument): Completion | null {
     return completingArgument(argument, closing(expressions, details.expression))
 }
 
+/** The characters' names, as words that go on or that close the tag. */
+function characterNames(argument: TagArgument): readonly string[] {
+    return argument.vocabulary.characters.map(character => character.name)
+}
+
+/** An effect's words, then `on` and the character it is aimed at, which closes the tag. */
+function aimedEffectCompletion(effectWords: readonly string[], detail: keyof TagDetails): ArgumentCompleter {
+    return argument => argument.previousWords.at(-1)?.toLowerCase() === 'on'
+        ? completingWord(argument, closing(characterNames(argument), argument.details.character))
+        : completingWord(argument, [...words(effectWords, argument.details[detail]), ...words(['on'], argument.details.aimed)])
+}
+
+/** The party's members, one after another: each a character, or `none` alone. */
+function partyCompletion(argument: TagArgument): Completion | null {
+    const names = words(characterNames(argument), argument.details.character)
+
+    return completingWord(argument, argument.text.trim() === '' ? [...names, ...closing(['none'], argument.details.character)] : names)
+}
+
+/** A frame's or an overlay's picture, or `none`, then `on` (or `behind`), then the character, which closes the tag. */
+function layeredCompletion(places: readonly string[]): ArgumentCompleter {
+    return argument => {
+        const { previousWords, details } = argument
+
+        if (previousWords.some(word => places.includes(word.toLowerCase()))) {
+            return completingWord(argument, closing(characterNames(argument), details.character))
+        }
+        return previousWords.length === 0
+            ? completingWord(argument, words([...characterNames(argument), 'none'], details.picture))
+            : completingWord(argument, words(places, details.layerPlace))
+    }
+}
+
+/** A list, `=`, then `places of` and a list, then the order, which closes the tag. */
+function sortCompletion(argument: TagArgument): Completion | null {
+    const afterEquals = argument.text.includes('=') ? argument.text.slice(argument.text.indexOf('=') + 1) : null
+
+    if (afterEquals === null) {
+        return null
+    }
+    return /places\s+of\s+\S+\s/i.test(afterEquals)
+        ? completingWord(argument, closing(['highest first', 'lowest first'], argument.details.sortOrder))
+        : /^\s*\S*$/.test(afterEquals) ? completingWord(argument, words(['places of'], argument.details.sortPlaces)) : null
+}
+
 /** What each directive suggests after its colon. A name not listed is a character's, for its pictures. */
 const ARGUMENT_COMPLETERS = new Map<string, ArgumentCompleter>([
     ['bg', closingName(vocabulary => vocabulary.backgrounds, 'background')],
@@ -444,8 +489,12 @@ const ARGUMENT_COMPLETERS = new Map<string, ArgumentCompleter>([
     ['sound', closingName(vocabulary => vocabulary.sounds, 'sound')],
     ['voice', closingName(vocabulary => vocabulary.sounds, 'sound')],
     ['transition', nextWord(['fade', 'black', 'white'], 'transition')],
-    ['shake', nextWord(['strong'], 'shake')],
-    ['flash', nextWord(['white', 'red', 'black'], 'colour')],
+    ['shake', aimedEffectCompletion(['strong'], 'shake')],
+    ['flash', aimedEffectCompletion(['white', 'red', 'black'], 'colour')],
+    ['party', partyCompletion],
+    ['frame', layeredCompletion(['on'])],
+    ['overlay', layeredCompletion(['on', 'behind'])],
+    ['sort', sortCompletion],
     ['fade out', nextWord(['black', 'white'], 'colour')],
     ['illustration', closingName(vocabulary => [...vocabulary.illustrations, 'none'], 'illustration')],
     ['cg', closingName(vocabulary => [...vocabulary.illustrations, 'none'], 'illustration')],

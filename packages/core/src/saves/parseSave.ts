@@ -4,6 +4,7 @@ import { isRecord, isString } from '../shared/jsonValues'
 import { isOneOf } from '../shared/isOneOf'
 import type { SaveData } from './saveData'
 import { isSavedDungeons } from './savedDungeons'
+import { isSavedCharacterLayers } from './savedCharacterLayers'
 
 /** Far beyond the small picture a player draws. A save that would carry anything bigger is refused. */
 const MAXIMUM_PICTURE_LENGTH = 200_000
@@ -82,6 +83,7 @@ function isSavedStage(stage: unknown): boolean {
         && isAbsentOr(stage.illustration, isString)
         && isAbsentOr(stage.gauges, gauges => Array.isArray(gauges) && gauges.length <= MAXIMUM_SAVED_GAUGES && gauges.every(isSavedGauge))
         && isListOf(stage.characters, isSavedCharacter)
+        && isSavedCharacterLayers(stage)
 }
 
 function isSavedCharacter(character: unknown): boolean {
@@ -97,6 +99,7 @@ function isSavedGauge(gauge: unknown): boolean {
         && isAbsentOr(gauge.color, color => isOneOf(GAUGE_COLORS, color))
         && isAbsentOr(gauge.numbers, numbers => numbers === true)
         && isAbsentOr(gauge.label, isString)
+        && isAbsentOr(gauge.on, isString)
 }
 
 function isSavedChoice(choice: unknown): boolean {

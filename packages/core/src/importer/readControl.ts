@@ -45,6 +45,7 @@ export const CONTROL_DIRECTIVE_NAMES: ReadonlySet<string> = new Set([
     'character',
     'list',
     'shuffle',
+    'sort',
     'take',
     'timeout',
     'choice',
@@ -245,9 +246,10 @@ export type GaugeReading =
 
 /**
  * `HP / {MaxHP} top right red numbers = {Name}`: a counter shown as a bar, out of a number or of what
- * another counter holds, in a corner of the stage (top left unless told), in a colour of its own or
- * in those of health, with its numbers or not, named by the label after `=` or by the counter's own
- * name. `HP none` takes the counter's bar away, `none` every bar.
+ * another counter holds, in a corner of the stage (top left unless told) or on a party card (`on Bryn`,
+ * after the other words), in a colour of its own or in those of health, with its numbers or not, named
+ * by the label after `=` or by the counter's own name. `HP none` takes the counter's bar away, `none`
+ * every bar.
  */
 export function readGauge(text: string): GaugeReading {
     const trimmed = text.trim()
@@ -279,14 +281,16 @@ export function readGauge(text: string): GaugeReading {
     if (parts === null || maximum === null || (maximum.type === 'amount' && maximum.amount <= 0)) {
         return { problem: 'gaugeMaximum', subject: counter }
     }
-    const looks = readGaugeLooks(parts[2] ?? '')
+    const onCharacter = /^(.*?)(?:^|\s+)on\s+(.+)$/i.exec(parts[2] ?? '')
+    const looks = readGaugeLooks(onCharacter === null ? parts[2] ?? '' : required(onCharacter[1]))
 
     if ('unknownWord' in looks) {
         return { problem: 'gaugeWord', subject: looks.unknownWord }
     }
     const { place, color, numbers } = looks
+    const on = onCharacter === null ? {} : { on: required(onCharacter[2]).trim() }
 
-    return { gauge: { counter, shown: { maximum, place, color, numbers, label } } }
+    return { gauge: { counter, shown: { maximum, place, color, numbers, label, ...on } } }
 }
 
 /**

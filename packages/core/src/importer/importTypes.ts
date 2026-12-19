@@ -1,4 +1,4 @@
-import type { GaugeColor, GaugePlace, ShownWhen, WalkFacing } from '../format/storyFormat'
+import type { GaugeColor, GaugePlace, ShownWhen, SortOrder, WalkFacing } from '../format/storyFormat'
 
 /**
  * Result of importing a text (pasted or from a Word document) into chapters.
@@ -137,6 +137,15 @@ export interface ShuffleNode {
     list: string
 }
 
+/** `[sort: Turns = places of Speed, highest first]`: a list given the places of another, ordered by their numbers. */
+export interface SortNode {
+    type: 'sort'
+    sourceLine: number
+    list: string
+    from: string
+    order: SortOrder
+}
+
 /** `[take: Cell = first of Queue]`, `last of`. */
 export interface TakeNode {
     type: 'take'
@@ -192,7 +201,8 @@ export interface GaugeNode {
     type: 'gauge'
     sourceLine: number
     counter: string | null
-    shown: { maximum: AskBound; place: GaugePlace; color: GaugeColor | null; numbers: boolean; label: string | null } | null
+    /** `on`: the character on whose party card the bar stands. */
+    shown: { maximum: AskBound; place: GaugePlace; color: GaugeColor | null; numbers: boolean; label: string | null; on?: string } | null
 }
 
 export type Condition =
@@ -322,6 +332,7 @@ export type StoryNode =
     | AddNode
     | ListAddNode
     | ShuffleNode
+    | SortNode
     | TakeNode
     | GridNode
     | AskNode
@@ -431,6 +442,7 @@ export type ImportProblemCode =
     | 'invalidList'
     | 'unknownList'
     | 'invalidTake'
+    | 'invalidSort'
     | 'invalidGrid'
     | 'invalidStreet'
     | 'tagValueNeedsDecision'
@@ -449,6 +461,7 @@ export type ImportProblemCode =
     | 'timeoutOutsideOption'
     | 'invalidStageDirective'
     | 'looksLikeStageKeyword'
+    | 'aimedAtNewCharacter'
     | 'commaInValue'
     | 'unreachable'
     | 'breakOutsideLoop'

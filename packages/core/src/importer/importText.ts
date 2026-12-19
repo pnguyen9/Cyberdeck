@@ -21,7 +21,7 @@ import {
     type StoryNode,
 } from './importTypes'
 import { parseLine, type ParsedLine } from './parseLine'
-import { closestStageKeyword, interpretStageDirective } from './stageDirectives'
+import { stageDirectiveProblems } from './stageDirectiveChecks'
 import { normalizeName } from '../format/names'
 import { flattenNodes } from './storyNodes'
 import { measuringValues } from '../pagination/measuringValues'
@@ -237,31 +237,10 @@ class TextImporter {
         }
     }
     private checkStageDirectives() {
-        const characterNames = [...(this.options.knownCharacterNames ?? []), ...this.speakers]
-        const instructions = this.stageDirectives.map(({ directive, line }) => ({
-            directive,
-            line,
-            instruction: interpretStageDirective(directive, {
-                characterNames,
-                positionNames: this.options.knownPositionNames ?? DEFAULT_POSITION_PRESETS.map(preset => preset.name),
-            }),
+        this.result.problems.push(...stageDirectiveProblems(this.stageDirectives, {
+            characterNames: [...(this.options.knownCharacterNames ?? []), ...this.speakers],
+            positionNames: this.options.knownPositionNames ?? DEFAULT_POSITION_PRESETS.map(preset => preset.name),
         }))
-        const enteringCharacters = instructions.flatMap(({ instruction }) => instruction?.type === 'enter' ? [instruction.character] : [])
-        const knownCharacters = new Set([...characterNames, ...enteringCharacters].map(normalizeName))
-
-        for (const { directive, line, instruction } of instructions) {
-            if (instruction === null) {
-                this.addProblem('error', 'invalidStageDirective', line, directive.name)
-                continue
-            }
-            const suggestion = instruction.type === 'expression' && !knownCharacters.has(normalizeName(instruction.character))
-                ? closestStageKeyword(instruction.character)
-                : null
-
-            if (suggestion !== null) {
-                this.result.problems.push({ severity: 'warning', code: 'looksLikeStageKeyword', line, subject: directive.name, suggestion })
-            }
-        }
     }
 
     private readLine(line: string, lineNumber: number) {

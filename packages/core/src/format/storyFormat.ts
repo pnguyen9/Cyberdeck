@@ -94,7 +94,11 @@ export type ListValue =
     | { type: 'counter'; counterId: string }
     | { type: 'item'; listId: string; place: ListPlace }
 
-/** `[set: Board 3 = cat]`, `[add: Queue = {Cell}]`, `[shuffle: Board]`, `[unset: Board]`. Since 3.0. */
+/**
+ * `[set: Board 3 = cat]`, `[add: Queue = {Cell}]`, `[shuffle: Board]`, `[unset: Board]`. Since 3.0.
+ * `[sort: Turns = places of Speed, highest first]`: the list given the places of another, ordered by the
+ * numbers they hold, the same numbers keeping their order. Since 3.13.
+ */
 export interface StoredListChange {
     type: 'list'
     id: string
@@ -104,7 +108,11 @@ export interface StoredListChange {
         | { type: 'add'; value: ListValue }
         | { type: 'shuffle' }
         | { type: 'clear' }
+        | { type: 'places'; fromListId: string; order: SortOrder }
 }
+
+/** Which numbers come first in a sort. */
+export type SortOrder = 'highest' | 'lowest'
 
 /** `[take: Cell = first of Queue]`: the first or last value of a list, taken out of it into a counter or a decision. Since 3.0. */
 export interface StoredTake {
@@ -670,6 +678,11 @@ export interface GaugeLook {
     color: GaugeColor | null
     numbers: boolean
     label: string | null
+    /**
+     * `on Bryn`: the bar stands on that character's party card, `[party]`, not in a corner of the stage.
+     * Since 3.13.
+     */
+    characterId?: string
 }
 
 /**

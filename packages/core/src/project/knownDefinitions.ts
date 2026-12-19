@@ -24,7 +24,7 @@ const KNOWN_NODES: { [Type in StoredNode['type']]?: KnowsNode<Type> } = {
     unset: (node, known) => known.decision(node.decisionId) && (node.valueId === null || known.value(node.decisionId, node.valueId)),
     count: (node, known) => known.counter(node.counterId),
     copy: (node, known) => known.decision(node.decisionId) && known.decision(node.fromDecisionId),
-    list: knowsListNode,
+    list: (node, known) => known.list(node.listId) && (node.change.type !== 'places' || known.list(node.change.fromListId)),
     take: knowsListNode,
     grid: knowsListNode,
     draw: (node, known) => known.decision(node.decisionId) && (node.notInDecisionId === null || known.decision(node.notInDecisionId)),

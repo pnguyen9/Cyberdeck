@@ -1,0 +1,156 @@
+import { describe, expect, it } from 'vitest'
+import {
+    checkReferences,
+    exportText,
+    importText,
+    parseSave,
+    playerFormatVersion,
+    stateFromSave,
+    StoryRuntime,
+    toSave,
+} from '../../src/index'
+import { storyFromText } from './storyFromText'
+import { monospaceLayout } from '../monospaceLayout'
+import { required } from '../../src/shared/required'
+
+function playedTo(runtime: StoryRuntime, text: string) {
+    for (let guard = 0; guard < 50; guard++) {
+        const step = runtime.snapshot.step
+
+        if (step.type === 'page' && step.page.text === text) {
+            return
+        }
+        runtime.next()
+    }
+    throw new Error(`Never reached ${text}`)
+}
+
+function problemsOf(lines: string[]) {
+    const imported = importText(lines.join('\n'), { layout: monospaceLayout, locale: 'en' })
+
+    return [...imported.problems, ...checkReferences(imported)].map(problem => [problem.severity, problem.code, problem.subject])
+}
+
+const SORTED = [
+    '[list: Names = Bryn | Ash | Gloop | Wren]',
+    '[list: Speed = 7 | 4 | 5 | 7]',
+    '[list: Turns]',
+    '[sort: Turns = places of Speed, highest first]',
+    'Fastest first.',
+    '[sort: Turns = places of Speed lowest first]',
+    'Slowest first.',
+]
+
+describe('the sort', () => {
+    it('gives a list the places of another, by the numbers they hold, the same numbers keeping their order', () => {
+        const story = storyFromText(SORTED)
+        const runtime = new StoryRuntime(story)
+        const turns = () => runtime.snapshot.lists?.[required(story.project.lists?.find(list => list.name === 'Turns')).id]
+
+        runtime.start(0)
+        playedTo(runtime, 'Fastest first.')
+        expect(turns()).toEqual(['1', '4', '3', '2'])
+        playedTo(runtime, 'Slowest first.')
+        expect(turns()).toEqual(['2', '3', '1', '4'])
+    })
+
+    it('is written back as typed, needs Datajack 3.13, and reports what it cannot read', () => {
+        const story = storyFromText(SORTED)
+        const exported = exportText(story.project, story.chapters, { declareDecisions: true })
+
+        expect(exported).toContain('[sort: Turns = places of Speed, highest first]')
+        expect(exported).toContain('[sort: Turns = places of Speed, lowest first]')
+        expect(playerFormatVersion(story.project, story.chapters)).toBe('3.13')
+        expect(problemsOf(['[list: Turns]', '[sort: Turns = Speed]', '[sort: Turns = places of Speed, highest first]', 'Text.'])).toEqual([
+            ['error', 'invalidSort', 'Turns = Speed'],
+            ['error', 'unknownList', 'Speed'],
+        ])
+    })
+})
+
+const PARTY = [
+    '[counter: Bryn HP = 30]',
+    '[party: Bryn, Ash hurt]',
+    '[gauge: Bryn HP / 30 green numbers on Bryn = HP]',
+    '[enter: Wisp right]',
+    '[frame: Gilded on Wisp]',
+    '[overlay: Haze behind Wisp]',
+    'The party meets a wisp.',
+    '[shake: strong Bryn]',
+    '[flash: red on Wisp]',
+    '[Bryn: hurt]',
+    '[overlay: none on Wisp]',
+    'Struck.',
+    '[party: none]',
+    '[frame: none on Wisp]',
+    'Alone.',
+]
+
+describe('the party, frames and overlays', () => {
+    it('show on the stage until taken away, follow a member\'s picture, and are kept by saves', () => {
+        const story = storyFromText(PARTY)
+        const runtime = new StoryRuntime(story)
+        const named = (characterId: string | undefined) => story.project.characters.find(character => character.id === characterId)?.name
+        const pictureName = (picture: { characterId: string; expressionId: string } | undefined) => {
+            const character = story.project.characters.find(candidate => candidate.id === picture?.characterId)
+
+            return `${character?.name ?? '?'} ${character?.expressions.find(expression => expression.id === picture?.expressionId)?.name ?? '?'}`
+        }
+        const wispId = required(story.project.characters.find(character => character.name === 'Wisp')).id
+
+        runtime.start(0)
+        playedTo(runtime, 'The party meets a wisp.')
+        expect(runtime.snapshot.stage.party.map(pictureName)).toEqual(['Bryn normal', 'Ash hurt'])
+        expect(pictureName(runtime.snapshot.stage.layers[wispId]?.frame)).toBe('Gilded normal')
+        expect(runtime.snapshot.stage.layers[wispId]?.overlay?.behind).toBe(true)
+        expect(runtime.gaugesShown().map(gauge => [gauge.label, named(gauge.characterId ?? undefined)])).toEqual([['HP', 'Bryn']])
+
+        playedTo(runtime, 'Struck.')
+        expect(runtime.snapshot.stage.party.map(pictureName)).toEqual(['Bryn hurt', 'Ash hurt'])
+        expect(runtime.snapshot.stage.layers[wispId]?.overlay).toBeUndefined()
+
+        const save = parseSave(JSON.parse(JSON.stringify(toSave(story, runtime.exportState(), '2026-12-19T00:00:00.000Z'))))
+
+        expect(save?.stage.party).toEqual([{ character: 'Bryn', expression: 'hurt' }, { character: 'Ash', expression: 'hurt' }])
+        expect(save?.stage.layers).toEqual({ Wisp: { frame: { character: 'Gilded', expression: 'normal' } } })
+        expect(save?.stage.gauges?.[0]?.on).toBe('Bryn')
+        const resumed = new StoryRuntime(story)
+
+        resumed.restoreState(stateFromSave(story, required(save), () => 0))
+        expect(resumed.snapshot.stage.party).toEqual(runtime.snapshot.stage.party)
+        expect(resumed.snapshot.stage.layers).toEqual(runtime.snapshot.stage.layers)
+        expect(resumed.gaugesShown()[0]?.characterId).toBe(runtime.gaugesShown()[0]?.characterId)
+
+        playedTo(runtime, 'Alone.')
+        expect(runtime.snapshot.stage.party).toEqual([])
+        expect(runtime.snapshot.stage.layers).toEqual({})
+    })
+
+    it('are written back as typed and need Datajack 3.13', () => {
+        const story = storyFromText(PARTY)
+        const exported = exportText(story.project, story.chapters, { declareDecisions: true })
+
+        for (const line of [
+            '[party: Bryn, Ash hurt]',
+            '[gauge: Bryn HP / 30 green numbers on Bryn = HP]',
+            '[frame: Gilded on Wisp]',
+            '[overlay: Haze behind Wisp]',
+            '[shake: strong on Bryn]',
+            '[flash: red on Wisp]',
+            '[overlay: none on Wisp]',
+            '[party: none]',
+        ]) {
+            expect(exported).toContain(line)
+        }
+        expect(playerFormatVersion(story.project, story.chapters)).toBe('3.13')
+        expect(playerFormatVersion(storyFromText(['[shake: strong]', 'Text.']).project, storyFromText(['[shake: strong]', 'Text.']).chapters))
+            .not.toBe('3.13')
+    })
+
+    it('warn when aimed at a character the story never brings on stage nor into the party', () => {
+        expect(problemsOf(['[party: Bryn]', '[shake: Bryn]', '[shake: Brynn]', '[overlay: Sparkles on Wisp]', 'Text.'])).toEqual([
+            ['warning', 'aimedAtNewCharacter', 'Brynn'],
+            ['warning', 'aimedAtNewCharacter', 'Wisp'],
+        ])
+    })
+})

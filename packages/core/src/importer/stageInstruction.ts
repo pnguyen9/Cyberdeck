@@ -25,8 +25,8 @@ export type StageInstruction =
     | { type: 'move'; character: string; position: PositionWord | null; depth: Depth | null; animation: AnimationWords }
     | { type: 'expression'; character: string; expression: string; turn: PictureTurn | null }
     | { type: 'wait'; seconds: number }
-    | { type: 'shake'; strength: ShakeStrength; durationMs: number | null }
-    | { type: 'flash'; color: FlashColor; durationMs: number | null }
+    | { type: 'shake'; strength: ShakeStrength; durationMs: number | null; character: string | null }
+    | { type: 'flash'; color: FlashColor; durationMs: number | null; character: string | null }
     | { type: 'fade'; direction: 'out' | 'in'; color: FadeColor; durationMs: number | null }
     | { type: 'tint'; tint: TintName | null }
     | { type: 'continued'; text: string | null }
@@ -34,6 +34,15 @@ export type StageInstruction =
     | { type: 'textMode'; mode: 'box' | 'full' }
     | { type: 'illustration'; illustration: string | null }
     | { type: 'clear' }
+    | { type: 'party'; members: PictureWords[] }
+    | { type: 'frame'; character: string; picture: PictureWords | null }
+    | { type: 'overlay'; character: string; picture: PictureWords | null; behind: boolean }
+
+/** A character's picture as named, `Ash hurt`: the expression null for the `normal` one. */
+export interface PictureWords {
+    character: string
+    expression: string | null
+}
 
 /** A preset name (`left`, or one the project added) or an exact percentage of the stage width (`35%`). */
 export type PositionWord = { type: 'preset'; name: string } | { type: 'exact'; x: number }
@@ -62,3 +71,12 @@ export interface WrittenStage {
 
 /** Reads one kind of stage directive. Null when the directive lacks what it needs. */
 export type StageHandler = (written: WrittenStage, vocabulary: StageVocabulary) => StageInstruction | null
+
+/**
+ * The character a shake or a flash is aimed at, or a frame or an overlay laid on: one the story never brings on
+ * stage nor into the party is likely misspelt. Null for other directives.
+ */
+export function aimedCharacterOf(instruction: StageInstruction): string | null {
+    return instruction.type === 'shake' || instruction.type === 'flash' ? instruction.character
+        : instruction.type === 'frame' || instruction.type === 'overlay' ? instruction.character : null
+}

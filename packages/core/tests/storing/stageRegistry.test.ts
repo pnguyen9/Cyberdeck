@@ -81,13 +81,33 @@ describe('StageRegistry.resolve', () => {
     })
 
     it.each<StageInstruction>([
-        { type: 'shake', strength: 'light', durationMs: null },
         { type: 'continued', text: null },
         { type: 'gameMode', on: true, untilEnding: true },
         { type: 'textMode', mode: 'box' },
         { type: 'clear' },
     ])('keeps %j as it is', instruction => {
         expect(registry().resolve(instruction)).toEqual(instruction)
+    })
+
+    it('aims a shake or a flash at a character, keeping the whole stage\'s as it is', () => {
+        const stage = registry()
+
+        expect(stage.resolve({ type: 'shake', strength: 'light', durationMs: null, character: null }))
+            .toEqual({ type: 'shake', strength: 'light', durationMs: null })
+        expect(stage.resolve({ type: 'flash', color: 'red', durationMs: 300, character: 'Bryn' }))
+            .toEqual({ type: 'flash', color: 'red', durationMs: 300, characterId: 'new-1' })
+    })
+
+    it('names a party\'s pictures, and those of frames and overlays, normal unless told', () => {
+        const stage = registry()
+
+        expect(stage.resolve({ type: 'party', members: [{ character: 'Bryn', expression: null }, { character: 'Ash', expression: 'hurt' }] }))
+            .toEqual({ type: 'party', members: [{ characterId: 'new-1', expressionId: 'new-2' }, { characterId: 'new-3', expressionId: 'new-4' }] })
+        expect(stage.resolve({ type: 'overlay', character: 'Bryn', picture: { character: 'Haze', expression: null }, behind: true }))
+            .toEqual({ type: 'overlay', characterId: 'new-1', picture: { characterId: 'new-5', expressionId: 'new-6' }, behind: true })
+        expect(stage.resolve({ type: 'frame', character: 'Bryn', picture: null }))
+            .toEqual({ type: 'frame', characterId: 'new-1', picture: null })
+        expect(stage.created.expressions).toContainEqual({ character: 'Ash', expression: 'hurt' })
     })
 
     it('makes music, sounds, voices and videos by name', () => {

@@ -5,6 +5,7 @@ import type {
     ListPlace,
     ListValue,
     ProjectDocument,
+    SortOrder,
     StoredAskBound,
     StoredCondition,
     StoredListChange,
@@ -239,6 +240,9 @@ export class PlaythroughValues {
             case 'clear':
                 items.length = 0
                 break
+            case 'places':
+                items.splice(0, items.length, ...sortedPlaces(this.listOf(held, node.change.fromListId), node.change.order))
+                break
         }
         return this.setList({ ...held, seed }, node.listId, items)
     }
@@ -267,6 +271,29 @@ export function withNameGiven(names: NameState, askedNameId: string, typed: stri
     const name = givenName(typed)
 
     return name === '' ? withoutEntry(names, askedNameId) : { ...names, [askedNameId]: name }
+}
+
+/**
+ * The places of a list, from 1, ordered by the numbers its items hold: the highest or the lowest first,
+ * places holding the same number in their order, and places holding no number last.
+ */
+export function sortedPlaces(items: readonly string[], order: SortOrder): string[] {
+    const sign = order === 'highest' ? -1 : 1
+    const numbered = items.map((item, index) => ({ place: index + 1, number: numberIn(item) }))
+
+    return numbered
+        .sort((first, second) => first.number === null || second.number === null
+            ? Number(first.number === null) - Number(second.number === null)
+            : sign * (first.number - second.number))
+        .map(({ place }) => String(place))
+}
+
+/** The number an item of a list holds, `7` or `-2.5`, else null. */
+function numberIn(item: string): number | null {
+    const trimmed = item.trim()
+    const number = Number(trimmed)
+
+    return trimmed === '' || !Number.isFinite(number) ? null : number
 }
 
 /**

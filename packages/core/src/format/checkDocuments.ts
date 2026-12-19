@@ -33,7 +33,8 @@ import {
     withOptional,
     type Check,
 } from './documentChecks'
-import { animationKind, condition, facing, node } from './storyNodeChecks'
+import { condition, node } from './storyNodeChecks'
+import { animationKind, facing } from './stageCommandChecks'
 
 
 /** Identifiers that become folder and file names once installed or backed up: nothing that could leave a folder. */

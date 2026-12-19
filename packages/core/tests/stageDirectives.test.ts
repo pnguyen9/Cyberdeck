@@ -104,10 +104,10 @@ describe('interpretStageDirective', () => {
     })
 
     it('reads screen effects: shakes, flashes, fades and tints, leaving durations to defaults', () => {
-        expect(interpret('shake', [])).toEqual({ type: 'shake', strength: 'light', durationMs: null })
-        expect(interpret('shake', ['0.4s', 'strong'])).toEqual({ type: 'shake', strength: 'strong', durationMs: 400 })
-        expect(interpret('flash', [])).toEqual({ type: 'flash', color: 'white', durationMs: null })
-        expect(interpret('flash', ['red', '200ms'])).toEqual({ type: 'flash', color: 'red', durationMs: 200 })
+        expect(interpret('shake', [])).toEqual({ type: 'shake', strength: 'light', durationMs: null, character: null })
+        expect(interpret('shake', ['0.4s', 'strong'])).toEqual({ type: 'shake', strength: 'strong', durationMs: 400, character: null })
+        expect(interpret('flash', [])).toEqual({ type: 'flash', color: 'white', durationMs: null, character: null })
+        expect(interpret('flash', ['red', '200ms'])).toEqual({ type: 'flash', color: 'red', durationMs: 200, character: null })
         expect(interpret('fade out', [])).toEqual({ type: 'fade', direction: 'out', color: 'black', durationMs: null })
         expect(interpret('fade out', ['white', '2'])).toEqual({ type: 'fade', direction: 'out', color: 'white', durationMs: 2000 })
         expect(interpret('fade in', ['1.5s'])).toEqual({ type: 'fade', direction: 'in', color: 'black', durationMs: 1500 })
@@ -115,9 +115,12 @@ describe('interpretStageDirective', () => {
         expect(interpret('tint', ['none'])).toEqual({ type: 'tint', tint: null })
     })
 
+    it('reads the words after an effect\'s as the character it is aimed at, which the import warns about when never on stage', () => {
+        expect(interpret('shake', ['hard'])).toEqual({ type: 'shake', strength: 'light', durationMs: null, character: 'hard' })
+        expect(interpret('flash', ['purple', 'on', 'Bryn'])).toBeNull()
+    })
+
     it('refuses effects it cannot play, rather than guess', () => {
-        expect(interpret('shake', ['hard'])).toBeNull()
-        expect(interpret('flash', ['purple'])).toBeNull()
         expect(interpret('fade in', ['white'])).toBeNull()
         expect(interpret('fade out', ['1s', '2s'])).toBeNull()
         expect(interpret('tint', [])).toBeNull()

@@ -2,7 +2,14 @@ import { decisionChoosingPicture } from '../format/valueTags'
 import { listsOf } from '../format/lists'
 import { dungeonsOf } from '../format/dungeons'
 import { languagesOf } from '../format/languages'
-import { shownWhileNotZero, type ChapterDocument, type ProjectDocument, type StoredCondition, type StoredNode } from '../format/storyFormat'
+import {
+    shownWhileNotZero,
+    type ChapterDocument,
+    type ProjectDocument,
+    type StageCommand,
+    type StoredCondition,
+    type StoredNode,
+} from '../format/storyFormat'
 import { commandsOf, flattenStoredNodes, textsShownBy } from '../format/storyNodes'
 import { STYLE_PROPERTIES_OF_1_1 } from '../format/textStyles'
 import { isAskableName, placeholdersAsWritten } from '../format/textValues'
@@ -46,6 +53,12 @@ function showsNewerValues({ project, nodes }: GameParts): boolean {
     return project.characters.some(character => isNewer(character.name)) || nodes.some(node => textsShownBy(node).some(isNewer))
 }
 
+/** A party, a frame or an overlay on a character, or a shake or a flash aimed at one: 3.13's. */
+function needsFightPieces(command: StageCommand): boolean {
+    return command.type === 'party' || command.type === 'frame' || command.type === 'overlay'
+        || ((command.type === 'shake' || command.type === 'flash') && command.characterId !== undefined)
+}
+
 /**
  * The formats a game may need, newest first. An older Datajack refuses the nodes, conditions, commands
  * and files it does not know: told the game is newer, its player knows to update.
@@ -54,12 +67,17 @@ const FORMAT_RULES: readonly FormatRule[] = [
     // Datajack 3.12 would leave space between the tiles of a grid meant edge to edge, does not know a
     // code asked for or a walk, which it would refuse, and would leave a dungeon out. It would also take the buttons of a
     // choice meant to stay as pressable at once, the staging after a pick played all together, and show a street's
-    // buildings as a column of options.
+    // buildings as a column of options. It does not know a sort, a party, a frame or an overlay on a character, which it would
+    // refuse, and would shake or flash the whole stage for an effect aimed at one character, and show a gauge meant
+    // for a party card in a corner.
     {
         format: '3.13',
         needs: ({ project, nodes }) => dungeonsOf(project).length > 0 || nodes.some(node => (node.type === 'grid' && node.edgeToEdge === true)
             || node.type === 'askCode' || node.type === 'walk'
-            || (node.type === 'choice' && (node.buttonsStay === true || node.streetCharacterId !== undefined))),
+            || (node.type === 'choice' && (node.buttonsStay === true || node.streetCharacterId !== undefined))
+            || (node.type === 'list' && node.change.type === 'places')
+            || (node.type === 'gauge' && node.shown?.characterId !== undefined)
+            || commandsOf(node).some(needsFightPieces)),
     },
     // Datajack 3.6 would leave out of the journal the counters shown while not zero, even when they are not.
     { format: '3.7', needs: ({ project }) => shownWhileNotZero(project.shown).length > 0 },

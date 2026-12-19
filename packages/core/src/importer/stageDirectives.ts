@@ -5,6 +5,7 @@ import { CHARACTER_HANDLERS, readExpressionChange } from './stageCharacters'
 import { EFFECT_HANDLERS } from './stageEffects'
 import type { StageHandler, StageInstruction, StageVocabulary } from './stageInstruction'
 import { MODE_HANDLERS } from './stageModes'
+import { ON_CHARACTER_HANDLERS } from './stageOnCharacters'
 import { SCENERY_HANDLERS } from './stageScenery'
 
 export const STAGE_KEYWORDS: readonly string[] = [
@@ -32,6 +33,9 @@ export const STAGE_KEYWORDS: readonly string[] = [
     'to be continued',
     'game mode',
     'no going back',
+    'party',
+    'frame',
+    'overlay',
 ]
 
 /**
@@ -43,6 +47,7 @@ export const STAGE_HANDLERS: Readonly<Record<string, StageHandler>> = {
     ...EFFECT_HANDLERS,
     ...MODE_HANDLERS,
     ...CHARACTER_HANDLERS,
+    ...ON_CHARACTER_HANDLERS,
 }
 
 /**

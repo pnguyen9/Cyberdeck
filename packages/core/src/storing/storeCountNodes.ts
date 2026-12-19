@@ -37,11 +37,16 @@ export function storeAskNumberNode(node: AskNumberNode, id: string, { counters }
 }
 
 /** `[gauge: …]`: the counter it shows, and its maximum when it is shown. */
-export function storeGaugeNode(node: GaugeNode, id: string, { counters }: ImportRegistries): StoredNode {
+export function storeGaugeNode(node: GaugeNode, id: string, { counters, stage }: ImportRegistries): StoredNode {
     const counter = node.counter === null ? null : counters.find(node.counter)
-    const shown = node.shown === null || counter === null
-        ? null
-        : { ...node.shown, maximum: storedBound(node.shown.maximum, counter, counters) }
+    const shown = node.shown === null || counter === null ? null : {
+        maximum: storedBound(node.shown.maximum, counter, counters),
+        place: node.shown.place,
+        color: node.shown.color,
+        numbers: node.shown.numbers,
+        label: node.shown.label,
+        ...(node.shown.on === undefined ? {} : { characterId: stage.character(node.shown.on).id }),
+    }
 
     return { type: 'gauge', id, counterId: counter?.id ?? null, shown }
 }

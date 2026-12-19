@@ -7,7 +7,7 @@ import type { NodeStoring } from './importRegistries'
 import { stageCommandOf } from './stageOfImport'
 import { storeCondition } from './storeCondition'
 import { storeAddNode, storeAskNumberNode, storeGaugeNode, storeGridNode } from './storeCountNodes'
-import { storeListAddNode, storeShuffleNode, storeTakeNode, storeUnsetNode } from './storeListNodes'
+import { storeListAddNode, storeShuffleNode, storeSortNode, storeTakeNode, storeUnsetNode } from './storeListNodes'
 import { storeSetNode } from './storeSetNode'
 
 /** The import's nodes as stored, each with a new identifier, naming what they use by identifier. */
@@ -43,6 +43,8 @@ function storeNode(node: StoryNode, storing: NodeStoring): StoredNode {
             return storeListAddNode(node, id, storing)
         case 'shuffle':
             return storeShuffleNode(node, id, storing)
+        case 'sort':
+            return storeSortNode(node, id, storing)
         case 'take':
             return storeTakeNode(node, id, storing)
         case 'askNumber':

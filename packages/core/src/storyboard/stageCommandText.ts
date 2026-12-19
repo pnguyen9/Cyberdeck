@@ -1,7 +1,7 @@
 import { nameOf } from '../format/names'
 import { valueWritten } from '../format/valueTags'
 import { pictureTurnWords } from '../format/pictureTurnWords'
-import type { AnimationSpec, Placement, ProjectDocument, StageCommand } from '../format/storyFormat'
+import type { AnimationSpec, CharacterPicture, Placement, ProjectDocument, StageCommand } from '../format/storyFormat'
 
 /** A lock as its tag is written, brackets aside: `game mode`, `no going back: until an ending`, `game mode: off`. */
 function lockText(command: Extract<StageCommand, { type: 'gameMode' | 'noGoingBack' }>): string {
@@ -14,7 +14,7 @@ function lockText(command: Extract<StageCommand, { type: 'gameMode' | 'noGoingBa
 }
 
 /** A transition or screen effect as written, defaults left out: `shake: strong 0.4s`, `fade out: white`, `tint: none`. */
-function effectText(command: Extract<StageCommand, { type: 'transition' | 'shake' | 'flash' | 'fade' | 'tint' }>): string {
+function effectText(command: CommandOf<'transition' | 'shake' | 'flash' | 'fade' | 'tint'>): string {
     const seconds = (durationMs: number | null) => durationMs === null ? '' : `${String(durationMs / 1000)}s`
     const written = (name: string, words: string[]) => {
         const argumentText = words.filter(word => word !== '').join(' ')
@@ -121,11 +121,41 @@ function soundText(command: CommandOf<'sound' | 'voice'>, project: ProjectDocume
     return `${command.type}: ${nameOf(project.sounds, command.soundId)}`
 }
 
+/** An effect aimed at one character, `shake: Bryn`, `flash: red on Bryn`; the whole stage's as it is. */
+function aimedText(command: CommandOf<'shake' | 'flash'>, project: ProjectDocument): string {
+    const text = effectText(command)
+
+    if (command.characterId === undefined) {
+        return text
+    }
+    const name = characterName(command.characterId, project)
+
+    return text.includes(':') ? `${text} on ${name}` : `${text}: ${name}`
+}
+
+/** A picture laid on a character as written: its character, then its expression unless `normal`. */
+function pictureWords(picture: CharacterPicture, project: ProjectDocument): string {
+    const expression = expressionName(picture.characterId, picture.expressionId, project)
+
+    return joined(characterName(picture.characterId, project), expression === 'normal' ? '' : expression)
+}
+
+/** A frame or an overlay as written: `frame: Gilded on Wisp`, `overlay: Haze behind Wisp`, `overlay: none on Wisp`. */
+function layeredText(command: CommandOf<'frame' | 'overlay'>, project: ProjectDocument): string {
+    const picture = command.picture === null ? 'none' : pictureWords(command.picture, project)
+    const where = command.type === 'overlay' && command.behind === true ? 'behind' : 'on'
+
+    return `${command.type}: ${picture} ${where} ${characterName(command.characterId, project)}`
+}
+
+const partyText: CommandText<'party'> = (command, project) =>
+    `party: ${command.members.length === 0 ? 'none' : command.members.map(member => pictureWords(member, project)).join(', ')}`
+
 const COMMAND_TEXTS: { [Type in StageCommand['type']]: CommandText<Type> } = {
     background: backgroundText,
     transition: effectText,
-    shake: effectText,
-    flash: effectText,
+    shake: aimedText,
+    flash: aimedText,
     fade: effectText,
     tint: effectText,
     continued: command => `to be continued: ${command.text ?? 'none'}`,
@@ -145,6 +175,9 @@ const COMMAND_TEXTS: { [Type in StageCommand['type']]: CommandText<Type> } = {
     move: moveText,
     expression: expressionText,
     wait: command => `wait: ${String(command.seconds)}`,
+    party: partyText,
+    frame: layeredText,
+    overlay: layeredText,
 }
 
 /** A stage command as the storyboard shows it, in the words of its tag: `bg: Rooftop`, `enter: Marie left happy`. */

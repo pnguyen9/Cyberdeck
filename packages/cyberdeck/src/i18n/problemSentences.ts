@@ -64,6 +64,7 @@ const SHAPED = {
     invalidSharedPictures: (text, words) => blankOrWritten(text.invalidSharedPictures, words),
     invalidList: (text, words) => blankOrWritten(text.invalidList, words),
     invalidTake: (text, words) => blankOrWritten(text.invalidTake, words),
+    invalidSort: (text, words) => blankOrWritten(text.invalidSort, words),
     invalidMark: (text, words) => blankOrWritten(text.invalidMark, words),
     invalidWalk: (text, words) => blankOrWritten(text.invalidWalk, words),
     invalidView: (text, words) => blankOrWritten(text.invalidView, words),

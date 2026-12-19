@@ -91,6 +91,8 @@ export function describeListNode(node: StoredListChange | StoredTake, project: P
             return `shuffle: ${name}`
         case 'clear':
             return `unset: ${name}`
+        case 'places':
+            return `sort: ${name} = places of ${listName(node.change.fromListId, project)}, ${node.change.order} first`
     }
 }
 
@@ -139,7 +141,7 @@ export function describeWalk(node: StoredWalk, project: ProjectDocument): string
 }
 
 /**
- * `gauge: HP / {MaxHP} top right numbers = {Name}`, as the tag is written. `gauge: none` takes every
+ * `gauge: HP / {MaxHP} top right numbers = {Name}`, `gauge: Bryn HP / 30 on Bryn`, as the tag is written. `gauge: none` takes every
  * bar away.
  */
 export function describeGauge(node: StoredGauge, project: ProjectDocument): string {
@@ -152,8 +154,10 @@ export function describeGauge(node: StoredGauge, project: ProjectDocument): stri
     if (node.shown === null) {
         return `gauge: ${counter?.name ?? '?'} none`
     }
-    const { maximum, place, color, numbers, label } = node.shown
-    const words = [place === DEFAULT_GAUGE_PLACE ? '' : place, color ?? '', numbers ? 'numbers' : ''].filter(word => word !== '')
+    const { maximum, place, color, numbers, label, characterId } = node.shown
+    const onCharacter = characterId === undefined ? '' : `on ${nameOf(project.characters, characterId)}`
+    const corner = place === DEFAULT_GAUGE_PLACE || characterId !== undefined ? '' : place
+    const words = [corner, color ?? '', numbers ? 'numbers' : '', onCharacter].filter(word => word !== '')
     const labelled = label === null ? '' : ` = ${label}`
 
     return `gauge: ${counter?.name ?? '?'} / ${boundText(maximum, counter, project)}${words.map(word => ` ${word}`).join('')}${labelled}`

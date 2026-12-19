@@ -2,6 +2,7 @@ import type { FadeColor, FlashColor, ShakeStrength, TintName } from '../format/s
 import type { StageHandler } from './stageInstruction'
 import { readEffectWords } from './stageWords'
 import { isOneOf } from '../shared/isOneOf'
+import { readAimedEffectWords } from './stageOnCharacters'
 
 const SHAKE_STRENGTHS: readonly ShakeStrength[] = ['light', 'strong']
 const FLASH_COLORS: readonly FlashColor[] = ['white', 'red', 'black']
@@ -20,16 +21,18 @@ const readTransition: StageHandler = ({ directive }) => {
         : { type: 'transition', name: name.toLowerCase(), durationMs: durationWords?.durationMs ?? null }
 }
 
+/** The whole stage, or one character, `[shake: strong on Bryn]`. */
 const readShake: StageHandler = ({ directive }) => {
-    const read = readEffectWords(directive.arguments, SHAKE_STRENGTHS)
+    const read = readAimedEffectWords(directive.arguments, SHAKE_STRENGTHS)
 
-    return read === null ? null : { type: 'shake', strength: read.name ?? 'light', durationMs: read.durationMs }
+    return read === null ? null : { type: 'shake', strength: read.name ?? 'light', durationMs: read.durationMs, character: read.character }
 }
 
+/** Over the whole stage, or one character, `[flash: red on Bryn]`. */
 const readFlash: StageHandler = ({ directive }) => {
-    const read = readEffectWords(directive.arguments, FLASH_COLORS)
+    const read = readAimedEffectWords(directive.arguments, FLASH_COLORS)
 
-    return read === null ? null : { type: 'flash', color: read.name ?? 'white', durationMs: read.durationMs }
+    return read === null ? null : { type: 'flash', color: read.name ?? 'white', durationMs: read.durationMs, character: read.character }
 }
 
 const readFadeOut: StageHandler = ({ directive }) => {

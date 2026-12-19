@@ -20,6 +20,7 @@ const BLANK_OR_WRITTEN = [
     'invalidSharedPictures',
     'invalidList',
     'invalidTake',
+    'invalidSort',
     'invalidMark',
     'invalidWalk',
     'invalidView',

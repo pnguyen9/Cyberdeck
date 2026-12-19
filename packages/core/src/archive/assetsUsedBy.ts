@@ -1,6 +1,6 @@
 import { dungeonPictures, dungeonsOf } from '../format/dungeons'
 import { entriesNamedByValue } from '../format/valueTags'
-import { expressionAssetId, type ChapterDocument, type ProjectDocument, type StageCommand } from '../format/storyFormat'
+import { expressionAssetId, picturesLaidBy, type ChapterDocument, type ProjectDocument, type StageCommand } from '../format/storyFormat'
 import { commandsOf, flattenStoredNodes, valuePicturesOf } from '../format/storyNodes'
 
 /** Assets shown or played by the chapters: what an archive of these chapters must carry. */
@@ -28,6 +28,12 @@ export function assetsUsedBy(project: ProjectDocument, chapters: readonly Chapte
                     .filter(expression => named.has(expression.id))
                     .forEach(expression => add(expressionAssetId(project.characters, character, expression)))
             }
+        }
+
+        for (const picture of picturesLaidBy(command)) {
+            const character = project.characters.find(candidate => candidate.id === picture.characterId)
+
+            add(expressionAssetId(project.characters, character, character?.expressions.find(candidate => candidate.id === picture.expressionId)))
         }
 
         switch (command.type) {

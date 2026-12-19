@@ -21,6 +21,7 @@ import type { CounterState, DecisionState, NameState } from '../runtime/playerSn
 import { required } from '../shared/required'
 import { withoutEntry } from '../shared/omit'
 import { dungeonStatesFromSave, savedDungeons, type SavedDungeon } from './savedDungeons'
+import { characterLayersFromSave, savedCharacterLayers, type SavedCharacterLayers } from './savedCharacterLayers'
 
 /**
  * A save file: plain JSON a player can read, with names wherever a person might look. Editing it is
@@ -62,7 +63,8 @@ export interface SaveData {
      * save links that option to it, as if the game had never been left. Since 3.2.
      */
     arrivedBy?: { pointKey: string; optionId: string }
-    stage: {
+    /** The stage, the party's cards and the pictures laid on characters (since 3.13) included. */
+    stage: SavedCharacterLayers & {
         background: string | null
         music: string | null
         /** `x` is in percent of the stage width. `facing` is null when left to the player. */
@@ -93,6 +95,8 @@ export interface SavedGauge {
     color?: GaugeColor
     numbers?: true
     label?: string
+    /** The character on whose party card the bar stands, by name. Since 3.13. */
+    on?: string
 }
 
 const EXCERPT_LENGTH = 140
@@ -184,6 +188,7 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
             ...(state.stage.noGoingBack === null ? {} : { locked: state.stage.noGoingBack }),
             ...(state.stage.textMode === 'full' ? { text: 'full' as const, screen: [...state.stage.screenfulPageIds] } : {}),
             ...(state.stage.illustrationId === null ? {} : { illustration: illustrationShown?.name ?? '' }),
+            ...savedCharacterLayers(project, state.stage),
             ...(state.stage.gauges.length === 0 ? {} : { gauges: state.stage.gauges.flatMap(({ counterId, look }): SavedGauge[] => {
                 const counter = countersById.get(counterId)
                 const maximum = look.maximum
@@ -192,7 +197,9 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
                     : maximum.type === 'amount' ? savedAmount(maximum.amount, counter)
                         : maximumCounter === undefined ? undefined : { counter: maximumCounter.name }
 
-                if (counter === undefined || of === undefined) {
+                const onCharacter = look.characterId === undefined ? undefined : charactersById.get(look.characterId)
+
+                if (counter === undefined || of === undefined || (look.characterId !== undefined && onCharacter === undefined)) {
                     return []
                 }
                 return [{
@@ -202,6 +209,7 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
                     ...(look.color === null ? {} : { color: look.color }),
                     ...(look.numbers ? { numbers: true as const } : {}),
                     ...(look.label === null ? {} : { label: look.label }),
+                    ...(onCharacter === undefined ? {} : { on: onCharacter.name }),
                 }]
             }) }),
         },
@@ -332,6 +340,7 @@ export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: See
             noGoingBack: save.stage.locked ?? null,
             textMode: save.stage.text ?? 'box',
             screenfulPageIds: save.stage.text === 'full' ? save.stage.screen ?? [] : [],
+            ...characterLayersFromSave(project, save.stage),
             illustrationId: save.stage.illustration === undefined ? null : findNamed(project.illustrations, save.stage.illustration)?.id ?? null,
             gauges: (save.stage.gauges ?? []).flatMap((saved): GaugeOnStage[] => {
                 const counter = findNamed(project.counters, saved.counter)
@@ -343,12 +352,18 @@ export function stateFromSave(story: PlayableStory, save: SaveData, newSeed: See
                 const maximum: StoredAskBound = typeof saved.of === 'number'
                     ? { type: 'amount', amount: unitsFromSaved(saved.of, counter) }
                     : { type: 'counter', counterId: required(maximumCounter).id }
+                const onCharacter = saved.on === undefined ? undefined : findNamed(project.characters, saved.on)
+
+                if (saved.on !== undefined && onCharacter === undefined) {
+                    return []
+                }
                 const look = {
                     maximum,
                     place: saved.place,
                     color: saved.color ?? null,
                     numbers: saved.numbers === true,
                     label: saved.label ?? null,
+                    ...(onCharacter === undefined ? {} : { characterId: onCharacter.id }),
                 }
 
                 return [{ counterId: counter.id, look }]

@@ -1,10 +1,11 @@
 import { normalizeName } from '../format/names'
 import { valueNamedIn } from '../format/valueTags'
-import type { PositionWord, StageInstruction } from '../importer/stageInstruction'
+import type { PictureWords, PositionWord, StageInstruction } from '../importer/stageInstruction'
 import type {
     Decision,
     Background,
     Character,
+    CharacterPicture,
     Environment,
     Expression,
     MusicTrack,
@@ -206,7 +207,20 @@ export class StageRegistry {
             case 'transition':
                 return { type: 'transition', name: instruction.name, durationMs: instruction.durationMs }
             case 'shake':
+                return this.aimedCommand({ type: 'shake', strength: instruction.strength, durationMs: instruction.durationMs }, instruction.character)
             case 'flash':
+                return this.aimedCommand({ type: 'flash', color: instruction.color, durationMs: instruction.durationMs }, instruction.character)
+            case 'party':
+                return { type: 'party', members: instruction.members.map(member => this.picture(member)) }
+            case 'frame':
+                return { type: 'frame', characterId: this.character(instruction.character).id, picture: this.pictureOrNone(instruction.picture) }
+            case 'overlay':
+                return {
+                    type: 'overlay',
+                    characterId: this.character(instruction.character).id,
+                    picture: this.pictureOrNone(instruction.picture),
+                    ...(instruction.behind ? { behind: true as const } : {}),
+                }
             case 'fade':
             case 'tint':
             case 'continued':
@@ -235,6 +249,22 @@ export class StageRegistry {
             case 'wait':
                 return { type: 'wait', seconds: instruction.seconds }
         }
+    }
+
+    /** An effect on the whole stage, or aimed at the character named. */
+    private aimedCommand(command: Extract<StageCommand, { type: 'shake' | 'flash' }>, character: string | null): StageCommand {
+        return character === null ? command : { ...command, characterId: this.character(character).id }
+    }
+
+    /** A character's picture, its `normal` one unless another is named. */
+    private picture(words: PictureWords): CharacterPicture {
+        const character = this.character(words.character)
+
+        return { characterId: character.id, expressionId: this.expression(character, words.expression ?? DEFAULT_EXPRESSION).id }
+    }
+
+    private pictureOrNone(words: PictureWords | null): CharacterPicture | null {
+        return words === null ? null : this.picture(words)
     }
 
     /** A background named, or with `{Decision}`, one per value, the first shown until the tag plays. */
