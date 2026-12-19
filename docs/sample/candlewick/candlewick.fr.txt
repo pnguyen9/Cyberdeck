@@ -586,7 +586,7 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [if: Bryn action is Guard]
 [set: Speed 2 = 99]
 [else]
-[set: Speed 2 = 3]
+[set: Speed 2 = {Bryn speed}]
 [end]
 [sort: Turns = places of Speed, highest first]
 [loop]
