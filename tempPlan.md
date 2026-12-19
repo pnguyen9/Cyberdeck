@@ -4337,3 +4337,9 @@ One line per task, added in the task's own commit.
   stage and card, kept by saves. Battle: aimed red flash, sparkles while cheering. Check `party-row`. Left: the party
   row sits centred above the menu and covers the stage's middle; proposed: under the framed view in a walk or
   street, along the bottom edge otherwise, `at the top` as an option (asked the maintainer).
+- Crawler task 8, dungeon sentences, done (2026-12-20, e3e3b61 + 4824336): `[at R: "…"]` lines (not a stop);
+  `, shown on the map`; `[every step: add …, set … = random …, play X | "line", only if …]` (changes every step;
+  the square's mark first, the step's scene or line only on a square that does nothing); `[step sound]`, `[bump
+  sound]`, `[door sound]`; `[stop walking: Fled]`; `[place party: Cellar 6,6 facing west]`; completion for all and
+  for `walls of`, `seeing`, `show`. Cellar: step counter line, 1-in-10 rats, a pit, the stairs on the map, a footstep
+  sound. `stableIds.ts` names nested records. Left: `footstep.ogg` differs per generator run (Vorbis serial).
