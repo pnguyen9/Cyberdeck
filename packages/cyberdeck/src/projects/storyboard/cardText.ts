@@ -145,7 +145,7 @@ export interface CardFaceLabels {
     decisionName: (decisionId: string) => string
     conditionText: ConditionText
     branchColor: (branch: string) => string | undefined
-    /** The dungeon a walk goes into, drawn small, and its name. Null for a dungeon the project no longer has. */
+    /** The dungeon a walk goes into, drawn small, and its name. Null when the project has no such dungeon. */
     walkMapOf: (walk: StoredWalk) => { dungeon: string; map: WalkMap } | null
 }
 

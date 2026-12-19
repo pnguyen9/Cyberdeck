@@ -78,6 +78,12 @@
   page's announcement put a no-break space before the colon.
 
 ### Cyberdeck
+- **Dungeons in the editor**: a walk is a card of the storyboard drawing its dungeon small (marks
+  by letter, ways out lit, the start outlined); the Graph forks a walk into its ways out and links
+  it to the scenes its marks play; the Index lists dungeons with their marks, counts a mark's scene,
+  conditions and way out as uses at each walk, and notes a dungeon nobody walks; Cast & files lists
+  the views each dungeon is drawn with. A decision a mark tests stays in Definitions while the
+  dungeon names it, and removing a scene a mark plays says which dungeons play it.
 - Rename puts the focus in the name field, its text selected; Escape cancels, and the focus
   returns to Rename.
 - The storyboard's block size field says "pages", and shows the limit in force again once it is

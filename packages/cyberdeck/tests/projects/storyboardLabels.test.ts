@@ -72,6 +72,10 @@ describe('storyboard labels', () => {
             [3, 2, 'wayOut', 'D', false],
         ])
         expect(labels.walkMapOf({ ...walk, dungeonId: 'gone' })).toBeNull()
+        expect(labels.namesInView.value.map(entry => [entry.kind, entry.name, entry.usesText])).toEqual([
+            ['decision', 'Cellar', 'given Drain'],
+            ['dungeon', 'Cellar', 'walked'],
+        ])
     })
 
     it('words a block\'s condition as the story writes it', async () => {

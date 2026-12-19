@@ -23,7 +23,7 @@ export function stagingOf(
 }
 
 /**
- * The decisions, counters and memories the cards on screen use: the whole chapter's, or those inside
+ * The decisions, counters, memories and dungeons the cards on screen use: the whole chapter's, or those inside
  * the block given. A chapter's own `[only if]` counts at its level.
  */
 export function namesInView(chapter: ChapterDocument, project: ProjectDocument, blockId: string | null) {
@@ -31,7 +31,7 @@ export function namesInView(chapter: ChapterDocument, project: ProjectDocument, 
     const nodeIds = new Set(flattenStoredNodes(block === undefined ? chapter.nodes : [block]).map(node => node.id))
 
     return indexNames(project, [chapter])
-        .filter(name => name.kind === 'decision' || name.kind === 'counter' || name.kind === 'memory')
+        .filter(name => name.kind === 'decision' || name.kind === 'counter' || name.kind === 'memory' || name.kind === 'dungeon')
         .map(name => ({ name, uses: name.uses.filter(entry => entry.nodeId === null ? block === undefined : nodeIds.has(entry.nodeId)) }))
         .filter(entry => entry.uses.length > 0)
 }

@@ -836,8 +836,10 @@ A **project** holds the whole game. Its screens:
   any level. With the mouse: click selects, Ctrl+click and Shift+click add, dragging moves (onto
   the path above, out of the block). Delete removes the selection; Ctrl+Z undoes. The panel beside
   the board shows the focused card in full, with its staging, or what a block holds, and **In
-  this view** lists the decisions and memories the cards shown use: declared, given, emptied,
-  tested, remembered; a name there opens it in the Index. In a window narrower than 1000 pixels,
+  this view** lists the decisions, memories and dungeons the cards shown use: declared, given, emptied,
+  tested, remembered, walked; a name there opens it in the Index. A walk is a card drawing its
+  dungeon small, from above: floor, doors, marks by their letter, ways out lit and the start square
+  outlined. In a window narrower than 1000 pixels,
   the panel slides over the board from the right edge, opened by a click on a card, an edit or
   **Alt+P**, and put away by its handle. **Alt+G** comes to the board from anywhere in the project,
   on the selection, or on the first card selected when there is none; from a page being edited,
@@ -845,7 +847,8 @@ A **project** holds the whole game. Its screens:
   **Tree** view shows each condition's branches side by side, to read the progression; its cards
   are edited, not moved. The **Graph** view draws the whole story as a map, laid out by itself:
   chapters one under the other, each choice and block forking into its branches and joining again,
-  loops, endings where paths stop, and scenes apart, linked to each `[play]` that calls them. Drag or
+  loops, endings where paths stop, each walk forking into its dungeon's ways out, and scenes apart,
+  linked to each `[play]` that calls them and each walk whose marks play them. Drag or
   the arrows move it, the wheel or + and − zoom, Tab goes from box to box and Enter selects one and moves to
   its panel (Esc comes back); a box selected opens its
   card in the grid, adds a branch to its block or an option to its choice, or moves its branch.
@@ -895,13 +898,14 @@ A **project** holds the whole game. Its screens:
 - **Definitions**: the project's own decisions, counters and styles, edited as their declarations; those
   declared in chapters, each with where it is, to show or to **Move to Definitions**; those made
   by use, to declare here. Then the CSS of the styles, and title cards.
-- **Index**: every decision, counter and memory, by kind in sections folded until opened, with a
-  filter by kind; each with its values and every place that declares, gives, empties, tests or shows it
-  (`Chapter 2 · page 7a`, `after 5`), grouped by use, a click away. The search finds names and
+- **Index**: every decision, counter, memory and dungeon, by kind in sections folded until opened, with a
+  filter by kind; each with its values (a dungeon its marks, `R` · `play Rats, once`) and every place that declares, gives, empties, tests or shows it
+  (`Chapter 2 · page 7a`, `after 5`), grouped by use, a click away. A dungeon's marks use names at
+  every walk of the dungeon, worded by their letter (`played by mark R`, `given Drain by mark D`). The search finds names and
   values: `Truth` finds the decision `Answer`. First, what looks forgotten across the whole story,
   as an IDE would point it out, each with what to do: a decision or value tested but never given
   (that condition is never true), a memory tested but never remembered, an ending no path reaches, a
-  scene never played; and, less pressing, what is declared or given but never used (tested nor shown), a
+  scene never played; and, less pressing, a dungeon nobody walks, what is declared or given but never used (tested nor shown), a
   value given but never tested. With nothing to look at, it says what it checked. A decision or a
   counter opened says whether players see it **in their journal**: never, always, a counter only
   while it is not 0, or once an ending is reached, the menu writing the `[shown]` line among the
@@ -943,6 +947,8 @@ A **project** holds the whole game. Its screens:
   said so, apart from one no entry is named after. A `.zip` of files goes in as if unzipped and its
   files dropped, its folders passed over and what systems add beside them left out. Each kind is a section folded until opened, saying how many entries lack a file,
   with a filter by kind; names the story no longer uses but that keep a file come last, to remove.
+  **Dungeons** lists the pictures each dungeon is drawn with, the views drawn for a square and
+  facing (`View from 2,2, facing east`), which are backgrounds too and never count as unused.
   Each character may be given a colour for its name. Characters say which way their sprites were
   drawn looking, and how they are drawn: *full body*, standing on the bottom of the stage, at most
   960 pixels of its 1080, or *upper body*, as most Japanese visual novels draw them, at 1300 pixels
