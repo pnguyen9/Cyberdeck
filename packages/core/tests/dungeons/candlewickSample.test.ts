@@ -227,7 +227,8 @@ describe('the Candlewick Undercroft sample', () => {
         expect(played.pages).toEqual(expect.arrayContaining([
             'Oh. No, of course, you have— things to do. I\'ll just… stay. Here. Mind the moths.',
             'Before Bryn\'s blade touches the silk, a wax moth drops from the ceiling and spreads its wings over its catch.',
-            'Corin joins the party, weak from his days in the silk: 12 of 20 HP. He carries three flasks of lamp oil; Hesper will fill them again.',
+            'Corin joins the party, weak from his days in the silk: 12 of 20 HP.',
+            'He carries three flasks of lamp oil; Hesper will fill them again.',
             'And my silk. I mean, the silk I was— never mind. Let\'s, um. Let\'s be brave.',
             'The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.',
             'And Corin! We thought the cellars had you for good. Come in, all four of you. Breakfast is on the house, and so is every candle you will ever need.',
