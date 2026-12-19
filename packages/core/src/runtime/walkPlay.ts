@@ -76,16 +76,19 @@ export class WalkPlay {
             return false
         }
         const previous = this.host.snapshot().dungeons?.[dungeon.id]
-        const party = previous?.walkId === walk.id ? omit(previous, 'said') : startingState(dungeon, walk, previous, this.sightIn(dungeon))
+        const isResumed = previous?.walkId === walk.id
+        const party = isResumed ? omit(previous, 'said') : startingState(dungeon, walk, previous, this.sightIn(dungeon))
 
         this.withParty(dungeon, party)
         const marks = marksOffered(dungeon, party, condition => this.holds(condition))
-
         const sight = this.sightIn(dungeon)
+        // A line `[observe]` found in the scene the walk comes back from, said in the stop itself, so that going back leaves it.
+        const line = isResumed ? previous.said : undefined
 
-        this.host.stopAt({ type: 'walk', walk, dungeon, marksOffered: marks, sight }, previous?.walkId === walk.id ? undefined : 'enter')
-        // A line `[observe]` found in the scene the walk comes back from.
-        this.say(previous?.walkId === walk.id ? previous.said : undefined)
+        this.host.stopAt(
+            { type: 'walk', walk, dungeon, marksOffered: marks, sight, ...(line === undefined ? {} : { line }) },
+            isResumed ? undefined : 'enter',
+        )
         return true
     }
 

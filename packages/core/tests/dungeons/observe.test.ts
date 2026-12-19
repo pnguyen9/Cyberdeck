@@ -112,6 +112,27 @@ describe('marks played only when observed', () => {
         expect(shown(runtime)).toBe('walk 3,2')
     })
 
+    it('goes back to a line said after the menu as it was, then to the menu\'s page in one press, a value changed by hand at the walk kept until then', () => {
+        const story = storyFromText(['[counter: Candle = 3]', ...CORRIDOR])
+        const runtime = walking(story)
+
+        runtime.walk('forward')
+        runtime.walk('forward')
+        expect(camp(runtime)).toEqual(['You rest a moment.', 'walk 4,2 "Wax runs down the wall."'])
+        runtime.walk('turnLeft')
+        runtime.back()
+        expect(shown(runtime)).toBe('walk 4,2 "Wax runs down the wall."')
+        runtime.back()
+        expect(shown(runtime)).toBe('You rest a moment.')
+        runtime.next()
+        const candle = required(story.project.counters.find(counter => counter.name === 'Candle'))
+
+        runtime.change({ type: 'counter', counterId: candle.id, units: 1 })
+        expect(runtime.snapshot.counters[candle.id]).toBe(1)
+        runtime.back()
+        expect(shown(runtime)).toBe('You rest a moment.')
+    })
+
     it('keeps the line to say through a save', () => {
         const story = storyFromText(CORRIDOR)
         const runtime = walking(story)
