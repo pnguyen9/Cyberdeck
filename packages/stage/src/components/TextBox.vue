@@ -152,6 +152,11 @@ const lineHeight = `${String(TEXTBOX_FONT_SIZE * TEXTBOX_LINE_HEIGHT)}px`
   text-overflow: ellipsis;
 }
 
+/* Under a name plate, the heading goes down clear of it; the text keeps its place, so that the box keeps its height. */
+.speaker + .place-heading {
+  margin: -4px 0 -12px;
+}
+
 /* Laid out but invisible: lines break where they will once fully shown, instead of words jumping lines while typing. */
 .not-yet-shown {
   visibility: hidden;

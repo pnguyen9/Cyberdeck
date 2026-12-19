@@ -48,6 +48,7 @@ function mountPlayer(lines: string[]) {
             viewport: ref(null),
             textBox: () => textBox,
             quickMenu: () => undefined,
+            leaveButton: () => undefined,
             stageLayers: () => null,
             partyRow: () => null,
             foesRow: () => null,

@@ -1,13 +1,15 @@
 import { normalizeName, type CardRow, type StoredChoice } from '@cyberdeck/core'
 import { computed, ref, watch, type ComputedRef, type Ref } from 'vue'
+import type { TargetDirection } from '../input/usePlayerInput'
 import type { Scheduler } from '../ports/timers'
 import { wrappedIndex } from '../shared/wrappedIndex'
 import { useArming } from './useArming'
 import type { CardIdentity } from './partyCards'
 
-/** A card a choice on cards offers: the card, and the option naming it. */
+/** A card a choice on cards offers: the card, the option naming it, and its place in its row, from 0. */
 export interface CardTarget extends CardIdentity {
     optionId: string
+    place: number
 }
 
 /** What a row of cards shows of the targets: the keys of the cards offered, and the one highlighted. None outside its choice. */
@@ -27,6 +29,11 @@ export interface CardTargetsDependencies {
     selectedIndex: (choice: StoredChoice) => number | null
     /** `, buttons stay`: the choice came back while the staging after the pick plays, and takes no pick yet. */
     isHeld: () => boolean
+    /**
+     * Whether a row's cards stand in two columns, the first on the left, the second on the right, and so on: the party's
+     * beside a framed view. Else they stand in a line.
+     */
+    isInColumns: (row: CardRow) => boolean
     choose: (optionId: string) => void
     scheduler: Scheduler
 }
@@ -44,12 +51,44 @@ export interface CardTargets {
     targetedCharacterId: ComputedRef<string | null>
     /** Whether the cards take picks yet: as options do, they wait a moment after appearing. */
     isArmed: Readonly<Ref<boolean>>
-    /** Moves the highlight along the row, by `step` cards, around from one end to the other. */
-    move: (step: number) => void
+    /**
+     * Moves the highlight to the next card that way: along a line of cards, left or up to the one before and right or
+     * down to the one after, around from one end to the other; in two columns, up and down within the column, around
+     * from its last card to its first, and left or right to the nearest card of the other column.
+     */
+    move: (direction: TargetDirection) => void
     /** Picks the card highlighted. */
     pick: () => void
     /** Picks a card clicked or tapped, by its key. */
     pickCard: (key: string) => void
+}
+
+/** Along a line of cards, left and up go to the card before, right and down to the card after. */
+const LINE_STEPS: Readonly<Record<TargetDirection, number>> = { left: -1, up: -1, right: 1, down: 1 }
+
+/**
+ * The index of the target that a move that way reaches from the one at `index`, among targets standing in two
+ * columns: the same one when no other target lies that way.
+ */
+export function columnMove(targets: readonly CardTarget[], index: number, direction: TargetDirection): number {
+    const placed = targets.map((target, targetIndex) => ({ targetIndex, column: target.place % 2, line: Math.floor(target.place / 2) }))
+    const here = placed[index]
+
+    if (here === undefined) {
+        return index
+    }
+
+    if (direction === 'up' || direction === 'down') {
+        const inColumn = placed.filter(target => target.column === here.column)
+
+        return inColumn[wrappedIndex(inColumn.indexOf(here), LINE_STEPS[direction], inColumn.length)]?.targetIndex ?? index
+    }
+    const distance = (target: typeof here) => Math.abs(target.line - here.line)
+    const nearest = placed
+        .filter(target => target.column !== here.column)
+        .reduce<typeof here | undefined>((best, target) => best === undefined || distance(target) < distance(best) ? target : best, undefined)
+
+    return nearest?.targetIndex ?? index
 }
 
 /**
@@ -67,10 +106,10 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
         }
         const options = choice.options.filter(option => option.cancel !== true)
 
-        return dependencies.cards(row.value).flatMap(card => {
+        return dependencies.cards(row.value).flatMap((card, place) => {
             const option = options.find(candidate => normalizeName(candidate.text) === normalizeName(card.name))
 
-            return option === undefined ? [] : [{ ...card, optionId: option.id }]
+            return option === undefined ? [] : [{ ...card, optionId: option.id, place }]
         })
     })
     const highlightedIndex = ref(0)
@@ -113,12 +152,16 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
         }),
         targetedCharacterId: computed(() => row.value === 'foes' ? (highlighted.value?.characterId ?? null) : null),
         isArmed,
-        move: step => {
+        move: direction => {
             const count = targets.value.length
+            const index = Math.min(highlightedIndex.value, count - 1)
 
-            if (count > 0) {
-                highlightedIndex.value = wrappedIndex(highlightedIndex.value, step, count)
+            if (count === 0) {
+                return
             }
+            highlightedIndex.value = row.value !== null && dependencies.isInColumns(row.value)
+                ? columnMove(targets.value, index, direction)
+                : wrappedIndex(index, LINE_STEPS[direction], count)
         },
         pick: () => choose(highlighted.value),
         pickCard: key => choose(targets.value.find(target => target.key === key)),

@@ -26,8 +26,11 @@ const SWIPED_COMMANDS: Readonly<Record<SwipeGesture, WalkCommand>> = {
     swipeRight: 'turnRight',
 }
 
-/** At a choice on cards, the arrows move the highlight from card to card: left and up back, right and down on. */
-const TARGET_STEPS: Readonly<Partial<Record<string, number>>> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
+/** Which way an arrow moves the highlight over the cards of a choice on cards. */
+export type TargetDirection = 'left' | 'right' | 'up' | 'down'
+
+/** At a choice on cards, the arrows move the highlight from card to card. */
+const TARGET_DIRECTIONS: Readonly<Partial<Record<string, TargetDirection>>> = { ArrowLeft: 'left', ArrowUp: 'up', ArrowRight: 'right', ArrowDown: 'down' }
 
 /** A key pressed. Times are on the injected clock, which is the clock of `Event.timeStamp`. */
 export interface KeyPress {
@@ -65,6 +68,11 @@ export interface PlayerInputState {
     isAtEnd: () => boolean
     /** The choice shown has an option that backs out, `[cancel]`. */
     canCancel: () => boolean
+    /**
+     * A walk, a street or a fight goes on, where a key pressed to back out would throw the player out of the game: the
+     * action that leaves does nothing there. The leave button still leaves.
+     */
+    keepsPlayerIn: () => boolean
 }
 
 /** What the player's actions do, beyond opening a panel or hiding the text. */
@@ -113,7 +121,7 @@ export interface WalkInputs {
 /** A choice picked on cards, `[choice: Target on foes]`, whose highlight the arrows move and Enter picks. */
 export interface CardTargetInputs {
     isShown: () => boolean
-    move: (step: number) => void
+    move: (direction: TargetDirection) => void
     pick: () => void
 }
 
@@ -166,13 +174,12 @@ export interface PlayerInput {
 
 /**
  * Whether a key did what it does where the story stands, nothing covering the stage: backing out of a choice, moving
- * over or picking a card, or opening a walk's menu, which Enter and Space open too. A focused button keeps its Enter
- * and Space.
+ * over or picking a card, or opening a walk's menu. A focused button keeps its Enter and Space.
  */
 function pressesPlacedKey(dependencies: PlayerInputDependencies, press: KeyPress): boolean {
     const { bindings, state, commands, walk, targets } = dependencies
     const isPressingButton = press.focus === 'button' && BUTTON_KEYS.has(press.code)
-    const step = TARGET_STEPS[press.code]
+    const direction = TARGET_DIRECTIONS[press.code]
     const placedAction = (place: 'choice' | 'walk') => actionForKey(bindings(), press.code, place)
     const act = (action: () => void) => {
         if (!press.isRepeat) {
@@ -185,8 +192,8 @@ function pressesPlacedKey(dependencies: PlayerInputDependencies, press: KeyPress
         return act(commands.cancelChoice)
     }
 
-    if (targets.isShown() && step !== undefined) {
-        targets.move(step)
+    if (targets.isShown() && direction !== undefined) {
+        targets.move(direction)
         return true
     }
 
@@ -296,7 +303,9 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
                 commands.toggleFullscreen()
                 break
             case 'leave':
-                commands.leave()
+                if (!state.keepsPlayerIn()) {
+                    commands.leave()
+                }
                 break
         }
     }
@@ -345,7 +354,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
     }
 
     function pressKey(press: KeyPress): boolean {
-        // Typing a name is not playing, so letters and Space go to the name. Escape still leaves.
+        // Typing a name is not playing, so letters and Space go to the name. Escape still does what it does.
         if (press.focus === 'textField' && press.code !== 'Escape') {
             return false
         }

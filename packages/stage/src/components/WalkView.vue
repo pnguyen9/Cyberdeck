@@ -10,13 +10,16 @@ import type { SceneMotion, ShownScene } from '../player/useSceneMotion'
 import type { WalkScene } from '../player/walkScene'
 import type { WalkPlaceShown } from '../player/useWalkPlace'
 import { SKETCH_HEIGHT, SKETCH_WIDTH } from '../player/wallSketch'
+import type { Bindings } from '../input/bindings'
+import { useActionKeys } from '../input/useKeyName'
+import { padButtons, padTitle } from '../player/padButtons'
 
 /**
  * A walk through a dungeon: the framed view ahead above a message box headed by the place's name and a compass, and the
  * four movement buttons, which stay on screen from step to step and take no press while a move's slide, turn or shake
  * plays. While a scene the walk plays goes on (a mark's, its menu's), the view stays, still, without either.
  */
-defineProps<{
+const props = defineProps<{
     /** The view from where the party stands, and while a move plays, the one it left. */
     scenes: readonly ShownScene<WalkScene>[]
     motion: SceneMotion | null
@@ -31,21 +34,27 @@ defineProps<{
     hasMenu: boolean
     /** A scene the walk plays goes on: the view stays, without buttons or message box. */
     isStill: boolean
+    /** The player's inputs, whose keys the buttons' tooltips name. */
+    bindings: Bindings
+    /** The game's looks for its text box, which the message box takes too. */
+    boxClasses: readonly string[]
+    boxFrame: string | null
 }>()
 const emit = defineEmits<{ press: [command: WalkCommand]; menu: [] }>()
 const messages = useStageMessages()
+const keys = useActionKeys(() => props.bindings)
 
 /** The pad's buttons, each at its place: forward above, turns at the sides, back below. */
 const buttons = computed(() => {
     const labels = messages.value.player.walkCommands
 
-    return [
-        { command: 'forward', glyph: '▲', label: labels.forward },
-        { command: 'turnLeft', glyph: '↶', label: labels.turnLeft },
-        { command: 'turnRight', glyph: '↷', label: labels.turnRight },
-        { command: 'back', glyph: '▼', label: labels.back },
-    ] as const
+    return padButtons(
+        { forward: labels.forward, turnLeft: labels.turnLeft, turnRight: labels.turnRight, back: labels.back },
+        action => keys.value[action],
+        messages.value.player,
+    )
 })
+const menuTitle = computed(() => padTitle(messages.value.player.walkMenu, keys.value.walkMenu, messages.value.player))
 </script>
 
 <template>
@@ -58,7 +67,10 @@ const buttons = computed(() => {
         :buttons="buttons"
         :pad-label="messages.player.walkButtons"
         :menu-label="hasMenu ? messages.player.walkMenu : null"
+        :menu-title="menuTitle"
         :is-still="isStill"
+        :box-classes="boxClasses"
+        :box-frame="boxFrame"
         @press="emit('press', $event)"
         @menu="emit('menu')"
     >

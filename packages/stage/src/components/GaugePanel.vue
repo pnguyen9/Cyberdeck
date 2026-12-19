@@ -138,7 +138,11 @@ function keepCorner(place: GaugePlace, element: unknown) {
   box-sizing: border-box;
 }
 
-.beside-view .top-left,
+/* The left band starts under the leave button. */
+.beside-view .top-left {
+  top: var(--column-band-top-left);
+}
+
 .beside-view .top-right {
   top: var(--column-band-top);
 }

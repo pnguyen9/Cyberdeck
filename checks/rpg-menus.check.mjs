@@ -2,7 +2,7 @@
 // the top of the stage, then along the top of a walk's framed view, clear of its message box and buttons, screen readers
 // hearing the foes present. `[choice: Target on foes]` is picked on the cards: the arrows move a red rectangle from card
 // to card, around the foe's picture on the stage too, and the right button backs out (`[cancel]`). In the Cellar
-// sample, Enter during the walk makes camp (`, menu Camp`), whose Party shows the party full screen (`[check party]`)
+// sample, E during the walk makes camp, Enter and Space only moving on, (`, menu Camp`), whose Party shows the party full screen (`[check party]`)
 // until Escape; Escape closes the camp's menu, back to the walk where it stood; Look around (`[observe]`) has the walk
 // say the wax hoard's line marked `when observed`, or the otherwise line elsewhere; the rats' fight picks Attack, then
 // a rat on its card: Escape backs out to the actions, Attack selected again, and Enter or a click on a card picks the
@@ -71,9 +71,9 @@ async function foesInAWalk(page, url) {
     return [row.top >= frame.top, row.bottom <= frame.bottom, apart(row, box('.walk-message')), apart(row, box('.walk-pad'))]
   })()`), [true, true, true, true])
     await page.screenshot('rpg-foes-walk')
-    await page.press('Enter')
+    await page.press('e')
     await pause(400)
-    page.check('without a menu, Enter does nothing in a walk', [await isWalking(page), await page.evaluate(`!!document.querySelector('.walk-button.menu')`)], [
+    page.check('without a menu, E does nothing in a walk', [await isWalking(page), await page.evaluate(`!!document.querySelector('.walk-button.menu')`)], [
         true,
         false,
     ])
@@ -81,7 +81,7 @@ async function foesInAWalk(page, url) {
 
 /** Makes camp, looks around, and gives the line the walk says once it resumes. */
 async function lookAround(page) {
-    await page.press('Enter')
+    await page.press('e')
     await pause(600)
     await advanceUntil(page, step => step === 'CHOICE')
     await pause(900)
@@ -108,9 +108,13 @@ async function cellarCampAndRats(page, url) {
     await pause(600)
     const where = await announced(page)
 
+    await page.press(' ')
     await page.press('Enter')
     await pause(600)
-    page.check('Enter makes camp', await shownStep(page), 'You set the candle down on a flagstone and rest a moment.')
+    page.check('Space and Enter leave the walk as it is', await isWalking(page), true)
+    await page.press('e')
+    await pause(600)
+    page.check('E makes camp', await shownStep(page), 'You set the candle down on a flagstone and rest a moment.')
     await advanceUntil(page, step => step === 'CHOICE')
     await pause(900)
     page.check('the camp’s menu: Party, Items and Look around, Close apart', await page.evaluate(`[...document.querySelectorAll('.viewport .option')]

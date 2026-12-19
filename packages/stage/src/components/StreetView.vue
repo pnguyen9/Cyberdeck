@@ -5,32 +5,37 @@ import FramedView from './FramedView.vue'
 import { useStageMessages } from '../i18n/messages'
 import type { SceneMotion, ShownScene } from '../player/useSceneMotion'
 import type { StreetBuilding } from '../player/useStreet'
+import type { Bindings } from '../input/bindings'
+import { useActionKeys } from '../input/useKeyName'
+import { padButtons } from '../player/padButtons'
 
 /**
  * A choice shown as a street: the building faced, framed like the view of a walk, its sign under it, the message box
  * below, and the buttons beside it that turn to the buildings on either side and go in. A building without a picture
  * is drawn by the engine, its value written over its door.
  */
-defineProps<{
+const props = defineProps<{
     /** The building faced, and while a turn plays, the one left. */
     scenes: readonly ShownScene<StreetBuilding>[]
     motion: SceneMotion | null
     /** A turn plays, or the staging after a pick, on a street whose buttons stay. */
     isHeld: boolean
     caption: string
+    /** The player's inputs, whose keys the buttons' tooltips name. */
+    bindings: Bindings
+    /** The game's looks for its text box, which the message box takes too. */
+    boxClasses: readonly string[]
+    boxFrame: string | null
 }>()
 const emit = defineEmits<{ press: [command: WalkCommand] }>()
 const messages = useStageMessages()
+const keys = useActionKeys(() => props.bindings)
 
 /** The pad's buttons: going in above, the turns at the sides. */
 const buttons = computed(() => {
     const labels = messages.value.player.streetCommands
 
-    return [
-        { command: 'forward', glyph: '▲', label: labels.forward },
-        { command: 'turnLeft', glyph: '↶', label: labels.turnLeft },
-        { command: 'turnRight', glyph: '↷', label: labels.turnRight },
-    ] as const
+    return padButtons({ forward: labels.forward, turnLeft: labels.turnLeft, turnRight: labels.turnRight }, action => keys.value[action], messages.value.player)
 })
 </script>
 
@@ -43,6 +48,8 @@ const buttons = computed(() => {
         :caption="caption"
         :buttons="buttons"
         :pad-label="messages.player.streetButtons"
+        :box-classes="boxClasses"
+        :box-frame="boxFrame"
         @press="emit('press', $event)"
     >
         <template #scene="{ scene }">

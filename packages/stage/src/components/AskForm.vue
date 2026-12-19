@@ -1,7 +1,10 @@
 <script setup lang="ts">
 import { useTemplateRef, watch } from 'vue'
 
-/** A name, a number or a code the story asks the player for, over the stage. */
+/**
+ * A name, a number or a code the story asks the player for, over the stage; during a walk or along a street, in one
+ * row along the foot of the framed view, so that what the view shows (a door asking a riddle) stays in sight.
+ */
 const props = withDefaults(defineProps<{
     /** The field's id, which its label points to. */
     fieldId: string
@@ -19,7 +22,9 @@ const props = withDefaults(defineProps<{
     /** Whether the typed value can be confirmed. */
     isTaken?: boolean
     confirmLabel: string
-}>(), { inputmode: null, isVerbatim: false, bounds: '', note: null, isTaken: true })
+    /** Asked while a framed view shows. */
+    isInView?: boolean
+}>(), { inputmode: null, isVerbatim: false, bounds: '', note: null, isTaken: true, isInView: false })
 const emit = defineEmits<{ answer: [] }>()
 const typed = defineModel<string>({ required: true })
 
@@ -32,6 +37,7 @@ watch(field, input => input?.focus())
 <template>
     <form
         class="ask"
+        :class="{ 'in-view': isInView }"
         @click.stop
         @submit.prevent="emit('answer')"
     >
@@ -90,6 +96,18 @@ watch(field, input => input?.focus())
   border-radius: 20px;
   background: rgb(8 10 16 / 0.9);
   font-size: calc(38px * var(--text-scale, 1));
+}
+
+/* Along the foot of the framed view, over its floor, in one row. */
+.ask.in-view {
+  top: auto;
+  bottom: calc(100% - var(--view-top) - var(--view-height) + 16px);
+  transform: translateX(-50%);
+  grid-auto-flow: column;
+  align-items: center;
+  gap: 20px;
+  padding: 16px 32px;
+  font-size: calc(30px * var(--text-scale, 1));
 }
 
 .ask-label {

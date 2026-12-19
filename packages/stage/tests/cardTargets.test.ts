@@ -15,6 +15,8 @@ const FOES: CardIdentity[] = [
     { characterId: 'bat', key: 'bat', name: 'Bat' },
 ]
 const PARTY: CardIdentity[] = [{ characterId: 'bryn', key: 'bryn', name: 'Bryn' }]
+/** A party of four beside a framed view: Wren and Garran in the left column, Bryn and Corin in the right. */
+const FOUR: CardIdentity[] = ['Wren', 'Bryn', 'Garran', 'Corin'].map(name => ({ characterId: name.toLowerCase(), key: name.toLowerCase(), name }))
 
 /** `[choice: Target on foes]` with an option per text, and `Back [cancel]` last. */
 function targetChoice(texts: string[], onCards: CardRow = 'foes'): StoredChoice {
@@ -29,16 +31,17 @@ function targetChoice(texts: string[], onCards: CardRow = 'foes'): StoredChoice 
     }
 }
 
-function targetsOver(choice: StoredChoice | null, selectedIndex: number | null = null) {
+function targetsOver(choice: StoredChoice | null, selectedIndex: number | null = null, party: readonly CardIdentity[] = PARTY) {
     const timers = createFakeTimers()
     const shownChoice = ref(choice)
     const isHeld = ref(false)
     const chosen: string[] = []
     const targets = inScope(() => useCardTargets({
         choice: () => shownChoice.value,
-        cards: row => row === 'foes' ? FOES : PARTY,
+        cards: row => row === 'foes' ? FOES : party,
         selectedIndex: () => selectedIndex,
         isHeld: () => isHeld.value,
+        isInColumns: row => row === 'party' && party === FOUR,
         choose: optionId => chosen.push(optionId),
         scheduler: timers.scheduler,
     }))
@@ -61,12 +64,35 @@ describe('the targets of a choice on cards', () => {
         const { targets } = targetsOver(targetChoice(['Rat A', 'Rat B', 'Bat']))
 
         expect(targets.highlightedKey.value).toBe('rat/A')
-        targets.move(-1)
+        targets.move('left')
         expect(targets.highlightedKey.value).toBe('bat')
         expect(targets.targetedCharacterId.value).toBe('bat')
-        targets.move(1)
-        targets.move(1)
+        targets.move('right')
+        targets.move('down')
         expect(targets.highlightedKey.value).toBe('rat/B')
+        targets.move('up')
+        expect(targets.highlightedKey.value).toBe('rat/A')
+    })
+
+    it('moves up and down within a column of the party beside the view, and left or right to the other column', () => {
+        const { targets } = targetsOver(targetChoice(['Wren', 'Bryn', 'Garran', 'Corin'], 'party'), 1, FOUR)
+        const moves = (directions: ('left' | 'right' | 'up' | 'down')[]) => directions.map(direction => {
+            targets.move(direction)
+            return targets.highlightedKey.value
+        })
+
+        expect(targets.highlightedKey.value).toBe('bryn')
+        expect(moves(['down', 'down', 'up', 'left', 'down', 'right', 'right'])).toEqual(['corin', 'bryn', 'corin', 'garran', 'wren', 'bryn', 'wren'])
+    })
+
+    it('stays on a card with nothing that way, and goes to the nearest card across', () => {
+        const { targets } = targetsOver(targetChoice(['Wren', 'Garran', 'Corin'], 'party'), 0, FOUR)
+        const moves = (directions: ('left' | 'right' | 'up' | 'down')[]) => directions.map(direction => {
+            targets.move(direction)
+            return targets.highlightedKey.value
+        })
+
+        expect(moves(['right', 'up', 'down', 'left', 'up'])).toEqual(['corin', 'corin', 'corin', 'garran', 'wren'])
     })
 
     it('starts on the option the choice opens on', () => {
@@ -85,7 +111,7 @@ describe('the targets of a choice on cards', () => {
         targets.pick()
         expect(chosen).toEqual([])
         isHeld.value = false
-        targets.move(1)
+        targets.move('right')
         targets.pick()
         targets.pickCard('rat/A')
         targets.pickCard('rat/B')

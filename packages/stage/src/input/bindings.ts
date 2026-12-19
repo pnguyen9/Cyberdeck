@@ -142,9 +142,6 @@ export const DEFAULT_BINDINGS: Bindings = {
         { type: 'key', code: 'ArrowRight' },
     ],
     walkMenu: [
-        { type: 'key', code: 'Enter' },
-        { type: 'key', code: 'Space' },
-        { type: 'key', code: 'NumpadEnter' },
         { type: 'key', code: 'KeyE' },
     ],
     cancelChoice: [

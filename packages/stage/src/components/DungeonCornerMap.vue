@@ -33,9 +33,9 @@ defineProps<{ drawing: DungeonMapDrawing; place: GaugePlace }>()
   pointer-events: none;
 }
 
-/* In the band above the party's columns beside the view. */
+/* In the band above the party's columns beside the view, the left one under the leave button. */
 .top-left {
-  top: var(--column-band-top, 24px);
+  top: var(--column-band-top-left, 24px);
   left: var(--column-side, 24px);
 }
 

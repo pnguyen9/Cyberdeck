@@ -59,8 +59,9 @@ useDialogFocus(() => list.value)
 </template>
 
 <style scoped>
+/* In the same box as the log and the dungeon map, under the leave button over the stage's corner. */
 .party-panel {
-  --overlay-padding: 48px 120px;
+  --overlay-padding: 48px 160px;
   --overlay-background: rgb(5 7 12 / 0.94);
 }
 

@@ -1175,12 +1175,12 @@ no link either.
 | Hide the text and the menu, to look at the picture (any input shows them again) | H, right click |
 | Settings | O, the Settings button |
 | Full screen | F |
-| Leave a panel, or the game | Esc |
+| Leave a panel, or the game (never during a walk, along a street or in a fight, where it only backs out) | Esc |
 | Mark a tile of a game board, on a grid that marks (Minesweeper's flags) | F, right click: there only, where they do not go full screen or hide the text; between its tiles, a right click does nothing |
 | Step forward, step back, turn left, turn right, during a walk through a dungeon | ↑, ↓, ←, →: there only, held down to keep moving at a steady pace; the buttons beside the view |
-| Open the menu in a dungeon, during a walk that has one (`, menu Camp`) | Enter, Space, E: there only; the Menu button beside the movement buttons |
+| Open the menu in a dungeon, during a walk that has one (`, menu Camp`) | E: there only; the Menu button beside the movement buttons |
 | Back out of a choice, at a choice with an option marked `[cancel]` | Escape, right click: there only, where they do not leave or hide the text; its small button |
-| Move over the cards and pick one, at a choice on cards (`on foes`, `on party`) | ←, →, ↑, ↓ move the red rectangle, Enter or Space picks; a click on a card |
+| Move over the cards and pick one, at a choice on cards (`on foes`, `on party`) | ←, →, ↑, ↓ move the red rectangle (beside the view, ↑ and ↓ within the party's column, ← and → across), Enter or Space picks; a click on a card |
 
 **On a touch screen**, the keyboard and the mouse keep working as above; a finger is added beside
 them, through pointer events of touch alone (`packages/stage/src/input/touchGestures.ts` decides,

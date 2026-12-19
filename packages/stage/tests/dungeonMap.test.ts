@@ -92,16 +92,16 @@ describe('the dungeon map', () => {
         expect(map.corner.value?.drawing.tiles.find(tile => tile.key === '3,4')?.letter).toBe('D')
     })
 
-    it('says where the party stands, the way it faces and the ways on', () => {
+    it('says the way the party faces and the ways on, without the square\'s column and row', () => {
         const { map, walk } = mapOfTheCellar()
 
-        expect(map.summary.value).toBe('You stand at 2,2, facing east. A way on: east.')
+        expect(map.summary.value).toBe('You are facing east. A way on: east.')
         walk('forward')
         walk('turnRight')
-        expect(map.summary.value).toBe('You stand at 3,2, facing south. Ways on: east, south and west.')
+        expect(map.summary.value).toBe('You are facing south. Ways on: east, south and west.')
         walk('turnLeft')
         walk('forward')
-        expect(map.summary.value).toBe('You stand at 4,2, facing east. Ways on: a door to the east and west.')
+        expect(map.summary.value).toBe('You are facing east. Ways on: a door to the east and west.')
     })
 
     it('says it in French too, a door among the ways', () => {
@@ -109,7 +109,7 @@ describe('the dungeon map', () => {
 
         walk('forward')
         walk('forward')
-        expect(map.summary.value).toBe('Vous êtes en 4,2, face à l’est. Des passages\u00a0: une porte à l’est et à l’ouest.')
+        expect(map.summary.value).toBe('Vous êtes face à l’est. Des passages\u00a0: une porte à l’est et à l’ouest.')
     })
 
     it('shows the corner map the dungeon asks for, a few squares around the party', () => {

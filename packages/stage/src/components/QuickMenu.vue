@@ -22,6 +22,8 @@ const props = defineProps<{
     isMapOffered: boolean
     /** Offers the Party button, which shows the party's cards full screen during a walk. */
     isPartyOffered?: boolean
+    /** During a walk, the Map and Party buttons stay shown, dimmed while a scene it plays goes on, so that the row keeps its places. */
+    shownWalkButtons?: { map: boolean; party: boolean }
     /** Offers the State button, for an author testing the story. */
     canInspect: boolean
     isStateShown: boolean
@@ -149,8 +151,9 @@ watch(() => props.isFolded, isFolded => {
                 aria-hidden="true"
             >{{ menuKey.skip }}</kbd></button>
             <button
-                v-if="isMapOffered"
+                v-if="isMapOffered || shownWalkButtons?.map"
                 class="quick-button"
+                :disabled="!isMapOffered"
                 @click.stop="emit('map')"
             >{{ messages.player.map }}<kbd
                 v-if="menuKey.map"
@@ -158,8 +161,9 @@ watch(() => props.isFolded, isFolded => {
                 aria-hidden="true"
             >{{ menuKey.map }}</kbd></button>
             <button
-                v-if="isPartyOffered"
+                v-if="isPartyOffered || shownWalkButtons?.party"
                 class="quick-button"
+                :disabled="!isPartyOffered"
                 @click.stop="emit('party')"
             >{{ messages.player.party }}<kbd
                 v-if="menuKey.party"

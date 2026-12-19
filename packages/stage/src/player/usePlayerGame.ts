@@ -19,7 +19,7 @@ import { useSaves } from './useSaves'
 import { useRememberedOption } from './useRememberedOption'
 import { useCardTargets } from './useCardTargets'
 import { usePlaceHeading } from './usePlaceHeading'
-import { cardIdentity } from './partyCards'
+import { cardIdentity, partyPlace } from './partyCards'
 import { useStreet } from './useStreet'
 import { useWalk } from './useWalk'
 import { walkSound } from './walkSounds'
@@ -261,6 +261,7 @@ export function usePlayerGame(
         },
         selectedIndex: rememberedOption.selectedIndexOf,
         isHeld: () => playback.isChoiceHeld.value,
+        isInColumns: row => row === 'party' && partyPlace(snapshot.value.stage, isViewFramed.value) === 'beside',
         choose: chooseOption,
         scheduler,
     })
@@ -278,6 +279,8 @@ export function usePlayerGame(
         hearEntering: () => audio.playMade('door', settings.value.soundVolume),
         messages: () => messages.value.player,
     })
+    /** A walk's or a street's view shows, framed, while the text and the menu show: the party's cards stand beside it. */
+    const isViewFramed = computed(() => (walk.shownScenes.value.length > 0 || street.building.value !== null) && playback.isHudShown.value)
     const dungeonMap = useDungeonMap({
         walking: () => walk.walking.value,
         messages: () => messages.value.player,
@@ -299,6 +302,7 @@ export function usePlayerGame(
     return {
         messages, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice, showNotice,
         saves, grid, askedField, endingsLine, walk, walkPlace, placeHeading, street, rememberedOption, chooseOption, cancelChoice, cardTargets, dungeonMap,
+        isViewFramed,
     }
 }
 

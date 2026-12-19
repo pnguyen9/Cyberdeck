@@ -3,9 +3,10 @@ import type { GaugePlace } from '@cyberdeck/core'
 import { drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
 import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../shared/textboxLayout'
 import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
-import { framedLayout, type CornerMapShape, type FramedLayout } from './framedLayout'
+import { framedLayout, padButtonSize, type CornerMapShape, type FramedLayout } from './framedLayout'
 import { gridTileSize, type GridShape } from './gridLayout'
 import type { FoesPlace, PartyPlace } from './partyCards'
+import type { FilledStage } from './stageWindow'
 
 /**
  * The menu stays above the text box, which grows when the player chooses larger text. Without a text
@@ -21,6 +22,9 @@ const GRID_MARGIN = { top: 40, around: 24 }
 const GRID_MINIMUM_HEIGHT = 120
 /** Between the party's row and the stage's edge it runs along. */
 const PARTY_ROW_MARGIN = 16
+
+/** Between the leave button and the viewport's top and left edges, in the viewport's pixels. */
+export const LEAVE_BUTTON_INSET = 12
 
 export interface PlayerLayoutDependencies {
     settings: () => Pick<PlayerSettings, 'interfaceScale' | 'textScale'>
@@ -38,6 +42,12 @@ export interface PlayerLayoutDependencies {
     cornerMap: () => CornerMapShape | null
     /** The corners the story's dungeons show their corner maps in, whose room a framed view's columns keep. */
     mapCorners: () => readonly GaugePlace[]
+    /** How the stage fills the viewport: its scale, and the viewport's size in the stage's pixels. */
+    stageFit: () => FilledStage
+    /** The leave button's height over the viewport's top left corner, in the viewport's pixels: 0 while it is not measured. */
+    leaveButtonHeight: () => number
+    /** A screen without a mouse, a finger its pointer: the movement buttons keep a fingertip's size. */
+    isTouchScreen: () => boolean
 }
 
 /**
@@ -131,6 +141,20 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
     const quickMenuTopLeft = computed(() => dependencies.isMenuFolded() ? quickMenuBottom.value : quickMenuTop.value)
 
     /**
+     * How far down the interface's stage the leave button reaches, in the interface's pixels: the button stands in the
+     * viewport's corner, over the stage or the band above a stage narrower than the viewport. 0 while it is not measured.
+     */
+    const leaveButtonReach = computed(() => {
+        const { scale, height } = dependencies.stageFit()
+        const buttonHeight = dependencies.leaveButtonHeight()
+
+        if (buttonHeight === 0 || scale === 0) {
+            return 0
+        }
+        return Math.max(0, (LEAVE_BUTTON_INSET + buttonHeight) / scale - (height - STAGE_HEIGHT) / 2) / interfaceScale.value
+    })
+
+    /**
      * How far the gauges' stacks reach into the stage. The top stacks are measured from the top edge, under the
      * party's row when it runs along it.
      * The bottom stacks stand above the menu, folded or not, and are measured from the bottom edge.
@@ -194,6 +218,8 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
             gauges: gaugeStackSizes.value,
             mapCorners: dependencies.mapCorners(),
             cornerMap: dependencies.cornerMap(),
+            leaveButtonReach: leaveButtonReach.value,
+            padButton: padButtonSize(dependencies.isTouchScreen(), dependencies.stageFit().scale * interfaceScale.value),
         })),
         measureTextBox: height => {
             textBoxTop.value = height === null ? null : TEXT_BOX_MARGIN.bottom + height + TEXT_BOX_MARGIN.aboveMenu

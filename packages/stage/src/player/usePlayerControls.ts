@@ -45,6 +45,13 @@ export function usePlayerControls(
 
     /** The Party button and its key: the party's cards full screen, during a walk with a party. */
     const isPartyOffered = computed(() => isWalking.value && snapshot.value.stage.party.length > 0)
+    /** A walk under way, at the walk itself or in a scene it plays: its buttons keep their places, those it alone offers dimmed. */
+    const isWalkUnderWay = computed(() => game.walk.underWay.value !== null)
+    /** The Map and Party buttons shown, offered or dimmed while a scene the walk plays goes on. */
+    const shownWalkButtons = computed(() => ({
+        map: isMapOffered.value || isWalkUnderWay.value,
+        party: isPartyOffered.value || (isWalkUnderWay.value && snapshot.value.stage.party.length > 0),
+    }))
 
     // The dungeon map shows the walk: once the walk is gone, so is its map, giving the stage back its inputs.
     watch(isWalking, walking => {
@@ -127,6 +134,7 @@ export function usePlayerControls(
             isPartyOffered: () => isPartyOffered.value,
             isAtEnd: () => snapshot.value.step.type === 'end',
             canCancel: () => playback.choice.value?.options.some(option => option.cancel === true) === true,
+            keepsPlayerIn: () => isWalkUnderWay.value || game.street.building.value !== null || snapshot.value.stage.foes.length > 0,
         },
         commands: {
             advance: playback.advance,
@@ -174,7 +182,8 @@ export function usePlayerControls(
     })
 
     return {
-        bindings, newGameQuestion, isMapOffered, isPartyOffered, isRoutesMapOffered, isJournalOffered, settingsScope, menuFolding, backlogLines,
+        bindings, newGameQuestion, isMapOffered, isPartyOffered, shownWalkButtons, isRoutesMapOffered, isJournalOffered, settingsScope, menuFolding,
+        backlogLines,
         openMap, openRoutesMap, leave, openLog, goBackTo, input, gestures, chooseOption: game.chooseOption,
         /** The place of the option selected as the choice shown appears, where the player asked for it. */
         selectedOptionIndex: computed(() => {

@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest'
-import { framedLayout, type FramedLayoutInput } from '../src/player/framedLayout'
+import { framedLayout, padButtonSize, type FramedLayoutInput } from '../src/player/framedLayout'
 
-const BARE: FramedLayoutInput = { stage: { width: 1920, height: 1080 }, quickMenuTop: 357, gauges: {}, mapCorners: [], cornerMap: null }
+const BARE: FramedLayoutInput = {
+    stage: { width: 1920, height: 1080 },
+    quickMenuTop: 357,
+    gauges: {},
+    mapCorners: [],
+    cornerMap: null,
+    leaveButtonReach: 0,
+    padButton: 72,
+}
 
 describe('the framed view\'s layout', () => {
     it('keeps 16:9 inside the border, centred between the columns and above the menu', () => {
@@ -46,5 +54,27 @@ describe('the framed view\'s layout', () => {
 
         expect(layout.mapWidth).toBeCloseTo(200 * 3 / 5)
         expect(layout.cardsTop).toBe(32)
+    })
+
+    it('starts the left column under the leave button, the cards of both columns level under it', () => {
+        const gauges = { 'top left': { width: 280, height: 90 }, 'top right': { width: 280, height: 90 } }
+        const under = framedLayout({ ...BARE, leaveButtonReach: 64, gauges })
+
+        expect([under.leftBandTop, under.bandTop]).toEqual([72, 32])
+        expect(under.cardsTop).toBe(72 + 90 + 16)
+        expect(framedLayout({ ...BARE, leaveButtonReach: 64 }).cardsTop).toBe(72)
+        expect(framedLayout({ ...BARE, leaveButtonReach: 12 }).leftBandTop).toBe(32)
+    })
+
+    it('leaves the movement buttons their room, a fingertip\'s size on a touch screen drawn small, the view above them', () => {
+        expect(padButtonSize(false, 0.36)).toBe(72)
+        expect(padButtonSize(true, 2 / 3)).toBe(72)
+        expect(padButtonSize(true, 0.36)).toBeCloseTo(44 / 0.36)
+        expect(framedLayout(BARE).padRoom).toBe(272)
+
+        const touch = framedLayout({ ...BARE, padButton: 122 })
+
+        expect(touch.padRoom).toBe(24 + 3 * 122 + 2 * 8 + 16)
+        expect(touch.window.top + touch.window.height + 10 + 16).toBeLessThanOrEqual(1080 - 48 - (3 * 122 + 2 * 8))
     })
 })
