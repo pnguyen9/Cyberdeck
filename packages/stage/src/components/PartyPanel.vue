@@ -39,44 +39,46 @@ useDialogFocus(() => list.value)
                 @click="emit('close')"
             >{{ messages.player.close }} <kbd v-if="showsKeys">{{ escapeKey }}</kbd></button>
         </header>
-        <ul
-            ref="list"
-            class="cards panel-focus"
-            tabindex="0"
-            aria-labelledby="party-title"
-        >
-            <li
-                v-for="card in cards"
-                :key="card.key"
-                class="card"
+        <div class="cards-room">
+            <ul
+                ref="list"
+                class="cards panel-focus"
+                tabindex="0"
+                aria-labelledby="party-title"
             >
-                <CharacterLayers
-                    class="portrait"
-                    :layers="card.layers"
+                <li
+                    v-for="card in cards"
+                    :key="card.key"
+                    class="card"
                 >
-                    <StagePicture
-                        v-if="card.imageUrl !== null"
-                        class="picture"
-                        :url="card.imageUrl"
-                        :alt="card.pictureName"
+                    <CharacterLayers
+                        class="portrait"
+                        :layers="card.layers"
+                    >
+                        <StagePicture
+                            v-if="card.imageUrl !== null"
+                            class="picture"
+                            :url="card.imageUrl"
+                            :alt="card.pictureName"
+                        />
+                        <span
+                            v-else
+                            class="initial"
+                            :aria-label="card.pictureName"
+                        >{{ card.initial }}</span>
+                    </CharacterLayers>
+                    <h3 class="plate">
+                        {{ card.name }}
+                    </h3>
+                    <GaugeBar
+                        v-for="gauge in card.gauges"
+                        :key="gauge.counterId"
+                        class="card-gauge"
+                        :gauge="gauge"
                     />
-                    <span
-                        v-else
-                        class="initial"
-                        :aria-label="card.pictureName"
-                    >{{ card.initial }}</span>
-                </CharacterLayers>
-                <h3 class="plate">
-                    {{ card.name }}
-                </h3>
-                <GaugeBar
-                    v-for="gauge in card.gauges"
-                    :key="gauge.counterId"
-                    class="card-gauge"
-                    :gauge="gauge"
-                />
-            </li>
-        </ul>
+                </li>
+            </ul>
+        </div>
     </div>
 </template>
 
@@ -121,24 +123,56 @@ kbd {
   opacity: 0.6;
 }
 
-/* The cards side by side, as many to a line as fit, the list scrolling when they do not. */
-.cards {
+/*
+ * The room the cards share, measured by the container query below: as tall as the overlay leaves under its header,
+ * so the cards scale down to it instead of running past the bottom.
+ */
+.cards-room {
   flex: 1;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(320px, 400px));
+  min-height: 0;
+  container-type: size;
+}
+
+/*
+ * Up to four cards on one line, each taking a quarter of the width and at most the whole height; the list scrolls
+ * only when even their smallest pictures leave no room for the names and gauges.
+ */
+.cards {
+  --per-line: 4;
+  --lines: 1;
+  --card-gap: 32px;
+
+  box-sizing: border-box;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  align-items: center;
   justify-content: center;
-  align-content: start;
-  gap: 32px;
+  gap: var(--card-gap);
+  height: 100%;
   margin: 0;
   padding: 8px;
   overflow-y: auto;
   list-style: none;
 }
 
+/* A room too narrow for four cards of a useful width, or taller than a line of them fills: two lines of two. */
+@container (aspect-ratio < 1.4) or (width < 880px) {
+  .cards {
+    --per-line: 2;
+    --lines: 2;
+  }
+}
+
 .card {
+  box-sizing: border-box;
+  flex: 0 1 calc((100% - (var(--per-line) - 1) * var(--card-gap)) / var(--per-line));
   display: flex;
   flex-direction: column;
   gap: 12px;
+  min-width: 0;
+  max-width: 400px;
+  max-height: calc((100% - (var(--lines) - 1) * var(--card-gap)) / var(--lines));
   padding: 20px;
   border: 3px solid rgb(158 234 255 / 0.55);
   border-radius: 16px;
@@ -147,8 +181,10 @@ kbd {
   color: #f2f4f8;
 }
 
+/* The picture gives up its height first when the card must shrink to the room. */
 .portrait {
-  height: 320px;
+  flex: 0 1 320px;
+  min-height: 64px;
   border-radius: 10px;
   background: rgb(255 255 255 / 0.06);
 }
@@ -169,6 +205,7 @@ kbd {
 }
 
 .plate {
+  flex: none;
   margin: 4px 0 0;
   overflow: hidden;
   font: 600 calc(36px * var(--text-scale, 1))/1.2 Gelasio, Georgia, serif;
@@ -177,6 +214,7 @@ kbd {
 }
 
 .card-gauge {
+  flex: none;
   padding: 0;
   border-radius: 0;
   background: none;

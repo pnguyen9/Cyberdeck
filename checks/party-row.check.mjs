@@ -5,7 +5,8 @@
 // never the scene; a save and a load keep the row; `[party: none]` takes it away. `at the top` runs the row along the
 // top edge, the gauges under it; in a walk, the cards stand in two columns beside the framed view, clear of the view,
 // the menu, the message box and the corner gauge at 100 %, 150 % and on a phone, and the Party key shows them full
-// screen until Escape.
+// screen until Escape: four cards on one line, each name and gauge inside the screen, whatever the window and the
+// interface's size.
 import { advanceUntil, createProjectWithStory, pause, shownStep } from './harness.mjs'
 
 const STORY = `[dungeon: Hall]
@@ -19,12 +20,14 @@ const STORY = `[dungeon: Hall]
 [counter: Bryn HP = 24]
 [counter: Ash HP = 30]
 [counter: Wren HP = 9]
+[counter: Kit HP = 15]
 [counter: Gold = 5]
 [counter: First = 0]
 [party: Bryn, Ash, Wren]
 [gauge: Bryn HP / 30 numbers on Bryn = HP]
 [gauge: Ash HP / 30 numbers on Ash = HP]
 [gauge: Wren HP / 30 numbers on Wren = HP]
+[gauge: Kit HP / 30 numbers on Kit = HP]
 [gauge: Gold / 10 gold top right]
 [enter: Wisp center]
 [frame: Gilded on Wisp]
@@ -40,6 +43,8 @@ The party rests.
 The party sets off.
 [party: Bryn, Ash, Wren]
 [exit: Wisp]
+Kit joins the party.
+[party: Bryn, Ash, Wren, Kit]
 Down into the hall.
 [walk: Hall from S facing east]`
 
@@ -195,8 +200,49 @@ async function atTheTop(page) {
     await staysClear(page, 'at the top', 'party-row-top')
 }
 
+/** The lines the checked party's cards stand on, and whether each card, its name and its gauges keep inside the screen. */
+const checkedCards = page => page.evaluate(`(() => {
+    const screen = document.querySelector('.viewport .screen').getBoundingClientRect()
+    const within = element => {
+      const box = element.getBoundingClientRect()
+      return box.height > 0 && box.left >= screen.left - 1 && box.right <= screen.right + 1 && box.top >= screen.top - 1 && box.bottom <= screen.bottom + 1
+    }
+    const cards = [...document.querySelectorAll('.viewport [role=dialog] .card')]
+    return {
+      lines: new Set(cards.map(card => Math.round(card.getBoundingClientRect().top))).size,
+      inside: cards.every(card => [card, card.querySelector('.plate'), ...card.querySelectorAll('.card-gauge')].every(within)),
+      scrolls: (list => list.scrollHeight > list.clientHeight + 1)(document.querySelector('.viewport [role=dialog] .cards')),
+    }
+  })()`)
+
+/** Four checked cards fit on one line, never cut off, in a short wide window, a large one, a tall one, and at 150 %. */
+async function partyCheckFits(page) {
+    const windows = [[1280, 633, 'short'], [1920, 1080, 'large'], [800, 1000, 'tall']]
+
+    for (const [width, height, name] of windows) {
+        await page.setViewport(width, height)
+        await pause(400)
+        page.check(`four checked cards fit on one line in a ${name} window`, await checkedCards(page), { lines: 1, inside: true, scrolls: false })
+        await page.screenshot(`party-check-${name}`)
+    }
+    await page.resetViewport()
+    await page.press('Escape')
+    await pause(400)
+    await chooseInterfaceSize(page, '150%')
+    await page.press('p')
+    await pause(500)
+    page.check('four checked cards fit on one line with the interface at 150 %', await checkedCards(page), { lines: 1, inside: true, scrolls: false })
+    await page.screenshot('party-check-150')
+    await page.press('Escape')
+    await pause(400)
+    await chooseInterfaceSize(page, '100%')
+    await page.press('p')
+    await pause(500)
+}
+
 /** In a walk, the cards stand in two columns beside the framed view, never over it; the Party key shows them full screen. */
 async function besideTheView(page) {
+    await advanceUntil(page, step => step === 'Kit joins the party.')
     await advanceUntil(page, step => step === 'Down into the hall.')
     await advanceUntil(page, step => step !== 'Down into the hall.')
     await page.waitFor('.viewport .walk-frame')
@@ -211,7 +257,7 @@ async function besideTheView(page) {
       .map(plate => plate.textContent.trim())
     return [left.right <= frame.left, right.left >= frame.right, Math.max(left.bottom, right.bottom) <= menu.top + 1, names('left'), names('right'),
       document.querySelectorAll('.viewport .party.beside .card-back').length]
-  })()`), [true, true, true, ['Bryn', 'Wren'], ['Ash'], 1])
+  })()`), [true, true, true, ['Bryn', 'Wren'], ['Ash', 'Kit'], 0])
     await page.screenshot('party-row-walk')
     await staysClear(page, 'in a walk', 'party-row-walk')
     await page.press('p')
@@ -222,8 +268,10 @@ async function besideTheView(page) {
         ['Bryn', 1, true],
         ['Ash', 1, true],
         ['Wren', 1, true],
+        ['Kit', 1, true],
     ])
     await page.screenshot('party-check')
+    await partyCheckFits(page)
     await page.press('Escape')
     await pause(400)
     page.check('Escape closes it, back to the walk', await page.evaluate(`[
