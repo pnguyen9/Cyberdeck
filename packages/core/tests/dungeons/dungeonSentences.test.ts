@@ -5,6 +5,7 @@ import {
     createProject,
     exportText,
     importText,
+    isSquareSeen,
     lettersOnMap,
     playerFormatVersion,
     stateFromSave,
@@ -165,9 +166,9 @@ describe('dungeon sentences beyond the walk', () => {
         const runtime = started(storyFromText([
             '[counter: Candle = 3]',
             '[dungeon: Tunnel, seeing {Candle} squares]',
-            '# # # # # #',
-            '# S . . X #',
-            '# # # # # #',
+            '# # # # # # # #',
+            '# S . . . . X #',
+            '# # # # # # # #',
             '[end]',
             '[at X: way out = Out]',
             '[every step: add Candle -1]',
@@ -175,10 +176,19 @@ describe('dungeon sentences beyond the walk', () => {
             '[walk: Tunnel from S facing east]',
         ]))
         const sight = () => runtime.snapshot.step.type === 'walk' ? runtime.snapshot.step.sight : null
+        // The corridor's squares seen, by column: the second row of eight squares starts at index 8.
+        const seenColumns = () => {
+            const step = runtime.snapshot.step
+            const seen = step.type === 'walk' ? runtime.snapshot.dungeons?.[step.dungeon.id]?.seen ?? '' : ''
+
+            return [1, 2, 3, 4, 5, 6, 7, 8].filter(column => isSquareSeen(seen, 7 + column))
+        }
 
         expect(sight()).toBe(3)
+        expect(seenColumns()).toEqual([2, 3, 4, 5])
         runtime.walk('forward')
         expect(sight()).toBe(2)
+        expect(seenColumns()).toEqual([2, 3, 4, 5])
     })
 
     it('counts every step forward or back, never a turn or a bump, and plays the step’s scene where its draw says', () => {

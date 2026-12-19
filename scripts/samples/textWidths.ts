@@ -99,6 +99,7 @@ export const GEORGIA_WIDTHS: Readonly<Record<string, number>> = {
     "|": 16.5,
     "}": 18.93,
     "~": 28.29,
+    "\u00a0": 10.61,
     "«": 25.57,
     "°": 18.46,
     "·": 12.29,

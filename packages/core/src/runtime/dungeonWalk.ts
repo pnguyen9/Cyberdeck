@@ -253,7 +253,7 @@ function withArrival(dungeon: StoredDungeon, state: DungeonWalkState, sight: num
  * of each, as far as rock or a shut door, which are seen but hide what lies behind. With no sight, its own square
  * and those beside it.
  */
-function withSightSeen(dungeon: StoredDungeon, state: DungeonWalkState, sight: number): DungeonWalkState {
+export function withSightSeen(dungeon: StoredDungeon, state: DungeonWalkState, sight: number): DungeonWalkState {
     const marks = marksByLetter(dungeon)
     const columns = dungeon.rows[0]?.length ?? 0
     const seen: SquarePlace[] = []

@@ -15,6 +15,7 @@ import {
     placedParty,
     startingState,
     withPlayed,
+    withSightSeen,
     type Arrival,
     type DungeonWalkState,
     type WalkCommand,
@@ -88,6 +89,8 @@ export class WalkPlay {
 
         if (isStep) {
             this.host.setSnapshot(playValueNodes(this.host.values, this.host.snapshot(), walking.dungeon.everyStep?.changes ?? []))
+            // The squares seen from the new square are those in the sight the step's changes leave, a candle burnt down included.
+            this.withParty(walking.dungeon, withSightSeen(walking.dungeon, { ...moved.state, seen: walking.party.seen }, this.sightIn(walking.dungeon)))
             this.seeAsFarAsNow(walking.dungeon)
         }
 
