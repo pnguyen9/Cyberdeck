@@ -29,6 +29,8 @@ export interface WalkDependencies {
     hear: (outcome: WalkOutcome, dungeon: StoredDungeon) => void
     /** The files the views are drawn from. */
     pictures: WalkPictures
+    /** The place's name, told after the move that brought the party there (`useWalkPlace`); else empty. */
+    placeNews: () => string
     messages: () => WalkMessages
 }
 
@@ -51,8 +53,8 @@ export interface Walk {
      */
     readonly caption: ComputedRef<string>
     /**
-     * The view in words, for screen readers: what the last move did, the way faced, what lies ahead and on either
-     * side, and the pictures standing in the squares seen.
+     * The view in words, for screen readers: what the last move did, the place's name when it changed, the way faced,
+     * what lies ahead and on either side, and the pictures standing in the squares seen.
      */
     readonly description: ComputedRef<string>
     /** A movement button pressed or tapped, or a swipe: nothing while a move plays. */
@@ -127,7 +129,9 @@ export function useWalk(dependencies: WalkDependencies): Walk {
         return line ?? (lastOutcome.value === null ? '' : dependencies.messages().walkOutcome({ outcome: lastOutcome.value }))
     })
     const description = computed(() => {
-        const sentences = walking.value === null ? [] : [caption.value, ...sightWords(walking.value, dependencies.messages(), dependencies.pictures)]
+        const sentences = walking.value === null
+            ? []
+            : [caption.value, dependencies.placeNews(), ...sightWords(walking.value, dependencies.messages(), dependencies.pictures)]
 
         return sentences.filter(sentence => sentence !== '').join(' ')
     })

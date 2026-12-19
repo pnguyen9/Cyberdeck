@@ -20,6 +20,7 @@ import { useRememberedOption } from './useRememberedOption'
 import { useStreet } from './useStreet'
 import { useWalk } from './useWalk'
 import { walkSound } from './walkSounds'
+import { useWalkPlace } from './useWalkPlace'
 import { useDungeonMap } from './useDungeonMap'
 import { listText } from '../i18n/listText'
 
@@ -204,8 +205,11 @@ export function usePlayerGame(
             }
         },
         pictures: { background: catalog.backgroundUrl, picture: catalog.expressionUrlByName, characterName: catalog.characterName },
+        // Read once called, as the place is built from the walk.
+        placeNews: () => walkPlace.news.value,
         messages: () => messages.value.player,
     })
+    const walkPlace = useWalkPlace({ walking: () => walk.walking.value, project: () => props.story.project, lessMotion, messages: () => messages.value.player })
     const rememberedOption = useRememberedOption({ isOn: () => settings.value.rememberOption })
 
     /** An option the player picked, by a click, a tap, a key or going into a building: its place is remembered, and the story goes on. */
@@ -251,7 +255,7 @@ export function usePlayerGame(
 
     return {
         messages, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice, showNotice,
-        saves, grid, askedField, endingsLine, walk, street, rememberedOption, chooseOption, dungeonMap,
+        saves, grid, askedField, endingsLine, walk, walkPlace, street, rememberedOption, chooseOption, dungeonMap,
     }
 }
 

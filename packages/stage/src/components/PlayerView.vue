@@ -81,6 +81,7 @@ const { messages, panels, notice, endingsLine } = game
 const { shownScenes: walkScenes, motion: walkMotion, isMoving: isWalkMoving, caption: walkCaption } = game.walk
 const { shownScenes: streetScenes, motion: streetMotion, isMoving: isStreetMoving, caption: streetCaption } = game.street
 const { full: dungeonMap, corner: cornerMap, summary: dungeonMapSummary } = game.dungeonMap
+const { shown: walkPlace } = game.walkPlace
 const { catalog, remembered } = game.session
 const { openPanel, isStateShown } = panels
 const {
@@ -255,6 +256,7 @@ const {
                 :is-moving="isWalkMoving"
                 :caption="walkCaption"
                 :corner-map="cornerMap"
+                :place="walkPlace"
                 @press="game.walk.press"
             />
             <PartyRow

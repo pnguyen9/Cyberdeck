@@ -2,6 +2,7 @@ import { normalizeName } from '../format/names'
 import { DUNGEON_SOUND_KINDS, type DungeonEveryStep, type DungeonMark, type DungeonSounds, type DungeonView, type StoredDungeon } from '../format/storyFormat'
 import type { DungeonDeclaration, EveryStepSentence, MarkSentence, ViewSentence } from '../importer/importTypes'
 import { required } from '../shared/required'
+import { withNameIn } from '../format/placeNames'
 import type { NodeStoring } from './importRegistries'
 import { storeCondition } from './storeCondition'
 import { storeNodes } from './storeNodes'
@@ -11,26 +12,33 @@ const SHOWN_PICTURE = 'normal'
 
 /**
  * The project's dungeons with those the import draws: a dungeon drawn again under its name replaces the
- * project's, keeping its identifier.
+ * project's, keeping its identifier, and the place names other languages' texts gave it and its marks.
+ * `language` is the one the text is in, which the names it writes are in.
  */
 export function storeDungeons(
     existing: readonly StoredDungeon[],
     declarations: readonly DungeonDeclaration[],
     storing: NodeStoring,
+    language: string,
 ): StoredDungeon[] {
     const dungeons = [...existing]
 
     for (const declaration of declarations) {
         const index = dungeons.findIndex(dungeon => normalizeName(dungeon.name) === normalizeName(declaration.name))
         const decision = storing.decisions.find(declaration.name)
+        const previous = dungeons[index]
         const dungeon: StoredDungeon = {
-            id: dungeons[index]?.id ?? storing.environment.createId(),
+            id: previous?.id ?? storing.environment.createId(),
             name: declaration.name,
             decisionId: decision.id,
             rows: declaration.rows.map(row => row.squares),
-            marks: declaration.marks.map(mark => storeMark(mark, storing, wayOut => storing.decisions.findValue(decision, wayOut).id)),
+            marks: declaration.marks.map(mark => ({
+                ...storeMark(mark, storing, wayOut => storing.decisions.findValue(decision, wayOut).id),
+                ...namedIn(previous?.marks.find(candidate => candidate.letter === mark.letter)?.named, language, mark.named),
+            })),
             ...(declaration.views.length === 0 ? {} : { views: storeViews(declaration.views, storing) }),
             ...(declaration.mapCorner === undefined ? {} : { mapCorner: declaration.mapCorner }),
+            ...namedIn(previous?.named, language, declaration.named),
             ...(declaration.wallSet === undefined ? {} : { wallSetId: storing.stage.character(declaration.wallSet).id }),
             ...(typeof declaration.sight === 'number' ? { sight: declaration.sight } : {}),
             ...(typeof declaration.sight === 'string' ? { sightFrom: storing.counters.find(declaration.sight).id } : {}),
@@ -45,6 +53,17 @@ export function storeDungeons(
         }
     }
     return dungeons
+}
+
+/** `named`, as a dungeon or a mark keeps it: the names the other languages gave with the one written now, when any. */
+function namedIn(
+    previous: Readonly<Record<string, string>> | undefined,
+    language: string,
+    written: string | undefined,
+): { named?: Record<string, string> } {
+    const named = withNameIn(previous, language, written)
+
+    return named === undefined ? {} : { named }
 }
 
 /** Views, each square and facing once: a later sentence for the same replaces the earlier. Each picture is a background. */

@@ -11,13 +11,16 @@
 // A square's line, counting the steps the dungeon's every step adds, shows in the walk's caption; the way out's letter,
 // shown on the map, appears on the corner map once seen. Every step may also draw a wandering rat: the game's draws
 // follow from the seed it takes when it starts, and the seed `Math.random` pinned to 0.5 gives meets no rat on this
-// route (the Cellar sample's core test walks the same route from it).
+// route (the Cellar sample's core test walks the same route from it). The message box is headed by the place's name,
+// the dungeon's for players, told to screen readers as the walk shows, and a compass whose needle points the way faced;
+// the room's entrance names it from there on.
 import { addSample, createProfile, isEnded, openGame, pause, playProfile, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
 
 const LOCKED = 'This part is played as a game: no going back, saving or loading until it ends.'
 const GNAWED = 'Something has been gnawing the candle stubs here.'
+const CELLAR_NAME = 'The cellar under the lane'
 
 /** Clicks the button, the game started from it taking the seed of `Math.random` pinned to 0.5. */
 async function startPinned(page, label) {
@@ -35,7 +38,23 @@ const arrowOf = (page, selector) => page.evaluate(`(() => {
 })()`)
 const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk')`)
 const announced = page => page.evaluate(`document.querySelector('.viewport .announcement')?.textContent ?? ''`)
-const caption = page => page.evaluate(`document.querySelector('.viewport .walk-message')?.textContent.trim() ?? ''`)
+const caption = page => page.evaluate(`document.querySelector('.viewport .walk-caption')?.textContent.trim() ?? ''`)
+/** The place panel over the message box: the name, the compass letter faced and the needle's turn. */
+const placePanel = page => page.evaluate(`(() => {
+  const panel = document.querySelector('.viewport .walk-place')
+  return panel === null ? null : [
+    panel.querySelector('.walk-place-name').textContent.trim(),
+    panel.querySelector('.compass-letter.faced')?.textContent.trim() ?? null,
+    panel.querySelector('.compass-needle').style.transform,
+  ]
+})()`)
+/** Whether the place panel stands inside the message box, above its caption, clear of the view's frame. */
+const isPanelClear = page => page.evaluate(`(() => {
+  const box = selector => document.querySelector('.viewport ' + selector).getBoundingClientRect()
+  const panel = box('.walk-place')
+  const message = box('.walk-message')
+  return panel.top >= message.top && panel.bottom <= box('.walk-caption').top && panel.top >= box('.walk-frame').bottom
+})()`)
 const drawnView = page => page.evaluate(`document.querySelector('.viewport .walk-scene:first-child .walk-picture') !== null`)
 /** Whether the notice stands under the view's frame, leaving the view clear. */
 const isNoticeBelowView = page => page.evaluate(`(() => {
@@ -72,7 +91,12 @@ async function walkToTheKey(page) {
     page.check(
         'the walk shows the author’s view of the first square, and says it in words',
         [await drawnView(page), await announced(page)],
-        [true, 'Facing east. A door 3 squares ahead. A wall on the left, a way on the right.'],
+        [true, `Place: ${CELLAR_NAME}. Facing east. A door 3 squares ahead. A wall on the left, a way on the right.`],
+    )
+    page.check(
+        'the message box is headed by the place’s name and a compass pointing east, clear of the view',
+        [await placePanel(page), await isPanelClear(page)],
+        [[CELLAR_NAME, 'E', 'rotate(90deg)'], true],
     )
     page.check('the walk is played as a game: no going back, saving or loading', [
         await quickButton(page, '◀ Back'),
@@ -106,6 +130,7 @@ async function walkToTheKey(page) {
     await walk(page, 'ArrowUp', 'ArrowUp')
     page.check('the square’s line counts the steps taken', await caption(page), `${GNAWED} 4 steps from the stairs.`)
     await walk(page, 'ArrowRight')
+    page.check('a quarter turn right swings the needle south', await placePanel(page), [CELLAR_NAME, 'S', 'rotate(180deg)'])
     await page.evaluate(`document.querySelector('.viewport .walk-button.forward').click()`)
     await pause(600)
     page.check('the key’s mark plays its scene, the walk out of view', [await isWalking(page), await shownStep(page)], [
@@ -173,7 +198,7 @@ async function reloadMidWalk(page) {
     page.check('reloaded mid-walk, continuing finds the party on the same square, facing the same way', [
         await arrowOf(page, '.corner-map'),
         await announced(page),
-    ], ['6,6 south', 'Facing south. A wall just ahead. A wall on the left, a way on the right.'])
+    ], ['6,6 south', `Place: ${CELLAR_NAME}. Facing south. A wall just ahead. A wall on the left, a way on the right.`])
 }
 
 /** Datajack: leaving and continuing, the party where it stood, then out by the iron door. */
@@ -187,7 +212,7 @@ async function continueAndLeave(page) {
     page.check(
         'continuing finds the party on the same square, facing the same way',
         await announced(page),
-        'Facing south. A wall just ahead. A wall on the left, a way on the right.',
+        `Place: ${CELLAR_NAME}. Facing south. A wall just ahead. A wall on the left, a way on the right.`,
     )
     await walk(page, 'ArrowRight', 'ArrowRight', 'ArrowUp', 'ArrowUp', 'ArrowUp')
     page.check('the key’s mark, played once, plays no more', await isWalking(page), true)
@@ -269,6 +294,8 @@ async function previewGoesBack(page, cyberdeck) {
         ['2,2', '6,6 south', '6,6'],
     )
     await page.screenshot('preview-state-walk')
+    await placeParty(page, '3,8', 'south')
+    page.check('the room’s entrance names the place from there on', (await placePanel(page))?.[0], 'The wax hoard')
     await placeParty(page, '3,9', 'north')
     page.check(
         'the room seen from its centre, its side walls one lane further out included, is composed of the wall set’s pieces alone',
@@ -279,6 +306,7 @@ async function previewGoesBack(page, cyberdeck) {
         ],
         ['3,9 north', true, 0],
     )
+    page.check('still in the room, its name stays, the needle pointing north', await placePanel(page), ['The wax hoard', 'N', 'rotate(0deg)'])
     await page.evaluate(`document.querySelector('.state-panel .close').click()`)
     await pause(300)
     await page.screenshot('walk-room-centre')

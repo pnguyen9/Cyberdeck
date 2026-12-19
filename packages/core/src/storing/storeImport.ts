@@ -63,8 +63,10 @@ export function storeImport(
     const registries = registriesOfImport(result, project, importedNodes, environment, knownOffers)
     // Plays may name scenes written further down: every scene has its identifier before any node is stored.
     const { sceneIds, importedSceneIds } = sceneIdsOfImport(result.scenes, knownScenes, environment)
+    // The language the text is in: what it says, else what the import was told, else the story's first.
+    const language = result.language ?? source.language ?? firstLanguageOf(project)
     const dungeonStoring: NodeStoring = { ...registries, environment, sceneIds, dungeonIds: new Map() }
-    const dungeons = result.dungeons === undefined ? project.dungeons : storeDungeons(project.dungeons ?? [], result.dungeons, dungeonStoring)
+    const dungeons = result.dungeons === undefined ? project.dungeons : storeDungeons(project.dungeons ?? [], result.dungeons, dungeonStoring, language)
     const dungeonIds = new Map((dungeons ?? []).map(dungeon => [normalizeName(dungeon.name), dungeon.id]))
     const storing: NodeStoring = { ...dungeonStoring, dungeonIds }
     const document = (chapter: ImportedChapter, id: string, condition?: StoredCondition): ChapterDocument => ({
@@ -84,8 +86,6 @@ export function storeImport(
         chapter.condition === undefined ? undefined : storeCondition(chapter.condition, storing),
     ))
     const scenes = result.scenes.map((scene, index) => document(scene, required(importedSceneIds[index])))
-    // The language the text is in: what it says, else what the import was told, else the story's first.
-    const language = result.language ?? source.language ?? firstLanguageOf(project)
 
     return {
         project: {

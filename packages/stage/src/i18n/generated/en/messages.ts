@@ -272,6 +272,13 @@ export const messages: Messages = {
         walkSides: (parameters) => select(parameters.left, [["wall", "A wall"], ["door", "A door"], ["open", "A way"]], "") + " on the left, " + select(parameters.right, [["wall", "a wall"], ["door", "a door"], ["open", "a way"]], "") + " on the right.",
         walkStanding: (parameters) => select(parameters.side, [["left", plural(cardinal, parameters.distance, [["one", "On the left, just ahead"]], "On the left, " + numbers.format(parameters.distance) + " squares ahead")], ["right", plural(cardinal, parameters.distance, [["one", "On the right, just ahead"]], "On the right, " + numbers.format(parameters.distance) + " squares ahead")], ["ahead", plural(cardinal, parameters.distance, [["one", "Just ahead"]], numbers.format(parameters.distance) + " squares ahead")]], "") + ": " + String(parameters.name) + ".",
         walkDark: "Too dark to see anything ahead.",
+        walkPlace: (parameters) => "Place: " + String(parameters.place) + ".",
+        compassPoints: {
+            north: "N",
+            east: "E",
+            south: "S",
+            west: "W",
+        },
         walkOutcome: (parameters) => select(parameters.outcome, [["forward", "You step forward."], ["back", "You step back."], ["turnLeft", "You turn left."], ["turnRight", "You turn right."], ["bumped", "You bump into the wall."], ["opened", "The door opens."], ["locked", "The door is locked."]], ""),
         walkButtons: "Move",
         walkCommands: {

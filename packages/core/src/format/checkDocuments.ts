@@ -84,7 +84,7 @@ const css: Check<string> = (value, path) => string(value, path).length <= MAXIMU
 const storedCondition: Check<StoredCondition> = (value, path) => condition(value, path, 0)
 
 /** What a dungeon's letter stands for: each part kept only when the mark has it. */
-const dungeonMark: Check<DungeonMark> = withOptional('line', string, withFlag('onMap', withOptional(
+const dungeonMark: Check<DungeonMark> = withOptional('named', byLanguage(string), withOptional('line', string, withFlag('onMap', withOptional(
     'sceneId',
     string,
     withFlag(
@@ -99,7 +99,7 @@ const dungeonMark: Check<DungeonMark> = withOptional('line', string, withFlag('o
             ),
         ),
     ),
-)))
+))))
 
 /** What each step does in a dungeon: its changes, then a scene or a line, and the condition they wait for. */
 const everyStep: Check<DungeonEveryStep> = withOptional('sceneId', string, withOptional('line', string, withOptional(
@@ -111,24 +111,31 @@ const everyStep: Check<DungeonEveryStep> = withOptional('sceneId', string, withO
 /** A dungeon's own sounds, each kept only when given. */
 const dungeonSounds: Check<DungeonSounds> = withOptional('step', string, withOptional('bump', string, withOptional('door', string, object({}))))
 
-/** A dungeon's map as drawn, row by row, its marks, the views drawn for it, the corner of its small map, its wall set and how far the party sees. */
-const dungeon: Check<StoredDungeon> = withOptional('everyStep', everyStep, withOptional('sounds', dungeonSounds, withOptional(
-    'mapCorner',
-    oneOf(...GAUGE_PLACES),
-    withOptional(
-        'views',
-        array(object({ square: string, facing: oneOf(...WALK_FACINGS), backgroundId: string })),
+/**
+ * A dungeon's map as drawn, row by row, its marks, the views drawn for it, the corner of its small map, its place names, its wall set and how far
+ * the party sees.
+ */
+const dungeon: Check<StoredDungeon> = withOptional('named', byLanguage(string), withOptional(
+    'everyStep',
+    everyStep,
+    withOptional('sounds', dungeonSounds, withOptional(
+        'mapCorner',
+        oneOf(...GAUGE_PLACES),
         withOptional(
-            'wallSetId',
-            string,
+            'views',
+            array(object({ square: string, facing: oneOf(...WALK_FACINGS), backgroundId: string })),
             withOptional(
-                'sight',
-                integer,
-                withOptional('sightFrom', string, object({ id: string, name: string, decisionId: string, rows: array(string), marks: array(dungeonMark) })),
+                'wallSetId',
+                string,
+                withOptional(
+                    'sight',
+                    integer,
+                    withOptional('sightFrom', string, object({ id: string, name: string, decisionId: string, rows: array(string), marks: array(dungeonMark) })),
+                ),
             ),
         ),
-    ),
-)))
+    ))
+))
 
 export const checkProjectDocument: Check<ProjectDocument> = (value, path) => {
     const project = checkProjectFields(

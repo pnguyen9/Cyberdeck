@@ -47,6 +47,13 @@
   `[door sound: creak]` replace the player's own sounds. Cyberdeck suggests them all, `walls of`,
   `seeing` and `show` included, and reports them. The **Cellar** counts its steps, sends a wandering
   rat now and then, hides a pit and plays its own footstep. Needs Datajack 3.13.
+- **Place name and compass**: during a walk, the message box is headed by the place's name and a
+  compass whose needle swings with each quarter turn (it snaps for players who ask for less
+  motion). The name is the dungeon's, or the one written after it, `[dungeon: Cellar, named The
+  cellar under the lane]`; `[at H: named The wax hoard]` renames the place from the moment the
+  party steps on that square, and saves keep it. Each language's text names places in its own
+  words. Screen readers hear the name when it changes. Cyberdeck suggests `named` and reports a
+  name too long to show whole. The **Cellar** names its room. Needs Datajack 3.13.
 - **Fight pieces**: `[party: Bryn, Ash hurt, Wren]` shows a party row, a card per character along
   the bottom edge of the stage, under the text box and the menu, with its picture and the gauges
   shown `on` it (`[gauge: HP / 30 numbers on Bryn = HP]`), off unless asked for;

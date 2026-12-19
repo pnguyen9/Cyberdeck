@@ -10,18 +10,19 @@ import {
 import { TAG_KEYWORDS, tagText } from '../format/tags'
 import { countTagText, describeAssignment, describeCopy, describeDraw } from '../storyboard/describeNodes'
 import { conditionText } from './conditionText'
+import { firstLanguageOf } from '../format/languages'
 
 /**
  * Every dungeon as drawn: `[dungeon: Name]` (`[dungeon: Name, map top right]` with a corner map), its rows with a space between squares, `[end]`, then an
  * `[at X: …]` sentence per mark, `[every step: …]`, its sounds and a `[view: …]` per picture drawn for a square and facing. `documents` hold the
- * scenes the marks play.
+ * scenes the marks play; place names are written in `language`, the text's.
  */
-export function dungeonLines(project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
+export function dungeonLines(project: ProjectDocument, documents: readonly ChapterDocument[], language: string): string[] {
     return dungeonsOf(project).flatMap(dungeon => [
-        tagText('dungeon', [dungeon.name, ...dungeonPhrases(dungeon, project)].join(', ')),
+        tagText('dungeon', [dungeon.name, ...dungeonPhrases(dungeon, project, language)].join(', ')),
         ...dungeon.rows.map(mapRowText),
         tagText(TAG_KEYWORDS.end),
-        ...dungeon.marks.map(mark => `[at ${mark.letter}: ${markPhrases(mark, dungeon, project, documents).join(', ')}]`),
+        ...dungeon.marks.map(mark => `[at ${mark.letter}: ${markPhrases(mark, dungeon, project, documents, language).join(', ')}]`),
         ...(dungeon.everyStep === undefined ? [] : [tagText('every step', everyStepPhrases(dungeon.everyStep, project, documents).join(', '))]),
         ...DUNGEON_SOUND_KINDS.flatMap(kind => {
             const sound = project.sounds.find(candidate => candidate.id === dungeon.sounds?.[kind])
@@ -36,8 +37,8 @@ export function dungeonLines(project: ProjectDocument, documents: readonly Chapt
     ])
 }
 
-/** What a dungeon's sentence says after its name: its wall set, how far the party sees, then the corner of its small map. */
-function dungeonPhrases(dungeon: StoredDungeon, project: ProjectDocument): string[] {
+/** What a dungeon's sentence says after its name: its wall set, how far the party sees, the corner of its small map, then its name in the language. */
+function dungeonPhrases(dungeon: StoredDungeon, project: ProjectDocument, language: string): string[] {
     const wallSet = project.characters.find(character => character.id === dungeon.wallSetId)
     const sightFrom = project.counters.find(counter => counter.id === dungeon.sightFrom)
     const sight = sightFrom === undefined ? dungeon.sight : `{${sightFrom.name}}`
@@ -46,11 +47,28 @@ function dungeonPhrases(dungeon: StoredDungeon, project: ProjectDocument): strin
         ...(wallSet === undefined ? [] : [`walls of ${wallSet.name}`]),
         ...(sight === undefined ? [] : [`seeing ${String(sight)} ${sight === 1 ? 'square' : 'squares'}`]),
         ...(dungeon.mapCorner === undefined ? [] : [`map ${dungeon.mapCorner}`]),
+        ...namedPhrase(dungeon.named, language),
     ]
 }
 
-/** A mark's phrases in the order a sentence reads best: what the square is, then what it plays, then when. */
-export function markPhrases(mark: DungeonMark, dungeon: StoredDungeon, project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
+/** `named The wax store`: a place's name in a language, when it has one there. */
+function namedPhrase(named: Readonly<Record<string, string>> | undefined, language: string): string[] {
+    const name = named?.[language]
+
+    return name === undefined ? [] : [`named ${name}`]
+}
+
+/**
+ * A mark's phrases in the order a sentence reads best: what the square is and is named, in `language` (the story's
+ * first by default), then what it plays, then when.
+ */
+export function markPhrases(
+    mark: DungeonMark,
+    dungeon: StoredDungeon,
+    project: ProjectDocument,
+    documents: readonly ChapterDocument[],
+    language: string = firstLanguageOf(project),
+): string[] {
     const shown = project.characters.find(character => character.id === mark.showCharacterId)
     const wayOut = project.decisions.find(decision => decision.id === dungeon.decisionId)?.values.find(value => value.id === mark.wayOutValueId)
 
@@ -60,6 +78,7 @@ export function markPhrases(mark: DungeonMark, dungeon: StoredDungeon, project: 
         ...(wayOut === undefined ? [] : [`way out = ${wayOut.name}`]),
         ...(shown === undefined ? [] : [`show ${shown.name}`]),
         ...(mark.onMap === undefined ? [] : ['shown on the map']),
+        ...namedPhrase(mark.named, language),
         ...playedPhrases(mark, project, documents),
         ...(mark.once === undefined ? [] : ['once']),
         ...(mark.condition === undefined ? [] : [`only if ${conditionText(mark.condition, project)}`]),

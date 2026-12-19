@@ -109,7 +109,7 @@ function phrasesCompletion(
 
 /** `[dungeon: Undercroft, …]`: its name first, with nothing to suggest, then its phrases after a comma. */
 const dungeonCompletion: ArgumentCompleter = argument =>
-    argument.text.includes(',') ? phrasesCompletion(['walls of', 'seeing', 'map'], DUNGEON_GOES_ON, 'dungeonPhrase')(argument) : null
+    argument.text.includes(',') ? phrasesCompletion(['walls of', 'seeing', 'map', 'named'], DUNGEON_GOES_ON, 'dungeonPhrase')(argument) : null
 
 /**
  * `[place party: Undercroft 6,2 facing west]`: a dungeon, then once its square is typed, `facing` and a way to face,
@@ -149,7 +149,11 @@ export const DUNGEON_COMPLETERS: readonly (readonly [string, ArgumentCompleter])
     ['dungeon', dungeonCompletion],
     [
         'at',
-        phrasesCompletion(['play', 'once', 'only if', 'door', 'locked until', 'way out =', 'show', 'shown on the map'], MARK_GOES_ON, 'markPhrase'),
+        phrasesCompletion(
+            ['play', 'once', 'only if', 'door', 'locked until', 'way out =', 'show', 'shown on the map', 'named'],
+            MARK_GOES_ON,
+            'markPhrase',
+        ),
     ],
     ['every step', phrasesCompletion(['add', 'set', 'play', 'only if'], EVERY_STEP_GOES_ON, 'stepPhrase')],
     ['step sound', soundCompletion],

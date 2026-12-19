@@ -6,7 +6,8 @@ import { MOTION_MILLISECONDS, type PadButton, type SceneMotion, type ShownScene 
  * A view framed like a window above a message box, as a walk through a dungeon or along a street shows it, with the
  * movement buttons beside it as a cross. The buttons stay on screen from move to move and take no press while a
  * move's slide, turn or shake plays, or while the view is held. Each scene is drawn by the `scene` slot; the `beside`
- * slot holds what else the view shows around the frame, such as a dungeon's corner map.
+ * slot holds what else the view shows around the frame, such as a dungeon's corner map; the `place` slot heads the
+ * message box, as a dungeon's place name and compass.
  */
 defineProps<{
     /** The view shown, and while a move plays, the one it left. */
@@ -22,7 +23,7 @@ defineProps<{
 }>()
 const emit = defineEmits<{ press: [command: WalkCommand] }>()
 
-defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknown }>()
+defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknown; place?: () => unknown }>()
 </script>
 
 <template>
@@ -47,10 +48,13 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
                 />
             </div>
         </div>
-        <p
+        <div
             class="walk-message"
             aria-hidden="true"
-        >{{ caption }}</p>
+        >
+            <slot name="place" />
+            <p class="walk-caption">{{ caption }}</p>
+        </div>
         <div
             class="walk-pad"
             role="group"
@@ -177,14 +181,13 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
   75% { transform: translateX(calc(-50% + 10px)); }
 }
 
-/* Under the view and the menu buttons, where the text box stands, the message box. */
+/* Under the view and the menu buttons, where the text box stands, the message box, headed by the place when there is one. */
 .walk-message {
   position: absolute;
   bottom: 48px;
   left: 50%;
   width: var(--box-width);
   height: calc(var(--quick-menu-bottom, 310px) - 80px);
-  margin: 0;
   transform: translateX(-50%);
   box-sizing: border-box;
   padding: 18px 32px;
@@ -193,6 +196,10 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
   background: rgb(8 10 16 / 0.9);
   font: calc(34px * var(--text-scale, 1))/1.3 Gelasio, Georgia, serif;
   color: #f2f4f8;
+}
+
+.walk-caption {
+  margin: 0;
 }
 
 /* The movement buttons, as a cross beside the view: forward above, back below, the turns at the sides. */

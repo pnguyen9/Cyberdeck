@@ -1080,7 +1080,8 @@ export const messages: Messages = {
         commaInValue: (parameters) => "“" + String(parameters.subject) + "”: a value can’t contain a comma; tags read it as a space, so this value is “" + String(parameters.suggestion) + "”. Write it without the comma.",
         invalidDungeon: "[dungeon] needs a name: [dungeon: Undercroft], then the map on the lines below, up to [end].",
         invalidMapCorner: (parameters) => "“" + String(parameters.subject) + "” is not a corner: the small map shows top left, top right, bottom left or bottom right, as in [dungeon: Undercroft, map top right].",
-        invalidDungeonPhrase: (parameters) => "“" + String(parameters.subject) + "” cannot be read after the dungeon’s name: write walls of and a wall set (walls of stone), seeing and how many squares, from 1 to 5 or a counter between braces (seeing 2 squares, seeing {Candle} squares), or map and a corner (map top right), each once.",
+        placeNameTooLong: (parameters) => "“" + String(parameters.subject) + "” is longer than the " + String(parameters.maximumLength) + " characters shown beside the compass: players will see it cut short.",
+        invalidDungeonPhrase: (parameters) => "“" + String(parameters.subject) + "” cannot be read after the dungeon’s name: write walls of and a wall set (walls of stone), seeing and how many squares, from 1 to 5 or a counter between braces (seeing 2 squares, seeing {Candle} squares), map and a corner (map top right), or named and the place’s name players read (named The old cellar), each once.",
         unclosedDungeon: (parameters) => "The map of “" + String(parameters.subject) + "” is never closed: add [end] on the line after its last row.",
         duplicateDungeon: (parameters) => "There’s already a dungeon called “" + String(parameters.subject) + "” in this text: rename one of them.",
         emptyDungeon: (parameters) => "The dungeon “" + String(parameters.subject) + "” has no map: draw its rows between [dungeon] and [end], one character per square.",
@@ -1088,7 +1089,7 @@ export const messages: Messages = {
         raggedDungeon: (parameters) => "This row of “" + String(parameters.subject) + "” is not as long as the first: every row of a map has as many squares.",
         invalidMark: {
             blank: "[at] needs a letter of the map, then what its squares hold: [at R: play Rats, once].",
-            written: (parameters) => "“" + String(parameters.subject) + "” should look like: R: play Rats, once, a capital letter drawn on the map, then what its squares hold, between commas: play and a scene, or a line between quotation marks, \"Something gnaws the candles.\" (once for one time only), door (locked until and a condition), way out = a value, show and a picture, shown on the map, only if and a condition.",
+            written: (parameters) => "“" + String(parameters.subject) + "” should look like: R: play Rats, once, a capital letter drawn on the map, then what its squares hold, between commas: play and a scene, or a line between quotation marks, \"Something gnaws the candles.\" (once for one time only), door (locked until and a condition), way out = a value, show and a picture, shown on the map, named and the place’s name from that square on, only if and a condition.",
         },
         markWithoutDungeon: "An [at …] sentence belongs under a dungeon: write it after the [end] of the map it describes.",
         markNotDrawn: (parameters) => "No square of the map is drawn with “" + String(parameters.subject) + "”: draw the letter where it belongs, or take this sentence out.",

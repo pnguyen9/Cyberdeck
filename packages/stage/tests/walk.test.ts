@@ -64,6 +64,7 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
         },
         hear: outcome => heard.push(outcome),
         pictures: { background: backgroundId => `picture:${backgroundId}`, picture: () => null, characterName: () => '' },
+        placeNews: () => '',
         messages: () => messagesIn('en').player,
     }))
 

@@ -57,7 +57,7 @@ export function exportText(project: ProjectDocument, chapters: readonly ChapterD
 
         // Definitions of no chapter go above the first heading. Those of a chapter are written where they
         // are in it.
-        for (const line of definitionLinesOfStory(project, [...chapters, ...(options.scenes ?? []), ...(options.allScenes ?? [])])) {
+        for (const line of definitionLinesOfStory(project, [...chapters, ...(options.scenes ?? []), ...(options.allScenes ?? [])], language)) {
             writer.line(line)
         }
     } else {
@@ -86,10 +86,10 @@ export function exportText(project: ProjectDocument, chapters: readonly ChapterD
  * - the decisions made by choices that the project does not hold any more;
  * - the styles drawn by the CSS alone, declared as `plain`, since the CSS stays in the project.
  */
-function definitionLinesOfStory(project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
+function definitionLinesOfStory(project: ProjectDocument, documents: readonly ChapterDocument[], language: string): string[] {
     const drawnByCss = project.styles.filter(style => style.implicit === true && style.properties.length === 0)
 
-    return [...globalDefinitionLines(project, documents), ...drawnByCss.map(style => `[style: ${style.name} = plain]`)]
+    return [...globalDefinitionLines(project, documents, language), ...drawnByCss.map(style => `[style: ${style.name} = plain]`)]
 }
 
 /**

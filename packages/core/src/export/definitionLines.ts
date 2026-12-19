@@ -7,6 +7,7 @@ import { TAG_KEYWORDS, tagText } from '../format/tags'
 import { isPropertyAlone } from '../format/textStyles'
 import { required } from '../shared/required'
 import { dungeonsOf } from '../format/dungeons'
+import { firstLanguageOf } from '../format/languages'
 import { dungeonLines } from './dungeonLines'
 
 /**
@@ -40,9 +41,13 @@ export function definitionLine(project: ProjectDocument, kind: DefinitionKind, d
 /**
  * The declarations of the project's own definitions: those of no chapter that are not made by use
  * alone. Made by use alone are a decision made by its choices, its codes or its dungeon, a counter made by its `[add]` and a
- * style named after a property.
+ * style named after a property. Place names are written in `language`, the story's first by default.
  */
-export function globalDefinitionLines(project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
+export function globalDefinitionLines(
+    project: ProjectDocument,
+    documents: readonly ChapterDocument[],
+    language: string = firstLanguageOf(project),
+): string[] {
     const nodes = documents.flatMap(document => flattenStoredNodes(document.nodes))
     const homed = new Set(nodes.flatMap(node => node.type === 'definition' ? [node.definedId] : []))
     const chosen = new Set([
@@ -68,7 +73,7 @@ export function globalDefinitionLines(project: ProjectDocument, documents: reado
         // Lists belong to every chapter, so they are declared with the definitions.
         ...listsOf(project).map(list => `[list: ${list.name}${listItemsText(list.initial)}]`),
         // Dungeons, like lists, belong to the whole story.
-        ...dungeonLines(project, documents),
+        ...dungeonLines(project, documents, language),
         ...project.characters.flatMap(character => {
             const lender = project.characters.find(candidate => candidate.id === character.picturesFrom)
 

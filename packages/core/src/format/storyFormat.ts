@@ -147,6 +147,11 @@ export interface StoredDungeon {
     /** `[dungeon: Undercroft, map top right]`: the corner of the stage where a small map follows the party during a walk. Absent when none. */
     mapCorner?: GaugePlace
     /**
+     * `, named The old cellar`: the place's name players read during a walk, by language code, as each language's text
+     * writes it (`placeNameOf`). Absent, players read the dungeon's name.
+     */
+    named?: Record<string, string>
+    /**
      * `, walls of stone`: the character whose pictures are the pieces the views are composed of (`format/wallSets.ts`).
      * Absent, the engine's own sketch draws every piece.
      */
@@ -217,6 +222,11 @@ export interface DungeonMark {
     line?: string
     /** `shown on the map`: once seen, the square shows its letter on the dungeon map. */
     onMap?: true
+    /**
+     * `named The wax store`: from the moment the party steps onto the square, players read this as the place's name, by
+     * language code, until another named square renames it.
+     */
+    named?: Record<string, string>
 }
 
 /** The ways the party may face in a dungeon, north being the top of the map, in the order turning right goes. */

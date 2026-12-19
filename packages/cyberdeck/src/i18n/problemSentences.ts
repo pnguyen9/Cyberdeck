@@ -1,4 +1,4 @@
-import { GAUGE_COLORS, MAXIMUM_CODE_LENGTH, type ImportProblem, type ImportProblemCode, type NameAndValue } from '@cyberdeck/core'
+import { GAUGE_COLORS, MAXIMUM_CODE_LENGTH, MAXIMUM_PLACE_NAME_LENGTH, type ImportProblem, type ImportProblemCode, type NameAndValue } from '@cyberdeck/core'
 import type { Locale } from '@cyberdeck/stage'
 import { directiveMessage } from './directiveMessages'
 import { messagesIn, type Messages } from './messages'
@@ -73,6 +73,7 @@ const SHAPED = {
     invalidGauge: (text, { subject }) => subject === '' ? text.invalidGauge.blank({ colors }) : text.invalidGauge.written({ subject, colors }),
     gaugeWord: (text, { subject }) => text.gaugeWord({ subject, colors }),
     codeTooLong: (text, { subject }) => text.codeTooLong({ subject, maximumLength: MAXIMUM_CODE_LENGTH }),
+    placeNameTooLong: (text, { subject }) => text.placeNameTooLong({ subject, maximumLength: MAXIMUM_PLACE_NAME_LENGTH }),
     counterNeedsNumber: (text, { nameAndValue: { name: counter, value } }) => text.counterNeedsNumber({ counter, value }),
     counterTooPrecise,
     decisionValueStillUsed: (text, { nameAndValue: { name: decision, value } }) => text.decisionValueStillUsed({ decision, value }),

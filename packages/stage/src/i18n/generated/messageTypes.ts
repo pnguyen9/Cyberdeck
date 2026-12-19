@@ -512,6 +512,18 @@ export interface Messages {
         readonly walkStanding: (parameters: { readonly side: "left" | "right" | "ahead"; readonly distance: number; readonly name: string | number }) => string
         /** Told to screen readers during a walk where the party sees no square at all, as a candle burnt out. */
         readonly walkDark: string
+        /** Told to screen readers during a walk, when the party comes into a place named otherwise than the last; {place} is the place's name as the author wrote it. */
+        readonly walkPlace: (parameters: { readonly place: string | number }) => string
+        readonly compassPoints: {
+            /** The letter for north on the compass beside a dungeon's place name. */
+            readonly north: string
+            /** The letter for east on the compass beside a dungeon's place name. */
+            readonly east: string
+            /** The letter for south on the compass beside a dungeon's place name. */
+            readonly south: string
+            /** The letter for west on the compass beside a dungeon's place name. */
+            readonly west: string
+        }
         /** Told to screen readers, and shown in the message box under the view, after a move during a walk; {outcome} says what happened. */
         readonly walkOutcome: (parameters: { readonly outcome: "forward" | "back" | "turnLeft" | "turnRight" | "bumped" | "opened" | "locked" }) => string
         /** The label of the group of movement buttons during a walk. */

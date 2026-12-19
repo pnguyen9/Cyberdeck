@@ -54,15 +54,16 @@ describe('suggestions in a gauge', () => {
 describe('suggestions in a dungeon’s sentences', () => {
     it('offer the phrases after a dungeon’s name, a wall set, sights and corners', () => {
         expect(suggest('[dungeon: Undercroft|')).toBeNull()
-        expect(suggest('[dungeon: Undercroft, |')?.labels).toEqual(['walls of', 'seeing', 'map'])
+        expect(suggest('[dungeon: Undercroft, |')?.labels).toEqual(['walls of', 'seeing', 'map', 'named'])
         expect(suggest('[dungeon: Undercroft, walls of M|')?.labels).toEqual(['Marie'])
         expect(suggest('[dungeon: Undercroft, seeing |')?.labels)
             .toEqual(['1 square', '2 squares', '3 squares', '4 squares', '5 squares', '{Trust} squares'])
         expect(suggest('[dungeon: Undercroft, map top|')?.labels).toEqual(['top left', 'top right'])
     })
 
-    it('offer a mark’s phrases, the scenes, pictures and conditions after them', () => {
+    it('offer a mark’s phrases, the eight first when nothing is typed, the scenes, pictures and conditions after them', () => {
         expect(suggest('[at R: |')?.labels).toEqual(['play', 'once', 'only if', 'door', 'locked until', 'way out =', 'show', 'shown on the map'])
+        expect(suggest('[at R: play Caught, na|')?.labels).toEqual(['named'])
         expect(suggest('[at R: play C|')?.labels).toEqual(['Caught'])
         expect(suggest('[at R: play Caught, sh|')?.labels).toEqual(['show', 'shown on the map'])
         expect(suggest('[at R: show J|')?.labels).toEqual(['Jules'])

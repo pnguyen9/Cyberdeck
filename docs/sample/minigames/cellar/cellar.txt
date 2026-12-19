@@ -9,15 +9,15 @@
 [counter: Steps]
 [counter: Danger]
 
-[dungeon: Cellar, walls of stone, map top right]
+[dungeon: Cellar, walls of stone, map top right, named The cellar under the lane]
 # # # # # # #
 # S . . + C #
 # . # # # K #
 # R # X # . #
 # P # L # B #
 # . . . . . #
-# # . # # # #
-# . . . # # #
+# # G # # # #
+# . H . # # #
 # . . . # # #
 # . . . # # #
 # # # # # # #
@@ -29,6 +29,8 @@
 [at L: door, locked until Key is Found]
 [at X: way out = Stairs, shown on the map]
 [at B: show barrel]
+[at G: named The cellar under the lane]
+[at H: named The wax hoard]
 [every step: add Steps, set Danger = random 1 10, play Wandering rat, only if Danger is 1]
 [step sound: footstep]
 [view: Cellar 2,2 facing east = cellar-corridor]

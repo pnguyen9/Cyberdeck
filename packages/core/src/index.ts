@@ -187,6 +187,7 @@ export {
     type SquareKind,
     type SquarePlace,
 } from './format/dungeons'
+export { MAXIMUM_PLACE_NAME_LENGTH, placeNameOf } from './format/placeNames'
 export {
     BACKDROP_PIECE,
     DEFAULT_SIGHT,

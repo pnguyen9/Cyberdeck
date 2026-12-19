@@ -488,6 +488,7 @@ export type ImportProblemCode =
     | 'endlessLoop'
     | 'invalidDungeon'
     | 'invalidMapCorner'
+    | 'placeNameTooLong'
     | 'invalidDungeonPhrase'
     | 'dungeonSentenceWithoutDungeon'
     | 'dungeonSentenceTwice'
@@ -583,6 +584,8 @@ export interface DungeonDeclaration {
     views: ViewSentence[]
     /** `, map top right` after the name: where the corner map shows. */
     mapCorner?: GaugePlace
+    /** `, named The old cellar`: the place's name players read during a walk, in the language of the text. */
+    named?: string
     /** `, walls of stone`: the wall set's name, a character whose pictures are the pieces of the views. */
     wallSet?: string
     /** `, seeing 2 squares`: how far the party sees, a number, or a counter's name for `seeing {Candle} squares`. */
@@ -637,6 +640,8 @@ export interface MarkSentence {
     wayOut?: string
     /** `show barrel`: the name of the character whose picture stands in the square. */
     show?: string
+    /** `named The wax store`: the place's name players read from the square on, in the language of the text. */
+    named?: string
     /** `"Something has been gnawing the candles."`: the line said on arrival, as written between the quotation marks. */
     line?: string
     /** `shown on the map`. */

@@ -3,15 +3,18 @@ import type { GaugePlace, WalkCommand } from '@cyberdeck/core'
 import { computed } from 'vue'
 import FramedView from './FramedView.vue'
 import DungeonCornerMap from './DungeonCornerMap.vue'
+import WalkPlacePanel from './WalkPlacePanel.vue'
 import type { DungeonMapDrawing } from '../player/dungeonMapDrawing'
 import { useStageMessages } from '../i18n/messages'
 import type { SceneMotion, ShownScene } from '../player/useSceneMotion'
 import type { WalkScene } from '../player/walkScene'
+import type { WalkPlaceShown } from '../player/useWalkPlace'
 import { SKETCH_HEIGHT, SKETCH_WIDTH } from '../player/wallSketch'
 
 /**
- * A walk through a dungeon: the framed view ahead above a message box, and the four movement buttons, which stay on
- * screen from step to step and take no press while a move's slide, turn or shake plays.
+ * A walk through a dungeon: the framed view ahead above a message box headed by the place's name and a compass, and the
+ * four movement buttons, which stay on screen from step to step and take no press while a move's slide, turn or shake
+ * plays.
  */
 defineProps<{
     /** The view from where the party stands, and while a move plays, the one it left. */
@@ -22,6 +25,8 @@ defineProps<{
     caption: string
     /** The small map in a corner of the stage, when the dungeon asks for one. */
     cornerMap: { drawing: DungeonMapDrawing; place: GaugePlace } | null
+    /** The place's name and the compass. */
+    place: WalkPlaceShown | null
 }>()
 const emit = defineEmits<{ press: [command: WalkCommand] }>()
 const messages = useStageMessages()
@@ -50,6 +55,12 @@ const buttons = computed(() => {
         :pad-label="messages.player.walkButtons"
         @press="emit('press', $event)"
     >
+        <template #place>
+            <WalkPlacePanel
+                v-if="place !== null"
+                :place="place"
+            />
+        </template>
         <template #beside>
             <DungeonCornerMap
                 v-if="cornerMap !== null"

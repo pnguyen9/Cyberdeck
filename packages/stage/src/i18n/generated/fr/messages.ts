@@ -272,6 +272,13 @@ export const messages: Messages = {
         walkSides: (parameters) => select(parameters.left, [["wall", "Un mur"], ["door", "Une porte"], ["open", "Un passage"]], "") + " à gauche, " + select(parameters.right, [["wall", "un mur"], ["door", "une porte"], ["open", "un passage"]], "") + " à droite.",
         walkStanding: (parameters) => select(parameters.side, [["left", plural(cardinal, parameters.distance, [["one", "Sur la gauche, juste devant"]], "Sur la gauche, à " + numbers.format(parameters.distance) + " cases")], ["right", plural(cardinal, parameters.distance, [["one", "Sur la droite, juste devant"]], "Sur la droite, à " + numbers.format(parameters.distance) + " cases")], ["ahead", plural(cardinal, parameters.distance, [["one", "Juste devant"]], "À " + numbers.format(parameters.distance) + " cases devant")]], "") + " : " + String(parameters.name) + ".",
         walkDark: "Trop sombre pour voir quoi que ce soit devant.",
+        walkPlace: (parameters) => "Lieu : " + String(parameters.place) + ".",
+        compassPoints: {
+            north: "N",
+            east: "E",
+            south: "S",
+            west: "O",
+        },
         walkOutcome: (parameters) => select(parameters.outcome, [["forward", "Vous avancez d’un pas."], ["back", "Vous reculez d’un pas."], ["turnLeft", "Vous tournez à gauche."], ["turnRight", "Vous tournez à droite."], ["bumped", "Vous butez contre le mur."], ["opened", "La porte s’ouvre."], ["locked", "La porte est verrouillée."]], ""),
         walkButtons: "Se déplacer",
         walkCommands: {

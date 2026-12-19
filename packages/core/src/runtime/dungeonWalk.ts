@@ -29,6 +29,8 @@ export interface DungeonWalkState {
     opened?: readonly string[]
     /** The walk the party is in, while it is in the dungeon. Absent once it left by a way out. */
     walkId?: string
+    /** The letter of the last named square the party stepped onto, whose name players read as the place's (`placeNameOf`). */
+    area?: string
 }
 
 /** What the party holds of each dungeon walked in this playthrough, by dungeon identifier. */
@@ -87,7 +89,7 @@ export function startingState(
         ? { square: start, facing: walk.from.facing }
         : previous === undefined ? { square: firstOpenSquare(dungeon), facing: 'north' as const } : { square: previous.square, facing: previous.facing }
 
-    return withSightSeen(dungeon, { ...previous, seen: previous?.seen ?? '', ...placed, walkId: walk.id }, sight)
+    return withArrival(dungeon, { ...previous, seen: previous?.seen ?? '', ...placed, walkId: walk.id }, sight)
 }
 
 /** What a command did, and the party after it: on its new square, facing its new way, with what it now sees. */
@@ -130,7 +132,7 @@ export function moveParty(
         }
         return { outcome: 'opened', state: withSightSeen(dungeon, { ...state, opened: [...state.opened ?? [], targetText] }, sight), target }
     }
-    return { outcome: 'stepped', state: withSightSeen(dungeon, { ...state, square: target }, sight), target }
+    return { outcome: 'stepped', state: withArrival(dungeon, { ...state, square: target }, sight), target }
 }
 
 /** Whether a door holds: it is locked until a condition that does not hold yet. */
@@ -226,7 +228,7 @@ export function marksOffered(dungeon: StoredDungeon, state: DungeonWalkState, ho
 
 /** The party moved onto a square, facing as it was. */
 export function placedParty(dungeon: StoredDungeon, state: DungeonWalkState, square: SquarePlace, sight = DEFAULT_SIGHT): DungeonWalkState {
-    return withSightSeen(dungeon, { ...state, square }, sight)
+    return withArrival(dungeon, { ...state, square }, sight)
 }
 
 /** Whether a once mark already played on this square. */
@@ -237,6 +239,13 @@ export function hasPlayed(state: DungeonWalkState, square: SquarePlace): boolean
 /** The party once a once mark played on a square. */
 export function withPlayed(state: DungeonWalkState, square: SquarePlace): DungeonWalkState {
     return hasPlayed(state, square) ? state : { ...state, played: [...state.played ?? [], squarePlaceText(square)] }
+}
+
+/** The party arrived on its square: it sees from there, and a named square names the place from there on. */
+function withArrival(dungeon: StoredDungeon, state: DungeonWalkState, sight: number): DungeonWalkState {
+    const mark = dungeonSquare(dungeon, state.square).mark
+
+    return withSightSeen(dungeon, mark?.named === undefined ? state : { ...state, area: mark.letter }, sight)
 }
 
 /**

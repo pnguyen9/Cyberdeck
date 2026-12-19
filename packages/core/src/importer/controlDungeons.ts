@@ -1,4 +1,5 @@
 import { isMarkLetter } from '../format/dungeons'
+import { MAXIMUM_PLACE_NAME_LENGTH } from '../format/placeNames'
 import { GAUGE_PLACES, WALK_FACINGS } from '../format/storyFormat'
 import { normalizeName } from '../format/names'
 import { isOneOf } from '../shared/isOneOf'
@@ -9,7 +10,7 @@ import type { Condition, DungeonDeclaration, ImportProblemCode, MarkSentence } f
 import { asInTags, MARK_DIRECTIVE, readCondition } from './readControl'
 
 /** What a dungeon's sentence says after its name, as its phrases are read one after another. */
-type DungeonParts = Pick<DungeonDeclaration, 'wallSet' | 'sight' | 'mapCorner'>
+type DungeonParts = Pick<DungeonDeclaration, 'wallSet' | 'sight' | 'mapCorner' | 'named'>
 
 /**
  * Each phrase after a dungeon's name, by its first words, each at most once. A phrase that matches but does not read
@@ -40,12 +41,14 @@ const DUNGEON_PHRASES: readonly {
         },
         problem: 'invalidMapCorner',
     },
+    { pattern: /^named\s+(\S.*)$/i, read: (named, parts) => parts.named === undefined ? { ...parts, named } : null },
 ]
 
 /**
- * `[dungeon: Undercroft, walls of stone, seeing {Candle} squares, map top right]`: the lines after it, up to `[end]`,
- * are its map; after its name, its wall set, how far the party sees, and the corner of the stage where a small map
- * shows during a walk. A phrase that does not read is reported, the dungeon kept without it.
+ * `[dungeon: Undercroft, walls of stone, seeing {Candle} squares, map top right, named The old undercroft]`: the lines
+ * after it, up to `[end]`, are its map; after its name, its wall set, how far the party sees, the corner of the stage
+ * where a small map shows during a walk, and the place's name players read. A phrase that does not read is reported,
+ * the dungeon kept without it.
  */
 function declareDungeon({ directive, text, line }: WrittenControl, context: ControlContext) {
     const [written = '', ...phrases] = (directive.written ?? text).split(',')
@@ -69,10 +72,18 @@ function declareDungeon({ directive, text, line }: WrittenControl, context: Cont
         }
         parts = read ?? parts
     }
+    warnOfLongPlaceName(parts.named, line, context)
     const dungeon = { sourceLine: line, name, rows: [], marks: [], views: [], ...parts }
 
     context.result.dungeons = [...context.result.dungeons ?? [], dungeon]
     context.openDungeon(dungeon)
+}
+
+/** A place's name longer than the panel over the message box shows whole is reported, and kept. */
+function warnOfLongPlaceName(named: string | undefined, line: number, context: ControlContext) {
+    if (named !== undefined && named.length > MAXIMUM_PLACE_NAME_LENGTH) {
+        context.addProblem('warning', 'placeNameTooLong', line, named)
+    }
 }
 
 /** What a mark holds so far, as its phrases are read one after another. */
@@ -127,6 +138,7 @@ const PHRASES: readonly SentencePhrase<MarkParts>[] = [
     },
     { pattern: /^way\s+out\s*=\s*(\S.*)$/i, read: (value, parts) => parts.wayOut === undefined ? { ...parts, wayOut: asInTags(value) } : null },
     { pattern: /^show(?:n\s+on\s+the\s+map$|\s+(\S.*)$)/i, read: (picture, parts) => readShown(picture, parts) },
+    { pattern: /^named\s+(\S.*)$/i, read: (named, parts) => parts.named === undefined ? { ...parts, named } : null },
     ...playedPhrases<MarkParts>(),
 ]
 
@@ -184,7 +196,7 @@ function readMarkParts(sentence: string): MarkParts | null {
         return null
     }
     const doesSomething = parts.play !== undefined || parts.line !== undefined || parts.door === true || parts.wayOut !== undefined
-        || parts.show !== undefined || parts.onMap === true
+        || parts.show !== undefined || parts.onMap === true || parts.named !== undefined
     // `once` tells how often a scene or a line plays, and `locked until` when a door opens: neither stands alone.
     const isPlayed = parts.play !== undefined || parts.line !== undefined
     const goesTogether = (parts.once === undefined || isPlayed) && (parts.lockedUntil === undefined || parts.door === true) && playsTogether(parts)
@@ -214,6 +226,7 @@ function describeMark({ directive, line }: WrittenControl, context: ControlConte
             context.addProblem('error', 'invalidCondition', line, condition.text)
         }
     }
+    warnOfLongPlaceName(parts.named, line, context)
     dungeon.marks.push({ sourceLine: line, letter: directive.mark, ...parts })
 }
 
