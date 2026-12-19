@@ -4427,3 +4427,9 @@ One line per task, added in the task's own commit.
   projects screen, `sampleCards.ts` split out); the Candlewick is « Les Caves de la ruelle des Mèches » in French.
   Check `french` plays Sakura Week in French; `sample-page-cuts` compares its 354 French pages. Left English: the
   `[shown]` counter names (definition block), the game's own name and description inside the archive (library card).
+- RPG menus done (2026-12-20, 84eb416 … 2173909): `[foes: Rat, Rat, Bat]` / `remove Rat A` / `none` (lettered
+  A, B…; gauges, aimed effects, frames, overlays `on Rat A`; along the top of the framed view or stage; saves keep
+  it); `[choice: Target on foes]` / `on party` (options name cards by text, `> Rat A = Rat A`; a red rectangle on the
+  foe's picture and card); `> Back = Back [cancel]` (Escape, right click, long press, two-finger tap; the next
+  choice opens on the option picked there; `severalCancels`); `[walk: Cellar from S facing east, menu Camp]` (Enter,
+  Space, E and a Menu button). The Cellar has three rats and a Camp. Check `rpg-menus`.
