@@ -4343,3 +4343,7 @@ One line per task, added in the task's own commit.
   sound]`, `[door sound]`; `[stop walking: Fled]`; `[place party: Cellar 6,6 facing west]`; completion for all and
   for `walls of`, `seeing`, `show`. Cellar: step counter line, 1-in-10 rats, a pit, the stairs on the map, a footstep
   sound. `stableIds.ts` names nested records. Left: `footstep.ogg` differs per generator run (Vorbis serial).
+- Rooms wider than a corridor done (2026-12-20, 3b13ee9 + 8029ff1): pieces `far left 1–4` and `door far left 1–4`
+  (right mirrored), drawn only where the lane beside the party's is open up to them, so corridors are unchanged
+  (pinned by `roomView.test.ts`); the sketch draws them too. The Cellar has a 3 × 3 room (entered at 3,7); the walk
+  check views it from its centre. `sample_sounds.py` encodes bit-exact, so sample sounds are byte-stable.
