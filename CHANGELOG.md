@@ -12,6 +12,13 @@
   rectangle around a targeted foe surrounds the frame whole, where it showed only along its top.
 - Walking a dungeon, the views one move away are readied while the party stands, so that a view
   first met is drawn whole as the step or turn starts.
+- A game keeps its language whatever the interface speaks: the lines it writes among the story's
+  (a walk's, a street's, the compass, the log's entries for codes and walks) follow the story's
+  language, as « Fin. » does, so that switching the interface to another language mid-game changes
+  the menus only. The player's drawing of a building with no picture writes its value's words in
+  the story's language. Under the language menu of a game's settings, Datajack says the story stays
+  in its language until a new game (or, outside `[game mode]`, a loaded save, resumed at the start
+  of its chapter), in the language its card sets under **Play in**.
 
 ### Samples
 - **The Candlewick Undercroft**: the chandlery and the Lantern inn show their own rooms inside,

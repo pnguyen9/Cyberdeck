@@ -272,3 +272,40 @@ describe('the option picked last', () => {
         expect(controls.selectedOptionIndex.value).toBeNull()
     })
 })
+
+describe('a game in another language than the player\'s', () => {
+    const WALK = ['[game mode]', '[dungeon: Cellar]', '# # # #', '# S D #', '# # # #', '[end]', '[at D: way out = Drain]',
+        '[walk: Cellar from S facing east]', 'Out.']
+
+    /** The walk as a story in French, in a game of two languages, which the player plays speaking English. */
+    function inFrench(lines: string[]) {
+        const story = storyFromText(lines)
+
+        return { ...story, project: { ...story.project, locale: 'fr', languages: ['en', 'fr'] } }
+    }
+
+    it('writes its own lines in the game\'s language, the walk, its place and the log, and the menus in the player\'s', async () => {
+        const { game, controls, timers } = await playerOver(WALK, { story: inFrench(WALK) })
+
+        expect(game.walk.description.value).toBe('Lieu\u00a0: Cellar. Face à l’est. Un mur à 2 cases. Un mur à gauche, un mur à droite.')
+        expect(game.walkPlace.shown.value?.points.map(point => point.letter)).toEqual(['N', 'E', 'S', 'O'])
+        game.walk.press('forward')
+        await timers.pass(0)
+        controls.openLog()
+        expect(controls.backlogLines.value.map(line => line.text)).toEqual(['Entrée dans Cellar', 'Sortie par Drain'])
+        expect(game.messages.value.player.log).toBe('Log')
+    })
+
+    it('says under the language menu that the story keeps its language until a new game, or a save loaded outside game mode', async () => {
+        const { controls } = await playerOver(WALK, { story: inFrench(WALK) })
+
+        expect(controls.storyLanguageLine.value).toBe(
+            'Menus change at once. The story stays in French until a new game, played in the language its card in the library sets under “Play in”.',
+        )
+        expect((await playerOver(STORY, { story: inFrench(STORY) })).controls.storyLanguageLine.value).toBe(
+            'Menus change at once. The story stays in French until a new game or a loaded save, played in the language its card in the library sets '
+            + 'under “Play in”; a save then resumes at the start of its chapter.',
+        )
+        expect((await playerOver(STORY)).controls.storyLanguageLine.value).toBeNull()
+    })
+})

@@ -108,6 +108,7 @@ const { menuFolding } = controls
 const { isMenuFolded, running } = menuFolding
 const {
     bindings, isMapOffered, isPartyOffered, shownWalkButtons, isRoutesMapOffered, isJournalOffered, backlogLines, gestures, settingsScope, selectedOptionIndex,
+    storyLanguageLine,
 } = controls
 const { isFullscreen } = fullscreen
 const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea, partyRoom, framed } = layout
@@ -369,6 +370,7 @@ const {
                 v-model="settings"
                 v-model:language-choice="languageChoice"
                 :is-fullscreen="isFullscreen"
+                :language-note="storyLanguageLine"
                 :scope="settingsScope"
                 @scope="isOwn => emit('ownSettings', isOwn)"
                 @close="panels.close"

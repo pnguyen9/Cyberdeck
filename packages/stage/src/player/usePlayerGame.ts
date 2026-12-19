@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { cardKey, dungeonsOf, isMissingChapters } from '@cyberdeck/core'
+import { cardKey, dungeonsOf, isMissingChapters, valueShown } from '@cyberdeck/core'
 import { storyLocale, useLocale } from '../i18n/locale'
 import { messagesIn, useStageMessages } from '../i18n/messages'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
@@ -45,8 +45,14 @@ export function usePlayerGame(
     const { scheduler, clock, now, audio, saveFiles, authorStyles, newSeed, page: playerPage } = surroundings
     const locale = useLocale()
     const messages = useStageMessages()
-    /** The end screen speaks the game's language, whoever plays it. */
-    const storyText = computed(() => messagesIn(storyLocale(props.story.project)).story)
+    /**
+     * The words the game writes among the story's own, in the game's language whoever plays it, so that a story never
+     * reads in two languages: the end screen, a walk's and a street's lines, the compass, the place heading and the log's lines.
+     * The menus, the panels and the notices speak the player's language.
+     */
+    const gameLocale = computed(() => storyLocale(props.story.project))
+    const storyMessages = computed(() => messagesIn(gameLocale.value))
+    const storyText = computed(() => storyMessages.value.story)
     const session = usePlayerSession({
         story: props.story,
         page: playerPage,
@@ -141,6 +147,7 @@ export function usePlayerGame(
         isMissingChapters: () => missingChapters.value,
         endingIdsReached: () => progress.value.endingIds,
         screenMessages: () => messages.value.player,
+        storyLines: () => storyMessages.value.player,
         endMessages: () => storyText.value,
     })
     /** Counters shown as bars, as they stand. The snapshot changes whenever one of them may. */
@@ -217,20 +224,20 @@ export function usePlayerGame(
         readyPicture: url => void pictures.preparePicture(url),
         // Read once called, as the place is built from the walk.
         placeNews: () => walkPlace.news.value,
-        messages: () => messages.value.player,
+        messages: () => storyMessages.value.player,
     })
     const walkPlace = useWalkPlace({
         walking: () => walk.underWay.value,
         isAtWalk: () => walk.walking.value !== null,
         project: () => props.story.project,
         lessMotion,
-        messages: () => messages.value.player,
+        messages: () => storyMessages.value.player,
     })
     const placeHeading = usePlaceHeading({
         step: () => snapshot.value.step,
         stagePlace: () => snapshot.value.stage.place,
         walkPlace: () => walkPlace.shown.value?.name ?? null,
-        messages: () => messages.value.player,
+        messages: () => storyMessages.value.player,
     })
     const rememberedOption = useRememberedOption({ isOn: () => settings.value.rememberOption })
 
@@ -267,17 +274,19 @@ export function usePlayerGame(
         scheduler,
     })
 
+    const valueOf = (valueId: string) => props.story.project.decisions.flatMap(decision => decision.values).find(value => value.id === valueId)
     const street = useStreet({
         choice: () => playback.choice.value,
         isHeld: () => playback.isChoiceHeld.value,
         startIndex: rememberedOption.selectedIndexOf,
         scheduler,
         lessMotion,
-        valueName: valueId => props.story.project.decisions.flatMap(decision => decision.values).find(value => value.id === valueId)?.name ?? '',
+        valueName: valueId => valueOf(valueId)?.name ?? '',
+        valueWords: valueId => valueShown(valueOf(valueId), props.story.project),
         pictureUrl: catalog.expressionUrlByName,
         choose: chooseOption,
         hearEntering: () => audio.playMade('door', settings.value.soundVolume),
-        messages: () => messages.value.player,
+        messages: () => storyMessages.value.player,
     })
     /** A walk's or a street's view shows, framed, while the text and the menu show: the party's cards stand beside it. */
     const isViewFramed = computed(() => (walk.shownScenes.value.length > 0 || street.building.value !== null) && playback.isHudShown.value)
@@ -300,9 +309,9 @@ export function usePlayerGame(
     }
 
     return {
-        messages, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice, showNotice,
-        saves, grid, askedField, endingsLine, walk, walkPlace, placeHeading, street, rememberedOption, chooseOption, cancelChoice, cardTargets, dungeonMap,
-        isViewFramed,
+        messages, gameLocale, storyMessages, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice,
+        showNotice, saves, grid, askedField, endingsLine, walk, walkPlace, placeHeading, street, rememberedOption, chooseOption,
+        cancelChoice, cardTargets, dungeonMap, isViewFramed,
     }
 }
 

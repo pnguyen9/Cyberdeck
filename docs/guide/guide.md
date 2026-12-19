@@ -585,7 +585,7 @@ Players have their own **Settings**, in three categories. **General**: text spee
 
 ![The Settings screen, Accessibility: interface size at 100, 125 or 150 %, text size alone at 100, 125 or 150 %, a plainer font, stronger contrast, reading aloud, choices that wait, captions, the keys on the buttons, the option picked last, and where the name over the text box goes.](images/accessibility.png)
 
-The **Log** shows what they read and picked. Clicking a line goes back to it. The **Journal** (<kbd>J</kbd>) shows what you chose to let them see (see section 10). A game in several languages lets them pick one on its card in the library, under **Play in**.
+The **Log** shows what they read and picked. Clicking a line goes back to it. The **Journal** (<kbd>J</kbd>) shows what you chose to let them see (see section 10). A game in several languages lets them pick one on its card in the library, under **Play in**; the story keeps it until a new game (or, outside game mode, a save they load), and so do the lines the game writes in it, a walk's and the compass, while the language of their menus changes at once.
 
 ![The log: past lines with who said them, and the option picked, “Tell her the truth.”, in gold.](images/log.png)
 

@@ -24,8 +24,11 @@ const settings = defineModel<PlayerSettings>({ required: true })
 /** The language of the application, offered when it is given: an application may choose it elsewhere. */
 const languageChoice = defineModel<LanguageChoice | undefined>('languageChoice')
 
-/** `scope`: settings shown for one game, which may use the profile's or its own. */
-defineProps<{ isFullscreen: boolean; scope?: { gameName: string; isOwn: boolean } | null }>()
+/**
+ * `scope`: settings shown for one game, which may use the profile's or its own. `languageNote`: what the language menu
+ * says under it, when it has more to say.
+ */
+defineProps<{ isFullscreen: boolean; scope?: { gameName: string; isOwn: boolean } | null; languageNote?: string | null }>()
 const emit = defineEmits<{ close: []; toggleFullscreen: []; scope: [isOwn: boolean] }>()
 
 const locale = useLocale()
@@ -117,6 +120,7 @@ useDialogFocus(() => categoryArea.value)
                 v-if="category === 'general'"
                 v-model:language-choice="languageChoice"
                 :is-fullscreen="isFullscreen"
+                :language-note="languageNote ?? null"
                 @toggle-fullscreen="emit('toggleFullscreen')"
             />
             <SettingsAccessibility v-else-if="category === 'accessibility'" />

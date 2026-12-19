@@ -379,6 +379,8 @@
     "settings.defaultSpeedAndVolumes": "Revenir à la vitesse et aux volumes par défaut",
     "settings.defaultAccessibility": "Revenir à l’accessibilité par défaut",
     "settings.language": "Langue",
+    "settings.storyLanguageUntilNewGame": "Les menus changent aussitôt. L’histoire reste en {language} jusqu’à une nouvelle partie, jouée dans la langue que sa carte de la bibliothèque indique sous «\u00a0Jouer en\u00a0».",
+    "settings.storyLanguageUntilNewGameOrSave": "Les menus changent aussitôt. L’histoire reste en {language} jusqu’à une nouvelle partie ou une sauvegarde chargée, jouées dans la langue que sa carte de la bibliothèque indique sous «\u00a0Jouer en\u00a0»\u00a0; une sauvegarde reprend alors au début de son chapitre.",
     "settings.keys": "Touches",
     "settings.removeInput": "Retirer {input}",
     "settings.noInput": "aucune",

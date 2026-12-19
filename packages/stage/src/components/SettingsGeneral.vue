@@ -8,8 +8,11 @@ import SettingChoices from './SettingChoices.vue'
 import SettingRange from './SettingRange.vue'
 import { useStageMessages } from '../i18n/messages'
 
-/** The general settings: text speed, volumes, the menu's buttons, full screen and language. */
-defineProps<{ isFullscreen: boolean }>()
+/**
+ * The general settings: text speed, volumes, the menu's buttons, full screen and language. `languageNote`, under the
+ * language menu, says what else it does or leaves as it is.
+ */
+defineProps<{ isFullscreen: boolean; languageNote: string | null }>()
 /** The language of the application, offered when it is given. */
 const languageChoice = defineModel<LanguageChoice | undefined>('languageChoice')
 const emit = defineEmits<{ toggleFullscreen: [] }>()
@@ -100,16 +103,26 @@ const {
         class="wide-button"
         @click="emit('toggleFullscreen')"
     >{{ fullscreenLabel(isFullscreen) }}</button>
-    <label
+    <div
         v-if="languageChoice !== undefined"
         class="setting"
     >
-        <span class="setting-name">{{ messages.settings.language }}</span>
+        <label
+            class="setting-name"
+            for="language-menu"
+        >{{ messages.settings.language }}</label>
         <LanguageSelect
+            id="language-menu"
             v-model="languageChoice"
             class="language"
+            :aria-describedby="languageNote === null ? undefined : 'language-note'"
         />
-    </label>
+        <span
+            v-if="languageNote !== null"
+            id="language-note"
+            class="setting-value"
+        >{{ languageNote }}</span>
+    </div>
 </template>
 
 <style scoped>
