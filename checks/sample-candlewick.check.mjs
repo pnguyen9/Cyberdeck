@@ -46,7 +46,7 @@ const arrow = page => page.evaluate(`(() => {
   const party = document.querySelector('.viewport .corner-map .party')
   return party === null ? null : party.dataset.square + ' ' + party.dataset.facing
 })()`)
-/** Whether a picture stands in the view, drawn from its file rather than named on a plate. */
+/** Whether a picture stands in the view, drawn from its file: one without a file shows only its name on a plate. */
 const standsInView = page => page.evaluate(`document.querySelectorAll('.viewport .walk-scene:first-child .walk-standing img').length > 0`)
 
 /** Turns the party round, the view taking its time to turn and draw. */
