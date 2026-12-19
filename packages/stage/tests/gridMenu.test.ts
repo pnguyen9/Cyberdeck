@@ -100,6 +100,14 @@ describe('the keyboard on a grid', () => {
         expect(picking.told).toEqual([])
     })
 
+    it('picks nothing with Enter or Space held down, repeating, their default still cancelled', () => {
+        const { menu, told } = menuOver(gridOf())
+
+        expect(menu.pressKey({ key: 'Enter', code: 'Enter', isRepeat: true })).toBe('kept')
+        expect(menu.pressKey({ key: ' ', code: 'Space', isRepeat: true })).toBe('kept')
+        expect(told).toEqual([])
+    })
+
     it('leaves Escape to the player\'s keys, its default cancelled', () => {
         const { menu } = menuOver(gridOf())
 

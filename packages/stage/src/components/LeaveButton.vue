@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { LEAVE_BUTTON_INSET } from '../player/usePlayerLayout'
+import StageKey from './StageKey.vue'
 
 /**
  * The way out of the game, over the top left corner of the window: an arrow, its words shown when pointed at, and its
@@ -16,10 +17,10 @@ const inset = `${String(LEAVE_BUTTON_INSET)}px`
         class="leave-button stage-button"
         :aria-label="label"
         @click="emit('leave')"
-    >← <span class="leave-label">{{ label }} <kbd
+    >← <span class="leave-label">{{ label }} <StageKey
         v-if="keyName !== null"
-        class="stage-key"
-    >{{ keyName }}</kbd></span></button>
+        :name="keyName"
+    /></span></button>
 </template>
 
 <style scoped>

@@ -4,7 +4,8 @@ import { useStageMessages } from '../i18n/messages'
 
 /**
  * A panel over the whole stage: its title, or the `heading` slot in its place, a Close button, then the default slot.
- * The panel's padding and background come from `--overlay-padding` and `--overlay-background`.
+ * The panel's padding and background come from `--overlay-padding` and `--overlay-background`, its top padding 48px or
+ * more, to stay clear of the leave button.
  *
  * `title`: the panel's name, for screen readers and as its title. `titleId`: the title's id, for what it labels.
  * `showsKeys`: the close button shows its key, as the player's settings ask.
@@ -43,6 +44,8 @@ const escapeKey = useKeyName('Escape')
   display: flex;
   flex-direction: column;
   padding: var(--overlay-padding);
+  /* Its heading clear of the leave button over the stage's top left corner. */
+  padding-top: max(48px, var(--leave-button-clearance, 0px));
   background: var(--overlay-background);
   cursor: default;
 }

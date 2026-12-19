@@ -39,6 +39,7 @@ function menuOver(choice: StoredChoice, time: ChoiceTime | null = null, selected
         stepOptionFocus: move => focusSteps.push(move),
         selectedIndex: () => selectedIndex,
         focusOption: index => focusedIndexes.push(index),
+        hasOptionFocus: () => true,
         choose: optionId => chosen.push(optionId),
         text: () => messagesIn('en').player,
         isHeld: () => isHeld.value,
@@ -71,6 +72,13 @@ describe('a choice\'s options', () => {
         expect(menuOver(choiceOf(5)).menu.isCompact.value).toBe(true)
     })
 
+    it('are drawn compact from four with one backing out, which counts as a fifth', () => {
+        const options = [...choiceOf(4).options, { id: 'back', text: 'Back', cancel: true }] as StoredChoice['options']
+
+        expect(menuOver(choiceOf(0, { options: options.slice(1) })).menu.isCompact.value).toBe(false)
+        expect(menuOver(choiceOf(0, { options })).menu.isCompact.value).toBe(true)
+    })
+
     it('below the stage make a row of up to three, two by two for four, then three or four columns', () => {
         const { menu, shownChoice } = menuOver(choiceOf(1))
         const columns = [1, 2, 3, 4, 5, 6, 7, 9].map(count => {
@@ -87,7 +95,7 @@ describe('a choice picked on cards', () => {
         const { menu, shownChoice } = menuOver(choiceOf(2, { onCards: 'foes' }))
 
         expect(menu.listedOptions.value).toEqual([])
-        expect(menu.targetPrompt.value).toBe('Choose a target with the arrows and Enter, or click it.')
+        expect(menu.targetPrompt.value).toBe('Pick one with the arrows and Enter, or click it.')
         shownChoice.value = choiceOf(2)
         expect(menu.targetPrompt.value).toBeNull()
     })
@@ -166,8 +174,21 @@ describe('the option selected as a choice appears', () => {
         expect(focusedIndexes).toEqual([])
     })
 
-    it('leaves the options unfocused when none is selected', async () => {
-        const { timers, menu, focusedIndexes } = menuOver(choiceOf(3))
+    it('is the first option when none is selected, or when the one selected backs out', async () => {
+        const unselected = menuOver(choiceOf(3))
+        const options = [...choiceOf(2).options, { id: 'back', text: 'Back', cancel: true }] as StoredChoice['options']
+        const backingOut = menuOver(choiceOf(0, { options }), null, 2)
+
+        unselected.menu.start()
+        backingOut.menu.start()
+        await unselected.timers.pass(ARMING_DELAY_MILLISECONDS)
+        await backingOut.timers.pass(ARMING_DELAY_MILLISECONDS)
+        expect(unselected.focusedIndexes).toEqual([0])
+        expect(backingOut.focusedIndexes).toEqual([0])
+    })
+
+    it('is none at a choice picked on cards, which lists no option', async () => {
+        const { timers, menu, focusedIndexes } = menuOver(choiceOf(3, { onCards: 'foes' }))
 
         menu.start()
         await timers.pass(ARMING_DELAY_MILLISECONDS)
@@ -180,6 +201,14 @@ describe('the option selected as a choice appears', () => {
         expect(menu.pressKey(key('Enter', { isRepeat: true, focus: 'button' }))).toBe(true)
         expect(menu.pressKey(key('Space', { isRepeat: true, focus: 'button' }))).toBe(true)
         expect(menu.pressKey(key('Enter', { focus: 'button' }))).toBe(false)
+    })
+
+    it('is pressed by Space only once the arrows moved the focus, Space moving on through the pages before', () => {
+        const { menu } = menuOver(choiceOf(3))
+
+        expect(menu.pressKey(key('Space', { focus: 'button' }))).toBe(true)
+        menu.pressKey(key('ArrowDown'))
+        expect(menu.pressKey(key('Space', { focus: 'button' }))).toBe(false)
     })
 })
 
@@ -213,5 +242,17 @@ describe('the options of a choice whose buttons stay, held', () => {
         isHeld.value = false
         await timers.pass(0)
         expect(focusedIndexes).toEqual([2, 2])
+    })
+
+    it('leave the focus on the option picked once the hold is over, when none is selected', async () => {
+        const { timers, menu, isHeld, focusedIndexes } = menuOver(choiceOf(3))
+
+        menu.start()
+        await timers.pass(ARMING_DELAY_MILLISECONDS)
+        isHeld.value = true
+        await timers.pass(0)
+        isHeld.value = false
+        await timers.pass(0)
+        expect(focusedIndexes).toEqual([0])
     })
 })

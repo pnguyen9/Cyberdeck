@@ -132,6 +132,17 @@ describe('the player\'s layout', () => {
         expect(layout.framed.value.leftBandTop).toBeCloseTo(32)
     })
 
+    it('keeps the top left gauges and the panels\' headings clear of the leave button, once it is measured', () => {
+        const { layout, shown, fit } = layoutOver()
+
+        expect(layout.leaveButtonClearance.value).toBe(0)
+        fit.value = { ...fit.value, leaveButtonHeight: 30 }
+        expect(layout.leaveButtonClearance.value).toBeCloseTo(42 * 1.5 + 8)
+        shown.value = { ...shown.value, hasGauges: true, grid: { columns: 8, rows: 1 } }
+        layout.measureGauges({ 'top left': { width: 300, height: 100 } })
+        expect(layout.gridArea.value.top).toBeCloseTo(42 * 1.5 + 8 + 100 + 24)
+    })
+
     it('draws the movement buttons a fingertip wide on a touch screen whose stage is drawn small', () => {
         const { layout, fit } = layoutOver()
 

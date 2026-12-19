@@ -21,8 +21,9 @@ const props = defineProps<{
     /** A turn plays, or the staging after a pick, on a street whose buttons stay. */
     isHeld: boolean
     caption: string
-    /** The player's inputs, whose keys the buttons' tooltips name. */
+    /** The player's inputs, whose keys the buttons' tooltips name, and whether the buttons show them too. */
     bindings: Bindings
+    showsKeys: boolean
     /** The game's looks for its text box, which the message box takes too. */
     boxClasses: readonly string[]
     boxFrame: string | null
@@ -48,6 +49,7 @@ const buttons = computed(() => {
         :caption="caption"
         :buttons="buttons"
         :pad-label="messages.player.streetButtons"
+        :shows-keys="showsKeys"
         :box-classes="boxClasses"
         :box-frame="boxFrame"
         @press="emit('press', $event)"

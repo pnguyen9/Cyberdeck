@@ -23,3 +23,8 @@ export function useActionKeys(bindings: () => Bindings): ComputedRef<Record<Play
 
     return computed(() => menuKeys(bindings(), true, input => describeInput(input, locale.value, layout.value)))
 }
+
+/** Whether a key's name is one of the arrows, which most fonts draw smaller than a letter. */
+export function isArrowKeyName(name: string): boolean {
+    return /^[←↑→↓]$/u.test(name)
+}

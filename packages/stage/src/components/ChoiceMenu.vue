@@ -10,13 +10,14 @@ import { useScrollEdges } from '../app/useScrollEdges'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import { useChoiceMenu, type ChoiceTime } from '../player/useChoiceMenu'
 import { useStageMessages } from '../i18n/messages'
+import StageKey from './StageKey.vue'
 
 const props = defineProps<{
     choice: StoredChoice
     /** For a timed choice: the time left and the whole time, which the bar shows running out. */
     time?: ChoiceTime | null
     scheduler: Scheduler
-    /** The place of the option focused once the options take clicks: the one picked last, where the player asked for it. */
+    /** The place of the option focused once the options take clicks: the one picked last, where the player asked for it; the first without one. */
     selectedIndex?: number | null
     /** `, buttons stay`: the options stay in view, dimmed, and take no press while the staging after the pick plays. */
     isHeld?: boolean
@@ -50,7 +51,8 @@ const choiceMenu = useChoiceMenu({
     page,
     stepOptionFocus: move => stepFocus(optionButtons.value ?? [], focusedElement(), move),
     selectedIndex: () => props.selectedIndex ?? null,
-    focusOption: index => focusAndReveal(optionButtons.value?.[index]),
+    focusOption: index => focusAndReveal(optionButtons.value?.[index], { focusVisible: true }),
+    hasOptionFocus: () => (optionButtons.value ?? []).some(button => button === focusedElement()),
     choose: optionId => emit('choose', optionId),
     text: () => messages.value.player,
     isHeld: () => props.isHeld,
@@ -121,11 +123,10 @@ onMounted(choiceMenu.start)
             :aria-disabled="isHeld ? 'true' : undefined"
             @click.stop="choose(cancelOption.id)"
         >
-            {{ cancelOption.text }}<kbd
+            {{ cancelOption.text }}<StageKey
                 v-if="cancelKey !== ''"
-                class="stage-key"
-                aria-hidden="true"
-            >{{ cancelKey }}</kbd>
+                :name="cancelKey"
+            />
         </button>
     </div>
 </template>

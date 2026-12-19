@@ -142,6 +142,8 @@ useDialogFocus(() => categoryArea.value)
   display: flex;
   flex-direction: column;
   padding: 48px 120px;
+  /* Its heading clear of the leave button over the stage's top left corner. */
+  padding-top: max(48px, var(--leave-button-clearance, 0px));
   background: rgb(5 7 12 / 0.94);
   font: 24px/1.3 system-ui, sans-serif;
   color: #e6e9ef;

@@ -104,14 +104,15 @@ const {
 } = game.screen
 const { slotSummaries, saveFile } = game.saves
 const { isConfirmingNewGame, isToBeContinued } = controls.newGameQuestion
-const { menuFolding } = controls
-const { isMenuFolded, running } = menuFolding
 const {
     bindings, isMapOffered, isPartyOffered, shownWalkButtons, isRoutesMapOffered, isJournalOffered, backlogLines, gestures, settingsScope, selectedOptionIndex,
-    storyLanguageLine,
+    storyLanguageLine, menuFolding,
 } = controls
+const { isMenuFolded, running } = menuFolding
 const { isFullscreen } = fullscreen
-const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea, partyRoom, framed } = layout
+const {
+    interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea, partyRoom, leaveButtonClearance, framed,
+} = layout
 const {
     gauges, party, checkedParty, partyPlace, foes, foesPlace, foesAnnouncement, fullScreenText, page, codePage, gridCaption, choice, isStreetShown, grid,
     askedField, isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
@@ -147,6 +148,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 '--box-width': `${boxWidth}px`,
                 '--party-above': `${partyRoom.above}px`,
                 '--party-below': `${partyRoom.below}px`,
+                '--leave-button-clearance': `${leaveButtonClearance}px`,
                 '--view-left': `${framed.window.left}px`,
                 '--view-top': `${framed.window.top}px`,
                 '--view-width': `${framed.window.width}px`,
@@ -297,6 +299,7 @@ const choiceMenu = computed(() => choice.value === null ? null : {
                 :is-held="isStreetMoving || isChoiceHeld"
                 :caption="streetCaption"
                 :bindings="bindings"
+                :shows-keys="settings.showKeys"
                 :box-classes="boxClasses"
                 :box-frame="boxFrame"
                 @press="game.street.press"

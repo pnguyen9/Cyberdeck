@@ -1,4 +1,5 @@
-// The option picked last, remembered at the player's request: off by default, a choice's options open unfocused;
+// The option picked last, remembered at the player's request: off by default, a choice's options open on the first,
+// which Enter picks and Space, moving on through the pages, does not;
 // turned on in Accessibility, the next choice opens on the option at the place picked, Enter picking it again, and
 // a choice with fewer options opens on its last.
 import { createProjectWithStory, pause } from './harness.mjs'
@@ -44,9 +45,9 @@ async function reachChoice(page) {
     await pause(700)
 }
 
-/** Picks the third option from the keyboard: down three times, then Enter. */
+/** Picks the third option from the keyboard, the first focused: down twice, then Enter. */
 async function pickThirdByKeys(page) {
-    for (let press = 0; press < 3; press++) {
+    for (let press = 0; press < 2; press++) {
         await page.press('ArrowDown')
     }
     await page.press('Enter', { text: '\r' })
@@ -60,11 +61,14 @@ export default async function check(page, { url }) {
     await pause(600)
 
     await reachChoice(page)
-    page.check('the first choice opens with no option focused', await page.evaluate(FOCUSED_OPTION), null)
+    page.check('the first choice opens on its first option, shown as focused', await page.evaluate(FOCUSED_OPTION), ['Tea', true])
+    await page.press(' ')
+    await pause(300)
+    page.check('Space, which moves on through the pages, does not pick the option selected', await hasOptions(page), true)
     await pickThirdByKeys(page)
     page.check('the third option is picked from the keyboard', await shownText(page), 'Breakfast is over.')
     await reachChoice(page)
-    page.check('off by default, the next choice opens with no option focused', await page.evaluate(FOCUSED_OPTION), null)
+    page.check('off by default, the next choice opens on its first option too', await page.evaluate(FOCUSED_OPTION), ['Soup', true])
 
     await page.press('o')
     await page.evaluate(
@@ -81,11 +85,12 @@ export default async function check(page, { url }) {
     await page.screenshot('setting')
     await page.press('Escape')
     await pause(300)
-    // Closing the settings leaves the focus on an option: blurred, the arrows start from none, as before the panel opened.
-    await page.evaluate(`document.activeElement?.blur()`)
+    await pause(700)
+    page.check('turned on, the choice shown opens again on the third option, the place picked', await page.evaluate(FOCUSED_OPTION), ['Pasta', true])
 
-    await pickThirdByKeys(page)
-    page.check('the third option of the next choice is picked', await shownText(page), 'Lunch is over.')
+    await page.press('Enter', { text: '\r' })
+    await pause(300)
+    page.check('Enter picks it', await shownText(page), 'Lunch is over.')
     await reachChoice(page)
     page.check('turned on, the next choice opens on its third option, shown as focused', await page.evaluate(FOCUSED_OPTION), ['Stew', true])
     await page.screenshot('remembered')
