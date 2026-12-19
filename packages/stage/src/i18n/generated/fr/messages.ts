@@ -287,6 +287,7 @@ export const messages: Messages = {
             turnLeft: "Tourner à gauche",
             turnRight: "Tourner à droite",
         },
+        walkMenu: "Menu",
         streetButtons: "Parcourir la rue",
         streetCommands: {
             forward: "Entrer",
@@ -295,6 +296,9 @@ export const messages: Messages = {
         },
         streetBuilding: (parameters) => String(parameters.sign) + " : bâtiment " + String(parameters.place) + " sur " + String(parameters.count) + ".",
         streetHelp: "Tournez à gauche ou à droite pour voir les autres bâtiments. Avancez ou appuyez sur Entrée pour entrer.",
+        foesPresent: (parameters) => "Ennemis : " + String(parameters.foes) + ".",
+        noFoesLeft: "Plus aucun ennemi.",
+        targetCards: "Choisir une cible",
         dungeonMap: "Carte du donjon",
         mapTabs: "Cartes",
         routesMap: "Itinéraires explorés",
@@ -378,6 +382,7 @@ export const messages: Messages = {
         motionHelp: "Avec moins de mouvements, les images animées restent fixes, les images changent sans pivoter, l’écran ne tremble pas et les flashs sont adoucis.",
         markTileHelp: "« Marquer une case » sert sur les plateaux de jeu dont on peut marquer les cases, comme les drapeaux du démineur. Sur un tel plateau, les touches associées marquent la case ; partout ailleurs, elles gardent leur action habituelle.",
         walkHelp: "Les actions « dans un donjon » déplacent le groupe quand il en parcourt un. Pendant une exploration, leurs touches le déplacent ; partout ailleurs, elles gardent leur action habituelle.",
+        cancelHelp: "« Revenir en arrière dans un choix » sert aux choix dont une option revient en arrière, comme Retour quand on choisit une cible. Là, ses touches et ses boutons choisissent cette option ; partout ailleurs, ils gardent leur action habituelle.",
         accessibilityHelp: "Un texte plus grand agrandit la zone de texte.",
         actions: {
             advance: "Suivant",
@@ -399,6 +404,8 @@ export const messages: Messages = {
             walkBack: "Reculer dans un donjon",
             turnLeft: "Tourner à gauche dans un donjon",
             turnRight: "Tourner à droite dans un donjon",
+            walkMenu: "Ouvrir le menu dans un donjon",
+            cancelChoice: "Revenir en arrière dans un choix",
         },
         pressInputFor: (parameters) => "Appuyez sur une touche ou un bouton de la souris pour « " + String(parameters.action) + " ». " + String(parameters.cancelKey) + " annule.",
         inputNowDoes: (parameters) => String(parameters.input) + " sert désormais à « " + String(parameters.action) + " ».",
@@ -442,7 +449,7 @@ export const messages: Messages = {
         pressInput: "Appuyez…",
         addKey: "Ajouter une touche",
         defaultKeys: "Revenir aux touches par défaut",
-        touchHelp: "Sur un écran tactile, un appui bref vaut un clic gauche et un appui long un clic droit ; un balayage vers la droite revient en arrière, un balayage vers la gauche fait avancer. Dans un donjon, un balayage vers le haut avance d’un pas, vers le bas recule, vers la gauche ou la droite tourne de ce côté.",
+        touchHelp: "Sur un écran tactile, un appui bref vaut un clic gauche et un appui long un clic droit ; un balayage vers la droite revient en arrière, un balayage vers la gauche fait avancer. Dans un donjon, un balayage vers le haut avance d’un pas, vers le bas recule, vers la gauche ou la droite tourne de ce côté. À un choix dont une option revient en arrière, un appui à deux doigts la choisit.",
         keyPositions: "Ce navigateur n’indique pas la disposition du clavier : les touches portent les noms d’un clavier américain (QWERTY). Sur un clavier AZERTY ou une autre disposition, un nom peut différer de la lettre inscrite sur la touche.",
     },
     splash: {

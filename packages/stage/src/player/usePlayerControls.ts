@@ -116,6 +116,7 @@ export function usePlayerControls(
             isJournalOffered: () => isJournalOffered.value,
             isMapOffered: () => isMapOffered.value,
             isAtEnd: () => snapshot.value.step.type === 'end',
+            canCancel: () => playback.choice.value?.options.some(option => option.cancel === true) === true,
         },
         commands: {
             advance: playback.advance,
@@ -133,6 +134,7 @@ export function usePlayerControls(
             toggleFullscreen,
             leave,
             cancelNewGame: () => void newGameQuestion.cancelNewGame(),
+            cancelChoice: game.cancelChoice,
         },
         // The movement keys and swipes walk a dungeon, or along a street of buildings.
         walk: {
@@ -143,6 +145,13 @@ export function usePlayerControls(
                 game.street.release(command)
             },
             press: command => (game.street.building.value === null ? game.walk : game.street).press(command),
+            hasMenu: () => game.walk.hasMenu.value,
+            openMenu: game.walk.openMenu,
+        },
+        targets: {
+            isShown: () => game.cardTargets.targets.value.length > 0,
+            move: game.cardTargets.move,
+            pick: game.cardTargets.pick,
         },
     })
     const gestures = useStageGestures({

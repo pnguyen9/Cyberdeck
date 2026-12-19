@@ -9,7 +9,13 @@ import type { StageAnimation } from '../player/stageEffects'
 import { SPRITE_MAXIMUM } from '../player/stageDrawing'
 import { useStageView } from '../player/useStageView'
 
-const props = defineProps<{ stage: StageState; catalog: StageCatalog; scheduler: Scheduler }>()
+const props = defineProps<{
+    stage: StageState
+    catalog: StageCatalog
+    scheduler: Scheduler
+    /** The foe a choice on cards highlights, whose picture a red rectangle surrounds. */
+    targetedCharacterId?: string | null | undefined
+}>()
 const { feet } = usePictureSurroundings()
 const { elements } = usePlayerSurroundings()
 const { background, characters, transition, illustration, tintStyle, tintClass, silentMusicName, entranceOf, exitOf } = useStageView({
@@ -107,7 +113,7 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
                 <div
                     :ref="element => keepCharacter(character.characterId, element)"
                     class="turn"
-                    :class="character.turnClass"
+                    :class="[character.turnClass, { targeted: character.characterId === targetedCharacterId }]"
                     :style="character.turnStyle"
                 >
                     <CharacterLayers :layers="character.layers">
@@ -228,6 +234,13 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
   width: auto;
   max-width: none;
   max-height: none;
+}
+
+/* The foe a choice on cards highlights: a red rectangle around its picture. */
+.targeted {
+  outline: 6px solid #ff3b3b;
+  outline-offset: 4px;
+  border-radius: 4px;
 }
 
 /* A picture turning over: narrowing to its edge, then widening as the new one. */

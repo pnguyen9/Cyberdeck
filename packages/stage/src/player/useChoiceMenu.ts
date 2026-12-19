@@ -1,4 +1,4 @@
-import type { StoredChoice } from '@cyberdeck/core'
+import type { StoredChoice, StoredChoiceOption } from '@cyberdeck/core'
 import { computed, onScopeDispose, readonly, ref, watch, type ComputedRef, type Ref } from 'vue'
 import type { FocusStep } from '../app/useDialogFocus'
 import type { KeyPress } from '../input/usePlayerInput'
@@ -45,6 +45,10 @@ export interface ChoiceMenuDependencies {
 }
 
 export interface ChoiceMenu {
+    /** The options listed: all but the one that backs out, and none for a choice picked on cards. */
+    listedOptions: ComputedRef<readonly StoredChoiceOption[]>
+    /** The option that backs out, `[cancel]`, drawn apart as a small button. Null for none. */
+    cancelOption: ComputedRef<StoredChoiceOption | null>
     /** Whether the options take clicks yet. */
     isArmed: Readonly<Ref<boolean>>
     isCompact: ComputedRef<boolean>
@@ -78,6 +82,7 @@ export interface ChoiceMenu {
 /** A choice's options as a menu: when they take clicks, how they are laid out and which the time takes. */
 export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu {
     const { choice, time } = dependencies
+    const listedOptions = computed(() => choice().onCards === undefined ? choice().options.filter(option => option.cancel !== true) : [])
     const isArmed = ref(false)
     const timeBarStyle = computed(() => {
         const running = time()
@@ -99,7 +104,7 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
             return true
         }
         const step = { ArrowDown: 1, ArrowUp: -1 }[press.code]
-        const count = choice().options.length
+        const count = listedOptions.value.length
 
         if (step === undefined || count === 0) {
             return false
@@ -111,9 +116,11 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
 
     function focusSelected() {
         const selectedIndex = dependencies.selectedIndex()
+        const selectedId = selectedIndex === null ? undefined : choice().options[selectedIndex]?.id
+        const listedIndex = listedOptions.value.findIndex(option => option.id === selectedId)
 
-        if (!hasMovedFocus && selectedIndex !== null) {
-            dependencies.focusOption(selectedIndex)
+        if (!hasMovedFocus && listedIndex !== -1) {
+            dependencies.focusOption(listedIndex)
         }
     }
 
@@ -144,9 +151,11 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
 
     return {
         isArmed: readonly(isArmed),
-        isCompact: computed(() => choice().options.length >= COMPACT_FROM),
+        listedOptions,
+        cancelOption: computed(() => choice().options.find(option => option.cancel === true) ?? null),
+        isCompact: computed(() => listedOptions.value.length >= COMPACT_FROM),
         columnsBelow: computed(() => {
-            const count = choice().options.length
+            const count = listedOptions.value.length
 
             return count <= 3 ? count : count === 4 ? 2 : count <= 6 ? 3 : 4
         }),

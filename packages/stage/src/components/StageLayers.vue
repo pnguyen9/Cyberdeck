@@ -23,6 +23,8 @@ const props = defineProps<{
     /** The interface's scale, which the scene undoes to keep the stage at its size. */
     interfaceScale: number
     musicVolume: number
+    /** The foe a choice on cards highlights on the stage. */
+    targetedCharacterId?: string | null
 }>()
 
 const { elements } = usePlayerSurroundings()
@@ -62,6 +64,7 @@ defineExpose({
             :stage="drawn"
             :catalog="catalog"
             :scheduler="scheduler"
+            :targeted-character-id="targetedCharacterId"
         />
     </div>
     <slot />

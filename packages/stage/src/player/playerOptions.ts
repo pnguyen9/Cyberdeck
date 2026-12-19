@@ -28,6 +28,12 @@ export interface PlayerOutputs {
     newGame: () => void
 }
 
+/** A row of cards as the presenter reaches it: an effect played on a card, by its `cardKey`, and the row measured. */
+export interface CardRowPart {
+    animate: (key: string, animation: StageAnimation) => void
+    element: () => HTMLElement | undefined
+}
+
 /** The parts of the player's screen its presenter reaches, once drawn: what they measure, play or focus. */
 export interface PlayerScreenParts {
     /** The element the stage is scaled to fill. */
@@ -36,7 +42,9 @@ export interface PlayerScreenParts {
     quickMenu: () => HTMLElement | undefined
     stageLayers: () => { animate: (target: StageEffectTarget, animation: StageAnimation) => void } | null
     /** The party's cards, whose member an effect aimed at its character moves too, and whose row the layout makes room for. */
-    partyRow: () => { animate: (characterId: string, animation: StageAnimation) => void; element: () => HTMLElement | undefined } | null
+    partyRow: () => CardRowPart | null
+    /** The foes' cards, likewise, an effect aimed at a lettered foe moving its card alone. */
+    foesRow: () => CardRowPart | null
     endScreen: () => { focusQuestion: () => void; focusAsker: () => void } | null
 }
 

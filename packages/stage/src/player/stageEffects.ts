@@ -3,7 +3,7 @@
  * over the scene or over one character, and the characters entering and leaving.
  */
 
-import { EFFECT_DEFAULTS, type Cue, type Depth, type ResolvedAnimation } from '@cyberdeck/core'
+import { cardOf, EFFECT_DEFAULTS, type CardRef, type Cue, type Depth, type ResolvedAnimation } from '@cyberdeck/core'
 import { STAGE_WIDTH } from '../shared/textboxLayout'
 import { DEPTHS } from './stageDrawing'
 
@@ -57,8 +57,11 @@ export function flashAnimation(cue: Extract<Cue, { type: 'flash' }>, lessMotion:
 /** The layers of the stage an effect moves: the scene shaken, the flash drawn over it. */
 export type StageEffectLayer = 'scene' | 'flash'
 
-/** What an effect moves: a layer of the stage, or one character, on the stage and on its party card. */
-export type StageEffectTarget = { layer: StageEffectLayer } | { characterId: string }
+/**
+ * What an effect moves: a layer of the stage, or one character, on the stage and on its party or foe card; with a
+ * letter, on that foe's card (`Rat A`), and on its character's picture on the stage.
+ */
+export type StageEffectTarget = { layer: StageEffectLayer } | CardRef
 
 /** An effect as the stage plays it: what it moves and how. */
 export interface StageEffect {
@@ -100,14 +103,14 @@ export function stageEffectOf(cue: StageEffectCue, lessMotion: boolean): StageEf
     if (cue.type === 'flash') {
         return cue.characterId === undefined
             ? { target: { layer: 'flash' }, animation: flashAnimation(cue, lessMotion) }
-            : { target: { characterId: cue.characterId }, animation: aimedFlashAnimation(cue, lessMotion) }
+            : { target: cardOf({ ...cue, characterId: cue.characterId }), animation: aimedFlashAnimation(cue, lessMotion) }
     }
     const animation = shakeAnimation(cue, lessMotion)
 
     if (animation === null) {
         return null
     }
-    return cue.characterId === undefined ? { target: { layer: 'scene' }, animation } : { target: { characterId: cue.characterId }, animation }
+    return cue.characterId === undefined ? { target: { layer: 'scene' }, animation } : { target: cardOf({ ...cue, characterId: cue.characterId }), animation }
 }
 
 /** Where a slide starts on entrance and ends on exit: beyond the stage's left side, or its right. */

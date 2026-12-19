@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useTemplateRef } from 'vue'
-import type { PartyCard, PartyPlace } from '../player/partyCards'
+import type { FoesPlace, PartyCard, PartyPlace } from '../player/partyCards'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
 import type { StageAnimation } from '../player/stageEffects'
 import CharacterLayers from './CharacterLayers.vue'
@@ -8,31 +8,46 @@ import GaugeBar from './GaugeBar.vue'
 import StagePicture from './StagePicture.vue'
 
 /**
- * The party's cards, `[party]`, in a row where `place` puts it: under a framed view, along the bottom edge of the
- * stage or along its top. Each card holds its character's picture, the frame and overlay laid on it, beside its name
- * plate and the gauges standing on it, small enough for the row to leave the characters on the stage in view.
+ * The party's cards, `[party]`, or the foes', `[foes]`, in a row where `place` puts it: under a framed view or over
+ * it, along the bottom edge of the stage or along its top. Each card holds its character's picture, the frame and
+ * overlay laid on it, beside its name plate and the gauges standing on it, small enough for the row to leave the
+ * characters on the stage in view. At a choice picked on its cards, those it offers take a click, and the one
+ * highlighted shows a red rectangle.
  */
-defineProps<{ cards: readonly PartyCard[]; place: PartyPlace }>()
+withDefaults(defineProps<{
+    cards: readonly PartyCard[]
+    place: PartyPlace | FoesPlace
+    /** How far below its place along the top the row stands: the foes' stand under the party's there. */
+    above?: number
+    /** The cards a choice is picked on, by key, and the one highlighted. */
+    targetKeys?: readonly string[]
+    highlightedKey?: string | null
+    /** The name of the row of cards picked on, for screen readers. */
+    targetsLabel?: string
+    /** Told to screen readers as it changes, such as the foes present. */
+    announcement?: string
+}>(), { above: 0, targetKeys: () => [], highlightedKey: null, targetsLabel: '', announcement: '' })
+const emit = defineEmits<{ pick: [key: string] }>()
 
 const { elements } = usePlayerSurroundings()
 const row = useTemplateRef<HTMLElement>('row')
-/** Each card's element, by character, for the shakes and flashes aimed at its member. */
+/** Each card's element, by its key, for the shakes and flashes aimed at it. */
 const cardElements = new Map<string, Element>()
 
-function keepCard(characterId: string, element: unknown) {
+function keepCard(key: string, element: unknown) {
     if (element instanceof Element) {
-        cardElements.set(characterId, element)
+        cardElements.set(key, element)
     } else {
-        cardElements.delete(characterId)
+        cardElements.delete(key)
     }
 }
 
 defineExpose({
     /** The row, which the layout measures to make room for it. */
     element: () => row.value ?? undefined,
-    /** Plays a shake or a flash aimed at a member on its card, when the party has it. */
-    animate(characterId: string, animation: StageAnimation) {
-        const element = cardElements.get(characterId)
+    /** Plays a shake or a flash aimed at a card, by its key, when the row has it. */
+    animate(key: string, animation: StageAnimation) {
+        const element = cardElements.get(key)
 
         if (element !== undefined) {
             void elements.animate(element, animation)
@@ -46,13 +61,23 @@ defineExpose({
         ref="row"
         class="party"
         :class="place"
+        :style="{ '--row-above': `${above}px` }"
+        :aria-label="targetKeys.length > 0 ? targetsLabel : undefined"
     >
         <li
             v-for="card in cards"
-            :key="card.characterId"
-            :ref="element => keepCard(card.characterId, element)"
+            :key="card.key"
+            :ref="element => keepCard(card.key, element)"
             class="card"
+            :class="{ targeted: card.key === highlightedKey }"
         >
+            <button
+                v-if="targetKeys.includes(card.key)"
+                class="target"
+                :aria-label="card.name"
+                :aria-current="card.key === highlightedKey ? 'true' : undefined"
+                @click.stop="emit('pick', card.key)"
+            />
             <CharacterLayers
                 class="portrait"
                 :layers="card.layers"
@@ -81,6 +106,12 @@ defineExpose({
                 />
             </div>
         </li>
+        <li
+            class="announcement"
+            aria-live="polite"
+        >
+            {{ announcement }}
+        </li>
     </ul>
 </template>
 
@@ -105,9 +136,15 @@ defineExpose({
   bottom: 16px;
 }
 
-/* Along the top edge, the gauges standing under it. */
+/* Along the top edge, the gauges standing under it; the foes' row under the party's there. */
 .top {
-  top: 16px;
+  top: calc(16px + var(--row-above, 0px));
+}
+
+/* Along the top of a walk's or a street's view, inside its frame. */
+.overView {
+  top: 52px;
+  width: min(var(--box-width), 100% - 2 * (3% + 304px + 16px));
 }
 
 /*
@@ -120,6 +157,7 @@ defineExpose({
 }
 
 .card {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 12px;
@@ -131,6 +169,38 @@ defineExpose({
   background: rgb(8 10 16 / 0.88);
   box-shadow: 0 8px 20px rgb(0 0 0 / 0.5);
   color: #f2f4f8;
+}
+
+/* The card a choice on cards highlights: a red rectangle around it, as around the foe's picture on the stage. */
+.card.targeted {
+  outline: 5px solid #ff3b3b;
+  outline-offset: 3px;
+}
+
+/* The whole card takes the click that picks it. */
+.target {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border: none;
+  border-radius: inherit;
+  background: none;
+  cursor: pointer;
+  pointer-events: auto;
+}
+
+.target:focus-visible {
+  outline: 3px solid #9eeaff;
+}
+
+/* Heard, not seen. */
+.announcement {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 /* On a narrow card, the picture gives up some of its width with the name and the gauges. */

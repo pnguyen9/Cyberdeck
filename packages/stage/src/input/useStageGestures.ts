@@ -10,7 +10,7 @@ export interface StageGesturesDependencies {
     page: Pick<PlayerPagePort, 'isOnControl'>
     /** An open panel handles its own touches. */
     isPanelOpen: () => boolean
-    input: Pick<PlayerInput, 'click' | 'openContextMenu' | 'longPress' | 'swipe' | 'turnWheel'>
+    input: Pick<PlayerInput, 'click' | 'openContextMenu' | 'longPress' | 'swipe' | 'twoFingerTap' | 'turnWheel'>
 }
 
 /** The pointer, click, menu and wheel events of the stage, which the stage's element hands over. */
@@ -30,7 +30,7 @@ export interface StageGestures {
 /**
  * A finger, a mouse or a wheel on the stage, as the player's inputs. A tap is the browser's click,
  * and a long press does the right button's action. A swipe to the right goes back, and a swipe to the
- * left moves on. A touch starting on a control of its own (a button, a field, a grid's tile) is left
+ * left moves on; a two-finger tap backs out of a choice. A touch starting on a control of its own (a button, a field, a grid's tile) is left
  * to it, and an open panel handles its own touches. The long press waiting is forgotten with the
  * scope.
  */
@@ -41,6 +41,7 @@ export function useStageGestures(dependencies: StageGesturesDependencies): Stage
         accepts: event => !dependencies.isPanelOpen() && !page.isOnControl(event.target),
         onLongPress: input.longPress,
         onSwipe: input.swipe,
+        onTwoFingerTap: input.twoFingerTap,
     }, touchSurroundings)
 
     onScopeDispose(touch.dispose)

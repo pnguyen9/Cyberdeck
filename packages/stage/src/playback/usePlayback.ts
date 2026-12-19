@@ -115,6 +115,8 @@ export interface Playback extends Typing {
     choose: (optionId: string, isPlayersPick?: boolean) => void
     /** A move of the party during a walk, which plays on to what a mark it arrives on plays: what it did, null when no walk is shown. */
     walk: (command: WalkCommand) => WalkOutcome | null
+    /** Plays the menu scene of the walk shown, `[walk: …, menu Camp]`, which returns to the walk once over. */
+    openWalkMenu: () => void
     advance: () => void
     goBack: () => void
     /** Goes back to a stop of the log. False when a lock forbids it. */
@@ -426,6 +428,7 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
         decide,
         choose,
         walk,
+        openWalkMenu: () => playForward(() => runtime.openWalkMenu()),
         advance,
         goBack,
         goBackTo,

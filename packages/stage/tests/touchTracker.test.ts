@@ -80,4 +80,33 @@ describe('createTouchTracker', () => {
         expect(pressed).toEqual([])
         expect(timers.waitingCount()).toBe(0)
     })
+
+    it('tells a quick two-finger tap once both fingers are up, and not a slow one or a third finger', () => {
+        const timers = createFakeTimers()
+        const tapped: number[] = []
+        const tracker = createTouchTracker(
+            { accepts: () => true, onLongPress: () => {}, onTwoFingerTap: () => tapped.push(timers.clock.now()) },
+            { scheduler: timers.scheduler, clicks: createSwallowedClicks(timers.clock) },
+        )
+        const finger = (pointerId: number, timeStamp: number) =>
+            ({ pointerType: 'touch', pointerId, isPrimary: pointerId === 1, clientX: 100, clientY: 100, timeStamp, target: null }) as unknown as PointerEvent
+
+        tracker.onPointerDown(finger(1, 0))
+        tracker.onPointerDown(finger(2, 20))
+        tracker.onPointerUp(finger(2, 120))
+        tracker.onPointerUp(finger(1, 140))
+        expect(tapped).toHaveLength(1)
+        expect(tracker.swallowsClick()).toBe(true)
+        tracker.onPointerDown(finger(1, 1000))
+        tracker.onPointerDown(finger(2, 1020))
+        tracker.onPointerUp(finger(2, 1020 + LONG_PRESS_MILLISECONDS + 1))
+        tracker.onPointerUp(finger(1, 1600))
+        tracker.onPointerDown(finger(1, 2000))
+        tracker.onPointerDown(finger(2, 2010))
+        tracker.onPointerDown(finger(3, 2020))
+        tracker.onPointerUp(finger(3, 2050))
+        tracker.onPointerUp(finger(2, 2060))
+        tracker.onPointerUp(finger(1, 2070))
+        expect(tapped).toHaveLength(1)
+    })
 })

@@ -57,6 +57,7 @@ export interface TouchSurroundings {
  * - A tap is left to the browser's own click.
  * - A long press is told while the finger rests, since iPhones and iPads send no menu event for it.
  * - A swipe is told when the finger is lifted.
+ * - Two fingers put down and lifted within a long press's time, and no third, are a two-finger tap, told once both are up.
  *
  * The click a browser may send after a long press or a swipe is swallowed, so that neither also
  * taps.
@@ -66,17 +67,21 @@ export interface TouchSurroundings {
  *   not.
  * - `onLongPress` gets the element first touched.
  * - `onSwipe` gets the direction of the swipe.
+ * - `onTwoFingerTap` is told of a two-finger tap.
  * - `surroundings` are those of the player the tracker is in.
  */
 export function createTouchTracker(handlers: {
     accepts: (event: PointerEvent) => boolean
     onLongPress: (target: EventTarget | null) => void
     onSwipe?: (gesture: SwipeGesture) => void
+    onTwoFingerTap?: () => void
 }, { scheduler, clicks }: TouchSurroundings) {
     let touch: { pointerId: number; x: number; y: number; time: number; target: EventTarget | null } | null = null
     let longPressTimer: ScheduledTask | undefined
     let fingersDown = 0
     let lastLiftTime = Number.NEGATIVE_INFINITY
+    /** When the second finger of a two-finger tap came down: null while none may be under way. */
+    let twoFingersSince: number | null = null
 
     const forget = () => {
         longPressTimer?.cancel()
@@ -96,8 +101,10 @@ export function createTouchTracker(handlers: {
             // lift went unseen, for example outside the window.
             if (event.isPrimary) {
                 fingersDown = 0
+                twoFingersSince = null
             }
             fingersDown++
+            twoFingersSince = fingersDown === 2 && handlers.accepts(event) ? event.timeStamp : null
 
             // A second finger makes a pinch, which is not for the game.
             if (touch !== null || fingersDown > 1 || !handlers.accepts(event)) {
@@ -132,6 +139,13 @@ export function createTouchTracker(handlers: {
             }
             fingersDown = Math.max(0, fingersDown - 1)
             lastLiftTime = event.timeStamp
+
+            if (fingersDown === 0 && twoFingersSince !== null && event.timeStamp - twoFingersSince <= LONG_PRESS_MILLISECONDS) {
+                twoFingersSince = null
+                clicks.swallowNext()
+                handlers.onTwoFingerTap?.()
+                return
+            }
 
             // A long press was told while the finger rested. Its click comes once the finger is lifted,
             // however long after.

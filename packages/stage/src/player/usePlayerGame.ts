@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { isMissingChapters } from '@cyberdeck/core'
+import { cardKey, isMissingChapters } from '@cyberdeck/core'
 import { storyLocale, useLocale } from '../i18n/locale'
 import { messagesIn, useStageMessages } from '../i18n/messages'
 import { usePlayback, type PlaybackRefusal } from '../playback/usePlayback'
@@ -17,6 +17,8 @@ import { usePlayerSession, type SessionParts } from './usePlayerSession'
 import { useProgress } from './useProgress'
 import { useSaves } from './useSaves'
 import { useRememberedOption } from './useRememberedOption'
+import { useCardTargets } from './useCardTargets'
+import { cardIdentity } from './partyCards'
 import { useStreet } from './useStreet'
 import { useWalk } from './useWalk'
 import { walkSound } from './walkSounds'
@@ -89,7 +91,8 @@ export function usePlayerGame(
             parts.stageLayers()?.animate(target, animation)
 
             if ('characterId' in target) {
-                parts.partyRow()?.animate(target.characterId, animation)
+                parts.partyRow()?.animate(cardKey(target), animation)
+                parts.foesRow()?.animate(cardKey(target), animation)
             }
         },
     })
@@ -195,6 +198,7 @@ export function usePlayerGame(
             }
             return outcome
         },
+        openMenu: () => playback.openWalkMenu(),
         hear: (outcome, dungeon) => {
             const sound = walkSound(outcome, dungeon)
 
@@ -221,6 +225,28 @@ export function usePlayerGame(
         }
         playback.choose(optionId)
     }
+
+    /** Escape, the right button or a two-finger tap at a choice with an option that backs out: that option, unless the choice is held. */
+    function cancelChoice() {
+        const cancelling = playback.choice.value?.options.find(option => option.cancel === true)
+
+        if (cancelling !== undefined && !playback.isChoiceHeld.value) {
+            chooseOption(cancelling.id)
+        }
+    }
+
+    const cardTargets = useCardTargets({
+        choice: () => playback.choice.value,
+        cards: row => {
+            const { stage } = snapshot.value
+
+            return (row === 'party' ? stage.party : stage.foes).map(card => cardIdentity(card, catalog.characterName))
+        },
+        selectedIndex: rememberedOption.selectedIndexOf,
+        isHeld: () => playback.isChoiceHeld.value,
+        choose: chooseOption,
+        scheduler,
+    })
 
     const street = useStreet({
         choice: () => playback.choice.value,
@@ -255,7 +281,7 @@ export function usePlayerGame(
 
     return {
         messages, session, panels, isTextHidden, missingChapters, playerProgress, cues, playback, screen, gauges, notice, showNotice,
-        saves, grid, askedField, endingsLine, walk, walkPlace, street, rememberedOption, chooseOption, dungeonMap,
+        saves, grid, askedField, endingsLine, walk, walkPlace, street, rememberedOption, chooseOption, cancelChoice, cardTargets, dungeonMap,
     }
 }
 

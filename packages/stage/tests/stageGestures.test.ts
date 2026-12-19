@@ -34,6 +34,7 @@ function stage() {
             openContextMenu: isFromTouch => told.push(`menu ${String(isFromTouch)}`),
             longPress: () => told.push('long press'),
             swipe: gesture => told.push(gesture),
+            twoFingerTap: () => told.push('two-finger tap'),
             turnWheel: (deltaY, timeStamp) => told.push(`wheel ${String(deltaY)} at ${String(timeStamp)}`),
         },
     }))

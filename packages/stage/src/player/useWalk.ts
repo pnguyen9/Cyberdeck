@@ -25,6 +25,8 @@ export interface WalkDependencies {
     lessMotion: () => boolean
     /** Plays a command of the walk through the runtime and shows where the story stands: what it did, null when no walk is shown. */
     move: (command: WalkCommand) => WalkOutcome | null
+    /** Plays the walk's menu scene, `[walk: …, menu Camp]`, through the runtime. */
+    openMenu: () => void
     /** Plays the sound of what a move did in a dungeon: its own, or the engine's. */
     hear: (outcome: WalkOutcome, dungeon: StoredDungeon) => void
     /** The files the views are drawn from. */
@@ -62,6 +64,10 @@ export interface Walk {
     /** A movement key pressed down: it moves now, then again at a steady pace until released, one move waiting at most while one plays. */
     hold: (command: WalkCommand) => void
     release: (command: WalkCommand) => void
+    /** The walk shown has a menu, `[walk: …, menu Camp]`, which its Menu button, its key, Enter and Space open. */
+    readonly hasMenu: ComputedRef<boolean>
+    /** Opens the walk's menu: nothing while a move plays. */
+    openMenu: () => void
 }
 
 /** What the message box says a move did: which way the party stepped or turned, or what stopped it. */
@@ -160,5 +166,23 @@ export function useWalk(dependencies: WalkDependencies): Walk {
         },
     })
 
-    return { walking, scene, caption, description, ...moves }
+    const hasMenu = computed(() => {
+        const step = dependencies.snapshot().step
+
+        return walking.value !== null && step.type === 'walk' && step.walk.menuSceneId !== undefined
+    })
+
+    return {
+        walking,
+        scene,
+        caption,
+        description,
+        ...moves,
+        hasMenu,
+        openMenu: () => {
+            if (hasMenu.value && !moves.isMoving.value) {
+                dependencies.openMenu()
+            }
+        },
+    }
 }

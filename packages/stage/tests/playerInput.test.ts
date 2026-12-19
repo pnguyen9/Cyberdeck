@@ -15,7 +15,7 @@ import { usePanels } from '../src/player/usePanels'
 const LISTENING_SINCE = 1000
 
 /** An input presenter over the default bindings, with what the player shows set by the test and the commands it gives recorded. */
-function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {}, isWalking = false) {
+function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {}, isWalking = false, place: { hasMenu?: boolean; hasTargets?: boolean } = {}) {
     const flags: Record<keyof PlayerInputState, boolean> = {
         isConfirmingNewGame: false,
         isHudShown: true,
@@ -25,6 +25,7 @@ function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {
         isJournalOffered: true,
         isMapOffered: true,
         isAtEnd: false,
+        canCancel: false,
         ...shown,
     }
     const given: string[] = []
@@ -47,6 +48,7 @@ function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {
         toggleFullscreen: record('toggleFullscreen'),
         leave: record('leave'),
         cancelNewGame: record('cancelNewGame'),
+        cancelChoice: record('cancelChoice'),
     }
     const state: PlayerInputState = {
         isConfirmingNewGame: () => flags.isConfirmingNewGame,
@@ -57,6 +59,7 @@ function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {
         isJournalOffered: () => flags.isJournalOffered,
         isMapOffered: () => flags.isMapOffered,
         isAtEnd: () => flags.isAtEnd,
+        canCancel: () => flags.canCancel,
     }
     const panels = usePanels()
     const { openPanel } = panels
@@ -73,6 +76,13 @@ function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {
             hold: command => given.push(`hold:${command}`),
             release: command => given.push(`release:${command}`),
             press: command => given.push(`press:${command}`),
+            hasMenu: () => place.hasMenu === true,
+            openMenu: record('openMenu'),
+        },
+        targets: {
+            isShown: () => place.hasTargets === true,
+            move: step => given.push(`move:${String(step)}`),
+            pick: record('pick'),
         },
     })
 
@@ -357,5 +367,47 @@ describe('mouse, wheel and touch', () => {
         panels.open('settings')
         input.turnWheel(100, 5000)
         expect(actions()).toEqual(['advance', 'goBack'])
+    })
+})
+
+describe('choices that back out, cards to pick and a walk\'s menu', () => {
+    it('backs out with Escape, the right button and a two-finger tap, where a choice can; else they do what they usually do', () => {
+        const { input, actions, flags } = playerInput({ canCancel: true })
+
+        input.pressKey(key('Escape'))
+        input.pressKey(key('Escape', { isRepeat: true }))
+        input.openContextMenu(false)
+        input.twoFingerTap()
+        expect(actions()).toEqual(['cancelChoice', 'cancelChoice', 'cancelChoice'])
+        flags.canCancel = false
+        input.twoFingerTap()
+        input.pressKey(key('Escape'))
+        expect(actions()).toEqual(['cancelChoice', 'cancelChoice', 'cancelChoice', 'leave'])
+    })
+
+    it('moves over the cards with the arrows and picks with Enter, a focused button keeping its Enter', () => {
+        const { input, actions } = playerInput({}, false, { hasTargets: true })
+
+        input.pressKey(key('ArrowLeft'))
+        input.pressKey(key('ArrowDown'))
+        input.pressKey(key('Enter'))
+        input.pressKey(key('Enter', { isRepeat: true }))
+        expect(input.pressKey(key('Enter', { focus: 'button' }))).toBe(false)
+        expect(actions()).toEqual(['move:-1', 'move:1', 'pick'])
+    })
+
+    it('opens a walk\'s menu with Enter, Space and its own key, and only where the walk has one', () => {
+        const withMenu = playerInput({}, true, { hasMenu: true })
+
+        withMenu.input.pressKey(key('Enter'))
+        withMenu.input.pressKey(key('Space'))
+        withMenu.input.pressKey(key('KeyE'))
+        withMenu.input.pressKey(key('ArrowUp'))
+        expect(withMenu.actions()).toEqual(['openMenu', 'openMenu', 'openMenu', 'hold:forward'])
+
+        const withoutMenu = playerInput({}, true)
+
+        withoutMenu.input.pressKey(key('Enter'))
+        expect(withoutMenu.actions()).toEqual(['advance'])
     })
 })

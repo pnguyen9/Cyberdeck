@@ -20,8 +20,10 @@ defineProps<{
     buttons: readonly PadButton[]
     /** The name of the group of buttons, for screen readers. */
     padLabel: string
+    /** The words of the Menu button in the pad's corner, for a walk with a menu (`, menu Camp`): none without. */
+    menuLabel?: string | null
 }>()
-const emit = defineEmits<{ press: [command: WalkCommand] }>()
+const emit = defineEmits<{ press: [command: WalkCommand]; menu: [] }>()
 
 defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknown; place?: () => unknown }>()
 </script>
@@ -69,6 +71,13 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
                 :aria-disabled="isHeld ? 'true' : undefined"
                 @click.stop="emit('press', button.command)"
             >{{ button.glyph }}</button>
+            <button
+                v-if="menuLabel != null"
+                class="walk-button menu stage-button"
+                :class="{ held: isHeld }"
+                :aria-disabled="isHeld ? 'true' : undefined"
+                @click.stop="emit('menu')"
+            >{{ menuLabel }}</button>
         </div>
         <slot name="beside" />
     </div>
@@ -232,6 +241,12 @@ defineSlots<{ scene: (props: { scene: Scene }) => unknown; beside?: () => unknow
 
 .walk-button.back {
   grid-area: 3 / 2;
+}
+
+/* The Menu button, in the pad's lower right corner, beside the step back. */
+.walk-button.menu {
+  grid-area: 3 / 3;
+  font-size: 24px;
 }
 
 /* Held while a move plays: dimmed, the focus kept, as a choice's buttons that stay. */

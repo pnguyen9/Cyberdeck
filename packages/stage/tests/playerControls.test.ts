@@ -43,6 +43,7 @@ async function playerOver(lines: string[], props: Partial<PlayerProps> = {}) {
             quickMenu: () => undefined,
             stageLayers: () => null,
             partyRow: () => null,
+            foesRow: () => null,
             endScreen: () => null,
         },
     }

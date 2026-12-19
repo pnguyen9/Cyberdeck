@@ -24,12 +24,15 @@ export type PlayerAction =
     | 'walkBack'
     | 'turnLeft'
     | 'turnRight'
+    | 'walkMenu'
+    | 'cancelChoice'
 
 /**
- * Where an action is done: everywhere, on the tiles of a grid that marks (`marking Flag`), or during a walk.
+ * Where an action is done: everywhere, on the tiles of a grid that marks (`marking Flag`), during a walk, or at a
+ * choice with an option that cancels (`[cancel]`).
  * The inputs of a grid's or a walk's actions may be the everyday actions' too, which keep them everywhere else.
  */
-export type ActionPlace = 'everyday' | 'grid' | 'walk'
+export type ActionPlace = 'everyday' | 'grid' | 'walk' | 'choice'
 
 const ACTION_PLACES: Partial<Record<PlayerAction, ActionPlace>> = {
     markTile: 'grid',
@@ -37,6 +40,8 @@ const ACTION_PLACES: Partial<Record<PlayerAction, ActionPlace>> = {
     walkBack: 'walk',
     turnLeft: 'walk',
     turnRight: 'walk',
+    walkMenu: 'walk',
+    cancelChoice: 'choice',
 }
 
 /** Where an action is done. */
@@ -132,6 +137,16 @@ export const DEFAULT_BINDINGS: Bindings = {
     turnRight: [
         { type: 'key', code: 'ArrowRight' },
     ],
+    walkMenu: [
+        { type: 'key', code: 'Enter' },
+        { type: 'key', code: 'Space' },
+        { type: 'key', code: 'NumpadEnter' },
+        { type: 'key', code: 'KeyE' },
+    ],
+    cancelChoice: [
+        { type: 'key', code: 'Escape' },
+        { type: 'mouseButton', button: MOUSE_BUTTON.secondary },
+    ],
 }
 
 export const PLAYER_ACTIONS = Object.keys(DEFAULT_BINDINGS) as PlayerAction[]
@@ -168,7 +183,7 @@ export function menuKeys(bindings: Bindings, showsKeys: boolean, nameOf: (input:
     return Object.fromEntries(PLAYER_ACTIONS.map(action => [action, keyOf(action)])) as Record<PlayerAction, string>
 }
 
-/** The action an input does where it is done: everywhere unless `place` says on a grid or during a walk. */
+/** The action an input does where it is done: everywhere unless `place` says on a grid, during a walk or at a choice. */
 function findAction(bindings: Bindings, matches: (binding: InputBinding) => boolean, place: ActionPlace = 'everyday'): PlayerAction | null {
     const actions = (Object.keys(bindings) as PlayerAction[]).filter(action => actionPlace(action) === place)
 
@@ -180,13 +195,14 @@ export function marksTile(bindings: Bindings, input: InputBinding): boolean {
     return bindings.markTile.some(binding => isSameInput(binding, input))
 }
 
-/** The action a key does, everywhere or, with `place`, on a grid or during a walk. */
+/** The action a key does, everywhere or, with `place`, on a grid, during a walk or at a choice. */
 export function actionForKey(bindings: Bindings, code: string, place: ActionPlace = 'everyday'): PlayerAction | null {
     return findAction(bindings, binding => binding.type === 'key' && binding.code === code, place)
 }
 
-export function actionForMouseButton(bindings: Bindings, button: number): PlayerAction | null {
-    return findAction(bindings, binding => binding.type === 'mouseButton' && binding.button === button)
+/** The action a mouse button does, everywhere or, with `place`, on a grid, during a walk or at a choice. */
+export function actionForMouseButton(bindings: Bindings, button: number, place: ActionPlace = 'everyday'): PlayerAction | null {
+    return findAction(bindings, binding => binding.type === 'mouseButton' && binding.button === button, place)
 }
 
 /** `deltaY` as in `WheelEvent`: negative when the wheel turns up. */

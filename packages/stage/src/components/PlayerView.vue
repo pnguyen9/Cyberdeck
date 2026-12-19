@@ -19,7 +19,7 @@ import GaugePanel from './GaugePanel.vue'
 import QuickMenu from './QuickMenu.vue'
 import AskForm from './AskForm.vue'
 import StreetView from './StreetView.vue'
-import PartyRow from './PartyRow.vue'
+import CardRows from './CardRows.vue'
 import WalkView from './WalkView.vue'
 import DungeonMapPanel from './DungeonMapPanel.vue'
 import EndScreen from './EndScreen.vue'
@@ -59,7 +59,7 @@ const settings = defineModel<PlayerSettings>('settings', { required: true })
 const languageChoice = defineModel<LanguageChoice>('languageChoice')
 
 const stageLayers = useTemplateRef<InstanceType<typeof StageLayers>>('stageLayers')
-const partyRow = useTemplateRef<InstanceType<typeof PartyRow>>('partyRow')
+const cardRows = useTemplateRef<InstanceType<typeof CardRows>>('cardRows')
 const endScreen = useTemplateRef<InstanceType<typeof EndScreen>>('endScreen')
 const textBox = useTemplateRef<{ $el: HTMLElement }>('textBox')
 const quickMenu = useTemplateRef<{ $el: HTMLElement }>('quickMenu')
@@ -72,13 +72,15 @@ const { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler,
         textBox: () => textBox.value?.$el,
         quickMenu: () => quickMenu.value?.$el,
         stageLayers: () => stageLayers.value,
-        partyRow: () => partyRow.value,
+        partyRow: () => cardRows.value?.party() ?? null,
+        foesRow: () => cardRows.value?.foes() ?? null,
         endScreen: () => endScreen.value,
     },
 })
 // A template unwraps refs only at the top level: each group's refs are taken out of it, and its commands are called through it.
 const { messages, panels, notice, endingsLine } = game
-const { shownScenes: walkScenes, motion: walkMotion, isMoving: isWalkMoving, caption: walkCaption } = game.walk
+const { shownScenes: walkScenes, motion: walkMotion, isMoving: isWalkMoving, caption: walkCaption, hasMenu: hasWalkMenu } = game.walk
+const { rowTargets, targetedCharacterId } = game.cardTargets
 const { shownScenes: streetScenes, motion: streetMotion, isMoving: isStreetMoving, caption: streetCaption } = game.street
 const { full: dungeonMap, corner: cornerMap, summary: dungeonMapSummary } = game.dungeonMap
 const { shown: walkPlace } = game.walkPlace
@@ -101,8 +103,8 @@ const { bindings, isMapOffered, isRoutesMapOffered, isJournalOffered, backlogLin
 const { isFullscreen } = fullscreen
 const { interfaceScale, interfaceStage, boxWidth, textScale, quickMenuBottom, quickMenuTop, quickMenuTopLeft, gridArea, partyRoom } = layout
 const {
-    gauges, party, partyPlace, fullScreenText, page, codePage, gridCaption, choice, isStreetShown, grid, askedField, isQuickMenuMounted, isQuickMenuLow,
-    quickMenuStyle, isEndShown,
+    gauges, party, partyPlace, foes, foesPlace, foesAnnouncement, fullScreenText, page, codePage, gridCaption, choice, isStreetShown, grid, askedField,
+    isQuickMenuMounted, isQuickMenuLow, quickMenuStyle, isEndShown,
 } = shown
 </script>
 
@@ -148,6 +150,7 @@ const {
                 :scheduler="scheduler"
                 :interface-scale="interfaceScale"
                 :music-volume="musicVolume"
+                :targeted-character-id="targetedCharacterId"
             >
                 <GaugePanel
                     v-if="gauges.length > 0"
@@ -257,13 +260,20 @@ const {
                 :caption="walkCaption"
                 :corner-map="cornerMap"
                 :place="walkPlace"
+                :has-menu="hasWalkMenu"
                 @press="game.walk.press"
+                @menu="game.walk.openMenu"
             />
-            <PartyRow
-                v-if="party.length > 0"
-                ref="partyRow"
-                :cards="party"
-                :place="partyPlace"
+            <CardRows
+                ref="cardRows"
+                :party="party"
+                :party-place="partyPlace"
+                :foes="foes"
+                :foes-place="foesPlace"
+                :party-above="partyRoom.partyAbove"
+                :targets="rowTargets"
+                :foes-announcement="foesAnnouncement"
+                @pick="game.cardTargets.pickCard"
             />
             <StreetView
                 v-if="isStreetShown"

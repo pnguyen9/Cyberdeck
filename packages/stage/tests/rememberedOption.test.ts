@@ -9,6 +9,8 @@ function choiceOf(count: number): StoredChoice {
     return { options } as unknown as StoredChoice
 }
 
+const BACK = { id: 'back', text: 'Back', valueId: 'back', condition: null, cancel: true as const }
+
 function rememberedOver(isOn = true) {
     const setting = ref(isOn)
 
@@ -53,5 +55,28 @@ describe('the remembered option', () => {
         remembered.remember(choiceOf(3), 'option-1')
         remembered.remember(choiceOf(3), 'elsewhere')
         expect(remembered.selectedIndexOf(choiceOf(3))).toBe(1)
+    })
+
+    it('opens a choice backed out of on the option picked in it, whatever the setting, until the next pick', () => {
+        const { remembered } = rememberedOver(false)
+        const actions = { ...choiceOf(3), id: 'actions' }
+        const targets = { ...choiceOf(2), id: 'targets', options: [...choiceOf(1).options, BACK] }
+
+        remembered.remember(actions, 'option-2')
+        expect(remembered.selectedIndexOf(actions)).toBeNull()
+        remembered.remember(targets, 'back')
+        expect(remembered.selectedIndexOf(actions)).toBe(2)
+        expect(remembered.selectedIndexOf(targets)).toBeNull()
+        remembered.remember(actions, 'option-0')
+        expect(remembered.selectedIndexOf(actions)).toBeNull()
+    })
+
+    it('keeps the place picked last when the player backs out', () => {
+        const { remembered } = rememberedOver()
+        const withBack = { ...choiceOf(2), id: 'targets', options: [...choiceOf(1).options, BACK] }
+
+        remembered.remember(choiceOf(3), 'option-0')
+        remembered.remember(withBack, 'back')
+        expect(remembered.selectedIndexOf(choiceOf(3))).toBe(0)
     })
 })

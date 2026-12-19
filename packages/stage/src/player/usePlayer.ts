@@ -16,7 +16,15 @@ import { usePlayerControls, type PlayerControls } from './usePlayerControls'
 import { usePlayerGame, type PlayerGame } from './usePlayerGame'
 import { usePlayerLayout } from './usePlayerLayout'
 import { useShownParts } from './useShownParts'
-import { partyCards, partyPlace, type PartyPlace } from './partyCards'
+import { foeCards, foesPlace, partyCards, partyPlace, type FoesPlace, type PartyPlace } from './partyCards'
+import { listText } from '../i18n/listText'
+import { useLocale } from '../i18n/locale'
+
+/** Where the party's and the foes' rows stand, null for a row not shown. */
+interface RowPlaces {
+    party: () => PartyPlace | null
+    foes: () => FoesPlace | null
+}
 
 /** Less motion, as the settings or the system ask for it, given to every picture below. */
 function usePlayerLessMotion(settings: PlayerOptions['settings']) {
@@ -31,7 +39,7 @@ function usePlayerLessMotion(settings: PlayerOptions['settings']) {
  * Where the player's parts stand on the stage, from the settings, what shows and the measured sizes
  * of the text box and the menu, and how much the stage is scaled.
  */
-function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: PlayerControls, shownPartyPlace: () => PartyPlace | null) {
+function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: PlayerControls, places: RowPlaces) {
     const { settings, parts } = options
     const layout = usePlayerLayout({
         settings: () => settings.value,
@@ -39,21 +47,27 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
         isMenuFolded: () => controls.menuFolding.isMenuFolded.value,
         hasGauges: () => game.gauges.value.length > 0,
         grid: () => game.grid.value?.grid ?? null,
-        partyPlace: shownPartyPlace,
+        partyPlace: places.party,
+        foesPlace: places.foes,
     })
     const textBoxSize = useObservedSize(parts.textBox)
     const quickMenuSize = useObservedSize(parts.quickMenu)
     const partyRowSize = useObservedSize(() => parts.partyRow()?.element())
+    const foesRowSize = useObservedSize(() => parts.foesRow()?.element())
 
     watch(textBoxSize, size => layout.measureTextBox(size?.height ?? null))
     watch(quickMenuSize, size => layout.measureQuickMenu(size?.height ?? null))
     watch(partyRowSize, size => layout.measurePartyRow(size?.height ?? null))
+    watch(foesRowSize, size => layout.measureFoesRow(size?.height ?? null))
     return { layout, scale: useStageScale(parts.viewport) }
 }
 
 /** Which of the player's parts show over the stage, from the game, the panels and the layout. */
-function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlayerLayout>, shownPartyPlace: () => PartyPlace | null) {
+function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlayerLayout>, places: RowPlaces) {
     const { playback, panels, screen } = game
+    const locale = useLocale()
+    const cardsOf = (cards: typeof partyCards | typeof foeCards) =>
+        cards(playback.snapshot.value.stage, game.gauges.value, game.session.catalog, game.messages.value.player)
 
     return useShownParts({
         snapshot: () => playback.snapshot.value,
@@ -69,8 +83,11 @@ function usePlayerShownParts(game: PlayerGame, layout: ReturnType<typeof usePlay
         grid: () => game.grid.value,
         askedField: () => game.askedField.value,
         gauges: () => game.gauges.value,
-        party: () => partyCards(playback.snapshot.value.stage, game.gauges.value, game.session.catalog, game.messages.value.player),
-        partyPlace: shownPartyPlace,
+        party: () => cardsOf(partyCards),
+        partyPlace: places.party,
+        foes: () => cardsOf(foeCards),
+        foesPlace: places.foes,
+        foesPresent: names => game.messages.value.player.foesPresent({ foes: listText(names, locale.value) }),
         menuRight: () => layout.menuRight.value,
         quickMenuBottom: () => layout.quickMenuBottom.value,
     })
@@ -89,8 +106,10 @@ export function usePlayer(options: PlayerOptions) {
     const controls = usePlayerControls(options, surroundings, game, fullscreen)
     const isViewFramed = () => game.walk.shownScenes.value.length > 0 || game.street.building.value !== null
     const shownPartyPlace = computed(() => game.playback.isHudShown.value ? partyPlace(game.playback.snapshot.value.stage, isViewFramed()) : null)
-    const { layout, scale } = usePlayerFrame(options, game, controls, () => shownPartyPlace.value)
-    const shown = usePlayerShownParts(game, layout, () => shownPartyPlace.value)
+    const shownFoesPlace = computed(() => game.playback.isHudShown.value ? foesPlace(game.playback.snapshot.value.stage, isViewFramed()) : null)
+    const places: RowPlaces = { party: () => shownPartyPlace.value, foes: () => shownFoesPlace.value }
+    const { layout, scale } = usePlayerFrame(options, game, controls, places)
+    const shown = usePlayerShownParts(game, layout, places)
 
     onMounted(game.session.start)
     return { game, controls, layout, shown, fullscreen, lessMotion, scale, scheduler: surroundings.scheduler, escapeKey: useKeyName('Escape') }

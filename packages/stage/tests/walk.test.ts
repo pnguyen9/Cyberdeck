@@ -56,6 +56,10 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
         snapshot: () => snapshot.value,
         scheduler: timers.scheduler,
         lessMotion: () => options.lessMotion ?? false,
+        openMenu: () => {
+            runtime.openWalkMenu()
+            snapshot.value = runtime.snapshot
+        },
         move: (command: WalkCommand) => {
             const outcome = runtime.walk(command)
 
@@ -256,5 +260,22 @@ describe('the sounds of a walk', () => {
         expect(walkSound('locked', dungeon)).toEqual({ made: 'bump' })
         expect(walkSound('opened', {})).toEqual({ made: 'door' })
         expect(walkSound('turned', dungeon)).toBeNull()
+    })
+
+    it('opens the walk\'s menu where it has one, not while a move plays, and comes back where the party stood', async () => {
+        const story = CELLAR.map(line => line === '[walk: Cellar from S facing east]' ? '[walk: Cellar from S facing east, menu Camp]' : line)
+        const { walk, timers, runtime, snapshot, square } = walkTheCellar({ story: [...story, '# Scene: Camp', 'The party rests.'] })
+
+        expect(walk.hasMenu.value).toBe(true)
+        walk.press('forward')
+        walk.openMenu()
+        expect(walk.walking.value).not.toBeNull()
+        await timers.pass(MOTION_MILLISECONDS)
+        walk.openMenu()
+        expect(walk.walking.value).toBeNull()
+        expect(walk.hasMenu.value).toBe(false)
+        runtime.next()
+        snapshot.value = runtime.snapshot
+        expect(square()).toEqual({ column: 3, row: 2 })
     })
 })

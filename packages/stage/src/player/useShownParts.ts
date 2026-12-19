@@ -3,7 +3,7 @@ import type { PlayerSnapshot, PlayerStep, ShownGauge, StoredPage } from '@cyberd
 import type { AskedField } from './useAskedQuestion'
 import type { PlayerPanel } from './usePanels'
 import type { FullScreenPage } from './usePlayerScreen'
-import type { PartyCard, PartyPlace } from './partyCards'
+import type { FoesPlace, PartyCard, PartyPlace } from './partyCards'
 
 type ShownChoice = Extract<PlayerStep, { type: 'choice' }>['choice']
 type GridStep = Extract<PlayerStep, { type: 'grid' }>
@@ -28,6 +28,12 @@ export interface ShownPartsDependencies {
     party: () => PartyCard[]
     /** Where the party's row stands, null while none shows. */
     partyPlace: () => PartyPlace | null
+    /** The foes' cards, `[foes]`. */
+    foes: () => PartyCard[]
+    /** Where the foes' row stands, null while none shows. */
+    foesPlace: () => FoesPlace | null
+    /** What screen readers hear of the foes present, from their names, `Foes: Rat A, Rat B and Bat.` */
+    foesPresent: (names: string[]) => string
     /** How far from the stage's right edge the quick menu stands, and from its bottom under a text box. */
     menuRight: () => number
     quickMenuBottom: () => number
@@ -51,6 +57,12 @@ export interface ShownParts {
     party: ComputedRef<PartyCard[]>
     /** Where the party's row stands: under a framed view, along the bottom edge or along the top. */
     partyPlace: ComputedRef<PartyPlace>
+    /** The foes' cards: none while the HUD is hidden. */
+    foes: ComputedRef<PartyCard[]>
+    /** Where the foes' row stands: over a framed view, or along the top under the party's row there. */
+    foesPlace: ComputedRef<FoesPlace>
+    /** The foes present, for screen readers: empty without foes. */
+    foesAnnouncement: ComputedRef<string>
     /**
      * Full-screen text, null in a text box. Its pages show whole between pages, once the story moved on
      * to a choice or a question. Kept while the HUD is hidden: the view only hides it.
@@ -85,11 +97,15 @@ export function useShownParts(dependencies: ShownPartsDependencies): ShownParts 
     const inHud = <Part>(part: () => Part | null) => computed(() => isHudShown() ? part() : null)
     const grid = inHud(dependencies.grid)
     const isFullScreen = computed(() => dependencies.fullScreenPages() !== null)
+    const foes = computed(() => isHudShown() ? dependencies.foes() : [])
 
     return {
         gauges: computed(() => isHudShown() ? dependencies.gauges() : []),
         party: computed(() => isHudShown() ? dependencies.party() : []),
         partyPlace: computed(() => dependencies.partyPlace() ?? 'bottom'),
+        foes,
+        foesPlace: computed(() => dependencies.foesPlace() ?? 'top'),
+        foesAnnouncement: computed(() => foes.value.length === 0 ? '' : dependencies.foesPresent(foes.value.map(card => card.name))),
         fullScreenText: computed(() => {
             const pages = dependencies.fullScreenPages()
 

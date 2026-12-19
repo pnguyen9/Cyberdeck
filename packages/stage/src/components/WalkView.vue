@@ -27,8 +27,10 @@ defineProps<{
     cornerMap: { drawing: DungeonMapDrawing; place: GaugePlace } | null
     /** The place's name and the compass. */
     place: WalkPlaceShown | null
+    /** The walk has a menu, `, menu Camp`, which a button in the pad's corner opens. */
+    hasMenu: boolean
 }>()
-const emit = defineEmits<{ press: [command: WalkCommand] }>()
+const emit = defineEmits<{ press: [command: WalkCommand]; menu: [] }>()
 const messages = useStageMessages()
 
 /** The pad's buttons, each at its place: forward above, turns at the sides, back below. */
@@ -53,7 +55,9 @@ const buttons = computed(() => {
         :caption="caption"
         :buttons="buttons"
         :pad-label="messages.player.walkButtons"
+        :menu-label="hasMenu ? messages.player.walkMenu : null"
         @press="emit('press', $event)"
+        @menu="emit('menu')"
     >
         <template #place>
             <WalkPlacePanel

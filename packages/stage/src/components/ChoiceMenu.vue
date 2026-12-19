@@ -50,7 +50,7 @@ const choiceMenu = useChoiceMenu({
     text: () => messages.value.player,
     isHeld: () => props.isHeld,
 })
-const { isArmed, isCompact, columnsBelow, timeBarStyle, waitedOptionId, ariaLabelOf, choose } = choiceMenu
+const { listedOptions, cancelOption, isArmed, isCompact, columnsBelow, timeBarStyle, waitedOptionId, ariaLabelOf, choose } = choiceMenu
 
 onMounted(choiceMenu.start)
 </script>
@@ -64,6 +64,7 @@ onMounted(choiceMenu.start)
             held: isHeld,
             compact: isCompact,
             below: choice.below === true,
+            'on-cards': choice.onCards !== undefined,
             'more-above': moreAbove,
             'more-below': moreBelow,
         }"
@@ -73,7 +74,7 @@ onMounted(choiceMenu.start)
         @wheel="onWheel"
     >
         <button
-            v-for="option in choice.options"
+            v-for="option in listedOptions"
             ref="optionButtons"
             :key="option.id"
             class="option"
@@ -98,6 +99,15 @@ onMounted(choiceMenu.start)
                     :style="timeBarStyle"
                 />
             </span>
+        </button>
+        <button
+            v-if="cancelOption !== null"
+            class="option cancel"
+            role="menuitem"
+            :aria-disabled="isHeld ? 'true' : undefined"
+            @click.stop="choose(cancelOption.id)"
+        >
+            {{ cancelOption.text }}
         </button>
     </div>
 </template>
@@ -181,6 +191,29 @@ onMounted(choiceMenu.start)
   min-width: 0;
   max-width: none;
   padding: 18px 28px;
+}
+
+/* The option that backs out, `[cancel]`: a small button under the others, which Escape, the right button and a two-finger tap press too. */
+.option.cancel {
+  justify-self: center;
+  min-width: 0;
+  padding: 10px 32px;
+  font-size: calc(28px * var(--text-scale, 1));
+}
+
+.below .option.cancel {
+  flex: 0 0 auto;
+  padding: 10px 32px;
+}
+
+/* At a choice picked on cards, the cards are the options: only the small button that backs out stays, low. */
+.choice-menu.on-cards {
+  align-content: end;
+  pointer-events: none;
+}
+
+.on-cards .option.cancel {
+  pointer-events: auto;
 }
 
 /* Where more options lie beyond the edge, the list fades out there. */

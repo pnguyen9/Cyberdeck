@@ -287,6 +287,7 @@ export const messages: Messages = {
             turnLeft: "Turn left",
             turnRight: "Turn right",
         },
+        walkMenu: "Menu",
         streetButtons: "Walk the street",
         streetCommands: {
             forward: "Go in",
@@ -295,6 +296,9 @@ export const messages: Messages = {
         },
         streetBuilding: (parameters) => String(parameters.sign) + ": building " + String(parameters.place) + " of " + String(parameters.count) + ".",
         streetHelp: "Turn left or right to see the other buildings. Go forward or press Enter to go in.",
+        foesPresent: (parameters) => "Foes: " + String(parameters.foes) + ".",
+        noFoesLeft: "No foes left.",
+        targetCards: "Pick a target",
         dungeonMap: "Dungeon map",
         mapTabs: "Maps",
         routesMap: "Routes explored",
@@ -378,6 +382,7 @@ export const messages: Messages = {
         motionHelp: "With less motion, animated pictures stand still, pictures change without turning, the screen doesn’t shake and flashes are softer.",
         markTileHelp: "“Mark a tile” is for game boards whose tiles can be marked, like flags in Minesweeper. On such a board, its keys and buttons mark the tile. Everywhere else, they do what they usually do.",
         walkHelp: "The actions “in a dungeon” move the party while it walks through one. During a walk, their keys move; everywhere else, they do what they usually do.",
+        cancelHelp: "“Back out of a choice” works at choices with an option that backs out, such as Back when picking a target. There, its keys and buttons pick that option; everywhere else, they do what they usually do.",
         accessibilityHelp: "Larger text makes the text box taller.",
         actions: {
             advance: "Next",
@@ -399,6 +404,8 @@ export const messages: Messages = {
             walkBack: "Step back in a dungeon",
             turnLeft: "Turn left in a dungeon",
             turnRight: "Turn right in a dungeon",
+            walkMenu: "Open the menu in a dungeon",
+            cancelChoice: "Back out of a choice",
         },
         pressInputFor: (parameters) => "Press a key or a mouse button for “" + String(parameters.action) + "”. " + String(parameters.cancelKey) + " cancels.",
         inputNowDoes: (parameters) => String(parameters.input) + " now does “" + String(parameters.action) + "”.",
@@ -442,7 +449,7 @@ export const messages: Messages = {
         pressInput: "Press…",
         addKey: "Add a key",
         defaultKeys: "Back to default keys",
-        touchHelp: "On a touch screen, a tap is a left click and a long press a right click; swiping right goes back, swiping left moves on. In a dungeon, swiping up steps forward, down steps back, and left or right turns that way.",
+        touchHelp: "On a touch screen, a tap is a left click and a long press a right click; swiping right goes back, swiping left moves on. In a dungeon, swiping up steps forward, down steps back, and left or right turns that way. At a choice with an option that backs out, a two-finger tap picks it.",
         keyPositions: "This browser doesn’t tell the keyboard’s layout: keys are named as on a US keyboard, and on another layout a name may differ from the letter printed on the key.",
     },
     splash: {

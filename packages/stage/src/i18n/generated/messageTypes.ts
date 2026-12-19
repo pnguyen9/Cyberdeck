@@ -538,6 +538,8 @@ export interface Messages {
             /** The movement button that turns a quarter to the right, for screen readers. */
             readonly turnRight: string
         }
+        /** The button beside the movement buttons that opens the walk's menu, `[walk: …, menu Camp]`. */
+        readonly walkMenu: string
         /** The label of the group of buttons beside a choice shown as a street, for screen readers. */
         readonly streetButtons: string
         readonly streetCommands: {
@@ -552,6 +554,12 @@ export interface Messages {
         readonly streetBuilding: (parameters: { readonly sign: string | number; readonly place: string | number; readonly count: string | number }) => string
         /** In the message box under a choice shown as a street: how to see the other buildings and go into one. */
         readonly streetHelp: string
+        /** Told to screen readers when the foes' row changes; {foes} is the list of the foes' names, `Rat A, Rat B and Bat`. */
+        readonly foesPresent: (parameters: { readonly foes: string | number }) => string
+        /** Told to screen readers when the last foe leaves the foes' row. */
+        readonly noFoesLeft: string
+        /** The label of the row of cards a choice is picked on, for screen readers. */
+        readonly targetCards: string
         /** The title of the dungeon map, the squares seen from above, which the Map button opens during a walk. */
         readonly dungeonMap: string
         /** The label of the row of tabs over the dungeon map: the dungeon map, then the map of the routes explored. */
@@ -711,6 +719,8 @@ export interface Messages {
         readonly markTileHelp: string
         /** On the controls: what the actions moving through a dungeon do. */
         readonly walkHelp: string
+        /** On the controls: what the back-out action does; its name is settings.actions.cancelChoice. */
+        readonly cancelHelp: string
         /** At the foot of the accessibility settings. */
         readonly accessibilityHelp: string
         /** The actions players bind keys and mouse buttons to, each with a row on the controls. */
@@ -753,6 +763,10 @@ export interface Messages {
             readonly turnLeft: string
             /** Turning right during a walk through a dungeon. */
             readonly turnRight: string
+            /** Opening the menu of a dungeon whose walk has one, such as a camp menu. */
+            readonly walkMenu: string
+            /** Picking the option that backs out of a choice, such as Back when picking a target. */
+            readonly cancelChoice: string
         }
         /** While the panel waits for an input; {action} is the action's name, {cancelKey} the key cancelling. */
         readonly pressInputFor: (parameters: { readonly action: string | number; readonly cancelKey: string | number }) => string

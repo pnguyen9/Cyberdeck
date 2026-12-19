@@ -50,6 +50,7 @@ function mountPlayer(lines: string[]) {
             quickMenu: () => undefined,
             stageLayers: () => null,
             partyRow: () => null,
+            foesRow: () => null,
             endScreen: () => null,
         },
     }

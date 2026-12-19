@@ -25,6 +25,12 @@ const SWIPED_COMMANDS: Readonly<Record<SwipeGesture, WalkCommand>> = {
     swipeRight: 'turnRight',
 }
 
+/** At a choice on cards, the arrows move the highlight from card to card: left and up back, right and down on. */
+const TARGET_STEPS: Readonly<Partial<Record<string, number>>> = { ArrowLeft: -1, ArrowUp: -1, ArrowRight: 1, ArrowDown: 1 }
+
+/** The keys that pick the card highlighted, as they press a focused button. */
+const PICKING_KEYS: ReadonlySet<string> = new Set(['Enter', 'NumpadEnter', 'Space'])
+
 /** A key pressed. Times are on the injected clock, which is the clock of `Event.timeStamp`. */
 export interface KeyPress {
     code: string
@@ -57,6 +63,8 @@ export interface PlayerInputState {
     isMapOffered: () => boolean
     /** The story reached its end, where there is nothing left to save. */
     isAtEnd: () => boolean
+    /** The choice shown has an option that backs out, `[cancel]`. */
+    canCancel: () => boolean
 }
 
 /** What the player's actions do, beyond opening a panel or hiding the text. */
@@ -76,6 +84,8 @@ export interface PlayerInputCommands {
     toggleFullscreen: () => void
     leave: () => void
     cancelNewGame: () => void
+    /** Picks the option of the choice shown that backs out, `[cancel]`. */
+    cancelChoice: () => void
 }
 
 /** The panels over the stage, as the player's inputs open, close and yield to them. */
@@ -94,6 +104,16 @@ export interface WalkInputs {
     release: (command: WalkCommand) => void
     /** A swipe: one move. */
     press: (command: WalkCommand) => void
+    /** The walk shown has a menu, `[walk: …, menu Camp]`. */
+    hasMenu: () => boolean
+    openMenu: () => void
+}
+
+/** A choice picked on cards, `[choice: Target on foes]`, whose highlight the arrows move and Enter picks. */
+export interface CardTargetInputs {
+    isShown: () => boolean
+    move: (step: number) => void
+    pick: () => void
 }
 
 export interface PlayerInputDependencies {
@@ -106,6 +126,7 @@ export interface PlayerInputDependencies {
     state: PlayerInputState
     commands: PlayerInputCommands
     walk: WalkInputs
+    targets: CardTargetInputs
 }
 
 export interface PlayerInput {
@@ -137,7 +158,41 @@ export interface PlayerInput {
      * steps forward, down steps back, and left or right turns that way.
      */
     swipe: (gesture: SwipeGesture) => void
+    /** Two fingers tapping the stage: at a choice with an option that backs out, it picks it. */
+    twoFingerTap: () => void
     turnWheel: (deltaY: number, timeStamp: number) => void
+}
+
+/**
+ * Whether a key did what it does where the story stands, nothing covering the stage: backing out of a choice, moving
+ * over or picking a card, or opening a walk's menu, which Enter and Space open too. A focused button keeps its Enter
+ * and Space.
+ */
+function pressesPlacedKey(dependencies: PlayerInputDependencies, press: KeyPress): boolean {
+    const { bindings, state, commands, walk, targets } = dependencies
+    const isPressingButton = press.focus === 'button' && PICKING_KEYS.has(press.code)
+    const step = TARGET_STEPS[press.code]
+    const placedAction = (place: 'choice' | 'walk') => actionForKey(bindings(), press.code, place)
+    const act = (action: () => void) => {
+        if (!press.isRepeat) {
+            action()
+        }
+        return true
+    }
+
+    if (state.canCancel() && placedAction('choice') === 'cancelChoice') {
+        return act(commands.cancelChoice)
+    }
+
+    if (targets.isShown() && step !== undefined) {
+        targets.move(step)
+        return true
+    }
+
+    if (targets.isShown() && PICKING_KEYS.has(press.code) && !isPressingButton) {
+        return act(targets.pick)
+    }
+    return walk.hasMenu() && !isPressingButton && placedAction('walk') === 'walkMenu' && act(walk.openMenu)
 }
 
 /**
@@ -280,6 +335,11 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
         return command !== null
     }
 
+    /** Whether nothing covers the stage's own inputs: the HUD shown, no panel open, no new game asked about. */
+    function isStageFree(): boolean {
+        return state.isHudShown() && openPanel.value === 'none' && !state.isConfirmingNewGame()
+    }
+
     function pressKey(press: KeyPress): boolean {
         // Typing a name is not playing, so letters and Space go to the name. Escape still leaves.
         if (press.focus === 'textField' && press.code !== 'Escape') {
@@ -291,7 +351,7 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
             return false
         }
 
-        if (pressesWalkKey(press)) {
+        if (pressesWalkKey(press) || (isStageFree() && pressesPlacedKey(dependencies, press))) {
             return true
         }
         const action = actionForKey(bindings(), press.code)
@@ -335,6 +395,11 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
     /** What a mouse button is bound to, done unless a panel is open: the left (a tap), the right (a long press), a side one. */
     function performMouseButton(button: number) {
         const action = actionForMouseButton(bindings(), button)
+
+        if (isStageFree() && state.canCancel() && actionForMouseButton(bindings(), button, 'choice') === 'cancelChoice') {
+            commands.cancelChoice()
+            return
+        }
 
         if (openPanel.value === 'none' && action !== null) {
             perform(action)
@@ -420,6 +485,11 @@ export function usePlayerInput(dependencies: PlayerInputDependencies): PlayerInp
         openContextMenu,
         longPress: () => performMouseButton(MOUSE_BUTTON.secondary),
         swipe,
+        twoFingerTap: () => {
+            if (isStageFree() && state.canCancel()) {
+                commands.cancelChoice()
+            }
+        },
         turnWheel,
     }
 }

@@ -3,7 +3,7 @@ import { drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
 import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../shared/textboxLayout'
 import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
 import { gridTileSize, type GridShape } from './gridLayout'
-import type { PartyPlace } from './partyCards'
+import type { FoesPlace, PartyPlace } from './partyCards'
 
 /**
  * The menu stays above the text box, which grows when the player chooses larger text. Without a text
@@ -30,17 +30,21 @@ export interface PlayerLayoutDependencies {
     grid: () => GridShape | null
     /** Where the party's row stands, null while none shows. */
     partyPlace: () => PartyPlace | null
+    /** Where the foes' row stands, null while none shows. */
+    foesPlace: () => FoesPlace | null
 }
 
 /**
- * The room the party's row takes from the other parts, in the interface's pixels: along the top edge, which the
- * gauges, the notices and the options stand under; along the bottom edge, which the text box, the menu and a choice
- * drawn below stand above; or under a framed view, which the view and its buttons stand above. 0 where it is not.
+ * The room the party's and the foes' rows take from the other parts, in the interface's pixels: along the top edge,
+ * which the gauges, the notices and the options stand under; along the bottom edge, which the text box, the menu and a
+ * choice drawn below stand above; or under a framed view, which the view and its buttons stand above. 0 where it is not.
+ * `partyAbove` is the party's share of `above`, which the foes' row stands under.
  */
 export interface PartyRoom {
     above: number
     below: number
     underView: number
+    partyAbove: number
 }
 
 /** A rectangle of the interface's stage, from its top edge. */
@@ -87,13 +91,17 @@ export interface PlayerLayout {
     measureGauges: (sizes: GaugeStackSizes) => void
     /** The party's row's height as drawn. Null while it is not shown. */
     measurePartyRow: (height: number | null) => void
+    /** The foes' row's height as drawn. Null while it is not shown. */
+    measureFoesRow: (height: number | null) => void
 }
 
-/** The room the party's row takes where it stands. */
-function partyRoomAt(place: PartyPlace | null, rowHeight: number): PartyRoom {
+/** The room the party's and the foes' rows take where they stand: the foes' over a framed view take none. */
+function partyRoomAt(place: PartyPlace | null, rowHeight: number, foesPlace: FoesPlace | null, foesHeight: number): PartyRoom {
     const room = rowHeight === 0 ? 0 : rowHeight + PARTY_ROW_MARGIN
+    const partyAbove = place === 'top' ? room : 0
+    const foesAbove = foesPlace === 'top' && foesHeight > 0 ? foesHeight + PARTY_ROW_MARGIN : 0
 
-    return { above: place === 'top' ? room : 0, below: place === 'bottom' ? room : 0, underView: place === 'underView' ? room : 0 }
+    return { above: partyAbove + foesAbove, below: place === 'bottom' ? room : 0, underView: place === 'underView' ? room : 0, partyAbove }
 }
 
 /** Where the player's text box, menu, gauges and grid stand on the stage, from what they measure. */
@@ -102,7 +110,8 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
     const quickMenuHeight = ref(0)
     const gaugeStackSizes = ref<GaugeStackSizes>({})
     const partyRowHeight = ref(0)
-    const partyRoom = computed(() => partyRoomAt(dependencies.partyPlace(), partyRowHeight.value))
+    const foesRowHeight = ref(0)
+    const partyRoom = computed(() => partyRoomAt(dependencies.partyPlace(), partyRowHeight.value, dependencies.foesPlace(), foesRowHeight.value))
 
     const interfaceScale = computed(() => dependencies.settings().interfaceScale)
     const interfaceStage = computed(() => ({ width: STAGE_WIDTH / interfaceScale.value, height: STAGE_HEIGHT / interfaceScale.value }))
@@ -183,6 +192,9 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
         },
         measurePartyRow: height => {
             partyRowHeight.value = height ?? 0
+        },
+        measureFoesRow: height => {
+            foesRowHeight.value = height ?? 0
         },
     }
 }
