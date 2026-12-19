@@ -14,6 +14,7 @@ import {
     wallPieceName,
 } from '../../src/index'
 import { dungeonSight, isWallPieceName, MAXIMUM_SIGHT } from '../../src/format/wallSets'
+import { isSquareSeen } from '../../src/runtime/dungeonWalk'
 import { required } from '../../src/shared/required'
 import { monospaceLayout } from '../monospaceLayout'
 import { storyFromText } from '../runtime/storyFromText'
@@ -149,5 +150,23 @@ describe('how far the party sees', () => {
         const { step } = runtime.snapshot
 
         expect(step.type === 'walk' ? step.sight : null).toBe(2)
+    })
+
+    it('marks as seen, for the dungeon map, only the squares within sight', () => {
+        const seenWith = (candle: number) => {
+            const runtime = new StoryRuntime(storyFromText(CELLAR.map(line => line.replace('Candle = 2', `Candle = ${String(candle)}`))))
+
+            runtime.start(0)
+            const { step, dungeons } = runtime.snapshot
+            const party = step.type === 'walk' ? dungeons?.[step.dungeon.id] : undefined
+            const columns = step.type === 'walk' ? step.dungeon.rows[0]?.length ?? 0 : 0
+
+            // Row 2 of the map, by column: S at 2, then 3, B at 4, the way out at 5.
+            return [3, 4, 5].map(column => isSquareSeen(party?.seen ?? '', columns + column - 1))
+        }
+
+        expect(seenWith(0)).toEqual([false, false, false])
+        expect(seenWith(1)).toEqual([true, false, false])
+        expect(seenWith(3)).toEqual([true, true, true])
     })
 })

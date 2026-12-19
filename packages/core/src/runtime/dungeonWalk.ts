@@ -1,5 +1,6 @@
 import { dungeonSquare, marksByLetter, squarePlaceText, squaresMarked, type SquarePlace } from '../format/dungeons'
 import { required } from '../shared/required'
+import { DEFAULT_SIGHT } from '../format/wallSets'
 import { WALK_FACINGS, type DungeonMark, type StoredCondition, type StoredDungeon, type StoredWalk, type WalkFacing } from '../format/storyFormat'
 
 /** What the player asks of the party during a walk. Stepping back is a step like any other, never an undo. */
@@ -32,9 +33,6 @@ export interface DungeonWalkState {
 
 /** What the party holds of each dungeon walked in this playthrough, by dungeon identifier. */
 export type DungeonStates = Readonly<Record<string, DungeonWalkState>>
-
-/** How far the party sees ahead, its own square not counted. */
-const SIGHT = 3
 
 const STEPS: Readonly<Record<WalkFacing, { column: number; row: number }>> = {
     north: { column: 0, row: -1 },
@@ -78,13 +76,18 @@ function firstOpenSquare(dungeon: StoredDungeon): SquarePlace {
  * dungeon, facing as it was; else on the first open square, facing north. What it played, opened and
  * saw in the dungeon before is kept.
  */
-export function startingState(dungeon: StoredDungeon, walk: StoredWalk, previous: DungeonWalkState | undefined): DungeonWalkState {
+export function startingState(
+    dungeon: StoredDungeon,
+    walk: StoredWalk,
+    previous: DungeonWalkState | undefined,
+    sight = DEFAULT_SIGHT,
+): DungeonWalkState {
     const start = walk.from === undefined ? undefined : squaresMarked(dungeon, walk.from.letter)[0]
     const placed = walk.from !== undefined && start !== undefined
         ? { square: start, facing: walk.from.facing }
         : previous === undefined ? { square: firstOpenSquare(dungeon), facing: 'north' as const } : { square: previous.square, facing: previous.facing }
 
-    return withSightSeen(dungeon, { ...previous, seen: previous?.seen ?? '', ...placed, walkId: walk.id })
+    return withSightSeen(dungeon, { ...previous, seen: previous?.seen ?? '', ...placed, walkId: walk.id }, sight)
 }
 
 /** What a command did, and the party after it: on its new square, facing its new way, with what it now sees. */
@@ -104,11 +107,12 @@ export function moveParty(
     state: DungeonWalkState,
     command: WalkCommand,
     isLocked: (mark: DungeonMark) => boolean,
+    sight = DEFAULT_SIGHT,
 ): PartyMove {
     if (command === 'turnLeft' || command === 'turnRight') {
         const facing = turnedFacing(state.facing, command === 'turnRight')
 
-        return { outcome: 'turned', state: withSightSeen(dungeon, { ...state, facing }), target: state.square }
+        return { outcome: 'turned', state: withSightSeen(dungeon, { ...state, facing }, sight), target: state.square }
     }
     const target = squareToward(state.square, state.facing, command === 'forward' ? 1 : -1)
     const square = dungeonSquare(dungeon, target)
@@ -124,9 +128,9 @@ export function moveParty(
         if (mark !== null && isLocked(mark)) {
             return { outcome: 'locked', state, target }
         }
-        return { outcome: 'opened', state: withSightSeen(dungeon, { ...state, opened: [...state.opened ?? [], targetText] }), target }
+        return { outcome: 'opened', state: withSightSeen(dungeon, { ...state, opened: [...state.opened ?? [], targetText] }, sight), target }
     }
-    return { outcome: 'stepped', state: withSightSeen(dungeon, { ...state, square: target }), target }
+    return { outcome: 'stepped', state: withSightSeen(dungeon, { ...state, square: target }, sight), target }
 }
 
 /** Whether a door holds: it is locked until a condition that does not hold yet. */
@@ -195,8 +199,8 @@ export function marksOffered(dungeon: StoredDungeon, state: DungeonWalkState, ho
 }
 
 /** The party moved onto a square, facing as it was. */
-export function placedParty(dungeon: StoredDungeon, state: DungeonWalkState, square: SquarePlace): DungeonWalkState {
-    return withSightSeen(dungeon, { ...state, square })
+export function placedParty(dungeon: StoredDungeon, state: DungeonWalkState, square: SquarePlace, sight = DEFAULT_SIGHT): DungeonWalkState {
+    return withSightSeen(dungeon, { ...state, square }, sight)
 }
 
 /** Whether a once mark already played on this square. */
@@ -210,15 +214,16 @@ export function withPlayed(state: DungeonWalkState, square: SquarePlace): Dungeo
 }
 
 /**
- * What the party sees from its square: up to three squares ahead and the squares on either side of each,
- * as far as rock or a shut door, which are seen but hide what lies behind.
+ * What the party sees from its square: up to `sight` squares ahead (`dungeonSight`) and the squares on either side
+ * of each, as far as rock or a shut door, which are seen but hide what lies behind. With no sight, its own square
+ * and those beside it.
  */
-function withSightSeen(dungeon: StoredDungeon, state: DungeonWalkState): DungeonWalkState {
+function withSightSeen(dungeon: StoredDungeon, state: DungeonWalkState, sight: number): DungeonWalkState {
     const marks = marksByLetter(dungeon)
     const columns = dungeon.rows[0]?.length ?? 0
     const seen: SquarePlace[] = []
 
-    for (let distance = 0; distance <= SIGHT; distance++) {
+    for (let distance = 0; distance <= sight; distance++) {
         const ahead = squareToward(state.square, state.facing, distance)
 
         seen.push(ahead, squareToward(ahead, turnedFacing(state.facing, false)), squareToward(ahead, turnedFacing(state.facing, true)))

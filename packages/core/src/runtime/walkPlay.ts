@@ -53,12 +53,12 @@ export class WalkPlay {
             return false
         }
         const previous = this.host.snapshot().dungeons?.[dungeon.id]
-        const party = previous?.walkId === walk.id ? previous : startingState(dungeon, walk, previous)
+        const party = previous?.walkId === walk.id ? previous : startingState(dungeon, walk, previous, this.sightIn(dungeon))
 
         this.withParty(dungeon, party)
         const marks = marksOffered(dungeon, party, condition => this.host.holds(condition))
 
-        const sight = dungeonSight(dungeon, counterId => this.host.countOf(counterId))
+        const sight = this.sightIn(dungeon)
 
         this.host.stopAt({ type: 'walk', walk, dungeon, marksOffered: marks, sight }, party === previous ? undefined : 'enter')
         return true
@@ -72,7 +72,7 @@ export class WalkPlay {
             return null
         }
         const holds = (condition: StoredCondition) => this.host.holds(condition)
-        const moved = moveParty(walking.dungeon, walking.party, command, mark => isLockedDoor(mark, holds))
+        const moved = moveParty(walking.dungeon, walking.party, command, mark => isLockedDoor(mark, holds), this.sightIn(walking.dungeon))
         const isBump = moved.outcome === 'locked'
 
         this.host.moveOn()
@@ -95,7 +95,7 @@ export class WalkPlay {
         this.host.moveOn()
 
         if (!reached.isBump) {
-            this.withParty(walking.dungeon, placedParty(walking.dungeon, walking.party, reached.square))
+            this.withParty(walking.dungeon, placedParty(walking.dungeon, walking.party, reached.square, this.sightIn(walking.dungeon)))
         }
         this.arrive(reached.arrival)
     }
@@ -110,8 +110,15 @@ export class WalkPlay {
         const square = placed.square ?? walking?.party.square
 
         if (walking !== null && square !== undefined && dungeonSquare(walking.dungeon, square).kind === 'floor') {
-            this.withParty(walking.dungeon, placedParty(walking.dungeon, { ...walking.party, facing: placed.facing ?? walking.party.facing }, square))
+            const facing = placed.facing ?? walking.party.facing
+
+            this.withParty(walking.dungeon, placedParty(walking.dungeon, { ...walking.party, facing }, square, this.sightIn(walking.dungeon)))
         }
+    }
+
+    /** How far the party sees in a dungeon now, a counter's count read as it stands. */
+    private sightIn(dungeon: StoredDungeon): number {
+        return dungeonSight(dungeon, counterId => this.host.countOf(counterId))
     }
 
     /** The walk shown, its dungeon and where the party stands in it. Null at any other stop. */
