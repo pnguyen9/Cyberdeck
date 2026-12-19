@@ -4,6 +4,7 @@
  */
 
 import { computed, onMounted, provide, watch } from 'vue'
+import { dungeonsOf } from '@cyberdeck/core'
 import { useMediaQueries } from '../app/mediaQuery'
 import { useObservedSize } from '../app/observedSize'
 import { LESS_MOTION, useSystemLessMotion, wantsLessMotion } from '../settings/lessMotion'
@@ -56,6 +57,7 @@ function usePlayerFrame(options: PlayerOptions, game: PlayerGame, controls: Play
 
             return corner === null ? null : { place: corner.place, columns: corner.drawing.columns, rows: corner.drawing.rows }
         },
+        mapCorners: () => dungeonsOf(options.props.story.project).flatMap(dungeon => dungeon.mapCorner === undefined ? [] : [dungeon.mapCorner]),
     })
     const textBoxSize = useObservedSize(parts.textBox)
     const quickMenuSize = useObservedSize(parts.quickMenu)

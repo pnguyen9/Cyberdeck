@@ -28,7 +28,7 @@ import TitleCard from './TitleCard.vue'
 import StageLayers from './StageLayers.vue'
 import StageNotice from './StageNotice.vue'
 import PartyPanel from './PartyPanel.vue'
-import { PAD_ROOM, VIEW_BORDER } from '../player/framedLayout'
+import { PAD_ROOM, SIDE_MARGIN, VIEW_BORDER } from '../player/framedLayout'
 
 const props = defineProps<{
     story: PlayableStory
@@ -140,8 +140,10 @@ const {
                 '--view-border': `${VIEW_BORDER}px`,
                 '--pad-room': `${PAD_ROOM}px`,
                 '--column-width': `${framed.columnWidth}px`,
-                '--left-column-top': `${framed.columnTop.left}px`,
-                '--right-column-top': `${framed.columnTop.right}px`,
+                '--column-side': `${SIDE_MARGIN}px`,
+                '--column-band-top': `${framed.bandTop}px`,
+                '--column-cards-top': `${framed.cardsTop}px`,
+                '--corner-map-width': `${framed.mapWidth}px`,
             }"
             @click="gestures.onClick"
             @contextmenu="gestures.onContextMenu"
@@ -171,6 +173,7 @@ const {
                     v-if="gauges.length > 0"
                     :gauges="gauges"
                     :less-motion="lessMotion"
+                    :is-beside-view="viewWindow !== null"
                     @sizes="layout.measureGauges"
                 />
             </StageLayers>

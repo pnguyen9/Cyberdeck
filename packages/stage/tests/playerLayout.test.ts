@@ -26,6 +26,7 @@ function layoutOver() {
         partyPlace: () => shown.value.partyPlace,
         foesPlace: () => shown.value.foesPlace,
         cornerMap: () => null,
+        mapCorners: () => [],
     }))
 
     return { layout, shown }

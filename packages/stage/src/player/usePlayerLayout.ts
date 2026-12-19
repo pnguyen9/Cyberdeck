@@ -1,4 +1,5 @@
 import { computed, ref, type ComputedRef } from 'vue'
+import type { GaugePlace } from '@cyberdeck/core'
 import { drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
 import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../shared/textboxLayout'
 import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
@@ -35,6 +36,8 @@ export interface PlayerLayoutDependencies {
     foesPlace: () => FoesPlace | null
     /** The corner map of a walk, null while none shows. */
     cornerMap: () => CornerMapShape | null
+    /** The corners the story's dungeons show their corner maps in, whose room a framed view's columns keep. */
+    mapCorners: () => readonly GaugePlace[]
 }
 
 /**
@@ -189,6 +192,7 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
             stage: interfaceStage.value,
             quickMenuTop: quickMenuTop.value,
             gauges: gaugeStackSizes.value,
+            mapCorners: dependencies.mapCorners(),
             cornerMap: dependencies.cornerMap(),
         })),
         measureTextBox: height => {

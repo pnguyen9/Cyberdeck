@@ -9,9 +9,10 @@ import GaugeBar from './GaugeBar.vue'
 /**
  * Counters shown as bars, `[gauge]`, in the corners of the stage: each bar slides to what its counter
  * holds as the story changes it, at once for players who ask for less motion. Without a colour of its
- * own, a bar goes from green to gold to red as it empties, as health does.
+ * own, a bar goes from green to gold to red as it empties, as health does. Beside a framed view, each stack stands
+ * in the column on its side, as wide as the party's cards, the top ones in the band above them.
  */
-const props = defineProps<{ gauges: readonly ShownGauge[]; lessMotion: boolean }>()
+const props = defineProps<{ gauges: readonly ShownGauge[]; lessMotion: boolean; isBesideView?: boolean }>()
 /**
  * The size of each stack shown, whenever one changes: where a stack stands follows the menu, which
  * the view knows, so that a grid keeps clear of the stacks.
@@ -59,7 +60,7 @@ function keepCorner(place: GaugePlace, element: unknown) {
 <template>
     <div
         class="gauges"
-        :class="{ 'less-motion': lessMotion }"
+        :class="{ 'less-motion': lessMotion, 'beside-view': isBesideView }"
         :style="insetStyle"
     >
         <div
@@ -127,6 +128,29 @@ function keepCorner(place: GaugePlace, element: unknown) {
   max-height: calc((100% - var(--gauge-top) - var(--party-above, 0px) - var(--menu-top) - var(--gauge-above-menu) - 14px) / 2 - 24px);
   overflow: clip;
   overflow-clip-margin: 24px;
+}
+
+/* Beside a framed view, in the columns: as wide as the cards, the top stacks in the band above them. */
+.beside-view .corner {
+  width: var(--column-width);
+  min-width: 0;
+  max-width: none;
+  box-sizing: border-box;
+}
+
+.beside-view .top-left,
+.beside-view .top-right {
+  top: var(--column-band-top);
+}
+
+.beside-view .top-left,
+.beside-view .bottom-left {
+  left: var(--column-side);
+}
+
+.beside-view .top-right,
+.beside-view .bottom-right {
+  right: var(--column-side);
 }
 
 /* Above the row of buttons over the text box, which rises with a larger text. */

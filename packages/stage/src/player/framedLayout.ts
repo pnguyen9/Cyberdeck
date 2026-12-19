@@ -1,28 +1,28 @@
 import type { GaugePlace } from '@cyberdeck/core'
-import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
+import type { GaugeStackSizes } from './gaugeLayout'
+import { CORNER_MAP_WINDOW } from './dungeonMapDrawing'
 
 /**
  * Where a walk's or a street's framed view stands, and the columns beside it: the party's cards, the gauges and the
- * corner map. The view keeps the stage's 16:9 inside its border, so that the stage's
- * characters and foes, drawn inside it, keep their places; it takes what the columns and the row of menu buttons
- * leave, and never stands over a gauge or the map.
+ * corner map. The view keeps the stage's 16:9 inside its border, so that the stage's characters and foes, drawn inside
+ * it, keep their places; it takes what the columns and the row of menu buttons leave, and never stands over a gauge or
+ * the map. Above the cards, a band as high on both sides holds what stands in the top corners: the gauges, and the
+ * corner map, whose room is kept while it is not shown (during a scene the walk plays, along a street), so that the
+ * cards of both columns start at the same height and stay there.
  */
 
-/** The frame's top edge, from the stage's. */
+/** The frame's top edge, from the stage's: the band above the columns starts there too. */
 const VIEW_TOP = 32
 
 /** How wide the frame's border is drawn, around the window the view shows through. */
 export const VIEW_BORDER = 10
 
 /** Between a column and the stage's side. */
-const SIDE_MARGIN = 24
-/** The least width of a column: a party card. */
-const COLUMN_WIDTH = 320
-/** Between a column and the frame, and between the frame and the menu's row under it. */
+export const SIDE_MARGIN = 24
+/** A column's width: a party card, the gauges and the corner map standing in it. */
+const COLUMN_WIDTH = 280
+/** Between a column and the frame, between the band and the cards, and between the frame and the menu's row under it. */
 const GAP = 16
-/** The corner map's width, and the room its padding and border take inside it. */
-const MAP_WIDTH = 280
-const MAP_INSIDE = 18
 
 /**
  * The room the movement buttons take in the stage's lower right corner, beside the message box and the menu's row:
@@ -38,11 +38,16 @@ export interface ViewWindow {
     height: number
 }
 
-/** The framed view's window, inside its border, and the columns beside it: their width, and where their cards start. */
+/** The framed view's window, inside its border, and the columns beside it. */
 export interface FramedLayout {
     window: ViewWindow
     columnWidth: number
-    columnTop: { left: number; right: number }
+    /** Where the band above the columns starts, which the gauges and the corner map in the top corners stand in. */
+    bandTop: number
+    /** Where the cards of both columns start, under the band. */
+    cardsTop: number
+    /** The corner map's width, fitted to the column and to its room in the band. */
+    mapWidth: number
 }
 
 /** The corner map shown, by its corner and its squares across and down. */
@@ -57,32 +62,43 @@ export interface FramedLayoutInput {
     /** The menu's top edge over the stage's bottom. */
     quickMenuTop: number
     gauges: GaugeStackSizes
+    /** The corners the story's dungeons show their corner maps in, whose room the band keeps whether a map shows or not. */
+    mapCorners: readonly GaugePlace[]
+    /** The corner map shown, null while none is. */
     cornerMap: CornerMapShape | null
 }
 
-/** How far down from the stage's top edge what stands in a top corner reaches: its gauges, or the corner map. 0 for nothing. */
-function topCornerReach(input: FramedLayoutInput, place: 'top left' | 'top right'): number {
-    const gauges = input.gauges[place]
-    const map = input.cornerMap?.place === place ? input.cornerMap : null
-    const gaugesReach = gauges === undefined ? 0 : GAUGE_INSET.top + gauges.height
-    const mapReach = map === null ? 0 : SIDE_MARGIN + MAP_INSIDE + (MAP_WIDTH - MAP_INSIDE) * map.rows / Math.max(1, map.columns)
+const TOP_CORNERS = ['top left', 'top right'] as const
 
-    return Math.max(gaugesReach, mapReach)
+/** The room a corner map takes in the band: the column's width, and the height the largest corner map has at that width. */
+const MAP_ROOM = { width: COLUMN_WIDTH, height: COLUMN_WIDTH * CORNER_MAP_WINDOW.rows / CORNER_MAP_WINDOW.columns }
+
+/** How high the band above the columns is: what the higher of the top corners holds, its gauges or a corner map's room. 0 for nothing. */
+function bandHeight(input: FramedLayoutInput): number {
+    return Math.max(0, ...TOP_CORNERS.map(place => Math.max(
+        input.gauges[place]?.height ?? 0,
+        input.mapCorners.includes(place) ? MAP_ROOM.height : 0,
+    )))
+}
+
+/** The corner map's width: the column's, or less for a map taller than its room. */
+function mapWidth(map: CornerMapShape | null): number {
+    return map === null ? MAP_ROOM.width : Math.min(MAP_ROOM.width, MAP_ROOM.height * map.columns / Math.max(1, map.rows))
 }
 
 /** The framed view's window, as large as the columns and the menu leave it at 16:9, centred, and the columns beside it. */
 export function framedLayout(input: FramedLayoutInput): FramedLayout {
     const { width, height } = input.stage
-    const widestGauges = Math.max(0, ...Object.values(input.gauges).map(size => size.width))
-    const columnWidth = Math.max(COLUMN_WIDTH, MAP_WIDTH, GAUGE_INSET.side - SIDE_MARGIN + widestGauges)
-    const roomAcross = width - 2 * (SIDE_MARGIN + columnWidth + GAP + VIEW_BORDER)
+    const roomAcross = width - 2 * (SIDE_MARGIN + COLUMN_WIDTH + GAP + VIEW_BORDER)
     const roomDown = height - VIEW_TOP - input.quickMenuTop - GAP - 2 * VIEW_BORDER
     const windowWidth = Math.max(0, Math.min(roomAcross, roomDown * 16 / 9))
-    const startBelow = (reach: number) => reach === 0 ? SIDE_MARGIN : reach + GAP
+    const band = bandHeight(input)
 
     return {
         window: { left: (width - windowWidth) / 2, top: VIEW_TOP + VIEW_BORDER, width: windowWidth, height: windowWidth * 9 / 16 },
-        columnWidth,
-        columnTop: { left: startBelow(topCornerReach(input, 'top left')), right: startBelow(topCornerReach(input, 'top right')) },
+        columnWidth: COLUMN_WIDTH,
+        bandTop: VIEW_TOP,
+        cardsTop: band === 0 ? VIEW_TOP : VIEW_TOP + band + GAP,
+        mapWidth: mapWidth(input.cornerMap),
     }
 }

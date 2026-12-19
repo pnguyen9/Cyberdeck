@@ -160,11 +160,11 @@ defineExpose({
 }
 
 /*
- * Beside a walk's or a street's view, a column of cards on either side, under what stands in that top corner (gauges,
- * the corner map); the movement buttons stand under the right one.
+ * Beside a walk's or a street's view, a column of cards on either side, both starting at the same height, under the
+ * band that holds what stands in the top corners (gauges, the corner map); the movement buttons stand under the right one.
  */
 .beside {
-  top: var(--column-top);
+  top: var(--column-cards-top);
   left: auto;
   flex-direction: column;
   justify-content: flex-start;
@@ -173,28 +173,15 @@ defineExpose({
 }
 
 .beside.left {
-  --column-top: var(--left-column-top);
-
-  left: 24px;
+  left: var(--column-side);
 }
 
 .beside.right {
-  --column-top: var(--right-column-top);
-
-  right: 24px;
+  right: var(--column-side);
 }
 
 .beside .card {
   flex: 0 0 auto;
-}
-
-/* An empty place in a column: a card face down, the size of a member's. */
-.card-back {
-  min-height: 100px;
-  border-color: rgb(214 170 110 / 0.45);
-  background:
-    repeating-linear-gradient(45deg, rgb(214 170 110 / 0.08) 0 10px, transparent 10px 20px),
-    rgb(14 11 9 / 0.88);
 }
 
 .card {
@@ -210,6 +197,21 @@ defineExpose({
   background: rgb(8 10 16 / 0.88);
   box-shadow: 0 8px 20px rgb(0 0 0 / 0.5);
   color: #f2f4f8;
+}
+
+/*
+ * An empty place in a column: a card face down, as high as a member's, its back a quiet lattice inside a gilt
+ * border, a small medallion in the middle.
+ */
+.card.card-back {
+  min-height: 84px;
+  border-color: rgb(214 170 110 / 0.5);
+  background:
+    radial-gradient(circle, rgb(214 170 110 / 0.3) 0 7px, transparent 8px 13px, rgb(214 170 110 / 0.18) 14px 15px, transparent 16px),
+    repeating-linear-gradient(45deg, rgb(214 170 110 / 0.09) 0 2px, transparent 2px 14px),
+    repeating-linear-gradient(-45deg, rgb(214 170 110 / 0.09) 0 2px, transparent 2px 14px),
+    #1b130d;
+  box-shadow: inset 0 0 0 6px #120c08, inset 0 0 0 8px rgb(214 170 110 / 0.3), 0 8px 20px rgb(0 0 0 / 0.5);
 }
 
 /* The card a choice on cards highlights: a red rectangle around it, as around the foe's picture on the stage. */

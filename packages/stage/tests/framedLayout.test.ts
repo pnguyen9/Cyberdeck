@@ -1,28 +1,50 @@
 import { describe, expect, it } from 'vitest'
-import { framedLayout } from '../src/player/framedLayout'
+import { framedLayout, type FramedLayoutInput } from '../src/player/framedLayout'
+
+const BARE: FramedLayoutInput = { stage: { width: 1920, height: 1080 }, quickMenuTop: 357, gauges: {}, mapCorners: [], cornerMap: null }
 
 describe('the framed view\'s layout', () => {
     it('keeps 16:9 inside the border, centred between the columns and above the menu', () => {
-        const layout = framedLayout({ stage: { width: 1920, height: 1080 }, quickMenuTop: 357, gauges: {}, cornerMap: null })
+        const layout = framedLayout(BARE)
 
         expect(layout.window.width / layout.window.height).toBeCloseTo(16 / 9)
         expect(layout.window.left).toBeCloseTo((1920 - layout.window.width) / 2)
         expect(layout.window.top + layout.window.height + 10).toBeLessThanOrEqual(1080 - 357 - 16)
         expect(layout.window.left - 10).toBeGreaterThanOrEqual(24 + layout.columnWidth + 16)
-        expect(layout.columnTop).toEqual({ left: 24, right: 24 })
     })
 
-    it('widens the columns for a wide gauge, and starts each column under what stands in its top corner', () => {
-        const layout = framedLayout({
-            stage: { width: 1920, height: 1080 },
-            quickMenuTop: 357,
-            gauges: { 'top left': { width: 400, height: 70 } },
-            cornerMap: { place: 'top right', columns: 7, rows: 5 },
-        })
+    it('gives the view most of the width, the columns as narrow as a card', () => {
+        const layout = framedLayout({ ...BARE, stage: { width: 1536, height: 1080 } })
 
-        expect(layout.columnWidth).toBe(48 - 24 + 400)
-        expect(layout.columnTop.left).toBe(36 + 70 + 16)
-        expect(layout.columnTop.right).toBeCloseTo(24 + 18 + 262 * 5 / 7 + 16)
-        expect(layout.window.left - 10).toBeGreaterThanOrEqual(24 + layout.columnWidth + 16)
+        expect(layout.columnWidth).toBe(280)
+        expect(layout.window.width).toBe(1536 - 2 * (24 + 280 + 16 + 10))
+    })
+
+    it('starts the cards of both columns level with the frame\'s top when nothing stands in a top corner', () => {
+        expect(framedLayout(BARE).cardsTop).toBe(32)
+    })
+
+    it('starts both columns\' cards under a band as high as the higher top corner, a wide gauge leaving the columns as they are', () => {
+        const layout = framedLayout({ ...BARE, gauges: { 'top left': { width: 460, height: 90 }, 'bottom left': { width: 460, height: 400 } } })
+
+        expect(layout.columnWidth).toBe(280)
+        expect(layout.bandTop).toBe(32)
+        expect(layout.cardsTop).toBe(32 + 90 + 16)
+    })
+
+    it('keeps the corner map\'s room in the band whether the map shows or not, so that the cards stay where they are', () => {
+        const walking = framedLayout({ ...BARE, mapCorners: ['top right'], cornerMap: { place: 'top right', columns: 7, rows: 5 } })
+        const fighting = framedLayout({ ...BARE, mapCorners: ['top right'], cornerMap: null })
+
+        expect(walking.cardsTop).toBe(32 + 200 + 16)
+        expect(fighting.cardsTop).toBe(walking.cardsTop)
+        expect(walking.mapWidth).toBe(280)
+    })
+
+    it('narrows a corner map taller than its room, and keeps no room for a map in a bottom corner', () => {
+        const layout = framedLayout({ ...BARE, mapCorners: ['bottom right'], cornerMap: { place: 'bottom right', columns: 3, rows: 5 } })
+
+        expect(layout.mapWidth).toBeCloseTo(200 * 3 / 5)
+        expect(layout.cardsTop).toBe(32)
     })
 })

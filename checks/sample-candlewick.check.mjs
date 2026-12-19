@@ -2,11 +2,12 @@
 // same each run (the sample's core test plays the same route from it). Candlewick Lane is a street of three buildings:
 // the chandlery gives the quest and a candle, the undercroft door leads down. The first floor is walked from the
 // stairs, its views composed of the brick wall set, the party shown as cards with their health in the columns beside
-// the view; the Party key shows them full screen. Its 3 × 3 room holds a wax moth, a fight played inside the view: the
-// moth's card over the view, each member of the party picking a move from buttons that stay under it, then its target
-// on the foes' cards, a gold frame around the one picking, the quickest acting first, the struck card shaking. The
-// carved door asks its riddle, answered `candle`, and opens; the stairs lead to the second floor, where the Moth
-// Mother waits in her chamber; beaten, she ends the game.
+// the view, both columns' cards starting level and staying there in fights; the Party key shows them full screen. Its
+// 3 × 3 room holds a wax moth, a fight played inside the view: the moth's card over the view, each member of the party
+// picking a move from buttons that stay under it, then its target on the foes' cards, a red rectangle around the
+// moth's picture inside the view, a gold frame around the one picking, the quickest acting first, the struck card
+// shaking. The carved door asks its riddle, answered `candle`, and opens; the stairs lead to the second floor, where
+// the Moth Mother waits in her chamber; beaten, she ends the game.
 import { addSample, createProfile, isEnded, openGame, pause, shownStep } from './harness.mjs'
 
 export const app = 'datajack'
@@ -53,6 +54,16 @@ const partyBesideView = page => page.evaluate(`(() => {
   const right = document.querySelector('.viewport .party.beside.right').getBoundingClientRect()
   return left.right <= view.left && right.left >= view.right
 })()`)
+/** Where the first card of each party column starts, left then right, in the page's pixels. */
+const columnTops = page => page.evaluate(`['left', 'right'].map(side => Math.round(
+  document.querySelector('.viewport .party.beside.' + side + ' .card').getBoundingClientRect().top))`)
+/** Whether the rectangle around the targeted foe stands inside the framed view, and is no taller than half of it. */
+const targetMarkInsideView = page => page.evaluate(`(() => {
+  const view = document.querySelector('.viewport .walk-frame').getBoundingClientRect()
+  const mark = document.querySelector('.viewport .target-mark')?.getBoundingClientRect()
+  return mark !== undefined && mark.left >= view.left && mark.right <= view.right && mark.top >= view.top && mark.bottom <= view.bottom
+    && mark.height < view.height * 0.75
+})()`)
 const sign = page => page.evaluate(`document.querySelector('.viewport .street .walk-scene:first-child .street-sign')?.textContent.trim() ?? null`)
 
 /** Clicks Play, the game started from it taking the seed of `Math.random` pinned to 0.5. */
@@ -93,6 +104,7 @@ async function playOn(page, seen, isReached = isWalking) {
 
                 if (seen.picks.length === 2) {
                     seen.foesInside = await foesInsideView(page)
+                    seen.markInside = await targetMarkInsideView(page)
                     await page.screenshot('fight-target')
                 }
             }
@@ -108,6 +120,7 @@ async function playOn(page, seen, isReached = isWalking) {
                     seen.picks.push({ options: offered, framed: (await cards(page)).filter(card => card[2]).map(card => card[0]) })
 
                     if (seen.picks.length === 1) {
+                        seen.fightColumnTops = await columnTops(page)
                         await page.screenshot('fight')
                     }
                 }
@@ -159,7 +172,7 @@ export default async function check(page, { url }) {
     await startPinned(page)
     await page.waitFor('.viewport .text')
     await pause(600)
-    const seen = { pages: [], picks: [], held: null, struck: null, foesInside: null }
+    const seen = { pages: [], picks: [], held: null, struck: null, foesInside: null, markInside: null, fightColumnTops: null }
 
     await playOn(page, seen, isOnStreet)
     page.check('Candlewick Lane opens on the chandlery', await sign(page), 'Hesper\'s chandlery')
@@ -181,6 +194,8 @@ export default async function check(page, { url }) {
         [await arrow(page), await composed(page), await cards(page), await partyBesideView(page)],
         ['2,3 south', true, [['Wren', '18 / 18', false], ['Ilse', '22 / 22', false], ['Bryn', '30 / 30', false]], true],
     )
+    const walkColumnTops = await columnTops(page)
+
     await page.screenshot('corridor')
     await page.press('p')
     await pause(500)
@@ -209,6 +224,12 @@ export default async function check(page, { url }) {
         ],
     )
     page.check('the fight plays inside the view: the moth\'s card stands in the frame', seen.foesInside, true)
+    page.check('the red rectangle around the targeted moth hugs its picture, inside the view', seen.markInside, true)
+    page.check(
+        'both party columns start their cards at the same height, walking and fighting alike',
+        [walkColumnTops[0] === walkColumnTops[1], seen.fightColumnTops],
+        [true, walkColumnTops],
+    )
     page.check('the buttons stay between one member’s pick and the next', seen.held, true)
     page.check('the quickest acts first: the moth, then Wren, Ilse and Bryn, the struck card shaking', [seen.pages.slice(
         seen.pages.indexOf('Stay behind me.') + 1,

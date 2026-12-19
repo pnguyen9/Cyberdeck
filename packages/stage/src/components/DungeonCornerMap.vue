@@ -24,7 +24,7 @@ defineProps<{ drawing: DungeonMapDrawing; place: GaugePlace }>()
 <style scoped>
 .corner-map {
   position: absolute;
-  width: 280px;
+  width: var(--corner-map-width, 280px);
   box-sizing: border-box;
   padding: 6px;
   border: 3px solid rgb(158 234 255 / 0.55);
@@ -33,25 +33,26 @@ defineProps<{ drawing: DungeonMapDrawing; place: GaugePlace }>()
   pointer-events: none;
 }
 
+/* In the band above the party's columns beside the view. */
 .top-left {
-  top: 24px;
-  left: 24px;
+  top: var(--column-band-top, 24px);
+  left: var(--column-side, 24px);
 }
 
 .top-right {
-  top: 24px;
-  right: 24px;
+  top: var(--column-band-top, 24px);
+  right: var(--column-side, 24px);
 }
 
 /* Above the row of menu buttons, so that the map hides none of them. */
 .bottom-left {
   bottom: calc(var(--quick-menu-top, 357px) + 16px);
-  left: 24px;
+  left: var(--column-side, 24px);
 }
 
 /* Above the row of menu buttons, the walk's movement buttons standing under it. */
 .bottom-right {
   bottom: calc(var(--quick-menu-top, 357px) + 16px);
-  right: 24px;
+  right: var(--column-side, 24px);
 }
 </style>
