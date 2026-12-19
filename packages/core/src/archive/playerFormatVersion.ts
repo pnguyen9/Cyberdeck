@@ -52,11 +52,12 @@ function showsNewerValues({ project, nodes }: GameParts): boolean {
  */
 const FORMAT_RULES: readonly FormatRule[] = [
     // Datajack 3.12 would leave space between the tiles of a grid meant edge to edge, does not know a
-    // code asked for, which it would refuse, and would leave a dungeon out.
+    // code asked for, which it would refuse, and would leave a dungeon out. It would also take the buttons of a
+    // choice meant to stay as pressable at once, the staging after a pick played all together.
     {
         format: '3.13',
-        needs: ({ project, nodes }) =>
-            dungeonsOf(project).length > 0 || nodes.some(node => (node.type === 'grid' && node.edgeToEdge === true) || node.type === 'askCode'),
+        needs: ({ project, nodes }) => dungeonsOf(project).length > 0 || nodes.some(node =>
+            (node.type === 'grid' && node.edgeToEdge === true) || node.type === 'askCode' || (node.type === 'choice' && node.buttonsStay === true)),
     },
     // Datajack 3.6 would leave out of the journal the counters shown while not zero, even when they are not.
     { format: '3.7', needs: ({ project }) => shownWhileNotZero(project.shown).length > 0 },

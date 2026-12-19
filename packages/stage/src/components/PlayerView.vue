@@ -75,7 +75,8 @@ const { messages, panels, notice, endingsLine } = game
 const { catalog, remembered } = game.session
 const { openPanel, isStateShown } = panels
 const {
-    snapshot, drawnStage, visibleLength, isTypingComplete, isAuto, isSkipping, titleCard, choiceTime, errorMessage, isGameLocked, canGoBackNow, isHudShown,
+    snapshot, drawnStage, visibleLength, isTypingComplete, isAuto, isSkipping, titleCard, choiceTime, isChoiceHeld, errorMessage, isGameLocked, canGoBackNow,
+    isHudShown,
 } = game.playback
 const { playingVideo, musicVolume } = game.cues
 const {
@@ -218,6 +219,7 @@ const {
                 :time="choiceTime"
                 :scheduler="scheduler"
                 :selected-index="selectedOptionIndex"
+                :is-held="isChoiceHeld"
                 @choose="controls.chooseOption"
             />
             <GridMenu

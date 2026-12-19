@@ -85,6 +85,7 @@ function readChoice({ text, line }: WrittenControl, context: ControlContext) {
         options: [],
         ...(heading.timeLimitMs === null ? {} : { timeLimitMs: heading.timeLimitMs }),
         ...(heading.below ? { below: true as const } : {}),
+        ...(heading.buttonsStay === true ? { buttonsStay: true as const } : {}),
     })
 }
 

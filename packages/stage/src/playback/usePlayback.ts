@@ -22,6 +22,7 @@ import type { Clock, ScheduledTask, Scheduler } from '../ports/timers'
 import { useAutoMode } from './useAutoMode'
 import { useChoiceTimer, type ChoiceTime } from './useChoiceTimer'
 import { useCoveredStage } from './useCoveredStage'
+import { useHeldStaging } from './useHeldStaging'
 import { useTyping, type Typing } from './useTyping'
 
 /** While skipping, each page already read stays this long. */
@@ -97,6 +98,8 @@ export interface Playback extends Typing {
     readonly isSkipping: Readonly<Ref<boolean>>
     readonly titleCard: Readonly<Ref<TitleCard | null>>
     readonly choiceTime: Readonly<Ref<ChoiceTime | null>>
+    /** `, buttons stay`: the choice's buttons stay on screen but take no press while the staging after the pick plays. */
+    readonly isChoiceHeld: ComputedRef<boolean>
     /** A story that loops, or any runtime error, worded in the player's language in place of a frozen page. */
     readonly errorMessage: Readonly<Ref<string | null>>
     /** The lock holding at this point, `[game mode]` or `[no going back]`. Null while the player is free. */
@@ -177,7 +180,8 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
         autoSpeed: () => settings().autoSpeed,
         moveOn: moveOnByItself,
     })
-    const drawnStage = useCoveredStage(snapshot, scheduler)
+    const heldStaging = useHeldStaging({ runtime, scheduler, act })
+    const drawnStage = useCoveredStage(() => heldStaging.stage.value ?? snapshot.value.stage, scheduler)
     const choiceTime = useChoiceTimer({
         scheduler,
         clock: dependencies.clock,
@@ -202,6 +206,10 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
         snapshot.value = runtime.snapshot
         screenful.value = runtime.screenfulPages()
         canGoBack.value = runtime.canGoBack
+
+        if (runtime.snapshot.step !== stepBefore) {
+            heldStaging.stop()
+        }
         hooks.onActed(runtime.snapshot.step !== stepBefore)
     }
 
@@ -368,6 +376,7 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
     function choose(optionId: string, isPlayersPick = true) {
         hooks.onChoosing(optionId, isPlayersPick)
         playForward(() => runtime.choose(optionId))
+        heldStaging.play()
     }
 
     /** A value an author changed by hand in the State panel, which the story reads from now on. */
@@ -392,6 +401,7 @@ export function usePlayback(dependencies: PlaybackDependencies): Playback {
         isSkipping,
         titleCard,
         choiceTime,
+        isChoiceHeld: heldStaging.isPlaying,
         errorMessage,
         lock,
         isGameLocked,

@@ -491,7 +491,7 @@ export const messages: Messages = {
             clear: "a new screen of full-screen text",
         },
         controlDirectives: {
-            choice: "the player picks an option; write below after the decision, [choice: Move below], to lay the options along the bottom",
+            choice: "the player picks an option; write below after the decision, [choice: Move below], to lay the options along the bottom, and , buttons stay at the end to keep them on screen while the staging after a pick plays",
             if: "what follows only if…",
             "else-if": "otherwise, if…",
             "only-if": "under a heading: the chapter plays only if…",
@@ -556,6 +556,8 @@ export const messages: Messages = {
             animation: "animation",
             textWaits: "the text waits for it",
             turnOver: "the picture turns over, as a card",
+            below: "the options side by side along the bottom of the stage",
+            buttonsStay: "once an option is picked, the buttons stay on screen while the pictures and sounds after it play",
             negation: "negation",
             memoryOrEnding: "memory or ending",
         },

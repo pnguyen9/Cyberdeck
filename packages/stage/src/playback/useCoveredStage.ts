@@ -1,5 +1,5 @@
-import { computed, onScopeDispose, shallowRef, watch, type ComputedRef, type Ref } from 'vue'
-import type { PlayerSnapshot, StageState } from '@cyberdeck/core'
+import { computed, onScopeDispose, shallowRef, watch, type ComputedRef } from 'vue'
+import type { StageState } from '@cyberdeck/core'
 import type { ScheduledTask, Scheduler } from '../ports/timers'
 
 /**
@@ -7,11 +7,11 @@ import type { ScheduledTask, Scheduler } from '../ports/timers'
  * what the story changes after `[fade out]` (a background, a tint, characters) appears only once the
  * screen is covered.
  */
-export function useCoveredStage(snapshot: Readonly<Ref<PlayerSnapshot>>, scheduler: Scheduler): ComputedRef<StageState> {
+export function useCoveredStage(shownStage: () => StageState, scheduler: Scheduler): ComputedRef<StageState> {
     const stageBeforeCover = shallowRef<StageState | null>(null)
     let uncovering: ScheduledTask | undefined
 
-    watch(() => snapshot.value.stage, (stage, before) => {
+    watch(shownStage, (stage, before) => {
         if (stage.cover === null) {
             uncovering?.cancel()
             stageBeforeCover.value = null
@@ -22,5 +22,5 @@ export function useCoveredStage(snapshot: Readonly<Ref<PlayerSnapshot>>, schedul
         }
     })
     onScopeDispose(() => uncovering?.cancel())
-    return computed(() => stageBeforeCover.value ?? snapshot.value.stage)
+    return computed(() => stageBeforeCover.value ?? shownStage())
 }

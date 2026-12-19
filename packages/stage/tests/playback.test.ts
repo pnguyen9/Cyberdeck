@@ -75,7 +75,7 @@ function play(lines: string[], options: PlayOptions = {}) {
     playback.decide(() => runtime.start(0))
     const pageText = () => playback.page.value?.text ?? null
 
-    return { playback, timers, held, refusals, picks, pageText }
+    return { runtime, playback, timers, held, refusals, picks, pageText }
 }
 
 describe('typing', () => {
@@ -310,6 +310,69 @@ describe('timed choices', () => {
         held.isPanelOpen.value = false
         await timers.pass(600)
         expect(picks).toHaveLength(1)
+    })
+})
+
+describe('buttons that stay', () => {
+    /** A menu that comes back after a pick with only staging on the way: a background, a wait, another. Rest leaves it. */
+    const TURN = [
+        'Ready.',
+        '[loop]',
+        '[choice: Action below, buttons stay]',
+        '> Strike = Strike',
+        '> Rest = Rest',
+        '[bg: forest]',
+        '[wait: 0.5]',
+        '[bg: dusk]',
+        '[if: Action is Rest]',
+        '[break]',
+        '[end]',
+        '[end]',
+        'Done.',
+    ]
+
+    /** The playback on the turn's menu, and a pick of one of its options by its text. */
+    function onTheMenu(lines: string[]) {
+        const played = play(lines, { textSpeed: 0 })
+
+        played.playback.advance()
+        const pick = (text: string) => {
+            played.playback.choose(played.playback.choice.value?.options.find(option => option.text === text)?.id ?? '')
+        }
+
+        return { ...played, pick }
+    }
+
+    it('keeps the choice, held, while the staging after the pick plays, each wait in turn', async () => {
+        const { runtime, playback, timers, pick } = onTheMenu(TURN)
+        const choiceId = playback.choice.value?.id
+        const stageBefore = playback.drawnStage.value
+
+        pick('Strike')
+        expect(playback.choice.value?.id).toBe(choiceId)
+        expect(playback.isChoiceHeld.value).toBe(true)
+        // The forest shows first, and the dusk only once the wait is over.
+        expect(playback.drawnStage.value).not.toBe(stageBefore)
+        expect(playback.drawnStage.value.backgroundId).not.toBe(runtime.snapshot.stage.backgroundId)
+        await timers.pass(499)
+        expect(playback.isChoiceHeld.value).toBe(true)
+        await timers.pass(1)
+        expect(playback.isChoiceHeld.value).toBe(false)
+        expect(playback.drawnStage.value).toBe(runtime.snapshot.stage)
+    })
+
+    it('holds nothing on the way to a page, nor for a choice without the words', () => {
+        const { playback, pick } = onTheMenu(TURN)
+
+        pick('Rest')
+        expect(playback.page.value?.text).toBe('Done.')
+        expect(playback.isChoiceHeld.value).toBe(false)
+
+        const plain = onTheMenu(TURN.map(line => line.replace(', buttons stay', '')))
+
+        plain.pick('Strike')
+        expect(plain.playback.choice.value).not.toBeNull()
+        expect(plain.playback.isChoiceHeld.value).toBe(false)
     })
 })
 

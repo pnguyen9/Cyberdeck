@@ -16,6 +16,8 @@ const props = defineProps<{
     scheduler: Scheduler
     /** The place of the option focused once the options take clicks: the one picked last, where the player asked for it. */
     selectedIndex?: number | null
+    /** `, buttons stay`: the options stay in view, dimmed, and take no press while the staging after the pick plays. */
+    isHeld?: boolean
 }>()
 const messages = useStageMessages()
 const emit = defineEmits<{ choose: [optionId: string] }>()
@@ -46,6 +48,7 @@ const choiceMenu = useChoiceMenu({
     focusOption: index => focusAndReveal(optionButtons.value?.[index]),
     choose: optionId => emit('choose', optionId),
     text: () => messages.value.player,
+    isHeld: () => props.isHeld,
 })
 const { isArmed, isCompact, columnsBelow, timeBarStyle, waitedOptionId, ariaLabelOf, choose } = choiceMenu
 
@@ -56,7 +59,14 @@ onMounted(choiceMenu.start)
     <div
         ref="menu"
         class="choice-menu"
-        :class="{ armed: isArmed, compact: isCompact, below: choice.below === true, 'more-above': moreAbove, 'more-below': moreBelow }"
+        :class="{
+            armed: isArmed,
+            held: isHeld,
+            compact: isCompact,
+            below: choice.below === true,
+            'more-above': moreAbove,
+            'more-below': moreBelow,
+        }"
         :style="choice.below === true ? { '--columns-below': columnsBelow } : undefined"
         role="menu"
         @scroll="measureScroll"
@@ -70,6 +80,7 @@ onMounted(choiceMenu.start)
             :class="{ waited: option.id === waitedOptionId }"
             role="menuitem"
             :aria-label="ariaLabelOf(option.id)"
+            :aria-disabled="isHeld ? 'true' : undefined"
             @click.stop="choose(option.id)"
         >
             <span
@@ -128,6 +139,15 @@ onMounted(choiceMenu.start)
   opacity: 1;
 }
 
+/*
+ * Held while the staging after a pick plays: dimmed, the focus kept where it was, so that the player sees where
+ * the next press goes. A disabled button would lose the focus.
+ */
+.armed.held .option {
+  opacity: 0.5;
+  cursor: default;
+}
+
 .compact {
   gap: 14px;
 }
@@ -176,7 +196,7 @@ onMounted(choiceMenu.start)
   mask-image: linear-gradient(transparent, black 80px, black calc(100% - 80px), transparent);
 }
 
-.armed .option:hover,
+.armed:not(.held) .option:hover,
 .armed .option:focus-visible {
   outline: none;
   border-color: #9eeaff;

@@ -1,5 +1,5 @@
 import type { StoredChoice } from '@cyberdeck/core'
-import { computed, onScopeDispose, readonly, ref, type ComputedRef, type Ref } from 'vue'
+import { computed, onScopeDispose, readonly, ref, watch, type ComputedRef, type Ref } from 'vue'
 import type { FocusStep } from '../app/useDialogFocus'
 import type { KeyPress } from '../input/usePlayerInput'
 import type { ScheduledTask, Scheduler } from '../ports/timers'
@@ -37,6 +37,11 @@ export interface ChoiceMenuDependencies {
     focusOption: (index: number) => void
     choose: (optionId: string) => void
     text: () => Messages['player']
+    /**
+     * `, buttons stay`: the choice came back while the staging after the pick still plays. Its options stay in
+     * view, and in focus, but take no press until it is over.
+     */
+    isHeld: () => boolean
 }
 
 export interface ChoiceMenu {
@@ -55,7 +60,7 @@ export interface ChoiceMenu {
     waitedOptionId: ComputedRef<string | null>
     /** The label a screen reader gives an option: the waited option's says it is taken when the time runs out; others have none. */
     ariaLabelOf: (optionId: string) => string | undefined
-    /** Picks an option once armed. */
+    /** Picks an option once armed, and while it is not held. */
     choose: (optionId: string) => void
     /**
      * Up and down arrows focus the options, and the first press enters the menu. Enter or Space then
@@ -65,7 +70,7 @@ export interface ChoiceMenu {
     pressKey: (press: KeyPress) => boolean
     /**
      * Starts the arming delay and listens to the page's keys, both stopped with the scope. Once armed,
-     * the selected option takes the focus, unless the arrows already moved it.
+     * and again once a hold is over, the selected option takes the focus, unless the arrows already moved it.
      */
     start: () => void
 }
@@ -104,14 +109,27 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
         return true
     }
 
-    function arm() {
-        isArmed.value = true
+    function focusSelected() {
         const selectedIndex = dependencies.selectedIndex()
 
         if (!hasMovedFocus && selectedIndex !== null) {
             dependencies.focusOption(selectedIndex)
         }
     }
+
+    function arm() {
+        isArmed.value = true
+        focusSelected()
+    }
+
+    // The option picked keeps the focus through a hold; one no longer offered after it leaves the selected place to take it.
+    watch(dependencies.isHeld, isHeld => {
+        if (isHeld) {
+            hasMovedFocus = false
+        } else if (isArmed.value) {
+            focusSelected()
+        }
+    })
 
     function start() {
         armingTimer = dependencies.scheduler.start(arm, ARMING_DELAY_MILLISECONDS)
@@ -140,7 +158,7 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
             return waited === undefined ? undefined : dependencies.text().takenWhenTimeRunsOut({ option: waited.text })
         },
         choose: optionId => {
-            if (isArmed.value) {
+            if (isArmed.value && !dependencies.isHeld()) {
                 dependencies.choose(optionId)
             }
         },

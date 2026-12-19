@@ -258,6 +258,10 @@ const choiceNode: NodeCheck<'choice'> = (fields, path) => {
     if (fields.below !== undefined) {
         choice.below = fields.below === true ? true : fail(`${path}.below`, 'true')
     }
+
+    if (fields.buttonsStay !== undefined) {
+        choice.buttonsStay = fields.buttonsStay === true ? true : fail(`${path}.buttonsStay`, 'true')
+    }
     return choice
 }
 

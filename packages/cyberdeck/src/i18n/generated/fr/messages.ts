@@ -491,7 +491,7 @@ export const messages: Messages = {
             clear: "un nouvel écran de texte plein écran",
         },
         controlDirectives: {
-            choice: "le joueur choisit une option ; ajoutez below après la décision, [choice: Coup below], pour ranger les options en bas de l’écran",
+            choice: "le joueur choisit une option ; ajoutez below après la décision, [choice: Coup below], pour ranger les options en bas de l’écran, et , buttons stay à la fin pour les garder à l’écran pendant la mise en scène qui suit un choix",
             if: "ce qui suit seulement si…",
             "else-if": "sinon, si…",
             "only-if": "sous un titre : le chapitre n’est joué que si…",
@@ -556,6 +556,8 @@ export const messages: Messages = {
             animation: "animation",
             textWaits: "le texte l’attend",
             turnOver: "l’image se retourne, comme une carte",
+            below: "les options côte à côte en bas de l’écran",
+            buttonsStay: "après un choix, les boutons restent à l’écran pendant les images et les sons qui suivent",
             negation: "négation",
             memoryOrEnding: "souvenir ou fin",
         },

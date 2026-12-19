@@ -102,6 +102,7 @@ function storeChoiceNode(node: ChoiceNode, id: string, storing: NodeStoring): St
         })),
         ...(node.timeLimitMs === undefined ? {} : { timeLimitMs: node.timeLimitMs }),
         ...(node.below === true ? { below: true as const } : {}),
+        ...(node.buttonsStay === true ? { buttonsStay: true as const } : {}),
     }
 }
 

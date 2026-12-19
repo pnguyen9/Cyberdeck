@@ -19,6 +19,7 @@ function choiceOf(count: number, fields: Partial<StoredChoice> = {}): StoredChoi
 /** A choice's menu over fake timers and a page whose listening is kept, with the focus steps and picks it asked for. */
 function menuOver(choice: StoredChoice, time: ChoiceTime | null = null, selectedIndex: number | null = null) {
     const timers = createFakeTimers()
+    const isHeld = ref(false)
     const shownChoice = ref(choice)
     const listening: PageInputs[] = []
     const focusSteps: FocusStep[] = []
@@ -39,9 +40,10 @@ function menuOver(choice: StoredChoice, time: ChoiceTime | null = null, selected
         focusOption: index => focusedIndexes.push(index),
         choose: optionId => chosen.push(optionId),
         text: () => messagesIn('en').player,
+        isHeld: () => isHeld.value,
     }))
 
-    return { timers, menu, shownChoice, listening, focusSteps, chosen, focusedIndexes }
+    return { timers, menu, shownChoice, isHeld, listening, focusSteps, chosen, focusedIndexes }
 }
 
 function key(code: string, fields: { isRepeat?: boolean; focus?: 'button' | 'other' } = {}) {
@@ -166,5 +168,38 @@ describe('the option selected as a choice appears', () => {
         expect(menu.pressKey(key('Enter', { isRepeat: true, focus: 'button' }))).toBe(true)
         expect(menu.pressKey(key('Space', { isRepeat: true, focus: 'button' }))).toBe(true)
         expect(menu.pressKey(key('Enter', { focus: 'button' }))).toBe(false)
+    })
+})
+
+describe('the options of a choice whose buttons stay, held', () => {
+    it('take no press while held, and the same press once the hold is over', async () => {
+        const { timers, menu, isHeld, chosen } = menuOver(choiceOf(2))
+
+        menu.start()
+        await timers.pass(ARMING_DELAY_MILLISECONDS)
+        isHeld.value = true
+        menu.choose('option-1')
+        expect(chosen).toEqual([])
+        isHeld.value = false
+        menu.choose('option-1')
+        expect(chosen).toEqual(['option-1'])
+    })
+
+    it('give the focus back to the selected place once the hold is over, unless the arrows moved it meanwhile', async () => {
+        const { timers, menu, isHeld, focusedIndexes } = menuOver(choiceOf(3), null, 2)
+
+        menu.start()
+        await timers.pass(ARMING_DELAY_MILLISECONDS)
+        isHeld.value = true
+        await timers.pass(0)
+        isHeld.value = false
+        await timers.pass(0)
+        expect(focusedIndexes).toEqual([2, 2])
+        isHeld.value = true
+        await timers.pass(0)
+        menu.pressKey(key('ArrowUp'))
+        isHeld.value = false
+        await timers.pass(0)
+        expect(focusedIndexes).toEqual([2, 2])
     })
 })

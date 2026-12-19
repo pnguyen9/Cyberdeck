@@ -278,6 +278,24 @@ function nextWord(candidates: readonly string[], detail: keyof TagDetails): Argu
     return argument => completingWord(argument, words(candidates, argument.details[detail]))
 }
 
+/**
+ * The decision first, which may close the tag. After it, `below`, and after a comma, `buttons stay`, which closes
+ * it: `[choice: Action below, buttons stay]`.
+ */
+function choiceCompletion(argument: TagArgument): Completion | null {
+    const decisions = closingName(vocabulary => vocabulary.decisions.map(decision => decision.name), 'decision')(argument)
+    const { previousWords, details } = argument
+
+    if (decisions !== null || previousWords.length === 0) {
+        return decisions
+    }
+
+    if (previousWords.at(-1)?.endsWith(',') === true) {
+        return completingWord(argument, closing(['buttons stay'], details.buttonsStay))
+    }
+    return previousWords.some(word => word.toLowerCase() === 'below') ? null : completingWord(argument, words(['below'], details.below))
+}
+
 /** The counter comes first. After its maximum come where the bar stands and how it looks. There is nothing to suggest in the label. */
 function gaugeCompletion(argument: TagArgument): Completion | null {
     const { text, details, vocabulary } = argument
@@ -418,7 +436,7 @@ const ARGUMENT_COMPLETERS = new Map<string, ArgumentCompleter>([
     ['play', closingName(vocabulary => vocabulary.scenes, 'scene')],
     ['remember', closingName(vocabulary => vocabulary.memories, 'memory')],
     ['forget', closingName(vocabulary => vocabulary.memories, 'memory')],
-    ['choice', closingName(vocabulary => vocabulary.decisions.map(decision => decision.name), 'decision')],
+    ['choice', choiceCompletion],
     ['add', argument => completingArgument(argument, words(argument.vocabulary.counters, argument.details.counter))],
     ['gauge', gaugeCompletion],
     ['shown', shownCompletion],

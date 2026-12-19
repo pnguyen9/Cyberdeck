@@ -320,14 +320,33 @@ function readGaugeLooks(written: string): { place: GaugePlace; color: GaugeColor
 }
 
 /**
+ * `, buttons stay` at the end of a choice: its buttons stay on screen while the staging after a pick plays. The
+ * comma may reach here as a space, as the tag's words are joined.
+ */
+const BUTTONS_STAY = /(?:,\s*|\s+)buttons\s+stay\s*$/i
+
+/**
  * `Answer 10s below` → the decision, the time to pick in milliseconds, and whether the options sit
  * side by side along the bottom of the stage. Without `below`, they sit in a column over its middle.
  * The time and `below` may come in either order, and each may be left out. A decision whose own name
- * ends in `below`, as `isDecision` knows it, keeps that word in its name.
+ * ends in `below`, as `isDecision` knows it, keeps that word in its name. `, buttons stay` comes last.
  */
 export function readChoiceHeading(
-    text: string,
+    written: string,
     isDecision: (name: string) => boolean = () => false,
+): { decision: string; timeLimitMs: number | null; below: boolean; buttonsStay?: true } {
+    const buttonsStay = BUTTONS_STAY.exec(written)
+
+    return {
+        ...readDecisionAndLayout(buttonsStay === null ? written : written.slice(0, buttonsStay.index), isDecision),
+        ...(buttonsStay === null ? {} : { buttonsStay: true as const }),
+    }
+}
+
+/** The decision, the time and `below` of a choice's heading, `, buttons stay` taken off. */
+function readDecisionAndLayout(
+    text: string,
+    isDecision: (name: string) => boolean,
 ): { decision: string; timeLimitMs: number | null; below: boolean } {
     const withoutBelow = (written: string) => /^(.*\S)\s+below$/i.exec(written)?.[1] ?? null
     const withoutTime = (written: string) => {

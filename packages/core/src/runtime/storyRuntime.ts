@@ -6,7 +6,18 @@ import { scaleOf } from '../format/counterNumbers'
 import { isRightCode } from '../format/codes'
 import { valuesReader, type HeldValues } from './storyValues'
 import { chaptersInOrder, scenesOf, type PlayableStory } from './playableStory'
-import { applyStageCommand, createStageContext, EMPTY_STAGE, showPage, withGauge, type StageContext, type StageState } from './stageState'
+import {
+    applyStageCommand,
+    createStageContext,
+    EMPTY_STAGE,
+    showPage,
+    waitMillisecondsOf,
+    withGauge,
+    type StageContext,
+    type StageState,
+} from './stageState'
+import { CUE_TYPES, type Cue } from './cues'
+import { StagingRecorder, type StagingPart } from './heldStaging'
 import { withoutEntry } from '../shared/omit'
 import type { Frame } from './frames'
 import { resumedSnapshot, resumePointOf, runtimeStateOf, type RestoreOutcome, type RuntimeState } from './runtimeState'
@@ -27,10 +38,7 @@ export type HeldChange =
     | { type: 'name'; askedNameId: string; name: string }
     | ProfileChange
 
-/** An effect played once as it is reached, leaving nothing on stage. */
-export type Cue = Extract<StageCommand, { type: 'sound' | 'voice' | 'video' | 'shake' | 'flash' }>
-
-const CUE_TYPES: ReadonlySet<StageCommand['type']> = new Set(['sound', 'voice', 'video', 'shake', 'flash'])
+export type { Cue } from './cues'
 
 const START_SNAPSHOT: PlayerSnapshot = {
     step: { type: 'end', endingId: null },
@@ -82,6 +90,10 @@ export class StoryRuntime {
      * a stop already played.
      */
     private queuedCues: Cue[] = []
+    /** The staging tags played with no text since the story last moved on. */
+    private readonly staging = new StagingRecorder()
+    /** What is left to play of the staging a choice whose buttons stay held back: see `playStagingPart`. */
+    private heldStaging: StagingPart[] = []
     private isReplaying = false
     private appliedInlineCommandCount = 0
     /** The tags before the page's text written after a `[wait]`: they play once the wait is over. */
@@ -212,6 +224,7 @@ export class StoryRuntime {
     start(seed: number) {
         this.isReplaying = false
         this.queuedCues = []
+        this.heldStaging = []
         this.chapterIndex = -1
         this.frames = []
         this.history.clear()
@@ -231,6 +244,7 @@ export class StoryRuntime {
     restoreState(state: RuntimeState): RestoreOutcome {
         this.isReplaying = true
         this.queuedCues = []
+        this.heldStaging = []
         this.history.clear()
         const point = resumePointOf(state.page, this.chapters, this.scenes)
 
@@ -273,6 +287,7 @@ export class StoryRuntime {
         }
         this.isReplaying = true
         this.queuedCues = []
+        this.heldStaging = []
         const previousStop = this.history.back()
 
         if (previousStop !== undefined) {
@@ -332,6 +347,21 @@ export class StoryRuntime {
 
         this.queuedCues = []
         return cues
+    }
+
+    /**
+     * The next part of the staging held back when a choice whose buttons stay came back: its cues are queued for
+     * `takeCues`, and the part says the stage to draw and how long it holds. Null once all of it has played, or
+     * when nothing was held back.
+     */
+    playStagingPart(): { stage: StageState; holdMs: number } | null {
+        const part = this.heldStaging.shift()
+
+        if (part === undefined) {
+            return null
+        }
+        this.queuedCues.push(...part.cues)
+        return { stage: part.stage, holdMs: part.holdMs }
     }
 
     /**
@@ -478,10 +508,30 @@ export class StoryRuntime {
             choices: [...decided.choices, { choiceId: step.choice.id, optionId: option.id }],
         }
         this.playUntilStop()
+        this.holdStagingBack(step.choice.id)
+    }
+
+    /**
+     * Back at the same choice, its buttons staying: the staging played on the way is held back, its parts for
+     * `playStagingPart` to play one after another, their cues with them. Anywhere else, it has all played at once.
+     */
+    private holdStagingBack(choiceId: string) {
+        const step = this.currentSnapshot.step
+        const parts = this.staging.take(this.currentSnapshot.stage)
+
+        if (step.type !== 'choice' || step.choice.id !== choiceId || step.choice.buttonsStay !== true || !parts.some(part => part.holdMs > 0)) {
+            return
+        }
+        const heldCues = new Set(parts.flatMap(part => part.cues))
+
+        this.queuedCues = this.queuedCues.filter(cue => !heldCues.has(cue))
+        this.heldStaging = parts
     }
 
     private playUntilStop() {
         this.readClock()
+        this.heldStaging = []
+        this.staging.take(this.currentSnapshot.stage)
 
         for (let silentNodeCount = 0; silentNodeCount < MAXIMUM_SILENT_NODES; silentNodeCount++) {
             const node = this.nextNode()
@@ -561,7 +611,7 @@ export class StoryRuntime {
                 this.showPageNode(node)
                 return true
             case 'stage':
-                node.commands.forEach(command => this.applyToStage(command))
+                node.commands.forEach(command => { this.playStaging(command) })
                 return false
             case 'gauge': {
                 const stage = withGauge(this.currentSnapshot.stage, node)
@@ -616,6 +666,17 @@ export class StoryRuntime {
 
     private holds(condition: StoredCondition): boolean {
         return this.values.holds(this.currentSnapshot, condition)
+    }
+
+    /** A staging tag played with no text: applied, and noted with the cues it queued and how long it holds. */
+    private playStaging(command: StageCommand) {
+        const stageBefore = this.currentSnapshot.stage
+        const cueCount = this.queuedCues.length
+
+        this.applyToStage(command)
+        const holdMs = waitMillisecondsOf(command, this.stageContext, stageBefore)
+
+        this.staging.played(command, this.currentSnapshot.stage, this.queuedCues.slice(cueCount), holdMs)
     }
 
     private applyToStage(written: StageCommand) {

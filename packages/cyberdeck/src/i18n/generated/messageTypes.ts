@@ -1074,6 +1074,10 @@ export interface Messages {
             readonly textWaits: string
             /** Beside a suggestion that is a turn over. */
             readonly turnOver: string
+            /** Beside the suggestion below, in a choice. */
+            readonly below: string
+            /** Beside the suggestion buttons stay, in a choice. */
+            readonly buttonsStay: string
             /** Beside a suggestion that is a negation. */
             readonly negation: string
             /** Beside a suggestion that is a memory or ending. */

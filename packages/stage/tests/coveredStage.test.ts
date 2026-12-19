@@ -18,7 +18,7 @@ function snapshotOf(stage: StageState): PlayerSnapshot {
 function coveredStageFrom(stage: StageState) {
     const timers = createFakeTimers()
     const snapshot = shallowRef(snapshotOf(stage))
-    const drawnStage = inScope(() => useCoveredStage(snapshot, timers.scheduler))
+    const drawnStage = inScope(() => useCoveredStage(() => snapshot.value.stage, timers.scheduler))
 
     /** The story moves on to `next`, and the watchers run. */
     async function moveTo(next: StageState) {
