@@ -264,6 +264,7 @@ export function usePlayerGame(
         isHeld: () => playback.isChoiceHeld.value,
         isInColumns: row => row === 'party' && partyPlace(snapshot.value.stage, isViewFramed.value) === 'beside',
         choose: chooseOption,
+        focusCard: key => (playback.choice.value?.onCards === 'party' ? parts.partyRow() : parts.foesRow())?.focusCard(key),
         scheduler,
     })
 

@@ -1196,7 +1196,7 @@ Gauges, flashes, frames and overlays take `on Rat A`, and a shake `[shake: Rat A
 
 ### Picking a target
 
-A choice `on foes`, or `on party` for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a red rectangle from card to card, and Enter or a click picks one. An option marked `[cancel]` backs out:
+A choice `on foes`, or `on party` for a healer, is picked on the cards themselves: each option names a card by its text, the arrows move a red rectangle from card to card, and Enter or a click picks one. The cards take the keyboard focus as one stop: Tab goes on to the button backing out, Shift+Tab back to the cards. An option marked `[cancel]` backs out:
 
 ```text
 [loop]
@@ -1217,7 +1217,7 @@ A choice `on foes`, or `on party` for a healer, is picked on the cards themselve
 [end]
 ```
 
-It shows as a small button apart, which Escape, the right button and a two-finger tap press too, in game mode as well; a name such as Other move tells it from the menu’s own Back. The loop comes round to the moves, which open on Strike, the option picked there. An option naming a foe taken away is not offered.
+It shows as a small button apart, which Escape, the right button and a two-finger tap press too, in game mode as well (with the keys shown on the buttons, it shows <kbd>Esc</kbd>); a name such as Other move tells it from the menu’s own Back. The loop comes round to the moves, which open on Strike, the option picked there. An option naming a foe taken away is not offered.
 
 ![A fight in the Candlewick Undercroft: the wax moth’s card over the view, a red rectangle around the moth, Wren’s card in a gold frame, and the Other move button under the view.](images/target.png)
 

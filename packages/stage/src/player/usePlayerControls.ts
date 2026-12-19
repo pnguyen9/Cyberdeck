@@ -171,6 +171,7 @@ export function usePlayerControls(
         },
         targets: {
             isShown: () => game.cardTargets.targets.value.length > 0,
+            hasFocus: () => game.cardTargets.hasFocus.value,
             move: game.cardTargets.move,
             pick: game.cardTargets.pick,
         },

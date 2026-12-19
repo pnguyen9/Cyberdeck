@@ -12,13 +12,23 @@ export interface CardTarget extends CardIdentity {
     place: number
 }
 
-/** What a row of cards shows of the targets: the keys of the cards offered, and the one highlighted. None outside its choice. */
+/**
+ * What a row of cards shows of the targets: the keys of the cards offered, the one the arrows stand on, which takes the
+ * focus when Tab comes back to the cards, and whether its highlight shows. None outside its choice.
+ */
 export interface RowTargets {
     keys: readonly string[]
     highlightedKey: string | null
+    isHighlightShown: boolean
 }
 
-const NO_TARGETS: RowTargets = { keys: [], highlightedKey: null }
+const NO_TARGETS: RowTargets = { keys: [], highlightedKey: null, isHighlightShown: false }
+
+/**
+ * Where the keyboard focus stands at a choice on cards: on one of its cards, away on another button (the one backing
+ * out, the menu), or nowhere, the page itself having it.
+ */
+type TargetsFocus = 'cards' | 'away' | 'none'
 
 export interface CardTargetsDependencies {
     /** The choice shown, null at any other stop. */
@@ -35,6 +45,8 @@ export interface CardTargetsDependencies {
      */
     isInColumns: (row: CardRow) => boolean
     choose: (optionId: string) => void
+    /** Gives the keyboard focus to a card offered, by its key. */
+    focusCard: (key: string) => void
     scheduler: Scheduler
 }
 
@@ -45,22 +57,32 @@ export interface CardTargets {
     targets: ComputedRef<readonly CardTarget[]>
     /** The card the arrows stand on, which Enter picks: its `cardKey`. */
     highlightedKey: ComputedRef<string | null>
+    /** Whether a card offered has the keyboard focus, where the arrows move it from card to card. */
+    hasFocus: ComputedRef<boolean>
     /** What each row shows of the targets. */
     rowTargets: ComputedRef<Readonly<Record<CardRow, RowTargets>>>
-    /** The character of the foe highlighted, whose picture on the stage shows the target too. Null when targeting the party. */
+    /**
+     * The character of the foe highlighted, whose picture on the stage shows the target too. Null when targeting the
+     * party, and while the focus is away on another button.
+     */
     targetedCharacterId: ComputedRef<string | null>
     /** Whether the cards take picks yet: as options do, they wait a moment after appearing. */
     isArmed: Readonly<Ref<boolean>>
     /**
      * Moves the highlight to the next card that way: along a line of cards, left or up to the one before and right or
      * down to the one after, around from one end to the other; in two columns, up and down within the column, around
-     * from its last card to its first, and left or right to the nearest card of the other column.
+     * from its last card to its first, and left or right to the nearest card of the other column. The card reached takes
+     * the focus.
      */
     move: (direction: TargetDirection) => void
     /** Picks the card highlighted. */
     pick: () => void
     /** Picks a card clicked or tapped, by its key. */
     pickCard: (key: string) => void
+    /** A card took the keyboard focus. */
+    noteFocus: () => void
+    /** A card lost the keyboard focus: `isToElement`, to another element (Tab to a button), else to the page itself. */
+    noteBlur: (isToElement: boolean) => void
 }
 
 /** Along a line of cards, left and up go to the card before, right and down to the card after. */
@@ -94,7 +116,9 @@ export function columnMove(targets: readonly CardTarget[], index: number, direct
 /**
  * A choice picked on the cards of the party's or the foes' row: the arrows move a highlight from card to card, Enter
  * or a click picks one, which picks the option naming it. The highlight starts on the option the choice opens on, as
- * the remembered option or backing out puts it, else on the first card.
+ * the remembered option or backing out puts it, else on the first card. The cards are one stop of the keyboard focus,
+ * which their highlighted card takes as they start to take picks: Tab leaves them for the button backing out, which
+ * hides the highlight, and Shift+Tab comes back to them.
  */
 export function useCardTargets(dependencies: CardTargetsDependencies): CardTargets {
     const row = computed(() => dependencies.choice()?.onCards ?? null)
@@ -113,7 +137,8 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
         })
     })
     const highlightedIndex = ref(0)
-    const { isArmed, rearm, disarm } = useArming(dependencies.scheduler)
+    const focus = ref<TargetsFocus>('none')
+    const { isArmed, rearm, disarm } = useArming(dependencies.scheduler, focusHighlighted)
 
     function startingIndex(choice: StoredChoice): number {
         const selected = dependencies.selectedIndex(choice)
@@ -128,6 +153,7 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
             return
         }
         highlightedIndex.value = startingIndex(choice)
+        focus.value = 'none'
         rearm()
     }, { immediate: true })
 
@@ -140,17 +166,25 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
     }
 
     const highlightedKey = computed(() => highlighted.value?.key ?? null)
+    const isHighlightShown = computed(() => focus.value !== 'away')
+
+    function focusHighlighted() {
+        if (highlightedKey.value !== null) {
+            dependencies.focusCard(highlightedKey.value)
+        }
+    }
 
     return {
         row,
         targets,
         highlightedKey,
+        hasFocus: computed(() => focus.value === 'cards'),
         rowTargets: computed(() => {
-            const shown = { keys: targets.value.map(target => target.key), highlightedKey: highlightedKey.value }
+            const shown = { keys: targets.value.map(target => target.key), highlightedKey: highlightedKey.value, isHighlightShown: isHighlightShown.value }
 
             return { party: row.value === 'party' ? shown : NO_TARGETS, foes: row.value === 'foes' ? shown : NO_TARGETS }
         }),
-        targetedCharacterId: computed(() => row.value === 'foes' ? (highlighted.value?.characterId ?? null) : null),
+        targetedCharacterId: computed(() => row.value === 'foes' && isHighlightShown.value ? (highlighted.value?.characterId ?? null) : null),
         isArmed,
         move: direction => {
             const count = targets.value.length
@@ -162,8 +196,15 @@ export function useCardTargets(dependencies: CardTargetsDependencies): CardTarge
             highlightedIndex.value = row.value !== null && dependencies.isInColumns(row.value)
                 ? columnMove(targets.value, index, direction)
                 : wrappedIndex(index, LINE_STEPS[direction], count)
+            focusHighlighted()
         },
         pick: () => choose(highlighted.value),
         pickCard: key => choose(targets.value.find(target => target.key === key)),
+        noteFocus: () => {
+            focus.value = 'cards'
+        },
+        noteBlur: isToElement => {
+            focus.value = isToElement ? 'away' : 'none'
+        },
     }
 }

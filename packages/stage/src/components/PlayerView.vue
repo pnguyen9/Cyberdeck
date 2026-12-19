@@ -224,13 +224,15 @@ const {
                 :heading="placeHeading"
             />
             <ChoiceMenu
-                v-if="choice !== null"
+                v-if="choice !== null && choice.onCards === undefined"
                 :key="choice.id"
                 :choice="choice"
                 :time="choiceTime"
                 :scheduler="scheduler"
                 :selected-index="selectedOptionIndex"
                 :is-held="isChoiceHeld"
+                :bindings="bindings"
+                :shows-keys="settings.showKeys"
                 @choose="controls.chooseOption"
             />
             <GridMenu
@@ -272,6 +274,21 @@ const {
                 :targets="rowTargets"
                 :foes-announcement="foesAnnouncement"
                 @pick="game.cardTargets.pickCard"
+                @focus="game.cardTargets.noteFocus"
+                @blur="game.cardTargets.noteBlur"
+            />
+            <!-- A choice picked on cards comes after them, so that Tab goes from the cards to its button backing out, Shift+Tab back. -->
+            <ChoiceMenu
+                v-if="choice !== null && choice.onCards !== undefined"
+                :key="choice.id"
+                :choice="choice"
+                :time="choiceTime"
+                :scheduler="scheduler"
+                :selected-index="selectedOptionIndex"
+                :is-held="isChoiceHeld"
+                :bindings="bindings"
+                :shows-keys="settings.showKeys"
+                @choose="controls.chooseOption"
             />
             <StreetView
                 v-if="isStreetShown"

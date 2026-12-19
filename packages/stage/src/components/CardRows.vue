@@ -22,7 +22,8 @@ const props = defineProps<{
     /** The foes present, for screen readers. */
     foesAnnouncement: string
 }>()
-const emit = defineEmits<{ pick: [key: string] }>()
+/** `focus` and `blur`: a card offered took or lost the keyboard focus, `blur` saying whether to another element. */
+const emit = defineEmits<{ pick: [key: string]; focus: []; blur: [isToElement: boolean] }>()
 const messages = useStageMessages()
 const partyRow = useTemplateRef<InstanceType<typeof PartyRow>>('partyRow')
 const leftColumn = useTemplateRef<InstanceType<typeof PartyRow>>('leftColumn')
@@ -38,6 +39,11 @@ const partyCards = {
         }
     },
     element: () => partyRow.value?.element(),
+    focusCard(key: string) {
+        for (const row of [partyRow.value, leftColumn.value, rightColumn.value]) {
+            row?.focusCard(key)
+        }
+    },
 }
 
 defineExpose({
@@ -58,8 +64,11 @@ defineExpose({
             :backs="columns.backs.left"
             :target-keys="targets.party.keys"
             :highlighted-key="targets.party.highlightedKey"
+            :is-highlight-shown="targets.party.isHighlightShown"
             :targets-label="messages.player.targetCards"
             @pick="emit('pick', $event)"
+            @focus="emit('focus')"
+            @blur="emit('blur', $event)"
         />
         <PartyRow
             ref="rightColumn"
@@ -69,8 +78,11 @@ defineExpose({
             :backs="columns.backs.right"
             :target-keys="targets.party.keys"
             :highlighted-key="targets.party.highlightedKey"
+            :is-highlight-shown="targets.party.isHighlightShown"
             :targets-label="messages.player.targetCards"
             @pick="emit('pick', $event)"
+            @focus="emit('focus')"
+            @blur="emit('blur', $event)"
         />
     </template>
     <PartyRow
@@ -80,8 +92,11 @@ defineExpose({
         :place="partyPlace"
         :target-keys="targets.party.keys"
         :highlighted-key="targets.party.highlightedKey"
+        :is-highlight-shown="targets.party.isHighlightShown"
         :targets-label="messages.player.targetCards"
         @pick="emit('pick', $event)"
+        @focus="emit('focus')"
+        @blur="emit('blur', $event)"
     />
     <PartyRow
         v-if="foes.length > 0"
@@ -92,8 +107,11 @@ defineExpose({
         :above="partyAbove"
         :target-keys="targets.foes.keys"
         :highlighted-key="targets.foes.highlightedKey"
+        :is-highlight-shown="targets.foes.isHighlightShown"
         :targets-label="messages.player.targetCards"
         :announcement="foesAnnouncement"
         @pick="emit('pick', $event)"
+        @focus="emit('focus')"
+        @blur="emit('blur', $event)"
     />
 </template>

@@ -18,7 +18,7 @@ const LISTENING_SINCE = 1000
 function playerInput(
     shown: Partial<Record<keyof PlayerInputState, boolean>> = {},
     isWalking = false,
-    place: { hasMenu?: boolean; hasTargets?: boolean; isOnStreet?: boolean } = {},
+    place: { hasMenu?: boolean; hasTargets?: boolean; areTargetsFocused?: boolean; isOnStreet?: boolean } = {},
 ) {
     const flags: Record<keyof PlayerInputState, boolean> = {
         isConfirmingNewGame: false,
@@ -92,6 +92,7 @@ function playerInput(
         },
         targets: {
             isShown: () => place.hasTargets === true,
+            hasFocus: () => place.areTargetsFocused === true,
             move: direction => given.push(`move:${direction}`),
             pick: record('pick'),
         },
@@ -435,6 +436,20 @@ describe('choices that back out, cards to pick and a walk\'s menu', () => {
         input.pressKey(key('Enter', { isRepeat: true }))
         expect(input.pressKey(key('Enter', { focus: 'button' }))).toBe(false)
         expect(actions()).toEqual(['move:left', 'move:down', 'pick'])
+    })
+
+    it('moves over the cards from a focused card, and takes the arrows from another button without moving or going back', () => {
+        const fromCards = playerInput({}, false, { hasTargets: true, areTargetsFocused: true })
+
+        expect(fromCards.input.pressKey(key('ArrowRight', { focus: 'button' }))).toBe(true)
+        expect(fromCards.input.pressKey(key('Enter', { focus: 'button' }))).toBe(false)
+        expect(fromCards.actions()).toEqual(['move:right'])
+
+        const fromCancel = playerInput({}, false, { hasTargets: true })
+
+        expect(fromCancel.input.pressKey(key('ArrowLeft', { focus: 'button' }))).toBe(true)
+        expect(fromCancel.input.pressKey(key('ArrowRight', { focus: 'button' }))).toBe(true)
+        expect(fromCancel.actions()).toEqual([])
     })
 
     it('goes into a street\'s building with Enter alone, once per press, a focused button keeping its Enter', () => {
