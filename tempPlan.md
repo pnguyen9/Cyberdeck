@@ -1734,6 +1734,10 @@ maintainer's answers:
   a walk, a lock or a fight can be, each idea short and on its own, like the rest of the guide; no step-by-step
   course building up a game. The Candlewick Undercroft sample is the worked example authors can open and copy.
 
+- **The sample's tone** (decided 2026-12-19): a plain SNES-era RPG, earnest and adventurous. Not Knee-Deep's goofy
+  tabletop humour, not grimdark: clear stakes, a few warm character moments, monsters that are threats rather than
+  jokes, short lines that move the game on.
+
 Order: the design's tasks 1 (buttons that stay), then 3 → 13 one after the other, each committed and checked before
 the next (task 2 done as "Remember the option I picked").
 
