@@ -27,7 +27,7 @@ export interface WalkDependencies {
     move: (command: WalkCommand) => WalkOutcome | null
     /** Plays the walk's menu scene, `[walk: …, menu Camp]`, through the runtime. */
     openMenu: () => void
-    /** Plays the sound of what a move did in a dungeon: its own, or the engine's. */
+    /** Plays the dungeon's own sound for what a move did, if it gives one: a walk is silent by default. */
     hear: (outcome: WalkOutcome, dungeon: StoredDungeon) => void
     /** The files the views are drawn from. */
     pictures: WalkPictures

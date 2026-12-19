@@ -11,8 +11,8 @@ export interface AudioEvents {
     onRefused: () => void
 }
 
-/** The short sounds the engine makes itself, with no file: a footstep, a bump into a wall, a door opening. */
-export type MadeSound = 'step' | 'bump' | 'door'
+/** The short sounds the engine makes itself, with no file: a door opening, as a street's building is entered. */
+export type MadeSound = 'door'
 
 /** Sounds and speech: the browser's in the player, a record of what was asked in tests. */
 export interface AudioPort {

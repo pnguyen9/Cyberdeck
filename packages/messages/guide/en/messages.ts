@@ -422,7 +422,7 @@ export const messages: Messages = {
         walking: {
             heading: "Walking it",
             walkStops: "<code>[walk]</code> puts the party on a square, facing a way, and the story waits there while the player walks. A dungeon is a game, so play it in <code>[game mode]</code>: walking back is a step like any other, never an undo. Once the party takes a way out, the story goes on after the walk:",
-            movesPlayer: "The player sees a framed view of what lies ahead above the message box, and moves with the buttons beside it, the arrow keys or swipes: a step forward or back, a quarter turn left or right. Steps, bumps into walls and doors opening each have their sound; <code>[step sound: footstep]</code>, <code>[bump sound: thud]</code> and <code>[door sound: creak]</code> under the dungeon play your own instead. <code>[walk: Crypt]</code> alone brings the party back where it left, facing as it was.",
+            movesPlayer: "The player sees a framed view of what lies ahead above the message box, and moves with the buttons beside it, the arrow keys or swipes: a step forward or back, a quarter turn left or right. A walk is silent: <code>[step sound: footstep]</code>, <code>[bump sound: thud]</code> and <code>[door sound: creak]</code> under the dungeon give steps, bumps into walls and doors opening a sound of yours. <code>[walk: Crypt]</code> alone brings the party back where it left, facing as it was.",
         },
         squares: {
             heading: "What a square holds",

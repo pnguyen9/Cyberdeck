@@ -539,7 +539,7 @@ export const messages: Messages = {
             walk: "fait entrer le groupe dans un donjon jusqu’à ce qu’il en sorte par une sortie : Souterrain from S facing north, ou Souterrain seul pour reprendre",
             view: "une image dessinée pour ce que le groupe voit depuis une case d’un donjon, tourné d’un côté : Souterrain 4,2 facing north = porte-cave",
             "every-step": "ce que fait chaque pas en avant ou en arrière dans le donjon au-dessus : add Pas, set Danger = random 1 20, play Monstre errant, only if Danger is 1",
-            "step-sound": "le son de chaque pas dans le donjon au-dessus, à la place de celui du moteur : pas",
+            "step-sound": "le son de chaque pas dans le donjon au-dessus, silencieux sans lui : pas",
             "bump-sound": "le son d’un choc contre un mur ou une porte fermée à clé dans le donjon au-dessus : choc",
             "door-sound": "le son d’une porte qui s’ouvre dans le donjon au-dessus : grincement",
             "stop-walking": "dans une scène jouée par une exploration : l’exploration s’arrête à la fin de la scène, la décision du donjon prenant cette valeur : Fui",

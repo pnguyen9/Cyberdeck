@@ -253,12 +253,13 @@ describe('what the party sees along its lane', () => {
 })
 
 describe('the sounds of a walk', () => {
-    it('plays the dungeon’s own sound for a moment it gives one, the engine’s otherwise, and nothing for a turn', () => {
-        const dungeon = { sounds: { step: 'footstep' } }
+    it('plays the dungeon’s own sound for a moment it gives one, and nothing otherwise or for a turn', () => {
+        const dungeon = { sounds: { step: 'footstep', door: 'creak' } }
 
-        expect(walkSound('stepped', dungeon)).toEqual({ soundId: 'footstep' })
-        expect(walkSound('locked', dungeon)).toEqual({ made: 'bump' })
-        expect(walkSound('opened', {})).toEqual({ made: 'door' })
+        expect(walkSound('stepped', dungeon)).toBe('footstep')
+        expect(walkSound('opened', dungeon)).toBe('creak')
+        expect(walkSound('locked', dungeon)).toBeNull()
+        expect(walkSound('opened', {})).toBeNull()
         expect(walkSound('turned', dungeon)).toBeNull()
     })
 

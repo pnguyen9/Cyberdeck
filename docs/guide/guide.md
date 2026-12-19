@@ -909,7 +909,7 @@ You climb out into the cold night air.
 [end]
 ```
 
-The player sees a framed view of what lies ahead above the message box, and moves with the buttons beside it, the arrow keys or swipes: a step forward or back, a quarter turn left or right. Steps, bumps into walls and doors opening each have their sound; `[step sound: footstep]`, `[bump sound: thud]` and `[door sound: creak]` under the dungeon play your own instead. `[walk: Crypt]` alone brings the party back where it left, facing as it was.
+The player sees a framed view of what lies ahead above the message box, and moves with the buttons beside it, the arrow keys or swipes: a step forward or back, a quarter turn left or right. A walk is silent: `[step sound: footstep]`, `[bump sound: thud]` and `[door sound: creak]` under the dungeon give steps, bumps into walls and doors opening a sound of yours. `[walk: Crypt]` alone brings the party back where it left, facing as it was.
 
 ### What a square holds
 

@@ -1,9 +1,7 @@
 import type { MadeSound } from '../player/audioPort'
 
-/** How each of the engine's own sounds is made: a burst of noise through a low filter, its pitch, length and loudness. */
+/** How each of the engine's own sounds is made: a burst of noise through a band filter, its pitch, length and loudness. */
 const SOUND_SHAPES: Readonly<Record<MadeSound, { frequency: number; seconds: number; gain: number }>> = {
-    step: { frequency: 420, seconds: 0.09, gain: 0.5 },
-    bump: { frequency: 140, seconds: 0.16, gain: 0.9 },
     door: { frequency: 900, seconds: 0.32, gain: 0.35 },
 }
 
@@ -25,7 +23,7 @@ export function createMadeSounds(): (sound: MadeSound, volume: number) => void {
         const samples = buffer.getChannelData(0)
 
         for (let frame = 0; frame < frames; frame++) {
-            // Noise fading out as it goes: a scuff, a thud or a creak once filtered.
+            // Noise fading out as it goes: a creak once filtered.
             samples[frame] = (Math.random() * 2 - 1) * (1 - frame / frames) ** 2
         }
         const source = context.createBufferSource()
@@ -33,7 +31,7 @@ export function createMadeSounds(): (sound: MadeSound, volume: number) => void {
         const gain = context.createGain()
 
         source.buffer = buffer
-        filter.type = sound === 'door' ? 'bandpass' : 'lowpass'
+        filter.type = 'bandpass'
         filter.frequency.value = shape.frequency
         gain.gain.value = shape.gain * volume
         source.connect(filter).connect(gain).connect(context.destination)

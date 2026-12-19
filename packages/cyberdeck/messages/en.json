@@ -996,7 +996,7 @@
     "@tagText.controlDirectives.every-step": "What [every step] does, beside it in the suggestions.",
     "tagText.controlDirectives.every-step": "what each step forward or back does in the dungeon above: add Steps, set Danger = random 1 20, play Wandering foe, only if Danger is 1",
     "@tagText.controlDirectives.step-sound": "What [step sound] does, beside it in the suggestions.",
-    "tagText.controlDirectives.step-sound": "the sound of each step in the dungeon above, in place of the engine’s own: footstep",
+    "tagText.controlDirectives.step-sound": "the sound of each step in the dungeon above, silent unless given: footstep",
     "@tagText.controlDirectives.bump-sound": "What [bump sound] does, beside it in the suggestions.",
     "tagText.controlDirectives.bump-sound": "the sound of a bump into a wall or a locked door in the dungeon above: thud",
     "@tagText.controlDirectives.door-sound": "What [door sound] does, beside it in the suggestions.",

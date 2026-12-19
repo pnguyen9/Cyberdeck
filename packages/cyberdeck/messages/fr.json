@@ -489,7 +489,7 @@
     "tagText.controlDirectives.walk": "fait entrer le groupe dans un donjon jusqu’à ce qu’il en sorte par une sortie\u00a0: Souterrain from S facing north, ou Souterrain seul pour reprendre",
     "tagText.controlDirectives.view": "une image dessinée pour ce que le groupe voit depuis une case d’un donjon, tourné d’un côté\u00a0: Souterrain 4,2 facing north = porte-cave",
     "tagText.controlDirectives.every-step": "ce que fait chaque pas en avant ou en arrière dans le donjon au-dessus\u00a0: add Pas, set Danger = random 1 20, play Monstre errant, only if Danger is 1",
-    "tagText.controlDirectives.step-sound": "le son de chaque pas dans le donjon au-dessus, à la place de celui du moteur\u00a0: pas",
+    "tagText.controlDirectives.step-sound": "le son de chaque pas dans le donjon au-dessus, silencieux sans lui\u00a0: pas",
     "tagText.controlDirectives.bump-sound": "le son d’un choc contre un mur ou une porte fermée à clé dans le donjon au-dessus\u00a0: choc",
     "tagText.controlDirectives.door-sound": "le son d’une porte qui s’ouvre dans le donjon au-dessus\u00a0: grincement",
     "tagText.controlDirectives.stop-walking": "dans une scène jouée par une exploration\u00a0: l’exploration s’arrête à la fin de la scène, la décision du donjon prenant cette valeur\u00a0: Fui",

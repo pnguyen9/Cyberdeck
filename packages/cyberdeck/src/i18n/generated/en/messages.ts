@@ -539,7 +539,7 @@ export const messages: Messages = {
             walk: "sends the party into a dungeon until it leaves by a way out: Undercroft from S facing north, or Undercroft alone to resume",
             view: "a picture drawn for what the party sees from a square of a dungeon, facing one way: Undercroft 4,2 facing north = cellar-door",
             "every-step": "what each step forward or back does in the dungeon above: add Steps, set Danger = random 1 20, play Wandering foe, only if Danger is 1",
-            "step-sound": "the sound of each step in the dungeon above, in place of the engine’s own: footstep",
+            "step-sound": "the sound of each step in the dungeon above, silent unless given: footstep",
             "bump-sound": "the sound of a bump into a wall or a locked door in the dungeon above: thud",
             "door-sound": "the sound of a door opening in the dungeon above: creak",
             "stop-walking": "in a scene a walk plays: the walk ends once the scene does, the dungeon’s decision holding this value: Fled",

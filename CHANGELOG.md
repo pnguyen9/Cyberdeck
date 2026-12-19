@@ -7,8 +7,8 @@
   sentences say what its marked squares hold (a scene, a door, a locked door, a way out), and
   `[walk: Cellar from S facing east]` sends the party in: a framed view of what lies ahead above a
   message box, four buttons beside it that stay on screen, the arrows (held, they keep moving at a
-  steady pace, and are rebindable) and swipes. A step slides the view and a turn swings it, with
-  footstep, bump and door sounds made by the player itself, and each view replaces the last for
+  steady pace, and are rebindable) and swipes. A step slides the view and a turn swings it, a
+  bump shakes it, all silently unless the dungeon gives sounds, and each view replaces the last for
   players who ask for less motion; screen readers hear what lies ahead and on either side.
   `[view: Cellar 2,2 facing east = cellar-corridor]` shows a picture drawn for a square and facing,
   and every other one is sketched by the player. A new mini game, **Cellar**, shows it. Needs
@@ -44,7 +44,7 @@
   ends the walk, the dungeon's decision holding the value; `[place party: Undercroft 6,2 facing
   west]` moves the party, for a pit or a teleport. `shown on the map` puts a mark's letter on the
   dungeon map and the corner map once seen, and `[step sound: footstep]`, `[bump sound: thud]` and
-  `[door sound: creak]` replace the player's own sounds. Cyberdeck suggests them all, `walls of`,
+  `[door sound: creak]` give a walk its sounds, silent otherwise. Cyberdeck suggests them all, `walls of`,
   `seeing` and `show` included, and reports them. The **Cellar** counts its steps, sends a wandering
   rat now and then, hides a pit and plays its own footstep. Needs Datajack 3.13.
 - **Place name and compass**: during a walk, the message box is headed by the place's name and a

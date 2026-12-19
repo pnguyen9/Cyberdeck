@@ -26,8 +26,6 @@ import { useWalkPlace } from './useWalkPlace'
 import { useDungeonMap } from './useDungeonMap'
 import { listText } from '../i18n/listText'
 
-/** The engine's own sound each move of a walk makes: a footstep, a bump, a door; a turn is silent. */
-
 /**
  * The game a player shows, apart from its controls and its layout: the session and its runtime, the
  * profile's progress, the cues, the playback and what the screen shows of it, the saves, the pictures
@@ -200,12 +198,10 @@ export function usePlayerGame(
         },
         openMenu: () => playback.openWalkMenu(),
         hear: (outcome, dungeon) => {
-            const sound = walkSound(outcome, dungeon)
+            const soundId = walkSound(outcome, dungeon)
 
-            if (sound !== null && 'soundId' in sound) {
-                cues.playCues([{ type: 'sound', soundId: sound.soundId }])
-            } else if (sound !== null) {
-                audio.playMade(sound.made, settings.value.soundVolume)
+            if (soundId !== null) {
+                cues.playCues([{ type: 'sound', soundId }])
             }
         },
         pictures: { background: catalog.backgroundUrl, picture: catalog.expressionUrlByName, characterName: catalog.characterName },
