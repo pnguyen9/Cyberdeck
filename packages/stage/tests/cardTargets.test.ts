@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import type { CardRow, StoredChoice } from '@cyberdeck/core'
-import { ref } from 'vue'
+import { nextTick, ref } from 'vue'
 import type { CardIdentity } from '../src/player/partyCards'
 import { useCardTargets } from '../src/player/useCardTargets'
 import { ARMING_DELAY_MILLISECONDS } from '../src/player/useArming'
@@ -36,6 +36,7 @@ function targetsOver(choice: StoredChoice | null, selectedIndex: number | null =
     const shownChoice = ref(choice)
     const isHeld = ref(false)
     const chosen: string[] = []
+    const focused: string[] = []
     const targets = inScope(() => useCardTargets({
         choice: () => shownChoice.value,
         cards: row => row === 'foes' ? FOES : party,
@@ -43,10 +44,11 @@ function targetsOver(choice: StoredChoice | null, selectedIndex: number | null =
         isHeld: () => isHeld.value,
         isInColumns: row => row === 'party' && party === FOUR,
         choose: optionId => chosen.push(optionId),
+        focusCard: key => focused.push(key),
         scheduler: timers.scheduler,
     }))
 
-    return { targets, timers, shownChoice, isHeld, chosen }
+    return { targets, timers, shownChoice, isHeld, chosen, focused }
 }
 
 describe('the targets of a choice on cards', () => {
@@ -122,7 +124,39 @@ describe('the targets of a choice on cards', () => {
         const { targets } = targetsOver(targetChoice(['Bryn'], 'party'))
 
         expect(targets.highlightedKey.value).toBe('bryn')
-        expect(targets.rowTargets.value).toEqual({ party: { keys: ['bryn'], highlightedKey: 'bryn' }, foes: { keys: [], highlightedKey: null } })
+        expect(targets.rowTargets.value).toEqual({
+            party: { keys: ['bryn'], highlightedKey: 'bryn', isHighlightShown: true },
+            foes: { keys: [], highlightedKey: null, isHighlightShown: false },
+        })
         expect(targets.targetedCharacterId.value).toBeNull()
+    })
+
+    it('focuses the highlighted card as the cards take picks, and the card each arrow reaches', async () => {
+        const { targets, timers, focused } = targetsOver(targetChoice(['Rat A', 'Rat B', 'Bat']), 1)
+
+        expect(focused).toEqual([])
+        await timers.pass(ARMING_DELAY_MILLISECONDS)
+        expect(focused).toEqual(['rat/B'])
+        targets.move('right')
+        expect(focused).toEqual(['rat/B', 'bat'])
+    })
+
+    it('hides the highlight while the focus is away on another button, and shows it again back on the cards or on nothing', async () => {
+        const { targets, shownChoice } = targetsOver(targetChoice(['Rat A', 'Bat']))
+        const shown = () => [targets.hasFocus.value, targets.rowTargets.value.foes.isHighlightShown, targets.targetedCharacterId.value]
+
+        expect(shown()).toEqual([false, true, 'rat'])
+        targets.noteFocus()
+        expect(shown()).toEqual([true, true, 'rat'])
+        targets.noteBlur(true)
+        expect(shown()).toEqual([false, false, null])
+        expect(targets.rowTargets.value.foes.highlightedKey).toBe('rat/A')
+        targets.noteFocus()
+        targets.noteBlur(false)
+        expect(shown()).toEqual([false, true, 'rat'])
+        targets.noteBlur(true)
+        shownChoice.value = targetChoice(['Bat'])
+        await nextTick()
+        expect(shown()).toEqual([false, true, 'bat'])
     })
 })

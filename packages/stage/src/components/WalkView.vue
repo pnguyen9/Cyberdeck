@@ -34,8 +34,9 @@ const props = defineProps<{
     hasMenu: boolean
     /** A scene the walk plays goes on: the view stays, without buttons or message box. */
     isStill: boolean
-    /** The player's inputs, whose keys the buttons' tooltips name. */
+    /** The player's inputs, whose keys the buttons' tooltips name, and whether the Menu button shows its key too. */
     bindings: Bindings
+    showsKeys: boolean
     /** The game's looks for its text box, which the message box takes too. */
     boxClasses: readonly string[]
     boxFrame: string | null
@@ -68,6 +69,7 @@ const menuTitle = computed(() => padTitle(messages.value.player.walkMenu, keys.v
         :pad-label="messages.player.walkButtons"
         :menu-label="hasMenu ? messages.player.walkMenu : null"
         :menu-title="menuTitle"
+        :menu-key="showsKeys ? keys.walkMenu : ''"
         :is-still="isStill"
         :box-classes="boxClasses"
         :box-frame="boxFrame"

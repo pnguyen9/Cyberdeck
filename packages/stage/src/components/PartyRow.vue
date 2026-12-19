@@ -12,7 +12,8 @@ import GaugeBar from './GaugeBar.vue'
  * the places left empty showing `backs` cards' backs. Each card holds its character's picture, the frame and
  * overlay laid on it, beside its name plate and the gauges standing on it, small enough for the row to leave the
  * characters on the stage in view. At a choice picked on its cards, those it offers take a click, and the one
- * highlighted shows a red rectangle.
+ * highlighted shows a red rectangle while the focus is not away on another button. The cards offered are one stop of
+ * the keyboard focus, the highlighted one standing for them all: the arrows move between them.
  */
 withDefaults(defineProps<{
     cards: readonly PartyCard[]
@@ -22,28 +23,35 @@ withDefaults(defineProps<{
     /** Beside a framed view, the column's side, and how many cards' backs fill its empty places. */
     side?: 'left' | 'right' | null
     backs?: number
-    /** The cards a choice is picked on, by key, and the one highlighted. */
+    /** The cards a choice is picked on, by key, the one highlighted, and whether its red rectangle shows. */
     targetKeys?: readonly string[]
     highlightedKey?: string | null
+    isHighlightShown?: boolean
     /** The name of the row of cards picked on, for screen readers. */
     targetsLabel?: string
     /** Told to screen readers as it changes, such as the foes present. */
     announcement?: string
-}>(), { above: 0, side: null, backs: 0, targetKeys: () => [], highlightedKey: null, targetsLabel: '', announcement: '' })
-const emit = defineEmits<{ pick: [key: string] }>()
+}>(), { above: 0, side: null, backs: 0, targetKeys: () => [], highlightedKey: null, isHighlightShown: false, targetsLabel: '', announcement: '' })
+/** `blur`: whether the focus went to another element; false when the page itself took it. */
+const emit = defineEmits<{ pick: [key: string]; focus: []; blur: [isToElement: boolean] }>()
 
 const { elements } = usePlayerSurroundings()
 const row = useTemplateRef<HTMLElement>('row')
 /** Each card's element, by its key, for the shakes and flashes aimed at it. */
 const cardElements = new Map<string, Element>()
+/** Each card's button taking the pick, by its key, for the focus. */
+const targetButtons = new Map<string, HTMLElement>()
 
-function keepCard(key: string, element: unknown) {
-    if (element instanceof Element) {
-        cardElements.set(key, element)
+function keep<Kept>(kept: Map<string, Kept>, key: string, element: unknown, isKind: (element: unknown) => element is Kept) {
+    if (isKind(element)) {
+        kept.set(key, element)
     } else {
-        cardElements.delete(key)
+        kept.delete(key)
     }
 }
+
+const isElement = (element: unknown): element is Element => element instanceof Element
+const isHtmlElement = (element: unknown): element is HTMLElement => element instanceof HTMLElement
 
 defineExpose({
     /** The row, which the layout measures to make room for it. */
@@ -55,6 +63,10 @@ defineExpose({
         if (element !== undefined) {
             void elements.animate(element, animation)
         }
+    },
+    /** Gives the keyboard focus to a card offered, by its key, when the row has it. */
+    focusCard(key: string) {
+        targetButtons.get(key)?.focus({ preventScroll: true })
     },
 })
 </script>
@@ -70,16 +82,20 @@ defineExpose({
         <li
             v-for="card in cards"
             :key="card.key"
-            :ref="element => keepCard(card.key, element)"
+            :ref="element => keep(cardElements, card.key, element, isElement)"
             class="card"
-            :class="{ targeted: card.key === highlightedKey }"
+            :class="{ targeted: isHighlightShown && card.key === highlightedKey }"
         >
             <button
                 v-if="targetKeys.includes(card.key)"
+                :ref="element => keep(targetButtons, card.key, element, isHtmlElement)"
                 class="target"
+                :tabindex="card.key === highlightedKey ? 0 : -1"
                 :aria-label="card.name"
                 :aria-current="card.key === highlightedKey ? 'true' : undefined"
                 @click.stop="emit('pick', card.key)"
+                @focus="emit('focus')"
+                @blur="emit('blur', $event.relatedTarget !== null)"
             />
             <CardPortrait :card="card" />
             <div class="details">

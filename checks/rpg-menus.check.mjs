@@ -1,7 +1,9 @@
 // The RPG menus in Cyberdeck's preview. `[foes: Rat, Rat, Bat]` draws the foes' cards, the rats lettered A and B, along
 // the top of the stage, then along the top of a walk's framed view, clear of its message box and buttons, screen readers
 // hearing the foes present. `[choice: Target on foes]` is picked on the cards: the arrows move a red rectangle from card
-// to card, around the foe's picture on the stage too, and the right button backs out (`[cancel]`). In the Cellar
+// to card, around the foe's picture on the stage too. The cards are one stop of the focus: Tab goes to the button backing
+// out, which hides the red rectangles and leaves the arrows idle, Shift+Tab back to the cards; with the keys shown, the
+// button shows Escape, as the walk's Menu button shows E. The right button backs out (`[cancel]`). In the Cellar
 // sample, E during the walk makes camp, Enter and Space only moving on, (`, menu Camp`), whose Party shows the party full screen (`[check party]`)
 // until Escape; Escape closes the camp's menu, back to the walk where it stood; Look around (`[observe]`) says at once
 // the wax hoard's line marked `when observed`, or the otherwise line elsewhere, then the camp's menu comes back; the rats' fight picks Attack, then
@@ -31,6 +33,22 @@ Picked: {Target}.
 const foeCards = page => page.evaluate(`[...document.querySelectorAll('.viewport .party.foes .card')]
   .map(card => card.querySelector('.plate').textContent.trim() + (card.classList.contains('targeted') ? ' ◻' : ''))`)
 const announced = page => page.evaluate(`document.querySelector('.viewport .announcement')?.textContent ?? ''`)
+/** The name of the card holding the focus, null when none does. */
+const focusedTarget = page => page.evaluate(`document.activeElement?.classList.contains('target') ? document.activeElement.getAttribute('aria-label') : null`)
+
+/** Ticks or unticks Show the keys on the buttons in the player's settings, and closes them. */
+async function toggleKeys(page) {
+    await page.press('o')
+    await pause(300)
+    await page.evaluate(`[...document.querySelectorAll('.overlay .category-button')].find(button => button.textContent.trim() === 'Accessibility').click()`)
+    await pause(100)
+    await page.evaluate(`[...document.querySelectorAll('.overlay .check')]
+    .find(label => label.textContent.includes('Show the keys'))
+    .querySelector('input')
+    .click()`)
+    await page.press('Escape')
+    await pause(300)
+}
 const focusedOption = page => page.evaluate(`document.activeElement?.classList.contains('option') ? document.activeElement.textContent.trim() : null`)
 
 /** A story of its own: the foes' row on the stage, the target picked on it and on the picture, then over the walk's view. */
@@ -57,6 +75,30 @@ async function foesInAWalk(page, url) {
         await page.evaluate(`document.querySelector('.viewport .character .layered .target-mark') !== null`),
     ], [['Rat A', 'Rat B', 'Bat ◻'], true])
     await page.screenshot('rpg-target')
+    page.check('the cards are one stop of the focus, the highlighted card holding it', [
+        await focusedTarget(page),
+        await page.evaluate(`[...document.querySelectorAll('.viewport .party.foes .target')].map(target => target.tabIndex)`),
+    ], ['Bat', [-1, 0]])
+    await page.press('Tab')
+    page.check('Tab goes to the button backing out, the red rectangles gone', [
+        await page.evaluate(`document.activeElement?.classList.contains('cancel') === true`),
+        await foeCards(page),
+        await page.evaluate(`document.querySelector('.viewport .target-mark') !== null`),
+    ], [true, ['Rat A', 'Rat B', 'Bat'], false])
+    await page.press('ArrowLeft')
+    await page.press('ArrowRight')
+    await pause(300)
+    page.check('there, the arrows move nothing and go nowhere', [await shownStep(page), await focusedTarget(page)], ['CHOICE', null])
+    await page.press('Tab', { shift: true })
+    page.check('Shift+Tab comes back to the cards, on the card left', [await focusedTarget(page), await foeCards(page)], ['Bat', ['Rat A', 'Rat B', 'Bat ◻']])
+    await toggleKeys(page)
+    page.check(
+        'with the keys shown, the button backing out shows Escape',
+        await page.evaluate(`document.querySelector('.viewport .option.cancel kbd')?.textContent`),
+        'Esc',
+    )
+    await page.screenshot('rpg-target-keys')
+    await toggleKeys(page)
     await page.evaluate(`document.querySelector('.viewport .screen')
   .dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true, button: 2 }))`)
     await pause(600)
@@ -116,6 +158,14 @@ async function cellarCampAndRats(page, url) {
     await pause(600)
     await untilWalking(page)
     await pause(600)
+    await toggleKeys(page)
+    page.check(
+        'with the keys shown, the walk\'s Menu button shows E',
+        await page.evaluate(`document.querySelector('.viewport .walk-button.menu kbd')?.textContent`),
+        'E',
+    )
+    await page.screenshot('rpg-walk-keys')
+    await toggleKeys(page)
     const where = await announced(page)
 
     await page.press(' ')
@@ -171,7 +221,7 @@ async function cellarCampAndRats(page, url) {
     await pause(900)
     await page.press('ArrowLeft')
     page.check('the arrows go around the row', await foeCards(page), ['Rat A', 'Rat B', 'Rat C ◻'])
-    await page.press('Enter')
+    await page.press('Enter', { text: '\r' })
     await pause(600)
     page.check('Enter picks the rat, which leaves the row', [await shownStep(page), await foeCards(page)], [
         'Your boot catches Rat C. It squeals and flees.',

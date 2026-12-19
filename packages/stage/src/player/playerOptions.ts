@@ -28,10 +28,12 @@ export interface PlayerOutputs {
     newGame: () => void
 }
 
-/** A row of cards as the presenter reaches it: an effect played on a card, by its `cardKey`, and the row measured. */
+/** A row of cards as the presenter reaches it: an effect played on a card, by its `cardKey`, the row measured, and a card focused. */
 export interface CardRowPart {
     animate: (key: string, animation: StageAnimation) => void
     element: () => HTMLElement | undefined
+    /** Gives the keyboard focus to a card a choice is picked on, by its key, when the row has it. */
+    focusCard: (key: string) => void
 }
 
 /** The parts of the player's screen its presenter reaches, once drawn: what they measure, play or focus. */

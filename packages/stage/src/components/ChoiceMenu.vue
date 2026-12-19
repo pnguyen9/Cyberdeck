@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import type { StoredChoice } from '@cyberdeck/core'
-import { onMounted, useTemplateRef } from 'vue'
+import { computed, onMounted, useTemplateRef } from 'vue'
+import type { Bindings } from '../input/bindings'
+import { useActionKeys } from '../input/useKeyName'
 import type { Scheduler } from '../ports/timers'
 import { useFocusedElement } from '../app/focusedElement'
 import { focusAndReveal, stepFocus } from '../app/useDialogFocus'
@@ -18,6 +20,9 @@ const props = defineProps<{
     selectedIndex?: number | null
     /** `, buttons stay`: the options stay in view, dimmed, and take no press while the staging after the pick plays. */
     isHeld?: boolean
+    /** The player's inputs, and whether buttons show their keys: the button backing out then shows the key that presses it. */
+    bindings: Bindings
+    showsKeys: boolean
 }>()
 const messages = useStageMessages()
 const emit = defineEmits<{ choose: [optionId: string] }>()
@@ -50,6 +55,9 @@ const choiceMenu = useChoiceMenu({
     text: () => messages.value.player,
     isHeld: () => props.isHeld,
 })
+const actionKeys = useActionKeys(() => props.bindings)
+/** The key the button backing out shows, empty for none. */
+const cancelKey = computed(() => props.showsKeys ? actionKeys.value.cancelChoice : '')
 const { listedOptions, cancelOption, targetPrompt, isArmed, isCompact, columnsBelow, timeBarStyle, waitedOptionId, ariaLabelOf, choose } = choiceMenu
 
 onMounted(choiceMenu.start)
@@ -113,7 +121,11 @@ onMounted(choiceMenu.start)
             :aria-disabled="isHeld ? 'true' : undefined"
             @click.stop="choose(cancelOption.id)"
         >
-            {{ cancelOption.text }}
+            {{ cancelOption.text }}<kbd
+                v-if="cancelKey !== ''"
+                class="stage-key"
+                aria-hidden="true"
+            >{{ cancelKey }}</kbd>
         </button>
     </div>
 </template>

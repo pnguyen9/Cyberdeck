@@ -30,6 +30,8 @@ const props = defineProps<{
     menuLabel?: string | null
     /** The Menu button's tooltip, naming its key. */
     menuTitle?: string
+    /** The key the Menu button shows under its words, when the player asks for keys: empty for none. */
+    menuKey?: string
     /** The game's looks for its text box: classes of its styles and CSS, a picture frame. */
     boxClasses?: readonly string[]
     boxFrame?: string | null
@@ -98,7 +100,11 @@ const boxStyle = computed(() => boxStyleOf(props.boxFrame))
                 :title="menuTitle"
                 :aria-disabled="isHeld ? 'true' : undefined"
                 @click.stop="emit('menu')"
-            >{{ menuLabel }}</button>
+            >{{ menuLabel }}<kbd
+                v-if="menuKey"
+                class="stage-key"
+                aria-hidden="true"
+            >{{ menuKey }}</kbd></button>
         </div>
         <slot name="beside" />
     </div>
@@ -279,6 +285,13 @@ const boxStyle = computed(() => boxStyleOf(props.boxFrame))
   grid-area: 3 / 3;
   padding: 0;
   font-size: calc(var(--pad-button, 72px) * 0.3);
+}
+
+/* Its key, when shown, under its words: the square button has no room beside them. */
+.walk-button.menu .stage-key {
+  display: block;
+  width: fit-content;
+  margin: 2px auto 0;
 }
 
 /* Held while a move plays: dimmed, the focus kept, as a choice's buttons that stay. */

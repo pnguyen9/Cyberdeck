@@ -221,7 +221,7 @@ async function playOn(page, seen, isReached = isWalking) {
                     await page.screenshot(`fight-target${seen.shotSuffix ?? ''}`)
                 }
             }
-            await page.press('Enter')
+            await page.press('Enter', { text: '\r' })
             await pause(250)
             continue
         }

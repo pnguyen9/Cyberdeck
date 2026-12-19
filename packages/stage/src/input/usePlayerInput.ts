@@ -124,6 +124,8 @@ export interface WalkInputs {
 /** A choice picked on cards, `[choice: Target on foes]`, whose highlight the arrows move and Enter picks. */
 export interface CardTargetInputs {
     isShown: () => boolean
+    /** Whether a card offered has the keyboard focus. */
+    hasFocus: () => boolean
     move: (direction: TargetDirection) => void
     pick: () => void
 }
@@ -195,8 +197,12 @@ function pressesPlacedKey(dependencies: PlayerInputDependencies, press: KeyPress
         return act(commands.cancelChoice)
     }
 
+    // The arrows are the cards' alone: they move the highlight from the cards, or from nothing focused, and do nothing
+    // from another button, such as the one backing out.
     if (targets.isShown() && direction !== undefined) {
-        targets.move(direction)
+        if (targets.hasFocus() || press.focus !== 'button') {
+            targets.move(direction)
+        }
         return true
     }
 
