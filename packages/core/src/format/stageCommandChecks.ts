@@ -1,4 +1,4 @@
-import type { AnimationSpec, CardRef, CharacterPicture, Placement, StageCommand } from './storyFormat'
+import type { AnimationSpec, CardRef, CharacterPicture, Placement, StageCommand, ValueAround } from './storyFormat'
 import {
     array,
     boolean,
@@ -16,9 +16,9 @@ import {
     type Check,
 } from './documentChecks'
 
-/** A picture a decision's value names, `[card1: {Drawn}]`: the decision, kept only when there is one. */
-function withValueFrom<Shape extends object>(check: Check<Shape>): Check<Shape & { from?: string }> {
-    return withOptional('from', string, check)
+/** A picture a decision's value names, `[card1: {Drawn}]` or `[foe: attack-{Foe}]`: the decision and the words around it, kept only when there are. */
+function withValueFrom<Shape extends object>(check: Check<Shape>): Check<Shape & { from?: string; around?: ValueAround }> {
+    return withOptional('around', object({ before: string, after: string }), withOptional('from', string, check))
 }
 
 

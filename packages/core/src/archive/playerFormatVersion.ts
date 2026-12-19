@@ -1,4 +1,4 @@
-import { decisionChoosingPicture } from '../format/valueTags'
+import { decisionChoosingPicture, joinsWordsToValue } from '../format/valueTags'
 import { listsOf } from '../format/lists'
 import { dungeonsOf } from '../format/dungeons'
 import { languagesOf } from '../format/languages'
@@ -77,7 +77,8 @@ const FORMAT_RULES: readonly FormatRule[] = [
     // refuse, and would shake or flash the whole stage for an effect aimed at one character, and show a gauge meant
     // for a party card in a corner. It would refuse a scene stopping a walk or moving the party, and foes' cards; it would show
     // a choice on cards as a column of options and its Back option as any other. It would show decisions' values and the
-    // Journal's names as the story names them, and the game's name and description in the story's first language only.
+    // Journal's names as the story names them, and the game's name and description in the story's first language only. It
+    // would show a picture named with words joined to a value, `attack-{Foe}`, as the first value's, whatever the value.
     {
         format: '3.13',
         needs: ({ project, nodes }) => dungeonsOf(project).length > 0 || hasWordsByLanguage(project)
@@ -87,7 +88,7 @@ const FORMAT_RULES: readonly FormatRule[] = [
                     || node.options.some(option => option.cancel === true)))
                 || (node.type === 'list' && node.change.type === 'places')
                 || (node.type === 'gauge' && node.shown?.characterId !== undefined)
-                || commandsOf(node).some(needsFightPieces)),
+                || commandsOf(node).some(command => needsFightPieces(command) || joinsWordsToValue(command))),
     },
     // Datajack 3.6 would leave out of the journal the counters shown while not zero, even when they are not.
     { format: '3.7', needs: ({ project }) => shownWhileNotZero(project.shown).length > 0 },

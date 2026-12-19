@@ -1,6 +1,6 @@
 import { letteredName } from '../format/cardNames'
 import { normalizeName } from '../format/names'
-import { valueNamedIn } from '../format/valueTags'
+import { pictureNameOf, valuePictureIn } from '../format/valueTags'
 import type { PictureWords, PositionWord, StageInstruction } from '../importer/stageInstruction'
 import type {
     Decision,
@@ -18,6 +18,7 @@ import type {
     PositionPreset,
     ProjectDocument,
     StageCommand,
+    ValueAround,
 } from '../format/storyFormat'
 
 /** What an import added to the registry, for the import preview: a typo shows up here as an unexpected entry. */
@@ -182,23 +183,36 @@ export class StageRegistry {
         this.characters[this.characters.indexOf(borrower)] = { ...borrower, picturesFrom: lender.id }
     }
 
-    /** The decision a name in braces stands for, as in `{Drawn}`. Undefined for an ordinary name. */
-    private valueDecision(name: string): Decision | undefined {
-        const valueName = valueNamedIn(name)
+    /**
+     * The decision a name in braces stands for, as in `{Drawn}` or `attack-{Foe}`, with each of its values' picture
+     * names and what the command keeps of it. Undefined for an ordinary name.
+     */
+    private valueDecision(name: string): { names: string[]; chosen: { from: string; around?: ValueAround } } | undefined {
+        const picture = valuePictureIn(name)
+        const decision = picture === null ? undefined : this.decisionNamed(picture.decision)
 
-        return valueName === null ? undefined : this.decisionNamed(valueName)
+        if (picture === null || decision === undefined) {
+            return undefined
+        }
+        const { around } = picture
+        const isAlone = around.before === '' && around.after === ''
+
+        return {
+            names: decision.values.map(value => pictureNameOf(value.name, isAlone ? undefined : around)),
+            chosen: { from: decision.id, ...(isAlone ? {} : { around }) },
+        }
     }
 
     /** An expression named, or with `{Decision}`, one per value, the first shown until the tag plays. */
-    private expressionChosen(character: Character, name: string): { expressionId: string; from?: string } {
+    private expressionChosen(character: Character, name: string): { expressionId: string; from?: string; around?: ValueAround } {
         const decision = this.valueDecision(name)
 
         if (decision === undefined) {
             return { expressionId: this.expression(character, name).id }
         }
-        const expressions = decision.values.map(value => this.expression(character, value.name))
+        const expressions = decision.names.map(pictureName => this.expression(character, pictureName))
 
-        return { expressionId: expressions[0]?.id ?? this.expression(character, DEFAULT_EXPRESSION).id, from: decision.id }
+        return { expressionId: expressions[0]?.id ?? this.expression(character, DEFAULT_EXPRESSION).id, ...decision.chosen }
     }
 
     /** The command for an instruction, creating the entries it names. */
@@ -292,9 +306,9 @@ export class StageRegistry {
         const decision = this.valueDecision(name)
 
         if (decision !== undefined) {
-            const backgrounds = decision.values.map(value => this.background(value.name))
+            const backgrounds = decision.names.map(pictureName => this.background(pictureName))
 
-            return { type: 'background', backgroundId: backgrounds[0]?.id ?? this.background(name).id, from: decision.id }
+            return { type: 'background', backgroundId: backgrounds[0]?.id ?? this.background(name).id, ...decision.chosen }
         }
         return { type: 'background', backgroundId: this.background(name).id }
     }
@@ -304,9 +318,9 @@ export class StageRegistry {
         const decision = name === null ? undefined : this.valueDecision(name)
 
         if (decision !== undefined) {
-            const [first] = decision.values.map(value => this.illustration(value.name))
+            const [first] = decision.names.map(pictureName => this.illustration(pictureName))
 
-            return { type: 'illustration', illustrationId: first?.id ?? null, from: decision.id }
+            return { type: 'illustration', illustrationId: first?.id ?? null, ...decision.chosen }
         }
         return { type: 'illustration', illustrationId: name === null ? null : this.illustration(name).id }
     }
@@ -320,6 +334,7 @@ export class StageRegistry {
             characterId: character.id,
             expressionId: chosen.expressionId,
             ...(chosen.from === undefined ? {} : { from: chosen.from }),
+            ...(chosen.around === undefined ? {} : { around: chosen.around }),
             placement: instruction.position === null ? { type: 'auto' } : this.placement(instruction.position),
             facing: instruction.facing,
             depth: instruction.depth,
@@ -346,6 +361,7 @@ export class StageRegistry {
             characterId: character.id,
             expressionId: chosen.expressionId,
             ...(chosen.from === undefined ? {} : { from: chosen.from }),
+            ...(chosen.around === undefined ? {} : { around: chosen.around }),
             ...(instruction.turn === null ? {} : { turn: instruction.turn }),
         }
     }

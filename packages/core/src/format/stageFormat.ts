@@ -190,13 +190,22 @@ export type FadeColor = 'black' | 'white'
 /** A filter over the whole stage: sepia for a memory, night, grey. */
 export type TintName = 'sepia' | 'night' | 'grey'
 
+/**
+ * `[foe: attack-{Foe}]`: the words around the value naming a picture, `attack-` before it, nothing after it, so that the
+ * picture shown is `attack-rat` while `Foe` holds `rat`. Absent for a picture named by the value alone. Since 3.13.
+ */
+export interface ValueAround {
+    before: string
+    after: string
+}
+
 /** What a page or a stage node does to the stage, by identifier. Null durations take the player's defaults. */
 export type StageCommand =
     /**
      * `from` is the decision whose value names the background, as in `[bg: {Place}]`. `backgroundId`
      * is then the background of its first value. Since 2.1.
      */
-    | { type: 'background'; backgroundId: string; from?: string }
+    | { type: 'background'; backgroundId: string; from?: string; around?: ValueAround }
     /**
      * Announces how the next background appears: `fade`, through `black` or `white`. Players treat
      * names they do not know as a cut.
@@ -242,7 +251,7 @@ export type StageCommand =
     /** Starts a new screen of full-screen text. Since 1.1. */
     | { type: 'clear' }
     /** Shown over the whole stage until another one, or null to take it away. Since 1.1. */
-    | { type: 'illustration'; illustrationId: string | null; from?: string }
+    | { type: 'illustration'; illustrationId: string | null; from?: string; around?: ValueAround }
     /**
      * When `facing` is null, the player turns the character towards the middle of the stage. When
      * `depth` is null, the character stands at the middle depth.
@@ -256,12 +265,13 @@ export type StageCommand =
         depth: Depth | null
         animation: AnimationSpec
         from?: string
+        around?: ValueAround
     }
     | { type: 'exit'; characterId: string; animation: AnimationSpec }
     /** A null placement or depth keeps the current one. At least one of them is given. */
     | { type: 'move'; characterId: string; placement: Placement | null; depth: Depth | null; animation: AnimationSpec }
     /** `turn`: the picture turns over to the new one, as a card does, holding the text if `wait`. Since 3.1. */
-    | { type: 'expression'; characterId: string; expressionId: string; from?: string; turn?: PictureTurn }
+    | { type: 'expression'; characterId: string; expressionId: string; from?: string; around?: ValueAround; turn?: PictureTurn }
     /** Pauses the typewriter, and holds the tags written after it until it is over. */
     | { type: 'wait'; seconds: number }
     /**

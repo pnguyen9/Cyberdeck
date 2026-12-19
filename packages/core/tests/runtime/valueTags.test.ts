@@ -68,6 +68,46 @@ describe('a picture named by a decision’s value', () => {
     })
 })
 
+describe('a picture named with words joined to a decision’s value', () => {
+    const FIGHT = [
+        '[decision: Foe = rat | moth]',
+        '[set: Foe = moth]',
+        '[enter: foe attack-{Foe}-left]',
+        'It strikes.',
+        '[set: Foe = rat]',
+        '[foe: attack-{Foe}-left]',
+        'It strikes again.',
+        '[bg: lair-{Foe}]',
+        'Its lair.',
+    ]
+
+    it('shows the picture named with the value the decision holds, the words around it kept, with no branch', () => {
+        const story = storyFromText(FIGHT)
+        const foe = required(story.project.characters.find(character => character.name === 'foe'))
+        const runtime = new StoryRuntime(story)
+        const expressionName = () => foe.expressions.find(expression => expression.id === runtime.snapshot.stage.characters[0]?.expressionId)?.name
+
+        expect(foe.expressions.map(expression => expression.name)).toEqual(['attack-rat-left', 'attack-moth-left'])
+        expect(story.project.backgrounds.map(background => background.name)).toEqual(['lair-rat', 'lair-moth'])
+        runtime.start(0)
+        expect(expressionName()).toBe('attack-moth-left')
+        runtime.next()
+        expect(expressionName()).toBe('attack-rat-left')
+        runtime.next()
+        expect(story.project.backgrounds.find(background => background.id === runtime.snapshot.stage.backgroundId)?.name).toBe('lair-rat')
+    })
+
+    it('makes the entries of every value, all used, writes back as written, and needs Datajack 3.13', () => {
+        const story = storyFromText(FIGHT)
+        const written = exportText(story.project, story.chapters, { declareDecisions: true })
+
+        expect(unusedNames(story.project, story.chapters)).toEqual([])
+        expect(written).toContain('[foe: attack-{Foe}-left]')
+        expect(written).toContain('[bg: lair-{Foe}]')
+        expect(playerFormatVersion(story.project, story.chapters)).toBe('3.13')
+    })
+})
+
 describe('a picture named by the value of a decision only a choice made', () => {
     const backgroundShown = (story: PlayableStory, runtime: StoryRuntime) =>
         story.project.backgrounds.find(background => background.id === runtime.snapshot.stage.backgroundId)?.name
