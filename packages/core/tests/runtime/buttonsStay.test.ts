@@ -108,4 +108,39 @@ describe('buttons that stay', () => {
         runtime.back()
         expect(runtime.playStagingPart()).toBeNull()
     })
+
+    it('holds back the staging on the way back from a choice the pick led straight to, an action then its target', () => {
+        const pair = [
+            '[decision: Action = Strike | Flee]',
+            '[loop]',
+            '[choice: Action, buttons stay]',
+            '> Strike = Strike',
+            '> Flee = Flee',
+            '[if: Action is Flee]',
+            '[break]',
+            '[end]',
+            '[choice: Target]',
+            '> The rat = Rat',
+            '> Back = Back [cancel]',
+            '[sound: hit]',
+            '[wait: 0.5]',
+            '[end]',
+            'Done.',
+        ]
+        const runtime = startedOn(pair)
+
+        pick(runtime, 'Strike')
+        pick(runtime, 'The rat')
+        expect(runtime.snapshot.step.type).toBe('choice')
+        expect(runtime.takeCues()).toEqual([])
+        expect(runtime.playStagingPart()?.holdMs).toBe(500)
+        expect(runtime.takeCues().map(cue => cue.type)).toEqual(['sound'])
+
+        const plain = startedOn(pair.map(line => line.replace(', buttons stay', '')))
+
+        pick(plain, 'Strike')
+        pick(plain, 'The rat')
+        expect(plain.takeCues().map(cue => cue.type)).toEqual(['sound'])
+        expect(plain.playStagingPart()).toBeNull()
+    })
 })
