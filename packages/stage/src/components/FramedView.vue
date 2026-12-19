@@ -3,6 +3,7 @@ import type { WalkCommand } from '@cyberdeck/core'
 import { computed } from 'vue'
 import { MOTION_MILLISECONDS, type PadButton, type SceneMotion, type ShownScene } from '../player/useSceneMotion'
 import { boxStyle as boxStyleOf } from '../player/textBoxStyles'
+import StageKey from './StageKey.vue'
 
 /**
  * A view framed like a window above a message box, as a walk through a dungeon or along a street shows it, with the
@@ -32,6 +33,8 @@ const props = defineProps<{
     menuTitle?: string
     /** The key the Menu button shows under its words, when the player asks for keys: empty for none. */
     menuKey?: string
+    /** The player asks for keys on the buttons: each movement button shows its key under its glyph. */
+    showsKeys?: boolean
     /** The game's looks for its text box: classes of its styles and CSS, a picture frame. */
     boxClasses?: readonly string[]
     boxFrame?: string | null
@@ -92,7 +95,10 @@ const boxStyle = computed(() => boxStyleOf(props.boxFrame))
                 :title="button.title"
                 :aria-disabled="isHeld ? 'true' : undefined"
                 @click.stop="emit('press', button.command)"
-            >{{ button.glyph }}</button>
+            >{{ button.glyph }}<StageKey
+                v-if="showsKeys && button.key !== ''"
+                :name="button.key"
+            /></button>
             <button
                 v-if="menuLabel != null"
                 class="walk-button menu stage-button"
@@ -100,11 +106,10 @@ const boxStyle = computed(() => boxStyleOf(props.boxFrame))
                 :title="menuTitle"
                 :aria-disabled="isHeld ? 'true' : undefined"
                 @click.stop="emit('menu')"
-            >{{ menuLabel }}<kbd
+            >{{ menuLabel }}<StageKey
                 v-if="menuKey"
-                class="stage-key"
-                aria-hidden="true"
-            >{{ menuKey }}</kbd></button>
+                :name="menuKey"
+            /></button>
         </div>
         <slot name="beside" />
     </div>
@@ -287,11 +292,13 @@ const boxStyle = computed(() => boxStyleOf(props.boxFrame))
   font-size: calc(var(--pad-button, 72px) * 0.3);
 }
 
-/* Its key, when shown, under its words: the square button has no room beside them. */
-.walk-button.menu .stage-key {
+/* A button's key, when shown, under its glyph or words: the square button has no room beside them. */
+.walk-button .stage-key {
   display: block;
   width: fit-content;
   margin: 2px auto 0;
+  font-size: calc(var(--pad-button, 72px) * 0.22);
+  line-height: 1.2;
 }
 
 /* Held while a move plays: dimmed, the focus kept, as a choice's buttons that stay. */

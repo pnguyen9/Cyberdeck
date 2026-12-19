@@ -23,6 +23,8 @@ export interface PadButton {
     glyph: string
     label: string
     title: string
+    /** The key that does the same, which the button shows when the player asks for keys: empty for none. */
+    key: string
 }
 
 export interface SceneMotionDependencies<Scene> {

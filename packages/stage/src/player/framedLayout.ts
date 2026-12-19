@@ -32,8 +32,9 @@ const TOUCH_TARGET = 44
 /** Between the movement buttons, around their cross on the stage's right and bottom edges, and on its left. */
 const PAD_GAP = 8
 const PAD_MARGIN = { right: 24, bottom: 48, left: 16 }
+
 /** Between the leave button over the stage's top left corner and the column under it. */
-const LEAVE_BUTTON_GAP = 8
+export const LEAVE_BUTTON_GAP = 8
 
 /**
  * A movement button's side, in the interface's pixels: 72, or larger on a touch screen whose stage is drawn so small

@@ -108,9 +108,9 @@ function keepCorner(place: GaugePlace, element: unknown) {
   --menu-top: var(--quick-menu-top, 357px);
 }
 
-/* Under the party's row when it runs along the top edge. */
+/* Under the party's row when it runs along the top edge; the left one under the leave button too. */
 .top-left {
-  top: calc(var(--gauge-top) + var(--party-above, 0px));
+  top: max(var(--gauge-top) + var(--party-above, 0px), var(--leave-button-clearance, 0px));
   left: var(--gauge-side);
 }
 

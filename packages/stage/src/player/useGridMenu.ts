@@ -25,6 +25,13 @@ export interface GridMenuDependencies {
     messages: () => Pick<Messages, 'formatCount'> & { readonly player: Pick<Messages['player'], 'gridTile'> }
 }
 
+/** A key pressed on the grid: `isRepeat` for a key held down, repeating. */
+export interface GridKeyPress {
+    key: string
+    code: string
+    isRepeat?: boolean
+}
+
 /** A place of the grid, numbered from 1, with the picture its list names, or none. */
 export interface GridTile {
     number: number
@@ -49,8 +56,11 @@ export interface GridMenu {
     moveFocusTo: (number: number) => void
     /** A tile got the focus, by the keyboard or the mouse. */
     onTileFocus: (number: number) => void
-    /** The arrows move from tile to tile, Enter or Space picks, and the *Mark a tile* keys mark. */
-    pressKey: (press: { key: string; code: string }) => KeyUse
+    /**
+     * The arrows move from tile to tile, Enter or Space picks, and the *Mark a tile* keys mark. Enter and Space
+     * repeating, held down from the page before the grid, pick nothing.
+     */
+    pressKey: (press: GridKeyPress) => KeyUse
     onTileClick: (number: number) => void
     /**
      * A mouse button pressed, let go of or asking for its menu on a tile, `number` null when pressed.
@@ -109,7 +119,7 @@ export function useGridMenu(dependencies: GridMenuDependencies): GridMenu {
         dependencies.focusTile(focused.value)
     }
 
-    function pressKey(press: { key: string; code: string }): KeyUse {
+    function pressKey(press: GridKeyPress): KeyUse {
         const columns = grid().columns
         const moves: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -columns, ArrowDown: columns }
         const move = moves[press.key]
@@ -117,7 +127,9 @@ export function useGridMenu(dependencies: GridMenuDependencies): GridMenu {
         if (move !== undefined) {
             moveFocusTo(focused.value + move)
         } else if (press.key === 'Enter' || press.key === ' ') {
-            dependencies.pick(focused.value)
+            if (press.isRepeat !== true) {
+                dependencies.pick(focused.value)
+            }
         } else if (marksWithKey(press.code)) {
             dependencies.mark(focused.value)
         } else if (press.key !== 'Escape') {

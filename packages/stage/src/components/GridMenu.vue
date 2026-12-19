@@ -59,7 +59,7 @@ const { tiles, tileSize, gap, isEdgeToEdge, fontSize, focused } = menu
 onMounted(() => menu.moveFocusTo(props.start))
 
 function onKeydown(event: KeyboardEvent) {
-    applyKeyUse(event, menu.pressKey({ key: event.key, code: event.code }))
+    applyKeyUse(event, menu.pressKey({ key: event.key, code: event.code, isRepeat: event.repeat }))
 }
 
 function onTileButton(event: MouseEvent, number: number | null) {

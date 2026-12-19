@@ -20,17 +20,16 @@ export function padTitle(action: string, key: string, messages: Pick<Messages['p
 
 /**
  * The movement buttons beside a walk's or a street's view, in the order given: each with its glyph, its name for screen
- * readers, and its tooltip naming the key that does the same (`keyOf`, empty for none).
+ * readers, the key that does the same (`keyOf`, empty for none) and its tooltip naming it.
  */
 export function padButtons(
     labels: Readonly<Partial<Record<WalkCommand, string>>>,
     keyOf: (action: PlayerAction) => string,
     messages: Pick<Messages['player'], 'padButtonTitle'>,
 ): PadButton[] {
-    return (Object.entries(labels) as [WalkCommand, string][]).map(([command, label]) => ({
-        command,
-        glyph: GLYPHS[command],
-        label,
-        title: padTitle(label, keyOf(PAD_ACTIONS[command]), messages),
-    }))
+    return (Object.entries(labels) as [WalkCommand, string][]).map(([command, label]) => {
+        const key = keyOf(PAD_ACTIONS[command])
+
+        return { command, glyph: GLYPHS[command], label, title: padTitle(label, key, messages), key }
+    })
 }

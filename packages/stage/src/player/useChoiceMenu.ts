@@ -8,7 +8,7 @@ import type { PlayerPagePort } from '../input/playerPage'
 import type { Messages } from '../i18n/messages'
 import { useArming } from './useArming'
 
-/** From five options on, they are drawn smaller and closer, so that more fit above the text box. */
+/** From five options on, the one backing out counted, they are drawn smaller and closer, so that more fit above the text box. */
 const COMPACT_FROM = 5
 
 /** For a timed choice: the time left and the whole time, which the bar shows running out. */
@@ -24,10 +24,12 @@ export interface ChoiceMenuDependencies {
     page: Pick<PlayerPagePort, 'listenToInputs'>
     /** Moves the keyboard focus through the option buttons drawn. */
     stepOptionFocus: (move: FocusStep) => void
-    /** The place of the option to select once the options take clicks (`useRememberedOption`), null for none. */
+    /** The place of the option to select once the options take clicks (`useRememberedOption`), null for none, the first option then taking the focus. */
     selectedIndex: () => number | null
     /** Gives the keyboard focus to the option button at this place. */
     focusOption: (index: number) => void
+    /** Whether one of the option buttons has the keyboard focus. */
+    hasOptionFocus: () => boolean
     choose: (optionId: string) => void
     text: () => Messages['player']
     /**
@@ -62,14 +64,16 @@ export interface ChoiceMenu {
     /** Picks an option once armed, and while it is not held. */
     choose: (optionId: string) => void
     /**
-     * Up and down arrows focus the options, and the first press enters the menu. Enter or Space then
-     * picks, as on any button, but not as it repeats, held down. Left and right stay free for going back
-     * and forward. Whether the key was taken: its default is then cancelled.
+     * Up and down arrows move the focus through the options, and enter the menu when no option has it. Enter picks
+     * the focused one, as on any button, and Space too once the arrows moved the focus; neither as it repeats, held
+     * down. Left and right stay free for going back and forward. Whether the key was taken: its default is then
+     * cancelled.
      */
     pressKey: (press: KeyPress) => boolean
     /**
-     * Starts the arming delay and listens to the page's keys, both stopped with the scope. Once armed,
-     * and again once a hold is over, the selected option takes the focus, unless the arrows already moved it.
+     * Starts the arming delay and listens to the page's keys, both stopped with the scope. Once armed, the
+     * selected option takes the focus, or the first without one; once a hold is over, the selected option takes
+     * it back. Neither, once the arrows moved it.
      */
     start: () => void
 }
@@ -96,6 +100,11 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
         if (press.isRepeat && press.focus === 'button' && BUTTON_KEYS.has(press.code)) {
             return true
         }
+
+        // Space moves on through the pages, and is pressed again and again to read on: only Enter picks the option the menu selected.
+        if (press.code === 'Space' && !hasMovedFocus && dependencies.hasOptionFocus()) {
+            return true
+        }
         const step = { ArrowDown: 1, ArrowUp: -1 }[press.code]
         const count = listedOptions.value.length
 
@@ -107,24 +116,33 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
         return true
     }
 
-    function focusSelected() {
+    /** The place among the listed options of the option selected, -1 for none or for the option backing out. */
+    function selectedListedIndex(): number {
         const selectedIndex = dependencies.selectedIndex()
         const selectedId = selectedIndex === null ? undefined : choice().options[selectedIndex]?.id
-        const listedIndex = listedOptions.value.findIndex(option => option.id === selectedId)
 
-        if (!hasMovedFocus && listedIndex !== -1) {
-            dependencies.focusOption(listedIndex)
+        return listedOptions.value.findIndex(option => option.id === selectedId)
+    }
+
+    /** As the options arm: the selected option takes the focus, or the first without one, so that Enter picks at once. */
+    function focusOpening() {
+        const listedIndex = selectedListedIndex()
+
+        if (!hasMovedFocus && listedOptions.value.length > 0) {
+            dependencies.focusOption(Math.max(listedIndex, 0))
         }
     }
 
-    const { isArmed, rearm } = useArming(dependencies.scheduler, focusSelected)
+    const { isArmed, rearm } = useArming(dependencies.scheduler, focusOpening)
 
     // The option picked keeps the focus through a hold. When the choice comes back without it, the selected place takes the focus.
     watch(dependencies.isHeld, isHeld => {
+        const listedIndex = selectedListedIndex()
+
         if (isHeld) {
             hasMovedFocus = false
-        } else if (isArmed.value) {
-            focusSelected()
+        } else if (isArmed.value && !hasMovedFocus && listedIndex !== -1) {
+            dependencies.focusOption(listedIndex)
         }
     })
 
@@ -141,7 +159,7 @@ export function useChoiceMenu(dependencies: ChoiceMenuDependencies): ChoiceMenu 
         listedOptions,
         cancelOption: computed(() => choice().options.find(option => option.cancel === true) ?? null),
         targetPrompt: computed(() => choice().onCards === undefined ? null : dependencies.text().targetPrompt),
-        isCompact: computed(() => listedOptions.value.length >= COMPACT_FROM),
+        isCompact: computed(() => listedOptions.value.length > 0 && choice().options.length >= COMPACT_FROM),
         columnsBelow: computed(() => {
             const count = listedOptions.value.length
 

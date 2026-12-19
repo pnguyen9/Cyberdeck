@@ -7,6 +7,7 @@ import type { MenuButtons } from '../settings/playerSettings'
 import { menuButtonLabel, type RunningMode } from '../player/useMenuFolding'
 import { useFocusedElement } from '../app/focusedElement'
 import { useStageMessages } from '../i18n/messages'
+import StageKey from './StageKey.vue'
 
 const props = defineProps<{
     bindings: Bindings
@@ -83,46 +84,41 @@ watch(() => props.isFolded, isFolded => {
                 class="quick-button"
                 :disabled="!canGoBack"
                 @click.stop="emit('back')"
-            >{{ messages.player.back }}<kbd
+            >{{ messages.player.back }}<StageKey
                 v-if="menuKey.back"
-                class="stage-key"
-                aria-hidden="true"
-            >{{ menuKey.back }}</kbd></button>
+                :name="menuKey.back"
+            /></button>
             <button
                 class="quick-button"
                 @click.stop="emit('log')"
-            >{{ messages.player.log }}<kbd
+            >{{ messages.player.log }}<StageKey
                 v-if="menuKey.log"
-                class="stage-key"
-                aria-hidden="true"
-            >{{ menuKey.log }}</kbd></button>
+                :name="menuKey.log"
+            /></button>
             <button
                 v-if="isJournalOffered"
                 class="quick-button"
                 @click.stop="emit('journal')"
-            >{{ messages.player.journal }}<kbd
+            >{{ messages.player.journal }}<StageKey
                 v-if="menuKey.journal"
-                class="stage-key"
-                aria-hidden="true"
-            >{{ menuKey.journal }}</kbd></button>
+                :name="menuKey.journal"
+            /></button>
             <button
                 class="quick-button"
                 :disabled="isGameLocked"
                 @click.stop="emit('save')"
-            >{{ messages.player.save }}<kbd
+            >{{ messages.player.save }}<StageKey
                 v-if="menuKey.save"
-                class="stage-key"
-                aria-hidden="true"
-            >{{ menuKey.save }}</kbd></button>
+                :name="menuKey.save"
+            /></button>
             <button
                 class="quick-button"
                 :disabled="isGameLocked"
                 @click.stop="emit('load')"
-            >{{ messages.player.load }}<kbd
+            >{{ messages.player.load }}<StageKey
                 v-if="menuKey.load"
-                class="stage-key"
-                aria-hidden="true"
-            >{{ menuKey.load }}</kbd></button>
+                :name="menuKey.load"
+            /></button>
             <button
                 v-if="canInspect"
                 class="quick-button"
@@ -135,49 +131,44 @@ watch(() => props.isFolded, isFolded => {
                 :class="{ active: isAuto }"
                 :aria-pressed="isAuto"
                 @click.stop="emit('auto')"
-            >{{ messages.player.auto }}<kbd
+            >{{ messages.player.auto }}<StageKey
                 v-if="menuKey.auto"
-                class="stage-key"
-                aria-hidden="true"
-            >{{ menuKey.auto }}</kbd></button>
+                :name="menuKey.auto"
+            /></button>
             <button
                 class="quick-button"
                 :class="{ active: isSkipping }"
                 :aria-pressed="isSkipping"
                 @click.stop="emit('skip')"
-            >{{ messages.player.skip }}<kbd
+            >{{ messages.player.skip }}<StageKey
                 v-if="menuKey.skip"
-                class="stage-key"
-                aria-hidden="true"
-            >{{ menuKey.skip }}</kbd></button>
+                :name="menuKey.skip"
+            /></button>
             <button
                 v-if="isMapOffered || shownWalkButtons?.map"
                 class="quick-button"
                 :disabled="!isMapOffered"
                 @click.stop="emit('map')"
-            >{{ messages.player.map }}<kbd
+            >{{ messages.player.map }}<StageKey
                 v-if="menuKey.map"
-                class="stage-key"
-                aria-hidden="true"
-            >{{ menuKey.map }}</kbd></button>
+                :name="menuKey.map"
+            /></button>
             <button
                 v-if="isPartyOffered || shownWalkButtons?.party"
                 class="quick-button"
                 :disabled="!isPartyOffered"
                 @click.stop="emit('party')"
-            >{{ messages.player.party }}<kbd
+            >{{ messages.player.party }}<StageKey
                 v-if="menuKey.party"
-                class="stage-key"
-                aria-hidden="true"
-            >{{ menuKey.party }}</kbd></button>
+                :name="menuKey.party"
+            /></button>
             <button
                 class="quick-button"
                 @click.stop="emit('settings')"
-            >{{ messages.player.settings }}<kbd
+            >{{ messages.player.settings }}<StageKey
                 v-if="menuKey.settings"
-                class="stage-key"
-                aria-hidden="true"
-            >{{ menuKey.settings }}</kbd></button>
+                :name="menuKey.settings"
+            /></button>
         </div>
         <button
             v-if="menuButtons !== 'always'"
@@ -188,11 +179,10 @@ watch(() => props.isFolded, isFolded => {
             :aria-expanded="!isFolded"
             @click.stop="emit('fold')"
         >
-            <span aria-hidden="true">☰</span><kbd
+            <span aria-hidden="true">☰</span><StageKey
                 v-if="menuKey.foldMenu"
-                class="stage-key"
-                aria-hidden="true"
-            >{{ menuKey.foldMenu }}</kbd>
+                :name="menuKey.foldMenu"
+            />
         </button>
     </div>
 </template>
@@ -243,6 +233,12 @@ watch(() => props.isFolded, isFolded => {
   background: #0e2a36;
 }
 
+/* The keyboard's focus, a ring around the button, apart from the mouse's hover. */
+.quick-button:focus-visible {
+  outline: 2px solid #9eeaff;
+  outline-offset: 2px;
+}
+
 .quick-button.active {
   border-color: #9eeaff;
   background: #0e2a36;
@@ -256,8 +252,10 @@ watch(() => props.isFolded, isFolded => {
   box-shadow: 0 0 20px rgb(0 200 255 / 0.8);
 }
 
+/* Dimmed words on the button's own dark backing, which stays legible over a bright background. */
 .quick-button:disabled {
-  opacity: 0.35;
+  border-color: rgb(120 220 255 / 0.15);
+  color: rgb(158 234 255 / 0.4);
   cursor: default;
 }
 </style>

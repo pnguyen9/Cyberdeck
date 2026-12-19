@@ -112,7 +112,7 @@ async function foldedByHand(page) {
     page.check(
         'by hand, the menu shows its buttons and ☰ at its end',
         [unfolded.buttons > 5, unfolded.fold],
-        [true, { expanded: 'true', label: 'Menu', lit: false }],
+        [true, { expanded: 'true', label: 'Menu buttons', lit: false }],
     )
     page.check(
         '☰ ends the row',
@@ -135,7 +135,7 @@ async function foldedByHand(page) {
     await pause(300)
     await page.press('a')
     await pause(200)
-    page.check('auto on, ☰ glows and says so', (await menu(page)).fold, { expanded: 'false', label: 'Menu, auto mode on', lit: true })
+    page.check('auto on, ☰ glows and says so', (await menu(page)).fold, { expanded: 'false', label: 'Menu buttons, auto mode on', lit: true })
     await page.screenshot('folded-auto')
     await page.press('a')
     await pause(200)
@@ -235,7 +235,7 @@ async function autoModeLeavesItUnfolded(page) {
 async function gridAt150(page) {
     await chooseInterfaceSize(page, '150%')
     await page.press('s')
-    page.check('skipping, ☰ glows and says so', (await menu(page)).fold, { expanded: 'false', label: 'Menu, skipping read text', lit: true })
+    page.check('skipping, ☰ glows and says so', (await menu(page)).fold, { expanded: 'false', label: 'Menu buttons, skipping read text', lit: true })
 
     for (let press = 0; press < 6 && await page.evaluate(`document.querySelector('.viewport .grid-menu') === null`); press++) {
         await page.press(' ')

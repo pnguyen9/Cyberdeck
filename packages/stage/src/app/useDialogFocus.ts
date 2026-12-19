@@ -47,9 +47,12 @@ export function scrollingKeyUse(code: string): KeyUse {
     return SCROLLING_KEYS.has(code) ? 'contained' : 'unused'
 }
 
-/** Focuses an element of a list and scrolls the list just enough to show it. */
-export function focusAndReveal(element: HTMLElement | undefined): void {
-    element?.focus()
+/**
+ * Focuses an element of a list and scrolls the list just enough to show it. With `focusVisible`, the element shows
+ * its focus whatever the last input was, the mouse included.
+ */
+export function focusAndReveal(element: HTMLElement | undefined, options: FocusOptions = {}): void {
+    element?.focus(options)
     element?.scrollIntoView({ block: 'nearest' })
 }
 

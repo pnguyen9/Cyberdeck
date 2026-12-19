@@ -99,6 +99,8 @@ useDialogFocus(() => slotButtons.value?.find(button => !button.disabled) ?? clos
   display: flex;
   flex-direction: column;
   padding: 48px 160px;
+  /* Its heading clear of the leave button over the stage's top left corner. */
+  padding-top: max(48px, var(--leave-button-clearance, 0px));
   background: rgb(5 7 12 / 0.92);
   cursor: default;
 }

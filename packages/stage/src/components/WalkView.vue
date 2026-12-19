@@ -70,6 +70,7 @@ const menuTitle = computed(() => padTitle(messages.value.player.walkMenu, keys.v
         :menu-label="hasMenu ? messages.player.walkMenu : null"
         :menu-title="menuTitle"
         :menu-key="showsKeys ? keys.walkMenu : ''"
+        :shows-keys="showsKeys"
         :is-still="isStill"
         :box-classes="boxClasses"
         :box-frame="boxFrame"

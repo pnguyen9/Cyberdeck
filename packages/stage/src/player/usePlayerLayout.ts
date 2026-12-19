@@ -3,7 +3,7 @@ import type { GaugePlace } from '@cyberdeck/core'
 import { drawnTextScale, type PlayerSettings } from '../settings/playerSettings'
 import { STAGE_HEIGHT, STAGE_WIDTH, TEXTBOX_PADDING, textboxWidth } from '../shared/textboxLayout'
 import { GAUGE_INSET, type GaugeStackSizes } from './gaugeLayout'
-import { framedLayout, padButtonSize, type CornerMapShape, type FramedLayout } from './framedLayout'
+import { framedLayout, LEAVE_BUTTON_GAP, padButtonSize, type CornerMapShape, type FramedLayout } from './framedLayout'
 import { gridTileSize, type GridShape } from './gridLayout'
 import type { FoesPlace, PartyPlace } from './partyCards'
 import type { FilledStage } from './stageWindow'
@@ -98,6 +98,11 @@ export interface PlayerLayout {
      */
     readonly gridArea: ComputedRef<GridArea>
     readonly partyRoom: ComputedRef<PartyRoom>
+    /**
+     * How far from the stage's top edge what stands in its top left corner keeps, clear of the leave button: the
+     * gauges' stack there and the panels' headings. 0 while the button is not measured or stands above the stage.
+     */
+    readonly leaveButtonClearance: ComputedRef<number>
     /** Where a walk's or a street's framed view stands, and the columns beside it. */
     readonly framed: ComputedRef<FramedLayout>
     /** The text box's height as drawn. Null while no text box is shown. */
@@ -153,6 +158,7 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
         }
         return Math.max(0, (LEAVE_BUTTON_INSET + buttonHeight) / scale - (height - STAGE_HEIGHT) / 2) / interfaceScale.value
     })
+    const leaveButtonClearance = computed(() => leaveButtonReach.value > 0 ? leaveButtonReach.value + LEAVE_BUTTON_GAP : 0)
 
     /**
      * How far the gauges' stacks reach into the stage. The top stacks are measured from the top edge, under the
@@ -167,7 +173,9 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
             reach.side = Math.max(reach.side, GAUGE_INSET.side + size.width)
 
             if (place.startsWith('top')) {
-                reach.top = Math.max(reach.top, partyRoom.value.above + GAUGE_INSET.top + size.height)
+                const top = partyRoom.value.above + GAUGE_INSET.top
+
+                reach.top = Math.max(reach.top, (place === 'top left' ? Math.max(top, leaveButtonClearance.value) : top) + size.height)
             } else {
                 const menuTop = place.endsWith('left') ? quickMenuTopLeft.value : quickMenuTop.value
 
@@ -212,6 +220,7 @@ export function usePlayerLayout(dependencies: PlayerLayoutDependencies): PlayerL
         quickMenuTopLeft,
         gridArea,
         partyRoom,
+        leaveButtonClearance,
         framed: computed(() => framedLayout({
             stage: interfaceStage.value,
             quickMenuTop: quickMenuTop.value,
