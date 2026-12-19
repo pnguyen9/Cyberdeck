@@ -52,7 +52,7 @@ const LINED_UP = [['18%', '1'], ['50%', '1'], ['82%', '1']]
 const TURN_OPTIONS = ['Strike', 'Ember burst (3 left)', 'Guard', 'Cheer Pyrrup on']
 
 /**
- * Cheering uses the turn: one line, then the foe's turn, and the next turn's moves no longer offer it while the
+ * Cheering uses the turn: one line, then the foe's turn, and the next turn's moves do not offer it while the
  * sparkles stay on the creature cheered on.
  */
 async function cheerOn(page) {
