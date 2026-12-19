@@ -5,6 +5,7 @@
 # La ruelle des Mèches
 [game mode]
 [bg: lane]
+[music: lane]
 [party: Wren, Bryn, Ilse]
 [gauge: Wren HP / 18 numbers on Wren = PV]
 [gauge: Bryn HP / 30 numbers on Bryn = PV]
@@ -27,11 +28,13 @@ La trappe derrière la chandellerie est verrouillée. C’est Hesper qui garde l
 [else]
 [set: Floor = Undercroft]
 [bg: undercroft]
+[music: undercroft]
 Vous soulevez la trappe derrière la chandellerie et descendez les vieilles marches. Wren ouvre la marche, sa bougie tendue devant elle.
 [walk: Undercroft from S facing south]
 [if: Undercroft is Down]
 [set: Floor = Deep]
 [bg: deep]
+[music: deep]
 [play: Camp]
 L’escalier tourne et descend longtemps, jusqu’à une pierre plus ancienne. L’air sent la fumée et la poussière, et quelque part devant, quelque chose bruisse.
 [walk: Deep from S facing east]
@@ -42,11 +45,13 @@ L’escalier tourne et descend longtemps, jusqu’à une pierre plus ancienne. L
 [break]
 [else]
 [bg: lane]
+[music: lane]
 Vous remontez dans la ruelle des Mèches. L’air de la nuit est frais, après les caves.
 [end]
 [end]
 [end]
 [bg: lane]
+[music: lane]
 [play: Rest]
 Vous ressortez dans la ruelle des Mèches alors que le ciel pâlit. Derrière vous, les caves se taisent enfin.
 — Hesper : Un nid, plein de ma cire ? Alors il y a là-dessous de quoi faire des chandelles pendant un an.
@@ -65,13 +70,17 @@ Vous ressortez dans la ruelle des Mèches alors que le ciel pâlit. Derrière vo
 Wren place une bougie neuve dans sa lanterne. Elle éclaire quatre cases devant, moins à mesure qu’elle se consume.
 
 # Scene: At the inn
+[music: stop]
+[sound: inn]
 [play: Rest]
 À la Lanterne, le feu est chaud et le ragoût fumant. Vous dormez quelques heures, et vous vous réveillez prêtes.
+[music: lane]
 
 # Scene: Carried home
 [play: Rest]
 [set: Fallen = No]
 [bg: lane]
+[music: lane]
 Vous vous réveillez à l’auberge de la Lanterne. L’allumeur de réverbères vous a trouvées au pied de l’escalier des caves, et vous a remontées une à une.
 — Ilse : Nous sommes allées trop loin. On se repose, puis on recommence, plus prudemment.
 
@@ -148,6 +157,11 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 
 # Scene: Fight
 [bg: {Floor}]
+[if: Foe is Mother]
+[music: boss]
+[else]
+[music: battle]
+[end]
 [set: Result = Going]
 [set: Round = 0]
 [set: Storm = 0]
@@ -172,6 +186,11 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 [set: Warded = 0]
 [if: Result is Won]
 [play: Foe beaten]
+[if: Floor is Undercroft]
+[music: undercroft]
+[else]
+[music: deep]
+[end]
 [else]
 [play: Party fallen]
 [end]
@@ -621,6 +640,8 @@ L’onguent pique, puis apaise. Chacune encore debout regagne 8 PV : Wren en a
 [end]
 
 # Scene: Foe beaten
+[music: stop]
+[sound: victory]
 [set: Wren poison = 0]
 [set: Bryn poison = 0]
 [set: Ilse poison = 0]
@@ -637,6 +658,8 @@ La Mère-Teigne replie ses ailes et s’affaisse dans la soie. Autour d’elle, 
 [end]
 
 # Scene: Party fallen
+[music: stop]
+[sound: fallen]
 [if: Foe is Rat]
 [exit: rat fade]
 [else if: Foe is Moth]

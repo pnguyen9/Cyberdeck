@@ -88,6 +88,7 @@
 # Candlewick Lane
 [game mode]
 [bg: lane]
+[music: lane]
 [party: Wren, Bryn, Ilse]
 [gauge: Wren HP / 18 numbers on Wren = HP]
 [gauge: Bryn HP / 30 numbers on Bryn = HP]
@@ -110,11 +111,13 @@ The trapdoor behind the chandlery is bolted. Hesper keeps the key.
 [else]
 [set: Floor = Undercroft]
 [bg: undercroft]
+[music: undercroft]
 You lift the trapdoor behind the chandlery and go down the old steps, Wren's candle held out in front.
 [walk: Undercroft from S facing south]
 [if: Undercroft is Down]
 [set: Floor = Deep]
 [bg: deep]
+[music: deep]
 [play: Camp]
 The stairs wind down a long way, into older stone. The air smells of smoke and dust, and somewhere ahead, something rustles.
 [walk: Deep from S facing east]
@@ -125,11 +128,13 @@ The stairs wind down a long way, into older stone. The air smells of smoke and d
 [break]
 [else]
 [bg: lane]
+[music: lane]
 You climb back up into Candlewick Lane. The night air is cool after the cellars.
 [end]
 [end]
 [end]
 [bg: lane]
+[music: lane]
 [play: Rest]
 You climb out into Candlewick Lane as the sky turns pale. Behind you, the undercroft is quiet at last.
 — Hesper: A nest, full of my wax? Then there's enough down there for a year of candles.
@@ -148,13 +153,17 @@ You climb out into Candlewick Lane as the sky turns pale. Behind you, the underc
 Wren sets a fresh candle in her lantern. It lights four squares ahead, fewer as it burns down.
 
 # Scene: At the inn
+[music: stop]
+[sound: inn]
 [play: Rest]
 The Lantern's fire is warm and its stew is hot. You sleep a few hours, and wake ready.
+[music: lane]
 
 # Scene: Carried home
 [play: Rest]
 [set: Fallen = No]
 [bg: lane]
+[music: lane]
 You wake in the Lantern inn. The lamplighter found you at the foot of the cellar steps, and carried you up one at a time.
 — Ilse: We pushed too far. We rest, and then we try again, more carefully.
 
@@ -231,6 +240,11 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 
 # Scene: Fight
 [bg: {Floor}]
+[if: Foe is Mother]
+[music: boss]
+[else]
+[music: battle]
+[end]
 [set: Result = Going]
 [set: Round = 0]
 [set: Storm = 0]
@@ -255,6 +269,11 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [set: Warded = 0]
 [if: Result is Won]
 [play: Foe beaten]
+[if: Floor is Undercroft]
+[music: undercroft]
+[else]
+[music: deep]
+[end]
 [else]
 [play: Party fallen]
 [end]
@@ -704,6 +723,8 @@ The salve stings, then soothes. Every standing member heals 8 HP: Wren has {Wren
 [end]
 
 # Scene: Foe beaten
+[music: stop]
+[sound: victory]
 [set: Wren poison = 0]
 [set: Bryn poison = 0]
 [set: Ilse poison = 0]
@@ -720,6 +741,8 @@ The Moth Mother folds her wings and sinks into the silk. Around her, the stolen 
 [end]
 
 # Scene: Party fallen
+[music: stop]
+[sound: fallen]
 [if: Foe is Rat]
 [exit: rat fade]
 [else if: Foe is Moth]

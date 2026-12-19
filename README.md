@@ -1468,8 +1468,9 @@ imports each sample the normal way and compares every page's end.
   `dungeon_views.py`), with its footstep, strike, flare, shield and chime. Its music is original, in the
   manner of the 16-bit role-playing games, scored bar by bar in `candlewick_music.py` and played by
   `sample_music.py`, a small band of pulse lead, counter-melody, pad, triangle bass and noise drums with an echo
-  and a room: a town theme for the lane, a loop per floor, a fight and a boss theme, and short pieces for a
-  victory, a night at the inn and a fallen party.
+  and a room: a town theme for the lane, a loop per floor, a fight and a boss theme (`[music: battle]`,
+  `[music: boss]`, the floor's loop coming back after a win), and short pieces played once, the music stopped,
+  for a victory, a night at the inn and a fallen party (`[sound: victory]`).
 - **Rock, paper, scissors** (`rock-paper-scissors/`): three choices against a random pick, text on a
   black screen, the score of this game and of every game played kept in the journal.
 - **Riddles** (`riddles/`): a sphinx asks two riddles, the answers typed (`[ask code]`), several
