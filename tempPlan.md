@@ -1760,9 +1760,12 @@ maintainer's answers:
   squares play on arrival, doors on a bump, everything else through menus.
 
 - **After the RPG menus** (decided 2026-12-20, from the reference game's layout):
-  - **Party beside the view:** `[party: …, beside the view]` during walks and streets: two columns of cards left
-    and right of the framed view, up to two per side, empty places shown as card backs; the row under the view stays
-    the default; the author picks.
+  - **Party beside the view, never under it** (changed 2026-12-20: under the view felt too tight): during walks and
+    streets the party shows as two columns of cards left and right of the framed view (up to two per side, empty
+    places as card backs), or not at all, as the author picks (`[party: …, beside the view]` / `[party: …, hidden
+    while walking]` or clearer wording); the row under the view goes. Checking the party (a Party button and key
+    beside Map during a walk, and from the camp menu) hides the view and shows the cards full screen, larger, with
+    every gauge, until closed. Ordinary scenes keep the bottom-edge row and `at the top`.
   - **Observe, optional:** a mark can play only when observed (`[at C: play Old carving when observed]`), and an
     `[observe]` sentence (offered by the author's Camp menu) plays the observed scene or line of the party's square,
     else the author's fallback line. Squares that play on arrival stay the simple way.
