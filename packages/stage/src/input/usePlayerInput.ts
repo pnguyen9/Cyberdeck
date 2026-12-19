@@ -1,7 +1,7 @@
 import type { Ref } from 'vue'
 import type { WalkCommand } from '@cyberdeck/core'
 import { actionForKey, actionForMouseButton, actionForWheel, MOUSE_BUTTON, type Bindings, type PlayerAction } from './bindings'
-import { BUTTON_KEYS } from './keyUse'
+import { BUTTON_KEYS, ENTERING_KEYS } from './keyUse'
 import { actionForSwipe, type SwipeGesture } from './touchGestures'
 import type { Clock } from '../ports/timers'
 
@@ -116,6 +116,9 @@ export interface WalkInputs {
     /** The walk shown has a menu, `[walk: …, menu Camp]`. */
     hasMenu: () => boolean
     openMenu: () => void
+    /** A street shows: Enter goes into its building faced. */
+    isOnStreet: () => boolean
+    goIn: () => void
 }
 
 /** A choice picked on cards, `[choice: Target on foes]`, whose highlight the arrows move and Enter picks. */
@@ -174,7 +177,7 @@ export interface PlayerInput {
 
 /**
  * Whether a key did what it does where the story stands, nothing covering the stage: backing out of a choice, moving
- * over or picking a card, or opening a walk's menu. A focused button keeps its Enter and Space.
+ * over or picking a card, going into a street's building, or opening a walk's menu. A focused button keeps its Enter and Space.
  */
 function pressesPlacedKey(dependencies: PlayerInputDependencies, press: KeyPress): boolean {
     const { bindings, state, commands, walk, targets } = dependencies
@@ -199,6 +202,10 @@ function pressesPlacedKey(dependencies: PlayerInputDependencies, press: KeyPress
 
     if (targets.isShown() && BUTTON_KEYS.has(press.code) && !isPressingButton) {
         return act(targets.pick)
+    }
+
+    if (walk.isOnStreet() && ENTERING_KEYS.has(press.code) && !isPressingButton) {
+        return act(walk.goIn)
     }
     return walk.hasMenu() && !isPressingButton && placedAction('walk') === 'walkMenu' && act(walk.openMenu)
 }

@@ -1,7 +1,6 @@
 import { afterEach, describe, expect, it } from 'vitest'
 import { ref, shallowRef } from 'vue'
 import { StoryRuntime, type StoredChoice } from '@cyberdeck/core'
-import type { PageInputs } from '../src/input/playerPage'
 import { messagesIn } from '../src/i18n/messages'
 import { ARMING_DELAY_MILLISECONDS } from '../src/player/useArming'
 import { MOTION_MILLISECONDS } from '../src/player/useSceneMotion'
@@ -26,7 +25,6 @@ function streetOver(options: { startIndex?: number | null; lessMotion?: boolean 
     const runtime = new StoryRuntime(story)
     const timers = createFakeTimers()
     const isHeld = ref(false)
-    const listening: PageInputs[] = []
     const chosen: string[] = []
     let doors = 0
 
@@ -39,12 +37,6 @@ function streetOver(options: { startIndex?: number | null; lessMotion?: boolean 
         startIndex: () => options.startIndex ?? null,
         scheduler: timers.scheduler,
         lessMotion: () => options.lessMotion ?? false,
-        page: {
-            listenToInputs: inputs => {
-                listening.push(inputs)
-                return () => listening.splice(listening.indexOf(inputs), 1)
-            },
-        },
         valueName: valueId => story.project.decisions.flatMap(decision => decision.values).find(value => value.id === valueId)?.name ?? '',
         pictureUrl: (_characterId, name) => name === 'Well' ? 'picture:well' : null,
         choose: optionId => chosen.push(story.project.decisions[0]?.values.find(value =>
@@ -54,10 +46,8 @@ function streetOver(options: { startIndex?: number | null; lessMotion?: boolean 
         },
         messages: () => messagesIn('en').player,
     }))
-    const pressKey = (code: string, fields: { isRepeat?: boolean; focus?: 'button' | 'other' } = {}) =>
-        listening.map(inputs => inputs.pressKey({ code, timeStamp: 0, isRepeat: false, isPlain: true, focus: 'other', ...fields }))
 
-    return { street, timers, isHeld, choice, chosen, pressKey, doors: () => doors }
+    return { street, timers, isHeld, choice, chosen, doors: () => doors }
 }
 
 describe('the street presenter', () => {
@@ -90,19 +80,15 @@ describe('the street presenter', () => {
         expect(streetOver({ startIndex: 2 }).street.building.value?.value).toBe('Cellar')
     })
 
-    it('goes in by forward or Enter once armed, never by Space or a key held down, and shakes on a step back', async () => {
-        const { street, timers, chosen, pressKey, doors } = streetOver({ lessMotion: true })
+    it('goes in by forward or Enter once armed', async () => {
+        const { street, timers, chosen, doors } = streetOver({ lessMotion: true })
 
         street.press('forward')
-        expect(pressKey('Enter')).toEqual([true])
+        street.goIn()
         expect(chosen).toEqual([])
         await timers.pass(ARMING_DELAY_MILLISECONDS)
-        expect(pressKey('Enter', { isRepeat: true })).toEqual([true])
-        expect(pressKey('Enter', { focus: 'button' })).toEqual([false])
-        expect(chosen).toEqual([])
         street.press('turnRight')
-        expect(pressKey('Space')).toEqual([false])
-        expect(pressKey('NumpadEnter')).toEqual([true])
+        street.goIn()
         street.press('forward')
         expect([chosen, doors()]).toEqual([['Well', 'Well'], 2])
     })

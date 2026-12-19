@@ -272,7 +272,6 @@ export function usePlayerGame(
         startIndex: rememberedOption.selectedIndexOf,
         scheduler,
         lessMotion,
-        page: playerPage,
         valueName: valueId => props.story.project.decisions.flatMap(decision => decision.values).find(value => value.id === valueId)?.name ?? '',
         pictureUrl: catalog.expressionUrlByName,
         choose: chooseOption,
