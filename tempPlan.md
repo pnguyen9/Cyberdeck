@@ -4454,3 +4454,11 @@ One line per task, added in the task's own commit.
   by code (`scripts/samples/sample_music.py`, scores in `candlewick_music.py`): lane, undercroft, deep, battle, boss
   as loops, victory, inn, fallen as one-off sounds, and the Cellar's loop. Copies for listening in
   `~/Desktop/vscode-workspace/cyberdeck-review/music/`. Left: the Candlewick's own `[step sound: footstep]`.
+- Crawler layout polish done (2026-12-20, 9d437ed … a851f8b): party beside the view (two columns, empty places as
+  card backs) or `[party: …, hidden while walking]`; `[check party]` and a Party button (P) for the cards full
+  screen; fights during a walk inside the frame (foes and entered characters over the view, choices in the panel
+  under it); `[bg]` ignored during walks and streets (plain surround); movement pad bottom right; gauges and corner
+  map never under the frame; frames hug the picture; compass 96 px; `[place: …]` heading for any scene (Sakura Week
+  37 places per language). The Candlewick: foes as cards, targets on cards with `[cancel]`, `menu Camp` (Party,
+  salve, Look around, Go on), `{Foe}` words, silent steps. Left: the view is small with wide side columns; empty
+  places show as plain boxes; the target rectangle runs past the frame; French foe card names are character names.
