@@ -1756,6 +1756,8 @@ maintainer's answers:
     Spells as choices (items from a list through `[if]` options or a grid). The Journal already shows counters and
     bags at any time, read-only.
   The sample's fights then use all three.
+- **Arcana's simplicity, not Waxworks'** (decided 2026-12-20): no Search button or acting on the square ahead;
+  squares play on arrival, doors on a bump, everything else through menus.
 
 Order: the design's tasks 1 (buttons that stay), then 3 → 13 one after the other, each committed and checked before
 the next (task 2 done as "Remember the option I picked").
