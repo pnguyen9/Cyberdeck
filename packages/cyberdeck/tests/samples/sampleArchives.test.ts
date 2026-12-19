@@ -106,6 +106,22 @@ Nothing changes here.
         }
     })
 
+    it('in a translation laid over the story are made of what they name too, the language in each', async () => {
+        const empty = await writeZip([], new Date('2026-01-01T00:00:00Z'))
+        const built = await buildSampleFrom(
+            { id: 'tiny', folder: '', name: 'Tiny', description: 'A tiny story.' },
+            story(''),
+            empty,
+            new Date('2026-11-17T10:00:00Z'),
+            ['[import: story fr]\n# Premier\nUne ligne.\n# Deuxième\nMême ligne.\n# Troisième\nRien ne change.\n'],
+        )
+        const archive = await readGameArchive(built.archive)
+        const french = archive.chapters.map(chapter => required(chapter.translations?.fr))
+
+        expect(french.map(translation => translation.title)).toEqual(['Premier', 'Deuxième', 'Troisième'])
+        expect(flattenStoredNodes(required(french[0]).nodes).map(node => node.id)).toEqual([expect.stringMatching(/^chapter-first-fr-[0-9a-f]{8}$/u)])
+    })
+
     it('stay those of their previous names when the sample says so, so that older saves still find them', async () => {
         const empty = await writeZip([], new Date('2026-01-01T00:00:00Z'))
         const text =

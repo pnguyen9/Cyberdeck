@@ -128,22 +128,32 @@ function* partsOf(value: Json): Generator<{ [key: string]: Json } & { id: string
     }
 }
 
-/** The identifiers of a chapter's pages, branches and options: the chapter's, a hash of what they hold, a number for repeats. */
+/**
+ * The identifiers of a chapter's pages, branches and options, in its first language then in each translation: the
+ * chapter's, the translation's language, a hash of what they hold, a number for repeats.
+ */
 function partChanges(chapter: ChapterDocument): Map<string, string> {
     const changes = new Map<string, string>()
-    const seen = new Map<string, number>()
+    const texts = [
+        { prefix: chapter.id, nodes: chapter.nodes },
+        ...Object.entries(chapter.translations ?? {}).map(([language, translation]) => ({ prefix: `${chapter.id}-${language}`, nodes: translation.nodes })),
+    ]
 
-    for (const part of partsOf({ nodes: chapter.nodes } as unknown as Json)) {
-        const { id, ...own } = part
-        // What the part holds, without the parts inside it: editing a page leaves the choice around it as it was.
-        const shallow = Object.fromEntries(
-            Object.entries(own).filter(([, value]) => !(Array.isArray(value) ? value : [value]).some(isIdentified)),
-        )
-        const key = hashOf(shallow)
-        const count = (seen.get(key) ?? 0) + 1
+    for (const { prefix, nodes } of texts) {
+        const seen = new Map<string, number>()
 
-        seen.set(key, count)
-        changes.set(id, `${chapter.id}-${key}${count === 1 ? '' : `-${String(count)}`}`)
+        for (const part of partsOf({ nodes } as unknown as Json)) {
+            const { id, ...own } = part
+            // What the part holds, without the parts inside it: editing a page leaves the choice around it as it was.
+            const shallow = Object.fromEntries(
+                Object.entries(own).filter(([, value]) => !(Array.isArray(value) ? value : [value]).some(isIdentified)),
+            )
+            const key = hashOf(shallow)
+            const count = (seen.get(key) ?? 0) + 1
+
+            seen.set(key, count)
+            changes.set(id, `${prefix}-${key}${count === 1 ? '' : `-${String(count)}`}`)
+        }
     }
     return changes
 }

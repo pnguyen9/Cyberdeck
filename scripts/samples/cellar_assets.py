@@ -15,25 +15,12 @@ from pathlib import Path
 
 import numpy
 
+from dungeon_views import HEIGHT, WIDTH, door_inside, full_stage, polygon, section, wall_set
 from sample_sounds import noise, sequence, tone, write_sound
 
-WIDTH = 1600
-HEIGHT = 900
 STONE = '#3b3128'
 MORTAR = '#21190f'
 CANDLE = '#ffcf7a'
-
-
-def section(depth, lane=0):
-    """A lane's cross-section at a depth, as the engine places the pieces: left, right, top, bottom."""
-    scale = 1 / (1 + depth * 0.85)
-    width = WIDTH * scale
-    left = WIDTH / 2 - width / 2 + lane * width
-    return left, left + width, HEIGHT / 2 * (1 - scale), HEIGHT / 2 * (1 + scale)
-
-
-def polygon(points, fill, extra=''):
-    return '<polygon points="{0}" fill="{1}" {2}/>'.format(' '.join('{0:.1f},{1:.1f}'.format(*point) for point in points), fill, extra)
 
 
 def walls(depth):
@@ -149,53 +136,12 @@ def courses(corners, depth):
     return ''.join(lines)
 
 
-def door_inside(corners):
-    """A wooden door standing on a wall's foot, half its width, as the engine draws a door into a wall."""
-    (top_left, top_right, bottom_right, bottom_left) = corners
-
-    def along(start, end, share):
-        return (start[0] + (end[0] - start[0]) * share, start[1] + (end[1] - start[1]) * share)
-    foot_left = along(bottom_left, bottom_right, 0.25)
-    foot_right = along(bottom_left, bottom_right, 0.75)
-    head_left = along(along(top_left, top_right, 0.25), foot_left, 0.25)
-    head_right = along(along(top_left, top_right, 0.75), foot_right, 0.25)
-    return [head_left, head_right, foot_right, foot_left]
-
-
 def wall_piece(corners, depth, is_door):
     """A piece of stone wall, with a door in it for a door piece."""
     body = polygon(corners, shaded('#6b5744', depth), 'stroke="{0}" stroke-width="4"'.format(MORTAR)) + courses(corners, depth)
     if is_door:
         body += polygon(door_inside(corners), shaded('#7a4a24', depth), 'stroke="#2a1708" stroke-width="5"')
-    return '<svg xmlns="http://www.w3.org/2000/svg" width="{0}" height="{1}" viewBox="0 0 {0} {1}">{2}</svg>'.format(WIDTH, HEIGHT, body)
-
-
-def front_corners(depth, lane):
-    left, right, top, bottom = section(depth, lane)
-    return [(left, top), (right, top), (right, bottom), (left, bottom)]
-
-
-def left_side_corners(depth, lane=0):
-    """A wall along the left of a lane, the party's own (0) or the one beside it on the left (-1), seen aslant."""
-    near_left, _, near_top, near_bottom = section(depth, lane)
-    far_left, _, far_top, far_bottom = section(depth + 1, lane)
-    return [(near_left, near_top), (far_left, far_top), (far_left, far_bottom), (near_left, near_bottom)]
-
-
-def wall_set(sight):
-    """The left-hand and middle pieces of the stone wall set, as far as `sight` squares, walls and doors alike."""
-    pieces = {}
-    for prefix, is_door in (('', False), ('door-', True)):
-        for depth in range(1, sight + 1):
-            pieces['{0}front-{1}'.format(prefix, depth)] = wall_piece(front_corners(depth, 0), depth, is_door)
-            pieces['{0}front-left-{1}'.format(prefix, depth)] = wall_piece(front_corners(depth, -1), depth, is_door)
-            if depth >= 2:
-                pieces['{0}front-far-left-{1}'.format(prefix, depth)] = wall_piece(front_corners(depth, -2), depth, is_door)
-        for depth in range(sight):
-            pieces['{0}left-{1}'.format(prefix, depth)] = wall_piece(left_side_corners(depth), depth + 0.5, is_door)
-            if depth >= 1:
-                pieces['{0}far-left-{1}'.format(prefix, depth)] = wall_piece(left_side_corners(depth, -1), depth + 0.5, is_door)
-    return {'stone-{0}.svg'.format(name): content for name, content in pieces.items()}
+    return full_stage(body)
 
 
 def backdrop():
@@ -238,7 +184,7 @@ def main():
         'shopfront-well.svg': well(),
         'stone-backdrop.svg': backdrop(),
         'barrel.svg': barrel(),
-        **wall_set(3),
+        **wall_set('stone', 3, wall_piece),
         'footstep.ogg': footstep(),
     }
     with zipfile.ZipFile(folder / 'cellar-assets.zip', 'w', zipfile.ZIP_DEFLATED) as archive:

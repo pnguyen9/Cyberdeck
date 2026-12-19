@@ -10,7 +10,7 @@ import {
     type Environment,
     type PageLayout,
 } from '@cyberdeck/core'
-import { createNewProject, memoryProjectStore, OpenProject } from '@cyberdeck/cyberdeck/sampleBuilding'
+import { createNewProject, memoryProjectStore, OpenProject, storyWords } from '@cyberdeck/cyberdeck/sampleBuilding'
 import { sampleGameId } from '@cyberdeck/stage/samples'
 import { withStableIds, type PreviousNames } from './stableIds'
 import { FALLBACK_WIDTH, GEORGIA_WIDTHS } from './textWidths'
@@ -23,6 +23,11 @@ export interface SampleSource {
     folder: string
     name: string
     description: string
+    /**
+     * The languages the sample is translated into, each a text beside its own, `<id>.<language>.txt`, laid over the story
+     * as an author imports a translation: `['fr']`.
+     */
+    translations?: readonly string[]
     /**
      * Entries renamed after a release, which keep the identifier of their earlier name, so that saves made before still
      * find their values. `buildSample` reads them from the sample's `previous-names.json`, when it has one.
@@ -47,6 +52,14 @@ export const SAMPLES: readonly SampleSource[] = [
         name: 'Knee-Deep',
         description:
       'A humorous dungeon crawl with a very small hero, a very large debt to a tavern keeper, and a Delve that keeps changing its mind. Fights, shops, bargains, bosses and endings that the next game remembers.',
+    },
+    {
+        id: 'candlewick',
+        folder: 'candlewick',
+        name: 'The Candlewick Undercroft',
+        translations: ['fr'],
+        description:
+      'A dungeon crawl in the old style: three adventurers, a street of shops above, two floors of cellars below walked square by square by the light of a candle that burns down, a riddle door, and fights in which each picks a move and the quickest acts first.',
     },
     {
         id: 'battle',
@@ -142,6 +155,22 @@ export function sampleEnvironment(id: string): Environment {
     }
 }
 
+/** Lays a text in another language over the story, as the Import tab does: against the documents in that language. */
+async function importTranslation(open: OpenProject, source: SampleSource, text: string) {
+    const language = previewImport(text, open.project, PAGE_LAYOUT).language
+    const documents = open.documentsIn(language)
+    const preview = previewImport(text, open.project, PAGE_LAYOUT, {
+        language,
+        scenes: documents.filter(document => open.project.sceneOrder.includes(document.id)),
+        places: { documents, words: storyWords.en },
+    })
+
+    if (preview.problems.length > 0) {
+        throw new Error(`The ${language} text of the sample ${source.id} does not import: ${JSON.stringify(preview.problems)}`)
+    }
+    await open.importText(preview, { type: 'newChapters' }, `${source.id}.${language}.txt`)
+}
+
 /** What "the same content" means: the game as exported, but for the date it was exported on (its files by their hashes). */
 export async function contentHash(archive: Uint8Array<ArrayBuffer>): Promise<string> {
     const { manifest, chapters, scenes } = await readGameArchive(archive)
@@ -162,15 +191,21 @@ export function buildSample(source: SampleSource, samplesFolder: string, exporte
         ? { ...source, previousNames: JSON.parse(readFileSync(previousNamesPath, 'utf8')) as PreviousNames }
         : source
 
-    return buildSampleFrom(withPreviousNames, text, new Uint8Array(assets), exportedAt)
+    const translations = (source.translations ?? []).map(language => readFileSync(join(samplesFolder, source.folder, `${source.id}.${language}.txt`), 'utf8'))
+
+    return buildSampleFrom(withPreviousNames, text, new Uint8Array(assets), exportedAt, translations)
 }
 
-/** `buildSample` for a text and a zip given: what the samples' own files are read into, and what the tests edit. */
+/**
+ * `buildSample` for a text and a zip given: what the samples' own files are read into, and what the tests edit. Each of
+ * `translations` is a whole text in another language, laid over the story's chapters by their place.
+ */
 export async function buildSampleFrom(
     source: SampleSource,
     text: string,
     assets: Uint8Array<ArrayBuffer>,
     exportedAt: Date,
+    translations: readonly string[] = [],
 ): Promise<BuiltSample> {
     const memory = memoryProjectStore()
     const environment = sampleEnvironment(source.id)
@@ -182,6 +217,10 @@ export async function buildSampleFrom(
         throw new Error(`The sample ${source.id} does not import: ${JSON.stringify(preview.problems)}`)
     }
     await open.importText(preview, { type: 'newChapters' }, `${source.id}.txt`)
+
+    for (const translation of translations) {
+        await importTranslation(open, source, translation)
+    }
     await open.addFiles([{ name: `${source.id}-assets.zip`, mediaType: 'application/zip', bytes: assets }])
     await open.updateDetails({ description: source.description })
     const documents = (await memory.store.readChapters(open.project.id)) as ChapterDocument[]
