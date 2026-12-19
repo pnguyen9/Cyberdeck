@@ -78,7 +78,8 @@ export class WalkPlay {
         const previous = this.host.snapshot().dungeons?.[dungeon.id]
         const isResumed = previous?.walkId === walk.id
         const sight = this.sightIn(dungeon)
-        const party = isResumed ? omit(previous, 'said') : startingState(dungeon, walk, previous, sight)
+        // Coming back from a scene, the party sees as far as its sight reaches now: a candle lit in the scene shows more at once.
+        const party = isResumed ? withSightSeen(dungeon, omit(previous, 'said'), sight) : startingState(dungeon, walk, previous, sight)
 
         this.withParty(dungeon, party)
         const marks = marksOffered(dungeon, party, condition => this.holds(condition))

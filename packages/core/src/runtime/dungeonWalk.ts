@@ -316,8 +316,8 @@ export function squareSight(
 
 /**
  * What the party sees from its square: up to `sight` squares ahead (`dungeonSight`) and the squares on either side
- * of each, as far as rock or a shut door, which are seen but hide what lies behind. With no sight, its own square
- * and those beside it.
+ * of each, as far as rock or a shut door, which are seen but hide what lies behind. With no sight, the view is dark
+ * and only the square the party stands on is seen: a turn in the dark shows no more.
  */
 export function withSightSeen(
     dungeon: StoredDungeon,
@@ -331,7 +331,11 @@ export function withSightSeen(
     for (let distance = 0; distance <= sight; distance++) {
         const ahead = squareToward(state.square, state.facing, distance)
 
-        seen.push(ahead, squareToward(ahead, turnedFacing(state.facing, false)), squareToward(ahead, turnedFacing(state.facing, true)))
+        seen.push(ahead)
+
+        if (sight > 0) {
+            seen.push(squareToward(ahead, turnedFacing(state.facing, false)), squareToward(ahead, turnedFacing(state.facing, true)))
+        }
 
         if (distance > 0 && squareSight(dungeon, ahead, opened, marks) !== 'open') {
             break

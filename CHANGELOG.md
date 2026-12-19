@@ -12,6 +12,9 @@
   rectangle around a targeted foe surrounds the frame whole, where it showed only along its top.
 - Walking a dungeon, the views one move away are readied while the party stands, so that a view
   first met is drawn whole as the step or turn starts.
+- In a dungeon too dark to see (`seeing {Candle} squares` with the candle below 1), the map marks
+  only the squares the party stands on, as the dark view shows nothing: a turn revealed the square
+  ahead on the map. Back from a scene that lights the candle, the map marks at once what the view shows.
 
 ### Samples
 - **The Candlewick Undercroft**: the chandlery and the Lantern inn show their own rooms inside,
