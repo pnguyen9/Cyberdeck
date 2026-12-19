@@ -4462,3 +4462,9 @@ One line per task, added in the task's own commit.
   37 places per language). The Candlewick: foes as cards, targets on cards with `[cancel]`, `menu Camp` (Party,
   salve, Look around, Go on), `{Foe}` words, silent steps. Left: the view is small with wide side columns; empty
   places show as plain boxes; the target rectangle runs past the frame; French foe card names are character names.
+- Guide crawler placeholders filled (2026-12-20, 3d1ca21): section 28 gains "A camp on the way" (`menu Camp`, `[check
+  party]`, `[cancel]`), "Something to look at" (`when observed`, `[observe: otherwise …]`) and "Where the party stands"
+  (`named` on the dungeon and on marks, the compass, the 40-character warning, `[place]` outside walks); section 29
+  gains "The party beside the view" (two columns, card backs, `hidden while walking`, Party button / P), "Foes as
+  cards" (`[foes]`, letters, `remove`, `none`) and "Picking a target" (`on foes` / `on party`, `[cancel]` in a loop);
+  the party-row paragraph no longer puts the row under the view. Screenshots at release (`guide:images`).
