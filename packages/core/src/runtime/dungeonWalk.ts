@@ -1,12 +1,10 @@
-import { dungeonSquare, marksByLetter, squarePlaceText, squaresMarked, type SquarePlace } from '../format/dungeons'
+import { dungeonSquare, marksByLetter, squareIndex, squarePlaceText, squaresMarked, type SquarePlace } from '../format/dungeons'
 import { required } from '../shared/required'
 import { DEFAULT_SIGHT } from '../format/wallSets'
 import { WALK_FACINGS, type DungeonMark, type StoredCondition, type StoredDungeon, type StoredWalk, type WalkFacing } from '../format/storyFormat'
 
 /** What the player asks of the party during a walk. Stepping back is a step like any other, never an undo. */
 export type WalkCommand = 'forward' | 'back' | 'turnLeft' | 'turnRight'
-
-export const WALK_COMMANDS: readonly WalkCommand[] = ['forward', 'back', 'turnLeft', 'turnRight']
 
 /**
  * What a command did, for the stage to show and sound: a step onto the next square, a quarter turn, a
@@ -86,11 +84,6 @@ export function nearestOpenSquare(dungeon: StoredDungeon, place: SquarePlace): S
     ) ?? place
 }
 
-/** How many squares wide a dungeon's map is, which the seen squares are counted along. */
-export function mapColumns(dungeon: StoredDungeon): number {
-    return dungeon.rows[0]?.length ?? 0
-}
-
 /**
  * The party as a walk starts: on the square `from` names, the way it says; else where it left the
  * dungeon, facing as it was; else on the first open square, facing north. What it played, opened and
@@ -134,8 +127,9 @@ export function moveParty(
 
         return { outcome: 'turned', state: withSightSeen(dungeon, { ...state, facing }, sight), target: state.square }
     }
+    const marks = marksByLetter(dungeon)
     const target = squareToward(state.square, state.facing, command === 'forward' ? 1 : -1)
-    const square = dungeonSquare(dungeon, target)
+    const square = dungeonSquare(dungeon, target, marks)
     const targetText = squarePlaceText(target)
 
     if (square.kind === 'rock') {
@@ -148,9 +142,9 @@ export function moveParty(
         if (mark !== null && isLocked(mark)) {
             return { outcome: 'locked', state, target }
         }
-        return { outcome: 'opened', state: withSightSeen(dungeon, { ...state, opened: [...state.opened ?? [], targetText] }, sight), target }
+        return { outcome: 'opened', state: withSightSeen(dungeon, { ...state, opened: [...state.opened ?? [], targetText] }, sight, marks), target }
     }
-    return { outcome: 'stepped', state: withArrival(dungeon, { ...state, square: target }, sight), target }
+    return { outcome: 'stepped', state: withArrival(dungeon, { ...state, square: target }, sight, marks), target }
 }
 
 /** Whether a door holds: it is locked until a condition that does not hold yet. */
@@ -167,6 +161,29 @@ export type Arrival =
     | { type: 'line'; line: Readonly<Record<string, string>>; square: SquarePlace; once: boolean }
     | { type: 'wayOut'; valueId: string }
 
+/** What a mark or every step plays on a square: a scene or a line. */
+export type PlayedArrival = Exclude<Arrival, { type: 'wayOut' }>
+
+/** What a mark or every step plays: its scene, else its line. Null when it gives neither. */
+function playedArrival(
+    played: { sceneId?: string; line?: Readonly<Record<string, string>> },
+    square: SquarePlace,
+    once: boolean,
+): PlayedArrival | null {
+    return played.sceneId !== undefined ? { type: 'scene', sceneId: played.sceneId, square, once }
+        : played.line === undefined ? null : { type: 'line', line: played.line, square, once }
+}
+
+/** Whether a condition holds, when there is one. */
+function holdsIfAny(condition: StoredCondition | undefined, holds: (condition: StoredCondition) => boolean): boolean {
+    return condition === undefined || holds(condition)
+}
+
+/** Whether a once mark already played on a square, and so does nothing more there. */
+function isPlayedOut(mark: DungeonMark, state: DungeonWalkState, square: SquarePlace): boolean {
+    return mark.once === true && hasPlayed(state, square)
+}
+
 /**
  * What arriving on a square does, when its mark's condition holds: a way out is left by; a scene plays or a line is
  * said, a once mark's the first time only. A door's plays as the party bumps into it locked (`isBump`), any other's as
@@ -178,42 +195,36 @@ export function arrivalAt(
     square: SquarePlace,
     holds: (condition: StoredCondition) => boolean,
     isBump = false,
+    marks: ReadonlyMap<string, DungeonMark> = marksByLetter(dungeon),
 ): Arrival | null {
-    const mark = dungeonSquare(dungeon, square).mark
+    const mark = dungeonSquare(dungeon, square, marks).mark
 
-    if (mark === null || (mark.condition !== undefined && !holds(mark.condition))) {
+    if (mark === null || !holdsIfAny(mark.condition, holds)) {
         return null
     }
 
     if (!isBump && mark.wayOutValueId !== undefined) {
         return { type: 'wayOut', valueId: mark.wayOutValueId }
     }
-    const isOver = mark.once === true && hasPlayed(state, square)
 
     // A mark played only when observed plays nothing on arrival: `observedAt` plays it.
-    if ((mark.door !== undefined) !== isBump || isOver || mark.observed === true) {
+    if ((mark.door !== undefined) !== isBump || isPlayedOut(mark, state, square) || mark.observed === true) {
         return null
     }
-    const once = mark.once === true
-
-    return mark.sceneId !== undefined ? { type: 'scene', sceneId: mark.sceneId, square, once }
-        : mark.line === undefined ? null : { type: 'line', line: mark.line, square, once }
+    return playedArrival(mark, square, mark.once === true)
 }
 
 /**
  * What observing the party's square does, `[observe]`: the scene or the line of a mark there played only when observed,
  * while its condition holds, a once mark's the first time only. Null when there is nothing to observe.
  */
-export function observedAt(dungeon: StoredDungeon, state: DungeonWalkState, holds: (condition: StoredCondition) => boolean): Arrival | null {
+export function observedAt(dungeon: StoredDungeon, state: DungeonWalkState, holds: (condition: StoredCondition) => boolean): PlayedArrival | null {
     const mark = dungeonSquare(dungeon, state.square).mark
 
-    if (mark?.observed !== true || (mark.condition !== undefined && !holds(mark.condition)) || (mark.once === true && hasPlayed(state, state.square))) {
+    if (mark?.observed !== true || !holdsIfAny(mark.condition, holds) || isPlayedOut(mark, state, state.square)) {
         return null
     }
-    const once = mark.once === true
-
-    return mark.sceneId !== undefined ? { type: 'scene', sceneId: mark.sceneId, square: state.square, once }
-        : mark.line === undefined ? null : { type: 'line', line: mark.line, square: state.square, once }
+    return playedArrival(mark, state.square, mark.once === true)
 }
 
 /**
@@ -224,14 +235,10 @@ export function everyStepArrival(
     dungeon: StoredDungeon,
     square: SquarePlace,
     holds: (condition: StoredCondition) => boolean,
-): Arrival | null {
+): PlayedArrival | null {
     const everyStep = dungeon.everyStep
 
-    if (everyStep === undefined || (everyStep.condition !== undefined && !holds(everyStep.condition))) {
-        return null
-    }
-    return everyStep.sceneId !== undefined ? { type: 'scene', sceneId: everyStep.sceneId, square, once: false }
-        : everyStep.line === undefined ? null : { type: 'line', line: everyStep.line, square, once: false }
+    return everyStep === undefined || !holdsIfAny(everyStep.condition, holds) ? null : playedArrival(everyStep, square, false)
 }
 
 /**
@@ -243,11 +250,13 @@ export function markReached(
     state: DungeonWalkState,
     letter: string,
     holds: (condition: StoredCondition) => boolean,
+    marks: ReadonlyMap<string, DungeonMark> = marksByLetter(dungeon),
 ): { square: SquarePlace; arrival: Arrival; isBump: boolean } | null {
-    const isBump = marksByLetter(dungeon).get(letter)?.door !== undefined
+    const mark = marks.get(letter)
+    const isBump = mark?.door !== undefined
 
     for (const square of squaresMarked(dungeon, letter)) {
-        const arrival = isBump && !isLockedDoor(required(dungeonSquare(dungeon, square).mark), holds) ? null : arrivalAt(dungeon, state, square, holds, isBump)
+        const arrival = isBump && !isLockedDoor(required(mark), holds) ? null : arrivalAt(dungeon, state, square, holds, isBump, marks)
 
         if (arrival !== null && arrival.type !== 'line') {
             return { square, arrival, isBump }
@@ -258,7 +267,9 @@ export function markReached(
 
 /** The marks a search may send the party to, as `markReached` finds them. */
 export function marksOffered(dungeon: StoredDungeon, state: DungeonWalkState, holds: (condition: StoredCondition) => boolean): DungeonMark[] {
-    return dungeon.marks.filter(mark => markReached(dungeon, state, mark.letter, holds) !== null)
+    const marks = marksByLetter(dungeon)
+
+    return dungeon.marks.filter(mark => markReached(dungeon, state, mark.letter, holds, marks) !== null)
 }
 
 /** The party moved onto a square, facing as it was. */
@@ -267,7 +278,7 @@ export function placedParty(dungeon: StoredDungeon, state: DungeonWalkState, squ
 }
 
 /** Whether a once mark already played on this square. */
-export function hasPlayed(state: DungeonWalkState, square: SquarePlace): boolean {
+function hasPlayed(state: DungeonWalkState, square: SquarePlace): boolean {
     return (state.played ?? []).includes(squarePlaceText(square))
 }
 
@@ -277,10 +288,30 @@ export function withPlayed(state: DungeonWalkState, square: SquarePlace): Dungeo
 }
 
 /** The party arrived on its square: it sees from there, and a named square names the place from there on. */
-function withArrival(dungeon: StoredDungeon, state: DungeonWalkState, sight: number): DungeonWalkState {
-    const mark = dungeonSquare(dungeon, state.square).mark
+function withArrival(
+    dungeon: StoredDungeon,
+    state: DungeonWalkState,
+    sight: number,
+    marks: ReadonlyMap<string, DungeonMark> = marksByLetter(dungeon),
+): DungeonWalkState {
+    const mark = dungeonSquare(dungeon, state.square, marks).mark
 
-    return withSightSeen(dungeon, mark?.named === undefined ? state : { ...state, area: mark.letter }, sight)
+    return withSightSeen(dungeon, mark?.named === undefined ? state : { ...state, area: mark.letter }, sight, marks)
+}
+
+/** What a square shows the party looking along a lane: rock as a wall, a door it has not opened, or open floor. */
+export type SquareSight = 'wall' | 'door' | 'open'
+
+/** What a square shows the party, `opened` holding the doors it opened as authors write squares, `4,2`. */
+export function squareSight(
+    dungeon: StoredDungeon,
+    place: SquarePlace,
+    opened: ReadonlySet<string>,
+    marks: ReadonlyMap<string, DungeonMark> = marksByLetter(dungeon),
+): SquareSight {
+    const kind = dungeonSquare(dungeon, place, marks).kind
+
+    return kind === 'rock' ? 'wall' : kind === 'door' && !opened.has(squarePlaceText(place)) ? 'door' : 'open'
 }
 
 /**
@@ -288,25 +319,29 @@ function withArrival(dungeon: StoredDungeon, state: DungeonWalkState, sight: num
  * of each, as far as rock or a shut door, which are seen but hide what lies behind. With no sight, its own square
  * and those beside it.
  */
-export function withSightSeen(dungeon: StoredDungeon, state: DungeonWalkState, sight: number): DungeonWalkState {
-    const marks = marksByLetter(dungeon)
-    const columns = mapColumns(dungeon)
+export function withSightSeen(
+    dungeon: StoredDungeon,
+    state: DungeonWalkState,
+    sight: number,
+    marks: ReadonlyMap<string, DungeonMark> = marksByLetter(dungeon),
+): DungeonWalkState {
+    const opened = new Set(state.opened ?? [])
     const seen: SquarePlace[] = []
 
     for (let distance = 0; distance <= sight; distance++) {
         const ahead = squareToward(state.square, state.facing, distance)
 
         seen.push(ahead, squareToward(ahead, turnedFacing(state.facing, false)), squareToward(ahead, turnedFacing(state.facing, true)))
-        const kind = dungeonSquare(dungeon, ahead, marks).kind
-        const isShut = kind === 'rock' || (kind === 'door' && !(state.opened ?? []).includes(squarePlaceText(ahead)))
 
-        if (distance > 0 && isShut) {
+        if (distance > 0 && squareSight(dungeon, ahead, opened, marks) !== 'open') {
             break
         }
     }
-    const indices = seen
-        .filter(place => place.column >= 1 && place.row >= 1 && place.column <= columns && place.row <= dungeon.rows.length)
-        .map(place => (place.row - 1) * columns + place.column - 1)
+    const indices = seen.flatMap(place => {
+        const index = squareIndex(dungeon, place)
+
+        return index === null ? [] : [index]
+    })
 
     return { ...state, seen: withSquaresSeen(state.seen, indices) }
 }
@@ -320,6 +355,13 @@ export function isSquareSeen(seen: string, index: number): boolean {
     const digit = SEEN_DIGITS.indexOf(seen.charAt(Math.floor(index / SQUARES_PER_DIGIT)))
 
     return digit > 0 && (digit & (1 << (index % SQUARES_PER_DIGIT))) !== 0
+}
+
+/** Whether the party has seen a square of a dungeon: never one off its map. */
+export function isPlaceSeen(dungeon: StoredDungeon, seen: string, place: SquarePlace): boolean {
+    const index = squareIndex(dungeon, place)
+
+    return index !== null && isSquareSeen(seen, index)
 }
 
 /** A seen text with more squares in it, by their indices row by row from 0. */

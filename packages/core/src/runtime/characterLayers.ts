@@ -2,7 +2,7 @@ import { cardKey, cardOf, type CharacterPicture, type StageCommand } from '../fo
 import { withoutEntry } from '../shared/omit'
 
 /** An overlay on a character: its picture, in front of the character or behind it. */
-export interface OverlayOnCharacter {
+interface OverlayOnCharacter {
     picture: CharacterPicture
     behind: boolean
 }

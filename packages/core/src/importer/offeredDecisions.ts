@@ -23,7 +23,7 @@ export function offeredDecision(node: StoryNode): OfferedDecision | null {
 }
 
 /** A dungeon makes the decision named like it: its ways out are the values it may take. */
-export function dungeonDecision(dungeon: DungeonDeclaration): OfferedDecision {
+function dungeonDecision(dungeon: DungeonDeclaration): OfferedDecision {
     return {
         decision: dungeon.name,
         values: dungeon.marks.flatMap(mark => mark.wayOut === undefined ? [] : [{ value: mark.wayOut, line: mark.sourceLine }]),

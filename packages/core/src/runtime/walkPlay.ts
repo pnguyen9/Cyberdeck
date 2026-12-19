@@ -77,11 +77,11 @@ export class WalkPlay {
         }
         const previous = this.host.snapshot().dungeons?.[dungeon.id]
         const isResumed = previous?.walkId === walk.id
-        const party = isResumed ? omit(previous, 'said') : startingState(dungeon, walk, previous, this.sightIn(dungeon))
+        const sight = this.sightIn(dungeon)
+        const party = isResumed ? omit(previous, 'said') : startingState(dungeon, walk, previous, sight)
 
         this.withParty(dungeon, party)
         const marks = marksOffered(dungeon, party, condition => this.holds(condition))
-        const sight = this.sightIn(dungeon)
         // A line `[observe]` found in the scene the walk comes back from, said in the stop itself, so that going back leaves it.
         const line = isResumed ? previous.said : undefined
 
@@ -173,15 +173,13 @@ export class WalkPlay {
      */
     private observe(node: StoredObserve) {
         const walkId = this.host.walkPlaying(false)
-        const snapshot = this.host.snapshot()
-        const dungeon = dungeonsOf(this.host.project).find(candidate => walkId !== null && snapshot.dungeons?.[candidate.id]?.walkId === walkId)
-        const party = dungeon === undefined ? undefined : snapshot.dungeons?.[dungeon.id]
+        const walked = walkId === null ? null : this.walkedIn(walkId)
 
-        if (dungeon === undefined || party === undefined) {
+        if (walked === null) {
             return
         }
-        const observed = observedAt(dungeon, party, condition => this.holds(condition))
-        const played = observed?.type === 'scene' || observed?.type === 'line' ? observed : null
+        const { dungeon, party } = walked
+        const played = observedAt(dungeon, party, condition => this.holds(condition))
         const kept = played?.once === true ? withPlayed(party, party.square) : party
         const line = played?.type === 'line' ? wordsIn(played.line, this.host.project) : played === null ? node.otherwise : undefined
 
@@ -190,6 +188,15 @@ export class WalkPlay {
         if (played?.type === 'scene') {
             this.host.playObservedScene(played.sceneId, node.id)
         }
+    }
+
+    /** The dungeon the party is in during the walk of `walkId`, and where it stands there. Null when it is in none. */
+    private walkedIn(walkId: string): { dungeon: StoredDungeon; party: DungeonWalkState } | null {
+        const states = this.host.snapshot().dungeons
+        const dungeon = dungeonsOf(this.host.project).find(candidate => states?.[candidate.id]?.walkId === walkId)
+        const party = dungeon === undefined ? undefined : states?.[dungeon.id]
+
+        return dungeon === undefined || party === undefined ? null : { dungeon, party }
     }
 
     /** Whether a condition holds, as the playthrough stands. */
@@ -202,13 +209,13 @@ export class WalkPlay {
      * dungeon's decision holds its value named like `value`, when it has one.
      */
     private stop(walkId: string, value: string) {
-        const snapshot = this.host.snapshot()
-        const dungeon = dungeonsOf(this.host.project).find(candidate => snapshot.dungeons?.[candidate.id]?.walkId === walkId)
-        const party = dungeon === undefined ? undefined : snapshot.dungeons?.[dungeon.id]
+        const walked = this.walkedIn(walkId)
 
-        if (dungeon === undefined || party === undefined) {
+        if (walked === null) {
             return
         }
+        const { dungeon, party } = walked
+
         this.withParty(dungeon, omit(party, 'walkId'))
         const valueId = this.host.project.decisions.find(decision => decision.id === dungeon.decisionId)?.values
             .find(candidate => normalizeName(candidate.name) === normalizeName(value))?.id

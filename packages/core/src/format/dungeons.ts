@@ -118,6 +118,19 @@ export function squaresMarked(dungeon: StoredDungeon, letter: string): SquarePla
         Array.from(row).flatMap((character, columnIndex) => character === letter ? [{ column: columnIndex + 1, row: rowIndex + 1 }] : []))
 }
 
+/** How many squares wide a dungeon's map is, which the seen squares are counted along. */
+export function mapColumns(dungeon: StoredDungeon): number {
+    return dungeon.rows[0]?.length ?? 0
+}
+
+/** A square's index on the map, row by row from 0, as the seen squares count them: null off the map. */
+export function squareIndex(dungeon: StoredDungeon, place: SquarePlace): number | null {
+    const columns = mapColumns(dungeon)
+    const isOnMap = place.column >= 1 && place.row >= 1 && place.column <= columns && place.row <= dungeon.rows.length
+
+    return isOnMap ? (place.row - 1) * columns + place.column - 1 : null
+}
+
 /** The place as authors write it: `4,2`. */
 export function squarePlaceText(place: SquarePlace): string {
     return `${String(place.column)},${String(place.row)}`

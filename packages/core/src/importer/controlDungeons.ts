@@ -161,7 +161,7 @@ function readShown(picture: string, parts: MarkParts): MarkParts | null {
 const CLOSING_QUOTES: ReadonlyMap<string, string> = new Map([['"', '"'], ['“', '”'], ['«', '»']])
 
 /** A sentence's phrases, cut at the commas outside a line's quotation marks. */
-export function sentencePhrases(sentence: string): string[] {
+function sentencePhrases(sentence: string): string[] {
     const phrases: string[] = []
     let phrase = ''
     let closing: string | null = null
@@ -248,7 +248,7 @@ const WALK_MENU = /,\s*menu\s+(\S.*)$/i
  * `[walk: Undercroft from S facing north, menu Camp]` as written: the dungeon's name, then, when given, the letter the
  * party starts on and the way it faces, and the scene its Menu button plays. Null when it does not read.
  */
-export function readWalk(written: string): { dungeon: string; from?: { letter: string; facing?: string }; menu?: string } | null {
+function readWalk(written: string): { dungeon: string; from?: { letter: string; facing?: string }; menu?: string } | null {
     const menuAt = WALK_MENU.exec(written)
     const walk = readWalkStart(menuAt === null ? written : written.slice(0, menuAt.index))
     const menu = menuAt?.[1]?.trim()

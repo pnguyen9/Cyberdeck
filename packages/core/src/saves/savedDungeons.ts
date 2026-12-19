@@ -1,7 +1,7 @@
-import { dungeonsOf, isMarkLetter, squarePlaceText, type SquarePlace } from '../format/dungeons'
+import { dungeonsOf, isMarkLetter, mapColumns, squarePlaceText, type SquarePlace } from '../format/dungeons'
 import { normalizeName } from '../format/names'
 import { WALK_FACINGS, type ProjectDocument, type WalkFacing } from '../format/storyFormat'
-import { isSeenText, mapColumns, nearestOpenSquare, seenOnWidth, type DungeonStates, type DungeonWalkState } from '../runtime/dungeonWalk'
+import { isSeenText, nearestOpenSquare, seenOnWidth, type DungeonStates, type DungeonWalkState } from '../runtime/dungeonWalk'
 import { isRecord, isString } from '../shared/jsonValues'
 import { isOneOf } from '../shared/isOneOf'
 
