@@ -57,6 +57,8 @@ export interface Messages {
         readonly sakuraWeek: string
         /** Section 2, “Write or paste your story”: an item of a list. Its <kneeDeep>, <kneeDeepAssets> tags are links, placed by the template. */
         readonly kneeDeep: string
+        /** Section 2, “Write or paste your story”: an item of a list. Its <candlewick>, <candlewickAssets>, <candlewickFrench> tags are links, placed by the template. */
+        readonly candlewick: string
         /** Section 2, “Write or paste your story”: an item of a list. Its <rockPaperScissors>, <rockPaperScissorsAssets>, <blackjack>, <blackjackAssets>, <battle>, <battleAssets>, <virtualPet>, <virtualPetAssets>, <pairs>, <pairsAssets>, <minesweeper>, <minesweeperAssets>, <riddles>, <riddlesAssets> tags are links, placed by the template. */
         readonly miniGames: string
         /** Section 2, “Write or paste your story”: the text alternative of the screenshot images/import.png, read aloud in its place and shown when it cannot load. */
@@ -747,7 +749,7 @@ export interface Messages {
     readonly dungeons: {
         /** The section's title, after its number, and its entry in the guide's contents. */
         readonly title: string
-        /** Section 28, “Dungeons to walk”: a paragraph. Its <cellar>, <cellarAssets> tags are links, placed by the template. */
+        /** Section 28, “Dungeons to walk”: a paragraph. Its <cellar>, <cellarAssets>, <candlewick>, <candlewickAssets> tags are links, placed by the template. */
         readonly ideas: string
         /** The part of section 28, “Dungeons to walk”, headed “A dungeon drawn as a map”. */
         readonly drawnMap: {
@@ -766,6 +768,10 @@ export interface Messages {
             readonly walkStops: string
             /** Section 28, “Dungeons to walk”, under “Walking it”: a paragraph following an example of story text, which stays in English. */
             readonly movesPlayer: string
+            /** Section 28, “Dungeons to walk”: the text alternative of the screenshot images/walk.png, read aloud in its place and shown when it cannot load. */
+            readonly walkImage: string
+            /** Section 28, “Dungeons to walk”: the caption under the screenshot images/walk.png. */
+            readonly walkCaption: string
         }
         /** The part of section 28, “Dungeons to walk”, headed “What a square holds”. */
         readonly squares: {
@@ -978,6 +984,10 @@ export interface Messages {
             readonly onCards: string
             /** Section 29, “Fights as scenes”, under “Picking a target”: a paragraph following an example of story text, which stays in English. */
             readonly backOut: string
+            /** Section 29, “Fights as scenes”: the text alternative of the screenshot images/target.png, read aloud in its place and shown when it cannot load. */
+            readonly targetImage: string
+            /** Section 29, “Fights as scenes”: the caption under the screenshot images/target.png. */
+            readonly targetCaption: string
         }
     }
 }

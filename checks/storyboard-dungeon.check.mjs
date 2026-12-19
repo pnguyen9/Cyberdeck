@@ -1,7 +1,7 @@
-// A dungeon in the editor: the walk's card in the storyboard draws the dungeon small (its marks as letters, its
-// way out lit, its start outlined), the Graph forks the walk into its ways out and links it to the scene a mark
-// plays, the Index lists the dungeon with its marks and the uses they make, and Cast & files lists the view
-// drawn for it.
+// A dungeon in the editor: the walk's card in the storyboard draws the dungeon at a size its letters read at (its
+// marks as letters, its way out lit, its start outlined), the panel giving the walk's line once, the Graph forks the
+// walk into its ways out and links it to the scene a mark plays, the Index lists the dungeon with its marks and the
+// uses they make, and Cast & files lists the view drawn for it.
 import { createProjectWithStory, openChapterBoard, pause } from './harness.mjs'
 
 const STORY = `[dungeon: Cellar]
@@ -35,6 +35,18 @@ async function theWalkCard(page) {
         await page.evaluate(`[...document.querySelectorAll('.grid .element.walk .walk-map .square')]
       .map(square => [[...square.classList].filter(name => name !== 'square').join(' '), square.textContent.trim()].join(':'))`),
         ['mark start:S', 'floor:', 'door:', 'mark:R', 'wayOut:D'],
+    )
+    page.check(
+        'each square is drawn at least 16 pixels wide',
+        await page.evaluate(`document.querySelector('.grid .element.walk .walk-map .square rect').getBoundingClientRect().width >= 16`),
+        true,
+    )
+    await page.evaluate(`document.querySelector('.grid .element.walk').click()`)
+    await pause(300)
+    page.check(
+        'the panel gives the walk\'s line once',
+        await page.evaluate(`[...document.querySelectorAll('.inspector p.muted')].map(line => line.textContent.trim()).at(0)`),
+        'walk: Cellar from S facing east',
     )
     await page.screenshot('storyboard-walk')
 }

@@ -40,7 +40,10 @@ defineProps<{ face: CardFace }>()
         >{{ face.options.more }}</span>
     </template>
     <template v-else-if="face.kind === 'walk'">
-        <span class="walk-heading"><span class="marker-kind">{{ face.symbol }}</span> {{ face.text }}</span>
+        <span
+            class="walk-heading"
+            :title="face.text"
+        ><span class="marker-kind">{{ face.symbol }}</span> {{ face.text }}</span>
         <svg
             v-if="face.map !== null"
             class="walk-map"
@@ -244,9 +247,14 @@ defineProps<{ face: CardFace }>()
   color: var(--look-accent);
 }
 
+/* One line, so that the map below keeps the card's height; the whole line shows on hover and in the panel. */
 .walk-heading {
+  flex: none;
+  overflow: hidden;
   font-size: 13px;
   color: var(--look-soft);
+  white-space: nowrap;
+  text-overflow: ellipsis;
 }
 
 /* A dungeon from above: rock as the ground, floor light, doors amber, ways out lit, the start square outlined. */

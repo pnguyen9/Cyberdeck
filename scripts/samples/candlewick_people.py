@@ -6,7 +6,11 @@ played by the browser in any picture) and its `attack` pose.
 """
 
 PORTRAIT = '<svg xmlns="http://www.w3.org/2000/svg" width="400" height="480" viewBox="0 0 400 480">{0}</svg>'
-FOE = '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="810" viewBox="0 0 640 810">{0}</svg>'
+# Where each foe is drawn, as left, top, width and height, the idle and attack poses alike: close around the creature,
+# so that the frame laid on it and the target's rectangle hug it.
+RAT_BOX = (-20, 220, 660, 590)
+MOTH_BOX = (0, 150, 640, 510)
+MOTHER_BOX = (-30, 120, 700, 580)
 GREY = ('<defs><filter id="grey"><feColorMatrix type="saturate" values="0.1"/></filter></defs>')
 SKIN = '#e8b896'
 INK = '#2a1a10'
@@ -198,6 +202,12 @@ def party():
     return {**cards, 'corin-silk.svg': portrait(corin, 'silk')}
 
 
+def foe_picture(box, body):
+    """A foe's picture: `body` drawn on a 640 by 810 stage, cut to `box`."""
+    left, top, width, height = box
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="{2}" height="{3}" viewBox="{0} {1} {2} {3}">{4}</svg>'.format(left, top, width, height, body)
+
+
 def shadow(width):
     return '<ellipse cx="320" cy="780" rx="{0}" ry="22" fill="#000" opacity="0.35"/>'.format(width)
 
@@ -223,12 +233,12 @@ def rat_tail():
 def rat():
     """The rat idle: breathing, its tail swishing."""
     tail = looping('rotate', '0 560 640;14 560 640;0 560 640', 1.6, rat_tail())
-    return FOE.format(shadow(260) + tail + looping('scale', '1 1;1.02 0.97;1 1', 1.4, rat_body(False), (320, 760)))
+    return foe_picture(RAT_BOX, shadow(260) + tail + looping('scale', '1 1;1.02 0.97;1 1', 1.4, rat_body(False), (320, 760)))
 
 
 def rat_attack():
     """The rat lunging, teeth bared, claws raking."""
-    return FOE.format(shadow(240) + '<g transform="translate(-40 -60) rotate(-8 320 600)">{0}{1}</g>'.format(rat_tail(), rat_body(True))
+    return foe_picture(RAT_BOX, shadow(240) + '<g transform="translate(-40 -60) rotate(-8 320 600)">{0}{1}</g>'.format(rat_tail(), rat_body(True))
                       + slash(40, 380, flip=False))
 
 
@@ -266,19 +276,19 @@ MOTH = {'wing': '#e8dcc0', 'lower': '#d8c8a0', 'spot': '#7a5a3a', 'edge': '#4a3a
 MOTHER = {'wing': '#a8a8b4', 'lower': '#8c8c9a', 'spot': '#e0a030', 'edge': '#2a2a34', 'body': '#7a7a88', 'eye': '#ffcf40'}
 
 
-def dust(colour):
-    """Dust falling from beating wings."""
-    return ''.join('<circle cx="{0}" cy="{1}" r="{2}" fill="{3}" opacity="0.8"/>'.format(across, down, radius, colour)
+def dust(colour, rise):
+    """Dust falling from beating wings, `rise` pixels higher than the floor it would settle on."""
+    return ''.join('<circle cx="{0}" cy="{1}" r="{2}" fill="{3}" opacity="0.8"/>'.format(across, down - rise, radius, colour)
                    for across, down, radius in ((180, 620, 9), (260, 690, 7), (360, 650, 10), (450, 700, 8), (520, 610, 7), (300, 740, 6), (410, 760, 9)))
 
 
 def moth():
-    return FOE.format(shadow(160) + '<g transform="translate(320 360) scale(0.8) translate(-320 -360)">{0}</g>'.format(flapping(MOTH, 0.35)))
+    return foe_picture(MOTH_BOX, '<g transform="translate(320 360) scale(0.8) translate(-320 -360)">{0}</g>'.format(flapping(MOTH, 0.35)))
 
 
 def moth_attack():
-    return FOE.format(shadow(170) + '<g transform="translate(320 360) scale(0.85) rotate(-6 320 360) translate(-320 -340)">{0}</g>{1}{2}'.format(
-        moth_body(MOTH, 1.1), dust('#f0e8c8'), slash(120, 520)))
+    return foe_picture(MOTH_BOX, '<g transform="translate(320 360) scale(0.85) rotate(-6 320 360) translate(-320 -340)">{0}</g>{1}{2}'.format(
+        moth_body(MOTH, 1.1), dust('#f0e8c8', 120), slash(120, 520)))
 
 
 def mother_glow():
@@ -289,13 +299,13 @@ def mother_glow():
 
 def mother():
     """The Moth Mother idle: slow, heavy wingbeats, her eyes glowing."""
-    return FOE.format(shadow(260) + '<g transform="translate(0 20)">{0}</g>'.format(flapping(MOTHER, 0.9, mother_glow())))
+    return foe_picture(MOTHER_BOX, '<g transform="translate(0 20)">{0}</g>'.format(flapping(MOTHER, 0.9, mother_glow())))
 
 
 def mother_attack():
     """The Moth Mother striking: wings flung wide, a storm of dust."""
-    return FOE.format(shadow(280) + '<g transform="translate(320 400) scale(1.08) translate(-320 -400)">{0}</g>{1}{2}'.format(
-        moth_body(MOTHER, 1.12, mother_glow()), dust('#c8c8d8'), slash(100, 560)))
+    return foe_picture(MOTHER_BOX, '<g transform="translate(320 400) scale(1.08) translate(-320 -400)">{0}</g>{1}{2}'.format(
+        moth_body(MOTHER, 1.12, mother_glow()), dust('#c8c8d8', 80), slash(100, 560)))
 
 
 def foes():

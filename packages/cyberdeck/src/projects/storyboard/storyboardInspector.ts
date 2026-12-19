@@ -1,5 +1,5 @@
 import { describeStageCommand, flattenStoredNodes, indexNames, type ChapterDocument, type ProjectDocument, type StoredCondition } from '@cyberdeck/core'
-import { markerKindOf } from './markerKind'
+import { isWrittenAsTag, markerKindOf } from './markerKind'
 import type { ShortcutId } from '../../shortcuts/shortcuts'
 import type { AddPlace, BlockElement, EditableEntry } from './storyboardTypes'
 import type { Messages } from '../../i18n/messages'
@@ -138,7 +138,8 @@ function entryContent(entry: EditableEntry, wording: InspectorWording): Inspecto
     if (node.type === 'unset') {
         return { kind: 'note', line: entry.text }
     }
-    const line = words.marker({ kind: words.markerKinds[markerKindOf(node)], text: entry.text })
+    const kind = markerKindOf(node)
+    const line = isWrittenAsTag(kind) ? entry.text : words.marker({ kind: words.markerKinds[kind], text: entry.text })
 
     return node.type === 'play' ? { kind: 'play', line, sceneId: node.sceneId } : { kind: 'note', line }
 }

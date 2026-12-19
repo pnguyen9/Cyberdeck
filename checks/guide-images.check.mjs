@@ -1,8 +1,10 @@
 // The screenshots of the guide (docs/guide/): the sample story made into a game, from the projects
-// page to Datajack's library. `npm run guide:images` runs it and copies the screenshots into the guide;
-// `npm run checks` runs it too, leaving the guide as it is.
+// page to Datajack's library, then the Candlewick Undercroft sample walked as far as its first fight.
+// `npm run guide:images` runs it and copies the screenshots into the guide; `npm run checks` runs it
+// too, leaving the guide as it is.
 import { readdirSync } from 'node:fs'
 import {
+    addSample,
     advanceUntil,
     createProfile,
     createProject,
@@ -35,6 +37,13 @@ The candy floss stuck to her fingers.
 [end]
 — Marie: [style: whisper]Thank you for tonight.[style: none]
 [ending: A Good Night]`
+
+/** The Candlewick's first floor from its stairs to the moth's room, as the sample's own check walks it. */
+const TO_THE_MOTH = ['ArrowUp', 'ArrowUp', 'ArrowLeft', 'ArrowUp', 'ArrowUp', 'ArrowUp', 'ArrowUp']
+
+const isOnStreet = page => page.evaluate(`!!document.querySelector('.viewport .street')`)
+const isWalking = page => page.evaluate(`!!document.querySelector('.viewport .walk .walk-pad')`)
+const isTargeting = page => page.evaluate(`!!document.querySelector('.viewport .party .card .target')`)
 
 /** Scrolls the page so that the element's bottom is at the bottom of the window. */
 async function scrollTo(page, selector) {
@@ -248,6 +257,57 @@ async function exportAndLibrary(page, assets, serve) {
     page.check('the screenshots of the guide are taken', await shownStep(page) !== null, true)
 }
 
+/** Reads on, or picks the first option offered, until `isReached` holds. */
+async function playUntil(page, isReached) {
+    for (let step = 0; step < 100 && !await isReached(page); step++) {
+        const isPicked = await page.evaluate(`(() => {
+    const option = document.querySelector('.viewport .option:not([aria-disabled=true])')
+    option?.click()
+    return option !== null
+  })()`)
+
+        if (!isPicked) {
+            await page.press(' ')
+        }
+        await pause(250)
+    }
+}
+
+// The Candlewick Undercroft from the Samples shelf, along the route its own check takes, the game started with
+// `Math.random` pinned as there, so that the route meets the same squares: the first floor walked, then the moth's
+// fight, Wren picking his target.
+async function aWalkAndAFight(page, serve) {
+    await page.navigate(await serve('datajack'))
+    await addSample(page, 'The Candlewick Undercroft')
+    await openGame(page, 'The Candlewick Undercroft')
+    await page.evaluate(`window.__random = Math.random; Math.random = () => 0.5`)
+    await page.evaluate(`document.querySelector('.game .button.primary').click()`)
+    await pause(300)
+    await page.evaluate(`Math.random = window.__random`)
+    await page.waitFor('.viewport .text')
+    await playUntil(page, isOnStreet)
+    await page.press('ArrowUp')
+    await pause(800)
+    await playUntil(page, isOnStreet)
+    await page.press('ArrowLeft')
+    await pause(400)
+    await page.press('ArrowUp')
+    await pause(400)
+    await playUntil(page, isWalking)
+    await pause(600)
+    await page.screenshot('walk')
+
+    for (const key of TO_THE_MOTH) {
+        await page.press(key)
+        await pause(300)
+        await playUntil(page, async () => await isWalking(page) || await isTargeting(page))
+    }
+    await playUntil(page, isTargeting)
+    await pause(600)
+    await page.screenshot('target')
+    page.check('the screenshots of a walk and of a target picked are taken', await isTargeting(page), true)
+}
+
 export default async function check(page, { url, assets, serve }) {
     await projectsAndImport(page, url)
     await castAndFiles(page, assets)
@@ -259,4 +319,5 @@ export default async function check(page, { url, assets, serve }) {
     await theJournal(page)
     await aFrenchTranslation(page)
     await exportAndLibrary(page, assets, serve)
+    await aWalkAndAFight(page, serve)
 }

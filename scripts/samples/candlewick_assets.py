@@ -4,7 +4,8 @@ Above ground, Candlewick Lane at dusk (`lane.svg`) and its three buildings, one 
 the street (`shopfront-chandler.svg`, `shopfront-inn.svg`, `shopfront-door.svg`). Below, two floors, each composed by
 the engine from a wall set drawn here: `brick` for the undercroft (`brick-front-1.svg`, `brick-left-0.svg`…, its
 backdrop `brick-backdrop.svg`) and `vault` for the older stone of the deep, as far as a fresh candle lights (four
-squares); the carved door that asks the riddle is a view drawn whole (`carved-door.svg`). A fight plays in the view
+squares); the carved door that asks the riddle is a view drawn whole (`carved-door.svg`), and so are the stairs between
+the floors (`stairs.svg`). A fight plays in the view
 of the floor it happens on.
 
 The party are four cards: Wren, Bryn, Garran and Corin the lamplighter, each a portrait (`wren.svg`), striking
@@ -220,9 +221,24 @@ def undercroft_door():
 
 
 def cover():
-    title = ('<text x="800" y="140" text-anchor="middle" font-family="Georgia, serif" font-size="96" font-weight="bold" fill="{0}">The Candlewick</text>'
-             '<text x="800" y="250" text-anchor="middle" font-family="Georgia, serif" font-size="96" font-weight="bold" fill="{0}">Undercroft</text>').format(CANDLE)
-    return full_stage(corridor(BRICK, 3, inner(piece_of(BRICK)(front_corners(3, 0), 3, True))) + candlelight() + title)
+    """The brick corridor down to a door, by candlelight: no title on it, the library writing the game's name in each language beside it."""
+    return full_stage(corridor(BRICK, 3, inner(piece_of(BRICK)(front_corners(3, 0), 3, True))) + candlelight())
+
+
+def stairs():
+    """The stairs down to the deep: worn steps of old stone between vault walls, each edge pale over the dark drop to the next."""
+    steps = []
+    for step in range(8):
+        depth = step * 0.45 + 0.5
+        near_left, near_right, _, near_bottom = section(step * 0.45)
+        far_left, far_right, _, far_bottom = section((step + 1) * 0.45)
+        edge_left = along((far_left, far_bottom), (near_left, near_bottom), 0.3)
+        edge_right = along((far_right, far_bottom), (near_right, near_bottom), 0.3)
+        tread = polygon([(near_left, near_bottom), (near_right, near_bottom), (far_right, far_bottom), (far_left, far_bottom)], shaded('#5c6470', depth, FADE_FLOOR, FADE_STEP))
+        drop = polygon([edge_left, edge_right, (far_right, far_bottom), (far_left, far_bottom)], '#07090c', 'opacity="0.85"')
+        nosing = line(edge_left, edge_right, shaded('#c8d0dc', depth, FADE_FLOOR, FADE_STEP), max(2, 8 - step))
+        steps.append(tread + drop + nosing)
+    return full_stage(corridor(VAULT, 4, ''.join(reversed(steps))) + candlelight())
 
 
 def frame(colour, light, dark):
@@ -279,6 +295,7 @@ def main():
         'vault-backdrop.svg': backdrop(VAULT),
         **wall_set('vault', 4, piece_of(VAULT)),
         'carved-door.svg': carved_door(),
+        'stairs.svg': stairs(),
         **party(),
         **foes(),
         'border.svg': frame('#8a5a2a', '#e0b070', '#3a2410'),

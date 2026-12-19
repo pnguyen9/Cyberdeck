@@ -75,6 +75,9 @@ const targetMarkInsideView = page => page.evaluate(`(() => {
 const placeName = page => page.evaluate(`document.querySelector('.viewport .walk-place .walk-place-name')?.textContent.trim() ?? null`)
 const sign = page => page.evaluate(`document.querySelector('.viewport .street .walk-scene:first-child .street-sign')?.textContent.trim() ?? null`)
 
+/** The pages photographed as they are read, by their first words: the stairs' own picture, the riddle's quotation marks, the party's cards in a haze. */
+const PAGE_SHOTS = [['The stairs wind down', 'stairs'], ['“I am tall', 'riddle'], ['The Moth Mother beats her great wings', 'poisoned']]
+
 /** The names on the foes' cards. */
 const foeCards = page => page.evaluate(`[...document.querySelectorAll('.viewport .party.foes .card .plate')].map(plate => plate.textContent.trim())`)
 
@@ -90,6 +93,25 @@ function newGamePinned(page) {
         await pause(300)
         await page.clickButton('New game', '.end-button')
     })
+}
+
+/** Keeps the cards a target is picked on, the Moth Mother's photographed the first time. */
+async function noteTargets(page, seen, cardsOffered) {
+    if (seen.targetsMet?.has(cardsOffered.join()) === false && cardsOffered.join() === 'Moth Mother ◻') {
+        await page.screenshot('boss-target')
+    }
+    seen.targetsMet?.add(cardsOffered.join())
+}
+
+/** Keeps a page read, photographed when the game's `pageShots` name it. */
+async function notePage(page, seen, text) {
+    seen.pages.push(text)
+    const shot = seen.pageShots?.find(([start]) => text?.startsWith(start))?.[1]
+
+    if (shot !== undefined) {
+        await pause(600)
+        await page.screenshot(shot)
+    }
 }
 
 /**
@@ -116,6 +138,7 @@ async function playOn(page, seen, isReached = isWalking) {
 
         if (cardsOffered.length > 0) {
             await pause(200)
+            await noteTargets(page, seen, cardsOffered)
 
             if (seen.picks.length < 3) {
                 seen.picks.push({ options: offered, targets: cardsOffered, framed: (await cards(page)).filter(card => card[2]).map(card => card[0]) })
@@ -169,7 +192,7 @@ async function playOn(page, seen, isReached = isWalking) {
         const text = await shownStep(page)
 
         if (seen.pages.at(-1) !== text) {
-            seen.pages.push(text)
+            await notePage(page, seen, text)
         }
 
         if (seen.struck === null && /: \d+ damage\.$/.test(text) && / into | strikes | batters /.test(text)) {
@@ -205,7 +228,7 @@ export default async function check(page, { url }) {
     await pause(600)
     const seen = {
         pages: [], picks: [], held: null, struck: null, foesInside: null, markInside: null, fightColumnTops: null, foeCards: null, cocoon: null,
-        corinOptions: null,
+        corinOptions: null, targetsMet: new Set(), pageShots: PAGE_SHOTS,
     }
 
     await playOn(page, seen, isOnStreet)
@@ -253,7 +276,7 @@ export default async function check(page, { url }) {
         seen.picks.map(pick => ({ options: pick.options, targets: pick.targets ?? [], framed: pick.framed })),
         [
             { options: ['Wren strikes', 'Wren flares the candle'], targets: [], framed: ['Wren'] },
-            { options: ['Back'], targets: ['Moth ◻'], framed: ['Wren'] },
+            { options: ['Other move'], targets: ['Moth ◻'], framed: ['Wren'] },
             { options: ['Bryn shields the others', 'Bryn strikes'], targets: [], framed: ['Bryn'] },
         ],
     )
@@ -275,7 +298,7 @@ export default async function check(page, { url }) {
         'Garran brings his war-axe down on the wax moth: 6 damage.',
     ], true])
     page.check('the carved door asks its riddle, and `candle` opens it', seen.pages.includes(
-        '"Pass, then," says the door, "and keep your light close." Its lock turns with a heavy clunk.',
+        '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.',
     ), true)
     page.check('the stairs lead down to the second floor', await arrow(page), '2,2 east')
     await walk(page, DEEP_ROUTE, seen, { 5: 'deep-corridor' })
@@ -284,6 +307,7 @@ export default async function check(page, { url }) {
         await page.press(' ')
         await pause(500)
     }
+    page.check('the Moth Mother\'s card, a target picked on, is named in full', seen.targetsMet.has('Moth Mother ◻'), true)
     page.check('the Moth Mother beaten, the party climbs out to the ending', [
         seen.pages.includes('The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.'),
         await isEnded(page),
@@ -312,6 +336,9 @@ async function playInFrench(page, url) {
     await pause(300)
     await addSample(page, 'Les Caves de la ruelle des Mèches')
     await openGame(page, 'Les Caves de la ruelle des Mèches')
+    await page.evaluate(`document.querySelector('#game-panel').scrollIntoView({ block: 'center' })`)
+    await pause(300)
+    await page.screenshot('library-card-fr')
     page.check('the sample is offered in French', await page.evaluate(`document.querySelector('.story-language select')?.value`), 'fr')
     await startPinned(page)
     await page.waitFor('.viewport .text')

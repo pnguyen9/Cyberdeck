@@ -43,6 +43,8 @@ interface Played {
     buildings: string[]
     /** The pages read, their values filled in. */
     pages: string[]
+    /** The background each page was read over, by the page's text. */
+    backgrounds?: Map<string, string | null>
     /** How many moves the party's members picked in fights. */
     moves: number
     /** What to answer the lamplighter's cocoon, in turn: `Free` or `Leave`. */
@@ -63,7 +65,10 @@ function playOn(runtime: StoryRuntime, played: Played) {
         }
 
         if (step.type === 'page') {
+            const backgroundId = runtime.snapshot.stage.backgroundId
+
             played.pages.push(runtime.withValues(step.page.text))
+            played.backgrounds?.set(step.page.text, played.story.project.backgrounds.find(background => background.id === backgroundId)?.name ?? null)
             runtime.next()
         } else if (step.type === 'askCode') {
             runtime.answerCode('candle')
@@ -100,7 +105,7 @@ describe('the Candlewick Undercroft sample', () => {
     it('plays the check’s route from the street, through both floors, the moth, the riddle and the Moth Mother, to its ending', () => {
         const story = candlewick()
         const runtime = new StoryRuntime(story)
-        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0 }
+        const played: Played = { story, buildings: ['Chandler', 'Door'], pages: [], moves: 0, backgrounds: new Map() }
         const sights: Array<number | null> = []
 
         runtime.start(CHECK_SEED)
@@ -115,7 +120,7 @@ describe('the Candlewick Undercroft sample', () => {
         expect(runtime.snapshot.step.type).toBe('end')
         expect(played.pages).toEqual(expect.arrayContaining([
             'The moth drops to the floor, and its wings crumble to dust. Garran brushes the last of it off your sleeves.',
-            '"Pass, then," says the door, "and keep your light close." Its lock turns with a heavy clunk.',
+            '“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.',
             'The Moth Mother folds her wings and sinks into the silk. Around her, the stolen wax gleams in the candlelight.',
             'Come in, all three of you. Breakfast is on the house, and so is every candle you will ever need.',
         ]))
@@ -123,6 +128,10 @@ describe('the Candlewick Undercroft sample', () => {
         expect(played.moves).toBeGreaterThan(9)
         // The candle burns with every step, and the party sees less and less far.
         expect([sights[0], sights.at(-1)]).toEqual([4, 2])
+        // The way down shows the undercroft door's arch, then the stairs to the deep.
+        const backgroundOf = (start: string) => [...played.backgrounds ?? []].find(([text]) => text.startsWith(start))?.[1]
+
+        expect([backgroundOf('You lift the trapdoor'), backgroundOf('The stairs wind down')]).toEqual(['shopfront-door', 'stairs'])
     })
 
     it('finds the lamplighter at the dead end, left once, then freed from a guarding moth, and wins with four', () => {
