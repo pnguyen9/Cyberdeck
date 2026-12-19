@@ -127,7 +127,7 @@ describe('dungeon sentences beyond the walk', () => {
         const vault = stored.project.dungeons?.[0]
         const text = exportText(stored.project, [...stored.chapters, ...stored.scenes], { declareDecisions: true })
 
-        expect(vault?.marks[0]).toMatchObject({ letter: 'W', line: 'Wax drips from the ceiling, {Steps} steps in.', onMap: true })
+        expect(vault?.marks[0]).toMatchObject({ letter: 'W', line: { en: 'Wax drips from the ceiling, {Steps} steps in.' }, onMap: true })
         expect(vault?.everyStep?.changes.map(change => change.type)).toEqual(['count', 'count'])
         expect(Object.keys(vault?.sounds ?? {})).toEqual(['step', 'door'])
         expect(text).toContain('[at W: shown on the map, "Wax drips from the ceiling, {Steps} steps in."]')

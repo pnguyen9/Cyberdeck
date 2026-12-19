@@ -1,6 +1,7 @@
 import { dungeonSquare, dungeonsOf, type SquarePlace } from '../format/dungeons'
 import { dungeonSight } from '../format/wallSets'
 import { normalizeName } from '../format/names'
+import { wordsIn } from '../format/wordsByLanguage'
 import type { ProjectDocument, StoredCondition, StoredDungeon, StoredPlaceParty, StoredStopWalking, StoredWalk, WalkFacing } from '../format/storyFormat'
 import type { PlaythroughValues } from './playthroughValues'
 import { playValueNodes } from './valueNodes'
@@ -276,7 +277,9 @@ export class WalkPlay {
 
         if (arrival.type === 'line') {
             this.withParty(walking.dungeon, arrival.once ? withPlayed(walking.party, arrival.square) : walking.party)
-            this.say(this.host.withValues(arrival.line))
+            const line = wordsIn(arrival.line, this.host.project)
+
+            this.say(line === undefined ? undefined : this.host.withValues(line))
             return
         }
         this.host.stopAt(this.host.snapshot().step, arrival.type === 'wayOut' ? 'leave' : 'mark')

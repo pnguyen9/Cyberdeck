@@ -182,8 +182,11 @@ export interface DungeonEveryStep {
     changes: StoredNode[]
     /** `play Wandering foe`: the scene played after the changes. */
     sceneId?: string
-    /** `"The candle gutters."`: a line said in the box under the view, in place of a scene. */
-    line?: string
+    /**
+     * `"The candle gutters."`: a line said in the box under the view, in place of a scene, by language code, as each
+     * language's text writes it.
+     */
+    line?: Record<string, string>
     /** `only if Danger is 1`: the scene plays, or the line is said, only while this holds; the changes always play. */
     condition?: StoredCondition
 }
@@ -217,9 +220,9 @@ export interface DungeonMark {
     showCharacterId?: string
     /**
      * `"Something has been gnawing the candles."`: a line said in the box under the view as the party arrives, where
-     * a scene would play, in place of one.
+     * a scene would play, in place of one, by language code, as each language's text writes it.
      */
-    line?: string
+    line?: Record<string, string>
     /** `shown on the map`: once seen, the square shows its letter on the dungeon map. */
     onMap?: true
     /**

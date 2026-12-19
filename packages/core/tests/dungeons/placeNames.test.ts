@@ -137,6 +137,53 @@ describe('place names in several languages', () => {
     })
 })
 
+describe('dungeon lines in several languages', () => {
+    const environment = countingEnvironment()
+    const lines = (atW: string, everyStep: string) => [
+        '[dungeon: Cellar]',
+        ...CELLAR.slice(1, 5),
+        `[at W: ${atW}]`,
+        `[every step: ${everyStep}]`,
+    ]
+    const empty = createProject({ name: 'Cellar', locale: 'en' }, environment)
+    const preview = previewImport([...lines('"Wax everywhere."', '"Drip."'), ...CELLAR.slice(7)].join('\n'), empty, monospaceLayout)
+    const { project: english, chapters } = applyImport(preview, empty, [], { type: 'newChapters' }, { fileName: null }, environment)
+    const both = importIn(['[import: story fr]', ...lines('"De la cire partout."', '"Goutte."')], english, 'fr', environment)
+
+    it('keeps each language’s line, a translation replacing only its own', () => {
+        const cellar = cellarOf(both)
+
+        expect(cellar.marks[0]?.line).toEqual({ en: 'Wax everywhere.', fr: 'De la cire partout.' })
+        expect(cellar.everyStep?.line).toEqual({ en: 'Drip.', fr: 'Goutte.' })
+        expect(checkProjectDocument(JSON.parse(JSON.stringify(both)), 'project')).toEqual(both)
+        const again = importIn([...lines('"Wax, still."', 'add Steps'), ...CELLAR.slice(7)], both, 'en', environment)
+
+        expect(cellarOf(again).marks[0]?.line).toEqual({ en: 'Wax, still.', fr: 'De la cire partout.' })
+        expect(cellarOf(again).everyStep?.line).toEqual({ fr: 'Goutte.' })
+    })
+
+    it('writes each language’s lines back in its text', () => {
+        expect(exportText(both, [], { declareDecisions: true, language: 'fr' })).toContain('[at W: "De la cire partout."]')
+        expect(exportText(both, [], { declareDecisions: true, language: 'fr' })).toContain('[every step: "Goutte."]')
+        expect(exportText(both, [], { declareDecisions: true })).toContain('[at W: "Wax everywhere."]')
+    })
+
+    it('says the line in the language played, else in the first language', () => {
+        const lineSaid = (language: string) => {
+            const runtime = new StoryRuntime({ project: projectIn(both, language), chapters, assetUrls: new Map() })
+
+            runtime.start(0)
+            ;['forward', 'forward', 'forward'].forEach(() => runtime.walk('forward'))
+            const step = runtime.snapshot.step
+
+            return step.type === 'walk' ? step.line : undefined
+        }
+
+        expect(lineSaid('fr')).toBe('De la cire partout.')
+        expect(lineSaid('de')).toBe('Wax everywhere.')
+    })
+})
+
 describe('the place a walk is in', () => {
     it('is named by the square stepped onto, and stays so from there on', () => {
         const runtime = walking()

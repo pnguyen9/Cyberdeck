@@ -23,7 +23,7 @@ export function dungeonLines(project: ProjectDocument, documents: readonly Chapt
         ...dungeon.rows.map(mapRowText),
         tagText(TAG_KEYWORDS.end),
         ...dungeon.marks.map(mark => `[at ${mark.letter}: ${markPhrases(mark, dungeon, project, documents, language).join(', ')}]`),
-        ...(dungeon.everyStep === undefined ? [] : [tagText('every step', everyStepPhrases(dungeon.everyStep, project, documents).join(', '))]),
+        ...(dungeon.everyStep === undefined ? [] : [tagText('every step', everyStepPhrases(dungeon.everyStep, project, documents, language).join(', '))]),
         ...DUNGEON_SOUND_KINDS.flatMap(kind => {
             const sound = project.sounds.find(candidate => candidate.id === dungeon.sounds?.[kind])
 
@@ -79,17 +79,23 @@ export function markPhrases(
         ...(shown === undefined ? [] : [`show ${shown.name}`]),
         ...(mark.onMap === undefined ? [] : ['shown on the map']),
         ...namedPhrase(mark.named, language),
-        ...playedPhrases(mark, project, documents),
+        ...playedPhrases(mark, project, documents, language),
         ...(mark.once === undefined ? [] : ['once']),
         ...(mark.condition === undefined ? [] : [`only if ${conditionText(mark.condition, project)}`]),
     ]
 }
 
-/** What a mark or a step plays: its scene, or its line between quotation marks. */
-function playedPhrases(played: { sceneId?: string; line?: string }, project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
+/** What a mark or a step plays: its scene, or its line in `language` between quotation marks. */
+function playedPhrases(
+    played: { sceneId?: string; line?: Readonly<Record<string, string>> },
+    project: ProjectDocument,
+    documents: readonly ChapterDocument[],
+    language: string,
+): string[] {
     const scene = documents.find(document => document.id === played.sceneId)
+    const line = played.line?.[language]
 
-    return [...(scene === undefined ? [] : [`play ${scene.title ?? ''}`]), ...(played.line === undefined ? [] : [lineText(played.line)])]
+    return [...(scene === undefined ? [] : [`play ${scene.title ?? ''}`]), ...(line === undefined ? [] : [lineText(line)])]
 }
 
 /** A line between quotation marks, curly ones when it holds a straight one. */
@@ -98,7 +104,7 @@ function lineText(line: string): string {
 }
 
 /** What each step does, in the order it plays: its changes, as the tags making them read, then what it plays, and when. */
-function everyStepPhrases(everyStep: DungeonEveryStep, project: ProjectDocument, documents: readonly ChapterDocument[]): string[] {
+function everyStepPhrases(everyStep: DungeonEveryStep, project: ProjectDocument, documents: readonly ChapterDocument[], language: string): string[] {
     const changes = everyStep.changes.flatMap(change => {
         const tag = change.type === 'count' ? countTagText(change, project)
             : change.type === 'set' ? `set: ${describeAssignment(change.decisionId, change.valueId, project)}`
@@ -111,7 +117,7 @@ function everyStepPhrases(everyStep: DungeonEveryStep, project: ProjectDocument,
 
     return [
         ...changes,
-        ...playedPhrases(everyStep, project, documents),
+        ...playedPhrases(everyStep, project, documents, language),
         ...(everyStep.condition === undefined ? [] : [`only if ${conditionText(everyStep.condition, project)}`]),
     ]
 }

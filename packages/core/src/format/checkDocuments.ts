@@ -84,7 +84,7 @@ const css: Check<string> = (value, path) => string(value, path).length <= MAXIMU
 const storedCondition: Check<StoredCondition> = (value, path) => condition(value, path, 0)
 
 /** What a dungeon's letter stands for: each part kept only when the mark has it. */
-const dungeonMark: Check<DungeonMark> = withOptional('named', byLanguage(string), withOptional('line', string, withFlag('onMap', withOptional(
+const dungeonMark: Check<DungeonMark> = withOptional('named', byLanguage(string), withOptional('line', byLanguage(string), withFlag('onMap', withOptional(
     'sceneId',
     string,
     withFlag(
@@ -102,7 +102,7 @@ const dungeonMark: Check<DungeonMark> = withOptional('named', byLanguage(string)
 ))))
 
 /** What each step does in a dungeon: its changes, then a scene or a line, and the condition they wait for. */
-const everyStep: Check<DungeonEveryStep> = withOptional('sceneId', string, withOptional('line', string, withOptional(
+const everyStep: Check<DungeonEveryStep> = withOptional('sceneId', string, withOptional('line', byLanguage(string), withOptional(
     'condition',
     storedCondition,
     object({ changes: array((value, path) => node(value, path, 0)) }),

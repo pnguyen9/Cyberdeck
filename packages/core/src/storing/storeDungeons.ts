@@ -2,7 +2,7 @@ import { normalizeName } from '../format/names'
 import { DUNGEON_SOUND_KINDS, type DungeonEveryStep, type DungeonMark, type DungeonSounds, type DungeonView, type StoredDungeon } from '../format/storyFormat'
 import type { DungeonDeclaration, EveryStepSentence, MarkSentence, ViewSentence } from '../importer/importTypes'
 import { required } from '../shared/required'
-import { withNameIn } from '../format/placeNames'
+import { withWordsIn } from '../format/wordsByLanguage'
 import type { NodeStoring } from './importRegistries'
 import { storeCondition } from './storeCondition'
 import { storeNodes } from './storeNodes'
@@ -12,7 +12,7 @@ const SHOWN_PICTURE = 'normal'
 
 /**
  * The project's dungeons with those the import draws: a dungeon drawn again under its name replaces the
- * project's, keeping its identifier, and the place names other languages' texts gave it and its marks.
+ * project's, keeping its identifier, and the place names and lines other languages' texts gave it and its marks.
  * `language` is the one the text is in, which the names it writes are in.
  */
 export function storeDungeons(
@@ -32,17 +32,27 @@ export function storeDungeons(
             name: declaration.name,
             decisionId: decision.id,
             rows: declaration.rows.map(row => row.squares),
-            marks: declaration.marks.map(mark => ({
-                ...storeMark(mark, storing, wayOut => storing.decisions.findValue(decision, wayOut).id),
-                ...namedIn(previous?.marks.find(candidate => candidate.letter === mark.letter)?.named, language, mark.named),
-            })),
+            marks: declaration.marks.map(mark => {
+                const previousMark = previous?.marks.find(candidate => candidate.letter === mark.letter)
+
+                return {
+                    ...storeMark(mark, storing, wayOut => storing.decisions.findValue(decision, wayOut).id),
+                    ...inLanguage('named', previousMark?.named, language, mark.named),
+                    ...inLanguage('line', previousMark?.line, language, mark.line),
+                }
+            }),
             ...(declaration.views.length === 0 ? {} : { views: storeViews(declaration.views, storing) }),
             ...(declaration.mapCorner === undefined ? {} : { mapCorner: declaration.mapCorner }),
-            ...namedIn(previous?.named, language, declaration.named),
+            ...inLanguage('named', previous?.named, language, declaration.named),
             ...(declaration.wallSet === undefined ? {} : { wallSetId: storing.stage.character(declaration.wallSet).id }),
             ...(typeof declaration.sight === 'number' ? { sight: declaration.sight } : {}),
             ...(typeof declaration.sight === 'string' ? { sightFrom: storing.counters.find(declaration.sight).id } : {}),
-            ...(declaration.everyStep === undefined ? {} : { everyStep: storeEveryStep(declaration.everyStep, storing) }),
+            ...(declaration.everyStep === undefined ? {} : {
+                everyStep: {
+                    ...storeEveryStep(declaration.everyStep, storing),
+                    ...inLanguage('line', previous?.everyStep?.line, language, declaration.everyStep.line),
+                },
+            }),
             ...(declaration.sounds === undefined ? {} : { sounds: storeSounds(declaration.sounds, storing) }),
         }
 
@@ -55,15 +65,19 @@ export function storeDungeons(
     return dungeons
 }
 
-/** `named`, as a dungeon or a mark keeps it: the names the other languages gave with the one written now, when any. */
-function namedIn(
+/**
+ * A place's name or a line, as a dungeon, a mark or every step keeps it by language: what the other languages' texts
+ * gave with what this text writes, when any.
+ */
+function inLanguage<Key extends 'named' | 'line'>(
+    key: Key,
     previous: Readonly<Record<string, string>> | undefined,
     language: string,
     written: string | undefined,
-): { named?: Record<string, string> } {
-    const named = withNameIn(previous, language, written)
+): Partial<Record<Key, Record<string, string>>> {
+    const texts = withWordsIn(previous, language, written)
 
-    return named === undefined ? {} : { named }
+    return texts === undefined ? {} : { [key]: texts } as Partial<Record<Key, Record<string, string>>>
 }
 
 /** Views, each square and facing once: a later sentence for the same replaces the earlier. Each picture is a background. */
@@ -90,7 +104,6 @@ function storeEveryStep(sentence: EveryStepSentence, storing: NodeStoring): Dung
     return {
         changes: storeNodes(sentence.changes, storing),
         ...(sentence.play === undefined ? {} : { sceneId: sceneIdOf(sentence.play, storing) }),
-        ...(sentence.line === undefined ? {} : { line: sentence.line }),
         ...(sentence.condition === undefined ? {} : { condition: storeCondition(sentence.condition, storing) }),
     }
 }
@@ -115,7 +128,6 @@ function storeMark(mark: MarkSentence, storing: NodeStoring, wayOutValueId: (way
         ...(mark.door === undefined ? {} : { door: lockedUntil }),
         ...(mark.wayOut === undefined ? {} : { wayOutValueId: wayOutValueId(mark.wayOut) }),
         ...(mark.show === undefined ? {} : { showCharacterId: shownCharacter(mark.show, storing) }),
-        ...(mark.line === undefined ? {} : { line: mark.line }),
         ...(mark.onMap === undefined ? {} : { onMap: true }),
     }
 }

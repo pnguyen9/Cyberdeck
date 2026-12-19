@@ -146,7 +146,7 @@ export function isLockedDoor(mark: DungeonMark, holds: (condition: StoredConditi
  */
 export type Arrival =
     | { type: 'scene'; sceneId: string; square: SquarePlace; once: boolean }
-    | { type: 'line'; line: string; square: SquarePlace; once: boolean }
+    | { type: 'line'; line: Readonly<Record<string, string>>; square: SquarePlace; once: boolean }
     | { type: 'wayOut'; valueId: string }
 
 /**
