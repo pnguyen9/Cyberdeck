@@ -1779,8 +1779,9 @@ maintainer's answers:
     background does not repeat the view around it;
   - HUD gauges and the corner map never under the frame (the candle gauge and the map are half hidden);
   - a frame on a foe hugs its picture, not the whole character box;
-  - translations: lines in a dungeon block (`[at X: "…"]`, `[every step: "…"]`) and decision values shown in prose
-    (`{Foe}`) translated like other story text;
+  - translations: lines in a dungeon block (`[at X: "…"]`, `[every step: "…"]`), decision values shown in prose
+    (`{Foe}`), names of what the Journal shows (`[shown]` in definitions) and the game's own name and description
+    (the library card) translated like other story text;
   - a picture name joined from a value (`[rat: attack-{Foe}]`-like) so poses need no branch per foe, if it fits the
     existing value-picture rule;
   - buttons stay across a move choice followed by a target choice;
@@ -4420,3 +4421,9 @@ One line per task, added in the task's own commit.
   `area`); the name heads the walk's message box in amber small caps, a compass rose top right (north up, needle
   swings; snaps with less motion); streets show none; screen readers hear "Place: …" when it changes;
   `placeNameTooLong` warning. Core `format/placeNames.ts`, stage `useWalkPlace.ts`, `WalkPlacePanel.vue`.
+- French samples done (2026-12-20, c6242cf): Sakura Week in French (`sakura-week.fr.txt`; tu between friends, vous
+  from Sensei; the player's gender never marked; no « de » before a name); shelf names and descriptions per language
+  (`inLanguages: { fr: { name?, description } }`, stage `sampleInLanguage`, Datajack's shelf and Cyberdeck's
+  projects screen, `sampleCards.ts` split out); the Candlewick is « Les Caves de la ruelle des Mèches » in French.
+  Check `french` plays Sakura Week in French; `sample-page-cuts` compares its 354 French pages. Left English: the
+  `[shown]` counter names (definition block), the game's own name and description inside the archive (library card).
