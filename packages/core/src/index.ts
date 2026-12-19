@@ -102,6 +102,7 @@ export type { CharacterLayers } from './runtime/characterLayers'
 export type { BacklogEntry } from './runtime/runtimeHistory'
 export {
     isSquareSeen,
+    moveParty,
     squareSight,
     squareToward,
     turnedFacing,

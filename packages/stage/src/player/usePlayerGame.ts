@@ -214,6 +214,7 @@ export function usePlayerGame(
             }
         },
         pictures: { background: catalog.backgroundUrl, picture: catalog.expressionUrlByName, characterName: catalog.characterName },
+        readyPicture: url => void pictures.preparePicture(url),
         // Read once called, as the place is built from the walk.
         placeNews: () => walkPlace.news.value,
         messages: () => messages.value.player,

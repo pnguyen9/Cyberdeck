@@ -48,6 +48,7 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
     const timers = createFakeTimers()
     const snapshot = shallowRef(runtime.snapshot)
     const heard: WalkOutcome[] = []
+    const readied: string[] = []
     const scope = effectScope()
 
     scopes.push(scope)
@@ -71,6 +72,7 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
         },
         hear: outcome => heard.push(outcome),
         pictures: { background: backgroundId => `picture:${backgroundId}`, picture: () => null, characterName: () => '' },
+        readyPicture: url => readied.push(url),
         placeNews: () => '',
         messages: () => messagesIn('en').player,
     }))
@@ -81,10 +83,18 @@ function walkTheCellar(options: { lessMotion?: boolean; story?: readonly string[
     const square = () => walk.walking.value?.party.square
     const facing = () => walk.walking.value?.party.facing
 
-    return { runtime, snapshot, timers, walk, heard, square, facing }
+    return { runtime, snapshot, timers, walk, heard, readied, square, facing }
 }
 
 describe('the walk presenter', () => {
+    it('readies the views one move away, so that the drawn view ahead is decoded before the party steps into it', () => {
+        const { walk, readied } = walkTheCellar({ lessMotion: true })
+
+        expect(readied).toHaveLength(1)
+        walk.press('forward')
+        expect(walk.scene.value?.pictureUrl).toBe(readied[0])
+    })
+
     it('steps and turns, sounding each move and playing its slide or turn, the buttons taking no press meanwhile', async () => {
         const { walk, timers, heard, square, facing } = walkTheCellar()
 
