@@ -1,5 +1,7 @@
 [import: story en]
 
+[character: Mother as Moth Mother]
+
 [style: Ending = gold, large, fade-in]
 
 [decision: Quest = Given]
@@ -116,11 +118,13 @@ Below, the arrows walk the cellars, and Enter or the Menu button makes camp. In 
 The trapdoor behind the chandlery is bolted. Hesper keeps the key.
 [else]
 [set: Floor = Undercroft]
+[bg: shopfront-door]
 [music: undercroft]
 You lift the trapdoor behind the chandlery and go down the old steps, Wren's candle held out in front.
 [walk: Undercroft from S facing south, menu Camp]
 [if: Undercroft is Down]
 [set: Floor = Deep]
+[bg: stairs]
 [music: deep]
 The stairs wind down a long way, into older stone. The air smells of smoke and dust, and somewhere ahead, something rustles.
 [walk: Deep from S facing east, menu Camp]
@@ -204,7 +208,7 @@ A crate sealed with red wax, the chandlers' mark pressed into it. Inside, packed
 Garran tucks two jars into his kit, for when you next stop to catch your breath.
 
 # Scene: Old carving
-Words are carved into the wall in old, square letters: "What we make gives light, and grows shorter for it." The chandlers' mark is cut beneath them.
+Words are carved into the wall in old, square letters: “What we make gives light, and grows shorter for it.” The chandlers' mark is cut beneath them.
 
 # Scene: Silk cocoon
 At the end of the passage hangs a bundle of grey silk as long as a man. A dented kettle lies under it, beside a lamplighter's long pole. The bundle twitches.
@@ -249,12 +253,12 @@ Garran kneels, knees creaking, by a trail of wax drips, still soft. They lead ou
 
 # Scene: Carved door
 A door of black oak bars the way, with a face carved into it. As the candle comes near, its wooden eyes open.
-"I am tall when I am young, and short when I am old," the door says. "What am I?"
+“I am tall when I am young, and short when I am old,” the door says. “What am I?”
 [ask code: Riddle = candle | a candle | candles | taper | a taper]
 [if: Riddle is right]
-"Pass, then," says the door, "and keep your light close." Its lock turns with a heavy clunk.
+“Pass, then,” says the door, “and keep your light close.” Its lock turns with a heavy clunk.
 [else]
-"No," says the door, and shuts its eyes.
+“No,” says the door, and shuts its eyes.
 [end]
 
 # Scene: Rotten floor
@@ -403,15 +407,15 @@ The chamber is hung with grey silk and lined with stolen wax, gnawed into combs.
 [choice: Action on foes]
 > Rat = At foe
 > Moth = At foe
-> Mother = At foe
-> Back = Back [cancel]
+> Moth Mother = At foe
+> Other move = Back [cancel]
 [else]
 [choice: Action on party]
 > Wren = Wren [if: Wren HP > 0]
 > Bryn = Bryn [if: Bryn HP > 0]
 > Garran = Garran [if: Garran HP > 0]
 > Corin = Corin [if: Corin HP > 0]
-> Back = Back [cancel]
+> Other move = Back [cancel]
 [end]
 [play: Keep action]
 [if: Picked is 1]

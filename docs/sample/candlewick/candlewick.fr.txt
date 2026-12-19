@@ -67,11 +67,13 @@ En bas, les flèches vous font avancer dans les caves, et Entrée ou le bouton M
 La trappe derrière la chandellerie est verrouillée. C’est Hesper qui garde la clé.
 [else]
 [set: Floor = Undercroft]
+[bg: shopfront-door]
 [music: undercroft]
 Vous soulevez la trappe derrière la chandellerie et descendez les vieilles marches. Wren ouvre la marche, sa bougie tendue devant lui.
 [walk: Undercroft from S facing south, menu Camp]
 [if: Undercroft is Down]
 [set: Floor = Deep]
+[bg: stairs]
 [music: deep]
 L’escalier tourne et descend longtemps, jusqu’à une pierre plus ancienne. L’air sent la fumée et la poussière, et quelque part devant, quelque chose bruisse.
 [walk: Deep from S facing east, menu Camp]
@@ -355,14 +357,14 @@ La salle est tendue de soie grise et tapissée de cire volée, rongée en rayons
 > Rat = At foe
 > Teigne = At foe
 > Mère-Teigne = At foe
-> Retour = Back [cancel]
+> Autre action = Back [cancel]
 [else]
 [choice: Action on party]
 > Wren = Wren [if: Wren HP > 0]
 > Bryn = Bryn [if: Bryn HP > 0]
 > Garran = Garran [if: Garran HP > 0]
 > Corin = Corin [if: Corin HP > 0]
-> Retour = Back [cancel]
+> Autre action = Back [cancel]
 [end]
 [play: Keep action]
 [if: Picked is 1]
