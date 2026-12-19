@@ -4260,3 +4260,10 @@ One line per task, added in the task's own commit.
   back with the definitions; 10 error and 4 warning reports (en, fr: « donjon », « repère », « exploration »);
   completion knows `[dungeon]` and `[at]`; format rule 3.13. Left for task 4: no `markWithoutSentence` warning for a
   letter a `[walk … from X]` names. Left for task 9: Index, unused names and scene deletion knowing marks.
+- Crawler task 1, buttons that stay, done (2026-12-19, ec75f22 + 8bed9c6): `[choice: Action below, buttons stay]`
+  (comma optional, written back with it; grids do not take it). The runtime records the staging before a choice in
+  parts cut at each `[wait]` and, when a pick leads back to the same choice with the option, gives them out one by
+  one (`StoryRuntime.playStagingPart`, stage `useHeldStaging`); buttons held with `aria-disabled` and `.held`, focus
+  kept, the remembered place restored; saves unaffected. Format rule 3.13. Battle's turn menu gains "Cheer {Mine}
+  on" to show it (check minigame-battle). README, Vocabulary, guide, CHANGELOG. Left: a timed choice's clock keeps
+  running during the hold (to pause it with task 5's walk buttons).
