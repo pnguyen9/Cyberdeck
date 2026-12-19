@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { EMPTY_STAGE, type CharacterOnStage, type StageCatalog, type StageState } from '@cyberdeck/core'
 import { coverColour, growthHeight, growthOrigin, isDrawnMirrored, isUpperBody, tintFilter } from '../src/player/stageDrawing'
-import { coverStyle, musicUrlOf } from '../src/player/stageLayers'
+import { coverStyle, musicHeardOf, musicUrlOf } from '../src/player/stageLayers'
 import { stagePictureLayout, stagePictureUrls, type ImageSize } from '../src/player/stagePictureLayout'
 
 /** Every asset has a file, `<id>.png`, but `missing`; characters are drawn facing left, `una` in upper body. */
@@ -221,5 +221,12 @@ describe('the layers around the scene', () => {
         expect(musicUrlOf(EMPTY_STAGE, music)).toBeNull()
         expect(musicUrlOf({ ...EMPTY_STAGE, musicId: 'rain' }, music)).toBe('rain.ogg')
         expect(musicUrlOf({ ...EMPTY_STAGE, musicId: 'wind' }, music)).toBeNull()
+    })
+
+    it('play a track once, counting such tracks in a row, or in a loop', () => {
+        const music = { musicUrl: () => 'victory.ogg' }
+
+        expect(musicHeardOf({ ...EMPTY_STAGE, musicId: 'victory', musicOnce: 2 }, music)).toEqual({ url: 'victory.ogg', once: 2 })
+        expect(musicHeardOf({ ...EMPTY_STAGE, musicId: 'victory' }, music)).toEqual({ url: 'victory.ogg', once: 0 })
     })
 })

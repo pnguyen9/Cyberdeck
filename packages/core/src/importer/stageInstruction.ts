@@ -8,7 +8,7 @@ import type { Directive } from './importTypes'
 export type StageInstruction =
     | { type: 'background'; background: string }
     | { type: 'transition'; name: string; durationMs: number | null }
-    | { type: 'music'; track: string | null }
+    | { type: 'music'; track: string | null; once?: true }
     | { type: 'sound'; sound: string }
     | { type: 'voice'; sound: string }
     | { type: 'video'; video: string }

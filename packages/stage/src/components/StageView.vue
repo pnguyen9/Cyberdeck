@@ -121,6 +121,7 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
                             v-if="character.imageUrl !== null"
                             class="sprite"
                             :class="{ mirrored: character.isMirrored }"
+                            :style="character.pictureStyle"
                             :url="character.imageUrl"
                             :alt="character.pictureName"
                         />
@@ -225,6 +226,7 @@ const spriteMaximumHeight = `${String(SPRITE_MAXIMUM.height)}px`
 /* Sprites stand on the bottom edge, behind the textbox, as in most visual novels. */
 .sprite {
   display: block;
+  box-sizing: border-box;
   max-height: v-bind(spriteMaximumHeight);
   max-width: v-bind(spriteMaximumWidth);
 }

@@ -172,7 +172,8 @@ export function toSave(story: PlayableStory, state: RuntimeState, savedAt: strin
         ...(story.project.languages.length > 1 ? { language: story.project.locale } : {}),
         stage: {
             background: project.backgrounds.find(background => background.id === state.stage.backgroundId)?.name ?? null,
-            music: project.music.find(track => track.id === state.stage.musicId)?.name ?? null,
+            // A track played once is over, or nearly, by the time the save is loaded: the game goes on silent.
+            music: (state.stage.musicOnce ?? 0) > 0 ? null : project.music.find(track => track.id === state.stage.musicId)?.name ?? null,
             characters: state.stage.characters.flatMap(onStage => {
                 const character = charactersById.get(onStage.characterId)
                 const expression = character?.expressions.find(candidate => candidate.id === onStage.expressionId)

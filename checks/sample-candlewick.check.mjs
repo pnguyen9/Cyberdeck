@@ -1,7 +1,7 @@
 // The Candlewick Undercroft sample played in Datajack, along one route the seed `Math.random` pinned to 0.5 makes the
 // same each run (the sample's core test plays the same route from it). Candlewick Lane is a street of three buildings:
-// the chandlery gives the quest and a candle, the undercroft door leads down. The first floor is walked from the
-// stairs, its views composed of the brick wall set, the party shown as cards with their health in the columns beside
+// the chandlery gives the quest and a candle, the inn, gone into with Enter, rests the party, the undercroft door leads
+// down. The first floor is walked from the stairs, its views composed of the brick wall set, the party shown as cards with their health in the columns beside
 // the view, both columns' cards starting level and staying there in fights; the Party key shows them full screen. Its
 // 3 × 3 room holds a wax moth, a fight played inside the view: the moth's card over the view, each member of the party
 // picking a move from buttons that stay under it, then its target on the foes' cards, a red rectangle around the
@@ -64,12 +64,18 @@ const partyBesideView = page => page.evaluate(`(() => {
 /** Where the first card of each party column starts, left then right, in the page's pixels. */
 const columnTops = page => page.evaluate(`['left', 'right'].map(side => Math.round(
   document.querySelector('.viewport .party.beside.' + side + ' .card').getBoundingClientRect().top))`)
-/** Whether the rectangle around the targeted foe stands inside the framed view, and is no taller than half of it. */
+/**
+ * Whether the rectangle around the targeted foe stands inside the framed view, is no taller than three quarters of it,
+ * and surrounds the frame laid on the foe's picture whole.
+ */
 const targetMarkInsideView = page => page.evaluate(`(() => {
   const view = document.querySelector('.viewport .walk-frame').getBoundingClientRect()
-  const mark = document.querySelector('.viewport .target-mark')?.getBoundingClientRect()
+  const markElement = document.querySelector('.viewport .target-mark')
+  const mark = markElement?.getBoundingClientRect()
+  const frame = markElement?.parentElement.querySelector(':scope > .frame')?.getBoundingClientRect()
   return mark !== undefined && mark.left >= view.left && mark.right <= view.right && mark.top >= view.top && mark.bottom <= view.bottom
     && mark.height < view.height * 0.75
+    && frame !== undefined && mark.left < frame.left && mark.right > frame.right && mark.top < frame.top && mark.bottom > frame.bottom
 })()`)
 /** The place heading over the walk's message box. */
 const placeName = page => page.evaluate(`document.querySelector('.viewport .walk-place .walk-place-name')?.textContent.trim() ?? null`)
@@ -80,6 +86,14 @@ const PAGE_SHOTS = [['The stairs wind down', 'stairs'], ['“I am tall', 'riddle
 
 /** The names on the foes' cards. */
 const foeCards = page => page.evaluate(`[...document.querySelectorAll('.viewport .party.foes .card .plate')].map(plate => plate.textContent.trim())`)
+
+/** Turns along the street until the building of that sign is faced, each turn's swing over. */
+async function face(page, wanted) {
+    for (let turn = 0; turn < 4 && await sign(page) !== wanted; turn++) {
+        await page.press('ArrowRight')
+        await pause(400)
+    }
+}
 
 /** Clicks Play, the game started from it taking the seed of `Math.random` pinned to 0.5. */
 function startPinned(page) {
@@ -251,6 +265,15 @@ export default async function check(page, { url }) {
     page.check('the chandler gives the quest and a candle', seen.pages.includes(
         'Something comes up from there at night and takes my wax. I want to know what. Take this candle, and come back safe.',
     ), true)
+    await face(page, 'The Lantern inn')
+    await page.press('Enter')
+    await pause(600)
+    page.check('Enter goes into the inn as the up arrow does, its line read', [await isOnStreet(page), await shownStep(page)], [
+        false,
+        'The Lantern\'s fire is warm and its stew is hot. You sleep a few hours, and wake ready.',
+    ])
+    await playOn(page, seen, isOnStreet)
+    await face(page, 'Hesper\'s chandlery')
     await page.press('ArrowLeft')
     await pause(400)
     page.check('the lane turns round to the undercroft door', await sign(page), 'The undercroft door')
@@ -292,7 +315,7 @@ export default async function check(page, { url }) {
         ],
     )
     page.check('the fight plays inside the view: the moth\'s card stands in the frame', seen.foesInside, true)
-    page.check('the red rectangle around the targeted moth hugs its picture, inside the view', seen.markInside, true)
+    page.check('the red rectangle around the targeted moth surrounds its framed picture, inside the view', seen.markInside, true)
     page.check(
         'both party columns start their cards at the same height, walking and fighting alike',
         [walkColumnTops[0] === walkColumnTops[1], seen.fightColumnTops],

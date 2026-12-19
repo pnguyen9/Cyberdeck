@@ -25,7 +25,8 @@
               "name": "music",
               "arguments": [
                 "calm"
-              ]
+              ],
+              "written": "calm"
             },
             {
               "name": "enter",

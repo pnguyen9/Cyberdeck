@@ -4,7 +4,7 @@ import type { StageAnimation } from './stageEffects'
 export type PlayableVideo = Pick<HTMLVideoElement, 'volume' | 'muted' | 'play'>
 
 /** An audio element, as far as the player plays its music. */
-export type PlayableMusic = Pick<HTMLAudioElement, 'src' | 'play' | 'pause'>
+export type PlayableMusic = Pick<HTMLAudioElement, 'src' | 'loop' | 'currentTime' | 'play' | 'pause'>
 
 /** What the player does to its own elements beyond rendering them: the stage's movements, its videos and its music. */
 export interface PlayerElementsPort {
@@ -19,8 +19,9 @@ export interface PlayerElementsPort {
      */
     playVideo: (video: PlayableVideo, volume: number) => Promise<void>
     /**
-     * Plays a track on the element, going on where it is when that track is already the element's;
-     * null pauses it. A browser that refuses to play before a click is left at that: the next track tries again.
+     * Plays a track on the element, in a loop or once, going on where it is when that track in a loop is already the
+     * element's; a track played once starts from its beginning. Null pauses it. A browser that refuses to play before a
+     * click is left at that: the next track tries again.
      */
-    playMusic: (music: PlayableMusic, url: string | null) => void
+    playMusic: (music: PlayableMusic, url: string | null, isOnce: boolean) => void
 }

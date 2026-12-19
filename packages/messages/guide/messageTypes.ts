@@ -122,6 +122,8 @@ export interface Messages {
             readonly bg: string
             /** Section 3, “Set the stage”: the table “You write / What happens”, its “What happens” cell beside [music: calm], [music: stop]. */
             readonly music: string
+            /** Section 3, “Set the stage”: the table “You write / What happens”, its “What happens” cell beside [music: victory, once]. */
+            readonly musicOnce: string
             /** Section 3, “Set the stage”: the table “You write / What happens”, its “What happens” cell beside [enter: marie]. */
             readonly enter: string
             /** Section 3, “Set the stage”: the table “You write / What happens”, its “What happens” cell beside [marie: smile]. */

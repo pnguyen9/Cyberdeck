@@ -69,6 +69,7 @@ export const messages: Messages = {
         tags: {
             bg: "The background changes.",
             music: "A track plays in a loop, or stops.",
+            musicOnce: "The track plays once, not in a loop, then the music falls silent. Like any track, the next music tag cuts it short.",
             enter: "Marie walks in. The first character stands on the left, the second on the right, the third in the middle.",
             expression: "Marie changes expression.",
             exit: "Marie leaves.",

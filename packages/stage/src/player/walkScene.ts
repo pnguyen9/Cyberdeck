@@ -1,13 +1,15 @@
 import {
     BACKDROP_PIECE,
     mirroredPieceName,
+    moveParty,
     squarePlaceText,
     viewOf,
     wallPieceName,
     type DungeonWalkState,
     type StoredDungeon,
+    type WalkCommand,
 } from '@cyberdeck/core'
-import type { ViewLayer } from './wallView'
+import { viewLayers, type ViewLayer } from './wallView'
 import { slotSketch, standingBox, type SketchShape, type StandingBox } from './wallSketch'
 
 /** The files a view is drawn from: the author's drawn views, the pieces of a wall set, the pictures standing in squares. */
@@ -103,4 +105,32 @@ export function walkScene(
         backdropUrl: pictureUrl === null ? pieceOf(dungeon, BACKDROP_PIECE, pictures)?.url ?? null : null,
         layers: pictureUrl === null ? composedLayers(dungeon, layers, pictures) : [],
     }
+}
+
+/** Every move the party makes from a square. */
+const MOVES: readonly WalkCommand[] = ['forward', 'back', 'turnLeft', 'turnRight']
+
+/** The files a view is drawn from: its drawn view, its backdrop, its pieces and the pictures standing in it. */
+function sceneFiles(scene: WalkScene): string[] {
+    const layerFiles = scene.layers.flatMap(layer => layer.kind === 'sketch' || layer.url === null ? [] : [layer.url])
+
+    return [scene.pictureUrl, scene.backdropUrl, ...layerFiles].filter(url => url !== null)
+}
+
+/**
+ * The files of the views one move away from where the party stands, ahead, behind and on either side, a door ahead
+ * taken as opening: readied while the view shows, each is drawn the moment the party moves there.
+ */
+export function filesAround(
+    { dungeon, party, sight }: { dungeon: StoredDungeon; party: DungeonWalkState; sight: number },
+    pictures: WalkPictures,
+): string[] {
+    const files = MOVES.flatMap(command => {
+        const moved = moveParty(dungeon, party, command, () => false, sight).state
+        const around = { dungeon, party: moved, sight }
+
+        return sceneFiles(walkScene(around, viewLayers(dungeon, moved, sight), pictures))
+    })
+
+    return [...new Set(files)]
 }

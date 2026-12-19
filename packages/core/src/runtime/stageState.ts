@@ -111,6 +111,11 @@ export interface StageState {
     /** The pages of the screen of full-screen text, oldest first: past a few, a new screen begins. */
     screenfulPageIds: readonly string[]
     musicId: string | null
+    /**
+     * The music plays once, `[music: victory, once]`: how many tracks were asked to play once in a row, so that the same
+     * track asked again starts again. Absent or 0 for music in a loop. Since 3.13.1.
+     */
+    musicOnce?: number
     characters: CharacterOnStage[]
     /** How each character last left, for the interface to animate the exit. */
     departures: Readonly<Record<string, ResolvedAnimation>>
@@ -152,6 +157,13 @@ export function withGauge(stage: StageState, gauge: StoredGauge): StageState {
     return stage.gauges.some(shown => shown.counterId === counterId)
         ? { ...stage, gauges: stage.gauges.map(shown => shown.counterId === counterId ? { counterId, look } : shown) }
         : { ...stage, gauges: [...stage.gauges, { counterId, look }] }
+}
+
+/** The music asked for: in a loop, or once, counted among the tracks played once in a row. */
+function withMusic(stage: StageState, command: Extract<StageCommand, { type: 'music' }>): StageState {
+    const { musicOnce, ...others } = stage
+
+    return command.once === true ? { ...others, musicId: command.musicId, musicOnce: (musicOnce ?? 0) + 1 } : { ...others, musicId: command.musicId }
 }
 
 export const EMPTY_STAGE: StageState = {
@@ -242,7 +254,7 @@ export function applyStageCommand(stage: StageState, command: StageCommand, cont
         case 'illustration':
             return { ...stage, illustrationId: command.illustrationId }
         case 'music':
-            return { ...stage, musicId: command.musicId }
+            return withMusic(stage, command)
         case 'sound':
         case 'voice':
         case 'video':

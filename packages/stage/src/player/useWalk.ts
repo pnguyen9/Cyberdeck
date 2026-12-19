@@ -12,7 +12,7 @@ import {
 import type { Messages } from '../i18n/messages'
 import type { Scheduler } from '../ports/timers'
 import { useSceneMotion, type SceneMotion, type SceneMotionPlayer } from './useSceneMotion'
-import { walkScene, type WalkPictures, type WalkScene } from './walkScene'
+import { filesAround, walkScene, type WalkPictures, type WalkScene } from './walkScene'
 import { walkSight } from './walkSight'
 import { viewLayers, type ViewLayer } from './wallView'
 
@@ -38,6 +38,8 @@ export interface WalkDependencies {
     hear: (outcome: WalkOutcome, dungeon: StoredDungeon) => void
     /** The files the views are drawn from. */
     pictures: WalkPictures
+    /** Decodes a picture, so that it is drawn the moment it is needed. */
+    readyPicture: (url: string) => void
     /** The place's name, told after the move that brought the party there (`useWalkPlace`); else empty. */
     placeNews: () => string
     messages: () => WalkMessages
@@ -192,6 +194,15 @@ export function useWalk(dependencies: WalkDependencies): Walk {
             lastOutcome.value = null
         }
     }, { flush: 'sync' })
+
+    // The views one move away are readied while this one shows: a view first met is drawn whole as the move starts.
+    watch(() => walking.value === null ? null : scene.value?.key, key => {
+        const around = walking.value
+
+        if (key != null && around !== null) {
+            filesAround(around, dependencies.pictures).forEach(dependencies.readyPicture)
+        }
+    }, { immediate: true })
 
     const hasMenu = computed(() => {
         const step = dependencies.snapshot().step

@@ -106,6 +106,8 @@
     "stage.tags.bg": "The background changes.",
     "@stage.tags.music": "Section 3, “Set the stage”: the table “You write / What happens”, its “What happens” cell beside [music: calm], [music: stop].",
     "stage.tags.music": "A track plays in a loop, or stops.",
+    "@stage.tags.musicOnce": "Section 3, “Set the stage”: the table “You write / What happens”, its “What happens” cell beside [music: victory, once].",
+    "stage.tags.musicOnce": "The track plays once, not in a loop, then the music falls silent. Like any track, the next music tag cuts it short.",
     "@stage.tags.enter": "Section 3, “Set the stage”: the table “You write / What happens”, its “What happens” cell beside [enter: marie].",
     "stage.tags.enter": "Marie walks in. The first character stands on the left, the second on the right, the third in the middle.",
     "@stage.tags.expression": "Section 3, “Set the stage”: the table “You write / What happens”, its “What happens” cell beside [marie: smile].",

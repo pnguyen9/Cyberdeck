@@ -4,7 +4,7 @@ import type { StageCatalog, StageState } from '@cyberdeck/core'
 import type { Scheduler } from '../ports/timers'
 import { STAGE_HEIGHT, STAGE_WIDTH } from '../shared/textboxLayout'
 import { usePlayerSurroundings } from '../player/playerSurroundings'
-import { coverStyle, musicUrlOf, sceneStyle } from '../player/stageLayers'
+import { coverStyle, musicHeardOf, sceneStyle } from '../player/stageLayers'
 import type { ViewWindow } from '../player/framedLayout'
 import type { StageAnimation, StageEffectTarget } from '../player/stageEffects'
 import StageView from './StageView.vue'
@@ -34,7 +34,7 @@ const props = defineProps<{
 const { elements } = usePlayerSurroundings()
 const sceneElement = useTemplateRef<HTMLElement>('scene')
 const flashElement = useTemplateRef<HTMLElement>('flash')
-const musicUrl = computed(() => musicUrlOf(props.stage, props.catalog))
+const music = computed(() => musicHeardOf(props.stage, props.catalog))
 const cover = computed(() => coverStyle(props.stage))
 const sceneLayout = computed(() => sceneStyle(props.interfaceScale, props.viewWindow ?? null))
 
@@ -83,7 +83,7 @@ defineExpose({
         class="flash"
     />
     <MusicPlayer
-        :url="musicUrl"
+        :music="music"
         :volume="musicVolume"
     />
 </template>

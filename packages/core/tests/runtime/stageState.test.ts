@@ -241,4 +241,13 @@ describe('other commands', () => {
         expect(apply(playing, { type: 'music', musicId: null }).musicId).toBeNull()
         expect(apply(EMPTY_STAGE, { type: 'wait', seconds: 1 })).toBe(EMPTY_STAGE)
     })
+
+    it('plays a track once, counting such tracks in a row so that the same one starts again, a track in a loop ending the count', () => {
+        const once = apply(EMPTY_STAGE, { type: 'music', musicId: 'victory', once: true })
+        const again = apply(once, { type: 'music', musicId: 'victory', once: true })
+
+        expect([once.musicId, once.musicOnce, again.musicOnce]).toEqual(['victory', 1, 2])
+        expect(apply(again, { type: 'music', musicId: 'calm' })).toEqual({ ...EMPTY_STAGE, musicId: 'calm' })
+        expect(apply(again, { type: 'music', musicId: null })).toEqual(EMPTY_STAGE)
+    })
 })

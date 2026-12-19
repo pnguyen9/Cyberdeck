@@ -216,8 +216,8 @@ export type StageCommand =
      * names they do not know as a cut.
      */
     | { type: 'transition'; name: string; durationMs: number | null }
-    /** Null stops the music. */
-    | { type: 'music'; musicId: string | null }
+    /** Null stops the music. `once`: the track plays once, not in a loop, then the music is silent. Since 3.13.1. */
+    | { type: 'music'; musicId: string | null; once?: true }
     /** Played once, over the music. It changes nothing on stage. */
     | { type: 'sound'; soundId: string }
     /** A line spoken, one of the project's sounds: played like a sound, but stopped as the player moves on. Since 1.3. */

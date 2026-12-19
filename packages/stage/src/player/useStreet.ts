@@ -1,7 +1,5 @@
-import { computed, onScopeDispose, ref, watch, type ComputedRef } from 'vue'
+import { computed, ref, watch, type ComputedRef } from 'vue'
 import type { StoredChoice, WalkCommand } from '@cyberdeck/core'
-import type { PlayerPagePort } from '../input/playerPage'
-import type { KeyPress } from '../input/usePlayerInput'
 import type { Messages } from '../i18n/messages'
 import type { Scheduler } from '../ports/timers'
 import { wrappedIndex } from '../shared/wrappedIndex'
@@ -23,9 +21,6 @@ export interface StreetBuilding {
 
 export type StreetMessages = Pick<Messages['player'], 'streetBuilding' | 'streetHelp'>
 
-/** The keys that go into the building faced. */
-const ENTERING_KEYS: ReadonlySet<string> = new Set(['Enter', 'NumpadEnter'])
-
 export interface StreetDependencies {
     /** The choice shown, null at any other stop. */
     choice: () => StoredChoice | null
@@ -36,7 +31,6 @@ export interface StreetDependencies {
     scheduler: Scheduler
     /** With less motion, each building replaces the last at once. */
     lessMotion: () => boolean
-    page: Pick<PlayerPagePort, 'listenToInputs'>
     /** The name of a decision's value. */
     valueName: (valueId: string) => string
     /** The file of a character's picture of that name, null when it has none. */
@@ -54,6 +48,8 @@ export interface Street extends SceneMotionPlayer<StreetBuilding> {
     readonly caption: ComputedRef<string>
     /** The building in words, for screen readers: its sign and its place along the street. */
     readonly description: ComputedRef<string>
+    /** Goes into the building faced, which picks its option: the player's Enter there. */
+    goIn: () => void
 }
 
 /**
@@ -134,25 +130,6 @@ export function useStreet(dependencies: StreetDependencies): Street {
         }
     }
 
-    function pressKey(press: KeyPress): boolean {
-        if (building.value === null || !ENTERING_KEYS.has(press.code)) {
-            return false
-        }
-
-        // A key held down repeats: it never goes in. A focused button takes its own press.
-        if (press.isRepeat) {
-            return true
-        }
-
-        if (press.focus === 'button') {
-            return false
-        }
-        goIn()
-        return true
-    }
-
-    onScopeDispose(dependencies.page.listenToInputs({ pressKey, pressButton: () => false, releaseButton: () => false }))
-
     const moves = useSceneMotion({
         scheduler: dependencies.scheduler,
         lessMotion: dependencies.lessMotion,
@@ -163,6 +140,7 @@ export function useStreet(dependencies: StreetDependencies): Street {
     return {
         ...moves,
         building,
+        goIn,
         caption: computed(() => building.value === null ? '' : dependencies.messages().streetHelp),
         description: computed(() => {
             const faced = building.value

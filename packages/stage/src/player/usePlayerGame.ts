@@ -214,6 +214,7 @@ export function usePlayerGame(
             }
         },
         pictures: { background: catalog.backgroundUrl, picture: catalog.expressionUrlByName, characterName: catalog.characterName },
+        readyPicture: url => void pictures.preparePicture(url),
         // Read once called, as the place is built from the walk.
         placeNews: () => walkPlace.news.value,
         messages: () => messages.value.player,
@@ -272,7 +273,6 @@ export function usePlayerGame(
         startIndex: rememberedOption.selectedIndexOf,
         scheduler,
         lessMotion,
-        page: playerPage,
         valueName: valueId => props.story.project.decisions.flatMap(decision => decision.values).find(value => value.id === valueId)?.name ?? '',
         pictureUrl: catalog.expressionUrlByName,
         choose: chooseOption,

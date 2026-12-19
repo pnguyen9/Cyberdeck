@@ -15,7 +15,11 @@ import { usePanels } from '../src/player/usePanels'
 const LISTENING_SINCE = 1000
 
 /** An input presenter over the default bindings, with what the player shows set by the test and the commands it gives recorded. */
-function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {}, isWalking = false, place: { hasMenu?: boolean; hasTargets?: boolean } = {}) {
+function playerInput(
+    shown: Partial<Record<keyof PlayerInputState, boolean>> = {},
+    isWalking = false,
+    place: { hasMenu?: boolean; hasTargets?: boolean; isOnStreet?: boolean } = {},
+) {
     const flags: Record<keyof PlayerInputState, boolean> = {
         isConfirmingNewGame: false,
         isHudShown: true,
@@ -83,6 +87,8 @@ function playerInput(shown: Partial<Record<keyof PlayerInputState, boolean>> = {
             press: command => given.push(`press:${command}`),
             hasMenu: () => place.hasMenu === true,
             openMenu: record('openMenu'),
+            isOnStreet: () => place.isOnStreet === true,
+            goIn: record('goIn'),
         },
         targets: {
             isShown: () => place.hasTargets === true,
@@ -429,6 +435,17 @@ describe('choices that back out, cards to pick and a walk\'s menu', () => {
         input.pressKey(key('Enter', { isRepeat: true }))
         expect(input.pressKey(key('Enter', { focus: 'button' }))).toBe(false)
         expect(actions()).toEqual(['move:left', 'move:down', 'pick'])
+    })
+
+    it('goes into a street\'s building with Enter alone, once per press, a focused button keeping its Enter', () => {
+        const { input, actions } = playerInput({}, true, { isOnStreet: true })
+
+        expect(input.pressKey(key('Enter'))).toBe(true)
+        expect(input.pressKey(key('NumpadEnter', { isRepeat: true }))).toBe(true)
+        expect(input.pressKey(key('Enter', { focus: 'button' }))).toBe(false)
+        input.pressKey(key('Space'))
+        input.pressKey(key('ArrowUp'))
+        expect(actions()).toEqual(['goIn', 'advance', 'hold:forward'])
     })
 
     it('opens a walk\'s menu with its own key only, Enter and Space moving on as anywhere, and only where the walk has one', () => {

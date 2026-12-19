@@ -122,6 +122,7 @@ The classroom was empty.
 |---|---|
 | `[bg: rooftop]` | The background changes. |
 | `[music: calm]`, `[music: stop]` | A track plays in a loop, or stops. |
+| `[music: victory, once]` | The track plays once, not in a loop, then the music falls silent. Like any track, the next music tag cuts it short. |
 | `[enter: marie]` | Marie walks in. The first character stands on the left, the second on the right, the third in the middle. |
 | `[marie: smile]` | Marie changes expression. |
 | `[exit: marie]` | Marie leaves. |

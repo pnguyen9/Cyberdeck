@@ -2,7 +2,17 @@ import type { StageHandler } from './stageInstruction'
 
 const readBackground: StageHandler = ({ text }) => text === '' ? null : { type: 'background', background: text }
 
-const readMusic: StageHandler = ({ text }) => text === '' ? null : { type: 'music', track: text.toLowerCase() === 'stop' ? null : text }
+/** `[music: victory, once]`: the track plays once, not in a loop. */
+const ONCE = /^(?<track>.+?)\s*,\s*once$/i
+
+const readMusic: StageHandler = ({ directive, text }) => {
+    const track = ONCE.exec(directive.written ?? text)?.groups?.track
+
+    if (track !== undefined) {
+        return { type: 'music', track, once: true }
+    }
+    return text === '' ? null : { type: 'music', track: text.toLowerCase() === 'stop' ? null : text }
+}
 
 const readSound: StageHandler = ({ text }) => text === '' ? null : { type: 'sound', sound: text }
 

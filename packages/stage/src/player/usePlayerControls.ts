@@ -166,6 +166,8 @@ export function usePlayerControls(
             press: command => (game.street.building.value === null ? game.walk : game.street).press(command),
             hasMenu: () => game.walk.hasMenu.value,
             openMenu: game.walk.openMenu,
+            isOnStreet: () => game.street.building.value !== null,
+            goIn: game.street.goIn,
         },
         targets: {
             isShown: () => game.cardTargets.targets.value.length > 0,

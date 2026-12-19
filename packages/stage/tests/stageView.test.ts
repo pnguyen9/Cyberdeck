@@ -224,21 +224,23 @@ describe('the feet of a full-body sprite', () => {
         const layers = { ada: { frame: { characterId: 'ada', expressionId: 'calm' } } }
         const { view } = stageViewOver({ ...EMPTY_STAGE, characters: [character()], layers }, { catalog, feet })
 
-        expect(view.characters.value[0]?.layers.frame?.style.top).toBeUndefined()
+        // Drawn inside its box, the picture leaves room for the frame and the highlight around it, whatever its shape.
+        expect(view.characters.value[0]?.pictureStyle).toEqual({ padding: '60px' })
+        expect(view.characters.value[0]?.layers.frame?.style.top).toBe('max(0px, calc(0% + 60px - 48px))')
         settles.get(SPRITE)?.(0.8, { top: 0.25, left: 0.1, right: 0.9 })
         await nextTick()
         await nextTick()
         expect(view.characters.value[0]?.layers.frame?.style).toMatchObject({
-            top: 'max(0px, calc(25% - 48px))',
-            left: 'max(0px, calc(10% - 48px))',
-            right: 'max(0px, calc(10% - 48px))',
-            bottom: 'max(0px, calc(20% - 48px))',
+            top: 'max(0px, calc(25% + 30px - 48px))',
+            left: 'max(0px, calc(10% + 48px - 48px))',
+            right: 'max(0px, calc(10% + 48px - 48px))',
+            bottom: 'max(0px, calc(20% + 36px - 48px))',
         })
         expect(view.characters.value[0]?.targetStyle).toEqual({
-            top: 'max(0px, calc(25% - 60px))',
-            left: 'max(0px, calc(10% - 60px))',
-            right: 'max(0px, calc(10% - 60px))',
-            bottom: 'max(0px, calc(20% - 60px))',
+            top: 'max(0px, calc(25% + 30px - 60px))',
+            left: 'max(0px, calc(10% + 48px - 60px))',
+            right: 'max(0px, calc(10% + 48px - 60px))',
+            bottom: 'max(0px, calc(20% + 36px - 60px))',
         })
     })
 

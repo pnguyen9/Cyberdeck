@@ -13,14 +13,17 @@ export const browserPlayerElements: PlayerElementsPort = {
             return video.play()
         })
     },
-    playMusic: (music, url) => {
+    playMusic: (music, url, isOnce) => {
         if (url === null) {
             music.pause()
             return
         }
+        music.loop = !isOnce
 
         if (music.src !== url) {
             music.src = url
+        } else if (isOnce) {
+            music.currentTime = 0
         }
         music.play().catch(() => undefined)
     },
